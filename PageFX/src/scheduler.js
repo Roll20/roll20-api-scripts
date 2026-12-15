@@ -12,6 +12,7 @@ import {
   tokenArea,
 } from './geometry.js';
 import { getLivePages } from './pages.js';
+import { pageValues, targetPoint, tokenValues } from './targets.js';
 import { getEffect, getEffects, getNullAreas, getSettings, getState } from './state.js';
 import { now } from './utils.js';
 
@@ -39,38 +40,6 @@ export function setSchedulerHooks({ throttle, problem } = {}) {
 }
 
 /**
- * Reads the values the area maths needs from a token.
- *
- * @param {object} token Roll20 graphic.
- * @returns {object} Token values.
- */
-export function tokenValues(token) {
-  return {
-    left: token.get('left'),
-    top: token.get('top'),
-    width: token.get('width'),
-    height: token.get('height'),
-    aura1_radius: token.get('aura1_radius'),
-    aura1_square: token.get('aura1_square'),
-  };
-}
-
-/**
- * Reads the values the area maths needs from a page.
- *
- * @param {object} page Roll20 page.
- * @returns {object} Page values.
- */
-export function pageValues(page) {
-  return {
-    width: page.get('width'),
-    height: page.get('height'),
-    snapping_increment: page.get('snapping_increment'),
-    scale_number: page.get('scale_number'),
-  };
-}
-
-/**
  * Returns the no-effect areas on a page.
  *
  * @param {string} pageId Page ID.
@@ -81,7 +50,7 @@ function nullAreasOn(pageId, metrics) {
   const areas = [];
   for (const id of Object.keys(getNullAreas())) {
     const token = getObj('graphic', id);
-    if (token && token.get('_pageid') === pageId) {
+    if (token?.get('_pageid') === pageId) {
       areas.push(tokenArea(tokenValues(token), metrics));
     }
   }
@@ -138,6 +107,22 @@ function shouldRun(effect, live) {
 }
 
 /**
+ * Works out where a beam-like spawn ends: at the layer's target when it has
+ * one on the page, otherwise by its direction.
+ *
+ * @param {string} effectId Effect ID.
+ * @param {import('./state.js').Layer} layer Layer.
+ * @param {{x: number, y: number}} start Where the spawn starts.
+ * @param {string} pageId Page ID.
+ * @param {import('./geometry.js').PageMetrics} metrics Page metrics.
+ * @returns {{x: number, y: number}} End point, kept on the page.
+ */
+function beamEndFor(effectId, layer, start, pageId, metrics) {
+  const aimed = targetPoint(layer.target, effectId, pageId, start, metrics);
+  return clampToPage(aimed ?? beamEnd(start, layer.direction, metrics), metrics);
+}
+
+/**
  * Spawns one effect for a layer, then queues the next.
  *
  * @param {string} effectId Effect ID.
@@ -160,7 +145,7 @@ function tick(effectId, index) {
     const blocked = nullAreasOn(page.id, metrics).some((area) => isInArea(pt, area));
     if (!blocked && takeSpawnBudget(page.id)) {
       const fx = run.resolved[index];
-      const end = fx.beam ? clampToPage(beamEnd(pt, layer.direction, metrics), metrics) : null;
+      const end = fx.beam ? beamEndFor(effectId, layer, pt, page.id, metrics) : null;
       spawn(fx, pt, end, page.id);
     }
   }
@@ -285,7 +270,7 @@ export function stopEffect(effectId) {
  * @returns {void}
  */
 export function stopAll() {
-  for (const id of [...running.keys()]) {
+  for (const id of running.keys()) {
     stopEffect(id);
   }
 }
@@ -301,7 +286,7 @@ export function syncEffects() {
   lastLiveKey = [...live].sort().join('|');
   let started = 0;
   let stopped = 0;
-  for (const id of [...running.keys()]) {
+  for (const id of running.keys()) {
     const effect = getEffect(id);
     if (!effect || !shouldRun(effect, live) || running.get(id).pageId !== effectPageId(id)) {
       stopEffect(id);
@@ -333,8 +318,8 @@ export function watchLivePages(ms, extra) {
     clearTimeout(watchTimer);
   }
   const check = () => {
-    const key = [...getLivePages(getSettings().gmPagePreview)].sort().join('|');
     try {
+      const key = [...getLivePages(getSettings().gmPagePreview)].sort().join('|');
       if (key !== lastLiveKey) {
         syncEffects();
       }
@@ -418,9 +403,7 @@ export function fireOnce(effectId, count = 1) {
     }
     for (let i = 0; i < count; i++) {
       const pt = clampToPage(randomPointIn(tokenArea(tokenValues(token), metrics)), metrics);
-      const end = result.fx.beam
-        ? clampToPage(beamEnd(pt, layer.direction, metrics), metrics)
-        : null;
+      const end = result.fx.beam ? beamEndFor(effectId, layer, pt, page.id, metrics) : null;
       spawn(result.fx, pt, end, page.id);
       made++;
     }

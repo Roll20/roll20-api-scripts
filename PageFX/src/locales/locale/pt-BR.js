@@ -1,4 +1,4 @@
-export default {
+const TRANSLATION = {
   titles: {
     ready: 'O PageFX está pronto.',
     menu: 'PageFX',
@@ -7,6 +7,13 @@ export default {
     presets: 'Predefinições do PageFX',
     help: 'Comandos do PageFX',
     effect: 'Efeito: {name}',
+  },
+  welcome: {
+    body: 'O PageFX {version} está instalado. Selecione um token no mapa e clique em Predefinições para preencher a área dele com chuva, brasas, vaga-lumes e mais, ou abra o menu.',
+  },
+  ready: {
+    body: 'O PageFX {version} está pronto.',
+    hint: 'Para ver uma mensagem de pronto sempre que o sandbox iniciar, ative "{setting}" em Configurações.',
   },
   messages: {
     readyHint: 'Digite !pagefx para abrir o menu.',
@@ -21,13 +28,17 @@ export default {
     toggled: 'Ligados ou desligados: {count}.',
     paused: 'Pausados: {count}.',
     resumed: 'Retomados: {count}.',
-    fired: '{count} efeito(s) gerado(s).',
+    fired: '{count} efeito(s) lançado(s).',
     created: 'Novos efeitos: {count}. Escolha no cartão de cada um o que ele gera.',
     deleted: 'Efeitos removidos: {count}. Os tokens continuam no mapa.',
     renamed: 'Renomeados: {count}.',
     fxSet: 'Efeito alterado: {count}.',
     intervalSet: 'Intervalo alterado: {count}.',
     directionSet: 'Direção alterada: {count}.',
+    targetSet: 'Alvo alterado: {count}.',
+    iconSet: 'Imagem de mira aplicada a {count} token(s).',
+    anchorCreated:
+      'Novo efeito em um token de mira no meio da sua página, na camada do Mestre. Mova-o para onde o efeito deve ficar.',
     areaSet: 'Área alterada: {count}.',
     intensitySet: 'Intensidade alterada: {count}.',
     layerAdded: 'Camada adicionada: {count}.',
@@ -70,8 +81,20 @@ export default {
     timing: 'a cada {min}–{max} ms',
     directionRandom: 'direção aleatória',
     directionOffset: 'termina a {dx}, {dy} quadrados de distância',
+    target: {
+      token: 'mirando em {name}',
+      area: 'mirando na área de {name}',
+      nearest: 'mirando no token de jogador mais próximo',
+      trigger: 'mirando no token que ativou um gatilho',
+    },
+    targetOr: '{target}, ou {direction} quando ele não está na página',
+    aimToken: 'O próprio token',
+    aimArea: 'Qualquer ponto da Aura 1 dele',
+    aimNearest: 'O token de jogador mais próximo',
+    aimTrigger: 'O token que ativou um gatilho',
+    aimNone: 'Nada (usar a direção)',
     v1Note:
-      'Este efeito ainda segue as notas do Mestre ("GM Notes") e as barras do token, como no PageFX 1.x. Alterá-lo aqui interrompe isso.',
+      'Este efeito ainda segue as notas do Mestre ("GM Notes") e as barras do token, como no PageFX 1.x. Se você alterá-lo aqui, isso deixa de acontecer.',
     preset: 'Predefinição',
     presetsHint:
       'Selecione um ou mais tokens no mapa e depois clique em uma predefinição. Os tokens que ainda não são efeitos viram efeitos, e a Aura 1 deles é a área que a predefinição preenche.',
@@ -89,7 +112,7 @@ export default {
     turnOff: 'Desligar',
     pause: 'Pausar',
     resume: 'Retomar',
-    fire: 'Disparar',
+    fire: 'Lançar',
     pauseAll: 'Pausar tudo',
     resumeAll: 'Retomar tudo',
     create: 'Novo efeito',
@@ -107,6 +130,9 @@ export default {
     timing: 'Intervalo',
     random: 'Direção aleatória',
     offset: 'Definir direção',
+    aimToken: 'Mirar em token',
+    aim: 'Mirar',
+    icon: 'Imagem de mira',
     addLayer: 'Adicionar camada',
     removeLayer: 'Remover camada',
     delete: 'Excluir efeito',
@@ -116,11 +142,30 @@ export default {
     help: 'Ajuda',
     rebuild: 'Recriar folhetos',
     onRound: 'Cada rodada',
-    onTurn: 'Em um turno',
-    onEnter: 'Token entra',
-    onLeave: 'Token sai',
+    onTurn: 'No turno dele',
+    onEnter: 'Entra um token',
+    onLeave: 'Sai um token',
     menu: 'Menu',
     change: 'Alterar',
+    hideReady: 'Ocultar ao carregar',
+  },
+  args: {
+    name: 'nome',
+    id: 'ID',
+    count: 'quantidade',
+    effect: 'efeito',
+    shortest: 'mín',
+    longest: 'máx',
+    across: 'horizontal',
+    down: 'vertical',
+    radius: 'raio',
+    n: 'n',
+    text: 'texto',
+    event: 'evento',
+    action: 'ação',
+    options: 'opções',
+    setting: 'configuração',
+    value: 'valor',
   },
   prompts: {
     type: 'Tipo de efeito',
@@ -131,6 +176,8 @@ export default {
     intervalMax: 'Maior tempo entre aparições, em ms',
     dx: 'Quadrados na horizontal até o fim (negativo é para a esquerda)',
     dy: 'Quadrados para baixo até o fim (negativo é para cima)',
+    aimAt: 'Mirar em',
+    aimToken: 'Token em que mirar',
     name: 'Nome do efeito',
     radius: 'Raio da área além do token, em unidades da página',
     shape: 'Formato da área',
@@ -151,6 +198,10 @@ export default {
       'Quando ligada, os efeitos também rodam na página que cada Mestre está vendo, mesmo sem jogadores nela.',
     maxSpawnsHint:
       'Os efeitos são reduzidos em uma página que pede mais. O Roll20 continua fluido até cerca de 60.',
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Quando ativado, o PageFX sussurra um cartão de pronto com os botões Menu, Ajuda e Configurações sempre que o sandbox inicia.',
+    },
   },
   status: {
     livePages: 'Páginas ativas',
@@ -179,16 +230,19 @@ export default {
       'Dá uma predefinição aos tokens selecionados, transformando-os em efeitos antes, se necessário.',
     presets: 'Lista as predefinições, por pacote.',
     switches:
-      'Liga ou desliga os efeitos selecionados, ou os pausa e retoma. Sem nada selecionado, on e resume colocam tudo para rodar de novo, e off e pause seguram tudo (como !pageFX on e off faziam na versão 1).',
-    fire: 'Gera agora os efeitos selecionados, uma ou algumas vezes, para testá-los.',
+      'Liga ou desliga os efeitos selecionados, ou os pausa e retoma. Sem nada selecionado, on e resume colocam tudo para rodar de novo, e off e pause suspendem tudo (como !pageFX on e off faziam na versão 1).',
+    fire: 'Lança agora os efeitos selecionados, uma ou algumas vezes, para testá-los.',
     fx: 'Define o que uma camada gera: um efeito embutido como burn-fire, o nome de um FX personalizado salvo, ou uma definição de FX personalizado em JSON.',
     interval:
-      'Define o tempo entre as aparições de uma camada, em milissegundos. Cada espera é escolhida entre os dois valores.',
+      'Define o tempo entre as aparições de uma camada, em milissegundos. Cada espera é sorteada entre os dois valores.',
     direction:
-      'Para efeitos em forma de feixe, define onde cada aparição termina: random, ou quadrados na horizontal e para baixo a partir de onde começa.',
+      'Para efeitos em forma de feixe, define onde cada aparição termina: random (aleatório), ou quadrados na horizontal e para baixo a partir de onde começa.',
+    target:
+      'Faz uma camada em forma de feixe mirar em um token, em qualquer ponto da Aura 1 de um token, no token de jogador mais próximo ou no token que ativou um gatilho; none volta para a direção.',
+    icon: 'Dá aos tokens de efeito selecionados a imagem de mira do PageFX. Sem nada selecionado, create coloca um novo token de mira no meio da sua página.',
     area: 'Define a área: o raio da Aura 1 do token em unidades da página, e o formato dela.',
     intensity:
-      'Multiplica a frequência com que os efeitos selecionados aparecem (0.1 a 5). Com global, altera para todos os efeitos.',
+      'Multiplica a frequência com que os efeitos selecionados aparecem (0,1 a 5). Com global, altera para todos os efeitos.',
     name: 'Renomeia os efeitos selecionados.',
     layer: 'Adiciona uma camada, para que um efeito gere várias coisas, ou remove uma.',
     triggerAdd:
@@ -198,15 +252,16 @@ export default {
     delete: 'Tira o efeito dos tokens selecionados. Os tokens continuam no mapa.',
     status: 'Lista todos os efeitos, a página de cada um e se está rodando.',
     settings: 'Mostra as configurações.',
-    set: 'Altera uma configuração: language, gmPagePreview, intensity ou maxSpawnsPerSecond.',
+    set: 'Altera uma configuração: language, gmPagePreview, intensity, maxSpawnsPerSecond ou showReadyMessage.',
     rescan:
       'Assume os novos tokens chamados PageFX ou NullFX e esquece os efeitos cujos tokens foram excluídos.',
-    journal: 'Recria os folhetos de Ajuda e do Command Deck.',
+    journal: 'Recria os folhetos de ajuda e do painel de comandos.',
     help: 'Mostra esta lista.',
     handout:
       'As instruções completas estão no folheto "{help}"; os botões de um clique estão em "{deck}".',
   },
   deck: {
+    title: 'Painel de comandos',
     menuTitle: 'Menu',
     menuDesc: 'O menu principal lista os efeitos da sua página. Status lista todos eles.',
     newTitle: 'Novo',
@@ -215,7 +270,7 @@ export default {
     selectedTitle: 'Efeitos selecionados',
     selectedDesc: 'Selecione tokens de efeito no mapa e depois clique em um botão.',
     allTitle: 'Tudo',
-    allDesc: 'Segure todos os efeitos, ou coloque todos para rodar de novo.',
+    allDesc: 'Suspenda todos os efeitos, ou coloque todos para rodar de novo.',
     toolsTitle: 'Ferramentas',
     toolsDesc: 'Assuma tokens copiados ou excluídos, e recrie estes folhetos.',
     footer: 'Veja o folheto "{help}" para as instruções completas.',
@@ -228,12 +283,13 @@ export default {
       heading: 'Visão geral',
       body: 'O PageFX preenche uma área do mapa com efeitos contínuos: chuva, neve, brasas, vapor, vaga-lumes e mais. Um token marca o lugar de cada efeito, e a Aura 1 dele é a área. Os efeitos rodam em todas as páginas que têm jogadores, inclusive páginas para onde parte de um grupo dividido foi enviada, e param quando os jogadores saem. Tudo é configurado por menus no chat, e os gatilhos podem iniciar ou parar efeitos conforme as rodadas de combate passam ou os tokens se movem.',
       demo: 'Assista a uma demonstração curta (da versão 1)',
+      video: 'Assista ao vídeo tutorial',
     },
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Coloque um token onde o efeito deve ficar (a camada do Mestre o mantém oculto dos jogadores) e selecione-o.',
-        'Digite !pagefx presets, ou abra o Command Deck e clique em Predefinições; depois clique em uma predefinição, como Chuva forte.',
+        'Coloque um token onde o efeito deve ficar (na camada do Mestre ele fica oculto dos jogadores) e selecione-o.',
+        'Digite !pagefx presets, ou abra o painel de comandos e clique em Predefinições; depois clique em uma predefinição, como Chuva forte.',
         'Redimensione a Aura 1 do token para definir a área que o efeito preenche. A aura fica oculta dos jogadores.',
         'Mova os jogadores para a página. O efeito começa, e para de novo quando eles saem.',
         'Digite !pagefx para abrir o menu e clique em Editar em um efeito para alterá-lo.',
@@ -243,16 +299,24 @@ export default {
       heading: 'Efeitos',
       points: [
         'Um efeito é um token mais as configurações que o PageFX guarda. Mova o token para mover o efeito, e altere a Aura 1 dele para alterar a área. Excluir o token exclui o efeito.',
-        'Cada efeito tem uma ou mais camadas. Cada camada gera uma coisa, de novo e de novo, com uma espera aleatória entre o menor e o maior tempo dela.',
+        'Cada efeito tem uma ou mais camadas. Cada camada gera sempre a mesma coisa, repetidamente, com uma espera aleatória entre o menor e o maior tempo dela.',
         'Uma camada pode gerar um efeito embutido do Roll20 (tipo e cor, como burn-fire), um FX personalizado salvo no jogo, ou uma definição de FX personalizado colada como JSON. Os valores que faltam em uma definição são preenchidos, então uma definição curta ainda é desenhada.',
         'Efeitos em forma de feixe (beam, breath, splatter e FX personalizados com ângulo -1) são desenhados entre dois pontos. A direção deles é aleatória, ou um número fixo de quadrados na horizontal e para baixo.',
         'A intensidade multiplica a frequência com que um efeito aparece. A configuração intensity multiplica todos os efeitos.',
-        'Desligar para um efeito até ele ser ligado. Pausar o segura até ele ser retomado. Pausar tudo segura todos os efeitos sem alterá-los.',
+        'Desligar faz um efeito parar até ser ligado de novo. Pausar o suspende até ele ser retomado. Pausar tudo suspende todos os efeitos sem alterá-los.',
         'O Jumpgate desenha definições de FX personalizado em branco a menos que estejam salvas como FX personalizados, então o PageFX salva as suas como FX personalizados chamados “PageFX: …”. Eles são removidos quando nenhum efeito os usa. Deixe-os onde estão.',
       ],
     },
+    aiming: {
+      heading: 'Mira e âncoras',
+      points: [
+        'Uma camada em forma de feixe pode mirar em um alvo em vez de seguir uma direção: um token, qualquer ponto da Aura 1 de um token, o token de jogador mais próximo ou o token que ativou um dos gatilhos do efeito. Use os botões Mirar em token e Mirar no cartão do efeito, ou !pagefx target. Quando o alvo não está na página, a camada usa a direção dela.',
+        'Efeitos de partículas não podem mirar: o Roll20 leva alguns segundos para enviar aos jogadores um FX personalizado alterado.',
+        'Clique em Novo efeito sem nada selecionado para colocar um token de mira na camada do Mestre, no meio da sua página, pronto para ser movido para onde o efeito deve ficar. Imagem de mira dá o mesmo visual aos tokens de efeito que você já tem.',
+      ],
+    },
     pages: {
-      heading: 'Quais páginas rodam',
+      heading: 'Em quais páginas os efeitos rodam',
       points: [
         'Os efeitos rodam na página com a faixa de jogadores e em toda página para onde um jogador foi movido sozinho.',
         'Ligue a Prévia da página do Mestre para rodar efeitos também na página que cada Mestre está vendo, para testá-los sem jogadores.',
@@ -263,19 +327,22 @@ export default {
     presets: {
       heading: 'Predefinições',
       intro:
-        'Uma predefinição dá a um efeito um conjunto de camadas prontas. Alterar uma camada depois torna o efeito seu. Outros Mods podem adicionar predefinições com PageFX.registerPreset.',
+        'Uma predefinição dá a um efeito um conjunto de camadas prontas. Se depois você alterar uma camada, o efeito passa a ser seu. Outros Mods podem adicionar predefinições com PageFX.registerPreset.',
       colPack: 'Pacote',
       colPresets: 'Predefinições (nome e ID)',
+      recipes:
+        'Mais efeitos prontos, por ambientação (fantasia, ficção científica, terror e moderno), estão na pasta recipes:',
+      recipesLink: 'Receitas do PageFX no GitHub',
     },
     triggers: {
       heading: 'Gatilhos',
       intro:
-        'Um gatilho inicia, para, alterna ou dispara um efeito quando algo acontece. Adicione-os pelo cartão do efeito, ou com !pagefx trigger add.',
+        'Um gatilho inicia, para, alterna ou lança um efeito quando algo acontece. Adicione-os pelo cartão do efeito, ou com !pagefx trigger add.',
       points: [
-        'Cada rodada: o Roll20 não guarda número de rodada, então uma rodada começa quando a ordem de turnos avança da última entrada de volta para o topo. Se houver uma entrada personalizada na ordem de turnos chamada “Round”, ela é usada no lugar. Escolha a cada tantas rodadas, ou uma rodada. A primeira rodada de um combate não conta como mudança.',
-        'Em um turno: quando um token escolhido chega ao topo da ordem de turnos. Selecione o token no mapa antes de clicar no botão.',
-        'Token entra ou sai: quando um token entra ou sai da área do efeito, ou da Aura 1 de outro token que você selecionar. Por padrão só contam os tokens que um jogador controla; escolha qualquer token, ou informe nomes.',
-        'Disparar uma rajada gera o efeito várias vezes de uma vez. Só na primeira vez faz um gatilho disparar uma única vez.',
+        'Cada rodada: o Roll20 não guarda número de rodada, então uma rodada começa quando a ordem de turnos avança da última entrada de volta para o topo. Se houver uma entrada personalizada na ordem de turnos chamada “Round”, ela é usada no lugar. Escolha a cada tantas rodadas, ou uma rodada específica. A primeira rodada de um combate não conta como mudança.',
+        'No turno dele: quando um token escolhido chega ao topo da ordem de turnos. Selecione o token no mapa antes de clicar no botão.',
+        'Entra ou sai um token: quando um token entra ou sai da área do efeito, ou da Aura 1 de outro token que você selecionar. Por padrão só contam os tokens que um jogador controla; escolha qualquer token, ou informe nomes.',
+        'Lançar uma rajada gera o efeito várias vezes de uma vez. Com "Só na primeira vez", um gatilho dispara uma única vez.',
         'O Roll20 não avisa os Mods quando outro Mod move um token. Mods que movem tokens podem chamar PageFX.checkToken(token) depois.',
       ],
     },
@@ -283,7 +350,7 @@ export default {
       heading: 'Áreas sem efeitos',
       points: [
         'Uma área sem efeitos é um token onde nenhum efeito jamais aparece, como o interior de uma casa durante uma tempestade. A área dela é o token e a Aura 1 dele.',
-        'Selecione o token e clique em Área sem efeitos no menu ou no Command Deck. Tokens chamados NullFX, como na versão 1, também são áreas sem efeitos.',
+        'Selecione o token e clique em Área sem efeitos no menu ou no painel de comandos. Tokens chamados NullFX, como na versão 1, também são áreas sem efeitos.',
       ],
     },
     commands: {
@@ -306,6 +373,8 @@ export default {
         intensity: 'Multiplica a frequência com que cada efeito aparece (1 por padrão).',
         maxSpawnsPerSecond:
           'O máximo de aparições em uma página a cada segundo, de 1 a 60 (30 por padrão).',
+        showReadyMessage:
+          'Sussurra um cartão de pronto com os botões Menu, Ajuda e Configurações a cada início do sandbox (desligado por padrão).',
       },
     },
     api: {
@@ -320,19 +389,21 @@ export default {
         activate: 'Liga um efeito, desliga ou inverte o estado dele (versão 1).',
         start: 'Liga ou desliga um efeito, ou o pausa e retoma.',
         setIntensity: 'Altera a intensidade de um efeito.',
-        fire: 'Gera um efeito agora.',
+        setTarget:
+          'Faz uma camada em forma de feixe mirar em um alvo: "nearest", "trigger", {token: id}, {area: id}, ou null para a direção dela. create() também aceita uma opção target.',
+        fire: 'Lança um efeito agora.',
         create:
           'Transforma um token em efeito, com as opções name, fx, interval, direction e intensity; ou tira o efeito dele.',
         getEffect: 'Lê um efeito, lista os efeitos (de uma página) ou pergunta se um está rodando.',
         registerPreset: 'Adiciona uma predefinição para esta sessão, ou lista todas.',
-        checkToken: 'Confere um token que o seu Mod moveu contra os gatilhos de entrada e saída.',
+        checkToken: 'Confere um token que o seu Mod moveu com os gatilhos de entrada e saída.',
       },
     },
     upgrading: {
       heading: 'Atualizando da versão 1',
       points: [
         'Tokens chamados PageFX e NullFX são assumidos na primeira inicialização e continuam funcionando como antes.',
-        'Até você alterar um efeito pelo chat, as notas do Mestre ("GM Notes"), a barra 1 ("Bar 1", tempo entre aparições) e a barra 2 ("Bar 2", direção do feixe) do token ainda o controlam, e o marcador de interdição ainda o desliga. Depois que você o altera pelo chat, as notas do Mestre e as barras voltam a ser suas.',
+        'Até você alterar um efeito pelo chat, as notas do Mestre ("GM Notes"), a barra 1 (tempo entre aparições) e a barra 2 (direção do feixe) do token ainda o controlam, e o marcador de status interdiction ainda o desliga. Depois que você o altera pelo chat, as notas do Mestre e as barras voltam a ser suas.',
         'A versão 1 só desenhava efeitos na página da faixa de jogadores, e gerava duas vezes os FX personalizados salvos. As duas coisas foram corrigidas.',
         'Os comandos da versão 1 continuam funcionando:',
       ],
@@ -344,7 +415,7 @@ export default {
       points: [
         'Um efeito não roda: abra o cartão dele. A linha Estado diz o motivo: desligado, pausado, nenhum efeito escolhido, não pode rodar (com o motivo), ou não está em uma página ativa (sem jogadores lá; ligue a Prévia da página do Mestre para testar).',
         'Você não vê nada: partículas muito pequenas ou de vida curta são difíceis de ver em um mapa carregado. Teste uma predefinição, aumente a intensidade ou diminua a área.',
-        'Os efeitos parecem ralos: a página pode estar no Máximo de aparições por segundo. Diminua algumas intensidades, ou aumente o limite.',
+        'Os efeitos parecem ralos: a página pode ter chegado ao Máximo de aparições por segundo. Diminua algumas intensidades, ou aumente o limite.',
         'Os efeitos pararam depois de copiar uma página ou um jogo: use Varrer de novo.',
         'Para qualquer outra coisa, confira o log do console da API e inclua as mensagens dele ao pedir ajuda.',
       ],
@@ -355,6 +426,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nome nativo',
       colCode: 'Código',
+      switch: 'Clique em um código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -387,15 +459,15 @@ export default {
       start: 'iniciá-lo',
       stop: 'pará-lo',
       toggle: 'ligá-lo ou desligá-lo',
-      fire: 'dispará-lo uma vez',
-      burst: 'disparar uma rajada de {count}',
+      fire: 'lançá-lo uma vez',
+      burst: 'lançar uma rajada de {count}',
     },
     choice: {
       start: 'Iniciar',
       stop: 'Parar',
       toggle: 'Ligar ou desligar',
-      fire: 'Disparar uma vez',
-      burst: 'Disparar uma rajada',
+      fire: 'Lançar uma vez',
+      burst: 'Lançar uma rajada',
     },
   },
   packs: {
@@ -415,12 +487,12 @@ export default {
     sandstorm: 'Tempestade de areia',
     fog: 'Fiapos de névoa',
     embers: 'Brasas',
-    ash: 'Cinzas caindo',
+    ash: 'Chuva de cinzas',
     magma: 'Magma borbulhante',
     'lava-spurts': 'Jatos de lava',
     sparks: 'Faíscas',
-    drips: 'Gotejar de caverna',
-    steam: 'Saídas de vapor',
+    drips: 'Gotas de caverna',
+    steam: 'Fumarolas',
     geyser: 'Gêiser',
     spray: 'Borrifos de cachoeira',
     bubbles: 'Bolhas',
@@ -446,26 +518,35 @@ export default {
     badSetting: 'Configuração ou valor desconhecido: {setting} {value}',
     noLayer: '"{name}" não tem a camada {n}.',
     tooManyLayers: 'Um efeito pode ter no máximo {max} camadas.',
-    layerUsage: 'Use !pagefx layer add [effect] ou !pagefx layer remove <number>.',
+    layerUsage: 'Use !pagefx layer add [efeito] ou !pagefx layer remove <número>.',
     nullUsage: 'Use !pagefx null create ou !pagefx null remove.',
     isEffect: '"{name}" é um efeito, então não pode ser também uma área sem efeitos.',
     badInterval: 'Informe o tempo entre aparições em ms, por exemplo: !pagefx interval 500 1500',
     badDirection:
       'Informe random, ou quadrados na horizontal e para baixo, por exemplo: !pagefx direction 2 -1',
+    badTarget:
+      'Use !pagefx target token <ID do token>, target area <ID do token>, target nearest, target trigger ou target none.',
+    targetMissing: 'Esse token não está mais no jogo.',
+    targetOtherPage: 'O token em que mirar deve estar na mesma página que "{name}".',
+    targetNotBeam:
+      'Só efeitos em forma de feixe (beam, breath, splatter ou FX personalizado com angle -1) podem mirar em um alvo. Altere primeiro o que "{name}" gera.',
+    noReticle: 'Esta cópia do PageFX não tem imagem de mira.',
     badArea:
       'Informe um raio em unidades da página, e circle ou square, por exemplo: !pagefx area 15 circle',
     badIntensity: 'Informe uma intensidade acima de 0, por exemplo: !pagefx intensity 1.5',
     noName: 'Informe um nome, por exemplo: !pagefx name Chuva sobre o cais',
     triggerUsage:
-      'Use !pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once], ou !pagefx trigger remove <number>.',
+      'Use !pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once], ou !pagefx trigger remove <número>.',
     triggerToken:
       'Selecione primeiro no mapa o token ao qual este gatilho se refere, ou informe token=<id>.',
     triggerNames:
       'Informe os nomes dos tokens com names=, separados por ; (por exemplo names=Goblin;Orc).',
     tooManyTriggers: 'Um efeito pode ter no máximo {max} gatilhos.',
     noTrigger: '"{name}" não tem o gatilho {n}.',
-    journalUsage: 'Use !pagefx journal rebuild.',
+    journalUsage: 'Digite !pagefx journal rebuild.',
     unknownPreset: 'Não existe a predefinição "{id}". Digite !pagefx presets para vê-las.',
     unexpected: 'Algo deu errado: {message}',
   },
 };
+
+export default TRANSLATION;

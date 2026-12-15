@@ -6,7 +6,7 @@ import { query } from '../src/menu.js';
 import { normaliseDefinition, parseFxSpec } from '../src/fx.js';
 import { computeLivePages, readSplitPages } from '../src/pages.js';
 import { cleanInterval, migrateState, readV1Token } from '../src/state.js';
-import { decodeNotes, toNumber } from '../src/utils.js';
+import { decodeNotes, stripTags, toNumber } from '../src/utils.js';
 
 const token = (attrs) => ({ get: (k) => attrs[k] });
 
@@ -80,6 +80,25 @@ test('numbers are read from text, and junk is rejected', () => {
   assert.equal(toNumber(''), null);
   assert.equal(toNumber('random'), null);
   assert.equal(toNumber(Number.NaN), null);
+  for (const [text, value] of [
+    ['-2', -2],
+    ['+3', 3],
+    ['.5', 0.5],
+    ['1.', 1],
+    ['1e3', 1000],
+    ['2E-1', 0.2],
+  ]) {
+    assert.equal(toNumber(text), value, text);
+  }
+  for (const text of ['e5', '1e', '+', '-', '.', '1.2.3', '1-2', '0x10', 'Infinity', '1 2']) {
+    assert.equal(toNumber(text), null, text);
+  }
+});
+
+test('GM Notes tags are stripped whatever is inside them', () => {
+  assert.equal(decodeNotes('<p class="a">fire</p><br/>x</div>'), 'fire x');
+  assert.equal(stripTags('a<b<c>d<BR >e<br/>f<>g<h'), 'ad e f<>g<h');
+  assert.equal(stripTags('<'.repeat(20000)), '<'.repeat(20000));
 });
 
 test('v1 tokens: bars as text give a numeric interval range', () => {

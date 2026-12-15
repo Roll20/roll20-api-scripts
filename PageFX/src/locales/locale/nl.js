@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX-commando’s',
     effect: 'Effect: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} is geïnstalleerd. Selecteer een token op de kaart en klik op Presets om het gebied te vullen met regen, gloeiende sintels, vuurvliegjes en meer, of open het menu.',
+  },
+  ready: {
+    body: 'PageFX {version} is klaar.',
+    hint: 'Zet ‘{setting}’ aan bij Instellingen om elke keer dat de sandbox start een klaar-bericht te zien.',
+  },
   messages: {
     readyHint: 'Typ !pagefx om het menu te openen.',
     adopted:
@@ -21,13 +28,17 @@ const TRANSLATION = {
     toggled: 'Aan- of uitgezet: {count}.',
     paused: 'Gepauzeerd: {count}.',
     resumed: 'Hervat: {count}.',
-    fired: '{count} effect(en) gespawnd.',
+    fired: '{count} effect(en) afgespeeld.',
     created: 'Nieuwe effecten: {count}. Kies op de infokaart van elk effect wat het spawnt.',
     deleted: 'Effecten verwijderd: {count}. Hun tokens staan nog op de kaart.',
     renamed: 'Hernoemd: {count}.',
     fxSet: 'Effect gewijzigd: {count}.',
     intervalSet: 'Tussentijd gewijzigd: {count}.',
     directionSet: 'Richting gewijzigd: {count}.',
+    targetSet: 'Doel gewijzigd: {count}.',
+    iconSet: 'Richtkruisafbeelding gegeven aan {count} token(s).',
+    anchorCreated:
+      'Nieuw effect op een richtkruistoken midden op je pagina, in de GM-laag. Verplaats het naar waar het effect moet komen.',
     areaSet: 'Gebied gewijzigd: {count}.',
     intensitySet: 'Intensiteit gewijzigd: {count}.',
     layerAdded: 'Laag toegevoegd: {count}.',
@@ -70,8 +81,20 @@ const TRANSLATION = {
     timing: 'elke {min}–{max} ms',
     directionRandom: 'willekeurige richting',
     directionOffset: 'eindigt {dx}, {dy} vakjes verder',
+    target: {
+      token: 'gericht op {name}',
+      area: 'gericht op het gebied van {name}',
+      nearest: 'gericht op het dichtstbijzijnde spelerstoken',
+      trigger: 'gericht op het token dat een trigger activeerde',
+    },
+    targetOr: '{target}, of {direction} als het niet op de pagina staat',
+    aimToken: 'Het token zelf',
+    aimArea: 'Overal in zijn Aura 1',
+    aimNearest: 'Het dichtstbijzijnde spelerstoken',
+    aimTrigger: 'Het token dat een trigger activeerde',
+    aimNone: 'Niets (gebruik de richting)',
     v1Note:
-      'Dit effect volgt nog de SL-notities (‘GM Notes’) en balken van zijn token, zoals in PageFX 1.x. Als je het hier wijzigt, stopt dat.',
+      'Dit effect volgt nog de GM-notities (‘GM Notes’) en balken van zijn token, zoals in PageFX 1.x. Als je het hier wijzigt, stopt dat.',
     preset: 'Preset',
     presetsHint:
       'Selecteer een of meer tokens op de kaart en klik dan op een preset. Tokens die nog geen effect zijn, worden effecten, en hun Aura 1 is het gebied dat de preset vult.',
@@ -89,7 +112,7 @@ const TRANSLATION = {
     turnOff: 'Uitzetten',
     pause: 'Pauzeren',
     resume: 'Hervatten',
-    fire: 'Afvuren',
+    fire: 'Afspelen',
     pauseAll: 'Alles pauzeren',
     resumeAll: 'Alles hervatten',
     create: 'Nieuw effect',
@@ -107,6 +130,9 @@ const TRANSLATION = {
     timing: 'Tussentijd',
     random: 'Willekeurige richting',
     offset: 'Richting instellen',
+    aimToken: 'Richten op token',
+    aim: 'Richten',
+    icon: 'Richtkruis',
     addLayer: 'Laag toevoegen',
     removeLayer: 'Laag verwijderen',
     delete: 'Effect verwijderen',
@@ -116,11 +142,30 @@ const TRANSLATION = {
     help: 'Help',
     rebuild: 'Handouts opnieuw maken',
     onRound: 'Elke ronde',
-    onTurn: 'Bij een beurt',
+    onTurn: 'Bij zijn beurt',
     onEnter: 'Token komt binnen',
     onLeave: 'Token gaat weg',
     menu: 'Menu',
     change: 'Wijzigen',
+    hideReady: 'Verbergen bij laden',
+  },
+  args: {
+    name: 'naam',
+    id: 'ID',
+    count: 'aantal',
+    effect: 'effect',
+    shortest: 'kortste',
+    longest: 'langste',
+    across: 'rechts',
+    down: 'omlaag',
+    radius: 'straal',
+    n: 'n',
+    text: 'tekst',
+    event: 'gebeurtenis',
+    action: 'actie',
+    options: 'opties',
+    setting: 'instelling',
+    value: 'waarde',
   },
   prompts: {
     type: 'Soort effect',
@@ -131,6 +176,8 @@ const TRANSLATION = {
     intervalMax: 'Langste tijd tussen spawns in ms',
     dx: 'Vakjes naar rechts tot het eind (negatief is links)',
     dy: 'Vakjes omlaag tot het eind (negatief is omhoog)',
+    aimAt: 'Richten op',
+    aimToken: 'Token om op te richten',
     name: 'Naam van het effect',
     radius: 'Straal van het gebied rond het token in pagina-eenheden',
     shape: 'Vorm van het gebied',
@@ -148,9 +195,13 @@ const TRANSLATION = {
     language: 'Taal',
     globalIntensity: 'Intensiteit voor alle effecten',
     gmPreviewHint:
-      'Als dit aan staat, lopen effecten ook op de pagina waar elke SL naar kijkt, zelfs als er geen spelers zijn.',
+      'Als dit aan staat, lopen effecten ook op de pagina waar elke GM naar kijkt, zelfs als er geen spelers zijn.',
     maxSpawnsHint:
       'Op een pagina die om meer vraagt, worden de effecten uitgedund. Roll20 blijft soepel tot ongeveer 60.',
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Als dit aan staat, fluistert PageFX elke keer dat de sandbox start een klaar-kaart met de knoppen Menu, Help en Instellingen.',
+    },
   },
   status: {
     livePages: 'Actieve pagina’s',
@@ -166,9 +217,9 @@ const TRANSLATION = {
     nullAreas: 'Effectvrije gebieden',
     noEffects:
       'Nog geen effecten. Selecteer een token en typ !pagefx create, of open het menu met !pagefx.',
-    gmPreview: 'SL-paginavoorbeeld',
+    gmPreview: 'GM-paginavoorbeeld',
     intensity: 'Intensiteit',
-    maxSpawns: 'Max. spawns per seconde, per pagina',
+    maxSpawns: 'Maximum aantal spawns per seconde, per pagina',
   },
   help: {
     menu: 'Opent het menu: de effecten op jouw pagina, en knoppen voor al het andere.',
@@ -179,12 +230,15 @@ const TRANSLATION = {
     presets: 'Toont de presets, per pakket.',
     switches:
       'Zet de geselecteerde effecten aan of uit, of pauzeert en hervat ze. Als er niets geselecteerd is, starten on en resume alles weer en houden off en pause alles stil (zoals !pageFX on en off in versie 1 deden).',
-    fire: 'Spawnt de geselecteerde effecten nu, een of een paar keer, om ze uit te proberen.',
+    fire: 'Speelt de geselecteerde effecten nu af, een of een paar keer, om ze uit te proberen.',
     fx: 'Stelt in wat een laag spawnt: een ingebouwd effect zoals burn-fire, de naam van een opgeslagen eigen FX, of een eigen FX-definitie in JSON.',
     interval:
       'Stelt de tijd tussen de spawns van een laag in, in milliseconden. Elke wachttijd wordt willekeurig tussen de twee gekozen.',
     direction:
       'Stelt voor straalvormige effecten in waar elke spawn eindigt: willekeurig, of een aantal vakjes naar rechts en omlaag vanaf het begin.',
+    target:
+      'Richt een straalvormige laag op een token, ergens in de Aura 1 van een token, het dichtstbijzijnde spelerstoken of het token dat een trigger activeerde; none gaat terug naar de richting.',
+    icon: 'Geeft de geselecteerde effecttokens de richtkruisafbeelding van PageFX. Zonder selectie maakt create een nieuw richtkruistoken midden op je pagina.',
     area: 'Stelt het gebied in: de straal van de Aura 1 van het token in pagina-eenheden, en de vorm.',
     intensity:
       'Vermenigvuldigt hoe vaak de geselecteerde effecten spawnen (0,1 tot 5). Met global geldt het voor alle effecten.',
@@ -197,15 +251,16 @@ const TRANSLATION = {
     delete: 'Haalt het effect van de geselecteerde tokens af. De tokens blijven op de kaart.',
     status: 'Toont elk effect, zijn pagina, en of het loopt.',
     settings: 'Toont de instellingen.',
-    set: 'Wijzigt een instelling: language, gmPagePreview, intensity of maxSpawnsPerSecond.',
+    set: 'Wijzigt een instelling: language, gmPagePreview, intensity, maxSpawnsPerSecond of showReadyMessage.',
     rescan:
       'Neemt nieuwe tokens met de naam PageFX of NullFX over, en vergeet effecten waarvan de tokens verwijderd zijn.',
-    journal: 'Maakt de handouts Help en Command Deck opnieuw.',
+    journal: 'Maakt de handouts met de uitleg en het Command Deck opnieuw.',
     help: 'Toont deze lijst.',
     handout:
       'De volledige uitleg staat in de handout ‘{help}’; knoppen voor één klik staan in ‘{deck}’.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'Het hoofdmenu toont de effecten op jouw pagina. Status toont ze allemaal.',
     newTitle: 'Nieuw',
@@ -225,13 +280,14 @@ const TRANSLATION = {
     footer: 'Gebruik de handout ‘{deck}’ voor bediening met één klik.',
     overview: {
       heading: 'Overzicht',
-      body: 'PageFX vult een gebied van de kaart met effecten die doorgaan: regen, sneeuw, gloeiende sintels, stoom, vuurvliegjes en meer. Een token geeft de plek van elk effect aan, en zijn Aura 1 is het gebied. Effecten lopen op elke pagina waar spelers zijn, ook op pagina’s waar een opgesplitste groep naartoe is gestuurd, en stoppen als de spelers vertrekken. Alles wordt ingesteld via chatmenu’s, en triggers kunnen effecten starten of stoppen terwijl gevechtsrondes voorbijgaan of tokens bewegen.',
+      body: 'PageFX vult een gebied van de kaart met effecten die doorgaan: regen, sneeuw, gloeiende sintels, stoom, vuurvliegjes en meer. Een token geeft de plek van elk effect aan, en zijn Aura 1 is het gebied. Effecten lopen op elke pagina waar spelers zijn, ook op pagina’s waar een deel van een opgesplitste groep naartoe is gestuurd, en stoppen als de spelers vertrekken. Alles wordt ingesteld via chatmenu’s, en triggers kunnen effecten starten of stoppen terwijl gevechtsrondes voorbijgaan of tokens bewegen.',
       demo: 'Bekijk een korte demo (van versie 1)',
+      video: 'Bekijk de instructievideo',
     },
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
-        'Zet een token waar het effect moet komen (op de SL-laag blijft het verborgen voor spelers) en selecteer het.',
+        'Zet een token waar het effect moet komen (op de GM-laag blijft het verborgen voor spelers) en selecteer het.',
         'Typ !pagefx presets, of open het Command Deck en klik op Presets, en klik dan op een preset zoals Zware regen.',
         'Pas de grootte van de Aura 1 van het token aan om het gebied te bepalen dat het effect vult. De aura is verborgen voor spelers.',
         'Verplaats de spelers naar de pagina. Het effect start, en stopt weer als ze vertrekken.',
@@ -242,20 +298,28 @@ const TRANSLATION = {
       heading: 'Effecten',
       points: [
         'Een effect is een token plus instellingen die PageFX bewaart. Verplaats het token om het effect te verplaatsen, en wijzig zijn Aura 1 om het gebied te wijzigen. Als je het token verwijdert, verwijder je ook het effect.',
-        'Elk effect heeft een of meer lagen. Elke laag spawnt steeds opnieuw één ding, met een willekeurige wachttijd tussen zijn kortste en langste tijd.',
+        'Elk effect heeft een of meer lagen. Elke laag spawnt steeds opnieuw hetzelfde, met een willekeurige wachttijd tussen zijn kortste en langste tijd.',
         'Een laag kan een ingebouwd Roll20-effect spawnen (soort en kleur, zoals burn-fire), een eigen FX die in het spel is opgeslagen, of een eigen FX-definitie die als JSON is geplakt. Ontbrekende waarden in een definitie worden aangevuld, dus ook een korte definitie tekent iets.',
         'Straalvormige effecten (beam, breath, splatter, en eigen FX met angle -1) worden tussen twee punten getekend. Hun richting is willekeurig, of een vast aantal vakjes naar rechts en omlaag.',
         'Intensiteit vermenigvuldigt hoe vaak een effect spawnt. De instelling intensity vermenigvuldigt alle effecten.',
-        'Uit stopt een effect tot het weer aangezet wordt. Pauzeren houdt het stil tot het hervat wordt. Alles pauzeren houdt alle effecten stil zonder ze te wijzigen.',
+        'Uitzetten stopt een effect tot het weer aangezet wordt. Pauzeren houdt het stil tot het hervat wordt. Alles pauzeren houdt alle effecten stil zonder ze te wijzigen.',
         'Jumpgate tekent eigen FX-definities in het wit, tenzij ze als eigen FX zijn opgeslagen. Daarom slaat PageFX die van zichzelf op als eigen FX met de naam ‘PageFX: …’. Ze worden verwijderd als geen enkel effect ze nog gebruikt. Laat ze staan.',
+      ],
+    },
+    aiming: {
+      heading: 'Richten en ankers',
+      points: [
+        'Een straalvormige laag kan op een doel worden gericht in plaats van een richting te krijgen: op een token, ergens in de Aura 1 van een token, op het dichtstbijzijnde spelerstoken of op het token dat een van de triggers van het effect activeerde. Gebruik de knoppen Richten op token en Richten op de infokaart van het effect, of !pagefx target. Als het doel niet op de pagina staat, gebruikt de laag zijn richting.',
+        'Deeltjeseffecten kunnen niet worden gericht: Roll20 doet er een paar seconden over om een gewijzigde eigen FX naar de spelers te sturen.',
+        'Klik op Nieuw effect zonder selectie om een richtkruistoken in de GM-laag midden op je pagina te zetten, klaar om te verplaatsen naar waar het effect moet komen. Richtkruis geeft effecttokens die je al hebt hetzelfde uiterlijk.',
       ],
     },
     pages: {
       heading: 'Op welke pagina’s effecten lopen',
       points: [
         'Effecten lopen op de pagina met het spelerslint en op elke pagina waar een speler apart naartoe is verplaatst.',
-        'Zet SL-paginavoorbeeld aan om effecten ook te laten lopen op de pagina waar elke SL naar kijkt, zodat je ze zonder spelers kunt uitproberen.',
-        'Elke pagina krijgt hooguit Max. spawns per seconde (standaard 30). Vragen de effecten om meer, dan worden sommige spawns overgeslagen, en krijgt de SL één keer een melding.',
+        'Zet GM-paginavoorbeeld aan om effecten ook te laten lopen op de pagina waar elke GM naar kijkt, zodat je ze zonder spelers kunt uitproberen.',
+        'Elke pagina krijgt hooguit het maximum aantal spawns per seconde (standaard 30). Vragen de effecten om meer, dan worden sommige spawns overgeslagen, en krijgt de GM één keer een melding.',
         'Als een andere Mod het spelerslint verplaatst of de groep opsplitst, meldt Roll20 dat aan niemand. Daarom kijkt PageFX om de paar seconden en haalt het de achterstand in.',
       ],
     },
@@ -265,16 +329,19 @@ const TRANSLATION = {
         'Een preset geeft een effect een reeks kant-en-klare lagen. Wijzig je daarna een laag, dan wordt het effect helemaal van jou. Andere Mods kunnen presets toevoegen met PageFX.registerPreset.',
       colPack: 'Pakket',
       colPresets: 'Presets (naam en ID)',
+      recipes:
+        'Meer kant-en-klare effecten, per genre (fantasy, sciencefiction, horror en modern), staan in de map recipes:',
+      recipesLink: 'PageFX-recepten op GitHub',
     },
     triggers: {
       heading: 'Triggers',
       intro:
-        'Een trigger start, stopt, schakelt of vuurt een effect af als er iets gebeurt. Voeg ze toe via de infokaart van het effect, of met !pagefx trigger add.',
+        'Een trigger start, stopt, schakelt of speelt een effect af als er iets gebeurt. Voeg ze toe via de infokaart van het effect, of met !pagefx trigger add.',
       points: [
-        'Elke ronde: Roll20 houdt geen rondenummer bij, dus een ronde begint als de beurtvolgorde van de laatste regel terug naar boven gaat. Is er een eigen regel in de beurtvolgorde met de naam ‘Round’, dan wordt die gebruikt. Kies om de zoveel rondes, of één ronde. De eerste ronde van een gevecht telt niet als wissel.',
-        'Bij een beurt: als een gekozen token bovenaan de beurtvolgorde komt. Selecteer het token op de kaart voordat je op de knop klikt.',
+        'Elke ronde: Roll20 houdt geen rondenummer bij, dus een ronde begint als de beurtvolgorde van de laatste regel terug naar boven gaat. Is er een eigen regel in de beurtvolgorde met de naam ‘Round’, dan wordt die gebruikt. Kies om de zoveel rondes, of één bepaalde ronde. De eerste ronde van een gevecht telt niet als wissel.',
+        'Bij zijn beurt: als een gekozen token bovenaan de beurtvolgorde komt. Selecteer het token op de kaart voordat je op de knop klikt.',
         'Token komt binnen of gaat weg: als een token het gebied van het effect in- of uitgaat, of de Aura 1 van een ander token dat je selecteert. Standaard tellen alleen tokens die een speler bestuurt; kies elk token, of geef namen op.',
-        '‘Salvo afvuren’ spawnt het effect meerdere keren tegelijk. Met ‘Alleen de eerste keer’ gaat een trigger maar één keer af.',
+        '‘Salvo afspelen’ spawnt het effect meerdere keren tegelijk. Met ‘Alleen de eerste keer’ gaat een trigger maar één keer af.',
         'Roll20 vertelt Mods niets als een andere Mod een token verplaatst. Mods die tokens verplaatsen, kunnen daarna PageFX.checkToken(token) aanroepen.',
       ],
     },
@@ -288,7 +355,7 @@ const TRANSLATION = {
     commands: {
       heading: 'Commando’s',
       intro:
-        'Alleen SL’s kunnen deze commando’s gebruiken. Ze werken op de geselecteerde tokens, of op de tokens die met --ids zijn opgegeven. Laagcommando’s werken op laag 1, tenzij --layer iets anders zegt. Andere Mods kunnen ze ook sturen; antwoorden gaan naar de SL.',
+        'Alleen GM’s kunnen deze commando’s gebruiken. Ze werken op de geselecteerde tokens, of op de tokens die met --ids zijn opgegeven. Laagcommando’s werken op laag 1, tenzij --layer iets anders zegt. Andere Mods kunnen ze ook sturen; antwoorden gaan naar de GM.',
       colCommand: 'Commando',
       colDesc: 'Wat het doet',
     },
@@ -301,10 +368,12 @@ const TRANSLATION = {
       rows: {
         language: 'De taal van de menu’s, berichten en handouts van PageFX.',
         gmPagePreview:
-          'Laat effecten ook lopen op de pagina waar elke SL naar kijkt (standaard uit).',
+          'Laat effecten ook lopen op de pagina waar elke GM naar kijkt (standaard uit).',
         intensity: 'Vermenigvuldigt hoe vaak elk effect spawnt (standaard 1).',
         maxSpawnsPerSecond:
           'Het hoogste aantal spawns op één pagina per seconde, 1 tot 60 (standaard 30).',
+        showReadyMessage:
+          'Fluistert bij elke start van de sandbox een klaar-kaart met de knoppen Menu, Help en Instellingen (standaard uit).',
       },
     },
     api: {
@@ -319,7 +388,9 @@ const TRANSLATION = {
         activate: 'Zet één effect aan, uit, of andersom (versie 1).',
         start: 'Zet één effect aan of uit, of pauzeert en hervat het.',
         setIntensity: 'Wijzigt de intensiteit van één effect.',
-        fire: 'Spawnt één effect nu.',
+        setTarget:
+          'Richt een straalvormige laag: "nearest", "trigger", {token: id}, {area: id}, of null voor de richting. create() accepteert ook een target-optie.',
+        fire: 'Speelt één effect nu af.',
         create:
           'Maakt van een token een effect, met de opties name, fx, interval, direction en intensity; of haalt het effect eraf.',
         getEffect:
@@ -333,7 +404,7 @@ const TRANSLATION = {
       heading: 'Upgraden vanaf versie 1',
       points: [
         'Tokens met de naam PageFX en NullFX worden bij de eerste start overgenomen en werken gewoon zoals voorheen.',
-        'Totdat je een effect via de chat wijzigt, sturen de SL-notities (‘GM Notes’), Bar 1 (tijd tussen spawns) en Bar 2 (straalrichting) van zijn token het nog aan, en zet de statusmarkering interdiction het nog uit. Zodra je het via de chat wijzigt, zijn de SL-notities en balken weer van jou.',
+        'Totdat je een effect via de chat wijzigt, sturen de GM-notities (‘GM Notes’), balk 1 (tijd tussen spawns) en balk 2 (straalrichting) van zijn token het nog aan, en zet de statusmarkering interdiction het nog uit. Zodra je het via de chat wijzigt, zijn de GM-notities en balken weer van jou.',
         'Versie 1 tekende effecten alleen op de pagina met het spelerslint, en spawnde opgeslagen eigen FX twee keer. Beide zijn opgelost.',
         'De commando’s van versie 1 werken nog steeds:',
       ],
@@ -343,9 +414,9 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Problemen oplossen',
       points: [
-        'Een effect loopt niet: open zijn infokaart. De regel Toestand zegt waarom: uit, gepauzeerd, geen effect gekozen, kan niet lopen (met de reden), of niet op een actieve pagina (geen spelers daar; zet SL-paginavoorbeeld aan om het uit te proberen).',
+        'Een effect loopt niet: open zijn infokaart. De regel Toestand zegt waarom: uit, gepauzeerd, geen effect gekozen, kan niet lopen (met de reden), of niet op een actieve pagina (geen spelers daar; zet GM-paginavoorbeeld aan om het uit te proberen).',
         'Je ziet niets: heel kleine of kortlevende deeltjes zijn moeilijk te zien op een drukke kaart. Probeer een preset, verhoog de intensiteit, of maak het gebied kleiner.',
-        'Effecten zien er dun uit: de pagina zit misschien op Max. spawns per seconde. Verlaag een paar intensiteiten, of verhoog de limiet.',
+        'Effecten zien er dun uit: de pagina zit misschien aan het maximum aantal spawns per seconde. Verlaag een paar intensiteiten, of verhoog de limiet.',
         'Effecten gestopt na het kopiëren van een pagina of spel: gebruik Opnieuw zoeken.',
         'Bij al het andere: kijk in het logboek van de API-console en voeg de berichten toe als je om hulp vraagt.',
       ],
@@ -356,6 +427,7 @@ const TRANSLATION = {
       colLanguage: 'Taal',
       colNative: 'Eigen naam',
       colCode: 'Code',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',
@@ -388,22 +460,22 @@ const TRANSLATION = {
       start: 'starten',
       stop: 'stoppen',
       toggle: 'aan- of uitzetten',
-      fire: 'één keer afvuren',
-      burst: 'een salvo van {count} afvuren',
+      fire: 'één keer afspelen',
+      burst: 'een salvo van {count} afspelen',
     },
     choice: {
       start: 'Starten',
       stop: 'Stoppen',
       toggle: 'Aan- of uitzetten',
-      fire: 'Eén keer afvuren',
-      burst: 'Salvo afvuren',
+      fire: 'Eén keer afspelen',
+      burst: 'Salvo afspelen',
     },
   },
   packs: {
     weather: 'Weer',
     fire: 'Vuur en hitte',
     water: 'Water',
-    magic: 'Magie en griezel',
+    magic: 'Magie en mysterie',
     custom: 'Van andere Mods',
   },
   presets: {
@@ -420,7 +492,7 @@ const TRANSLATION = {
     magma: 'Borrelend magma',
     'lava-spurts': 'Lavaspatten',
     sparks: 'Vonken',
-    drips: 'Druppels in de grot',
+    drips: 'Grotdruppels',
     steam: 'Stoomgaten',
     geyser: 'Geiser',
     spray: 'Watervalnevel',
@@ -447,18 +519,25 @@ const TRANSLATION = {
     badSetting: 'Onbekende instelling of waarde: {setting} {value}',
     noLayer: '‘{name}’ heeft geen laag {n}.',
     tooManyLayers: 'Een effect kan hooguit {max} lagen hebben.',
-    layerUsage: 'Gebruik !pagefx layer add [effect] of !pagefx layer remove <number>.',
+    layerUsage: 'Gebruik !pagefx layer add [effect] of !pagefx layer remove <nummer>.',
     nullUsage: 'Gebruik !pagefx null create of !pagefx null remove.',
     isEffect: '‘{name}’ is een effect, dus het kan niet ook een effectvrij gebied zijn.',
     badInterval: 'Geef de tijd tussen spawns op in ms, bijvoorbeeld: !pagefx interval 500 1500',
     badDirection:
       'Geef random op, of vakjes naar rechts en omlaag, bijvoorbeeld: !pagefx direction 2 -1',
+    badTarget:
+      'Gebruik !pagefx target token <token-ID>, target area <token-ID>, target nearest, target trigger of target none.',
+    targetMissing: 'Dat token zit niet meer in het spel.',
+    targetOtherPage: 'Het token om op te richten moet op dezelfde pagina staan als ‘{name}’.',
+    targetNotBeam:
+      'Alleen straalvormige effecten (beam, breath, splatter of eigen FX met angle -1) kunnen op een doel worden gericht. Wijzig eerst wat ‘{name}’ spawnt.',
+    noReticle: 'Deze kopie van PageFX heeft geen richtkruisafbeelding.',
     badArea:
       'Geef een straal op in pagina-eenheden, en circle of square, bijvoorbeeld: !pagefx area 15 circle',
     badIntensity: 'Geef een intensiteit boven 0 op, bijvoorbeeld: !pagefx intensity 1.5',
     noName: 'Geef een naam op, bijvoorbeeld: !pagefx name Regen boven de haven',
     triggerUsage:
-      'Gebruik !pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once], of !pagefx trigger remove <number>.',
+      'Gebruik !pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once], of !pagefx trigger remove <nummer>.',
     triggerToken:
       'Selecteer eerst het token op de kaart waar deze trigger over gaat, of geef token=<id> op.',
     triggerNames:

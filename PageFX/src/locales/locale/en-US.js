@@ -8,6 +8,13 @@ export default {
     help: 'PageFX Commands',
     effect: 'Effect: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} is installed. Select a token on the map and press Presets to fill its area with rain, embers, fireflies and more, or open the menu.',
+  },
+  ready: {
+    body: 'PageFX {version} is ready.',
+    hint: 'To see a ready message each time the sandbox starts, turn on "{setting}" in Settings.',
+  },
   messages: {
     readyHint: 'Type !pagefx to open the menu.',
     adopted:
@@ -28,6 +35,10 @@ export default {
     fxSet: 'Effect changed: {count}.',
     intervalSet: 'Timing changed: {count}.',
     directionSet: 'Direction changed: {count}.',
+    targetSet: 'Aim changed: {count}.',
+    iconSet: 'Reticle image given to {count} token(s).',
+    anchorCreated:
+      'New effect on a reticle token in the middle of your page, on the GM layer. Move it where the effect should be.',
     areaSet: 'Area changed: {count}.',
     intensitySet: 'Intensity changed: {count}.',
     layerAdded: 'Layer added: {count}.',
@@ -70,6 +81,18 @@ export default {
     timing: 'every {min}–{max} ms',
     directionRandom: 'random direction',
     directionOffset: 'ends {dx}, {dy} cells away',
+    target: {
+      token: 'aimed at {name}',
+      area: 'aimed at the area of {name}',
+      nearest: 'aimed at the nearest player token',
+      trigger: 'aimed at the token that set off a trigger',
+    },
+    targetOr: '{target}, or {direction} when it is not on the page',
+    aimToken: 'The token itself',
+    aimArea: 'Anywhere in its Aura 1',
+    aimNearest: 'The nearest player token',
+    aimTrigger: 'The token that set off a trigger',
+    aimNone: 'Nothing (use the direction)',
     v1Note:
       'This effect still follows its token’s GM Notes and bars, as in PageFX 1.x. Changing it here stops that.',
     preset: 'Preset',
@@ -107,6 +130,9 @@ export default {
     timing: 'Timing',
     random: 'Random direction',
     offset: 'Set direction',
+    aimToken: 'Aim at a token',
+    aim: 'Aim',
+    icon: 'Reticle image',
     addLayer: 'Add layer',
     removeLayer: 'Remove layer',
     delete: 'Delete effect',
@@ -121,6 +147,25 @@ export default {
     onLeave: 'Token leaves',
     menu: 'Menu',
     change: 'Change',
+    hideReady: 'Hide at load',
+  },
+  args: {
+    name: 'name',
+    id: 'id',
+    count: 'count',
+    effect: 'effect',
+    shortest: 'shortest',
+    longest: 'longest',
+    across: 'across',
+    down: 'down',
+    radius: 'radius',
+    n: 'n',
+    text: 'text',
+    event: 'event',
+    action: 'action',
+    options: 'options',
+    setting: 'setting',
+    value: 'value',
   },
   prompts: {
     type: 'Effect type',
@@ -131,6 +176,8 @@ export default {
     intervalMax: 'Longest time between spawns, in ms',
     dx: 'Cells across to the end (negative is left)',
     dy: 'Cells down to the end (negative is up)',
+    aimAt: 'Aim at',
+    aimToken: 'Token to aim at',
     name: 'Effect name',
     radius: 'Area radius beyond the token, in page units',
     shape: 'Area shape',
@@ -151,6 +198,10 @@ export default {
       'When on, effects also run on the page each GM is looking at, even with no players there.',
     maxSpawnsHint:
       'Effects are thinned on a page that asks for more. Roll20 stays smooth up to about 60.',
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'When on, PageFX whispers a ready card with Menu, Help and Settings buttons each time the sandbox starts.',
+    },
   },
   status: {
     livePages: 'Live pages',
@@ -185,6 +236,9 @@ export default {
       'Set the time between spawns of a layer, in milliseconds. Each wait is picked between the two.',
     direction:
       'For beam-like effects, set where each spawn ends: random, or cells across and down from where it starts.',
+    target:
+      'Aim a beam-like layer at a token, anywhere in a token’s Aura 1, the nearest player token or the token that set off a trigger; none goes back to the direction.',
+    icon: 'Give the selected effect tokens the PageFX reticle image. With nothing selected, create puts a new reticle token in the middle of your page.',
     area: 'Set the area: the token’s Aura 1 radius in page units, and its shape.',
     intensity:
       'Multiply how often the selected effects spawn (0.1 to 5). With global, change it for every effect.',
@@ -197,7 +251,7 @@ export default {
     delete: 'Take the effect off the selected tokens. The tokens stay on the map.',
     status: 'List every effect, its page, and whether it is running.',
     settings: 'Show the settings.',
-    set: 'Change a setting: language, gmPagePreview, intensity or maxSpawnsPerSecond.',
+    set: 'Change a setting: language, gmPagePreview, intensity, maxSpawnsPerSecond or showReadyMessage.',
     rescan:
       'Take over new tokens named PageFX or NullFX, and forget effects whose tokens were deleted.',
     journal: 'Rebuild the Help and Command Deck handouts.',
@@ -205,6 +259,7 @@ export default {
     handout: 'Full instructions are in the "{help}" handout; one-click buttons are in "{deck}".',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'The main menu lists the effects on your page. Status lists them all.',
     newTitle: 'New',
@@ -226,6 +281,7 @@ export default {
       heading: 'Overview',
       body: 'PageFX fills an area of the map with effects that keep going: rain, snow, embers, steam, fireflies and more. A token marks each effect’s place, and its Aura 1 is the area. Effects run on every page that has players on it, including pages where a split party has been sent, and stop when the players leave. Everything is set from chat menus, and triggers can start or stop effects as combat rounds pass or as tokens move.',
       demo: 'Watch a short demo (from version 1)',
+      video: 'Watch the how-to video',
     },
     quickStart: {
       heading: 'Quick Start',
@@ -249,6 +305,14 @@ export default {
         'Jumpgate draws custom FX definitions in white unless they are saved as custom FX, so PageFX saves its own as custom FX named “PageFX: …”. They are removed when no effect uses them. Leave them in place.',
       ],
     },
+    aiming: {
+      heading: 'Aiming and Anchors',
+      points: [
+        'A beam-like layer can be aimed instead of given a direction: at a token, anywhere in a token’s Aura 1, at the nearest player token, or at the token that set off one of the effect’s triggers. Use the Aim at a token and Aim buttons on the effect’s card, or !pagefx target. When the target is not on the page, the layer uses its direction.',
+        'Particle effects cannot be aimed: Roll20 takes a few seconds to send a changed custom FX to the players.',
+        'Press New effect with nothing selected to put a reticle token on the GM layer in the middle of your page, ready to move where the effect should be. Reticle image gives effect tokens you already have the same look.',
+      ],
+    },
     pages: {
       heading: 'Which Pages Run',
       points: [
@@ -264,6 +328,9 @@ export default {
         'A preset gives an effect a set of ready-made layers. Changing a layer afterwards makes the effect your own. Other Mods can add presets with PageFX.registerPreset.',
       colPack: 'Pack',
       colPresets: 'Presets (name and ID)',
+      recipes:
+        'More ready-made effects, by setting (fantasy, science fiction, horror and modern), are in the recipes folder:',
+      recipesLink: 'PageFX recipes on GitHub',
     },
     triggers: {
       heading: 'Triggers',
@@ -302,6 +369,8 @@ export default {
         gmPagePreview: 'Also run effects on the page each GM is looking at (off by default).',
         intensity: 'Multiplies how often every effect spawns (1 by default).',
         maxSpawnsPerSecond: 'The most spawns on one page each second, 1 to 60 (30 by default).',
+        showReadyMessage:
+          'Whisper a ready card with Menu, Help and Settings buttons at each sandbox start (off by default).',
       },
     },
     api: {
@@ -316,6 +385,8 @@ export default {
         activate: 'Turn one effect on, off, or the other way (version 1).',
         start: 'Turn one effect on or off, or pause and resume it.',
         setIntensity: 'Change one effect’s intensity.',
+        setTarget:
+          'Aim a beam-like layer: "nearest", "trigger", {token: id}, {area: id}, or null for its direction. create() takes a target option too.',
         fire: 'Spawn one effect now.',
         create:
           'Make a token an effect, with options name, fx, interval, direction and intensity; or take it off.',
@@ -351,6 +422,7 @@ export default {
       colLanguage: 'Language',
       colNative: 'Native name',
       colCode: 'Code',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',
@@ -447,6 +519,13 @@ export default {
     isEffect: '"{name}" is an effect, so it cannot also be a no-effect area.',
     badInterval: 'Give the time between spawns in ms, for example: !pagefx interval 500 1500',
     badDirection: 'Give random, or cells across and down, for example: !pagefx direction 2 -1',
+    badTarget:
+      'Use !pagefx target token <token id>, target area <token id>, target nearest, target trigger or target none.',
+    targetMissing: 'That token is not in the game any more.',
+    targetOtherPage: 'The token to aim at must be on the same page as "{name}".',
+    targetNotBeam:
+      'Only beam-like effects (beam, breath, splatter, or custom FX with angle -1) can be aimed. Change what "{name}" spawns first.',
+    noReticle: 'This copy of PageFX has no reticle image.',
     badArea:
       'Give a radius in page units, and circle or square, for example: !pagefx area 15 circle',
     badIntensity: 'Give an intensity above 0, for example: !pagefx intensity 1.5',

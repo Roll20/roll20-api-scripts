@@ -45,7 +45,7 @@ export function toNumber(raw) {
     return Number.isFinite(raw) ? raw : null;
   }
   const text = toText(raw);
-  if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+  if (text === '' || !/^[\d.eE+-]+$/.test(text) || !Number.isFinite(Number(text))) {
     return null;
   }
   return Number(text);
@@ -84,6 +84,33 @@ export function clamp(value, min, max) {
 }
 
 /**
+ * Takes the HTML tags out of text, in one pass: a line break becomes a space,
+ * any other tag goes. An unclosed "<" is kept as text.
+ *
+ * @param {string} text Text with HTML tags.
+ * @returns {string} Text without them.
+ */
+export function stripTags(text) {
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const open = text.indexOf('<', from);
+    const close = open === -1 ? -1 : text.indexOf('>', open + 1);
+    if (close === -1) {
+      return out + text.slice(from);
+    }
+    const inside = text.slice(open + 1, close);
+    out += text.slice(from, open);
+    if (inside === '') {
+      out += '<>';
+    } else if (/^br\s*\/?$/i.test(inside)) {
+      out += ' ';
+    }
+    from = close + 1;
+  }
+}
+
+/**
  * Turns a token's GM Notes into plain text. Roll20 stores GM Notes URI-encoded
  * and wrapped in HTML; v1 read effect names and JSON from there.
  *
@@ -97,9 +124,7 @@ export function decodeNotes(raw) {
   } catch {
     // Keep the text as it is when it is not URI-encoded.
   }
-  return text
-    .replaceAll(/<br\s*\/?>/gi, ' ')
-    .replaceAll(/<\/?[^>]+>/g, '')
+  return stripTags(text)
     .replaceAll('&nbsp;', ' ')
     .replaceAll('&quot;', '"')
     .replaceAll('&#34;', '"')

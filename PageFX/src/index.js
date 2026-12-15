@@ -1,4 +1,4 @@
-import { whisper } from './chat.js';
+import { whisperWarning } from './chat.js';
 import { handleInput } from './commands.js';
 import {
   LIVE_PAGE_CHECK_MS,
@@ -17,7 +17,7 @@ import {
   rescanTokens,
 } from './effects.js';
 import { isBeamSpec, parseFxSpec } from './fx.js';
-import { allPresets, presetName, registerPreset } from './presets.js';
+import { allPresets, layerDirection, presetName, registerPreset } from './presets.js';
 import {
   checkToken,
   forgetToken,
@@ -28,6 +28,7 @@ import {
 } from './triggers.js';
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
+import { sendStartMessage } from './ready.js';
 import {
   fireOnce,
   getProblems,
@@ -41,9 +42,9 @@ import {
 import {
   applyGlobalConfig,
   clampIntensity,
-  cleanDirection,
   cleanInterval,
   cleanLayer,
+  cleanTarget,
   getEffect,
   getEffects,
   getLang,
@@ -51,7 +52,6 @@ import {
   getState,
   initialiseState,
 } from './state.js';
-import { escapeHtml } from './utils.js';
 
 let ready = false;
 const warned = new Set();
@@ -93,10 +93,9 @@ function installSchedulerHooks() {
       warned.add(`rate:${pageId}`);
       const lang = getLang();
       const page = getObj('page', pageId)?.get('name') || pageId;
-      whisper(
+      whisperWarning(
         null,
-        SCRIPT_NAME,
-        `<div>${escapeHtml(t('messages.throttled', lang, { page, max: getSettings().maxSpawnsPerSecond }))}</div>`
+        t('messages.throttled', lang, { page, max: getSettings().maxSpawnsPerSecond })
       );
     },
     problem(effectId, problem) {
@@ -108,11 +107,7 @@ function installSchedulerHooks() {
       const lang = getLang();
       const name = getEffect(effectId)?.name || effectId;
       const reason = t(problem.error, lang, problem.vars || {});
-      whisper(
-        null,
-        SCRIPT_NAME,
-        `<div>${escapeHtml(t('messages.problem', lang, { name, reason }))}</div>`
-      );
+      whisperWarning(null, t('messages.problem', lang, { name, reason }));
     },
   });
 }
@@ -154,6 +149,7 @@ function changeEffect(tokenOrId, change) {
  *   custom FX name, or JSON.
  * @param {[number, number]|number} [options.interval] Time between spawns, in ms.
  * @param {'random'|{dx: number, dy: number}} [options.direction] End of beam-like effects.
+ * @param {string|object} [options.target] What beam-like effects aim at (see setTarget).
  * @param {number} [options.intensity] Rate multiplier.
  * @returns {{ok: boolean, id?: string, error?: string}} Result; error is a message key.
  */
@@ -178,12 +174,8 @@ function createFromApi(tokenOrId, options = {}) {
       cleanLayer({
         fx: p.fx,
         interval,
-        direction:
-          options.direction === undefined
-            ? isBeamSpec(p.fx)
-              ? 'random'
-              : null
-            : cleanDirection(options.direction),
+        direction: layerDirection(options.direction, p.fx),
+        target: isBeamSpec(p.fx) ? readTarget(options.target) : null,
       })
     );
   }
@@ -193,6 +185,24 @@ function createFromApi(tokenOrId, options = {}) {
   markEdited(effect);
   refreshEffect(effect.id);
   return { ok: true, id: effect.id };
+}
+
+/**
+ * Reads a target given to the API: 'nearest', 'trigger', {token: id},
+ * {area: id}, or {type, id} as kept in state.
+ *
+ * @param {*} raw Target.
+ * @returns {import('./state.js').Target|null} Target, or null for none.
+ */
+function readTarget(raw) {
+  if (typeof raw === 'string') {
+    return cleanTarget({ type: raw });
+  }
+  if (raw && typeof raw === 'object' && !('type' in raw)) {
+    const type = 'token' in raw ? 'token' : 'area';
+    return cleanTarget({ type, id: idOf(raw[type]) });
+  }
+  return cleanTarget(raw);
 }
 
 /**
@@ -250,6 +260,14 @@ function publishApi() {
     setIntensity: (token, value) =>
       changeEffect(token, (e) => {
         e.intensity = clampIntensity(value);
+      }),
+    /** Aims a beam-like layer (from 1): setTarget(token, 'nearest'|'trigger'|{token}|{area}|null, layer). */
+    setTarget: (token, target, layer = 1) =>
+      changeEffect(token, (e) => {
+        const l = e.layers[Number(layer) - 1];
+        if (l && isBeamSpec(l.fx)) {
+          l.target = readTarget(target);
+        }
       }),
     /** Makes a token an effect (see createFromApi). */
     create: (token, options) => createFromApi(token, options),
@@ -322,18 +340,12 @@ function checkInstall() {
 
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-  const lang = getLang();
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
+  let adopted = null;
   if (fresh && (counts.effects > 0 || counts.nulls > 0)) {
-    lines.push(
-      `<div style="margin-top:3px">${escapeHtml(t('messages.adopted', lang, counts))}</div>`
-    );
+    adopted = t('messages.adopted', getLang(), counts);
     s.notices.adoptedV1 = true;
   }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  sendStartMessage(adopted);
 }
 
 /**

@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX parancsok',
     effect: 'Effekt: {name}',
   },
+  welcome: {
+    body: 'A PageFX {version} telepítve van. Jelölj ki egy tokent a térképen, és nyomd meg a Sablonok gombot, hogy a területét esővel, parázzsal, szentjánosbogarakkal és még sok mással töltsd meg, vagy nyisd meg a menüt.',
+  },
+  ready: {
+    body: 'A PageFX {version} készen áll.',
+    hint: 'Ha minden sandbox-indításkor szeretnél egy kész üzenetet látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   messages: {
     readyHint: 'A menü megnyitásához írd be: !pagefx.',
     adopted:
@@ -21,13 +28,17 @@ const TRANSLATION = {
     toggled: 'Be- vagy kikapcsolva: {count}.',
     paused: 'Szüneteltetve: {count}.',
     resumed: 'Folytatva: {count}.',
-    fired: 'Megjelenített effektek: {count}.',
+    fired: 'Lejátszott effektek: {count}.',
     created: 'Új effektek: {count}. Mindegyik kártyáján válaszd ki, mit jelenítsen meg.',
     deleted: 'Eltávolított effektek: {count}. A tokenjeik a térképen maradtak.',
     renamed: 'Átnevezve: {count}.',
     fxSet: 'Effekt módosítva: {count}.',
     intervalSet: 'Időzítés módosítva: {count}.',
     directionSet: 'Irány módosítva: {count}.',
+    targetSet: 'Célzás módosítva: {count}.',
+    iconSet: 'Célkereszt-kép beállítva ennyi tokenen: {count}.',
+    anchorCreated:
+      'Új effekt egy célkereszt tokenen az oldalad közepén, a KM-rétegen. Told oda, ahol az effektnek lennie kell.',
     areaSet: 'Terület módosítva: {count}.',
     intensitySet: 'Intenzitás módosítva: {count}.',
     layerAdded: 'Réteg hozzáadva: {count}.',
@@ -35,7 +46,7 @@ const TRANSLATION = {
     nullCreated: 'Új effektmentes területek: {count}.',
     nullRemoved: 'Eltávolított effektmentes területek: {count}.',
     presetApplied: '{name} alkalmazva: {count}.',
-    journalRebuilt: 'A „{help}” és a „{deck}” handout újra elkészült.',
+    journalRebuilt: 'A „{help}” és a „{deck}” segédanyag újra elkészült.',
     triggerAdded: 'Eseményindító hozzáadva: {count}.',
     triggerRemoved: 'Eseményindító eltávolítva: {count}.',
     triggersCleared: 'Eseményindítók eltávolítva ennyi effektről: {count}.',
@@ -70,6 +81,18 @@ const TRANSLATION = {
     timing: '{min}–{max} ms-onként',
     directionRandom: 'véletlen irány',
     directionOffset: '{dx}, {dy} mezővel arrébb ér véget',
+    target: {
+      token: '{name} felé céloz',
+      area: '{name} területére céloz',
+      nearest: 'a legközelebbi játékos tokenre céloz',
+      trigger: 'arra a tokenre céloz, amely kiváltott egy eseményindítót',
+    },
+    targetOr: '{target}, vagy {direction}, ha nincs az oldalon',
+    aimToken: 'Maga a token',
+    aimArea: 'Bárhol az Aura 1-ében',
+    aimNearest: 'A legközelebbi játékos token',
+    aimTrigger: 'A token, amely kiváltott egy eseményindítót',
+    aimNone: 'Semmi (az irány használata)',
     v1Note:
       'Ez az effekt még mindig a tokenje „GM Notes” mezőjét és sávjait követi, mint a PageFX 1.x-ben. Ha itt módosítod, ez megszűnik.',
     preset: 'Sablon',
@@ -79,18 +102,18 @@ const TRANSLATION = {
     noTriggers:
       'Nincsenek eseményindítók: az effekt mindig fut, amikor játékosok vannak az oldalán.',
     triggerHint:
-      'Köralapú eseményindítóhoz vagy egy másik token területéhez előbb jelöld ki azt a tokent a térképen.',
+      'A Token köre eseményindítóhoz vagy egy másik token területéhez előbb jelöld ki azt a tokent a térképen.',
     yes: 'Igen',
     no: 'Nem',
   },
   buttons: {
     edit: 'Szerkesztés',
-    show: 'Mutasd',
+    show: 'Megtekintés',
     turnOn: 'Bekapcsolás',
     turnOff: 'Kikapcsolás',
     pause: 'Szünet',
     resume: 'Folytatás',
-    fire: 'Megjelenítés',
+    fire: 'Lejátszás',
     pauseAll: 'Összes szüneteltetése',
     resumeAll: 'Összes folytatása',
     create: 'Új effekt',
@@ -108,6 +131,9 @@ const TRANSLATION = {
     timing: 'Időzítés',
     random: 'Véletlen irány',
     offset: 'Irány megadása',
+    aimToken: 'Célzás tokenre',
+    aim: 'Célzás',
+    icon: 'Célkereszt-kép',
     addLayer: 'Réteg hozzáadása',
     removeLayer: 'Réteg eltávolítása',
     delete: 'Effekt törlése',
@@ -115,13 +141,32 @@ const TRANSLATION = {
     presets: 'Sablonok',
     remove: 'Eltávolítás',
     help: 'Súgó',
-    rebuild: 'Handoutok újraépítése',
+    rebuild: 'Segédanyagok újraépítése',
     onRound: 'Minden fordulóban',
-    onTurn: 'Egy körben',
+    onTurn: 'Token köre',
     onEnter: 'Token belép',
     onLeave: 'Token kilép',
     menu: 'Menü',
     change: 'Módosítás',
+    hideReady: 'Elrejtés betöltéskor',
+  },
+  args: {
+    name: 'név',
+    id: 'id',
+    count: 'darab',
+    effect: 'effekt',
+    shortest: 'legrövidebb',
+    longest: 'leghosszabb',
+    across: 'jobbra',
+    down: 'lefelé',
+    radius: 'sugár',
+    n: 'n',
+    text: 'szöveg',
+    event: 'esemény',
+    action: 'művelet',
+    options: 'beállítások',
+    setting: 'beállítás',
+    value: 'érték',
   },
   prompts: {
     type: 'Effekt típusa',
@@ -132,6 +177,8 @@ const TRANSLATION = {
     intervalMax: 'Leghosszabb idő két megjelenítés között (ms)',
     dx: 'Mezők jobbra a végpontig (negatív: balra)',
     dy: 'Mezők lefelé a végpontig (negatív: felfelé)',
+    aimAt: 'Célzás erre',
+    aimToken: 'A célzott token',
     name: 'Effekt neve',
     radius: 'A terület sugara a token szélén túl, oldalegységben',
     shape: 'A terület alakja',
@@ -152,6 +199,10 @@ const TRANSLATION = {
       'Bekapcsolva az effektek azon az oldalon is futnak, amelyet egy KM éppen néz, akkor is, ha nincsenek ott játékosok.',
     maxSpawnsHint:
       'Ha egy oldal ennél többet kér, az effektek ritkítva futnak. A Roll20 nagyjából 60-ig marad gördülékeny.',
+    showReadyMessage: {
+      label: 'Kész üzenet megjelenítése betöltéskor',
+      desc: 'Bekapcsolva a PageFX minden sandbox-indításkor kész-kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+    },
   },
   status: {
     livePages: 'Aktív oldalak',
@@ -179,12 +230,15 @@ const TRANSLATION = {
     presets: 'Felsorolja a sablonokat csomagok szerint.',
     switches:
       'Be- vagy kikapcsolja, illetve szünetelteti és folytatja a kijelölt effekteket. Ha semmi sincs kijelölve, az on és a resume mindent újraindít, az off és a pause pedig mindent megállít (ahogy a !pageFX on és off az 1. verzióban).',
-    fire: 'Azonnal megjeleníti a kijelölt effekteket egyszer vagy néhányszor, hogy kipróbálhasd őket.',
+    fire: 'Azonnal lejátssza a kijelölt effekteket egyszer vagy néhányszor, hogy kipróbálhasd őket.',
     fx: 'Beállítja, mit jelenít meg egy réteg: beépített effektet (például burn-fire), egy mentett egyéni FX nevét, vagy JSON formátumú egyéni FX-definíciót.',
     interval:
       'Beállítja egy réteg két megjelenítése közötti időt ezredmásodpercben. Minden várakozás a két érték között véletlenszerűen alakul.',
     direction:
       'Sugárszerű effekteknél beállítja, hol érjen véget minden megjelenítés: random, vagy hány mezővel jobbra és lefelé a kiindulási ponttól.',
+    target:
+      'Egy sugárszerű réteget egy tokenre, egy token Aura 1-ének bármely pontjára, a legközelebbi játékos tokenre vagy az eseményindítót kiváltó tokenre irányít; a none visszatér az irányhoz.',
+    icon: 'A kijelölt effekt tokeneknek megadja a PageFX célkereszt-képét. Ha nincs kijelölés, a create új célkereszt tokent tesz az oldalad közepére.',
     area: 'Beállítja a területet: a token „Aura 1” sugarát oldalegységben, és az alakját.',
     intensity:
       'Megszorozza, milyen gyakran jelennek meg a kijelölt effektek (0,1–5). A global kulcsszóval minden effektre érvényes.',
@@ -197,15 +251,16 @@ const TRANSLATION = {
     delete: 'Leveszi az effektet a kijelölt tokenekről. A tokenek a térképen maradnak.',
     status: 'Felsorol minden effektet, az oldalát, és hogy fut-e.',
     settings: 'Megmutatja a beállításokat.',
-    set: 'Módosít egy beállítást: language, gmPagePreview, intensity vagy maxSpawnsPerSecond.',
+    set: 'Módosít egy beállítást: language, gmPagePreview, intensity, maxSpawnsPerSecond vagy showReadyMessage.',
     rescan:
       'Átveszi a PageFX vagy NullFX nevű új tokeneket, és elfelejti azokat az effekteket, amelyek tokenjeit törölték.',
-    journal: 'Újraépíti a súgó és a Command Deck handoutot.',
+    journal: 'Újraépíti a Súgó és a Parancspult segédanyagot.',
     help: 'Megmutatja ezt a listát.',
     handout:
-      'A teljes útmutató a „{help}” handoutban van; az egykattintásos gombok a „{deck}” handoutban.',
+      'A teljes útmutató a „{help}” segédanyagban van; az egykattintásos gombok a „{deck}” segédanyagban.',
   },
   deck: {
+    title: 'Parancspult',
     menuTitle: 'Menü',
     menuDesc: 'A főmenü az oldaladon lévő effekteket mutatja. Az Állapot mindet felsorolja.',
     newTitle: 'Új',
@@ -217,23 +272,24 @@ const TRANSLATION = {
     allDesc: 'Minden effekt megállítása vagy mindegyik újraindítása.',
     toolsTitle: 'Eszközök',
     toolsDesc:
-      'Másolt tokenek átvétele, törölt tokenek elfelejtése és ezeknek a handoutoknak az újraépítése.',
-    footer: 'A teljes útmutatót a „{help}” handoutban találod.',
+      'Másolt tokenek átvétele, törölt tokenek elfelejtése és ezeknek a segédanyagoknak az újraépítése.',
+    footer: 'A teljes útmutatót a „{help}” segédanyagban találod.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle: 'Időjárás- és környezeti effektek Roll20 térképekhez',
-    footer: 'Az egykattintásos vezérléshez használd a „{deck}” handoutot.',
+    footer: 'Az egykattintásos vezérléshez használd a „{deck}” segédanyagot.',
     overview: {
       heading: 'Áttekintés',
       body: 'A PageFX folyamatosan futó effektekkel tölti ki a térkép egy területét: eső, hó, parázs, gőz, szentjánosbogarak és még sok más. Minden effekt helyét egy token jelöli, és az „Aura 1” a terület. Az effektek minden olyan oldalon futnak, ahol játékosok vannak, azokon is, ahová egy kettévált csapat egy részét küldték, és leállnak, amikor a játékosok távoznak. Mindent a csevegő menüiből lehet beállítani, és az eseményindítók elindíthatják vagy leállíthatják az effekteket, ahogy a harci fordulók telnek vagy a tokenek mozognak.',
       demo: 'Nézz meg egy rövid bemutatót (az 1. verzióból)',
+      video: 'Nézd meg az útmutató videót',
     },
     quickStart: {
       heading: 'Gyors kezdés',
       steps: [
         'Tegyél egy tokent oda, ahol az effektnek lennie kell (a KM rétegen rejtve marad a játékosok elől), és jelöld ki.',
-        'Írd be: !pagefx presets, vagy nyisd meg a Command Deck handoutot és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
+        'Írd be: !pagefx presets, vagy nyisd meg a Parancspult segédanyagot, és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
         'Méretezd át a token „Aura 1” auráját, hogy beállítsd a területet, amelyet az effekt kitölt. Az aura rejtve marad a játékosok elől.',
         'Vidd át a játékosokat az oldalra. Az effekt elindul, és újra leáll, amikor távoznak.',
         'Írd be: !pagefx, hogy megnyisd a menüt, és kattints egy effektnél a Szerkesztés gombra a módosításhoz.',
@@ -251,6 +307,14 @@ const TRANSLATION = {
         'A Jumpgate fehérrel rajzolja az egyéni FX-definíciókat, hacsak nincsenek egyéni FX-ként elmentve, ezért a PageFX a sajátjait „PageFX: …” nevű egyéni FX-ként menti. Ezek törlődnek, amikor egyik effekt sem használja őket. Hagyd őket a helyükön.',
       ],
     },
+    aiming: {
+      heading: 'Célzás és horgonyok',
+      points: [
+        'Egy sugárszerű réteg iránya helyett célozható is: egy tokenre, egy token Aura 1-ének bármely pontjára, a legközelebbi játékos tokenre, vagy arra a tokenre, amely kiváltotta az effekt valamelyik eseményindítóját. Használd az effekt kártyáján a Célzás tokenre és a Célzás gombot, vagy a !pagefx target parancsot. Ha a cél nincs az oldalon, a réteg az irányát használja.',
+        'A részecske-effektekre nem lehet célozni: a Roll20-nak néhány másodpercébe telik elküldeni a játékosoknak egy módosított egyéni FX-et.',
+        'Nyomd meg az Új effekt gombot kijelölés nélkül, hogy egy célkereszt tokent tegyél a KM-rétegre az oldalad közepén, készen arra, hogy oda told, ahol az effektnek lennie kell. A Célkereszt-kép ugyanezt a megjelenést adja a már meglévő effekt tokeneknek.',
+      ],
+    },
     pages: {
       heading: 'Mely oldalakon futnak az effektek',
       points: [
@@ -266,16 +330,19 @@ const TRANSLATION = {
         'A sablon kész rétegeket ad egy effektnek. Ha utána módosítasz egy réteget, az effekt a sajátod lesz. Más Modok a PageFX.registerPreset segítségével adhatnak hozzá sablonokat.',
       colPack: 'Csomag',
       colPresets: 'Sablonok (név és azonosító)',
+      recipes:
+        'További kész effektek, zsáner szerint (fantasy, sci-fi, horror és modern), a receptek mappában vannak:',
+      recipesLink: 'PageFX receptek a GitHubon',
     },
     triggers: {
       heading: 'Eseményindítók',
       intro:
-        'Az eseményindító elindít, leállít, átkapcsol vagy megjelenít egy effektet, amikor valami történik. Az effekt kártyájáról vagy a !pagefx trigger add paranccsal adhatod hozzá őket.',
+        'Az eseményindító elindít, leállít, átkapcsol vagy lejátszik egy effektet, amikor valami történik. Az effekt kártyájáról vagy a !pagefx trigger add paranccsal adhatod hozzá őket.',
       points: [
         'Minden fordulóban: a Roll20 nem tárol fordulószámot, ezért egy forduló akkor kezdődik, amikor a kezdeményezési sorrend az utolsó bejegyzésről visszaugrik az elejére. Ha van „Round” nevű egyéni bejegyzés a sorrendben, akkor az számít. Válassz, hogy hány fordulónként, vagy egy adott fordulóban. A harc első fordulója nem számít változásnak.',
-        'Egy körben: amikor egy kiválasztott token a kezdeményezési sorrend élére kerül. A gombra kattintás előtt jelöld ki a tokent a térképen.',
+        'Token köre: amikor egy kiválasztott token a kezdeményezési sorrend élére kerül. A gombra kattintás előtt jelöld ki a tokent a térképen.',
         'Token belép vagy kilép: amikor egy token belép az effekt területére vagy kilép onnan, illetve egy általad kijelölt másik token „Aura 1” aurájába. Alapértelmezés szerint csak a játékosok által irányított tokenek számítanak; választhatsz bármely tokent, vagy megadhatsz neveket.',
-        'A Sorozat megjelenítése egyszerre többször jeleníti meg az effektet. A Csak az első alkalommal beállítás miatt az eseményindító csak egyszer lép működésbe.',
+        'A Sorozat lejátszása egyszerre többször jeleníti meg az effektet. A Csak az első alkalommal beállítás miatt az eseményindító csak egyszer lép működésbe.',
         'A Roll20 semmit sem jelez a Modoknak, amikor egy másik Mod mozgat egy tokent. A tokeneket mozgató Modok utána meghívhatják a PageFX.checkToken(token) függvényt.',
       ],
     },
@@ -283,7 +350,7 @@ const TRANSLATION = {
       heading: 'Effektmentes területek',
       points: [
         'Az effektmentes terület egy token, ahol soha nem jelenik meg effekt, például egy ház belseje viharban. A területe maga a token és az „Aura 1”.',
-        'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Command Deck handoutban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
+        'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Parancspult segédanyagban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
       ],
     },
     commands: {
@@ -300,12 +367,14 @@ const TRANSLATION = {
       colKey: 'Beállítás',
       colDesc: 'Mit csinál',
       rows: {
-        language: 'A PageFX menüinek, üzeneteinek és handoutjainak nyelve.',
+        language: 'A PageFX menüinek, üzeneteinek és segédanyagainak nyelve.',
         gmPagePreview:
           'Az effektek azon az oldalon is fussanak, amelyet egy KM éppen néz (alapból ki).',
         intensity: 'Megszorozza, milyen gyakran jelenik meg minden effekt (alapból 1).',
         maxSpawnsPerSecond:
           'Legfeljebb ennyi megjelenítés egy oldalon másodpercenként, 1–60 (alapból 30).',
+        showReadyMessage:
+          'Minden sandbox-indításkor kész-kártyát suttog Menü, Súgó és Beállítások gombokkal (alapból ki).',
       },
     },
     api: {
@@ -320,7 +389,9 @@ const TRANSLATION = {
         activate: 'Egy effekt be- vagy kikapcsolása, vagy átváltása (1. verzió).',
         start: 'Egy effekt be- vagy kikapcsolása, illetve szüneteltetése és folytatása.',
         setIntensity: 'Egy effekt intenzitásának módosítása.',
-        fire: 'Egy effekt azonnali megjelenítése.',
+        setTarget:
+          'Sugárszerű réteg célzása: "nearest", "trigger", {token: id}, {area: id}, vagy null az irányához. A create() is fogad target opciót.',
+        fire: 'Egy effekt azonnali lejátszása.',
         create:
           'Effektté alakít egy tokent a name, fx, interval, direction és intensity beállításokkal; vagy leveszi róla az effektet.',
         getEffect:
@@ -357,6 +428,7 @@ const TRANSLATION = {
       colLanguage: 'Nyelv',
       colNative: 'Eredeti név',
       colCode: 'Kód',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Köszönetnyilvánítás',
@@ -389,15 +461,15 @@ const TRANSLATION = {
       start: 'indítás',
       stop: 'leállítás',
       toggle: 'be- vagy kikapcsolás',
-      fire: 'egyszeri megjelenítés',
-      burst: 'sorozat: {count} megjelenítés',
+      fire: 'egyszeri lejátszás',
+      burst: 'sorozat lejátszása ({count}×)',
     },
     choice: {
       start: 'Indítás',
       stop: 'Leállítás',
       toggle: 'Be- vagy kikapcsolás',
-      fire: 'Egyszeri megjelenítés',
-      burst: 'Sorozat megjelenítése',
+      fire: 'Egyszeri lejátszás',
+      burst: 'Sorozat lejátszása',
     },
   },
   packs: {
@@ -456,6 +528,14 @@ const TRANSLATION = {
     badInterval: 'Add meg a megjelenítések közötti időt ms-ban, például: !pagefx interval 500 1500',
     badDirection:
       'Add meg: random, vagy a mezők számát jobbra és lefelé, például: !pagefx direction 2 -1',
+    badTarget:
+      'Használd: !pagefx target token <token id>, target area <token id>, target nearest, target trigger vagy target none.',
+    targetMissing: 'Az a token már nincs a játékban.',
+    targetOtherPage:
+      'A célzott tokennek ugyanazon az oldalon kell lennie, mint a(z) „{name}” effektnek.',
+    targetNotBeam:
+      'Csak sugárszerű effektekre (beam, breath, splatter, vagy -1 szögű egyéni FX) lehet célozni. Előbb változtasd meg, mit jelenít meg a(z) „{name}”.',
+    noReticle: 'A PageFX ezen példányában nincs célkereszt-kép.',
     badArea:
       'Adj meg egy sugarat oldalegységben, és circle vagy square alakot, például: !pagefx area 15 circle',
     badIntensity: 'Adj meg 0-nál nagyobb intenzitást, például: !pagefx intensity 1.5',

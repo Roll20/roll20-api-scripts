@@ -31,6 +31,9 @@ export const HANDOUT_DECK_NAME = `PageFX - ${DECK_TITLE}`;
 // on its image path. Only the webp files exist (thumb.png is a 404).
 export const HANDOUT_ICON_PATH = '/images/506991616/o-2KBIgum0flCxdYDGD2GQ/';
 export const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
+// Reticle image for effect anchor tokens (2.1): a library image, given as its
+// thumb address (Steve's art, uploaded 2026-12-09; this upload serves WebP only).
+export const FX_TOKEN_ICON = 'https://files.d20.io/images/509890357/8bWK9HRpUkGuiKsUnfMWNg/thumb.webp';
 
 export const AUTHOR_LINKS = {
   original: {
@@ -77,6 +80,10 @@ export const BUILTIN_COLOURS = [
 ];
 // Built-in types drawn from one point to another.
 export const BEAM_TYPES = ['beam', 'breath', 'splatter'];
+// What a beam-like layer can aim at (2.1): a chosen token or its area, or
+// the nearest player token or the token that set off a trigger.
+export const TARGET_TYPES_WITH_TOKEN = ['token', 'area'];
+export const TARGET_TYPES_WITHOUT_TOKEN = ['nearest', 'trigger'];
 // Names v1 accepted for built-in types.
 export const BUILTIN_TYPE_ALIASES = { explosion: 'explode' };
 
@@ -147,21 +154,35 @@ export const DEFAULT_SETTINGS = {
   gmPagePreview: false,
   intensity: 1,
   maxSpawnsPerSecond: DEFAULT_MAX_SPAWNS_PER_SECOND,
+  // Off by default: the ready card at each sandbox start (house standard).
+  showReadyMessage: false,
 };
 
-// Colour palette for chat cards and handouts.
-export const COLOR_HEADER_BG = '#1d1638';
-export const COLOR_HEADER_TEXT = '#e6dfff';
-export const COLOR_CARD_BG_TOP = '#2a1f4f';
-export const COLOR_CARD_BG_BOTTOM = '#151027';
-export const COLOR_BORDER = '#4b3a85';
-export const COLOR_TEXT = '#ece8f7';
-export const COLOR_MUTED = '#a99fc9';
+// Boolean settings, also read from the One-Click options.
+export const BOOLEAN_SETTINGS = ['gmPagePreview', 'showReadyMessage'];
+
+// The how-to video for version 2.
+export const HOWTO_VIDEO_URL = 'https://youtu.be/_Y1FTAT8_As';
+// The recipes folder: ready-made effects by setting.
+export const RECIPES_URL =
+  'https://github.com/Roll20/roll20-api-scripts/tree/master/PageFX/recipes';
+
+// Colour palette for chat cards and handouts: the house dark-slate layout
+// shared by MidNiteShadow7's Mods, with PageFX's own violet accent.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#b388ff';
 export const COLOR_BUTTON_BG = '#6a0dad';
 export const COLOR_BUTTON_TEXT = '#ffffff';
-export const COLOR_BUTTON2_BG = '#2f2556';
-export const COLOR_BUTTON2_BORDER = '#5b4a99';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+export const COLOR_SUCCESS = '#5fd38d';
+export const COLOR_FAILURE = '#ff7b7b';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';

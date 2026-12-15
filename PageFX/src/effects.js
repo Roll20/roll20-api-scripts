@@ -1,6 +1,7 @@
 // Effect lifecycle: adopting v1 tokens and following token changes.
 
 import {
+  FX_TOKEN_ICON,
   MAX_NAME_LENGTH,
   NEW_EFFECT_AREA_CELLS,
   NEW_EFFECT_INTERVAL_MS,
@@ -10,7 +11,9 @@ import {
   V1_NULL_NAME,
 } from './constants.js';
 import { pruneOwnedFx, pruneSharedFx, removeOwnedFx } from './fx.js';
+import { pageMetrics } from './geometry.js';
 import { refreshEffect, stopEffect, syncEffects } from './scheduler.js';
+import { pageValues } from './targets.js';
 import {
   cleanEffect,
   deleteEffect,
@@ -138,7 +141,8 @@ export function createEffect(token, name) {
   if (toText(token.get('name')) === '') {
     changes.name = NEW_EFFECT_NAME;
   }
-  if (!(toNumber(token.get('aura1_radius')) > 0)) {
+  const radius = toNumber(token.get('aura1_radius'));
+  if (radius === null || radius <= 0) {
     const page = getObj('page', token.get('_pageid'));
     const scale = toNumber(page?.get('scale_number')) || 1;
     changes.aura1_radius = NEW_EFFECT_AREA_CELLS * scale;
@@ -158,6 +162,50 @@ export function createEffect(token, name) {
     )
   );
   return { effect, created: true };
+}
+
+/**
+ * Makes a reticle anchor token on the GM layer in the middle of a page, ready
+ * to become an effect.
+ *
+ * @param {string} pageId Page ID.
+ * @param {string} [name] Token name.
+ * @returns {object|null} Roll20 graphic, or null when there is no reticle
+ *   image or no such page.
+ */
+export function createAnchorToken(pageId, name) {
+  const page = pageId ? getObj('page', pageId) : null;
+  if (!FX_TOKEN_ICON || !page) {
+    return null;
+  }
+  const metrics = pageMetrics(pageValues(page));
+  // The cell nearest the middle, so the token sits on the grid.
+  const col = Math.floor(metrics.widthPx / metrics.cellPx / 2);
+  const row = Math.floor(metrics.heightPx / metrics.cellPx / 2);
+  return createObj('graphic', {
+    _pageid: page.id,
+    layer: 'gmlayer',
+    imgsrc: FX_TOKEN_ICON,
+    name: truncate(toText(name) || NEW_EFFECT_NAME, MAX_NAME_LENGTH),
+    left: (col + 0.5) * metrics.cellPx,
+    top: (row + 0.5) * metrics.cellPx,
+    width: metrics.cellPx,
+    height: metrics.cellPx,
+  });
+}
+
+/**
+ * Gives a token the reticle image.
+ *
+ * @param {object} token Roll20 graphic.
+ * @returns {boolean} False when there is no reticle image.
+ */
+export function useReticle(token) {
+  if (!FX_TOKEN_ICON) {
+    return false;
+  }
+  token.set('imgsrc', FX_TOKEN_ICON);
+  return true;
 }
 
 /**
@@ -248,23 +296,9 @@ export function removeNullArea(id) {
 export function handleGraphicChange(token, prev = {}) {
   const effect = getEffect(token.id);
   if (effect) {
-    let changed = false;
-    if (effect.source === 'v1' && V1_FIELDS.some((k) => k in prev && prev[k] !== token.get(k))) {
-      const { layer } = readV1Token(token);
-      effect.layers[0] = layer;
-      changed = true;
-    }
-    if ('statusmarkers' in prev && prev.statusmarkers !== token.get('statusmarkers')) {
-      const disabled = hasMarker(token, V1_DISABLE_MARKER);
-      const wasDisabled = toText(prev.statusmarkers)
-        .split(',')
-        .some((m) => m.split('@')[0] === V1_DISABLE_MARKER);
-      if (disabled !== wasDisabled) {
-        effect.enabled = !disabled;
-        changed = true;
-      }
-    }
-    if (changed) {
+    const v1Changed = applyV1Fields(effect, token, prev);
+    const markerChanged = applyDisableMarker(effect, token, prev);
+    if (v1Changed || markerChanged) {
       refreshEffect(effect.id);
     } else if ('_pageid' in prev && prev._pageid !== token.get('_pageid')) {
       syncEffects();
@@ -280,6 +314,46 @@ export function handleGraphicChange(token, prev = {}) {
   } else if (nulls[token.id]?.source === 'v1' && 'name' in prev) {
     delete nulls[token.id];
   }
+}
+
+/**
+ * Rereads a version 1 effect's layer when its GM Notes or bars changed.
+ *
+ * @param {object} effect Effect.
+ * @param {object} token Roll20 graphic.
+ * @param {object} prev Previous values.
+ * @returns {boolean} True when the layer was reread.
+ */
+function applyV1Fields(effect, token, prev) {
+  if (effect.source !== 'v1' || !V1_FIELDS.some((k) => k in prev && prev[k] !== token.get(k))) {
+    return false;
+  }
+  effect.layers[0] = readV1Token(token).layer;
+  return true;
+}
+
+/**
+ * Turns an effect off or on when version 1's interdiction marker was added or
+ * taken away.
+ *
+ * @param {object} effect Effect.
+ * @param {object} token Roll20 graphic.
+ * @param {object} prev Previous values.
+ * @returns {boolean} True when the effect was switched.
+ */
+function applyDisableMarker(effect, token, prev) {
+  if (!('statusmarkers' in prev) || prev.statusmarkers === token.get('statusmarkers')) {
+    return false;
+  }
+  const disabled = hasMarker(token, V1_DISABLE_MARKER);
+  const wasDisabled = toText(prev.statusmarkers)
+    .split(',')
+    .some((m) => m.split('@')[0] === V1_DISABLE_MARKER);
+  if (disabled === wasDisabled) {
+    return false;
+  }
+  effect.enabled = !disabled;
+  return true;
 }
 
 /**

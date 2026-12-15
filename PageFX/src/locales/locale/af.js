@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX-opdragte',
     effect: 'Effek: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} is geïnstalleer. Kies ’n token op die kaart en klik op Voorinstellings om sy gebied met reën, gloeiende kole, vuurvliegies en meer te vul, of maak die kieslys oop.',
+  },
+  ready: {
+    body: 'PageFX {version} is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin ’n gereed-boodskap te sien.',
+  },
   messages: {
     readyHint: 'Tik !pagefx om die kieslys oop te maak.',
     adopted:
@@ -28,6 +35,10 @@ const TRANSLATION = {
     fxSet: 'Effek verander: {count}.',
     intervalSet: 'Tussentyd verander: {count}.',
     directionSet: 'Rigting verander: {count}.',
+    targetSet: 'Teiken verander: {count}.',
+    iconSet: 'Teikenkruis-beeld aan {count} token(s) gegee.',
+    anchorCreated:
+      'Nuwe effek op ’n teikenkruis-token in die middel van jou bladsy, op die GM-laag. Skuif dit na waar die effek moet wees.',
     areaSet: 'Gebied verander: {count}.',
     intensitySet: 'Intensiteit verander: {count}.',
     layerAdded: 'Laag bygevoeg: {count}.',
@@ -70,8 +81,20 @@ const TRANSLATION = {
     timing: 'elke {min}–{max} ms',
     directionRandom: 'lukrake rigting',
     directionOffset: 'eindig {dx}, {dy} selle verder',
+    target: {
+      token: 'gerig op {name}',
+      area: 'gerig op die gebied van {name}',
+      nearest: 'gerig op die naaste spelertoken',
+      trigger: 'gerig op die token wat ’n sneller laat afgaan het',
+    },
+    targetOr: '{target}, of {direction} as dit nie op die bladsy is nie',
+    aimToken: 'Die token self',
+    aimArea: 'Enige plek in sy Aura 1',
+    aimNearest: 'Die naaste spelertoken',
+    aimTrigger: 'Die token wat ’n sneller laat afgaan het',
+    aimNone: 'Niks (gebruik die rigting)',
     v1Note:
-      'Hierdie effek volg steeds sy token se SL-notas (“GM Notes”) en stawe, soos in PageFX 1.x. As jy dit hier verander, hou dit op.',
+      'Hierdie effek volg steeds sy token se GM-notas (“GM Notes”) en stawe, soos in PageFX 1.x. As jy dit hier verander, hou dit op.',
     preset: 'Voorinstelling',
     presetsHint:
       'Kies een of meer tokens op die kaart en klik dan op ’n voorinstelling. Tokens wat nog nie effekte is nie, word effekte, en hulle Aura 1 is die gebied wat die voorinstelling vul.',
@@ -89,7 +112,7 @@ const TRANSLATION = {
     turnOff: 'Skakel af',
     pause: 'Onderbreek',
     resume: 'Hervat',
-    fire: 'Vuur af',
+    fire: 'Laat verskyn',
     pauseAll: 'Onderbreek almal',
     resumeAll: 'Hervat almal',
     create: 'Nuwe effek',
@@ -107,6 +130,9 @@ const TRANSLATION = {
     timing: 'Tussentyd',
     random: 'Lukrake rigting',
     offset: 'Stel rigting',
+    aimToken: 'Rig op ’n token',
+    aim: 'Rig',
+    icon: 'Teikenkruis-beeld',
     addLayer: 'Voeg laag by',
     removeLayer: 'Verwyder laag',
     delete: 'Skrap effek',
@@ -121,6 +147,25 @@ const TRANSLATION = {
     onLeave: 'Token gaan uit',
     menu: 'Kieslys',
     change: 'Verander',
+    hideReady: 'Versteek by laai',
+  },
+  args: {
+    name: 'naam',
+    id: 'id',
+    count: 'aantal',
+    effect: 'effek',
+    shortest: 'kortste',
+    longest: 'langste',
+    across: 'regs',
+    down: 'af',
+    radius: 'radius',
+    n: 'getal',
+    text: 'teks',
+    event: 'gebeurtenis',
+    action: 'aksie',
+    options: 'opsies',
+    setting: 'instelling',
+    value: 'waarde',
   },
   prompts: {
     type: 'Soort effek',
@@ -131,6 +176,8 @@ const TRANSLATION = {
     intervalMax: 'Langste tyd tussen verskynings in ms',
     dx: 'Selle regs tot by die einde (negatief is links)',
     dy: 'Selle af tot by die einde (negatief is op)',
+    aimAt: 'Rig op',
+    aimToken: 'Token om op te rig',
     name: 'Naam van die effek',
     radius: 'Radius van die gebied rondom die token in bladsy-eenhede',
     shape: 'Vorm van die gebied',
@@ -148,9 +195,13 @@ const TRANSLATION = {
     language: 'Taal',
     globalIntensity: 'Intensiteit vir alle effekte',
     gmPreviewHint:
-      'Wanneer dit aan is, loop effekte ook op die bladsy waarna elke SL kyk, selfs sonder spelers daar.',
+      'Wanneer dit aan is, loop effekte ook op die bladsy waarna elke GM kyk, selfs sonder spelers daar.',
     maxSpawnsHint:
       'Effekte word uitgedun op ’n bladsy wat vir meer vra. Roll20 bly glad tot omtrent 60.',
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: 'Wanneer aan, fluister PageFX ’n gereed-kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.',
+    },
   },
   status: {
     livePages: 'Aktiewe bladsye',
@@ -166,7 +217,7 @@ const TRANSLATION = {
     nullAreas: 'Effekvrye gebiede',
     noEffects:
       'Nog geen effekte nie. Kies ’n token en tik !pagefx create, of maak die kieslys oop met !pagefx.',
-    gmPreview: 'SL-bladsyvoorskou',
+    gmPreview: 'GM-bladsyvoorskou',
     intensity: 'Intensiteit',
     maxSpawns: 'Maks. verskynings per sekonde, per bladsy',
   },
@@ -185,6 +236,9 @@ const TRANSLATION = {
       'Stel die tyd tussen ’n laag se verskynings, in millisekondes. Elke wagtyd word lukraak tussen die twee gekies.',
     direction:
       'Vir straalagtige effekte, stel waar elke verskyning eindig: lukraak, of ’n aantal selle regs en af van waar dit begin.',
+    target:
+      'Rig ’n straalagtige laag op ’n token, enige plek in ’n token se Aura 1, die naaste spelertoken of die token wat ’n sneller laat afgaan het; none gaan terug na die rigting.',
+    icon: 'Gee die gekose effek-tokens die PageFX-teikenkruisbeeld. As niks gekies is nie, sit create ’n nuwe teikenkruis-token in die middel van jou bladsy.',
     area: 'Stel die gebied: die radius van die token se Aura 1 in bladsy-eenhede, en sy vorm.',
     intensity:
       'Vermenigvuldig hoe gereeld die gekose effekte verskyn (0,1 tot 5). Met global verander dit vir elke effek.',
@@ -197,15 +251,16 @@ const TRANSLATION = {
     delete: 'Haal die effek van die gekose tokens af. Die tokens bly op die kaart.',
     status: 'Lys elke effek, sy bladsy, en of dit loop.',
     settings: 'Wys die instellings.',
-    set: 'Verander ’n instelling: language, gmPagePreview, intensity of maxSpawnsPerSecond.',
+    set: 'Verander ’n instelling: language, gmPagePreview, intensity, maxSpawnsPerSecond of showReadyMessage.',
     rescan:
       'Neem nuwe tokens met die naam PageFX of NullFX oor, en vergeet effekte waarvan die tokens geskrap is.',
-    journal: 'Herbou die uitdeelstukke Help en Command Deck.',
+    journal: 'Herbou die uitdeelstukke Help en Opdragpaneel.',
     help: 'Wys hierdie lys.',
     handout:
       'Volledige instruksies is in die uitdeelstuk “{help}”; knoppies met een klik is in “{deck}”.',
   },
   deck: {
+    title: 'Opdragpaneel',
     menuTitle: 'Kieslys',
     menuDesc: 'Die hoofkieslys lys die effekte op jou bladsy. Status lys hulle almal.',
     newTitle: 'Nuut',
@@ -227,12 +282,13 @@ const TRANSLATION = {
       heading: 'Oorsig',
       body: 'PageFX vul ’n gebied van die kaart met effekte wat aanhou: reën, sneeu, gloeiende kole, stoom, vuurvliegies en meer. ’n Token merk elke effek se plek, en sy Aura 1 is die gebied. Effekte loop op elke bladsy waar spelers is, ook bladsye waarheen ’n verdeelde groep gestuur is, en hou op wanneer die spelers weggaan. Alles word in kletskieslyste gestel, en snellers kan effekte begin of stop soos gevegsrondtes verbygaan of tokens beweeg.',
       demo: 'Kyk na ’n kort demo (van weergawe 1)',
+      video: 'Kyk na die instruksievideo',
     },
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        'Sit ’n token waar die effek moet wees (op die SL-laag bly dit vir spelers versteek) en kies dit.',
-        'Tik !pagefx presets, of maak die Command Deck oop en klik op Voorinstellings, en klik dan op ’n voorinstelling soos Swaar reën.',
+        'Sit ’n token waar die effek moet wees (op die GM-laag bly dit vir spelers versteek) en kies dit.',
+        'Tik !pagefx presets, of maak die opdragpaneel oop en klik op Voorinstellings, en klik dan op ’n voorinstelling soos Swaar reën.',
         'Verander die grootte van die token se Aura 1 om die gebied te stel wat die effek vul. Die aura is vir spelers versteek.',
         'Skuif die spelers na die bladsy. Die effek begin, en hou weer op wanneer hulle weggaan.',
         'Tik !pagefx om die kieslys oop te maak, en klik op Wysig by ’n effek om dit te verander.',
@@ -250,12 +306,20 @@ const TRANSLATION = {
         'Jumpgate teken eie FX-definisies in wit tensy hulle as eie FX gestoor is, daarom stoor PageFX sy eie as eie FX met die naam “PageFX: …”. Hulle word verwyder wanneer geen effek hulle gebruik nie. Los hulle net so.',
       ],
     },
+    aiming: {
+      heading: 'Rig en ankers',
+      points: [
+        '’n Straalagtige laag kan gerig word in plaas van ’n rigting te kry: op ’n token, enige plek in ’n token se Aura 1, op die naaste spelertoken, of op die token wat een van die effek se snellers laat afgaan het. Gebruik die knoppies Rig op ’n token en Rig op die effek se infokaart, of !pagefx target. Wanneer die teiken nie op die bladsy is nie, gebruik die laag sy rigting.',
+        'Deeltjie-effekte kan nie gerig word nie: Roll20 neem ’n paar sekondes om ’n veranderde eie FX na die spelers te stuur.',
+        'Klik Nuwe effek terwyl niks gekies is nie om ’n teikenkruis-token op die GM-laag in die middel van jou bladsy te plaas, gereed om te skuif na waar die effek moet wees. Teikenkruis-beeld gee effek-tokens wat jy reeds het dieselfde voorkoms.',
+      ],
+    },
     pages: {
       heading: 'Op watter bladsye effekte loop',
       points: [
         'Effekte loop op die bladsy met die spelerslint en op elke bladsy waarheen ’n speler apart geskuif is.',
-        'Skakel SL-bladsyvoorskou aan om effekte ook te laat loop op die bladsy waarna elke SL kyk, sodat jy hulle sonder spelers kan uittoets.',
-        'Elke bladsy kry hoogstens Maks. verskynings per sekonde (30 by verstek). As effekte vir meer vra, word sommige verskynings oorgeslaan, en die SL word een keer laat weet.',
+        'Skakel GM-bladsyvoorskou aan om effekte ook te laat loop op die bladsy waarna elke GM kyk, sodat jy hulle sonder spelers kan uittoets.',
+        'Elke bladsy kry hoogstens Maks. verskynings per sekonde (30 by verstek). As effekte vir meer vra, word sommige verskynings oorgeslaan, en die GM word een keer laat weet.',
         'Wanneer ’n ander Mod die spelerslint skuif of die groep verdeel, sê Roll20 vir niemand nie, daarom kyk PageFX elke paar sekondes en haal dit in.',
       ],
     },
@@ -265,16 +329,19 @@ const TRANSLATION = {
         '’n Voorinstelling gee ’n effek ’n stel klaargemaakte lae. As jy daarna ’n laag verander, word die effek jou eie. Ander Mods kan voorinstellings byvoeg met PageFX.registerPreset.',
       colPack: 'Pak',
       colPresets: 'Voorinstellings (naam en ID)',
+      recipes:
+        'Meer klaargemaakte effekte, volgens genre (fantasie, wetenskapfiksie, gruwel en modern), is in die resepte-gids:',
+      recipesLink: 'PageFX-resepte op GitHub',
     },
     triggers: {
       heading: 'Snellers',
       intro:
-        '’n Sneller begin, stop, skakel of vuur ’n effek af wanneer iets gebeur. Voeg hulle by op die effek se infokaart, of met !pagefx trigger add.',
+        '’n Sneller begin of stop ’n effek, skakel dit aan of af, of laat dit verskyn wanneer iets gebeur. Voeg hulle by op die effek se infokaart, of met !pagefx trigger add.',
       points: [
         'Elke rondte: Roll20 hou nie ’n rondtenommer by nie, dus begin ’n rondte wanneer die beurtvolgorde van sy laaste inskrywing terug na bo gaan. As daar ’n eie inskrywing in die beurtvolgorde met die naam “Round” is, word dit eerder gebruik. Kies elke soveel rondtes, of een rondte. Die eerste rondte van ’n geveg tel nie as ’n wisseling nie.',
         'Op ’n beurt: wanneer ’n gekose token bo-aan die beurtvolgorde kom. Kies die token op die kaart voordat jy op die knoppie klik.',
         'Token kom in of gaan uit: wanneer ’n token in of uit die effek se gebied beweeg, of die Aura 1 van ’n ander token wat jy kies. By verstek tel net tokens wat ’n speler beheer; kies enige token, of gee name.',
-        '“Vuur ’n sarsie af” laat die effek ’n paar keer gelyk verskyn. Met “Net die eerste keer” gaan ’n sneller net een keer af.',
+        '“Laat ’n sarsie verskyn” laat die effek ’n paar keer gelyk verskyn. Met “Net die eerste keer” gaan ’n sneller net een keer af.',
         'Roll20 vertel Mods niks wanneer ’n ander Mod ’n token skuif nie. Mods wat tokens skuif, kan daarna PageFX.checkToken(token) roep.',
       ],
     },
@@ -282,13 +349,13 @@ const TRANSLATION = {
       heading: 'Effekvrye gebiede',
       points: [
         '’n Effekvrye gebied is ’n token waar nooit ’n effek verskyn nie, soos die binnekant van ’n huis in ’n storm. Sy gebied is die token en sy Aura 1.',
-        'Kies die token en klik op Effekvrye gebied in die kieslys of die Command Deck. Tokens met die naam NullFX is, soos in weergawe 1, ook effekvrye gebiede.',
+        'Kies die token en klik op Effekvrye gebied in die kieslys of die opdragpaneel. Tokens met die naam NullFX is, soos in weergawe 1, ook effekvrye gebiede.',
       ],
     },
     commands: {
       heading: 'Opdragte',
       intro:
-        'Net SL’e kan hierdie opdragte gebruik. Hulle werk op die gekose tokens, of op die tokens wat met --ids gegee is. Laagopdragte werk op laag 1 tensy --layer iets anders sê. Ander Mods kan hulle ook stuur; antwoorde gaan na die SL.',
+        'Net GM’e kan hierdie opdragte gebruik. Hulle werk op die gekose tokens, of op die tokens wat met --ids gegee is. Laagopdragte werk op laag 1 tensy --layer iets anders sê. Ander Mods kan hulle ook stuur; antwoorde gaan na die GM.',
       colCommand: 'Opdrag',
       colDesc: 'Wat dit doen',
     },
@@ -300,10 +367,12 @@ const TRANSLATION = {
       colDesc: 'Wat dit doen',
       rows: {
         language: 'Die taal van PageFX se kieslyste, boodskappe en uitdeelstukke.',
-        gmPagePreview: 'Laat effekte ook loop op die bladsy waarna elke SL kyk (by verstek af).',
+        gmPagePreview: 'Laat effekte ook loop op die bladsy waarna elke GM kyk (by verstek af).',
         intensity: 'Vermenigvuldig hoe gereeld elke effek verskyn (1 by verstek).',
         maxSpawnsPerSecond:
           'Die meeste verskynings op een bladsy elke sekonde, 1 tot 60 (30 by verstek).',
+        showReadyMessage:
+          'Fluister ’n gereed-kaart met Kieslys-, Hulp- en Instellings-knoppies by elke begin van die sandput (by verstek af).',
       },
     },
     api: {
@@ -318,6 +387,8 @@ const TRANSLATION = {
         activate: 'Skakel een effek aan, af, of andersom (weergawe 1).',
         start: 'Skakel een effek aan of af, of onderbreek en hervat dit.',
         setIntensity: 'Verander een effek se intensiteit.',
+        setTarget:
+          'Rig ’n straalagtige laag: "nearest", "trigger", {token: id}, {area: id}, of null vir sy rigting. create() neem ook ’n target-opsie.',
         fire: 'Laat een effek nou verskyn.',
         create:
           'Maak ’n token ’n effek, met die opsies name, fx, interval, direction en intensity; of haal dit af.',
@@ -330,7 +401,7 @@ const TRANSLATION = {
       heading: 'Opgradering van weergawe 1',
       points: [
         'Tokens met die naam PageFX en NullFX word met die eerste begin oorgeneem en werk soos voorheen.',
-        'Totdat jy ’n effek in die klets verander, word dit steeds deur sy token se SL-notas (“GM Notes”), Bar 1 (tyd tussen verskynings) en Bar 2 (straalrigting) beheer, en die statusmerker interdiction skakel dit steeds af. Sodra jy dit in die klets verander, is die SL-notas en stawe weer joune.',
+        'Totdat jy ’n effek in die klets verander, word dit steeds deur sy token se GM-notas (“GM Notes”), Bar 1 (tyd tussen verskynings) en Bar 2 (straalrigting) beheer, en die statusmerker interdiction skakel dit steeds af. Sodra jy dit in die klets verander, is die GM-notas en stawe weer joune.',
         'Weergawe 1 het effekte net op die spelerslintbladsy geteken, en gestoorde eie FX twee keer laat verskyn. Albei is reggestel.',
         'Die opdragte van weergawe 1 werk steeds:',
       ],
@@ -340,7 +411,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Probleemoplossing',
       points: [
-        '’n Effek loop nie: maak sy infokaart oop. Die reël Toestand sê hoekom: af, onderbreek, geen effek gekies nie, kan nie loop nie (met die rede), of nie op ’n aktiewe bladsy nie (geen spelers daar nie; skakel SL-bladsyvoorskou aan om dit uit te toets).',
+        '’n Effek loop nie: maak sy infokaart oop. Die reël Toestand sê hoekom: af, onderbreek, geen effek gekies nie, kan nie loop nie (met die rede), of nie op ’n aktiewe bladsy nie (geen spelers daar nie; skakel GM-bladsyvoorskou aan om dit uit te toets).',
         'Jy sien niks: baie klein of kortstondige deeltjies is moeilik om op ’n besige kaart te sien. Probeer ’n voorinstelling, verhoog die intensiteit, of maak die gebied kleiner.',
         'Effekte lyk yl: die bladsy is dalk by Maks. verskynings per sekonde. Verlaag ’n paar intensiteite, of verhoog die limiet.',
         'Effekte het opgehou nadat ’n bladsy of speletjie gekopieer is: gebruik Soek weer.',
@@ -353,6 +424,7 @@ const TRANSLATION = {
       colLanguage: 'Taal',
       colNative: 'Eie naam',
       colCode: 'Kode',
+      switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
     },
     credits: {
       heading: 'Erkennings',
@@ -385,22 +457,22 @@ const TRANSLATION = {
       start: 'begin dit',
       stop: 'stop dit',
       toggle: 'skakel dit aan of af',
-      fire: 'vuur dit een keer af',
-      burst: 'vuur ’n sarsie van {count} af',
+      fire: 'laat dit een keer verskyn',
+      burst: 'laat ’n sarsie van {count} verskyn',
     },
     choice: {
       start: 'Begin',
       stop: 'Stop',
       toggle: 'Skakel aan of af',
-      fire: 'Vuur een keer af',
-      burst: 'Vuur ’n sarsie af',
+      fire: 'Laat een keer verskyn',
+      burst: 'Laat ’n sarsie verskyn',
     },
   },
   packs: {
     weather: 'Weer',
     fire: 'Vuur en hitte',
     water: 'Water',
-    magic: 'Magie en grillerig',
+    magic: 'Magies en grillerig',
     custom: 'Van ander Mods',
   },
   presets: {
@@ -449,6 +521,13 @@ const TRANSLATION = {
     isEffect: '“{name}” is ’n effek, dus kan dit nie ook ’n effekvrye gebied wees nie.',
     badInterval: 'Gee die tyd tussen verskynings in ms, byvoorbeeld: !pagefx interval 500 1500',
     badDirection: 'Gee random, of selle regs en af, byvoorbeeld: !pagefx direction 2 -1',
+    badTarget:
+      'Gebruik !pagefx target token <token id>, target area <token id>, target nearest, target trigger of target none.',
+    targetMissing: 'Daardie token is nie meer in die speletjie nie.',
+    targetOtherPage: 'Die token om op te rig moet op dieselfde bladsy wees as “{name}”.',
+    targetNotBeam:
+      'Net straalagtige effekte (beam, breath, splatter, of eie FX met angle -1) kan gerig word. Verander eers wat “{name}” laat verskyn.',
+    noReticle: 'Hierdie kopie van PageFX het geen teikenkruis-beeld nie.',
     badArea:
       'Gee ’n radius in bladsy-eenhede, en circle of square, byvoorbeeld: !pagefx area 15 circle',
     badIntensity: 'Gee ’n intensiteit bo 0, byvoorbeeld: !pagefx intensity 1.5',

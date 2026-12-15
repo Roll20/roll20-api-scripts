@@ -14,18 +14,35 @@ import {
   SCHEMA_VERSION,
   SCRIPT_VERSION,
   STATE_KEY,
+  BOOLEAN_SETTINGS,
+  TARGET_TYPES_WITH_TOKEN,
+  TARGET_TYPES_WITHOUT_TOKEN,
   V1_DISABLE_MARKER,
 } from './constants.js';
 import { describeFx, parseFxSpec } from './fx.js';
-import { getLocale } from './i18n.js';
-import { clamp, decodeNotes, hasMarker, isRecord, toNumber, toText, truncate } from './utils.js';
+import { getLocale, normalizeLocale } from './i18n.js';
+import {
+  clamp,
+  decodeNotes,
+  hasMarker,
+  isRecord,
+  parseBoolean,
+  toNumber,
+  toText,
+  truncate,
+} from './utils.js';
 
 /**
  * @typedef {object} Layer
  * @property {import('./fx.js').FxSpec|null} fx What to spawn.
  * @property {[number, number]} interval Shortest and longest time between spawns, in ms.
  * @property {null|'random'|{dx: number, dy: number}} direction End of beam-like effects, in cells.
+ * @property {Target|null} target What beam-like effects aim at instead (2.1).
  * @property {string|null} error Message key when the effect text could not be read.
+ */
+
+/**
+ * @typedef {{type: 'token'|'area', id: string}|{type: 'nearest'|'trigger'}} Target
  */
 
 /**
@@ -185,6 +202,7 @@ export function cleanLayer(raw) {
     fx: isRecord(l.fx) ? l.fx : null,
     interval: cleanInterval(l.interval),
     direction: cleanDirection(l.direction),
+    target: cleanTarget(l.target),
     error: typeof l.error === 'string' ? l.error : null,
   };
 }
@@ -214,6 +232,26 @@ export function cleanDirection(raw) {
   }
   if (isRecord(raw)) {
     return { dx: toNumber(raw.dx) || 0, dy: toNumber(raw.dy) || 0 };
+  }
+  return null;
+}
+
+/**
+ * Cleans a beam target.
+ *
+ * @param {*} raw Target, or nothing.
+ * @returns {Target|null} Target.
+ */
+export function cleanTarget(raw) {
+  if (!isRecord(raw)) {
+    return null;
+  }
+  if (TARGET_TYPES_WITH_TOKEN.includes(raw.type)) {
+    const id = toText(raw.id);
+    return id ? { type: raw.type, id } : null;
+  }
+  if (TARGET_TYPES_WITHOUT_TOKEN.includes(raw.type)) {
+    return { type: raw.type };
   }
   return null;
 }
@@ -334,14 +372,18 @@ export function getLang() {
 export function setSetting(key, value) {
   const s = getSettings();
   if (key === 'language') {
-    s.language = getLocale(value);
+    const locale = normalizeLocale(value);
+    if (!locale) {
+      return false;
+    }
+    s.language = locale;
     return true;
   }
-  if (key === 'gmPagePreview') {
+  if (BOOLEAN_SETTINGS.includes(key)) {
     if (typeof value !== 'boolean') {
       return false;
     }
-    s.gmPagePreview = value;
+    s[key] = value;
     return true;
   }
   if (key === 'intensity') {
@@ -363,6 +405,24 @@ export function setSetting(key, value) {
   return false;
 }
 
+// Settings the One-Click page can set.
+const USEROPTION_KEYS = ['language', 'showReadyMessage'];
+
+/**
+ * Reads a One-Click option. Roll20 sends a ticked checkbox as its value
+ * ("true") and an unticked one as an empty string, which means off.
+ *
+ * @param {string} key Setting name.
+ * @param {*} raw Option value.
+ * @returns {*} Value for setSetting.
+ */
+export function useroptionValue(key, raw) {
+  if (!BOOLEAN_SETTINGS.includes(key)) {
+    return raw;
+  }
+  return raw === '' || raw === undefined || raw === null ? false : parseBoolean(raw);
+}
+
 /**
  * Applies the One-Click useroptions when the GM has changed them.
  *
@@ -381,9 +441,9 @@ export function applyGlobalConfig() {
   // useroptions only change when the GM edits them, so remember what was last
   // applied; otherwise chat changes would be overwritten on every restart.
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-  for (const key of ['language']) {
+  for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setSetting(key, options[key]);
+      setSetting(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }
@@ -406,7 +466,9 @@ export function getEffects() {
  * @returns {Effect|undefined} Effect.
  */
 export function getEffect(id) {
-  return getState().effects[id];
+  const { effects } = getState();
+  // IDs can be typed, and every object also answers to "constructor" and others.
+  return Object.hasOwn(effects, id) ? effects[id] : undefined;
 }
 
 /**
