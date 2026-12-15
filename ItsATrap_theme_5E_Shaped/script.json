@@ -3,7 +3,7 @@
     "script": "theme.js",
     "version": "3.0.1",
     "previousversions": ["1.0", "1.1", "1.2", "3.0"],
-    "description": "# It's A Trap! - 5th Edition (Shapedv2) theme (Deprecated)\r\r_This script is deprecated. Please use the generic D&D 5E trap theme instead._\r",
+    "description": "# It's A Trap! - 5th Edition (Shapedv2) theme (Deprecated)\r\r**For It's a Trap! 3.x only.** It's a Trap! 4.0 and later have their trap themes built in: choose one with the **Trap theme** setting and don't install this Mod. Use this Mod only with It's a Trap! 3.13.3 or earlier.\r\r_This script is deprecated. Please use the generic D&D 5E trap theme instead._\r",
     "authors": "Ada Lindberg",
     "roll20userid": 46544,
     "useroptions": [],

@@ -1,5 +1,7 @@
 # It's A Trap! - Gamma World 7E theme
 
+**For It's a Trap! 3.x only.** It's a Trap! 4.0 and later have their trap themes built in: choose one with the **Trap theme** setting and don't install this Mod. Use this Mod only with It's a Trap! 3.13.3 or earlier.
+
 This is a trap theme to support the Gamma World 7E character sheet.
 
 ## Theme-specific properties
