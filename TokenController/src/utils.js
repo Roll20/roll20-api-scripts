@@ -268,9 +268,7 @@ export function findMarker(token, names) {
  * @returns {number[][]} Array of [x, y].
  */
 export function parseLastMove(raw) {
-  const numbers = toText(raw)
-    .split(',')
-    .map((n) => Number(n));
+  const numbers = toText(raw).split(',').map(Number);
   const points = [];
   for (let i = 0; i + 1 < numbers.length; i += 2) {
     if (Number.isFinite(numbers[i]) && Number.isFinite(numbers[i + 1])) {
@@ -278,4 +276,19 @@ export function parseLastMove(raw) {
     }
   }
   return points;
+}
+
+/**
+ * Returns the route mode for a version 4 path: run once, cycle (loop) or
+ * back and forth.
+ *
+ * @param {boolean} runOnce Version 4 runOnce flag.
+ * @param {boolean} cycles Version 4 isCycle flag.
+ * @returns {string} 'once', 'loop' or 'pingpong'.
+ */
+export function legacyRouteMode(runOnce, cycles) {
+  if (runOnce) {
+    return 'once';
+  }
+  return cycles ? 'loop' : 'pingpong';
 }

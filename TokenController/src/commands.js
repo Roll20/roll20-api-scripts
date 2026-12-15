@@ -1,9 +1,14 @@
 import {
-  buildButton,
+  buildButtonGrid,
+  buildButtonRows,
   buildDivider,
   buildRow,
-  buildSecondaryButton,
   buildSectionLabel,
+  button,
+  buttonLines,
+  CHAT_BODY_PX,
+  primaryButton,
+  VALUE_BUTTON_PX,
   whisper,
   whisperError,
   whisperWarning,
@@ -56,7 +61,7 @@ import {
   unlockToken,
 } from './engine.js';
 import { calibrateGrid, DIRECTIONS } from './grid.js';
-import { LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
+import { isRtl, keepLtr, localiseArgs, LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { translateLegacy } from './legacy.js';
 import { parseCode, recordingToRoute, stepsReturnToStart } from './routes.js';
@@ -90,6 +95,7 @@ import {
   tokenize,
   tokenLabel,
   toText,
+  legacyRouteMode,
 } from './utils.js';
 
 // Settings shown in the menu, in order, with how to prompt for them.
@@ -111,12 +117,15 @@ const SETTING_ROWS = [
   { key: 'transparentWalls', options: WALL_PASS_OPTIONS },
   { key: 'buttonStep' },
   { key: 'language' },
+  { key: 'showReadyMessage', options: ['on', 'off'], boolean: true },
 ];
 
 // Settings whose values are shown with a translated label.
-const OPTION_KEYS = SETTING_ROWS.filter((row) => row.options).map((row) => row.key);
+const OPTION_KEYS = new Set(
+  SETTING_ROWS.filter((row) => row.options && !row.boolean).map((row) => row.key)
+);
 
-const RECORD_OPS = ['undo', 'save', 'cancel', 'w', 's'];
+const RECORD_OPS = new Set(['undo', 'save', 'cancel', 'w', 's']);
 const MAX_LISTED_TOKENS = 30;
 
 /**
@@ -161,7 +170,8 @@ function fail(playerId, key, vars) {
  * @returns {void}
  */
 function done(playerId, key, vars) {
-  whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(tr(`messages.${key}`, vars))}</div>`);
+  const text = tr(`messages.${key}`, vars);
+  whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>`);
 }
 
 /**
@@ -191,7 +201,10 @@ function formatValue(key, value) {
   if ((key === 'lockMarker' || key === 'stopMarkers') && value === 'none') {
     return tr('values.none');
   }
-  if (OPTION_KEYS.includes(key)) {
+  if (typeof value === 'boolean') {
+    return tr(value ? 'values.on' : 'values.off');
+  }
+  if (OPTION_KEYS.has(key)) {
     return tr(`values.${key}.${value}`);
   }
   return String(value);
@@ -425,10 +438,10 @@ function findToken(msg, ref) {
   }
   const pageId = getPlayerPageId(msg.playerid);
   const lower = text.toLowerCase();
-  const named = findObjs({ _type: 'graphic', _subtype: 'token', _pageid: pageId }).filter(
+  const named = findObjs({ _type: 'graphic', _subtype: 'token', _pageid: pageId }).find(
     (tok) => toText(tok.get('name')).toLowerCase() === lower
   );
-  return named[0] || null;
+  return named || null;
 }
 
 /**
@@ -450,197 +463,321 @@ function namesOf(tokens) {
 // ---------------------------------------------------------------------------
 
 /**
- * Shows the main menu.
+ * Returns the main menu's status line.
  *
- * @param {string|null} playerId Player ID, or null for every GM.
- * @returns {void}
+ * @param {number} routeCount Number of routes.
+ * @returns {string} HTML.
  */
-export function showMainMenu(playerId) {
+function menuStatusLine(routeCount) {
   const s = getState();
-  const routes = listRoutes();
-  const patrolCount = Object.keys(s.patrols).length;
-  const lines = [];
-
   let statusKey = 'menu.statusRunning';
   if (s.paused) {
     statusKey = 'menu.statusPaused';
   } else if (isCombatActive() && getConfig().combatBehaviour !== 'ignore') {
     statusKey = `menu.statusCombat.${getConfig().combatBehaviour}`;
   }
-  lines.push(
-    `<div style="font-size:0.9em">${escapeHtml(tr(statusKey, { patrols: patrolCount, routes: routes.length }))}</div>`
-  );
+  const text = tr(statusKey, { patrols: Object.keys(s.patrols).length, routes: routeCount });
+  return `<div style="font-size:0.9em">${escapeHtml(text)}</div>`;
+}
 
-  lines.push(buildSectionLabel(tr('menu.routes')));
-  if (routes.length === 0) {
-    lines.push(`<div style="font-size:0.9em">${escapeHtml(tr('menu.noRoutes'))}</div>`);
-  }
-  for (const route of routes) {
+// Button columns (pixels) of the main menu's route rows: Start, Stop and more.
+// Open recordings use the first column's width.
+const MENU_ROUTE_WIDTHS = [56, 56, 30];
+
+// Columns of the main menu's button grids.
+const MENU_COLUMNS = 3;
+
+/**
+ * Returns the main menu's route rows, each with Start, Stop and more.
+ *
+ * @param {object[]} routes Route records.
+ * @returns {{label: string, buttons: object[]}[]} Rows for buildButtonRows.
+ */
+function menuRouteRows(routes) {
+  return routes.map((route) => {
     const count = tokensOnRoute(route.id).length;
-    const label = count > 0 ? `${route.name} (${count})` : route.name;
-    lines.push(
-      buildRow(
-        label,
-        buildButton(tr('buttons.start'), cmd(`start #${route.id}`)) +
-          buildSecondaryButton(tr('buttons.stop'), cmd(`stop #${route.id}`)) +
-          buildSecondaryButton('⋯', cmd(`show #${route.id}`))
-      )
-    );
-  }
+    return {
+      label: count > 0 ? `${route.name} (${count})` : route.name,
+      buttons: [
+        primaryButton(tr('buttons.start'), cmd(`start #${route.id}`)),
+        button(tr('buttons.stop'), cmd(`stop #${route.id}`)),
+        button('⋯', cmd(`show #${route.id}`)),
+      ],
+    };
+  });
+}
 
-  lines.push(buildSectionLabel(tr('menu.create')));
-  lines.push(
-    [
-      buildButton(
-        tr('buttons.add'),
-        cmd(`add ${query(tr('prompts.name'), null)} ${query(tr('prompts.code'), null, 'U2R2D2L2')}`)
-      ),
-      buildButton(tr('buttons.draw'), cmd(`draw ${query(tr('prompts.name'), null)}`)),
-      buildButton(tr('buttons.bounce'), cmd(`bounce ${query(tr('prompts.name'), null)}`)),
-      buildButton(tr('buttons.record'), cmd(`record ${query(tr('prompts.name'), null)}`)),
-      buildSecondaryButton(tr('buttons.examples'), cmd('examples')),
-    ].join('')
+/**
+ * Returns the main menu's buttons for making routes.
+ *
+ * @returns {object[]} Buttons.
+ */
+function menuCreateButtons() {
+  const name = query(tr('prompts.name'), null);
+  return [
+    primaryButton(
+      tr('buttons.add'),
+      cmd(`add ${name} ${query(tr('prompts.code'), null, 'U2R2D2L2')}`)
+    ),
+    primaryButton(tr('buttons.draw'), cmd(`draw ${name}`)),
+    primaryButton(tr('buttons.bounce'), cmd(`bounce ${name}`)),
+    primaryButton(tr('buttons.record'), cmd(`record ${name}`)),
+    button(tr('buttons.examples'), cmd('examples')),
+  ];
+}
+
+/**
+ * Returns the main menu's buttons for the selected tokens.
+ *
+ * @returns {object[]} Buttons.
+ */
+function menuSelectedButtons() {
+  return ['stop', 'reset', 'lock', 'unlock', 'leader', 'follow', 'unfollow'].map((key) =>
+    button(tr(`buttons.${key}`), cmd(key))
   );
+}
 
-  lines.push(buildSectionLabel(tr('menu.selected')));
-  lines.push(
-    [
-      buildSecondaryButton(tr('buttons.stop'), cmd('stop')),
-      buildSecondaryButton(tr('buttons.reset'), cmd('reset')),
-      buildSecondaryButton(tr('buttons.lock'), cmd('lock')),
-      buildSecondaryButton(tr('buttons.unlock'), cmd('unlock')),
-      buildSecondaryButton(tr('buttons.leader'), cmd('leader')),
-      buildSecondaryButton(tr('buttons.follow'), cmd('follow')),
-      buildSecondaryButton(tr('buttons.unfollow'), cmd('unfollow')),
-    ].join('')
-  );
-
-  lines.push(buildSectionLabel(tr('menu.tools')));
+/**
+ * Returns the main menu's tool buttons: pause or resume, combat, and more.
+ *
+ * @returns {object[]} Buttons.
+ */
+function menuToolButtons() {
+  const s = getState();
   const tools = [
     s.paused
-      ? buildButton(tr('buttons.resume'), cmd('resume'))
-      : buildSecondaryButton(tr('buttons.pause'), cmd('pause')),
+      ? primaryButton(tr('buttons.resume'), cmd('resume'))
+      : button(tr('buttons.pause'), cmd('pause')),
   ];
   if (getConfig().combatDetection !== 'tracker') {
     tools.push(
-      buildSecondaryButton(
+      button(
         tr(s.combat.manual ? 'buttons.combatOff' : 'buttons.combatOn'),
         cmd(`combat ${s.combat.manual ? 'off' : 'on'}`)
       )
     );
   }
   tools.push(
-    buildSecondaryButton(tr('buttons.stopAll'), cmd('stop all')),
-    buildSecondaryButton(tr('buttons.settings'), cmd('set')),
-    buildSecondaryButton(tr('buttons.status'), cmd('status')),
-    buildSecondaryButton(tr('buttons.help'), cmd('help'))
+    button(tr('buttons.stopAll'), cmd('stop all')),
+    button(tr('buttons.settings'), cmd('set')),
+    button(tr('buttons.status'), cmd('status')),
+    button(tr('buttons.help'), cmd('help'))
   );
-  lines.push(tools.join(''));
-
-  const recordings = Object.values(getRecordings());
-  if (recordings.length > 0) {
-    lines.push(buildSectionLabel(tr('menu.recordings')));
-    for (const rec of recordings) {
-      lines.push(buildRow(rec.name, buildButton(tr('buttons.open'), cmd(`record #${rec.id}`))));
-    }
-  }
-
-  whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  return tools;
 }
 
 /**
- * Shows a route's details and controls.
+ * Returns the main menu's open recordings as rows with an Open button.
+ *
+ * @returns {{label: string, buttons: object[]}[]} Rows for buildButtonRows.
+ */
+function menuRecordingRows() {
+  return Object.values(getRecordings()).map((rec) => ({
+    label: rec.name,
+    buttons: [primaryButton(tr('buttons.open'), cmd(`record #${rec.id}`))],
+  }));
+}
+
+/**
+ * Shows the main menu. Every button in it has one height, worked out from
+ * the longest label in the card.
+ *
+ * @param {string|null} playerId Player ID, or null for every GM.
+ * @returns {void}
+ */
+export function showMainMenu(playerId) {
+  const routes = listRoutes();
+  const routeRows = menuRouteRows(routes);
+  const recordingRows = menuRecordingRows();
+  const grids = [menuCreateButtons(), menuSelectedButtons(), menuToolButtons()];
+  const lines = Math.max(
+    buttonLines(grids.flat(), CHAT_BODY_PX / MENU_COLUMNS),
+    ...MENU_ROUTE_WIDTHS.map((w, i) =>
+      buttonLines(
+        [...routeRows, ...recordingRows].map((r) => r.buttons[i]),
+        w
+      )
+    )
+  );
+  const [create, selected, tools] = grids.map((list) =>
+    buildButtonGrid(list, MENU_COLUMNS, { lines })
+  );
+  const body = [
+    menuStatusLine(routes.length),
+    buildSectionLabel(tr('menu.routes')),
+    routeRows.length > 0
+      ? buildButtonRows(routeRows, { widths: MENU_ROUTE_WIDTHS, lines })
+      : `<div style="font-size:0.9em">${escapeHtml(tr('menu.noRoutes'))}</div>`,
+    buildSectionLabel(tr('menu.create')),
+    create,
+    buildSectionLabel(tr('menu.selected')),
+    selected,
+    buildSectionLabel(tr('menu.tools')),
+    tools,
+  ];
+  if (recordingRows.length > 0) {
+    body.push(
+      buildSectionLabel(tr('menu.recordings')),
+      buildButtonRows(recordingRows, { widths: [MENU_ROUTE_WIDTHS[0]], lines })
+    );
+  }
+  whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, body);
+}
+
+/**
+ * Describes a page grid's cell size for the status card.
+ *
+ * @param {object} grid Page grid.
+ * @returns {string} Size in pixels, such as "70.0" or "60.6 × 70.0".
+ */
+function cellSizeText(grid) {
+  if (grid.kind === 'hex') {
+    return `${grid.colStep.toFixed(1)} × ${grid.rowStep.toFixed(1)}`;
+  }
+  if (grid.kind === 'iso') {
+    return `${grid.width.toFixed(1)} × ${grid.height.toFixed(1)}`;
+  }
+  return grid.unit.toFixed(1);
+}
+
+/**
+ * Returns a route card's option rows, each with a button to change it.
+ *
+ * @param {object} route Route record.
+ * @returns {{label: string, buttons: object[]}[]} Rows for buildButtonRows.
+ */
+function routeOptionRows(route) {
+  const ref = `#${route.id}`;
+  const rows = [];
+  if (route.kind !== ROUTE_KIND_AREA) {
+    rows.push({
+      label: tr('route.mode'),
+      buttons: [
+        button(
+          tr(`values.mode.${route.mode}`),
+          cmd(`route ${ref} mode ${query(tr('route.mode'), ROUTE_MODE_OPTIONS)}`)
+        ),
+      ],
+    });
+  }
+  rows.push(
+    {
+      label: tr('route.interval'),
+      buttons: [
+        button(
+          route.interval ? tr('values.ms', { ms: route.interval }) : tr('values.default'),
+          cmd(`route ${ref} interval ${query(tr('prompts.interval'), null, route.interval || 0)}`)
+        ),
+      ],
+    },
+    {
+      label: tr('route.maxTokens'),
+      buttons: [
+        button(
+          route.maxTokens ? String(route.maxTokens) : tr('values.noLimit'),
+          cmd(`route ${ref} max ${query(tr('prompts.maxTokens'), null, route.maxTokens || 0)}`)
+        ),
+      ],
+    },
+    {
+      label: tr('route.randomStart'),
+      buttons: [
+        button(
+          tr(route.randomStart ? 'values.on' : 'values.off'),
+          cmd(`route ${ref} random ${route.randomStart ? 'off' : 'on'}`)
+        ),
+      ],
+    },
+    {
+      label: tr('route.walls'),
+      buttons: [
+        button(
+          route.walls
+            ? tr(`values.wallMode.${route.walls}`)
+            : `${tr('values.default')} (${tr('values.wallMode.' + getConfig().wallMode)})`,
+          cmd(`route ${ref} walls ${query(tr('route.walls'), ['default', ...WALL_MODE_OPTIONS])}`)
+        ),
+      ],
+    },
+    {
+      label: tr('route.start'),
+      buttons: [
+        route.start
+          ? button(tr('buttons.clearStart'), cmd(`route ${ref} start clear`))
+          : button(tr('buttons.setStart'), cmd(`route ${ref} start set`)),
+      ],
+    }
+  );
+  return rows;
+}
+
+/**
+ * Returns a route card's action buttons.
+ *
+ * @param {object} route Route record.
+ * @returns {object[]} Buttons.
+ */
+function routeActionButtons(route) {
+  const ref = `#${route.id}`;
+  return [
+    primaryButton(tr('buttons.start'), cmd(`start ${ref}`)),
+    button(tr('buttons.stop'), cmd(`stop ${ref}`)),
+    button(tr('buttons.reset'), cmd(`reset ${ref}`)),
+    route.kind === ROUTE_KIND_CODE
+      ? button(
+          tr('buttons.edit'),
+          cmd(`edit ${ref} ${query(tr('prompts.code'), null, route.code)}`)
+        )
+      : null,
+    button(
+      tr('buttons.rename'),
+      cmd(`rename ${ref} ${query(tr('prompts.newName'), null, route.name)}`)
+    ),
+    button(tr('buttons.copy'), cmd(`copy ${ref} ${query(tr('prompts.newName'), null)}`)),
+    button(tr('buttons.export'), cmd(`export ${ref}`)),
+    button(tr('buttons.remove'), cmd(`remove ${ref}`)),
+    button(tr('buttons.menu'), cmd('')),
+  ].filter(Boolean);
+}
+
+// Columns of the route card's action grid and the recording card's arrows.
+const CARD_COLUMNS = 3;
+
+/**
+ * Shows a route's details and controls. Every button in the card has one
+ * height, worked out from the longest label.
  *
  * @param {string} playerId Player ID.
  * @param {object} route Route record.
  * @returns {void}
  */
 function showRoute(playerId, route) {
-  const ref = `#${route.id}`;
   const tokens = tokensOnRoute(route.id).map(
     (id) => getObj('graphic', id) || { id, get: () => id }
   );
-  const area = route.kind === ROUTE_KIND_AREA;
-  const lines = [
+  const rows = routeOptionRows(route);
+  const actions = routeActionButtons(route);
+  const lines = Math.max(
+    buttonLines(
+      rows.map((r) => r.buttons[0]),
+      VALUE_BUTTON_PX
+    ),
+    buttonLines(actions, CHAT_BODY_PX / CARD_COLUMNS)
+  );
+  whisper(playerId, route.name, [
     buildRow(tr('route.path'), `<code>${escapeHtml(describeRoute(route))}</code>`),
-    area
-      ? ''
-      : buildRow(
-          tr('route.mode'),
-          buildSecondaryButton(
-            tr(`values.mode.${route.mode}`),
-            cmd(`route ${ref} mode ${query(tr('route.mode'), ROUTE_MODE_OPTIONS)}`)
-          )
-        ),
-    buildRow(
-      tr('route.interval'),
-      buildSecondaryButton(
-        route.interval ? tr('values.ms', { ms: route.interval }) : tr('values.default'),
-        cmd(`route ${ref} interval ${query(tr('prompts.interval'), null, route.interval || 0)}`)
-      )
-    ),
-    buildRow(
-      tr('route.maxTokens'),
-      buildSecondaryButton(
-        route.maxTokens ? String(route.maxTokens) : tr('values.noLimit'),
-        cmd(`route ${ref} max ${query(tr('prompts.maxTokens'), null, route.maxTokens || 0)}`)
-      )
-    ),
-    buildRow(
-      tr('route.randomStart'),
-      buildSecondaryButton(
-        tr(route.randomStart ? 'values.on' : 'values.off'),
-        cmd(`route ${ref} random ${route.randomStart ? 'off' : 'on'}`)
-      )
-    ),
-    buildRow(
-      tr('route.walls'),
-      buildSecondaryButton(
-        route.walls
-          ? tr(`values.wallMode.${route.walls}`)
-          : `${tr('values.default')} (${tr(`values.wallMode.${getConfig().wallMode}`)})`,
-        cmd(`route ${ref} walls ${query(tr('route.walls'), ['default', ...WALL_MODE_OPTIONS])}`)
-      )
-    ),
-    buildRow(
-      tr('route.start'),
-      route.start
-        ? buildSecondaryButton(tr('buttons.clearStart'), cmd(`route ${ref} start clear`))
-        : buildSecondaryButton(tr('buttons.setStart'), cmd(`route ${ref} start set`))
-    ),
+    buildButtonRows(rows, { lines }),
     buildRow(
       tr('route.tokens'),
       escapeHtml(tokens.length > 0 ? namesOf(tokens) : tr('values.none'))
     ),
     buildDivider(),
-    [
-      buildButton(tr('buttons.start'), cmd(`start ${ref}`)),
-      buildSecondaryButton(tr('buttons.stop'), cmd(`stop ${ref}`)),
-      buildSecondaryButton(tr('buttons.reset'), cmd(`reset ${ref}`)),
-      route.kind === ROUTE_KIND_CODE
-        ? buildSecondaryButton(
-            tr('buttons.edit'),
-            cmd(`edit ${ref} ${query(tr('prompts.code'), null, route.code)}`)
-          )
-        : '',
-      buildSecondaryButton(
-        tr('buttons.rename'),
-        cmd(`rename ${ref} ${query(tr('prompts.newName'), null, route.name)}`)
-      ),
-      buildSecondaryButton(
-        tr('buttons.copy'),
-        cmd(`copy ${ref} ${query(tr('prompts.newName'), null)}`)
-      ),
-      buildSecondaryButton(tr('buttons.export'), cmd(`export ${ref}`)),
-      buildSecondaryButton(tr('buttons.remove'), cmd(`remove ${ref}`)),
-      buildSecondaryButton(tr('buttons.menu'), cmd('')),
-    ].join(''),
-  ];
-  whisper(playerId, route.name, lines);
+    buildButtonGrid(actions, CARD_COLUMNS, { lines }),
+  ]);
 }
 
 /**
- * Shows a recording's controls.
+ * Shows a recording's controls. Every button in the card has one height.
  *
  * @param {string} playerId Player ID.
  * @param {object} recording Recording record.
@@ -651,51 +788,78 @@ function showRecording(playerId, recording) {
   const step = getConfig().buttonStep;
   const token = getObj('graphic', recording.tokenId);
   const moves = recording.entries.length - 1;
-  const dirButton = (dir) => buildButton(dir, cmd(`record ${ref} ${dir} ${step}`));
-  const lines = [
-    `<div style="font-size:0.9em">${escapeHtml(tr('record.intro', { token: tokenLabel(token, recording.tokenId), count: moves }))}</div>`,
-    `<div style="text-align:center">${dirButton('UL')}${dirButton('U')}${dirButton('UR')}</div>`,
-    `<div style="text-align:center">${dirButton('L')}${buildSecondaryButton(tr('buttons.wait'), cmd(`record ${ref} W`))}${dirButton('R')}</div>`,
-    `<div style="text-align:center">${dirButton('DL')}${dirButton('D')}${dirButton('DR')}</div>`,
-    buildRow(
-      tr('settings.buttonStep.label'),
-      buildSecondaryButton(
+  const dirButton = (dir) => primaryButton(dir, cmd(`record ${ref} ${dir} ${step}`));
+  const arrows = [
+    dirButton('UL'),
+    dirButton('U'),
+    dirButton('UR'),
+    dirButton('L'),
+    button(tr('buttons.wait'), cmd(`record ${ref} W`)),
+    dirButton('R'),
+    dirButton('DL'),
+    dirButton('D'),
+    dirButton('DR'),
+  ];
+  const stepRow = {
+    label: tr('settings.buttonStep.label'),
+    buttons: [
+      button(
         String(step),
         cmd(`set buttonStep ${query(tr('settings.buttonStep.label'), null, step)}`)
-      )
-    ),
-    buildDivider(),
-    [
-      buildSecondaryButton(tr('buttons.stealth'), cmd(`record ${ref} S`)),
-      buildSecondaryButton(tr('buttons.undo'), cmd(`record ${ref} undo`)),
-      buildButton(tr('buttons.save'), cmd(`record ${ref} save`)),
-      buildSecondaryButton(tr('buttons.cancel'), cmd(`record ${ref} cancel`)),
-    ].join(''),
+      ),
+    ],
+  };
+  const actions = [
+    button(tr('buttons.stealth'), cmd(`record ${ref} S`)),
+    button(tr('buttons.undo'), cmd(`record ${ref} undo`)),
+    primaryButton(tr('buttons.save'), cmd(`record ${ref} save`)),
+    button(tr('buttons.cancel'), cmd(`record ${ref} cancel`)),
   ];
-  whisper(playerId, tr('record.title', { name: recording.name }), lines);
+  const lines = Math.max(
+    buttonLines(arrows, CHAT_BODY_PX / CARD_COLUMNS),
+    buttonLines(stepRow.buttons, VALUE_BUTTON_PX),
+    buttonLines(actions, CHAT_BODY_PX / 2)
+  );
+  whisper(playerId, tr('record.title', { name: recording.name }), [
+    `<div style="font-size:0.9em">${escapeHtml(tr('record.intro', { token: tokenLabel(token, recording.tokenId), count: moves }))}</div>`,
+    buildButtonGrid(arrows, CARD_COLUMNS, { lines, compass: true }),
+    buildButtonRows([stepRow], { lines }),
+    buildDivider(),
+    buildButtonGrid(actions, 2, { lines }),
+  ]);
 }
 
 /**
- * Shows every setting with a button to change it.
+ * Shows every setting with a button to change it. Every button in the card
+ * has one width and one height, worked out from the longest value.
  *
  * @param {string} playerId Player ID.
  * @returns {void}
  */
 function showSettings(playerId) {
   const config = getConfig();
-  const lines = SETTING_ROWS.map((row) => {
+  const rows = SETTING_ROWS.map((row) => {
     const label = tr(`settings.${row.key}.label`);
     const options = row.key === 'language' ? SUPPORTED_LOCALES : row.options || null;
-    return buildRow(
+    return {
       label,
-      buildSecondaryButton(
-        formatValue(row.key, config[row.key]),
-        cmd(`set ${row.key} ${query(label, options, config[row.key])}`)
-      )
-    );
+      buttons: [
+        button(
+          formatValue(row.key, config[row.key]),
+          cmd(`set ${row.key} ${query(label, options, config[row.key])}`)
+        ),
+      ],
+    };
   });
-  lines.push(buildDivider(), buildSecondaryButton(tr('buttons.menu'), cmd('')));
-  whisper(playerId, tr('titles.settings'), lines);
+  const lines = buttonLines(
+    rows.map((r) => r.buttons[0]),
+    VALUE_BUTTON_PX
+  );
+  whisper(playerId, tr('titles.settings'), [
+    buildButtonRows(rows, { lines }),
+    buildDivider(),
+    buildButtonGrid([button(tr('buttons.menu'), cmd(''))], 2, { lines }),
+  ]);
 }
 
 /**
@@ -706,7 +870,10 @@ function showSettings(playerId) {
  */
 function showHelp(playerId) {
   const rows = HELP_COMMANDS.map(([text, key]) =>
-    buildRow(text ? `${COMMAND} ${text}` : COMMAND, escapeHtml(tr(`help.${key}`)))
+    buildRow(
+      text ? `${COMMAND} ${localiseArgs(text, lang())}` : COMMAND,
+      escapeHtml(tr(`help.${key}`))
+    )
   );
   rows.push(
     `<div style="font-size:0.85em;margin-top:4px">${escapeHtml(tr('help.footer', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME, legacy: LEGACY_PREFIXES.join(', ') }))}</div>`
@@ -922,6 +1089,67 @@ function commandBounce(msg, words) {
 }
 
 /**
+ * Sets or clears a route's fixed start. Setting it uses the one selected token.
+ *
+ * @param {object} msg Chat message.
+ * @param {object} route Route record.
+ * @param {string} value 'clear', or anything else to set the start.
+ * @returns {boolean} True when the route changed.
+ */
+function setRouteStart(msg, route, value) {
+  if (value.toLowerCase() === 'clear') {
+    updateRoute(route.id, { start: null });
+    return true;
+  }
+  const tokens = readSelection(msg).tokens;
+  if (tokens.length !== 1) {
+    fail(msg.playerid, 'selectOneToken');
+    return false;
+  }
+  const [token] = tokens;
+  updateRoute(route.id, {
+    start: {
+      pageId: token.get('_pageid'),
+      left: token.get('left'),
+      top: token.get('top'),
+      rotation: token.get('rotation'),
+    },
+  });
+  return true;
+}
+
+/**
+ * Sets one route option from its text value. Random Start also takes 'toggle'.
+ *
+ * @param {object} msg Chat message.
+ * @param {object} route Route record.
+ * @param {string} key Route option key.
+ * @param {string} option Option as typed, for the error message.
+ * @param {string} value Value as typed.
+ * @returns {boolean} True when the route changed.
+ */
+function setRouteValue(msg, route, key, option, value) {
+  const raw =
+    key === 'randomStart' && value.toLowerCase() === 'toggle' ? !route.randomStart : value;
+  const result = validateRouteOption(key, raw);
+  if (!result.valid) {
+    fail(msg.playerid, 'badRouteValue', { option: tr(ROUTE_OPTION_LABELS[key] || option), value });
+    return false;
+  }
+  updateRoute(route.id, { [key]: result.value });
+  return true;
+}
+
+// Labels of the route options, as the route card shows them.
+const ROUTE_OPTION_LABELS = {
+  mode: 'route.mode',
+  interval: 'route.interval',
+  maxTokens: 'route.maxTokens',
+  randomStart: 'route.randomStart',
+  walls: 'route.walls',
+};
+
+/**
  * `route <route> <option> <value>`: change a route option.
  *
  * @param {object} msg Chat message.
@@ -949,41 +1177,18 @@ function commandRouteOption(msg, words) {
     walls: 'walls',
     start: 'start',
   };
-  const key = aliases[option];
-  if (!key) {
+  if (!Object.hasOwn(aliases, option)) {
     fail(msg.playerid, 'unknownRouteOption', { option });
     return;
   }
+  const key = aliases[option];
 
-  if (key === 'start') {
-    const mode = value.toLowerCase();
-    if (mode === 'clear') {
-      updateRoute(route.id, { start: null });
-    } else {
-      const tokens = readSelection(msg).tokens;
-      if (tokens.length !== 1) {
-        fail(msg.playerid, 'selectOneToken');
-        return;
-      }
-      const [token] = tokens;
-      updateRoute(route.id, {
-        start: {
-          pageId: token.get('_pageid'),
-          left: token.get('left'),
-          top: token.get('top'),
-          rotation: token.get('rotation'),
-        },
-      });
-    }
-  } else {
-    const raw =
-      key === 'randomStart' && value.toLowerCase() === 'toggle' ? !route.randomStart : value;
-    const result = validateRouteOption(key, raw);
-    if (!result.valid) {
-      fail(msg.playerid, 'badRouteValue', { option, value });
-      return;
-    }
-    updateRoute(route.id, { [key]: result.value });
+  const changed =
+    key === 'start'
+      ? setRouteStart(msg, route, value)
+      : setRouteValue(msg, route, key, option, value);
+  if (!changed) {
+    return;
   }
   clearTrackCache();
   showRoute(msg.playerid, findRoute(`#${route.id}`));
@@ -1026,9 +1231,7 @@ function commandCopy(msg, words) {
   const route = requireRoute(msg, names[0]);
   const name = route && checkNewName(msg, names[1]);
   if (route && name) {
-    const { id, ...fields } = route;
-    void id;
-    createRoute(msg, { ...JSON.parse(JSON.stringify(fields)), name });
+    createRoute(msg, { ...JSON.parse(JSON.stringify(exportRecord(route))), name });
   }
 }
 
@@ -1053,7 +1256,7 @@ function commandRemove(msg, words) {
   if (!confirmed) {
     whisper(msg.playerid, SCRIPT_NAME, [
       `<div>${escapeHtml(tr('messages.confirmRemove', { name: route.name, count: tokensOnRoute(route.id).length }))}</div>`,
-      buildButton(tr('buttons.confirm'), cmd(`remove #${route.id} confirm`)),
+      buildButtonGrid([primaryButton(tr('buttons.confirm'), cmd(`remove #${route.id} confirm`))]),
     ]);
     return;
   }
@@ -1070,8 +1273,14 @@ function commandRemove(msg, words) {
 function commandExamples(msg) {
   let added = 0;
   for (const example of EXAMPLE_ROUTES) {
-    if (!findRoute(example.name)) {
-      const fields = { name: example.name, kind: ROUTE_KIND_CODE, code: example.code };
+    const name = tr(`examples.${example.key}`);
+    // One added in English, or in another language before, counts as there
+    const known = [
+      example.name,
+      ...SUPPORTED_LOCALES.map((code) => t(`examples.${example.key}`, code)),
+    ];
+    if (!known.some((n) => findRoute(n))) {
+      const fields = { name, kind: ROUTE_KIND_CODE, code: example.code };
       if (addRoute({ mode: defaultMode(fields), ...fields })) {
         added++;
       }
@@ -1088,8 +1297,8 @@ function commandExamples(msg) {
  * @returns {object} Export record.
  */
 function exportRecord(route) {
-  const { id, ...fields } = route;
-  void id;
+  const fields = { ...route };
+  delete fields.id;
   return fields;
 }
 
@@ -1111,8 +1320,8 @@ function commandExport(msg, words) {
   }
   const json = JSON.stringify(routes.map(exportRecord));
   whisper(msg.playerid, tr('titles.export'), [
-    `<div style="font-size:0.85em">${escapeHtml(tr('messages.exportHint', { command: `${COMMAND} import` }))}</div>`,
-    `<div style="font-family:monospace;word-break:break-all;font-size:0.8em">${escapeHtml(json)}</div>`,
+    `<div style="font-size:0.85em">${escapeHtml(tr('messages.exportHint', { command: COMMAND + ' import' }))}</div>`,
+    `<div style="font-family:monospace;word-break:break-all;font-size:0.8em${isRtl(lang()) ? ';direction:ltr;text-align:left;unicode-bidi:embed' : ''}">${escapeHtml(json)}</div>`,
   ]);
 }
 
@@ -1152,7 +1361,7 @@ function commandImport(msg, raw) {
         name: item.name,
         kind: ROUTE_KIND_CODE,
         code: item.path,
-        mode: item.runOnce ? 'once' : item.isCycle ? 'loop' : 'pingpong',
+        mode: legacyRouteMode(item.runOnce, item.isCycle),
         interval: item.intervalOverride,
         maxTokens: item.maxTokens,
         randomStart: item.randomStart === true,
@@ -1194,7 +1403,8 @@ function commandStart(msg, words) {
       started.push(token);
       offPage = Math.max(offPage, result.offPage);
     } else {
-      (failures[result.reason] ||= []).push(token);
+      failures[result.reason] ||= [];
+      failures[result.reason].push(token);
     }
   }
   if (started.length > 0) {
@@ -1386,33 +1596,31 @@ function commandUnfollow(msg) {
 // ---------------------------------------------------------------------------
 
 /**
- * `record …`: start a recording, or work on one.
- *
- *   record <name>                start recording the selected token
- *   record <tokenId> <name>      start recording a token (v4 `build`)
- *   record <ref> <dir> [cells]   move the token and record it
- *   record <ref> W | S           record a wait or a stealth toggle
- *   record <ref> undo|save|cancel
- *   record status                list recordings
+ * Shows every recording, or says there are none.
  *
  * @param {object} msg Chat message.
- * @param {object[]} words Arguments.
  * @returns {void}
  */
-function commandRecord(msg, words) {
-  if (words.length === 0 || (words.length === 1 && words[0].text.toLowerCase() === 'status')) {
-    const recordings = Object.values(getRecordings());
-    if (recordings.length === 0) {
-      done(msg.playerid, 'noRecordings');
-    }
-    for (const rec of recordings) {
-      showRecording(msg.playerid, rec);
-    }
-    return;
+function showRecordings(msg) {
+  const recordings = Object.values(getRecordings());
+  if (recordings.length === 0) {
+    done(msg.playerid, 'noRecordings');
   }
+  for (const rec of recordings) {
+    showRecording(msg.playerid, rec);
+  }
+}
 
-  // An operation on an existing recording: the last word (or the one before a
-  // number) is a direction or operation, and the rest names the recording.
+/**
+ * Reads an operation on an existing recording: the last word (or the one
+ * before a number) is a direction or operation, and the rest names the
+ * recording.
+ *
+ * @param {object[]} words Arguments.
+ * @returns {{recording: object, op: string, amount: number|null}|null} The
+ *          operation, or null when the words do not name one.
+ */
+function parseRecordingOp(words) {
   let opIndex = words.length - 1;
   let amount = null;
   if (words.length >= 3 && parseStrictInt(words.at(-1).text) !== null) {
@@ -1420,35 +1628,47 @@ function commandRecord(msg, words) {
     amount = parseStrictInt(words.at(-1).text);
   }
   const op = words[opIndex]?.text.toUpperCase();
-  const isOp = op && (DIRECTIONS[op] || RECORD_OPS.includes(op.toLowerCase()));
+  const isOp = op && (DIRECTIONS[op] || RECORD_OPS.has(op.toLowerCase()));
   const recording =
     words.length >= 2 && isOp ? findRecording(joinWords(words.slice(0, opIndex))) : null;
-  if (recording) {
-    runRecordOp(msg, recording, op, amount);
-    return;
-  }
+  return recording ? { recording, op, amount } : null;
+}
 
-  const onlyRecording = words.length === 1 ? findRecording(words[0].text) : null;
-  if (onlyRecording) {
-    showRecording(msg.playerid, onlyRecording);
-    return;
-  }
-
-  // Start a new recording.
-  let token = null;
-  let nameWords = words;
+/**
+ * Works out which token a new recording is for: a token ID before the name
+ * (v4 `build`), or the one selected token.
+ *
+ * @param {object} msg Chat message.
+ * @param {object[]} words Arguments.
+ * @returns {{token: object, nameWords: object[]}|null} Token and the words of
+ *          the name, or null (after telling the GM) when no single token is selected.
+ */
+function recordingTarget(msg, words) {
   const byId = getObj('graphic', words[0].text);
   if (isToken(byId) && words.length > 1) {
-    token = byId;
-    nameWords = words.slice(1);
-  } else {
-    const tokens = readSelection(msg).tokens;
-    if (tokens.length !== 1) {
-      fail(msg.playerid, 'selectOneToken');
-      return;
-    }
-    [token] = tokens;
+    return { token: byId, nameWords: words.slice(1) };
   }
+  const tokens = readSelection(msg).tokens;
+  if (tokens.length !== 1) {
+    fail(msg.playerid, 'selectOneToken');
+    return null;
+  }
+  return { token: tokens[0], nameWords: words };
+}
+
+/**
+ * Starts recording a new route.
+ *
+ * @param {object} msg Chat message.
+ * @param {object[]} words Arguments: an optional token ID, then the name.
+ * @returns {void}
+ */
+function startRecording(msg, words) {
+  const target = recordingTarget(msg, words);
+  if (!target) {
+    return;
+  }
+  const { token, nameWords } = target;
   const name = checkNewName(msg, joinWords(nameWords));
   if (!name) {
     return;
@@ -1464,6 +1684,41 @@ function commandRecord(msg, words) {
     Number(token.get('top')) || 0,
   ]);
   showRecording(msg.playerid, created);
+}
+
+/**
+ * `record …`: start a recording, or work on one.
+ *
+ *   record <name>                start recording the selected token
+ *   record <tokenId> <name>      start recording a token (v4 `build`)
+ *   record <ref> <dir> [cells]   move the token and record it
+ *   record <ref> W | S           record a wait or a stealth toggle
+ *   record <ref> undo|save|cancel
+ *   record status                list recordings
+ *
+ * @param {object} msg Chat message.
+ * @param {object[]} words Arguments.
+ * @returns {void}
+ */
+function commandRecord(msg, words) {
+  if (words.length === 0 || (words.length === 1 && words[0].text.toLowerCase() === 'status')) {
+    showRecordings(msg);
+    return;
+  }
+
+  const operation = parseRecordingOp(words);
+  if (operation) {
+    runRecordOp(msg, operation.recording, operation.op, operation.amount);
+    return;
+  }
+
+  const onlyRecording = words.length === 1 ? findRecording(words[0].text) : null;
+  if (onlyRecording) {
+    showRecording(msg.playerid, onlyRecording);
+    return;
+  }
+
+  startRecording(msg, words);
 }
 
 /**
@@ -1567,7 +1822,7 @@ function commandSet(msg, words) {
   const raw = joinWords(words.slice(1));
   const result = setConfigValue(key, raw);
   if (!result.valid) {
-    fail(msg.playerid, 'badSettingValue', { key, value: raw });
+    fail(msg.playerid, 'badSettingValue', { key: tr(`settings.${key}.label`), value: raw });
     return;
   }
   clearTrackCache();
@@ -1590,7 +1845,11 @@ function commandSet(msg, words) {
 function commandCombat(msg, words) {
   const value = words[0]?.text.toLowerCase();
   const combat = getState().combat;
-  combat.manual = value === 'on' ? true : value === 'off' ? false : !combat.manual;
+  if (value === 'on' || value === 'off') {
+    combat.manual = value === 'on';
+  } else {
+    combat.manual = !combat.manual;
+  }
   if (getConfig().combatDetection === 'tracker') {
     whisperWarning(msg.playerid, tr('warnings.combatTrackerOnly'));
   }
@@ -1672,12 +1931,7 @@ function commandStatus(msg) {
   ];
   if (ctx) {
     const grid = ctx.grid;
-    const cell =
-      grid.kind === 'hex'
-        ? `${grid.colStep.toFixed(1)} × ${grid.rowStep.toFixed(1)}`
-        : grid.kind === 'iso'
-          ? `${grid.width.toFixed(1)} × ${grid.height.toFixed(1)}`
-          : grid.unit.toFixed(1);
+    const cell = cellSizeText(grid);
     lines.push(
       buildDivider(),
       buildRow(tr('status.page'), escapeHtml(toText(ctx.page.get('name')))),
@@ -1687,7 +1941,7 @@ function commandStatus(msg) {
           tr(`values.grid.${grid.kind}`) + (grid.snap ? '' : ` (${tr('values.gridless')})`)
         )
       ),
-      buildRow(tr('status.cell'), escapeHtml(`${cell} px`)),
+      buildRow(tr('status.cell'), keepLtr(escapeHtml(`${cell} px`), lang())),
       buildRow(
         tr('status.calibration'),
         escapeHtml(getCalibration(pageId) ? tr('values.on') : tr('values.off'))
@@ -1751,6 +2005,68 @@ function commandPause(msg, paused) {
 // ---------------------------------------------------------------------------
 
 /**
+ * `show <route>`: show a route's card.
+ *
+ * @param {object} msg Chat message.
+ * @param {object[]} words Arguments.
+ * @returns {void}
+ */
+function commandShow(msg, words) {
+  const route = requireRoute(msg, joinWords(words));
+  if (route) {
+    showRoute(msg.playerid, route);
+  }
+}
+
+/**
+ * `journal`: rebuild the Help and Command Deck handouts.
+ *
+ * @param {object} msg Chat message.
+ * @returns {void}
+ */
+function commandJournal(msg) {
+  installHandouts();
+  done(msg.playerid, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
+}
+
+// Handlers for each subcommand, taking the chat message, the arguments and
+// the raw text after the subcommand (for import).
+const SUBCOMMANDS = {
+  menu: (msg) => showMainMenu(msg.playerid),
+  help: (msg) => showHelp(msg.playerid),
+  start: commandStart,
+  stop: commandStop,
+  reset: commandReset,
+  pause: (msg) => commandPause(msg, true),
+  resume: (msg) => commandPause(msg, false),
+  lock: (msg, args) => commandLock(msg, true, args),
+  unlock: (msg, args) => commandLock(msg, false, args),
+  leader: (msg) => commandLeader(msg),
+  follow: commandFollow,
+  unfollow: (msg) => commandUnfollow(msg),
+  add: commandAdd,
+  edit: commandEdit,
+  draw: commandDraw,
+  bounce: commandBounce,
+  record: commandRecord,
+  route: commandRouteOption,
+  show: commandShow,
+  rename: commandRename,
+  copy: commandCopy,
+  remove: commandRemove,
+  list: commandList,
+  examples: (msg) => commandExamples(msg),
+  export: commandExport,
+  import: (msg, args, rawRest) => commandImport(msg, rawRest),
+  combat: commandCombat,
+  set: commandSet,
+  calibrate: commandCalibrate,
+  status: (msg) => commandStatus(msg),
+  journal: commandJournal,
+  unitpx: (msg) => whisperWarning(msg.playerid, tr('warnings.unitPx')),
+};
+
+/**
  * Runs a command.
  *
  * @param {object} msg Chat message.
@@ -1761,111 +2077,11 @@ function commandPause(msg, paused) {
 function routeCommand(msg, words, rawRest) {
   const [first, ...args] = words;
   const sub = first ? first.text.toLowerCase() : 'menu';
-  switch (sub) {
-    case 'menu':
-      showMainMenu(msg.playerid);
-      break;
-    case 'help':
-      showHelp(msg.playerid);
-      break;
-    case 'start':
-      commandStart(msg, args);
-      break;
-    case 'stop':
-      commandStop(msg, args);
-      break;
-    case 'reset':
-      commandReset(msg, args);
-      break;
-    case 'pause':
-      commandPause(msg, true);
-      break;
-    case 'resume':
-      commandPause(msg, false);
-      break;
-    case 'lock':
-      commandLock(msg, true, args);
-      break;
-    case 'unlock':
-      commandLock(msg, false, args);
-      break;
-    case 'leader':
-      commandLeader(msg);
-      break;
-    case 'follow':
-      commandFollow(msg, args);
-      break;
-    case 'unfollow':
-      commandUnfollow(msg);
-      break;
-    case 'add':
-      commandAdd(msg, args);
-      break;
-    case 'edit':
-      commandEdit(msg, args);
-      break;
-    case 'draw':
-      commandDraw(msg, args);
-      break;
-    case 'bounce':
-      commandBounce(msg, args);
-      break;
-    case 'record':
-      commandRecord(msg, args);
-      break;
-    case 'route':
-      commandRouteOption(msg, args);
-      break;
-    case 'show': {
-      const route = requireRoute(msg, joinWords(args));
-      if (route) {
-        showRoute(msg.playerid, route);
-      }
-      break;
-    }
-    case 'rename':
-      commandRename(msg, args);
-      break;
-    case 'copy':
-      commandCopy(msg, args);
-      break;
-    case 'remove':
-      commandRemove(msg, args);
-      break;
-    case 'list':
-      commandList(msg, args);
-      break;
-    case 'examples':
-      commandExamples(msg);
-      break;
-    case 'export':
-      commandExport(msg, args);
-      break;
-    case 'import':
-      commandImport(msg, rawRest);
-      break;
-    case 'combat':
-      commandCombat(msg, args);
-      break;
-    case 'set':
-      commandSet(msg, args);
-      break;
-    case 'calibrate':
-      commandCalibrate(msg, args);
-      break;
-    case 'status':
-      commandStatus(msg);
-      break;
-    case 'journal':
-      installHandouts();
-      done(msg.playerid, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
-      break;
-    case 'unitpx':
-      whisperWarning(msg.playerid, tr('warnings.unitPx'));
-      break;
-    default:
-      fail(msg.playerid, 'unknownCommand', { command: first.text });
+  if (!Object.hasOwn(SUBCOMMANDS, sub)) {
+    fail(msg.playerid, 'unknownCommand', { command: first.text });
+    return;
   }
+  SUBCOMMANDS[sub](msg, args, rawRest);
 }
 
 /**

@@ -1,4 +1,3 @@
-import { whisper } from './chat.js';
 import { handleInput, showMainMenu } from './commands.js';
 import { SCRIPT_LAST_UPDATED, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import {
@@ -16,6 +15,7 @@ import {
 } from './engine.js';
 import { t } from './i18n.js';
 import { installHandouts, removeLegacyHandout } from './journals.js';
+import { sendStartMessage } from './ready.js';
 import {
   applyGlobalConfig,
   findRoute,
@@ -25,7 +25,7 @@ import {
   getState,
   initialiseState,
 } from './state.js';
-import { escapeHtml, isJumpgate, isToken } from './utils.js';
+import { isJumpgate, isToken } from './utils.js';
 import { clearWallCache, isBarrier } from './walls.js';
 
 let ready = false;
@@ -144,6 +144,35 @@ function publishApi() {
 }
 
 /**
+ * Returns the notices to give the GM at start-up: an upgrade from version 4,
+ * the old usage guide removed, and patrols dropped because their tokens are
+ * gone.
+ *
+ * @param {number|null} migratedFrom Major version migrated from, or null.
+ * @param {number} removedGuide Old usage guide handouts removed.
+ * @param {number} dropped Patrols dropped.
+ * @returns {string[]} Notice texts.
+ */
+function startNotices(migratedFrom, removedGuide, dropped) {
+  const lang = getConfig().language;
+  const notices = [];
+  if (migratedFrom === 4) {
+    const info = getState().notices.migratedV4 || {};
+    notices.push(t('messages.migrated', lang, info));
+    if (info.unitPx && info.unitPx !== 70) {
+      notices.push(t('warnings.unitPx', lang));
+    }
+    if (removedGuide > 0) {
+      notices.push(t('messages.removedGuide', lang));
+    }
+  }
+  if (dropped > 0) {
+    notices.push(t('messages.pruned', lang, { count: dropped }));
+  }
+  return notices;
+}
+
+/**
  * Startup: migrate state, clean up, install handouts and greet the GM.
  *
  * @returns {void}
@@ -163,26 +192,7 @@ function checkInstall() {
     `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] (${isJumpgate() ? 'Jumpgate' : 'Legacy'}) <=-`
   );
 
-  const lang = getConfig().language;
-  const line = (text) => `<div style="margin-top:3px">${escapeHtml(text)}</div>`;
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-  if (migratedFrom === 4) {
-    const info = getState().notices.migratedV4 || {};
-    lines.push(line(t('messages.migrated', lang, info)));
-    if (info.unitPx && info.unitPx !== 70) {
-      lines.push(line(t('warnings.unitPx', lang)));
-    }
-    if (removedGuide > 0) {
-      lines.push(line(t('messages.removedGuide', lang)));
-    }
-  }
-  if (dropped > 0) {
-    lines.push(line(t('messages.pruned', lang, { count: dropped })));
-  }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  sendStartMessage(startNotices(migratedFrom, removedGuide, dropped));
   if (migratedFrom === 4) {
     showMainMenu(null);
   }

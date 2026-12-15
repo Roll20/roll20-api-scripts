@@ -2,7 +2,13 @@
 
 A Roll20 Mod that moves tokens for you: guards walk their rounds, carts follow their drivers and statues stay where you put them.
 
-**Version 5.0.0 is a full rewrite that works in Jumpgate and Legacy games.** It no longer needs HTML Builder. Version 4 paths, patrolling tokens, locks, followers, the `T-Cntrl_` macros and the `!tc` commands keep working.
+**Version 5 is a full rewrite that works in Jumpgate and Legacy games.** It no longer needs HTML Builder. Version 4 paths, patrolling tokens, locks, followers, the `T-Cntrl_` macros and the `!tc` commands keep working.
+
+## How-To Video
+
+[![TokenController how-to video](https://img.youtube.com/vi/VH_80iShAcc/hqdefault.jpg)](https://youtu.be/VH_80iShAcc)
+
+[Watch the TokenController how-to video on YouTube](https://youtu.be/VH_80iShAcc).
 
 ## Installation
 
@@ -71,7 +77,7 @@ New routes that end where they start loop; others go back and forth. Click **⋯
 - **Reset** returns tokens to where they were before they started, on their original layer.
 - **Pause All** / **Resume** stop and restart every patrol at once.
 - **Lock** holds a token in place. Locked tokens do not patrol or follow until unlocked. **Lock Mode** chooses how: Roll20's own position lock (the default), undoing any move, or simply holding still.
-- **Follow**: select the leader and click **Leader**, then select the followers and click **Follow**. Or type the leader's name: `!tokencontroller follow Goblin Boss`. **Follow Mode** chooses between single file (followers walk in the leader's footsteps) and formation (followers keep their place around the leader; drag a follower to change its place). Followers can follow other followers.
+- **Follow**: select the leader and click **Leader**, then select the followers and click **Follow**. Or type the leader's name: `!tokencontroller follow Goblin Boss`. **Follow Mode** chooses between single file (followers walk in the leader's footsteps, each far enough back to clear the token in front, so wagons and cars bigger than a square don't overlap) and formation (followers keep their place around the leader; drag a follower to change its place). Followers can follow other followers.
 - Dragging a patrolling token carries its patrol on from where you drop it, unless **Dragging a Patrol** is set to `stop`.
 - **Stop Markers**: list status markers such as `dead;red` with `!tokencontroller set stopMarkers dead;red`. A patrolling token that gets one leaves its route (**Stop Marker Action** chooses whether it stays where it is or goes back to where it started), marked tokens stop following, and the followers of a marked leader stop too. The markers are checked every quarter of a second, even while patrols are paused for combat, so markers added by other Mods count. Number badges are ignored and custom markers match by name.
 - **Walls**: Roll20 does not stop tokens that Mods move at walls, so TokenController checks every move itself. With **Walls** set to `hold`, patrols wait at dynamic lighting walls and closed doors and windows (and carry on when a door opens); with `turn` they turn back. Followers wait rather than cross a wall. Open doors and windows let tokens through. **Wall Check** chooses whether only a token's centre or its whole width must stay clear, and **One-Way Walls** and **See-Through Walls** whether those kinds block. Give a route its own `walls` option to override the setting, for example `ignore` for a ghost.
@@ -152,29 +158,63 @@ Only GMs, and other Mods (see [Working with Other Mods](#working-with-other-mods
 
 ## Settings
 
-| Key                | Setting            | Default    | Description                                                                                         |
-| ------------------ | ------------------ | ---------- | --------------------------------------------------------------------------------------------------- |
-| `interval`         | Interval           | `2000`     | Milliseconds between steps (250 to 600000). Values under 10 are seconds.                            |
-| `movement`         | Movement           | `cell`     | `cell` moves one cell per step; `segment` moves a whole step such as `U3` at once.                  |
-| `facing`           | Turn Tokens        | `off`      | `off`, or the way the token art faces: `up`, `down`, `left` or `right`.                             |
-| `combatDetection`  | Combat Detection   | `both`     | `tracker`, `manual` or `both`.                                                                      |
-| `combatBehaviour`  | Combat Behaviour   | `pause`    | `pause`, `step` or `ignore`.                                                                        |
-| `lockMode`         | Lock Mode          | `native`   | `native` (Roll20's position lock), `revert` (undo moves) or `freeze`.                               |
-| `lockMarker`       | Lock Marker        | `none`     | A status marker shown on locked tokens, or `none`. Players can see markers.                         |
-| `followMode`       | Follow Mode        | `trail`    | `trail` (single file) or `formation`.                                                               |
-| `manualMove`       | Dragging a Patrol  | `continue` | `continue` (carry on from where it is dropped) or `stop`.                                           |
-| `stopMarkers`      | Stop Markers       | `none`     | Status markers, separated by semicolons, that take a token off its route and stop it following.     |
-| `markerAction`     | Stop Marker Action | `stop`     | `stop` (stay where it is) or `reset` (go back to where it started).                                 |
-| `wallMode`         | Walls              | `ignore`   | `ignore` (walk through walls), `hold` (wait at them) or `turn` (turn back). Routes can override it. |
-| `wallCheck`        | Wall Check         | `centre`   | `centre` (the token's centre must stay clear of walls) or `width` (its whole width must).           |
-| `oneWayWalls`      | One-Way Walls      | `block`    | `block` or `pass`.                                                                                  |
-| `transparentWalls` | See-Through Walls  | `block`    | `block` or `pass`.                                                                                  |
-| `buttonStep`       | Cells per Click    | `1`        | How far the recording arrows move a token.                                                          |
-| `language`         | Language           | `en-US`    | One of 24 languages. `!tokencontroller set language` lists them.                                    |
+| Key                | Setting                        | Default    | Description                                                                                                                                                          |
+| ------------------ | ------------------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `interval`         | Interval                       | `2000`     | Milliseconds between steps (250 to 600000). Values under 10 are seconds.                                                                                             |
+| `movement`         | Movement                       | `cell`     | `cell` moves one cell per step; `segment` moves a whole step such as `U3` at once.                                                                                   |
+| `facing`           | Turn Tokens                    | `off`      | `off`, or the way the token art faces: `up`, `down`, `left` or `right`.                                                                                              |
+| `combatDetection`  | Combat Detection               | `both`     | `tracker`, `manual` or `both`.                                                                                                                                       |
+| `combatBehaviour`  | Combat Behaviour               | `pause`    | `pause`, `step` or `ignore`.                                                                                                                                         |
+| `lockMode`         | Lock Mode                      | `native`   | `native` (Roll20's position lock), `revert` (undo moves) or `freeze`.                                                                                                |
+| `lockMarker`       | Lock Marker                    | `none`     | A status marker shown on locked tokens, or `none`. Players can see markers.                                                                                          |
+| `followMode`       | Follow Mode                    | `trail`    | `trail` (single file) or `formation`.                                                                                                                                |
+| `manualMove`       | Dragging a Patrol              | `continue` | `continue` (carry on from where it is dropped) or `stop`.                                                                                                            |
+| `stopMarkers`      | Stop Markers                   | `none`     | Status markers, separated by semicolons, that take a token off its route and stop it following.                                                                      |
+| `markerAction`     | Stop Marker Action             | `stop`     | `stop` (stay where it is) or `reset` (go back to where it started).                                                                                                  |
+| `wallMode`         | Walls                          | `ignore`   | `ignore` (walk through walls), `hold` (wait at them) or `turn` (turn back). Routes can override it.                                                                  |
+| `wallCheck`        | Wall Check                     | `centre`   | `centre` (the token's centre must stay clear of walls) or `width` (its whole width must).                                                                            |
+| `oneWayWalls`      | One-Way Walls                  | `block`    | `block` or `pass`.                                                                                                                                                   |
+| `transparentWalls` | See-Through Walls              | `block`    | `block` or `pass`.                                                                                                                                                   |
+| `buttonStep`       | Cells per Click                | `1`        | How far the recording arrows move a token.                                                                                                                           |
+| `language`         | Language                       | `en-US`    | One of 24 languages. `!tokencontroller set language` lists them.                                                                                                     |
+| `showReadyMessage` | Show the ready message at load | `off`      | `on` whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. The first install always gets a welcome card. |
 
-**Movement**, **Turn Tokens**, **Combat Detection**, **Combat Behaviour**, **Lock Mode**, **Follow Mode** and **Language** can also be set on the Mod's settings page in the API Scripts screen.
+**Movement**, **Turn Tokens**, **Combat Detection**, **Combat Behaviour**, **Lock Mode**, **Follow Mode**, **Language** and **Show the ready message at load** can also be set on the Mod's settings page in the API Scripts screen.
 
 Games upgraded from version 4 keep their interval, sub-step, rotation, combat patrol and units-per-click settings, and use undo-moves locks with the red marker, as version 4 did.
+
+## Languages
+
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!tokencontroller set language <code>`, or by clicking its code in the Languages table of the **TokenController - Help** handout.
+
+Words you type stay in English in every language: commands, route options, step codes and the values of settings. Translated text shows them as they are typed, with their meaning in brackets. Hebrew cards and handouts read from right to left, with commands and step codes kept left to right. The handouts keep their English names in the Journal.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Working with Other Mods
 
@@ -192,7 +232,7 @@ TokenController.start(tokenId, 'Guard Walk'); // true when started
 TokenController.stop(tokenId);
 TokenController.reset(tokenId);
 TokenController.routeOf(tokenId); // "Guard Walk" or null
-TokenController.version; // "5.0.1"
+TokenController.version; // "5.1.0"
 ```
 
 ## Upgrading from Version 4

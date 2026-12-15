@@ -181,3 +181,56 @@ test('Stop Markers accept lists and reject names that are not markers', () => {
   assert.deepEqual(validateConfigValue('markerAction', 'Reset'), { valid: true, value: 'reset' });
   assert.equal(validateConfigValue('markerAction', 'explode').valid, false);
 });
+
+test('a saved v5 state comes back whole, without its damaged records', () => {
+  const pos = { pageId: 'p', left: 10, top: 20, rotation: 0 };
+  const { state, migratedFrom } = migrateState({
+    schemaVersion: 5,
+    nextId: 'broken',
+    routes: { r7: { id: 'r7', name: 'East', kind: 'code', code: 'R5', mode: 'loop' }, bad: 'x' },
+    locks: { t1: { ...pos, native: true }, t2: { ...pos, mode: 'freeze' }, t3: { ...pos }, t4: {} },
+    follows: {
+      t5: { leaderId: 't1', offset: [70, 0] },
+      t6: { leaderId: 't1', offset: 'x' },
+      t7: { leaderId: 't7' },
+    },
+    leaders: { gm1: 't1', gm2: '' },
+    recordings: {
+      a: { name: 'Rounds', tokenId: 't8', pageId: 'p', entries: [{ x: 1, y: 2 }, { wait: 1 }, 5] },
+      b: { name: 'No token', entries: [] },
+    },
+    calibrations: { p: { dx: 1, dy: 2, scale: 1 }, q: { dx: 1, dy: 2, scale: 0 }, r: 'x' },
+    patrols: 'not a record',
+    combat: { manual: true, active: false, turnId: 't1' },
+    paused: true,
+    notices: { installed: true },
+  });
+  assert.equal(migratedFrom, null);
+  assert.deepEqual(Object.keys(state.routes), ['r7']);
+  assert.equal(state.nextId, 8);
+  assert.deepEqual(
+    Object.entries(state.locks).map(([id, lock]) => [id, lock.mode]),
+    [
+      ['t1', 'native'],
+      ['t2', 'freeze'],
+      ['t3', 'revert'],
+    ]
+  );
+  assert.deepEqual(state.follows, {
+    t5: { leaderId: 't1', offset: [70, 0] },
+    t6: { leaderId: 't1', offset: null },
+  });
+  assert.deepEqual(state.leaders, { gm1: 't1' });
+  assert.deepEqual(Object.keys(state.recordings), ['a']);
+  assert.deepEqual(state.recordings.a.entries, [{ x: 1, y: 2 }, { wait: 1 }]);
+  assert.deepEqual(state.calibrations, { p: { dx: 1, dy: 2, scale: 1 } });
+  assert.deepEqual(state.patrols, {});
+  assert.deepEqual(state.combat, { manual: true, active: false, turnId: 't1' });
+  assert.equal(state.paused, true);
+  assert.deepEqual(state.notices, { installed: true });
+});
+
+test('unknown settings and route options are refused', () => {
+  assert.equal(validateConfigValue('colour', 'red').valid, false);
+  assert.equal(validateRouteOption('colour', 'red').valid, false);
+});

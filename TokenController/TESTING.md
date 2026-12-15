@@ -7,7 +7,7 @@ npm run build -- --no-bump
 npm test
 ```
 
-These cover grid geometry for every grid type, step-code parsing, track compilation and stepping, drawings, recordings, v4 migration, and end-to-end command, patrol, follow, lock, combat and upgrade scenarios against a stubbed Roll20 API with a controllable clock. They cannot check rendering, real layer behaviour, Roll20's position lock or Jumpgate's grids, so run the manual checklist below in real games before release.
+These cover grid geometry for every grid type, step-code parsing, track compilation and stepping, drawings, recordings, v4 migration, and end-to-end command, patrol, follow, lock, combat and upgrade scenarios against a stubbed Roll20 API with a controllable clock. They also check every translation: the same texts and placeholders as English, typed words left in English, the shared glossary's words, Hebrew written right to left without vowel points, and labels that fit their buttons. They cannot check rendering, real layer behaviour, Roll20's position lock or Jumpgate's grids, so run the manual checklist below in real games before release.
 
 ---
 
@@ -34,8 +34,9 @@ For the upgrade test, install TokenController **4.0.1** in the Legacy game first
 
 ## Setup
 
-- [ ] Install `TokenController.js` and save. The API console shows `-=> TokenController v5.0.1 … (Jumpgate) <=-` (or `(Legacy)`).
-- [ ] The GM receives the "TokenController is ready." whisper.
+- [ ] Install `TokenController.js` and save. The API console shows `-=> TokenController v5.1.0 … (Jumpgate) <=-` (or `(Legacy)`).
+- [ ] On first install the GM receives the welcome card (Menu, Examples, Help, Settings). Later starts send nothing unless **Show the ready message at load** is on; then the ready card appears, and its **Hide at load** button turns the setting off.
+- [ ] Every card shows the Mod icon in its header and reads well in Roll20's light and dark themes.
 - [ ] The Journal has **TokenController - Help** and **TokenController - Command Deck**, neither visible to players.
 - [ ] Every button in the Command Deck works.
 - [ ] A player typing `!tokencontroller` or `!tc` is told only the GM can use it.
@@ -100,6 +101,7 @@ For the upgrade test, install TokenController **4.0.1** in the Legacy game first
 ## Following
 
 - [ ] Leader + Follow with three tokens: they walk single file behind a patrolling leader and behind a leader you drag.
+- [ ] Single file with 2 × 1 wagons (140 × 70): each wagon stays two squares behind the one in front and they never overlap, on a straight road and round a corner. A one-square token behind a wagon stays one and a half squares back (two steps).
 - [ ] `follow <name>` works with a token name; an unknown name gives a clear error.
 - [ ] Formation: followers keep their place; dragging a follower changes its place.
 - [ ] A follower of a follower moves too; following in a circle is refused.
@@ -130,10 +132,19 @@ For the upgrade test, install TokenController **4.0.1** in the Legacy game first
 
 ## One-Click
 
-- [ ] With the Mod installed from One-Click, the version list offers 5.0.1, 5.0.0, 4.0.1, 4.0.0 and older, and installing 4.0.1 and 4.0.0 works (no "No such file" error).
-- [ ] The useroptions (Movement, Turn Tokens, Combat Detection, Combat Behaviour, Lock Mode, Follow Mode, Language) apply after saving, and a value changed in chat is not overwritten on restart.
+- [ ] With the Mod installed from One-Click, the version list offers 5.1.0, 5.0.1, 5.0.0, 4.0.1, 4.0.0 and older, and installing 4.0.1 and 4.0.0 works (no "No such file" error).
+- [ ] The useroptions (Movement, Turn Tokens, Combat Detection, Combat Behaviour, Lock Mode, Follow Mode, Language, Show the ready message at load) apply after saving, and a value changed in chat is not overwritten on restart.
 
 ## Languages and Hexploration
 
 - [ ] `set language fr` (or another) translates menus and rebuilds the handouts.
+- [ ] In the Help handout's Languages table, each language code is a button that switches to that language; the current one is highlighted.
+- [ ] In German, Hebrew and one more language, in light and dark themes, the settings, menu, route, status and recording cards and both handouts show every label, and no button label breaks in the middle of a word.
+- [ ] In Hebrew, cards and handouts read from right to left; commands, step codes and the recording arrows stay left to right.
 - [ ] With Hexploration v2 installed, a patrolling player token reveals hexes as it moves.
+
+## Live results
+
+**5.1.0, 2026-12-09, Jumpgate (sandbox v1.5), light and dark themes:** welcome card on first install, nothing on the next start, the new setting listed as Off and switched on, the ready card on restart, its Help button opening the Help handout, the fr and en-US language buttons switching the language and rebuilding the handout, Hide at load turning the setting off, and no card afterwards. The menu, welcome and ready cards all show the icon. Not checked live: the One-Click checkbox (unit-tested only).
+
+**5.1.0 translations, 2026-12-11 to 2026-12-12, Jumpgate, light and dark themes:** Hebrew cards right to left with commands and arrows left to right; every label of the settings, menu, route, status and recording cards and the Help and Command Deck handouts shown in German, Hebrew, Japanese, French, Russian, Italian, Hungarian, Afrikaans, Ukrainian and Greek, with no button label broken mid-word; after the shared-glossary change, German, Hebrew and Greek checked again. The game was put back to English each time.

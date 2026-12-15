@@ -96,6 +96,7 @@ export const DEFAULT_CONFIG = {
   oneWayWalls: 'block',
   transparentWalls: 'block',
   buttonStep: 1,
+  showReadyMessage: false,
 };
 
 // Settings the GM can change on the Mod's page in the API Scripts screen.
@@ -107,6 +108,7 @@ export const USEROPTION_KEYS = [
   'combatBehaviour',
   'lockMode',
   'followMode',
+  'showReadyMessage',
 ];
 
 // Limits that keep a command from creating unreasonable work.
@@ -126,6 +128,11 @@ export const SCHEDULER_TICK_MS = 250;
 // Followers in trail mode step into the leader's previous positions; this is
 // how many positions each leader remembers.
 export const TRAIL_LENGTH = 50;
+
+// A single-file follower may stand a little nearer than its full gap: hex rows
+// are about 4% closer than a cell, and one-square tokens should still get a
+// single step each there.
+export const SINGLE_FILE_SLACK = 0.9;
 
 // Points closer than this (in pixels) are treated as the same place.
 export const POSITION_EPSILON = 0.5;
@@ -164,34 +171,37 @@ export const HELP_COMMANDS = [
   ['help', 'help'],
 ];
 
-// v4's built-in example paths, offered again by `examples`.
+// v4's built-in example paths, offered again by `examples`. Each is named in
+// the language in use (examples.<key>); name is v4's English name.
 export const EXAMPLE_ROUTES = [
-  { name: 'Square', code: 'U2R2D2L2' },
-  { name: 'Big Square', code: 'U3R3D3L3' },
-  { name: 'Horizontal', code: 'R4L4' },
-  { name: 'Vertical', code: 'U4D4' },
-  { name: 'Rectangle', code: 'U1R2D1L2' },
-  { name: 'Pause Square', code: 'U2WR2WD2WL2W' },
-  { name: 'Zigzag', code: 'U1R1U1R1D1L1D1L1' },
-  { name: 'Diamond', code: 'UR2DR2DL2UL2' },
-  { name: 'Blinker', code: 'S' },
-  { name: 'T-Patrol', code: 'U3U0WWR2R0WWL4WWR2D3WW' },
-  { name: 'Figure-8', code: 'R2U2L2D2L2U2R2D2' },
+  { key: 'square', name: 'Square', code: 'U2R2D2L2' },
+  { key: 'bigSquare', name: 'Big Square', code: 'U3R3D3L3' },
+  { key: 'horizontal', name: 'Horizontal', code: 'R4L4' },
+  { key: 'vertical', name: 'Vertical', code: 'U4D4' },
+  { key: 'rectangle', name: 'Rectangle', code: 'U1R2D1L2' },
+  { key: 'pauseSquare', name: 'Pause Square', code: 'U2WR2WD2WL2W' },
+  { key: 'zigzag', name: 'Zigzag', code: 'U1R1U1R1D1L1D1L1' },
+  { key: 'diamond', name: 'Diamond', code: 'UR2DR2DL2UL2' },
+  { key: 'blinker', name: 'Blinker', code: 'S' },
+  { key: 'tPatrol', name: 'T-Patrol', code: 'U3U0WWR2R0WWL4WWR2D3WW' },
+  { key: 'figure8', name: 'Figure-8', code: 'R2U2L2D2L2U2R2D2' },
 ];
 
 // Colour palette for chat cards and handouts.
-export const COLOR_HEADER_BG = '#1d2a3a';
-export const COLOR_HEADER_TEXT = '#e6edf5';
-export const COLOR_CARD_BG_TOP = '#26394f';
-export const COLOR_CARD_BG_BOTTOM = '#17222f';
-export const COLOR_BORDER = '#3a5573';
-export const COLOR_TEXT = '#e2e8f0';
-export const COLOR_MUTED = '#9aabbd';
+// House colours shared by MidNiteShadow7's Mods; only the accent and the
+// primary button are TokenController's own.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#f6ae2d';
 export const COLOR_BUTTON_BG = '#33658a';
 export const COLOR_BUTTON_TEXT = '#ffffff';
-export const COLOR_BUTTON_ALT_BG = '#24384d';
-export const COLOR_BUTTON_ALT_BORDER = '#4a6a8c';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';

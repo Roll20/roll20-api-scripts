@@ -19,24 +19,25 @@ Every version in `script.json`'s `version` and `previousversions` must have a fo
 
 ## Module Responsibilities
 
-| Module         | Responsibility                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| `index.js`     | Event registration, startup (`checkInstall`), public `TokenController` API, TokenMod observer.         |
-| `commands.js`  | `!tokencontroller` parsing and routing, chat menus, route/recording/settings cards.                    |
-| `legacy.js`    | Translates v4 `!tc` / `!token-control` subcommands into v5 commands.                                   |
-| `engine.js`    | Scheduler, patrols, followers, locks, combat, recording moves, observers and Hexploration hand-off.    |
-| `routes.js`    | Pure route maths: step-code parsing, track compilation, next-frame logic, recordings to routes.        |
-| `grid.js`      | Pure grid geometry for square, hex, isometric/dimetric and gridless pages; calibration.                |
-| `drawings.js`  | Pure maths turning Legacy `path` and Jumpgate `pathv2` drawings into waypoints.                        |
-| `walls.js`     | Reads walls, doors and windows into segments (cached per page); pure blocking and door geometry.       |
-| `bounce.js`    | Pure maths for bounce areas: point in polygon, reflection, the next cell along a line of travel.       |
-| `context.js`   | Builds a page's grid (with calibration) and size from the Roll20 page.                                 |
-| `state.js`     | Persistent state, config and route validation, v4 migration, accessors.                                |
-| `journals.js`  | Help and Command Deck handouts; removal of the v4 usage guide.                                         |
-| `chat.js`      | Chat cards, buttons, whispers and errors.                                                              |
-| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                             |
-| `constants.js` | Build placeholders, command names, defaults, limits, help table, examples and colours.                 |
-| `utils.js`     | Small helpers: HTML escaping, parsing, quoting-aware tokenizer, markers, `lastmove`, engine detection. |
+| Module         | Responsibility                                                                                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`     | Event registration, startup (`checkInstall`), public `TokenController` API, TokenMod observer.                                                                                          |
+| `commands.js`  | `!tokencontroller` parsing and routing, chat menus, route/recording/settings cards.                                                                                                     |
+| `legacy.js`    | Translates v4 `!tc` / `!token-control` subcommands into v5 commands.                                                                                                                    |
+| `engine.js`    | Scheduler, patrols, followers, locks, combat, recording moves, observers and Hexploration hand-off.                                                                                     |
+| `routes.js`    | Pure route maths: step-code parsing, track compilation, next-frame logic, recordings to routes.                                                                                         |
+| `grid.js`      | Pure grid geometry for square, hex, isometric/dimetric and gridless pages; calibration.                                                                                                 |
+| `drawings.js`  | Pure maths turning Legacy `path` and Jumpgate `pathv2` drawings into waypoints.                                                                                                         |
+| `walls.js`     | Reads walls, doors and windows into segments (cached per page); pure blocking and door geometry.                                                                                        |
+| `bounce.js`    | Pure maths for bounce areas: point in polygon, reflection, the next cell along a line of travel.                                                                                        |
+| `context.js`   | Builds a page's grid (with calibration) and size from the Roll20 page.                                                                                                                  |
+| `state.js`     | Persistent state, config and route validation, v4 migration, accessors.                                                                                                                 |
+| `journals.js`  | Help and Command Deck handouts; removal of the v4 usage guide.                                                                                                                          |
+| `chat.js`      | Chat cards, one-line messages, buttons, aligned button grids and rows, whispers and errors. `labelScale` draws a label a little smaller when its longest word would not fit its button. |
+| `ready.js`     | Welcome card (first install), ready card (Show the ready message at load) and start-up notices.                                                                                         |
+| `i18n.js`      | Translation lookup (`t`, `tRaw`), `<placeholder>` translation (`localiseArgs`), locale normalisation and text direction.                                                                |
+| `constants.js` | Build placeholders, command names, defaults, limits, help table, examples and colours.                                                                                                  |
+| `utils.js`     | Small helpers: HTML escaping, parsing, quoting-aware tokenizer, markers, `lastmove`, engine detection.                                                                                  |
 
 `grid.js`, `routes.js`, `drawings.js` and `bounce.js` (and the geometry in `walls.js`) must stay free of Roll20 globals so they can be unit tested directly. There are no circular imports.
 
@@ -81,10 +82,11 @@ One `setInterval` runs every `SCHEDULER_TICK_MS` (250 ms). Each patrol has a `du
 ```js
 {
   schemaVersion: 5,
-  version: '5.0.1',
+  version: '5.1.0',
   config: { language, interval, movement, facing, combatDetection, combatBehaviour,
             lockMode, lockMarker, followMode, manualMove, stopMarkers, markerAction,
-            wallMode, wallCheck, oneWayWalls, transparentWalls, buttonStep },
+            wallMode, wallCheck, oneWayWalls, transparentWalls, buttonStep,
+            showReadyMessage },
   routes: {
     [id]: { id, name, kind: 'code'|'waypoints'|'area', code?, anchor?: 'page'|'token', pageId?,
             points?: [{ x, y } | { wait } | { stealth: true }], // area: polygon corners
@@ -127,6 +129,7 @@ npm run build                  # bump patch version, then build
 npm run build -- 5.1.0         # set an explicit version, then build
 npm run build -- --no-bump     # rebuild without changing the version
 npm test                       # unit and end-to-end tests (build first)
+npm run coverage               # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 npm run format
 ```
 
@@ -138,14 +141,22 @@ npm run format
 
 ## Tests
 
-- `tests/grid.test.mjs`, `tests/routes.test.mjs` and `tests/state.test.mjs` import the pure modules directly.
+- `tests/grid.test.mjs`, `tests/routes.test.mjs`, `tests/state.test.mjs`, `tests/bounce.test.mjs` and `tests/walls.test.mjs` import the pure modules directly.
+- `tests/chat.test.mjs` covers button sizes: how many lines a label takes and `labelScale`, so long words stay whole in narrow buttons.
+- `tests/locales.test.mjs` fails when a translation lacks a text of `en-US.js` or one of its placeholders, leaves a text in English by mistake (`SAME_AS_ENGLISH` lists the words that are rightly the same), writes Hebrew with vowel points, or uses a word the shared glossary rules out for token, Command Deck, handout or GM (`GLOSSARY_BANS`).
 - `tests/tokencontroller.test.mjs` loads the built bundle into `tests/roll20-stub.mjs`, a minimal Roll20 sandbox with objects, events, chat, timers and a controllable clock (`advance(ms)` runs the scheduler). It fails if the Mod logs an error.
+- `tests/edges.test.mjs` covers mistyped commands, missing tokens and pages, and damaged saved data the same way; `tests/rtl.test.mjs` covers Hebrew, which reads from right to left.
+- `tests/typed-words.test.mjs` fails when a translation changes a word the GM types: a command, an option, a step code or a setting's value. Add a text that tells the GM to type a value to its `TYPED` list.
+- `tests/tools.test.mjs` runs the developer scripts for real, kept to a temporary folder and off the network by `tests/script-sandbox.mjs`. `tests/coverage-run.test.mjs` does the same for the coverage report, and `tests/coverage.test.mjs` checks how it counts lines. One test fails when the built files are not what `src/` builds.
 
 The stub does not reproduce Roll20 rendering, layers, the native position lock or permissions; use `TESTING.md` in real games for those.
 
 ## Internationalisation (i18n)
 
 - `t(key, locale, vars)` returns a string with `{placeholder}` interpolation; `tRaw` returns arrays (used for handout lists). Both fall back to en-US.
+- `localiseArgs(text, locale)` translates the `<route>`-style placeholders of the command list through the `args` group; add a new one to `ARG_KEYS` in `i18n.js`. The example routes' names are in the `examples` group.
+- Words the GM types (commands, route options, step codes, setting values) stay in English in every translation; `tests/typed-words.test.mjs` checks them.
+- Each language uses one word for token, Command Deck, handout and GM, the same in every Mod (`mod-standardisation/shared-glossary.md` beside this repository); `tests/locales.test.mjs` checks it.
 - Add new keys to `src/locales/locale/en-US.js` only, then run:
 
 ```bash
@@ -166,7 +177,7 @@ npm run regenerate-locales                             # re-translate everything
 
 ## Adding a New Command
 
-1. Add a handler in `commands.js` and a `case` in `routeCommand`.
+1. Add a handler in `commands.js` and an entry in the `SUBCOMMANDS` table that `routeCommand` reads.
 2. Add `help.<key>` (and any `messages.`, `errors.`, `hints.` keys) to `en-US.js`.
 3. Add it to `HELP_COMMANDS` in `constants.js` (used by `help` and the Help handout), the README and `MOD_FILE_MAP.md`.
 4. If it replaces a v4 command, map it in `legacy.js`.

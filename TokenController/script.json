@@ -1,13 +1,13 @@
 {
   "name": "TokenController",
   "script": "TokenController.js",
-  "version": "5.0.1",
+  "version": "5.1.0",
   "previousversions": [
-    "2.2.0",
     "3.0.0",
     "4.0.0",
     "4.0.1",
-    "5.0.0"
+    "5.0.0",
+    "5.0.1"
   ],
   "description": "# TokenController\n\nBring your maps to life: guards walk their rounds, carts follow their drivers and statues stay put.\n\n**Version 5 is a full rewrite that works in Jumpgate and in Legacy games.** It no longer needs HTML Builder. Version 4 paths, patrols, locks, followers, macros and `!tc` commands keep working.\n\n## Getting started\n\n1. Open the **TokenController - Command Deck** handout, or type `!tokencontroller`.\n2. Click **Examples** to add ready-made routes, or **Step Code** to type one (for example `U2R2D2L2`).\n3. Select tokens and click **Start** next to a route.\n\nType `!tokencontroller help` for every command. The **TokenController - Help** handout (GM only) is created in the Journal on startup.\n\n## Features\n\n* Routes from step codes (with diagonals, waits and stealth), from drawings on the map (Jumpgate `pathv2` and Legacy `path`), or recorded by moving a token with buttons or by dragging it.\n* Square, hex (V and H), isometric, dimetric and gridless pages, with the cell size read from each page and a calibration tool.\n* Loop, back-and-forth and run-once routes, each with its own speed, token limit, random start and fixed start.\n* Followers walk single file or keep formation, and can follow patrols, dragged tokens and tokens moved by TokenMod.\n* Locks use Roll20's own position lock, or undo moves, or simply hold a token still.\n* Bounce areas: tokens wander inside a drawn shape, bouncing off its edges.\n* Patrols can wait at or turn back from dynamic lighting walls and closed doors (routes can ignore them, for ghosts).\n* Stop Markers: tokens that get a marker such as `dead` leave their routes.\n* Other Mods such as ScriptCards can send commands, naming tokens with `--ids`.\n* Patrols pause, move each turn or carry on in combat, detected from the turn tracker, a GM switch or both.\n* Short replies instead of a menu after every action, a Command Deck handout and a GM-only Help handout.\n* Works with Hexploration: patrolling tokens reveal hexes as they move.\n* Translated into 24 languages.\n\nOriginal Mod by Developesque. Version 5 is maintained by MidNiteShadow7.",
   "authors": "Developesque, MidNiteShadow7",
@@ -118,6 +118,14 @@
       ],
       "default": "en-US",
       "description": "Language code for GM messages, menus and handouts. Run !tokencontroller set language to see all supported codes."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
     }
   ],
   "dependencies": [],
@@ -127,6 +135,10 @@
     "pathv2": "read",
     "page": "read",
     "campaign.turnorder": "read",
+    "campaign.initiativepage": "read",
+    "campaign.playerpageid": "read",
+    "campaign.playerspecificpages": "read",
+    "player": "read",
     "handouts": "read,write",
     "door": "read",
     "window": "read"

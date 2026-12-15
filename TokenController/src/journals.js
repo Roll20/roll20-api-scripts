@@ -24,7 +24,19 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import { buildButtonGrid, button, buttonLines } from './chat.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  isRtl,
+  keepCodeLtr,
+  keepLtr,
+  localiseArgs,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
@@ -42,23 +54,34 @@ const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  // Button looks; both have the same width of border, so the same height.
+  btnLook: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};border-radius:3px;font-size:0.9em;font-weight:bold;`,
+  btnDarkLook: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};border-radius:3px;font-size:0.9em;`,
+  // A button that fills its table cell: same width as the others in its column.
+  btnFill: 'display:block;text-align:center;padding:3px 6px;text-decoration:none;',
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
+
+// The Command Deck's button grids: columns, and the usable width of a handout.
+const DECK_COLUMNS = 3;
+const HANDOUT_BODY_PX = 460;
 
 /**
  * Builds a table.
  *
  * @param {string[]} headings Column headings (escaped).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} lang Locale code of the table.
  * @returns {string} HTML string.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+function table(headings, rows, lang) {
+  const th = isRtl(lang) ? STYLE.th.replace('text-align:left', 'text-align:right') : STYLE.th;
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+    .map(
+      (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+    )
     .join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
@@ -121,6 +144,36 @@ function buildLocaleFlag(locale) {
 }
 
 /**
+ * Builds a handout's header: the title and a line of small print under it.
+ * The Mod's icon is the handout's journal avatar, which Roll20 shows above
+ * the notes, so the header does not repeat it.
+ *
+ * @param {string} title Title text.
+ * @param {string} subtitle Small print.
+ * @returns {string} HTML.
+ */
+function handoutHeader(title, subtitle) {
+  return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+}
+
+/**
+ * Builds the first cell of a Languages-table row: a button with the flag and
+ * code that switches the Mod to that language. The language in use has the
+ * primary look.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Locale code in use.
+ * @returns {string} HTML anchor.
+ */
+function buildLocaleButton(locale, current) {
+  const style = locale.code === current ? STYLE.btnLook : STYLE.btnDarkLook;
+  const command = `${COMMAND} set language ${locale.code}`;
+  // The flag stays before its code, where its gap is
+  const direction = isRtl(current) ? 'direction:ltr;' : '';
+  return `<a href="${escapeHtml(command)}" style="${style}${STYLE.btnFill}white-space:nowrap;${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+}
+
+/**
  * Builds the Help handout HTML.
  *
  * @param {string} locale Locale code.
@@ -130,11 +183,13 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const code = (text) =>
+    `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
+  const tableOf = (headings, rows) => table(headings, rows, lang);
+  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
   const commands = HELP_COMMANDS.map(([text, key]) => [
-    code(`${COMMAND} ${text}`.trim()),
+    code(`${COMMAND} ${localiseArgs(text, lang)}`.trim()),
     escapeHtml(t(`help.${key}`, lang)),
   ]);
 
@@ -172,32 +227,29 @@ export function buildHelpHtml(locale) {
     ['!tc duplicate', `${COMMAND} copy`],
     ['!tc exportpaths / importpaths', `${COMMAND} export / import`],
     ['!tc follow <follower> <leader>', `${COMMAND} follow <leader>`],
-  ].map(([v4, v5]) => [code(v4), code(v5)]);
+  ].map(([v4, v5]) => [code(localiseArgs(v4, lang)), code(localiseArgs(v5, lang))]);
 
   const locales = LOCALE_DEFINITIONS.map((locale) => [
-    `${buildLocaleFlag(locale)}${code(locale.code)}`,
-    escapeHtml(locale.name),
-    escapeHtml(locale.nativeName || locale.name),
+    buildLocaleButton(locale, lang),
+    keepLtr(escapeHtml(locale.name), lang),
+    keepLtr(escapeHtml(locale.nativeName || locale.name), lang),
   ]);
   const { original, maintainer } = AUTHOR_LINKS;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
-    ${section('routes', `${list(raw('routes.points'))}${table([t('handout.codes.colCode', lang), t('handout.codes.colMeaning', lang)], codes)}`)}
-    ${section('routeOptions', table([t('handout.routeOptions.colOption', lang), t('handout.routeOptions.colMeaning', lang)], routeOptions))}
+    ${section('routes', `${list(raw('routes.points'))}${tableOf([t('handout.codes.colCode', lang), t('handout.codes.colMeaning', lang)], codes)}`)}
+    ${section('routeOptions', tableOf([t('handout.routeOptions.colOption', lang), t('handout.routeOptions.colMeaning', lang)], routeOptions))}
     ${section('tokens', list(raw('tokens.points')))}
     ${section('grids', list(raw('grids.points')))}
     ${section('combat', list(raw('combat.points')))}
-    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV4', lang), t('handout.upgrading.colV5', lang)], legacyCommands)}`)}
+    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${tableOf([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
+    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${tableOf([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
+    ${section('upgrading', `${list(raw('upgrading.points'))}${tableOf([t('handout.upgrading.colV4', lang), t('handout.upgrading.colV5', lang)], legacyCommands)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${tableOf([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -206,10 +258,12 @@ export function buildHelpHtml(locale) {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
- * Builds the Command Deck handout HTML.
+ * Builds the Command Deck handout HTML. Its buttons sit in grids of equal
+ * columns with one height for the whole handout.
  *
  * @param {string} locale Locale code.
  * @returns {string} HTML string.
@@ -219,19 +273,69 @@ export function buildDeckHtml(locale) {
   const tr = (key, vars) => t(key, lang, vars);
   const q = (key, fallback = '') => `?{${tr(key).replaceAll(/[|}]/g, '')}|${fallback}}`;
   const btn = (key, args, dark = false) =>
-    `<a href="${escapeHtml(`${COMMAND} ${args}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
-  const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    button(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), { primary: !dark });
+  const groups = [
+    [
+      'menu.patrols',
+      'deck.patrolsDesc',
+      [
+        btn('menu', ''),
+        btn('startRoute', `start ${q('prompts.route')}`),
+        btn('stop', 'stop', true),
+        btn('reset', 'reset', true),
+        btn('stopAll', 'stop all', true),
+        btn('pause', 'pause', true),
+        btn('resume', 'resume', true),
+      ],
+    ],
+    [
+      'menu.create',
+      'deck.createDesc',
+      [
+        btn('add', `add ${q('prompts.name')} ${q('prompts.code', 'U2R2D2L2')}`),
+        btn('draw', `draw ${q('prompts.name')}`),
+        btn('bounce', `bounce ${q('prompts.name')}`),
+        btn('record', `record ${q('prompts.name')}`),
+        btn('examples', 'examples', true),
+        btn('list', 'list', true),
+      ],
+    ],
+    [
+      'menu.selected',
+      'deck.selectedDesc',
+      [
+        btn('lock', 'lock'),
+        btn('unlock', 'unlock', true),
+        btn('leader', 'leader'),
+        btn('follow', 'follow'),
+        btn('unfollow', 'unfollow', true),
+      ],
+    ],
+    [
+      'menu.tools',
+      'deck.toolsDesc',
+      [
+        btn('combatOn', 'combat on', true),
+        btn('combatOff', 'combat off', true),
+        btn('settings', 'set', true),
+        btn('status', 'status', true),
+        btn('calibrate', 'calibrate', true),
+        btn('help', 'help', true),
+      ],
+    ],
+  ];
+  const lines = buttonLines(
+    groups.flatMap(([, , buttons]) => buttons),
+    HANDOUT_BODY_PX / DECK_COLUMNS
+  );
+  const sections = groups.map(
+    ([titleKey, descKey, buttons]) =>
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, { widthPx: HANDOUT_BODY_PX, lines })}`
+  );
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
-    ${group('menu.patrols', 'deck.patrolsDesc', [btn('menu', ''), btn('startRoute', `start ${q('prompts.route')}`), btn('stop', 'stop', true), btn('reset', 'reset', true), btn('stopAll', 'stop all', true), btn('pause', 'pause', true), btn('resume', 'resume', true)])}
-    ${group('menu.create', 'deck.createDesc', [btn('add', `add ${q('prompts.name')} ${q('prompts.code', 'U2R2D2L2')}`), btn('draw', `draw ${q('prompts.name')}`), btn('bounce', `bounce ${q('prompts.name')}`), btn('record', `record ${q('prompts.name')}`), btn('examples', 'examples', true), btn('list', 'list', true)])}
-    ${group('menu.selected', 'deck.selectedDesc', [btn('lock', 'lock'), btn('unlock', 'unlock', true), btn('leader', 'leader'), btn('follow', 'follow'), btn('unfollow', 'unfollow', true)])}
-    ${group('menu.tools', 'deck.toolsDesc', [btn('combatOn', 'combat on', true), btn('combatOff', 'combat off', true), btn('settings', 'set', true), btn('status', 'status', true), btn('calibrate', 'calibrate', true), btn('help', 'help', true)])}
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
+    ${sections.join('\n    ')}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
 }

@@ -53,29 +53,31 @@ export function ringsToSegments(rings, kind) {
 /**
  * Returns the signed area of the triangle a, b, c (twice over).
  *
- * @param {number[]} a Point.
- * @param {number[]} b Point.
- * @param {number[]} c Point.
+ * @param {number[]} origin Point.
+ * @param {number[]} end Point.
+ * @param {number[]} point Point.
  * @returns {number} Cross product.
  */
-function cross(a, b, c) {
-  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+function cross(origin, end, point) {
+  return (
+    (end[0] - origin[0]) * (point[1] - origin[1]) - (end[1] - origin[1]) * (point[0] - origin[0])
+  );
 }
 
 /**
  * Returns true when point p, known to be in line with a and b, lies between them.
  *
- * @param {number[]} a Segment start.
- * @param {number[]} b Segment end.
+ * @param {number[]} start Segment start.
+ * @param {number[]} end Segment end.
  * @param {number[]} p Point.
  * @returns {boolean} True when on the segment.
  */
-function onSegment(a, b, p) {
+function onSegment(start, end, p) {
   return (
-    Math.min(a[0], b[0]) - EPSILON <= p[0] &&
-    p[0] <= Math.max(a[0], b[0]) + EPSILON &&
-    Math.min(a[1], b[1]) - EPSILON <= p[1] &&
-    p[1] <= Math.max(a[1], b[1]) + EPSILON
+    Math.min(start[0], end[0]) - EPSILON <= p[0] &&
+    p[0] <= Math.max(start[0], end[0]) + EPSILON &&
+    Math.min(start[1], end[1]) - EPSILON <= p[1] &&
+    p[1] <= Math.max(start[1], end[1]) + EPSILON
   );
 }
 

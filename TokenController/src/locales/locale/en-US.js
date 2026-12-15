@@ -8,6 +8,10 @@ const TRANSLATION = {
     tokens: 'Controlled Tokens',
     status: 'TokenController Status',
   },
+  ready: {
+    body: 'TokenController {version} is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   messages: {
     migrated:
       'Upgraded from version 4. Routes kept: {routes}. Patrolling tokens kept: {patrols}. Your old macros and !tc commands still work.',
@@ -231,6 +235,7 @@ const TRANSLATION = {
     patrols: 'Patrols',
   },
   buttons: {
+    hideReady: 'Hide at load',
     start: 'Start',
     stop: 'Stop',
     add: 'Step Code',
@@ -298,6 +303,10 @@ const TRANSLATION = {
       'Recording {token} (moves so far: {count}). Click the arrows, or drag the token on the map; every move is recorded.',
   },
   settings: {
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
+    },
     interval: {
       label: 'Interval',
       desc: 'Milliseconds between steps. Each route can override it.',
@@ -415,6 +424,33 @@ const TRANSLATION = {
     footer:
       'Full instructions are in the "{help}" handout; buttons are in "{deck}". {legacy} still work with the version 4 commands.',
   },
+  args: {
+    route: 'route',
+    name: 'name',
+    code: 'code',
+    leader: 'leader',
+    follower: 'follower',
+    option: 'option',
+    value: 'value',
+    setting: 'setting',
+    newName: 'new name',
+    json: 'json',
+    ms: 'ms',
+    path: 'path',
+  },
+  examples: {
+    square: 'Square',
+    bigSquare: 'Big Square',
+    horizontal: 'Horizontal',
+    vertical: 'Vertical',
+    rectangle: 'Rectangle',
+    pauseSquare: 'Pause Square',
+    zigzag: 'Zigzag',
+    diamond: 'Diamond',
+    blinker: 'Blinker',
+    tPatrol: 'T-Patrol',
+    figure8: 'Figure-8',
+  },
   handout: {
     versionLabel: 'Version',
     subtitle: 'Patrols, followers and locks for Jumpgate and Legacy games',
@@ -473,6 +509,7 @@ const TRANSLATION = {
         'Lock holds a token in place. Locked tokens do not patrol or follow until unlocked.',
         "Follow: select the leader and click Leader, then select the followers and click Follow. You can also type the leader's name: !tokencontroller follow Goblin Boss. Followers follow tokens that patrol, tokens you drag and tokens moved by TokenMod.",
         'Followers can follow other followers, making a chain or a column.',
+        "In single file, each follower stays far enough back to clear the token in front, judged by the longer side of each, so wagons and cars bigger than a square don't overlap.",
         'Dragging a patrolling token carries the patrol on from where you drop it, unless Dragging a Patrol is set to stop.',
         'Walls: with the Walls setting on, patrols and followers do not walk through dynamic lighting walls or closed doors and windows; open doors and windows let them through. Give a route its own walls option (for example ignore for a ghost).',
         'Stop Markers: a token that gets one of these status markers (for example dead) leaves its route and stops following, and the followers of a leader that gets one stop too. Set them with !tokencontroller set stopMarkers dead;red. This also works when another Mod adds the marker.',
@@ -536,10 +573,11 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Languages',
-      body: 'TokenController is translated into the languages below. Choose one with the Language setting.',
+      body: 'TokenController is translated into the languages below. Choose one with the Language setting. You can also click a code below to switch to that language. Words you type, such as commands and the values of settings, stay in English in every language.',
       colCode: 'Code',
       colName: 'Language',
       colNative: 'Native name',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',

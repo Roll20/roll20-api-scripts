@@ -27,7 +27,7 @@ export function normalizeLocale(lang) {
   if (VALID_LOCALES.has(s)) {
     return s;
   }
-  if (LOCALE_ALIASES[s]) {
+  if (Object.hasOwn(LOCALE_ALIASES, s)) {
     return LOCALE_ALIASES[s];
   }
   const normalized = s.toLowerCase();
@@ -85,15 +85,107 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// Letters of the right-to-left scripts (Hebrew, Arabic and their neighbours).
+const RTL_LETTER = /[\u0590-\u08FF]/;
+
+// A chat command with the words, options and <placeholders> after it. In one
+// group, so that splitting text by it keeps the commands.
+const COMMAND_IN_TEXT =
+  /(![a-z](?:&lt;[^&<>]*&gt;|[\w#|/;\u2026[\]-]|&[lg]t;| (?=[\w#|/![-]|&lt;))*)/i;
+
+// An option such as --ids, or #id (not a hyphen inside a word, nor &#039;).
+const OPTION_IN_TEXT = /(?<![\p{L}\p{N}&])(?:--?|#)[a-z][\w-]*/giu;
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Keeps a piece of text left to right in a right-to-left locale, when none
+ * of it is in a right-to-left script: "English (English)" would otherwise
+ * have its last bracket at the wrong end.
+ *
+ * @param {string} html Trusted HTML of one piece of text.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML, unchanged for left-to-right locales.
+ */
+export function keepLtr(html, locale) {
+  return isRtl(locale) && !RTL_LETTER.test(html)
+    ? `<span style="${LTR_CODE_STYLE}">${html}</span>`
+    : html;
+}
+
+/**
+ * Keeps the commands and options in some text left to right.
+ *
+ * @param {string} text Text between two HTML tags.
+ * @returns {string} HTML.
+ */
+function commandsLtr(text) {
+  const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+  // Every second part is a command; its own options stay in its piece
+  return text
+    .split(COMMAND_IN_TEXT)
+    .map((part, i) => (i % 2 ? ltr(part) : part.replaceAll(OPTION_IN_TEXT, ltr)))
+    .join('');
+}
+
+/**
+ * Keeps the chat commands and step codes shown in a message or handout left
+ * to right, so a right-to-left language does not move a command's "!" to its
+ * far end. Other languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  // Only text is searched: a tag holds the commands of links
+  const [start, ...rest] = html.split('<');
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>');
+    const tag = part.slice(0, end);
+    const text = part.slice(end + 1);
+    if (tag === 'code') {
+      // A route's step code, or a description of it in words
+      return `<code>${keepLtr(text, locale)}`;
+    }
+    // Text already kept left to right is whole as it is
+    return `<${tag}>${tag.includes('unicode-bidi') ? text : commandsLtr(text)}`;
+  });
+  return commandsLtr(start) + parts.join('');
 }
 
 /**
@@ -107,6 +199,48 @@ export function getDirectionStyle(locale) {
  * @returns {string} Translated and interpolated string. Returns the key when not found.
  */
 export function t(key, locale, vars = {}) {
+  return translate(key, locale, vars);
+}
+
+// Placeholders of the command syntax that are words, and their keys under args
+const ARG_KEYS = {
+  route: 'route',
+  name: 'name',
+  code: 'code',
+  leader: 'leader',
+  follower: 'follower',
+  option: 'option',
+  value: 'value',
+  setting: 'setting',
+  'new name': 'newName',
+  json: 'json',
+  ms: 'ms',
+  path: 'path',
+};
+
+/**
+ * Translates the word placeholders of a command's syntax, such as <route>.
+ * The command words around them stay as they are typed.
+ *
+ * @param {string} text Command syntax.
+ * @param {string} locale Locale code.
+ * @returns {string} The syntax with its placeholders in the language.
+ */
+export function localiseArgs(text, locale) {
+  return text.replaceAll(/<([a-z ]+)>/g, (whole, word) =>
+    Object.hasOwn(ARG_KEYS, word) ? `<${translate('args.' + ARG_KEYS[word], locale)}>` : whole
+  );
+}
+
+/**
+ * Looks a text up and fills in its placeholders.
+ *
+ * @param {string} key Dot path of the text.
+ * @param {string} locale Locale code.
+ * @param {object} vars Values for the placeholders.
+ * @returns {string} The text, or the key when there is none.
+ */
+function translate(key, locale, vars = {}) {
   const lang = getLocale(locale);
   const parts = key.split('.');
   let value = getNestedValue(TRANSLATIONS[lang], parts);
