@@ -10,7 +10,7 @@ First release: the companion Mod to the Mod Panel for Roll20 browser extension.
 
 ### Added
 
-- **Test cards** (`!modpanel test`), whispered to whoever asks: a three-step wizard whose cards share one key (with Cancel), a status card that refreshes in place, notes that stack, two unmarked whispers from a second sender for the extension's sender list, and a public message that always stays in chat. Players can send them to themselves while **Players may send test cards** is on (the default).
+- **Test cards** (`!modpanel test`), whispered to whoever asks: a three-step wizard whose cards share one key (with Cancel), a status card that refreshes in place, notes that stack, two unmarked whispers from a second sender for the extension's any-Mod setting and sender lists, and a public message that always stays in chat. Players can send them to themselves while **Players may send test cards** is on (the default).
 - **API for other Mods**: `globalThis.ModPanel` with `version`, `MARKER_PREFIX` and `tag(mod, key, title)`, which returns the hidden marker span with `mod` and `key` cleaned to letters, digits, `-` and `_`, and the title made safe (no `|`, HTML escaped, no inline rolls, links or italics).
 - ModPanel's own cards (menu, settings, help, ready card and notices) carry its marker, so its menu and settings replace themselves in the panel.
 - **ModPanel - Help** handout (GM only): what the extension does, how to install and use it, how Mod authors mark their cards (with a fallback helper for Mods that run without ModPanel), a short privacy note, commands, settings, and a Languages table whose codes switch the language.

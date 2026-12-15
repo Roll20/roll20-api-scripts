@@ -165,8 +165,8 @@ export function sendNote(playerId) {
 
 /**
  * Sends two unmarked whispers from a second sender, kept in the chat archive,
- * for the extension's sender list. Roll20 leaves out the sender's name on the
- * second one.
+ * for the extension's any-Mod setting and sender lists. Roll20 leaves out the
+ * sender's name on the second one.
  *
  * @param {string} playerId Roll20 player ID.
  * @returns {void}

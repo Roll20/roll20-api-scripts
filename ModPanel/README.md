@@ -6,7 +6,7 @@ ModPanel gives you test cards to try the extension, a Help handout that explains
 
 ## The Extension
 
-Mod Panel for Roll20 watches the chat in your own browser. Cards that a Mod marks for it, and whispers from senders you list in its settings, leave the chat and appear in its panel. Everything else, including public messages, stays in chat.
+Mod Panel for Roll20 watches the chat in your own browser. Cards that a Mod marks for it, whispers from any Mod, and whispers from senders you list in its settings leave the chat and appear in its panel. Public messages and everything else stay in chat.
 
 It changes only what your browser shows. Nothing is removed from the game or its chat archive. Without the extension, or with it switched off, the chat shows every card exactly as before, so a table can mix players who use it with players who do not.
 
@@ -30,7 +30,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox`, click **Load Temporary
 - The drop-down at the top shows cards from every Mod, or only from the Mods you tick.
 - Buttons in the panel work as they do in chat: a click runs the Mod command as you.
 - `×` on a card dismisses it; `×` on a Mod heading clears that Mod. `–` collapses the floating window to its title bar; `«` collapses the left side panel to a narrow strip. New cards are counted while it is collapsed.
-- In the settings (⚙), list sender names to move every whisper from those senders too, so Mods that do not mark their cards can still use the panel.
+- **Move whispers from any Mod**, in the settings (⚙), is on at first: every whisper a Mod sends moves to the panel, even from Mods that do not mark their cards. Below it, list senders whose whispers should always move, and senders whose cards should never move.
 - Untick **Move Mod cards out of chat** to put every card back into chat at once, for example if Roll20 support asks you to switch extensions off.
 - After a reload, the panel rebuilds from the chat history. Cards sent with `noarchive` are not in that history, so they are gone, as they are from chat.
 
@@ -44,13 +44,13 @@ In Firefox, open `about:debugging#/runtime/this-firefox`, click **Load Temporary
 
 `!modpanel test` (or **Test cards** in the menu) opens the test cards menu. Every card is whispered to whoever asked for it: `/w gm` for the GM, `/w "Display Name"` for a player. Players can use them too while **Players may send test cards** is on.
 
-| Card           | What it shows                                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Wizard         | Three steps and a Cancel button. Every step has the key `wizard`, so the panel shows only the current step.                 |
-| Status         | A card with the key `status`: **Refresh** replaces it in place.                                                             |
-| Note           | Notes have no key, so they stack.                                                                                           |
-| Plain whispers | Two unmarked whispers from a second sender, **ModPanel Test Sender**, kept in the chat archive: for trying the sender list. |
-| Public message | Sent to everyone with no marker. The extension never moves it.                                                              |
+| Card           | What it shows                                                                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wizard         | Three steps and a Cancel button. Every step has the key `wizard`, so the panel shows only the current step.                                          |
+| Status         | A card with the key `status`: **Refresh** replaces it in place.                                                                                      |
+| Note           | Notes have no key, so they stack.                                                                                                                    |
+| Plain whispers | Two unmarked whispers from a second sender, **ModPanel Test Sender**, kept in the chat archive: for trying the any-Mod setting and the sender lists. |
+| Public message | Sent to everyone with no marker. The extension never moves it.                                                                                       |
 
 ModPanel's own cards (menu, settings, help, ready card and notices) are marked too, with the mod id `modpanel`, so its menu and settings replace themselves in the panel.
 
