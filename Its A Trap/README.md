@@ -217,7 +217,7 @@ A theme reports a result by calling `effect.reportOutcome(result)` on the TrapEf
 - A trap with a delay no longer stops tokens, and its wait survives a sandbox restart.
 - "ERROR: invalid TrapEffect JSON" no longer breaks the trap: it says which trap, and TrapMaker offers to restore the last good settings.
 - Selected lines and shapes are checked when you pick them, on both the old and the Jumpgate drawing tools.
-- The trap themes are built in, and the separate theme Mods are retired from One-Click. Choose yours with the **Trap theme** setting and remove any theme Mod you installed by hand; your traps and sheet choice carry over. The D&D 5E theme adds damage types, steps and the 2024 sheet, and every built-in theme reports its results. Under **Auto**, a 3.x theme Mod still installed keeps working, and once it is gone the matching built-in theme takes over. See [THEMES.md](THEMES.md#moving-from-a-theme-mod).
+- The trap themes are built in, so you no longer need the separate theme Mods; they stay in One-Click, for It's a Trap! 3.x games only. Choose yours with the **Trap theme** setting and remove the theme Mod from your game; your traps and sheet choice carry over. The D&D 5E theme adds damage types, steps and the 2024 sheet, and every built-in theme reports its results. Under **Auto**, a 3.x theme Mod still installed keeps working, and once it is gone the matching built-in theme takes over. See [THEMES.md](THEMES.md#moving-from-a-theme-mod).
 
 ## Troubleshooting
 

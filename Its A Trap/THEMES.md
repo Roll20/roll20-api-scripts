@@ -23,7 +23,7 @@ A built-in theme is only started when it is chosen, so the others add nothing to
 
 ### Moving from a theme Mod
 
-The separate theme Mods written for It's a Trap! 3 (**It's a Trap! - D&D 5E Generic** and the rest) have been retired and are no longer in One-Click. Choose the built-in theme for your game, and remove the theme Mod if you installed it by hand. The built-in themes read the same saved settings, so your traps and sheet choice carry over.
+The separate theme Mods written for It's a Trap! 3 (**It's a Trap! - D&D 5E Generic** and the rest) are for It's a Trap! 3.x only: 4.0 and later don't need them, though they stay in One-Click for 3.x games. Choose the built-in theme for your game, and remove the theme Mod from your game. The built-in themes read the same saved settings, so your traps and sheet choice carry over.
 
 Until you choose, `auto` keeps a theme Mod that is still installed, as in 3.x. Once the theme Mod is gone, `auto` uses the built-in theme whose saved settings your game has (D&D 5E, Pathfinder, Starfinder, D&D 3.5, Burn Bryte or World of Darkness). Gamma World 7E and Roleplaying is Magic 4E save nothing, so choose those yourself. A built-in choice always wins over an installed theme Mod.
 

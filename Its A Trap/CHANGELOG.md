@@ -25,6 +25,7 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - The Languages table, in the Help handout and the README, lists Code (with its flag), Language and Native name, in that order.
 - Spawn Default Token 0.27 or later accepts commands from Mods, so a trap's API command can spawn creatures: `!Spawn --name|Goblin --ids|TARGET_ID`.
 - The trap themes speak the game's language: their TrapMaker rows, choices, chat cards, whispers and errors now come from the translations, and change as soon as the language does. Choices are still saved in English, so traps made before keep working.
+- The separate trap theme Mods for It's a Trap! 3 (D&D 5E Generic, 5E OGL, 5E Shaped, Pathfinder, Pathfinder Simple, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte, World of Darkness Classic) stay in One-Click, and their descriptions now say they are for It's a Trap! 3.x only. It's a Trap! 4 builds their themes in.
 - Every translation has been read through and corrected, using each game's official terms where they exist.
 - Each language uses one word for token, Command Deck, handout and GM, the same in every MidNiteShadow7 Mod (German SL, for example). The Command Deck's heading is now in the game's language; the handout keeps its name.
 - Smaller functions throughout, for a clean SonarQube report, with characterisation tests that hold every theme's message, the TrapMaker card and every command's output unchanged.
@@ -89,7 +90,6 @@ A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES module
 ### Removed
 
 - The old `ItsATrap_trapCreationWizard` macro.
-- The separate trap theme Mods for It's a Trap! 3 (D&D 5E Generic, 5E OGL, 5E Shaped, Pathfinder, Pathfinder Simple, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte, World of Darkness Classic), from this repository and One-Click. Their themes are built in.
 
 ### Fixed
 
