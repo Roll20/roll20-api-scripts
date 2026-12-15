@@ -187,6 +187,53 @@ test('a character’s effect follows it to a new token; a token’s effect ends 
   assert.equal(rowOwner(g, 'Venom'), newAria.id);
 });
 
+test('a new token of the character gets its outside-combat marker when placed or linked', async () => {
+  const g = await game();
+  await g.turn([]);
+  await addSaved(
+    g,
+    g.aria.token,
+    '--condition Other --other Curse --scope character --visibility public --outside on --marker skull'
+  );
+  // Dragged in from the Journal on another map
+  const placed = g.add('graphic', {
+    _subtype: 'token',
+    _pageid: 'page2',
+    represents: g.aria.ch.id,
+    name: 'Aria',
+    layer: 'objects',
+    statusmarkers: '',
+  });
+  await g.fire('add:graphic', placed);
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(placed.attrs.statusmarkers, 'skull');
+
+  // Placed first and linked to the character afterwards
+  const linked = g.add('graphic', {
+    _subtype: 'token',
+    _pageid: 'page2',
+    represents: '',
+    name: 'Aria',
+    layer: 'objects',
+    statusmarkers: '',
+  });
+  await g.edit(linked, { represents: g.aria.ch.id });
+  assert.equal(linked.attrs.statusmarkers, 'skull');
+
+  // Another character's token is left alone
+  const other = g.add('graphic', {
+    _subtype: 'token',
+    _pageid: 'page2',
+    represents: g.bram.ch.id,
+    name: 'Bram',
+    layer: 'objects',
+    statusmarkers: '',
+  });
+  await g.fire('add:graphic', other);
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(other.attrs.statusmarkers, '');
+});
+
 test('a carried row is left alone at 0 HP and by cleanup', async () => {
   const g = await game();
   await addSaved(g, g.bram.token, '--condition Poisoned --visibility public --other Venom');

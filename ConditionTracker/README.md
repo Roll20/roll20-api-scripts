@@ -297,7 +297,7 @@ Where an effect is kept (`--scope`):
 
 **In combat.** An effect set to show in combat (`--combat on`, the default for new effects) gets a row under each of its tokens whenever they are in the Turn Tracker. The rows go when the Turn Tracker is emptied; the effects stay, and come back with the next combat. The rows follow the creatures when the Turn Tracker is rerolled, reopened or the sandbox restarts. Delete a row by hand to hide that effect for the rest of the combat; `--saved sync` brings it back. The GM is whispered a summary when rows are added. Effects saved before 1.5.0 are not shown in combat until you turn it on, and `--saved party-combat on` turns it on for every player character's effects at once.
 
-**Outside combat.** `--outside on` keeps the effect's marker on its tokens between fights. A marker that a condition also needs stays until both have ended.
+**Outside combat.** `--outside on` keeps the effect's marker on its tokens between fights. A character's effect also marks a new token of that character as soon as it is dragged onto a map or linked to the character, so a curse picked up in a dungeon is already showing on the hero's token in the next town. A marker that a condition also needs stays until both have ended.
 
 **Exhaustion.** In D&D 5e, Exhaustion is a saved effect with a level from 1 to 6, one per creature: adding it again raises the level of the one there is. It is public unless you choose otherwise. The card and the row show the level, and its marker (`snail`, or one set with `--marker`) shows the level as a number. Set `exhaustionRules` to `2024` (the default), `2014` or `homebrew` to choose the rules the card shows. `--saved level <id> +1|-1|<n>` changes it, and level 0 ends it as recovered.
 

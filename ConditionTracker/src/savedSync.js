@@ -444,6 +444,28 @@ export function updateOutsideMarkers(effect) {
 }
 
 /**
+ * Gives a token its character's saved-effect markers shown outside combat,
+ * when it is placed (dragged in from the Journal on a new map) or linked to
+ * the character. In combat the Turn Tracker brings the rows and markers.
+ *
+ * @param {Graphic} token Token.
+ * @returns {void}
+ */
+export function markNewToken(token) {
+  const characterId = toText(token?.get?.('represents'));
+  if (!characterId) return;
+  for (const effect of getAllSavedEffects()) {
+    if (
+      effect.showMarkerOutside &&
+      effect.scope === SAVED_SCOPE_CHARACTER &&
+      effect.targetCharacterId === characterId
+    ) {
+      updateOutsideMarkers(effect);
+    }
+  }
+}
+
+/**
  * Takes an effect's marker off the tokens where Condition Tracker put it,
  * unless something else still needs it there.
  *

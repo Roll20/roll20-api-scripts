@@ -5,6 +5,7 @@ import {
   dropCarried,
   endCombat,
   hideCarried,
+  markNewToken,
   refreshOutsideMarkers,
   syncSavedEffects,
 } from './savedSync.js';
@@ -83,6 +84,7 @@ function checkInstall() {
   // Rows of Saved Effects come back as they were before the restart.
   syncSavedEffects();
   refreshOutsideMarkers();
+  started = true;
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
   sendStartMessage();
 }
@@ -96,6 +98,12 @@ function checkInstall() {
  */
 function handleTokenChange(token, previous) {
   try {
+    if (
+      previous.represents !== undefined &&
+      toText(token.get('represents')) !== toText(previous.represents)
+    ) {
+      markNewToken(token);
+    }
     if (previous.statusmarkers !== undefined) {
       const prevMarkers = toText(previous.statusmarkers)
         .split(TOKEN_MARKER_SEPARATOR)
@@ -126,6 +134,25 @@ function handleTokenChange(token, previous) {
     promptZeroHpConditionRemoval(token, targetName, isPlayerToken(token));
   } catch (error) {
     log(`${SCRIPT_NAME} HP cleanup error: ${error.message}`);
+  }
+}
+
+/** True once the ready handler has run */
+let started = false;
+
+/**
+ * Gives a placed token its character's saved-effect markers.
+ *
+ * @param {Graphic} token Token that was added.
+ * @returns {void}
+ */
+function handleTokenAdd(token) {
+  // Roll20 announces every token already in the game while the sandbox starts; ready covers those
+  if (!started) return;
+  try {
+    markNewToken(getGraphicToken(token?.id) || token);
+  } catch (error) {
+    log(`${SCRIPT_NAME}: could not mark a new token: ${error?.message || error}`);
   }
 }
 
@@ -449,6 +476,10 @@ function registerEventHandlers() {
   on('ready', batched(checkInstall));
   on('chat:message', handleInput);
   on('change:graphic', batched(handleTokenChange));
+  on('add:graphic', (token) => {
+    // A token dragged from the Journal gets its character link just after it is made
+    setTimeout(() => runBatch(() => handleTokenAdd(token)), 100);
+  });
   on('destroy:graphic', batched(handleTokenDestroy));
   on('change:campaign:turnorder', batched(handleTurnOrderChange));
   on('change:handout', batched(handleTriggerHandoutChange));
