@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Det här kortet har en nyckel, så Uppdatera ersätter det i panelen.',
     note: 'Anteckning {count}: anteckningar har ingen nyckel, så de staplas.',
     plainFirst:
-      'Vanlig viskning A, utan markör. Den flyttas till panelen bara om "{sender}" finns i tilläggets avsändarlista.',
+      'Vanlig viskning A, utan markör. Tillägget flyttar den som en viskning från en Mod, om inte "{sender}" finns i dess lista över avsändare som aldrig ska flyttas.',
     plainSecond: 'Vanlig viskning B, från samma avsändare, så Roll20 utelämnar namnet.',
     publicBody:
       'Ett offentligt meddelande, skickat till alla utan markör. Tillägget flyttar det aldrig.',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Version',
     overview: {
       heading: 'Vad det är',
-      body: 'Mod Panel for Roll20 är ett webbläsartillägg som flyttar Mod-kort (menyer, frågor, guider och statuskort) från chatten till en sidopanel, så att chatten blir kvar åt spelarna. Bara kort som en Mod markerar för tillägget, eller viskningar från avsändare du listar, flyttas; allt annat stannar i chatten.',
+      body: 'Mod Panel for Roll20 är ett webbläsartillägg som flyttar Mod-kort (menyer, frågor, guider och statuskort) från chatten till en sidopanel, så att chatten blir kvar åt spelarna. Det flyttar kort som en Mod markerar för tillägget, viskningar från alla Mods och viskningar från avsändare du listar; offentliga meddelanden och allt annat stannar i chatten.',
       unchanged:
         'Det ändrar bara vad din egen webbläsare visar. Ingenting tas bort från spelet eller dess chattarkiv. Utan tillägget, eller när det är avstängt, visar chatten alla kort precis som förut, så vid ett bord kan spelare som använder det blandas med spelare som inte gör det.',
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'Rullgardinsmenyn högst upp visar kort från alla Mods, eller bara från de Mods du kryssar i.',
         'Knapparna i panelen fungerar som i chatten: ett klick kör Mod-kommandot som du.',
         '× på ett kort stänger det; × på en Mod-rubrik rensar den Mod:en. – fäller ihop det flytande fönstret till namnlisten; « fäller ihop den vänstra sidopanelen till en smal remsa. Nya kort räknas medan den är ihopfälld.',
-        'I inställningarna (⚙) kan du lista avsändarnamn så att alla viskningar från dem också flyttas, så att Mods som inte markerar sina kort ändå kan använda panelen.',
+        '"Move whispers from any Mod" i inställningarna (⚙) är påslagen från början: varje viskning som en Mod skickar flyttas till panelen, även från Mods som inte markerar sina kort. Under den kan du lista avsändare vars viskningar alltid ska flyttas, och avsändare vars kort aldrig ska flyttas.',
         'Bocka ur "Move Mod cards out of chat" för att lägga tillbaka alla kort i chatten på en gång, till exempel om Roll20:s support ber dig stänga av tillägg.',
         'Efter en omladdning bygger panelen upp sig igen från chatthistoriken. Kort som skickats med noarchive finns inte i den historiken, så de är borta, precis som från chatten.',
       ],
@@ -144,7 +144,7 @@ const TRANSLATION = {
         'Guide: tre steg som delar en nyckel, så panelen visar bara det aktuella steget. Avbryt avslutar den.',
         'Status: ett kort med en nyckel som Uppdatera ersätter på plats.',
         'Anteckning: anteckningar har ingen nyckel, så de staplas.',
-        'Vanliga viskningar: två omarkerade viskningar från en andra avsändare, för att prova avsändarlistan.',
+        'Vanliga viskningar: två omarkerade viskningar från en andra avsändare, för att prova inställningen för alla Mods och avsändarlistorna.',
         'Offentligt meddelande: skickas till alla, så det stannar alltid i chatten.',
       ],
     },

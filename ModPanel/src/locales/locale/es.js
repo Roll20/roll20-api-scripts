@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Esta tarjeta tiene clave, así que Actualizar la sustituye en el panel.',
     note: 'Nota {count}: las notas no tienen clave, así que se apilan.',
     plainFirst:
-      'Susurro simple A, sin marcador. Solo pasa al panel si "{sender}" está en la lista de remitentes de la extensión.',
+      'Susurro simple A, sin marcador. La extensión lo mueve como susurro de un Mod, salvo que "{sender}" esté en su lista de remitentes que nunca se mueven.',
     plainSecond: 'Susurro simple B, del mismo remitente, así que Roll20 omite el nombre.',
     publicBody: 'Un mensaje público, enviado a todos sin marcador. La extensión nunca lo mueve.',
   },
@@ -102,7 +102,7 @@ const TRANSLATION = {
     versionLabel: 'Versión',
     overview: {
       heading: 'Qué es',
-      body: 'Mod Panel for Roll20 es una extensión de navegador que saca las tarjetas de los Mods (menús, preguntas, asistentes y tarjetas de estado) del chat y las lleva a un panel lateral, así el chat queda para los jugadores. Solo se mueven las tarjetas que un Mod marca para ella o los susurros de los remitentes que indiques; todo lo demás se queda en el chat.',
+      body: 'Mod Panel for Roll20 es una extensión de navegador que saca las tarjetas de los Mods (menús, preguntas, asistentes y tarjetas de estado) del chat y las lleva a un panel lateral, así el chat queda para los jugadores. Mueve las tarjetas que un Mod marca para ella, los susurros de cualquier Mod y los susurros de los remitentes que indiques; los mensajes públicos y todo lo demás se quedan en el chat.',
       unchanged:
         'Solo cambia lo que muestra tu propio navegador. No se elimina nada de la partida ni del archivo del chat. Sin la extensión, o con ella desactivada, el chat muestra todas las tarjetas exactamente igual que antes, así que en una mesa pueden convivir jugadores que la usan y jugadores que no.',
     },
@@ -130,7 +130,7 @@ const TRANSLATION = {
         'El menú desplegable de la parte superior muestra las tarjetas de todos los Mods o solo las de los Mods que marques.',
         'Los botones del panel funcionan igual que en el chat: un clic ejecuta el comando del Mod como si fueras tú.',
         '× en una tarjeta la descarta; × en el encabezado de un Mod vacía ese Mod. – contrae la ventana flotante a su barra de título; « contrae el panel lateral izquierdo a una franja estrecha. Las tarjetas nuevas se cuentan mientras está contraído.',
-        'En los ajustes (⚙), indica nombres de remitentes para mover también todos sus susurros, así los Mods que no marcan sus tarjetas también pueden usar el panel.',
+        '"Move whispers from any Mod", en los ajustes (⚙), está activado de inicio: todos los susurros que envía un Mod pasan al panel, incluso de Mods que no marcan sus tarjetas. Debajo, indica los remitentes cuyos susurros deben moverse siempre y los remitentes cuyas tarjetas no deben moverse nunca.',
         'Desmarca "Move Mod cards out of chat" para devolver todas las tarjetas al chat de una vez, por ejemplo si el soporte de Roll20 te pide que desactives las extensiones.',
         'Tras recargar, el panel se reconstruye a partir del historial del chat. Las tarjetas enviadas con noarchive no están en ese historial, así que desaparecen, igual que del chat.',
       ],
@@ -143,7 +143,7 @@ const TRANSLATION = {
         'Asistente: tres pasos que comparten una clave, así que el panel solo muestra el paso actual. Cancelar lo termina.',
         'Estado: una tarjeta con clave que Actualizar sustituye en su sitio.',
         'Nota: las notas no tienen clave, así que se apilan.',
-        'Susurros simples: dos susurros sin marcador de un segundo remitente, para probar la lista de remitentes.',
+        'Susurros simples: dos susurros sin marcador de un segundo remitente, para probar el ajuste de cualquier Mod y las listas de remitentes.',
         'Mensaje público: enviado a todos, así que siempre se queda en el chat.',
       ],
     },

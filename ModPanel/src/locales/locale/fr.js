@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Cette carte a une clé, donc Actualiser la remplace dans le panneau.',
     note: "Note {count} : les notes n'ont pas de clé, donc elles s'empilent.",
     plainFirst:
-      "Chuchotement simple A, sans marqueur. Il passe dans le panneau seulement si « {sender} » figure dans la liste des expéditeurs de l'extension.",
+      "Chuchotement simple A, sans marqueur. L'extension le déplace comme un chuchotement venant d'un Mod, sauf si « {sender} » figure dans sa liste des expéditeurs à ne jamais déplacer.",
     plainSecond: 'Chuchotement simple B, du même expéditeur, donc Roll20 omet le nom.',
     publicBody: "Un message public, envoyé à tous sans marqueur. L'extension ne le déplace jamais.",
   },
@@ -102,7 +102,7 @@ const TRANSLATION = {
     versionLabel: 'Version',
     overview: {
       heading: 'Présentation',
-      body: "Mod Panel for Roll20 est une extension de navigateur qui déplace les cartes des Mods (menus, invites, assistants et cartes d'état) hors du chat vers un panneau latéral, pour laisser le chat aux joueurs. Seules les cartes qu'un Mod marque pour elle, ou les chuchotements des expéditeurs que vous listez, sont déplacés ; tout le reste reste dans le chat.",
+      body: "Mod Panel for Roll20 est une extension de navigateur qui déplace les cartes des Mods (menus, invites, assistants et cartes d'état) hors du chat vers un panneau latéral, pour laisser le chat aux joueurs. Elle déplace les cartes qu'un Mod marque pour elle, les chuchotements de n'importe quel Mod et ceux des expéditeurs que vous listez ; les messages publics et tout le reste restent dans le chat.",
       unchanged:
         "Elle ne change que ce qu'affiche votre propre navigateur. Rien n'est retiré de la partie ni de l'archive de son chat. Sans l'extension, ou si elle est désactivée, le chat affiche chaque carte exactement comme avant : une table peut donc mêler des joueurs qui l'utilisent et d'autres qui ne l'utilisent pas.",
     },
@@ -130,7 +130,7 @@ const TRANSLATION = {
         'La liste déroulante en haut affiche les cartes de tous les Mods, ou seulement celles des Mods que vous cochez.',
         'Les boutons du panneau fonctionnent comme dans le chat : un clic lance la commande du Mod en votre nom.',
         '× sur une carte la ferme ; × sur un titre de Mod efface ce Mod. – réduit la fenêtre flottante à sa barre de titre ; « réduit le panneau latéral gauche à une bande étroite. Les nouvelles cartes sont comptées tant qu’il est réduit.',
-        "Dans les paramètres (⚙), listez des noms d'expéditeurs pour déplacer aussi tous leurs chuchotements, afin que les Mods qui ne marquent pas leurs cartes puissent quand même utiliser le panneau.",
+        "Move whispers from any Mod, dans les paramètres (⚙), est activé au départ : chaque chuchotement envoyé par un Mod passe dans le panneau, même venant de Mods qui ne marquent pas leurs cartes. En dessous, listez les expéditeurs dont les chuchotements doivent toujours être déplacés, et ceux dont les cartes ne doivent jamais l'être.",
         "Décochez Move Mod cards out of chat pour remettre d'un coup toutes les cartes dans le chat, par exemple si le support de Roll20 vous demande de désactiver vos extensions.",
         "Après un rechargement, le panneau se reconstruit à partir de l'historique du chat. Les cartes envoyées avec noarchive ne sont pas dans cet historique : elles ont donc disparu, comme dans le chat.",
       ],
@@ -143,7 +143,7 @@ const TRANSLATION = {
         "Assistant : trois étapes qui partagent une clé, donc le panneau n'affiche que l'étape en cours. Annuler y met fin.",
         "État : une carte avec une clé, qu'Actualiser remplace sur place.",
         "Note : les notes n'ont pas de clé, donc elles s'empilent.",
-        "Chuchotements simples : deux chuchotements non marqués d'un second expéditeur, pour tester la liste des expéditeurs.",
+        "Chuchotements simples : deux chuchotements non marqués d'un second expéditeur, pour essayer le réglage des chuchotements de n'importe quel Mod et les listes d'expéditeurs.",
         'Message public : envoyé à tous, il reste donc toujours dans le chat.',
       ],
     },

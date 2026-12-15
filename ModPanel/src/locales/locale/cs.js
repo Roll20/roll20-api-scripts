@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Tato karta má klíč, takže ji Obnovit v panelu nahradí.',
     note: 'Poznámka {count}: poznámky nemají klíč, takže se skládají na sebe.',
     plainFirst:
-      'Obyčejný šepot A, bez značky. Do panelu se přesune, jen když je „{sender}“ v seznamu odesílatelů rozšíření.',
+      'Obyčejný šepot A, bez značky. Rozšíření ho přesune jako šepot od Modu, pokud „{sender}“ není v jeho seznamu odesílatelů, kteří se nikdy nepřesouvají.',
     plainSecond: 'Obyčejný šepot B, od stejného odesílatele, takže Roll20 jméno vynechá.',
     publicBody: 'Veřejná zpráva poslaná všem bez značky. Rozšíření ji nikdy nepřesune.',
   },
@@ -102,7 +102,7 @@ const TRANSLATION = {
     versionLabel: 'Verze',
     overview: {
       heading: 'Co to je',
-      body: 'Mod Panel for Roll20 je rozšíření prohlížeče, které přesouvá karty Modů (nabídky, dotazy, průvodce a stavové karty) z chatu do postranního panelu, takže chat zůstane hráčům. Přesouvají se jen karty, které pro něj nějaký Mod označí, nebo šepoty od odesílatelů, které uvedeš; vše ostatní zůstává v chatu.',
+      body: 'Mod Panel for Roll20 je rozšíření prohlížeče, které přesouvá karty Modů (nabídky, dotazy, průvodce a stavové karty) z chatu do postranního panelu, takže chat zůstane hráčům. Přesouvá karty, které pro něj nějaký Mod označí, šepoty od libovolného Modu a šepoty od odesílatelů, které uvedeš; veřejné zprávy a vše ostatní zůstávají v chatu.',
       unchanged:
         'Mění jen to, co zobrazuje tvůj vlastní prohlížeč. Ze hry ani z jejího archivu chatu se nic neodstraní. Bez rozšíření, nebo když je vypnuté, chat zobrazuje každou kartu přesně jako dřív, takže u jednoho stolu mohou být hráči, kteří ho používají, i ti, kteří ne.',
     },
@@ -130,7 +130,7 @@ const TRANSLATION = {
         'Rozbalovací nabídka nahoře ukazuje karty všech Modů, nebo jen těch, které zaškrtneš.',
         'Tlačítka v panelu fungují stejně jako v chatu: kliknutí spustí příkaz Modu tvým jménem.',
         '× na kartě ji zavře; × v záhlaví Modu vyčistí daný Mod. – sbalí plovoucí okno do záhlaví; « sbalí levý postranní panel do úzkého pruhu. Dokud je sbalený, nové karty se počítají.',
-        'V nastavení (⚙) uveď jména odesílatelů, aby se přesouvaly i všechny šepoty od nich; tak mohou panel využít i Mody, které své karty neoznačují.',
+        'Move whispers from any Mod v nastavení (⚙) je zpočátku zapnuté: každý šepot, který Mod pošle, se přesune do panelu, i od Modů, které své karty neoznačují. Pod ním uveď odesílatele, jejichž šepoty se mají přesouvat vždy, a odesílatele, jejichž karty se nemají přesouvat nikdy.',
         'Zruš zaškrtnutí Move Mod cards out of chat a všechny karty se najednou vrátí do chatu, například když tě podpora Roll20 požádá o vypnutí rozšíření.',
         'Po znovunačtení se panel sestaví z historie chatu. Karty poslané s noarchive v této historii nejsou, takže zmizí, stejně jako z chatu.',
       ],
@@ -143,7 +143,7 @@ const TRANSLATION = {
         'Průvodce: tři kroky se společným klíčem, takže panel ukazuje jen aktuální krok. Zrušit ho ukončí.',
         'Stav: karta s klíčem, kterou Obnovit nahradí na místě.',
         'Poznámka: poznámky nemají klíč, takže se skládají na sebe.',
-        'Obyčejné šepoty: dva neoznačené šepoty od druhého odesílatele, na vyzkoušení seznamu odesílatelů.',
+        'Obyčejné šepoty: dva neoznačené šepoty od druhého odesílatele, na vyzkoušení nastavení pro libovolný Mod a seznamů odesílatelů.',
         'Veřejná zpráva: poslaná všem, takže vždy zůstane v chatu.',
       ],
     },

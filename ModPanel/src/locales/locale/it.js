@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Questa scheda ha una chiave, quindi Aggiorna la sostituisce nel pannello.',
     note: 'Nota {count}: le note non hanno chiave, quindi si impilano.',
     plainFirst:
-      "Sussurro semplice A, senza marcatore. Passa nel pannello solo se «{sender}» è nell'elenco dei mittenti dell'estensione.",
+      "Sussurro semplice A, senza marcatore. L'estensione lo sposta come sussurro di un Mod, a meno che «{sender}» non sia nel suo elenco dei mittenti da non spostare mai.",
     plainSecond: 'Sussurro semplice B, dallo stesso mittente, quindi Roll20 omette il nome.',
     publicBody:
       "Un messaggio pubblico, inviato a tutti senza marcatore. L'estensione non lo sposta mai.",
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Versione',
     overview: {
       heading: "Che cos'è",
-      body: "Mod Panel for Roll20 è un'estensione per browser che sposta le schede dei Mod (menu, richieste, procedure guidate e schede di stato) fuori dalla chat in un pannello laterale, così la chat resta ai giocatori. Vengono spostate solo le schede che un Mod marca per essa, o i sussurri dei mittenti che elenchi; tutto il resto resta in chat.",
+      body: "Mod Panel for Roll20 è un'estensione per browser che sposta le schede dei Mod (menu, richieste, procedure guidate e schede di stato) fuori dalla chat in un pannello laterale, così la chat resta ai giocatori. Sposta le schede che un Mod marca per essa, i sussurri di qualsiasi Mod e quelli dei mittenti che elenchi; i messaggi pubblici e tutto il resto restano in chat.",
       unchanged:
         "Cambia solo ciò che mostra il tuo browser. Nulla viene rimosso dalla partita o dall'archivio della sua chat. Senza l'estensione, o con l'estensione disattivata, la chat mostra ogni scheda esattamente come prima, quindi allo stesso tavolo possono esserci giocatori che la usano e giocatori che non la usano.",
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'Il menu a discesa in alto mostra le schede di tutti i Mod, o solo quelle dei Mod che selezioni.',
         'I pulsanti nel pannello funzionano come in chat: un clic esegue il comando del Mod a tuo nome.',
         "× su una scheda la chiude; × sull'intestazione di un Mod svuota quel Mod. – comprime la finestra mobile alla barra del titolo; « comprime il pannello laterale sinistro in una striscia stretta. Le nuove schede vengono contate mentre è compresso.",
-        'Nelle impostazioni (⚙), elenca i nomi dei mittenti per spostare anche tutti i loro sussurri, così i Mod che non marcano le loro schede possono comunque usare il pannello.',
+        "Move whispers from any Mod, nelle impostazioni (⚙), è attivo all'inizio: ogni sussurro inviato da un Mod passa nel pannello, anche dai Mod che non marcano le loro schede. Sotto, elenca i mittenti i cui sussurri vanno sempre spostati e quelli le cui schede non vanno mai spostate.",
         'Togli la spunta a Move Mod cards out of chat per riportare in un colpo tutte le schede in chat, per esempio se il supporto di Roll20 ti chiede di disattivare le estensioni.',
         'Dopo un ricaricamento, il pannello si ricostruisce dalla cronologia della chat. Le schede inviate con noarchive non sono in quella cronologia, quindi spariscono, come dalla chat.',
       ],
@@ -144,7 +144,7 @@ const TRANSLATION = {
         'Procedura: tre passi che condividono una chiave, quindi il pannello mostra solo il passo attuale. Annulla la termina.',
         'Stato: una scheda con una chiave che Aggiorna sostituisce sul posto.',
         'Nota: le note non hanno chiave, quindi si impilano.',
-        "Sussurri semplici: due sussurri non marcati da un secondo mittente, per provare l'elenco dei mittenti.",
+        "Sussurri semplici: due sussurri non marcati da un secondo mittente, per provare l'impostazione per i sussurri di qualsiasi Mod e gli elenchi dei mittenti.",
         'Messaggio pubblico: inviato a tutti, quindi resta sempre in chat.',
       ],
     },

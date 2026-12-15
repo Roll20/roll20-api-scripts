@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Deze kaart heeft een sleutel, dus Vernieuwen vervangt hem in het paneel.',
     note: 'Notitie {count}: notities hebben geen sleutel, dus ze stapelen zich op.',
     plainFirst:
-      'Gewone fluistering A, zonder markering. Gaat alleen naar het paneel als “{sender}” in de afzenderlijst van de extensie staat.',
+      'Gewone fluistering A, zonder markering. De extensie verplaatst deze als fluistering van een Mod, tenzij “{sender}” in haar lijst staat van afzenders die nooit verplaatst worden.',
     plainSecond: 'Gewone fluistering B, van dezelfde afzender, dus Roll20 laat de naam weg.',
     publicBody:
       'Een openbaar bericht, zonder markering naar iedereen gestuurd. De extensie verplaatst het nooit.',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Versie',
     overview: {
       heading: 'Wat het is',
-      body: 'Mod Panel for Roll20 is een browserextensie die Mod-kaarten (menu’s, vragen, wizards en statuskaarten) uit de chat naar een zijpaneel verplaatst, zodat de chat vrij blijft voor de spelers. Alleen kaarten die een Mod ervoor markeert, of fluisteringen van afzenders die je opgeeft, worden verplaatst; al het andere blijft in de chat.',
+      body: 'Mod Panel for Roll20 is een browserextensie die Mod-kaarten (menu’s, vragen, wizards en statuskaarten) uit de chat naar een zijpaneel verplaatst, zodat de chat vrij blijft voor de spelers. Ze verplaatst kaarten die een Mod ervoor markeert, fluisteringen van elke Mod en fluisteringen van afzenders die je opgeeft; openbare berichten en al het andere blijven in de chat.',
       unchanged:
         'Het verandert alleen wat je eigen browser toont. Er wordt niets uit het spel of het chatarchief verwijderd. Zonder de extensie, of als die uitgeschakeld is, toont de chat elke kaart precies zoals voorheen, dus aan één tafel kunnen spelers met en zonder de extensie gewoon samen spelen.',
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'De keuzelijst bovenaan toont kaarten van alle Mods, of alleen van de Mods die je aanvinkt.',
         'Knoppen in het paneel werken zoals in de chat: een klik voert het Mod-commando uit als jou.',
         '× op een kaart sluit die; × op een Mod-kop wist die Mod. – klapt het zwevende venster in tot de titelbalk; « klapt het zijpaneel links in tot een smalle strook. Nieuwe kaarten worden geteld zolang het is ingeklapt.',
-        'Geef in de instellingen (⚙) afzendernamen op om ook elke fluistering van die afzenders te verplaatsen, zodat Mods die hun kaarten niet markeren het paneel toch kunnen gebruiken.',
+        'Move whispers from any Mod staat in de instellingen (⚙) standaard aan: elke fluistering die een Mod stuurt, gaat naar het paneel, ook van Mods die hun kaarten niet markeren. Geef daaronder de afzenders op van wie de fluisteringen altijd verplaatst moeten worden, en de afzenders van wie de kaarten nooit verplaatst mogen worden.',
         'Vink Move Mod cards out of chat uit om alle kaarten in één keer terug in de chat te zetten, bijvoorbeeld als Roll20-support je vraagt extensies uit te zetten.',
         'Na herladen bouwt het paneel zich opnieuw op uit de chatgeschiedenis. Kaarten die met noarchive zijn gestuurd staan niet in die geschiedenis, dus die zijn weg, net als uit de chat.',
       ],
@@ -144,7 +144,7 @@ const TRANSLATION = {
         'Wizard: drie stappen met één gedeelde sleutel, dus het paneel toont alleen de huidige stap. Annuleren beëindigt hem.',
         'Status: een kaart met een sleutel die Vernieuwen ter plekke vervangt.',
         'Notitie: notities hebben geen sleutel, dus ze stapelen zich op.',
-        'Gewone fluisteringen: twee ongemarkeerde fluisteringen van een tweede afzender, om de afzenderlijst uit te proberen.',
+        'Gewone fluisteringen: twee ongemarkeerde fluisteringen van een tweede afzender, om de instelling voor fluisteringen van elke Mod en de afzenderlijsten uit te proberen.',
         'Openbaar bericht: naar iedereen gestuurd, dus het blijft altijd in de chat.',
       ],
     },
