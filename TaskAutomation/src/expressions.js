@@ -58,7 +58,7 @@ const ARITY = { crossBelow: 3, crossAbove: 3, randomInt: 2 };
 
 export const OPERATORS = Object.freeze([...BINARY, ...UNARY, ...NARY, 'if']);
 
-const REF_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/;
+const REF_PATTERN = /^[A-Za-z_]\w*(\.\w+)*$/;
 
 /**
  * Returns true when a value is the MISSING sentinel.
@@ -94,122 +94,203 @@ export function truthy(value) {
  * @returns {{path: string, code: string, vars?: object}[]} Errors (empty when valid).
  */
 export function validateExpression(node, { roots, path = '$', limits = DEFAULT_LIMITS }) {
-  const errors = [];
-  let count = 0;
-  const visit = (n, depth, at) => {
-    count += 1;
-    if (count > limits.expressionNodes) {
-      errors.push({ path: at, code: 'exprTooLarge', vars: { max: limits.expressionNodes } });
-      return;
+  const st = { errors: [], count: 0, roots, limits };
+  validateNode(st, node, 0, path);
+  return st.errors;
+}
+
+/**
+ * Validates one expression node, recursing into its operands.
+ *
+ * @param {object} st Shared validation state (errors, count, roots, limits).
+ * @param {*} n Node.
+ * @param {number} depth Nesting depth.
+ * @param {string} at Location for error messages.
+ * @returns {void}
+ */
+function validateNode(st, n, depth, at) {
+  const { errors, limits } = st;
+  st.count += 1;
+  if (st.count > limits.expressionNodes) {
+    errors.push({ path: at, code: 'exprTooLarge', vars: { max: limits.expressionNodes } });
+    return;
+  }
+  if (depth > limits.expressionDepth) {
+    errors.push({ path: at, code: 'exprTooDeep', vars: { max: limits.expressionDepth } });
+    return;
+  }
+  if (validateScalar(st, n, at)) {
+    return;
+  }
+  if (!isRecord(n)) {
+    errors.push({ path: at, code: 'exprShape' });
+    return;
+  }
+  if ('value' in n) {
+    if (Object.keys(n).length !== 1) {
+      errors.push({ path: at, code: 'unknownField', vars: { field: Object.keys(n).join(', ') } });
     }
-    if (depth > limits.expressionDepth) {
-      errors.push({ path: at, code: 'exprTooDeep', vars: { max: limits.expressionDepth } });
-      return;
+    return;
+  }
+  if ('ref' in n) {
+    validateRefNode(st, n, at);
+    return;
+  }
+  validateOpNode(st, n, depth, at);
+}
+
+/**
+ * Validates a scalar node (null, boolean, number or string).
+ *
+ * @param {object} st Shared validation state.
+ * @param {*} n Node.
+ * @param {string} at Location for error messages.
+ * @returns {boolean} True when the node was a scalar and has been checked.
+ */
+function validateScalar(st, n, at) {
+  if (n === null || typeof n === 'boolean') {
+    return true;
+  }
+  if (typeof n === 'number') {
+    if (!Number.isFinite(n)) {
+      st.errors.push({ path: at, code: 'notFinite' });
     }
-    if (n === null || typeof n === 'boolean') {
-      return;
+    return true;
+  }
+  if (typeof n === 'string') {
+    if (n.length > st.limits.stringLength) {
+      st.errors.push({ path: at, code: 'stringTooLong', vars: { max: st.limits.stringLength } });
     }
-    if (typeof n === 'number') {
-      if (!Number.isFinite(n)) {
-        errors.push({ path: at, code: 'notFinite' });
-      }
-      return;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Validates a `{ref, as?, default?}` node.
+ *
+ * @param {object} st Shared validation state.
+ * @param {object} n Reference node.
+ * @param {string} at Location for error messages.
+ * @returns {void}
+ */
+function validateRefNode(st, n, at) {
+  const { errors, roots } = st;
+  for (const key of Object.keys(n)) {
+    if (!['ref', 'as', 'default'].includes(key)) {
+      errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
     }
-    if (typeof n === 'string') {
-      if (n.length > limits.stringLength) {
-        errors.push({ path: at, code: 'stringTooLong', vars: { max: limits.stringLength } });
-      }
-      return;
+  }
+  if (typeof n.ref !== 'string' || !REF_PATTERN.test(n.ref)) {
+    errors.push({ path: `${at}.ref`, code: 'badRef', vars: { ref: String(n.ref) } });
+    return;
+  }
+  const root = n.ref.split('.')[0];
+  if (!roots.has(root)) {
+    errors.push({
+      path: `${at}.ref`,
+      code: 'refRoot',
+      vars: { root, allowed: [...roots].join(', ') },
+    });
+  }
+  if (n.as !== undefined && !['number', 'string', 'boolean'].includes(n.as)) {
+    errors.push({ path: `${at}.as`, code: 'badConversion', vars: { as: String(n.as) } });
+  }
+  if (n.default !== undefined && n.default !== null && typeof n.default === 'object') {
+    errors.push({ path: `${at}.default`, code: 'defaultScalar' });
+  }
+}
+
+/**
+ * Returns the named operand fields of an operator, or null when it takes an
+ * `args` list.
+ *
+ * @param {string} op Operator.
+ * @returns {string[]|null} Operand fields.
+ */
+function operandFields(op) {
+  if (BINARY.has(op)) {
+    return ['left', 'right'];
+  }
+  if (UNARY.has(op)) {
+    return ['arg'];
+  }
+  if (op === 'if') {
+    return ['cond', 'then', 'else'];
+  }
+  return null;
+}
+
+/**
+ * Validates an `{op, ...}` node.
+ *
+ * @param {object} st Shared validation state.
+ * @param {object} n Operator node.
+ * @param {number} depth Nesting depth.
+ * @param {string} at Location for error messages.
+ * @returns {void}
+ */
+function validateOpNode(st, n, depth, at) {
+  if (typeof n.op !== 'string' || !OPERATORS.includes(n.op)) {
+    st.errors.push({ path: `${at}.op`, code: 'badOperator', vars: { op: String(n.op) } });
+    return;
+  }
+  const fields = operandFields(n.op);
+  if (fields) {
+    validateOperandFields(st, n, fields, depth, at);
+  } else {
+    validateArgs(st, n, depth, at);
+  }
+  const allowed = new Set(['op', ...(fields ?? ['args'])]);
+  for (const key of Object.keys(n)) {
+    if (!allowed.has(key)) {
+      st.errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
     }
-    if (!isRecord(n)) {
-      errors.push({ path: at, code: 'exprShape' });
-      return;
-    }
-    if ('value' in n) {
-      if (Object.keys(n).length !== 1) {
-        errors.push({ path: at, code: 'unknownField', vars: { field: Object.keys(n).join(', ') } });
-      }
-      return;
-    }
-    if ('ref' in n) {
-      for (const key of Object.keys(n)) {
-        if (!['ref', 'as', 'default'].includes(key)) {
-          errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
-        }
-      }
-      if (typeof n.ref !== 'string' || !REF_PATTERN.test(n.ref)) {
-        errors.push({ path: `${at}.ref`, code: 'badRef', vars: { ref: String(n.ref) } });
-        return;
-      }
-      const root = n.ref.split('.')[0];
-      if (!roots.has(root)) {
-        errors.push({
-          path: `${at}.ref`,
-          code: 'refRoot',
-          vars: { root, allowed: [...roots].join(', ') },
-        });
-      }
-      if (n.as !== undefined && !['number', 'string', 'boolean'].includes(n.as)) {
-        errors.push({ path: `${at}.as`, code: 'badConversion', vars: { as: String(n.as) } });
-      }
-      if (n.default !== undefined && n.default !== null && typeof n.default === 'object') {
-        errors.push({ path: `${at}.default`, code: 'defaultScalar' });
-      }
-      return;
-    }
-    if (typeof n.op !== 'string' || !OPERATORS.includes(n.op)) {
-      errors.push({ path: `${at}.op`, code: 'badOperator', vars: { op: String(n.op) } });
-      return;
-    }
-    const allowed = ['op'];
-    if (BINARY.has(n.op)) {
-      allowed.push('left', 'right');
-      for (const side of ['left', 'right']) {
-        if (!(side in n)) {
-          errors.push({ path: at, code: 'missingOperand', vars: { field: side, op: n.op } });
-        } else {
-          visit(n[side], depth + 1, `${at}.${side}`);
-        }
-      }
-    } else if (UNARY.has(n.op)) {
-      allowed.push('arg');
-      if (!('arg' in n)) {
-        errors.push({ path: at, code: 'missingOperand', vars: { field: 'arg', op: n.op } });
-      } else {
-        visit(n.arg, depth + 1, `${at}.arg`);
-      }
-    } else if (n.op === 'if') {
-      allowed.push('cond', 'then', 'else');
-      for (const field of ['cond', 'then', 'else']) {
-        if (!(field in n)) {
-          errors.push({ path: at, code: 'missingOperand', vars: { field, op: n.op } });
-        } else {
-          visit(n[field], depth + 1, `${at}.${field}`);
-        }
-      }
+  }
+}
+
+/**
+ * Validates the named operands of an operator node.
+ *
+ * @param {object} st Shared validation state.
+ * @param {object} n Operator node.
+ * @param {string[]} fields Operand fields.
+ * @param {number} depth Nesting depth.
+ * @param {string} at Location for error messages.
+ * @returns {void}
+ */
+function validateOperandFields(st, n, fields, depth, at) {
+  for (const field of fields) {
+    if (field in n) {
+      validateNode(st, n[field], depth + 1, `${at}.${field}`);
     } else {
-      allowed.push('args');
-      if (!Array.isArray(n.args) || n.args.length === 0) {
-        errors.push({ path: at, code: 'missingOperand', vars: { field: 'args', op: n.op } });
-      } else {
-        if (ARITY[n.op] && n.args.length !== ARITY[n.op]) {
-          errors.push({
-            path: `${at}.args`,
-            code: 'arity',
-            vars: { op: n.op, count: ARITY[n.op] },
-          });
-        }
-        n.args.forEach((arg, i) => visit(arg, depth + 1, `${at}.args.${i}`));
-      }
+      st.errors.push({ path: at, code: 'missingOperand', vars: { field, op: n.op } });
     }
-    for (const key of Object.keys(n)) {
-      if (!allowed.includes(key)) {
-        errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
-      }
-    }
-  };
-  visit(node, 0, path);
-  return errors;
+  }
+}
+
+/**
+ * Validates the `args` list of an n-ary operator node.
+ *
+ * @param {object} st Shared validation state.
+ * @param {object} n Operator node.
+ * @param {number} depth Nesting depth.
+ * @param {string} at Location for error messages.
+ * @returns {void}
+ */
+function validateArgs(st, n, depth, at) {
+  if (!Array.isArray(n.args) || n.args.length === 0) {
+    st.errors.push({ path: at, code: 'missingOperand', vars: { field: 'args', op: n.op } });
+    return;
+  }
+  if (ARITY[n.op] && n.args.length !== ARITY[n.op]) {
+    st.errors.push({
+      path: `${at}.args`,
+      code: 'arity',
+      vars: { op: n.op, count: ARITY[n.op] },
+    });
+  }
+  n.args.forEach((arg, i) => validateNode(st, arg, depth + 1, `${at}.args.${i}`));
 }
 
 /**
@@ -257,13 +338,29 @@ export function convert(value, as) {
     return n === null ? MISSING : n;
   }
   if (as === 'string') {
-    return value === null ? '' : typeof value === 'object' ? MISSING : String(value);
+    return convertToString(value);
   }
   if (as === 'boolean') {
     const b = parseBoolean(value);
     return b === null ? MISSING : b;
   }
   return value;
+}
+
+/**
+ * Converts a value to a string. Null becomes empty; objects are missing.
+ *
+ * @param {*} value Value.
+ * @returns {string|object} String or MISSING.
+ */
+function convertToString(value) {
+  if (value === null) {
+    return '';
+  }
+  if (typeof value === 'object') {
+    return MISSING;
+  }
+  return String(value);
 }
 
 /**
@@ -325,8 +422,6 @@ function finite(value) {
  * @returns {*} Value or MISSING.
  */
 export function evaluate(node, ctx) {
-  const maxString = ctx.maxString ?? DEFAULT_LIMITS.stringLength;
-  const ev = (n) => evaluate(n, ctx);
   if (isLiteral(node)) {
     return node;
   }
@@ -337,158 +432,338 @@ export function evaluate(node, ctx) {
     return node.value;
   }
   if ('ref' in node) {
-    const found = ctx.resolve(node.ref);
-    let value = found.found ? found.value : MISSING;
-    if (value !== MISSING && node.as) {
-      value = convert(value, node.as);
-    }
-    if (value === MISSING && node.default !== undefined) {
-      return node.default;
-    }
-    return value;
+    return evalRef(node, ctx);
   }
   const op = node.op;
-  switch (op) {
-    case 'eq':
-    case 'ne':
-    case 'lt':
-    case 'lte':
-    case 'gt':
-    case 'gte':
-      return compare(op, ev(node.left), ev(node.right));
-    case 'add':
-    case 'sub':
-    case 'mul':
-    case 'div':
-    case 'mod': {
-      const a = finite(ev(node.left));
-      const b = finite(ev(node.right));
-      if (a === MISSING || b === MISSING) {
-        return MISSING;
-      }
-      const result = { add: a + b, sub: a - b, mul: a * b, div: a / b, mod: a % b }[op];
-      return finite(result);
-    }
-    case 'neg':
-    case 'abs':
-    case 'round':
-    case 'floor':
-    case 'ceil': {
-      const a = finite(ev(node.arg));
-      if (a === MISSING) {
-        return MISSING;
-      }
-      return {
-        neg: -a,
-        abs: Math.abs(a),
-        round: Math.round(a),
-        floor: Math.floor(a),
-        ceil: Math.ceil(a),
-      }[op];
-    }
-    case 'min':
-    case 'max': {
-      const values = node.args.map((arg) => finite(ev(arg)));
-      if (values.includes(MISSING)) {
-        return MISSING;
-      }
-      return op === 'min' ? Math.min(...values) : Math.max(...values);
-    }
-    case 'all':
-      return node.args.every((arg) => truthy(ev(arg)));
-    case 'any':
-      return node.args.some((arg) => truthy(ev(arg)));
-    case 'not': {
-      const a = ev(node.arg);
-      return a === MISSING ? MISSING : !truthy(a);
-    }
-    case 'exists':
-      return ev(node.arg) !== MISSING;
-    case 'number':
-    case 'string':
-    case 'boolean':
-      return convert(ev(node.arg), op);
-    case 'lower':
-    case 'upper':
-    case 'trim': {
-      const a = ev(node.arg);
-      if (typeof a !== 'string') {
-        return MISSING;
-      }
-      return op === 'lower' ? a.toLowerCase() : op === 'upper' ? a.toUpperCase() : a.trim();
-    }
-    case 'length': {
-      const a = ev(node.arg);
-      return typeof a === 'string' || Array.isArray(a) ? a.length : MISSING;
-    }
-    case 'concat': {
-      const parts = node.args.map(ev);
-      if (parts.includes(MISSING)) {
-        return MISSING;
-      }
-      const text = parts.map((p) => (p === null ? '' : String(p))).join('');
-      return text.length > maxString ? MISSING : text;
-    }
-    case 'contains':
-    case 'startsWith':
-    case 'endsWith': {
-      const a = ev(node.left);
-      const b = ev(node.right);
-      if (typeof a !== 'string' || typeof b !== 'string') {
-        return Array.isArray(a) && op === 'contains' && b !== MISSING ? a.includes(b) : false;
-      }
-      return op === 'contains'
-        ? a.includes(b)
-        : op === 'startsWith'
-          ? a.startsWith(b)
-          : a.endsWith(b);
-    }
-    case 'in': {
-      const a = ev(node.left);
-      const list = ev(node.right);
-      return a !== MISSING && Array.isArray(list) && list.includes(a);
-    }
-    case 'hasMarker': {
-      const markers = ev(node.left);
-      const tag = ev(node.right);
-      if (typeof markers !== 'string' || typeof tag !== 'string') {
-        return false;
-      }
-      return parseMarkers(markers).some((m) => m.tag === tag);
-    }
-    case 'coalesce': {
-      for (const arg of node.args) {
-        const v = ev(arg);
-        if (v !== MISSING && v !== null) {
-          return v;
-        }
-      }
-      return MISSING;
-    }
-    case 'crossBelow':
-    case 'crossAbove': {
-      const [oldV, newV, threshold] = node.args.map((arg) => finite(convert(ev(arg), 'number')));
-      if ([oldV, newV, threshold].includes(MISSING)) {
-        return false;
-      }
-      return op === 'crossBelow'
-        ? oldV > threshold && newV <= threshold
-        : oldV < threshold && newV >= threshold;
-    }
-    case 'randomInt': {
-      const [lo, hi] = node.args.map((arg) => finite(ev(arg)));
-      if (lo === MISSING || hi === MISSING || hi < lo) {
-        return MISSING;
-      }
-      const rand = ctx.random ? ctx.random() : Math.random();
-      return Math.floor(lo + rand * (Math.floor(hi) - Math.ceil(lo) + 1));
-    }
-    case 'if':
-      return truthy(ev(node.cond)) ? ev(node.then) : ev(node.else);
-    default:
-      return MISSING;
+  if (!Object.hasOwn(EVALUATORS, op)) {
+    return MISSING;
   }
+  return EVALUATORS[op](node, ctx, op);
 }
+
+/**
+ * Evaluates a `{ref, as?, default?}` node.
+ *
+ * @param {object} node Reference node.
+ * @param {object} ctx Evaluation context.
+ * @returns {*} Value or MISSING.
+ */
+function evalRef(node, ctx) {
+  const found = ctx.resolve(node.ref);
+  let value = found.found ? found.value : MISSING;
+  if (value !== MISSING && node.as) {
+    value = convert(value, node.as);
+  }
+  if (value === MISSING && node.default !== undefined) {
+    return node.default;
+  }
+  return value;
+}
+
+/**
+ * Evaluates a comparison operator.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {boolean} Result.
+ */
+function evalCompare(node, ctx, op) {
+  return compare(op, evaluate(node.left, ctx), evaluate(node.right, ctx));
+}
+
+/**
+ * Evaluates a binary arithmetic operator.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {number|object} Finite number or MISSING.
+ */
+function evalArithmetic(node, ctx, op) {
+  const a = finite(evaluate(node.left, ctx));
+  const b = finite(evaluate(node.right, ctx));
+  if (typeof a !== 'number' || typeof b !== 'number') {
+    return MISSING;
+  }
+  const result = { add: a + b, sub: a - b, mul: a * b, div: a / b, mod: a % b }[op];
+  return finite(result);
+}
+
+/**
+ * Evaluates a unary numeric operator.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {number|object} Number or MISSING.
+ */
+function evalUnaryMath(node, ctx, op) {
+  const a = finite(evaluate(node.arg, ctx));
+  if (typeof a !== 'number') {
+    return MISSING;
+  }
+  return {
+    neg: -a,
+    abs: Math.abs(a),
+    round: Math.round(a),
+    floor: Math.floor(a),
+    ceil: Math.ceil(a),
+  }[op];
+}
+
+/**
+ * Evaluates `min` or `max`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {number|object} Number or MISSING.
+ */
+function evalMinMax(node, ctx, op) {
+  const values = node.args.map((arg) => finite(evaluate(arg, ctx)));
+  if (values.includes(MISSING)) {
+    return MISSING;
+  }
+  return op === 'min' ? Math.min(...values) : Math.max(...values);
+}
+
+/**
+ * Evaluates `not`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {boolean|object} Negation or MISSING.
+ */
+function evalNot(node, ctx) {
+  const a = evaluate(node.arg, ctx);
+  return a === MISSING ? MISSING : !truthy(a);
+}
+
+/** String case and trim operations, by operator. */
+const STRING_OPS = {
+  lower: (s) => s.toLowerCase(),
+  upper: (s) => s.toUpperCase(),
+  trim: (s) => s.trim(),
+};
+
+/**
+ * Evaluates `lower`, `upper` or `trim`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {string|object} String or MISSING.
+ */
+function evalStringOp(node, ctx, op) {
+  const a = evaluate(node.arg, ctx);
+  if (typeof a !== 'string') {
+    return MISSING;
+  }
+  return STRING_OPS[op](a);
+}
+
+/**
+ * Evaluates `length`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {number|object} Length or MISSING.
+ */
+function evalLength(node, ctx) {
+  const a = evaluate(node.arg, ctx);
+  return typeof a === 'string' || Array.isArray(a) ? a.length : MISSING;
+}
+
+/**
+ * Evaluates `concat`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {string|object} Joined text or MISSING.
+ */
+function evalConcat(node, ctx) {
+  const maxString = ctx.maxString ?? DEFAULT_LIMITS.stringLength;
+  const parts = node.args.map((arg) => evaluate(arg, ctx));
+  if (parts.includes(MISSING)) {
+    return MISSING;
+  }
+  const text = parts.map((p) => (p === null ? '' : String(p))).join('');
+  return text.length > maxString ? MISSING : text;
+}
+
+/** Substring tests, by operator. */
+const SUBSTRING_OPS = {
+  contains: (a, b) => a.includes(b),
+  startsWith: (a, b) => a.startsWith(b),
+  endsWith: (a, b) => a.endsWith(b),
+};
+
+/**
+ * Evaluates `contains`, `startsWith` or `endsWith`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {boolean} Result.
+ */
+function evalSubstring(node, ctx, op) {
+  const a = evaluate(node.left, ctx);
+  const b = evaluate(node.right, ctx);
+  if (typeof a !== 'string' || typeof b !== 'string') {
+    return Array.isArray(a) && op === 'contains' && b !== MISSING ? a.includes(b) : false;
+  }
+  return SUBSTRING_OPS[op](a, b);
+}
+
+/**
+ * Evaluates `in`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {boolean} Result.
+ */
+function evalIn(node, ctx) {
+  const a = evaluate(node.left, ctx);
+  const list = evaluate(node.right, ctx);
+  return a !== MISSING && Array.isArray(list) && list.includes(a);
+}
+
+/**
+ * Evaluates `hasMarker`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {boolean} Result.
+ */
+function evalHasMarker(node, ctx) {
+  const markers = evaluate(node.left, ctx);
+  const tag = evaluate(node.right, ctx);
+  if (typeof markers !== 'string' || typeof tag !== 'string') {
+    return false;
+  }
+  return parseMarkers(markers).some((m) => m.tag === tag);
+}
+
+/**
+ * Evaluates `coalesce`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {*} First present value or MISSING.
+ */
+function evalCoalesce(node, ctx) {
+  for (const arg of node.args) {
+    const v = evaluate(arg, ctx);
+    if (v !== MISSING && v !== null) {
+      return v;
+    }
+  }
+  return MISSING;
+}
+
+/**
+ * Evaluates `crossBelow` or `crossAbove`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {boolean} Result.
+ */
+function evalCross(node, ctx, op) {
+  const [oldV, newV, threshold] = node.args.map((arg) =>
+    finite(convert(evaluate(arg, ctx), 'number'))
+  );
+  if ([oldV, newV, threshold].includes(MISSING)) {
+    return false;
+  }
+  return op === 'crossBelow'
+    ? oldV > threshold && newV <= threshold
+    : oldV < threshold && newV >= threshold;
+}
+
+/**
+ * Evaluates `randomInt`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {number|object} Integer or MISSING.
+ */
+function evalRandomInt(node, ctx) {
+  const [lo, hi] = node.args.map((arg) => finite(evaluate(arg, ctx)));
+  if (lo === MISSING || hi === MISSING || hi < lo) {
+    return MISSING;
+  }
+  const rand = ctx.random ? ctx.random() : Math.random();
+  return Math.floor(lo + rand * (Math.floor(hi) - Math.ceil(lo) + 1));
+}
+
+/**
+ * Evaluates `if`.
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @returns {*} Value of the chosen branch.
+ */
+function evalIf(node, ctx) {
+  return truthy(evaluate(node.cond, ctx)) ? evaluate(node.then, ctx) : evaluate(node.else, ctx);
+}
+
+/**
+ * Evaluates a type conversion operator (`number`, `string` or `boolean`).
+ *
+ * @param {object} node Operator node.
+ * @param {object} ctx Evaluation context.
+ * @param {string} op Operator.
+ * @returns {*} Converted value or MISSING.
+ */
+function evalConversion(node, ctx, op) {
+  return convert(evaluate(node.arg, ctx), op);
+}
+
+/** Operator evaluators, called as `(node, ctx, op)`. */
+const EVALUATORS = {
+  eq: evalCompare,
+  ne: evalCompare,
+  lt: evalCompare,
+  lte: evalCompare,
+  gt: evalCompare,
+  gte: evalCompare,
+  add: evalArithmetic,
+  sub: evalArithmetic,
+  mul: evalArithmetic,
+  div: evalArithmetic,
+  mod: evalArithmetic,
+  neg: evalUnaryMath,
+  abs: evalUnaryMath,
+  round: evalUnaryMath,
+  floor: evalUnaryMath,
+  ceil: evalUnaryMath,
+  min: evalMinMax,
+  max: evalMinMax,
+  all: (node, ctx) => node.args.every((arg) => truthy(evaluate(arg, ctx))),
+  any: (node, ctx) => node.args.some((arg) => truthy(evaluate(arg, ctx))),
+  not: evalNot,
+  exists: (node, ctx) => evaluate(node.arg, ctx) !== MISSING,
+  number: evalConversion,
+  string: evalConversion,
+  boolean: evalConversion,
+  lower: evalStringOp,
+  upper: evalStringOp,
+  trim: evalStringOp,
+  length: evalLength,
+  concat: evalConcat,
+  contains: evalSubstring,
+  startsWith: evalSubstring,
+  endsWith: evalSubstring,
+  in: evalIn,
+  hasMarker: evalHasMarker,
+  coalesce: evalCoalesce,
+  crossBelow: evalCross,
+  crossAbove: evalCross,
+  randomInt: evalRandomInt,
+  if: evalIf,
+};
 
 /**
  * Returns true for JSON scalars, which evaluate to themselves.

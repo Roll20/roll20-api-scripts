@@ -8,7 +8,7 @@ import { now } from './host.js';
 import { call, maybeCall } from './runtime.js';
 import { ID_PATTERN, compileDefinition, findCallCycle, validateDefinition } from './schema.js';
 import { getLimits, getState } from './state.js';
-import { clone, isRecord, slugify } from './utils.js';
+import { clone, isRecord, own, slugify } from './utils.js';
 
 const compiledCache = new Map();
 
@@ -43,7 +43,7 @@ export function blankDefinition(id, name) {
  * @returns {object|null} Record.
  */
 export function getRecord(id) {
-  return getState().definitions[id] || null;
+  return own(getState().definitions, id) || null;
 }
 
 /**
@@ -219,24 +219,7 @@ export function validateBody(body) {
         warnings.push({ path: 'steps', code: 'lateBoundDefinition', vars: { id: target } });
       }
     }
-    const recursion = body.policy?.recursion;
-    if (!recursion?.allow) {
-      const callsOf = (id) => (id === body.id ? result.calls : callsInSnapshot(getSnapshot(id)));
-      const cycle = findCallCycle(body.id, callsOf);
-      if (cycle) {
-        errors.push({ path: 'steps', code: 'callCycle', vars: { cycle: cycle.join(' → ') } });
-      }
-    } else if (
-      !Number.isInteger(recursion.maxDepth) ||
-      recursion.maxDepth < 1 ||
-      recursion.maxDepth > getLimits().nestingDepth
-    ) {
-      errors.push({
-        path: 'policy.recursion.maxDepth',
-        code: 'outOfRange',
-        vars: { min: 1, max: getLimits().nestingDepth },
-      });
-    }
+    checkRecursion(body, result.calls, errors);
     for (const adapter of adaptersUsed(body)) {
       if (!maybeCall('adapterKnown', adapter)) {
         warnings.push({ path: 'steps', code: 'adapterUnknown', vars: { adapter } });
@@ -244,6 +227,36 @@ export function validateBody(body) {
     }
   }
   return { ok: errors.length === 0, errors, warnings };
+}
+
+/**
+ * Checks the recursion policy: without `allow`, the definition must not
+ * call itself through any chain; with it, `maxDepth` must be in range.
+ *
+ * @param {object} body Definition body.
+ * @param {string[]} calls IDs the body calls or starts.
+ * @param {object[]} errors Errors (appended to).
+ * @returns {void}
+ */
+function checkRecursion(body, calls, errors) {
+  const recursion = body.policy?.recursion;
+  if (!recursion?.allow) {
+    const callsOf = (id) => (id === body.id ? calls : callsInSnapshot(getSnapshot(id)));
+    const cycle = findCallCycle(body.id, callsOf);
+    if (cycle) {
+      errors.push({ path: 'steps', code: 'callCycle', vars: { cycle: cycle.join(' → ') } });
+    }
+  } else if (
+    !Number.isInteger(recursion.maxDepth) ||
+    recursion.maxDepth < 1 ||
+    recursion.maxDepth > getLimits().nestingDepth
+  ) {
+    errors.push({
+      path: 'policy.recursion.maxDepth',
+      code: 'outOfRange',
+      vars: { min: 1, max: getLimits().nestingDepth },
+    });
+  }
 }
 
 /**
@@ -429,7 +442,7 @@ export function referencedRevisions(id) {
       revs.add(inst.definitionRevision);
     }
   }
-  for (const entry of s.queues[id] || []) {
+  for (const entry of own(s.queues, id) || []) {
     revs.add(entry.revision);
   }
   return revs;
@@ -467,7 +480,7 @@ export function dependencies(id) {
   const runs = Object.values(s.instances).filter(
     (i) => i.definitionId === id && ACTIVE_STATUSES.has(i.status)
   ).length;
-  const queued = (s.queues[id] || []).length;
+  const queued = (own(s.queues, id) || []).length;
   const schedules = Object.values(s.schedules).filter(
     (sc) => sc.definitionId === id && !sc.ended
   ).length;
@@ -536,7 +549,7 @@ export function purgeRecord(id, by) {
     }
   }
   delete s.definitions[id];
-  for (const key of [...compiledCache.keys()]) {
+  for (const key of compiledCache.keys()) {
     if (key.startsWith(`${id}@`)) {
       compiledCache.delete(key);
     }
@@ -629,7 +642,9 @@ export function findStepLocation(steps, stepId) {
       search(step.steps);
       search(step.then);
       search(step.else);
-      (step.branches || []).forEach((b) => search(b?.steps));
+      if (Array.isArray(step.branches)) {
+        step.branches.forEach((b) => search(b?.steps));
+      }
     });
   };
   search(steps);
@@ -655,7 +670,9 @@ export function blockList(draft, block) {
   }
   const step = location.list[location.index];
   if (kind === 'branch') {
-    return (step.branches || []).find((b) => b.id === branchId)?.steps || null;
+    const branches = Array.isArray(step.branches) ? step.branches : [];
+    const steps = branches.find((b) => b?.id === branchId)?.steps;
+    return Array.isArray(steps) ? steps : null;
   }
   if (!['steps', 'then', 'else'].includes(kind)) {
     return null;

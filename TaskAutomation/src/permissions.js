@@ -6,7 +6,7 @@ import { TIMING } from './constants.js';
 import { getObject, isGm, now } from './host.js';
 import { findAnyTarget, playerControls } from './objects.js';
 import { getLimits, getState, nextTokenCounter } from './state.js';
-import { randomToken } from './utils.js';
+import { own, randomToken } from './utils.js';
 
 const commandWindows = new Map();
 
@@ -155,7 +155,7 @@ export function issueConfirmation(playerId, op, payload) {
  */
 export function consumeConfirmation(token, playerId) {
   const s = getState();
-  const entry = s.confirmations[token];
+  const entry = own(s.confirmations, token);
   if (!entry) {
     return { ok: false, reason: 'confirmationUnknown' };
   }

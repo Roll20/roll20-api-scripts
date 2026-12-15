@@ -70,7 +70,7 @@ Within the late window a recurring schedule always runs once for its latest time
 4. Check every unfinished run: interrupted actions are confirmed, re-applied (absolute values) or sent to review; adapter calls from before the restart are checked with the adapter or reviewed; finished children and branches release their parents.
 5. Apply each schedule's overdue policy once.
 6. Rebuild timers, then start listening to game events (so the objects Roll20 loads at startup are not mistaken for new ones).
-7. Allow new starts, refresh the dashboard and whisper one summary.
+7. Allow new starts, refresh the dashboard and whisper one summary when anything was recovered or missed (or the ready card, when `showReadyMessage` is on).
 
 ## Emergency stop
 

@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: TaskAutomation
  * Script: TaskAutomation.js
- * Version: 1.0.0
- * Built: 2026-11-10T00:58:00.471Z
+ * Version: 1.1.0
+ * Built: 2026-12-11T02:05:33.193Z
  */
 const TaskAutomationMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TaskAutomation';
-  const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:58:00.471Z';
+  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:05:33.193Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -188,10 +188,11 @@ const TaskAutomationMod = (() => {
     roundAnchor: 'Round',
     graceMs: TIMING.graceMs,
     lateWindowMs: TIMING.lateWindowMs,
+    showReadyMessage: false,
   };
 
   // Settings the GM can change on the Mod's page in the API Scripts screen.
-  const USEROPTION_KEYS = ['dashboardRows', 'playerView', 'diagnostics'];
+  const USEROPTION_KEYS = ['dashboardRows', 'playerView', 'diagnostics', 'showReadyMessage'];
 
   const DASHBOARD_ROW_OPTIONS = [10, 25, 50];
 
@@ -319,20 +320,20 @@ const TaskAutomationMod = (() => {
   ];
 
   // Colour palette for chat cards and handouts, shared with the other MidNiteShadow7 Mods.
-  const COLOR_HEADER_BG = '#1d2a3a';
-  const COLOR_HEADER_TEXT = '#e6edf5';
-  const COLOR_CARD_BG_TOP = '#26394f';
-  const COLOR_CARD_BG_BOTTOM = '#17222f';
-  const COLOR_BORDER = '#3a5573';
-  const COLOR_TEXT = '#e2e8f0';
-  const COLOR_MUTED = '#9aabbd';
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#f6ae2d';
   const COLOR_BUTTON_BG = '#33658a';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON_ALT_BG = '#24384d';
-  const COLOR_BUTTON_ALT_BORDER = '#4a6a8c';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_DANGER_BG = '#8a2c2c';
-  const COLOR_OK = '#7bd389';
+  const COLOR_SUCCESS = '#5fd38d';
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
@@ -349,6 +350,19 @@ const TaskAutomationMod = (() => {
    */
   function isRecord(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /**
+   * Reads a record's own value for a key that came from chat or JSON. Names
+   * built into every JavaScript object (`constructor`, `toString`,
+   * `__proto__`) are never found unless the record really has them.
+   *
+   * @param {object|null|undefined} record Record.
+   * @param {string} key Key.
+   * @returns {*} Value, or undefined.
+   */
+  function own(record, key) {
+    return record && Object.hasOwn(record, key) ? record[key] : undefined;
   }
 
   /**
@@ -605,43 +619,83 @@ const TaskAutomationMod = (() => {
         i += 1;
         continue;
       }
-      if (source.startsWith('--json', i) && (i + 6 === source.length || /\s/.test(source[i + 6]))) {
+      if (isJsonFlagAt(source, i)) {
         json = source.slice(i + 6).trim();
         break;
       }
       if (source[i] === '"') {
-        let value = '';
-        let j = i + 1;
-        let closed = false;
-        while (j < source.length) {
-          if (source[j] === '\\' && (source[j + 1] === '"' || source[j + 1] === '\\')) {
-            value += source[j + 1];
-            j += 2;
-            continue;
-          }
-          if (source[j] === '"') {
-            closed = true;
-            break;
-          }
-          value += source[j];
-          j += 1;
-        }
-        if (!closed) {
+        const quoted = readQuoted(source, i);
+        if (!quoted) {
           return { words, json, error: 'unterminatedQuote' };
         }
-        words.push({ text: value, quoted: true });
-        i = j + 1;
+        words.push({ text: quoted.value, quoted: true });
+        i = quoted.end + 1;
         continue;
       }
-      let j = i;
-      while (j < source.length && !/\s/.test(source[j])) {
-        j += 1;
-      }
-      words.push({ text: source.slice(i, j), quoted: false });
-      i = j;
+      const end = wordEnd(source, i);
+      words.push({ text: source.slice(i, end), quoted: false });
+      i = end;
     }
     return { words, json, error: null };
   }
+
+  /**
+   * Returns true when a stand-alone `--json` flag starts at an index.
+   *
+   * @param {string} source Command text.
+   * @param {number} i Index.
+   * @returns {boolean} True at a `--json` flag.
+   */
+  function isJsonFlagAt(source, i) {
+    return source.startsWith('--json', i) && (i + 6 === source.length || /\s/.test(source[i + 6]));
+  }
+
+  /**
+   * Reads a double-quoted phrase. `\"` and `\\` inside it are literal.
+   *
+   * @param {string} source Command text.
+   * @param {number} start Index of the opening quote.
+   * @returns {{value: string, end: number}|null} Phrase and index of the closing
+   *          quote, or null when the quote is never closed.
+   */
+  function readQuoted(source, start) {
+    let value = '';
+    let j = start + 1;
+    while (j < source.length) {
+      if (source[j] === '\\' && (source[j + 1] === '"' || source[j + 1] === '\\')) {
+        value += source[j + 1];
+        j += 2;
+        continue;
+      }
+      if (source[j] === '"') {
+        return { value, end: j };
+      }
+      value += source[j];
+      j += 1;
+    }
+    return null;
+  }
+
+  /**
+   * Returns the index just past an unquoted word.
+   *
+   * @param {string} source Command text.
+   * @param {number} start Index of the word's first character.
+   * @returns {number} End index.
+   */
+  function wordEnd(source, start) {
+    let j = start;
+    while (j < source.length && !/\s/.test(source[j])) {
+      j += 1;
+    }
+    return j;
+  }
+
+  /** A backslash escaped for the tokenizer. */
+  const ESCAPED_BACKSLASH = String.raw`\\`;
+
+  /** A double quote escaped for the tokenizer. */
+  const ESCAPED_QUOTE = String.raw`\"`;
 
   /**
    * Quotes a value for a command link so it survives the tokenizer.
@@ -654,7 +708,8 @@ const TaskAutomationMod = (() => {
     if (/^[A-Za-z0-9_.:@+-]+$/.test(text)) {
       return text;
     }
-    return `"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
+    const escaped = text.replaceAll('\\', ESCAPED_BACKSLASH).replaceAll('"', ESCAPED_QUOTE);
+    return `"${escaped}"`;
   }
 
   /**
@@ -677,57 +732,106 @@ const TaskAutomationMod = (() => {
    * @returns {{ok: boolean, error?: string, path?: string}} Result.
    */
   function checkPlainData(value, { maxDepth = 32, maxNodes = 20000, maxString = 20000 } = {}) {
-    const seen = new Set();
-    let nodes = 0;
-    const visit = (node, depth, path) => {
-      nodes += 1;
-      if (nodes > maxNodes) {
-        return { ok: false, error: 'tooLarge', path };
-      }
-      if (depth > maxDepth) {
-        return { ok: false, error: 'tooDeep', path };
-      }
-      if (node === null || typeof node === 'boolean') {
-        return { ok: true };
-      }
-      if (typeof node === 'number') {
-        return Number.isFinite(node) ? { ok: true } : { ok: false, error: 'notFinite', path };
-      }
-      if (typeof node === 'string') {
-        return node.length <= maxString
-          ? { ok: true }
-          : { ok: false, error: 'stringTooLong', path };
-      }
-      if (typeof node !== 'object') {
-        return { ok: false, error: 'notPlain', path };
-      }
-      if (seen.has(node)) {
-        return { ok: false, error: 'cycle', path };
-      }
-      // Plain objects only (any realm): no class instances, dates or maps.
-      const proto = Object.getPrototypeOf(node);
-      const plain =
-        proto === null ||
-        (Object.getPrototypeOf(proto) === null &&
-          Object.prototype.toString.call(node) === '[object Object]');
-      if (!Array.isArray(node) && !plain) {
-        return { ok: false, error: 'notPlain', path };
-      }
-      seen.add(node);
-      const entries = Array.isArray(node) ? node.map((v, k) => [k, v]) : Object.entries(node);
-      for (const [key, child] of entries) {
-        if (!Array.isArray(node) && !isSafeKey(key)) {
-          return { ok: false, error: 'unsafeKey', path: `${path}.${key}` };
-        }
-        const result = visit(child, depth + 1, `${path}.${key}`);
-        if (!result.ok) {
-          return result;
-        }
-      }
-      seen.delete(node);
+    const st = { seen: new Set(), nodes: 0, maxDepth, maxNodes, maxString };
+    return checkPlainNode(st, value, 0, '$');
+  }
+
+  /**
+   * Checks one value for checkPlainData, recursing into arrays and objects.
+   *
+   * @param {object} st Shared state (seen set, node count, limits).
+   * @param {*} node Value.
+   * @param {number} depth Nesting depth.
+   * @param {string} path Location for errors.
+   * @returns {{ok: boolean, error?: string, path?: string}} Result.
+   */
+  function checkPlainNode(st, node, depth, path) {
+    st.nodes += 1;
+    if (st.nodes > st.maxNodes) {
+      return { ok: false, error: 'tooLarge', path };
+    }
+    if (depth > st.maxDepth) {
+      return { ok: false, error: 'tooDeep', path };
+    }
+    const scalar = checkPlainScalar(node, path, st.maxString);
+    if (scalar) {
+      return scalar;
+    }
+    if (st.seen.has(node)) {
+      return { ok: false, error: 'cycle', path };
+    }
+    const plain = isPlainObject(node);
+    if (!Array.isArray(node) && !plain) {
+      return { ok: false, error: 'notPlain', path };
+    }
+    return checkPlainChildren(st, node, depth, path);
+  }
+
+  /**
+   * Checks a value that is not an object.
+   *
+   * @param {*} node Value.
+   * @param {string} path Location for errors.
+   * @param {number} maxString Longest string allowed.
+   * @returns {{ok: boolean, error?: string, path?: string}|null} Result, or null
+   *          when the value is an object and needs further checks.
+   */
+  function checkPlainScalar(node, path, maxString) {
+    if (node === null || typeof node === 'boolean') {
       return { ok: true };
-    };
-    return visit(value, 0, '$');
+    }
+    if (typeof node === 'number') {
+      return Number.isFinite(node) ? { ok: true } : { ok: false, error: 'notFinite', path };
+    }
+    if (typeof node === 'string') {
+      return node.length <= maxString ? { ok: true } : { ok: false, error: 'stringTooLong', path };
+    }
+    if (typeof node !== 'object') {
+      return { ok: false, error: 'notPlain', path };
+    }
+    return null;
+  }
+
+  /**
+   * Returns true for plain objects from any realm: no class instances, dates or
+   * maps.
+   *
+   * @param {object} node Object.
+   * @returns {boolean} True when plain.
+   */
+  function isPlainObject(node) {
+    const proto = Object.getPrototypeOf(node);
+    return (
+      proto === null ||
+      (Object.getPrototypeOf(proto) === null &&
+        Object.prototype.toString.call(node) === '[object Object]')
+    );
+  }
+
+  /**
+   * Checks the keys and children of an array or plain object.
+   *
+   * @param {object} st Shared state.
+   * @param {object|Array} node Array or plain object.
+   * @param {number} depth Nesting depth.
+   * @param {string} path Location for errors.
+   * @returns {{ok: boolean, error?: string, path?: string}} Result.
+   */
+  function checkPlainChildren(st, node, depth, path) {
+    const isArray = Array.isArray(node);
+    st.seen.add(node);
+    const entries = isArray ? node.map((v, k) => [k, v]) : Object.entries(node);
+    for (const [key, child] of entries) {
+      if (!isArray && !isSafeKey(key)) {
+        return { ok: false, error: 'unsafeKey', path: `${path}.${key}` };
+      }
+      const result = checkPlainNode(st, child, depth + 1, `${path}.${key}`);
+      if (!result.ok) {
+        return result;
+      }
+    }
+    st.seen.delete(node);
+    return { ok: true };
   }
 
   /**
@@ -776,10 +880,28 @@ const TaskAutomationMod = (() => {
   function byteLength(text) {
     let bytes = 0;
     for (const char of String(text)) {
-      const code = char.codePointAt(0);
-      bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+      bytes += utf8Width(char.codePointAt(0));
     }
     return bytes;
+  }
+
+  /**
+   * Returns how many UTF-8 bytes a code point takes.
+   *
+   * @param {number} code Code point.
+   * @returns {number} Bytes (1 to 4).
+   */
+  function utf8Width(code) {
+    if (code < 0x80) {
+      return 1;
+    }
+    if (code < 0x800) {
+      return 2;
+    }
+    if (code < 0x10000) {
+      return 3;
+    }
+    return 4;
   }
 
   /**
@@ -806,10 +928,24 @@ const TaskAutomationMod = (() => {
     let hash = 0x811c9dc5;
     const source = String(text);
     for (let i = 0; i < source.length; i += 1) {
-      hash ^= source.charCodeAt(i);
+      hash ^= codeUnitAt(source, i);
       hash = Math.imul(hash, 0x01000193) >>> 0;
     }
     return hash.toString(16).padStart(8, '0');
+  }
+
+  /**
+   * Returns the UTF-16 code unit at an index. For the first half of a surrogate
+   * pair this is the high surrogate, not the whole code point, so hashes match
+   * a code-unit walk exactly.
+   *
+   * @param {string} source Text.
+   * @param {number} i Index.
+   * @returns {number} Code unit (0 to 0xffff).
+   */
+  function codeUnitAt(source, i) {
+    const code = source.codePointAt(i);
+    return code > 0xffff ? 0xd800 + ((code - 0x10000) >> 10) : code;
   }
 
   /**
@@ -831,11 +967,29 @@ const TaskAutomationMod = (() => {
    * @returns {string} Slug, possibly empty.
    */
   function slugify(name) {
-    return toText(name)
+    const dashed = toText(name)
       .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/g, '-')
-      .replaceAll(/^-+|-+$/g, '')
-      .slice(0, 48);
+      .replaceAll(/[^a-z0-9]+/g, '-');
+    return trimDashes(dashed).slice(0, 48);
+  }
+
+  /**
+   * Removes leading and trailing dashes. A simple index walk, so it runs in
+   * linear time.
+   *
+   * @param {string} text Text.
+   * @returns {string} Text without outer dashes.
+   */
+  function trimDashes(text) {
+    let start = 0;
+    let end = text.length;
+    while (start < end && text[start] === '-') {
+      start += 1;
+    }
+    while (end > start && text[end - 1] === '-') {
+      end -= 1;
+    }
+    return text.slice(start, end);
   }
 
   /**
@@ -892,7 +1046,7 @@ const TaskAutomationMod = (() => {
       if (!isSafeKey(part) || current === null || typeof current !== 'object') {
         return { found: false };
       }
-      if (!Object.prototype.hasOwnProperty.call(current, part)) {
+      if (!Object.hasOwn(current, part)) {
         return { found: false };
       }
       current = current[part];
@@ -1456,7 +1610,7 @@ const TaskAutomationMod = (() => {
        */
       add(spec) {
         if (!Number.isFinite(spec.dueAt)) {
-          throw new Error(`Job ${spec.kind} has no finite deadline`);
+          throw new TypeError(`Job ${spec.kind} has no finite deadline`);
         }
         if (spec.key) {
           this.cancelKey(spec.key);
@@ -1521,7 +1675,7 @@ const TaskAutomationMod = (() => {
        */
       cancelWhere(predicate) {
         let count = 0;
-        for (const job of [...jobs.values()]) {
+        for (const job of jobs.values()) {
           if (predicate(job)) {
             this.cancel(job.id);
             count += 1;
@@ -1608,7 +1762,6 @@ const TaskAutomationMod = (() => {
 
   const TRANSLATION = {
     titles: {
-      ready: 'TaskAutomation is ready.',
       help: 'TaskAutomation Commands',
       definitions: 'Task Definitions',
       validation: 'Validation',
@@ -1627,6 +1780,10 @@ const TaskAutomationMod = (() => {
       recovery: 'Recovery',
       config: 'Settings',
       adapters: 'Adapters',
+    },
+    ready: {
+      body: '{name} {version} is ready.',
+      hint: 'To see a ready card like this each time the API sandbox starts, tick Show the ready message at load on the Mod page, or type !taskautomation config set showReadyMessage on.',
     },
     menu: {
       status: 'Status',
@@ -1653,19 +1810,23 @@ const TaskAutomationMod = (() => {
       enable: 'Enable',
       export: 'Export',
       help: 'Help',
+      hideReady: 'Hide at load',
       incidents: 'Missed work',
       inspect: 'Inspect',
+      menu: 'Menu',
       pause: 'Pause',
       publish: 'Publish',
       purge: 'Delete…',
       recoverRun: 'Run once…',
       recoverSkip: 'Skip…',
       refresh: 'Refresh',
+      remove: 'Remove',
       rerun: 'Run again',
       resume: 'Resume',
       resumeCatchUp: 'Resume and catch up',
       resumeSkip: 'Resume (skip paused times)',
       runs: 'Runs',
+      settings: 'Settings',
       show: 'Show',
       start: 'Start',
       templates: 'Templates',
@@ -2300,6 +2461,7 @@ const TaskAutomationMod = (() => {
           'Click Templates and add one of the worked examples.',
           'Select any tokens it needs and click Start.',
           'Watch it on the dashboard; pause, resume or cancel it there.',
+          'For a ready card with Menu, Help and Settings buttons each time the API sandbox starts, type !taskautomation config set showReadyMessage on (or tick Show the ready message at load on the Mod page).',
         ],
       },
       concepts: {
@@ -2390,7 +2552,7 @@ const TaskAutomationMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -2733,6 +2895,89 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Validates the `language` setting.
+   *
+   * @param {*} raw Raw value.
+   * @returns {{valid: boolean, value?: *}} Result.
+   */
+  function validateLanguage(raw) {
+    const value = normalizeLocale(String(raw ?? ''));
+    return value ? { valid: true, value } : { valid: false };
+  }
+
+  /**
+   * Validates the `dashboardRows` setting.
+   *
+   * @param {*} raw Raw value.
+   * @returns {{valid: boolean, value?: *}} Result.
+   */
+  function validateDashboardRows(raw) {
+    const value = parseStrictInt(raw);
+    return DASHBOARD_ROW_OPTIONS.includes(value) ? { valid: true, value } : { valid: false };
+  }
+
+  /**
+   * Validates an on/off setting.
+   *
+   * @param {*} raw Raw value.
+   * @returns {{valid: boolean, value?: *}} Result.
+   */
+  function validateBooleanSetting(raw) {
+    const value = parseBoolean(raw);
+    return value === null ? { valid: false } : { valid: true, value };
+  }
+
+  /**
+   * Validates the `roundAnchor` setting.
+   *
+   * @param {*} raw Raw value.
+   * @returns {{valid: boolean, value?: *}} Result.
+   */
+  function validateRoundAnchor(raw) {
+    const value = String(raw ?? '').trim();
+    return value && value.length <= 40 ? { valid: true, value } : { valid: false };
+  }
+
+  /**
+   * Validates the `checkpointMs` setting. `0` or `off` turns checkpoints off.
+   *
+   * @param {*} raw Raw value.
+   * @returns {{valid: boolean, value?: *}} Result.
+   */
+  function validateCheckpoint(raw) {
+    if (String(raw) === '0' || String(raw).toLowerCase() === 'off') {
+      return { valid: true, value: 0 };
+    }
+    return validateDurationSetting(raw, 60000);
+  }
+
+  /**
+   * Validates a duration setting against a minimum.
+   *
+   * @param {*} raw Raw value.
+   * @param {number} min Shortest duration allowed, in milliseconds.
+   * @returns {{valid: boolean, value?: *}} Result.
+   */
+  function validateDurationSetting(raw, min) {
+    const value = typeof raw === 'number' ? raw : parseDuration(raw);
+    return value !== null && value >= min ? { valid: true, value } : { valid: false };
+  }
+
+  /** Validators per configuration key. */
+  const CONFIG_VALIDATORS = {
+    language: validateLanguage,
+    dashboardRows: validateDashboardRows,
+    playerView: validateBooleanSetting,
+    diagnostics: validateBooleanSetting,
+    privateChatTriggers: validateBooleanSetting,
+    showReadyMessage: validateBooleanSetting,
+    roundAnchor: validateRoundAnchor,
+    checkpointMs: validateCheckpoint,
+    graceMs: (raw) => validateDurationSetting(raw, 0),
+    lateWindowMs: (raw) => validateDurationSetting(raw, 1000),
+  };
+
+  /**
    * Validates a configuration value.
    *
    * @param {string} key Config key.
@@ -2740,41 +2985,10 @@ const TaskAutomationMod = (() => {
    * @returns {{valid: boolean, value?: *}} Result.
    */
   function validateConfigValue(key, raw) {
-    switch (key) {
-      case 'language': {
-        const value = normalizeLocale(String(raw ?? ''));
-        return value ? { valid: true, value } : { valid: false };
-      }
-      case 'dashboardRows': {
-        const value = parseStrictInt(raw);
-        return DASHBOARD_ROW_OPTIONS.includes(value) ? { valid: true, value } : { valid: false };
-      }
-      case 'playerView':
-      case 'diagnostics':
-      case 'privateChatTriggers': {
-        const value = parseBoolean(raw);
-        return value === null ? { valid: false } : { valid: true, value };
-      }
-      case 'roundAnchor': {
-        const value = String(raw ?? '').trim();
-        return value && value.length <= 40 ? { valid: true, value } : { valid: false };
-      }
-      case 'checkpointMs': {
-        if (String(raw) === '0' || String(raw).toLowerCase() === 'off') {
-          return { valid: true, value: 0 };
-        }
-        const value = typeof raw === 'number' ? raw : parseDuration(raw);
-        return value !== null && value >= 60000 ? { valid: true, value } : { valid: false };
-      }
-      case 'graceMs':
-      case 'lateWindowMs': {
-        const value = typeof raw === 'number' ? raw : parseDuration(raw);
-        const min = key === 'graceMs' ? 0 : 1000;
-        return value !== null && value >= min ? { valid: true, value } : { valid: false };
-      }
-      default:
-        return { valid: false };
+    if (!Object.hasOwn(CONFIG_VALIDATORS, key)) {
+      return { valid: false };
     }
+    return CONFIG_VALIDATORS[key](raw);
   }
 
   /**
@@ -2796,6 +3010,18 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Returns a One-Click value as the setting expects it. Roll20 sends an
+   * unticked checkbox as an empty string, which means off.
+   *
+   * @param {string} key Config key.
+   * @param {*} raw Raw value.
+   * @returns {*} Value to set.
+   */
+  function useroptionValue(key, raw) {
+    return CONFIG_VALIDATORS[key] === validateBooleanSetting && toText(raw) === '' ? false : raw;
+  }
+
+  /**
    * Imports One-Click useroptions. Options are only re-applied when the GM
    * changes them on the Mod page, so chat changes survive restarts.
    *
@@ -2810,7 +3036,7 @@ const TaskAutomationMod = (() => {
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
     for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setConfigValue(key, options[key]);
+        setConfigValue(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
@@ -3149,7 +3375,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Incident.
    */
   function acknowledgeIncident(id, by) {
-    const incident = getState().incidents[id];
+    const incident = own(getState().incidents, id);
     if (!incident || incident.status === 'resolved') {
       return null;
     }
@@ -3169,7 +3395,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Incident.
    */
   function resolveIncident(id, decision, by) {
-    const incident = getState().incidents[id];
+    const incident = own(getState().incidents, id);
     if (!incident || incident.status === 'resolved') {
       return null;
     }
@@ -3227,28 +3453,51 @@ const TaskAutomationMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
 
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+  // button in a grid or a column of rows has the same width and height and lines
+  // up with its neighbours. Each button is a one-cell table with a set height,
+  // inside a cell of a fixed width: labels wrap instead of widening a button
+  // (they are never cut short), the height is set once per table from the
+  // longest label so a wrapped label does not leave the others shorter, and a
+  // row made taller by its text does not stretch the button. Live-checked fixes
+  // from Blood and Honor (48d4fe63, 528f21ca).
+
+  // Usable width of a chat card's body and of the Dashboard handout; the usual
+  // character width at the buttons' font size (lower-case letters and digits,
+  // measured in Roll20, rounded up); and the border and padding around a
+  // button's text. Used to guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const HANDOUT_BODY_PX = 600;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of a button column in list rows, and of the Dashboard's action column.
+  const LIST_BUTTON_PX = 80;
+  const STACK_BUTTON_PX = 110;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  // Every table and cell sets border:none, as Roll20's handout styles otherwise
+  // draw a white frame round each one.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
+
+  // The colours of each kind of button.
+  const BUTTON_TONES = {
+    primary: { bg: COLOR_BUTTON_BG, border: COLOR_BUTTON_BG, text: COLOR_BUTTON_TEXT },
+    secondary: { bg: COLOR_BUTTON_ALT_BG, border: COLOR_BUTTON_ALT_BORDER, text: COLOR_TEXT },
+    danger: { bg: COLOR_DANGER_BG, border: COLOR_DANGER_BG, text: '#ffffff', bold: true },
+    current: { bg: COLOR_ACCENT, border: COLOR_ACCENT, text: '#1d2a3a', bold: true },
+  };
 
   const SECTION_LABEL_STYLE = [
     `color:${COLOR_MUTED}`,
@@ -3317,6 +3566,15 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Builds the Mod's icon for a chat card header (18 px, before the title).
+   *
+   * @returns {string} HTML image, or '' when there is no icon.
+   */
+  function buildIcon() {
+    return HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
+  }
+
+  /**
    * Builds a styled chat card.
    *
    * @param {string} title Header text (escaped).
@@ -3326,32 +3584,281 @@ const TaskAutomationMod = (() => {
   function buildCard(title, body) {
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${buildIcon()}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
   }
 
   /**
-   * Builds a primary action button.
+   * Describes a button for buildButtonGrid, buildButtonRows and buildButtonStack.
+   * Used as text, it draws itself as a one-button grid.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {'primary'|'secondary'|'danger'|'current'} [tone='secondary'] Colours.
+   * @returns {{label: string, command: string, tone: string}} Button.
    */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  function button(label, command, tone = 'secondary') {
+    return {
+      label: String(label),
+      command,
+      tone: BUTTON_TONES[tone] ? tone : 'secondary',
+      toString() {
+        return buildButtonGrid([this], 1);
+      },
+    };
+  }
+
+  /** Character widths in pixels in a chat button, by kind (Proxima Nova at 12.3 px, measured in Roll20). */
+  const CHAR_WIDTHS = [
+    [/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/, 12.5],
+    [/[ijlI.,:;'!|]/, 3],
+    [/[\sftr()[\]\-1]/, 4.2],
+    [/[mwMWOQ%≤✕@…]/, 10.5],
+    [/[A-Z]/, 8.8],
+  ];
+
+  /**
+   * Guesses a character's width in pixels in a chat button, rounded up a little.
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    const kind = CHAR_WIDTHS.find(([pattern]) => pattern.test(c));
+    return kind ? kind[1] : CHAR_PX;
   }
 
   /**
-   * Builds a secondary action button.
+   * Guesses how many lines a label takes in a button whose text area is `room`
+   * pixels wide, wrapping between words as the browser does (and inside a word
+   * that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|string|null|undefined>} buttons Buttons from button(); other items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons
+      .filter((b) => b && typeof b === 'object')
+      .map((b) => textLines(b.label, room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * Draws one button: a cell of the layout's width holding a one-cell table of
+   * the set height, so a row made taller by its text does not stretch it.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const tone = BUTTON_TONES[b.tone];
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${tone.bg}`,
+      `border:1px solid ${tone.border}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+    ].join(';');
+    const anchor = [
+      `color:${tone.text}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      tone.bold ? 'font-weight:bold' : '',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const lines = buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};border:none"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds the rows of a list: text on the left, buttons in fixed-width columns
+   * at the right-hand edge, so the buttons of every row form straight columns of
+   * one width and height. A row may leave a column empty, or put plain HTML in it;
+   * a column that no row uses is left out, so it does not squeeze the text.
+   *
+   * @param {Array<{labelHtml: string, buttons?: Array<object|string|null|undefined>}>} rows
+   *   Rows: trusted label HTML; buttons from button(), or trusted HTML for a column.
+   * @param {{widths?: number[]}} [layout] Button column widths in pixels.
+   * @returns {string} HTML table, or an empty string when there are no rows.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    if (rows.length === 0) {
+      return '';
+    }
+    const used = (layout.widths || [LIST_BUTTON_PX])
+      .map((width, i) => ({ width, i }))
+      .filter(({ i }) => rows.some((r) => (r.buttons || [])[i]));
+    const widths = used.map((c) => c.width);
+    rows = rows.map((r) => ({
+      labelHtml: r.labelHtml,
+      buttons: used.map(({ i }) => (r.buttons || [])[i]),
+    }));
+    const lines = Math.max(
+      1,
+      ...widths.map((w, i) =>
+        buttonLines(
+          rows.map((r) => (r.buttons || [])[i]),
+          w
+        )
+      )
+    );
+    const body = rows.map((row) => {
+      const cells = [
+        `<td style="font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${row.labelHtml}</td>`,
+      ];
+      widths.forEach((w, i) => {
+        const b = (row.buttons || [])[i];
+        if (b && typeof b === 'object') {
+          cells.push(buttonCell(b, { lines, width: `${w}px` }));
+        } else {
+          cells.push(
+            `<td style="width:${w}px;padding:0;border:none;text-align:center;vertical-align:middle">${typeof b === 'string' ? b : ''}</td>`
+          );
+        }
+      });
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
+  /**
+   * Stacks buttons in one column of fixed width and one height, for a table's
+   * action cell in the Dashboard.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [widthPx=STACK_BUTTON_PX] Button width in pixels.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonStack(buttons, widthPx = STACK_BUTTON_PX) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const lines = buttonLines(list, widthPx);
+    const width = `${widthPx}px`;
+    const rows = list.map((b) => `<tr>${buttonCell(b, { lines, width })}</tr>`);
+    return `<table style="border-collapse:separate;border-spacing:0 3px;margin:0;border:none">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a small muted note.
+   *
+   * @param {string} text Note text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Describes a primary action button.
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button from button().
+   */
+  function buildButton(label, command) {
+    return button(label, command, 'primary');
+  }
+
+  /**
+   * Describes a secondary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
    */
   function buildSecondaryButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+    return button(label, command, 'secondary');
   }
 
   /**
@@ -3658,7 +4165,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Field specs, or null for unknown types.
    */
   function stepFields(type) {
-    const spec = STEP_SPECS[type];
+    const spec = own(STEP_SPECS, type);
     return spec ? { ...COMMON, ...spec.fields } : null;
   }
 
@@ -3674,9 +4181,7 @@ const TaskAutomationMod = (() => {
     if (step.type === 'marker.set' && ['toggle', 'adjust'].includes(step.op)) {
       return REPLAY.NON_IDEMPOTENT;
     }
-    if (step.type === 'integration.call' && adapter?.replay) {
-      return adapter.replay;
-    }
+    if (step.type === 'integration.call' && adapter?.replay);
     return STEP_SPECS[step.type]?.replay ?? REPLAY.NON_IDEMPOTENT;
   }
 
@@ -3764,7 +4269,7 @@ const TaskAutomationMod = (() => {
 
   const OPERATORS = Object.freeze([...BINARY, ...UNARY, ...NARY, 'if']);
 
-  const REF_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/;
+  const REF_PATTERN = /^[A-Za-z_]\w*(\.\w+)*$/;
 
   /**
    * Returns whether an evaluated value counts as true. Missing is false.
@@ -3790,126 +4295,203 @@ const TaskAutomationMod = (() => {
    * @returns {{path: string, code: string, vars?: object}[]} Errors (empty when valid).
    */
   function validateExpression(node, { roots, path = '$', limits = DEFAULT_LIMITS }) {
-    const errors = [];
-    let count = 0;
-    const visit = (n, depth, at) => {
-      count += 1;
-      if (count > limits.expressionNodes) {
-        errors.push({ path: at, code: 'exprTooLarge', vars: { max: limits.expressionNodes } });
-        return;
+    const st = { errors: [], count: 0, roots, limits };
+    validateNode(st, node, 0, path);
+    return st.errors;
+  }
+
+  /**
+   * Validates one expression node, recursing into its operands.
+   *
+   * @param {object} st Shared validation state (errors, count, roots, limits).
+   * @param {*} n Node.
+   * @param {number} depth Nesting depth.
+   * @param {string} at Location for error messages.
+   * @returns {void}
+   */
+  function validateNode(st, n, depth, at) {
+    const { errors, limits } = st;
+    st.count += 1;
+    if (st.count > limits.expressionNodes) {
+      errors.push({ path: at, code: 'exprTooLarge', vars: { max: limits.expressionNodes } });
+      return;
+    }
+    if (depth > limits.expressionDepth) {
+      errors.push({ path: at, code: 'exprTooDeep', vars: { max: limits.expressionDepth } });
+      return;
+    }
+    if (validateScalar(st, n, at)) {
+      return;
+    }
+    if (!isRecord(n)) {
+      errors.push({ path: at, code: 'exprShape' });
+      return;
+    }
+    if ('value' in n) {
+      if (Object.keys(n).length !== 1) {
+        errors.push({ path: at, code: 'unknownField', vars: { field: Object.keys(n).join(', ') } });
       }
-      if (depth > limits.expressionDepth) {
-        errors.push({ path: at, code: 'exprTooDeep', vars: { max: limits.expressionDepth } });
-        return;
+      return;
+    }
+    if ('ref' in n) {
+      validateRefNode(st, n, at);
+      return;
+    }
+    validateOpNode(st, n, depth, at);
+  }
+
+  /**
+   * Validates a scalar node (null, boolean, number or string).
+   *
+   * @param {object} st Shared validation state.
+   * @param {*} n Node.
+   * @param {string} at Location for error messages.
+   * @returns {boolean} True when the node was a scalar and has been checked.
+   */
+  function validateScalar(st, n, at) {
+    if (n === null || typeof n === 'boolean') {
+      return true;
+    }
+    if (typeof n === 'number') {
+      if (!Number.isFinite(n)) {
+        st.errors.push({ path: at, code: 'notFinite' });
       }
-      if (n === null || typeof n === 'boolean') {
-        return;
+      return true;
+    }
+    if (typeof n === 'string') {
+      if (n.length > st.limits.stringLength) {
+        st.errors.push({ path: at, code: 'stringTooLong', vars: { max: st.limits.stringLength } });
       }
-      if (typeof n === 'number') {
-        if (!Number.isFinite(n)) {
-          errors.push({ path: at, code: 'notFinite' });
-        }
-        return;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Validates a `{ref, as?, default?}` node.
+   *
+   * @param {object} st Shared validation state.
+   * @param {object} n Reference node.
+   * @param {string} at Location for error messages.
+   * @returns {void}
+   */
+  function validateRefNode(st, n, at) {
+    const { errors, roots } = st;
+    for (const key of Object.keys(n)) {
+      if (!['ref', 'as', 'default'].includes(key)) {
+        errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
       }
-      if (typeof n === 'string') {
-        if (n.length > limits.stringLength) {
-          errors.push({ path: at, code: 'stringTooLong', vars: { max: limits.stringLength } });
-        }
-        return;
+    }
+    if (typeof n.ref !== 'string' || !REF_PATTERN.test(n.ref)) {
+      errors.push({ path: `${at}.ref`, code: 'badRef', vars: { ref: String(n.ref) } });
+      return;
+    }
+    const root = n.ref.split('.')[0];
+    if (!roots.has(root)) {
+      errors.push({
+        path: `${at}.ref`,
+        code: 'refRoot',
+        vars: { root, allowed: [...roots].join(', ') },
+      });
+    }
+    if (n.as !== undefined && !['number', 'string', 'boolean'].includes(n.as)) {
+      errors.push({ path: `${at}.as`, code: 'badConversion', vars: { as: String(n.as) } });
+    }
+    if (n.default !== undefined && n.default !== null && typeof n.default === 'object') {
+      errors.push({ path: `${at}.default`, code: 'defaultScalar' });
+    }
+  }
+
+  /**
+   * Returns the named operand fields of an operator, or null when it takes an
+   * `args` list.
+   *
+   * @param {string} op Operator.
+   * @returns {string[]|null} Operand fields.
+   */
+  function operandFields(op) {
+    if (BINARY.has(op)) {
+      return ['left', 'right'];
+    }
+    if (UNARY.has(op)) {
+      return ['arg'];
+    }
+    if (op === 'if') {
+      return ['cond', 'then', 'else'];
+    }
+    return null;
+  }
+
+  /**
+   * Validates an `{op, ...}` node.
+   *
+   * @param {object} st Shared validation state.
+   * @param {object} n Operator node.
+   * @param {number} depth Nesting depth.
+   * @param {string} at Location for error messages.
+   * @returns {void}
+   */
+  function validateOpNode(st, n, depth, at) {
+    if (typeof n.op !== 'string' || !OPERATORS.includes(n.op)) {
+      st.errors.push({ path: `${at}.op`, code: 'badOperator', vars: { op: String(n.op) } });
+      return;
+    }
+    const fields = operandFields(n.op);
+    if (fields) {
+      validateOperandFields(st, n, fields, depth, at);
+    } else {
+      validateArgs(st, n, depth, at);
+    }
+    const allowed = new Set(['op', ...(fields ?? ['args'])]);
+    for (const key of Object.keys(n)) {
+      if (!allowed.has(key)) {
+        st.errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
       }
-      if (!isRecord(n)) {
-        errors.push({ path: at, code: 'exprShape' });
-        return;
-      }
-      if ('value' in n) {
-        if (Object.keys(n).length !== 1) {
-          errors.push({
-            path: at,
-            code: 'unknownField',
-            vars: { field: Object.keys(n).join(', ') },
-          });
-        }
-        return;
-      }
-      if ('ref' in n) {
-        for (const key of Object.keys(n)) {
-          if (!['ref', 'as', 'default'].includes(key)) {
-            errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
-          }
-        }
-        if (typeof n.ref !== 'string' || !REF_PATTERN.test(n.ref)) {
-          errors.push({ path: `${at}.ref`, code: 'badRef', vars: { ref: String(n.ref) } });
-          return;
-        }
-        const root = n.ref.split('.')[0];
-        if (!roots.has(root)) {
-          errors.push({
-            path: `${at}.ref`,
-            code: 'refRoot',
-            vars: { root, allowed: [...roots].join(', ') },
-          });
-        }
-        if (n.as !== undefined && !['number', 'string', 'boolean'].includes(n.as)) {
-          errors.push({ path: `${at}.as`, code: 'badConversion', vars: { as: String(n.as) } });
-        }
-        if (n.default !== undefined && n.default !== null && typeof n.default === 'object') {
-          errors.push({ path: `${at}.default`, code: 'defaultScalar' });
-        }
-        return;
-      }
-      if (typeof n.op !== 'string' || !OPERATORS.includes(n.op)) {
-        errors.push({ path: `${at}.op`, code: 'badOperator', vars: { op: String(n.op) } });
-        return;
-      }
-      const allowed = ['op'];
-      if (BINARY.has(n.op)) {
-        allowed.push('left', 'right');
-        for (const side of ['left', 'right']) {
-          if (!(side in n)) {
-            errors.push({ path: at, code: 'missingOperand', vars: { field: side, op: n.op } });
-          } else {
-            visit(n[side], depth + 1, `${at}.${side}`);
-          }
-        }
-      } else if (UNARY.has(n.op)) {
-        allowed.push('arg');
-        if (!('arg' in n)) {
-          errors.push({ path: at, code: 'missingOperand', vars: { field: 'arg', op: n.op } });
-        } else {
-          visit(n.arg, depth + 1, `${at}.arg`);
-        }
-      } else if (n.op === 'if') {
-        allowed.push('cond', 'then', 'else');
-        for (const field of ['cond', 'then', 'else']) {
-          if (!(field in n)) {
-            errors.push({ path: at, code: 'missingOperand', vars: { field, op: n.op } });
-          } else {
-            visit(n[field], depth + 1, `${at}.${field}`);
-          }
-        }
+    }
+  }
+
+  /**
+   * Validates the named operands of an operator node.
+   *
+   * @param {object} st Shared validation state.
+   * @param {object} n Operator node.
+   * @param {string[]} fields Operand fields.
+   * @param {number} depth Nesting depth.
+   * @param {string} at Location for error messages.
+   * @returns {void}
+   */
+  function validateOperandFields(st, n, fields, depth, at) {
+    for (const field of fields) {
+      if (field in n) {
+        validateNode(st, n[field], depth + 1, `${at}.${field}`);
       } else {
-        allowed.push('args');
-        if (!Array.isArray(n.args) || n.args.length === 0) {
-          errors.push({ path: at, code: 'missingOperand', vars: { field: 'args', op: n.op } });
-        } else {
-          if (ARITY[n.op] && n.args.length !== ARITY[n.op]) {
-            errors.push({
-              path: `${at}.args`,
-              code: 'arity',
-              vars: { op: n.op, count: ARITY[n.op] },
-            });
-          }
-          n.args.forEach((arg, i) => visit(arg, depth + 1, `${at}.args.${i}`));
-        }
+        st.errors.push({ path: at, code: 'missingOperand', vars: { field, op: n.op } });
       }
-      for (const key of Object.keys(n)) {
-        if (!allowed.includes(key)) {
-          errors.push({ path: `${at}.${key}`, code: 'unknownField', vars: { field: key } });
-        }
-      }
-    };
-    visit(node, 0, path);
-    return errors;
+    }
+  }
+
+  /**
+   * Validates the `args` list of an n-ary operator node.
+   *
+   * @param {object} st Shared validation state.
+   * @param {object} n Operator node.
+   * @param {number} depth Nesting depth.
+   * @param {string} at Location for error messages.
+   * @returns {void}
+   */
+  function validateArgs(st, n, depth, at) {
+    if (!Array.isArray(n.args) || n.args.length === 0) {
+      st.errors.push({ path: at, code: 'missingOperand', vars: { field: 'args', op: n.op } });
+      return;
+    }
+    if (ARITY[n.op] && n.args.length !== ARITY[n.op]) {
+      st.errors.push({
+        path: `${at}.args`,
+        code: 'arity',
+        vars: { op: n.op, count: ARITY[n.op] },
+      });
+    }
+    n.args.forEach((arg, i) => validateNode(st, arg, depth + 1, `${at}.args.${i}`));
   }
 
   /**
@@ -3928,13 +4510,29 @@ const TaskAutomationMod = (() => {
       return n === null ? MISSING : n;
     }
     if (as === 'string') {
-      return value === null ? '' : typeof value === 'object' ? MISSING : String(value);
+      return convertToString(value);
     }
     if (as === 'boolean') {
       const b = parseBoolean(value);
       return b === null ? MISSING : b;
     }
     return value;
+  }
+
+  /**
+   * Converts a value to a string. Null becomes empty; objects are missing.
+   *
+   * @param {*} value Value.
+   * @returns {string|object} String or MISSING.
+   */
+  function convertToString(value) {
+    if (value === null) {
+      return '';
+    }
+    if (typeof value === 'object') {
+      return MISSING;
+    }
+    return String(value);
   }
 
   /**
@@ -3996,8 +4594,6 @@ const TaskAutomationMod = (() => {
    * @returns {*} Value or MISSING.
    */
   function evaluate(node, ctx) {
-    const maxString = ctx.maxString ?? DEFAULT_LIMITS.stringLength;
-    const ev = (n) => evaluate(n, ctx);
     if (isLiteral(node)) {
       return node;
     }
@@ -4008,158 +4604,338 @@ const TaskAutomationMod = (() => {
       return node.value;
     }
     if ('ref' in node) {
-      const found = ctx.resolve(node.ref);
-      let value = found.found ? found.value : MISSING;
-      if (value !== MISSING && node.as) {
-        value = convert(value, node.as);
-      }
-      if (value === MISSING && node.default !== undefined) {
-        return node.default;
-      }
-      return value;
+      return evalRef(node, ctx);
     }
     const op = node.op;
-    switch (op) {
-      case 'eq':
-      case 'ne':
-      case 'lt':
-      case 'lte':
-      case 'gt':
-      case 'gte':
-        return compare(op, ev(node.left), ev(node.right));
-      case 'add':
-      case 'sub':
-      case 'mul':
-      case 'div':
-      case 'mod': {
-        const a = finite(ev(node.left));
-        const b = finite(ev(node.right));
-        if (a === MISSING || b === MISSING) {
-          return MISSING;
-        }
-        const result = { add: a + b, sub: a - b, mul: a * b, div: a / b, mod: a % b }[op];
-        return finite(result);
-      }
-      case 'neg':
-      case 'abs':
-      case 'round':
-      case 'floor':
-      case 'ceil': {
-        const a = finite(ev(node.arg));
-        if (a === MISSING) {
-          return MISSING;
-        }
-        return {
-          neg: -a,
-          abs: Math.abs(a),
-          round: Math.round(a),
-          floor: Math.floor(a),
-          ceil: Math.ceil(a),
-        }[op];
-      }
-      case 'min':
-      case 'max': {
-        const values = node.args.map((arg) => finite(ev(arg)));
-        if (values.includes(MISSING)) {
-          return MISSING;
-        }
-        return op === 'min' ? Math.min(...values) : Math.max(...values);
-      }
-      case 'all':
-        return node.args.every((arg) => truthy(ev(arg)));
-      case 'any':
-        return node.args.some((arg) => truthy(ev(arg)));
-      case 'not': {
-        const a = ev(node.arg);
-        return a === MISSING ? MISSING : !truthy(a);
-      }
-      case 'exists':
-        return ev(node.arg) !== MISSING;
-      case 'number':
-      case 'string':
-      case 'boolean':
-        return convert(ev(node.arg), op);
-      case 'lower':
-      case 'upper':
-      case 'trim': {
-        const a = ev(node.arg);
-        if (typeof a !== 'string') {
-          return MISSING;
-        }
-        return op === 'lower' ? a.toLowerCase() : op === 'upper' ? a.toUpperCase() : a.trim();
-      }
-      case 'length': {
-        const a = ev(node.arg);
-        return typeof a === 'string' || Array.isArray(a) ? a.length : MISSING;
-      }
-      case 'concat': {
-        const parts = node.args.map(ev);
-        if (parts.includes(MISSING)) {
-          return MISSING;
-        }
-        const text = parts.map((p) => (p === null ? '' : String(p))).join('');
-        return text.length > maxString ? MISSING : text;
-      }
-      case 'contains':
-      case 'startsWith':
-      case 'endsWith': {
-        const a = ev(node.left);
-        const b = ev(node.right);
-        if (typeof a !== 'string' || typeof b !== 'string') {
-          return Array.isArray(a) && op === 'contains' && b !== MISSING ? a.includes(b) : false;
-        }
-        return op === 'contains'
-          ? a.includes(b)
-          : op === 'startsWith'
-            ? a.startsWith(b)
-            : a.endsWith(b);
-      }
-      case 'in': {
-        const a = ev(node.left);
-        const list = ev(node.right);
-        return a !== MISSING && Array.isArray(list) && list.includes(a);
-      }
-      case 'hasMarker': {
-        const markers = ev(node.left);
-        const tag = ev(node.right);
-        if (typeof markers !== 'string' || typeof tag !== 'string') {
-          return false;
-        }
-        return parseMarkers(markers).some((m) => m.tag === tag);
-      }
-      case 'coalesce': {
-        for (const arg of node.args) {
-          const v = ev(arg);
-          if (v !== MISSING && v !== null) {
-            return v;
-          }
-        }
-        return MISSING;
-      }
-      case 'crossBelow':
-      case 'crossAbove': {
-        const [oldV, newV, threshold] = node.args.map((arg) => finite(convert(ev(arg), 'number')));
-        if ([oldV, newV, threshold].includes(MISSING)) {
-          return false;
-        }
-        return op === 'crossBelow'
-          ? oldV > threshold && newV <= threshold
-          : oldV < threshold && newV >= threshold;
-      }
-      case 'randomInt': {
-        const [lo, hi] = node.args.map((arg) => finite(ev(arg)));
-        if (lo === MISSING || hi === MISSING || hi < lo) {
-          return MISSING;
-        }
-        const rand = ctx.random ? ctx.random() : Math.random();
-        return Math.floor(lo + rand * (Math.floor(hi) - Math.ceil(lo) + 1));
-      }
-      case 'if':
-        return truthy(ev(node.cond)) ? ev(node.then) : ev(node.else);
-      default:
-        return MISSING;
+    if (!Object.hasOwn(EVALUATORS, op)) {
+      return MISSING;
     }
+    return EVALUATORS[op](node, ctx, op);
   }
+
+  /**
+   * Evaluates a `{ref, as?, default?}` node.
+   *
+   * @param {object} node Reference node.
+   * @param {object} ctx Evaluation context.
+   * @returns {*} Value or MISSING.
+   */
+  function evalRef(node, ctx) {
+    const found = ctx.resolve(node.ref);
+    let value = found.found ? found.value : MISSING;
+    if (value !== MISSING && node.as) {
+      value = convert(value, node.as);
+    }
+    if (value === MISSING && node.default !== undefined) {
+      return node.default;
+    }
+    return value;
+  }
+
+  /**
+   * Evaluates a comparison operator.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {boolean} Result.
+   */
+  function evalCompare(node, ctx, op) {
+    return compare(op, evaluate(node.left, ctx), evaluate(node.right, ctx));
+  }
+
+  /**
+   * Evaluates a binary arithmetic operator.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {number|object} Finite number or MISSING.
+   */
+  function evalArithmetic(node, ctx, op) {
+    const a = finite(evaluate(node.left, ctx));
+    const b = finite(evaluate(node.right, ctx));
+    if (typeof a !== 'number' || typeof b !== 'number') {
+      return MISSING;
+    }
+    const result = { add: a + b, sub: a - b, mul: a * b, div: a / b, mod: a % b }[op];
+    return finite(result);
+  }
+
+  /**
+   * Evaluates a unary numeric operator.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {number|object} Number or MISSING.
+   */
+  function evalUnaryMath(node, ctx, op) {
+    const a = finite(evaluate(node.arg, ctx));
+    if (typeof a !== 'number') {
+      return MISSING;
+    }
+    return {
+      neg: -a,
+      abs: Math.abs(a),
+      round: Math.round(a),
+      floor: Math.floor(a),
+      ceil: Math.ceil(a),
+    }[op];
+  }
+
+  /**
+   * Evaluates `min` or `max`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {number|object} Number or MISSING.
+   */
+  function evalMinMax(node, ctx, op) {
+    const values = node.args.map((arg) => finite(evaluate(arg, ctx)));
+    if (values.includes(MISSING)) {
+      return MISSING;
+    }
+    return op === 'min' ? Math.min(...values) : Math.max(...values);
+  }
+
+  /**
+   * Evaluates `not`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {boolean|object} Negation or MISSING.
+   */
+  function evalNot(node, ctx) {
+    const a = evaluate(node.arg, ctx);
+    return a === MISSING ? MISSING : !truthy(a);
+  }
+
+  /** String case and trim operations, by operator. */
+  const STRING_OPS = {
+    lower: (s) => s.toLowerCase(),
+    upper: (s) => s.toUpperCase(),
+    trim: (s) => s.trim(),
+  };
+
+  /**
+   * Evaluates `lower`, `upper` or `trim`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {string|object} String or MISSING.
+   */
+  function evalStringOp(node, ctx, op) {
+    const a = evaluate(node.arg, ctx);
+    if (typeof a !== 'string') {
+      return MISSING;
+    }
+    return STRING_OPS[op](a);
+  }
+
+  /**
+   * Evaluates `length`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {number|object} Length or MISSING.
+   */
+  function evalLength(node, ctx) {
+    const a = evaluate(node.arg, ctx);
+    return typeof a === 'string' || Array.isArray(a) ? a.length : MISSING;
+  }
+
+  /**
+   * Evaluates `concat`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {string|object} Joined text or MISSING.
+   */
+  function evalConcat(node, ctx) {
+    const maxString = ctx.maxString ?? DEFAULT_LIMITS.stringLength;
+    const parts = node.args.map((arg) => evaluate(arg, ctx));
+    if (parts.includes(MISSING)) {
+      return MISSING;
+    }
+    const text = parts.map((p) => (p === null ? '' : String(p))).join('');
+    return text.length > maxString ? MISSING : text;
+  }
+
+  /** Substring tests, by operator. */
+  const SUBSTRING_OPS = {
+    contains: (a, b) => a.includes(b),
+    startsWith: (a, b) => a.startsWith(b),
+    endsWith: (a, b) => a.endsWith(b),
+  };
+
+  /**
+   * Evaluates `contains`, `startsWith` or `endsWith`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {boolean} Result.
+   */
+  function evalSubstring(node, ctx, op) {
+    const a = evaluate(node.left, ctx);
+    const b = evaluate(node.right, ctx);
+    if (typeof a !== 'string' || typeof b !== 'string') {
+      return Array.isArray(a) && op === 'contains' && b !== MISSING ? a.includes(b) : false;
+    }
+    return SUBSTRING_OPS[op](a, b);
+  }
+
+  /**
+   * Evaluates `in`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {boolean} Result.
+   */
+  function evalIn(node, ctx) {
+    const a = evaluate(node.left, ctx);
+    const list = evaluate(node.right, ctx);
+    return a !== MISSING && Array.isArray(list) && list.includes(a);
+  }
+
+  /**
+   * Evaluates `hasMarker`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {boolean} Result.
+   */
+  function evalHasMarker(node, ctx) {
+    const markers = evaluate(node.left, ctx);
+    const tag = evaluate(node.right, ctx);
+    if (typeof markers !== 'string' || typeof tag !== 'string') {
+      return false;
+    }
+    return parseMarkers(markers).some((m) => m.tag === tag);
+  }
+
+  /**
+   * Evaluates `coalesce`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {*} First present value or MISSING.
+   */
+  function evalCoalesce(node, ctx) {
+    for (const arg of node.args) {
+      const v = evaluate(arg, ctx);
+      if (v !== MISSING && v !== null) {
+        return v;
+      }
+    }
+    return MISSING;
+  }
+
+  /**
+   * Evaluates `crossBelow` or `crossAbove`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {boolean} Result.
+   */
+  function evalCross(node, ctx, op) {
+    const [oldV, newV, threshold] = node.args.map((arg) =>
+      finite(convert(evaluate(arg, ctx), 'number'))
+    );
+    if ([oldV, newV, threshold].includes(MISSING)) {
+      return false;
+    }
+    return op === 'crossBelow'
+      ? oldV > threshold && newV <= threshold
+      : oldV < threshold && newV >= threshold;
+  }
+
+  /**
+   * Evaluates `randomInt`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {number|object} Integer or MISSING.
+   */
+  function evalRandomInt(node, ctx) {
+    const [lo, hi] = node.args.map((arg) => finite(evaluate(arg, ctx)));
+    if (lo === MISSING || hi === MISSING || hi < lo) {
+      return MISSING;
+    }
+    const rand = ctx.random ? ctx.random() : Math.random();
+    return Math.floor(lo + rand * (Math.floor(hi) - Math.ceil(lo) + 1));
+  }
+
+  /**
+   * Evaluates `if`.
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @returns {*} Value of the chosen branch.
+   */
+  function evalIf(node, ctx) {
+    return truthy(evaluate(node.cond, ctx)) ? evaluate(node.then, ctx) : evaluate(node.else, ctx);
+  }
+
+  /**
+   * Evaluates a type conversion operator (`number`, `string` or `boolean`).
+   *
+   * @param {object} node Operator node.
+   * @param {object} ctx Evaluation context.
+   * @param {string} op Operator.
+   * @returns {*} Converted value or MISSING.
+   */
+  function evalConversion(node, ctx, op) {
+    return convert(evaluate(node.arg, ctx), op);
+  }
+
+  /** Operator evaluators, called as `(node, ctx, op)`. */
+  const EVALUATORS = {
+    eq: evalCompare,
+    ne: evalCompare,
+    lt: evalCompare,
+    lte: evalCompare,
+    gt: evalCompare,
+    gte: evalCompare,
+    add: evalArithmetic,
+    sub: evalArithmetic,
+    mul: evalArithmetic,
+    div: evalArithmetic,
+    mod: evalArithmetic,
+    neg: evalUnaryMath,
+    abs: evalUnaryMath,
+    round: evalUnaryMath,
+    floor: evalUnaryMath,
+    ceil: evalUnaryMath,
+    min: evalMinMax,
+    max: evalMinMax,
+    all: (node, ctx) => node.args.every((arg) => truthy(evaluate(arg, ctx))),
+    any: (node, ctx) => node.args.some((arg) => truthy(evaluate(arg, ctx))),
+    not: evalNot,
+    exists: (node, ctx) => evaluate(node.arg, ctx) !== MISSING,
+    number: evalConversion,
+    string: evalConversion,
+    boolean: evalConversion,
+    lower: evalStringOp,
+    upper: evalStringOp,
+    trim: evalStringOp,
+    length: evalLength,
+    concat: evalConcat,
+    contains: evalSubstring,
+    startsWith: evalSubstring,
+    endsWith: evalSubstring,
+    in: evalIn,
+    hasMarker: evalHasMarker,
+    coalesce: evalCoalesce,
+    crossBelow: evalCross,
+    crossAbove: evalCross,
+    randomInt: evalRandomInt,
+    if: evalIf,
+  };
 
   /**
    * Returns true for JSON scalars, which evaluate to themselves.
@@ -4450,16 +5226,8 @@ const TaskAutomationMod = (() => {
    * @returns {{ok: boolean, spec?: object, error?: string}} Result.
    */
   function normaliseSpec(raw, { minIntervalMs }) {
-    const base = {};
-    for (const key of ['startAt', 'endAt']) {
-      if (raw[key] !== undefined && raw[key] !== null) {
-        if (!Number.isFinite(raw[key])) {
-          return { ok: false, error: 'badWindow' };
-        }
-        base[key] = raw[key];
-      }
-    }
-    if (base.startAt !== undefined && base.endAt !== undefined && base.endAt < base.startAt) {
+    const base = normaliseWindow(raw);
+    if (!base) {
       return { ok: false, error: 'badWindow' };
     }
     if (raw.maxCount !== undefined && raw.maxCount !== null) {
@@ -4470,48 +5238,102 @@ const TaskAutomationMod = (() => {
     }
     switch (raw.kind) {
       case 'once':
-        if (!Number.isFinite(raw.at)) {
-          return { ok: false, error: 'badTime' };
-        }
-        return { ok: true, spec: { kind: 'once', at: raw.at, ...base } };
-      case 'interval': {
-        if (!Number.isFinite(raw.everyMs) || raw.everyMs < minIntervalMs) {
-          return { ok: false, error: 'intervalTooShort' };
-        }
-        if (!Number.isFinite(raw.anchor)) {
-          return { ok: false, error: 'badTime' };
-        }
-        const mode = raw.mode || 'fixedRate';
-        if (!['fixedRate', 'fixedDelay'].includes(mode)) {
-          return { ok: false, error: 'badMode' };
-        }
-        return {
-          ok: true,
-          spec: { kind: 'interval', everyMs: raw.everyMs, anchor: raw.anchor, mode, ...base },
-        };
-      }
+        return normaliseOnce(raw, base);
+      case 'interval':
+        return normaliseInterval(raw, base, minIntervalMs);
       case 'daily':
-      case 'weekly': {
-        const timeMs = typeof raw.timeMs === 'number' ? raw.timeMs : parseClockTime(raw.time);
-        if (timeMs === null || timeMs < 0 || timeMs >= DAY_MS) {
-          return { ok: false, error: 'badTime' };
-        }
-        if (!Number.isInteger(raw.offsetMinutes) || Math.abs(raw.offsetMinutes) > 14 * 60) {
-          return { ok: false, error: 'badOffset' };
-        }
-        const spec = { kind: raw.kind, timeMs, offsetMinutes: raw.offsetMinutes, ...base };
-        if (raw.kind === 'weekly') {
-          const days = parseWeekdays(raw.days);
-          if (!days) {
-            return { ok: false, error: 'badDays' };
-          }
-          spec.days = days;
-        }
-        return { ok: true, spec };
-      }
+      case 'weekly':
+        return normaliseClock(raw, base);
       default:
         return { ok: false, error: 'badKind' };
     }
+  }
+
+  /**
+   * Validates the optional `startAt`/`endAt` window of a raw spec.
+   *
+   * @param {object} raw Raw spec.
+   * @returns {object|null} Base spec holding the window, or null when invalid.
+   */
+  function normaliseWindow(raw) {
+    const base = {};
+    for (const key of ['startAt', 'endAt']) {
+      if (raw[key] !== undefined && raw[key] !== null) {
+        if (!Number.isFinite(raw[key])) {
+          return null;
+        }
+        base[key] = raw[key];
+      }
+    }
+    if (base.startAt !== undefined && base.endAt !== undefined && base.endAt < base.startAt) {
+      return null;
+    }
+    return base;
+  }
+
+  /**
+   * Normalises a `once` spec.
+   *
+   * @param {object} raw Raw spec.
+   * @param {object} base Window and count fields.
+   * @returns {{ok: boolean, spec?: object, error?: string}} Result.
+   */
+  function normaliseOnce(raw, base) {
+    if (!Number.isFinite(raw.at)) {
+      return { ok: false, error: 'badTime' };
+    }
+    return { ok: true, spec: { kind: 'once', at: raw.at, ...base } };
+  }
+
+  /**
+   * Normalises an `interval` spec.
+   *
+   * @param {object} raw Raw spec.
+   * @param {object} base Window and count fields.
+   * @param {number} minIntervalMs Shortest interval allowed.
+   * @returns {{ok: boolean, spec?: object, error?: string}} Result.
+   */
+  function normaliseInterval(raw, base, minIntervalMs) {
+    if (!Number.isFinite(raw.everyMs) || raw.everyMs < minIntervalMs) {
+      return { ok: false, error: 'intervalTooShort' };
+    }
+    if (!Number.isFinite(raw.anchor)) {
+      return { ok: false, error: 'badTime' };
+    }
+    const mode = raw.mode || 'fixedRate';
+    if (!['fixedRate', 'fixedDelay'].includes(mode)) {
+      return { ok: false, error: 'badMode' };
+    }
+    return {
+      ok: true,
+      spec: { kind: 'interval', everyMs: raw.everyMs, anchor: raw.anchor, mode, ...base },
+    };
+  }
+
+  /**
+   * Normalises a `daily` or `weekly` spec.
+   *
+   * @param {object} raw Raw spec.
+   * @param {object} base Window and count fields.
+   * @returns {{ok: boolean, spec?: object, error?: string}} Result.
+   */
+  function normaliseClock(raw, base) {
+    const timeMs = typeof raw.timeMs === 'number' ? raw.timeMs : parseClockTime(raw.time);
+    if (timeMs === null || timeMs < 0 || timeMs >= DAY_MS) {
+      return { ok: false, error: 'badTime' };
+    }
+    if (!Number.isInteger(raw.offsetMinutes) || Math.abs(raw.offsetMinutes) > 14 * 60) {
+      return { ok: false, error: 'badOffset' };
+    }
+    const spec = { kind: raw.kind, timeMs, offsetMinutes: raw.offsetMinutes, ...base };
+    if (raw.kind === 'weekly') {
+      const days = parseWeekdays(raw.days);
+      if (!days) {
+        return { ok: false, error: 'badDays' };
+      }
+      spec.days = days;
+    }
+    return { ok: true, spec };
   }
 
   // Runtime validator and compiler for task definitions (plan §12.1). It
@@ -4519,7 +5341,10 @@ const TaskAutomationMod = (() => {
   // checks JSON Schema cannot express: unique step IDs, reference roots, loop
   // safety, parallel limits and call cycles. Pure: no Roll20 globals.
 
-  const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
+  // IDs become object keys, so the names built into every JavaScript object are
+  // refused. No ID can start with `_`, so `__proto__` needs no mention.
+  const ID_PATTERN =
+    /^(?!(?:constructor|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|to(?:Locale)?String|valueOf)$)[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
 
   const TOP_FIELDS = [
     'schemaVersion',
@@ -4542,7 +5367,7 @@ const TaskAutomationMod = (() => {
   const OBJECT_TYPES = ['graphic', 'character', 'player', 'jukeboxtrack', 'page'];
   const PARAM_TYPES = ['number', 'string', 'boolean', 'id'];
   const CONCURRENCY = ['allow', 'skipIfRunning', 'queue', 'replace'];
-  const OVERDUE_MODES = ['skip', 'runOnce', 'catchUpBounded', 'review', 'expire'];
+  const OVERDUE_MODES$1 = ['skip', 'runOnce', 'catchUpBounded', 'review', 'expire'];
   const FILTER_FIELDS = [
     'objectIds',
     'pageIds',
@@ -4559,6 +5384,11 @@ const TaskAutomationMod = (() => {
     'condition',
     'adapter',
   ];
+  const FILTER_PROPERTIES = new Set([...TOKEN_READ_PROPERTIES, 'current', 'max']);
+  const TRIGGER_COMMON = ['id', 'type', 'enabled', 'bind', 'description'];
+  const TRIGGER_TIME = ['start', 'end', 'maxCount', 'overdue'];
+  const TRIGGER_RATE = ['cooldownMs', 'debounceMs', 'leading', 'burst', 'coalesce', 'selfTrigger'];
+  const MERGE_REDUCERS = new Set(['sum', 'min', 'max', 'first', 'last', 'count', 'all', 'any']);
 
   /**
    * Creates an error collector.
@@ -4659,44 +5489,74 @@ const TaskAutomationMod = (() => {
    */
   function checkParamValue(spec, value) {
     switch (spec.type) {
-      case 'number': {
-        const n = typeof value === 'number' ? value : Number.NaN;
-        if (!Number.isFinite(n)) {
-          return { ok: false, error: 'notNumber' };
-        }
-        if ((spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max)) {
-          return {
-            ok: false,
-            error: 'outOfRange',
-            vars: { min: spec.min ?? '−∞', max: spec.max ?? '∞' },
-          };
-        }
-        return { ok: true, value: n };
-      }
+      case 'number':
+        return checkNumberParam(spec, value);
       case 'boolean':
         return typeof value === 'boolean'
           ? { ok: true, value }
           : { ok: false, error: 'notBoolean' };
       case 'id':
-        return typeof value === 'string' && /^-?[A-Za-z0-9_-]{1,64}$/.test(value)
-          ? { ok: true, value }
-          : { ok: false, error: 'badId', vars: { id: String(value) } };
-      case 'string': {
-        if (typeof value !== 'string') {
-          return { ok: false, error: 'notString' };
-        }
-        const max = spec.maxLength ?? 200;
-        if (value.length > max) {
-          return { ok: false, error: 'stringTooLong', vars: { max } };
-        }
-        if (Array.isArray(spec.enum) && !spec.enum.includes(value)) {
-          return { ok: false, error: 'badEnum', vars: { values: spec.enum.join(', ') } };
-        }
-        return { ok: true, value };
-      }
+        return checkIdParam(value);
+      case 'string':
+        return checkStringParam(spec, value);
       default:
         return { ok: false, error: 'badEnum', vars: { values: PARAM_TYPES.join(', ') } };
     }
+  }
+
+  /**
+   * Checks a value against a number parameter declaration.
+   *
+   * @param {object} spec Parameter declaration.
+   * @param {*} value Value.
+   * @returns {{ok: boolean, value?: *, error?: string, vars?: object}} Result.
+   */
+  function checkNumberParam(spec, value) {
+    const n = typeof value === 'number' ? value : Number.NaN;
+    if (!Number.isFinite(n)) {
+      return { ok: false, error: 'notNumber' };
+    }
+    if ((spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max)) {
+      return {
+        ok: false,
+        error: 'outOfRange',
+        vars: { min: spec.min ?? '−∞', max: spec.max ?? '∞' },
+      };
+    }
+    return { ok: true, value: n };
+  }
+
+  /**
+   * Checks a value against an ID parameter declaration.
+   *
+   * @param {*} value Value.
+   * @returns {{ok: boolean, value?: *, error?: string, vars?: object}} Result.
+   */
+  function checkIdParam(value) {
+    return typeof value === 'string' && /^-?[A-Za-z0-9_-]{1,64}$/.test(value)
+      ? { ok: true, value }
+      : { ok: false, error: 'badId', vars: { id: String(value) } };
+  }
+
+  /**
+   * Checks a value against a string parameter declaration.
+   *
+   * @param {object} spec Parameter declaration.
+   * @param {*} value Value.
+   * @returns {{ok: boolean, value?: *, error?: string, vars?: object}} Result.
+   */
+  function checkStringParam(spec, value) {
+    if (typeof value !== 'string') {
+      return { ok: false, error: 'notString' };
+    }
+    const max = spec.maxLength ?? 200;
+    if (value.length > max) {
+      return { ok: false, error: 'stringTooLong', vars: { max } };
+    }
+    if (Array.isArray(spec.enum) && !spec.enum.includes(value)) {
+      return { ok: false, error: 'badEnum', vars: { values: spec.enum.join(', ') } };
+    }
+    return { ok: true, value };
   }
 
   /**
@@ -4717,68 +5577,110 @@ const TaskAutomationMod = (() => {
       return;
     }
     for (const [name, spec] of Object.entries(bindings)) {
-      const at = `bindings.${name}`;
-      if (!ID_PATTERN.test(name)) {
-        out.add(at, 'badId', { id: name });
-      }
-      if (!isRecord(spec)) {
-        out.add(at, 'notObject');
-        continue;
-      }
-      checkKeys(
-        spec,
-        ['from', 'objectType', 'ids', 'max', 'min', 'param', 'query', 'alternate', 'description'],
-        at,
-        out
-      );
-      if (!['selected', 'ids', 'event', 'query', 'param', 'none'].includes(spec.from)) {
-        out.add(`${at}.from`, 'badEnum', { values: 'selected, ids, event, query, param, none' });
-      }
-      if (!OBJECT_TYPES.includes(spec.objectType)) {
-        out.add(`${at}.objectType`, 'badEnum', { values: OBJECT_TYPES.join(', ') });
-      }
-      if (
-        spec.max !== undefined &&
-        (!Number.isInteger(spec.max) || spec.max < 1 || spec.max > limits.targetsPerChunk * 5)
-      ) {
-        out.add(`${at}.max`, 'outOfRange', { min: 1, max: limits.targetsPerChunk * 5 });
-      }
-      if (
-        spec.from === 'ids' &&
-        (!Array.isArray(spec.ids) || spec.ids.some((id) => typeof id !== 'string'))
-      ) {
-        out.add(`${at}.ids`, 'notIdList');
-      }
-      if (spec.from === 'param' && !(isRecord(params) && params[spec.param])) {
-        out.add(`${at}.param`, 'unknownParam', { name: String(spec.param) });
-      }
-      if (spec.from === 'query') {
-        if (!isRecord(spec.query)) {
-          out.add(`${at}.query`, 'notObject');
-        } else {
-          checkKeys(
-            spec.query,
-            ['name', 'pageId', 'represents', 'layer', 'max', 'evaluate', 'marker'],
-            `${at}.query`,
-            out
-          );
-          const max = spec.query.max;
-          if (!Number.isInteger(max) || max < 1 || max > limits.queryResults) {
-            out.add(`${at}.query.max`, 'outOfRange', { min: 1, max: limits.queryResults });
-          }
-          if (
-            spec.query.evaluate !== undefined &&
-            !['start', 'step'].includes(spec.query.evaluate)
-          ) {
-            out.add(`${at}.query.evaluate`, 'badEnum', { values: 'start, step' });
-          }
-        }
-      }
-      if (spec.alternate !== undefined) {
-        if (!isRecord(spec.alternate) || !['ids', 'event', 'none'].includes(spec.alternate.from)) {
-          out.add(`${at}.alternate`, 'badEnum', { values: 'ids, event, none' });
-        }
-      }
+      validateBinding(name, spec, params, out, limits);
+    }
+  }
+
+  /**
+   * Validates one binding declaration.
+   *
+   * @param {string} name Binding name.
+   * @param {*} spec Binding declaration.
+   * @param {object} params Parameters.
+   * @param {object} out Collector.
+   * @param {object} limits Limits.
+   * @returns {void}
+   */
+  function validateBinding(name, spec, params, out, limits) {
+    const at = `bindings.${name}`;
+    if (!ID_PATTERN.test(name)) {
+      out.add(at, 'badId', { id: name });
+    }
+    if (!isRecord(spec)) {
+      out.add(at, 'notObject');
+      return;
+    }
+    checkKeys(
+      spec,
+      ['from', 'objectType', 'ids', 'max', 'min', 'param', 'query', 'alternate', 'description'],
+      at,
+      out
+    );
+    if (!['selected', 'ids', 'event', 'query', 'param', 'none'].includes(spec.from)) {
+      out.add(`${at}.from`, 'badEnum', { values: 'selected, ids, event, query, param, none' });
+    }
+    if (!OBJECT_TYPES.includes(spec.objectType)) {
+      out.add(`${at}.objectType`, 'badEnum', { values: OBJECT_TYPES.join(', ') });
+    }
+    if (
+      spec.max !== undefined &&
+      (!Number.isInteger(spec.max) || spec.max < 1 || spec.max > limits.targetsPerChunk * 5)
+    ) {
+      out.add(`${at}.max`, 'outOfRange', { min: 1, max: limits.targetsPerChunk * 5 });
+    }
+    checkBindingSource(spec, at, params, out, limits);
+    if (
+      spec.alternate !== undefined &&
+      (!isRecord(spec.alternate) || !['ids', 'event', 'none'].includes(spec.alternate.from))
+    ) {
+      out.add(`${at}.alternate`, 'badEnum', { values: 'ids, event, none' });
+    }
+    if (!isOptionalList(spec.alternate?.ids)) {
+      out.add(`${at}.alternate.ids`, 'notIdList');
+    }
+  }
+
+  /**
+   * Checks the source-specific fields of a binding (`ids`, `param` or `query`).
+   *
+   * @param {object} spec Binding declaration.
+   * @param {string} at Location.
+   * @param {object} params Parameters.
+   * @param {object} out Collector.
+   * @param {object} limits Limits.
+   * @returns {void}
+   */
+  function checkBindingSource(spec, at, params, out, limits) {
+    if (
+      spec.from === 'ids' &&
+      (!Array.isArray(spec.ids) || spec.ids.some((id) => typeof id !== 'string'))
+    ) {
+      out.add(`${at}.ids`, 'notIdList');
+    }
+    if (spec.from === 'param' && !(isRecord(params) && own(params, spec.param))) {
+      out.add(`${at}.param`, 'unknownParam', { name: String(spec.param) });
+    }
+    if (spec.from === 'query') {
+      validateBindingQuery(spec.query, `${at}.query`, out, limits);
+    }
+  }
+
+  /**
+   * Validates the query of a query binding.
+   *
+   * @param {*} query Query.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @param {object} limits Limits.
+   * @returns {void}
+   */
+  function validateBindingQuery(query, at, out, limits) {
+    if (!isRecord(query)) {
+      out.add(at, 'notObject');
+      return;
+    }
+    checkKeys(
+      query,
+      ['name', 'pageId', 'represents', 'layer', 'max', 'evaluate', 'marker'],
+      at,
+      out
+    );
+    const max = query.max;
+    if (!Number.isInteger(max) || max < 1 || max > limits.queryResults) {
+      out.add(`${at}.max`, 'outOfRange', { min: 1, max: limits.queryResults });
+    }
+    if (query.evaluate !== undefined && !['start', 'step'].includes(query.evaluate)) {
+      out.add(`${at}.evaluate`, 'badEnum', { values: 'start, step' });
     }
   }
 
@@ -4828,23 +5730,29 @@ const TaskAutomationMod = (() => {
       out.add('access.players', 'notIdList');
     }
     if (access.capabilities !== undefined) {
-      if (!isRecord(access.capabilities)) {
-        out.add('access.capabilities', 'notObject');
-      } else {
-        checkKeys(
-          access.capabilities,
-          ['actions', 'maxTargets', 'signals'],
-          'access.capabilities',
-          out
-        );
-        const actions = access.capabilities.actions;
-        if (
-          actions !== undefined &&
-          (!Array.isArray(actions) || actions.some((a) => !STEP_SPECS[a]))
-        ) {
-          out.add('access.capabilities.actions', 'unknownAction');
-        }
-      }
+      validateCapabilities(access.capabilities, out);
+    }
+  }
+
+  /**
+   * Validates the player capabilities of an access policy.
+   *
+   * @param {*} capabilities Capabilities.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function validateCapabilities(capabilities, out) {
+    if (!isRecord(capabilities)) {
+      out.add('access.capabilities', 'notObject');
+      return;
+    }
+    checkKeys(capabilities, ['actions', 'maxTargets', 'signals'], 'access.capabilities', out);
+    const actions = capabilities.actions;
+    if (
+      actions !== undefined &&
+      (!Array.isArray(actions) || actions.some((a) => !own(STEP_SPECS, a)))
+    ) {
+      out.add('access.capabilities.actions', 'unknownAction');
     }
   }
 
@@ -4896,11 +5804,7 @@ const TaskAutomationMod = (() => {
     if (policy.restart !== undefined && !['reconcile', 'review', 'fail'].includes(policy.restart)) {
       out.add('policy.restart', 'badEnum', { values: 'reconcile, review, fail' });
     }
-    for (const key of ['maxConcurrent', 'maxQueue']) {
-      if (policy[key] !== undefined && (!Number.isInteger(policy[key]) || policy[key] < 1)) {
-        out.add(`policy.${key}`, 'outOfRange', { min: 1, max: '∞' });
-      }
-    }
+    checkPolicyCounts(policy, out);
     if (policy.retry !== undefined) {
       validateRetry(policy.retry, 'policy.retry', out);
     }
@@ -4908,12 +5812,38 @@ const TaskAutomationMod = (() => {
       validateOverdue(policy.overdue, 'policy.overdue', out);
     }
     if (policy.recursion !== undefined) {
-      if (!isRecord(policy.recursion)) {
-        out.add('policy.recursion', 'notObject');
-      } else {
-        checkKeys(policy.recursion, ['allow', 'maxDepth'], 'policy.recursion', out);
+      validateRecursion(policy.recursion, out);
+    }
+  }
+
+  /**
+   * Checks the queue size limits of a run policy.
+   *
+   * @param {object} policy Policy.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkPolicyCounts(policy, out) {
+    for (const key of ['maxConcurrent', 'maxQueue']) {
+      if (policy[key] !== undefined && (!Number.isInteger(policy[key]) || policy[key] < 1)) {
+        out.add(`policy.${key}`, 'outOfRange', { min: 1, max: '∞' });
       }
     }
+  }
+
+  /**
+   * Validates the recursion part of a run policy.
+   *
+   * @param {*} recursion Recursion policy.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function validateRecursion(recursion, out) {
+    if (!isRecord(recursion)) {
+      out.add('policy.recursion', 'notObject');
+      return;
+    }
+    checkKeys(recursion, ['allow', 'maxDepth'], 'policy.recursion', out);
   }
 
   /**
@@ -4954,8 +5884,8 @@ const TaskAutomationMod = (() => {
       return;
     }
     checkKeys(overdue, ['mode', 'graceMs', 'windowMs', 'maxAgeMs', 'catchUp'], at, out);
-    if (overdue.mode !== undefined && !OVERDUE_MODES.includes(overdue.mode)) {
-      out.add(`${at}.mode`, 'badEnum', { values: OVERDUE_MODES.join(', ') });
+    if (overdue.mode !== undefined && !OVERDUE_MODES$1.includes(overdue.mode)) {
+      out.add(`${at}.mode`, 'badEnum', { values: OVERDUE_MODES$1.join(', ') });
     }
     if (overdue.catchUp !== undefined) {
       if (!isRecord(overdue.catchUp)) {
@@ -4985,32 +5915,10 @@ const TaskAutomationMod = (() => {
       return;
     }
     checkKeys(filter, FILTER_FIELDS, at, out);
-    for (const key of ['objectIds', 'pageIds', 'characterIds', 'names', 'properties']) {
-      if (
-        filter[key] !== undefined &&
-        (!Array.isArray(filter[key]) || filter[key].some((v) => typeof v !== 'string'))
-      ) {
-        out.add(`${at}.${key}`, 'notIdList');
-      }
-    }
-    if (Array.isArray(filter.properties)) {
-      const allowed = [...TOKEN_READ_PROPERTIES, 'current', 'max'];
-      for (const prop of filter.properties) {
-        if (!allowed.includes(prop)) {
-          out.add(`${at}.properties`, 'badProperty', { property: prop });
-        }
-      }
-    }
+    checkFilterLists(filter, at, out);
+    checkFilterProperties(filter, at, out);
     if (filter.crossing !== undefined) {
-      const c = filter.crossing;
-      if (
-        !isRecord(c) ||
-        typeof c.property !== 'string' ||
-        !['below', 'above'].includes(c.direction) ||
-        !Number.isFinite(c.threshold)
-      ) {
-        out.add(`${at}.crossing`, 'badCrossing');
-      }
+      checkFilterCrossing(filter.crossing, at, out);
     }
     for (const key of ['changedTo', 'changedFrom']) {
       if (filter[key] !== undefined && !isRecord(filter[key])) {
@@ -5025,6 +5933,63 @@ const TaskAutomationMod = (() => {
       })) {
         out.add(e.path, e.code, e.vars);
       }
+    }
+  }
+
+  /**
+   * Checks that the listed filter fields are arrays of strings.
+   *
+   * @param {object} filter Filter.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkFilterLists(filter, at, out) {
+    for (const key of ['objectIds', 'pageIds', 'characterIds', 'names', 'properties']) {
+      if (
+        filter[key] !== undefined &&
+        (!Array.isArray(filter[key]) || filter[key].some((v) => typeof v !== 'string'))
+      ) {
+        out.add(`${at}.${key}`, 'notIdList');
+      }
+    }
+  }
+
+  /**
+   * Checks that filter properties are readable token properties or bar parts.
+   *
+   * @param {object} filter Filter.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkFilterProperties(filter, at, out) {
+    if (!Array.isArray(filter.properties)) {
+      return;
+    }
+    for (const prop of filter.properties) {
+      if (!FILTER_PROPERTIES.has(prop)) {
+        out.add(`${at}.properties`, 'badProperty', { property: prop });
+      }
+    }
+  }
+
+  /**
+   * Checks the threshold-crossing part of a filter.
+   *
+   * @param {*} c Crossing.
+   * @param {string} at Location of the filter.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkFilterCrossing(c, at, out) {
+    if (
+      !isRecord(c) ||
+      typeof c.property !== 'string' ||
+      !['below', 'above'].includes(c.direction) ||
+      !Number.isFinite(c.threshold)
+    ) {
+      out.add(`${at}.crossing`, 'badCrossing');
     }
   }
 
@@ -5045,114 +6010,233 @@ const TaskAutomationMod = (() => {
       return;
     }
     const ids = new Set();
-    triggers.forEach((trigger, i) => {
-      const at = `triggers.${isRecord(trigger) && trigger.id ? trigger.id : i}`;
-      if (!isRecord(trigger)) {
-        out.add(at, 'notObject');
-        return;
+    triggers.forEach((trigger, i) => validateTrigger(trigger, i, ids, out, limits));
+  }
+
+  /**
+   * Validates one trigger.
+   *
+   * @param {*} trigger Trigger.
+   * @param {number} i Index in the trigger list.
+   * @param {Set<string>} ids Trigger IDs seen so far.
+   * @param {object} out Collector.
+   * @param {object} limits Limits.
+   * @returns {void}
+   */
+  function validateTrigger(trigger, i, ids, out, limits) {
+    const at = `triggers.${isRecord(trigger) && trigger.id ? trigger.id : i}`;
+    if (!isRecord(trigger)) {
+      out.add(at, 'notObject');
+      return;
+    }
+    if (!ID_PATTERN.test(String(trigger.id ?? ''))) {
+      out.add(`${at}.id`, 'badId', { id: String(trigger.id) });
+    } else if (ids.has(trigger.id)) {
+      out.add(`${at}.id`, 'duplicateId', { id: trigger.id });
+    }
+    ids.add(trigger.id);
+    if (!TRIGGER_TYPES.includes(trigger.type)) {
+      out.add(`${at}.type`, 'badEnum', { values: TRIGGER_TYPES.join(', ') });
+      return;
+    }
+    if (Object.hasOwn(TRIGGER_RULES, trigger.type)) {
+      TRIGGER_RULES[trigger.type](trigger, at, out, limits);
+    }
+    if (TIME_TRIGGER_TYPES.has(trigger.type)) {
+      checkTriggerWindow(trigger, at, out);
+    }
+    checkTriggerRate(trigger, at, out);
+    if (trigger.bind !== undefined && !isRecord(trigger.bind)) {
+      out.add(`${at}.bind`, 'notObject');
+    }
+  }
+
+  /**
+   * Checks a manual trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkManualTrigger(trigger, at, out) {
+    checkKeys(trigger, TRIGGER_COMMON, at, out);
+  }
+
+  /**
+   * Checks a one-off `at` trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkAtTrigger(trigger, at, out) {
+    checkKeys(trigger, [...TRIGGER_COMMON, 'at', 'overdue'], at, out);
+    if (parseIsoInstant(trigger.at) === null) {
+      out.add(`${at}.at`, 'badInstant');
+    }
+  }
+
+  /**
+   * Checks an interval trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @param {object} limits Limits.
+   * @returns {void}
+   */
+  function checkIntervalTrigger(trigger, at, out, limits) {
+    checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_TIME, 'every', 'anchor', 'mode'], at, out);
+    const every = durationValue(trigger.every);
+    if (every === null || every < limits.minIntervalMs) {
+      out.add(`${at}.every`, 'intervalTooShort', { min: limits.minIntervalMs });
+    }
+    if (trigger.anchor !== undefined && parseIsoInstant(trigger.anchor) === null) {
+      out.add(`${at}.anchor`, 'badInstant');
+    }
+    if (trigger.mode !== undefined && !['fixedRate', 'fixedDelay'].includes(trigger.mode)) {
+      out.add(`${at}.mode`, 'badEnum', { values: 'fixedRate, fixedDelay' });
+    }
+  }
+
+  /**
+   * Checks a daily or weekly trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkClockTrigger(trigger, at, out) {
+    checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_TIME, 'time', 'offset', 'days'], at, out);
+    if (parseClockTime(trigger.time) === null) {
+      out.add(`${at}.time`, 'badClock');
+    }
+    if (parseUtcOffset(trigger.offset) === null) {
+      out.add(`${at}.offset`, 'badOffset');
+    }
+    if (trigger.type === 'weekly' && !parseWeekdays(trigger.days)) {
+      out.add(`${at}.days`, 'badDays');
+    }
+  }
+
+  /**
+   * Checks a game event trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @param {object} limits Limits.
+   * @returns {void}
+   */
+  function checkEventTrigger(trigger, at, out, limits) {
+    checkKeys(
+      trigger,
+      [...TRIGGER_COMMON, ...TRIGGER_RATE, 'event', 'filter', 'reconcile'],
+      at,
+      out
+    );
+    if (!EVENT_TYPES.includes(trigger.event)) {
+      out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
+    }
+    validateFilter(trigger.filter, `${at}.filter`, EVENT_ROOTS, out, limits);
+  }
+
+  /**
+   * Checks a signal trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkSignalTrigger(trigger, at, out) {
+    checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_RATE, 'name', 'players'], at, out);
+    if (!ID_PATTERN.test(String(trigger.name ?? ''))) {
+      out.add(`${at}.name`, 'badId', { id: String(trigger.name) });
+    }
+  }
+
+  /**
+   * Checks a chat trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkChatTrigger(trigger, at, out) {
+    checkKeys(
+      trigger,
+      [...TRIGGER_COMMON, ...TRIGGER_RATE, 'match', 'channels', 'private'],
+      at,
+      out
+    );
+    if (
+      !isRecord(trigger.match) ||
+      !['equals', 'contains', 'startsWith'].some((k) => typeof trigger.match[k] === 'string')
+    ) {
+      out.add(`${at}.match`, 'badMatch');
+    }
+  }
+
+  /** Type-specific trigger checks, keyed by trigger type. */
+  const TRIGGER_RULES = {
+    manual: checkManualTrigger,
+    at: checkAtTrigger,
+    interval: checkIntervalTrigger,
+    daily: checkClockTrigger,
+    weekly: checkClockTrigger,
+    event: checkEventTrigger,
+    signal: checkSignalTrigger,
+    chat: checkChatTrigger,
+  };
+
+  /**
+   * Checks the start, end and overdue fields of a time trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkTriggerWindow(trigger, at, out) {
+    for (const key of ['start', 'end']) {
+      if (trigger[key] !== undefined && parseIsoInstant(trigger[key]) === null) {
+        out.add(`${at}.${key}`, 'badInstant');
       }
-      if (!ID_PATTERN.test(String(trigger.id ?? ''))) {
-        out.add(`${at}.id`, 'badId', { id: String(trigger.id) });
-      } else if (ids.has(trigger.id)) {
-        out.add(`${at}.id`, 'duplicateId', { id: trigger.id });
+    }
+    if (trigger.overdue !== undefined) {
+      validateOverdue(trigger.overdue, `${at}.overdue`, out);
+    }
+  }
+
+  /**
+   * Checks the rate-limiting fields of a trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @param {string} at Location.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkTriggerRate(trigger, at, out) {
+    for (const key of ['cooldownMs', 'debounceMs']) {
+      if (trigger[key] !== undefined && (!Number.isFinite(trigger[key]) || trigger[key] < 0)) {
+        out.add(`${at}.${key}`, 'outOfRange', { min: 0, max: '∞' });
       }
-      ids.add(trigger.id);
-      if (!TRIGGER_TYPES.includes(trigger.type)) {
-        out.add(`${at}.type`, 'badEnum', { values: TRIGGER_TYPES.join(', ') });
-        return;
-      }
-      const common = ['id', 'type', 'enabled', 'bind', 'description'];
-      const time = ['start', 'end', 'maxCount', 'overdue'];
-      const rate = ['cooldownMs', 'debounceMs', 'leading', 'burst', 'coalesce', 'selfTrigger'];
-      switch (trigger.type) {
-        case 'manual':
-          checkKeys(trigger, common, at, out);
-          break;
-        case 'at':
-          checkKeys(trigger, [...common, 'at', 'overdue'], at, out);
-          if (parseIsoInstant(trigger.at) === null) {
-            out.add(`${at}.at`, 'badInstant');
-          }
-          break;
-        case 'interval': {
-          checkKeys(trigger, [...common, ...time, 'every', 'anchor', 'mode'], at, out);
-          const every = durationValue(trigger.every);
-          if (every === null || every < limits.minIntervalMs) {
-            out.add(`${at}.every`, 'intervalTooShort', { min: limits.minIntervalMs });
-          }
-          if (trigger.anchor !== undefined && parseIsoInstant(trigger.anchor) === null) {
-            out.add(`${at}.anchor`, 'badInstant');
-          }
-          if (trigger.mode !== undefined && !['fixedRate', 'fixedDelay'].includes(trigger.mode)) {
-            out.add(`${at}.mode`, 'badEnum', { values: 'fixedRate, fixedDelay' });
-          }
-          break;
-        }
-        case 'daily':
-        case 'weekly':
-          checkKeys(trigger, [...common, ...time, 'time', 'offset', 'days'], at, out);
-          if (parseClockTime(trigger.time) === null) {
-            out.add(`${at}.time`, 'badClock');
-          }
-          if (parseUtcOffset(trigger.offset) === null) {
-            out.add(`${at}.offset`, 'badOffset');
-          }
-          if (trigger.type === 'weekly' && !parseWeekdays(trigger.days)) {
-            out.add(`${at}.days`, 'badDays');
-          }
-          break;
-        case 'event':
-          checkKeys(trigger, [...common, ...rate, 'event', 'filter', 'reconcile'], at, out);
-          if (!EVENT_TYPES.includes(trigger.event)) {
-            out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
-          }
-          validateFilter(trigger.filter, `${at}.filter`, EVENT_ROOTS, out, limits);
-          break;
-        case 'signal':
-          checkKeys(trigger, [...common, ...rate, 'name', 'players'], at, out);
-          if (!ID_PATTERN.test(String(trigger.name ?? ''))) {
-            out.add(`${at}.name`, 'badId', { id: String(trigger.name) });
-          }
-          break;
-        case 'chat':
-          checkKeys(trigger, [...common, ...rate, 'match', 'channels', 'private'], at, out);
-          if (
-            !isRecord(trigger.match) ||
-            !['equals', 'contains', 'startsWith'].some((k) => typeof trigger.match[k] === 'string')
-          ) {
-            out.add(`${at}.match`, 'badMatch');
-          }
-          break;
-      }
-      if (TIME_TRIGGER_TYPES.has(trigger.type)) {
-        for (const key of ['start', 'end']) {
-          if (trigger[key] !== undefined && parseIsoInstant(trigger[key]) === null) {
-            out.add(`${at}.${key}`, 'badInstant');
-          }
-        }
-        if (trigger.overdue !== undefined) {
-          validateOverdue(trigger.overdue, `${at}.overdue`, out);
-        }
-      }
-      for (const key of ['cooldownMs', 'debounceMs']) {
-        if (trigger[key] !== undefined && (!Number.isFinite(trigger[key]) || trigger[key] < 0)) {
-          out.add(`${at}.${key}`, 'outOfRange', { min: 0, max: '∞' });
-        }
-      }
-      if (
-        trigger.burst !== undefined &&
-        !(
-          isRecord(trigger.burst) &&
-          Number.isInteger(trigger.burst.count) &&
-          Number.isFinite(trigger.burst.windowMs)
-        )
-      ) {
-        out.add(`${at}.burst`, 'badBurst');
-      }
-      if (trigger.bind !== undefined && !isRecord(trigger.bind)) {
-        out.add(`${at}.bind`, 'notObject');
-      }
-    });
+    }
+    if (
+      trigger.burst !== undefined &&
+      !(
+        isRecord(trigger.burst) &&
+        Number.isInteger(trigger.burst.count) &&
+        Number.isFinite(trigger.burst.windowMs)
+      )
+    ) {
+      out.add(`${at}.burst`, 'badBurst');
+    }
   }
 
   /**
@@ -5165,105 +6249,250 @@ const TaskAutomationMod = (() => {
    * @returns {void}
    */
   function validateField(spec, value, at, ctx) {
-    const { out, limits } = ctx;
-    switch (spec.kind) {
-      case 'expr':
-        for (const e of validateExpression(value, { roots: STEP_ROOTS, path: at, limits })) {
-          out.add(e.path, e.code, e.vars);
-        }
-        break;
-      case 'template':
-        if (typeof value !== 'string' || value.length > limits.stringLength) {
-          out.add(at, 'badTemplate', { max: limits.stringLength });
-          break;
-        }
-        for (const path of templatePaths(value)) {
-          const root = path.split('.')[0];
-          if (
-            !STEP_ROOTS.has(root) &&
-            !(root === 'args' && ctx.stepType === 'integration.command')
-          ) {
-            out.add(at, 'refRoot', {
-              root: path.split('.')[0],
-              allowed: [...STEP_ROOTS].join(', '),
-            });
-          }
-        }
-        break;
-      case 'string':
-        if (typeof value !== 'string' || value.length > limits.stringLength) {
-          out.add(at, 'notString');
-        }
-        break;
-      case 'id':
-        if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
-          out.add(at, 'badId', { id: String(value) });
-        }
-        break;
-      case 'number':
-        if (!Number.isFinite(value)) {
-          out.add(at, 'notNumber');
-        }
-        break;
-      case 'integer':
-        if (!Number.isInteger(value) || (spec.min !== undefined && value < spec.min)) {
-          out.add(at, 'outOfRange', { min: spec.min ?? '−∞', max: '∞' });
-        }
-        break;
-      case 'boolean':
-        if (typeof value !== 'boolean') {
-          out.add(at, 'notBoolean');
-        }
-        break;
-      case 'enum':
-        if (!spec.values.includes(value)) {
-          out.add(at, 'badEnum', { values: spec.values.join(', ') });
-        }
-        break;
-      case 'target':
-        validateTarget(value, at, ctx);
-        break;
-      case 'recipients':
-        if (!isRecord(value)) {
-          out.add(at, 'notObject');
-        } else {
-          checkKeys(value, ['gm', 'players', 'binding', 'controllers', 'initiator'], at, out);
-          if (value.binding !== undefined && !ctx.bindings[value.binding]) {
-            out.add(at, 'unknownBinding', { name: String(value.binding) });
-          }
-          if (value.controllers !== undefined && !ctx.bindings[value.controllers]) {
-            out.add(at, 'unknownBinding', { name: String(value.controllers) });
-          }
-        }
-        break;
-      case 'point':
-        if (!isRecord(value)) {
-          out.add(at, 'notObject');
-        } else {
-          checkKeys(value, ['left', 'top', 'page'], at, out);
-          for (const key of ['left', 'top', 'page']) {
-            if (value[key] === undefined) {
-              out.add(at, 'missingField', { field: key });
-            } else {
-              validateField({ kind: 'expr' }, value[key], `${at}.${key}`, ctx);
-            }
-          }
-        }
-        break;
-      case 'exprMap':
-        if (!isRecord(value)) {
-          out.add(at, 'notObject');
-        } else {
-          for (const [key, expr] of Object.entries(value)) {
-            validateField({ kind: 'expr' }, expr, `${at}.${key}`, ctx);
-          }
-        }
-        break;
-      case 'steps':
-        validateBlock(value, at, ctx);
-        break;
+    if (Object.hasOwn(FIELD_CHECKS, spec.kind)) {
+      FIELD_CHECKS[spec.kind](spec, value, at, ctx);
     }
   }
+
+  /**
+   * Checks an expression field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkExprField(spec, value, at, ctx) {
+    const { out, limits } = ctx;
+    for (const e of validateExpression(value, { roots: STEP_ROOTS, path: at, limits })) {
+      out.add(e.path, e.code, e.vars);
+    }
+  }
+
+  /**
+   * Checks a text template field and the reference roots it uses.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkTemplateField(spec, value, at, ctx) {
+    const { out, limits } = ctx;
+    if (typeof value !== 'string' || value.length > limits.stringLength) {
+      out.add(at, 'badTemplate', { max: limits.stringLength });
+      return;
+    }
+    for (const path of templatePaths(value)) {
+      const root = path.split('.')[0];
+      if (!STEP_ROOTS.has(root) && !(root === 'args' && ctx.stepType === 'integration.command')) {
+        out.add(at, 'refRoot', { root, allowed: [...STEP_ROOTS].join(', ') });
+      }
+    }
+  }
+
+  /**
+   * Checks a plain string field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkStringField(spec, value, at, ctx) {
+    if (typeof value !== 'string' || value.length > ctx.limits.stringLength) {
+      ctx.out.add(at, 'notString');
+    }
+  }
+
+  /**
+   * Checks an ID field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkIdField(spec, value, at, ctx) {
+    if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
+      ctx.out.add(at, 'badId', { id: String(value) });
+    }
+  }
+
+  /**
+   * Checks a number field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkNumberField(spec, value, at, ctx) {
+    if (!Number.isFinite(value)) {
+      ctx.out.add(at, 'notNumber');
+    }
+  }
+
+  /**
+   * Checks an integer field and its minimum.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkIntegerField(spec, value, at, ctx) {
+    if (!Number.isInteger(value) || (spec.min !== undefined && value < spec.min)) {
+      ctx.out.add(at, 'outOfRange', { min: spec.min ?? '−∞', max: '∞' });
+    }
+  }
+
+  /**
+   * Checks a boolean field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkBooleanField(spec, value, at, ctx) {
+    if (typeof value !== 'boolean') {
+      ctx.out.add(at, 'notBoolean');
+    }
+  }
+
+  /**
+   * Checks an enumerated field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkEnumField(spec, value, at, ctx) {
+    if (!spec.values.includes(value)) {
+      ctx.out.add(at, 'badEnum', { values: spec.values.join(', ') });
+    }
+  }
+
+  /**
+   * Checks a target field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkTargetField(spec, value, at, ctx) {
+    validateTarget(value, at, ctx);
+  }
+
+  /**
+   * Checks a message recipients field.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkRecipientsField(spec, value, at, ctx) {
+    const { out } = ctx;
+    if (!isRecord(value)) {
+      out.add(at, 'notObject');
+      return;
+    }
+    checkKeys(value, ['gm', 'players', 'binding', 'controllers', 'initiator'], at, out);
+    if (value.binding !== undefined && !own(ctx.bindings, value.binding)) {
+      out.add(at, 'unknownBinding', { name: String(value.binding) });
+    }
+    if (value.controllers !== undefined && !own(ctx.bindings, value.controllers)) {
+      out.add(at, 'unknownBinding', { name: String(value.controllers) });
+    }
+  }
+
+  /**
+   * Checks a map point field (left, top and page expressions).
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkPointField(spec, value, at, ctx) {
+    const { out } = ctx;
+    if (!isRecord(value)) {
+      out.add(at, 'notObject');
+      return;
+    }
+    checkKeys(value, ['left', 'top', 'page'], at, out);
+    for (const key of ['left', 'top', 'page']) {
+      if (value[key] === undefined) {
+        out.add(at, 'missingField', { field: key });
+      } else {
+        validateField({ kind: 'expr' }, value[key], `${at}.${key}`, ctx);
+      }
+    }
+  }
+
+  /**
+   * Checks a map of expressions.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkExprMapField(spec, value, at, ctx) {
+    if (!isRecord(value)) {
+      ctx.out.add(at, 'notObject');
+      return;
+    }
+    for (const [key, expr] of Object.entries(value)) {
+      validateField({ kind: 'expr' }, expr, `${at}.${key}`, ctx);
+    }
+  }
+
+  /**
+   * Checks a nested block of steps.
+   *
+   * @param {object} spec Field spec.
+   * @param {*} value Value.
+   * @param {string} at Location.
+   * @param {object} ctx Validation context.
+   * @returns {void}
+   */
+  function checkStepsField(spec, value, at, ctx) {
+    validateBlock(value, at, ctx);
+  }
+
+  /** Field checks, keyed by field kind. */
+  const FIELD_CHECKS = {
+    expr: checkExprField,
+    template: checkTemplateField,
+    string: checkStringField,
+    id: checkIdField,
+    number: checkNumberField,
+    integer: checkIntegerField,
+    boolean: checkBooleanField,
+    enum: checkEnumField,
+    target: checkTargetField,
+    recipients: checkRecipientsField,
+    point: checkPointField,
+    exprMap: checkExprMapField,
+    steps: checkStepsField,
+  };
 
   /**
    * Validates a step target.
@@ -5283,7 +6512,7 @@ const TaskAutomationMod = (() => {
       ctx.out.add(at, 'badTarget');
       return;
     }
-    if ('binding' in target && !ctx.bindings[target.binding]) {
+    if ('binding' in target && !own(ctx.bindings, target.binding)) {
       ctx.out.add(at, 'unknownBinding', { name: String(target.binding) });
     }
     if (
@@ -5354,8 +6583,27 @@ const TaskAutomationMod = (() => {
       out.add(`${at}.type`, 'unknownAction', { type: String(step.type) });
       return;
     }
+    validateStepFields(step, fields, at, ctx);
+    if (step.retry !== undefined) {
+      validateRetry(step.retry, `${at}.retry`, out);
+    }
+    validateStepRules(step, at, ctx);
+  }
+
+  /**
+   * Validates the fields of a step against its field specs and reports
+   * unknown and missing fields.
+   *
+   * @param {object} step Step.
+   * @param {object} fields Field specs for the step type.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function validateStepFields(step, fields, at, ctx) {
+    const { out } = ctx;
     for (const [key, value] of Object.entries(step)) {
-      if (!fields[key]) {
+      if (!own(fields, key)) {
         out.add(`${at}.${key}`, 'unknownField', { field: key });
         continue;
       }
@@ -5368,10 +6616,6 @@ const TaskAutomationMod = (() => {
         out.add(at, 'missingField', { field: key });
       }
     }
-    if (step.retry !== undefined) {
-      validateRetry(step.retry, `${at}.retry`, out);
-    }
-    validateStepRules(step, at, ctx);
   }
 
   /**
@@ -5383,142 +6627,304 @@ const TaskAutomationMod = (() => {
    * @returns {void}
    */
   function validateStepRules(step, at, ctx) {
-    const { out, limits, def } = ctx;
-    switch (step.type) {
-      case 'wait': {
-        const hasDuration = step.durationMs !== undefined;
-        if (hasDuration === (step.until !== undefined)) {
-          out.add(at, 'waitKind');
-        }
-        if (typeof step.durationMs === 'number' && step.durationMs < limits.minWaitMs) {
-          out.add(`${at}.durationMs`, 'waitTooShort', { min: limits.minWaitMs });
-        }
-        break;
-      }
-      case 'awaitEvent':
-        if (!EVENT_TYPES.includes(step.event)) {
-          out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
-        }
-        validateFilter(step.filter, `${at}.filter`, AWAIT_ROOTS, out, limits);
-        if (step.timeoutMs > limits.awaitTimeoutMaxMs) {
-          out.add(`${at}.timeoutMs`, 'outOfRange', { min: 100, max: limits.awaitTimeoutMaxMs });
-        }
-        if (step.filter?.binding !== undefined && !ctx.bindings[step.filter.binding]) {
-          out.add(`${at}.filter.binding`, 'unknownBinding', { name: String(step.filter.binding) });
-        }
-        break;
-      case 'loop':
-        if (step.mode === 'count' && step.count === undefined) {
-          out.add(at, 'missingField', { field: 'count' });
-        }
-        if ((step.mode === 'while' || step.mode === 'until') && step.condition === undefined) {
-          out.add(at, 'missingField', { field: 'condition' });
-        }
-        if (
-          step.maxIterations !== undefined &&
-          step.maxIterations > limits.loopIterations &&
-          step.mode !== 'forever'
-        ) {
-          out.add(`${at}.maxIterations`, 'outOfRange', { min: 1, max: limits.loopIterations });
-        }
-        if (
-          typeof step.count === 'number' &&
-          (!Number.isInteger(step.count) || step.count < 0 || step.count > limits.loopIterations)
-        ) {
-          out.add(`${at}.count`, 'outOfRange', { min: 0, max: limits.loopIterations });
-        }
-        if (step.mode === 'forever') {
-          if (def.policy?.allowForever !== true) {
-            out.add(at, 'foreverNotAllowed');
-          }
-          if (Array.isArray(step.steps) && !blockAlwaysSuspends(step.steps)) {
-            out.add(at, 'foreverNoWait');
-          }
-        }
-        break;
-      case 'parallel': {
-        if (!Array.isArray(step.branches) || step.branches.length < 2) {
-          out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
-          break;
-        }
-        if (step.branches.length > limits.branchesPerRun) {
-          out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
-        }
-        const ids = new Set();
-        step.branches.forEach((branch, i) => {
-          const bat = `${at}.branches.${i}`;
-          if (!isRecord(branch)) {
-            out.add(bat, 'notObject');
-            return;
-          }
-          checkKeys(branch, ['id', 'steps'], bat, out);
-          if (!ID_PATTERN.test(String(branch.id ?? '')) || ids.has(branch.id)) {
-            out.add(`${bat}.id`, 'badId', { id: String(branch.id) });
-          }
-          ids.add(branch.id);
-          validateBlock(branch.steps, `${bat}.steps`, ctx);
-        });
-        if (step.merge !== undefined) {
-          if (!Array.isArray(step.merge)) {
-            out.add(`${at}.merge`, 'notArray');
-          } else {
-            for (const [i, rule] of step.merge.entries()) {
-              if (
-                !isRecord(rule) ||
-                !ID_PATTERN.test(String(rule.name ?? '')) ||
-                !['sum', 'min', 'max', 'first', 'last', 'count', 'all', 'any'].includes(
-                  rule.reducer
-                )
-              ) {
-                out.add(`${at}.merge.${i}`, 'badMerge');
-              }
-            }
-          }
-        }
-        break;
-      }
-      case 'call':
-      case 'task.start':
-        ctx.calls.add(step.definition);
-        if (step.bindings !== undefined && !isRecord(step.bindings)) {
-          out.add(`${at}.bindings`, 'notObject');
-        }
-        break;
-      case 'token.set':
-        if (isRecord(step.set)) {
-          for (const key of Object.keys(step.set)) {
-            if (!(key in TOKEN_WRITE_PROPERTIES)) {
-              out.add(`${at}.set.${key}`, 'badProperty', { property: key });
-            }
-          }
-        }
-        break;
-      case 'token.get':
-        if (!TOKEN_READ_PROPERTIES.includes(step.property)) {
-          out.add(`${at}.property`, 'badProperty', { property: String(step.property) });
-        }
-        break;
-      case 'integration.command':
-        if (typeof step.command === 'string' && !/^![A-Za-z0-9_-]+/.test(step.command)) {
-          out.add(`${at}.command`, 'badCommand');
-        }
-        if (typeof step.command === 'string' && /[\r\n]/.test(step.command)) {
-          out.add(`${at}.command`, 'badCommand');
-        }
-        break;
+    if (Object.hasOwn(STEP_RULES, step.type)) {
+      STEP_RULES[step.type](step, at, ctx);
     }
+    checkPlayerRules(step, at, ctx);
+  }
+
+  /**
+   * Checks a wait step: exactly one of duration or time, and a minimum duration.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkWaitStep(step, at, ctx) {
+    const { out, limits } = ctx;
+    const hasDuration = step.durationMs !== undefined;
+    if (hasDuration === (step.until !== undefined)) {
+      out.add(at, 'waitKind');
+    }
+    if (typeof step.durationMs === 'number' && step.durationMs < limits.minWaitMs) {
+      out.add(`${at}.durationMs`, 'waitTooShort', { min: limits.minWaitMs });
+    }
+  }
+
+  /**
+   * Checks an awaitEvent step.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkAwaitEventStep(step, at, ctx) {
+    const { out, limits } = ctx;
+    if (!EVENT_TYPES.includes(step.event)) {
+      out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
+    }
+    validateFilter(step.filter, `${at}.filter`, AWAIT_ROOTS, out, limits);
+    if (step.timeoutMs > limits.awaitTimeoutMaxMs) {
+      out.add(`${at}.timeoutMs`, 'outOfRange', { min: 100, max: limits.awaitTimeoutMaxMs });
+    }
+    if (step.filter?.binding !== undefined && !own(ctx.bindings, step.filter.binding)) {
+      out.add(`${at}.filter.binding`, 'unknownBinding', { name: String(step.filter.binding) });
+    }
+  }
+
+  /**
+   * Checks a loop step.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkLoopStep(step, at, ctx) {
+    const { out } = ctx;
+    if (step.mode === 'count' && step.count === undefined) {
+      out.add(at, 'missingField', { field: 'count' });
+    }
+    if ((step.mode === 'while' || step.mode === 'until') && step.condition === undefined) {
+      out.add(at, 'missingField', { field: 'condition' });
+    }
+    checkLoopBounds(step, at, ctx);
+    if (step.mode === 'forever') {
+      checkForeverLoop(step, at, ctx);
+    }
+  }
+
+  /**
+   * Checks the iteration limits of a loop step.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkLoopBounds(step, at, ctx) {
+    const { out, limits } = ctx;
+    if (
+      step.maxIterations !== undefined &&
+      step.maxIterations > limits.loopIterations &&
+      step.mode !== 'forever'
+    ) {
+      out.add(`${at}.maxIterations`, 'outOfRange', { min: 1, max: limits.loopIterations });
+    }
+    if (
+      typeof step.count === 'number' &&
+      (!Number.isInteger(step.count) || step.count < 0 || step.count > limits.loopIterations)
+    ) {
+      out.add(`${at}.count`, 'outOfRange', { min: 0, max: limits.loopIterations });
+    }
+  }
+
+  /**
+   * Checks a forever loop: the policy must allow it and every pass must suspend.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkForeverLoop(step, at, ctx) {
+    const { out, def } = ctx;
+    if (def.policy?.allowForever !== true) {
+      out.add(at, 'foreverNotAllowed');
+    }
+    if (Array.isArray(step.steps) && !blockAlwaysSuspends(step.steps)) {
+      out.add(at, 'foreverNoWait');
+    }
+  }
+
+  /**
+   * Checks a parallel step: branch count, branches and merge rules.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkParallelStep(step, at, ctx) {
+    const { out, limits } = ctx;
+    if (!Array.isArray(step.branches) || step.branches.length < 2) {
+      out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
+      return;
+    }
+    if (step.branches.length > limits.branchesPerRun) {
+      out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
+    }
+    const ids = new Set();
+    step.branches.forEach((branch, i) => validateBranch(branch, `${at}.branches.${i}`, ids, ctx));
+    if (step.merge !== undefined) {
+      validateMerge(step.merge, `${at}.merge`, out);
+    }
+  }
+
+  /**
+   * Validates one branch of a parallel step.
+   *
+   * @param {*} branch Branch.
+   * @param {string} bat Location of the branch.
+   * @param {Set<string>} ids Branch IDs seen so far.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function validateBranch(branch, bat, ids, ctx) {
+    const { out } = ctx;
+    if (!isRecord(branch)) {
+      out.add(bat, 'notObject');
+      return;
+    }
+    checkKeys(branch, ['id', 'steps'], bat, out);
+    if (!ID_PATTERN.test(String(branch.id ?? '')) || ids.has(branch.id)) {
+      out.add(`${bat}.id`, 'badId', { id: String(branch.id) });
+    }
+    ids.add(branch.id);
+    validateBlock(branch.steps, `${bat}.steps`, ctx);
+  }
+
+  /**
+   * Tells whether an optional field is missing or a list of strings.
+   *
+   * @param {*} value Field value.
+   * @returns {boolean} True when it is missing or a list of strings.
+   */
+  function isOptionalList(value) {
+    return (
+      value === undefined || (Array.isArray(value) && value.every((x) => typeof x === 'string'))
+    );
+  }
+
+  /**
+   * Validates the merge rules of a parallel step.
+   *
+   * @param {*} merge Merge rules.
+   * @param {string} at Location of the merge rules.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function validateMerge(merge, at, out) {
+    if (!Array.isArray(merge)) {
+      out.add(at, 'notArray');
+      return;
+    }
+    for (const [i, rule] of merge.entries()) {
+      if (
+        !isRecord(rule) ||
+        !ID_PATTERN.test(String(rule.name ?? '')) ||
+        !MERGE_REDUCERS.has(rule.reducer) ||
+        !isOptionalList(rule.from) ||
+        (rule.var !== undefined && typeof rule.var !== 'string')
+      ) {
+        out.add(`${at}.${i}`, 'badMerge');
+      }
+    }
+  }
+
+  /**
+   * Checks a call or task.start step and records the called definition.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkCallStep(step, at, ctx) {
+    ctx.calls.add(step.definition);
+    if (step.bindings !== undefined && !isRecord(step.bindings)) {
+      ctx.out.add(`${at}.bindings`, 'notObject');
+    }
+  }
+
+  /**
+   * Checks that a token.set step writes only writable properties.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkTokenSetStep(step, at, ctx) {
+    if (!isRecord(step.set)) {
+      return;
+    }
+    for (const key of Object.keys(step.set)) {
+      if (!Object.hasOwn(TOKEN_WRITE_PROPERTIES, key)) {
+        ctx.out.add(`${at}.set.${key}`, 'badProperty', { property: key });
+      }
+    }
+  }
+
+  /**
+   * Checks that a token.get step reads a readable property.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkTokenGetStep(step, at, ctx) {
+    if (!TOKEN_READ_PROPERTIES.includes(step.property)) {
+      ctx.out.add(`${at}.property`, 'badProperty', { property: String(step.property) });
+    }
+  }
+
+  /**
+   * Checks that an integration.command step sends one Mod command line.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkCommandStep(step, at, ctx) {
+    if (typeof step.command === 'string' && !/^![A-Za-z0-9_-]+/.test(step.command)) {
+      ctx.out.add(`${at}.command`, 'badCommand');
+    }
+    if (typeof step.command === 'string' && /[\r\n]/.test(step.command)) {
+      ctx.out.add(`${at}.command`, 'badCommand');
+    }
+  }
+
+  /** Type-specific step checks, keyed by step type. */
+  const STEP_RULES = {
+    wait: checkWaitStep,
+    awaitEvent: checkAwaitEventStep,
+    loop: checkLoopStep,
+    parallel: checkParallelStep,
+    call: checkCallStep,
+    'task.start': checkCallStep,
+    'token.set': checkTokenSetStep,
+    'token.get': checkTokenGetStep,
+    'integration.command': checkCommandStep,
+  };
+
+  /**
+   * Checks that a step is allowed when players may start the task.
+   *
+   * @param {object} step Step.
+   * @param {string} at Location.
+   * @param {object} ctx Context.
+   * @returns {void}
+   */
+  function checkPlayerRules(step, at, ctx) {
+    const { out, def } = ctx;
     if (STEP_SPECS[step.type]?.gmOnly && def.access?.mode === 'players') {
       out.add(at, 'gmOnlyAction', { type: step.type });
     }
-    if (def.access?.mode === 'players') {
-      const allowed = def.access.capabilities?.actions;
-      const spec = STEP_SPECS[step.type];
-      if (
-        !spec.flow &&
-        (!spec.playerSafe || (Array.isArray(allowed) && !allowed.includes(step.type)))
-      ) {
-        out.add(at, 'notPlayerCapability', { type: step.type });
-      }
+    if (def.access?.mode !== 'players') {
+      return;
+    }
+    const allowed = def.access.capabilities?.actions;
+    const spec = STEP_SPECS[step.type];
+    if (
+      !spec.flow &&
+      (!spec.playerSafe || (Array.isArray(allowed) && !allowed.includes(step.type)))
+    ) {
+      out.add(at, 'notPlayerCapability', { type: step.type });
     }
   }
 
@@ -5579,6 +6985,40 @@ const TaskAutomationMod = (() => {
       return { ok: false, errors: out.errors, calls: [] };
     }
     checkKeys(def, TOP_FIELDS, '$', out);
+    validateHeader(def, out, limits);
+    validateParameters(def.parameters, out);
+    validateBindings(def.bindings, def.parameters, out, limits);
+    validateAccess(def.access, out);
+    validateTriggers(def.triggers, out, limits);
+    validatePolicy(def.policy, out);
+    const ctx = {
+      out,
+      limits,
+      def,
+      bindings: isRecord(def.bindings) ? def.bindings : {},
+      stepIds: new Set(),
+      calls: new Set(),
+      depth: 0,
+      count: 0,
+    };
+    if (!Array.isArray(def.steps) || def.steps.length === 0) {
+      out.add('steps', 'noSteps');
+    } else {
+      validateBlock(def.steps, 'steps', ctx);
+    }
+    checkUnattendedStarts(def, ctx.bindings, out);
+    return { ok: out.errors.length === 0, errors: out.errors, calls: [...ctx.calls] };
+  }
+
+  /**
+   * Validates the scalar top-level fields of a definition.
+   *
+   * @param {object} def Definition.
+   * @param {object} out Collector.
+   * @param {object} limits Limits.
+   * @returns {void}
+   */
+  function validateHeader(def, out, limits) {
     if (def.schemaVersion !== DEFINITION_SCHEMA_VERSION) {
       out.add('schemaVersion', 'schemaVersion', { version: DEFINITION_SCHEMA_VERSION });
     }
@@ -5600,44 +7040,35 @@ const TaskAutomationMod = (() => {
     if (def.enabled !== undefined && typeof def.enabled !== 'boolean') {
       out.add('enabled', 'notBoolean');
     }
-    validateParameters(def.parameters, out);
-    validateBindings(def.bindings, def.parameters, out, limits);
-    validateAccess(def.access, out);
-    validateTriggers(def.triggers, out, limits);
-    validatePolicy(def.policy, out);
-    const ctx = {
-      out,
-      limits,
-      def,
-      bindings: isRecord(def.bindings) ? def.bindings : {},
-      stepIds: new Set(),
-      calls: new Set(),
-      depth: 0,
-      count: 0,
-    };
-    if (!Array.isArray(def.steps) || def.steps.length === 0) {
-      out.add('steps', 'noSteps');
-    } else {
-      validateBlock(def.steps, 'steps', ctx);
-    }
+  }
+
+  /**
+   * Checks the rules for starts that no person makes: they must act as the GM
+   * service, and selected-token bindings need an alternate.
+   *
+   * @param {object} def Definition.
+   * @param {object} bindings Binding declarations.
+   * @param {object} out Collector.
+   * @returns {void}
+   */
+  function checkUnattendedStarts(def, bindings, out) {
     // Unattended starts act for the GM, never as a former initiator (plan §10).
     const unattendedTypes = new Set([...TIME_TRIGGER_TYPES, 'event', 'chat']);
+    // Anything that is not a list of objects is already reported by validateTriggers.
+    const triggers = Array.isArray(def.triggers) ? def.triggers.filter(isRecord) : [];
     if (
-      (def.triggers || []).some((tr) => isRecord(tr) && unattendedTypes.has(tr.type)) &&
+      triggers.some((tr) => unattendedTypes.has(tr.type)) &&
       def.access?.authority !== 'gmService'
     ) {
       out.add('access.authority', 'unattendedNeedsService');
     }
     // Selection is only available on a person's command: other starts need an alternate.
-    const unattended = (def.triggers || []).some(
-      (tr) => isRecord(tr) && tr.type !== 'manual' && tr.type !== 'signal'
-    );
-    for (const [name, spec] of Object.entries(ctx.bindings)) {
+    const unattended = triggers.some((tr) => tr.type !== 'manual' && tr.type !== 'signal');
+    for (const [name, spec] of Object.entries(bindings)) {
       if (isRecord(spec) && spec.from === 'selected' && unattended && !spec.alternate) {
         out.add(`bindings.${name}`, 'selectionUnattended');
       }
     }
-    return { ok: out.errors.length === 0, errors: out.errors, calls: [...ctx.calls] };
   }
 
   /**
@@ -5757,7 +7188,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Record.
    */
   function getRecord(id) {
-    return getState().definitions[id] || null;
+    return own(getState().definitions, id) || null;
   }
 
   /**
@@ -5933,24 +7364,7 @@ const TaskAutomationMod = (() => {
           warnings.push({ path: 'steps', code: 'lateBoundDefinition', vars: { id: target } });
         }
       }
-      const recursion = body.policy?.recursion;
-      if (!recursion?.allow) {
-        const callsOf = (id) => (id === body.id ? result.calls : callsInSnapshot(getSnapshot(id)));
-        const cycle = findCallCycle(body.id, callsOf);
-        if (cycle) {
-          errors.push({ path: 'steps', code: 'callCycle', vars: { cycle: cycle.join(' → ') } });
-        }
-      } else if (
-        !Number.isInteger(recursion.maxDepth) ||
-        recursion.maxDepth < 1 ||
-        recursion.maxDepth > getLimits().nestingDepth
-      ) {
-        errors.push({
-          path: 'policy.recursion.maxDepth',
-          code: 'outOfRange',
-          vars: { min: 1, max: getLimits().nestingDepth },
-        });
-      }
+      checkRecursion(body, result.calls, errors);
       for (const adapter of adaptersUsed(body)) {
         if (!maybeCall('adapterKnown', adapter)) {
           warnings.push({ path: 'steps', code: 'adapterUnknown', vars: { adapter } });
@@ -5958,6 +7372,36 @@ const TaskAutomationMod = (() => {
       }
     }
     return { ok: errors.length === 0, errors, warnings };
+  }
+
+  /**
+   * Checks the recursion policy: without `allow`, the definition must not
+   * call itself through any chain; with it, `maxDepth` must be in range.
+   *
+   * @param {object} body Definition body.
+   * @param {string[]} calls IDs the body calls or starts.
+   * @param {object[]} errors Errors (appended to).
+   * @returns {void}
+   */
+  function checkRecursion(body, calls, errors) {
+    const recursion = body.policy?.recursion;
+    if (!recursion?.allow) {
+      const callsOf = (id) => (id === body.id ? calls : callsInSnapshot(getSnapshot(id)));
+      const cycle = findCallCycle(body.id, callsOf);
+      if (cycle) {
+        errors.push({ path: 'steps', code: 'callCycle', vars: { cycle: cycle.join(' → ') } });
+      }
+    } else if (
+      !Number.isInteger(recursion.maxDepth) ||
+      recursion.maxDepth < 1 ||
+      recursion.maxDepth > getLimits().nestingDepth
+    ) {
+      errors.push({
+        path: 'policy.recursion.maxDepth',
+        code: 'outOfRange',
+        vars: { min: 1, max: getLimits().nestingDepth },
+      });
+    }
   }
 
   /**
@@ -6143,7 +7587,7 @@ const TaskAutomationMod = (() => {
         revs.add(inst.definitionRevision);
       }
     }
-    for (const entry of s.queues[id] || []) {
+    for (const entry of own(s.queues, id) || []) {
       revs.add(entry.revision);
     }
     return revs;
@@ -6181,7 +7625,7 @@ const TaskAutomationMod = (() => {
     const runs = Object.values(s.instances).filter(
       (i) => i.definitionId === id && ACTIVE_STATUSES.has(i.status)
     ).length;
-    const queued = (s.queues[id] || []).length;
+    const queued = (own(s.queues, id) || []).length;
     const schedules = Object.values(s.schedules).filter(
       (sc) => sc.definitionId === id && !sc.ended
     ).length;
@@ -6250,7 +7694,7 @@ const TaskAutomationMod = (() => {
       }
     }
     delete s.definitions[id];
-    for (const key of [...compiledCache.keys()]) {
+    for (const key of compiledCache.keys()) {
       if (key.startsWith(`${id}@`)) {
         compiledCache.delete(key);
       }
@@ -6343,7 +7787,9 @@ const TaskAutomationMod = (() => {
         search(step.steps);
         search(step.then);
         search(step.else);
-        (step.branches || []).forEach((b) => search(b?.steps));
+        if (Array.isArray(step.branches)) {
+          step.branches.forEach((b) => search(b?.steps));
+        }
       });
     };
     search(steps);
@@ -6369,7 +7815,9 @@ const TaskAutomationMod = (() => {
     }
     const step = location.list[location.index];
     if (kind === 'branch') {
-      return (step.branches || []).find((b) => b.id === branchId)?.steps || null;
+      const branches = Array.isArray(step.branches) ? step.branches : [];
+      const steps = branches.find((b) => b?.id === branchId)?.steps;
+      return Array.isArray(steps) ? steps : null;
     }
     if (!['steps', 'then', 'else'].includes(kind)) {
       return null;
@@ -6683,15 +8131,37 @@ const TaskAutomationMod = (() => {
     const out = {};
     const get = typeof obj?.get === 'function' ? (k) => obj.get(k) : (k) => obj?.[k];
     for (const prop of READABLE[type] || []) {
-      let value = get(PROPERTY_ALIASES[prop] || prop);
-      if (value === undefined && PROPERTY_ALIASES[prop]) {
-        value = get(prop);
-      }
+      const value = readAliased(get, prop);
       if (value !== undefined && value !== null && typeof value !== 'object') {
-        out[prop] = typeof value === 'string' && value.length > 500 ? value.slice(0, 500) : value;
+        out[prop] = clipSnapshotValue(value);
       }
     }
     return out;
+  }
+
+  /**
+   * Reads a property under its Roll20 alias, falling back to the plain name.
+   *
+   * @param {(key: string) => *} get Property reader.
+   * @param {string} prop Property name.
+   * @returns {*} Value.
+   */
+  function readAliased(get, prop) {
+    const value = get(PROPERTY_ALIASES[prop] || prop);
+    if (value === undefined && PROPERTY_ALIASES[prop]) {
+      return get(prop);
+    }
+    return value;
+  }
+
+  /**
+   * Shortens long strings for a snapshot.
+   *
+   * @param {*} value Scalar value.
+   * @returns {*} Value, with strings cut to 500 characters.
+   */
+  function clipSnapshotValue(value) {
+    return typeof value === 'string' && value.length > 500 ? value.slice(0, 500) : value;
   }
 
   /**
@@ -6819,75 +8289,135 @@ const TaskAutomationMod = (() => {
     const bindings = {};
     const errors = [];
     for (const [name, spec] of Object.entries(def.bindings || {})) {
-      let from = spec.from;
-      let ids = [];
-      const explicit = sources.explicit?.[name];
-      if (explicit !== undefined && explicit !== 'selected') {
-        ids = explicit;
-        from = 'explicit';
-      } else if (from === 'selected' && (sources.unattended || !sources.selected)) {
-        if (!spec.alternate) {
-          errors.push({ binding: name, code: 'selectionUnavailable' });
-          continue;
-        }
-        from = spec.alternate.from;
-        if (from === 'ids') {
-          ids = spec.alternate.ids || [];
-        }
+      const source = pickBindingSource(name, spec, sources);
+      if (!source) {
+        errors.push({ binding: name, code: 'selectionUnavailable' });
+        continue;
       }
-      switch (from) {
-        case 'selected':
-          ids = sources.selected || [];
-          break;
-        case 'ids':
-          ids = ids.length ? ids : spec.ids || [];
-          break;
-        case 'event':
-          ids = sources.eventObjectId ? [sources.eventObjectId] : [];
-          break;
-        case 'param': {
-          const value = sources.params?.[spec.param];
-          ids = typeof value === 'string' && value ? [value] : [];
-          break;
-        }
-        case 'query':
-          // Snapshot at start unless the definition asks for per-step evaluation.
-          ids = spec.query.evaluate === 'step' ? [] : runQuery(spec.query, spec.objectType);
-          break;
-      }
-      const unique = [...new Set(ids.filter((id) => typeof id === 'string' && id))];
-      const valid = [];
-      for (const id of unique) {
-        const obj = getTarget(spec.objectType, id);
-        if (!obj && spec.objectType === 'character' && getTarget('graphic', id)) {
-          // A selected token stands for the character it represents.
-          const character = characterOf(getTarget('graphic', id), 'graphic');
-          if (character) {
-            valid.push(character.id);
-            continue;
-          }
-        }
-        if (!obj) {
-          errors.push({ binding: name, code: 'targetMissing', id });
-          continue;
-        }
-        valid.push(id);
-      }
+      const ids = bindingIds(source.from, source.ids, spec, sources);
+      const valid = validTargets(name, spec, ids, errors);
       const max = spec.max ?? 20;
       if (valid.length > max) {
         errors.push({ binding: name, code: 'tooManyTargets', max });
         continue;
       }
-      const min =
-        spec.min ??
-        (from === 'none' || spec.from === 'none' || spec.query?.evaluate === 'step' ? 0 : 1);
-      if (valid.length < min) {
+      if (valid.length < minTargets(spec, source.from)) {
         errors.push({ binding: name, code: 'noTargets' });
         continue;
       }
       bindings[name] = [...new Set(valid)];
     }
     return errors.length ? { ok: false, errors } : { ok: true, bindings };
+  }
+
+  /**
+   * Chooses where a binding's targets come from: explicit IDs, the declared
+   * source, or the alternate when a selection is not available.
+   *
+   * @param {string} name Binding name.
+   * @param {object} spec Binding spec.
+   * @param {object} sources Where values come from.
+   * @returns {{from: string, ids: *}|null} Source and any IDs it already fixes,
+   *   or null when a selection is needed but unavailable.
+   */
+  function pickBindingSource(name, spec, sources) {
+    const explicit = own(sources.explicit, name);
+    if (explicit !== undefined && explicit !== 'selected') {
+      return { from: 'explicit', ids: explicit };
+    }
+    if (spec.from === 'selected' && (sources.unattended || !sources.selected)) {
+      if (!spec.alternate) {
+        return null;
+      }
+      const from = spec.alternate.from;
+      return { from, ids: from === 'ids' ? spec.alternate.ids || [] : [] };
+    }
+    return { from: spec.from, ids: [] };
+  }
+
+  /**
+   * Returns the candidate IDs for a binding source.
+   *
+   * @param {string} from Source.
+   * @param {*} ids IDs already fixed by the source.
+   * @param {object} spec Binding spec.
+   * @param {object} sources Where values come from.
+   * @returns {*} Candidate IDs.
+   */
+  function bindingIds(from, ids, spec, sources) {
+    switch (from) {
+      case 'selected':
+        return sources.selected || [];
+      case 'ids':
+        return ids.length ? ids : spec.ids || [];
+      case 'event':
+        return sources.eventObjectId ? [sources.eventObjectId] : [];
+      case 'param': {
+        const value = own(sources.params, spec.param);
+        return typeof value === 'string' && value ? [value] : [];
+      }
+      case 'query':
+        // Snapshot at start unless the definition asks for per-step evaluation.
+        return spec.query.evaluate === 'step' ? [] : runQuery(spec.query, spec.objectType);
+      default:
+        return ids;
+    }
+  }
+
+  /**
+   * Checks candidate IDs against the game, recording missing targets.
+   *
+   * @param {string} name Binding name.
+   * @param {object} spec Binding spec.
+   * @param {*[]} ids Candidate IDs.
+   * @param {object[]} errors Error list to add to.
+   * @returns {string[]} Valid IDs.
+   */
+  function validTargets(name, spec, ids, errors) {
+    const unique = [...new Set(ids.filter((id) => typeof id === 'string' && id))];
+    const valid = [];
+    for (const id of unique) {
+      const resolved = resolveTargetId(spec.objectType, id);
+      if (resolved === null) {
+        errors.push({ binding: name, code: 'targetMissing', id });
+      } else {
+        valid.push(resolved);
+      }
+    }
+    return valid;
+  }
+
+  /**
+   * Resolves one candidate ID. A selected token stands for the character it
+   * represents when the binding wants characters.
+   *
+   * @param {string} objectType Object type.
+   * @param {string} id Candidate ID.
+   * @returns {string|null} Target ID, or null when missing.
+   */
+  function resolveTargetId(objectType, id) {
+    const obj = getTarget(objectType, id);
+    if (!obj && objectType === 'character' && getTarget('graphic', id)) {
+      const character = characterOf(getTarget('graphic', id), 'graphic');
+      if (character) {
+        return character.id;
+      }
+    }
+    return obj ? id : null;
+  }
+
+  /**
+   * Returns the fewest targets a binding needs.
+   *
+   * @param {object} spec Binding spec.
+   * @param {string} from Source actually used.
+   * @returns {number} Minimum.
+   */
+  function minTargets(spec, from) {
+    if (spec.min !== undefined && spec.min !== null) {
+      return spec.min;
+    }
+    return from === 'none' || spec.from === 'none' || spec.query?.evaluate === 'step' ? 0 : 1;
   }
 
   /**
@@ -6930,9 +8460,11 @@ const TaskAutomationMod = (() => {
       if (!alt) {
         return null;
       }
-      return `${alt[1]}thumb${alt[2]}${alt[3] || `?${Date.now()}`}`;
+      const altQuery = alt[3] || `?${Date.now()}`;
+      return `${alt[1]}thumb${alt[2]}${altQuery}`;
     }
-    return `${match[1]}thumb${match[2]}${match[3] || `?${Date.now()}`}`;
+    const query = match[3] || `?${Date.now()}`;
+    return `${match[1]}thumb${match[2]}${query}`;
   }
 
   /**
@@ -6957,12 +8489,24 @@ const TaskAutomationMod = (() => {
     if (!found) {
       return id;
     }
-    const name = toText(
-      found.obj.get(
-        found.type === 'player' ? 'displayname' : found.type === 'jukeboxtrack' ? 'title' : 'name'
-      )
-    );
+    const name = toText(found.obj.get(labelProperty(found.type)));
     return name || id;
+  }
+
+  /**
+   * Returns the property that holds an object's display label.
+   *
+   * @param {string} type Object type.
+   * @returns {string} Property name.
+   */
+  function labelProperty(type) {
+    if (type === 'player') {
+      return 'displayname';
+    }
+    if (type === 'jukeboxtrack') {
+      return 'title';
+    }
+    return 'name';
   }
 
   /**
@@ -6985,7 +8529,7 @@ const TaskAutomationMod = (() => {
     }
     for (const key of ['binding', 'controllers']) {
       if (to[key]) {
-        for (const id of inst.bindings?.[to[key]] || []) {
+        for (const id of own(inst.bindings, to[key]) || []) {
           const found = findAnyTarget(id);
           if (found?.type === 'player') {
             result.players.push(id);
@@ -7103,6 +8647,74 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Builds the "bad value" validation error for a token property.
+   *
+   * @param {string} prop Property.
+   * @returns {Error} Task error.
+   */
+  function badTokenValue(prop) {
+    return taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
+  }
+
+  /**
+   * Value checks per token property kind. Each returns the converted value
+   * or throws a validation error.
+   *
+   * @type {Record<string, (value: *, prop: string) => *>}
+   */
+  const TOKEN_VALUE_CONVERTERS = {
+    /** Strict number. @param {*} value Value. @param {string} prop Property. @returns {number} Number. */
+    number(value, prop) {
+      const n = parseStrictNumber(value);
+      if (n === null) {
+        throw taskError(ERROR_CODES.VALIDATION, 'notNumber', { field: prop });
+      }
+      return n;
+    },
+    /** Finite number or short string. @param {*} value Value. @param {string} prop Property. @returns {*} Value. */
+    bar(value, prop) {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        return value;
+      }
+      if (typeof value === 'string' && value.length <= 100) {
+        return value;
+      }
+      throw badTokenValue(prop);
+    },
+    /** Known layer. @param {*} value Value. @param {string} prop Property. @returns {string} Layer. */
+    layer(value, prop) {
+      if (!LAYERS.includes(value)) {
+        throw badTokenValue(prop);
+      }
+      return value;
+    },
+    /** Hex colour or transparent. @param {*} value Value. @param {string} prop Property. @returns {string} Colour. */
+    color(value, prop) {
+      if (
+        typeof value === 'string' &&
+        (/^#[0-9a-fA-F]{6}$/.test(value) || value === 'transparent')
+      ) {
+        return value;
+      }
+      throw badTokenValue(prop);
+    },
+    /** Boolean. @param {*} value Value. @param {string} prop Property. @returns {boolean} Flag. */
+    boolean(value, prop) {
+      if (typeof value !== 'boolean') {
+        throw badTokenValue(prop);
+      }
+      return value;
+    },
+    /** Short string. @param {*} value Value. @param {string} prop Property. @returns {string} Text. */
+    string(value, prop) {
+      if (typeof value !== 'string' || value.length > 200) {
+        throw badTokenValue(prop);
+      }
+      return value;
+    },
+  };
+
+  /**
    * Converts a value for a token property.
    *
    * @param {string} prop Property.
@@ -7115,48 +8727,13 @@ const TaskAutomationMod = (() => {
     if (TOKEN_GM_PROPERTIES.has(prop) && !hasGmAuthority$1(inst)) {
       throw taskError(ERROR_CODES.UNAUTHORIZED, 'gmProperty', { property: prop });
     }
-    switch (kind) {
-      case 'number': {
-        const n = parseStrictNumber(value);
-        if (n === null) {
-          throw taskError(ERROR_CODES.VALIDATION, 'notNumber', { field: prop });
-        }
-        return n;
-      }
-      case 'bar':
-        if (typeof value === 'number' && Number.isFinite(value)) {
-          return value;
-        }
-        if (typeof value === 'string' && value.length <= 100) {
-          return value;
-        }
-        throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-      case 'layer':
-        if (!LAYERS.includes(value)) {
-          throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-        }
-        return value;
-      case 'color':
-        if (
-          typeof value === 'string' &&
-          (/^#[0-9a-fA-F]{6}$/.test(value) || value === 'transparent')
-        ) {
-          return value;
-        }
-        throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-      case 'boolean':
-        if (typeof value !== 'boolean') {
-          throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-        }
-        return value;
-      case 'string':
-        if (typeof value !== 'string' || value.length > 200) {
-          throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-        }
-        return value;
-      default:
-        throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
+    const convert = Object.hasOwn(TOKEN_VALUE_CONVERTERS, kind)
+      ? TOKEN_VALUE_CONVERTERS[kind]
+      : null;
+    if (!convert) {
+      throw badTokenValue(prop);
     }
+    return convert(value, prop);
   }
 
   /**
@@ -7654,7 +9231,7 @@ const TaskAutomationMod = (() => {
           { transient: false }
         );
       }
-      const action = adapter.actions[step.action];
+      const action = own(adapter.actions, step.action);
       if (!action) {
         throw taskError(
           ERROR_CODES.UNAVAILABLE,
@@ -7845,7 +9422,7 @@ const TaskAutomationMod = (() => {
    */
   function consumeConfirmation(token, playerId) {
     const s = getState();
-    const entry = s.confirmations[token];
+    const entry = own(s.confirmations, token);
     if (!entry) {
       return { ok: false, reason: 'confirmationUnknown' };
     }
@@ -7883,6 +9460,9 @@ const TaskAutomationMod = (() => {
   const RETAIN_TERMINAL = 20;
   const JOURNAL_LIMIT = 60;
 
+  // Step outcomes that end the current run of a branch.
+  const STOP_OUTCOMES = new Set(['suspend', 'stop']);
+
   // ---------------------------------------------------------------------------
   // Lookups
   // ---------------------------------------------------------------------------
@@ -7894,7 +9474,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Instance.
    */
   function getInstance(id) {
-    return getState().instances[id] || null;
+    return own(getState().instances, id) || null;
   }
 
   /**
@@ -7984,39 +9564,74 @@ const TaskAutomationMod = (() => {
     const decls = def.parameters || {};
     const params = {};
     for (const key of Object.keys(raw)) {
-      if (!decls[key]) {
+      if (!own(decls, key)) {
         return { ok: false, error: 'unknownParam', vars: { name: key } };
       }
     }
     for (const [name, spec] of Object.entries(decls)) {
-      let value = raw[name];
-      if (value === undefined) {
-        if (spec.default !== undefined) {
-          params[name] = spec.default;
-          continue;
-        }
-        if (spec.required) {
-          return { ok: false, error: 'paramRequired', vars: { name } };
-        }
-        continue;
+      const resolved = resolveParam(name, spec, raw[name]);
+      if (!resolved.ok) {
+        return resolved;
       }
-      if (spec.type === 'number' && typeof value === 'string') {
-        value = Number(value);
+      if (resolved.set) {
+        params[name] = resolved.value;
       }
-      if (spec.type === 'boolean' && typeof value === 'string') {
-        value = value === 'true' ? true : value === 'false' ? false : value;
-      }
-      const checked = checkParamValue(spec, value);
-      if (!checked.ok) {
-        return {
-          ok: false,
-          error: 'badParam',
-          vars: { name, ...checked.vars, reason: checked.error },
-        };
-      }
-      params[name] = checked.value;
     }
     return { ok: true, params };
+  }
+
+  /**
+   * Resolves one declared parameter from its raw value or its default.
+   *
+   * @param {string} name Parameter name.
+   * @param {object} spec Parameter declaration.
+   * @param {*} value Raw value, or undefined when not given.
+   * @returns {{ok: boolean, set?: boolean, value?: *, error?: string, vars?: object}} Result.
+   */
+  function resolveParam(name, spec, value) {
+    if (value === undefined) {
+      if (spec.default !== undefined) {
+        return { ok: true, set: true, value: spec.default };
+      }
+      if (spec.required) {
+        return { ok: false, error: 'paramRequired', vars: { name } };
+      }
+      return { ok: true, set: false };
+    }
+    const checked = checkParamValue(spec, coerceParamString(spec, value));
+    if (!checked.ok) {
+      return {
+        ok: false,
+        error: 'badParam',
+        vars: { name, ...checked.vars, reason: checked.error },
+      };
+    }
+    return { ok: true, set: true, value: checked.value };
+  }
+
+  /**
+   * Converts a string parameter value to the declared number or boolean type.
+   * Strings other than "true" and "false" stay as they are for booleans, and
+   * blank strings for numbers (`Number('')` would be 0), so both are refused.
+   *
+   * @param {object} spec Parameter declaration.
+   * @param {*} value Raw value.
+   * @returns {*} Converted value.
+   */
+  function coerceParamString(spec, value) {
+    if (typeof value !== 'string') {
+      return value;
+    }
+    if (spec.type === 'number') {
+      return value.trim() ? Number(value) : value;
+    }
+    if (spec.type === 'boolean' && value === 'true') {
+      return true;
+    }
+    if (spec.type === 'boolean' && value === 'false') {
+      return false;
+    }
+    return value;
   }
 
   /**
@@ -8038,82 +9653,153 @@ const TaskAutomationMod = (() => {
    * @returns {{ok: boolean, status: string, instance?: object, reason?: string, vars?: object}} Result.
    */
   function admitRun(defId, opts) {
-    const s = getState();
     const limits = getLimits();
     const record = getRecord(defId);
-    const reject = (reason, vars = {}) => {
-      count('rejected');
-      diag(`admission rejected ${defId}: ${reason}`);
-      return { ok: false, status: 'rejected', reason, vars };
-    };
-    if (runtime.disabled) {
-      return reject('disabled');
-    }
-    if (s.halted) {
-      return reject('halted');
-    }
-    if (!record || record.archived) {
-      return reject('definitionNotFound', { id: defId });
-    }
-    if (!record.enabled) {
-      return reject('definitionDisabled', { id: defId });
+    const refused = recordRejection(defId, record);
+    if (refused) {
+      return rejectAdmission(defId, ...refused);
     }
     const revision = opts.revision ?? record.current;
     const def = getSnapshot(defId, revision);
     if (!def) {
-      return reject('revisionMissing', { id: defId, revision });
+      return rejectAdmission(defId, 'revisionMissing', { id: defId, revision });
     }
+    const blocked =
+      lineageRejection(defId, def, opts, limits) || capacityRejection(defId, def, opts, limits);
+    if (blocked) {
+      return rejectAdmission(defId, ...blocked);
+    }
+    const limited = applyConcurrency(defId, def, opts);
+    if (limited) {
+      return limited;
+    }
+    const instance = createInstance(def, revision, opts);
+    return { ok: true, status: 'started', instance };
+  }
+
+  /**
+   * Counts and logs a refused admission.
+   *
+   * @param {string} defId Definition ID.
+   * @param {string} reason Reason key.
+   * @param {object} [vars] Message variables.
+   * @returns {{ok: false, status: 'rejected', reason: string, vars: object}} Result.
+   */
+  function rejectAdmission(defId, reason, vars = {}) {
+    count('rejected');
+    diag(`admission rejected ${defId}: ${reason}`);
+    return { ok: false, status: 'rejected', reason, vars };
+  }
+
+  /**
+   * Checks the Mod state and the definition record before admission.
+   *
+   * @param {string} defId Definition ID.
+   * @param {object|null} record Definition record.
+   * @returns {Array|null} [reason, vars] when refused, otherwise null.
+   */
+  function recordRejection(defId, record) {
+    if (runtime.disabled) {
+      return ['disabled'];
+    }
+    if (getState().halted) {
+      return ['halted'];
+    }
+    if (!record || record.archived) {
+      return ['definitionNotFound', { id: defId }];
+    }
+    if (!record.enabled) {
+      return ['definitionDisabled', { id: defId }];
+    }
+    return null;
+  }
+
+  /**
+   * Checks ancestry depth, recursion and descendant limits for a new run.
+   *
+   * @param {string} defId Definition ID.
+   * @param {object} def Definition snapshot.
+   * @param {object} opts Start options.
+   * @param {object} limits Limits.
+   * @returns {Array|null} [reason, vars] when refused, otherwise null.
+   */
+  function lineageRejection(defId, def, opts, limits) {
     const depth = opts.correlation?.depth ?? 0;
     if (depth > limits.ancestryDepth) {
-      return reject('ancestryLimit', { max: limits.ancestryDepth });
+      return ['ancestryLimit', { max: limits.ancestryDepth }];
     }
-    if (opts.parent) {
-      const parent = getInstance(opts.parent.runId);
-      const recursion = def.policy?.recursion;
-      if (
-        parent &&
-        parent.definitionId === defId &&
-        !(recursion?.allow && depth <= recursion.maxDepth)
-      ) {
-        return reject('recursionLimit', {});
-      }
-      if (parent && countDescendants(parent.correlation.rootId) >= limits.descendantsPerRun) {
-        return reject('descendantLimit', { max: limits.descendantsPerRun });
-      }
+    const parent = opts.parent ? getInstance(opts.parent.runId) : null;
+    if (!parent) {
+      return null;
     }
-    const active = Object.values(s.instances).filter((i) => ACTIVE_STATUSES.has(i.status)).length;
+    const recursion = def.policy?.recursion;
+    if (parent.definitionId === defId && !(recursion?.allow && depth <= recursion.maxDepth)) {
+      return ['recursionLimit', {}];
+    }
+    if (countDescendants(parent.correlation.rootId) >= limits.descendantsPerRun) {
+      return ['descendantLimit', { max: limits.descendantsPerRun }];
+    }
+    return null;
+  }
+
+  /**
+   * Checks the active-run limit, state size and circuit breaker.
+   *
+   * @param {string} defId Definition ID.
+   * @param {object} def Definition snapshot.
+   * @param {object} opts Start options.
+   * @param {object} limits Limits.
+   * @returns {Array|null} [reason, vars] when refused, otherwise null.
+   */
+  function capacityRejection(defId, def, opts, limits) {
+    const active = Object.values(getState().instances).filter((i) =>
+      ACTIVE_STATUSES.has(i.status)
+    ).length;
     if (active >= limits.activeInstances) {
-      return reject('tooManyRuns', { max: limits.activeInstances });
+      return ['tooManyRuns', { max: limits.activeInstances }];
     }
     if (stateNearlyFull(now())) {
-      return reject('stateFull', {});
+      return ['stateFull', {}];
     }
     if (!opts.fromQueue && !checkCircuit(defId, def)) {
-      return reject('circuitOpen', { id: defId });
+      return ['circuitOpen', { id: defId }];
     }
+    return null;
+  }
+
+  /**
+   * Applies the definition's concurrency policy when it already has the
+   * maximum number of runs.
+   *
+   * @param {string} defId Definition ID.
+   * @param {object} def Definition snapshot.
+   * @param {object} opts Start options.
+   * @returns {object|null} Admission result when the run must not start now, otherwise null.
+   */
+  function applyConcurrency(defId, def, opts) {
     const policy = def.policy || {};
     const mode = policy.concurrency || 'skipIfRunning';
     const running = activeRunsOf(defId);
     const max = policy.maxConcurrent ?? (mode === 'allow' ? 5 : 1);
-    if (running.length >= max && !opts.parent) {
-      if (mode === 'skipIfRunning') {
-        count('suppressed');
-        return { ok: false, status: 'skipped', reason: 'alreadyRunning', vars: { id: defId } };
-      }
-      if (mode === 'allow') {
-        return reject('concurrencyLimit', { max });
-      }
-      if (mode === 'queue') {
-        return enqueue(defId, def, opts);
-      }
-      if (mode === 'replace') {
-        for (const inst of running) {
-          cancelRun(inst.id, null, 'replaced');
-        }
+    if (running.length < max || opts.parent) {
+      return null;
+    }
+    if (mode === 'skipIfRunning') {
+      count('suppressed');
+      return { ok: false, status: 'skipped', reason: 'alreadyRunning', vars: { id: defId } };
+    }
+    if (mode === 'allow') {
+      return rejectAdmission(defId, 'concurrencyLimit', { max });
+    }
+    if (mode === 'queue') {
+      return enqueue(defId, def, opts);
+    }
+    if (mode === 'replace') {
+      for (const inst of running) {
+        cancelRun(inst.id, null, 'replaced');
       }
     }
-    const instance = createInstance(def, revision, opts);
-    return { ok: true, status: 'started', instance };
+    return null;
   }
 
   /**
@@ -8454,22 +10140,7 @@ const TaskAutomationMod = (() => {
    */
   function onContinueJob(job) {
     if (job.target.lifetime) {
-      const inst = getInstance(job.target.runId);
-      if (inst && ACTIVE_STATUSES.has(inst.status)) {
-        if (job.target.lifetime === 'timeout') {
-          finalize(
-            inst,
-            STATUS.FAILED,
-            errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runTimeout', {}))
-          );
-        } else {
-          finalize(
-            inst,
-            STATUS.EXPIRED,
-            errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runExpired', {}))
-          );
-        }
-      }
+      endRunLifetime(job);
       return;
     }
     const live = liveTarget(job);
@@ -8480,41 +10151,101 @@ const TaskAutomationMod = (() => {
     if (inst.status !== STATUS.RUNNING && inst.status !== STATUS.WAITING) {
       return;
     }
-    const wait = branch.wait;
-    if (wait?.kind === 'time') {
-      const lateness = now() - wait.dueAt;
-      if (wait.dueAt > now()) {
-        // A clock moved backwards: wait for the real deadline.
-        scheduleBranch(inst, branch, wait.dueAt);
-        return;
-      }
-      branch.wait = null;
-      branch.status = 'running';
-      if (lateness > lateWindow(inst)) {
-        if (!applyWaitOverdue(inst, branch, wait, lateness)) {
-          return;
-        }
-      }
-    } else if (wait?.kind === 'retry' || wait?.kind === 'yield') {
-      branch.wait = null;
-      branch.status = 'running';
-    } else if (wait?.kind === 'child' || wait?.kind === 'join' || wait?.kind === 'async') {
-      if (!wait.completion) {
-        return;
-      }
-      branch.wait = null;
-      branch.status = 'running';
-      if (wait.kind === 'async' && !finishAsync(inst, branch, wait)) {
-        return;
-      }
-      if (wait.kind === 'child' && !finishChildWait(inst, branch, wait)) {
-        return;
-      }
-    } else if (wait) {
+    if (!resumeFromWait(inst, branch, branch.wait)) {
       return;
     }
     inst.status = STATUS.RUNNING;
     runBranch(inst, branch);
+  }
+
+  /**
+   * Ends a run whose overall timeout or expiry job fired, if still active.
+   *
+   * @param {object} job Lifetime job.
+   * @returns {void}
+   */
+  function endRunLifetime(job) {
+    const inst = getInstance(job.target.runId);
+    if (!inst || !ACTIVE_STATUSES.has(inst.status)) {
+      return;
+    }
+    if (job.target.lifetime === 'timeout') {
+      finalize(inst, STATUS.FAILED, errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runTimeout', {})));
+    } else {
+      finalize(inst, STATUS.EXPIRED, errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runExpired', {})));
+    }
+  }
+
+  /**
+   * Ends a branch's wait when its continuation job fires.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object|null} wait Branch wait.
+   * @returns {boolean} True when the branch should run now.
+   */
+  function resumeFromWait(inst, branch, wait) {
+    if (!wait) {
+      return true;
+    }
+    if (wait.kind === 'time') {
+      return resumeTimeWait(inst, branch, wait);
+    }
+    if (wait.kind === 'retry' || wait.kind === 'yield') {
+      branch.wait = null;
+      branch.status = 'running';
+      return true;
+    }
+    if (wait.kind === 'child' || wait.kind === 'join' || wait.kind === 'async') {
+      return resumeCompletedWait(inst, branch, wait);
+    }
+    return false;
+  }
+
+  /**
+   * Ends a time wait, applying the overdue policy when it fired late.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} wait Time wait.
+   * @returns {boolean} True when the branch should run now.
+   */
+  function resumeTimeWait(inst, branch, wait) {
+    const lateness = now() - wait.dueAt;
+    if (wait.dueAt > now()) {
+      // A clock moved backwards: wait for the real deadline.
+      scheduleBranch(inst, branch, wait.dueAt);
+      return false;
+    }
+    branch.wait = null;
+    branch.status = 'running';
+    if (lateness > lateWindow(inst)) {
+      return applyWaitOverdue(inst, branch, wait, lateness);
+    }
+    return true;
+  }
+
+  /**
+   * Ends a child, join or asynchronous wait once its completion has arrived.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} wait Wait.
+   * @returns {boolean} True when the branch should run now.
+   */
+  function resumeCompletedWait(inst, branch, wait) {
+    if (!wait.completion) {
+      return false;
+    }
+    branch.wait = null;
+    branch.status = 'running';
+    if (wait.kind === 'async') {
+      return finishAsync(inst, branch, wait);
+    }
+    if (wait.kind === 'child') {
+      return finishChildWait(inst, branch, wait);
+    }
+    return true;
   }
 
   /**
@@ -8592,7 +10323,7 @@ const TaskAutomationMod = (() => {
     }
     const limits = getLimits();
     let steps = 0;
-    while (branch.status === 'running' && inst.status === STATUS.RUNNING) {
+    while (canRun(inst, branch)) {
       if (steps >= limits.stepsPerJob) {
         // Bounded yield: let other due work run, then carry on.
         branch.wait = { kind: 'yield' };
@@ -8605,7 +10336,7 @@ const TaskAutomationMod = (() => {
         completeBranch(inst, branch);
         return;
       }
-      const block = compiled.blocks.get(frame.block) || [];
+      const block = blockOf(compiled, frame);
       if (frame.index >= block.length) {
         popFrame(inst, branch, compiled);
         steps += 1;
@@ -8623,19 +10354,52 @@ const TaskAutomationMod = (() => {
         );
         return;
       }
-      const step = block[frame.index];
-      let outcome;
-      try {
-        outcome = execStep(inst, branch, frame, step);
-      } catch (err) {
-        outcome = handleStepError(inst, branch, step, err, false);
-      }
+      const outcome = runStep(inst, branch, frame, block[frame.index]);
       steps += 1;
       if (outcome === 'next') {
         frame.index += 1;
-      } else if (outcome === 'suspend' || outcome === 'stop') {
+      } else if (STOP_OUTCOMES.has(outcome)) {
         return;
       }
+    }
+  }
+
+  /**
+   * Returns true while both the run and the branch are running.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @returns {boolean} True when the branch may take another step.
+   */
+  function canRun(inst, branch) {
+    return branch.status === 'running' && inst.status === STATUS.RUNNING;
+  }
+
+  /**
+   * Returns the compiled steps of a frame's block.
+   *
+   * @param {object} compiled Compiled program.
+   * @param {object} frame Frame.
+   * @returns {object[]} Steps, or an empty list.
+   */
+  function blockOf(compiled, frame) {
+    return compiled.blocks.get(frame.block) || [];
+  }
+
+  /**
+   * Executes one step, turning a thrown error into the step's error policy.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} frame Frame.
+   * @param {object} step Step.
+   * @returns {string} Step outcome.
+   */
+  function runStep(inst, branch, frame, step) {
+    try {
+      return execStep(inst, branch, frame, step);
+    } catch (err) {
+      return handleStepError(inst, branch, step, err, false);
     }
   }
 
@@ -9015,20 +10779,8 @@ const TaskAutomationMod = (() => {
    * @returns {'next'} Outcome.
    */
   function execTaskControl(inst, branch, step) {
-    let ids;
-    if ((step.scope || 'children') === 'children') {
-      ids = inst.children;
-    } else {
-      const raw = evalExpr(inst, branch, step.run);
-      ids = (Array.isArray(raw) ? raw : [raw]).filter((x) => typeof x === 'string');
-      for (const id of ids) {
-        const target = getInstance(id);
-        const descendant = target && target.correlation.rootId === inst.correlation.rootId;
-        if (target && !descendant && !hasGmAuthority(inst)) {
-          throw taskError(ERROR_CODES.UNAUTHORIZED, 'runNotOwned', { id });
-        }
-      }
-    }
+    const ids =
+      (step.scope || 'children') === 'children' ? inst.children : namedRunIds(inst, branch, step);
     for (const id of ids) {
       const target = getInstance(id);
       if (!target || !ACTIVE_STATUSES.has(target.status) || id === inst.id) {
@@ -9041,6 +10793,28 @@ const TaskAutomationMod = (() => {
       }
     }
     return 'next';
+  }
+
+  /**
+   * Returns the run IDs a task-control step names, refusing runs outside this
+   * run's tree unless it has GM authority.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} step Step.
+   * @returns {string[]} Run IDs.
+   */
+  function namedRunIds(inst, branch, step) {
+    const raw = evalExpr(inst, branch, step.run);
+    const ids = (Array.isArray(raw) ? raw : [raw]).filter((x) => typeof x === 'string');
+    for (const id of ids) {
+      const target = getInstance(id);
+      const descendant = target && target.correlation.rootId === inst.correlation.rootId;
+      if (target && !descendant && !hasGmAuthority(inst)) {
+        throw taskError(ERROR_CODES.UNAUTHORIZED, 'runNotOwned', { id });
+      }
+    }
+    return ids;
   }
 
   /**
@@ -9621,48 +11395,79 @@ const TaskAutomationMod = (() => {
         return inst.event ? readPath(inst.event, parts) : { found: false };
       case 'now':
         return parts.length ? { found: false } : { found: true, value: now() };
-      case 'bindings': {
-        const ids = inst.bindings[parts[0]];
-        if (!ids) {
-          return { found: false };
-        }
-        if (parts[1] === 'count') {
-          return { found: true, value: ids.length };
-        }
-        return parts.length === 1 ? { found: true, value: [...ids] } : { found: false };
-      }
-      case 'run': {
-        const loop = branch.frames.filter((f) => f.loop).at(-1);
-        const values = {
-          id: inst.id,
-          definition: inst.definitionId,
-          revision: inst.definitionRevision,
-          initiator: inst.initiatorPlayerId,
-          startedAt: inst.startedAt,
-          iteration: loop ? loop.loop.iteration : 0,
-          intendedDueAt: inst.intendedDueAt,
-          missedCount: inst.occurrence?.missedCount ?? 0,
-          branch: branch.label,
-        };
-        return parts.length === 1 && parts[0] in values && values[parts[0]] !== null
-          ? { found: true, value: values[parts[0]] }
-          : { found: false };
-      }
-      case 'target': {
-        const [name, prop] = parts;
-        const ids = inst.bindings[name] || [];
-        if (prop === 'count') {
-          return { found: true, value: ids.length };
-        }
-        const found = ids.length ? findAnyTarget(ids[0]) : null;
-        if (!found || parts.length !== 2) {
-          return { found: false };
-        }
-        return readProperty(found.obj, found.type, prop);
-      }
+      case 'bindings':
+        return resolveBindingsRef(inst, parts);
+      case 'run':
+        return resolveRunRef(inst, branch, parts);
+      case 'target':
+        return resolveTargetRef(inst, parts);
       default:
         return { found: false };
     }
+  }
+
+  /**
+   * Resolves a `bindings.<name>[.count]` reference.
+   *
+   * @param {object} inst Instance.
+   * @param {string[]} parts Path parts after the root.
+   * @returns {{found: boolean, value?: *}} Result.
+   */
+  function resolveBindingsRef(inst, parts) {
+    const ids = own(inst.bindings, parts[0]);
+    if (!ids) {
+      return { found: false };
+    }
+    if (parts[1] === 'count') {
+      return { found: true, value: ids.length };
+    }
+    return parts.length === 1 ? { found: true, value: [...ids] } : { found: false };
+  }
+
+  /**
+   * Resolves a `run.<field>` reference.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {string[]} parts Path parts after the root.
+   * @returns {{found: boolean, value?: *}} Result.
+   */
+  function resolveRunRef(inst, branch, parts) {
+    const loop = branch.frames.findLast((f) => f.loop);
+    const values = {
+      id: inst.id,
+      definition: inst.definitionId,
+      revision: inst.definitionRevision,
+      initiator: inst.initiatorPlayerId,
+      startedAt: inst.startedAt,
+      iteration: loop ? loop.loop.iteration : 0,
+      intendedDueAt: inst.intendedDueAt,
+      missedCount: inst.occurrence?.missedCount ?? 0,
+      branch: branch.label,
+    };
+    return parts.length === 1 && (own(values, parts[0]) ?? null) !== null
+      ? { found: true, value: values[parts[0]] }
+      : { found: false };
+  }
+
+  /**
+   * Resolves a `target.<binding>.<property|count>` reference.
+   *
+   * @param {object} inst Instance.
+   * @param {string[]} parts Path parts after the root.
+   * @returns {{found: boolean, value?: *}} Result.
+   */
+  function resolveTargetRef(inst, parts) {
+    const [name, prop] = parts;
+    const ids = own(inst.bindings, name) || [];
+    if (prop === 'count') {
+      return { found: true, value: ids.length };
+    }
+    const found = ids.length ? findAnyTarget(ids[0]) : null;
+    if (!found || parts.length !== 2) {
+      return { found: false };
+    }
+    return readProperty(found.obj, found.type, prop);
   }
 
   /**
@@ -9676,19 +11481,7 @@ const TaskAutomationMod = (() => {
    * @returns {{id: string, obj: object, type: string}[]} Targets.
    */
   function resolveTargets(inst, branch, spec, type) {
-    let ids = [];
-    if (isRecord(spec) && 'binding' in spec) {
-      const decl = defOf(inst)?.bindings?.[spec.binding];
-      ids =
-        decl?.from === 'query' && decl.query.evaluate === 'step'
-          ? runQuery(decl.query, decl.objectType)
-          : inst.bindings[spec.binding] || [];
-    } else if (isRecord(spec) && Array.isArray(spec.ids)) {
-      ids = spec.ids;
-    } else if (isRecord(spec) && 'ref' in spec) {
-      const value = evalExpr(inst, branch, { ref: spec.ref });
-      ids = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
-    }
+    const ids = targetIdsOf(inst, branch, spec);
     const out = [];
     for (const id of ids.slice(0, 100)) {
       const obj = getTarget(type, id);
@@ -9705,6 +11498,46 @@ const TaskAutomationMod = (() => {
       }
     }
     return out;
+  }
+
+  /**
+   * Returns the object IDs a step target names, before they are looked up.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} spec {binding} | {ids} | {ref}.
+   * @returns {string[]} IDs.
+   */
+  function targetIdsOf(inst, branch, spec) {
+    if (!isRecord(spec)) {
+      return [];
+    }
+    if ('binding' in spec) {
+      const decl = own(defOf(inst)?.bindings, spec.binding);
+      return decl?.from === 'query' && decl.query.evaluate === 'step'
+        ? runQuery(decl.query, decl.objectType)
+        : own(inst.bindings, spec.binding) || [];
+    }
+    if (Array.isArray(spec.ids)) {
+      return spec.ids;
+    }
+    if ('ref' in spec) {
+      return idListOf(evalExpr(inst, branch, { ref: spec.ref }));
+    }
+    return [];
+  }
+
+  /**
+   * Turns an evaluated reference into a list of IDs.
+   *
+   * @param {*} value Evaluated value.
+   * @returns {Array} The array itself, a single string as a list, or an empty list.
+   */
+  function idListOf(value) {
+    if (Array.isArray(value)) {
+      return value;
+    }
+    return typeof value === 'string' ? [value] : [];
   }
 
   /**
@@ -9751,9 +11584,39 @@ const TaskAutomationMod = (() => {
     const replay = replayClass(step);
     const frame = branch.frames.at(-1);
     timeline(inst, 'error', { stepId: step.id, code: typed.code, reason: typed.reason });
-    const journal = Object.values(inst.journal)
-      .filter((e) => e.stepId === step.id && e.branchId === branch.id)
-      .at(-1);
+    const journal = Object.values(inst.journal).findLast(
+      (e) => e.stepId === step.id && e.branchId === branch.id
+    );
+    if (reviewStepError(inst, branch, step, typed, { advanced, replay, journal })) {
+      return 'stop';
+    }
+    if (journal?.status === 'prepared') {
+      journal.status = 'failed';
+      journal.error = { code: typed.code, reason: typed.reason };
+    }
+    const policy = step.onError || def?.policy?.onError || 'fail';
+    const retry = retryPolicyOf(step, def, policy);
+    const attempt = branch.attempts[step.id] || 1;
+    if (shouldRetry(retry, policy, step, typed, attempt)) {
+      scheduleRetry(inst, branch, step, { retry, attempt, advanced, frame });
+      return 'suspend';
+    }
+    delete branch.attempts[step.id];
+    return applyErrorPolicy(inst, branch, step, typed, { policy, advanced, journal });
+  }
+
+  /**
+   * Sends a step error that needs a GM decision straight to review: lost
+   * authority, a missing adapter, or an uncertain non-repeatable action.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} step Failed step.
+   * @param {object} typed Task error.
+   * @param {{advanced: boolean, replay: string, journal?: object}} ctx Error context.
+   * @returns {boolean} True when the run entered review.
+   */
+  function reviewStepError(inst, branch, step, typed, { advanced, replay, journal }) {
     if (
       typed.code === ERROR_CODES.UNAUTHORIZED &&
       ['controlLost', 'initiatorGone', 'publicationRevoked'].includes(typed.reason)
@@ -9763,7 +11626,7 @@ const TaskAutomationMod = (() => {
         indexAdvanced: advanced,
         vars: typed.vars,
       });
-      return 'stop';
+      return true;
     }
     if (typed.reason === 'adapterUnavailable') {
       enterReview(inst, branch, 'adapterUnavailable', {
@@ -9778,7 +11641,7 @@ const TaskAutomationMod = (() => {
         definitionId: inst.definitionId,
         evidence: typed.vars.adapter,
       });
-      return 'stop';
+      return true;
     }
     if (typed.uncertain && (replay === REPLAY.NON_IDEMPOTENT || replay === REPLAY.ACKNOWLEDGED)) {
       enterReview(inst, branch, 'uncertainOutcome', {
@@ -9786,55 +11649,91 @@ const TaskAutomationMod = (() => {
         indexAdvanced: advanced,
         journalKey: journal ? keyOf(inst, journal) : null,
       });
-      return 'stop';
+      return true;
     }
-    if (journal && journal.status === 'prepared') {
-      journal.status = 'failed';
-      journal.error = { code: typed.code, reason: typed.reason };
-    }
-    const policy = step.onError || def?.policy?.onError || 'fail';
-    const retry =
+    return false;
+  }
+
+  /**
+   * Returns the retry settings that apply to a failed step.
+   *
+   * @param {object} step Step.
+   * @param {object|null} def Definition snapshot.
+   * @param {string} policy Error policy.
+   * @returns {object|null} Retry settings.
+   */
+  function retryPolicyOf(step, def, policy) {
+    return (
       step.retry ||
       def?.policy?.retry ||
-      (policy === 'retry' ? { maxAttempts: 3, baseDelayMs: 1000, maxDelayMs: 30000 } : null);
-    const attempt = branch.attempts[step.id] || 1;
-    if (
-      retry &&
-      (policy === 'retry' || step.retry) &&
-      typed.transient &&
-      attempt < retry.maxAttempts
-    ) {
-      const base = retry.baseDelayMs ?? 1000;
-      const delay =
-        Math.min(base * 2 ** (attempt - 1), retry.maxDelayMs ?? 30000) +
-        Math.floor(Math.random() * (retry.jitterMs ?? 0));
-      branch.attempts[step.id] = attempt + 1;
-      if (advanced && frame) {
-        frame.index -= 1;
-      }
-      branch.gen += 1;
-      branch.wait = {
-        kind: 'retry',
-        dueAt: now() + Math.max(delay, 10),
-        stepId: step.id,
-        attempt: attempt + 1,
-      };
-      branch.status = 'waiting';
-      timeline(inst, 'retry', { stepId: step.id, attempt: attempt + 1 });
-      scheduleBranch(inst, branch, branch.wait.dueAt, JOB.RETRY);
-      touch(inst);
-      return 'suspend';
+      (policy === 'retry' ? { maxAttempts: 3, baseDelayMs: 1000, maxDelayMs: 30000 } : null)
+    );
+  }
+
+  /**
+   * Returns true when a failed step should be tried again.
+   *
+   * @param {object|null} retry Retry settings.
+   * @param {string} policy Error policy.
+   * @param {object} step Step.
+   * @param {object} typed Task error.
+   * @param {number} attempt Current attempt.
+   * @returns {boolean} True to retry.
+   */
+  function shouldRetry(retry, policy, step, typed, attempt) {
+    return Boolean(
+      retry && (policy === 'retry' || step.retry) && typed.transient && attempt < retry.maxAttempts
+    );
+  }
+
+  /**
+   * Suspends a branch until its next retry, with exponential back-off.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} step Failed step.
+   * @param {{retry: object, attempt: number, advanced: boolean, frame?: object}} ctx Retry context.
+   * @returns {void}
+   */
+  function scheduleRetry(inst, branch, step, { retry, attempt, advanced, frame }) {
+    const base = retry.baseDelayMs ?? 1000;
+    const delay =
+      Math.min(base * 2 ** (attempt - 1), retry.maxDelayMs ?? 30000) +
+      Math.floor(Math.random() * (retry.jitterMs ?? 0));
+    branch.attempts[step.id] = attempt + 1;
+    if (advanced && frame) {
+      frame.index -= 1;
     }
-    delete branch.attempts[step.id];
+    branch.gen += 1;
+    branch.wait = {
+      kind: 'retry',
+      dueAt: now() + Math.max(delay, 10),
+      stepId: step.id,
+      attempt: attempt + 1,
+    };
+    branch.status = 'waiting';
+    timeline(inst, 'retry', { stepId: step.id, attempt: attempt + 1 });
+    scheduleBranch(inst, branch, branch.wait.dueAt, JOB.RETRY);
+    touch(inst);
+  }
+
+  /**
+   * Applies a step's skip, review or fail policy once retries are over.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} step Failed step.
+   * @param {object} typed Task error.
+   * @param {{policy: string, advanced: boolean, journal?: object}} ctx Policy context.
+   * @returns {'next'|'next-advanced'|'stop'} What the branch does next.
+   */
+  function applyErrorPolicy(inst, branch, step, typed, { policy, advanced, journal }) {
     if (policy === 'skip') {
       timeline(inst, 'skip', { stepId: step.id });
-      if (journal && journal.status === 'failed') {
+      if (journal?.status === 'failed') {
         journal.status = 'skipped';
       }
-      if (advanced) {
-        return 'next-advanced';
-      }
-      return 'next';
+      return advanced ? 'next-advanced' : 'next';
     }
     if (policy === 'review') {
       enterReview(inst, branch, 'stepError', {
@@ -9916,54 +11815,18 @@ const TaskAutomationMod = (() => {
       return;
     }
     const children = wait.children.map((id) => inst.branches[id]);
-    const finished = children.filter((b) =>
-      ['completed', 'failed', 'cancelled'].includes(b.status)
-    );
-    const succeeded = children.filter((b) => b.status === 'completed');
-    let decided = null;
-    if (wait.join === 'all') {
-      if (finished.length === children.length) {
-        const failed = children.find((b) => b.status === 'failed');
-        decided = failed ? { ok: false, error: failed.error } : { ok: true };
-      }
-    } else if (wait.join === 'anySuccess') {
-      if (succeeded.length) {
-        decided = { ok: true, winner: succeeded[0].id };
-      } else if (finished.length === children.length) {
-        decided = {
-          ok: false,
-          error:
-            children.find((b) => b.error)?.error ||
-            errorRecord(taskError(ERROR_CODES.INTERNAL, 'allBranchesFailed', {})),
-        };
-      }
-    } else if (wait.join === 'race') {
-      decided =
-        branch.status === 'completed'
-          ? { ok: true, winner: branch.id }
-          : { ok: false, error: branch.error };
-    }
+    const decided = decideJoin(wait, children, branch);
     if (!decided) {
       touch(inst);
       return;
     }
     if (wait.join !== 'all' && wait.cancelLosers) {
-      for (const child of children) {
-        if (child.status === 'running' || child.status === 'waiting') {
-          cancelBranch(inst, child);
-        }
-      }
+      cancelLosingBranches(inst, children);
     }
     const step = getCompiled(inst.definitionId, inst.definitionRevision).steps.get(
       wait.stepId
     ).step;
-    const results = {};
-    for (const child of children) {
-      results[child.label] = {
-        status: child.status,
-        vars: child.status === 'completed' ? child.variables : null,
-      };
-    }
+    const results = branchResults(children);
     parent.variables[step.saveAs || step.id] = clone(results);
     for (const rule of step.merge || []) {
       parent.variables[rule.name] = reduceMerge(rule, results);
@@ -9987,6 +11850,108 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Returns true when a branch has finished, whatever the outcome.
+   *
+   * @param {object} b Branch.
+   * @returns {boolean} True when finished.
+   */
+  function isFinishedBranch(b) {
+    return ['completed', 'failed', 'cancelled'].includes(b.status);
+  }
+
+  /**
+   * Decides a join from its branches' states, or returns null while undecided.
+   *
+   * @param {object} wait Join wait.
+   * @param {object[]} children Joined branches.
+   * @param {object} branch Branch that just finished.
+   * @returns {{ok: boolean, error?: object, winner?: string}|null} Decision.
+   */
+  function decideJoin(wait, children, branch) {
+    if (wait.join === 'all') {
+      return decideAllJoin(children);
+    }
+    if (wait.join === 'anySuccess') {
+      return decideAnySuccessJoin(children);
+    }
+    if (wait.join === 'race') {
+      return branch.status === 'completed'
+        ? { ok: true, winner: branch.id }
+        : { ok: false, error: branch.error };
+    }
+    return null;
+  }
+
+  /**
+   * Decides an "all" join: once every branch finished, it fails if any failed.
+   *
+   * @param {object[]} children Joined branches.
+   * @returns {{ok: boolean, error?: object}|null} Decision.
+   */
+  function decideAllJoin(children) {
+    if (children.filter(isFinishedBranch).length !== children.length) {
+      return null;
+    }
+    const failed = children.find((b) => b.status === 'failed');
+    return failed ? { ok: false, error: failed.error } : { ok: true };
+  }
+
+  /**
+   * Decides an "anySuccess" join: the first success wins; it fails once every
+   * branch finished without one.
+   *
+   * @param {object[]} children Joined branches.
+   * @returns {{ok: boolean, error?: object, winner?: string}|null} Decision.
+   */
+  function decideAnySuccessJoin(children) {
+    const succeeded = children.filter((b) => b.status === 'completed');
+    if (succeeded.length) {
+      return { ok: true, winner: succeeded[0].id };
+    }
+    if (children.filter(isFinishedBranch).length !== children.length) {
+      return null;
+    }
+    return {
+      ok: false,
+      error:
+        children.find((b) => b.error)?.error ||
+        errorRecord(taskError(ERROR_CODES.INTERNAL, 'allBranchesFailed', {})),
+    };
+  }
+
+  /**
+   * Cancels the joined branches that are still running or waiting.
+   *
+   * @param {object} inst Instance.
+   * @param {object[]} children Joined branches.
+   * @returns {void}
+   */
+  function cancelLosingBranches(inst, children) {
+    for (const child of children) {
+      if (child.status === 'running' || child.status === 'waiting') {
+        cancelBranch(inst, child);
+      }
+    }
+  }
+
+  /**
+   * Collects joined branches' statuses and, for completed ones, variables.
+   *
+   * @param {object[]} children Joined branches.
+   * @returns {object} Results by branch label.
+   */
+  function branchResults(children) {
+    const results = {};
+    for (const child of children) {
+      results[child.label] = {
+        status: child.status,
+        vars: child.status === 'completed' ? child.variables : null,
+      };
+    }
+    return results;
+  }
+
+  /**
    * Applies an explicit merge reducer to branch results.
    *
    * @param {object} rule {name, from?, var?, reducer}.
@@ -9997,7 +11962,7 @@ const TaskAutomationMod = (() => {
     const source = rule.var || rule.name;
     const values = Object.entries(results)
       .filter(([id, r]) => r.status === 'completed' && (!rule.from || rule.from.includes(id)))
-      .map(([, r]) => r.vars?.[source])
+      .map(([, r]) => own(r.vars, source))
       .filter((v) => v !== undefined && v !== null);
     const numbers = values.filter((v) => typeof v === 'number');
     switch (rule.reducer) {
@@ -10148,76 +12113,133 @@ const TaskAutomationMod = (() => {
    * @returns {void}
    */
   function rebuildJobs(inst, { thaw = false, gapFrom } = {}) {
-    const at = now();
+    const ctx = { at: now(), thaw, gapFrom };
     for (const branch of Object.values(inst.branches)) {
-      const wait = branch.wait;
-      if (branch.status === 'running' && !wait) {
-        scheduleBranch(inst, branch, at);
-        continue;
-      }
-      if (!wait) {
-        continue;
-      }
-      switch (wait.kind) {
-        case 'time':
-        case 'retry':
-          if (thaw && wait.remainingMs !== undefined && wait.remainingMs !== null) {
-            wait.dueAt = at + wait.remainingMs;
-          }
-          wait.remainingMs = null;
-          scheduleBranch(
-            inst,
-            branch,
-            wait.dueAt,
-            wait.kind === 'retry' ? JOB.RETRY : JOB.CONTINUE
-          );
-          break;
-        case 'yield':
-          scheduleBranch(inst, branch, at);
-          break;
-        case 'event':
-          if (thaw && wait.remainingMs !== undefined && wait.remainingMs !== null) {
-            wait.timeoutAt = at + wait.remainingMs;
-            wait.remainingMs = null;
-          }
-          if (gapFrom) {
-            timeline(inst, 'observationGap', { stepId: wait.stepId, from: gapFrom, to: at });
-            wait.gaps = (wait.gaps || 0) + 1;
-          }
-          schedule({
-            kind: JOB.AWAIT_TIMEOUT,
-            dueAt: wait.timeoutAt,
-            key: `await:${inst.id}:${branch.id}`,
-            target: { runId: inst.id, branchId: branch.id, gen: inst.generation, bgen: branch.gen },
-          });
-          break;
-        case 'async':
-          if (wait.completion) {
-            scheduleBranch(inst, branch, at);
-          } else {
-            schedule({
-              kind: JOB.ASYNC_TIMEOUT,
-              dueAt: wait.timeoutAt,
-              key: `async:${inst.id}:${branch.id}`,
-              target: {
-                runId: inst.id,
-                branchId: branch.id,
-                gen: inst.generation,
-                bgen: branch.gen,
-                opId: wait.opId,
-              },
-            });
-          }
-          break;
-        case 'child':
-        case 'join':
-          if (wait.completion) {
-            scheduleBranch(inst, branch, at);
-          }
-          break;
-      }
+      rebuildBranchJob(inst, branch, ctx);
     }
     maybeCall('awaitsChanged');
+  }
+
+  /**
+   * Re-creates the job of one branch from its persisted wait.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {{at: number, thaw: boolean, gapFrom?: number}} ctx Rebuild context.
+   * @returns {void}
+   */
+  function rebuildBranchJob(inst, branch, ctx) {
+    const wait = branch.wait;
+    if (branch.status === 'running' && !wait) {
+      scheduleBranch(inst, branch, ctx.at);
+      return;
+    }
+    if (!wait) {
+      return;
+    }
+    switch (wait.kind) {
+      case 'time':
+      case 'retry':
+        rebuildTimedWait(inst, branch, wait, ctx);
+        break;
+      case 'yield':
+        scheduleBranch(inst, branch, ctx.at);
+        break;
+      case 'event':
+        rebuildEventWait(inst, branch, wait, ctx);
+        break;
+      case 'async':
+        rebuildAsyncWait(inst, branch, wait, ctx);
+        break;
+      case 'child':
+      case 'join':
+        if (wait.completion) {
+          scheduleBranch(inst, branch, ctx.at);
+        }
+        break;
+    }
+  }
+
+  /**
+   * Returns true when a frozen wait holds its remaining time.
+   *
+   * @param {object} wait Wait.
+   * @returns {boolean} True when remainingMs is set.
+   */
+  function hasRemaining(wait) {
+    return wait.remainingMs !== undefined && wait.remainingMs !== null;
+  }
+
+  /**
+   * Re-creates the job of a time or retry wait, thawing its remaining time.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} wait Wait.
+   * @param {{at: number, thaw: boolean}} ctx Rebuild context.
+   * @returns {void}
+   */
+  function rebuildTimedWait(inst, branch, wait, ctx) {
+    if (ctx.thaw && hasRemaining(wait)) {
+      wait.dueAt = ctx.at + wait.remainingMs;
+    }
+    wait.remainingMs = null;
+    scheduleBranch(inst, branch, wait.dueAt, wait.kind === 'retry' ? JOB.RETRY : JOB.CONTINUE);
+  }
+
+  /**
+   * Re-creates the timeout job of an event wait, noting any observation gap.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} wait Event wait.
+   * @param {{at: number, thaw: boolean, gapFrom?: number}} ctx Rebuild context.
+   * @returns {void}
+   */
+  function rebuildEventWait(inst, branch, wait, ctx) {
+    if (ctx.thaw && hasRemaining(wait)) {
+      wait.timeoutAt = ctx.at + wait.remainingMs;
+      wait.remainingMs = null;
+    }
+    if (ctx.gapFrom) {
+      timeline(inst, 'observationGap', { stepId: wait.stepId, from: ctx.gapFrom, to: ctx.at });
+      wait.gaps = (wait.gaps || 0) + 1;
+    }
+    schedule({
+      kind: JOB.AWAIT_TIMEOUT,
+      dueAt: wait.timeoutAt,
+      key: `await:${inst.id}:${branch.id}`,
+      target: { runId: inst.id, branchId: branch.id, gen: inst.generation, bgen: branch.gen },
+    });
+  }
+
+  /**
+   * Re-creates the job of an asynchronous wait: continue if it already
+   * completed, otherwise its timeout.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} wait Asynchronous wait.
+   * @param {{at: number}} ctx Rebuild context.
+   * @returns {void}
+   */
+  function rebuildAsyncWait(inst, branch, wait, ctx) {
+    if (wait.completion) {
+      scheduleBranch(inst, branch, ctx.at);
+      return;
+    }
+    schedule({
+      kind: JOB.ASYNC_TIMEOUT,
+      dueAt: wait.timeoutAt,
+      key: `async:${inst.id}:${branch.id}`,
+      target: {
+        runId: inst.id,
+        branchId: branch.id,
+        gen: inst.generation,
+        bgen: branch.gen,
+        opId: wait.opId,
+      },
+    });
   }
 
   /**
@@ -10370,23 +12392,11 @@ const TaskAutomationMod = (() => {
     const branch = inst.branches[review.branchId];
     const frame = branch?.frames.at(-1);
     if (review.journalKey && inst.journal[review.journalKey]) {
-      inst.journal[review.journalKey].status =
-        decision === 'complete' ? 'confirmed' : decision === 'skip' ? 'skipped' : 'abandoned';
+      inst.journal[review.journalKey].status = journalDecisionStatus(decision);
       inst.journal[review.journalKey].decidedBy = by;
     }
     if (branch && frame && review.stepId) {
-      if (decision === 'retry' && review.indexAdvanced) {
-        frame.index -= 1;
-      }
-      if ((decision === 'skip' || decision === 'complete') && !review.indexAdvanced) {
-        frame.index += 1;
-      }
-      if (decision === 'skipNext') {
-        frame.index += 1;
-      }
-      if (decision === 'retry') {
-        branch.attempts[review.stepId] = (branch.attempts[review.stepId] || 1) + 1;
-      }
+      applyDecisionToFrame(branch, frame, review, decision);
     }
     if (branch && ['review', 'async', 'time'].includes(branch.wait?.kind) && review.stepId) {
       branch.wait = null;
@@ -10399,6 +12409,47 @@ const TaskAutomationMod = (() => {
     rebuildJobs(inst, { thaw: true });
     bump(inst);
     return { ok: true };
+  }
+
+  /**
+   * Returns the journal status a review decision gives the reviewed action.
+   *
+   * @param {string} decision Decision.
+   * @returns {'confirmed'|'skipped'|'abandoned'} Journal status.
+   */
+  function journalDecisionStatus(decision) {
+    if (decision === 'complete') {
+      return 'confirmed';
+    }
+    if (decision === 'skip') {
+      return 'skipped';
+    }
+    return 'abandoned';
+  }
+
+  /**
+   * Moves the reviewed branch's frame according to a review decision and
+   * counts a retry attempt.
+   *
+   * @param {object} branch Branch.
+   * @param {object} frame Current frame.
+   * @param {object} review Review record.
+   * @param {string} decision Decision.
+   * @returns {void}
+   */
+  function applyDecisionToFrame(branch, frame, review, decision) {
+    if (decision === 'retry' && review.indexAdvanced) {
+      frame.index -= 1;
+    }
+    if ((decision === 'skip' || decision === 'complete') && !review.indexAdvanced) {
+      frame.index += 1;
+    }
+    if (decision === 'skipNext') {
+      frame.index += 1;
+    }
+    if (decision === 'retry') {
+      branch.attempts[review.stepId] = (branch.attempts[review.stepId] || 1) + 1;
+    }
   }
 
   /**
@@ -10553,6 +12604,23 @@ const TaskAutomationMod = (() => {
   // ---------------------------------------------------------------------------
 
   /**
+   * Classifies a live attribute value against an adjustment plan.
+   *
+   * @param {number} value Live value.
+   * @param {{old: number, new: number}} p Plan entry.
+   * @returns {'new'|'old'|'other'} Which value the attribute holds.
+   */
+  function planState(value, p) {
+    if (value === p.new) {
+      return 'new';
+    }
+    if (value === p.old) {
+      return 'old';
+    }
+    return 'other';
+  }
+
+  /**
    * Compares an interrupted action's intended result with the live objects.
    *
    * @param {object} entry Journal entry (prepared or dispatched).
@@ -10573,8 +12641,7 @@ const TaskAutomationMod = (() => {
       const field = data.field || 'current';
       const states = Object.values(data.plan).map((p) => {
         const attr = getTarget('attribute', p.attrId);
-        const value = Number(attr?.get(field));
-        return value === p.new ? 'new' : value === p.old ? 'old' : 'other';
+        return planState(Number(attr?.get(field)), p);
       });
       if (states.every((x) => x === 'new')) {
         return 'confirmed';
@@ -10625,81 +12692,10 @@ const TaskAutomationMod = (() => {
       );
       return outcome;
     }
-    // Interrupted synchronous actions.
-    for (const [key, entry] of Object.entries(inst.journal)) {
-      if (entry.status !== 'prepared') {
-        continue;
-      }
-      const branch = inst.branches[entry.branchId];
-      const step = compiled.steps.get(entry.stepId)?.step;
-      if (!branch || !step) {
-        entry.status = 'abandoned';
-        continue;
-      }
-      const replay = entry.replay;
-      if (replay === REPLAY.EPHEMERAL) {
-        entry.status = 'skipped';
-        continue;
-      }
-      const verdict = reconcileEntry(entry, step);
-      if (verdict === 'confirmed') {
-        entry.status = 'confirmed';
-        entry.reconciled = true;
-        const frame = branch.frames.at(-1);
-        if (frame && compiled.blocks.get(frame.block)?.[frame.index]?.id === step.id) {
-          frame.index += 1;
-        }
-        continue;
-      }
-      if (replay === REPLAY.IDEMPOTENT && verdict !== 'conflict' && !step.expect) {
-        // Safe to apply again: the step re-runs with the same absolute values.
-        entry.status = 'abandoned';
-        continue;
-      }
-      entry.status = 'uncertain';
-      enterReview(inst, branch, verdict === 'conflict' ? 'restartConflict' : 'uncertainOutcome', {
-        stepId: step.id,
-        journalKey: key,
-        indexAdvanced: false,
-      });
+    // Interrupted synchronous actions, then waits from the old boot.
+    if (recoverJournal(inst, compiled) || recoverWaits(inst, outcome)) {
       outcome.review = true;
       return outcome;
-    }
-    for (const branch of Object.values(inst.branches)) {
-      const wait = branch.wait;
-      if (!wait) {
-        continue;
-      }
-      if (wait.kind === 'async' && !wait.completion && wait.bootId !== runtime.bootId) {
-        const status = maybeCall('adapterStatus', wait.adapter, wait.action, wait.key);
-        if (status?.done) {
-          wait.completion = { ok: true, result: compactResult(status.result) };
-        } else {
-          if (inst.journal[wait.key]) {
-            inst.journal[wait.key].status = 'uncertain';
-          }
-          enterReview(inst, branch, 'uncertainOutcome', {
-            stepId: wait.stepId,
-            journalKey: wait.key,
-            indexAdvanced: true,
-          });
-          outcome.review = true;
-          return outcome;
-        }
-      }
-      if (wait.kind === 'child' && !wait.completion) {
-        const child = getInstance(wait.childId);
-        if (!child || TERMINAL_STATUSES.has(child.status)) {
-          wait.completion = {
-            status: child?.status || STATUS.FAILED,
-            error: child?.error || null,
-            vars: clone(child?.branches.main?.variables || {}),
-          };
-        }
-      }
-      if (wait.kind === 'event') {
-        outcome.gap = true;
-      }
     }
     if (restart === 'review') {
       enterReview(inst, inst.branches.main, 'restartPolicyReview', {
@@ -10710,13 +12706,180 @@ const TaskAutomationMod = (() => {
       return outcome;
     }
     rebuildJobs(inst, { gapFrom: outcome.gap ? gapFrom : undefined });
-    // Joins whose last branch finished just before the restart.
+    recheckJoins(inst);
+    return outcome;
+  }
+
+  /**
+   * Reconciles a run's interrupted synchronous actions after a restart,
+   * stopping at the first one that needs a GM decision.
+   *
+   * @param {object} inst Instance.
+   * @param {object} compiled Compiled program.
+   * @returns {boolean} True when the run entered review.
+   */
+  function recoverJournal(inst, compiled) {
+    for (const [key, entry] of Object.entries(inst.journal)) {
+      if (recoverJournalEntry(inst, compiled, key, entry)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Reconciles one interrupted journal entry according to its replay class.
+   *
+   * @param {object} inst Instance.
+   * @param {object} compiled Compiled program.
+   * @param {string} key Journal key.
+   * @param {object} entry Journal entry.
+   * @returns {boolean} True when the run entered review.
+   */
+  function recoverJournalEntry(inst, compiled, key, entry) {
+    if (entry.status !== 'prepared') {
+      return false;
+    }
+    const branch = inst.branches[entry.branchId];
+    const step = compiled.steps.get(entry.stepId)?.step;
+    if (!branch || !step) {
+      entry.status = 'abandoned';
+      return false;
+    }
+    const replay = entry.replay;
+    if (replay === REPLAY.EPHEMERAL) {
+      entry.status = 'skipped';
+      return false;
+    }
+    const verdict = reconcileEntry(entry, step);
+    if (verdict === 'confirmed') {
+      confirmRecoveredEntry(entry, branch, compiled, step);
+      return false;
+    }
+    if (replay === REPLAY.IDEMPOTENT && verdict !== 'conflict' && !step.expect) {
+      // Safe to apply again: the step re-runs with the same absolute values.
+      entry.status = 'abandoned';
+      return false;
+    }
+    entry.status = 'uncertain';
+    enterReview(inst, branch, verdict === 'conflict' ? 'restartConflict' : 'uncertainOutcome', {
+      stepId: step.id,
+      journalKey: key,
+      indexAdvanced: false,
+    });
+    return true;
+  }
+
+  /**
+   * Marks an interrupted action as applied and moves its branch past it.
+   *
+   * @param {object} entry Journal entry.
+   * @param {object} branch Branch.
+   * @param {object} compiled Compiled program.
+   * @param {object} step Step.
+   * @returns {void}
+   */
+  function confirmRecoveredEntry(entry, branch, compiled, step) {
+    entry.status = 'confirmed';
+    entry.reconciled = true;
+    const frame = branch.frames.at(-1);
+    if (frame && compiled.blocks.get(frame.block)?.[frame.index]?.id === step.id) {
+      frame.index += 1;
+    }
+  }
+
+  /**
+   * Re-checks a run's waits after a restart, stopping at the first one that
+   * needs a GM decision. Notes event waits as an observation gap.
+   *
+   * @param {object} inst Instance.
+   * @param {{review: boolean, gap: boolean}} outcome Recovery outcome to update.
+   * @returns {boolean} True when the run entered review.
+   */
+  function recoverWaits(inst, outcome) {
+    for (const branch of Object.values(inst.branches)) {
+      const wait = branch.wait;
+      if (!wait) {
+        continue;
+      }
+      if (isStaleAsyncWait(wait) && recoverAsyncWait(inst, branch, wait)) {
+        return true;
+      }
+      if (wait.kind === 'child' && !wait.completion) {
+        recoverChildWait(wait);
+      }
+      if (wait.kind === 'event') {
+        outcome.gap = true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns true for an unfinished asynchronous wait started by an earlier boot.
+   *
+   * @param {object} wait Wait.
+   * @returns {boolean} True when the wait is stale.
+   */
+  function isStaleAsyncWait(wait) {
+    return wait.kind === 'async' && !wait.completion && wait.bootId !== runtime.bootId;
+  }
+
+  /**
+   * Asks the adapter whether a stale asynchronous action finished; if it
+   * cannot say, the run goes to review.
+   *
+   * @param {object} inst Instance.
+   * @param {object} branch Branch.
+   * @param {object} wait Asynchronous wait.
+   * @returns {boolean} True when the run entered review.
+   */
+  function recoverAsyncWait(inst, branch, wait) {
+    const status = maybeCall('adapterStatus', wait.adapter, wait.action, wait.key);
+    if (status?.done) {
+      wait.completion = { ok: true, result: compactResult(status.result) };
+      return false;
+    }
+    if (inst.journal[wait.key]) {
+      inst.journal[wait.key].status = 'uncertain';
+    }
+    enterReview(inst, branch, 'uncertainOutcome', {
+      stepId: wait.stepId,
+      journalKey: wait.key,
+      indexAdvanced: true,
+    });
+    return true;
+  }
+
+  /**
+   * Completes a child wait whose child finished or vanished during the restart.
+   *
+   * @param {object} wait Child wait.
+   * @returns {void}
+   */
+  function recoverChildWait(wait) {
+    const child = getInstance(wait.childId);
+    if (!child || TERMINAL_STATUSES.has(child.status)) {
+      wait.completion = {
+        status: child?.status || STATUS.FAILED,
+        error: child?.error || null,
+        vars: clone(child?.branches.main?.variables || {}),
+      };
+    }
+  }
+
+  /**
+   * Re-evaluates joins whose last branch finished just before the restart.
+   *
+   * @param {object} inst Instance.
+   * @returns {void}
+   */
+  function recheckJoins(inst) {
     for (const branch of Object.values(inst.branches)) {
       if (branch.parentId && ['completed', 'failed', 'cancelled'].includes(branch.status)) {
         onSubBranchTerminal(inst, branch);
       }
     }
-    return outcome;
   }
 
   /**
@@ -10808,8 +12971,8 @@ const TaskAutomationMod = (() => {
     const def = getSnapshot(sched.definitionId);
     const policy = {
       ...defaultOverdue(sched.spec),
-      ...(def?.policy?.overdue || {}),
-      ...(sched.overdue || {}),
+      ...def?.policy?.overdue,
+      ...sched.overdue,
     };
     return {
       mode: policy.mode,
@@ -10820,7 +12983,7 @@ const TaskAutomationMod = (() => {
         max: getLimits().catchUpPerGroup,
         maxAgeMs: 24 * 3600 * 1000,
         spacingMs: 1000,
-        ...(policy.catchUp || {}),
+        ...policy.catchUp,
       },
     };
   }
@@ -10898,6 +13061,54 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Returns the enabled time triggers of an enabled definition, by trigger ID.
+   *
+   * @param {object|null} def Definition snapshot.
+   * @param {object|null} record Definition record.
+   * @returns {Map<string, object>} Wanted triggers.
+   */
+  function wantedTimeTriggers(def, record) {
+    const wanted = new Map();
+    if (!def || !record.enabled) {
+      return wanted;
+    }
+    for (const trigger of def.triggers || []) {
+      if (TIME_TRIGGER_TYPES.has(trigger.type) && trigger.enabled !== false) {
+        wanted.set(trigger.id, trigger);
+      }
+    }
+    return wanted;
+  }
+
+  /**
+   * Brings one trigger-owned schedule in step with its trigger: removes it
+   * when the trigger is gone, otherwise updates a changed spec and claims the
+   * trigger from `wanted`.
+   *
+   * @param {object} sched Schedule.
+   * @param {Map<string, object>} wanted Wanted triggers (claimed entries are deleted).
+   * @returns {void}
+   */
+  function syncTriggerSchedule(sched, wanted) {
+    const trigger = wanted.get(sched.triggerId);
+    if (!trigger) {
+      removeSchedule(sched.id, null);
+      return;
+    }
+    wanted.delete(sched.triggerId);
+    const built = specFromTrigger(trigger, sched.spec.anchor ?? now());
+    if (built.ok && JSON.stringify(built.spec) !== JSON.stringify(sched.spec)) {
+      sched.spec = built.spec;
+      sched.revision += 1;
+      sched.rev += 1;
+      sched.cursor.nextDueAt = nextAtOrAfter(sched.spec, now());
+      sched.ended = sched.cursor.nextDueAt === null;
+      armSchedule(sched);
+    }
+    sched.overdue = trigger.overdue || null;
+  }
+
+  /**
    * Keeps definition time triggers and schedule records in step after a
    * publish, enable or disable. Changed specs get a new revision, which
    * invalidates occurrences queued for the old one.
@@ -10909,34 +13120,12 @@ const TaskAutomationMod = (() => {
     const s = getState();
     const record = getRecord(defId);
     const def = record ? getSnapshot(defId) : null;
-    const wanted = new Map();
-    if (def && record.enabled) {
-      for (const trigger of def.triggers || []) {
-        if (TIME_TRIGGER_TYPES.has(trigger.type) && trigger.enabled !== false) {
-          wanted.set(trigger.id, trigger);
-        }
-      }
-    }
+    const wanted = wantedTimeTriggers(def, record);
     const existing = Object.values(s.schedules).filter(
       (sc) => sc.definitionId === defId && sc.triggerId
     );
     for (const sched of existing) {
-      const trigger = wanted.get(sched.triggerId);
-      if (!trigger) {
-        removeSchedule(sched.id, null);
-        continue;
-      }
-      wanted.delete(sched.triggerId);
-      const built = specFromTrigger(trigger, sched.spec.anchor ?? now());
-      if (built.ok && JSON.stringify(built.spec) !== JSON.stringify(sched.spec)) {
-        sched.spec = built.spec;
-        sched.revision += 1;
-        sched.rev += 1;
-        sched.cursor.nextDueAt = nextAtOrAfter(sched.spec, now());
-        sched.ended = sched.cursor.nextDueAt === null;
-        armSchedule(sched);
-      }
-      sched.overdue = trigger.overdue || null;
+      syncTriggerSchedule(sched, wanted);
     }
     for (const trigger of wanted.values()) {
       const built = specFromTrigger(trigger, now());
@@ -10984,7 +13173,7 @@ const TaskAutomationMod = (() => {
    */
   function removeSchedule(id, by) {
     const s = getState();
-    if (!s.schedules[id]) {
+    if (!own(s.schedules, id)) {
       return false;
     }
     runtime.scheduler?.cancelKey(`sched:${id}`);
@@ -11331,7 +13520,7 @@ const TaskAutomationMod = (() => {
    * @returns {{ok: boolean, error?: string, vars?: object}} Result.
    */
   function pauseSchedule(id, by, expectedRev) {
-    const sched = getState().schedules[id];
+    const sched = own(getState().schedules, id);
     if (!sched) {
       return { ok: false, error: 'scheduleNotFound', vars: { id } };
     }
@@ -11353,12 +13542,13 @@ const TaskAutomationMod = (() => {
    *
    * @param {string} id Schedule ID.
    * @param {string} by Player ID.
-   * @param {'skipPausedRange'|'catchUp'} mode Resume mode.
+   * @param {'skipPausedRange'|'catchUp'} [mode] Resume mode (default `skipPausedRange`).
    * @param {number} [expectedRev] Stale-link guard.
    * @returns {{ok: boolean, skipped?: number, summary?: object, error?: string, vars?: object}} Result.
    */
-  function resumeSchedule(id, by, mode = 'skipPausedRange', expectedRev) {
-    const sched = getState().schedules[id];
+  function resumeSchedule(id, by, mode, expectedRev) {
+    const resumeMode = mode === undefined ? 'skipPausedRange' : mode;
+    const sched = own(getState().schedules, id);
     if (!sched) {
       return { ok: false, error: 'scheduleNotFound', vars: { id } };
     }
@@ -11371,8 +13561,8 @@ const TaskAutomationMod = (() => {
     sched.paused = false;
     sched.rev += 1;
     const at = now();
-    audit('schedule.resume', { schedule: id, by, mode });
-    if (mode === 'catchUp') {
+    audit('schedule.resume', { schedule: id, by, mode: resumeMode });
+    if (resumeMode === 'catchUp') {
       const summary = handleOverdue(sched, 'pause');
       return { ok: true, summary };
     }
@@ -11413,7 +13603,7 @@ const TaskAutomationMod = (() => {
    * @returns {{ok: boolean, before?: number[], after?: number[], error?: string, vars?: object}} Preview.
    */
   function previewOffset(id, offsetMinutes) {
-    const sched = getState().schedules[id];
+    const sched = own(getState().schedules, id);
     if (!sched) {
       return { ok: false, error: 'scheduleNotFound', vars: { id } };
     }
@@ -11589,28 +13779,41 @@ const TaskAutomationMod = (() => {
     table: 'width:100%;border-collapse:collapse;margin:4px 0;font-size:0.88em;',
     th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:4px 6px;text-align:left;border:1px solid ${COLOR_BORDER};`,
     td: `padding:4px 6px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;`,
-    btnAlt: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;`,
-    btnDanger: `background:${COLOR_DANGER_BG};color:#ffffff;padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;font-weight:bold;`,
-    navOn: `background:${COLOR_ACCENT};color:#1d2a3a;padding:2px 8px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;font-weight:bold;`,
-    ok: `color:${COLOR_OK};font-weight:bold;`,
+    // Button colours (chat.js draws every button the same size, as a table cell).
+    btn: 'primary',
+    btnAlt: 'secondary',
+    btnDanger: 'danger',
+    navOn: 'current',
+    ok: `color:${COLOR_SUCCESS};font-weight:bold;`,
     warn: `color:${COLOR_ACCENT};font-weight:bold;`,
   };
 
   const memory = { dirtySince: null, generation: 0, notices: new Map() };
 
   /**
-   * Builds a command link. Only command words, opaque IDs and numbers go into
-   * links; every value is quoted for the tokenizer and escaped for HTML.
+   * Describes a command button. Only command words, opaque IDs and numbers go
+   * into commands; every value is quoted for the tokenizer (and escaped for HTML
+   * when the button is drawn).
    *
-   * @param {string} label Link text.
+   * @param {string} label Button label.
    * @param {string[]} words Command words after the prefix.
-   * @param {string} [style] Inline style.
-   * @returns {string} HTML anchor.
+   * @param {string} [tone] Button colours: S.btn, S.btnAlt, S.btnDanger or S.navOn.
+   * @returns {object} Button from button().
    */
-  function commandLink(label, words, style = S.btn) {
+  function commandLink(label, words, tone = S.btn) {
     const command = [COMMAND, ...words.map((w) => quoteArg(w))].join(' ');
-    return `<a href="${escapeHtml(command)}" style="${style}">${escapeHtml(label)}</a>`;
+    return button(label, command, tone);
+  }
+
+  /**
+   * Builds one table row.
+   *
+   * @param {string[]} cells Cells (trusted HTML).
+   * @returns {string} HTML.
+   */
+  function tableRow$1(cells) {
+    const tds = cells.map((c) => `<td style="${S.td}">${c}</td>`).join('');
+    return `<tr>${tds}</tr>`;
   }
 
   /**
@@ -11625,9 +13828,7 @@ const TaskAutomationMod = (() => {
       return '';
     }
     const head = headings.map((h) => `<th style="${S.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${S.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
+    const body = rows.map(tableRow$1).join('');
     return `<table style="${S.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -11657,29 +13858,31 @@ const TaskAutomationMod = (() => {
     if (paged.pages <= 1) {
       return '';
     }
-    const parts = [];
-    if (paged.page > 1) {
-      parts.push(
-        commandLink(
-          t('dashboard.prev', lang),
-          ['dashboard', 'view', view, String(paged.page - 1)],
-          S.btnAlt
-        )
-      );
-    }
-    parts.push(
-      `<span style="${S.muted}">${escapeHtml(t('dashboard.page', lang, { page: paged.page, pages: paged.pages }))}</span>`
+    const prev =
+      paged.page > 1
+        ? commandLink(
+            t('dashboard.prev', lang),
+            ['dashboard', 'view', view, String(paged.page - 1)],
+            S.btnAlt
+          )
+        : null;
+    const next =
+      paged.page < paged.pages
+        ? commandLink(
+            t('dashboard.next', lang),
+            ['dashboard', 'view', view, String(paged.page + 1)],
+            S.btnAlt
+          )
+        : null;
+    return buildButtonRows(
+      [
+        {
+          labelHtml: `<span style="${S.muted}">${escapeHtml(t('dashboard.page', lang, { page: paged.page, pages: paged.pages }))}</span>`,
+          buttons: [prev, next],
+        },
+      ],
+      { widths: [90, 90] }
     );
-    if (paged.page < paged.pages) {
-      parts.push(
-        commandLink(
-          t('dashboard.next', lang),
-          ['dashboard', 'view', view, String(paged.page + 1)],
-          S.btnAlt
-        )
-      );
-    }
-    return `<div style="margin:4px 0">${parts.join(' ')}</div>`;
   }
 
   /**
@@ -11694,7 +13897,8 @@ const TaskAutomationMod = (() => {
       return '—';
     }
     const left = at - renderedAt;
-    return `${escapeHtml(formatUtc(at))}<br><span style="${S.muted}">${escapeHtml(left >= 0 ? `in ${formatDuration(left)}` : `${formatDuration(-left)} ago`)}</span>`;
+    const relative = left >= 0 ? `in ${formatDuration(left)}` : `${formatDuration(-left)} ago`;
+    return `${escapeHtml(formatUtc(at))}<br><span style="${S.muted}">${escapeHtml(relative)}</span>`;
   }
 
   /**
@@ -11726,11 +13930,40 @@ const TaskAutomationMod = (() => {
    * @returns {string} Text.
    */
   function triggerSummary(def) {
-    return (def?.triggers || [])
-      .map((tr) =>
-        tr.type === 'event' ? tr.event : tr.type === 'signal' ? `signal:${tr.name}` : tr.type
-      )
-      .join(', ');
+    return (def?.triggers || []).map(triggerLabel).join(', ');
+  }
+
+  /**
+   * Labels one trigger for the summary.
+   *
+   * @param {object} tr Trigger.
+   * @returns {string} Label.
+   */
+  function triggerLabel(tr) {
+    if (tr.type === 'event') {
+      return tr.event;
+    }
+    if (tr.type === 'signal') {
+      return `signal:${tr.name}`;
+    }
+    return tr.type;
+  }
+
+  /**
+   * Renders the Mod's running state as a coloured label.
+   *
+   * @param {object} s Mod state.
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function runtimeStatusHtml(s, lang) {
+    if (runtime.disabled) {
+      return `<span style="${S.warn}">${escapeHtml(t('dashboard.statusDisabled', lang))}</span>`;
+    }
+    if (s.halted) {
+      return `<span style="${S.warn}">${escapeHtml(t('dashboard.statusHalted', lang))}</span>`;
+    }
+    return `<span style="${S.ok}">${escapeHtml(t('dashboard.statusRunning', lang))}</span>`;
   }
 
   /**
@@ -11750,12 +13983,8 @@ const TaskAutomationMod = (() => {
         ['dashboard', 'view', v],
         v === view ? S.navOn : S.btnAlt
       )
-    ).join('');
-    const status = runtime.disabled
-      ? `<span style="${S.warn}">${escapeHtml(t('dashboard.statusDisabled', lang))}</span>`
-      : s.halted
-        ? `<span style="${S.warn}">${escapeHtml(t('dashboard.statusHalted', lang))}</span>`
-        : `<span style="${S.ok}">${escapeHtml(t('dashboard.statusRunning', lang))}</span>`;
+    );
+    const status = runtimeStatusHtml(s, lang);
     const controls = [
       commandLink(t('dashboard.refresh', lang), ['dashboard', 'refresh'], S.btnAlt),
       s.halted
@@ -11763,7 +13992,7 @@ const TaskAutomationMod = (() => {
         : commandLink(t('dashboard.stopAll', lang), ['stop-all', '--preview'], S.btnDanger),
       commandLink(t('dashboard.templates', lang), ['template', 'list'], S.btnAlt),
       commandLink(t('dashboard.help', lang), ['help'], S.btnAlt),
-    ].join('');
+    ];
     const sections = {
       overview: renderOverview,
       definitions: renderDefinitions,
@@ -11779,8 +14008,9 @@ const TaskAutomationMod = (() => {
       `<div style="${S.header}"><h1 style="${S.h1}">${escapeHtml(SCRIPT_NAME)}</h1>`,
       `<p style="${S.sub}">${escapeHtml(t('dashboard.generated', lang, { at: formatUtc(at), version: SCRIPT_VERSION }))}</p></div>`,
       `<p style="${S.muted}">${escapeHtml(t('dashboard.generatedNote', lang))}</p>`,
-      `<div style="margin:4px 0">${status} ${controls}</div>`,
-      `<div style="margin:6px 0">${nav}</div>`,
+      `<div style="margin:4px 0">${status}</div>`,
+      buildButtonGrid(controls, 4, HANDOUT_BODY_PX),
+      buildButtonGrid(nav, 4, HANDOUT_BODY_PX),
       body,
       '</div>',
     ].join('');
@@ -11838,7 +14068,7 @@ const TaskAutomationMod = (() => {
         : '',
       table$1(
         incidentHeadings(lang),
-        incidents.slice(0, 5).map((i) => incidentRow(i, lang))
+        incidents.slice(0, 5).map((i) => incidentRow$1(i, lang))
       ),
       next.length ? `<h2 style="${S.h2}">${escapeHtml(t('dashboard.nextTimes', lang))}</h2>` : '',
       table$1(
@@ -11878,9 +14108,38 @@ const TaskAutomationMod = (() => {
     if (getState().dashboard.drift) {
       items.push(t('dashboard.warnDrift', lang));
     }
-    return items.length
-      ? `<h2 style="${S.h2}">${escapeHtml(t('dashboard.warnings', lang))}</h2>${items.map((x) => `<p style="${S.warn}">${escapeHtml(x)}</p>`).join('')}`
-      : '';
+    if (!items.length) {
+      return '';
+    }
+    const paragraphs = items.map((x) => `<p style="${S.warn}">${escapeHtml(x)}</p>`).join('');
+    return `<h2 style="${S.h2}">${escapeHtml(t('dashboard.warnings', lang))}</h2>${paragraphs}`;
+  }
+
+  /**
+   * Builds the disable (or enable) link for a definition row. A disabled
+   * definition with no published snapshot gets no link.
+   *
+   * @param {object} record Definition record.
+   * @param {object|null} def Definition snapshot.
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function toggleLink(record, def, lang) {
+    if (record.enabled) {
+      return commandLink(
+        t('buttons.disable', lang),
+        ['definition', 'disable', '--id', record.id, '--rev', String(record.rev)],
+        S.btnAlt
+      );
+    }
+    if (def) {
+      return commandLink(
+        t('buttons.enable', lang),
+        ['definition', 'enable', '--id', record.id, '--rev', String(record.rev)],
+        S.btnAlt
+      );
+    }
+    return '';
   }
 
   /**
@@ -11901,21 +14160,9 @@ const TaskAutomationMod = (() => {
         def && record.enabled
           ? commandLink(t('buttons.start', lang), ['instance', 'start', '--definition', record.id])
           : '',
-        record.enabled
-          ? commandLink(
-              t('buttons.disable', lang),
-              ['definition', 'disable', '--id', record.id, '--rev', String(record.rev)],
-              S.btnAlt
-            )
-          : def
-            ? commandLink(
-                t('buttons.enable', lang),
-                ['definition', 'enable', '--id', record.id, '--rev', String(record.rev)],
-                S.btnAlt
-              )
-            : '',
+        toggleLink(record, def, lang),
         commandLink(t('buttons.show', lang), ['definition', 'show', '--id', record.id], S.btnAlt),
-      ].join('');
+      ];
       const state = record.enabled
         ? t('dashboard.enabled', lang)
         : t('dashboard.disabled', lang, { reason: record.disabledReason || '—' });
@@ -11924,7 +14171,7 @@ const TaskAutomationMod = (() => {
         escapeHtml(state),
         escapeHtml(triggerSummary(def)),
         deadline(next, at),
-        actions,
+        buildButtonStack(actions),
       ];
     });
     return [
@@ -12028,16 +14275,21 @@ const TaskAutomationMod = (() => {
       inst.latenessMs > getConfig().graceMs
         ? `<br><span style="${S.muted}">${escapeHtml(t('dashboard.late', lang, { late: formatDuration(inst.latenessMs) }))}</span>`
         : '';
+    const statusKey = `statuses.${inst.status}`;
+    const statusText = escapeHtml(t(statusKey, lang));
+    const waitNote = wait.text
+      ? `<br><span style="${S.muted}">${escapeHtml(wait.text)}</span>`
+      : '';
     return [
       `${escapeHtml(inst.id)}<br><span style="${S.muted}">${escapeHtml(inst.definitionId)} r${inst.definitionRevision}</span>`,
-      `${escapeHtml(t(`statuses.${inst.status}`, lang))}${wait.text ? `<br><span style="${S.muted}">${escapeHtml(wait.text)}</span>` : ''}${late}`,
+      `${statusText}${waitNote}${late}`,
       escapeHtml(
         targets.slice(0, 3).map(targetLabel).join(', ') +
           (targets.length > 3 ? ` +${targets.length - 3}` : '')
       ),
       escapeHtml(currentStep(inst)),
       deadline(wait.at, at),
-      actions.join(''),
+      buildButtonStack(actions),
     ];
   }
 
@@ -12142,7 +14394,7 @@ const TaskAutomationMod = (() => {
    * @param {string} lang Locale.
    * @returns {string[]} Cells.
    */
-  function incidentRow(incident, lang) {
+  function incidentRow$1(incident, lang) {
     const actions = [];
     if (incident.status === 'open') {
       actions.push(
@@ -12162,9 +14414,7 @@ const TaskAutomationMod = (() => {
           incident.id,
           '--mode',
           'runOnce',
-        ])
-      );
-      actions.push(
+        ]),
         commandLink(
           t('buttons.recoverSkip', lang),
           ['recovery', 'preview', '--incident', incident.id, '--mode', 'skip'],
@@ -12185,12 +14435,17 @@ const TaskAutomationMod = (() => {
     const range = incident.range
       ? `${formatUtc(incident.range.from)} → ${formatUtc(incident.range.to)}`
       : '—';
+    const statusKey = `incidentStatus.${incident.status}`;
+    const causeKey = `causes.${incident.cause}`;
+    const policyNote = incident.policy
+      ? `<br><span style="${S.muted}">${escapeHtml(incident.policy)}</span>`
+      : '';
     return [
-      `${escapeHtml(incident.id)}<br><span style="${S.muted}">${escapeHtml(target)} · ${escapeHtml(t(`incidentStatus.${incident.status}`, lang))}</span>`,
-      `${escapeHtml(t(`causes.${incident.cause}`, lang))}${incident.policy ? `<br><span style="${S.muted}">${escapeHtml(incident.policy)}</span>` : ''}`,
+      `${escapeHtml(incident.id)}<br><span style="${S.muted}">${escapeHtml(target)} · ${escapeHtml(t(statusKey, lang))}</span>`,
+      `${escapeHtml(t(causeKey, lang))}${policyNote}`,
       escapeHtml(range),
       escapeHtml(String(incident.count)),
-      actions.join(''),
+      buildButtonStack(actions),
     ];
   }
 
@@ -12208,11 +14463,52 @@ const TaskAutomationMod = (() => {
       paged.items.length
         ? table$1(
             incidentHeadings(lang),
-            paged.items.map((i) => incidentRow(i, lang))
+            paged.items.map((i) => incidentRow$1(i, lang))
           )
         : `<p style="${S.p}">${escapeHtml(t('dashboard.noIncidents', lang))}</p>`,
       pager('incidents', paged, lang),
     ].join('');
+  }
+
+  /**
+   * Renders the error note of a finished run, or an empty string.
+   *
+   * @param {object|null} error Run error.
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function historyErrorNote(error, lang) {
+    if (!error) {
+      return '';
+    }
+    const reasonKey = `runErrors.${error.reason}`;
+    const reason = escapeHtml(truncate(t(reasonKey, lang, error.vars || {}), 120));
+    const step = error.stepId ? ` @ ${escapeHtml(error.stepId)}` : '';
+    return `<br><span style="${S.muted}">${reason}${step}</span>`;
+  }
+
+  /**
+   * Renders one history row.
+   *
+   * @param {object} h History entry.
+   * @param {string} lang Locale.
+   * @returns {string[]} Cells.
+   */
+  function historyRow(h, lang) {
+    const statusKey = `statuses.${h.status}`;
+    const uncertain = h.uncertain
+      ? ` / ${t('dashboard.uncertain', lang, { count: h.uncertain })}`
+      : '';
+    return [
+      `${escapeHtml(h.id)}<br><span style="${S.muted}">${escapeHtml(h.definitionId)} r${h.revision}</span>`,
+      `${escapeHtml(t(statusKey, lang))}${historyErrorNote(h.error, lang)}`,
+      escapeHtml(formatUtc(h.completedAt)),
+      escapeHtml(formatDuration(h.durationMs)),
+      escapeHtml(`${h.effects}${uncertain}`),
+      buildButtonStack([
+        commandLink(t('buttons.rerun', lang), ['instance', 'rerun', '--id', h.id], S.btnAlt),
+      ]),
+    ];
   }
 
   /**
@@ -12225,16 +14521,7 @@ const TaskAutomationMod = (() => {
   function renderHistory(page, lang) {
     const items = [...getState().history].reverse();
     const paged = paginate(items, page);
-    const rows = paged.items.map((h) => [
-      `${escapeHtml(h.id)}<br><span style="${S.muted}">${escapeHtml(h.definitionId)} r${h.revision}</span>`,
-      `${escapeHtml(t(`statuses.${h.status}`, lang))}${h.error ? `<br><span style="${S.muted}">${escapeHtml(truncate(t(`runErrors.${h.error.reason}`, lang, h.error.vars || {}), 120))}${h.error.stepId ? ` @ ${escapeHtml(h.error.stepId)}` : ''}</span>` : ''}`,
-      escapeHtml(formatUtc(h.completedAt)),
-      escapeHtml(formatDuration(h.durationMs)),
-      escapeHtml(
-        `${h.effects}${h.uncertain ? ` / ${t('dashboard.uncertain', lang, { count: h.uncertain })}` : ''}`
-      ),
-      commandLink(t('buttons.rerun', lang), ['instance', 'rerun', '--id', h.id], S.btnAlt),
-    ]);
+    const rows = paged.items.map((h) => historyRow(h, lang));
     return [
       `<h2 style="${S.h2}">${escapeHtml(t('dashboard.views.history', lang))}</h2>`,
       rows.length
@@ -12320,7 +14607,9 @@ const TaskAutomationMod = (() => {
       return [
         escapeHtml(truncate(def.name, 60)),
         escapeHtml(truncate(def.description || '', 160)),
-        commandLink(t('buttons.start', lang), ['instance', 'start', '--definition', r.id]),
+        buildButtonStack([
+          commandLink(t('buttons.start', lang), ['instance', 'start', '--definition', r.id]),
+        ]),
       ];
     });
     const runs = listInstances(
@@ -12596,9 +14885,9 @@ const TaskAutomationMod = (() => {
     memory.notices.set(kind, at);
     const url = dashboardUrl();
     const link = url
-      ? ` <a href="${escapeHtml(url)}" style="${S.btnAlt}">${escapeHtml(t('buttons.dashboard', getConfig().language))}</a>`
+      ? buildButtonGrid([button(t('buttons.dashboard', getConfig().language), url, S.btnAlt)])
       : '';
-    whisper(null, SCRIPT_NAME, `<div>${escapeHtml(text)}${link}</div>`);
+    whisper(null, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>${link}`);
   }
 
   /**
@@ -13019,32 +15308,53 @@ const TaskAutomationMod = (() => {
   function buildTriggerIndex() {
     const index = new Map();
     for (const record of listRecords()) {
-      if (!record.enabled || !record.current) {
-        continue;
-      }
-      const def = getSnapshot(record.id);
-      for (const trigger of def?.triggers || []) {
-        if (trigger.enabled === false) {
-          continue;
-        }
-        const type =
-          trigger.type === 'event'
-            ? trigger.event
-            : trigger.type === 'signal'
-              ? 'signal'
-              : trigger.type === 'chat'
-                ? 'chat'
-                : null;
-        if (!type) {
-          continue;
-        }
-        if (!index.has(type)) {
-          index.set(type, []);
-        }
-        index.get(type).push({ defId: record.id, trigger, def });
+      if (record.enabled && record.current) {
+        indexDefinitionTriggers(index, record);
       }
     }
     return index;
+  }
+
+  /**
+   * Returns the event type a trigger is indexed under, or null when it is not
+   * an event, signal or chat trigger.
+   *
+   * @param {object} trigger Trigger.
+   * @returns {string|null} Event type.
+   */
+  function triggerIndexType(trigger) {
+    if (trigger.type === 'event') {
+      return trigger.event;
+    }
+    if (trigger.type === 'signal' || trigger.type === 'chat') {
+      return trigger.type;
+    }
+    return null;
+  }
+
+  /**
+   * Adds the enabled event, signal and chat triggers of one definition to the
+   * trigger index.
+   *
+   * @param {Map<string, object[]>} index Index (added to).
+   * @param {object} record Definition record.
+   * @returns {void}
+   */
+  function indexDefinitionTriggers(index, record) {
+    const def = getSnapshot(record.id);
+    for (const trigger of def?.triggers || []) {
+      if (trigger.enabled === false) {
+        continue;
+      }
+      const type = triggerIndexType(trigger);
+      if (!type) {
+        continue;
+      }
+      if (!index.has(type)) {
+        index.set(type, []);
+      }
+      index.get(type).push({ defId: record.id, trigger, def });
+    }
   }
 
   /**
@@ -13198,6 +15508,36 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Picks current and max from previous attribute values (plain or object).
+   *
+   * @param {object} [src] Previous values.
+   * @returns {{current: *, max: *}|null} Values.
+   */
+  function pickAttributeValues(src) {
+    return src
+      ? { current: src.current ?? src.get?.('current'), max: src.max ?? src.get?.('max') }
+      : null;
+  }
+
+  /**
+   * Returns the "old" snapshot for an attribute event.
+   *
+   * @param {string} type attribute.add / change / destroy.
+   * @param {object} obj Roll20 attribute.
+   * @param {object} [prev] Previous values.
+   * @returns {{current: *, max: *}|null} Snapshot.
+   */
+  function attributeOldSnap(type, obj, prev) {
+    if (type === 'attribute.change') {
+      return pickAttributeValues(prev);
+    }
+    if (type === 'attribute.destroy') {
+      return { current: obj.get('current'), max: obj.get('max') };
+    }
+    return null;
+  }
+
+  /**
    * Routes attribute events.
    *
    * @param {string} type attribute.add / change / destroy.
@@ -13206,18 +15546,9 @@ const TaskAutomationMod = (() => {
    * @returns {void}
    */
   function onAttribute(type, obj, prev) {
-    const pick = (src) =>
-      src
-        ? { current: src.current ?? src.get?.('current'), max: src.max ?? src.get?.('max') }
-        : null;
     const newSnap =
       type === 'attribute.destroy' ? null : { current: obj.get('current'), max: obj.get('max') };
-    const oldSnap =
-      type === 'attribute.change'
-        ? pick(prev)
-        : type === 'attribute.destroy'
-          ? { current: obj.get('current'), max: obj.get('max') }
-          : null;
+    const oldSnap = attributeOldSnap(type, obj, prev);
     const changed = type === 'attribute.change' ? changedProps(oldSnap, newSnap) : [];
     if (type === 'attribute.change' && !changed.length) {
       return;
@@ -13412,27 +15743,49 @@ const TaskAutomationMod = (() => {
       msg.target !== undefined;
     for (const entry of entries) {
       const trigger = entry.trigger;
-      const channels = trigger.channels || ['general', 'emote', 'desc'];
-      if (!channels.includes(msg.type) && !(isPrivate && trigger.private)) {
-        continue;
-      }
-      if (isPrivate && !(trigger.private && getConfig().privateChatTriggers)) {
+      if (!chatTriggerListens(trigger, msg.type, isPrivate)) {
         continue;
       }
       const text = truncate(toText(msg.content), 500);
-      const lower = text.toLowerCase();
-      const m = trigger.match;
-      const hit =
-        (typeof m.equals === 'string' && lower === m.equals.toLowerCase()) ||
-        (typeof m.contains === 'string' && lower.includes(m.contains.toLowerCase())) ||
-        (typeof m.startsWith === 'string' && lower.startsWith(m.startsWith.toLowerCase()));
-      if (hit) {
+      if (chatTextMatches(trigger.match, text.toLowerCase())) {
         handleTrigger(
           entry,
           envelope({ type: 'chat', name: msg.type, value: text, actor: msg.playerid || null })
         );
       }
     }
+  }
+
+  /**
+   * Returns true when a chat trigger listens to a message of this type and
+   * privacy.
+   *
+   * @param {object} trigger Chat trigger.
+   * @param {string} msgType Roll20 message type.
+   * @param {boolean} isPrivate True for whispers, rolls and targeted messages.
+   * @returns {boolean} True when the trigger listens.
+   */
+  function chatTriggerListens(trigger, msgType, isPrivate) {
+    const channels = trigger.channels || ['general', 'emote', 'desc'];
+    if (!channels.includes(msgType) && !(isPrivate && trigger.private)) {
+      return false;
+    }
+    return !(isPrivate && !(trigger.private && getConfig().privateChatTriggers));
+  }
+
+  /**
+   * Returns true when lower-cased chat text meets a chat trigger's match.
+   *
+   * @param {{equals?: string, contains?: string, startsWith?: string}} m Match.
+   * @param {string} lower Lower-cased text.
+   * @returns {boolean} True on a hit.
+   */
+  function chatTextMatches(m, lower) {
+    return (
+      (typeof m.equals === 'string' && lower === m.equals.toLowerCase()) ||
+      (typeof m.contains === 'string' && lower.includes(m.contains.toLowerCase())) ||
+      (typeof m.startsWith === 'string' && lower.startsWith(m.startsWith.toLowerCase()))
+    );
   }
 
   /**
@@ -13611,11 +15964,44 @@ const TaskAutomationMod = (() => {
     if (!filter) {
       return true;
     }
-    const inList = (list, value) => !Array.isArray(list) || list.includes(value);
-    if (!inList(filter.objectIds, event.objectId) || !inList(filter.pageIds, event.pageId)) {
+    return (
+      matchesIdentity(filter, event) &&
+      matchesChanges(filter, event) &&
+      matchesCrossing(filter.crossing, event) &&
+      matchesBinding(filter, event, scope) &&
+      matchesCondition(filter.condition, event, scope)
+    );
+  }
+
+  /**
+   * Returns true when a value is in a filter list, or the list is not set.
+   *
+   * @param {*} list Filter list.
+   * @param {*} value Value.
+   * @returns {boolean} True when allowed.
+   */
+  function inFilterList(list, value) {
+    return !Array.isArray(list) || list.includes(value);
+  }
+
+  /**
+   * Checks the ID, name, signal, definition and adapter parts of a filter.
+   *
+   * @param {object} filter Filter.
+   * @param {object} event Event.
+   * @returns {boolean} True on a match.
+   */
+  function matchesIdentity(filter, event) {
+    if (
+      !inFilterList(filter.objectIds, event.objectId) ||
+      !inFilterList(filter.pageIds, event.pageId)
+    ) {
       return false;
     }
-    if (!inList(filter.characterIds, event.characterId) || !inList(filter.names, event.name)) {
+    if (
+      !inFilterList(filter.characterIds, event.characterId) ||
+      !inFilterList(filter.names, event.name)
+    ) {
       return false;
     }
     if (filter.attribute !== undefined && event.name !== filter.attribute) {
@@ -13627,9 +16013,18 @@ const TaskAutomationMod = (() => {
     if (filter.definitionId !== undefined && event.name !== filter.definitionId) {
       return false;
     }
-    if (filter.adapter !== undefined && event.adapter !== filter.adapter) {
-      return false;
-    }
+    return !(filter.adapter !== undefined && event.adapter !== filter.adapter);
+  }
+
+  /**
+   * Checks the changed-property, `changedTo` and `changedFrom` parts of a
+   * filter.
+   *
+   * @param {object} filter Filter.
+   * @param {object} event Event.
+   * @returns {boolean} True on a match.
+   */
+  function matchesChanges(filter, event) {
     if (
       Array.isArray(filter.properties) &&
       !(event.changed || []).some((p) => filter.properties.includes(p))
@@ -13646,76 +16041,113 @@ const TaskAutomationMod = (() => {
         return false;
       }
     }
-    if (filter.crossing) {
-      const { property, direction, threshold } = filter.crossing;
-      const before = parseStrictNumber(event.old?.[property]);
-      const after = parseStrictNumber(event.new?.[property]);
-      if (before === null || after === null) {
-        return false;
-      }
-      // Crossing only: staying below (or above) the threshold does not fire again.
-      const crossed =
-        direction === 'below'
-          ? before > threshold && after <= threshold
-          : before < threshold && after >= threshold;
-      if (!crossed) {
-        return false;
-      }
-    }
-    if (filter.binding !== undefined) {
-      const ids = scope.inst?.bindings?.[filter.binding] || [];
-      if (!ids.includes(event.objectId) && !ids.includes(event.characterId)) {
-        return false;
-      }
-    }
-    if (filter.condition !== undefined) {
-      const value = evaluate(filter.condition, {
-        resolve: (path) => {
-          const parts = path.split('.');
-          const root = parts.shift();
-          if (root === 'event') {
-            return readPath(event, parts);
-          }
-          if (root === 'now') {
-            return { found: true, value: now() };
-          }
-          if (root === 'param' && scope.inst) {
-            return readPath(scope.inst.params, parts);
-          }
-          if (root === 'var' && scope.branch) {
-            return readPath(scope.branch.variables, parts);
-          }
-          if (root === 'run' && scope.inst && parts[0] === 'id') {
-            return { found: true, value: scope.inst.id };
-          }
-          return { found: false };
-        },
-      });
-      if (value === MISSING || !truthy(value)) {
-        return false;
-      }
-    }
     return true;
   }
 
   /**
-   * Applies a trigger's filters and rate controls, then admits a run.
+   * Checks a threshold crossing filter.
    *
-   * @param {{defId: string, trigger: object, def: object}} entry Index entry.
+   * @param {{property: string, direction: string, threshold: number}} [crossing] Crossing.
    * @param {object} event Event.
-   * @returns {void}
+   * @returns {boolean} True on a match (or no crossing filter).
    */
-  function handleTrigger(entry, event) {
-    const { defId, trigger } = entry;
+  function matchesCrossing(crossing, event) {
+    if (!crossing) {
+      return true;
+    }
+    const { property, direction, threshold } = crossing;
+    const before = parseStrictNumber(event.old?.[property]);
+    const after = parseStrictNumber(event.new?.[property]);
+    if (before === null || after === null) {
+      return false;
+    }
+    // Crossing only: staying below (or above) the threshold does not fire again.
+    return direction === 'below'
+      ? before > threshold && after <= threshold
+      : before < threshold && after >= threshold;
+  }
+
+  /**
+   * Checks a binding filter against the run's bound IDs.
+   *
+   * @param {object} filter Filter.
+   * @param {object} event Event.
+   * @param {{inst?: object}} scope Run scope.
+   * @returns {boolean} True on a match (or no binding filter).
+   */
+  function matchesBinding(filter, event, scope) {
+    if (filter.binding === undefined) {
+      return true;
+    }
+    const ids = own(scope.inst?.bindings, filter.binding) || [];
+    return ids.includes(event.objectId) || ids.includes(event.characterId);
+  }
+
+  /**
+   * Checks a filter's condition expression.
+   *
+   * @param {*} condition Condition expression.
+   * @param {object} event Event.
+   * @param {{inst?: object, branch?: object}} scope Run scope.
+   * @returns {boolean} True on a match (or no condition).
+   */
+  function matchesCondition(condition, event, scope) {
+    if (condition === undefined) {
+      return true;
+    }
+    const value = evaluate(condition, { resolve: (path) => resolveFilterPath(path, event, scope) });
+    return !(value === MISSING || !truthy(value));
+  }
+
+  /**
+   * Resolves a path in a filter condition.
+   *
+   * @param {string} path Dotted path.
+   * @param {object} event Event.
+   * @param {{inst?: object, branch?: object}} scope Run scope.
+   * @returns {{found: boolean, value?: *}} Lookup result.
+   */
+  function resolveFilterPath(path, event, scope) {
+    const parts = path.split('.');
+    const root = parts.shift();
+    if (root === 'event') {
+      return readPath(event, parts);
+    }
+    if (root === 'now') {
+      return { found: true, value: now() };
+    }
+    if (root === 'param' && scope.inst) {
+      return readPath(scope.inst.params, parts);
+    }
+    if (root === 'var' && scope.branch) {
+      return readPath(scope.branch.variables, parts);
+    }
+    if (root === 'run' && scope.inst && parts[0] === 'id') {
+      return { found: true, value: scope.inst.id };
+    }
+    return { found: false };
+  }
+
+  /**
+   * Returns true when an enabled definition's trigger accepts an event: the
+   * source is allowed, a signal matches by name and player rights, and an
+   * event trigger's filter matches.
+   *
+   * @param {string} defId Definition ID.
+   * @param {object} trigger Trigger.
+   * @param {object} event Event.
+   * @returns {boolean} True when accepted.
+   */
+  function triggerAccepts(defId, trigger, event) {
     const record = getRecord(defId);
     if (!record?.enabled) {
-      return;
+      return false;
     }
     if (!allowSource(event, defId, trigger)) {
-      return;
+      return false;
     }
     if (trigger.type === 'signal' && event.name !== trigger.name) {
-      return;
+      return false;
     }
     if (
       trigger.type === 'signal' &&
@@ -13723,26 +16155,44 @@ const TaskAutomationMod = (() => {
       !isGm(event.actor) &&
       !trigger.players
     ) {
-      return;
+      return false;
     }
-    if (trigger.type === 'event' && !matchFilter(trigger.filter, event)) {
-      return;
-    }
-    const s = getState();
-    const coalesce = trigger.coalesce === 'objectId' && event.objectId ? `:${event.objectId}` : '';
-    const key = `${defId}/${trigger.id}${coalesce}`;
-    const ts =
-      s.triggerState[key] ||
-      (s.triggerState[key] = {
+    return !(trigger.type === 'event' && !matchFilter(trigger.filter, event));
+  }
+
+  /**
+   * Returns the stored state for a trigger key, creating it on first use.
+   *
+   * @param {object} s Mod state.
+   * @param {string} key Trigger state key.
+   * @returns {object} Trigger state.
+   */
+  function triggerStateFor(s, key) {
+    if (!s.triggerState[key]) {
+      s.triggerState[key] = {
         cooldownUntil: 0,
         burst: null,
         debounce: null,
         suppressed: 0,
         dropped: 0,
         fired: 0,
-      });
-    const at = now();
-    // Burst cap: aggregate drops instead of logging each one.
+      };
+    }
+    return s.triggerState[key];
+  }
+
+  /**
+   * Counts an event against the trigger's burst cap. Drops are aggregated:
+   * only the first drop in a window raises an incident.
+   *
+   * @param {object} ts Trigger state.
+   * @param {object} trigger Trigger.
+   * @param {string} defId Definition ID.
+   * @param {string} key Trigger state key.
+   * @param {number} at Current time.
+   * @returns {boolean} True when the event is dropped.
+   */
+  function burstCapped(ts, trigger, defId, key, at) {
     const burst = trigger.burst || { count: getLimits().burstPerTrigger, windowMs: 10000 };
     if (!ts.burst || at - ts.burst.start > burst.windowMs) {
       ts.burst = { start: at, count: 0 };
@@ -13761,6 +16211,28 @@ const TaskAutomationMod = (() => {
           range: { from: ts.burst.start, to: at },
         });
       }
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Applies a trigger's filters and rate controls, then admits a run.
+   *
+   * @param {{defId: string, trigger: object, def: object}} entry Index entry.
+   * @param {object} event Event.
+   * @returns {void}
+   */
+  function handleTrigger(entry, event) {
+    const { defId, trigger } = entry;
+    if (!triggerAccepts(defId, trigger, event)) {
+      return;
+    }
+    const coalesce = trigger.coalesce === 'objectId' && event.objectId ? `:${event.objectId}` : '';
+    const key = `${defId}/${trigger.id}${coalesce}`;
+    const ts = triggerStateFor(getState(), key);
+    const at = now();
+    if (burstCapped(ts, trigger, defId, key, at)) {
       return;
     }
     if (trigger.debounceMs) {
@@ -14110,19 +16582,25 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Two narrow button columns at the right of a list's rows, for short labels
+   * (Start, Show, Pause, Resume, Inspect, Remove), so the text keeps its room.
+   */
+  const TWO_COLUMNS = { widths: [72, 72] };
+
+  /** The missed-work list's columns: Acknowledge needs a wider button. */
+  const INCIDENT_COLUMNS = { widths: [100, LIST_BUTTON_PX] };
+
+  /**
    * Whispers a short success line, with optional buttons.
    *
    * @param {string} playerId Player.
    * @param {string} text Text.
-   * @param {string[]} [buttons] Button HTML.
+   * @param {object[]} [buttons] Buttons from buildButton().
    * @returns {void}
    */
   function ok(playerId, text, buttons = []) {
-    whisper(
-      playerId,
-      SCRIPT_NAME,
-      `<div>${escapeHtml(text)}</div>${buttons.length ? `<div style="margin-top:3px">${buttons.join('')}</div>` : ''}`
-    );
+    const buttonRow = buildButtonGrid(buttons);
+    whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>${buttonRow}`);
   }
 
   /**
@@ -14156,31 +16634,58 @@ const TaskAutomationMod = (() => {
     const positional = [];
     for (let i = 0; i < words.length; i += 1) {
       const word = words[i];
-      if (!word.quoted && word.text.startsWith('--')) {
-        const name = word.text.slice(2);
-        const kind = spec[name];
-        if (!kind) {
-          return { error: 'unknownOption', vars: { option: word.text } };
-        }
-        if (kind === 'flag') {
-          opts[name] = true;
-          continue;
-        }
-        const next = words[i + 1];
-        if (!next || (!next.quoted && next.text.startsWith('--'))) {
-          return { error: 'missingValue', vars: { option: word.text } };
-        }
-        i += 1;
-        if (kind === 'multi') {
-          (opts[name] = opts[name] || []).push(next.text);
-        } else {
-          opts[name] = next.text;
-        }
-      } else {
+      if (!isOptionWord(word)) {
         positional.push(word.text);
+        continue;
       }
+      const result = applyOption(opts, spec, word, words[i + 1]);
+      if (result.error) {
+        return result;
+      }
+      i += result.consumed;
     }
     return { opts, positional };
+  }
+
+  /**
+   * Tells whether a word is an unquoted `--option`.
+   *
+   * @param {{text: string, quoted: boolean}|undefined} word Word.
+   * @returns {boolean} True for an option word.
+   */
+  function isOptionWord(word) {
+    return Boolean(word) && !word.quoted && word.text.startsWith('--');
+  }
+
+  /**
+   * Applies one `--name [value]` option to the options map.
+   *
+   * @param {object} opts Options being built.
+   * @param {object} spec Option kinds: 'value' | 'flag' | 'multi'.
+   * @param {{text: string, quoted: boolean}} word The option word.
+   * @param {{text: string, quoted: boolean}|undefined} next The word after it.
+   * @returns {{consumed: number, error?: string, vars?: object}} Words consumed after the option, or an error.
+   */
+  function applyOption(opts, spec, word, next) {
+    const name = word.text.slice(2);
+    const kind = own(spec, name);
+    if (!kind) {
+      return { error: 'unknownOption', vars: { option: word.text } };
+    }
+    if (kind === 'flag') {
+      opts[name] = true;
+      return { consumed: 0 };
+    }
+    if (!next || isOptionWord(next)) {
+      return { error: 'missingValue', vars: { option: word.text } };
+    }
+    if (kind === 'multi') {
+      opts[name] = opts[name] || [];
+      opts[name].push(next.text);
+    } else {
+      opts[name] = next.text;
+    }
+    return { consumed: 1 };
   }
 
   /**
@@ -14204,7 +16709,8 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Map, or null when malformed.
    */
   function pairs(list) {
-    const out = {};
+    // No prototype, so that a pair named `__proto__` is kept and refused.
+    const out = Object.create(null);
     for (const item of list || []) {
       const at = item.indexOf('=');
       if (at < 1) {
@@ -14343,6 +16849,19 @@ const TaskAutomationMod = (() => {
   // ---------------------------------------------------------------------------
 
   /**
+   * Picks the translation key for the Mod's overall status.
+   *
+   * @param {object} s Persistent state.
+   * @returns {string} Translation key.
+   */
+  function menuStatusKey(s) {
+    if (runtime.disabled) {
+      return 'dashboard.statusDisabled';
+    }
+    return s.halted ? 'dashboard.statusHalted' : 'dashboard.statusRunning';
+  }
+
+  /**
    * Shows the main menu.
    *
    * @param {string} playerId Player.
@@ -14352,11 +16871,7 @@ const TaskAutomationMod = (() => {
     const l = lang();
     const s = getState();
     const active = listInstances((i) => ACTIVE_STATUSES.has(i.status));
-    const status = runtime.disabled
-      ? t('dashboard.statusDisabled', l)
-      : s.halted
-        ? t('dashboard.statusHalted', l)
-        : t('dashboard.statusRunning', l);
+    const status = t(menuStatusKey(s), l);
     const url = dashboardUrl();
     const lines = [
       buildRow(t('menu.status', l), escapeHtml(status)),
@@ -14368,19 +16883,19 @@ const TaskAutomationMod = (() => {
       ),
       buildRow(t('menu.incidents', l), escapeHtml(String(openIncidents().length))),
       buildDivider(),
-      url
-        ? `<a href="${escapeHtml(url)}" style="display:inline-block;margin:1px 2px">${escapeHtml(t('buttons.dashboard', l))}</a>`
-        : '',
-      buildButton(t('buttons.refresh', l), cmd('dashboard', 'open')),
-      buildButton(t('buttons.definitions', l), cmd('definition', 'list')),
-      buildButton(t('buttons.runs', l), cmd('instance', 'list')),
-      buildButton(t('buttons.templates', l), cmd('template', 'list')),
-      buildSecondaryButton(t('buttons.incidents', l), cmd('report', 'missed')),
-      buildSecondaryButton(t('buttons.help', l), cmd('help')),
-      buildSecondaryButton(
-        s.halted ? t('dashboard.resumeAll', l) : t('dashboard.stopAll', l),
-        s.halted ? cmd('resume-all') : cmd('stop-all', '--preview')
-      ),
+      buildButtonGrid([
+        url ? buildButton(t('buttons.dashboard', l), url) : '',
+        buildButton(t('buttons.refresh', l), cmd('dashboard', 'open')),
+        buildButton(t('buttons.definitions', l), cmd('definition', 'list')),
+        buildButton(t('buttons.runs', l), cmd('instance', 'list')),
+        buildButton(t('buttons.templates', l), cmd('template', 'list')),
+        buildSecondaryButton(t('buttons.incidents', l), cmd('report', 'missed')),
+        buildSecondaryButton(t('buttons.help', l), cmd('help')),
+        buildSecondaryButton(
+          s.halted ? t('dashboard.resumeAll', l) : t('dashboard.stopAll', l),
+          s.halted ? cmd('resume-all') : cmd('stop-all', '--preview')
+        ),
+      ]),
     ];
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
   }
@@ -14399,10 +16914,11 @@ const TaskAutomationMod = (() => {
       : HELP_COMMANDS.filter(([, key]) =>
           ['help', 'instanceStart', 'instance', 'signal'].includes(key)
         );
-    const rows = keys.map(
-      ([text, key]) =>
-        `<div style="margin:2px 0"><code>${escapeHtml(`${COMMAND} ${text}`.trim())}</code><br><span style="font-size:0.85em">${escapeHtml(t(`help.${key}`, l))}</span></div>`
-    );
+    const rows = keys.map(([text, key]) => {
+      const usage = `${COMMAND} ${text}`.trim();
+      const helpKey = `help.${key}`;
+      return `<div style="margin:2px 0"><code>${escapeHtml(usage)}</code><br><span style="font-size:0.85em">${escapeHtml(t(helpKey, l))}</span></div>`;
+    });
     whisper(playerId, t('titles.help', l), rows);
   }
 
@@ -14429,7 +16945,7 @@ const TaskAutomationMod = (() => {
           playerId,
           SCRIPT_NAME,
           url
-            ? `<a href="${escapeHtml(url)}">${escapeHtml(t('buttons.dashboard', l))}</a>`
+            ? buildButtonGrid([buildButton(t('buttons.dashboard', l), url)])
             : escapeHtml(t('errors.dashboardMissing', l))
         );
         return;
@@ -14473,10 +16989,10 @@ const TaskAutomationMod = (() => {
     const l = lang();
     return errors
       .slice(0, 15)
-      .map(
-        (e) =>
-          `<div style="font-size:0.9em">• <strong>${escapeHtml(describePath(e.path))}</strong>: ${escapeHtml(t(`validation.${e.code}`, l, e.vars || {}))}</div>`
-      )
+      .map((e) => {
+        const key = `validation.${e.code}`;
+        return `<div style="font-size:0.9em">• <strong>${escapeHtml(describePath(e.path))}</strong>: ${escapeHtml(t(key, l, e.vars || {}))}</div>`;
+      })
       .join('');
   }
 
@@ -14526,166 +17042,189 @@ const TaskAutomationMod = (() => {
       fail(playerId, 'badRev');
       return;
     }
-    const needId = () => {
-      if (!opts.id || !getRecord(opts.id)) {
-        fail(playerId, 'definitionNotFound', { id: opts.id || '' });
-        return false;
+    const handler = Object.hasOwn(DEFINITION_VERBS, verb) ? DEFINITION_VERBS[verb] : null;
+    if (!handler) {
+      fail(playerId, 'unknownCommand', { command: `definition ${verb}` });
+      return;
+    }
+    handler({ msg, playerId, opts, l, rev, verb, sub: nested ? sub : '', rawSub: sub, json });
+  }
+
+  /**
+   * Checks that `--id` names an existing definition, failing when it does not.
+   *
+   * @param {{playerId: string, opts: object}} ctx Command context.
+   * @returns {boolean} True when the definition exists.
+   */
+  function needDefinitionId(ctx) {
+    const { playerId, opts } = ctx;
+    if (!opts.id || !getRecord(opts.id)) {
+      fail(playerId, 'definitionNotFound', { id: opts.id || '' });
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Wraps a definition handler so it runs only when `--id` names a definition.
+   *
+   * @param {function(object): void} fn Handler.
+   * @returns {function(object): void} Guarded handler.
+   */
+  function withDefinitionId(fn) {
+    return (ctx) => {
+      if (needDefinitionId(ctx)) {
+        fn(ctx);
       }
-      return true;
     };
-    switch (verb) {
-      case 'list':
-        return listDefinitions(playerId, Boolean(opts.archived));
-      case 'show':
-        if (needId()) {
-          showDefinition(playerId, opts.id);
-        }
-        return;
-      case 'create': {
-        const name = String(opts.name || '').trim();
-        if (!name || name.length > getLimits().nameLength) {
-          fail(playerId, 'badName', { max: getLimits().nameLength });
-          return;
-        }
-        const id = opts.id || freeId(name);
-        const result = createRecord(blankDefinition(id, name), playerId);
-        if (
-          report(playerId, result, t('messages.definitionCreated', l, { id, name }), [
-            buildButton(t('buttons.show', l), cmd('definition', 'show', '--id', id)),
-          ])
-        ) {
-          markDirty();
-        }
-        return;
-      }
-      case 'validate': {
-        if (!needId()) {
-          return;
-        }
-        const record = getRecord(opts.id);
-        const check = validateBody({ ...clone(record.draft || getSnapshot(opts.id)), id: opts.id });
-        const warnings = check.warnings.length
-          ? `<div style="margin-top:3px">${formatErrors(check.warnings)}</div>`
-          : '';
-        if (check.ok) {
-          whisper(
-            playerId,
-            t('titles.validation', l),
-            `<div>${escapeHtml(t('messages.valid', l, { id: opts.id }))}</div>${warnings}${buildButton(t('buttons.publish', l), cmd('definition', 'publish', '--id', opts.id, '--rev', String(record.rev)))}`
-          );
-        } else {
-          whisper(
-            playerId,
-            t('titles.validation', l),
-            `<div>${escapeHtml(t('messages.invalid', l, { id: opts.id, count: check.errors.length }))}</div>${formatErrors(check.errors)}${warnings}`
-          );
-        }
-        return;
-      }
-      case 'publish': {
-        if (!needId()) {
-          return;
-        }
-        const result = publish(opts.id, playerId, rev);
-        if (!result.ok && result.errors) {
-          whisper(
-            playerId,
-            t('titles.validation', l),
-            `<div>${escapeHtml(t('messages.invalid', l, { id: opts.id, count: result.errors.length }))}</div>${formatErrors(result.errors)}`
-          );
-          return;
-        }
-        report(
-          playerId,
-          result,
-          t('messages.published', l, { id: opts.id, revision: result.revision }),
-          [buildButton(t('buttons.start', l), cmd('instance', 'start', '--definition', opts.id))]
-        );
-        return;
-      }
-      case 'enable':
-      case 'disable':
-        if (needId()) {
-          report(
-            playerId,
-            setEnabled(opts.id, verb === 'enable', playerId, { expectedRev: rev }),
-            t(verb === 'enable' ? 'messages.enabled' : 'messages.disabled', l, { id: opts.id })
-          );
-        }
-        return;
-      case 'clone': {
-        if (!needId()) {
-          return;
-        }
-        const name = String(opts.name || `${getRecord(opts.id).name} (copy)`).slice(
-          0,
-          getLimits().nameLength
-        );
-        const result = cloneRecord(opts.id, name, playerId, opts['new-id']);
-        report(
-          playerId,
-          result,
-          t('messages.cloned', l, { id: result.record?.id || '', name }),
-          result.record
-            ? [
-                buildButton(
-                  t('buttons.show', l),
-                  cmd('definition', 'show', '--id', result.record.id)
-                ),
-              ]
-            : []
-        );
-        return;
-      }
-      case 'archive':
-        if (needId()) {
-          report(
-            playerId,
-            archiveRecord(opts.id, playerId),
-            t('messages.archived', l, { id: opts.id })
-          );
-        }
-        return;
-      case 'purge':
-        return purgeCommand(playerId, opts);
-      case 'export':
-        if (needId()) {
-          exportCommand(playerId, opts);
-        }
-        return;
-      case 'import':
-        return importCommand(playerId, nested ? sub : '', opts, json);
-      case 'set':
-        if (needId()) {
-          setField(playerId, opts, rev);
-        }
-        return;
-      case 'param':
-      case 'binding':
-        if (needId()) {
-          editMapEntry(playerId, verb === 'param' ? 'parameters' : 'bindings', opts, json, rev);
-        }
-        return;
-      case 'access':
-      case 'policy':
-        if (needId()) {
-          editObject(playerId, verb, json, rev, opts.id);
-        }
-        return;
-      case 'trigger':
-        if (needId()) {
-          editTrigger(playerId, sub, opts, json, rev);
-        }
-        return;
-      case 'step':
-        if (needId()) {
-          editStep(playerId, sub, opts, json, rev);
-        }
-        return;
-      default:
-        fail(playerId, 'unknownCommand', { command: `definition ${verb}` });
+  }
+
+  /**
+   * `definition create`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function definitionCreate({ playerId, opts, l }) {
+    const name = String(opts.name || '').trim();
+    if (!name || name.length > getLimits().nameLength) {
+      fail(playerId, 'badName', { max: getLimits().nameLength });
+      return;
+    }
+    const id = opts.id || freeId(name);
+    const result = createRecord(blankDefinition(id, name), playerId);
+    if (
+      report(playerId, result, t('messages.definitionCreated', l, { id, name }), [
+        buildButton(t('buttons.show', l), cmd('definition', 'show', '--id', id)),
+      ])
+    ) {
+      markDirty();
     }
   }
+
+  /**
+   * `definition validate`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function definitionValidate({ playerId, opts, l }) {
+    const record = getRecord(opts.id);
+    const check = validateBody({ ...clone(record.draft || getSnapshot(opts.id)), id: opts.id });
+    const warnings = check.warnings.length
+      ? `<div style="margin-top:3px">${formatErrors(check.warnings)}</div>`
+      : '';
+    if (check.ok) {
+      whisper(
+        playerId,
+        t('titles.validation', l),
+        `<div>${escapeHtml(t('messages.valid', l, { id: opts.id }))}</div>${warnings}${buildButtonGrid([buildButton(t('buttons.publish', l), cmd('definition', 'publish', '--id', opts.id, '--rev', String(record.rev)))])}`
+      );
+    } else {
+      whisper(
+        playerId,
+        t('titles.validation', l),
+        `<div>${escapeHtml(t('messages.invalid', l, { id: opts.id, count: check.errors.length }))}</div>${formatErrors(check.errors)}${warnings}`
+      );
+    }
+  }
+
+  /**
+   * `definition publish`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function definitionPublish({ playerId, opts, l, rev }) {
+    const result = publish(opts.id, playerId, rev);
+    if (!result.ok && result.errors) {
+      whisper(
+        playerId,
+        t('titles.validation', l),
+        `<div>${escapeHtml(t('messages.invalid', l, { id: opts.id, count: result.errors.length }))}</div>${formatErrors(result.errors)}`
+      );
+      return;
+    }
+    report(
+      playerId,
+      result,
+      t('messages.published', l, { id: opts.id, revision: result.revision }),
+      [buildButton(t('buttons.start', l), cmd('instance', 'start', '--definition', opts.id))]
+    );
+  }
+
+  /**
+   * `definition enable|disable`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function definitionSetEnabled({ playerId, opts, l, rev, verb }) {
+    report(
+      playerId,
+      setEnabled(opts.id, verb === 'enable', playerId, { expectedRev: rev }),
+      t(verb === 'enable' ? 'messages.enabled' : 'messages.disabled', l, { id: opts.id })
+    );
+  }
+
+  /**
+   * `definition clone`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function definitionClone({ playerId, opts, l }) {
+    const name = String(opts.name || `${getRecord(opts.id).name} (copy)`).slice(
+      0,
+      getLimits().nameLength
+    );
+    const result = cloneRecord(opts.id, name, playerId, opts['new-id']);
+    report(
+      playerId,
+      result,
+      t('messages.cloned', l, { id: result.record?.id || '', name }),
+      result.record
+        ? [buildButton(t('buttons.show', l), cmd('definition', 'show', '--id', result.record.id))]
+        : []
+    );
+  }
+
+  /** Handlers for `definition <verb>`, keyed by verb. */
+  const DEFINITION_VERBS = {
+    list: ({ playerId, opts }) => listDefinitions(playerId, Boolean(opts.archived)),
+    show: withDefinitionId(({ playerId, opts }) => showDefinition(playerId, opts.id)),
+    create: definitionCreate,
+    validate: withDefinitionId(definitionValidate),
+    publish: withDefinitionId(definitionPublish),
+    enable: withDefinitionId(definitionSetEnabled),
+    disable: withDefinitionId(definitionSetEnabled),
+    clone: withDefinitionId(definitionClone),
+    archive: withDefinitionId(({ playerId, opts, l }) =>
+      report(playerId, archiveRecord(opts.id, playerId), t('messages.archived', l, { id: opts.id }))
+    ),
+    purge: ({ playerId, opts }) => purgeCommand(playerId, opts),
+    export: withDefinitionId(({ playerId, opts }) => exportCommand(playerId, opts)),
+    import: ({ playerId, sub, opts, json }) => importCommand(playerId, sub, opts, json),
+    set: withDefinitionId(({ playerId, opts, rev }) => setField(playerId, opts, rev)),
+    param: withDefinitionId(({ playerId, opts, json, rev }) =>
+      editMapEntry(playerId, 'parameters', opts, json, rev)
+    ),
+    binding: withDefinitionId(({ playerId, opts, json, rev }) =>
+      editMapEntry(playerId, 'bindings', opts, json, rev)
+    ),
+    access: withDefinitionId(({ playerId, verb, json, rev, opts }) =>
+      editObject(playerId, verb, json, rev, opts.id)
+    ),
+    policy: withDefinitionId(({ playerId, verb, json, rev, opts }) =>
+      editObject(playerId, verb, json, rev, opts.id)
+    ),
+    trigger: withDefinitionId(({ playerId, rawSub, opts, json, rev }) =>
+      editTrigger(playerId, rawSub, opts, json, rev)
+    ),
+    step: withDefinitionId(({ playerId, rawSub, opts, json, rev }) =>
+      editStep(playerId, rawSub, opts, json, rev)
+    ),
+  };
 
   /**
    * Lists definitions.
@@ -14701,15 +17240,33 @@ const TaskAutomationMod = (() => {
       whisper(
         playerId,
         t('titles.definitions', l),
-        `<div>${escapeHtml(t('dashboard.noDefinitions', l))}</div>${buildButton(t('buttons.templates', l), cmd('template', 'list'))}`
+        `<div>${escapeHtml(t('dashboard.noDefinitions', l))}</div>${buildButtonGrid([buildButton(t('buttons.templates', l), cmd('template', 'list'))])}`
       );
       return;
     }
     const rows = records.slice(0, 40).map((r) => {
       const state = r.enabled ? '✓' : '✗';
-      return `<div style="margin:2px 0">${state} <strong>${escapeHtml(truncate(r.name, 40))}</strong> <span style="font-size:0.85em">${escapeHtml(r.id)} r${r.current || '—'}</span> ${buildSecondaryButton('⋯', cmd('definition', 'show', '--id', r.id))}${r.enabled ? buildButton(t('buttons.start', l), cmd('instance', 'start', '--definition', r.id)) : ''}</div>`;
+      return {
+        labelHtml: `${state} <strong>${escapeHtml(truncate(r.name, 40))}</strong> <span style="font-size:0.85em">${escapeHtml(r.id)} r${r.current || '—'}</span>`,
+        buttons: [
+          r.enabled
+            ? buildButton(t('buttons.start', l), cmd('instance', 'start', '--definition', r.id))
+            : null,
+          buildSecondaryButton(t('buttons.show', l), cmd('definition', 'show', '--id', r.id)),
+        ],
+      };
     });
-    whisper(playerId, t('titles.definitions', l), rows);
+    whisper(playerId, t('titles.definitions', l), buildButtonRows(rows, TWO_COLUMNS));
+  }
+
+  /**
+   * Returns the objects of a list in a draft, or none when it is not a list.
+   *
+   * @param {*} list List.
+   * @returns {object[]} Objects.
+   */
+  function records(list) {
+    return Array.isArray(list) ? list.filter(isRecord) : [];
   }
 
   /**
@@ -14721,7 +17278,8 @@ const TaskAutomationMod = (() => {
    * @returns {void}
    */
   function outline(steps, depth, out) {
-    for (const step of steps || []) {
+    // A draft may hold anything until it is validated.
+    for (const step of records(steps)) {
       if (out.length >= 40) {
         return;
       }
@@ -14741,13 +17299,43 @@ const TaskAutomationMod = (() => {
         );
         outline(step.else, depth + 2, out);
       }
-      for (const branch of step.branches || []) {
+      for (const branch of records(step.branches)) {
         out.push(
           `<div style="margin-left:${(depth + 1) * 12}px;font-size:0.8em;opacity:0.7">${escapeHtml(branch.id)}</div>`
         );
         outline(branch.steps, depth + 2, out);
       }
     }
+  }
+
+  /**
+   * Describes when a schedule is next due, for a definition card.
+   *
+   * @param {object} sc Schedule.
+   * @param {string} l Language.
+   * @returns {string} Paused label, due time or a dash.
+   */
+  function scheduleDueText(sc, l) {
+    if (sc.paused) {
+      return t('statuses.paused', l);
+    }
+    return sc.cursor.nextDueAt ? formatUtc(sc.cursor.nextDueAt) : '—';
+  }
+
+  /**
+   * Builds the enable or disable button for a definition card.
+   *
+   * @param {object} record Definition record.
+   * @param {string} id Definition ID.
+   * @param {string} rev Record revision.
+   * @param {string} l Language.
+   * @returns {object} Button.
+   */
+  function enableToggleButton(record, id, rev, l) {
+    return buildButton(
+      record.enabled ? t('buttons.disable', l) : t('buttons.enable', l),
+      cmd('definition', record.enabled ? 'disable' : 'enable', '--id', id, '--rev', rev)
+    );
   }
 
   /**
@@ -14765,16 +17353,11 @@ const TaskAutomationMod = (() => {
     const steps = [];
     outline(body.steps, 0, steps);
     const draftAhead = Boolean(record.draftDirty);
-    const schedules = listSchedules(id).map(
-      (sc) =>
-        `${sc.id}: ${sc.paused ? t('statuses.paused', l) : sc.cursor.nextDueAt ? formatUtc(sc.cursor.nextDueAt) : '—'}`
-    );
+    const schedules = listSchedules(id).map((sc) => `${sc.id}: ${scheduleDueText(sc, l)}`);
+    const draftSuffix = draftAhead ? ` (${t('labels.draft', l)})` : '';
     const lines = [
       buildRow(t('labels.id', l), escapeHtml(id)),
-      buildRow(
-        t('labels.revision', l),
-        escapeHtml(`${record.current || '—'}${draftAhead ? ` (${t('labels.draft', l)})` : ''}`)
-      ),
+      buildRow(t('labels.revision', l), escapeHtml(`${record.current || '—'}${draftSuffix}`)),
       buildRow(
         t('labels.enabled', l),
         escapeHtml(
@@ -14786,7 +17369,7 @@ const TaskAutomationMod = (() => {
       buildRow(
         t('labels.triggers', l),
         escapeHtml(
-          (body.triggers || [])
+          records(body.triggers)
             .map((tr) => `${tr.id}:${tr.type === 'event' ? tr.event : tr.type}`)
             .join(', ') || '—'
         )
@@ -14798,35 +17381,32 @@ const TaskAutomationMod = (() => {
       buildSectionLabel(t('labels.steps', l)),
       steps.join('') || `<div>${escapeHtml(t('labels.noSteps', l))}</div>`,
       buildDivider(),
-      buildButton(t('buttons.validate', l), cmd('definition', 'validate', '--id', id)),
-      draftAhead || !record.current
-        ? buildButton(
-            t('buttons.publish', l),
-            cmd('definition', 'publish', '--id', id, '--rev', rev)
-          )
-        : '',
-      record.current
-        ? buildButton(
-            record.enabled ? t('buttons.disable', l) : t('buttons.enable', l),
-            cmd('definition', record.enabled ? 'disable' : 'enable', '--id', id, '--rev', rev)
-          )
-        : '',
-      record.enabled
-        ? buildButton(t('buttons.start', l), cmd('instance', 'start', '--definition', id))
-        : '',
-      record.current
-        ? buildSecondaryButton(
-            t('buttons.dryRun', l),
-            cmd('instance', 'dry-run', '--definition', id)
-          )
-        : '',
-      buildSecondaryButton(t('buttons.export', l), cmd('definition', 'export', '--id', id)),
-      buildSecondaryButton(t('buttons.clone', l), cmd('definition', 'clone', '--id', id)),
-      buildSecondaryButton(t('buttons.archive', l), cmd('definition', 'archive', '--id', id)),
-      buildSecondaryButton(
-        t('buttons.purge', l),
-        cmd('definition', 'purge', '--id', id, '--preview')
-      ),
+      buildButtonGrid([
+        buildButton(t('buttons.validate', l), cmd('definition', 'validate', '--id', id)),
+        draftAhead || !record.current
+          ? buildButton(
+              t('buttons.publish', l),
+              cmd('definition', 'publish', '--id', id, '--rev', rev)
+            )
+          : '',
+        record.current ? enableToggleButton(record, id, rev, l) : '',
+        record.enabled
+          ? buildButton(t('buttons.start', l), cmd('instance', 'start', '--definition', id))
+          : '',
+        record.current
+          ? buildSecondaryButton(
+              t('buttons.dryRun', l),
+              cmd('instance', 'dry-run', '--definition', id)
+            )
+          : '',
+        buildSecondaryButton(t('buttons.export', l), cmd('definition', 'export', '--id', id)),
+        buildSecondaryButton(t('buttons.clone', l), cmd('definition', 'clone', '--id', id)),
+        buildSecondaryButton(t('buttons.archive', l), cmd('definition', 'archive', '--id', id)),
+        buildSecondaryButton(
+          t('buttons.purge', l),
+          cmd('definition', 'purge', '--id', id, '--preview')
+        ),
+      ]),
     ];
     whisper(playerId, truncate(record.name, 60), lines);
   }
@@ -14872,7 +17452,9 @@ const TaskAutomationMod = (() => {
     const token = issueConfirmation(playerId, 'purge', { id: opts.id, rev: record.rev });
     whisper(playerId, t('titles.confirm', l), [
       `<div>${escapeHtml(t('messages.purgePreview', l, { id: opts.id, schedules: deps.schedules }))}</div>`,
-      buildButton(t('buttons.confirmPurge', l), cmd('definition', 'purge', '--confirm', token)),
+      buildButtonGrid([
+        buildButton(t('buttons.confirmPurge', l), cmd('definition', 'purge', '--confirm', token)),
+      ]),
     ]);
   }
 
@@ -15154,12 +17736,16 @@ const TaskAutomationMod = (() => {
       if (value === undefined) {
         return;
       }
+      if (!isRecord(value)) {
+        fail(playerId, 'notObject');
+        return;
+      }
       result = updateDraft(
         opts.id,
         (draft) => {
           draft.triggers = Array.isArray(draft.triggers) ? draft.triggers : [];
-          if (draft.triggers.some((tr) => tr.id === value?.id)) {
-            return { ok: false, error: 'duplicateTrigger', vars: { id: String(value?.id) } };
+          if (draft.triggers.some((tr) => tr?.id === value.id)) {
+            return { ok: false, error: 'duplicateTrigger', vars: { id: String(value.id) } };
           }
           draft.triggers.push(value);
         },
@@ -15170,9 +17756,9 @@ const TaskAutomationMod = (() => {
       result = updateDraft(
         opts.id,
         (draft) => {
-          const before = (draft.triggers || []).length;
-          draft.triggers = (draft.triggers || []).filter((tr) => tr.id !== opts.trigger);
-          if (draft.triggers.length === before) {
+          const before = Array.isArray(draft.triggers) ? draft.triggers : [];
+          draft.triggers = before.filter((tr) => tr?.id !== opts.trigger);
+          if (draft.triggers.length === before.length) {
             return { ok: false, error: 'triggerNotFound', vars: { id: opts.trigger || '' } };
           }
         },
@@ -15190,6 +17776,147 @@ const TaskAutomationMod = (() => {
       draftButtons(opts.id)
     );
   }
+
+  /**
+   * Resolves where a new step goes: after `--after`, at `--index`, or at the
+   * end of `--block`.
+   *
+   * @param {object} draft Draft body.
+   * @param {object} opts Options.
+   * @returns {{list?: object[]|null, index?: number|null, error?: object}} Target, or an error result.
+   */
+  function stepInsertTarget(draft, opts) {
+    // Resolved first, as blockList may create an empty then/else list.
+    const list = blockList(draft, opts.block || 'root');
+    if (opts.after) {
+      const location = findStepLocation(draft.steps, opts.after);
+      if (!location) {
+        return { error: { ok: false, error: 'stepNotFound', vars: { id: opts.after } } };
+      }
+      return { list: location.list, index: location.index + 1 };
+    }
+    if (opts.index !== undefined) {
+      return { list, index: parseStrictInt(opts.index) };
+    }
+    return { list, index: list ? list.length : 0 };
+  }
+
+  /**
+   * Tells whether an insertion index fits a step list.
+   *
+   * @param {object[]|null|undefined} list Step list.
+   * @param {number|null|undefined} index Index.
+   * @returns {boolean} True when the list exists and the index is in range.
+   */
+  function fitsList(list, index) {
+    return Boolean(list) && index !== null && index >= 0 && index <= list.length;
+  }
+
+  /**
+   * Builds the result for a step ID that was not found.
+   *
+   * @param {string|undefined} id Step ID.
+   * @returns {object} Failure result.
+   */
+  function stepNotFound(id) {
+    return { ok: false, error: 'stepNotFound', vars: { id: id || '' } };
+  }
+
+  /**
+   * `definition step add`: inserts a new step into the draft.
+   *
+   * @param {object} draft Draft body.
+   * @param {object} opts Options.
+   * @param {object} value New step.
+   * @returns {object} Result.
+   */
+  function stepAdd(draft, opts, value) {
+    if (!own(STEP_SPECS, value.type)) {
+      return { ok: false, error: 'unknownAction', vars: { type: String(value.type) } };
+    }
+    if (findStepLocation(draft.steps, value.id)) {
+      return { ok: false, error: 'duplicateStep', vars: { id: String(value.id) } };
+    }
+    const target = stepInsertTarget(draft, opts);
+    if (target.error) {
+      return target.error;
+    }
+    if (!fitsList(target.list, target.index)) {
+      return { ok: false, error: 'badBlock', vars: { block: opts.block || 'root' } };
+    }
+    target.list.splice(target.index, 0, value);
+    return { ok: true };
+  }
+
+  /**
+   * `definition step edit`: patches a step. Given fields replace, `null`
+   * removes, the ID stays.
+   *
+   * @param {object} draft Draft body.
+   * @param {object} opts Options.
+   * @param {object} value Patch.
+   * @returns {object} Result.
+   */
+  function stepEdit(draft, opts, value) {
+    const location = findStepLocation(draft.steps, opts.step);
+    if (!location) {
+      return stepNotFound(opts.step);
+    }
+    const step = location.list[location.index];
+    for (const [key, v] of Object.entries(value)) {
+      if (key === 'id') {
+        continue;
+      }
+      if (v === null) {
+        delete step[key];
+      } else {
+        step[key] = v;
+      }
+    }
+    return { ok: true };
+  }
+
+  /**
+   * `definition step remove`.
+   *
+   * @param {object} draft Draft body.
+   * @param {object} opts Options.
+   * @returns {object} Result.
+   */
+  function stepRemove(draft, opts) {
+    const location = findStepLocation(draft.steps, opts.step);
+    if (!location) {
+      return stepNotFound(opts.step);
+    }
+    location.list.splice(location.index, 1);
+    return { ok: true };
+  }
+
+  /**
+   * `definition step move`: moves a step, putting it back on a bad target.
+   *
+   * @param {object} draft Draft body.
+   * @param {object} opts Options.
+   * @returns {object} Result.
+   */
+  function stepMove(draft, opts) {
+    const location = findStepLocation(draft.steps, opts.step);
+    if (!location) {
+      return stepNotFound(opts.step);
+    }
+    const [step] = location.list.splice(location.index, 1);
+    const target = opts.block ? blockList(draft, opts.block) : location.list;
+    const index = opts.index === undefined ? target?.length : parseStrictInt(opts.index);
+    if (!fitsList(target, index)) {
+      location.list.splice(location.index, 0, step);
+      return { ok: false, error: 'badBlock', vars: { block: opts.block || '' } };
+    }
+    target.splice(index, 0, step);
+    return { ok: true };
+  }
+
+  /** Draft edits for `definition step <sub>`, keyed by sub-verb. */
+  const STEP_EDITS = { add: stepAdd, edit: stepEdit, remove: stepRemove, move: stepMove };
 
   /**
    * `definition step add|edit|remove|move` on the draft.
@@ -15217,81 +17944,15 @@ const TaskAutomationMod = (() => {
       opts.id,
       (draft) => {
         draft.steps = Array.isArray(draft.steps) ? draft.steps : [];
-        switch (sub) {
-          case 'add': {
-            if (!STEP_SPECS[value.type]) {
-              return { ok: false, error: 'unknownAction', vars: { type: String(value.type) } };
-            }
-            if (findStepLocation(draft.steps, value.id)) {
-              return { ok: false, error: 'duplicateStep', vars: { id: String(value.id) } };
-            }
-            let list = blockList(draft, opts.block || 'root');
-            let index = list ? list.length : 0;
-            if (opts.after) {
-              const location = findStepLocation(draft.steps, opts.after);
-              if (!location) {
-                return { ok: false, error: 'stepNotFound', vars: { id: opts.after } };
-              }
-              list = location.list;
-              index = location.index + 1;
-            } else if (opts.index !== undefined) {
-              index = parseStrictInt(opts.index);
-            }
-            if (!list || index === null || index < 0 || index > list.length) {
-              return { ok: false, error: 'badBlock', vars: { block: opts.block || 'root' } };
-            }
-            list.splice(index, 0, value);
-            return { ok: true };
-          }
-          case 'edit': {
-            const location = findStepLocation(draft.steps, opts.step);
-            if (!location) {
-              return { ok: false, error: 'stepNotFound', vars: { id: opts.step || '' } };
-            }
-            // A patch: given fields replace, `null` removes, the ID stays.
-            const step = location.list[location.index];
-            for (const [key, v] of Object.entries(value)) {
-              if (key === 'id') {
-                continue;
-              }
-              if (v === null) {
-                delete step[key];
-              } else {
-                step[key] = v;
-              }
-            }
-            return { ok: true };
-          }
-          case 'remove': {
-            const location = findStepLocation(draft.steps, opts.step);
-            if (!location) {
-              return { ok: false, error: 'stepNotFound', vars: { id: opts.step || '' } };
-            }
-            location.list.splice(location.index, 1);
-            return { ok: true };
-          }
-          case 'move': {
-            const location = findStepLocation(draft.steps, opts.step);
-            if (!location) {
-              return { ok: false, error: 'stepNotFound', vars: { id: opts.step || '' } };
-            }
-            const [step] = location.list.splice(location.index, 1);
-            const target = opts.block ? blockList(draft, opts.block) : location.list;
-            const index = opts.index === undefined ? target?.length : parseStrictInt(opts.index);
-            if (!target || index === null || index < 0 || index > target.length) {
-              location.list.splice(location.index, 0, step);
-              return { ok: false, error: 'badBlock', vars: { block: opts.block || '' } };
-            }
-            target.splice(index, 0, step);
-            return { ok: true };
-          }
-          default:
-            return {
-              ok: false,
-              error: 'unknownCommand',
-              vars: { command: `definition step ${sub}` },
-            };
+        const edit = Object.hasOwn(STEP_EDITS, sub) ? STEP_EDITS[sub] : null;
+        if (!edit) {
+          return {
+            ok: false,
+            error: 'unknownCommand',
+            vars: { command: `definition step ${sub}` },
+          };
         }
+        return edit(draft, opts, value);
       },
       playerId,
       rev
@@ -15319,11 +17980,15 @@ const TaskAutomationMod = (() => {
     const l = lang();
     const verb = (words[0]?.text || 'list').toLowerCase();
     if (verb === 'list') {
-      const rows = TEMPLATES.map(
-        (tpl) =>
-          `<div style="margin:3px 0"><strong>${escapeHtml(tpl.name)}</strong> <span style="font-size:0.85em">${escapeHtml(tpl.id)}</span> ${getRecord(tpl.id) ? escapeHtml(t('labels.installed', l)) : buildButton(t('buttons.add', l), cmd('template', 'add', tpl.id))}<br><span style="font-size:0.85em">${escapeHtml(tpl.description)}</span></div>`
-      );
-      whisper(playerId, t('titles.templates', l), rows);
+      const rows = TEMPLATES.map((tpl) => ({
+        labelHtml: `<strong>${escapeHtml(tpl.name)}</strong> <span style="font-size:0.85em">${escapeHtml(tpl.id)}</span><br><span style="font-size:0.85em">${escapeHtml(tpl.description)}</span>`,
+        buttons: [
+          getRecord(tpl.id)
+            ? `<span style="font-size:0.85em">${escapeHtml(t('labels.installed', l))}</span>`
+            : buildButton(t('buttons.add', l), cmd('template', 'add', tpl.id)),
+        ],
+      }));
+      whisper(playerId, t('titles.templates', l), buildButtonRows(rows));
       return;
     }
     if (verb !== 'add') {
@@ -15398,18 +18063,6 @@ const TaskAutomationMod = (() => {
       return;
     }
     const l = lang();
-    const runFor = () => {
-      const inst = opts.id ? getInstance(opts.id) : null;
-      if (!inst || !canManageRun(playerId, inst)) {
-        fail(playerId, 'runNotFound', { id: opts.id || '' });
-        return null;
-      }
-      if (rev !== undefined && inst.revision !== rev) {
-        fail(playerId, 'stale', { id: inst.id, rev: inst.revision });
-        return null;
-      }
-      return inst;
-    };
     switch (verb) {
       case 'start':
       case 'dry-run':
@@ -15418,63 +18071,19 @@ const TaskAutomationMod = (() => {
       case 'list':
         listRuns(playerId, opts, gm);
         return;
-      case 'inspect': {
-        const inst = runFor();
-        if (inst) {
-          inspectRun(playerId, inst, gm);
-        }
-        return;
-      }
-      case 'pause': {
-        const inst = runFor();
-        if (inst) {
-          report(playerId, pauseRun(inst.id, playerId), t('messages.paused', l, { id: inst.id }), [
-            buildButton(
-              t('buttons.resume', l),
-              cmd('instance', 'resume', '--id', inst.id, '--rev', String(inst.revision))
-            ),
-          ]);
-        }
-        return;
-      }
-      case 'resume': {
-        const inst = runFor();
-        if (inst) {
-          report(playerId, resumeRun(inst.id, playerId), t('messages.resumed', l, { id: inst.id }));
-        }
-        return;
-      }
+      case 'inspect':
+      case 'pause':
+      case 'resume':
       case 'cancel': {
-        const inst = runFor();
+        const inst = runFor(playerId, opts, rev);
         if (inst) {
-          report(
-            playerId,
-            cancelRun(inst.id, playerId),
-            t('messages.cancelled', l, { id: inst.id, effects: inst.effects })
-          );
+          RUN_ACTIONS[verb](playerId, inst, gm, l);
         }
         return;
       }
-      case 'rerun': {
-        const source = opts.id
-          ? getInstance(opts.id) || getState().history.find((h) => h.id === opts.id)
-          : null;
-        if (
-          !source ||
-          (!gm && source.initiatorPlayerId !== playerId && source.initiator !== playerId)
-        ) {
-          fail(playerId, 'runNotFound', { id: opts.id || '' });
-          return;
-        }
-        const def = getSnapshot(source.definitionId);
-        if (!def || !canStart(playerId, def, source.bindings).ok) {
-          fail(playerId, 'notAllowed');
-          return;
-        }
-        const result = rerun(opts.id, playerId);
-        startReply(playerId, result, source.definitionId);
+      case 'rerun':
+        rerunCommand(playerId, opts, gm);
         return;
-      }
       case 'decide':
         if (!gm) {
           fail(playerId, 'gmOnly');
@@ -15485,6 +18094,187 @@ const TaskAutomationMod = (() => {
       default:
         fail(playerId, 'unknownCommand', { command: `instance ${verb}` });
     }
+  }
+
+  /**
+   * Finds the run named by `--id` that the player may manage, checking the
+   * revision guard. Fails and returns null otherwise.
+   *
+   * @param {string} playerId Player.
+   * @param {object} opts Options.
+   * @param {number|undefined} rev Revision guard.
+   * @returns {object|null} Instance.
+   */
+  function runFor(playerId, opts, rev) {
+    const inst = opts.id ? getInstance(opts.id) : null;
+    if (!inst || !canManageRun(playerId, inst)) {
+      fail(playerId, 'runNotFound', { id: opts.id || '' });
+      return null;
+    }
+    if (rev !== undefined && inst.revision !== rev) {
+      fail(playerId, 'stale', { id: inst.id, rev: inst.revision });
+      return null;
+    }
+    return inst;
+  }
+
+  /** Actions on one managed run for `instance <verb>`, keyed by verb. */
+  const RUN_ACTIONS = {
+    inspect: (playerId, inst, gm) => inspectRun(playerId, inst, gm),
+    pause: (playerId, inst, gm, l) =>
+      report(playerId, pauseRun(inst.id, playerId), t('messages.paused', l, { id: inst.id }), [
+        buildButton(
+          t('buttons.resume', l),
+          cmd('instance', 'resume', '--id', inst.id, '--rev', String(inst.revision))
+        ),
+      ]),
+    resume: (playerId, inst, gm, l) =>
+      report(playerId, resumeRun(inst.id, playerId), t('messages.resumed', l, { id: inst.id })),
+    cancel: (playerId, inst, gm, l) =>
+      report(
+        playerId,
+        cancelRun(inst.id, playerId),
+        t('messages.cancelled', l, { id: inst.id, effects: inst.effects })
+      ),
+  };
+
+  /**
+   * `instance rerun`: starts a run again with its original inputs.
+   *
+   * @param {string} playerId Player.
+   * @param {object} opts Options.
+   * @param {boolean} gm Caller is a GM.
+   * @returns {void}
+   */
+  function rerunCommand(playerId, opts, gm) {
+    const source = opts.id
+      ? getInstance(opts.id) || getState().history.find((h) => h.id === opts.id)
+      : null;
+    if (
+      !source ||
+      (!gm && source.initiatorPlayerId !== playerId && source.initiator !== playerId)
+    ) {
+      fail(playerId, 'runNotFound', { id: opts.id || '' });
+      return;
+    }
+    const def = getSnapshot(source.definitionId);
+    if (!def || !canStart(playerId, def, source.bindings).ok) {
+      fail(playerId, 'notAllowed');
+      return;
+    }
+    const result = rerun(opts.id, playerId);
+    startReply(playerId, result, source.definitionId);
+  }
+
+  /**
+   * Checks that every `--bind` name is one of the task's targets. Fails when
+   * one is not.
+   *
+   * @param {string} playerId Player.
+   * @param {object} def Definition snapshot.
+   * @param {object} rawBind Raw name=value map.
+   * @returns {boolean} True when all are known.
+   */
+  function knowsBindings(playerId, def, rawBind) {
+    const name = Object.keys(rawBind).find((key) => !own(def.bindings, key));
+    if (name !== undefined) {
+      fail(playerId, 'unknownBinding', { name });
+    }
+    return name === undefined;
+  }
+
+  /**
+   * Turns `--bind name=value` pairs into explicit bindings. Only a GM may aim
+   * a task at objects by ID; players use their selection. Fails and returns
+   * null on a bad binding.
+   *
+   * @param {string} playerId Player.
+   * @param {object} def Definition snapshot.
+   * @param {object} rawBind Raw name=value map.
+   * @returns {object|null} Explicit bindings.
+   */
+  function explicitBindings(playerId, def, rawBind) {
+    if (!knowsBindings(playerId, def, rawBind)) {
+      return null;
+    }
+    const explicit = {};
+    for (const [name, value] of Object.entries(rawBind)) {
+      if (value !== 'selected' && !isGm(playerId)) {
+        fail(playerId, 'notController');
+        return null;
+      }
+      explicit[name] = value === 'selected' ? 'selected' : value.split(',').filter(Boolean);
+    }
+    return explicit;
+  }
+
+  /**
+   * Whispers the outcome of a dry run: validity, targets and warnings.
+   *
+   * @param {string} playerId Player.
+   * @param {object} def Definition snapshot.
+   * @param {object} resolved Resolved bindings.
+   * @param {string} l Language.
+   * @returns {void}
+   */
+  function dryRunReply(playerId, def, resolved, l) {
+    const check = validateBody(def);
+    const targets = Object.entries(resolved).map(
+      ([name, ids]) => `${name}: ${ids.map(targetLabel).join(', ') || '—'}`
+    );
+    const verdictKey = check.ok ? 'messages.dryRunOk' : 'messages.invalid';
+    whisper(playerId, t('titles.dryRun', l), [
+      `<div>${escapeHtml(t(verdictKey, l, { id: def.id, count: check.errors.length }))}</div>`,
+      targets.length ? `<div style="font-size:0.9em">${escapeHtml(targets.join('; '))}</div>` : '',
+      check.ok ? '' : formatErrors(check.errors),
+      check.warnings.length ? formatErrors(check.warnings) : '',
+      `<div style="font-size:0.85em;opacity:0.8">${escapeHtml(t('messages.dryRunNote', l))}</div>`,
+    ]);
+  }
+
+  /**
+   * Fails with the first binding error from resolveBindings.
+   *
+   * @param {string} playerId Player.
+   * @param {{code: string, binding: string, id?: string, max?: number}} first First error.
+   * @returns {void}
+   */
+  function failBinding(playerId, first) {
+    fail(playerId, `binding_${first.code}`, {
+      binding: first.binding,
+      id: first.id || '',
+      max: first.max || '',
+    });
+  }
+
+  /**
+   * Finds the published definition named by `--definition` that the player
+   * may start. Fails and returns null otherwise.
+   *
+   * @param {string} playerId Player.
+   * @param {object} opts Options.
+   * @returns {{record: object, def: object}|null} Record and snapshot.
+   */
+  function startableDefinition(playerId, opts) {
+    const record = opts.definition ? getRecord(opts.definition) : null;
+    const def = record ? getSnapshot(record.id) : null;
+    if (!def || (!isGm(playerId) && def.access?.mode !== 'players')) {
+      fail(playerId, 'definitionNotFound', { id: opts.definition || '' });
+      return null;
+    }
+    return { record, def };
+  }
+
+  /**
+   * Picks the initiator for a manual start: none for a GM starting a
+   * GM-service task, otherwise the player.
+   *
+   * @param {string} playerId Player.
+   * @param {object} def Definition snapshot.
+   * @returns {string|null} Initiator player ID.
+   */
+  function initiatorFor(playerId, def) {
+    return def.access?.authority === 'gmService' && isGm(playerId) ? null : playerId;
   }
 
   /**
@@ -15499,12 +18289,11 @@ const TaskAutomationMod = (() => {
    */
   function startCommand(msg, playerId, opts, dryRun) {
     const l = lang();
-    const record = opts.definition ? getRecord(opts.definition) : null;
-    const def = record ? getSnapshot(record.id) : null;
-    if (!def || (!isGm(playerId) && def.access?.mode !== 'players')) {
-      fail(playerId, 'definitionNotFound', { id: opts.definition || '' });
+    const found = startableDefinition(playerId, opts);
+    if (!found) {
       return;
     }
+    const { record, def } = found;
     const rawParams = pairs(opts.param);
     const rawBind = pairs(opts.bind);
     if (!rawParams || !rawBind) {
@@ -15516,18 +18305,9 @@ const TaskAutomationMod = (() => {
       fail(playerId, params.error, params.vars);
       return;
     }
-    const explicit = {};
-    for (const [name, value] of Object.entries(rawBind)) {
-      if (!def.bindings?.[name]) {
-        fail(playerId, 'unknownBinding', { name });
-        return;
-      }
-      // Only a GM may aim a task at objects by ID; players use their selection.
-      if (value !== 'selected' && !isGm(playerId)) {
-        fail(playerId, 'notController');
-        return;
-      }
-      explicit[name] = value === 'selected' ? 'selected' : value.split(',').filter(Boolean);
+    const explicit = explicitBindings(playerId, def, rawBind);
+    if (!explicit) {
+      return;
     }
     const bindings = resolveBindings(def, {
       selected: selectedIds(msg),
@@ -15535,12 +18315,7 @@ const TaskAutomationMod = (() => {
       params: params.params,
     });
     if (!bindings.ok) {
-      const first = bindings.errors[0];
-      fail(playerId, `binding_${first.code}`, {
-        binding: first.binding,
-        id: first.id || '',
-        max: first.max || '',
-      });
+      failBinding(playerId, bindings.errors[0]);
       return;
     }
     const allowed = canStart(playerId, def, bindings.bindings);
@@ -15549,23 +18324,11 @@ const TaskAutomationMod = (() => {
       return;
     }
     if (dryRun) {
-      const check = validateBody(def);
-      const targets = Object.entries(bindings.bindings).map(
-        ([name, ids]) => `${name}: ${ids.map(targetLabel).join(', ') || '—'}`
-      );
-      whisper(playerId, t('titles.dryRun', l), [
-        `<div>${escapeHtml(t(check.ok ? 'messages.dryRunOk' : 'messages.invalid', l, { id: def.id, count: check.errors.length }))}</div>`,
-        targets.length
-          ? `<div style="font-size:0.9em">${escapeHtml(targets.join('; '))}</div>`
-          : '',
-        check.ok ? '' : formatErrors(check.errors),
-        check.warnings.length ? formatErrors(check.warnings) : '',
-        `<div style="font-size:0.85em;opacity:0.8">${escapeHtml(t('messages.dryRunNote', l))}</div>`,
-      ]);
+      dryRunReply(playerId, def, bindings.bindings, l);
       return;
     }
     const result = admitRun(record.id, {
-      initiatorId: def.access?.authority === 'gmService' && isGm(playerId) ? null : playerId,
+      initiatorId: initiatorFor(playerId, def),
       params: params.params,
       bindings: bindings.bindings,
       trigger: { type: 'manual', id: 'manual' },
@@ -15633,35 +18396,63 @@ const TaskAutomationMod = (() => {
     }
     const page = Math.max(1, parseStrictInt(opts.page) || 1);
     const rows = runs.slice((page - 1) * 15, page * 15).map((i) => {
-      const controls = [];
-      if (i.status === STATUS.RUNNING || i.status === STATUS.WAITING) {
-        controls.push(
-          buildSecondaryButton(
-            t('buttons.pause', l),
-            cmd('instance', 'pause', '--id', i.id, '--rev', String(i.revision))
-          )
-        );
-      }
-      if (i.status === STATUS.PAUSED) {
-        controls.push(
-          buildButton(
-            t('buttons.resume', l),
-            cmd('instance', 'resume', '--id', i.id, '--rev', String(i.revision))
-          )
-        );
-      }
-      controls.push(buildSecondaryButton('⋯', cmd('instance', 'inspect', '--id', i.id)));
-      return `<div style="margin:2px 0"><strong>${escapeHtml(i.id)}</strong> ${escapeHtml(i.definitionId)} · ${escapeHtml(t(`statuses.${i.status}`, l))} ${controls.join('')}</div>`;
+      const statusKey = `statuses.${i.status}`;
+      return {
+        labelHtml: `<strong>${escapeHtml(i.id)}</strong> ${escapeHtml(i.definitionId)} · ${escapeHtml(t(statusKey, l))}`,
+        buttons: [
+          runListControl(i, l),
+          buildSecondaryButton(t('buttons.inspect', l), cmd('instance', 'inspect', '--id', i.id)),
+        ],
+      };
     });
-    if (runs.length > page * 15) {
-      rows.push(
-        buildSecondaryButton(
-          t('dashboard.next', l),
-          cmd('instance', 'list', '--page', String(page + 1))
-        )
+    const pager = runListPager(opts, page, runs.length > page * 15, l);
+    whisper(playerId, t('titles.runs', l), [buildButtonRows(rows, TWO_COLUMNS), pager]);
+  }
+
+  /**
+   * Builds the Previous and Next buttons of the runs list, which keep its filters.
+   *
+   * @param {object} opts Options of the list.
+   * @param {number} page Page shown.
+   * @param {boolean} more There is a page after this one.
+   * @param {string} l Language.
+   * @returns {string} HTML, or '' when there is only one page.
+   */
+  function runListPager(opts, page, more, l) {
+    const filters = ['status', 'definition']
+      .filter((name) => opts[name])
+      .flatMap((name) => [`--${name}`, opts[name]]);
+    const button = (label, target) =>
+      buildSecondaryButton(label, cmd('instance', 'list', ...filters, '--page', String(target)));
+    const buttons = [
+      ...(page > 1 ? [button(t('dashboard.prev', l), page - 1)] : []),
+      ...(more ? [button(t('dashboard.next', l), page + 1)] : []),
+    ];
+    return buttons.length ? buildButtonGrid(buttons) : '';
+  }
+
+  /**
+   * Builds the pause or resume button for a run in the list.
+   *
+   * @param {object} i Instance.
+   * @param {string} l Language.
+   * @returns {object|null} Button, or null when the run can't be paused or resumed.
+   */
+  function runListControl(i, l) {
+    const rev = String(i.revision);
+    if (i.status === STATUS.RUNNING || i.status === STATUS.WAITING) {
+      return buildSecondaryButton(
+        t('buttons.pause', l),
+        cmd('instance', 'pause', '--id', i.id, '--rev', rev)
       );
     }
-    whisper(playerId, t('titles.runs', l), rows);
+    if (i.status === STATUS.PAUSED) {
+      return buildButton(
+        t('buttons.resume', l),
+        cmd('instance', 'resume', '--id', i.id, '--rev', rev)
+      );
+    }
+    return null;
   }
 
   /**
@@ -15680,67 +18471,115 @@ const TaskAutomationMod = (() => {
         t('labels.definition', l),
         escapeHtml(`${inst.definitionId} r${inst.definitionRevision}`)
       ),
-      buildRow(
-        t('labels.status', l),
-        escapeHtml(
-          t(`statuses.${inst.status}`, l) +
-            (inst.review ? ` (${t(`review.${inst.review.reason}`, l)})` : '')
-        )
-      ),
+      buildRow(t('labels.status', l), escapeHtml(runStatusText(inst, l))),
       buildRow(t('labels.step', l), escapeHtml(currentStep(inst) || '—')),
       buildRow(t('labels.started', l), escapeHtml(formatUtc(inst.startedAt))),
     ];
     if (gm) {
-      lines.push(
-        buildRow(
-          t('labels.initiator', l),
-          escapeHtml(
-            inst.initiatorPlayerId ? playerName(inst.initiatorPlayerId) : t('labels.gmService', l)
-          )
+      lines.push(...inspectGmLines(inst, l));
+    }
+    lines.push(buildDivider(), buildButtonGrid(runControlButtons(inst, gm, rev, l)));
+    whisper(playerId, inst.id, lines);
+  }
+
+  /**
+   * Describes a run's status, with the review reason when in review.
+   *
+   * @param {object} inst Instance.
+   * @param {string} l Language.
+   * @returns {string} Status text.
+   */
+  function runStatusText(inst, l) {
+    const statusKey = `statuses.${inst.status}`;
+    if (!inst.review) {
+      return t(statusKey, l);
+    }
+    const reviewKey = `review.${inst.review.reason}`;
+    return `${t(statusKey, l)} (${t(reviewKey, l)})`;
+  }
+
+  /**
+   * Builds the GM-only detail lines of a run card: initiator, targets,
+   * lateness, error, journal and timeline.
+   *
+   * @param {object} inst Instance.
+   * @param {string} l Language.
+   * @returns {string[]} Lines.
+   */
+  function inspectGmLines(inst, l) {
+    const lines = [
+      buildRow(
+        t('labels.initiator', l),
+        escapeHtml(
+          inst.initiatorPlayerId ? playerName(inst.initiatorPlayerId) : t('labels.gmService', l)
         )
-      );
-      lines.push(
-        buildRow(
-          t('labels.targets', l),
-          escapeHtml(
-            Object.entries(inst.bindings)
-              .map(([k, ids]) => `${k}: ${ids.map(targetLabel).join(', ')}`)
-              .join('; ') || '—'
-          )
+      ),
+      buildRow(
+        t('labels.targets', l),
+        escapeHtml(
+          Object.entries(inst.bindings)
+            .map(([k, ids]) => `${k}: ${ids.map(targetLabel).join(', ')}`)
+            .join('; ') || '—'
         )
-      );
-      if (inst.intendedDueAt) {
-        lines.push(buildRow(t('labels.lateness', l), escapeHtml(formatDuration(inst.latenessMs))));
-      }
-      if (inst.error) {
+      ),
+    ];
+    if (inst.intendedDueAt) {
+      lines.push(buildRow(t('labels.lateness', l), escapeHtml(formatDuration(inst.latenessMs))));
+    }
+    if (inst.error) {
+      lines.push(runErrorLine(inst.error, l));
+    }
+    const journal = Object.entries(inst.journal).slice(-8);
+    if (journal.length) {
+      lines.push(buildSectionLabel(t('labels.journal', l)));
+      for (const [key, entry] of journal) {
+        const journalKey = `journal.${entry.status}`;
         lines.push(
-          `<div style="font-size:0.9em">${escapeHtml(t(`runErrors.${inst.error.reason}`, l, inst.error.vars || {}))}${inst.error.stepId ? ` @ ${escapeHtml(inst.error.stepId)}` : ''}</div>`
-        );
-      }
-      const journal = Object.entries(inst.journal).slice(-8);
-      if (journal.length) {
-        lines.push(buildSectionLabel(t('labels.journal', l)));
-        for (const [key, entry] of journal) {
-          lines.push(
-            `<div style="font-size:0.85em">${escapeHtml(key)}: ${escapeHtml(t(`journal.${entry.status}`, l))}</div>`
-          );
-        }
-      }
-      lines.push(buildSectionLabel(t('labels.timeline', l)));
-      for (const entry of inst.timeline.slice(-10)) {
-        lines.push(
-          `<div style="font-size:0.82em">${escapeHtml(formatUtc(entry.at).slice(11))} ${escapeHtml(t(`timeline.${entry.kind}`, l, entry))}</div>`
+          `<div style="font-size:0.85em">${escapeHtml(key)}: ${escapeHtml(t(journalKey, l))}</div>`
         );
       }
     }
-    lines.push(buildDivider());
-    if (inst.status === STATUS.RUNNING || inst.status === STATUS.WAITING) {
+    lines.push(buildSectionLabel(t('labels.timeline', l)));
+    for (const entry of inst.timeline.slice(-10)) {
+      const timelineKey = `timeline.${entry.kind}`;
       lines.push(
+        `<div style="font-size:0.82em">${escapeHtml(formatUtc(entry.at).slice(11))} ${escapeHtml(t(timelineKey, l, entry))}</div>`
+      );
+    }
+    return lines;
+  }
+
+  /**
+   * Formats a run's error, with the step it happened at.
+   *
+   * @param {{reason: string, vars?: object, stepId?: string}} error Run error.
+   * @param {string} l Language.
+   * @returns {string} HTML.
+   */
+  function runErrorLine(error, l) {
+    const reasonKey = `runErrors.${error.reason}`;
+    const where = error.stepId ? ` @ ${escapeHtml(error.stepId)}` : '';
+    return `<div style="font-size:0.9em">${escapeHtml(t(reasonKey, l, error.vars || {}))}${where}</div>`;
+  }
+
+  /**
+   * Builds the control buttons of a run card for its status.
+   *
+   * @param {object} inst Instance.
+   * @param {boolean} gm Caller is a GM.
+   * @param {string} rev Run revision.
+   * @param {string} l Language.
+   * @returns {string[]} Buttons.
+   */
+  function runControlButtons(inst, gm, rev, l) {
+    const buttons = [];
+    if (inst.status === STATUS.RUNNING || inst.status === STATUS.WAITING) {
+      buttons.push(
         buildButton(t('buttons.pause', l), cmd('instance', 'pause', '--id', inst.id, '--rev', rev))
       );
     }
     if (inst.status === STATUS.PAUSED) {
-      lines.push(
+      buttons.push(
         buildButton(
           t('buttons.resume', l),
           cmd('instance', 'resume', '--id', inst.id, '--rev', rev)
@@ -15749,7 +18588,7 @@ const TaskAutomationMod = (() => {
     }
     if (inst.status === STATUS.REVIEW && gm) {
       for (const decision of decisionsFor(inst)) {
-        lines.push(
+        buttons.push(
           buildButton(
             t(`decisions.${decision}`, l),
             cmd('instance', 'decide', '--id', inst.id, '--action', decision, '--rev', rev)
@@ -15758,7 +18597,7 @@ const TaskAutomationMod = (() => {
       }
     }
     if (ACTIVE_STATUSES.has(inst.status) && inst.status !== STATUS.REVIEW) {
-      lines.push(
+      buttons.push(
         buildSecondaryButton(
           t('buttons.cancel', l),
           cmd('instance', 'cancel', '--id', inst.id, '--rev', rev)
@@ -15766,11 +18605,11 @@ const TaskAutomationMod = (() => {
       );
     }
     if (!ACTIVE_STATUSES.has(inst.status)) {
-      lines.push(
+      buttons.push(
         buildSecondaryButton(t('buttons.rerun', l), cmd('instance', 'rerun', '--id', inst.id))
       );
     }
-    whisper(playerId, inst.id, lines);
+    return buttons;
   }
 
   /**
@@ -15832,7 +18671,9 @@ const TaskAutomationMod = (() => {
       });
       whisper(playerId, t('titles.confirm', l), [
         `<div>${escapeHtml(t('messages.retryWarning', l, { id: inst.id, step: inst.review.stepId || '' }))}</div>`,
-        buildButton(t('buttons.confirmRetry', l), cmd('instance', 'decide', '--confirm', token)),
+        buildButtonGrid([
+          buildButton(t('buttons.confirmRetry', l), cmd('instance', 'decide', '--confirm', token)),
+        ]),
       ]);
       return;
     }
@@ -15890,34 +18731,9 @@ const TaskAutomationMod = (() => {
     switch (verb) {
       case 'add':
         return addScheduleCommand(playerId, opts);
-      case 'list': {
-        const list = listSchedules(opts.definition);
-        const rows = list.slice(0, 30).map((sc) => {
-          const state = sc.paused
-            ? t('statuses.paused', l)
-            : sc.ended
-              ? t('labels.ended', l)
-              : formatUtc(sc.cursor.nextDueAt);
-          const control = sc.paused
-            ? buildButton(
-                t('buttons.resume', l),
-                cmd('schedule', 'resume', '--id', sc.id, '--rev', String(sc.rev))
-              )
-            : sc.ended
-              ? ''
-              : buildSecondaryButton(
-                  t('buttons.pause', l),
-                  cmd('schedule', 'pause', '--id', sc.id, '--rev', String(sc.rev))
-                );
-          return `<div style="margin:2px 0"><strong>${escapeHtml(sc.id)}</strong> ${escapeHtml(sc.definitionId)} · ${escapeHtml(describeSpec(sc.spec))} · ${escapeHtml(state)} ${control}${buildSecondaryButton('×', cmd('schedule', 'remove', '--id', sc.id))}</div>`;
-        });
-        whisper(
-          playerId,
-          t('titles.schedules', l),
-          rows.length ? rows : escapeHtml(t('messages.noSchedules', l))
-        );
+      case 'list':
+        listSchedulesCommand(playerId, opts, l);
         return;
-      }
       case 'pause':
         report(
           playerId,
@@ -15935,23 +18751,9 @@ const TaskAutomationMod = (() => {
           ]
         );
         return;
-      case 'resume': {
-        const mode = opts.mode || 'skipPausedRange';
-        if (!['skipPausedRange', 'catchUp'].includes(mode)) {
-          fail(playerId, 'badMode', { modes: 'skipPausedRange, catchUp' });
-          return;
-        }
-        const result = resumeSchedule(opts.id, playerId, mode, rev);
-        report(
-          playerId,
-          result,
-          t('messages.scheduleResumed', l, {
-            id: opts.id || '',
-            skipped: result.skipped ?? result.summary?.missed ?? 0,
-          })
-        );
+      case 'resume':
+        resumeScheduleCommand(playerId, opts, rev, l);
         return;
-      }
       case 'remove':
         report(
           playerId,
@@ -15963,57 +18765,164 @@ const TaskAutomationMod = (() => {
           t('messages.scheduleRemoved', l, { id: opts.id || '' })
         );
         return;
-      case 'preview': {
-        const sched = getState().schedules[opts.id];
-        if (!sched) {
-          fail(playerId, 'scheduleNotFound', { id: opts.id || '' });
-          return;
-        }
-        const times = listFrom(sched.spec, now(), 5).map(formatUtc);
-        ok(playerId, t('messages.nextTimes', l, { id: sched.id, times: times.join(', ') || '—' }));
+      case 'preview':
+        previewScheduleCommand(playerId, opts, l);
         return;
-      }
-      case 'offset': {
-        const offset = parseUtcOffset(opts.offset);
-        if (offset === null) {
-          fail(playerId, 'badOffset');
-          return;
-        }
-        if (!opts.yes) {
-          const preview = previewOffset(opts.id, offset);
-          if (!preview.ok) {
-            fail(playerId, preview.error, preview.vars);
-            return;
-          }
-          whisper(playerId, t('titles.offset', l), [
-            `<div>${escapeHtml(t('messages.offsetPreview', l, { id: opts.id, offset: formatUtcOffset(offset) }))}</div>`,
-            `<div style="font-size:0.88em">${escapeHtml(t('labels.before', l))}: ${escapeHtml(preview.before.map(formatUtc).join(', '))}</div>`,
-            `<div style="font-size:0.88em">${escapeHtml(t('labels.after', l))}: ${escapeHtml(preview.after.map(formatUtc).join(', '))}</div>`,
-            buildButton(
-              t('buttons.apply', l),
-              cmd(
-                'schedule',
-                'offset',
-                '--id',
-                opts.id,
-                '--offset',
-                formatUtcOffset(offset),
-                '--yes'
-              )
-            ),
-          ]);
-          return;
-        }
-        report(
-          playerId,
-          applyOffset(opts.id, offset, playerId),
-          t('messages.offsetApplied', l, { id: opts.id, offset: formatUtcOffset(offset) })
-        );
+      case 'offset':
+        offsetCommand(playerId, opts, l);
         return;
-      }
       default:
         fail(playerId, 'unknownCommand', { command: `schedule ${verb}` });
     }
+  }
+
+  /**
+   * `schedule resume`, skipping or catching up the paused range.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @param {number|undefined} rev Revision guard.
+   * @param {string} l Language.
+   * @returns {void}
+   */
+  function resumeScheduleCommand(playerId, opts, rev, l) {
+    const mode = opts.mode || 'skipPausedRange';
+    if (!['skipPausedRange', 'catchUp'].includes(mode)) {
+      fail(playerId, 'badMode', { modes: 'skipPausedRange, catchUp' });
+      return;
+    }
+    const result = resumeSchedule(opts.id, playerId, mode, rev);
+    report(
+      playerId,
+      result,
+      t('messages.scheduleResumed', l, {
+        id: opts.id || '',
+        skipped: result.skipped ?? result.summary?.missed ?? 0,
+      })
+    );
+  }
+
+  /**
+   * `schedule preview`: whispers a schedule's next five times.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @param {string} l Language.
+   * @returns {void}
+   */
+  function previewScheduleCommand(playerId, opts, l) {
+    const sched = own(getState().schedules, opts.id);
+    if (!sched) {
+      fail(playerId, 'scheduleNotFound', { id: opts.id || '' });
+      return;
+    }
+    const times = listFrom(sched.spec, now(), 5).map(formatUtc);
+    ok(playerId, t('messages.nextTimes', l, { id: sched.id, times: times.join(', ') || '—' }));
+  }
+
+  /**
+   * `schedule list`: whispers the schedules with their controls.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @param {string} l Language.
+   * @returns {void}
+   */
+  function listSchedulesCommand(playerId, opts, l) {
+    const list = listSchedules(opts.definition);
+    const rows = list.slice(0, 30).map((sc) => {
+      const state = scheduleStateText(sc, l);
+      const control = scheduleControl(sc, l);
+      return {
+        labelHtml: `<strong>${escapeHtml(sc.id)}</strong> ${escapeHtml(sc.definitionId)} · ${escapeHtml(describeSpec(sc.spec))} · ${escapeHtml(state)}`,
+        buttons: [
+          control,
+          buildSecondaryButton(t('buttons.remove', l), cmd('schedule', 'remove', '--id', sc.id)),
+        ],
+      };
+    });
+    whisper(
+      playerId,
+      t('titles.schedules', l),
+      rows.length ? buildButtonRows(rows, TWO_COLUMNS) : escapeHtml(t('messages.noSchedules', l))
+    );
+  }
+
+  /**
+   * Describes a schedule's state for the list: paused, ended or next due.
+   *
+   * @param {object} sc Schedule.
+   * @param {string} l Language.
+   * @returns {string} Text.
+   */
+  function scheduleStateText(sc, l) {
+    if (sc.paused) {
+      return t('statuses.paused', l);
+    }
+    return sc.ended ? t('labels.ended', l) : formatUtc(sc.cursor.nextDueAt);
+  }
+
+  /**
+   * Builds the pause or resume button for a schedule in the list.
+   *
+   * @param {object} sc Schedule.
+   * @param {string} l Language.
+   * @returns {object|null} Button, or null once ended.
+   */
+  function scheduleControl(sc, l) {
+    if (sc.paused) {
+      return buildButton(
+        t('buttons.resume', l),
+        cmd('schedule', 'resume', '--id', sc.id, '--rev', String(sc.rev))
+      );
+    }
+    if (sc.ended) {
+      return null;
+    }
+    return buildSecondaryButton(
+      t('buttons.pause', l),
+      cmd('schedule', 'pause', '--id', sc.id, '--rev', String(sc.rev))
+    );
+  }
+
+  /**
+   * `schedule offset`: previews a UTC offset change, or applies it with `--yes`.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @param {string} l Language.
+   * @returns {void}
+   */
+  function offsetCommand(playerId, opts, l) {
+    const offset = parseUtcOffset(opts.offset);
+    if (offset === null) {
+      fail(playerId, 'badOffset');
+      return;
+    }
+    if (!opts.yes) {
+      const preview = previewOffset(opts.id, offset);
+      if (!preview.ok) {
+        fail(playerId, preview.error, preview.vars);
+        return;
+      }
+      whisper(playerId, t('titles.offset', l), [
+        `<div>${escapeHtml(t('messages.offsetPreview', l, { id: opts.id, offset: formatUtcOffset(offset) }))}</div>`,
+        `<div style="font-size:0.88em">${escapeHtml(t('labels.before', l))}: ${escapeHtml(preview.before.map(formatUtc).join(', '))}</div>`,
+        `<div style="font-size:0.88em">${escapeHtml(t('labels.after', l))}: ${escapeHtml(preview.after.map(formatUtc).join(', '))}</div>`,
+        buildButtonGrid([
+          buildButton(
+            t('buttons.apply', l),
+            cmd('schedule', 'offset', '--id', opts.id, '--offset', formatUtcOffset(offset), '--yes')
+          ),
+        ]),
+      ]);
+      return;
+    }
+    report(
+      playerId,
+      applyOffset(opts.id, offset, playerId),
+      t('messages.offsetApplied', l, { id: opts.id, offset: formatUtcOffset(offset) })
+    );
   }
 
   /**
@@ -16037,92 +18946,168 @@ const TaskAutomationMod = (() => {
     }
   }
 
+  /** Overdue policies accepted by `schedule add --overdue`. */
+  const OVERDUE_MODES = ['skip', 'runOnce', 'catchUpBounded', 'review', 'expire'];
+
   /**
-   * `schedule add`: parses the times, shows them in UTC and asks for `--yes`
-   * before anything is scheduled.
+   * Finds the published GM-service definition named by `--definition`.
+   * Fails and returns null otherwise.
    *
    * @param {string} playerId GM.
    * @param {object} opts Options.
-   * @returns {void}
+   * @returns {{record: object, def: object}|null} Record and snapshot.
    */
-  function addScheduleCommand(playerId, opts) {
-    const l = lang();
+  function schedulableDefinition(playerId, opts) {
     const record = opts.definition ? getRecord(opts.definition) : null;
     const def = record ? getSnapshot(record.id) : null;
     if (!def) {
       fail(playerId, 'definitionNotFound', { id: opts.definition || '' });
-      return;
+      return null;
     }
     if (def.access?.authority !== 'gmService') {
       fail(playerId, 'scheduleNeedsService', { id: record.id });
-      return;
+      return null;
     }
+    return { record, def };
+  }
+
+  /**
+   * Parses the `--start`, `--end` and `--count` window of a schedule. Fails
+   * and returns null on a bad instant.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @returns {object|null} Window fields.
+   */
+  function scheduleWindow(playerId, opts) {
     const window = {};
     for (const key of ['start', 'end']) {
-      if (opts[key] !== undefined) {
-        const value = parseIsoInstant(opts[key]);
-        if (value === null) {
-          fail(playerId, 'badInstant', { value: opts[key] });
-          return;
-        }
-        window[key === 'start' ? 'startAt' : 'endAt'] = value;
+      if (opts[key] === undefined) {
+        continue;
       }
+      const value = parseIsoInstant(opts[key]);
+      if (value === null) {
+        fail(playerId, 'badInstant', { value: opts[key] });
+        return null;
+      }
+      window[key === 'start' ? 'startAt' : 'endAt'] = value;
     }
     if (opts.count !== undefined) {
       window.maxCount = parseStrictInt(opts.count);
     }
-    let raw;
+    return window;
+  }
+
+  /**
+   * Builds the raw recurrence spec from `--at`, `--every` or
+   * `--daily`/`--weekly`. Fails and returns null when it cannot.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @param {object} window Window fields.
+   * @returns {object|null} Raw spec.
+   */
+  function rawScheduleSpec(playerId, opts, window) {
     if (opts.at) {
-      raw = { kind: 'once', at: parseIsoInstant(opts.at) };
-      if (raw.at === null) {
-        fail(playerId, 'badInstant', { value: opts.at });
-        return;
-      }
-    } else if (opts.every) {
-      const anchor = opts.anchor ? parseIsoInstant(opts.anchor) : now();
-      if (anchor === null) {
-        fail(playerId, 'badInstant', { value: opts.anchor });
-        return;
-      }
-      raw = {
-        ...window,
-        kind: 'interval',
-        everyMs: durationValue(opts.every),
-        anchor,
-        mode: opts.mode || 'fixedRate',
-      };
-    } else if (opts.daily || opts.weekly) {
-      const time = opts.daily || opts.time;
-      raw = {
-        ...window,
-        kind: opts.weekly ? 'weekly' : 'daily',
-        timeMs: parseClockTime(time),
-        offsetMinutes: parseUtcOffset(opts.offset),
-        days: opts.weekly ? parseWeekdays(opts.weekly) : undefined,
-      };
-      if (raw.offsetMinutes === null) {
-        fail(playerId, 'offsetRequired');
-        return;
-      }
-    } else {
-      fail(playerId, 'scheduleKind');
-      return;
+      return onceSpec(playerId, opts);
     }
-    const built = normaliseSpec(raw, getLimits());
-    if (!built.ok) {
-      fail(playerId, `spec_${built.error}`, { min: formatDuration(getLimits().minIntervalMs) });
-      return;
+    if (opts.every) {
+      return intervalSpec(playerId, opts, window);
     }
+    if (opts.daily || opts.weekly) {
+      return clockSpec(playerId, opts, window);
+    }
+    fail(playerId, 'scheduleKind');
+    return null;
+  }
+
+  /**
+   * Builds a one-off spec from `--at`.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @returns {object|null} Raw spec, or null on a bad instant.
+   */
+  function onceSpec(playerId, opts) {
+    const raw = { kind: 'once', at: parseIsoInstant(opts.at) };
+    if (raw.at === null) {
+      fail(playerId, 'badInstant', { value: opts.at });
+      return null;
+    }
+    return raw;
+  }
+
+  /**
+   * Builds an interval spec from `--every`, `--anchor` and `--mode`.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @param {object} window Window fields.
+   * @returns {object|null} Raw spec, or null on a bad anchor.
+   */
+  function intervalSpec(playerId, opts, window) {
+    const anchor = opts.anchor ? parseIsoInstant(opts.anchor) : now();
+    if (anchor === null) {
+      fail(playerId, 'badInstant', { value: opts.anchor });
+      return null;
+    }
+    return {
+      ...window,
+      kind: 'interval',
+      everyMs: durationValue(opts.every),
+      anchor,
+      mode: opts.mode || 'fixedRate',
+    };
+  }
+
+  /**
+   * Builds a daily or weekly spec from `--daily`/`--weekly`, `--time` and
+   * `--offset`.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @param {object} window Window fields.
+   * @returns {object|null} Raw spec, or null without a UTC offset.
+   */
+  function clockSpec(playerId, opts, window) {
+    const time = opts.daily || opts.time;
+    const raw = {
+      ...window,
+      kind: opts.weekly ? 'weekly' : 'daily',
+      timeMs: parseClockTime(time),
+      offsetMinutes: parseUtcOffset(opts.offset),
+      days: opts.weekly ? parseWeekdays(opts.weekly) : undefined,
+    };
+    if (raw.offsetMinutes === null) {
+      fail(playerId, 'offsetRequired');
+      return null;
+    }
+    return raw;
+  }
+
+  /**
+   * Resolves a schedule's parameters and unattended bindings. Fails and
+   * returns null when any are bad.
+   *
+   * @param {string} playerId GM.
+   * @param {object} def Definition snapshot.
+   * @param {object} opts Options.
+   * @returns {{params: object, check: object}|null} Resolved inputs.
+   */
+  function scheduleInputs(playerId, def, opts) {
     const bindPairs = pairs(opts.bind);
     const paramPairs = pairs(opts.param);
     if (!bindPairs || !paramPairs) {
       fail(playerId, 'badPair');
-      return;
+      return null;
     }
     const params = resolveParams(def, paramPairs);
     if (!params.ok) {
       fail(playerId, params.error, params.vars);
-      return;
+      return null;
+    }
+    if (!knowsBindings(playerId, def, bindPairs)) {
+      return null;
     }
     const bindings = Object.fromEntries(
       Object.entries(bindPairs).map(([k, v]) => [k, v.split(',').filter(Boolean)])
@@ -16133,60 +19118,118 @@ const TaskAutomationMod = (() => {
       unattended: true,
     });
     if (!check.ok) {
-      const first = check.errors[0];
-      fail(playerId, `binding_${first.code}`, {
-        binding: first.binding,
-        id: first.id || '',
-        max: first.max || '',
-      });
+      failBinding(playerId, check.errors[0]);
+      return null;
+    }
+    return { params, check };
+  }
+
+  /** Options repeated on the `schedule add` confirmation button, in order. */
+  const SCHEDULE_ADD_KEYS = [
+    'at',
+    'every',
+    'anchor',
+    'mode',
+    'daily',
+    'weekly',
+    'time',
+    'offset',
+    'start',
+    'end',
+    'count',
+    'overdue',
+  ];
+
+  /**
+   * Rebuilds the `schedule add` command words for the confirmation button.
+   *
+   * @param {object} record Definition record.
+   * @param {object} opts Options.
+   * @returns {string[]} Command words, without `--yes`.
+   */
+  function scheduleAgainWords(record, opts) {
+    const again = ['schedule', 'add', '--definition', record.id];
+    for (const key of SCHEDULE_ADD_KEYS) {
+      if (opts[key] !== undefined) {
+        again.push(`--${key}`, opts[key]);
+      }
+    }
+    for (const b of opts.bind || []) {
+      again.push('--bind', b);
+    }
+    for (const p of opts.param || []) {
+      again.push('--param', p);
+    }
+    return again;
+  }
+
+  /**
+   * Whispers the schedule preview with its next times and a confirm button.
+   *
+   * @param {string} playerId GM.
+   * @param {object} record Definition record.
+   * @param {object} opts Options.
+   * @param {object} spec Normalised spec.
+   * @param {number[]} times Next due times.
+   * @param {string} l Language.
+   * @returns {void}
+   */
+  function schedulePreview(playerId, record, opts, spec, times, l) {
+    const again = scheduleAgainWords(record, opts);
+    whisper(playerId, t('titles.schedulePreview', l), [
+      buildRow(t('labels.definition', l), escapeHtml(record.id)),
+      buildRow(t('labels.schedule', l), escapeHtml(describeSpec(spec))),
+      buildRow(
+        t('labels.nextTimes', l),
+        escapeHtml(times.map(formatUtc).join(', ') || t('messages.noFutureTimes', l))
+      ),
+      spec.kind === 'daily' || spec.kind === 'weekly'
+        ? `<div style="font-size:0.85em">${escapeHtml(t('messages.offsetNote', l))}</div>`
+        : '',
+      buildButtonGrid([buildButton(t('buttons.confirmSchedule', l), cmd(...again, '--yes'))]),
+    ]);
+  }
+
+  /**
+   * `schedule add`: parses the times, shows them in UTC and asks for `--yes`
+   * before anything is scheduled.
+   *
+   * @param {string} playerId GM.
+   * @param {object} opts Options.
+   * @returns {void}
+   */
+  function addScheduleCommand(playerId, opts) {
+    const l = lang();
+    const found = schedulableDefinition(playerId, opts);
+    if (!found) {
       return;
     }
-    if (
-      opts.overdue &&
-      !['skip', 'runOnce', 'catchUpBounded', 'review', 'expire'].includes(opts.overdue)
-    ) {
-      fail(playerId, 'badMode', { modes: 'skip, runOnce, catchUpBounded, review, expire' });
+    const { record, def } = found;
+    const window = scheduleWindow(playerId, opts);
+    if (!window) {
+      return;
+    }
+    const raw = rawScheduleSpec(playerId, opts, window);
+    if (!raw) {
+      return;
+    }
+    const built = normaliseSpec(raw, getLimits());
+    if (!built.ok) {
+      fail(playerId, `spec_${built.error}`, { min: formatDuration(getLimits().minIntervalMs) });
+      return;
+    }
+    const inputs = scheduleInputs(playerId, def, opts);
+    if (!inputs) {
+      return;
+    }
+    const { params, check } = inputs;
+    if (opts.overdue && !OVERDUE_MODES.includes(opts.overdue)) {
+      fail(playerId, 'badMode', { modes: OVERDUE_MODES.join(', ') });
       return;
     }
     const times = listFrom(built.spec, now(), 3);
     if (!opts.yes) {
-      const again = ['schedule', 'add', '--definition', record.id];
-      for (const key of [
-        'at',
-        'every',
-        'anchor',
-        'mode',
-        'daily',
-        'weekly',
-        'time',
-        'offset',
-        'start',
-        'end',
-        'count',
-        'overdue',
-      ]) {
-        if (opts[key] !== undefined) {
-          again.push(`--${key}`, opts[key]);
-        }
-      }
-      for (const b of opts.bind || []) {
-        again.push('--bind', b);
-      }
-      for (const p of opts.param || []) {
-        again.push('--param', p);
-      }
-      whisper(playerId, t('titles.schedulePreview', l), [
-        buildRow(t('labels.definition', l), escapeHtml(record.id)),
-        buildRow(t('labels.schedule', l), escapeHtml(describeSpec(built.spec))),
-        buildRow(
-          t('labels.nextTimes', l),
-          escapeHtml(times.map(formatUtc).join(', ') || t('messages.noFutureTimes', l))
-        ),
-        built.spec.kind === 'daily' || built.spec.kind === 'weekly'
-          ? `<div style="font-size:0.85em">${escapeHtml(t('messages.offsetNote', l))}</div>`
-          : '',
-        buildButton(t('buttons.confirmSchedule', l), cmd(...again, '--yes')),
-      ]);
+      schedulePreview(playerId, record, opts, built.spec, times, l);
       return;
     }
     if (!times.length) {
@@ -16218,6 +19261,20 @@ const TaskAutomationMod = (() => {
   // ---------------------------------------------------------------------------
 
   /**
+   * Converts a raw `--value` into a signal value: a number when numeric,
+   * otherwise truncated text, or null when absent.
+   *
+   * @param {string|undefined} raw Raw value.
+   * @returns {number|string|null} Signal value.
+   */
+  function signalValue(raw) {
+    if (raw === undefined) {
+      return null;
+    }
+    return /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : truncate(raw, 200);
+  }
+
+  /**
    * `signal <name> [--value v]`. Players may raise only signals a published
    * task listens for.
    *
@@ -16241,11 +19298,39 @@ const TaskAutomationMod = (() => {
       fail(playerId, 'signalNotAllowed', { name });
       return;
     }
-    const raw = parsed.opts.value;
-    const value =
-      raw === undefined ? null : /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : truncate(raw, 200);
+    const value = signalValue(parsed.opts.value);
     raiseSignal(name, value, playerId, 'command');
     ok(playerId, t('messages.signalled', lang(), { name }));
+  }
+
+  /**
+   * Formats one incident row for `report missed`, with its controls.
+   *
+   * @param {object} i Incident.
+   * @param {string} l Language.
+   * @returns {{labelHtml: string, buttons: Array<object|null>}} List row.
+   */
+  function incidentRow(i, l) {
+    const causeKey = `causes.${i.cause}`;
+    const statusKey = `incidentStatus.${i.status}`;
+    const acknowledge =
+      i.status === 'open'
+        ? buildSecondaryButton(
+            t('buttons.acknowledge', l),
+            cmd('recovery', 'acknowledge', '--incident', i.id)
+          )
+        : null;
+    const recover =
+      i.proposal?.mode === 'runOnce' && i.status !== 'resolved'
+        ? buildButton(
+            t('buttons.recoverRun', l),
+            cmd('recovery', 'preview', '--incident', i.id, '--mode', 'runOnce')
+          )
+        : null;
+    return {
+      labelHtml: `<strong>${escapeHtml(i.id)}</strong> ${escapeHtml(t(causeKey, l))} ×${i.count} · ${escapeHtml(t(statusKey, l))}`,
+      buttons: [acknowledge, recover],
+    };
   }
 
   /**
@@ -16276,22 +19361,21 @@ const TaskAutomationMod = (() => {
               (status === 'open' ? i.status !== 'resolved' : i.status === status)
           )
           .sort((a, b) => b.createdAt - a.createdAt);
-        const rows = pageOf(list).map(
-          (i) =>
-            `<div style="margin:2px 0;font-size:0.9em"><strong>${escapeHtml(i.id)}</strong> ${escapeHtml(t(`causes.${i.cause}`, l))} ×${i.count} · ${escapeHtml(t(`incidentStatus.${i.status}`, l))}${i.status === 'open' ? buildSecondaryButton(t('buttons.acknowledge', l), cmd('recovery', 'acknowledge', '--incident', i.id)) : ''}${i.proposal?.mode === 'runOnce' && i.status !== 'resolved' ? buildButton(t('buttons.recoverRun', l), cmd('recovery', 'preview', '--incident', i.id, '--mode', 'runOnce')) : ''}</div>`
-        );
+        const rows = pageOf(list).map((i) => incidentRow(i, l));
         whisper(
           playerId,
           t('titles.incidents', l),
-          rows.length ? rows : escapeHtml(t('dashboard.noIncidents', l))
+          rows.length
+            ? buildButtonRows(rows, INCIDENT_COLUMNS)
+            : escapeHtml(t('dashboard.noIncidents', l))
         );
         return;
       }
       case 'runs': {
-        const rows = pageOf([...s.history].reverse()).map(
-          (h) =>
-            `<div style="font-size:0.9em">${escapeHtml(h.id)} ${escapeHtml(h.definitionId)} · ${escapeHtml(t(`statuses.${h.status}`, l))} · ${escapeHtml(formatDuration(h.durationMs))}</div>`
-        );
+        const rows = pageOf([...s.history].reverse()).map((h) => {
+          const statusKey = `statuses.${h.status}`;
+          return `<div style="font-size:0.9em">${escapeHtml(h.id)} ${escapeHtml(h.definitionId)} · ${escapeHtml(t(statusKey, l))} · ${escapeHtml(formatDuration(h.durationMs))}</div>`;
+        });
         whisper(
           playerId,
           t('titles.history', l),
@@ -16377,7 +19461,7 @@ const TaskAutomationMod = (() => {
         );
         return;
       case 'preview': {
-        const incident = s.incidents[opts.incident];
+        const incident = own(s.incidents, opts.incident);
         if (!incident || incident.status === 'resolved') {
           fail(playerId, 'incidentNotFound', { id: opts.incident || '' });
           return;
@@ -16403,7 +19487,9 @@ const TaskAutomationMod = (() => {
               )
             : '',
           `<div>${escapeHtml(t(mode === 'runOnce' ? 'messages.recoveryRunOnce' : 'messages.recoverySkip', l))}</div>`,
-          buildButton(t('buttons.apply', l), cmd('recovery', 'apply', '--token', token)),
+          buildButtonGrid([
+            buildButton(t('buttons.apply', l), cmd('recovery', 'apply', '--token', token)),
+          ]),
         ]);
         return;
       }
@@ -16507,7 +19593,9 @@ const TaskAutomationMod = (() => {
       const token = issueConfirmation(playerId, 'stopAll', { count: active.length });
       whisper(playerId, t('titles.confirm', l), [
         `<div>${escapeHtml(t('messages.stopAllPreview', l, { runs: active.length, queued }))}</div>`,
-        buildButton(t('buttons.confirmStop', l), cmd('stop-all', '--confirm', token)),
+        buildButtonGrid([
+          buildButton(t('buttons.confirmStop', l), cmd('stop-all', '--confirm', token)),
+        ]),
       ]);
       return;
     }
@@ -16571,6 +19659,17 @@ const TaskAutomationMod = (() => {
   };
 
   /**
+   * Builds one table row.
+   *
+   * @param {string[]} cells Cells (trusted HTML).
+   * @returns {string} HTML.
+   */
+  function tableRow(cells) {
+    const tds = cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('');
+    return `<tr>${tds}</tr>`;
+  }
+
+  /**
    * Builds a table.
    *
    * @param {string[]} headings Headings (escaped).
@@ -16579,9 +19678,7 @@ const TaskAutomationMod = (() => {
    */
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
+    const body = rows.map(tableRow).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -16594,7 +19691,10 @@ const TaskAutomationMod = (() => {
    */
   function list(items, ordered = false) {
     const tag = ordered ? 'ol' : 'ul';
-    return `<${tag}>${(Array.isArray(items) ? items : []).map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`).join('')}</${tag}>`;
+    const entries = (Array.isArray(items) ? items : [])
+      .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
+      .join('');
+    return `<${tag}>${entries}</${tag}>`;
   }
 
   /**
@@ -16607,7 +19707,10 @@ const TaskAutomationMod = (() => {
     const lang = getLocale(locale);
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => {
+      const headingKey = `${key}.heading`;
+      return `<h2 style="${STYLE.h2}">${h(headingKey)}</h2>${body}`;
+    };
     const commands = HELP_COMMANDS.map(([text, key]) => [
       code(`${COMMAND} ${text}`.trim()),
       escapeHtml(t(`help.${key}`, lang)),
@@ -16684,6 +19787,117 @@ const TaskAutomationMod = (() => {
       s.dashboard.helpHash = hash;
     }
     return handout;
+  }
+
+  // The start-up cards: the welcome card (first install) and the ready card
+  // (each sandbox start, when the GM turns on "Show the ready message at
+  // load"). House pattern for every Mod: off by default; Menu, Help, Settings
+  // and Hide-at-load buttons. News the GM must see (a migration, a recovery
+  // summary) is always sent, on the ready card.
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    const id = getState().dashboard.helpHandoutId;
+    const target = id ? `http://journal.roll20.net/handout/${id}` : `${COMMAND} help`;
+    return buildSecondaryButton(t('buttons.help', lang), target);
+  }
+
+  /**
+   * Builds the bold "is ready" line.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function readyLine(lang) {
+    const text = t('ready.body', lang, { name: SCRIPT_NAME, version: SCRIPT_VERSION });
+    return `<div><strong>${escapeHtml(text)}</strong></div>`;
+  }
+
+  /**
+   * Builds the ready card's body: the ready line, any news, and Menu, Help,
+   * Settings and Hide at load buttons. When the card is only sent for news
+   * (the setting is off), Hide at load becomes a note on turning it on.
+   *
+   * @param {string[]} notices Extra lines (trusted HTML) the GM must see.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody(notices, lang) {
+    const showing = getConfig().showReadyMessage === true;
+    const buttons = [
+      buildButton(t('buttons.menu', lang), COMMAND),
+      helpButton(lang),
+      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config show`),
+    ];
+    if (showing) {
+      buttons.push(
+        buildSecondaryButton(
+          t('buttons.hideReady', lang),
+          `${COMMAND} config set showReadyMessage off`
+        )
+      );
+    }
+    const parts = [readyLine(lang), ...notices, buildButtonGrid(buttons, 2)];
+    if (!showing) {
+      parts.push(buildNote(t('ready.hint', lang)));
+    }
+    return parts;
+  }
+
+  /**
+   * Builds the welcome card's body (first install only): the ready line, the
+   * getting-started hint, Menu, Templates, Help and Settings, and a note on
+   * turning the ready card on.
+   *
+   * @param {string[]} notices Extra lines (trusted HTML) the GM must see.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody(notices, lang) {
+    return [
+      readyLine(lang),
+      ...notices,
+      `<div>${escapeHtml(t('messages.readyHint', lang))}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), COMMAND),
+          buildButton(t('buttons.templates', lang), `${COMMAND} template list`),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config show`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang)),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on or there is news to tell. Call once at the end of
+   * start-up, after the handouts are made (so Help can open its handout).
+   *
+   * @param {{fresh: boolean, notices: string[]}} info Whether this is a first
+   *   install, and lines the GM must see.
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage({ fresh, notices }) {
+    const lang = getConfig().language;
+    const title = `${SCRIPT_NAME} v${SCRIPT_VERSION}`;
+    if (fresh) {
+      whisper(null, title, buildWelcomeBody(notices, lang));
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage === true || notices.length > 0) {
+      whisper(null, title, buildReadyBody(notices, lang));
+      return 'ready';
+    }
+    return '';
   }
 
   // Startup recovery (plan §8): admissions are held while persisted work is
@@ -16907,7 +20121,7 @@ const TaskAutomationMod = (() => {
     provide('runTerminal', (inst) => onRunTerminal(inst));
     provide('adapterKnown', (name) => Boolean(getAdapter(name)));
     provide('adapterStatus', (name, action, key) => {
-      const fn = getAdapter(name)?.actions?.[action]?.status;
+      const fn = own(getAdapter(name)?.actions, action)?.status;
       return typeof fn === 'function' ? fn(key) : null;
     });
     provide('adapterRegistered', (name) => {
@@ -16965,7 +20179,7 @@ const TaskAutomationMod = (() => {
           contract: ADAPTER_CONTRACT,
           version: existing?.version || '1',
           authority: existing?.authority || 'gm',
-          actions: { ...(existing?.actions || {}), [action]: impl },
+          actions: { ...existing?.actions, [action]: impl },
         });
       },
       /**
@@ -17054,9 +20268,8 @@ const TaskAutomationMod = (() => {
     if (!['fresh', 'ok', 'migrated'].includes(loaded.status)) {
       // Fail closed: keep the stored data and run nothing.
       runtime.disabled = loaded;
-      logLine(
-        `ERROR: state not loaded (${loaded.status}${loaded.error ? `: ${loaded.error}` : ''}); no tasks will run.`
-      );
+      const errorNote = loaded.error ? `: ${loaded.error}` : '';
+      logLine(`ERROR: state not loaded (${loaded.status}${errorNote}); no tasks will run.`);
       whisper(
         null,
         SCRIPT_NAME,
@@ -17090,31 +20303,36 @@ const TaskAutomationMod = (() => {
       `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] (${isJumpgate() ? 'Jumpgate' : 'Legacy'}) <=-`
     );
     const lang = getConfig().language;
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
+    const notices = [];
     if (loaded.status === 'migrated') {
-      lines.push(`<div>${escapeHtml(t('messages.migrated', lang, { from: loaded.from }))}</div>`);
+      notices.push(`<div>${escapeHtml(t('messages.migrated', lang, { from: loaded.from }))}</div>`);
     }
     if (summaryWorthTelling(summary)) {
-      lines.push(
-        `<div style="margin-top:3px">${escapeHtml(
-          t('messages.recoverySummary', lang, {
-            runs: summary.runs,
-            review: summary.review,
-            missed: summary.missed,
-            admitted: summary.admitted,
-            gaps: summary.gaps,
-            gap: summary.gapMs ? formatDuration(summary.gapMs) : '—',
-          })
-        )}</div>`
-      );
+      notices.push(`<div style="margin-top:3px">${escapeHtml(recoveryText(summary, lang))}</div>`);
     }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-    );
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
-    if (loaded.status === 'fresh') {
+    const fresh = loaded.status === 'fresh';
+    sendStartMessage({ fresh, notices });
+    if (fresh) {
       showMenu(null);
     }
+  }
+
+  /**
+   * Builds the recovery summary line for the start-up card.
+   *
+   * @param {object} summary Recovery summary.
+   * @param {string} lang Locale.
+   * @returns {string} Plain text.
+   */
+  function recoveryText(summary, lang) {
+    return t('messages.recoverySummary', lang, {
+      runs: summary.runs,
+      review: summary.review,
+      missed: summary.missed,
+      admitted: summary.admitted,
+      gaps: summary.gaps,
+      gap: summary.gapMs ? formatDuration(summary.gapMs) : '—',
+    });
   }
 
   /**

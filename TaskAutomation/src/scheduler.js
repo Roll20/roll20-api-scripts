@@ -28,7 +28,6 @@ export function createScheduler({ now, setTimer, clearTimer, dispatch, onError, 
   let armedDueAt = null;
   let armGeneration = 0;
   let draining = false;
-  let rearmRequested = false;
   let lastWakeAt = null;
   let expectedWakeAt = null;
   const stats = {
@@ -81,7 +80,6 @@ export function createScheduler({ now, setTimer, clearTimer, dispatch, onError, 
    */
   function arm(minDelay = 0) {
     if (draining) {
-      rearmRequested = true;
       return;
     }
     const head = validHead();
@@ -153,7 +151,6 @@ export function createScheduler({ now, setTimer, clearTimer, dispatch, onError, 
     noteClock(started);
     expectedWakeAt = null;
     draining = true;
-    rearmRequested = false;
     let count = 0;
     let yieldNeeded = false;
     stats.drains += 1;
@@ -200,7 +197,7 @@ export function createScheduler({ now, setTimer, clearTimer, dispatch, onError, 
      */
     add(spec) {
       if (!Number.isFinite(spec.dueAt)) {
-        throw new Error(`Job ${spec.kind} has no finite deadline`);
+        throw new TypeError(`Job ${spec.kind} has no finite deadline`);
       }
       if (spec.key) {
         this.cancelKey(spec.key);
@@ -265,7 +262,7 @@ export function createScheduler({ now, setTimer, clearTimer, dispatch, onError, 
      */
     cancelWhere(predicate) {
       let count = 0;
-      for (const job of [...jobs.values()]) {
+      for (const job of jobs.values()) {
         if (predicate(job)) {
           this.cancel(job.id);
           count += 1;

@@ -252,16 +252,8 @@ export function listFrom(spec, from, limit, to = Infinity) {
  * @returns {{ok: boolean, spec?: object, error?: string}} Result.
  */
 export function normaliseSpec(raw, { minIntervalMs }) {
-  const base = {};
-  for (const key of ['startAt', 'endAt']) {
-    if (raw[key] !== undefined && raw[key] !== null) {
-      if (!Number.isFinite(raw[key])) {
-        return { ok: false, error: 'badWindow' };
-      }
-      base[key] = raw[key];
-    }
-  }
-  if (base.startAt !== undefined && base.endAt !== undefined && base.endAt < base.startAt) {
+  const base = normaliseWindow(raw);
+  if (!base) {
     return { ok: false, error: 'badWindow' };
   }
   if (raw.maxCount !== undefined && raw.maxCount !== null) {
@@ -272,46 +264,100 @@ export function normaliseSpec(raw, { minIntervalMs }) {
   }
   switch (raw.kind) {
     case 'once':
-      if (!Number.isFinite(raw.at)) {
-        return { ok: false, error: 'badTime' };
-      }
-      return { ok: true, spec: { kind: 'once', at: raw.at, ...base } };
-    case 'interval': {
-      if (!Number.isFinite(raw.everyMs) || raw.everyMs < minIntervalMs) {
-        return { ok: false, error: 'intervalTooShort' };
-      }
-      if (!Number.isFinite(raw.anchor)) {
-        return { ok: false, error: 'badTime' };
-      }
-      const mode = raw.mode || 'fixedRate';
-      if (!['fixedRate', 'fixedDelay'].includes(mode)) {
-        return { ok: false, error: 'badMode' };
-      }
-      return {
-        ok: true,
-        spec: { kind: 'interval', everyMs: raw.everyMs, anchor: raw.anchor, mode, ...base },
-      };
-    }
+      return normaliseOnce(raw, base);
+    case 'interval':
+      return normaliseInterval(raw, base, minIntervalMs);
     case 'daily':
-    case 'weekly': {
-      const timeMs = typeof raw.timeMs === 'number' ? raw.timeMs : parseClockTime(raw.time);
-      if (timeMs === null || timeMs < 0 || timeMs >= DAY_MS) {
-        return { ok: false, error: 'badTime' };
-      }
-      if (!Number.isInteger(raw.offsetMinutes) || Math.abs(raw.offsetMinutes) > 14 * 60) {
-        return { ok: false, error: 'badOffset' };
-      }
-      const spec = { kind: raw.kind, timeMs, offsetMinutes: raw.offsetMinutes, ...base };
-      if (raw.kind === 'weekly') {
-        const days = parseWeekdays(raw.days);
-        if (!days) {
-          return { ok: false, error: 'badDays' };
-        }
-        spec.days = days;
-      }
-      return { ok: true, spec };
-    }
+    case 'weekly':
+      return normaliseClock(raw, base);
     default:
       return { ok: false, error: 'badKind' };
   }
+}
+
+/**
+ * Validates the optional `startAt`/`endAt` window of a raw spec.
+ *
+ * @param {object} raw Raw spec.
+ * @returns {object|null} Base spec holding the window, or null when invalid.
+ */
+function normaliseWindow(raw) {
+  const base = {};
+  for (const key of ['startAt', 'endAt']) {
+    if (raw[key] !== undefined && raw[key] !== null) {
+      if (!Number.isFinite(raw[key])) {
+        return null;
+      }
+      base[key] = raw[key];
+    }
+  }
+  if (base.startAt !== undefined && base.endAt !== undefined && base.endAt < base.startAt) {
+    return null;
+  }
+  return base;
+}
+
+/**
+ * Normalises a `once` spec.
+ *
+ * @param {object} raw Raw spec.
+ * @param {object} base Window and count fields.
+ * @returns {{ok: boolean, spec?: object, error?: string}} Result.
+ */
+function normaliseOnce(raw, base) {
+  if (!Number.isFinite(raw.at)) {
+    return { ok: false, error: 'badTime' };
+  }
+  return { ok: true, spec: { kind: 'once', at: raw.at, ...base } };
+}
+
+/**
+ * Normalises an `interval` spec.
+ *
+ * @param {object} raw Raw spec.
+ * @param {object} base Window and count fields.
+ * @param {number} minIntervalMs Shortest interval allowed.
+ * @returns {{ok: boolean, spec?: object, error?: string}} Result.
+ */
+function normaliseInterval(raw, base, minIntervalMs) {
+  if (!Number.isFinite(raw.everyMs) || raw.everyMs < minIntervalMs) {
+    return { ok: false, error: 'intervalTooShort' };
+  }
+  if (!Number.isFinite(raw.anchor)) {
+    return { ok: false, error: 'badTime' };
+  }
+  const mode = raw.mode || 'fixedRate';
+  if (!['fixedRate', 'fixedDelay'].includes(mode)) {
+    return { ok: false, error: 'badMode' };
+  }
+  return {
+    ok: true,
+    spec: { kind: 'interval', everyMs: raw.everyMs, anchor: raw.anchor, mode, ...base },
+  };
+}
+
+/**
+ * Normalises a `daily` or `weekly` spec.
+ *
+ * @param {object} raw Raw spec.
+ * @param {object} base Window and count fields.
+ * @returns {{ok: boolean, spec?: object, error?: string}} Result.
+ */
+function normaliseClock(raw, base) {
+  const timeMs = typeof raw.timeMs === 'number' ? raw.timeMs : parseClockTime(raw.time);
+  if (timeMs === null || timeMs < 0 || timeMs >= DAY_MS) {
+    return { ok: false, error: 'badTime' };
+  }
+  if (!Number.isInteger(raw.offsetMinutes) || Math.abs(raw.offsetMinutes) > 14 * 60) {
+    return { ok: false, error: 'badOffset' };
+  }
+  const spec = { kind: raw.kind, timeMs, offsetMinutes: raw.offsetMinutes, ...base };
+  if (raw.kind === 'weekly') {
+    const days = parseWeekdays(raw.days);
+    if (!days) {
+      return { ok: false, error: 'badDays' };
+    }
+    spec.days = days;
+  }
+  return { ok: true, spec };
 }

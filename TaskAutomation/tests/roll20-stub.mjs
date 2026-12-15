@@ -5,11 +5,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'TaskAutomation.js'), 'utf8');
+// npm run coverage passes a source-mapped test bundle, so coverage is
+// reported against src/; otherwise the tests load the built Mod.
+const BUNDLE_FILE = process.env.TA_TEST_BUNDLE || path.join(__dirname, '..', 'TaskAutomation.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 export const START = Date.UTC(2026, 10, 1, 12, 0, 0);
 export const IMG = (n) => `https://s3.amazonaws.com/files.d20.io/images/1000${n}/abc/thumb.png?1`;
@@ -249,6 +252,11 @@ export function createSandbox({
       fire('chat:message', { type, content, playerid, who: 'Player' });
       api.flush();
     },
+    /** Raises any Roll20 event. */
+    emit(event, ...args) {
+      fire(event, ...args);
+      api.flush();
+    },
     /** A person changes an object in the Roll20 UI (raises the change event). */
     change(obj, updates) {
       const prev = { ...obj.attrs };
@@ -348,7 +356,7 @@ export function createSandbox({
 
   setup?.(api);
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
   return api;
 }
 

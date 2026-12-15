@@ -21,7 +21,7 @@ import {
 import { maybeCall, onJob, runtime, schedule } from './runtime.js';
 import { durationValue } from './schema.js';
 import { getConfig, getLimits, getState, nextId } from './state.js';
-import { clone, parseIsoInstant, parseUtcOffset } from './utils.js';
+import { clone, own, parseIsoInstant, parseUtcOffset } from './utils.js';
 
 /**
  * Builds a normalised recurrence spec from a definition trigger.
@@ -94,8 +94,8 @@ function overdueOf(sched) {
   const def = getSnapshot(sched.definitionId);
   const policy = {
     ...defaultOverdue(sched.spec),
-    ...(def?.policy?.overdue || {}),
-    ...(sched.overdue || {}),
+    ...def?.policy?.overdue,
+    ...sched.overdue,
   };
   return {
     mode: policy.mode,
@@ -106,7 +106,7 @@ function overdueOf(sched) {
       max: getLimits().catchUpPerGroup,
       maxAgeMs: 24 * 3600 * 1000,
       spacingMs: 1000,
-      ...(policy.catchUp || {}),
+      ...policy.catchUp,
     },
   };
 }
@@ -184,6 +184,54 @@ export function armSchedule(sched) {
 }
 
 /**
+ * Returns the enabled time triggers of an enabled definition, by trigger ID.
+ *
+ * @param {object|null} def Definition snapshot.
+ * @param {object|null} record Definition record.
+ * @returns {Map<string, object>} Wanted triggers.
+ */
+function wantedTimeTriggers(def, record) {
+  const wanted = new Map();
+  if (!def || !record.enabled) {
+    return wanted;
+  }
+  for (const trigger of def.triggers || []) {
+    if (TIME_TRIGGER_TYPES.has(trigger.type) && trigger.enabled !== false) {
+      wanted.set(trigger.id, trigger);
+    }
+  }
+  return wanted;
+}
+
+/**
+ * Brings one trigger-owned schedule in step with its trigger: removes it
+ * when the trigger is gone, otherwise updates a changed spec and claims the
+ * trigger from `wanted`.
+ *
+ * @param {object} sched Schedule.
+ * @param {Map<string, object>} wanted Wanted triggers (claimed entries are deleted).
+ * @returns {void}
+ */
+function syncTriggerSchedule(sched, wanted) {
+  const trigger = wanted.get(sched.triggerId);
+  if (!trigger) {
+    removeSchedule(sched.id, null);
+    return;
+  }
+  wanted.delete(sched.triggerId);
+  const built = specFromTrigger(trigger, sched.spec.anchor ?? now());
+  if (built.ok && JSON.stringify(built.spec) !== JSON.stringify(sched.spec)) {
+    sched.spec = built.spec;
+    sched.revision += 1;
+    sched.rev += 1;
+    sched.cursor.nextDueAt = nextAtOrAfter(sched.spec, now());
+    sched.ended = sched.cursor.nextDueAt === null;
+    armSchedule(sched);
+  }
+  sched.overdue = trigger.overdue || null;
+}
+
+/**
  * Keeps definition time triggers and schedule records in step after a
  * publish, enable or disable. Changed specs get a new revision, which
  * invalidates occurrences queued for the old one.
@@ -195,34 +243,12 @@ export function syncDefinitionSchedules(defId) {
   const s = getState();
   const record = getRecord(defId);
   const def = record ? getSnapshot(defId) : null;
-  const wanted = new Map();
-  if (def && record.enabled) {
-    for (const trigger of def.triggers || []) {
-      if (TIME_TRIGGER_TYPES.has(trigger.type) && trigger.enabled !== false) {
-        wanted.set(trigger.id, trigger);
-      }
-    }
-  }
+  const wanted = wantedTimeTriggers(def, record);
   const existing = Object.values(s.schedules).filter(
     (sc) => sc.definitionId === defId && sc.triggerId
   );
   for (const sched of existing) {
-    const trigger = wanted.get(sched.triggerId);
-    if (!trigger) {
-      removeSchedule(sched.id, null);
-      continue;
-    }
-    wanted.delete(sched.triggerId);
-    const built = specFromTrigger(trigger, sched.spec.anchor ?? now());
-    if (built.ok && JSON.stringify(built.spec) !== JSON.stringify(sched.spec)) {
-      sched.spec = built.spec;
-      sched.revision += 1;
-      sched.rev += 1;
-      sched.cursor.nextDueAt = nextAtOrAfter(sched.spec, now());
-      sched.ended = sched.cursor.nextDueAt === null;
-      armSchedule(sched);
-    }
-    sched.overdue = trigger.overdue || null;
+    syncTriggerSchedule(sched, wanted);
   }
   for (const trigger of wanted.values()) {
     const built = specFromTrigger(trigger, now());
@@ -270,7 +296,7 @@ function staticBindings(def, trigger) {
  */
 export function removeSchedule(id, by) {
   const s = getState();
-  if (!s.schedules[id]) {
+  if (!own(s.schedules, id)) {
     return false;
   }
   runtime.scheduler?.cancelKey(`sched:${id}`);
@@ -617,7 +643,7 @@ function finishOverdue(sched, latest, missed) {
  * @returns {{ok: boolean, error?: string, vars?: object}} Result.
  */
 export function pauseSchedule(id, by, expectedRev) {
-  const sched = getState().schedules[id];
+  const sched = own(getState().schedules, id);
   if (!sched) {
     return { ok: false, error: 'scheduleNotFound', vars: { id } };
   }
@@ -639,12 +665,13 @@ export function pauseSchedule(id, by, expectedRev) {
  *
  * @param {string} id Schedule ID.
  * @param {string} by Player ID.
- * @param {'skipPausedRange'|'catchUp'} mode Resume mode.
+ * @param {'skipPausedRange'|'catchUp'} [mode] Resume mode (default `skipPausedRange`).
  * @param {number} [expectedRev] Stale-link guard.
  * @returns {{ok: boolean, skipped?: number, summary?: object, error?: string, vars?: object}} Result.
  */
-export function resumeSchedule(id, by, mode = 'skipPausedRange', expectedRev) {
-  const sched = getState().schedules[id];
+export function resumeSchedule(id, by, mode, expectedRev) {
+  const resumeMode = mode === undefined ? 'skipPausedRange' : mode;
+  const sched = own(getState().schedules, id);
   if (!sched) {
     return { ok: false, error: 'scheduleNotFound', vars: { id } };
   }
@@ -657,8 +684,8 @@ export function resumeSchedule(id, by, mode = 'skipPausedRange', expectedRev) {
   sched.paused = false;
   sched.rev += 1;
   const at = now();
-  audit('schedule.resume', { schedule: id, by, mode });
-  if (mode === 'catchUp') {
+  audit('schedule.resume', { schedule: id, by, mode: resumeMode });
+  if (resumeMode === 'catchUp') {
     const summary = handleOverdue(sched, 'pause');
     return { ok: true, summary };
   }
@@ -699,7 +726,7 @@ export function resumeSchedule(id, by, mode = 'skipPausedRange', expectedRev) {
  * @returns {{ok: boolean, before?: number[], after?: number[], error?: string, vars?: object}} Preview.
  */
 export function previewOffset(id, offsetMinutes) {
-  const sched = getState().schedules[id];
+  const sched = own(getState().schedules, id);
   if (!sched) {
     return { ok: false, error: 'scheduleNotFound', vars: { id } };
   }

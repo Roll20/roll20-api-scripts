@@ -24,10 +24,13 @@ import { checkEffectAuthority } from './permissions.js';
 import { call, diag, maybeCall, onJob, runtime, schedule } from './runtime.js';
 import { checkParamValue, durationValue } from './schema.js';
 import { getConfig, getLimits, getState, nextId, stateNearlyFull } from './state.js';
-import { clone, isRecord, parseIsoInstant, readPath, truncate } from './utils.js';
+import { clone, isRecord, own, parseIsoInstant, readPath, truncate } from './utils.js';
 
 const RETAIN_TERMINAL = 20;
 const JOURNAL_LIMIT = 60;
+
+// Step outcomes that end the current run of a branch.
+const STOP_OUTCOMES = new Set(['suspend', 'stop']);
 
 // ---------------------------------------------------------------------------
 // Lookups
@@ -40,7 +43,7 @@ const JOURNAL_LIMIT = 60;
  * @returns {object|null} Instance.
  */
 export function getInstance(id) {
-  return getState().instances[id] || null;
+  return own(getState().instances, id) || null;
 }
 
 /**
@@ -130,39 +133,74 @@ export function resolveParams(def, raw = {}) {
   const decls = def.parameters || {};
   const params = {};
   for (const key of Object.keys(raw)) {
-    if (!decls[key]) {
+    if (!own(decls, key)) {
       return { ok: false, error: 'unknownParam', vars: { name: key } };
     }
   }
   for (const [name, spec] of Object.entries(decls)) {
-    let value = raw[name];
-    if (value === undefined) {
-      if (spec.default !== undefined) {
-        params[name] = spec.default;
-        continue;
-      }
-      if (spec.required) {
-        return { ok: false, error: 'paramRequired', vars: { name } };
-      }
-      continue;
+    const resolved = resolveParam(name, spec, raw[name]);
+    if (!resolved.ok) {
+      return resolved;
     }
-    if (spec.type === 'number' && typeof value === 'string') {
-      value = Number(value);
+    if (resolved.set) {
+      params[name] = resolved.value;
     }
-    if (spec.type === 'boolean' && typeof value === 'string') {
-      value = value === 'true' ? true : value === 'false' ? false : value;
-    }
-    const checked = checkParamValue(spec, value);
-    if (!checked.ok) {
-      return {
-        ok: false,
-        error: 'badParam',
-        vars: { name, ...checked.vars, reason: checked.error },
-      };
-    }
-    params[name] = checked.value;
   }
   return { ok: true, params };
+}
+
+/**
+ * Resolves one declared parameter from its raw value or its default.
+ *
+ * @param {string} name Parameter name.
+ * @param {object} spec Parameter declaration.
+ * @param {*} value Raw value, or undefined when not given.
+ * @returns {{ok: boolean, set?: boolean, value?: *, error?: string, vars?: object}} Result.
+ */
+function resolveParam(name, spec, value) {
+  if (value === undefined) {
+    if (spec.default !== undefined) {
+      return { ok: true, set: true, value: spec.default };
+    }
+    if (spec.required) {
+      return { ok: false, error: 'paramRequired', vars: { name } };
+    }
+    return { ok: true, set: false };
+  }
+  const checked = checkParamValue(spec, coerceParamString(spec, value));
+  if (!checked.ok) {
+    return {
+      ok: false,
+      error: 'badParam',
+      vars: { name, ...checked.vars, reason: checked.error },
+    };
+  }
+  return { ok: true, set: true, value: checked.value };
+}
+
+/**
+ * Converts a string parameter value to the declared number or boolean type.
+ * Strings other than "true" and "false" stay as they are for booleans, and
+ * blank strings for numbers (`Number('')` would be 0), so both are refused.
+ *
+ * @param {object} spec Parameter declaration.
+ * @param {*} value Raw value.
+ * @returns {*} Converted value.
+ */
+function coerceParamString(spec, value) {
+  if (typeof value !== 'string') {
+    return value;
+  }
+  if (spec.type === 'number') {
+    return value.trim() ? Number(value) : value;
+  }
+  if (spec.type === 'boolean' && value === 'true') {
+    return true;
+  }
+  if (spec.type === 'boolean' && value === 'false') {
+    return false;
+  }
+  return value;
 }
 
 /**
@@ -184,82 +222,153 @@ export function resolveParams(def, raw = {}) {
  * @returns {{ok: boolean, status: string, instance?: object, reason?: string, vars?: object}} Result.
  */
 export function admitRun(defId, opts) {
-  const s = getState();
   const limits = getLimits();
   const record = getRecord(defId);
-  const reject = (reason, vars = {}) => {
-    count('rejected');
-    diag(`admission rejected ${defId}: ${reason}`);
-    return { ok: false, status: 'rejected', reason, vars };
-  };
-  if (runtime.disabled) {
-    return reject('disabled');
-  }
-  if (s.halted) {
-    return reject('halted');
-  }
-  if (!record || record.archived) {
-    return reject('definitionNotFound', { id: defId });
-  }
-  if (!record.enabled) {
-    return reject('definitionDisabled', { id: defId });
+  const refused = recordRejection(defId, record);
+  if (refused) {
+    return rejectAdmission(defId, ...refused);
   }
   const revision = opts.revision ?? record.current;
   const def = getSnapshot(defId, revision);
   if (!def) {
-    return reject('revisionMissing', { id: defId, revision });
+    return rejectAdmission(defId, 'revisionMissing', { id: defId, revision });
   }
+  const blocked =
+    lineageRejection(defId, def, opts, limits) || capacityRejection(defId, def, opts, limits);
+  if (blocked) {
+    return rejectAdmission(defId, ...blocked);
+  }
+  const limited = applyConcurrency(defId, def, opts);
+  if (limited) {
+    return limited;
+  }
+  const instance = createInstance(def, revision, opts);
+  return { ok: true, status: 'started', instance };
+}
+
+/**
+ * Counts and logs a refused admission.
+ *
+ * @param {string} defId Definition ID.
+ * @param {string} reason Reason key.
+ * @param {object} [vars] Message variables.
+ * @returns {{ok: false, status: 'rejected', reason: string, vars: object}} Result.
+ */
+function rejectAdmission(defId, reason, vars = {}) {
+  count('rejected');
+  diag(`admission rejected ${defId}: ${reason}`);
+  return { ok: false, status: 'rejected', reason, vars };
+}
+
+/**
+ * Checks the Mod state and the definition record before admission.
+ *
+ * @param {string} defId Definition ID.
+ * @param {object|null} record Definition record.
+ * @returns {Array|null} [reason, vars] when refused, otherwise null.
+ */
+function recordRejection(defId, record) {
+  if (runtime.disabled) {
+    return ['disabled'];
+  }
+  if (getState().halted) {
+    return ['halted'];
+  }
+  if (!record || record.archived) {
+    return ['definitionNotFound', { id: defId }];
+  }
+  if (!record.enabled) {
+    return ['definitionDisabled', { id: defId }];
+  }
+  return null;
+}
+
+/**
+ * Checks ancestry depth, recursion and descendant limits for a new run.
+ *
+ * @param {string} defId Definition ID.
+ * @param {object} def Definition snapshot.
+ * @param {object} opts Start options.
+ * @param {object} limits Limits.
+ * @returns {Array|null} [reason, vars] when refused, otherwise null.
+ */
+function lineageRejection(defId, def, opts, limits) {
   const depth = opts.correlation?.depth ?? 0;
   if (depth > limits.ancestryDepth) {
-    return reject('ancestryLimit', { max: limits.ancestryDepth });
+    return ['ancestryLimit', { max: limits.ancestryDepth }];
   }
-  if (opts.parent) {
-    const parent = getInstance(opts.parent.runId);
-    const recursion = def.policy?.recursion;
-    if (
-      parent &&
-      parent.definitionId === defId &&
-      !(recursion?.allow && depth <= recursion.maxDepth)
-    ) {
-      return reject('recursionLimit', {});
-    }
-    if (parent && countDescendants(parent.correlation.rootId) >= limits.descendantsPerRun) {
-      return reject('descendantLimit', { max: limits.descendantsPerRun });
-    }
+  const parent = opts.parent ? getInstance(opts.parent.runId) : null;
+  if (!parent) {
+    return null;
   }
-  const active = Object.values(s.instances).filter((i) => ACTIVE_STATUSES.has(i.status)).length;
+  const recursion = def.policy?.recursion;
+  if (parent.definitionId === defId && !(recursion?.allow && depth <= recursion.maxDepth)) {
+    return ['recursionLimit', {}];
+  }
+  if (countDescendants(parent.correlation.rootId) >= limits.descendantsPerRun) {
+    return ['descendantLimit', { max: limits.descendantsPerRun }];
+  }
+  return null;
+}
+
+/**
+ * Checks the active-run limit, state size and circuit breaker.
+ *
+ * @param {string} defId Definition ID.
+ * @param {object} def Definition snapshot.
+ * @param {object} opts Start options.
+ * @param {object} limits Limits.
+ * @returns {Array|null} [reason, vars] when refused, otherwise null.
+ */
+function capacityRejection(defId, def, opts, limits) {
+  const active = Object.values(getState().instances).filter((i) =>
+    ACTIVE_STATUSES.has(i.status)
+  ).length;
   if (active >= limits.activeInstances) {
-    return reject('tooManyRuns', { max: limits.activeInstances });
+    return ['tooManyRuns', { max: limits.activeInstances }];
   }
   if (stateNearlyFull(now())) {
-    return reject('stateFull', {});
+    return ['stateFull', {}];
   }
   if (!opts.fromQueue && !checkCircuit(defId, def)) {
-    return reject('circuitOpen', { id: defId });
+    return ['circuitOpen', { id: defId }];
   }
+  return null;
+}
+
+/**
+ * Applies the definition's concurrency policy when it already has the
+ * maximum number of runs.
+ *
+ * @param {string} defId Definition ID.
+ * @param {object} def Definition snapshot.
+ * @param {object} opts Start options.
+ * @returns {object|null} Admission result when the run must not start now, otherwise null.
+ */
+function applyConcurrency(defId, def, opts) {
   const policy = def.policy || {};
   const mode = policy.concurrency || 'skipIfRunning';
   const running = activeRunsOf(defId);
   const max = policy.maxConcurrent ?? (mode === 'allow' ? 5 : 1);
-  if (running.length >= max && !opts.parent) {
-    if (mode === 'skipIfRunning') {
-      count('suppressed');
-      return { ok: false, status: 'skipped', reason: 'alreadyRunning', vars: { id: defId } };
-    }
-    if (mode === 'allow') {
-      return reject('concurrencyLimit', { max });
-    }
-    if (mode === 'queue') {
-      return enqueue(defId, def, opts);
-    }
-    if (mode === 'replace') {
-      for (const inst of running) {
-        cancelRun(inst.id, null, 'replaced');
-      }
+  if (running.length < max || opts.parent) {
+    return null;
+  }
+  if (mode === 'skipIfRunning') {
+    count('suppressed');
+    return { ok: false, status: 'skipped', reason: 'alreadyRunning', vars: { id: defId } };
+  }
+  if (mode === 'allow') {
+    return rejectAdmission(defId, 'concurrencyLimit', { max });
+  }
+  if (mode === 'queue') {
+    return enqueue(defId, def, opts);
+  }
+  if (mode === 'replace') {
+    for (const inst of running) {
+      cancelRun(inst.id, null, 'replaced');
     }
   }
-  const instance = createInstance(def, revision, opts);
-  return { ok: true, status: 'started', instance };
+  return null;
 }
 
 /**
@@ -600,22 +709,7 @@ function liveTarget(job) {
  */
 function onContinueJob(job) {
   if (job.target.lifetime) {
-    const inst = getInstance(job.target.runId);
-    if (inst && ACTIVE_STATUSES.has(inst.status)) {
-      if (job.target.lifetime === 'timeout') {
-        finalize(
-          inst,
-          STATUS.FAILED,
-          errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runTimeout', {}))
-        );
-      } else {
-        finalize(
-          inst,
-          STATUS.EXPIRED,
-          errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runExpired', {}))
-        );
-      }
-    }
+    endRunLifetime(job);
     return;
   }
   const live = liveTarget(job);
@@ -626,41 +720,101 @@ function onContinueJob(job) {
   if (inst.status !== STATUS.RUNNING && inst.status !== STATUS.WAITING) {
     return;
   }
-  const wait = branch.wait;
-  if (wait?.kind === 'time') {
-    const lateness = now() - wait.dueAt;
-    if (wait.dueAt > now()) {
-      // A clock moved backwards: wait for the real deadline.
-      scheduleBranch(inst, branch, wait.dueAt);
-      return;
-    }
-    branch.wait = null;
-    branch.status = 'running';
-    if (lateness > lateWindow(inst)) {
-      if (!applyWaitOverdue(inst, branch, wait, lateness)) {
-        return;
-      }
-    }
-  } else if (wait?.kind === 'retry' || wait?.kind === 'yield') {
-    branch.wait = null;
-    branch.status = 'running';
-  } else if (wait?.kind === 'child' || wait?.kind === 'join' || wait?.kind === 'async') {
-    if (!wait.completion) {
-      return;
-    }
-    branch.wait = null;
-    branch.status = 'running';
-    if (wait.kind === 'async' && !finishAsync(inst, branch, wait)) {
-      return;
-    }
-    if (wait.kind === 'child' && !finishChildWait(inst, branch, wait)) {
-      return;
-    }
-  } else if (wait) {
+  if (!resumeFromWait(inst, branch, branch.wait)) {
     return;
   }
   inst.status = STATUS.RUNNING;
   runBranch(inst, branch);
+}
+
+/**
+ * Ends a run whose overall timeout or expiry job fired, if still active.
+ *
+ * @param {object} job Lifetime job.
+ * @returns {void}
+ */
+function endRunLifetime(job) {
+  const inst = getInstance(job.target.runId);
+  if (!inst || !ACTIVE_STATUSES.has(inst.status)) {
+    return;
+  }
+  if (job.target.lifetime === 'timeout') {
+    finalize(inst, STATUS.FAILED, errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runTimeout', {})));
+  } else {
+    finalize(inst, STATUS.EXPIRED, errorRecord(taskError(ERROR_CODES.TIMEOUT, 'runExpired', {})));
+  }
+}
+
+/**
+ * Ends a branch's wait when its continuation job fires.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object|null} wait Branch wait.
+ * @returns {boolean} True when the branch should run now.
+ */
+function resumeFromWait(inst, branch, wait) {
+  if (!wait) {
+    return true;
+  }
+  if (wait.kind === 'time') {
+    return resumeTimeWait(inst, branch, wait);
+  }
+  if (wait.kind === 'retry' || wait.kind === 'yield') {
+    branch.wait = null;
+    branch.status = 'running';
+    return true;
+  }
+  if (wait.kind === 'child' || wait.kind === 'join' || wait.kind === 'async') {
+    return resumeCompletedWait(inst, branch, wait);
+  }
+  return false;
+}
+
+/**
+ * Ends a time wait, applying the overdue policy when it fired late.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} wait Time wait.
+ * @returns {boolean} True when the branch should run now.
+ */
+function resumeTimeWait(inst, branch, wait) {
+  const lateness = now() - wait.dueAt;
+  if (wait.dueAt > now()) {
+    // A clock moved backwards: wait for the real deadline.
+    scheduleBranch(inst, branch, wait.dueAt);
+    return false;
+  }
+  branch.wait = null;
+  branch.status = 'running';
+  if (lateness > lateWindow(inst)) {
+    return applyWaitOverdue(inst, branch, wait, lateness);
+  }
+  return true;
+}
+
+/**
+ * Ends a child, join or asynchronous wait once its completion has arrived.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} wait Wait.
+ * @returns {boolean} True when the branch should run now.
+ */
+function resumeCompletedWait(inst, branch, wait) {
+  if (!wait.completion) {
+    return false;
+  }
+  branch.wait = null;
+  branch.status = 'running';
+  if (wait.kind === 'async') {
+    return finishAsync(inst, branch, wait);
+  }
+  if (wait.kind === 'child') {
+    return finishChildWait(inst, branch, wait);
+  }
+  return true;
 }
 
 /**
@@ -738,7 +892,7 @@ export function runBranch(inst, branch) {
   }
   const limits = getLimits();
   let steps = 0;
-  while (branch.status === 'running' && inst.status === STATUS.RUNNING) {
+  while (canRun(inst, branch)) {
     if (steps >= limits.stepsPerJob) {
       // Bounded yield: let other due work run, then carry on.
       branch.wait = { kind: 'yield' };
@@ -751,7 +905,7 @@ export function runBranch(inst, branch) {
       completeBranch(inst, branch);
       return;
     }
-    const block = compiled.blocks.get(frame.block) || [];
+    const block = blockOf(compiled, frame);
     if (frame.index >= block.length) {
       popFrame(inst, branch, compiled);
       steps += 1;
@@ -769,19 +923,52 @@ export function runBranch(inst, branch) {
       );
       return;
     }
-    const step = block[frame.index];
-    let outcome;
-    try {
-      outcome = execStep(inst, branch, frame, step);
-    } catch (err) {
-      outcome = handleStepError(inst, branch, step, err, false);
-    }
+    const outcome = runStep(inst, branch, frame, block[frame.index]);
     steps += 1;
     if (outcome === 'next') {
       frame.index += 1;
-    } else if (outcome === 'suspend' || outcome === 'stop') {
+    } else if (STOP_OUTCOMES.has(outcome)) {
       return;
     }
+  }
+}
+
+/**
+ * Returns true while both the run and the branch are running.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @returns {boolean} True when the branch may take another step.
+ */
+function canRun(inst, branch) {
+  return branch.status === 'running' && inst.status === STATUS.RUNNING;
+}
+
+/**
+ * Returns the compiled steps of a frame's block.
+ *
+ * @param {object} compiled Compiled program.
+ * @param {object} frame Frame.
+ * @returns {object[]} Steps, or an empty list.
+ */
+function blockOf(compiled, frame) {
+  return compiled.blocks.get(frame.block) || [];
+}
+
+/**
+ * Executes one step, turning a thrown error into the step's error policy.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} frame Frame.
+ * @param {object} step Step.
+ * @returns {string} Step outcome.
+ */
+function runStep(inst, branch, frame, step) {
+  try {
+    return execStep(inst, branch, frame, step);
+  } catch (err) {
+    return handleStepError(inst, branch, step, err, false);
   }
 }
 
@@ -1161,20 +1348,8 @@ function execTaskStart(inst, branch, step) {
  * @returns {'next'} Outcome.
  */
 function execTaskControl(inst, branch, step) {
-  let ids;
-  if ((step.scope || 'children') === 'children') {
-    ids = inst.children;
-  } else {
-    const raw = evalExpr(inst, branch, step.run);
-    ids = (Array.isArray(raw) ? raw : [raw]).filter((x) => typeof x === 'string');
-    for (const id of ids) {
-      const target = getInstance(id);
-      const descendant = target && target.correlation.rootId === inst.correlation.rootId;
-      if (target && !descendant && !hasGmAuthority(inst)) {
-        throw taskError(ERROR_CODES.UNAUTHORIZED, 'runNotOwned', { id });
-      }
-    }
-  }
+  const ids =
+    (step.scope || 'children') === 'children' ? inst.children : namedRunIds(inst, branch, step);
   for (const id of ids) {
     const target = getInstance(id);
     if (!target || !ACTIVE_STATUSES.has(target.status) || id === inst.id) {
@@ -1187,6 +1362,28 @@ function execTaskControl(inst, branch, step) {
     }
   }
   return 'next';
+}
+
+/**
+ * Returns the run IDs a task-control step names, refusing runs outside this
+ * run's tree unless it has GM authority.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} step Step.
+ * @returns {string[]} Run IDs.
+ */
+function namedRunIds(inst, branch, step) {
+  const raw = evalExpr(inst, branch, step.run);
+  const ids = (Array.isArray(raw) ? raw : [raw]).filter((x) => typeof x === 'string');
+  for (const id of ids) {
+    const target = getInstance(id);
+    const descendant = target && target.correlation.rootId === inst.correlation.rootId;
+    if (target && !descendant && !hasGmAuthority(inst)) {
+      throw taskError(ERROR_CODES.UNAUTHORIZED, 'runNotOwned', { id });
+    }
+  }
+  return ids;
 }
 
 /**
@@ -1767,48 +1964,79 @@ function resolveRef(inst, branch, path) {
       return inst.event ? readPath(inst.event, parts) : { found: false };
     case 'now':
       return parts.length ? { found: false } : { found: true, value: now() };
-    case 'bindings': {
-      const ids = inst.bindings[parts[0]];
-      if (!ids) {
-        return { found: false };
-      }
-      if (parts[1] === 'count') {
-        return { found: true, value: ids.length };
-      }
-      return parts.length === 1 ? { found: true, value: [...ids] } : { found: false };
-    }
-    case 'run': {
-      const loop = branch.frames.filter((f) => f.loop).at(-1);
-      const values = {
-        id: inst.id,
-        definition: inst.definitionId,
-        revision: inst.definitionRevision,
-        initiator: inst.initiatorPlayerId,
-        startedAt: inst.startedAt,
-        iteration: loop ? loop.loop.iteration : 0,
-        intendedDueAt: inst.intendedDueAt,
-        missedCount: inst.occurrence?.missedCount ?? 0,
-        branch: branch.label,
-      };
-      return parts.length === 1 && parts[0] in values && values[parts[0]] !== null
-        ? { found: true, value: values[parts[0]] }
-        : { found: false };
-    }
-    case 'target': {
-      const [name, prop] = parts;
-      const ids = inst.bindings[name] || [];
-      if (prop === 'count') {
-        return { found: true, value: ids.length };
-      }
-      const found = ids.length ? findAnyTarget(ids[0]) : null;
-      if (!found || parts.length !== 2) {
-        return { found: false };
-      }
-      return readProperty(found.obj, found.type, prop);
-    }
+    case 'bindings':
+      return resolveBindingsRef(inst, parts);
+    case 'run':
+      return resolveRunRef(inst, branch, parts);
+    case 'target':
+      return resolveTargetRef(inst, parts);
     default:
       return { found: false };
   }
+}
+
+/**
+ * Resolves a `bindings.<name>[.count]` reference.
+ *
+ * @param {object} inst Instance.
+ * @param {string[]} parts Path parts after the root.
+ * @returns {{found: boolean, value?: *}} Result.
+ */
+function resolveBindingsRef(inst, parts) {
+  const ids = own(inst.bindings, parts[0]);
+  if (!ids) {
+    return { found: false };
+  }
+  if (parts[1] === 'count') {
+    return { found: true, value: ids.length };
+  }
+  return parts.length === 1 ? { found: true, value: [...ids] } : { found: false };
+}
+
+/**
+ * Resolves a `run.<field>` reference.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {string[]} parts Path parts after the root.
+ * @returns {{found: boolean, value?: *}} Result.
+ */
+function resolveRunRef(inst, branch, parts) {
+  const loop = branch.frames.findLast((f) => f.loop);
+  const values = {
+    id: inst.id,
+    definition: inst.definitionId,
+    revision: inst.definitionRevision,
+    initiator: inst.initiatorPlayerId,
+    startedAt: inst.startedAt,
+    iteration: loop ? loop.loop.iteration : 0,
+    intendedDueAt: inst.intendedDueAt,
+    missedCount: inst.occurrence?.missedCount ?? 0,
+    branch: branch.label,
+  };
+  return parts.length === 1 && (own(values, parts[0]) ?? null) !== null
+    ? { found: true, value: values[parts[0]] }
+    : { found: false };
+}
+
+/**
+ * Resolves a `target.<binding>.<property|count>` reference.
+ *
+ * @param {object} inst Instance.
+ * @param {string[]} parts Path parts after the root.
+ * @returns {{found: boolean, value?: *}} Result.
+ */
+function resolveTargetRef(inst, parts) {
+  const [name, prop] = parts;
+  const ids = own(inst.bindings, name) || [];
+  if (prop === 'count') {
+    return { found: true, value: ids.length };
+  }
+  const found = ids.length ? findAnyTarget(ids[0]) : null;
+  if (!found || parts.length !== 2) {
+    return { found: false };
+  }
+  return readProperty(found.obj, found.type, prop);
 }
 
 /**
@@ -1822,19 +2050,7 @@ function resolveRef(inst, branch, path) {
  * @returns {{id: string, obj: object, type: string}[]} Targets.
  */
 function resolveTargets(inst, branch, spec, type) {
-  let ids = [];
-  if (isRecord(spec) && 'binding' in spec) {
-    const decl = defOf(inst)?.bindings?.[spec.binding];
-    ids =
-      decl?.from === 'query' && decl.query.evaluate === 'step'
-        ? runQuery(decl.query, decl.objectType)
-        : inst.bindings[spec.binding] || [];
-  } else if (isRecord(spec) && Array.isArray(spec.ids)) {
-    ids = spec.ids;
-  } else if (isRecord(spec) && 'ref' in spec) {
-    const value = evalExpr(inst, branch, { ref: spec.ref });
-    ids = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
-  }
+  const ids = targetIdsOf(inst, branch, spec);
   const out = [];
   for (const id of ids.slice(0, 100)) {
     const obj = getTarget(type, id);
@@ -1851,6 +2067,46 @@ function resolveTargets(inst, branch, spec, type) {
     }
   }
   return out;
+}
+
+/**
+ * Returns the object IDs a step target names, before they are looked up.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} spec {binding} | {ids} | {ref}.
+ * @returns {string[]} IDs.
+ */
+function targetIdsOf(inst, branch, spec) {
+  if (!isRecord(spec)) {
+    return [];
+  }
+  if ('binding' in spec) {
+    const decl = own(defOf(inst)?.bindings, spec.binding);
+    return decl?.from === 'query' && decl.query.evaluate === 'step'
+      ? runQuery(decl.query, decl.objectType)
+      : own(inst.bindings, spec.binding) || [];
+  }
+  if (Array.isArray(spec.ids)) {
+    return spec.ids;
+  }
+  if ('ref' in spec) {
+    return idListOf(evalExpr(inst, branch, { ref: spec.ref }));
+  }
+  return [];
+}
+
+/**
+ * Turns an evaluated reference into a list of IDs.
+ *
+ * @param {*} value Evaluated value.
+ * @returns {Array} The array itself, a single string as a list, or an empty list.
+ */
+function idListOf(value) {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  return typeof value === 'string' ? [value] : [];
 }
 
 /**
@@ -1897,9 +2153,39 @@ function handleStepError(inst, branch, step, err, advanced) {
   const replay = replayClass(step);
   const frame = branch.frames.at(-1);
   timeline(inst, 'error', { stepId: step.id, code: typed.code, reason: typed.reason });
-  const journal = Object.values(inst.journal)
-    .filter((e) => e.stepId === step.id && e.branchId === branch.id)
-    .at(-1);
+  const journal = Object.values(inst.journal).findLast(
+    (e) => e.stepId === step.id && e.branchId === branch.id
+  );
+  if (reviewStepError(inst, branch, step, typed, { advanced, replay, journal })) {
+    return 'stop';
+  }
+  if (journal?.status === 'prepared') {
+    journal.status = 'failed';
+    journal.error = { code: typed.code, reason: typed.reason };
+  }
+  const policy = step.onError || def?.policy?.onError || 'fail';
+  const retry = retryPolicyOf(step, def, policy);
+  const attempt = branch.attempts[step.id] || 1;
+  if (shouldRetry(retry, policy, step, typed, attempt)) {
+    scheduleRetry(inst, branch, step, { retry, attempt, advanced, frame });
+    return 'suspend';
+  }
+  delete branch.attempts[step.id];
+  return applyErrorPolicy(inst, branch, step, typed, { policy, advanced, journal });
+}
+
+/**
+ * Sends a step error that needs a GM decision straight to review: lost
+ * authority, a missing adapter, or an uncertain non-repeatable action.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} step Failed step.
+ * @param {object} typed Task error.
+ * @param {{advanced: boolean, replay: string, journal?: object}} ctx Error context.
+ * @returns {boolean} True when the run entered review.
+ */
+function reviewStepError(inst, branch, step, typed, { advanced, replay, journal }) {
   if (
     typed.code === ERROR_CODES.UNAUTHORIZED &&
     ['controlLost', 'initiatorGone', 'publicationRevoked'].includes(typed.reason)
@@ -1909,7 +2195,7 @@ function handleStepError(inst, branch, step, err, advanced) {
       indexAdvanced: advanced,
       vars: typed.vars,
     });
-    return 'stop';
+    return true;
   }
   if (typed.reason === 'adapterUnavailable') {
     enterReview(inst, branch, 'adapterUnavailable', {
@@ -1924,7 +2210,7 @@ function handleStepError(inst, branch, step, err, advanced) {
       definitionId: inst.definitionId,
       evidence: typed.vars.adapter,
     });
-    return 'stop';
+    return true;
   }
   if (typed.uncertain && (replay === REPLAY.NON_IDEMPOTENT || replay === REPLAY.ACKNOWLEDGED)) {
     enterReview(inst, branch, 'uncertainOutcome', {
@@ -1932,55 +2218,91 @@ function handleStepError(inst, branch, step, err, advanced) {
       indexAdvanced: advanced,
       journalKey: journal ? keyOf(inst, journal) : null,
     });
-    return 'stop';
+    return true;
   }
-  if (journal && journal.status === 'prepared') {
-    journal.status = 'failed';
-    journal.error = { code: typed.code, reason: typed.reason };
-  }
-  const policy = step.onError || def?.policy?.onError || 'fail';
-  const retry =
+  return false;
+}
+
+/**
+ * Returns the retry settings that apply to a failed step.
+ *
+ * @param {object} step Step.
+ * @param {object|null} def Definition snapshot.
+ * @param {string} policy Error policy.
+ * @returns {object|null} Retry settings.
+ */
+function retryPolicyOf(step, def, policy) {
+  return (
     step.retry ||
     def?.policy?.retry ||
-    (policy === 'retry' ? { maxAttempts: 3, baseDelayMs: 1000, maxDelayMs: 30000 } : null);
-  const attempt = branch.attempts[step.id] || 1;
-  if (
-    retry &&
-    (policy === 'retry' || step.retry) &&
-    typed.transient &&
-    attempt < retry.maxAttempts
-  ) {
-    const base = retry.baseDelayMs ?? 1000;
-    const delay =
-      Math.min(base * 2 ** (attempt - 1), retry.maxDelayMs ?? 30000) +
-      Math.floor(Math.random() * (retry.jitterMs ?? 0));
-    branch.attempts[step.id] = attempt + 1;
-    if (advanced && frame) {
-      frame.index -= 1;
-    }
-    branch.gen += 1;
-    branch.wait = {
-      kind: 'retry',
-      dueAt: now() + Math.max(delay, 10),
-      stepId: step.id,
-      attempt: attempt + 1,
-    };
-    branch.status = 'waiting';
-    timeline(inst, 'retry', { stepId: step.id, attempt: attempt + 1 });
-    scheduleBranch(inst, branch, branch.wait.dueAt, JOB.RETRY);
-    touch(inst);
-    return 'suspend';
+    (policy === 'retry' ? { maxAttempts: 3, baseDelayMs: 1000, maxDelayMs: 30000 } : null)
+  );
+}
+
+/**
+ * Returns true when a failed step should be tried again.
+ *
+ * @param {object|null} retry Retry settings.
+ * @param {string} policy Error policy.
+ * @param {object} step Step.
+ * @param {object} typed Task error.
+ * @param {number} attempt Current attempt.
+ * @returns {boolean} True to retry.
+ */
+function shouldRetry(retry, policy, step, typed, attempt) {
+  return Boolean(
+    retry && (policy === 'retry' || step.retry) && typed.transient && attempt < retry.maxAttempts
+  );
+}
+
+/**
+ * Suspends a branch until its next retry, with exponential back-off.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} step Failed step.
+ * @param {{retry: object, attempt: number, advanced: boolean, frame?: object}} ctx Retry context.
+ * @returns {void}
+ */
+function scheduleRetry(inst, branch, step, { retry, attempt, advanced, frame }) {
+  const base = retry.baseDelayMs ?? 1000;
+  const delay =
+    Math.min(base * 2 ** (attempt - 1), retry.maxDelayMs ?? 30000) +
+    Math.floor(Math.random() * (retry.jitterMs ?? 0));
+  branch.attempts[step.id] = attempt + 1;
+  if (advanced && frame) {
+    frame.index -= 1;
   }
-  delete branch.attempts[step.id];
+  branch.gen += 1;
+  branch.wait = {
+    kind: 'retry',
+    dueAt: now() + Math.max(delay, 10),
+    stepId: step.id,
+    attempt: attempt + 1,
+  };
+  branch.status = 'waiting';
+  timeline(inst, 'retry', { stepId: step.id, attempt: attempt + 1 });
+  scheduleBranch(inst, branch, branch.wait.dueAt, JOB.RETRY);
+  touch(inst);
+}
+
+/**
+ * Applies a step's skip, review or fail policy once retries are over.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} step Failed step.
+ * @param {object} typed Task error.
+ * @param {{policy: string, advanced: boolean, journal?: object}} ctx Policy context.
+ * @returns {'next'|'next-advanced'|'stop'} What the branch does next.
+ */
+function applyErrorPolicy(inst, branch, step, typed, { policy, advanced, journal }) {
   if (policy === 'skip') {
     timeline(inst, 'skip', { stepId: step.id });
-    if (journal && journal.status === 'failed') {
+    if (journal?.status === 'failed') {
       journal.status = 'skipped';
     }
-    if (advanced) {
-      return 'next-advanced';
-    }
-    return 'next';
+    return advanced ? 'next-advanced' : 'next';
   }
   if (policy === 'review') {
     enterReview(inst, branch, 'stepError', {
@@ -2062,50 +2384,16 @@ function onSubBranchTerminal(inst, branch) {
     return;
   }
   const children = wait.children.map((id) => inst.branches[id]);
-  const finished = children.filter((b) => ['completed', 'failed', 'cancelled'].includes(b.status));
-  const succeeded = children.filter((b) => b.status === 'completed');
-  let decided = null;
-  if (wait.join === 'all') {
-    if (finished.length === children.length) {
-      const failed = children.find((b) => b.status === 'failed');
-      decided = failed ? { ok: false, error: failed.error } : { ok: true };
-    }
-  } else if (wait.join === 'anySuccess') {
-    if (succeeded.length) {
-      decided = { ok: true, winner: succeeded[0].id };
-    } else if (finished.length === children.length) {
-      decided = {
-        ok: false,
-        error:
-          children.find((b) => b.error)?.error ||
-          errorRecord(taskError(ERROR_CODES.INTERNAL, 'allBranchesFailed', {})),
-      };
-    }
-  } else if (wait.join === 'race') {
-    decided =
-      branch.status === 'completed'
-        ? { ok: true, winner: branch.id }
-        : { ok: false, error: branch.error };
-  }
+  const decided = decideJoin(wait, children, branch);
   if (!decided) {
     touch(inst);
     return;
   }
   if (wait.join !== 'all' && wait.cancelLosers) {
-    for (const child of children) {
-      if (child.status === 'running' || child.status === 'waiting') {
-        cancelBranch(inst, child);
-      }
-    }
+    cancelLosingBranches(inst, children);
   }
   const step = getCompiled(inst.definitionId, inst.definitionRevision).steps.get(wait.stepId).step;
-  const results = {};
-  for (const child of children) {
-    results[child.label] = {
-      status: child.status,
-      vars: child.status === 'completed' ? child.variables : null,
-    };
-  }
+  const results = branchResults(children);
   parent.variables[step.saveAs || step.id] = clone(results);
   for (const rule of step.merge || []) {
     parent.variables[rule.name] = reduceMerge(rule, results);
@@ -2129,6 +2417,108 @@ function onSubBranchTerminal(inst, branch) {
 }
 
 /**
+ * Returns true when a branch has finished, whatever the outcome.
+ *
+ * @param {object} b Branch.
+ * @returns {boolean} True when finished.
+ */
+function isFinishedBranch(b) {
+  return ['completed', 'failed', 'cancelled'].includes(b.status);
+}
+
+/**
+ * Decides a join from its branches' states, or returns null while undecided.
+ *
+ * @param {object} wait Join wait.
+ * @param {object[]} children Joined branches.
+ * @param {object} branch Branch that just finished.
+ * @returns {{ok: boolean, error?: object, winner?: string}|null} Decision.
+ */
+function decideJoin(wait, children, branch) {
+  if (wait.join === 'all') {
+    return decideAllJoin(children);
+  }
+  if (wait.join === 'anySuccess') {
+    return decideAnySuccessJoin(children);
+  }
+  if (wait.join === 'race') {
+    return branch.status === 'completed'
+      ? { ok: true, winner: branch.id }
+      : { ok: false, error: branch.error };
+  }
+  return null;
+}
+
+/**
+ * Decides an "all" join: once every branch finished, it fails if any failed.
+ *
+ * @param {object[]} children Joined branches.
+ * @returns {{ok: boolean, error?: object}|null} Decision.
+ */
+function decideAllJoin(children) {
+  if (children.filter(isFinishedBranch).length !== children.length) {
+    return null;
+  }
+  const failed = children.find((b) => b.status === 'failed');
+  return failed ? { ok: false, error: failed.error } : { ok: true };
+}
+
+/**
+ * Decides an "anySuccess" join: the first success wins; it fails once every
+ * branch finished without one.
+ *
+ * @param {object[]} children Joined branches.
+ * @returns {{ok: boolean, error?: object, winner?: string}|null} Decision.
+ */
+function decideAnySuccessJoin(children) {
+  const succeeded = children.filter((b) => b.status === 'completed');
+  if (succeeded.length) {
+    return { ok: true, winner: succeeded[0].id };
+  }
+  if (children.filter(isFinishedBranch).length !== children.length) {
+    return null;
+  }
+  return {
+    ok: false,
+    error:
+      children.find((b) => b.error)?.error ||
+      errorRecord(taskError(ERROR_CODES.INTERNAL, 'allBranchesFailed', {})),
+  };
+}
+
+/**
+ * Cancels the joined branches that are still running or waiting.
+ *
+ * @param {object} inst Instance.
+ * @param {object[]} children Joined branches.
+ * @returns {void}
+ */
+function cancelLosingBranches(inst, children) {
+  for (const child of children) {
+    if (child.status === 'running' || child.status === 'waiting') {
+      cancelBranch(inst, child);
+    }
+  }
+}
+
+/**
+ * Collects joined branches' statuses and, for completed ones, variables.
+ *
+ * @param {object[]} children Joined branches.
+ * @returns {object} Results by branch label.
+ */
+function branchResults(children) {
+  const results = {};
+  for (const child of children) {
+    results[child.label] = {
+      status: child.status,
+      vars: child.status === 'completed' ? child.variables : null,
+    };
+  }
+  return results;
+}
+
+/**
  * Applies an explicit merge reducer to branch results.
  *
  * @param {object} rule {name, from?, var?, reducer}.
@@ -2139,7 +2529,7 @@ function reduceMerge(rule, results) {
   const source = rule.var || rule.name;
   const values = Object.entries(results)
     .filter(([id, r]) => r.status === 'completed' && (!rule.from || rule.from.includes(id)))
-    .map(([, r]) => r.vars?.[source])
+    .map(([, r]) => own(r.vars, source))
     .filter((v) => v !== undefined && v !== null);
   const numbers = values.filter((v) => typeof v === 'number');
   switch (rule.reducer) {
@@ -2290,73 +2680,135 @@ function freeze(inst) {
  * @returns {void}
  */
 export function rebuildJobs(inst, { thaw = false, gapFrom } = {}) {
-  const at = now();
+  const ctx = { at: now(), thaw, gapFrom };
   for (const branch of Object.values(inst.branches)) {
-    const wait = branch.wait;
-    if (branch.status === 'running' && !wait) {
-      scheduleBranch(inst, branch, at);
-      continue;
-    }
-    if (!wait) {
-      continue;
-    }
-    switch (wait.kind) {
-      case 'time':
-      case 'retry':
-        if (thaw && wait.remainingMs !== undefined && wait.remainingMs !== null) {
-          wait.dueAt = at + wait.remainingMs;
-        }
-        wait.remainingMs = null;
-        scheduleBranch(inst, branch, wait.dueAt, wait.kind === 'retry' ? JOB.RETRY : JOB.CONTINUE);
-        break;
-      case 'yield':
-        scheduleBranch(inst, branch, at);
-        break;
-      case 'event':
-        if (thaw && wait.remainingMs !== undefined && wait.remainingMs !== null) {
-          wait.timeoutAt = at + wait.remainingMs;
-          wait.remainingMs = null;
-        }
-        if (gapFrom) {
-          timeline(inst, 'observationGap', { stepId: wait.stepId, from: gapFrom, to: at });
-          wait.gaps = (wait.gaps || 0) + 1;
-        }
-        schedule({
-          kind: JOB.AWAIT_TIMEOUT,
-          dueAt: wait.timeoutAt,
-          key: `await:${inst.id}:${branch.id}`,
-          target: { runId: inst.id, branchId: branch.id, gen: inst.generation, bgen: branch.gen },
-        });
-        break;
-      case 'async':
-        if (wait.completion) {
-          scheduleBranch(inst, branch, at);
-        } else {
-          schedule({
-            kind: JOB.ASYNC_TIMEOUT,
-            dueAt: wait.timeoutAt,
-            key: `async:${inst.id}:${branch.id}`,
-            target: {
-              runId: inst.id,
-              branchId: branch.id,
-              gen: inst.generation,
-              bgen: branch.gen,
-              opId: wait.opId,
-            },
-          });
-        }
-        break;
-      case 'child':
-      case 'join':
-        if (wait.completion) {
-          scheduleBranch(inst, branch, at);
-        }
-        break;
-      default:
-        break;
-    }
+    rebuildBranchJob(inst, branch, ctx);
   }
   maybeCall('awaitsChanged');
+}
+
+/**
+ * Re-creates the job of one branch from its persisted wait.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {{at: number, thaw: boolean, gapFrom?: number}} ctx Rebuild context.
+ * @returns {void}
+ */
+function rebuildBranchJob(inst, branch, ctx) {
+  const wait = branch.wait;
+  if (branch.status === 'running' && !wait) {
+    scheduleBranch(inst, branch, ctx.at);
+    return;
+  }
+  if (!wait) {
+    return;
+  }
+  switch (wait.kind) {
+    case 'time':
+    case 'retry':
+      rebuildTimedWait(inst, branch, wait, ctx);
+      break;
+    case 'yield':
+      scheduleBranch(inst, branch, ctx.at);
+      break;
+    case 'event':
+      rebuildEventWait(inst, branch, wait, ctx);
+      break;
+    case 'async':
+      rebuildAsyncWait(inst, branch, wait, ctx);
+      break;
+    case 'child':
+    case 'join':
+      if (wait.completion) {
+        scheduleBranch(inst, branch, ctx.at);
+      }
+      break;
+    default:
+      break;
+  }
+}
+
+/**
+ * Returns true when a frozen wait holds its remaining time.
+ *
+ * @param {object} wait Wait.
+ * @returns {boolean} True when remainingMs is set.
+ */
+function hasRemaining(wait) {
+  return wait.remainingMs !== undefined && wait.remainingMs !== null;
+}
+
+/**
+ * Re-creates the job of a time or retry wait, thawing its remaining time.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} wait Wait.
+ * @param {{at: number, thaw: boolean}} ctx Rebuild context.
+ * @returns {void}
+ */
+function rebuildTimedWait(inst, branch, wait, ctx) {
+  if (ctx.thaw && hasRemaining(wait)) {
+    wait.dueAt = ctx.at + wait.remainingMs;
+  }
+  wait.remainingMs = null;
+  scheduleBranch(inst, branch, wait.dueAt, wait.kind === 'retry' ? JOB.RETRY : JOB.CONTINUE);
+}
+
+/**
+ * Re-creates the timeout job of an event wait, noting any observation gap.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} wait Event wait.
+ * @param {{at: number, thaw: boolean, gapFrom?: number}} ctx Rebuild context.
+ * @returns {void}
+ */
+function rebuildEventWait(inst, branch, wait, ctx) {
+  if (ctx.thaw && hasRemaining(wait)) {
+    wait.timeoutAt = ctx.at + wait.remainingMs;
+    wait.remainingMs = null;
+  }
+  if (ctx.gapFrom) {
+    timeline(inst, 'observationGap', { stepId: wait.stepId, from: ctx.gapFrom, to: ctx.at });
+    wait.gaps = (wait.gaps || 0) + 1;
+  }
+  schedule({
+    kind: JOB.AWAIT_TIMEOUT,
+    dueAt: wait.timeoutAt,
+    key: `await:${inst.id}:${branch.id}`,
+    target: { runId: inst.id, branchId: branch.id, gen: inst.generation, bgen: branch.gen },
+  });
+}
+
+/**
+ * Re-creates the job of an asynchronous wait: continue if it already
+ * completed, otherwise its timeout.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} wait Asynchronous wait.
+ * @param {{at: number}} ctx Rebuild context.
+ * @returns {void}
+ */
+function rebuildAsyncWait(inst, branch, wait, ctx) {
+  if (wait.completion) {
+    scheduleBranch(inst, branch, ctx.at);
+    return;
+  }
+  schedule({
+    kind: JOB.ASYNC_TIMEOUT,
+    dueAt: wait.timeoutAt,
+    key: `async:${inst.id}:${branch.id}`,
+    target: {
+      runId: inst.id,
+      branchId: branch.id,
+      gen: inst.generation,
+      bgen: branch.gen,
+      opId: wait.opId,
+    },
+  });
 }
 
 /**
@@ -2509,23 +2961,11 @@ export function decideReview(runId, decision, by) {
   const branch = inst.branches[review.branchId];
   const frame = branch?.frames.at(-1);
   if (review.journalKey && inst.journal[review.journalKey]) {
-    inst.journal[review.journalKey].status =
-      decision === 'complete' ? 'confirmed' : decision === 'skip' ? 'skipped' : 'abandoned';
+    inst.journal[review.journalKey].status = journalDecisionStatus(decision);
     inst.journal[review.journalKey].decidedBy = by;
   }
   if (branch && frame && review.stepId) {
-    if (decision === 'retry' && review.indexAdvanced) {
-      frame.index -= 1;
-    }
-    if ((decision === 'skip' || decision === 'complete') && !review.indexAdvanced) {
-      frame.index += 1;
-    }
-    if (decision === 'skipNext') {
-      frame.index += 1;
-    }
-    if (decision === 'retry') {
-      branch.attempts[review.stepId] = (branch.attempts[review.stepId] || 1) + 1;
-    }
+    applyDecisionToFrame(branch, frame, review, decision);
   }
   if (branch && ['review', 'async', 'time'].includes(branch.wait?.kind) && review.stepId) {
     branch.wait = null;
@@ -2538,6 +2978,47 @@ export function decideReview(runId, decision, by) {
   rebuildJobs(inst, { thaw: true });
   bump(inst);
   return { ok: true };
+}
+
+/**
+ * Returns the journal status a review decision gives the reviewed action.
+ *
+ * @param {string} decision Decision.
+ * @returns {'confirmed'|'skipped'|'abandoned'} Journal status.
+ */
+function journalDecisionStatus(decision) {
+  if (decision === 'complete') {
+    return 'confirmed';
+  }
+  if (decision === 'skip') {
+    return 'skipped';
+  }
+  return 'abandoned';
+}
+
+/**
+ * Moves the reviewed branch's frame according to a review decision and
+ * counts a retry attempt.
+ *
+ * @param {object} branch Branch.
+ * @param {object} frame Current frame.
+ * @param {object} review Review record.
+ * @param {string} decision Decision.
+ * @returns {void}
+ */
+function applyDecisionToFrame(branch, frame, review, decision) {
+  if (decision === 'retry' && review.indexAdvanced) {
+    frame.index -= 1;
+  }
+  if ((decision === 'skip' || decision === 'complete') && !review.indexAdvanced) {
+    frame.index += 1;
+  }
+  if (decision === 'skipNext') {
+    frame.index += 1;
+  }
+  if (decision === 'retry') {
+    branch.attempts[review.stepId] = (branch.attempts[review.stepId] || 1) + 1;
+  }
 }
 
 /**
@@ -2692,6 +3173,23 @@ export function currentStep(inst) {
 // ---------------------------------------------------------------------------
 
 /**
+ * Classifies a live attribute value against an adjustment plan.
+ *
+ * @param {number} value Live value.
+ * @param {{old: number, new: number}} p Plan entry.
+ * @returns {'new'|'old'|'other'} Which value the attribute holds.
+ */
+function planState(value, p) {
+  if (value === p.new) {
+    return 'new';
+  }
+  if (value === p.old) {
+    return 'old';
+  }
+  return 'other';
+}
+
+/**
  * Compares an interrupted action's intended result with the live objects.
  *
  * @param {object} entry Journal entry (prepared or dispatched).
@@ -2712,8 +3210,7 @@ function reconcileEntry(entry, step) {
     const field = data.field || 'current';
     const states = Object.values(data.plan).map((p) => {
       const attr = getTarget('attribute', p.attrId);
-      const value = Number(attr?.get(field));
-      return value === p.new ? 'new' : value === p.old ? 'old' : 'other';
+      return planState(Number(attr?.get(field)), p);
     });
     if (states.every((x) => x === 'new')) {
       return 'confirmed';
@@ -2764,81 +3261,10 @@ export function recoverInstance(inst, { gapFrom }) {
     );
     return outcome;
   }
-  // Interrupted synchronous actions.
-  for (const [key, entry] of Object.entries(inst.journal)) {
-    if (entry.status !== 'prepared') {
-      continue;
-    }
-    const branch = inst.branches[entry.branchId];
-    const step = compiled.steps.get(entry.stepId)?.step;
-    if (!branch || !step) {
-      entry.status = 'abandoned';
-      continue;
-    }
-    const replay = entry.replay;
-    if (replay === REPLAY.EPHEMERAL) {
-      entry.status = 'skipped';
-      continue;
-    }
-    const verdict = reconcileEntry(entry, step);
-    if (verdict === 'confirmed') {
-      entry.status = 'confirmed';
-      entry.reconciled = true;
-      const frame = branch.frames.at(-1);
-      if (frame && compiled.blocks.get(frame.block)?.[frame.index]?.id === step.id) {
-        frame.index += 1;
-      }
-      continue;
-    }
-    if (replay === REPLAY.IDEMPOTENT && verdict !== 'conflict' && !step.expect) {
-      // Safe to apply again: the step re-runs with the same absolute values.
-      entry.status = 'abandoned';
-      continue;
-    }
-    entry.status = 'uncertain';
-    enterReview(inst, branch, verdict === 'conflict' ? 'restartConflict' : 'uncertainOutcome', {
-      stepId: step.id,
-      journalKey: key,
-      indexAdvanced: false,
-    });
+  // Interrupted synchronous actions, then waits from the old boot.
+  if (recoverJournal(inst, compiled) || recoverWaits(inst, outcome)) {
     outcome.review = true;
     return outcome;
-  }
-  for (const branch of Object.values(inst.branches)) {
-    const wait = branch.wait;
-    if (!wait) {
-      continue;
-    }
-    if (wait.kind === 'async' && !wait.completion && wait.bootId !== runtime.bootId) {
-      const status = maybeCall('adapterStatus', wait.adapter, wait.action, wait.key);
-      if (status?.done) {
-        wait.completion = { ok: true, result: compactResult(status.result) };
-      } else {
-        if (inst.journal[wait.key]) {
-          inst.journal[wait.key].status = 'uncertain';
-        }
-        enterReview(inst, branch, 'uncertainOutcome', {
-          stepId: wait.stepId,
-          journalKey: wait.key,
-          indexAdvanced: true,
-        });
-        outcome.review = true;
-        return outcome;
-      }
-    }
-    if (wait.kind === 'child' && !wait.completion) {
-      const child = getInstance(wait.childId);
-      if (!child || TERMINAL_STATUSES.has(child.status)) {
-        wait.completion = {
-          status: child?.status || STATUS.FAILED,
-          error: child?.error || null,
-          vars: clone(child?.branches.main?.variables || {}),
-        };
-      }
-    }
-    if (wait.kind === 'event') {
-      outcome.gap = true;
-    }
   }
   if (restart === 'review') {
     enterReview(inst, inst.branches.main, 'restartPolicyReview', {
@@ -2849,13 +3275,180 @@ export function recoverInstance(inst, { gapFrom }) {
     return outcome;
   }
   rebuildJobs(inst, { gapFrom: outcome.gap ? gapFrom : undefined });
-  // Joins whose last branch finished just before the restart.
+  recheckJoins(inst);
+  return outcome;
+}
+
+/**
+ * Reconciles a run's interrupted synchronous actions after a restart,
+ * stopping at the first one that needs a GM decision.
+ *
+ * @param {object} inst Instance.
+ * @param {object} compiled Compiled program.
+ * @returns {boolean} True when the run entered review.
+ */
+function recoverJournal(inst, compiled) {
+  for (const [key, entry] of Object.entries(inst.journal)) {
+    if (recoverJournalEntry(inst, compiled, key, entry)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Reconciles one interrupted journal entry according to its replay class.
+ *
+ * @param {object} inst Instance.
+ * @param {object} compiled Compiled program.
+ * @param {string} key Journal key.
+ * @param {object} entry Journal entry.
+ * @returns {boolean} True when the run entered review.
+ */
+function recoverJournalEntry(inst, compiled, key, entry) {
+  if (entry.status !== 'prepared') {
+    return false;
+  }
+  const branch = inst.branches[entry.branchId];
+  const step = compiled.steps.get(entry.stepId)?.step;
+  if (!branch || !step) {
+    entry.status = 'abandoned';
+    return false;
+  }
+  const replay = entry.replay;
+  if (replay === REPLAY.EPHEMERAL) {
+    entry.status = 'skipped';
+    return false;
+  }
+  const verdict = reconcileEntry(entry, step);
+  if (verdict === 'confirmed') {
+    confirmRecoveredEntry(entry, branch, compiled, step);
+    return false;
+  }
+  if (replay === REPLAY.IDEMPOTENT && verdict !== 'conflict' && !step.expect) {
+    // Safe to apply again: the step re-runs with the same absolute values.
+    entry.status = 'abandoned';
+    return false;
+  }
+  entry.status = 'uncertain';
+  enterReview(inst, branch, verdict === 'conflict' ? 'restartConflict' : 'uncertainOutcome', {
+    stepId: step.id,
+    journalKey: key,
+    indexAdvanced: false,
+  });
+  return true;
+}
+
+/**
+ * Marks an interrupted action as applied and moves its branch past it.
+ *
+ * @param {object} entry Journal entry.
+ * @param {object} branch Branch.
+ * @param {object} compiled Compiled program.
+ * @param {object} step Step.
+ * @returns {void}
+ */
+function confirmRecoveredEntry(entry, branch, compiled, step) {
+  entry.status = 'confirmed';
+  entry.reconciled = true;
+  const frame = branch.frames.at(-1);
+  if (frame && compiled.blocks.get(frame.block)?.[frame.index]?.id === step.id) {
+    frame.index += 1;
+  }
+}
+
+/**
+ * Re-checks a run's waits after a restart, stopping at the first one that
+ * needs a GM decision. Notes event waits as an observation gap.
+ *
+ * @param {object} inst Instance.
+ * @param {{review: boolean, gap: boolean}} outcome Recovery outcome to update.
+ * @returns {boolean} True when the run entered review.
+ */
+function recoverWaits(inst, outcome) {
+  for (const branch of Object.values(inst.branches)) {
+    const wait = branch.wait;
+    if (!wait) {
+      continue;
+    }
+    if (isStaleAsyncWait(wait) && recoverAsyncWait(inst, branch, wait)) {
+      return true;
+    }
+    if (wait.kind === 'child' && !wait.completion) {
+      recoverChildWait(wait);
+    }
+    if (wait.kind === 'event') {
+      outcome.gap = true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Returns true for an unfinished asynchronous wait started by an earlier boot.
+ *
+ * @param {object} wait Wait.
+ * @returns {boolean} True when the wait is stale.
+ */
+function isStaleAsyncWait(wait) {
+  return wait.kind === 'async' && !wait.completion && wait.bootId !== runtime.bootId;
+}
+
+/**
+ * Asks the adapter whether a stale asynchronous action finished; if it
+ * cannot say, the run goes to review.
+ *
+ * @param {object} inst Instance.
+ * @param {object} branch Branch.
+ * @param {object} wait Asynchronous wait.
+ * @returns {boolean} True when the run entered review.
+ */
+function recoverAsyncWait(inst, branch, wait) {
+  const status = maybeCall('adapterStatus', wait.adapter, wait.action, wait.key);
+  if (status?.done) {
+    wait.completion = { ok: true, result: compactResult(status.result) };
+    return false;
+  }
+  if (inst.journal[wait.key]) {
+    inst.journal[wait.key].status = 'uncertain';
+  }
+  enterReview(inst, branch, 'uncertainOutcome', {
+    stepId: wait.stepId,
+    journalKey: wait.key,
+    indexAdvanced: true,
+  });
+  return true;
+}
+
+/**
+ * Completes a child wait whose child finished or vanished during the restart.
+ *
+ * @param {object} wait Child wait.
+ * @returns {void}
+ */
+function recoverChildWait(wait) {
+  const child = getInstance(wait.childId);
+  if (!child || TERMINAL_STATUSES.has(child.status)) {
+    wait.completion = {
+      status: child?.status || STATUS.FAILED,
+      error: child?.error || null,
+      vars: clone(child?.branches.main?.variables || {}),
+    };
+  }
+}
+
+/**
+ * Re-evaluates joins whose last branch finished just before the restart.
+ *
+ * @param {object} inst Instance.
+ * @returns {void}
+ */
+function recheckJoins(inst) {
   for (const branch of Object.values(inst.branches)) {
     if (branch.parentId && ['completed', 'failed', 'cancelled'].includes(branch.status)) {
       onSubBranchTerminal(inst, branch);
     }
   }
-  return outcome;
 }
 
 /**

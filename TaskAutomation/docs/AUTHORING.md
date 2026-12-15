@@ -7,7 +7,7 @@ A task definition is a JSON object. TaskAutomation checks it when you publish or
 | Field           | Required | Meaning                                                                                                                                                                                           |
 | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `schemaVersion` | yes      | Always `1`.                                                                                                                                                                                       |
-| `id`            | yes      | Letters, digits, `-` and `_`, up to 48. Never shown as a name.                                                                                                                                    |
+| `id`            | yes      | Letters, digits, `-` and `_`, up to 48, not names built into JavaScript such as `constructor` or `toString`. Never shown as a name.                                                               |
 | `name`          | yes      | Up to 100 characters.                                                                                                                                                                             |
 | `revision`      |          | Set by the Mod when you publish.                                                                                                                                                                  |
 | `enabled`       |          | `false` imports the task disabled.                                                                                                                                                                |
@@ -215,7 +215,7 @@ Operators: comparison `eq`, `ne`, `lt`, `lte`, `gt`, `gte`; arithmetic `add`, `s
 | `run`      | `run.id`, `run.iteration`, `run.intendedDueAt`, `run.missedCount`, `run.initiator`  | The run.                                                   |
 | `now`      | `now`                                                                               | Current time (epoch ms).                                   |
 
-Readable token properties: `name`, `left`, `top`, `width`, `height`, `rotation`, `layer`, `pageid`, `represents`, `bar1_value`…`bar3_max`, `statusmarkers`, `tint_color`, `currentSide`, `controlledby`, `fliph`, `flipv`, `showname`. Characters: `name`, `controlledby`; attributes: `name`, `current`, `max`; players: `displayname`, `online`.
+Readable token properties: `name`, `left`, `top`, `width`, `height`, `rotation`, `layer`, `pageid`, `represents`, `bar1_value`…`bar3_max`, `statusmarkers`, `tint_color`, `currentSide`, `controlledby`, `fliph`, `flipv`, `showname`. Characters: `name`, `controlledby`, `inplayerjournals`; attributes: `name`, `current`, `max`, `characterid`; players: `displayname`, `online`; pages: `name`, `width`, `height`.
 
 ### Templates
 

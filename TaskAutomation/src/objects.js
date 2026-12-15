@@ -9,7 +9,7 @@ import {
   TOKEN_READ_PROPERTIES,
 } from './constants.js';
 import { findObjects, getObject, isGm } from './host.js';
-import { isRecord, parseMarkers, toText } from './utils.js';
+import { isRecord, own, parseMarkers, toText } from './utils.js';
 
 const READABLE = {
   graphic: TOKEN_READ_PROPERTIES,
@@ -99,15 +99,37 @@ export function snapshot(obj, type) {
   const out = {};
   const get = typeof obj?.get === 'function' ? (k) => obj.get(k) : (k) => obj?.[k];
   for (const prop of READABLE[type] || []) {
-    let value = get(PROPERTY_ALIASES[prop] || prop);
-    if (value === undefined && PROPERTY_ALIASES[prop]) {
-      value = get(prop);
-    }
+    const value = readAliased(get, prop);
     if (value !== undefined && value !== null && typeof value !== 'object') {
-      out[prop] = typeof value === 'string' && value.length > 500 ? value.slice(0, 500) : value;
+      out[prop] = clipSnapshotValue(value);
     }
   }
   return out;
+}
+
+/**
+ * Reads a property under its Roll20 alias, falling back to the plain name.
+ *
+ * @param {(key: string) => *} get Property reader.
+ * @param {string} prop Property name.
+ * @returns {*} Value.
+ */
+function readAliased(get, prop) {
+  const value = get(PROPERTY_ALIASES[prop] || prop);
+  if (value === undefined && PROPERTY_ALIASES[prop]) {
+    return get(prop);
+  }
+  return value;
+}
+
+/**
+ * Shortens long strings for a snapshot.
+ *
+ * @param {*} value Scalar value.
+ * @returns {*} Value, with strings cut to 500 characters.
+ */
+function clipSnapshotValue(value) {
+  return typeof value === 'string' && value.length > 500 ? value.slice(0, 500) : value;
 }
 
 /**
@@ -235,77 +257,135 @@ export function resolveBindings(def, sources) {
   const bindings = {};
   const errors = [];
   for (const [name, spec] of Object.entries(def.bindings || {})) {
-    let from = spec.from;
-    let ids = [];
-    const explicit = sources.explicit?.[name];
-    if (explicit !== undefined && explicit !== 'selected') {
-      ids = explicit;
-      from = 'explicit';
-    } else if (from === 'selected' && (sources.unattended || !sources.selected)) {
-      if (!spec.alternate) {
-        errors.push({ binding: name, code: 'selectionUnavailable' });
-        continue;
-      }
-      from = spec.alternate.from;
-      if (from === 'ids') {
-        ids = spec.alternate.ids || [];
-      }
+    const source = pickBindingSource(name, spec, sources);
+    if (!source) {
+      errors.push({ binding: name, code: 'selectionUnavailable' });
+      continue;
     }
-    switch (from) {
-      case 'selected':
-        ids = sources.selected || [];
-        break;
-      case 'ids':
-        ids = ids.length ? ids : spec.ids || [];
-        break;
-      case 'event':
-        ids = sources.eventObjectId ? [sources.eventObjectId] : [];
-        break;
-      case 'param': {
-        const value = sources.params?.[spec.param];
-        ids = typeof value === 'string' && value ? [value] : [];
-        break;
-      }
-      case 'query':
-        // Snapshot at start unless the definition asks for per-step evaluation.
-        ids = spec.query.evaluate === 'step' ? [] : runQuery(spec.query, spec.objectType);
-        break;
-      default:
-        break;
-    }
-    const unique = [...new Set(ids.filter((id) => typeof id === 'string' && id))];
-    const valid = [];
-    for (const id of unique) {
-      const obj = getTarget(spec.objectType, id);
-      if (!obj && spec.objectType === 'character' && getTarget('graphic', id)) {
-        // A selected token stands for the character it represents.
-        const character = characterOf(getTarget('graphic', id), 'graphic');
-        if (character) {
-          valid.push(character.id);
-          continue;
-        }
-      }
-      if (!obj) {
-        errors.push({ binding: name, code: 'targetMissing', id });
-        continue;
-      }
-      valid.push(id);
-    }
+    const ids = bindingIds(source.from, source.ids, spec, sources);
+    const valid = validTargets(name, spec, ids, errors);
     const max = spec.max ?? 20;
     if (valid.length > max) {
       errors.push({ binding: name, code: 'tooManyTargets', max });
       continue;
     }
-    const min =
-      spec.min ??
-      (from === 'none' || spec.from === 'none' || spec.query?.evaluate === 'step' ? 0 : 1);
-    if (valid.length < min) {
+    if (valid.length < minTargets(spec, source.from)) {
       errors.push({ binding: name, code: 'noTargets' });
       continue;
     }
     bindings[name] = [...new Set(valid)];
   }
   return errors.length ? { ok: false, errors } : { ok: true, bindings };
+}
+
+/**
+ * Chooses where a binding's targets come from: explicit IDs, the declared
+ * source, or the alternate when a selection is not available.
+ *
+ * @param {string} name Binding name.
+ * @param {object} spec Binding spec.
+ * @param {object} sources Where values come from.
+ * @returns {{from: string, ids: *}|null} Source and any IDs it already fixes,
+ *   or null when a selection is needed but unavailable.
+ */
+function pickBindingSource(name, spec, sources) {
+  const explicit = own(sources.explicit, name);
+  if (explicit !== undefined && explicit !== 'selected') {
+    return { from: 'explicit', ids: explicit };
+  }
+  if (spec.from === 'selected' && (sources.unattended || !sources.selected)) {
+    if (!spec.alternate) {
+      return null;
+    }
+    const from = spec.alternate.from;
+    return { from, ids: from === 'ids' ? spec.alternate.ids || [] : [] };
+  }
+  return { from: spec.from, ids: [] };
+}
+
+/**
+ * Returns the candidate IDs for a binding source.
+ *
+ * @param {string} from Source.
+ * @param {*} ids IDs already fixed by the source.
+ * @param {object} spec Binding spec.
+ * @param {object} sources Where values come from.
+ * @returns {*} Candidate IDs.
+ */
+function bindingIds(from, ids, spec, sources) {
+  switch (from) {
+    case 'selected':
+      return sources.selected || [];
+    case 'ids':
+      return ids.length ? ids : spec.ids || [];
+    case 'event':
+      return sources.eventObjectId ? [sources.eventObjectId] : [];
+    case 'param': {
+      const value = own(sources.params, spec.param);
+      return typeof value === 'string' && value ? [value] : [];
+    }
+    case 'query':
+      // Snapshot at start unless the definition asks for per-step evaluation.
+      return spec.query.evaluate === 'step' ? [] : runQuery(spec.query, spec.objectType);
+    default:
+      return ids;
+  }
+}
+
+/**
+ * Checks candidate IDs against the game, recording missing targets.
+ *
+ * @param {string} name Binding name.
+ * @param {object} spec Binding spec.
+ * @param {*[]} ids Candidate IDs.
+ * @param {object[]} errors Error list to add to.
+ * @returns {string[]} Valid IDs.
+ */
+function validTargets(name, spec, ids, errors) {
+  const unique = [...new Set(ids.filter((id) => typeof id === 'string' && id))];
+  const valid = [];
+  for (const id of unique) {
+    const resolved = resolveTargetId(spec.objectType, id);
+    if (resolved === null) {
+      errors.push({ binding: name, code: 'targetMissing', id });
+    } else {
+      valid.push(resolved);
+    }
+  }
+  return valid;
+}
+
+/**
+ * Resolves one candidate ID. A selected token stands for the character it
+ * represents when the binding wants characters.
+ *
+ * @param {string} objectType Object type.
+ * @param {string} id Candidate ID.
+ * @returns {string|null} Target ID, or null when missing.
+ */
+function resolveTargetId(objectType, id) {
+  const obj = getTarget(objectType, id);
+  if (!obj && objectType === 'character' && getTarget('graphic', id)) {
+    const character = characterOf(getTarget('graphic', id), 'graphic');
+    if (character) {
+      return character.id;
+    }
+  }
+  return obj ? id : null;
+}
+
+/**
+ * Returns the fewest targets a binding needs.
+ *
+ * @param {object} spec Binding spec.
+ * @param {string} from Source actually used.
+ * @returns {number} Minimum.
+ */
+function minTargets(spec, from) {
+  if (spec.min !== undefined && spec.min !== null) {
+    return spec.min;
+  }
+  return from === 'none' || spec.from === 'none' || spec.query?.evaluate === 'step' ? 0 : 1;
 }
 
 /**
@@ -348,9 +428,11 @@ export function writableImage(url) {
     if (!alt) {
       return null;
     }
-    return `${alt[1]}thumb${alt[2]}${alt[3] || `?${Date.now()}`}`;
+    const altQuery = alt[3] || `?${Date.now()}`;
+    return `${alt[1]}thumb${alt[2]}${altQuery}`;
   }
-  return `${match[1]}thumb${match[2]}${match[3] || `?${Date.now()}`}`;
+  const query = match[3] || `?${Date.now()}`;
+  return `${match[1]}thumb${match[2]}${query}`;
 }
 
 /**
@@ -375,12 +457,24 @@ export function targetLabel(id) {
   if (!found) {
     return id;
   }
-  const name = toText(
-    found.obj.get(
-      found.type === 'player' ? 'displayname' : found.type === 'jukeboxtrack' ? 'title' : 'name'
-    )
-  );
+  const name = toText(found.obj.get(labelProperty(found.type)));
   return name || id;
+}
+
+/**
+ * Returns the property that holds an object's display label.
+ *
+ * @param {string} type Object type.
+ * @returns {string} Property name.
+ */
+function labelProperty(type) {
+  if (type === 'player') {
+    return 'displayname';
+  }
+  if (type === 'jukeboxtrack') {
+    return 'title';
+  }
+  return 'name';
 }
 
 /**
@@ -403,7 +497,7 @@ export function resolveRecipients(to, inst) {
   }
   for (const key of ['binding', 'controllers']) {
     if (to[key]) {
-      for (const id of inst.bindings?.[to[key]] || []) {
+      for (const id of own(inst.bindings, to[key]) || []) {
         const found = findAnyTarget(id);
         if (found?.type === 'player') {
           result.players.push(id);

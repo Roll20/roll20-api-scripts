@@ -42,6 +42,7 @@ import {
   escapeHtml,
   formatMarkers,
   neutraliseChatText,
+  own,
   parseMarkers,
   parseStrictNumber,
   toText,
@@ -147,6 +148,71 @@ function writeToken(ctx, obj, changes) {
 }
 
 /**
+ * Builds the "bad value" validation error for a token property.
+ *
+ * @param {string} prop Property.
+ * @returns {Error} Task error.
+ */
+function badTokenValue(prop) {
+  return taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
+}
+
+/**
+ * Value checks per token property kind. Each returns the converted value
+ * or throws a validation error.
+ *
+ * @type {Record<string, (value: *, prop: string) => *>}
+ */
+const TOKEN_VALUE_CONVERTERS = {
+  /** Strict number. @param {*} value Value. @param {string} prop Property. @returns {number} Number. */
+  number(value, prop) {
+    const n = parseStrictNumber(value);
+    if (n === null) {
+      throw taskError(ERROR_CODES.VALIDATION, 'notNumber', { field: prop });
+    }
+    return n;
+  },
+  /** Finite number or short string. @param {*} value Value. @param {string} prop Property. @returns {*} Value. */
+  bar(value, prop) {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+    if (typeof value === 'string' && value.length <= 100) {
+      return value;
+    }
+    throw badTokenValue(prop);
+  },
+  /** Known layer. @param {*} value Value. @param {string} prop Property. @returns {string} Layer. */
+  layer(value, prop) {
+    if (!LAYERS.includes(value)) {
+      throw badTokenValue(prop);
+    }
+    return value;
+  },
+  /** Hex colour or transparent. @param {*} value Value. @param {string} prop Property. @returns {string} Colour. */
+  color(value, prop) {
+    if (typeof value === 'string' && (/^#[0-9a-fA-F]{6}$/.test(value) || value === 'transparent')) {
+      return value;
+    }
+    throw badTokenValue(prop);
+  },
+  /** Boolean. @param {*} value Value. @param {string} prop Property. @returns {boolean} Flag. */
+  boolean(value, prop) {
+    if (typeof value !== 'boolean') {
+      throw badTokenValue(prop);
+    }
+    return value;
+  },
+  /** Short string. @param {*} value Value. @param {string} prop Property. @returns {string} Text. */
+  string(value, prop) {
+    if (typeof value !== 'string' || value.length > 200) {
+      throw badTokenValue(prop);
+    }
+    return value;
+  },
+};
+
+/**
  * Converts a value for a token property.
  *
  * @param {string} prop Property.
@@ -159,48 +225,11 @@ function tokenValue(prop, value, inst) {
   if (TOKEN_GM_PROPERTIES.has(prop) && !hasGmAuthority(inst)) {
     throw taskError(ERROR_CODES.UNAUTHORIZED, 'gmProperty', { property: prop });
   }
-  switch (kind) {
-    case 'number': {
-      const n = parseStrictNumber(value);
-      if (n === null) {
-        throw taskError(ERROR_CODES.VALIDATION, 'notNumber', { field: prop });
-      }
-      return n;
-    }
-    case 'bar':
-      if (typeof value === 'number' && Number.isFinite(value)) {
-        return value;
-      }
-      if (typeof value === 'string' && value.length <= 100) {
-        return value;
-      }
-      throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-    case 'layer':
-      if (!LAYERS.includes(value)) {
-        throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-      }
-      return value;
-    case 'color':
-      if (
-        typeof value === 'string' &&
-        (/^#[0-9a-fA-F]{6}$/.test(value) || value === 'transparent')
-      ) {
-        return value;
-      }
-      throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-    case 'boolean':
-      if (typeof value !== 'boolean') {
-        throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-      }
-      return value;
-    case 'string':
-      if (typeof value !== 'string' || value.length > 200) {
-        throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
-      }
-      return value;
-    default:
-      throw taskError(ERROR_CODES.VALIDATION, 'badValue', { field: prop });
+  const convert = Object.hasOwn(TOKEN_VALUE_CONVERTERS, kind) ? TOKEN_VALUE_CONVERTERS[kind] : null;
+  if (!convert) {
+    throw badTokenValue(prop);
   }
+  return convert(value, prop);
 }
 
 /**
@@ -695,7 +724,7 @@ export const ACTIONS = {
         { transient: false }
       );
     }
-    const action = adapter.actions[step.action];
+    const action = own(adapter.actions, step.action);
     if (!action) {
       throw taskError(
         ERROR_CODES.UNAVAILABLE,

@@ -3,21 +3,23 @@
 // one scheduler job, skipped when unchanged, and never trusted back.
 
 import { openIncidents } from './audit.js';
-import { whisper } from './chat.js';
+import {
+  HANDOUT_BODY_PX,
+  button,
+  buildButtonGrid,
+  buildButtonRows,
+  buildButtonStack,
+  whisper,
+} from './chat.js';
 import {
   ACTIVE_STATUSES,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
-  COLOR_DANGER_BG,
   COLOR_HEADER_BG,
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
-  COLOR_OK,
+  COLOR_SUCCESS,
   COLOR_TEXT,
   COMMAND,
   DASHBOARD_VIEWS,
@@ -51,28 +53,41 @@ const S = {
   table: 'width:100%;border-collapse:collapse;margin:4px 0;font-size:0.88em;',
   th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:4px 6px;text-align:left;border:1px solid ${COLOR_BORDER};`,
   td: `padding:4px 6px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;`,
-  btnAlt: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;`,
-  btnDanger: `background:${COLOR_DANGER_BG};color:#ffffff;padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;font-weight:bold;`,
-  navOn: `background:${COLOR_ACCENT};color:#1d2a3a;padding:2px 8px;border-radius:3px;text-decoration:none;font-size:0.85em;display:inline-block;margin:1px 2px;font-weight:bold;`,
-  ok: `color:${COLOR_OK};font-weight:bold;`,
+  // Button colours (chat.js draws every button the same size, as a table cell).
+  btn: 'primary',
+  btnAlt: 'secondary',
+  btnDanger: 'danger',
+  navOn: 'current',
+  ok: `color:${COLOR_SUCCESS};font-weight:bold;`,
   warn: `color:${COLOR_ACCENT};font-weight:bold;`,
 };
 
 const memory = { dirtySince: null, writing: false, generation: 0, notices: new Map() };
 
 /**
- * Builds a command link. Only command words, opaque IDs and numbers go into
- * links; every value is quoted for the tokenizer and escaped for HTML.
+ * Describes a command button. Only command words, opaque IDs and numbers go
+ * into commands; every value is quoted for the tokenizer (and escaped for HTML
+ * when the button is drawn).
  *
- * @param {string} label Link text.
+ * @param {string} label Button label.
  * @param {string[]} words Command words after the prefix.
- * @param {string} [style] Inline style.
- * @returns {string} HTML anchor.
+ * @param {string} [tone] Button colours: S.btn, S.btnAlt, S.btnDanger or S.navOn.
+ * @returns {object} Button from button().
  */
-export function commandLink(label, words, style = S.btn) {
+export function commandLink(label, words, tone = S.btn) {
   const command = [COMMAND, ...words.map((w) => quoteArg(w))].join(' ');
-  return `<a href="${escapeHtml(command)}" style="${style}">${escapeHtml(label)}</a>`;
+  return button(label, command, tone);
+}
+
+/**
+ * Builds one table row.
+ *
+ * @param {string[]} cells Cells (trusted HTML).
+ * @returns {string} HTML.
+ */
+function tableRow(cells) {
+  const tds = cells.map((c) => `<td style="${S.td}">${c}</td>`).join('');
+  return `<tr>${tds}</tr>`;
 }
 
 /**
@@ -87,9 +102,7 @@ function table(headings, rows) {
     return '';
   }
   const head = headings.map((h) => `<th style="${S.th}">${escapeHtml(h)}</th>`).join('');
-  const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${S.td}">${c}</td>`).join('')}</tr>`)
-    .join('');
+  const body = rows.map(tableRow).join('');
   return `<table style="${S.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -119,29 +132,31 @@ function pager(view, paged, lang) {
   if (paged.pages <= 1) {
     return '';
   }
-  const parts = [];
-  if (paged.page > 1) {
-    parts.push(
-      commandLink(
-        t('dashboard.prev', lang),
-        ['dashboard', 'view', view, String(paged.page - 1)],
-        S.btnAlt
-      )
-    );
-  }
-  parts.push(
-    `<span style="${S.muted}">${escapeHtml(t('dashboard.page', lang, { page: paged.page, pages: paged.pages }))}</span>`
+  const prev =
+    paged.page > 1
+      ? commandLink(
+          t('dashboard.prev', lang),
+          ['dashboard', 'view', view, String(paged.page - 1)],
+          S.btnAlt
+        )
+      : null;
+  const next =
+    paged.page < paged.pages
+      ? commandLink(
+          t('dashboard.next', lang),
+          ['dashboard', 'view', view, String(paged.page + 1)],
+          S.btnAlt
+        )
+      : null;
+  return buildButtonRows(
+    [
+      {
+        labelHtml: `<span style="${S.muted}">${escapeHtml(t('dashboard.page', lang, { page: paged.page, pages: paged.pages }))}</span>`,
+        buttons: [prev, next],
+      },
+    ],
+    { widths: [90, 90] }
   );
-  if (paged.page < paged.pages) {
-    parts.push(
-      commandLink(
-        t('dashboard.next', lang),
-        ['dashboard', 'view', view, String(paged.page + 1)],
-        S.btnAlt
-      )
-    );
-  }
-  return `<div style="margin:4px 0">${parts.join(' ')}</div>`;
 }
 
 /**
@@ -156,7 +171,8 @@ function deadline(at, renderedAt) {
     return '—';
   }
   const left = at - renderedAt;
-  return `${escapeHtml(formatUtc(at))}<br><span style="${S.muted}">${escapeHtml(left >= 0 ? `in ${formatDuration(left)}` : `${formatDuration(-left)} ago`)}</span>`;
+  const relative = left >= 0 ? `in ${formatDuration(left)}` : `${formatDuration(-left)} ago`;
+  return `${escapeHtml(formatUtc(at))}<br><span style="${S.muted}">${escapeHtml(relative)}</span>`;
 }
 
 /**
@@ -188,11 +204,40 @@ function waitOf(inst, lang) {
  * @returns {string} Text.
  */
 function triggerSummary(def) {
-  return (def?.triggers || [])
-    .map((tr) =>
-      tr.type === 'event' ? tr.event : tr.type === 'signal' ? `signal:${tr.name}` : tr.type
-    )
-    .join(', ');
+  return (def?.triggers || []).map(triggerLabel).join(', ');
+}
+
+/**
+ * Labels one trigger for the summary.
+ *
+ * @param {object} tr Trigger.
+ * @returns {string} Label.
+ */
+function triggerLabel(tr) {
+  if (tr.type === 'event') {
+    return tr.event;
+  }
+  if (tr.type === 'signal') {
+    return `signal:${tr.name}`;
+  }
+  return tr.type;
+}
+
+/**
+ * Renders the Mod's running state as a coloured label.
+ *
+ * @param {object} s Mod state.
+ * @param {string} lang Locale.
+ * @returns {string} HTML.
+ */
+function runtimeStatusHtml(s, lang) {
+  if (runtime.disabled) {
+    return `<span style="${S.warn}">${escapeHtml(t('dashboard.statusDisabled', lang))}</span>`;
+  }
+  if (s.halted) {
+    return `<span style="${S.warn}">${escapeHtml(t('dashboard.statusHalted', lang))}</span>`;
+  }
+  return `<span style="${S.ok}">${escapeHtml(t('dashboard.statusRunning', lang))}</span>`;
 }
 
 /**
@@ -212,12 +257,8 @@ export function renderDashboard(view, page) {
       ['dashboard', 'view', v],
       v === view ? S.navOn : S.btnAlt
     )
-  ).join('');
-  const status = runtime.disabled
-    ? `<span style="${S.warn}">${escapeHtml(t('dashboard.statusDisabled', lang))}</span>`
-    : s.halted
-      ? `<span style="${S.warn}">${escapeHtml(t('dashboard.statusHalted', lang))}</span>`
-      : `<span style="${S.ok}">${escapeHtml(t('dashboard.statusRunning', lang))}</span>`;
+  );
+  const status = runtimeStatusHtml(s, lang);
   const controls = [
     commandLink(t('dashboard.refresh', lang), ['dashboard', 'refresh'], S.btnAlt),
     s.halted
@@ -225,7 +266,7 @@ export function renderDashboard(view, page) {
       : commandLink(t('dashboard.stopAll', lang), ['stop-all', '--preview'], S.btnDanger),
     commandLink(t('dashboard.templates', lang), ['template', 'list'], S.btnAlt),
     commandLink(t('dashboard.help', lang), ['help'], S.btnAlt),
-  ].join('');
+  ];
   const sections = {
     overview: renderOverview,
     definitions: renderDefinitions,
@@ -241,8 +282,9 @@ export function renderDashboard(view, page) {
     `<div style="${S.header}"><h1 style="${S.h1}">${escapeHtml(SCRIPT_NAME)}</h1>`,
     `<p style="${S.sub}">${escapeHtml(t('dashboard.generated', lang, { at: formatUtc(at), version: SCRIPT_VERSION }))}</p></div>`,
     `<p style="${S.muted}">${escapeHtml(t('dashboard.generatedNote', lang))}</p>`,
-    `<div style="margin:4px 0">${status} ${controls}</div>`,
-    `<div style="margin:6px 0">${nav}</div>`,
+    `<div style="margin:4px 0">${status}</div>`,
+    buildButtonGrid(controls, 4, HANDOUT_BODY_PX),
+    buildButtonGrid(nav, 4, HANDOUT_BODY_PX),
     body,
     '</div>',
   ].join('');
@@ -337,9 +379,38 @@ function warnings(lang) {
   if (getState().dashboard.drift) {
     items.push(t('dashboard.warnDrift', lang));
   }
-  return items.length
-    ? `<h2 style="${S.h2}">${escapeHtml(t('dashboard.warnings', lang))}</h2>${items.map((x) => `<p style="${S.warn}">${escapeHtml(x)}</p>`).join('')}`
-    : '';
+  if (!items.length) {
+    return '';
+  }
+  const paragraphs = items.map((x) => `<p style="${S.warn}">${escapeHtml(x)}</p>`).join('');
+  return `<h2 style="${S.h2}">${escapeHtml(t('dashboard.warnings', lang))}</h2>${paragraphs}`;
+}
+
+/**
+ * Builds the disable (or enable) link for a definition row. A disabled
+ * definition with no published snapshot gets no link.
+ *
+ * @param {object} record Definition record.
+ * @param {object|null} def Definition snapshot.
+ * @param {string} lang Locale.
+ * @returns {string} HTML.
+ */
+function toggleLink(record, def, lang) {
+  if (record.enabled) {
+    return commandLink(
+      t('buttons.disable', lang),
+      ['definition', 'disable', '--id', record.id, '--rev', String(record.rev)],
+      S.btnAlt
+    );
+  }
+  if (def) {
+    return commandLink(
+      t('buttons.enable', lang),
+      ['definition', 'enable', '--id', record.id, '--rev', String(record.rev)],
+      S.btnAlt
+    );
+  }
+  return '';
 }
 
 /**
@@ -360,21 +431,9 @@ function renderDefinitions(page, lang, at) {
       def && record.enabled
         ? commandLink(t('buttons.start', lang), ['instance', 'start', '--definition', record.id])
         : '',
-      record.enabled
-        ? commandLink(
-            t('buttons.disable', lang),
-            ['definition', 'disable', '--id', record.id, '--rev', String(record.rev)],
-            S.btnAlt
-          )
-        : def
-          ? commandLink(
-              t('buttons.enable', lang),
-              ['definition', 'enable', '--id', record.id, '--rev', String(record.rev)],
-              S.btnAlt
-            )
-          : '',
+      toggleLink(record, def, lang),
       commandLink(t('buttons.show', lang), ['definition', 'show', '--id', record.id], S.btnAlt),
-    ].join('');
+    ];
     const state = record.enabled
       ? t('dashboard.enabled', lang)
       : t('dashboard.disabled', lang, { reason: record.disabledReason || '—' });
@@ -383,7 +442,7 @@ function renderDefinitions(page, lang, at) {
       escapeHtml(state),
       escapeHtml(triggerSummary(def)),
       deadline(next, at),
-      actions,
+      buildButtonStack(actions),
     ];
   });
   return [
@@ -480,16 +539,19 @@ function instanceRow(inst, lang, at) {
     inst.latenessMs > getConfig().graceMs
       ? `<br><span style="${S.muted}">${escapeHtml(t('dashboard.late', lang, { late: formatDuration(inst.latenessMs) }))}</span>`
       : '';
+  const statusKey = `statuses.${inst.status}`;
+  const statusText = escapeHtml(t(statusKey, lang));
+  const waitNote = wait.text ? `<br><span style="${S.muted}">${escapeHtml(wait.text)}</span>` : '';
   return [
     `${escapeHtml(inst.id)}<br><span style="${S.muted}">${escapeHtml(inst.definitionId)} r${inst.definitionRevision}</span>`,
-    `${escapeHtml(t(`statuses.${inst.status}`, lang))}${wait.text ? `<br><span style="${S.muted}">${escapeHtml(wait.text)}</span>` : ''}${late}`,
+    `${statusText}${waitNote}${late}`,
     escapeHtml(
       targets.slice(0, 3).map(targetLabel).join(', ') +
         (targets.length > 3 ? ` +${targets.length - 3}` : '')
     ),
     escapeHtml(currentStep(inst)),
     deadline(wait.at, at),
-    actions.join(''),
+    buildButtonStack(actions),
   ];
 }
 
@@ -614,9 +676,7 @@ function incidentRow(incident, lang) {
         incident.id,
         '--mode',
         'runOnce',
-      ])
-    );
-    actions.push(
+      ]),
       commandLink(
         t('buttons.recoverSkip', lang),
         ['recovery', 'preview', '--incident', incident.id, '--mode', 'skip'],
@@ -637,12 +697,17 @@ function incidentRow(incident, lang) {
   const range = incident.range
     ? `${formatUtc(incident.range.from)} → ${formatUtc(incident.range.to)}`
     : '—';
+  const statusKey = `incidentStatus.${incident.status}`;
+  const causeKey = `causes.${incident.cause}`;
+  const policyNote = incident.policy
+    ? `<br><span style="${S.muted}">${escapeHtml(incident.policy)}</span>`
+    : '';
   return [
-    `${escapeHtml(incident.id)}<br><span style="${S.muted}">${escapeHtml(target)} · ${escapeHtml(t(`incidentStatus.${incident.status}`, lang))}</span>`,
-    `${escapeHtml(t(`causes.${incident.cause}`, lang))}${incident.policy ? `<br><span style="${S.muted}">${escapeHtml(incident.policy)}</span>` : ''}`,
+    `${escapeHtml(incident.id)}<br><span style="${S.muted}">${escapeHtml(target)} · ${escapeHtml(t(statusKey, lang))}</span>`,
+    `${escapeHtml(t(causeKey, lang))}${policyNote}`,
     escapeHtml(range),
     escapeHtml(String(incident.count)),
-    actions.join(''),
+    buildButtonStack(actions),
   ];
 }
 
@@ -668,6 +733,47 @@ function renderIncidents(page, lang) {
 }
 
 /**
+ * Renders the error note of a finished run, or an empty string.
+ *
+ * @param {object|null} error Run error.
+ * @param {string} lang Locale.
+ * @returns {string} HTML.
+ */
+function historyErrorNote(error, lang) {
+  if (!error) {
+    return '';
+  }
+  const reasonKey = `runErrors.${error.reason}`;
+  const reason = escapeHtml(truncate(t(reasonKey, lang, error.vars || {}), 120));
+  const step = error.stepId ? ` @ ${escapeHtml(error.stepId)}` : '';
+  return `<br><span style="${S.muted}">${reason}${step}</span>`;
+}
+
+/**
+ * Renders one history row.
+ *
+ * @param {object} h History entry.
+ * @param {string} lang Locale.
+ * @returns {string[]} Cells.
+ */
+function historyRow(h, lang) {
+  const statusKey = `statuses.${h.status}`;
+  const uncertain = h.uncertain
+    ? ` / ${t('dashboard.uncertain', lang, { count: h.uncertain })}`
+    : '';
+  return [
+    `${escapeHtml(h.id)}<br><span style="${S.muted}">${escapeHtml(h.definitionId)} r${h.revision}</span>`,
+    `${escapeHtml(t(statusKey, lang))}${historyErrorNote(h.error, lang)}`,
+    escapeHtml(formatUtc(h.completedAt)),
+    escapeHtml(formatDuration(h.durationMs)),
+    escapeHtml(`${h.effects}${uncertain}`),
+    buildButtonStack([
+      commandLink(t('buttons.rerun', lang), ['instance', 'rerun', '--id', h.id], S.btnAlt),
+    ]),
+  ];
+}
+
+/**
  * History view: recent finished runs.
  *
  * @param {number} page Page.
@@ -677,16 +783,7 @@ function renderIncidents(page, lang) {
 function renderHistory(page, lang) {
   const items = [...getState().history].reverse();
   const paged = paginate(items, page);
-  const rows = paged.items.map((h) => [
-    `${escapeHtml(h.id)}<br><span style="${S.muted}">${escapeHtml(h.definitionId)} r${h.revision}</span>`,
-    `${escapeHtml(t(`statuses.${h.status}`, lang))}${h.error ? `<br><span style="${S.muted}">${escapeHtml(truncate(t(`runErrors.${h.error.reason}`, lang, h.error.vars || {}), 120))}${h.error.stepId ? ` @ ${escapeHtml(h.error.stepId)}` : ''}</span>` : ''}`,
-    escapeHtml(formatUtc(h.completedAt)),
-    escapeHtml(formatDuration(h.durationMs)),
-    escapeHtml(
-      `${h.effects}${h.uncertain ? ` / ${t('dashboard.uncertain', lang, { count: h.uncertain })}` : ''}`
-    ),
-    commandLink(t('buttons.rerun', lang), ['instance', 'rerun', '--id', h.id], S.btnAlt),
-  ]);
+  const rows = paged.items.map((h) => historyRow(h, lang));
   return [
     `<h2 style="${S.h2}">${escapeHtml(t('dashboard.views.history', lang))}</h2>`,
     rows.length
@@ -772,7 +869,9 @@ export function renderPlayerView() {
     return [
       escapeHtml(truncate(def.name, 60)),
       escapeHtml(truncate(def.description || '', 160)),
-      commandLink(t('buttons.start', lang), ['instance', 'start', '--definition', r.id]),
+      buildButtonStack([
+        commandLink(t('buttons.start', lang), ['instance', 'start', '--definition', r.id]),
+      ]),
     ];
   });
   const runs = listInstances(
@@ -875,7 +974,7 @@ export function repairDashboard() {
   getState().dashboard.drift = null;
   // Content may be stale after the drift: write it again.
   getState().dashboard.lastHash = null;
-  markDirty('repair');
+  markDirty();
   return true;
 }
 
@@ -1048,9 +1147,9 @@ export function noticeGm(kind, text) {
   memory.notices.set(kind, at);
   const url = dashboardUrl();
   const link = url
-    ? ` <a href="${escapeHtml(url)}" style="${S.btnAlt}">${escapeHtml(t('buttons.dashboard', getConfig().language))}</a>`
+    ? buildButtonGrid([button(t('buttons.dashboard', getConfig().language), url, S.btnAlt)])
     : '';
-  whisper(null, SCRIPT_NAME, `<div>${escapeHtml(text)}${link}</div>`);
+  whisper(null, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>${link}`);
 }
 
 /**

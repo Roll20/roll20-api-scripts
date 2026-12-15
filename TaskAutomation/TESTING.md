@@ -5,6 +5,7 @@
 ```bash
 npm run build -- --no-bump
 npm test
+npm run coverage   # the same, with line coverage for SonarQube
 ```
 
 The suites cover the scheduler and its single-timer invariant, expressions, recurrence, the validator and JSON Schema, state migrations, every worked example end to end, restarts at every action boundary, permissions and injection, and the dashboard. They run the built bundle in a stubbed Roll20 sandbox with a controllable clock. They cannot check what only a real game can, so run the checklist below in real games before release and record the results (date, engine, sandbox version).
@@ -24,7 +25,8 @@ Each game needs: a GM and a player account (use a second browser), a page with a
 
 ## 1. Host proofs (do these first)
 
-- [ ] Install `TaskAutomation.js` and save. The console shows `-=> TaskAutomation v1.0.0 … <=-`; the GM gets _TaskAutomation is ready._ and the menu.
+- [ ] Install `TaskAutomation.js` and save. The console shows `-=> TaskAutomation v1.1.0 … <=-`; the GM gets the welcome card (_TaskAutomation 1.1.0 is ready._) with Menu, Templates, Help and Settings buttons, and the menu. Chat cards show the TaskAutomation icon in their header; the handouts show it only as their journal avatar.
+- [ ] Restart the sandbox with nothing running: no ready card. Type `!taskautomation config set showReadyMessage on` and restart: the ready card has a **Hide at load** button, which turns it off again. Check the cards and handouts in Roll20's light and dark themes.
 - [ ] The Journal has **TaskAutomation - Dashboard** and **TaskAutomation - Help**; the player cannot see either.
 - [ ] **Handout links**: every button on the dashboard runs its command (Tasks, Runs, pages, Refresh, Stop all…). Note any button that does not, and the exact `href` the handout shows.
 - [ ] **One timer**: `report diagnostics` shows `armed: no` and no jobs in an idle game after the first ten minutes.

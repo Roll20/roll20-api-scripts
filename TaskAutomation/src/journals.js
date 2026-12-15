@@ -38,6 +38,17 @@ const STYLE = {
 };
 
 /**
+ * Builds one table row.
+ *
+ * @param {string[]} cells Cells (trusted HTML).
+ * @returns {string} HTML.
+ */
+function tableRow(cells) {
+  const tds = cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('');
+  return `<tr>${tds}</tr>`;
+}
+
+/**
  * Builds a table.
  *
  * @param {string[]} headings Headings (escaped).
@@ -46,9 +57,7 @@ const STYLE = {
  */
 function table(headings, rows) {
   const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-  const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-    .join('');
+  const body = rows.map(tableRow).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -61,7 +70,10 @@ function table(headings, rows) {
  */
 function list(items, ordered = false) {
   const tag = ordered ? 'ol' : 'ul';
-  return `<${tag}>${(Array.isArray(items) ? items : []).map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`).join('')}</${tag}>`;
+  const entries = (Array.isArray(items) ? items : [])
+    .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
+    .join('');
+  return `<${tag}>${entries}</${tag}>`;
 }
 
 /**
@@ -74,7 +86,10 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const section = (key, body) => {
+    const headingKey = `${key}.heading`;
+    return `<h2 style="${STYLE.h2}">${h(headingKey)}</h2>${body}`;
+  };
   const commands = HELP_COMMANDS.map(([text, key]) => [
     code(`${COMMAND} ${text}`.trim()),
     escapeHtml(t(`help.${key}`, lang)),

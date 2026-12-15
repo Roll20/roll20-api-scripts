@@ -15,6 +15,19 @@ export function isRecord(value) {
 }
 
 /**
+ * Reads a record's own value for a key that came from chat or JSON. Names
+ * built into every JavaScript object (`constructor`, `toString`,
+ * `__proto__`) are never found unless the record really has them.
+ *
+ * @param {object|null|undefined} record Record.
+ * @param {string} key Key.
+ * @returns {*} Value, or undefined.
+ */
+export function own(record, key) {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
+/**
  * Converts a value to trimmed text, treating null and undefined as empty.
  *
  * @param {*} value Value to convert.
@@ -268,43 +281,83 @@ export function tokenize(text) {
       i += 1;
       continue;
     }
-    if (source.startsWith('--json', i) && (i + 6 === source.length || /\s/.test(source[i + 6]))) {
+    if (isJsonFlagAt(source, i)) {
       json = source.slice(i + 6).trim();
       break;
     }
     if (source[i] === '"') {
-      let value = '';
-      let j = i + 1;
-      let closed = false;
-      while (j < source.length) {
-        if (source[j] === '\\' && (source[j + 1] === '"' || source[j + 1] === '\\')) {
-          value += source[j + 1];
-          j += 2;
-          continue;
-        }
-        if (source[j] === '"') {
-          closed = true;
-          break;
-        }
-        value += source[j];
-        j += 1;
-      }
-      if (!closed) {
+      const quoted = readQuoted(source, i);
+      if (!quoted) {
         return { words, json, error: 'unterminatedQuote' };
       }
-      words.push({ text: value, quoted: true });
-      i = j + 1;
+      words.push({ text: quoted.value, quoted: true });
+      i = quoted.end + 1;
       continue;
     }
-    let j = i;
-    while (j < source.length && !/\s/.test(source[j])) {
-      j += 1;
-    }
-    words.push({ text: source.slice(i, j), quoted: false });
-    i = j;
+    const end = wordEnd(source, i);
+    words.push({ text: source.slice(i, end), quoted: false });
+    i = end;
   }
   return { words, json, error: null };
 }
+
+/**
+ * Returns true when a stand-alone `--json` flag starts at an index.
+ *
+ * @param {string} source Command text.
+ * @param {number} i Index.
+ * @returns {boolean} True at a `--json` flag.
+ */
+function isJsonFlagAt(source, i) {
+  return source.startsWith('--json', i) && (i + 6 === source.length || /\s/.test(source[i + 6]));
+}
+
+/**
+ * Reads a double-quoted phrase. `\"` and `\\` inside it are literal.
+ *
+ * @param {string} source Command text.
+ * @param {number} start Index of the opening quote.
+ * @returns {{value: string, end: number}|null} Phrase and index of the closing
+ *          quote, or null when the quote is never closed.
+ */
+function readQuoted(source, start) {
+  let value = '';
+  let j = start + 1;
+  while (j < source.length) {
+    if (source[j] === '\\' && (source[j + 1] === '"' || source[j + 1] === '\\')) {
+      value += source[j + 1];
+      j += 2;
+      continue;
+    }
+    if (source[j] === '"') {
+      return { value, end: j };
+    }
+    value += source[j];
+    j += 1;
+  }
+  return null;
+}
+
+/**
+ * Returns the index just past an unquoted word.
+ *
+ * @param {string} source Command text.
+ * @param {number} start Index of the word's first character.
+ * @returns {number} End index.
+ */
+function wordEnd(source, start) {
+  let j = start;
+  while (j < source.length && !/\s/.test(source[j])) {
+    j += 1;
+  }
+  return j;
+}
+
+/** A backslash escaped for the tokenizer. */
+const ESCAPED_BACKSLASH = String.raw`\\`;
+
+/** A double quote escaped for the tokenizer. */
+const ESCAPED_QUOTE = String.raw`\"`;
 
 /**
  * Quotes a value for a command link so it survives the tokenizer.
@@ -317,7 +370,8 @@ export function quoteArg(value) {
   if (/^[A-Za-z0-9_.:@+-]+$/.test(text)) {
     return text;
   }
-  return `"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
+  const escaped = text.replaceAll('\\', ESCAPED_BACKSLASH).replaceAll('"', ESCAPED_QUOTE);
+  return `"${escaped}"`;
 }
 
 /**
@@ -340,55 +394,106 @@ export function isSafeKey(key) {
  * @returns {{ok: boolean, error?: string, path?: string}} Result.
  */
 export function checkPlainData(value, { maxDepth = 32, maxNodes = 20000, maxString = 20000 } = {}) {
-  const seen = new Set();
-  let nodes = 0;
-  const visit = (node, depth, path) => {
-    nodes += 1;
-    if (nodes > maxNodes) {
-      return { ok: false, error: 'tooLarge', path };
-    }
-    if (depth > maxDepth) {
-      return { ok: false, error: 'tooDeep', path };
-    }
-    if (node === null || typeof node === 'boolean') {
-      return { ok: true };
-    }
-    if (typeof node === 'number') {
-      return Number.isFinite(node) ? { ok: true } : { ok: false, error: 'notFinite', path };
-    }
-    if (typeof node === 'string') {
-      return node.length <= maxString ? { ok: true } : { ok: false, error: 'stringTooLong', path };
-    }
-    if (typeof node !== 'object') {
-      return { ok: false, error: 'notPlain', path };
-    }
-    if (seen.has(node)) {
-      return { ok: false, error: 'cycle', path };
-    }
-    // Plain objects only (any realm): no class instances, dates or maps.
-    const proto = Object.getPrototypeOf(node);
-    const plain =
-      proto === null ||
-      (Object.getPrototypeOf(proto) === null &&
-        Object.prototype.toString.call(node) === '[object Object]');
-    if (!Array.isArray(node) && !plain) {
-      return { ok: false, error: 'notPlain', path };
-    }
-    seen.add(node);
-    const entries = Array.isArray(node) ? node.map((v, k) => [k, v]) : Object.entries(node);
-    for (const [key, child] of entries) {
-      if (!Array.isArray(node) && !isSafeKey(key)) {
-        return { ok: false, error: 'unsafeKey', path: `${path}.${key}` };
-      }
-      const result = visit(child, depth + 1, `${path}.${key}`);
-      if (!result.ok) {
-        return result;
-      }
-    }
-    seen.delete(node);
+  const st = { seen: new Set(), nodes: 0, maxDepth, maxNodes, maxString };
+  return checkPlainNode(st, value, 0, '$');
+}
+
+/**
+ * Checks one value for checkPlainData, recursing into arrays and objects.
+ *
+ * @param {object} st Shared state (seen set, node count, limits).
+ * @param {*} node Value.
+ * @param {number} depth Nesting depth.
+ * @param {string} path Location for errors.
+ * @returns {{ok: boolean, error?: string, path?: string}} Result.
+ */
+function checkPlainNode(st, node, depth, path) {
+  st.nodes += 1;
+  if (st.nodes > st.maxNodes) {
+    return { ok: false, error: 'tooLarge', path };
+  }
+  if (depth > st.maxDepth) {
+    return { ok: false, error: 'tooDeep', path };
+  }
+  const scalar = checkPlainScalar(node, path, st.maxString);
+  if (scalar) {
+    return scalar;
+  }
+  if (st.seen.has(node)) {
+    return { ok: false, error: 'cycle', path };
+  }
+  const plain = isPlainObject(node);
+  if (!Array.isArray(node) && !plain) {
+    return { ok: false, error: 'notPlain', path };
+  }
+  return checkPlainChildren(st, node, depth, path);
+}
+
+/**
+ * Checks a value that is not an object.
+ *
+ * @param {*} node Value.
+ * @param {string} path Location for errors.
+ * @param {number} maxString Longest string allowed.
+ * @returns {{ok: boolean, error?: string, path?: string}|null} Result, or null
+ *          when the value is an object and needs further checks.
+ */
+function checkPlainScalar(node, path, maxString) {
+  if (node === null || typeof node === 'boolean') {
     return { ok: true };
-  };
-  return visit(value, 0, '$');
+  }
+  if (typeof node === 'number') {
+    return Number.isFinite(node) ? { ok: true } : { ok: false, error: 'notFinite', path };
+  }
+  if (typeof node === 'string') {
+    return node.length <= maxString ? { ok: true } : { ok: false, error: 'stringTooLong', path };
+  }
+  if (typeof node !== 'object') {
+    return { ok: false, error: 'notPlain', path };
+  }
+  return null;
+}
+
+/**
+ * Returns true for plain objects from any realm: no class instances, dates or
+ * maps.
+ *
+ * @param {object} node Object.
+ * @returns {boolean} True when plain.
+ */
+function isPlainObject(node) {
+  const proto = Object.getPrototypeOf(node);
+  return (
+    proto === null ||
+    (Object.getPrototypeOf(proto) === null &&
+      Object.prototype.toString.call(node) === '[object Object]')
+  );
+}
+
+/**
+ * Checks the keys and children of an array or plain object.
+ *
+ * @param {object} st Shared state.
+ * @param {object|Array} node Array or plain object.
+ * @param {number} depth Nesting depth.
+ * @param {string} path Location for errors.
+ * @returns {{ok: boolean, error?: string, path?: string}} Result.
+ */
+function checkPlainChildren(st, node, depth, path) {
+  const isArray = Array.isArray(node);
+  st.seen.add(node);
+  const entries = isArray ? node.map((v, k) => [k, v]) : Object.entries(node);
+  for (const [key, child] of entries) {
+    if (!isArray && !isSafeKey(key)) {
+      return { ok: false, error: 'unsafeKey', path: `${path}.${key}` };
+    }
+    const result = checkPlainNode(st, child, depth + 1, `${path}.${key}`);
+    if (!result.ok) {
+      return result;
+    }
+  }
+  st.seen.delete(node);
+  return { ok: true };
 }
 
 /**
@@ -437,10 +542,28 @@ export function clone(value) {
 export function byteLength(text) {
   let bytes = 0;
   for (const char of String(text)) {
-    const code = char.codePointAt(0);
-    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    bytes += utf8Width(char.codePointAt(0));
   }
   return bytes;
+}
+
+/**
+ * Returns how many UTF-8 bytes a code point takes.
+ *
+ * @param {number} code Code point.
+ * @returns {number} Bytes (1 to 4).
+ */
+function utf8Width(code) {
+  if (code < 0x80) {
+    return 1;
+  }
+  if (code < 0x800) {
+    return 2;
+  }
+  if (code < 0x10000) {
+    return 3;
+  }
+  return 4;
 }
 
 /**
@@ -467,10 +590,24 @@ export function hashText(text) {
   let hash = 0x811c9dc5;
   const source = String(text);
   for (let i = 0; i < source.length; i += 1) {
-    hash ^= source.charCodeAt(i);
+    hash ^= codeUnitAt(source, i);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
   return hash.toString(16).padStart(8, '0');
+}
+
+/**
+ * Returns the UTF-16 code unit at an index. For the first half of a surrogate
+ * pair this is the high surrogate, not the whole code point, so hashes match
+ * a code-unit walk exactly.
+ *
+ * @param {string} source Text.
+ * @param {number} i Index.
+ * @returns {number} Code unit (0 to 0xffff).
+ */
+function codeUnitAt(source, i) {
+  const code = source.codePointAt(i);
+  return code > 0xffff ? 0xd800 + ((code - 0x10000) >> 10) : code;
 }
 
 /**
@@ -492,11 +629,29 @@ export function randomToken(counter) {
  * @returns {string} Slug, possibly empty.
  */
 export function slugify(name) {
-  return toText(name)
+  const dashed = toText(name)
     .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
-    .slice(0, 48);
+    .replaceAll(/[^a-z0-9]+/g, '-');
+  return trimDashes(dashed).slice(0, 48);
+}
+
+/**
+ * Removes leading and trailing dashes. A simple index walk, so it runs in
+ * linear time.
+ *
+ * @param {string} text Text.
+ * @returns {string} Text without outer dashes.
+ */
+function trimDashes(text) {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text[start] === '-') {
+    start += 1;
+  }
+  while (end > start && text[end - 1] === '-') {
+    end -= 1;
+  }
+  return text.slice(start, end);
 }
 
 /**
@@ -553,7 +708,7 @@ export function readPath(root, parts) {
     if (!isSafeKey(part) || current === null || typeof current !== 'object') {
       return { found: false };
     }
-    if (!Object.prototype.hasOwnProperty.call(current, part)) {
+    if (!Object.hasOwn(current, part)) {
       return { found: false };
     }
     current = current[part];

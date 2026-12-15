@@ -12,7 +12,7 @@ import { campaign, getObject, isGm, logLine, now, onEvent } from './host.js';
 import { resolveBindings, snapshot } from './objects.js';
 import { diag, onJob, runtime, schedule } from './runtime.js';
 import { getConfig, getLimits, getState } from './state.js';
-import { clone, isRecord, parseStrictNumber, readPath, toText, truncate } from './utils.js';
+import { clone, isRecord, own, parseStrictNumber, readPath, toText, truncate } from './utils.js';
 
 const SELF_SENSITIVE = new Set([
   'token',
@@ -57,32 +57,53 @@ export function awaitsChanged() {
 function buildTriggerIndex() {
   const index = new Map();
   for (const record of listRecords()) {
-    if (!record.enabled || !record.current) {
-      continue;
-    }
-    const def = getSnapshot(record.id);
-    for (const trigger of def?.triggers || []) {
-      if (trigger.enabled === false) {
-        continue;
-      }
-      const type =
-        trigger.type === 'event'
-          ? trigger.event
-          : trigger.type === 'signal'
-            ? 'signal'
-            : trigger.type === 'chat'
-              ? 'chat'
-              : null;
-      if (!type) {
-        continue;
-      }
-      if (!index.has(type)) {
-        index.set(type, []);
-      }
-      index.get(type).push({ defId: record.id, trigger, def });
+    if (record.enabled && record.current) {
+      indexDefinitionTriggers(index, record);
     }
   }
   return index;
+}
+
+/**
+ * Returns the event type a trigger is indexed under, or null when it is not
+ * an event, signal or chat trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @returns {string|null} Event type.
+ */
+function triggerIndexType(trigger) {
+  if (trigger.type === 'event') {
+    return trigger.event;
+  }
+  if (trigger.type === 'signal' || trigger.type === 'chat') {
+    return trigger.type;
+  }
+  return null;
+}
+
+/**
+ * Adds the enabled event, signal and chat triggers of one definition to the
+ * trigger index.
+ *
+ * @param {Map<string, object[]>} index Index (added to).
+ * @param {object} record Definition record.
+ * @returns {void}
+ */
+function indexDefinitionTriggers(index, record) {
+  const def = getSnapshot(record.id);
+  for (const trigger of def?.triggers || []) {
+    if (trigger.enabled === false) {
+      continue;
+    }
+    const type = triggerIndexType(trigger);
+    if (!type) {
+      continue;
+    }
+    if (!index.has(type)) {
+      index.set(type, []);
+    }
+    index.get(type).push({ defId: record.id, trigger, def });
+  }
 }
 
 /**
@@ -233,6 +254,36 @@ function onGraphicLifecycle(type, obj) {
 }
 
 /**
+ * Picks current and max from previous attribute values (plain or object).
+ *
+ * @param {object} [src] Previous values.
+ * @returns {{current: *, max: *}|null} Values.
+ */
+function pickAttributeValues(src) {
+  return src
+    ? { current: src.current ?? src.get?.('current'), max: src.max ?? src.get?.('max') }
+    : null;
+}
+
+/**
+ * Returns the "old" snapshot for an attribute event.
+ *
+ * @param {string} type attribute.add / change / destroy.
+ * @param {object} obj Roll20 attribute.
+ * @param {object} [prev] Previous values.
+ * @returns {{current: *, max: *}|null} Snapshot.
+ */
+function attributeOldSnap(type, obj, prev) {
+  if (type === 'attribute.change') {
+    return pickAttributeValues(prev);
+  }
+  if (type === 'attribute.destroy') {
+    return { current: obj.get('current'), max: obj.get('max') };
+  }
+  return null;
+}
+
+/**
  * Routes attribute events.
  *
  * @param {string} type attribute.add / change / destroy.
@@ -241,16 +292,9 @@ function onGraphicLifecycle(type, obj) {
  * @returns {void}
  */
 function onAttribute(type, obj, prev) {
-  const pick = (src) =>
-    src ? { current: src.current ?? src.get?.('current'), max: src.max ?? src.get?.('max') } : null;
   const newSnap =
     type === 'attribute.destroy' ? null : { current: obj.get('current'), max: obj.get('max') };
-  const oldSnap =
-    type === 'attribute.change'
-      ? pick(prev)
-      : type === 'attribute.destroy'
-        ? { current: obj.get('current'), max: obj.get('max') }
-        : null;
+  const oldSnap = attributeOldSnap(type, obj, prev);
   const changed = type === 'attribute.change' ? changedProps(oldSnap, newSnap) : [];
   if (type === 'attribute.change' && !changed.length) {
     return;
@@ -445,27 +489,49 @@ function onChat(msg) {
     msg.target !== undefined;
   for (const entry of entries) {
     const trigger = entry.trigger;
-    const channels = trigger.channels || ['general', 'emote', 'desc'];
-    if (!channels.includes(msg.type) && !(isPrivate && trigger.private)) {
-      continue;
-    }
-    if (isPrivate && !(trigger.private && getConfig().privateChatTriggers)) {
+    if (!chatTriggerListens(trigger, msg.type, isPrivate)) {
       continue;
     }
     const text = truncate(toText(msg.content), 500);
-    const lower = text.toLowerCase();
-    const m = trigger.match;
-    const hit =
-      (typeof m.equals === 'string' && lower === m.equals.toLowerCase()) ||
-      (typeof m.contains === 'string' && lower.includes(m.contains.toLowerCase())) ||
-      (typeof m.startsWith === 'string' && lower.startsWith(m.startsWith.toLowerCase()));
-    if (hit) {
+    if (chatTextMatches(trigger.match, text.toLowerCase())) {
       handleTrigger(
         entry,
         envelope({ type: 'chat', name: msg.type, value: text, actor: msg.playerid || null })
       );
     }
   }
+}
+
+/**
+ * Returns true when a chat trigger listens to a message of this type and
+ * privacy.
+ *
+ * @param {object} trigger Chat trigger.
+ * @param {string} msgType Roll20 message type.
+ * @param {boolean} isPrivate True for whispers, rolls and targeted messages.
+ * @returns {boolean} True when the trigger listens.
+ */
+function chatTriggerListens(trigger, msgType, isPrivate) {
+  const channels = trigger.channels || ['general', 'emote', 'desc'];
+  if (!channels.includes(msgType) && !(isPrivate && trigger.private)) {
+    return false;
+  }
+  return !(isPrivate && !(trigger.private && getConfig().privateChatTriggers));
+}
+
+/**
+ * Returns true when lower-cased chat text meets a chat trigger's match.
+ *
+ * @param {{equals?: string, contains?: string, startsWith?: string}} m Match.
+ * @param {string} lower Lower-cased text.
+ * @returns {boolean} True on a hit.
+ */
+function chatTextMatches(m, lower) {
+  return (
+    (typeof m.equals === 'string' && lower === m.equals.toLowerCase()) ||
+    (typeof m.contains === 'string' && lower.includes(m.contains.toLowerCase())) ||
+    (typeof m.startsWith === 'string' && lower.startsWith(m.startsWith.toLowerCase()))
+  );
 }
 
 /**
@@ -644,11 +710,44 @@ export function matchFilter(filter, event, scope = {}) {
   if (!filter) {
     return true;
   }
-  const inList = (list, value) => !Array.isArray(list) || list.includes(value);
-  if (!inList(filter.objectIds, event.objectId) || !inList(filter.pageIds, event.pageId)) {
+  return (
+    matchesIdentity(filter, event) &&
+    matchesChanges(filter, event) &&
+    matchesCrossing(filter.crossing, event) &&
+    matchesBinding(filter, event, scope) &&
+    matchesCondition(filter.condition, event, scope)
+  );
+}
+
+/**
+ * Returns true when a value is in a filter list, or the list is not set.
+ *
+ * @param {*} list Filter list.
+ * @param {*} value Value.
+ * @returns {boolean} True when allowed.
+ */
+function inFilterList(list, value) {
+  return !Array.isArray(list) || list.includes(value);
+}
+
+/**
+ * Checks the ID, name, signal, definition and adapter parts of a filter.
+ *
+ * @param {object} filter Filter.
+ * @param {object} event Event.
+ * @returns {boolean} True on a match.
+ */
+function matchesIdentity(filter, event) {
+  if (
+    !inFilterList(filter.objectIds, event.objectId) ||
+    !inFilterList(filter.pageIds, event.pageId)
+  ) {
     return false;
   }
-  if (!inList(filter.characterIds, event.characterId) || !inList(filter.names, event.name)) {
+  if (
+    !inFilterList(filter.characterIds, event.characterId) ||
+    !inFilterList(filter.names, event.name)
+  ) {
     return false;
   }
   if (filter.attribute !== undefined && event.name !== filter.attribute) {
@@ -660,9 +759,18 @@ export function matchFilter(filter, event, scope = {}) {
   if (filter.definitionId !== undefined && event.name !== filter.definitionId) {
     return false;
   }
-  if (filter.adapter !== undefined && event.adapter !== filter.adapter) {
-    return false;
-  }
+  return !(filter.adapter !== undefined && event.adapter !== filter.adapter);
+}
+
+/**
+ * Checks the changed-property, `changedTo` and `changedFrom` parts of a
+ * filter.
+ *
+ * @param {object} filter Filter.
+ * @param {object} event Event.
+ * @returns {boolean} True on a match.
+ */
+function matchesChanges(filter, event) {
   if (
     Array.isArray(filter.properties) &&
     !(event.changed || []).some((p) => filter.properties.includes(p))
@@ -679,76 +787,113 @@ export function matchFilter(filter, event, scope = {}) {
       return false;
     }
   }
-  if (filter.crossing) {
-    const { property, direction, threshold } = filter.crossing;
-    const before = parseStrictNumber(event.old?.[property]);
-    const after = parseStrictNumber(event.new?.[property]);
-    if (before === null || after === null) {
-      return false;
-    }
-    // Crossing only: staying below (or above) the threshold does not fire again.
-    const crossed =
-      direction === 'below'
-        ? before > threshold && after <= threshold
-        : before < threshold && after >= threshold;
-    if (!crossed) {
-      return false;
-    }
-  }
-  if (filter.binding !== undefined) {
-    const ids = scope.inst?.bindings?.[filter.binding] || [];
-    if (!ids.includes(event.objectId) && !ids.includes(event.characterId)) {
-      return false;
-    }
-  }
-  if (filter.condition !== undefined) {
-    const value = evaluate(filter.condition, {
-      resolve: (path) => {
-        const parts = path.split('.');
-        const root = parts.shift();
-        if (root === 'event') {
-          return readPath(event, parts);
-        }
-        if (root === 'now') {
-          return { found: true, value: now() };
-        }
-        if (root === 'param' && scope.inst) {
-          return readPath(scope.inst.params, parts);
-        }
-        if (root === 'var' && scope.branch) {
-          return readPath(scope.branch.variables, parts);
-        }
-        if (root === 'run' && scope.inst && parts[0] === 'id') {
-          return { found: true, value: scope.inst.id };
-        }
-        return { found: false };
-      },
-    });
-    if (value === MISSING || !truthy(value)) {
-      return false;
-    }
-  }
   return true;
 }
 
 /**
- * Applies a trigger's filters and rate controls, then admits a run.
+ * Checks a threshold crossing filter.
  *
- * @param {{defId: string, trigger: object, def: object}} entry Index entry.
+ * @param {{property: string, direction: string, threshold: number}} [crossing] Crossing.
  * @param {object} event Event.
- * @returns {void}
+ * @returns {boolean} True on a match (or no crossing filter).
  */
-function handleTrigger(entry, event) {
-  const { defId, trigger } = entry;
+function matchesCrossing(crossing, event) {
+  if (!crossing) {
+    return true;
+  }
+  const { property, direction, threshold } = crossing;
+  const before = parseStrictNumber(event.old?.[property]);
+  const after = parseStrictNumber(event.new?.[property]);
+  if (before === null || after === null) {
+    return false;
+  }
+  // Crossing only: staying below (or above) the threshold does not fire again.
+  return direction === 'below'
+    ? before > threshold && after <= threshold
+    : before < threshold && after >= threshold;
+}
+
+/**
+ * Checks a binding filter against the run's bound IDs.
+ *
+ * @param {object} filter Filter.
+ * @param {object} event Event.
+ * @param {{inst?: object}} scope Run scope.
+ * @returns {boolean} True on a match (or no binding filter).
+ */
+function matchesBinding(filter, event, scope) {
+  if (filter.binding === undefined) {
+    return true;
+  }
+  const ids = own(scope.inst?.bindings, filter.binding) || [];
+  return ids.includes(event.objectId) || ids.includes(event.characterId);
+}
+
+/**
+ * Checks a filter's condition expression.
+ *
+ * @param {*} condition Condition expression.
+ * @param {object} event Event.
+ * @param {{inst?: object, branch?: object}} scope Run scope.
+ * @returns {boolean} True on a match (or no condition).
+ */
+function matchesCondition(condition, event, scope) {
+  if (condition === undefined) {
+    return true;
+  }
+  const value = evaluate(condition, { resolve: (path) => resolveFilterPath(path, event, scope) });
+  return !(value === MISSING || !truthy(value));
+}
+
+/**
+ * Resolves a path in a filter condition.
+ *
+ * @param {string} path Dotted path.
+ * @param {object} event Event.
+ * @param {{inst?: object, branch?: object}} scope Run scope.
+ * @returns {{found: boolean, value?: *}} Lookup result.
+ */
+function resolveFilterPath(path, event, scope) {
+  const parts = path.split('.');
+  const root = parts.shift();
+  if (root === 'event') {
+    return readPath(event, parts);
+  }
+  if (root === 'now') {
+    return { found: true, value: now() };
+  }
+  if (root === 'param' && scope.inst) {
+    return readPath(scope.inst.params, parts);
+  }
+  if (root === 'var' && scope.branch) {
+    return readPath(scope.branch.variables, parts);
+  }
+  if (root === 'run' && scope.inst && parts[0] === 'id') {
+    return { found: true, value: scope.inst.id };
+  }
+  return { found: false };
+}
+
+/**
+ * Returns true when an enabled definition's trigger accepts an event: the
+ * source is allowed, a signal matches by name and player rights, and an
+ * event trigger's filter matches.
+ *
+ * @param {string} defId Definition ID.
+ * @param {object} trigger Trigger.
+ * @param {object} event Event.
+ * @returns {boolean} True when accepted.
+ */
+function triggerAccepts(defId, trigger, event) {
   const record = getRecord(defId);
   if (!record?.enabled) {
-    return;
+    return false;
   }
   if (!allowSource(event, defId, trigger)) {
-    return;
+    return false;
   }
   if (trigger.type === 'signal' && event.name !== trigger.name) {
-    return;
+    return false;
   }
   if (
     trigger.type === 'signal' &&
@@ -756,26 +901,44 @@ function handleTrigger(entry, event) {
     !isGm(event.actor) &&
     !trigger.players
   ) {
-    return;
+    return false;
   }
-  if (trigger.type === 'event' && !matchFilter(trigger.filter, event)) {
-    return;
-  }
-  const s = getState();
-  const coalesce = trigger.coalesce === 'objectId' && event.objectId ? `:${event.objectId}` : '';
-  const key = `${defId}/${trigger.id}${coalesce}`;
-  const ts =
-    s.triggerState[key] ||
-    (s.triggerState[key] = {
+  return !(trigger.type === 'event' && !matchFilter(trigger.filter, event));
+}
+
+/**
+ * Returns the stored state for a trigger key, creating it on first use.
+ *
+ * @param {object} s Mod state.
+ * @param {string} key Trigger state key.
+ * @returns {object} Trigger state.
+ */
+function triggerStateFor(s, key) {
+  if (!s.triggerState[key]) {
+    s.triggerState[key] = {
       cooldownUntil: 0,
       burst: null,
       debounce: null,
       suppressed: 0,
       dropped: 0,
       fired: 0,
-    });
-  const at = now();
-  // Burst cap: aggregate drops instead of logging each one.
+    };
+  }
+  return s.triggerState[key];
+}
+
+/**
+ * Counts an event against the trigger's burst cap. Drops are aggregated:
+ * only the first drop in a window raises an incident.
+ *
+ * @param {object} ts Trigger state.
+ * @param {object} trigger Trigger.
+ * @param {string} defId Definition ID.
+ * @param {string} key Trigger state key.
+ * @param {number} at Current time.
+ * @returns {boolean} True when the event is dropped.
+ */
+function burstCapped(ts, trigger, defId, key, at) {
   const burst = trigger.burst || { count: getLimits().burstPerTrigger, windowMs: 10000 };
   if (!ts.burst || at - ts.burst.start > burst.windowMs) {
     ts.burst = { start: at, count: 0 };
@@ -794,6 +957,28 @@ function handleTrigger(entry, event) {
         range: { from: ts.burst.start, to: at },
       });
     }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Applies a trigger's filters and rate controls, then admits a run.
+ *
+ * @param {{defId: string, trigger: object, def: object}} entry Index entry.
+ * @param {object} event Event.
+ * @returns {void}
+ */
+function handleTrigger(entry, event) {
+  const { defId, trigger } = entry;
+  if (!triggerAccepts(defId, trigger, event)) {
+    return;
+  }
+  const coalesce = trigger.coalesce === 'objectId' && event.objectId ? `:${event.objectId}` : '';
+  const key = `${defId}/${trigger.id}${coalesce}`;
+  const ts = triggerStateFor(getState(), key);
+  const at = now();
+  if (burstCapped(ts, trigger, defId, key, at)) {
     return;
   }
   if (trigger.debounceMs) {

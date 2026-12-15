@@ -4,12 +4,16 @@ A Roll20 Mod that runs automation you describe as data instead of JavaScript: cy
 
 Tasks survive API restarts. Work missed while the sandbox was off is reported and handled the way you choose. Everything runs on one timer, so an idle game costs nothing.
 
-Version 1.0.0 works in Jumpgate and Legacy games and needs no other Mods.
+Version 1.1.0 works in Jumpgate and Legacy games and needs no other Mods.
+
+## How-To Video
+
+Watch [TaskAutomation: how-to](https://youtu.be/r7tlp_5gpHc) on YouTube (about five minutes): getting started, templates, the dashboard and writing your own task.
 
 ## Installation
 
 1. Upload `TaskAutomation.js` to the game's API Scripts (or install it from the One-Click library when it is listed).
-2. Save. On startup the Mod creates two GM-only handouts in the Journal:
+2. Save. On startup the Mod creates two GM-only handouts in the Journal, each with the TaskAutomation icon:
    - **TaskAutomation - Dashboard**: what is running, waiting, paused, missed or needs a decision, with buttons.
    - **TaskAutomation - Help**: commands, step types, triggers and the missed-work policies.
 
@@ -146,7 +150,7 @@ Roll20 stops the API sandbox from time to time, and nothing runs while it is off
 - never repeats an action that may already have happened (a chat message, an attribute adjustment, a side change it cannot confirm): the run goes to **review** and you decide;
 - records that events while it was off could not be seen. It never invents them.
 
-It then whispers one summary. [docs/OPERATIONS.md](docs/OPERATIONS.md) explains every decision on the dashboard.
+When anything was recovered or missed it then whispers one summary, even with `showReadyMessage` off; an uneventful restart stays quiet unless that setting is on. [docs/OPERATIONS.md](docs/OPERATIONS.md) explains every decision on the dashboard.
 
 ## Players
 
@@ -154,16 +158,17 @@ Tasks are GM-only. A GM can share a task with listed players (`"access": {"mode"
 
 ## Settings
 
-| Setting               | Values                | Default | Meaning                                                              |
-| --------------------- | --------------------- | ------- | -------------------------------------------------------------------- |
-| `dashboardRows`       | 10, 25, 50            | 25      | Rows per dashboard page.                                             |
-| `playerView`          | on, off               | off     | Create the TaskAutomation - Player View handout.                     |
-| `diagnostics`         | on, off               | off     | Scheduler and recovery details in the API console.                   |
-| `graceMs`             | duration              | 250ms   | Lateness that counts as on time.                                     |
-| `lateWindowMs`        | duration              | 5m      | Beyond this, the overdue policy decides.                             |
-| `checkpointMs`        | duration ≥ 1m, or off | off     | Note "still running" regularly, to estimate outages more closely.    |
-| `privateChatTriggers` | on, off               | off     | Let chat triggers marked `private` see whispers.                     |
-| `roundAnchor`         | text                  | Round   | A custom turn order entry starting with this text marks a new round. |
+| Setting               | Values                | Default | Meaning                                                                                                                                                               |
+| --------------------- | --------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dashboardRows`       | 10, 25, 50            | 25      | Rows per dashboard page.                                                                                                                                              |
+| `playerView`          | on, off               | off     | Create the TaskAutomation - Player View handout.                                                                                                                      |
+| `diagnostics`         | on, off               | off     | Scheduler and recovery details in the API console.                                                                                                                    |
+| `graceMs`             | duration              | 250ms   | Lateness that counts as on time.                                                                                                                                      |
+| `lateWindowMs`        | duration              | 5m      | Beyond this, the overdue policy decides.                                                                                                                              |
+| `checkpointMs`        | duration ≥ 1m, or off | off     | Note "still running" regularly, to estimate outages more closely.                                                                                                     |
+| `privateChatTriggers` | on, off               | off     | Let chat triggers marked `private` see whispers.                                                                                                                      |
+| `roundAnchor`         | text                  | Round   | A custom turn order entry starting with this text marks a new round.                                                                                                  |
+| `showReadyMessage`    | on, off               | off     | Whisper the GM a ready card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. On the Mod page: **Show the ready message at load**. |
 
 ## Limitations
 

@@ -83,6 +83,20 @@ test('a burst of 1,000 due jobs drains in bounded slices', async () => {
   assert.equal(sched.stats().yields, 39);
 });
 
+test('the handouts show the icon once, as their avatar, not in their notes', async () => {
+  const api = createSandbox();
+  await api.ready();
+  api.command('!taskautomation dashboard open');
+  const handouts = api.sandbox
+    .findObjs({ _type: 'handout' })
+    .filter((h) => h.get('name').startsWith('TaskAutomation - '));
+  assert.ok(handouts.length >= 2);
+  for (const handout of handouts) {
+    assert.match(handout.get('avatar'), /0JoCwHkveKNlTBifkhPxeA/, handout.get('name'));
+    assert.doesNotMatch(String(handout.attrs.notes || ''), /<img/, handout.get('name'));
+  }
+});
+
 test('the handouts get the TaskAutomation journal icon, also handouts made before', async () => {
   const icon = 'https://files.d20.io/images/506991625/0JoCwHkveKNlTBifkhPxeA/thumb.webp';
   const api = createSandbox();

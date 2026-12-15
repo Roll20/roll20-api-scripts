@@ -230,28 +230,32 @@ async function translateSingle(text, targetLocale, cache, config, attempt = 0) {
   }
 }
 
+/** Placeholder for a text still being translated; finalizeValue() swaps it for the text. */
+class DeferredTranslation {
+  /** @param {string} text English text, kept until the translation arrives. */
+  constructor(text) {
+    this.value = text;
+  }
+}
+
 /**
  * Creates a mutable translation placeholder that is finalized later.
  *
  * @param {string} sourceValue English source value that needs translation.
  * @param {string} path Key path of the value, for dry runs.
  * @param {Array<{ set: (value: string) => void, text: string, path: string }>} translationTasks Task list used to backfill translated values.
- * @returns {{ readonly value: string }} Deferred wrapper whose `value` is set after translation tasks complete.
+ * @returns {DeferredTranslation} Placeholder whose `value` is set after translation tasks complete.
  */
 function createDeferredTranslation(sourceValue, path, translationTasks) {
-  let translatedValue = sourceValue;
+  const deferred = new DeferredTranslation(sourceValue);
   translationTasks.push({
     text: sourceValue,
     path,
     set: (value) => {
-      translatedValue = value;
+      deferred.value = value;
     },
   });
-  return {
-    get value() {
-      return translatedValue;
-    },
-  };
+  return deferred;
 }
 
 /**
@@ -487,11 +491,12 @@ function finalizeValue(value) {
     return value.map((entry) => finalizeValue(entry));
   }
 
-  if (value && typeof value === 'object') {
-    if ('value' in value && Object.keys(value).length === 1) {
-      return value.value;
-    }
+  // Only placeholders are unwrapped: a group such as { value: 'V' } stays a group.
+  if (value instanceof DeferredTranslation) {
+    return value.value;
+  }
 
+  if (value && typeof value === 'object') {
     const finalized = {};
     for (const [key, entryValue] of Object.entries(value)) {
       finalized[key] = finalizeValue(entryValue);
@@ -545,8 +550,9 @@ async function processLocale(localeCode, source, localeData, cache, config, poli
   const prunedNote = stats.pruned > 0 ? `, pruned ${stats.pruned}` : '';
   if (dryRun) {
     const paths = translationTasks.map((task) => task.path).join(', ');
+    const pathsNote = paths ? ` (${paths})` : '';
     console.info(
-      `[sync-locales] ${localeCode}: would translate ${stats.translated}${prunedNote}${paths ? ` (${paths})` : ''}`
+      `[sync-locales] ${localeCode}: would translate ${stats.translated}${prunedNote}${pathsNote}`
     );
     return;
   }
@@ -700,7 +706,7 @@ function flagValue(args, name) {
 }
 
 /** Flags that take a value, so their value is not mistaken for a positional locale. */
-const VALUE_FLAGS = ['--locale', '--keys', '--concurrency'];
+const VALUE_FLAGS = new Set(['--locale', '--keys', '--concurrency']);
 
 /**
  * Parses the CLI locale filter.
@@ -712,7 +718,7 @@ const VALUE_FLAGS = ['--locale', '--keys', '--concurrency'];
 function parseLocaleFilter(args) {
   const localeFlag = flagValue(args, 'locale');
   const positional = args.find(
-    (arg, index) => !arg.startsWith('-') && !VALUE_FLAGS.includes(args[index - 1])
+    (arg, index) => !arg.startsWith('-') && !VALUE_FLAGS.has(args[index - 1])
   );
 
   if (args.includes('--locale') && !localeFlag) {
@@ -852,10 +858,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(process.exitCode || 1);
   }
   if (estimate.strings === 0) {
+    // Still run: texts English has lost are dropped from the translations.
     console.info('[sync-locales] Nothing to translate.');
-    process.exit(0);
-  }
-  if (!dryRun) {
+  } else if (!dryRun) {
     const shouldProceed = await confirmProceed(
       args,
       `[sync-locales] ${estimate.strings} strings to translate in ${estimate.locales} locales, ${concurrency} at a time: about ${estimate.minutes} minute(s), longer if Google asks us to slow down.`

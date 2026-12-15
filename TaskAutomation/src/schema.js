@@ -19,9 +19,12 @@ import {
 } from './catalogue.js';
 import { templatePaths, validateExpression } from './expressions.js';
 import { parseClockTime, parseWeekdays } from './recurrence.js';
-import { isRecord, parseDuration, parseIsoInstant, parseUtcOffset } from './utils.js';
+import { isRecord, own, parseDuration, parseIsoInstant, parseUtcOffset } from './utils.js';
 
-export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
+// IDs become object keys, so the names built into every JavaScript object are
+// refused. No ID can start with `_`, so `__proto__` needs no mention.
+export const ID_PATTERN =
+  /^(?!(?:constructor|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|to(?:Locale)?String|valueOf)$)[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
 
 const TOP_FIELDS = [
   'schemaVersion',
@@ -61,6 +64,11 @@ const FILTER_FIELDS = [
   'condition',
   'adapter',
 ];
+const FILTER_PROPERTIES = new Set([...TOKEN_READ_PROPERTIES, 'current', 'max']);
+const TRIGGER_COMMON = ['id', 'type', 'enabled', 'bind', 'description'];
+const TRIGGER_TIME = ['start', 'end', 'maxCount', 'overdue'];
+const TRIGGER_RATE = ['cooldownMs', 'debounceMs', 'leading', 'burst', 'coalesce', 'selfTrigger'];
+const MERGE_REDUCERS = new Set(['sum', 'min', 'max', 'first', 'last', 'count', 'all', 'any']);
 
 /**
  * Creates an error collector.
@@ -161,42 +169,72 @@ function validateParameters(params, out) {
  */
 export function checkParamValue(spec, value) {
   switch (spec.type) {
-    case 'number': {
-      const n = typeof value === 'number' ? value : Number.NaN;
-      if (!Number.isFinite(n)) {
-        return { ok: false, error: 'notNumber' };
-      }
-      if ((spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max)) {
-        return {
-          ok: false,
-          error: 'outOfRange',
-          vars: { min: spec.min ?? '−∞', max: spec.max ?? '∞' },
-        };
-      }
-      return { ok: true, value: n };
-    }
+    case 'number':
+      return checkNumberParam(spec, value);
     case 'boolean':
       return typeof value === 'boolean' ? { ok: true, value } : { ok: false, error: 'notBoolean' };
     case 'id':
-      return typeof value === 'string' && /^-?[A-Za-z0-9_-]{1,64}$/.test(value)
-        ? { ok: true, value }
-        : { ok: false, error: 'badId', vars: { id: String(value) } };
-    case 'string': {
-      if (typeof value !== 'string') {
-        return { ok: false, error: 'notString' };
-      }
-      const max = spec.maxLength ?? 200;
-      if (value.length > max) {
-        return { ok: false, error: 'stringTooLong', vars: { max } };
-      }
-      if (Array.isArray(spec.enum) && !spec.enum.includes(value)) {
-        return { ok: false, error: 'badEnum', vars: { values: spec.enum.join(', ') } };
-      }
-      return { ok: true, value };
-    }
+      return checkIdParam(value);
+    case 'string':
+      return checkStringParam(spec, value);
     default:
       return { ok: false, error: 'badEnum', vars: { values: PARAM_TYPES.join(', ') } };
   }
+}
+
+/**
+ * Checks a value against a number parameter declaration.
+ *
+ * @param {object} spec Parameter declaration.
+ * @param {*} value Value.
+ * @returns {{ok: boolean, value?: *, error?: string, vars?: object}} Result.
+ */
+function checkNumberParam(spec, value) {
+  const n = typeof value === 'number' ? value : Number.NaN;
+  if (!Number.isFinite(n)) {
+    return { ok: false, error: 'notNumber' };
+  }
+  if ((spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max)) {
+    return {
+      ok: false,
+      error: 'outOfRange',
+      vars: { min: spec.min ?? '−∞', max: spec.max ?? '∞' },
+    };
+  }
+  return { ok: true, value: n };
+}
+
+/**
+ * Checks a value against an ID parameter declaration.
+ *
+ * @param {*} value Value.
+ * @returns {{ok: boolean, value?: *, error?: string, vars?: object}} Result.
+ */
+function checkIdParam(value) {
+  return typeof value === 'string' && /^-?[A-Za-z0-9_-]{1,64}$/.test(value)
+    ? { ok: true, value }
+    : { ok: false, error: 'badId', vars: { id: String(value) } };
+}
+
+/**
+ * Checks a value against a string parameter declaration.
+ *
+ * @param {object} spec Parameter declaration.
+ * @param {*} value Value.
+ * @returns {{ok: boolean, value?: *, error?: string, vars?: object}} Result.
+ */
+function checkStringParam(spec, value) {
+  if (typeof value !== 'string') {
+    return { ok: false, error: 'notString' };
+  }
+  const max = spec.maxLength ?? 200;
+  if (value.length > max) {
+    return { ok: false, error: 'stringTooLong', vars: { max } };
+  }
+  if (Array.isArray(spec.enum) && !spec.enum.includes(value)) {
+    return { ok: false, error: 'badEnum', vars: { values: spec.enum.join(', ') } };
+  }
+  return { ok: true, value };
 }
 
 /**
@@ -217,65 +255,105 @@ function validateBindings(bindings, params, out, limits) {
     return;
   }
   for (const [name, spec] of Object.entries(bindings)) {
-    const at = `bindings.${name}`;
-    if (!ID_PATTERN.test(name)) {
-      out.add(at, 'badId', { id: name });
-    }
-    if (!isRecord(spec)) {
-      out.add(at, 'notObject');
-      continue;
-    }
-    checkKeys(
-      spec,
-      ['from', 'objectType', 'ids', 'max', 'min', 'param', 'query', 'alternate', 'description'],
-      at,
-      out
-    );
-    if (!['selected', 'ids', 'event', 'query', 'param', 'none'].includes(spec.from)) {
-      out.add(`${at}.from`, 'badEnum', { values: 'selected, ids, event, query, param, none' });
-    }
-    if (!OBJECT_TYPES.includes(spec.objectType)) {
-      out.add(`${at}.objectType`, 'badEnum', { values: OBJECT_TYPES.join(', ') });
-    }
-    if (
-      spec.max !== undefined &&
-      (!Number.isInteger(spec.max) || spec.max < 1 || spec.max > limits.targetsPerChunk * 5)
-    ) {
-      out.add(`${at}.max`, 'outOfRange', { min: 1, max: limits.targetsPerChunk * 5 });
-    }
-    if (
-      spec.from === 'ids' &&
-      (!Array.isArray(spec.ids) || spec.ids.some((id) => typeof id !== 'string'))
-    ) {
-      out.add(`${at}.ids`, 'notIdList');
-    }
-    if (spec.from === 'param' && !(isRecord(params) && params[spec.param])) {
-      out.add(`${at}.param`, 'unknownParam', { name: String(spec.param) });
-    }
-    if (spec.from === 'query') {
-      if (!isRecord(spec.query)) {
-        out.add(`${at}.query`, 'notObject');
-      } else {
-        checkKeys(
-          spec.query,
-          ['name', 'pageId', 'represents', 'layer', 'max', 'evaluate', 'marker'],
-          `${at}.query`,
-          out
-        );
-        const max = spec.query.max;
-        if (!Number.isInteger(max) || max < 1 || max > limits.queryResults) {
-          out.add(`${at}.query.max`, 'outOfRange', { min: 1, max: limits.queryResults });
-        }
-        if (spec.query.evaluate !== undefined && !['start', 'step'].includes(spec.query.evaluate)) {
-          out.add(`${at}.query.evaluate`, 'badEnum', { values: 'start, step' });
-        }
-      }
-    }
-    if (spec.alternate !== undefined) {
-      if (!isRecord(spec.alternate) || !['ids', 'event', 'none'].includes(spec.alternate.from)) {
-        out.add(`${at}.alternate`, 'badEnum', { values: 'ids, event, none' });
-      }
-    }
+    validateBinding(name, spec, params, out, limits);
+  }
+}
+
+/**
+ * Validates one binding declaration.
+ *
+ * @param {string} name Binding name.
+ * @param {*} spec Binding declaration.
+ * @param {object} params Parameters.
+ * @param {object} out Collector.
+ * @param {object} limits Limits.
+ * @returns {void}
+ */
+function validateBinding(name, spec, params, out, limits) {
+  const at = `bindings.${name}`;
+  if (!ID_PATTERN.test(name)) {
+    out.add(at, 'badId', { id: name });
+  }
+  if (!isRecord(spec)) {
+    out.add(at, 'notObject');
+    return;
+  }
+  checkKeys(
+    spec,
+    ['from', 'objectType', 'ids', 'max', 'min', 'param', 'query', 'alternate', 'description'],
+    at,
+    out
+  );
+  if (!['selected', 'ids', 'event', 'query', 'param', 'none'].includes(spec.from)) {
+    out.add(`${at}.from`, 'badEnum', { values: 'selected, ids, event, query, param, none' });
+  }
+  if (!OBJECT_TYPES.includes(spec.objectType)) {
+    out.add(`${at}.objectType`, 'badEnum', { values: OBJECT_TYPES.join(', ') });
+  }
+  if (
+    spec.max !== undefined &&
+    (!Number.isInteger(spec.max) || spec.max < 1 || spec.max > limits.targetsPerChunk * 5)
+  ) {
+    out.add(`${at}.max`, 'outOfRange', { min: 1, max: limits.targetsPerChunk * 5 });
+  }
+  checkBindingSource(spec, at, params, out, limits);
+  if (
+    spec.alternate !== undefined &&
+    (!isRecord(spec.alternate) || !['ids', 'event', 'none'].includes(spec.alternate.from))
+  ) {
+    out.add(`${at}.alternate`, 'badEnum', { values: 'ids, event, none' });
+  }
+  if (!isOptionalList(spec.alternate?.ids)) {
+    out.add(`${at}.alternate.ids`, 'notIdList');
+  }
+}
+
+/**
+ * Checks the source-specific fields of a binding (`ids`, `param` or `query`).
+ *
+ * @param {object} spec Binding declaration.
+ * @param {string} at Location.
+ * @param {object} params Parameters.
+ * @param {object} out Collector.
+ * @param {object} limits Limits.
+ * @returns {void}
+ */
+function checkBindingSource(spec, at, params, out, limits) {
+  if (
+    spec.from === 'ids' &&
+    (!Array.isArray(spec.ids) || spec.ids.some((id) => typeof id !== 'string'))
+  ) {
+    out.add(`${at}.ids`, 'notIdList');
+  }
+  if (spec.from === 'param' && !(isRecord(params) && own(params, spec.param))) {
+    out.add(`${at}.param`, 'unknownParam', { name: String(spec.param) });
+  }
+  if (spec.from === 'query') {
+    validateBindingQuery(spec.query, `${at}.query`, out, limits);
+  }
+}
+
+/**
+ * Validates the query of a query binding.
+ *
+ * @param {*} query Query.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @param {object} limits Limits.
+ * @returns {void}
+ */
+function validateBindingQuery(query, at, out, limits) {
+  if (!isRecord(query)) {
+    out.add(at, 'notObject');
+    return;
+  }
+  checkKeys(query, ['name', 'pageId', 'represents', 'layer', 'max', 'evaluate', 'marker'], at, out);
+  const max = query.max;
+  if (!Number.isInteger(max) || max < 1 || max > limits.queryResults) {
+    out.add(`${at}.max`, 'outOfRange', { min: 1, max: limits.queryResults });
+  }
+  if (query.evaluate !== undefined && !['start', 'step'].includes(query.evaluate)) {
+    out.add(`${at}.evaluate`, 'badEnum', { values: 'start, step' });
   }
 }
 
@@ -325,23 +403,29 @@ function validateAccess(access, out) {
     out.add('access.players', 'notIdList');
   }
   if (access.capabilities !== undefined) {
-    if (!isRecord(access.capabilities)) {
-      out.add('access.capabilities', 'notObject');
-    } else {
-      checkKeys(
-        access.capabilities,
-        ['actions', 'maxTargets', 'signals'],
-        'access.capabilities',
-        out
-      );
-      const actions = access.capabilities.actions;
-      if (
-        actions !== undefined &&
-        (!Array.isArray(actions) || actions.some((a) => !STEP_SPECS[a]))
-      ) {
-        out.add('access.capabilities.actions', 'unknownAction');
-      }
-    }
+    validateCapabilities(access.capabilities, out);
+  }
+}
+
+/**
+ * Validates the player capabilities of an access policy.
+ *
+ * @param {*} capabilities Capabilities.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function validateCapabilities(capabilities, out) {
+  if (!isRecord(capabilities)) {
+    out.add('access.capabilities', 'notObject');
+    return;
+  }
+  checkKeys(capabilities, ['actions', 'maxTargets', 'signals'], 'access.capabilities', out);
+  const actions = capabilities.actions;
+  if (
+    actions !== undefined &&
+    (!Array.isArray(actions) || actions.some((a) => !own(STEP_SPECS, a)))
+  ) {
+    out.add('access.capabilities.actions', 'unknownAction');
   }
 }
 
@@ -393,11 +477,7 @@ function validatePolicy(policy, out) {
   if (policy.restart !== undefined && !['reconcile', 'review', 'fail'].includes(policy.restart)) {
     out.add('policy.restart', 'badEnum', { values: 'reconcile, review, fail' });
   }
-  for (const key of ['maxConcurrent', 'maxQueue']) {
-    if (policy[key] !== undefined && (!Number.isInteger(policy[key]) || policy[key] < 1)) {
-      out.add(`policy.${key}`, 'outOfRange', { min: 1, max: '∞' });
-    }
-  }
+  checkPolicyCounts(policy, out);
   if (policy.retry !== undefined) {
     validateRetry(policy.retry, 'policy.retry', out);
   }
@@ -405,12 +485,38 @@ function validatePolicy(policy, out) {
     validateOverdue(policy.overdue, 'policy.overdue', out);
   }
   if (policy.recursion !== undefined) {
-    if (!isRecord(policy.recursion)) {
-      out.add('policy.recursion', 'notObject');
-    } else {
-      checkKeys(policy.recursion, ['allow', 'maxDepth'], 'policy.recursion', out);
+    validateRecursion(policy.recursion, out);
+  }
+}
+
+/**
+ * Checks the queue size limits of a run policy.
+ *
+ * @param {object} policy Policy.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkPolicyCounts(policy, out) {
+  for (const key of ['maxConcurrent', 'maxQueue']) {
+    if (policy[key] !== undefined && (!Number.isInteger(policy[key]) || policy[key] < 1)) {
+      out.add(`policy.${key}`, 'outOfRange', { min: 1, max: '∞' });
     }
   }
+}
+
+/**
+ * Validates the recursion part of a run policy.
+ *
+ * @param {*} recursion Recursion policy.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function validateRecursion(recursion, out) {
+  if (!isRecord(recursion)) {
+    out.add('policy.recursion', 'notObject');
+    return;
+  }
+  checkKeys(recursion, ['allow', 'maxDepth'], 'policy.recursion', out);
 }
 
 /**
@@ -482,32 +588,10 @@ function validateFilter(filter, at, roots, out, limits) {
     return;
   }
   checkKeys(filter, FILTER_FIELDS, at, out);
-  for (const key of ['objectIds', 'pageIds', 'characterIds', 'names', 'properties']) {
-    if (
-      filter[key] !== undefined &&
-      (!Array.isArray(filter[key]) || filter[key].some((v) => typeof v !== 'string'))
-    ) {
-      out.add(`${at}.${key}`, 'notIdList');
-    }
-  }
-  if (Array.isArray(filter.properties)) {
-    const allowed = [...TOKEN_READ_PROPERTIES, 'current', 'max'];
-    for (const prop of filter.properties) {
-      if (!allowed.includes(prop)) {
-        out.add(`${at}.properties`, 'badProperty', { property: prop });
-      }
-    }
-  }
+  checkFilterLists(filter, at, out);
+  checkFilterProperties(filter, at, out);
   if (filter.crossing !== undefined) {
-    const c = filter.crossing;
-    if (
-      !isRecord(c) ||
-      typeof c.property !== 'string' ||
-      !['below', 'above'].includes(c.direction) ||
-      !Number.isFinite(c.threshold)
-    ) {
-      out.add(`${at}.crossing`, 'badCrossing');
-    }
+    checkFilterCrossing(filter.crossing, at, out);
   }
   for (const key of ['changedTo', 'changedFrom']) {
     if (filter[key] !== undefined && !isRecord(filter[key])) {
@@ -522,6 +606,63 @@ function validateFilter(filter, at, roots, out, limits) {
     })) {
       out.add(e.path, e.code, e.vars);
     }
+  }
+}
+
+/**
+ * Checks that the listed filter fields are arrays of strings.
+ *
+ * @param {object} filter Filter.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkFilterLists(filter, at, out) {
+  for (const key of ['objectIds', 'pageIds', 'characterIds', 'names', 'properties']) {
+    if (
+      filter[key] !== undefined &&
+      (!Array.isArray(filter[key]) || filter[key].some((v) => typeof v !== 'string'))
+    ) {
+      out.add(`${at}.${key}`, 'notIdList');
+    }
+  }
+}
+
+/**
+ * Checks that filter properties are readable token properties or bar parts.
+ *
+ * @param {object} filter Filter.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkFilterProperties(filter, at, out) {
+  if (!Array.isArray(filter.properties)) {
+    return;
+  }
+  for (const prop of filter.properties) {
+    if (!FILTER_PROPERTIES.has(prop)) {
+      out.add(`${at}.properties`, 'badProperty', { property: prop });
+    }
+  }
+}
+
+/**
+ * Checks the threshold-crossing part of a filter.
+ *
+ * @param {*} c Crossing.
+ * @param {string} at Location of the filter.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkFilterCrossing(c, at, out) {
+  if (
+    !isRecord(c) ||
+    typeof c.property !== 'string' ||
+    !['below', 'above'].includes(c.direction) ||
+    !Number.isFinite(c.threshold)
+  ) {
+    out.add(`${at}.crossing`, 'badCrossing');
   }
 }
 
@@ -542,116 +683,223 @@ function validateTriggers(triggers, out, limits) {
     return;
   }
   const ids = new Set();
-  triggers.forEach((trigger, i) => {
-    const at = `triggers.${isRecord(trigger) && trigger.id ? trigger.id : i}`;
-    if (!isRecord(trigger)) {
-      out.add(at, 'notObject');
-      return;
+  triggers.forEach((trigger, i) => validateTrigger(trigger, i, ids, out, limits));
+}
+
+/**
+ * Validates one trigger.
+ *
+ * @param {*} trigger Trigger.
+ * @param {number} i Index in the trigger list.
+ * @param {Set<string>} ids Trigger IDs seen so far.
+ * @param {object} out Collector.
+ * @param {object} limits Limits.
+ * @returns {void}
+ */
+function validateTrigger(trigger, i, ids, out, limits) {
+  const at = `triggers.${isRecord(trigger) && trigger.id ? trigger.id : i}`;
+  if (!isRecord(trigger)) {
+    out.add(at, 'notObject');
+    return;
+  }
+  if (!ID_PATTERN.test(String(trigger.id ?? ''))) {
+    out.add(`${at}.id`, 'badId', { id: String(trigger.id) });
+  } else if (ids.has(trigger.id)) {
+    out.add(`${at}.id`, 'duplicateId', { id: trigger.id });
+  }
+  ids.add(trigger.id);
+  if (!TRIGGER_TYPES.includes(trigger.type)) {
+    out.add(`${at}.type`, 'badEnum', { values: TRIGGER_TYPES.join(', ') });
+    return;
+  }
+  if (Object.hasOwn(TRIGGER_RULES, trigger.type)) {
+    TRIGGER_RULES[trigger.type](trigger, at, out, limits);
+  }
+  if (TIME_TRIGGER_TYPES.has(trigger.type)) {
+    checkTriggerWindow(trigger, at, out);
+  }
+  checkTriggerRate(trigger, at, out);
+  if (trigger.bind !== undefined && !isRecord(trigger.bind)) {
+    out.add(`${at}.bind`, 'notObject');
+  }
+}
+
+/**
+ * Checks a manual trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkManualTrigger(trigger, at, out) {
+  checkKeys(trigger, TRIGGER_COMMON, at, out);
+}
+
+/**
+ * Checks a one-off `at` trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkAtTrigger(trigger, at, out) {
+  checkKeys(trigger, [...TRIGGER_COMMON, 'at', 'overdue'], at, out);
+  if (parseIsoInstant(trigger.at) === null) {
+    out.add(`${at}.at`, 'badInstant');
+  }
+}
+
+/**
+ * Checks an interval trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @param {object} limits Limits.
+ * @returns {void}
+ */
+function checkIntervalTrigger(trigger, at, out, limits) {
+  checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_TIME, 'every', 'anchor', 'mode'], at, out);
+  const every = durationValue(trigger.every);
+  if (every === null || every < limits.minIntervalMs) {
+    out.add(`${at}.every`, 'intervalTooShort', { min: limits.minIntervalMs });
+  }
+  if (trigger.anchor !== undefined && parseIsoInstant(trigger.anchor) === null) {
+    out.add(`${at}.anchor`, 'badInstant');
+  }
+  if (trigger.mode !== undefined && !['fixedRate', 'fixedDelay'].includes(trigger.mode)) {
+    out.add(`${at}.mode`, 'badEnum', { values: 'fixedRate, fixedDelay' });
+  }
+}
+
+/**
+ * Checks a daily or weekly trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkClockTrigger(trigger, at, out) {
+  checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_TIME, 'time', 'offset', 'days'], at, out);
+  if (parseClockTime(trigger.time) === null) {
+    out.add(`${at}.time`, 'badClock');
+  }
+  if (parseUtcOffset(trigger.offset) === null) {
+    out.add(`${at}.offset`, 'badOffset');
+  }
+  if (trigger.type === 'weekly' && !parseWeekdays(trigger.days)) {
+    out.add(`${at}.days`, 'badDays');
+  }
+}
+
+/**
+ * Checks a game event trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @param {object} limits Limits.
+ * @returns {void}
+ */
+function checkEventTrigger(trigger, at, out, limits) {
+  checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_RATE, 'event', 'filter', 'reconcile'], at, out);
+  if (!EVENT_TYPES.includes(trigger.event)) {
+    out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
+  }
+  validateFilter(trigger.filter, `${at}.filter`, EVENT_ROOTS, out, limits);
+}
+
+/**
+ * Checks a signal trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkSignalTrigger(trigger, at, out) {
+  checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_RATE, 'name', 'players'], at, out);
+  if (!ID_PATTERN.test(String(trigger.name ?? ''))) {
+    out.add(`${at}.name`, 'badId', { id: String(trigger.name) });
+  }
+}
+
+/**
+ * Checks a chat trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkChatTrigger(trigger, at, out) {
+  checkKeys(trigger, [...TRIGGER_COMMON, ...TRIGGER_RATE, 'match', 'channels', 'private'], at, out);
+  if (
+    !isRecord(trigger.match) ||
+    !['equals', 'contains', 'startsWith'].some((k) => typeof trigger.match[k] === 'string')
+  ) {
+    out.add(`${at}.match`, 'badMatch');
+  }
+}
+
+/** Type-specific trigger checks, keyed by trigger type. */
+const TRIGGER_RULES = {
+  manual: checkManualTrigger,
+  at: checkAtTrigger,
+  interval: checkIntervalTrigger,
+  daily: checkClockTrigger,
+  weekly: checkClockTrigger,
+  event: checkEventTrigger,
+  signal: checkSignalTrigger,
+  chat: checkChatTrigger,
+};
+
+/**
+ * Checks the start, end and overdue fields of a time trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkTriggerWindow(trigger, at, out) {
+  for (const key of ['start', 'end']) {
+    if (trigger[key] !== undefined && parseIsoInstant(trigger[key]) === null) {
+      out.add(`${at}.${key}`, 'badInstant');
     }
-    if (!ID_PATTERN.test(String(trigger.id ?? ''))) {
-      out.add(`${at}.id`, 'badId', { id: String(trigger.id) });
-    } else if (ids.has(trigger.id)) {
-      out.add(`${at}.id`, 'duplicateId', { id: trigger.id });
+  }
+  if (trigger.overdue !== undefined) {
+    validateOverdue(trigger.overdue, `${at}.overdue`, out);
+  }
+}
+
+/**
+ * Checks the rate-limiting fields of a trigger.
+ *
+ * @param {object} trigger Trigger.
+ * @param {string} at Location.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkTriggerRate(trigger, at, out) {
+  for (const key of ['cooldownMs', 'debounceMs']) {
+    if (trigger[key] !== undefined && (!Number.isFinite(trigger[key]) || trigger[key] < 0)) {
+      out.add(`${at}.${key}`, 'outOfRange', { min: 0, max: '∞' });
     }
-    ids.add(trigger.id);
-    if (!TRIGGER_TYPES.includes(trigger.type)) {
-      out.add(`${at}.type`, 'badEnum', { values: TRIGGER_TYPES.join(', ') });
-      return;
-    }
-    const common = ['id', 'type', 'enabled', 'bind', 'description'];
-    const time = ['start', 'end', 'maxCount', 'overdue'];
-    const rate = ['cooldownMs', 'debounceMs', 'leading', 'burst', 'coalesce', 'selfTrigger'];
-    switch (trigger.type) {
-      case 'manual':
-        checkKeys(trigger, common, at, out);
-        break;
-      case 'at':
-        checkKeys(trigger, [...common, 'at', 'overdue'], at, out);
-        if (parseIsoInstant(trigger.at) === null) {
-          out.add(`${at}.at`, 'badInstant');
-        }
-        break;
-      case 'interval': {
-        checkKeys(trigger, [...common, ...time, 'every', 'anchor', 'mode'], at, out);
-        const every = durationValue(trigger.every);
-        if (every === null || every < limits.minIntervalMs) {
-          out.add(`${at}.every`, 'intervalTooShort', { min: limits.minIntervalMs });
-        }
-        if (trigger.anchor !== undefined && parseIsoInstant(trigger.anchor) === null) {
-          out.add(`${at}.anchor`, 'badInstant');
-        }
-        if (trigger.mode !== undefined && !['fixedRate', 'fixedDelay'].includes(trigger.mode)) {
-          out.add(`${at}.mode`, 'badEnum', { values: 'fixedRate, fixedDelay' });
-        }
-        break;
-      }
-      case 'daily':
-      case 'weekly':
-        checkKeys(trigger, [...common, ...time, 'time', 'offset', 'days'], at, out);
-        if (parseClockTime(trigger.time) === null) {
-          out.add(`${at}.time`, 'badClock');
-        }
-        if (parseUtcOffset(trigger.offset) === null) {
-          out.add(`${at}.offset`, 'badOffset');
-        }
-        if (trigger.type === 'weekly' && !parseWeekdays(trigger.days)) {
-          out.add(`${at}.days`, 'badDays');
-        }
-        break;
-      case 'event':
-        checkKeys(trigger, [...common, ...rate, 'event', 'filter', 'reconcile'], at, out);
-        if (!EVENT_TYPES.includes(trigger.event)) {
-          out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
-        }
-        validateFilter(trigger.filter, `${at}.filter`, EVENT_ROOTS, out, limits);
-        break;
-      case 'signal':
-        checkKeys(trigger, [...common, ...rate, 'name', 'players'], at, out);
-        if (!ID_PATTERN.test(String(trigger.name ?? ''))) {
-          out.add(`${at}.name`, 'badId', { id: String(trigger.name) });
-        }
-        break;
-      case 'chat':
-        checkKeys(trigger, [...common, ...rate, 'match', 'channels', 'private'], at, out);
-        if (
-          !isRecord(trigger.match) ||
-          !['equals', 'contains', 'startsWith'].some((k) => typeof trigger.match[k] === 'string')
-        ) {
-          out.add(`${at}.match`, 'badMatch');
-        }
-        break;
-      default:
-        break;
-    }
-    if (TIME_TRIGGER_TYPES.has(trigger.type)) {
-      for (const key of ['start', 'end']) {
-        if (trigger[key] !== undefined && parseIsoInstant(trigger[key]) === null) {
-          out.add(`${at}.${key}`, 'badInstant');
-        }
-      }
-      if (trigger.overdue !== undefined) {
-        validateOverdue(trigger.overdue, `${at}.overdue`, out);
-      }
-    }
-    for (const key of ['cooldownMs', 'debounceMs']) {
-      if (trigger[key] !== undefined && (!Number.isFinite(trigger[key]) || trigger[key] < 0)) {
-        out.add(`${at}.${key}`, 'outOfRange', { min: 0, max: '∞' });
-      }
-    }
-    if (
-      trigger.burst !== undefined &&
-      !(
-        isRecord(trigger.burst) &&
-        Number.isInteger(trigger.burst.count) &&
-        Number.isFinite(trigger.burst.windowMs)
-      )
-    ) {
-      out.add(`${at}.burst`, 'badBurst');
-    }
-    if (trigger.bind !== undefined && !isRecord(trigger.bind)) {
-      out.add(`${at}.bind`, 'notObject');
-    }
-  });
+  }
+  if (
+    trigger.burst !== undefined &&
+    !(
+      isRecord(trigger.burst) &&
+      Number.isInteger(trigger.burst.count) &&
+      Number.isFinite(trigger.burst.windowMs)
+    )
+  ) {
+    out.add(`${at}.burst`, 'badBurst');
+  }
 }
 
 /**
@@ -664,101 +912,250 @@ function validateTriggers(triggers, out, limits) {
  * @returns {void}
  */
 function validateField(spec, value, at, ctx) {
-  const { out, limits } = ctx;
-  switch (spec.kind) {
-    case 'expr':
-      for (const e of validateExpression(value, { roots: STEP_ROOTS, path: at, limits })) {
-        out.add(e.path, e.code, e.vars);
-      }
-      break;
-    case 'template':
-      if (typeof value !== 'string' || value.length > limits.stringLength) {
-        out.add(at, 'badTemplate', { max: limits.stringLength });
-        break;
-      }
-      for (const path of templatePaths(value)) {
-        const root = path.split('.')[0];
-        if (!STEP_ROOTS.has(root) && !(root === 'args' && ctx.stepType === 'integration.command')) {
-          out.add(at, 'refRoot', { root: path.split('.')[0], allowed: [...STEP_ROOTS].join(', ') });
-        }
-      }
-      break;
-    case 'string':
-      if (typeof value !== 'string' || value.length > limits.stringLength) {
-        out.add(at, 'notString');
-      }
-      break;
-    case 'id':
-      if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
-        out.add(at, 'badId', { id: String(value) });
-      }
-      break;
-    case 'number':
-      if (!Number.isFinite(value)) {
-        out.add(at, 'notNumber');
-      }
-      break;
-    case 'integer':
-      if (!Number.isInteger(value) || (spec.min !== undefined && value < spec.min)) {
-        out.add(at, 'outOfRange', { min: spec.min ?? '−∞', max: '∞' });
-      }
-      break;
-    case 'boolean':
-      if (typeof value !== 'boolean') {
-        out.add(at, 'notBoolean');
-      }
-      break;
-    case 'enum':
-      if (!spec.values.includes(value)) {
-        out.add(at, 'badEnum', { values: spec.values.join(', ') });
-      }
-      break;
-    case 'target':
-      validateTarget(value, at, ctx);
-      break;
-    case 'recipients':
-      if (!isRecord(value)) {
-        out.add(at, 'notObject');
-      } else {
-        checkKeys(value, ['gm', 'players', 'binding', 'controllers', 'initiator'], at, out);
-        if (value.binding !== undefined && !ctx.bindings[value.binding]) {
-          out.add(at, 'unknownBinding', { name: String(value.binding) });
-        }
-        if (value.controllers !== undefined && !ctx.bindings[value.controllers]) {
-          out.add(at, 'unknownBinding', { name: String(value.controllers) });
-        }
-      }
-      break;
-    case 'point':
-      if (!isRecord(value)) {
-        out.add(at, 'notObject');
-      } else {
-        checkKeys(value, ['left', 'top', 'page'], at, out);
-        for (const key of ['left', 'top', 'page']) {
-          if (value[key] === undefined) {
-            out.add(at, 'missingField', { field: key });
-          } else {
-            validateField({ kind: 'expr' }, value[key], `${at}.${key}`, ctx);
-          }
-        }
-      }
-      break;
-    case 'exprMap':
-      if (!isRecord(value)) {
-        out.add(at, 'notObject');
-      } else {
-        for (const [key, expr] of Object.entries(value)) {
-          validateField({ kind: 'expr' }, expr, `${at}.${key}`, ctx);
-        }
-      }
-      break;
-    case 'steps':
-      validateBlock(value, at, ctx);
-      break;
-    default:
-      break;
+  if (Object.hasOwn(FIELD_CHECKS, spec.kind)) {
+    FIELD_CHECKS[spec.kind](spec, value, at, ctx);
   }
 }
+
+/**
+ * Checks an expression field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkExprField(spec, value, at, ctx) {
+  const { out, limits } = ctx;
+  for (const e of validateExpression(value, { roots: STEP_ROOTS, path: at, limits })) {
+    out.add(e.path, e.code, e.vars);
+  }
+}
+
+/**
+ * Checks a text template field and the reference roots it uses.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkTemplateField(spec, value, at, ctx) {
+  const { out, limits } = ctx;
+  if (typeof value !== 'string' || value.length > limits.stringLength) {
+    out.add(at, 'badTemplate', { max: limits.stringLength });
+    return;
+  }
+  for (const path of templatePaths(value)) {
+    const root = path.split('.')[0];
+    if (!STEP_ROOTS.has(root) && !(root === 'args' && ctx.stepType === 'integration.command')) {
+      out.add(at, 'refRoot', { root, allowed: [...STEP_ROOTS].join(', ') });
+    }
+  }
+}
+
+/**
+ * Checks a plain string field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkStringField(spec, value, at, ctx) {
+  if (typeof value !== 'string' || value.length > ctx.limits.stringLength) {
+    ctx.out.add(at, 'notString');
+  }
+}
+
+/**
+ * Checks an ID field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkIdField(spec, value, at, ctx) {
+  if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
+    ctx.out.add(at, 'badId', { id: String(value) });
+  }
+}
+
+/**
+ * Checks a number field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkNumberField(spec, value, at, ctx) {
+  if (!Number.isFinite(value)) {
+    ctx.out.add(at, 'notNumber');
+  }
+}
+
+/**
+ * Checks an integer field and its minimum.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkIntegerField(spec, value, at, ctx) {
+  if (!Number.isInteger(value) || (spec.min !== undefined && value < spec.min)) {
+    ctx.out.add(at, 'outOfRange', { min: spec.min ?? '−∞', max: '∞' });
+  }
+}
+
+/**
+ * Checks a boolean field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkBooleanField(spec, value, at, ctx) {
+  if (typeof value !== 'boolean') {
+    ctx.out.add(at, 'notBoolean');
+  }
+}
+
+/**
+ * Checks an enumerated field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkEnumField(spec, value, at, ctx) {
+  if (!spec.values.includes(value)) {
+    ctx.out.add(at, 'badEnum', { values: spec.values.join(', ') });
+  }
+}
+
+/**
+ * Checks a target field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkTargetField(spec, value, at, ctx) {
+  validateTarget(value, at, ctx);
+}
+
+/**
+ * Checks a message recipients field.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkRecipientsField(spec, value, at, ctx) {
+  const { out } = ctx;
+  if (!isRecord(value)) {
+    out.add(at, 'notObject');
+    return;
+  }
+  checkKeys(value, ['gm', 'players', 'binding', 'controllers', 'initiator'], at, out);
+  if (value.binding !== undefined && !own(ctx.bindings, value.binding)) {
+    out.add(at, 'unknownBinding', { name: String(value.binding) });
+  }
+  if (value.controllers !== undefined && !own(ctx.bindings, value.controllers)) {
+    out.add(at, 'unknownBinding', { name: String(value.controllers) });
+  }
+}
+
+/**
+ * Checks a map point field (left, top and page expressions).
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkPointField(spec, value, at, ctx) {
+  const { out } = ctx;
+  if (!isRecord(value)) {
+    out.add(at, 'notObject');
+    return;
+  }
+  checkKeys(value, ['left', 'top', 'page'], at, out);
+  for (const key of ['left', 'top', 'page']) {
+    if (value[key] === undefined) {
+      out.add(at, 'missingField', { field: key });
+    } else {
+      validateField({ kind: 'expr' }, value[key], `${at}.${key}`, ctx);
+    }
+  }
+}
+
+/**
+ * Checks a map of expressions.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkExprMapField(spec, value, at, ctx) {
+  if (!isRecord(value)) {
+    ctx.out.add(at, 'notObject');
+    return;
+  }
+  for (const [key, expr] of Object.entries(value)) {
+    validateField({ kind: 'expr' }, expr, `${at}.${key}`, ctx);
+  }
+}
+
+/**
+ * Checks a nested block of steps.
+ *
+ * @param {object} spec Field spec.
+ * @param {*} value Value.
+ * @param {string} at Location.
+ * @param {object} ctx Validation context.
+ * @returns {void}
+ */
+function checkStepsField(spec, value, at, ctx) {
+  validateBlock(value, at, ctx);
+}
+
+/** Field checks, keyed by field kind. */
+const FIELD_CHECKS = {
+  expr: checkExprField,
+  template: checkTemplateField,
+  string: checkStringField,
+  id: checkIdField,
+  number: checkNumberField,
+  integer: checkIntegerField,
+  boolean: checkBooleanField,
+  enum: checkEnumField,
+  target: checkTargetField,
+  recipients: checkRecipientsField,
+  point: checkPointField,
+  exprMap: checkExprMapField,
+  steps: checkStepsField,
+};
 
 /**
  * Validates a step target.
@@ -778,7 +1175,7 @@ function validateTarget(target, at, ctx) {
     ctx.out.add(at, 'badTarget');
     return;
   }
-  if ('binding' in target && !ctx.bindings[target.binding]) {
+  if ('binding' in target && !own(ctx.bindings, target.binding)) {
     ctx.out.add(at, 'unknownBinding', { name: String(target.binding) });
   }
   if (
@@ -849,8 +1246,27 @@ function validateStep(step, ctx) {
     out.add(`${at}.type`, 'unknownAction', { type: String(step.type) });
     return;
   }
+  validateStepFields(step, fields, at, ctx);
+  if (step.retry !== undefined) {
+    validateRetry(step.retry, `${at}.retry`, out);
+  }
+  validateStepRules(step, at, ctx);
+}
+
+/**
+ * Validates the fields of a step against its field specs and reports
+ * unknown and missing fields.
+ *
+ * @param {object} step Step.
+ * @param {object} fields Field specs for the step type.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function validateStepFields(step, fields, at, ctx) {
+  const { out } = ctx;
   for (const [key, value] of Object.entries(step)) {
-    if (!fields[key]) {
+    if (!own(fields, key)) {
       out.add(`${at}.${key}`, 'unknownField', { field: key });
       continue;
     }
@@ -863,10 +1279,6 @@ function validateStep(step, ctx) {
       out.add(at, 'missingField', { field: key });
     }
   }
-  if (step.retry !== undefined) {
-    validateRetry(step.retry, `${at}.retry`, out);
-  }
-  validateStepRules(step, at, ctx);
 }
 
 /**
@@ -878,142 +1290,302 @@ function validateStep(step, ctx) {
  * @returns {void}
  */
 function validateStepRules(step, at, ctx) {
-  const { out, limits, def } = ctx;
-  switch (step.type) {
-    case 'wait': {
-      const hasDuration = step.durationMs !== undefined;
-      if (hasDuration === (step.until !== undefined)) {
-        out.add(at, 'waitKind');
-      }
-      if (typeof step.durationMs === 'number' && step.durationMs < limits.minWaitMs) {
-        out.add(`${at}.durationMs`, 'waitTooShort', { min: limits.minWaitMs });
-      }
-      break;
-    }
-    case 'awaitEvent':
-      if (!EVENT_TYPES.includes(step.event)) {
-        out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
-      }
-      validateFilter(step.filter, `${at}.filter`, AWAIT_ROOTS, out, limits);
-      if (step.timeoutMs > limits.awaitTimeoutMaxMs) {
-        out.add(`${at}.timeoutMs`, 'outOfRange', { min: 100, max: limits.awaitTimeoutMaxMs });
-      }
-      if (step.filter?.binding !== undefined && !ctx.bindings[step.filter.binding]) {
-        out.add(`${at}.filter.binding`, 'unknownBinding', { name: String(step.filter.binding) });
-      }
-      break;
-    case 'loop':
-      if (step.mode === 'count' && step.count === undefined) {
-        out.add(at, 'missingField', { field: 'count' });
-      }
-      if ((step.mode === 'while' || step.mode === 'until') && step.condition === undefined) {
-        out.add(at, 'missingField', { field: 'condition' });
-      }
-      if (
-        step.maxIterations !== undefined &&
-        step.maxIterations > limits.loopIterations &&
-        step.mode !== 'forever'
-      ) {
-        out.add(`${at}.maxIterations`, 'outOfRange', { min: 1, max: limits.loopIterations });
-      }
-      if (
-        typeof step.count === 'number' &&
-        (!Number.isInteger(step.count) || step.count < 0 || step.count > limits.loopIterations)
-      ) {
-        out.add(`${at}.count`, 'outOfRange', { min: 0, max: limits.loopIterations });
-      }
-      if (step.mode === 'forever') {
-        if (def.policy?.allowForever !== true) {
-          out.add(at, 'foreverNotAllowed');
-        }
-        if (Array.isArray(step.steps) && !blockAlwaysSuspends(step.steps)) {
-          out.add(at, 'foreverNoWait');
-        }
-      }
-      break;
-    case 'parallel': {
-      if (!Array.isArray(step.branches) || step.branches.length < 2) {
-        out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
-        break;
-      }
-      if (step.branches.length > limits.branchesPerRun) {
-        out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
-      }
-      const ids = new Set();
-      step.branches.forEach((branch, i) => {
-        const bat = `${at}.branches.${i}`;
-        if (!isRecord(branch)) {
-          out.add(bat, 'notObject');
-          return;
-        }
-        checkKeys(branch, ['id', 'steps'], bat, out);
-        if (!ID_PATTERN.test(String(branch.id ?? '')) || ids.has(branch.id)) {
-          out.add(`${bat}.id`, 'badId', { id: String(branch.id) });
-        }
-        ids.add(branch.id);
-        validateBlock(branch.steps, `${bat}.steps`, ctx);
-      });
-      if (step.merge !== undefined) {
-        if (!Array.isArray(step.merge)) {
-          out.add(`${at}.merge`, 'notArray');
-        } else {
-          for (const [i, rule] of step.merge.entries()) {
-            if (
-              !isRecord(rule) ||
-              !ID_PATTERN.test(String(rule.name ?? '')) ||
-              !['sum', 'min', 'max', 'first', 'last', 'count', 'all', 'any'].includes(rule.reducer)
-            ) {
-              out.add(`${at}.merge.${i}`, 'badMerge');
-            }
-          }
-        }
-      }
-      break;
-    }
-    case 'call':
-    case 'task.start':
-      ctx.calls.add(step.definition);
-      if (step.bindings !== undefined && !isRecord(step.bindings)) {
-        out.add(`${at}.bindings`, 'notObject');
-      }
-      break;
-    case 'token.set':
-      if (isRecord(step.set)) {
-        for (const key of Object.keys(step.set)) {
-          if (!(key in TOKEN_WRITE_PROPERTIES)) {
-            out.add(`${at}.set.${key}`, 'badProperty', { property: key });
-          }
-        }
-      }
-      break;
-    case 'token.get':
-      if (!TOKEN_READ_PROPERTIES.includes(step.property)) {
-        out.add(`${at}.property`, 'badProperty', { property: String(step.property) });
-      }
-      break;
-    case 'integration.command':
-      if (typeof step.command === 'string' && !/^![A-Za-z0-9_-]+/.test(step.command)) {
-        out.add(`${at}.command`, 'badCommand');
-      }
-      if (typeof step.command === 'string' && /[\r\n]/.test(step.command)) {
-        out.add(`${at}.command`, 'badCommand');
-      }
-      break;
-    default:
-      break;
+  if (Object.hasOwn(STEP_RULES, step.type)) {
+    STEP_RULES[step.type](step, at, ctx);
   }
+  checkPlayerRules(step, at, ctx);
+}
+
+/**
+ * Checks a wait step: exactly one of duration or time, and a minimum duration.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkWaitStep(step, at, ctx) {
+  const { out, limits } = ctx;
+  const hasDuration = step.durationMs !== undefined;
+  if (hasDuration === (step.until !== undefined)) {
+    out.add(at, 'waitKind');
+  }
+  if (typeof step.durationMs === 'number' && step.durationMs < limits.minWaitMs) {
+    out.add(`${at}.durationMs`, 'waitTooShort', { min: limits.minWaitMs });
+  }
+}
+
+/**
+ * Checks an awaitEvent step.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkAwaitEventStep(step, at, ctx) {
+  const { out, limits } = ctx;
+  if (!EVENT_TYPES.includes(step.event)) {
+    out.add(`${at}.event`, 'badEnum', { values: EVENT_TYPES.join(', ') });
+  }
+  validateFilter(step.filter, `${at}.filter`, AWAIT_ROOTS, out, limits);
+  if (step.timeoutMs > limits.awaitTimeoutMaxMs) {
+    out.add(`${at}.timeoutMs`, 'outOfRange', { min: 100, max: limits.awaitTimeoutMaxMs });
+  }
+  if (step.filter?.binding !== undefined && !own(ctx.bindings, step.filter.binding)) {
+    out.add(`${at}.filter.binding`, 'unknownBinding', { name: String(step.filter.binding) });
+  }
+}
+
+/**
+ * Checks a loop step.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkLoopStep(step, at, ctx) {
+  const { out } = ctx;
+  if (step.mode === 'count' && step.count === undefined) {
+    out.add(at, 'missingField', { field: 'count' });
+  }
+  if ((step.mode === 'while' || step.mode === 'until') && step.condition === undefined) {
+    out.add(at, 'missingField', { field: 'condition' });
+  }
+  checkLoopBounds(step, at, ctx);
+  if (step.mode === 'forever') {
+    checkForeverLoop(step, at, ctx);
+  }
+}
+
+/**
+ * Checks the iteration limits of a loop step.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkLoopBounds(step, at, ctx) {
+  const { out, limits } = ctx;
+  if (
+    step.maxIterations !== undefined &&
+    step.maxIterations > limits.loopIterations &&
+    step.mode !== 'forever'
+  ) {
+    out.add(`${at}.maxIterations`, 'outOfRange', { min: 1, max: limits.loopIterations });
+  }
+  if (
+    typeof step.count === 'number' &&
+    (!Number.isInteger(step.count) || step.count < 0 || step.count > limits.loopIterations)
+  ) {
+    out.add(`${at}.count`, 'outOfRange', { min: 0, max: limits.loopIterations });
+  }
+}
+
+/**
+ * Checks a forever loop: the policy must allow it and every pass must suspend.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkForeverLoop(step, at, ctx) {
+  const { out, def } = ctx;
+  if (def.policy?.allowForever !== true) {
+    out.add(at, 'foreverNotAllowed');
+  }
+  if (Array.isArray(step.steps) && !blockAlwaysSuspends(step.steps)) {
+    out.add(at, 'foreverNoWait');
+  }
+}
+
+/**
+ * Checks a parallel step: branch count, branches and merge rules.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkParallelStep(step, at, ctx) {
+  const { out, limits } = ctx;
+  if (!Array.isArray(step.branches) || step.branches.length < 2) {
+    out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
+    return;
+  }
+  if (step.branches.length > limits.branchesPerRun) {
+    out.add(`${at}.branches`, 'branchCount', { max: limits.branchesPerRun });
+  }
+  const ids = new Set();
+  step.branches.forEach((branch, i) => validateBranch(branch, `${at}.branches.${i}`, ids, ctx));
+  if (step.merge !== undefined) {
+    validateMerge(step.merge, `${at}.merge`, out);
+  }
+}
+
+/**
+ * Validates one branch of a parallel step.
+ *
+ * @param {*} branch Branch.
+ * @param {string} bat Location of the branch.
+ * @param {Set<string>} ids Branch IDs seen so far.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function validateBranch(branch, bat, ids, ctx) {
+  const { out } = ctx;
+  if (!isRecord(branch)) {
+    out.add(bat, 'notObject');
+    return;
+  }
+  checkKeys(branch, ['id', 'steps'], bat, out);
+  if (!ID_PATTERN.test(String(branch.id ?? '')) || ids.has(branch.id)) {
+    out.add(`${bat}.id`, 'badId', { id: String(branch.id) });
+  }
+  ids.add(branch.id);
+  validateBlock(branch.steps, `${bat}.steps`, ctx);
+}
+
+/**
+ * Tells whether an optional field is missing or a list of strings.
+ *
+ * @param {*} value Field value.
+ * @returns {boolean} True when it is missing or a list of strings.
+ */
+function isOptionalList(value) {
+  return value === undefined || (Array.isArray(value) && value.every((x) => typeof x === 'string'));
+}
+
+/**
+ * Validates the merge rules of a parallel step.
+ *
+ * @param {*} merge Merge rules.
+ * @param {string} at Location of the merge rules.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function validateMerge(merge, at, out) {
+  if (!Array.isArray(merge)) {
+    out.add(at, 'notArray');
+    return;
+  }
+  for (const [i, rule] of merge.entries()) {
+    if (
+      !isRecord(rule) ||
+      !ID_PATTERN.test(String(rule.name ?? '')) ||
+      !MERGE_REDUCERS.has(rule.reducer) ||
+      !isOptionalList(rule.from) ||
+      (rule.var !== undefined && typeof rule.var !== 'string')
+    ) {
+      out.add(`${at}.${i}`, 'badMerge');
+    }
+  }
+}
+
+/**
+ * Checks a call or task.start step and records the called definition.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkCallStep(step, at, ctx) {
+  ctx.calls.add(step.definition);
+  if (step.bindings !== undefined && !isRecord(step.bindings)) {
+    ctx.out.add(`${at}.bindings`, 'notObject');
+  }
+}
+
+/**
+ * Checks that a token.set step writes only writable properties.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkTokenSetStep(step, at, ctx) {
+  if (!isRecord(step.set)) {
+    return;
+  }
+  for (const key of Object.keys(step.set)) {
+    if (!Object.hasOwn(TOKEN_WRITE_PROPERTIES, key)) {
+      ctx.out.add(`${at}.set.${key}`, 'badProperty', { property: key });
+    }
+  }
+}
+
+/**
+ * Checks that a token.get step reads a readable property.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkTokenGetStep(step, at, ctx) {
+  if (!TOKEN_READ_PROPERTIES.includes(step.property)) {
+    ctx.out.add(`${at}.property`, 'badProperty', { property: String(step.property) });
+  }
+}
+
+/**
+ * Checks that an integration.command step sends one Mod command line.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkCommandStep(step, at, ctx) {
+  if (typeof step.command === 'string' && !/^![A-Za-z0-9_-]+/.test(step.command)) {
+    ctx.out.add(`${at}.command`, 'badCommand');
+  }
+  if (typeof step.command === 'string' && /[\r\n]/.test(step.command)) {
+    ctx.out.add(`${at}.command`, 'badCommand');
+  }
+}
+
+/** Type-specific step checks, keyed by step type. */
+const STEP_RULES = {
+  wait: checkWaitStep,
+  awaitEvent: checkAwaitEventStep,
+  loop: checkLoopStep,
+  parallel: checkParallelStep,
+  call: checkCallStep,
+  'task.start': checkCallStep,
+  'token.set': checkTokenSetStep,
+  'token.get': checkTokenGetStep,
+  'integration.command': checkCommandStep,
+};
+
+/**
+ * Checks that a step is allowed when players may start the task.
+ *
+ * @param {object} step Step.
+ * @param {string} at Location.
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function checkPlayerRules(step, at, ctx) {
+  const { out, def } = ctx;
   if (STEP_SPECS[step.type]?.gmOnly && def.access?.mode === 'players') {
     out.add(at, 'gmOnlyAction', { type: step.type });
   }
-  if (def.access?.mode === 'players') {
-    const allowed = def.access.capabilities?.actions;
-    const spec = STEP_SPECS[step.type];
-    if (
-      !spec.flow &&
-      (!spec.playerSafe || (Array.isArray(allowed) && !allowed.includes(step.type)))
-    ) {
-      out.add(at, 'notPlayerCapability', { type: step.type });
-    }
+  if (def.access?.mode !== 'players') {
+    return;
+  }
+  const allowed = def.access.capabilities?.actions;
+  const spec = STEP_SPECS[step.type];
+  if (
+    !spec.flow &&
+    (!spec.playerSafe || (Array.isArray(allowed) && !allowed.includes(step.type)))
+  ) {
+    out.add(at, 'notPlayerCapability', { type: step.type });
   }
 }
 
@@ -1074,6 +1646,40 @@ export function validateDefinition(def, { limits = DEFAULT_LIMITS } = {}) {
     return { ok: false, errors: out.errors, calls: [] };
   }
   checkKeys(def, TOP_FIELDS, '$', out);
+  validateHeader(def, out, limits);
+  validateParameters(def.parameters, out);
+  validateBindings(def.bindings, def.parameters, out, limits);
+  validateAccess(def.access, out);
+  validateTriggers(def.triggers, out, limits);
+  validatePolicy(def.policy, out);
+  const ctx = {
+    out,
+    limits,
+    def,
+    bindings: isRecord(def.bindings) ? def.bindings : {},
+    stepIds: new Set(),
+    calls: new Set(),
+    depth: 0,
+    count: 0,
+  };
+  if (!Array.isArray(def.steps) || def.steps.length === 0) {
+    out.add('steps', 'noSteps');
+  } else {
+    validateBlock(def.steps, 'steps', ctx);
+  }
+  checkUnattendedStarts(def, ctx.bindings, out);
+  return { ok: out.errors.length === 0, errors: out.errors, calls: [...ctx.calls] };
+}
+
+/**
+ * Validates the scalar top-level fields of a definition.
+ *
+ * @param {object} def Definition.
+ * @param {object} out Collector.
+ * @param {object} limits Limits.
+ * @returns {void}
+ */
+function validateHeader(def, out, limits) {
   if (def.schemaVersion !== DEFINITION_SCHEMA_VERSION) {
     out.add('schemaVersion', 'schemaVersion', { version: DEFINITION_SCHEMA_VERSION });
   }
@@ -1095,44 +1701,35 @@ export function validateDefinition(def, { limits = DEFAULT_LIMITS } = {}) {
   if (def.enabled !== undefined && typeof def.enabled !== 'boolean') {
     out.add('enabled', 'notBoolean');
   }
-  validateParameters(def.parameters, out);
-  validateBindings(def.bindings, def.parameters, out, limits);
-  validateAccess(def.access, out);
-  validateTriggers(def.triggers, out, limits);
-  validatePolicy(def.policy, out);
-  const ctx = {
-    out,
-    limits,
-    def,
-    bindings: isRecord(def.bindings) ? def.bindings : {},
-    stepIds: new Set(),
-    calls: new Set(),
-    depth: 0,
-    count: 0,
-  };
-  if (!Array.isArray(def.steps) || def.steps.length === 0) {
-    out.add('steps', 'noSteps');
-  } else {
-    validateBlock(def.steps, 'steps', ctx);
-  }
+}
+
+/**
+ * Checks the rules for starts that no person makes: they must act as the GM
+ * service, and selected-token bindings need an alternate.
+ *
+ * @param {object} def Definition.
+ * @param {object} bindings Binding declarations.
+ * @param {object} out Collector.
+ * @returns {void}
+ */
+function checkUnattendedStarts(def, bindings, out) {
   // Unattended starts act for the GM, never as a former initiator (plan §10).
   const unattendedTypes = new Set([...TIME_TRIGGER_TYPES, 'event', 'chat']);
+  // Anything that is not a list of objects is already reported by validateTriggers.
+  const triggers = Array.isArray(def.triggers) ? def.triggers.filter(isRecord) : [];
   if (
-    (def.triggers || []).some((tr) => isRecord(tr) && unattendedTypes.has(tr.type)) &&
+    triggers.some((tr) => unattendedTypes.has(tr.type)) &&
     def.access?.authority !== 'gmService'
   ) {
     out.add('access.authority', 'unattendedNeedsService');
   }
   // Selection is only available on a person's command: other starts need an alternate.
-  const unattended = (def.triggers || []).some(
-    (tr) => isRecord(tr) && tr.type !== 'manual' && tr.type !== 'signal'
-  );
-  for (const [name, spec] of Object.entries(ctx.bindings)) {
+  const unattended = triggers.some((tr) => tr.type !== 'manual' && tr.type !== 'signal');
+  for (const [name, spec] of Object.entries(bindings)) {
     if (isRecord(spec) && spec.from === 'selected' && unattended && !spec.alternate) {
       out.add(`bindings.${name}`, 'selectionUnattended');
     }
   }
-  return { ok: out.errors.length === 0, errors: out.errors, calls: [...ctx.calls] };
 }
 
 /**

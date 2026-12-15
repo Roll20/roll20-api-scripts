@@ -13,6 +13,8 @@ A quick reference for where to find each feature in the source.
 | Load and migrate state          | `src/state.js`    | `initialiseState`, `migrateState`                |
 | Boot record and recovery        | `src/recovery.js` | `startBoot`, `recoverState`, `releaseAdmissions` |
 | Recover one run                 | `src/executor.js` | `recoverInstance`, `reconcileEntry`              |
+| Welcome and ready cards         | `src/ready.js`    | `sendStartMessage`, `buildReadyBody`             |
+| Mod icon on new handouts        | `src/host.js`     | `createObject`, `ensureHandoutIcon`              |
 
 ## Scheduling
 
@@ -80,17 +82,19 @@ A quick reference for where to find each feature in the source.
 
 ## Commands, Dashboard and Text
 
-| Task                      | File                          | Key function                                       |
-| ------------------------- | ----------------------------- | -------------------------------------------------- |
-| Handle chat input         | `src/commands.js`             | `handleInput`, `route`, `parseOptions`             |
-| Definition commands       | `src/commands.js`             | `commandDefinition`, `editStep`, `importCommand`   |
-| Run commands              | `src/commands.js`             | `commandInstance`, `startCommand`, `decideCommand` |
-| Schedule commands         | `src/commands.js`             | `commandSchedule`, `addScheduleCommand`            |
-| Recovery, stop-all        | `src/commands.js`             | `commandRecovery`, `commandStopAll`                |
-| Dashboard rendering       | `src/dashboard.js`            | `renderDashboard`, `renderPlayerView`              |
-| Dashboard writes          | `src/dashboard.js`            | `markDirty`, `flushDashboard`, `ensureDashboard`   |
-| GM notices                | `src/dashboard.js`            | `noticeGm`                                         |
-| Help handout              | `src/journals.js`             | `installHelpHandout`, `buildHelpHtml`              |
-| Incidents, history, audit | `src/audit.js`                | `createIncident`, `recordHistory`, `audit`         |
-| Chat cards and errors     | `src/chat.js`                 | `whisper`, `whisperError`                          |
-| English text              | `src/locales/locale/en-US.js` |                                                    |
+| Task                       | File                          | Key function                                       |
+| -------------------------- | ----------------------------- | -------------------------------------------------- |
+| Handle chat input          | `src/commands.js`             | `handleInput`, `route`, `parseOptions`             |
+| Definition commands        | `src/commands.js`             | `commandDefinition`, `editStep`, `importCommand`   |
+| Run commands               | `src/commands.js`             | `commandInstance`, `startCommand`, `decideCommand` |
+| Schedule commands          | `src/commands.js`             | `commandSchedule`, `addScheduleCommand`            |
+| Recovery, stop-all         | `src/commands.js`             | `commandRecovery`, `commandStopAll`                |
+| Dashboard rendering        | `src/dashboard.js`            | `renderDashboard`, `renderPlayerView`              |
+| Dashboard writes           | `src/dashboard.js`            | `markDirty`, `flushDashboard`, `ensureDashboard`   |
+| GM notices                 | `src/dashboard.js`            | `noticeGm`                                         |
+| Help handout               | `src/journals.js`             | `installHelpHandout`, `buildHelpHtml`              |
+| Incidents, history, audit  | `src/audit.js`                | `createIncident`, `recordHistory`, `audit`         |
+| Chat cards and errors      | `src/chat.js`                 | `whisper`, `whisperError`, `buildCard`             |
+| Aligned buttons and grids  | `src/chat.js`                 | `button`, `buildButtonGrid`, `buildButtonRows`     |
+| Look up a record's own key | `src/utils.js`                | `own`                                              |
+| English text               | `src/locales/locale/en-US.js` |                                                    |

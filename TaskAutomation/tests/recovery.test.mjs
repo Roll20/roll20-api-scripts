@@ -318,10 +318,10 @@ test('migrations run in order, and a failing migration keeps the original', () =
   assert.equal(migrateState({ schemaVersion: 1, instances: [] }, 1).status, 'corrupt');
 });
 
-test('restarting an idle game leaves no timers and sends one summary', () => {
+test('restarting an idle game leaves no timers and stays quiet by default', () => {
   let api = game();
   api = restart(api, 3600 * 1000);
   api.advance(20 * 60 * 1000);
   assert.equal(api.liveTimers(), 0);
-  assert.equal(api.chat.filter((c) => /is ready/.test(c.text)).length, 1);
+  assert.equal(api.chat.filter((c) => /is ready/.test(c.text)).length, 0);
 });
