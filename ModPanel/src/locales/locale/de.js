@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Diese Karte hat einen Schlüssel, daher ersetzt Aktualisieren sie im Panel.',
     note: 'Notiz {count}: Notizen haben keinen Schlüssel, daher stapeln sie sich.',
     plainFirst:
-      'Einfaches Flüstern A, ohne Markierung. Die Erweiterung verschiebt es als Flüstern von einem Mod, außer „{sender}“ steht in ihrer Liste der Absender, die nie verschoben werden.',
+      'Einfaches Flüstern A, ohne Markierung. Die Erweiterung verschiebt es als Karte von einem Mod, außer „{sender}“ steht in ihrer Liste der Absender, die nie verschoben werden.',
     plainSecond: 'Einfaches Flüstern B, vom selben Absender, daher lässt Roll20 den Namen weg.',
     publicBody:
       'Eine öffentliche Nachricht an alle, ohne Markierung. Die Erweiterung verschiebt sie nie.',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Version',
     overview: {
       heading: 'Was es ist',
-      body: 'Mod Panel for Roll20 ist eine Browsererweiterung, die Mod-Karten (Menüs, Abfragen, Assistenten und Statuskarten) aus dem Chat in ein Seitenpanel verschiebt, damit der Chat den Spielern bleibt. Sie verschiebt Karten, die ein Mod dafür markiert, Flüsternachrichten von jedem Mod und Flüsternachrichten von Absendern, die du einträgst; öffentliche Nachrichten und alles andere bleiben im Chat.',
+      body: 'Mod Panel for Roll20 ist eine Browsererweiterung, die Mod-Karten (Menüs, Abfragen, Assistenten und Statuskarten) aus dem Chat in ein Seitenpanel verschiebt, damit der Chat den Spielern bleibt. Sie verschiebt Karten, die ein Mod dafür markiert, Karten, die ein beliebiger Mod flüstert, und Karten von Absendern, die du einträgst; öffentliche Nachrichten und alles andere bleiben im Chat.',
       unchanged:
         'Sie ändert nur, was dein eigener Browser anzeigt. Nichts wird aus dem Spiel oder seinem Chat-Archiv entfernt. Ohne die Erweiterung oder wenn sie ausgeschaltet ist, zeigt der Chat jede Karte genau wie vorher, sodass am Tisch Spieler mit und ohne Erweiterung gemischt sein können.',
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'Das Auswahlmenü oben zeigt die Karten aller Mods oder nur die der Mods, die du ankreuzt.',
         'Schaltflächen im Panel funktionieren wie im Chat: Ein Klick führt den Mod-Befehl als du aus.',
         '× auf einer Karte schließt sie; × auf einer Mod-Überschrift leert diesen Mod. – klappt das schwebende Fenster auf seine Titelleiste ein; « klappt das linke Seitenpanel zu einem schmalen Streifen ein. Neue Karten werden gezählt, solange es eingeklappt ist.',
-        'Move whispers from any Mod in den Einstellungen (⚙) ist anfangs eingeschaltet: Jedes Flüstern, das ein Mod sendet, wandert ins Panel, auch von Mods, die ihre Karten nicht markieren. Darunter trägst du Absender ein, deren Flüstern immer verschoben werden soll, und Absender, deren Karten nie verschoben werden sollen.',
+        'Move cards from any Mod in den Einstellungen (⚙) ist anfangs eingeschaltet: Jede Karte, die ein Mod flüstert, wandert ins Panel, auch von Mods, die ihre Karten nicht markieren. Darunter trägst du Absender ein, deren Karten immer verschoben werden sollen, und Absender, deren Karten nie verschoben werden sollen.',
         'Entferne das Häkchen bei Move Mod cards out of chat, um alle Karten auf einmal in den Chat zurückzuholen, zum Beispiel wenn der Roll20-Support dich bittet, Erweiterungen auszuschalten.',
         'Nach einem Neuladen baut sich das Panel aus dem Chatverlauf neu auf. Karten, die mit noarchive gesendet wurden, sind nicht in diesem Verlauf und daher weg, genau wie im Chat.',
       ],

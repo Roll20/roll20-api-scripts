@@ -5,7 +5,7 @@
  * Name: ModPanel
  * Script: ModPanel.js
  * Version: 1.0.0
- * Built: 2026-12-15T22:57:00.589Z
+ * Built: 2026-12-16T04:03:57.192Z
  */
 const ModPanelMod = (() => {
   'use strict';
@@ -35,7 +35,7 @@ const ModPanelMod = (() => {
   const MAX_MARKER_INPUT = 400;
 
   // The second sender name used by the unmarked test whispers, for the
-  // extension's "move every whisper from these senders" setting.
+  // extension's "Always move cards from these senders" setting.
   const PLAIN_SENDER = 'ModPanel Test Sender';
   // Steps in the test wizard.
   const WIZARD_STEPS = 3;
@@ -858,7 +858,7 @@ const ModPanelMod = (() => {
       statusNote: 'Hierdie kaart het ’n sleutel, so Verfris vervang dit in die paneel.',
       note: 'Nota {count}: notas het geen sleutel nie, so hulle stapel op.',
       plainFirst:
-        'Gewone fluister A, sonder merker. Die uitbreiding skuif dit as ’n fluister van ’n Mod, tensy “{sender}” in sy lys van senders is wat nooit geskuif moet word nie.',
+        'Gewone fluister A, sonder merker. Die uitbreiding skuif dit as ’n kaart van ’n Mod, tensy “{sender}” in sy lys van senders is wat nooit geskuif moet word nie.',
       plainSecond: 'Gewone fluister B, van dieselfde sender, so Roll20 laat die naam weg.',
       publicBody:
         '’n Openbare boodskap, sonder merker aan almal gestuur. Die uitbreiding skuif dit nooit nie.',
@@ -927,7 +927,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Weergawe',
       overview: {
         heading: 'Wat dit is',
-        body: 'Mod Panel for Roll20 is ’n blaaieruitbreiding wat Mod-kaarte (kieslyste, vrae, assistente en statuskaarte) uit die klets na ’n sypaneel skuif, sodat die klets vir die spelers oorbly. Dit skuif kaarte wat ’n Mod daarvoor merk, fluisters van enige Mod, en fluisters van senders wat jy lys; openbare boodskappe en alles anders bly in die klets.',
+        body: 'Mod Panel for Roll20 is ’n blaaieruitbreiding wat Mod-kaarte (kieslyste, vrae, assistente en statuskaarte) uit die klets na ’n sypaneel skuif, sodat die klets vir die spelers oorbly. Dit skuif kaarte wat ’n Mod daarvoor merk, kaarte wat enige Mod fluister, en kaarte van senders wat jy lys; openbare boodskappe en alles anders bly in die klets.',
         unchanged:
           'Dit verander net wat jou eie blaaier wys. Niks word uit die speletjie of sy kletsargief verwyder nie. Sonder die uitbreiding, of as dit afgeskakel is, wys die klets elke kaart presies soos voorheen, so by een tafel kan spelers wat dit gebruik en spelers wat dit nie gebruik nie, saam speel.',
       },
@@ -955,7 +955,7 @@ const ModPanelMod = (() => {
           'Die aftreklys boaan wys kaarte van elke Mod, of net van die Mods wat jy merk.',
           'Knoppies in die paneel werk soos in die klets: ’n klik voer die Mod-opdrag as jy uit.',
           '× op ’n kaart maak dit weg; × op ’n Mod-opskrif maak daardie Mod skoon. – vou die swewende venster in tot sy titelbalk; « vou die linkersypaneel in tot ’n smal strook. Nuwe kaarte word getel terwyl dit ingevou is.',
-          'Move whispers from any Mod in die instellings (⚙) is aanvanklik aan: elke fluister wat ’n Mod stuur, skuif na die paneel, selfs van Mods wat nie hul kaarte merk nie. Lys daaronder senders wie se fluisters altyd moet skuif, en senders wie se kaarte nooit moet skuif nie.',
+          'Move cards from any Mod in die instellings (⚙) is aanvanklik aan: elke kaart wat ’n Mod fluister, skuif na die paneel, selfs van Mods wat nie hul kaarte merk nie. Lys daaronder senders wie se kaarte altyd moet skuif, en senders wie se kaarte nooit moet skuif nie.',
           'Ontmerk Move Mod cards out of chat om elke kaart tegelyk terug in die klets te sit, byvoorbeeld as Roll20-ondersteuning jou vra om uitbreidings af te skakel.',
           'Ná ’n herlaai bou die paneel homself weer op uit die kletsgeskiedenis. Kaarte wat met noarchive gestuur is, is nie in daardie geskiedenis nie, so hulle is weg, net soos uit die klets.',
         ],
@@ -1060,7 +1060,7 @@ const ModPanelMod = (() => {
       statusNote: 'Aquesta targeta té una clau, així que Actualitza la substitueix al panell.',
       note: 'Nota {count}: les notes no tenen clau, així que s’apilen.',
       plainFirst:
-        'Xiuxiueig simple A, sense marcador. L’extensió el mou com a xiuxiueig d’un Mod, tret que «{sender}» sigui a la seva llista de remitents que no s’han de moure mai.',
+        'Xiuxiueig simple A, sense marcador. L’extensió el mou com a targeta d’un Mod, tret que «{sender}» sigui a la seva llista de remitents que no s’han de moure mai.',
       plainSecond: 'Xiuxiueig simple B, del mateix remitent, així que Roll20 omet el nom.',
       publicBody: 'Un missatge públic, enviat a tothom sense marcador. L’extensió no el mou mai.',
     },
@@ -1128,7 +1128,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Versió',
       overview: {
         heading: 'Què és',
-        body: 'Mod Panel for Roll20 és una extensió de navegador que treu les targetes de Mod (menús, preguntes, assistents i targetes d’estat) del xat i les porta a un panell lateral, de manera que el xat queda per als jugadors. Mou les targetes que un Mod hi marca, els xiuxiuejos de qualsevol Mod i els xiuxiuejos dels remitents que llistes; els missatges públics i tota la resta es queden al xat.',
+        body: 'Mod Panel for Roll20 és una extensió de navegador que treu les targetes de Mod (menús, preguntes, assistents i targetes d’estat) del xat i les porta a un panell lateral, de manera que el xat queda per als jugadors. Mou les targetes que un Mod hi marca, les targetes que xiuxiueja qualsevol Mod i les targetes dels remitents que llistes; els missatges públics i tota la resta es queden al xat.',
         unchanged:
           'Només canvia el que mostra el teu propi navegador. No s’elimina res de la partida ni del seu arxiu de xat. Sense l’extensió, o amb ella desactivada, el xat mostra cada targeta exactament com abans, així que en una mateixa taula hi pot haver jugadors que la fan servir i jugadors que no.',
       },
@@ -1156,7 +1156,7 @@ const ModPanelMod = (() => {
           'El desplegable de la part superior mostra les targetes de tots els Mods, o només les dels Mods que marquis.',
           'Els botons del panell funcionen com al xat: un clic executa l’ordre del Mod en nom teu.',
           '× en una targeta la descarta; × en la capçalera d’un Mod buida aquell Mod. – plega la finestra flotant a la barra de títol; « plega el panell lateral esquerre en una franja estreta. Les targetes noves es compten mentre està plegat.',
-          'Move whispers from any Mod, a la configuració (⚙), està activat d’entrada: tots els xiuxiuejos que envia un Mod passen al panell, fins i tot dels Mods que no marquen les seves targetes. A sota, llista els remitents els xiuxiuejos dels quals s’han de moure sempre, i els remitents les targetes dels quals no s’han de moure mai.',
+          'Move cards from any Mod, a la configuració (⚙), està activat d’entrada: totes les targetes que xiuxiueja un Mod passen al panell, fins i tot dels Mods que no marquen les seves targetes. A sota, llista els remitents les targetes dels quals s’han de moure sempre, i els remitents les targetes dels quals no s’han de moure mai.',
           'Desmarca Move Mod cards out of chat per tornar totes les targetes al xat d’un cop, per exemple si el suport de Roll20 et demana que desactivis les extensions.',
           'Després de recarregar, el panell es reconstrueix a partir de l’historial del xat. Les targetes enviades amb noarchive no són en aquest historial, així que desapareixen, igual que del xat.',
         ],
@@ -1259,7 +1259,7 @@ const ModPanelMod = (() => {
       statusNote: '這張卡片有鍵,因此「重新整理」會在面板中取代它。',
       note: '備註 {count}:備註沒有鍵,因此會堆疊。',
       plainFirst:
-        '一般密語 A,沒有標記。擴充功能會將它視為來自 Mod 的密語而移到面板,除非「{sender}」在其永不移動的傳送者清單中。',
+        '一般密語 A,沒有標記。擴充功能會將它視為來自 Mod 的卡片而移到面板,除非「{sender}」在其永不移動的傳送者清單中。',
       plainSecond: '一般密語 B,來自同一位傳送者,因此 Roll20 省略了名稱。',
       publicBody: '一則公開訊息,沒有標記並傳送給所有人。擴充功能永遠不會移動它。',
     },
@@ -1326,7 +1326,7 @@ const ModPanelMod = (() => {
       versionLabel: '版本',
       overview: {
         heading: '簡介',
-        body: 'Mod Panel for Roll20 是一個瀏覽器擴充功能,能將 Mod 卡片(選單、提示、精靈與狀態卡片)從聊天移到側邊面板,讓聊天留給玩家。它會移動 Mod 為面板標記的卡片、來自任何 Mod 的密語,以及來自你所列傳送者的密語;公開訊息與其他內容都留在聊天中。',
+        body: 'Mod Panel for Roll20 是一個瀏覽器擴充功能,能將 Mod 卡片(選單、提示、精靈與狀態卡片)從聊天移到側邊面板,讓聊天留給玩家。它會移動 Mod 為面板標記的卡片、任何 Mod 以密語傳送的卡片,以及來自你所列傳送者的卡片;公開訊息與其他內容都留在聊天中。',
         unchanged:
           '它只改變你自己瀏覽器的顯示內容。遊戲及其聊天紀錄中不會刪除任何東西。沒有擴充功能或將其關閉時,聊天會像以前一樣顯示每張卡片,因此同一桌可以混合使用與不使用的玩家。',
       },
@@ -1354,7 +1354,7 @@ const ModPanelMod = (() => {
           '頂端的下拉式選單可顯示所有 Mod 的卡片,或只顯示你勾選的 Mod 的卡片。',
           '面板中的按鈕與聊天中的運作方式相同:按下後會以你的身分執行 Mod 指令。',
           '卡片上的 × 會關閉該卡片;Mod 標題上的 × 會清除該 Mod 的卡片。– 會將浮動視窗收合為標題列;« 會將左側面板收合為窄條。收合時會計算新卡片的數量。',
-          '設定(⚙)中的 Move whispers from any Mod 預設為開啟:Mod 傳送的每則密語都會移到面板,即使該 Mod 沒有標記卡片也一樣。在其下方,可列出密語一律要移動的傳送者,以及卡片永不移動的傳送者。',
+          '設定(⚙)中的 Move cards from any Mod 預設為開啟:Mod 以密語傳送的每張卡片都會移到面板,即使該 Mod 沒有標記卡片也一樣。在其下方,可列出卡片一律要移動的傳送者,以及卡片永不移動的傳送者。',
           '取消勾選 Move Mod cards out of chat,即可一次將所有卡片放回聊天,例如 Roll20 客服要求你關閉擴充功能時。',
           '重新載入後,面板會從聊天紀錄重建。以 noarchive 傳送的卡片不在紀錄中,因此會像在聊天中一樣消失。',
         ],
@@ -1456,7 +1456,7 @@ const ModPanelMod = (() => {
       statusNote: 'Tato karta má klíč, takže ji Obnovit v panelu nahradí.',
       note: 'Poznámka {count}: poznámky nemají klíč, takže se skládají na sebe.',
       plainFirst:
-        'Obyčejný šepot A, bez značky. Rozšíření ho přesune jako šepot od Modu, pokud „{sender}“ není v jeho seznamu odesílatelů, kteří se nikdy nepřesouvají.',
+        'Obyčejný šepot A, bez značky. Rozšíření ho přesune jako kartu od Modu, pokud „{sender}“ není v jeho seznamu odesílatelů, kteří se nikdy nepřesouvají.',
       plainSecond: 'Obyčejný šepot B, od stejného odesílatele, takže Roll20 jméno vynechá.',
       publicBody: 'Veřejná zpráva poslaná všem bez značky. Rozšíření ji nikdy nepřesune.',
     },
@@ -1524,7 +1524,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Verze',
       overview: {
         heading: 'Co to je',
-        body: 'Mod Panel for Roll20 je rozšíření prohlížeče, které přesouvá karty Modů (nabídky, dotazy, průvodce a stavové karty) z chatu do postranního panelu, takže chat zůstane hráčům. Přesouvá karty, které pro něj nějaký Mod označí, šepoty od libovolného Modu a šepoty od odesílatelů, které uvedeš; veřejné zprávy a vše ostatní zůstávají v chatu.',
+        body: 'Mod Panel for Roll20 je rozšíření prohlížeče, které přesouvá karty Modů (nabídky, dotazy, průvodce a stavové karty) z chatu do postranního panelu, takže chat zůstane hráčům. Přesouvá karty, které pro něj nějaký Mod označí, karty, které pošeptá libovolný Mod, a karty od odesílatelů, které uvedeš; veřejné zprávy a vše ostatní zůstávají v chatu.',
         unchanged:
           'Mění jen to, co zobrazuje tvůj vlastní prohlížeč. Ze hry ani z jejího archivu chatu se nic neodstraní. Bez rozšíření, nebo když je vypnuté, chat zobrazuje každou kartu přesně jako dřív, takže u jednoho stolu mohou být hráči, kteří ho používají, i ti, kteří ne.',
       },
@@ -1552,7 +1552,7 @@ const ModPanelMod = (() => {
           'Rozbalovací nabídka nahoře ukazuje karty všech Modů, nebo jen těch, které zaškrtneš.',
           'Tlačítka v panelu fungují stejně jako v chatu: kliknutí spustí příkaz Modu tvým jménem.',
           '× na kartě ji zavře; × v záhlaví Modu vyčistí daný Mod. – sbalí plovoucí okno do záhlaví; « sbalí levý postranní panel do úzkého pruhu. Dokud je sbalený, nové karty se počítají.',
-          'Move whispers from any Mod v nastavení (⚙) je zpočátku zapnuté: každý šepot, který Mod pošle, se přesune do panelu, i od Modů, které své karty neoznačují. Pod ním uveď odesílatele, jejichž šepoty se mají přesouvat vždy, a odesílatele, jejichž karty se nemají přesouvat nikdy.',
+          'Move cards from any Mod v nastavení (⚙) je zpočátku zapnuté: každá karta, kterou Mod pošeptá, se přesune do panelu, i od Modů, které své karty neoznačují. Pod ním uveď odesílatele, jejichž karty se mají přesouvat vždy, a odesílatele, jejichž karty se nemají přesouvat nikdy.',
           'Zruš zaškrtnutí Move Mod cards out of chat a všechny karty se najednou vrátí do chatu, například když tě podpora Roll20 požádá o vypnutí rozšíření.',
           'Po znovunačtení se panel sestaví z historie chatu. Karty poslané s noarchive v této historii nejsou, takže zmizí, stejně jako z chatu.',
         ],
@@ -1655,7 +1655,7 @@ const ModPanelMod = (() => {
       statusNote: 'Dette kort har en nøgle, så Opdater erstatter det i panelet.',
       note: 'Note {count}: noter har ingen nøgle, så de lægges oven på hinanden.',
       plainFirst:
-        'Almindelig hvisken A, uden markør. Udvidelsen flytter den som hvisken fra en Mod, medmindre ”{sender}” står på dens liste over afsendere, der aldrig skal flyttes.',
+        'Almindelig hvisken A, uden markør. Udvidelsen flytter den som et kort fra en Mod, medmindre ”{sender}” står på dens liste over afsendere, der aldrig skal flyttes.',
       plainSecond: 'Almindelig hvisken B, fra samme afsender, så Roll20 udelader navnet.',
       publicBody: 'En offentlig besked, sendt til alle uden markør. Udvidelsen flytter den aldrig.',
     },
@@ -1723,7 +1723,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Version',
       overview: {
         heading: 'Hvad det er',
-        body: 'Mod Panel for Roll20 er en browserudvidelse, der flytter Mod-kort (menuer, spørgsmål, guider og statuskort) ud af chatten og over i et sidepanel, så chatten er fri til spillerne. Den flytter kort, som en Mod markerer til den, hvisken fra enhver Mod og hvisken fra afsendere, du har på listen; offentlige beskeder og alt andet bliver i chatten.',
+        body: 'Mod Panel for Roll20 er en browserudvidelse, der flytter Mod-kort (menuer, spørgsmål, guider og statuskort) ud af chatten og over i et sidepanel, så chatten er fri til spillerne. Den flytter kort, som en Mod markerer til den, kort, som enhver Mod hvisker, og kort fra afsendere, du har på listen; offentlige beskeder og alt andet bliver i chatten.',
         unchanged:
           'Den ændrer kun, hvad din egen browser viser. Intet fjernes fra spillet eller dets chatarkiv. Uden udvidelsen, eller når den er slået fra, viser chatten hvert kort præcis som før, så ved samme bord kan spillere, der bruger den, og spillere, der ikke gør, sagtens blandes.',
       },
@@ -1751,7 +1751,7 @@ const ModPanelMod = (() => {
           'Rullelisten øverst viser kort fra alle Mods eller kun fra de Mods, du sætter flueben ved.',
           'Knapper i panelet virker som i chatten: et klik kører Mod-kommandoen som dig.',
           '× på et kort lukker det; × på en Mod-overskrift rydder den Mod. – klapper det flydende vindue sammen til titellinjen; « klapper sidepanelet sammen til en smal stribe. Nye kort tælles, mens det er klappet sammen.',
-          'Move whispers from any Mod i indstillingerne (⚙) er slået til fra start: al hvisken, som en Mod sender, flyttes til panelet, også fra Mods, der ikke markerer deres kort. Under den kan du angive afsendere, hvis hvisken altid skal flyttes, og afsendere, hvis kort aldrig skal flyttes.',
+          'Move cards from any Mod i indstillingerne (⚙) er slået til fra start: hvert kort, som en Mod hvisker, flyttes til panelet, også fra Mods, der ikke markerer deres kort. Under den kan du angive afsendere, hvis kort altid skal flyttes, og afsendere, hvis kort aldrig skal flyttes.',
           'Fjern fluebenet ved Move Mod cards out of chat for at sende alle kort tilbage til chatten på én gang, fx hvis Roll20-support beder dig slå udvidelser fra.',
           'Efter en genindlæsning genopbygges panelet fra chathistorikken. Kort sendt med noarchive er ikke i den historik, så de er væk, ligesom fra chatten.',
         ],
@@ -1855,7 +1855,7 @@ const ModPanelMod = (() => {
       statusNote: 'Deze kaart heeft een sleutel, dus Vernieuwen vervangt hem in het paneel.',
       note: 'Notitie {count}: notities hebben geen sleutel, dus ze stapelen zich op.',
       plainFirst:
-        'Gewone fluistering A, zonder markering. De extensie verplaatst deze als fluistering van een Mod, tenzij “{sender}” in haar lijst staat van afzenders die nooit verplaatst worden.',
+        'Gewone fluistering A, zonder markering. De extensie verplaatst deze als kaart van een Mod, tenzij “{sender}” in haar lijst staat van afzenders die nooit verplaatst worden.',
       plainSecond: 'Gewone fluistering B, van dezelfde afzender, dus Roll20 laat de naam weg.',
       publicBody:
         'Een openbaar bericht, zonder markering naar iedereen gestuurd. De extensie verplaatst het nooit.',
@@ -1924,7 +1924,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Versie',
       overview: {
         heading: 'Wat het is',
-        body: 'Mod Panel for Roll20 is een browserextensie die Mod-kaarten (menu’s, vragen, wizards en statuskaarten) uit de chat naar een zijpaneel verplaatst, zodat de chat vrij blijft voor de spelers. Ze verplaatst kaarten die een Mod ervoor markeert, fluisteringen van elke Mod en fluisteringen van afzenders die je opgeeft; openbare berichten en al het andere blijven in de chat.',
+        body: 'Mod Panel for Roll20 is een browserextensie die Mod-kaarten (menu’s, vragen, wizards en statuskaarten) uit de chat naar een zijpaneel verplaatst, zodat de chat vrij blijft voor de spelers. Ze verplaatst kaarten die een Mod ervoor markeert, kaarten die een Mod fluistert en kaarten van afzenders die je opgeeft; openbare berichten en al het andere blijven in de chat.',
         unchanged:
           'Het verandert alleen wat je eigen browser toont. Er wordt niets uit het spel of het chatarchief verwijderd. Zonder de extensie, of als die uitgeschakeld is, toont de chat elke kaart precies zoals voorheen, dus aan één tafel kunnen spelers met en zonder de extensie gewoon samen spelen.',
       },
@@ -1952,7 +1952,7 @@ const ModPanelMod = (() => {
           'De keuzelijst bovenaan toont kaarten van alle Mods, of alleen van de Mods die je aanvinkt.',
           'Knoppen in het paneel werken zoals in de chat: een klik voert het Mod-commando uit als jou.',
           '× op een kaart sluit die; × op een Mod-kop wist die Mod. – klapt het zwevende venster in tot de titelbalk; « klapt het zijpaneel links in tot een smalle strook. Nieuwe kaarten worden geteld zolang het is ingeklapt.',
-          'Move whispers from any Mod staat in de instellingen (⚙) standaard aan: elke fluistering die een Mod stuurt, gaat naar het paneel, ook van Mods die hun kaarten niet markeren. Geef daaronder de afzenders op van wie de fluisteringen altijd verplaatst moeten worden, en de afzenders van wie de kaarten nooit verplaatst mogen worden.',
+          'Move cards from any Mod staat in de instellingen (⚙) standaard aan: elke kaart die een Mod fluistert, gaat naar het paneel, ook van Mods die hun kaarten niet markeren. Geef daaronder de afzenders op van wie de kaarten altijd verplaatst moeten worden, en de afzenders van wie de kaarten nooit verplaatst mogen worden.',
           'Vink Move Mod cards out of chat uit om alle kaarten in één keer terug in de chat te zetten, bijvoorbeeld als Roll20-support je vraagt extensies uit te zetten.',
           'Na herladen bouwt het paneel zich opnieuw op uit de chatgeschiedenis. Kaarten die met noarchive zijn gestuurd staan niet in die geschiedenis, dus die zijn weg, net als uit de chat.',
         ],
@@ -2056,7 +2056,7 @@ const ModPanelMod = (() => {
       statusNote: 'This card has a key, so Refresh replaces it in the panel.',
       note: 'Note {count}: notes have no key, so they stack.',
       plainFirst:
-        'Plain whisper A, with no marker. The extension moves it as a whisper from a Mod, unless "{sender}" is in its list of senders never to move.',
+        'Plain whisper A, with no marker. The extension moves it as a card from a Mod, unless "{sender}" is in its list of senders never to move.',
       plainSecond: 'Plain whisper B, from the same sender, so Roll20 leaves out the name.',
       publicBody:
         'A public message, sent to everyone with no marker. The extension never moves it.',
@@ -2125,7 +2125,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Version',
       overview: {
         heading: 'What It Is',
-        body: 'Mod Panel for Roll20 is a browser extension that moves Mod cards (menus, prompts, wizards and status cards) out of the chat into a side panel, so the chat is left for the players. It moves cards a Mod marks for it, whispers from any Mod, and whispers from senders you list; public messages and everything else stay in chat.',
+        body: 'Mod Panel for Roll20 is a browser extension that moves Mod cards (menus, prompts, wizards and status cards) out of the chat into a side panel, so the chat is left for the players. It moves cards a Mod marks for it, cards whispered by any Mod, and cards from senders you list; public messages and everything else stay in chat.',
         unchanged:
           'It changes only what your own browser shows. Nothing is removed from the game or its chat archive. Without the extension, or with it switched off, the chat shows every card exactly as before, so a table can mix players who use it with players who do not.',
       },
@@ -2153,7 +2153,7 @@ const ModPanelMod = (() => {
           'The drop-down at the top shows cards from every Mod, or only from the Mods you tick.',
           'Buttons in the panel work as they do in chat: a click runs the Mod command as you.',
           '× on a card dismisses it; × on a Mod heading clears that Mod. – collapses the floating window to its title bar; « collapses the left side panel to a narrow strip. New cards are counted while it is collapsed.',
-          'Move whispers from any Mod, in the settings (⚙), is on at first: every whisper a Mod sends moves to the panel, even from Mods that do not mark their cards. Below it, list senders whose whispers should always move, and senders whose cards should never move.',
+          'Move cards from any Mod, in the settings (⚙), is on at first: every card a Mod whispers moves to the panel, even from Mods that do not mark their cards. Below it, list senders whose cards should always move, and senders whose cards should never move.',
           'Untick Move Mod cards out of chat to put every card back into chat at once, for example if Roll20 support asks you to switch extensions off.',
           'After a reload, the panel rebuilds from the chat history. Cards sent with noarchive are not in that history, so they are gone, as they are from chat.',
         ],
@@ -2256,7 +2256,7 @@ const ModPanelMod = (() => {
       statusNote: 'Tällä kortilla on avain, joten Päivitä korvaa sen paneelissa.',
       note: 'Muistiinpano {count}: muistiinpanoilla ei ole avainta, joten ne kasautuvat.',
       plainFirst:
-        'Tavallinen kuiskaus A, ilman merkkiä. Laajennus siirtää sen Modin kuiskauksena, ellei ”{sender}” ole sen luettelossa lähettäjistä, joita ei koskaan siirretä.',
+        'Tavallinen kuiskaus A, ilman merkkiä. Laajennus siirtää sen Modin korttina, ellei ”{sender}” ole sen luettelossa lähettäjistä, joita ei koskaan siirretä.',
       plainSecond: 'Tavallinen kuiskaus B samalta lähettäjältä, joten Roll20 jättää nimen pois.',
       publicBody:
         'Julkinen viesti, lähetetty kaikille ilman merkkiä. Laajennus ei koskaan siirrä sitä.',
@@ -2325,7 +2325,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Versio',
       overview: {
         heading: 'Mikä se on',
-        body: 'Mod Panel for Roll20 on selainlaajennus, joka siirtää Mod-kortit (valikot, kyselyt, ohjatut toiminnot ja tilakortit) chatista sivupaneeliin, jotta chat jää pelaajille. Se siirtää kortit, jotka Mod merkitsee sitä varten, kaikkien Modien kuiskaukset sekä kuiskaukset luettelemiltasi lähettäjiltä; julkiset viestit ja kaikki muu jäävät chattiin.',
+        body: 'Mod Panel for Roll20 on selainlaajennus, joka siirtää Mod-kortit (valikot, kyselyt, ohjatut toiminnot ja tilakortit) chatista sivupaneeliin, jotta chat jää pelaajille. Se siirtää kortit, jotka Mod merkitsee sitä varten, kortit, joita mikä tahansa Mod kuiskaa, sekä kortit luettelemiltasi lähettäjiltä; julkiset viestit ja kaikki muu jäävät chattiin.',
         unchanged:
           'Se muuttaa vain sitä, mitä oma selaimesi näyttää. Pelistä tai sen chat-arkistosta ei poisteta mitään. Ilman laajennusta, tai kun se on pois päältä, chat näyttää jokaisen kortin täsmälleen kuten ennenkin, joten samassa pöydässä voi olla sekä laajennusta käyttäviä että käyttämättömiä pelaajia.',
       },
@@ -2353,7 +2353,7 @@ const ModPanelMod = (() => {
           'Yläreunan pudotusvalikko näyttää kaikkien Modien kortit tai vain niiden Modien, jotka valitset.',
           'Paneelin painikkeet toimivat kuten chatissa: napsautus suorittaa Mod-komennon sinun nimissäsi.',
           '× kortissa sulkee sen; × Modin otsikossa tyhjentää sen Modin. – pienentää kelluvan ikkunan otsikkopalkiksi; « pienentää vasemman sivupaneelin kapeaksi kaistaleeksi. Uudet kortit lasketaan, kun se on pienennettynä.',
-          'Asetusten (⚙) kohta Move whispers from any Mod on aluksi päällä: jokainen Modin lähettämä kuiskaus siirtyy paneeliin, myös Modeilta, jotka eivät merkitse korttejaan. Luettele sen alla lähettäjät, joiden kuiskaukset siirretään aina, ja lähettäjät, joiden kortteja ei siirretä koskaan.',
+          'Asetusten (⚙) kohta Move cards from any Mod on aluksi päällä: jokainen Modin kuiskaama kortti siirtyy paneeliin, myös Modeilta, jotka eivät merkitse korttejaan. Luettele sen alla lähettäjät, joiden kortit siirretään aina, ja lähettäjät, joiden kortteja ei siirretä koskaan.',
           'Poista valinta kohdasta Move Mod cards out of chat palauttaaksesi kaikki kortit chattiin kerralla, esimerkiksi jos Roll20:n tuki pyytää poistamaan laajennukset käytöstä.',
           'Uudelleenlatauksen jälkeen paneeli rakentuu uudelleen chat-historiasta. noarchive-asetuksella lähetetyt kortit eivät ole siinä historiassa, joten ne ovat poissa, kuten chatistakin.',
         ],
@@ -2457,7 +2457,7 @@ const ModPanelMod = (() => {
       statusNote: 'Cette carte a une clé, donc Actualiser la remplace dans le panneau.',
       note: "Note {count} : les notes n'ont pas de clé, donc elles s'empilent.",
       plainFirst:
-        "Chuchotement simple A, sans marqueur. L'extension le déplace comme un chuchotement venant d'un Mod, sauf si « {sender} » figure dans sa liste des expéditeurs à ne jamais déplacer.",
+        "Chuchotement simple A, sans marqueur. L'extension le déplace comme une carte venant d'un Mod, sauf si « {sender} » figure dans sa liste des expéditeurs à ne jamais déplacer.",
       plainSecond: 'Chuchotement simple B, du même expéditeur, donc Roll20 omet le nom.',
       publicBody:
         "Un message public, envoyé à tous sans marqueur. L'extension ne le déplace jamais.",
@@ -2526,7 +2526,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Version',
       overview: {
         heading: 'Présentation',
-        body: "Mod Panel for Roll20 est une extension de navigateur qui déplace les cartes des Mods (menus, invites, assistants et cartes d'état) hors du chat vers un panneau latéral, pour laisser le chat aux joueurs. Elle déplace les cartes qu'un Mod marque pour elle, les chuchotements de n'importe quel Mod et ceux des expéditeurs que vous listez ; les messages publics et tout le reste restent dans le chat.",
+        body: "Mod Panel for Roll20 est une extension de navigateur qui déplace les cartes des Mods (menus, invites, assistants et cartes d'état) hors du chat vers un panneau latéral, pour laisser le chat aux joueurs. Elle déplace les cartes qu'un Mod marque pour elle, les cartes chuchotées par n'importe quel Mod et celles des expéditeurs que vous listez ; les messages publics et tout le reste restent dans le chat.",
         unchanged:
           "Elle ne change que ce qu'affiche votre propre navigateur. Rien n'est retiré de la partie ni de l'archive de son chat. Sans l'extension, ou si elle est désactivée, le chat affiche chaque carte exactement comme avant : une table peut donc mêler des joueurs qui l'utilisent et d'autres qui ne l'utilisent pas.",
       },
@@ -2554,7 +2554,7 @@ const ModPanelMod = (() => {
           'La liste déroulante en haut affiche les cartes de tous les Mods, ou seulement celles des Mods que vous cochez.',
           'Les boutons du panneau fonctionnent comme dans le chat : un clic lance la commande du Mod en votre nom.',
           '× sur une carte la ferme ; × sur un titre de Mod efface ce Mod. – réduit la fenêtre flottante à sa barre de titre ; « réduit le panneau latéral gauche à une bande étroite. Les nouvelles cartes sont comptées tant qu’il est réduit.',
-          "Move whispers from any Mod, dans les paramètres (⚙), est activé au départ : chaque chuchotement envoyé par un Mod passe dans le panneau, même venant de Mods qui ne marquent pas leurs cartes. En dessous, listez les expéditeurs dont les chuchotements doivent toujours être déplacés, et ceux dont les cartes ne doivent jamais l'être.",
+          "Move cards from any Mod, dans les paramètres (⚙), est activé au départ : chaque carte qu'un Mod chuchote passe dans le panneau, même venant de Mods qui ne marquent pas leurs cartes. En dessous, listez les expéditeurs dont les cartes doivent toujours être déplacées, et ceux dont les cartes ne doivent jamais l'être.",
           "Décochez Move Mod cards out of chat pour remettre d'un coup toutes les cartes dans le chat, par exemple si le support de Roll20 vous demande de désactiver vos extensions.",
           "Après un rechargement, le panneau se reconstruit à partir de l'historique du chat. Les cartes envoyées avec noarchive ne sont pas dans cet historique : elles ont donc disparu, comme dans le chat.",
         ],
@@ -2658,7 +2658,7 @@ const ModPanelMod = (() => {
       statusNote: 'Diese Karte hat einen Schlüssel, daher ersetzt Aktualisieren sie im Panel.',
       note: 'Notiz {count}: Notizen haben keinen Schlüssel, daher stapeln sie sich.',
       plainFirst:
-        'Einfaches Flüstern A, ohne Markierung. Die Erweiterung verschiebt es als Flüstern von einem Mod, außer „{sender}“ steht in ihrer Liste der Absender, die nie verschoben werden.',
+        'Einfaches Flüstern A, ohne Markierung. Die Erweiterung verschiebt es als Karte von einem Mod, außer „{sender}“ steht in ihrer Liste der Absender, die nie verschoben werden.',
       plainSecond: 'Einfaches Flüstern B, vom selben Absender, daher lässt Roll20 den Namen weg.',
       publicBody:
         'Eine öffentliche Nachricht an alle, ohne Markierung. Die Erweiterung verschiebt sie nie.',
@@ -2727,7 +2727,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Version',
       overview: {
         heading: 'Was es ist',
-        body: 'Mod Panel for Roll20 ist eine Browsererweiterung, die Mod-Karten (Menüs, Abfragen, Assistenten und Statuskarten) aus dem Chat in ein Seitenpanel verschiebt, damit der Chat den Spielern bleibt. Sie verschiebt Karten, die ein Mod dafür markiert, Flüsternachrichten von jedem Mod und Flüsternachrichten von Absendern, die du einträgst; öffentliche Nachrichten und alles andere bleiben im Chat.',
+        body: 'Mod Panel for Roll20 ist eine Browsererweiterung, die Mod-Karten (Menüs, Abfragen, Assistenten und Statuskarten) aus dem Chat in ein Seitenpanel verschiebt, damit der Chat den Spielern bleibt. Sie verschiebt Karten, die ein Mod dafür markiert, Karten, die ein beliebiger Mod flüstert, und Karten von Absendern, die du einträgst; öffentliche Nachrichten und alles andere bleiben im Chat.',
         unchanged:
           'Sie ändert nur, was dein eigener Browser anzeigt. Nichts wird aus dem Spiel oder seinem Chat-Archiv entfernt. Ohne die Erweiterung oder wenn sie ausgeschaltet ist, zeigt der Chat jede Karte genau wie vorher, sodass am Tisch Spieler mit und ohne Erweiterung gemischt sein können.',
       },
@@ -2755,7 +2755,7 @@ const ModPanelMod = (() => {
           'Das Auswahlmenü oben zeigt die Karten aller Mods oder nur die der Mods, die du ankreuzt.',
           'Schaltflächen im Panel funktionieren wie im Chat: Ein Klick führt den Mod-Befehl als du aus.',
           '× auf einer Karte schließt sie; × auf einer Mod-Überschrift leert diesen Mod. – klappt das schwebende Fenster auf seine Titelleiste ein; « klappt das linke Seitenpanel zu einem schmalen Streifen ein. Neue Karten werden gezählt, solange es eingeklappt ist.',
-          'Move whispers from any Mod in den Einstellungen (⚙) ist anfangs eingeschaltet: Jedes Flüstern, das ein Mod sendet, wandert ins Panel, auch von Mods, die ihre Karten nicht markieren. Darunter trägst du Absender ein, deren Flüstern immer verschoben werden soll, und Absender, deren Karten nie verschoben werden sollen.',
+          'Move cards from any Mod in den Einstellungen (⚙) ist anfangs eingeschaltet: Jede Karte, die ein Mod flüstert, wandert ins Panel, auch von Mods, die ihre Karten nicht markieren. Darunter trägst du Absender ein, deren Karten immer verschoben werden sollen, und Absender, deren Karten nie verschoben werden sollen.',
           'Entferne das Häkchen bei Move Mod cards out of chat, um alle Karten auf einmal in den Chat zurückzuholen, zum Beispiel wenn der Roll20-Support dich bittet, Erweiterungen auszuschalten.',
           'Nach einem Neuladen baut sich das Panel aus dem Chatverlauf neu auf. Karten, die mit noarchive gesendet wurden, sind nicht in diesem Verlauf und daher weg, genau wie im Chat.',
         ],
@@ -2859,7 +2859,7 @@ const ModPanelMod = (() => {
       statusNote: 'Αυτή η κάρτα έχει κλειδί, οπότε η Ανανέωση την αντικαθιστά στο πάνελ.',
       note: 'Σημείωση {count}: οι σημειώσεις δεν έχουν κλειδί, οπότε στοιβάζονται.',
       plainFirst:
-        'Απλός ψίθυρος Α, χωρίς σήμανση. Η επέκταση τον μεταφέρει ως ψίθυρο από Mod, εκτός αν το «{sender}» είναι στη λίστα της με αποστολείς που δεν μεταφέρονται ποτέ.',
+        'Απλός ψίθυρος Α, χωρίς σήμανση. Η επέκταση τον μεταφέρει ως κάρτα από Mod, εκτός αν το «{sender}» είναι στη λίστα της με αποστολείς που δεν μεταφέρονται ποτέ.',
       plainSecond: 'Απλός ψίθυρος Β, από τον ίδιο αποστολέα, οπότε το Roll20 παραλείπει το όνομα.',
       publicBody: 'Ένα δημόσιο μήνυμα προς όλους, χωρίς σήμανση. Η επέκταση δεν το μεταφέρει ποτέ.',
     },
@@ -2927,7 +2927,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Έκδοση',
       overview: {
         heading: 'Τι είναι',
-        body: "Το Mod Panel for Roll20 είναι μια επέκταση προγράμματος περιήγησης που μεταφέρει τις κάρτες των Mod (μενού, ερωτήσεις, οδηγούς και κάρτες κατάστασης) έξω από τη συνομιλία, σε ένα πλαϊνό πάνελ, ώστε η συνομιλία να μένει για τους παίκτες. Μεταφέρει τις κάρτες που ένα Mod σημαδεύει γι' αυτήν, τους ψιθύρους από οποιοδήποτε Mod και τους ψιθύρους από αποστολείς που ορίζετε· τα δημόσια μηνύματα και όλα τα υπόλοιπα μένουν στη συνομιλία.",
+        body: "Το Mod Panel for Roll20 είναι μια επέκταση προγράμματος περιήγησης που μεταφέρει τις κάρτες των Mod (μενού, ερωτήσεις, οδηγούς και κάρτες κατάστασης) έξω από τη συνομιλία, σε ένα πλαϊνό πάνελ, ώστε η συνομιλία να μένει για τους παίκτες. Μεταφέρει τις κάρτες που ένα Mod σημαδεύει γι' αυτήν, τις κάρτες που ψιθυρίζει οποιοδήποτε Mod και τις κάρτες από αποστολείς που ορίζετε· τα δημόσια μηνύματα και όλα τα υπόλοιπα μένουν στη συνομιλία.",
         unchanged:
           'Αλλάζει μόνο ό,τι δείχνει ο δικός σας περιηγητής. Τίποτα δεν αφαιρείται από το παιχνίδι ή από το αρχείο της συνομιλίας του. Χωρίς την επέκταση, ή όταν είναι απενεργοποιημένη, η συνομιλία δείχνει κάθε κάρτα ακριβώς όπως πριν, οπότε στο ίδιο τραπέζι μπορούν να παίζουν παίκτες που τη χρησιμοποιούν και παίκτες που δεν τη χρησιμοποιούν.',
       },
@@ -2955,7 +2955,7 @@ const ModPanelMod = (() => {
           'Η αναπτυσσόμενη λίστα στο επάνω μέρος δείχνει τις κάρτες όλων των Mod ή μόνο των Mod που επιλέγετε.',
           'Τα κουμπιά στο πάνελ λειτουργούν όπως στη συνομιλία: ένα κλικ εκτελεί την εντολή του Mod ως εσάς.',
           'Το × σε μια κάρτα την κλείνει· το × σε μια επικεφαλίδα Mod καθαρίζει εκείνο το Mod. Το – συμπτύσσει το αιωρούμενο παράθυρο στη γραμμή τίτλου του· το « συμπτύσσει το αριστερό πλαϊνό πάνελ σε μια στενή λωρίδα. Οι νέες κάρτες μετρώνται όσο είναι συμπτυγμένο.',
-          'Η επιλογή Move whispers from any Mod, στις ρυθμίσεις (⚙), είναι αρχικά ενεργή: κάθε ψίθυρος που στέλνει ένα Mod μεταφέρεται στο πάνελ, ακόμη και από Mod που δεν σημαδεύουν τις κάρτες τους. Από κάτω, ορίστε αποστολείς των οποίων οι ψίθυροι θα μεταφέρονται πάντα, και αποστολείς των οποίων οι κάρτες δεν θα μεταφέρονται ποτέ.',
+          'Η επιλογή Move cards from any Mod, στις ρυθμίσεις (⚙), είναι αρχικά ενεργή: κάθε κάρτα που ψιθυρίζει ένα Mod μεταφέρεται στο πάνελ, ακόμη και από Mod που δεν σημαδεύουν τις κάρτες τους. Από κάτω, ορίστε αποστολείς των οποίων οι κάρτες θα μεταφέρονται πάντα, και αποστολείς των οποίων οι κάρτες δεν θα μεταφέρονται ποτέ.',
           'Καταργήστε την επιλογή Move Mod cards out of chat για να επιστρέψουν όλες οι κάρτες μαζί στη συνομιλία, για παράδειγμα αν η υποστήριξη του Roll20 σάς ζητήσει να απενεργοποιήσετε τις επεκτάσεις.',
           'Μετά από επαναφόρτωση, το πάνελ ξαναχτίζεται από το ιστορικό της συνομιλίας. Οι κάρτες που στάλθηκαν με noarchive δεν υπάρχουν σε αυτό το ιστορικό, οπότε χάνονται, όπως και από τη συνομιλία.',
         ],
@@ -3059,7 +3059,7 @@ const ModPanelMod = (() => {
       statusNote: 'לכרטיס הזה יש מפתח, ולכן רענון מחליף אותו בלוח.',
       note: 'הערה {count}: להערות אין מפתח, ולכן הן נערמות.',
       plainFirst:
-        'לחישה רגילה א\', ללא סימון. התוסף מעביר אותה כלחישה מ-Mod, אלא אם "{sender}" נמצא ברשימת השולחים שלו שאין להעביר לעולם.',
+        'לחישה רגילה א\', ללא סימון. התוסף מעביר אותה ככרטיס מ-Mod, אלא אם "{sender}" נמצא ברשימת השולחים שלו שאין להעביר לעולם.',
       plainSecond: "לחישה רגילה ב', מאותו שולח, ולכן Roll20 משמיט את השם.",
       publicBody: 'הודעה ציבורית שנשלחת לכולם ללא סימון. התוסף אף פעם לא מעביר אותה.',
     },
@@ -3127,7 +3127,7 @@ const ModPanelMod = (() => {
       versionLabel: 'גרסה',
       overview: {
         heading: 'מה זה',
-        body: "Mod Panel for Roll20 הוא תוסף דפדפן שמעביר כרטיסי Mod (תפריטים, בקשות קלט, אשפים וכרטיסי מצב) מחוץ לצ'אט אל לוח צד, כך שהצ'אט נשאר לשחקנים. הוא מעביר כרטיסים ש-Mod מסמן עבורו, לחישות מכל Mod ולחישות משולחים שרשמתם; הודעות ציבוריות וכל השאר נשארים בצ'אט.",
+        body: "Mod Panel for Roll20 הוא תוסף דפדפן שמעביר כרטיסי Mod (תפריטים, בקשות קלט, אשפים וכרטיסי מצב) מחוץ לצ'אט אל לוח צד, כך שהצ'אט נשאר לשחקנים. הוא מעביר כרטיסים ש-Mod מסמן עבורו, כרטיסים שכל Mod שולח בלחישה וכרטיסים משולחים שרשמתם; הודעות ציבוריות וכל השאר נשארים בצ'אט.",
         unchanged:
           "הוא משנה רק את מה שהדפדפן שלכם מציג. שום דבר לא נמחק מהמשחק או מארכיון הצ'אט שלו. בלי התוסף, או כשהוא כבוי, הצ'אט מציג כל כרטיס בדיוק כמו קודם, כך שליד אותו שולחן יכולים לשחק יחד שחקנים שמשתמשים בו ושחקנים שלא.",
       },
@@ -3155,7 +3155,7 @@ const ModPanelMod = (() => {
           'התפריט הנפתח למעלה מציג כרטיסים מכל ה-Mods, או רק מה-Mods שתסמנו.',
           "כפתורים בלוח פועלים כמו בצ'אט: לחיצה מריצה את פקודת ה-Mod בשמכם.",
           '× על כרטיס סוגר אותו; × על כותרת של Mod מנקה את אותו Mod. – מכווץ את החלון הצף לשורת הכותרת שלו; \u200E«\u200E מכווץ את לוח הצד השמאלי לרצועה צרה. כרטיסים חדשים נספרים כל עוד הוא מכווץ.',
-          'בהגדרות (⚙), האפשרות Move whispers from any Mod מופעלת מלכתחילה: כל לחישה ש-Mod שולח עוברת ללוח, גם מ-Mods שלא מסמנים את הכרטיסים שלהם. מתחתיה, רשמו שולחים שהלחישות שלהם תמיד יועברו, ושולחים שהכרטיסים שלהם לעולם לא יועברו.',
+          'בהגדרות (⚙), האפשרות Move cards from any Mod מופעלת מלכתחילה: כל כרטיס ש-Mod שולח בלחישה עובר ללוח, גם מ-Mods שלא מסמנים את הכרטיסים שלהם. מתחתיה, רשמו שולחים שהכרטיסים שלהם תמיד יועברו, ושולחים שהכרטיסים שלהם לעולם לא יועברו.',
           "בטלו את הסימון של Move Mod cards out of chat כדי להחזיר את כל הכרטיסים לצ'אט בבת אחת, למשל אם התמיכה של Roll20 מבקשת מכם לכבות תוספים.",
           "אחרי טעינה מחדש, הלוח נבנה מחדש מהיסטוריית הצ'אט. כרטיסים שנשלחו עם noarchive לא נמצאים בהיסטוריה הזו, ולכן הם נעלמים, כמו מהצ'אט.",
         ],
@@ -3258,7 +3258,7 @@ const ModPanelMod = (() => {
       statusNote: 'Ennek a kártyának van kulcsa, így a Frissítés lecseréli a panelen.',
       note: '{count}. jegyzet: a jegyzeteknek nincs kulcsa, így egymásra halmozódnak.',
       plainFirst:
-        'A sima suttogás, jelölés nélkül. A bővítmény Modtól érkező suttogásként áthelyezi, hacsak „{sender}” nem szerepel a soha át nem helyezendő feladók listáján.',
+        'A sima suttogás, jelölés nélkül. A bővítmény Modtól érkező kártyaként áthelyezi, hacsak „{sender}” nem szerepel a soha át nem helyezendő feladók listáján.',
       plainSecond: 'B sima suttogás ugyanattól a feladótól, ezért a Roll20 elhagyja a nevet.',
       publicBody:
         'Mindenkinek küldött nyilvános üzenet, jelölés nélkül. A bővítmény soha nem helyezi át.',
@@ -3328,7 +3328,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Verzió',
       overview: {
         heading: 'Mi ez',
-        body: 'A Mod Panel for Roll20 egy böngészőbővítmény, amely a Mod-kártyákat (menüket, kérdéseket, varázslókat és állapotkártyákat) a chatből egy oldalpanelre helyezi át, így a chat a játékosoké marad. Áthelyezi azokat a kártyákat, amelyeket egy Mod megjelöl neki, bármely Mod suttogásait és az általad felsorolt feladók suttogásait; a nyilvános üzenetek és minden más a chatben marad.',
+        body: 'A Mod Panel for Roll20 egy böngészőbővítmény, amely a Mod-kártyákat (menüket, kérdéseket, varázslókat és állapotkártyákat) a chatből egy oldalpanelre helyezi át, így a chat a játékosoké marad. Áthelyezi azokat a kártyákat, amelyeket egy Mod megjelöl neki, a bármely Mod által suttogott kártyákat és az általad felsorolt feladók kártyáit; a nyilvános üzenetek és minden más a chatben marad.',
         unchanged:
           'Csak azt változtatja meg, amit a saját böngésződ mutat. Semmi sem törlődik a játékból vagy a chat archívumából. A bővítmény nélkül, vagy kikapcsolt bővítménnyel, a chat minden kártyát pontosan úgy mutat, mint korábban, így egy asztalnál vegyesen ülhetnek olyan játékosok, akik használják, és olyanok, akik nem.',
       },
@@ -3356,7 +3356,7 @@ const ModPanelMod = (() => {
           'A felső legördülő lista minden Mod kártyáit mutatja, vagy csak azokét, amelyeket bejelölsz.',
           'A panel gombjai úgy működnek, mint a chatben: egy kattintás a te nevedben futtatja a Mod parancsát.',
           'A × egy kártyán bezárja azt; a × egy Mod fejlécén kiüríti azt a Modot. A – a címsorára csukja össze a lebegő ablakot; a « keskeny sávvá csukja össze a bal oldali panelt. Az új kártyákat összecsukva is számolja.',
-          'A beállításokban (⚙) a Move whispers from any Mod kezdetben be van kapcsolva: minden suttogás, amelyet egy Mod küld, átkerül a panelre, még a kártyáikat nem jelölő Modoktól is. Alatta sorold fel azokat a feladókat, akiknek a suttogásai mindig átkerüljenek, és azokat, akiknek a kártyái soha ne kerüljenek át.',
+          'A beállításokban (⚙) a Move cards from any Mod kezdetben be van kapcsolva: minden kártya, amelyet egy Mod suttog, átkerül a panelre, még a kártyáikat nem jelölő Modoktól is. Alatta sorold fel azokat a feladókat, akiknek a kártyái mindig átkerüljenek, és azokat, akiknek a kártyái soha ne kerüljenek át.',
           'Vedd ki a pipát a Move Mod cards out of chat elől, hogy egyszerre minden kártya visszakerüljön a chatbe, például ha a Roll20 ügyfélszolgálata arra kér, hogy kapcsold ki a bővítményeket.',
           'Újratöltés után a panel a chat előzményeiből épül újra. A noarchive opcióval küldött kártyák nincsenek benne ezekben az előzményekben, ezért eltűnnek, ahogy a chatből is.',
         ],
@@ -3461,7 +3461,7 @@ const ModPanelMod = (() => {
       statusNote: 'Questa scheda ha una chiave, quindi Aggiorna la sostituisce nel pannello.',
       note: 'Nota {count}: le note non hanno chiave, quindi si impilano.',
       plainFirst:
-        "Sussurro semplice A, senza marcatore. L'estensione lo sposta come sussurro di un Mod, a meno che «{sender}» non sia nel suo elenco dei mittenti da non spostare mai.",
+        "Sussurro semplice A, senza marcatore. L'estensione lo sposta come scheda di un Mod, a meno che «{sender}» non sia nel suo elenco dei mittenti da non spostare mai.",
       plainSecond: 'Sussurro semplice B, dallo stesso mittente, quindi Roll20 omette il nome.',
       publicBody:
         "Un messaggio pubblico, inviato a tutti senza marcatore. L'estensione non lo sposta mai.",
@@ -3530,7 +3530,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Versione',
       overview: {
         heading: "Che cos'è",
-        body: "Mod Panel for Roll20 è un'estensione per browser che sposta le schede dei Mod (menu, richieste, procedure guidate e schede di stato) fuori dalla chat in un pannello laterale, così la chat resta ai giocatori. Sposta le schede che un Mod marca per essa, i sussurri di qualsiasi Mod e quelli dei mittenti che elenchi; i messaggi pubblici e tutto il resto restano in chat.",
+        body: "Mod Panel for Roll20 è un'estensione per browser che sposta le schede dei Mod (menu, richieste, procedure guidate e schede di stato) fuori dalla chat in un pannello laterale, così la chat resta ai giocatori. Sposta le schede che un Mod marca per essa, le schede sussurrate da qualsiasi Mod e quelle dei mittenti che elenchi; i messaggi pubblici e tutto il resto restano in chat.",
         unchanged:
           "Cambia solo ciò che mostra il tuo browser. Nulla viene rimosso dalla partita o dall'archivio della sua chat. Senza l'estensione, o con l'estensione disattivata, la chat mostra ogni scheda esattamente come prima, quindi allo stesso tavolo possono esserci giocatori che la usano e giocatori che non la usano.",
       },
@@ -3558,7 +3558,7 @@ const ModPanelMod = (() => {
           'Il menu a discesa in alto mostra le schede di tutti i Mod, o solo quelle dei Mod che selezioni.',
           'I pulsanti nel pannello funzionano come in chat: un clic esegue il comando del Mod a tuo nome.',
           "× su una scheda la chiude; × sull'intestazione di un Mod svuota quel Mod. – comprime la finestra mobile alla barra del titolo; « comprime il pannello laterale sinistro in una striscia stretta. Le nuove schede vengono contate mentre è compresso.",
-          "Move whispers from any Mod, nelle impostazioni (⚙), è attivo all'inizio: ogni sussurro inviato da un Mod passa nel pannello, anche dai Mod che non marcano le loro schede. Sotto, elenca i mittenti i cui sussurri vanno sempre spostati e quelli le cui schede non vanno mai spostate.",
+          "Move cards from any Mod, nelle impostazioni (⚙), è attivo all'inizio: ogni scheda sussurrata da un Mod passa nel pannello, anche dai Mod che non marcano le loro schede. Sotto, elenca i mittenti le cui schede vanno sempre spostate e quelli le cui schede non vanno mai spostate.",
           'Togli la spunta a Move Mod cards out of chat per riportare in un colpo tutte le schede in chat, per esempio se il supporto di Roll20 ti chiede di disattivare le estensioni.',
           'Dopo un ricaricamento, il pannello si ricostruisce dalla cronologia della chat. Le schede inviate con noarchive non sono in quella cronologia, quindi spariscono, come dalla chat.',
         ],
@@ -3663,7 +3663,7 @@ const ModPanelMod = (() => {
       statusNote: 'このカードにはキーがあるため、「更新」でパネル内のカードが置き換わります。',
       note: 'メモ {count}:メモにはキーがないため、積み重なります。',
       plainFirst:
-        'マークなしの通常のささやき A。拡張機能はこれを Mod からのささやきとして移動します。ただし、「{sender}」が移動しない送信者のリストにある場合は移動しません。',
+        'マークなしの通常のささやき A。拡張機能はこれを Mod からのカードとして移動します。ただし、「{sender}」が移動しない送信者のリストにある場合は移動しません。',
       plainSecond: '通常のささやき B。同じ送信者からなので、Roll20 は名前を省略します。',
       publicBody:
         'マークなしで全員に送られる公開メッセージ。拡張機能がこれを移動することはありません。',
@@ -3732,7 +3732,7 @@ const ModPanelMod = (() => {
       versionLabel: 'バージョン',
       overview: {
         heading: '概要',
-        body: 'Mod Panel for Roll20 は、Mod のカード(メニュー、プロンプト、ウィザード、状態カード)をチャットからサイドパネルへ移すブラウザー拡張機能です。これでチャットはプレイヤーのために空きます。移動するのは、Mod がパネル用にマークしたカード、すべての Mod からのささやき、リストに登録した送信者からのささやきです。公開メッセージやそれ以外はすべてチャットに残ります。',
+        body: 'Mod Panel for Roll20 は、Mod のカード(メニュー、プロンプト、ウィザード、状態カード)をチャットからサイドパネルへ移すブラウザー拡張機能です。これでチャットはプレイヤーのために空きます。移動するのは、Mod がパネル用にマークしたカード、すべての Mod がささやいたカード、リストに登録した送信者からのカードです。公開メッセージやそれ以外はすべてチャットに残ります。',
         unchanged:
           '変わるのは自分のブラウザーの表示だけです。ゲームやチャットの記録からは何も削除されません。拡張機能がない場合やオフにした場合、チャットにはこれまでどおりすべてのカードが表示されるので、使うプレイヤーと使わないプレイヤーが同じ卓に混在しても問題ありません。',
       },
@@ -3760,7 +3760,7 @@ const ModPanelMod = (() => {
           '上部のドロップダウンで、すべての Mod のカード、またはチェックを入れた Mod のカードだけを表示できます。',
           'パネル内のボタンはチャットと同じように動作します。クリックすると、あなたとして Mod のコマンドが実行されます。',
           'カードの × でそのカードを閉じ、Mod の見出しの × でその Mod のカードを消去します。– でフローティングウィンドウをタイトルバーだけに、« で左サイドパネルを細い帯に折りたたみます。折りたたんでいる間は新しいカードの数を数えます。',
-          '設定(⚙)の Move whispers from any Mod は最初からオンです。Mod が送るささやきは、カードにマークを付けない Mod のものも含めて、すべてパネルへ移動します。その下で、ささやきを常に移動する送信者と、カードを決して移動しない送信者を登録できます。',
+          '設定(⚙)の Move cards from any Mod は最初からオンです。Mod がささやくカードは、カードにマークを付けない Mod のものも含めて、すべてパネルへ移動します。その下で、カードを常に移動する送信者と、カードを決して移動しない送信者を登録できます。',
           'Move Mod cards out of chat のチェックを外すと、すべてのカードが一度にチャットへ戻ります。たとえば Roll20 サポートに拡張機能をオフにするよう求められたときに使います。',
           '再読み込み後、パネルはチャット履歴から再構築されます。noarchive で送られたカードは履歴に残らないため、チャットと同様に消えます。',
         ],
@@ -3863,7 +3863,7 @@ const ModPanelMod = (() => {
       statusNote: '이 카드에는 키가 있으므로 새로 고침하면 패널에서 대체됩니다.',
       note: '메모 {count}: 메모에는 키가 없으므로 쌓입니다.',
       plainFirst:
-        '표시 없는 일반 귓속말 A. 확장 프로그램은 이 귓속말을 Mod의 귓속말로 보고 옮깁니다. 단, "{sender}"이(가) 절대 옮기지 않을 발신자 목록에 있으면 옮기지 않습니다.',
+        '표시 없는 일반 귓속말 A. 확장 프로그램은 이 귓속말을 Mod의 카드로 보고 옮깁니다. 단, "{sender}"이(가) 절대 옮기지 않을 발신자 목록에 있으면 옮기지 않습니다.',
       plainSecond: '같은 발신자의 일반 귓속말 B. 그래서 Roll20이 이름을 생략합니다.',
       publicBody:
         '표시 없이 모두에게 보내는 공개 메시지. 확장 프로그램은 이 메시지를 절대 옮기지 않습니다.',
@@ -3932,7 +3932,7 @@ const ModPanelMod = (() => {
       versionLabel: '버전',
       overview: {
         heading: '소개',
-        body: 'Mod Panel for Roll20은 Mod 카드(메뉴, 프롬프트, 마법사, 상태 카드)를 채팅에서 사이드 패널로 옮겨 채팅을 플레이어에게 돌려주는 브라우저 확장 프로그램입니다. Mod가 패널용으로 표시한 카드, 모든 Mod의 귓속말, 목록에 넣은 발신자의 귓속말을 옮기며, 공개 메시지와 나머지는 모두 채팅에 남습니다.',
+        body: 'Mod Panel for Roll20은 Mod 카드(메뉴, 프롬프트, 마법사, 상태 카드)를 채팅에서 사이드 패널로 옮겨 채팅을 플레이어에게 돌려주는 브라우저 확장 프로그램입니다. Mod가 패널용으로 표시한 카드, 모든 Mod가 귓속말로 보낸 카드, 목록에 넣은 발신자의 카드를 옮기며, 공개 메시지와 나머지는 모두 채팅에 남습니다.',
         unchanged:
           '바뀌는 것은 내 브라우저에 보이는 화면뿐입니다. 게임이나 채팅 기록에서는 아무것도 삭제되지 않습니다. 확장 프로그램이 없거나 꺼져 있으면 채팅에 모든 카드가 예전과 똑같이 보이므로, 사용하는 플레이어와 사용하지 않는 플레이어가 한 테이블에 섞여 있어도 됩니다.',
       },
@@ -3960,7 +3960,7 @@ const ModPanelMod = (() => {
           '위쪽 드롭다운에서 모든 Mod의 카드나 선택한 Mod의 카드만 표시할 수 있습니다.',
           '패널의 버튼은 채팅에서와 똑같이 작동합니다. 클릭하면 내 이름으로 Mod 명령어가 실행됩니다.',
           '카드의 ×는 그 카드를 닫고, Mod 제목의 ×는 그 Mod의 카드를 모두 지웁니다. –는 떠 있는 창을 제목 표시줄로 접고, «는 왼쪽 사이드 패널을 좁은 띠로 접습니다. 접혀 있는 동안에는 새 카드 수를 셉니다.',
-          '설정(⚙)의 Move whispers from any Mod는 처음부터 켜져 있습니다. Mod가 보내는 귓속말은 카드를 표시하지 않는 Mod의 것이라도 모두 패널로 옮깁니다. 그 아래에는 귓속말을 항상 옮길 발신자와 카드를 절대 옮기지 않을 발신자를 넣을 수 있습니다.',
+          '설정(⚙)의 Move cards from any Mod는 처음부터 켜져 있습니다. Mod가 귓속말로 보내는 카드는 카드를 표시하지 않는 Mod의 것이라도 모두 패널로 옮깁니다. 그 아래에는 카드를 항상 옮길 발신자와 카드를 절대 옮기지 않을 발신자를 넣을 수 있습니다.',
           'Move Mod cards out of chat 체크를 해제하면 모든 카드가 한 번에 채팅으로 돌아갑니다. 예를 들어 Roll20 지원팀이 확장 프로그램을 끄라고 할 때 쓰세요.',
           '새로 고침하면 패널이 채팅 기록에서 다시 만들어집니다. noarchive로 보낸 카드는 기록에 없으므로 채팅에서와 마찬가지로 사라집니다.',
         ],
@@ -4063,7 +4063,7 @@ const ModPanelMod = (() => {
       statusNote: 'Ta karta ma klucz, więc Odśwież zastępuje ją w panelu.',
       note: 'Notatka {count}: notatki nie mają klucza, więc się piętrzą.',
       plainFirst:
-        'Zwykły szept A, bez znacznika. Rozszerzenie przenosi go jako szept od Moda, chyba że „{sender}” jest na jego liście nadawców, których nigdy nie przenosi.',
+        'Zwykły szept A, bez znacznika. Rozszerzenie przenosi go jako kartę od Moda, chyba że „{sender}” jest na jego liście nadawców, których nigdy nie przenosi.',
       plainSecond: 'Zwykły szept B od tego samego nadawcy, więc Roll20 pomija nazwę.',
       publicBody:
         'Wiadomość publiczna, wysłana do wszystkich bez znacznika. Rozszerzenie nigdy jej nie przenosi.',
@@ -4132,7 +4132,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Wersja',
       overview: {
         heading: 'Co to jest',
-        body: 'Mod Panel for Roll20 to rozszerzenie przeglądarki, które przenosi karty Modów (menu, monity, kreatory i karty stanu) z czatu do panelu bocznego, dzięki czemu czat zostaje dla graczy. Przenosi karty, które Mod oznaczył dla panelu, szepty od dowolnego Moda i szepty od nadawców z Twojej listy; wiadomości publiczne i wszystko inne zostają na czacie.',
+        body: 'Mod Panel for Roll20 to rozszerzenie przeglądarki, które przenosi karty Modów (menu, monity, kreatory i karty stanu) z czatu do panelu bocznego, dzięki czemu czat zostaje dla graczy. Przenosi karty, które Mod oznaczył dla panelu, karty szeptane przez dowolnego Moda i karty od nadawców z Twojej listy; wiadomości publiczne i wszystko inne zostają na czacie.',
         unchanged:
           'Zmienia się tylko to, co pokazuje Twoja własna przeglądarka. Nic nie jest usuwane z gry ani z archiwum czatu. Bez rozszerzenia lub gdy jest wyłączone, czat pokazuje każdą kartę dokładnie tak jak wcześniej, więc przy jednym stole mogą grać osoby z rozszerzeniem i bez niego.',
       },
@@ -4160,7 +4160,7 @@ const ModPanelMod = (() => {
           'Lista rozwijana u góry pokazuje karty wszystkich Modów albo tylko tych, które zaznaczysz.',
           'Przyciski w panelu działają tak samo jak na czacie: kliknięcie uruchamia polecenie Moda w Twoim imieniu.',
           '× na karcie ją zamyka; × na nagłówku Moda czyści karty tego Moda. – zwija pływające okno do paska tytułu; « zwija lewy panel boczny do wąskiego paska. Gdy jest zwinięty, nowe karty są liczone.',
-          'Opcja Move whispers from any Mod w ustawieniach (⚙) jest na początku włączona: każdy szept wysłany przez Moda trafia do panelu, nawet od Modów, które nie oznaczają swoich kart. Pod nią wpisz nadawców, których szepty mają być zawsze przenoszone, oraz nadawców, których karty nigdy nie mają być przenoszone.',
+          'Opcja Move cards from any Mod w ustawieniach (⚙) jest na początku włączona: każda karta szeptana przez Moda trafia do panelu, nawet od Modów, które nie oznaczają swoich kart. Pod nią wpisz nadawców, których karty mają być zawsze przenoszone, oraz nadawców, których karty nigdy nie mają być przenoszone.',
           'Odznacz Move Mod cards out of chat, aby od razu przywrócić wszystkie karty na czat, na przykład gdy wsparcie Roll20 poprosi o wyłączenie rozszerzeń.',
           'Po przeładowaniu panel odbudowuje się z historii czatu. Karty wysłane z noarchive nie trafiają do tej historii, więc znikają, tak jak z czatu.',
         ],
@@ -4263,7 +4263,7 @@ const ModPanelMod = (() => {
       statusNote: 'Este cartão tem uma chave, por isso Atualizar substitui-o no painel.',
       note: 'Nota {count}: as notas não têm chave, por isso acumulam-se.',
       plainFirst:
-        'Sussurro simples A, sem marcador. A extensão passa-o para o painel como sussurro de um Mod, a não ser que "{sender}" esteja na sua lista de remetentes que nunca passam.',
+        'Sussurro simples A, sem marcador. A extensão passa-o para o painel como cartão de um Mod, a não ser que "{sender}" esteja na sua lista de remetentes que nunca passam.',
       plainSecond: 'Sussurro simples B, do mesmo remetente, por isso o Roll20 omite o nome.',
       publicBody: 'Uma mensagem pública, enviada a todos sem marcador. A extensão nunca a move.',
     },
@@ -4331,7 +4331,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Versão',
       overview: {
         heading: 'O que é',
-        body: 'O Mod Panel for Roll20 é uma extensão de browser que tira os cartões dos Mods (menus, pedidos, assistentes e cartões de estado) do chat e os coloca num painel lateral, deixando o chat para os jogadores. Passam para lá os cartões que um Mod marca para ela, os sussurros de qualquer Mod e os sussurros dos remetentes que indicar; as mensagens públicas e tudo o resto ficam no chat.',
+        body: 'O Mod Panel for Roll20 é uma extensão de browser que tira os cartões dos Mods (menus, pedidos, assistentes e cartões de estado) do chat e os coloca num painel lateral, deixando o chat para os jogadores. Passam para lá os cartões que um Mod marca para ela, os cartões sussurrados por qualquer Mod e os cartões dos remetentes que indicar; as mensagens públicas e tudo o resto ficam no chat.',
         unchanged:
           'Altera apenas o que o seu próprio browser mostra. Nada é removido do jogo nem do arquivo do chat. Sem a extensão, ou com ela desligada, o chat mostra todos os cartões exatamente como antes, por isso uma mesa pode juntar jogadores que a usam com jogadores que não a usam.',
       },
@@ -4359,7 +4359,7 @@ const ModPanelMod = (() => {
           'A lista pendente no topo mostra os cartões de todos os Mods, ou só dos Mods que assinalar.',
           'Os botões do painel funcionam como no chat: um clique executa o comando do Mod em seu nome.',
           '× num cartão dispensa-o; × no título de um Mod limpa esse Mod. – recolhe a janela flutuante para a barra de título; « recolhe o painel lateral esquerdo para uma faixa estreita. Os cartões novos são contados enquanto está recolhido.',
-          '"Move whispers from any Mod", nas definições (⚙), está ligado de início: todos os sussurros que um Mod envia passam para o painel, mesmo de Mods que não marcam os seus cartões. Por baixo, indique os remetentes cujos sussurros devem passar sempre e os remetentes cujos cartões nunca devem passar.',
+          '"Move cards from any Mod", nas definições (⚙), está ligado de início: todos os cartões que um Mod sussurra passam para o painel, mesmo de Mods que não marcam os seus cartões. Por baixo, indique os remetentes cujos cartões devem passar sempre e os remetentes cujos cartões nunca devem passar.',
           'Desmarque "Move Mod cards out of chat" para devolver todos os cartões ao chat de uma só vez, por exemplo se o suporte do Roll20 lhe pedir para desligar as extensões.',
           'Depois de recarregar, o painel reconstrói-se a partir do histórico do chat. Os cartões enviados com noarchive não estão nesse histórico, por isso desaparecem, tal como desaparecem do chat.',
         ],
@@ -4463,7 +4463,7 @@ const ModPanelMod = (() => {
       statusNote: 'Este cartão tem uma chave, então Atualizar o substitui no painel.',
       note: 'Nota {count}: notas não têm chave, então se acumulam.',
       plainFirst:
-        'Sussurro simples A, sem marcador. A extensão o move como um sussurro de um Mod, a menos que "{sender}" esteja na lista de remetentes que ela nunca deve mover.',
+        'Sussurro simples A, sem marcador. A extensão o move como um cartão de um Mod, a menos que "{sender}" esteja na lista de remetentes que ela nunca deve mover.',
       plainSecond: 'Sussurro simples B, do mesmo remetente, então o Roll20 omite o nome.',
       publicBody: 'Uma mensagem pública, enviada a todos sem marcador. A extensão nunca a move.',
     },
@@ -4531,7 +4531,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Versão',
       overview: {
         heading: 'O que é',
-        body: 'Mod Panel for Roll20 é uma extensão de navegador que leva os cartões de Mods (menus, perguntas, assistentes e cartões de status) do chat para um painel lateral, deixando o chat para os jogadores. Ela move os cartões que um Mod marca para ela, os sussurros de qualquer Mod e os sussurros de remetentes que você listar; mensagens públicas e todo o resto ficam no chat.',
+        body: 'Mod Panel for Roll20 é uma extensão de navegador que leva os cartões de Mods (menus, perguntas, assistentes e cartões de status) do chat para um painel lateral, deixando o chat para os jogadores. Ela move os cartões que um Mod marca para ela, os cartões sussurrados por qualquer Mod e os cartões de remetentes que você listar; mensagens públicas e todo o resto ficam no chat.',
         unchanged:
           'Ela muda apenas o que o seu próprio navegador mostra. Nada é removido do jogo nem do arquivo do chat. Sem a extensão, ou com ela desligada, o chat mostra todos os cartões exatamente como antes, então uma mesa pode misturar jogadores que a usam com jogadores que não a usam.',
       },
@@ -4559,7 +4559,7 @@ const ModPanelMod = (() => {
           'O menu suspenso no topo mostra os cartões de todos os Mods, ou só dos Mods que você marcar.',
           'Os botões no painel funcionam como no chat: um clique executa o comando do Mod como você.',
           '× em um cartão o descarta; × no título de um Mod limpa aquele Mod. – recolhe a janela flutuante para a barra de título; « recolhe o painel lateral esquerdo para uma faixa estreita. Os cartões novos são contados enquanto ele está recolhido.',
-          '"Move whispers from any Mod", nas configurações (⚙), vem ativado de início: todo sussurro que um Mod envia vai para o painel, mesmo de Mods que não marcam seus cartões. Abaixo dele, liste os remetentes cujos sussurros devem sempre ser movidos e os remetentes cujos cartões nunca devem ser movidos.',
+          '"Move cards from any Mod", nas configurações (⚙), vem ativado de início: todo cartão que um Mod sussurra vai para o painel, mesmo de Mods que não marcam seus cartões. Abaixo dele, liste os remetentes cujos cartões devem sempre ser movidos e os remetentes cujos cartões nunca devem ser movidos.',
           'Desmarque "Move Mod cards out of chat" para devolver todos os cartões ao chat de uma vez, por exemplo se o suporte do Roll20 pedir para você desativar as extensões.',
           'Depois de recarregar, o painel se reconstrói a partir do histórico do chat. Cartões enviados com noarchive não estão nesse histórico, então somem, assim como somem do chat.',
         ],
@@ -4663,7 +4663,7 @@ const ModPanelMod = (() => {
       statusNote: 'У этой карточки есть ключ, поэтому Обновить заменяет её в панели.',
       note: 'Заметка {count}: у заметок нет ключа, поэтому они накапливаются.',
       plainFirst:
-        'Обычный шёпот A, без метки. Расширение переносит его как шёпот от Mod, если только «{sender}» нет в его списке отправителей, которых никогда не переносить.',
+        'Обычный шёпот A, без метки. Расширение переносит его как карточку от Mod, если только «{sender}» нет в его списке отправителей, которых никогда не переносить.',
       plainSecond: 'Обычный шёпот B от того же отправителя, поэтому Roll20 не показывает имя.',
       publicBody:
         'Публичное сообщение, отправленное всем без метки. Расширение никогда его не переносит.',
@@ -4732,7 +4732,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Версия',
       overview: {
         heading: 'Что это',
-        body: 'Mod Panel for Roll20 — браузерное расширение, которое переносит карточки Mod (меню, запросы, мастера и карточки состояния) из чата в боковую панель, оставляя чат игрокам. Оно переносит карточки, которые Mod отметил для панели, шёпот от любого Mod и шёпот от отправителей из вашего списка; публичные сообщения и всё остальное остаются в чате.',
+        body: 'Mod Panel for Roll20 — браузерное расширение, которое переносит карточки Mod (меню, запросы, мастера и карточки состояния) из чата в боковую панель, оставляя чат игрокам. Оно переносит карточки, которые Mod отметил для панели, карточки, отправленные шёпотом любым Mod, и карточки от отправителей из вашего списка; публичные сообщения и всё остальное остаются в чате.',
         unchanged:
           'Меняется только то, что показывает ваш собственный браузер. Из игры и архива чата ничего не удаляется. Без расширения или когда оно выключено, чат показывает каждую карточку точно так же, как раньше, поэтому за одним столом могут быть и игроки с расширением, и без него.',
       },
@@ -4760,7 +4760,7 @@ const ModPanelMod = (() => {
           'Раскрывающийся список вверху показывает карточки всех Mod или только тех, что вы отметите.',
           'Кнопки в панели работают так же, как в чате: нажатие запускает команду Mod от вашего имени.',
           '× на карточке закрывает её; × на заголовке Mod очищает карточки этого Mod. – сворачивает плавающее окно до заголовка; « сворачивает левую боковую панель в узкую полосу. Пока она свёрнута, новые карточки подсчитываются.',
-          'Параметр Move whispers from any Mod в настройках (⚙) изначально включён: весь шёпот, который отправляет Mod, переносится в панель, даже от Mod, которые не отмечают свои карточки. Ниже укажите отправителей, чей шёпот нужно переносить всегда, и отправителей, чьи карточки не нужно переносить никогда.',
+          'Параметр Move cards from any Mod в настройках (⚙) изначально включён: каждая карточка, которую Mod отправляет шёпотом, переносится в панель, даже от Mod, которые не отмечают свои карточки. Ниже укажите отправителей, чьи карточки нужно переносить всегда, и отправителей, чьи карточки не нужно переносить никогда.',
           'Снимите флажок Move Mod cards out of chat, чтобы сразу вернуть все карточки в чат, например если поддержка Roll20 просит отключить расширения.',
           'После перезагрузки панель восстанавливается из истории чата. Карточек, отправленных с noarchive, в этой истории нет, поэтому они исчезают, как и из чата.',
         ],
@@ -4865,7 +4865,7 @@ const ModPanelMod = (() => {
       statusNote: 'Esta tarjeta tiene clave, así que Actualizar la sustituye en el panel.',
       note: 'Nota {count}: las notas no tienen clave, así que se apilan.',
       plainFirst:
-        'Susurro simple A, sin marcador. La extensión lo mueve como susurro de un Mod, salvo que "{sender}" esté en su lista de remitentes que nunca se mueven.',
+        'Susurro simple A, sin marcador. La extensión lo mueve como tarjeta de un Mod, salvo que "{sender}" esté en su lista de remitentes que nunca se mueven.',
       plainSecond: 'Susurro simple B, del mismo remitente, así que Roll20 omite el nombre.',
       publicBody: 'Un mensaje público, enviado a todos sin marcador. La extensión nunca lo mueve.',
     },
@@ -4933,7 +4933,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Versión',
       overview: {
         heading: 'Qué es',
-        body: 'Mod Panel for Roll20 es una extensión de navegador que saca las tarjetas de los Mods (menús, preguntas, asistentes y tarjetas de estado) del chat y las lleva a un panel lateral, así el chat queda para los jugadores. Mueve las tarjetas que un Mod marca para ella, los susurros de cualquier Mod y los susurros de los remitentes que indiques; los mensajes públicos y todo lo demás se quedan en el chat.',
+        body: 'Mod Panel for Roll20 es una extensión de navegador que saca las tarjetas de los Mods (menús, preguntas, asistentes y tarjetas de estado) del chat y las lleva a un panel lateral, así el chat queda para los jugadores. Mueve las tarjetas que un Mod marca para ella, las tarjetas que susurra cualquier Mod y las tarjetas de los remitentes que indiques; los mensajes públicos y todo lo demás se quedan en el chat.',
         unchanged:
           'Solo cambia lo que muestra tu propio navegador. No se elimina nada de la partida ni del archivo del chat. Sin la extensión, o con ella desactivada, el chat muestra todas las tarjetas exactamente igual que antes, así que en una mesa pueden convivir jugadores que la usan y jugadores que no.',
       },
@@ -4961,7 +4961,7 @@ const ModPanelMod = (() => {
           'El menú desplegable de la parte superior muestra las tarjetas de todos los Mods o solo las de los Mods que marques.',
           'Los botones del panel funcionan igual que en el chat: un clic ejecuta el comando del Mod como si fueras tú.',
           '× en una tarjeta la descarta; × en el encabezado de un Mod vacía ese Mod. – contrae la ventana flotante a su barra de título; « contrae el panel lateral izquierdo a una franja estrecha. Las tarjetas nuevas se cuentan mientras está contraído.',
-          '"Move whispers from any Mod", en los ajustes (⚙), está activado de inicio: todos los susurros que envía un Mod pasan al panel, incluso de Mods que no marcan sus tarjetas. Debajo, indica los remitentes cuyos susurros deben moverse siempre y los remitentes cuyas tarjetas no deben moverse nunca.',
+          '"Move cards from any Mod", en los ajustes (⚙), está activado de inicio: todas las tarjetas que susurra un Mod pasan al panel, incluso de Mods que no marcan sus tarjetas. Debajo, indica los remitentes cuyas tarjetas deben moverse siempre y los remitentes cuyas tarjetas no deben moverse nunca.',
           'Desmarca "Move Mod cards out of chat" para devolver todas las tarjetas al chat de una vez, por ejemplo si el soporte de Roll20 te pide que desactives las extensiones.',
           'Tras recargar, el panel se reconstruye a partir del historial del chat. Las tarjetas enviadas con noarchive no están en ese historial, así que desaparecen, igual que del chat.',
         ],
@@ -5065,7 +5065,7 @@ const ModPanelMod = (() => {
       statusNote: 'Det här kortet har en nyckel, så Uppdatera ersätter det i panelen.',
       note: 'Anteckning {count}: anteckningar har ingen nyckel, så de staplas.',
       plainFirst:
-        'Vanlig viskning A, utan markör. Tillägget flyttar den som en viskning från en Mod, om inte "{sender}" finns i dess lista över avsändare som aldrig ska flyttas.',
+        'Vanlig viskning A, utan markör. Tillägget flyttar den som ett kort från en Mod, om inte "{sender}" finns i dess lista över avsändare som aldrig ska flyttas.',
       plainSecond: 'Vanlig viskning B, från samma avsändare, så Roll20 utelämnar namnet.',
       publicBody:
         'Ett offentligt meddelande, skickat till alla utan markör. Tillägget flyttar det aldrig.',
@@ -5134,7 +5134,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Version',
       overview: {
         heading: 'Vad det är',
-        body: 'Mod Panel for Roll20 är ett webbläsartillägg som flyttar Mod-kort (menyer, frågor, guider och statuskort) från chatten till en sidopanel, så att chatten blir kvar åt spelarna. Det flyttar kort som en Mod markerar för tillägget, viskningar från alla Mods och viskningar från avsändare du listar; offentliga meddelanden och allt annat stannar i chatten.',
+        body: 'Mod Panel for Roll20 är ett webbläsartillägg som flyttar Mod-kort (menyer, frågor, guider och statuskort) från chatten till en sidopanel, så att chatten blir kvar åt spelarna. Det flyttar kort som en Mod markerar för tillägget, kort som viskas av vilken Mod som helst och kort från avsändare du listar; offentliga meddelanden och allt annat stannar i chatten.',
         unchanged:
           'Det ändrar bara vad din egen webbläsare visar. Ingenting tas bort från spelet eller dess chattarkiv. Utan tillägget, eller när det är avstängt, visar chatten alla kort precis som förut, så vid ett bord kan spelare som använder det blandas med spelare som inte gör det.',
       },
@@ -5162,7 +5162,7 @@ const ModPanelMod = (() => {
           'Rullgardinsmenyn högst upp visar kort från alla Mods, eller bara från de Mods du kryssar i.',
           'Knapparna i panelen fungerar som i chatten: ett klick kör Mod-kommandot som du.',
           '× på ett kort stänger det; × på en Mod-rubrik rensar den Mod:en. – fäller ihop det flytande fönstret till namnlisten; « fäller ihop den vänstra sidopanelen till en smal remsa. Nya kort räknas medan den är ihopfälld.',
-          '"Move whispers from any Mod" i inställningarna (⚙) är påslagen från början: varje viskning som en Mod skickar flyttas till panelen, även från Mods som inte markerar sina kort. Under den kan du lista avsändare vars viskningar alltid ska flyttas, och avsändare vars kort aldrig ska flyttas.',
+          '"Move cards from any Mod" i inställningarna (⚙) är påslagen från början: varje kort som en Mod viskar flyttas till panelen, även från Mods som inte markerar sina kort. Under den kan du lista avsändare vars kort alltid ska flyttas, och avsändare vars kort aldrig ska flyttas.',
           'Bocka ur "Move Mod cards out of chat" för att lägga tillbaka alla kort i chatten på en gång, till exempel om Roll20:s support ber dig stänga av tillägg.',
           'Efter en omladdning bygger panelen upp sig igen från chatthistoriken. Kort som skickats med noarchive finns inte i den historiken, så de är borta, precis som från chatten.',
         ],
@@ -5266,7 +5266,7 @@ const ModPanelMod = (() => {
       statusNote: 'Bu kartın bir anahtarı var, bu yüzden Yenile onu panelde değiştirir.',
       note: 'Not {count}: notların anahtarı yoktur, bu yüzden üst üste eklenir.',
       plainFirst:
-        'İşaretsiz düz fısıltı A. Uzantı bunu bir Moddan gelen fısıltı olarak taşır; ancak "{sender}" uzantının hiç taşınmayacak göndericiler listesindeyse taşımaz.',
+        'İşaretsiz düz fısıltı A. Uzantı bunu bir Moddan gelen kart olarak taşır; ancak "{sender}" uzantının hiç taşınmayacak göndericiler listesindeyse taşımaz.',
       plainSecond: 'Aynı göndericiden düz fısıltı B, bu yüzden Roll20 adı göstermez.',
       publicBody:
         'İşaretsiz olarak herkese gönderilen herkese açık bir mesaj. Uzantı onu asla taşımaz.',
@@ -5335,7 +5335,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Sürüm',
       overview: {
         heading: 'Nedir',
-        body: 'Mod Panel for Roll20, Mod kartlarını (menüler, sorular, sihirbazlar ve durum kartları) sohbetten çıkarıp bir yan panele taşıyan bir tarayıcı uzantısıdır; böylece sohbet oyunculara kalır. Bir Modun onun için işaretlediği kartları, herhangi bir Moddan gelen fısıltıları ve listelediğiniz göndericilerden gelen fısıltıları taşır; herkese açık mesajlar ve geri kalan her şey sohbette kalır.',
+        body: 'Mod Panel for Roll20, Mod kartlarını (menüler, sorular, sihirbazlar ve durum kartları) sohbetten çıkarıp bir yan panele taşıyan bir tarayıcı uzantısıdır; böylece sohbet oyunculara kalır. Bir Modun onun için işaretlediği kartları, herhangi bir Modun fısıldadığı kartları ve listelediğiniz göndericilerden gelen kartları taşır; herkese açık mesajlar ve geri kalan her şey sohbette kalır.',
         unchanged:
           'Yalnızca kendi tarayıcınızın gösterdiklerini değiştirir. Oyundan ya da sohbet arşivinden hiçbir şey silinmez. Uzantı yokken ya da kapalıyken sohbet her kartı tam eskisi gibi gösterir; bu yüzden aynı masada uzantıyı kullanan ve kullanmayan oyuncular bir arada oynayabilir.',
       },
@@ -5363,7 +5363,7 @@ const ModPanelMod = (() => {
           'Üstteki açılır liste tüm Modların ya da yalnızca işaretlediğiniz Modların kartlarını gösterir.',
           'Paneldeki düğmeler sohbetteki gibi çalışır: bir tıklama Mod komutunu sizin adınıza çalıştırır.',
           'Bir karttaki × onu kapatır; bir Mod başlığındaki × o Modu temizler. – kayan pencereyi başlık çubuğuna daraltır; « sol yan paneli dar bir şeride daraltır. Daraltılmışken yeni kartlar sayılır.',
-          'Ayarlardaki (⚙) "Move whispers from any Mod" başlangıçta açıktır: bir Modun gönderdiği her fısıltı, kartlarını işaretlemeyen Modlardan gelse bile panele taşınır. Onun altında, fısıltıları her zaman taşınacak göndericileri ve kartları hiçbir zaman taşınmayacak göndericileri listeleyin.',
+          'Ayarlardaki (⚙) "Move cards from any Mod" başlangıçta açıktır: bir Modun fısıldadığı her kart, kartlarını işaretlemeyen Modlardan gelse bile panele taşınır. Onun altında, kartları her zaman taşınacak göndericileri ve kartları hiçbir zaman taşınmayacak göndericileri listeleyin.',
           'Tüm kartları bir kerede sohbete geri koymak için "Move Mod cards out of chat" işaretini kaldırın; örneğin Roll20 desteği uzantıları kapatmanızı isterse.',
           'Yeniden yüklemeden sonra panel kendini sohbet geçmişinden yeniden oluşturur. noarchive ile gönderilen kartlar bu geçmişte yoktur, bu yüzden sohbetten olduğu gibi panelden de kaybolurlar.',
         ],
@@ -5468,7 +5468,7 @@ const ModPanelMod = (() => {
       statusNote: 'Ця картка має ключ, тож Оновити замінює її в панелі.',
       note: 'Нотатка {count}: нотатки не мають ключа, тож вони накопичуються.',
       plainFirst:
-        'Звичайний шепіт A, без позначки. Розширення переносить його як шепіт від Mod, якщо тільки «{sender}» немає в його списку відправників, яких ніколи не переносити.',
+        'Звичайний шепіт A, без позначки. Розширення переносить його як картку від Mod, якщо тільки «{sender}» немає в його списку відправників, яких ніколи не переносити.',
       plainSecond: 'Звичайний шепіт B від того самого відправника, тож Roll20 не показує імені.',
       publicBody:
         'Публічне повідомлення, надіслане всім без позначки. Розширення ніколи його не переносить.',
@@ -5537,7 +5537,7 @@ const ModPanelMod = (() => {
       versionLabel: 'Версія',
       overview: {
         heading: 'Що це',
-        body: 'Mod Panel for Roll20 — браузерне розширення, яке переносить картки Mod (меню, запити, майстри й картки стану) із чату до бічної панелі, залишаючи чат гравцям. Воно переносить картки, які Mod позначив для панелі, шепіт від будь-якого Mod і шепіт від відправників із вашого списку; публічні повідомлення й усе інше лишаються в чаті.',
+        body: 'Mod Panel for Roll20 — браузерне розширення, яке переносить картки Mod (меню, запити, майстри й картки стану) із чату до бічної панелі, залишаючи чат гравцям. Воно переносить картки, які Mod позначив для панелі, картки, надіслані шепотом будь-яким Mod, і картки від відправників із вашого списку; публічні повідомлення й усе інше лишаються в чаті.',
         unchanged:
           'Змінюється лише те, що показує ваш власний браузер. З гри та архіву чату нічого не видаляється. Без розширення або коли воно вимкнене, чат показує кожну картку точно так само, як раніше, тож за одним столом можуть бути й гравці з розширенням, і без нього.',
       },
@@ -5565,7 +5565,7 @@ const ModPanelMod = (() => {
           'Розкривний список угорі показує картки всіх Mod або лише тих, які ви позначите.',
           'Кнопки в панелі працюють так само, як у чаті: натискання запускає команду Mod від вашого імені.',
           '× на картці закриває її; × на заголовку Mod очищує картки цього Mod. – згортає плаваюче вікно до заголовка; « згортає ліву бічну панель у вузьку смугу. Поки вона згорнута, нові картки підраховуються.',
-          'Параметр Move whispers from any Mod у налаштуваннях (⚙) спочатку ввімкнено: увесь шепіт, який надсилає Mod, переноситься до панелі, навіть від Mod, які не позначають своїх карток. Нижче вкажіть відправників, чий шепіт треба переносити завжди, і відправників, чиї картки не треба переносити ніколи.',
+          'Параметр Move cards from any Mod у налаштуваннях (⚙) спочатку ввімкнено: кожна картка, яку Mod надсилає шепотом, переноситься до панелі, навіть від Mod, які не позначають своїх карток. Нижче вкажіть відправників, чиї картки треба переносити завжди, і відправників, чиї картки не треба переносити ніколи.',
           'Зніміть позначку Move Mod cards out of chat, щоб одразу повернути всі картки до чату, наприклад якщо підтримка Roll20 просить вимкнути розширення.',
           'Після перезавантаження панель відновлюється з історії чату. Карток, надісланих із noarchive, у цій історії немає, тож вони зникають, як і з чату.',
         ],

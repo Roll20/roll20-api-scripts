@@ -35,7 +35,7 @@ const TRANSLATION = {
     statusNote: 'Aquesta targeta té una clau, així que Actualitza la substitueix al panell.',
     note: 'Nota {count}: les notes no tenen clau, així que s’apilen.',
     plainFirst:
-      'Xiuxiueig simple A, sense marcador. L’extensió el mou com a xiuxiueig d’un Mod, tret que «{sender}» sigui a la seva llista de remitents que no s’han de moure mai.',
+      'Xiuxiueig simple A, sense marcador. L’extensió el mou com a targeta d’un Mod, tret que «{sender}» sigui a la seva llista de remitents que no s’han de moure mai.',
     plainSecond: 'Xiuxiueig simple B, del mateix remitent, així que Roll20 omet el nom.',
     publicBody: 'Un missatge públic, enviat a tothom sense marcador. L’extensió no el mou mai.',
   },
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Versió',
     overview: {
       heading: 'Què és',
-      body: 'Mod Panel for Roll20 és una extensió de navegador que treu les targetes de Mod (menús, preguntes, assistents i targetes d’estat) del xat i les porta a un panell lateral, de manera que el xat queda per als jugadors. Mou les targetes que un Mod hi marca, els xiuxiuejos de qualsevol Mod i els xiuxiuejos dels remitents que llistes; els missatges públics i tota la resta es queden al xat.',
+      body: 'Mod Panel for Roll20 és una extensió de navegador que treu les targetes de Mod (menús, preguntes, assistents i targetes d’estat) del xat i les porta a un panell lateral, de manera que el xat queda per als jugadors. Mou les targetes que un Mod hi marca, les targetes que xiuxiueja qualsevol Mod i les targetes dels remitents que llistes; els missatges públics i tota la resta es queden al xat.',
       unchanged:
         'Només canvia el que mostra el teu propi navegador. No s’elimina res de la partida ni del seu arxiu de xat. Sense l’extensió, o amb ella desactivada, el xat mostra cada targeta exactament com abans, així que en una mateixa taula hi pot haver jugadors que la fan servir i jugadors que no.',
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'El desplegable de la part superior mostra les targetes de tots els Mods, o només les dels Mods que marquis.',
         'Els botons del panell funcionen com al xat: un clic executa l’ordre del Mod en nom teu.',
         '× en una targeta la descarta; × en la capçalera d’un Mod buida aquell Mod. – plega la finestra flotant a la barra de títol; « plega el panell lateral esquerre en una franja estreta. Les targetes noves es compten mentre està plegat.',
-        'Move whispers from any Mod, a la configuració (⚙), està activat d’entrada: tots els xiuxiuejos que envia un Mod passen al panell, fins i tot dels Mods que no marquen les seves targetes. A sota, llista els remitents els xiuxiuejos dels quals s’han de moure sempre, i els remitents les targetes dels quals no s’han de moure mai.',
+        'Move cards from any Mod, a la configuració (⚙), està activat d’entrada: totes les targetes que xiuxiueja un Mod passen al panell, fins i tot dels Mods que no marquen les seves targetes. A sota, llista els remitents les targetes dels quals s’han de moure sempre, i els remitents les targetes dels quals no s’han de moure mai.',
         'Desmarca Move Mod cards out of chat per tornar totes les targetes al xat d’un cop, per exemple si el suport de Roll20 et demana que desactivis les extensions.',
         'Després de recarregar, el panell es reconstrueix a partir de l’historial del xat. Les targetes enviades amb noarchive no són en aquest historial, així que desapareixen, igual que del xat.',
       ],

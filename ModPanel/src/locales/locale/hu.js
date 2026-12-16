@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Ennek a kártyának van kulcsa, így a Frissítés lecseréli a panelen.',
     note: '{count}. jegyzet: a jegyzeteknek nincs kulcsa, így egymásra halmozódnak.',
     plainFirst:
-      'A sima suttogás, jelölés nélkül. A bővítmény Modtól érkező suttogásként áthelyezi, hacsak „{sender}” nem szerepel a soha át nem helyezendő feladók listáján.',
+      'A sima suttogás, jelölés nélkül. A bővítmény Modtól érkező kártyaként áthelyezi, hacsak „{sender}” nem szerepel a soha át nem helyezendő feladók listáján.',
     plainSecond: 'B sima suttogás ugyanattól a feladótól, ezért a Roll20 elhagyja a nevet.',
     publicBody:
       'Mindenkinek küldött nyilvános üzenet, jelölés nélkül. A bővítmény soha nem helyezi át.',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Verzió',
     overview: {
       heading: 'Mi ez',
-      body: 'A Mod Panel for Roll20 egy böngészőbővítmény, amely a Mod-kártyákat (menüket, kérdéseket, varázslókat és állapotkártyákat) a chatből egy oldalpanelre helyezi át, így a chat a játékosoké marad. Áthelyezi azokat a kártyákat, amelyeket egy Mod megjelöl neki, bármely Mod suttogásait és az általad felsorolt feladók suttogásait; a nyilvános üzenetek és minden más a chatben marad.',
+      body: 'A Mod Panel for Roll20 egy böngészőbővítmény, amely a Mod-kártyákat (menüket, kérdéseket, varázslókat és állapotkártyákat) a chatből egy oldalpanelre helyezi át, így a chat a játékosoké marad. Áthelyezi azokat a kártyákat, amelyeket egy Mod megjelöl neki, a bármely Mod által suttogott kártyákat és az általad felsorolt feladók kártyáit; a nyilvános üzenetek és minden más a chatben marad.',
       unchanged:
         'Csak azt változtatja meg, amit a saját böngésződ mutat. Semmi sem törlődik a játékból vagy a chat archívumából. A bővítmény nélkül, vagy kikapcsolt bővítménnyel, a chat minden kártyát pontosan úgy mutat, mint korábban, így egy asztalnál vegyesen ülhetnek olyan játékosok, akik használják, és olyanok, akik nem.',
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'A felső legördülő lista minden Mod kártyáit mutatja, vagy csak azokét, amelyeket bejelölsz.',
         'A panel gombjai úgy működnek, mint a chatben: egy kattintás a te nevedben futtatja a Mod parancsát.',
         'A × egy kártyán bezárja azt; a × egy Mod fejlécén kiüríti azt a Modot. A – a címsorára csukja össze a lebegő ablakot; a « keskeny sávvá csukja össze a bal oldali panelt. Az új kártyákat összecsukva is számolja.',
-        'A beállításokban (⚙) a Move whispers from any Mod kezdetben be van kapcsolva: minden suttogás, amelyet egy Mod küld, átkerül a panelre, még a kártyáikat nem jelölő Modoktól is. Alatta sorold fel azokat a feladókat, akiknek a suttogásai mindig átkerüljenek, és azokat, akiknek a kártyái soha ne kerüljenek át.',
+        'A beállításokban (⚙) a Move cards from any Mod kezdetben be van kapcsolva: minden kártya, amelyet egy Mod suttog, átkerül a panelre, még a kártyáikat nem jelölő Modoktól is. Alatta sorold fel azokat a feladókat, akiknek a kártyái mindig átkerüljenek, és azokat, akiknek a kártyái soha ne kerüljenek át.',
         'Vedd ki a pipát a Move Mod cards out of chat elől, hogy egyszerre minden kártya visszakerüljön a chatbe, például ha a Roll20 ügyfélszolgálata arra kér, hogy kapcsold ki a bővítményeket.',
         'Újratöltés után a panel a chat előzményeiből épül újra. A noarchive opcióval küldött kártyák nincsenek benne ezekben az előzményekben, ezért eltűnnek, ahogy a chatből is.',
       ],

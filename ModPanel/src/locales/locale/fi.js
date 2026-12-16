@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Tällä kortilla on avain, joten Päivitä korvaa sen paneelissa.',
     note: 'Muistiinpano {count}: muistiinpanoilla ei ole avainta, joten ne kasautuvat.',
     plainFirst:
-      'Tavallinen kuiskaus A, ilman merkkiä. Laajennus siirtää sen Modin kuiskauksena, ellei ”{sender}” ole sen luettelossa lähettäjistä, joita ei koskaan siirretä.',
+      'Tavallinen kuiskaus A, ilman merkkiä. Laajennus siirtää sen Modin korttina, ellei ”{sender}” ole sen luettelossa lähettäjistä, joita ei koskaan siirretä.',
     plainSecond: 'Tavallinen kuiskaus B samalta lähettäjältä, joten Roll20 jättää nimen pois.',
     publicBody:
       'Julkinen viesti, lähetetty kaikille ilman merkkiä. Laajennus ei koskaan siirrä sitä.',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Versio',
     overview: {
       heading: 'Mikä se on',
-      body: 'Mod Panel for Roll20 on selainlaajennus, joka siirtää Mod-kortit (valikot, kyselyt, ohjatut toiminnot ja tilakortit) chatista sivupaneeliin, jotta chat jää pelaajille. Se siirtää kortit, jotka Mod merkitsee sitä varten, kaikkien Modien kuiskaukset sekä kuiskaukset luettelemiltasi lähettäjiltä; julkiset viestit ja kaikki muu jäävät chattiin.',
+      body: 'Mod Panel for Roll20 on selainlaajennus, joka siirtää Mod-kortit (valikot, kyselyt, ohjatut toiminnot ja tilakortit) chatista sivupaneeliin, jotta chat jää pelaajille. Se siirtää kortit, jotka Mod merkitsee sitä varten, kortit, joita mikä tahansa Mod kuiskaa, sekä kortit luettelemiltasi lähettäjiltä; julkiset viestit ja kaikki muu jäävät chattiin.',
       unchanged:
         'Se muuttaa vain sitä, mitä oma selaimesi näyttää. Pelistä tai sen chat-arkistosta ei poisteta mitään. Ilman laajennusta, tai kun se on pois päältä, chat näyttää jokaisen kortin täsmälleen kuten ennenkin, joten samassa pöydässä voi olla sekä laajennusta käyttäviä että käyttämättömiä pelaajia.',
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'Yläreunan pudotusvalikko näyttää kaikkien Modien kortit tai vain niiden Modien, jotka valitset.',
         'Paneelin painikkeet toimivat kuten chatissa: napsautus suorittaa Mod-komennon sinun nimissäsi.',
         '× kortissa sulkee sen; × Modin otsikossa tyhjentää sen Modin. – pienentää kelluvan ikkunan otsikkopalkiksi; « pienentää vasemman sivupaneelin kapeaksi kaistaleeksi. Uudet kortit lasketaan, kun se on pienennettynä.',
-        'Asetusten (⚙) kohta Move whispers from any Mod on aluksi päällä: jokainen Modin lähettämä kuiskaus siirtyy paneeliin, myös Modeilta, jotka eivät merkitse korttejaan. Luettele sen alla lähettäjät, joiden kuiskaukset siirretään aina, ja lähettäjät, joiden kortteja ei siirretä koskaan.',
+        'Asetusten (⚙) kohta Move cards from any Mod on aluksi päällä: jokainen Modin kuiskaama kortti siirtyy paneeliin, myös Modeilta, jotka eivät merkitse korttejaan. Luettele sen alla lähettäjät, joiden kortit siirretään aina, ja lähettäjät, joiden kortteja ei siirretä koskaan.',
         'Poista valinta kohdasta Move Mod cards out of chat palauttaaksesi kaikki kortit chattiin kerralla, esimerkiksi jos Roll20:n tuki pyytää poistamaan laajennukset käytöstä.',
         'Uudelleenlatauksen jälkeen paneeli rakentuu uudelleen chat-historiasta. noarchive-asetuksella lähetetyt kortit eivät ole siinä historiassa, joten ne ovat poissa, kuten chatistakin.',
       ],

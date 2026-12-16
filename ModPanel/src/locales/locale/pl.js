@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Ta karta ma klucz, więc Odśwież zastępuje ją w panelu.',
     note: 'Notatka {count}: notatki nie mają klucza, więc się piętrzą.',
     plainFirst:
-      'Zwykły szept A, bez znacznika. Rozszerzenie przenosi go jako szept od Moda, chyba że „{sender}” jest na jego liście nadawców, których nigdy nie przenosi.',
+      'Zwykły szept A, bez znacznika. Rozszerzenie przenosi go jako kartę od Moda, chyba że „{sender}” jest na jego liście nadawców, których nigdy nie przenosi.',
     plainSecond: 'Zwykły szept B od tego samego nadawcy, więc Roll20 pomija nazwę.',
     publicBody:
       'Wiadomość publiczna, wysłana do wszystkich bez znacznika. Rozszerzenie nigdy jej nie przenosi.',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Wersja',
     overview: {
       heading: 'Co to jest',
-      body: 'Mod Panel for Roll20 to rozszerzenie przeglądarki, które przenosi karty Modów (menu, monity, kreatory i karty stanu) z czatu do panelu bocznego, dzięki czemu czat zostaje dla graczy. Przenosi karty, które Mod oznaczył dla panelu, szepty od dowolnego Moda i szepty od nadawców z Twojej listy; wiadomości publiczne i wszystko inne zostają na czacie.',
+      body: 'Mod Panel for Roll20 to rozszerzenie przeglądarki, które przenosi karty Modów (menu, monity, kreatory i karty stanu) z czatu do panelu bocznego, dzięki czemu czat zostaje dla graczy. Przenosi karty, które Mod oznaczył dla panelu, karty szeptane przez dowolnego Moda i karty od nadawców z Twojej listy; wiadomości publiczne i wszystko inne zostają na czacie.',
       unchanged:
         'Zmienia się tylko to, co pokazuje Twoja własna przeglądarka. Nic nie jest usuwane z gry ani z archiwum czatu. Bez rozszerzenia lub gdy jest wyłączone, czat pokazuje każdą kartę dokładnie tak jak wcześniej, więc przy jednym stole mogą grać osoby z rozszerzeniem i bez niego.',
     },
@@ -131,7 +131,7 @@ const TRANSLATION = {
         'Lista rozwijana u góry pokazuje karty wszystkich Modów albo tylko tych, które zaznaczysz.',
         'Przyciski w panelu działają tak samo jak na czacie: kliknięcie uruchamia polecenie Moda w Twoim imieniu.',
         '× na karcie ją zamyka; × na nagłówku Moda czyści karty tego Moda. – zwija pływające okno do paska tytułu; « zwija lewy panel boczny do wąskiego paska. Gdy jest zwinięty, nowe karty są liczone.',
-        'Opcja Move whispers from any Mod w ustawieniach (⚙) jest na początku włączona: każdy szept wysłany przez Moda trafia do panelu, nawet od Modów, które nie oznaczają swoich kart. Pod nią wpisz nadawców, których szepty mają być zawsze przenoszone, oraz nadawców, których karty nigdy nie mają być przenoszone.',
+        'Opcja Move cards from any Mod w ustawieniach (⚙) jest na początku włączona: każda karta szeptana przez Moda trafia do panelu, nawet od Modów, które nie oznaczają swoich kart. Pod nią wpisz nadawców, których karty mają być zawsze przenoszone, oraz nadawców, których karty nigdy nie mają być przenoszone.',
         'Odznacz Move Mod cards out of chat, aby od razu przywrócić wszystkie karty na czat, na przykład gdy wsparcie Roll20 poprosi o wyłączenie rozszerzeń.',
         'Po przeładowaniu panel odbudowuje się z historii czatu. Karty wysłane z noarchive nie trafiają do tej historii, więc znikają, tak jak z czatu.',
       ],

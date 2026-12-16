@@ -34,7 +34,7 @@ const TRANSLATION = {
     statusNote: 'Dette kort har en nøgle, så Opdater erstatter det i panelet.',
     note: 'Note {count}: noter har ingen nøgle, så de lægges oven på hinanden.',
     plainFirst:
-      'Almindelig hvisken A, uden markør. Udvidelsen flytter den som hvisken fra en Mod, medmindre ”{sender}” står på dens liste over afsendere, der aldrig skal flyttes.',
+      'Almindelig hvisken A, uden markør. Udvidelsen flytter den som et kort fra en Mod, medmindre ”{sender}” står på dens liste over afsendere, der aldrig skal flyttes.',
     plainSecond: 'Almindelig hvisken B, fra samme afsender, så Roll20 udelader navnet.',
     publicBody: 'En offentlig besked, sendt til alle uden markør. Udvidelsen flytter den aldrig.',
   },
@@ -102,7 +102,7 @@ const TRANSLATION = {
     versionLabel: 'Version',
     overview: {
       heading: 'Hvad det er',
-      body: 'Mod Panel for Roll20 er en browserudvidelse, der flytter Mod-kort (menuer, spørgsmål, guider og statuskort) ud af chatten og over i et sidepanel, så chatten er fri til spillerne. Den flytter kort, som en Mod markerer til den, hvisken fra enhver Mod og hvisken fra afsendere, du har på listen; offentlige beskeder og alt andet bliver i chatten.',
+      body: 'Mod Panel for Roll20 er en browserudvidelse, der flytter Mod-kort (menuer, spørgsmål, guider og statuskort) ud af chatten og over i et sidepanel, så chatten er fri til spillerne. Den flytter kort, som en Mod markerer til den, kort, som enhver Mod hvisker, og kort fra afsendere, du har på listen; offentlige beskeder og alt andet bliver i chatten.',
       unchanged:
         'Den ændrer kun, hvad din egen browser viser. Intet fjernes fra spillet eller dets chatarkiv. Uden udvidelsen, eller når den er slået fra, viser chatten hvert kort præcis som før, så ved samme bord kan spillere, der bruger den, og spillere, der ikke gør, sagtens blandes.',
     },
@@ -130,7 +130,7 @@ const TRANSLATION = {
         'Rullelisten øverst viser kort fra alle Mods eller kun fra de Mods, du sætter flueben ved.',
         'Knapper i panelet virker som i chatten: et klik kører Mod-kommandoen som dig.',
         '× på et kort lukker det; × på en Mod-overskrift rydder den Mod. – klapper det flydende vindue sammen til titellinjen; « klapper sidepanelet sammen til en smal stribe. Nye kort tælles, mens det er klappet sammen.',
-        'Move whispers from any Mod i indstillingerne (⚙) er slået til fra start: al hvisken, som en Mod sender, flyttes til panelet, også fra Mods, der ikke markerer deres kort. Under den kan du angive afsendere, hvis hvisken altid skal flyttes, og afsendere, hvis kort aldrig skal flyttes.',
+        'Move cards from any Mod i indstillingerne (⚙) er slået til fra start: hvert kort, som en Mod hvisker, flyttes til panelet, også fra Mods, der ikke markerer deres kort. Under den kan du angive afsendere, hvis kort altid skal flyttes, og afsendere, hvis kort aldrig skal flyttes.',
         'Fjern fluebenet ved Move Mod cards out of chat for at sende alle kort tilbage til chatten på én gang, fx hvis Roll20-support beder dig slå udvidelser fra.',
         'Efter en genindlæsning genopbygges panelet fra chathistorikken. Kort sendt med noarchive er ikke i den historik, så de er væk, ligesom fra chatten.',
       ],
