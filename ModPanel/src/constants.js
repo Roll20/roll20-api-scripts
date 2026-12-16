@@ -24,7 +24,7 @@ export const MAX_MARKER_TITLE = 80;
 export const MAX_MARKER_INPUT = 400;
 
 // The second sender name used by the unmarked test whispers, for the
-// extension's "move every whisper from these senders" setting.
+// extension's "Always move cards from these senders" setting.
 export const PLAIN_SENDER = 'ModPanel Test Sender';
 // Steps in the test wizard.
 export const WIZARD_STEPS = 3;
