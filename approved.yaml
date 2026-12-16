@@ -1531,3 +1531,15 @@ Glossary:
 GMEyesOnly:
 - "GMEyesOnly"
 - "Utility"
+
+Layout:
+- "Layout"
+- "Utility"
+
+ClassKit:
+- "ClassKit"
+- "Utility"
+
+ASHDOM-Companion:
+- "ASHDOM Companion"
+- "Utility"
