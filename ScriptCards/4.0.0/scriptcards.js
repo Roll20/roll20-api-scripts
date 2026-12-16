@@ -6343,7 +6343,16 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										if (!targetSettingName) {
 											continue;
 										}
-										if (!targetInfo.exists && !settingValue) {
+										let description;
+										if (setType === "current" && targetSettingName.toLowerCase().startsWith("user.")) {
+											const separator = settingValue.search(/(?<!\\);/);
+											if (separator !== -1) {
+												description = settingValue.slice(separator + 1).replace(/\\;/g, ";");
+												settingValue = settingValue.slice(0, separator);
+											}
+											settingValue = settingValue.replace(/\\;/g, ";");
+										}
+										if (!targetInfo.exists && !settingValue && description === undefined) {
 											continue;
 										}
 
@@ -6374,6 +6383,20 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										} catch (error) {
 											const errorMessage = error && error.message ? error.message : error;
 											log(`ScriptCards Error: Beacon --!a write "${targetSettingName}" failed: ${errorMessage}`);
+											continue;
+										}
+										if (description === undefined) continue;
+
+										try {
+											await setSheetItem(characterObj.id, targetSettingName, description, "description", { allowThrow: true });
+											invalidateBeaconCharacterCaches(characterObj.id);
+
+											if (cardParameters.debug === "1") {
+												log(`ScriptCards Beacon --!a write: ${targetSettingName}.description = ${JSON.stringify(description)}.`);
+											}
+										} catch (error) {
+											const errorMessage = error && error.message ? error.message : error;
+											log(`ScriptCards Error: ${targetSettingName}.current was written, but its description failed: ${errorMessage}`);
 										}
 									}
 									break;
@@ -7749,11 +7772,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					if (params.length > 4) {
 						if (params[1].toLowerCase() == "set") {
 							if (String(cardParameters.beaconsheet) === "1") {
+								const description = params.length > 5 ? params.slice(5).join(cardParameters.parameterdelimiter) : undefined;
 								const beaconAttributeResult = await setBeaconAttributeFunction(
 									params[2],
 									params[3],
 									params[4],
-									cardParameters.debug === "1"
+									cardParameters.debug === "1",
+									description
 								);
 								if (!beaconAttributeResult.success) {
 									log(`ScriptCards Error: Beacon attribute;set failed: ${beaconAttributeResult.error}.`);
@@ -14244,7 +14269,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		return result.success ? result : { success: false };
 	}
 
-	async function setBeaconAttributeFunction(characterId, attributeName, value, debug) {
+	async function setBeaconAttributeFunction(characterId, attributeName, value, debug, description) {
 		const character = getObj("character", characterId);
 		if (!character) {
 			return { success: false, error: `unable to find character ${characterId}` };
@@ -14260,7 +14285,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 
 		const explicitBeacon = requestedName.includes("->");
-		if (!explicitBeacon) {
+		const explicitCustomDescription = description !== undefined && requestedName.toLowerCase().startsWith("user.") && !requestedName.endsWith("^");
+		if (!explicitBeacon && !explicitCustomDescription) {
 			const exactClassicAttributes = findObjs({
 				_type: "attribute",
 				_characterid: characterId,
@@ -14335,11 +14361,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 
 		const target = await getBeaconAttributeSetSheetItemTarget(characterId, beaconName, operation);
-		if (!target.exists && settingValue === "") {
+		const writeDescription = description !== undefined && operation === "current" && target.targetName.toLowerCase().startsWith("user.");
+		if (!writeDescription && !target.exists && settingValue === "") {
 			return { success: true, existed: false, route: "missing sheet item" };
 		}
 
-		if (settingValue === "" && target.targetName.toLowerCase().startsWith("user.")) {
+		if (!writeDescription && settingValue === "" && target.targetName.toLowerCase().startsWith("user.")) {
 			const backingAttributes = findObjs({
 				_type: "attribute",
 				_characterid: characterId,
@@ -14372,6 +14399,17 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 		if (debug) {
 			log(`ScriptCards Beacon attribute;set: ${settingValue === "" ? "cleared" : "set"} ${target.targetName}.${operation} through ${target.route}.`);
+		}
+		if (writeDescription) {
+			try {
+				await setSheetItem(characterId, target.targetName, description, "description", { allowThrow: true });
+				invalidateBeaconCharacterCaches(characterId);
+				if (debug) {
+					log(`ScriptCards Beacon attribute;set: ${target.targetName}.description = ${JSON.stringify(description)}.`);
+				}
+			} catch (error) {
+				return { success: false, error: `${target.targetName}.current was written, but its description failed: ${error.message ?? error}` };
+			}
 		}
 		return { success: true, value: settingValue, route: target.route, cleared: settingValue === "" };
 	}
