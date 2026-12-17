@@ -18,6 +18,7 @@ import {
   zoomPortal,
   zoomText,
 } from '../src/geometry.js';
+import { isAtLeast, isPositive, toNumber } from '../src/utils.js';
 
 const page = (extra = {}) => ({
   width: 30,
@@ -277,4 +278,40 @@ describe('zoom factors', () => {
       assert.equal(parseFactor(text.split(' '), p), expected);
     });
   }
+});
+
+describe('number checks', () => {
+  test('toNumber reads plain, decimal and exponent numbers and nothing else', () => {
+    for (const [raw, want] of [
+      ['12', 12],
+      ['12.', 12],
+      ['12.5', 12.5],
+      ['.5', 0.5],
+      ['-3e2', -300],
+      ['1.2.3', null],
+      ['1e', null],
+      ['.', null],
+    ]) {
+      assert.equal(toNumber(raw), want, raw);
+    }
+  });
+
+  test('isPositive and isAtLeast refuse NaN, null and undefined', () => {
+    assert.equal(isPositive(2), true);
+    assert.equal(isPositive(0), false);
+    assert.equal(isPositive(Number.NaN), false);
+    assert.equal(isPositive(undefined), false);
+    assert.equal(isPositive(null), false);
+    assert.equal(isAtLeast(2, 2), true);
+    assert.equal(isAtLeast(1.9, 2), false);
+    assert.equal(isAtLeast(undefined, 2), false);
+  });
+
+  test('calibration refuses a missing count or square size', () => {
+    const page = { width: 10, height: 10, snapping_increment: 1 };
+    const map = { left: 350, top: 350, width: 700, height: 700 };
+    const box = { x0: 0, y0: 0, x1: 100, y1: 100 };
+    assert.equal(calibrateFromBox(map, box, undefined, 1, page).error, 'errors.badCount');
+    assert.equal(calibrateFromSquare(map, Number.NaN, page).error, 'errors.badSquarePx');
+  });
 });

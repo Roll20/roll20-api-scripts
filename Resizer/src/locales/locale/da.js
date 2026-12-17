@@ -1,14 +1,21 @@
 export default {
+  names: {
+    help: 'Hjælp',
+    deck: 'Kommandopanel',
+  },
   titles: {
-    ready: 'Resizer er klar.',
     history: 'Resizer-historik',
     pages: 'Resizer-sider',
     settings: 'Resizer-indstillinger',
     help: 'Resizer-hjælp',
   },
+  ready: {
+    body: 'Resizer {version} er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger, hvis du vil se et lille startkort, hver gang API-sandkassen starter.',
+  },
   menu: {
     selected: 'Markeret',
-    nothingSelected: 'Intet er markeret. Markér brikker, et kort eller tegninger først.',
+    nothingSelected: 'Intet er markeret. Markér tokens, et kort eller tegninger først.',
     graphicSize: '{name}: {width} × {height} px ({across} × {down} felter)',
     andMore: '…og {count} mere.',
     map: 'Kort',
@@ -23,7 +30,7 @@ export default {
     pickerHint: 'Sæt flueben ved de sider, der skal zoomes sammen, og tryk på Zoom valgte sider.',
     on: 'Til',
     off: 'Fra',
-    handouts: 'Fuld hjælp i uddelingsarkene:',
+    handouts: 'Fuld hjælp i handoutsene:',
   },
   kinds: {
     graphic: 'Grafik',
@@ -72,7 +79,8 @@ export default {
     settings: 'Indstillinger',
     help: 'Hjælp',
     resetSettings: 'Nulstil indstillinger',
-    rebuild: 'Genopbyg uddelingsark',
+    rebuild: 'Genopbyg handouts',
+    hideReady: 'Skjul ved indlæsning',
   },
   queries: {
     width: 'Bredde',
@@ -87,12 +95,13 @@ export default {
     no: 'Nej - stræk til siden',
     centre: 'Centrér',
     both: 'Begge veje',
+    acrossOnly: 'Kun vandret',
     across: 'Felter i rektanglets bredde',
     down: 'Kun lodret',
     downCount: 'Felter i rektanglets højde',
     squarePx: 'Pixels pr. felt på kortet nu',
     factor: 'Zoomfaktor (2 = dobbelt så stor; 0.5 = halvdelen)',
-    tokens: 'Brikker',
+    tokens: 'Tokens',
     tokensScale: 'Skalér med siden',
     tokensKeep: 'Behold deres størrelse',
     language: 'Sprog',
@@ -101,9 +110,10 @@ export default {
   settings: {
     language: 'Sprog',
     command: 'Kommando',
-    keepTokenSize: 'Behold brikkernes størrelse ved zoom',
+    keepTokenSize: 'Behold tokenstørrelsen ved zoom',
     scaleStrokes: 'Skalér stregbredde i tegninger',
     deleteCalibrationBox: 'Slet kalibreringsrektanglet',
+    showReadyMessage: 'Vis startkortet ved indlæsning',
   },
   history: {
     change: 'Ændring',
@@ -123,7 +133,6 @@ export default {
     welcome: 'Markér noget og åbn menuen for at skifte størrelse, eller zoom en hel side.',
     upgraded:
       'Opgraderet fra Resizer 0.0.9. Din kommando {command} og de gamle kommandoer virker stadig.',
-    readyHint: 'Skriv {command} for menuen, eller åbn uddelingsarket Resizer - Command Deck.',
     zoomed: 'Zoomede {page} ×{factor}: {objects} objekter blev flyttet med.',
     zoomedPages: 'Zoomede {count} sider ×{factor} ({page}): {objects} objekter blev flyttet med.',
     skipped: '{count} objekter kunne ikke læses og blev ladt urørt.',
@@ -147,16 +156,16 @@ export default {
     notStored: 'Ændringen var for stor til at blive gemt i fortrydelseshistorikken.',
     historyCleared: 'Glemte {count} ændringer.',
     historyCleared_one: 'Glemte 1 ændring.',
-    settingChanged: '{key} er nu {value}.',
+    settingChanged: 'Indstillingen "{key}" er nu {value}.',
     settingsReset: 'Indstillingerne er nulstillet. Fortrydelseshistorikken blev bevaret.',
-    handoutsRebuilt: 'Uddelingsarkene Help og Command Deck blev genopbygget.',
+    handoutsRebuilt: 'Handoutsene "Hjælp" og "Kommandopanel" blev genopbygget.',
   },
   errors: {
     unexpected: 'Noget gik galt: {message}',
     unknownCommand: 'Ukendt kommando "{command}". Skriv {help} for at se kommandoerne.',
     noSelection: 'Markér noget først (eller angiv --ids).',
     unknownIds: 'Ingen objekter med disse ID’er: {ids}',
-    noGraphics: 'Ingen af de markerede objekter kan ændres sådan. Markér brikker eller et kort.',
+    noGraphics: 'Ingen af de markerede objekter kan ændres sådan. Markér tokens eller et kort.',
     badSize: 'Angiv en bredde og en højde over 0, for eksempel size 140 140 px.',
     badCreatureSize: 'Ukendt størrelse. Brug tiny, small, medium, large, huge eller gargantuan.',
     badPageSize: 'Angiv en sidebredde og sidehøjde fra 1 til {max} enheder.',
@@ -184,7 +193,7 @@ export default {
   help: {
     menu: 'Åbn menuen; med markerede objekter viser den deres størrelser.',
     size: 'Skift størrelse på den markerede grafik (i pixels som standard).',
-    creature: 'Giv de markerede brikker en væsenstørrelse, i gitterfelter.',
+    creature: 'Giv de markerede tokens en væsenstørrelse, i gitterfelter.',
     fit: 'Tilpas den markerede grafik til siden; --keep-ratio bevarer formen.',
     center: 'Centrér den markerede grafik eller tekst på siden.',
     calibrate:
@@ -197,13 +206,13 @@ export default {
     history: 'Vis de ændringer, du kan fortryde; clear glemmer dem.',
     settings: 'Vis eller skift indstillingerne.',
     reset: 'Sæt indstillingerne tilbage til standard.',
-    journal: 'Genopbyg uddelingsarkene Help og Command Deck.',
+    journal: 'Genopbyg handoutsene "Hjælp" og "Kommandopanel".',
     help: 'Vis denne liste.',
   },
   deck: {
     menuTitle: 'Menu',
     menuDesc: 'Hovedmenuen viser markeringen, siden og hvad du kan fortryde.',
-    selectedTitle: 'Markerede brikker og grafik',
+    selectedTitle: 'Markerede tokens og grafik',
     selectedDesc: 'Markér først, og tryk så på en knap.',
     mapTitle: 'Kort',
     mapDesc: 'Markér kortet og et rektangel tegnet over nogle af dets felter.',
@@ -211,34 +220,34 @@ export default {
     pageDesc: 'Zoom den side, du er på, med alt, hvad der ligger på den.',
     historyTitle: 'Historik',
     historyDesc: 'Fortryd tager den nyeste ændring tilbage.',
-    footer: 'Den fulde vejledning står i uddelingsarket {help}.',
+    footer: 'Den fulde vejledning står i handouten "{help}".',
   },
   handout: {
     versionLabel: 'Version',
-    subtitle: 'Skift størrelse på brikker, kort og hele sider',
-    footer: 'Knapper til alle handlinger findes i uddelingsarket {deck}.',
+    subtitle: 'Skift størrelse på tokens, kort og hele sider',
+    footer: 'Knapper til alle handlinger findes i handouten "{deck}".',
     overview: {
       heading: 'Oversigt',
-      body: 'Resizer skifter størrelse på markerede brikker og kort, skifter størrelse på sider og zoomer en hel side med alt, hvad der ligger på den: kort, brikker, tegninger, tekst, vægge, døre og vinduer. Den virker med editorerne Jumpgate og Legacy, bevarer afstanden pr. gitterfelt, retter kort ind efter gitteret og kan fortryde sine sidste 10 ændringer.',
+      body: 'Resizer skifter størrelse på markerede tokens og kort, skifter størrelse på sider og zoomer en hel side med alt, hvad der ligger på den: kort, tokens, tegninger, tekst, vægge, døre og vinduer. Den virker i både Jumpgate og Legacy, bevarer afstanden pr. gitterfelt, retter kort ind efter gitteret og kan fortryde sine sidste 10 ændringer.',
     },
     quickStart: {
       heading: 'Kom i gang',
       steps: [
-        'Åbn uddelingsarket Resizer - Command Deck, eller skriv !resizer for menuen.',
-        'Markér brikker og tryk på Skift størrelse eller Væsenstørrelse for at ændre deres størrelse.',
+        'Åbn handouten "Resizer - Kommandopanel", eller skriv !resizer for at åbne menuen.',
+        'Markér tokens og tryk på Skift størrelse eller Væsenstørrelse for at ændre deres størrelse.',
         'Gå til en side og tryk på Zoom side for at zoome den; 2 fordobler alt, 0.5 halverer det.',
         'Tegn et rektangel over nogle af kortets felter, markér det og kortet, og tryk på Kalibrér kort for at tilpasse kortet til gitteret.',
-        'Fortrudt? Tryk på Fortryd.',
+        'Har du fortrudt? Tryk på Fortryd.',
       ],
     },
     zoom: {
       heading: 'Zoom af sider',
       intro:
-        'Zoom skalerer en side og alt på den ud fra det øverste venstre hjørne. Gitterfelterne bliver større eller mindre, men hvert felt står stadig for den samme afstand (5 ft forbliver 5 ft), så linealer, auraer, brikkernes lys og syn måler det samme.',
+        'Zoom skalerer en side og alt på den ud fra det øverste venstre hjørne. Gitterfelterne bliver større eller mindre, men hvert felt står stadig for den samme afstand (5 ft forbliver 5 ft), så linealer, auraer, tokenlys og syn måler det samme.',
       points: [
-        'Flytter og skalerer brikker, kortgrafik, tegninger fra Jumpgate og Legacy, tekst, vægge til dynamisk belysning, døre og vinduer samt gitterets forskydning.',
+        'Flytter og skalerer tokens, kortgrafik, tegninger fra Jumpgate og Legacy, tekst, vægge til dynamisk belysning, døre og vinduer samt gitterets forskydning.',
         'Faktorer kan være 2, 0.5, 150%, 1/2 eller "to 140" for felter på 140 px.',
-        'Behold brikkernes størrelse (indstilling eller --keep-tokens) flytter brikkerne med kortet, men lader deres størrelse være.',
+        'Behold tokenstørrelsen (indstilling eller --keep-tokens) flytter tokens med kortet, men lader deres størrelse være.',
         'Stregbredden i tegninger skaleres med siden, medmindre indstillingen er slået fra; vægge beholder deres bredde.',
         'Legacy-tegninger tegnes igen i den nye størrelse (Jumpgate gentegner ikke en Legacy-tegning, som en Mod ændrer), så de får nye ID’er.',
       ],
@@ -261,7 +270,7 @@ export default {
     },
     sizes: {
       heading: 'Væsenstørrelser',
-      intro: 'Kommandoen size giver brikker en væsenstørrelse i sidens gitterfelter.',
+      intro: 'Kommandoen size giver tokens en væsenstørrelse i sidens gitterfelter.',
       colSize: 'Størrelse',
       colCommand: 'Kommando',
       colCells: 'Felter',
@@ -271,7 +280,7 @@ export default {
       heading: 'Flere sider på én gang',
       points: [
         'Vælg sider åbner en liste over alle sider; sæt flueben ved dem, du vil have, og tryk på Zoom valgte sider.',
-        'Skrevet: zoom 2 --pages all, --pages picked, --pages current, eller navne og ID’er adskilt af kommaer (--pages Town, Docks).',
+        'Som kommando: zoom 2 --pages all, --pages picked, --pages current, eller navne og ID’er adskilt af kommaer (--pages Town, Docks).',
         'Én fortrydelse tager hele omgangen tilbage.',
       ],
     },
@@ -296,11 +305,13 @@ export default {
       colKey: 'Indstilling',
       colDesc: 'Hvad den gør',
       rows: {
-        language: 'Sprog for menuer, beskeder og uddelingsark.',
+        language: 'Sprog for menuer, beskeder og handouts.',
         command: 'Et ekstra navn til kommandoen (i 0.0.9 kunne du omdøbe den).',
-        keepTokenSize: 'Zoom flytter brikker, men bevarer deres størrelse.',
+        keepTokenSize: 'Zoom flytter tokens, men bevarer deres størrelse.',
         scaleStrokes: 'Zoom skalerer stregbredden i tegninger (vægge beholder deres).',
         deleteCalibrationBox: 'Kalibrér sletter det rektangel, den målte.',
+        showReadyMessage:
+          'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
     },
     api: {
@@ -310,7 +321,7 @@ export default {
       colDesc: 'Hvad den gør',
       rows: {
         zoomPage:
-          'Zoomer en side med alt på den, med fortryd. options.keepTokens bevarer brikkernes størrelse.',
+          'Zoomer en side med alt på den, med fortryd. options.keepTokens bevarer tokenstørrelsen.',
         undo: 'Fortryder den nyeste ændring.',
         onZoom:
           'Kalder din funktion efter hver zoom (og med 1/factor efter at have fortrudt en), så en Mod, der gemmer positioner på siden, kan følge med.',
@@ -330,8 +341,8 @@ export default {
     troubleshooting: {
       heading: 'Fejlfinding',
       points: [
-        'Andre Mods, der husker positioner på en side (patruljeruter, brikkers hjemmepladser, gemte områder), får ikke besked om en zoom, medmindre de bruger Resizer.onZoom; tjek dem efter zoomet.',
-        'Sekskantsider zoomes ligesom firkantede, men tjek, at brikkerne stadig står i deres sekskanter.',
+        'Andre Mods, der husker positioner på en side (patruljeruter, tokens hjemmepladser, gemte områder), får ikke besked om en zoom, medmindre de bruger Resizer.onZoom; tjek dem efter zoomet.',
+        'Sekskantsider zoomes ligesom firkantede, men tjek, at tokens stadig står i deres sekskanter.',
         'Hvis en tegning ser forkert placeret ud lige efter en zoom, så genindlæs siden: Roll20 gentegner nogle gange sent.',
         'Kalibrér kræver, at kortet ligger lige i forhold til siden; drej det til 0°, 90°, 180° eller 270° først.',
       ],
@@ -342,6 +353,7 @@ export default {
       colLanguage: 'Sprog',
       colNative: 'Eget navn',
       colCode: 'Kode',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak til',

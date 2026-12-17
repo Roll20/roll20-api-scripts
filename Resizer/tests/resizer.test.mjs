@@ -23,7 +23,7 @@ describe('start-up', () => {
     game.ready();
     const names = game.ofType('handout').map((h) => h.get('name'));
     assert.deepEqual(names.sort(), ['Resizer - Command Deck', 'Resizer - Help']);
-    assert.match(game.allChat(), /Resizer is ready/);
+    assert.match(game.allChat(), /Resizer 1.1.0 is ready/);
     assert.equal(game.rState().schemaVersion, 2);
   });
 
@@ -293,6 +293,29 @@ describe('resizing selected objects', () => {
     assert.equal(o.map.get('top'), 700);
   });
 
+  // The page is 2100 × 1400 px. A graphic turned 90° or 270° has its width
+  // running down the page.
+  for (const rotation of [90, 270, -90, 450]) {
+    test(`fit allows for a graphic turned ${rotation}°`, () => {
+      const { game, o } = setup();
+      const read = () => ['left', 'top', 'width', 'height', 'rotation'].map((k) => o.map.get(k));
+      o.map.set({ left: 300, top: 200, width: 1000, height: 500, rotation });
+      game.command('!resizer fit', [o.map]);
+      assert.deepEqual(read(), [1050, 700, 1400, 2100, rotation]);
+      game.command('!resizer undo');
+      assert.deepEqual(read(), [300, 200, 1000, 500, rotation]);
+      game.command('!resizer fit --keep-ratio', [o.map]);
+      assert.deepEqual(read(), [1050, 700, 1400, 700, rotation]);
+    });
+  }
+
+  test('fit leaves a graphic turned 180° as it would one that is not turned', () => {
+    const { game, o } = setup();
+    o.map.set({ width: 1000, height: 500, rotation: 180 });
+    game.command('!resizer fit', [o.map]);
+    assert.deepEqual([o.map.get('width'), o.map.get('height')], [2100, 1400]);
+  });
+
   test('centre across only', () => {
     const { game, o } = setup();
     game.command('!resizer center h', [o.hero, o.label]);
@@ -384,10 +407,53 @@ describe('calibrate', () => {
     assert.match(game.lastChat(), /Select a rectangle/);
     game.command('!resizer calibrate 3', [box]);
     assert.match(game.lastChat(), /Select the map/);
-    map.set('rotation', 45);
-    game.command('!resizer calibrate 3 2', [map, box]);
-    assert.match(game.lastChat(), /Turn the map/);
+    for (const rotation of [45, -30, 91, 359]) {
+      map.set('rotation', rotation);
+      game.command('!resizer calibrate 3 2', [map, box]);
+      assert.match(game.lastChat(), /Turn the map/, `${rotation}°`);
+    }
+    assert.equal(map.get('width'), 1000);
   });
+
+  // Roll20 keeps a graphic's width and height as they were before it was
+  // turned, so on a map turned 90° or 270° the width runs down the page.
+  for (const rotation of [90, 270, -90, 450]) {
+    test(`a map turned ${rotation}° looks the same on the page as one that is not`, () => {
+      // The box has 3 squares across and 1 down, so the two scales differ.
+      for (const options of [
+        '3 2',
+        '3 1',
+        '3 2 --fit-page',
+        '--cell 100',
+        '--cell 100 --fit-page',
+      ]) {
+        const flat = setup().game;
+        const straight = mapWithBox(flat);
+        flat.command(`!resizer calibrate ${options}`, [straight.box, straight.map]);
+
+        const { game } = setup();
+        const { map, box } = mapWithBox(game);
+        map.set({ rotation, width: 800, height: 1000 });
+        game.command(`!resizer calibrate ${options}`, [box, map]);
+
+        assert.equal(map.get('height'), straight.map.get('width'), `${options}: across`);
+        assert.equal(map.get('width'), straight.map.get('height'), `${options}: down`);
+        assert.equal(map.get('left'), straight.map.get('left'), `${options}: left`);
+        assert.equal(map.get('top'), straight.map.get('top'), `${options}: top`);
+        assert.equal(map.get('rotation'), rotation);
+        for (const key of ['width', 'height']) {
+          assert.equal(
+            game.get('page', 'page1').get(key),
+            flat.get('page', 'page1').get(key),
+            `${options}: page ${key}`
+          );
+        }
+        game.command('!resizer undo');
+        assert.deepEqual([map.get('width'), map.get('height')], [800, 1000], `${options}: undo`);
+        assert.deepEqual([map.get('left'), map.get('top')], [510, 420], `${options}: undo`);
+      }
+    });
+  }
 });
 
 describe('undo history', () => {
@@ -452,6 +518,60 @@ describe('settings and menus', () => {
     assert.equal(game.rState().settings.command, 'rz');
   });
 
+  test('built-in property names are not commands, languages or sizes', () => {
+    for (const name of ['constructor', '__proto__', 'hasownproperty', 'valueof']) {
+      const { game, o } = setup();
+      game.command(`!resizer ${name}`);
+      assert.match(game.lastChat(), new RegExp(`Unknown command &quot;${name}|"${name}`), name);
+      game.command(`!resizer set language ${name}`);
+      assert.match(game.lastChat(), /is not a value language accepts/, name);
+      assert.equal(game.rState().settings.language, 'en-US');
+      game.command(`!resizer size ${name}`, [o.hero]);
+      assert.match(game.lastChat(), /width and a height above 0/, name);
+    }
+  });
+
+  test('a changed setting is named as the Settings card names it', () => {
+    const { game } = setup();
+    game.command('!resizer set keepTokenSize on');
+    assert.match(game.allChat(), /Keep token size when zooming is now On\./);
+    game.command('!resizer set command rz');
+    assert.match(game.allChat(), /Command is now !rz\./);
+    game.command('!rz set language de');
+    assert.match(game.allChat(), /Deutsch/);
+    assert.doesNotMatch(game.allChat(), /language|keepTokenSize/);
+  });
+
+  test('a language Resizer does not have is refused', () => {
+    const { game } = setup();
+    game.command('!resizer set language fr');
+    for (const [typed, shown] of [
+      ['klingon', 'klingon'],
+      ['en-GB', 'en-GB'],
+      ['', ''],
+    ]) {
+      game.command(`!resizer set language ${typed}`);
+      const text = game.lastChat().replaceAll('&quot;', '"');
+      assert.match(text, /language/);
+      assert.ok(shown === '' || text.includes(shown), text);
+      assert.doesNotMatch(text, /en-US/);
+      assert.equal(game.rState().settings.language, 'fr', `"${typed}" changed the language`);
+    }
+    game.command('!resizer set language DE');
+    assert.equal(game.rState().settings.language, 'de', 'capitals do not matter');
+    game.command('!resizer set language en');
+    assert.equal(game.rState().settings.language, 'en-US', 'a short name works');
+  });
+
+  test('a useroption language Resizer does not have is ignored', () => {
+    const game = createSandbox({
+      state: { RESIZER: { schemaVersion: 2, settings: { language: 'fr' } } },
+      globalconfig: { resizer: { language: 'klingon' } },
+    });
+    game.ready();
+    assert.equal(game.rState().settings.language, 'fr');
+  });
+
   test('unknown commands point to help', () => {
     const { game } = setup();
     game.command('!resizer frobnicate');
@@ -464,7 +584,7 @@ describe('settings and menus', () => {
     const { game } = setup();
     game.command('!resizer set language he');
     assert.equal(game.rState().settings.language, 'he');
-    const help = game.ofType('handout').find((h) => h.get('name') === 'Resizer - Help');
+    const help = game.ofType('handout').find((h) => h.get('name') === 'Resizer - עזרה');
     assert.match(help.get('notes'), /direction:rtl/);
   });
 });

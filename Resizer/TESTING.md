@@ -17,6 +17,23 @@ A Jumpgate copy of the Mod Test Lab ("Mod Test Lab - Resizer") with pages Walls 
 
 ---
 
+## Results for 1.1.0 (9 December 2026, Jumpgate, sandbox v1.5, game 22183322)
+
+Installed into the game's `ResizerV1Test.js` script over 1.0.0 and driven over CDP from a signed-in GM profile.
+
+- Welcome card on the first start after updating from 1.0.0: icon, "Resizer 1.1.0 is ready.", Menu, Command Deck, Help and Settings in a two-column grid, and the hint. **Command Deck** and **Help** open their handouts.
+- Handouts: journal icon as the avatar, plain header (no ✦), v1.1.0. In the Help handout's Languages table, Code (flag and code) comes first; clicking **fr** switches to French and the open handout updates live with **fr** highlighted. `set language en-US` switches back.
+- Settings card: the **Show the ready message at load** row toggles Off → On with a one-line confirmation. After a sandbox restart the ready card appears (Menu, Help, Settings, Hide at load); **Hide at load** turns it off, and the next restart says nothing.
+- Dark mode (`localStorage.colorTheme = 'dark'`): menu, history, help and settings cards, error boxes, one-line confirmations, and the Help and Command Deck handouts all read correctly; light mode was checked through the cards above.
+- `zoom 2` on Battle Map: 70 → 140 px cells, still 5 ft, 11 objects moved; `undo` puts it back, and it still holds 12 s later (page guard). `calibrate --cell 35 --ids <map>` doubles the map; `size large --ids <map>`; both undone exactly.
+- Aligned buttons (later the same day, light and dark mode): menu, settings, page picker and history cards, plus the Command Deck and Help handouts. Every button in a card is one height (menu and page picker 42 px, settings and history 26 px); the settings and page-picker buttons form one 110 px column; no label overflows its button. The first try showed Roll20's own pink chat-button background on the links inside the cells, so links now set `background:transparent;border:none`. The handout button tables show no frame (`border:none`); the language buttons share one width.
+- Bug fixes (10 December 2026): `calibrate --cell 35`, with and without `--fit-page`, on the Battle Map turned 90° and 270° doubles it on the page (2100 × 1400 becomes 4200 × 2800, the page 40 × 60 units) and undoes exactly; 45° is still refused. `set language klingon` is refused and the language stays; `constructor` and `__proto__` answer "Unknown command". Calibrating a turned map from a drawn box is covered by unit tests only. `fit` on the same map turned 90° and 270° fills the 2100 × 1400 page (before the fix it covered 1400 × 2100); `fit --keep-ratio` gives 933 × 1400, the biggest that fits; 0° and 180° are unchanged and every undo is exact.
+- Hebrew (11 December 2026, light and dark mode): the menu, help, settings, page picker and history cards, a one-line message and two errors all run right to left, with sizes and commands left to right (`2100 × 1400 px`, `!resizer help`, `--ids`, `×2`). In both handouts text runs right to left and code left to right; flags no longer touch the language codes. The same cards in English are unchanged.
+- Centre (11 December 2026): the menu's **Centre** button offers "Both ways", "Across only" and "Down only" in English, German and Hebrew, and **Calibrate** still asks "Squares across the box".
+- Translations (12 December 2026): German, Hebrew, Japanese, French, Russian and back to English. Each language renames the two handouts in place (German "Resizer - Hilfe", Hebrew "Resizer - עזרה", Japanese "Resizer - ヘルプ"); the menu, settings and help cards and the German Help and Japanese Command Deck handouts read correctly; "„Sprache“ steht jetzt auf Deutsch." replaces "language is now de"; German "Einstellungen" in the menu's footer is drawn smaller and stays whole.
+- Shared glossary (12 December 2026): German, Hebrew, Italian and Japanese, then back to English. The handouts were renamed in place (Italian "Resizer - Pannello comandi", Japanese "Resizer - コマンドデッキ"); the Italian Command Deck's labels fit their buttons and no Latin-script label broke inside a word.
+- Not live-tested: the One-Click checkbox (this game runs Resizer as its own script, so it has no useroptions); covered by unit tests.
+
 ## Results (4 November 2026, Jumpgate, sandbox v1.5, game 22183322)
 
 | Check                                                                                                                                                                                                 | Result |
@@ -52,8 +69,11 @@ The first runs found that the GM's Jumpgate client saved the old cell size back 
 
 ### Setup
 
-- [ ] Install `Resizer.js` and save. The API console shows `-=> Resizer v1.0.0 … <=-`.
-- [ ] The GM receives the "Resizer is ready." whisper.
+- [ ] Install `Resizer.js` and save. The API console shows `-=> Resizer v1.1.0 … <=-`.
+- [ ] A new install whispers the GM the welcome card (Menu, Command Deck, Help, Settings); a restart says nothing.
+- [ ] With **Show the ready message at load** on (settings card or the One-Click checkbox), a restart whispers the ready card; **Hide at load** turns it off; unticking the One-Click box turns it off.
+- [ ] The Help handout's Languages table: clicking a code switches language and moves the highlight.
+- [ ] Cards and handouts read correctly in Roll20's light and dark modes (Settings > Accessibility).
 - [ ] The Journal has **Resizer - Help** and **Resizer - Command Deck**, neither visible to players.
 
 ### Zoom

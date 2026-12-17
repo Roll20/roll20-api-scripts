@@ -60,14 +60,19 @@ A quick reference for where to find each feature in the source.
 
 ## Menus & Handouts
 
-| Task                      | File              | Key function                                        |
-| ------------------------- | ----------------- | --------------------------------------------------- |
-| Main menu                 | `src/menu.js`     | `showMainMenu`                                      |
-| Page picker               | `src/menu.js`     | `showPagePicker`                                    |
-| History card              | `src/menu.js`     | `showHistory`, `describeEntry`                      |
-| Settings card             | `src/menu.js`     | `showSettings`                                      |
-| Help card                 | `src/menu.js`     | `showHelp`                                          |
-| Roll20 queries in buttons | `src/menu.js`     | `choiceQuery`, `textQuery`                          |
-| Help and Command Deck     | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts` |
-| Chat cards and buttons    | `src/chat.js`     | `whisper`, `buildButton`, `whisperError`            |
-| Translations              | `src/i18n.js`     | `t`, `tRaw`                                         |
+| Task                             | File              | Key function                                                               |
+| -------------------------------- | ----------------- | -------------------------------------------------------------------------- |
+| Main menu                        | `src/menu.js`     | `showMainMenu`                                                             |
+| Page picker                      | `src/menu.js`     | `showPagePicker`                                                           |
+| History card                     | `src/menu.js`     | `showHistory`, `describeEntry`                                             |
+| Settings card                    | `src/menu.js`     | `showSettings`                                                             |
+| Help card                        | `src/menu.js`     | `showHelp`                                                                 |
+| Roll20 queries in buttons        | `src/menu.js`     | `choiceQuery`, `textQuery`                                                 |
+| Help and Command Deck            | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts`, `upsertHandout`       |
+| Handout names in each language   | `src/handouts.js` | `handoutName`, `findHandouts`, `findHandout`                               |
+| Shrink long labels to fit        | `src/buttons.js`  | `labelScale`, `textLines`                                                  |
+| Chat cards and buttons           | `src/chat.js`     | `whisper`, `whisperLine`, `buildButton`, `buildButtonGrid`, `whisperError` |
+| Aligned button grids and rows    | `src/buttons.js`  | `alignedGrid`, `alignedRows`, `parseButton`                                |
+| Welcome and ready cards          | `src/ready.js`    | `sendStartMessage`, `buildWelcomeBody`, `buildReadyBody`                   |
+| Language buttons, handout header | `src/journals.js` | `buildLocaleButton`, `handoutHeader`                                       |
+| Translations                     | `src/i18n.js`     | `t`, `tRaw`                                                                |

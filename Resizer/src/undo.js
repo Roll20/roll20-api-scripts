@@ -166,46 +166,79 @@ export function undoLast() {
   if (!entry) {
     return { ok: false };
   }
-  let restored = 0;
-  let missing = 0;
   for (const { type, id } of entry.created || []) {
     getObj(type, id)?.remove();
   }
-  for (const { type, id, props } of entry.removed || []) {
-    const made = createObj(type, props);
-    if (made) {
-      restored++;
-      // Older entries know the drawing by its old ID.
-      if (id) {
-        relink(s.undo, id, made.id);
-      }
-    } else {
-      missing++;
-    }
-  }
-  for (const { type, id, before } of entry.changed || []) {
-    const obj = getObj(type, id);
-    if (obj) {
-      obj.set(before);
-      restored++;
-    } else {
-      missing++;
-    }
-  }
-  for (const { id, before } of entry.pages || []) {
-    const page = getObj('page', id);
-    if (page) {
-      setPageGuarded(page, pickKeys(before, GEOMETRY_KEYS.page));
-    } else {
-      missing++;
-    }
-  }
+  const counts = { restored: 0, missing: 0 };
+  restoreRemoved(entry.removed || [], s.undo, counts);
+  restoreChanged(entry.changed || [], counts);
+  restorePages(entry.pages || [], counts);
   for (const { pageId, factor } of [...(entry.zooms || [])].reverse()) {
     if (factor) {
       notifyZoom(pageId, 1 / factor);
     }
   }
-  return { ok: true, entry, restored, missing };
+  return { ok: true, entry, ...counts };
+}
+
+/**
+ * Draws removed objects again, pointing older entries at their new IDs.
+ *
+ * @param {object[]} removed The entry's removed objects.
+ * @param {object[]} history Entries still in the history.
+ * @param {{restored: number, missing: number}} counts Counts to update.
+ * @returns {void}
+ */
+function restoreRemoved(removed, history, counts) {
+  for (const { type, id, props } of removed) {
+    const made = createObj(type, props);
+    if (!made) {
+      counts.missing++;
+      continue;
+    }
+    counts.restored++;
+    // Older entries know the drawing by its old ID.
+    if (id) {
+      relink(history, id, made.id);
+    }
+  }
+}
+
+/**
+ * Puts changed objects back as they were.
+ *
+ * @param {object[]} changed The entry's changed objects.
+ * @param {{restored: number, missing: number}} counts Counts to update.
+ * @returns {void}
+ */
+function restoreChanged(changed, counts) {
+  for (const { type, id, before } of changed) {
+    const obj = getObj(type, id);
+    if (obj) {
+      obj.set(before);
+      counts.restored++;
+    } else {
+      counts.missing++;
+    }
+  }
+}
+
+/**
+ * Puts changed pages back as they were.
+ *
+ * @param {object[]} pages The entry's changed pages.
+ * @param {{restored: number, missing: number}} counts Counts to update.
+ * @returns {void}
+ */
+function restorePages(pages, counts) {
+  for (const { id, before } of pages) {
+    const page = getObj('page', id);
+    if (page) {
+      setPageGuarded(page, pickKeys(before, GEOMETRY_KEYS.page));
+    } else {
+      counts.missing++;
+    }
+  }
 }
 
 /**

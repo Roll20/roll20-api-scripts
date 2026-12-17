@@ -45,10 +45,32 @@ export function toNumber(raw) {
     return Number.isFinite(raw) ? raw : null;
   }
   const text = toText(raw);
-  if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+  if (text === '' || !/^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
     return null;
   }
   return Number(text);
+}
+
+/**
+ * Returns true when a value is a number at least as big as a minimum. NaN,
+ * null and undefined are never big enough.
+ *
+ * @param {*} value Value to test.
+ * @param {number} min Smallest allowed value.
+ * @returns {boolean} True when value >= min.
+ */
+export function isAtLeast(value, min) {
+  return Number(value) >= min;
+}
+
+/**
+ * Returns true when a value is a number above zero (not NaN, null or undefined).
+ *
+ * @param {*} value Value to test.
+ * @returns {boolean} True when value > 0.
+ */
+export function isPositive(value) {
+  return Number(value) > 0;
 }
 
 /**

@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: 'Pomoc',
+    deck: 'Panel poleceń',
+  },
   titles: {
-    ready: 'Resizer jest gotowy.',
     history: 'Resizer – historia',
     pages: 'Resizer – strony',
     settings: 'Resizer – ustawienia',
     help: 'Resizer – pomoc',
+  },
+  ready: {
+    body: 'Resizer {version} jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
   menu: {
     selected: 'Zaznaczone',
@@ -21,8 +28,8 @@ export default {
     historyHint: 'Cofnij najpierw wycofuje najnowszą zmianę.',
     minutesAgo: '{minutes} min temu',
     pickerHint: 'Zaznacz strony do wspólnego skalowania i naciśnij Skaluj zaznaczone strony.',
-    on: 'Wł.',
-    off: 'Wył.',
+    on: 'Włączone',
+    off: 'Wyłączone',
     handouts: 'Pełna pomoc w materiałach:',
   },
   kinds: {
@@ -44,7 +51,7 @@ export default {
   units: {
     px: 'px',
     cells: 'pól',
-    units: 'jedn. strony',
+    units: 'jednostek strony',
   },
   buttons: {
     menu: 'Menu',
@@ -72,7 +79,8 @@ export default {
     settings: 'Ustawienia',
     help: 'Pomoc',
     resetSettings: 'Przywróć ustawienia',
-    rebuild: 'Odbuduj materiały',
+    rebuild: 'Odtwórz materiały',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   queries: {
     width: 'Szerokość',
@@ -87,6 +95,7 @@ export default {
     no: 'Nie - rozciągnij do strony',
     centre: 'Wyśrodkuj',
     both: 'W obu kierunkach',
+    acrossOnly: 'Tylko w poziomie',
     across: 'Pola w poziomie ramki',
     down: 'Tylko w pionie',
     downCount: 'Pola w pionie ramki',
@@ -104,6 +113,7 @@ export default {
     keepTokenSize: 'Zachowaj rozmiar żetonów przy skalowaniu',
     scaleStrokes: 'Skaluj grubość linii rysunków',
     deleteCalibrationBox: 'Usuń ramkę kalibracji',
+    showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
   },
   history: {
     change: 'Zmiana',
@@ -123,7 +133,6 @@ export default {
     welcome: 'Zaznacz coś i otwórz menu, aby zmienić rozmiar, albo przeskaluj całą stronę.',
     upgraded:
       'Zaktualizowano z Resizer 0.0.9. Twoje polecenie {command} i stare polecenia nadal działają.',
-    readyHint: 'Wpisz {command}, aby otworzyć menu, lub otwórz materiał Resizer - Command Deck.',
     zoomed: 'Przeskalowano {page} ×{factor}: przesunięto razem z nią obiektów: {objects}.',
     zoomedPages:
       'Przeskalowano strony ({count}) ×{factor} ({page}): przesunięto razem z nimi obiektów: {objects}.',
@@ -149,9 +158,9 @@ export default {
     notStored: 'Ta zmiana była zbyt duża, by zachować ją w historii cofania.',
     historyCleared: 'Zapomniano zmiany: {count}.',
     historyCleared_one: 'Zapomniano 1 zmianę.',
-    settingChanged: '{key} ma teraz wartość {value}.',
+    settingChanged: 'Ustawienie „{key}” ma teraz wartość {value}.',
     settingsReset: 'Przywrócono domyślne ustawienia. Historia cofania została zachowana.',
-    handoutsRebuilt: 'Materiały Help i Command Deck zostały odbudowane.',
+    handoutsRebuilt: 'Materiały „Pomoc” i „Panel poleceń” zostały utworzone na nowo.',
   },
   errors: {
     unexpected: 'Coś poszło nie tak: {message}',
@@ -185,7 +194,7 @@ export default {
   help: {
     menu: 'Otwórz menu; gdy obiekty są zaznaczone, pokazuje ich rozmiary.',
     size: 'Zmień rozmiar zaznaczonych grafik (domyślnie w pikselach).',
-    creature: 'Zmień rozmiar zaznaczonych żetonów na rozmiar istoty, w polach siatki.',
+    creature: 'Ustaw zaznaczonym żetonom rozmiar istoty, w polach siatki.',
     fit: 'Dopasuj zaznaczone grafiki do strony; --keep-ratio zachowuje ich kształt.',
     center: 'Wyśrodkuj zaznaczone grafiki lub tekst na stronie.',
     calibrate:
@@ -198,7 +207,7 @@ export default {
     history: 'Wyświetl zmiany, które można cofnąć; clear je zapomina.',
     settings: 'Pokaż lub zmień ustawienia.',
     reset: 'Przywróć domyślne ustawienia.',
-    journal: 'Odbuduj materiały Help i Command Deck.',
+    journal: 'Utwórz na nowo materiały „Pomoc” i „Panel poleceń”.',
     help: 'Pokaż tę listę.',
   },
   deck: {
@@ -212,12 +221,12 @@ export default {
     pageDesc: 'Skaluj stronę, na której jesteś, razem ze wszystkim, co na niej jest.',
     historyTitle: 'Historia',
     historyDesc: 'Cofnij wycofuje najnowszą zmianę.',
-    footer: 'Pełne instrukcje są w materiale {help}.',
+    footer: 'Pełne instrukcje znajdziesz w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle: 'Zmiana rozmiaru żetonów, map i całych stron',
-    footer: 'Przyciski do każdej czynności są w materiale {deck}.',
+    footer: 'Przyciski do każdej czynności znajdziesz w materiale „{deck}”.',
     overview: {
       heading: 'Przegląd',
       body: 'Resizer zmienia rozmiar zaznaczonych żetonów i map, zmienia rozmiar stron i skaluje całą stronę ze wszystkim, co na niej jest: mapą, żetonami, rysunkami, tekstem, ścianami, drzwiami i oknami. Działa w edytorach Jumpgate i Legacy, zachowuje odległość na pole siatki, wyrównuje mapy z siatką i potrafi cofnąć swoich ostatnich 10 zmian.',
@@ -225,11 +234,11 @@ export default {
     quickStart: {
       heading: 'Szybki start',
       steps: [
-        'Otwórz materiał Resizer - Command Deck lub wpisz !resizer, aby otworzyć menu.',
+        'Otwórz materiał „Resizer - Panel poleceń” lub wpisz !resizer, aby otworzyć menu.',
         'Aby zmienić rozmiar żetonów, zaznacz je i naciśnij Zmień rozmiar lub Rozmiar istoty.',
         'Aby przeskalować stronę, przejdź na nią i naciśnij Skaluj stronę; 2 podwaja wszystko, 0.5 zmniejsza o połowę.',
         'Aby dopasować mapę do siatki, narysuj prostokąt na kilku polach mapy, zaznacz go razem z mapą i naciśnij Kalibruj mapę.',
-        'Zmiana zdania? Naciśnij Cofnij.',
+        'Zmieniłeś zdanie? Naciśnij Cofnij.',
       ],
     },
     zoom: {
@@ -262,7 +271,7 @@ export default {
     },
     sizes: {
       heading: 'Rozmiary istot',
-      intro: 'Rozmiar ustawia żetony na rozmiar istoty w polach siatki ich strony.',
+      intro: 'Polecenie size ustawia żetonom rozmiar istoty w polach siatki ich strony.',
       colSize: 'Rozmiar',
       colCommand: 'Polecenie',
       colCells: 'Pola',
@@ -272,7 +281,7 @@ export default {
       heading: 'Kilka stron naraz',
       points: [
         'Wybierz strony otwiera listę wszystkich stron; zaznacz te, które chcesz, i naciśnij Skaluj zaznaczone strony.',
-        'Wpisując: zoom 2 --pages all, --pages picked, --pages current albo nazwy i ID rozdzielone przecinkami (--pages Town, Docks).',
+        'Poleceniem: zoom 2 --pages all, --pages picked, --pages current albo nazwy i ID rozdzielone przecinkami (--pages Town, Docks).',
         'Jedno cofnięcie wycofuje całą partię.',
       ],
     },
@@ -302,6 +311,8 @@ export default {
         keepTokenSize: 'Skalowanie przesuwa żetony, ale zachowuje ich rozmiar.',
         scaleStrokes: 'Skalowanie zmienia grubość linii rysunków (ściany zachowują swoją).',
         deleteCalibrationBox: 'Kalibracja usuwa zmierzoną ramkę.',
+        showReadyMessage:
+          'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     api: {
@@ -343,6 +354,7 @@ export default {
       colLanguage: 'Język',
       colNative: 'Nazwa rodzima',
       colCode: 'Kod',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Autorzy',

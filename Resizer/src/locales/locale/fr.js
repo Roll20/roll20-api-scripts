@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: 'Aide',
+    deck: 'Panneau de commandes',
+  },
   titles: {
-    ready: 'Resizer est prêt.',
     history: 'Historique de Resizer',
     pages: 'Pages de Resizer',
     settings: 'Réglages de Resizer',
     help: 'Aide de Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
   },
   menu: {
     selected: 'Sélection',
@@ -21,7 +28,7 @@ export default {
     historyEmpty: 'Rien à annuler pour l’instant.',
     historyHint: 'Annuler défait d’abord la modification la plus récente.',
     minutesAgo: 'il y a {minutes} min',
-    pickerHint: 'Cochez les pages à zoomer ensemble, puis appuyez sur Zoomer les pages cochées.',
+    pickerHint: 'Cochez les pages à zoomer ensemble, puis cliquez sur Zoomer les pages cochées.',
     on: 'Activé',
     off: 'Désactivé',
     handouts: 'Aide complète dans les documents :',
@@ -35,11 +42,11 @@ export default {
     window: 'Fenêtre',
   },
   sizes: {
-    tiny: 'Très petit',
-    small: 'Petit',
-    medium: 'Moyen',
-    large: 'Grand',
-    huge: 'Très grand',
+    tiny: 'Très petite',
+    small: 'Petite',
+    medium: 'Moyenne',
+    large: 'Grande',
+    huge: 'Très grande',
     gargantuan: 'Gigantesque',
   },
   units: {
@@ -74,6 +81,7 @@ export default {
     help: 'Aide',
     resetSettings: 'Réinitialiser les réglages',
     rebuild: 'Recréer les documents',
+    hideReady: 'Masquer au chargement',
   },
   queries: {
     width: 'Largeur',
@@ -88,11 +96,12 @@ export default {
     no: 'Non - étirer à la page',
     centre: 'Centrer',
     both: 'Dans les deux sens',
+    acrossOnly: 'Horizontalement seulement',
     across: 'Cases en largeur dans le cadre',
     down: 'Verticalement seulement',
     downCount: 'Cases en hauteur dans le cadre',
     squarePx: 'Pixels par case sur la carte actuellement',
-    factor: 'Facteur de zoom (2 = deux fois plus grand; 0.5 = moitié)',
+    factor: 'Facteur de zoom (2 = deux fois plus grand ; 0.5 = deux fois plus petit)',
     tokens: 'Jetons',
     tokensScale: 'Suivre l’échelle de la page',
     tokensKeep: 'Garder leur taille',
@@ -105,6 +114,7 @@ export default {
     keepTokenSize: 'Garder la taille des jetons lors du zoom',
     scaleStrokes: 'Mettre à l’échelle l’épaisseur des traits',
     deleteCalibrationBox: 'Supprimer le cadre de calibrage',
+    showReadyMessage: 'Afficher le message « prêt » au chargement',
   },
   history: {
     change: 'Modification',
@@ -125,15 +135,14 @@ export default {
       'Sélectionnez quelque chose et ouvrez le menu pour le redimensionner, ou zoomez toute une page.',
     upgraded:
       'Mise à jour depuis Resizer 0.0.9. Votre commande {command} et les anciennes commandes fonctionnent toujours.',
-    readyHint: 'Tapez {command} pour le menu, ou ouvrez le document Resizer - Command Deck.',
     zoomed: 'Zoom de {page} ×{factor} : {objects} objets ont suivi.',
     zoomedPages: 'Zoom de {count} pages ×{factor} ({page}) : {objects} objets ont suivi.',
     skipped: '{count} objets n’ont pas pu être lus et ont été laissés tels quels.',
     skipped_one: '1 objet n’a pas pu être lu et a été laissé tel quel.',
     resized: '{count} images redimensionnées à {width} × {height} {unit}.',
     resized_one: '1 image redimensionnée à {width} × {height} {unit}.',
-    sized: '{count} images redimensionnées en {size}.',
-    sized_one: '1 image redimensionnée en {size}.',
+    sized: '{count} images passées à la taille {size}.',
+    sized_one: '1 image passée à la taille {size}.',
     pageResized: '{page} mesure maintenant {size}.',
     fitted: '{count} images ajustées à la page.',
     fitted_one: '1 image ajustée à la page.',
@@ -146,12 +155,12 @@ export default {
     undone: 'Annulé : {what}.',
     undoMissing: '{count} objets ont été supprimés entre-temps et n’ont pas pu être rétablis.',
     undoMissing_one: '1 objet a été supprimé entre-temps et n’a pas pu être rétabli.',
-    notStored: 'Cette modification était trop grosse pour être gardée dans l’historique.',
+    notStored: 'Cette modification était trop importante pour être gardée dans l’historique.',
     historyCleared: '{count} modifications oubliées.',
     historyCleared_one: '1 modification oubliée.',
-    settingChanged: '{key} vaut maintenant {value}.',
+    settingChanged: '« {key} » passe à {value}.',
     settingsReset: 'Les réglages sont revenus par défaut. L’historique d’annulation a été gardé.',
-    handoutsRebuilt: 'Les documents Help et Command Deck ont été recréés.',
+    handoutsRebuilt: 'Les documents Aide et Panneau de commandes ont été recréés.',
   },
   errors: {
     unexpected: 'Une erreur s’est produite : {message}',
@@ -203,14 +212,14 @@ export default {
     history: 'Liste les modifications annulables ; clear les oublie.',
     settings: 'Affiche ou modifie les réglages.',
     reset: 'Remet les réglages par défaut.',
-    journal: 'Recrée les documents Help et Command Deck.',
+    journal: 'Recrée les documents Aide et Panneau de commandes.',
     help: 'Affiche cette liste.',
   },
   deck: {
     menuTitle: 'Menu',
     menuDesc: 'Le menu principal montre la sélection, la page et ce que vous pouvez annuler.',
     selectedTitle: 'Jetons et images sélectionnés',
-    selectedDesc: 'Sélectionnez d’abord, puis appuyez sur un bouton.',
+    selectedDesc: 'Sélectionnez d’abord, puis cliquez sur un bouton.',
     mapTitle: 'Carte',
     mapDesc: 'Sélectionnez la carte et un cadre tracé sur quelques-unes de ses cases.',
     pageTitle: 'Page',
@@ -230,17 +239,17 @@ export default {
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Ouvrez le document Resizer - Command Deck, ou tapez !resizer pour le menu.',
-        'Pour redimensionner des jetons, sélectionnez-les et appuyez sur Redimensionner ou Taille de créature.',
-        'Pour zoomer une page, allez-y et appuyez sur Zoomer la page ; 2 double tout, 0.5 divise par deux.',
-        'Pour ajuster une carte à la grille, tracez un rectangle sur quelques cases de la carte, sélectionnez-le avec la carte et appuyez sur Calibrer la carte.',
-        'Vous avez changé d’avis ? Appuyez sur Annuler.',
+        'Ouvrez le document « Resizer - Panneau de commandes », ou tapez !resizer pour afficher le menu.',
+        'Pour redimensionner des jetons, sélectionnez-les et cliquez sur Redimensionner ou Taille de créature.',
+        'Pour zoomer une page, allez-y et cliquez sur Zoomer la page ; 2 double tout, 0.5 divise tout par deux.',
+        'Pour ajuster une carte à la grille, tracez un rectangle sur quelques cases de la carte, sélectionnez-le avec la carte et cliquez sur Calibrer la carte.',
+        'Vous avez changé d’avis ? Cliquez sur Annuler.',
       ],
     },
     zoom: {
       heading: 'Zoomer des pages',
       intro:
-        'Le zoom met à l’échelle une page et tout son contenu depuis son coin supérieur gauche. Les cases grandissent ou rétrécissent, mais chaque case représente toujours la même distance (5 ft restent 5 ft) : règles, auras, lumières et vision des jetons mesurent pareil.',
+        'Le zoom met à l’échelle une page et tout son contenu depuis son coin supérieur gauche. Les cases grandissent ou rétrécissent, mais chaque case représente toujours la même distance (5 ft restent 5 ft) : la règle, les auras, la lumière et la vision des jetons mesurent donc toujours pareil.',
       points: [
         'Déplace et met à l’échelle les jetons, les images de carte, les dessins Jumpgate et Legacy, le texte, les murs d’éclairage dynamique, les portes, les fenêtres et le décalage de la grille.',
         'Le facteur peut être 2, 0.5, 150%, 1/2, ou "to 140" pour des cases de 140 px.',
@@ -256,7 +265,7 @@ export default {
       steps: [
         'Placez la carte sur la page et tracez un rectangle (avec n’importe quel outil de dessin) sur quelques cases de la carte, d’une ligne à l’autre.',
         'Sélectionnez ensemble la carte et le rectangle (Maj-clic).',
-        'Appuyez sur Calibrer la carte et indiquez combien de cases le cadre couvre en largeur et en hauteur.',
+        'Cliquez sur Calibrer la carte et indiquez combien de cases le cadre couvre en largeur et en hauteur.',
         'La carte est mise à l’échelle et déplacée pour que ces cases tombent exactement sur la grille ; le cadre est supprimé.',
       ],
       points: [
@@ -276,7 +285,7 @@ export default {
     pages: {
       heading: 'Plusieurs pages à la fois',
       points: [
-        'Choisir des pages ouvre la liste de toutes les pages ; cochez celles voulues et appuyez sur Zoomer les pages cochées.',
+        'Choisir des pages ouvre la liste de toutes les pages ; cochez celles voulues et cliquez sur Zoomer les pages cochées.',
         'En commande : zoom 2 --pages all, --pages picked, --pages current, ou des noms et ID séparés par des virgules (--pages Town, Docks).',
         'Une seule annulation défait tout le lot.',
       ],
@@ -287,7 +296,7 @@ export default {
         'Chaque modification (redimensionner, ajuster, centrer, calibrer, taille de page, zoom) peut être annulée.',
         'Les 10 dernières modifications sont gardées avec la partie : elles survivent à un redémarrage du bac à sable des Mods.',
         'Les objets supprimés depuis la modification sont signalés et ignorés.',
-        'Les très grosses modifications (des milliers d’objets) peuvent être trop lourdes à garder ; Resizer le signale.',
+        'Les très grosses modifications (des milliers d’objets) peuvent être trop lourdes à garder ; Resizer vous le signale.',
       ],
     },
     commands: {
@@ -299,7 +308,7 @@ export default {
     },
     settings: {
       heading: 'Réglages',
-      intro: 'Modifiez-les depuis le panneau Réglages ou avec set <setting> <value>.',
+      intro: 'Modifiez-les depuis la carte Réglages ou avec set <setting> <value>.',
       colKey: 'Réglage',
       colDesc: 'Effet',
       rows: {
@@ -308,6 +317,8 @@ export default {
         keepTokenSize: 'Le zoom déplace les jetons mais garde leur taille.',
         scaleStrokes: 'Le zoom met à l’échelle l’épaisseur des traits (les murs gardent la leur).',
         deleteCalibrationBox: 'Calibrer supprime le cadre mesuré.',
+        showReadyMessage:
+          "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
       },
     },
     api: {
@@ -345,10 +356,11 @@ export default {
     },
     languages: {
       heading: 'Langues',
-      body: 'Choisissez une langue dans le panneau Réglages, avec set language <code>, ou dans les réglages du Mod.',
+      body: 'Choisissez une langue depuis la carte Réglages, avec set language <code>, ou dans les paramètres du Mod sur Roll20.',
       colLanguage: 'Langue',
-      colNative: 'Nom d’origine',
+      colNative: 'Nom dans la langue',
       colCode: 'Code',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',

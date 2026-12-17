@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: 'Ajuda',
+    deck: 'Tauler d’ordres',
+  },
   titles: {
-    ready: 'El Resizer està a punt.',
     history: 'Historial del Resizer',
     pages: 'Pàgines del Resizer',
-    settings: 'Configuració del Resizer',
+    settings: 'Opcions del Resizer',
     help: 'Ajuda del Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} està a punt.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Opcions.",
   },
   menu: {
     selected: 'Seleccionat',
@@ -69,10 +76,11 @@ export default {
     undoWhat: 'Desfés: {what}',
     history: 'Historial',
     clearHistory: 'Esborra l’historial',
-    settings: 'Configuració',
+    settings: 'Opcions',
     help: 'Ajuda',
-    resetSettings: 'Restableix la configuració',
+    resetSettings: 'Restableix les opcions',
     rebuild: 'Refés els documents',
+    hideReady: 'Amaga en carregar',
   },
   queries: {
     width: 'Amplada',
@@ -87,6 +95,7 @@ export default {
     no: 'No - estira-ho fins a la pàgina',
     centre: 'Centra',
     both: 'En els dos sentits',
+    acrossOnly: 'Només en horitzontal',
     across: 'Quadrats d’amplada de la caixa',
     down: 'Només en vertical',
     downCount: 'Quadrats d’alçada de la caixa',
@@ -104,6 +113,7 @@ export default {
     keepTokenSize: 'Mantén la mida de les fitxes en fer zoom',
     scaleStrokes: 'Escala el gruix de les línies dels dibuixos',
     deleteCalibrationBox: 'Esborra la caixa de calibratge',
+    showReadyMessage: 'Mostra el missatge de preparat en carregar',
   },
   history: {
     change: 'Canvi',
@@ -123,9 +133,9 @@ export default {
     welcome: 'Selecciona alguna cosa i obre el menú per redimensionar-la, o fes zoom a una pàgina.',
     upgraded:
       'Actualitzat des del Resizer 0.0.9. La teva ordre {command} i les ordres antigues continuen funcionant.',
-    readyHint: 'Escriu {command} per obrir el menú, o obre el document Resizer - Command Deck.',
-    zoomed: 'Zoom a {page} ×{factor}: {objects} objectes s’hi han mogut.',
-    zoomedPages: 'Zoom a {count} pàgines ×{factor} ({page}): {objects} objectes s’hi han mogut.',
+    zoomed: 'Zoom a {page} ×{factor}: {objects} objectes s’han mogut amb la pàgina.',
+    zoomedPages:
+      'Zoom a {count} pàgines ×{factor} ({page}): {objects} objectes s’han mogut amb les pàgines.',
     skipped: 'No s’han pogut llegir {count} objectes i s’han deixat com estaven.',
     skipped_one: 'No s’ha pogut llegir 1 objecte i s’ha deixat com estava.',
     resized: 'S’han redimensionat {count} gràfics a {width} × {height} {unit}.',
@@ -147,9 +157,9 @@ export default {
     notStored: 'Aquest canvi era massa gran per desar-lo a l’historial.',
     historyCleared: 'S’han oblidat {count} canvis.',
     historyCleared_one: 'S’ha oblidat 1 canvi.',
-    settingChanged: '{key} ara és {value}.',
-    settingsReset: 'La configuració torna a ser la predeterminada. S’ha conservat l’historial.',
-    handoutsRebuilt: 'S’han refet els documents Help i Command Deck.',
+    settingChanged: '«{key}» passa a {value}.',
+    settingsReset: 'Les opcions tornen a ser les predeterminades. S’ha conservat l’historial.',
+    handoutsRebuilt: 'S’han refet els documents Ajuda i Tauler d’ordres.',
   },
   errors: {
     unexpected: 'Alguna cosa ha fallat: {message}',
@@ -177,9 +187,9 @@ export default {
       'La caixa de calibratge és massa petita. Dibuixa-la sobre un o més quadrats sencers.',
     badCount: 'Indica el nombre de quadrats d’amplada (i d’alçada) de la caixa, com 3 o 3 2.',
     badSquarePx: 'Indica la mida del quadrat del mapa en píxels, 2 o més.',
-    mapRotated: 'Gira el mapa recte respecte a la pàgina (0°, 90°, 180° o 270°) abans de calibrar.',
+    mapRotated: 'Posa el mapa recte respecte a la pàgina (0°, 90°, 180° o 270°) abans de calibrar.',
     nothingToUndo: 'No hi ha res per desfer.',
-    badSetting: 'Paràmetre desconegut "{key}". Paràmetres: {settings}',
+    badSetting: 'Opció desconeguda "{key}". Opcions: {settings}',
     badValue: '"{value}" no és un valor que {key} accepti.',
   },
   help: {
@@ -197,9 +207,9 @@ export default {
     pages: 'Obre el selector de pàgines, o marca pàgines, per fer zoom a diverses alhora.',
     undo: 'Desfà el canvi més recent (es guarden els 10 últims).',
     history: 'Llista els canvis que pots desfer; clear els oblida.',
-    settings: 'Mostra o canvia la configuració.',
-    reset: 'Torna la configuració als valors predeterminats.',
-    journal: 'Refà els documents Help i Command Deck.',
+    settings: 'Mostra o canvia les opcions.',
+    reset: 'Torna les opcions als valors predeterminats.',
+    journal: 'Refà els documents Ajuda i Tauler d’ordres.',
     help: 'Mostra aquesta llista.',
   },
   deck: {
@@ -226,7 +236,7 @@ export default {
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Obre el document Resizer - Command Deck, o escriu !resizer per obrir el menú.',
+        'Obre el document «Resizer - Tauler d’ordres» o escriu !resizer per obrir el menú.',
         'Per redimensionar fitxes, selecciona-les i prem Redimensiona o Mida de criatura.',
         'Per fer zoom a una pàgina, ves-hi i prem Zoom a la pàgina; 2 ho duplica tot, 0.5 ho redueix a la meitat.',
         'Per ajustar un mapa a la graella, dibuixa un rectangle sobre uns quants quadrats del mapa, selecciona’l amb el mapa i prem Calibra el mapa.',
@@ -236,12 +246,12 @@ export default {
     zoom: {
       heading: 'Fer zoom a les pàgines',
       intro:
-        'El zoom escala una pàgina i tot el que conté des de la cantonada superior esquerra. Les cel·les de la graella es fan més grans o més petites, però cada cel·la continua representant la mateixa distància (5 ft continuen sent 5 ft), de manera que els regles, les aures, les llums i la visió de les fitxes mesuren igual.',
+        'El zoom escala una pàgina i tot el que conté des de la cantonada superior esquerra. Les cel·les de la graella es fan més grans o més petites, però cada cel·la continua representant la mateixa distància (5 ft continuen sent 5 ft), de manera que el regle, les aures, la llum i la visió de les fitxes continuen mesurant igual.',
       points: [
         'Mou i escala fitxes, gràfics de mapa, dibuixos de Jumpgate i de Legacy, text, parets d’il·luminació dinàmica, portes i finestres, i el desplaçament de la graella.',
         'Els factors poden ser 2, 0.5, 150%, 1/2, o "to 140" per a cel·les de 140 px.',
-        'Mantenir la mida de les fitxes (paràmetre o --keep-tokens) mou les fitxes amb el mapa però no en canvia la mida.',
-        'El gruix de les línies dels dibuixos s’escala amb la pàgina, tret que el paràmetre estigui desactivat; les parets mantenen el seu gruix.',
+        'Mantenir la mida de les fitxes (opció o --keep-tokens) mou les fitxes amb el mapa però no en canvia la mida.',
+        'El gruix de les línies dels dibuixos s’escala amb la pàgina, tret que l’opció estigui desactivada; les parets mantenen el seu gruix.',
         'Els dibuixos de Legacy es tornen a dibuixar a la nova mida (Jumpgate no redibuixa un dibuix de Legacy que un Mod canvia), així que reben ID nous.',
       ],
     },
@@ -264,7 +274,7 @@ export default {
     sizes: {
       heading: 'Mides de criatura',
       intro:
-        'L’ordre size dona a les fitxes una mida de criatura en cel·les de la graella de la pàgina.',
+        'Mida de criatura posa les fitxes a una mida de criatura, en cel·les de la graella de la seva pàgina.',
       colSize: 'Mida',
       colCommand: 'Ordre',
       colCells: 'Cel·les',
@@ -274,8 +284,8 @@ export default {
       heading: 'Diverses pàgines alhora',
       points: [
         'Tria pàgines obre una llista de totes les pàgines; marca les que vulguis i prem Zoom a les marcades.',
-        'Escrit: zoom 2 --pages all, --pages picked, --pages current, o noms i ID separats per comes (--pages Town, Docks).',
-        'Un sol desfer anul·la tot el lot.',
+        'Amb ordres: zoom 2 --pages all, --pages picked, --pages current, o noms i ID separats per comes (--pages Town, Docks).',
+        'Un sol Desfés anul·la tot el lot.',
       ],
     },
     undo: {
@@ -294,9 +304,9 @@ export default {
       colDesc: 'Què fa',
     },
     settings: {
-      heading: 'Configuració',
-      intro: 'Canvia-ho des de la targeta de Configuració o amb set <setting> <value>.',
-      colKey: 'Paràmetre',
+      heading: 'Opcions',
+      intro: 'Canvia-les des de la targeta d’Opcions o amb set <setting> <value>.',
+      colKey: 'Opció',
       colDesc: 'Què fa',
       rows: {
         language: 'Idioma dels menús, missatges i documents.',
@@ -305,6 +315,8 @@ export default {
         scaleStrokes:
           'El zoom escala el gruix de les línies dels dibuixos (les parets mantenen el seu).',
         deleteCalibrationBox: 'Calibra esborra la caixa que ha mesurat.',
+        showReadyMessage:
+          "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Opcions cada vegada que s'inicia el sandbox de l'API.",
       },
     },
     api: {
@@ -335,17 +347,18 @@ export default {
       heading: 'Resolució de problemes',
       points: [
         'Altres Mods que recorden posicions d’una pàgina (rutes de patrulla, posicions de fitxes, àrees desades) no s’assabenten d’un zoom tret que facin servir Resizer.onZoom; revisa’ls després del zoom.',
-        'Les pàgines hexagonals fan zoom com les quadrades, però comprova que les fitxes continuen dins dels seus hexàgons.',
+        'Les pàgines amb graella hexagonal fan zoom com les quadrades, però comprova que les fitxes continuen dins dels seus hexàgons.',
         'Si un dibuix sembla fora de lloc just després d’un zoom, torna a carregar la pàgina: de vegades el Roll20 redibuixa tard.',
         'Calibra necessita el mapa recte respecte a la pàgina; primer gira’l a 0°, 90°, 180° o 270°.',
       ],
     },
     languages: {
       heading: 'Idiomes',
-      body: 'Tria un idioma a la targeta de Configuració, amb set language <code>, o a la configuració del Mod.',
+      body: 'Tria un idioma a la targeta d’Opcions, amb set language <code>, o a la configuració del Mod a Roll20.',
       colLanguage: 'Idioma',
       colNative: 'Nom original',
       colCode: 'Codi',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
     },
     credits: {
       heading: 'Crèdits',

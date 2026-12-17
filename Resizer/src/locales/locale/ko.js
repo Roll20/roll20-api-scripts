@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: '도움말',
+    deck: '명령 덱',
+  },
   titles: {
-    ready: 'Resizer가 준비되었습니다.',
     history: 'Resizer 기록',
     pages: 'Resizer 페이지',
     settings: 'Resizer 설정',
     help: 'Resizer 도움말',
+  },
+  ready: {
+    body: 'Resizer {version} 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
   menu: {
     selected: '선택됨',
@@ -72,6 +79,7 @@ export default {
     help: '도움말',
     resetSettings: '설정 초기화',
     rebuild: '핸드아웃 다시 만들기',
+    hideReady: '불러올 때 숨기기',
   },
   queries: {
     width: '너비',
@@ -86,6 +94,7 @@ export default {
     no: '아니요 - 페이지에 맞게 늘리기',
     centre: '가운데로',
     both: '양방향',
+    acrossOnly: '가로만',
     across: '상자의 가로 칸 수',
     down: '세로만',
     downCount: '상자의 세로 칸 수',
@@ -103,6 +112,7 @@ export default {
     keepTokenSize: '확대/축소할 때 토큰 크기 유지',
     scaleStrokes: '그림의 선 굵기도 조절',
     deleteCalibrationBox: '보정용 상자 삭제',
+    showReadyMessage: '불러올 때 준비 메시지 표시',
   },
   history: {
     change: '변경',
@@ -122,7 +132,6 @@ export default {
     welcome: '무언가를 선택하고 메뉴를 열어 크기를 바꾸거나, 페이지 전체를 확대/축소하세요.',
     upgraded:
       'Resizer 0.0.9에서 업그레이드했습니다. 명령어 {command}와(과) 이전 명령어도 계속 쓸 수 있습니다.',
-    readyHint: '{command}을(를) 입력해 메뉴를 열거나 "Resizer - Command Deck" 핸드아웃을 여세요.',
     zoomed: '{page}을(를) ×{factor} 확대/축소했습니다. 오브젝트 {objects}개도 함께 옮겨졌습니다.',
     zoomedPages:
       '페이지 {count}개를 ×{factor} 확대/축소했습니다({page}). 오브젝트 {objects}개도 함께 옮겨졌습니다.',
@@ -147,9 +156,9 @@ export default {
     notStored: '이 변경은 너무 커서 되돌리기 기록에 저장할 수 없었습니다.',
     historyCleared: '변경 {count}개를 기록에서 지웠습니다.',
     historyCleared_one: '변경 1개를 기록에서 지웠습니다.',
-    settingChanged: '{key}은(는) 이제 {value}입니다.',
+    settingChanged: '{key}: 이제 {value}입니다.',
     settingsReset: '설정을 기본값으로 되돌렸습니다. 되돌리기 기록은 그대로 남아 있습니다.',
-    handoutsRebuilt: '도움말과 Command Deck 핸드아웃을 다시 만들었습니다.',
+    handoutsRebuilt: '"도움말"과 "명령 덱" 핸드아웃을 다시 만들었습니다.',
   },
   errors: {
     unexpected: '문제가 발생했습니다: {message}',
@@ -160,13 +169,13 @@ export default {
     noGraphics: '선택한 오브젝트는 이 방법으로 바꿀 수 없습니다. 토큰이나 맵을 선택하세요.',
     badSize: '0보다 큰 너비와 높이를 지정하세요. 예: size 140 140 px',
     badCreatureSize:
-      '알 수 없는 크기입니다. tiny, small, medium, large, huge or gargantuan 중 하나를 쓰세요.',
+      '알 수 없는 크기입니다. tiny, small, medium, large, huge, gargantuan 중 하나를 쓰세요.',
     badPageSize: '페이지 너비와 높이를 1~{max} 단위로 지정하세요.',
     badFactor: '확대/축소 배율을 {min}~{max} 사이로 지정하세요.',
     badFactorText:
       '"{text}"을(를) 확대/축소 배율로 읽을 수 없습니다. 2, 0.5, 150%, 1/2 또는 "to 140"을 써 보세요.',
     factorOne: '배율 1로는 아무것도 바뀌지 않습니다.',
-    pageTooBig: '{page}이(가) 1 단위보다 작아지거나 {max} 단위보다 커집니다.',
+    pageTooBig: '페이지 {page}이(가) 1 단위보다 작아지거나 {max} 단위보다 커집니다.',
     noPage: '페이지를 찾을 수 없습니다.',
     noPages: '바꿀 페이지가 없습니다. 페이지 고르기에서 체크하거나 --pages를 지정하세요.',
     unknownPages: '다음 이름의 페이지가 없습니다: {pages}',
@@ -176,7 +185,7 @@ export default {
     boxTooSmall: '보정용 상자가 너무 작습니다. 온전한 칸 하나 이상을 덮도록 그리세요.',
     badCount: '상자의 가로(및 세로) 칸 수를 지정하세요. 예: 3 또는 3 2',
     badSquarePx: '맵의 한 칸 크기를 픽셀로 지정하세요(2 이상).',
-    mapRotated: '보정하기 전에 맵을 페이지와 반듯하게(0°, 90°, 180° 또는 270°) 돌려 주세요.',
+    mapRotated: '보정하기 전에 맵의 회전을 0°, 90°, 180° 또는 270°로 맞춰 주세요.',
     nothingToUndo: '되돌릴 것이 없습니다.',
     badSetting: '알 수 없는 설정 "{key}"입니다. 설정: {settings}',
     badValue: '"{value}"은(는) {key}에 쓸 수 있는 값이 아닙니다.',
@@ -197,12 +206,12 @@ export default {
     history: '되돌릴 수 있는 변경을 보여 줍니다. clear로 기록을 지웁니다.',
     settings: '설정을 보거나 바꿉니다.',
     reset: '설정을 기본값으로 되돌립니다.',
-    journal: '도움말과 Command Deck 핸드아웃을 다시 만듭니다.',
+    journal: '"도움말"과 "명령 덱" 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 보여 줍니다.',
   },
   deck: {
     menuTitle: '메뉴',
-    menuDesc: '기본 메뉴에는 선택한 것, 페이지, 되돌릴 수 있는 것이 표시됩니다.',
+    menuDesc: '메인 메뉴에는 선택한 것, 현재 페이지, 되돌릴 수 있는 변경이 표시됩니다.',
     selectedTitle: '선택한 토큰과 그래픽',
     selectedDesc: '먼저 선택한 다음 버튼을 누르세요.',
     mapTitle: '맵',
@@ -211,12 +220,12 @@ export default {
     pageDesc: '지금 있는 페이지를 위에 있는 모든 것과 함께 확대/축소합니다.',
     historyTitle: '기록',
     historyDesc: '되돌리기는 가장 최근 변경을 취소합니다.',
-    footer: '전체 설명은 {help} 핸드아웃에 있습니다.',
+    footer: '전체 설명은 "{help}" 핸드아웃에 있습니다.',
   },
   handout: {
     versionLabel: '버전',
     subtitle: '토큰, 맵, 페이지 전체의 크기 변경',
-    footer: '모든 동작의 버튼은 {deck} 핸드아웃에 있습니다.',
+    footer: '모든 동작의 버튼은 "{deck}" 핸드아웃에 있습니다.',
     overview: {
       heading: '개요',
       body: 'Resizer는 선택한 토큰과 맵의 크기를 바꾸고, 페이지 크기를 바꾸며, 페이지 전체를 위에 있는 모든 것과 함께 확대/축소합니다. 맵, 토큰, 그림, 텍스트, 벽, 문, 창문이 모두 포함됩니다. Jumpgate와 Legacy 편집기 모두에서 작동하고, 격자 한 칸당 거리를 유지하며, 맵을 격자에 맞춰 정렬하고, 최근 10개의 변경을 되돌릴 수 있습니다.',
@@ -224,7 +233,7 @@ export default {
     quickStart: {
       heading: '빠른 시작',
       steps: [
-        '"Resizer - Command Deck" 핸드아웃을 열거나 !resizer를 입력해 메뉴를 엽니다.',
+        '"Resizer - 명령 덱" 핸드아웃을 열거나 !resizer를 입력해 메뉴를 엽니다.',
         '토큰 크기를 바꾸려면 토큰을 선택하고 "크기 변경" 또는 "크리처 크기"를 누릅니다.',
         '페이지를 확대/축소하려면 그 페이지로 가서 "페이지 확대/축소"를 누릅니다. 2는 모든 것을 두 배로, 0.5는 절반으로 만듭니다.',
         '맵을 격자에 맞추려면 맵의 칸 몇 개 위에 사각형을 그리고, 그 사각형과 맵을 선택한 다음 "맵 보정"을 누릅니다.',
@@ -234,7 +243,7 @@ export default {
     zoom: {
       heading: '페이지 확대/축소',
       intro:
-        '확대/축소는 페이지와 그 위의 모든 것을 왼쪽 위 모서리를 기준으로 크기를 조절합니다. 격자 칸은 커지거나 작아지지만 한 칸이 나타내는 거리는 그대로입니다(5 ft는 5 ft 그대로). 그래서 자, 오라, 토큰의 빛과 시야도 똑같이 측정됩니다.',
+        '확대/축소는 페이지와 그 위의 모든 것을 왼쪽 위 모서리를 기준으로 크기를 조절합니다. 격자 칸은 커지거나 작아지지만 한 칸이 나타내는 거리는 그대로입니다(5 ft는 5 ft 그대로). 그래서 거리 측정, 오라, 토큰의 빛과 시야도 전과 똑같이 작동합니다.',
       points: [
         '토큰, 맵 그래픽, Jumpgate와 Legacy 그림, 텍스트, 다이내믹 라이팅 벽, 문, 창문, 격자 오프셋을 옮기고 크기를 조절합니다.',
         '배율은 2, 0.5, 150%, 1/2 또는 140 px 칸으로 만드는 "to 140"을 쓸 수 있습니다.',
@@ -261,7 +270,7 @@ export default {
     },
     sizes: {
       heading: '크리처 크기',
-      intro: '크기는 토큰을 그 페이지의 격자 칸 기준 크리처 크기로 설정합니다.',
+      intro: 'size 명령어는 토큰을 그 페이지의 격자 칸 기준으로 크리처 크기에 맞춥니다.',
       colSize: '크기',
       colCommand: '명령어',
       colCells: '칸',
@@ -272,7 +281,7 @@ export default {
       points: [
         '"페이지 고르기"를 누르면 모든 페이지 목록이 열립니다. 원하는 페이지에 체크하고 "체크한 페이지 확대/축소"를 누르세요.',
         '입력할 때: zoom 2 --pages all, --pages picked, --pages current, 또는 쉼표로 구분한 이름과 ID(--pages Town, Docks).',
-        '되돌리기 한 번으로 묶음 전체가 취소됩니다.',
+        '되돌리기 한 번으로 여러 페이지의 확대/축소 전체가 취소됩니다.',
       ],
     },
     undo: {
@@ -280,7 +289,7 @@ export default {
       points: [
         '모든 변경(크기 변경, 페이지 맞추기, 가운데로, 보정, 페이지 크기, 확대/축소)은 되돌릴 수 있습니다.',
         '최근 10개의 변경은 게임과 함께 저장되므로 Mod 샌드박스를 다시 시작해도 남아 있습니다.',
-        '변경 뒤에 삭제된 오브젝트는 알려 주고 건너뜁니다.',
+        '변경 뒤에 삭제된 오브젝트는 건너뛰고, 그 사실을 알려 줍니다.',
         '아주 큰 변경(오브젝트 수천 개)은 저장하지 못할 수 있습니다. 그럴 때는 Resizer가 알려 줍니다.',
       ],
     },
@@ -301,6 +310,8 @@ export default {
         keepTokenSize: '확대/축소할 때 토큰을 옮기지만 크기는 유지합니다.',
         scaleStrokes: '확대/축소할 때 그림의 선 굵기도 조절합니다(벽 굵기는 그대로).',
         deleteCalibrationBox: '보정할 때 측정에 쓴 상자를 삭제합니다.',
+        showReadyMessage:
+          'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     api: {
@@ -333,15 +344,16 @@ export default {
         '페이지 위의 위치를 기억하는 다른 Mod(순찰 경로, 토큰 원위치, 저장된 영역 등)는 Resizer.onZoom을 쓰지 않으면 확대/축소를 알지 못합니다. 확대/축소한 뒤 확인하세요.',
         '육각형 페이지도 사각형 페이지처럼 확대/축소되지만, 토큰이 육각형 칸 안에 제대로 있는지 확인하세요.',
         '확대/축소 직후 그림이 제자리에 있지 않아 보이면 페이지를 새로 고치세요. Roll20이 늦게 다시 그릴 때가 있습니다.',
-        '보정하려면 맵이 페이지와 반듯해야 합니다. 먼저 0°, 90°, 180° 또는 270°로 돌려 주세요.',
+        '보정하려면 맵이 기울어져 있지 않아야 합니다. 먼저 0°, 90°, 180° 또는 270°로 돌려 주세요.',
       ],
     },
     languages: {
       heading: '언어',
       body: '설정 카드, set language <code> 또는 Mod 설정에서 언어를 고르세요.',
       colLanguage: '언어',
-      colNative: '현지어 이름',
+      colNative: '해당 언어로 된 이름',
       colCode: '코드',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '만든 사람',

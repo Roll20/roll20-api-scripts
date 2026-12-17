@@ -6,7 +6,7 @@
 // moves to (x·f, y·f) whatever its kind.
 
 import { PIXELS_PER_UNIT } from './constants.js';
-import { roundCoord, toNumber } from './utils.js';
+import { isAtLeast, isPositive, roundCoord, toNumber } from './utils.js';
 
 /**
  * Returns a page's grid cell size in pixels.
@@ -233,9 +233,10 @@ export function zoomPortal(d, f) {
 }
 
 /**
- * Size and place for a graphic fitted to the page.
+ * Size and place for a graphic fitted to the page, also when it is turned on
+ * its side.
  *
- * @param {object} g Graphic attributes (width, height).
+ * @param {object} g Graphic attributes (width, height, rotation).
  * @param {object} page Page attributes.
  * @param {boolean} keepRatio Keep the graphic's shape (fit inside, centred).
  * @returns {object} New left, top, width, height.
@@ -244,10 +245,12 @@ export function fitToPage(g, page, keepRatio) {
   const { width: pw, height: ph } = pagePixels(page);
   const w = toNumber(g.width) || 1;
   const h = toNumber(g.height) || 1;
+  // Room for the graphic's own width and height: swapped when it is on its side.
+  const [roomW, roomH] = isOnItsSide(g) ? [ph, pw] : [pw, ph];
   if (!keepRatio) {
-    return { left: pw / 2, top: ph / 2, width: pw, height: ph };
+    return { left: pw / 2, top: ph / 2, width: roomW, height: roomH };
   }
-  const k = Math.min(pw / w, ph / h);
+  const k = Math.min(roomW / w, roomH / h);
   return {
     left: roundCoord(pw / 2),
     top: roundCoord(ph / 2),
@@ -322,7 +325,7 @@ export function nearestLine(v, cell, offset) {
  * Works out how to scale and move a map so the squares drawn on it match the
  * page grid.
  *
- * @param {object} map Map graphic attributes (left, top, width, height).
+ * @param {object} map Map graphic attributes (left, top, width, height, rotation).
  * @param {{x0: number, y0: number, x1: number, y1: number}} box Box drawn over the map's squares.
  * @param {number} across Squares across the box.
  * @param {number} down Squares down the box.
@@ -335,7 +338,7 @@ export function nearestLine(v, cell, offset) {
 export function calibrateFromBox(map, box, across, down, page, { fitPage = false } = {}) {
   const bw = box.x1 - box.x0;
   const bh = box.y1 - box.y0;
-  if (!(across > 0) || !(down > 0)) {
+  if (!isPositive(across) || !isPositive(down)) {
     return { ok: false, error: 'errors.badCount' };
   }
   if (bw < 4 || bh < 4) {
@@ -367,7 +370,7 @@ export function calibrateFromBox(map, box, across, down, page, { fitPage = false
  * @returns {object} As calibrateFromBox.
  */
 export function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {}) {
-  if (!(squarePx >= 2)) {
+  if (!isAtLeast(squarePx, 2)) {
     return { ok: false, error: 'errors.badSquarePx' };
   }
   const k = cellPixels(page) / squarePx;
@@ -375,7 +378,19 @@ export function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {
 }
 
 /**
- * Scales a map about its top-left corner and, when an anchor is given, moves it
+ * True when a graphic is turned on its side (90° or 270°). Roll20 keeps the
+ * width and height it had before it was turned, so its width then runs down
+ * the page.
+ *
+ * @param {object} g Graphic attributes (rotation).
+ * @returns {boolean} True when its width runs down the page.
+ */
+export function isOnItsSide(g) {
+  return Math.abs((toNumber(g.rotation) ?? 0) % 180) === 90;
+}
+
+/**
+ * Scales a map about its top-left corner on the page and, when an anchor is given, moves it
  * so that anchor (a corner of a drawn square) lands on a grid line.
  *
  * @param {object} map Map attributes.
@@ -387,8 +402,10 @@ export function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {
  * @returns {object} As calibrateFromBox.
  */
 function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
-  const w = toNumber(map.width) ?? 0;
-  const h = toNumber(map.height) ?? 0;
+  const onItsSide = isOnItsSide(map);
+  // Width across and height down the page, whichever way the map is turned.
+  const w = toNumber(onItsSide ? map.height : map.width) ?? 0;
+  const h = toNumber(onItsSide ? map.width : map.height) ?? 0;
   const left0 = (toNumber(map.left) ?? 0) - w / 2;
   const top0 = (toNumber(map.top) ?? 0) - h / 2;
   const nw = w * kx;
@@ -421,8 +438,8 @@ function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
   out.map = {
     left: roundCoord(nl + nw / 2),
     top: roundCoord(nt + nh / 2),
-    width: roundCoord(nw),
-    height: roundCoord(nh),
+    width: roundCoord(onItsSide ? nh : nw),
+    height: roundCoord(onItsSide ? nw : nh),
   };
   if (pageOut) {
     out.page = pageOut;

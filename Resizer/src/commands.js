@@ -5,17 +5,18 @@
 // on the GM's current page unless --pages says otherwise. Menu buttons add
 // --menu, --settings, --history or --picker to show their card again.
 
-import { whisper, whisperError, whisperWarning } from './chat.js';
+import { whisperError, whisperLine, whisperWarning } from './chat.js';
 import {
   API_PLAYER_ID,
   COMMAND_LIST,
   CREATURE_SIZES,
+  DEFAULT_SETTINGS,
   MAX_PAGE_UNITS,
   SCRIPT_NAME,
   SIZE_UNITS,
 } from './constants.js';
 import { parseFactor } from './geometry.js';
-import { t } from './i18n.js';
+import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import {
   describeEntry,
@@ -49,9 +50,16 @@ import { clearHistory, undoLast } from './undo.js';
 import { escapeHtml, formatNumber, toNumber, toText } from './utils.js';
 
 // Flags that name the card to show after a change.
-const BACK_FLAGS = ['menu', 'settings', 'history', 'picker'];
+const BACK_FLAGS = new Set(['menu', 'settings', 'history', 'picker']);
 // Flags that take no value.
-const SWITCHES = ['keep-tokens', 'scale-tokens', 'keep-ratio', 'stretch', 'fit-page', 'keep-box'];
+const SWITCHES = new Set([
+  'keep-tokens',
+  'scale-tokens',
+  'keep-ratio',
+  'stretch',
+  'fit-page',
+  'keep-box',
+]);
 
 /**
  * Splits command words into plain arguments and flags.
@@ -84,15 +92,31 @@ export function parseArgs(words) {
       pages = takeRest().join(' ');
     } else if (word === '--cell') {
       cell = toNumber(takeRest()[0]);
-    } else if (word.startsWith('--') && BACK_FLAGS.includes(word.slice(2))) {
+    } else if (word.startsWith('--') && BACK_FLAGS.has(word.slice(2))) {
       back = word.slice(2);
-    } else if (word.startsWith('--') && SWITCHES.includes(word.slice(2))) {
+    } else if (word.startsWith('--') && SWITCHES.has(word.slice(2))) {
       flags.add(word.slice(2));
     } else {
       args.push(words[i]);
     }
   }
   return { args, ids, pages, cell, flags, back };
+}
+
+/**
+ * Rewrites 0.0.9's `config command|<name>` as `set command <name>`, and a
+ * bare `config` as `settings`.
+ *
+ * @param {string[]} words Words after `config`.
+ * @returns {{sub: string, words: string[]}} 1.0 command.
+ */
+function translateLegacyConfig(words) {
+  const [setting] = words;
+  if (setting?.includes('|')) {
+    const [key, ...value] = setting.split('|');
+    return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
+  }
+  return { sub: 'settings', words };
 }
 
 /**
@@ -128,12 +152,7 @@ export function translateLegacy(sub, words) {
     return { sub, words: [words[0], words[1], 'px', ...words.slice(3)] };
   }
   if (sub === 'config') {
-    const [setting] = words;
-    if (setting && setting.includes('|')) {
-      const [key, ...value] = setting.split('|');
-      return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
-    }
-    return { sub: 'settings', words };
+    return translateLegacyConfig(words);
   }
   if (sub === 'centre') {
     return { sub: 'center', words };
@@ -149,7 +168,7 @@ export function translateLegacy(sub, words) {
  * @returns {void}
  */
 function notify(ctx, text) {
-  whisper(ctx.playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>`);
+  whisperLine(ctx.playerId, escapeHtml(text));
 }
 
 /**
@@ -296,7 +315,7 @@ const HANDLERS = {
     if (items.length === 0) {
       return;
     }
-    if (word in CREATURE_SIZES) {
+    if (Object.hasOwn(CREATURE_SIZES, word)) {
       const result = sizeToCreature(items, word);
       if (!result.ok) {
         fail(ctx, result);
@@ -519,7 +538,7 @@ const HANDLERS = {
   set(ctx) {
     const [key = '', ...rest] = ctx.args;
     const value = rest.join(' ');
-    const known = ['language', 'command', 'keepTokenSize', 'scaleStrokes', 'deleteCalibrationBox'];
+    const known = Object.keys(DEFAULT_SETTINGS);
     const match = known.find((k) => k.toLowerCase() === key.toLowerCase());
     if (!match) {
       whisperError(
@@ -536,8 +555,13 @@ const HANDLERS = {
       installHandouts();
     }
     const lang = getLang();
-    const shown = match === 'command' ? getCommand() : String(getSettings()[match]);
-    notify({ ...ctx, lang }, t('messages.settingChanged', lang, { key: match, value: shown }));
+    notify(
+      { ...ctx, lang },
+      t('messages.settingChanged', lang, {
+        key: t(`settings.${match}`, lang),
+        value: settingText(match, lang),
+      })
+    );
     if (match === 'command') {
       installHandouts();
     }
@@ -554,6 +578,24 @@ const HANDLERS = {
     notify(ctx, t('messages.handoutsRebuilt', ctx.lang));
   },
 };
+
+/**
+ * Says what a setting is now, as the Settings card shows it.
+ *
+ * @param {string} key Setting.
+ * @param {string} lang Locale.
+ * @returns {string} Text such as "On", "Deutsch" or "!resizer".
+ */
+function settingText(key, lang) {
+  if (key === 'command') {
+    return getCommand();
+  }
+  if (key === 'language') {
+    const locale = LOCALE_DEFINITIONS.find((d) => d.code === lang);
+    return locale?.nativeName || locale?.name || lang;
+  }
+  return t(getSettings()[key] ? 'menu.on' : 'menu.off', lang);
+}
 
 /**
  * Runs one command.
@@ -574,15 +616,15 @@ function routeCommand(msg, rawSub, rawWords) {
     lang: getLang(),
     ...parsed,
   };
-  const handler = HANDLERS[name];
-  if (!handler) {
+  // Only Resizer's own commands: every object also has "constructor" and others.
+  if (!Object.hasOwn(HANDLERS, name)) {
     whisperError(
       ctx.playerId,
       t('errors.unknownCommand', ctx.lang, { command: rawSub, help: `${getCommand()} help` })
     );
     return;
   }
-  handler(ctx);
+  HANDLERS[name](ctx);
 }
 
 /**

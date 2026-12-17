@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: 'Hulp',
+    deck: 'Command Deck',
+  },
   titles: {
-    ready: 'Resizer is klaar.',
-    history: 'Resizer-geschiedenis',
+    history: 'Resizer-historie',
     pages: 'Resizer-pagina’s',
     settings: 'Resizer-instellingen',
     help: 'Resizer-hulp',
+  },
+  ready: {
+    body: 'Resizer {version} is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
   },
   menu: {
     selected: 'Geselecteerd',
@@ -21,7 +28,7 @@ export default {
     historyHint: 'Ongedaan maken draait eerst de nieuwste wijziging terug.',
     minutesAgo: '{minutes} min geleden',
     pickerHint:
-      'Vink de pagina’s aan die samen moeten zoomen en druk dan op Aangevinkte pagina’s zoomen.',
+      'Vink de pagina’s aan die samen moeten zoomen en klik dan op Aangevinkte pagina’s zoomen.',
     on: 'Aan',
     off: 'Uit',
     handouts: 'Volledige hulp in de handouts:',
@@ -68,12 +75,13 @@ export default {
     pickNone: 'Niets aanvinken',
     undo: 'Ongedaan maken',
     undoWhat: 'Ongedaan maken: {what}',
-    history: 'Geschiedenis',
-    clearHistory: 'Geschiedenis wissen',
+    history: 'Historie',
+    clearHistory: 'Historie wissen',
     settings: 'Instellingen',
     help: 'Hulp',
     resetSettings: 'Instellingen herstellen',
     rebuild: 'Handouts opnieuw maken',
+    hideReady: 'Verbergen bij laden',
   },
   queries: {
     width: 'Breedte',
@@ -88,6 +96,7 @@ export default {
     no: 'Nee - uitrekken tot de pagina',
     centre: 'Centreren',
     both: 'Beide richtingen',
+    acrossOnly: 'Alleen horizontaal',
     across: 'Vakjes in de breedte van het kader',
     down: 'Alleen verticaal',
     downCount: 'Vakjes in de hoogte van het kader',
@@ -105,6 +114,7 @@ export default {
     keepTokenSize: 'Tokenformaat behouden bij zoomen',
     scaleStrokes: 'Lijndikte van tekeningen meeschalen',
     deleteCalibrationBox: 'Kalibratiekader verwijderen',
+    showReadyMessage: 'Klaar-bericht tonen bij laden',
   },
   history: {
     change: 'Wijziging',
@@ -124,7 +134,6 @@ export default {
     welcome: 'Selecteer iets en open het menu om het formaat te wijzigen, of zoom een hele pagina.',
     upgraded:
       'Bijgewerkt vanaf Resizer 0.0.9. Je commando {command} en de oude commando’s werken nog steeds.',
-    readyHint: 'Typ {command} voor het menu, of open de handout Resizer - Command Deck.',
     zoomed: '{page} ×{factor} gezoomd: {objects} objecten zijn meebewogen.',
     zoomedPages: '{count} pagina’s ×{factor} gezoomd ({page}): {objects} objecten zijn meebewogen.',
     skipped: '{count} objecten konden niet worden gelezen en zijn ongemoeid gelaten.',
@@ -139,18 +148,18 @@ export default {
     centred: '{count} objecten gecentreerd op de pagina.',
     centred_one: '1 object gecentreerd op de pagina.',
     calibrated:
-      'Gekalibreerd: de kaart had vakjes van {square} px; hij is nu ×{scale} geschaald naar vakjes van {cell} px en uitgelijnd met het raster.',
+      'Gekalibreerd: de kaart had vakjes van {square} px; de kaart is nu ×{scale} geschaald naar vakjes van {cell} px en uitgelijnd met het raster.',
     calibratedPage: 'De pagina is nu {width} × {height} eenheden zodat de kaart past.',
     boxRemoved: 'Het kalibratiekader is verwijderd (Ongedaan maken haalt het terug).',
     undone: 'Ongedaan gemaakt: {what}.',
     undoMissing: '{count} objecten waren intussen verwijderd en konden niet worden teruggezet.',
     undoMissing_one: '1 object was intussen verwijderd en kon niet worden teruggezet.',
-    notStored: 'Deze wijziging was te groot om in de geschiedenis te bewaren.',
+    notStored: 'Deze wijziging was te groot om in de historie te bewaren.',
     historyCleared: '{count} wijzigingen vergeten.',
     historyCleared_one: '1 wijziging vergeten.',
-    settingChanged: '{key} is nu {value}.',
-    settingsReset: 'De instellingen staan weer op de standaardwaarden. De geschiedenis is bewaard.',
-    handoutsRebuilt: 'De handouts Help en Command Deck zijn opnieuw gemaakt.',
+    settingChanged: '"{key}" staat nu op {value}.',
+    settingsReset: 'De instellingen staan weer op de standaardwaarden. De historie is bewaard.',
+    handoutsRebuilt: 'De handouts Hulp en Command Deck zijn opnieuw gemaakt.',
   },
   errors: {
     unexpected: 'Er ging iets mis: {message}',
@@ -199,19 +208,19 @@ export default {
     history: 'Toont de wijzigingen die ongedaan kunnen worden; clear vergeet ze.',
     settings: 'Toont of wijzigt de instellingen.',
     reset: 'Zet de instellingen terug op de standaardwaarden.',
-    journal: 'Maakt de handouts Help en Command Deck opnieuw.',
+    journal: 'Maakt de handouts Hulp en Command Deck opnieuw.',
     help: 'Toont deze lijst.',
   },
   deck: {
     menuTitle: 'Menu',
     menuDesc: 'Het hoofdmenu toont de selectie, de pagina en wat je ongedaan kunt maken.',
     selectedTitle: 'Geselecteerde tokens en afbeeldingen',
-    selectedDesc: 'Eerst selecteren, dan op een knop drukken.',
+    selectedDesc: 'Eerst selecteren, dan op een knop klikken.',
     mapTitle: 'Kaart',
-    mapDesc: 'Selecteer de kaart en een kader dat over een paar van haar vakjes is getekend.',
+    mapDesc: 'Selecteer de kaart en een kader dat over een paar vakjes ervan is getekend.',
     pageTitle: 'Pagina',
     pageDesc: 'Zoom de pagina waarop je bent, met alles erop.',
-    historyTitle: 'Geschiedenis',
+    historyTitle: 'Historie',
     historyDesc: 'Ongedaan maken draait de nieuwste wijziging terug.',
     footer: 'De volledige uitleg staat in de handout {help}.',
   },
@@ -226,17 +235,17 @@ export default {
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
-        'Open de handout Resizer - Command Deck, of typ !resizer voor het menu.',
-        'Om het formaat van tokens te wijzigen, selecteer ze en druk op Formaat wijzigen of Wezensgrootte.',
-        'Om een pagina te zoomen, ga ernaartoe en druk op Pagina zoomen; 2 verdubbelt alles, 0.5 halveert het.',
-        'Om een kaart passend op het raster te maken, teken je een rechthoek over een paar vakjes van de kaart, selecteer je die samen met de kaart en druk je op Kaart kalibreren.',
-        'Toch van gedachten veranderd? Druk op Ongedaan maken.',
+        'Open de handout "Resizer - Command Deck" of typ !resizer voor het menu.',
+        'Om het formaat van tokens te wijzigen, selecteer je ze en klik je op Formaat wijzigen of Wezensgrootte.',
+        'Om een pagina te zoomen, ga je ernaartoe en klik je op Pagina zoomen; 2 verdubbelt alles, 0.5 halveert het.',
+        'Om een kaart passend op het raster te maken, teken je een rechthoek over een paar vakjes van de kaart, selecteer je die samen met de kaart en klik je op Kaart kalibreren.',
+        'Toch van gedachten veranderd? Klik op Ongedaan maken.',
       ],
     },
     zoom: {
       heading: 'Pagina’s zoomen',
       intro:
-        'Zoomen schaalt een pagina met alles erop vanuit de linkerbovenhoek. Rastervakjes worden groter of kleiner, maar elk vakje staat nog steeds voor dezelfde afstand (5 ft blijft 5 ft), dus linialen, aura’s, tokenlicht en zicht meten hetzelfde.',
+        'Zoomen schaalt een pagina met alles erop vanuit de linkerbovenhoek. Rastervakjes worden groter of kleiner, maar elk vakje staat nog steeds voor dezelfde afstand (5 ft blijft 5 ft), dus de liniaal, aura’s, tokenlicht en zicht meten nog steeds hetzelfde.',
       points: [
         'Verplaatst en schaalt tokens, kaartafbeeldingen, Jumpgate- en Legacy-tekeningen, tekst, muren van dynamische belichting, deuren, ramen en de rasterverschuiving.',
         'De factor kan 2, 0.5, 150%, 1/2 zijn, of "to 140" voor vakjes van 140 px.',
@@ -248,11 +257,11 @@ export default {
     calibrate: {
       heading: 'Een kaart passend op het raster maken',
       intro:
-        'Veel kaarten hebben hun eigen raster op hun eigen formaat. Kalibreren schaalt de kaart zodat haar vakjes overeenkomen met de vakjes van de pagina en verschuift haar zodat de lijnen samenvallen.',
+        'Veel kaarten hebben hun eigen raster op hun eigen formaat. Kalibreren schaalt de kaart zodat de vakjes ervan overeenkomen met die van de pagina, en verschuift de kaart tot de lijnen samenvallen.',
       steps: [
         'Leg de kaart op de pagina en teken een rechthoek (met elk tekengereedschap) over een paar vakjes van de kaart, van lijn tot lijn.',
         'Selecteer de kaart en de rechthoek samen (Shift-klik).',
-        'Druk op Kaart kalibreren en geef aan hoeveel vakjes het kader in de breedte en hoogte beslaat.',
+        'Klik op Kaart kalibreren en geef aan hoeveel vakjes het kader in de breedte en hoogte beslaat.',
         'De kaart wordt geschaald en verschoven zodat die vakjes precies op het paginaraster passen; het kader wordt verwijderd.',
       ],
       points: [
@@ -272,8 +281,8 @@ export default {
     pages: {
       heading: 'Meerdere pagina’s tegelijk',
       points: [
-        'Pagina’s kiezen opent een lijst van alle pagina’s; vink de gewenste aan en druk op Aangevinkte pagina’s zoomen.',
-        'Getypt: zoom 2 --pages all, --pages picked, --pages current, of namen en ID’s gescheiden door komma’s (--pages Town, Docks).',
+        'Pagina’s kiezen opent een lijst van alle pagina’s; vink de gewenste aan en klik op Aangevinkte pagina’s zoomen.',
+        'Met commando’s: zoom 2 --pages all, --pages picked, --pages current, of namen en ID’s gescheiden door komma’s (--pages Town, Docks).',
         'Eén keer ongedaan maken draait de hele reeks terug.',
       ],
     },
@@ -294,15 +303,18 @@ export default {
     },
     settings: {
       heading: 'Instellingen',
-      intro: 'Wijzig ze via het Instellingen-paneel of met set <setting> <value>.',
+      intro: 'Wijzig ze op de kaart Instellingen of met set <setting> <value>.',
       colKey: 'Instelling',
       colDesc: 'Wat het doet',
       rows: {
         language: 'Taal voor menu’s, berichten en handouts.',
         command: 'Een extra naam voor het commando (in 0.0.9 kon je het hernoemen).',
         keepTokenSize: 'Zoomen verplaatst tokens maar behoudt hun formaat.',
-        scaleStrokes: 'Zoomen schaalt de lijndikte van tekeningen (muren houden die van hen).',
+        scaleStrokes:
+          'Zoomen schaalt de lijndikte van tekeningen (muren behouden hun eigen dikte).',
         deleteCalibrationBox: 'Kalibreren verwijdert het kader dat het heeft gemeten.',
+        showReadyMessage:
+          'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Hulp en Instellingen.',
       },
     },
     api: {
@@ -335,15 +347,16 @@ export default {
         'Andere Mods die posities op een pagina onthouden (patrouilleroutes, thuisposities van tokens, opgeslagen gebieden) horen niets van een zoom, tenzij ze Resizer.onZoom gebruiken; controleer ze na het zoomen.',
         'Hexpagina’s zoomen net als vierkante, maar controleer of de tokens nog in hun hexen staan.',
         'Als een tekening direct na een zoom verkeerd lijkt te staan, herlaad dan de pagina: Roll20 tekent soms te laat opnieuw.',
-        'Kalibreren vereist een kaart die recht op de pagina staat; draai hem eerst naar 0°, 90°, 180° of 270°.',
+        'Kalibreren vereist een kaart die recht op de pagina staat; draai de kaart eerst naar 0°, 90°, 180° of 270°.',
       ],
     },
     languages: {
       heading: 'Talen',
-      body: 'Kies een taal in het Instellingen-paneel, met set language <code>, of in de Mod-instellingen.',
+      body: 'Kies een taal op de kaart Instellingen, met set language <code>, of in de Mod-instellingen van Roll20.',
       colLanguage: 'Taal',
       colNative: 'Eigen naam',
       colCode: 'Code',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',

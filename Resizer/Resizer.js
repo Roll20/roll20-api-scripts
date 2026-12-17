@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Resizer
  * Script: Resizer.js
- * Version: 1.0.0
- * Built: 2026-11-10T00:57:45.879Z
+ * Version: 1.1.0
+ * Built: 2026-12-12T14:28:33.519Z
  */
 const ResizerMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Resizer';
-  const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:57:45.879Z';
+  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T14:28:33.519Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -27,10 +27,8 @@ const ResizerMod = (() => {
   // The player ID Roll20 gives chat messages sent by Mods with sendChat.
   const API_PLAYER_ID = 'API';
 
-  const HANDOUT_HELP_NAME = 'Resizer - Help';
-  // The deck's name is not translated, so it always matches the handout's name.
-  const DECK_TITLE = 'Command Deck';
-  const HANDOUT_DECK_NAME = `Resizer - ${DECK_TITLE}`;
+  // Handout names: this, then names.help or names.deck in the GM's language.
+  const HANDOUT_PREFIX = 'Resizer - ';
   // Journal icon (the handouts' avatar): the plain Resizer icon in Roll20's
   // file store. Roll20 keeps it as `.../max.webp?<number>`, so an icon is matched
   // on its image path. Only the webp files exist (thumb.png is a 404).
@@ -92,21 +90,27 @@ const ResizerMod = (() => {
     keepTokenSize: false,
     scaleStrokes: true,
     deleteCalibrationBox: true,
+    // Whisper the ready card at every sandbox start (house pattern: off).
+    showReadyMessage: false,
   };
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#0e2a30';
-  const COLOR_HEADER_TEXT = '#dff7f4';
-  const COLOR_CARD_BG_TOP = '#15404a';
-  const COLOR_CARD_BG_BOTTOM = '#0b1f24';
-  const COLOR_BORDER = '#2b6f78';
-  const COLOR_TEXT = '#e6f4f2';
-  const COLOR_MUTED = '#9cc3c0';
+  // Settings a One-Click useroption can set.
+  const USEROPTION_KEYS = ['language', 'showReadyMessage'];
+
+  // Colour palette for chat cards and handouts: the shared house layout
+  // (dark slate) with Resizer's own teal accent.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#3fd1c0';
   const COLOR_BUTTON_BG = '#0f8a80';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON2_BG = '#163a40';
-  const COLOR_BUTTON2_BORDER = '#2f7d85';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
@@ -182,10 +186,32 @@ const ResizerMod = (() => {
       return Number.isFinite(raw) ? raw : null;
     }
     const text = toText(raw);
-    if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+    if (text === '' || !/^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
       return null;
     }
     return Number(text);
+  }
+
+  /**
+   * Returns true when a value is a number at least as big as a minimum. NaN,
+   * null and undefined are never big enough.
+   *
+   * @param {*} value Value to test.
+   * @param {number} min Smallest allowed value.
+   * @returns {boolean} True when value >= min.
+   */
+  function isAtLeast(value, min) {
+    return Number(value) >= min;
+  }
+
+  /**
+   * Returns true when a value is a number above zero (not NaN, null or undefined).
+   *
+   * @param {*} value Value to test.
+   * @returns {boolean} True when value > 0.
+   */
+  function isPositive(value) {
+    return Number(value) > 0;
   }
 
   /**
@@ -232,717 +258,411 @@ const ResizerMod = (() => {
     return Math.round(value * 1e6) / 1e6;
   }
 
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
+  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+  // button in a grid or a column of label/button rows has the same width and
+  // height and lines up with its neighbours.
+  //
+  // - Each button is a one-cell table of a set height, inside a cell of a fixed
+  //   width: the inner cell draws the button (background, border) and the link
+  //   fills it, so a row made taller by a wrapped label does not stretch it.
+  // - Long labels wrap inside the fixed width and are never cut short.
+  // - The height is guessed from the longest label, using Roll20's measured
+  //   font widths and wrapping by word, and is worked out once for the whole
+  //   card or handout: each grid marks the height it needs, and
+  //   unifyButtonHeights gives every button the tallest of those marks.
+  // - Every table and cell sets border:none, because Roll20's handout styles
+  //   draw a frame round tables.
+  //
+  // Works on any <a href="…" style="…">…</a> made by chat.js or journals.js.
 
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
+  // Style properties that make up a button's look and stay on its cell.
+  const LOOK_PROPS = new Set([
+    'background',
+    'background-color',
+    'background-image',
+    'border',
+    'border-radius',
+  ]);
+  // Style properties the link keeps (text).
+  const TEXT_PROPS = new Set(['color', 'font-size', 'font-weight']);
 
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+  // Line height of a button's text, and the room its padding takes, in em.
+  const LINE_EM = 1.3;
+  const PADDING_EM = 0.6;
 
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
+  // Usable width of a chat card's body, in pixels; the border and padding
+  // round a button's text; and the room a flag before the label takes.
+  const CHAT_BODY_PX = 250;
+  const TEXT_INSET_PX = 14;
+  const IMAGE_PX = 16;
 
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON2_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON2_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
+  // Marks a button height until unifyButtonHeights settles it for the card.
+  const HEIGHT_MARK_RE = /height:\{\{button-height:([\d.]+)\}\}em/g;
 
-  const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
-  ].join(';');
+  const ANCHOR_RE = /^<a href="([^"]*)" style="([^"]*)">([\s\S]*)<\/a>$/;
 
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+  const TABLE_STYLE = 'width:100%;table-layout:fixed;border-collapse:separate;border:none';
+  const INNER_TABLE_STYLE = `${TABLE_STYLE};border-spacing:0;margin:0`;
 
   /**
-   * Returns the whisper target for a player, falling back to all GMs.
+   * Splits a button made by buildButton (or a handout button) into its parts.
    *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
+   * @param {string} html Button HTML.
+   * @returns {{href: string, look: string, text: string, inner: string}|null} Parts, or null
+   *   when the HTML is not a single styled link.
    */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
+  function parseButton(html) {
+    const match = ANCHOR_RE.exec(String(html).trim());
+    if (!match) {
+      return null;
     }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+    const [, href, style, inner] = match;
+    const look = [];
+    const text = [];
+    for (const declaration of style.split(';')) {
+      const colon = declaration.indexOf(':');
+      if (colon < 0) {
+        continue;
+      }
+      const prop = declaration.slice(0, colon).trim().toLowerCase();
+      if (LOOK_PROPS.has(prop)) {
+        look.push(declaration.trim());
+      } else if (TEXT_PROPS.has(prop)) {
+        text.push(declaration.trim());
+      }
+    }
+    return { href, look: look.join(';'), text: text.join(';'), inner };
   }
 
   /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   * Returns the text a button's label shows (tags dropped, entities as one
+   * character).
    *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
+   * @param {string} inner Label HTML.
+   * @returns {string} Visible text.
    */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
+  function visibleText(inner) {
+    // Drops tags by scanning, not with a regular expression, so the time stays linear.
+    let text = '';
+    let inTag = false;
+    for (const c of String(inner)) {
+      if (c === '<') {
+        inTag = true;
+      } else if (c === '>' && inTag) {
+        inTag = false;
+      } else if (!inTag) {
+        text += c;
+      }
+    }
+    return text.replaceAll(/&[#\w]+;/g, '_');
   }
 
   /**
-   * Sends a warning whispered to a player (or every GM).
+   * Guesses a character's width in pixels in a button (Roll20's Proxima Nova
+   * at the buttons' size, measured in the browser and rounded up a little).
    *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message Warning text.
-   * @returns {void}
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
    */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  function charWidth(c) {
+    // CJK, Hangul, CJK compatibility and full-width forms.
+    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%≤✕@×☐☑]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return 7.2;
+  }
+
+  // Letters of scripts that may wrap between any two of them (Chinese,
+  // Japanese and Korean), so a run of them is never one long word.
+  const WRAPS_ANYWHERE = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/u;
+
+  // The smallest a label may shrink to, to keep its longest word whole.
+  const MIN_LABEL_SCALE = 0.75;
+
+  // Share of a button's text width a word may fill before it shrinks.
+  const LABEL_FIT = 0.94;
+
+  /**
+   * Measures the widest word of a label: the part that cannot wrap.
+   *
+   * @param {string} text Label.
+   * @returns {number} Width in pixels.
+   */
+  function widestWord(text) {
+    let widest = 0;
+    for (const word of String(text).split(/\s+/)) {
+      let run = 0;
+      for (const c of word) {
+        run = WRAPS_ANYWHERE.test(c) ? 0 : run + charWidth(c);
+        widest = Math.max(widest, WRAPS_ANYWHERE.test(c) ? charWidth(c) : run);
+      }
+    }
+    return widest;
   }
 
   /**
-   * Sends an error whispered to a player (or every GM).
+   * Works out how much a label has to shrink so that its longest word fits on
+   * one line, rather than breaking in the middle (a German label such as
+   * "Einstellungen" in a narrow button). Never below MIN_LABEL_SCALE: a word
+   * longer than that still breaks. Same method as DeathTracker's.
    *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Scale, 1 when the label fits as it is.
    */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  function labelScale(text, room) {
+    // The widths are a guess: leave a little to spare
+    const fit = room * LABEL_FIT;
+    const widest = widestWord(text);
+    return widest > fit ? Math.max(MIN_LABEL_SCALE, Math.floor((fit / widest) * 100) / 100) : 1;
   }
 
   /**
-   * Builds a styled chat card.
+   * Returns the width a button has for its label.
    *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
+   * @param {string} inner Label HTML.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Text width in pixels.
    */
-  function buildCard(title, body) {
+  function textRoom(inner, widthPx) {
+    const room = Math.max(20, widthPx - TEXT_INSET_PX);
+    return /<img\b/.test(inner) ? room - IMAGE_PX : room;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a text area `room` pixels wide,
+   * wrapping between words as the browser does (and inside a word that is
+   * longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    // A shrunk label fits more of itself on a line
+    room /= labelScale(text, room);
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of String(text).split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Returns the height, in em, that fits the longest of some labels.
+   *
+   * @param {string[]} inners Label HTML.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Height in em.
+   */
+  function commonHeight(inners, widthPx) {
+    const lines = Math.max(
+      1,
+      ...inners.map((inner) => textLines(visibleText(inner), textRoom(inner, widthPx)))
+    );
+    return Math.round((lines * LINE_EM * 0.9 + PADDING_EM) * 100) / 100;
+  }
+
+  /**
+   * Builds one button: a cell of a fixed width holding a one-cell table of a
+   * set height, which draws the button.
+   *
+   * @param {string} html Button HTML.
+   * @param {{height: number, px: number}} size Height in em, and width in pixels (to fit the label).
+   * @param {string} [width=''] Width of the outer cell.
+   * @param {string} [attrs=''] More attributes for the outer cell (colspan).
+   * @returns {string} HTML <td>.
+   */
+  function buttonCell(html, { height, px }, width = '', attrs = '') {
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const parts = parseButton(html);
+    if (!parts) {
+      return `<td${attrs} style="${outer}">${html}</td>`;
+    }
+    const scale = labelScale(visibleText(parts.inner), textRoom(parts.inner, px));
+    const cell = [
+      parts.look,
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:{{button-height:${height}}}em`,
+    ]
+      .filter(Boolean)
+      .join(';');
+    // Roll20's chat styles draw their own button on a link; the cell draws it here.
+    const link = [
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:2px 6px',
+      'text-decoration:none',
+      `line-height:${LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+      scaledText(parts.text, scale),
+    ]
+      .filter(Boolean)
+      .join(';');
     return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
+      `<td${attrs} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${parts.href}" style="${link}">${parts.inner}</a></td>`,
+      '</tr></table></td>',
     ].join('');
   }
 
   /**
-   * Builds a primary action button.
+   * Shrinks a link's text style by a scale.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @param {string} text Text declarations (color, font-size, font-weight).
+   * @param {number} scale Scale, 1 to leave them alone.
+   * @returns {string} Declarations.
    */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  function scaledText(text, scale) {
+    if (scale === 1) {
+      return text;
+    }
+    const size = /font-size:\s*([\d.]+)em/.exec(text);
+    const em = ((size ? Number(size[1]) : 1) * scale).toFixed(2);
+    const rest = text
+      .split(';')
+      .filter((d) => d && !/^\s*font-size/.test(d))
+      .join(';');
+    return [rest, `font-size:${em}em`].filter(Boolean).join(';');
   }
 
   /**
-   * Builds a secondary action button.
+   * Gives every button in a card or handout one height, the tallest any of its
+   * grids or rows needs. Call it once on the finished card or handout.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
-   * @returns {string} HTML anchor.
+   * @param {string} html Card or handout HTML.
+   * @returns {string} HTML with every button height settled.
    */
-  function buildSecondaryButton(label, command, prefixHtml = '') {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  function unifyButtonHeights(html) {
+    const marks = [...String(html).matchAll(HEIGHT_MARK_RE)].map((m) => Number(m[1]));
+    if (marks.length === 0) {
+      return html;
+    }
+    const height = Math.max(...marks);
+    return String(html).replaceAll(HEIGHT_MARK_RE, `height:${height}em`);
   }
 
   /**
-   * Builds a Twemoji asset URL for a locale flag.
+   * Lays buttons out in equal columns, all the same height; a button left over
+   * on the last row takes the whole row.
    *
-   * @param {string} flag Unicode regional-indicator flag.
-   * @returns {string} SVG asset URL or an empty string.
+   * @param {string[]} buttons Button HTML; empty items are skipped.
+   * @param {object} [options] Options.
+   * @param {number} [options.columns=2] Buttons per row.
+   * @param {number} [options.widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
    */
-  function flagAssetUrl(flag) {
-    const codepoints = Array.from(String(flag || '').trim())
-      .map((character) => character.codePointAt(0).toString(16))
-      .join('-');
-    return codepoints
-      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
-      : '';
-  }
-
-  /**
-   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
-   * flags as letter pairs, so the flag is drawn from an SVG instead.
-   *
-   * @param {object} locale Locale metadata.
-   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
-   */
-  function buildLocaleFlag(locale) {
-    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
-    const url = flagAssetUrl(locale?.flag);
-    if (!url) {
+  function alignedGrid(buttons, { columns = 2, widthPx = CHAT_BODY_PX } = {}) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
       return '';
     }
-    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  // Pure geometry: no Roll20 calls, so every rule here is unit-tested.
-  //
-  // Page coordinates are pixels from the page's top-left corner, y downwards,
-  // except Jumpgate doors and windows, whose y is measured upwards (negative on
-  // the page). Zooms scale about the page's top-left corner, so a point (x, y)
-  // moves to (x·f, y·f) whatever its kind.
-
-  /**
-   * Returns a page's grid cell size in pixels.
-   *
-   * @param {object} page Page attributes (snapping_increment).
-   * @returns {number} Cell size in pixels (70 when the page has no increment).
-   */
-  function cellPixels(page) {
-    const snap = toNumber(page?.snapping_increment);
-    return PIXELS_PER_UNIT * (snap && snap > 0 ? snap : 1);
-  }
-
-  /**
-   * Returns a page's size in pixels.
-   *
-   * @param {object} page Page attributes (width, height in page units).
-   * @returns {{width: number, height: number}} Size in pixels.
-   */
-  function pagePixels(page) {
-    return {
-      width: (toNumber(page?.width) ?? 0) * PIXELS_PER_UNIT,
-      height: (toNumber(page?.height) ?? 0) * PIXELS_PER_UNIT,
-    };
-  }
-
-  /**
-   * Page attributes after a zoom. The distance per cell (scale_number) is kept,
-   * so rulers, auras and lights still measure the same.
-   *
-   * @param {object} page Page attributes.
-   * @param {number} f Zoom factor.
-   * @returns {object} Changed attributes.
-   */
-  function zoomPage(page, f) {
-    const n = (v, fallback = 0) => toNumber(v) ?? fallback;
-    return {
-      width: roundCoord(n(page.width) * f),
-      height: roundCoord(n(page.height) * f),
-      snapping_increment: roundCoord(n(page.snapping_increment, 1) * f),
-      grid_offset_x: roundCoord(n(page.grid_offset_x) * f),
-      grid_offset_y: roundCoord(n(page.grid_offset_y) * f),
-    };
-  }
-
-  /**
-   * Graphic attributes after a zoom.
-   *
-   * @param {object} g Graphic attributes (left, top, width, height).
-   * @param {number} f Zoom factor.
-   * @param {boolean} [keepSize=false] Move only; keep the width and height.
-   * @returns {object} Changed attributes.
-   */
-  function zoomGraphic(g, f, keepSize = false) {
-    const out = {
-      left: roundCoord((toNumber(g.left) ?? 0) * f),
-      top: roundCoord((toNumber(g.top) ?? 0) * f),
-    };
-    if (!keepSize) {
-      out.width = roundCoord((toNumber(g.width) ?? 0) * f);
-      out.height = roundCoord((toNumber(g.height) ?? 0) * f);
-    }
-    return out;
-  }
-
-  /**
-   * Text attributes after a zoom. Jumpgate accepts any font size.
-   *
-   * @param {object} txt Text attributes.
-   * @param {number} f Zoom factor.
-   * @returns {object} Changed attributes.
-   */
-  function zoomText(txt, f) {
-    const out = {
-      left: roundCoord((toNumber(txt.left) ?? 0) * f),
-      top: roundCoord((toNumber(txt.top) ?? 0) * f),
-      font_size: roundCoord((toNumber(txt.font_size) ?? 16) * f),
-    };
-    for (const key of ['width', 'height']) {
-      const v = toNumber(txt[key]);
-      if (v) {
-        out[key] = roundCoord(v * f);
-      }
-    }
-    return out;
-  }
-
-  /**
-   * Parses a Jumpgate drawing's point list.
-   *
-   * @param {*} raw The points attribute (JSON text or an array).
-   * @returns {number[][]|null} Points, or null when unreadable.
-   */
-  function parsePoints(raw) {
-    let pts = raw;
-    if (typeof raw === 'string') {
-      try {
-        pts = JSON.parse(raw);
-      } catch {
-        return null;
-      }
-    }
-    if (!Array.isArray(pts)) {
-      return null;
-    }
-    return pts.every((p) => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite))
-      ? pts
-      : null;
-  }
-
-  /**
-   * Jumpgate drawing (pathv2) attributes after a zoom. x and y are the centre of
-   * the drawing's box and the points are in the drawing's own frame, so scaling
-   * all of them scales the drawing about the page corner.
-   *
-   * @param {object} p Drawing attributes (x, y, points, stroke_width).
-   * @param {number} f Zoom factor.
-   * @param {boolean} [scaleStroke=false] Scale the line width too.
-   * @returns {object|null} Changed attributes, or null when the points are unreadable.
-   */
-  function zoomPathV2(p, f, scaleStroke = false) {
-    const pts = parsePoints(p.points);
-    if (!pts) {
-      return null;
-    }
-    const out = {
-      x: roundCoord((toNumber(p.x) ?? 0) * f),
-      y: roundCoord((toNumber(p.y) ?? 0) * f),
-      points: JSON.stringify(pts.map((pt) => pt.map((v) => roundCoord(v * f)))),
-    };
-    if (scaleStroke) {
-      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
-    }
-    return out;
-  }
-
-  /**
-   * Scales the numbers of a Legacy path (SVG-like commands such as ["M",x,y],
-   * ["L",x,y], ["Q",cx,cy,x,y], ["C",…]).
-   *
-   * @param {*} raw The _path attribute (JSON text or an array).
-   * @param {number} sx Horizontal factor.
-   * @param {number} sy Vertical factor.
-   * @returns {string|null} New path JSON, or null when unreadable.
-   */
-  function scaleLegacyPathData(raw, sx, sy) {
-    let cmds = raw;
-    if (typeof raw === 'string') {
-      try {
-        cmds = JSON.parse(raw);
-      } catch {
-        return null;
-      }
-    }
-    if (!Array.isArray(cmds)) {
-      return null;
-    }
-    const out = [];
-    for (const cmd of cmds) {
-      if (!Array.isArray(cmd) || typeof cmd[0] !== 'string') {
-        return null;
-      }
-      const [op, ...nums] = cmd;
-      if (!nums.every((v) => Number.isFinite(Number(v)))) {
-        return null;
-      }
-      // Numbers come in x, y pairs.
-      out.push([op, ...nums.map((v, i) => roundCoord(Number(v) * (i % 2 === 0 ? sx : sy)))]);
-    }
-    return JSON.stringify(out);
-  }
-
-  /**
-   * Properties for a Legacy path recreated at a new size. Jumpgate does not
-   * redraw a Legacy path whose position or scale an API changes, and resets its
-   * scale to 1 on the next load, so a zoomed Legacy path is drawn again with its
-   * old scale and the zoom baked into its points.
-   *
-   * @param {object} p Path attributes (_path, left, top, width, height, scaleX, scaleY).
-   * @param {number} f Zoom factor.
-   * @param {boolean} [scaleStroke=false] Scale the line width too.
-   * @returns {object|null} New attributes for createObj, or null when unreadable.
-   */
-  function zoomLegacyPath(p, f, scaleStroke = false) {
-    const sx = (toNumber(p.scaleX) ?? 1) * f;
-    const sy = (toNumber(p.scaleY) ?? 1) * f;
-    const data = scaleLegacyPathData(p._path ?? p.path, sx, sy);
-    if (data === null) {
-      return null;
-    }
-    const out = {
-      _path: data,
-      left: roundCoord((toNumber(p.left) ?? 0) * f),
-      top: roundCoord((toNumber(p.top) ?? 0) * f),
-      width: roundCoord((toNumber(p.width) ?? 0) * sx),
-      height: roundCoord((toNumber(p.height) ?? 0) * sy),
-      scaleX: 1,
-      scaleY: 1,
-    };
-    if (scaleStroke) {
-      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
-    }
-    return out;
-  }
-
-  /**
-   * Door or window attributes after a zoom. Their y is measured upwards, which
-   * a scale about the corner leaves the right way round.
-   *
-   * @param {object} d Door or window attributes (x, y, path.handle0/handle1).
-   * @param {number} f Zoom factor.
-   * @returns {object} Changed attributes.
-   */
-  function zoomPortal(d, f) {
-    const handle = (h) => ({
-      x: roundCoord((toNumber(h?.x) ?? 0) * f),
-      y: roundCoord((toNumber(h?.y) ?? 0) * f),
-    });
-    const path = d.path && typeof d.path === 'object' ? d.path : {};
-    return {
-      x: roundCoord((toNumber(d.x) ?? 0) * f),
-      y: roundCoord((toNumber(d.y) ?? 0) * f),
-      path: { ...path, handle0: handle(path.handle0), handle1: handle(path.handle1) },
-    };
-  }
-
-  /**
-   * Size and place for a graphic fitted to the page.
-   *
-   * @param {object} g Graphic attributes (width, height).
-   * @param {object} page Page attributes.
-   * @param {boolean} keepRatio Keep the graphic's shape (fit inside, centred).
-   * @returns {object} New left, top, width, height.
-   */
-  function fitToPage(g, page, keepRatio) {
-    const { width: pw, height: ph } = pagePixels(page);
-    const w = toNumber(g.width) || 1;
-    const h = toNumber(g.height) || 1;
-    if (!keepRatio) {
-      return { left: pw / 2, top: ph / 2, width: pw, height: ph };
-    }
-    const k = Math.min(pw / w, ph / h);
-    return {
-      left: roundCoord(pw / 2),
-      top: roundCoord(ph / 2),
-      width: roundCoord(w * k),
-      height: roundCoord(h * k),
-    };
-  }
-
-  /**
-   * Position for a graphic centred on the page.
-   *
-   * @param {object} page Page attributes.
-   * @param {boolean} horizontal Centre across.
-   * @param {boolean} vertical Centre down.
-   * @returns {object} Changed attributes.
-   */
-  function centreOnPage(page, horizontal, vertical) {
-    const { width: pw, height: ph } = pagePixels(page);
-    const out = {};
-    if (horizontal) {
-      out.left = pw / 2;
-    }
-    if (vertical) {
-      out.top = ph / 2;
-    }
-    return out;
-  }
-
-  /**
-   * Bounding box of a drawing in page pixels.
-   *
-   * @param {string} type 'pathv2' or 'path'.
-   * @param {object} p Drawing attributes.
-   * @returns {{x0: number, y0: number, x1: number, y1: number}|null} Box, or null.
-   */
-  function drawingBox(type, p) {
-    if (type === 'pathv2') {
-      const pts = parsePoints(p.points);
-      if (!pts || pts.length === 0) {
-        return null;
-      }
-      const xs = pts.map((pt) => pt[0]);
-      const ys = pts.map((pt) => pt[1]);
-      const w = Math.max(...xs) - Math.min(...xs);
-      const h = Math.max(...ys) - Math.min(...ys);
-      const cx = toNumber(p.x) ?? 0;
-      const cy = toNumber(p.y) ?? 0;
-      return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
-    }
-    const w = (toNumber(p.width) ?? 0) * (toNumber(p.scaleX) ?? 1);
-    const h = (toNumber(p.height) ?? 0) * (toNumber(p.scaleY) ?? 1);
-    const cx = toNumber(p.left) ?? 0;
-    const cy = toNumber(p.top) ?? 0;
-    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
-  }
-
-  /**
-   * Positions of the page's grid lines nearest to a point: lines sit at
-   * offset + k·cell across, and (cell·k − offset) down because Jumpgate
-   * measures the vertical offset upwards.
-   *
-   * @param {number} v Coordinate.
-   * @param {number} cell Cell size.
-   * @param {number} offset Grid offset along this axis, already signed for y-down.
-   * @returns {number} Nearest grid line.
-   */
-  function nearestLine(v, cell, offset) {
-    return Math.round((v - offset) / cell) * cell + offset;
-  }
-
-  /**
-   * Works out how to scale and move a map so the squares drawn on it match the
-   * page grid.
-   *
-   * @param {object} map Map graphic attributes (left, top, width, height).
-   * @param {{x0: number, y0: number, x1: number, y1: number}} box Box drawn over the map's squares.
-   * @param {number} across Squares across the box.
-   * @param {number} down Squares down the box.
-   * @param {object} page Page attributes.
-   * @param {object} [options] Options.
-   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
-   * @returns {{ok: boolean, error?: string, map?: object, page?: object, squarePx?: number[], scale?: number[]}}
-   *   New map (and page) attributes, the map's square size before, and the scale used.
-   */
-  function calibrateFromBox(map, box, across, down, page, { fitPage = false } = {}) {
-    const bw = box.x1 - box.x0;
-    const bh = box.y1 - box.y0;
-    if (!(across > 0) || !(down > 0)) {
-      return { ok: false, error: 'errors.badCount' };
-    }
-    if (bw < 4 || bh < 4) {
-      return { ok: false, error: 'errors.boxTooSmall' };
-    }
-    const cell = cellPixels(page);
-    const sqx = bw / across;
-    const sqy = bh / down;
-    const kx = cell / sqx;
-    const ky = cell / sqy;
-    return placeScaledMap(
-      map,
-      page,
-      kx,
-      ky,
-      { x: box.x0, y: box.y0 },
-      { fitPage, squarePx: [sqx, sqy] }
+    const height = commonHeight(
+      list.map((b) => parseButton(b)?.inner ?? ''),
+      widthPx / columns
     );
-  }
-
-  /**
-   * Works out how to scale a map whose squares are a known number of pixels.
-   *
-   * @param {object} map Map graphic attributes.
-   * @param {number} squarePx Pixels per square in the map as it is drawn now.
-   * @param {object} page Page attributes.
-   * @param {object} [options] Options.
-   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
-   * @returns {object} As calibrateFromBox.
-   */
-  function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {}) {
-    if (!(squarePx >= 2)) {
-      return { ok: false, error: 'errors.badSquarePx' };
-    }
-    const k = cellPixels(page) / squarePx;
-    return placeScaledMap(map, page, k, k, null, { fitPage, squarePx: [squarePx, squarePx] });
-  }
-
-  /**
-   * Scales a map about its top-left corner and, when an anchor is given, moves it
-   * so that anchor (a corner of a drawn square) lands on a grid line.
-   *
-   * @param {object} map Map attributes.
-   * @param {object} page Page attributes.
-   * @param {number} kx Horizontal scale.
-   * @param {number} ky Vertical scale.
-   * @param {{x: number, y: number}|null} anchor Point on the map that must sit on grid lines.
-   * @param {object} options Options.
-   * @returns {object} As calibrateFromBox.
-   */
-  function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
-    const w = toNumber(map.width) ?? 0;
-    const h = toNumber(map.height) ?? 0;
-    const left0 = (toNumber(map.left) ?? 0) - w / 2;
-    const top0 = (toNumber(map.top) ?? 0) - h / 2;
-    const nw = w * kx;
-    const nh = h * ky;
-    const cell = cellPixels(page);
-    const offX = toNumber(page.grid_offset_x) ?? 0;
-    const offY = -(toNumber(page.grid_offset_y) ?? 0);
-    let nl = left0;
-    let nt = top0;
-    if (anchor) {
-      const ax = left0 + (anchor.x - left0) * kx;
-      const ay = top0 + (anchor.y - top0) * ky;
-      nl += nearestLine(ax, cell, offX) - ax;
-      nt += nearestLine(ay, cell, offY) - ay;
-    }
-    const out = { ok: true, squarePx, scale: [kx, ky] };
-    let pageOut = null;
-    if (fitPage) {
-      // Slide the map by whole cells (which keeps it on the grid) so its corner
-      // is within half a cell of the page corner, then make the page a whole
-      // number of cells just big enough for it.
-      nl -= Math.round(nl / cell) * cell;
-      nt -= Math.round(nt / cell) * cell;
-      const snap = cell / PIXELS_PER_UNIT;
-      pageOut = {
-        width: roundCoord(Math.max(1, Math.ceil((nl + nw) / cell - 1e-6)) * snap),
-        height: roundCoord(Math.max(1, Math.ceil((nt + nh) / cell - 1e-6)) * snap),
-      };
-    }
-    out.map = {
-      left: roundCoord(nl + nw / 2),
-      top: roundCoord(nt + nh / 2),
-      width: roundCoord(nw),
-      height: roundCoord(nh),
-    };
-    if (pageOut) {
-      out.page = pageOut;
-    }
-    return out;
-  }
-
-  /**
-   * Reads a zoom factor: 2, x2, ×2, 0.5, 50%, 1/2, or "to <px>" for a target
-   * cell size.
-   *
-   * @param {string[]} words Words after "zoom".
-   * @param {object} page Page attributes, for "to <px>".
-   * @returns {number|null} Factor, or null when unreadable.
-   */
-  function parseFactor(words, page) {
-    const text = words.join(' ').trim().toLowerCase();
-    const to = /^to\s+([\d.]+)\s*(px)?$/.exec(text);
-    if (to) {
-      const px = Number(to[1]);
-      return px > 0 ? px / cellPixels(page) : null;
-    }
-    const m = /^[x×*]?\s*([\d.]+)\s*(%)?$/.exec(text);
-    if (m) {
-      const n = Number(m[1]);
-      if (!Number.isFinite(n) || n <= 0) {
-        return null;
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        const span = ` colspan="${columns}"`;
+        rows.push(`<tr>${buttonCell(row[0], { height, px: widthPx }, '', span)}</tr>`);
+        continue;
       }
-      return m[2] ? n / 100 : n;
+      // A short last row keeps the grid's columns: empty cells fill it out.
+      const filler = `<td style="width:${width};border:none"></td>`.repeat(columns - row.length);
+      rows.push(
+        `<tr>${row.map((b) => buttonCell(b, { height, px: widthPx / columns }, width)).join('')}${filler}</tr>`
+      );
     }
-    const frac = /^([\d.]+)\s*\/\s*([\d.]+)$/.exec(text);
-    if (frac) {
-      const a = Number(frac[1]);
-      const b = Number(frac[2]);
-      return a > 0 && b > 0 ? a / b : null;
+    return `<table style="${TABLE_STYLE};border-spacing:3px;margin:1px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds label/button rows in one table: every button has the same width,
+   * the same right edge and the same height; a long value wraps inside it, and
+   * a long label makes its row taller without stretching the button.
+   *
+   * @param {Array<[string, string]>} rows Label text (escaped here) and button HTML.
+   * @param {object} [options] Options.
+   * @param {number} [options.buttonPx=110] Width of the button column, in pixels.
+   * @param {string} [options.labelStyle=''] CSS for the labels.
+   * @returns {string} HTML table, or an empty string when there are no rows.
+   */
+  function alignedRows(rows, { buttonPx = 110, labelStyle = '' } = {}) {
+    if (rows.length === 0) {
+      return '';
     }
-    return null;
+    const height = commonHeight(
+      rows.map(([, b]) => parseButton(b)?.inner ?? ''),
+      buttonPx
+    );
+    const body = rows
+      .map(
+        ([label, button]) =>
+          `<tr><td style="vertical-align:middle;padding:0 6px 0 0;border:none;${labelStyle}">${escapeHtml(label)}</td>` +
+          buttonCell(button, { height, px: buttonPx }, `${buttonPx}px`) +
+          '</tr>'
+      )
+      .join('');
+    return `<table style="${TABLE_STYLE};border-spacing:0 3px;margin:1px 0">${body}</table>`;
   }
 
   var localeAf = {
+    names: {
+      help: 'Hulp',
+      deck: 'Opdragpaneel',
+    },
     titles: {
-      ready: 'Resizer is gereed.',
       history: 'Resizer-geskiedenis',
       pages: 'Resizer-bladsye',
       settings: 'Resizer-instellings',
       help: 'Resizer-hulp',
     },
+    ready: {
+      body: 'Resizer {version} is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan as jy elke keer wanneer die API-sandbox begin ’n kort gereedkaart wil sien.',
+    },
     menu: {
       selected: 'Gekies',
-      nothingSelected: 'Niks is gekies nie. Kies eers speelstukke, ’n kaart of tekeninge.',
+      nothingSelected: 'Niks is gekies nie. Kies eers tokens, ’n kaart of tekeninge.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} selle)',
       andMore: '…en nog {count}.',
       map: 'Kaart',
@@ -984,12 +704,12 @@ const ResizerMod = (() => {
       menu: 'Kieslys',
       resize: 'Verander grootte',
       creatureSize: 'Wesegrootte',
-      fit: 'Pas op bladsy',
+      fit: 'Pas in bladsy',
       centre: 'Sentreer',
       sizes: 'Wys groottes',
       calibrate: 'Kalibreer kaart',
-      calibrateFit: 'Kalibreer en pas bladsy',
-      calibratePx: 'Kalibreer volgens pixels',
+      calibrateFit: 'Kalibreer en pas bladsy aan',
+      calibratePx: 'Kalibreer volgens piksels',
       zoom: 'Zoem bladsy',
       zoomIn: 'Zoem ×2',
       zoomOut: 'Zoem ×½',
@@ -1007,12 +727,13 @@ const ResizerMod = (() => {
       help: 'Hulp',
       resetSettings: 'Stel instellings terug',
       rebuild: 'Bou uitdeelstukke weer',
+      hideReady: 'Versteek by laai',
     },
     queries: {
       width: 'Breedte',
       height: 'Hoogte',
       unit: 'Eenheid',
-      unitPx: 'Pixels',
+      unitPx: 'Piksels',
       unitCells: 'Roosterselle',
       unitUnits: 'Bladsy-eenhede (70 px)',
       creatureSize: 'Wesegrootte',
@@ -1021,12 +742,13 @@ const ResizerMod = (() => {
       no: 'Nee - rek tot die bladsy',
       centre: 'Sentreer',
       both: 'Albei rigtings',
+      acrossOnly: 'Net dwars',
       across: 'Blokke oor die breedte van die raam',
       down: 'Net op en af',
       downCount: 'Blokke oor die hoogte van die raam',
-      squarePx: 'Pixels per blok op die kaart nou',
+      squarePx: 'Piksels per blok op die kaart nou',
       factor: 'Zoemfaktor (2 = twee keer so groot; 0.5 = die helfte)',
-      tokens: 'Speelstukke',
+      tokens: 'Tokens',
       tokensScale: 'Skaal saam met die bladsy',
       tokensKeep: 'Behou hul grootte',
       language: 'Taal',
@@ -1035,9 +757,10 @@ const ResizerMod = (() => {
     settings: {
       language: 'Taal',
       command: 'Opdrag',
-      keepTokenSize: 'Behou speelstukgrootte tydens zoem',
+      keepTokenSize: 'Behou tokengrootte tydens zoem',
       scaleStrokes: 'Skaal lyndikte van tekeninge',
       deleteCalibrationBox: 'Skrap die kalibrasieraam',
+      showReadyMessage: 'Wys die gereedkaart by laai',
     },
     history: {
       change: 'Verandering',
@@ -1046,8 +769,8 @@ const ResizerMod = (() => {
       size: 'Verander grootte van {count} grafikas',
       size_one: 'Verander grootte van 1 grafika',
       page: 'Bladsy {page} na {width} × {height} eenhede',
-      fit: 'Pas {count} grafikas op die bladsy',
-      fit_one: 'Pas 1 grafika op die bladsy',
+      fit: 'Pas {count} grafikas in die bladsy',
+      fit_one: 'Pas 1 grafika in die bladsy',
       centre: 'Sentreer {count} voorwerpe',
       centre_one: 'Sentreer 1 voorwerp',
       calibrate: 'Kalibreer kaart {name}',
@@ -1058,8 +781,6 @@ const ResizerMod = (() => {
         'Kies iets en maak die kieslys oop om die grootte te verander, of zoem ’n hele bladsy.',
       upgraded:
         'Opgegradeer van Resizer 0.0.9. Jou opdrag {command} en die ou opdragte werk steeds.',
-      readyHint:
-        'Tik {command} vir die kieslys, of maak die Resizer - Command Deck-uitdeelstuk oop.',
       zoomed: '{page} is ×{factor} gezoem: {objects} voorwerpe het saamgeskuif.',
       zoomedPages:
         '{count} bladsye is ×{factor} gezoem ({page}): {objects} voorwerpe het saamgeskuif.',
@@ -1070,8 +791,8 @@ const ResizerMod = (() => {
       sized: 'Grootte van {count} grafikas verander na {size}.',
       sized_one: 'Grootte van 1 grafika verander na {size}.',
       pageResized: '{page} is nou {size}.',
-      fitted: '{count} grafikas is op die bladsy gepas.',
-      fitted_one: '1 grafika is op die bladsy gepas.',
+      fitted: '{count} grafikas is in die bladsy gepas.',
+      fitted_one: '1 grafika is in die bladsy gepas.',
       centred: '{count} voorwerpe is op die bladsy gesentreer.',
       centred_one: '1 voorwerp is op die bladsy gesentreer.',
       calibrated:
@@ -1084,10 +805,10 @@ const ResizerMod = (() => {
       notStored: 'Hierdie verandering was te groot om in die ontdoengeskiedenis te hou.',
       historyCleared: '{count} veranderinge vergeet.',
       historyCleared_one: '1 verandering vergeet.',
-      settingChanged: '{key} is nou {value}.',
+      settingChanged: 'Die instelling "{key}" is nou {value}.',
       settingsReset:
         'Die instellings is terug op hul verstekwaardes. Die ontdoengeskiedenis is behou.',
-      handoutsRebuilt: 'Die Hulp- en Command Deck-uitdeelstukke is weer gebou.',
+      handoutsRebuilt: 'Die "Hulp"- en "Opdragpaneel"-uitdeelstukke is herbou.',
     },
     errors: {
       unexpected: 'Iets het verkeerd geloop: {message}',
@@ -1095,7 +816,7 @@ const ResizerMod = (() => {
       noSelection: 'Kies eers iets (of gee --ids).',
       unknownIds: 'Geen voorwerpe met hierdie ID’s nie: {ids}',
       noGraphics:
-        'Geen van die gekose voorwerpe kan so verander word nie. Kies speelstukke of ’n kaart.',
+        'Geen van die gekose voorwerpe kan so verander word nie. Kies tokens of ’n kaart.',
       badSize: 'Gee ’n breedte en ’n hoogte groter as 0, byvoorbeeld size 140 140 px.',
       badCreatureSize: 'Onbekende grootte. Gebruik tiny, small, medium, large, huge of gargantuan.',
       badPageSize: 'Gee ’n bladsybreedte en -hoogte van 1 tot {max} eenhede.',
@@ -1113,7 +834,7 @@ const ResizerMod = (() => {
       boxUnreadable: 'Kon nie die grootte van die gekose tekening lees nie.',
       boxTooSmall: 'Die kalibrasieraam is te klein. Teken dit oor een of meer hele blokke.',
       badCount: 'Gee die aantal blokke oor die breedte (en hoogte) van die raam, soos 3 of 3 2.',
-      badSquarePx: 'Gee die kaart se blokgrootte in pixels, 2 of meer.',
+      badSquarePx: 'Gee die kaart se blokgrootte in piksels, 2 of meer.',
       mapRotated:
         'Draai die kaart reguit met die bladsy (0°, 90°, 180° of 270°) voor jy kalibreer.',
       nothingToUndo: 'Niks om te ontdoen nie.',
@@ -1122,13 +843,13 @@ const ResizerMod = (() => {
     },
     help: {
       menu: 'Maak die kieslys oop; met voorwerpe gekies wys dit hul groottes.',
-      size: 'Verander die grootte van die gekose grafikas (by verstek in pixels).',
-      creature: 'Verander die gekose speelstukke na ’n wesegrootte, in roosterselle.',
-      fit: 'Pas die gekose grafikas op die bladsy; --keep-ratio behou hul vorm.',
+      size: 'Verander die grootte van die gekose grafikas (by verstek in piksels).',
+      creature: 'Verander die gekose tokens na ’n wesegrootte, in roosterselle.',
+      fit: 'Pas die gekose grafikas in die bladsy; --keep-ratio behou hul vorm.',
       center: 'Sentreer die gekose grafikas of teks op die bladsy.',
       calibrate:
         'Skaal die gekose kaart sodat die blokke binne die gekose raam by die bladsyrooster pas, en belyn hulle dan.',
-      calibrateCell: 'Skaal die gekose kaart volgens sy blokgrootte in pixels.',
+      calibrateCell: 'Skaal die gekose kaart volgens sy blokgrootte in piksels.',
       page: 'Wys die bladsygrootte, of verander die bladsy se grootte (nie wat daarop is nie).',
       zoom: 'Zoem bladsye met alles daarop; die afstand per sel bly dieselfde.',
       pages: 'Maak die bladsykieser oop, of merk bladsye, om verskeie bladsye gelyk te zoem.',
@@ -1136,13 +857,13 @@ const ResizerMod = (() => {
       history: 'Lys die veranderinge wat jy kan ontdoen; clear vergeet hulle.',
       settings: 'Wys of verander die instellings.',
       reset: 'Stel die instellings terug na hul verstekwaardes.',
-      journal: 'Bou die Hulp- en Command Deck-uitdeelstukke weer.',
+      journal: 'Bou die "Hulp"- en "Opdragpaneel"-uitdeelstukke weer.',
       help: 'Wys hierdie lys.',
     },
     deck: {
       menuTitle: 'Kieslys',
       menuDesc: 'Die hoofkieslys wys die keuse, die bladsy en wat jy kan ontdoen.',
-      selectedTitle: 'Gekose speelstukke en grafikas',
+      selectedTitle: 'Gekose tokens en grafikas',
       selectedDesc: 'Kies eers, en druk dan ’n knoppie.',
       mapTitle: 'Kaart',
       mapDesc: 'Kies die kaart en ’n raam wat oor ’n paar van sy blokke geteken is.',
@@ -1150,21 +871,21 @@ const ResizerMod = (() => {
       pageDesc: 'Zoem die bladsy waarop jy is met alles daarop.',
       historyTitle: 'Geskiedenis',
       historyDesc: 'Ontdoen neem die nuutste verandering terug.',
-      footer: 'Volledige instruksies is in die {help}-uitdeelstuk.',
+      footer: 'Volledige instruksies is in die "{help}"-uitdeelstuk.',
     },
     handout: {
       versionLabel: 'Weergawe',
-      subtitle: 'Verander die grootte van speelstukke, kaarte en hele bladsye',
-      footer: 'Knoppies vir elke aksie is in die {deck}-uitdeelstuk.',
+      subtitle: 'Verander die grootte van tokens, kaarte en hele bladsye',
+      footer: 'Knoppies vir elke aksie is in die "{deck}"-uitdeelstuk.',
       overview: {
         heading: 'Oorsig',
-        body: 'Resizer verander die grootte van gekose speelstukke en kaarte, verander die grootte van bladsye, en zoem ’n hele bladsy met alles daarop: kaart, speelstukke, tekeninge, teks, mure, deure en vensters. Dit werk met die Jumpgate- en Legacy-redigeerders, behou die afstand per roostersel, belyn kaarte met die rooster, en kan sy laaste 10 veranderinge ontdoen.',
+        body: 'Resizer verander die grootte van gekose tokens en kaarte, verander die grootte van bladsye, en zoem ’n hele bladsy met alles daarop: kaart, tokens, tekeninge, teks, mure, deure en vensters. Dit werk met die Jumpgate- en Legacy-redigeerders, behou die afstand per roostersel, belyn kaarte met die rooster, en kan sy laaste 10 veranderinge ontdoen.',
       },
       quickStart: {
         heading: 'Vinnige begin',
         steps: [
-          'Maak die Resizer - Command Deck-uitdeelstuk oop, of tik !resizer vir die kieslys.',
-          'Om speelstukke se grootte te verander, kies hulle en druk Verander grootte of Wesegrootte.',
+          'Maak die "Resizer - Opdragpaneel"-uitdeelstuk oop, of tik !resizer vir die kieslys.',
+          'Om tokens se grootte te verander, kies hulle en druk Verander grootte of Wesegrootte.',
           'Om ’n bladsy te zoem, gaan daarheen en druk Zoem bladsy; 2 verdubbel alles, 0.5 halveer dit.',
           'Om ’n kaart by die rooster te laat pas, teken ’n reghoek oor ’n paar van die kaart se blokke, kies dit en die kaart, en druk Kalibreer kaart.',
           'Van plan verander? Druk Ontdoen.',
@@ -1173,11 +894,11 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Bladsye zoem',
         intro:
-          'Zoem skaal ’n bladsy en alles daarop vanaf sy linkerbohoek. Roosterselle word groter of kleiner, maar elke sel staan steeds vir dieselfde afstand (5 voet bly 5 voet), so linale, auras, speelstukligte en sig meet steeds dieselfde.',
+          'Zoem skaal ’n bladsy en alles daarop vanaf sy linkerbohoek. Roosterselle word groter of kleiner, maar elke sel staan steeds vir dieselfde afstand (5 voet bly 5 voet), so linale, auras, tokenligte en sig meet steeds dieselfde.',
         points: [
-          'Skuif en skaal speelstukke, kaartgrafikas, Jumpgate- en Legacy-tekeninge, teks, mure van dinamiese beligting, deure en vensters, en die roosterverskuiwing.',
+          'Skuif en skaal tokens, kaartgrafikas, Jumpgate- en Legacy-tekeninge, teks, mure van dinamiese beligting, deure en vensters, en die roosterverskuiwing.',
           'Faktore kan 2, 0.5, 150%, 1/2 of "to 140" vir selle van 140 px wees.',
-          'Behou speelstukgrootte (instelling of --keep-tokens) skuif speelstukke saam met die kaart maar los hul grootte.',
+          'Behou tokengrootte (instelling of --keep-tokens) skuif tokens saam met die kaart maar los hul grootte.',
           'Lyndiktes van tekeninge skaal saam met die bladsy tensy die instelling af is; mure behou hul dikte.',
           'Legacy-tekeninge word op die nuwe grootte oorgeteken (Jumpgate teken nie ’n Legacy-tekening oor wat ’n Mod verander nie), so hulle kry nuwe ID’s.',
         ],
@@ -1193,14 +914,14 @@ const ResizerMod = (() => {
           'Die kaart word geskaal en geskuif sodat daardie blokke presies by die bladsyrooster pas; die raam word geskrap.',
         ],
         points: [
-          'Kalibreer en pas bladsy skuif ook die kaart na die bladsyhoek en verander die bladsy se grootte om dit te pas.',
-          'Kalibreer volgens pixels slaan die raam oor: gee die kaart se blokgrootte in pixels soos dit nou geteken is.',
+          'Kalibreer en pas bladsy aan skuif ook die kaart na die bladsyhoek en maak die bladsy groot genoeg vir die kaart.',
+          'Kalibreer volgens piksels slaan die raam oor: gee die kaart se blokgrootte in piksels soos dit nou geteken is.',
           '’n Groter raam (meer blokke) gee ’n meer presiese passing.',
         ],
       },
       sizes: {
         heading: 'Wesegroottes',
-        intro: 'Size stel speelstukke op ’n wesegrootte in die roosterselle van hul bladsy.',
+        intro: 'Die opdrag size gee tokens ’n wesegrootte in die roosterselle van hul bladsy.',
         colSize: 'Grootte',
         colCommand: 'Opdrag',
         colCells: 'Selle',
@@ -1210,7 +931,7 @@ const ResizerMod = (() => {
         heading: 'Verskeie bladsye gelyk',
         points: [
           'Kies bladsye maak ’n lys van elke bladsy oop; merk dié wat jy wil hê en druk Zoem gemerkte bladsye.',
-          'Getik: zoom 2 --pages all, --pages picked, --pages current, of name en ID’s geskei deur kommas (--pages Town, Docks).',
+          'As opdrag: zoom 2 --pages all, --pages picked, --pages current, of name en ID’s geskei deur kommas (--pages Town, Docks).',
           'Een ontdoen neem die hele bondel terug.',
         ],
       },
@@ -1218,7 +939,7 @@ const ResizerMod = (() => {
         heading: 'Ontdoen',
         points: [
           'Elke verandering (grootte, pas, sentreer, kalibreer, bladsygrootte, zoem) kan ontdoen word.',
-          'Die laaste 10 veranderinge word saam met die speletjie gestoor, so hulle oorleef ’n herbegin van die Mod-sandbox.',
+          'Die laaste 10 veranderinge word saam met die spel gestoor, so hulle oorleef ’n herbegin van die Mod-sandbox.',
           'Voorwerpe wat sedert die verandering geskrap is, word gemeld en oorgeslaan.',
           'Baie groot veranderinge (duisende voorwerpe) is dalk te groot om te hou; Resizer sê dan so.',
         ],
@@ -1237,9 +958,11 @@ const ResizerMod = (() => {
         rows: {
           language: 'Taal vir kieslyste, boodskappe en uitdeelstukke.',
           command: '’n Ekstra naam vir die opdrag (0.0.9 het jou dit laat hernoem).',
-          keepTokenSize: 'Zoem skuif speelstukke maar behou hul grootte.',
+          keepTokenSize: 'Zoem skuif tokens maar behou hul grootte.',
           scaleStrokes: 'Zoem skaal die lyndikte van tekeninge (mure behou hulle s’n).',
           deleteCalibrationBox: 'Kalibreer skrap die raam wat dit gemeet het.',
+          showReadyMessage:
+            'Fluister die GM ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
         },
       },
       api: {
@@ -1249,7 +972,7 @@ const ResizerMod = (() => {
         colDesc: 'Wat dit doen',
         rows: {
           zoomPage:
-            'Zoem ’n bladsy met alles daarop, met ontdoen. options.keepTokens behou speelstukgroottes.',
+            'Zoem ’n bladsy met alles daarop, met ontdoen. options.keepTokens behou tokengroottes.',
           undo: 'Ontdoen die nuutste verandering.',
           onZoom:
             'Roep jou funksie na elke zoem (en met 1/factor nadat een ontdoen is), sodat ’n Mod wat bladsyposisies stoor kan byhou.',
@@ -1269,8 +992,8 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Probleemoplossing',
         points: [
-          'Ander Mods wat posisies op ’n bladsy onthou (patrolieroetes, speelstukplekke, gestoorde areas) word nie van ’n zoem vertel nie tensy hulle Resizer.onZoom gebruik; kontroleer hulle ná die zoem.',
-          'Seshoekbladsye zoem soos vierkantiges, maar kontroleer dat speelstukke steeds in hul seshoeke sit.',
+          'Ander Mods wat posisies op ’n bladsy onthou (patrolieroetes, tokenplekke, gestoorde areas) word nie van ’n zoem vertel nie tensy hulle Resizer.onZoom gebruik; kontroleer hulle ná die zoem.',
+          'Seshoekbladsye zoem soos vierkantiges, maar kontroleer dat tokens steeds in hul seshoeke sit.',
           'As ’n tekening reg ná ’n zoem uit plek lyk, herlaai die bladsy: Roll20 teken soms laat oor.',
           'Kalibreer het die kaart reguit met die bladsy nodig; draai dit eers na 0°, 90°, 180° of 270°.',
         ],
@@ -1281,6 +1004,7 @@ const ResizerMod = (() => {
         colLanguage: 'Taal',
         colNative: 'Eie naam',
         colCode: 'Kode',
+        switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
       },
       credits: {
         heading: 'Erkennings',
@@ -1294,12 +1018,19 @@ const ResizerMod = (() => {
   };
 
   var localeCa = {
+    names: {
+      help: 'Ajuda',
+      deck: 'Tauler d’ordres',
+    },
     titles: {
-      ready: 'El Resizer està a punt.',
       history: 'Historial del Resizer',
       pages: 'Pàgines del Resizer',
-      settings: 'Configuració del Resizer',
+      settings: 'Opcions del Resizer',
       help: 'Ajuda del Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Opcions.",
     },
     menu: {
       selected: 'Seleccionat',
@@ -1364,10 +1095,11 @@ const ResizerMod = (() => {
       undoWhat: 'Desfés: {what}',
       history: 'Historial',
       clearHistory: 'Esborra l’historial',
-      settings: 'Configuració',
+      settings: 'Opcions',
       help: 'Ajuda',
-      resetSettings: 'Restableix la configuració',
+      resetSettings: 'Restableix les opcions',
       rebuild: 'Refés els documents',
+      hideReady: 'Amaga en carregar',
     },
     queries: {
       width: 'Amplada',
@@ -1382,6 +1114,7 @@ const ResizerMod = (() => {
       no: 'No - estira-ho fins a la pàgina',
       centre: 'Centra',
       both: 'En els dos sentits',
+      acrossOnly: 'Només en horitzontal',
       across: 'Quadrats d’amplada de la caixa',
       down: 'Només en vertical',
       downCount: 'Quadrats d’alçada de la caixa',
@@ -1399,6 +1132,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Mantén la mida de les fitxes en fer zoom',
       scaleStrokes: 'Escala el gruix de les línies dels dibuixos',
       deleteCalibrationBox: 'Esborra la caixa de calibratge',
+      showReadyMessage: 'Mostra el missatge de preparat en carregar',
     },
     history: {
       change: 'Canvi',
@@ -1419,9 +1153,9 @@ const ResizerMod = (() => {
         'Selecciona alguna cosa i obre el menú per redimensionar-la, o fes zoom a una pàgina.',
       upgraded:
         'Actualitzat des del Resizer 0.0.9. La teva ordre {command} i les ordres antigues continuen funcionant.',
-      readyHint: 'Escriu {command} per obrir el menú, o obre el document Resizer - Command Deck.',
-      zoomed: 'Zoom a {page} ×{factor}: {objects} objectes s’hi han mogut.',
-      zoomedPages: 'Zoom a {count} pàgines ×{factor} ({page}): {objects} objectes s’hi han mogut.',
+      zoomed: 'Zoom a {page} ×{factor}: {objects} objectes s’han mogut amb la pàgina.',
+      zoomedPages:
+        'Zoom a {count} pàgines ×{factor} ({page}): {objects} objectes s’han mogut amb les pàgines.',
       skipped: 'No s’han pogut llegir {count} objectes i s’han deixat com estaven.',
       skipped_one: 'No s’ha pogut llegir 1 objecte i s’ha deixat com estava.',
       resized: 'S’han redimensionat {count} gràfics a {width} × {height} {unit}.',
@@ -1443,9 +1177,9 @@ const ResizerMod = (() => {
       notStored: 'Aquest canvi era massa gran per desar-lo a l’historial.',
       historyCleared: 'S’han oblidat {count} canvis.',
       historyCleared_one: 'S’ha oblidat 1 canvi.',
-      settingChanged: '{key} ara és {value}.',
-      settingsReset: 'La configuració torna a ser la predeterminada. S’ha conservat l’historial.',
-      handoutsRebuilt: 'S’han refet els documents Help i Command Deck.',
+      settingChanged: '«{key}» passa a {value}.',
+      settingsReset: 'Les opcions tornen a ser les predeterminades. S’ha conservat l’historial.',
+      handoutsRebuilt: 'S’han refet els documents Ajuda i Tauler d’ordres.',
     },
     errors: {
       unexpected: 'Alguna cosa ha fallat: {message}',
@@ -1476,9 +1210,9 @@ const ResizerMod = (() => {
       badCount: 'Indica el nombre de quadrats d’amplada (i d’alçada) de la caixa, com 3 o 3 2.',
       badSquarePx: 'Indica la mida del quadrat del mapa en píxels, 2 o més.',
       mapRotated:
-        'Gira el mapa recte respecte a la pàgina (0°, 90°, 180° o 270°) abans de calibrar.',
+        'Posa el mapa recte respecte a la pàgina (0°, 90°, 180° o 270°) abans de calibrar.',
       nothingToUndo: 'No hi ha res per desfer.',
-      badSetting: 'Paràmetre desconegut "{key}". Paràmetres: {settings}',
+      badSetting: 'Opció desconeguda "{key}". Opcions: {settings}',
       badValue: '"{value}" no és un valor que {key} accepti.',
     },
     help: {
@@ -1496,9 +1230,9 @@ const ResizerMod = (() => {
       pages: 'Obre el selector de pàgines, o marca pàgines, per fer zoom a diverses alhora.',
       undo: 'Desfà el canvi més recent (es guarden els 10 últims).',
       history: 'Llista els canvis que pots desfer; clear els oblida.',
-      settings: 'Mostra o canvia la configuració.',
-      reset: 'Torna la configuració als valors predeterminats.',
-      journal: 'Refà els documents Help i Command Deck.',
+      settings: 'Mostra o canvia les opcions.',
+      reset: 'Torna les opcions als valors predeterminats.',
+      journal: 'Refà els documents Ajuda i Tauler d’ordres.',
       help: 'Mostra aquesta llista.',
     },
     deck: {
@@ -1525,7 +1259,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
-          'Obre el document Resizer - Command Deck, o escriu !resizer per obrir el menú.',
+          'Obre el document «Resizer - Tauler d’ordres» o escriu !resizer per obrir el menú.',
           'Per redimensionar fitxes, selecciona-les i prem Redimensiona o Mida de criatura.',
           'Per fer zoom a una pàgina, ves-hi i prem Zoom a la pàgina; 2 ho duplica tot, 0.5 ho redueix a la meitat.',
           'Per ajustar un mapa a la graella, dibuixa un rectangle sobre uns quants quadrats del mapa, selecciona’l amb el mapa i prem Calibra el mapa.',
@@ -1535,12 +1269,12 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Fer zoom a les pàgines',
         intro:
-          'El zoom escala una pàgina i tot el que conté des de la cantonada superior esquerra. Les cel·les de la graella es fan més grans o més petites, però cada cel·la continua representant la mateixa distància (5 ft continuen sent 5 ft), de manera que els regles, les aures, les llums i la visió de les fitxes mesuren igual.',
+          'El zoom escala una pàgina i tot el que conté des de la cantonada superior esquerra. Les cel·les de la graella es fan més grans o més petites, però cada cel·la continua representant la mateixa distància (5 ft continuen sent 5 ft), de manera que el regle, les aures, la llum i la visió de les fitxes continuen mesurant igual.',
         points: [
           'Mou i escala fitxes, gràfics de mapa, dibuixos de Jumpgate i de Legacy, text, parets d’il·luminació dinàmica, portes i finestres, i el desplaçament de la graella.',
           'Els factors poden ser 2, 0.5, 150%, 1/2, o "to 140" per a cel·les de 140 px.',
-          'Mantenir la mida de les fitxes (paràmetre o --keep-tokens) mou les fitxes amb el mapa però no en canvia la mida.',
-          'El gruix de les línies dels dibuixos s’escala amb la pàgina, tret que el paràmetre estigui desactivat; les parets mantenen el seu gruix.',
+          'Mantenir la mida de les fitxes (opció o --keep-tokens) mou les fitxes amb el mapa però no en canvia la mida.',
+          'El gruix de les línies dels dibuixos s’escala amb la pàgina, tret que l’opció estigui desactivada; les parets mantenen el seu gruix.',
           'Els dibuixos de Legacy es tornen a dibuixar a la nova mida (Jumpgate no redibuixa un dibuix de Legacy que un Mod canvia), així que reben ID nous.',
         ],
       },
@@ -1563,7 +1297,7 @@ const ResizerMod = (() => {
       sizes: {
         heading: 'Mides de criatura',
         intro:
-          'L’ordre size dona a les fitxes una mida de criatura en cel·les de la graella de la pàgina.',
+          'Mida de criatura posa les fitxes a una mida de criatura, en cel·les de la graella de la seva pàgina.',
         colSize: 'Mida',
         colCommand: 'Ordre',
         colCells: 'Cel·les',
@@ -1573,8 +1307,8 @@ const ResizerMod = (() => {
         heading: 'Diverses pàgines alhora',
         points: [
           'Tria pàgines obre una llista de totes les pàgines; marca les que vulguis i prem Zoom a les marcades.',
-          'Escrit: zoom 2 --pages all, --pages picked, --pages current, o noms i ID separats per comes (--pages Town, Docks).',
-          'Un sol desfer anul·la tot el lot.',
+          'Amb ordres: zoom 2 --pages all, --pages picked, --pages current, o noms i ID separats per comes (--pages Town, Docks).',
+          'Un sol Desfés anul·la tot el lot.',
         ],
       },
       undo: {
@@ -1593,9 +1327,9 @@ const ResizerMod = (() => {
         colDesc: 'Què fa',
       },
       settings: {
-        heading: 'Configuració',
-        intro: 'Canvia-ho des de la targeta de Configuració o amb set <setting> <value>.',
-        colKey: 'Paràmetre',
+        heading: 'Opcions',
+        intro: 'Canvia-les des de la targeta d’Opcions o amb set <setting> <value>.',
+        colKey: 'Opció',
         colDesc: 'Què fa',
         rows: {
           language: 'Idioma dels menús, missatges i documents.',
@@ -1604,6 +1338,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'El zoom escala el gruix de les línies dels dibuixos (les parets mantenen el seu).',
           deleteCalibrationBox: 'Calibra esborra la caixa que ha mesurat.',
+          showReadyMessage:
+            "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Opcions cada vegada que s'inicia el sandbox de l'API.",
         },
       },
       api: {
@@ -1634,17 +1370,18 @@ const ResizerMod = (() => {
         heading: 'Resolució de problemes',
         points: [
           'Altres Mods que recorden posicions d’una pàgina (rutes de patrulla, posicions de fitxes, àrees desades) no s’assabenten d’un zoom tret que facin servir Resizer.onZoom; revisa’ls després del zoom.',
-          'Les pàgines hexagonals fan zoom com les quadrades, però comprova que les fitxes continuen dins dels seus hexàgons.',
+          'Les pàgines amb graella hexagonal fan zoom com les quadrades, però comprova que les fitxes continuen dins dels seus hexàgons.',
           'Si un dibuix sembla fora de lloc just després d’un zoom, torna a carregar la pàgina: de vegades el Roll20 redibuixa tard.',
           'Calibra necessita el mapa recte respecte a la pàgina; primer gira’l a 0°, 90°, 180° o 270°.',
         ],
       },
       languages: {
         heading: 'Idiomes',
-        body: 'Tria un idioma a la targeta de Configuració, amb set language <code>, o a la configuració del Mod.',
+        body: 'Tria un idioma a la targeta d’Opcions, amb set language <code>, o a la configuració del Mod a Roll20.',
         colLanguage: 'Idioma',
         colNative: 'Nom original',
         colCode: 'Codi',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -1658,16 +1395,23 @@ const ResizerMod = (() => {
   };
 
   var localeZhTW = {
+    names: {
+      help: '說明',
+      deck: '指令面板',
+    },
     titles: {
-      ready: 'Resizer 已準備就緒。',
       history: 'Resizer 紀錄',
       pages: 'Resizer 頁面',
       settings: 'Resizer 設定',
       help: 'Resizer 說明',
     },
+    ready: {
+      body: 'Resizer {version} 已就緒。',
+      hint: '若要在每次 API 沙箱啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
     menu: {
       selected: '已選取',
-      nothingSelected: '尚未選取任何東西。請先選取標記、地圖或繪圖。',
+      nothingSelected: '尚未選取任何東西。請先選取指示物、地圖或繪圖。',
       graphicSize: '{name}：{width} × {height} px（{across} × {down} 格）',
       andMore: '…還有 {count} 個。',
       map: '地圖',
@@ -1679,8 +1423,8 @@ const ResizerMod = (() => {
       historyHint: '復原會先撤銷最新的變更。',
       minutesAgo: '{minutes} 分鐘前',
       pickerHint: '勾選要一起縮放的頁面，然後按「縮放已勾選的頁面」。',
-      on: '開',
-      off: '關',
+      on: '開啟',
+      off: '關閉',
       handouts: '完整說明請見講義：',
     },
     kinds: {
@@ -1731,6 +1475,7 @@ const ResizerMod = (() => {
       help: '說明',
       resetSettings: '重設設定',
       rebuild: '重建講義',
+      hideReady: '載入時隱藏',
     },
     queries: {
       width: '寬度',
@@ -1745,12 +1490,13 @@ const ResizerMod = (() => {
       no: '否 - 拉伸至頁面大小',
       centre: '置中',
       both: '兩個方向',
+      acrossOnly: '僅橫向',
       across: '方框橫向的方格數',
       down: '僅縱向',
       downCount: '方框縱向的方格數',
       squarePx: '目前地圖每格的像素數',
-      factor: '縮放倍率（2 = 兩倍大; 0.5 = 一半）',
-      tokens: '標記',
+      factor: '縮放倍率（2 = 兩倍大；0.5 = 一半）',
+      tokens: '指示物',
       tokensScale: '隨頁面縮放',
       tokensKeep: '保持原本大小',
       language: '語言',
@@ -1759,9 +1505,10 @@ const ResizerMod = (() => {
     settings: {
       language: '語言',
       command: '指令',
-      keepTokenSize: '縮放時保持標記大小',
+      keepTokenSize: '縮放時保持指示物大小',
       scaleStrokes: '縮放繪圖的線條寬度',
       deleteCalibrationBox: '刪除校準方框',
+      showReadyMessage: '載入時顯示就緒訊息',
     },
     history: {
       change: '變更',
@@ -1770,8 +1517,8 @@ const ResizerMod = (() => {
       size: '調整 {count} 個圖像的大小',
       size_one: '調整 1 個圖像的大小',
       page: '將頁面 {page} 改為 {width} × {height} 單位',
-      fit: '將 {count} 個圖像符合頁面',
-      fit_one: '將 1 個圖像符合頁面',
+      fit: '將 {count} 個圖像調整為符合頁面',
+      fit_one: '將 1 個圖像調整為符合頁面',
       centre: '將 {count} 個物件置中',
       centre_one: '將 1 個物件置中',
       calibrate: '校準地圖 {name}',
@@ -1780,7 +1527,6 @@ const ResizerMod = (() => {
     messages: {
       welcome: '選取東西後開啟選單即可調整大小，也可以縮放整個頁面。',
       upgraded: '已從 Resizer 0.0.9 升級。你的指令 {command} 和舊指令仍然可以使用。',
-      readyHint: '輸入 {command} 開啟選單，或開啟「Resizer - Command Deck」講義。',
       zoomed: '已將 {page} 縮放 ×{factor}：{objects} 個物件跟著移動。',
       zoomedPages: '已將 {count} 個頁面縮放 ×{factor}（{page}）：{objects} 個物件跟著移動。',
       skipped: '有 {count} 個物件無法讀取，已保持不變。',
@@ -1790,8 +1536,8 @@ const ResizerMod = (() => {
       sized: '已將 {count} 個圖像調整為 {size}。',
       sized_one: '已將 1 個圖像調整為 {size}。',
       pageResized: '{page} 現在是 {size}。',
-      fitted: '已將 {count} 個圖像符合頁面。',
-      fitted_one: '已將 1 個圖像符合頁面。',
+      fitted: '已將 {count} 個圖像調整為符合頁面。',
+      fitted_one: '已將 1 個圖像調整為符合頁面。',
       centred: '已將 {count} 個物件置於頁面中央。',
       centred_one: '已將 1 個物件置於頁面中央。',
       calibrated:
@@ -1802,27 +1548,27 @@ const ResizerMod = (() => {
       undoMissing: '之後有 {count} 個物件被刪除，因此無法還原。',
       undoMissing_one: '之後有 1 個物件被刪除，因此無法還原。',
       notStored: '這次變更太大，無法保存在復原紀錄中。',
-      historyCleared: '已忘記 {count} 項變更。',
-      historyCleared_one: '已忘記 1 項變更。',
-      settingChanged: '{key} 現在是 {value}。',
+      historyCleared: '已從紀錄中清除 {count} 項變更。',
+      historyCleared_one: '已從紀錄中清除 1 項變更。',
+      settingChanged: '「{key}」已設為{value}。',
       settingsReset: '設定已恢復為預設值。復原紀錄仍然保留。',
-      handoutsRebuilt: '已重建說明和 Command Deck 講義。',
+      handoutsRebuilt: '已重建「說明」和「指令面板」講義。',
     },
     errors: {
       unexpected: '發生錯誤：{message}',
       unknownCommand: '未知的指令「{command}」。輸入 {help} 查看指令。',
       noSelection: '請先選取東西（或指定 --ids）。',
       unknownIds: '找不到這些 ID 的物件：{ids}',
-      noGraphics: '選取的物件都無法用這種方式變更。請選取標記或地圖。',
+      noGraphics: '選取的物件都無法用這種方式變更。請選取指示物或地圖。',
       badSize: '請指定大於 0 的寬度和高度，例如 size 140 140 px。',
-      badCreatureSize: '未知的體型。請使用 tiny, small, medium, large, huge or gargantuan。',
+      badCreatureSize: '未知的體型。請使用 tiny、small、medium、large、huge 或 gargantuan。',
       badPageSize: '請指定 1 到 {max} 單位的頁面寬度和高度。',
       badFactor: '請指定 {min} 到 {max} 的縮放倍率。',
       badFactorText: '無法將「{text}」讀取為縮放倍率。請試試 2, 0.5, 150%, 1/2 或 "to 140"。',
       factorOne: '縮放倍率 1 不會改變任何東西。',
-      pageTooBig: '{page} 會小於 1 單位或大於 {max} 單位。',
+      pageTooBig: '頁面 {page} 會小於 1 單位或大於 {max} 單位。',
       noPage: '找不到頁面。',
-      noPages: '沒有要變更的頁面。請在頁面選擇中勾選，或指定 --pages。',
+      noPages: '沒有要變更的頁面。請在頁面清單中勾選，或指定 --pages。',
       unknownPages: '沒有這些名稱的頁面：{pages}',
       noMap: '請一併選取地圖圖像。',
       noBox: '請選取畫在地圖方格上的矩形以及地圖，或使用 calibrate --cell <px>。',
@@ -1838,25 +1584,25 @@ const ResizerMod = (() => {
     help: {
       menu: '開啟選單；選取物件時會顯示其大小。',
       size: '調整所選圖像的大小（預設單位為像素）。',
-      creature: '將所選標記調整為生物體型，以格線方格計算。',
+      creature: '將所選指示物調整為生物體型，以格線方格計算。',
       fit: '將所選圖像符合頁面；--keep-ratio 會保持其形狀。',
       center: '將所選圖像或文字置於頁面中央。',
       calibrate: '縮放所選地圖，使所選方框內的方格與頁面格線一致，然後對齊。',
       calibrateCell: '依地圖方格的像素大小縮放所選地圖。',
       page: '顯示頁面大小，或調整頁面大小（不影響頁面上的東西）。',
       zoom: '縮放頁面及其上所有東西；每格代表的距離保持不變。',
-      pages: '開啟頁面選擇，或勾選頁面，一次縮放多個頁面。',
+      pages: '開啟頁面清單，或勾選頁面，一次縮放多個頁面。',
       undo: '復原最新的變更（保留最近 10 項）。',
       history: '列出可以復原的變更；clear 會清除它們。',
       settings: '顯示或變更設定。',
       reset: '將設定恢復為預設值。',
-      journal: '重建說明和 Command Deck 講義。',
+      journal: '重建「說明」和「指令面板」講義。',
       help: '顯示這份清單。',
     },
     deck: {
       menuTitle: '選單',
-      menuDesc: '主選單會顯示目前的選取、頁面，以及可以復原的變更。',
-      selectedTitle: '已選取的標記和圖像',
+      menuDesc: '主選單會顯示已選取的東西、目前的頁面，以及可以復原的變更。',
+      selectedTitle: '已選取的指示物和圖像',
       selectedDesc: '先選取，再按按鈕。',
       mapTitle: '地圖',
       mapDesc: '選取地圖，以及畫在其幾個方格上的方框。',
@@ -1864,21 +1610,21 @@ const ResizerMod = (() => {
       pageDesc: '縮放你所在的頁面及其上所有東西。',
       historyTitle: '紀錄',
       historyDesc: '復原會撤銷最新的變更。',
-      footer: '完整說明請見 {help} 講義。',
+      footer: '完整說明請見「{help}」講義。',
     },
     handout: {
       versionLabel: '版本',
-      subtitle: '調整標記、地圖和整個頁面的大小',
-      footer: '所有動作的按鈕都在 {deck} 講義中。',
+      subtitle: '調整指示物、地圖和整個頁面的大小',
+      footer: '所有動作的按鈕都在「{deck}」講義中。',
       overview: {
         heading: '概覽',
-        body: 'Resizer 可以調整所選標記和地圖的大小、調整頁面大小，並將整個頁面連同上面的所有東西一起縮放：地圖、標記、繪圖、文字、牆壁、門和窗戶。它支援 Jumpgate 和 Legacy 編輯器，保持每格代表的距離，將地圖與格線對齊，並可以復原最近 10 項變更。',
+        body: 'Resizer 可以調整所選指示物和地圖的大小、調整頁面大小，並將整個頁面連同上面的所有東西一起縮放：地圖、指示物、繪圖、文字、牆壁、門和窗戶。它支援 Jumpgate 和 Legacy 編輯器，保持每格代表的距離，將地圖與格線對齊，並可以復原最近 10 項變更。',
       },
       quickStart: {
         heading: '快速入門',
         steps: [
-          '開啟「Resizer - Command Deck」講義，或輸入 !resizer 開啟選單。',
-          '要調整標記大小，請選取標記，然後按「調整大小」或「生物體型」。',
+          '開啟「Resizer - 指令面板」講義，或輸入 !resizer 開啟選單。',
+          '要調整指示物大小，請選取指示物，然後按「調整大小」或「生物體型」。',
           '要縮放頁面，請前往該頁面並按「縮放頁面」；2 會讓所有東西變成兩倍，0.5 則縮小一半。',
           '要讓地圖符合格線，請在地圖的幾個方格上畫一個矩形，選取矩形和地圖，然後按「校準地圖」。',
           '改變主意了？按「復原」即可。',
@@ -1887,11 +1633,11 @@ const ResizerMod = (() => {
       zoom: {
         heading: '縮放頁面',
         intro:
-          '縮放會以左上角為基準，縮放頁面及其上所有東西。格線方格會變大或變小，但每格代表的距離不變（5 ft 仍是 5 ft），因此尺規、光環、標記的光源和視野量起來都一樣。',
+          '縮放會以左上角為基準，縮放頁面及其上所有東西。格線方格會變大或變小，但每格代表的距離不變（5 ft 仍是 5 ft），因此量尺、光環、指示物的光源和視野都照常運作。',
         points: [
-          '移動並縮放標記、地圖圖像、Jumpgate 和 Legacy 繪圖、文字、動態光照牆壁、門、窗戶，以及格線偏移。',
+          '移動並縮放指示物、地圖圖像、Jumpgate 和 Legacy 繪圖、文字、動態光照牆壁、門、窗戶，以及格線偏移。',
           '倍率可以是 2, 0.5, 150%, 1/2，或用 "to 140" 變成 140 px 的方格。',
-          '保持標記大小（設定或 --keep-tokens）會讓標記隨地圖移動，但不改變其大小。',
+          '保持指示物大小（設定或 --keep-tokens）會讓指示物隨地圖移動，但不改變其大小。',
           '除非關閉該設定，繪圖的線條寬度會隨頁面縮放；牆壁的寬度保持不變。',
           'Legacy 繪圖會以新大小重新繪製（Jumpgate 不會重繪被 Mod 變更的 Legacy 繪圖），因此會得到新的 ID。',
         ],
@@ -1914,7 +1660,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: '生物體型',
-        intro: '體型會以標記所在頁面的格線方格，將標記設為某個生物體型。',
+        intro: 'size 指令會以指示物所在頁面的格線方格為單位，將指示物設為某個生物體型。',
         colSize: '體型',
         colCommand: '指令',
         colCells: '格數',
@@ -1932,8 +1678,8 @@ const ResizerMod = (() => {
         heading: '復原',
         points: [
           '每項變更（調整大小、符合頁面、置中、校準、頁面大小、縮放）都可以復原。',
-          '最近 10 項變更會隨遊戲保存，因此 Mod 沙箱重新啟動後仍然存在。',
-          '變更後被刪除的物件會被回報並略過。',
+          '最近 10 項變更會隨遊戲保存，因此 Mod 沙箱重新啟動後也不會遺失。',
+          '變更後被刪除的物件會被略過，Resizer 會告知你。',
           '非常大的變更（數千個物件）可能太大而無法保存；Resizer 會告訴你。',
         ],
       },
@@ -1951,9 +1697,11 @@ const ResizerMod = (() => {
         rows: {
           language: '選單、訊息和講義使用的語言。',
           command: '指令的額外名稱（0.0.9 允許你重新命名指令）。',
-          keepTokenSize: '縮放時移動標記，但保持其大小。',
+          keepTokenSize: '縮放時移動指示物，但保持其大小。',
           scaleStrokes: '縮放時一併縮放繪圖的線條寬度（牆壁保持原寬度）。',
           deleteCalibrationBox: '校準後刪除用來測量的方框。',
+          showReadyMessage:
+            '每次 API 沙箱啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
         },
       },
       api: {
@@ -1962,7 +1710,7 @@ const ResizerMod = (() => {
         colFunction: '函式',
         colDesc: '作用',
         rows: {
-          zoomPage: '縮放頁面及其上所有東西，並可復原。options.keepTokens 會保持標記大小。',
+          zoomPage: '縮放頁面及其上所有東西，並可復原。options.keepTokens 會保持指示物大小。',
           undo: '復原最新的變更。',
           onZoom:
             '每次縮放後（復原縮放時則以 1/factor）呼叫你的函式，讓儲存頁面位置的 Mod 可以跟著調整。',
@@ -1982,8 +1730,8 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: '疑難排解',
         points: [
-          '會記住頁面上位置的其他 Mod（巡邏路線、標記原位、儲存的區域）除非使用 Resizer.onZoom，否則不會得知縮放；縮放後請檢查它們。',
-          '六角格頁面的縮放方式與方格頁面相同，但請確認標記仍位於各自的六角格內。',
+          '會記住頁面上位置的其他 Mod（巡邏路線、指示物原位、儲存的區域）除非使用 Resizer.onZoom，否則不會得知縮放；縮放後請檢查它們。',
+          '六角格頁面的縮放方式與方格頁面相同，但請確認指示物仍位於各自的六角格內。',
           '如果縮放後繪圖位置看起來不對，請重新載入頁面：Roll20 有時會延遲重繪。',
           '校準需要地圖與頁面保持端正；請先將地圖轉到 0°、90°、180° 或 270°。',
         ],
@@ -1992,8 +1740,9 @@ const ResizerMod = (() => {
         heading: '語言',
         body: '可在設定卡片中、使用 set language <code>，或在 Mod 設定中選擇語言。',
         colLanguage: '語言',
-        colNative: '原文名稱',
+        colNative: '該語言中的名稱',
         colCode: '代碼',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '致謝',
@@ -2006,12 +1755,19 @@ const ResizerMod = (() => {
   };
 
   var localeCs = {
+    names: {
+      help: 'Nápověda',
+      deck: 'Panel příkazů',
+    },
     titles: {
-      ready: 'Resizer je připraven.',
       history: 'Resizer – historie',
       pages: 'Resizer – stránky',
       settings: 'Resizer – nastavení',
       help: 'Resizer – nápověda',
+    },
+    ready: {
+      body: 'Resizer {version} je připraven.',
+      hint: 'Chceš-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapni v Nastavení „{setting}“.',
     },
     menu: {
       selected: 'Vybráno',
@@ -2028,8 +1784,8 @@ const ResizerMod = (() => {
       historyHint: 'Zpět vrací nejdřív nejnovější změnu.',
       minutesAgo: 'před {minutes} min',
       pickerHint: 'Zaškrtni stránky ke společnému škálování a stiskni Škálovat zaškrtnuté stránky.',
-      on: 'Zap.',
-      off: 'Vyp.',
+      on: 'Zapnuto',
+      off: 'Vypnuto',
       handouts: 'Úplná nápověda v podkladech:',
     },
     kinds: {
@@ -2051,7 +1807,7 @@ const ResizerMod = (() => {
     units: {
       px: 'px',
       cells: 'polí',
-      units: 'jedn. stránky',
+      units: 'jednotek stránky',
     },
     buttons: {
       menu: 'Menu',
@@ -2080,6 +1836,7 @@ const ResizerMod = (() => {
       help: 'Nápověda',
       resetSettings: 'Obnovit nastavení',
       rebuild: 'Znovu vytvořit podklady',
+      hideReady: 'Skrýt při načtení',
     },
     queries: {
       width: 'Šířka',
@@ -2094,6 +1851,7 @@ const ResizerMod = (() => {
       no: 'Ne - roztáhnout na stránku',
       centre: 'Vycentrovat',
       both: 'Oběma směry',
+      acrossOnly: 'Jen vodorovně',
       across: 'Políček rámečku vodorovně',
       down: 'Jen svisle',
       downCount: 'Políček rámečku svisle',
@@ -2111,6 +1869,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Zachovat velikost žetonů při škálování',
       scaleStrokes: 'Škálovat šířku čar kreseb',
       deleteCalibrationBox: 'Smazat kalibrační rámeček',
+      showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
     },
     history: {
       change: 'Změna',
@@ -2127,10 +1886,9 @@ const ResizerMod = (() => {
       calibrateUnnamed: 'Kalibrace mapy',
     },
     messages: {
-      welcome: 'Vyber něco a otevři menu pro změnu velikosti, nebo naškáluj celou stránku.',
+      welcome: 'Vyber něco a otevři menu, chceš-li změnit velikost, nebo naškáluj celou stránku.',
       upgraded:
         'Aktualizováno z Resizer 0.0.9. Tvůj příkaz {command} i staré příkazy stále fungují.',
-      readyHint: 'Napiš {command} pro menu, nebo otevři podklad Resizer - Command Deck.',
       zoomed: 'Stránka {page} naškálována ×{factor}: posunuto s ní objektů: {objects}.',
       zoomedPages:
         'Naškálováno stránek: {count} ×{factor} ({page}): posunuto s nimi objektů: {objects}.',
@@ -2155,9 +1913,9 @@ const ResizerMod = (() => {
       notStored: 'Tato změna byla příliš velká na uložení do historie Zpět.',
       historyCleared: 'Zapomenuto změn: {count}.',
       historyCleared_one: 'Zapomenuta 1 změna.',
-      settingChanged: '{key} je nyní {value}.',
+      settingChanged: 'Nastavení „{key}“ je nyní {value}.',
       settingsReset: 'Nastavení jsou zpět na výchozích hodnotách. Historie Zpět zůstala.',
-      handoutsRebuilt: 'Podklady Help a Command Deck byly znovu vytvořeny.',
+      handoutsRebuilt: 'Podklady „Nápověda“ a „Panel příkazů“ byly znovu vytvořeny.',
     },
     errors: {
       unexpected: 'Něco se pokazilo: {message}',
@@ -2205,7 +1963,7 @@ const ResizerMod = (() => {
       history: 'Vypíše změny, které lze vrátit; clear je zapomene.',
       settings: 'Ukáže nebo změní nastavení.',
       reset: 'Vrátí nastavení na výchozí hodnoty.',
-      journal: 'Znovu vytvoří podklady Help a Command Deck.',
+      journal: 'Znovu vytvoří podklady „Nápověda“ a „Panel příkazů“.',
       help: 'Ukáže tento seznam.',
     },
     deck: {
@@ -2219,12 +1977,12 @@ const ResizerMod = (() => {
       pageDesc: 'Naškáluj stránku, na které jsi, se vším, co na ní je.',
       historyTitle: 'Historie',
       historyDesc: 'Zpět vrací nejnovější změnu.',
-      footer: 'Úplné pokyny jsou v podkladu {help}.',
+      footer: 'Úplné pokyny najdeš v podkladu „{help}“.',
     },
     handout: {
       versionLabel: 'Verze',
       subtitle: 'Změna velikosti žetonů, map a celých stránek',
-      footer: 'Tlačítka pro každou akci jsou v podkladu {deck}.',
+      footer: 'Tlačítka pro každou akci najdeš v podkladu „{deck}“.',
       overview: {
         heading: 'Přehled',
         body: 'Resizer mění velikost vybraných žetonů a map, mění velikost stránek a škáluje celou stránku se vším, co na ní je: mapou, žetony, kresbami, textem, zdmi, dveřmi a okny. Funguje v editorech Jumpgate i Legacy, zachovává vzdálenost na pole mřížky, zarovnává mapy s mřížkou a umí vrátit svých posledních 10 změn.',
@@ -2232,7 +1990,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Rychlý start',
         steps: [
-          'Otevři podklad Resizer - Command Deck, nebo napiš !resizer pro menu.',
+          'Otevři podklad „Resizer - Panel příkazů“, nebo napiš !resizer pro menu.',
           'Ke změně velikosti žetonů je vyber a stiskni Změnit velikost nebo Velikost tvora.',
           'Ke škálování stránky na ni přejdi a stiskni Škálovat stránku; 2 vše zdvojnásobí, 0.5 zmenší na polovinu.',
           'K přizpůsobení mapy mřížce nakresli obdélník přes několik políček mapy, vyber ho spolu s mapou a stiskni Kalibrovat mapu.',
@@ -2269,7 +2027,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'Velikosti tvorů',
-        intro: 'Velikost nastaví žetony na velikost tvora v polích mřížky jejich stránky.',
+        intro: 'Příkaz size nastaví žetonům velikost tvora v polích mřížky jejich stránky.',
         colSize: 'Velikost',
         colCommand: 'Příkaz',
         colCells: 'Pole',
@@ -2309,6 +2067,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Škálování posouvá žetony, ale zachová jejich velikost.',
           scaleStrokes: 'Škálování mění šířku čar kreseb (zdi si zachovají svou).',
           deleteCalibrationBox: 'Kalibrace smaže rámeček, který změřila.',
+          showReadyMessage:
+            'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Menu, Nápověda a Nastavení.',
         },
       },
       api: {
@@ -2350,6 +2110,7 @@ const ResizerMod = (() => {
         colLanguage: 'Jazyk',
         colNative: 'Původní název',
         colCode: 'Kód',
+        switch: 'Kliknutím na kód přepneš na daný jazyk.',
       },
       credits: {
         heading: 'Autoři',
@@ -2363,16 +2124,23 @@ const ResizerMod = (() => {
   };
 
   var localeDa = {
+    names: {
+      help: 'Hjælp',
+      deck: 'Kommandopanel',
+    },
     titles: {
-      ready: 'Resizer er klar.',
       history: 'Resizer-historik',
       pages: 'Resizer-sider',
       settings: 'Resizer-indstillinger',
       help: 'Resizer-hjælp',
     },
+    ready: {
+      body: 'Resizer {version} er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger, hvis du vil se et lille startkort, hver gang API-sandkassen starter.',
+    },
     menu: {
       selected: 'Markeret',
-      nothingSelected: 'Intet er markeret. Markér brikker, et kort eller tegninger først.',
+      nothingSelected: 'Intet er markeret. Markér tokens, et kort eller tegninger først.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} felter)',
       andMore: '…og {count} mere.',
       map: 'Kort',
@@ -2387,7 +2155,7 @@ const ResizerMod = (() => {
       pickerHint: 'Sæt flueben ved de sider, der skal zoomes sammen, og tryk på Zoom valgte sider.',
       on: 'Til',
       off: 'Fra',
-      handouts: 'Fuld hjælp i uddelingsarkene:',
+      handouts: 'Fuld hjælp i handoutsene:',
     },
     kinds: {
       graphic: 'Grafik',
@@ -2436,7 +2204,8 @@ const ResizerMod = (() => {
       settings: 'Indstillinger',
       help: 'Hjælp',
       resetSettings: 'Nulstil indstillinger',
-      rebuild: 'Genopbyg uddelingsark',
+      rebuild: 'Genopbyg handouts',
+      hideReady: 'Skjul ved indlæsning',
     },
     queries: {
       width: 'Bredde',
@@ -2451,12 +2220,13 @@ const ResizerMod = (() => {
       no: 'Nej - stræk til siden',
       centre: 'Centrér',
       both: 'Begge veje',
+      acrossOnly: 'Kun vandret',
       across: 'Felter i rektanglets bredde',
       down: 'Kun lodret',
       downCount: 'Felter i rektanglets højde',
       squarePx: 'Pixels pr. felt på kortet nu',
       factor: 'Zoomfaktor (2 = dobbelt så stor; 0.5 = halvdelen)',
-      tokens: 'Brikker',
+      tokens: 'Tokens',
       tokensScale: 'Skalér med siden',
       tokensKeep: 'Behold deres størrelse',
       language: 'Sprog',
@@ -2465,9 +2235,10 @@ const ResizerMod = (() => {
     settings: {
       language: 'Sprog',
       command: 'Kommando',
-      keepTokenSize: 'Behold brikkernes størrelse ved zoom',
+      keepTokenSize: 'Behold tokenstørrelsen ved zoom',
       scaleStrokes: 'Skalér stregbredde i tegninger',
       deleteCalibrationBox: 'Slet kalibreringsrektanglet',
+      showReadyMessage: 'Vis startkortet ved indlæsning',
     },
     history: {
       change: 'Ændring',
@@ -2487,7 +2258,6 @@ const ResizerMod = (() => {
       welcome: 'Markér noget og åbn menuen for at skifte størrelse, eller zoom en hel side.',
       upgraded:
         'Opgraderet fra Resizer 0.0.9. Din kommando {command} og de gamle kommandoer virker stadig.',
-      readyHint: 'Skriv {command} for menuen, eller åbn uddelingsarket Resizer - Command Deck.',
       zoomed: 'Zoomede {page} ×{factor}: {objects} objekter blev flyttet med.',
       zoomedPages: 'Zoomede {count} sider ×{factor} ({page}): {objects} objekter blev flyttet med.',
       skipped: '{count} objekter kunne ikke læses og blev ladt urørt.',
@@ -2511,16 +2281,16 @@ const ResizerMod = (() => {
       notStored: 'Ændringen var for stor til at blive gemt i fortrydelseshistorikken.',
       historyCleared: 'Glemte {count} ændringer.',
       historyCleared_one: 'Glemte 1 ændring.',
-      settingChanged: '{key} er nu {value}.',
+      settingChanged: 'Indstillingen "{key}" er nu {value}.',
       settingsReset: 'Indstillingerne er nulstillet. Fortrydelseshistorikken blev bevaret.',
-      handoutsRebuilt: 'Uddelingsarkene Help og Command Deck blev genopbygget.',
+      handoutsRebuilt: 'Handoutsene "Hjælp" og "Kommandopanel" blev genopbygget.',
     },
     errors: {
       unexpected: 'Noget gik galt: {message}',
       unknownCommand: 'Ukendt kommando "{command}". Skriv {help} for at se kommandoerne.',
       noSelection: 'Markér noget først (eller angiv --ids).',
       unknownIds: 'Ingen objekter med disse ID’er: {ids}',
-      noGraphics: 'Ingen af de markerede objekter kan ændres sådan. Markér brikker eller et kort.',
+      noGraphics: 'Ingen af de markerede objekter kan ændres sådan. Markér tokens eller et kort.',
       badSize: 'Angiv en bredde og en højde over 0, for eksempel size 140 140 px.',
       badCreatureSize: 'Ukendt størrelse. Brug tiny, small, medium, large, huge eller gargantuan.',
       badPageSize: 'Angiv en sidebredde og sidehøjde fra 1 til {max} enheder.',
@@ -2549,7 +2319,7 @@ const ResizerMod = (() => {
     help: {
       menu: 'Åbn menuen; med markerede objekter viser den deres størrelser.',
       size: 'Skift størrelse på den markerede grafik (i pixels som standard).',
-      creature: 'Giv de markerede brikker en væsenstørrelse, i gitterfelter.',
+      creature: 'Giv de markerede tokens en væsenstørrelse, i gitterfelter.',
       fit: 'Tilpas den markerede grafik til siden; --keep-ratio bevarer formen.',
       center: 'Centrér den markerede grafik eller tekst på siden.',
       calibrate:
@@ -2562,13 +2332,13 @@ const ResizerMod = (() => {
       history: 'Vis de ændringer, du kan fortryde; clear glemmer dem.',
       settings: 'Vis eller skift indstillingerne.',
       reset: 'Sæt indstillingerne tilbage til standard.',
-      journal: 'Genopbyg uddelingsarkene Help og Command Deck.',
+      journal: 'Genopbyg handoutsene "Hjælp" og "Kommandopanel".',
       help: 'Vis denne liste.',
     },
     deck: {
       menuTitle: 'Menu',
       menuDesc: 'Hovedmenuen viser markeringen, siden og hvad du kan fortryde.',
-      selectedTitle: 'Markerede brikker og grafik',
+      selectedTitle: 'Markerede tokens og grafik',
       selectedDesc: 'Markér først, og tryk så på en knap.',
       mapTitle: 'Kort',
       mapDesc: 'Markér kortet og et rektangel tegnet over nogle af dets felter.',
@@ -2576,34 +2346,34 @@ const ResizerMod = (() => {
       pageDesc: 'Zoom den side, du er på, med alt, hvad der ligger på den.',
       historyTitle: 'Historik',
       historyDesc: 'Fortryd tager den nyeste ændring tilbage.',
-      footer: 'Den fulde vejledning står i uddelingsarket {help}.',
+      footer: 'Den fulde vejledning står i handouten "{help}".',
     },
     handout: {
       versionLabel: 'Version',
-      subtitle: 'Skift størrelse på brikker, kort og hele sider',
-      footer: 'Knapper til alle handlinger findes i uddelingsarket {deck}.',
+      subtitle: 'Skift størrelse på tokens, kort og hele sider',
+      footer: 'Knapper til alle handlinger findes i handouten "{deck}".',
       overview: {
         heading: 'Oversigt',
-        body: 'Resizer skifter størrelse på markerede brikker og kort, skifter størrelse på sider og zoomer en hel side med alt, hvad der ligger på den: kort, brikker, tegninger, tekst, vægge, døre og vinduer. Den virker med editorerne Jumpgate og Legacy, bevarer afstanden pr. gitterfelt, retter kort ind efter gitteret og kan fortryde sine sidste 10 ændringer.',
+        body: 'Resizer skifter størrelse på markerede tokens og kort, skifter størrelse på sider og zoomer en hel side med alt, hvad der ligger på den: kort, tokens, tegninger, tekst, vægge, døre og vinduer. Den virker i både Jumpgate og Legacy, bevarer afstanden pr. gitterfelt, retter kort ind efter gitteret og kan fortryde sine sidste 10 ændringer.',
       },
       quickStart: {
         heading: 'Kom i gang',
         steps: [
-          'Åbn uddelingsarket Resizer - Command Deck, eller skriv !resizer for menuen.',
-          'Markér brikker og tryk på Skift størrelse eller Væsenstørrelse for at ændre deres størrelse.',
+          'Åbn handouten "Resizer - Kommandopanel", eller skriv !resizer for at åbne menuen.',
+          'Markér tokens og tryk på Skift størrelse eller Væsenstørrelse for at ændre deres størrelse.',
           'Gå til en side og tryk på Zoom side for at zoome den; 2 fordobler alt, 0.5 halverer det.',
           'Tegn et rektangel over nogle af kortets felter, markér det og kortet, og tryk på Kalibrér kort for at tilpasse kortet til gitteret.',
-          'Fortrudt? Tryk på Fortryd.',
+          'Har du fortrudt? Tryk på Fortryd.',
         ],
       },
       zoom: {
         heading: 'Zoom af sider',
         intro:
-          'Zoom skalerer en side og alt på den ud fra det øverste venstre hjørne. Gitterfelterne bliver større eller mindre, men hvert felt står stadig for den samme afstand (5 ft forbliver 5 ft), så linealer, auraer, brikkernes lys og syn måler det samme.',
+          'Zoom skalerer en side og alt på den ud fra det øverste venstre hjørne. Gitterfelterne bliver større eller mindre, men hvert felt står stadig for den samme afstand (5 ft forbliver 5 ft), så linealer, auraer, tokenlys og syn måler det samme.',
         points: [
-          'Flytter og skalerer brikker, kortgrafik, tegninger fra Jumpgate og Legacy, tekst, vægge til dynamisk belysning, døre og vinduer samt gitterets forskydning.',
+          'Flytter og skalerer tokens, kortgrafik, tegninger fra Jumpgate og Legacy, tekst, vægge til dynamisk belysning, døre og vinduer samt gitterets forskydning.',
           'Faktorer kan være 2, 0.5, 150%, 1/2 eller "to 140" for felter på 140 px.',
-          'Behold brikkernes størrelse (indstilling eller --keep-tokens) flytter brikkerne med kortet, men lader deres størrelse være.',
+          'Behold tokenstørrelsen (indstilling eller --keep-tokens) flytter tokens med kortet, men lader deres størrelse være.',
           'Stregbredden i tegninger skaleres med siden, medmindre indstillingen er slået fra; vægge beholder deres bredde.',
           'Legacy-tegninger tegnes igen i den nye størrelse (Jumpgate gentegner ikke en Legacy-tegning, som en Mod ændrer), så de får nye ID’er.',
         ],
@@ -2626,7 +2396,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'Væsenstørrelser',
-        intro: 'Kommandoen size giver brikker en væsenstørrelse i sidens gitterfelter.',
+        intro: 'Kommandoen size giver tokens en væsenstørrelse i sidens gitterfelter.',
         colSize: 'Størrelse',
         colCommand: 'Kommando',
         colCells: 'Felter',
@@ -2636,7 +2406,7 @@ const ResizerMod = (() => {
         heading: 'Flere sider på én gang',
         points: [
           'Vælg sider åbner en liste over alle sider; sæt flueben ved dem, du vil have, og tryk på Zoom valgte sider.',
-          'Skrevet: zoom 2 --pages all, --pages picked, --pages current, eller navne og ID’er adskilt af kommaer (--pages Town, Docks).',
+          'Som kommando: zoom 2 --pages all, --pages picked, --pages current, eller navne og ID’er adskilt af kommaer (--pages Town, Docks).',
           'Én fortrydelse tager hele omgangen tilbage.',
         ],
       },
@@ -2661,11 +2431,13 @@ const ResizerMod = (() => {
         colKey: 'Indstilling',
         colDesc: 'Hvad den gør',
         rows: {
-          language: 'Sprog for menuer, beskeder og uddelingsark.',
+          language: 'Sprog for menuer, beskeder og handouts.',
           command: 'Et ekstra navn til kommandoen (i 0.0.9 kunne du omdøbe den).',
-          keepTokenSize: 'Zoom flytter brikker, men bevarer deres størrelse.',
+          keepTokenSize: 'Zoom flytter tokens, men bevarer deres størrelse.',
           scaleStrokes: 'Zoom skalerer stregbredden i tegninger (vægge beholder deres).',
           deleteCalibrationBox: 'Kalibrér sletter det rektangel, den målte.',
+          showReadyMessage:
+            'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
         },
       },
       api: {
@@ -2675,7 +2447,7 @@ const ResizerMod = (() => {
         colDesc: 'Hvad den gør',
         rows: {
           zoomPage:
-            'Zoomer en side med alt på den, med fortryd. options.keepTokens bevarer brikkernes størrelse.',
+            'Zoomer en side med alt på den, med fortryd. options.keepTokens bevarer tokenstørrelsen.',
           undo: 'Fortryder den nyeste ændring.',
           onZoom:
             'Kalder din funktion efter hver zoom (og med 1/factor efter at have fortrudt en), så en Mod, der gemmer positioner på siden, kan følge med.',
@@ -2695,8 +2467,8 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Fejlfinding',
         points: [
-          'Andre Mods, der husker positioner på en side (patruljeruter, brikkers hjemmepladser, gemte områder), får ikke besked om en zoom, medmindre de bruger Resizer.onZoom; tjek dem efter zoomet.',
-          'Sekskantsider zoomes ligesom firkantede, men tjek, at brikkerne stadig står i deres sekskanter.',
+          'Andre Mods, der husker positioner på en side (patruljeruter, tokens hjemmepladser, gemte områder), får ikke besked om en zoom, medmindre de bruger Resizer.onZoom; tjek dem efter zoomet.',
+          'Sekskantsider zoomes ligesom firkantede, men tjek, at tokens stadig står i deres sekskanter.',
           'Hvis en tegning ser forkert placeret ud lige efter en zoom, så genindlæs siden: Roll20 gentegner nogle gange sent.',
           'Kalibrér kræver, at kortet ligger lige i forhold til siden; drej det til 0°, 90°, 180° eller 270° først.',
         ],
@@ -2707,6 +2479,7 @@ const ResizerMod = (() => {
         colLanguage: 'Sprog',
         colNative: 'Eget navn',
         colCode: 'Kode',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Tak til',
@@ -2720,12 +2493,19 @@ const ResizerMod = (() => {
   };
 
   var localeNl = {
+    names: {
+      help: 'Hulp',
+      deck: 'Command Deck',
+    },
     titles: {
-      ready: 'Resizer is klaar.',
-      history: 'Resizer-geschiedenis',
+      history: 'Resizer-historie',
       pages: 'Resizer-pagina’s',
       settings: 'Resizer-instellingen',
       help: 'Resizer-hulp',
+    },
+    ready: {
+      body: 'Resizer {version} is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     menu: {
       selected: 'Geselecteerd',
@@ -2742,7 +2522,7 @@ const ResizerMod = (() => {
       historyHint: 'Ongedaan maken draait eerst de nieuwste wijziging terug.',
       minutesAgo: '{minutes} min geleden',
       pickerHint:
-        'Vink de pagina’s aan die samen moeten zoomen en druk dan op Aangevinkte pagina’s zoomen.',
+        'Vink de pagina’s aan die samen moeten zoomen en klik dan op Aangevinkte pagina’s zoomen.',
       on: 'Aan',
       off: 'Uit',
       handouts: 'Volledige hulp in de handouts:',
@@ -2789,12 +2569,13 @@ const ResizerMod = (() => {
       pickNone: 'Niets aanvinken',
       undo: 'Ongedaan maken',
       undoWhat: 'Ongedaan maken: {what}',
-      history: 'Geschiedenis',
-      clearHistory: 'Geschiedenis wissen',
+      history: 'Historie',
+      clearHistory: 'Historie wissen',
       settings: 'Instellingen',
       help: 'Hulp',
       resetSettings: 'Instellingen herstellen',
       rebuild: 'Handouts opnieuw maken',
+      hideReady: 'Verbergen bij laden',
     },
     queries: {
       width: 'Breedte',
@@ -2809,6 +2590,7 @@ const ResizerMod = (() => {
       no: 'Nee - uitrekken tot de pagina',
       centre: 'Centreren',
       both: 'Beide richtingen',
+      acrossOnly: 'Alleen horizontaal',
       across: 'Vakjes in de breedte van het kader',
       down: 'Alleen verticaal',
       downCount: 'Vakjes in de hoogte van het kader',
@@ -2826,6 +2608,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Tokenformaat behouden bij zoomen',
       scaleStrokes: 'Lijndikte van tekeningen meeschalen',
       deleteCalibrationBox: 'Kalibratiekader verwijderen',
+      showReadyMessage: 'Klaar-bericht tonen bij laden',
     },
     history: {
       change: 'Wijziging',
@@ -2846,7 +2629,6 @@ const ResizerMod = (() => {
         'Selecteer iets en open het menu om het formaat te wijzigen, of zoom een hele pagina.',
       upgraded:
         'Bijgewerkt vanaf Resizer 0.0.9. Je commando {command} en de oude commando’s werken nog steeds.',
-      readyHint: 'Typ {command} voor het menu, of open de handout Resizer - Command Deck.',
       zoomed: '{page} ×{factor} gezoomd: {objects} objecten zijn meebewogen.',
       zoomedPages:
         '{count} pagina’s ×{factor} gezoomd ({page}): {objects} objecten zijn meebewogen.',
@@ -2862,19 +2644,18 @@ const ResizerMod = (() => {
       centred: '{count} objecten gecentreerd op de pagina.',
       centred_one: '1 object gecentreerd op de pagina.',
       calibrated:
-        'Gekalibreerd: de kaart had vakjes van {square} px; hij is nu ×{scale} geschaald naar vakjes van {cell} px en uitgelijnd met het raster.',
+        'Gekalibreerd: de kaart had vakjes van {square} px; de kaart is nu ×{scale} geschaald naar vakjes van {cell} px en uitgelijnd met het raster.',
       calibratedPage: 'De pagina is nu {width} × {height} eenheden zodat de kaart past.',
       boxRemoved: 'Het kalibratiekader is verwijderd (Ongedaan maken haalt het terug).',
       undone: 'Ongedaan gemaakt: {what}.',
       undoMissing: '{count} objecten waren intussen verwijderd en konden niet worden teruggezet.',
       undoMissing_one: '1 object was intussen verwijderd en kon niet worden teruggezet.',
-      notStored: 'Deze wijziging was te groot om in de geschiedenis te bewaren.',
+      notStored: 'Deze wijziging was te groot om in de historie te bewaren.',
       historyCleared: '{count} wijzigingen vergeten.',
       historyCleared_one: '1 wijziging vergeten.',
-      settingChanged: '{key} is nu {value}.',
-      settingsReset:
-        'De instellingen staan weer op de standaardwaarden. De geschiedenis is bewaard.',
-      handoutsRebuilt: 'De handouts Help en Command Deck zijn opnieuw gemaakt.',
+      settingChanged: '"{key}" staat nu op {value}.',
+      settingsReset: 'De instellingen staan weer op de standaardwaarden. De historie is bewaard.',
+      handoutsRebuilt: 'De handouts Hulp en Command Deck zijn opnieuw gemaakt.',
     },
     errors: {
       unexpected: 'Er ging iets mis: {message}',
@@ -2924,19 +2705,19 @@ const ResizerMod = (() => {
       history: 'Toont de wijzigingen die ongedaan kunnen worden; clear vergeet ze.',
       settings: 'Toont of wijzigt de instellingen.',
       reset: 'Zet de instellingen terug op de standaardwaarden.',
-      journal: 'Maakt de handouts Help en Command Deck opnieuw.',
+      journal: 'Maakt de handouts Hulp en Command Deck opnieuw.',
       help: 'Toont deze lijst.',
     },
     deck: {
       menuTitle: 'Menu',
       menuDesc: 'Het hoofdmenu toont de selectie, de pagina en wat je ongedaan kunt maken.',
       selectedTitle: 'Geselecteerde tokens en afbeeldingen',
-      selectedDesc: 'Eerst selecteren, dan op een knop drukken.',
+      selectedDesc: 'Eerst selecteren, dan op een knop klikken.',
       mapTitle: 'Kaart',
-      mapDesc: 'Selecteer de kaart en een kader dat over een paar van haar vakjes is getekend.',
+      mapDesc: 'Selecteer de kaart en een kader dat over een paar vakjes ervan is getekend.',
       pageTitle: 'Pagina',
       pageDesc: 'Zoom de pagina waarop je bent, met alles erop.',
-      historyTitle: 'Geschiedenis',
+      historyTitle: 'Historie',
       historyDesc: 'Ongedaan maken draait de nieuwste wijziging terug.',
       footer: 'De volledige uitleg staat in de handout {help}.',
     },
@@ -2951,17 +2732,17 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Snel aan de slag',
         steps: [
-          'Open de handout Resizer - Command Deck, of typ !resizer voor het menu.',
-          'Om het formaat van tokens te wijzigen, selecteer ze en druk op Formaat wijzigen of Wezensgrootte.',
-          'Om een pagina te zoomen, ga ernaartoe en druk op Pagina zoomen; 2 verdubbelt alles, 0.5 halveert het.',
-          'Om een kaart passend op het raster te maken, teken je een rechthoek over een paar vakjes van de kaart, selecteer je die samen met de kaart en druk je op Kaart kalibreren.',
-          'Toch van gedachten veranderd? Druk op Ongedaan maken.',
+          'Open de handout "Resizer - Command Deck" of typ !resizer voor het menu.',
+          'Om het formaat van tokens te wijzigen, selecteer je ze en klik je op Formaat wijzigen of Wezensgrootte.',
+          'Om een pagina te zoomen, ga je ernaartoe en klik je op Pagina zoomen; 2 verdubbelt alles, 0.5 halveert het.',
+          'Om een kaart passend op het raster te maken, teken je een rechthoek over een paar vakjes van de kaart, selecteer je die samen met de kaart en klik je op Kaart kalibreren.',
+          'Toch van gedachten veranderd? Klik op Ongedaan maken.',
         ],
       },
       zoom: {
         heading: 'Pagina’s zoomen',
         intro:
-          'Zoomen schaalt een pagina met alles erop vanuit de linkerbovenhoek. Rastervakjes worden groter of kleiner, maar elk vakje staat nog steeds voor dezelfde afstand (5 ft blijft 5 ft), dus linialen, aura’s, tokenlicht en zicht meten hetzelfde.',
+          'Zoomen schaalt een pagina met alles erop vanuit de linkerbovenhoek. Rastervakjes worden groter of kleiner, maar elk vakje staat nog steeds voor dezelfde afstand (5 ft blijft 5 ft), dus de liniaal, aura’s, tokenlicht en zicht meten nog steeds hetzelfde.',
         points: [
           'Verplaatst en schaalt tokens, kaartafbeeldingen, Jumpgate- en Legacy-tekeningen, tekst, muren van dynamische belichting, deuren, ramen en de rasterverschuiving.',
           'De factor kan 2, 0.5, 150%, 1/2 zijn, of "to 140" voor vakjes van 140 px.',
@@ -2973,11 +2754,11 @@ const ResizerMod = (() => {
       calibrate: {
         heading: 'Een kaart passend op het raster maken',
         intro:
-          'Veel kaarten hebben hun eigen raster op hun eigen formaat. Kalibreren schaalt de kaart zodat haar vakjes overeenkomen met de vakjes van de pagina en verschuift haar zodat de lijnen samenvallen.',
+          'Veel kaarten hebben hun eigen raster op hun eigen formaat. Kalibreren schaalt de kaart zodat de vakjes ervan overeenkomen met die van de pagina, en verschuift de kaart tot de lijnen samenvallen.',
         steps: [
           'Leg de kaart op de pagina en teken een rechthoek (met elk tekengereedschap) over een paar vakjes van de kaart, van lijn tot lijn.',
           'Selecteer de kaart en de rechthoek samen (Shift-klik).',
-          'Druk op Kaart kalibreren en geef aan hoeveel vakjes het kader in de breedte en hoogte beslaat.',
+          'Klik op Kaart kalibreren en geef aan hoeveel vakjes het kader in de breedte en hoogte beslaat.',
           'De kaart wordt geschaald en verschoven zodat die vakjes precies op het paginaraster passen; het kader wordt verwijderd.',
         ],
         points: [
@@ -2997,8 +2778,8 @@ const ResizerMod = (() => {
       pages: {
         heading: 'Meerdere pagina’s tegelijk',
         points: [
-          'Pagina’s kiezen opent een lijst van alle pagina’s; vink de gewenste aan en druk op Aangevinkte pagina’s zoomen.',
-          'Getypt: zoom 2 --pages all, --pages picked, --pages current, of namen en ID’s gescheiden door komma’s (--pages Town, Docks).',
+          'Pagina’s kiezen opent een lijst van alle pagina’s; vink de gewenste aan en klik op Aangevinkte pagina’s zoomen.',
+          'Met commando’s: zoom 2 --pages all, --pages picked, --pages current, of namen en ID’s gescheiden door komma’s (--pages Town, Docks).',
           'Eén keer ongedaan maken draait de hele reeks terug.',
         ],
       },
@@ -3019,15 +2800,18 @@ const ResizerMod = (() => {
       },
       settings: {
         heading: 'Instellingen',
-        intro: 'Wijzig ze via het Instellingen-paneel of met set <setting> <value>.',
+        intro: 'Wijzig ze op de kaart Instellingen of met set <setting> <value>.',
         colKey: 'Instelling',
         colDesc: 'Wat het doet',
         rows: {
           language: 'Taal voor menu’s, berichten en handouts.',
           command: 'Een extra naam voor het commando (in 0.0.9 kon je het hernoemen).',
           keepTokenSize: 'Zoomen verplaatst tokens maar behoudt hun formaat.',
-          scaleStrokes: 'Zoomen schaalt de lijndikte van tekeningen (muren houden die van hen).',
+          scaleStrokes:
+            'Zoomen schaalt de lijndikte van tekeningen (muren behouden hun eigen dikte).',
           deleteCalibrationBox: 'Kalibreren verwijdert het kader dat het heeft gemeten.',
+          showReadyMessage:
+            'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Hulp en Instellingen.',
         },
       },
       api: {
@@ -3060,15 +2844,16 @@ const ResizerMod = (() => {
           'Andere Mods die posities op een pagina onthouden (patrouilleroutes, thuisposities van tokens, opgeslagen gebieden) horen niets van een zoom, tenzij ze Resizer.onZoom gebruiken; controleer ze na het zoomen.',
           'Hexpagina’s zoomen net als vierkante, maar controleer of de tokens nog in hun hexen staan.',
           'Als een tekening direct na een zoom verkeerd lijkt te staan, herlaad dan de pagina: Roll20 tekent soms te laat opnieuw.',
-          'Kalibreren vereist een kaart die recht op de pagina staat; draai hem eerst naar 0°, 90°, 180° of 270°.',
+          'Kalibreren vereist een kaart die recht op de pagina staat; draai de kaart eerst naar 0°, 90°, 180° of 270°.',
         ],
       },
       languages: {
         heading: 'Talen',
-        body: 'Kies een taal in het Instellingen-paneel, met set language <code>, of in de Mod-instellingen.',
+        body: 'Kies een taal op de kaart Instellingen, met set language <code>, of in de Mod-instellingen van Roll20.',
         colLanguage: 'Taal',
         colNative: 'Eigen naam',
         colCode: 'Code',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Met dank aan',
@@ -3082,12 +2867,19 @@ const ResizerMod = (() => {
   };
 
   var localeEnUS = {
+    names: {
+      help: 'Help',
+      deck: 'Command Deck',
+    },
     titles: {
-      ready: 'Resizer is ready.',
       history: 'Resizer History',
       pages: 'Resizer Pages',
       settings: 'Resizer Settings',
       help: 'Resizer Help',
+    },
+    ready: {
+      body: 'Resizer {version} is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
     },
     menu: {
       selected: 'Selected',
@@ -3156,6 +2948,7 @@ const ResizerMod = (() => {
       help: 'Help',
       resetSettings: 'Reset settings',
       rebuild: 'Rebuild handouts',
+      hideReady: 'Hide at load',
     },
     queries: {
       width: 'Width',
@@ -3170,6 +2963,7 @@ const ResizerMod = (() => {
       no: 'No - stretch to the page',
       centre: 'Centre',
       both: 'Both ways',
+      acrossOnly: 'Across only',
       across: 'Squares across the box',
       down: 'Down only',
       downCount: 'Squares down the box',
@@ -3187,6 +2981,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Keep token size when zooming',
       scaleStrokes: 'Scale drawing line widths',
       deleteCalibrationBox: 'Delete the calibration box',
+      showReadyMessage: 'Show the ready message at load',
     },
     history: {
       change: 'Change',
@@ -3206,7 +3001,6 @@ const ResizerMod = (() => {
       welcome: 'Select something and open the menu to resize it, or zoom a whole page.',
       upgraded:
         'Upgraded from Resizer 0.0.9. Your command {command} and the old commands still work.',
-      readyHint: 'Type {command} for the menu, or open the Resizer - Command Deck handout.',
       zoomed: 'Zoomed {page} ×{factor}: {objects} objects moved with it.',
       zoomedPages: 'Zoomed {count} pages ×{factor} ({page}): {objects} objects moved with them.',
       skipped: '{count} objects could not be read and were left alone.',
@@ -3382,6 +3176,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoom moves tokens but keeps their size.',
           scaleStrokes: 'Zoom scales the line width of drawings (walls keep theirs).',
           deleteCalibrationBox: 'Calibrate deletes the box it measured.',
+          showReadyMessage:
+            'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
         },
       },
       api: {
@@ -3423,6 +3219,7 @@ const ResizerMod = (() => {
         colLanguage: 'Language',
         colNative: 'Native name',
         colCode: 'Code',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -3436,16 +3233,23 @@ const ResizerMod = (() => {
   };
 
   var localeFi = {
+    names: {
+      help: 'Ohje',
+      deck: 'Komentopaneeli',
+    },
     titles: {
-      ready: 'Resizer on valmis.',
       history: 'Resizer – historia',
       pages: 'Resizer – sivut',
       settings: 'Resizer – asetukset',
       help: 'Resizer – ohje',
     },
+    ready: {
+      body: 'Resizer {version} on valmis.',
+      hint: 'Jos haluat nähdä lyhyen käynnistyskortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     menu: {
       selected: 'Valittuna',
-      nothingSelected: 'Mitään ei ole valittu. Valitse ensin poletteja, kartta tai piirroksia.',
+      nothingSelected: 'Mitään ei ole valittu. Valitse ensin tokeneita, kartta tai piirroksia.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} ruutua)',
       andMore: '…ja {count} muuta.',
       map: 'Kartta',
@@ -3459,7 +3263,7 @@ const ResizerMod = (() => {
       minutesAgo: '{minutes} min sitten',
       pickerHint: 'Rastita yhdessä zoomattavat sivut ja paina Zoomaa rastitetut sivut.',
       on: 'Päällä',
-      off: 'Pois',
+      off: 'Pois päältä',
       handouts: 'Täydet ohjeet monisteissa:',
     },
     kinds: {
@@ -3510,6 +3314,7 @@ const ResizerMod = (() => {
       help: 'Ohje',
       resetSettings: 'Palauta asetukset',
       rebuild: 'Luo monisteet uudelleen',
+      hideReady: 'Piilota latauksessa',
     },
     queries: {
       width: 'Leveys',
@@ -3524,12 +3329,13 @@ const ResizerMod = (() => {
       no: 'Ei - venytä sivun kokoiseksi',
       centre: 'Keskitä',
       both: 'Molempiin suuntiin',
+      acrossOnly: 'Vain vaakasuunnassa',
       across: 'Ruutuja laatikon leveydellä',
       down: 'Vain pystysuunnassa',
       downCount: 'Ruutuja laatikon korkeudella',
       squarePx: 'Pikseleitä ruutua kohden kartalla nyt',
       factor: 'Zoomauskerroin (2 = kaksi kertaa isompi; 0.5 = puolet)',
-      tokens: 'Poletit',
+      tokens: 'Tokenit',
       tokensScale: 'Skaalaa sivun mukana',
       tokensKeep: 'Säilytä niiden koko',
       language: 'Kieli',
@@ -3538,9 +3344,10 @@ const ResizerMod = (() => {
     settings: {
       language: 'Kieli',
       command: 'Komento',
-      keepTokenSize: 'Säilytä polettien koko zoomatessa',
+      keepTokenSize: 'Säilytä tokenien koko zoomatessa',
       scaleStrokes: 'Skaalaa piirrosten viivanleveydet',
       deleteCalibrationBox: 'Poista kalibrointilaatikko',
+      showReadyMessage: 'Näytä käynnistyskortti latauksessa',
     },
     history: {
       change: 'Muutos',
@@ -3560,7 +3367,6 @@ const ResizerMod = (() => {
       welcome: 'Valitse jotain ja avaa valikko muuttaaksesi sen kokoa, tai zoomaa koko sivu.',
       upgraded:
         'Päivitetty versiosta Resizer 0.0.9. Komentosi {command} ja vanhat komennot toimivat yhä.',
-      readyHint: 'Kirjoita {command} avataksesi valikon, tai avaa Resizer - Command Deck -moniste.',
       zoomed: 'Sivu {page} zoomattu ×{factor}: {objects} objektia siirtyi mukana.',
       zoomedPages: '{count} sivua zoomattu ×{factor} ({page}): {objects} objektia siirtyi mukana.',
       skipped: '{count} objektia ei voitu lukea, joten ne jätettiin ennalleen.',
@@ -3584,9 +3390,9 @@ const ResizerMod = (() => {
       notStored: 'Tämä muutos oli liian suuri säilytettäväksi kumoamishistoriassa.',
       historyCleared: 'Unohdettiin {count} muutosta.',
       historyCleared_one: 'Unohdettiin 1 muutos.',
-      settingChanged: '{key} on nyt {value}.',
+      settingChanged: 'Asetus ”{key}” on nyt {value}.',
       settingsReset: 'Asetukset on palautettu oletuksiin. Kumoamishistoria säilytettiin.',
-      handoutsRebuilt: 'Help- ja Command Deck -monisteet luotiin uudelleen.',
+      handoutsRebuilt: 'Monisteet ”Ohje” ja ”Komentopaneeli” luotiin uudelleen.',
     },
     errors: {
       unexpected: 'Jokin meni vikaan: {message}',
@@ -3594,7 +3400,7 @@ const ResizerMod = (() => {
       noSelection: 'Valitse ensin jotain (tai anna --ids).',
       unknownIds: 'Ei objekteja näillä tunnuksilla: {ids}',
       noGraphics:
-        'Mitään valituista objekteista ei voi muuttaa näin. Valitse poletteja tai kartta.',
+        'Mitään valituista objekteista ei voi muuttaa näin. Valitse tokeneita tai kartta.',
       badSize: 'Anna leveys ja korkeus, jotka ovat yli 0, esimerkiksi size 140 140 px.',
       badCreatureSize: 'Tuntematon koko. Käytä tiny, small, medium, large, huge tai gargantuan.',
       badPageSize: 'Anna sivun leveys ja korkeus väliltä 1–{max} yksikköä.',
@@ -3623,7 +3429,7 @@ const ResizerMod = (() => {
     help: {
       menu: 'Avaa valikko; kun objekteja on valittuna, se näyttää niiden koot.',
       size: 'Muuta valittujen grafiikoiden kokoa (oletuksena pikseleinä).',
-      creature: 'Muuta valitut poletit olennon kokoon ruudukon ruutuina.',
+      creature: 'Muuta valitut tokenit olennon kokoon ruudukon ruutuina.',
       fit: 'Sovita valitut grafiikat sivuun; --keep-ratio säilyttää niiden muodon.',
       center: 'Keskitä valitut grafiikat tai teksti sivulle.',
       calibrate:
@@ -3636,13 +3442,13 @@ const ResizerMod = (() => {
       history: 'Luettele kumottavissa olevat muutokset; clear unohtaa ne.',
       settings: 'Näytä tai muuta asetuksia.',
       reset: 'Palauta asetukset oletuksiin.',
-      journal: 'Luo Help- ja Command Deck -monisteet uudelleen.',
+      journal: 'Luo monisteet ”Ohje” ja ”Komentopaneeli” uudelleen.',
       help: 'Näytä tämä luettelo.',
     },
     deck: {
       menuTitle: 'Valikko',
       menuDesc: 'Päävalikko näyttää valinnan, sivun ja sen, mitä voit kumota.',
-      selectedTitle: 'Valitut poletit ja grafiikat',
+      selectedTitle: 'Valitut tokenit ja grafiikat',
       selectedDesc: 'Valitse ensin ja paina sitten painiketta.',
       mapTitle: 'Kartta',
       mapDesc: 'Valitse kartta ja laatikko, joka on piirretty muutaman sen ruudun päälle.',
@@ -3650,34 +3456,34 @@ const ResizerMod = (() => {
       pageDesc: 'Zoomaa sivu, jolla olet, kaikkineen.',
       historyTitle: 'Historia',
       historyDesc: 'Kumoa peruu uusimman muutoksen.',
-      footer: 'Täydet ohjeet ovat monisteessa {help}.',
+      footer: 'Täydet ohjeet ovat monisteessa ”{help}”.',
     },
     handout: {
       versionLabel: 'Versio',
-      subtitle: 'Muuta polettien, karttojen ja kokonaisten sivujen kokoa',
-      footer: 'Painikkeet jokaiselle toiminnolle ovat monisteessa {deck}.',
+      subtitle: 'Muuta tokenien, karttojen ja kokonaisten sivujen kokoa',
+      footer: 'Jokaisen toiminnon painikkeet ovat monisteessa ”{deck}”.',
       overview: {
         heading: 'Yleiskatsaus',
-        body: 'Resizer muuttaa valittujen polettien ja karttojen kokoa, muuttaa sivujen kokoa ja zoomaa kokonaisen sivun kaikkineen: kartan, poletit, piirrokset, tekstit, seinät, ovet ja ikkunat. Se toimii Jumpgate- ja Legacy-editoreissa, säilyttää etäisyyden ruudukon ruutua kohden, kohdistaa kartat ruudukkoon ja voi kumota 10 viimeisintä muutostaan.',
+        body: 'Resizer muuttaa valittujen tokenien ja karttojen kokoa, muuttaa sivujen kokoa ja zoomaa kokonaisen sivun kaikkineen: kartan, tokenit, piirrokset, tekstit, seinät, ovet ja ikkunat. Se toimii Jumpgate- ja Legacy-editoreissa, säilyttää etäisyyden ruudukon ruutua kohden, kohdistaa kartat ruudukkoon ja voi kumota 10 viimeisintä muutostaan.',
       },
       quickStart: {
         heading: 'Pika-aloitus',
         steps: [
-          'Avaa Resizer - Command Deck -moniste tai kirjoita !resizer avataksesi valikon.',
-          'Muuttaaksesi polettien kokoa valitse ne ja paina Muuta kokoa tai Olennon koko.',
-          'Zoomataksesi sivun mene sille ja paina Zoomaa sivu; 2 tuplaa kaiken, 0.5 puolittaa sen.',
-          'Sovittaaksesi kartan ruudukkoon piirrä suorakulmio muutaman kartan ruudun päälle, valitse se ja kartta ja paina Kalibroi kartta.',
+          'Avaa moniste ”Resizer - Komentopaneeli” tai kirjoita !resizer, niin valikko aukeaa.',
+          'Jos haluat muuttaa tokenien kokoa, valitse ne ja paina Muuta kokoa tai Olennon koko.',
+          'Jos haluat zoomata sivun, siirry sille ja paina Zoomaa sivu; 2 kaksinkertaistaa kaiken, 0.5 puolittaa.',
+          'Jos haluat sovittaa kartan ruudukkoon, piirrä suorakulmio muutaman kartan ruudun päälle, valitse se ja kartta ja paina Kalibroi kartta.',
           'Muutitko mielesi? Paina Kumoa.',
         ],
       },
       zoom: {
         heading: 'Sivujen zoomaus',
         intro:
-          'Zoomaus skaalaa sivun ja kaiken sillä olevan sen vasemman yläkulman suhteen. Ruudukon ruudut suurenevat tai pienenevät, mutta jokainen ruutu vastaa yhä samaa etäisyyttä (5 ft pysyy 5 ft:nä), joten viivaimet, aurat, polettien valot ja näkö mittaavat yhä samoin.',
+          'Zoomaus skaalaa sivun ja kaiken sillä olevan sen vasemman yläkulman suhteen. Ruudukon ruudut suurenevat tai pienenevät, mutta jokainen ruutu vastaa yhä samaa etäisyyttä (5 ft pysyy 5 ft:nä), joten viivaimet, aurat, tokenien valot ja näkö mittaavat yhä samoin.',
         points: [
-          'Siirtää ja skaalaa poletit, karttagrafiikat, Jumpgate- ja Legacy-piirrokset, tekstit, dynaamisen valaistuksen seinät, ovet ja ikkunat sekä ruudukon siirtymän.',
+          'Siirtää ja skaalaa tokenit, karttagrafiikat, Jumpgate- ja Legacy-piirrokset, tekstit, dynaamisen valaistuksen seinät, ovet ja ikkunat sekä ruudukon siirtymän.',
           'Kerroin voi olla 2, 0.5, 150%, 1/2 tai "to 140" 140 px:n ruuduille.',
-          'Säilytä polettien koko (asetus tai --keep-tokens) siirtää poletit kartan mukana mutta jättää niiden koon ennalleen.',
+          'Säilytä tokenien koko (asetus tai --keep-tokens) siirtää tokenit kartan mukana mutta jättää niiden koon ennalleen.',
           'Piirrosten viivanleveydet skaalautuvat sivun mukana, ellei asetus ole pois päältä; seinät säilyttävät leveytensä.',
           'Legacy-piirrokset piirretään uudelleen uudessa koossa (Jumpgate ei piirrä uudelleen Legacy-piirrosta, jota Mod muuttaa), joten ne saavat uudet tunnukset.',
         ],
@@ -3700,7 +3506,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'Olentojen koot',
-        intro: 'Koko asettaa poletit olennon kokoon niiden sivun ruudukon ruutuina.',
+        intro: 'Komento size asettaa tokenit olennon kokoon niiden sivun ruudukon ruutuina.',
         colSize: 'Koko',
         colCommand: 'Komento',
         colCells: 'Ruudut',
@@ -3710,7 +3516,7 @@ const ResizerMod = (() => {
         heading: 'Useita sivuja kerralla',
         points: [
           'Valitse sivut avaa luettelon kaikista sivuista; rastita haluamasi ja paina Zoomaa rastitetut sivut.',
-          'Kirjoitettuna: zoom 2 --pages all, --pages picked, --pages current tai pilkuilla erotetut nimet ja tunnukset (--pages Town, Docks).',
+          'Komentona: zoom 2 --pages all, --pages picked, --pages current tai pilkuilla erotetut nimet ja tunnukset (--pages Town, Docks).',
           'Yksi kumoaminen peruu koko erän.',
         ],
       },
@@ -3737,9 +3543,11 @@ const ResizerMod = (() => {
         rows: {
           language: 'Valikkojen, viestien ja monisteiden kieli.',
           command: 'Komennon lisänimi (0.0.9 antoi nimetä sen uudelleen).',
-          keepTokenSize: 'Zoomaus siirtää poletteja mutta säilyttää niiden koon.',
+          keepTokenSize: 'Zoomaus siirtää tokeneita mutta säilyttää niiden koon.',
           scaleStrokes: 'Zoomaus skaalaa piirrosten viivanleveyden (seinät säilyttävät omansa).',
           deleteCalibrationBox: 'Kalibrointi poistaa mittaamansa laatikon.',
+          showReadyMessage:
+            'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
         },
       },
       api: {
@@ -3749,7 +3557,7 @@ const ResizerMod = (() => {
         colDesc: 'Mitä se tekee',
         rows: {
           zoomPage:
-            'Zoomaa sivun kaikkineen, kumottavasti. options.keepTokens säilyttää polettien koot.',
+            'Zoomaa sivun kaikkineen, kumottavasti. options.keepTokens säilyttää tokenien koot.',
           undo: 'Kumoaa uusimman muutoksen.',
           onZoom:
             'Kutsuu funktiotasi jokaisen zoomauksen jälkeen (ja arvolla 1/factor zoomauksen kumoamisen jälkeen), jotta sivun sijainteja tallentava Mod voi seurata mukana.',
@@ -3769,8 +3577,8 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Vianmääritys',
         points: [
-          'Muille Modeille, jotka muistavat sijainteja sivulla (partioreitit, polettien kotipaikat, tallennetut alueet), ei kerrota zoomauksesta, elleivät ne käytä Resizer.onZoom-kutsua; tarkista ne zoomauksen jälkeen.',
-          'Heksasivut zoomautuvat kuten ruutusivut, mutta tarkista, että poletit ovat yhä heksoissaan.',
+          'Muille Modeille, jotka muistavat sijainteja sivulla (partioreitit, tokenien kotipaikat, tallennetut alueet), ei kerrota zoomauksesta, elleivät ne käytä Resizer.onZoom-kutsua; tarkista ne zoomauksen jälkeen.',
+          'Heksasivut zoomautuvat kuten ruutusivut, mutta tarkista, että tokenit ovat yhä heksoissaan.',
           'Jos piirros näyttää olevan väärässä paikassa heti zoomauksen jälkeen, lataa sivu uudelleen: Roll20 piirtää joskus myöhässä.',
           'Kalibrointi vaatii kartan olevan suorassa sivuun nähden; käännä se ensin 0°, 90°, 180° tai 270° kulmaan.',
         ],
@@ -3781,6 +3589,7 @@ const ResizerMod = (() => {
         colLanguage: 'Kieli',
         colNative: 'Nimi omalla kielellä',
         colCode: 'Koodi',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Tekijät',
@@ -3794,12 +3603,19 @@ const ResizerMod = (() => {
   };
 
   var localeFr = {
+    names: {
+      help: 'Aide',
+      deck: 'Panneau de commandes',
+    },
     titles: {
-      ready: 'Resizer est prêt.',
       history: 'Historique de Resizer',
       pages: 'Pages de Resizer',
       settings: 'Réglages de Resizer',
       help: 'Aide de Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
     },
     menu: {
       selected: 'Sélection',
@@ -3816,7 +3632,7 @@ const ResizerMod = (() => {
       historyEmpty: 'Rien à annuler pour l’instant.',
       historyHint: 'Annuler défait d’abord la modification la plus récente.',
       minutesAgo: 'il y a {minutes} min',
-      pickerHint: 'Cochez les pages à zoomer ensemble, puis appuyez sur Zoomer les pages cochées.',
+      pickerHint: 'Cochez les pages à zoomer ensemble, puis cliquez sur Zoomer les pages cochées.',
       on: 'Activé',
       off: 'Désactivé',
       handouts: 'Aide complète dans les documents :',
@@ -3830,11 +3646,11 @@ const ResizerMod = (() => {
       window: 'Fenêtre',
     },
     sizes: {
-      tiny: 'Très petit',
-      small: 'Petit',
-      medium: 'Moyen',
-      large: 'Grand',
-      huge: 'Très grand',
+      tiny: 'Très petite',
+      small: 'Petite',
+      medium: 'Moyenne',
+      large: 'Grande',
+      huge: 'Très grande',
       gargantuan: 'Gigantesque',
     },
     units: {
@@ -3869,6 +3685,7 @@ const ResizerMod = (() => {
       help: 'Aide',
       resetSettings: 'Réinitialiser les réglages',
       rebuild: 'Recréer les documents',
+      hideReady: 'Masquer au chargement',
     },
     queries: {
       width: 'Largeur',
@@ -3883,11 +3700,12 @@ const ResizerMod = (() => {
       no: 'Non - étirer à la page',
       centre: 'Centrer',
       both: 'Dans les deux sens',
+      acrossOnly: 'Horizontalement seulement',
       across: 'Cases en largeur dans le cadre',
       down: 'Verticalement seulement',
       downCount: 'Cases en hauteur dans le cadre',
       squarePx: 'Pixels par case sur la carte actuellement',
-      factor: 'Facteur de zoom (2 = deux fois plus grand; 0.5 = moitié)',
+      factor: 'Facteur de zoom (2 = deux fois plus grand ; 0.5 = deux fois plus petit)',
       tokens: 'Jetons',
       tokensScale: 'Suivre l’échelle de la page',
       tokensKeep: 'Garder leur taille',
@@ -3900,6 +3718,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Garder la taille des jetons lors du zoom',
       scaleStrokes: 'Mettre à l’échelle l’épaisseur des traits',
       deleteCalibrationBox: 'Supprimer le cadre de calibrage',
+      showReadyMessage: 'Afficher le message « prêt » au chargement',
     },
     history: {
       change: 'Modification',
@@ -3920,15 +3739,14 @@ const ResizerMod = (() => {
         'Sélectionnez quelque chose et ouvrez le menu pour le redimensionner, ou zoomez toute une page.',
       upgraded:
         'Mise à jour depuis Resizer 0.0.9. Votre commande {command} et les anciennes commandes fonctionnent toujours.',
-      readyHint: 'Tapez {command} pour le menu, ou ouvrez le document Resizer - Command Deck.',
       zoomed: 'Zoom de {page} ×{factor} : {objects} objets ont suivi.',
       zoomedPages: 'Zoom de {count} pages ×{factor} ({page}) : {objects} objets ont suivi.',
       skipped: '{count} objets n’ont pas pu être lus et ont été laissés tels quels.',
       skipped_one: '1 objet n’a pas pu être lu et a été laissé tel quel.',
       resized: '{count} images redimensionnées à {width} × {height} {unit}.',
       resized_one: '1 image redimensionnée à {width} × {height} {unit}.',
-      sized: '{count} images redimensionnées en {size}.',
-      sized_one: '1 image redimensionnée en {size}.',
+      sized: '{count} images passées à la taille {size}.',
+      sized_one: '1 image passée à la taille {size}.',
       pageResized: '{page} mesure maintenant {size}.',
       fitted: '{count} images ajustées à la page.',
       fitted_one: '1 image ajustée à la page.',
@@ -3941,12 +3759,12 @@ const ResizerMod = (() => {
       undone: 'Annulé : {what}.',
       undoMissing: '{count} objets ont été supprimés entre-temps et n’ont pas pu être rétablis.',
       undoMissing_one: '1 objet a été supprimé entre-temps et n’a pas pu être rétabli.',
-      notStored: 'Cette modification était trop grosse pour être gardée dans l’historique.',
+      notStored: 'Cette modification était trop importante pour être gardée dans l’historique.',
       historyCleared: '{count} modifications oubliées.',
       historyCleared_one: '1 modification oubliée.',
-      settingChanged: '{key} vaut maintenant {value}.',
+      settingChanged: '« {key} » passe à {value}.',
       settingsReset: 'Les réglages sont revenus par défaut. L’historique d’annulation a été gardé.',
-      handoutsRebuilt: 'Les documents Help et Command Deck ont été recréés.',
+      handoutsRebuilt: 'Les documents Aide et Panneau de commandes ont été recréés.',
     },
     errors: {
       unexpected: 'Une erreur s’est produite : {message}',
@@ -3998,14 +3816,14 @@ const ResizerMod = (() => {
       history: 'Liste les modifications annulables ; clear les oublie.',
       settings: 'Affiche ou modifie les réglages.',
       reset: 'Remet les réglages par défaut.',
-      journal: 'Recrée les documents Help et Command Deck.',
+      journal: 'Recrée les documents Aide et Panneau de commandes.',
       help: 'Affiche cette liste.',
     },
     deck: {
       menuTitle: 'Menu',
       menuDesc: 'Le menu principal montre la sélection, la page et ce que vous pouvez annuler.',
       selectedTitle: 'Jetons et images sélectionnés',
-      selectedDesc: 'Sélectionnez d’abord, puis appuyez sur un bouton.',
+      selectedDesc: 'Sélectionnez d’abord, puis cliquez sur un bouton.',
       mapTitle: 'Carte',
       mapDesc: 'Sélectionnez la carte et un cadre tracé sur quelques-unes de ses cases.',
       pageTitle: 'Page',
@@ -4025,17 +3843,17 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
-          'Ouvrez le document Resizer - Command Deck, ou tapez !resizer pour le menu.',
-          'Pour redimensionner des jetons, sélectionnez-les et appuyez sur Redimensionner ou Taille de créature.',
-          'Pour zoomer une page, allez-y et appuyez sur Zoomer la page ; 2 double tout, 0.5 divise par deux.',
-          'Pour ajuster une carte à la grille, tracez un rectangle sur quelques cases de la carte, sélectionnez-le avec la carte et appuyez sur Calibrer la carte.',
-          'Vous avez changé d’avis ? Appuyez sur Annuler.',
+          'Ouvrez le document « Resizer - Panneau de commandes », ou tapez !resizer pour afficher le menu.',
+          'Pour redimensionner des jetons, sélectionnez-les et cliquez sur Redimensionner ou Taille de créature.',
+          'Pour zoomer une page, allez-y et cliquez sur Zoomer la page ; 2 double tout, 0.5 divise tout par deux.',
+          'Pour ajuster une carte à la grille, tracez un rectangle sur quelques cases de la carte, sélectionnez-le avec la carte et cliquez sur Calibrer la carte.',
+          'Vous avez changé d’avis ? Cliquez sur Annuler.',
         ],
       },
       zoom: {
         heading: 'Zoomer des pages',
         intro:
-          'Le zoom met à l’échelle une page et tout son contenu depuis son coin supérieur gauche. Les cases grandissent ou rétrécissent, mais chaque case représente toujours la même distance (5 ft restent 5 ft) : règles, auras, lumières et vision des jetons mesurent pareil.',
+          'Le zoom met à l’échelle une page et tout son contenu depuis son coin supérieur gauche. Les cases grandissent ou rétrécissent, mais chaque case représente toujours la même distance (5 ft restent 5 ft) : la règle, les auras, la lumière et la vision des jetons mesurent donc toujours pareil.',
         points: [
           'Déplace et met à l’échelle les jetons, les images de carte, les dessins Jumpgate et Legacy, le texte, les murs d’éclairage dynamique, les portes, les fenêtres et le décalage de la grille.',
           'Le facteur peut être 2, 0.5, 150%, 1/2, ou "to 140" pour des cases de 140 px.',
@@ -4051,7 +3869,7 @@ const ResizerMod = (() => {
         steps: [
           'Placez la carte sur la page et tracez un rectangle (avec n’importe quel outil de dessin) sur quelques cases de la carte, d’une ligne à l’autre.',
           'Sélectionnez ensemble la carte et le rectangle (Maj-clic).',
-          'Appuyez sur Calibrer la carte et indiquez combien de cases le cadre couvre en largeur et en hauteur.',
+          'Cliquez sur Calibrer la carte et indiquez combien de cases le cadre couvre en largeur et en hauteur.',
           'La carte est mise à l’échelle et déplacée pour que ces cases tombent exactement sur la grille ; le cadre est supprimé.',
         ],
         points: [
@@ -4072,7 +3890,7 @@ const ResizerMod = (() => {
       pages: {
         heading: 'Plusieurs pages à la fois',
         points: [
-          'Choisir des pages ouvre la liste de toutes les pages ; cochez celles voulues et appuyez sur Zoomer les pages cochées.',
+          'Choisir des pages ouvre la liste de toutes les pages ; cochez celles voulues et cliquez sur Zoomer les pages cochées.',
           'En commande : zoom 2 --pages all, --pages picked, --pages current, ou des noms et ID séparés par des virgules (--pages Town, Docks).',
           'Une seule annulation défait tout le lot.',
         ],
@@ -4083,7 +3901,7 @@ const ResizerMod = (() => {
           'Chaque modification (redimensionner, ajuster, centrer, calibrer, taille de page, zoom) peut être annulée.',
           'Les 10 dernières modifications sont gardées avec la partie : elles survivent à un redémarrage du bac à sable des Mods.',
           'Les objets supprimés depuis la modification sont signalés et ignorés.',
-          'Les très grosses modifications (des milliers d’objets) peuvent être trop lourdes à garder ; Resizer le signale.',
+          'Les très grosses modifications (des milliers d’objets) peuvent être trop lourdes à garder ; Resizer vous le signale.',
         ],
       },
       commands: {
@@ -4095,7 +3913,7 @@ const ResizerMod = (() => {
       },
       settings: {
         heading: 'Réglages',
-        intro: 'Modifiez-les depuis le panneau Réglages ou avec set <setting> <value>.',
+        intro: 'Modifiez-les depuis la carte Réglages ou avec set <setting> <value>.',
         colKey: 'Réglage',
         colDesc: 'Effet',
         rows: {
@@ -4105,6 +3923,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'Le zoom met à l’échelle l’épaisseur des traits (les murs gardent la leur).',
           deleteCalibrationBox: 'Calibrer supprime le cadre mesuré.',
+          showReadyMessage:
+            "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
         },
       },
       api: {
@@ -4142,10 +3962,11 @@ const ResizerMod = (() => {
       },
       languages: {
         heading: 'Langues',
-        body: 'Choisissez une langue dans le panneau Réglages, avec set language <code>, ou dans les réglages du Mod.',
+        body: 'Choisissez une langue depuis la carte Réglages, avec set language <code>, ou dans les paramètres du Mod sur Roll20.',
         colLanguage: 'Langue',
-        colNative: 'Nom d’origine',
+        colNative: 'Nom dans la langue',
         colCode: 'Code',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Crédits',
@@ -4159,12 +3980,19 @@ const ResizerMod = (() => {
   };
 
   var localeDe = {
+    names: {
+      help: 'Hilfe',
+      deck: 'Command Deck',
+    },
     titles: {
-      ready: 'Resizer ist bereit.',
       history: 'Resizer-Verlauf',
       pages: 'Resizer-Seiten',
       settings: 'Resizer-Einstellungen',
       help: 'Resizer-Hilfe',
+    },
+    ready: {
+      body: 'Resizer {version} ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
     },
     menu: {
       selected: 'Ausgewählt',
@@ -4181,7 +4009,7 @@ const ResizerMod = (() => {
       historyHint: 'Rückgängig nimmt zuerst die neueste Änderung zurück.',
       minutesAgo: 'vor {minutes} Min.',
       pickerHint:
-        'Hake die Seiten an, die zusammen gezoomt werden sollen, und drücke dann Angehakte Seiten zoomen.',
+        'Hake die Seiten an, die zusammen gezoomt werden sollen, und klicke dann auf Angehakte Seiten zoomen.',
       on: 'An',
       off: 'Aus',
       handouts: 'Vollständige Hilfe in den Handouts:',
@@ -4234,6 +4062,7 @@ const ResizerMod = (() => {
       help: 'Hilfe',
       resetSettings: 'Einstellungen zurücksetzen',
       rebuild: 'Handouts neu erstellen',
+      hideReady: 'Beim Laden ausblenden',
     },
     queries: {
       width: 'Breite',
@@ -4248,6 +4077,7 @@ const ResizerMod = (() => {
       no: 'Nein - auf die Seite strecken',
       centre: 'Zentrieren',
       both: 'In beide Richtungen',
+      acrossOnly: 'Nur waagerecht',
       across: 'Felder quer im Rahmen',
       down: 'Nur senkrecht',
       downCount: 'Felder senkrecht im Rahmen',
@@ -4265,6 +4095,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Tokengröße beim Zoomen beibehalten',
       scaleStrokes: 'Linienstärke von Zeichnungen skalieren',
       deleteCalibrationBox: 'Kalibrierungsrahmen löschen',
+      showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
     },
     history: {
       change: 'Änderung',
@@ -4285,7 +4116,6 @@ const ResizerMod = (() => {
         'Wähle etwas aus und öffne das Menü, um die Größe zu ändern, oder zoome eine ganze Seite.',
       upgraded:
         'Aktualisiert von Resizer 0.0.9. Dein Befehl {command} und die alten Befehle funktionieren weiterhin.',
-      readyHint: 'Tippe {command} für das Menü oder öffne das Handout Resizer - Command Deck.',
       zoomed: '{page} ×{factor} gezoomt: {objects} Objekte wurden mitbewegt.',
       zoomedPages: '{count} Seiten ×{factor} gezoomt ({page}): {objects} Objekte wurden mitbewegt.',
       skipped: '{count} Objekte konnten nicht gelesen werden und blieben unverändert.',
@@ -4311,10 +4141,10 @@ const ResizerMod = (() => {
       notStored: 'Diese Änderung war zu groß für den Rückgängig-Verlauf.',
       historyCleared: '{count} Änderungen vergessen.',
       historyCleared_one: '1 Änderung vergessen.',
-      settingChanged: '{key} ist jetzt {value}.',
+      settingChanged: '„{key}“ steht jetzt auf {value}.',
       settingsReset:
-        'Die Einstellungen sind wieder auf Standard. Der Rückgängig-Verlauf wurde behalten.',
-      handoutsRebuilt: 'Die Handouts Help und Command Deck wurden neu erstellt.',
+        'Die Einstellungen stehen wieder auf Standard. Der Rückgängig-Verlauf bleibt erhalten.',
+      handoutsRebuilt: 'Die Handouts Hilfe und Command Deck wurden neu erstellt.',
     },
     errors: {
       unexpected: 'Etwas ist schiefgelaufen: {message}',
@@ -4366,14 +4196,14 @@ const ResizerMod = (() => {
         'Listet die Änderungen auf, die rückgängig gemacht werden können; clear vergisst sie.',
       settings: 'Zeigt oder ändert die Einstellungen.',
       reset: 'Setzt die Einstellungen auf Standard zurück.',
-      journal: 'Erstellt die Handouts Help und Command Deck neu.',
+      journal: 'Erstellt die Handouts Hilfe und Command Deck neu.',
       help: 'Zeigt diese Liste.',
     },
     deck: {
       menuTitle: 'Menü',
       menuDesc: 'Das Hauptmenü zeigt die Auswahl, die Seite und was du rückgängig machen kannst.',
       selectedTitle: 'Ausgewählte Token und Grafiken',
-      selectedDesc: 'Erst auswählen, dann einen Knopf drücken.',
+      selectedDesc: 'Erst auswählen, dann auf eine Schaltfläche klicken.',
       mapTitle: 'Karte',
       mapDesc: 'Wähle die Karte und einen Rahmen aus, der über einige ihrer Felder gezeichnet ist.',
       pageTitle: 'Seite',
@@ -4385,7 +4215,7 @@ const ResizerMod = (() => {
     handout: {
       versionLabel: 'Version',
       subtitle: 'Größe von Token, Karten und ganzen Seiten ändern',
-      footer: 'Knöpfe für jede Aktion findest du im Handout {deck}.',
+      footer: 'Schaltflächen für jede Aktion findest du im Handout {deck}.',
       overview: {
         heading: 'Überblick',
         body: 'Resizer ändert die Größe ausgewählter Token und Karten, ändert Seitengrößen und zoomt eine ganze Seite mit allem darauf: Karte, Token, Zeichnungen, Text, Wände, Türen und Fenster. Er funktioniert mit den Editoren Jumpgate und Legacy, behält die Distanz pro Rasterfeld bei, richtet Karten am Raster aus und kann seine letzten 10 Änderungen rückgängig machen.',
@@ -4393,17 +4223,17 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Schnellstart',
         steps: [
-          'Öffne das Handout Resizer - Command Deck oder tippe !resizer für das Menü.',
-          'Um die Größe von Token zu ändern, wähle sie aus und drücke Größe ändern oder Kreaturengröße.',
-          'Um eine Seite zu zoomen, gehe zu ihr und drücke Seite zoomen; 2 verdoppelt alles, 0.5 halbiert es.',
-          'Um eine Karte ans Raster anzupassen, zeichne ein Rechteck über einige Felder der Karte, wähle es zusammen mit der Karte aus und drücke Karte kalibrieren.',
-          'Doch anders entschieden? Drücke Rückgängig.',
+          'Öffne das Handout „Resizer - Command Deck“ oder tippe !resizer für das Menü.',
+          'Um die Größe von Token zu ändern, wähle sie aus und klicke auf Größe ändern oder Kreaturengröße.',
+          'Um eine Seite zu zoomen, wechsle zu ihr und klicke auf Seite zoomen; 2 verdoppelt alles, 0.5 halbiert es.',
+          'Um eine Karte ans Raster anzupassen, zeichne ein Rechteck über einige Felder der Karte, wähle es zusammen mit der Karte aus und klicke auf Karte kalibrieren.',
+          'Doch anders überlegt? Klicke auf Rückgängig.',
         ],
       },
       zoom: {
         heading: 'Seiten zoomen',
         intro:
-          'Zoom skaliert eine Seite mit allem darauf von ihrer oberen linken Ecke aus. Die Rasterfelder werden größer oder kleiner, stehen aber weiter für dieselbe Distanz (5 ft bleiben 5 ft), sodass Lineale, Auren, Tokenlicht und Sicht gleich messen.',
+          'Zoom skaliert eine Seite mit allem darauf von ihrer oberen linken Ecke aus. Die Rasterfelder werden größer oder kleiner, stehen aber weiter für dieselbe Distanz (5 ft bleiben 5 ft), sodass Lineal, Auren, Tokenlicht und Sicht weiterhin gleich messen.',
         points: [
           'Bewegt und skaliert Token, Kartengrafiken, Jumpgate- und Legacy-Zeichnungen, Text, Wände der dynamischen Beleuchtung, Türen, Fenster und den Rasterversatz.',
           'Faktoren können 2, 0.5, 150%, 1/2 oder "to 140" für Felder mit 140 px sein.',
@@ -4419,7 +4249,7 @@ const ResizerMod = (() => {
         steps: [
           'Lege die Karte auf die Seite und zeichne ein Rechteck (mit einem beliebigen Zeichenwerkzeug) über einige Felder der Karte, von Linie zu Linie.',
           'Wähle die Karte und das Rechteck zusammen aus (Umschalt-Klick).',
-          'Drücke Karte kalibrieren und gib an, wie viele Felder der Rahmen quer und senkrecht abdeckt.',
+          'Klicke auf Karte kalibrieren und gib an, wie viele Felder der Rahmen quer und senkrecht abdeckt.',
           'Die Karte wird skaliert und verschoben, sodass diese Felder genau auf das Seitenraster passen; der Rahmen wird gelöscht.',
         ],
         points: [
@@ -4439,7 +4269,7 @@ const ResizerMod = (() => {
       pages: {
         heading: 'Mehrere Seiten auf einmal',
         points: [
-          'Seiten wählen öffnet eine Liste aller Seiten; hake die gewünschten an und drücke Angehakte Seiten zoomen.',
+          'Seiten wählen öffnet eine Liste aller Seiten; hake die gewünschten an und klicke auf Angehakte Seiten zoomen.',
           'Per Befehl: zoom 2 --pages all, --pages picked, --pages current oder durch Kommas getrennte Namen und IDs (--pages Town, Docks).',
           'Ein einziges Rückgängig nimmt den ganzen Stapel zurück.',
         ],
@@ -4462,7 +4292,7 @@ const ResizerMod = (() => {
       },
       settings: {
         heading: 'Einstellungen',
-        intro: 'Ändere sie im Einstellungsbereich oder mit set <setting> <value>.',
+        intro: 'Ändere sie auf der Karte Einstellungen oder mit set <setting> <value>.',
         colKey: 'Einstellung',
         colDesc: 'Wirkung',
         rows: {
@@ -4471,6 +4301,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoom bewegt Token, behält aber ihre Größe.',
           scaleStrokes: 'Zoom skaliert die Linienstärke von Zeichnungen (Wände behalten ihre).',
           deleteCalibrationBox: 'Kalibrieren löscht den gemessenen Rahmen.',
+          showReadyMessage:
+            'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
         },
       },
       api: {
@@ -4508,10 +4340,11 @@ const ResizerMod = (() => {
       },
       languages: {
         heading: 'Sprachen',
-        body: 'Wähle eine Sprache im Einstellungsbereich, mit set language <code> oder in den Mod-Einstellungen.',
+        body: 'Wähle eine Sprache auf der Karte Einstellungen, mit set language <code> oder in den Mod-Einstellungen von Roll20.',
         colLanguage: 'Sprache',
         colNative: 'Eigenname',
         colCode: 'Code',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Danksagung',
@@ -4525,12 +4358,19 @@ const ResizerMod = (() => {
   };
 
   var localeEl = {
+    names: {
+      help: 'Βοήθεια',
+      deck: 'Πίνακας εντολών',
+    },
     titles: {
-      ready: 'Το Resizer είναι έτοιμο.',
       history: 'Resizer: Ιστορικό',
       pages: 'Resizer: Σελίδες',
       settings: 'Resizer: Ρυθμίσεις',
       help: 'Resizer: Βοήθεια',
+    },
+    ready: {
+      body: 'Το Resizer {version} είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
     },
     menu: {
       selected: 'Επιλεγμένα',
@@ -4547,9 +4387,9 @@ const ResizerMod = (() => {
       historyHint: 'Η αναίρεση ακυρώνει πρώτα την πιο πρόσφατη αλλαγή.',
       minutesAgo: 'πριν από {minutes} λεπτά',
       pickerHint:
-        'Τσεκάρετε τις σελίδες που θα κλιμακωθούν μαζί και πατήστε Κλιμάκωση τσεκαρισμένων.',
-      on: 'Ναι',
-      off: 'Όχι',
+        'Τσεκάρετε τις σελίδες που θέλετε να κλιμακωθούν μαζί και πατήστε «Κλιμάκωση τσεκαρισμένων».',
+      on: 'Ενεργό',
+      off: 'Ανενεργό',
       handouts: 'Πλήρης βοήθεια στα φυλλάδια:',
     },
     kinds: {
@@ -4600,6 +4440,7 @@ const ResizerMod = (() => {
       help: 'Βοήθεια',
       resetSettings: 'Επαναφορά ρυθμίσεων',
       rebuild: 'Αναδημιουργία φυλλαδίων',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     queries: {
       width: 'Πλάτος',
@@ -4614,6 +4455,7 @@ const ResizerMod = (() => {
       no: 'Όχι - τέντωμα στη σελίδα',
       centre: 'Κεντράρισμα',
       both: 'Και προς τις δύο κατευθύνσεις',
+      acrossOnly: 'Μόνο οριζόντια',
       across: 'Τετράγωνα κατά πλάτος του πλαισίου',
       down: 'Μόνο κατακόρυφα',
       downCount: 'Τετράγωνα καθ’ ύψος του πλαισίου',
@@ -4631,6 +4473,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Διατήρηση μεγέθους πιονιών στην κλιμάκωση',
       scaleStrokes: 'Κλιμάκωση πάχους γραμμών των σχεδίων',
       deleteCalibrationBox: 'Διαγραφή του πλαισίου βαθμονόμησης',
+      showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
     },
     history: {
       change: 'Αλλαγή',
@@ -4651,8 +4494,6 @@ const ResizerMod = (() => {
         'Επιλέξτε κάτι και ανοίξτε το μενού για να αλλάξετε το μέγεθός του ή κλιμακώστε ολόκληρη τη σελίδα.',
       upgraded:
         'Αναβαθμίστηκε από το Resizer 0.0.9. Η εντολή σας {command} και οι παλιές εντολές λειτουργούν ακόμη.',
-      readyHint:
-        'Πληκτρολογήστε {command} για το μενού ή ανοίξτε το φυλλάδιο Resizer - Command Deck.',
       zoomed:
         'Η σελίδα {page} κλιμακώθηκε ×{factor}: {objects} αντικείμενα μετακινήθηκαν μαζί της.',
       zoomedPages:
@@ -4678,9 +4519,9 @@ const ResizerMod = (() => {
       notStored: 'Αυτή η αλλαγή ήταν πολύ μεγάλη για το ιστορικό αναίρεσης.',
       historyCleared: 'Ξεχάστηκαν {count} αλλαγές.',
       historyCleared_one: 'Ξεχάστηκε 1 αλλαγή.',
-      settingChanged: 'Το {key} είναι τώρα {value}.',
+      settingChanged: '{key}: τώρα {value}.',
       settingsReset: 'Οι ρυθμίσεις επανήλθαν στις προεπιλογές. Το ιστορικό αναίρεσης διατηρήθηκε.',
-      handoutsRebuilt: 'Τα φυλλάδια Βοήθειας και Command Deck αναδημιουργήθηκαν.',
+      handoutsRebuilt: 'Τα φυλλάδια «Βοήθεια» και «Πίνακας εντολών» δημιουργήθηκαν ξανά.',
     },
     errors: {
       unexpected: 'Κάτι πήγε στραβά: {message}',
@@ -4701,7 +4542,7 @@ const ResizerMod = (() => {
         'Η σελίδα {page} θα γινόταν μικρότερη από 1 μονάδα ή μεγαλύτερη από {max} μονάδες.',
       noPage: 'Η σελίδα δεν βρέθηκε.',
       noPages:
-        'Δεν υπάρχουν σελίδες για αλλαγή. Τσεκάρετε μερικές στην επιλογή σελίδων ή δώστε --pages.',
+        'Δεν υπάρχουν σελίδες για αλλαγή. Τσεκάρετε μερικές στη λίστα σελίδων ή δώστε --pages.',
       unknownPages: 'Δεν υπάρχουν σελίδες με όνομα: {pages}',
       noMap: 'Επιλέξτε και το γραφικό του χάρτη.',
       noBox:
@@ -4713,7 +4554,7 @@ const ResizerMod = (() => {
         'Δώστε τον αριθμό τετραγώνων κατά πλάτος (και καθ’ ύψος) του πλαισίου, π.χ. 3 ή 3 2.',
       badSquarePx: 'Δώστε το μέγεθος τετραγώνου του χάρτη σε pixel, 2 ή περισσότερα.',
       mapRotated:
-        'Στρέψτε τον χάρτη ευθεία προς τη σελίδα (0°, 90°, 180° ή 270°) πριν από τη βαθμονόμηση.',
+        'Πριν από τη βαθμονόμηση, ευθυγραμμίστε τον χάρτη με τις πλευρές της σελίδας (περιστροφή 0°, 90°, 180° ή 270°).',
       nothingToUndo: 'Δεν υπάρχει κάτι για αναίρεση.',
       badSetting: 'Άγνωστη ρύθμιση "{key}". Ρυθμίσεις: {settings}',
       badValue: 'Το "{value}" δεν είναι αποδεκτή τιμή για το {key}.',
@@ -4729,17 +4570,18 @@ const ResizerMod = (() => {
       calibrateCell: 'Κλιμάκωση του επιλεγμένου χάρτη με βάση το μέγεθος τετραγώνου του σε pixel.',
       page: 'Εμφάνιση του μεγέθους της σελίδας ή αλλαγή του (όχι όσων είναι πάνω της).',
       zoom: 'Κλιμάκωση σελίδων με ό,τι έχουν πάνω τους· η απόσταση ανά κελί διατηρείται.',
-      pages: 'Άνοιγμα επιλογής σελίδων ή τσεκάρισμα σελίδων για κλιμάκωση πολλών μαζί.',
+      pages: 'Άνοιγμα της λίστας σελίδων ή τσεκάρισμα σελίδων, για να κλιμακωθούν πολλές μαζί.',
       undo: 'Αναίρεση της πιο πρόσφατης αλλαγής (κρατιούνται οι τελευταίες 10).',
       history: 'Λίστα των αλλαγών που αναιρούνται· το clear τις ξεχνά.',
       settings: 'Εμφάνιση ή αλλαγή των ρυθμίσεων.',
       reset: 'Επαναφορά των ρυθμίσεων στις προεπιλογές.',
-      journal: 'Αναδημιουργία των φυλλαδίων Βοήθειας και Command Deck.',
+      journal: 'Αναδημιουργία των φυλλαδίων «Βοήθεια» και «Πίνακας εντολών».',
       help: 'Εμφάνιση αυτής της λίστας.',
     },
     deck: {
       menuTitle: 'Μενού',
-      menuDesc: 'Το κύριο μενού δείχνει την επιλογή, τη σελίδα και τι μπορείτε να αναιρέσετε.',
+      menuDesc:
+        'Το κύριο μενού δείχνει τα επιλεγμένα, την τρέχουσα σελίδα και τι μπορείτε να αναιρέσετε.',
       selectedTitle: 'Επιλεγμένα πιόνια και γραφικά',
       selectedDesc: 'Επιλέξτε πρώτα και μετά πατήστε ένα κουμπί.',
       mapTitle: 'Χάρτης',
@@ -4748,12 +4590,12 @@ const ResizerMod = (() => {
       pageDesc: 'Κλιμακώστε τη σελίδα όπου βρίσκεστε με ό,τι έχει πάνω της.',
       historyTitle: 'Ιστορικό',
       historyDesc: 'Η αναίρεση ακυρώνει την πιο πρόσφατη αλλαγή.',
-      footer: 'Πλήρεις οδηγίες υπάρχουν στο φυλλάδιο {help}.',
+      footer: 'Πλήρεις οδηγίες θα βρείτε στο φυλλάδιο «{help}».',
     },
     handout: {
       versionLabel: 'Έκδοση',
       subtitle: 'Αλλαγή μεγέθους πιονιών, χαρτών και ολόκληρων σελίδων',
-      footer: 'Κουμπιά για κάθε ενέργεια υπάρχουν στο φυλλάδιο {deck}.',
+      footer: 'Κουμπιά για κάθε ενέργεια θα βρείτε στο φυλλάδιο «{deck}».',
       overview: {
         heading: 'Επισκόπηση',
         body: 'Το Resizer αλλάζει το μέγεθος επιλεγμένων πιονιών και χαρτών, αλλάζει το μέγεθος σελίδων και κλιμακώνει ολόκληρη σελίδα με ό,τι έχει πάνω της: χάρτη, πιόνια, σχέδια, κείμενο, τοίχους, πόρτες και παράθυρα. Λειτουργεί με τους επεξεργαστές Jumpgate και Legacy, διατηρεί την απόσταση ανά κελί πλέγματος, ευθυγραμμίζει χάρτες με το πλέγμα και μπορεί να αναιρέσει τις τελευταίες 10 αλλαγές του.',
@@ -4761,17 +4603,17 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
-          'Ανοίξτε το φυλλάδιο Resizer - Command Deck ή πληκτρολογήστε !resizer για το μενού.',
-          'Για αλλαγή μεγέθους πιονιών, επιλέξτε τα και πατήστε Αλλαγή μεγέθους ή Μέγεθος πλάσματος.',
-          'Για κλιμάκωση σελίδας, πηγαίνετε σε αυτή και πατήστε Κλιμάκωση σελίδας· το 2 διπλασιάζει τα πάντα, το 0.5 τα υποδιπλασιάζει.',
-          'Για να ταιριάξετε έναν χάρτη στο πλέγμα, σχεδιάστε ένα ορθογώνιο πάνω σε μερικά τετράγωνα του χάρτη, επιλέξτε το μαζί με τον χάρτη και πατήστε Βαθμονόμηση χάρτη.',
-          'Αλλάξατε γνώμη; Πατήστε Αναίρεση.',
+          'Ανοίξτε το φυλλάδιο «Resizer - Πίνακας εντολών» ή πληκτρολογήστε !resizer για να ανοίξει το μενού.',
+          'Για αλλαγή μεγέθους πιονιών, επιλέξτε τα και πατήστε «Αλλαγή μεγέθους» ή «Μέγεθος πλάσματος».',
+          'Για να κλιμακώσετε μια σελίδα, μεταβείτε σε αυτήν και πατήστε «Κλιμάκωση σελίδας»· το 2 διπλασιάζει τα πάντα, το 0.5 τα μειώνει στο μισό.',
+          'Για να ταιριάξετε έναν χάρτη στο πλέγμα, σχεδιάστε ένα ορθογώνιο πάνω σε μερικά τετράγωνα του χάρτη, επιλέξτε το μαζί με τον χάρτη και πατήστε «Βαθμονόμηση χάρτη».',
+          'Αλλάξατε γνώμη; Πατήστε «Αναίρεση».',
         ],
       },
       zoom: {
         heading: 'Κλιμάκωση σελίδων',
         intro:
-          'Η κλιμάκωση μεγαλώνει ή μικραίνει μια σελίδα και ό,τι έχει πάνω της γύρω από την πάνω αριστερή γωνία της. Τα κελιά του πλέγματος μεγαλώνουν ή μικραίνουν, αλλά κάθε κελί αντιστοιχεί πάντα στην ίδια απόσταση (τα 5 πόδια μένουν 5 πόδια), οπότε χάρακες, αύρες, φως πιονιών και όραση μετρούν το ίδιο.',
+          'Η κλιμάκωση μεγαλώνει ή μικραίνει μια σελίδα και ό,τι έχει πάνω της γύρω από την πάνω αριστερή γωνία της. Τα κελιά του πλέγματος μεγαλώνουν ή μικραίνουν, αλλά κάθε κελί αντιστοιχεί πάντα στην ίδια απόσταση (τα 5 πόδια μένουν 5 πόδια), οπότε ο χάρακας, οι αύρες, το φως και η όραση των πιονιών λειτουργούν όπως πριν.',
         points: [
           'Μετακινεί και κλιμακώνει πιόνια, γραφικά χαρτών, σχέδια Jumpgate και Legacy, κείμενο, τοίχους δυναμικού φωτισμού, πόρτες και παράθυρα, καθώς και τη μετατόπιση του πλέγματος.',
           'Ο συντελεστής μπορεί να είναι 2, 0.5, 150%, 1/2 ή "to 140" για κελιά 140 px.',
@@ -4787,12 +4629,12 @@ const ResizerMod = (() => {
         steps: [
           'Βάλτε τον χάρτη στη σελίδα και σχεδιάστε ένα ορθογώνιο (με οποιοδήποτε εργαλείο σχεδίασης) πάνω σε μερικά τετράγωνα του χάρτη, από γραμμή σε γραμμή.',
           'Επιλέξτε μαζί τον χάρτη και το ορθογώνιο (Shift-κλικ).',
-          'Πατήστε Βαθμονόμηση χάρτη και απαντήστε πόσα τετράγωνα καλύπτει το πλαίσιο κατά πλάτος και καθ’ ύψος.',
+          'Πατήστε «Βαθμονόμηση χάρτη» και απαντήστε πόσα τετράγωνα καλύπτει το πλαίσιο κατά πλάτος και καθ’ ύψος.',
           'Ο χάρτης κλιμακώνεται και μετακινείται ώστε αυτά τα τετράγωνα να ταιριάζουν ακριβώς στο πλέγμα της σελίδας· το πλαίσιο διαγράφεται.',
         ],
         points: [
-          'Η Βαθμονόμηση και προσαρμογή σελίδας μετακινεί επίσης τον χάρτη στη γωνία της σελίδας και αλλάζει το μέγεθος της σελίδας ώστε να τον χωράει.',
-          'Η Βαθμονόμηση με pixel παραλείπει το πλαίσιο: δώστε το μέγεθος τετραγώνου του χάρτη σε pixel όπως είναι σχεδιασμένος τώρα.',
+          'Το «Βαθμονόμηση και προσαρμογή σελίδας» μετακινεί επιπλέον τον χάρτη στη γωνία της σελίδας και αλλάζει το μέγεθος της σελίδας ώστε να τον χωράει.',
+          'Το «Βαθμονόμηση με pixel» δεν χρειάζεται πλαίσιο: δώστε το μέγεθος τετραγώνου του χάρτη σε pixel όπως είναι σχεδιασμένος τώρα.',
           'Μεγαλύτερο πλαίσιο (περισσότερα τετράγωνα) δίνει πιο ακριβές ταίριασμα.',
         ],
       },
@@ -4808,17 +4650,17 @@ const ResizerMod = (() => {
       pages: {
         heading: 'Πολλές σελίδες μαζί',
         points: [
-          'Η Επιλογή σελίδων ανοίγει λίστα με όλες τις σελίδες· τσεκάρετε όσες θέλετε και πατήστε Κλιμάκωση τσεκαρισμένων.',
+          'Το «Επιλογή σελίδων» ανοίγει λίστα με όλες τις σελίδες· τσεκάρετε όσες θέλετε και πατήστε «Κλιμάκωση τσεκαρισμένων».',
           'Με εντολή: zoom 2 --pages all, --pages picked, --pages current ή ονόματα και ID χωρισμένα με κόμματα (--pages Town, Docks).',
-          'Μία αναίρεση ακυρώνει ολόκληρη την ομάδα.',
+          'Μία αναίρεση ακυρώνει ολόκληρη την ομαδική κλιμάκωση.',
         ],
       },
       undo: {
         heading: 'Αναίρεση',
         points: [
           'Κάθε αλλαγή (μέγεθος, προσαρμογή, κεντράρισμα, βαθμονόμηση, μέγεθος σελίδας, κλιμάκωση) αναιρείται.',
-          'Οι τελευταίες 10 αλλαγές αποθηκεύονται με το παιχνίδι, οπότε αντέχουν σε επανεκκίνηση του sandbox των Mod.',
-          'Αντικείμενα που διαγράφηκαν μετά την αλλαγή αναφέρονται και παραλείπονται.',
+          'Οι τελευταίες 10 αλλαγές αποθηκεύονται με το παιχνίδι, οπότε δεν χάνονται όταν επανεκκινείται το sandbox των Mod.',
+          'Αντικείμενα που διαγράφηκαν μετά την αλλαγή παραλείπονται και το Resizer τα αναφέρει.',
           'Πολύ μεγάλες αλλαγές (χιλιάδες αντικείμενα) ίσως δεν χωρούν στο ιστορικό· το Resizer θα το πει.',
         ],
       },
@@ -4841,6 +4683,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'Η κλιμάκωση αλλάζει το πάχος γραμμών των σχεδίων (οι τοίχοι κρατούν το δικό τους).',
           deleteCalibrationBox: 'Η βαθμονόμηση διαγράφει το πλαίσιο που μέτρησε.',
+          showReadyMessage:
+            'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
         },
       },
       api: {
@@ -4853,7 +4697,7 @@ const ResizerMod = (() => {
             'Κλιμακώνει μια σελίδα με ό,τι έχει πάνω της, με αναίρεση. Το options.keepTokens κρατά το μέγεθος των πιονιών.',
           undo: 'Αναιρεί την πιο πρόσφατη αλλαγή.',
           onZoom:
-            'Καλεί τη συνάρτησή σας μετά από κάθε κλιμάκωση (και με 1/factor μετά την αναίρεσή της), ώστε ένα Mod που αποθηκεύει θέσεις σε σελίδα να ακολουθεί.',
+            'Καλεί τη συνάρτησή σας μετά από κάθε κλιμάκωση (και με 1/factor μετά την αναίρεσή της), ώστε ένα Mod που αποθηκεύει θέσεις σε μια σελίδα να τις ενημερώνει.',
           history: 'Επιστρέφει λίστα με τις αλλαγές που αναιρούνται.',
         },
       },
@@ -4871,17 +4715,18 @@ const ResizerMod = (() => {
         heading: 'Αντιμετώπιση προβλημάτων',
         points: [
           'Άλλα Mod που θυμούνται θέσεις σε μια σελίδα (διαδρομές περιπολίας, θέσεις πιονιών, αποθηκευμένες περιοχές) δεν ενημερώνονται για μια κλιμάκωση εκτός αν χρησιμοποιούν το Resizer.onZoom· ελέγξτε τα μετά την κλιμάκωση.',
-          'Οι εξαγωνικές σελίδες κλιμακώνονται όπως οι τετραγωνικές, αλλά ελέγξτε ότι τα πιόνια κάθονται ακόμη στα εξάγωνά τους.',
+          'Οι εξαγωνικές σελίδες κλιμακώνονται όπως οι τετραγωνικές, αλλά ελέγξτε ότι τα πιόνια βρίσκονται ακόμη μέσα στα εξάγωνά τους.',
           'Αν ένα σχέδιο φαίνεται εκτός θέσης αμέσως μετά από κλιμάκωση, ανανεώστε τη σελίδα: το Roll20 μερικές φορές ξανασχεδιάζει καθυστερημένα.',
-          'Η βαθμονόμηση θέλει τον χάρτη ευθεία προς τη σελίδα· στρέψτε τον πρώτα σε 0°, 90°, 180° ή 270°.',
+          'Η βαθμονόμηση θέλει τον χάρτη ευθυγραμμισμένο με τις πλευρές της σελίδας· περιστρέψτε τον πρώτα σε 0°, 90°, 180° ή 270°.',
         ],
       },
       languages: {
         heading: 'Γλώσσες',
         body: 'Επιλέξτε γλώσσα στην κάρτα Ρυθμίσεων, με set language <code> ή στις ρυθμίσεις του Mod.',
         colLanguage: 'Γλώσσα',
-        colNative: 'Εγγενές όνομα',
+        colNative: 'Όνομα στη γλώσσα',
         colCode: 'Κωδικός',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -4895,12 +4740,19 @@ const ResizerMod = (() => {
   };
 
   var localeHe = {
+    names: {
+      help: 'עזרה',
+      deck: 'לוח פקודות',
+    },
     titles: {
-      ready: 'Resizer מוכן.',
       history: 'Resizer - היסטוריה',
       pages: 'Resizer - עמודים',
       settings: 'Resizer - הגדרות',
       help: 'Resizer - עזרה',
+    },
+    ready: {
+      body: 'Resizer {version} מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
     },
     menu: {
       selected: 'נבחרו',
@@ -4915,7 +4767,7 @@ const ResizerMod = (() => {
       historyEmpty: 'עדיין אין מה לבטל.',
       historyHint: 'ביטול מחזיר קודם את השינוי האחרון.',
       minutesAgo: 'לפני {minutes} דק׳',
-      pickerHint: 'סמנו את העמודים לזום משותף, ואז לחצו על זום לעמודים המסומנים.',
+      pickerHint: 'סמנו את העמודים שיעברו זום יחד, ואז לחצו על "זום לעמודים המסומנים".',
       on: 'פעיל',
       off: 'כבוי',
       handouts: 'עזרה מלאה בדפי המידע:',
@@ -4968,6 +4820,7 @@ const ResizerMod = (() => {
       help: 'עזרה',
       resetSettings: 'איפוס הגדרות',
       rebuild: 'בנייה מחדש של דפי המידע',
+      hideReady: 'הסתרה בטעינה',
     },
     queries: {
       width: 'רוחב',
@@ -4982,6 +4835,7 @@ const ResizerMod = (() => {
       no: 'לא - למתוח לגודל העמוד',
       centre: 'מרכוז',
       both: 'בשני הכיוונים',
+      acrossOnly: 'לרוחב בלבד',
       across: 'משבצות לרוחב המלבן',
       down: 'לגובה בלבד',
       downCount: 'משבצות לגובה המלבן',
@@ -4999,6 +4853,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'שמירת גודל האסימונים בזום',
       scaleStrokes: 'שינוי עובי הקווים של ציורים',
       deleteCalibrationBox: 'מחיקת מלבן הכיול',
+      showReadyMessage: 'הצגת הודעת "מוכן" בטעינה',
     },
     history: {
       change: 'שינוי',
@@ -5017,7 +4872,6 @@ const ResizerMod = (() => {
     messages: {
       welcome: 'בחרו משהו ופתחו את התפריט כדי לשנות את גודלו, או עשו זום לעמוד שלם.',
       upgraded: 'שודרג מ-Resizer 0.0.9. הפקודה שלכם {command} והפקודות הישנות עדיין עובדות.',
-      readyHint: 'הקלידו {command} לתפריט, או פתחו את דף המידע Resizer - Command Deck.',
       zoomed: 'בוצע זום ×{factor} לעמוד {page}: {objects} עצמים זזו יחד איתו.',
       zoomedPages: 'בוצע זום ×{factor} ל-{count} עמודים ({page}): {objects} עצמים זזו יחד איתם.',
       skipped: 'לא ניתן היה לקרוא {count} עצמים והם נשארו ללא שינוי.',
@@ -5026,7 +4880,7 @@ const ResizerMod = (() => {
       resized_one: 'הגודל של גרפיקה אחת שונה ל-{width} × {height} {unit}.',
       sized: 'הגודל של {count} גרפיקות שונה ל-{size}.',
       sized_one: 'הגודל של גרפיקה אחת שונה ל-{size}.',
-      pageResized: 'גודל {page} הוא כעת {size}.',
+      pageResized: 'גודל העמוד {page} הוא כעת {size}.',
       fitted: '{count} גרפיקות הותאמו לעמוד.',
       fitted_one: 'גרפיקה אחת הותאמה לעמוד.',
       centred: '{count} עצמים מורכזו בעמוד.',
@@ -5041,9 +4895,9 @@ const ResizerMod = (() => {
       notStored: 'השינוי הזה גדול מדי לשמירה בהיסטוריית הביטול.',
       historyCleared: '{count} שינויים נשכחו.',
       historyCleared_one: 'שינוי אחד נשכח.',
-      settingChanged: '{key} הוא כעת {value}.',
+      settingChanged: '{key}: כעת {value}.',
       settingsReset: 'ההגדרות חזרו לברירת המחדל. היסטוריית הביטול נשמרה.',
-      handoutsRebuilt: 'דפי המידע של העזרה ושל Command Deck נבנו מחדש.',
+      handoutsRebuilt: 'דפי המידע "עזרה" ו"לוח פקודות" נבנו מחדש.',
     },
     errors: {
       unexpected: 'משהו השתבש: {message}',
@@ -5057,9 +4911,9 @@ const ResizerMod = (() => {
       badFactor: 'ציינו מקדם זום בין {min} ל-{max}.',
       badFactorText: 'לא ניתן לקרוא את "{text}" כמקדם זום. נסו 2, 0.5, 150%, 1/2 או "to 140".',
       factorOne: 'זום של 1 לא משנה דבר.',
-      pageTooBig: '{page} היה נעשה קטן מיחידה אחת או גדול מ-{max} יחידות.',
+      pageTooBig: 'העמוד {page} היה נעשה קטן מיחידה אחת או גדול מ-{max} יחידות.',
       noPage: 'העמוד לא נמצא.',
-      noPages: 'אין עמודים לשינוי. סמנו כמה בבחירת העמודים, או ציינו --pages.',
+      noPages: 'אין עמודים לשינוי. סמנו כמה ברשימת העמודים, או ציינו --pages.',
       unknownPages: 'אין עמודים בשם: {pages}',
       noMap: 'בחרו גם את גרפיקת המפה.',
       noBox: 'בחרו יחד עם המפה מלבן שצויר מעל כמה מהמשבצות שלה, או השתמשו ב-calibrate --cell <px>.',
@@ -5083,17 +4937,17 @@ const ResizerMod = (() => {
       calibrateCell: 'שינוי קנה המידה של המפה שנבחרה לפי גודל המשבצת שלה בפיקסלים.',
       page: 'הצגת גודל העמוד, או שינוי גודל העמוד (לא של מה שעליו).',
       zoom: 'זום לעמודים עם כל מה שעליהם; המרחק לכל משבצת נשמר.',
-      pages: 'פתיחת בחירת העמודים, או סימון עמודים, לזום לכמה עמודים בבת אחת.',
+      pages: 'פתיחת רשימת העמודים, או סימון עמודים, כדי לעשות זום לכמה עמודים בבת אחת.',
       undo: 'ביטול השינוי האחרון (10 האחרונים נשמרים).',
       history: 'רשימת השינויים שאפשר לבטל; clear שוכח אותם.',
       settings: 'הצגה או שינוי של ההגדרות.',
       reset: 'החזרת ההגדרות לברירת המחדל.',
-      journal: 'בנייה מחדש של דפי המידע של העזרה ושל Command Deck.',
+      journal: 'בנייה מחדש של דפי המידע "עזרה" ו"לוח פקודות".',
       help: 'הצגת הרשימה הזו.',
     },
     deck: {
       menuTitle: 'תפריט',
-      menuDesc: 'התפריט הראשי מציג את הבחירה, את העמוד ואת מה שאפשר לבטל.',
+      menuDesc: 'התפריט הראשי מציג את מה שנבחר, את העמוד הנוכחי ואת מה שאפשר לבטל.',
       selectedTitle: 'אסימונים וגרפיקות שנבחרו',
       selectedDesc: 'בחרו קודם, ואז לחצו על כפתור.',
       mapTitle: 'מפה',
@@ -5102,12 +4956,12 @@ const ResizerMod = (() => {
       pageDesc: 'זום לעמוד שבו אתם נמצאים עם כל מה שעליו.',
       historyTitle: 'היסטוריה',
       historyDesc: 'ביטול מחזיר את השינוי האחרון.',
-      footer: 'הוראות מלאות נמצאות בדף המידע {help}.',
+      footer: 'הוראות מלאות נמצאות בדף המידע "{help}".',
     },
     handout: {
       versionLabel: 'גרסה',
       subtitle: 'שינוי גודל של אסימונים, מפות ועמודים שלמים',
-      footer: 'כפתורים לכל פעולה נמצאים בדף המידע {deck}.',
+      footer: 'כפתורים לכל פעולה נמצאים בדף המידע "{deck}".',
       overview: {
         heading: 'סקירה',
         body: 'Resizer משנה את הגודל של אסימונים ומפות שנבחרו, משנה את גודל העמודים ועושה זום לעמוד שלם עם כל מה שעליו: מפה, אסימונים, ציורים, טקסט, קירות, דלתות וחלונות. הוא עובד עם העורכים Jumpgate ו-Legacy, שומר על המרחק לכל משבצת ברשת, מיישר מפות לרשת ויכול לבטל את 10 השינויים האחרונים שלו.',
@@ -5115,17 +4969,17 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'התחלה מהירה',
         steps: [
-          'פתחו את דף המידע Resizer - Command Deck, או הקלידו !resizer לתפריט.',
-          'כדי לשנות גודל של אסימונים, בחרו אותם ולחצו על שינוי גודל או גודל יצור.',
-          'כדי לעשות זום לעמוד, עברו אליו ולחצו על זום לעמוד; 2 מכפיל הכול, 0.5 מקטין הכול בחצי.',
-          'כדי להתאים מפה לרשת, ציירו מלבן מעל כמה ממשבצות המפה, בחרו אותו ואת המפה, ולחצו על כיול מפה.',
-          'התחרטתם? לחצו על ביטול.',
+          'פתחו את דף המידע "Resizer - לוח פקודות", או הקלידו !resizer כדי לפתוח את התפריט.',
+          'כדי לשנות גודל של אסימונים, בחרו אותם ולחצו על "שינוי גודל" או "גודל יצור".',
+          'כדי לעשות זום לעמוד, עברו אליו ולחצו על "זום לעמוד": 2 מגדיל הכול פי שניים, 0.5 מקטין הכול בחצי.',
+          'כדי להתאים מפה לרשת, ציירו מלבן מעל כמה ממשבצות המפה, בחרו אותו יחד עם המפה, ולחצו על "כיול מפה".',
+          'התחרטתם? לחצו על "ביטול".',
         ],
       },
       zoom: {
         heading: 'זום לעמודים',
         intro:
-          'זום משנה את קנה המידה של עמוד ושל כל מה שעליו סביב הפינה השמאלית העליונה שלו. משבצות הרשת גדלות או קטנות, אבל כל משבצת עדיין מייצגת את אותו מרחק (5 רגל נשארים 5 רגל), כך שסרגלים, הילות, אורות של אסימונים וראייה נמדדים כמו קודם.',
+          'זום משנה את קנה המידה של עמוד ושל כל מה שעליו סביב הפינה השמאלית העליונה שלו. משבצות הרשת גדלות או קטנות, אבל כל משבצת עדיין מייצגת את אותו מרחק (5 רגל נשארים 5 רגל), כך שהסרגל, ההילות, האור והראייה של האסימונים פועלים כמו קודם.',
         points: [
           'מזיז ומשנה את קנה המידה של אסימונים, גרפיקות מפה, ציורי Jumpgate ו-Legacy, טקסט, קירות של תאורה דינמית, דלתות וחלונות, וגם את היסט הרשת.',
           'המקדם יכול להיות 2, 0.5, 150%, 1/2, או "to 140" למשבצות של 140 px.',
@@ -5141,12 +4995,12 @@ const ResizerMod = (() => {
         steps: [
           'שימו את המפה בעמוד וציירו מלבן (בכל כלי ציור) מעל כמה ממשבצות המפה, מקו לקו.',
           'בחרו את המפה ואת המלבן יחד (Shift-לחיצה).',
-          'לחצו על כיול מפה וענו כמה משבצות המלבן מכסה לרוחב ולגובה.',
+          'לחצו על "כיול מפה" וענו כמה משבצות המלבן מכסה לרוחב ולגובה.',
           'המפה משנה קנה מידה וזזה כך שהמשבצות האלה מתאימות בדיוק לרשת העמוד; המלבן נמחק.',
         ],
         points: [
-          'כיול והתאמת עמוד גם מזיז את המפה לפינת העמוד ומשנה את גודל העמוד כך שיתאים לה.',
-          'כיול לפי פיקסלים מוותר על המלבן: ציינו את גודל המשבצת של המפה בפיקסלים כפי שהיא מצוירת עכשיו.',
+          '"כיול והתאמת עמוד" גם מזיז את המפה לפינת העמוד ומשנה את גודל העמוד כך שיתאים לה.',
+          '"כיול לפי פיקסלים" מוותר על המלבן: ציינו את גודל המשבצת של המפה בפיקסלים כפי שהיא מצוירת עכשיו.',
           'מלבן גדול יותר (יותר משבצות) נותן התאמה מדויקת יותר.',
         ],
       },
@@ -5161,17 +5015,17 @@ const ResizerMod = (() => {
       pages: {
         heading: 'כמה עמודים בבת אחת',
         points: [
-          'בחירת עמודים פותחת רשימה של כל העמודים; סמנו את אלה שאתם רוצים ולחצו על זום לעמודים המסומנים.',
+          '"בחירת עמודים" פותח רשימה של כל העמודים; סמנו את אלה שאתם רוצים ולחצו על "זום לעמודים המסומנים".',
           'בהקלדה: zoom 2 --pages all, --pages picked, --pages current, או שמות ומזהים מופרדים בפסיקים (--pages Town, Docks).',
-          'ביטול אחד מחזיר את כל הקבוצה.',
+          'ביטול אחד מבטל את כל הזום הקבוצתי.',
         ],
       },
       undo: {
         heading: 'ביטול',
         points: [
           'כל שינוי (שינוי גודל, התאמה, מרכוז, כיול, גודל עמוד, זום) ניתן לביטול.',
-          '10 השינויים האחרונים נשמרים עם המשחק, כך שהם שורדים הפעלה מחדש של ארגז החול של ה-Mods.',
-          'עצמים שנמחקו מאז השינוי מדווחים ומדולגים.',
+          '10 השינויים האחרונים נשמרים עם המשחק, כך שהם לא הולכים לאיבוד כשארגז החול של ה-Mods מופעל מחדש.',
+          'עצמים שנמחקו מאז השינוי מדולגים, ו-Resizer מדווח עליהם.',
           'שינויים גדולים מאוד (אלפי עצמים) עלולים להיות גדולים מדי לשמירה; Resizer יודיע על כך.',
         ],
       },
@@ -5192,6 +5046,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'הזום מזיז אסימונים אבל שומר על גודלם.',
           scaleStrokes: 'הזום משנה את עובי הקווים של ציורים (הקירות שומרים על שלהם).',
           deleteCalibrationBox: 'הכיול מוחק את המלבן שהוא מדד.',
+          showReadyMessage:
+            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
         },
       },
       api: {
@@ -5233,6 +5089,7 @@ const ResizerMod = (() => {
         colLanguage: 'שפה',
         colNative: 'שם בשפת המקור',
         colCode: 'קוד',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -5245,12 +5102,19 @@ const ResizerMod = (() => {
   };
 
   var localeHu = {
+    names: {
+      help: 'Súgó',
+      deck: 'Parancspult',
+    },
     titles: {
-      ready: 'A Resizer készen áll.',
       history: 'Resizer – előzmények',
       pages: 'Resizer – oldalak',
       settings: 'Resizer – beállítások',
       help: 'Resizer – súgó',
+    },
+    ready: {
+      body: 'A Resizer {version} készen áll.',
+      hint: 'Ha az API-homokozó minden indulásakor szeretnél látni egy rövid indulási kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     menu: {
       selected: 'Kijelölve',
@@ -5319,7 +5183,8 @@ const ResizerMod = (() => {
       settings: 'Beállítások',
       help: 'Súgó',
       resetSettings: 'Beállítások visszaállítása',
-      rebuild: 'Segédanyagok újraépítése',
+      rebuild: 'Segédanyagok újrakészítése',
+      hideReady: 'Elrejtés betöltéskor',
     },
     queries: {
       width: 'Szélesség',
@@ -5334,6 +5199,7 @@ const ResizerMod = (() => {
       no: 'Nem - nyújtás az oldalra',
       centre: 'Középre',
       both: 'Mindkét irányban',
+      acrossOnly: 'Csak vízszintesen',
       across: 'Négyzetek a keret szélességében',
       down: 'Csak függőlegesen',
       downCount: 'Négyzetek a keret magasságában',
@@ -5351,6 +5217,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Tokenméret megtartása skálázáskor',
       scaleStrokes: 'Rajzok vonalvastagságának skálázása',
       deleteCalibrationBox: 'Kalibrálókeret törlése',
+      showReadyMessage: 'Indulási kártya megjelenítése betöltéskor',
     },
     history: {
       change: 'Módosítás',
@@ -5371,8 +5238,6 @@ const ResizerMod = (() => {
         'Jelölj ki valamit és nyisd meg a menüt az átméretezéshez, vagy skálázz egy egész oldalt.',
       upgraded:
         'Frissítve a Resizer 0.0.9-es verziójáról. A(z) {command} parancsod és a régi parancsok továbbra is működnek.',
-      readyHint:
-        'Írd be: {command} a menühöz, vagy nyisd meg a Resizer - Command Deck segédanyagot.',
       zoomed: 'Skálázva ×{factor} – oldal: {page}; vele mozgott {objects} objektum.',
       zoomedPages: '{count} oldal skálázva ×{factor} ({page}); velük mozgott {objects} objektum.',
       skipped: '{count} objektumot nem sikerült beolvasni, ezért változatlanok maradtak.',
@@ -5396,10 +5261,10 @@ const ResizerMod = (() => {
       notStored: 'Ez a módosítás túl nagy volt ahhoz, hogy a visszavonási előzményekbe kerüljön.',
       historyCleared: '{count} módosítás elfelejtve.',
       historyCleared_one: '1 módosítás elfelejtve.',
-      settingChanged: '{key} új értéke: {value}.',
+      settingChanged: 'Beállítás módosítva – {key}: {value}.',
       settingsReset:
         'A beállítások visszaálltak alapértékre. A visszavonási előzmények megmaradtak.',
-      handoutsRebuilt: 'A Help és Command Deck segédanyagok újraépültek.',
+      handoutsRebuilt: 'A „Súgó” és a „Parancspult” segédanyag újra elkészült.',
     },
     errors: {
       unexpected: 'Valami hiba történt: {message}',
@@ -5452,7 +5317,7 @@ const ResizerMod = (() => {
       history: 'Listázza a visszavonható módosításokat; a clear elfelejti őket.',
       settings: 'Mutatja vagy módosítja a beállításokat.',
       reset: 'Visszaállítja a beállításokat alapértékre.',
-      journal: 'Újraépíti a Help és Command Deck segédanyagokat.',
+      journal: 'Újra elkészíti a „Súgó” és a „Parancspult” segédanyagot.',
       help: 'Mutatja ezt a listát.',
     },
     deck: {
@@ -5466,12 +5331,12 @@ const ResizerMod = (() => {
       pageDesc: 'Skálázd azt az oldalt, amelyen vagy, mindennel együtt.',
       historyTitle: 'Előzmények',
       historyDesc: 'A Visszavonás a legújabb módosítást vonja vissza.',
-      footer: 'A teljes útmutató ebben a segédanyagban található: {help}.',
+      footer: 'A teljes útmutató a „{help}” segédanyagban található.',
     },
     handout: {
       versionLabel: 'Verzió',
       subtitle: 'Tokenek, térképek és egész oldalak átméretezése',
-      footer: 'Minden művelethez van gomb ebben a segédanyagban: {deck}.',
+      footer: 'Minden művelethez van gomb a „{deck}” segédanyagban.',
       overview: {
         heading: 'Áttekintés',
         body: 'A Resizer átméretezi a kijelölt tokeneket és térképeket, átméretezi az oldalakat, és egy egész oldalt skáláz mindennel együtt: térképpel, tokenekkel, rajzokkal, szöveggel, falakkal, ajtókkal és ablakokkal. Működik a Jumpgate és a Legacy szerkesztővel, megtartja a rácsmezőnkénti távolságot, a rácshoz igazítja a térképeket, és vissza tudja vonni az utolsó 10 módosítását.',
@@ -5479,7 +5344,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Gyors kezdés',
         steps: [
-          'Nyisd meg a Resizer - Command Deck segédanyagot, vagy írd be: !resizer a menühöz.',
+          'Nyisd meg a „Resizer - Parancspult” segédanyagot, vagy írd be a !resizer parancsot a menühöz.',
           'Tokenek átméretezéséhez jelöld ki őket, és nyomd meg az Átméretezés vagy a Lényméret gombot.',
           'Oldal skálázásához menj az oldalra, és nyomd meg az Oldal skálázása gombot; a 2 mindent megdupláz, a 0.5 megfelez.',
           'Ha a térképet a rácshoz akarod igazítani, rajzolj téglalapot a térkép néhány négyzetére, jelöld ki a térképpel együtt, és nyomd meg a Térkép kalibrálása gombot.',
@@ -5516,7 +5381,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'Lényméretek',
-        intro: 'A méret a tokeneket lényméretre állítja az oldaluk rácsmezőiben.',
+        intro: 'A size parancs a tokeneket lényméretre állítja az oldaluk rácsmezőiben.',
         colSize: 'Méret',
         colCommand: 'Parancs',
         colCells: 'Mezők',
@@ -5534,7 +5399,7 @@ const ResizerMod = (() => {
         heading: 'Visszavonás',
         points: [
           'Minden módosítás (átméretezés, igazítás, középre helyezés, kalibrálás, oldalméret, skálázás) visszavonható.',
-          'Az utolsó 10 módosítás a játékkal együtt tárolódik, így túléli a Mod-sandbox újraindítását.',
+          'Az utolsó 10 módosítás a játékkal együtt tárolódik, így túléli a Mod-homokozó újraindítását.',
           'A módosítás óta törölt objektumokat jelzi és kihagyja.',
           'A nagyon nagy módosítások (több ezer objektum) túl nagyok lehetnek a tároláshoz; a Resizer ezt jelzi.',
         ],
@@ -5557,6 +5422,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'A skálázás a rajzok vonalvastagságát is méretezi (a falak megtartják a sajátjukat).',
           deleteCalibrationBox: 'A kalibrálás törli a lemért keretet.',
+          showReadyMessage:
+            'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         },
       },
       api: {
@@ -5598,6 +5465,7 @@ const ResizerMod = (() => {
         colLanguage: 'Nyelv',
         colNative: 'Saját nyelvű név',
         colCode: 'Kód',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Készítők',
@@ -5611,16 +5479,23 @@ const ResizerMod = (() => {
   };
 
   var localeIt = {
+    names: {
+      help: 'Guida',
+      deck: 'Pannello comandi',
+    },
     titles: {
-      ready: 'Resizer è pronto.',
       history: 'Cronologia di Resizer',
       pages: 'Pagine di Resizer',
       settings: 'Impostazioni di Resizer',
       help: 'Guida di Resizer',
     },
+    ready: {
+      body: 'Resizer {version} è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
     menu: {
       selected: 'Selezionati',
-      nothingSelected: 'Nessuna selezione. Seleziona prima delle pedine, una mappa o dei disegni.',
+      nothingSelected: 'Nessuna selezione. Seleziona prima dei token, una mappa o dei disegni.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} caselle)',
       andMore: '…e altri {count}.',
       map: 'Mappa',
@@ -5635,7 +5510,7 @@ const ResizerMod = (() => {
       pickerHint: 'Spunta le pagine da zoomare insieme, poi premi Zoom pagine spuntate.',
       on: 'Attivo',
       off: 'Disattivo',
-      handouts: 'Guida completa nei documenti:',
+      handouts: 'Guida completa nelle dispense:',
     },
     kinds: {
       graphic: 'Immagine',
@@ -5684,7 +5559,8 @@ const ResizerMod = (() => {
       settings: 'Impostazioni',
       help: 'Guida',
       resetSettings: 'Ripristina impostazioni',
-      rebuild: 'Ricrea documenti',
+      rebuild: 'Ricrea dispense',
+      hideReady: 'Nascondi al caricamento',
     },
     queries: {
       width: 'Larghezza',
@@ -5699,12 +5575,13 @@ const ResizerMod = (() => {
       no: 'No - stira sulla pagina',
       centre: 'Centra',
       both: 'In entrambe le direzioni',
+      acrossOnly: 'Solo in orizzontale',
       across: 'Caselle in larghezza nel riquadro',
       down: 'Solo in verticale',
       downCount: 'Caselle in altezza nel riquadro',
       squarePx: 'Pixel per casella sulla mappa ora',
       factor: 'Fattore di zoom (2 = il doppio; 0.5 = la metà)',
-      tokens: 'Pedine',
+      tokens: 'Token',
       tokensScale: 'Scala con la pagina',
       tokensKeep: 'Mantieni la loro dimensione',
       language: 'Lingua',
@@ -5713,9 +5590,10 @@ const ResizerMod = (() => {
     settings: {
       language: 'Lingua',
       command: 'Comando',
-      keepTokenSize: 'Mantieni la dimensione delle pedine nello zoom',
+      keepTokenSize: 'Mantieni la dimensione dei token nello zoom',
       scaleStrokes: 'Scala lo spessore delle linee dei disegni',
       deleteCalibrationBox: 'Elimina il riquadro di calibrazione',
+      showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
     },
     history: {
       change: 'Modifica',
@@ -5735,7 +5613,6 @@ const ResizerMod = (() => {
       welcome: 'Seleziona qualcosa e apri il menu per ridimensionarlo, o zooma un’intera pagina.',
       upgraded:
         'Aggiornato da Resizer 0.0.9. Il tuo comando {command} e i vecchi comandi funzionano ancora.',
-      readyHint: 'Scrivi {command} per il menu o apri il documento Resizer - Command Deck.',
       zoomed: 'Zoom ×{factor} su {page}: {objects} oggetti si sono spostati con essa.',
       zoomedPages:
         'Zoom ×{factor} su {count} pagine ({page}): {objects} oggetti si sono spostati con loro.',
@@ -5751,7 +5628,7 @@ const ResizerMod = (() => {
       centred: '{count} oggetti centrati nella pagina.',
       centred_one: '1 oggetto centrato nella pagina.',
       calibrated:
-        'Calibrata: la mappa aveva caselle da {square} px; ora è scalata ×{scale} a caselle da {cell} px e allineata alla griglia.',
+        'Mappa calibrata: aveva caselle da {square} px; ora è scalata ×{scale} a caselle da {cell} px e allineata alla griglia.',
       calibratedPage: 'Ora la pagina misura {width} × {height} unità per contenere la mappa.',
       boxRemoved: 'Il riquadro di calibrazione è stato eliminato (Annulla lo riporta).',
       undone: 'Annullato: {what}.',
@@ -5761,10 +5638,10 @@ const ResizerMod = (() => {
       notStored: 'Questa modifica era troppo grande per restare nella cronologia di annullamento.',
       historyCleared: '{count} modifiche dimenticate.',
       historyCleared_one: '1 modifica dimenticata.',
-      settingChanged: '{key} ora è {value}.',
+      settingChanged: '«{key}» ora è {value}.',
       settingsReset:
         'Le impostazioni sono tornate ai valori predefiniti. La cronologia di annullamento è stata mantenuta.',
-      handoutsRebuilt: 'I documenti Help e Command Deck sono stati ricreati.',
+      handoutsRebuilt: 'Le dispense Guida e Pannello comandi sono state ricreate.',
     },
     errors: {
       unexpected: 'Qualcosa è andato storto: {message}',
@@ -5772,7 +5649,7 @@ const ResizerMod = (() => {
       noSelection: 'Seleziona prima qualcosa (oppure usa --ids).',
       unknownIds: 'Nessun oggetto con questi ID: {ids}',
       noGraphics:
-        'Nessuno degli oggetti selezionati si può modificare così. Seleziona delle pedine o una mappa.',
+        'Nessuno degli oggetti selezionati si può modificare così. Seleziona dei token o una mappa.',
       badSize: 'Indica una larghezza e un’altezza maggiori di 0, per esempio size 140 140 px.',
       badCreatureSize: 'Taglia sconosciuta. Usa tiny, small, medium, large, huge o gargantuan.',
       badPageSize: 'Indica una larghezza e un’altezza di pagina da 1 a {max} unità.',
@@ -5802,7 +5679,7 @@ const ResizerMod = (() => {
     help: {
       menu: 'Apre il menu; con oggetti selezionati ne mostra le dimensioni.',
       size: 'Ridimensiona le immagini selezionate (in pixel per impostazione predefinita).',
-      creature: 'Porta le pedine selezionate a una taglia di creatura, in caselle della griglia.',
+      creature: 'Porta i token selezionati a una taglia di creatura, in caselle della griglia.',
       fit: 'Adatta le immagini selezionate alla pagina; --keep-ratio ne mantiene la forma.',
       center: 'Centra nella pagina le immagini o i testi selezionati.',
       calibrate:
@@ -5816,13 +5693,13 @@ const ResizerMod = (() => {
       history: 'Elenca le modifiche annullabili; clear le dimentica.',
       settings: 'Mostra o cambia le impostazioni.',
       reset: 'Riporta le impostazioni ai valori predefiniti.',
-      journal: 'Ricrea i documenti Help e Command Deck.',
+      journal: 'Ricrea le dispense Guida e Pannello comandi.',
       help: 'Mostra questo elenco.',
     },
     deck: {
       menuTitle: 'Menu',
       menuDesc: 'Il menu principale mostra la selezione, la pagina e cosa puoi annullare.',
-      selectedTitle: 'Pedine e immagini selezionate',
+      selectedTitle: 'Token e immagini selezionati',
       selectedDesc: 'Prima seleziona, poi premi un pulsante.',
       mapTitle: 'Mappa',
       mapDesc: 'Seleziona la mappa e un riquadro disegnato su alcune delle sue caselle.',
@@ -5830,21 +5707,21 @@ const ResizerMod = (() => {
       pageDesc: 'Zooma la pagina in cui ti trovi con tutto ciò che contiene.',
       historyTitle: 'Cronologia',
       historyDesc: 'Annulla toglie la modifica più recente.',
-      footer: 'Le istruzioni complete sono nel documento {help}.',
+      footer: 'Le istruzioni complete sono nella dispensa {help}.',
     },
     handout: {
       versionLabel: 'Versione',
-      subtitle: 'Ridimensiona pedine, mappe e pagine intere',
-      footer: 'I pulsanti per ogni azione sono nel documento {deck}.',
+      subtitle: 'Ridimensiona token, mappe e pagine intere',
+      footer: 'I pulsanti per ogni azione sono nella dispensa {deck}.',
       overview: {
         heading: 'Panoramica',
-        body: 'Resizer ridimensiona le pedine e le mappe selezionate, ridimensiona le pagine e zooma un’intera pagina con tutto ciò che contiene: mappa, pedine, disegni, testo, muri, porte e finestre. Funziona con gli editor Jumpgate e Legacy, mantiene la distanza per casella, allinea le mappe alla griglia e può annullare le sue ultime 10 modifiche.',
+        body: 'Resizer ridimensiona i token e le mappe selezionate, ridimensiona le pagine e zooma un’intera pagina con tutto ciò che contiene: mappa, token, disegni, testo, muri, porte e finestre. Funziona con gli editor Jumpgate e Legacy, mantiene la distanza per casella, allinea le mappe alla griglia e può annullare le sue ultime 10 modifiche.',
       },
       quickStart: {
         heading: 'Per iniziare',
         steps: [
-          'Apri il documento Resizer - Command Deck o scrivi !resizer per il menu.',
-          'Per ridimensionare delle pedine, selezionale e premi Ridimensiona o Taglia creatura.',
+          'Apri la dispensa «Resizer - Pannello comandi» o scrivi !resizer per aprire il menu.',
+          'Per ridimensionare dei token, selezionali e premi Ridimensiona o Taglia creatura.',
           'Per zoomare una pagina, vai su di essa e premi Zoom pagina; 2 raddoppia tutto, 0.5 lo dimezza.',
           'Per adattare una mappa alla griglia, disegna un rettangolo su alcune caselle della mappa, selezionalo insieme alla mappa e premi Calibra mappa.',
           'Hai cambiato idea? Premi Annulla.',
@@ -5853,11 +5730,11 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Zoom delle pagine',
         intro:
-          'Lo zoom scala una pagina e tutto ciò che contiene a partire dall’angolo in alto a sinistra. Le caselle diventano più grandi o più piccole, ma ognuna rappresenta sempre la stessa distanza (5 ft restano 5 ft), quindi righelli, aure, luci e visione delle pedine misurano allo stesso modo.',
+          'Lo zoom scala una pagina e tutto ciò che contiene a partire dall’angolo in alto a sinistra. Le caselle diventano più grandi o più piccole, ma ognuna rappresenta sempre la stessa distanza (5 ft restano 5 ft), quindi righello, aure, luci e visione dei token continuano a misurare allo stesso modo.',
         points: [
-          'Sposta e scala pedine, immagini di mappa, disegni Jumpgate e Legacy, testo, muri dell’illuminazione dinamica, porte, finestre e lo scostamento della griglia.',
+          'Sposta e scala token, immagini di mappa, disegni Jumpgate e Legacy, testo, muri dell’illuminazione dinamica, porte, finestre e lo scostamento della griglia.',
           'Il fattore può essere 2, 0.5, 150%, 1/2 o "to 140" per caselle da 140 px.',
-          'Mantieni la dimensione delle pedine (impostazione o --keep-tokens) sposta le pedine con la mappa ma non ne cambia la dimensione.',
+          'Mantieni la dimensione dei token (impostazione o --keep-tokens) sposta i token con la mappa ma non ne cambia la dimensione.',
           'Lo spessore delle linee dei disegni segue la scala della pagina a meno che l’impostazione sia disattivata; i muri mantengono il loro spessore.',
           'I disegni Legacy vengono ridisegnati alla nuova dimensione (Jumpgate non ridisegna un disegno Legacy modificato da una Mod), quindi ricevono nuovi ID.',
         ],
@@ -5880,7 +5757,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'Taglie delle creature',
-        intro: 'Taglia porta le pedine a una taglia di creatura nelle caselle della loro pagina.',
+        intro: 'Taglia porta i token a una taglia di creatura nelle caselle della loro pagina.',
         colSize: 'Taglia',
         colCommand: 'Comando',
         colCells: 'Caselle',
@@ -5912,16 +5789,18 @@ const ResizerMod = (() => {
       },
       settings: {
         heading: 'Impostazioni',
-        intro: 'Cambiale dal pannello Impostazioni o con set <setting> <value>.',
+        intro: 'Cambiale dalla scheda Impostazioni o con set <setting> <value>.',
         colKey: 'Impostazione',
         colDesc: 'Cosa fa',
         rows: {
-          language: 'Lingua di menu, messaggi e documenti.',
+          language: 'Lingua di menu, messaggi e dispense.',
           command: 'Un nome aggiuntivo per il comando (la 0.0.9 permetteva di rinominarlo).',
-          keepTokenSize: 'Lo zoom sposta le pedine ma ne mantiene la dimensione.',
+          keepTokenSize: 'Lo zoom sposta i token ma ne mantiene la dimensione.',
           scaleStrokes:
             'Lo zoom scala lo spessore delle linee dei disegni (i muri mantengono il loro).',
           deleteCalibrationBox: 'Calibra elimina il riquadro che ha misurato.',
+          showReadyMessage:
+            "Sussurra al GM una breve scheda con i pulsanti Menu, Guida e Impostazioni ogni volta che parte la sandbox dell'API.",
         },
       },
       api: {
@@ -5931,7 +5810,7 @@ const ResizerMod = (() => {
         colDesc: 'Cosa fa',
         rows: {
           zoomPage:
-            'Zooma una pagina con tutto ciò che contiene, con annullamento. options.keepTokens mantiene la dimensione delle pedine.',
+            'Zooma una pagina con tutto ciò che contiene, con annullamento. options.keepTokens mantiene la dimensione dei token.',
           undo: 'Annulla la modifica più recente.',
           onZoom:
             'Chiama la tua funzione dopo ogni zoom (e con 1/factor dopo averne annullato uno), così una Mod che salva posizioni sulla pagina può seguire.',
@@ -5951,23 +5830,24 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Risoluzione dei problemi',
         points: [
-          'Le altre Mod che ricordano posizioni su una pagina (percorsi di pattuglia, posizioni base delle pedine, aree salvate) non vengono avvisate di uno zoom a meno che usino Resizer.onZoom; controllale dopo lo zoom.',
-          'Le pagine esagonali si zoomano come quelle quadrate, ma controlla che le pedine siano ancora nei loro esagoni.',
+          'Le altre Mod che ricordano posizioni su una pagina (percorsi di pattuglia, posizioni base dei token, aree salvate) non vengono avvisate di uno zoom a meno che usino Resizer.onZoom; controllale dopo lo zoom.',
+          'Le pagine a esagoni si zoomano come quelle a quadretti, ma controlla che i token siano ancora nei loro esagoni.',
           'Se un disegno sembra fuori posto subito dopo uno zoom, ricarica la pagina: a volte Roll20 ridisegna in ritardo.',
           'Calibra richiede la mappa dritta rispetto alla pagina; prima ruotala a 0°, 90°, 180° o 270°.',
         ],
       },
       languages: {
         heading: 'Lingue',
-        body: 'Scegli una lingua nel pannello Impostazioni, con set language <code> o nelle impostazioni della Mod.',
+        body: 'Scegli una lingua dalla scheda Impostazioni, con set language <code> o nelle impostazioni della Mod su Roll20.',
         colLanguage: 'Lingua',
         colNative: 'Nome nativo',
         colCode: 'Codice',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Riconoscimenti',
         original: 'Mod originale di',
-        maintainer: 'Riscritto e mantenuto da',
+        maintainer: 'Riscritta e mantenuta da',
         thread: 'Discussione sul forum',
         support:
           'Hai trovato un problema o hai un’idea? Scrivi nella discussione sul forum o apri una issue su GitHub.',
@@ -5976,12 +5856,19 @@ const ResizerMod = (() => {
   };
 
   var localeJa = {
+    names: {
+      help: 'ヘルプ',
+      deck: 'コマンドデッキ',
+    },
     titles: {
-      ready: 'Resizer の準備ができました。',
       history: 'Resizer 履歴',
       pages: 'Resizer ページ',
       settings: 'Resizer 設定',
       help: 'Resizer ヘルプ',
+    },
+    ready: {
+      body: 'Resizer {version} の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     menu: {
       selected: '選択中',
@@ -6052,6 +5939,7 @@ const ResizerMod = (() => {
       help: 'ヘルプ',
       resetSettings: '設定をリセット',
       rebuild: 'ハンドアウトを作り直す',
+      hideReady: '読み込み時に隠す',
     },
     queries: {
       width: '幅',
@@ -6066,6 +5954,7 @@ const ResizerMod = (() => {
       no: 'いいえ - ページに合わせて引き伸ばす',
       centre: '中央に配置',
       both: '両方向',
+      acrossOnly: '横のみ',
       across: 'ボックスの横のマス数',
       down: '縦のみ',
       downCount: 'ボックスの縦のマス数',
@@ -6083,6 +5972,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'ズーム時にトークンのサイズを保つ',
       scaleStrokes: '描画の線の太さも拡大縮小する',
       deleteCalibrationBox: 'キャリブレーション用のボックスを削除する',
+      showReadyMessage: '読み込み時に準備完了メッセージを表示',
     },
     history: {
       change: '変更',
@@ -6103,8 +5993,6 @@ const ResizerMod = (() => {
         '何かを選択してメニューを開くとサイズを変更できます。ページ全体をズームすることもできます。',
       upgraded:
         'Resizer 0.0.9 からアップグレードしました。コマンド {command} と以前のコマンドは引き続き使えます。',
-      readyHint:
-        '{command} と入力してメニューを開くか、「Resizer - Command Deck」ハンドアウトを開いてください。',
       zoomed:
         '{page} を ×{factor} でズームしました。{objects} 個のオブジェクトも一緒に動きました。',
       zoomedPages:
@@ -6130,9 +6018,9 @@ const ResizerMod = (() => {
       notStored: 'この変更は大きすぎるため、元に戻す履歴に保存できませんでした。',
       historyCleared: '{count} 件の変更を履歴から消去しました。',
       historyCleared_one: '1 件の変更を履歴から消去しました。',
-      settingChanged: '{key} は {value} になりました。',
+      settingChanged: '「{key}」を{value}にしました。',
       settingsReset: '設定を初期値に戻しました。元に戻す履歴はそのまま残っています。',
-      handoutsRebuilt: 'ヘルプと Command Deck のハンドアウトを作り直しました。',
+      handoutsRebuilt: '「ヘルプ」と「コマンドデッキ」のハンドアウトを作り直しました。',
     },
     errors: {
       unexpected: '問題が発生しました: {message}',
@@ -6144,13 +6032,13 @@ const ResizerMod = (() => {
         '選択したオブジェクトはこの方法では変更できません。トークンかマップを選択してください。',
       badSize: '0 より大きい幅と高さを指定してください。例: size 140 140 px',
       badCreatureSize:
-        '不明なサイズです。tiny, small, medium, large, huge or gargantuan のいずれかを使ってください。',
+        '不明なサイズです。tiny、small、medium、large、huge、gargantuan のいずれかを使ってください。',
       badPageSize: 'ページの幅と高さを 1～{max} 単位で指定してください。',
       badFactor: 'ズーム倍率を {min}～{max} で指定してください。',
       badFactorText:
         '「{text}」をズーム倍率として読み取れませんでした。2, 0.5, 150%, 1/2 や "to 140" を試してください。',
       factorOne: 'ズーム倍率 1 では何も変わりません。',
-      pageTooBig: '{page} が 1 単位未満、または {max} 単位を超えてしまいます。',
+      pageTooBig: 'ページ {page} が 1 単位未満、または {max} 単位を超えてしまいます。',
       noPage: 'ページが見つかりませんでした。',
       noPages:
         '変更するページがありません。ページ選択でチェックを入れるか、--pages を指定してください。',
@@ -6164,7 +6052,7 @@ const ResizerMod = (() => {
       badCount: 'ボックスの横（と縦）のマス数を指定してください。例: 3 または 3 2',
       badSquarePx: 'マップの 1 マスのサイズをピクセルで指定してください（2 以上）。',
       mapRotated:
-        'キャリブレーションの前に、マップをページに対してまっすぐ（0°, 90°, 180°, 270°）にしてください。',
+        'キャリブレーションの前に、マップの回転を 0°、90°、180°、270° のいずれかにしてください。',
       nothingToUndo: '元に戻せるものはありません。',
       badSetting: '不明な設定「{key}」です。設定: {settings}',
       badValue: '「{value}」は {key} に使える値ではありません。',
@@ -6185,12 +6073,12 @@ const ResizerMod = (() => {
       history: '元に戻せる変更を一覧表示します。clear で消去します。',
       settings: '設定を表示または変更します。',
       reset: '設定を初期値に戻します。',
-      journal: 'ヘルプと Command Deck のハンドアウトを作り直します。',
+      journal: '「ヘルプ」と「コマンドデッキ」のハンドアウトを作り直します。',
       help: 'この一覧を表示します。',
     },
     deck: {
       menuTitle: 'メニュー',
-      menuDesc: 'メインメニューには、選択中のもの、ページ、元に戻せる変更が表示されます。',
+      menuDesc: 'メインメニューには、選択中のもの、今いるページ、元に戻せる変更が表示されます。',
       selectedTitle: '選択中のトークンとグラフィック',
       selectedDesc: '先に選択してから、ボタンを押してください。',
       mapTitle: 'マップ',
@@ -6199,12 +6087,12 @@ const ResizerMod = (() => {
       pageDesc: '今いるページを、上にあるものごとズームします。',
       historyTitle: '履歴',
       historyDesc: '元に戻すと、最新の変更が取り消されます。',
-      footer: '詳しい説明は {help} ハンドアウトにあります。',
+      footer: '詳しい説明は「{help}」ハンドアウトにあります。',
     },
     handout: {
       versionLabel: 'バージョン',
       subtitle: 'トークン、マップ、ページ全体のサイズ変更',
-      footer: 'すべての操作のボタンは {deck} ハンドアウトにあります。',
+      footer: 'すべての操作のボタンは「{deck}」ハンドアウトにあります。',
       overview: {
         heading: '概要',
         body: 'Resizer は、選択したトークンやマップのサイズ変更、ページのサイズ変更、そしてページ全体を上にあるものごとズームできます。マップ、トークン、描画、テキスト、壁、ドア、窓も対象です。Jumpgate と Legacy の両エディターで動作し、グリッド 1 マスあたりの距離を保ち、マップをグリッドに揃え、直近 10 件の変更を元に戻せます。',
@@ -6212,7 +6100,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'クイックスタート',
         steps: [
-          '「Resizer - Command Deck」ハンドアウトを開くか、!resizer と入力してメニューを開きます。',
+          '「Resizer - コマンドデッキ」ハンドアウトを開くか、!resizer と入力してメニューを開きます。',
           'トークンのサイズを変えるには、トークンを選択して「サイズ変更」か「クリーチャーのサイズ」を押します。',
           'ページをズームするには、そのページに移動して「ページをズーム」を押します。2 ですべてが 2 倍、0.5 で半分になります。',
           'マップをグリッドに合わせるには、マップのいくつかのマスに重ねて四角形を描き、それとマップを選択して「マップをキャリブレーション」を押します。',
@@ -6222,7 +6110,7 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'ページのズーム',
         intro:
-          'ズームは、ページとその上にあるものすべてを左上の角を基準に拡大縮小します。グリッドのマスは大きく（または小さく）なりますが、1 マスが表す距離は変わりません（5 ft は 5 ft のまま）。そのため、ルーラー、オーラ、トークンの光や視界の測り方も変わりません。',
+          'ズームは、ページとその上にあるものすべてを左上の角を基準に拡大縮小します。グリッドのマスは大きく（または小さく）なりますが、1 マスが表す距離は変わりません（5 ft は 5 ft のまま）。そのため、ルーラー、オーラ、トークンの光源や視界もこれまでどおりに働きます。',
         points: [
           'トークン、マップのグラフィック、Jumpgate と Legacy の描画、テキスト、ダイナミックライティングの壁、ドア、窓、グリッドのオフセットを移動・拡大縮小します。',
           '倍率には 2, 0.5, 150%, 1/2、または 140 px のマスにする "to 140" を使えます。',
@@ -6249,7 +6137,8 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'クリーチャーのサイズ',
-        intro: 'サイズは、トークンをそのページのグリッドのマス単位でクリーチャーのサイズにします。',
+        intro:
+          'size コマンドは、トークンをクリーチャーのサイズに合わせます（そのページのグリッドのマス単位）。',
         colSize: 'サイズ',
         colCommand: 'コマンド',
         colCells: 'マス',
@@ -6268,7 +6157,7 @@ const ResizerMod = (() => {
         points: [
           'すべての変更（サイズ変更、ページに合わせる、中央に配置、キャリブレーション、ページサイズ、ズーム）は元に戻せます。',
           '直近 10 件の変更はゲームと一緒に保存されるため、Mod サンドボックスを再起動しても残ります。',
-          '変更後に削除されたオブジェクトは報告され、スキップされます。',
+          '変更後に削除されたオブジェクトはスキップされ、その旨が通知されます。',
           'とても大きな変更（数千個のオブジェクト）は保存できないことがあります。その場合は Resizer がお知らせします。',
         ],
       },
@@ -6289,6 +6178,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'ズームでトークンを移動しますが、サイズは保ちます。',
           scaleStrokes: 'ズームで描画の線の太さも拡大縮小します（壁の太さは変わりません）。',
           deleteCalibrationBox: 'キャリブレーション後、測定に使ったボックスを削除します。',
+          showReadyMessage:
+            'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
         },
       },
       api: {
@@ -6321,15 +6212,16 @@ const ResizerMod = (() => {
           'ページ上の位置を記憶する他の Mod（巡回ルート、トークンの定位置、保存したエリアなど）は、Resizer.onZoom を使っていない限りズームを検知しません。ズーム後に確認してください。',
           'ヘックスのページも四角マスのページと同じようにズームしますが、トークンがヘックス内に収まっているか確認してください。',
           'ズーム直後に描画の位置がずれて見える場合は、ページを再読み込みしてください。Roll20 は再描画が遅れることがあります。',
-          'キャリブレーションには、マップがページに対してまっすぐである必要があります。先に 0°, 90°, 180°, 270° のいずれかに回転してください。',
+          'キャリブレーションするには、マップが傾いていない必要があります。先に 0°、90°、180°、270° のいずれかに回転してください。',
         ],
       },
       languages: {
         heading: '言語',
         body: '言語は、設定カード、set language <code>、または Mod の設定で選べます。',
         colLanguage: '言語',
-        colNative: '現地語での名前',
+        colNative: 'その言語での名前',
         colCode: 'コード',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -6343,12 +6235,19 @@ const ResizerMod = (() => {
   };
 
   var localeKo = {
+    names: {
+      help: '도움말',
+      deck: '명령 덱',
+    },
     titles: {
-      ready: 'Resizer가 준비되었습니다.',
       history: 'Resizer 기록',
       pages: 'Resizer 페이지',
       settings: 'Resizer 설정',
       help: 'Resizer 도움말',
+    },
+    ready: {
+      body: 'Resizer {version} 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     menu: {
       selected: '선택됨',
@@ -6416,6 +6315,7 @@ const ResizerMod = (() => {
       help: '도움말',
       resetSettings: '설정 초기화',
       rebuild: '핸드아웃 다시 만들기',
+      hideReady: '불러올 때 숨기기',
     },
     queries: {
       width: '너비',
@@ -6430,6 +6330,7 @@ const ResizerMod = (() => {
       no: '아니요 - 페이지에 맞게 늘리기',
       centre: '가운데로',
       both: '양방향',
+      acrossOnly: '가로만',
       across: '상자의 가로 칸 수',
       down: '세로만',
       downCount: '상자의 세로 칸 수',
@@ -6447,6 +6348,7 @@ const ResizerMod = (() => {
       keepTokenSize: '확대/축소할 때 토큰 크기 유지',
       scaleStrokes: '그림의 선 굵기도 조절',
       deleteCalibrationBox: '보정용 상자 삭제',
+      showReadyMessage: '불러올 때 준비 메시지 표시',
     },
     history: {
       change: '변경',
@@ -6466,7 +6368,6 @@ const ResizerMod = (() => {
       welcome: '무언가를 선택하고 메뉴를 열어 크기를 바꾸거나, 페이지 전체를 확대/축소하세요.',
       upgraded:
         'Resizer 0.0.9에서 업그레이드했습니다. 명령어 {command}와(과) 이전 명령어도 계속 쓸 수 있습니다.',
-      readyHint: '{command}을(를) 입력해 메뉴를 열거나 "Resizer - Command Deck" 핸드아웃을 여세요.',
       zoomed: '{page}을(를) ×{factor} 확대/축소했습니다. 오브젝트 {objects}개도 함께 옮겨졌습니다.',
       zoomedPages:
         '페이지 {count}개를 ×{factor} 확대/축소했습니다({page}). 오브젝트 {objects}개도 함께 옮겨졌습니다.',
@@ -6491,9 +6392,9 @@ const ResizerMod = (() => {
       notStored: '이 변경은 너무 커서 되돌리기 기록에 저장할 수 없었습니다.',
       historyCleared: '변경 {count}개를 기록에서 지웠습니다.',
       historyCleared_one: '변경 1개를 기록에서 지웠습니다.',
-      settingChanged: '{key}은(는) 이제 {value}입니다.',
+      settingChanged: '{key}: 이제 {value}입니다.',
       settingsReset: '설정을 기본값으로 되돌렸습니다. 되돌리기 기록은 그대로 남아 있습니다.',
-      handoutsRebuilt: '도움말과 Command Deck 핸드아웃을 다시 만들었습니다.',
+      handoutsRebuilt: '"도움말"과 "명령 덱" 핸드아웃을 다시 만들었습니다.',
     },
     errors: {
       unexpected: '문제가 발생했습니다: {message}',
@@ -6504,13 +6405,13 @@ const ResizerMod = (() => {
       noGraphics: '선택한 오브젝트는 이 방법으로 바꿀 수 없습니다. 토큰이나 맵을 선택하세요.',
       badSize: '0보다 큰 너비와 높이를 지정하세요. 예: size 140 140 px',
       badCreatureSize:
-        '알 수 없는 크기입니다. tiny, small, medium, large, huge or gargantuan 중 하나를 쓰세요.',
+        '알 수 없는 크기입니다. tiny, small, medium, large, huge, gargantuan 중 하나를 쓰세요.',
       badPageSize: '페이지 너비와 높이를 1~{max} 단위로 지정하세요.',
       badFactor: '확대/축소 배율을 {min}~{max} 사이로 지정하세요.',
       badFactorText:
         '"{text}"을(를) 확대/축소 배율로 읽을 수 없습니다. 2, 0.5, 150%, 1/2 또는 "to 140"을 써 보세요.',
       factorOne: '배율 1로는 아무것도 바뀌지 않습니다.',
-      pageTooBig: '{page}이(가) 1 단위보다 작아지거나 {max} 단위보다 커집니다.',
+      pageTooBig: '페이지 {page}이(가) 1 단위보다 작아지거나 {max} 단위보다 커집니다.',
       noPage: '페이지를 찾을 수 없습니다.',
       noPages: '바꿀 페이지가 없습니다. 페이지 고르기에서 체크하거나 --pages를 지정하세요.',
       unknownPages: '다음 이름의 페이지가 없습니다: {pages}',
@@ -6520,7 +6421,7 @@ const ResizerMod = (() => {
       boxTooSmall: '보정용 상자가 너무 작습니다. 온전한 칸 하나 이상을 덮도록 그리세요.',
       badCount: '상자의 가로(및 세로) 칸 수를 지정하세요. 예: 3 또는 3 2',
       badSquarePx: '맵의 한 칸 크기를 픽셀로 지정하세요(2 이상).',
-      mapRotated: '보정하기 전에 맵을 페이지와 반듯하게(0°, 90°, 180° 또는 270°) 돌려 주세요.',
+      mapRotated: '보정하기 전에 맵의 회전을 0°, 90°, 180° 또는 270°로 맞춰 주세요.',
       nothingToUndo: '되돌릴 것이 없습니다.',
       badSetting: '알 수 없는 설정 "{key}"입니다. 설정: {settings}',
       badValue: '"{value}"은(는) {key}에 쓸 수 있는 값이 아닙니다.',
@@ -6541,12 +6442,12 @@ const ResizerMod = (() => {
       history: '되돌릴 수 있는 변경을 보여 줍니다. clear로 기록을 지웁니다.',
       settings: '설정을 보거나 바꿉니다.',
       reset: '설정을 기본값으로 되돌립니다.',
-      journal: '도움말과 Command Deck 핸드아웃을 다시 만듭니다.',
+      journal: '"도움말"과 "명령 덱" 핸드아웃을 다시 만듭니다.',
       help: '이 목록을 보여 줍니다.',
     },
     deck: {
       menuTitle: '메뉴',
-      menuDesc: '기본 메뉴에는 선택한 것, 페이지, 되돌릴 수 있는 것이 표시됩니다.',
+      menuDesc: '메인 메뉴에는 선택한 것, 현재 페이지, 되돌릴 수 있는 변경이 표시됩니다.',
       selectedTitle: '선택한 토큰과 그래픽',
       selectedDesc: '먼저 선택한 다음 버튼을 누르세요.',
       mapTitle: '맵',
@@ -6555,12 +6456,12 @@ const ResizerMod = (() => {
       pageDesc: '지금 있는 페이지를 위에 있는 모든 것과 함께 확대/축소합니다.',
       historyTitle: '기록',
       historyDesc: '되돌리기는 가장 최근 변경을 취소합니다.',
-      footer: '전체 설명은 {help} 핸드아웃에 있습니다.',
+      footer: '전체 설명은 "{help}" 핸드아웃에 있습니다.',
     },
     handout: {
       versionLabel: '버전',
       subtitle: '토큰, 맵, 페이지 전체의 크기 변경',
-      footer: '모든 동작의 버튼은 {deck} 핸드아웃에 있습니다.',
+      footer: '모든 동작의 버튼은 "{deck}" 핸드아웃에 있습니다.',
       overview: {
         heading: '개요',
         body: 'Resizer는 선택한 토큰과 맵의 크기를 바꾸고, 페이지 크기를 바꾸며, 페이지 전체를 위에 있는 모든 것과 함께 확대/축소합니다. 맵, 토큰, 그림, 텍스트, 벽, 문, 창문이 모두 포함됩니다. Jumpgate와 Legacy 편집기 모두에서 작동하고, 격자 한 칸당 거리를 유지하며, 맵을 격자에 맞춰 정렬하고, 최근 10개의 변경을 되돌릴 수 있습니다.',
@@ -6568,7 +6469,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: '빠른 시작',
         steps: [
-          '"Resizer - Command Deck" 핸드아웃을 열거나 !resizer를 입력해 메뉴를 엽니다.',
+          '"Resizer - 명령 덱" 핸드아웃을 열거나 !resizer를 입력해 메뉴를 엽니다.',
           '토큰 크기를 바꾸려면 토큰을 선택하고 "크기 변경" 또는 "크리처 크기"를 누릅니다.',
           '페이지를 확대/축소하려면 그 페이지로 가서 "페이지 확대/축소"를 누릅니다. 2는 모든 것을 두 배로, 0.5는 절반으로 만듭니다.',
           '맵을 격자에 맞추려면 맵의 칸 몇 개 위에 사각형을 그리고, 그 사각형과 맵을 선택한 다음 "맵 보정"을 누릅니다.',
@@ -6578,7 +6479,7 @@ const ResizerMod = (() => {
       zoom: {
         heading: '페이지 확대/축소',
         intro:
-          '확대/축소는 페이지와 그 위의 모든 것을 왼쪽 위 모서리를 기준으로 크기를 조절합니다. 격자 칸은 커지거나 작아지지만 한 칸이 나타내는 거리는 그대로입니다(5 ft는 5 ft 그대로). 그래서 자, 오라, 토큰의 빛과 시야도 똑같이 측정됩니다.',
+          '확대/축소는 페이지와 그 위의 모든 것을 왼쪽 위 모서리를 기준으로 크기를 조절합니다. 격자 칸은 커지거나 작아지지만 한 칸이 나타내는 거리는 그대로입니다(5 ft는 5 ft 그대로). 그래서 거리 측정, 오라, 토큰의 빛과 시야도 전과 똑같이 작동합니다.',
         points: [
           '토큰, 맵 그래픽, Jumpgate와 Legacy 그림, 텍스트, 다이내믹 라이팅 벽, 문, 창문, 격자 오프셋을 옮기고 크기를 조절합니다.',
           '배율은 2, 0.5, 150%, 1/2 또는 140 px 칸으로 만드는 "to 140"을 쓸 수 있습니다.',
@@ -6605,7 +6506,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: '크리처 크기',
-        intro: '크기는 토큰을 그 페이지의 격자 칸 기준 크리처 크기로 설정합니다.',
+        intro: 'size 명령어는 토큰을 그 페이지의 격자 칸 기준으로 크리처 크기에 맞춥니다.',
         colSize: '크기',
         colCommand: '명령어',
         colCells: '칸',
@@ -6616,7 +6517,7 @@ const ResizerMod = (() => {
         points: [
           '"페이지 고르기"를 누르면 모든 페이지 목록이 열립니다. 원하는 페이지에 체크하고 "체크한 페이지 확대/축소"를 누르세요.',
           '입력할 때: zoom 2 --pages all, --pages picked, --pages current, 또는 쉼표로 구분한 이름과 ID(--pages Town, Docks).',
-          '되돌리기 한 번으로 묶음 전체가 취소됩니다.',
+          '되돌리기 한 번으로 여러 페이지의 확대/축소 전체가 취소됩니다.',
         ],
       },
       undo: {
@@ -6624,7 +6525,7 @@ const ResizerMod = (() => {
         points: [
           '모든 변경(크기 변경, 페이지 맞추기, 가운데로, 보정, 페이지 크기, 확대/축소)은 되돌릴 수 있습니다.',
           '최근 10개의 변경은 게임과 함께 저장되므로 Mod 샌드박스를 다시 시작해도 남아 있습니다.',
-          '변경 뒤에 삭제된 오브젝트는 알려 주고 건너뜁니다.',
+          '변경 뒤에 삭제된 오브젝트는 건너뛰고, 그 사실을 알려 줍니다.',
           '아주 큰 변경(오브젝트 수천 개)은 저장하지 못할 수 있습니다. 그럴 때는 Resizer가 알려 줍니다.',
         ],
       },
@@ -6645,6 +6546,8 @@ const ResizerMod = (() => {
           keepTokenSize: '확대/축소할 때 토큰을 옮기지만 크기는 유지합니다.',
           scaleStrokes: '확대/축소할 때 그림의 선 굵기도 조절합니다(벽 굵기는 그대로).',
           deleteCalibrationBox: '보정할 때 측정에 쓴 상자를 삭제합니다.',
+          showReadyMessage:
+            'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
         },
       },
       api: {
@@ -6677,15 +6580,16 @@ const ResizerMod = (() => {
           '페이지 위의 위치를 기억하는 다른 Mod(순찰 경로, 토큰 원위치, 저장된 영역 등)는 Resizer.onZoom을 쓰지 않으면 확대/축소를 알지 못합니다. 확대/축소한 뒤 확인하세요.',
           '육각형 페이지도 사각형 페이지처럼 확대/축소되지만, 토큰이 육각형 칸 안에 제대로 있는지 확인하세요.',
           '확대/축소 직후 그림이 제자리에 있지 않아 보이면 페이지를 새로 고치세요. Roll20이 늦게 다시 그릴 때가 있습니다.',
-          '보정하려면 맵이 페이지와 반듯해야 합니다. 먼저 0°, 90°, 180° 또는 270°로 돌려 주세요.',
+          '보정하려면 맵이 기울어져 있지 않아야 합니다. 먼저 0°, 90°, 180° 또는 270°로 돌려 주세요.',
         ],
       },
       languages: {
         heading: '언어',
         body: '설정 카드, set language <code> 또는 Mod 설정에서 언어를 고르세요.',
         colLanguage: '언어',
-        colNative: '현지어 이름',
+        colNative: '해당 언어로 된 이름',
         colCode: '코드',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '만든 사람',
@@ -6699,12 +6603,19 @@ const ResizerMod = (() => {
   };
 
   var localePl = {
+    names: {
+      help: 'Pomoc',
+      deck: 'Panel poleceń',
+    },
     titles: {
-      ready: 'Resizer jest gotowy.',
       history: 'Resizer – historia',
       pages: 'Resizer – strony',
       settings: 'Resizer – ustawienia',
       help: 'Resizer – pomoc',
+    },
+    ready: {
+      body: 'Resizer {version} jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     menu: {
       selected: 'Zaznaczone',
@@ -6721,8 +6632,8 @@ const ResizerMod = (() => {
       historyHint: 'Cofnij najpierw wycofuje najnowszą zmianę.',
       minutesAgo: '{minutes} min temu',
       pickerHint: 'Zaznacz strony do wspólnego skalowania i naciśnij Skaluj zaznaczone strony.',
-      on: 'Wł.',
-      off: 'Wył.',
+      on: 'Włączone',
+      off: 'Wyłączone',
       handouts: 'Pełna pomoc w materiałach:',
     },
     kinds: {
@@ -6744,7 +6655,7 @@ const ResizerMod = (() => {
     units: {
       px: 'px',
       cells: 'pól',
-      units: 'jedn. strony',
+      units: 'jednostek strony',
     },
     buttons: {
       menu: 'Menu',
@@ -6772,7 +6683,8 @@ const ResizerMod = (() => {
       settings: 'Ustawienia',
       help: 'Pomoc',
       resetSettings: 'Przywróć ustawienia',
-      rebuild: 'Odbuduj materiały',
+      rebuild: 'Odtwórz materiały',
+      hideReady: 'Ukryj przy wczytaniu',
     },
     queries: {
       width: 'Szerokość',
@@ -6787,6 +6699,7 @@ const ResizerMod = (() => {
       no: 'Nie - rozciągnij do strony',
       centre: 'Wyśrodkuj',
       both: 'W obu kierunkach',
+      acrossOnly: 'Tylko w poziomie',
       across: 'Pola w poziomie ramki',
       down: 'Tylko w pionie',
       downCount: 'Pola w pionie ramki',
@@ -6804,6 +6717,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Zachowaj rozmiar żetonów przy skalowaniu',
       scaleStrokes: 'Skaluj grubość linii rysunków',
       deleteCalibrationBox: 'Usuń ramkę kalibracji',
+      showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
     },
     history: {
       change: 'Zmiana',
@@ -6823,7 +6737,6 @@ const ResizerMod = (() => {
       welcome: 'Zaznacz coś i otwórz menu, aby zmienić rozmiar, albo przeskaluj całą stronę.',
       upgraded:
         'Zaktualizowano z Resizer 0.0.9. Twoje polecenie {command} i stare polecenia nadal działają.',
-      readyHint: 'Wpisz {command}, aby otworzyć menu, lub otwórz materiał Resizer - Command Deck.',
       zoomed: 'Przeskalowano {page} ×{factor}: przesunięto razem z nią obiektów: {objects}.',
       zoomedPages:
         'Przeskalowano strony ({count}) ×{factor} ({page}): przesunięto razem z nimi obiektów: {objects}.',
@@ -6849,9 +6762,9 @@ const ResizerMod = (() => {
       notStored: 'Ta zmiana była zbyt duża, by zachować ją w historii cofania.',
       historyCleared: 'Zapomniano zmiany: {count}.',
       historyCleared_one: 'Zapomniano 1 zmianę.',
-      settingChanged: '{key} ma teraz wartość {value}.',
+      settingChanged: 'Ustawienie „{key}” ma teraz wartość {value}.',
       settingsReset: 'Przywrócono domyślne ustawienia. Historia cofania została zachowana.',
-      handoutsRebuilt: 'Materiały Help i Command Deck zostały odbudowane.',
+      handoutsRebuilt: 'Materiały „Pomoc” i „Panel poleceń” zostały utworzone na nowo.',
     },
     errors: {
       unexpected: 'Coś poszło nie tak: {message}',
@@ -6886,7 +6799,7 @@ const ResizerMod = (() => {
     help: {
       menu: 'Otwórz menu; gdy obiekty są zaznaczone, pokazuje ich rozmiary.',
       size: 'Zmień rozmiar zaznaczonych grafik (domyślnie w pikselach).',
-      creature: 'Zmień rozmiar zaznaczonych żetonów na rozmiar istoty, w polach siatki.',
+      creature: 'Ustaw zaznaczonym żetonom rozmiar istoty, w polach siatki.',
       fit: 'Dopasuj zaznaczone grafiki do strony; --keep-ratio zachowuje ich kształt.',
       center: 'Wyśrodkuj zaznaczone grafiki lub tekst na stronie.',
       calibrate:
@@ -6899,7 +6812,7 @@ const ResizerMod = (() => {
       history: 'Wyświetl zmiany, które można cofnąć; clear je zapomina.',
       settings: 'Pokaż lub zmień ustawienia.',
       reset: 'Przywróć domyślne ustawienia.',
-      journal: 'Odbuduj materiały Help i Command Deck.',
+      journal: 'Utwórz na nowo materiały „Pomoc” i „Panel poleceń”.',
       help: 'Pokaż tę listę.',
     },
     deck: {
@@ -6913,12 +6826,12 @@ const ResizerMod = (() => {
       pageDesc: 'Skaluj stronę, na której jesteś, razem ze wszystkim, co na niej jest.',
       historyTitle: 'Historia',
       historyDesc: 'Cofnij wycofuje najnowszą zmianę.',
-      footer: 'Pełne instrukcje są w materiale {help}.',
+      footer: 'Pełne instrukcje znajdziesz w materiale „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
       subtitle: 'Zmiana rozmiaru żetonów, map i całych stron',
-      footer: 'Przyciski do każdej czynności są w materiale {deck}.',
+      footer: 'Przyciski do każdej czynności znajdziesz w materiale „{deck}”.',
       overview: {
         heading: 'Przegląd',
         body: 'Resizer zmienia rozmiar zaznaczonych żetonów i map, zmienia rozmiar stron i skaluje całą stronę ze wszystkim, co na niej jest: mapą, żetonami, rysunkami, tekstem, ścianami, drzwiami i oknami. Działa w edytorach Jumpgate i Legacy, zachowuje odległość na pole siatki, wyrównuje mapy z siatką i potrafi cofnąć swoich ostatnich 10 zmian.',
@@ -6926,11 +6839,11 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Szybki start',
         steps: [
-          'Otwórz materiał Resizer - Command Deck lub wpisz !resizer, aby otworzyć menu.',
+          'Otwórz materiał „Resizer - Panel poleceń” lub wpisz !resizer, aby otworzyć menu.',
           'Aby zmienić rozmiar żetonów, zaznacz je i naciśnij Zmień rozmiar lub Rozmiar istoty.',
           'Aby przeskalować stronę, przejdź na nią i naciśnij Skaluj stronę; 2 podwaja wszystko, 0.5 zmniejsza o połowę.',
           'Aby dopasować mapę do siatki, narysuj prostokąt na kilku polach mapy, zaznacz go razem z mapą i naciśnij Kalibruj mapę.',
-          'Zmiana zdania? Naciśnij Cofnij.',
+          'Zmieniłeś zdanie? Naciśnij Cofnij.',
         ],
       },
       zoom: {
@@ -6963,7 +6876,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'Rozmiary istot',
-        intro: 'Rozmiar ustawia żetony na rozmiar istoty w polach siatki ich strony.',
+        intro: 'Polecenie size ustawia żetonom rozmiar istoty w polach siatki ich strony.',
         colSize: 'Rozmiar',
         colCommand: 'Polecenie',
         colCells: 'Pola',
@@ -6973,7 +6886,7 @@ const ResizerMod = (() => {
         heading: 'Kilka stron naraz',
         points: [
           'Wybierz strony otwiera listę wszystkich stron; zaznacz te, które chcesz, i naciśnij Skaluj zaznaczone strony.',
-          'Wpisując: zoom 2 --pages all, --pages picked, --pages current albo nazwy i ID rozdzielone przecinkami (--pages Town, Docks).',
+          'Poleceniem: zoom 2 --pages all, --pages picked, --pages current albo nazwy i ID rozdzielone przecinkami (--pages Town, Docks).',
           'Jedno cofnięcie wycofuje całą partię.',
         ],
       },
@@ -7003,6 +6916,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Skalowanie przesuwa żetony, ale zachowuje ich rozmiar.',
           scaleStrokes: 'Skalowanie zmienia grubość linii rysunków (ściany zachowują swoją).',
           deleteCalibrationBox: 'Kalibracja usuwa zmierzoną ramkę.',
+          showReadyMessage:
+            'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
         },
       },
       api: {
@@ -7044,6 +6959,7 @@ const ResizerMod = (() => {
         colLanguage: 'Język',
         colNative: 'Nazwa rodzima',
         colCode: 'Kod',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Autorzy',
@@ -7057,12 +6973,19 @@ const ResizerMod = (() => {
   };
 
   var localePtPT = {
+    names: {
+      help: 'Ajuda',
+      deck: 'Painel de comandos',
+    },
     titles: {
-      ready: 'O Resizer está pronto.',
       history: 'Histórico do Resizer',
       pages: 'Páginas do Resizer',
       settings: 'Definições do Resizer',
       help: 'Ajuda do Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
     },
     menu: {
       selected: 'Selecionado',
@@ -7078,7 +7001,7 @@ const ResizerMod = (() => {
       historyEmpty: 'Ainda não há nada para anular.',
       historyHint: 'Anular desfaz primeiro a alteração mais recente.',
       minutesAgo: 'há {minutes} min',
-      pickerHint: 'Assinale as páginas a ampliar em conjunto e prima Zoom às assinaladas.',
+      pickerHint: 'Marque as páginas a ampliar em conjunto e prima Zoom às marcadas.',
       on: 'Ligado',
       off: 'Desligado',
       handouts: 'Ajuda completa nos folhetos:',
@@ -7120,9 +7043,9 @@ const ResizerMod = (() => {
       resizePage: 'Redimensionar página',
       pageSize: 'Tamanho da página',
       pages: 'Escolher páginas',
-      zoomPicked: 'Zoom às assinaladas ({count})',
-      pickAll: 'Assinalar todas',
-      pickNone: 'Desassinalar todas',
+      zoomPicked: 'Zoom às marcadas ({count})',
+      pickAll: 'Marcar todas',
+      pickNone: 'Desmarcar todas',
       undo: 'Anular',
       undoWhat: 'Anular: {what}',
       history: 'Histórico',
@@ -7131,6 +7054,7 @@ const ResizerMod = (() => {
       help: 'Ajuda',
       resetSettings: 'Repor definições',
       rebuild: 'Recriar folhetos',
+      hideReady: 'Ocultar ao carregar',
     },
     queries: {
       width: 'Largura',
@@ -7145,6 +7069,7 @@ const ResizerMod = (() => {
       no: 'Não - esticar até à página',
       centre: 'Centrar',
       both: 'Nos dois sentidos',
+      acrossOnly: 'Só na horizontal',
       across: 'Quadrados na largura da caixa',
       down: 'Só na vertical',
       downCount: 'Quadrados na altura da caixa',
@@ -7162,6 +7087,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Manter o tamanho dos tokens ao fazer zoom',
       scaleStrokes: 'Escalar a espessura das linhas dos desenhos',
       deleteCalibrationBox: 'Eliminar a caixa de calibração',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     history: {
       change: 'Alteração',
@@ -7182,7 +7108,6 @@ const ResizerMod = (() => {
         'Selecione algo e abra o menu para o redimensionar, ou faça zoom a uma página inteira.',
       upgraded:
         'Atualizado a partir do Resizer 0.0.9. O seu comando {command} e os comandos antigos continuam a funcionar.',
-      readyHint: 'Escreva {command} para abrir o menu, ou abra o folheto Resizer - Command Deck.',
       zoomed: 'Zoom a {page} ×{factor}: {objects} objetos foram movidos com ela.',
       zoomedPages:
         'Zoom a {count} páginas ×{factor} ({page}): {objects} objetos foram movidos com elas.',
@@ -7199,7 +7124,7 @@ const ResizerMod = (() => {
       centred_one: '1 objeto centrado na página.',
       calibrated:
         'Calibrado: o mapa tinha quadrados de {square} px; está agora escalado ×{scale} para células de {cell} px e alinhado com a grelha.',
-      calibratedPage: 'A página tem agora {width} × {height} unidades para caber o mapa.',
+      calibratedPage: 'A página tem agora {width} × {height} unidades para o mapa caber.',
       boxRemoved: 'A caixa de calibração foi eliminada (Anular repõe-na).',
       undone: 'Anulado: {what}.',
       undoMissing: '{count} objetos foram entretanto eliminados e não puderam ser repostos.',
@@ -7207,9 +7132,9 @@ const ResizerMod = (() => {
       notStored: 'Esta alteração era demasiado grande para guardar no histórico.',
       historyCleared: '{count} alterações esquecidas.',
       historyCleared_one: '1 alteração esquecida.',
-      settingChanged: '{key} é agora {value}.',
+      settingChanged: '"{key}" passou a {value}.',
       settingsReset: 'As definições voltaram aos valores predefinidos. O histórico foi mantido.',
-      handoutsRebuilt: 'Os folhetos Help e Command Deck foram recriados.',
+      handoutsRebuilt: 'Os folhetos Ajuda e Painel de comandos foram recriados.',
     },
     errors: {
       unexpected: 'Ocorreu um erro: {message}',
@@ -7228,7 +7153,7 @@ const ResizerMod = (() => {
       pageTooBig: '{page} ficaria com menos de 1 unidade ou mais de {max} unidades.',
       noPage: 'Não foi possível encontrar a página.',
       noPages:
-        'Não há páginas para alterar. Assinale algumas no seletor de páginas, ou indique --pages.',
+        'Não há páginas para alterar. Marque algumas no seletor de páginas, ou indique --pages.',
       unknownPages: 'Nenhuma página com o nome: {pages}',
       noMap: 'Selecione também o gráfico do mapa.',
       noBox:
@@ -7256,12 +7181,12 @@ const ResizerMod = (() => {
       calibrateCell: 'Escala o mapa selecionado a partir do tamanho do quadrado em píxeis.',
       page: 'Mostra o tamanho da página, ou redimensiona a página (não o que está nela).',
       zoom: 'Faz zoom às páginas com tudo o que contêm; a distância por célula mantém-se.',
-      pages: 'Abre o seletor de páginas, ou assinala páginas, para fazer zoom a várias de uma vez.',
+      pages: 'Abre o seletor de páginas, ou marca páginas, para fazer zoom a várias de uma vez.',
       undo: 'Anula a alteração mais recente (as últimas 10 ficam guardadas).',
       history: 'Lista as alterações que pode anular; clear esquece-as.',
       settings: 'Mostra ou altera as definições.',
       reset: 'Repõe as definições predefinidas.',
-      journal: 'Recria os folhetos Help e Command Deck.',
+      journal: 'Recria os folhetos Ajuda e Painel de comandos.',
       help: 'Mostra esta lista.',
     },
     deck: {
@@ -7288,7 +7213,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Abra o folheto Resizer - Command Deck, ou escreva !resizer para abrir o menu.',
+          'Abra o folheto "Resizer - Painel de comandos" ou escreva !resizer para abrir o menu.',
           'Para redimensionar tokens, selecione-os e prima Redimensionar ou Tamanho de criatura.',
           'Para fazer zoom a uma página, vá até ela e prima Zoom à página; 2 duplica tudo, 0.5 reduz para metade.',
           'Para ajustar um mapa à grelha, desenhe um retângulo sobre alguns quadrados do mapa, selecione-o com o mapa e prima Calibrar mapa.',
@@ -7298,7 +7223,7 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Zoom às páginas',
         intro:
-          'O zoom escala uma página e tudo o que contém a partir do canto superior esquerdo. As células da grelha ficam maiores ou mais pequenas, mas cada célula continua a valer a mesma distância (5 ft continuam 5 ft), por isso réguas, auras, luzes e visão dos tokens medem o mesmo.',
+          'O zoom escala uma página e tudo o que contém a partir do canto superior esquerdo. As células da grelha ficam maiores ou mais pequenas, mas cada célula continua a valer a mesma distância (5 ft continuam 5 ft), por isso a régua, as auras, a luz e a visão dos tokens continuam a medir o mesmo.',
         points: [
           'Move e escala tokens, gráficos de mapa, desenhos do Jumpgate e do Legacy, textos, paredes de iluminação dinâmica, portas e janelas, e o desvio da grelha.',
           'Os fatores podem ser 2, 0.5, 150%, 1/2, ou "to 140" para células de 140 px.',
@@ -7326,7 +7251,7 @@ const ResizerMod = (() => {
       sizes: {
         heading: 'Tamanhos de criatura',
         intro:
-          'O comando size define tokens com um tamanho de criatura em células da grelha da página.',
+          'Tamanho de criatura muda os tokens para um tamanho de criatura, em células da grelha da respetiva página.',
         colSize: 'Tamanho',
         colCommand: 'Comando',
         colCells: 'Células',
@@ -7335,9 +7260,9 @@ const ResizerMod = (() => {
       pages: {
         heading: 'Várias páginas de uma vez',
         points: [
-          'Escolher páginas abre uma lista com todas as páginas; assinale as que quiser e prima Zoom às assinaladas.',
-          'Por escrito: zoom 2 --pages all, --pages picked, --pages current, ou nomes e IDs separados por vírgulas (--pages Town, Docks).',
-          'Uma única anulação desfaz o lote inteiro.',
+          'Escolher páginas abre uma lista com todas as páginas; marque as que quiser e prima Zoom às marcadas.',
+          'Por comando: zoom 2 --pages all, --pages picked, --pages current, ou nomes e IDs separados por vírgulas (--pages Town, Docks).',
+          'Um único Anular desfaz o lote inteiro.',
         ],
       },
       undo: {
@@ -7367,6 +7292,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a sua).',
           deleteCalibrationBox: 'Calibrar elimina a caixa que mediu.',
+          showReadyMessage:
+            'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         },
       },
       api: {
@@ -7386,7 +7313,7 @@ const ResizerMod = (() => {
       upgrading: {
         heading: 'Atualizar a partir da 0.0.9',
         points: [
-          'Substitua o script antigo por este; o seu comando com outro nome é mantido.',
+          'Substitua o script antigo por este; o comando a que mudou o nome mantém-se.',
           'Os comandos antigos continuam a funcionar e fazem o mesmo que os novos abaixo.',
           'scale já não altera a distância por célula (uma célula de 5 ft continua a ter 5 ft).',
         ],
@@ -7397,17 +7324,18 @@ const ResizerMod = (() => {
         heading: 'Resolução de problemas',
         points: [
           'Outros Mods que memorizam posições numa página (rotas de patrulha, posições de tokens, áreas guardadas) não são avisados de um zoom, a não ser que usem Resizer.onZoom; verifique-os depois do zoom.',
-          'As páginas hexagonais fazem zoom como as quadradas, mas verifique se os tokens continuam nos seus hexágonos.',
+          'As páginas com grelha hexagonal fazem zoom como as quadradas, mas verifique se os tokens continuam nos seus hexágonos.',
           'Se um desenho parecer fora do sítio logo após um zoom, recarregue a página: por vezes o Roll20 redesenha com atraso.',
           'Calibrar exige o mapa alinhado com a página; rode-o primeiro para 0°, 90°, 180° ou 270°.',
         ],
       },
       languages: {
         heading: 'Idiomas',
-        body: 'Escolha um idioma no cartão de Definições, com set language <code>, ou nas definições do Mod.',
+        body: 'Escolha um idioma no cartão de Definições, com set language <code>, ou nas definições do Mod no Roll20.',
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -7421,12 +7349,19 @@ const ResizerMod = (() => {
   };
 
   var localePtBR = {
+    names: {
+      help: 'Ajuda',
+      deck: 'Painel de comandos',
+    },
     titles: {
-      ready: 'O Resizer está pronto.',
       history: 'Histórico do Resizer',
       pages: 'Páginas do Resizer',
       settings: 'Configurações do Resizer',
       help: 'Ajuda do Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
     },
     menu: {
       selected: 'Selecionado',
@@ -7495,6 +7430,7 @@ const ResizerMod = (() => {
       help: 'Ajuda',
       resetSettings: 'Redefinir configurações',
       rebuild: 'Recriar folhetos',
+      hideReady: 'Ocultar ao carregar',
     },
     queries: {
       width: 'Largura',
@@ -7509,6 +7445,7 @@ const ResizerMod = (() => {
       no: 'Não - esticar até a página',
       centre: 'Centralizar',
       both: 'Nos dois sentidos',
+      acrossOnly: 'Só na horizontal',
       across: 'Quadrados na largura da caixa',
       down: 'Só na vertical',
       downCount: 'Quadrados na altura da caixa',
@@ -7526,6 +7463,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Manter o tamanho dos tokens ao dar zoom',
       scaleStrokes: 'Escalar a espessura das linhas dos desenhos',
       deleteCalibrationBox: 'Apagar a caixa de calibração',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     history: {
       change: 'Alteração',
@@ -7545,7 +7483,6 @@ const ResizerMod = (() => {
       welcome: 'Selecione algo e abra o menu para redimensionar, ou dê zoom numa página inteira.',
       upgraded:
         'Atualizado do Resizer 0.0.9. Seu comando {command} e os comandos antigos continuam funcionando.',
-      readyHint: 'Digite {command} para abrir o menu, ou abra o folheto Resizer - Command Deck.',
       zoomed: 'Zoom em {page} ×{factor}: {objects} objetos foram movidos junto.',
       zoomedPages:
         'Zoom em {count} páginas ×{factor} ({page}): {objects} objetos foram movidos junto.',
@@ -7562,7 +7499,7 @@ const ResizerMod = (() => {
       centred_one: '1 objeto centralizado na página.',
       calibrated:
         'Calibrado: o mapa tinha quadrados de {square} px; agora está escalado ×{scale} para células de {cell} px e alinhado com a grade.',
-      calibratedPage: 'A página agora tem {width} × {height} unidades para caber o mapa.',
+      calibratedPage: 'A página agora tem {width} × {height} unidades para o mapa caber.',
       boxRemoved: 'A caixa de calibração foi apagada (Desfazer a traz de volta).',
       undone: 'Desfeito: {what}.',
       undoMissing: '{count} objetos foram apagados depois disso e não puderam ser restaurados.',
@@ -7570,9 +7507,9 @@ const ResizerMod = (() => {
       notStored: 'Esta alteração era grande demais para guardar no histórico.',
       historyCleared: '{count} alterações esquecidas.',
       historyCleared_one: '1 alteração esquecida.',
-      settingChanged: '{key} agora é {value}.',
+      settingChanged: '"{key}" passou para {value}.',
       settingsReset: 'As configurações voltaram ao padrão. O histórico de desfazer foi mantido.',
-      handoutsRebuilt: 'Os folhetos Help e Command Deck foram recriados.',
+      handoutsRebuilt: 'Os folhetos Ajuda e Painel de comandos foram recriados.',
     },
     errors: {
       unexpected: 'Algo deu errado: {message}',
@@ -7623,7 +7560,7 @@ const ResizerMod = (() => {
       history: 'Lista as alterações que podem ser desfeitas; clear as esquece.',
       settings: 'Mostra ou altera as configurações.',
       reset: 'Volta as configurações ao padrão.',
-      journal: 'Recria os folhetos Help e Command Deck.',
+      journal: 'Recria os folhetos Ajuda e Painel de comandos.',
       help: 'Mostra esta lista.',
     },
     deck: {
@@ -7650,7 +7587,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Abra o folheto Resizer - Command Deck, ou digite !resizer para abrir o menu.',
+          'Abra o folheto "Resizer - Painel de comandos" ou digite !resizer para abrir o menu.',
           'Para redimensionar tokens, selecione-os e clique em Redimensionar ou Tamanho de criatura.',
           'Para dar zoom numa página, vá até ela e clique em Zoom na página; 2 dobra tudo, 0.5 reduz pela metade.',
           'Para ajustar um mapa à grade, desenhe um retângulo sobre alguns quadrados do mapa, selecione-o junto com o mapa e clique em Calibrar mapa.',
@@ -7660,7 +7597,7 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Zoom em páginas',
         intro:
-          'O zoom escala uma página e tudo o que há nela a partir do canto superior esquerdo. As células da grade ficam maiores ou menores, mas cada célula continua valendo a mesma distância (5 ft continua 5 ft), então réguas, auras, luzes e visão dos tokens medem o mesmo.',
+          'O zoom escala uma página e tudo o que há nela a partir do canto superior esquerdo. As células da grade ficam maiores ou menores, mas cada célula continua valendo a mesma distância (5 ft continua 5 ft), então a régua, as auras, a luz e a visão dos tokens continuam medindo igual.',
         points: [
           'Move e escala tokens, gráficos de mapa, desenhos do Jumpgate e do Legacy, textos, paredes de iluminação dinâmica, portas e janelas, e o deslocamento da grade.',
           'Os fatores podem ser 2, 0.5, 150%, 1/2, ou "to 140" para células de 140 px.',
@@ -7680,7 +7617,7 @@ const ResizerMod = (() => {
           'O mapa é escalado e movido para que esses quadrados batam exatamente com a grade da página; a caixa é apagada.',
         ],
         points: [
-          'Calibrar e ajustar página também move o mapa para o canto da página e redimensiona a página para caber o mapa.',
+          'Calibrar e ajustar página também move o mapa para o canto da página e redimensiona a página para o mapa caber.',
           'Calibrar por pixels dispensa a caixa: informe o tamanho do quadrado do mapa em pixels, como está desenhado agora.',
           'Uma caixa maior (mais quadrados) dá um ajuste mais exato.',
         ],
@@ -7688,7 +7625,7 @@ const ResizerMod = (() => {
       sizes: {
         heading: 'Tamanhos de criatura',
         intro:
-          'O comando size define tokens com um tamanho de criatura em células da grade da página.',
+          'Tamanho de criatura muda os tokens para um tamanho de criatura, em células da grade da página deles.',
         colSize: 'Tamanho',
         colCommand: 'Comando',
         colCells: 'Células',
@@ -7698,8 +7635,8 @@ const ResizerMod = (() => {
         heading: 'Várias páginas de uma vez',
         points: [
           'Escolher páginas abre uma lista com todas as páginas; marque as que quiser e clique em Zoom nas marcadas.',
-          'Digitado: zoom 2 --pages all, --pages picked, --pages current, ou nomes e IDs separados por vírgulas (--pages Town, Docks).',
-          'Um único desfazer reverte o lote inteiro.',
+          'Por comando: zoom 2 --pages all, --pages picked, --pages current, ou nomes e IDs separados por vírgulas (--pages Town, Docks).',
+          'Um único Desfazer reverte o lote inteiro.',
         ],
       },
       undo: {
@@ -7729,6 +7666,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a delas).',
           deleteCalibrationBox: 'Calibrar apaga a caixa que mediu.',
+          showReadyMessage:
+            'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
         },
       },
       api: {
@@ -7759,17 +7698,18 @@ const ResizerMod = (() => {
         heading: 'Solução de problemas',
         points: [
           'Outros Mods que guardam posições numa página (rotas de patrulha, posições de tokens, áreas salvas) não ficam sabendo do zoom, a menos que usem Resizer.onZoom; confira-os após o zoom.',
-          'Páginas hexagonais recebem zoom como as quadradas, mas confira se os tokens continuam dentro dos hexágonos.',
+          'Páginas com grade hexagonal recebem zoom como as quadradas, mas confira se os tokens continuam dentro dos hexágonos.',
           'Se um desenho parecer fora do lugar logo após um zoom, recarregue a página: às vezes o Roll20 redesenha com atraso.',
           'Calibrar exige o mapa alinhado à página; gire-o para 0°, 90°, 180° ou 270° antes.',
         ],
       },
       languages: {
         heading: 'Idiomas',
-        body: 'Escolha um idioma no cartão de Configurações, com set language <code>, ou nas configurações do Mod.',
+        body: 'Escolha um idioma no cartão de Configurações, com set language <code>, ou nas configurações do Mod no Roll20.',
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -7783,16 +7723,23 @@ const ResizerMod = (() => {
   };
 
   var localeRu = {
+    names: {
+      help: 'Справка',
+      deck: 'Панель команд',
+    },
     titles: {
-      ready: 'Resizer готов.',
       history: 'Resizer: история',
       pages: 'Resizer: страницы',
       settings: 'Resizer: настройки',
       help: 'Resizer: справка',
     },
+    ready: {
+      body: 'Resizer {version} готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
     menu: {
       selected: 'Выбрано',
-      nothingSelected: 'Ничего не выбрано. Сначала выберите жетоны, карту или рисунки.',
+      nothingSelected: 'Ничего не выбрано. Сначала выберите токены, карту или рисунки.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} клеток)',
       andMore: '…и ещё {count}.',
       map: 'Карта',
@@ -7802,13 +7749,13 @@ const ResizerMod = (() => {
       pageSize: '{across} × {down} клеток, {cell} px на клетку, {scale} {units} на клетку',
       pageCells: '{across} × {down} клеток',
       historyEmpty: 'Пока нечего отменять.',
-      historyHint: 'Отмена сначала возвращает самое последнее изменение.',
+      historyHint: 'Отмена откатывает сначала самое последнее изменение.',
       minutesAgo: '{minutes} мин назад',
       pickerHint:
-        'Отметьте страницы для общего масштабирования и нажмите «Масштабировать отмеченные».',
-      on: 'Вкл.',
-      off: 'Выкл.',
-      handouts: 'Полная справка в раздатках:',
+        'Отметьте страницы, которые нужно масштабировать вместе, и нажмите «Масштаб отмеченных».',
+      on: 'Вкл',
+      off: 'Выкл',
+      handouts: 'Полная справка в раздаточных материалах:',
     },
     kinds: {
       graphic: 'Изображение',
@@ -7838,16 +7785,16 @@ const ResizerMod = (() => {
       fit: 'Вписать в страницу',
       centre: 'По центру',
       sizes: 'Показать размеры',
-      calibrate: 'Откалибровать карту',
-      calibrateFit: 'Откалибровать и подогнать страницу',
+      calibrate: 'Калибровка карты',
+      calibrateFit: 'Калибровка и подгонка страницы',
       calibratePx: 'Калибровка по пикселям',
-      zoom: 'Масштабировать страницу',
+      zoom: 'Масштаб страницы',
       zoomIn: 'Масштаб ×2',
       zoomOut: 'Масштаб ×½',
       resizePage: 'Изменить размер страницы',
       pageSize: 'Размер страницы',
       pages: 'Выбрать страницы',
-      zoomPicked: 'Масштабировать отмеченные ({count})',
+      zoomPicked: 'Масштаб отмеченных ({count})',
       pickAll: 'Отметить все',
       pickNone: 'Снять все',
       undo: 'Отменить',
@@ -7857,7 +7804,8 @@ const ResizerMod = (() => {
       settings: 'Настройки',
       help: 'Справка',
       resetSettings: 'Сбросить настройки',
-      rebuild: 'Пересоздать раздатки',
+      rebuild: 'Пересоздать раздаточные материалы',
+      hideReady: 'Скрыть при загрузке',
     },
     queries: {
       width: 'Ширина',
@@ -7872,12 +7820,13 @@ const ResizerMod = (() => {
       no: 'Нет - растянуть по странице',
       centre: 'Центрировать',
       both: 'По обеим осям',
+      acrossOnly: 'Только по горизонтали',
       across: 'Клеток по ширине рамки',
       down: 'Только по вертикали',
       downCount: 'Клеток по высоте рамки',
       squarePx: 'Пикселей на клетку карты сейчас',
       factor: 'Коэффициент масштаба (2 = вдвое больше; 0.5 = вдвое меньше)',
-      tokens: 'Жетоны',
+      tokens: 'Токены',
       tokensScale: 'Масштабировать вместе со страницей',
       tokensKeep: 'Сохранить их размер',
       language: 'Язык',
@@ -7886,21 +7835,22 @@ const ResizerMod = (() => {
     settings: {
       language: 'Язык',
       command: 'Команда',
-      keepTokenSize: 'Сохранять размер жетонов при масштабировании',
+      keepTokenSize: 'Сохранять размер токенов при масштабировании',
       scaleStrokes: 'Масштабировать толщину линий рисунков',
       deleteCalibrationBox: 'Удалять рамку калибровки',
+      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
     },
     history: {
       change: 'Изменение',
-      zoom: 'Масштаб ×{factor} на {page}',
-      zoomPages: 'Масштаб ×{factor} на {count} страницах',
-      size: 'Размер {count} изображений',
-      size_one: 'Размер 1 изображения',
+      zoom: 'Масштаб ×{factor}: {page}',
+      zoomPages: 'Масштаб ×{factor}: страниц — {count}',
+      size: 'Изменение размера изображений: {count}',
+      size_one: 'Изменение размера 1 изображения',
       page: 'Страница {page}: {width} × {height} единиц',
-      fit: 'Вписать {count} изображений в страницу',
-      fit_one: 'Вписать 1 изображение в страницу',
-      centre: 'Центрировать {count} объектов',
-      centre_one: 'Центрировать 1 объект',
+      fit: 'Вписывание в страницу изображений: {count}',
+      fit_one: 'Вписывание 1 изображения в страницу',
+      centre: 'Центрирование объектов: {count}',
+      centre_one: 'Центрирование 1 объекта',
       calibrate: 'Калибровка карты {name}',
       calibrateUnnamed: 'Калибровка карты',
     },
@@ -7909,7 +7859,6 @@ const ResizerMod = (() => {
         'Выберите что-нибудь и откройте меню, чтобы изменить размер, или масштабируйте всю страницу.',
       upgraded:
         'Обновлено с Resizer 0.0.9. Ваша команда {command} и старые команды по-прежнему работают.',
-      readyHint: 'Введите {command} для меню или откройте раздатку Resizer - Command Deck.',
       zoomed:
         'Страница {page} масштабирована ×{factor}; вместе с ней перемещено объектов: {objects}.',
       zoomedPages:
@@ -7920,7 +7869,7 @@ const ResizerMod = (() => {
       resized_one: 'Размер 1 изображения изменён на {width} × {height} {unit}.',
       sized: 'Размер изображений ({count}) изменён на {size}.',
       sized_one: 'Размер 1 изображения изменён на {size}.',
-      pageResized: 'Размер {page} теперь {size}.',
+      pageResized: 'Страница {page} теперь {size}.',
       fitted: 'Вписано в страницу изображений: {count}.',
       fitted_one: '1 изображение вписано в страницу.',
       centred: 'Отцентрировано на странице объектов: {count}.',
@@ -7935,9 +7884,9 @@ const ResizerMod = (() => {
       notStored: 'Это изменение слишком большое для истории отмены.',
       historyCleared: 'Забыто изменений: {count}.',
       historyCleared_one: 'Забыто 1 изменение.',
-      settingChanged: '{key} теперь {value}.',
-      settingsReset: 'Настройки сброшены по умолчанию. История отмены сохранена.',
-      handoutsRebuilt: 'Раздатки справки и Command Deck пересозданы.',
+      settingChanged: '{key}: теперь {value}.',
+      settingsReset: 'Настройки возвращены к значениям по умолчанию. История отмены сохранена.',
+      handoutsRebuilt: 'Раздаточные материалы «Справка» и «Панель команд» пересозданы.',
     },
     errors: {
       unexpected: 'Что-то пошло не так: {message}',
@@ -7945,7 +7894,7 @@ const ResizerMod = (() => {
       noSelection: 'Сначала выберите что-нибудь (или укажите --ids).',
       unknownIds: 'Нет объектов с такими ID: {ids}',
       noGraphics:
-        'Ни один из выбранных объектов нельзя изменить таким образом. Выберите жетоны или карту.',
+        'Ни один из выбранных объектов нельзя изменить таким образом. Выберите токены или карту.',
       badSize: 'Укажите ширину и высоту больше 0, например size 140 140 px.',
       badCreatureSize:
         'Неизвестный размер. Используйте tiny, small, medium, large, huge или gargantuan.',
@@ -7954,9 +7903,9 @@ const ResizerMod = (() => {
       badFactorText:
         'Не удалось распознать «{text}» как коэффициент масштаба. Попробуйте 2, 0.5, 150%, 1/2 или "to 140".',
       factorOne: 'Масштаб 1 ничего не меняет.',
-      pageTooBig: '{page} стала бы меньше 1 единицы или больше {max} единиц.',
+      pageTooBig: 'Страница {page} стала бы меньше 1 единицы или больше {max} единиц.',
       noPage: 'Не удалось найти страницу.',
-      noPages: 'Нет страниц для изменения. Отметьте их в выборе страниц или укажите --pages.',
+      noPages: 'Нет страниц для изменения. Отметьте их в списке страниц или укажите --pages.',
       unknownPages: 'Нет страниц с названием: {pages}',
       noMap: 'Выберите также изображение карты.',
       noBox:
@@ -7966,7 +7915,8 @@ const ResizerMod = (() => {
         'Рамка калибровки слишком мала. Нарисуйте её поверх одной или нескольких целых клеток.',
       badCount: 'Укажите число клеток по ширине (и высоте) рамки, например 3 или 3 2.',
       badSquarePx: 'Укажите размер клетки карты в пикселях, не меньше 2.',
-      mapRotated: 'Перед калибровкой поверните карту ровно к странице (0°, 90°, 180° или 270°).',
+      mapRotated:
+        'Перед калибровкой выровняйте карту по сторонам страницы (поворот 0°, 90°, 180° или 270°).',
       nothingToUndo: 'Нечего отменять.',
       badSetting: 'Неизвестная настройка «{key}». Настройки: {settings}',
       badValue: '«{value}» не подходит для {key}.',
@@ -7974,7 +7924,7 @@ const ResizerMod = (() => {
     help: {
       menu: 'Открыть меню; если выбраны объекты, показывает их размеры.',
       size: 'Изменить размер выбранных изображений (по умолчанию в пикселях).',
-      creature: 'Задать выбранным жетонам размер существа в клетках сетки.',
+      creature: 'Задать выбранным токенам размер существа в клетках сетки.',
       fit: 'Вписать выбранные изображения в страницу; --keep-ratio сохраняет их форму.',
       center: 'Поставить выбранные изображения или текст по центру страницы.',
       calibrate:
@@ -7982,53 +7932,53 @@ const ResizerMod = (() => {
       calibrateCell: 'Масштабировать выбранную карту по размеру её клетки в пикселях.',
       page: 'Показать размер страницы или изменить его (но не то, что на ней).',
       zoom: 'Масштабировать страницы со всем содержимым; расстояние на клетку сохраняется.',
-      pages: 'Открыть выбор страниц или отметить страницы, чтобы масштабировать несколько сразу.',
+      pages: 'Открыть список страниц или отметить страницы, чтобы масштабировать несколько сразу.',
       undo: 'Отменить последнее изменение (хранятся последние 10).',
       history: 'Список изменений, которые можно отменить; clear забывает их.',
       settings: 'Показать или изменить настройки.',
       reset: 'Вернуть настройки по умолчанию.',
-      journal: 'Пересоздать раздатки справки и Command Deck.',
+      journal: 'Пересоздать раздаточные материалы «Справка» и «Панель команд».',
       help: 'Показать этот список.',
     },
     deck: {
       menuTitle: 'Меню',
-      menuDesc: 'Главное меню показывает выделение, страницу и то, что можно отменить.',
-      selectedTitle: 'Выбранные жетоны и изображения',
+      menuDesc: 'Главное меню показывает выбранное, текущую страницу и то, что можно отменить.',
+      selectedTitle: 'Выбранные токены и изображения',
       selectedDesc: 'Сначала выберите, затем нажмите кнопку.',
       mapTitle: 'Карта',
       mapDesc: 'Выберите карту и рамку, нарисованную поверх нескольких её клеток.',
       pageTitle: 'Страница',
       pageDesc: 'Масштабируйте текущую страницу со всем содержимым.',
       historyTitle: 'История',
-      historyDesc: 'Отмена возвращает самое последнее изменение.',
-      footer: 'Полные инструкции в раздатке {help}.',
+      historyDesc: 'Отмена откатывает самое последнее изменение.',
+      footer: 'Полные инструкции — в раздаточном материале «{help}».',
     },
     handout: {
       versionLabel: 'Версия',
-      subtitle: 'Изменение размера жетонов, карт и целых страниц',
-      footer: 'Кнопки для всех действий в раздатке {deck}.',
+      subtitle: 'Изменение размера токенов, карт и целых страниц',
+      footer: 'Кнопки для всех действий — в раздаточном материале «{deck}».',
       overview: {
         heading: 'Обзор',
-        body: 'Resizer меняет размер выбранных жетонов и карт, меняет размер страниц и масштабирует всю страницу со всем содержимым: картой, жетонами, рисунками, текстом, стенами, дверями и окнами. Он работает с редакторами Jumpgate и Legacy, сохраняет расстояние на клетку сетки, выравнивает карты по сетке и может отменить последние 10 изменений.',
+        body: 'Resizer меняет размер выбранных токенов и карт, меняет размер страниц и масштабирует всю страницу со всем содержимым: картой, токенами, рисунками, текстом, стенами, дверями и окнами. Он работает с редакторами Jumpgate и Legacy, сохраняет расстояние на клетку сетки, выравнивает карты по сетке и может отменить последние 10 изменений.',
       },
       quickStart: {
         heading: 'Быстрый старт',
         steps: [
-          'Откройте раздатку Resizer - Command Deck или введите !resizer для меню.',
-          'Чтобы изменить размер жетонов, выберите их и нажмите «Изменить размер» или «Размер существа».',
-          'Чтобы масштабировать страницу, перейдите на неё и нажмите «Масштабировать страницу»; 2 удваивает всё, 0.5 уменьшает вдвое.',
-          'Чтобы подогнать карту к сетке, нарисуйте прямоугольник поверх нескольких клеток карты, выберите его и карту и нажмите «Откалибровать карту».',
+          'Откройте раздаточный материал «Resizer - Панель команд» или введите !resizer, чтобы открыть меню.',
+          'Чтобы изменить размер токенов, выберите их и нажмите «Изменить размер» или «Размер существа».',
+          'Чтобы масштабировать страницу, перейдите на неё и нажмите «Масштаб страницы»: 2 увеличивает всё вдвое, 0.5 вдвое уменьшает.',
+          'Чтобы подогнать карту к сетке, нарисуйте прямоугольник поверх нескольких клеток карты, выделите его вместе с картой и нажмите «Калибровка карты».',
           'Передумали? Нажмите «Отменить».',
         ],
       },
       zoom: {
         heading: 'Масштабирование страниц',
         intro:
-          'Масштабирование увеличивает или уменьшает страницу со всем содержимым относительно её левого верхнего угла. Клетки сетки становятся больше или меньше, но каждая клетка обозначает то же расстояние (5 футов остаются 5 футами), поэтому линейки, ауры, свет жетонов и зрение измеряют так же.',
+          'Масштабирование увеличивает или уменьшает страницу со всем содержимым относительно её левого верхнего угла. Клетки сетки становятся больше или меньше, но каждая клетка обозначает то же расстояние (5 футов остаются 5 футами), поэтому линейка, ауры, свет и обзор токенов работают как прежде.',
         points: [
-          'Перемещает и масштабирует жетоны, изображения карт, рисунки Jumpgate и Legacy, текст, стены динамического освещения, двери и окна, а также смещение сетки.',
+          'Перемещает и масштабирует токены, изображения карт, рисунки Jumpgate и Legacy, текст, стены динамического освещения, двери и окна, а также смещение сетки.',
           'Коэффициент может быть 2, 0.5, 150%, 1/2 или "to 140" для клеток 140 px.',
-          'Сохранение размера жетонов (настройка или --keep-tokens) перемещает жетоны вместе с картой, но не меняет их размер.',
+          'Сохранение размера токенов (настройка или --keep-tokens) перемещает токены вместе с картой, но не меняет их размер.',
           'Толщина линий рисунков масштабируется вместе со страницей, если настройка не выключена; стены сохраняют свою толщину.',
           'Рисунки Legacy перерисовываются в новом размере (Jumpgate не перерисовывает рисунок Legacy, изменённый модом), поэтому получают новые ID.',
         ],
@@ -8040,18 +7990,18 @@ const ResizerMod = (() => {
         steps: [
           'Положите карту на страницу и нарисуйте прямоугольник (любым инструментом рисования) поверх нескольких клеток карты, от линии до линии.',
           'Выберите карту и прямоугольник вместе (Shift-щелчок).',
-          'Нажмите «Откалибровать карту» и укажите, сколько клеток рамка закрывает по ширине и высоте.',
+          'Нажмите «Калибровка карты» и укажите, сколько клеток рамка закрывает по ширине и по высоте.',
           'Карта масштабируется и сдвигается так, чтобы эти клетки точно совпали с сеткой страницы; рамка удаляется.',
         ],
         points: [
-          '«Откалибровать и подогнать страницу» также сдвигает карту в угол страницы и меняет размер страницы под неё.',
+          '«Калибровка и подгонка страницы» вдобавок сдвигает карту в угол страницы и подгоняет размер страницы под карту.',
           '«Калибровка по пикселям» обходится без рамки: укажите размер клетки карты в пикселях в её текущем виде.',
           'Чем больше рамка (больше клеток), тем точнее подгонка.',
         ],
       },
       sizes: {
         heading: 'Размеры существ',
-        intro: 'Команда size задаёт жетонам размер существа в клетках сетки их страницы.',
+        intro: 'Команда size задаёт токенам размер существа в клетках сетки их страницы.',
         colSize: 'Размер',
         colCommand: 'Команда',
         colCells: 'Клетки',
@@ -8060,17 +8010,17 @@ const ResizerMod = (() => {
       pages: {
         heading: 'Несколько страниц сразу',
         points: [
-          '«Выбрать страницы» открывает список всех страниц; отметьте нужные и нажмите «Масштабировать отмеченные».',
+          '«Выбрать страницы» открывает список всех страниц; отметьте нужные и нажмите «Масштаб отмеченных».',
           'Командой: zoom 2 --pages all, --pages picked, --pages current или названия и ID через запятую (--pages Town, Docks).',
-          'Одна отмена возвращает весь пакет.',
+          'Одна отмена откатывает всё масштабирование целиком.',
         ],
       },
       undo: {
         heading: 'Отмена',
         points: [
           'Любое изменение (размер, вписывание, центрирование, калибровка, размер страницы, масштаб) можно отменить.',
-          'Последние 10 изменений хранятся в игре, поэтому переживают перезапуск песочницы модов.',
-          'Объекты, удалённые после изменения, указываются в сообщении и пропускаются.',
+          'Последние 10 изменений хранятся в самой игре, поэтому не теряются при перезапуске песочницы модов.',
+          'Объекты, удалённые после изменения, пропускаются, и Resizer сообщает о них.',
           'Очень большие изменения (тысячи объектов) могут не поместиться в историю; Resizer об этом сообщит.',
         ],
       },
@@ -8086,11 +8036,13 @@ const ResizerMod = (() => {
         colKey: 'Настройка',
         colDesc: 'Что делает',
         rows: {
-          language: 'Язык меню, сообщений и раздаток.',
+          language: 'Язык меню, сообщений и раздаточных материалов.',
           command: 'Дополнительное имя команды (в 0.0.9 её можно было переименовать).',
-          keepTokenSize: 'Масштабирование перемещает жетоны, но сохраняет их размер.',
+          keepTokenSize: 'Масштабирование перемещает токены, но сохраняет их размер.',
           scaleStrokes: 'Масштабирование меняет толщину линий рисунков (стены сохраняют свою).',
           deleteCalibrationBox: 'Калибровка удаляет рамку, по которой проводила измерение.',
+          showReadyMessage:
+            'При каждом запуске песочницы API шепчет мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
         },
       },
       api: {
@@ -8100,7 +8052,7 @@ const ResizerMod = (() => {
         colDesc: 'Что делает',
         rows: {
           zoomPage:
-            'Масштабирует страницу со всем содержимым, с возможностью отмены. options.keepTokens сохраняет размер жетонов.',
+            'Масштабирует страницу со всем содержимым, с возможностью отмены. options.keepTokens сохраняет размер токенов.',
           undo: 'Отменяет последнее изменение.',
           onZoom:
             'Вызывает вашу функцию после каждого масштабирования (и с 1/factor после его отмены), чтобы мод, хранящий позиции на странице, мог их обновить.',
@@ -8120,10 +8072,10 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Решение проблем',
         points: [
-          'Другие моды, запоминающие позиции на странице (маршруты патрулей, места жетонов, сохранённые области), не узнают о масштабировании, если не используют Resizer.onZoom; проверьте их после масштабирования.',
-          'Гексовые страницы масштабируются как квадратные, но проверьте, что жетоны остались в своих гексах.',
+          'Другие моды, запоминающие позиции на странице (маршруты патрулей, места токенов, сохранённые области), не узнают о масштабировании, если не используют Resizer.onZoom; проверьте их после масштабирования.',
+          'Гексовые страницы масштабируются как квадратные, но проверьте, что токены остались в своих гексах.',
           'Если рисунок сразу после масштабирования выглядит не на месте, перезагрузите страницу: Roll20 иногда перерисовывает с опозданием.',
-          'Для калибровки карта должна стоять ровно к странице; сначала поверните её на 0°, 90°, 180° или 270°.',
+          'Для калибровки карта должна быть выровнена по сторонам страницы; сначала поверните её на 0°, 90°, 180° или 270°.',
         ],
       },
       languages: {
@@ -8132,6 +8084,7 @@ const ResizerMod = (() => {
         colLanguage: 'Язык',
         colNative: 'Название на языке',
         colCode: 'Код',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Авторы',
@@ -8145,12 +8098,19 @@ const ResizerMod = (() => {
   };
 
   var localeEs = {
+    names: {
+      help: 'Ayuda',
+      deck: 'Panel de comandos',
+    },
     titles: {
-      ready: 'Resizer está listo.',
       history: 'Historial de Resizer',
       pages: 'Páginas de Resizer',
       settings: 'Ajustes de Resizer',
       help: 'Ayuda de Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
     },
     menu: {
       selected: 'Seleccionado',
@@ -8167,8 +8127,8 @@ const ResizerMod = (() => {
       historyHint: 'Deshacer revierte primero el cambio más reciente.',
       minutesAgo: 'hace {minutes} min',
       pickerHint: 'Marca las páginas que quieres ampliar juntas y pulsa Zoom a las marcadas.',
-      on: 'Sí',
-      off: 'No',
+      on: 'Activado',
+      off: 'Desactivado',
       handouts: 'Ayuda completa en los documentos:',
     },
     kinds: {
@@ -8219,6 +8179,7 @@ const ResizerMod = (() => {
       help: 'Ayuda',
       resetSettings: 'Restablecer ajustes',
       rebuild: 'Regenerar documentos',
+      hideReady: 'Ocultar al cargar',
     },
     queries: {
       width: 'Ancho',
@@ -8233,6 +8194,7 @@ const ResizerMod = (() => {
       no: 'No - estirar a la página',
       centre: 'Centrar',
       both: 'En ambos sentidos',
+      acrossOnly: 'Solo en horizontal',
       across: 'Casillas a lo ancho del recuadro',
       down: 'Solo en vertical',
       downCount: 'Casillas a lo alto del recuadro',
@@ -8250,6 +8212,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Mantener el tamaño de las fichas al hacer zoom',
       scaleStrokes: 'Escalar el grosor de línea de los dibujos',
       deleteCalibrationBox: 'Borrar el recuadro de calibración',
+      showReadyMessage: 'Mostrar el mensaje de listo al cargar',
     },
     history: {
       change: 'Cambio',
@@ -8269,7 +8232,6 @@ const ResizerMod = (() => {
       welcome: 'Selecciona algo y abre el menú para redimensionarlo, o haz zoom a toda una página.',
       upgraded:
         'Actualizado desde Resizer 0.0.9. Tu comando {command} y los comandos antiguos siguen funcionando.',
-      readyHint: 'Escribe {command} para el menú o abre el documento Resizer - Command Deck.',
       zoomed: 'Zoom ×{factor} en {page}: {objects} objetos se movieron con ella.',
       zoomedPages:
         'Zoom ×{factor} en {count} páginas ({page}): {objects} objetos se movieron con ellas.',
@@ -8294,10 +8256,10 @@ const ResizerMod = (() => {
       notStored: 'Este cambio era demasiado grande para guardarlo en el historial de deshacer.',
       historyCleared: 'Se olvidaron {count} cambios.',
       historyCleared_one: 'Se olvidó 1 cambio.',
-      settingChanged: '{key} ahora es {value}.',
+      settingChanged: '«{key}» pasa a {value}.',
       settingsReset:
         'Los ajustes vuelven a sus valores por defecto. El historial de deshacer se ha conservado.',
-      handoutsRebuilt: 'Se regeneraron los documentos Help y Command Deck.',
+      handoutsRebuilt: 'Se regeneraron los documentos Ayuda y Panel de comandos.',
     },
     errors: {
       unexpected: 'Algo salió mal: {message}',
@@ -8348,7 +8310,7 @@ const ResizerMod = (() => {
       history: 'Lista los cambios que se pueden deshacer; clear los olvida.',
       settings: 'Muestra o cambia los ajustes.',
       reset: 'Devuelve los ajustes a sus valores por defecto.',
-      journal: 'Regenera los documentos Help y Command Deck.',
+      journal: 'Regenera los documentos Ayuda y Panel de comandos.',
       help: 'Muestra esta lista.',
     },
     deck: {
@@ -8375,7 +8337,7 @@ const ResizerMod = (() => {
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
-          'Abre el documento Resizer - Command Deck o escribe !resizer para el menú.',
+          'Abre el documento «Resizer - Panel de comandos» o escribe !resizer para abrir el menú.',
           'Para redimensionar fichas, selecciónalas y pulsa Redimensionar o Tamaño de criatura.',
           'Para hacer zoom a una página, ve a ella y pulsa Zoom de página; 2 lo duplica todo y 0.5 lo reduce a la mitad.',
           'Para ajustar un mapa a la cuadrícula, dibuja un rectángulo sobre algunas casillas del mapa, selecciónalo junto con el mapa y pulsa Calibrar mapa.',
@@ -8385,7 +8347,7 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Zoom de páginas',
         intro:
-          'El zoom escala una página y todo lo que contiene desde su esquina superior izquierda. Las casillas se hacen más grandes o más pequeñas, pero cada una sigue representando la misma distancia (5 ft siguen siendo 5 ft), así que reglas, auras, luces de fichas y visión miden igual.',
+          'El zoom escala una página y todo lo que contiene desde su esquina superior izquierda. Las casillas se hacen más grandes o más pequeñas, pero cada una sigue representando la misma distancia (5 ft siguen siendo 5 ft), así que la regla, las auras, la luz de las fichas y la visión siguen midiendo igual.',
         points: [
           'Mueve y escala fichas, gráficos de mapa, dibujos de Jumpgate y Legacy, texto, muros de iluminación dinámica, puertas, ventanas y el desplazamiento de la cuadrícula.',
           'El factor puede ser 2, 0.5, 150%, 1/2 o "to 140" para casillas de 140 px.',
@@ -8422,8 +8384,8 @@ const ResizerMod = (() => {
         heading: 'Varias páginas a la vez',
         points: [
           'Elegir páginas abre una lista de todas las páginas; marca las que quieras y pulsa Zoom a las marcadas.',
-          'Escrito: zoom 2 --pages all, --pages picked, --pages current, o nombres e ID separados por comas (--pages Town, Docks).',
-          'Un solo deshacer revierte todo el lote.',
+          'Con comandos: zoom 2 --pages all, --pages picked, --pages current, o nombres e ID separados por comas (--pages Town, Docks).',
+          'Un solo Deshacer revierte todo el lote.',
         ],
       },
       undo: {
@@ -8431,8 +8393,8 @@ const ResizerMod = (() => {
         points: [
           'Todo cambio (redimensionar, ajustar, centrar, calibrar, tamaño de página, zoom) se puede deshacer.',
           'Los últimos 10 cambios se guardan con la partida, así que sobreviven a un reinicio del sandbox de Mods.',
-          'Los objetos borrados desde el cambio se avisan y se omiten.',
-          'Los cambios muy grandes (miles de objetos) pueden no caber; Resizer lo avisa.',
+          'Si se ha borrado algún objeto desde el cambio, se avisa y se omite.',
+          'Los cambios muy grandes (miles de objetos) pueden ser demasiado grandes para guardarlos; Resizer te avisará.',
         ],
       },
       commands: {
@@ -8443,7 +8405,7 @@ const ResizerMod = (() => {
       },
       settings: {
         heading: 'Ajustes',
-        intro: 'Cámbialos desde el panel de Ajustes o con set <setting> <value>.',
+        intro: 'Cámbialos desde la tarjeta de Ajustes o con set <setting> <value>.',
         colKey: 'Ajuste',
         colDesc: 'Qué hace',
         rows: {
@@ -8453,6 +8415,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'El zoom escala el grosor de línea de los dibujos (los muros mantienen el suyo).',
           deleteCalibrationBox: 'Calibrar borra el recuadro que ha medido.',
+          showReadyMessage:
+            'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
         },
       },
       api: {
@@ -8483,17 +8447,18 @@ const ResizerMod = (() => {
         heading: 'Solución de problemas',
         points: [
           'Otros Mods que recuerdan posiciones en una página (rutas de patrulla, puntos de origen de fichas, zonas guardadas) no se enteran de un zoom salvo que usen Resizer.onZoom; revísalos después del zoom.',
-          'Las páginas hexagonales se amplían igual que las cuadradas, pero comprueba que las fichas siguen en sus hexágonos.',
+          'Las páginas de hexágonos se escalan igual que las de casillas cuadradas, pero comprueba que las fichas siguen en sus hexágonos.',
           'Si un dibujo parece fuera de sitio justo después de un zoom, recarga la página: Roll20 a veces redibuja con retraso.',
           'Calibrar necesita el mapa recto respecto a la página; gíralo antes a 0°, 90°, 180° o 270°.',
         ],
       },
       languages: {
         heading: 'Idiomas',
-        body: 'Elige un idioma en el panel de Ajustes, con set language <code> o en los ajustes del Mod.',
+        body: 'Elige un idioma en la tarjeta de Ajustes, con set language <code> o en la configuración del Mod en Roll20.',
         colLanguage: 'Idioma',
         colNative: 'Nombre nativo',
         colCode: 'Código',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -8507,16 +8472,23 @@ const ResizerMod = (() => {
   };
 
   var localeSv = {
+    names: {
+      help: 'Hjälp',
+      deck: 'Kommandopanel',
+    },
     titles: {
-      ready: 'Resizer är redo.',
       history: 'Resizer-historik',
       pages: 'Resizer-sidor',
       settings: 'Resizer-inställningar',
       help: 'Resizer-hjälp',
     },
+    ready: {
+      body: 'Resizer {version} är redo.',
+      hint: 'Slå på "{setting}" under Inställningar om du vill få ett litet startkort varje gång API-sandlådan startar.',
+    },
     menu: {
       selected: 'Markerat',
-      nothingSelected: 'Inget är markerat. Markera pjäser, en karta eller teckningar först.',
+      nothingSelected: 'Inget är markerat. Markera tokens, en karta eller teckningar först.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} celler)',
       andMore: '…och {count} till.',
       map: 'Karta',
@@ -8531,7 +8503,7 @@ const ResizerMod = (() => {
       pickerHint: 'Bocka för sidorna som ska zoomas tillsammans och tryck på Zooma bockade sidor.',
       on: 'På',
       off: 'Av',
-      handouts: 'Fullständig hjälp finns i informationsbladen:',
+      handouts: 'Fullständig hjälp finns i handoutsen:',
     },
     kinds: {
       graphic: 'Grafik',
@@ -8580,7 +8552,8 @@ const ResizerMod = (() => {
       settings: 'Inställningar',
       help: 'Hjälp',
       resetSettings: 'Återställ inställningar',
-      rebuild: 'Bygg om informationsblad',
+      rebuild: 'Bygg om handouts',
+      hideReady: 'Dölj vid laddning',
     },
     queries: {
       width: 'Bredd',
@@ -8595,12 +8568,13 @@ const ResizerMod = (() => {
       no: 'Nej - sträck ut till sidan',
       centre: 'Centrera',
       both: 'Åt båda hållen',
+      acrossOnly: 'Bara på bredden',
       across: 'Rutor på bredden i rektangeln',
       down: 'Bara på höjden',
       downCount: 'Rutor på höjden i rektangeln',
       squarePx: 'Pixlar per ruta på kartan nu',
       factor: 'Zoomfaktor (2 = dubbelt så stor; 0.5 = hälften)',
-      tokens: 'Pjäser',
+      tokens: 'Tokens',
       tokensScale: 'Skala med sidan',
       tokensKeep: 'Behåll deras storlek',
       language: 'Språk',
@@ -8609,9 +8583,10 @@ const ResizerMod = (() => {
     settings: {
       language: 'Språk',
       command: 'Kommando',
-      keepTokenSize: 'Behåll pjäsernas storlek vid zoom',
+      keepTokenSize: 'Behåll tokenstorleken vid zoom',
       scaleStrokes: 'Skala linjebredd i teckningar',
       deleteCalibrationBox: 'Ta bort kalibreringsrektangeln',
+      showReadyMessage: 'Visa startkortet vid laddning',
     },
     history: {
       change: 'Ändring',
@@ -8631,8 +8606,6 @@ const ResizerMod = (() => {
       welcome: 'Markera något och öppna menyn för att ändra storlek, eller zooma en hel sida.',
       upgraded:
         'Uppgraderat från Resizer 0.0.9. Ditt kommando {command} och de gamla kommandona fungerar fortfarande.',
-      readyHint:
-        'Skriv {command} för menyn, eller öppna informationsbladet Resizer - Command Deck.',
       zoomed: 'Zoomade {page} ×{factor}: {objects} objekt flyttades med.',
       zoomedPages: 'Zoomade {count} sidor ×{factor} ({page}): {objects} objekt flyttades med.',
       skipped: '{count} objekt kunde inte läsas och lämnades orörda.',
@@ -8647,7 +8620,7 @@ const ResizerMod = (() => {
       centred: 'Centrerade {count} objekt på sidan.',
       centred_one: 'Centrerade 1 objekt på sidan.',
       calibrated:
-        'Kalibrerat: kartan hade rutor på {square} px; nu är den skalad ×{scale} till celler på {cell} px och linjerad med rutnätet.',
+        'Kalibrerat: kartan hade rutor på {square} px; nu är den skalad ×{scale} till celler på {cell} px och ligger i linje med rutnätet.',
       calibratedPage: 'Sidan är nu {width} × {height} enheter så att kartan får plats.',
       boxRemoved: 'Kalibreringsrektangeln togs bort (Ångra tar tillbaka den).',
       undone: 'Ångrat: {what}.',
@@ -8656,16 +8629,16 @@ const ResizerMod = (() => {
       notStored: 'Ändringen var för stor för att sparas i ångrahistoriken.',
       historyCleared: 'Glömde {count} ändringar.',
       historyCleared_one: 'Glömde 1 ändring.',
-      settingChanged: '{key} är nu {value}.',
+      settingChanged: 'Inställningen "{key}" är nu {value}.',
       settingsReset: 'Inställningarna är återställda. Ångrahistoriken sparades.',
-      handoutsRebuilt: 'Informationsbladen Help och Command Deck byggdes om.',
+      handoutsRebuilt: 'Handoutsen "Hjälp" och "Kommandopanel" byggdes om.',
     },
     errors: {
       unexpected: 'Något gick fel: {message}',
       unknownCommand: 'Okänt kommando "{command}". Skriv {help} för att se kommandona.',
       noSelection: 'Markera något först (eller ange --ids).',
       unknownIds: 'Inga objekt med dessa ID:n: {ids}',
-      noGraphics: 'Inget av de markerade objekten kan ändras så. Markera pjäser eller en karta.',
+      noGraphics: 'Inget av de markerade objekten kan ändras så. Markera tokens eller en karta.',
       badSize: 'Ange en bredd och en höjd över 0, till exempel size 140 140 px.',
       badCreatureSize: 'Okänd storlek. Använd tiny, small, medium, large, huge eller gargantuan.',
       badPageSize: 'Ange en sidbredd och sidhöjd från 1 till {max} enheter.',
@@ -8693,11 +8666,11 @@ const ResizerMod = (() => {
     help: {
       menu: 'Öppna menyn; med markerade objekt visar den deras storlekar.',
       size: 'Ändra storlek på markerad grafik (i pixlar som standard).',
-      creature: 'Ändra markerade pjäser till en varelsestorlek, i rutnätsceller.',
+      creature: 'Ändra markerade tokens till en varelsestorlek, i rutnätsceller.',
       fit: 'Anpassa markerad grafik till sidan; --keep-ratio behåller formen.',
       center: 'Centrera markerad grafik eller text på sidan.',
       calibrate:
-        'Skala den markerade kartan så att rutorna i den markerade rektangeln matchar sidans rutnät, och linjera dem sedan.',
+        'Skala den markerade kartan så att rutorna i den markerade rektangeln matchar sidans rutnät, och passa sedan in den mot rutnätet.',
       calibrateCell: 'Skala den markerade kartan utifrån dess rutstorlek i pixlar.',
       page: 'Visa sidstorleken, eller ändra sidans storlek (inte det som ligger på den).',
       zoom: 'Zooma sidor med allt som ligger på dem; avståndet per cell behålls.',
@@ -8706,13 +8679,13 @@ const ResizerMod = (() => {
       history: 'Lista ändringarna du kan ångra; clear glömmer dem.',
       settings: 'Visa eller ändra inställningarna.',
       reset: 'Återställ inställningarna till standard.',
-      journal: 'Bygg om informationsbladen Help och Command Deck.',
+      journal: 'Bygg om handoutsen "Hjälp" och "Kommandopanel".',
       help: 'Visa den här listan.',
     },
     deck: {
       menuTitle: 'Meny',
       menuDesc: 'Huvudmenyn visar markeringen, sidan och vad du kan ångra.',
-      selectedTitle: 'Markerade pjäser och grafik',
+      selectedTitle: 'Markerade tokens och grafik',
       selectedDesc: 'Markera först och tryck sedan på en knapp.',
       mapTitle: 'Karta',
       mapDesc: 'Markera kartan och en rektangel ritad över några av dess rutor.',
@@ -8720,21 +8693,21 @@ const ResizerMod = (() => {
       pageDesc: 'Zooma sidan du är på med allt som ligger på den.',
       historyTitle: 'Historik',
       historyDesc: 'Ångra tar tillbaka den senaste ändringen.',
-      footer: 'Fullständiga instruktioner finns i informationsbladet {help}.',
+      footer: 'Fullständiga instruktioner finns i handouten "{help}".',
     },
     handout: {
       versionLabel: 'Version',
-      subtitle: 'Ändra storlek på pjäser, kartor och hela sidor',
-      footer: 'Knappar för varje åtgärd finns i informationsbladet {deck}.',
+      subtitle: 'Ändra storlek på tokens, kartor och hela sidor',
+      footer: 'Knappar för varje åtgärd finns i handouten "{deck}".',
       overview: {
         heading: 'Översikt',
-        body: 'Resizer ändrar storlek på markerade pjäser och kartor, ändrar sidors storlek och zoomar en hel sida med allt som ligger på den: karta, pjäser, teckningar, text, väggar, dörrar och fönster. Den fungerar med redigerarna Jumpgate och Legacy, behåller avståndet per rutnätscell, linjerar kartor med rutnätet och kan ångra sina 10 senaste ändringar.',
+        body: 'Resizer ändrar storlek på markerade tokens och kartor, ändrar sidors storlek och zoomar en hel sida med allt som ligger på den: karta, tokens, teckningar, text, väggar, dörrar och fönster. Den fungerar i både Jumpgate och Legacy, behåller avståndet per rutnätscell, passar in kartor i rutnätet och kan ångra sina 10 senaste ändringar.',
       },
       quickStart: {
         heading: 'Kom igång',
         steps: [
-          'Öppna informationsbladet Resizer - Command Deck, eller skriv !resizer för menyn.',
-          'Markera pjäser och tryck på Ändra storlek eller Varelsestorlek för att ändra deras storlek.',
+          'Öppna handouten "Resizer - Kommandopanel", eller skriv !resizer för menyn.',
+          'Markera tokens och tryck på Ändra storlek eller Varelsestorlek för att ändra deras storlek.',
           'Gå till en sida och tryck på Zooma sida för att zooma den; 2 dubblar allt, 0.5 halverar det.',
           'Rita en rektangel över några av kartans rutor, markera den och kartan och tryck på Kalibrera karta för att passa in kartan i rutnätet.',
           'Ångrat dig? Tryck på Ångra.',
@@ -8743,11 +8716,11 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Zooma sidor',
         intro:
-          'Zoom skalar en sida och allt på den kring det övre vänstra hörnet. Rutnätscellerna blir större eller mindre, men varje cell står fortfarande för samma avstånd (5 ft förblir 5 ft), så linjaler, auror, pjäsernas ljus och syn mäter likadant.',
+          'Zoom skalar en sida och allt på den utifrån sidans övre vänstra hörn. Rutnätscellerna blir större eller mindre, men varje cell står fortfarande för samma avstånd (5 ft förblir 5 ft), så linjaler, auror, tokenljus och syn mäter likadant.',
         points: [
-          'Flyttar och skalar pjäser, kartgrafik, teckningar från Jumpgate och Legacy, text, väggar för dynamisk belysning, dörrar och fönster, samt rutnätets förskjutning.',
+          'Flyttar och skalar tokens, kartgrafik, teckningar från Jumpgate och Legacy, text, väggar för dynamisk belysning, dörrar och fönster, samt rutnätets förskjutning.',
           'Faktorer kan vara 2, 0.5, 150%, 1/2, eller "to 140" för celler på 140 px.',
-          'Behåll pjäsernas storlek (inställning eller --keep-tokens) flyttar pjäserna med kartan men låter deras storlek vara.',
+          'Behåll tokenstorleken (inställning eller --keep-tokens) flyttar tokens med kartan men låter deras storlek vara.',
           'Linjebredden i teckningar skalas med sidan om inte inställningen är avstängd; väggar behåller sin bredd.',
           'Legacy-teckningar ritas om i den nya storleken (Jumpgate ritar inte om en Legacy-teckning som en Mod ändrar), så de får nya ID:n.',
         ],
@@ -8770,7 +8743,7 @@ const ResizerMod = (() => {
       },
       sizes: {
         heading: 'Varelsestorlekar',
-        intro: 'Kommandot size ger pjäser en varelsestorlek i sidans rutnätsceller.',
+        intro: 'Kommandot size ger tokens en varelsestorlek i sidans rutnätsceller.',
         colSize: 'Storlek',
         colCommand: 'Kommando',
         colCells: 'Celler',
@@ -8780,7 +8753,7 @@ const ResizerMod = (() => {
         heading: 'Flera sidor på en gång',
         points: [
           'Välj sidor öppnar en lista över alla sidor; bocka för dem du vill ha och tryck på Zooma bockade sidor.',
-          'Skrivet: zoom 2 --pages all, --pages picked, --pages current, eller namn och ID:n åtskilda med kommatecken (--pages Town, Docks).',
+          'Som kommando: zoom 2 --pages all, --pages picked, --pages current, eller namn och ID:n åtskilda med kommatecken (--pages Town, Docks).',
           'En enda ångring tar tillbaka hela omgången.',
         ],
       },
@@ -8805,11 +8778,13 @@ const ResizerMod = (() => {
         colKey: 'Inställning',
         colDesc: 'Vad den gör',
         rows: {
-          language: 'Språk för menyer, meddelanden och informationsblad.',
+          language: 'Språk för menyer, meddelanden och handouts.',
           command: 'Ett extra namn för kommandot (i 0.0.9 kunde du byta namn på det).',
-          keepTokenSize: 'Zoom flyttar pjäser men behåller deras storlek.',
+          keepTokenSize: 'Zoom flyttar tokens men behåller deras storlek.',
           scaleStrokes: 'Zoom skalar linjebredden i teckningar (väggar behåller sin).',
           deleteCalibrationBox: 'Kalibrera tar bort rektangeln den mätte.',
+          showReadyMessage:
+            'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
         },
       },
       api: {
@@ -8819,7 +8794,7 @@ const ResizerMod = (() => {
         colDesc: 'Vad den gör',
         rows: {
           zoomPage:
-            'Zoomar en sida med allt på den, med ångra. options.keepTokens behåller pjäsernas storlek.',
+            'Zoomar en sida med allt på den, med ångra. options.keepTokens behåller tokenstorleken.',
           undo: 'Ångrar den senaste ändringen.',
           onZoom:
             'Anropar din funktion efter varje zoom (och med 1/factor efter att en har ångrats), så att en Mod som sparar positioner på sidan kan följa med.',
@@ -8839,8 +8814,8 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Felsökning',
         points: [
-          'Andra Mods som minns positioner på en sida (patrullvägar, pjäsers hemplatser, sparade områden) får inte veta om en zoom om de inte använder Resizer.onZoom; kontrollera dem efter zoomningen.',
-          'Hexsidor zoomas som rutsidor, men kontrollera att pjäserna fortfarande står i sina hexagoner.',
+          'Andra Mods som minns positioner på en sida (patrullvägar, tokens hemplatser, sparade områden) får inte veta om en zoom om de inte använder Resizer.onZoom; kontrollera dem efter zoomningen.',
+          'Hexsidor zoomas som rutsidor, men kontrollera att tokens fortfarande står i sina hexagoner.',
           'Om en teckning ser felplacerad ut direkt efter en zoom, ladda om sidan: Roll20 ritar ibland om sent.',
           'Kalibrera kräver att kartan är rak mot sidan; vrid den till 0°, 90°, 180° eller 270° först.',
         ],
@@ -8851,6 +8826,7 @@ const ResizerMod = (() => {
         colLanguage: 'Språk',
         colNative: 'Eget namn',
         colCode: 'Kod',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Tack till',
@@ -8864,16 +8840,23 @@ const ResizerMod = (() => {
   };
 
   var localeTr = {
+    names: {
+      help: 'Yardım',
+      deck: 'Komut Paneli',
+    },
     titles: {
-      ready: 'Resizer hazır.',
       history: 'Resizer – geçmiş',
       pages: 'Resizer – sayfalar',
       settings: 'Resizer – ayarlar',
       help: 'Resizer – yardım',
     },
+    ready: {
+      body: 'Resizer {version} hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek istersen Ayarlar\'da "{setting}" seçeneğini aç.',
+    },
     menu: {
       selected: 'Seçili',
-      nothingSelected: 'Hiçbir şey seçili değil. Önce jetonları, bir haritayı ya da çizimleri seç.',
+      nothingSelected: 'Hiçbir şey seçili değil. Önce tokenleri, bir haritayı ya da çizimleri seç.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} kare)',
       andMore: '…ve {count} tane daha.',
       map: 'Harita',
@@ -8889,7 +8872,7 @@ const ResizerMod = (() => {
         'Birlikte ölçeklenecek sayfaları işaretle, sonra İşaretli sayfaları ölçekle düğmesine bas.',
       on: 'Açık',
       off: 'Kapalı',
-      handouts: 'Tam yardım el notlarında:',
+      handouts: 'Tüm yardım belgelerde:',
     },
     kinds: {
       graphic: 'Grafik',
@@ -8914,7 +8897,7 @@ const ResizerMod = (() => {
     },
     buttons: {
       menu: 'Menü',
-      resize: 'Yeniden boyutlandır',
+      resize: 'Boyutlandır',
       creatureSize: 'Yaratık boyutu',
       fit: 'Sayfaya sığdır',
       centre: 'Ortala',
@@ -8925,7 +8908,7 @@ const ResizerMod = (() => {
       zoom: 'Sayfayı ölçekle',
       zoomIn: 'Ölçekle ×2',
       zoomOut: 'Ölçekle ×½',
-      resizePage: 'Sayfayı yeniden boyutlandır',
+      resizePage: 'Sayfayı boyutlandır',
       pageSize: 'Sayfa boyutu',
       pages: 'Sayfa seç',
       zoomPicked: 'İşaretli sayfaları ölçekle ({count})',
@@ -8938,7 +8921,8 @@ const ResizerMod = (() => {
       settings: 'Ayarlar',
       help: 'Yardım',
       resetSettings: 'Ayarları sıfırla',
-      rebuild: 'El notlarını yeniden oluştur',
+      rebuild: 'Belgeleri yeniden oluştur',
+      hideReady: 'Yüklemede gizle',
     },
     queries: {
       width: 'Genişlik',
@@ -8953,12 +8937,13 @@ const ResizerMod = (() => {
       no: 'Hayır - sayfaya göre uzat',
       centre: 'Ortala',
       both: 'İki yönde de',
+      acrossOnly: 'Yalnızca yatay',
       across: 'Kutunun genişliğindeki kareler',
       down: 'Yalnızca dikey',
       downCount: 'Kutunun yüksekliğindeki kareler',
       squarePx: 'Haritada şu an kare başına piksel',
       factor: 'Ölçek katsayısı (2 = iki kat büyük; 0.5 = yarısı)',
-      tokens: 'Jetonlar',
+      tokens: 'Tokenler',
       tokensScale: 'Sayfayla birlikte ölçekle',
       tokensKeep: 'Boyutlarını koru',
       language: 'Dil',
@@ -8967,9 +8952,10 @@ const ResizerMod = (() => {
     settings: {
       language: 'Dil',
       command: 'Komut',
-      keepTokenSize: 'Ölçeklerken jeton boyutunu koru',
+      keepTokenSize: 'Ölçeklerken token boyutunu koru',
       scaleStrokes: 'Çizim çizgi kalınlıklarını ölçekle',
       deleteCalibrationBox: 'Kalibrasyon kutusunu sil',
+      showReadyMessage: 'Yüklemede hazır mesajını göster',
     },
     history: {
       change: 'Değişiklik',
@@ -8990,7 +8976,6 @@ const ResizerMod = (() => {
         'Yeniden boyutlandırmak için bir şey seç ve menüyü aç ya da tüm bir sayfayı ölçekle.',
       upgraded:
         'Resizer 0.0.9 sürümünden yükseltildi. {command} komutun ve eski komutlar hâlâ çalışıyor.',
-      readyHint: 'Menü için {command} yaz ya da Resizer - Command Deck el notunu aç.',
       zoomed: 'Sayfa {page} ×{factor} ölçeklendi: {objects} nesne onunla birlikte taşındı.',
       zoomedPages:
         '{count} sayfa ×{factor} ölçeklendi ({page}): {objects} nesne onlarla birlikte taşındı.',
@@ -9015,9 +9000,9 @@ const ResizerMod = (() => {
       notStored: 'Bu değişiklik geri alma geçmişinde tutulamayacak kadar büyüktü.',
       historyCleared: '{count} değişiklik unutuldu.',
       historyCleared_one: '1 değişiklik unutuldu.',
-      settingChanged: '{key} artık {value}.',
+      settingChanged: '"{key}" ayarı artık {value}.',
       settingsReset: 'Ayarlar varsayılanlarına döndü. Geri alma geçmişi korundu.',
-      handoutsRebuilt: 'Help ve Command Deck el notları yeniden oluşturuldu.',
+      handoutsRebuilt: '"Yardım" ve "Komut Paneli" belgeler yeniden oluşturuldu.',
     },
     errors: {
       unexpected: 'Bir şeyler ters gitti: {message}',
@@ -9025,7 +9010,7 @@ const ResizerMod = (() => {
       noSelection: 'Önce bir şey seç (ya da --ids ver).',
       unknownIds: 'Bu kimliklere sahip nesne yok: {ids}',
       noGraphics:
-        'Seçili nesnelerin hiçbiri bu şekilde değiştirilemez. Jetonları ya da bir haritayı seç.',
+        'Seçili nesnelerin hiçbiri bu şekilde değiştirilemez. Tokenleri ya da bir haritayı seç.',
       badSize: '0 üzerinde bir genişlik ve yükseklik ver, örneğin size 140 140 px.',
       badCreatureSize:
         'Bilinmeyen boyut. tiny, small, medium, large, huge ya da gargantuan kullan.',
@@ -9056,7 +9041,7 @@ const ResizerMod = (() => {
     help: {
       menu: 'Menüyü açar; nesneler seçiliyken boyutlarını gösterir.',
       size: 'Seçili grafikleri yeniden boyutlandırır (varsayılan olarak piksel).',
-      creature: 'Seçili jetonları ızgara karesi cinsinden bir yaratık boyutuna getirir.',
+      creature: 'Seçili tokenleri ızgara karesi cinsinden bir yaratık boyutuna getirir.',
       fit: 'Seçili grafikleri sayfaya sığdırır; --keep-ratio şekillerini korur.',
       center: 'Seçili grafikleri ya da metni sayfada ortalar.',
       calibrate:
@@ -9070,13 +9055,13 @@ const ResizerMod = (() => {
       history: 'Geri alınabilecek değişiklikleri listeler; clear onları unutur.',
       settings: 'Ayarları gösterir ya da değiştirir.',
       reset: 'Ayarları varsayılanlarına döndürür.',
-      journal: 'Help ve Command Deck el notlarını yeniden oluşturur.',
+      journal: '"Yardım" ve "Komut Paneli" belgeleri yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
     },
     deck: {
       menuTitle: 'Menü',
       menuDesc: 'Ana menü seçimi, sayfayı ve geri alabileceklerini gösterir.',
-      selectedTitle: 'Seçili jetonlar ve grafikler',
+      selectedTitle: 'Seçili tokenler ve grafikler',
       selectedDesc: 'Önce seç, sonra bir düğmeye bas.',
       mapTitle: 'Harita',
       mapDesc: 'Haritayı ve birkaç karesinin üzerine çizilmiş bir kutuyu seç.',
@@ -9084,21 +9069,21 @@ const ResizerMod = (() => {
       pageDesc: 'Bulunduğun sayfayı üzerindeki her şeyle birlikte ölçekle.',
       historyTitle: 'Geçmiş',
       historyDesc: 'Geri al en yeni değişikliği geri alır.',
-      footer: 'Tam talimatlar {help} el notunda.',
+      footer: 'Tüm talimatlar "{help}" belgesinde.',
     },
     handout: {
       versionLabel: 'Sürüm',
-      subtitle: 'Jetonları, haritaları ve tüm sayfaları yeniden boyutlandır',
-      footer: 'Her işlem için düğmeler {deck} el notunda.',
+      subtitle: 'Tokenleri, haritaları ve tüm sayfaları yeniden boyutlandır',
+      footer: 'Her işlem için düğmeler "{deck}" belgesinde.',
       overview: {
         heading: 'Genel bakış',
-        body: 'Resizer seçili jetonları ve haritaları yeniden boyutlandırır, sayfaları yeniden boyutlandırır ve tüm bir sayfayı üzerindeki her şeyle ölçekler: harita, jetonlar, çizimler, metin, duvarlar, kapılar ve pencereler. Jumpgate ve Legacy düzenleyicileriyle çalışır, ızgara karesi başına mesafeyi korur, haritaları ızgarayla hizalar ve son 10 değişikliğini geri alabilir.',
+        body: 'Resizer seçili tokenleri ve haritaları yeniden boyutlandırır, sayfaları yeniden boyutlandırır ve tüm bir sayfayı üzerindeki her şeyle ölçekler: harita, tokenler, çizimler, metin, duvarlar, kapılar ve pencereler. Jumpgate ve Legacy düzenleyicileriyle çalışır, ızgara karesi başına mesafeyi korur, haritaları ızgarayla hizalar ve son 10 değişikliğini geri alabilir.',
       },
       quickStart: {
         heading: 'Hızlı başlangıç',
         steps: [
-          'Resizer - Command Deck el notunu aç ya da menü için !resizer yaz.',
-          'Jetonları yeniden boyutlandırmak için onları seç ve Yeniden boyutlandır ya da Yaratık boyutu düğmesine bas.',
+          '"Resizer - Komut Paneli" belgesini aç ya da menü için !resizer yaz.',
+          'Tokenleri yeniden boyutlandırmak için onları seç ve Boyutlandır ya da Yaratık boyutu düğmesine bas.',
           'Bir sayfayı ölçeklemek için ona git ve Sayfayı ölçekle düğmesine bas; 2 her şeyi iki katına çıkarır, 0.5 yarıya indirir.',
           'Bir haritayı ızgaraya oturtmak için haritanın birkaç karesi üzerine bir dikdörtgen çiz, onu ve haritayı seç ve Haritayı kalibre et düğmesine bas.',
           'Fikrini mi değiştirdin? Geri al düğmesine bas.',
@@ -9107,11 +9092,11 @@ const ResizerMod = (() => {
       zoom: {
         heading: 'Sayfaları ölçekleme',
         intro:
-          'Ölçekleme bir sayfayı ve üzerindeki her şeyi sol üst köşesine göre büyütür ya da küçültür. Izgara kareleri büyür ya da küçülür, ama her kare yine aynı mesafeyi temsil eder (5 ft yine 5 ft kalır); böylece cetveller, auralar, jeton ışıkları ve görüş aynı şekilde ölçer.',
+          'Ölçekleme bir sayfayı ve üzerindeki her şeyi sol üst köşesine göre büyütür ya da küçültür. Izgara kareleri büyür ya da küçülür, ama her kare yine aynı mesafeyi temsil eder (5 ft yine 5 ft kalır); böylece cetveller, auralar, token ışıkları ve görüş aynı şekilde ölçer.',
         points: [
-          'Jetonları, harita grafiklerini, Jumpgate ve Legacy çizimlerini, metni, dinamik aydınlatma duvarlarını, kapıları ve pencereleri ve ızgara kaydırmasını taşır ve ölçekler.',
+          'Tokenleri, harita grafiklerini, Jumpgate ve Legacy çizimlerini, metni, dinamik aydınlatma duvarlarını, kapıları ve pencereleri ve ızgara kaydırmasını taşır ve ölçekler.',
           'Katsayı 2, 0.5, 150%, 1/2 ya da 140 px kareler için "to 140" olabilir.',
-          'Jeton boyutunu koru (ayar ya da --keep-tokens) jetonları haritayla birlikte taşır ama boyutlarına dokunmaz.',
+          'Token boyutunu koru (ayar ya da --keep-tokens) tokenleri haritayla birlikte taşır ama boyutlarına dokunmaz.',
           'Ayar kapalı değilse çizimlerin çizgi kalınlıkları sayfayla birlikte ölçeklenir; duvarlar kalınlıklarını korur.',
           'Legacy çizimleri yeni boyutta yeniden çizilir (Jumpgate, bir Mod tarafından değiştirilen Legacy çizimini yeniden çizmez), bu yüzden yeni kimlikler alırlar.',
         ],
@@ -9135,7 +9120,7 @@ const ResizerMod = (() => {
       sizes: {
         heading: 'Yaratık boyutları',
         intro:
-          'Boyut, jetonları sayfalarının ızgara kareleri cinsinden bir yaratık boyutuna getirir.',
+          'size komutu tokenleri, sayfalarının ızgara kareleri cinsinden bir yaratık boyutuna getirir.',
         colSize: 'Boyut',
         colCommand: 'Komut',
         colCells: 'Kare',
@@ -9170,12 +9155,14 @@ const ResizerMod = (() => {
         colKey: 'Ayar',
         colDesc: 'Ne yapar',
         rows: {
-          language: 'Menülerin, mesajların ve el notlarının dili.',
+          language: 'Menülerin, mesajların ve belgelerin dili.',
           command: 'Komut için ek bir ad (0.0.9 onu yeniden adlandırmana izin veriyordu).',
-          keepTokenSize: 'Ölçekleme jetonları taşır ama boyutlarını korur.',
+          keepTokenSize: 'Ölçekleme tokenleri taşır ama boyutlarını korur.',
           scaleStrokes:
             'Ölçekleme çizimlerin çizgi kalınlığını ölçekler (duvarlar kendininkini korur).',
           deleteCalibrationBox: 'Kalibrasyon ölçtüğü kutuyu siler.',
+          showReadyMessage:
+            "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
         },
       },
       api: {
@@ -9185,7 +9172,7 @@ const ResizerMod = (() => {
         colDesc: 'Ne yapar',
         rows: {
           zoomPage:
-            'Bir sayfayı üzerindeki her şeyle, geri alınabilir şekilde ölçekler. options.keepTokens jeton boyutlarını korur.',
+            'Bir sayfayı üzerindeki her şeyle, geri alınabilir şekilde ölçekler. options.keepTokens token boyutlarını korur.',
           undo: 'En yeni değişikliği geri alır.',
           onZoom:
             'Her ölçeklemeden sonra (ve birini geri aldıktan sonra 1/factor ile) fonksiyonunu çağırır; böylece sayfa konumlarını saklayan bir Mod uyum sağlayabilir.',
@@ -9205,8 +9192,8 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Sorun giderme',
         points: [
-          'Bir sayfadaki konumları hatırlayan diğer Modlar (devriye rotaları, jeton yuvaları, kayıtlı alanlar) Resizer.onZoom kullanmadıkça ölçeklemeden haberdar edilmez; ölçeklemeden sonra onları kontrol et.',
-          'Altıgen sayfalar kare sayfalar gibi ölçeklenir, ama jetonların hâlâ kendi altıgenlerinde durduğunu kontrol et.',
+          'Bir sayfadaki konumları hatırlayan diğer Modlar (devriye rotaları, token yuvaları, kayıtlı alanlar) Resizer.onZoom kullanmadıkça ölçeklemeden haberdar edilmez; ölçeklemeden sonra onları kontrol et.',
+          'Altıgen sayfalar kare sayfalar gibi ölçeklenir, ama tokenlerin hâlâ kendi altıgenlerinde durduğunu kontrol et.',
           'Bir çizim ölçeklemeden hemen sonra yerinden kaymış görünürse sayfayı yeniden yükle: Roll20 bazen geç yeniden çizer.',
           'Kalibrasyon için harita sayfaya göre düz olmalı; önce onu 0°, 90°, 180° ya da 270° açıya çevir.',
         ],
@@ -9217,10 +9204,11 @@ const ResizerMod = (() => {
         colLanguage: 'Dil',
         colNative: 'Yerel adı',
         colCode: 'Kod',
+        switch: 'O dile geçmek için bir koda tıkla.',
       },
       credits: {
         heading: 'Emeği geçenler',
-        original: 'Özgün Mod:',
+        original: 'Özgün Modun yazarı:',
         maintainer: 'Yeniden yazan ve sürdüren:',
         thread: 'Forum başlığı',
         support:
@@ -9230,16 +9218,23 @@ const ResizerMod = (() => {
   };
 
   var localeUk = {
+    names: {
+      help: 'Довідка',
+      deck: 'Панель команд',
+    },
     titles: {
-      ready: 'Resizer готовий.',
       history: 'Resizer: історія',
       pages: 'Resizer: сторінки',
       settings: 'Resizer: налаштування',
       help: 'Resizer: довідка',
     },
+    ready: {
+      body: 'Resizer {version} готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+    },
     menu: {
       selected: 'Вибрано',
-      nothingSelected: 'Нічого не вибрано. Спершу виберіть жетони, мапу або малюнки.',
+      nothingSelected: 'Нічого не вибрано. Спершу виберіть токени, мапу або малюнки.',
       graphicSize: '{name}: {width} × {height} px ({across} × {down} клітинок)',
       andMore: '…і ще {count}.',
       map: 'Мапа',
@@ -9249,13 +9244,13 @@ const ResizerMod = (() => {
       pageSize: '{across} × {down} клітинок, {cell} px на клітинку, {scale} {units} на клітинку',
       pageCells: '{across} × {down} клітинок',
       historyEmpty: 'Поки що нічого скасовувати.',
-      historyHint: 'Скасування спершу повертає найновішу зміну.',
+      historyHint: 'Скасування відкочує спершу найновішу зміну.',
       minutesAgo: '{minutes} хв тому',
       pickerHint:
-        'Позначте сторінки для спільного масштабування й натисніть «Масштабувати позначені».',
-      on: 'Увімк.',
-      off: 'Вимк.',
-      handouts: 'Повна довідка в роздатках:',
+        'Позначте сторінки, які треба масштабувати разом, і натисніть «Масштаб позначених».',
+      on: 'Увімк',
+      off: 'Вимк',
+      handouts: 'Повна довідка в роздаткових матеріалах:',
     },
     kinds: {
       graphic: 'Зображення',
@@ -9285,16 +9280,16 @@ const ResizerMod = (() => {
       fit: 'Вписати в сторінку',
       centre: 'По центру',
       sizes: 'Показати розміри',
-      calibrate: 'Відкалібрувати мапу',
-      calibrateFit: 'Відкалібрувати й підігнати сторінку',
+      calibrate: 'Калібрування мапи',
+      calibrateFit: 'Калібрування й підгонка сторінки',
       calibratePx: 'Калібрування за пікселями',
-      zoom: 'Масштабувати сторінку',
+      zoom: 'Масштаб сторінки',
       zoomIn: 'Масштаб ×2',
       zoomOut: 'Масштаб ×½',
       resizePage: 'Змінити розмір сторінки',
       pageSize: 'Розмір сторінки',
       pages: 'Вибрати сторінки',
-      zoomPicked: 'Масштабувати позначені ({count})',
+      zoomPicked: 'Масштаб позначених ({count})',
       pickAll: 'Позначити всі',
       pickNone: 'Зняти всі',
       undo: 'Скасувати',
@@ -9304,7 +9299,8 @@ const ResizerMod = (() => {
       settings: 'Налаштування',
       help: 'Довідка',
       resetSettings: 'Скинути налаштування',
-      rebuild: 'Перестворити роздатки',
+      rebuild: 'Перестворити роздаткові матеріали',
+      hideReady: 'Не показувати під час запуску',
     },
     queries: {
       width: 'Ширина',
@@ -9319,12 +9315,13 @@ const ResizerMod = (() => {
       no: 'Ні - розтягнути по сторінці',
       centre: 'Центрувати',
       both: 'За обома осями',
+      acrossOnly: 'Лише по горизонталі',
       across: 'Клітинок по ширині рамки',
       down: 'Лише по вертикалі',
       downCount: 'Клітинок по висоті рамки',
       squarePx: 'Пікселів на клітинку мапи зараз',
       factor: 'Коефіцієнт масштабу (2 = удвічі більше; 0.5 = удвічі менше)',
-      tokens: 'Жетони',
+      tokens: 'Токени',
       tokensScale: 'Масштабувати разом зі сторінкою',
       tokensKeep: 'Зберегти їхній розмір',
       language: 'Мова',
@@ -9333,21 +9330,22 @@ const ResizerMod = (() => {
     settings: {
       language: 'Мова',
       command: 'Команда',
-      keepTokenSize: 'Зберігати розмір жетонів під час масштабування',
+      keepTokenSize: 'Зберігати розмір токенів під час масштабування',
       scaleStrokes: 'Масштабувати товщину ліній малюнків',
       deleteCalibrationBox: 'Видаляти рамку калібрування',
+      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
     },
     history: {
       change: 'Зміна',
-      zoom: 'Масштаб ×{factor} на {page}',
-      zoomPages: 'Масштаб ×{factor} на {count} сторінках',
-      size: 'Розмір {count} зображень',
-      size_one: 'Розмір 1 зображення',
+      zoom: 'Масштаб ×{factor}: {page}',
+      zoomPages: 'Масштаб ×{factor}: сторінок — {count}',
+      size: 'Зміна розміру зображень: {count}',
+      size_one: 'Зміна розміру 1 зображення',
       page: 'Сторінка {page}: {width} × {height} одиниць',
-      fit: 'Вписати {count} зображень у сторінку',
-      fit_one: 'Вписати 1 зображення в сторінку',
-      centre: 'Центрувати {count} об’єктів',
-      centre_one: 'Центрувати 1 об’єкт',
+      fit: 'Вписування в сторінку зображень: {count}',
+      fit_one: 'Вписування 1 зображення в сторінку',
+      centre: 'Центрування об’єктів: {count}',
+      centre_one: 'Центрування 1 об’єкта',
       calibrate: 'Калібрування мапи {name}',
       calibrateUnnamed: 'Калібрування мапи',
     },
@@ -9355,7 +9353,6 @@ const ResizerMod = (() => {
       welcome: 'Виберіть щось і відкрийте меню, щоб змінити розмір, або масштабуйте всю сторінку.',
       upgraded:
         'Оновлено з Resizer 0.0.9. Ваша команда {command} і старі команди й надалі працюють.',
-      readyHint: 'Введіть {command} для меню або відкрийте роздатку Resizer - Command Deck.',
       zoomed:
         'Сторінку {page} масштабовано ×{factor}; разом із нею переміщено об’єктів: {objects}.',
       zoomedPages:
@@ -9366,7 +9363,7 @@ const ResizerMod = (() => {
       resized_one: 'Розмір 1 зображення змінено на {width} × {height} {unit}.',
       sized: 'Розмір зображень ({count}) змінено на {size}.',
       sized_one: 'Розмір 1 зображення змінено на {size}.',
-      pageResized: 'Розмір {page} тепер {size}.',
+      pageResized: 'Сторінка {page} тепер {size}.',
       fitted: 'Вписано в сторінку зображень: {count}.',
       fitted_one: '1 зображення вписано в сторінку.',
       centred: 'Відцентровано на сторінці об’єктів: {count}.',
@@ -9381,9 +9378,9 @@ const ResizerMod = (() => {
       notStored: 'Ця зміна завелика для історії скасування.',
       historyCleared: 'Забуто змін: {count}.',
       historyCleared_one: 'Забуто 1 зміну.',
-      settingChanged: '{key} тепер {value}.',
+      settingChanged: '{key}: тепер {value}.',
       settingsReset: 'Налаштування скинуто до типових. Історію скасування збережено.',
-      handoutsRebuilt: 'Роздатки довідки та Command Deck перестворено.',
+      handoutsRebuilt: 'Роздаткові матеріали «Довідка» та «Панель команд» перестворено.',
     },
     errors: {
       unexpected: 'Щось пішло не так: {message}',
@@ -9391,7 +9388,7 @@ const ResizerMod = (() => {
       noSelection: 'Спершу виберіть щось (або вкажіть --ids).',
       unknownIds: 'Немає об’єктів із такими ID: {ids}',
       noGraphics:
-        'Жоден із вибраних об’єктів не можна змінити таким чином. Виберіть жетони або мапу.',
+        'Жоден із вибраних об’єктів не можна змінити таким чином. Виберіть токени або мапу.',
       badSize: 'Вкажіть ширину й висоту більші за 0, наприклад size 140 140 px.',
       badCreatureSize:
         'Невідомий розмір. Використовуйте tiny, small, medium, large, huge або gargantuan.',
@@ -9400,9 +9397,9 @@ const ResizerMod = (() => {
       badFactorText:
         'Не вдалося розпізнати «{text}» як коефіцієнт масштабу. Спробуйте 2, 0.5, 150%, 1/2 або "to 140".',
       factorOne: 'Масштаб 1 нічого не змінює.',
-      pageTooBig: '{page} стала б меншою за 1 одиницю або більшою за {max} одиниць.',
+      pageTooBig: 'Сторінка {page} стала б меншою за 1 одиницю або більшою за {max} одиниць.',
       noPage: 'Не вдалося знайти сторінку.',
-      noPages: 'Немає сторінок для зміни. Позначте їх у виборі сторінок або вкажіть --pages.',
+      noPages: 'Немає сторінок для зміни. Позначте їх у списку сторінок або вкажіть --pages.',
       unknownPages: 'Немає сторінок із назвою: {pages}',
       noMap: 'Виберіть також зображення мапи.',
       noBox:
@@ -9412,7 +9409,8 @@ const ResizerMod = (() => {
         'Рамка калібрування замала. Намалюйте її поверх однієї або кількох цілих клітинок.',
       badCount: 'Вкажіть кількість клітинок по ширині (і висоті) рамки, наприклад 3 або 3 2.',
       badSquarePx: 'Вкажіть розмір клітинки мапи в пікселях, не менше 2.',
-      mapRotated: 'Перед калібруванням поверніть мапу рівно до сторінки (0°, 90°, 180° або 270°).',
+      mapRotated:
+        'Перед калібруванням вирівняйте мапу за сторонами сторінки (поворот 0°, 90°, 180° або 270°).',
       nothingToUndo: 'Нічого скасовувати.',
       badSetting: 'Невідоме налаштування «{key}». Налаштування: {settings}',
       badValue: '«{value}» не підходить для {key}.',
@@ -9420,7 +9418,7 @@ const ResizerMod = (() => {
     help: {
       menu: 'Відкрити меню; якщо вибрано об’єкти, показує їхні розміри.',
       size: 'Змінити розмір вибраних зображень (типово в пікселях).',
-      creature: 'Задати вибраним жетонам розмір істоти в клітинках сітки.',
+      creature: 'Задати вибраним токенам розмір істоти в клітинках сітки.',
       fit: 'Вписати вибрані зображення в сторінку; --keep-ratio зберігає їхню форму.',
       center: 'Поставити вибрані зображення або текст по центру сторінки.',
       calibrate:
@@ -9428,53 +9426,53 @@ const ResizerMod = (() => {
       calibrateCell: 'Масштабувати вибрану мапу за розміром її клітинки в пікселях.',
       page: 'Показати розмір сторінки або змінити його (але не те, що на ній).',
       zoom: 'Масштабувати сторінки з усім вмістом; відстань на клітинку зберігається.',
-      pages: 'Відкрити вибір сторінок або позначити сторінки, щоб масштабувати кілька одразу.',
+      pages: 'Відкрити список сторінок або позначити сторінки, щоб масштабувати кілька одразу.',
       undo: 'Скасувати найновішу зміну (зберігаються останні 10).',
       history: 'Список змін, які можна скасувати; clear забуває їх.',
       settings: 'Показати або змінити налаштування.',
       reset: 'Повернути типові налаштування.',
-      journal: 'Перестворити роздатки довідки та Command Deck.',
+      journal: 'Перестворити роздаткові матеріали «Довідка» та «Панель команд».',
       help: 'Показати цей список.',
     },
     deck: {
       menuTitle: 'Меню',
-      menuDesc: 'Головне меню показує вибране, сторінку і те, що можна скасувати.',
-      selectedTitle: 'Вибрані жетони й зображення',
+      menuDesc: 'Головне меню показує вибране, поточну сторінку і те, що можна скасувати.',
+      selectedTitle: 'Вибрані токени й зображення',
       selectedDesc: 'Спершу виберіть, потім натисніть кнопку.',
       mapTitle: 'Мапа',
       mapDesc: 'Виберіть мапу й рамку, намальовану поверх кількох її клітинок.',
       pageTitle: 'Сторінка',
       pageDesc: 'Масштабуйте поточну сторінку з усім вмістом.',
       historyTitle: 'Історія',
-      historyDesc: 'Скасування повертає найновішу зміну.',
-      footer: 'Повні інструкції в роздатці {help}.',
+      historyDesc: 'Скасування відкочує найновішу зміну.',
+      footer: 'Повні інструкції — у роздатковому матеріалі «{help}».',
     },
     handout: {
       versionLabel: 'Версія',
-      subtitle: 'Зміна розміру жетонів, мап і цілих сторінок',
-      footer: 'Кнопки для всіх дій у роздатці {deck}.',
+      subtitle: 'Зміна розміру токенів, мап і цілих сторінок',
+      footer: 'Кнопки для всіх дій — у роздатковому матеріалі «{deck}».',
       overview: {
         heading: 'Огляд',
-        body: 'Resizer змінює розмір вибраних жетонів і мап, змінює розмір сторінок і масштабує всю сторінку з усім вмістом: мапою, жетонами, малюнками, текстом, стінами, дверима й вікнами. Він працює з редакторами Jumpgate і Legacy, зберігає відстань на клітинку сітки, вирівнює мапи за сіткою і може скасувати останні 10 змін.',
+        body: 'Resizer змінює розмір вибраних токенів і мап, змінює розмір сторінок і масштабує всю сторінку з усім вмістом: мапою, токенами, малюнками, текстом, стінами, дверима й вікнами. Він працює з редакторами Jumpgate і Legacy, зберігає відстань на клітинку сітки, вирівнює мапи за сіткою і може скасувати останні 10 змін.',
       },
       quickStart: {
         heading: 'Швидкий старт',
         steps: [
-          'Відкрийте роздатку Resizer - Command Deck або введіть !resizer для меню.',
-          'Щоб змінити розмір жетонів, виберіть їх і натисніть «Змінити розмір» або «Розмір істоти».',
-          'Щоб масштабувати сторінку, перейдіть на неї й натисніть «Масштабувати сторінку»; 2 подвоює все, 0.5 зменшує вдвічі.',
-          'Щоб підігнати мапу до сітки, намалюйте прямокутник поверх кількох клітинок мапи, виберіть його та мапу й натисніть «Відкалібрувати мапу».',
+          'Відкрийте роздатковий матеріал «Resizer - Панель команд» або введіть !resizer, щоб відкрити меню.',
+          'Щоб змінити розмір токенів, виберіть їх і натисніть «Змінити розмір» або «Розмір істоти».',
+          'Щоб масштабувати сторінку, перейдіть на неї й натисніть «Масштаб сторінки»: 2 збільшує все вдвічі, 0.5 удвічі зменшує.',
+          'Щоб підігнати мапу до сітки, намалюйте прямокутник поверх кількох клітинок мапи, виберіть його разом із мапою й натисніть «Калібрування мапи».',
           'Передумали? Натисніть «Скасувати».',
         ],
       },
       zoom: {
         heading: 'Масштабування сторінок',
         intro:
-          'Масштабування збільшує або зменшує сторінку з усім вмістом відносно її лівого верхнього кута. Клітинки сітки стають більшими чи меншими, але кожна клітинка позначає ту саму відстань (5 футів лишаються 5 футами), тож лінійки, аури, світло жетонів і зір вимірюють так само.',
+          'Масштабування збільшує або зменшує сторінку з усім вмістом відносно її лівого верхнього кута. Клітинки сітки стають більшими чи меншими, але кожна клітинка позначає ту саму відстань (5 футів лишаються 5 футами), тож лінійка, аури, світло й огляд токенів працюють як раніше.',
         points: [
-          'Переміщує й масштабує жетони, зображення мап, малюнки Jumpgate і Legacy, текст, стіни динамічного освітлення, двері й вікна, а також зміщення сітки.',
+          'Переміщує й масштабує токени, зображення мап, малюнки Jumpgate і Legacy, текст, стіни динамічного освітлення, двері й вікна, а також зміщення сітки.',
           'Коефіцієнт може бути 2, 0.5, 150%, 1/2 або "to 140" для клітинок 140 px.',
-          'Збереження розміру жетонів (налаштування або --keep-tokens) переміщує жетони разом із мапою, але не змінює їхній розмір.',
+          'Збереження розміру токенів (налаштування або --keep-tokens) переміщує токени разом із мапою, але не змінює їхній розмір.',
           'Товщина ліній малюнків масштабується разом зі сторінкою, якщо налаштування не вимкнене; стіни зберігають свою товщину.',
           'Малюнки Legacy перемальовуються в новому розмірі (Jumpgate не перемальовує малюнок Legacy, змінений модом), тож отримують нові ID.',
         ],
@@ -9486,18 +9484,18 @@ const ResizerMod = (() => {
         steps: [
           'Покладіть мапу на сторінку й намалюйте прямокутник (будь-яким інструментом малювання) поверх кількох клітинок мапи, від лінії до лінії.',
           'Виберіть мапу й прямокутник разом (Shift-клік).',
-          'Натисніть «Відкалібрувати мапу» і вкажіть, скільки клітинок рамка охоплює по ширині й висоті.',
+          'Натисніть «Калібрування мапи» і вкажіть, скільки клітинок рамка охоплює по ширині та по висоті.',
           'Мапа масштабується й зсувається так, щоб ці клітинки точно збіглися із сіткою сторінки; рамка видаляється.',
         ],
         points: [
-          '«Відкалібрувати й підігнати сторінку» також зсуває мапу в кут сторінки й змінює розмір сторінки під неї.',
+          '«Калібрування й підгонка сторінки» ще й зсуває мапу в кут сторінки та підганяє розмір сторінки під мапу.',
           '«Калібрування за пікселями» обходиться без рамки: вкажіть розмір клітинки мапи в пікселях у її теперішньому вигляді.',
           'Що більша рамка (більше клітинок), то точніша підгонка.',
         ],
       },
       sizes: {
         heading: 'Розміри істот',
-        intro: 'Команда size задає жетонам розмір істоти в клітинках сітки їхньої сторінки.',
+        intro: 'Команда size задає токенам розмір істоти в клітинках сітки їхньої сторінки.',
         colSize: 'Розмір',
         colCommand: 'Команда',
         colCells: 'Клітинки',
@@ -9506,17 +9504,17 @@ const ResizerMod = (() => {
       pages: {
         heading: 'Кілька сторінок одразу',
         points: [
-          '«Вибрати сторінки» відкриває список усіх сторінок; позначте потрібні й натисніть «Масштабувати позначені».',
+          '«Вибрати сторінки» відкриває список усіх сторінок; позначте потрібні й натисніть «Масштаб позначених».',
           'Командою: zoom 2 --pages all, --pages picked, --pages current або назви й ID через кому (--pages Town, Docks).',
-          'Одне скасування повертає весь пакет.',
+          'Одне скасування відкочує все масштабування цілком.',
         ],
       },
       undo: {
         heading: 'Скасування',
         points: [
           'Будь-яку зміну (розмір, вписування, центрування, калібрування, розмір сторінки, масштаб) можна скасувати.',
-          'Останні 10 змін зберігаються в грі, тож переживають перезапуск пісочниці модів.',
-          'Об’єкти, видалені після зміни, зазначаються в повідомленні й пропускаються.',
+          'Останні 10 змін зберігаються в самій грі, тож не губляться після перезапуску пісочниці модів.',
+          'Об’єкти, видалені після зміни, пропускаються, і Resizer про них повідомляє.',
           'Дуже великі зміни (тисячі об’єктів) можуть не вміститися в історію; Resizer про це повідомить.',
         ],
       },
@@ -9532,11 +9530,13 @@ const ResizerMod = (() => {
         colKey: 'Налаштування',
         colDesc: 'Що робить',
         rows: {
-          language: 'Мова меню, повідомлень і роздаток.',
+          language: 'Мова меню, повідомлень і роздаткових матеріалів.',
           command: 'Додаткова назва команди (у 0.0.9 її можна було перейменувати).',
-          keepTokenSize: 'Масштабування переміщує жетони, але зберігає їхній розмір.',
+          keepTokenSize: 'Масштабування переміщує токени, але зберігає їхній розмір.',
           scaleStrokes: 'Масштабування змінює товщину ліній малюнків (стіни зберігають свою).',
           deleteCalibrationBox: 'Калібрування видаляє рамку, за якою проводило вимірювання.',
+          showReadyMessage:
+            'Під час кожного запуску пісочниці API шепоче майстру коротку картку з кнопками Меню, Довідка та Налаштування.',
         },
       },
       api: {
@@ -9546,7 +9546,7 @@ const ResizerMod = (() => {
         colDesc: 'Що робить',
         rows: {
           zoomPage:
-            'Масштабує сторінку з усім вмістом, з можливістю скасування. options.keepTokens зберігає розмір жетонів.',
+            'Масштабує сторінку з усім вмістом, з можливістю скасування. options.keepTokens зберігає розмір токенів.',
           undo: 'Скасовує найновішу зміну.',
           onZoom:
             'Викликає вашу функцію після кожного масштабування (і з 1/factor після його скасування), щоб мод, який зберігає позиції на сторінці, міг їх оновити.',
@@ -9566,10 +9566,10 @@ const ResizerMod = (() => {
       troubleshooting: {
         heading: 'Розв’язання проблем',
         points: [
-          'Інші моди, що запам’ятовують позиції на сторінці (маршрути патрулів, місця жетонів, збережені області), не дізнаються про масштабування, якщо не використовують Resizer.onZoom; перевірте їх після масштабування.',
-          'Гексові сторінки масштабуються як квадратні, але перевірте, чи жетони лишилися у своїх гексах.',
+          'Інші моди, що запам’ятовують позиції на сторінці (маршрути патрулів, місця токенів, збережені області), не дізнаються про масштабування, якщо не використовують Resizer.onZoom; перевірте їх після масштабування.',
+          'Гексові сторінки масштабуються як квадратні, але перевірте, чи токени лишилися у своїх гексах.',
           'Якщо малюнок одразу після масштабування виглядає не на місці, перезавантажте сторінку: Roll20 іноді перемальовує із запізненням.',
-          'Для калібрування мапа має стояти рівно до сторінки; спершу поверніть її на 0°, 90°, 180° або 270°.',
+          'Для калібрування мапа має бути вирівняна за сторонами сторінки; спершу поверніть її на 0°, 90°, 180° або 270°.',
         ],
       },
       languages: {
@@ -9578,6 +9578,7 @@ const ResizerMod = (() => {
         colLanguage: 'Мова',
         colNative: 'Назва мовою оригіналу',
         colCode: 'Код',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Автори',
@@ -9873,7 +9874,7 @@ const ResizerMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -9931,15 +9932,172 @@ const ResizerMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  // What can come before a word and follows the sentence, not the code: an
+  // opening bracket or quote, or a Hebrew prefix and its hyphen.
+  const WORD_START = /^(?:&quot;|\(|\p{Script=Hebrew}+-)*/u;
+  // A bracketed word and the punctuation after it, as in "Hex (V):".
+  const BRACKETED = /^(\([\w-]+\))([.,:;]*)$/;
+
+  // What comes out in the wrong order in right-to-left text.
+  const NEEDS_LTR = [
+    /![a-z]/i, // a chat command
+    /(?:^| )[+-]{1,2}[a-z]/i, // an option
+    /&lt;|\[|\(/, // a placeholder or a name with brackets
+    /×/, // a size or a zoom factor
+    /\d [a-z\d]|\d\/[a-z]/i, // a number and its unit, or two numbers
+  ];
+
+  /**
+   * Returns the length of the punctuation mark that ends a word, if one does.
+   *
+   * @param {string} word Word (escaped HTML text).
+   * @returns {number} Characters, 0 when it ends in something else.
+   */
+  function endMark(word) {
+    if (word.endsWith('&quot;')) {
+      return '&quot;'.length;
+    }
+    const isEntity = /&#?\w{1,9};$/.test(word);
+    return !isEntity && /[).,:;]$/.test(word) ? 1 : 0;
+  }
+
+  /**
+   * Splits a word into its opening punctuation, its core and its closing
+   * punctuation. A bracketed word after another, as in "Hex (V)", stays whole.
+   *
+   * @param {string} word Word (escaped HTML text).
+   * @param {boolean} follows True when it comes straight after a left-to-right word.
+   * @returns {string[]} Start, core and end.
+   */
+  function wordParts(word, follows) {
+    const bracketed = follows && BRACKETED.exec(word);
+    if (bracketed) {
+      return ['', bracketed[1], bracketed[2]];
+    }
+    const start = WORD_START.exec(word)[0];
+    const rest = word.slice(start.length);
+    let length = rest.length;
+    let mark = endMark(rest);
+    while (mark > 0) {
+      length -= mark;
+      mark = endMark(rest.slice(0, length));
+    }
+    return [start, rest.slice(0, length), rest.slice(length)];
+  }
+
+  /**
+   * Wraps the commands, options, placeholders and sizes in a piece of text, each
+   * with the plain words next to it, so a command and its options stay together.
+   *
+   * @param {string} text Text between two tags (escaped HTML).
+   * @returns {string} HTML.
+   */
+  function wrapLtr(text) {
+    let out = '';
+    // Left-to-right words not written out yet, and the space after them
+    let run = '';
+    let space = '';
+    const flush = () => {
+      const wrap = NEEDS_LTR.some((pattern) => pattern.test(run));
+      out += (wrap ? `<span style="${LTR_CODE_STYLE}">${run}</span>` : run) + space;
+      run = '';
+      space = '';
+    };
+    const pieces = text.split(/(\s+)/);
+    for (const [i, piece] of pieces.entries()) {
+      if (piece.trim() === '') {
+        space += piece;
+        continue;
+      }
+      const [start, core, end] = wordParts(piece, run !== '');
+      if (/\p{Script=Hebrew}/u.test(core) || !/[\p{L}\p{N}×]/u.test(core)) {
+        flush();
+        out += piece;
+        continue;
+      }
+      if (start !== '') {
+        flush();
+        out += start;
+      }
+      if (run === '') {
+        out += space;
+        space = '';
+      }
+      run += space + core;
+      space = '';
+      // A list of names after an option, as in "--pages Town, Docks", stays whole
+      if (end === ',' && run.includes('--') && /^[a-z]/i.test(pieces[i + 2] ?? '')) {
+        run += end;
+      } else if (end !== '') {
+        flush();
+        out += end;
+      }
+    }
+    flush();
+    return out;
+  }
+
+  /**
+   * Keeps the commands and sizes shown in a message or handout left to right, so
+   * a right-to-left language does not turn them round. Other languages get the
+   * HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [first, ...rest] = html.split('<');
+    let inCode = false;
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (tag === 'code' || tag === '/code') {
+        inCode = tag === 'code';
+      }
+      const opened = inCode && tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+      const isLtr = inCode || tag.includes(LTR_CODE_STYLE);
+      return `<${opened}>${isLtr ? text : wrapLtr(text)}`;
+    });
+    return wrapLtr(first) + parts.join('');
   }
 
   /**
@@ -9978,6 +10136,11 @@ const ResizerMod = (() => {
   // Persistent state: state.RESIZER. 0.0.9 stored { config: { command,
   // firsttime } } there; 1.0 upgrades that in place, keeping a renamed command.
 
+  // Settings that are on or off.
+  const BOOLEAN_SETTINGS = Object.keys(DEFAULT_SETTINGS).filter(
+    (key) => typeof DEFAULT_SETTINGS[key] === 'boolean'
+  );
+
   /**
    * Returns a fresh, empty state.
    *
@@ -9992,7 +10155,8 @@ const ResizerMod = (() => {
       undo: [],
       // Page IDs ticked in the page picker.
       picked: [],
-      notices: { useroptions: {}, upgradedFrom: null },
+      // installed: the welcome card has been shown (see ready.js).
+      notices: { useroptions: {}, upgradedFrom: null, installed: false },
     };
   }
 
@@ -10033,7 +10197,7 @@ const ResizerMod = (() => {
     const settings = { ...base.settings, ...(isRecord(raw.settings) ? raw.settings : {}) };
     settings.command = cleanCommandName(settings.command) || DEFAULT_COMMAND_NAME;
     settings.language = getLocale(settings.language);
-    for (const key of ['keepTokenSize', 'scaleStrokes', 'deleteCalibrationBox']) {
+    for (const key of BOOLEAN_SETTINGS) {
       settings[key] = typeof settings[key] === 'boolean' ? settings[key] : DEFAULT_SETTINGS[key];
     }
     const clean = {
@@ -10119,7 +10283,11 @@ const ResizerMod = (() => {
   function setSetting(key, value) {
     const s = getSettings();
     if (key === 'language') {
-      s.language = getLocale(value);
+      const code = normalizeLocale(value);
+      if (!code) {
+        return false;
+      }
+      s.language = code;
       return true;
     }
     if (key === 'command') {
@@ -10130,7 +10298,7 @@ const ResizerMod = (() => {
       s.command = name;
       return true;
     }
-    if (key in DEFAULT_SETTINGS && typeof DEFAULT_SETTINGS[key] === 'boolean') {
+    if (BOOLEAN_SETTINGS.includes(key)) {
       const b = parseBoolean(value);
       if (b === null) {
         return false;
@@ -10151,6 +10319,18 @@ const ResizerMod = (() => {
   }
 
   /**
+   * Reads a One-Click useroption. Roll20 sends an unticked checkbox as an empty
+   * string, which means off.
+   *
+   * @param {string} key Setting name.
+   * @param {*} raw Value from globalconfig.
+   * @returns {*} Value for setSetting.
+   */
+  function useroptionValue(key, raw) {
+    return BOOLEAN_SETTINGS.includes(key) && toText(raw) === '' ? false : raw;
+  }
+
+  /**
    * Applies the One-Click useroptions when the GM has changed them.
    *
    * @returns {void}
@@ -10168,13 +10348,878 @@ const ResizerMod = (() => {
     // useroptions only change when the GM edits them, so remember what was last
     // applied; otherwise chat changes would be overwritten on every restart.
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-    for (const key of ['language']) {
+    for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setSetting(key, options[key]);
+        setSetting(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
     s.notices.useroptions = applied;
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a confirmation after a change): a small box with its
+  // own background and text colour, so it reads the same in Roll20's light and
+  // dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text (grids and rows re-lay it out; see buttons.js).
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+
+  const BUTTON_STYLE = [
+    `background:${COLOR_BUTTON_BG}`,
+    `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const BUTTON_SECONDARY_STYLE = [
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `color:${COLOR_TEXT}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  // Matches the section headings of the Help and Command Deck handouts.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getLang());
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Whispers a one-line message (see buildLine) to a player, or to every GM.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+      getLang()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = '';
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      getLang()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${unifyButtonHeights(body)}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(html, getLang());
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getLang());
+  }
+
+  /**
+   * Builds a primary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {string} HTML anchor.
+   */
+  function buildButton(label, command) {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds a secondary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
+   * @returns {string} HTML anchor.
+   */
+  function buildSecondaryButton(label, command, prefixHtml = '') {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, all the same width and height; a button
+   * left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    return alignedGrid(buttons, { columns });
+  }
+
+  /**
+   * Builds label/button rows (settings, page picker): every button has one
+   * width, one right edge and one height; long values wrap inside the button.
+   *
+   * @param {Array<[string, string]>} rows Label text (escaped here) and button HTML.
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows) {
+    // The label's gap goes between it and the button
+    const gap = isRtl(getLang()) ? ';padding:0 0 0 6px' : '';
+    return alignedRows(rows, {
+      buttonPx: 110,
+      labelStyle: `color:${COLOR_MUTED};font-size:0.9em${gap}`,
+    });
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a Twemoji asset URL for a locale flag.
+   *
+   * @param {string} flag Unicode regional-indicator flag.
+   * @returns {string} SVG asset URL or an empty string.
+   */
+  function flagAssetUrl(flag) {
+    const codepoints = Array.from(String(flag || '').trim())
+      .map((character) => character.codePointAt(0).toString(16))
+      .join('-');
+    return codepoints
+      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
+      : '';
+  }
+
+  /**
+   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
+   * flags as letter pairs, so the flag is drawn from an SVG instead.
+   *
+   * @param {object} locale Locale metadata.
+   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
+   */
+  function buildLocaleFlag(locale) {
+    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
+    const url = flagAssetUrl(locale?.flag);
+    if (!url) {
+      return '';
+    }
+    // The gap goes between the flag and the words after it
+    const gap = isRtl(getLang()) ? 'margin-left' : 'margin-right';
+    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;${gap}:4px;" />`;
+  }
+
+  // Pure geometry: no Roll20 calls, so every rule here is unit-tested.
+  //
+  // Page coordinates are pixels from the page's top-left corner, y downwards,
+  // except Jumpgate doors and windows, whose y is measured upwards (negative on
+  // the page). Zooms scale about the page's top-left corner, so a point (x, y)
+  // moves to (x·f, y·f) whatever its kind.
+
+  /**
+   * Returns a page's grid cell size in pixels.
+   *
+   * @param {object} page Page attributes (snapping_increment).
+   * @returns {number} Cell size in pixels (70 when the page has no increment).
+   */
+  function cellPixels(page) {
+    const snap = toNumber(page?.snapping_increment);
+    return PIXELS_PER_UNIT * (snap && snap > 0 ? snap : 1);
+  }
+
+  /**
+   * Returns a page's size in pixels.
+   *
+   * @param {object} page Page attributes (width, height in page units).
+   * @returns {{width: number, height: number}} Size in pixels.
+   */
+  function pagePixels(page) {
+    return {
+      width: (toNumber(page?.width) ?? 0) * PIXELS_PER_UNIT,
+      height: (toNumber(page?.height) ?? 0) * PIXELS_PER_UNIT,
+    };
+  }
+
+  /**
+   * Page attributes after a zoom. The distance per cell (scale_number) is kept,
+   * so rulers, auras and lights still measure the same.
+   *
+   * @param {object} page Page attributes.
+   * @param {number} f Zoom factor.
+   * @returns {object} Changed attributes.
+   */
+  function zoomPage(page, f) {
+    const n = (v, fallback = 0) => toNumber(v) ?? fallback;
+    return {
+      width: roundCoord(n(page.width) * f),
+      height: roundCoord(n(page.height) * f),
+      snapping_increment: roundCoord(n(page.snapping_increment, 1) * f),
+      grid_offset_x: roundCoord(n(page.grid_offset_x) * f),
+      grid_offset_y: roundCoord(n(page.grid_offset_y) * f),
+    };
+  }
+
+  /**
+   * Graphic attributes after a zoom.
+   *
+   * @param {object} g Graphic attributes (left, top, width, height).
+   * @param {number} f Zoom factor.
+   * @param {boolean} [keepSize=false] Move only; keep the width and height.
+   * @returns {object} Changed attributes.
+   */
+  function zoomGraphic(g, f, keepSize = false) {
+    const out = {
+      left: roundCoord((toNumber(g.left) ?? 0) * f),
+      top: roundCoord((toNumber(g.top) ?? 0) * f),
+    };
+    if (!keepSize) {
+      out.width = roundCoord((toNumber(g.width) ?? 0) * f);
+      out.height = roundCoord((toNumber(g.height) ?? 0) * f);
+    }
+    return out;
+  }
+
+  /**
+   * Text attributes after a zoom. Jumpgate accepts any font size.
+   *
+   * @param {object} txt Text attributes.
+   * @param {number} f Zoom factor.
+   * @returns {object} Changed attributes.
+   */
+  function zoomText(txt, f) {
+    const out = {
+      left: roundCoord((toNumber(txt.left) ?? 0) * f),
+      top: roundCoord((toNumber(txt.top) ?? 0) * f),
+      font_size: roundCoord((toNumber(txt.font_size) ?? 16) * f),
+    };
+    for (const key of ['width', 'height']) {
+      const v = toNumber(txt[key]);
+      if (v) {
+        out[key] = roundCoord(v * f);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Parses a Jumpgate drawing's point list.
+   *
+   * @param {*} raw The points attribute (JSON text or an array).
+   * @returns {number[][]|null} Points, or null when unreadable.
+   */
+  function parsePoints(raw) {
+    let pts = raw;
+    if (typeof raw === 'string') {
+      try {
+        pts = JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+    if (!Array.isArray(pts)) {
+      return null;
+    }
+    return pts.every((p) => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite))
+      ? pts
+      : null;
+  }
+
+  /**
+   * Jumpgate drawing (pathv2) attributes after a zoom. x and y are the centre of
+   * the drawing's box and the points are in the drawing's own frame, so scaling
+   * all of them scales the drawing about the page corner.
+   *
+   * @param {object} p Drawing attributes (x, y, points, stroke_width).
+   * @param {number} f Zoom factor.
+   * @param {boolean} [scaleStroke=false] Scale the line width too.
+   * @returns {object|null} Changed attributes, or null when the points are unreadable.
+   */
+  function zoomPathV2(p, f, scaleStroke = false) {
+    const pts = parsePoints(p.points);
+    if (!pts) {
+      return null;
+    }
+    const out = {
+      x: roundCoord((toNumber(p.x) ?? 0) * f),
+      y: roundCoord((toNumber(p.y) ?? 0) * f),
+      points: JSON.stringify(pts.map((pt) => pt.map((v) => roundCoord(v * f)))),
+    };
+    if (scaleStroke) {
+      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
+    }
+    return out;
+  }
+
+  /**
+   * Scales the numbers of a Legacy path (SVG-like commands such as ["M",x,y],
+   * ["L",x,y], ["Q",cx,cy,x,y], ["C",…]).
+   *
+   * @param {*} raw The _path attribute (JSON text or an array).
+   * @param {number} sx Horizontal factor.
+   * @param {number} sy Vertical factor.
+   * @returns {string|null} New path JSON, or null when unreadable.
+   */
+  function scaleLegacyPathData(raw, sx, sy) {
+    let cmds = raw;
+    if (typeof raw === 'string') {
+      try {
+        cmds = JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+    if (!Array.isArray(cmds)) {
+      return null;
+    }
+    const out = [];
+    for (const cmd of cmds) {
+      if (!Array.isArray(cmd) || typeof cmd[0] !== 'string') {
+        return null;
+      }
+      const [op, ...nums] = cmd;
+      if (!nums.every((v) => Number.isFinite(Number(v)))) {
+        return null;
+      }
+      // Numbers come in x, y pairs.
+      out.push([op, ...nums.map((v, i) => roundCoord(Number(v) * (i % 2 === 0 ? sx : sy)))]);
+    }
+    return JSON.stringify(out);
+  }
+
+  /**
+   * Properties for a Legacy path recreated at a new size. Jumpgate does not
+   * redraw a Legacy path whose position or scale an API changes, and resets its
+   * scale to 1 on the next load, so a zoomed Legacy path is drawn again with its
+   * old scale and the zoom baked into its points.
+   *
+   * @param {object} p Path attributes (_path, left, top, width, height, scaleX, scaleY).
+   * @param {number} f Zoom factor.
+   * @param {boolean} [scaleStroke=false] Scale the line width too.
+   * @returns {object|null} New attributes for createObj, or null when unreadable.
+   */
+  function zoomLegacyPath(p, f, scaleStroke = false) {
+    const sx = (toNumber(p.scaleX) ?? 1) * f;
+    const sy = (toNumber(p.scaleY) ?? 1) * f;
+    const data = scaleLegacyPathData(p._path ?? p.path, sx, sy);
+    if (data === null) {
+      return null;
+    }
+    const out = {
+      _path: data,
+      left: roundCoord((toNumber(p.left) ?? 0) * f),
+      top: roundCoord((toNumber(p.top) ?? 0) * f),
+      width: roundCoord((toNumber(p.width) ?? 0) * sx),
+      height: roundCoord((toNumber(p.height) ?? 0) * sy),
+      scaleX: 1,
+      scaleY: 1,
+    };
+    if (scaleStroke) {
+      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
+    }
+    return out;
+  }
+
+  /**
+   * Door or window attributes after a zoom. Their y is measured upwards, which
+   * a scale about the corner leaves the right way round.
+   *
+   * @param {object} d Door or window attributes (x, y, path.handle0/handle1).
+   * @param {number} f Zoom factor.
+   * @returns {object} Changed attributes.
+   */
+  function zoomPortal(d, f) {
+    const handle = (h) => ({
+      x: roundCoord((toNumber(h?.x) ?? 0) * f),
+      y: roundCoord((toNumber(h?.y) ?? 0) * f),
+    });
+    const path = d.path && typeof d.path === 'object' ? d.path : {};
+    return {
+      x: roundCoord((toNumber(d.x) ?? 0) * f),
+      y: roundCoord((toNumber(d.y) ?? 0) * f),
+      path: { ...path, handle0: handle(path.handle0), handle1: handle(path.handle1) },
+    };
+  }
+
+  /**
+   * Size and place for a graphic fitted to the page, also when it is turned on
+   * its side.
+   *
+   * @param {object} g Graphic attributes (width, height, rotation).
+   * @param {object} page Page attributes.
+   * @param {boolean} keepRatio Keep the graphic's shape (fit inside, centred).
+   * @returns {object} New left, top, width, height.
+   */
+  function fitToPage(g, page, keepRatio) {
+    const { width: pw, height: ph } = pagePixels(page);
+    const w = toNumber(g.width) || 1;
+    const h = toNumber(g.height) || 1;
+    // Room for the graphic's own width and height: swapped when it is on its side.
+    const [roomW, roomH] = isOnItsSide(g) ? [ph, pw] : [pw, ph];
+    if (!keepRatio) {
+      return { left: pw / 2, top: ph / 2, width: roomW, height: roomH };
+    }
+    const k = Math.min(roomW / w, roomH / h);
+    return {
+      left: roundCoord(pw / 2),
+      top: roundCoord(ph / 2),
+      width: roundCoord(w * k),
+      height: roundCoord(h * k),
+    };
+  }
+
+  /**
+   * Position for a graphic centred on the page.
+   *
+   * @param {object} page Page attributes.
+   * @param {boolean} horizontal Centre across.
+   * @param {boolean} vertical Centre down.
+   * @returns {object} Changed attributes.
+   */
+  function centreOnPage(page, horizontal, vertical) {
+    const { width: pw, height: ph } = pagePixels(page);
+    const out = {};
+    if (horizontal) {
+      out.left = pw / 2;
+    }
+    if (vertical) {
+      out.top = ph / 2;
+    }
+    return out;
+  }
+
+  /**
+   * Bounding box of a drawing in page pixels.
+   *
+   * @param {string} type 'pathv2' or 'path'.
+   * @param {object} p Drawing attributes.
+   * @returns {{x0: number, y0: number, x1: number, y1: number}|null} Box, or null.
+   */
+  function drawingBox(type, p) {
+    if (type === 'pathv2') {
+      const pts = parsePoints(p.points);
+      if (!pts || pts.length === 0) {
+        return null;
+      }
+      const xs = pts.map((pt) => pt[0]);
+      const ys = pts.map((pt) => pt[1]);
+      const w = Math.max(...xs) - Math.min(...xs);
+      const h = Math.max(...ys) - Math.min(...ys);
+      const cx = toNumber(p.x) ?? 0;
+      const cy = toNumber(p.y) ?? 0;
+      return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+    }
+    const w = (toNumber(p.width) ?? 0) * (toNumber(p.scaleX) ?? 1);
+    const h = (toNumber(p.height) ?? 0) * (toNumber(p.scaleY) ?? 1);
+    const cx = toNumber(p.left) ?? 0;
+    const cy = toNumber(p.top) ?? 0;
+    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+  }
+
+  /**
+   * Positions of the page's grid lines nearest to a point: lines sit at
+   * offset + k·cell across, and (cell·k − offset) down because Jumpgate
+   * measures the vertical offset upwards.
+   *
+   * @param {number} v Coordinate.
+   * @param {number} cell Cell size.
+   * @param {number} offset Grid offset along this axis, already signed for y-down.
+   * @returns {number} Nearest grid line.
+   */
+  function nearestLine(v, cell, offset) {
+    return Math.round((v - offset) / cell) * cell + offset;
+  }
+
+  /**
+   * Works out how to scale and move a map so the squares drawn on it match the
+   * page grid.
+   *
+   * @param {object} map Map graphic attributes (left, top, width, height, rotation).
+   * @param {{x0: number, y0: number, x1: number, y1: number}} box Box drawn over the map's squares.
+   * @param {number} across Squares across the box.
+   * @param {number} down Squares down the box.
+   * @param {object} page Page attributes.
+   * @param {object} [options] Options.
+   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
+   * @returns {{ok: boolean, error?: string, map?: object, page?: object, squarePx?: number[], scale?: number[]}}
+   *   New map (and page) attributes, the map's square size before, and the scale used.
+   */
+  function calibrateFromBox(map, box, across, down, page, { fitPage = false } = {}) {
+    const bw = box.x1 - box.x0;
+    const bh = box.y1 - box.y0;
+    if (!isPositive(across) || !isPositive(down)) {
+      return { ok: false, error: 'errors.badCount' };
+    }
+    if (bw < 4 || bh < 4) {
+      return { ok: false, error: 'errors.boxTooSmall' };
+    }
+    const cell = cellPixels(page);
+    const sqx = bw / across;
+    const sqy = bh / down;
+    const kx = cell / sqx;
+    const ky = cell / sqy;
+    return placeScaledMap(
+      map,
+      page,
+      kx,
+      ky,
+      { x: box.x0, y: box.y0 },
+      { fitPage, squarePx: [sqx, sqy] }
+    );
+  }
+
+  /**
+   * Works out how to scale a map whose squares are a known number of pixels.
+   *
+   * @param {object} map Map graphic attributes.
+   * @param {number} squarePx Pixels per square in the map as it is drawn now.
+   * @param {object} page Page attributes.
+   * @param {object} [options] Options.
+   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
+   * @returns {object} As calibrateFromBox.
+   */
+  function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {}) {
+    if (!isAtLeast(squarePx, 2)) {
+      return { ok: false, error: 'errors.badSquarePx' };
+    }
+    const k = cellPixels(page) / squarePx;
+    return placeScaledMap(map, page, k, k, null, { fitPage, squarePx: [squarePx, squarePx] });
+  }
+
+  /**
+   * True when a graphic is turned on its side (90° or 270°). Roll20 keeps the
+   * width and height it had before it was turned, so its width then runs down
+   * the page.
+   *
+   * @param {object} g Graphic attributes (rotation).
+   * @returns {boolean} True when its width runs down the page.
+   */
+  function isOnItsSide(g) {
+    return Math.abs((toNumber(g.rotation) ?? 0) % 180) === 90;
+  }
+
+  /**
+   * Scales a map about its top-left corner on the page and, when an anchor is given, moves it
+   * so that anchor (a corner of a drawn square) lands on a grid line.
+   *
+   * @param {object} map Map attributes.
+   * @param {object} page Page attributes.
+   * @param {number} kx Horizontal scale.
+   * @param {number} ky Vertical scale.
+   * @param {{x: number, y: number}|null} anchor Point on the map that must sit on grid lines.
+   * @param {object} options Options.
+   * @returns {object} As calibrateFromBox.
+   */
+  function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
+    const onItsSide = isOnItsSide(map);
+    // Width across and height down the page, whichever way the map is turned.
+    const w = toNumber(onItsSide ? map.height : map.width) ?? 0;
+    const h = toNumber(onItsSide ? map.width : map.height) ?? 0;
+    const left0 = (toNumber(map.left) ?? 0) - w / 2;
+    const top0 = (toNumber(map.top) ?? 0) - h / 2;
+    const nw = w * kx;
+    const nh = h * ky;
+    const cell = cellPixels(page);
+    const offX = toNumber(page.grid_offset_x) ?? 0;
+    const offY = -(toNumber(page.grid_offset_y) ?? 0);
+    let nl = left0;
+    let nt = top0;
+    if (anchor) {
+      const ax = left0 + (anchor.x - left0) * kx;
+      const ay = top0 + (anchor.y - top0) * ky;
+      nl += nearestLine(ax, cell, offX) - ax;
+      nt += nearestLine(ay, cell, offY) - ay;
+    }
+    const out = { ok: true, squarePx, scale: [kx, ky] };
+    let pageOut = null;
+    if (fitPage) {
+      // Slide the map by whole cells (which keeps it on the grid) so its corner
+      // is within half a cell of the page corner, then make the page a whole
+      // number of cells just big enough for it.
+      nl -= Math.round(nl / cell) * cell;
+      nt -= Math.round(nt / cell) * cell;
+      const snap = cell / PIXELS_PER_UNIT;
+      pageOut = {
+        width: roundCoord(Math.max(1, Math.ceil((nl + nw) / cell - 1e-6)) * snap),
+        height: roundCoord(Math.max(1, Math.ceil((nt + nh) / cell - 1e-6)) * snap),
+      };
+    }
+    out.map = {
+      left: roundCoord(nl + nw / 2),
+      top: roundCoord(nt + nh / 2),
+      width: roundCoord(onItsSide ? nh : nw),
+      height: roundCoord(onItsSide ? nw : nh),
+    };
+    if (pageOut) {
+      out.page = pageOut;
+    }
+    return out;
+  }
+
+  /**
+   * Reads a zoom factor: 2, x2, ×2, 0.5, 50%, 1/2, or "to <px>" for a target
+   * cell size.
+   *
+   * @param {string[]} words Words after "zoom".
+   * @param {object} page Page attributes, for "to <px>".
+   * @returns {number|null} Factor, or null when unreadable.
+   */
+  function parseFactor(words, page) {
+    const text = words.join(' ').trim().toLowerCase();
+    const to = /^to\s+([\d.]+)\s*(px)?$/.exec(text);
+    if (to) {
+      const px = Number(to[1]);
+      return px > 0 ? px / cellPixels(page) : null;
+    }
+    const m = /^[x×*]?\s*([\d.]+)\s*(%)?$/.exec(text);
+    if (m) {
+      const n = Number(m[1]);
+      if (!Number.isFinite(n) || n <= 0) {
+        return null;
+      }
+      return m[2] ? n / 100 : n;
+    }
+    const frac = /^([\d.]+)\s*\/\s*([\d.]+)$/.exec(text);
+    if (frac) {
+      const a = Number(frac[1]);
+      const b = Number(frac[2]);
+      return a > 0 && b > 0 ? a / b : null;
+    }
+    return null;
+  }
+
+  // The names of Resizer's handouts. They follow the GM's language, so a handout
+  // may still carry its name in the language used before.
+
+  // Earlier translated names, before every Mod used one word per language for
+  // the Command Deck (Afrikaans, Japanese and Korean), so those handouts are
+  // still found and renamed.
+  const EARLIER_NAMES = {
+    help: [],
+    deck: ['Opdragdek', 'コマンド・デッキ', '명령 패널'],
+  };
+
+  /**
+   * Returns a handout's name in a language.
+   *
+   * @param {'help'|'deck'} kind Which handout.
+   * @param {string} [lang] Locale, the GM's by default.
+   * @returns {string} Name such as "Resizer - Help".
+   */
+  function handoutName(kind, lang = getLang()) {
+    const key = `names.${kind}`;
+    return HANDOUT_PREFIX + t(key, lang);
+  }
+
+  /**
+   * Lists the handouts of a kind, under their name in any language: the one
+   * named in the GM's language first.
+   *
+   * @param {'help'|'deck'} kind Which handout.
+   * @returns {object[]} Roll20 handouts.
+   */
+  function findHandouts(kind) {
+    const names = new Set([
+      handoutName(kind),
+      ...SUPPORTED_LOCALES.map((lang) => handoutName(kind, lang)),
+      ...EARLIER_NAMES[kind].map((name) => HANDOUT_PREFIX + name),
+    ]);
+    return [...names].flatMap((name) => findObjs({ _type: 'handout', name }));
+  }
+
+  /**
+   * Returns a handout whatever language its name is in.
+   *
+   * @param {'help'|'deck'} kind Which handout.
+   * @returns {object|null} Roll20 handout.
+   */
+  function findHandout(kind) {
+    return findHandouts(kind)[0] || null;
   }
 
   // Journal handouts: the Help handout and the Command Deck. Both are rebuilt on
@@ -10192,26 +11237,61 @@ const ResizerMod = (() => {
     table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
     th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
     td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#d9c2ff;',
+    code: `font-family:monospace;color:${COLOR_ACCENT};`,
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it
+   * (both escaped). The Mod's icon is the handout's journal avatar, which Roll20
+   * shows above the notes and in the Journal list, so the header does not
+   * repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds the first cell of a Languages-table row: a button with the flag and
+   * code that switches to that language. The language in use is highlighted.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Code of the language in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${getCommand()} set language ${locale.code}`;
+    // One fixed width for every code, so the buttons form a straight column.
+    const size = 'display:block;width:7em;box-sizing:border-box;margin:0;text-align:center;';
+    return `<a href="${escapeHtml(command)}" style="${style}${size}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
 
   /**
    * Builds a table.
    *
    * @param {string[]} headings Column headings (escaped here).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} direction Direction CSS of the language, empty for left to right.
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function directedTable(headings, rows, direction) {
+    const head = headings
+      .map((h) => `<th style="${STYLE.th}${direction}">${escapeHtml(h)}</th>`)
+      .join('');
     const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+      .map(
+        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+      )
       .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -10253,9 +11333,13 @@ const ResizerMod = (() => {
     const command = getCommand();
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    const direction = getDirectionStyle(lang);
+    const table = (headings, rows) => directedTable(headings, rows, direction);
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
     const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
+    const th = (key) => t(`handout.${key}`, lang);
 
     const commands = COMMAND_LIST.map(([cmd, key]) => [
       code(`${command} ${cmd}`.trim()),
@@ -10287,38 +11371,60 @@ const ResizerMod = (() => {
       ['history()', 'history'],
     ].map(([fn, key]) => [code(`Resizer.${fn}`), escapeHtml(t(`handout.api.rows.${key}`, lang))]);
     const locales = LOCALE_DEFINITIONS.map((locale) => [
+      buildLocaleButton(locale, lang),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
-      `${buildLocaleFlag(locale)}${code(locale.code)}`,
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    const zoomBody = p('zoom.intro') + list(raw('zoom.points'));
+    const calibrateBody =
+      p('calibrate.intro') + list(raw('calibrate.steps'), true) + list(raw('calibrate.points'));
+    const sizesBody =
+      p('sizes.intro') +
+      table([th('sizes.colSize'), th('sizes.colCommand'), th('sizes.colCells')], sizes);
+    const commandsBody =
+      p('commands.intro', { command }) +
+      table([th('commands.colCommand'), th('commands.colDesc')], commands);
+    const settingsBody =
+      p('settings.intro') + table([th('settings.colKey'), th('settings.colDesc')], settings);
+    const apiBody = p('api.intro') + table([th('api.colFunction'), th('api.colDesc')], api);
+    const upgradingBody =
+      list(raw('upgrading.points')) +
+      table([th('upgrading.colOld'), th('upgrading.colNew')], legacy);
+    const languagesBody =
+      p('languages.body') +
+      p('languages.switch') +
+      table(
+        [th('languages.colCode'), th('languages.colLanguage'), th('languages.colNative')],
+        locales
+      );
+    const creditsBody = [
+      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.thread, th('credits.thread'))}</p>`,
+      `<p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>`,
+      p('credits.support'),
+    ].join('');
+    const subtitle = `${th('versionLabel')} ${SCRIPT_VERSION} • ${th('subtitle')}`;
+
+    const html = `<div style="${STYLE.outer}${direction}">
+    ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${section('overview', p('overview.body'))}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
-    ${section('zoom', `${p('zoom.intro')}${list(raw('zoom.points'))}`)}
-    ${section('calibrate', `${p('calibrate.intro')}${list(raw('calibrate.steps'), true)}${list(raw('calibrate.points'))}`)}
-    ${section('sizes', `${p('sizes.intro')}${table([t('handout.sizes.colSize', lang), t('handout.sizes.colCommand', lang), t('handout.sizes.colCells', lang)], sizes)}`)}
+    ${section('zoom', zoomBody)}
+    ${section('calibrate', calibrateBody)}
+    ${section('sizes', sizesBody)}
     ${section('pages', list(raw('pages.points')))}
     ${section('undo', list(raw('undo.points')))}
-    ${section('commands', `${p('commands.intro', { command })}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
-    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colOld', lang), t('handout.upgrading.colNew', lang)], legacy)}`)}
+    ${section('commands', commandsBody)}
+    ${section('settings', settingsBody)}
+    ${section('api', apiBody)}
+    ${section('upgrading', upgradingBody)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
-    ${section(
-      'credits',
-      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.thread, t('handout.credits.thread', lang))}</p>
-       <p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>
-       ${p('credits.support')}`
-    )}
-    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
+    ${section('languages', languagesBody)}
+    ${section('credits', creditsBody)}
+    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: handoutName('deck', lang) })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -10344,47 +11450,81 @@ const ResizerMod = (() => {
     const lang = getLocale(locale);
     const command = getCommand();
     const tr = (key, vars) => t(key, lang, vars);
-    const q = (key, answer) => `?{${queryText$1(tr(`queries.${key}`))}|${answer}}`;
-    const btn = (label, cmd, dark = false) =>
-      `<a href="${escapeHtml(`${command} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    const q = (key, answer) => `?{${queryText$1(tr('queries.' + key))}|${answer}}`;
+    const btn = (label, cmd, dark = false) => {
+      const href = escapeHtml((command + ' ' + cmd).trim());
+      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${alignedGrid(buttons, { columns: 3, widthPx: 520 })}`;
     const sizeButtons = Object.keys(CREATURE_SIZES)
       .filter((s) => s !== 'small')
-      .map((s) => btn(tr(`sizes.${s}`), `size ${s}`, true));
+      .map((s) => btn(tr('sizes.' + s), 'size ' + s, true));
+    const boxQueries = `${q('across', 1)} ${q('downCount', 1)}`;
+    const menuButtons = [
+      btn(tr('buttons.menu'), ''),
+      btn(tr('buttons.settings'), 'settings', true),
+      btn(tr('buttons.help'), 'help', true),
+    ];
+    const selectedButtons = [
+      btn(tr('buttons.resize'), `size ${q('width', 70)} ${q('height', 70)} px`),
+      btn(tr('buttons.fit'), 'fit --keep-ratio'),
+      btn(tr('buttons.centre'), 'center both', true),
+      ...sizeButtons,
+    ];
+    const mapButtons = [
+      btn(tr('buttons.calibrate'), `calibrate ${boxQueries}`),
+      btn(tr('buttons.calibrateFit'), `calibrate ${boxQueries} --fit-page`, true),
+      btn(tr('buttons.calibratePx'), `calibrate --cell ${q('squarePx', 100)}`, true),
+    ];
+    const pageButtons = [
+      btn(tr('buttons.zoomIn'), 'zoom 2'),
+      btn(tr('buttons.zoomOut'), 'zoom 1/2'),
+      btn(tr('buttons.zoom'), `zoom ${q('factor', 2)}`, true),
+      btn(tr('buttons.pageSize'), 'page', true),
+      btn(tr('buttons.pages'), 'pages', true),
+    ];
+    const historyButtons = [
+      btn(tr('buttons.undo'), 'undo'),
+      btn(tr('buttons.history'), 'history', true),
+    ];
+    const deckSubtitle = `${tr('names.deck')} • v${SCRIPT_VERSION}`;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
-    ${group('deck.menuTitle', 'deck.menuDesc', [btn(tr('buttons.menu'), ''), btn(tr('buttons.settings'), 'settings', true), btn(tr('buttons.help'), 'help', true)])}
-    ${group('deck.selectedTitle', 'deck.selectedDesc', [btn(tr('buttons.resize'), `size ${q('width', 70)} ${q('height', 70)} px`), btn(tr('buttons.fit'), 'fit --keep-ratio'), btn(tr('buttons.centre'), 'center both', true), ...sizeButtons])}
-    ${group('deck.mapTitle', 'deck.mapDesc', [btn(tr('buttons.calibrate'), `calibrate ${q('across', 1)} ${q('downCount', 1)}`), btn(tr('buttons.calibrateFit'), `calibrate ${q('across', 1)} ${q('downCount', 1)} --fit-page`, true), btn(tr('buttons.calibratePx'), `calibrate --cell ${q('squarePx', 100)}`, true)])}
-    ${group('deck.pageTitle', 'deck.pageDesc', [btn(tr('buttons.zoomIn'), 'zoom 2'), btn(tr('buttons.zoomOut'), 'zoom 1/2'), btn(tr('buttons.zoom'), `zoom ${q('factor', 2)}`, true), btn(tr('buttons.pageSize'), 'page', true), btn(tr('buttons.pages'), 'pages', true)])}
-    ${group('deck.historyTitle', 'deck.historyDesc', [btn(tr('buttons.undo'), 'undo'), btn(tr('buttons.history'), 'history', true)])}
-    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    ${handoutHeader(SCRIPT_NAME, deckSubtitle)}
+    ${group('deck.menuTitle', 'deck.menuDesc', menuButtons)}
+    ${group('deck.selectedTitle', 'deck.selectedDesc', selectedButtons)}
+    ${group('deck.mapTitle', 'deck.mapDesc', mapButtons)}
+    ${group('deck.pageTitle', 'deck.pageDesc', pageButtons)}
+    ${group('deck.historyTitle', 'deck.historyDesc', historyButtons)}
+    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: handoutName('help', lang) }))}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
    * Creates or updates a handout, removing duplicates with the same name.
    *
-   * @param {string} name Handout name.
+   * @param {'help'|'deck'} kind Which handout.
    * @param {string} html Handout notes HTML.
    * @returns {void}
    */
-  function upsertHandout(name, html) {
-    const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
+  function upsertHandout(kind, html) {
+    const name = handoutName(kind);
+    const [primary, ...duplicates] = findHandouts(kind);
     const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
     if (!handout) {
       return;
+    }
+    // A handout named in the language used before takes the new language's name
+    if (handout.get('name') !== name) {
+      handout.set('name', name);
     }
     handout.set({ inplayerjournals: '', controlledby: '' });
     if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
       handout.set('avatar', HANDOUT_ICON);
     }
-    handout.set('notes', html);
+    handout.set('notes', unifyButtonHeights(html));
     for (const dup of duplicates) {
       dup.remove();
     }
@@ -10397,8 +11537,8 @@ const ResizerMod = (() => {
    */
   function installHandouts() {
     const lang = getLang();
-    upsertHandout(HANDOUT_HELP_NAME, buildHelpHtml(lang));
-    upsertHandout(HANDOUT_DECK_NAME, buildDeckHtml(lang));
+    upsertHandout('help', buildHelpHtml(lang));
+    upsertHandout('deck', buildDeckHtml(lang));
   }
 
   // Reading Roll20 objects: what a page holds, what is selected, and which
@@ -10708,7 +11848,8 @@ const ResizerMod = (() => {
    * @returns {void}
    */
   function notifyZoom(pageId, factor) {
-    for (const fn of [...listeners]) {
+    // A copy, so a listener may unsubscribe while the others are told.
+    for (const fn of listeners.slice()) {
       try {
         fn(pageId, factor);
       } catch (err) {
@@ -10937,46 +12078,79 @@ const ResizerMod = (() => {
     if (!entry) {
       return { ok: false };
     }
-    let restored = 0;
-    let missing = 0;
     for (const { type, id } of entry.created || []) {
       getObj(type, id)?.remove();
     }
-    for (const { type, id, props } of entry.removed || []) {
-      const made = createObj(type, props);
-      if (made) {
-        restored++;
-        // Older entries know the drawing by its old ID.
-        if (id) {
-          relink(s.undo, id, made.id);
-        }
-      } else {
-        missing++;
-      }
-    }
-    for (const { type, id, before } of entry.changed || []) {
-      const obj = getObj(type, id);
-      if (obj) {
-        obj.set(before);
-        restored++;
-      } else {
-        missing++;
-      }
-    }
-    for (const { id, before } of entry.pages || []) {
-      const page = getObj('page', id);
-      if (page) {
-        setPageGuarded(page, pickKeys(before, GEOMETRY_KEYS.page));
-      } else {
-        missing++;
-      }
-    }
+    const counts = { restored: 0, missing: 0 };
+    restoreRemoved(entry.removed || [], s.undo, counts);
+    restoreChanged(entry.changed || [], counts);
+    restorePages(entry.pages || [], counts);
     for (const { pageId, factor } of [...(entry.zooms || [])].reverse()) {
       if (factor) {
         notifyZoom(pageId, 1 / factor);
       }
     }
-    return { ok: true, entry, restored, missing };
+    return { ok: true, entry, ...counts };
+  }
+
+  /**
+   * Draws removed objects again, pointing older entries at their new IDs.
+   *
+   * @param {object[]} removed The entry's removed objects.
+   * @param {object[]} history Entries still in the history.
+   * @param {{restored: number, missing: number}} counts Counts to update.
+   * @returns {void}
+   */
+  function restoreRemoved(removed, history, counts) {
+    for (const { type, id, props } of removed) {
+      const made = createObj(type, props);
+      if (!made) {
+        counts.missing++;
+        continue;
+      }
+      counts.restored++;
+      // Older entries know the drawing by its old ID.
+      if (id) {
+        relink(history, id, made.id);
+      }
+    }
+  }
+
+  /**
+   * Puts changed objects back as they were.
+   *
+   * @param {object[]} changed The entry's changed objects.
+   * @param {{restored: number, missing: number}} counts Counts to update.
+   * @returns {void}
+   */
+  function restoreChanged(changed, counts) {
+    for (const { type, id, before } of changed) {
+      const obj = getObj(type, id);
+      if (obj) {
+        obj.set(before);
+        counts.restored++;
+      } else {
+        counts.missing++;
+      }
+    }
+  }
+
+  /**
+   * Puts changed pages back as they were.
+   *
+   * @param {object[]} pages The entry's changed pages.
+   * @param {{restored: number, missing: number}} counts Counts to update.
+   * @returns {void}
+   */
+  function restorePages(pages, counts) {
+    for (const { id, before } of pages) {
+      const page = getObj('page', id);
+      if (page) {
+        setPageGuarded(page, pickKeys(before, GEOMETRY_KEYS.page));
+      } else {
+        counts.missing++;
+      }
+    }
   }
 
   /**
@@ -11126,14 +12300,14 @@ const ResizerMod = (() => {
     const tr = (key, vars) => t(key, lang, vars);
     const q = (key) => tr(`queries.${key}`);
     const page = currentPage(playerId);
-    const parts = [];
-
-    parts.push(buildSectionLabel(tr('menu.selected')));
-    if (selected.length > 0) {
-      parts.push(`<div style="font-size:0.9em">${describeSelection(selected, lang)}</div>`);
-    } else {
-      parts.push(`<div style="font-size:0.9em">${escapeHtml(tr('menu.nothingSelected'))}</div>`);
-    }
+    const selectedHtml =
+      selected.length > 0
+        ? describeSelection(selected, lang)
+        : escapeHtml(tr('menu.nothingSelected'));
+    const parts = [
+      buildSectionLabel(tr('menu.selected')),
+      `<div style="font-size:0.9em">${selectedHtml}</div>`,
+    ];
     const units = choiceQuery(q('unit'), [
       [q('unitPx'), 'px'],
       [q('unitCells'), 'cells'],
@@ -11144,7 +12318,7 @@ const ResizerMod = (() => {
       Object.keys(CREATURE_SIZES).map((s) => [tr(`sizes.${s}`), s])
     );
     parts.push(
-      `<div>${[
+      buildButtonGrid([
         buildButton(
           tr('buttons.resize'),
           `${cmd} size ${textQuery(q('width'), 70)} ${textQuery(q('height'), 70)} ${units} --menu`
@@ -11161,18 +12335,15 @@ const ResizerMod = (() => {
           tr('buttons.centre'),
           `${cmd} center ${choiceQuery(q('centre'), [
             [q('both'), 'both'],
-            [q('across'), 'h'],
+            [q('acrossOnly'), 'h'],
             [q('down'), 'v'],
           ])} --menu`
         ),
         buildSecondaryButton(tr('buttons.sizes'), `${cmd} --menu`),
-      ].join('')}</div>`
-    );
-
-    parts.push(buildSectionLabel(tr('menu.map')));
-    parts.push(`<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`);
-    parts.push(
-      `<div>${[
+      ]),
+      buildSectionLabel(tr('menu.map')),
+      `<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`,
+      buildButtonGrid([
         buildButton(
           tr('buttons.calibrate'),
           `${cmd} calibrate ${textQuery(q('across'), 1)} ${textQuery(q('downCount'), 1)}`
@@ -11185,10 +12356,9 @@ const ResizerMod = (() => {
           tr('buttons.calibratePx'),
           `${cmd} calibrate --cell ${textQuery(q('squarePx'), 100)}`
         ),
-      ].join('')}</div>`
+      ]),
+      buildSectionLabel(tr('menu.page'))
     );
-
-    parts.push(buildSectionLabel(tr('menu.page')));
     if (page) {
       parts.push(
         `<div style="font-size:0.9em"><strong>${escapeHtml(page.get('name') || '')}</strong>: ${escapeHtml(describePage(page, lang))}</div>`
@@ -11200,7 +12370,7 @@ const ResizerMod = (() => {
       [q('unitPx'), 'px'],
     ]);
     parts.push(
-      `<div>${[
+      buildButtonGrid([
         buildButton(
           tr('buttons.zoom'),
           `${cmd} zoom ${textQuery(q('factor'), 2)} ${choiceQuery(q('tokens'), [
@@ -11213,23 +12383,34 @@ const ResizerMod = (() => {
           `${cmd} page ${textQuery(q('width'), 30)} ${textQuery(q('height'), 20)} ${pageUnits} --menu`
         ),
         buildSecondaryButton(tr('buttons.pages'), `${cmd} pages`),
-      ].join('')}</div>`
+      ]),
+      buildDivider()
     );
-
-    parts.push(buildDivider());
     const last = listHistory()[0];
-    parts.push(
-      `<div>${[
-        last
-          ? buildButton(
+    // Undo names the change, so it gets a whole row of its own and the other
+    // three stay one line high.
+    if (last) {
+      parts.push(
+        buildButtonGrid(
+          [
+            buildButton(
               tr('buttons.undoWhat', { what: describeEntry(last, lang) }),
               `${cmd} undo --menu`
-            )
-          : '',
-        buildSecondaryButton(tr('buttons.history'), `${cmd} history`),
-        buildSecondaryButton(tr('buttons.settings'), `${cmd} settings`),
-        buildSecondaryButton(tr('buttons.help'), `${cmd} help`),
-      ].join('')}</div>`
+            ),
+          ],
+          1
+        )
+      );
+    }
+    parts.push(
+      buildButtonGrid(
+        [
+          buildSecondaryButton(tr('buttons.history'), `${cmd} history`),
+          buildSecondaryButton(tr('buttons.settings'), `${cmd} settings`),
+          buildSecondaryButton(tr('buttons.help'), `${cmd} help`),
+        ],
+        3
+      )
     );
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, parts);
   }
@@ -11242,7 +12423,7 @@ const ResizerMod = (() => {
    * @returns {string} Text.
    */
   function describeEntry(entry, lang) {
-    const vars = { ...(entry.vars || {}) };
+    const vars = { ...entry.vars };
     if (typeof vars.factor === 'number') {
       vars.factor = formatNumber(vars.factor);
     }
@@ -11273,15 +12454,15 @@ const ResizerMod = (() => {
         `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('menu.historyHint', lang))}</div>`
       );
     }
-    parts.push(buildDivider());
     parts.push(
-      `<div>${[
+      buildDivider(),
+      buildButtonGrid([
         entries.length > 0 ? buildButton(t('buttons.undo', lang), `${cmd} undo --history`) : '',
         entries.length > 0
           ? buildSecondaryButton(t('buttons.clearHistory', lang), `${cmd} history clear`)
           : '',
         buildSecondaryButton(t('buttons.menu', lang), `${cmd}`),
-      ].join('')}</div>`
+      ])
     );
     whisper(playerId, t('titles.history', lang), parts);
   }
@@ -11297,25 +12478,24 @@ const ResizerMod = (() => {
     const cmd = getCommand();
     const picked = new Set(getState().picked);
     const pages = allPages();
-    const parts = [`<div style="font-size:0.85em">${escapeHtml(t('menu.pickerHint', lang))}</div>`];
-    for (const page of pages.slice(0, MAX_PICKER_PAGES)) {
+    const rows = pages.slice(0, MAX_PICKER_PAGES).map((page) => {
       const on = picked.has(page.id);
       const label = `${on ? '☑' : '☐'} ${page.get('name') || page.id}`;
-      parts.push(
-        buildRow(
-          describePage(page, lang, true),
-          (on ? buildButton : buildSecondaryButton)(label, `${cmd} pick ${page.id} --picker`)
-        )
-      );
-    }
+      const make = on ? buildButton : buildSecondaryButton;
+      return [describePage(page, lang, true), make(label, `${cmd} pick ${page.id} --picker`)];
+    });
+    const parts = [
+      `<div style="font-size:0.85em">${escapeHtml(t('menu.pickerHint', lang))}</div>`,
+      buildButtonRows(rows),
+    ];
     if (pages.length > MAX_PICKER_PAGES) {
       parts.push(
         `<div>${escapeHtml(t('menu.andMore', lang, { count: pages.length - MAX_PICKER_PAGES }))}</div>`
       );
     }
-    parts.push(buildDivider());
     parts.push(
-      `<div>${[
+      buildDivider(),
+      buildButtonGrid([
         buildButton(
           t('buttons.zoomPicked', lang, { count: picked.size }),
           `${cmd} zoom ${textQuery(t('queries.factor', lang), 2)} --pages picked --picker`
@@ -11323,7 +12503,7 @@ const ResizerMod = (() => {
         buildSecondaryButton(t('buttons.pickAll', lang), `${cmd} pick all --picker`),
         buildSecondaryButton(t('buttons.pickNone', lang), `${cmd} pick none --picker`),
         buildSecondaryButton(t('buttons.menu', lang), `${cmd}`),
-      ].join('')}</div>`
+      ])
     );
     whisper(playerId, t('titles.pages', lang), parts);
   }
@@ -11348,30 +12528,33 @@ const ResizerMod = (() => {
       LOCALE_DEFINITIONS.map((d) => [d.nativeName || d.name, d.code])
     );
     const parts = [
-      buildRow(
-        tr('settings.language'),
-        buildSecondaryButton(
-          locale?.nativeName || locale?.name || lang,
-          `${cmd} set language ${langQuery} --settings`,
-          buildLocaleFlag(locale)
-        )
-      ),
-      buildRow(
-        tr('settings.command'),
-        buildSecondaryButton(
-          `!${s.command}`,
-          `${cmd} set command ${textQuery(tr('queries.command'), s.command)} --settings`
-        )
-      ),
-      buildRow(tr('settings.keepTokenSize'), toggle('keepTokenSize')),
-      buildRow(tr('settings.scaleStrokes'), toggle('scaleStrokes')),
-      buildRow(tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')),
+      buildButtonRows([
+        [
+          tr('settings.language'),
+          buildSecondaryButton(
+            locale?.nativeName || locale?.name || lang,
+            `${cmd} set language ${langQuery} --settings`,
+            buildLocaleFlag(locale)
+          ),
+        ],
+        [
+          tr('settings.command'),
+          buildSecondaryButton(
+            `!${s.command}`,
+            `${cmd} set command ${textQuery(tr('queries.command'), s.command)} --settings`
+          ),
+        ],
+        [tr('settings.keepTokenSize'), toggle('keepTokenSize')],
+        [tr('settings.scaleStrokes'), toggle('scaleStrokes')],
+        [tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')],
+        [tr('settings.showReadyMessage'), toggle('showReadyMessage')],
+      ]),
       buildDivider(),
-      `<div>${[
+      buildButtonGrid([
         buildSecondaryButton(tr('buttons.resetSettings'), `${cmd} reset --settings`),
         buildSecondaryButton(tr('buttons.rebuild'), `${cmd} journal rebuild`),
         buildSecondaryButton(tr('buttons.menu'), `${cmd}`),
-      ].join('')}</div>`,
+      ]),
     ];
     whisper(playerId, tr('titles.settings', lang), parts);
   }
@@ -11386,22 +12569,24 @@ const ResizerMod = (() => {
   function showHelp(playerId, commands) {
     const lang = getLang();
     const cmd = getCommand();
-    const link = (name) => {
-      const handout = findObjs({ _type: 'handout', name })[0];
+    const link = (kind) => {
+      const name = handoutName(kind, lang);
+      const handout = findHandout(kind);
       return handout
         ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:inherit">${escapeHtml(name)}</a>`
         : escapeHtml(name);
     };
     const rows = commands
-      .map(
-        ([c, key]) =>
-          `<div><code>${escapeHtml(`${cmd} ${c}`.trim())}</code> – ${escapeHtml(t(`help.${key}`, lang))}</div>`
-      )
+      .map(([c, key]) => {
+        const command = escapeHtml(`${cmd} ${c}`.trim());
+        const desc = escapeHtml(t(`help.${key}`, lang));
+        return `<div><code>${command}</code> – ${desc}</div>`;
+      })
       .join('');
     whisper(playerId, t('titles.help', lang), [
       `<div style="font-size:0.9em">${rows}</div>`,
       buildDivider(),
-      `<div style="font-size:0.85em">${escapeHtml(t('menu.handouts', lang))} ${link(HANDOUT_HELP_NAME)} • ${link(HANDOUT_DECK_NAME)}</div>`,
+      `<div style="font-size:0.85em">${escapeHtml(t('menu.handouts', lang))} ${link('help')} • ${link('deck')}</div>`,
     ]);
   }
 
@@ -11561,7 +12746,7 @@ const ResizerMod = (() => {
    * @returns {{ok: boolean, error?: string, count?: number, skipped?: number, stored?: boolean}} Result.
    */
   function resizeGraphics(items, width, height, unit) {
-    if (!(width > 0) || !(height > 0)) {
+    if (!isPositive(width) || !isPositive(height)) {
       return { ok: false, error: 'errors.badSize' };
     }
     const graphics = items.filter((i) => i.type === 'graphic');
@@ -11611,7 +12796,7 @@ const ResizerMod = (() => {
     const toUnits = (v) => toPixels(v, unit, pa) / PIXELS_PER_UNIT;
     const w = roundCoord(toUnits(width));
     const h = roundCoord(toUnits(height));
-    if (!(w >= 1) || !(h >= 1) || w > MAX_PAGE_UNITS || h > MAX_PAGE_UNITS) {
+    if (!isAtLeast(w, 1) || !isAtLeast(h, 1) || w > MAX_PAGE_UNITS || h > MAX_PAGE_UNITS) {
       return { ok: false, error: 'errors.badPageSize', vars: { max: MAX_PAGE_UNITS } };
     }
     const rec = startChange('history.page', { page: page.get('name'), width: w, height: h });
@@ -11686,6 +12871,31 @@ const ResizerMod = (() => {
   }
 
   /**
+   * Works out a calibration from a typed square size or from the drawn box.
+   *
+   * @param {object} ma Map attributes.
+   * @param {{type: string, obj: object}|null} box Box drawn over the map's squares.
+   * @param {object} pa Page attributes.
+   * @param {object} options As calibrateMap.
+   * @returns {object} Plan from calibrateFromSquare or calibrateFromBox, or an error.
+   */
+  function planCalibration(ma, box, pa, options) {
+    if (options.squarePx) {
+      return calibrateFromSquare(ma, options.squarePx, pa, { fitPage: options.fitPage });
+    }
+    if (!box) {
+      return { ok: false, error: 'errors.noBox' };
+    }
+    const b = drawingBox(box.type, attrsOf(box.obj));
+    if (!b) {
+      return { ok: false, error: 'errors.boxUnreadable' };
+    }
+    const across = options.across ?? 1;
+    const down = options.down ?? across;
+    return calibrateFromBox(ma, b, across, down, pa, { fitPage: options.fitPage });
+  }
+
+  /**
    * Scales and moves a map so the squares drawn on it match the page grid.
    *
    * @param {Array<{type: string, obj: object}>} items Selected objects (a map, and a box
@@ -11703,8 +12913,7 @@ const ResizerMod = (() => {
     if (!map) {
       return { ok: false, error: 'errors.noMap' };
     }
-    const rotation = (((toNumber(map.get('rotation')) || 0) % 360) + 360) % 360;
-    if (rotation % 180 !== 0) {
+    if ((toNumber(map.get('rotation')) || 0) % 90 !== 0) {
       return { ok: false, error: 'errors.mapRotated' };
     }
     const page = getObj('page', map.get('_pageid'));
@@ -11712,22 +12921,7 @@ const ResizerMod = (() => {
       return { ok: false, error: 'errors.noPage' };
     }
     const pa = pageAttrs(page);
-    const ma = attrsOf(map);
-    let plan;
-    if (options.squarePx) {
-      plan = calibrateFromSquare(ma, options.squarePx, pa, { fitPage: options.fitPage });
-    } else {
-      if (!box) {
-        return { ok: false, error: 'errors.noBox' };
-      }
-      const b = drawingBox(box.type, attrsOf(box.obj));
-      if (!b) {
-        return { ok: false, error: 'errors.boxUnreadable' };
-      }
-      const across = options.across ?? 1;
-      const down = options.down ?? across;
-      plan = calibrateFromBox(ma, b, across, down, pa, { fitPage: options.fitPage });
-    }
+    const plan = planCalibration(attrsOf(map), box, pa, options);
     if (!plan.ok) {
       return plan;
     }
@@ -11788,9 +12982,16 @@ const ResizerMod = (() => {
   // --menu, --settings, --history or --picker to show their card again.
 
   // Flags that name the card to show after a change.
-  const BACK_FLAGS = ['menu', 'settings', 'history', 'picker'];
+  const BACK_FLAGS = new Set(['menu', 'settings', 'history', 'picker']);
   // Flags that take no value.
-  const SWITCHES = ['keep-tokens', 'scale-tokens', 'keep-ratio', 'stretch', 'fit-page', 'keep-box'];
+  const SWITCHES = new Set([
+    'keep-tokens',
+    'scale-tokens',
+    'keep-ratio',
+    'stretch',
+    'fit-page',
+    'keep-box',
+  ]);
 
   /**
    * Splits command words into plain arguments and flags.
@@ -11823,15 +13024,31 @@ const ResizerMod = (() => {
         pages = takeRest().join(' ');
       } else if (word === '--cell') {
         cell = toNumber(takeRest()[0]);
-      } else if (word.startsWith('--') && BACK_FLAGS.includes(word.slice(2))) {
+      } else if (word.startsWith('--') && BACK_FLAGS.has(word.slice(2))) {
         back = word.slice(2);
-      } else if (word.startsWith('--') && SWITCHES.includes(word.slice(2))) {
+      } else if (word.startsWith('--') && SWITCHES.has(word.slice(2))) {
         flags.add(word.slice(2));
       } else {
         args.push(words[i]);
       }
     }
     return { args, ids, pages, cell, flags, back };
+  }
+
+  /**
+   * Rewrites 0.0.9's `config command|<name>` as `set command <name>`, and a
+   * bare `config` as `settings`.
+   *
+   * @param {string[]} words Words after `config`.
+   * @returns {{sub: string, words: string[]}} 1.0 command.
+   */
+  function translateLegacyConfig(words) {
+    const [setting] = words;
+    if (setting?.includes('|')) {
+      const [key, ...value] = setting.split('|');
+      return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
+    }
+    return { sub: 'settings', words };
   }
 
   /**
@@ -11867,12 +13084,7 @@ const ResizerMod = (() => {
       return { sub, words: [words[0], words[1], 'px', ...words.slice(3)] };
     }
     if (sub === 'config') {
-      const [setting] = words;
-      if (setting && setting.includes('|')) {
-        const [key, ...value] = setting.split('|');
-        return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
-      }
-      return { sub: 'settings', words };
+      return translateLegacyConfig(words);
     }
     if (sub === 'centre') {
       return { sub: 'center', words };
@@ -11888,7 +13100,7 @@ const ResizerMod = (() => {
    * @returns {void}
    */
   function notify(ctx, text) {
-    whisper(ctx.playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>`);
+    whisperLine(ctx.playerId, escapeHtml(text));
   }
 
   /**
@@ -12034,7 +13246,7 @@ const ResizerMod = (() => {
       if (items.length === 0) {
         return;
       }
-      if (word in CREATURE_SIZES) {
+      if (Object.hasOwn(CREATURE_SIZES, word)) {
         const result = sizeToCreature(items, word);
         if (!result.ok) {
           fail(ctx, result);
@@ -12263,13 +13475,7 @@ const ResizerMod = (() => {
     set(ctx) {
       const [key = '', ...rest] = ctx.args;
       const value = rest.join(' ');
-      const known = [
-        'language',
-        'command',
-        'keepTokenSize',
-        'scaleStrokes',
-        'deleteCalibrationBox',
-      ];
+      const known = Object.keys(DEFAULT_SETTINGS);
       const match = known.find((k) => k.toLowerCase() === key.toLowerCase());
       if (!match) {
         whisperError(
@@ -12286,8 +13492,13 @@ const ResizerMod = (() => {
         installHandouts();
       }
       const lang = getLang();
-      const shown = match === 'command' ? getCommand() : String(getSettings()[match]);
-      notify({ ...ctx }, t('messages.settingChanged', lang, { key: match, value: shown }));
+      notify(
+        { ...ctx },
+        t('messages.settingChanged', lang, {
+          key: t(`settings.${match}`, lang),
+          value: settingText(match, lang),
+        })
+      );
       if (match === 'command') {
         installHandouts();
       }
@@ -12304,6 +13515,24 @@ const ResizerMod = (() => {
       notify(ctx, t('messages.handoutsRebuilt', ctx.lang));
     },
   };
+
+  /**
+   * Says what a setting is now, as the Settings card shows it.
+   *
+   * @param {string} key Setting.
+   * @param {string} lang Locale.
+   * @returns {string} Text such as "On", "Deutsch" or "!resizer".
+   */
+  function settingText(key, lang) {
+    if (key === 'command') {
+      return getCommand();
+    }
+    if (key === 'language') {
+      const locale = LOCALE_DEFINITIONS.find((d) => d.code === lang);
+      return locale?.nativeName || locale?.name || lang;
+    }
+    return t(getSettings()[key] ? 'menu.on' : 'menu.off', lang);
+  }
 
   /**
    * Runs one command.
@@ -12324,15 +13553,15 @@ const ResizerMod = (() => {
       lang: getLang(),
       ...parsed,
     };
-    const handler = HANDLERS[name];
-    if (!handler) {
+    // Only Resizer's own commands: every object also has "constructor" and others.
+    if (!Object.hasOwn(HANDLERS, name)) {
       whisperError(
         ctx.playerId,
         t('errors.unknownCommand', ctx.lang, { command: rawSub, help: `${getCommand()} help` })
       );
       return;
     }
-    handler(ctx);
+    HANDLERS[name](ctx);
   }
 
   /**
@@ -12368,6 +13597,119 @@ const ResizerMod = (() => {
         t('errors.unexpected', getLang(), { message: err?.message || String(err) })
       );
     }
+  }
+
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern for
+  // every Mod: off by default; Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Returns a link that opens a handout, or a command when the handout is missing.
+   *
+   * @param {'help'|'deck'} kind Which handout.
+   * @param {string} fallback Command to run when there is no such handout.
+   * @returns {string} Link target.
+   */
+  function handoutTarget(kind, fallback) {
+    const handout = findHandout(kind);
+    return handout ? `http://journal.roll20.net/handout/${handout.id}` : fallback;
+  }
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    return buildSecondaryButton(
+      t('buttons.help', lang),
+      handoutTarget('help', `${getCommand()} help`)
+    );
+  }
+
+  /**
+   * Returns the "Resizer x.y.z is ready." line.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function readyLine(lang) {
+    return `<div><strong>${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</strong></div>`;
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    const lang = getLang();
+    const cmd = getCommand();
+    return [
+      readyLine(lang),
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), cmd),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${cmd} settings`),
+          buildSecondaryButton(t('buttons.hideReady', lang), `${cmd} set showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install, or the first start after an
+   * upgrade from 0.0.9).
+   *
+   * @param {boolean} upgraded True when the game had Resizer 0.0.9.
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody(upgraded) {
+    const lang = getLang();
+    const cmd = getCommand();
+    const intro = upgraded
+      ? t('messages.upgraded', lang, { command: cmd })
+      : t('messages.welcome', lang);
+    return [
+      readyLine(lang),
+      `<div style="margin-top:3px">${escapeHtml(intro)}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), cmd),
+          buildButton(t('names.deck', lang), handoutTarget('deck', `${cmd} journal rebuild`)),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${cmd} settings`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install (or after an upgrade from
+   * 0.0.9), or the ready card when the setting is on. Call once at start-up,
+   * after the handouts are made (so the buttons can open them).
+   *
+   * @param {boolean} [upgraded=false] True when the game had Resizer 0.0.9.
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage(upgraded = false) {
+    const s = getState();
+    if (!s.notices.installed || upgraded) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody(upgraded));
+      return 'welcome';
+    }
+    if (getSettings().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody());
+      return 'ready';
+    }
+    return '';
   }
 
   let ready = false;
@@ -12421,12 +13763,13 @@ const ResizerMod = (() => {
   }
 
   /**
-   * Startup: load state, upgrade 0.0.9, write the handouts and greet the GM.
+   * Startup: load state, upgrade 0.0.9, write the handouts and greet the GM
+   * (first install only, unless the ready message is turned on).
    *
    * @returns {void}
    */
   function checkInstall() {
-    const { fresh, upgraded } = initialiseState();
+    const { upgraded } = initialiseState();
     applyGlobalConfig();
     ready = true;
     try {
@@ -12437,20 +13780,8 @@ const ResizerMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const lang = getLang();
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-    if (upgraded) {
-      lines.push(
-        `<div style="margin-top:3px">${escapeHtml(t('messages.upgraded', lang, { command: getCommand() }))}</div>`
-      );
-    } else if (fresh) {
-      lines.push(`<div style="margin-top:3px">${escapeHtml(t('messages.welcome', lang))}</div>`);
-    }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { command: getCommand() }))}</div>`
-    );
     getState().version = SCRIPT_VERSION;
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    sendStartMessage(upgraded);
   }
 
   /**

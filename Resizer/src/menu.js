@@ -4,17 +4,16 @@
 
 import {
   buildButton,
+  buildButtonGrid,
+  buildButtonRows,
   buildDivider,
   buildLocaleFlag,
-  buildRow,
   buildSecondaryButton,
   buildSectionLabel,
   whisper,
 } from './chat.js';
 import {
   CREATURE_SIZES,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
   MAX_LISTED,
   MAX_PICKER_PAGES,
   PIXELS_PER_UNIT,
@@ -22,6 +21,7 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { cellPixels } from './geometry.js';
+import { findHandout, handoutName } from './handouts.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { attrsOf, objectName } from './objects.js';
 import { allPages, currentPage } from './pages.js';
@@ -135,14 +135,14 @@ export function showMainMenu(playerId, selected = []) {
   const tr = (key, vars) => t(key, lang, vars);
   const q = (key) => tr(`queries.${key}`);
   const page = currentPage(playerId);
-  const parts = [];
-
-  parts.push(buildSectionLabel(tr('menu.selected')));
-  if (selected.length > 0) {
-    parts.push(`<div style="font-size:0.9em">${describeSelection(selected, lang)}</div>`);
-  } else {
-    parts.push(`<div style="font-size:0.9em">${escapeHtml(tr('menu.nothingSelected'))}</div>`);
-  }
+  const selectedHtml =
+    selected.length > 0
+      ? describeSelection(selected, lang)
+      : escapeHtml(tr('menu.nothingSelected'));
+  const parts = [
+    buildSectionLabel(tr('menu.selected')),
+    `<div style="font-size:0.9em">${selectedHtml}</div>`,
+  ];
   const units = choiceQuery(q('unit'), [
     [q('unitPx'), 'px'],
     [q('unitCells'), 'cells'],
@@ -153,7 +153,7 @@ export function showMainMenu(playerId, selected = []) {
     Object.keys(CREATURE_SIZES).map((s) => [tr(`sizes.${s}`), s])
   );
   parts.push(
-    `<div>${[
+    buildButtonGrid([
       buildButton(
         tr('buttons.resize'),
         `${cmd} size ${textQuery(q('width'), 70)} ${textQuery(q('height'), 70)} ${units} --menu`
@@ -170,18 +170,15 @@ export function showMainMenu(playerId, selected = []) {
         tr('buttons.centre'),
         `${cmd} center ${choiceQuery(q('centre'), [
           [q('both'), 'both'],
-          [q('across'), 'h'],
+          [q('acrossOnly'), 'h'],
           [q('down'), 'v'],
         ])} --menu`
       ),
       buildSecondaryButton(tr('buttons.sizes'), `${cmd} --menu`),
-    ].join('')}</div>`
-  );
-
-  parts.push(buildSectionLabel(tr('menu.map')));
-  parts.push(`<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`);
-  parts.push(
-    `<div>${[
+    ]),
+    buildSectionLabel(tr('menu.map')),
+    `<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`,
+    buildButtonGrid([
       buildButton(
         tr('buttons.calibrate'),
         `${cmd} calibrate ${textQuery(q('across'), 1)} ${textQuery(q('downCount'), 1)}`
@@ -194,10 +191,9 @@ export function showMainMenu(playerId, selected = []) {
         tr('buttons.calibratePx'),
         `${cmd} calibrate --cell ${textQuery(q('squarePx'), 100)}`
       ),
-    ].join('')}</div>`
+    ]),
+    buildSectionLabel(tr('menu.page'))
   );
-
-  parts.push(buildSectionLabel(tr('menu.page')));
   if (page) {
     parts.push(
       `<div style="font-size:0.9em"><strong>${escapeHtml(page.get('name') || '')}</strong>: ${escapeHtml(describePage(page, lang))}</div>`
@@ -209,7 +205,7 @@ export function showMainMenu(playerId, selected = []) {
     [q('unitPx'), 'px'],
   ]);
   parts.push(
-    `<div>${[
+    buildButtonGrid([
       buildButton(
         tr('buttons.zoom'),
         `${cmd} zoom ${textQuery(q('factor'), 2)} ${choiceQuery(q('tokens'), [
@@ -222,23 +218,34 @@ export function showMainMenu(playerId, selected = []) {
         `${cmd} page ${textQuery(q('width'), 30)} ${textQuery(q('height'), 20)} ${pageUnits} --menu`
       ),
       buildSecondaryButton(tr('buttons.pages'), `${cmd} pages`),
-    ].join('')}</div>`
+    ]),
+    buildDivider()
   );
-
-  parts.push(buildDivider());
   const last = listHistory()[0];
-  parts.push(
-    `<div>${[
-      last
-        ? buildButton(
+  // Undo names the change, so it gets a whole row of its own and the other
+  // three stay one line high.
+  if (last) {
+    parts.push(
+      buildButtonGrid(
+        [
+          buildButton(
             tr('buttons.undoWhat', { what: describeEntry(last, lang) }),
             `${cmd} undo --menu`
-          )
-        : '',
-      buildSecondaryButton(tr('buttons.history'), `${cmd} history`),
-      buildSecondaryButton(tr('buttons.settings'), `${cmd} settings`),
-      buildSecondaryButton(tr('buttons.help'), `${cmd} help`),
-    ].join('')}</div>`
+          ),
+        ],
+        1
+      )
+    );
+  }
+  parts.push(
+    buildButtonGrid(
+      [
+        buildSecondaryButton(tr('buttons.history'), `${cmd} history`),
+        buildSecondaryButton(tr('buttons.settings'), `${cmd} settings`),
+        buildSecondaryButton(tr('buttons.help'), `${cmd} help`),
+      ],
+      3
+    )
   );
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, parts);
 }
@@ -251,7 +258,7 @@ export function showMainMenu(playerId, selected = []) {
  * @returns {string} Text.
  */
 export function describeEntry(entry, lang) {
-  const vars = { ...(entry.vars || {}) };
+  const vars = { ...entry.vars };
   if (typeof vars.factor === 'number') {
     vars.factor = formatNumber(vars.factor);
   }
@@ -282,15 +289,15 @@ export function showHistory(playerId) {
       `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('menu.historyHint', lang))}</div>`
     );
   }
-  parts.push(buildDivider());
   parts.push(
-    `<div>${[
+    buildDivider(),
+    buildButtonGrid([
       entries.length > 0 ? buildButton(t('buttons.undo', lang), `${cmd} undo --history`) : '',
       entries.length > 0
         ? buildSecondaryButton(t('buttons.clearHistory', lang), `${cmd} history clear`)
         : '',
       buildSecondaryButton(t('buttons.menu', lang), `${cmd}`),
-    ].join('')}</div>`
+    ])
   );
   whisper(playerId, t('titles.history', lang), parts);
 }
@@ -306,25 +313,24 @@ export function showPagePicker(playerId) {
   const cmd = getCommand();
   const picked = new Set(getState().picked);
   const pages = allPages();
-  const parts = [`<div style="font-size:0.85em">${escapeHtml(t('menu.pickerHint', lang))}</div>`];
-  for (const page of pages.slice(0, MAX_PICKER_PAGES)) {
+  const rows = pages.slice(0, MAX_PICKER_PAGES).map((page) => {
     const on = picked.has(page.id);
     const label = `${on ? '☑' : '☐'} ${page.get('name') || page.id}`;
-    parts.push(
-      buildRow(
-        describePage(page, lang, true),
-        (on ? buildButton : buildSecondaryButton)(label, `${cmd} pick ${page.id} --picker`)
-      )
-    );
-  }
+    const make = on ? buildButton : buildSecondaryButton;
+    return [describePage(page, lang, true), make(label, `${cmd} pick ${page.id} --picker`)];
+  });
+  const parts = [
+    `<div style="font-size:0.85em">${escapeHtml(t('menu.pickerHint', lang))}</div>`,
+    buildButtonRows(rows),
+  ];
   if (pages.length > MAX_PICKER_PAGES) {
     parts.push(
       `<div>${escapeHtml(t('menu.andMore', lang, { count: pages.length - MAX_PICKER_PAGES }))}</div>`
     );
   }
-  parts.push(buildDivider());
   parts.push(
-    `<div>${[
+    buildDivider(),
+    buildButtonGrid([
       buildButton(
         t('buttons.zoomPicked', lang, { count: picked.size }),
         `${cmd} zoom ${textQuery(t('queries.factor', lang), 2)} --pages picked --picker`
@@ -332,7 +338,7 @@ export function showPagePicker(playerId) {
       buildSecondaryButton(t('buttons.pickAll', lang), `${cmd} pick all --picker`),
       buildSecondaryButton(t('buttons.pickNone', lang), `${cmd} pick none --picker`),
       buildSecondaryButton(t('buttons.menu', lang), `${cmd}`),
-    ].join('')}</div>`
+    ])
   );
   whisper(playerId, t('titles.pages', lang), parts);
 }
@@ -357,30 +363,33 @@ export function showSettings(playerId) {
     LOCALE_DEFINITIONS.map((d) => [d.nativeName || d.name, d.code])
   );
   const parts = [
-    buildRow(
-      tr('settings.language'),
-      buildSecondaryButton(
-        locale?.nativeName || locale?.name || lang,
-        `${cmd} set language ${langQuery} --settings`,
-        buildLocaleFlag(locale)
-      )
-    ),
-    buildRow(
-      tr('settings.command'),
-      buildSecondaryButton(
-        `!${s.command}`,
-        `${cmd} set command ${textQuery(tr('queries.command'), s.command)} --settings`
-      )
-    ),
-    buildRow(tr('settings.keepTokenSize'), toggle('keepTokenSize')),
-    buildRow(tr('settings.scaleStrokes'), toggle('scaleStrokes')),
-    buildRow(tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')),
+    buildButtonRows([
+      [
+        tr('settings.language'),
+        buildSecondaryButton(
+          locale?.nativeName || locale?.name || lang,
+          `${cmd} set language ${langQuery} --settings`,
+          buildLocaleFlag(locale)
+        ),
+      ],
+      [
+        tr('settings.command'),
+        buildSecondaryButton(
+          `!${s.command}`,
+          `${cmd} set command ${textQuery(tr('queries.command'), s.command)} --settings`
+        ),
+      ],
+      [tr('settings.keepTokenSize'), toggle('keepTokenSize')],
+      [tr('settings.scaleStrokes'), toggle('scaleStrokes')],
+      [tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')],
+      [tr('settings.showReadyMessage'), toggle('showReadyMessage')],
+    ]),
     buildDivider(),
-    `<div>${[
+    buildButtonGrid([
       buildSecondaryButton(tr('buttons.resetSettings'), `${cmd} reset --settings`),
       buildSecondaryButton(tr('buttons.rebuild'), `${cmd} journal rebuild`),
       buildSecondaryButton(tr('buttons.menu'), `${cmd}`),
-    ].join('')}</div>`,
+    ]),
   ];
   whisper(playerId, tr('titles.settings', lang), parts);
 }
@@ -395,21 +404,23 @@ export function showSettings(playerId) {
 export function showHelp(playerId, commands) {
   const lang = getLang();
   const cmd = getCommand();
-  const link = (name) => {
-    const handout = findObjs({ _type: 'handout', name })[0];
+  const link = (kind) => {
+    const name = handoutName(kind, lang);
+    const handout = findHandout(kind);
     return handout
       ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:inherit">${escapeHtml(name)}</a>`
       : escapeHtml(name);
   };
   const rows = commands
-    .map(
-      ([c, key]) =>
-        `<div><code>${escapeHtml(`${cmd} ${c}`.trim())}</code> – ${escapeHtml(t(`help.${key}`, lang))}</div>`
-    )
+    .map(([c, key]) => {
+      const command = escapeHtml(`${cmd} ${c}`.trim());
+      const desc = escapeHtml(t(`help.${key}`, lang));
+      return `<div><code>${command}</code> – ${desc}</div>`;
+    })
     .join('');
   whisper(playerId, t('titles.help', lang), [
     `<div style="font-size:0.9em">${rows}</div>`,
     buildDivider(),
-    `<div style="font-size:0.85em">${escapeHtml(t('menu.handouts', lang))} ${link(HANDOUT_HELP_NAME)} • ${link(HANDOUT_DECK_NAME)}</div>`,
+    `<div style="font-size:0.85em">${escapeHtml(t('menu.handouts', lang))} ${link('help')} • ${link('deck')}</div>`,
   ]);
 }

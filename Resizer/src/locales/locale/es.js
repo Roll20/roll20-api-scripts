@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: 'Ayuda',
+    deck: 'Panel de comandos',
+  },
   titles: {
-    ready: 'Resizer está listo.',
     history: 'Historial de Resizer',
     pages: 'Páginas de Resizer',
     settings: 'Ajustes de Resizer',
     help: 'Ayuda de Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
   },
   menu: {
     selected: 'Seleccionado',
@@ -21,8 +28,8 @@ export default {
     historyHint: 'Deshacer revierte primero el cambio más reciente.',
     minutesAgo: 'hace {minutes} min',
     pickerHint: 'Marca las páginas que quieres ampliar juntas y pulsa Zoom a las marcadas.',
-    on: 'Sí',
-    off: 'No',
+    on: 'Activado',
+    off: 'Desactivado',
     handouts: 'Ayuda completa en los documentos:',
   },
   kinds: {
@@ -73,6 +80,7 @@ export default {
     help: 'Ayuda',
     resetSettings: 'Restablecer ajustes',
     rebuild: 'Regenerar documentos',
+    hideReady: 'Ocultar al cargar',
   },
   queries: {
     width: 'Ancho',
@@ -87,6 +95,7 @@ export default {
     no: 'No - estirar a la página',
     centre: 'Centrar',
     both: 'En ambos sentidos',
+    acrossOnly: 'Solo en horizontal',
     across: 'Casillas a lo ancho del recuadro',
     down: 'Solo en vertical',
     downCount: 'Casillas a lo alto del recuadro',
@@ -104,6 +113,7 @@ export default {
     keepTokenSize: 'Mantener el tamaño de las fichas al hacer zoom',
     scaleStrokes: 'Escalar el grosor de línea de los dibujos',
     deleteCalibrationBox: 'Borrar el recuadro de calibración',
+    showReadyMessage: 'Mostrar el mensaje de listo al cargar',
   },
   history: {
     change: 'Cambio',
@@ -123,7 +133,6 @@ export default {
     welcome: 'Selecciona algo y abre el menú para redimensionarlo, o haz zoom a toda una página.',
     upgraded:
       'Actualizado desde Resizer 0.0.9. Tu comando {command} y los comandos antiguos siguen funcionando.',
-    readyHint: 'Escribe {command} para el menú o abre el documento Resizer - Command Deck.',
     zoomed: 'Zoom ×{factor} en {page}: {objects} objetos se movieron con ella.',
     zoomedPages:
       'Zoom ×{factor} en {count} páginas ({page}): {objects} objetos se movieron con ellas.',
@@ -148,10 +157,10 @@ export default {
     notStored: 'Este cambio era demasiado grande para guardarlo en el historial de deshacer.',
     historyCleared: 'Se olvidaron {count} cambios.',
     historyCleared_one: 'Se olvidó 1 cambio.',
-    settingChanged: '{key} ahora es {value}.',
+    settingChanged: '«{key}» pasa a {value}.',
     settingsReset:
       'Los ajustes vuelven a sus valores por defecto. El historial de deshacer se ha conservado.',
-    handoutsRebuilt: 'Se regeneraron los documentos Help y Command Deck.',
+    handoutsRebuilt: 'Se regeneraron los documentos Ayuda y Panel de comandos.',
   },
   errors: {
     unexpected: 'Algo salió mal: {message}',
@@ -200,7 +209,7 @@ export default {
     history: 'Lista los cambios que se pueden deshacer; clear los olvida.',
     settings: 'Muestra o cambia los ajustes.',
     reset: 'Devuelve los ajustes a sus valores por defecto.',
-    journal: 'Regenera los documentos Help y Command Deck.',
+    journal: 'Regenera los documentos Ayuda y Panel de comandos.',
     help: 'Muestra esta lista.',
   },
   deck: {
@@ -227,7 +236,7 @@ export default {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Abre el documento Resizer - Command Deck o escribe !resizer para el menú.',
+        'Abre el documento «Resizer - Panel de comandos» o escribe !resizer para abrir el menú.',
         'Para redimensionar fichas, selecciónalas y pulsa Redimensionar o Tamaño de criatura.',
         'Para hacer zoom a una página, ve a ella y pulsa Zoom de página; 2 lo duplica todo y 0.5 lo reduce a la mitad.',
         'Para ajustar un mapa a la cuadrícula, dibuja un rectángulo sobre algunas casillas del mapa, selecciónalo junto con el mapa y pulsa Calibrar mapa.',
@@ -237,7 +246,7 @@ export default {
     zoom: {
       heading: 'Zoom de páginas',
       intro:
-        'El zoom escala una página y todo lo que contiene desde su esquina superior izquierda. Las casillas se hacen más grandes o más pequeñas, pero cada una sigue representando la misma distancia (5 ft siguen siendo 5 ft), así que reglas, auras, luces de fichas y visión miden igual.',
+        'El zoom escala una página y todo lo que contiene desde su esquina superior izquierda. Las casillas se hacen más grandes o más pequeñas, pero cada una sigue representando la misma distancia (5 ft siguen siendo 5 ft), así que la regla, las auras, la luz de las fichas y la visión siguen midiendo igual.',
       points: [
         'Mueve y escala fichas, gráficos de mapa, dibujos de Jumpgate y Legacy, texto, muros de iluminación dinámica, puertas, ventanas y el desplazamiento de la cuadrícula.',
         'El factor puede ser 2, 0.5, 150%, 1/2 o "to 140" para casillas de 140 px.',
@@ -274,8 +283,8 @@ export default {
       heading: 'Varias páginas a la vez',
       points: [
         'Elegir páginas abre una lista de todas las páginas; marca las que quieras y pulsa Zoom a las marcadas.',
-        'Escrito: zoom 2 --pages all, --pages picked, --pages current, o nombres e ID separados por comas (--pages Town, Docks).',
-        'Un solo deshacer revierte todo el lote.',
+        'Con comandos: zoom 2 --pages all, --pages picked, --pages current, o nombres e ID separados por comas (--pages Town, Docks).',
+        'Un solo Deshacer revierte todo el lote.',
       ],
     },
     undo: {
@@ -283,8 +292,8 @@ export default {
       points: [
         'Todo cambio (redimensionar, ajustar, centrar, calibrar, tamaño de página, zoom) se puede deshacer.',
         'Los últimos 10 cambios se guardan con la partida, así que sobreviven a un reinicio del sandbox de Mods.',
-        'Los objetos borrados desde el cambio se avisan y se omiten.',
-        'Los cambios muy grandes (miles de objetos) pueden no caber; Resizer lo avisa.',
+        'Si se ha borrado algún objeto desde el cambio, se avisa y se omite.',
+        'Los cambios muy grandes (miles de objetos) pueden ser demasiado grandes para guardarlos; Resizer te avisará.',
       ],
     },
     commands: {
@@ -295,7 +304,7 @@ export default {
     },
     settings: {
       heading: 'Ajustes',
-      intro: 'Cámbialos desde el panel de Ajustes o con set <setting> <value>.',
+      intro: 'Cámbialos desde la tarjeta de Ajustes o con set <setting> <value>.',
       colKey: 'Ajuste',
       colDesc: 'Qué hace',
       rows: {
@@ -305,6 +314,8 @@ export default {
         scaleStrokes:
           'El zoom escala el grosor de línea de los dibujos (los muros mantienen el suyo).',
         deleteCalibrationBox: 'Calibrar borra el recuadro que ha medido.',
+        showReadyMessage:
+          'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     api: {
@@ -335,17 +346,18 @@ export default {
       heading: 'Solución de problemas',
       points: [
         'Otros Mods que recuerdan posiciones en una página (rutas de patrulla, puntos de origen de fichas, zonas guardadas) no se enteran de un zoom salvo que usen Resizer.onZoom; revísalos después del zoom.',
-        'Las páginas hexagonales se amplían igual que las cuadradas, pero comprueba que las fichas siguen en sus hexágonos.',
+        'Las páginas de hexágonos se escalan igual que las de casillas cuadradas, pero comprueba que las fichas siguen en sus hexágonos.',
         'Si un dibujo parece fuera de sitio justo después de un zoom, recarga la página: Roll20 a veces redibuja con retraso.',
         'Calibrar necesita el mapa recto respecto a la página; gíralo antes a 0°, 90°, 180° o 270°.',
       ],
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Elige un idioma en el panel de Ajustes, con set language <code> o en los ajustes del Mod.',
+      body: 'Elige un idioma en la tarjeta de Ajustes, con set language <code> o en la configuración del Mod en Roll20.',
       colLanguage: 'Idioma',
       colNative: 'Nombre nativo',
       colCode: 'Código',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',

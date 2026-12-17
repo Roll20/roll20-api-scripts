@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: 'Nápověda',
+    deck: 'Panel příkazů',
+  },
   titles: {
-    ready: 'Resizer je připraven.',
     history: 'Resizer – historie',
     pages: 'Resizer – stránky',
     settings: 'Resizer – nastavení',
     help: 'Resizer – nápověda',
+  },
+  ready: {
+    body: 'Resizer {version} je připraven.',
+    hint: 'Chceš-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapni v Nastavení „{setting}“.',
   },
   menu: {
     selected: 'Vybráno',
@@ -21,8 +28,8 @@ export default {
     historyHint: 'Zpět vrací nejdřív nejnovější změnu.',
     minutesAgo: 'před {minutes} min',
     pickerHint: 'Zaškrtni stránky ke společnému škálování a stiskni Škálovat zaškrtnuté stránky.',
-    on: 'Zap.',
-    off: 'Vyp.',
+    on: 'Zapnuto',
+    off: 'Vypnuto',
     handouts: 'Úplná nápověda v podkladech:',
   },
   kinds: {
@@ -44,7 +51,7 @@ export default {
   units: {
     px: 'px',
     cells: 'polí',
-    units: 'jedn. stránky',
+    units: 'jednotek stránky',
   },
   buttons: {
     menu: 'Menu',
@@ -73,6 +80,7 @@ export default {
     help: 'Nápověda',
     resetSettings: 'Obnovit nastavení',
     rebuild: 'Znovu vytvořit podklady',
+    hideReady: 'Skrýt při načtení',
   },
   queries: {
     width: 'Šířka',
@@ -87,6 +95,7 @@ export default {
     no: 'Ne - roztáhnout na stránku',
     centre: 'Vycentrovat',
     both: 'Oběma směry',
+    acrossOnly: 'Jen vodorovně',
     across: 'Políček rámečku vodorovně',
     down: 'Jen svisle',
     downCount: 'Políček rámečku svisle',
@@ -104,6 +113,7 @@ export default {
     keepTokenSize: 'Zachovat velikost žetonů při škálování',
     scaleStrokes: 'Škálovat šířku čar kreseb',
     deleteCalibrationBox: 'Smazat kalibrační rámeček',
+    showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
   },
   history: {
     change: 'Změna',
@@ -120,9 +130,8 @@ export default {
     calibrateUnnamed: 'Kalibrace mapy',
   },
   messages: {
-    welcome: 'Vyber něco a otevři menu pro změnu velikosti, nebo naškáluj celou stránku.',
+    welcome: 'Vyber něco a otevři menu, chceš-li změnit velikost, nebo naškáluj celou stránku.',
     upgraded: 'Aktualizováno z Resizer 0.0.9. Tvůj příkaz {command} i staré příkazy stále fungují.',
-    readyHint: 'Napiš {command} pro menu, nebo otevři podklad Resizer - Command Deck.',
     zoomed: 'Stránka {page} naškálována ×{factor}: posunuto s ní objektů: {objects}.',
     zoomedPages:
       'Naškálováno stránek: {count} ×{factor} ({page}): posunuto s nimi objektů: {objects}.',
@@ -147,9 +156,9 @@ export default {
     notStored: 'Tato změna byla příliš velká na uložení do historie Zpět.',
     historyCleared: 'Zapomenuto změn: {count}.',
     historyCleared_one: 'Zapomenuta 1 změna.',
-    settingChanged: '{key} je nyní {value}.',
+    settingChanged: 'Nastavení „{key}“ je nyní {value}.',
     settingsReset: 'Nastavení jsou zpět na výchozích hodnotách. Historie Zpět zůstala.',
-    handoutsRebuilt: 'Podklady Help a Command Deck byly znovu vytvořeny.',
+    handoutsRebuilt: 'Podklady „Nápověda“ a „Panel příkazů“ byly znovu vytvořeny.',
   },
   errors: {
     unexpected: 'Něco se pokazilo: {message}',
@@ -197,7 +206,7 @@ export default {
     history: 'Vypíše změny, které lze vrátit; clear je zapomene.',
     settings: 'Ukáže nebo změní nastavení.',
     reset: 'Vrátí nastavení na výchozí hodnoty.',
-    journal: 'Znovu vytvoří podklady Help a Command Deck.',
+    journal: 'Znovu vytvoří podklady „Nápověda“ a „Panel příkazů“.',
     help: 'Ukáže tento seznam.',
   },
   deck: {
@@ -211,12 +220,12 @@ export default {
     pageDesc: 'Naškáluj stránku, na které jsi, se vším, co na ní je.',
     historyTitle: 'Historie',
     historyDesc: 'Zpět vrací nejnovější změnu.',
-    footer: 'Úplné pokyny jsou v podkladu {help}.',
+    footer: 'Úplné pokyny najdeš v podkladu „{help}“.',
   },
   handout: {
     versionLabel: 'Verze',
     subtitle: 'Změna velikosti žetonů, map a celých stránek',
-    footer: 'Tlačítka pro každou akci jsou v podkladu {deck}.',
+    footer: 'Tlačítka pro každou akci najdeš v podkladu „{deck}“.',
     overview: {
       heading: 'Přehled',
       body: 'Resizer mění velikost vybraných žetonů a map, mění velikost stránek a škáluje celou stránku se vším, co na ní je: mapou, žetony, kresbami, textem, zdmi, dveřmi a okny. Funguje v editorech Jumpgate i Legacy, zachovává vzdálenost na pole mřížky, zarovnává mapy s mřížkou a umí vrátit svých posledních 10 změn.',
@@ -224,7 +233,7 @@ export default {
     quickStart: {
       heading: 'Rychlý start',
       steps: [
-        'Otevři podklad Resizer - Command Deck, nebo napiš !resizer pro menu.',
+        'Otevři podklad „Resizer - Panel příkazů“, nebo napiš !resizer pro menu.',
         'Ke změně velikosti žetonů je vyber a stiskni Změnit velikost nebo Velikost tvora.',
         'Ke škálování stránky na ni přejdi a stiskni Škálovat stránku; 2 vše zdvojnásobí, 0.5 zmenší na polovinu.',
         'K přizpůsobení mapy mřížce nakresli obdélník přes několik políček mapy, vyber ho spolu s mapou a stiskni Kalibrovat mapu.',
@@ -261,7 +270,7 @@ export default {
     },
     sizes: {
       heading: 'Velikosti tvorů',
-      intro: 'Velikost nastaví žetony na velikost tvora v polích mřížky jejich stránky.',
+      intro: 'Příkaz size nastaví žetonům velikost tvora v polích mřížky jejich stránky.',
       colSize: 'Velikost',
       colCommand: 'Příkaz',
       colCells: 'Pole',
@@ -301,6 +310,8 @@ export default {
         keepTokenSize: 'Škálování posouvá žetony, ale zachová jejich velikost.',
         scaleStrokes: 'Škálování mění šířku čar kreseb (zdi si zachovají svou).',
         deleteCalibrationBox: 'Kalibrace smaže rámeček, který změřila.',
+        showReadyMessage:
+          'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Menu, Nápověda a Nastavení.',
       },
     },
     api: {
@@ -342,6 +353,7 @@ export default {
       colLanguage: 'Jazyk',
       colNative: 'Původní název',
       colCode: 'Kód',
+      switch: 'Kliknutím na kód přepneš na daný jazyk.',
     },
     credits: {
       heading: 'Autoři',

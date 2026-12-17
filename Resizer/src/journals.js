@@ -2,15 +2,17 @@
 // every start and when the language changes, so they always match the
 // installed version.
 
+import { alignedGrid, unifyButtonHeights } from './buttons.js';
 import { buildLocaleFlag } from './chat.js';
+import { findHandouts, handoutName } from './handouts.js';
 import {
   AUTHOR_LINKS,
   COMMAND_LIST,
   CREATURE_SIZES,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON2_BG,
-  COLOR_BUTTON2_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
@@ -18,16 +20,21 @@ import {
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
   COLOR_TEXT,
-  DECK_TITLE,
   DEFAULT_SETTINGS,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getCommand, getLang } from './state.js';
 import { escapeHtml } from './utils.js';
 
@@ -42,26 +49,61 @@ const STYLE = {
   table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
   th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
   td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-  code: 'font-family:monospace;color:#d9c2ff;',
+  code: `font-family:monospace;color:${COLOR_ACCENT};`,
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
   btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
+
+/**
+ * Builds a handout's header: the title and a line of small print under it
+ * (both escaped). The Mod's icon is the handout's journal avatar, which Roll20
+ * shows above the notes and in the Journal list, so the header does not
+ * repeat it.
+ *
+ * @param {string} title Title text.
+ * @param {string} subtitle Small print.
+ * @returns {string} HTML.
+ */
+export function handoutHeader(title, subtitle) {
+  return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+}
+
+/**
+ * Builds the first cell of a Languages-table row: a button with the flag and
+ * code that switches to that language. The language in use is highlighted.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Code of the language in use.
+ * @returns {string} HTML anchor.
+ */
+export function buildLocaleButton(locale, current) {
+  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+  const command = `${getCommand()} set language ${locale.code}`;
+  // One fixed width for every code, so the buttons form a straight column.
+  const size = 'display:block;width:7em;box-sizing:border-box;margin:0;text-align:center;';
+  return `<a href="${escapeHtml(command)}" style="${style}${size}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+}
 
 /**
  * Builds a table.
  *
  * @param {string[]} headings Column headings (escaped here).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} direction Direction CSS of the language, empty for left to right.
  * @returns {string} HTML string.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+function directedTable(headings, rows, direction) {
+  const head = headings
+    .map((h) => `<th style="${STYLE.th}${direction}">${escapeHtml(h)}</th>`)
+    .join('');
   const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+    .map(
+      (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+    )
     .join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
@@ -103,9 +145,13 @@ export function buildHelpHtml(locale) {
   const command = getCommand();
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  const direction = getDirectionStyle(lang);
+  const table = (headings, rows) => directedTable(headings, rows, direction);
+  const code = (text) =>
+    `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
   const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
+  const th = (key) => t(`handout.${key}`, lang);
 
   const commands = COMMAND_LIST.map(([cmd, key]) => [
     code(`${command} ${cmd}`.trim()),
@@ -137,38 +183,59 @@ export function buildHelpHtml(locale) {
     ['history()', 'history'],
   ].map(([fn, key]) => [code(`Resizer.${fn}`), escapeHtml(t(`handout.api.rows.${key}`, lang))]);
   const locales = LOCALE_DEFINITIONS.map((locale) => [
+    buildLocaleButton(locale, lang),
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
-    `${buildLocaleFlag(locale)}${code(locale.code)}`,
   ]);
   const { original, maintainer } = AUTHOR_LINKS;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+  const zoomBody = p('zoom.intro') + list(raw('zoom.points'));
+  const calibrateBody =
+    p('calibrate.intro') + list(raw('calibrate.steps'), true) + list(raw('calibrate.points'));
+  const sizesBody =
+    p('sizes.intro') +
+    table([th('sizes.colSize'), th('sizes.colCommand'), th('sizes.colCells')], sizes);
+  const commandsBody =
+    p('commands.intro', { command }) +
+    table([th('commands.colCommand'), th('commands.colDesc')], commands);
+  const settingsBody =
+    p('settings.intro') + table([th('settings.colKey'), th('settings.colDesc')], settings);
+  const apiBody = p('api.intro') + table([th('api.colFunction'), th('api.colDesc')], api);
+  const upgradingBody =
+    list(raw('upgrading.points')) + table([th('upgrading.colOld'), th('upgrading.colNew')], legacy);
+  const languagesBody =
+    p('languages.body') +
+    p('languages.switch') +
+    table(
+      [th('languages.colCode'), th('languages.colLanguage'), th('languages.colNative')],
+      locales
+    );
+  const creditsBody = [
+    `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.thread, th('credits.thread'))}</p>`,
+    `<p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>`,
+    p('credits.support'),
+  ].join('');
+  const subtitle = `${th('versionLabel')} ${SCRIPT_VERSION} • ${th('subtitle')}`;
+
+  const html = `<div style="${STYLE.outer}${direction}">
+    ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${section('overview', p('overview.body'))}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
-    ${section('zoom', `${p('zoom.intro')}${list(raw('zoom.points'))}`)}
-    ${section('calibrate', `${p('calibrate.intro')}${list(raw('calibrate.steps'), true)}${list(raw('calibrate.points'))}`)}
-    ${section('sizes', `${p('sizes.intro')}${table([t('handout.sizes.colSize', lang), t('handout.sizes.colCommand', lang), t('handout.sizes.colCells', lang)], sizes)}`)}
+    ${section('zoom', zoomBody)}
+    ${section('calibrate', calibrateBody)}
+    ${section('sizes', sizesBody)}
     ${section('pages', list(raw('pages.points')))}
     ${section('undo', list(raw('undo.points')))}
-    ${section('commands', `${p('commands.intro', { command })}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
-    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colOld', lang), t('handout.upgrading.colNew', lang)], legacy)}`)}
+    ${section('commands', commandsBody)}
+    ${section('settings', settingsBody)}
+    ${section('api', apiBody)}
+    ${section('upgrading', upgradingBody)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
-    ${section(
-      'credits',
-      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.thread, t('handout.credits.thread', lang))}</p>
-       <p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>
-       ${p('credits.support')}`
-    )}
-    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
+    ${section('languages', languagesBody)}
+    ${section('credits', creditsBody)}
+    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: handoutName('deck', lang) })}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
@@ -194,47 +261,81 @@ export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const command = getCommand();
   const tr = (key, vars) => t(key, lang, vars);
-  const q = (key, answer) => `?{${queryText(tr(`queries.${key}`))}|${answer}}`;
-  const btn = (label, cmd, dark = false) =>
-    `<a href="${escapeHtml(`${command} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+  const q = (key, answer) => `?{${queryText(tr('queries.' + key))}|${answer}}`;
+  const btn = (label, cmd, dark = false) => {
+    const href = escapeHtml((command + ' ' + cmd).trim());
+    return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+  };
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${alignedGrid(buttons, { columns: 3, widthPx: 520 })}`;
   const sizeButtons = Object.keys(CREATURE_SIZES)
     .filter((s) => s !== 'small')
-    .map((s) => btn(tr(`sizes.${s}`), `size ${s}`, true));
+    .map((s) => btn(tr('sizes.' + s), 'size ' + s, true));
+  const boxQueries = `${q('across', 1)} ${q('downCount', 1)}`;
+  const menuButtons = [
+    btn(tr('buttons.menu'), ''),
+    btn(tr('buttons.settings'), 'settings', true),
+    btn(tr('buttons.help'), 'help', true),
+  ];
+  const selectedButtons = [
+    btn(tr('buttons.resize'), `size ${q('width', 70)} ${q('height', 70)} px`),
+    btn(tr('buttons.fit'), 'fit --keep-ratio'),
+    btn(tr('buttons.centre'), 'center both', true),
+    ...sizeButtons,
+  ];
+  const mapButtons = [
+    btn(tr('buttons.calibrate'), `calibrate ${boxQueries}`),
+    btn(tr('buttons.calibrateFit'), `calibrate ${boxQueries} --fit-page`, true),
+    btn(tr('buttons.calibratePx'), `calibrate --cell ${q('squarePx', 100)}`, true),
+  ];
+  const pageButtons = [
+    btn(tr('buttons.zoomIn'), 'zoom 2'),
+    btn(tr('buttons.zoomOut'), 'zoom 1/2'),
+    btn(tr('buttons.zoom'), `zoom ${q('factor', 2)}`, true),
+    btn(tr('buttons.pageSize'), 'page', true),
+    btn(tr('buttons.pages'), 'pages', true),
+  ];
+  const historyButtons = [
+    btn(tr('buttons.undo'), 'undo'),
+    btn(tr('buttons.history'), 'history', true),
+  ];
+  const deckSubtitle = `${tr('names.deck')} • v${SCRIPT_VERSION}`;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
-    ${group('deck.menuTitle', 'deck.menuDesc', [btn(tr('buttons.menu'), ''), btn(tr('buttons.settings'), 'settings', true), btn(tr('buttons.help'), 'help', true)])}
-    ${group('deck.selectedTitle', 'deck.selectedDesc', [btn(tr('buttons.resize'), `size ${q('width', 70)} ${q('height', 70)} px`), btn(tr('buttons.fit'), 'fit --keep-ratio'), btn(tr('buttons.centre'), 'center both', true), ...sizeButtons])}
-    ${group('deck.mapTitle', 'deck.mapDesc', [btn(tr('buttons.calibrate'), `calibrate ${q('across', 1)} ${q('downCount', 1)}`), btn(tr('buttons.calibrateFit'), `calibrate ${q('across', 1)} ${q('downCount', 1)} --fit-page`, true), btn(tr('buttons.calibratePx'), `calibrate --cell ${q('squarePx', 100)}`, true)])}
-    ${group('deck.pageTitle', 'deck.pageDesc', [btn(tr('buttons.zoomIn'), 'zoom 2'), btn(tr('buttons.zoomOut'), 'zoom 1/2'), btn(tr('buttons.zoom'), `zoom ${q('factor', 2)}`, true), btn(tr('buttons.pageSize'), 'page', true), btn(tr('buttons.pages'), 'pages', true)])}
-    ${group('deck.historyTitle', 'deck.historyDesc', [btn(tr('buttons.undo'), 'undo'), btn(tr('buttons.history'), 'history', true)])}
-    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    ${handoutHeader(SCRIPT_NAME, deckSubtitle)}
+    ${group('deck.menuTitle', 'deck.menuDesc', menuButtons)}
+    ${group('deck.selectedTitle', 'deck.selectedDesc', selectedButtons)}
+    ${group('deck.mapTitle', 'deck.mapDesc', mapButtons)}
+    ${group('deck.pageTitle', 'deck.pageDesc', pageButtons)}
+    ${group('deck.historyTitle', 'deck.historyDesc', historyButtons)}
+    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: handoutName('help', lang) }))}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
  * Creates or updates a handout, removing duplicates with the same name.
  *
- * @param {string} name Handout name.
+ * @param {'help'|'deck'} kind Which handout.
  * @param {string} html Handout notes HTML.
  * @returns {void}
  */
-function upsertHandout(name, html) {
-  const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
+function upsertHandout(kind, html) {
+  const name = handoutName(kind);
+  const [primary, ...duplicates] = findHandouts(kind);
   const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
   if (!handout) {
     return;
+  }
+  // A handout named in the language used before takes the new language's name
+  if (handout.get('name') !== name) {
+    handout.set('name', name);
   }
   handout.set({ inplayerjournals: '', controlledby: '' });
   if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
     handout.set('avatar', HANDOUT_ICON);
   }
-  handout.set('notes', html);
+  handout.set('notes', unifyButtonHeights(html));
   for (const dup of duplicates) {
     dup.remove();
   }
@@ -247,6 +348,6 @@ function upsertHandout(name, html) {
  */
 export function installHandouts() {
   const lang = getLang();
-  upsertHandout(HANDOUT_HELP_NAME, buildHelpHtml(lang));
-  upsertHandout(HANDOUT_DECK_NAME, buildDeckHtml(lang));
+  upsertHandout('help', buildHelpHtml(lang));
+  upsertHandout('deck', buildDeckHtml(lang));
 }

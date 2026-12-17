@@ -7,7 +7,7 @@
 | `src/`                    | ES module source. `src/index.js` is the Rollup entry point.       |
 | `src/locales/locale/*.js` | Translations. `en-US.js` is the source; the others are generated. |
 | `tests/`                  | Node test runner suites (`*.test.mjs`) and the Roll20 API stub.   |
-| `scripts/`                | Build, version bump and locale sync scripts.                      |
+| `scripts/`                | Build, version bump, locale sync and test coverage scripts.       |
 | `Resizer.js`              | Generated bundle for the One-Click library. Do not edit.          |
 | `<version>/Resizer.js`    | Generated snapshot for each released version.                     |
 | `0.0.9/`                  | Robin Kuiper's original release, kept for the One-Click list.     |
@@ -19,30 +19,34 @@
 npm install
 npm run build -- --no-bump   # or npm run build -- 1.0.1 to set a version
 npm test
+npm run coverage             # tests with line coverage, writes coverage/lcov.info for SonarQube
 ```
 
 `npm run build` with no arguments bumps the patch version first. The build writes `Resizer.js` and `<version>/Resizer.js`; keep them identical in every commit.
 
 ## Module Responsibilities
 
-| Module          | Responsibility                                                                                     |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| `index.js`      | Event registration, startup (`checkInstall`), public `Resizer` API.                                |
-| `commands.js`   | `!resizer` parsing (`parseArgs`), 0.0.9 syntax (`translateLegacy`), routing and replies.           |
-| `operations.js` | Zoom, resize, creature size, page size, fit, centre and calibrate, each recorded for undo.         |
-| `geometry.js`   | Pure maths: cell size, every object kind's zoom, fit, centre, drawing boxes, calibration, factors. |
-| `objects.js`    | Which objects a page holds, the selection (`path`/`pathv2`), undo snapshots.                       |
-| `undo.js`       | The change recorder, the history in state, undo and Legacy-path re-linking.                        |
-| `pages.js`      | Current page, `--pages` lists, the page picker.                                                    |
-| `hooks.js`      | `Resizer.onZoom` listeners.                                                                        |
-| `pageguard.js`  | Puts a page's new size and grid back if the GM's client saves the old ones over them.              |
-| `menu.js`       | Main menu, history, page picker, settings and help cards; Roll20 query helpers.                    |
-| `state.js`      | Persistent state (`state.RESIZER`), 0.0.9 migration, settings, command names, useroptions.         |
-| `journals.js`   | Help and Command Deck handouts.                                                                    |
-| `chat.js`       | Chat cards, buttons, whispers and errors.                                                          |
-| `i18n.js`       | Translation lookup (`t`, `tRaw`, `_one` forms), locale normalisation and text direction.           |
-| `constants.js`  | Build placeholders, command names, limits, creature sizes, defaults, command list and colours.     |
-| `utils.js`      | HTML escaping, number parsing and rounding.                                                        |
+| Module          | Responsibility                                                                                                                                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`      | Event registration, startup (`checkInstall`), public `Resizer` API.                                                                                                                                                                          |
+| `commands.js`   | `!resizer` parsing (`parseArgs`), 0.0.9 syntax (`translateLegacy`), routing and replies.                                                                                                                                                     |
+| `operations.js` | Zoom, resize, creature size, page size, fit, centre and calibrate, each recorded for undo.                                                                                                                                                   |
+| `geometry.js`   | Pure maths: cell size, every object kind's zoom, fit, centre, drawing boxes, calibration, factors.                                                                                                                                           |
+| `objects.js`    | Which objects a page holds, the selection (`path`/`pathv2`), undo snapshots.                                                                                                                                                                 |
+| `undo.js`       | The change recorder, the history in state, undo and Legacy-path re-linking.                                                                                                                                                                  |
+| `pages.js`      | Current page, `--pages` lists, the page picker.                                                                                                                                                                                              |
+| `hooks.js`      | `Resizer.onZoom` listeners.                                                                                                                                                                                                                  |
+| `pageguard.js`  | Puts a page's new size and grid back if the GM's client saves the old ones over them.                                                                                                                                                        |
+| `menu.js`       | Main menu, history, page picker, settings and help cards; Roll20 query helpers.                                                                                                                                                              |
+| `state.js`      | Persistent state (`state.RESIZER`), 0.0.9 migration, settings, command names, useroptions.                                                                                                                                                   |
+| `journals.js`   | Help and Command Deck handouts; `upsertHandout` renames a handout found under another language's name.                                                                                                                                       |
+| `chat.js`       | Chat cards (with the Resizer icon), one-line messages, buttons, button grids, whispers and errors.                                                                                                                                           |
+| `buttons.js`    | Aligned buttons: `alignedGrid` (equal columns, one height) and `alignedRows` (label and button rows, one button width); `unifyButtonHeights` gives every button in a card or handout one height (called by `buildCard` and `upsertHandout`). |
+| `handouts.js`   | Handout names in the GM's language (`handoutName`), and finding them under any language's name or an earlier one (`findHandouts`, `EARLIER_NAMES`).                                                                                          |
+| `ready.js`      | Welcome card on first install and the optional ready card at each start (`showReadyMessage`).                                                                                                                                                |
+| `i18n.js`       | Translation lookup (`t`, `tRaw`, `_one` forms), locale normalisation and text direction (right-to-left cards, code kept left to right).                                                                                                      |
+| `constants.js`  | Build placeholders, command names, limits, creature sizes, defaults, command list and colours.                                                                                                                                               |
+| `utils.js`      | HTML escaping, number parsing and rounding.                                                                                                                                                                                                  |
 
 `geometry.js` must stay free of Roll20 globals so it can be unit tested directly.
 
@@ -78,11 +82,18 @@ Given the map's box (left, top, width, height) and a drawn box over N × M of it
 ```js
 state.RESIZER = {
   schemaVersion: 2,
-  version: '1.0.0',
-  settings: { language, command, keepTokenSize, scaleStrokes, deleteCalibrationBox },
+  version: '1.1.0',
+  settings: {
+    language,
+    command,
+    keepTokenSize,
+    scaleStrokes,
+    deleteCalibrationBox,
+    showReadyMessage,
+  },
   undo: [/* entries, newest last */],
   picked: [/* page IDs ticked in the picker */],
-  notices: { useroptions: {}, upgradedFrom: null },
+  notices: { useroptions: {}, upgradedFrom: null, installed: false },
 };
 ```
 
@@ -99,6 +110,8 @@ node scripts/sync-locales.mjs --dry-run    # list what would change
 ```
 
 Proofread the results: command words, setting keys and placeholders must stay as they are. A key ending in `_one` is used when `vars.count` is 1.
+
+`node scripts/check-locale.mjs [codes]` checks every locale for missing keys, changed placeholders and text left in English (`SAME_AS_ENGLISH` lists the words a language really keeps). Token, Command Deck, handout and GM use one word per language across all of MidNiteShadow7's Mods (`mod-standardisation/shared-glossary.md`); `tests/locales.test.mjs` fails if a language uses another word for them. Renaming `names.deck` or `names.help` in a language means adding the old name to `EARLIER_NAMES` in `src/handouts.js`, so saved handouts are still found.
 
 ## Release Checklist
 

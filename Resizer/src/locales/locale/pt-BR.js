@@ -1,10 +1,17 @@
 export default {
+  names: {
+    help: 'Ajuda',
+    deck: 'Painel de comandos',
+  },
   titles: {
-    ready: 'O Resizer está pronto.',
     history: 'Histórico do Resizer',
     pages: 'Páginas do Resizer',
     settings: 'Configurações do Resizer',
     help: 'Ajuda do Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
   },
   menu: {
     selected: 'Selecionado',
@@ -73,6 +80,7 @@ export default {
     help: 'Ajuda',
     resetSettings: 'Redefinir configurações',
     rebuild: 'Recriar folhetos',
+    hideReady: 'Ocultar ao carregar',
   },
   queries: {
     width: 'Largura',
@@ -87,6 +95,7 @@ export default {
     no: 'Não - esticar até a página',
     centre: 'Centralizar',
     both: 'Nos dois sentidos',
+    acrossOnly: 'Só na horizontal',
     across: 'Quadrados na largura da caixa',
     down: 'Só na vertical',
     downCount: 'Quadrados na altura da caixa',
@@ -104,6 +113,7 @@ export default {
     keepTokenSize: 'Manter o tamanho dos tokens ao dar zoom',
     scaleStrokes: 'Escalar a espessura das linhas dos desenhos',
     deleteCalibrationBox: 'Apagar a caixa de calibração',
+    showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
   },
   history: {
     change: 'Alteração',
@@ -123,7 +133,6 @@ export default {
     welcome: 'Selecione algo e abra o menu para redimensionar, ou dê zoom numa página inteira.',
     upgraded:
       'Atualizado do Resizer 0.0.9. Seu comando {command} e os comandos antigos continuam funcionando.',
-    readyHint: 'Digite {command} para abrir o menu, ou abra o folheto Resizer - Command Deck.',
     zoomed: 'Zoom em {page} ×{factor}: {objects} objetos foram movidos junto.',
     zoomedPages:
       'Zoom em {count} páginas ×{factor} ({page}): {objects} objetos foram movidos junto.',
@@ -140,7 +149,7 @@ export default {
     centred_one: '1 objeto centralizado na página.',
     calibrated:
       'Calibrado: o mapa tinha quadrados de {square} px; agora está escalado ×{scale} para células de {cell} px e alinhado com a grade.',
-    calibratedPage: 'A página agora tem {width} × {height} unidades para caber o mapa.',
+    calibratedPage: 'A página agora tem {width} × {height} unidades para o mapa caber.',
     boxRemoved: 'A caixa de calibração foi apagada (Desfazer a traz de volta).',
     undone: 'Desfeito: {what}.',
     undoMissing: '{count} objetos foram apagados depois disso e não puderam ser restaurados.',
@@ -148,9 +157,9 @@ export default {
     notStored: 'Esta alteração era grande demais para guardar no histórico.',
     historyCleared: '{count} alterações esquecidas.',
     historyCleared_one: '1 alteração esquecida.',
-    settingChanged: '{key} agora é {value}.',
+    settingChanged: '"{key}" passou para {value}.',
     settingsReset: 'As configurações voltaram ao padrão. O histórico de desfazer foi mantido.',
-    handoutsRebuilt: 'Os folhetos Help e Command Deck foram recriados.',
+    handoutsRebuilt: 'Os folhetos Ajuda e Painel de comandos foram recriados.',
   },
   errors: {
     unexpected: 'Algo deu errado: {message}',
@@ -201,7 +210,7 @@ export default {
     history: 'Lista as alterações que podem ser desfeitas; clear as esquece.',
     settings: 'Mostra ou altera as configurações.',
     reset: 'Volta as configurações ao padrão.',
-    journal: 'Recria os folhetos Help e Command Deck.',
+    journal: 'Recria os folhetos Ajuda e Painel de comandos.',
     help: 'Mostra esta lista.',
   },
   deck: {
@@ -228,7 +237,7 @@ export default {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Abra o folheto Resizer - Command Deck, ou digite !resizer para abrir o menu.',
+        'Abra o folheto "Resizer - Painel de comandos" ou digite !resizer para abrir o menu.',
         'Para redimensionar tokens, selecione-os e clique em Redimensionar ou Tamanho de criatura.',
         'Para dar zoom numa página, vá até ela e clique em Zoom na página; 2 dobra tudo, 0.5 reduz pela metade.',
         'Para ajustar um mapa à grade, desenhe um retângulo sobre alguns quadrados do mapa, selecione-o junto com o mapa e clique em Calibrar mapa.',
@@ -238,7 +247,7 @@ export default {
     zoom: {
       heading: 'Zoom em páginas',
       intro:
-        'O zoom escala uma página e tudo o que há nela a partir do canto superior esquerdo. As células da grade ficam maiores ou menores, mas cada célula continua valendo a mesma distância (5 ft continua 5 ft), então réguas, auras, luzes e visão dos tokens medem o mesmo.',
+        'O zoom escala uma página e tudo o que há nela a partir do canto superior esquerdo. As células da grade ficam maiores ou menores, mas cada célula continua valendo a mesma distância (5 ft continua 5 ft), então a régua, as auras, a luz e a visão dos tokens continuam medindo igual.',
       points: [
         'Move e escala tokens, gráficos de mapa, desenhos do Jumpgate e do Legacy, textos, paredes de iluminação dinâmica, portas e janelas, e o deslocamento da grade.',
         'Os fatores podem ser 2, 0.5, 150%, 1/2, ou "to 140" para células de 140 px.',
@@ -258,7 +267,7 @@ export default {
         'O mapa é escalado e movido para que esses quadrados batam exatamente com a grade da página; a caixa é apagada.',
       ],
       points: [
-        'Calibrar e ajustar página também move o mapa para o canto da página e redimensiona a página para caber o mapa.',
+        'Calibrar e ajustar página também move o mapa para o canto da página e redimensiona a página para o mapa caber.',
         'Calibrar por pixels dispensa a caixa: informe o tamanho do quadrado do mapa em pixels, como está desenhado agora.',
         'Uma caixa maior (mais quadrados) dá um ajuste mais exato.',
       ],
@@ -266,7 +275,7 @@ export default {
     sizes: {
       heading: 'Tamanhos de criatura',
       intro:
-        'O comando size define tokens com um tamanho de criatura em células da grade da página.',
+        'Tamanho de criatura muda os tokens para um tamanho de criatura, em células da grade da página deles.',
       colSize: 'Tamanho',
       colCommand: 'Comando',
       colCells: 'Células',
@@ -276,8 +285,8 @@ export default {
       heading: 'Várias páginas de uma vez',
       points: [
         'Escolher páginas abre uma lista com todas as páginas; marque as que quiser e clique em Zoom nas marcadas.',
-        'Digitado: zoom 2 --pages all, --pages picked, --pages current, ou nomes e IDs separados por vírgulas (--pages Town, Docks).',
-        'Um único desfazer reverte o lote inteiro.',
+        'Por comando: zoom 2 --pages all, --pages picked, --pages current, ou nomes e IDs separados por vírgulas (--pages Town, Docks).',
+        'Um único Desfazer reverte o lote inteiro.',
       ],
     },
     undo: {
@@ -307,6 +316,8 @@ export default {
         scaleStrokes:
           'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a delas).',
         deleteCalibrationBox: 'Calibrar apaga a caixa que mediu.',
+        showReadyMessage:
+          'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     api: {
@@ -337,17 +348,18 @@ export default {
       heading: 'Solução de problemas',
       points: [
         'Outros Mods que guardam posições numa página (rotas de patrulha, posições de tokens, áreas salvas) não ficam sabendo do zoom, a menos que usem Resizer.onZoom; confira-os após o zoom.',
-        'Páginas hexagonais recebem zoom como as quadradas, mas confira se os tokens continuam dentro dos hexágonos.',
+        'Páginas com grade hexagonal recebem zoom como as quadradas, mas confira se os tokens continuam dentro dos hexágonos.',
         'Se um desenho parecer fora do lugar logo após um zoom, recarregue a página: às vezes o Roll20 redesenha com atraso.',
         'Calibrar exige o mapa alinhado à página; gire-o para 0°, 90°, 180° ou 270° antes.',
       ],
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Escolha um idioma no cartão de Configurações, com set language <code>, ou nas configurações do Mod.',
+      body: 'Escolha um idioma no cartão de Configurações, com set language <code>, ou nas configurações do Mod no Roll20.',
       colLanguage: 'Idioma',
       colNative: 'Nome nativo',
       colCode: 'Código',
+      switch: 'Clique em um código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',
