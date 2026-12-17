@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Concentration is ready.',
     menu: 'Concentration Settings',
     help: 'Concentration Commands',
     status: 'Who Is Concentrating',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Concentration Save',
     check: 'Concentration Check',
   },
+  welcome: {
+    body: 'Concentration {version} is ready. To start, select a caster’s token and type {command} with any spell name. The menu has the settings.',
+  },
+  ready: {
+    body: 'Concentration {version} is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   messages: {
     migrated:
       'Upgraded from version 1.0. Your settings and advantage list were kept, and your old macros still work.',
     reconciled:
       'Caught up with the map: concentrating tokens found {added}, old entries removed {dropped}.',
-    readyHint: 'Type {command} for the settings, or open the Command Deck handout.',
     settingChanged: '{setting} is now {value}.',
     confirmReset:
       'Put every setting back to its default and clear the advantage list? Concentration markers on the map stay.',
@@ -72,6 +77,8 @@ const TRANSLATION = {
     concentrate: 'Concentrate on…',
     toggle: 'Toggle',
     journal: 'Rebuild Handouts',
+    deck: 'Command Deck',
+    hideReady: 'Hide at load',
   },
   prompts: {
     spell: 'Spell',
@@ -140,6 +147,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Support Mode',
       desc: 'How much Debug Mode writes: Basic (short) or Detailed.',
+    },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Status buttons each time the API sandbox starts.',
     },
   },
   help: {
@@ -278,6 +289,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Language',
       colNative: 'Native name',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',

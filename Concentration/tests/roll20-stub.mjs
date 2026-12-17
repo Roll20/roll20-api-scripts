@@ -4,11 +4,13 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'Concentration.js'), 'utf8');
+// scripts/coverage.mjs sets CONC_TEST_BUNDLE to measure its own source-mapped bundle
+const BUNDLE_FILE = process.env.CONC_TEST_BUNDLE || path.join(__dirname, '..', 'Concentration.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Decodes the HTML entities the Mod's escaping produces and strips tags.
@@ -299,6 +301,6 @@ export function createSandbox({
 
   setup?.(api);
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
   return api;
 }

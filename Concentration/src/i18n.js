@@ -27,7 +27,7 @@ export function normalizeLocale(lang) {
   if (VALID_LOCALES.has(s)) {
     return s;
   }
-  if (LOCALE_ALIASES[s]) {
+  if (Object.hasOwn(LOCALE_ALIASES, s)) {
     return LOCALE_ALIASES[s];
   }
   const normalized = s.toLowerCase();
@@ -85,15 +85,77 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// What is kept left to right: a number with its sign (+3, but not the hyphen
+// of a word joined to a number), a command with placeholders (config <key>|<value>,
+// escaped), and a chat command with the plain words after it.
+const CODE_IN_TEXT = [
+  /(?<![\p{L}\p{N}])[+-]\d+/gu,
+  /config &lt;[a-z]+&gt;\|&lt;[a-z]+&gt;/g,
+  /(?<![\p{L}\p{N}])![a-z\d][\w-]*(?: [a-z][\w-]*)*/giu,
+];
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Keeps the commands and signed numbers shown in a message or handout left to
+ * right, so a right-to-left language does not move a command's "!" to its far
+ * end. Spans that are left to right already are left alone, and other
+ * languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML, with "<" and ">" escaped in its text and attributes.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  const ltr = (text) =>
+    CODE_IN_TEXT.reduce(
+      (found, pattern) =>
+        found.replaceAll(pattern, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`),
+      text
+    );
+  // Only text is searched: a tag holds the commands of links.
+  const [start, ...rest] = html.split('<');
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>') + 1;
+    const tag = part.slice(0, end);
+    const text = part.slice(end);
+    return `<${tag}${tag.includes(LTR_CODE_STYLE) ? text : ltr(text)}`;
+  });
+  return ltr(start) + parts.join('');
 }
 
 /**

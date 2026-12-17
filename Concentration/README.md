@@ -2,11 +2,17 @@
 
 Concentration keeps track of who is concentrating on which spell in D&D 5e games. It puts a marker on the caster's token, rolls (or asks for) a Constitution save when that token takes damage, and tells the table when concentration starts, switches to a new spell, or ends.
 
-Version 1.1 brings the Mod up to date: new chat cards, end-of-concentration messages, spell switching, Help and Command Deck handouts, and 24 languages. Version 1.0 settings, macros and commands keep working.
+Version 1.1 brought the Mod up to date: new chat cards, end-of-concentration messages, spell switching, Help and Command Deck handouts, and 24 languages. Version 1.2 gives it the look shared by MidNiteShadow7's Mods, with the Concentration icon on every card, aligned buttons, an optional ready message and language buttons in the Help handout; every translation was reviewed, and Hebrew cards read from right to left. Version 1.0 settings, macros and commands keep working.
+
+## How-To Video
+
+[![Concentration how-to video](https://img.youtube.com/vi/ZcNYj4pKg50/hqdefault.jpg)](https://youtu.be/ZcNYj4pKg50)
+
+[Watch the Concentration how-to video on YouTube](https://youtu.be/ZcNYj4pKg50) (4:58). It shows version 1.1.0; version 1.2.0 works the same way, with the new look.
 
 ## Installation
 
-Install **Concentration** from the Roll20 Mod Library (One-Click), or paste `Concentration.js` into a new Mod script. On startup the GM gets a short welcome whisper, and two GM-only handouts are created in the Journal:
+Install **Concentration** from the Roll20 Mod Library (One-Click), or paste `Concentration.js` into a new Mod script. The first time it starts, the GM gets a welcome card with Menu, Status, Help and Command Deck buttons; later starts are quiet unless **Show the ready message at load** is on. Two GM-only handouts are created in the Journal:
 
 - **Concentration - Help**: full instructions.
 - **Concentration - Command Deck**: buttons for every action.
@@ -43,7 +49,7 @@ With **Auto Add Con. Marker** on, casting a concentration spell from a sheet add
 - **D&D 5e 2014 (OGL)**: the `spell` roll template with concentration ticked.
 - **D&D 2024 (Beacon)**: spell cards (`advancedroll` messages) marked as concentration. These may need the Experimental API server.
 
-The caster's tokens on the page they are viewing are marked; if there are none, tokens on any page are. Only cards posted by the GM, another Mod or one of the character's players count. Casting the same spell again (Moonbeam's damage card each round, say) changes nothing. A D&D 2024 card that only mentions concentration in its text, such as the War Caster feat, can start concentration but never replaces a spell. If a spell is not detected, turn on **Debug Mode**, cast it again and read the API console: each line starts with `[Concentration v1.1.0]` and says why the card did or did not match.
+The caster's tokens on the page they are viewing are marked; if there are none, tokens on any page are. Only cards posted by the GM, another Mod or one of the character's players count. Casting the same spell again (Moonbeam's damage card each round, say) changes nothing. A D&D 2024 card that only mentions concentration in its text, such as the War Caster feat, can start concentration but never replaces a spell. If a spell is not detected, turn on **Debug Mode**, cast it again and read the API console: each line starts with `[Concentration v1.2.0]` and says why the card did or did not match.
 
 ## Commands
 
@@ -68,20 +74,21 @@ Players can only change tokens they control. Commands sent by other Mods (such a
 
 Change settings with the buttons in the settings card, or with `!concentration config <key>|<value>`. Those marked ✓ can also be set on the Mod's page in the API Scripts screen.
 
-| Key                             | Name                 | Default                 | What it does                                                                        | Mod page |
-| ------------------------------- | -------------------- | ----------------------- | ----------------------------------------------------------------------------------- | -------- |
-| `language`                      | Language             | `en-US`                 | Language of chat messages and handouts.                                             | ✓        |
-| `command`                       | Command              | `concentration`         | The chat command, without the `!`.                                                  | ✓        |
-| `statusmarker`                  | Status Marker        | `stopwatch`             | The marker that shows concentration. Custom token markers work (`Name::id`).        | ✓        |
-| `bar`                           | HP Bar               | `1`                     | The bar that holds hit points.                                                      | ✓        |
-| `send_reminder_to`              | Send Reminder To     | `everyone`              | `everyone`, `gm`, or `character` (whispered to its players, with a copy to the GM). | ✓        |
-| `auto_add_concentration_marker` | Auto Add Con. Marker | `true`                  | Add the marker when a concentration spell is cast from a sheet.                     | ✓        |
-| `auto_roll_save`                | Auto Roll Save       | `true`                  | Roll saves at once; when off, reminders have Roll and Advantage buttons.            | ✓        |
-| `show_roll_button`              | Roll Button          | `true`                  | Add the Roll and Advantage buttons when Auto Roll Save is off.                      |          |
-| `end_at_zero`                   | End at 0 HP          | `true`                  | End concentration without a save at 0 hit points.                                   | ✓        |
-| `bonus_attribute`               | Bonus Attribute      | `constitution_save_mod` | The sheet attribute added to saves.                                                 | ✓        |
-| `debug`                         | Debug Mode           | `false`                 | Write detection and save notes to the API console.                                  |          |
-| `support_mode`                  | Support Mode         | `basic`                 | How much Debug Mode writes: `basic` or `detailed`.                                  |          |
+| Key                             | Name                           | Default                 | What it does                                                                                                                                 | Mod page |
+| ------------------------------- | ------------------------------ | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `language`                      | Language                       | `en-US`                 | Language of chat messages and handouts.                                                                                                      | ✓        |
+| `command`                       | Command                        | `concentration`         | The chat command, without the `!`.                                                                                                           | ✓        |
+| `statusmarker`                  | Status Marker                  | `stopwatch`             | The marker that shows concentration. Custom token markers work (`Name::id`).                                                                 | ✓        |
+| `bar`                           | HP Bar                         | `1`                     | The bar that holds hit points.                                                                                                               | ✓        |
+| `send_reminder_to`              | Send Reminder To               | `everyone`              | `everyone`, `gm`, or `character` (whispered to its players, with a copy to the GM).                                                          | ✓        |
+| `auto_add_concentration_marker` | Auto Add Con. Marker           | `true`                  | Add the marker when a concentration spell is cast from a sheet.                                                                              | ✓        |
+| `auto_roll_save`                | Auto Roll Save                 | `true`                  | Roll saves at once; when off, reminders have Roll and Advantage buttons.                                                                     | ✓        |
+| `show_roll_button`              | Roll Button                    | `true`                  | Add the Roll and Advantage buttons when Auto Roll Save is off.                                                                               |          |
+| `end_at_zero`                   | End at 0 HP                    | `true`                  | End concentration without a save at 0 hit points.                                                                                            | ✓        |
+| `bonus_attribute`               | Bonus Attribute                | `constitution_save_mod` | The sheet attribute added to saves.                                                                                                          | ✓        |
+| `debug`                         | Debug Mode                     | `false`                 | Write detection and save notes to the API console.                                                                                           |          |
+| `support_mode`                  | Support Mode                   | `basic`                 | How much Debug Mode writes: `basic` or `detailed`.                                                                                           |          |
+| `showReadyMessage`              | Show the ready message at load | `false`                 | Whisper the GM a short card with Menu, Help and Status buttons each time the API sandbox starts. Its **Hide at load** button turns this off. | ✓        |
 
 Changing the Status Marker moves the marker on every concentrating token. Changing the HP Bar takes effect at once; no restart is needed.
 
@@ -99,7 +106,34 @@ Concentration.list(); // [{ key, name, spell, since }]
 
 ## Languages
 
-Concentration is translated into 24 languages: Afrikaans, Catalan, Chinese (Traditional), Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hungarian, Italian, Japanese, Korean, Polish, Portuguese (Brazil and Portugal), Russian, Spanish, Swedish, Turkish and Ukrainian. Choose one with the **Language** setting; the handouts are rebuilt in that language. API console notes stay in English so they can be shared on the forums.
+Chat cards and handouts come in 24 languages. Choose one with the **Language** setting, `!concentration config language|<code>`, or by clicking its code in the Languages table of the **Concentration - Help** handout; the handouts are rebuilt in that language. Hebrew cards and handouts read from right to left, with commands and numbers kept left to right. API console notes stay in English so they can be shared on the forums.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Upgrading from Version 1.0
 

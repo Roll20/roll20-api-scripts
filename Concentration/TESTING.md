@@ -7,7 +7,7 @@ npm run build -- --no-bump
 npm test
 ```
 
-These cover settings validation, the version 1.0 upgrade, One-Click useroptions, spell detection on both sheets, and end-to-end scenarios against a stubbed Roll20 API with controllable dice: starting, switching and ending concentration (including the end messages), hand-made marker changes, saves and DCs, advantage, 0 hit points, Roll and Advantage buttons and who may press them, linked and unlinked tokens, player permissions, Send Reminder To, status, reset and escaping. They cannot check real sheets, Beacon chat output, rendering or what players see, so run the checklist below before release.
+These cover settings validation, the version 1.0 upgrade, One-Click useroptions, spell detection on both sheets, and end-to-end scenarios against a stubbed Roll20 API with controllable dice: starting, switching and ending concentration (including the end messages), hand-made marker changes, saves and DCs, advantage, 0 hit points, Roll and Advantage buttons and who may press them, linked and unlinked tokens, player permissions, Send Reminder To, status, reset and escaping. Other suites cover every translation (`locales.test.mjs`), Hebrew right-to-left cards (`rtl.test.mjs`), aligned buttons and long words (`buttons.test.mjs`), refusals and odd input (`edges.test.mjs`) and the developer scripts. `npm run coverage` writes `coverage/lcov.info` for SonarQube. They cannot check real sheets, Beacon chat output, rendering or what players see, so run the checklist below before release.
 
 The Playwright suite in `playwright-tests` (`tests/mods/concentration.spec.ts`) runs the main checks live in Mod Test Lab.
 
@@ -22,14 +22,17 @@ The Playwright suite in `playwright-tests` (`tests/mods/concentration.spec.ts`) 
 
 Mod Test Lab has the four 2024 PCs (linked `hp` bars, Seraphina controlled by "Test Player") and Goblin Warriors with unlinked bars. Check each PC's sheet has its hit points first: bar bubble edits only sync when the sheet's Current HP is set.
 
-For the upgrade test, install `1.0.0/Concentration.js`, change some settings (marker `purple`, Auto Roll Save off), give a character advantage and mark a token, then replace the script with 1.1.0.
+For the upgrade test, install `1.0.0/Concentration.js`, change some settings (marker `purple`, Auto Roll Save off), give a character advantage and mark a token, then replace the script with this version.
 
 ---
 
 ## Setup
 
-- [ ] Install `Concentration.js` and save. The API console shows `-=> Concentration v1.1.0 … <=-`.
-- [ ] On a new game the GM gets "Concentration is ready." and the settings card; on later restarts only the greeting.
+- [ ] Install `Concentration.js` and save. The API console shows `-=> Concentration v1.2.0 … <=-`.
+- [ ] On a new game the GM gets the welcome card ("Concentration 1.2.0 is ready. To start …") with Menu, Status, Help and Command Deck buttons; later restarts post nothing.
+- [ ] Turn on **Show the ready message at load** (menu or One-Click checkbox) and restart: the ready card has Menu, Help, Status and Hide at load. Hide at load turns it off again; unticking the One-Click box does too.
+- [ ] In the Help handout, click a language code: the handouts switch language and that code becomes the filled button.
+- [ ] Switch Roll20 between light and dark mode (Settings > Accessibility): every card and both handouts read the same.
 - [ ] The Journal has **Concentration - Help** and **Concentration - Command Deck**, neither visible to players. Every Deck button works.
 
 ## Concentrating
@@ -56,7 +59,7 @@ For the upgrade test, install `1.0.0/Concentration.js`, change some settings (ma
 - [ ] D&D 2024 sheet: cast Bless (concentration) from Orkira's sheet: marker on, "now concentrating on Bless". Cast a non-concentration spell: nothing.
 - [ ] Casting a different concentration spell switches. Casting the same one again repeats the start message.
 - [ ] 2014 sheet: the same with the `spell` template.
-- [ ] Debug Mode on: each cast writes a `[Concentration v1.1.0] Spell detection` line; Support Mode Detailed writes more.
+- [ ] Debug Mode on: each cast writes a `[Concentration v1.2.0] Spell detection` line; Support Mode Detailed writes more.
 
 ## Who Sees It
 
@@ -74,7 +77,7 @@ For the upgrade test, install `1.0.0/Concentration.js`, change some settings (ma
 - [ ] Status Marker to a custom token marker: concentrating tokens swap markers.
 - [ ] HP Bar to 2: damage on bar 2 is seen without a restart.
 - [ ] Command to `conc`: `!conc` works, `!concentration` does not, handouts' buttons use `!conc`.
-- [ ] Language to German and Hebrew: cards and handouts translated; Hebrew right to left. Back to English.
+- [ ] Language to German and Hebrew: cards and handouts translated; Hebrew right to left, with commands left to right; long German words such as "Einstellungen" stay whole in their buttons. Back to English.
 - [ ] `reset` asks first; `reset confirm` restores defaults and keeps who is concentrating.
 
 ## Upgrade from 1.0

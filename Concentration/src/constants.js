@@ -56,6 +56,8 @@ export const DEFAULT_CONFIG = {
   bonus_attribute: 'constitution_save_mod',
   debug: false,
   support_mode: 'basic',
+  // House pattern: the ready card at each sandbox start is off by default.
+  showReadyMessage: false,
 };
 
 // Settings that take true or false.
@@ -65,6 +67,7 @@ export const TOGGLE_KEYS = [
   'show_roll_button',
   'end_at_zero',
   'debug',
+  'showReadyMessage',
 ];
 
 // Settings the GM can change on the Mod's page in the API Scripts screen.
@@ -78,7 +81,11 @@ export const USEROPTION_KEYS = [
   'auto_roll_save',
   'end_at_zero',
   'bonus_attribute',
+  'showReadyMessage',
 ];
+
+// One-Click checkboxes: Roll20 sends an unticked box as an empty string.
+export const CHECKBOX_USEROPTIONS = new Set(['showReadyMessage']);
 
 // Rules for concentration saves: DC 10 or half the damage, up to DC 30.
 export const MIN_SAVE_DC = 10;
@@ -174,19 +181,20 @@ export const HELP_COMMANDS = [
   ['help', 'help'],
 ];
 
-// Colour palette for chat cards and handouts.
-export const COLOR_HEADER_BG = '#1d2a3a';
-export const COLOR_HEADER_TEXT = '#e6edf5';
-export const COLOR_CARD_BG_TOP = '#26394f';
-export const COLOR_CARD_BG_BOTTOM = '#17222f';
-export const COLOR_BORDER = '#3a5573';
-export const COLOR_TEXT = '#e2e8f0';
-export const COLOR_MUTED = '#9aabbd';
+// Colour palette for chat cards and handouts: the dark slate shared by
+// MidNiteShadow7's Mods, with Concentration's own amber accent and blue button.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#f6ae2d';
 export const COLOR_BUTTON_BG = '#33658a';
 export const COLOR_BUTTON_TEXT = '#ffffff';
-export const COLOR_BUTTON_ALT_BG = '#24384d';
-export const COLOR_BUTTON_ALT_BORDER = '#4a6a8c';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
 export const COLOR_SUCCESS = '#4ade80';
 export const COLOR_FAILURE = '#f87171';
 export const COLOR_WARNING_BG = '#fef3c7';

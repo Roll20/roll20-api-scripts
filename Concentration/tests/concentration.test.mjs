@@ -47,11 +47,19 @@ function caster(api, { name = 'Atala Dumein', mod = 2, controlledby = '' } = {})
   return { character, token };
 }
 
-test('starts, greets the GM, shows the menu once and creates GM-only handouts', async () => {
+test('starts, welcomes the GM once and creates GM-only handouts', async () => {
   const api = createSandbox();
   await api.ready();
-  assert.match(api.allText(), /Concentration is ready/);
-  assert.match(api.allText(), /Concentration Settings/);
+  assert.match(api.allText(), /Concentration \d+\.\d+\.\d+ is ready\. To start/);
+  const raw = api.messages().at(-1).raw;
+  assert.match(raw, /href="!concentration menu"/);
+  assert.match(raw, /href="!concentration status"/);
+  assert.match(
+    raw,
+    /href="http:\/\/journal\.roll20\.net\/handout\/[^"]+" style="[^"]*">(<span[^>]*>)?Help</
+  );
+  assert.match(raw, /Command Deck</);
+  assert.match(raw, /Show the ready message at load/);
   const handouts = api.sandbox.findObjs({ _type: 'handout' });
   assert.deepEqual(handouts.map((h) => h.get('name')).sort(), [
     'Concentration - Command Deck',
@@ -60,8 +68,189 @@ test('starts, greets the GM, shows the menu once and creates GM-only handouts', 
   for (const handout of handouts) {
     assert.equal(handout.get('inplayerjournals'), '');
   }
-  assert.equal(api.modState().notices.welcomed, true);
+  assert.equal(api.modState().notices.installed, true);
   assertNoErrors(api);
+
+  // The next start is quiet: no welcome, and the ready card is off by default.
+  const again = createSandbox({ state: api.sandbox.state });
+  await again.ready();
+  assert.equal(again.messages().length, 0);
+});
+
+test('the ready card shows at load when turned on, and its button hides it again', async () => {
+  const api = await game();
+  await api.command('!concentration config showReadyMessage|on');
+  assert.equal(api.modState().config.showReadyMessage, true);
+  const again = createSandbox({ state: api.sandbox.state });
+  await again.ready();
+  assert.equal(again.messages().length, 1);
+  assert.match(again.lastText(), /Concentration \d+\.\d+\.\d+ is ready\./);
+  const raw = again.messages().at(-1).raw;
+  assert.match(raw, /^\/w gm /);
+  assert.match(
+    raw,
+    /href="!concentration config showReadyMessage\|off" style="[^"]*">(<span[^>]*>)?Hide at load</
+  );
+  await again.command('!concentration config showReadyMessage|off');
+  assert.equal(again.modState().config.showReadyMessage, false);
+  assertNoErrors(again);
+});
+
+test('a game upgraded from 1.1 gets no welcome card', async () => {
+  const api = createSandbox({
+    state: { CONCENTRATION: { schemaVersion: 2, config: {}, notices: { welcomed: true } } },
+  });
+  await api.ready();
+  assert.equal(api.messages().length, 0);
+  assert.equal(api.modState().notices.installed, true);
+});
+
+test('One-Click checkbox: ticked turns the ready card on, unticked turns it off', async () => {
+  const globalconfig = { concentration: { showReadyMessage: 'true' } };
+  const api = createSandbox({ globalconfig });
+  await api.ready();
+  assert.equal(api.modState().config.showReadyMessage, true);
+  globalconfig.concentration = { showReadyMessage: '' };
+  const again = createSandbox({ state: api.sandbox.state, globalconfig });
+  await again.ready();
+  assert.equal(again.modState().config.showReadyMessage, false);
+});
+
+test('chat cards carry the Concentration icon in their header', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  await api.command('!concentration Web', [token]);
+  assert.match(
+    api.messages().at(-1).raw,
+    /<img src="https:\/\/files\.d20\.io\/images\/506991604\/a1UiVOI8fGKK8iOrNd_Cdw\/thumb\.webp"/
+  );
+});
+
+test('the Help handout lists the languages as buttons that switch language', async () => {
+  const api = await game();
+  const help = () =>
+    api.sandbox.findObjs({ _type: 'handout', name: 'Concentration - Help' })[0].get('notes');
+  assert.match(help(), /Click a code to switch to that language\./);
+  assert.match(
+    help(),
+    /<a href="!concentration config language\|fr" style="[^"]*">(<span[^>]*>)?\s*<img[^>]*>fr(<\/span>)?<\/a>/
+  );
+  await api.command('!concentration config language|fr');
+  assert.equal(api.modState().config.language, 'fr');
+  assert.match(help(), /Cliquez sur un code/);
+  // The language in use is the primary (filled) button.
+  const fr = /<a href="!concentration config language\|fr" style="([^"]*)"/.exec(help())[1];
+  const en = /<a href="!concentration config language\|en-US" style="([^"]*)"/.exec(help())[1];
+  assert.notEqual(fr, en);
+  assert.match(fr, /font-weight:bold/);
+});
+
+/**
+ * Returns every button (house rule: a one-cell table of a set height inside a
+ * cell of a fixed width), with its height and width and the command it runs.
+ *
+ * @param {string} html Chat or handout HTML.
+ * @returns {{href: string, height: string, width: string}[]} One entry per button.
+ */
+function buttonCells(html) {
+  return [
+    ...html.matchAll(
+      /<td(?: colspan="\d+")? style="([^"]*)"><table[^>]*><tr><td style="([^"]*)"><a href="([^"]*)"/g
+    ),
+  ].map(([, outer, cell, href]) => ({
+    href,
+    height: /(?:^|;)height:([^;]+)/.exec(cell)?.[1] ?? '',
+    width: /(?:^|;)width:([^;]+)/.exec(outer)?.[1] ?? '',
+  }));
+}
+
+test('buttons line up: one height per card, settings in one fixed-width column, equal grids', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  await api.command('!concentration Web', [token]);
+  await api.command('!concentration config auto_roll_save|false');
+  const cards = [];
+  for (const command of [
+    '!concentration',
+    '!concentration status',
+    '!concentration advantage-menu',
+    '!concentration reset',
+  ]) {
+    await api.command(command);
+    cards.push([command, api.messages().at(-1).raw]);
+  }
+  token.set('bar1_value', 10);
+  cards.push(['reminder', api.messages().at(-1).raw]);
+
+  for (const [name, raw] of cards) {
+    const cells = buttonCells(raw);
+    const anchors = raw.match(/<a href="!/g) ?? [];
+    // Every button is drawn by its table cell; none is sized to its text.
+    assert.ok(cells.length > 0, `${name} has buttons`);
+    assert.equal(cells.length, anchors.length, name);
+    // One height for every button on the card.
+    assert.equal(new Set(cells.map((c) => c.height)).size, 1, name);
+    // Rows of a label and a button: one fixed-width column; grids: equal columns
+    // (a single leftover button spans the row).
+    for (const cell of cells) {
+      assert.ok(['120px', '50.00%', ''].includes(cell.width), `${name}: ${cell.width}`);
+    }
+  }
+  // The settings card has the long value constitution_save_mod: it is drawn a
+  // little smaller so that it stays whole, and the buttons stay one line high.
+  const settings = buttonCells(cards[0][1]);
+  assert.ok(settings.filter((c) => c.width === '120px').length >= 10);
+  assert.ok(Number.parseFloat(settings[0].height) < 2);
+  assert.match(cards[0][1], /font-size:0\.(6[89]|[78]\d)em;[^"]*">constitution_save_mod</);
+  assert.doesNotMatch(cards[0][1], /…/);
+
+  // Handouts: the Command Deck's groups are three-column grids with one height,
+  // and every language button has the same width.
+  const notes = (name) => api.sandbox.findObjs({ _type: 'handout', name })[0].get('notes');
+  const deck = buttonCells(notes('Concentration - Command Deck'));
+  assert.equal(deck.length, 8);
+  assert.equal(new Set(deck.map((c) => c.height)).size, 1);
+  assert.ok(deck.every((c) => c.width === '33.33%'));
+  const languages = [
+    ...notes('Concentration - Help').matchAll(
+      /<a href="!concentration config language\|[^"]*" style="([^"]*)"/g
+    ),
+  ];
+  assert.equal(languages.length, 24);
+  assert.ok(languages.every(([, style]) => /display:block;width:6em/.test(style)));
+  assertNoErrors(api);
+});
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const api = createSandbox();
+  await api.ready();
+  const { token } = caster(api);
+  await api.command('!concentration Web', [token]);
+  token.set('bar1_value', 10);
+  await api.command('!concentration config auto_roll_save|false');
+  await api.command('!concentration status');
+  await api.command('!concentration help');
+  await api.command('!concentration help', [], 'p1');
+  await api.command('!concentration advantage-menu');
+  await api.command('!concentration reset');
+  await api.command('!concentration config nosuch|1');
+  await api.command('!concentration journal');
+  await api.command('!concentration config showReadyMessage|on');
+  await api.command('!concentration end', [token]);
+  const again = createSandbox({ state: api.sandbox.state });
+  await again.ready();
+  const html = [...api.messages(), ...again.messages()].map((m) =>
+    m.raw.replace(/^\/w (gm|"[^"]*") /, '')
+  );
+  for (const handout of api.sandbox.findObjs({ _type: 'handout' })) {
+    html.push(handout.get('notes'));
+  }
+  assert.ok(html.length > 10);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
 });
 
 test('!concentration <spell> marks the token and announces the spell', async () => {
@@ -645,5 +834,121 @@ test('a bar edited by hand is not counted again after the next Mod command', asy
   api.advance(5000);
   await api.command('!concentration status');
   assert.equal(api.messages().filter((m) => /Concentration Save/.test(m.text)).length, 1);
+  assertNoErrors(api);
+});
+
+test('other Mods can start, list and end concentration', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  const drawing = api.token({ _subtype: 'drawing' });
+  const { Concentration } = api.sandbox;
+  assert.equal(Concentration.start('-none', 'Web'), false);
+  assert.equal(Concentration.start(drawing.id, 'Web'), false);
+  assert.equal(Concentration.spellOf(token.id), null);
+  assert.equal(Concentration.start(token.id, 'Web'), true);
+  assert.equal(Concentration.isConcentrating(token.id), true);
+  assert.equal(token.get('statusmarkers'), 'stopwatch');
+  assert.deepEqual(
+    Array.from(Concentration.list(), ({ name, spell }) => ({ name, spell })),
+    [{ name: 'Atala Dumein', spell: 'Web' }]
+  );
+  assert.equal(Concentration.end(token.id), true);
+  assert.equal(Concentration.end(token.id), false, 'it had already ended');
+  assert.equal(Concentration.list().length, 0);
+  assert.equal(token.get('statusmarkers'), '');
+  assertNoErrors(api);
+});
+
+test('an error in a handler or at startup is logged and does not escape', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  api.sandbox.findObjs = () => {
+    throw new Error('map broke');
+  };
+  await api.command('!concentration Web', [token]);
+  assert.ok(api.logs.some((l) => /ERROR in chat:message: map broke/.test(l)));
+
+  const broken = createSandbox({
+    setup: (a) => {
+      a.sandbox.findObjs = () => {
+        throw new Error('no map');
+      };
+    },
+  });
+  await broken.ready();
+  assert.ok(broken.logs.some((l) => /ERROR during startup: no map/.test(l)));
+  const before = broken.logs.length;
+  await broken.command('!concentration status');
+  assert.equal(broken.logs.length, before, 'a Mod that did not start ignores commands');
+});
+
+test('a restart keeps good records and cleans up broken ones', async () => {
+  const old = await game();
+  const { character, token } = caster(old);
+  await old.command('!concentration Web', [token]);
+  const saved = structuredClone(old.modState());
+  saved.concentrating.broken = 'not a record';
+  saved.pendingRolls.pr_1_old = { createdAt: 0 };
+  saved.pendingRolls.pr_2_bad = 'x';
+  const api = createSandbox({
+    state: { CONCENTRATION: saved },
+    setup: (a) => {
+      a.add('character', { ...character.attrs });
+      a.add('graphic', { ...token.attrs });
+    },
+  });
+  await api.ready();
+  assert.deepEqual(Object.keys(api.modState().concentrating), [character.id]);
+  assert.equal(api.sandbox.Concentration.spellOf(token.id), 'Web');
+  assert.deepEqual(Object.keys(api.modState().pendingRolls), []);
+  assertNoErrors(api);
+});
+
+test('advantage switched on from the menu can be switched off again', async () => {
+  const api = await game();
+  const { character } = caster(api);
+  const toggle = () => api.command(`!concentration toggle-advantage ${character.id}`);
+  await toggle();
+  assert.equal(api.modState().advantages[character.id], true);
+  await toggle();
+  assert.equal(character.id in api.modState().advantages, false);
+  assertNoErrors(api);
+});
+
+test('Send Reminder To GM whispers only to the GM', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  await api.command('!concentration config send_reminder_to|gm');
+  api.clearChat();
+  await api.command('!concentration Hex', [token]);
+  assert.deepEqual(
+    api.messages().map((m) => m.to),
+    ['gm']
+  );
+});
+
+test('Debug Mode logs why a spell card was not followed', async () => {
+  const api = await game();
+  await api.command('!concentration config debug|true');
+  api.character({ name: 'Atala Dumein' });
+  const card = (name) =>
+    api.message({
+      type: 'general',
+      rolltemplate: 'spell',
+      content: `{{charname=${name}}} {{name=Web}} {{concentration=1}}`,
+    });
+  await card('Nobody');
+  assert.ok(api.logs.some((l) => /Spell cast aborted: Reason: unresolved character/.test(l)));
+  await card('Atala Dumein');
+  assert.ok(api.logs.some((l) => /No represented tokens found for spell cast/.test(l)));
+  assert.deepEqual(Object.keys(api.modState().concentrating), []);
+  assertNoErrors(api);
+});
+
+test('a setting that does not exist is refused', async () => {
+  const api = await game();
+  const before = structuredClone(api.modState().config);
+  await api.command('!concentration config no_such_key|1');
+  assert.deepEqual(structuredClone(api.modState().config), before);
   assertNoErrors(api);
 });

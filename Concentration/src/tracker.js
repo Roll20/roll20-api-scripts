@@ -5,7 +5,7 @@ import { buildCard, characterTarget, sendTo } from './chat.js';
 import { debugLog } from './debug.js';
 import { resolveCaster } from './detect.js';
 import { clearRecord, getConfig, getRecord, getRecords, setRecord } from './state.js';
-import { dirStyle, rich, tr } from './text.js';
+import { rich, tr } from './text.js';
 import { hasMarker, isToken, setMarker, splitControllers, toText, tokenName } from './utils.js';
 
 /**
@@ -105,7 +105,7 @@ export function audienceFor(key, token) {
  * @returns {void}
  */
 export function sendAbout(key, token, title, body, subtitle = '') {
-  const card = buildCard(title, body, subtitle, dirStyle());
+  const card = buildCard(title, body, subtitle);
   for (const target of audienceFor(key, token)) {
     sendTo(target, card);
   }
@@ -126,7 +126,7 @@ function announce(key, token, notice, vars) {
     key,
     token,
     tr('titles.concentration'),
-    `<div>${rich(`notices.${variant}`, vars)}</div>`
+    `<div>${rich('notices.' + variant, vars)}</div>`
   );
 }
 
@@ -179,7 +179,8 @@ export function startConcentration(token, spell, { announce: tell = true } = {})
   const name = nameFor(key, token);
   // The same spell again (a repeated sheet card, such as Moonbeam's damage each
   // round) changes nothing.
-  if (previous && toText(spell) && previous.spell.toLowerCase() === toText(spell).toLowerCase()) {
+  const wanted = toText(spell).toLowerCase();
+  if (wanted !== '' && wanted === previous?.spell.toLowerCase()) {
     markAll(key, true);
     return;
   }
@@ -258,11 +259,11 @@ export function canControl(token, playerId) {
   if (playerId === 'API' || playerIsGM(playerId)) {
     return true;
   }
-  const controllers = [
+  const controllers = new Set([
     ...splitControllers(token.get('controlledby')),
     ...splitControllers(characterOf(token)?.get('controlledby')),
-  ];
-  return controllers.includes(playerId) || controllers.includes('all');
+  ]);
+  return controllers.has(playerId) || controllers.has('all');
 }
 
 /**
@@ -323,11 +324,10 @@ export function syncToken(token) {
   }
   const marker = getConfig().statusmarker;
   const key = keyOf(token);
-  const records = getRecords();
-  if (records[key]) {
+  if (getRecord(key)) {
     setMarker(token, marker, true);
     if (key !== token.id) {
-      delete records[token.id];
+      clearRecord(token.id);
     }
     return;
   }
@@ -335,10 +335,11 @@ export function syncToken(token) {
     return;
   }
   const characterId = toText(token.get('represents'));
-  const old = records[token.id] || (characterId ? records[characterId] : null);
+  const own = getRecord(token.id);
+  const old = own || getRecord(characterId);
   setRecord(key, old?.spell || '', nameFor(key, token));
-  if (old && records[token.id] && key !== token.id) {
-    delete records[token.id];
+  if (own && key !== token.id) {
+    clearRecord(token.id);
   }
 }
 
@@ -411,6 +412,21 @@ export function handleSpellCast(msg, spellCast) {
 }
 
 /**
+ * Returns the key a token's concentration is stored under now, whichever of
+ * its token or character keys that is.
+ *
+ * @param {object} token Roll20 graphic.
+ * @returns {string} Token ID, character ID, or '' when there is no record.
+ */
+function storedKeyOf(token) {
+  if (getRecord(token.id)) {
+    return token.id;
+  }
+  const characterId = toText(token.get('represents'));
+  return getRecord(characterId) ? characterId : '';
+}
+
+/**
  * Brings the records in line with the map after a restart: tokens that carry
  * the marker are concentrating, and records with no marked token are dropped.
  *
@@ -431,31 +447,26 @@ export function reconcile({ keepUnmatched = false } = {}) {
   for (const token of marked) {
     const key = keyOf(token);
     seen.add(key);
-    if (!records[key]) {
-      // A changed HP Bar can move a token between character and token keys;
-      // keep the spell it was stored with.
-      const characterId = toText(token.get('represents'));
-      const oldKey = records[token.id]
-        ? token.id
-        : characterId && records[characterId]
-          ? characterId
-          : '';
-      setRecord(key, oldKey ? records[oldKey].spell : '', nameFor(key, token));
-      if (oldKey) {
-        moved.add(oldKey);
-      } else {
-        added += 1;
-      }
+    if (getRecord(key)) {
+      continue;
+    }
+    // A changed HP Bar can move a token between character and token keys;
+    // keep the spell it was stored with.
+    const oldKey = storedKeyOf(token);
+    setRecord(key, getRecord(oldKey)?.spell || '', nameFor(key, token));
+    if (oldKey) {
+      moved.add(oldKey);
+    } else {
+      added += 1;
     }
   }
-  let dropped = 0;
-  for (const key of Object.keys(records)) {
-    if (!seen.has(key) && (!keepUnmatched || moved.has(key))) {
-      delete records[key];
-      dropped += 1;
-    }
+  const unmatched = Object.keys(records).filter(
+    (key) => !seen.has(key) && (!keepUnmatched || moved.has(key))
+  );
+  for (const key of unmatched) {
+    delete records[key];
   }
-  return { added, dropped };
+  return { added, dropped: unmatched.length };
 }
 
 /**

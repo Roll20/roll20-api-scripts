@@ -1,10 +1,6 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_CARD_BG_TOP,
   COLOR_ERROR_BG,
@@ -17,9 +13,15 @@ import {
   COLOR_WARNING_BG,
   COLOR_WARNING_BORDER,
   COLOR_WARNING_TEXT,
+  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
-import { escapeAttr, escapeHtml, toText } from './utils.js';
+import { button, buildButtonRows, rowLines } from './buttons.js';
+import { isRtl, keepCodeLtr } from './i18n.js';
+import { dirStyle, lang } from './text.js';
+import { escapeHtml, toText } from './utils.js';
+
+export { buildButtonGrid, buttonLines, CHAT_BODY_PX, rowLines } from './buttons.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -50,39 +52,54 @@ const CHAT_SUBTITLE_STYLE = `color:${COLOR_MUTED};font-size:0.8em;font-variant:n
 
 const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
-const BUTTON_STYLE = [
-  `background:${COLOR_BUTTON_BG}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
-].join(';');
+// The Mod's icon at the left of every card header (house style).
+const CHAT_ICON_STYLE =
+  'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
 
-const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON_ALT_BG}`,
+// A one-line message: a small box with its own background and text colour,
+// so it reads the same in Roll20's light and dark themes.
+const LINE_STYLE = [
+  `border:1px solid ${COLOR_BORDER}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'border-radius:3px',
+  'padding:3px 6px',
+  'margin:2px 0',
+  `background:${COLOR_CARD_BG_BOTTOM}`,
   `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  'font-size:0.92em',
 ].join(';');
 
+// A small hint under a row's label.
+const ROW_HINT_STYLE = `font-size:0.8em;color:${COLOR_MUTED};line-height:1.2`;
+
+// Matches the section headings of the Command Deck handout.
 const SECTION_LABEL_STYLE = [
-  `color:${COLOR_MUTED}`,
-  'font-size:0.8em',
-  'text-transform:uppercase',
-  'letter-spacing:0.08em',
-  'margin-top:4px',
-  'margin-bottom:2px',
+  `background:${COLOR_HEADER_BG}`,
+  `color:${COLOR_ACCENT}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'padding:2px 8px',
+  'font-variant:small-caps',
+  'font-weight:bold',
+  'letter-spacing:0.05em',
+  'margin:8px 0 3px 0',
 ].join(';');
+
+// Small print at the foot of a card.
+const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+
+/**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = dirStyle();
+  return direction ? `${style};${direction}` : style;
+}
 
 /**
  * Keeps chat HTML on one line. Roll20 only whispers the first line of a
@@ -145,19 +162,83 @@ export function sendTo(target, html) {
  * @param {string} title Header text (escaped).
  * @param {string} body Body HTML (trusted).
  * @param {string} [subtitle] Second header line (escaped).
- * @param {string} [dirStyle] Text direction CSS for right-to-left languages.
  * @returns {string} HTML string.
  */
-export function buildCard(title, body, subtitle = '', dirStyle = '') {
+export function buildCard(title, body, subtitle = '') {
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   const sub = subtitle
     ? `<br><span style="${CHAT_SUBTITLE_STYLE}">${escapeHtml(subtitle)}</span>`
     : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}${sub}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}${dirStyle ? `;${dirStyle}` : ''}">${body}</div>`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
+    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}${sub}</div>`,
+    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, lang());
+}
+
+/**
+ * Builds a one-line message: a small box with its own colours, for a line
+ * that does not need a whole card.
+ *
+ * @param {string} html Trusted HTML.
+ * @returns {string} HTML string.
+ */
+export function buildLine(html) {
+  return keepCodeLtr(`<div style="${directed(LINE_STYLE)}">${html}</div>`, lang());
+}
+
+/**
+ * Whispers a one-line message to a player, or to every GM when no player is given.
+ *
+ * @param {string|null} playerId Roll20 player ID.
+ * @param {string} html Trusted HTML.
+ * @returns {void}
+ */
+export function whisperLine(playerId, html) {
+  sendTo(playerTarget(playerId), buildLine(html));
+}
+
+/**
+ * Lays out rows of a label and a button, such as settings: the buttons form
+ * one straight column of one width and height (see buildButtonRows).
+ *
+ * @param {Array<[string, object, string?]>} rows Label text (escaped here), a button from buildButton or buildSecondaryButton, and an optional hint under the label (escaped here).
+ * @param {number} [lines=0] Height in lines, to share one height with the rest of a card (worked out from the labels when 0).
+ * @returns {string} HTML table, or an empty string when there are no rows.
+ */
+export function buildButtonColumn(rows, lines = 0) {
+  return buildButtonRows(
+    rows.map(([label, b, hint]) => ({
+      labelHtml:
+        escapeHtml(label) +
+        (hint ? `<div style="${ROW_HINT_STYLE}">${escapeHtml(hint)}</div>` : ''),
+      buttons: [b],
+    })),
+    { lines, rtl: isRtl(lang()) }
+  );
+}
+
+/**
+ * Works out the height in lines of a button column built by buildButtonColumn,
+ * so a card can give its grid the same height.
+ *
+ * @param {Array<[string, object, string?]>} rows Rows as for buildButtonColumn.
+ * @returns {number} Lines, at least 1.
+ */
+export function columnLines(rows) {
+  return rowLines(rows.map(([, b]) => ({ buttons: [b] })));
+}
+
+/**
+ * Builds a line of small print.
+ *
+ * @param {string} text Text (escaped).
+ * @returns {string} HTML string.
+ */
+export function buildNote(text) {
+  return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
 }
 
 /**
@@ -166,12 +247,11 @@ export function buildCard(title, body, subtitle = '', dirStyle = '') {
  * @param {string|null} playerId Roll20 player ID.
  * @param {string} title Card header text.
  * @param {string|string[]} content HTML body content.
- * @param {string} [dirStyle] Text direction CSS.
  * @returns {void}
  */
-export function whisper(playerId, title, content, dirStyle = '') {
+export function whisper(playerId, title, content) {
   const body = Array.isArray(content) ? content.join('') : content;
-  sendTo(playerTarget(playerId), buildCard(title, body, '', dirStyle));
+  sendTo(playerTarget(playerId), buildCard(title, body));
 }
 
 /**
@@ -190,7 +270,10 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  sendTo(playerTarget(playerId), `<div style="${style}">${escapeHtml(message)}</div>`);
+  sendTo(
+    playerTarget(playerId),
+    keepCodeLtr(`<div style="${directed(style)}">${escapeHtml(message)}</div>`, lang())
+  );
 }
 
 /**
@@ -215,30 +298,33 @@ export function whisperError(playerId, message, hint) {
     : '';
   sendTo(
     playerTarget(playerId),
-    `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
+    keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      lang()
+    )
   );
 }
 
 /**
- * Builds a primary action button.
+ * Describes a primary action button, for buildButtonGrid or buildButtonColumn.
  *
  * @param {string} label Button label.
  * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @returns {object} Button.
  */
 export function buildButton(label, command) {
-  return `<a href="${escapeAttr(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  return button(label, command, { primary: true });
 }
 
 /**
- * Builds a secondary action button.
+ * Describes a secondary action button, for buildButtonGrid or buildButtonColumn.
  *
  * @param {string} label Button label.
  * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @returns {object} Button.
  */
 export function buildSecondaryButton(label, command) {
-  return `<a href="${escapeAttr(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+  return button(label, command);
 }
 
 /**
@@ -261,21 +347,19 @@ export function buildDivider() {
 }
 
 /**
- * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+ * Builds a row of a label and a value at opposite edges of the card.
  *
- * @param {string} label Label text (escaped).
- * @param {string} valueHtml Value HTML.
- * @param {string} [hint] Small text under the label (escaped).
+ * @param {string} labelHtml Label HTML (trusted).
+ * @param {string} valueHtml Value HTML (trusted).
  * @returns {string} HTML string.
  */
-export function buildRow(label, valueHtml, hint = '') {
-  const hintHtml = hint
-    ? `<div style="font-size:0.8em;color:${COLOR_MUTED};line-height:1.2">${escapeHtml(hint)}</div>`
-    : '';
+export function buildRow(labelHtml, valueHtml) {
+  // The value sits at the far edge from its label
+  const valueAlign = isRtl(lang()) ? 'padding-right:6px;text-align:left' : 'text-align:right';
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};width:55%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}${hintHtml}</td>`,
-    `<td style="text-align:right;width:45%;vertical-align:middle">${valueHtml}</td>`,
+    `<td style="color:${COLOR_MUTED};width:55%;font-size:0.9em;vertical-align:middle">${labelHtml}</td>`,
+    `<td style="${valueAlign};width:45%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
