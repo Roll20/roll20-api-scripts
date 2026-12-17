@@ -1,10 +1,12 @@
 import {
   CANONICAL_CUSTOM_TYPES,
   CANONICAL_TEXT_CONDITIONS,
+  COLOR_ACCENT,
+  COLOR_HEADER_TEXT,
   CONDITION_ADVANTAGE,
   CONDITION_DISADVANTAGE,
 } from './constants.js';
-import { getConditionLocalData, t } from './i18n.js';
+import { DEFAULT_LOCALE, getConditionLocalData, getLocale, t } from './i18n.js';
 import { getConfig } from './state.js';
 import { getSystemProfile } from './systems/index.js';
 import { escapeHtml, normalizeKey, toText } from './utils.js';
@@ -66,8 +68,9 @@ export function getCanonicalCondition(value) {
 
 /**
  * Returns the display name for a condition in the given locale.
- * Checks the system profile's custom-effect label overrides first, then the
- * locale's condNames table, then falls back to the condition key itself.
+ * The system profile may call a custom effect something else (a Spell is a
+ * Power in D&D 4e); that name is looked up in the locale's condNames table
+ * like any other, and shown as it is when the table lacks it.
  *
  * @param {string} condition Canonical condition.
  * @param {object} profile Active system profile.
@@ -75,11 +78,41 @@ export function getCanonicalCondition(value) {
  * @returns {string} Display name.
  */
 export function getConditionDisplayName(condition, profile, locale) {
-  const labels = profile?.CUSTOM_EFFECT_LABELS;
-  if (labels?.[condition]) return labels[condition];
-  const key = `condNames.${condition}`;
+  const name = profile?.CUSTOM_EFFECT_LABELS?.[condition] || condition;
+  const key = `condNames.${name}`;
   const val = t(key, locale);
-  return val === key ? condition : val;
+  return val === key ? name : val;
+}
+
+/**
+ * Returns the display name of a condition in the active game system.
+ *
+ * @param {string} condition Canonical condition.
+ * @param {string} locale Locale string.
+ * @returns {string} Display name.
+ */
+export function getConditionLabel(condition, locale) {
+  return getConditionDisplayName(condition, activeProfile(), locale);
+}
+
+/**
+ * Returns the effect to name in a "{source} applies {effect} to {target}"
+ * sentence, or '' for a condition with its own wording. Custom effects are
+ * named by their text. In languages other than English, so is a condition
+ * the locale has no verb for, rather than mixing in the English verb.
+ *
+ * @param {object} details Display details or condition record.
+ * @param {string} locale Locale string.
+ * @returns {string} Effect name or ''.
+ */
+function getNamedEffect(details, locale) {
+  const { condition } = details;
+  if (isCustomTextCondition(condition)) return details.customText;
+  const isWorded =
+    isAdvantageType(condition) ||
+    getLocale(locale) === DEFAULT_LOCALE ||
+    getConditionLocalData(condition, locale);
+  return isWorded ? '' : getConditionLabel(condition, locale);
 }
 
 /**
@@ -127,11 +160,13 @@ export function getConditionEmoji(condition) {
 export function buildDisplayText(details, locale) {
   const emoji = getConditionEmoji(details.condition);
 
-  if (isCustomTextCondition(details.condition)) {
+  const effect = getNamedEffect(details, locale);
+
+  if (effect) {
     return t('templates.display.custom', locale, {
       emoji,
       target: details.targetName,
-      effect: details.customText,
+      effect,
       source: details.sourceName,
     });
   }
@@ -208,12 +243,14 @@ export function buildApplyMessage(details, locale) {
   const src = actorSpan(details.sourceName);
   const tgt = actorSpan(details.targetName);
 
-  if (isCustomTextCondition(details.condition)) {
+  const effect = getNamedEffect(details, locale);
+
+  if (effect) {
     return (
       prefix +
       t('templates.apply.custom', locale, {
         source: src,
-        effect: effectSpan(details.customText),
+        effect: effectSpan(effect),
         target: tgt,
       })
     );
@@ -290,12 +327,14 @@ export function buildRemovalMessage(condition, useIcons, locale, options = {}) {
   const src = actorSpan(condition.sourceName);
   const tgt = actorSpan(condition.targetName);
 
-  if (isCustomTextCondition(condition.condition)) {
+  const effect = getNamedEffect(condition, locale);
+
+  if (effect) {
     return (
       prefix +
       t('templates.remove.custom', locale, {
         target: tgt,
-        effect: effectSpan(condition.customText),
+        effect: effectSpan(effect),
       })
     );
   }
@@ -453,7 +492,7 @@ function isSelfTarget(details) {
  * @returns {string} HTML span.
  */
 function actorSpan(name) {
-  return `<span style="color:#5B21B6;font-weight:bold">${escapeHtml(name)}</span>`;
+  return `<span style="color:${COLOR_HEADER_TEXT};font-weight:bold">${escapeHtml(name)}</span>`;
 }
 
 /**
@@ -463,5 +502,5 @@ function actorSpan(name) {
  * @returns {string} HTML span.
  */
 function effectSpan(label) {
-  return `<span style="color:#FF4D6D;font-style:italic">${escapeHtml(label)}</span>`;
+  return `<span style="color:${COLOR_ACCENT};font-style:italic">${escapeHtml(label)}</span>`;
 }

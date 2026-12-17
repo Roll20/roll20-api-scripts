@@ -215,6 +215,20 @@ const TRANSLATION = {
     Advantage: 'Advantage',
     Disadvantage: 'Disadvantage',
     Other: 'Other',
+    // What some systems call a Spell or an Ability
+    Art: 'Art',
+    Discipline: 'Discipline',
+    Edge: 'Edge',
+    Gift: 'Gift',
+    Miracle: 'Miracle',
+    Power: 'Power',
+    Psionic: 'Psionic',
+    'Psychic Power': 'Psychic Power',
+    Skill: 'Skill',
+    Sphere: 'Sphere',
+    Talent: 'Talent',
+    // D&D 5e Saved Effects
+    Exhaustion: 'Exhaustion',
   },
   templates: {
     display: {
@@ -330,6 +344,13 @@ const TRANSLATION = {
       scenario: 'Scenario',
       gameSystem: 'Game System',
       duration: 'Duration',
+      line: 'Line',
+      problem: 'Problem',
+      trigger: 'Trigger',
+      event: 'Event',
+      placeholder: 'Placeholder',
+      token: 'Token',
+      effect: 'Effect',
     },
     dur: {
       untilRemoved: 'Until removed',
@@ -372,9 +393,46 @@ const TRANSLATION = {
       macroButtonsEnable: 'Enable Macro Buttons',
       macroButtonsDisable: 'Disable Macro Buttons',
       markUsed: 'Mark as Used',
+      hideReady: 'Hide at Load',
+      stopMovingDefeated: 'Turn This Off',
+      removeCondition: 'Remove: {name}',
+      announceSaved: 'Tell Players',
+      backToTriggers: 'Back to Triggers',
+      combatOn: 'Show in Combat',
+      combatOff: 'Hide in Combat',
+      deleteTrigger: 'Delete Trigger',
+      editTriggers: 'Triggers',
+      levelUp: 'Level +1',
+      levelDown: 'Level −1',
+      newTrigger: 'New Trigger',
+      openHandout: 'Open Handout',
+      outsideOn: 'Marker Outside Combat',
+      outsideOff: 'No Marker Outside Combat',
+      placeholders: 'Placeholders',
+      recoverSaved: 'Recovered',
+      reloadTriggers: 'Read Handout Again',
+      syncSaved: 'Sync Saved Effects',
+      triggersOn: 'Turn Triggers On',
+      triggersOff: 'Turn Triggers Off',
+      scopeTo: {
+        character: 'Move to Character',
+        token: 'Move to Token',
+      },
+      addTrigger: {
+        start: 'Add Start',
+        change: 'Add Change',
+        end: 'Add End',
+      },
+      testTrigger: {
+        start: 'Test Start',
+        change: 'Test Change',
+        end: 'Test End',
+      },
     },
     title: {
       menu: 'Menu',
+      triggers: 'Triggers',
+      savedSync: 'Saved Effects in Combat',
       removalMenu: 'Condition Tracker removal',
       config: 'Config',
       configTracker: 'Condition Tracker config',
@@ -406,8 +464,11 @@ const TRANSLATION = {
       hiddenEffects: 'Hidden Effects — {name}',
       macroCreated: 'Macro Created',
       macroCreateFailed: 'Macro Creation Failed',
+      npcDefeated: '{name} Defeated',
     },
     heading: {
+      triggers: 'Triggers',
+      savedOptions: 'Options',
       quickActions: 'Quick Actions',
       settings: 'Settings',
       markerMappings: 'Marker Mappings',
@@ -538,6 +599,18 @@ const TRANSLATION = {
       onceInvalid: '--once expects true or false when a value is provided.',
       effectUsed: 'it was used',
       unknownPreset: 'Unknown preset. Available presets: {presets}.',
+      npcDefeatedAuto:
+        '{name} dropped to 0 HP, so it was taken out of the turn order and moved to the map layer. Conditions ended: {count}.',
+      invalidExhaustionRules: 'Exhaustion rules must be one of: {rules}.',
+      partyCombatOn: 'Saved effects of the party now shown in combat: {count}.',
+      partyCombatOff: 'Saved effects of the party no longer shown in combat: {count}.',
+      savedEffectRecovered: 'Saved effect ended: the creature recovered.',
+      savedInvalidLevel: 'Give a level from 1 to 6, or +1 or -1 to change it.',
+      savedInvalidScope:
+        'Scope must be --scope character or --scope token. --scope character needs a token that represents a character.',
+      savedLevelChanged: '{name} already had this effect, so its level went up: {label}.',
+      savedNotLevelled: 'This saved effect has no level.',
+      savedTokenGone: 'Its token no longer exists, so it cannot be moved to --scope token.',
     },
     removal: {
       conditionField: 'Condition',
@@ -570,12 +643,47 @@ const TRANSLATION = {
         visibility: 'Visibility',
         source: 'Source',
         condition: 'Condition',
+        scope: 'Scope',
+        showInCombat: 'Shown in combat',
+        showMarkerOutside: 'Marker outside combat',
+        summary: 'Rules summary',
+        recovery: 'Recovery',
+        gmNotes: 'GM notes',
       },
       prompt: {
         enterGmLabel: 'Full effect description (GM only)',
         enterPublicLabel: 'Vague label shown to players',
+        enterSummary: 'Rules summary for the players',
+        enterRecovery: 'How it ends',
+        enterNotes: 'GM notes',
       },
       snoozed: 'snoozed',
+      on: 'On',
+      off: 'Off',
+      announce: '{name} is affected by {label}.',
+      scope: {
+        character: 'Character (every token of it)',
+        token: 'This token only',
+      },
+      sync: {
+        added: 'Saved effects brought into the Turn Tracker: {count}.',
+        nothing: 'The Turn Tracker already shows every saved effect it should.',
+        removed: 'Rows taken out: {count}.',
+      },
+    },
+    ready: {
+      welcome:
+        'Thanks for installing {name} {version}. Open the menu, or the wizard to add your first condition. The Help handout explains everything.',
+      hint: 'The ready message at each start is off. Turn it on with !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'Source',
+      target: 'Target',
+      subject: 'Subject',
+    },
+    system: {
+      generic: 'Generic / Other',
+      noMarker: '(none)',
     },
     classify: {
       title: 'Actor Classification',
@@ -592,6 +700,34 @@ const TRANSLATION = {
       fieldType: 'Classification',
       fieldSource: 'Source',
       fieldReason: 'Reason',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Ignored',
+        unknown: 'Unknown',
+        auto: 'Automatic',
+      },
+      scopes: {
+        token: 'token',
+        character: 'character',
+      },
+      sources: {
+        adapter: 'game system sheet',
+        attribute: 'sheet attribute',
+        controlledBy: 'who controls the character',
+        eligibility: 'eligibility',
+        tokenOverride: 'token override',
+        characterOverride: 'character override',
+        fallback: 'default',
+      },
+      reasons: {
+        noToken: 'no token found',
+        tokenOverride: 'set for the token {name}',
+        unlinked: 'the token is not linked to a character',
+        characterOverride: 'the {attr} attribute on the character',
+        noCharacter: 'character not found',
+        fallback: 'linked to a character with no other clue',
+      },
     },
     cleanup: {
       orphaned: 'Orphaned condition entries',
@@ -603,7 +739,89 @@ const TRANSLATION = {
       turnAppended: 'Target was not in turn order; condition row was appended.',
       turnInserted: 'Condition row inserted below target token.',
       usesField: 'Uses',
+      triggersField: 'Triggers run',
     },
+    exhaustion: {
+      rules2024: 'D20 Tests −{d20}; Speed −{speed} ft. A long rest removes one level.',
+      death: 'Level 6: the creature dies.',
+      noHomebrew:
+        'Exhaustion level {level}. Write your rules with !condition-tracker --config exhaustionHomebrew and a text.',
+      rules2014: {
+        l1: 'Disadvantage on ability checks',
+        l2: 'Speed halved',
+        l3: 'Disadvantage on attack rolls and saving throws',
+        l4: 'Hit point maximum halved',
+        l5: 'Speed reduced to 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Triggers are API commands that run when a condition starts, changes or ends. They are kept in the {handout} handout, which you can also edit by hand.',
+      count: 'Triggers',
+      statusOn: 'On, {count} trigger(s)',
+      statusOff: 'Off, {count} trigger(s)',
+      none: 'No triggers yet. Click New Trigger, or write them in the handout.',
+      found: 'Triggers read from the handout: {count}.',
+      unread: 'Lines that could not be read: {count}.',
+      refused:
+        'The {handout} handout is not read, because players can see or edit it. Take it out of their journals and edit rights, then click Read Handout Again.',
+      skipped: 'Trigger lines not sent ({event}):',
+      emptyPlaceholder: 'Not sent: {names} is empty.',
+      loopStopped:
+        'Triggers set off further triggers {depth} times in a row, so the next ones were not run. Check for triggers that add or remove conditions.',
+      notFound: 'That trigger is no longer in the handout. Open the Triggers list again.',
+      exists: 'There is already a trigger for that.',
+      pickCondition: 'Which condition is the trigger for?',
+      everyCondition: 'Every Condition',
+      tested: 'Tested {event} of [{header}] on {name}:',
+      noLines: 'This trigger has no lines for that event.',
+      sent: 'Sent',
+      placeholdersIntro:
+        'Trigger lines use these placeholders, filled in when they run. Write placeholders in curly brackets, never @-references, which Roll20 fills in as you type. A line whose placeholder is empty is not sent.',
+      prompt: {
+        command: 'API command to run (see Placeholders)',
+        text: 'Effect text, such as Bless',
+      },
+      event: {
+        start: 'Start',
+        change: 'Change',
+        end: 'End',
+      },
+      problem: {
+        unknownCondition: 'No condition has this name.',
+        notTrigger: 'Not a [Condition] header, a start:, change: or end: line, or a # note.',
+        noHeader: 'This line is not under a [Condition] header.',
+        notApiCommand: 'A trigger line must be an API command, starting with !.',
+      },
+      placeholder: {
+        target_token: 'Target token id (empty when the token is gone)',
+        target_char: 'Character id of the target',
+        target_name: 'Target name',
+        source_token: 'Source token id',
+        source_char: 'Character id of the source',
+        source_name: 'Source name',
+        subject_token: 'Subject token id',
+        subject_char: 'Character id of the subject',
+        subject_name: 'Subject name',
+        condition: 'Condition name, in English',
+        text: 'Effect text of a Spell, Ability or Other',
+        id: 'Id of the condition or saved effect',
+        reason: 'Why it started, changed or ended: applied, expired, removed, zeroHp and so on',
+        duration: 'Duration',
+        level: 'Level, such as an Exhaustion level',
+        previousLevel: 'Level before a change',
+        gm: 'Player id of the GM. TokenMod ignores --ids in a command from another Mod unless it has --api-as {gm}',
+      },
+    },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Only the GM should be able to see or edit this handout.',
+      'Each [Header] names a condition. Spell, Ability and Other add ": text" to match the effect, and [*] matches every condition.',
+      'Under it, lines start with start:, change: or end:, then an API command. Lines starting with # are notes.',
+      'Placeholders: target.token, target.char and target.name, the same for source and subject, and {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, all in curly brackets.',
+      'Remove the # in front of an example to use it. The Triggers wizard opens with !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Version',
@@ -632,7 +850,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Select a token first, then run this command to view and manage saved long-term effects (curses, diseases, hidden debuffs, etc.) for that token. Also available as the ConditionTrackerSaved macro.',
+          'Select a token first, then run this command to view and manage saved long-term effects (curses, diseases, exhaustion, hidden debuffs, etc.) for that token or its character. They come into the Turn Tracker with the creature in combat. Also available as the ConditionTrackerSaved macro.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Open the Triggers wizard: chat commands that run when a condition starts, changes or ends, such as ticking Bless on a character sheet. They are kept in the GM-only Condition Tracker: Triggers handout.',
         ],
         [
           '!condition-tracker --classify show',
@@ -737,6 +959,33 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Clear an active snooze on a saved effect'],
         [
+          '--saved add --scope character|token',
+          'Keep the effect on the character (every token of it, on any page) or on this token only. Default: the character when a player controls it, else the token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Show a row for the effect in the Turn Tracker in combat; keep its marker on the token outside combat',
+        ],
+        ['--saved recover &lt;id&gt;', 'End a saved effect as recovered (cured, rested off)'],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Raise, lower or set the level of Exhaustion; level 0 ends it as recovered',
+        ],
+        ['--saved announce &lt;id&gt;', 'Tell the players about a public or masked saved effect'],
+        [
+          '--saved sync',
+          'Bring the saved effects rows in the Turn Tracker up to date, rows deleted by hand included',
+        ],
+        [
+          '--saved party-combat on|off',
+          "Show, or stop showing, every player character's saved effects in combat",
+        ],
+        ['--triggers', 'Open the Triggers wizard'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Triggers wizard actions: add a trigger, delete one, try one on the selected token, list the placeholders, read the handout again',
+        ],
+        [
           '--lang &lt;locale&gt;',
           "Output this command's messages in an additional locale (bilingual mode)",
         ],
@@ -824,7 +1073,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Saved Effects',
       intro:
-        'Saved effects let you store long-term conditions outside the Turn Tracker — curses, diseases, poisons, hidden debuffs, and other non-combat conditions. They persist in script state and can be optionally copied into the Turn Tracker when combat begins.',
+        'Saved effects keep long-term conditions outside the Turn Tracker: curses, diseases, poisons, exhaustion, hidden debuffs and other conditions that last between sessions. They stay in script state until they are removed or recovered from. An effect set to show in combat gets a row under its creature whenever that creature is in the Turn Tracker; the row goes when combat ends, and the effect stays.',
+      scope: {
+        heading: 'Character or Token',
+        rows: [
+          [
+            'character',
+            'The effect is on the character: it follows the hero to every map and every new token. The default when a player controls the character.',
+          ],
+          [
+            'token',
+            'The effect is on this token only, so creatures that share one sheet stay apart. The default for other creatures. The effect ends when its token is deleted.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'In Combat and Outside It',
+        body: "Show in combat puts a row for the effect under each of its tokens in the Turn Tracker. Delete a row by hand to hide the effect for the rest of that combat; Sync brings it back. Marker outside combat keeps the effect's marker on its tokens between fights. A GM-only effect never gets a row or a marker.",
+      },
+      exhaustion: {
+        heading: 'Exhaustion',
+        body: 'In D&amp;D 5e, Exhaustion is a saved effect with a level from 1 to 6, one per creature: adding it again raises the level. The card and the row show the level, and a marker set for it shows the level as a number. Set exhaustionRules to 2024 (the default), 2014 or homebrew to choose the rules summary the card shows. Level 0 ends it as recovered.',
+      },
       visibility: {
         heading: 'Visibility Modes',
         rows: [
@@ -860,12 +1130,81 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Clear an active snooze so reminders resume immediately.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'End a saved effect as recovered: cured, rested off or broken.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Change the level of Exhaustion.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Tell the players about a public or masked effect.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Bring the rows in the Turn Tracker up to date and show what changed.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            "Show every player character's saved effects in combat, or stop.",
+          ],
         ],
       },
       reminders: {
         heading: 'GM Reminders',
         body: 'When a token with gm or masked saved effects reaches the top of the Turn Tracker, the GM receives a whisper listing the hidden effects with action buttons. Duplicate reminders within the same turn are suppressed. Use the Snooze buttons to suppress reminders for a turn, a number of rounds, or for the remainder of the current combat.',
       },
+    },
+    triggers: {
+      heading: 'Triggers',
+      intro:
+        'Triggers send chat commands to other Mods when a condition or saved effect starts, changes or ends: tick Bless on a character sheet with ChatSetAttr, tint a token with TokenMod, or play a sound. They are kept in the GM-only Condition Tracker: Triggers handout, one block for each condition. Use !condition-tracker --triggers to add them with the wizard, or edit the handout yourself.',
+      example: {
+        heading: 'Example',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Line',
+      colMeaning: 'Meaning',
+      rows: [
+        ['[Prone]', 'A condition by name, in any language Condition Tracker speaks.'],
+        ['[Spell: Bless]', 'A Spell, Ability or Other effect with this text.'],
+        ['[*]', 'Every condition.'],
+        [
+          'start: / change: / end:',
+          'When the command runs. Change is for a saved effect whose text or level changed.',
+        ],
+        ['# ...', 'A note. Commented lines do nothing.'],
+      ],
+      placeholders: {
+        heading: 'Placeholders',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'The creature with the condition: its token id, character id and name. The same for source and subject.',
+          ],
+          [
+            '{condition} {text}',
+            'The condition, and the text of a Spell, Ability or Other effect.',
+          ],
+          ['{id} {reason}', 'The condition id, and why it started, changed or ended.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'The duration, the level of Exhaustion, and its level before a change.',
+          ],
+          [
+            '{gm}',
+            "The GM's player id. TokenMod ignores --ids in a command from another Mod, so TokenMod lines need --api-as {gm}.",
+          ],
+        ],
+      },
+      notes:
+        "Only API commands (lines starting with !) are sent. The handout is not read while players can see or edit it. Applying the same condition again sends nothing. With triggersLastOut on, the end lines wait until the last of the same condition on a creature ends. A chain of triggers that set off further triggers stops after 3 steps. HealthColors in tint mode paints over a trigger's tint: use Aura 2 instead (aura2_radius and aura2_color), which HealthColors never touches.",
     },
     actorClassification: {
       heading: 'Actor Classification',
@@ -969,6 +1308,11 @@ const TRANSLATION = {
           'Show Create Macro buttons in the apply confirmation whisper. When enabled, two buttons appear after each successful apply: one to create a macro that replays the same targets, and one that applies to the currently selected token.',
         ],
         [
+          'moveDefeatedNpcsToMap',
+          'true / false',
+          'When an NPC drops to 0 HP, end the conditions on it, take it out of the turn order and move it to the map layer without asking. Off by default, so the GM is asked first.',
+        ],
+        [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
           'Token bar to watch; when it drops to 0 the GM is prompted to clean up conditions',
@@ -977,6 +1321,31 @@ const TRANSLATION = {
           'language',
           'en-US / fr / de / es / pt-BR / ko',
           'Output language for chat messages and the help handout',
+        ],
+        [
+          'showReadyMessage',
+          'true / false',
+          'Show a ready message with Menu, Help and Settings buttons each time the sandbox starts. Off by default; the welcome message still shows once after installing.',
+        ],
+        [
+          'triggers',
+          'true / false',
+          'Send the commands in the Triggers handout when conditions start, change and end. On by default.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Send end lines only when the last of the same condition on a creature ends, so two Bless spells untick the box once. On by default.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'The rules the card shows for each level of Exhaustion (D&amp;D 5e). 2024 by default.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;text&gt;',
+          'Your own Exhaustion rules when exhaustionRules is homebrew. {level} is replaced by the level.',
         ],
         [
           'marker',
@@ -991,7 +1360,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Clear the configured status marker for the given condition, restoring the system default or leaving it unset.',
+          'Clear the status marker for the given condition, so it puts no marker on the token. Use marker or marker-pick to set it again.',
         ],
       ],
     },
@@ -1011,7 +1380,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'For Mod Authors',
       intro:
-        'Other Mods (traps, tasks, cards) can add and remove conditions through the ConditionTracker object. Conditions they add appear in chat and the Turn Tracker just as yours do.',
+        'Other Mods (traps, tasks, cards) can add and remove conditions and saved effects through the ConditionTracker object, and observe them starting, changing and ending. Conditions they add appear in chat and the Turn Tracker just as yours do.',
       colFunction: 'Function',
       colDesc: 'What it does',
       rows: [
@@ -1024,6 +1393,30 @@ const TRANSLATION = {
           'Removes conditions without a chat message. which: a condition ID, or any of reference, targetId, condition and origin. Returns {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Lists the conditions on a token, or every condition.'],
+        [
+          'observe(handler)',
+          'Calls handler with {type, reason, kind, condition, previous, origin} when a condition or saved effect starts, changes or ends. Returns a function that stops it. apiVersion is 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Records a saved effect. spec: targetId, condition, and optionally sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference and origin. Returns {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Changes a saved effect. Changing its text or level runs the change triggers; level 0 ends it as recovered.',
+        ],
+        [
+          'getSaved(filter)',
+          'Lists saved effects: all of them, or by id, targetId, characterId, condition, reference or origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Ends saved effects by id or filter, as removed or recovered. Returns {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Brings the saved effects rows in the Turn Tracker up to date. Returns {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {
@@ -1033,6 +1426,9 @@ const TRANSLATION = {
       colLocale: 'Locale',
       colLanguage: 'Language',
       colFile: 'Translation File',
+      colCode: 'Code',
+      colNative: 'Native name',
+      switch: 'Click a code to switch to that language.',
     },
   },
 };

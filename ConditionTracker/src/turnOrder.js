@@ -577,3 +577,29 @@ export function getConditionAnchorLookup() {
 
   return lookup;
 }
+
+/**
+ * Rewrites the text and value of condition rows in one Turn Tracker write,
+ * after their records changed (a Saved Effect renamed or levelled).
+ *
+ * @param {object[]} conditions Active condition records.
+ * @returns {number} Rows changed.
+ */
+export function refreshConditionRows(conditions) {
+  const byId = new Map(conditions.map((c) => [c.id, c]));
+  if (byId.size === 0) return 0;
+  const rows = getTurnOrder();
+  let changed = 0;
+  for (const row of rows) {
+    const condition = byId.get(getConditionIdFromRow(row));
+    if (condition) {
+      row.custom = condition.displayText;
+      row.pr = buildTurnOrderPr(condition);
+      changed += 1;
+    }
+  }
+  if (changed > 0) {
+    setTurnOrder(rows);
+  }
+  return changed;
+}

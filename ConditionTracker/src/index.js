@@ -1,11 +1,25 @@
 import { buildApi } from './api.js';
+import { conditionEnded, runBatch } from './lifecycle.js';
+import { savedToRecord } from './records.js';
+import {
+  dropCarried,
+  endCombat,
+  hideCarried,
+  markNewToken,
+  refreshOutsideMarkers,
+  syncSavedEffects,
+} from './savedSync.js';
+import {
+  handleTriggerHandoutChange,
+  handleTriggerHandoutDestroy,
+  loadTriggers,
+} from './triggers.js';
 import { buildButton, whisper } from './chat.js';
 import {
   handleInput,
   isPlayerToken,
   promptZeroHpConditionRemoval,
   removeExpiredConditions,
-  showMenu,
 } from './commands.js';
 import {
   COMMAND,
@@ -18,8 +32,13 @@ import { decrementDuration, expiresAtTurnStart } from './durations.js';
 import { installHandout } from './handout.js';
 import { t } from './i18n.js';
 import { installMacro } from './macros.js';
+import { sendStartMessage } from './ready.js';
 import { containsMarker, getTokenMarkers, removeMarkerIfUnused } from './markers.js';
-import { clearCombatSnoozes, removeSavedEffectsForToken } from './savedEffects.js';
+import {
+  clearCombatSnoozes,
+  migrateSavedEffects,
+  removeSavedEffectsForToken,
+} from './savedEffects.js';
 import { processSavedEffectReminders } from './savedEffectsCommands.js';
 import {
   applyGlobalConfig,
@@ -60,21 +79,14 @@ function checkInstall() {
   );
   installMacro();
   installHandout(getConfig().language);
+  migrateSavedEffects();
+  loadTriggers();
+  // Rows of Saved Effects come back as they were before the restart.
+  syncSavedEffects();
+  refreshOutsideMarkers();
+  started = true;
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
-
-  const locale = getConfig().language;
-  const gmIds = getGmPlayerIds();
-  for (const gmId of gmIds) {
-    whisper(
-      gmId,
-      t('ui.title.scriptReady', locale),
-      t('ui.msg.scriptReady', locale, {
-        name: SCRIPT_NAME,
-        version: SCRIPT_VERSION,
-      })
-    );
-    showMenu(gmId);
-  }
+  sendStartMessage();
 }
 
 /**
@@ -86,6 +98,12 @@ function checkInstall() {
  */
 function handleTokenChange(token, previous) {
   try {
+    if (
+      previous.represents !== undefined &&
+      toText(token.get('represents')) !== toText(previous.represents)
+    ) {
+      markNewToken(token);
+    }
     if (previous.statusmarkers !== undefined) {
       const prevMarkers = toText(previous.statusmarkers)
         .split(TOKEN_MARKER_SEPARATOR)
@@ -119,6 +137,25 @@ function handleTokenChange(token, previous) {
   }
 }
 
+/** True once the ready handler has run */
+let started = false;
+
+/**
+ * Gives a placed token its character's saved-effect markers.
+ *
+ * @param {Graphic} token Token that was added.
+ * @returns {void}
+ */
+function handleTokenAdd(token) {
+  // Roll20 announces every token already in the game while the sandbox starts; ready covers those
+  if (!started) return;
+  try {
+    markNewToken(getGraphicToken(token?.id) || token);
+  } catch (error) {
+    log(`${SCRIPT_NAME}: could not mark a new token: ${error?.message || error}`);
+  }
+}
+
 /**
  * Removes conditions bound to a deleted token.
  *
@@ -136,9 +173,13 @@ function handleTokenDestroy(token) {
       return;
     }
 
-    // Always prune saved effects for deleted tokens, even when no active
-    // turn-tracked conditions are linked to that token.
-    removeSavedEffectsForToken(tokenId);
+    // The token's own saved effects end with it, even when it has no
+    // turn-tracked conditions. Its character's saved effects carry on.
+    for (const effect of removeSavedEffectsForToken(tokenId)) {
+      conditionEnded(savedToRecord({ ...effect, targetTokenId: tokenId }), {
+        reason: 'tokenDeleted',
+      });
+    }
 
     const { matched: removed, unmatched: kept } = partitionActiveConditions(
       (condition) => condition.sourceTokenId === tokenId || condition.targetTokenId === tokenId
@@ -148,13 +189,38 @@ function handleTokenDestroy(token) {
       return;
     }
 
+    const carried = removed.filter((condition) => condition.carried);
+    const ended = removed.filter((condition) => !condition.carried);
+    dropCarried(carried);
     setActiveConditions(kept);
-    removeConditionRows(removed.map((condition) => condition.id));
-    for (const condition of removed) {
+    removeConditionRows(ended.map((condition) => condition.id));
+    for (const condition of ended) {
       removeMarkerIfUnused(condition);
+      conditionEnded(condition, { reason: 'tokenDeleted' });
     }
   } catch (error) {
     log(`${SCRIPT_NAME} token cleanup error: ${error.message}`);
+  }
+}
+
+/**
+ * Keeps Saved Effects in step with who is in the Turn Tracker. When it
+ * becomes empty, combat has ended: combat snoozes are cleared and the Saved
+ * Effects' rows go (the effects stay). When a combatant joins or leaves,
+ * their Saved Effects come in or go out.
+ *
+ * @param {string[]} previousTokenIds Tokens in the Turn Tracker before.
+ * @param {string[]} currentTokenIds Tokens in it now.
+ * @returns {void}
+ */
+function followCombatants(previousTokenIds, currentTokenIds) {
+  if (currentTokenIds.length === 0) {
+    clearCombatSnoozes();
+    if (previousTokenIds.length > 0) {
+      endCombat();
+    }
+  } else if (!sameTokens(previousTokenIds, currentTokenIds)) {
+    syncSavedEffects();
   }
 }
 
@@ -166,6 +232,9 @@ function handleTokenDestroy(token) {
 function handleTurnOrderChange() {
   try {
     const trackerState = ensureState();
+    // Before the signature check: deleting a row the Mod has just added puts
+    // the Turn Tracker back to the signature already seen.
+    reconcileActiveConditionsWithTurnOrder();
     const currentSignature = getTurnSignature();
     if (currentSignature === trackerState.runtime.previousTurnSignature) {
       return;
@@ -176,7 +245,6 @@ function handleTurnOrderChange() {
     const previousMisplacedIds = trackerState.runtime.previousMisplacedConditionIds || [];
     const currentFirstTurnId = getCurrentTurnTokenId();
     const currentTokenIds = getTokenRowIds();
-    reconcileActiveConditionsWithTurnOrder();
     const currentMisplacedIds = findMisplacedConditionIds();
     updateTurnRuntime(currentFirstTurnId, currentSignature, currentTokenIds, currentMisplacedIds);
 
@@ -191,10 +259,7 @@ function handleTurnOrderChange() {
       promptConditionReorder(getPrimaryGmId(), currentMisplacedIds.length);
     }
 
-    // When the turn order becomes empty, combat has ended — clear combat snoozes
-    if (currentTokenIds.length === 0) {
-      clearCombatSnoozes();
-    }
+    followCombatants(previousTokenIds, currentTokenIds);
 
     // Roll20 advances one row at a time, so a condition row can sit at the top
     // between two token turns. Detect the turn ending and the turn starting
@@ -277,6 +342,18 @@ function isSingleTurnAdvance(previousIds, currentIds) {
 }
 
 /**
+ * Returns true when two lists hold the same token ids, in any order.
+ *
+ * @param {string[]} a First list.
+ * @param {string[]} b Second list.
+ * @returns {boolean} True when they match.
+ */
+function sameTokens(a, b) {
+  const set = new Set(a);
+  return a.length === b.length && b.every((id) => set.has(id));
+}
+
+/**
  * Returns true when two string arrays have the same values in the same order.
  *
  * @param {string[]} a First array.
@@ -322,8 +399,15 @@ function reconcileActiveConditionsWithTurnOrder() {
   }
 
   setActiveConditions(kept);
+  const tokenIds = new Set(getTokenRowIds());
   for (const condition of removed) {
     removeMarkerIfUnused(condition);
+    if (!condition.carried) {
+      conditionEnded(condition, { reason: 'rowDeleted' });
+    } else if (tokenIds.has(condition.targetTokenId)) {
+      // The GM took a Saved Effect's row out by hand: hide it this combat.
+      hideCarried(condition);
+    }
   }
 
   return removed.length;
@@ -383,11 +467,23 @@ function getPrimaryGmId() {
  * @returns {void}
  */
 function registerEventHandlers() {
-  on('ready', checkInstall);
+  // Each handler runs as one batch, so triggers and other Mods hear of the
+  // conditions that started and ended once the handler is done.
+  const batched =
+    (handler) =>
+    (...args) =>
+      runBatch(() => handler(...args));
+  on('ready', batched(checkInstall));
   on('chat:message', handleInput);
-  on('change:graphic', handleTokenChange);
-  on('destroy:graphic', handleTokenDestroy);
-  on('change:campaign:turnorder', handleTurnOrderChange);
+  on('change:graphic', batched(handleTokenChange));
+  on('add:graphic', (token) => {
+    // A token dragged from the Journal gets its character link just after it is made
+    setTimeout(() => runBatch(() => handleTokenAdd(token)), 100);
+  });
+  on('destroy:graphic', batched(handleTokenDestroy));
+  on('change:campaign:turnorder', batched(handleTurnOrderChange));
+  on('change:handout', batched(handleTriggerHandoutChange));
+  on('destroy:handout', handleTriggerHandoutDestroy);
 }
 
 registerEventHandlers();

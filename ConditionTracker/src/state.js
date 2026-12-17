@@ -1,4 +1,11 @@
-import { DEFAULT_LOCALE, SCRIPT_VERSION, STATE_KEY, VALID_HEALTH_BARS } from './constants.js';
+import {
+  DEFAULT_LOCALE,
+  EXHAUSTION_RULES_2024,
+  SCRIPT_VERSION,
+  STATE_KEY,
+  VALID_EXHAUSTION_RULES,
+  VALID_HEALTH_BARS,
+} from './constants.js';
 import { normalizeLocale } from './i18n.js';
 import { DEFAULT_GAME_SYSTEM, VALID_GAME_SYSTEMS, getSystemProfile } from './systems/index.js';
 import { isRecord } from './utils.js';
@@ -20,11 +27,36 @@ export function createDefaultConfig(gameSystem = DEFAULT_GAME_SYSTEM) {
     subjectPromptBypass: false,
     suppressPublicChat: false,
     enablePostApplyMacroButtons: false,
+    moveDefeatedNpcsToMap: false,
     healthBar: VALID_HEALTH_BARS[0],
     language: DEFAULT_LOCALE,
+    showReadyMessage: false,
+    triggers: true,
+    triggersLastOut: true,
+    exhaustionRules: EXHAUSTION_RULES_2024,
+    exhaustionHomebrew: '',
     markers: { ...profile.DEFAULT_MARKERS },
   };
 }
+
+// Settings that are true or false, in the order the settings card lists them.
+export const BOOLEAN_SETTINGS = [
+  'useMarkers',
+  'useIcons',
+  'subjectPromptBypass',
+  'suppressPublicChat',
+  'enablePostApplyMacroButtons',
+  'moveDefeatedNpcsToMap',
+  'showReadyMessage',
+  'triggers',
+  'triggersLastOut',
+];
+
+// One-Click settings that take one of a list of values, with that list.
+const CHOICE_SETTINGS = [
+  ['healthBar', VALID_HEALTH_BARS],
+  ['exhaustionRules', VALID_EXHAUSTION_RULES],
+];
 
 /**
  * Creates a new runtime bookkeeping object.
@@ -38,6 +70,8 @@ export function createRuntimeState() {
     previousTokenIds: [],
     previousMisplacedConditionIds: [],
     lastApplyPayloads: {},
+    hiddenSavedRows: {},
+    promotedSavedRows: {},
   };
 }
 
@@ -53,7 +87,8 @@ export function ensureState() {
     existing.version === SCRIPT_VERSION &&
     isRecord(existing.config) &&
     Array.isArray(existing.active) &&
-    isRecord(existing.runtime)
+    isRecord(existing.runtime) &&
+    isRecord(existing.notices)
   ) {
     return existing;
   }
@@ -64,6 +99,9 @@ export function ensureState() {
 
   const trackerState = state[STATE_KEY];
   trackerState.version = SCRIPT_VERSION;
+  // A game that already ran an older version has its settings stored: it is
+  // an upgrade, so it gets no welcome message.
+  const upgrading = isRecord(trackerState.config) && !isRecord(trackerState.notices);
 
   if (!isRecord(trackerState.config)) {
     trackerState.config = createDefaultConfig();
@@ -83,12 +121,20 @@ export function ensureState() {
     trackerState.savedEffects = {};
   }
 
+  if (!isRecord(trackerState.notices)) {
+    trackerState.notices = upgrading ? { installed: true } : {};
+  }
+
   if (!isRecord(trackerState.actorOverrides)) {
     trackerState.actorOverrides = { tokens: {} };
   }
 
   if (!isRecord(trackerState.actorOverrides.tokens)) {
     trackerState.actorOverrides.tokens = {};
+  }
+
+  if (!isRecord(trackerState.triggers)) {
+    trackerState.triggers = createTriggerState();
   }
 
   return trackerState;
@@ -109,29 +155,45 @@ export function mergeConfig(config) {
   const defaults = createDefaultConfig(systemId);
   const markers = isRecord(nextConfig.markers) ? nextConfig.markers : {};
 
+  const booleans = Object.fromEntries(
+    BOOLEAN_SETTINGS.map((key) => [
+      key,
+      typeof nextConfig[key] === 'boolean' ? nextConfig[key] : defaults[key],
+    ])
+  );
+
   return {
     gameSystem: systemId,
-    useMarkers:
-      typeof nextConfig.useMarkers === 'boolean' ? nextConfig.useMarkers : defaults.useMarkers,
-    useIcons: typeof nextConfig.useIcons === 'boolean' ? nextConfig.useIcons : defaults.useIcons,
-    subjectPromptBypass:
-      typeof nextConfig.subjectPromptBypass === 'boolean'
-        ? nextConfig.subjectPromptBypass
-        : defaults.subjectPromptBypass,
-    suppressPublicChat:
-      typeof nextConfig.suppressPublicChat === 'boolean'
-        ? nextConfig.suppressPublicChat
-        : defaults.suppressPublicChat,
-    enablePostApplyMacroButtons:
-      typeof nextConfig.enablePostApplyMacroButtons === 'boolean'
-        ? nextConfig.enablePostApplyMacroButtons
-        : defaults.enablePostApplyMacroButtons,
+    ...booleans,
     healthBar: VALID_HEALTH_BARS.includes(nextConfig.healthBar)
       ? nextConfig.healthBar
       : defaults.healthBar,
     language: normalizeLocale(nextConfig.language) || defaults.language,
+    exhaustionRules: VALID_EXHAUSTION_RULES.includes(nextConfig.exhaustionRules)
+      ? nextConfig.exhaustionRules
+      : defaults.exhaustionRules,
+    exhaustionHomebrew:
+      typeof nextConfig.exhaustionHomebrew === 'string' ? nextConfig.exhaustionHomebrew : '',
     markers: { ...defaults.markers, ...markers },
   };
+}
+
+/**
+ * Creates the cache of the triggers read from the Triggers handout.
+ *
+ * @returns {object} Empty trigger state.
+ */
+export function createTriggerState() {
+  return { handoutId: '', blocks: [], errors: [], refused: '' };
+}
+
+/**
+ * Returns the cached triggers (see triggers.js).
+ *
+ * @returns {object} Trigger state.
+ */
+export function getTriggerState() {
+  return ensureState().triggers;
 }
 
 /**
@@ -156,7 +218,33 @@ export function setConfig(config) {
 }
 
 /**
+ * Applies the One-Click marker options that changed.
+ *
+ * @param {object} nextConfig Config being built (changed in place).
+ * @param {object} options One-Click options.
+ * @param {(key: string) => boolean} changed Whether an option changed.
+ * @returns {void}
+ */
+function applyMarkerOptions(nextConfig, options, changed) {
+  const profile = getSystemProfile(nextConfig.gameSystem);
+  for (const condition of Object.keys(profile.DEFAULT_MARKERS)) {
+    const key = getMarkerOptionKey(options, condition);
+    if (key && changed(key)) {
+      nextConfig.markers[condition] = parseMarkerOption(
+        options[key],
+        nextConfig.markers[condition]
+      );
+    }
+  }
+}
+
+/**
  * Imports Roll20 One-Click useroptions into persisted config when available.
+ *
+ * Only options whose value changed since they were last applied are used, so
+ * a GM's later changes in chat (settings and markers) are not overwritten on
+ * every restart. The values last applied are kept in
+ * state.ConditionTracker.notices.useroptions.
  *
  * Supports both the common direct branch format and branches that nest values
  * under a useroptions object.
@@ -169,50 +257,37 @@ export function applyGlobalConfig() {
     return getConfig();
   }
 
+  const notices = ensureState().notices;
+  const applied = isRecord(notices.useroptions) ? notices.useroptions : {};
+  const changed = (key) => Object.hasOwn(options, key) && options[key] !== applied[key];
   const config = getConfig();
-  const nextConfig = { ...config };
+  const nextConfig = { ...config, markers: { ...config.markers } };
 
-  if (VALID_GAME_SYSTEMS.has(options.gameSystem)) {
-    const profile = getSystemProfile(options.gameSystem);
+  if (changed('gameSystem') && VALID_GAME_SYSTEMS.has(options.gameSystem)) {
     nextConfig.gameSystem = options.gameSystem;
-    nextConfig.markers = { ...profile.DEFAULT_MARKERS };
+    nextConfig.markers = { ...getSystemProfile(options.gameSystem).DEFAULT_MARKERS };
   }
 
-  nextConfig.useMarkers = parseBooleanOption(options.useMarkers, config.useMarkers);
-  nextConfig.useIcons = parseBooleanOption(options.useIcons, config.useIcons);
-  nextConfig.subjectPromptBypass = parseBooleanOption(
-    options.subjectPromptBypass,
-    config.subjectPromptBypass
-  );
-  nextConfig.suppressPublicChat = parseBooleanOption(
-    options.suppressPublicChat,
-    config.suppressPublicChat
-  );
-  nextConfig.enablePostApplyMacroButtons = parseBooleanOption(
-    options.enablePostApplyMacroButtons,
-    config.enablePostApplyMacroButtons
-  );
-
-  if (VALID_HEALTH_BARS.includes(options.healthBar)) {
-    nextConfig.healthBar = options.healthBar;
+  for (const key of BOOLEAN_SETTINGS) {
+    if (changed(key)) {
+      nextConfig[key] = parseBooleanOption(options[key], config[key]);
+    }
   }
 
-  const language = normalizeLocale(options.language);
+  for (const [key, valid] of CHOICE_SETTINGS) {
+    if (changed(key) && valid.includes(options[key])) {
+      nextConfig[key] = options[key];
+    }
+  }
+
+  const language = changed('language') ? normalizeLocale(options.language) : '';
   if (language) {
     nextConfig.language = language;
   }
 
-  const profile = getSystemProfile(nextConfig.gameSystem);
-  const nextMarkers = { ...nextConfig.markers };
-  Object.keys(profile.DEFAULT_MARKERS).forEach((condition) => {
-    const markerValue = getMarkerOption(options, condition);
-    nextMarkers[condition] = parseMarkerOption(
-      markerValue,
-      nextMarkers[condition] || profile.DEFAULT_MARKERS[condition]
-    );
-  });
-  nextConfig.markers = nextMarkers;
+  applyMarkerOptions(nextConfig, options, changed);
 
+  notices.useroptions = { ...applied, ...options };
   return setConfig(nextConfig);
 }
 
@@ -267,28 +342,17 @@ function parseBooleanOption(value, fallback) {
 }
 
 /**
- * Reads marker overrides from One-Click option keys.
+ * Finds the One-Click option key that holds a marker override.
  *
  * Supports several key formats for compatibility with prior local builds.
  *
  * @param {object} options One-Click options object.
  * @param {string} condition Condition/effect name.
- * @returns {*} Raw option value.
+ * @returns {string} The key present in options, or an empty string.
  */
-function getMarkerOption(options, condition) {
-  if (!isRecord(options)) {
-    return undefined;
-  }
-
+function getMarkerOptionKey(options, condition) {
   const keyVariants = [`marker${condition}`, `marker.${condition}`, `markers.${condition}`];
-
-  for (const key of keyVariants) {
-    if (Object.hasOwn(options, key)) {
-      return options[key];
-    }
-  }
-
-  return undefined;
+  return keyVariants.find((key) => Object.hasOwn(options, key)) || '';
 }
 
 /**
@@ -508,6 +572,20 @@ export function setLastApplyPayload(playerId, payload) {
     runtime.lastApplyPayloads = {};
   }
   runtime.lastApplyPayloads[playerId] = isRecord(payload) ? payload : null;
+}
+
+/**
+ * Returns a runtime map, creating it when an older state lacks it.
+ *
+ * @param {'hiddenSavedRows'|'promotedSavedRows'} key Runtime key.
+ * @returns {object} The map.
+ */
+export function getRuntimeMap(key) {
+  const runtime = ensureState().runtime;
+  if (!isRecord(runtime[key])) {
+    runtime[key] = {};
+  }
+  return runtime[key];
 }
 
 /**

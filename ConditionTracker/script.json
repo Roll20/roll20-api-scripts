@@ -1,9 +1,9 @@
 {
   "name": "Condition Tracker",
   "script": "ConditionTracker.js",
-  "version": "1.3.0",
-  "previousversions": ["1.2.0", "1.1.0", "1.0.0"],
-  "description": "Track token conditions and custom effects as separate Roll20 Turn Tracker rows.",
+  "version": "1.5.0",
+  "previousversions": ["1.4.0", "1.3.0", "1.2.0", "1.1.0", "1.0.0"],
+  "description": "Track token conditions and custom effects as separate Roll20 Turn Tracker rows, keep long-term saved effects such as curses, diseases and Exhaustion, and run other Mods' commands when conditions start, change and end.",
   "authors": "MidNiteShadow7",
   "roll20userid": "16506286",
   "useroptions": [
@@ -88,6 +88,12 @@
       "description": "Show macro-creation buttons in the GM whisper after applying conditions, allowing one-click macro generation for repeated apply actions. Default: disabled."
     },
     {
+      "name": "moveDefeatedNpcsToMap",
+      "type": "checkbox",
+      "value": "true",
+      "description": "When an NPC drops to 0 HP, end its conditions, take it out of the Turn Tracker and move it to the map layer without asking the GM first. Default: disabled."
+    },
+    {
       "name": "healthBar",
       "type": "select",
       "options": ["bar1_value", "bar2_value", "bar3_value"],
@@ -125,6 +131,33 @@
       ],
       "default": "en-US",
       "description": "Output language for chat messages and the generated help handout. Supports Roll20 account languages; aliases en, zh, and pt are accepted in chat commands. Default: en-US."
+    },
+    {
+      "name": "showReadyMessage",
+      "type": "checkbox",
+      "value": "true",
+      "description": "Show the ready message at load, with Menu, Help and Settings buttons. The welcome message still shows once after installing. Default: disabled."
+    },
+    {
+      "name": "triggers",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "checked",
+      "description": "Send the commands in the GM-only Triggers handout when conditions start, change and end. Default: enabled."
+    },
+    {
+      "name": "triggersLastOut",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "checked",
+      "description": "Send a condition's end commands only when the last of the same condition on a creature ends. Default: enabled."
+    },
+    {
+      "name": "exhaustionRules",
+      "type": "select",
+      "options": ["2024", "2014", "homebrew"],
+      "default": "2024",
+      "description": "The D&D 5e rules shown for each level of Exhaustion. Homebrew uses the text set with --config exhaustionHomebrew. Default: 2024."
     },
     {
       "name": "markerGrappled",

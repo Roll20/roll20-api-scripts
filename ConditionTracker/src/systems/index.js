@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { thirteenthAgeProfile } from './13thage.js';
 import { alienRpgProfile } from './alienrpg.js';
 import { bfrpgProfile } from './bfrpg.js';
@@ -132,4 +133,16 @@ export const VALID_GAME_SYSTEMS = Object.freeze(
 export function getSystemProfile(systemId) {
   const def = GAME_SYSTEM_DEFINITIONS.find((d) => d.id === systemId);
   return def ? def.profile : dnd5eProfile;
+}
+
+/**
+ * Returns a game system's name in the given language. Only Generic / Other is
+ * translated; the others are the names their publishers use.
+ *
+ * @param {{id: string, name: string}} def Game system definition.
+ * @param {string} locale Locale code.
+ * @returns {string} Display name.
+ */
+export function systemDisplayName(def, locale) {
+  return def.id === 'generic' ? t('ui.system.generic', locale) : def.name;
 }

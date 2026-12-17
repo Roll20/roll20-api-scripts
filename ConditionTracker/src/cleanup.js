@@ -1,5 +1,7 @@
 import { htmlTable, rawHtml, whisper } from './chat.js';
 import { t } from './i18n.js';
+import { conditionEnded } from './lifecycle.js';
+import { syncSavedEffects } from './savedSync.js';
 import { removeMarkerIfUnused } from './markers.js';
 import { getActiveConditions, getConfig, setActiveConditions } from './state.js';
 import { tokenExists } from './utils.js';
@@ -53,6 +55,11 @@ export function runCleanup(playerId) {
   setActiveConditions(kept);
   const unusedMarkers = removeUnusedMarkers(removedConditions);
   const orphanedRows = removeOrphanedConditionRows();
+  for (const condition of removedConditions) {
+    conditionEnded(condition, { reason: 'cleanup' });
+  }
+  // Rows of Saved Effects that should still be there come back.
+  syncSavedEffects();
   const locale = getConfig().language;
   whisperCleanupSummary(
     playerId,

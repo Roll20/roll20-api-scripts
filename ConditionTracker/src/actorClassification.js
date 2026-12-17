@@ -154,74 +154,89 @@ export function isAutoEligibleToken(token) {
   return Boolean(toText(token.get?.('represents')));
 }
 
+// Values of the generic NPC attributes and what they mean.
+const GENERIC_ATTR_VALUES = new Map([
+  ['1', ACTOR_TYPE_NPC],
+  ['true', ACTOR_TYPE_NPC],
+  ['npc', ACTOR_TYPE_NPC],
+  ['0', ACTOR_TYPE_PC],
+  ['false', ACTOR_TYPE_PC],
+  ['pc', ACTOR_TYPE_PC],
+  ['character', ACTOR_TYPE_PC],
+]);
+
+/**
+ * Reads the first attribute of a character with the given name.
+ *
+ * @param {string} characterId Roll20 character id.
+ * @param {string} name Attribute name.
+ * @returns {object|undefined} Roll20 attribute, if there is one.
+ */
+function findCharacterAttr(characterId, name) {
+  return queryObjects({ _type: 'attribute', _characterid: characterId, name })[0];
+}
+
 /**
  * Checks the game-system adapter attribute for the configured system.
- * Returns pc, npc, or null when the attribute is absent.
  *
  * @param {string} characterId Roll20 character id.
  * @param {string} systemId Active game system id.
- * @returns {string|null} pc, npc, or null.
+ * @returns {{type: string, source: string, reason: string}|null} Detail, or null when the attribute is absent.
  */
-function classifyWithAdapter(characterId, systemId) {
+function adapterDetail(characterId, systemId) {
   const adapter = SHEET_ADAPTERS[systemId];
-  if (!adapter) return null;
+  const attr = adapter ? findCharacterAttr(characterId, adapter.npcAttr) : undefined;
+  if (!attr) return null;
 
-  const attrs = queryObjects({
-    _type: 'attribute',
-    _characterid: characterId,
-    name: adapter.npcAttr,
-  });
-  if (attrs.length === 0) return null;
-
-  return String(attrs[0].get('current')) === adapter.npcValue ? ACTOR_TYPE_NPC : ACTOR_TYPE_PC;
+  const val = attr.get('current');
+  return {
+    type: String(val) === adapter.npcValue ? ACTOR_TYPE_NPC : ACTOR_TYPE_PC,
+    source: 'game-system adapter',
+    reason: `${adapter.npcAttr}=${val} (${systemId})`,
+  };
 }
 
 /**
  * Checks a list of common NPC indicator attributes as a system-agnostic fallback.
- * Returns pc, npc, or null when no matching attribute is found.
  *
  * @param {string} characterId Roll20 character id.
- * @returns {string|null} pc, npc, or null.
+ * @returns {{type: string, source: string, reason: string}|null} Detail, or null when no matching attribute is found.
  */
-function classifyWithGenericAttrs(characterId) {
+function genericAttrDetail(characterId) {
   for (const attrName of GENERIC_NPC_ATTRS) {
-    const attrs = queryObjects({
-      _type: 'attribute',
-      _characterid: characterId,
-      name: attrName,
-    });
-    if (attrs.length === 0) continue;
-
-    const val = toText(attrs[0].get('current')).toLowerCase();
-    if (val === '1' || val === 'true' || val === 'npc') return ACTOR_TYPE_NPC;
-    if (val === '0' || val === 'false' || val === 'pc' || val === 'character') {
-      return ACTOR_TYPE_PC;
+    const attr = findCharacterAttr(characterId, attrName);
+    const val = attr ? toText(attr.get('current')).toLowerCase() : '';
+    const type = GENERIC_ATTR_VALUES.get(val);
+    if (type) {
+      return { type, source: 'generic attribute', reason: `${attrName}=${val}` };
     }
   }
   return null;
 }
 
 /**
- * Uses the character's controlledby field as a last resort.
- * Returns pc when a non-GM player controls the character, npc otherwise.
+ * Uses the character's controlledby field: pc when a non-GM player (or
+ * everyone) controls the character, npc otherwise.
  *
  * @param {object} character Roll20 character object.
- * @returns {string} pc or npc.
+ * @returns {{type: string, source: string, reason: string}|null} Detail, or null when nobody controls it.
  */
-function classifyWithControlledBy(character) {
+function controlledByDetail(character) {
   const controlledBy = toText(character.get('controlledby'));
-  if (!controlledBy) return ACTOR_TYPE_NPC;
+  if (!controlledBy) return null;
 
-  // If controlled by 'all', it's player-controlled (PC)
-  if (controlledBy === 'all') return ACTOR_TYPE_PC;
-
-  const isPlayerControlled = controlledBy
-    .split(',')
-    .map((id) => id.trim())
-    .filter((id) => id)
-    .some((id) => !playerIsGM(id));
-
-  return isPlayerControlled ? ACTOR_TYPE_PC : ACTOR_TYPE_NPC;
+  const isPlayerControlled =
+    controlledBy === 'all' ||
+    controlledBy
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .some((id) => !playerIsGM(id));
+  return {
+    type: isPlayerControlled ? ACTOR_TYPE_PC : ACTOR_TYPE_NPC,
+    source: 'controlledby fallback',
+    reason: `character.controlledby = "${controlledBy}"`,
+  };
 }
 
 /**
@@ -240,13 +255,11 @@ export function classifyAutomatically(token) {
 
   const systemId = getConfig().gameSystem;
 
-  const adapterResult = classifyWithAdapter(characterId, systemId);
-  if (adapterResult) return adapterResult;
-
-  const genericResult = classifyWithGenericAttrs(characterId);
-  if (genericResult) return genericResult;
-
-  return classifyWithControlledBy(character);
+  const detail =
+    adapterDetail(characterId, systemId) ||
+    genericAttrDetail(characterId) ||
+    controlledByDetail(character);
+  return detail ? detail.type : ACTOR_TYPE_NPC;
 }
 
 /**
@@ -281,39 +294,55 @@ export function classifyToken(token) {
  */
 export function classifyTokenDetail(token, tokenName) {
   if (!token) {
-    return { type: ACTOR_TYPE_IGNORED, source: 'eligibility', reason: 'no token object' };
+    return {
+      type: ACTOR_TYPE_IGNORED,
+      source: 'eligibility',
+      reason: 'no token object',
+      reasonKey: 'noToken',
+    };
   }
 
   const tokenId = token.id;
-  const name = tokenName || tokenId;
-
   const tokenOverride = getActorTokenOverride(tokenId);
   if (tokenOverride) {
     return {
       type: tokenOverride,
       source: 'token override',
-      reason: `state override for token ${name}`,
+      reason: `state override for token ${tokenName || tokenId}`,
+      reasonKey: 'tokenOverride',
+      reasonArgs: { name: tokenName || tokenId },
     };
   }
 
   const characterId = toText(token.get?.('represents'));
-
-  if (characterId) {
-    const charOverride = getCharacterOverrideAttr(characterId);
-    if (charOverride) {
-      return {
-        type: charOverride,
-        source: 'character override',
-        reason: `${ACTOR_OVERRIDE_ATTR} attribute on character`,
-      };
-    }
-  }
-
   if (!characterId) {
     return {
       type: ACTOR_TYPE_IGNORED,
       source: 'eligibility',
       reason: 'unlinked token — no character sheet',
+      reasonKey: 'unlinked',
+    };
+  }
+
+  return characterDetail(characterId);
+}
+
+/**
+ * Classifies the character a token represents, with the reason, for
+ * classifyTokenDetail.
+ *
+ * @param {string} characterId Roll20 character id.
+ * @returns {{type: string, source: string, reason: string}} Classification detail.
+ */
+function characterDetail(characterId) {
+  const charOverride = getCharacterOverrideAttr(characterId);
+  if (charOverride) {
+    return {
+      type: charOverride,
+      source: 'character override',
+      reason: `${ACTOR_OVERRIDE_ATTR} attribute on character`,
+      reasonKey: 'characterOverride',
+      reasonArgs: { attr: ACTOR_OVERRIDE_ATTR },
     };
   }
 
@@ -323,72 +352,18 @@ export function classifyTokenDetail(token, tokenName) {
       type: ACTOR_TYPE_UNKNOWN,
       source: 'eligibility',
       reason: 'character record not found',
+      reasonKey: 'noCharacter',
     };
   }
 
-  const systemId = getConfig().gameSystem;
-  const adapter = SHEET_ADAPTERS[systemId];
-
-  if (adapter) {
-    const attrs = queryObjects({
-      _type: 'attribute',
-      _characterid: characterId,
-      name: adapter.npcAttr,
-    });
-    if (attrs.length > 0) {
-      const val = attrs[0].get('current');
-      const type = String(val) === adapter.npcValue ? ACTOR_TYPE_NPC : ACTOR_TYPE_PC;
-      return {
-        type,
-        source: 'game-system adapter',
-        reason: `${adapter.npcAttr}=${val} (${systemId})`,
-      };
+  return (
+    adapterDetail(characterId, getConfig().gameSystem) ||
+    genericAttrDetail(characterId) ||
+    controlledByDetail(character) || {
+      type: ACTOR_TYPE_NPC,
+      source: 'final fallback',
+      reason: 'linked token, no detection data found',
+      reasonKey: 'fallback',
     }
-  }
-
-  for (const attrName of GENERIC_NPC_ATTRS) {
-    const attrs = queryObjects({
-      _type: 'attribute',
-      _characterid: characterId,
-      name: attrName,
-    });
-    if (attrs.length === 0) continue;
-
-    const val = toText(attrs[0].get('current')).toLowerCase();
-    if (val === '1' || val === 'true' || val === 'npc') {
-      return { type: ACTOR_TYPE_NPC, source: 'generic attribute', reason: `${attrName}=${val}` };
-    }
-    if (val === '0' || val === 'false' || val === 'pc' || val === 'character') {
-      return { type: ACTOR_TYPE_PC, source: 'generic attribute', reason: `${attrName}=${val}` };
-    }
-  }
-
-  const controlledBy = toText(character.get('controlledby'));
-  if (controlledBy) {
-    // If controlled by 'all', it's player-controlled (PC)
-    if (controlledBy === 'all') {
-      return {
-        type: ACTOR_TYPE_PC,
-        source: 'controlledby fallback',
-        reason: `character.controlledby = "${controlledBy}"`,
-      };
-    }
-    const playerIds = controlledBy
-      .split(',')
-      .map((id) => id.trim())
-      .filter((id) => id);
-    const isPlayerControlled = playerIds.some((id) => !playerIsGM(id));
-    const type = isPlayerControlled ? ACTOR_TYPE_PC : ACTOR_TYPE_NPC;
-    return {
-      type,
-      source: 'controlledby fallback',
-      reason: `character.controlledby = "${controlledBy}"`,
-    };
-  }
-
-  return {
-    type: ACTOR_TYPE_NPC,
-    source: 'final fallback',
-    reason: 'linked token, no detection data found',
-  };
+  );
 }

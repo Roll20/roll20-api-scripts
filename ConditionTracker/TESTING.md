@@ -4,7 +4,7 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
 
 ## Setup
 
-1. Run `npm run build` from `ConditionTracker`.
+1. Run `npm test`, then `npm run build -- --no-bump` from `ConditionTracker` (plain `npm run build` bumps the patch version first).
 2. Paste `ConditionTracker.js` into Roll20 Mod scripts.
 3. Restart the API sandbox.
 4. Prepare at least two tokens on the active page and add the target token to the Turn Tracker.
@@ -13,9 +13,13 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
 ## Baseline
 
 1. Restart sandbox.
-   - Expected: API console logs readiness and GMs receive a ready whisper.
+   - Expected: API console logs readiness. In a game that never had the Mod, the GM gets one welcome message with Menu, Open Wizard, Help and Settings buttons; after that, restarts are quiet.
+   - Run `!condition-tracker --config showReadyMessage true` and restart: the GM gets a ready message with Menu, Help, Settings and **Hide at Load** buttons. **Hide at Load** turns it off again.
+   - In both Roll20 themes (light and dark), every card is readable.
+   - In every card, the buttons are the same size as their neighbours and line up; long labels wrap inside the button.
 2. Run `!condition-tracker --help`.
    - Expected: Help is whispered, no token selection is required, and the available translations table is present without a translation-file column.
+   - In the Help handout, the Available Translations table has Code, Language and Native name columns; clicking a code switches the language and rebuilds the handout.
 3. Confirm all five macros exist: `ConditionTrackerWizard`, `ConditionTrackerMultiTarget`, `ConditionTrackerReportToken`, `ConditionTrackerSaved`, and `ConditionTrackerClassify`.
 4. Run `!condition-tracker --reinstall-macro`.
    - Expected: All five macros are recreated and a confirmation whisper is sent to the GM.
@@ -100,6 +104,12 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
    - Expected: The token moves to the map layer and a confirmation whisper is sent.
 7. Change the HP value while it is already 0 or below.
    - Expected: No repeated cleanup noise.
+8. Run `!condition-tracker --config moveDefeatedNpcsToMap true`, give an NPC in the Turn Tracker a condition, then set its health bar to 0.
+   - Expected: No prompt. The NPC's conditions end, its row leaves the Turn Tracker, it moves to the map layer, and the GM gets a **Defeated** whisper with a **Turn This Off** button.
+9. Set a PC's health bar to 0 with the setting still on.
+   - Expected: The usual PC prompt; the PC is not moved.
+10. Click **Turn This Off**.
+    - Expected: `moveDefeatedNpcsToMap` is `false` and the next NPC at 0 HP gets the prompt again.
 
 ## Multi-Target Wizard
 
@@ -133,8 +143,52 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
    - Expected: GM reminder whisper appears for `gm`/`masked` effects with action buttons.
 7. Use snooze actions (turn, rounds, combat), then advance turns.
    - Expected: Reminders are suppressed for the selected scope and resume when scope expires or snooze is cleared.
-8. Delete a token that has only saved effects and no active tracked conditions.
-   - Expected: Its saved effects are removed immediately.
+8. Delete a token that has only token-scoped saved effects and no active tracked conditions.
+   - Expected: Its saved effects end immediately. Effects on its character stay.
+
+## Persistent Saved Effects
+
+1. Add a saved effect to a player character's token without `--scope`.
+   - Expected: The card shows it on the character. On an NPC's token it is on the token.
+2. With combat running, add a public effect to a creature in the Turn Tracker.
+   - Expected: A row appears under the creature and the GM is whispered a summary of the rows added.
+3. Empty the Turn Tracker, then add the creatures back.
+   - Expected: The rows leave with the combat and come back; the effect is unchanged. Rerolling initiative keeps one row per effect and token.
+4. Delete a saved effect's row by hand, change the Turn Tracker, then run `--saved sync`.
+   - Expected: The row stays away for the combat until Sync brings it back. No end trigger runs.
+5. Drop a character's token on another page and add it to the Turn Tracker.
+   - Expected: The character's effect comes with it.
+6. Add an effect with `--outside on --marker <marker>` outside combat.
+   - Expected: The marker goes on the token and comes off when the effect ends. A condition that uses the same marker keeps it.
+7. Add a GM-only effect with a marker.
+   - Expected: No row and no marker.
+8. In D&D 5e, add Exhaustion twice, then use `--saved level <id> -1` and `0`.
+   - Expected: One record, level 1 then 2, then 1; the row and a numbered marker show the level; the card shows the 2024 rules. Level 0 ends it as recovered.
+9. Set `--config exhaustionRules 2014`, then `homebrew` with `--config exhaustionHomebrew "Level {level}: ..."`.
+   - Expected: The card shows the matching rules.
+10. Restart the sandbox during combat.
+    - Expected: Still one row per effect and token.
+
+## Triggers
+
+1. Install, then open the **Condition Tracker: Triggers** handout.
+   - Expected: GM-only, with commented-out examples that do nothing.
+2. Run `!condition-tracker --triggers`, add a trigger for Prone with a start and an end line (for example `!token-mod --api-as {gm} --ids {target.token} --set tooltip|Prone`).
+   - Expected: The lines appear in the handout; applying and removing Prone runs them, with the placeholders filled in.
+3. Use **Test** on a selected token.
+   - Expected: The commands run on that token and the GM sees what was sent.
+4. Add `[Spell: Bless]` lines that tick Bless with ChatSetAttr, then cast Bless twice on one creature and end them one at a time.
+   - Expected: The box is ticked once and unticked when the second ends (`triggersLastOut`).
+5. Write a line that is not a trigger, an unknown condition and a chat line (not `!`).
+   - Expected: The GM is told each line and why it was not read.
+6. Share the handout with players.
+   - Expected: It is not read, and the GM is told why. Unshare it and the triggers work again.
+7. Delete a token with a condition whose end line needs `{target.token}`.
+   - Expected: That line is skipped and the GM is told; lines using `{target.char}` still run.
+8. Write a trigger that applies a condition which triggers again, in a loop.
+   - Expected: The chain stops after 3 steps and the GM is told once.
+9. Run `--config triggers off`.
+   - Expected: Nothing runs until it is turned on again.
 
 ## Config and Cleanup
 
@@ -155,9 +209,9 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
 8. Run `!condition-tracker --config language pt`.
    - Expected: The language is accepted and saved as `pt-PT`.
 9. Run `!condition-tracker --config language he`.
-   - Expected: Chat/help output uses Hebrew labels and right-to-left layout.
+   - Expected: Chat/help output uses Hebrew labels and right-to-left layout; commands such as `!condition-tracker --menu` read left to right.
 10. Open the generated handout after switching to Hebrew.
-    - Expected: The handout uses right-to-left layout and the translations list shows accessible flag images.
+    - Expected: The handout uses right-to-left layout, options inside sentences (such as `--classify auto`) show their `--` before the word, and the translations list shows accessible flag images.
 11. Run `!condition-tracker --config language made-up-locale`.
     - Expected: A warning is whispered with the same two-column available-translations table used by help.
 12. Run `!condition-tracker --config language en-US` to restore defaults.

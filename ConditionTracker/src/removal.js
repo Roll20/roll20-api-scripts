@@ -2,6 +2,8 @@ import { buildRemovalMessage } from './conditions.js';
 import { announceHtml, htmlTable, whisper } from './chat.js';
 import { escapeHtml } from './utils.js';
 import { t } from './i18n.js';
+import { conditionEnded } from './lifecycle.js';
+import { hideCarried } from './savedSync.js';
 import { removeMarkerIfUnused } from './markers.js';
 import { getConfig, removeActiveCondition } from './state.js';
 import { removeConditionRow } from './turnOrder.js';
@@ -18,6 +20,8 @@ import { removeConditionRow } from './turnOrder.js';
  * @param {string} [options.locale] Primary output locale.
  * @param {string} [options.extraLocale] Additional output locale for bilingual mode.
  * @param {boolean} [options.used] Announce the effect as used rather than removed.
+ * @param {string} [options.endReason] Lifecycle reason: removed (default), used,
+ *   expired, zeroHp, replaced, api.
  * @returns {object} Removal result.
  */
 export function removeConditionById(conditionId, options) {
@@ -31,6 +35,13 @@ export function removeConditionById(conditionId, options) {
 
   const rowRemoved = removeConditionRow(condition.id);
   const markerResult = removeMarkerIfUnused(condition);
+  if (condition.carried) {
+    // A carried row is a view of a Saved Effect: removing it hides the effect
+    // on that token for this combat, and the effect itself carries on.
+    hideCarried(condition);
+  } else {
+    conditionEnded(condition, { reason: options.endReason || 'removed' });
+  }
   const config = getConfig();
   const locale = options.locale || config.language;
 

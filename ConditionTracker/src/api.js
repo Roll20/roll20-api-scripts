@@ -7,46 +7,29 @@
 // "ItsATrap:<activation id>") and an `origin` (the calling Mod), so a Mod
 // can find and remove its own conditions, and observers can ignore changes
 // they made themselves.
+//
+// apiVersion 2 (1.5.0) adds observe(), the character ids on each record, and
+// Saved Effects: lasting afflictions such as a curse or a disease, which
+// applySaved, updateSaved, getSaved and removeSaved work on, and
+// refreshSavedEffects shows in the Turn Tracker.
 
 import { announceHtml } from './chat.js';
 import { applyConfiguredMarker, buildConditionRecord, findDuplicate } from './commands.js';
 import { buildApplyMessage } from './conditions.js';
 import { SCRIPT_VERSION } from './constants.js';
 import { parseDuration } from './durations.js';
+import { conditionStarted, observe, runBatch } from './lifecycle.js';
+import { publicRecord, publicSaved } from './records.js';
 import { removeConditionById } from './removal.js';
+import { addSaved, endSaved, findSavedFor, updateSaved } from './savedEffectsCommands.js';
+import { syncSavedEffects } from './savedSync.js';
 import { addActiveCondition, getActiveConditions, getConfig } from './state.js';
 import { getCurrentTurnTokenId, insertConditionRow } from './turnOrder.js';
 import { toText } from './utils.js';
 import { validateApplyArgs } from './validation.js';
 
-const API_VERSION = 1;
+const API_VERSION = 2;
 const MAX_TEXT = 200;
-
-/**
- * Returns a copy of a record that is safe to hand to another Mod.
- *
- * @param {object} c Active condition.
- * @returns {object} Plain copy.
- */
-function publicRecord(c) {
-  return JSON.parse(
-    JSON.stringify({
-      id: c.id,
-      condition: c.condition,
-      customText: c.customText || '',
-      sourceTokenId: c.sourceTokenId,
-      targetTokenId: c.targetTokenId,
-      sourceName: c.sourceName,
-      targetName: c.targetName,
-      displayText: c.displayText,
-      marker: c.marker || '',
-      duration: c.duration,
-      reference: c.reference || '',
-      origin: c.origin || '',
-      createdAt: c.createdAt,
-    })
-  );
-}
 
 /**
  * Adds a condition from another Mod.
@@ -64,6 +47,16 @@ function publicRecord(c) {
  * @returns {{ok: boolean, id?: string, condition?: object, error?: string}} Result.
  */
 export function apply(spec) {
+  return runBatch(() => applyNow(spec));
+}
+
+/**
+ * Does the work of apply.
+ *
+ * @param {object} spec See apply.
+ * @returns {object} See apply.
+ */
+function applyNow(spec) {
   const s = spec && typeof spec === 'object' ? spec : {};
   const validation = validateApplyArgs({
     source: toText(s.sourceId),
@@ -92,7 +85,11 @@ export function apply(spec) {
     customText: validation.customText,
   });
   if (duplicate) {
-    removeConditionById(duplicate.id, { publicAnnounce: false, whisperResult: false });
+    removeConditionById(duplicate.id, {
+      publicAnnounce: false,
+      whisperResult: false,
+      endReason: 'replaced',
+    });
   }
 
   const config = getConfig();
@@ -107,6 +104,7 @@ export function apply(spec) {
   applyConfiguredMarker(markerToken, record, config, locale);
   addActiveCondition(record);
   insertConditionRow(record);
+  conditionStarted(record, { reason: duplicate ? 'reapplied' : 'api' });
   if (s.announce !== false) {
     announceHtml(buildApplyMessage(record, locale));
   }
@@ -122,6 +120,17 @@ export function apply(spec) {
  * @returns {{ok: boolean, removed: number}} Result.
  */
 export function remove(which, options = {}) {
+  return runBatch(() => removeNow(which, options));
+}
+
+/**
+ * Does the work of remove.
+ *
+ * @param {string|object} which See remove.
+ * @param {object} options See remove.
+ * @returns {object} See remove.
+ */
+function removeNow(which, options) {
   const filter = typeof which === 'string' ? { id: which } : which || {};
   const keys = ['id', 'reference', 'targetId', 'condition', 'origin'].filter(
     (k) => toText(filter[k]) !== ''
@@ -148,6 +157,7 @@ export function remove(which, options = {}) {
     const result = removeConditionById(c, {
       publicAnnounce: Boolean(options.announce),
       whisperResult: false,
+      endReason: 'api',
     });
     if (result.removed) {
       removed++;
@@ -170,6 +180,96 @@ export function getConditions(tokenId) {
 }
 
 /**
+ * Records a Saved Effect from another Mod: a lasting poison, curse, disease
+ * or Exhaustion that is kept outside combat.
+ *
+ * @param {object} spec What to save.
+ * @param {string} spec.targetId Token that has it.
+ * @param {string} spec.condition Condition, or "Exhaustion" in D&D 5e.
+ * @param {string} [spec.other] Effect text for Spell, Ability and Other.
+ * @param {string} [spec.sourceId] Token that caused it.
+ * @param {'public'|'masked'|'gm'} [spec.visibility] Who may see it (default gm).
+ * @param {'character'|'token'} [spec.scope] Where it belongs (default as the wizard picks).
+ * @param {string} [spec.gmLabel] Full name for the GM.
+ * @param {string} [spec.publicLabel] Name players see when masked.
+ * @param {string} [spec.summary] Rules summary for the players.
+ * @param {string} [spec.recovery] How it ends.
+ * @param {number} [spec.level] Level of a levelled effect.
+ * @param {boolean} [spec.showInCombat] Show it in the Turn Tracker (default true).
+ * @param {boolean} [spec.showMarkerOutside] Keep its marker on outside combat.
+ * @param {string} [spec.reference] The caller's own reference for it.
+ * @param {string} [spec.origin] The calling Mod's name.
+ * @returns {{ok: boolean, id?: string, effect?: object, error?: string}} Result.
+ */
+export function applySaved(spec) {
+  return runBatch(() => {
+    const result = addSaved(spec && typeof spec === 'object' ? spec : {}, { fromApi: true });
+    return result.ok
+      ? { ok: true, id: result.effect.id, effect: publicSaved(result.effect) }
+      : result;
+  });
+}
+
+/**
+ * Changes a Saved Effect. Its text and level are its mechanics: changing
+ * them is a "change" event that runs the GM's change triggers.
+ *
+ * @param {string} id Saved Effect id.
+ * @param {object} changes Fields as for applySaved (not targetId or condition).
+ * @returns {{ok: boolean, effect?: object, error?: string}} Result.
+ */
+export function updateSavedApi(id, changes) {
+  return runBatch(() => {
+    const result = updateSaved(toText(id), changes && typeof changes === 'object' ? changes : {});
+    return result.ok ? { ok: true, effect: publicSaved(result.effect) } : result;
+  });
+}
+
+/**
+ * Returns Saved Effects: all of them, or those matching a filter.
+ *
+ * @param {object} [filter] {id, targetId, characterId, condition, reference, origin}.
+ * @returns {object[]} Copies of the records.
+ */
+export function getSaved(filter = {}) {
+  return findSavedFor(filter && typeof filter === 'object' ? filter : {}).map(publicSaved);
+}
+
+/**
+ * Ends Saved Effects, as removed or as recovered (cured, rested off).
+ *
+ * @param {string|object} which A Saved Effect id, or a filter as for getSaved.
+ * @param {object} [options] {reason: 'removed' (default) or 'recovered'}.
+ * @returns {{ok: boolean, removed: number}} Result.
+ */
+export function removeSaved(which, options = {}) {
+  return runBatch(() => {
+    const filter = typeof which === 'string' ? { id: which } : which || {};
+    if (!Object.values(filter).some((v) => toText(v) !== '')) {
+      return { ok: false, removed: 0 };
+    }
+    const reason = options.reason === 'recovered' ? 'recovered' : 'removed';
+    let removed = 0;
+    for (const effect of findSavedFor(filter)) {
+      if (endSaved(effect.id, reason)) removed += 1;
+    }
+    return { ok: true, removed };
+  });
+}
+
+/**
+ * Brings the Saved Effects of the creatures in the Turn Tracker in or out.
+ *
+ * @returns {{ok: boolean, added: number, removed: number}} Result.
+ */
+export function refreshSavedEffects() {
+  return runBatch(() => {
+    const result = syncSavedEffects();
+    return { ok: true, added: result.added.length, removed: result.removed };
+  });
+}
+
+/**
  * Builds the object published on globalThis.ConditionTracker.
  *
  * @returns {object} API.
@@ -181,6 +281,12 @@ export function buildApi() {
     apply,
     remove,
     getConditions,
+    observe,
+    applySaved,
+    updateSaved: updateSavedApi,
+    getSaved,
+    removeSaved,
+    refreshSavedEffects,
     /**
      * It's a Trap! 4.0's name for apply.
      *

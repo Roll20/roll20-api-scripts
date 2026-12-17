@@ -75,6 +75,33 @@ export function getTokenName(token) {
 }
 
 /**
+ * Returns true when every player can see a character's name: it is in all
+ * players' journals, or they all control it. A character that only some
+ * players have does not count, because announcements go to all of them.
+ *
+ * @param {Character} character The Roll20 character.
+ * @returns {boolean} True when the name can be shown to players.
+ */
+function isNameKnownToPlayers(character) {
+  return ['inplayerjournals', 'controlledby'].some((key) =>
+    toText(character.get(key)).split(',').includes('all')
+  );
+}
+
+/**
+ * Returns the name of a token for text that players see: its own name, or
+ * its character's when it has none and all players can see that one.
+ *
+ * @param {Graphic} token The Roll20 token object.
+ * @returns {string} The name or a fallback label.
+ */
+export function getPublicTokenName(token) {
+  const character = getObj('character', toText(token?.get('represents')));
+  const known = character && !toText(token.get('name')) && isNameKnownToPlayers(character);
+  return (known && toText(character.get('name'))) || getTokenName(token);
+}
+
+/**
  * Safely parses JSON and returns a fallback on failure.
  *
  * @param {string} text JSON text.

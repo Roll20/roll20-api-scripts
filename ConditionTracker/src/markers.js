@@ -1,4 +1,5 @@
 import { TOKEN_MARKER_SEPARATOR } from './constants.js';
+import { isMarkerNeededBySavedEffect } from './savedEffects.js';
 import { ensureState } from './state.js';
 import { toText } from './utils.js';
 
@@ -38,7 +39,11 @@ export function removeMarkerIfUnused(condition) {
   }
 
   const markerTokenId = getMarkerTokenId(condition);
-  if (isMarkerStillRequired(markerTokenId, marker, condition.id)) {
+  // A carried row only takes away a marker Condition Tracker put there.
+  if (condition.carried && !condition.markerOwned) {
+    return { removed: false, marker };
+  }
+  if (isMarkerStillRequired(markerTokenId, marker, condition.id, condition.savedEffectId)) {
     return { removed: false, marker };
   }
 
@@ -71,24 +76,36 @@ export function getMarkerTokenId(condition) {
 }
 
 /**
- * Returns true when another active condition still requires a marker.
+ * Returns true when another active condition, or a Saved Effect whose marker
+ * stays on outside combat, still requires a marker.
  *
  * @param {string} targetTokenId Id of the token carrying the marker.
  * @param {string} marker Marker name or tag.
  * @param {string} ignoredConditionId Condition id being removed.
+ * @param {string} [ignoredEffectId] Saved effect id being removed.
  * @returns {boolean} True when the marker is still needed.
  */
-export function isMarkerStillRequired(targetTokenId, marker, ignoredConditionId) {
+export function isMarkerStillRequired(targetTokenId, marker, ignoredConditionId, ignoredEffectId) {
   for (const condition of ensureState().active) {
     const sameTarget = getMarkerTokenId(condition) === targetTokenId;
-    const sameMarker = condition.marker === marker;
+    const sameMarker = withoutNumber(condition.marker) === withoutNumber(marker);
     const differentCondition = condition.id !== ignoredConditionId;
     if (sameTarget && sameMarker && differentCondition) {
       return true;
     }
   }
 
-  return false;
+  return isMarkerNeededBySavedEffect(targetTokenId, marker, ignoredEffectId);
+}
+
+/**
+ * Returns a marker without the number Roll20 shows on it ("poison@3" → "poison").
+ *
+ * @param {string} marker Marker text.
+ * @returns {string} Marker without its number.
+ */
+function withoutNumber(marker) {
+  return toText(marker).split('@')[0];
 }
 
 /**

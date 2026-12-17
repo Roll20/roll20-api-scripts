@@ -4,6 +4,88 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-17
+
+Condition Tracker can now run other Mods' commands when conditions start, change and end, and saved effects last between sessions: on the character or on one token, in and out of combat, with Exhaustion levels in D&D 5e.
+
+### Added
+
+- **Triggers.** Chat commands for other Mods, sent when a condition or saved effect starts, changes or ends: tick Bless on a character sheet with ChatSetAttr, tint a token with TokenMod, or play a sound. They are kept in the GM-only **Condition Tracker: Triggers** handout, one `[Condition]` block each, and filled in with placeholders such as `{target.char}` and `{reason}`. `{gm}` is the GM's player id, for TokenMod, which ignores `--ids` in another Mod's command unless it has `--api-as {gm}`. `--triggers` opens a wizard to add, test and delete them. End lines wait for the last of the same condition on a creature (`triggersLastOut`), reapplying a condition sends nothing, and a chain of triggers stops after 3 steps. The handout is not read while players can see or edit it. New settings `triggers` and `triggersLastOut`, both on by default and One-Click options too.
+- **Saved effects that last.** A saved effect is kept on the character, so it follows the hero to every map and token, or on one token. New effects go on the character when a player controls it, otherwise on the token.
+- Saved effects show in combat: each one set to do so gets a row under each of its tokens while they are in the Turn Tracker. The rows leave when combat ends and come back with the next one, and survive rerolls, reopening the Turn Tracker and sandbox restarts. A row deleted by hand hides that effect for the rest of the combat. `--saved sync` brings everything up to date and shows what changed, and `--saved party-combat on|off` shows every player character's effects at once.
+- A saved effect can keep its marker on its tokens outside combat (`--outside on`). A character's effect marks a new token of that character as soon as it is dragged onto a map or linked to the character.
+- A rules summary, a recovery note and GM notes on each saved effect, shown on its card. `--saved announce` tells the players about a public or masked one.
+- **Exhaustion** in D&D 5e: one levelled saved effect per creature, from 1 to 6. Adding it again raises the level; `--saved level` raises, lowers or sets it, and level 0 ends it as recovered. Its card shows the 2024, 2014 or homebrew rules for its level (new settings `exhaustionRules`, a One-Click option, and `exhaustionHomebrew`), and its marker (`snail` by default) shows the level as a number. It is public unless another visibility is given.
+- `--saved recover` ends a saved effect as recovered, so triggers can tell a cure from a removal.
+- For Mod authors: `observe(handler)` for start, change and end events of conditions and saved effects, and `applySaved`, `updateSaved`, `getSaved`, `removeSaved` and `refreshSavedEffects`. `apiVersion` is now 2. Records carry the character ids of their source, subject and target.
+- The Help handout has new Saved Effects and Triggers sections, and the settings card shows the triggers.
+- Everything new in 1.5.0 (triggers, saved effects, Exhaustion and the Help handout's new sections) is translated into all 23 languages.
+
+### Changed
+
+- Every way a condition starts or ends now goes through one place, so triggers and observers see each of them: applied, expired, removed, used, replaced, 0 HP, its row deleted, its token deleted and cleanup.
+- Deleting a token ends the saved effects kept on it. Saved effects kept on its character stay.
+- Promoting a saved effect reuses its row in the Turn Tracker when it already has one.
+- Clearing conditions at 0 HP leaves saved effects' rows alone.
+
+### Fixed
+
+- A defeated NPC moved to the map layer, by **Move to Map Layer** or `moveDefeatedNpcsToMap`, now comes to the front of that layer. Before, it could land behind the page's map image and seem to vanish, as if it had gone to the GM layer.
+- A saved effect's `--marker` given when adding it is now kept.
+
+## [1.4.0] - 2026-12-13
+
+Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an optional ready message, language buttons in the Help handout, translations corrected in all 23 languages, and can move defeated NPCs to the map layer by itself.
+
+### Added
+
+- **Move defeated NPCs to the map layer by themselves.** With the new `moveDefeatedNpcsToMap` setting on, an NPC that drops to 0 HP has its conditions ended, leaves the Turn Tracker and moves to the map layer without the GM being asked. The GM gets a whisper saying so, with a button to turn the setting off. PCs are never moved. The setting is off by default, so the GM is still asked first.
+- A welcome message once after installing, with Menu, Open Wizard, Help and Settings buttons. A game upgraded from an older version does not get it.
+- A ready message at each start, with Menu, Help and Settings buttons, behind the new `showReadyMessage` setting (off by default).
+- Both new settings are One-Click options too.
+- Each code in the Help handout's Available Translations table is a button that switches the Mod to that language.
+- Node tests against a stubbed Roll20 sandbox (`npm test`), and `npm run coverage` for a line coverage report that SonarQube reads.
+
+### Changed
+
+- Chat cards and the Help handout use the house look shared by MidNiteShadow7's Mods. Every card sets its own background and text colour, so it reads the same in Roll20's light and dark themes. Chat cards carry the Mod's icon in their header.
+- Every button in a chat card is the same size as its neighbours and lines up with them: menus and wizard steps use grids of equal columns, and buttons beside text sit in one fixed-width column. Long labels wrap inside the button, and the buttons of a row share one height. The language buttons in the Help handout share one width.
+- The Help handout uses the Mod's icon as its journal picture instead of a logo in the page.
+- The Available Translations table now has Code, Language and Native name columns.
+- Each language uses one word for token, handout and GM, the same as in MidNiteShadow7's other Mods (for example jeton, document and MJ in French).
+- GM whispers are no longer kept in the chat archive.
+- The sandbox no longer whispers a ready card and the main menu to every GM at each start.
+- `npm run build` bumps the patch version before it builds; `npm run build -- --no-bump` builds the version already set. The old `prebuild` step is gone.
+
+### Fixed
+
+- Settings and markers changed in chat no longer go back to the Mod's One-Click settings each time the sandbox restarts. A One-Click setting is now used only when it has changed since it was last used. Before, every restart put back every One-Click value, and a game system set there also reset every custom marker.
+- The Quick Start and For Mod Authors tables in the Help handout now show their column headings. The headings were translated into every language but never added to the tables.
+- Each row of those tables is now closed properly, so the HTML is valid.
+- The Help handout's tables in the other 23 languages were out of step with English. Settings sat beside the wrong descriptions, some commands were repeated or missing, and some command words were translated into ones the Mod does not accept (for example `--Speisekarte` for `--menu`). Each row now matches its English row.
+- 18 translated strings in Afrikaans, Danish, Finnish, Dutch, Portuguese, Russian and Turkish carried invisible zero-width characters left by the translator. They are removed.
+- `--config marker-clear` now clears a condition's marker, and it stays cleared. Before, the game system's default marker came straight back when the setting was saved.
+- Deleting a condition's Turn Tracker row straight after applying it now ends the condition at once and removes its marker. Before, it stayed active until the next change to the Turn Tracker.
+- `--config language` refuses JavaScript's built-in names, such as `constructor`, as it does any other language it does not have. Before, it accepted them and switched the game to English.
+- In a language other than English, a condition is announced once, in the game's language. Before, it was announced again in English. `--lang` still adds a second announcement.
+- Text with an apostrophe or a lone quotation mark, such as `Bane's Hex`, can be typed in the wizard. Before, the mark was lost and swallowed what came after it, so the effect had no duration and never ended.
+- A token with no name is announced by its character's name, as the wizard shows it, when all players can see or control that character. Otherwise it is still "Unnamed Token".
+- `--saved add` refuses a condition that does not exist. Before, it saved it when a visibility or label was given too.
+- The translations have been corrected throughout, in all 23 languages. Many labels, above all condition names, had been translated out of context: Stable was a horse's stable in French, and Dying was "dyeing" in Greek. Conditions now use the game's published names where we know of one, and the same thing has the same name in the buttons, chat and the Help handout.
+- A second reading of every translation chose the names players use for the rarer conditions, rewrote Help handout paragraphs that read like English, and gave long button labels words that wrap between them. Before, German, Danish, Swedish, Russian, Greek and Afrikaans broke some labels in the middle of a word.
+- The role in "token not found" warnings, the classification details (type, source and reason), the "(none)" marker in the settings and the Generic / Other game system are now translated. Before, they were always in English.
+- In Hebrew, commands in the menus and the Help handout showed their "!" or "--" at the wrong end, also inside sentences. They now read left to right.
+- In languages other than English, conditions outside D&D 5e are announced with a whole sentence in that language. Before, an English verb was put in the middle of it.
+- Names of conditions in the saved effects wizard, marker picker and reports, and what a game system calls spells and abilities (such as Power in D&D 4e), are now translated.
+- The Duration label in the apply summary and the Remove button in the menus were always in English. They are now translated.
+- Giving Help again refreshes the Help a condition already has, even when it was given under the old translation of its name. Before, the retranslated name in six languages added a second Help.
+- Long setting names and values wrap inside the settings table, and chat tables no longer run past the edge of the card.
+- `npm run sync-locales` keeps a group whose only key is `value`. Before, it turned the group into plain text.
+
+### Removed
+
+- The unused `src/handout.html` template and the build step that tried to inline it. No released version used it: the handout is built in `src/handout.js`, so the Mod is unchanged.
+
 ## [1.3.0] - 2026-12-06
 
 ### Added

@@ -21,6 +21,13 @@ const explicitVersion = process.argv[2];
 const previous = script.version;
 script.version = explicitVersion ?? bumpTrailingNumber(previous);
 
+// Record the version being replaced at the front of previousversions (newest
+// first, as Roll20's script.json has it), once. Prerelease versions are left out.
+if (previous !== script.version && !previous.includes('-')) {
+  const history = (script.previousversions || []).filter((v) => v !== previous);
+  script.previousversions = [previous, ...history];
+}
+
 writeFileSync(pkgUrl, JSON.stringify(script, null, 2) + '\n');
 execSync(`npx prettier --write "${pkgUrl.pathname.replace(/^\/([A-Z]:)/, '$1')}"`, {
   stdio: 'inherit',

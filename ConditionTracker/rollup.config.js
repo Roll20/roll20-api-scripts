@@ -83,29 +83,6 @@ export default {
         };
       },
     },
-    {
-      name: 'inject-handout-html',
-      /**
-       * Reads src/handout.html and inlines it as a string inside handout.js.
-       *
-       * @param {string} code Module source code.
-       * @param {string} id Absolute module id.
-       * @returns {{code: string, map: null} | null}
-       */
-      transform(code, id) {
-        if (!id.endsWith(path.join('src', 'handout.js'))) {
-          return null;
-        }
-
-        const htmlPath = path.join(__dirname, 'src', 'handout.html');
-        const htmlContent = fs.readFileSync(htmlPath, 'utf8');
-
-        return {
-          code: code.replace('"__HANDOUT_HTML__"', JSON.stringify(htmlContent)),
-          map: null,
-        };
-      },
-    },
   ],
   output: [
     {

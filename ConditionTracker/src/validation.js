@@ -1,5 +1,6 @@
 import {
   getCanonicalCondition,
+  getConditionLabel,
   isAdvantageType,
   isCustomEffectType,
   isCustomTextCondition,
@@ -156,7 +157,7 @@ export function resolveTokenReference(rawRef, role, locale) {
     return {
       valid: false,
       message: t('ui.msg.tokenRefAmbiguous', locale, {
-        role,
+        role: t(`ui.role.${role}`, locale),
         value: ref,
         matches: listed,
       }),
@@ -191,7 +192,7 @@ export function resolveTokenReference(rawRef, role, locale) {
       return {
         valid: false,
         message: t('ui.msg.tokenRefAmbiguous', locale, {
-          role,
+          role: t(`ui.role.${role}`, locale),
           value: ref,
           matches: listed,
         }),
@@ -209,7 +210,7 @@ export function resolveTokenReference(rawRef, role, locale) {
     return {
       valid: false,
       message: t('ui.msg.tokenRefNotFound', locale, {
-        role,
+        role: t(`ui.role.${role}`, locale),
         value: ref,
       }),
     };
@@ -223,7 +224,7 @@ export function resolveTokenReference(rawRef, role, locale) {
     return {
       valid: false,
       message: t('ui.msg.tokenRefAmbiguous', locale, {
-        role,
+        role: t(`ui.role.${role}`, locale),
         value: ref,
         matches: listed,
       }),
@@ -290,7 +291,8 @@ export function validateApplyArgs(args) {
 
   const customText = toText(args.other);
   if (isCustomTextCondition(condition) && !customText) {
-    return invalid(t('ui.msg.customDetailsRequired', locale, { condition }));
+    const label = getConditionLabel(condition, locale);
+    return invalid(t('ui.msg.customDetailsRequired', locale, { condition: label }));
   }
 
   return {
@@ -372,11 +374,13 @@ export function validateMarkerConfig(condition, marker) {
 export function validateBoolean(value) {
   const locale = getConfig().language;
   const text = toText(value).toLowerCase();
-  if (!BOOLEAN_TEXT.has(text)) {
+  const onOff = { on: 'true', off: 'false' };
+  const word = onOff[text] || text;
+  if (!BOOLEAN_TEXT.has(word)) {
     return invalid(t('ui.msg.expectedBoolean', locale));
   }
 
-  return { valid: true, value: text === 'true' };
+  return { valid: true, value: word === 'true' };
 }
 
 /**
