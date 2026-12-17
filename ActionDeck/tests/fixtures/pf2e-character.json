@@ -1,0 +1,3190 @@
+{
+ "note": "A cut-down Pathfinder Second Edition by Roll20 character: ranged strikes (one stock, one with roll-template text typed into its fields), one melee strike, cantrips, spells, focus spells, bombs, elixirs, poisons, actions, readied items, conditions and a few skills.",
+ "attributes": [
+  {
+   "name": "sheet_type",
+   "current": "character",
+   "max": ""
+  },
+  {
+   "name": "whispertype",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "roll_show_notes",
+   "current": "[[1]]",
+   "max": ""
+  },
+  {
+   "name": "roll_option_critical_damage",
+   "current": "button",
+   "max": ""
+  },
+  {
+   "name": "acrobatics",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "athletics",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "stealth",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "saving_throws_fortitude",
+   "current": 7,
+   "max": ""
+  },
+  {
+   "name": "saving_throws_reflex",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "saving_throws_will",
+   "current": 6,
+   "max": ""
+  },
+  {
+   "name": "perception_proficiency_display",
+   "current": "E",
+   "max": ""
+  },
+  {
+   "name": "perception",
+   "current": 6,
+   "max": ""
+  },
+  {
+   "name": "spell_attack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "spell_dc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "magic_tradition_arcane_proficiency",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "magic_tradition_primal_proficiency",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "magic_tradition_occult_proficiency",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "magic_tradition_divine_proficiency",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "text_modifier",
+   "current": "MODIFIER",
+   "max": ""
+  },
+  {
+   "name": "text_ability_modifier",
+   "current": "ABILITY MODIFIER",
+   "max": ""
+  },
+  {
+   "name": "text_bonus",
+   "current": "BONUS",
+   "max": ""
+  },
+  {
+   "name": "text_roll_bonus",
+   "current": "BONUS TO ROLL",
+   "max": ""
+  },
+  {
+   "name": "text_roll_damage_bonus",
+   "current": "BONUS TO DAMAGE",
+   "max": ""
+  },
+  {
+   "name": "text_#_damage_dice",
+   "current": "# DAMAGE DICE",
+   "max": ""
+  },
+  {
+   "name": "text_#_critical_damage_dice",
+   "current": "# CRITICAL DAMAGE DICE",
+   "max": ""
+  },
+  {
+   "name": "text_use",
+   "current": "USE",
+   "max": ""
+  },
+  {
+   "name": "text_other",
+   "current": "OTHER",
+   "max": ""
+  },
+  {
+   "name": "text_misc",
+   "current": "MISC",
+   "max": ""
+  },
+  {
+   "name": "text_level",
+   "current": "LEVEL",
+   "max": ""
+  },
+  {
+   "name": "text_proficiency",
+   "current": "PROFICIENCY",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_melee-strikes",
+   "current": "-P2RV-xaAcqIFiICwKDM,-P-XlgLqye2LJPszQbbP,-OxrW-B3j2EZ5el4s9fB,-P-Xm-GOlMYaJ1XMIF6g",
+   "max": ""
+  },
+  {
+   "name": "hero_points",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "acrobatics_notes",
+   "current": "If Acrobatics attack: -5 for 2nd attack&comma; -10 for third+ attack",
+   "max": ""
+  },
+  {
+   "name": "perception_notes",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "initiative_modifier",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_name",
+   "current": "◆◆ Fear",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_name",
+   "current": "◆◆ Soothe",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_toggles",
+   "current": "display,collapse,",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_name",
+   "current": "◆◆ Light",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_name",
+   "current": "◆◆ Needle Darts",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_name",
+   "current": "◆◆ Prestidigitation",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_name",
+   "current": "( 1 min ) Read Aura",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_name",
+   "current": "⤾ Counter Performance",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_name",
+   "current": "◆ Courageous Anthem",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_name",
+   "current": "◇ Lingering Composition",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_cantrip_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_cantrip_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_cantrip_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_cantrip_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_save_roll_basic",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}} {{savebasic=true}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_save_roll",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_spellfocus_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_save_roll_basic",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}} {{savebasic=true}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_save_roll",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_spellfocus_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_save_roll_basic",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}} {{savebasic=true}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_save_roll",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_spellfocus_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_normalspells_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_normalspells_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbiSZQ2IpdwNO9OH8_name",
+   "current": "Test bomb 1",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbiSZQ2IpdwNO9OH8_additional_damage_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbiSZQ2IpdwNO9OH8_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbnGXnZsSHj6QiZWq_name",
+   "current": "Test bomb 2",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbnGXnZsSHj6QiZWq_additional_damage_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbnGXnZsSHj6QiZWq_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbpLWfsmk4ZWtKJmf_name",
+   "current": "Test Bomb 3",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbpLWfsmk4ZWtKJmf_additional_damage_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbpLWfsmk4ZWtKJmf_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbrwQJT7NZwl-4hGS_name",
+   "current": "Elixir 1",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbrwQJT7NZwl-4hGS_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbrwQJT7NZwl-4hGS_duration_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbrwQJT7NZwl-4hGS_healing_bomb",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbrwQJT7NZwl-4hGS_mutagen_roll",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-Sbu5uWgnQxJCoBD1N_name",
+   "current": "Elixir 2",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-Sbu5uWgnQxJCoBD1N_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-Sbu5uWgnQxJCoBD1N_duration_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-Sbu5uWgnQxJCoBD1N_healing_bomb",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-Sbu5uWgnQxJCoBD1N_mutagen_roll",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbvWDsfRjDa2QizOk_name",
+   "current": "Elixir 3",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbvWDsfRjDa2QizOk_duration_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbvWDsfRjDa2QizOk_healing_bomb",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbvWDsfRjDa2QizOk_mutagen_roll",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbvWDsfRjDa2QizOk_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sbx0MY4ptIlMWerkL_name",
+   "current": "Poison 1",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sbx0MY4ptIlMWerkL_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sbx0MY4ptIlMWerkL_duration_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sbx0MY4ptIlMWerkL_dc_calc",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-SbzWERA9MtUPlp-eu_name",
+   "current": "Poison 2",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-SbzWERA9MtUPlp-eu_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-SbzWERA9MtUPlp-eu_duration_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-SbzWERA9MtUPlp-eu_dc_calc",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sc-N1Zw9EQvj3yj8M_name",
+   "current": "Poison 3",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sc-N1Zw9EQvj3yj8M_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sc-N1Zw9EQvj3yj8M_duration_calc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sc-N1Zw9EQvj3yj8M_dc_calc",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sbx0MY4ptIlMWerkL_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-SbzWERA9MtUPlp-eu_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sc-N1Zw9EQvj3yj8M_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbrwQJT7NZwl-4hGS_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-Sbu5uWgnQxJCoBD1N_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbvWDsfRjDa2QizOk_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbiSZQ2IpdwNO9OH8_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbnGXnZsSHj6QiZWq_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbpLWfsmk4ZWtKJmf_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbiSZQ2IpdwNO9OH8_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbnGXnZsSHj6QiZWq_quantity",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbpLWfsmk4ZWtKJmf_quantity",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbrwQJT7NZwl-4hGS_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-Sbu5uWgnQxJCoBD1N_quantity",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_elixirs_-P-SbvWDsfRjDa2QizOk_quantity",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sbx0MY4ptIlMWerkL_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-SbzWERA9MtUPlp-eu_quantity",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_poisons_-P-Sc-N1Zw9EQvj3yj8M_quantity",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "repeating_bombs_-P-SbiSZQ2IpdwNO9OH8_description",
+   "current": "test description 0",
+   "max": ""
+  },
+  {
+   "name": "strength_modifier",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "dexterity_modifier",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon",
+   "current": "◆ Shortbow",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_ability",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_ability",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_proficiency",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_proficiency_display",
+   "current": "T",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_strike",
+   "current": 9,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_dice",
+   "current": 1,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_dice_size",
+   "current": "D6",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_display",
+   "current": "T +9 (}} {{info10_name=Traits}} {{info10=Deadly d10}} !modattr --name @{character_name} --repeating_items-readied_$0_readied_quantity|-1!!!)",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_display",
+   "current": "1D6+0 P",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_bonus_display",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_info",
+   "current": "piercing",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_dice_query",
+   "current": "@{damage_dice}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_roll",
+   "current": "{{roll01_name=^{attack}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{weapon_other})[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_roll2",
+   "current": "{{roll01_name=^{attack #2}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{strikes_map2})[MAP #2] + (@{weapon_other})[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_roll3",
+   "current": "{{roll01_name=^{attack #3}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{strikes_map3})[MAP #3] + (@{weapon_other})[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice_query}@{damage_dice_size} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_weapon_specialization})[WEAPON SPECIALIZATION] + (@{damage_temporary})[TEMP] + (@{damage_other})[OTHER] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_info}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_critical_damage_dice",
+   "current": 1,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_critical_damage_dice_size",
+   "current": "D6",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_critical_damage_dice_query",
+   "current": "@{critical_damage_dice}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_critical_roll",
+   "current": "{{roll03_name=^{critical_damage}}} {{roll03= + [[@{critical_damage_dice_query}@{critical_damage_dice_size} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_weapon_specialization})[WEAPON SPECIALIZATION] + (@{damage_temporary})[TEMP] + (@{damage_other})[OTHER] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{critical_damage_additional})[ADDITIONAL DAMAGE] ]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_info}}} {{roll05_notes=**On Crit:**\n@{weapon_critical_notes}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_roll_damage_roll",
+   "current": "@{damage_roll} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}} @{roll_critical_damage}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_ranged-strikes_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_rank",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_other",
+   "current": "[[[[ceil(@{repeating_conditions_$0_conditionvalue}/100)]]d1>1]] @{Actions mule|60 feet}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_range",
+   "current": "@{Actions mule|60 feet|max} (@{Actions mule|60 feet} to attack due to range)",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_reload",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_traits",
+   "current": "}} {{info10_name=Traits}} {{info10=Deadly d10}} !modattr --name @{character_name} --repeating_items-readied_$0_readied_quantity|-1!!!",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_category",
+   "current": "Martial",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_group",
+   "current": "Bow",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_p",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_damage_other",
+   "current": "[[[[ceil(@{repeating_conditions_$0_conditionvalue}/100)]]d1>1]] ",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_critical_damage_additional",
+   "current": "1d10",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_notes",
+   "current": "[Spend Hero Point to reroll attack%NEWLINE%@{hero_points} points available](!setattr --name @{character_name} --hero_points|[[@{hero_points}-1]]@{bluetextstyle})\n}} {{roll01misc=[&#65440;ATTACK #2&#65440;](~@{character_name}|repeating_ranged-strikes_$0_ATTACK-DAMAGE2) [&#65440;ATTACK #3&#65440;](~@{character_name}|repeating_ranged-strikes_$0_ATTACK-DAMAGE3)",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_conditions_-p-xnlra8kli5reka03f_condition",
+   "current": "Courageous Anthem",
+   "max": ""
+  },
+  {
+   "name": "repeating_conditions_-p-xnlra8kli5reka03f_conditionvalue",
+   "current": 1,
+   "max": ""
+  },
+  {
+   "name": "repeating_conditions_-p-xnpj0-n-795oyiz1x_condition",
+   "current": "Soothe",
+   "max": ""
+  },
+  {
+   "name": "repeating_conditions_-p-xnpj0-n-795oyiz1x_conditionvalue",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "magic_tradition_occult_rank",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "focus_points",
+   "current": "0",
+   "max": "2"
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_traits",
+   "current": "Uncommon, Bard, Composition, Concentrate, Focus, Fortune, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_cast_detail_information",
+   "current": "You or an ally within 60 feet rolls a saving throw against an auditory or visual effect.",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_cast_detail_label",
+   "current": "trigger",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_area",
+   "current": "60-foot emanation}} {{info03_name=^{traits}}} {{info03=Uncommon, Bard, Composition, Concentrate, Focus, Fortune, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_description",
+   "current": "Your performance protects you and your allies. Roll a Performance check for a type you know—it must be an auditory performance if the trigger was auditory or a visual one for a visual trigger, and thi…",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_cast_actions",
+   "current": "reaction",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_traits",
+   "current": "Uncommon, Bard, Cantrip, Composition, Concentrate, Emotion, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_area",
+   "current": "60-foot emanation}} {{info03_name=^{traits}}} {{info03=Uncommon, Bard, Cantrip, Composition, Concentrate, Emotion, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_duration",
+   "current": "1 round}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_description",
+   "current": "You inspire yourself and your allies with words or tunes of encouragement. You and all allies in the area gain a +1 status bonus to attack rolls, damage rolls, and saves against fear effects.\n\nNote: t…",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_traits",
+   "current": "Uncommon, Bard, Concentrate, Focus, Spellshape",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_source",
+   "current": "maestro",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_save_critical_success",
+   "current": "The composition lasts 4 rounds.",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_save_success",
+   "current": "The composition lasts 3 rounds.",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_save_failure",
+   "current": "The composition lasts 1 round, but you don’t spend the Focus Point for casting this spell.",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_description",
+   "current": "You add a flourish to your composition to extend its benefits. If your next action is to cast a cantrip composition with a duration of 1 round, attempt a Performance check. The DC is usually a standar…",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_cast_actions",
+   "current": "free_action",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_traits",
+   "current": "Cantrip, Concentrate, Light, Manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_range",
+   "current": "120 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_duration",
+   "current": "until your next daily preparations}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_description",
+   "current": "You create an orb of light that sheds bright light in a 20-foot radius (and dim light for the next 20 feet) in a color you choose. If you create the light in the same space as a willing creature, you …",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_heightened",
+   "current": "Heightened (4th) The orb sheds light in a 60-foot radius (and dim light for the next 60 feet).",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_traits",
+   "current": "Attack, Cantrip, Concentrate, Manipulate, Metal",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_range",
+   "current": "60 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_target",
+   "current": "1 creature",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_attack_checkbox",
+   "current": "@{attack_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_spellattack_misc",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_damage_checkbox",
+   "current": "@{damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_damage_dice",
+   "current": "3d4",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_damage_type",
+   "current": "piercing",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_save_critical_success",
+   "current": "The target takes double damage and 1 persistent bleed damage.",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_save_success",
+   "current": "The target takes full damage.",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_description",
+   "current": "You shape three needles out of a piece of metal in your possession and send them flying in a tight group toward one target. Make a spell attack roll against your target’s AC. The needles deal 3d4 pier…",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_heightened",
+   "current": "Heightened (+1) You send one additional needle, increasing the regular damage by 1d4 and increasing the persistent bleed damage on a critical hit by 1.",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_spellattack_other",
+   "current": "[[[[ceil(@{repeating_conditions_$0_conditionvalue}/100)]]d1>1]]",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_damage_other",
+   "current": "[[[[ceil(@{repeating_conditions_$0_conditionvalue}/100)]]d1>1]]",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_traits",
+   "current": "cantrip, concentrate, manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_range",
+   "current": "10 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_target",
+   "current": "1 object (cook, lift, or tidy only)",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_duration",
+   "current": "sustained}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_spellattack_misc",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_description",
+   "current": "The simplest magic does your bidding. You can perform simple magical effects for as long as you Sustain the spell. Each time you Sustain the spell, you can choose one of four options.\n\n• **Cook** Cool…",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_cast_actions",
+   "current": "other",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_traits",
+   "current": "cantrip, concentrate, detection, manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_cast",
+   "current": "@{title}detects if an item is magical@{break}+2 bonus to identify magic@{break}on the object",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_range",
+   "current": "30 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_target",
+   "current": "1 object",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_description",
+   "current": "You focus on the target object, opening your mind to perceive magical auras. When the casting is complete, you know whether that item is magical. You or anyone you advise about the aura gains a +2 circumstance bonus to Identify Magic on the item. If the object is illusory, you detect this only if the effect’s rank is lower than the rank of your read aura spell.",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_heightened",
+   "current": "Heightened (3rd) You can target up to 10 objects.\nHeightened (6th) You can target any number of objects.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_traits",
+   "current": "Concentrate, Emotion, Fear, Manipulate, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_range",
+   "current": "30 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_target",
+   "current": "1 creature",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_duration",
+   "current": "varies}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_save_critical_success",
+   "current": "The target is unaffected.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_save_success",
+   "current": "The target is frightened 1.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_save_failure",
+   "current": "The target is frightened 2.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_save_critical_failure",
+   "current": "The target is frightened 3 and fleeing for 1 round.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_description",
+   "current": "You plant fear in the target; it must attempt a Will save.\n\nFrightened: All checks and DCs take a penalty equal to the Frightened value. Every round the value decreases by 1. \n\n[Deduct Spell slot](!modattr --name @{character_name} --level_1_per_day|-1@{bluetextstyle})",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_heightened",
+   "current": "Heightened (3rd) You can target up to five creatures.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_traits",
+   "current": "Concentrate, Emotion, Healing, Manipulate, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_range",
+   "current": "30 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_target",
+   "current": "1 willing creature",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_duration",
+   "current": "1 minute}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_description",
+   "current": "You grace the target’s mind, boosting its mental defenses and healing its wounds.\n\nThe target regains 1d10+4 Hit Points when you Cast the Spell and gains a +2 status bonus to saves against mental effects for the duration.\n\n[Deduct Spell slot](!modattr --name @{character_name} --level_1_per_day|-1@{bluetextstyle})",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_heightened",
+   "current": "Heightened (+1) The amount of healing increases by 1d10+4",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P-XvVdXegBJiyxQ3B7X_readied_item",
+   "current": "+1 Shortbow",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P-XvVdXegBJiyxQ3B7X_readied_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P-XxPbFbx3ccb-e3XUE_readied_item",
+   "current": "Buckler",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P-XxPbFbx3ccb-e3XUE_readied_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_temporary",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_saving_throw_select",
+   "current": "@{save_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_save_type",
+   "current": "will",
+   "max": ""
+  },
+  {
+   "name": "level",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_damage_checkbox",
+   "current": "@{damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_damage_dice",
+   "current": "1d10",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_damage_misc",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_damage_other",
+   "current": "+4",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_save_critical_success",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_damage_additional",
+   "current": "}} {{roll02_name=Healing}} {{roll03misc=",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-p-xzr1gxht1w8fb80my_readied_item",
+   "current": "Arrows",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-p-xzr1gxht1w8fb80my_readied_quantity",
+   "current": "40",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_items-readied",
+   "current": "-p-xzr1gxht1w8fb80my,-P-XvVdXegBJiyxQ3B7X,-P-XxPbFbx3ccb-e3XUE",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_critical_notes",
+   "current": "}} {{roll05_notes=}} {{notes=}} {{info09_name=}} {{info09=}} {{roll01misc=",
+   "max": ""
+  },
+  {
+   "name": "roll_option_simple_critical",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P0nlr3ZV699A53eJW2f_readied_item",
+   "current": "Dagger",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P0nlr3ZV699A53eJW2f_readied_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_duration",
+   "current": "}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_duration",
+   "current": "}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_duration",
+   "current": "}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_duration",
+   "current": "}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EnLsHBoyesZGyGhU_cast",
+   "current": "@{title}If you or allies are targeted by a@{break}visual or auditory saving throw@{break}roll a performance check and@{break}use the better roll. ",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EoxXJMkm2G5DiFBM_cast",
+   "current": "@{title}+1 status bonus to attack@{break}rolls, damage rolls, and@{break}saves vs fear effects.",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_cast",
+   "current": "@{title}expend focus point and make@{break}a performance check to increase@{break}duration of compositions.",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_cast",
+   "current": "@{title}create an orb of light@{break}orb can follow a creature@{break}can have up to 4 orbs",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_cast",
+   "current": "@{title}range: 60 feet@{break}effect: spell attack vs target's AC@{break}damage: 3d4 piercing damage@{break}critical effect: 1 point bleed",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_cast",
+   "current": "@{title}cook food, lift light object,@{break}create temporary object,@{break}or clean something",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_cast",
+   "current": "@{title}target must make Will save@{break}success: frightened 1@{break}failure: frightened 2@{break}critical failure: frightened 3@{break}and flees for 1 round",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_cast",
+   "current": "@{title}heals 1d10+4 hp@{break}+2 status bonus to mental@{break}effects for 1 minute@{break}heighten: +1d10+4 hp per rank",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_items-other",
+   "current": "-P1LwhsrkUNFOUiQxNaE,-P1LwnTe7KCvCNqn0FlX,-P1LwojgdFl1gAvnnHMu,-P1LwpZWsOBzZ-v3tXd1,-P1M-u3B7V7iQhAIDpDR,-P1LzszMsNkMFktT3dh2,-P-XzE5a8VL6-JBhfSw4,-P-XzFktiDEyA4Xm4sGV,-P-XzIq4ekvKZBTLq8nR,-P-XzLeZpC-Jxn773WVf,-P-XzOZUQHd1Ff3ox0Lw,-P-XzSSAhSj3n-nHRBoS,-P-XzWlLeCZREffIdYA1,-P-XzcUtoYDmufQ7yEHw,-P-XzeABFbUBTiZZItUJ,-P-XzudoEzVo0WKbo5gk",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_name",
+   "current": "◆◆ Detect Magic",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_area",
+   "current": "30-foot emanation}} {{info03_name=^{traits}}} {{info03=Cantrip, Concentrate, Detection, Manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_traits",
+   "current": "Cantrip, Concentrate, Detection, Manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_heightened",
+   "current": "Heightened (3rd) You learn the rank or level of the most powerful magical effect the spell detects, as determined by the GM.\n\nHeightened (4th) As 3rd rank, but you also pinpoint the source of the highest-rank magic. Like for an imprecise sense, you don’t learn the exact location, but can narrow down the source to within a 5-foot cube (or the nearest if larger than that).",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_description",
+   "current": "You send out a pulse that registers the presence of magic. You receive no information beyond the presence or absence of magic. You can choose to ignore magic you’re fully aware of, such as the magic i…",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_attack_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_cast",
+   "current": "@{title}detects presence of magic@{break}does NOT indicate direction@{break}does NOT indicate location",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_cast_detail_information",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_cast_detail_label",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_additional",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_dice",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_type",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_source",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_duration",
+   "current": "}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_frequency",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_npc_attack_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_npc_saving_throw_select",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_range",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_save_critical_failure",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_save_critical_success",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_save_failure",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_save_success",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_save_type",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_saving_throw_select",
+   "current": "none",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_school",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spell_dc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spellattack_custom",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spellattack_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spellattack_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spellattack_rank",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spelldc_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spelldc_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_spelldc_rank",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_target",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P2Q6cAUNP9dyIUOc3X5_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_cantrip_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_name",
+   "current": "◆◆ Draw Ire",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_cast",
+   "current": "@{title}deals 1d10 mental damage@{break}and -1 or -2 penalty to attack rolls@{break}if not attacking you@{break}heighten: +1d10 damage",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_range",
+   "current": "120 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_dice",
+   "current": "1d10",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_checkbox",
+   "current": "@{damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_school",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_target",
+   "current": "1 creature",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_traits",
+   "current": "Emotion, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_duration",
+   "current": "1 minute}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_save_type",
+   "current": "will",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_heightened",
+   "current": "Heightened (+1) The damage increases by 1d10.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_type",
+   "current": "mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_description",
+   "current": "You cause mental distress to a creature, goading it to strike back at you. You deal 1d10 mental damage to the creature and cause it to take a –1 status penalty to attack rolls against creatures other than you. The creature must attempt a Will saving throw.\n\n[Deduct Spell slot](!modattr --name @{character_name} --level_1_per_day|-1@{bluetextstyle})",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_save_failure",
+   "current": "The target takes full damage and the penalty.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_save_success",
+   "current": "The target takes half damage and the penalty. The spell ends at the end of the target’s next turn.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_saving_throw_select",
+   "current": "@{save_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_save_critical_failure",
+   "current": "The target takes double damage, and the status penalty is –2.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_save_critical_success",
+   "current": "The target is unaffected.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Emotion, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_attack_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_cast_detail_information",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_cast_detail_label",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_additional",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_source",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_frequency",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_npc_attack_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_npc_saving_throw_select",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spell_dc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spellattack_custom",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spellattack_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spellattack_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spellattack_rank",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spelldc_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spelldc_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_spelldc_rank",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6oRlTkpyDkFKZpQE_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_normalspells_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_name",
+   "current": "◆◆ Helpful Steps",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_normalspells_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_uses",
+   "current": "0",
+   "max": "0"
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_cast",
+   "current": "@{title}creates a 40' tall ladder@{break}heighten: adds another 40'",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_traits",
+   "current": "Conjuration",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_range",
+   "current": "60 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_duration",
+   "current": "10 minutes}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_description",
+   "current": "You call forth a ladder or staircase to help you reach greater heights. The ladder or staircase appears in a space you designate and either stands freely or connects to a nearby wall if possible. You …",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_heightened",
+   "current": "Heightened (+1) The maximum height increases by 40 feet.",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_cast_actions",
+   "current": "2-action",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_normalspells",
+   "current": "-P-2EZXLEeqG6Q37fgNE,-P-2EbkGdntssEoGxL2H,-P-2EYZbrmjQZ1BTwRCK,-P2R6oRlTkpyDkFKZpQE,-P2R6vx8UyeJ1kZUhSK9",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_feat-ancestry",
+   "current": "-P-XogtB1-dsClhTzkyf,-P2RESAhX57vKdbMcd49,-P-XozEy2mtIGAk2xf2M",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P2RKvg2qRDssdAjiaZv_name",
+   "current": "◆ Fascinating Performance",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P2RKvg2qRDssdAjiaZv_action_type",
+   "current": "1-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P2RKvg2qRDssdAjiaZv_action",
+   "current": "1-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P2RKvg2qRDssdAjiaZv_description",
+   "current": "When you Perform, compare your result to the Will DC of one observer. If you succeed, the target is fascinated by you for 1 round. If the observer is in a situation that demands immediate attention, s…",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P2RKvg2qRDssdAjiaZv_traits",
+   "current": "Concentrate, Incapacitation",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P2RKvg2qRDssdAjiaZv_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P2RUVPswHVx5EKfcBqu_readied_item",
+   "current": "Dancer's Spear",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-readied_-P2RUVPswHVx5EKfcBqu_readied_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon",
+   "current": "◆ Dancer's Spear",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_ability",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_ability",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_proficiency",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_proficiency_display",
+   "current": "T",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_strike",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_dice",
+   "current": 1,
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_dice_size",
+   "current": "D6",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_display",
+   "current": "T +8 (}} {{info10_name=Traits}} {{info10=Backswing Finesse Reach Sweep Versatile B)",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_display",
+   "current": "1D6+0",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_bonus_display",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_info",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_dice_query",
+   "current": "@{damage_dice}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_roll",
+   "current": "{{roll01_name=^{attack}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{weapon_other})[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_roll2",
+   "current": "{{roll01_name=^{attack #2}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{strikes_map2})[MAP #2] + (@{weapon_other})[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_roll3",
+   "current": "{{roll01_name=^{attack #3}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{strikes_map3})[MAP #3] + (@{weapon_other})[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice_query}@{damage_dice_size} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_weapon_specialization})[WEAPON SPECIALIZATION] + (@{damage_temporary})[TEMP] + (@{damage_other})[OTHER] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_info}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_critical_damage_dice",
+   "current": 1,
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_critical_damage_dice_size",
+   "current": "D6",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_critical_damage_dice_query",
+   "current": "@{critical_damage_dice}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_critical_roll",
+   "current": "{{roll03_name=^{critical_damage}}} {{roll03= + [[@{critical_damage_dice_query}@{critical_damage_dice_size} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_weapon_specialization})[WEAPON SPECIALIZATION] + (@{damage_temporary})[TEMP] + (@{damage_other})[OTHER] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (0)[ADDITIONAL DAMAGE] ]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_info}}} {{roll05_notes=**On Crit:**\n@{weapon_critical_notes}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_roll_damage_roll",
+   "current": "@{damage_roll} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}} @{roll_critical_damage}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_melee-strikes_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_ability_select",
+   "current": "@{dexterity_modifier}",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_rank",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_item",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_temporary",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_weapon_specialization",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_other",
+   "current": "[[[[ceil(@{repeating_conditions_$0_conditionvalue}/100)]]d1>1]]",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_traits",
+   "current": "}} {{info10_name=Traits}} {{info10=Backswing Finesse Reach Sweep Versatile B",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_category",
+   "current": "Martial",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_group",
+   "current": "Spear",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_ability_select",
+   "current": "custom",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_temporary",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_damage_other",
+   "current": "[[[[ceil(@{repeating_conditions_$0_conditionvalue}/100)]]d1>1]]",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_critical_notes",
+   "current": "}} {{roll05_notes=}} {{notes=}} {{roll03_info=bludgeoning or piercing}} {{info09_name=}} {{info09=}}  {{roll01misc=",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_weapon_notes",
+   "current": "Next attack: +1 circumstance if prior attack missed target\nSecond target: +1 circumstance if attacking a second target\n\n[Spend Hero Point to reroll attack%NEWLINE%@{hero_points} points available](!setattr --name @{character_name} --hero_points|[[@{hero_points}-1]]@{bluetextstyle})\n}} {{roll01misc=[&#65440;ATTACK #2&#65440;](~@{character_name}|repeating_melee-strikes_$#_ATTACK-DAMAGE2) [&#65440;ATTACK #3+&#65440;](~@{character_name}|repeating_melee-strikes_$#_ATTACK-DAMAGE3)",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-P2RV-xaAcqIFiICwKDM_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_name",
+   "current": "◆ Uplifting Overture",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_cast_actions",
+   "current": "1-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spelllevel",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_current_level",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_range",
+   "current": "60 feet",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_source",
+   "current": "Maestro",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_source_label",
+   "current": "muse",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_target",
+   "current": "1 ally",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_traits",
+   "current": "Uncommon, Bard, Cantrip, Composition, Concentrate, Emotion, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_duration",
+   "current": "1 round}} {{info02_name=}} {{info02=",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_description",
+   "current": "Your performance makes allies feel they can succeed at anything. This counts as having prepared to Aid your ally on a skill check of your choice. When you later use the Aid reaction, you can roll Perf…",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_magic_tradition",
+   "current": "occult",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Uncommon, Bard, Cantrip, Composition, Concentrate, Emotion, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_attack_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_cast",
+   "current": "@{title}Aid ally with a Performance check",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_cast_detail_information",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_cast_detail_label",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_additional",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_dice",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_type",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_frequency",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_heightened",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_npc_attack_checkbox",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_npc_saving_throw_select",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_save_critical_failure",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_save_critical_success",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_save_failure",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_save_success",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_save_type",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_saving_throw_select",
+   "current": "none",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_school",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spell_dc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spellattack",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spellattack_custom",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spellattack_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spellattack_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spellattack_rank",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spelldc",
+   "current": 18,
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spelldc_ability",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spelldc_misc",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_spelldc_rank",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_uses",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_save_roll_basic",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}} {{savebasic=true}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_save_roll",
+   "current": "{{savedc=[[10 + @{spelldc_rank}[DC Proficiency] + @{level}[Level] + @{spelldc_ability}[@{text_ability_modifier}] + @{spelldc_misc}[@{text_misc}]]]}} {{savetype=^{@{save_type}}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_roll_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{damage_other})[@{text_other}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_type}}} @{roll_critical_damage} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_critical_roll",
+   "current": " {{roll03_name=^{critical_damage}}} {{roll03= + [[[[@{damage_dice} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_misc})[@{text_misc}] + (@{damage_other})[@{text_other}] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_type}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_damage_roll",
+   "current": "@{roll_damage_roll}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P2RZzOv0JzRR7VxLkTM_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_spellfocus_CRITICAL_DAMAGE) }}",
+   "max": ""
+  },
+  {
+   "name": "repeating_spellfocus_-P-2EqSIbN2a1FUeP0va_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Uncommon, Bard, Concentrate, Focus, Spellshape",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EdlJaMuRVHLLE-OH_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Cantrip, Concentrate, Light, Manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Efc9yLJkLNfUn5BR_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Attack, Cantrip, Concentrate, Manipulate, Metal",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2EghO-nFRvlqmTa8Z_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Cantrip, Concentrate, Manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_cantrip_-P-2Ehrn1XD5hM7-ToX2_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Cantrip, Concentrate, Detection, Manipulate",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EbkGdntssEoGxL2H_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Concentrate, Emotion, Healing, Manipulate, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P-2EZXLEeqG6Q37fgNE_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Concentrate, Emotion, Fear, Manipulate, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_normalspells_-P2R6vx8UyeJ1kZUhSK9_area",
+   "current": "}} {{info03_name=^{traits}}} {{info03=Conjuration",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_spellfocus",
+   "current": "-P-2EnLsHBoyesZGyGhU,-P-2EoxXJMkm2G5DiFBM,-P-2EqSIbN2a1FUeP0va,-P2RZzOv0JzRR7VxLkTM",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P-XmK7f1sMZaUIBUWZK_weapon_item",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3b9adPPZDCp7i5S0KL_name",
+   "current": "◆ Direct Follower",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3b9adPPZDCp7i5S0KL_action_type",
+   "current": "1-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3b9adPPZDCp7i5S0KL_action",
+   "current": "1-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3b9adPPZDCp7i5S0KL_description",
+   "current": "You issue an order to your follower, granting them 2 actions. This action has the auditory or visual trait depending on the method of communication used, but it must have one or the other. \n\nYou can D…",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3b9adPPZDCp7i5S0KL_traits",
+   "current": "Concentrate, Auditory or Visual",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P2RKvg2qRDssdAjiaZv_activate",
+   "current": "}} {{info02_name=Check}} {{info02=[Performance](~@{character_name}|Performance@{bluetextstyle3})",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3b9adPPZDCp7i5S0KL_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_actions",
+   "current": "-P3bFbSwFriZWMyASbuI,-P3b9adPPZDCp7i5S0KL,-P2RKvg2qRDssdAjiaZv,-P3bCLFEgGpafVhb6TZe",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bCLFEgGpafVhb6TZe_name",
+   "current": "✱ Group Impression",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bCLFEgGpafVhb6TZe_action_type",
+   "current": "Other",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bCLFEgGpafVhb6TZe_activate",
+   "current": "}} {{info02_name=Check}} {{info02=[Diplomacy](~@{character_name}|Diplomacy@{bluetextstyle3})",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bCLFEgGpafVhb6TZe_action",
+   "current": "other",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bCLFEgGpafVhb6TZe_traits",
+   "current": "Auditory, Concentrate, Exploration, Linguistic, Mental",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bCLFEgGpafVhb6TZe_description",
+   "current": "When you Make an Impression, you can compare your Diplomacy check result to the Will DCs of up to 10 targets you conversed with, with no penalty. The number of targets increases to 20 if you’re an exp…",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bCLFEgGpafVhb6TZe_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bFbSwFriZWMyASbuI_name",
+   "current": "◆ Bon Mot",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bFbSwFriZWMyASbuI_action_type",
+   "current": "1-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bFbSwFriZWMyASbuI_action",
+   "current": "1-action",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bFbSwFriZWMyASbuI_activate",
+   "current": "}} {{info02_name=Check}} {{info02=[Performance](~@{character_name}|Diplomacy@{bluetextstyle3})",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bFbSwFriZWMyASbuI_traits",
+   "current": "Auditory, Concentrate, Emotion, General, Linguistic, Mental, Skill",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bFbSwFriZWMyASbuI_description",
+   "current": "You launch an insightful quip at a foe, distracting them. Choose a foe within 30 feet and roll a Diplomacy check against the target’s Will DC.\n\n* Critical Success\nThe target is distracted and takes a …",
+   "max": ""
+  },
+  {
+   "name": "repeating_actions_-P3bFbSwFriZWMyASbuI_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "_reporder_repeating_languages",
+   "current": "-P-Xmr02CHZ0nso9Z4xX,-P2RMfKf1GHEOWqKiWJp,-P2RMc5JOCRox9KBz9vP",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_range",
+   "current": "60 ft.",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_reload",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_source_id",
+   "current": "item -P-XvVdXegBJiyxQ3B7X",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_toggles",
+   "current": "display,",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon",
+   "current": "Stock Shortbow",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_traits",
+   "current": "Deadly d10, volley 30 ft.",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_item",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_p",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_dice",
+   "current": 1,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_dice_size",
+   "current": "D6",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_other",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_additional",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_category",
+   "current": "Martial",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_group",
+   "current": "Bow",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_rank",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_critical_damage_additional",
+   "current": "1D10",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_ability",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_ability",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_proficiency",
+   "current": 4,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_proficiency_display",
+   "current": "T",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_strike",
+   "current": 8,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_display",
+   "current": "T +8 (Deadly d10, volley 30 ft.)",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_display",
+   "current": "1D6+0 P",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_bonus_display",
+   "current": 0,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_info",
+   "current": "piercing",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_dice_query",
+   "current": "@{damage_dice}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_roll",
+   "current": "{{roll01_name=^{attack}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{max_ranged_attack_circ_modifier}[CIRCUMSTANCE]) + (@{max_ranged_attack_status_modifier}[STATUS]) + (0)[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_roll2",
+   "current": "{{roll01_name=^{attack #2}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{strikes_map2})[MAP #2] + (@{max_ranged_attack_circ_modifier}[CIRCUMSTANCE]) + (@{max_ranged_attack_status_modifier}[STATUS]) + (0)[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_weapon_roll3",
+   "current": "{{roll01_name=^{attack #3}}} {{roll01=[[1d20cs20cf1 + [@{weapon_proficiency_display}] @{weapon_strike}[@{text_modifier}] + (@{strikes_map3})[MAP #3] + (@{max_ranged_attack_circ_modifier}[CIRCUMSTANCE]) + (@{max_ranged_attack_status_modifier}[STATUS]) + (0)[OTHER] + (@{query_roll_bonus})[@{text_bonus}]]]}} {{roll01_type=attack}} {{roll01_info=@{weapon_traits}}} {{roll01_critical=1}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_roll",
+   "current": "{{roll02_name=^{damage}}} {{roll02=[[@{damage_dice_query}@{damage_dice_size} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_weapon_specialization})[WEAPON SPECIALIZATION] + (@{max_ranged_damage_circ_modifier}[CIRCUMSTANCE]) + (@{max_ranged_damage_status_modifier}[STATUS]) + (@{damage_temporary})[TEMP] + (0)[OTHER] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}]]]}} {{roll02_type=damage}} {{roll02_info=@{damage_info}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_critical_damage_dice",
+   "current": 1,
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_critical_damage_dice_size",
+   "current": "D6",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_critical_damage_dice_query",
+   "current": "@{critical_damage_dice}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_damage_critical_roll",
+   "current": "{{roll03_name=^{critical_damage}}} {{roll03= + [[@{critical_damage_dice_query}@{critical_damage_dice_size} + (@{damage_ability})[@{text_ability_modifier}] + (@{damage_weapon_specialization})[WEAPON SPECIALIZATION] + (@{max_ranged_damage_circ_modifier}[CIRCUMSTANCE]) + (@{max_ranged_damage_status_modifier}[STATUS]) + (@{damage_temporary})[TEMP] + (0)[OTHER] + (@{query_roll_damage_bonus})[@{text_roll_damage_bonus}] + (@{critical_damage_additional})[ADDITIONAL DAMAGE] ]]}} {{roll03_type=critical-damage}} {{roll03_info=@{damage_info}}}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_roll_damage_roll",
+   "current": "@{damage_roll} {{roll04_name=^{damage_additional}}} {{roll04=@{damage_additional}}} {{roll04_type=damage}} @{roll_critical_damage}",
+   "max": ""
+  },
+  {
+   "name": "repeating_ranged-strikes_-P62LrOZBoyQczu9vI1D_roll_critical_damage",
+   "current": "{{roll03misc=[^{roll} ^{critical_damage}](~repeating_ranged-strikes_CRITICAL_DAMAGE) }}",
+   "max": ""
+  }
+ ]
+}

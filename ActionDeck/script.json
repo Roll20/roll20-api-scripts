@@ -1,0 +1,32 @@
+{
+  "name": "ActionDeck",
+  "script": "ActionDeck.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "# ActionDeck\r\rA Stream Deck for your character sheet. Each character gets a journal handout, its **deck**, with a button for each attack, spell, item or resource. One press rolls and posts the card. A chat wizard adds the buttons, and any button can be turned into a macro or token action.\r\r* Cards are built from the live sheet, so numbers are never stale.\r* Buttons can also fire the sheet's own rolls.\r* Counters with - and + buttons for resources such as Hero Points and ammunition.\r* Game systems are described by data packs: Pathfinder Second Edition by Roll20 is included.\r* Menus and handouts in 24 languages.\r\rType `!actiondeck` for the menu.",
+  "authors": "MidNiteShadow7",
+  "roll20userid": "16506286",
+  "useroptions": [
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
+    }
+  ],
+  "dependencies": [],
+  "modifies": {
+    "ability.action": "write",
+    "attribute.current": "read,write",
+    "attribute.max": "read",
+    "character.controlledby": "read",
+    "character.name": "read",
+    "handout.inplayerjournals": "write",
+    "handout.notes": "write",
+    "macro.action": "write",
+    "state.ActionDeck": "read,write"
+  },
+  "conflicts": []
+}

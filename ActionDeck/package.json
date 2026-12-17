@@ -1,0 +1,21 @@
+{
+  "name": "actiondeck-roll20",
+  "version": "1.0.0",
+  "description": "Roll20 Mod that gives each character a journal handout of one-press action buttons, like a Stream Deck for a character sheet.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "set-version": "node scripts/bump-version.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "coverage": "node scripts/coverage.mjs",
+    "format": "prettier --write \"ActionDeck.js\" \"rollup.config.js\" \"src/**/*.js\" \"tests/**/*.mjs\" \"*.md\" \"scripts/**/*.mjs\"",
+    "sync-locales": "node scripts/sync-locales.mjs",
+    "regenerate-locales": "node scripts/sync-locales.mjs --regenerate"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "rollup": "^4.34.8"
+  }
+}
