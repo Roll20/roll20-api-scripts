@@ -26,8 +26,7 @@ export const LEGACY_ARG_SEPARATOR = '&&';
 
 export const HANDOUT_HELP_NAME = 'Hexploration - Help';
 // The deck's name is not translated, so it always matches the handout's name.
-export const DECK_TITLE = 'Command Deck';
-export const HANDOUT_DECK_NAME = `Hexploration - ${DECK_TITLE}`;
+export const HANDOUT_DECK_NAME = 'Hexploration - Command Deck';
 // Journal icon (the handouts' avatar): the plain Hexploration icon in Roll20's
 // file store. Roll20 keeps it as `.../max.webp?<number>`, so an icon is matched
 // on its image path. Only the webp files exist (thumb.png is a 404).
@@ -54,6 +53,30 @@ export const DEMO_GIF_URL =
 export const LAYER_TOKEN = 'objects';
 export const LAYER_GM = 'gmlayer';
 export const LAYER_FOREGROUND = 'foreground';
+export const LAYER_MAP = 'map';
+
+// Layers a hidden location token can be taken from and is put back on when found.
+export const ICON_RETURN_LAYERS = [LAYER_TOKEN, LAYER_MAP, LAYER_FOREGROUND];
+
+// Layers an explorer token reveals from. A house or ship token may sit on the map layer.
+export const EXPLORER_LAYERS = [LAYER_TOKEN, LAYER_MAP];
+
+// Roll20 object types for locations: tokens and map pins.
+export const OBJECT_GRAPHIC = 'graphic';
+export const OBJECT_PIN = 'pin';
+
+// A pin's visibleTo value for "everyone". An empty value shows it to the GM only.
+export const PIN_VISIBLE_ALL = 'all';
+
+// Place reticles: a ring with four ticks, drawn on the GM layer.
+export const RETICLE_COLOR = '#ff4d4d';
+export const RETICLE_FOUND_COLOR = '#9a9a9a';
+export const RETICLE_STROKE_WIDTH = 3;
+// Diameter as a fraction of the hex spacing, the ticks' inner end as a
+// fraction of the radius, and the number of points on the ring (a multiple of 4).
+export const RETICLE_SIZE = 0.8;
+export const RETICLE_INNER = 0.55;
+export const RETICLE_POINTS = 24;
 
 // Roll20 object types for drawn shapes. Jumpgate draws pathv2; Legacy draws path.
 export const PATH_TYPE_LEGACY = 'path';
@@ -91,6 +114,7 @@ export const DEFAULT_CONFIG = {
   announce: 'all',
   pingDiscoveries: false,
   hideCoveredTokens: true,
+  showReadyMessage: false,
 };
 
 // Player-visible token properties switched off while a token is under a
@@ -133,17 +157,22 @@ export const RESCAN_CENTRE_TOLERANCE = 0.2;
 // How close (in pixels) a text label must be to a hex centre to be adopted as its name.
 export const RESCAN_LABEL_TOLERANCE = 6;
 
-// Colour palette for chat cards and handouts.
-export const COLOR_HEADER_BG = '#1b2a1f';
-export const COLOR_HEADER_TEXT = '#e8dcb5';
-export const COLOR_CARD_BG_TOP = '#22352a';
-export const COLOR_CARD_BG_BOTTOM = '#14211a';
-export const COLOR_BORDER = '#3c5a45';
-export const COLOR_TEXT = '#e4e0d0';
-export const COLOR_MUTED = '#9aa89c';
+// Colour palette for chat cards and handouts: the house layout shared by
+// MidNiteShadow7's Mods, with Hexploration's own gold accent.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#d9a441';
 export const COLOR_BUTTON_BG = '#b5832a';
 export const COLOR_BUTTON_TEXT = '#ffffff';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+export const COLOR_SUCCESS = '#5fd38d';
+export const COLOR_FAILURE = '#ff7b7b';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';

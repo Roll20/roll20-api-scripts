@@ -127,10 +127,8 @@ for (const [name, grid] of Object.entries(GRIDS)) {
       }
     });
 
-    it('neighbour centres are equally spaced on regular grids', () => {
-      if (!name.startsWith('jumpgate')) {
-        return;
-      }
+    const irregular = !name.startsWith('jumpgate') && 'Legacy hex grids are not regular';
+    it('neighbour centres are equally spaced on regular grids', { skip: irregular }, () => {
       const centre = hexToPixel(grid, 3, 3);
       const dists = neighbours(grid, 3, 3).map(([r, c]) => {
         const [x, y] = hexToPixel(grid, r, c);
@@ -216,6 +214,53 @@ describe('calibrateGrid', () => {
     ]);
     assert.ok(near(cal.colStep, 80));
     assert.ok(near(cal.rowStep / cal.colStep, grid.rowStep / grid.colStep));
+  });
+
+  it('keeps the row and column of every hex, wherever the grid starts', () => {
+    for (const gridType of ['hex', 'hexr']) {
+      for (const [offsetX, offsetY] of [
+        [0, 0],
+        [36, 0],
+        [-50, 0],
+        [0, 90],
+        [0, -90],
+        [200, -200],
+      ]) {
+        const options = { gridType, jumpgate: true, offsetX, offsetY };
+        const grid = createGrid(options);
+        const [x, y] = hexToPixel(grid, 5, 5);
+        const calibration = calibrateGrid(grid, [[x + 4, y - 3]]);
+        const fixed = createGrid({ ...options, calibration });
+        assert.deepEqual(
+          pixelToHex(fixed, x + 4, y - 3),
+          [5, 5],
+          `${gridType} ${offsetX},${offsetY}`
+        );
+      }
+    }
+  });
+
+  it('measures Hex (H) spacing down a column', () => {
+    const grid = createGrid({ gridType: 'hexr', jumpgate: true });
+    const x = 100;
+    const cal = calibrateGrid(grid, [
+      [x, 100],
+      [x, 100 + grid.rowStep * 2 * 1.1],
+    ]);
+    assert.ok(Math.abs(cal.rowStep - grid.rowStep * 1.1) < 1e-6);
+    assert.ok(Math.abs(cal.colStep - grid.colStep * 1.1) < 1e-6);
+    assert.equal(
+      calibrateGrid(grid, [
+        [x, 100],
+        [x + grid.rowStep, 100 + grid.rowStep],
+      ]),
+      null,
+      'not in one column'
+    );
+  });
+
+  it('needs at least one token', () => {
+    assert.equal(calibrateGrid(createGrid({ gridType: 'hex', jumpgate: true }), []), null);
   });
 
   it('rejects tokens that are not in the same row', () => {

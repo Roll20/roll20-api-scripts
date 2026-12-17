@@ -1,8 +1,6 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_CARD_BG_TOP,
   COLOR_ERROR_BG,
@@ -15,9 +13,14 @@ import {
   COLOR_WARNING_BG,
   COLOR_WARNING_BORDER,
   COLOR_WARNING_TEXT,
+  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
+import { getConfig } from './state.js';
 import { escapeHtml, toChatColor } from './utils.js';
+
+export { button, buildButtonGrid, buildButtonRows } from './buttons.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -46,39 +49,59 @@ const CHAT_HEADER_STYLE = [
 
 const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
-const BUTTON_STYLE = [
-  `background:${COLOR_BUTTON_BG}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
-].join(';');
+// The Mod's icon at the left of every card header (house style).
+const CHAT_ICON_STYLE =
+  'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
 
-const BUTTON_SECONDARY_STYLE = [
-  'background:#2c4034',
+// A one-line message (a GM extras line, a player's confirmation, the ready
+// line): a small card with its own background and text colour, so it reads
+// the same in Roll20's light and dark themes.
+const LINE_STYLE = [
+  `border:1px solid ${COLOR_BORDER}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'border-radius:3px',
+  'padding:3px 6px',
+  'margin:2px 0',
+  `background:${COLOR_CARD_BG_BOTTOM}`,
   `color:${COLOR_TEXT}`,
-  'border:1px solid #4d6b56',
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  'font-size:0.92em',
 ].join(';');
 
+// Matches the section headings of the Help and Command Deck handouts.
 const SECTION_LABEL_STYLE = [
-  `color:${COLOR_MUTED}`,
-  'font-size:0.8em',
-  'text-transform:uppercase',
-  'letter-spacing:0.08em',
-  'margin-top:4px',
-  'margin-bottom:2px',
+  `background:${COLOR_HEADER_BG}`,
+  `color:${COLOR_ACCENT}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'padding:2px 8px',
+  'font-variant:small-caps',
+  'font-weight:bold',
+  'letter-spacing:0.05em',
+  'margin:8px 0 3px 0',
 ].join(';');
 
-const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+// A name inside a section, such as a character or a pool.
+const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
+
+// Small print under an item or at the foot of a card.
+const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+/**
+ * Finishes a message: gives its box the text direction of the language in
+ * use, and keeps the commands in it left to right. The direction goes last in
+ * the style, because it has to win over a card's own text-align.
+ *
+ * @param {string} style The box's CSS declarations.
+ * @param {string} html What is in the box (trusted HTML).
+ * @returns {string} HTML string.
+ */
+function buildBox(style, html) {
+  const lang = getConfig().language;
+  const direction = getDirectionStyle(lang);
+  const boxStyle = direction ? `${style};${direction}` : style;
+  return keepCodeLtr(`<div style="${boxStyle}">${html}</div>`, lang);
+}
 
 /**
  * Returns the whisper target for a player, falling back to all GMs.
@@ -112,6 +135,19 @@ export function whisper(playerId, title, content) {
 }
 
 /**
+ * Sends a one-line message whispered to a player (or every GM).
+ *
+ * @param {string|null} playerId Roll20 player ID.
+ * @param {string} html Trusted HTML.
+ * @returns {void}
+ */
+export function whisperLine(playerId, html) {
+  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
+    noarchive: true,
+  });
+}
+
+/**
  * Sends a styled card to everyone.
  *
  * @param {string} title Card header text.
@@ -138,7 +174,7 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = buildBox(style, escapeHtml(message));
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -162,7 +198,7 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = buildBox(style, `<strong>${escapeHtml(message)}</strong>${hintHtml}`);
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -174,35 +210,94 @@ export function whisperError(playerId, message, hint) {
  * @returns {string} HTML string.
  */
 export function buildCard(title, body) {
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
+  return buildBox(
+    CHAT_CARD_STYLE,
+    [
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+    ].join('')
+  );
+}
+
+/**
+ * Builds a one-line message: a small box with its own colours, for a line
+ * that does not need a whole card.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+ * @returns {string} HTML string.
+ */
+export function buildLine(html, extraStyle = '') {
+  const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+  return buildBox(style, html);
+}
+
+/**
+ * Builds a line of small print.
+ *
+ * @param {string} text Text (escaped).
+ * @returns {string} HTML string.
+ */
+export function buildNote(text) {
+  return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+}
+
+/**
+ * Builds one entry of a command list: the command in the accent colour, with
+ * what it does underneath.
+ *
+ * @param {string} command Command text (escaped).
+ * @param {string} description What it does (escaped).
+ * @returns {string} HTML string.
+ */
+export function buildCommandHelp(command, description) {
+  // The whole command reads left to right, with its <name>
+  const direction = isRtl(getConfig().language) ? ';direction:ltr;text-align:right' : '';
   return [
-    `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-    '</div>',
+    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word${direction}">${escapeHtml(command)}</div>`,
+    `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
   ].join('');
 }
 
 /**
- * Builds a primary action button.
+ * Builds a section label.
  *
- * @param {string} label Button label.
- * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @param {string} text Label text.
+ * @returns {string} HTML string.
  */
-export function buildButton(label, command) {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+export function buildSectionLabel(text) {
+  return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
 }
 
 /**
- * Builds a secondary action button.
+ * Builds a horizontal divider.
  *
- * @param {string} label Button label.
- * @param {string} command Chat command the button runs.
- * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
- * @returns {string} HTML anchor.
+ * @returns {string} HTML string.
  */
-export function buildSecondaryButton(label, command, prefixHtml = '') {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+export function buildDivider() {
+  return `<hr style="${DIVIDER_STYLE}">`;
+}
+
+/**
+ * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+ *
+ * @param {string} label Label text (escaped).
+ * @param {string} valueHtml Value HTML.
+ * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
+ * @returns {string} HTML string.
+ */
+export function buildRow(label, valueHtml, keepTogether = false) {
+  const labelWidth = keepTogether ? '' : 'width:50%;';
+  const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+  // The value sits at the far edge from its label
+  const valueAlign = isRtl(getConfig().language) ? 'left' : 'right';
+  return [
+    '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+    `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+    `<td style="text-align:${valueAlign};${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+    '</tr></table>',
+  ].join('');
 }
 
 /**
@@ -237,47 +332,11 @@ export function buildLocaleFlag(locale) {
 }
 
 /**
- * Builds a section label.
- *
- * @param {string} text Label text.
- * @returns {string} HTML string.
- */
-export function buildSectionLabel(text) {
-  return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-}
-
-/**
- * Builds a horizontal divider.
- *
- * @returns {string} HTML string.
- */
-export function buildDivider() {
-  return `<hr style="${DIVIDER_STYLE}">`;
-}
-
-/**
- * Builds a label/value row. The value may be trusted HTML (e.g. a button).
- *
- * @param {string} label Label text (escaped).
- * @param {string} valueHtml Value HTML.
- * @returns {string} HTML string.
- */
-export function buildRow(label, valueHtml) {
-  return [
-    '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-    '</tr></table>',
-  ].join('');
-}
-
-/**
- * Builds a small colour swatch with its value.
+ * Builds a small colour swatch, shown before a colour's value.
  *
  * @param {string} color CSS colour.
  * @returns {string} HTML string.
  */
 export function buildSwatch(color) {
-  const safe = escapeHtml(color);
-  return `<span style="display:inline-block;width:12px;height:12px;vertical-align:middle;border:1px solid #888;background:${escapeHtml(toChatColor(color))}"></span> <code>${safe}</code>`;
+  return `<span style="display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:4px;border:1px solid #888;background:${escapeHtml(toChatColor(color))}"></span>`;
 }

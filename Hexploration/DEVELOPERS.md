@@ -29,7 +29,9 @@
 | `reveal.js`    | Which tokens reveal, route and footprint calculation, line of sight, glimpse and announcements. |
 | `locations.js` | Named hexes, GM labels, hidden location tokens and pending locations.                           |
 | `cover.js`     | Hides player-visible names, bars and auras of tokens under covered hexes, and restores them.    |
-| `journals.js`  | Help and Command Deck handouts.                                                                 |
+| `journals.js`  | Help and Command Deck handouts, named in the GM's language.                                     |
+| `ready.js`     | The welcome card on first install and the optional ready card at each start.                    |
+| `buttons.js`   | Aligned buttons for cards and handouts: one size per table, long words shrunk to stay whole.    |
 | `chat.js`      | Chat cards, buttons, whispers and errors.                                                       |
 | `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                      |
 | `utils.js`     | Small helpers: HTML escaping, parsing, colour validation, engine detection, batching.           |
@@ -56,7 +58,7 @@
   },
   pendingLocations: { [tokenId]: pageId },
   coveredTokens: { [tokenId]: { pageId, saved: { showplayers_name, showplayers_bar1, … } } },
-  lastFill: null | { pageId, kind, time, created: [{ key, id }], restyled: [...], icons: [...], sources: [...] },
+  lastFill: null | { pageId, kind, time, created: [{ key, id }], restyled: [{ key, id, ... }], icons: [...], sources: [...] },
   notices: { useroptions: { /* last applied One-Click values */ } },
 }
 ```
@@ -83,6 +85,8 @@ The grid is a regular hex lattice scaled by `colStep` and `rowStep`, so conversi
 
 Legacy values are v1's measurements. Jumpgate values come from the Jumpgate client's hex grid: regular hexes 70 px across the flats (corner radius 70/√3), with the first hex's bounding box at the page's top-left corner. Jumpgate pages also have `grid_offset_x` / `grid_offset_y` (set by the map alignment tool); the x offset moves the grid right and the y offset moves it **up** (Jumpgate's engine y axis points up). Per-page calibration overrides all four values.
 
+Calibration leaves the origin where it falls instead of wrapping it into the first cell: hexes are stored by row and column, so a wrapped origin would renumber the whole page. When hexes do change cells, `rescanPage()` works out every new key first and then moves them together (`settleKeys()`), and translates the keys held by area links and found places. Undo finds a fill's hexes by path ID, so it needs no translation.
+
 All values are multiplied by the page's `snapping_increment` (1 when snapping is off).
 
 ## Paths in Jumpgate and Legacy
@@ -101,6 +105,7 @@ npm run build                  # bump patch version, then build
 npm run build -- 2.1.0         # set an explicit version, then build
 npm run build -- --no-bump     # rebuild without changing the version
 npm test                       # unit and end-to-end tests (build first)
+npm run coverage               # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 npm run format
 ```
 
@@ -114,12 +119,18 @@ npm run format
 
 - `tests/grid.test.mjs` and `tests/polygon.test.mjs` import the pure modules directly.
 - `tests/hexploration.test.mjs` loads the built bundle into `tests/roll20-stub.mjs`, a minimal Roll20 sandbox (objects, events, chat, timers), and drives real commands and token moves. It fails if the Mod logs an error.
+- `tests/trouble.test.mjs` covers what can go wrong: commands that cannot work, objects that have gone and Roll20 refusing to make things.
+- `tests/rtl.test.mjs` checks the cards and handouts in Hebrew, and that other languages get no text direction.
+- `tests/locales.test.mjs` checks every translation: no missing texts, the same placeholders as English, nothing left in English by mistake, the shared words for token, Command Deck, handout and GM, and no vowel points in Hebrew.
+- `tests/buttons.test.mjs` checks the button sizes; `tests/utils.test.mjs` the small helpers; `tests/coverage.test.mjs` the coverage gate.
+- `tests/tools.test.mjs` and `tests/coverage-report.test.mjs` run the scripts in `scripts/`, kept to a temporary folder by `tests/script-sandbox.mjs` and `tests/coverage-sandbox.mjs`. One of them checks that both copies of the built Mod are what `src/` builds.
 
 The stub does not reproduce Roll20 rendering, layer behaviour or permissions; use `TESTING.md` in a real game for those.
 
 ## Internationalisation (i18n)
 
 - `t(key, locale, vars)` returns a string with `{placeholder}` interpolation; `tRaw` returns arrays and objects (used for handout lists). Both fall back to en-US.
+- Hebrew is written from right to left. `chat.js` sends every message through `buildBox`, which adds the direction and calls `keepCodeLtr` so commands and colours keep their order; `t` puts invisible left-to-right marks round English placeholder values. A cell with its own `text-align` needs `isRtl`. Other languages come out unchanged.
 - Add new keys to `src/locales/locale/en-US.js` only, then run:
 
 ```bash
@@ -137,6 +148,8 @@ npm run regenerate-locales                             # re-translate everything
 - It uses Google Translate's free endpoint (no key needed), masks `{placeholders}`, `--options` and `&lt;…&gt;`, keeps English when a placeholder does not survive, and formats files with the Mod's Prettier settings.
 - Review the machine translations before a release.
 - `scripts/sync-locales.mjs` is the same file in every Mod in this repository; copy changes to the others.
+- Use the words in `mod-standardisation/shared-glossary.md` for token, Command Deck, handout and GM, the same in every Mod. `tests/locales.test.mjs` lists the words they replaced; add to its `SAME_AS_ENGLISH` table any text that is rightly the same as English.
+- The handouts are named `Hexploration - ` plus the `buttons.help` and `buttons.deck` texts. If you change either, add the old name to `FORMER_DECK_NAMES` (or a help equivalent) in `journals.js` so existing handouts are still found and renamed.
 - Keep `Hex (V)` and `Hex (H)` in English: they are Roll20's own grid names, and the translator turns "hex" into hexadecimal, witch or spell.
 
 ## Adding a New Command

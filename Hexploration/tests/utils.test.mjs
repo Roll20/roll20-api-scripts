@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { toChatColor, toPathV2Color } from '../src/utils.js';
+import { toChatColor, toPathV2Color, isValidColor } from '../src/utils.js';
 
 describe('toChatColor', () => {
   it('turns colours with alpha into rgba()', () => {
@@ -47,5 +47,40 @@ describe('toPathV2Color', () => {
     assert.equal(toPathV2Color('#222222'), '#222222');
     assert.equal(toPathV2Color('#22222280'), '#22222280');
     assert.equal(toPathV2Color('transparent'), 'transparent');
+  });
+});
+
+describe('isValidColor', () => {
+  it('accepts hex, rgb(), rgba() and colour names', () => {
+    for (const color of [
+      '#abc',
+      '#abcd',
+      '#aabbcc',
+      '#aabbccdd',
+      'rgb(1,2,3)',
+      'rgba( 1 , 2 , 3 , 0.5 )',
+      'rgb(10%,20%,30%)',
+      'transparent',
+      'black',
+    ]) {
+      assert.equal(isValidColor(color), true, color);
+    }
+  });
+
+  it('rejects malformed colours', () => {
+    for (const color of [
+      '',
+      '#ab',
+      '#abcde',
+      'rgb(1,2)',
+      'rgb(1,2,3,4,5)',
+      'rgb(1,,3)',
+      'rgb(a,b,c)',
+      'rgb((1,2,3))',
+      'url(x)',
+      'red;',
+    ]) {
+      assert.equal(isValidColor(color), false, color);
+    }
   });
 });

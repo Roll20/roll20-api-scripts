@@ -1,7 +1,7 @@
 // Revealing hexes: when tokens move, from GM commands, and through the public API.
 
 import { buildCard } from './chat.js';
-import { BATCH_SIZE, LAYER_TOKEN, SCRIPT_NAME } from './constants.js';
+import { BATCH_SIZE, EXPLORER_LAYERS, LAYER_TOKEN, SCRIPT_NAME } from './constants.js';
 import { getPageContext } from './context.js';
 import { handleCoveredChange, refreshPage, refreshToken } from './cover.js';
 import {
@@ -14,10 +14,17 @@ import {
   hexToPixel,
 } from './grid.js';
 import { removeHex } from './hexes.js';
-import { t } from './i18n.js';
-import { getDiscoveryName, getHexIcon } from './locations.js';
+import { needsLtr, t } from './i18n.js';
+import {
+  areaCentreKey,
+  getDiscoveryName,
+  getHexIcon,
+  isPin,
+  keepFoundPlace,
+  showIcon,
+} from './locations.js';
 import { getPathObject, pathColor } from './paths.js';
-import { getConfig, getHex, getPageHexes, getPageSettings } from './state.js';
+import { getConfig, getExplorers, getHex, getPageHexes, getPageSettings } from './state.js';
 import { escapeHtml, getTokenControllers, runInBatches, toText } from './utils.js';
 
 /**
@@ -28,7 +35,14 @@ import { escapeHtml, getTokenControllers, runInBatches, toText } from './utils.j
  * @returns {boolean} True when the token reveals.
  */
 export function tokenReveals(token, settings) {
-  if (!token || token.get('_subtype') !== 'token' || token.get('layer') !== LAYER_TOKEN) {
+  if (!token || token.get('_subtype') !== 'token') {
+    return false;
+  }
+  // An explorer (a house, wagon or ship token) reveals whatever it represents.
+  if (getExplorers()[token.get('_id')]) {
+    return EXPLORER_LAYERS.includes(token.get('layer'));
+  }
+  if (token.get('layer') !== LAYER_TOKEN) {
     return false;
   }
   switch (settings.revealBy) {
@@ -57,9 +71,10 @@ function announceDiscovery(ctx, hex, name, imgsrc, settings) {
     const img = imgsrc
       ? `<div style="text-align:center"><img src="${escapeHtml(imgsrc)}" style="max-height:48px;max-width:48px"></div>`
       : '';
+    const direction = needsLtr(name, lang) ? ';direction:ltr' : '';
     const html = buildCard(
       t('discovery.title', lang),
-      `${img}<div style="text-align:center;font-weight:bold;font-size:1.1em">${escapeHtml(name)}</div>`
+      `${img}<div style="text-align:center;font-weight:bold;font-size:1.1em${direction}">${escapeHtml(name)}</div>`
     );
     const prefix = settings.announce === 'gm' ? '/w gm ' : '';
     sendChat(SCRIPT_NAME, `${prefix}${html}`);
@@ -83,20 +98,31 @@ function announceDiscovery(ctx, hex, name, imgsrc, settings) {
  * @returns {boolean} True when a hex was revealed.
  */
 export function revealHex(ctx, key, settings, { distance = 0, announce = true } = {}) {
-  const hex = getHex(ctx.pageId, key);
-  if (!hex) {
+  const hit = getHex(ctx.pageId, key);
+  if (!hit) {
     return false;
   }
-  if (distance > 0 && Number.isInteger(hex.maxDistance) && distance > hex.maxDistance) {
+  if (distance > 0 && Number.isInteger(hit.maxDistance) && distance > hit.maxDistance) {
     return false;
   }
 
+  // A hex of an area location reveals the whole area, from its centre hex.
+  const centreKey = areaCentreKey(ctx.pageId, hit) || key;
+  const hex = getHex(ctx.pageId, centreKey);
   const name = getDiscoveryName(hex);
   const icon = getHexIcon(hex);
-  const imgsrc = icon ? toText(icon.get('imgsrc')) : '';
-  removeHex(ctx.pageId, key, false);
+  const imgsrc = icon && !isPin(icon) ? toText(icon.get('imgsrc')) : '';
+  for (const memberKey of hex.area || []) {
+    const member = getHex(ctx.pageId, memberKey);
+    if (member?.areaKey === centreKey) {
+      keepFoundPlace(ctx.pageId, memberKey, member);
+      removeHex(ctx.pageId, memberKey, false);
+    }
+  }
+  keepFoundPlace(ctx.pageId, centreKey, hex);
+  removeHex(ctx.pageId, centreKey, false);
   if (icon) {
-    icon.set({ layer: LAYER_TOKEN, showname: true });
+    showIcon(hex, icon, true);
   }
   if (announce) {
     announceDiscovery(ctx, hex, name, imgsrc, settings);
@@ -229,6 +255,30 @@ function travelledCells(ctx, token, prev, followPath) {
 }
 
 /**
+ * Reveals (or glimpses) a covered cell seen from an origin cell, when line of
+ * sight allows.
+ *
+ * @param {object} ctx Page context.
+ * @param {number[]} origin [row, col] the token is in.
+ * @param {number[]} cell [row, col] to look at.
+ * @param {object} settings Effective page settings.
+ * @returns {boolean} True when the hex changed.
+ */
+function seeCell(ctx, origin, cell, settings) {
+  const key = hexKey(cell[0], cell[1]);
+  if (!getHex(ctx.pageId, key)) {
+    return false;
+  }
+  if (settings.lineOfSight && isBlocked(ctx, origin, cell)) {
+    return false;
+  }
+  const distance = hexDistance(ctx.grid, origin, cell);
+  return settings.revealMode === 'glimpse'
+    ? glimpseHex(ctx, key, distance)
+    : revealHex(ctx, key, settings, { distance });
+}
+
+/**
  * Reveals around a list of origin cells using the page's settings.
  *
  * @param {object} ctx Page context.
@@ -243,19 +293,7 @@ function revealFromCells(ctx, origins, settings) {
       changed++;
     }
     for (const cell of hexesWithin(ctx.grid, origin[0], origin[1], settings.revealDistance)) {
-      const key = hexKey(cell[0], cell[1]);
-      if (!getHex(ctx.pageId, key)) {
-        continue;
-      }
-      if (settings.lineOfSight && isBlocked(ctx, origin, cell)) {
-        continue;
-      }
-      const distance = hexDistance(ctx.grid, origin, cell);
-      const done =
-        settings.revealMode === 'glimpse'
-          ? glimpseHex(ctx, key, distance)
-          : revealHex(ctx, key, settings, { distance });
-      if (done) {
+      if (seeCell(ctx, origin, cell, settings)) {
         changed++;
       }
     }

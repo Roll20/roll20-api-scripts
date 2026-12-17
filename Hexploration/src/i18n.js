@@ -27,7 +27,7 @@ export function normalizeLocale(lang) {
   if (VALID_LOCALES.has(s)) {
     return s;
   }
-  if (LOCALE_ALIASES[s]) {
+  if (Object.hasOwn(LOCALE_ALIASES, s)) {
     return LOCALE_ALIASES[s];
   }
   const normalized = s.toLowerCase();
@@ -85,15 +85,92 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+/**
+ * Says whether text has to be kept left to right in a locale: a colour, a
+ * name in English or a number in a right-to-left language, which would
+ * otherwise have its "#" or "!" moved to the other end.
+ *
+ * @param {string} text Plain text.
+ * @param {string} locale Locale code.
+ * @returns {boolean} True when the text has no right-to-left letters.
+ */
+export function needsLtr(text, locale) {
+  return isRtl(locale) && !/[\u0590-\u08ff]/.test(text);
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// A chat command with the plain words after it, or a colour such as rgba(0,0,0,0.8).
+const CODE_IN_TEXT = /![a-z]\w*(?: [a-z]\w*)*|rgba\([^)]*\)/gi;
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Keeps the chat commands and colours shown in a message or handout left to
+ * right, so a right-to-left language does not move a command's "!" to its far
+ * end. Other languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  const spans = (text) =>
+    text.replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`);
+  // Only text is searched: a tag holds the commands of links
+  const [start, ...rest] = html.split('<');
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>') + 1;
+    return `<${part.slice(0, end)}${spans(part.slice(end))}`;
+  });
+  return spans(start) + parts.join('');
+}
+
+/**
+ * Returns a placeholder's value ready to put in a sentence. In a
+ * right-to-left language, English text goes between invisible left-to-right
+ * marks, which keep its punctuation in place.
+ *
+ * @param {*} value Value.
+ * @param {string} locale Locale code.
+ * @returns {string} Text.
+ */
+function placeholderText(value, locale) {
+  const text = String(value);
+  const mark = /[a-z]/i.test(text) && needsLtr(text, locale) ? String.fromCodePoint(0x200e) : '';
+  return mark + text + mark;
 }
 
 /**
@@ -119,5 +196,7 @@ export function t(key, locale, vars = {}) {
     return key;
   }
 
-  return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  return value.replaceAll(/\{(\w+)\}/g, (_, k) =>
+    k in vars ? placeholderText(vars[k], lang) : `{${k}}`
+  );
 }

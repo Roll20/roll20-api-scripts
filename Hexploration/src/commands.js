@@ -1,13 +1,17 @@
 import {
-  buildButton,
+  button,
+  buildButtonGrid,
+  buildButtonRows,
   buildDivider,
+  buildNote,
   buildLocaleFlag,
   buildRow,
-  buildSecondaryButton,
   buildSectionLabel,
   buildSwatch,
+  buildCommandHelp,
   whisper,
   whisperError,
+  whisperLine,
   whisperWarning,
 } from './chat.js';
 import {
@@ -15,8 +19,6 @@ import {
   API_PLAYER_ID,
   COMMAND,
   DEFAULT_CONFIG,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
   HEX_LAYER_OPTIONS,
   LAYER_TOKEN,
   LEGACY_ARG_SEPARATOR,
@@ -42,13 +44,22 @@ import {
   undoLastFill,
 } from './hexes.js';
 import { LOCALE_DEFINITIONS, LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
-import { installHandouts } from './journals.js';
-import { markLocations, setHexName, unmarkLocations } from './locations.js';
+import { handoutName, installHandouts } from './journals.js';
+import {
+  cellOf,
+  markLocations,
+  removeFoundPlaces,
+  setHexName,
+  setHexPlace,
+  unmarkLocations,
+} from './locations.js';
 import { getHexLayer, isPathObject } from './paths.js';
 import { revealAroundToken, revealHex, revealPage } from './reveal.js';
 import {
   clearPageSettings,
   getConfig,
+  getExplorers,
+  getFoundPlaces,
   getHex,
   getHexByPathId,
   getLastFill,
@@ -58,6 +69,7 @@ import {
   getPageSettings,
   getPendingLocations,
   setConfigValue,
+  setExplorer,
   setPageSetting,
 } from './state.js';
 import { escapeHtml, getPlayerPageId, isJumpgate, toText } from './utils.js';
@@ -80,6 +92,7 @@ const SETTING_ROWS = [
   { key: 'pingDiscoveries', options: ['on', 'off'] },
   { key: 'hideCoveredTokens', options: ['on', 'off'] },
   { key: 'language' },
+  { key: 'showReadyMessage', options: ['on', 'off'] },
 ];
 
 /**
@@ -124,7 +137,7 @@ function fail(playerId, key, vars) {
  * @returns {void}
  */
 function done(playerId, key, vars) {
-  whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(tr(`messages.${key}`, vars))}</div>`);
+  whisperLine(playerId, escapeHtml(tr(`messages.${key}`, vars)));
 }
 
 /**
@@ -174,13 +187,13 @@ function settingQuery(row, current) {
 // ---------------------------------------------------------------------------
 
 /**
- * Sorts the selection into drawn shapes, hexes and tokens.
+ * Sorts the selection into drawn shapes, hexes, tokens and map pins.
  *
  * @param {object} msg Chat message.
- * @returns {{paths: object[], hexes: object[], tokens: object[], pageId: string|null}} Selection.
+ * @returns {{paths: object[], hexes: object[], tokens: object[], pins: object[], pageId: string|null}} Selection.
  */
 function readSelection(msg) {
-  const selection = { paths: [], hexes: [], tokens: [], pageId: null };
+  const selection = { paths: [], hexes: [], tokens: [], pins: [], pageId: null };
   for (const sel of msg.selected || []) {
     const obj = getObj(sel._type, sel._id);
     if (!obj) {
@@ -196,6 +209,8 @@ function readSelection(msg) {
       }
     } else if (sel._type === 'graphic' && obj.get('_subtype') === 'token') {
       selection.tokens.push(obj);
+    } else if (sel._type === 'pin') {
+      selection.pins.push(obj);
     }
   }
   return selection;
@@ -260,11 +275,11 @@ function reportFill(playerId, summary) {
  * @param {object} msg Chat message.
  * @param {object} ctx Page context.
  * @param {number[][]} allCells Cells to cover (duplicates are ignored).
- * @param {object[]} sources Saved source polygons.
+ * @param {object[]} paths Drawn shapes the fill uses up.
  * @param {string} kind Fill kind.
  * @returns {void}
  */
-function startFill(msg, ctx, allCells, sources, kind) {
+function startFill(msg, ctx, allCells, paths, kind) {
   const seen = new Set();
   const cells = allCells.filter(([r, c]) => {
     const key = hexKey(r, c);
@@ -275,7 +290,7 @@ function startFill(msg, ctx, allCells, sources, kind) {
     return;
   }
   const result = fillCells(ctx, cells, {
-    sources,
+    paths,
     kind,
     onDone: (summary) => {
       refreshPage(ctx.pageId);
@@ -312,12 +327,7 @@ function commandFill(msg, inverse) {
   const cells = inverse
     ? cellsOutsidePaths(ctx, selection.paths)
     : cellsInPaths(ctx, selection.paths);
-  if (cells.length === 0) {
-    fail(msg.playerid, 'emptyArea');
-    return;
-  }
-  const sources = consumeSourcePaths(selection.paths);
-  startFill(msg, ctx, cells, sources, inverse ? 'fillInverse' : 'fill');
+  startFill(msg, ctx, cells, selection.paths, inverse ? 'fillInverse' : 'fill');
 }
 
 /**
@@ -337,8 +347,7 @@ function commandConceal(msg) {
     return;
   }
   const cells = [...cellsInPaths(ctx, selection.paths), ...cellsUnderTokens(ctx, selection.tokens)];
-  const sources = consumeSourcePaths(selection.paths);
-  startFill(msg, ctx, cells, sources, 'conceal');
+  startFill(msg, ctx, cells, selection.paths, 'conceal');
 }
 
 /**
@@ -423,9 +432,10 @@ function commandReset(msg, args) {
   }
   const count = getPageHexes(ctx.pageId).length;
   if (args[1] !== 'confirm') {
+    const confirmCommand = `${COMMAND} reset page confirm`;
     whisper(msg.playerid, tr('titles.confirm'), [
       `<div>${escapeHtml(tr('messages.confirmReset', { count, page: ctx.page.get('name') }))}</div>`,
-      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), `${COMMAND} reset page confirm`)}</div>`,
+      buildButtonGrid([button(tr('buttons.confirmReset'), confirmCommand, { primary: true })], 1),
     ]);
     return;
   }
@@ -465,12 +475,9 @@ function commandName(msg, rawName) {
   if (!ctx) {
     return;
   }
-  const keys = new Set(selection.hexes.map((h) => h.key));
-  for (const token of selection.tokens) {
-    const [r, c] = cellsUnderTokens(ctx, [token])[0];
-    keys.add(hexKey(r, c));
-  }
-  const hexes = [...keys].map((key) => getHex(ctx.pageId, key)).filter(Boolean);
+  const hexes = [...selectedCellKeys(ctx, selection)]
+    .map((key) => getHex(ctx.pageId, key))
+    .filter(Boolean);
   if (hexes.length === 0) {
     fail(msg.playerid, 'noHexes');
     return;
@@ -485,6 +492,88 @@ function commandName(msg, rawName) {
 }
 
 /**
+ * Returns the cells of the selected hexes, and the cells under the centres of
+ * the selected tokens and pins.
+ *
+ * @param {object} ctx Page context.
+ * @param {object} selection Selection from readSelection.
+ * @returns {Set<string>} "row,col" keys.
+ */
+function selectedCellKeys(ctx, selection) {
+  const keys = new Set(selection.hexes.filter((h) => h.pageId === ctx.pageId).map((h) => h.key));
+  for (const obj of [...selection.tokens, ...selection.pins]) {
+    const [r, c] = cellOf(ctx, obj);
+    keys.add(hexKey(r, c));
+  }
+  return keys;
+}
+
+/**
+ * `place <name>`: make the selected hexes (or the hexes under the selected
+ * tokens and pins) hidden places, with a reticle on the GM layer. An empty
+ * name removes the places, and any found place in those cells.
+ *
+ * @param {object} msg Chat message.
+ * @param {string} rawName Place name.
+ * @returns {void}
+ */
+function commandPlace(msg, rawName) {
+  const selection = readSelection(msg);
+  const ctx = pageContextFor(msg, selection);
+  if (!ctx) {
+    return;
+  }
+  const keys = [...selectedCellKeys(ctx, selection)];
+  const name = toText(rawName);
+  if (!name) {
+    const hexes = keys.map((key) => getHex(ctx.pageId, key)).filter((hex) => hex?.reticleId);
+    for (const hex of hexes) {
+      setHexName(ctx, hex, '');
+    }
+    const found = removeFoundPlaces(ctx.pageId, keys);
+    done(msg.playerid, 'placesRemoved', { count: hexes.length + found });
+    return;
+  }
+  const hexes = keys.map((key) => getHex(ctx.pageId, key)).filter(Boolean);
+  if (hexes.length === 0) {
+    fail(msg.playerid, 'noHexes');
+    return;
+  }
+  for (const hex of hexes) {
+    setHexPlace(ctx, hex, name);
+  }
+  done(msg.playerid, 'placed', { count: hexes.length, name });
+}
+
+/**
+ * `explorer [off]`: let the selected tokens reveal hexes whatever they
+ * represent (a house, wagon or ship token), or stop them.
+ *
+ * @param {object} msg Chat message.
+ * @param {string[]} args Arguments.
+ * @returns {void}
+ */
+function commandExplorer(msg, args) {
+  const selection = readSelection(msg);
+  if (selection.tokens.length === 0) {
+    fail(msg.playerid, 'noTokens');
+    return;
+  }
+  const off = ['off', 'remove', 'clear'].includes(String(args[0] || '').toLowerCase());
+  for (const token of selection.tokens) {
+    setExplorer(token.get('_id'), off ? null : token.get('_pageid'));
+  }
+  const count = selection.tokens.length;
+  if (off) {
+    done(msg.playerid, 'explorersCleared', { count });
+    return;
+  }
+  const revealed = selection.tokens.reduce((sum, token) => sum + revealAroundToken(token, null), 0);
+  refreshPage(selection.pageId);
+  done(msg.playerid, 'explorersSet', { count, revealed });
+}
+
+/**
  * `mark` / `unmark`: turn the selected tokens into hidden locations, or back.
  *
  * @param {object} msg Chat message.
@@ -493,8 +582,9 @@ function commandName(msg, rawName) {
  */
 function commandMark(msg, mark) {
   const selection = readSelection(msg);
-  if (selection.tokens.length === 0) {
-    fail(msg.playerid, 'noTokens');
+  const objects = [...selection.tokens, ...selection.pins];
+  if (objects.length === 0) {
+    fail(msg.playerid, 'noLocations');
     return;
   }
   const ctx = pageContextFor(msg, selection);
@@ -502,9 +592,9 @@ function commandMark(msg, mark) {
     return;
   }
   if (mark) {
-    done(msg.playerid, 'marked', markLocations(ctx, selection.tokens));
+    done(msg.playerid, 'marked', markLocations(ctx, objects));
   } else {
-    done(msg.playerid, 'unmarked', { count: unmarkLocations(ctx, selection.tokens) });
+    done(msg.playerid, 'unmarked', { count: unmarkLocations(ctx, objects) });
   }
 }
 
@@ -521,7 +611,7 @@ function commandSet(msg, args) {
     showSettings(msg.playerid);
     return;
   }
-  if (!(key in DEFAULT_CONFIG)) {
+  if (!Object.hasOwn(DEFAULT_CONFIG, key)) {
     fail(msg.playerid, 'unknownSetting', { key });
     return;
   }
@@ -647,7 +737,10 @@ function commandCalibrate(msg, args) {
  */
 function commandJournal(msg) {
   installHandouts();
-  done(msg.playerid, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
+  done(msg.playerid, 'journalRebuilt', {
+    help: handoutName('help'),
+    deck: handoutName('deck'),
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -661,20 +754,59 @@ function commandJournal(msg) {
  * @returns {void}
  */
 export function showMainMenu(playerId) {
-  const b = (key, cmd) => buildButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
-  const s = (key, cmd) => buildSecondaryButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
+  const b = (key, cmd) => button(tr(`buttons.${key}`), `${COMMAND} ${cmd}`, { primary: true });
+  const s = (key, cmd) => button(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
+  const namePrompt = `name ?{${tr('prompts.name')}}`;
+  const placePrompt = `place ?{${tr('prompts.place')}}`;
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
     buildSectionLabel(tr('menu.draw')),
-    `<div>${b('fill', 'fill')}${b('fillInverse', 'fill inverse')}${s('undo', 'undo')}</div>`,
+    buildButtonGrid([b('fill', 'fill'), b('fillInverse', 'fill inverse'), s('undo', 'undo')], 3),
     buildSectionLabel(tr('menu.reveal')),
-    `<div>${b('reveal', 'reveal')}${b('conceal', 'conceal')}${b('explore', 'explore')}</div>`,
-    `<div>${s('revealPage', 'reveal page')}${s('resetPage', 'reset page')}</div>`,
+    buildButtonGrid(
+      [
+        b('reveal', 'reveal'),
+        b('conceal', 'conceal'),
+        b('explore', 'explore'),
+        s('revealPage', 'reveal page'),
+        s('resetPage', 'reset page'),
+      ],
+      3
+    ),
     buildSectionLabel(tr('menu.locations')),
-    `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', `name ?{${tr('prompts.name')}}`)}</div>`,
+    buildButtonGrid(
+      [
+        b('mark', 'mark'),
+        s('unmark', 'unmark'),
+        b('name', namePrompt),
+        b('place', placePrompt),
+        b('explorer', 'explorer'),
+        s('explorerOff', 'explorer off'),
+      ],
+      3
+    ),
     buildSectionLabel(tr('menu.tools')),
-    `<div>${s('settings', 'set')}${s('pageSettings', 'page')}${s('status', 'status')}</div>`,
-    `<div>${s('rescan', 'rescan')}${s('calibrate', 'calibrate')}${s('help', 'help')}</div>`,
+    buildButtonGrid(
+      [
+        s('settings', 'set'),
+        s('pageSettings', 'page'),
+        s('status', 'status'),
+        s('rescan', 'rescan'),
+        s('calibrate', 'calibrate'),
+        s('help', 'help'),
+      ],
+      3
+    ),
   ]);
+}
+
+/**
+ * Returns the name of the layer new hexes are drawn on.
+ *
+ * @returns {string} Translated layer name.
+ */
+function layerInUse() {
+  const layer = getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground';
+  return tr(`values.hexLayer.${layer}`);
 }
 
 /**
@@ -691,18 +823,19 @@ function showSettings(playerId) {
       row.key === 'language'
         ? buildLocaleFlag(LOCALE_DEFINITIONS.find(({ code }) => code === value))
         : '';
-    const shown = row.color ? buildSwatch(value) : flag + escapeHtml(formatValue(row.key, value));
-    const button = buildSecondaryButton(
-      tr('buttons.change'),
-      `${COMMAND} set ${row.key} ${settingQuery(row, value)}`
+    // The value is the button: it shows the setting and asks for a new one.
+    const change = button(
+      row.color ? String(value) : formatValue(row.key, value),
+      `${COMMAND} set ${row.key} ${settingQuery(row, value)}`,
+      { prefixHtml: row.color ? buildSwatch(value) : flag }
     );
-    return buildRow(tr(`settings.${row.key}.label`), `${shown} ${button}`);
+    return { label: tr(`settings.${row.key}.label`), buttons: [change] };
   });
   whisper(playerId, tr('titles.settings'), [
-    ...rows,
+    buildButtonRows(rows),
     buildDivider(),
-    `<div style="font-size:0.85em">${escapeHtml(tr('menu.layerInUse', { layer: tr(`values.hexLayer.${getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground'}`) }))}</div>`,
-    `<div>${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+    buildNote(tr('menu.layerInUse', { layer: layerInUse() })),
+    buildButtonGrid([button(tr('buttons.menu'), COMMAND)], 1),
   ]);
 }
 
@@ -714,13 +847,11 @@ function showSettings(playerId) {
  */
 function showLanguages(playerId) {
   const buttons = LOCALE_DEFINITIONS.map((locale) =>
-    buildSecondaryButton(
-      LOCALE_LABELS[locale.code],
-      `${COMMAND} set language ${locale.code}`,
-      buildLocaleFlag(locale)
-    )
+    button(LOCALE_LABELS[locale.code], `${COMMAND} set language ${locale.code}`, {
+      prefixHtml: buildLocaleFlag(locale),
+    })
   );
-  whisper(playerId, tr('titles.languages'), `<div>${buttons.join('')}</div>`);
+  whisper(playerId, tr('titles.languages'), buildButtonGrid(buttons, 2));
 }
 
 /**
@@ -736,19 +867,20 @@ function showPageSettings(playerId, ctx) {
   const rows = PAGE_SETTING_KEYS.map((key) => {
     const row = SETTING_ROWS.find((r) => r.key === key);
     const marker = key in overrides ? ' ★' : '';
-    const button = buildSecondaryButton(
-      tr('buttons.change'),
+    const change = button(
+      formatValue(key, effective[key]),
       `${COMMAND} page set ${key} ${settingQuery(row, effective[key])}`
     );
-    return buildRow(
-      `${tr(`settings.${key}.label`)}${marker}`,
-      `${escapeHtml(formatValue(key, effective[key]))} ${button}`
-    );
+    return { label: tr(`settings.${key}.label`) + marker, buttons: [change] };
   });
+  const clearCommand = `${COMMAND} page clear`;
   whisper(playerId, tr('titles.pageSettings', { page: ctx.page.get('name') }), [
-    `<div style="font-size:0.85em">${escapeHtml(tr('menu.pageSettingsHelp'))}</div>`,
-    ...rows,
-    `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), `${COMMAND} page clear`)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+    buildNote(tr('menu.pageSettingsHelp')),
+    buildButtonRows(rows),
+    buildButtonGrid(
+      [button(tr('buttons.clearOverrides'), clearCommand), button(tr('buttons.menu'), COMMAND)],
+      2
+    ),
   ]);
 }
 
@@ -770,10 +902,14 @@ function showStatus(msg) {
   whisper(msg.playerid, tr('titles.status', { page: ctx.page.get('name') }), [
     row('engine', isJumpgate() ? 'Jumpgate' : 'Legacy'),
     row('grid', tr(`values.orientation.${ctx.grid.orientation}`)),
-    row('layer', tr(`values.hexLayer.${getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground'}`)),
+    row('layer', layerInUse()),
     row('hexes', hexes.length),
     row('named', hexes.filter((h) => h.name).length),
     row('icons', hexes.filter((h) => h.iconId).length),
+    row('areas', hexes.filter((h) => h.area).length),
+    row('places', hexes.filter((h) => h.reticleId).length),
+    row('foundPlaces', Object.keys(getFoundPlaces(ctx.pageId)).length),
+    row('explorers', Object.values(getExplorers()).filter((p) => p === ctx.pageId).length),
     row('glimpsed', hexes.filter((h) => h.glimpsed).length),
     row('pending', getPendingLocations(ctx.pageId).length),
     row('calibrated', tr(data?.calibration ? 'values.on' : 'values.off')),
@@ -802,6 +938,9 @@ function showHelp(playerId) {
     ['name <text>', 'name'],
     ['mark', 'mark'],
     ['unmark', 'unmark'],
+    ['place <name>', 'place'],
+    ['explorer', 'explorer'],
+    ['explorer off', 'explorerOff'],
     ['set <setting> <value>', 'set'],
     ['page set <setting> <value>', 'pageSet'],
     ['page clear', 'pageClear'],
@@ -813,15 +952,12 @@ function showHelp(playerId) {
     ['help', 'help'],
   ];
   const html = lines
-    .map(
-      ([cmd, key]) =>
-        `<div style="margin:2px 0"><code>${escapeHtml(`${COMMAND} ${cmd}`.trim())}</code><br><span style="font-size:0.85em">${escapeHtml(tr(`help.${key}`))}</span></div>`
-    )
+    .map(([cmd, key]) => buildCommandHelp(`${COMMAND} ${cmd}`.trim(), tr(`help.${key}`)))
     .join('');
   whisper(playerId, tr('titles.help'), [
     html,
     buildDivider(),
-    `<div style="font-size:0.85em">${escapeHtml(tr('help.handout', { name: HANDOUT_HELP_NAME }))}</div>`,
+    buildNote(tr('help.handout', { name: handoutName('help') })),
   ]);
 }
 
@@ -874,6 +1010,12 @@ function routeCommand(msg, sub, args, rest) {
       return;
     case 'unmark':
       commandMark(msg, false);
+      return;
+    case 'place':
+      commandPlace(msg, rest);
+      return;
+    case 'explorer':
+      commandExplorer(msg, args);
       return;
     case 'set':
     case 'config':

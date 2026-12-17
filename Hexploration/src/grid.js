@@ -511,19 +511,12 @@ export function calibrateGrid(grid, points) {
   const [px, py] = points[0];
   const [row, col] = pixelToHex(scaled, px, py);
   const [cx, cy] = hexToPixel(scaled, row, col);
-  const calibration = {
+  // Leave the origin where it falls, even off the page. Wrapping it into the
+  // first cell would give every hex on the page a new row and column.
+  return {
     colStep,
     rowStep,
     originX: grid.originX + (px - cx),
     originY: grid.originY + (py - cy),
   };
-
-  // Keep the origin inside the first cell so offsets stay small and stable.
-  // Shifting by two rows/columns preserves the odd/even offset pattern.
-  const vertical = grid.orientation === ORIENTATION_VERTICAL;
-  const wrapX = vertical ? colStep : colStep * 2;
-  const wrapY = vertical ? rowStep * 2 : rowStep;
-  calibration.originX = ((calibration.originX % wrapX) + wrapX) % wrapX;
-  calibration.originY = ((calibration.originY % wrapY) + wrapY) % wrapY;
-  return calibration;
 }

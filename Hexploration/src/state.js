@@ -2,9 +2,12 @@ import {
   ANNOUNCE_OPTIONS,
   DEFAULT_CONFIG,
   HEX_LAYER_OPTIONS,
+  ICON_RETURN_LAYERS,
   MAX_REVEAL_DISTANCE,
   MAX_STROKE_WIDTH,
+  OBJECT_PIN,
   PAGE_SETTING_KEYS,
+  PATH_TYPES,
   REVEAL_BY_OPTIONS,
   REVEAL_MODE_OPTIONS,
   SCHEMA_VERSION,
@@ -19,6 +22,82 @@ import { clamp, isRecord, isValidColor, parseBoolean, parseStrictInt, toText } f
 // Config validation (pure)
 // ---------------------------------------------------------------------------
 
+const invalid = () => ({ valid: false });
+const valid = (value) => ({ valid: true, value });
+
+/**
+ * Returns a validator that accepts one of a list of options.
+ *
+ * @param {string[]} options Allowed values.
+ * @returns {(raw: *) => {valid: boolean, value?: *}} Validator.
+ */
+function optionValidator(options) {
+  return (raw) => (options.includes(raw) ? valid(raw) : invalid());
+}
+
+/**
+ * Returns a validator for a whole number from 0 to `max` (larger numbers are capped).
+ *
+ * @param {number} max Largest value.
+ * @returns {(raw: *) => {valid: boolean, value?: *}} Validator.
+ */
+function countValidator(max) {
+  return (raw) => {
+    const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
+    return n === null || !Number.isFinite(n) || n < 0 ? invalid() : valid(clamp(n, 0, max));
+  };
+}
+
+/**
+ * Validates a colour.
+ *
+ * @param {*} raw Raw value.
+ * @returns {{valid: boolean, value?: string}} Result.
+ */
+function validateColor(raw) {
+  return isValidColor(raw) ? valid(toText(raw)) : invalid();
+}
+
+/**
+ * Validates an on/off value.
+ *
+ * @param {*} raw Raw value.
+ * @returns {{valid: boolean, value?: boolean}} Result.
+ */
+function validateBoolean(raw) {
+  const b = parseBoolean(raw);
+  return b === null ? invalid() : valid(b);
+}
+
+const validateRevealCount = countValidator(MAX_REVEAL_DISTANCE);
+
+// How each setting's value is checked and normalised.
+const CONFIG_VALIDATORS = {
+  language: (raw) => {
+    const lang = normalizeLocale(raw);
+    return lang ? valid(lang) : invalid();
+  },
+  hexLayer: optionValidator(HEX_LAYER_OPTIONS),
+  revealBy: optionValidator(REVEAL_BY_OPTIONS),
+  revealMode: optionValidator(REVEAL_MODE_OPTIONS),
+  announce: optionValidator(ANNOUNCE_OPTIONS),
+  fillColor: validateColor,
+  strokeColor: validateColor,
+  labelColor: validateColor,
+  glimpseColor: validateColor,
+  strokeWidth: countValidator(MAX_STROKE_WIDTH),
+  revealDistance: validateRevealCount,
+  maxDistance: (raw) =>
+    raw === null || raw === undefined || ['', '-', 'none', 'off'].includes(toText(raw))
+      ? valid(null)
+      : validateRevealCount(raw),
+  lineOfSight: validateBoolean,
+  revealPath: validateBoolean,
+  pingDiscoveries: validateBoolean,
+  hideCoveredTokens: validateBoolean,
+  showReadyMessage: validateBoolean,
+};
+
 /**
  * Validates one configuration value.
  *
@@ -27,56 +106,7 @@ import { clamp, isRecord, isValidColor, parseBoolean, parseStrictInt, toText } f
  * @returns {{valid: boolean, value?: *}} Result; `value` is the normalised value when valid.
  */
 export function validateConfigValue(key, raw) {
-  const ok = (value) => ({ valid: true, value });
-  const bad = { valid: false };
-
-  switch (key) {
-    case 'language': {
-      const lang = normalizeLocale(raw);
-      return lang ? ok(lang) : bad;
-    }
-    case 'hexLayer':
-      return HEX_LAYER_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'revealBy':
-      return REVEAL_BY_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'revealMode':
-      return REVEAL_MODE_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'announce':
-      return ANNOUNCE_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'fillColor':
-    case 'strokeColor':
-    case 'labelColor':
-    case 'glimpseColor':
-      return isValidColor(raw) ? ok(toText(raw)) : bad;
-    case 'strokeWidth': {
-      const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-      return n === null || !Number.isFinite(n) || n < 0 ? bad : ok(clamp(n, 0, MAX_STROKE_WIDTH));
-    }
-    case 'revealDistance': {
-      const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-      return n === null || !Number.isFinite(n) || n < 0
-        ? bad
-        : ok(clamp(n, 0, MAX_REVEAL_DISTANCE));
-    }
-    case 'maxDistance': {
-      if (raw === null || raw === undefined || ['', '-', 'none', 'off'].includes(toText(raw))) {
-        return ok(null);
-      }
-      const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-      return n === null || !Number.isFinite(n) || n < 0
-        ? bad
-        : ok(clamp(n, 0, MAX_REVEAL_DISTANCE));
-    }
-    case 'lineOfSight':
-    case 'revealPath':
-    case 'pingDiscoveries':
-    case 'hideCoveredTokens': {
-      const b = parseBoolean(raw);
-      return b === null ? bad : ok(b);
-    }
-    default:
-      return bad;
-  }
+  return Object.hasOwn(CONFIG_VALIDATORS, key) ? CONFIG_VALIDATORS[key](raw) : invalid();
 }
 
 /**
@@ -136,8 +166,76 @@ export function createDefaultState() {
     pendingLocations: {},
     lastFill: null,
     coveredTokens: {},
+    explorers: {},
     notices: {},
   };
+}
+
+/**
+ * Returns a stored hex's icon fields that are valid.
+ *
+ * @param {object} raw Stored hex record.
+ * @returns {object} iconId, and iconType, iconLayer or iconVisibleTo when set.
+ */
+function normaliseIcon(raw) {
+  if (!toText(raw.iconId)) {
+    return {};
+  }
+  const icon = { iconId: toText(raw.iconId) };
+  if (raw.iconType === OBJECT_PIN) {
+    icon.iconType = OBJECT_PIN;
+    if (toText(raw.iconVisibleTo)) {
+      icon.iconVisibleTo = toText(raw.iconVisibleTo);
+    }
+  } else if (ICON_RETURN_LAYERS.includes(raw.iconLayer)) {
+    icon.iconLayer = raw.iconLayer;
+  }
+  return icon;
+}
+
+/**
+ * Returns a stored hex's area-location links that are well formed.
+ *
+ * @param {object} raw Stored hex record.
+ * @returns {object} areaKey and/or area when set.
+ */
+function normaliseArea(raw) {
+  const links = {};
+  if (parseHexKey(raw.areaKey)) {
+    links.areaKey = raw.areaKey;
+  }
+  if (Array.isArray(raw.area)) {
+    const area = raw.area.filter((key) => parseHexKey(key));
+    if (area.length > 0) {
+      links.area = area;
+    }
+  }
+  return links;
+}
+
+/**
+ * Keeps the found places (greyed reticles) that have a reticle.
+ *
+ * @param {*} raw Stored found places.
+ * @returns {object} Map of "row,col" to { reticleId, labelId?, name? }.
+ */
+function normaliseFoundPlaces(raw) {
+  const clean = {};
+  if (!isRecord(raw)) {
+    return clean;
+  }
+  for (const [key, place] of Object.entries(raw)) {
+    if (!parseHexKey(key) || !isRecord(place) || !toText(place.reticleId)) {
+      continue;
+    }
+    clean[key] = { reticleId: toText(place.reticleId) };
+    for (const field of ['labelId', 'name']) {
+      if (toText(place[field])) {
+        clean[key][field] = toText(place[field]);
+      }
+    }
+  }
+  return clean;
 }
 
 /**
@@ -154,7 +252,7 @@ function normaliseHex(key, raw) {
   }
   const hex = {
     id: toText(raw.id),
-    type: raw.type === 'pathv2' ? 'pathv2' : raw.type === 'path' ? 'path' : null,
+    type: PATH_TYPES.includes(raw.type) ? raw.type : null,
     row: coords[0],
     col: coords[1],
   };
@@ -164,8 +262,9 @@ function normaliseHex(key, raw) {
   if (toText(raw.nameId)) {
     hex.nameId = toText(raw.nameId);
   }
-  if (toText(raw.iconId)) {
-    hex.iconId = toText(raw.iconId);
+  Object.assign(hex, normaliseIcon(raw), normaliseArea(raw));
+  if (toText(raw.reticleId)) {
+    hex.reticleId = toText(raw.reticleId);
   }
   const maxDistance = validateConfigValue('maxDistance', raw.maxDistance);
   if (maxDistance.valid && maxDistance.value !== null) {
@@ -184,10 +283,11 @@ function normaliseHex(key, raw) {
  * @returns {object} Clean page data.
  */
 function normalisePage(raw) {
-  const page = { hexes: {}, settings: {}, calibration: null };
+  const page = { hexes: {}, settings: {}, calibration: null, foundPlaces: {} };
   if (!isRecord(raw)) {
     return page;
   }
+  page.foundPlaces = normaliseFoundPlaces(raw.foundPlaces);
   if (isRecord(raw.hexes)) {
     for (const [key, value] of Object.entries(raw.hexes)) {
       const hex = normaliseHex(key, value);
@@ -210,11 +310,64 @@ function normalisePage(raw) {
 }
 
 /**
- * Converts any stored state (v1, v2 or damaged) into a clean v2 state.
+ * Converts v1 state (hexes in `pageHexes[pageId]["row,col"]`, flat config).
+ * v1's defaults differed (no reveal distance), so missing v1 values fall back
+ * to v1 behaviour rather than the new defaults.
  *
- * v1 stored hexes in `pageHexes[pageId]["row,col"]` with a parallel `hexIdMap`,
- * and a flat config. Its defaults differed (no reveal distance), so missing
- * v1 values fall back to v1 behaviour rather than the new defaults.
+ * @param {object} raw Stored v1 state.
+ * @param {object} fresh Empty v2 state to fill.
+ * @returns {object} The filled state.
+ */
+function migrateV1(raw, fresh) {
+  const v1Defaults = { ...DEFAULT_CONFIG, revealDistance: 0, strokeWidth: 0 };
+  fresh.config = mergeConfig(raw.config, v1Defaults);
+  for (const [pageId, hexes] of Object.entries(raw.pageHexes)) {
+    const page = normalisePage({ hexes });
+    if (Object.keys(page.hexes).length > 0) {
+      fresh.pages[pageId] = page;
+    }
+  }
+  return fresh;
+}
+
+/**
+ * Keeps the pending locations that name a page.
+ *
+ * @param {*} raw Stored pending locations.
+ * @returns {object} Map of token ID to page ID.
+ */
+function cleanPendingLocations(raw) {
+  const clean = {};
+  if (isRecord(raw)) {
+    for (const [tokenId, pageId] of Object.entries(raw)) {
+      if (toText(pageId)) {
+        clean[tokenId] = toText(pageId);
+      }
+    }
+  }
+  return clean;
+}
+
+/**
+ * Keeps the covered-token entries that have a page and saved properties.
+ *
+ * @param {*} raw Stored covered tokens.
+ * @returns {object} Map of token ID to { pageId, saved }.
+ */
+function cleanCoveredTokens(raw) {
+  const clean = {};
+  if (isRecord(raw)) {
+    for (const [tokenId, entry] of Object.entries(raw)) {
+      if (isRecord(entry) && toText(entry.pageId) && isRecord(entry.saved)) {
+        clean[tokenId] = { pageId: toText(entry.pageId), saved: { ...entry.saved } };
+      }
+    }
+  }
+  return clean;
+}
+
+/**
+ * Converts any stored state (v1, v2 or damaged) into a clean v2 state.
  *
  * @param {*} raw Stored state.
  * @returns {{state: object, migratedFrom: number|null}} Clean state and the
@@ -225,17 +378,11 @@ export function migrateState(raw) {
   if (!isRecord(raw)) {
     return { state: fresh, migratedFrom: null };
   }
-
+  // Any stored state means Hexploration was installed before, so the
+  // first-install welcome card is not shown.
+  fresh.notices.installed = true;
   if (isRecord(raw.pageHexes) && !isRecord(raw.pages)) {
-    const v1Defaults = { ...DEFAULT_CONFIG, revealDistance: 0, strokeWidth: 0 };
-    fresh.config = mergeConfig(raw.config, v1Defaults);
-    for (const [pageId, hexes] of Object.entries(raw.pageHexes)) {
-      const page = normalisePage({ hexes });
-      if (Object.keys(page.hexes).length > 0) {
-        fresh.pages[pageId] = page;
-      }
-    }
-    return { state: fresh, migratedFrom: 1 };
+    return { state: migrateV1(raw, fresh), migratedFrom: 1 };
   }
 
   fresh.config = mergeConfig(raw.config);
@@ -244,25 +391,12 @@ export function migrateState(raw) {
       fresh.pages[pageId] = normalisePage(page);
     }
   }
-  if (isRecord(raw.pendingLocations)) {
-    for (const [tokenId, pageId] of Object.entries(raw.pendingLocations)) {
-      if (toText(pageId)) {
-        fresh.pendingLocations[tokenId] = toText(pageId);
-      }
-    }
-  }
-  if (isRecord(raw.lastFill)) {
-    fresh.lastFill = raw.lastFill;
-  }
-  if (isRecord(raw.coveredTokens)) {
-    for (const [tokenId, entry] of Object.entries(raw.coveredTokens)) {
-      if (isRecord(entry) && toText(entry.pageId) && isRecord(entry.saved)) {
-        fresh.coveredTokens[tokenId] = { pageId: toText(entry.pageId), saved: { ...entry.saved } };
-      }
-    }
-  }
+  fresh.pendingLocations = cleanPendingLocations(raw.pendingLocations);
+  fresh.lastFill = isRecord(raw.lastFill) ? raw.lastFill : null;
+  fresh.coveredTokens = cleanCoveredTokens(raw.coveredTokens);
+  fresh.explorers = cleanPendingLocations(raw.explorers);
   if (isRecord(raw.notices)) {
-    fresh.notices = { ...raw.notices };
+    fresh.notices = { ...raw.notices, installed: true };
   }
   return { state: fresh, migratedFrom: null };
 }
@@ -326,7 +460,7 @@ export function getConfig() {
  * @returns {{valid: boolean, value?: *}} Validation result.
  */
 export function setConfigValue(key, raw) {
-  if (!(key in DEFAULT_CONFIG)) {
+  if (!Object.hasOwn(DEFAULT_CONFIG, key)) {
     return { valid: false };
   }
   const result = validateConfigValue(key, raw);
@@ -334,6 +468,21 @@ export function setConfigValue(key, raw) {
     getState().config[key] = result.value;
   }
   return result;
+}
+
+// Settings on the One-Click settings page.
+const USEROPTION_KEYS = ['hexLayer', 'revealBy', 'language', 'showReadyMessage'];
+
+/**
+ * Converts a One-Click useroption value for setConfigValue. Roll20 sends an
+ * unticked checkbox as an empty string, which means off.
+ *
+ * @param {string} key Setting key.
+ * @param {*} raw Useroption value.
+ * @returns {*} Value for setConfigValue.
+ */
+function useroptionValue(key, raw) {
+  return typeof DEFAULT_CONFIG[key] === 'boolean' && toText(raw) === '' ? false : raw;
 }
 
 /**
@@ -355,9 +504,9 @@ export function applyGlobalConfig() {
   // applied and only re-apply on change; otherwise chat changes would be
   // overwritten on every restart.
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-  for (const key of ['hexLayer', 'revealBy', 'language']) {
+  for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }
@@ -374,7 +523,7 @@ export function applyGlobalConfig() {
 export function getPageData(pageId, create = false) {
   const s = getState();
   if (!s.pages[pageId] && create) {
-    s.pages[pageId] = { hexes: {}, settings: {}, calibration: null };
+    s.pages[pageId] = { hexes: {}, settings: {}, calibration: null, foundPlaces: {} };
   }
   return s.pages[pageId] || null;
 }
@@ -614,6 +763,50 @@ export function setLastFill(record) {
  */
 export function getCoveredTokens() {
   return getState().coveredTokens;
+}
+
+/**
+ * Returns a page's found places: reticles kept, greyed, after their hex was revealed.
+ *
+ * @param {string} pageId Page ID.
+ * @param {boolean} [create=false] Create the page record when missing.
+ * @returns {object} Map of "row,col" to { reticleId, labelId?, name? } (empty when none).
+ */
+export function getFoundPlaces(pageId, create = false) {
+  const page = getPageData(pageId, create);
+  if (!page) {
+    return {};
+  }
+  page.foundPlaces ||= {};
+  return page.foundPlaces;
+}
+
+/**
+ * Returns the explorer tokens: tokens that reveal hexes whatever they represent.
+ *
+ * @returns {object} Map of token ID to page ID.
+ */
+export function getExplorers() {
+  return getState().explorers;
+}
+
+/**
+ * Makes a token an explorer, or stops it being one.
+ *
+ * @param {string} tokenId Token ID.
+ * @param {string|null} pageId Page ID, or null to remove.
+ * @returns {boolean} True when something changed.
+ */
+export function setExplorer(tokenId, pageId) {
+  const explorers = getExplorers();
+  if (pageId) {
+    const changed = explorers[tokenId] !== pageId;
+    explorers[tokenId] = pageId;
+    return changed;
+  }
+  const had = tokenId in explorers;
+  delete explorers[tokenId];
+  return had;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { whisper } from './chat.js';
 import { handleInput, showMainMenu } from './commands.js';
 import {
+  OBJECT_PIN,
   PATH_TYPE_LEGACY,
   PATH_TYPE_V2,
   SCRIPT_LAST_UPDATED,
@@ -8,20 +9,21 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { refreshPage, refreshToken } from './cover.js';
-import { pruneMissingHexes } from './hexes.js';
+import { forgetHex, pruneMissingHexes } from './hexes.js';
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
-import { removeLabel, repairLabelFonts } from './locations.js';
+import { sendStartMessage } from './ready.js';
+import { checkAreaLinks, repairLabelFonts } from './locations.js';
 import { revealAroundToken, handleTokenChange } from './reveal.js';
 import {
   applyGlobalConfig,
-  deleteHexRecord,
   deletePageData,
   getConfig,
   getCoveredTokens,
   getHexByPathId,
   getPageIds,
   initialiseState,
+  setExplorer,
   setPendingLocation,
 } from './state.js';
 import { escapeHtml, isJumpgate } from './utils.js';
@@ -52,7 +54,7 @@ function guarded(label, fn) {
 }
 
 /**
- * Forgets a hex whose path was deleted by hand.
+ * Forgets a hex whose path was deleted by hand, and clears up after it.
  *
  * @param {object} path Deleted Roll20 path.
  * @returns {void}
@@ -60,8 +62,8 @@ function guarded(label, fn) {
 function handlePathDestroyed(path) {
   const found = getHexByPathId(path.get('_id'));
   if (found) {
-    removeLabel(found.hex);
-    deleteHexRecord(found.pageId, found.key);
+    forgetHex(found.pageId, found.key);
+    checkAreaLinks(found.pageId);
     refreshPage(found.pageId);
   }
 }
@@ -74,7 +76,18 @@ function handlePathDestroyed(path) {
  */
 function handleGraphicDestroyed(token) {
   setPendingLocation(token.get('_id'), null);
+  setExplorer(token.get('_id'), null);
   delete getCoveredTokens()[token.get('_id')];
+}
+
+/**
+ * Forgets a deleted map pin as a pending location.
+ *
+ * @param {object} pin Deleted Roll20 pin.
+ * @returns {void}
+ */
+function handlePinDestroyed(pin) {
+  setPendingLocation(pin.get('_id'), null);
 }
 
 /**
@@ -163,23 +176,24 @@ function checkInstall() {
     `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] (${isJumpgate() ? 'Jumpgate' : 'Legacy'}) <=-`
   );
 
+  // Upgrades and forgotten hexes are always reported; the ready card is optional.
   const lang = getConfig().language;
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
+  const notes = [];
   if (migratedFrom === 1) {
-    lines.push(`<div style="margin-top:3px">${escapeHtml(t('messages.migrated', lang))}</div>`);
+    notes.push(t('messages.migrated', lang));
   }
   if (pruned.dropped > 0) {
-    lines.push(
-      `<div style="margin-top:3px">${escapeHtml(t('messages.pruned', lang, pruned))}</div>`
-    );
+    notes.push(t('messages.pruned', lang, pruned));
   }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
-  if (migratedFrom === 1 || pruned.dropped > 0) {
+  if (notes.length > 0) {
+    whisper(
+      null,
+      `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
+      notes.map((note) => `<div style="margin:2px 0">${escapeHtml(note)}</div>`)
+    );
     showMainMenu(null);
   }
+  sendStartMessage();
 }
 
 /**
@@ -219,6 +233,7 @@ function registerEventHandlers() {
 function registerEngineHandlers() {
   if (isJumpgate()) {
     on(`destroy:${PATH_TYPE_V2}`, guarded('destroy:pathv2', handlePathDestroyed));
+    on(`destroy:${OBJECT_PIN}`, guarded('destroy:pin', handlePinDestroyed));
   }
 }
 

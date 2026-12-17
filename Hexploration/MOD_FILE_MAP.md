@@ -4,14 +4,16 @@ A quick reference for where to find each feature in the source.
 
 ## Entry Point & Startup
 
-| Task                                     | File           | Key function                                 |
-| ---------------------------------------- | -------------- | -------------------------------------------- |
-| Roll20 event registration                | `src/index.js` | `registerEventHandlers`                      |
-| Jumpgate-only events                     | `src/index.js` | `registerEngineHandlers`                     |
-| Startup, migration, pruning, handouts    | `src/index.js` | `checkInstall`                               |
-| Public API (`Hexploration.revealAround`) | `src/index.js` | `publishApi`                                 |
-| TokenMod move support                    | `src/index.js` | `observeOtherMods`                           |
-| Hand-deleted hexes and pages             | `src/index.js` | `handlePathDestroyed`, `handlePageDestroyed` |
+| Task                                     | File           | Key function                                   |
+| ---------------------------------------- | -------------- | ---------------------------------------------- |
+| Roll20 event registration                | `src/index.js` | `registerEventHandlers`                        |
+| Jumpgate-only events                     | `src/index.js` | `registerEngineHandlers`                       |
+| Startup, migration, pruning, handouts    | `src/index.js` | `checkInstall`                                 |
+| Public API (`Hexploration.revealAround`) | `src/index.js` | `publishApi`                                   |
+| TokenMod move support                    | `src/index.js` | `observeOtherMods`                             |
+| Hand-deleted hexes and pages             | `src/index.js` | `handlePathDestroyed`, `handlePageDestroyed`   |
+| Hand-deleted location tokens and pins    | `src/index.js` | `handleGraphicDestroyed`, `handlePinDestroyed` |
+| Welcome and ready cards                  | `src/ready.js` | `sendStartMessage`                             |
 
 ## Command Routing
 
@@ -57,12 +59,16 @@ A quick reference for where to find each feature in the source.
 
 ## Locations
 
-| Task                      | File               | Key function                       |
-| ------------------------- | ------------------ | ---------------------------------- |
-| Name a hex / GM label     | `src/locations.js` | `setHexName`, `removeLabel`        |
-| Mark and unmark tokens    | `src/locations.js` | `markLocations`, `unmarkLocations` |
-| Tokens waiting for a fill | `src/locations.js` | `findLocationTokens`               |
-| Attach / detach an icon   | `src/locations.js` | `attachIcon`, `detachIcon`         |
+| Task                      | File                              | Key function                                         |
+| ------------------------- | --------------------------------- | ---------------------------------------------------- |
+| Name a hex / GM label     | `src/locations.js`                | `setHexName`, `removeLabel`                          |
+| Mark and unmark tokens    | `src/locations.js`                | `markLocations`, `unmarkLocations`                   |
+| Tokens waiting for a fill | `src/locations.js`                | `findLocationTokens`                                 |
+| Attach / detach an icon   | `src/locations.js`                | `attachIcon`, `detachIcon`                           |
+| Map pins                  | `src/locations.js`                | `isPin`, `showIcon`                                  |
+| Area locations            | `src/locations.js`                | `linkArea`, `unlinkArea`, `checkAreaLinks`           |
+| Hidden places, reticles   | `src/locations.js`                | `setHexPlace`, `keepFoundPlace`, `removeFoundPlaces` |
+| Explorer tokens           | `src/commands.js`, `src/state.js` | `commandExplorer`, `setExplorer`, `getExplorers`     |
 
 ## Geometry
 
@@ -97,9 +103,11 @@ A quick reference for where to find each feature in the source.
 
 ## Journals, Chat and Text
 
-| Task                  | File                          | Key function                                        |
-| --------------------- | ----------------------------- | --------------------------------------------------- |
-| Help and Command Deck | `src/journals.js`             | `installHandouts`, `buildHelpHtml`, `buildDeckHtml` |
-| Chat cards and errors | `src/chat.js`                 | `whisper`, `whisperError`, `buildCard`              |
-| Translations          | `src/i18n.js`                 | `t`, `tRaw`                                         |
-| English strings       | `src/locales/locale/en-US.js` | —                                                   |
+| Task                      | File                          | Key function                                        |
+| ------------------------- | ----------------------------- | --------------------------------------------------- |
+| Help and Command Deck     | `src/journals.js`             | `installHandouts`, `buildHelpHtml`, `buildDeckHtml` |
+| Handout names by language | `src/journals.js`             | `handoutName`, `upsertHandout`                      |
+| Aligned buttons           | `src/buttons.js`              | `buildButtonGrid`, `buildButtonRows`, `labelScale`  |
+| Chat cards and errors     | `src/chat.js`                 | `whisper`, `whisperError`, `buildCard`              |
+| Translations              | `src/i18n.js`                 | `t`, `tRaw`                                         |
+| English strings           | `src/locales/locale/en-US.js` | —                                                   |
