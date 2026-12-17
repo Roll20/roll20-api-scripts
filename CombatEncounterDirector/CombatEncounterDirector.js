@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
- * Version: 1.0.4
- * Built: 2026-12-07T00:59:08.627Z
+ * Version: 1.1.0
+ * Built: 2026-12-12T13:13:36.615Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
-  const SCRIPT_VERSION = '1.0.4';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T00:59:08.627Z';
+  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:13:36.615Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -34,7 +34,6 @@ const CombatEncounterDirectorMod = (() => {
   // on its image path. Only the webp files exist (thumb.png is a 404).
   const HANDOUT_ICON_PATH = '/images/506991602/k1ynPiMicjKXHx2gBPq6Dg/';
   const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
-
   // Command Deck views
   const DECK_VIEW_KEYS = ['all', 'scaling', 'positioning', 'admin'];
   const DEFAULT_DECK_VIEW = 'all';
@@ -63,33 +62,33 @@ const CombatEncounterDirectorMod = (() => {
   const VALID_LAYERS = new Set([LAYER_TOKEN, LAYER_GM, LAYER_MAP]);
 
   /**
-   * Party-size scaling presets.
+   * Party-size scaling presets. Their names are in the translations, under presets.
    *
    * hp is a percentage of the base value.
    * ac is a flat modifier added to base AC.
    */
   const PARTY_PRESETS = {
-    solo: { label: 'Solo', partySize: 1, hp: 25, ac: -2 },
-    duo: { label: 'Duo', partySize: 2, hp: 50, ac: -1 },
-    small: { label: 'Small Party', partySize: 3, hp: 75, ac: 0 },
-    standard: { label: 'Standard Party', partySize: 4, hp: 100, ac: 0 },
-    large: { label: 'Large Party', partySize: 6, hp: 140, ac: 1 },
-    convention: { label: 'Convention Table', partySize: 10, hp: 200, ac: 2 },
-    massive: { label: 'Massive Table', partySize: 20, hp: 300, ac: 3 },
+    solo: { key: 'solo', partySize: 1, hp: 25, ac: -2 },
+    duo: { key: 'duo', partySize: 2, hp: 50, ac: -1 },
+    small: { key: 'small', partySize: 3, hp: 75, ac: 0 },
+    standard: { key: 'standard', partySize: 4, hp: 100, ac: 0 },
+    large: { key: 'large', partySize: 6, hp: 140, ac: 1 },
+    convention: { key: 'convention', partySize: 10, hp: 200, ac: 2 },
+    massive: { key: 'massive', partySize: 20, hp: 300, ac: 3 },
   };
 
   /**
-   * Boss-type presets.
+   * Boss-type presets. Their names are in the translations, under presets.
    *
    * For 'set' hpMode the hp value replaces the token's HP directly.
    * For 'percent' hpMode the hp value is a percentage of original max HP.
    * ac is a flat modifier added to original AC.
    */
   const BOSS_PRESETS = {
-    minion: { label: 'Minion', hpMode: 'set', hp: 1, ac: -2 },
-    elite: { label: 'Elite', hpMode: 'percent', hp: 150, ac: 1 },
-    boss: { label: 'Boss', hpMode: 'percent', hp: 300, ac: 2 },
-    legendary: { label: 'Legendary', hpMode: 'percent', hp: 500, ac: 3 },
+    minion: { key: 'minion', hpMode: 'set', hp: 1, ac: -2 },
+    elite: { key: 'elite', hpMode: 'percent', hp: 150, ac: 1 },
+    boss: { key: 'boss', hpMode: 'percent', hp: 300, ac: 2 },
+    legendary: { key: 'legendary', hpMode: 'percent', hp: 500, ac: 3 },
   };
 
   const VALID_BOSS_PRESETS = new Set(Object.keys(BOSS_PRESETS));
@@ -104,17 +103,20 @@ const CombatEncounterDirectorMod = (() => {
   // Encounter name constraints: letters, digits, spaces, hyphens, underscores; max 64 chars
   const ENCOUNTER_NAME_RE = /^[a-zA-Z0-9 _-]{1,64}$/;
 
-  // Color palette
-  const COLOR_HEADER_BG = '#1a1a2e';
-  const COLOR_HEADER_TEXT = '#c8b8a2';
-  const COLOR_CARD_BG_TOP = '#16213e';
-  const COLOR_CARD_BG_BOTTOM = '#0f3460';
-  const COLOR_BORDER = '#2a2a4a';
-  const COLOR_TEXT = '#d0cfc8';
-  const COLOR_MUTED = '#888888';
+  // Colour palette: the house layout shared by MidNiteShadow7's Mods (dark slate
+  // card, header and text) with Combat Encounter Director's own red accent.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#e94560';
   const COLOR_BUTTON_BG = '#e94560';
   const COLOR_BUTTON_TEXT = '#ffffff';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_CHANGED = '#f59e0b';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
@@ -122,565 +124,6 @@ const CombatEncounterDirectorMod = (() => {
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-
-  /**
-   * Returns true when the value is a non-null plain object.
-   *
-   * @param {*} value Value to test.
-   * @returns {boolean} True when value is a plain object.
-   */
-  function isRecord(value) {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-  }
-
-  /**
-   * Coerces a Roll20 attribute value to a string.
-   *
-   * @param {*} value Raw Roll20 value.
-   * @returns {string} String representation.
-   */
-  function toText(value) {
-    if (value === undefined || value === null) {
-      return '';
-    }
-    return String(value);
-  }
-
-  /**
-   * Escapes HTML special characters to prevent XSS in chat/handout output.
-   *
-   * @param {string} text Raw text.
-   * @returns {string} Escaped text.
-   */
-  function escapeHtml(text) {
-    return String(text)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
-
-  /**
-   * Returns a Roll20 Graphic token object by ID, or null when not found.
-   *
-   * @param {string} tokenId Roll20 graphic ID.
-   * @returns {Graphic|null} Token object or null.
-   */
-  function getGraphicToken(tokenId) {
-    if (!tokenId) {
-      return null;
-    }
-    return getObj('graphic', tokenId) || null;
-  }
-
-  /**
-   * Returns the display name of a token, falling back to 'Unknown Token'.
-   *
-   * @param {Graphic} token Roll20 Graphic object.
-   * @returns {string} Token name.
-   */
-  function getTokenName(token) {
-    return toText(token?.get('name')) || 'Unknown Token';
-  }
-
-  /**
-   * Returns all GM player IDs currently in the campaign.
-   *
-   * @returns {string[]} Array of GM player IDs.
-   */
-  function getGmPlayerIds() {
-    return findObjs({ type: 'player' })
-      .filter((player) => playerIsGM(player.id))
-      .map((player) => player.id);
-  }
-
-  /**
-   * Safely reads a Roll20 token bar value, distinguishing blank/absent from zero.
-   *
-   * Roll20 returns an empty string ("") when a bar has never been set. This is
-   * fundamentally different from a bar explicitly set to 0. Writing any value
-   * (including 0) to a previously-blank bar activates it and makes it visible in
-   * the token HUD — so callers must check `valid` before writing.
-   *
-   * @param {*} raw Raw bar value from token.get().
-   * @returns {{ valid: boolean, value: number }}
-   *   valid = false → bar is blank or unparseable; do NOT write to the bar.
-   *   valid = true  → bar has an explicit numeric value (may be 0).
-   */
-  function readBarSafe(raw) {
-    const s = toText(raw).trim();
-    if (s === '') {
-      return { valid: false, value: 0 };
-    }
-    const n = Number.parseInt(s, 10);
-    return Number.isFinite(n) ? { valid: true, value: n } : { valid: false, value: 0 };
-  }
-
-  /**
-   * Strictly parses an integer from a string, rejecting partial matches like "150abc" or "6players".
-   * Only strings that consist entirely of an optional sign followed by digits are accepted.
-   *
-   * @param {*} raw Raw value to parse.
-   * @returns {number} Parsed integer, or NaN when the input is not a strict integer string.
-   */
-  function parseStrictInt(raw) {
-    const s = String(raw === undefined || raw === null ? '' : raw).trim();
-    if (!/^[+-]?\d+$/.test(s)) {
-      return Number.NaN;
-    }
-    return Number.parseInt(s, 10);
-  }
-
-  /**
-   * Rounds a number to the nearest integer, with a minimum of 1.
-   *
-   * @param {number} value Value to round.
-   * @returns {number} Rounded value, at least 1.
-   */
-  function roundAtLeastOne(value) {
-    return Math.max(1, Math.round(value));
-  }
-
-  /**
-   * Returns the page ID for a given token.
-   *
-   * @param {Graphic} token Roll20 Graphic object.
-   * @returns {string} Page ID.
-   */
-  function getTokenPageId(token) {
-    return toText(token?.get('_pageid'));
-  }
-
-  /**
-   * Returns the current page ID viewed by a specific player.
-   * Falls back to the first GM's page when no player ID is supplied.
-   *
-   * Use this instead of getCurrentPageId() when the calling command has access
-   * to the GM's player ID — it avoids targeting the wrong page in multi-GM games.
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Current page ID.
-   */
-  function getPlayerPageId(playerId) {
-    if (playerId) {
-      const player = getObj('player', playerId);
-      if (player) {
-        return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
-      }
-    }
-    return getCurrentPageId();
-  }
-
-  /**
-   * Returns the current page ID viewed by the GM.
-   * Prefer getPlayerPageId(playerId) when a player ID is available.
-   *
-   * @returns {string} Current page ID.
-   */
-  function getCurrentPageId() {
-    const player = findObjs({ type: 'player' }).find((p) => playerIsGM(p.id));
-    if (!player) {
-      return '';
-    }
-    return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
-  }
-
-  /**
-   * Returns all graphic tokens on the given page (all layers).
-   *
-   * @param {string} pageId Roll20 page ID.
-   * @returns {Graphic[]} Token objects.
-   */
-  function getTokensOnPage(pageId) {
-    if (!pageId) {
-      return [];
-    }
-    return findObjs({ type: 'graphic', _pageid: pageId, subtype: 'token' });
-  }
-
-  /**
-   * Converts a Roll20 image URL to the thumb-sized format required by createObj.
-   *
-   * Roll20's API rejects imgsrc values that are not thumb-sized URLs from the
-   * user's library. token.get('imgsrc') often returns a 'med' or 'max' variant;
-   * this converts it to 'thumb' so createObj accepts it.
-   *
-   * If the URL does not match the expected Roll20 image path pattern, the
-   * original string is returned unchanged.
-   *
-   * @param {string} imgsrc Raw imgsrc value from token.get('imgsrc').
-   * @returns {string} Thumb-format URL, or the original string when not matched.
-   */
-  function getCleanImgsrc(imgsrc) {
-    if (!imgsrc) {
-      return '';
-    }
-    const imgsrcRe = /(.*\/images\/.*?)(thumb|med|original|max)(\..*?)(\?.*)?$/;
-    const parts = imgsrcRe.exec(imgsrc);
-    if (parts) {
-      return parts[1] + 'thumb' + parts[3] + (parts[4] || '');
-    }
-    return imgsrc;
-  }
-
-  /**
-   * Formats a timestamp as "DD MMM YYYY, HH:MM:SS TZ".
-   *
-   * The timezone abbreviation is resolved via Intl.DateTimeFormat (e.g. "BST",
-   * "EST", "UTC"). If Intl is unavailable the abbreviated name is derived from
-   * the parenthesised full name in toTimeString() by taking the first letter of
-   * each word (e.g. "British Summer Time" → "BST"). Note: the time reflects the
-   * Roll20 server's local timezone, not the GM's browser timezone.
-   *
-   * @param {number} timestamp Unix timestamp in milliseconds.
-   * @returns {string} Formatted date-time string, or 'Never' for falsy input.
-   */
-  function formatTimestamp(timestamp) {
-    if (!timestamp) {
-      return 'Never';
-    }
-
-    const d = new Date(timestamp);
-    const MONTHS = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = MONTHS[d.getMonth()];
-    const year = d.getFullYear();
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    const ss = String(d.getSeconds()).padStart(2, '0');
-
-    // Resolve timezone abbreviation.
-    // Prefer Intl.DateTimeFormat which returns named abbreviations (BST, EST…).
-    // Fall back to parsing the parenthesised name in toTimeString().
-    let tz = 'UTC';
-    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
-      const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d);
-      const tzPart = parts.find((p) => p.type === 'timeZoneName');
-      if (tzPart) {
-        tz = tzPart.value;
-      }
-    }
-
-    if (tz === 'UTC') {
-      const tzNameRe = /\(([^)]+)\)/;
-      const match = tzNameRe.exec(d.toTimeString());
-      if (match) {
-        tz = match[1]
-          .split(/\s+/)
-          .map((w) => w[0])
-          .join('')
-          .toUpperCase();
-      }
-    }
-
-    return `${day} ${month} ${year}, ${hh}:${mm}:${ss} ${tz}`;
-  }
-
-  /**
-   * Converts a percentage modifier to a display string.
-   *
-   * @param {number} pct Percentage value (100 = no change).
-   * @returns {string} e.g. '150%', '100% (base)'
-   */
-  function formatPct(pct) {
-    if (pct === 100) {
-      return '100% (base)';
-    }
-    return `${pct}%`;
-  }
-
-  /**
-   * Converts a flat modifier to a signed display string.
-   *
-   * @param {number} mod Modifier value.
-   * @returns {string} e.g. '+2', '0', '-1'
-   */
-  function formatMod(mod) {
-    if (mod === 0) {
-      return '0';
-    }
-    return mod > 0 ? `+${mod}` : String(mod);
-  }
-
-  /**
-   * Gives a handout the Combat Encounter Director journal icon unless it already has it. Roll20
-   * stores the icon as `.../max.webp?<number>`, so it is matched on its path.
-   *
-   * @param {object|null} handout Handout.
-   * @returns {object|null} The same handout.
-   */
-  function ensureHandoutIcon(handout) {
-    if (handout && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-      handout.set('avatar', HANDOUT_ICON);
-    }
-    return handout;
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    'background:#2a3a5c',
-    `color:${COLOR_TEXT}`,
-    'border:1px solid #4a5a7a',
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
-  ].join(';');
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
-
-  // Tables in handouts. Roll20's handout stylesheet gives tables borders and a white background,
-  // so every table part sets its own border and background to keep the chat card's look.
-  const TABLE_RESET = 'border:none;background:transparent';
-  const TABLE_STYLE = `width:100%;border-collapse:collapse;${TABLE_RESET};margin:0;font-size:0.9em`;
-  const TH_STYLE = [
-    TABLE_RESET,
-    `border-bottom:1px solid ${COLOR_ACCENT}`,
-    `color:${COLOR_MUTED}`,
-    'padding:2px 5px',
-    'text-align:left',
-    'font-weight:normal',
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-  ].join(';');
-  const TD_BASE_STYLE = `${TABLE_RESET};border-bottom:1px solid ${COLOR_BORDER};padding:3px 5px`;
-
-  /**
-   * Sends a whisper to a specific player.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content or array of HTML strings.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    const html = buildCard(title, body);
-    sendChat(SCRIPT_NAME, `/w "${getPlayerDisplayName(playerId)}" ${html}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends a warning card whispered to a player.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @param {string} message Warning message.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}"><strong>Warning:</strong> ${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w "${getPlayerDisplayName(playerId)}" ${html}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error card whispered to a player.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @param {string} message Error description.
-   * @param {string} [hint] Optional hint explaining how to fix the error.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>Error:</strong> ${escapeHtml(message)}${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w "${getPlayerDisplayName(playerId)}" ${html}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Builds a styled chat card with a header and body.
-   *
-   * @param {string} title Header text.
-   * @param {string} body HTML body content.
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a primary action button (red/accent).
-   *
-   * @param {string} label Button label.
-   * @param {string} command Roll20 chat command the button triggers.
-   * @returns {string} HTML anchor string.
-   */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a secondary action button (dark/outline).
-   *
-   * @param {string} label Button label.
-   * @param {string} command Roll20 chat command the button triggers.
-   * @returns {string} HTML anchor string.
-   */
-  function buildSecondaryButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a section label (small caps, muted).
-   *
-   * @param {string} text Section label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a table styled like the chat cards, safe inside a handout.
-   *
-   * @param {string[]} headings Column headings (plain text — will be escaped).
-   * @param {string[][]} rows Cells of each row (trusted HTML).
-   * @returns {string} HTML table string.
-   */
-  function buildTable(headings, rows) {
-    const head = headings.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map(
-        (cells) =>
-          `<tr style="${TABLE_RESET}">${cells.map((c) => `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">${c}</td>`).join('')}</tr>`
-      )
-      .join('');
-    return `<table style="${TABLE_STYLE}"><thead><tr style="${TABLE_RESET}">${head}</tr></thead><tbody>${body}</tbody></table>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML hr string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds an inline key-value row for status display.
-   * Both label and value are HTML-escaped. Use buildRowHtml() when the value
-   * is already trusted HTML that must not be double-escaped.
-   *
-   * @param {string} label Label text.
-   * @param {string} value Value text (plain text — will be escaped).
-   * @param {string} [valueColor] Optional color for the value.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, value, valueColor) {
-    const valueStyle = 'font-weight:bold;text-align:right';
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:55%">${escapeHtml(label)}</td>`,
-      `<td style="${valueStyle};width:45%">${escapeHtml(String(value))}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  /**
-   * Returns a Roll20 player's display name, falling back to their ID.
-   *
-   * Double-quotes are stripped so the name is safe to embed in the
-   * /w "name" whisper command without breaking the argument boundary.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @returns {string} Sanitised display name or player ID.
-   */
-  function getPlayerDisplayName(playerId) {
-    const player = getObj('player', playerId);
-    const raw = player ? player.get('displayname') || playerId : playerId;
-    return String(raw).replaceAll('"', '');
-  }
 
   // Works with the Blood and Honor Mod (1.0 or later) when it is installed, so a
   // reset or a loaded encounter can start with a clean floor. Blood and Honor is
@@ -749,93 +192,90 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$n = {
     titles: {
-      scriptReady: 'Skrip gereed',
       scalingApplied: 'Skaal toegepas',
-      scalingPresetReady: 'Skaalvoorinstelling gereed',
-      hpUpdated: 'HP-skaal opgedateer',
-      acUpdated: 'AC-skaal opgedateer',
-      bossPreset: 'Baasvoorinstelling: {preset}',
-      partySize: 'Partytjiegrootte: {size}',
+      scalingPresetReady: 'Skaal-voorafinstelling gereed',
+      hpUpdated: 'LP-skaal opgedateer',
+      acUpdated: 'PK-skaal opgedateer',
+      bossPreset: 'Baas-voorafinstelling: {preset}',
+      partySize: 'Groepgrootte: {size}',
       reinforcementsCreated: 'Versterkings Geskep',
       tokensNumbered: 'Tokens genommer',
       layerChanged: 'Laag Verander',
-      tokensHidden: 'Tekens versteek',
-      tokensRevealed: 'Tekens onthul',
+      tokensHidden: 'Tokens versteek',
+      tokensRevealed: 'Tokens onthul',
       positionsSaved: 'Posisies gestoor',
       positionsRestored: 'Posisies herstel',
       encounterSaved: 'Ontmoeting gestoor',
       encounterLoaded: 'Ontmoeting gelaai',
-      encounterDeleted: 'Ontmoeting is uitgevee',
+      encounterDeleted: 'Ontmoeting uitgevee',
       savedEncounters: 'Gestoorde ontmoetings',
-      tokensReset: 'Tokens Herstel',
-      pageReset: 'Herstel bladsy',
-      allReset: 'Alle tokens is teruggestel',
+      tokensReset: 'Tokens teruggestel',
+      pageReset: 'Bladsy teruggestel',
+      allReset: 'Alle tokens teruggestel',
       reportUpdated: 'Verslag opgedateer',
       reportCleared: 'Verslag uitgevee',
       journalsRebuilt: 'Joernale herbou',
-      deckUpdated: 'Command Deck opgedateer',
-      configUpdated: 'Config opgedateer',
-      currentConfig: 'Huidige Config',
+      deckUpdated: 'Opdragpaneel opgedateer',
+      configUpdated: 'Konfigurasie opgedateer',
+      currentConfig: 'Huidige konfigurasie',
       help: '{name} — Hulp',
       bloodCleared: 'Bloed verwyder',
     },
     errors: {
+      invalidOnOff: '"{value}" is nie on of off nie.',
+      invalidOnOffHint: 'Gebruik on of off, byvoorbeeld {command}.',
       unknownCommand: 'Onbekende opdrag: "{sub}".',
       unknownCommandHint: "Tik !ced help vir 'n lys opdragte.",
-      noTokensSelected: 'Geen tokens gekies nie. Kies eers tekens op die kaart.',
+      noTokensSelected: 'Geen tokens gekies nie. Kies eers tokens op die kaart.',
       unknownScaleAction: 'Onbekende skaalhandeling: "{action}".',
-      scaleActionHint: 'Geldige aksies: voorafingestel, partytjie, hp, ac, toepas',
-      unknownPartyPreset: 'Onbekende partyvoorafinstelling: "{preset}".',
+      scaleActionHint: 'Geldige aksies: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Onbekende groep-voorafinstelling: "{preset}".',
       partyPresetHint: 'Geldige voorafinstellings: {presets}',
-      missingBossPreset: 'Ontbrekende baasvooringestelde naam.',
+      missingBossPreset: 'Naam van baas-voorafinstelling ontbreek.',
       missingBossPresetHint: 'Geldige voorafinstellings: {presets}',
-      unknownBossPreset: 'Onbekende baasvoorinstelling: "{preset}".',
+      unknownBossPreset: 'Onbekende baas-voorafinstelling: "{preset}".',
       unknownBossPresetHint: 'Geldige voorafinstellings: {presets}',
       unknownReinforceAction: 'Onbekende versterkingsaksie: "{action}".',
-      reinforceActionHint: 'Geldige handelinge: dupliseer, optel, wys',
-      noReinforcementsToReveal: 'Geen onlangse versterkings om te openbaar nie.',
-      noReinforcementsToRevealHint: 'Gebruik eers !ced versterk duplikaat.',
+      reinforceActionHint: 'Geldige handelinge: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Geen onlangse versterkings om te onthul nie.',
+      noReinforcementsToRevealHint: 'Gebruik eers !ced reinforce duplicate.',
       unknownLayer: 'Onbekende laag: "{layer}".',
-      layerHint: 'Geldige lae: teken, gm, kaart',
+      layerHint: 'Geldige lae: token, gm, map',
       unknownPositionAction: 'Onbekende posisie-handeling: "{action}".',
-      positionActionHint: 'Geldige aksies: stoor, herstel',
+      positionActionHint: 'Geldige aksies: save, restore',
       unknownEncounterAction: 'Onbekende ontmoetingshandeling: "{action}".',
-      encounterActionHint: 'Geldige aksies: stoor, laai, verwyder, lys',
+      encounterActionHint: 'Geldige aksies: save, load, delete, list',
       encounterNameRequired: 'Naam van ontmoeting vereis.',
-      encounterNameRequiredHint: 'Voorbeeld: !direkteur ontmoeting stoor kabouter-hinderlaag',
+      encounterNameRequiredHint: 'Voorbeeld: !ced encounter save goblin-ambush',
       encounterNotFound: 'Ontmoeting "{name}" nie gevind nie.',
-      encounterNotFoundHint: 'Gebruik !directeur ontmoetingslys om gestoorde ontmoetings te sien.',
+      encounterNotFoundHint: 'Gebruik !ced encounter list om gestoorde ontmoetings te sien.',
       unknownResetScope: 'Onbekende terugstelomvang: "{scope}".',
-      resetScopeHint: 'Geldige omvang: gekies, bladsy, almal',
-      unknownReportAction: 'Onbekende rapporteerhandeling: "{action}".',
-      reportActionHint: 'Geldige handelinge: verfris, gekies, verander, skoon',
+      resetScopeHint: 'Geldige omvang: selected, page, all',
+      unknownReportAction: 'Onbekende verslaghandeling: "{action}".',
+      reportActionHint: 'Geldige handelinge: refresh, selected, changed, clear',
       unknownJournalAction: 'Onbekende joernaalhandeling: "{action}".',
-      journalActionHint: 'Geldige aksies: herbou',
-      unknownDeckView: 'Onbekende dekaansig: "{view}".',
-      deckViewHint: 'Geldige aansigte: almal, skaal, posisionering, admin',
+      journalActionHint: 'Geldige aksies: rebuild',
+      unknownDeckView: 'Onbekende Opdragpaneel-aansig: "{view}".',
+      deckViewHint: 'Geldige aansigte: all, scaling, positioning, admin',
       unknownConfigKey: 'Onbekende konfigurasiesleutel: "{key}".',
-      configKeyHint: 'Geldige sleutels: hp-bar, ac-bar, clear-blood, taal',
-      invalidHpBar: 'Ongeldige HP-balk: "{value}".',
+      configKeyHint: 'Geldige instellings: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Ongeldige LP-balk: "{value}".',
       invalidHpBarHint: 'Geldige opsies: {options}',
-      invalidAcBar: 'Ongeldige AC-balk: "{value}".',
+      invalidAcBar: 'Ongeldige PK-balk: "{value}".',
       invalidAcBarHint: 'Geldige opsies: {options}',
       invalidLanguage: 'Ongeldige taal: "{value}".',
       invalidLanguageHint: 'Ondersteun: {locales}',
-      invalidPartySize:
-        'Partytjiegrootte moet \'n getal tussen 1 en 30 wees (het "{value}") gekry.',
-      invalidHpPercent:
-        'HP-persentasie moet tussen 1 en 1000 wees (het "{value}") gekry. Voorbeeld: 150',
-      invalidAcModifier:
-        'AC-wysiger moet tussen -10 en +10 wees (het "{value} gekry"). Voorbeeld: +2',
+      invalidPartySize: 'Groepgrootte moet \'n getal tussen 1 en 30 wees ("{value}" gekry).',
+      invalidHpPercent: 'LP-persentasie moet tussen 1 en 1000 wees ("{value}" gekry).',
+      invalidAcModifier: 'PK-wysiger moet tussen -10 en +10 wees ("{value}" gekry).',
       damageScalingRemoved:
-        "Skadeskaal is in weergawe 1.0.2 verwyder omdat dit nooit iets op die teken verander het nie. Voorinstellings skaal nou slegs HP en AC; pas skadegooie self aan as jy wil hê dat 'n wese harder moet slaan.",
-      invalidDuplicateCount:
-        'Duplikaattelling moet tussen 1 en 50 wees (het "{value}") gekry. Voorbeeld: 3',
+        "Skadeskaal is in weergawe 1.0.2 verwyder omdat dit nooit iets op die token verander het nie. Voorafinstellings skaal nou slegs LP en PK; pas skadegooie self aan as jy wil hê dat 'n wese harder moet slaan.",
+      invalidDuplicateCount: 'Aantal kopieë moet tussen 1 en 50 wees ("{value}" gekry).',
       invalidEncounterName:
         'Ongeldige ontmoetingsnaam: "{name}". Name mag letters, syfers, spasies, koppeltekens en onderstrepings bevat (maksimum 64 karakters).',
-      invalidEncounterNameHint: 'Voorbeeld: !direkteur ontmoeting stoor kabouter-hinderlaag',
+      invalidEncounterNameHint: 'Voorbeeld: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        "Operasie sal {requested} tekens skep, wat die limiet van {limit} oorskry. Kies minder tekens of gebruik 'n kleiner telling.",
+        "Dit sal {requested} tokens skep, wat die limiet van {limit} oorskry. Kies minder tokens of gebruik 'n kleiner aantal.",
       unexpectedError: "'n Onverwagte fout het voorgekom: {message}",
       unexpectedErrorHint: 'Gaan die API-konsole na vir besonderhede.',
       unknownBloodAction: 'Onbekende bloedaksie: "{action}".',
@@ -843,134 +283,145 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Die Blood and Honor-Mod is nie geïnstalleer nie.',
       invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
       invalidClearBloodHint: 'Geldige opsies: {options}',
+      directorConflict:
+        "'n Ander Mod gebruik ook {legacy}, dus reageer Combat Encounter Director nie meer daarop nie. Verander jou makro's om {command} te gebruik.",
     },
     confirm: {
-      scalingPresetPending: 'Kies tekens en klik dan op Pas skaal toe.',
-      journalsRebuilt: 'Command Deck en statusjoernaal is geregenereer.',
-      deckUpdated: 'Die Command Deck is geregenereer deur die {view}-aansig te gebruik.',
+      scalingPresetPending: 'Kies tokens en klik dan op Pas skaal toe op geselekteerde.',
+      journalsRebuilt: 'Die Opdragpaneel en statusjoernaal is geregenereer.',
+      deckUpdated: 'Die Opdragpaneel is met die {view}-aansig geregenereer.',
       reportCleared: 'Verslag uitgevee.',
-      scriptReadyHint:
-        'Maak die Combat Encounter Director - Command Deck-joernaal vir die kontrolepaneel oop.',
+      scriptReadyHint: 'Maak die uitdeelstuk {handout} oop vir die kontrolepaneel.',
       langSet: 'Taal gestel op {locale}.',
     },
     labels: {
-      preset: 'Vooraf ingesteld',
+      showReadyMessage: 'Wys die gereed-boodskap by laai',
+      preset: 'Voorafinstelling',
       nearestPreset: 'Naaste voorafinstelling',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'AC wysiger',
+      hp: 'LP',
+      ac: 'PK',
+      acModifier: 'PK-wysiger',
       appliedTo: 'Toegepas op',
-      copiesPerToken: 'Afskrifte per teken',
+      copiesPerToken: 'Kopieë per token',
       totalCreated: 'Totaal geskep',
       renamed: 'Hernoem',
       layer: 'Laag',
       moved: 'Geskuif',
       hidden: 'Versteek',
-      revealed: 'Geopenbaar',
+      revealed: 'Onthul',
       saved: 'Gestoor',
       restored: 'Herstel',
       noSavedPosition: 'Geen gestoorde posisie nie',
-      tokensCaptured: 'Tokens gevang',
+      tokensCaptured: 'Vasgelegde tokens',
       loaded: 'Gelaai',
-      missingTokens: 'Ontbrekende tekens',
-      reset: 'Stel terug',
+      missingTokens: 'Ontbrekende tokens',
+      reset: 'Teruggestel',
       notTracked: 'Nie nagespoor nie',
       tokensInReport: 'Tokens in verslag',
       selectedTokensInReport: 'Geselekteerde tokens in verslag',
-      changedTokensInReport: 'Verander tokens in verslag',
-      hpBar: 'HP staaf',
-      acBar: 'AC kroeg',
+      changedTokensInReport: 'Veranderde tokens in verslag',
+      hpBar: 'LP-balk',
+      acBar: 'PK-balk',
       language: 'Taal',
       noEncountersSaved: 'Geen ontmoetings is nog gestoor nie.',
       name: 'Naam',
-      deleted: 'Geskrap',
+      deleted: 'Uitgevee',
       duplicateFailed: 'Nie gedupliseer nie',
       duplicateFailedHint:
-        'Prent nie in Roll20-biblioteek nie - voeg by jou biblioteek of stel die tekenprent handmatig in.',
+        'Prent is nie in die Roll20-biblioteek nie — voeg dit by jou biblioteek of stel die tokenprent self.',
       bloodRemoved: 'Bloed verwyder',
       clearBlood: 'Verwyder bloed',
+      hpSetTo: 'Gestel op {hp}',
     },
     ui: {
+      menu: 'Kieslys',
+      settings: 'Instellings',
+      hideReady: 'Versteek by laai',
+      on: 'Aan',
+      off: 'Af',
+      showReadyMessageDesc:
+        "Fluister vir die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+      languageSwitch: "Klik op 'n kode om na daardie taal oor te skakel.",
       applyScalingButton: 'Pas skaal toe op geselekteerde',
-      partyScaling: 'Party Skaal',
+      partyScaling: 'Groepskaal',
       customScaling: 'Pasgemaakte skaal',
-      bossTools: 'Baas gereedskap',
+      bossTools: 'Baas-gereedskap',
       bossPresetHint: 'Pas voorafinstelling toe op geselekteerde tokens',
       reinforcements: 'Versterkings',
-      duplicateSelected: 'Duplikaat gekies:',
-      customDuplicate: 'Gepasmaakte …',
-      autoNumber: 'Outo-nommer gekies',
+      duplicateSelected: 'Dupliseer geselekteerde:',
+      customDuplicate: 'Ander aantal…',
+      autoNumber: 'Nommer geselekteerde',
       layerVisibility: 'Laag en sigbaarheid',
       moveToLayer: 'Skuif na laag:',
-      tokenLayer: 'Tekenlaag',
+      tokenLayer: 'Tokenlaag',
       gmLayer: 'GM-laag',
       mapLayer: 'Kaartlaag',
       hideSelected: 'Versteek geselekteerde',
-      revealSelected: 'Reveal Selected',
-      revealReinforcements: 'Onthul op Token Layer',
-      positionSaving: 'Posisie stoor',
+      revealSelected: 'Onthul geselekteerde',
+      revealReinforcements: 'Onthul op tokenlaag',
+      positionSaving: 'Stoor van posisies',
       savePositions: 'Stoor posisies',
       restorePositions: 'Herstel posisies',
-      encounterTemplates: 'Ontmoet sjablone',
-      saveEncounter: 'Stoor ontmoeting …',
-      loadEncounter: 'Laai ontmoeting …',
-      deleteEncounter: 'Vee ontmoeting uit …',
+      encounterTemplates: 'Ontmoetingsjablone',
+      saveEncounter: 'Stoor ontmoeting…',
+      loadEncounter: 'Laai ontmoeting…',
+      deleteEncounter: 'Vee ontmoeting uit…',
       listEncounters: 'Lys ontmoetings',
-      resetRecovery: 'Herstel en herstel',
-      resetSelected: 'Stel Gekies terug',
+      resetRecovery: 'Terugstel en herstel',
+      resetSelected: 'Stel geselekteerde terug',
       resetPage: 'Stel bladsy terug',
       resetAll: 'Stel alles terug',
-      reporting: 'Verslagdoening',
-      refreshReport: 'Herlaai verslag',
-      selectedReport: 'Gekies',
-      changedReport: 'Verander',
-      clearReport: 'Duidelik',
-      help: 'Help',
+      reporting: 'Verslag',
+      refreshReport: 'Verfris verslag',
+      selectedReport: 'Geselekteerde',
+      changedReport: 'Veranderde',
+      clearReport: 'Vee uit',
+      help: 'Hulp',
       rebuildJournals: 'Herbou joernale',
-      commandDeck: 'Beveldek',
+      commandDeck: 'Opdragpaneel',
       deckViewAll: 'Almal',
       deckViewScaling: 'Skaal',
       deckViewPositioning: 'Posisionering',
-      deckViewAdmin: 'Admin',
-      deckViewLabel: 'Bekyk:',
+      deckViewAdmin: 'Bestuur',
+      deckViewLabel: 'Aansig:',
       languageCode: 'Kode',
       languageName: 'Taal',
       languageNative: 'Naam in eie taal',
-      partySizeLabel: 'Partytjie grootte:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'AC wysiger:',
+      partySizeLabel: 'Groepgrootte:',
+      hpPercentLabel: 'LP %:',
+      acModLabel: 'PK-wysiger:',
       load: 'Laai',
       delete: 'Vee uit',
       quickActions: 'Vinnige aksies',
-      config: 'Config',
+      config: 'Konfigurasie',
       quickActionsDesc:
-        'Vinnige toegang tot die mees gebruikte partytjie-skaalvoorinstellings en baastipes.',
+        'Vinnige toegang tot die mees gebruikte groep-voorafinstellings en baastipes.',
       partyScalingDesc:
-        'Pas skaal onmiddellik toe op geselekteerde tekens. Met geen keuse nie, faseer die waardes vir Pas skaal toe.',
+        "Pas skaal dadelik toe op geselekteerde tokens. Sonder 'n keuse word die waardes gereed gehou vir Pas skaal toe op geselekteerde.",
       customScalingDesc:
-        'Is onmiddellik van toepassing op geselekteerde tokens. Verhoog eers individuele waardes, gebruik dan Pas skaal toe wanneer geen tokens gekies is nie.',
+        'Geld dadelik vir geselekteerde tokens. As geen tokens gekies is nie, word die waardes gereed gehou; gebruik dan Pas skaal toe op geselekteerde.',
       bossToolsDesc:
-        'Pas rolvoorinstellings toe op geselekteerde tekens - Minion verminder statistieke, baas en legendaries versterk hulle.',
+        'Pas rol-voorafinstellings toe op geselekteerde tokens — Handlanger verlaag waardes, Baas en Legendaries verhoog hulle.',
       reinforcementsDesc:
         'Dupliseer geselekteerde tokens op die kaart en nommer herhaalde tokenname outomaties.',
       layerVisibilityDesc:
-        'Beweeg geselekteerde tekens tussen lae of wissel hul sigbaarheid vir spelers.',
-      positionSavingDesc: 'Snapshot token-posisies op die huidige bladsy en herstel dit enige tyd.',
+        'Skuif geselekteerde tokens tussen lae of wissel hul sigbaarheid vir spelers.',
+      positionSavingDesc: 'Stoor tokenposisies op die huidige bladsy en herstel hulle enige tyd.',
       encounterTemplatesDesc:
-        "Stoor die huidige bladsystatus as 'n benoemde sjabloon en herstel dit in toekomstige sessies.",
+        "Stoor die huidige toestand van die bladsy as 'n benoemde sjabloon en herstel dit in toekomstige sessies.",
       resetRecoveryDesc:
-        'Herstel nagespoorde tokens na hul oorspronklike statistieke en verwyder hul spoorrekords.',
+        'Herstel nagespoorde tokens na hul oorspronklike waardes en verwyder hul spoordata.',
       reportingDesc:
-        "Verfris die statusjoernaal met 'n opsomming van nagespoorde tekens en toegepaste veranderinge.",
-      configDesc: 'Stel in watter tekenbalke HP en AC volg, en kies die koppelvlaktaal.',
-      helpDesc: 'Bekyk die volledige opdragverwysing of herbou die Command Deck en statusjoernale.',
-      setHpBar1: 'Stel HP-balk 1 in',
-      setHpBar2: 'Stel HP bar 2',
-      setAcBar2: 'Stel AC bar 2',
-      disableAc: 'Deaktiveer AC',
+        "Verfris die statusjoernaal met 'n opsomming van nagespoorde tokens en toegepaste veranderinge.",
+      configDesc: 'Stel watter tokenbalke LP en PK wys, en kies die koppelvlaktaal.',
+      helpDesc: 'Bekyk al die opdragte of herbou die Opdragpaneel en statusjoernaal.',
+      setHpBar1: 'Stel LP-balk 1',
+      setHpBar2: 'Stel LP-balk 2',
+      setAcBar2: 'Stel PK-balk 2',
+      disableAc: 'Deaktiveer PK',
       presetReference: 'Voorafinstelling-verwysing',
       presetReferenceDesc:
-        "Wat elke voorafinstelling verander. Die voorbeelde is vir 'n monster met {hp} HP en AC {ac}. HP word tot die naaste heelgetal afgerond, en 'n gewonde monster behou dieselfde deel van sy HP.",
+        "Wat elke voorafinstelling verander. Die voorbeelde is vir 'n monster met {hp} LP en PK {ac}. LP word tot die naaste heelgetal afgerond, en 'n gewonde monster behou dieselfde deel van sy LP.",
       partyPresets: 'Groep-voorafinstellings',
       bossPresets: 'Baas-voorafinstellings',
       presetPlayers: 'Spelers',
@@ -984,6 +435,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Ná ’n bladsyterugstelling, ’n volle terugstelling of ’n gelaaide ontmoeting: bied aan om bloed van Blood and Honor te verwyder, verwyder dit altyd, of los dit.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} is gereed.',
+      welcome:
+        'Dankie dat jy Combat Encounter Director geïnstalleer het. Maak die uitdeelstuk Opdragpaneel oop vir al die knoppies, of tik {command} vir die vinnige kieslys.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
     report: {
       summary: 'Opsomming',
       generated: 'Gegenereer',
@@ -991,106 +448,159 @@ const CombatEncounterDirectorMod = (() => {
       trackedTokens: 'Nagespoorde tokens',
       changed: 'Verander',
       hiddenGm: 'Versteek (GM-laag)',
-      bossesLegendary: 'Base / Legendaries',
-      minions: 'Minions',
-      noTrackedTokens: 'Geen nagespoorde tekens nie.',
-      tokenCol: 'Teken',
+      bossesLegendary: 'Base / Legendariese',
+      minions: 'Handlangers',
+      noTrackedTokens: 'Geen nagespoorde tokens nie.',
+      tokenCol: 'Token',
       layerCol: 'Laag',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Vooraf ingesteld',
+      hpCol: 'LP',
+      acCol: 'PK',
+      presetCol: 'Voorafinstelling',
+      deleted: '[uitgevee]',
+      placeholder: 'Voer {command} uit om hierdie verslag te vul.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Klein groep',
+      standard: 'Standaardgroep',
+      large: 'Groot groep',
+      convention: 'Konvensietafel',
+      massive: 'Reusagtige tafel',
+      minion: 'Handlanger',
+      elite: 'Elite',
+      boss: 'Baas',
+      legendary: 'Legendaries',
+    },
+    chat: {
+      error: 'Fout:',
+      example: 'Voorbeeld: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skaal volgens voorafinstelling',
+      scaleByPartySize: 'Skaal volgens groepgrootte',
+      setHp: 'Stel LP-%',
+      setAcModifier: 'Stel PK-wysiger',
+      applyPendingScaling: 'Pas wagtende skaal toe',
+      bossPreset: 'Baas-voorafinstelling',
+      eliteMinion: 'Elite / Handlanger',
+      legendary: 'Legendaries',
+      duplicateTokens: 'Dupliseer tokens',
+      autonumberTokens: 'Nommer tokens outomaties',
+      moveToGmLayer: 'Skuif na die GM-laag',
+      moveToTokenLayer: 'Skuif na die tokenlaag',
+      hideSelected: 'Versteek geselekteerde',
+      revealSelected: 'Onthul geselekteerde',
+      revealById: 'Onthul volgens ID (ook uit Mods)',
+      savePositions: 'Stoor posisies',
+      restorePositions: 'Herstel posisies',
+      saveEncounter: 'Stoor ontmoeting',
+      loadEncounter: 'Laai ontmoeting',
+      listEncounters: 'Lys ontmoetings',
+      resetSelected: 'Stel geselekteerde terug',
+      resetPage: 'Stel bladsy terug',
+      resetAll: 'Stel alles terug',
+      clearBlood: 'Verwyder bloed (Blood and Honor)',
+      clearBloodSetting: 'Instelling vir bloedverwydering',
+      reportRefresh: 'Verfris verslag',
+      reportChanged: 'Verslag oor veranderde tokens',
+      config: 'Instellings',
+      setLanguage: 'Stel taal',
+      readyMessageAtLoad: 'Gereed-boodskap by laai',
+      rebuildJournals: 'Herbou joernale',
     },
   };
 
   const TRANSLATION$m = {
     titles: {
-      scriptReady: 'Guió llest',
       scalingApplied: 'Escalat aplicat',
-      scalingPresetReady: 'Escalat predefinit llest',
-      hpUpdated: "Escalat d'HP actualitzat",
-      acUpdated: 'Escalat AC actualitzat',
-      bossPreset: 'Preconfiguració del cap: {preset}',
+      scalingPresetReady: "Preajust d'escalat a punt",
+      hpUpdated: 'Escalat de PC actualitzat',
+      acUpdated: 'Escalat de CA actualitzat',
+      bossPreset: 'Preajust de boss: {preset}',
       partySize: 'Mida del grup: {size}',
       reinforcementsCreated: 'Reforços creats',
       tokensNumbered: 'Fitxes numerades',
       layerChanged: 'Capa canviada',
       tokensHidden: 'Fitxes ocultes',
-      tokensRevealed: "S'han revelat fitxes",
-      positionsSaved: 'Posicions guardades',
+      tokensRevealed: 'Fitxes revelades',
+      positionsSaved: 'Posicions desades',
       positionsRestored: 'Posicions restaurades',
-      encounterSaved: 'Encontre guardat',
+      encounterSaved: 'Trobada desada',
       encounterLoaded: 'Trobada carregada',
-      encounterDeleted: "S'ha eliminat la trobada",
-      savedEncounters: 'Trobades guardades',
-      tokensReset: 'Restabliment de fitxes',
-      pageReset: 'Restableix la pàgina',
-      allReset: 'Restableix tots els fitxes',
+      encounterDeleted: 'Trobada suprimida',
+      savedEncounters: 'Trobades desades',
+      tokensReset: 'Fitxes restablertes',
+      pageReset: 'Pàgina restablerta',
+      allReset: 'Totes les fitxes restablertes',
       reportUpdated: 'Informe actualitzat',
       reportCleared: 'Informe esborrat',
-      journalsRebuilt: 'Revistes reconstruïdes',
-      deckUpdated: "S'ha actualitzat la plataforma de comandaments",
+      journalsRebuilt: 'Diaris reconstruïts',
+      deckUpdated: "Tauler d'ordres actualitzat",
       configUpdated: 'Configuració actualitzada',
       currentConfig: 'Configuració actual',
       help: '{name} — Ajuda',
       bloodCleared: 'Sang eliminada',
     },
     errors: {
+      invalidOnOff: '«{value}» no és on ni off.',
+      invalidOnOffHint: 'Fes servir on o off, per exemple {command}.',
       unknownCommand: 'Ordre desconeguda: "{sub}".',
       unknownCommandHint: "Escriviu !ced help per obtenir una llista d'ordres.",
       noTokensSelected: "No s'han seleccionat fitxes. Seleccioneu primer les fitxes al mapa.",
-      unknownScaleAction: 'Acció d\'escala desconeguda: "{action}".',
+      unknownScaleAction: 'Acció d\'escalat desconeguda: "{action}".',
       scaleActionHint: 'Accions vàlides: preset, party, hp, ac, apply',
-      unknownPartyPreset: 'Preconfiguració de la part desconeguda: "{preset}".',
-      partyPresetHint: 'Valors predefinits vàlids: {presets}',
-      missingBossPreset: 'Falta el nom predefinit del cap.',
-      missingBossPresetHint: 'Valors predefinits vàlids: {presets}',
-      unknownBossPreset: 'Preconfiguració de cap desconeguda: "{preset}".',
-      unknownBossPresetHint: 'Valors predefinits vàlids: {presets}',
-      unknownReinforceAction: 'Acció de reforç desconeguda: "{action}".',
-      reinforceActionHint: 'Accions vàlides: duplicar, enumerar, mostrar',
+      unknownPartyPreset: 'Preajust de grup desconegut: "{preset}".',
+      partyPresetHint: 'Preajustos vàlids: {presets}',
+      missingBossPreset: 'Falta el nom del preajust de boss.',
+      missingBossPresetHint: 'Preajustos vàlids: {presets}',
+      unknownBossPreset: 'Preajust de boss desconegut: "{preset}".',
+      unknownBossPresetHint: 'Preajustos vàlids: {presets}',
+      unknownReinforceAction: 'Acció de reforços desconeguda: "{action}".',
+      reinforceActionHint: 'Accions vàlides: duplicate, enumerate, show',
       noReinforcementsToReveal: 'No hi ha reforços recents per revelar.',
-      noReinforcementsToRevealHint: 'Utilitzeu !ced reinforce duplicat primer.',
+      noReinforcementsToRevealHint: 'Utilitzeu primer !ced reinforce duplicate.',
       unknownLayer: 'Capa desconeguda: "{layer}".',
-      layerHint: 'Capes vàlides: testimoni, gm, mapa',
+      layerHint: 'Capes vàlides: token, gm, map',
       unknownPositionAction: 'Acció de posició desconeguda: "{action}".',
-      positionActionHint: 'Accions vàlides: desar, restaurar',
+      positionActionHint: 'Accions vàlides: save, restore',
       unknownEncounterAction: 'Acció de trobada desconeguda: "{action}".',
-      encounterActionHint: 'Accions vàlides: desar, carregar, suprimir, llistar',
+      encounterActionHint: 'Accions vàlides: save, load, delete, list',
       encounterNameRequired: 'Nom de trobada obligatori.',
-      encounterNameRequiredHint: 'Exemple: !ced encounter salva goblin-emboscada',
-      encounterNotFound: 'No s\'ha trobat la trobada "{name}".',
-      encounterNotFoundHint:
-        'Utilitzeu la llista de trobades del director per veure les trobades desades.',
+      encounterNameRequiredHint: 'Exemple: !ced encounter save goblin-ambush',
+      encounterNotFound: 'No s\'ha trobat cap trobada amb el nom "{name}".',
+      encounterNotFoundHint: 'Utilitzeu !ced encounter list per veure les trobades desades.',
       unknownResetScope: 'Àmbit de restabliment desconegut: "{scope}".',
-      resetScopeHint: 'Àmbits vàlids: seleccionat, pàgina, tots',
+      resetScopeHint: 'Àmbits vàlids: selected, page, all',
       unknownReportAction: 'Acció d\'informe desconeguda: "{action}".',
-      reportActionHint: 'Accions vàlides: actualitzar, seleccionar, canviar, esborrar',
+      reportActionHint: 'Accions vàlides: refresh, selected, changed, clear',
       unknownJournalAction: 'Acció de diari desconeguda: "{action}".',
-      journalActionHint: 'Accions vàlides: reconstruir',
-      unknownDeckView: 'Vista de la coberta desconeguda: "{view}".',
-      deckViewHint: 'Visualitzacions vàlides: totes, escala, posicionament, admin',
+      journalActionHint: 'Accions vàlides: rebuild',
+      unknownDeckView: 'Vista del Tauler d\'ordres desconeguda: "{view}".',
+      deckViewHint: 'Visualitzacions vàlides: all, scaling, positioning, admin',
       unknownConfigKey: 'Clau de configuració desconeguda: "{key}".',
-      configKeyHint: 'Claus vàlides: hp-bar, ac-bar, clear-blood, idioma',
-      invalidHpBar: 'Barra d\'HP no vàlida: "{value}".',
+      configKeyHint: 'Opcions vàlides: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Barra de PC no vàlida: "{value}".',
       invalidHpBarHint: 'Opcions vàlides: {options}',
       invalidAcBar: 'Barra de CA no vàlida: "{value}".',
       invalidAcBarHint: 'Opcions vàlides: {options}',
       invalidLanguage: 'Idioma no vàlid: "{value}".',
       invalidLanguageHint: 'Admesos: {locales}',
-      invalidPartySize: 'La mida del grup ha de ser un número entre 1 i 30 (obté "{value}").',
-      invalidHpPercent:
-        'El percentatge d\'HP ha d\'estar entre 1 i 1.000 (obté "{value}"). Exemple: 150',
+      invalidPartySize:
+        'La mida del grup ha de ser un número entre 1 i 30 (valor rebut: "{value}").',
+      invalidHpPercent: 'El percentatge de PC ha d\'estar entre 1 i 1000 (valor rebut: "{value}").',
       invalidAcModifier:
-        'El modificador de CA ha d\'estar entre -10 i +10 (obté "{value}"). Exemple: +2',
+        'El modificador de CA ha d\'estar entre -10 i +10 (valor rebut: "{value}").',
       damageScalingRemoved:
-        "L'escala de danys es va eliminar a la versió 1.0.2 perquè mai no canviava res a la fitxa. Els valors predefinits ara només escalen HP i AC; ajusta tu mateix les tirades de dany si vols que una criatura colpegi més fort.",
+        "L'escalat de dany es va eliminar a la versió 1.0.2 perquè mai no canviava res a la fitxa. Els preajustos ara només escalen els PC i la CA; ajusta tu mateix les tirades de dany si vols que una criatura colpegi més fort.",
       invalidDuplicateCount:
-        'El nombre de duplicats ha d\'estar entre 1 i 50 (obté "{value}"). Exemple: 3',
+        'El nombre de còpies ha d\'estar entre 1 i 50 (valor rebut: "{value}").',
       invalidEncounterName:
         'Nom de trobada no vàlid: "{name}". Els noms poden contenir lletres, dígits, espais, guions i guions baixos (màxim 64 caràcters).',
-      invalidEncounterNameHint: 'Exemple: !ced encounter salva goblin-emboscada',
+      invalidEncounterNameHint: 'Exemple: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        "L'operació crearia fitxes {requested}, superant el límit de {limit}. Seleccioneu menys fitxes o utilitzeu un recompte més petit.",
+        "L'operació crearia {requested} fitxes i superaria el límit de {limit}. Seleccioneu menys fitxes o utilitzeu un nombre més petit.",
       unexpectedError: "S'ha produït un error inesperat: {message}",
       unexpectedErrorHint: "Consulteu la consola de l'API per obtenir més informació.",
       unknownBloodAction: 'Acció de sang desconeguda: "{action}".',
@@ -1098,136 +608,147 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'El Mod Blood and Honor no està instal·lat.',
       invalidClearBlood: 'Opció de sang no vàlida: "{value}".',
       invalidClearBloodHint: 'Opcions vàlides: {options}',
+      directorConflict:
+        'Un altre Mod també fa servir {legacy}, així que Combat Encounter Director ja no hi respon. Canvieu les macros perquè facin servir {command}.',
     },
     confirm: {
-      scalingPresetPending: "Seleccioneu fitxes i feu clic a Aplica l'escala.",
-      journalsRebuilt: "La plataforma de comandaments i el diari d'estat s'han regenerat.",
-      deckUpdated: "La plataforma de comandaments s'ha regenerat mitjançant la vista {view}.",
+      scalingPresetPending: "Seleccioneu fitxes i feu clic a Aplica l'escalat a la selecció.",
+      journalsRebuilt: "El Tauler d'ordres i el diari d'estat s'han regenerat.",
+      deckUpdated: "El Tauler d'ordres s'ha regenerat amb la vista {view}.",
       reportCleared: "S'ha esborrat l'informe.",
-      scriptReadyHint:
-        'Obriu el diari Combat Encounter Director - Command Deck per al tauler de control.',
+      scriptReadyHint: 'Obriu el document {handout} per al tauler de control.',
       langSet: "S'ha definit l'idioma a {locale}.",
     },
     labels: {
-      preset: 'Preestablert',
-      nearestPreset: 'Preestablert més proper',
-      hp: 'HP',
-      ac: 'AC',
+      showReadyMessage: 'Mostra el missatge de preparat en carregar',
+      preset: 'Preajust',
+      nearestPreset: 'Preajust més proper',
+      hp: 'PC',
+      ac: 'CA',
       acModifier: 'Modificador de CA',
       appliedTo: 'Aplicat a',
-      copiesPerToken: 'Còpies per testimoni',
+      copiesPerToken: 'Còpies per fitxa',
       totalCreated: 'Total creat',
-      renamed: 'Reanomenat',
+      renamed: 'Reanomenades',
       layer: 'Capa',
-      moved: 'Mogut',
-      hidden: 'Ocult',
-      revealed: 'Revelat',
-      saved: 'Desat',
-      restored: 'Restaurat',
-      noSavedPosition: "No s'ha guardat cap posició",
-      tokensCaptured: 'Fitxes capturades',
-      loaded: 'Carregat',
-      missingTokens: 'Falten fitxes',
-      reset: 'Restableix',
-      notTracked: 'No es fa un seguiment',
+      moved: 'Mogudes',
+      hidden: 'Ocultes',
+      revealed: 'Revelades',
+      saved: 'Desades',
+      restored: 'Restaurades',
+      noSavedPosition: 'Sense posició desada',
+      tokensCaptured: 'Fitxes registrades',
+      loaded: 'Carregada',
+      missingTokens: 'Fitxes que falten',
+      reset: 'Restablertes',
+      notTracked: 'Sense seguiment',
       tokensInReport: "Fitxes a l'informe",
       selectedTokensInReport: "Fitxes seleccionades a l'informe",
-      changedTokensInReport: "S'han canviat les fitxes a l'informe",
-      hpBar: "Barra d'HP",
+      changedTokensInReport: "Fitxes modificades a l'informe",
+      hpBar: 'Barra de PC',
       acBar: 'Barra de CA',
       language: 'Llengua',
-      noEncountersSaved: "Encara no s'ha guardat cap trobada.",
+      noEncountersSaved: "Encara no s'ha desat cap trobada.",
       name: 'Nom',
-      deleted: "S'ha suprimit",
-      duplicateFailed: 'No duplicat',
+      deleted: 'Suprimida',
+      duplicateFailed: 'No duplicades',
       duplicateFailedHint:
-        'La imatge no està a la biblioteca de Roll20: afegiu-la a la vostra biblioteca o configureu la imatge del testimoni manualment.',
+        'La imatge no és a la biblioteca de Roll20: afegiu-la a la vostra biblioteca o definiu la imatge de la fitxa manualment.',
       bloodRemoved: 'Sang eliminada',
       clearBlood: 'Elimina la sang',
+      hpSetTo: 'Fixats a {hp}',
     },
     ui: {
-      applyScalingButton: "Aplica l'escala als seleccionats",
-      partyScaling: 'Escalada de festes',
+      menu: 'Menú',
+      settings: 'Configuració',
+      hideReady: 'Amaga en carregar',
+      on: 'Activat',
+      off: 'Desactivat',
+      showReadyMessageDesc:
+        "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+      languageSwitch: 'Fes clic en un codi per canviar a aquella llengua.',
+      applyScalingButton: "Aplica l'escalat a la selecció",
+      partyScaling: 'Escalat del grup',
       customScaling: 'Escalat personalitzat',
-      bossTools: 'Eines del cap',
-      bossPresetHint: 'Aplica el valor predefinit als fitxes seleccionats',
+      bossTools: 'Eines de boss',
+      bossPresetHint: 'Aplica el preajust a les fitxes seleccionades',
       reinforcements: 'Reforços',
-      duplicateSelected: 'Duplicat seleccionat:',
-      customDuplicate: 'Personalitzat…',
-      autoNumber: 'Número automàtic seleccionat',
+      duplicateSelected: 'Duplica la selecció:',
+      customDuplicate: 'Un altre nombre…',
+      autoNumber: 'Numera la selecció',
       layerVisibility: 'Capa i visibilitat',
       moveToLayer: 'Mou a la capa:',
-      tokenLayer: 'Capa de testimoni',
-      gmLayer: 'Capa GM',
-      mapLayer: 'Capa de mapa',
-      hideSelected: 'Amaga els seleccionats',
-      revealSelected: 'Revela els seleccionats',
-      revealReinforcements: 'Revela a la capa de testimoni',
-      positionSaving: 'Estalvi de posició',
-      savePositions: 'Guarda posicions',
-      restorePositions: 'Restaurar posicions',
+      tokenLayer: 'Capa de fitxes',
+      gmLayer: 'Capa del DJ',
+      mapLayer: 'Capa del mapa',
+      hideSelected: 'Amaga la selecció',
+      revealSelected: 'Revela la selecció',
+      revealReinforcements: 'Revela a la capa de fitxes',
+      positionSaving: 'Desament de posicions',
+      savePositions: 'Desa les posicions',
+      restorePositions: 'Restaura les posicions',
       encounterTemplates: 'Plantilles de trobada',
-      saveEncounter: 'Desa la trobada...',
-      loadEncounter: 'Carrega la trobada...',
-      deleteEncounter: 'Suprimeix la trobada...',
+      saveEncounter: 'Desa la trobada…',
+      loadEncounter: 'Carrega la trobada…',
+      deleteEncounter: 'Suprimeix la trobada…',
       listEncounters: 'Llista de trobades',
       resetRecovery: 'Restabliment i recuperació',
       resetSelected: 'Restableix la selecció',
       resetPage: 'Restableix la pàgina',
       resetAll: 'Restableix tot',
       reporting: 'Informes',
-      refreshReport: "Informe d'actualització",
-      selectedReport: 'Seleccionat',
-      changedReport: 'Canviat',
-      clearReport: 'Clar',
+      refreshReport: "Actualitza l'informe",
+      selectedReport: 'Seleccionades',
+      changedReport: 'Modificades',
+      clearReport: 'Esborra',
       help: 'Ajuda',
-      rebuildJournals: 'Reconstrueix revistes',
-      commandDeck: 'Comandament de la plataforma',
-      deckViewAll: 'Tots',
+      rebuildJournals: 'Reconstrueix els diaris',
+      commandDeck: "Tauler d'ordres",
+      deckViewAll: 'Tot',
       deckViewScaling: 'Escalat',
       deckViewPositioning: 'Posicionament',
-      deckViewAdmin: 'Admin',
-      deckViewLabel: 'Visualització:',
+      deckViewAdmin: 'Administració',
+      deckViewLabel: 'Vista:',
       languageCode: 'Codi',
       languageName: 'Llengua',
       languageNative: 'Nom nadiu',
-      partySizeLabel: 'Mida del partit:',
-      hpPercentLabel: 'HP %:',
+      partySizeLabel: 'Mida del grup:',
+      hpPercentLabel: 'PC %:',
       acModLabel: 'Modificador de CA:',
       load: 'Carrega',
       delete: 'Suprimeix',
       quickActions: 'Accions ràpides',
-      config: 'Config',
-      quickActionsDesc: 'Accés ràpid als valors predefinits i als tipus de cap més utilitzats.',
+      config: 'Configuració',
+      quickActionsDesc: 'Accés ràpid als preajustos de grup i als tipus de boss més utilitzats.',
       partyScalingDesc:
-        "Aplica l'escala immediatament als fitxes seleccionats. Sense cap selecció, classifica els valors per a Aplicar escala.",
+        "Aplica l'escalat immediatament a les fitxes seleccionades. Sense cap selecció, deixa els valors preparats per a Aplica l'escalat a la selecció.",
       customScalingDesc:
-        "S'aplica immediatament als fitxes seleccionats. Organitzeu primer els valors individuals i, a continuació, utilitzeu Aplica l'escala quan no hi hagi cap testimoni seleccionat.",
+        "S'aplica immediatament a les fitxes seleccionades. Si no n'hi ha cap, els valors queden preparats; després utilitzeu Aplica l'escalat a la selecció.",
       bossToolsDesc:
-        'Apliqueu els valors predefinits als fitxes seleccionats: Minion redueix les estadístiques, Boss i Legendary les augmenten.',
+        'Apliqueu els preajustos de rol a les fitxes seleccionades: Esbirro redueix les estadístiques, Boss i Llegendari les augmenten.',
       reinforcementsDesc:
-        'Duplica les fitxes seleccionades al mapa i numera automàticament els noms de fitxes repetides.',
+        'Duplica les fitxes seleccionades al mapa i numera automàticament els noms repetits.',
       layerVisibilityDesc:
         'Mou les fitxes seleccionades entre capes o canvia la seva visibilitat per als jugadors.',
       positionSavingDesc:
-        'Captura les posicions dels testimonis a la pàgina actual i restaura-les en qualsevol moment.',
+        'Registra les posicions de les fitxes a la pàgina actual i restaura-les en qualsevol moment.',
       encounterTemplatesDesc:
-        "Deseu l'estat actual de la pàgina com a plantilla amb nom i restaurau-lo en sessions futures.",
+        "Deseu l'estat actual de la pàgina com a plantilla amb nom i restaureu-lo en sessions futures.",
       resetRecoveryDesc:
-        'Restaura els fitxes de seguiment a les seves estadístiques originals i elimina els seus registres de seguiment.',
+        'Torna les fitxes en seguiment a les seves estadístiques originals i elimina els seus registres de seguiment.',
       reportingDesc:
-        "Actualitzeu el diari d'estat amb un resum dels testimonis de seguiment i dels canvis aplicats.",
+        "Actualitzeu el diari d'estat amb un resum de les fitxes en seguiment i dels canvis aplicats.",
       configDesc:
-        "Estableix quines barres de testimoni segueixen HP i AC i tria l'idioma de la interfície.",
+        "Estableix quines barres de fitxa mostren els PC i la CA i tria l'idioma de la interfície.",
       helpDesc:
-        "Consulteu la referència completa de l'ordre o reconstruïu el Command Deck i els diaris d'estat.",
-      setHpBar1: 'Estableix la barra HP 1',
-      setHpBar2: 'Estableix la barra HP 2',
-      setAcBar2: 'Estableix la barra AC 2',
-      disableAc: "Desactiva l'AC",
+        "Consulteu la referència completa d'ordres o reconstruïu el Tauler d'ordres i el diari d'estat.",
+      setHpBar1: 'Estableix la barra de PC 1',
+      setHpBar2: 'Estableix la barra de PC 2',
+      setAcBar2: 'Estableix la barra de CA 2',
+      disableAc: 'Desactiva la CA',
       presetReference: 'Referència de preajustos',
       presetReferenceDesc:
-        "Què canvia cada preconfiguració. Els exemples són per a un monstre amb {hp} HP i AC {ac}. HP s'arrodoneix al nombre sencer més proper i un monstre ferit conserva la mateixa part dels seus HP.",
+        "Què canvia cada preajust. Els exemples són per a un monstre amb {hp} PC i CA {ac}. Els PC s'arrodoneixen al nombre enter més proper i un monstre ferit conserva la mateixa part dels seus PC.",
       partyPresets: 'Preajustos de grup',
       bossPresets: 'Preajustos de boss',
       presetPlayers: 'Jugadors',
@@ -1239,236 +760,307 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Sempre',
       clearBlood_off: 'Mai',
       clearBloodDesc:
-        'Després de reiniciar una pàgina, reiniciar-ho tot o carregar un encontre: ofereix eliminar la sang de Blood and Honor, elimina-la sempre o deixa-la.',
+        'Després de restablir una pàgina, restablir-ho tot o carregar una trobada: ofereix eliminar la sang de Blood and Honor, elimina-la sempre o deixa-la.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} està a punt.',
+      welcome:
+        "Gràcies per instal·lar Combat Encounter Director. Obre el document Tauler d'ordres per a tots els controls, o escriu {command} per al menú ràpid.",
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
     },
     report: {
       summary: 'Resum',
       generated: 'Generat',
       tokensOnPage: 'Fitxes a la pàgina',
-      trackedTokens: 'Fitxes de seguiment',
-      changed: 'Canviat',
-      hiddenGm: 'Ocult (capa GM)',
-      bossesLegendary: 'Caps / Llegendari',
-      minions: 'Minions',
-      noTrackedTokens: 'No hi ha fitxes de seguiment.',
-      tokenCol: 'Token',
+      trackedTokens: 'Fitxes en seguiment',
+      changed: 'Modificades',
+      hiddenGm: 'Ocultes (capa del DJ)',
+      bossesLegendary: 'Bosses / Llegendaris',
+      minions: 'Esbirros',
+      noTrackedTokens: 'No hi ha fitxes en seguiment.',
+      tokenCol: 'Fitxa',
       layerCol: 'Capa',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Preestablert',
+      hpCol: 'PC',
+      acCol: 'CA',
+      presetCol: 'Preajust',
+      deleted: '[suprimit]',
+      placeholder: 'Executeu {command} per omplir aquest informe.',
+      statusHandout: 'Estat',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Grup petit',
+      standard: 'Grup estàndard',
+      large: 'Grup gran',
+      convention: 'Taula de jornades',
+      massive: 'Taula enorme',
+      minion: 'Esbirro',
+      elite: 'Elit',
+      boss: 'Boss',
+      legendary: 'Llegendari',
+    },
+    chat: {
+      error: 'Error:',
+      example: 'Exemple: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escala amb un preajust',
+      scaleByPartySize: 'Escala segons la mida del grup',
+      setHp: 'Fixa el % de PC',
+      setAcModifier: 'Fixa el modificador de CA',
+      applyPendingScaling: "Aplica l'escalat pendent",
+      bossPreset: 'Preajust de boss',
+      eliteMinion: 'Elit / Esbirro',
+      legendary: 'Llegendari',
+      duplicateTokens: 'Duplica fitxes',
+      autonumberTokens: 'Numera fitxes',
+      moveToGmLayer: 'Mou a la capa del DJ',
+      moveToTokenLayer: 'Mou a la capa de fitxes',
+      hideSelected: 'Amaga la selecció',
+      revealSelected: 'Revela la selecció',
+      revealById: "Revela per ID (també des d'altres Mods)",
+      savePositions: 'Desa les posicions',
+      restorePositions: 'Restaura les posicions',
+      saveEncounter: 'Desa una trobada',
+      loadEncounter: 'Carrega una trobada',
+      listEncounters: 'Llista de trobades',
+      resetSelected: 'Restableix la selecció',
+      resetPage: 'Restableix la pàgina',
+      resetAll: 'Restableix tot',
+      clearBlood: 'Elimina la sang (Blood and Honor)',
+      clearBloodSetting: "Opció d'eliminar la sang",
+      reportRefresh: "Actualitza l'informe",
+      reportChanged: 'Informe de fitxes canviades',
+      config: 'Configuració',
+      setLanguage: 'Canvia la llengua',
+      readyMessageAtLoad: 'Missatge de preparat en carregar',
+      rebuildJournals: 'Reconstrueix els diaris',
     },
   };
 
   const TRANSLATION$l = {
     titles: {
-      scriptReady: '腳本就緒',
-      scalingApplied: '應用縮放',
+      scalingApplied: '已套用縮放',
       scalingPresetReady: '縮放預設就緒',
-      hpUpdated: 'HP 擴充功能已更新',
-      acUpdated: 'AC 縮放更新',
-      bossPreset: 'Boss 預設：{preset}',
-      partySize: '聚會人數：{size}',
-      reinforcementsCreated: '增援部隊已創建',
-      tokensNumbered: '代幣編號',
-      layerChanged: '圖層已更改',
-      tokensHidden: '代幣隱藏',
-      tokensRevealed: '代幣揭曉',
-      positionsSaved: '職位已保存',
-      positionsRestored: '職位恢復',
+      hpUpdated: 'HP 縮放已更新',
+      acUpdated: 'AC 縮放已更新',
+      bossPreset: '首領預設：{preset}',
+      partySize: '隊伍人數：{size}',
+      reinforcementsCreated: '增援已建立',
+      tokensNumbered: '指示物已編號',
+      layerChanged: '圖層已變更',
+      tokensHidden: '指示物已隱藏',
+      tokensRevealed: '指示物已顯示',
+      positionsSaved: '位置已儲存',
+      positionsRestored: '位置已恢復',
       encounterSaved: '遭遇已儲存',
-      encounterLoaded: '遭遇加載',
-      encounterDeleted: '遭遇刪除',
-      savedEncounters: '保存的遭遇',
-      tokensReset: '代幣重置',
-      pageReset: '頁面重置',
-      allReset: '所有代幣重置',
+      encounterLoaded: '遭遇已載入',
+      encounterDeleted: '遭遇已刪除',
+      savedEncounters: '已儲存的遭遇',
+      tokensReset: '指示物已重設',
+      pageReset: '頁面已重設',
+      allReset: '所有指示物已重設',
       reportUpdated: '報告已更新',
       reportCleared: '報告已清除',
-      journalsRebuilt: '重建期刊',
-      deckUpdated: '指揮台已更新',
-      configUpdated: '配置已更新',
-      currentConfig: '目前配置',
-      help: '{name} — 幫助',
+      journalsRebuilt: '日誌已重建',
+      deckUpdated: '指令面板已更新',
+      configUpdated: '設定已更新',
+      currentConfig: '目前設定',
+      help: '{name} — 說明',
       bloodCleared: '血跡已清除',
     },
     errors: {
+      invalidOnOff: '「{value}」不是 on 也不是 off。',
+      invalidOnOffHint: '請使用 on 或 off，例如 {command}。',
       unknownCommand: '未知指令：「{sub}」。',
-      unknownCommandHint: '輸入 !ced help 以獲得命令列表。',
-      noTokensSelected: '未選擇任何標記。首先選擇地圖上的標記。',
+      unknownCommandHint: '輸入 !ced help 以取得指令清單。',
+      noTokensSelected: '未選取任何指示物。請先在地圖上選取指示物。',
       unknownScaleAction: '未知的縮放操作：「{action}」。',
-      scaleActionHint: '有效動作：預設、派對、hp、ac、應用',
-      unknownPartyPreset: '未知方預設：「{preset}」。',
+      scaleActionHint: '有效動作：preset, party, hp, ac, apply',
+      unknownPartyPreset: '未知的隊伍預設：「{preset}」。',
       partyPresetHint: '有效預設：{presets}',
-      missingBossPreset: '缺少 Boss 預設名稱。',
+      missingBossPreset: '缺少首領預設名稱。',
       missingBossPresetHint: '有效預設：{presets}',
-      unknownBossPreset: '未知的 boss 預設：「{preset}」。',
+      unknownBossPreset: '未知的首領預設：「{preset}」。',
       unknownBossPresetHint: '有效預設：{presets}',
-      unknownReinforceAction: '未知的強化動作：「{action}」。',
-      reinforceActionHint: '有效操作：複製、列舉、顯示',
-      noReinforcementsToReveal: '沒有最近的增援可以透露。',
-      noReinforcementsToRevealHint: '首先使用 !ced 加固重複項。',
+      unknownReinforceAction: '未知的增援操作：「{action}」。',
+      reinforceActionHint: '有效操作：duplicate, enumerate, show',
+      noReinforcementsToReveal: '沒有最近建立的增援可以顯示。',
+      noReinforcementsToRevealHint: '請先使用 !ced reinforce duplicate。',
       unknownLayer: '未知圖層：「{layer}」。',
-      layerHint: '有效層：token、gm、map',
+      layerHint: '有效層：token, gm, map',
       unknownPositionAction: '未知位置操作：「{action}」。',
-      positionActionHint: '有效操作：保存、恢復',
+      positionActionHint: '有效操作：save, restore',
       unknownEncounterAction: '未知的遭遇操作：「{action}」。',
-      encounterActionHint: '有效操作：儲存、載入、刪除、列表',
-      encounterNameRequired: '遇到需要姓名。',
-      encounterNameRequiredHint: '例：!導演遭遇拯救妖精伏擊',
-      encounterNotFound: '遇到“{name}”未找到。',
-      encounterNotFoundHint: '使用!ced遭遇清單查看已儲存的遭遇。',
-      unknownResetScope: '未知的重置範圍：「{scope}」。',
-      resetScopeHint: '有效範圍：選定、頁面、全部',
+      encounterActionHint: '有效操作：save, load, delete, list',
+      encounterNameRequired: '需要遭遇名稱。',
+      encounterNameRequiredHint: '例：!ced encounter save goblin-ambush',
+      encounterNotFound: '找不到遭遇「{name}」。',
+      encounterNotFoundHint: '使用 !ced encounter list 查看已儲存的遭遇。',
+      unknownResetScope: '未知的重設範圍：「{scope}」。',
+      resetScopeHint: '有效範圍：selected, page, all',
       unknownReportAction: '未知的報告操作：「{action}」。',
-      reportActionHint: '有效操作：刷新、選擇、變更、清除',
-      unknownJournalAction: '未知的日記操作：「{action}」。',
-      journalActionHint: '有效動作：重建',
-      unknownDeckView: '未知的甲板視圖：“{view}”。',
-      deckViewHint: '有效視圖：全部、縮放、定位、管理',
-      unknownConfigKey: '未知的配置鍵：「{key}」。',
-      configKeyHint: '有效鍵：hp-bar、ac-bar, clear-blood、語言',
-      invalidHpBar: '生命值欄無效：「{value}」。',
+      reportActionHint: '有效操作：refresh, selected, changed, clear',
+      unknownJournalAction: '未知的日誌操作：「{action}」。',
+      journalActionHint: '有效動作：rebuild',
+      unknownDeckView: '未知的指令面板檢視：「{view}」。',
+      deckViewHint: '有效視圖：all, scaling, positioning, admin',
+      unknownConfigKey: '未知的設定項目：「{key}」。',
+      configKeyHint: '有效設定: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'HP 條無效：「{value}」。',
       invalidHpBarHint: '有效選項：{options}',
-      invalidAcBar: '無效 AC 欄：「{value}」。',
+      invalidAcBar: 'AC 條無效：「{value}」。',
       invalidAcBarHint: '有效選項：{options}',
-      invalidLanguage: '無效語言：「{value}」。',
+      invalidLanguage: '語言無效：「{value}」。',
       invalidLanguageHint: '支援：{locales}',
-      invalidPartySize: '團體人數必須是 1 到 30 之間的數字（得到「{value}」）。',
-      invalidHpPercent: 'HP 百分比必須介於 1 到 1000 之間（得到「{value}」）。範例：150',
-      invalidAcModifier: 'AC 修飾符必須介於 -10 和 +10 之間（得到「{value}」）。範例：+2',
+      invalidPartySize: '隊伍人數必須是 1 到 30 之間的數字（輸入：「{value}」）。',
+      invalidHpPercent: 'HP 百分比必須介於 1 到 1000 之間（輸入：「{value}」）。',
+      invalidAcModifier: 'AC 調整值必須介於 -10 和 +10 之間（輸入：「{value}」）。',
       damageScalingRemoved:
-        '傷害縮放在 1.0.2 版本中被刪除，因為它從未改變標記上的任何內容。預設現在僅縮放 HP 和 AC；如果您希望生物打得更重，請自行調整傷害擲骰。',
-      invalidDuplicateCount: '重複計數必須介於 1 到 50 之間（得到「{value}」）。範例：3',
+        '傷害縮放已在 1.0.2 版中移除，因為它從未改變指示物上的任何內容。預設現在只縮放 HP 和 AC；如果您希望生物打得更痛，請自行調整傷害擲骰。',
+      invalidDuplicateCount: '複製數量必須介於 1 到 50 之間（輸入：「{value}」）。',
       invalidEncounterName:
         '遭遇名稱無效：「{name}」。名稱可以包含字母、數字、空格、連字符和底線（最多 64 個字元）。',
-      invalidEncounterNameHint: '例：!導演遭遇拯救妖精伏擊',
+      invalidEncounterNameHint: '例：!ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        '操作將建立 {requested} 令牌，超出 {limit} 的限制。選擇較少的標記或使用較小的計數。',
+        '此操作會建立 {requested} 個指示物，超出 {limit} 個的上限。請選取較少的指示物或使用較小的數量。',
       unexpectedError: '發生意外錯誤：{message}',
-      unexpectedErrorHint: '檢查 API 控制台以了解詳細資訊。',
-      unknownBloodAction: '未知的血跡動作："{action}"。',
+      unexpectedErrorHint: '詳情請查看 API 主控台。',
+      unknownBloodAction: '未知的血跡操作：「{action}」。',
       bloodActionHint: '有效動作：clear page, clear all',
       bloodNotInstalled: '尚未安裝 Blood and Honor Mod。',
-      invalidClearBlood: '無效的血跡設定："{value}"。',
+      invalidClearBlood: '無效的血跡設定：「{value}」。',
       invalidClearBloodHint: '有效選項：{options}',
+      directorConflict:
+        '另一個 Mod 也使用 {legacy}，因此 Combat Encounter Director 不再回應該指令。請將巨集改為使用 {command}。',
     },
     confirm: {
-      scalingPresetPending: '選擇令牌，然後按一下「套用縮放」。',
-      journalsRebuilt: '命令甲板和狀態日誌已重新產生。',
-      deckUpdated: '命令面板已使用 {view} 視圖重新產生。',
+      scalingPresetPending: '選取指示物，然後點選「將縮放套用到所選指示物」。',
+      journalsRebuilt: '指令面板和狀態日誌已重新產生。',
+      deckUpdated: '指令面板已使用「{view}」檢視重新產生。',
       reportCleared: '報告已清除。',
-      scriptReadyHint: '開啟控制面板的戰鬥遭遇總監 - Command Deck 日誌。',
-      langSet: '語言設定為 {locale}。',
+      scriptReadyHint: '開啟 {handout} 講義即可使用控制面板。',
+      langSet: '語言已設為 {locale}。',
     },
     labels: {
+      showReadyMessage: '載入時顯示就緒訊息',
       preset: '預設',
       nearestPreset: '最近的預設',
-      hp: '惠普',
-      ac: '交流電',
-      acModifier: '交流調節器',
-      appliedTo: '應用於',
-      copiesPerToken: '每個令牌的副本',
+      hp: 'HP',
+      ac: 'AC',
+      acModifier: 'AC 調整值',
+      appliedTo: '套用指示物數',
+      copiesPerToken: '每個指示物的複製數',
       totalCreated: '建立總數',
-      renamed: '更名',
-      layer: '層',
-      moved: '搬家了',
-      hidden: '隱',
-      revealed: '揭曉',
+      renamed: '已重新命名',
+      layer: '圖層',
+      moved: '已移動',
+      hidden: '已隱藏',
+      revealed: '已顯示',
       saved: '已儲存',
       restored: '已恢復',
-      noSavedPosition: '沒有保存位置',
-      tokensCaptured: '捕獲的代幣',
+      noSavedPosition: '沒有已儲存的位置',
+      tokensCaptured: '已記錄的指示物',
       loaded: '已載入',
-      missingTokens: '缺少代幣',
-      reset: '重置',
+      missingTokens: '缺少的指示物',
+      reset: '已重設',
       notTracked: '未追蹤',
-      tokensInReport: '報告中的代幣',
-      selectedTokensInReport: '報告中選定的代幣',
-      changedTokensInReport: '報告中的標記已更改',
-      hpBar: '血量條',
-      acBar: '交流棒',
+      tokensInReport: '報告中的指示物',
+      selectedTokensInReport: '報告中所選的指示物',
+      changedTokensInReport: '報告中已變更的指示物',
+      hpBar: 'HP 條',
+      acBar: 'AC 條',
       language: '語言',
-      noEncountersSaved: '尚未保存任何遭遇。',
-      name: '姓名',
+      noEncountersSaved: '尚未儲存任何遭遇。',
+      name: '名稱',
       deleted: '已刪除',
-      duplicateFailed: '不重複',
-      duplicateFailedHint: '圖像不在 Roll20 庫中 — 新增到您的庫或手動設定令牌圖像。',
+      duplicateFailed: '未複製',
+      duplicateFailedHint: '圖片不在 Roll20 圖庫中 — 請將其加入您的圖庫，或手動設定指示物圖片。',
       bloodRemoved: '血跡已清除',
       clearBlood: '清除血跡',
+      hpSetTo: '設為 {hp}',
     },
     ui: {
-      applyScalingButton: '將縮放應用於所選內容',
-      partyScaling: '聚會規模',
+      menu: '選單',
+      settings: '設定',
+      hideReady: '載入時隱藏',
+      on: '開',
+      off: '關',
+      showReadyMessageDesc:
+        '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
+      languageSwitch: '點選代碼即可切換到該語言。',
+      applyScalingButton: '將縮放套用到所選指示物',
+      partyScaling: '隊伍縮放',
       customScaling: '自訂縮放',
-      bossTools: '老闆工具',
-      bossPresetHint: '將預設應用於選定的標記',
-      reinforcements: '援軍',
-      duplicateSelected: '重複選擇：',
-      customDuplicate: '風俗…',
-      autoNumber: '自動編號選擇',
-      layerVisibility: '圖層和可見性',
+      bossTools: '首領工具',
+      bossPresetHint: '將預設套用到所選指示物',
+      reinforcements: '增援',
+      duplicateSelected: '複製所選指示物：',
+      customDuplicate: '其他數量…',
+      autoNumber: '為所選指示物編號',
+      layerVisibility: '圖層與可見性',
       moveToLayer: '移動到圖層：',
-      tokenLayer: '令牌層',
-      gmLayer: 'GM層',
+      tokenLayer: '指示物圖層',
+      gmLayer: 'GM 圖層',
       mapLayer: '地圖圖層',
-      hideSelected: '隱藏所選內容',
-      revealSelected: '顯示所選內容',
-      revealReinforcements: '在令牌層上顯示',
-      positionSaving: '部位節省',
+      hideSelected: '隱藏所選指示物',
+      revealSelected: '顯示所選指示物',
+      revealReinforcements: '在指示物圖層上顯示',
+      positionSaving: '儲存位置',
       savePositions: '儲存位置',
       restorePositions: '恢復位置',
-      encounterTemplates: '遭遇模板',
-      saveEncounter: '儲存遭遇...',
-      loadEncounter: '負載遭遇...',
-      deleteEncounter: '刪除遭遇...',
+      encounterTemplates: '遭遇範本',
+      saveEncounter: '儲存遭遇…',
+      loadEncounter: '載入遭遇…',
+      deleteEncounter: '刪除遭遇…',
       listEncounters: '列出遭遇',
-      resetRecovery: '重置與恢復',
-      resetSelected: '重置所選內容',
-      resetPage: '重置頁面',
-      resetAll: '全部重置',
+      resetRecovery: '重設與恢復',
+      resetSelected: '重設所選指示物',
+      resetPage: '重設頁面',
+      resetAll: '全部重設',
       reporting: '報告',
       refreshReport: '重新整理報告',
-      selectedReport: '已選擇',
-      changedReport: '改變了',
+      selectedReport: '所選指示物',
+      changedReport: '已變更指示物',
       clearReport: '清除',
-      help: '幫助',
-      rebuildJournals: '重建期刊',
-      commandDeck: '指揮台',
+      help: '說明',
+      rebuildJournals: '重建日誌',
+      commandDeck: '指令面板',
       deckViewAll: '全部',
       deckViewScaling: '縮放',
-      deckViewPositioning: '定位',
-      deckViewAdmin: '行政',
-      deckViewLabel: '看法：',
-      languageCode: '程式碼',
+      deckViewPositioning: '位置',
+      deckViewAdmin: '管理',
+      deckViewLabel: '檢視：',
+      languageCode: '代碼',
       languageName: '語言',
       languageNative: '本地名稱',
-      partySizeLabel: '聚會規模：',
-      hpPercentLabel: '生命值百分比：',
-      acModLabel: '交流調節器：',
+      partySizeLabel: '隊伍人數：',
+      hpPercentLabel: 'HP %：',
+      acModLabel: 'AC 調整值：',
       load: '載入',
       delete: '刪除',
-      quickActions: '快速行動',
-      config: '配置',
-      quickActionsDesc: '快速存取最常用的隊伍擴充預設和 Boss 類型。',
+      quickActions: '快速操作',
+      config: '設定',
+      quickActionsDesc: '快速使用最常用的隊伍預設和首領類型。',
       partyScalingDesc:
-        '立即對選定的令牌套用縮放。在不進行任何選擇的情況下，暫存「套用縮放」的值。',
+        '立即將縮放套用到所選指示物。若未選取指示物，則先保留數值，供「將縮放套用到所選指示物」使用。',
       customScalingDesc:
-        '立即應用於選定的標記。首先暫存各個值，然後在未選擇令牌時使用「套用縮放」。',
-      bossToolsDesc:
-        '將角色預設應用於選定的標記 - Minion 會降低統計數據，Boss 和 Legendary 會提高統計數據。',
-      reinforcementsDesc: '複製地圖上選定的標記並自動對重複的標記名稱進行編號。',
-      layerVisibilityDesc: '在層之間移動選定的令牌或切換其對玩家的可見性。',
-      positionSavingDesc: '快照當前頁面上的令牌位置並隨時恢復它們。',
-      encounterTemplatesDesc: '將當前頁面狀態儲存為命名範本並在以後的會話中恢復它。',
-      resetRecoveryDesc: '將追蹤令牌恢復為其原始統計資料並刪除其追蹤記錄。',
-      reportingDesc: '使用追蹤令牌和應用的變更的摘要刷新狀態日誌。',
-      configDesc: '設定哪些令牌欄追蹤 HP 和 AC，並選擇介面語言。',
-      helpDesc: '查看完整的命令參考或重建命令庫和狀態日誌。',
+        '立即套用到所選指示物。若未選取指示物，則先保留數值，之後再使用「將縮放套用到所選指示物」。',
+      bossToolsDesc: '將角色預設套用到所選指示物 — 嘍囉會降低數值，首領和傳奇會提高數值。',
+      reinforcementsDesc: '在地圖上複製所選指示物，並自動為重複的名稱編號。',
+      layerVisibilityDesc: '在圖層之間移動所選指示物，或切換玩家是否看得到它們。',
+      positionSavingDesc: '記錄目前頁面上的指示物位置，並可隨時恢復。',
+      encounterTemplatesDesc: '將目前頁面的狀態儲存為具名範本，並在之後的遊戲中恢復。',
+      resetRecoveryDesc: '將追蹤中的指示物恢復為原始數值，並移除其追蹤記錄。',
+      reportingDesc: '以追蹤中的指示物和已套用變更的摘要更新狀態日誌。',
+      configDesc: '設定哪些指示物條顯示 HP 和 AC，並選擇介面語言。',
+      helpDesc: '查看完整指令說明，或重建指令面板和狀態日誌。',
       setHpBar1: '設定 HP 條 1',
-      setHpBar2: '設定 HP 欄 2',
+      setHpBar2: '設定 HP 條 2',
       setAcBar2: '設定 AC 條 2',
-      disableAc: '禁用交流電',
-      presetReference: '預設參考',
+      disableAc: '停用 AC',
+      presetReference: '預設一覽',
       presetReferenceDesc:
         '每個預設會改變什麼。範例以一隻擁有 {hp} HP、AC {ac} 的怪物為準。HP 會四捨五入至最接近的整數，受傷的怪物會保留相同比例的 HP。',
       partyPresets: '隊伍預設',
@@ -1484,109 +1076,169 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         '重設頁面、全部重設或載入遭遇之後：詢問是否清除 Blood and Honor 的血跡、一律清除，或保留不動。',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} 已就緒。',
+      welcome:
+        '感謝您安裝 Combat Encounter Director。開啟指令面板講義即可使用所有控制項，或輸入 {command} 開啟快速選單。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
     report: {
-      summary: '概括',
-      generated: '產生',
-      tokensOnPage: '頁面上的令牌',
-      trackedTokens: '追蹤代幣',
-      changed: '改變了',
-      hiddenGm: '隱藏（GM層）',
-      bossesLegendary: 'Boss/傳奇',
-      minions: '小小兵',
-      noTrackedTokens: '沒有追蹤令牌。',
-      tokenCol: '代幣',
-      layerCol: '層',
-      hpCol: '惠普',
-      acCol: '交流電',
+      summary: '摘要',
+      generated: '產生時間',
+      tokensOnPage: '頁面上的指示物',
+      trackedTokens: '追蹤中的指示物',
+      changed: '已變更',
+      hiddenGm: '已隱藏（GM 圖層）',
+      bossesLegendary: '首領／傳奇',
+      minions: '嘍囉',
+      noTrackedTokens: '沒有追蹤中的指示物。',
+      tokenCol: '指示物',
+      layerCol: '圖層',
+      hpCol: 'HP',
+      acCol: 'AC',
       presetCol: '預設',
+      deleted: '[已刪除]',
+      placeholder: '執行 {command} 即可填入此報告。',
+      statusHandout: '狀態',
+    },
+    presets: {
+      solo: '單人',
+      duo: '雙人',
+      small: '小隊伍',
+      standard: '標準隊伍',
+      large: '大隊伍',
+      convention: '展會桌',
+      massive: '超大桌',
+      minion: '嘍囉',
+      elite: '精英',
+      boss: '首領',
+      legendary: '傳奇',
+    },
+    chat: {
+      error: '錯誤：',
+      example: '例：{command}',
+    },
+    help: {
+      scaleByPreset: '依預設縮放',
+      scaleByPartySize: '依隊伍人數縮放',
+      setHp: '設定 HP %',
+      setAcModifier: '設定 AC 調整值',
+      applyPendingScaling: '套用待定的縮放',
+      bossPreset: '首領預設',
+      eliteMinion: '精英 / 嘍囉',
+      legendary: '傳奇',
+      duplicateTokens: '複製指示物',
+      autonumberTokens: '為指示物編號',
+      moveToGmLayer: '移到 GM 圖層',
+      moveToTokenLayer: '移到指示物圖層',
+      hideSelected: '隱藏所選指示物',
+      revealSelected: '顯示所選指示物',
+      revealById: '依 ID 顯示（也可從其他 Mod 呼叫）',
+      savePositions: '儲存位置',
+      restorePositions: '恢復位置',
+      saveEncounter: '儲存遭遇',
+      loadEncounter: '載入遭遇',
+      listEncounters: '列出遭遇',
+      resetSelected: '重設所選指示物',
+      resetPage: '重設頁面',
+      resetAll: '全部重設',
+      clearBlood: '清除血跡（Blood and Honor）',
+      clearBloodSetting: '清除血跡設定',
+      reportRefresh: '重新整理報告',
+      reportChanged: '已變更指示物的報告',
+      config: '設定',
+      setLanguage: '設定語言',
+      readyMessageAtLoad: '載入時的就緒訊息',
+      rebuildJournals: '重建日誌',
     },
   };
 
   const TRANSLATION$k = {
     titles: {
-      scriptReady: 'Skript připraven',
-      scalingApplied: 'Použito měřítko',
+      scalingApplied: 'Škálování použito',
       scalingPresetReady: 'Předvolba škálování připravena',
-      hpUpdated: 'HP Scaling aktualizováno',
-      acUpdated: 'AC Scaling aktualizováno',
-      bossPreset: 'Předvolba šéfa: {preset}',
-      partySize: 'Velikost party: {size}',
-      reinforcementsCreated: 'Posílení vytvořeno',
-      tokensNumbered: 'Tokeny očíslované',
+      hpUpdated: 'Škálování životů aktualizováno',
+      acUpdated: 'Škálování OČ aktualizováno',
+      bossPreset: 'Předvolba bosse: {preset}',
+      partySize: 'Velikost družiny: {size}',
+      reinforcementsCreated: 'Posily vytvořeny',
+      tokensNumbered: 'Žetony očíslovány',
       layerChanged: 'Vrstva změněna',
-      tokensHidden: 'Tokeny skryté',
-      tokensRevealed: 'Tokeny odhaleny',
+      tokensHidden: 'Žetony skryty',
+      tokensRevealed: 'Žetony odhaleny',
       positionsSaved: 'Pozice uloženy',
       positionsRestored: 'Pozice obnoveny',
-      encounterSaved: 'Setkání uloženo',
-      encounterLoaded: 'Setkání načteno',
-      encounterDeleted: 'Setkání smazáno',
-      savedEncounters: 'Uložená setkání',
-      tokensReset: 'Resetování tokenů',
-      pageReset: 'Obnovení stránky',
-      allReset: 'Všechny tokeny resetovány',
-      reportUpdated: 'Zpráva aktualizována',
-      reportCleared: 'Zpráva vymazána',
-      journalsRebuilt: 'Deníky přestavěny',
-      deckUpdated: 'Command Deck aktualizován',
+      encounterSaved: 'Střetnutí uloženo',
+      encounterLoaded: 'Střetnutí načteno',
+      encounterDeleted: 'Střetnutí smazáno',
+      savedEncounters: 'Uložená střetnutí',
+      tokensReset: 'Žetony resetovány',
+      pageReset: 'Stránka resetována',
+      allReset: 'Všechny žetony resetovány',
+      reportUpdated: 'Přehled aktualizován',
+      reportCleared: 'Přehled vymazán',
+      journalsRebuilt: 'Deníky znovu vytvořeny',
+      deckUpdated: 'Panel příkazů aktualizován',
       configUpdated: 'Konfigurace aktualizována',
       currentConfig: 'Aktuální konfigurace',
       help: '{name} — Nápověda',
       bloodCleared: 'Krev odstraněna',
     },
     errors: {
+      invalidOnOff: '„{value}“ není on ani off.',
+      invalidOnOffHint: 'Použijte on nebo off, například {command}.',
       unknownCommand: 'Neznámý příkaz: "{sub}".',
       unknownCommandHint: 'Pro seznam příkazů napište !ced help.',
-      noTokensSelected: 'Nejsou vybrány žádné tokeny. Nejprve vyberte žetony na mapě.',
-      unknownScaleAction: 'Neznámá akce měřítka: "{action}".',
-      scaleActionHint: 'Platné akce: přednastavení, párty, hp, ac, použít',
-      unknownPartyPreset: 'Neznámá předvolba party: „{preset}“.',
+      noTokensSelected: 'Nejsou vybrány žádné žetony. Nejprve vyberte žetony na mapě.',
+      unknownScaleAction: 'Neznámá akce škálování: „{action}“.',
+      scaleActionHint: 'Platné akce: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Neznámá předvolba družiny: „{preset}“.',
       partyPresetHint: 'Platné předvolby: {presets}',
-      missingBossPreset: 'Chybí přednastavený název šéfa.',
+      missingBossPreset: 'Chybí název předvolby bosse.',
       missingBossPresetHint: 'Platné předvolby: {presets}',
-      unknownBossPreset: 'Neznámá předvolba šéfa: "{preset}".',
+      unknownBossPreset: 'Neznámá předvolba bosse: „{preset}“.',
       unknownBossPresetHint: 'Platné předvolby: {presets}',
-      unknownReinforceAction: 'Neznámá akce zesílení: "{action}".',
-      reinforceActionHint: 'Platné akce: duplikovat, vyjmenovat, ukázat',
-      noReinforcementsToReveal: 'Žádné nedávné posily k odhalení.',
-      noReinforcementsToRevealHint: 'Nejprve použijte !ced zesílit duplikát.',
+      unknownReinforceAction: 'Neznámá akce posil: „{action}“.',
+      reinforceActionHint: 'Platné akce: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Žádné nedávno vytvořené posily k odhalení.',
+      noReinforcementsToRevealHint: 'Nejprve použijte !ced reinforce duplicate.',
       unknownLayer: 'Neznámá vrstva: "{layer}".',
-      layerHint: 'Platné vrstvy: token, gm, mapa',
+      layerHint: 'Platné vrstvy: token, gm, map',
       unknownPositionAction: 'Neznámá akce pozice: "{action}".',
-      positionActionHint: 'Platné akce: uložit, obnovit',
-      unknownEncounterAction: 'Neznámá akce setkání: "{action}".',
-      encounterActionHint: 'Platné akce: uložit, načíst, odstranit, vypsat',
-      encounterNameRequired: 'Je vyžadován název setkání.',
-      encounterNameRequiredHint: 'Příklad: !ced meet save goblin-ambush',
-      encounterNotFound: 'Setkání „{name}“ nebylo nalezeno.',
-      encounterNotFoundHint: 'Chcete-li zobrazit uložená setkání, použijte seznam setkání !ced.',
+      positionActionHint: 'Platné akce: save, restore',
+      unknownEncounterAction: 'Neznámá akce střetnutí: „{action}“.',
+      encounterActionHint: 'Platné akce: save, load, delete, list',
+      encounterNameRequired: 'Je vyžadován název střetnutí.',
+      encounterNameRequiredHint: 'Příklad: !ced encounter save goblin-ambush',
+      encounterNotFound: 'Střetnutí „{name}“ nebylo nalezeno.',
+      encounterNotFoundHint: 'Uložená střetnutí zobrazíte pomocí !ced encounter list.',
       unknownResetScope: 'Neznámý rozsah resetování: "{scope}".',
-      resetScopeHint: 'Platné rozsahy: vybrané, stránka, vše',
-      unknownReportAction: 'Neznámá akce hlášení: "{action}".',
-      reportActionHint: 'Platné akce: obnovit, vybrat, změnit, vymazat',
+      resetScopeHint: 'Platné rozsahy: selected, page, all',
+      unknownReportAction: 'Neznámá akce přehledu: „{action}“.',
+      reportActionHint: 'Platné akce: refresh, selected, changed, clear',
       unknownJournalAction: 'Neznámá akce deníku: "{action}".',
-      journalActionHint: 'Platné akce: přestavět',
-      unknownDeckView: 'Neznámý pohled na palubu: "{view}".',
-      deckViewHint: 'Platná zobrazení: vše, škálování, umístění, admin',
+      journalActionHint: 'Platné akce: rebuild',
+      unknownDeckView: 'Neznámý pohled Panelu příkazů: „{view}“.',
+      deckViewHint: 'Platná zobrazení: all, scaling, positioning, admin',
       unknownConfigKey: 'Neznámý konfigurační klíč: "{key}".',
-      configKeyHint: 'Platné klávesy: hp-bar, ac-bar, clear-blood, jazyk',
-      invalidHpBar: 'Neplatná lišta HP: "{value}".',
+      configKeyHint: 'Platná nastavení: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Neplatný ukazatel životů: „{value}“.',
       invalidHpBarHint: 'Platné možnosti: {options}',
-      invalidAcBar: 'Neplatný pruh AC: "{value}".',
+      invalidAcBar: 'Neplatný ukazatel OČ: „{value}“.',
       invalidAcBarHint: 'Platné možnosti: {options}',
       invalidLanguage: 'Neplatný jazyk: "{value}".',
       invalidLanguageHint: 'Podporováno: {locales}',
-      invalidPartySize: 'Velikost skupiny musí být číslo mezi 1 a 30 (získáno „{value}“).',
-      invalidHpPercent: 'Procento HP musí být mezi 1 a 1000 (získáno „{value}“). Příklad: 150',
-      invalidAcModifier: 'Modifikátor AC musí být mezi -10 a +10 (získáno "{value}"). Příklad: +2',
+      invalidPartySize: 'Velikost družiny musí být číslo mezi 1 a 30 (zadáno „{value}“).',
+      invalidHpPercent: 'Procento životů musí být mezi 1 a 1000 (zadáno „{value}“).',
+      invalidAcModifier: 'Modifikátor OČ musí být mezi -10 a +10 (zadáno „{value}“).',
       damageScalingRemoved:
-        'Škálování poškození bylo ve verzi 1.0.2 odstraněno, protože na tokenu nikdy nic nezměnilo. Předvolby nyní škálují pouze HP a AC; upravte si házení na poškození sami, pokud chcete, aby stvoření zasáhlo tvrději.',
-      invalidDuplicateCount: 'Počet duplicit musí být mezi 1 a 50 (získáno „{value}“). Příklad: 3',
+        'Škálování poškození bylo ve verzi 1.0.2 odstraněno, protože na žetonu nikdy nic nezměnilo. Předvolby nyní škálují pouze životy a OČ; pokud chcete, aby tvor zasahoval silněji, upravte si hody na poškození sami.',
+      invalidDuplicateCount: 'Počet kopií musí být mezi 1 a 50 (zadáno „{value}“).',
       invalidEncounterName:
-        'Neplatný název setkání: "{name}". Jména mohou obsahovat písmena, číslice, mezery, pomlčky a podtržítka (max. 64 znaků).',
-      invalidEncounterNameHint: 'Příklad: !ced meet save goblin-ambush',
+        'Neplatný název střetnutí: „{name}“. Názvy mohou obsahovat písmena, číslice, mezery, pomlčky a podtržítka (max. 64 znaků).',
+      invalidEncounterNameHint: 'Příklad: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'Operace by vytvořila {requested} tokenů, což by překročilo limit {limit}. Vyberte méně žetonů nebo použijte menší počet.',
+        'Tím by vzniklo {requested} žetonů, což překračuje limit {limit}. Vyberte méně žetonů nebo použijte menší počet.',
       unexpectedError: 'Došlo k neočekávané chybě: {message}',
       unexpectedErrorHint: 'Podrobnosti najdete v konzole API.',
       unknownBloodAction: 'Neznámá akce pro krev: "{action}".',
@@ -1594,140 +1246,149 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Mod Blood and Honor není nainstalován.',
       invalidClearBlood: 'Neplatné nastavení krve: "{value}".',
       invalidClearBloodHint: 'Platné možnosti: {options}',
+      directorConflict:
+        'Jiný Mod také používá {legacy}, takže na něj Combat Encounter Director už nereaguje. Upravte svá makra na {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Vyberte tokeny a poté klikněte na Použít měřítko.',
-      journalsRebuilt: 'Panel příkazů a stavový deník byly obnoveny.',
-      deckUpdated: 'Velitelský balíček byl vygenerován pomocí pohledu {view}.',
-      reportCleared: 'Hlášení vymazáno.',
-      scriptReadyHint:
-        'Otevřete deník Combat Encounter Director – Command Deck pro ovládací panel.',
+      scalingPresetPending: 'Vyberte žetony a poté klikněte na Použít škálování na vybrané.',
+      journalsRebuilt: 'Panel příkazů a stavový deník byly znovu vytvořeny.',
+      deckUpdated: 'Panel příkazů byl znovu vytvořen s pohledem {view}.',
+      reportCleared: 'Přehled vymazán.',
+      scriptReadyHint: 'Ovládací panel najdete v podkladu {handout}.',
       langSet: 'Jazyk nastaven na {locale}.',
     },
     labels: {
-      preset: 'Přednastaveno',
+      showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
+      preset: 'Předvolba',
       nearestPreset: 'Nejbližší předvolba',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'AC modifikátor',
+      hp: 'Životy',
+      ac: 'OČ',
+      acModifier: 'Modifikátor OČ',
       appliedTo: 'Aplikováno na',
-      copiesPerToken: 'Počet kopií na token',
+      copiesPerToken: 'Počet kopií na žeton',
       totalCreated: 'Celkem vytvořeno',
       renamed: 'Přejmenováno',
       layer: 'Vrstva',
       moved: 'Přesunuto',
-      hidden: 'Skrytý',
+      hidden: 'Skryto',
       revealed: 'Odhaleno',
       saved: 'Uloženo',
       restored: 'Obnoveno',
       noSavedPosition: 'Žádná uložená pozice',
-      tokensCaptured: 'Tokeny zachyceny',
-      loaded: 'Nabito',
-      missingTokens: 'Chybějící tokeny',
-      reset: 'Resetovat',
+      tokensCaptured: 'Zaznamenané žetony',
+      loaded: 'Načteno',
+      missingTokens: 'Chybějící žetony',
+      reset: 'Resetováno',
       notTracked: 'Nesledováno',
-      tokensInReport: 'Tokeny v přehledu',
-      selectedTokensInReport: 'Vybrané tokeny v přehledu',
-      changedTokensInReport: 'Změněné tokeny v přehledu',
-      hpBar: 'HP lišta',
-      acBar: 'AC bar',
+      tokensInReport: 'Žetony v přehledu',
+      selectedTokensInReport: 'Vybrané žetony v přehledu',
+      changedTokensInReport: 'Změněné žetony v přehledu',
+      hpBar: 'Ukazatel životů',
+      acBar: 'Ukazatel OČ',
       language: 'Jazyk',
-      noEncountersSaved: 'Dosud nebyla uložena žádná setkání.',
-      name: 'Jméno',
+      noEncountersSaved: 'Zatím nejsou uložena žádná střetnutí.',
+      name: 'Název',
       deleted: 'Smazáno',
-      duplicateFailed: 'Není duplicitní',
+      duplicateFailed: 'Nezkopírováno',
       duplicateFailedHint:
-        'Obrázek není v knihovně Roll20 – přidejte do své knihovny nebo nastavte obrázek tokenu ručně.',
+        'Obrázek není v knihovně Roll20 – přidejte ho do své knihovny nebo nastavte obrázek žetonu ručně.',
       bloodRemoved: 'Krev odstraněna',
       clearBlood: 'Odstranit krev',
+      hpSetTo: 'Nastaveny na {hp}',
     },
     ui: {
-      applyScalingButton: 'Použít měřítko na vybrané',
-      partyScaling: 'Party škálování',
+      menu: 'Nabídka',
+      settings: 'Nastavení',
+      hideReady: 'Skrýt při načtení',
+      on: 'Zapnuto',
+      off: 'Vypnuto',
+      showReadyMessageDesc:
+        'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+      languageSwitch: 'Kliknutím na kód přepnete na daný jazyk.',
+      applyScalingButton: 'Použít škálování na vybrané',
+      partyScaling: 'Škálování pro družinu',
       customScaling: 'Vlastní škálování',
-      bossTools: 'Nástroje šéfa',
-      bossPresetHint: 'Použít předvolbu na vybrané tokeny',
-      reinforcements: 'Výztuhy',
-      duplicateSelected: 'Vybrán duplikát:',
-      customDuplicate: 'Zvyk…',
-      autoNumber: 'Vybráno automatické číslování',
+      bossTools: 'Nástroje pro bosse',
+      bossPresetHint: 'Použít předvolbu na vybrané žetony',
+      reinforcements: 'Posily',
+      duplicateSelected: 'Kopírovat vybrané:',
+      customDuplicate: 'Jiný počet…',
+      autoNumber: 'Očíslovat vybrané',
       layerVisibility: 'Vrstva a viditelnost',
       moveToLayer: 'Přesunout do vrstvy:',
-      tokenLayer: 'Token Layer',
-      gmLayer: 'Vrstva GM',
+      tokenLayer: 'Vrstva žetonů',
+      gmLayer: 'Vrstva PJ',
       mapLayer: 'Vrstva mapy',
       hideSelected: 'Skrýt vybrané',
       revealSelected: 'Odhalit vybrané',
-      revealReinforcements: 'Odhalit na Token Layer',
-      positionSaving: 'Ukládání pozice',
+      revealReinforcements: 'Odhalit na vrstvě žetonů',
+      positionSaving: 'Ukládání pozic',
       savePositions: 'Uložit pozice',
       restorePositions: 'Obnovit pozice',
-      encounterTemplates: 'Šablony setkání',
-      saveEncounter: 'Uložit setkání…',
-      loadEncounter: 'Načíst setkání…',
-      deleteEncounter: 'Smazat setkání…',
-      listEncounters: 'Seznam setkání',
-      resetRecovery: 'Obnovení a obnovení',
+      encounterTemplates: 'Šablony střetnutí',
+      saveEncounter: 'Uložit střetnutí…',
+      loadEncounter: 'Načíst střetnutí…',
+      deleteEncounter: 'Smazat střetnutí…',
+      listEncounters: 'Zobrazit střetnutí',
+      resetRecovery: 'Reset a obnovení',
       resetSelected: 'Resetovat vybrané',
-      resetPage: 'Obnovit stránku',
-      resetAll: 'Obnovit vše',
-      reporting: 'Hlášení',
-      refreshReport: 'Obnovit zprávu',
-      selectedReport: 'Vybraný',
-      changedReport: 'Změněno',
-      clearReport: 'Jasný',
-      help: 'Pomoc',
-      rebuildJournals: 'Přestavte deníky',
-      commandDeck: 'Velitelský balíček',
+      resetPage: 'Resetovat stránku',
+      resetAll: 'Resetovat vše',
+      reporting: 'Přehled',
+      refreshReport: 'Aktualizovat přehled',
+      selectedReport: 'Vybrané',
+      changedReport: 'Změněné',
+      clearReport: 'Vymazat',
+      help: 'Nápověda',
+      rebuildJournals: 'Znovu vytvořit deníky',
+      commandDeck: 'Panel příkazů',
       deckViewAll: 'Vše',
-      deckViewScaling: 'Měřítko',
-      deckViewPositioning: 'Polohování',
-      deckViewAdmin: 'Admin',
+      deckViewScaling: 'Škálování',
+      deckViewPositioning: 'Pozice',
+      deckViewAdmin: 'Správa',
       deckViewLabel: 'Pohled:',
       languageCode: 'Kód',
       languageName: 'Jazyk',
       languageNative: 'Vlastní název',
-      partySizeLabel: 'Velikost party:',
-      hpPercentLabel: '% HP:',
-      acModLabel: 'AC modifikátor:',
-      load: 'Zatížení',
-      delete: 'Vymazat',
+      partySizeLabel: 'Velikost družiny:',
+      hpPercentLabel: 'Životy %:',
+      acModLabel: 'Modifikátor OČ:',
+      load: 'Načíst',
+      delete: 'Smazat',
       quickActions: 'Rychlé akce',
       config: 'Konfigurace',
-      quickActionsDesc:
-        'Rychlý přístup k nejpoužívanějším přednastavením stranového škálování a typům šéfů.',
+      quickActionsDesc: 'Rychlý přístup k nejpoužívanějším předvolbám družiny a typům bossů.',
       partyScalingDesc:
-        'Okamžitě použije změnu měřítka na vybrané tokeny. Bez výběru uspořádá hodnoty pro Použít měřítko.',
+        'Okamžitě použije škálování na vybrané žetony. Bez výběru si hodnoty připraví pro Použít škálování na vybrané.',
       customScalingDesc:
-        'Platí okamžitě na vybrané tokeny. Nejprve vytvořte jednotlivé hodnoty a poté použijte volbu Použít měřítko, když nejsou vybrány žádné tokeny.',
+        'Platí okamžitě pro vybrané žetony. Nejsou-li žádné vybrány, hodnoty se připraví; pak klikněte na Použít škálování na vybrané.',
       bossToolsDesc:
-        'Použijte předvolby rolí na vybrané tokeny – Minion snižuje statistiky, Boss a Legendary je zvyšují.',
+        'Použijte předvolby rolí na vybrané žetony – Přisluhovač snižuje statistiky, Boss a Legendární je zvyšují.',
       reinforcementsDesc:
-        'Duplikujte vybrané tokeny na mapě a automaticky očíslujte názvy opakovaných tokenů.',
+        'Zkopíruje vybrané žetony na mapě a automaticky očísluje opakované názvy.',
       layerVisibilityDesc:
         'Přesouvejte vybrané žetony mezi vrstvami nebo přepínejte jejich viditelnost pro hráče.',
-      positionSavingDesc: 'Snímejte pozice tokenů na aktuální stránce a kdykoli je obnovte.',
+      positionSavingDesc: 'Uložte si pozice žetonů na aktuální stránce a kdykoli je obnovte.',
       encounterTemplatesDesc:
-        'Uložte aktuální stav stránky jako pojmenovanou šablonu a obnovte ji v budoucích relacích.',
-      resetRecoveryDesc:
-        'Obnovte sledované tokeny na jejich původní statistiky a odstraňte jejich záznamy sledování.',
-      reportingDesc: 'Aktualizujte deník stavu souhrnem sledovaných tokenů a použitých změn.',
-      configDesc: 'Nastavte, které panely tokenů sledují HP a AC, a vyberte jazyk rozhraní.',
+        'Uložte aktuální stav stránky jako pojmenovanou šablonu a obnovte ji v příštích sezeních.',
+      resetRecoveryDesc: 'Vraťte sledovaným žetonům původní statistiky a odstraňte jejich záznamy.',
+      reportingDesc: 'Aktualizujte stavový deník souhrnem sledovaných žetonů a použitých změn.',
+      configDesc: 'Nastavte, které ukazatele žetonu sledují životy a OČ, a vyberte jazyk rozhraní.',
       helpDesc:
-        'Prohlédněte si úplnou referenci k příkazům nebo znovu sestavte Command Deck a stavové žurnálu.',
-      setHpBar1: 'Nastavte HP bar 1',
-      setHpBar2: 'Nastavte HP bar 2',
-      setAcBar2: 'Nastavte AC bar 2',
-      disableAc: 'Zakázat AC',
+        'Prohlédněte si úplný přehled příkazů nebo znovu vytvořte Panel příkazů a stavový deník.',
+      setHpBar1: 'Životy: ukazatel 1',
+      setHpBar2: 'Životy: ukazatel 2',
+      setAcBar2: 'OČ: ukazatel 2',
+      disableAc: 'Vypnout OČ',
       presetReference: 'Přehled předvoleb',
       presetReferenceDesc:
-        'Co každá předvolba mění. Příklady jsou pro monstrum s {hp} HP a AC {ac}. HP se zaokrouhlí na nejbližší celé číslo a zraněné monstrum si ponechá stejný podíl svých HP.',
+        'Co každá předvolba mění. Příklady jsou pro nestvůru s {hp} životy a OČ {ac}. Životy se zaokrouhlují na nejbližší celé číslo a zraněná nestvůra si ponechá stejný podíl svých životů.',
       partyPresets: 'Předvolby družiny',
       bossPresets: 'Předvolby bossů',
       presetPlayers: 'Hráči',
       presetChanges: 'Změny',
       presetExample: 'Příklad',
-      presetHpSet: 'nastaveno na {hp}',
+      presetHpSet: 'nastaveny na {hp}',
       clearBloodCount: 'Odstranit krev ({count})',
       clearBlood_ask: 'Zeptat se',
       clearBlood_always: 'Vždy',
@@ -1735,243 +1396,314 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Po resetu stránky, úplném resetu nebo načtení střetnutí: nabídnout odstranění krve z Blood and Honor, vždy ji odstranit, nebo ji ponechat.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} je připraven.',
+      welcome:
+        'Děkujeme za instalaci Combat Encounter Director. Všechny ovládací prvky najdete v podkladu Panel příkazů, nebo napište {command} pro rychlou nabídku.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
     report: {
       summary: 'Shrnutí',
-      generated: 'Vygenerováno',
-      tokensOnPage: 'Tokeny na stránce',
-      trackedTokens: 'Sledované tokeny',
+      generated: 'Vytvořeno',
+      tokensOnPage: 'Žetony na stránce',
+      trackedTokens: 'Sledované žetony',
       changed: 'Změněno',
-      hiddenGm: 'Skrytý (vrstva GM)',
-      bossesLegendary: 'Šéfové / Legendární',
+      hiddenGm: 'Skryto (vrstva PJ)',
+      bossesLegendary: 'Bossové / Legendární',
       minions: 'Přisluhovači',
-      noTrackedTokens: 'Žádné sledované tokeny.',
+      noTrackedTokens: 'Žádné sledované žetony.',
       tokenCol: 'Žeton',
       layerCol: 'Vrstva',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Přednastaveno',
+      hpCol: 'Životy',
+      acCol: 'OČ',
+      presetCol: 'Předvolba',
+      deleted: '[smazáno]',
+      placeholder: 'Spusťte {command} a přehled se vyplní.',
+      statusHandout: 'Stav',
+    },
+    presets: {
+      solo: 'Sólo',
+      duo: 'Duo',
+      small: 'Malá družina',
+      standard: 'Běžná družina',
+      large: 'Velká družina',
+      convention: 'Stůl na conu',
+      massive: 'Obří stůl',
+      minion: 'Přisluhovač',
+      elite: 'Elita',
+      boss: 'Boss',
+      legendary: 'Legendární',
+    },
+    chat: {
+      error: 'Chyba:',
+      example: 'Příklad: {command}',
+    },
+    help: {
+      scaleByPreset: 'Škálovat podle předvolby',
+      scaleByPartySize: 'Škálovat podle velikosti družiny',
+      setHp: 'Nastavit životy v %',
+      setAcModifier: 'Nastavit modifikátor OČ',
+      applyPendingScaling: 'Použít čekající škálování',
+      bossPreset: 'Předvolba bosse',
+      eliteMinion: 'Elita / Přisluhovač',
+      legendary: 'Legendární',
+      duplicateTokens: 'Duplikovat žetony',
+      autonumberTokens: 'Očíslovat žetony',
+      moveToGmLayer: 'Přesunout do vrstvy PJ',
+      moveToTokenLayer: 'Přesunout do vrstvy žetonů',
+      hideSelected: 'Skrýt vybrané',
+      revealSelected: 'Odhalit vybrané',
+      revealById: 'Odhalit podle ID (i z jiných Modů)',
+      savePositions: 'Uložit pozice',
+      restorePositions: 'Obnovit pozice',
+      saveEncounter: 'Uložit střetnutí',
+      loadEncounter: 'Načíst střetnutí',
+      listEncounters: 'Zobrazit střetnutí',
+      resetSelected: 'Resetovat vybrané',
+      resetPage: 'Resetovat stránku',
+      resetAll: 'Resetovat vše',
+      clearBlood: 'Odstranit krev (Blood and Honor)',
+      clearBloodSetting: 'Nastavení odstranění krve',
+      reportRefresh: 'Aktualizovat přehled',
+      reportChanged: 'Přehled změněných žetonů',
+      config: 'Nastavení',
+      setLanguage: 'Nastavit jazyk',
+      readyMessageAtLoad: 'Zpráva o připravenosti při načtení',
+      rebuildJournals: 'Znovu vytvořit deníky',
     },
   };
 
   const TRANSLATION$j = {
     titles: {
-      scriptReady: 'Script klar',
       scalingApplied: 'Skalering anvendt',
-      scalingPresetReady: 'Forudindstillet skalering er klar',
-      hpUpdated: 'HP Scaling opdateret',
-      acUpdated: 'AC-skalering opdateret',
-      bossPreset: 'Boss Preset: {preset}',
-      partySize: 'Feststørrelse: {size}',
+      scalingPresetReady: 'Skaleringsforudindstilling klar',
+      hpUpdated: 'LP-skalering opdateret',
+      acUpdated: 'RK-skalering opdateret',
+      bossPreset: 'Boss-forudindstilling: {preset}',
+      partySize: 'Gruppestørrelse: {size}',
       reinforcementsCreated: 'Forstærkninger oprettet',
-      tokensNumbered: 'Poletter nummereret',
-      layerChanged: 'Lag skiftet',
-      tokensHidden: 'Poletter skjult',
+      tokensNumbered: 'Tokens nummereret',
+      layerChanged: 'Lag ændret',
+      tokensHidden: 'Tokens skjult',
       tokensRevealed: 'Tokens afsløret',
-      positionsSaved: 'Stillinger gemt',
+      positionsSaved: 'Positioner gemt',
       positionsRestored: 'Positioner gendannet',
-      encounterSaved: 'Møde gemt',
-      encounterLoaded: 'Møde indlæst',
-      encounterDeleted: 'Møde slettet',
-      savedEncounters: 'Gemte møder',
-      tokensReset: 'Tokens nulstilles',
-      pageReset: 'Side nulstil',
-      allReset: 'Alle tokens nulstilles',
+      encounterSaved: 'Encounter gemt',
+      encounterLoaded: 'Encounter indlæst',
+      encounterDeleted: 'Encounter slettet',
+      savedEncounters: 'Gemte encounters',
+      tokensReset: 'Tokens nulstillet',
+      pageReset: 'Side nulstillet',
+      allReset: 'Alle tokens nulstillet',
       reportUpdated: 'Rapport opdateret',
       reportCleared: 'Rapport ryddet',
-      journalsRebuilt: 'Journaler ombygget',
-      deckUpdated: 'Command Deck opdateret',
-      configUpdated: 'Konfig opdateret',
-      currentConfig: 'Aktuel konfig',
+      journalsRebuilt: 'Journaler genopbygget',
+      deckUpdated: 'Kommandopanel opdateret',
+      configUpdated: 'Konfiguration opdateret',
+      currentConfig: 'Aktuel konfiguration',
       help: '{name} — Hjælp',
       bloodCleared: 'Blod fjernet',
     },
     errors: {
+      invalidOnOff: '"{value}" er hverken on eller off.',
+      invalidOnOffHint: 'Brug on eller off, for eksempel {command}.',
       unknownCommand: 'Ukendt kommando: "{sub}".',
       unknownCommandHint: 'Skriv !ced help for at få en liste over kommandoer.',
       noTokensSelected: 'Ingen tokens valgt. Vælg tokens på kortet først.',
-      unknownScaleAction: 'Ukendt skalahandling: "{action}".',
-      scaleActionHint: 'Gyldige handlinger: forudindstillet, fest, hp, ac, anvende',
-      unknownPartyPreset: 'Ukendt parti forudindstilling: "{preset}".',
+      unknownScaleAction: 'Ukendt skaleringshandling: "{action}".',
+      scaleActionHint: 'Gyldige handlinger: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Ukendt gruppe-forudindstilling: "{preset}".',
       partyPresetHint: 'Gyldige forudindstillinger: {presets}',
-      missingBossPreset: 'Mangler forudindstillet chefnavn.',
+      missingBossPreset: 'Navnet på boss-forudindstillingen mangler.',
       missingBossPresetHint: 'Gyldige forudindstillinger: {presets}',
       unknownBossPreset: 'Ukendt boss-forudindstilling: "{preset}".',
       unknownBossPresetHint: 'Gyldige forudindstillinger: {presets}',
       unknownReinforceAction: 'Ukendt forstærkningshandling: "{action}".',
-      reinforceActionHint: 'Gyldige handlinger: dupliker, opregn, vis',
-      noReinforcementsToReveal: 'Ingen nyere forstærkninger at afsløre.',
-      noReinforcementsToRevealHint: 'Brug !ced forstærk duplikat først.',
+      reinforceActionHint: 'Gyldige handlinger: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Ingen nylige forstærkninger at afsløre.',
+      noReinforcementsToRevealHint: 'Brug !ced reinforce duplicate først.',
       unknownLayer: 'Ukendt lag: "{layer}".',
-      layerHint: 'Gyldige lag: token, gm, kort',
+      layerHint: 'Gyldige lag: token, gm, map',
       unknownPositionAction: 'Ukendt positionshandling: "{action}".',
-      positionActionHint: 'Gyldige handlinger: gem, gendan',
-      unknownEncounterAction: 'Ukendt stødende handling: "{action}".',
-      encounterActionHint: 'Gyldige handlinger: gem, indlæs, slet, liste',
-      encounterNameRequired: 'Mødenavn påkrævet.',
-      encounterNameRequiredHint: 'Eksempel: !direktør støder på save goblin-baghold',
-      encounterNotFound: 'Mødet "{name}" blev ikke fundet.',
-      encounterNotFoundHint: 'Brug !ced-mødeliste til at se gemte møder.',
+      positionActionHint: 'Gyldige handlinger: save, restore',
+      unknownEncounterAction: 'Ukendt encounterhandling: "{action}".',
+      encounterActionHint: 'Gyldige handlinger: save, load, delete, list',
+      encounterNameRequired: 'Navn på encounteren påkrævet.',
+      encounterNameRequiredHint: 'Eksempel: !ced encounter save goblin-ambush',
+      encounterNotFound: 'Encounteren "{name}" blev ikke fundet.',
+      encounterNotFoundHint: 'Brug !ced encounter list for at se gemte encounters.',
       unknownResetScope: 'Ukendt nulstillingsomfang: "{scope}".',
-      resetScopeHint: 'Gyldige områder: valgt, side, alle',
+      resetScopeHint: 'Gyldige områder: selected, page, all',
       unknownReportAction: 'Ukendt rapporthandling: "{action}".',
-      reportActionHint: 'Gyldige handlinger: Opdater, valgt, ændret, ryd',
+      reportActionHint: 'Gyldige handlinger: refresh, selected, changed, clear',
       unknownJournalAction: 'Ukendt journalhandling: "{action}".',
-      journalActionHint: 'Gyldige handlinger: genopbygg',
-      unknownDeckView: 'Ukendt dækvisning: "{view}".',
-      deckViewHint: 'Gyldige visninger: alle, skalering, positionering, admin',
+      journalActionHint: 'Gyldige handlinger: rebuild',
+      unknownDeckView: 'Ukendt Kommandopanel-visning: "{view}".',
+      deckViewHint: 'Gyldige visninger: all, scaling, positioning, admin',
       unknownConfigKey: 'Ukendt konfigurationsnøgle: "{key}".',
-      configKeyHint: 'Gyldige nøgler: hp-bar, ac-bar, clear-blood, sprog',
-      invalidHpBar: 'Ugyldig HP-bjælke: "{value}".',
+      configKeyHint: 'Gyldige indstillinger: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Ugyldig LP-bjælke: "{value}".',
       invalidHpBarHint: 'Gyldige muligheder: {options}',
-      invalidAcBar: 'Ugyldig AC-bjælke: "{value}".',
+      invalidAcBar: 'Ugyldig RK-bjælke: "{value}".',
       invalidAcBarHint: 'Gyldige muligheder: {options}',
       invalidLanguage: 'Ugyldigt sprog: "{value}".',
       invalidLanguageHint: 'Understøttet: {locales}',
-      invalidPartySize: 'Partistørrelsen skal være et tal mellem 1 og 30 (fik "{value}").',
-      invalidHpPercent: 'HP-procenten skal være mellem 1 og 1000 (fik "{value}"). Eksempel: 150',
-      invalidAcModifier: 'AC-modifikator skal være mellem -10 og +10 (fik "{value}"). Eksempel: +2',
+      invalidPartySize: 'Gruppestørrelsen skal være et tal mellem 1 og 30 (fik "{value}").',
+      invalidHpPercent: 'LP-procenten skal være mellem 1 og 1000 (fik "{value}").',
+      invalidAcModifier: 'RK-modifikator skal være mellem -10 og +10 (fik "{value}").',
       damageScalingRemoved:
-        'Skadeskalering blev fjernet i version 1.0.2, fordi den aldrig ændrede noget på tokenet. Forudindstillinger skalerer nu kun HP og AC; juster selv skadeslag, hvis du vil have et væsen til at slå hårdere.',
-      invalidDuplicateCount: 'Duplikatantal skal være mellem 1 og 50 (fik "{value}"). Eksempel: 3',
+        'Skadeskalering blev fjernet i version 1.0.2, fordi den aldrig ændrede noget på tokenet. Forudindstillinger skalerer nu kun LP og RK; juster selv skadeslag, hvis du vil have et væsen til at slå hårdere.',
+      invalidDuplicateCount: 'Antallet af kopier skal være mellem 1 og 50 (fik "{value}").',
       invalidEncounterName:
-        'Ugyldigt mødenavn: "{name}". Navne kan indeholde bogstaver, cifre, mellemrum, bindestreger og understregninger (maks. 64 tegn).',
-      invalidEncounterNameHint: 'Eksempel: !direktør støder på save goblin-baghold',
+        'Ugyldigt encounternavn: "{name}". Navne kan indeholde bogstaver, cifre, mellemrum, bindestreger og understregninger (maks. 64 tegn).',
+      invalidEncounterNameHint: 'Eksempel: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'Operation ville skabe {requested} tokens, der overskrider grænsen på {limit}. Vælg færre tokens, eller brug et mindre antal.',
+        'Handlingen ville oprette {requested} tokens og overskride grænsen på {limit}. Vælg færre tokens, eller brug et mindre antal.',
       unexpectedError: 'Der opstod en uventet fejl: {message}',
-      unexpectedErrorHint: 'Tjek API-konsollen for detaljer.',
+      unexpectedErrorHint: 'Se detaljer i API-konsollen.',
       unknownBloodAction: 'Ukendt blodhandling: "{action}".',
       bloodActionHint: 'Gyldige handlinger: clear page, clear all',
       bloodNotInstalled: 'Blood and Honor-modden er ikke installeret.',
       invalidClearBlood: 'Ugyldig blodindstilling: "{value}".',
       invalidClearBloodHint: 'Gyldige muligheder: {options}',
+      directorConflict:
+        'En anden Mod bruger også {legacy}, så Combat Encounter Director svarer ikke længere på den. Ret dine makroer til {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Vælg tokens, og klik derefter på Anvend skalering.',
-      journalsRebuilt: 'Command Deck og statusjournal er blevet regenereret.',
-      deckUpdated: 'Command Deck er blevet regenereret ved hjælp af visningen {view}.',
+      scalingPresetPending: 'Vælg tokens, og klik derefter på Anvend skalering på valgte.',
+      journalsRebuilt: 'Kommandopanelet og statusjournalen er blevet gendannet.',
+      deckUpdated: 'Kommandopanelet er blevet gendannet med visningen {view}.',
       reportCleared: 'Rapport ryddet.',
-      scriptReadyHint: 'Åbn Combat Encounter Director - Command Deck journal for kontrolpanelet.',
+      scriptReadyHint: 'Åbn handoutet {handout} for at få kontrolpanelet.',
       langSet: 'Sproget er indstillet til {locale}.',
     },
     labels: {
-      preset: 'Forudindstillet',
+      showReadyMessage: 'Vis klar-beskeden ved indlæsning',
+      preset: 'Forudindstilling',
       nearestPreset: 'Nærmeste forudindstilling',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'AC modifikator',
-      appliedTo: 'Anvendt til',
+      hp: 'LP',
+      ac: 'RK',
+      acModifier: 'RK-modifikator',
+      appliedTo: 'Anvendt på',
       copiesPerToken: 'Kopier pr. token',
-      totalCreated: 'Samlet oprettet',
+      totalCreated: 'Oprettet i alt',
       renamed: 'Omdøbt',
       layer: 'Lag',
       moved: 'Flyttet',
       hidden: 'Skjult',
       revealed: 'Afsløret',
       saved: 'Gemt',
-      restored: 'Restaureret',
+      restored: 'Gendannet',
       noSavedPosition: 'Ingen gemt position',
-      tokensCaptured: 'Tokens fanget',
+      tokensCaptured: 'Registrerede tokens',
       loaded: 'Indlæst',
       missingTokens: 'Manglende tokens',
-      reset: 'Nulstil',
+      reset: 'Nulstillet',
       notTracked: 'Ikke sporet',
       tokensInReport: 'Tokens i rapporten',
-      selectedTokensInReport: 'Udvalgte tokens i rapporten',
-      changedTokensInReport: 'Ændrede tokens i rapport',
-      hpBar: 'HP bar',
-      acBar: 'AC bar',
+      selectedTokensInReport: 'Valgte tokens i rapporten',
+      changedTokensInReport: 'Ændrede tokens i rapporten',
+      hpBar: 'LP-bjælke',
+      acBar: 'RK-bjælke',
       language: 'Sprog',
-      noEncountersSaved: 'Ingen møder gemt endnu.',
+      noEncountersSaved: 'Ingen encounters gemt endnu.',
       name: 'Navn',
       deleted: 'Slettet',
       duplicateFailed: 'Ikke duplikeret',
       duplicateFailedHint:
-        'Billede ikke i Roll20 Library — føj til dit bibliotek, eller indstil tokenbilledet manuelt.',
+        'Billedet findes ikke i Roll20-biblioteket — føj det til dit bibliotek, eller vælg tokenbilledet manuelt.',
       bloodRemoved: 'Blod fjernet',
       clearBlood: 'Fjern blod',
+      hpSetTo: 'Sat til {hp}',
     },
     ui: {
-      applyScalingButton: 'Anvend skalering på udvalgte',
-      partyScaling: 'Partiskalering',
-      customScaling: 'Brugerdefineret skalering',
-      bossTools: 'Boss værktøjer',
+      menu: 'Menu',
+      settings: 'Indstillinger',
+      hideReady: 'Skjul ved indlæsning',
+      on: 'Til',
+      off: 'Fra',
+      showReadyMessageDesc:
+        'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
+      languageSwitch: 'Klik på en kode for at skifte til det sprog.',
+      applyScalingButton: 'Anvend skalering på valgte',
+      partyScaling: 'Gruppeskalering',
+      customScaling: 'Tilpasset skalering',
+      bossTools: 'Boss-værktøjer',
       bossPresetHint: 'Anvend forudindstilling på valgte tokens',
       reinforcements: 'Forstærkninger',
-      duplicateSelected: 'Dublet valgt:',
-      customDuplicate: 'Skik…',
-      autoNumber: 'Automatisk nummer valgt',
+      duplicateSelected: 'Dupliker valgte:',
+      customDuplicate: 'Andet antal…',
+      autoNumber: 'Nummerér valgte',
       layerVisibility: 'Lag og synlighed',
       moveToLayer: 'Flyt til lag:',
-      tokenLayer: 'Token Layer',
-      gmLayer: 'GM lag',
+      tokenLayer: 'Tokenlag',
+      gmLayer: 'GM-lag',
       mapLayer: 'Kortlag',
       hideSelected: 'Skjul valgte',
-      revealSelected: 'Vis valgt',
-      revealReinforcements: 'Afsløre på Token Layer',
-      positionSaving: 'Lagring af position',
+      revealSelected: 'Afslør valgte',
+      revealReinforcements: 'Afslør på tokenlaget',
+      positionSaving: 'Gem positioner',
       savePositions: 'Gem positioner',
       restorePositions: 'Gendan positioner',
-      encounterTemplates: 'Møde skabeloner',
-      saveEncounter: 'Gem møde...',
-      loadEncounter: 'Indlæs møde...',
-      deleteEncounter: 'Slet møde...',
-      listEncounters: 'Liste over møder',
-      resetRecovery: 'Nulstil og gendannelse',
-      resetSelected: 'Nulstil valgt',
+      encounterTemplates: 'Encounterskabeloner',
+      saveEncounter: 'Gem encounter…',
+      loadEncounter: 'Indlæs encounter…',
+      deleteEncounter: 'Slet encounter…',
+      listEncounters: 'Vis encounters',
+      resetRecovery: 'Nulstilling og gendannelse',
+      resetSelected: 'Nulstil valgte',
       resetPage: 'Nulstil side',
       resetAll: 'Nulstil alle',
-      reporting: 'Indberetning',
+      reporting: 'Rapport',
       refreshReport: 'Opdater rapport',
-      selectedReport: 'Valgt',
-      changedReport: 'Ændret',
-      clearReport: 'Klar',
+      selectedReport: 'Valgte',
+      changedReport: 'Ændrede',
+      clearReport: 'Ryd',
       help: 'Hjælp',
       rebuildJournals: 'Genopbyg journaler',
-      commandDeck: 'Kommandodæk',
+      commandDeck: 'Kommandopanel',
       deckViewAll: 'Alle',
       deckViewScaling: 'Skalering',
       deckViewPositioning: 'Positionering',
-      deckViewAdmin: 'Admin',
-      deckViewLabel: 'Udsigt:',
+      deckViewAdmin: 'Administration',
+      deckViewLabel: 'Visning:',
       languageCode: 'Kode',
       languageName: 'Sprog',
       languageNative: 'Eget navn',
-      partySizeLabel: 'Feststørrelse:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'AC modifikator:',
+      partySizeLabel: 'Gruppestørrelse:',
+      hpPercentLabel: 'LP %:',
+      acModLabel: 'RK-modifikator:',
       load: 'Indlæs',
       delete: 'Slet',
       quickActions: 'Hurtige handlinger',
-      config: 'Konfig',
-      quickActionsDesc:
-        'Hurtig adgang til de mest brugte partyskaleringsforudindstillinger og bosstyper.',
+      config: 'Konfiguration',
+      quickActionsDesc: 'Hurtig adgang til de mest brugte gruppe-forudindstillinger og bosstyper.',
       partyScalingDesc:
-        'Anvender skalering med det samme på valgte tokens. Uden valg iscenesætter værdierne for Anvend skalering.',
+        'Anvender straks skalering på valgte tokens. Uden valg gøres værdierne klar til Anvend skalering på valgte.',
       customScalingDesc:
-        'Gælder med det samme for udvalgte tokens. Indtast individuelle værdier først, og brug derefter Anvend skalering, når der ikke er valgt tokens.',
+        'Anvendes straks på valgte tokens. Er ingen tokens valgt, gøres værdierne klar; brug derefter Anvend skalering på valgte.',
       bossToolsDesc:
-        'Anvend rolleforudindstillinger på udvalgte tokens - Minion reducerer statistikker, Boss og Legendary booster dem.',
-      reinforcementsDesc: 'Dupliker valgte tokens på kortet og autonummerer gentagne tokennavne.',
+        'Anvend rolleforudindstillinger på valgte tokens — Minion sænker værdierne, Boss og Legendarisk øger dem.',
+      reinforcementsDesc:
+        'Dupliker valgte tokens på kortet, og nummerér gentagne tokennavne automatisk.',
       layerVisibilityDesc:
         'Flyt valgte tokens mellem lag, eller skift deres synlighed for spillere.',
-      positionSavingDesc:
-        'Snapshot token-positioner på den aktuelle side og gendan dem til enhver tid.',
+      positionSavingDesc: 'Gem tokenpositioner på den aktuelle side, og gendan dem når som helst.',
       encounterTemplatesDesc:
-        'Gem den aktuelle sidetilstand som en navngivet skabelon, og gendan den i fremtidige sessioner.',
+        'Gem sidens aktuelle tilstand som en navngivet skabelon, og gendan den i senere sessioner.',
       resetRecoveryDesc:
-        'Gendan sporede tokens til deres oprindelige statistik og fjern deres sporingsregistreringer.',
+        'Gendan sporede tokens til deres oprindelige værdier, og fjern deres sporingsdata.',
       reportingDesc:
         'Opdater statusjournalen med en oversigt over sporede tokens og anvendte ændringer.',
-      configDesc: 'Indstil hvilke token-bjælker der sporer HP og AC, og vælg grænsefladesproget.',
-      helpDesc: 'Se den fulde kommandoreference eller genopbyg Command Deck og statusjournaler.',
-      setHpBar1: 'Indstil HP bar 1',
-      setHpBar2: 'Indstil HP bar 2',
-      setAcBar2: 'Indstil AC bar 2',
-      disableAc: 'Deaktiver AC',
+      configDesc: 'Vælg, hvilke tokenbjælker der viser LP og RK, og vælg sproget i brugerfladen.',
+      helpDesc: 'Se hele kommandooversigten, eller genopbyg kommandopanelet og statusjournalen.',
+      setHpBar1: 'Indstil LP-bjælke 1',
+      setHpBar2: 'Indstil LP-bjælke 2',
+      setAcBar2: 'Indstil RK-bjælke 2',
+      disableAc: 'Deaktiver RK',
       presetReference: 'Oversigt over forudindstillinger',
       presetReferenceDesc:
-        'Hvad hver forudindstilling ændrer. Eksemplerne er for et monster med {hp} HP og AC {ac}. HP afrundes til nærmeste hele tal, og et såret monster beholder den samme andel af sin HP.',
+        'Hvad hver forudindstilling ændrer. Eksemplerne er for et monster med {hp} LP og RK {ac}. LP afrundes til nærmeste hele tal, og et såret monster beholder den samme andel af sine LP.',
       partyPresets: 'Gruppe-forudindstillinger',
       bossPresets: 'Boss-forudindstillinger',
       presetPlayers: 'Spillere',
@@ -1983,35 +1715,93 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Altid',
       clearBlood_off: 'Aldrig',
       clearBloodDesc:
-        'Efter nulstilling af en side, fuld nulstilling eller indlæsning af et møde: tilbyd at fjerne blod fra Blood and Honor, fjern det altid, eller lad det være.',
+        'Efter nulstilling af en side, fuld nulstilling eller indlæsning af en encounter: tilbyd at fjerne blod fra Blood and Honor, fjern det altid, eller lad det være.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} er klar.',
+      welcome:
+        'Tak, fordi du installerede Combat Encounter Director. Åbn handoutet Kommandopanel for at få alle knapper, eller skriv {command} for hurtigmenuen.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
     },
     report: {
       summary: 'Oversigt',
       generated: 'Genereret',
-      tokensOnPage: 'Tokens på side',
+      tokensOnPage: 'Tokens på siden',
       trackedTokens: 'Sporede tokens',
       changed: 'Ændret',
       hiddenGm: 'Skjult (GM-lag)',
-      bossesLegendary: 'Chefer / legendarisk',
+      bossesLegendary: 'Bosser / Legendariske',
       minions: 'Minions',
       noTrackedTokens: 'Ingen sporede tokens.',
       tokenCol: 'Token',
       layerCol: 'Lag',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Forudindstillet',
+      hpCol: 'LP',
+      acCol: 'RK',
+      presetCol: 'Forudindstilling',
+      deleted: '[slettet]',
+      placeholder: 'Kør {command} for at udfylde rapporten.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Lille gruppe',
+      standard: 'Standardgruppe',
+      large: 'Stor gruppe',
+      convention: 'Conventionbord',
+      massive: 'Kæmpebord',
+      minion: 'Minion',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendarisk',
+    },
+    chat: {
+      error: 'Fejl:',
+      example: 'Eksempel: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skalér efter forudindstilling',
+      scaleByPartySize: 'Skalér efter gruppestørrelse',
+      setHp: 'Angiv LP i %',
+      setAcModifier: 'Angiv RK-modifikator',
+      applyPendingScaling: 'Anvend ventende skalering',
+      bossPreset: 'Bossforudindstilling',
+      eliteMinion: 'Elite / Minion',
+      legendary: 'Legendarisk',
+      duplicateTokens: 'Duplikér tokens',
+      autonumberTokens: 'Nummerér tokens',
+      moveToGmLayer: 'Flyt til GM-laget',
+      moveToTokenLayer: 'Flyt til tokenlaget',
+      hideSelected: 'Skjul valgte',
+      revealSelected: 'Afslør valgte',
+      revealById: 'Afslør via ID (også fra Mods)',
+      savePositions: 'Gem positioner',
+      restorePositions: 'Gendan positioner',
+      saveEncounter: 'Gem encounter',
+      loadEncounter: 'Indlæs encounter',
+      listEncounters: 'Vis encounters',
+      resetSelected: 'Nulstil valgte',
+      resetPage: 'Nulstil side',
+      resetAll: 'Nulstil alle',
+      clearBlood: 'Fjern blod (Blood and Honor)',
+      clearBloodSetting: 'Indstilling for at fjerne blod',
+      reportRefresh: 'Opdater rapport',
+      reportChanged: 'Rapport over ændrede tokens',
+      config: 'Indstillinger',
+      setLanguage: 'Angiv sprog',
+      readyMessageAtLoad: 'Klar-besked ved indlæsning',
+      rebuildJournals: 'Genopbyg journaler',
     },
   };
 
   const TRANSLATION$i = {
     titles: {
-      scriptReady: 'Script klaar',
-      scalingApplied: 'Schalen toegepast',
-      scalingPresetReady: 'Schaalvoorinstelling gereed',
-      hpUpdated: 'HP-schaalverdeling bijgewerkt',
-      acUpdated: 'AC-schaling bijgewerkt',
+      scalingApplied: 'Schaling toegepast',
+      scalingPresetReady: 'Schalingsvoorinstelling gereed',
+      hpUpdated: 'LP-schaling bijgewerkt',
+      acUpdated: 'PK-schaling bijgewerkt',
       bossPreset: 'Boss-voorinstelling: {preset}',
-      partySize: 'Partijgrootte: {size}',
+      partySize: 'Groepsgrootte: {size}',
       reinforcementsCreated: 'Versterkingen gemaakt',
       tokensNumbered: 'Tokens genummerd',
       layerChanged: 'Laag gewijzigd',
@@ -2019,79 +1809,79 @@ const CombatEncounterDirectorMod = (() => {
       tokensRevealed: 'Tokens onthuld',
       positionsSaved: 'Posities opgeslagen',
       positionsRestored: 'Posities hersteld',
-      encounterSaved: 'Ontmoeting opgeslagen',
-      encounterLoaded: 'Ontmoeting geladen',
-      encounterDeleted: 'Ontmoeting verwijderd',
-      savedEncounters: 'Opgeslagen ontmoetingen',
-      tokensReset: 'Tokens opnieuw ingesteld',
-      pageReset: 'Pagina opnieuw instellen',
-      allReset: 'Alle tokens opnieuw ingesteld',
+      encounterSaved: 'Encounter opgeslagen',
+      encounterLoaded: 'Encounter geladen',
+      encounterDeleted: 'Encounter verwijderd',
+      savedEncounters: 'Opgeslagen encounters',
+      tokensReset: 'Tokens teruggezet',
+      pageReset: 'Pagina teruggezet',
+      allReset: 'Alle tokens teruggezet',
       reportUpdated: 'Rapport bijgewerkt',
       reportCleared: 'Rapport gewist',
-      journalsRebuilt: 'Tijdschriften herbouwd',
-      deckUpdated: 'Commandodek bijgewerkt',
+      journalsRebuilt: 'Handouts opnieuw opgebouwd',
+      deckUpdated: 'Command Deck bijgewerkt',
       configUpdated: 'Configuratie bijgewerkt',
       currentConfig: 'Huidige configuratie',
       help: '{name} — Hulp',
       bloodCleared: 'Bloed verwijderd',
     },
     errors: {
+      invalidOnOff: '"{value}" is geen on of off.',
+      invalidOnOffHint: 'Gebruik on of off, bijvoorbeeld {command}.',
       unknownCommand: 'Onbekend commando: "{sub}".',
-      unknownCommandHint: 'Typ !ced help voor een lijst met opdrachten.',
+      unknownCommandHint: "Typ !ced help voor een lijst met commando's.",
       noTokensSelected: 'Geen tokens geselecteerd. Selecteer eerst tokens op de kaart.',
       unknownScaleAction: 'Onbekende schaalactie: "{action}".',
       scaleActionHint: 'Geldige acties: preset, party, hp, ac, apply',
-      unknownPartyPreset: "Onbekende partijvoorinstelling: '{preset}'.",
+      unknownPartyPreset: 'Onbekende groepsvoorinstelling: "{preset}".',
       partyPresetHint: 'Geldige voorinstellingen: {presets}',
-      missingBossPreset: 'Ontbrekende vooraf ingestelde naam van de baas.',
+      missingBossPreset: 'Naam van de boss-voorinstelling ontbreekt.',
       missingBossPresetHint: 'Geldige voorinstellingen: {presets}',
-      unknownBossPreset: 'Onbekende baasvoorinstelling: "{preset}".',
+      unknownBossPreset: 'Onbekende boss-voorinstelling: "{preset}".',
       unknownBossPresetHint: 'Geldige voorinstellingen: {presets}',
       unknownReinforceAction: 'Onbekende versterkingsactie: "{action}".',
-      reinforceActionHint: 'Geldige acties: dupliceren, opsommen, weergeven',
+      reinforceActionHint: 'Geldige acties: duplicate, enumerate, show',
       noReinforcementsToReveal: 'Geen recente versterkingen te onthullen.',
-      noReinforcementsToRevealHint: 'Gebruik !ced en versterk eerst het duplicaat.',
+      noReinforcementsToRevealHint: 'Gebruik eerst !ced reinforce duplicate.',
       unknownLayer: 'Onbekende laag: "{layer}".',
-      layerHint: 'Geldige lagen: token, gm, kaart',
+      layerHint: 'Geldige lagen: token, gm, map',
       unknownPositionAction: 'Onbekende positieactie: "{action}".',
-      positionActionHint: 'Geldige acties: opslaan, herstellen',
-      unknownEncounterAction: 'Onbekende ontmoetingsactie: "{action}".',
-      encounterActionHint: 'Geldige acties: opslaan, laden, verwijderen, lijst',
-      encounterNameRequired: 'Naam van ontmoeting vereist.',
-      encounterNameRequiredHint: 'Voorbeeld: !ced ontmoeting save goblin-hinderlaag',
-      encounterNotFound: 'Ontmoeting "{name}" niet gevonden.',
-      encounterNotFoundHint:
-        'Gebruik de !ced-ontmoetingslijst om opgeslagen ontmoetingen te bekijken.',
-      unknownResetScope: 'Onbekend resetbereik: "{scope}".',
-      resetScopeHint: 'Geldige bereiken: geselecteerd, pagina, alles',
+      positionActionHint: 'Geldige acties: save, restore',
+      unknownEncounterAction: 'Onbekende encounteractie: "{action}".',
+      encounterActionHint: 'Geldige acties: save, load, delete, list',
+      encounterNameRequired: 'Naam van de encounter vereist.',
+      encounterNameRequiredHint: 'Voorbeeld: !ced encounter save goblin-ambush',
+      encounterNotFound: 'Encounter "{name}" niet gevonden.',
+      encounterNotFoundHint: 'Gebruik !ced encounter list om opgeslagen encounters te bekijken.',
+      unknownResetScope: 'Onbekend terugzetbereik: "{scope}".',
+      resetScopeHint: 'Geldige bereiken: selected, page, all',
       unknownReportAction: 'Onbekende rapportactie: "{action}".',
-      reportActionHint: 'Geldige acties: vernieuwen, geselecteerd, gewijzigd, wissen',
-      unknownJournalAction: 'Onbekende journaalactie: "{action}".',
-      journalActionHint: 'Geldige acties: opnieuw opbouwen',
-      unknownDeckView: 'Onbekende kaartweergave: "{view}".',
-      deckViewHint: 'Geldige weergaven: alles, schaling, positionering, admin',
+      reportActionHint: 'Geldige acties: refresh, selected, changed, clear',
+      unknownJournalAction: 'Onbekende handoutactie: "{action}".',
+      journalActionHint: 'Geldige acties: rebuild',
+      unknownDeckView: 'Onbekende deckweergave: "{view}".',
+      deckViewHint: 'Geldige weergaven: all, scaling, positioning, admin',
       unknownConfigKey: 'Onbekende configuratiesleutel: "{key}".',
-      configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, clear-blood, taal',
-      invalidHpBar: 'Ongeldige HP-balk: "{value}".',
+      configKeyHint: 'Geldige instellingen: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Ongeldige LP-balk: "{value}".',
       invalidHpBarHint: 'Geldige opties: {options}',
-      invalidAcBar: 'Ongeldige AC-balk: "{value}".',
+      invalidAcBar: 'Ongeldige PK-balk: "{value}".',
       invalidAcBarHint: 'Geldige opties: {options}',
       invalidLanguage: 'Ongeldige taal: "{value}".',
       invalidLanguageHint: 'Ondersteund: {locales}',
-      invalidPartySize: 'De groepsgrootte moet een getal tussen 1 en 30 zijn (kreeg "{value}").',
-      invalidHpPercent:
-        'Het HP-percentage moet tussen 1 en 1000 liggen (kreeg "{value}"). Voorbeeld: 150',
-      invalidAcModifier:
-        'AC-modifier moet tussen -10 en +10 liggen (kreeg "{value}"). Voorbeeld: +2',
+      invalidPartySize:
+        'De groepsgrootte moet een getal tussen 1 en 30 zijn (ingevoerd: "{value}").',
+      invalidHpPercent: 'Het LP-percentage moet tussen 1 en 1000 liggen (ingevoerd: "{value}").',
+      invalidAcModifier: 'De PK-modificator moet tussen -10 en +10 liggen (ingevoerd: "{value}").',
       damageScalingRemoved:
-        'Schaling van schade is in versie 1.0.2 verwijderd omdat het nooit iets aan het token veranderde. Voorinstellingen schalen nu alleen HP en AC; pas de schadeworpen zelf aan als je wilt dat een wezen harder slaat.',
+        'Schaling van schade is in versie 1.0.2 verwijderd omdat het nooit iets aan het token veranderde. Voorinstellingen schalen nu alleen LP en PK; pas de schadeworpen zelf aan als je wilt dat een wezen harder slaat.',
       invalidDuplicateCount:
-        'Het dubbele aantal moet tussen 1 en 50 liggen (kreeg "{value}"). Voorbeeld: 3',
+        'Het aantal kopieën moet tussen 1 en 50 liggen (ingevoerd: "{value}").',
       invalidEncounterName:
-        'Ongeldige ontmoetingsnaam: "{name}". Namen mogen letters, cijfers, spaties, koppeltekens en onderstrepingstekens bevatten (max. 64 tekens).',
-      invalidEncounterNameHint: 'Voorbeeld: !ced ontmoeting save goblin-hinderlaag',
+        'Ongeldige encounternaam: "{name}". Namen mogen letters, cijfers, spaties, koppeltekens en onderstrepingstekens bevatten (max. 64 tekens).',
+      invalidEncounterNameHint: 'Voorbeeld: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'De bewerking zou {requested} tokens creëren, waardoor de limiet van {limit} wordt overschreden. Selecteer minder tokens of gebruik een kleiner aantal.',
+        'Deze actie zou {requested} tokens maken, meer dan de limiet van {limit}. Selecteer minder tokens of gebruik een kleiner aantal.',
       unexpectedError: 'Er is een onverwachte fout opgetreden: {message}',
       unexpectedErrorHint: 'Controleer de API-console voor meer informatie.',
       unknownBloodAction: 'Onbekende bloedactie: "{action}".',
@@ -2099,22 +1889,25 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'De Mod Blood and Honor is niet geïnstalleerd.',
       invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
       invalidClearBloodHint: 'Geldige opties: {options}',
+      directorConflict:
+        "Een andere Mod gebruikt ook {legacy}, dus Combat Encounter Director reageert daar niet meer op. Pas je macro's aan naar {command}.",
     },
     confirm: {
-      scalingPresetPending: 'Selecteer tokens en klik vervolgens op Schalen toepassen.',
-      journalsRebuilt: 'Command Deck en statusjournaal zijn opnieuw gegenereerd.',
+      scalingPresetPending:
+        'Selecteer tokens en klik vervolgens op Schaling toepassen op selectie.',
+      journalsRebuilt: 'Het Command Deck en de statushandout zijn opnieuw gegenereerd.',
       deckUpdated: 'Het Command Deck is opnieuw gegenereerd met de weergave {view}.',
       reportCleared: 'Rapport gewist.',
-      scriptReadyHint:
-        'Open het Combat Encounter Director - Command Deck-dagboek voor het configuratiescherm.',
+      scriptReadyHint: 'Open de handout {handout} voor het bedieningspaneel.',
       langSet: 'Taal ingesteld op {locale}.',
     },
     labels: {
+      showReadyMessage: 'Klaar-bericht tonen bij laden',
       preset: 'Voorinstelling',
       nearestPreset: 'Dichtstbijzijnde voorinstelling',
-      hp: 'PK',
-      ac: 'AC',
-      acModifier: 'AC-modificator',
+      hp: 'LP',
+      ac: 'PK',
+      acModifier: 'PK-modificator',
       appliedTo: 'Toegepast op',
       copiesPerToken: 'Kopieën per token',
       totalCreated: 'Totaal gemaakt',
@@ -2126,109 +1919,118 @@ const CombatEncounterDirectorMod = (() => {
       saved: 'Opgeslagen',
       restored: 'Hersteld',
       noSavedPosition: 'Geen opgeslagen positie',
-      tokensCaptured: 'Tokens gevangen',
+      tokensCaptured: 'Vastgelegde tokens',
       loaded: 'Geladen',
       missingTokens: 'Ontbrekende tokens',
-      reset: 'Opnieuw instellen',
-      notTracked: 'Niet gevolgd',
+      reset: 'Teruggezet',
+      notTracked: 'Niet bijgehouden',
       tokensInReport: 'Tokens in rapport',
       selectedTokensInReport: 'Geselecteerde tokens in rapport',
       changedTokensInReport: 'Gewijzigde tokens in rapport',
-      hpBar: 'HP-balk',
-      acBar: 'AC-balk',
+      hpBar: 'LP-balk',
+      acBar: 'PK-balk',
       language: 'Taal',
-      noEncountersSaved: 'Nog geen ontmoetingen opgeslagen.',
+      noEncountersSaved: 'Nog geen encounters opgeslagen.',
       name: 'Naam',
       deleted: 'Verwijderd',
       duplicateFailed: 'Niet gedupliceerd',
       duplicateFailedHint:
-        'Afbeelding niet in Roll20-bibliotheek: voeg toe aan uw bibliotheek of stel de tokenafbeelding handmatig in.',
+        'Afbeelding niet in de Roll20-bibliotheek: voeg deze toe aan je bibliotheek of stel de tokenafbeelding handmatig in.',
       bloodRemoved: 'Bloed verwijderd',
       clearBlood: 'Bloed verwijderen',
+      hpSetTo: 'Ingesteld op {hp}',
     },
     ui: {
-      applyScalingButton: 'Schaal toepassen op geselecteerd',
-      partyScaling: 'Schaal van partijen',
+      menu: 'Menu',
+      settings: 'Instellingen',
+      hideReady: 'Verbergen bij laden',
+      on: 'Aan',
+      off: 'Uit',
+      showReadyMessageDesc:
+        'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Hulp en Instellingen.',
+      languageSwitch: 'Klik op een code om naar die taal over te schakelen.',
+      applyScalingButton: 'Schaling toepassen op selectie',
+      partyScaling: 'Groepsschaling',
       customScaling: 'Aangepaste schaling',
-      bossTools: 'Baas Gereedschap',
+      bossTools: 'Boss-hulpmiddelen',
       bossPresetHint: 'Voorinstelling toepassen op geselecteerde tokens',
       reinforcements: 'Versterkingen',
-      duplicateSelected: 'Duplicaat geselecteerd:',
+      duplicateSelected: 'Selectie dupliceren:',
       customDuplicate: 'Aangepast…',
-      autoNumber: 'Automatische nummering Geselecteerd',
+      autoNumber: 'Selectie automatisch nummeren',
       layerVisibility: 'Laag en zichtbaarheid',
       moveToLayer: 'Verplaatsen naar laag:',
       tokenLayer: 'Tokenlaag',
       gmLayer: 'GM-laag',
       mapLayer: 'Kaartlaag',
-      hideSelected: 'Geselecteerde verbergen',
-      revealSelected: 'Geselecteerd onthullen',
+      hideSelected: 'Selectie verbergen',
+      revealSelected: 'Selectie onthullen',
       revealReinforcements: 'Onthullen op tokenlaag',
-      positionSaving: 'Positie opslaan',
+      positionSaving: 'Posities opslaan',
       savePositions: 'Posities opslaan',
-      restorePositions: 'Herstel posities',
-      encounterTemplates: 'Ontmoet sjablonen',
-      saveEncounter: 'Ontmoeting opslaan…',
-      loadEncounter: 'Ontmoeting laden…',
-      deleteEncounter: 'Ontmoeting verwijderen…',
-      listEncounters: 'Lijst ontmoetingen',
-      resetRecovery: 'Resetten en herstellen',
-      resetSelected: 'Reset geselecteerd',
-      resetPage: 'Pagina opnieuw instellen',
-      resetAll: 'Alles resetten',
+      restorePositions: 'Posities herstellen',
+      encounterTemplates: 'Encountersjablonen',
+      saveEncounter: 'Encounter opslaan…',
+      loadEncounter: 'Encounter laden…',
+      deleteEncounter: 'Encounter verwijderen…',
+      listEncounters: 'Encounters tonen',
+      resetRecovery: 'Terugzetten en herstellen',
+      resetSelected: 'Selectie terugzetten',
+      resetPage: 'Pagina terugzetten',
+      resetAll: 'Alles terugzetten',
       reporting: 'Rapportage',
       refreshReport: 'Rapport vernieuwen',
-      selectedReport: 'Gekozen',
+      selectedReport: 'Geselecteerd',
       changedReport: 'Gewijzigd',
-      clearReport: 'Duidelijk',
+      clearReport: 'Wissen',
       help: 'Hulp',
-      rebuildJournals: 'Herbouw dagboeken',
-      commandDeck: 'Commandodek',
+      rebuildJournals: 'Handouts opnieuw opbouwen',
+      commandDeck: 'Command Deck',
       deckViewAll: 'Alle',
-      deckViewScaling: 'Schalen',
+      deckViewScaling: 'Schaling',
       deckViewPositioning: 'Positionering',
-      deckViewAdmin: 'Beheerder',
+      deckViewAdmin: 'Beheer',
       deckViewLabel: 'Weergave:',
       languageCode: 'Code',
       languageName: 'Taal',
       languageNative: 'Eigen naam',
-      partySizeLabel: 'Partijgrootte:',
-      hpPercentLabel: 'PK%:',
-      acModLabel: 'AC-modificator:',
+      partySizeLabel: 'Groepsgrootte:',
+      hpPercentLabel: 'LP %:',
+      acModLabel: 'PK-modificator:',
       load: 'Laden',
       delete: 'Verwijderen',
       quickActions: 'Snelle acties',
       config: 'Configuratie',
       quickActionsDesc:
-        'Snelle toegang tot de meest gebruikte voorinstellingen voor partijschaling en baastypes.',
+        'Snelle toegang tot de meest gebruikte groepsvoorinstellingen en boss-types.',
       partyScalingDesc:
-        'Past schaling onmiddellijk toe op geselecteerde tokens. Zonder selectie worden de waarden voor Schalen toepassen gefaseerd.',
+        'Past schaling onmiddellijk toe op geselecteerde tokens. Zonder selectie worden de waarden klaargezet voor Schaling toepassen op selectie.',
       customScalingDesc:
-        'Geldt onmiddellijk voor geselecteerde tokens. Voer eerst individuele waarden uit en gebruik vervolgens Schalen toepassen als er geen tokens zijn geselecteerd.',
+        'Geldt onmiddellijk voor geselecteerde tokens. Zijn er geen tokens geselecteerd, dan worden de waarden klaargezet; gebruik daarna Schaling toepassen op selectie.',
       bossToolsDesc:
-        'Pas rolvoorinstellingen toe op geselecteerde tokens – Minion verlaagt statistieken, Boss en Legendary versterken ze.',
+        'Pas rolvoorinstellingen toe op geselecteerde tokens – Minion verlaagt de waarden, Boss en Legendarisch verhogen ze.',
       reinforcementsDesc:
         'Dupliceer geselecteerde tokens op de kaart en nummer herhaalde tokennamen automatisch.',
       layerVisibilityDesc:
-        'Verplaats geselecteerde tokens tussen lagen of schakel hun zichtbaarheid voor spelers in.',
+        'Verplaats geselecteerde tokens tussen lagen of schakel hun zichtbaarheid voor spelers om.',
       positionSavingDesc:
-        'Maak een momentopname van de tokenposities op de huidige pagina en herstel deze op elk gewenst moment.',
+        'Leg de tokenposities op de huidige pagina vast en herstel ze op elk gewenst moment.',
       encounterTemplatesDesc:
-        'Sla de huidige paginastatus op als een benoemde sjabloon en herstel deze in toekomstige sessies.',
+        'Sla de huidige toestand van de pagina op als sjabloon met een naam en herstel die in latere sessies.',
       resetRecoveryDesc:
-        'Herstel bijgehouden tokens naar hun oorspronkelijke statistieken en verwijder hun trackinggegevens.',
+        'Zet bijgehouden tokens terug naar hun oorspronkelijke waarden en verwijder hun gegevens.',
       reportingDesc:
-        'Vernieuw het statusjournaal met een samenvatting van bijgehouden tokens en toegepaste wijzigingen.',
-      configDesc: 'Stel in welke tokenbalken HP en AC volgen en kies de interfacetaal.',
+        'Vernieuw de statushandout met een samenvatting van bijgehouden tokens en toegepaste wijzigingen.',
+      configDesc: 'Stel in welke tokenbalken LP en PK bijhouden en kies de taal van de interface.',
       helpDesc:
-        'Bekijk de volledige opdrachtreferentie of herbouw het Command Deck en de statuslogboeken.',
-      setHpBar1: 'Stel HP-balk 1 in',
-      setHpBar2: 'Stel HP-balk 2 in',
-      setAcBar2: 'AC-balk 2 instellen',
-      disableAc: 'Schakel AC uit',
+        'Bekijk het volledige commando-overzicht of bouw het Command Deck en de statushandout opnieuw op.',
+      setHpBar1: 'LP-balk 1 instellen',
+      setHpBar2: 'LP-balk 2 instellen',
+      setAcBar2: 'PK-balk 2 instellen',
+      disableAc: 'PK uitschakelen',
       presetReference: 'Overzicht van voorinstellingen',
       presetReferenceDesc:
-        'Wat elke preset verandert. De voorbeelden zijn voor een monster met {hp} HP en AC {ac}. HP wordt afgerond op het dichtstbijzijnde gehele getal, en een gewond monster behoudt hetzelfde deel van zijn HP.',
+        'Wat elke voorinstelling verandert. De voorbeelden zijn voor een monster met {hp} LP en PK {ac}. LP worden afgerond op het dichtstbijzijnde gehele getal, en een gewond monster behoudt hetzelfde deel van zijn LP.',
       partyPresets: 'Groepsvoorinstellingen',
       bossPresets: 'Boss-voorinstellingen',
       presetPlayers: 'Spelers',
@@ -2240,7 +2042,13 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Altijd',
       clearBlood_off: 'Nooit',
       clearBloodDesc:
-        'Na het resetten van een pagina, alles resetten of het laden van een encounter: bied aan het bloed van Blood and Honor te verwijderen, verwijder het altijd, of laat het staan.',
+        'Na het terugzetten van een pagina, alles terugzetten of het laden van een encounter: bied aan het bloed van Blood and Honor te verwijderen, verwijder het altijd, of laat het staan.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} is klaar.',
+      welcome:
+        'Bedankt voor het installeren van Combat Encounter Director. Open de handout Command Deck voor alle bediening, of typ {command} voor het snelmenu.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     report: {
       summary: 'Samenvatting',
@@ -2249,20 +2057,72 @@ const CombatEncounterDirectorMod = (() => {
       trackedTokens: 'Bijgehouden tokens',
       changed: 'Gewijzigd',
       hiddenGm: 'Verborgen (GM-laag)',
-      bossesLegendary: 'Bazen / Legendarisch',
+      bossesLegendary: 'Bosses / Legendarische',
       minions: 'Minions',
       noTrackedTokens: 'Geen bijgehouden tokens.',
       tokenCol: 'Token',
       layerCol: 'Laag',
-      hpCol: 'PK',
-      acCol: 'AC',
+      hpCol: 'LP',
+      acCol: 'PK',
       presetCol: 'Voorinstelling',
+      deleted: '[verwijderd]',
+      placeholder: 'Voer {command} uit om dit rapport te vullen.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Kleine groep',
+      standard: 'Standaardgroep',
+      large: 'Grote groep',
+      convention: 'Conventietafel',
+      massive: 'Enorme tafel',
+      minion: 'Minion',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendarisch',
+    },
+    chat: {
+      error: 'Fout:',
+      example: 'Voorbeeld: {command}',
+    },
+    help: {
+      scaleByPreset: 'Schalen met een voorinstelling',
+      scaleByPartySize: 'Schalen naar groepsgrootte',
+      setHp: 'LP-% instellen',
+      setAcModifier: 'PK-modificator instellen',
+      applyPendingScaling: 'Klaargezette schaling toepassen',
+      bossPreset: 'Bossvoorinstelling',
+      eliteMinion: 'Elite / Minion',
+      legendary: 'Legendarisch',
+      duplicateTokens: 'Tokens dupliceren',
+      autonumberTokens: 'Tokens automatisch nummeren',
+      moveToGmLayer: 'Naar de GM-laag verplaatsen',
+      moveToTokenLayer: 'Naar de tokenlaag verplaatsen',
+      hideSelected: 'Selectie verbergen',
+      revealSelected: 'Selectie onthullen',
+      revealById: 'Onthullen op ID (ook vanuit Mods)',
+      savePositions: 'Posities opslaan',
+      restorePositions: 'Posities herstellen',
+      saveEncounter: 'Encounter opslaan',
+      loadEncounter: 'Encounter laden',
+      listEncounters: 'Encounters tonen',
+      resetSelected: 'Selectie terugzetten',
+      resetPage: 'Pagina terugzetten',
+      resetAll: 'Alles terugzetten',
+      clearBlood: 'Bloed verwijderen (Blood and Honor)',
+      clearBloodSetting: 'Instelling voor bloed verwijderen',
+      reportRefresh: 'Rapport vernieuwen',
+      reportChanged: 'Rapport van gewijzigde tokens',
+      config: 'Instellingen',
+      setLanguage: 'Taal instellen',
+      readyMessageAtLoad: 'Klaar-bericht bij laden',
+      rebuildJournals: 'Handouts opnieuw opbouwen',
     },
   };
 
   const TRANSLATION$h = {
     titles: {
-      scriptReady: 'Script Ready',
       scalingApplied: 'Scaling Applied',
       scalingPresetReady: 'Scaling Preset Ready',
       hpUpdated: 'HP Scaling Updated',
@@ -2293,6 +2153,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Blood Cleared',
     },
     errors: {
+      invalidOnOff: '"{value}" is not on or off.',
+      invalidOnOffHint: 'Use on or off, for example {command}.',
       unknownCommand: 'Unknown command: "{sub}".',
       unknownCommandHint: 'Type !ced help for a list of commands.',
       noTokensSelected: 'No tokens selected. Select tokens on the map first.',
@@ -2327,7 +2189,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Unknown deck view: "{view}".',
       deckViewHint: 'Valid views: all, scaling, positioning, admin',
       unknownConfigKey: 'Unknown config key: "{key}".',
-      configKeyHint: 'Valid keys: hp-bar, ac-bar, clear-blood, language',
+      configKeyHint: 'Valid settings: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Invalid HP bar: "{value}".',
       invalidHpBarHint: 'Valid options: {options}',
       invalidAcBar: 'Invalid AC bar: "{value}".',
@@ -2335,11 +2197,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Invalid language: "{value}".',
       invalidLanguageHint: 'Supported: {locales}',
       invalidPartySize: 'Party size must be a number between 1 and 30 (got "{value}").',
-      invalidHpPercent: 'HP percentage must be between 1 and 1000 (got "{value}"). Example: 150',
-      invalidAcModifier: 'AC modifier must be between -10 and +10 (got "{value}"). Example: +2',
+      invalidHpPercent: 'HP percentage must be between 1 and 1000 (got "{value}").',
+      invalidAcModifier: 'AC modifier must be between -10 and +10 (got "{value}").',
       damageScalingRemoved:
         'Damage scaling was removed in version 1.0.2 because it never changed anything on the token. Presets now scale HP and AC only; adjust damage rolls yourself if you want a creature to hit harder.',
-      invalidDuplicateCount: 'Duplicate count must be between 1 and 50 (got "{value}"). Example: 3',
+      invalidDuplicateCount: 'Duplicate count must be between 1 and 50 (got "{value}").',
       invalidEncounterName:
         'Invalid encounter name: "{name}". Names may contain letters, digits, spaces, hyphens and underscores (max 64 characters).',
       invalidEncounterNameHint: 'Example: !ced encounter save goblin-ambush',
@@ -2352,17 +2214,19 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'The Blood and Honor Mod is not installed.',
       invalidClearBlood: 'Invalid clear blood setting: "{value}".',
       invalidClearBloodHint: 'Valid options: {options}',
+      directorConflict:
+        'Another Mod also uses {legacy}, so Combat Encounter Director no longer answers it. Change your macros to use {command}.',
     },
     confirm: {
       scalingPresetPending: 'Select tokens then click Apply Scaling.',
       journalsRebuilt: 'Command Deck and status journal have been regenerated.',
       deckUpdated: 'The Command Deck has been regenerated using the {view} view.',
       reportCleared: 'Report cleared.',
-      scriptReadyHint:
-        'Open the Combat Encounter Director - Command Deck journal for the control panel.',
+      scriptReadyHint: 'Open the {handout} handout for the control panel.',
       langSet: 'Language set to {locale}.',
     },
     labels: {
+      showReadyMessage: 'Show the ready message at load',
       preset: 'Preset',
       nearestPreset: 'Nearest preset',
       hp: 'HP',
@@ -2398,8 +2262,17 @@ const CombatEncounterDirectorMod = (() => {
         'Image not in Roll20 Library — add to your library or set the token image manually.',
       bloodRemoved: 'Blood removed',
       clearBlood: 'Clear blood',
+      hpSetTo: 'Set to {hp}',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Settings',
+      hideReady: 'Hide at load',
+      on: 'On',
+      off: 'Off',
+      showReadyMessageDesc:
+        'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
+      languageSwitch: 'Click a code to switch to that language.',
       applyScalingButton: 'Apply Scaling to Selected',
       partyScaling: 'Party Scaling',
       customScaling: 'Custom Scaling',
@@ -2493,6 +2366,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'After a page reset, a full reset or a loaded encounter: offer to clear blood laid by Blood and Honor, always clear it, or leave it.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} is ready.',
+      welcome:
+        'Thank you for installing Combat Encounter Director. Open the Command Deck handout for every control, or type {command} for the quick menu.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
     report: {
       summary: 'Summary',
       generated: 'Generated',
@@ -2508,95 +2387,148 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'HP',
       acCol: 'AC',
       presetCol: 'Preset',
+      deleted: '[deleted]',
+      placeholder: 'Run {command} to fill in this report.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Small Party',
+      standard: 'Standard Party',
+      large: 'Large Party',
+      convention: 'Convention Table',
+      massive: 'Massive Table',
+      minion: 'Minion',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendary',
+    },
+    chat: {
+      error: 'Error:',
+      example: 'Example: {command}',
+    },
+    help: {
+      scaleByPreset: 'Scale by preset',
+      scaleByPartySize: 'Scale by party size',
+      setHp: 'Set HP %',
+      setAcModifier: 'Set AC modifier',
+      applyPendingScaling: 'Apply staged scaling',
+      bossPreset: 'Boss preset',
+      eliteMinion: 'Elite / Minion',
+      legendary: 'Legendary',
+      duplicateTokens: 'Duplicate tokens',
+      autonumberTokens: 'Auto-number tokens',
+      moveToGmLayer: 'Move to GM layer',
+      moveToTokenLayer: 'Move to token layer',
+      hideSelected: 'Hide selected',
+      revealSelected: 'Reveal selected',
+      revealById: 'Reveal by ID (also from Mods)',
+      savePositions: 'Save positions',
+      restorePositions: 'Restore positions',
+      saveEncounter: 'Save encounter',
+      loadEncounter: 'Load encounter',
+      listEncounters: 'List encounters',
+      resetSelected: 'Reset selected',
+      resetPage: 'Reset page',
+      resetAll: 'Reset all',
+      clearBlood: 'Clear blood (Blood and Honor)',
+      clearBloodSetting: 'Clear blood setting',
+      reportRefresh: 'Refresh report',
+      reportChanged: 'Report changed tokens',
+      config: 'Settings',
+      setLanguage: 'Set language',
+      readyMessageAtLoad: 'Ready message at load',
+      rebuildJournals: 'Rebuild journals',
     },
   };
 
   const TRANSLATION$g = {
     titles: {
-      scriptReady: 'Script valmis',
-      scalingApplied: 'Skaalaus käytössä',
-      scalingPresetReady: 'Skaalaus valmiiksi asetettu',
-      hpUpdated: 'HP:n skaalaus päivitetty',
-      acUpdated: 'AC-skaalaus päivitetty',
+      scalingApplied: 'Skaalaus otettu käyttöön',
+      scalingPresetReady: 'Skaalauksen esiasetus valmiina',
+      hpUpdated: 'OP-skaalaus päivitetty',
+      acUpdated: 'PL-skaalaus päivitetty',
       bossPreset: 'Pomon esiasetus: {preset}',
-      partySize: 'Juhlan koko: {size}',
-      reinforcementsCreated: 'Vahvikkeet luotu',
+      partySize: 'Seurueen koko: {size}',
+      reinforcementsCreated: 'Vahvistukset luotu',
       tokensNumbered: 'Tokenit numeroitu',
-      layerChanged: 'Kerros muutettu',
+      layerChanged: 'Taso vaihdettu',
       tokensHidden: 'Tokenit piilotettu',
       tokensRevealed: 'Tokenit paljastettu',
-      positionsSaved: 'Positiot tallennettu',
-      positionsRestored: 'Asemat palautettu',
-      encounterSaved: 'Tapaaminen tallennettu',
-      encounterLoaded: 'Kohtaus ladattu',
-      encounterDeleted: 'Tapaaminen poistettu',
+      positionsSaved: 'Sijainnit tallennettu',
+      positionsRestored: 'Sijainnit palautettu',
+      encounterSaved: 'Kohtaaminen tallennettu',
+      encounterLoaded: 'Kohtaaminen ladattu',
+      encounterDeleted: 'Kohtaaminen poistettu',
       savedEncounters: 'Tallennetut kohtaamiset',
-      tokensReset: 'Tokens Reset',
-      pageReset: 'Sivun nollaus',
-      allReset: 'Kaikki tunnukset nollataan',
+      tokensReset: 'Tokenit nollattu',
+      pageReset: 'Sivu nollattu',
+      allReset: 'Kaikki tokenit nollattu',
       reportUpdated: 'Raportti päivitetty',
       reportCleared: 'Raportti tyhjennetty',
-      journalsRebuilt: 'Lehdet uusittu',
-      deckUpdated: 'Command Deck päivitetty',
-      configUpdated: 'Konfiguraatio päivitetty',
-      currentConfig: 'Nykyinen kokoonpano',
+      journalsRebuilt: 'Päiväkirjat luotu uudelleen',
+      deckUpdated: 'Komentopaneeli päivitetty',
+      configUpdated: 'Määritykset päivitetty',
+      currentConfig: 'Nykyiset määritykset',
       help: '{name} — Ohje',
       bloodCleared: 'Veri poistettu',
     },
     errors: {
+      invalidOnOff: '”{value}” ei ole on eikä off.',
+      invalidOnOffHint: 'Käytä on tai off, esimerkiksi {command}.',
       unknownCommand: 'Tuntematon komento: "{sub}".',
-      unknownCommandHint: 'Kirjoita komentoluettelo !ced help.',
-      noTokensSelected: 'Tunnuksia ei ole valittu. Valitse ensin tunnukset kartalta.',
-      unknownScaleAction: 'Tuntematon mittakaavatoiminto: "{action}".',
-      scaleActionHint: 'Kelvolliset toiminnot: esiasetus, juhla, hp, ac, käytä',
-      unknownPartyPreset: 'Tuntemattoman osapuolen esiasetus: "{preset}".',
+      unknownCommandHint: 'Komentoluettelon saat kirjoittamalla !ced help.',
+      noTokensSelected: 'Tokeneita ei ole valittu. Valitse ensin tokenit kartalta.',
+      unknownScaleAction: 'Tuntematon skaalaustoiminto: "{action}".',
+      scaleActionHint: 'Kelvolliset toiminnot: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Tuntematon seurueen esiasetus: "{preset}".',
       partyPresetHint: 'Kelvolliset esiasetukset: {presets}',
-      missingBossPreset: 'Esiasetetun pomon nimi puuttuu.',
+      missingBossPreset: 'Pomon esiasetuksen nimi puuttuu.',
       missingBossPresetHint: 'Kelvolliset esiasetukset: {presets}',
-      unknownBossPreset: 'Tuntematon esiasetus: "{preset}".',
+      unknownBossPreset: 'Tuntematon pomon esiasetus: "{preset}".',
       unknownBossPresetHint: 'Kelvolliset esiasetukset: {presets}',
       unknownReinforceAction: 'Tuntematon vahvistustoiminto: "{action}".',
-      reinforceActionHint: 'Kelvolliset toiminnot: kopioi, luettele, näytä',
-      noReinforcementsToReveal: 'Ei viimeaikaisia ​​vahvistuksia paljastettavana.',
-      noReinforcementsToRevealHint: 'Käytä ensin !ced vahvistuskopiota.',
+      reinforceActionHint: 'Kelvolliset toiminnot: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Ei äskettäin luotuja vahvistuksia paljastettavana.',
+      noReinforcementsToRevealHint: 'Käytä ensin komentoa !ced reinforce duplicate.',
       unknownLayer: 'Tuntematon taso: "{layer}".',
-      layerHint: 'Kelvolliset tasot: token, gm, kartta',
+      layerHint: 'Kelvolliset tasot: token, gm, map',
       unknownPositionAction: 'Tuntematon sijaintitoiminto: "{action}".',
-      positionActionHint: 'Kelvolliset toimet: tallenna, palauta',
+      positionActionHint: 'Kelvolliset toimet: save, restore',
       unknownEncounterAction: 'Tuntematon kohtaamistoiminto: "{action}".',
-      encounterActionHint: 'Kelvolliset toiminnot: tallenna, lataa, poista, luettelo',
-      encounterNameRequired: 'Tapaamisen nimi vaaditaan.',
-      encounterNameRequiredHint: 'Esimerkki: !ced kohtaaminen save goblin-ambush',
+      encounterActionHint: 'Kelvolliset toiminnot: save, load, delete, list',
+      encounterNameRequired: 'Kohtaamisen nimi vaaditaan.',
+      encounterNameRequiredHint: 'Esimerkki: !ced encounter save goblin-ambush',
       encounterNotFound: 'Kohtaamista "{name}" ei löytynyt.',
-      encounterNotFoundHint: 'Käytä !ced-kohtaamisten listaa nähdäksesi tallennetut kohtaamiset.',
+      encounterNotFoundHint: 'Näet tallennetut kohtaamiset komennolla !ced encounter list.',
       unknownResetScope: 'Tuntematon nollausalue: "{scope}".',
-      resetScopeHint: 'Kelvolliset laajuudet: valittu, sivu, kaikki',
+      resetScopeHint: 'Kelvolliset laajuudet: selected, page, all',
       unknownReportAction: 'Tuntematon raporttitoiminto: "{action}".',
-      reportActionHint: 'Kelvolliset toiminnot: päivitä, valitse, muutettu, tyhjennä',
+      reportActionHint: 'Kelvolliset toiminnot: refresh, selected, changed, clear',
       unknownJournalAction: 'Tuntematon päiväkirjatoiminto: "{action}".',
-      journalActionHint: 'Kelvolliset toimenpiteet: rakentaa uudelleen',
-      unknownDeckView: 'Tuntematon kansinäkymä: "{view}".',
-      deckViewHint: 'Kelvolliset näkymät: kaikki, skaalaus, paikannus, järjestelmänvalvoja',
+      journalActionHint: 'Kelvolliset toimenpiteet: rebuild',
+      unknownDeckView: 'Tuntematon komentopaneelin näkymä: "{view}".',
+      deckViewHint: 'Kelvolliset näkymät: all, scaling, positioning, admin',
       unknownConfigKey: 'Tuntematon määritysavain: "{key}".',
-      configKeyHint: 'Kelvolliset avaimet: hp-bar, ac-bar, clear-blood, kieli',
-      invalidHpBar: 'Virheellinen HP-palkki: "{value}".',
+      configKeyHint: 'Kelvolliset asetukset: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Virheellinen OP-palkki: "{value}".',
       invalidHpBarHint: 'Kelvolliset vaihtoehdot: {options}',
-      invalidAcBar: 'Virheellinen vaihtovirtapalkki: "{value}".',
+      invalidAcBar: 'Virheellinen PL-palkki: "{value}".',
       invalidAcBarHint: 'Kelvolliset vaihtoehdot: {options}',
       invalidLanguage: 'Virheellinen kieli: "{value}".',
       invalidLanguageHint: 'Tuettu: {locales}',
-      invalidPartySize: 'Ryhmän koon on oltava väliltä 1–30 (saat "{value}").',
-      invalidHpPercent: 'HP-prosentin on oltava välillä 1–1000 (saat "{value}"). Esimerkki: 150',
-      invalidAcModifier:
-        'AC-muuntimen on oltava välillä -10 ja +10 (saat "{value}"). Esimerkki: +2',
+      invalidPartySize: 'Seurueen koon on oltava luku väliltä 1–30 (annettu: "{value}").',
+      invalidHpPercent: 'OP-prosentin on oltava välillä 1–1000 (annettu: "{value}").',
+      invalidAcModifier: 'PL-muuntimen on oltava välillä -10 – +10 (annettu: "{value}").',
       damageScalingRemoved:
-        'Vaurioiden skaalaus poistettiin versiossa 1.0.2, koska se ei koskaan muuttanut mitään pelimerkissä. Esiasetukset skaalaavat nyt vain HP:n ja AC:n; säädä vahinkoheitot itse, jos haluat olennon iskevän kovemmin.',
-      invalidDuplicateCount: 'Kopioiden määrän on oltava 1–50 (saat "{value}"). Esimerkki: 3',
+        'Vahingon skaalaus poistettiin versiossa 1.0.2, koska se ei koskaan muuttanut tokenissa mitään. Esiasetukset skaalaavat nyt vain OP:t ja PL:n; säädä vahinkoheitot itse, jos haluat olennon iskevän kovempaa.',
+      invalidDuplicateCount: 'Kopioiden määrän on oltava 1–50 (annettu: "{value}").',
       invalidEncounterName:
         'Virheellinen kohtaamisen nimi: "{name}". Nimet voivat sisältää kirjaimia, numeroita, välilyöntejä, yhdysmerkkejä ja alaviivoja (enintään 64 merkkiä).',
-      invalidEncounterNameHint: 'Esimerkki: !ced kohtaaminen save goblin-ambush',
+      invalidEncounterNameHint: 'Esimerkki: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'Toiminto loisi {requested} tunnistetta ylittäen rajan {limit}. Valitse vähemmän tunnuksia tai käytä pienempää määrää.',
+        'Toiminto loisi {requested} tokenia, mikä ylittää rajan {limit}. Valitse vähemmän tokeneita tai käytä pienempää määrää.',
       unexpectedError: 'Tapahtui odottamaton virhe: {message}',
       unexpectedErrorHint: 'Katso lisätietoja API-konsolista.',
       unknownBloodAction: 'Tuntematon veritoiminto: "{action}".',
@@ -2604,136 +2536,146 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor -modia ei ole asennettu.',
       invalidClearBlood: 'Virheellinen veriasetus: "{value}".',
       invalidClearBloodHint: 'Kelvolliset vaihtoehdot: {options}',
+      directorConflict:
+        'Toinen Mod käyttää myös komentoa {legacy}, joten Combat Encounter Director ei enää vastaa siihen. Vaihda makrosi käyttämään komentoa {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Valitse tunnukset ja napsauta sitten Käytä skaalausta.',
-      journalsRebuilt: 'Command Deck ja tilapäiväkirja on luotu uudelleen.',
-      deckUpdated: 'Command Deck on luotu uudelleen käyttämällä {view}-näkymää.',
+      scalingPresetPending: 'Valitse tokenit ja napsauta sitten Käytä skaalausta valittuihin.',
+      journalsRebuilt: 'Komentopaneeli ja tilapäiväkirja on luotu uudelleen.',
+      deckUpdated: 'Komentopaneeli on luotu uudelleen näkymällä {view}.',
       reportCleared: 'Raportti tyhjennetty.',
-      scriptReadyHint: 'Avaa ohjauspaneelin Combat Encounter Director - Command Deck -päiväkirja.',
+      scriptReadyHint: 'Avaa ohjauspaneeli monisteesta {handout}.',
       langSet: 'Kieleksi on asetettu {locale}.',
     },
     labels: {
+      showReadyMessage: 'Näytä valmis-viesti latauksessa',
       preset: 'Esiasetus',
       nearestPreset: 'Lähin esiasetus',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'AC muuntaja',
-      appliedTo: 'Sovellettu',
-      copiesPerToken: 'Kopioita per merkki',
+      hp: 'OP',
+      ac: 'PL',
+      acModifier: 'PL-muunnin',
+      appliedTo: 'Käytetty tokeneihin',
+      copiesPerToken: 'Kopioita tokenia kohti',
       totalCreated: 'Luotu yhteensä',
       renamed: 'Nimetty uudelleen',
-      layer: 'Kerros',
+      layer: 'Taso',
       moved: 'Siirretty',
       hidden: 'Piilotettu',
       revealed: 'Paljastettu',
       saved: 'Tallennettu',
       restored: 'Palautettu',
       noSavedPosition: 'Ei tallennettua sijaintia',
-      tokensCaptured: 'Tokenit vangittu',
+      tokensCaptured: 'Tallennetut tokenit',
       loaded: 'Ladattu',
-      missingTokens: 'Tokenit puuttuvat',
-      reset: 'Nollaa',
-      notTracked: 'Ei jäljitetty',
+      missingTokens: 'Puuttuvat tokenit',
+      reset: 'Nollattu',
+      notTracked: 'Ei seurannassa',
       tokensInReport: 'Tokenit raportissa',
-      selectedTokensInReport: 'Valitut tunnukset raportissa',
-      changedTokensInReport: 'Raportin tunnuksia muutettu',
-      hpBar: 'HP baari',
-      acBar: 'AC baari',
+      selectedTokensInReport: 'Valitut tokenit raportissa',
+      changedTokensInReport: 'Muuttuneet tokenit raportissa',
+      hpBar: 'OP-palkki',
+      acBar: 'PL-palkki',
       language: 'Kieli',
-      noEncountersSaved: 'Tapaamisia ei ole vielä tallennettu.',
+      noEncountersSaved: 'Kohtaamisia ei ole vielä tallennettu.',
       name: 'Nimi',
       deleted: 'Poistettu',
-      duplicateFailed: 'Ei kopioitu',
+      duplicateFailed: 'Ei monistettu',
       duplicateFailedHint:
-        'Kuva ei ole Roll20-kirjastossa — lisää kirjastoosi tai aseta tunnuskuva manuaalisesti.',
+        'Kuva ei ole Roll20-kirjastossa — lisää se kirjastoosi tai aseta tokenin kuva käsin.',
       bloodRemoved: 'Veri poistettu',
       clearBlood: 'Poista veri',
+      hpSetTo: 'Asetetaan arvoon {hp}',
     },
     ui: {
-      applyScalingButton: 'Käytä Skaalaus valittuihin',
-      partyScaling: 'Party Skaalaus',
+      menu: 'Valikko',
+      settings: 'Asetukset',
+      hideReady: 'Piilota latauksessa',
+      on: 'Päällä',
+      off: 'Pois',
+      showReadyMessageDesc:
+        'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+      languageSwitch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
+      applyScalingButton: 'Käytä skaalausta valittuihin',
+      partyScaling: 'Seurueen skaalaus',
       customScaling: 'Mukautettu skaalaus',
-      bossTools: 'Bossin työkalut',
+      bossTools: 'Pomotyökalut',
       bossPresetHint: 'Käytä esiasetusta valittuihin tokeneihin',
-      reinforcements: 'Vahvikkeet',
-      duplicateSelected: 'Kopio valittu:',
-      customDuplicate: 'Mukautettu…',
-      autoNumber: 'Automaattinen numero valittu',
+      reinforcements: 'Vahvistukset',
+      duplicateSelected: 'Monista valitut:',
+      customDuplicate: 'Muu määrä…',
+      autoNumber: 'Numeroi valitut',
       layerVisibility: 'Taso ja näkyvyys',
       moveToLayer: 'Siirrä tasolle:',
-      tokenLayer: 'Token Layer',
-      gmLayer: 'GM-kerros',
+      tokenLayer: 'Token-taso',
+      gmLayer: 'pelinjohtajan taso',
       mapLayer: 'Karttataso',
       hideSelected: 'Piilota valitut',
-      revealSelected: 'Näytä valitut',
-      revealReinforcements: 'Paljasta Token Layerissa',
-      positionSaving: 'Aseman tallennus',
-      savePositions: 'Tallenna asemat',
-      restorePositions: 'Palauta asemat',
-      encounterTemplates: 'Kohtausmallit',
-      saveEncounter: 'Tallenna kohtaus…',
+      revealSelected: 'Paljasta valitut',
+      revealReinforcements: 'Paljasta token-tasolla',
+      positionSaving: 'Sijaintien tallennus',
+      savePositions: 'Tallenna sijainnit',
+      restorePositions: 'Palauta sijainnit',
+      encounterTemplates: 'Kohtaamismallit',
+      saveEncounter: 'Tallenna kohtaaminen…',
       loadEncounter: 'Lataa kohtaaminen…',
-      deleteEncounter: 'Poista kohtaus…',
-      listEncounters: 'Lista kohtaamiset',
-      resetRecovery: 'Reset & Recovery',
-      resetSelected: 'Nollaa valittu',
+      deleteEncounter: 'Poista kohtaaminen…',
+      listEncounters: 'Näytä kohtaamiset',
+      resetRecovery: 'Nollaus ja palautus',
+      resetSelected: 'Nollaa valitut',
       resetPage: 'Nollaa sivu',
       resetAll: 'Nollaa kaikki',
       reporting: 'Raportointi',
       refreshReport: 'Päivitä raportti',
-      selectedReport: 'Valittu',
-      changedReport: 'Muutettu',
-      clearReport: 'Selkeä',
-      help: 'Auttaa',
-      rebuildJournals: 'Rakenna lehtiä uudelleen',
-      commandDeck: 'Command Deck',
+      selectedReport: 'Valitut',
+      changedReport: 'Muuttuneet',
+      clearReport: 'Tyhjennä',
+      help: 'Ohje',
+      rebuildJournals: 'Luo päiväkirjat uudelleen',
+      commandDeck: 'Komentopaneeli',
       deckViewAll: 'Kaikki',
       deckViewScaling: 'Skaalaus',
-      deckViewPositioning: 'Paikannus',
-      deckViewAdmin: 'Admin',
-      deckViewLabel: 'Näytä:',
+      deckViewPositioning: 'Sijainnit',
+      deckViewAdmin: 'Hallinta',
+      deckViewLabel: 'Näkymä:',
       languageCode: 'Koodi',
       languageName: 'Kieli',
-      languageNative: 'Alkuperäinen nimi',
-      partySizeLabel: 'Juhlan koko:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'AC-muunnin:',
-      load: 'Ladata',
-      delete: 'Poistaa',
-      quickActions: 'Nopeat toiminnot',
-      config: 'Konfig',
-      quickActionsDesc:
-        'Nopea pääsy eniten käytettyihin puolueen skaalauksen esiasetuksiin ja pomotyyppeihin.',
+      languageNative: 'Omakielinen nimi',
+      partySizeLabel: 'Seurueen koko:',
+      hpPercentLabel: 'OP %:',
+      acModLabel: 'PL-muunnin:',
+      load: 'Lataa',
+      delete: 'Poista',
+      quickActions: 'Pikatoiminnot',
+      config: 'Määritykset',
+      quickActionsDesc: 'Nopea pääsy eniten käytettyihin seurueen esiasetuksiin ja pomotyyppeihin.',
       partyScalingDesc:
-        'Skaalaus otetaan välittömästi käyttöön valittuihin tokeneihin. Jos valintaa ei ole tehty, vaiheittaa Käytä skaalaus -toiminnon arvot.',
+        'Skaalaa valitut tokenit heti. Jos mitään ei ole valittu, arvot jäävät odottamaan painiketta Käytä skaalausta valittuihin.',
       customScalingDesc:
-        'Koskee välittömästi valittuja tokeneita. Aseta ensin yksittäiset arvot ja käytä sitten Käytä Skaalausta, kun tunnisteita ei ole valittu.',
+        'Vaikuttaa heti valittuihin tokeneihin. Jos tokeneita ei ole valittu, arvot jäävät odottamaan; paina sitten Käytä skaalausta valittuihin.',
       bossToolsDesc:
-        'Käytä roolien esiasetuksia valittuihin tokeneihin – Minion vähentää tilastoja, Boss ja Legendary tehostavat niitä.',
+        'Käytä roolien esiasetuksia valittuihin tokeneihin – Kätyri pienentää arvoja, Pomo ja Legendaarinen kasvattavat niitä.',
       reinforcementsDesc:
-        'Kopioi valitut tunnukset kartalle ja numeroi toistuvat merkkien nimet automaattisesti.',
+        'Monista valitut tokenit kartalla ja numeroi toistuvat nimet automaattisesti.',
       layerVisibilityDesc:
         'Siirrä valittuja tokeneita tasojen välillä tai vaihda niiden näkyvyyttä pelaajille.',
       positionSavingDesc:
-        'Ota tilannekuvan tunnuksen sijainnit nykyisellä sivulla ja palauta ne milloin tahansa.',
+        'Tallenna tokenien sijainnit nykyisellä sivulla ja palauta ne milloin tahansa.',
       encounterTemplatesDesc:
-        'Tallenna nykyinen sivun tila nimettynä mallina ja palauta se tulevissa istunnoissa.',
+        'Tallenna sivun nykyinen tila nimettynä mallina ja palauta se tulevissa peli-istunnoissa.',
       resetRecoveryDesc:
-        'Palauta seuratut tunnukset niiden alkuperäisiin tilastoihin ja poista niiden seurantatietueet.',
+        'Palauta seurattujen tokenien alkuperäiset arvot ja poista niiden seurantatiedot.',
       reportingDesc:
-        'Päivitä tilapäiväkirja yhteenvedolla seuratuista tunnisteista ja tehdyistä muutoksista.',
+        'Päivitä tilapäiväkirja yhteenvedolla seuratuista tokeneista ja tehdyistä muutoksista.',
       configDesc:
-        'Määritä, mitkä merkkipalkit seuraavat HP:tä ja AC:tä, ja valitse käyttöliittymän kieli.',
-      helpDesc:
-        'Tarkastele koko komentoviittausta tai rakenna Command Deck ja tilapäiväkirjat uudelleen.',
-      setHpBar1: 'Aseta HP bar 1',
-      setHpBar2: 'Aseta HP bar 2',
-      setAcBar2: 'Aseta AC bar 2',
-      disableAc: 'Poista AC käytöstä',
-      presetReference: 'Esiasetusten viite',
+        'Määritä, mitkä tokenin palkit näyttävät OP:t ja PL:n, ja valitse käyttöliittymän kieli.',
+      helpDesc: 'Katso kaikki komennot tai luo Komentopaneeli ja tilapäiväkirja uudelleen.',
+      setHpBar1: 'Aseta OP-palkki 1',
+      setHpBar2: 'Aseta OP-palkki 2',
+      setAcBar2: 'Aseta PL-palkki 2',
+      disableAc: 'Poista PL käytöstä',
+      presetReference: 'Esiasetusten yleiskatsaus',
       presetReferenceDesc:
-        'Mitä kukin esiasetus muuttaa. Esimerkit koskevat hirviötä, jossa on {hp} HP ja AC {ac}. HP pyöristetään lähimpään kokonaislukuun, ja haavoittunut hirviö säilyttää saman osuuden HP:staan.',
+        'Mitä kukin esiasetus muuttaa. Esimerkit koskevat hirviötä, jolla on {hp} OP ja PL {ac}. OP:t pyöristetään lähimpään kokonaislukuun, ja haavoittunut hirviö säilyttää saman osuuden OP:istaan.',
       partyPresets: 'Seurueen esiasetukset',
       bossPresets: 'Pomojen esiasetukset',
       presetPlayers: 'Pelaajat',
@@ -2747,112 +2689,171 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Sivun nollauksen, täyden nollauksen tai kohtaamisen latauksen jälkeen: tarjoa Blood and Honorin veren poistoa, poista se aina tai jätä se.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} on valmis.',
+      welcome:
+        'Kiitos, että asensit Combat Encounter Directorin. Kaikki painikkeet löytyvät monisteesta Komentopaneeli, tai kirjoita {command}, niin saat pikavalikon.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     report: {
       summary: 'Yhteenveto',
       generated: 'Luotu',
       tokensOnPage: 'Tokenit sivulla',
-      trackedTokens: 'Seuratut tunnukset',
-      changed: 'Muutettu',
-      hiddenGm: 'Piilotettu (GM-taso)',
-      bossesLegendary: 'Pomot / Legendaarinen',
-      minions: 'Minions',
-      noTrackedTokens: 'Ei jäljitettyjä tunnuksia.',
+      trackedTokens: 'Seuratut tokenit',
+      changed: 'Muuttuneet',
+      hiddenGm: 'Piilotettu (pelinjohtajan taso)',
+      bossesLegendary: 'Pomot / Legendaariset',
+      minions: 'Kätyrit',
+      noTrackedTokens: 'Ei seurattuja tokeneita.',
       tokenCol: 'Token',
-      layerCol: 'Kerros',
-      hpCol: 'HP',
-      acCol: 'AC',
+      layerCol: 'Taso',
+      hpCol: 'OP',
+      acCol: 'PL',
       presetCol: 'Esiasetus',
+      deleted: '[poistettu]',
+      placeholder: 'Täytä tämä raportti komennolla {command}.',
+      statusHandout: 'Tila',
+    },
+    presets: {
+      solo: 'Soolo',
+      duo: 'Duo',
+      small: 'Pieni seurue',
+      standard: 'Tavallinen seurue',
+      large: 'Suuri seurue',
+      convention: 'Tapahtumapöytä',
+      massive: 'Valtava pöytä',
+      minion: 'Kätyri',
+      elite: 'Eliitti',
+      boss: 'Pomo',
+      legendary: 'Legendaarinen',
+    },
+    chat: {
+      error: 'Virhe:',
+      example: 'Esimerkki: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skaalaa esiasetuksella',
+      scaleByPartySize: 'Skaalaa seurueen koon mukaan',
+      setHp: 'Aseta OP-%',
+      setAcModifier: 'Aseta PL-muunnin',
+      applyPendingScaling: 'Käytä odottavaa skaalausta',
+      bossPreset: 'Pomon esiasetus',
+      eliteMinion: 'Eliitti / Kätyri',
+      legendary: 'Legendaarinen',
+      duplicateTokens: 'Monista tokenit',
+      autonumberTokens: 'Numeroi tokenit',
+      moveToGmLayer: 'Siirrä pelinjohtajan tasolle',
+      moveToTokenLayer: 'Siirrä token-tasolle',
+      hideSelected: 'Piilota valitut',
+      revealSelected: 'Paljasta valitut',
+      revealById: 'Paljasta tunnisteen perusteella (myös modeista)',
+      savePositions: 'Tallenna sijainnit',
+      restorePositions: 'Palauta sijainnit',
+      saveEncounter: 'Tallenna kohtaaminen',
+      loadEncounter: 'Lataa kohtaaminen',
+      listEncounters: 'Näytä kohtaamiset',
+      resetSelected: 'Nollaa valitut',
+      resetPage: 'Nollaa sivu',
+      resetAll: 'Nollaa kaikki',
+      clearBlood: 'Poista veri (Blood and Honor)',
+      clearBloodSetting: 'Veren poiston asetus',
+      reportRefresh: 'Päivitä raportti',
+      reportChanged: 'Raportti muuttuneista tokeneista',
+      config: 'Asetukset',
+      setLanguage: 'Vaihda kieli',
+      readyMessageAtLoad: 'Valmis-viesti latauksessa',
+      rebuildJournals: 'Luo päiväkirjat uudelleen',
     },
   };
 
   const TRANSLATION$f = {
     titles: {
-      scriptReady: 'Prêt pour le script',
       scalingApplied: "Mise à l'échelle appliquée",
-      scalingPresetReady: "Mise à l'échelle prédéfinie prête",
-      hpUpdated: "Mise à l'échelle HP mise à jour",
-      acUpdated: "Mise à l'échelle AC mise à jour",
-      bossPreset: 'Préréglage du patron : {preset}',
+      scalingPresetReady: "Préréglage de mise à l'échelle prêt",
+      hpUpdated: "Mise à l'échelle des PV actualisée",
+      acUpdated: "Mise à l'échelle de la CA actualisée",
+      bossPreset: 'Préréglage de boss : {preset}',
       partySize: 'Taille du groupe : {size}',
       reinforcementsCreated: 'Renforts créés',
       tokensNumbered: 'Jetons numérotés',
       layerChanged: 'Calque modifié',
       tokensHidden: 'Jetons cachés',
       tokensRevealed: 'Jetons révélés',
-      positionsSaved: 'Postes enregistrés',
-      positionsRestored: 'Postes restaurés',
+      positionsSaved: 'Positions enregistrées',
+      positionsRestored: 'Positions restaurées',
       encounterSaved: 'Rencontre enregistrée',
       encounterLoaded: 'Rencontre chargée',
       encounterDeleted: 'Rencontre supprimée',
       savedEncounters: 'Rencontres enregistrées',
-      tokensReset: 'Réinitialisation des jetons',
-      pageReset: 'Réinitialisation des pages',
-      allReset: 'Réinitialisation de tous les jetons',
+      tokensReset: 'Jetons réinitialisés',
+      pageReset: 'Page réinitialisée',
+      allReset: 'Tous les jetons réinitialisés',
       reportUpdated: 'Rapport mis à jour',
       reportCleared: 'Rapport effacé',
       journalsRebuilt: 'Journaux reconstruits',
-      deckUpdated: 'Deck de commandement mis à jour',
+      deckUpdated: 'Panneau de commandes mis à jour',
       configUpdated: 'Configuration mise à jour',
       currentConfig: 'Configuration actuelle',
       help: '{name} — Aide',
       bloodCleared: 'Sang effacé',
     },
     errors: {
-      unknownCommand: 'Commande inconnue : "{sub}".',
+      invalidOnOff: "« {value} » n'est ni on ni off.",
+      invalidOnOffHint: 'Utilisez on ou off, par exemple {command}.',
+      unknownCommand: 'Commande inconnue : « {sub} ».',
       unknownCommandHint: 'Tapez !ced help pour une liste de commandes.',
       noTokensSelected: 'Aucun jeton sélectionné. Sélectionnez d’abord les jetons sur la carte.',
-      unknownScaleAction: 'Action d\'échelle inconnue : "{action}".',
-      scaleActionHint: 'Actions valides : préréglage, fête, hp, ac, appliquer',
-      unknownPartyPreset: 'Préréglage de fête inconnu : "{preset}".',
+      unknownScaleAction: "Action de mise à l'échelle inconnue : « {action} ».",
+      scaleActionHint: 'Actions valides : preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Préréglage de groupe inconnu : « {preset} ».',
       partyPresetHint: 'Préréglages valides : {presets}',
-      missingBossPreset: 'Nom prédéfini du boss manquant.',
+      missingBossPreset: 'Nom du préréglage de boss manquant.',
       missingBossPresetHint: 'Préréglages valides : {presets}',
       unknownBossPreset: 'Préréglage de boss inconnu : "{preset}".',
       unknownBossPresetHint: 'Préréglages valides : {presets}',
-      unknownReinforceAction: 'Action de renforcement inconnue : "{action}".',
-      reinforceActionHint: 'Actions valides : dupliquer, énumérer, afficher',
+      unknownReinforceAction: 'Action de renforts inconnue : « {action} ».',
+      reinforceActionHint: 'Actions valides : duplicate, enumerate, show',
       noReinforcementsToReveal: 'Aucun renfort récent à révéler.',
-      noReinforcementsToRevealHint: "Utilisez d'abord !ced pour renforcer la duplication.",
-      unknownLayer: 'Couche inconnue : "{layer}".',
+      noReinforcementsToRevealHint: "Utilisez d'abord !ced reinforce duplicate.",
+      unknownLayer: 'Calque inconnu : « {layer} ».',
       layerHint: 'Couches valides : token, gm, map',
       unknownPositionAction: 'Action de position inconnue : "{action}".',
-      positionActionHint: 'Actions valides : enregistrer, restaurer',
+      positionActionHint: 'Actions valides : save, restore',
       unknownEncounterAction: 'Action de rencontre inconnue : "{action}".',
-      encounterActionHint: 'Actions valides : enregistrer, charger, supprimer, lister',
+      encounterActionHint: 'Actions valides : save, load, delete, list',
       encounterNameRequired: 'Nom de la rencontre requis.',
-      encounterNameRequiredHint: 'Exemple : !ced rencontre save goblin-ambush',
+      encounterNameRequiredHint: 'Exemple : !ced encounter save goblin-ambush',
       encounterNotFound: 'Rencontre "{name}" introuvable.',
-      encounterNotFoundHint:
-        'Utilisez la liste de rencontres !ced pour voir les rencontres enregistrées.',
+      encounterNotFoundHint: 'Utilisez !ced encounter list pour voir les rencontres enregistrées.',
       unknownResetScope: 'Portée de réinitialisation inconnue : "{scope}".',
-      resetScopeHint: 'Portées valides : sélectionnée, page, toutes',
+      resetScopeHint: 'Portées valides : selected, page, all',
       unknownReportAction: 'Action de rapport inconnue : "{action}".',
-      reportActionHint: 'Actions valides : actualiser, sélectionné, modifié, effacer',
+      reportActionHint: 'Actions valides : refresh, selected, changed, clear',
       unknownJournalAction: 'Action de journal inconnue : "{action}".',
-      journalActionHint: 'Actions valides : reconstruire',
-      unknownDeckView: 'Vue de pont inconnue : "{view}".',
-      deckViewHint: "Vues valides : toutes, mise à l'échelle, positionnement, admin",
+      journalActionHint: 'Actions valides : rebuild',
+      unknownDeckView: 'Vue du Panneau de commandes inconnue : « {view} ».',
+      deckViewHint: 'Vues valides : all, scaling, positioning, admin',
       unknownConfigKey: 'Clé de configuration inconnue : "{key}".',
-      configKeyHint: 'Clés valides : hp-bar, ac-bar, clear-blood, langue',
-      invalidHpBar: 'Barre HP invalide : "{value}".',
+      configKeyHint: 'Réglages valides: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Barre de PV invalide : « {value} ».',
       invalidHpBarHint: 'Options valides : {options}',
-      invalidAcBar: 'Barre AC invalide : "{value}".',
+      invalidAcBar: 'Barre de CA invalide : « {value} ».',
       invalidAcBarHint: 'Options valides : {options}',
       invalidLanguage: 'Langue invalide : "{value}".',
       invalidLanguageHint: 'Pris en charge : {locales}',
       invalidPartySize:
-        'La taille du groupe doit être un nombre compris entre 1 et 30 (obtenu "{value}").',
+        'La taille du groupe doit être un nombre compris entre 1 et 30 (saisi : « {value} »).',
       invalidHpPercent:
-        'Le pourcentage de HP doit être compris entre 1 et 1000 (obtenu "{value}"). Exemple : 150',
+        'Le pourcentage de PV doit être compris entre 1 et 1000 (saisi : « {value} »).',
       invalidAcModifier:
-        'Le modificateur AC doit être compris entre -10 et +10 (obtenu "{value}"). Exemple : +2',
+        'Le modificateur de CA doit être compris entre -10 et +10 (saisi : « {value} »).',
       damageScalingRemoved:
-        "La mise à l'échelle des dégâts a été supprimée dans la version 1.0.2 car elle n'a jamais rien changé sur le jeton. Les préréglages mettent désormais à l'échelle HP et AC uniquement ; ajustez vous-même les jets de dégâts si vous voulez qu'une créature frappe plus fort.",
+        "La mise à l'échelle des dégâts a été supprimée dans la version 1.0.2 car elle n'a jamais rien changé sur le jeton. Les préréglages n'ajustent désormais que les PV et la CA ; modifiez vous-même les jets de dégâts si vous voulez qu'une créature frappe plus fort.",
       invalidDuplicateCount:
-        'Le nombre de doublons doit être compris entre 1 et 50 (obtenu "{value}"). Exemple : 3',
+        'Le nombre de copies doit être compris entre 1 et 50 (saisi : « {value} »).',
       invalidEncounterName:
         'Nom de rencontre non valide : "{name}". Les noms peuvent contenir des lettres, des chiffres, des espaces, des traits d\'union et des traits de soulignement (maximum 64 caractères).',
-      invalidEncounterNameHint: 'Exemple : !ced rencontre save goblin-ambush',
+      invalidEncounterNameHint: 'Exemple : !ced encounter save goblin-ambush',
       duplicateBurstLimit:
         "L'opération créerait {requested} jetons, dépassant la limite de {limit}. Sélectionnez moins de jetons ou utilisez un nombre plus petit.",
       unexpectedError: "Une erreur inattendue s'est produite : {message}",
@@ -2862,75 +2863,86 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: "Le Mod Blood and Honor n'est pas installé.",
       invalidClearBlood: 'Réglage du sang non valide : "{value}".',
       invalidClearBloodHint: 'Options valides : {options}',
+      directorConflict:
+        "Un autre Mod utilise aussi {legacy} : Combat Encounter Director n'y répond donc plus. Modifiez vos macros pour utiliser {command}.",
     },
     confirm: {
       scalingPresetPending:
-        "Sélectionnez les jetons, puis cliquez sur Appliquer la mise à l'échelle.",
-      journalsRebuilt: 'Le Command Deck et le journal d’état ont été régénérés.',
-      deckUpdated: "Le Command Deck a été régénéré à l'aide de la vue {view}.",
+        "Sélectionnez des jetons, puis cliquez sur « Appliquer la mise à l'échelle à la sélection ».",
+      journalsRebuilt: 'Le Panneau de commandes et le journal d’état ont été régénérés.',
+      deckUpdated: "Le Panneau de commandes a été régénéré à l'aide de la vue {view}.",
       reportCleared: 'Rapport effacé.',
-      scriptReadyHint:
-        'Ouvrez le journal Combat Encounter Director - Command Deck pour le panneau de contrôle.',
+      scriptReadyHint: 'Ouvrez le document {handout} pour le panneau de contrôle.',
       langSet: 'Langue définie sur {locale}.',
     },
     labels: {
+      showReadyMessage: 'Afficher le message « prêt » au chargement',
       preset: 'Préréglage',
       nearestPreset: 'Préréglage le plus proche',
-      hp: 'HP',
+      hp: 'PV',
       ac: 'CA',
-      acModifier: 'Modificateur AC',
+      acModifier: 'Modificateur de CA',
       appliedTo: 'Appliqué à',
       copiesPerToken: 'Copies par jeton',
       totalCreated: 'Total créé',
-      renamed: 'Renommé',
-      layer: 'Couche',
-      moved: 'Déplacé',
-      hidden: 'Caché',
-      revealed: 'Révélé',
-      saved: 'Enregistré',
-      restored: 'Restauré',
+      renamed: 'Renommés',
+      layer: 'Calque',
+      moved: 'Déplacés',
+      hidden: 'Cachés',
+      revealed: 'Révélés',
+      saved: 'Enregistrées',
+      restored: 'Restaurés',
       noSavedPosition: 'Aucune position enregistrée',
-      tokensCaptured: 'Jetons capturés',
-      loaded: 'Chargé',
+      tokensCaptured: 'Jetons mémorisés',
+      loaded: 'Chargée',
       missingTokens: 'Jetons manquants',
-      reset: 'Réinitialiser',
-      notTracked: 'Non suivi',
+      reset: 'Réinitialisés',
+      notTracked: 'Non suivis',
       tokensInReport: 'Jetons dans le rapport',
       selectedTokensInReport: 'Jetons sélectionnés dans le rapport',
       changedTokensInReport: 'Jetons modifiés dans le rapport',
-      hpBar: 'Barre HP',
-      acBar: 'Barre de climatisation',
+      hpBar: 'Barre de PV',
+      acBar: 'Barre de CA',
       language: 'Langue',
       noEncountersSaved: "Aucune rencontre enregistrée pour l'instant.",
       name: 'Nom',
-      deleted: 'Supprimé',
-      duplicateFailed: 'Non dupliqué',
+      deleted: 'Supprimée',
+      duplicateFailed: 'Non dupliqués',
       duplicateFailedHint:
         "Image absente de la bibliothèque Roll20 : ajoutez-la à votre bibliothèque ou définissez l'image du jeton manuellement.",
       bloodRemoved: 'Sang effacé',
       clearBlood: 'Effacer le sang',
+      hpSetTo: 'Fixés à {hp}',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Réglages',
+      hideReady: 'Masquer au chargement',
+      on: 'Activé',
+      off: 'Désactivé',
+      showReadyMessageDesc:
+        "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
+      languageSwitch: 'Cliquez sur un code pour passer à cette langue.',
       applyScalingButton: "Appliquer la mise à l'échelle à la sélection",
-      partyScaling: "Mise à l'échelle du parti",
+      partyScaling: "Mise à l'échelle du groupe",
       customScaling: "Mise à l'échelle personnalisée",
-      bossTools: 'Outils de patron',
+      bossTools: 'Outils de boss',
       bossPresetHint: 'Appliquer le préréglage aux jetons sélectionnés',
       reinforcements: 'Renforts',
-      duplicateSelected: 'Duplicata sélectionné :',
-      customDuplicate: 'Coutume…',
-      autoNumber: 'Numéro automatique sélectionné',
+      duplicateSelected: 'Dupliquer la sélection :',
+      customDuplicate: 'Autre nombre…',
+      autoNumber: 'Numéroter la sélection',
       layerVisibility: 'Calque et visibilité',
       moveToLayer: 'Déplacer vers le calque :',
-      tokenLayer: 'Couche de jetons',
-      gmLayer: 'Couche GM',
-      mapLayer: 'Couche de carte',
-      hideSelected: 'Masquer la sélection',
+      tokenLayer: 'Calque des jetons',
+      gmLayer: 'Calque MJ',
+      mapLayer: 'Calque de la carte',
+      hideSelected: 'Cacher la sélection',
       revealSelected: 'Révéler la sélection',
-      revealReinforcements: 'Révéler sur la couche de jetons',
-      positionSaving: 'Sauvegarde de position',
-      savePositions: 'Enregistrer les postes',
-      restorePositions: 'Restaurer les postes',
+      revealReinforcements: 'Révéler sur le calque des jetons',
+      positionSaving: 'Sauvegarde des positions',
+      savePositions: 'Enregistrer les positions',
+      restorePositions: 'Restaurer les positions',
       encounterTemplates: 'Modèles de rencontre',
       saveEncounter: 'Enregistrer la rencontre…',
       loadEncounter: 'Charger la rencontre…',
@@ -2938,27 +2950,27 @@ const CombatEncounterDirectorMod = (() => {
       listEncounters: 'Liste des rencontres',
       resetRecovery: 'Réinitialisation et récupération',
       resetSelected: 'Réinitialiser la sélection',
-      resetPage: 'Page de réinitialisation',
+      resetPage: 'Réinitialiser la page',
       resetAll: 'Tout réinitialiser',
       reporting: 'Rapports',
       refreshReport: 'Actualiser le rapport',
-      selectedReport: 'Choisi',
-      changedReport: 'Modifié',
-      clearReport: 'Clair',
+      selectedReport: 'Sélectionnés',
+      changedReport: 'Modifiés',
+      clearReport: 'Effacer',
       help: 'Aide',
       rebuildJournals: 'Reconstruire les journaux',
-      commandDeck: 'Pont de commandement',
-      deckViewAll: 'Tous',
+      commandDeck: 'Panneau de commandes',
+      deckViewAll: 'Tout',
       deckViewScaling: "Mise à l'échelle",
       deckViewPositioning: 'Positionnement',
-      deckViewAdmin: 'Administrateur',
-      deckViewLabel: 'Voir:',
+      deckViewAdmin: 'Administration',
+      deckViewLabel: 'Vue :',
       languageCode: 'Code',
       languageName: 'Langue',
       languageNative: 'Nom natif',
       partySizeLabel: 'Taille du groupe :',
-      hpPercentLabel: '% de PV :',
-      acModLabel: 'Modificateur AC :',
+      hpPercentLabel: 'PV % :',
+      acModLabel: 'Modificateur de CA :',
       load: 'Charger',
       delete: 'Supprimer',
       quickActions: 'Actions rapides',
@@ -2966,34 +2978,34 @@ const CombatEncounterDirectorMod = (() => {
       quickActionsDesc:
         "Accès rapide aux préréglages de mise à l'échelle du groupe et aux types de boss les plus utilisés.",
       partyScalingDesc:
-        "Applique la mise à l'échelle immédiatement aux jetons sélectionnés. Sans sélection, organise les valeurs pour Appliquer la mise à l'échelle.",
+        "Applique immédiatement la mise à l'échelle aux jetons sélectionnés. Sans sélection, garde les valeurs en attente pour « Appliquer la mise à l'échelle à la sélection ».",
       customScalingDesc:
-        "S'applique immédiatement aux jetons sélectionnés. Organisez d'abord les valeurs individuelles, puis utilisez Appliquer la mise à l'échelle lorsqu'aucun jeton n'est sélectionné.",
+        "S'applique immédiatement aux jetons sélectionnés. Sans sélection, les valeurs sont gardées en attente : utilisez ensuite « Appliquer la mise à l'échelle à la sélection ».",
       bossToolsDesc:
-        'Appliquez des préréglages de rôle aux jetons sélectionnés : Minion réduit les statistiques, Boss et Légendaire les augmentent.',
+        'Appliquez des préréglages de rôle aux jetons sélectionnés : Sbire réduit les statistiques, Boss et Légendaire les augmentent.',
       reinforcementsDesc:
         'Dupliquez les jetons sélectionnés sur la carte et numérotez automatiquement les noms de jetons répétés.',
       layerVisibilityDesc:
-        'Déplacez les jetons sélectionnés entre les couches ou basculez leur visibilité pour les joueurs.',
+        'Déplacez les jetons sélectionnés entre les calques ou changez leur visibilité pour les joueurs.',
       positionSavingDesc:
-        'Instantanez les positions des jetons sur la page actuelle et restaurez-les à tout moment.',
+        'Mémorisez les positions des jetons sur la page actuelle et restaurez-les à tout moment.',
       encounterTemplatesDesc:
         "Enregistrez l'état actuel de la page en tant que modèle nommé et restaurez-le lors des sessions futures.",
       resetRecoveryDesc:
-        "Restaurez les jetons suivis à leurs statistiques d'origine et supprimez leurs enregistrements de suivi.",
+        "Rendez aux jetons suivis leurs statistiques d'origine et supprimez leurs données de suivi.",
       reportingDesc:
         "Actualisez le journal d'état avec un résumé des jetons suivis et des modifications appliquées.",
       configDesc:
-        "Définissez les barres de jetons qui suivent HP et AC et choisissez la langue de l'interface.",
+        "Définissez les barres de jeton qui suivent les PV et la CA et choisissez la langue de l'interface.",
       helpDesc:
-        'Consultez la référence complète des commandes ou reconstruisez le Command Deck et les journaux d’état.',
-      setHpBar1: 'Définir la barre HP 1',
-      setHpBar2: 'Définir la barre HP 2',
-      setAcBar2: 'Définir la barre AC 2',
-      disableAc: 'Désactiver la climatisation',
+        'Consultez la référence complète des commandes ou reconstruisez le Panneau de commandes et le journal d’état.',
+      setHpBar1: 'Définir la barre de PV 1',
+      setHpBar2: 'Définir la barre de PV 2',
+      setAcBar2: 'Définir la barre de CA 2',
+      disableAc: 'Désactiver la CA',
       presetReference: 'Référence des préréglages',
       presetReferenceDesc:
-        "Ce que chaque préréglage change. Les exemples concernent un monstre avec {hp} HP et AC {ac}. Les PV sont arrondis à l'entier le plus proche, et un monstre blessé conserve la même part de ses PV.",
+        "Ce que chaque préréglage change. Les exemples concernent un monstre avec {hp} PV et une CA de {ac}. Les PV sont arrondis à l'entier le plus proche, et un monstre blessé conserve la même part de ses PV.",
       partyPresets: 'Préréglages de groupe',
       bossPresets: 'Préréglages de boss',
       presetPlayers: 'Joueurs',
@@ -3007,158 +3019,221 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         "Après la réinitialisation d'une page, une réinitialisation complète ou le chargement d'une rencontre : proposer d'effacer le sang de Blood and Honor, toujours l'effacer, ou le laisser.",
     },
+    ready: {
+      body: 'Combat Encounter Director {version} est prêt.',
+      welcome:
+        "Merci d'avoir installé Combat Encounter Director. Ouvrez le document Panneau de commandes pour toutes les commandes, ou tapez {command} pour le menu rapide.",
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
+    },
     report: {
       summary: 'Résumé',
-      generated: 'Généré',
+      generated: 'Généré le',
       tokensOnPage: 'Jetons sur la page',
       trackedTokens: 'Jetons suivis',
-      changed: 'Modifié',
-      hiddenGm: 'Masqué (couche GM)',
-      bossesLegendary: 'Boss / Légendaire',
-      minions: 'Minions',
+      changed: 'Modifiés',
+      hiddenGm: 'Cachés (calque MJ)',
+      bossesLegendary: 'Boss / Légendaires',
+      minions: 'Sbires',
       noTrackedTokens: 'Aucun jeton suivi.',
       tokenCol: 'Jeton',
-      layerCol: 'Couche',
-      hpCol: 'HP',
+      layerCol: 'Calque',
+      hpCol: 'PV',
       acCol: 'CA',
       presetCol: 'Préréglage',
+      deleted: '[supprimé]',
+      placeholder: 'Lancez {command} pour remplir ce rapport.',
+      statusHandout: 'État',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Petit groupe',
+      standard: 'Groupe standard',
+      large: 'Grand groupe',
+      convention: 'Table de convention',
+      massive: 'Table géante',
+      minion: 'Sbire',
+      elite: 'Élite',
+      boss: 'Boss',
+      legendary: 'Légendaire',
+    },
+    chat: {
+      error: 'Erreur :',
+      example: 'Exemple : {command}',
+    },
+    help: {
+      scaleByPreset: "Mettre à l'échelle avec un préréglage",
+      scaleByPartySize: "Mettre à l'échelle selon la taille du groupe",
+      setHp: 'Fixer le % de PV',
+      setAcModifier: 'Fixer le modificateur de CA',
+      applyPendingScaling: "Appliquer la mise à l'échelle en attente",
+      bossPreset: 'Préréglage de boss',
+      eliteMinion: 'Élite / Sbire',
+      legendary: 'Légendaire',
+      duplicateTokens: 'Dupliquer les jetons',
+      autonumberTokens: 'Numéroter les jetons',
+      moveToGmLayer: 'Déplacer vers le calque MJ',
+      moveToTokenLayer: 'Déplacer vers le calque des jetons',
+      hideSelected: 'Cacher la sélection',
+      revealSelected: 'Révéler la sélection',
+      revealById: 'Révéler par ID (aussi depuis les Mods)',
+      savePositions: 'Enregistrer les positions',
+      restorePositions: 'Restaurer les positions',
+      saveEncounter: 'Enregistrer une rencontre',
+      loadEncounter: 'Charger une rencontre',
+      listEncounters: 'Liste des rencontres',
+      resetSelected: 'Réinitialiser la sélection',
+      resetPage: 'Réinitialiser la page',
+      resetAll: 'Tout réinitialiser',
+      clearBlood: 'Effacer le sang (Blood and Honor)',
+      clearBloodSetting: "Réglage d'effacement du sang",
+      reportRefresh: 'Actualiser le rapport',
+      reportChanged: 'Rapport des jetons modifiés',
+      config: 'Réglages',
+      setLanguage: 'Changer de langue',
+      readyMessageAtLoad: 'Message « prêt » au chargement',
+      rebuildJournals: 'Reconstruire les journaux',
     },
   };
 
   const TRANSLATION$e = {
     titles: {
-      scriptReady: 'Skript bereit',
       scalingApplied: 'Skalierung angewendet',
       scalingPresetReady: 'Skalierungsvoreinstellung bereit',
-      hpUpdated: 'HP-Skalierung aktualisiert',
-      acUpdated: 'AC-Skalierung aktualisiert',
+      hpUpdated: 'TP-Skalierung aktualisiert',
+      acUpdated: 'RK-Skalierung aktualisiert',
       bossPreset: 'Boss-Voreinstellung: {preset}',
       partySize: 'Gruppengröße: {size}',
       reinforcementsCreated: 'Verstärkungen erstellt',
-      tokensNumbered: 'Nummerierte Token',
+      tokensNumbered: 'Token nummeriert',
       layerChanged: 'Ebene geändert',
-      tokensHidden: 'Versteckte Token',
-      tokensRevealed: 'Token enthüllt',
+      tokensHidden: 'Token versteckt',
+      tokensRevealed: 'Token aufgedeckt',
       positionsSaved: 'Positionen gespeichert',
       positionsRestored: 'Positionen wiederhergestellt',
       encounterSaved: 'Begegnung gespeichert',
       encounterLoaded: 'Begegnung geladen',
       encounterDeleted: 'Begegnung gelöscht',
       savedEncounters: 'Gespeicherte Begegnungen',
-      tokensReset: 'Zurücksetzen der Token',
-      pageReset: 'Seite zurücksetzen',
+      tokensReset: 'Token zurückgesetzt',
+      pageReset: 'Seite zurückgesetzt',
       allReset: 'Alle Token zurückgesetzt',
       reportUpdated: 'Bericht aktualisiert',
       reportCleared: 'Bericht gelöscht',
-      journalsRebuilt: 'Zeitschriften neu aufgebaut',
-      deckUpdated: 'Kommandodeck aktualisiert',
+      journalsRebuilt: 'Journale neu erstellt',
+      deckUpdated: 'Command Deck aktualisiert',
       configUpdated: 'Konfiguration aktualisiert',
       currentConfig: 'Aktuelle Konfiguration',
       help: '{name} – Hilfe',
       bloodCleared: 'Blut entfernt',
     },
     errors: {
+      invalidOnOff: '„{value}“ ist weder on noch off.',
+      invalidOnOffHint: 'Verwenden Sie on oder off, zum Beispiel {command}.',
       unknownCommand: 'Unbekannter Befehl: „{sub}“.',
       unknownCommandHint: 'Geben Sie !ced help ein, um eine Liste mit Befehlen anzuzeigen.',
       noTokensSelected: 'Keine Token ausgewählt. Wählen Sie zuerst Token auf der Karte aus.',
-      unknownScaleAction: 'Unbekannte Skalenaktion: „{action}“.',
-      scaleActionHint: 'Gültige Aktionen: Voreinstellung, Party, PS, Wechselstrom, Anwenden',
-      unknownPartyPreset: 'Unbekannte Party-Voreinstellung: „{preset}“.',
+      unknownScaleAction: 'Unbekannte Skalierungsaktion: „{action}“.',
+      scaleActionHint: 'Gültige Aktionen: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Unbekannte Gruppen-Voreinstellung: „{preset}“.',
       partyPresetHint: 'Gültige Voreinstellungen: {presets}',
       missingBossPreset: 'Der Name der Boss-Voreinstellung fehlt.',
       missingBossPresetHint: 'Gültige Voreinstellungen: {presets}',
       unknownBossPreset: 'Unbekannte Boss-Voreinstellung: „{preset}“.',
       unknownBossPresetHint: 'Gültige Voreinstellungen: {presets}',
       unknownReinforceAction: 'Unbekannte Verstärkungsaktion: „{action}“.',
-      reinforceActionHint: 'Gültige Aktionen: Duplizieren, Aufzählen, Anzeigen',
-      noReinforcementsToReveal: 'Keine aktuellen Verstärkungen zu verraten.',
-      noReinforcementsToRevealHint: 'Verwenden Sie zuerst !ced, um das Duplikat zu verstärken.',
-      unknownLayer: 'Unbekannter Layer: „{layer}“.',
-      layerHint: 'Gültige Layer: Token, GM, Karte',
+      reinforceActionHint: 'Gültige Aktionen: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Keine kürzlich erstellten Verstärkungen zum Aufdecken.',
+      noReinforcementsToRevealHint: 'Verwenden Sie zuerst !ced reinforce duplicate.',
+      unknownLayer: 'Unbekannte Ebene: „{layer}“.',
+      layerHint: 'Gültige Layer: token, gm, map',
       unknownPositionAction: 'Unbekannte Positionsaktion: „{action}“.',
-      positionActionHint: 'Gültige Aktionen: Speichern, Wiederherstellen',
+      positionActionHint: 'Gültige Aktionen: save, restore',
       unknownEncounterAction: 'Unbekannte Begegnungsaktion: „{action}“.',
-      encounterActionHint: 'Gültige Aktionen: Speichern, Laden, Löschen, Auflisten',
+      encounterActionHint: 'Gültige Aktionen: save, load, delete, list',
       encounterNameRequired: 'Begegnungsname erforderlich.',
-      encounterNameRequiredHint: 'Beispiel: !ced Begegnung retten Goblin-Hinterhalt',
+      encounterNameRequiredHint: 'Beispiel: !ced encounter save goblin-ambush',
       encounterNotFound: 'Begegnung „{name}“ nicht gefunden.',
       encounterNotFoundHint:
-        'Verwenden Sie die !ced-Begegnungsliste, um gespeicherte Begegnungen anzuzeigen.',
+        'Verwenden Sie !ced encounter list, um gespeicherte Begegnungen anzuzeigen.',
       unknownResetScope: 'Unbekannter Zurücksetzungsbereich: „{scope}“.',
-      resetScopeHint: 'Gültige Bereiche: ausgewählt, Seite, alle',
+      resetScopeHint: 'Gültige Bereiche: selected, page, all',
       unknownReportAction: 'Unbekannte Berichtsaktion: „{action}“.',
-      reportActionHint: 'Gültige Aktionen: Aktualisieren, Ausgewählt, Geändert, Löschen',
+      reportActionHint: 'Gültige Aktionen: refresh, selected, changed, clear',
       unknownJournalAction: 'Unbekannte Journalaktion: „{action}“.',
-      journalActionHint: 'Gültige Aktionen: Neu erstellen',
-      unknownDeckView: 'Unbekannte Deckansicht: „{view}“.',
-      deckViewHint: 'Gültige Ansichten: alle, Skalierung, Positionierung, Admin',
+      journalActionHint: 'Gültige Aktionen: rebuild',
+      unknownDeckView: 'Unbekannte Deck-Ansicht: „{view}“.',
+      deckViewHint: 'Gültige Ansichten: all, scaling, positioning, admin',
       unknownConfigKey: 'Unbekannter Konfigurationsschlüssel: „{key}“.',
-      configKeyHint: 'Gültige Schlüssel: hp-bar, ac-bar, clear-blood, language',
-      invalidHpBar: 'Ungültiger HP-Balken: „{value}“.',
+      configKeyHint: 'Gültige Einstellungen: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Ungültige TP-Leiste: „{value}“.',
       invalidHpBarHint: 'Gültige Optionen: {options}',
-      invalidAcBar: 'Ungültige AC-Leiste: „{value}“.',
+      invalidAcBar: 'Ungültige RK-Leiste: „{value}“.',
       invalidAcBarHint: 'Gültige Optionen: {options}',
       invalidLanguage: 'Ungültige Sprache: „{value}“.',
       invalidLanguageHint: 'Unterstützt: {locales}',
       invalidPartySize:
-        'Die Gruppengröße muss eine Zahl zwischen 1 und 30 sein (erhielt „{value}“).',
+        'Die Gruppengröße muss eine Zahl zwischen 1 und 30 sein (eingegeben: „{value}“).',
       invalidHpPercent:
-        'Der HP-Prozentsatz muss zwischen 1 und 1000 liegen (erhielt „{value}“). Beispiel: 150',
+        'Der TP-Prozentsatz muss zwischen 1 und 1000 liegen (eingegeben: „{value}“).',
       invalidAcModifier:
-        'Der AC-Modifikator muss zwischen -10 und +10 liegen (erhielt „{value}“). Beispiel: +2',
+        'Der RK-Modifikator muss zwischen -10 und +10 liegen (eingegeben: „{value}“).',
       damageScalingRemoved:
-        'Die Schadensskalierung wurde in Version 1.0.2 entfernt, da dadurch nie etwas am Token geändert wurde. Voreinstellungen skalieren jetzt nur HP und AC; passen Sie die Schadenswürfe selbst an, wenn Sie möchten, dass eine Kreatur härter zuschlägt.',
+        'Die Schadensskalierung wurde in Version 1.0.2 entfernt, da dadurch nie etwas am Token geändert wurde. Voreinstellungen skalieren jetzt nur TP und RK; passen Sie die Schadenswürfe selbst an, wenn Sie möchten, dass eine Kreatur härter zuschlägt.',
       invalidDuplicateCount:
-        'Die Anzahl der Duplikate muss zwischen 1 und 50 liegen (erhielt „{value}“). Beispiel: 3',
+        'Die Anzahl der Kopien muss zwischen 1 und 50 liegen (eingegeben: „{value}“).',
       invalidEncounterName:
         'Ungültiger Begegnungsname: „{name}“. Namen können Buchstaben, Ziffern, Leerzeichen, Bindestriche und Unterstriche enthalten (maximal 64 Zeichen).',
-      invalidEncounterNameHint: 'Beispiel: !ced Begegnung retten Goblin-Hinterhalt',
+      invalidEncounterNameHint: 'Beispiel: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
         'Der Vorgang würde {requested} Token erstellen und damit den Grenzwert von {limit} überschreiten. Wählen Sie weniger Token aus oder verwenden Sie eine kleinere Anzahl.',
       unexpectedError: 'Es ist ein unerwarteter Fehler aufgetreten: {message}',
       unexpectedErrorHint: 'Weitere Informationen finden Sie in der API-Konsole.',
-      unknownBloodAction: 'Unbekannte Blut-Aktion: "{action}".',
+      unknownBloodAction: 'Unbekannte Blut-Aktion: „{action}“.',
       bloodActionHint: 'Gültige Aktionen: clear page, clear all',
       bloodNotInstalled: 'Der Mod Blood and Honor ist nicht installiert.',
-      invalidClearBlood: 'Ungültige Blut-Einstellung: "{value}".',
+      invalidClearBlood: 'Ungültige Blut-Einstellung: „{value}“.',
       invalidClearBloodHint: 'Gültige Optionen: {options}',
+      directorConflict:
+        'Ein anderer Mod verwendet ebenfalls {legacy}, daher reagiert Combat Encounter Director nicht mehr darauf. Stellen Sie Ihre Makros auf {command} um.',
     },
     confirm: {
-      scalingPresetPending: 'Wählen Sie Token aus und klicken Sie dann auf Skalierung anwenden.',
+      scalingPresetPending:
+        'Wählen Sie Token aus und klicken Sie dann auf „Skalierung auf Auswahl anwenden“.',
       journalsRebuilt: 'Command Deck und Statusjournal wurden neu generiert.',
       deckUpdated: 'Das Command Deck wurde mit der Ansicht {view} neu generiert.',
       reportCleared: 'Bericht gelöscht.',
-      scriptReadyHint:
-        'Öffnen Sie das Journal „Combat Encounter Director – Command Deck“ für das Bedienfeld.',
+      scriptReadyHint: 'Öffnen Sie das Handout „{handout}“ für das Bedienfeld.',
       langSet: 'Die Sprache ist auf {locale} eingestellt.',
     },
     labels: {
-      preset: 'Voreingestellt',
+      showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
+      preset: 'Voreinstellung',
       nearestPreset: 'Nächste Voreinstellung',
-      hp: 'PS',
-      ac: 'Wechselstrom',
-      acModifier: 'AC-Modifikator',
+      hp: 'TP',
+      ac: 'RK',
+      acModifier: 'RK-Modifikator',
       appliedTo: 'Angewendet auf',
       copiesPerToken: 'Kopien pro Token',
       totalCreated: 'Insgesamt erstellt',
       renamed: 'Umbenannt',
-      layer: 'Schicht',
+      layer: 'Ebene',
       moved: 'Verschoben',
       hidden: 'Versteckt',
-      revealed: 'Enthüllt',
+      revealed: 'Aufgedeckt',
       saved: 'Gespeichert',
-      restored: 'Restauriert',
+      restored: 'Wiederhergestellt',
       noSavedPosition: 'Keine gespeicherte Position',
-      tokensCaptured: 'Erbeutete Token',
+      tokensCaptured: 'Erfasste Token',
       loaded: 'Geladen',
       missingTokens: 'Fehlende Token',
-      reset: 'Zurücksetzen',
+      reset: 'Zurückgesetzt',
       notTracked: 'Nicht verfolgt',
       tokensInReport: 'Token im Bericht',
       selectedTokensInReport: 'Ausgewählte Token im Bericht',
       changedTokensInReport: 'Geänderte Token im Bericht',
-      hpBar: 'HP-Leiste',
-      acBar: 'AC-Bar',
+      hpBar: 'TP-Leiste',
+      acBar: 'RK-Leiste',
       language: 'Sprache',
       noEncountersSaved: 'Noch keine Begegnungen gespeichert.',
       name: 'Name',
@@ -3168,26 +3243,35 @@ const CombatEncounterDirectorMod = (() => {
         'Bild nicht in der Roll20-Bibliothek – fügen Sie es Ihrer Bibliothek hinzu oder legen Sie das Token-Bild manuell fest.',
       bloodRemoved: 'Blut entfernt',
       clearBlood: 'Blut entfernen',
+      hpSetTo: 'Auf {hp} gesetzt',
     },
     ui: {
+      menu: 'Menü',
+      settings: 'Einstellungen',
+      hideReady: 'Beim Laden ausblenden',
+      on: 'Ein',
+      off: 'Aus',
+      showReadyMessageDesc:
+        'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+      languageSwitch: 'Klicken Sie auf einen Code, um zu dieser Sprache zu wechseln.',
       applyScalingButton: 'Skalierung auf Auswahl anwenden',
-      partyScaling: 'Party-Skalierung',
-      customScaling: 'Benutzerdefinierte Skalierung',
-      bossTools: 'Boss-Tools',
+      partyScaling: 'Gruppen-Skalierung',
+      customScaling: 'Eigene Skalierung',
+      bossTools: 'Boss-Werkzeuge',
       bossPresetHint: 'Voreinstellung auf ausgewählte Token anwenden',
-      reinforcements: 'Verstärkung',
-      duplicateSelected: 'Duplikat ausgewählt:',
-      customDuplicate: 'Brauch…',
-      autoNumber: 'Automatische Nummerierung ausgewählt',
+      reinforcements: 'Verstärkungen',
+      duplicateSelected: 'Auswahl duplizieren:',
+      customDuplicate: 'Andere Anzahl…',
+      autoNumber: 'Auswahl automatisch nummerieren',
       layerVisibility: 'Ebene und Sichtbarkeit',
       moveToLayer: 'Zur Ebene verschieben:',
-      tokenLayer: 'Token-Schicht',
-      gmLayer: 'GM-Ebene',
+      tokenLayer: 'Token-Ebene',
+      gmLayer: 'SL-Ebene',
       mapLayer: 'Kartenebene',
-      hideSelected: 'Ausgewählte ausblenden',
-      revealSelected: 'Ausgewählte anzeigen',
-      revealReinforcements: 'Offenlegung auf Token-Ebene',
-      positionSaving: 'Positionsspeicherung',
+      hideSelected: 'Auswahl verstecken',
+      revealSelected: 'Auswahl aufdecken',
+      revealReinforcements: 'Auf Token-Ebene aufdecken',
+      positionSaving: 'Positionen sichern',
       savePositions: 'Positionen speichern',
       restorePositions: 'Positionen wiederherstellen',
       encounterTemplates: 'Begegnungsvorlagen',
@@ -3196,63 +3280,63 @@ const CombatEncounterDirectorMod = (() => {
       deleteEncounter: 'Begegnung löschen…',
       listEncounters: 'Begegnungen auflisten',
       resetRecovery: 'Zurücksetzen und Wiederherstellen',
-      resetSelected: 'Ausgewählte zurücksetzen',
+      resetSelected: 'Auswahl zurücksetzen',
       resetPage: 'Seite zurücksetzen',
-      resetAll: 'Alles zurücksetzen',
-      reporting: 'Berichterstattung',
+      resetAll: 'Alle zurücksetzen',
+      reporting: 'Bericht',
       refreshReport: 'Bericht aktualisieren',
-      selectedReport: 'Ausgewählt',
-      changedReport: 'Geändert',
-      clearReport: 'Klar',
-      help: 'Helfen',
+      selectedReport: 'Ausgewählte',
+      changedReport: 'Geänderte',
+      clearReport: 'Leeren',
+      help: 'Hilfe',
       rebuildJournals: 'Journale neu erstellen',
-      commandDeck: 'Kommandodeck',
+      commandDeck: 'Command Deck',
       deckViewAll: 'Alle',
       deckViewScaling: 'Skalierung',
       deckViewPositioning: 'Positionierung',
-      deckViewAdmin: 'Admin',
-      deckViewLabel: 'Sicht:',
+      deckViewAdmin: 'Verwaltung',
+      deckViewLabel: 'Ansicht:',
       languageCode: 'Code',
       languageName: 'Sprache',
       languageNative: 'Eigenbezeichnung',
       partySizeLabel: 'Gruppengröße:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'AC-Modifikator:',
+      hpPercentLabel: 'TP %:',
+      acModLabel: 'RK-Modifikator:',
       load: 'Laden',
       delete: 'Löschen',
-      quickActions: 'Schnelle Aktionen',
-      config: 'Konfig',
+      quickActions: 'Schnellaktionen',
+      config: 'Konfiguration',
       quickActionsDesc:
-        'Schneller Zugriff auf die am häufigsten verwendeten Party-Skalierungsvoreinstellungen und Boss-Typen.',
+        'Schneller Zugriff auf die am häufigsten verwendeten Gruppen-Voreinstellungen und Boss-Typen.',
       partyScalingDesc:
-        'Wendet die Skalierung sofort auf ausgewählte Token an. Ohne Auswahl werden die Werte für „Skalierung anwenden“ in Stufen gesetzt.',
+        'Wendet die Skalierung sofort auf ausgewählte Token an. Ohne Auswahl werden die Werte für „Skalierung auf Auswahl anwenden“ vorgemerkt.',
       customScalingDesc:
-        'Gilt sofort für ausgewählte Token. Stellen Sie zunächst einzelne Werte bereit und verwenden Sie dann „Skalierung anwenden“, wenn keine Token ausgewählt sind.',
+        'Gilt sofort für ausgewählte Token. Sind keine Token ausgewählt, werden die Werte vorgemerkt; wenden Sie sie dann mit „Skalierung auf Auswahl anwenden“ an.',
       bossToolsDesc:
-        'Wenden Sie Rollenvoreinstellungen auf ausgewählte Token an – Minion reduziert die Statistiken, Boss und Legendary erhöhen sie.',
+        'Wenden Sie Rollen-Voreinstellungen auf ausgewählte Token an – Scherge senkt die Werte, Boss und Legendär erhöhen sie.',
       reinforcementsDesc:
         'Duplizieren Sie ausgewählte Token auf der Karte und nummerieren Sie wiederholte Token-Namen automatisch.',
       layerVisibilityDesc:
-        'Verschieben Sie ausgewählte Spielsteine ​​zwischen Ebenen oder schalten Sie ihre Sichtbarkeit für Spieler um.',
+        'Verschieben Sie ausgewählte Token zwischen Ebenen oder schalten Sie ihre Sichtbarkeit für Spieler um.',
       positionSavingDesc:
-        'Schnappen Sie sich Token-Positionen auf der aktuellen Seite und stellen Sie sie jederzeit wieder her.',
+        'Merken Sie sich die Token-Positionen auf der aktuellen Seite und stellen Sie sie jederzeit wieder her.',
       encounterTemplatesDesc:
-        'Speichern Sie den aktuellen Seitenstatus als benannte Vorlage und stellen Sie ihn in zukünftigen Sitzungen wieder her.',
+        'Speichern Sie den aktuellen Zustand der Seite als benannte Vorlage und stellen Sie ihn in späteren Sitzungen wieder her.',
       resetRecoveryDesc:
-        'Stellen Sie die ursprünglichen Statistiken der verfolgten Token wieder her und entfernen Sie ihre Tracking-Datensätze.',
+        'Stellen Sie die ursprünglichen Werte der verfolgten Token wieder her und entfernen Sie ihre Aufzeichnungen.',
       reportingDesc:
         'Aktualisieren Sie das Statusjournal mit einer Zusammenfassung der verfolgten Token und angewendeten Änderungen.',
       configDesc:
-        'Legen Sie fest, welche Tokenleisten HP und AC verfolgen, und wählen Sie die Sprache der Benutzeroberfläche aus.',
+        'Legen Sie fest, welche Token-Leisten TP und RK anzeigen, und wählen Sie die Sprache der Benutzeroberfläche aus.',
       helpDesc:
-        'Sehen Sie sich die vollständige Befehlsreferenz an oder erstellen Sie das Command Deck und die Statusjournale neu.',
-      setHpBar1: 'Stellen Sie HP-Leiste 1 ein',
-      setHpBar2: 'Stellen Sie HP-Leiste 2 ein',
-      setAcBar2: 'AC-Leiste 2 einstellen',
-      disableAc: 'Deaktivieren Sie die Klimaanlage',
+        'Sehen Sie sich die vollständige Befehlsübersicht an oder erstellen Sie das Command Deck und das Statusjournal neu.',
+      setHpBar1: 'TP-Leiste 1 festlegen',
+      setHpBar2: 'TP-Leiste 2 festlegen',
+      setAcBar2: 'RK-Leiste 2 festlegen',
+      disableAc: 'RK deaktivieren',
       presetReference: 'Voreinstellungen im Überblick',
       presetReferenceDesc:
-        'Was jede Voreinstellung ändert. Die Beispiele gelten für ein Monster mit {hp} HP und AC {ac}. Die HP werden auf die nächste ganze Zahl gerundet und ein verwundetes Monster behält den gleichen Anteil seiner HP.',
+        'Was jede Voreinstellung ändert. Die Beispiele gelten für ein Monster mit {hp} TP und RK {ac}. Die TP werden auf die nächste ganze Zahl gerundet und ein verwundetes Monster behält den gleichen Anteil seiner TP.',
       partyPresets: 'Gruppen-Voreinstellungen',
       bossPresets: 'Boss-Voreinstellungen',
       presetPlayers: 'Spieler',
@@ -3264,116 +3348,174 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Immer',
       clearBlood_off: 'Nie',
       clearBloodDesc:
-        'Nach dem Zurücksetzen einer Seite, dem Zurücksetzen von allem oder dem Laden einer Begegnung: Entfernen des Bluts von Blood and Honor anbieten, es immer entfernen oder es belassen.',
+        'Nach dem Zurücksetzen einer Seite oder aller Token oder nach dem Laden einer Begegnung: fragen, ob das Blut von Blood and Honor entfernt werden soll, es immer entfernen oder liegen lassen.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} ist bereit.',
+      welcome:
+        'Danke, dass Sie Combat Encounter Director installiert haben. Öffnen Sie das Handout Command Deck für alle Steuerelemente oder tippen Sie {command} für das Schnellmenü.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalten Sie „{setting}“ in den Einstellungen ein.',
     },
     report: {
       summary: 'Zusammenfassung',
-      generated: 'Generiert',
-      tokensOnPage: 'Tokens auf Seite',
+      generated: 'Erstellt',
+      tokensOnPage: 'Token auf der Seite',
       trackedTokens: 'Verfolgte Token',
       changed: 'Geändert',
-      hiddenGm: 'Ausgeblendet (GM-Ebene)',
-      bossesLegendary: 'Bosse / Legendär',
+      hiddenGm: 'Versteckt (SL-Ebene)',
+      bossesLegendary: 'Bosse / Legendäre',
       minions: 'Schergen',
       noTrackedTokens: 'Keine verfolgten Token.',
       tokenCol: 'Token',
-      layerCol: 'Schicht',
-      hpCol: 'PS',
-      acCol: 'Wechselstrom',
-      presetCol: 'Voreingestellt',
+      layerCol: 'Ebene',
+      hpCol: 'TP',
+      acCol: 'RK',
+      presetCol: 'Voreinstellung',
+      deleted: '[gelöscht]',
+      placeholder: 'Führen Sie {command} aus, um diesen Bericht zu füllen.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Kleine Gruppe',
+      standard: 'Normale Gruppe',
+      large: 'Große Gruppe',
+      convention: 'Convention-Tisch',
+      massive: 'Riesiger Tisch',
+      minion: 'Scherge',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendär',
+    },
+    chat: {
+      error: 'Fehler:',
+      example: 'Beispiel: {command}',
+    },
+    help: {
+      scaleByPreset: 'Nach Voreinstellung skalieren',
+      scaleByPartySize: 'Nach Gruppengröße skalieren',
+      setHp: 'TP in % festlegen',
+      setAcModifier: 'RK-Modifikator festlegen',
+      applyPendingScaling: 'Vorgemerkte Skalierung anwenden',
+      bossPreset: 'Boss-Voreinstellung',
+      eliteMinion: 'Elite / Scherge',
+      legendary: 'Legendär',
+      duplicateTokens: 'Token duplizieren',
+      autonumberTokens: 'Token automatisch nummerieren',
+      moveToGmLayer: 'Auf die SL-Ebene verschieben',
+      moveToTokenLayer: 'Auf die Token-Ebene verschieben',
+      hideSelected: 'Auswahl verstecken',
+      revealSelected: 'Auswahl aufdecken',
+      revealById: 'Nach ID aufdecken (auch aus Mods)',
+      savePositions: 'Positionen speichern',
+      restorePositions: 'Positionen wiederherstellen',
+      saveEncounter: 'Begegnung speichern',
+      loadEncounter: 'Begegnung laden',
+      listEncounters: 'Begegnungen auflisten',
+      resetSelected: 'Auswahl zurücksetzen',
+      resetPage: 'Seite zurücksetzen',
+      resetAll: 'Alle zurücksetzen',
+      clearBlood: 'Blut entfernen (Blood and Honor)',
+      clearBloodSetting: 'Einstellung zum Blutentfernen',
+      reportRefresh: 'Bericht aktualisieren',
+      reportChanged: 'Bericht über geänderte Token',
+      config: 'Einstellungen',
+      setLanguage: 'Sprache festlegen',
+      readyMessageAtLoad: 'Bereit-Meldung beim Laden',
+      rebuildJournals: 'Journale neu erstellen',
     },
   };
 
   const TRANSLATION$d = {
     titles: {
-      scriptReady: 'Έτοιμο σενάριο',
-      scalingApplied: 'Εφαρμόστηκε κλιμάκωση',
-      scalingPresetReady: 'Προκαθορισμένη κλιμάκωση έτοιμο',
-      hpUpdated: 'Η κλιμάκωση HP ενημερώθηκε',
-      acUpdated: 'Ενημερώθηκε η κλιμάκωση AC',
-      bossPreset: 'Προκαθορισμένο αφεντικό: {preset}',
-      partySize: 'Μέγεθος πάρτι: {size}',
+      scalingApplied: 'Η κλιμάκωση εφαρμόστηκε',
+      scalingPresetReady: 'Η προεπιλογή κλιμάκωσης είναι έτοιμη',
+      hpUpdated: 'Η κλιμάκωση ΠΖ ενημερώθηκε',
+      acUpdated: 'Η κλιμάκωση ΚΘ ενημερώθηκε',
+      bossPreset: 'Προεπιλογή boss: {preset}',
+      partySize: 'Μέγεθος ομάδας: {size}',
       reinforcementsCreated: 'Δημιουργήθηκαν ενισχύσεις',
-      tokensNumbered: 'Μαρτυρικά αριθμημένα',
+      tokensNumbered: 'Τα πιόνια αριθμήθηκαν',
       layerChanged: 'Άλλαξε το επίπεδο',
-      tokensHidden: 'Tokens Hidden',
-      tokensRevealed: 'Tokens Revealed',
+      tokensHidden: 'Τα πιόνια κρύφτηκαν',
+      tokensRevealed: 'Τα πιόνια αποκαλύφθηκαν',
       positionsSaved: 'Οι θέσεις αποθηκεύτηκαν',
       positionsRestored: 'Οι θέσεις αποκαταστάθηκαν',
       encounterSaved: 'Η συνάντηση αποθηκεύτηκε',
       encounterLoaded: 'Η συνάντηση φορτώθηκε',
       encounterDeleted: 'Η συνάντηση διαγράφηκε',
       savedEncounters: 'Αποθηκευμένες συναντήσεις',
-      tokensReset: 'Επαναφορά διακριτικών',
-      pageReset: 'Επαναφορά σελίδας',
-      allReset: 'Επαναφορά όλων των διακριτικών',
+      tokensReset: 'Τα πιόνια επαναφέρθηκαν',
+      pageReset: 'Η σελίδα επαναφέρθηκε',
+      allReset: 'Όλα τα πιόνια επαναφέρθηκαν',
       reportUpdated: 'Η αναφορά ενημερώθηκε',
-      reportCleared: 'Η αναφορά διαγράφηκε',
-      journalsRebuilt: 'Τα περιοδικά ανακατασκευάστηκαν',
-      deckUpdated: 'Ενημερώθηκε το Command Deck',
-      configUpdated: 'Διαμόρφωση Ενημερώθηκε',
+      reportCleared: 'Η αναφορά εκκαθαρίστηκε',
+      journalsRebuilt: 'Τα ημερολόγια ανακατασκευάστηκαν',
+      deckUpdated: 'Ενημερώθηκε ο Πίνακας εντολών',
+      configUpdated: 'Η διαμόρφωση ενημερώθηκε',
       currentConfig: 'Τρέχουσα διαμόρφωση',
       help: '{name} — Βοήθεια',
       bloodCleared: 'Το αίμα αφαιρέθηκε',
     },
     errors: {
+      invalidOnOff: 'Το «{value}» δεν είναι ούτε on ούτε off.',
+      invalidOnOffHint: 'Χρησιμοποιήστε on ή off, για παράδειγμα {command}.',
       unknownCommand: 'Άγνωστη εντολή: "{sub}".',
       unknownCommandHint: 'Πληκτρολογήστε !ced help για μια λίστα εντολών.',
-      noTokensSelected: 'Δεν επιλέχθηκαν διακριτικά. Επιλέξτε πρώτα διακριτικά στο χάρτη.',
-      unknownScaleAction: 'Άγνωστη ενέργεια κλίμακας: "{action}".',
-      scaleActionHint: 'Έγκυρες ενέργειες: προεπιλογή, πάρτι, hp, ac, εφαρμογή',
-      unknownPartyPreset: 'Άγνωστο προκαθορισμένο μέρος: "{preset}".',
+      noTokensSelected: 'Δεν έχουν επιλεγεί πιόνια. Επιλέξτε πρώτα πιόνια στον χάρτη.',
+      unknownScaleAction: 'Άγνωστη ενέργεια κλιμάκωσης: "{action}".',
+      scaleActionHint: 'Έγκυρες ενέργειες: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Άγνωστη προεπιλογή ομάδας: "{preset}".',
       partyPresetHint: 'Έγκυρες προεπιλογές: {presets}',
-      missingBossPreset: 'Λείπει το προκαθορισμένο όνομα του αφεντικού.',
+      missingBossPreset: 'Λείπει το όνομα της προεπιλογής boss.',
       missingBossPresetHint: 'Έγκυρες προεπιλογές: {presets}',
-      unknownBossPreset: 'Άγνωστο προκαθορισμένο αφεντικό: "{preset}".',
+      unknownBossPreset: 'Άγνωστη προεπιλογή boss: "{preset}".',
       unknownBossPresetHint: 'Έγκυρες προεπιλογές: {presets}',
-      unknownReinforceAction: 'Άγνωστη ενέργεια ενίσχυσης: "{action}".',
-      reinforceActionHint: 'Έγκυρες ενέργειες: διπλότυπο, απαρίθμηση, εμφάνιση',
+      unknownReinforceAction: 'Άγνωστη ενέργεια ενισχύσεων: "{action}".',
+      reinforceActionHint: 'Έγκυρες ενέργειες: duplicate, enumerate, show',
       noReinforcementsToReveal: 'Δεν υπάρχουν πρόσφατες ενισχύσεις προς αποκάλυψη.',
-      noReinforcementsToRevealHint: 'Χρησιμοποιήστε πρώτα το !ced reinforce διπλότυπο.',
+      noReinforcementsToRevealHint: 'Χρησιμοποιήστε πρώτα το !ced reinforce duplicate.',
       unknownLayer: 'Άγνωστο επίπεδο: "{layer}".',
-      layerHint: 'Έγκυρα επίπεδα: διακριτικό, gm, χάρτης',
-      unknownPositionAction: 'Ενέργεια άγνωστης θέσης: "{action}".',
-      positionActionHint: 'Έγκυρες ενέργειες: αποθήκευση, επαναφορά',
+      layerHint: 'Έγκυρα επίπεδα: token, gm, map',
+      unknownPositionAction: 'Άγνωστη ενέργεια θέσης: "{action}".',
+      positionActionHint: 'Έγκυρες ενέργειες: save, restore',
       unknownEncounterAction: 'Άγνωστη ενέργεια συνάντησης: "{action}".',
-      encounterActionHint: 'Έγκυρες ενέργειες: αποθήκευση, φόρτωση, διαγραφή, λίστα',
+      encounterActionHint: 'Έγκυρες ενέργειες: save, load, delete, list',
       encounterNameRequired: 'Απαιτείται όνομα συνάντησης.',
       encounterNameRequiredHint: 'Παράδειγμα: !ced encounter save goblin-ambush',
       encounterNotFound: 'Η συνάντηση "{name}" δεν βρέθηκε.',
       encounterNotFoundHint:
-        'Χρησιμοποιήστε τη λίστα συναντήσεων !ced για να δείτε αποθηκευμένες συναντήσεις.',
+        'Χρησιμοποιήστε το !ced encounter list για να δείτε τις αποθηκευμένες συναντήσεις.',
       unknownResetScope: 'Άγνωστο εύρος επαναφοράς: "{scope}".',
-      resetScopeHint: 'Έγκυρα πεδία: επιλεγμένα, σελίδα, όλα',
+      resetScopeHint: 'Έγκυρα πεδία: selected, page, all',
       unknownReportAction: 'Άγνωστη ενέργεια αναφοράς: "{action}".',
-      reportActionHint: 'Έγκυρες ενέργειες: ανανέωση, επιλεγμένη, αλλαγή, διαγραφή',
+      reportActionHint: 'Έγκυρες ενέργειες: refresh, selected, changed, clear',
       unknownJournalAction: 'Άγνωστη ενέργεια ημερολογίου: "{action}".',
-      journalActionHint: 'Έγκυρες ενέργειες: ανακατασκευή',
-      unknownDeckView: 'Άγνωστη προβολή καταστρώματος: "{view}".',
-      deckViewHint: 'Έγκυρες προβολές: όλα, κλιμάκωση, τοποθέτηση, διαχείριση',
+      journalActionHint: 'Έγκυρες ενέργειες: rebuild',
+      unknownDeckView: 'Άγνωστη προβολή του Πίνακα εντολών: "{view}".',
+      deckViewHint: 'Έγκυρες προβολές: all, scaling, positioning, admin',
       unknownConfigKey: 'Άγνωστο κλειδί διαμόρφωσης: "{key}".',
-      configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, clear-blood, γλώσσα',
-      invalidHpBar: 'Μη έγκυρη γραμμή HP: "{value}".',
+      configKeyHint: 'Έγκυρες ρυθμίσεις: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Μη έγκυρη μπάρα ΠΖ: "{value}".',
       invalidHpBarHint: 'Έγκυρες επιλογές: {options}',
-      invalidAcBar: 'Μη έγκυρη γραμμή AC: "{value}".',
+      invalidAcBar: 'Μη έγκυρη μπάρα ΚΘ: "{value}".',
       invalidAcBarHint: 'Έγκυρες επιλογές: {options}',
       invalidLanguage: 'Μη έγκυρη γλώσσα: "{value}".',
       invalidLanguageHint: 'Υποστηρίζεται: {locales}',
       invalidPartySize:
-        'Το μέγεθος του πάρτι πρέπει να είναι ένας αριθμός μεταξύ 1 και 30 (έλαβε "{value}").',
-      invalidHpPercent:
-        'Το ποσοστό HP πρέπει να είναι μεταξύ 1 και 1000 (έχει "{value}"). Παράδειγμα: 150',
-      invalidAcModifier:
-        'Ο τροποποιητής AC πρέπει να είναι μεταξύ -10 και +10 (έλαβε "{value}"). Παράδειγμα: +2',
+        'Το μέγεθος της ομάδας πρέπει να είναι αριθμός μεταξύ 1 και 30 (δόθηκε "{value}").',
+      invalidHpPercent: 'Το ποσοστό ΠΖ πρέπει να είναι μεταξύ 1 και 1000 (δόθηκε "{value}").',
+      invalidAcModifier: 'Ο τροποποιητής ΚΘ πρέπει να είναι μεταξύ -10 και +10 (δόθηκε "{value}").',
       damageScalingRemoved:
-        'Η κλιμάκωση ζημιών καταργήθηκε στην έκδοση 1.0.2 επειδή δεν άλλαξε ποτέ τίποτα στο διακριτικό. Οι προεπιλογές τώρα κλιμακώνουν μόνο HP και AC. Ρυθμίστε μόνοι σας τις ρίψεις ζημιάς εάν θέλετε ένα πλάσμα να χτυπήσει πιο δυνατά.',
+        'Η κλιμάκωση ζημιάς καταργήθηκε στην έκδοση 1.0.2 επειδή δεν άλλαζε ποτέ τίποτα στο πιόνι. Οι προεπιλογές κλιμακώνουν πλέον μόνο ΠΖ και ΚΘ· αν θέλετε ένα πλάσμα να χτυπά πιο δυνατά, αλλάξτε μόνοι σας τις ρίψεις ζημιάς.',
       invalidDuplicateCount:
-        'Ο αριθμός των διπλότυπων πρέπει να είναι μεταξύ 1 και 50 (λήφθηκε "{value}"). Παράδειγμα: 3',
+        'Ο αριθμός αντιγράφων πρέπει να είναι μεταξύ 1 και 50 (δόθηκε "{value}").',
       invalidEncounterName:
         'Μη έγκυρο όνομα συνάντησης: "{name}". Τα ονόματα μπορεί να περιέχουν γράμματα, ψηφία, κενά, παύλες και κάτω παύλες (έως 64 χαρακτήρες).',
       invalidEncounterNameHint: 'Παράδειγμα: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'Η λειτουργία θα δημιουργούσε διακριτικά {requested}, που υπερβαίνουν το όριο των {limit}. Επιλέξτε λιγότερα διακριτικά ή χρησιμοποιήστε μικρότερο πλήθος.',
+        'Η λειτουργία θα δημιουργούσε {requested} πιόνια, πάνω από το όριο των {limit}. Επιλέξτε λιγότερα πιόνια ή χρησιμοποιήστε μικρότερο αριθμό.',
       unexpectedError: 'Παρουσιάστηκε ένα μη αναμενόμενο σφάλμα: {message}',
       unexpectedErrorHint: 'Ελέγξτε την κονσόλα API για λεπτομέρειες.',
       unknownBloodAction: 'Άγνωστη ενέργεια αίματος: "{action}".',
@@ -3381,641 +3523,794 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Το Mod Blood and Honor δεν είναι εγκατεστημένο.',
       invalidClearBlood: 'Μη έγκυρη ρύθμιση αίματος: "{value}".',
       invalidClearBloodHint: 'Έγκυρες επιλογές: {options}',
+      directorConflict:
+        'Ένα άλλο Mod χρησιμοποιεί επίσης το {legacy}, οπότε το Combat Encounter Director δεν απαντά πλέον σε αυτό. Αλλάξτε τις μακροεντολές σας ώστε να χρησιμοποιούν το {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Επιλέξτε διακριτικά και, στη συνέχεια, κάντε κλικ στο Apply Scaling.',
-      journalsRebuilt: 'Το Command Deck και το ημερολόγιο κατάστασης έχουν αναδημιουργηθεί.',
-      deckUpdated: 'Το Command Deck έχει αναδημιουργηθεί χρησιμοποιώντας την προβολή {view}.',
-      reportCleared: 'Η αναφορά διαγράφηκε.',
-      scriptReadyHint:
-        'Ανοίξτε το ημερολόγιο Combat Encounter Director - Command Deck για τον πίνακα ελέγχου.',
+      scalingPresetPending:
+        'Επιλέξτε πιόνια και κάντε κλικ στο «Εφαρμογή κλιμάκωσης στα επιλεγμένα».',
+      journalsRebuilt: 'Ο Πίνακας εντολών και το ημερολόγιο κατάστασης δημιουργήθηκαν ξανά.',
+      deckUpdated: 'Ο Πίνακας εντολών δημιουργήθηκε ξανά με την προβολή {view}.',
+      reportCleared: 'Η αναφορά εκκαθαρίστηκε.',
+      scriptReadyHint: 'Ανοίξτε το φυλλάδιο {handout} για τον πίνακα ελέγχου.',
       langSet: 'Η γλώσσα ορίστηκε σε {locale}.',
     },
     labels: {
-      preset: 'Προκαθορισμένη',
+      showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+      preset: 'Προεπιλογή',
       nearestPreset: 'Πλησιέστερη προεπιλογή',
-      hp: 'ιπποδύναμη',
-      ac: 'AC',
-      acModifier: 'Τροποποιητής AC',
+      hp: 'ΠΖ',
+      ac: 'ΚΘ',
+      acModifier: 'Τροποποιητής ΚΘ',
       appliedTo: 'Εφαρμόστηκε σε',
-      copiesPerToken: 'Αντίγραφα ανά διακριτικό',
-      totalCreated: 'Σύνολο δημιουργήθηκε',
-      renamed: 'Μετονομάστηκε',
-      layer: 'Στρώμα',
-      moved: 'Μετακινήθηκε',
-      hidden: 'Κεκρυμμένος',
-      revealed: 'Αποκαλύφθηκε',
-      saved: 'Αποθηκεύτηκε',
-      restored: 'Αποκαταστάθηκε',
+      copiesPerToken: 'Αντίγραφα ανά πιόνι',
+      totalCreated: 'Σύνολο που δημιουργήθηκε',
+      renamed: 'Μετονομάστηκαν',
+      layer: 'Επίπεδο',
+      moved: 'Μετακινήθηκαν',
+      hidden: 'Κρύφτηκαν',
+      revealed: 'Αποκαλύφθηκαν',
+      saved: 'Αποθηκεύτηκαν',
+      restored: 'Αποκαταστάθηκαν',
       noSavedPosition: 'Δεν υπάρχει αποθηκευμένη θέση',
-      tokensCaptured: 'Τα κουπόνια έχουν συλληφθεί',
-      loaded: 'Φορτωμένος',
-      missingTokens: 'Λείπουν μάρκες',
-      reset: 'Επαναφορά',
-      notTracked: 'Δεν παρακολουθείται',
-      tokensInReport: 'Tokens στην αναφορά',
-      selectedTokensInReport: 'Επιλεγμένα διακριτικά στην αναφορά',
-      changedTokensInReport: 'Άλλαξαν διακριτικά στην αναφορά',
-      hpBar: 'Μπάρα HP',
-      acBar: 'Μπάρα AC',
+      tokensCaptured: 'Πιόνια που καταγράφηκαν',
+      loaded: 'Φορτώθηκε',
+      missingTokens: 'Πιόνια που λείπουν',
+      reset: 'Επαναφέρθηκαν',
+      notTracked: 'Δεν παρακολουθούνται',
+      tokensInReport: 'Πιόνια στην αναφορά',
+      selectedTokensInReport: 'Επιλεγμένα πιόνια στην αναφορά',
+      changedTokensInReport: 'Αλλαγμένα πιόνια στην αναφορά',
+      hpBar: 'Μπάρα ΠΖ',
+      acBar: 'Μπάρα ΚΘ',
       language: 'Γλώσσα',
       noEncountersSaved: 'Δεν έχουν αποθηκευτεί ακόμη συναντήσεις.',
-      name: 'Ονομα',
+      name: 'Όνομα',
       deleted: 'Διαγράφηκε',
-      duplicateFailed: 'Δεν είναι διπλό',
+      duplicateFailed: 'Δεν αντιγράφηκαν',
       duplicateFailedHint:
-        'Η εικόνα δεν βρίσκεται στη βιβλιοθήκη Roll20 — προσθέστε τη στη βιβλιοθήκη σας ή ορίστε την εικόνα διακριτικού με μη αυτόματο τρόπο.',
+        'Η εικόνα δεν βρίσκεται στη βιβλιοθήκη Roll20 — προσθέστε τη στη βιβλιοθήκη σας ή ορίστε την εικόνα του πιονιού χειροκίνητα.',
       bloodRemoved: 'Το αίμα αφαιρέθηκε',
       clearBlood: 'Αφαίρεση αίματος',
+      hpSetTo: 'Ορίζονται σε {hp}',
     },
     ui: {
-      applyScalingButton: 'Εφαρμογή κλιμάκωσης σε επιλεγμένα',
-      partyScaling: 'Κλιμάκωση πάρτι',
+      menu: 'Μενού',
+      settings: 'Ρυθμίσεις',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
+      on: 'Ενεργό',
+      off: 'Ανενεργό',
+      showReadyMessageDesc:
+        'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+      languageSwitch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
+      applyScalingButton: 'Εφαρμογή κλιμάκωσης στα επιλεγμένα',
+      partyScaling: 'Κλιμάκωση ομάδας',
       customScaling: 'Προσαρμοσμένη κλιμάκωση',
-      bossTools: 'Boss Tools',
-      bossPresetHint: 'Εφαρμογή προεπιλογής σε επιλεγμένα διακριτικά',
+      bossTools: 'Εργαλεία boss',
+      bossPresetHint: 'Εφαρμογή προεπιλογής στα επιλεγμένα πιόνια',
       reinforcements: 'Ενισχύσεις',
-      duplicateSelected: 'Επιλέχθηκε διπλότυπο:',
-      customDuplicate: 'Εθιμο…',
-      autoNumber: 'Επιλέχθηκε ο αυτόματος αριθμός',
+      duplicateSelected: 'Αντιγραφή επιλεγμένων:',
+      customDuplicate: 'Άλλος αριθμός…',
+      autoNumber: 'Αρίθμηση επιλεγμένων',
       layerVisibility: 'Επίπεδο & Ορατότητα',
       moveToLayer: 'Μετακίνηση στο επίπεδο:',
-      tokenLayer: 'Token Layer',
-      gmLayer: 'Στρώμα GM',
+      tokenLayer: 'Επίπεδο πιονιών',
+      gmLayer: 'Επίπεδο GM',
       mapLayer: 'Επίπεδο χάρτη',
       hideSelected: 'Απόκρυψη επιλεγμένων',
       revealSelected: 'Αποκάλυψη επιλεγμένων',
-      revealReinforcements: 'Αποκάλυψη στο Token Layer',
-      positionSaving: 'Αποθήκευση θέσης',
+      revealReinforcements: 'Αποκάλυψη στο επίπεδο πιονιών',
+      positionSaving: 'Αποθήκευση θέσεων',
       savePositions: 'Αποθήκευση θέσεων',
       restorePositions: 'Επαναφορά θέσεων',
       encounterTemplates: 'Πρότυπα συνάντησης',
       saveEncounter: 'Αποθήκευση συνάντησης…',
       loadEncounter: 'Φόρτωση συνάντησης…',
-      deleteEncounter: 'Διαγραφή Συνάντησης…',
+      deleteEncounter: 'Διαγραφή συνάντησης…',
       listEncounters: 'Λίστα συναντήσεων',
       resetRecovery: 'Επαναφορά & ανάκτηση',
-      resetSelected: 'Επαναφορά επιλεγμένου',
+      resetSelected: 'Επαναφορά επιλεγμένων',
       resetPage: 'Επαναφορά σελίδας',
       resetAll: 'Επαναφορά όλων',
       reporting: 'Αναφορά',
       refreshReport: 'Ανανέωση αναφοράς',
-      selectedReport: 'Επιλεγμένο',
-      changedReport: 'Άλλαξε',
-      clearReport: 'Σαφής',
+      selectedReport: 'Επιλεγμένα',
+      changedReport: 'Αλλαγμένα',
+      clearReport: 'Εκκαθάριση',
       help: 'Βοήθεια',
-      rebuildJournals: 'Ανακατασκευή περιοδικών',
-      commandDeck: 'Κατάστρωμα εντολών',
-      deckViewAll: 'Ολοι',
-      deckViewScaling: 'Απολέπιση',
-      deckViewPositioning: 'Τοποθέτηση',
-      deckViewAdmin: 'Διαχειρ',
-      deckViewLabel: 'Θέα:',
-      languageCode: 'Κώδικας',
+      rebuildJournals: 'Ανακατασκευή ημερολογίων',
+      commandDeck: 'Πίνακας εντολών',
+      deckViewAll: 'Όλα',
+      deckViewScaling: 'Κλιμάκωση',
+      deckViewPositioning: 'Θέσεις',
+      deckViewAdmin: 'Διαχείριση',
+      deckViewLabel: 'Προβολή:',
+      languageCode: 'Κωδικός',
       languageName: 'Γλώσσα',
-      languageNative: 'Εγγενές όνομα',
-      partySizeLabel: 'Μέγεθος πάρτι:',
-      hpPercentLabel: '% HP:',
-      acModLabel: 'Τροποποιητής AC:',
-      load: 'Φορτίο',
-      delete: 'Διαγράφω',
-      quickActions: 'Γρήγορες Ενέργειες',
+      languageNative: 'Τοπικό όνομα',
+      partySizeLabel: 'Μέγεθος ομάδας:',
+      hpPercentLabel: 'ΠΖ %:',
+      acModLabel: 'Τροποποιητής ΚΘ:',
+      load: 'Φόρτωση',
+      delete: 'Διαγραφή',
+      quickActions: 'Γρήγορες ενέργειες',
       config: 'Διαμόρφωση',
       quickActionsDesc:
-        'Γρήγορη πρόσβαση στις πιο χρησιμοποιούμενες προεπιλογές κλιμάκωσης πάρτι και τύπους boss.',
+        'Γρήγορη πρόσβαση στις πιο χρησιμοποιούμενες προεπιλογές ομάδας και τύπους boss.',
       partyScalingDesc:
-        'Εφαρμόζει κλιμάκωση αμέσως σε επιλεγμένα διακριτικά. Χωρίς επιλογή, σκηνοθετεί τις τιμές για Εφαρμογή κλιμάκωσης.',
+        'Εφαρμόζει αμέσως την κλιμάκωση στα επιλεγμένα πιόνια. Χωρίς επιλογή, κρατά τις τιμές για το «Εφαρμογή κλιμάκωσης στα επιλεγμένα».',
       customScalingDesc:
-        'Εφαρμόζεται άμεσα σε επιλεγμένα διακριτικά. Σταθμοποιήστε πρώτα μεμονωμένες τιμές και, στη συνέχεια, χρησιμοποιήστε την Εφαρμογή κλιμάκωσης όταν δεν έχουν επιλεγεί διακριτικά.',
+        'Εφαρμόζεται αμέσως στα επιλεγμένα πιόνια. Αν δεν έχουν επιλεγεί πιόνια, οι τιμές κρατούνται· έπειτα πατήστε «Εφαρμογή κλιμάκωσης στα επιλεγμένα».',
       bossToolsDesc:
-        'Εφαρμόστε προεπιλογές ρόλων σε επιλεγμένα διακριτικά — Το Minion μειώνει τα στατιστικά στοιχεία, το Boss και το Legendary τα ενισχύουν.',
+        'Εφαρμόστε προεπιλογές ρόλων στα επιλεγμένα πιόνια — το Τσιράκι μειώνει τα στατιστικά, ενώ ο Boss και ο Θρυλικός τα αυξάνουν.',
       reinforcementsDesc:
-        'Δημιουργήστε διπλότυπα επιλεγμένα διακριτικά στο χάρτη και αριθμήστε αυτόματα επαναλαμβανόμενα ονόματα διακριτικών.',
+        'Αντιγράψτε τα επιλεγμένα πιόνια στον χάρτη και αριθμήστε αυτόματα τα ονόματα που επαναλαμβάνονται.',
       layerVisibilityDesc:
-        'Μετακινήστε τα επιλεγμένα διακριτικά μεταξύ των επιπέδων ή αλλάξτε την ορατότητά τους για τους παίκτες.',
+        'Μετακινήστε τα επιλεγμένα πιόνια μεταξύ επιπέδων ή αλλάξτε την ορατότητά τους για τους παίκτες.',
       positionSavingDesc:
-        'Στιγμιότυπο θέσεων διακριτικών στην τρέχουσα σελίδα και επαναφορά τους ανά πάσα στιγμή.',
+        'Αποθηκεύστε τις θέσεις των πιονιών στην τρέχουσα σελίδα και επαναφέρετέ τις ανά πάσα στιγμή.',
       encounterTemplatesDesc:
         'Αποθηκεύστε την τρέχουσα κατάσταση της σελίδας ως πρότυπο με όνομα και επαναφέρετέ την σε μελλοντικές συνεδρίες.',
       resetRecoveryDesc:
-        'Επαναφέρετε τα εντοπισμένα διακριτικά στα αρχικά στατιστικά τους και αφαιρέστε τα αρχεία παρακολούθησης.',
+        'Επαναφέρετε τα πιόνια που παρακολουθούνται στα αρχικά τους στατιστικά και αφαιρέστε τα δεδομένα παρακολούθησης.',
       reportingDesc:
-        'Ανανεώστε το ημερολόγιο κατάστασης με μια σύνοψη των εντοπισμένων διακριτικών και των εφαρμοζόμενων αλλαγών.',
+        'Ανανεώστε το ημερολόγιο κατάστασης με μια σύνοψη των πιονιών που παρακολουθούνται και των αλλαγών που εφαρμόστηκαν.',
       configDesc:
-        'Ορίστε ποιες γραμμές διακριτικών παρακολουθούν το HP και το AC και επιλέξτε τη γλώσσα διεπαφής.',
+        'Ορίστε ποιες μπάρες πιονιών δείχνουν ΠΖ και ΚΘ και επιλέξτε τη γλώσσα της διεπαφής.',
       helpDesc:
-        'Δείτε την πλήρη αναφορά εντολών ή δημιουργήστε ξανά το Command Deck και τα ημερολόγια κατάστασης.',
-      setHpBar1: 'Ρυθμίστε τη γραμμή HP 1',
-      setHpBar2: 'Ρυθμίστε τη γραμμή HP 2',
-      setAcBar2: 'Ρυθμίστε τη γραμμή AC 2',
-      disableAc: 'Απενεργοποιήστε το AC',
-      presetReference: 'Αναφορά προεπιλογών',
+        'Δείτε όλες τις εντολές ή δημιουργήστε ξανά τον Πίνακα εντολών και το ημερολόγιο κατάστασης.',
+      setHpBar1: 'Ορισμός μπάρας ΠΖ 1',
+      setHpBar2: 'Ορισμός μπάρας ΠΖ 2',
+      setAcBar2: 'Ορισμός μπάρας ΚΘ 2',
+      disableAc: 'Απενεργοποίηση ΚΘ',
+      presetReference: 'Επισκόπηση προεπιλογών',
       presetReferenceDesc:
-        'Τι αλλάζει κάθε προεπιλογή. Τα παραδείγματα αφορούν ένα τέρας με {hp} HP και AC {ac}. Το HP στρογγυλοποιείται στον πλησιέστερο ακέραιο αριθμό και ένα πληγωμένο τέρας διατηρεί το ίδιο μερίδιο του HP του.',
+        'Τι αλλάζει κάθε προεπιλογή. Τα παραδείγματα αφορούν ένα τέρας με {hp} ΠΖ και ΚΘ {ac}. Οι ΠΖ στρογγυλοποιούνται στον πλησιέστερο ακέραιο και ένα πληγωμένο τέρας διατηρεί το ίδιο ποσοστό των ΠΖ του.',
       partyPresets: 'Προεπιλογές ομάδας',
       bossPresets: 'Προεπιλογές boss',
       presetPlayers: 'Παίκτες',
       presetChanges: 'Αλλαγές',
       presetExample: 'Παράδειγμα',
-      presetHpSet: 'ορίζεται σε {hp}',
+      presetHpSet: 'ορίζονται σε {hp}',
       clearBloodCount: 'Αφαίρεση αίματος ({count})',
       clearBlood_ask: 'Ερώτηση',
       clearBlood_always: 'Πάντα',
       clearBlood_off: 'Ποτέ',
       clearBloodDesc:
-        'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
+        'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: ρωτά αν θα αφαιρεθεί το αίμα του Blood and Honor, το αφαιρεί πάντα ή το αφήνει.',
+    },
+    ready: {
+      body: 'Το Combat Encounter Director {version} είναι έτοιμο.',
+      welcome:
+        'Ευχαριστούμε που εγκαταστήσατε το Combat Encounter Director. Ανοίξτε το φυλλάδιο Πίνακας εντολών για όλα τα κουμπιά ή πληκτρολογήστε {command} για το γρήγορο μενού.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
     },
     report: {
       summary: 'Περίληψη',
       generated: 'Δημιουργήθηκε',
-      tokensOnPage: 'Tokens στη σελίδα',
-      trackedTokens: 'Παρακολούθησαν διακριτικά',
-      changed: 'Άλλαξε',
-      hiddenGm: 'Κρυφό (επίπεδο GM)',
-      bossesLegendary: 'Αφεντικά / Θρυλικοί',
-      minions: 'Minions',
-      noTrackedTokens: 'Δεν υπάρχουν διακριτικά παρακολούθησης.',
-      tokenCol: 'Ενδειξη',
-      layerCol: 'Στρώμα',
-      hpCol: 'ιπποδύναμη',
-      acCol: 'AC',
-      presetCol: 'Προκαθορισμένη',
+      tokensOnPage: 'Πιόνια στη σελίδα',
+      trackedTokens: 'Πιόνια υπό παρακολούθηση',
+      changed: 'Αλλαγμένα',
+      hiddenGm: 'Κρυμμένα (επίπεδο GM)',
+      bossesLegendary: 'Boss / Θρυλικά',
+      minions: 'Τσιράκια',
+      noTrackedTokens: 'Δεν υπάρχουν πιόνια υπό παρακολούθηση.',
+      tokenCol: 'Πιόνι',
+      layerCol: 'Επίπεδο',
+      hpCol: 'ΠΖ',
+      acCol: 'ΚΘ',
+      presetCol: 'Προεπιλογή',
+      deleted: '[διαγράφηκε]',
+      placeholder: 'Εκτελέστε {command} για να συμπληρωθεί αυτή η αναφορά.',
+      statusHandout: 'Κατάσταση',
+    },
+    presets: {
+      solo: 'Σόλο',
+      duo: 'Ντουέτο',
+      small: 'Μικρή ομάδα',
+      standard: 'Κανονική ομάδα',
+      large: 'Μεγάλη ομάδα',
+      convention: 'Τραπέζι εκδήλωσης',
+      massive: 'Τεράστιο τραπέζι',
+      minion: 'Τσιράκι',
+      elite: 'Επίλεκτος',
+      boss: 'Boss',
+      legendary: 'Θρυλικός',
+    },
+    chat: {
+      error: 'Σφάλμα:',
+      example: 'Παράδειγμα: {command}',
+    },
+    help: {
+      scaleByPreset: 'Κλιμάκωση με προεπιλογή',
+      scaleByPartySize: 'Κλιμάκωση κατά μέγεθος ομάδας',
+      setHp: 'Ορισμός ΠΖ σε %',
+      setAcModifier: 'Ορισμός τροποποιητή ΚΘ',
+      applyPendingScaling: 'Εφαρμογή εκκρεμούς κλιμάκωσης',
+      bossPreset: 'Προεπιλογή Boss',
+      eliteMinion: 'Επίλεκτος / Τσιράκι',
+      legendary: 'Θρυλικός',
+      duplicateTokens: 'Αντιγραφή πιονιών',
+      autonumberTokens: 'Αρίθμηση πιονιών',
+      moveToGmLayer: 'Μετακίνηση στο επίπεδο GM',
+      moveToTokenLayer: 'Μετακίνηση στο επίπεδο πιονιών',
+      hideSelected: 'Απόκρυψη επιλεγμένων',
+      revealSelected: 'Αποκάλυψη επιλεγμένων',
+      revealById: 'Αποκάλυψη με ID (και από άλλα Mods)',
+      savePositions: 'Αποθήκευση θέσεων',
+      restorePositions: 'Επαναφορά θέσεων',
+      saveEncounter: 'Αποθήκευση συνάντησης',
+      loadEncounter: 'Φόρτωση συνάντησης',
+      listEncounters: 'Λίστα συναντήσεων',
+      resetSelected: 'Επαναφορά επιλεγμένων',
+      resetPage: 'Επαναφορά σελίδας',
+      resetAll: 'Επαναφορά όλων',
+      clearBlood: 'Αφαίρεση αίματος (Blood and Honor)',
+      clearBloodSetting: 'Ρύθμιση αφαίρεσης αίματος',
+      reportRefresh: 'Ανανέωση αναφοράς',
+      reportChanged: 'Αναφορά αλλαγμένων πιονιών',
+      config: 'Ρυθμίσεις',
+      setLanguage: 'Ορισμός γλώσσας',
+      readyMessageAtLoad: 'Μήνυμα ετοιμότητας κατά τη φόρτωση',
+      rebuildJournals: 'Ανακατασκευή ημερολογίων',
     },
   };
 
   const TRANSLATION$c = {
     titles: {
-      scriptReady: 'תסריט מוכן',
-      scalingApplied: 'קנה מידה הוחל',
-      scalingPresetReady: 'קנה מידה מוגדר מראש מוכן',
-      hpUpdated: 'קנה המידה של HP מעודכן',
-      acUpdated: 'קנה מידה AC מעודכן',
-      bossPreset: 'בוס מוגדר מראש: {preset}',
-      partySize: 'גודל מסיבה: {size}',
-      reinforcementsCreated: 'חיזוקים נוצרו',
-      tokensNumbered: 'אסימונים ממוספרים',
-      layerChanged: 'השכבה השתנתה',
-      tokensHidden: 'אסימונים מוסתרים',
-      tokensRevealed: 'אסימונים נחשפו',
+      scalingApplied: 'ההתאמה הוחלה',
+      scalingPresetReady: 'ההגדרה מראש מוכנה להחלה',
+      hpUpdated: 'התאמת הנ״פ עודכנה',
+      acUpdated: 'התאמת הד״ש עודכנה',
+      bossPreset: 'הגדרת בוס: {preset}',
+      partySize: 'גודל הקבוצה: {size}',
+      reinforcementsCreated: 'התגבורת נוצרה',
+      tokensNumbered: 'האסימונים מוספרו',
+      layerChanged: 'השכבה שונתה',
+      tokensHidden: 'האסימונים הוסתרו',
+      tokensRevealed: 'האסימונים נחשפו',
       positionsSaved: 'המיקומים נשמרו',
-      positionsRestored: 'עמדות שוחזרו',
+      positionsRestored: 'המיקומים שוחזרו',
       encounterSaved: 'המפגש נשמר',
       encounterLoaded: 'המפגש נטען',
       encounterDeleted: 'המפגש נמחק',
       savedEncounters: 'מפגשים שמורים',
-      tokensReset: 'אסימונים איפוס',
-      pageReset: 'איפוס עמוד',
-      allReset: 'כל האסימונים מאופסים',
+      tokensReset: 'האסימונים אופסו',
+      pageReset: 'הדף אופס',
+      allReset: 'כל האסימונים אופסו',
       reportUpdated: 'הדוח עודכן',
       reportCleared: 'הדוח נמחק',
-      journalsRebuilt: 'כתבי עת נבנו מחדש',
-      deckUpdated: 'סיפון הפיקוד עודכן',
+      journalsRebuilt: 'היומנים נבנו מחדש',
+      deckUpdated: 'לוח הפקודות עודכן',
       configUpdated: 'התצורה עודכנה',
       currentConfig: 'התצורה הנוכחית',
       help: '{name} — עזרה',
       bloodCleared: 'הדם נוקה',
     },
     errors: {
+      invalidOnOff: '"{value}" אינו on או off.',
+      invalidOnOffHint: 'השתמשו ב-on או ב-off, למשל {command}.',
       unknownCommand: 'פקודה לא ידועה: "{sub}".',
-      unknownCommandHint: 'הקלד !ced help לקבלת רשימה של פקודות.',
-      noTokensSelected: 'לא נבחרו אסימונים. תחילה בחר אסימונים במפה.',
-      unknownScaleAction: 'פעולת קנה מידה לא ידועה: "{action}".',
-      scaleActionHint: 'פעולות חוקיות: מוגדר מראש, מסיבה, hp, ac, החל',
-      unknownPartyPreset: 'קבוצה לא ידועה מראש: "{preset}".',
-      partyPresetHint: 'קביעות מוגדרות מראש חוקיות: {presets}',
-      missingBossPreset: 'חסר שם מוגדר מראש של הבוס.',
-      missingBossPresetHint: 'קביעות מוגדרות מראש חוקיות: {presets}',
-      unknownBossPreset: 'בוס לא ידוע מראש: "{preset}".',
-      unknownBossPresetHint: 'קביעות מוגדרות מראש חוקיות: {presets}',
-      unknownReinforceAction: 'פעולת חיזוק לא ידועה: "{action}".',
-      reinforceActionHint: 'פעולות חוקיות: שכפול, מנה, הצג',
-      noReinforcementsToReveal: 'אין חיזוקים אחרונים לחשוף.',
-      noReinforcementsToRevealHint: 'השתמש תחילה ב-!ced חיזוק שכפול.',
+      unknownCommandHint: 'הקלידו !ced help לקבלת רשימת הפקודות.',
+      noTokensSelected: 'לא נבחרו אסימונים. בחרו תחילה אסימונים במפה.',
+      unknownScaleAction: 'פעולת התאמה לא ידועה: "{action}".',
+      scaleActionHint: 'פעולות חוקיות: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'הגדרת קבוצה לא ידועה: "{preset}".',
+      partyPresetHint: 'הגדרות מראש תקפות: {presets}',
+      missingBossPreset: 'חסר שם של הגדרת בוס.',
+      missingBossPresetHint: 'הגדרות מראש תקפות: {presets}',
+      unknownBossPreset: 'הגדרת בוס לא ידועה: "{preset}".',
+      unknownBossPresetHint: 'הגדרות מראש תקפות: {presets}',
+      unknownReinforceAction: 'פעולת תגבורת לא ידועה: "{action}".',
+      reinforceActionHint: 'פעולות חוקיות: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'אין תגבורת שנוצרה לאחרונה לחשיפה.',
+      noReinforcementsToRevealHint: 'השתמשו תחילה ב-!ced reinforce duplicate.',
       unknownLayer: 'שכבה לא ידועה: "{layer}".',
-      layerHint: 'שכבות תקפות: אסימון, GM, מפה',
+      layerHint: 'שכבות תקפות: token, gm, map',
       unknownPositionAction: 'פעולת מיקום לא ידועה: "{action}".',
-      positionActionHint: 'פעולות חוקיות: שמור, שחזר',
+      positionActionHint: 'פעולות חוקיות: save, restore',
       unknownEncounterAction: 'פעולת מפגש לא ידועה: "{action}".',
-      encounterActionHint: 'פעולות חוקיות: שמור, טען, מחק, רשום',
+      encounterActionHint: 'פעולות חוקיות: save, load, delete, list',
       encounterNameRequired: 'נדרש שם מפגש.',
       encounterNameRequiredHint: 'דוגמה: !ced encounter save goblin-ambush',
       encounterNotFound: 'המפגש "{name}" לא נמצא.',
-      encounterNotFoundHint: 'השתמש ברשימת מפגשי !ced כדי לראות מפגשים שמורים.',
+      encounterNotFoundHint: 'השתמשו ב-!ced encounter list כדי לראות מפגשים שמורים.',
       unknownResetScope: 'היקף איפוס לא ידוע: "{scope}".',
-      resetScopeHint: 'היקפים תקפים: נבחר, עמוד, הכל',
-      unknownReportAction: 'פעולת דיווח לא ידועה: "{action}".',
-      reportActionHint: 'פעולות חוקיות: רענון, נבחר, השתנה, נקה',
+      resetScopeHint: 'היקפים תקפים: selected, page, all',
+      unknownReportAction: 'פעולת דוח לא ידועה: "{action}".',
+      reportActionHint: 'פעולות חוקיות: refresh, selected, changed, clear',
       unknownJournalAction: 'פעולת יומן לא ידועה: "{action}".',
-      journalActionHint: 'פעולות תקפות: בנייה מחדש',
-      unknownDeckView: 'תצוגת סיפון לא ידוע: "{view}".',
-      deckViewHint: 'תצוגות תקפות: הכל, קנה מידה, מיקום, אדמין',
+      journalActionHint: 'פעולות תקפות: rebuild',
+      unknownDeckView: 'תצוגת לוח פקודות לא ידועה: "{view}".',
+      deckViewHint: 'תצוגות תקפות: all, scaling, positioning, admin',
       unknownConfigKey: 'מפתח תצורה לא ידוע: "{key}".',
-      configKeyHint: 'מפתחות תקפים: hp-bar, ac-bar, clear-blood, language',
-      invalidHpBar: 'סרגל HP לא חוקי: "{value}".',
+      configKeyHint: 'הגדרות תקפות: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'פס נ״פ לא תקף: "{value}".',
       invalidHpBarHint: 'אפשרויות חוקיות: {options}',
-      invalidAcBar: 'פס AC לא חוקי: "{value}".',
+      invalidAcBar: 'פס ד״ש לא תקף: "{value}".',
       invalidAcBarHint: 'אפשרויות חוקיות: {options}',
       invalidLanguage: 'שפה לא חוקית: "{value}".',
       invalidLanguageHint: 'נתמך: {locales}',
-      invalidPartySize: 'גודל המפלגה חייב להיות מספר בין 1 ל-30 (יש "{value}").',
-      invalidHpPercent: 'אחוז HP חייב להיות בין 1 ל-1000 (קיבלתי "{value}"). דוגמה: 150',
-      invalidAcModifier: 'משנה AC חייב להיות בין -10 ל-+10 (יש "{value}"). דוגמה: +2',
+      invalidPartySize: 'גודל הקבוצה חייב להיות מספר בין 1 ל-30 (הוזן "{value}").',
+      invalidHpPercent: 'אחוז הנ״פ חייב להיות בין 1 ל-1000 (הוזן "{value}").',
+      invalidAcModifier: 'משנה הד״ש חייב להיות בין -10 ל-+10 (הוזן "{value}").',
       damageScalingRemoved:
-        'קנה מידה נזק הוסר בגרסה 1.0.2 מכיוון שהוא מעולם לא שינה שום דבר באסימון. הגדרות קבועות מראש משנות כעת את קנה המידה של HP ו-AC בלבד; התאם את הטלות הנזק בעצמך אם אתה רוצה שיצור יפגע חזק יותר.',
-      invalidDuplicateCount: 'ספירת כפילויות חייבת להיות בין 1 ל-50 (יש "{value}"). דוגמה: 3',
+        'התאמת הנזק הוסרה בגרסה 1.0.2 מפני שמעולם לא שינתה דבר באסימון. ההגדרות מראש משנות כעת רק נ״פ וד״ש; אם תרצו שיצור יפגע חזק יותר, שנו את הטלות הנזק בעצמכם.',
+      invalidDuplicateCount: 'מספר העותקים חייב להיות בין 1 ל-50 (הוזן "{value}").',
       invalidEncounterName:
         'שם מפגש לא חוקי: "{name}". שמות עשויים להכיל אותיות, ספרות, רווחים, מקפים וקווים תחתונים (מקסימום 64 תווים).',
       invalidEncounterNameHint: 'דוגמה: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'הפעולה תיצור {requested} אסימונים, יחרוג מהמגבלה של {limit}. בחר פחות אסימונים או השתמש בספירה קטנה יותר.',
+        'הפעולה תיצור {requested} אסימונים ותחרוג מהמגבלה של {limit}. בחרו פחות אסימונים או השתמשו במספר קטן יותר.',
       unexpectedError: 'אירעה שגיאה בלתי צפויה: {message}',
-      unexpectedErrorHint: 'בדוק את מסוף ה-API לפרטים.',
+      unexpectedErrorHint: 'בדקו את מסוף ה-API לפרטים.',
       unknownBloodAction: 'פעולת דם לא מוכרת: "{action}".',
       bloodActionHint: 'פעולות תקפות: clear page, clear all',
       bloodNotInstalled: 'המוד Blood and Honor אינו מותקן.',
       invalidClearBlood: 'הגדרת דם לא תקפה: "{value}".',
       invalidClearBloodHint: 'אפשרויות חוקיות: {options}',
+      directorConflict:
+        'Mod אחר משתמש גם ב-{legacy}, ולכן Combat Encounter Director כבר לא מגיב לו. עדכנו את המאקרו שלכם כך שישתמשו ב-{command}.',
     },
     confirm: {
-      scalingPresetPending: 'בחר אסימונים ולאחר מכן לחץ על החל קנה מידה.',
-      journalsRebuilt: 'סיפון הפיקוד ויומן המצב נוצרו מחדש.',
-      deckUpdated: 'סיפון הפיקוד נוצר מחדש באמצעות תצוגת {view}.',
+      scalingPresetPending: 'בחרו אסימונים ולחצו על "החל התאמה על הנבחרים".',
+      journalsRebuilt: 'לוח הפקודות ויומן המצב נוצרו מחדש.',
+      deckUpdated: 'לוח הפקודות נוצר מחדש בתצוגת {view}.',
       reportCleared: 'הדוח נמחק.',
-      scriptReadyHint: 'פתח את יומן Combat Encounter Director - Command Deck עבור לוח הבקרה.',
+      scriptReadyHint: 'לוח הבקרה נמצא בדף המידע {handout}.',
       langSet: 'השפה מוגדרת ל-{locale}.',
     },
     labels: {
-      preset: 'מוגדר מראש',
-      nearestPreset: 'הכי קרוב',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'משנה AC',
+      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
+      preset: 'הגדרה מראש',
+      nearestPreset: 'ההגדרה הקרובה ביותר',
+      hp: 'נ״פ',
+      ac: 'ד״ש',
+      acModifier: 'משנה ד״ש',
       appliedTo: 'הוחל על',
       copiesPerToken: 'עותקים לכל אסימון',
-      totalCreated: 'סך הכל נוצר',
-      renamed: 'שונה שם',
-      layer: 'שִׁכבָה',
-      moved: 'נִרגָשׁ',
-      hidden: 'מוּסתָר',
-      revealed: 'נחשף',
-      saved: 'נשמר',
-      restored: 'מְשׁוּחזָר',
+      totalCreated: 'סך הכול נוצרו',
+      renamed: 'שמות שונו',
+      layer: 'שכבה',
+      moved: 'הועברו',
+      hidden: 'הוסתרו',
+      revealed: 'נחשפו',
+      saved: 'נשמרו',
+      restored: 'שוחזרו',
       noSavedPosition: 'אין מיקום שמור',
-      tokensCaptured: 'אסימונים נתפסו',
-      loaded: 'טָעוּן',
-      missingTokens: 'חסרים אסימונים',
-      reset: 'אִתחוּל',
+      tokensCaptured: 'אסימונים שנשמרו',
+      loaded: 'נטען',
+      missingTokens: 'אסימונים חסרים',
+      reset: 'אופסו',
       notTracked: 'לא במעקב',
       tokensInReport: 'אסימונים בדוח',
       selectedTokensInReport: 'אסימונים נבחרים בדוח',
-      changedTokensInReport: 'שונו אסימונים בדוח',
-      hpBar: 'בר HP',
-      acBar: 'בר AC',
-      language: 'שָׂפָה',
+      changedTokensInReport: 'אסימונים ששונו בדוח',
+      hpBar: 'פס נ״פ',
+      acBar: 'פס ד״ש',
+      language: 'שפה',
       noEncountersSaved: 'עדיין לא נשמרו מפגשים.',
-      name: 'שֵׁם',
+      name: 'שם',
       deleted: 'נמחק',
-      duplicateFailed: 'לא משוכפל',
+      duplicateFailed: 'לא שוכפלו',
       duplicateFailedHint:
-        'תמונה לא בספריית Roll20 - הוסף לספרייה שלך או הגדר את תמונת האסימון באופן ידני.',
+        'התמונה אינה בספריית Roll20 - הוסיפו אותה לספרייה שלכם או הגדירו את תמונת האסימון ידנית.',
       bloodRemoved: 'הדם נוקה',
       clearBlood: 'ניקוי דם',
+      hpSetTo: 'נקבעות ל-{hp}',
     },
     ui: {
-      applyScalingButton: 'החל שינוי קנה מידה על נבחרים',
-      partyScaling: 'קנה המידה של המפלגה',
-      customScaling: 'קנה מידה מותאם אישית',
-      bossTools: 'בוס כלים',
-      bossPresetHint: 'החל הגדרה מראש על אסימונים שנבחרו',
-      reinforcements: 'חיזוקים',
-      duplicateSelected: 'נבחר כפול:',
-      customDuplicate: 'מִנְהָג…',
-      autoNumber: 'נבחר מספר אוטומטי',
+      menu: 'תפריט',
+      settings: 'הגדרות',
+      hideReady: 'הסתר בטעינה',
+      on: 'פעיל',
+      off: 'כבוי',
+      showReadyMessageDesc:
+        'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+      languageSwitch: 'לחצו על קוד כדי לעבור לשפה זו.',
+      applyScalingButton: 'החל התאמה על הנבחרים',
+      partyScaling: 'התאמה לגודל הקבוצה',
+      customScaling: 'התאמה אישית',
+      bossTools: 'כלי בוס',
+      bossPresetHint: 'החל הגדרה מראש על האסימונים הנבחרים',
+      reinforcements: 'תגבורת',
+      duplicateSelected: 'שכפל את הנבחרים:',
+      customDuplicate: 'מספר אחר…',
+      autoNumber: 'מספר את הנבחרים',
       layerVisibility: 'שכבה ונראות',
       moveToLayer: 'העבר לשכבה:',
-      tokenLayer: 'שכבת אסימונים',
-      gmLayer: 'שכבת GM',
-      mapLayer: 'שכבת מפה',
+      tokenLayer: 'שכבת האסימונים',
+      gmLayer: 'שכבת המנחה',
+      mapLayer: 'שכבת המפה',
       hideSelected: 'הסתר את הנבחרים',
-      revealSelected: 'חשוף שנבחר',
-      revealReinforcements: 'לחשוף על Token Layer',
-      positionSaving: 'שמירת מיקום',
-      savePositions: 'שמור עמדות',
-      restorePositions: 'שחזור עמדות',
-      encounterTemplates: 'מפגש עם תבניות',
-      saveEncounter: 'שמור מפגש...',
-      loadEncounter: 'טען מפגש...',
-      deleteEncounter: 'מחק את המפגש...',
+      revealSelected: 'חשוף את הנבחרים',
+      revealReinforcements: 'חשוף בשכבת האסימונים',
+      positionSaving: 'שמירת מיקומים',
+      savePositions: 'שמור מיקומים',
+      restorePositions: 'שחזר מיקומים',
+      encounterTemplates: 'תבניות מפגש',
+      saveEncounter: 'שמור מפגש…',
+      loadEncounter: 'טען מפגש…',
+      deleteEncounter: 'מחק מפגש…',
       listEncounters: 'רשימת מפגשים',
       resetRecovery: 'איפוס ושחזור',
-      resetSelected: 'אפס נבחר',
+      resetSelected: 'אפס את הנבחרים',
       resetPage: 'אפס דף',
-      resetAll: 'אפס הכל',
-      reporting: 'דיווח',
+      resetAll: 'אפס הכול',
+      reporting: 'דוח',
       refreshReport: 'רענן דוח',
-      selectedReport: 'נִבחָר',
-      changedReport: 'השתנה',
-      clearReport: 'בָּרוּר',
-      help: 'עֶזרָה',
-      rebuildJournals: 'בניית יומנים מחדש',
-      commandDeck: 'סיפון פיקוד',
-      deckViewAll: 'כֹּל',
-      deckViewScaling: 'דֵרוּג',
-      deckViewPositioning: 'מיקום',
-      deckViewAdmin: 'מנהל מערכת',
-      deckViewLabel: 'נוֹף:',
+      selectedReport: 'נבחרים',
+      changedReport: 'ששונו',
+      clearReport: 'נקה',
+      help: 'עזרה',
+      rebuildJournals: 'בנה יומנים מחדש',
+      commandDeck: 'לוח פקודות',
+      deckViewAll: 'הכול',
+      deckViewScaling: 'התאמה',
+      deckViewPositioning: 'מיקומים',
+      deckViewAdmin: 'ניהול',
+      deckViewLabel: 'תצוגה:',
       languageCode: 'קוד',
       languageName: 'שפה',
-      languageNative: 'שם מקורי',
-      partySizeLabel: 'גודל מסיבה:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'משנה AC:',
-      load: 'לִטעוֹן',
-      delete: 'לִמְחוֹק',
+      languageNative: 'שם בשפת המקור',
+      partySizeLabel: 'גודל הקבוצה:',
+      hpPercentLabel: 'נ״פ %:',
+      acModLabel: 'משנה ד״ש:',
+      load: 'טען',
+      delete: 'מחק',
       quickActions: 'פעולות מהירות',
-      config: 'Config',
-      quickActionsDesc: 'גישה מהירה להגדרות הקבועות מראש של קנה מידה וסוגי הבוסים הנפוצים ביותר.',
+      config: 'תצורה',
+      quickActionsDesc: 'גישה מהירה להגדרות הקבוצה ולסוגי הבוסים הנפוצים ביותר.',
       partyScalingDesc:
-        'מחיל שינוי מידה על אסימונים נבחרים. ללא בחירה, משלב את הערכים עבור Apply Scaling.',
+        'מחיל את ההתאמה מיד על האסימונים הנבחרים. ללא בחירה, הערכים נשמרים עבור "החל התאמה על הנבחרים".',
       customScalingDesc:
-        'חל באופן מיידי על אסימונים נבחרים. תחילה שלב ערכים בודדים, ולאחר מכן השתמש ב-Apply Scaling כאשר לא נבחרו אסימונים.',
+        'חל מיד על האסימונים הנבחרים. אם לא נבחרו אסימונים, הערכים נשמרים; לאחר מכן לחצו על "החל התאמה על הנבחרים".',
       bossToolsDesc:
-        'החל קביעות מוגדרות מראש של תפקידים על אסימונים נבחרים - Minion מצמצם נתונים סטטיסטיים, Boss ו- Legendary מגבירים אותם.',
-      reinforcementsDesc: 'שכפל אסימונים נבחרים במפה ומספר אוטומטי של שמות אסימונים חוזרים.',
-      layerVisibilityDesc: 'העבר אסימונים נבחרים בין שכבות או החלף את הנראות שלהם עבור שחקנים.',
-      positionSavingDesc: 'מיקומי אסימון Snapshot בעמוד הנוכחי ושחזר אותם בכל עת.',
-      encounterTemplatesDesc: 'שמור את מצב העמוד הנוכחי כתבנית עם שם ושחזר אותו בפעילויות עתידיות.',
-      resetRecoveryDesc: 'שחזר אסימונים במעקב לסטטיסטיקה המקורית שלהם והסר את רשומות המעקב שלהם.',
-      reportingDesc: 'רענן את יומן המצב עם סיכום של אסימונים במעקב ושינויים שהוחלו.',
-      configDesc: 'הגדר אילו פסי אסימונים עוקבים אחר HP ו-AC, ובחר את שפת הממשק.',
-      helpDesc: 'הצג את ההפניה המלאה לפקודה או בנה מחדש את סיפון הפקודה ויומני המצב.',
-      setHpBar1: 'הגדר את HP bar 1',
-      setHpBar2: 'הגדר את HP bar 2',
-      setAcBar2: 'הגדר AC בר 2',
-      disableAc: 'השבת AC',
+        'החילו הגדרות תפקיד על האסימונים הנבחרים - משרת מוריד את הנתונים, בוס ואגדי מעלים אותם.',
+      reinforcementsDesc: 'שכפלו אסימונים נבחרים במפה ומספרו אוטומטית שמות חוזרים.',
+      layerVisibilityDesc: 'העבירו אסימונים נבחרים בין שכבות או שנו את הנראות שלהם לשחקנים.',
+      positionSavingDesc: 'שמרו את מיקומי האסימונים בדף הנוכחי ושחזרו אותם בכל עת.',
+      encounterTemplatesDesc:
+        'שמרו את מצב הדף הנוכחי כתבנית עם שם ושחזרו אותו במפגשי משחק עתידיים.',
+      resetRecoveryDesc: 'החזירו אסימונים במעקב לנתונים המקוריים שלהם והסירו את רשומות המעקב.',
+      reportingDesc: 'רעננו את יומן המצב בסיכום של האסימונים במעקב והשינויים שהוחלו.',
+      configDesc: 'הגדירו אילו פסים של האסימון מציגים נ״פ וד״ש, ובחרו את שפת הממשק.',
+      helpDesc: 'הציגו את רשימת הפקודות המלאה או בנו מחדש את לוח הפקודות ואת יומן המצב.',
+      setHpBar1: 'הגדר פס נ״פ 1',
+      setHpBar2: 'הגדר פס נ״פ 2',
+      setAcBar2: 'הגדר פס ד״ש 2',
+      disableAc: 'השבת ד״ש',
       presetReference: 'מדריך הגדרות מראש',
       presetReferenceDesc:
-        'מה כל הגדרה מראש משנה. הדוגמאות מיועדות למפלצת עם {hp} HP ו-AC {ac}. HP מעוגל למספר השלם הקרוב ביותר, ומפלצת פצועה שומרת על אותו חלק מה-HP שלה.',
+        'מה כל הגדרה מראש משנה. הדוגמאות מיועדות למפלצת עם {hp} נ״פ וד״ש {ac}. הנ״פ מעוגלות למספר השלם הקרוב ביותר, ומפלצת פצועה שומרת על אותו חלק מהנ״פ שלה.',
       partyPresets: 'הגדרות מראש לקבוצה',
       bossPresets: 'הגדרות מראש לבוס',
       presetPlayers: 'שחקנים',
       presetChanges: 'שינויים',
-      presetExample: 'דוּגמָה',
-      presetHpSet: 'נקבע ל-{hp}',
+      presetExample: 'דוגמה',
+      presetHpSet: 'נקבעות ל-{hp}',
       clearBloodCount: 'ניקוי דם ({count})',
       clearBlood_ask: 'שאל',
       clearBlood_always: 'תמיד',
       clearBlood_off: 'אף פעם',
       clearBloodDesc:
-        'לאחר איפוס עמוד, איפוס מלא או טעינת מפגש: להציע לנקות את הדם של Blood and Honor, לנקות תמיד, או להשאיר אותו.',
+        'לאחר איפוס דף, איפוס מלא או טעינת מפגש: להציע לנקות את הדם של Blood and Honor, לנקות תמיד, או להשאיר אותו.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} מוכן.',
+      welcome:
+        'תודה שהתקנתם את Combat Encounter Director. פתחו את דף המידע לוח פקודות לכל הפקדים, או הקלידו {command} לתפריט המהיר.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
     },
     report: {
-      summary: 'תַקצִיר',
+      summary: 'סיכום',
       generated: 'נוצר',
-      tokensOnPage: 'אסימונים בעמוד',
+      tokensOnPage: 'אסימונים בדף',
       trackedTokens: 'אסימונים במעקב',
-      changed: 'השתנה',
-      hiddenGm: 'מוסתר (שכבת GM)',
-      bossesLegendary: 'בוסים / אגדי',
-      minions: 'מיניונים',
+      changed: 'שונו',
+      hiddenGm: 'מוסתרים (שכבת המנחה)',
+      bossesLegendary: 'בוסים / אגדיים',
+      minions: 'משרתים',
       noTrackedTokens: 'אין אסימונים במעקב.',
-      tokenCol: 'אֲסִימוֹן',
-      layerCol: 'שִׁכבָה',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'מוגדר מראש',
+      tokenCol: 'אסימון',
+      layerCol: 'שכבה',
+      hpCol: 'נ״פ',
+      acCol: 'ד״ש',
+      presetCol: 'הגדרה מראש',
+      deleted: '[נמחק]',
+      placeholder: 'הריצו {command} כדי למלא את הדוח.',
+      statusHandout: 'מצב',
+    },
+    presets: {
+      solo: 'סולו',
+      duo: 'זוג',
+      small: 'קבוצה קטנה',
+      standard: 'קבוצה רגילה',
+      large: 'קבוצה גדולה',
+      convention: 'שולחן כנס',
+      massive: 'שולחן ענק',
+      minion: 'משרת',
+      elite: 'עילית',
+      boss: 'בוס',
+      legendary: 'אגדי',
+    },
+    chat: {
+      error: 'שגיאה:',
+      example: 'דוגמה: {command}',
+    },
+    help: {
+      scaleByPreset: 'התאמה לפי הגדרה מראש',
+      scaleByPartySize: 'התאמה לפי גודל הקבוצה',
+      setHp: 'קביעת נ״פ באחוזים',
+      setAcModifier: 'קביעת משנה ד״ש',
+      applyPendingScaling: 'החלת ההתאמה הממתינה',
+      bossPreset: 'הגדרת בוס',
+      eliteMinion: 'עילית / משרת',
+      legendary: 'אגדי',
+      duplicateTokens: 'שכפול אסימונים',
+      autonumberTokens: 'מספור אסימונים',
+      moveToGmLayer: 'העברה לשכבת המנחה',
+      moveToTokenLayer: 'העברה לשכבת האסימונים',
+      hideSelected: 'הסתר את הנבחרים',
+      revealSelected: 'חשוף את הנבחרים',
+      revealById: 'חשיפה לפי מזהה (גם מ-Mods אחרים)',
+      savePositions: 'שמור מיקומים',
+      restorePositions: 'שחזר מיקומים',
+      saveEncounter: 'שמירת מפגש',
+      loadEncounter: 'טעינת מפגש',
+      listEncounters: 'רשימת מפגשים',
+      resetSelected: 'אפס את הנבחרים',
+      resetPage: 'אפס דף',
+      resetAll: 'אפס הכול',
+      clearBlood: 'ניקוי דם (Blood and Honor)',
+      clearBloodSetting: 'הגדרת ניקוי דם',
+      reportRefresh: 'רענן דוח',
+      reportChanged: 'דוח האסימונים ששונו',
+      config: 'הגדרות',
+      setLanguage: 'בחירת שפה',
+      readyMessageAtLoad: 'הודעת מוכנות בטעינה',
+      rebuildJournals: 'בנה יומנים מחדש',
     },
   };
 
   const TRANSLATION$b = {
     titles: {
-      scriptReady: 'Szkript kész',
       scalingApplied: 'Méretezés alkalmazva',
       scalingPresetReady: 'Méretezési előbeállítás kész',
-      hpUpdated: 'A HP méretezés frissítve',
-      acUpdated: 'AC skálázás frissítve',
-      bossPreset: 'Főnök előbeállítása: {preset}',
-      partySize: 'Parti mérete: {size}',
+      hpUpdated: 'ÉP-méretezés frissítve',
+      acUpdated: 'VO-méretezés frissítve',
+      bossPreset: 'Boss-előbeállítás: {preset}',
+      partySize: 'Csapatméret: {size}',
       reinforcementsCreated: 'Erősítések létrehozva',
-      tokensNumbered: 'Tokenek számozott',
-      layerChanged: 'Réteg megváltozott',
-      tokensHidden: 'Tokenek rejtve',
-      tokensRevealed: 'Tokenek feltárva',
+      tokensNumbered: 'Tokenek megszámozva',
+      layerChanged: 'Réteg módosítva',
+      tokensHidden: 'Tokenek elrejtve',
+      tokensRevealed: 'Tokenek felfedve',
       positionsSaved: 'Pozíciók mentve',
       positionsRestored: 'Pozíciók visszaállítva',
       encounterSaved: 'Találkozás mentve',
-      encounterLoaded: 'Encounter Loaded',
+      encounterLoaded: 'Találkozás betöltve',
       encounterDeleted: 'Találkozás törölve',
       savedEncounters: 'Mentett találkozások',
-      tokensReset: 'Tokenek visszaállítása',
-      pageReset: 'Oldal visszaállítása',
-      allReset: 'Minden token visszaállítása',
+      tokensReset: 'Tokenek visszaállítva',
+      pageReset: 'Oldal visszaállítva',
+      allReset: 'Minden token visszaállítva',
       reportUpdated: 'Jelentés frissítve',
       reportCleared: 'Jelentés törölve',
-      journalsRebuilt: 'Újjáépített folyóiratok',
-      deckUpdated: 'Command Deck frissítve',
-      configUpdated: 'Konfig frissítve',
+      journalsRebuilt: 'Naplók újraépítve',
+      deckUpdated: 'Parancspult frissítve',
+      configUpdated: 'Konfiguráció frissítve',
       currentConfig: 'Aktuális konfiguráció',
       help: '{name} — Súgó',
       bloodCleared: 'Vér eltávolítva',
     },
     errors: {
+      invalidOnOff: '„{value}” nem on és nem off.',
+      invalidOnOffHint: 'Használd az on vagy off értéket, például: {command}.',
       unknownCommand: 'Ismeretlen parancs: "{sub}".',
-      unknownCommandHint: 'Írja be a !ced help parancsot a parancsok listájához.',
-      noTokensSelected: 'Nincs kiválasztva token. Először válassza ki a tokeneket a térképen.',
-      unknownScaleAction: 'Ismeretlen léptékművelet: „{action}”.',
-      scaleActionHint: 'Érvényes műveletek: előre beállított, party, hp, ac, alkalmaz',
-      unknownPartyPreset: 'Ismeretlen fél előbeállítása: "{preset}".',
+      unknownCommandHint: 'A parancsok listájához írd be: !ced help.',
+      noTokensSelected: 'Nincs kijelölt token. Először jelölj ki tokeneket a térképen.',
+      unknownScaleAction: 'Ismeretlen méretezési művelet: "{action}".',
+      scaleActionHint: 'Érvényes műveletek: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Ismeretlen csapat-előbeállítás: "{preset}".',
       partyPresetHint: 'Érvényes előbeállítások: {presets}',
-      missingBossPreset: 'Hiányzik a főnök előre beállított neve.',
+      missingBossPreset: 'Hiányzik a boss-előbeállítás neve.',
       missingBossPresetHint: 'Érvényes előbeállítások: {presets}',
-      unknownBossPreset: 'Ismeretlen főnök előre beállított: "{preset}".',
+      unknownBossPreset: 'Ismeretlen boss-előbeállítás: "{preset}".',
       unknownBossPresetHint: 'Érvényes előbeállítások: {presets}',
-      unknownReinforceAction: 'Ismeretlen megerősítési művelet: "{action}".',
-      reinforceActionHint: 'Érvényes műveletek: másolás, felsorolás, megjelenítés',
-      noReinforcementsToReveal: 'Nem árulnak el újabb erősítéseket.',
-      noReinforcementsToRevealHint: 'Először használd a !ced erősítő duplikációt.',
+      unknownReinforceAction: 'Ismeretlen erősítési művelet: "{action}".',
+      reinforceActionHint: 'Érvényes műveletek: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Nincs nemrég létrehozott, felfedhető erősítés.',
+      noReinforcementsToRevealHint: 'Először használd a !ced reinforce duplicate parancsot.',
       unknownLayer: 'Ismeretlen réteg: "{layer}".',
-      layerHint: 'Érvényes rétegek: token, gm, térkép',
+      layerHint: 'Érvényes rétegek: token, gm, map',
       unknownPositionAction: 'Ismeretlen pozícióművelet: "{action}".',
-      positionActionHint: 'Érvényes műveletek: mentés, visszaállítás',
+      positionActionHint: 'Érvényes műveletek: save, restore',
       unknownEncounterAction: 'Ismeretlen találkozási művelet: "{action}".',
-      encounterActionHint: 'Érvényes műveletek: mentés, betöltés, törlés, listázás',
-      encounterNameRequired: 'Találkozási név kötelező.',
-      encounterNameRequiredHint: 'Példa: !ced találkozás mentés goblin-ambush',
+      encounterActionHint: 'Érvényes műveletek: save, load, delete, list',
+      encounterNameRequired: 'Meg kell adni a találkozás nevét.',
+      encounterNameRequiredHint: 'Példa: !ced encounter save goblin-ambush',
       encounterNotFound: 'A „{name}” találkozás nem található.',
-      encounterNotFoundHint:
-        'Használja a !ced találkozási listát a mentett találkozások megtekintéséhez.',
+      encounterNotFoundHint: 'A mentett találkozásokat a !ced encounter list parancs mutatja.',
       unknownResetScope: 'Ismeretlen visszaállítási hatókör: "{scope}".',
-      resetScopeHint: 'Érvényes hatókör: kiválasztott, oldal, minden',
-      unknownReportAction: 'Ismeretlen bejelentési művelet: "{action}".',
-      reportActionHint: 'Érvényes műveletek: frissítés, kijelölés, módosítás, törlés',
+      resetScopeHint: 'Érvényes hatókör: selected, page, all',
+      unknownReportAction: 'Ismeretlen jelentésművelet: "{action}".',
+      reportActionHint: 'Érvényes műveletek: refresh, selected, changed, clear',
       unknownJournalAction: 'Ismeretlen naplóművelet: "{action}".',
-      journalActionHint: 'Érvényes műveletek: újjáépítés',
-      unknownDeckView: 'Ismeretlen fedélzeti nézet: „{view}”.',
-      deckViewHint: 'Érvényes nézetek: minden, méretezés, pozicionálás, admin',
+      journalActionHint: 'Érvényes műveletek: rebuild',
+      unknownDeckView: 'Ismeretlen Parancspult-nézet: "{view}".',
+      deckViewHint: 'Érvényes nézetek: all, scaling, positioning, admin',
       unknownConfigKey: 'Ismeretlen konfigurációs kulcs: "{key}".',
-      configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, clear-blood, nyelv',
-      invalidHpBar: 'Érvénytelen HP-sáv: "{value}".',
+      configKeyHint: 'Érvényes beállítások: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Érvénytelen ÉP-sáv: "{value}".',
       invalidHpBarHint: 'Érvényes lehetőségek: {options}',
-      invalidAcBar: 'Érvénytelen váltakozó áramú sáv: "{value}".',
+      invalidAcBar: 'Érvénytelen VO-sáv: "{value}".',
       invalidAcBarHint: 'Érvényes lehetőségek: {options}',
       invalidLanguage: 'Érvénytelen nyelv: "{value}".',
       invalidLanguageHint: 'Támogatott: {locales}',
       invalidPartySize:
-        'A társaság létszámának 1 és 30 közötti számnak kell lennie (a "{value}" érték).',
-      invalidHpPercent:
-        'A HP százalékának 1 és 1000 között kell lennie (a "{value}" értéket kapta). Példa: 150',
-      invalidAcModifier:
-        'Az AC módosítónak -10 és +10 között kell lennie (a "{value}" értéket kapta). Példa: +2',
+        'A csapatméretnek 1 és 30 közötti számnak kell lennie (megadva: "{value}").',
+      invalidHpPercent: 'Az ÉP-százaléknak 1 és 1000 között kell lennie (megadva: "{value}").',
+      invalidAcModifier: 'A VO-módosítónak -10 és +10 között kell lennie (megadva: "{value}").',
       damageScalingRemoved:
-        'A sérülések méretezését eltávolították az 1.0.2-es verzióban, mert soha nem változtatott semmit a tokenen. Az előbeállítások most csak a HP-t és az AC-t skálázzák; állítsa be maga a sebzésdobásokat, ha azt szeretné, hogy egy lény erősebben üssön.',
+        'A sebzésméretezés az 1.0.2-es verzióban kikerült, mert soha nem változtatott semmit a tokenen. Az előbeállítások már csak az ÉP-t és a VO-t méretezik; ha azt szeretnéd, hogy egy lény nagyobbat üssön, módosítsd magad a sebzésdobásokat.',
       invalidDuplicateCount:
-        'Az ismétlődések számának 1 és 50 között kell lennie (a következőt kapta: „{value}”). Példa: 3',
+        'A másolatok számának 1 és 50 között kell lennie (megadva: "{value}").',
       invalidEncounterName:
         'Érvénytelen találkozásnév: "{name}". A nevek tartalmazhatnak betűket, számjegyeket, szóközöket, kötőjeleket és aláhúzásjeleket (max. 64 karakter).',
-      invalidEncounterNameHint: 'Példa: !ced találkozás mentés goblin-ambush',
+      invalidEncounterNameHint: 'Példa: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'A művelet {requested} tokent hozna létre, ami meghaladja a {limit} korlátot. Válasszon kevesebb tokent, vagy használjon kisebb számot.',
+        'A művelet {requested} tokent hozna létre, ami több a megengedett {limit} tokennél. Jelölj ki kevesebb tokent, vagy adj meg kisebb számot.',
       unexpectedError: 'Váratlan hiba történt: {message}',
-      unexpectedErrorHint: 'A részletekért tekintse meg az API-konzolt.',
+      unexpectedErrorHint: 'A részletekért nézd meg az API-konzolt.',
       unknownBloodAction: 'Ismeretlen vérművelet: "{action}".',
       bloodActionHint: 'Érvényes műveletek: clear page, clear all',
       bloodNotInstalled: 'A Blood and Honor mod nincs telepítve.',
       invalidClearBlood: 'Érvénytelen vérbeállítás: "{value}".',
       invalidClearBloodHint: 'Érvényes lehetőségek: {options}',
+      directorConflict:
+        'Egy másik Mod is a(z) {legacy} parancsot használja, ezért a Combat Encounter Director már nem válaszol rá. Írd át a makróidat erre: {command}.',
     },
     confirm: {
       scalingPresetPending:
-        'Válassza ki a tokeneket, majd kattintson a Méretezés alkalmazása gombra.',
-      journalsRebuilt: 'A Command Deck és az állapotnapló újragenerálásra került.',
-      deckUpdated: 'A Command Deck újra lett generálva a {view} nézet használatával.',
+        'Jelölj ki tokeneket, majd kattints a „Méretezés alkalmazása a kijelöltekre” gombra.',
+      journalsRebuilt: 'A Parancspult és az állapotnapló újraépült.',
+      deckUpdated: 'A Parancspult a(z) {view} nézettel újraépült.',
       reportCleared: 'Jelentés törölve.',
-      scriptReadyHint:
-        'Nyissa meg a Combat Encounter Director - Command Deck naplót a vezérlőpulthoz.',
-      langSet: 'A nyelv beállítása a következőre: {locale}.',
+      scriptReadyHint: 'A vezérlőpulthoz nyisd meg a(z) {handout} segédanyagot.',
+      langSet: 'A nyelv mostantól: {locale}.',
     },
     labels: {
-      preset: 'Előre beállított',
-      nearestPreset: 'Legközelebbi előre beállított',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'AC módosító',
-      appliedTo: 'Alkalmazva',
+      showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
+      preset: 'Előbeállítás',
+      nearestPreset: 'Legközelebbi előbeállítás',
+      hp: 'ÉP',
+      ac: 'VO',
+      acModifier: 'VO-módosító',
+      appliedTo: 'Alkalmazva ennyi tokenre',
       copiesPerToken: 'Példányok tokenenként',
       totalCreated: 'Összesen létrehozva',
       renamed: 'Átnevezve',
       layer: 'Réteg',
-      moved: 'Elköltözött',
-      hidden: 'Rejtett',
-      revealed: 'Kiderült',
+      moved: 'Áthelyezve',
+      hidden: 'Elrejtve',
+      revealed: 'Felfedve',
       saved: 'Mentve',
-      restored: 'Helyreállítva',
+      restored: 'Visszaállítva',
       noSavedPosition: 'Nincs mentett pozíció',
-      tokensCaptured: 'A tokenek elfogva',
-      loaded: 'Töltött',
+      tokensCaptured: 'Rögzített tokenek',
+      loaded: 'Betöltve',
       missingTokens: 'Hiányzó tokenek',
-      reset: 'Reset',
+      reset: 'Alaphelyzetbe állítva',
       notTracked: 'Nincs nyomon követve',
       tokensInReport: 'Tokenek a jelentésben',
-      selectedTokensInReport: 'Kiválasztott tokenek a jelentésben',
-      changedTokensInReport: 'Módosult a tokenek a jelentésben',
-      hpBar: 'HP bár',
-      acBar: 'AC bár',
+      selectedTokensInReport: 'Kijelölt tokenek a jelentésben',
+      changedTokensInReport: 'Módosított tokenek a jelentésben',
+      hpBar: 'ÉP-sáv',
+      acBar: 'VO-sáv',
       language: 'Nyelv',
       noEncountersSaved: 'Még nincs mentett találkozás.',
       name: 'Név',
       deleted: 'Törölve',
-      duplicateFailed: 'Nem sokszorosított',
+      duplicateFailed: 'Nem másolható',
       duplicateFailedHint:
-        'A kép nincs a Roll20 Library-ben – adja hozzá a könyvtárához, vagy állítsa be kézzel a token képet.',
+        'A kép nincs a Roll20-könyvtárban – add hozzá a könyvtáradhoz, vagy állítsd be kézzel a token képét.',
       bloodRemoved: 'Vér eltávolítva',
       clearBlood: 'Vér eltávolítása',
+      hpSetTo: 'Beállítva: {hp}',
     },
     ui: {
-      applyScalingButton: 'Méretezés alkalmazása a kiválasztottra',
-      partyScaling: 'Party méretezés',
+      menu: 'Menü',
+      settings: 'Beállítások',
+      hideReady: 'Elrejtés betöltéskor',
+      on: 'Be',
+      off: 'Ki',
+      showReadyMessageDesc:
+        'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek a Menü, Súgó és Beállítások gombokkal.',
+      languageSwitch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+      applyScalingButton: 'Méretezés alkalmazása a kijelöltekre',
+      partyScaling: 'Csapatméretezés',
       customScaling: 'Egyedi méretezés',
-      bossTools: 'Boss Tools',
-      bossPresetHint: 'Előbeállítás alkalmazása a kiválasztott tokenekre',
+      bossTools: 'Bosseszközök',
+      bossPresetHint: 'Előbeállítás alkalmazása a kijelölt tokenekre',
       reinforcements: 'Erősítések',
-      duplicateSelected: 'Másodpéldány kiválasztva:',
-      customDuplicate: 'Szokás…',
-      autoNumber: 'Automatikus szám kiválasztva',
+      duplicateSelected: 'Kijelöltek másolása:',
+      customDuplicate: 'Más szám…',
+      autoNumber: 'Kijelöltek számozása',
       layerVisibility: 'Réteg és láthatóság',
-      moveToLayer: 'Ugrás a rétegre:',
-      tokenLayer: 'Token Layer',
-      gmLayer: 'GM réteg',
+      moveToLayer: 'Áthelyezés ide:',
+      tokenLayer: 'Tokenréteg',
+      gmLayer: 'KM-réteg',
       mapLayer: 'Térképréteg',
-      hideSelected: 'Kijelölt elrejtése',
-      revealSelected: 'Kijelölt megjelenítése',
-      revealReinforcements: 'Felfedés a Token Layeren',
-      positionSaving: 'Pozíció mentése',
+      hideSelected: 'Kijelöltek elrejtése',
+      revealSelected: 'Kijelöltek felfedése',
+      revealReinforcements: 'Felfedés a tokenrétegen',
+      positionSaving: 'Pozíciók mentése',
       savePositions: 'Pozíciók mentése',
       restorePositions: 'Pozíciók visszaállítása',
-      encounterTemplates: 'Találkozási sablonok',
+      encounterTemplates: 'Találkozássablonok',
       saveEncounter: 'Találkozás mentése…',
       loadEncounter: 'Találkozás betöltése…',
       deleteEncounter: 'Találkozás törlése…',
       listEncounters: 'Találkozások listája',
       resetRecovery: 'Visszaállítás és helyreállítás',
-      resetSelected: 'Reset Selected',
+      resetSelected: 'Kijelöltek visszaállítása',
       resetPage: 'Oldal visszaállítása',
       resetAll: 'Összes visszaállítása',
       reporting: 'Jelentés',
       refreshReport: 'Jelentés frissítése',
-      selectedReport: 'Kiválasztott',
-      changedReport: 'Megváltozott',
-      clearReport: 'Világos',
-      help: 'Segítség',
-      rebuildJournals: 'Folyóiratok újjáépítése',
-      commandDeck: 'Command Deck',
+      selectedReport: 'Kijelöltek',
+      changedReport: 'Módosítottak',
+      clearReport: 'Törlés',
+      help: 'Súgó',
+      rebuildJournals: 'Naplók újraépítése',
+      commandDeck: 'Parancspult',
       deckViewAll: 'Minden',
       deckViewScaling: 'Méretezés',
       deckViewPositioning: 'Elhelyezés',
-      deckViewAdmin: 'Admin',
-      deckViewLabel: 'Kilátás:',
+      deckViewAdmin: 'Kezelés',
+      deckViewLabel: 'Nézet:',
       languageCode: 'Kód',
       languageName: 'Nyelv',
       languageNative: 'Saját név',
-      partySizeLabel: 'A társaság mérete:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'AC módosító:',
-      load: 'Terhelés',
-      delete: 'Töröl',
+      partySizeLabel: 'Csapatméret:',
+      hpPercentLabel: 'ÉP %:',
+      acModLabel: 'VO-módosító:',
+      load: 'Betöltés',
+      delete: 'Törlés',
       quickActions: 'Gyors műveletek',
-      config: 'Konfig',
+      config: 'Konfiguráció',
       quickActionsDesc:
-        'Gyors hozzáférés a leggyakrabban használt pártméretezési beállításokhoz és főnöktípusokhoz.',
+        'Gyors hozzáférés a leggyakrabban használt csapat-előbeállításokhoz és bosstípusokhoz.',
       partyScalingDesc:
-        'Azonnal alkalmazza a méretezést a kiválasztott tokenekre. Kiválasztás nélkül fokozatba állítja az Apply Scaling értékeit.',
+        'Azonnal alkalmazza a méretezést a kijelölt tokenekre. Kijelölés nélkül eltárolja az értékeket a „Méretezés alkalmazása a kijelöltekre” gombhoz.',
       customScalingDesc:
-        'Azonnal vonatkozik a kiválasztott tokenekre. Először állítsa be az egyedi értékeket, majd használja a Méretezés alkalmazása parancsot, ha nincs kiválasztva token.',
+        'Azonnal érvényes a kijelölt tokenekre. Ha nincs kijelölt token, az értékek eltárolódnak; utána kattints a „Méretezés alkalmazása a kijelöltekre” gombra.',
       bossToolsDesc:
-        'Alkalmazzon előre beállított szerepeket a kiválasztott tokenekre – a Minion csökkenti a statisztikákat, a Boss és a Legendary pedig növeli őket.',
+        'Szerep-előbeállítások a kijelölt tokenekre – a Csatlós csökkenti, a Boss és a Legendás növeli az értékeket.',
       reinforcementsDesc:
-        'A kiválasztott tokenek megkettőzése a térképen, és az ismétlődő tokennevek automatikus számozása.',
+        'Kijelölt tokenek másolása a térképen, az ismétlődő nevek automatikus számozásával.',
       layerVisibilityDesc:
-        'Mozgassa a kiválasztott tokeneket a rétegek között, vagy módosítsa láthatóságukat a játékosok számára.',
+        'Helyezd át a kijelölt tokeneket a rétegek között, vagy állítsd be, hogy látják-e őket a játékosok.',
       positionSavingDesc:
-        'Pillanatképet készíthet a jogkivonat pozícióiról az aktuális oldalon, és bármikor visszaállíthatja azokat.',
+        'Mentsd el a tokenek pozícióit az aktuális oldalon, és állítsd vissza őket bármikor.',
       encounterTemplatesDesc:
-        'Mentse el az aktuális oldalállapotot elnevezett sablonként, és állítsa vissza a következő munkamenetekben.',
+        'Mentsd el az oldal jelenlegi állapotát elnevezett sablonként, és állítsd vissza későbbi játékalkalmakkor.',
       resetRecoveryDesc:
-        'Állítsa vissza a nyomon követett tokenek eredeti statisztikáit, és távolítsa el a nyomkövetési rekordjaikat.',
+        'Állítsd vissza a nyomon követett tokenek eredeti értékeit, és töröld a nyomkövetési adataikat.',
       reportingDesc:
-        'Frissítse az állapotnaplót a nyomon követett tokenek és az alkalmazott változtatások összegzésével.',
+        'Frissítsd az állapotnaplót a nyomon követett tokenek és az alkalmazott változtatások összegzésével.',
       configDesc:
-        'Állítsa be, hogy mely tokensávok kövessék a HP-t és az AC-t, és válassza ki az interfész nyelvét.',
+        'Állítsd be, melyik tokensáv mutatja az ÉP-t és a VO-t, és válaszd ki a felület nyelvét.',
       helpDesc:
-        'Tekintse meg a teljes parancsreferenciát, vagy építse újra a Command Decket és az állapotnaplókat.',
-      setHpBar1: 'Állítsa be a HP sávot 1',
-      setHpBar2: 'Állítsa be a HP bar 2-t',
-      setAcBar2: 'Állítsa be az AC sávot 2',
-      disableAc: 'Az AC letiltása',
+        'Nézd meg a teljes parancslistát, vagy építsd újra a Parancspultot és az állapotnaplót.',
+      setHpBar1: 'ÉP-sáv: 1',
+      setHpBar2: 'ÉP-sáv: 2',
+      setAcBar2: 'VO-sáv: 2',
+      disableAc: 'VO kikapcsolása',
       presetReference: 'Előbeállítások áttekintése',
       presetReferenceDesc:
-        'Mit változtatnak az egyes előbeállítások. A példák egy {hp} HP-s, AC {ac} értékű szörnyre vonatkoznak. A HP-t a legközelebbi egész számra kerekítjük, és a sebesült szörny HP-jának ugyanakkora hányadát tartja meg.',
+        'Mit változtatnak az egyes előbeállítások. A példák egy {hp} ÉP-vel és {ac} VO-val rendelkező szörnyre vonatkoznak. Az ÉP-t a legközelebbi egész számra kerekítjük, és a sebesült szörny az ÉP-je ugyanakkora hányadát tartja meg.',
       partyPresets: 'Csapat-előbeállítások',
       bossPresets: 'Boss-előbeállítások',
       presetPlayers: 'Játékosok',
@@ -4023,43 +4318,101 @@ const CombatEncounterDirectorMod = (() => {
       presetExample: 'Példa',
       presetHpSet: 'beállítva: {hp}',
       clearBloodCount: 'Vér eltávolítása ({count})',
-      clearBlood_ask: 'Kérdezzen',
+      clearBlood_ask: 'Kérdés',
       clearBlood_always: 'Mindig',
       clearBlood_off: 'Soha',
       clearBloodDesc:
         'Oldal visszaállítása, teljes visszaállítás vagy találkozás betöltése után: felajánlja a Blood and Honor vérének eltávolítását, mindig eltávolítja, vagy meghagyja.',
     },
+    ready: {
+      body: 'A Combat Encounter Director {version} készen áll.',
+      welcome:
+        'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Parancspult segédanyagot az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
+      hint: 'Ha az API-homokozó minden indulásakor látni szeretnél egy rövid kész-kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
+    },
     report: {
       summary: 'Összegzés',
-      generated: 'Generált',
+      generated: 'Készült',
       tokensOnPage: 'Tokenek az oldalon',
       trackedTokens: 'Nyomon követett tokenek',
-      changed: 'Megváltozott',
-      hiddenGm: 'Rejtett (GM réteg)',
-      bossesLegendary: 'Főnökök / Legendás',
-      minions: 'Minyonok',
+      changed: 'Módosított',
+      hiddenGm: 'Elrejtve (KM-réteg)',
+      bossesLegendary: 'Bossok / Legendásak',
+      minions: 'Csatlósok',
       noTrackedTokens: 'Nincsenek nyomon követett tokenek.',
-      tokenCol: 'Jelképes',
+      tokenCol: 'Token',
       layerCol: 'Réteg',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Előre beállított',
+      hpCol: 'ÉP',
+      acCol: 'VO',
+      presetCol: 'Előbeállítás',
+      deleted: '[törölve]',
+      placeholder: 'A jelentés kitöltéséhez futtasd ezt: {command}.',
+      statusHandout: 'Állapot',
+    },
+    presets: {
+      solo: 'Szóló',
+      duo: 'Duó',
+      small: 'Kis csapat',
+      standard: 'Átlagos csapat',
+      large: 'Nagy csapat',
+      convention: 'Rendezvényasztal',
+      massive: 'Óriási asztal',
+      minion: 'Csatlós',
+      elite: 'Elit',
+      boss: 'Boss',
+      legendary: 'Legendás',
+    },
+    chat: {
+      error: 'Hiba:',
+      example: 'Példa: {command}',
+    },
+    help: {
+      scaleByPreset: 'Méretezés előbeállítással',
+      scaleByPartySize: 'Méretezés csapatméret szerint',
+      setHp: 'ÉP % beállítása',
+      setAcModifier: 'VO-módosító beállítása',
+      applyPendingScaling: 'Függő méretezés alkalmazása',
+      bossPreset: 'Boss-előbeállítás',
+      eliteMinion: 'Elit / Csatlós',
+      legendary: 'Legendás',
+      duplicateTokens: 'Tokenek másolása',
+      autonumberTokens: 'Tokenek számozása',
+      moveToGmLayer: 'Áthelyezés a KM-rétegre',
+      moveToTokenLayer: 'Áthelyezés a tokenrétegre',
+      hideSelected: 'Kijelöltek elrejtése',
+      revealSelected: 'Kijelöltek felfedése',
+      revealById: 'Felfedés azonosító alapján (más Modokból is)',
+      savePositions: 'Pozíciók mentése',
+      restorePositions: 'Pozíciók visszaállítása',
+      saveEncounter: 'Találkozás mentése',
+      loadEncounter: 'Találkozás betöltése',
+      listEncounters: 'Találkozások listája',
+      resetSelected: 'Kijelöltek visszaállítása',
+      resetPage: 'Oldal visszaállítása',
+      resetAll: 'Összes visszaállítása',
+      clearBlood: 'Vér eltávolítása (Blood and Honor)',
+      clearBloodSetting: 'Vér eltávolításának beállítása',
+      reportRefresh: 'Jelentés frissítése',
+      reportChanged: 'Jelentés a módosított tokenekről',
+      config: 'Beállítások',
+      setLanguage: 'Nyelv beállítása',
+      readyMessageAtLoad: 'Kész üzenet betöltéskor',
+      rebuildJournals: 'Naplók újraépítése',
     },
   };
 
   const TRANSLATION$a = {
     titles: {
-      scriptReady: 'Sceneggiatura pronta',
-      scalingApplied: 'Ridimensionamento applicato',
-      scalingPresetReady: 'Preimpostazione ridimensionamento pronta',
-      hpUpdated: 'Ridimensionamento HP aggiornato',
-      acUpdated: 'Ridimensionamento CA aggiornato',
-      bossPreset: 'Preimpostazione Boss: {preset}',
-      partySize: 'Dimensioni della festa: {size}',
+      scalingApplied: 'Scalatura applicata',
+      scalingPresetReady: 'Preset di scalatura pronto',
+      hpUpdated: 'Scalatura dei PF aggiornata',
+      acUpdated: 'Scalatura della CA aggiornata',
+      bossPreset: 'Preset boss: {preset}',
+      partySize: 'Dimensione del gruppo: {size}',
       reinforcementsCreated: 'Rinforzi creati',
-      tokensNumbered: 'Gettoni numerati',
+      tokensNumbered: 'Token numerati',
       layerChanged: 'Livello modificato',
-      tokensHidden: 'Gettoni nascosti',
+      tokensHidden: 'Token nascosti',
       tokensRevealed: 'Token rivelati',
       positionsSaved: 'Posizioni salvate',
       positionsRestored: 'Posizioni ripristinate',
@@ -4067,77 +4420,77 @@ const CombatEncounterDirectorMod = (() => {
       encounterLoaded: 'Incontro caricato',
       encounterDeleted: 'Incontro eliminato',
       savedEncounters: 'Incontri salvati',
-      tokensReset: 'Reimpostazione dei token',
-      pageReset: 'Reimposta pagina',
-      allReset: 'Tutti i token vengono reimpostati',
+      tokensReset: 'Token reimpostati',
+      pageReset: 'Pagina reimpostata',
+      allReset: 'Tutti i token reimpostati',
       reportUpdated: 'Rapporto aggiornato',
       reportCleared: 'Rapporto cancellato',
-      journalsRebuilt: 'Riviste ricostruite',
-      deckUpdated: 'Mazzo di comando aggiornato',
+      journalsRebuilt: 'Diari ricostruiti',
+      deckUpdated: 'Pannello comandi aggiornato',
       configUpdated: 'Configurazione aggiornata',
       currentConfig: 'Configurazione corrente',
       help: '{name} — Aiuto',
       bloodCleared: 'Sangue rimosso',
     },
     errors: {
+      invalidOnOff: '«{value}» non è né on né off.',
+      invalidOnOffHint: 'Usa on o off, per esempio {command}.',
       unknownCommand: 'Comando sconosciuto: "{sub}".',
-      unknownCommandHint: 'Digitare !ced help per un elenco di comandi.',
+      unknownCommandHint: 'Digita !ced help per un elenco di comandi.',
       noTokensSelected: 'Nessun token selezionato. Seleziona prima i token sulla mappa.',
-      unknownScaleAction: 'Azione scala sconosciuta: "{action}".',
-      scaleActionHint: 'Azioni valide: preset, party, hp, ac, applica',
-      unknownPartyPreset: 'Preimpostazione gruppo sconosciuto: "{preset}".',
-      partyPresetHint: 'Preimpostazioni valide: {presets}',
-      missingBossPreset: 'Nome preimpostato del boss mancante.',
-      missingBossPresetHint: 'Preimpostazioni valide: {presets}',
-      unknownBossPreset: 'Preimpostazione boss sconosciuto: "{preset}".',
-      unknownBossPresetHint: 'Preimpostazioni valide: {presets}',
-      unknownReinforceAction: 'Azione di rinforzo sconosciuta: "{action}".',
-      reinforceActionHint: 'Azioni valide: duplicare, enumerare, mostrare',
+      unknownScaleAction: 'Azione di scalatura sconosciuta: "{action}".',
+      scaleActionHint: 'Azioni valide: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Preset del gruppo sconosciuto: "{preset}".',
+      partyPresetHint: 'Preset validi: {presets}',
+      missingBossPreset: 'Nome del preset boss mancante.',
+      missingBossPresetHint: 'Preset validi: {presets}',
+      unknownBossPreset: 'Preset boss sconosciuto: "{preset}".',
+      unknownBossPresetHint: 'Preset validi: {presets}',
+      unknownReinforceAction: 'Azione dei rinforzi sconosciuta: "{action}".',
+      reinforceActionHint: 'Azioni valide: duplicate, enumerate, show',
       noReinforcementsToReveal: 'Nessun rinforzo recente da rivelare.',
-      noReinforcementsToRevealHint: 'Utilizzare prima !ced per rinforzare il duplicato.',
+      noReinforcementsToRevealHint: 'Usa prima !ced reinforce duplicate.',
       unknownLayer: 'Livello sconosciuto: "{layer}".',
-      layerHint: 'Livelli validi: token, gm, mappa',
+      layerHint: 'Livelli validi: token, gm, map',
       unknownPositionAction: 'Azione di posizione sconosciuta: "{action}".',
-      positionActionHint: 'Azioni valide: salva, ripristina',
+      positionActionHint: 'Azioni valide: save, restore',
       unknownEncounterAction: 'Azione incontro sconosciuta: "{action}".',
-      encounterActionHint: 'Azioni valide: salva, carica, elimina, elenca',
+      encounterActionHint: 'Azioni valide: save, load, delete, list',
       encounterNameRequired: "Nome dell'incontro obbligatorio.",
-      encounterNameRequiredHint: "Esempio: !l'incontro del regista salva l'imboscata dei goblin",
+      encounterNameRequiredHint: 'Esempio: !ced encounter save goblin-ambush',
       encounterNotFound: 'Incontro "{name}" non trovato.',
-      encounterNotFoundHint:
-        "Utilizza l'elenco degli incontri di !ced per vedere gli incontri salvati.",
+      encounterNotFoundHint: 'Usa !ced encounter list per vedere gli incontri salvati.',
       unknownResetScope: 'Ambito di reimpostazione sconosciuto: "{scope}".',
-      resetScopeHint: 'Ambiti validi: selezionato, pagina, tutto',
-      unknownReportAction: 'Azione di segnalazione sconosciuta: "{action}".',
-      reportActionHint: 'Azioni valide: aggiorna, selezionato, modificato, cancella',
+      resetScopeHint: 'Ambiti validi: selected, page, all',
+      unknownReportAction: 'Azione del rapporto sconosciuta: "{action}".',
+      reportActionHint: 'Azioni valide: refresh, selected, changed, clear',
       unknownJournalAction: 'Azione del diario sconosciuta: "{action}".',
-      journalActionHint: 'Azioni valide: ricostruire',
-      unknownDeckView: 'Visualizzazione mazzo sconosciuta: "{view}".',
-      deckViewHint:
-        'Visualizzazioni valide: tutto, ridimensionamento, posizionamento, amministrazione',
+      journalActionHint: 'Azioni valide: rebuild',
+      unknownDeckView: 'Vista del Pannello comandi sconosciuta: "{view}".',
+      deckViewHint: 'Visualizzazioni valide: all, scaling, positioning, admin',
       unknownConfigKey: 'Chiave di configurazione sconosciuta: "{key}".',
-      configKeyHint: 'Chiavi valide: hp-bar, ac-bar, clear-blood, lingua',
-      invalidHpBar: 'Barra HP non valida: "{value}".',
+      configKeyHint: 'Impostazioni valide: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Barra dei PF non valida: "{value}".',
       invalidHpBarHint: 'Opzioni valide: {options}',
-      invalidAcBar: 'Barra AC non valida: "{value}".',
+      invalidAcBar: 'Barra della CA non valida: "{value}".',
       invalidAcBarHint: 'Opzioni valide: {options}',
       invalidLanguage: 'Lingua non valida: "{value}".',
       invalidLanguageHint: 'Supportato: {locales}',
       invalidPartySize:
-        'La dimensione del gruppo deve essere un numero compreso tra 1 e 30 (ha ottenuto "{value}").',
+        'La dimensione del gruppo deve essere un numero compreso tra 1 e 30 (inserito: "{value}").',
       invalidHpPercent:
-        'La percentuale di HP deve essere compresa tra 1 e 1000 (ottenuto "{value}"). Esempio: 150',
+        'La percentuale di PF deve essere compresa tra 1 e 1000 (inserito: "{value}").',
       invalidAcModifier:
-        'Il modificatore CA deve essere compreso tra -10 e +10 (ottenuto "{value}"). Esempio: +2',
+        'Il modificatore di CA deve essere compreso tra -10 e +10 (inserito: "{value}").',
       damageScalingRemoved:
-        'Il ridimensionamento del danno è stato rimosso nella versione 1.0.2 perché non ha mai cambiato nulla sul token. Le preimpostazioni ora scalano solo HP e AC; modifica tu stesso i tiri per i danni se vuoi che una creatura colpisca più duramente.',
+        'La scalatura dei danni è stata rimossa nella versione 1.0.2 perché non ha mai cambiato nulla sul token. I preset ora scalano solo PF e CA; modifica tu stesso i tiri per i danni se vuoi che una creatura colpisca più duramente.',
       invalidDuplicateCount:
-        'Il conteggio dei duplicati deve essere compreso tra 1 e 50 (ottenuto "{value}"). Esempio: 3',
+        'Il numero di copie deve essere compreso tra 1 e 50 (inserito: "{value}").',
       invalidEncounterName:
         'Nome incontro non valido: "{name}". I nomi possono contenere lettere, cifre, spazi, trattini e trattini bassi (max 64 caratteri).',
-      invalidEncounterNameHint: "Esempio: !l'incontro del regista salva l'imboscata dei goblin",
+      invalidEncounterNameHint: 'Esempio: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        "L'operazione creerebbe {requested} token, superando il limite di {limit}. Seleziona meno token o utilizza un conteggio inferiore.",
+        "L'operazione creerebbe {requested} token, superando il limite di {limit}. Seleziona meno token o usa un numero più basso.",
       unexpectedError: 'Si è verificato un errore imprevisto: {message}',
       unexpectedErrorHint: 'Controlla la console API per i dettagli.',
       unknownBloodAction: 'Azione sangue sconosciuta: "{action}".',
@@ -4145,137 +4498,148 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Il Mod Blood and Honor non è installato.',
       invalidClearBlood: 'Impostazione sangue non valida: "{value}".',
       invalidClearBloodHint: 'Opzioni valide: {options}',
+      directorConflict:
+        "Un'altra Mod usa anche {legacy}, quindi Combat Encounter Director non risponde più a quel comando. Modifica le tue macro per usare {command}.",
     },
     confirm: {
-      scalingPresetPending: 'Seleziona i token, quindi fai clic su Applica ridimensionamento.',
-      journalsRebuilt: 'Il mazzo di comando e il diario di stato sono stati rigenerati.',
-      deckUpdated: 'Il mazzo di comando è stato rigenerato utilizzando la vista {view}.',
+      scalingPresetPending:
+        'Seleziona i token, quindi fai clic su Applica scalatura alla selezione.',
+      journalsRebuilt: 'Il Pannello comandi e il diario di stato sono stati rigenerati.',
+      deckUpdated: 'Il Pannello comandi è stato rigenerato con la vista {view}.',
       reportCleared: 'Rapporto cancellato.',
-      scriptReadyHint:
-        'Apri il diario Combat Encounter Director - Command Deck per il pannello di controllo.',
+      scriptReadyHint: 'Apri la dispensa {handout} per il pannello di controllo.',
       langSet: 'Lingua impostata su {locale}.',
     },
     labels: {
-      preset: 'Preimpostato',
-      nearestPreset: 'Preimpostazione più vicina',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'Modificatore CA',
+      showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
+      preset: 'Preset',
+      nearestPreset: 'Preset più vicino',
+      hp: 'PF',
+      ac: 'CA',
+      acModifier: 'Modificatore di CA',
       appliedTo: 'Applicato a',
       copiesPerToken: 'Copie per token',
       totalCreated: 'Totale creato',
-      renamed: 'Rinominato',
-      layer: 'Strato',
-      moved: 'Mosso',
-      hidden: 'Nascosto',
-      revealed: 'Rivelato',
-      saved: 'Salvato',
-      restored: 'Restaurato',
+      renamed: 'Rinominati',
+      layer: 'Livello',
+      moved: 'Spostati',
+      hidden: 'Nascosti',
+      revealed: 'Rivelati',
+      saved: 'Salvate',
+      restored: 'Ripristinati',
       noSavedPosition: 'Nessuna posizione salvata',
-      tokensCaptured: 'Gettoni catturati',
+      tokensCaptured: 'Token registrati',
       loaded: 'Caricato',
-      missingTokens: 'Gettoni mancanti',
-      reset: 'Reset',
-      notTracked: 'Non tracciato',
+      missingTokens: 'Token mancanti',
+      reset: 'Reimpostati',
+      notTracked: 'Non tracciati',
       tokensInReport: 'Token nel rapporto',
       selectedTokensInReport: 'Token selezionati nel rapporto',
       changedTokensInReport: 'Token modificati nel rapporto',
-      hpBar: 'Barra HP',
-      acBar: 'Barra AC',
+      hpBar: 'Barra dei PF',
+      acBar: 'Barra della CA',
       language: 'Lingua',
       noEncountersSaved: 'Nessun incontro ancora salvato.',
       name: 'Nome',
       deleted: 'Eliminato',
-      duplicateFailed: 'Non duplicato',
+      duplicateFailed: 'Non duplicati',
       duplicateFailedHint:
-        "Immagine non nella libreria Roll20: aggiungi alla tua libreria o imposta manualmente l'immagine del token.",
+        "Immagine non presente nella libreria Roll20: aggiungila alla tua libreria o imposta manualmente l'immagine del token.",
       bloodRemoved: 'Sangue rimosso',
       clearBlood: 'Rimuovi sangue',
+      hpSetTo: 'Impostati a {hp}',
     },
     ui: {
-      applyScalingButton: 'Applica ridimensionamento a selezionato',
-      partyScaling: 'Ridimensionamento del partito',
-      customScaling: 'Ridimensionamento personalizzato',
-      bossTools: 'Strumenti del capo',
-      bossPresetHint: 'Applica la preimpostazione ai token selezionati',
+      menu: 'Menu',
+      settings: 'Impostazioni',
+      hideReady: 'Nascondi al caricamento',
+      on: 'Attivo',
+      off: 'Disattivo',
+      showReadyMessageDesc:
+        "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+      languageSwitch: 'Fai clic su un codice per passare a quella lingua.',
+      applyScalingButton: 'Applica scalatura alla selezione',
+      partyScaling: 'Scalatura del gruppo',
+      customScaling: 'Scalatura personalizzata',
+      bossTools: 'Strumenti per i boss',
+      bossPresetHint: 'Applica il preset ai token selezionati',
       reinforcements: 'Rinforzi',
-      duplicateSelected: 'Duplicato selezionato:',
-      customDuplicate: 'Costume…',
-      autoNumber: 'Numerazione automatica selezionata',
+      duplicateSelected: 'Duplica la selezione:',
+      customDuplicate: 'Altro numero…',
+      autoNumber: 'Numera la selezione',
       layerVisibility: 'Livello e visibilità',
-      moveToLayer: 'Passa al livello:',
+      moveToLayer: 'Sposta sul livello:',
       tokenLayer: 'Livello token',
-      gmLayer: 'Strato GM',
+      gmLayer: 'Livello GM',
       mapLayer: 'Livello mappa',
-      hideSelected: 'Nascondi selezionato',
-      revealSelected: 'Rivela selezionati',
+      hideSelected: 'Nascondi la selezione',
+      revealSelected: 'Rivela la selezione',
       revealReinforcements: 'Rivela sul livello token',
-      positionSaving: 'Salvataggio della posizione',
+      positionSaving: 'Salvataggio delle posizioni',
       savePositions: 'Salva posizioni',
       restorePositions: 'Ripristina posizioni',
       encounterTemplates: 'Modelli di incontro',
-      saveEncounter: 'Salva incontro...',
-      loadEncounter: 'Carica incontro...',
-      deleteEncounter: 'Elimina incontro...',
+      saveEncounter: 'Salva incontro…',
+      loadEncounter: 'Carica incontro…',
+      deleteEncounter: 'Elimina incontro…',
       listEncounters: 'Elenca gli incontri',
-      resetRecovery: 'Ripristino e ripristino',
-      resetSelected: 'Reimposta selezionato',
+      resetRecovery: 'Reimpostazione e ripristino',
+      resetSelected: 'Reimposta la selezione',
       resetPage: 'Reimposta pagina',
       resetAll: 'Reimposta tutto',
-      reporting: 'Segnalazione',
+      reporting: 'Rapporti',
       refreshReport: 'Aggiorna rapporto',
-      selectedReport: 'Selezionato',
-      changedReport: 'Cambiato',
-      clearReport: 'Chiaro',
+      selectedReport: 'Selezionati',
+      changedReport: 'Modificati',
+      clearReport: 'Cancella',
       help: 'Aiuto',
-      rebuildJournals: 'Ricostruire i diari',
-      commandDeck: 'Mazzo di comando',
+      rebuildJournals: 'Ricostruisci i diari',
+      commandDeck: 'Pannello comandi',
       deckViewAll: 'Tutto',
-      deckViewScaling: 'Ridimensionamento',
+      deckViewScaling: 'Scalatura',
       deckViewPositioning: 'Posizionamento',
-      deckViewAdmin: 'Ammin',
-      deckViewLabel: 'Visualizzazione:',
+      deckViewAdmin: 'Amministrazione',
+      deckViewLabel: 'Vista:',
       languageCode: 'Codice',
       languageName: 'Lingua',
       languageNative: 'Nome nativo',
       partySizeLabel: 'Dimensione del gruppo:',
-      hpPercentLabel: '% HP:',
-      acModLabel: 'Modificatore CA:',
-      load: 'Carico',
-      delete: 'Eliminare',
+      hpPercentLabel: 'PF %:',
+      acModLabel: 'Modificatore di CA:',
+      load: 'Carica',
+      delete: 'Elimina',
       quickActions: 'Azioni rapide',
       config: 'Configurazione',
-      quickActionsDesc:
-        'Accesso rapido alle preimpostazioni di ridimensionamento del party e ai tipi di boss più utilizzati.',
+      quickActionsDesc: 'Accesso rapido ai preset del gruppo e ai tipi di boss più utilizzati.',
       partyScalingDesc:
-        'Applica immediatamente il ridimensionamento ai token selezionati. Senza alcuna selezione, mette in scena i valori per Applica ridimensionamento.',
+        'Applica subito la scalatura ai token selezionati. Senza selezione, tiene pronti i valori per Applica scalatura alla selezione.',
       customScalingDesc:
-        'Si applica immediatamente ai token selezionati. Metti prima in scena i singoli valori, quindi utilizza Applica ridimensionamento quando non sono selezionati token.',
+        'Si applica subito ai token selezionati. Se non ce ne sono, i valori restano pronti: usa poi Applica scalatura alla selezione.',
       bossToolsDesc:
-        'Applica i ruoli predefiniti ai token selezionati: il Minion riduce le statistiche, il Boss e il Leggendario le aumentano.',
+        'Applica i preset di ruolo ai token selezionati: Scagnozzo riduce le statistiche, Boss e Leggendario le aumentano.',
       reinforcementsDesc:
-        'Duplica i token selezionati sulla mappa e numera automaticamente i nomi dei token ripetuti.',
+        'Duplica i token selezionati sulla mappa e numera automaticamente i nomi ripetuti.',
       layerVisibilityDesc:
-        'Sposta i token selezionati tra i livelli o attiva la loro visibilità per i giocatori.',
+        'Sposta i token selezionati tra i livelli o cambia la loro visibilità per i giocatori.',
       positionSavingDesc:
-        'Cattura le posizioni dei token sulla pagina corrente e ripristinale in qualsiasi momento.',
+        'Registra le posizioni dei token sulla pagina corrente e ripristinale in qualsiasi momento.',
       encounterTemplatesDesc:
         'Salva lo stato corrente della pagina come modello con nome e ripristinalo nelle sessioni future.',
       resetRecoveryDesc:
-        'Ripristina i token tracciati alle loro statistiche originali e rimuovi i relativi record di tracciamento.',
+        'Riporta i token tracciati alle statistiche originali e rimuovi i loro dati di tracciamento.',
       reportingDesc:
         'Aggiorna il diario di stato con un riepilogo dei token tracciati e delle modifiche applicate.',
       configDesc:
-        "Imposta quali barre dei token tracciano HP e AC e scegli la lingua dell'interfaccia.",
+        "Imposta quali barre dei token mostrano PF e CA e scegli la lingua dell'interfaccia.",
       helpDesc:
-        'Visualizza il riferimento completo ai comandi o ricostruisci il mazzo di comandi e i diari di stato.',
-      setHpBar1: 'Imposta la barra HP 1',
-      setHpBar2: 'Imposta la barra HP 2',
-      setAcBar2: 'Impostare la barra CA 2',
-      disableAc: 'Disabilita AC',
+        'Visualizza il riferimento completo ai comandi o ricostruisci il Pannello comandi e il diario di stato.',
+      setHpBar1: 'Imposta la barra dei PF 1',
+      setHpBar2: 'Imposta la barra dei PF 2',
+      setAcBar2: 'Imposta la barra della CA 2',
+      disableAc: 'Disattiva CA',
       presetReference: 'Riepilogo dei preset',
       presetReferenceDesc:
-        'Ciò che cambia ogni preimpostazione. Gli esempi sono per un mostro con {hp} HP e AC {ac}. Gli HP vengono arrotondati al numero intero più vicino e un mostro ferito mantiene la stessa quota dei suoi HP.',
+        'Che cosa cambia ogni preset. Gli esempi sono per un mostro con {hp} PF e CA {ac}. I PF vengono arrotondati al numero intero più vicino e un mostro ferito mantiene la stessa quota dei suoi PF.',
       partyPresets: 'Preset per il gruppo',
       bossPresets: 'Preset per i boss',
       presetPlayers: 'Giocatori',
@@ -4287,113 +4651,171 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Sempre',
       clearBlood_off: 'Mai',
       clearBloodDesc:
-        'Dopo il ripristino di una pagina, un ripristino completo o il caricamento di un incontro: proponi di rimuovere il sangue di Blood and Honor, rimuovilo sempre oppure lascialo.',
+        'Dopo la reimpostazione di una pagina, una reimpostazione completa o il caricamento di un incontro: proponi di rimuovere il sangue di Blood and Honor, rimuovilo sempre oppure lascialo.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} è pronto.',
+      welcome:
+        'Grazie per aver installato Combat Encounter Director. Apri la dispensa Pannello comandi per tutti i comandi, oppure digita {command} per il menu rapido.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
     },
     report: {
       summary: 'Riepilogo',
       generated: 'Generato',
-      tokensOnPage: 'Gettoni a pagina',
-      trackedTokens: 'Gettoni tracciati',
-      changed: 'Cambiato',
-      hiddenGm: 'Nascosto (livello GM)',
-      bossesLegendary: 'Boss/Leggendari',
-      minions: 'Servi',
+      tokensOnPage: 'Token nella pagina',
+      trackedTokens: 'Token tracciati',
+      changed: 'Modificati',
+      hiddenGm: 'Nascosti (livello GM)',
+      bossesLegendary: 'Boss / Leggendari',
+      minions: 'Scagnozzi',
       noTrackedTokens: 'Nessun token tracciato.',
-      tokenCol: 'Gettone',
-      layerCol: 'Strato',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Preimpostato',
+      tokenCol: 'Token',
+      layerCol: 'Livello',
+      hpCol: 'PF',
+      acCol: 'CA',
+      presetCol: 'Preset',
+      deleted: '[eliminato]',
+      placeholder: 'Esegui {command} per compilare questo rapporto.',
+      statusHandout: 'Stato',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Gruppo piccolo',
+      standard: 'Gruppo standard',
+      large: 'Gruppo numeroso',
+      convention: 'Tavolo da convention',
+      massive: 'Tavolo enorme',
+      minion: 'Scagnozzo',
+      elite: 'Élite',
+      boss: 'Boss',
+      legendary: 'Leggendario',
+    },
+    chat: {
+      error: 'Errore:',
+      example: 'Esempio: {command}',
+    },
+    help: {
+      scaleByPreset: 'Scala con un preset',
+      scaleByPartySize: 'Scala in base al gruppo',
+      setHp: 'Imposta la % di PF',
+      setAcModifier: 'Imposta il modificatore di CA',
+      applyPendingScaling: 'Applica la scalatura in sospeso',
+      bossPreset: 'Preset boss',
+      eliteMinion: 'Élite / Scagnozzo',
+      legendary: 'Leggendario',
+      duplicateTokens: 'Duplica i token',
+      autonumberTokens: 'Numera i token',
+      moveToGmLayer: 'Sposta al livello GM',
+      moveToTokenLayer: 'Sposta al livello token',
+      hideSelected: 'Nascondi la selezione',
+      revealSelected: 'Rivela la selezione',
+      revealById: 'Rivela per ID (anche da altre Mod)',
+      savePositions: 'Salva posizioni',
+      restorePositions: 'Ripristina posizioni',
+      saveEncounter: 'Salva incontro',
+      loadEncounter: 'Carica incontro',
+      listEncounters: 'Elenca gli incontri',
+      resetSelected: 'Reimposta la selezione',
+      resetPage: 'Reimposta pagina',
+      resetAll: 'Reimposta tutto',
+      clearBlood: 'Rimuovi sangue (Blood and Honor)',
+      clearBloodSetting: 'Impostazione di rimozione del sangue',
+      reportRefresh: 'Aggiorna rapporto',
+      reportChanged: 'Rapporto dei token modificati',
+      config: 'Impostazioni',
+      setLanguage: 'Imposta la lingua',
+      readyMessageAtLoad: 'Messaggio di pronto al caricamento',
+      rebuildJournals: 'Ricostruisci i diari',
     },
   };
 
   const TRANSLATION$9 = {
     titles: {
-      scriptReady: 'スクリプトの準備完了',
-      scalingApplied: 'スケーリングが適用されました',
-      scalingPresetReady: 'スケーリングプリセット対応',
-      hpUpdated: 'HPスケーリングが更新されました',
-      acUpdated: 'AC スケーリングが更新されました',
+      scalingApplied: 'スケーリングを適用しました',
+      scalingPresetReady: 'スケーリングプリセットの準備完了',
+      hpUpdated: 'HPスケーリングを更新しました',
+      acUpdated: 'ACスケーリングを更新しました',
       bossPreset: 'ボスプリセット: {preset}',
-      partySize: 'パーティーの規模: {size}',
-      reinforcementsCreated: '増援が作成されました',
-      tokensNumbered: '番号付きトークン',
-      layerChanged: 'レイヤーが変更されました',
-      tokensHidden: '隠されたトークン',
-      tokensRevealed: 'トークンの公開',
-      positionsSaved: '保存されたポジション',
-      positionsRestored: 'ポジションが回復されました',
-      encounterSaved: '保存された出会い',
-      encounterLoaded: '出会いが満載',
-      encounterDeleted: '削除された出会い',
-      savedEncounters: '保存された出会い',
-      tokensReset: 'トークンのリセット',
-      pageReset: 'ページのリセット',
-      allReset: 'すべてのトークンをリセット',
+      partySize: 'パーティー人数: {size}',
+      reinforcementsCreated: '増援を作成しました',
+      tokensNumbered: 'トークンに番号を付けました',
+      layerChanged: 'レイヤーを変更しました',
+      tokensHidden: 'トークンを隠しました',
+      tokensRevealed: 'トークンを公開しました',
+      positionsSaved: '位置を保存しました',
+      positionsRestored: '位置を復元しました',
+      encounterSaved: '遭遇を保存しました',
+      encounterLoaded: '遭遇を読み込みました',
+      encounterDeleted: '遭遇を削除しました',
+      savedEncounters: '保存した遭遇',
+      tokensReset: 'トークンをリセットしました',
+      pageReset: 'ページをリセットしました',
+      allReset: 'すべてのトークンをリセットしました',
       reportUpdated: 'レポートを更新しました',
-      reportCleared: 'レポートがクリアされました',
-      journalsRebuilt: 'ジャーナルの再構築',
-      deckUpdated: 'コマンドデッキが更新されました',
-      configUpdated: '構成が更新されました',
-      currentConfig: '現在の構成',
+      reportCleared: 'レポートをクリアしました',
+      journalsRebuilt: 'ジャーナルを再構築しました',
+      deckUpdated: 'コマンドデッキを更新しました',
+      configUpdated: '設定を更新しました',
+      currentConfig: '現在の設定',
       help: '{name} — ヘルプ',
       bloodCleared: '血痕を消去しました',
     },
     errors: {
+      invalidOnOff: '「{value}」は on でも off でもありません。',
+      invalidOnOffHint: 'on または off を使ってください。例: {command}',
       unknownCommand: '不明なコマンド:「{sub}」。',
-      unknownCommandHint: 'コマンドのリストを表示するには、「!ced help」と入力します。',
-      noTokensSelected: 'トークンが選択されていません。まずマップ上のトークンを選択します。',
-      unknownScaleAction: '不明なスケール アクション: "{action}"。',
-      scaleActionHint: '有効なアクション: プリセット、パーティー、HP、AC、適用',
-      unknownPartyPreset: '不明なパーティのプリセット:「{preset}」。',
+      unknownCommandHint: 'コマンドの一覧を見るには !ced help と入力してください。',
+      noTokensSelected: 'トークンが選択されていません。先にマップ上でトークンを選択してください。',
+      unknownScaleAction: '不明なスケーリング アクション:「{action}」。',
+      scaleActionHint: '有効なアクション: preset, party, hp, ac, apply',
+      unknownPartyPreset: '不明なパーティープリセット:「{preset}」。',
       partyPresetHint: '有効なプリセット: {presets}',
       missingBossPreset: 'ボスのプリセット名がありません。',
       missingBossPresetHint: '有効なプリセット: {presets}',
-      unknownBossPreset: '不明なボスのプリセット:「{preset}」。',
+      unknownBossPreset: '不明なボスプリセット:「{preset}」。',
       unknownBossPresetHint: '有効なプリセット: {presets}',
-      unknownReinforceAction: '不明な強化アクション:「{action}」。',
-      reinforceActionHint: '有効なアクション: 複製、列挙、表示',
-      noReinforcementsToReveal: '最近明らかになった増援はありません。',
-      noReinforcementsToRevealHint: '最初に !ced を使用して重複を強化します。',
+      unknownReinforceAction: '不明な増援アクション:「{action}」。',
+      reinforceActionHint: '有効なアクション: duplicate, enumerate, show',
+      noReinforcementsToReveal: '公開できる最近の増援はありません。',
+      noReinforcementsToRevealHint: '先に !ced reinforce duplicate を使用してください。',
       unknownLayer: '不明なレイヤー:「{layer}」。',
-      layerHint: '有効なレイヤー: トークン、gm、マップ',
+      layerHint: '有効なレイヤー: token, gm, map',
       unknownPositionAction: '不明な位置アクション:「{action}」。',
-      positionActionHint: '有効なアクション: 保存、復元',
+      positionActionHint: '有効なアクション: save, restore',
       unknownEncounterAction: '不明な遭遇アクション:「{action}」。',
-      encounterActionHint: '有効なアクション: 保存、ロード、削除、リスト',
-      encounterNameRequired: 'エンカウント名は必須です。',
-      encounterNameRequiredHint: '例: !ced 遭遇 保存 ゴブリン待ち伏せ',
-      encounterNotFound: '「{name}」が見つかりません。',
-      encounterNotFoundHint: '保存された遭遇を表示するには、!ced 遭遇リストを使用します。',
-      unknownResetScope: '不明なリセット スコープ: "{scope}"。',
-      resetScopeHint: '有効なスコープ: 選択済み、ページ、すべて',
+      encounterActionHint: '有効なアクション: save, load, delete, list',
+      encounterNameRequired: '遭遇の名前が必要です。',
+      encounterNameRequiredHint: '例: !ced encounter save goblin-ambush',
+      encounterNotFound: '遭遇「{name}」が見つかりません。',
+      encounterNotFoundHint: '保存した遭遇を見るには !ced encounter list を使用してください。',
+      unknownResetScope: '不明なリセット範囲:「{scope}」。',
+      resetScopeHint: '有効なスコープ: selected, page, all',
       unknownReportAction: '不明なレポート アクション:「{action}」。',
-      reportActionHint: '有効なアクション: 更新、選択、変更、クリア',
+      reportActionHint: '有効なアクション: refresh, selected, changed, clear',
       unknownJournalAction: '不明なジャーナル アクション: "{action}"。',
-      journalActionHint: '有効なアクション: リビルド',
-      unknownDeckView: '不明なデッキ ビュー: "{view}"。',
-      deckViewHint: '有効なビュー: all、scaling、positioning、admin',
-      unknownConfigKey: '不明な構成キー:「{key}」。',
-      configKeyHint: '有効なキー: hp-bar、ac-bar, clear-blood、言語',
+      journalActionHint: '有効なアクション: rebuild',
+      unknownDeckView: '不明なコマンドデッキの表示:「{view}」。',
+      deckViewHint: '有効なビュー: all, scaling, positioning, admin',
+      unknownConfigKey: '不明な設定キー:「{key}」。',
+      configKeyHint: '有効な設定: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: '無効な HP バー:「{value}」。',
       invalidHpBarHint: '有効なオプション: {options}',
       invalidAcBar: '無効な AC バー:「{value}」。',
       invalidAcBarHint: '有効なオプション: {options}',
       invalidLanguage: '無効な言語:「{value}」。',
       invalidLanguageHint: 'サポートされている: {locales}',
-      invalidPartySize:
-        'パーティのサイズは 1 ～ 30 の数値である必要があります (「{value}」を取得)。',
-      invalidHpPercent:
-        'HP パーセンテージは 1 ～ 1000 でなければなりません (「{value}」を取得)。例: 150',
-      invalidAcModifier: 'AC 修飾子は -10 ～ +10 でなければなりません (「{value}」を取得)。例: +2',
+      invalidPartySize: 'パーティー人数は 1 ～ 30 の数値にしてください (入力:「{value}」)。',
+      invalidHpPercent: 'HP のパーセントは 1 ～ 1000 にしてください (入力:「{value}」)。',
+      invalidAcModifier: 'AC 修正値は -10 ～ +10 にしてください (入力:「{value}」)。',
       damageScalingRemoved:
-        'ダメージ スケーリングはトークンに何も変更を加えなかったため、バージョン 1.0.2 で削除されました。プリセットは HP と AC のみをスケールするようになりました。クリーチャーの攻撃を強くしたい場合は、ダメージロールを自分で調整してください。',
-      invalidDuplicateCount: '重複数は 1 ～ 50 である必要があります (「{value}」を取得)。例: 3',
+        'ダメージのスケーリングはトークンを何も変えていなかったため、バージョン 1.0.2 で削除しました。プリセットで変わるのは HP と AC だけです。クリーチャーの攻撃を強くしたい場合は、ダメージロールをご自分で調整してください。',
+      invalidDuplicateCount: '複製数は 1 ～ 50 にしてください (入力:「{value}」)。',
       invalidEncounterName:
-        '無効なエンカウント名:「{name}」。名前には文字、数字、スペース、ハイフン、アンダースコアを含めることができます (最大 64 文字)。',
-      invalidEncounterNameHint: '例: !ced 遭遇 保存 ゴブリン待ち伏せ',
+        '無効な遭遇名:「{name}」。名前に使えるのは文字、数字、スペース、ハイフン、アンダースコアです (最大 64 文字)。',
+      invalidEncounterNameHint: '例: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'この操作により、{limit} の制限を超える {requested} トークンが作成されます。選択するトークンの数を減らすか、より小さい数を使用します。',
+        'この操作では {requested} 個のトークンが作成され、上限の {limit} 個を超えます。選択するトークンを減らすか、小さい数を使ってください。',
       unexpectedError: '予期しないエラーが発生しました: {message}',
       unexpectedErrorHint: '詳細については API コンソールを確認してください。',
       unknownBloodAction: '不明な血痕アクション: "{action}"。',
@@ -4401,136 +4823,143 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor Mod がインストールされていません。',
       invalidClearBlood: '無効な血痕設定: "{value}"。',
       invalidClearBloodHint: '有効なオプション: {options}',
+      directorConflict:
+        '別の Mod も {legacy} を使っているため、Combat Encounter Director はこのコマンドに応答しなくなりました。マクロを {command} に変更してください。',
     },
     confirm: {
-      scalingPresetPending: 'トークンを選択し、「スケーリングの適用」をクリックします。',
-      journalsRebuilt: 'コマンドデッキとステータスジャーナルが再生成されました。',
-      deckUpdated: 'コマンド デッキは {view} ビューを使用して再生成されました。',
-      reportCleared: 'レポートはクリアされました。',
-      scriptReadyHint:
-        'コントロール パネルの Combat Encounter Director - Command Deck ジャーナルを開きます。',
-      langSet: '言語は {locale} に設定されました。',
+      scalingPresetPending:
+        'トークンを選択してから「選択中にスケーリングを適用」をクリックしてください。',
+      journalsRebuilt: 'コマンドデッキとステータスジャーナルを再生成しました。',
+      deckUpdated: 'コマンドデッキを「{view}」表示で再生成しました。',
+      reportCleared: 'レポートをクリアしました。',
+      scriptReadyHint: '操作パネルは {handout} ハンドアウトを開いてください。',
+      langSet: '言語を {locale} に設定しました。',
     },
     labels: {
+      showReadyMessage: '読み込み時に準備完了メッセージを表示',
       preset: 'プリセット',
       nearestPreset: '最も近いプリセット',
       hp: 'HP',
-      ac: '交流',
-      acModifier: 'ACモディファイアー',
+      ac: 'AC',
+      acModifier: 'AC修正値',
       appliedTo: '適用対象',
-      copiesPerToken: 'トークンあたりのコピー数',
-      totalCreated: '作成された合計',
-      renamed: '名前変更',
-      layer: '層',
-      moved: '移転しました',
-      hidden: '隠れた',
-      revealed: '明らかにした',
-      saved: '保存されました',
-      restored: '復元されました',
-      noSavedPosition: '位置が保存されていません',
-      tokensCaptured: 'キャプチャされたトークン',
-      loaded: 'ロード済み',
+      copiesPerToken: 'トークンごとの複製数',
+      totalCreated: '作成した合計',
+      renamed: '名前を変更',
+      layer: 'レイヤー',
+      moved: '移動済み',
+      hidden: '非表示',
+      revealed: '公開済み',
+      saved: '保存済み',
+      restored: '復元済み',
+      noSavedPosition: '保存した位置なし',
+      tokensCaptured: '記録したトークン',
+      loaded: '読み込み済み',
       missingTokens: '不足しているトークン',
-      reset: 'リセット',
-      notTracked: '追跡されていません',
+      reset: 'リセット済み',
+      notTracked: '追跡なし',
       tokensInReport: 'レポート内のトークン',
-      selectedTokensInReport: 'レポートで選択されたトークン',
-      changedTokensInReport: 'レポート内の変更されたトークン',
+      selectedTokensInReport: 'レポート内の選択したトークン',
+      changedTokensInReport: 'レポート内の変更したトークン',
       hpBar: 'HPバー',
       acBar: 'ACバー',
       language: '言語',
-      noEncountersSaved: 'まだ保存された出会いはありません。',
+      noEncountersSaved: '保存した遭遇はまだありません。',
       name: '名前',
-      deleted: '削除されました',
-      duplicateFailed: '重複しない',
+      deleted: '削除済み',
+      duplicateFailed: '複製できず',
       duplicateFailedHint:
-        '画像が Roll20 ライブラリにありません — ライブラリに追加するか、トークン イメージを手動で設定してください。',
+        '画像が Roll20 ライブラリにありません — ライブラリに追加するか、トークン画像を手動で設定してください。',
       bloodRemoved: '血痕を消去しました',
       clearBlood: '血痕を消去',
+      hpSetTo: '{hp} に固定',
     },
     ui: {
-      applyScalingButton: '選択したものにスケーリングを適用する',
-      partyScaling: 'パーティーのスケーリング',
+      menu: 'メニュー',
+      settings: '設定',
+      hideReady: '読み込み時に隠す',
+      on: 'オン',
+      off: 'オフ',
+      showReadyMessageDesc:
+        'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
+      languageSwitch: 'コードをクリックするとその言語に切り替わります。',
+      applyScalingButton: '選択中にスケーリングを適用',
+      partyScaling: 'パーティースケーリング',
       customScaling: 'カスタムスケーリング',
       bossTools: 'ボスツール',
-      bossPresetHint: '選択したトークンにプリセットを適用します',
-      reinforcements: '補強材',
-      duplicateSelected: '重複して選択されました:',
-      customDuplicate: 'カスタム…',
-      autoNumber: '自動番号が選択されました',
-      layerVisibility: 'レイヤーと可視性',
+      bossPresetHint: '選択したトークンにプリセットを適用',
+      reinforcements: '増援',
+      duplicateSelected: '選択中を複製:',
+      customDuplicate: 'その他の数…',
+      autoNumber: '選択中に番号を付ける',
+      layerVisibility: 'レイヤーと表示',
       moveToLayer: 'レイヤーに移動:',
       tokenLayer: 'トークンレイヤー',
       gmLayer: 'GMレイヤー',
       mapLayer: 'マップレイヤー',
-      hideSelected: '選択したものを非表示にする',
-      revealSelected: '選択したものを表示',
+      hideSelected: '選択中を隠す',
+      revealSelected: '選択中を公開',
       revealReinforcements: 'トークンレイヤーで公開',
-      positionSaving: 'ポジションの保存',
-      savePositions: '位置を保存する',
-      restorePositions: '位置を復元する',
-      encounterTemplates: 'エンカウンターテンプレート',
-      saveEncounter: '出会いを保存…',
-      loadEncounter: '出会いをロード…',
-      deleteEncounter: '出会いを削除…',
-      listEncounters: '出会いをリストアップする',
-      resetRecovery: 'リセットとリカバリ',
-      resetSelected: '選択をリセット',
+      positionSaving: '位置の保存',
+      savePositions: '位置を保存',
+      restorePositions: '位置を復元',
+      encounterTemplates: '遭遇テンプレート',
+      saveEncounter: '遭遇を保存…',
+      loadEncounter: '遭遇を読み込む…',
+      deleteEncounter: '遭遇を削除…',
+      listEncounters: '遭遇の一覧',
+      resetRecovery: 'リセットと復元',
+      resetSelected: '選択中をリセット',
       resetPage: 'ページをリセット',
       resetAll: 'すべてリセット',
-      reporting: '報告',
-      refreshReport: 'レポートを更新する',
-      selectedReport: '選択済み',
-      changedReport: '変更されました',
+      reporting: 'レポート',
+      refreshReport: 'レポートを更新',
+      selectedReport: '選択中',
+      changedReport: '変更あり',
       clearReport: 'クリア',
       help: 'ヘルプ',
-      rebuildJournals: 'ジャーナルを再構築する',
+      rebuildJournals: 'ジャーナルを再構築',
       commandDeck: 'コマンドデッキ',
-      deckViewAll: '全て',
+      deckViewAll: 'すべて',
       deckViewScaling: 'スケーリング',
-      deckViewPositioning: '位置決め',
-      deckViewAdmin: '管理者',
-      deckViewLabel: 'ビュー：',
+      deckViewPositioning: '位置',
+      deckViewAdmin: '管理',
+      deckViewLabel: '表示:',
       languageCode: 'コード',
       languageName: '言語',
-      languageNative: '現地名',
-      partySizeLabel: 'パーティーの規模:',
+      languageNative: 'その言語での名前',
+      partySizeLabel: 'パーティー人数:',
       hpPercentLabel: 'HP %:',
-      acModLabel: 'AC モディファイア:',
-      load: '負荷',
-      delete: '消去',
+      acModLabel: 'AC修正値:',
+      load: '読み込む',
+      delete: '削除',
       quickActions: 'クイックアクション',
-      config: '構成',
-      quickActionsDesc:
-        '最もよく使用されるパーティー スケーリング プリセットとボス タイプに素早くアクセスできます。',
+      config: '設定',
+      quickActionsDesc: 'よく使うパーティープリセットとボスの種類にすばやくアクセスできます。',
       partyScalingDesc:
-        '選択したトークンにスケーリングをただちに適用します。何も選択しない場合、Apply Scaling の値が段階的に設定されます。',
+        '選択したトークンにすぐスケーリングを適用します。何も選択していない場合は、「選択中にスケーリングを適用」用に値を保持します。',
       customScalingDesc:
-        '選択したトークンに即座に適用されます。最初に個々の値をステージングし、トークンが選択されていない場合はスケーリングの適用を使用します。',
+        '選択したトークンにすぐ適用します。トークンを選択していない場合は値を保持するので、その後「選択中にスケーリングを適用」を使ってください。',
       bossToolsDesc:
-        '選択したトークンにロールのプリセットを適用します。ミニオンはステータスを低下させ、ボスとレジェンドはステータスを向上させます。',
+        '選択したトークンに役割のプリセットを適用します。ミニオンは能力値を下げ、ボスとレジェンダリーは上げます。',
       reinforcementsDesc:
-        '選択したトークンをマップ上で複製し、繰り返されるトークン名に自動番号を付けます。',
+        '選択したトークンをマップ上で複製し、重複する名前に自動で番号を付けます。',
       layerVisibilityDesc:
-        '選択したトークンをレイヤー間で移動したり、プレイヤーに対するトークンの表示を切り替えたりします。',
-      positionSavingDesc:
-        'スナップショット トークンは現在のページに配置され、いつでも復元できます。',
+        '選択したトークンをレイヤー間で移動したり、プレイヤーへの表示を切り替えたりします。',
+      positionSavingDesc: '現在のページのトークンの位置を保存し、いつでも復元できます。',
       encounterTemplatesDesc:
-        '現在のページの状態を名前付きテンプレートとして保存し、将来のセッションで復元します。',
-      resetRecoveryDesc: '追跡されたトークンを元の統計に復元し、追跡記録を削除します。',
-      reportingDesc:
-        '追跡されたトークンと適用された変更の概要でステータス ジャーナルを更新します。',
-      configDesc:
-        'どのトークン バーが HP と AC を追跡するかを設定し、インターフェース言語を選択します。',
-      helpDesc:
-        '完全なコマンド リファレンスを表示するか、コマンド デッキとステータス ジャーナルを再構築します。',
-      setHpBar1: 'HPバー1を設定する',
-      setHpBar2: 'HPバー2を設定する',
-      setAcBar2: 'ACバー2の設定',
-      disableAc: 'ACを無効にする',
+        '現在のページの状態を名前付きテンプレートとして保存し、今後のセッションで復元します。',
+      resetRecoveryDesc: '追跡中のトークンを元の数値に戻し、追跡記録を削除します。',
+      reportingDesc: '追跡中のトークンと適用した変更の概要でステータスジャーナルを更新します。',
+      configDesc: 'トークンのどのバーを HP と AC に使うかを設定し、表示言語を選択します。',
+      helpDesc: 'すべてのコマンドを見るか、コマンドデッキとステータスジャーナルを再構築します。',
+      setHpBar1: 'HPバー1を設定',
+      setHpBar2: 'HPバー2を設定',
+      setAcBar2: 'ACバー2を設定',
+      disableAc: 'ACを無効化',
       presetReference: 'プリセット一覧',
       presetReferenceDesc:
-        '各プリセットの変更内容。例は、HP {hp} および AC {ac} を持つモンスターの場合です。 HP は最も近い整数に四捨五入され、負傷したモンスターはその HP の同じ割合を維持します。',
+        '各プリセットで変わる内容です。例は HP {hp}、AC {ac} のモンスターの場合です。HP は最も近い整数に丸められ、負傷したモンスターは HP の同じ割合を維持します。',
       partyPresets: 'パーティープリセット',
       bossPresets: 'ボスプリセット',
       presetPlayers: 'プレイヤー数',
@@ -4542,111 +4971,171 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: '常に',
       clearBlood_off: 'しない',
       clearBloodDesc:
-        'ページのリセット、全体のリセット、エンカウンターの読み込みの後: Blood and Honor の血痕を消去するか確認する、常に消去する、またはそのままにする。',
+        'ページのリセット、全体のリセット、遭遇の読み込みの後: Blood and Honor の血痕を消去するか確認する、常に消去する、またはそのままにする。',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} の準備ができました。',
+      welcome:
+        'Combat Encounter Director をインストールしていただきありがとうございます。すべての操作はコマンドデッキのハンドアウトから行えます。クイックメニューは {command} と入力してください。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     report: {
-      summary: 'まとめ',
-      generated: '生成された',
+      summary: '概要',
+      generated: '作成日時',
       tokensOnPage: 'ページ上のトークン',
-      trackedTokens: '追跡されたトークン',
-      changed: '変更されました',
+      trackedTokens: '追跡中のトークン',
+      changed: '変更あり',
       hiddenGm: '非表示 (GM レイヤー)',
       bossesLegendary: 'ボス / レジェンダリー',
-      minions: 'ミニオンズ',
-      noTrackedTokens: '追跡されたトークンはありません。',
+      minions: 'ミニオン',
+      noTrackedTokens: '追跡中のトークンはありません。',
       tokenCol: 'トークン',
-      layerCol: '層',
+      layerCol: 'レイヤー',
       hpCol: 'HP',
-      acCol: '交流',
+      acCol: 'AC',
       presetCol: 'プリセット',
+      deleted: '[削除済み]',
+      placeholder: '{command} を実行すると、このレポートに内容が入ります。',
+      statusHandout: 'ステータス',
+    },
+    presets: {
+      solo: 'ソロ',
+      duo: 'デュオ',
+      small: '少人数パーティー',
+      standard: '標準パーティー',
+      large: '大人数パーティー',
+      convention: 'コンベンション卓',
+      massive: '超大人数卓',
+      minion: 'ミニオン',
+      elite: 'エリート',
+      boss: 'ボス',
+      legendary: 'レジェンダリー',
+    },
+    chat: {
+      error: 'エラー:',
+      example: '例: {command}',
+    },
+    help: {
+      scaleByPreset: 'プリセットでスケーリング',
+      scaleByPartySize: 'パーティー人数でスケーリング',
+      setHp: 'HP を % で設定',
+      setAcModifier: 'AC修正値を設定',
+      applyPendingScaling: '保留中のスケーリングを適用',
+      bossPreset: 'ボスのプリセット',
+      eliteMinion: 'エリート / ミニオン',
+      legendary: 'レジェンダリー',
+      duplicateTokens: 'トークンを複製',
+      autonumberTokens: 'トークンに番号を付ける',
+      moveToGmLayer: 'GMレイヤーへ移動',
+      moveToTokenLayer: 'トークンレイヤーへ移動',
+      hideSelected: '選択中を隠す',
+      revealSelected: '選択中を公開',
+      revealById: 'ID で公開（他の Mod からも可）',
+      savePositions: '位置を保存',
+      restorePositions: '位置を復元',
+      saveEncounter: '遭遇を保存',
+      loadEncounter: '遭遇を読み込む',
+      listEncounters: '遭遇の一覧',
+      resetSelected: '選択中をリセット',
+      resetPage: 'ページをリセット',
+      resetAll: 'すべてリセット',
+      clearBlood: '血痕を消去（Blood and Honor）',
+      clearBloodSetting: '血痕消去の設定',
+      reportRefresh: 'レポートを更新',
+      reportChanged: '変更したトークンのレポート',
+      config: '設定',
+      setLanguage: '言語を設定',
+      readyMessageAtLoad: '読み込み時の準備完了メッセージ',
+      rebuildJournals: 'ジャーナルを再構築',
     },
   };
 
   const TRANSLATION$8 = {
     titles: {
-      scriptReady: '스크립트 준비',
-      scalingApplied: '스케일링 적용',
-      scalingPresetReady: '스케일링 프리셋 준비',
+      scalingApplied: '스케일링 적용됨',
+      scalingPresetReady: '스케일링 프리셋 준비됨',
       hpUpdated: 'HP 스케일링 업데이트됨',
       acUpdated: 'AC 스케일링 업데이트됨',
-      bossPreset: '보스 사전 설정: {preset}',
-      partySize: '파티 규모: {size}',
+      bossPreset: '보스 프리셋: {preset}',
+      partySize: '파티 인원: {size}',
       reinforcementsCreated: '지원군 생성됨',
-      tokensNumbered: '토큰 번호',
-      layerChanged: '레이어가 변경됨',
-      tokensHidden: '숨겨진 토큰',
-      tokensRevealed: '공개된 토큰',
-      positionsSaved: '저장된 위치',
-      positionsRestored: '복원된 위치',
-      encounterSaved: '만남이 저장되었습니다',
-      encounterLoaded: '만남이 로드되었습니다.',
-      encounterDeleted: '삭제된 만남',
-      savedEncounters: '저장된 만남',
-      tokensReset: '토큰 재설정',
-      pageReset: '페이지 재설정',
-      allReset: '모든 토큰 재설정',
-      reportUpdated: '보고서가 업데이트되었습니다.',
-      reportCleared: '보고서가 삭제됨',
-      journalsRebuilt: '저널 재구축',
-      deckUpdated: '커맨드 덱이 업데이트되었습니다.',
-      configUpdated: '구성이 업데이트되었습니다.',
-      currentConfig: '현재 구성',
+      tokensNumbered: '토큰에 번호를 매김',
+      layerChanged: '레이어 변경됨',
+      tokensHidden: '토큰 숨김',
+      tokensRevealed: '토큰 공개됨',
+      positionsSaved: '위치 저장됨',
+      positionsRestored: '위치 복원됨',
+      encounterSaved: '조우 저장됨',
+      encounterLoaded: '조우 불러옴',
+      encounterDeleted: '조우 삭제됨',
+      savedEncounters: '저장된 조우',
+      tokensReset: '토큰 초기화됨',
+      pageReset: '페이지 초기화됨',
+      allReset: '모든 토큰 초기화됨',
+      reportUpdated: '보고서 업데이트됨',
+      reportCleared: '보고서 비움',
+      journalsRebuilt: '저널 다시 만듦',
+      deckUpdated: '명령 덱 업데이트됨',
+      configUpdated: '설정 업데이트됨',
+      currentConfig: '현재 설정',
       help: '{name} — 도움말',
       bloodCleared: '혈흔 제거됨',
     },
     errors: {
+      invalidOnOff: '"{value}"은(는) on 또는 off가 아닙니다.',
+      invalidOnOffHint: 'on 또는 off를 사용하세요. 예: {command}',
       unknownCommand: '알 수 없는 명령: "{sub}".',
       unknownCommandHint: '명령 목록을 보려면 !ced help를 입력하세요.',
       noTokensSelected: '선택된 토큰이 없습니다. 먼저 지도에서 토큰을 선택하세요.',
-      unknownScaleAction: '알 수 없는 크기 조정 작업: "{action}".',
-      scaleActionHint: '유효한 작업: 사전 설정, 파티, hp, ac, 적용',
-      unknownPartyPreset: '알 수 없는 파티 사전 설정: "{preset}".',
-      partyPresetHint: '유효한 사전 설정: {presets}',
-      missingBossPreset: '보스 사전 설정 이름이 없습니다.',
-      missingBossPresetHint: '유효한 사전 설정: {presets}',
-      unknownBossPreset: '알 수 없는 보스 사전 설정: "{preset}".',
-      unknownBossPresetHint: '유효한 사전 설정: {presets}',
-      unknownReinforceAction: '알 수 없는 강화 작업: "{action}".',
-      reinforceActionHint: '유효한 작업: 복제, 열거, 표시',
-      noReinforcementsToReveal: '최근 공개할 지원군이 없습니다.',
-      noReinforcementsToRevealHint: '!ced를 사용하여 중복을 먼저 강화하세요.',
+      unknownScaleAction: '알 수 없는 스케일링 작업: "{action}".',
+      scaleActionHint: '유효한 작업: preset, party, hp, ac, apply',
+      unknownPartyPreset: '알 수 없는 파티 프리셋: "{preset}".',
+      partyPresetHint: '유효한 프리셋: {presets}',
+      missingBossPreset: '보스 프리셋 이름이 없습니다.',
+      missingBossPresetHint: '유효한 프리셋: {presets}',
+      unknownBossPreset: '알 수 없는 보스 프리셋: "{preset}".',
+      unknownBossPresetHint: '유효한 프리셋: {presets}',
+      unknownReinforceAction: '알 수 없는 지원군 작업: "{action}".',
+      reinforceActionHint: '유효한 작업: duplicate, enumerate, show',
+      noReinforcementsToReveal: '최근에 만든, 공개할 지원군이 없습니다.',
+      noReinforcementsToRevealHint: '먼저 !ced reinforce duplicate 명령을 사용하세요.',
       unknownLayer: '알 수 없는 레이어: "{layer}".',
-      layerHint: '유효한 레이어: 토큰, GM, 지도',
+      layerHint: '유효한 레이어: token, gm, map',
       unknownPositionAction: '알 수 없는 위치 작업: "{action}".',
-      positionActionHint: '유효한 작업: 저장, 복원',
-      unknownEncounterAction: '알 수 없는 만남 작업: "{action}".',
-      encounterActionHint: '유효한 작업: 저장, 로드, 삭제, 나열',
-      encounterNameRequired: '만남 이름이 필요합니다.',
-      encounterNameRequiredHint: '예: !ced 조우 save goblin-ambush',
-      encounterNotFound: '"{name}"을(를) 찾을 수 없습니다.',
-      encounterNotFoundHint: '저장된 만남을 보려면 !ced 만남 목록을 사용하세요.',
-      unknownResetScope: '알 수 없는 재설정 범위: "{scope}".',
-      resetScopeHint: '유효한 범위: 선택됨, 페이지, 모두',
-      unknownReportAction: '알 수 없는 신고 작업: "{action}".',
-      reportActionHint: '유효한 작업: 새로 고침, 선택, 변경, 지우기',
+      positionActionHint: '유효한 작업: save, restore',
+      unknownEncounterAction: '알 수 없는 조우 작업: "{action}".',
+      encounterActionHint: '유효한 작업: save, load, delete, list',
+      encounterNameRequired: '조우 이름이 필요합니다.',
+      encounterNameRequiredHint: '예: !ced encounter save goblin-ambush',
+      encounterNotFound: '조우 "{name}"을(를) 찾을 수 없습니다.',
+      encounterNotFoundHint: '저장된 조우를 보려면 !ced encounter list 명령을 사용하세요.',
+      unknownResetScope: '알 수 없는 초기화 범위: "{scope}".',
+      resetScopeHint: '유효한 범위: selected, page, all',
+      unknownReportAction: '알 수 없는 보고서 작업: "{action}".',
+      reportActionHint: '유효한 작업: refresh, selected, changed, clear',
       unknownJournalAction: '알 수 없는 저널 작업: "{action}".',
-      journalActionHint: '유효한 조치: 재구축',
-      unknownDeckView: '알 수 없는 데크 보기: "{view}".',
-      deckViewHint: '유효한 보기: 모두, 크기 조정, 위치 지정, 관리',
-      unknownConfigKey: '알 수 없는 구성 키: "{key}".',
-      configKeyHint: '유효한 키: hp-bar, ac-bar, clear-blood, 언어',
+      journalActionHint: '유효한 조치: rebuild',
+      unknownDeckView: '알 수 없는 명령 덱 보기: "{view}".',
+      deckViewHint: '유효한 보기: all, scaling, positioning, admin',
+      unknownConfigKey: '알 수 없는 설정 키: "{key}".',
+      configKeyHint: '유효한 설정: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: '잘못된 HP 바: "{value}".',
       invalidHpBarHint: '유효한 옵션: {options}',
       invalidAcBar: '잘못된 AC 바: "{value}".',
       invalidAcBarHint: '유효한 옵션: {options}',
       invalidLanguage: '잘못된 언어: "{value}".',
       invalidLanguageHint: '지원됨: {locales}',
-      invalidPartySize: '파티 규모는 1에서 30 사이의 숫자여야 합니다("{value}" 있음).',
-      invalidHpPercent: 'HP 비율은 1에서 1000 사이여야 합니다("{value}" 있음). 예: 150',
-      invalidAcModifier: 'AC 수정자는 -10에서 +10 사이여야 합니다("{value}" 있음). 예: +2',
+      invalidPartySize: '파티 인원은 1에서 30 사이의 숫자여야 합니다(입력: "{value}").',
+      invalidHpPercent: 'HP 비율은 1에서 1000 사이여야 합니다(입력: "{value}").',
+      invalidAcModifier: 'AC 수정치는 -10에서 +10 사이여야 합니다(입력: "{value}").',
       damageScalingRemoved:
-        '피해 스케일링은 토큰의 어떤 것도 바꾸지 않았기 때문에 버전 1.0.2에서 제거되었습니다. 이제 사전 설정은 HP와 AC만 조정합니다. 생물이 더 세게 공격하게 하려면 피해 굴림을 직접 조정하세요.',
-      invalidDuplicateCount: '중복 개수는 1에서 50 사이여야 합니다("{value}" 있음). 예: 3',
+        '피해 스케일링은 토큰의 어떤 것도 바꾸지 않았기 때문에 버전 1.0.2에서 제거되었습니다. 이제 프리셋은 HP와 AC만 조정합니다. 생물이 더 세게 공격하게 하려면 피해 굴림을 직접 조정하세요.',
+      invalidDuplicateCount: '복제 수는 1에서 50 사이여야 합니다(입력: "{value}").',
       invalidEncounterName:
-        '잘못된 만남 이름: "{name}". 이름에는 문자, 숫자, 공백, 하이픈, 밑줄(최대 64자)이 포함될 수 있습니다.',
-      invalidEncounterNameHint: '예: !ced 조우 save goblin-ambush',
+        '잘못된 조우 이름: "{name}". 이름에는 문자, 숫자, 공백, 하이픈, 밑줄(최대 64자)이 포함될 수 있습니다.',
+      invalidEncounterNameHint: '예: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        '작업으로 인해 {requested} 토큰이 생성되어 {limit} 한도를 초과합니다. 더 적은 수의 토큰을 선택하거나 더 적은 수를 사용하십시오.',
+        '이 작업은 토큰 {requested}개를 만들어 한도인 {limit}개를 넘습니다. 토큰을 더 적게 선택하거나 더 작은 수를 사용하세요.',
       unexpectedError: '예상치 못한 오류가 발생했습니다: {message}',
       unexpectedErrorHint: '자세한 내용은 API 콘솔을 확인하세요.',
       unknownBloodAction: '알 수 없는 혈흔 동작: "{action}".',
@@ -4654,130 +5143,141 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor Mod가 설치되어 있지 않습니다.',
       invalidClearBlood: '잘못된 혈흔 설정: "{value}".',
       invalidClearBloodHint: '유효한 옵션: {options}',
+      directorConflict:
+        '다른 Mod도 {legacy}을(를) 사용하므로 Combat Encounter Director는 더 이상 이 명령에 응답하지 않습니다. 매크로를 {command}(으)로 바꾸세요.',
     },
     confirm: {
-      scalingPresetPending: '토큰을 선택한 후 Apply Scaling을 클릭합니다.',
-      journalsRebuilt: '커맨드 덱과 상태 일지가 재생성되었습니다.',
-      deckUpdated: 'Command Deck은 {view} 뷰를 사용하여 재생성되었습니다.',
-      reportCleared: '보고서가 삭제되었습니다.',
-      scriptReadyHint: '제어판의 Combat Encounter Director - Command Deck 저널을 엽니다.',
-      langSet: '언어가 {locale}로 설정되었습니다.',
+      scalingPresetPending: '토큰을 선택한 후 "선택 항목에 스케일링 적용"을 클릭하세요.',
+      journalsRebuilt: '명령 덱과 상태 저널을 다시 만들었습니다.',
+      deckUpdated: '{view} 보기로 명령 덱을 다시 만들었습니다.',
+      reportCleared: '보고서를 비웠습니다.',
+      scriptReadyHint: '제어판을 보려면 {handout} 핸드아웃을 여세요.',
+      langSet: '언어가 {locale}(으)로 설정되었습니다.',
     },
     labels: {
+      showReadyMessage: '불러올 때 준비 메시지 표시',
       preset: '프리셋',
-      nearestPreset: '가장 가까운 사전 설정',
+      nearestPreset: '가장 가까운 프리셋',
       hp: 'HP',
-      ac: '교류',
-      acModifier: 'AC 수정자',
-      appliedTo: '적용대상',
-      copiesPerToken: '토큰당 복사본',
-      totalCreated: '생성된 총계',
+      ac: 'AC',
+      acModifier: 'AC 수정치',
+      appliedTo: '적용한 토큰',
+      copiesPerToken: '토큰당 복제 수',
+      totalCreated: '총 생성 수',
       renamed: '이름이 변경됨',
-      layer: '층',
-      moved: '움직이는',
-      hidden: '숨겨진',
-      revealed: '노출된',
+      layer: '레이어',
+      moved: '이동됨',
+      hidden: '숨김',
+      revealed: '공개됨',
       saved: '저장됨',
       restored: '복원됨',
       noSavedPosition: '저장된 위치 없음',
-      tokensCaptured: '캡처된 토큰',
-      loaded: '짐을 실은',
+      tokensCaptured: '기록된 토큰',
+      loaded: '불러옴',
       missingTokens: '누락된 토큰',
-      reset: '다시 놓기',
-      notTracked: '추적되지 않음',
+      reset: '초기화됨',
+      notTracked: '추적 안 함',
       tokensInReport: '보고서의 토큰',
-      selectedTokensInReport: '보고서에서 선택된 토큰',
+      selectedTokensInReport: '보고서의 선택한 토큰',
       changedTokensInReport: '보고서의 변경된 토큰',
-      hpBar: 'HP바',
+      hpBar: 'HP 바',
       acBar: 'AC 바',
       language: '언어',
-      noEncountersSaved: '아직 저장된 만남이 없습니다.',
+      noEncountersSaved: '아직 저장된 조우가 없습니다.',
       name: '이름',
       deleted: '삭제됨',
-      duplicateFailed: '중복되지 않음',
+      duplicateFailed: '복제되지 않음',
       duplicateFailedHint:
-        'Roll20 라이브러리에 없는 이미지 - 라이브러리에 추가하거나 토큰 이미지를 수동으로 설정하세요.',
+        '이미지가 Roll20 라이브러리에 없습니다. 라이브러리에 추가하거나 토큰 이미지를 직접 설정하세요.',
       bloodRemoved: '혈흔 제거됨',
       clearBlood: '혈흔 제거',
+      hpSetTo: '{hp}(으)로 고정',
     },
     ui: {
-      applyScalingButton: '선택 항목에 크기 조정 적용',
-      partyScaling: '파티 규모 조정',
-      customScaling: '맞춤형 스케일링',
+      menu: '메뉴',
+      settings: '설정',
+      hideReady: '불러올 때 숨기기',
+      on: '켜짐',
+      off: '꺼짐',
+      showReadyMessageDesc:
+        'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+      languageSwitch: '코드를 클릭하면 그 언어로 바뀝니다.',
+      applyScalingButton: '선택 항목에 스케일링 적용',
+      partyScaling: '파티 스케일링',
+      customScaling: '사용자 지정 스케일링',
       bossTools: '보스 도구',
-      bossPresetHint: '선택한 토큰에 사전 설정 적용',
+      bossPresetHint: '선택한 토큰에 프리셋 적용',
       reinforcements: '지원군',
-      duplicateSelected: '중복 선택됨:',
-      customDuplicate: '관습…',
-      autoNumber: '자동번호 선택됨',
-      layerVisibility: '레이어 및 가시성',
-      moveToLayer: '레이어로 이동:',
+      duplicateSelected: '선택 항목 복제:',
+      customDuplicate: '다른 수…',
+      autoNumber: '선택 항목에 번호 매기기',
+      layerVisibility: '레이어 및 표시',
+      moveToLayer: '레이어로 옮기기:',
       tokenLayer: '토큰 레이어',
       gmLayer: 'GM 레이어',
       mapLayer: '지도 레이어',
       hideSelected: '선택 항목 숨기기',
       revealSelected: '선택 항목 공개',
-      revealReinforcements: '토큰 레이어 공개',
+      revealReinforcements: '토큰 레이어에 공개',
       positionSaving: '위치 저장',
       savePositions: '위치 저장',
       restorePositions: '위치 복원',
-      encounterTemplates: '만남 템플릿',
-      saveEncounter: '만남 저장…',
-      loadEncounter: '만남 로드…',
-      deleteEncounter: '만남 삭제…',
-      listEncounters: '만남 나열',
-      resetRecovery: '재설정 및 복구',
-      resetSelected: '선택 재설정',
-      resetPage: '페이지 재설정',
-      resetAll: '모두 재설정',
-      reporting: '보고',
+      encounterTemplates: '조우 템플릿',
+      saveEncounter: '조우 저장…',
+      loadEncounter: '조우 불러오기…',
+      deleteEncounter: '조우 삭제…',
+      listEncounters: '조우 목록',
+      resetRecovery: '초기화 및 복구',
+      resetSelected: '선택 항목 초기화',
+      resetPage: '페이지 초기화',
+      resetAll: '모두 초기화',
+      reporting: '보고서',
       refreshReport: '보고서 새로 고침',
-      selectedReport: '선택된',
-      changedReport: '변경됨',
-      clearReport: '분명한',
-      help: '돕다',
-      rebuildJournals: '저널 재구성',
-      commandDeck: '커맨드 덱',
+      selectedReport: '선택한 토큰',
+      changedReport: '변경된 토큰',
+      clearReport: '비우기',
+      help: '도움말',
+      rebuildJournals: '저널 다시 만들기',
+      commandDeck: '명령 덱',
       deckViewAll: '모두',
       deckViewScaling: '스케일링',
-      deckViewPositioning: '포지셔닝',
-      deckViewAdmin: '관리자',
-      deckViewLabel: '보다:',
-      languageCode: '암호',
+      deckViewPositioning: '위치',
+      deckViewAdmin: '관리',
+      deckViewLabel: '보기:',
+      languageCode: '코드',
       languageName: '언어',
-      languageNative: '현지 이름',
-      partySizeLabel: '파티 규모:',
+      languageNative: '해당 언어 이름',
+      partySizeLabel: '파티 인원:',
       hpPercentLabel: 'HP %:',
-      acModLabel: 'AC 수정자:',
-      load: '짐',
+      acModLabel: 'AC 수정치:',
+      load: '불러오기',
       delete: '삭제',
       quickActions: '빠른 작업',
-      config: '구성',
-      quickActionsDesc:
-        '가장 많이 사용되는 파티 스케일링 사전 설정 및 보스 유형에 빠르게 액세스하세요.',
+      config: '설정',
+      quickActionsDesc: '가장 많이 쓰는 파티 프리셋과 보스 유형을 빠르게 사용합니다.',
       partyScalingDesc:
-        '선택한 토큰에 즉시 크기 조정을 적용합니다. 선택하지 않으면 배율 적용 값을 준비합니다.',
+        '선택한 토큰에 즉시 스케일링을 적용합니다. 선택한 토큰이 없으면 "선택 항목에 스케일링 적용"에 쓸 값을 보관합니다.',
       customScalingDesc:
-        '선택한 토큰에 즉시 적용됩니다. 먼저 개별 값을 준비한 다음 선택한 토큰이 없으면 크기 조정 적용을 사용하세요.',
+        '선택한 토큰에 즉시 적용됩니다. 선택한 토큰이 없으면 값을 보관하므로, 이후 "선택 항목에 스케일링 적용"을 사용하세요.',
       bossToolsDesc:
-        '선택한 토큰에 역할 사전 설정을 적용합니다. 미니언은 능력치를 줄이고 보스와 전설은 능력치를 높입니다.',
+        '선택한 토큰에 역할 프리셋을 적용합니다. 미니언은 수치를 낮추고 보스와 전설은 높입니다.',
       reinforcementsDesc:
-        '지도에서 선택한 토큰을 복제하고 반복되는 토큰 이름에 자동 번호를 매깁니다.',
-      layerVisibilityDesc: '선택된 토큰을 레이어 간에 이동하거나 플레이어의 가시성을 전환합니다.',
-      positionSavingDesc: '현재 페이지의 스냅샷 토큰 위치를 확인하고 언제든지 복원하세요.',
+        '지도에서 선택한 토큰을 복제하고 반복되는 이름에 자동으로 번호를 매깁니다.',
+      layerVisibilityDesc: '선택한 토큰을 레이어 간에 옮기거나 플레이어에게 보일지 전환합니다.',
+      positionSavingDesc: '현재 페이지의 토큰 위치를 저장하고 언제든지 복원합니다.',
       encounterTemplatesDesc:
-        '현재 페이지 상태를 명명된 템플릿으로 저장하고 향후 세션에서 복원합니다.',
-      resetRecoveryDesc: '추적된 토큰을 원래 상태로 복원하고 추적 기록을 제거합니다.',
-      reportingDesc: '추적된 토큰 및 적용된 변경 사항의 요약으로 상태 저널을 새로 고칩니다.',
-      configDesc: 'HP와 AC를 추적하는 토큰 바를 설정하고 인터페이스 언어를 선택합니다.',
-      helpDesc: '전체 명령 참조를 보거나 Command Deck 및 상태 저널을 재구성하십시오.',
+        '현재 페이지 상태를 이름 있는 템플릿으로 저장하고 이후 세션에서 복원합니다.',
+      resetRecoveryDesc: '추적 중인 토큰을 원래 수치로 되돌리고 추적 기록을 제거합니다.',
+      reportingDesc: '추적 중인 토큰과 적용된 변경 사항의 요약으로 상태 저널을 새로 고칩니다.',
+      configDesc: 'HP와 AC에 쓸 토큰 바를 정하고 인터페이스 언어를 선택합니다.',
+      helpDesc: '전체 명령 설명을 보거나 명령 덱과 상태 저널을 다시 만듭니다.',
       setHpBar1: 'HP 바 1 설정',
       setHpBar2: 'HP 바 2 설정',
       setAcBar2: 'AC 바 2 설정',
       disableAc: 'AC 비활성화',
       presetReference: '프리셋 안내',
       presetReferenceDesc:
-        '각 사전 설정이 변경되는 사항. 예는 {hp} HP와 AC {ac}을 가진 몬스터에 대한 것입니다. HP는 가장 가까운 정수로 반올림되며, 부상당한 몬스터는 HP의 동일한 비율을 유지합니다.',
+        '각 프리셋이 바꾸는 내용입니다. 예시는 HP {hp}, AC {ac}인 몬스터 기준입니다. HP는 가장 가까운 정수로 반올림되며, 부상당한 몬스터는 HP의 같은 비율을 유지합니다.',
       partyPresets: '파티 프리셋',
       bossPresets: '보스 프리셋',
       presetPlayers: '플레이어',
@@ -4789,251 +5289,320 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: '항상',
       clearBlood_off: '안 함',
       clearBloodDesc:
-        '페이지 초기화, 전체 초기화 또는 인카운터 불러오기 후: Blood and Honor의 혈흔 제거를 묻거나, 항상 제거하거나, 그대로 둡니다.',
+        '페이지 초기화, 전체 초기화 또는 조우 불러오기 후: Blood and Honor의 혈흔 제거를 묻거나, 항상 제거하거나, 그대로 둡니다.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} 준비 완료.',
+      welcome:
+        'Combat Encounter Director를 설치해 주셔서 감사합니다. 모든 컨트롤은 명령 덱 핸드아웃에 있으며, 빠른 메뉴는 {command}를 입력하세요.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     report: {
       summary: '요약',
       generated: '생성됨',
       tokensOnPage: '페이지의 토큰',
-      trackedTokens: '추적된 토큰',
+      trackedTokens: '추적 중인 토큰',
       changed: '변경됨',
       hiddenGm: '숨김(GM 레이어)',
       bossesLegendary: '보스 / 전설',
-      minions: '미니언즈',
-      noTrackedTokens: '추적된 토큰이 없습니다.',
+      minions: '미니언',
+      noTrackedTokens: '추적 중인 토큰이 없습니다.',
       tokenCol: '토큰',
-      layerCol: '층',
+      layerCol: '레이어',
       hpCol: 'HP',
-      acCol: '교류',
+      acCol: 'AC',
       presetCol: '프리셋',
+      deleted: '[삭제됨]',
+      placeholder: '{command}을(를) 실행하면 이 보고서가 채워집니다.',
+      statusHandout: '상태',
+    },
+    presets: {
+      solo: '솔로',
+      duo: '2인',
+      small: '소규모 파티',
+      standard: '표준 파티',
+      large: '대규모 파티',
+      convention: '컨벤션 테이블',
+      massive: '초대형 테이블',
+      minion: '미니언',
+      elite: '엘리트',
+      boss: '보스',
+      legendary: '전설',
+    },
+    chat: {
+      error: '오류:',
+      example: '예: {command}',
+    },
+    help: {
+      scaleByPreset: '프리셋으로 스케일링',
+      scaleByPartySize: '파티 인원으로 스케일링',
+      setHp: 'HP % 설정',
+      setAcModifier: 'AC 수정치 설정',
+      applyPendingScaling: '대기 중인 스케일링 적용',
+      bossPreset: '보스 프리셋',
+      eliteMinion: '엘리트 / 미니언',
+      legendary: '전설',
+      duplicateTokens: '토큰 복제',
+      autonumberTokens: '토큰에 번호 매기기',
+      moveToGmLayer: 'GM 레이어로 이동',
+      moveToTokenLayer: '토큰 레이어로 이동',
+      hideSelected: '선택 항목 숨기기',
+      revealSelected: '선택 항목 공개',
+      revealById: 'ID로 공개 (다른 Mod에서도 가능)',
+      savePositions: '위치 저장',
+      restorePositions: '위치 복원',
+      saveEncounter: '조우 저장',
+      loadEncounter: '조우 불러오기',
+      listEncounters: '조우 목록',
+      resetSelected: '선택 항목 초기화',
+      resetPage: '페이지 초기화',
+      resetAll: '모두 초기화',
+      clearBlood: '혈흔 제거 (Blood and Honor)',
+      clearBloodSetting: '혈흔 제거 설정',
+      reportRefresh: '보고서 새로 고침',
+      reportChanged: '변경된 토큰 보고서',
+      config: '설정',
+      setLanguage: '언어 설정',
+      readyMessageAtLoad: '불러올 때 준비 메시지',
+      rebuildJournals: '저널 다시 만들기',
     },
   };
 
   const TRANSLATION$7 = {
     titles: {
-      scriptReady: 'Skrypt gotowy',
       scalingApplied: 'Zastosowano skalowanie',
-      scalingPresetReady: 'Gotowe ustawienie wstępne skalowania',
-      hpUpdated: 'Zaktualizowano skalowanie HP',
-      acUpdated: 'Zaktualizowano skalowanie AC',
-      bossPreset: 'Ustawienie szefa: {preset}',
-      partySize: 'Rozmiar imprezy: {size}',
-      reinforcementsCreated: 'Utworzono posiłki',
-      tokensNumbered: 'Żetony numerowane',
+      scalingPresetReady: 'Ustawienie skalowania gotowe',
+      hpUpdated: 'Skalowanie PW zaktualizowane',
+      acUpdated: 'Skalowanie KP zaktualizowane',
+      bossPreset: 'Ustawienie bossa: {preset}',
+      partySize: 'Wielkość drużyny: {size}',
+      reinforcementsCreated: 'Posiłki utworzone',
+      tokensNumbered: 'Żetony ponumerowane',
       layerChanged: 'Warstwa zmieniona',
-      tokensHidden: 'Tokeny ukryte',
-      tokensRevealed: 'Tokeny ujawnione',
+      tokensHidden: 'Żetony ukryte',
+      tokensRevealed: 'Żetony ujawnione',
       positionsSaved: 'Pozycje zapisane',
       positionsRestored: 'Pozycje przywrócone',
       encounterSaved: 'Spotkanie zapisane',
-      encounterLoaded: 'Spotkanie załadowane',
+      encounterLoaded: 'Spotkanie wczytane',
       encounterDeleted: 'Spotkanie usunięte',
       savedEncounters: 'Zapisane spotkania',
-      tokensReset: 'Reset tokenów',
-      pageReset: 'Resetuj stronę',
-      allReset: 'Wszystkie tokeny zresetowane',
+      tokensReset: 'Żetony zresetowane',
+      pageReset: 'Strona zresetowana',
+      allReset: 'Wszystkie żetony zresetowane',
       reportUpdated: 'Raport zaktualizowany',
-      reportCleared: 'Raport usunięty',
-      journalsRebuilt: 'Odbudowane czasopisma',
-      deckUpdated: 'Zaktualizowano talię dowodzenia',
+      reportCleared: 'Raport wyczyszczony',
+      journalsRebuilt: 'Dzienniki odbudowane',
+      deckUpdated: 'Panel poleceń zaktualizowany',
       configUpdated: 'Konfiguracja zaktualizowana',
       currentConfig: 'Bieżąca konfiguracja',
       help: '{name} — Pomoc',
       bloodCleared: 'Krew usunięta',
     },
     errors: {
+      invalidOnOff: '„{value}” to ani on, ani off.',
+      invalidOnOffHint: 'Użyj on lub off, na przykład {command}.',
       unknownCommand: 'Nieznane polecenie: „{sub}”.',
       unknownCommandHint: 'Wpisz !ced help, aby wyświetlić listę poleceń.',
-      noTokensSelected: 'Nie wybrano tokenów. Najpierw wybierz żetony na mapie.',
-      unknownScaleAction: 'Nieznana akcja skali: „{action}”.',
-      scaleActionHint: 'Prawidłowe akcje: ustawienie wstępne, impreza, hp, ac, zastosowanie',
-      unknownPartyPreset: 'Nieznane ustawienie grupy: „{preset}”.',
-      partyPresetHint: 'Prawidłowe ustawienia wstępne: {presets}',
-      missingBossPreset: 'Brakuje wstępnie ustawionej nazwy szefa.',
-      missingBossPresetHint: 'Prawidłowe ustawienia wstępne: {presets}',
-      unknownBossPreset: 'Nieznane ustawienie szefa: „{preset}”.',
-      unknownBossPresetHint: 'Prawidłowe ustawienia wstępne: {presets}',
-      unknownReinforceAction: 'Nieznane działanie wzmacniające: „{action}”.',
-      reinforceActionHint: 'Prawidłowe akcje: duplikuj, wylicz, pokaż',
-      noReinforcementsToReveal: 'Brak niedawnych wzmocnień do ujawnienia.',
-      noReinforcementsToRevealHint: 'Najpierw użyj !ced wzmocnij duplikat.',
+      noTokensSelected: 'Nie wybrano żetonów. Najpierw wybierz żetony na mapie.',
+      unknownScaleAction: 'Nieznana akcja skalowania: „{action}”.',
+      scaleActionHint: 'Prawidłowe akcje: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Nieznane ustawienie drużyny: „{preset}”.',
+      partyPresetHint: 'Prawidłowe ustawienia: {presets}',
+      missingBossPreset: 'Brakuje nazwy ustawienia bossa.',
+      missingBossPresetHint: 'Prawidłowe ustawienia: {presets}',
+      unknownBossPreset: 'Nieznane ustawienie bossa: „{preset}”.',
+      unknownBossPresetHint: 'Prawidłowe ustawienia: {presets}',
+      unknownReinforceAction: 'Nieznana akcja posiłków: „{action}”.',
+      reinforceActionHint: 'Prawidłowe akcje: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Brak niedawno utworzonych posiłków do ujawnienia.',
+      noReinforcementsToRevealHint: 'Najpierw użyj !ced reinforce duplicate.',
       unknownLayer: 'Nieznana warstwa: „{layer}”.',
       layerHint: 'Prawidłowe warstwy: token, gm, map',
       unknownPositionAction: 'Nieznana akcja dotycząca pozycji: „{action}”.',
-      positionActionHint: 'Prawidłowe działania: zapisz, przywróć',
+      positionActionHint: 'Prawidłowe działania: save, restore',
       unknownEncounterAction: 'Nieznana akcja spotkania: „{action}”.',
-      encounterActionHint: 'Prawidłowe działania: zapisz, załaduj, usuń, wylistuj',
+      encounterActionHint: 'Prawidłowe działania: save, load, delete, list',
       encounterNameRequired: 'Wymagana nazwa spotkania.',
-      encounterNameRequiredHint: 'Przykład: !reżyser spotkanie zapisz zasadzkę na goblina',
+      encounterNameRequiredHint: 'Przykład: !ced encounter save goblin-ambush',
       encounterNotFound: 'Nie znaleziono spotkania „{name}”.',
-      encounterNotFoundHint: 'Użyj listy spotkań !ced, aby zobaczyć zapisane spotkania.',
+      encounterNotFoundHint: 'Użyj !ced encounter list, aby zobaczyć zapisane spotkania.',
       unknownResetScope: 'Nieznany zakres resetowania: „{scope}”.',
-      resetScopeHint: 'Prawidłowe zakresy: wybrane, strona, wszystkie',
+      resetScopeHint: 'Prawidłowe zakresy: selected, page, all',
       unknownReportAction: 'Nieznana akcja raportu: „{action}”.',
-      reportActionHint: 'Prawidłowe akcje: odśwież, zaznacz, zmień, wyczyść',
+      reportActionHint: 'Prawidłowe akcje: refresh, selected, changed, clear',
       unknownJournalAction: 'Nieznana akcja dziennika: „{action}”.',
-      journalActionHint: 'Prawidłowe działania: odbudowa',
-      unknownDeckView: 'Nieznany widok talii: „{view}”.',
-      deckViewHint: 'Prawidłowe widoki: wszystkie, skalowanie, pozycjonowanie, admin',
+      journalActionHint: 'Prawidłowe działania: rebuild',
+      unknownDeckView: 'Nieznany widok panelu poleceń: „{view}”.',
+      deckViewHint: 'Prawidłowe widoki: all, scaling, positioning, admin',
       unknownConfigKey: 'Nieznany klucz konfiguracyjny: „{key}”.',
-      configKeyHint: 'Prawidłowe klawisze: hp-bar, ac-bar, clear-blood, język',
-      invalidHpBar: 'Nieprawidłowy pasek HP: „{value}”.',
+      configKeyHint: 'Prawidłowe ustawienia: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Nieprawidłowy pasek PW: „{value}”.',
       invalidHpBarHint: 'Prawidłowe opcje: {options}',
-      invalidAcBar: 'Nieprawidłowy pasek AC: „{value}”.',
+      invalidAcBar: 'Nieprawidłowy pasek KP: „{value}”.',
       invalidAcBarHint: 'Prawidłowe opcje: {options}',
       invalidLanguage: 'Nieprawidłowy język: „{value}”.',
       invalidLanguageHint: 'Obsługiwane: {locales}',
-      invalidPartySize: 'Rozmiar grupy musi być liczbą z zakresu od 1 do 30 (otrzymano „{value}”).',
-      invalidHpPercent:
-        'Procent HP musi mieścić się w przedziale od 1 do 1000 (otrzymano „{value}”). Przykład: 150',
+      invalidPartySize: 'Wielkość drużyny musi być liczbą od 1 do 30 (podano „{value}”).',
+      invalidHpPercent: 'Procent PW musi mieścić się w przedziale od 1 do 1000 (podano „{value}”).',
       invalidAcModifier:
-        'Modyfikator AC musi mieścić się w przedziale od -10 do +10 (otrzymano „{value}”). Przykład: +2',
+        'Modyfikator KP musi mieścić się w przedziale od -10 do +10 (podano „{value}”).',
       damageScalingRemoved:
-        'Skalowanie obrażeń zostało usunięte w wersji 1.0.2, ponieważ nigdy nie zmieniało niczego na tokenie. Ustawienia wstępne skalują teraz tylko HP i AC; samodzielnie dostosuj rzuty na obrażenia, jeśli chcesz, aby stworzenie uderzało mocniej.',
+        'Skalowanie obrażeń zostało usunięte w wersji 1.0.2, ponieważ nigdy nie zmieniało niczego na żetonie. Ustawienia skalują teraz tylko PW i KP; samodzielnie dostosuj rzuty na obrażenia, jeśli chcesz, aby stworzenie uderzało mocniej.',
       invalidDuplicateCount:
-        'Liczba duplikatów musi mieścić się w przedziale od 1 do 50 (otrzymano „{value}”). Przykład: 3',
+        'Liczba kopii musi mieścić się w przedziale od 1 do 50 (podano „{value}”).',
       invalidEncounterName:
         'Nieprawidłowa nazwa spotkania: „{name}”. Nazwy mogą zawierać litery, cyfry, spacje, łączniki i podkreślenia (maks. 64 znaki).',
-      invalidEncounterNameHint: 'Przykład: !reżyser spotkanie zapisz zasadzkę na goblina',
+      invalidEncounterNameHint: 'Przykład: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'Operacja spowodowałaby utworzenie {requested} tokenów, przekraczających limit {limit}. Wybierz mniej tokenów lub użyj mniejszej liczby.',
+        'Ta operacja utworzyłaby {requested} żetonów i przekroczyła limit {limit}. Wybierz mniej żetonów lub użyj mniejszej liczby.',
       unexpectedError: 'Wystąpił nieoczekiwany błąd: {message}',
       unexpectedErrorHint: 'Aby uzyskać szczegółowe informacje, sprawdź konsolę API.',
-      unknownBloodAction: 'Nieznana akcja krwi: "{action}".',
+      unknownBloodAction: 'Nieznana akcja krwi: „{action}”.',
       bloodActionHint: 'Prawidłowe akcje: clear page, clear all',
       bloodNotInstalled: 'Mod Blood and Honor nie jest zainstalowany.',
-      invalidClearBlood: 'Nieprawidłowe ustawienie krwi: "{value}".',
+      invalidClearBlood: 'Nieprawidłowe ustawienie krwi: „{value}”.',
       invalidClearBloodHint: 'Prawidłowe opcje: {options}',
+      directorConflict:
+        'Inny Mod też używa {legacy}, więc Combat Encounter Director już na nie nie odpowiada. Zmień swoje makra na {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Wybierz tokeny, a następnie kliknij Zastosuj skalowanie.',
-      journalsRebuilt: 'Zregenerowano pokład dowodzenia i dziennik stanu.',
-      deckUpdated: 'Talia dowodzenia została zregenerowana przy użyciu widoku {view}.',
-      reportCleared: 'Raport został usunięty.',
-      scriptReadyHint:
-        'Otwórz dziennik Combat Encounter Director – Command Deck w panelu sterowania.',
+      scalingPresetPending:
+        'Wybierz żetony, a następnie kliknij „Zastosuj skalowanie do wybranych”.',
+      journalsRebuilt: 'Panel poleceń i dziennik stanu zostały odtworzone.',
+      deckUpdated: 'Panel poleceń został odtworzony w widoku {view}.',
+      reportCleared: 'Raport wyczyszczony.',
+      scriptReadyHint: 'Panel sterowania znajdziesz w materiale {handout}.',
       langSet: 'Język ustawiony na {locale}.',
     },
     labels: {
-      preset: 'Wstępnie ustawione',
-      nearestPreset: 'Najbliższe ustawienie wstępne',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'Modyfikator AC',
+      showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
+      preset: 'Ustawienie',
+      nearestPreset: 'Najbliższe ustawienie',
+      hp: 'PW',
+      ac: 'KP',
+      acModifier: 'Modyfikator KP',
       appliedTo: 'Zastosowano do',
-      copiesPerToken: 'Kopie na token',
+      copiesPerToken: 'Kopie na żeton',
       totalCreated: 'Razem utworzono',
       renamed: 'Zmieniono nazwę',
       layer: 'Warstwa',
-      moved: 'Wzruszony',
-      hidden: 'Ukryty',
-      revealed: 'Ujawnił',
+      moved: 'Przeniesiono',
+      hidden: 'Ukryto',
+      revealed: 'Ujawniono',
       saved: 'Zapisano',
-      restored: 'Przywrócony',
+      restored: 'Przywrócono',
       noSavedPosition: 'Brak zapisanej pozycji',
-      tokensCaptured: 'Tokeny zdobyte',
-      loaded: 'Załadowany',
-      missingTokens: 'Brakujące tokeny',
-      reset: 'Nastawić',
-      notTracked: 'Nie śledzone',
-      tokensInReport: 'Tokeny w raporcie',
-      selectedTokensInReport: 'Wybrane tokeny w raporcie',
-      changedTokensInReport: 'Zmieniono tokeny w raporcie',
-      hpBar: 'Pasek HP',
-      acBar: 'Pasek AC',
+      tokensCaptured: 'Zapisane żetony',
+      loaded: 'Wczytano',
+      missingTokens: 'Brakujące żetony',
+      reset: 'Zresetowano',
+      notTracked: 'Nieśledzone',
+      tokensInReport: 'Żetony w raporcie',
+      selectedTokensInReport: 'Wybrane żetony w raporcie',
+      changedTokensInReport: 'Zmienione żetony w raporcie',
+      hpBar: 'Pasek PW',
+      acBar: 'Pasek KP',
       language: 'Język',
       noEncountersSaved: 'Nie zapisano jeszcze żadnych spotkań.',
       name: 'Nazwa',
       deleted: 'Usunięto',
-      duplicateFailed: 'Nie zduplikowany',
+      duplicateFailed: 'Nie zduplikowano',
       duplicateFailedHint:
-        'Obrazu nie ma w Bibliotece Roll20 — dodaj do swojej biblioteki lub ustaw ręcznie obraz tokena.',
+        'Obrazu nie ma w bibliotece Roll20 — dodaj go do swojej biblioteki lub ustaw obraz żetonu ręcznie.',
       bloodRemoved: 'Krew usunięta',
       clearBlood: 'Usuń krew',
+      hpSetTo: 'Ustawione na {hp}',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Ustawienia',
+      hideReady: 'Ukryj przy wczytaniu',
+      on: 'Wł.',
+      off: 'Wył.',
+      showReadyMessageDesc:
+        'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+      languageSwitch: 'Kliknij kod, aby przełączyć na ten język.',
       applyScalingButton: 'Zastosuj skalowanie do wybranych',
-      partyScaling: 'Skalowanie imprezy',
-      customScaling: 'Skalowanie niestandardowe',
-      bossTools: 'Narzędzia szefa',
-      bossPresetHint: 'Zastosuj ustawienie wstępne do wybranych tokenów',
-      reinforcements: 'Wzmocnienia',
-      duplicateSelected: 'Wybrano duplikat:',
-      customDuplicate: 'Zwyczaj…',
-      autoNumber: 'Wybrano automatyczne numerowanie',
+      partyScaling: 'Skalowanie drużyny',
+      customScaling: 'Własne skalowanie',
+      bossTools: 'Narzędzia bossa',
+      bossPresetHint: 'Zastosuj ustawienie do wybranych żetonów',
+      reinforcements: 'Posiłki',
+      duplicateSelected: 'Duplikuj wybrane:',
+      customDuplicate: 'Inna liczba…',
+      autoNumber: 'Ponumeruj wybrane',
       layerVisibility: 'Warstwa i widoczność',
-      moveToLayer: 'Przejdź do warstwy:',
-      tokenLayer: 'Warstwa tokenów',
-      gmLayer: 'Warstwa GM',
+      moveToLayer: 'Przenieś na warstwę:',
+      tokenLayer: 'Warstwa żetonów',
+      gmLayer: 'Warstwa MG',
       mapLayer: 'Warstwa mapy',
       hideSelected: 'Ukryj wybrane',
-      revealSelected: 'Pokaż wybrane',
+      revealSelected: 'Ujawnij wybrane',
       revealReinforcements: 'Ujawnij na warstwie żetonów',
       positionSaving: 'Zapisywanie pozycji',
       savePositions: 'Zapisz pozycje',
       restorePositions: 'Przywróć pozycje',
       encounterTemplates: 'Szablony spotkań',
       saveEncounter: 'Zapisz spotkanie…',
-      loadEncounter: 'Załaduj spotkanie…',
+      loadEncounter: 'Wczytaj spotkanie…',
       deleteEncounter: 'Usuń spotkanie…',
-      listEncounters: 'Lista spotkań',
-      resetRecovery: 'Resetuj i odzyskiwanie',
+      listEncounters: 'Pokaż spotkania',
+      resetRecovery: 'Reset i przywracanie',
       resetSelected: 'Zresetuj wybrane',
       resetPage: 'Zresetuj stronę',
       resetAll: 'Zresetuj wszystko',
-      reporting: 'Raportowanie',
+      reporting: 'Raport',
       refreshReport: 'Odśwież raport',
-      selectedReport: 'Wybrany',
-      changedReport: 'Zmieniono',
-      clearReport: 'Jasne',
+      selectedReport: 'Wybrane',
+      changedReport: 'Zmienione',
+      clearReport: 'Wyczyść',
       help: 'Pomoc',
       rebuildJournals: 'Odbuduj dzienniki',
-      commandDeck: 'Pokład dowodzenia',
+      commandDeck: 'Panel poleceń',
       deckViewAll: 'Wszystko',
-      deckViewScaling: 'Ułuskowienie',
-      deckViewPositioning: 'Pozycjonowanie',
-      deckViewAdmin: 'Administrator',
-      deckViewLabel: 'Pogląd:',
+      deckViewScaling: 'Skalowanie',
+      deckViewPositioning: 'Pozycje',
+      deckViewAdmin: 'Administracja',
+      deckViewLabel: 'Widok:',
       languageCode: 'Kod',
       languageName: 'Język',
-      languageNative: 'Nazwa rodzima',
-      partySizeLabel: 'Rozmiar imprezy:',
-      hpPercentLabel: '% HP:',
-      acModLabel: 'Modyfikator AC:',
-      load: 'Obciążenie',
-      delete: 'Usuwać',
-      quickActions: 'Szybkie działania',
-      config: 'Konfig',
-      quickActionsDesc:
-        'Szybki dostęp do najczęściej używanych ustawień skalowania drużyny i typów bossów.',
+      languageNative: 'Nazwa w tym języku',
+      partySizeLabel: 'Wielkość drużyny:',
+      hpPercentLabel: 'PW %:',
+      acModLabel: 'Modyfikator KP:',
+      load: 'Wczytaj',
+      delete: 'Usuń',
+      quickActions: 'Szybkie akcje',
+      config: 'Konfiguracja',
+      quickActionsDesc: 'Szybki dostęp do najczęściej używanych ustawień drużyny i typów bossów.',
       partyScalingDesc:
-        'Natychmiast stosuje skalowanie do wybranych tokenów. W przypadku braku wyboru ustawia wartości dla opcji Zastosuj skalowanie.',
+        'Natychmiast stosuje skalowanie do wybranych żetonów. Gdy nic nie wybrano, przygotowuje wartości dla „Zastosuj skalowanie do wybranych”.',
       customScalingDesc:
-        'Dotyczy natychmiast wybranych tokenów. Najpierw przygotuj poszczególne wartości, a następnie użyj opcji Zastosuj skalowanie, jeśli nie wybrano żadnych tokenów.',
+        'Działa natychmiast na wybrane żetony. Gdy żadnych nie wybrano, wartości są przygotowywane; potem użyj „Zastosuj skalowanie do wybranych”.',
       bossToolsDesc:
-        'Zastosuj gotowe ustawienia ról do wybranych tokenów — Stwory zmniejszają statystyki, Boss i Legendarny je wzmacniają.',
+        'Zastosuj ustawienia ról do wybranych żetonów — Sługus obniża statystyki, Boss i Legendarny je podnoszą.',
       reinforcementsDesc:
-        'Duplikuj wybrane tokeny na mapie i automatycznie numeruj powtarzające się nazwy tokenów.',
+        'Duplikuj wybrane żetony na mapie i automatycznie numeruj powtarzające się nazwy.',
       layerVisibilityDesc:
-        'Przenoś wybrane żetony pomiędzy warstwami lub przełączaj ich widoczność dla graczy.',
+        'Przenoś wybrane żetony między warstwami lub przełączaj ich widoczność dla graczy.',
       positionSavingDesc:
-        'Zrób zdjęcie pozycji tokenów na bieżącej stronie i przywróć je w dowolnym momencie.',
+        'Zapisz pozycje żetonów na bieżącej stronie i przywróć je w dowolnym momencie.',
       encounterTemplatesDesc:
         'Zapisz bieżący stan strony jako nazwany szablon i przywróć go w przyszłych sesjach.',
       resetRecoveryDesc:
-        'Przywróć śledzone tokeny do ich oryginalnych statystyk i usuń ich zapisy śledzenia.',
+        'Przywróć śledzonym żetonom oryginalne statystyki i usuń ich zapisy śledzenia.',
       reportingDesc:
-        'Odśwież dziennik stanu z podsumowaniem prześledzonych tokenów i zastosowanych zmian.',
-      configDesc: 'Ustaw, które paski tokenów śledzą HP i AC, i wybierz język interfejsu.',
-      helpDesc:
-        'Wyświetl pełne informacje o poleceniach lub przebuduj pokład poleceń i dzienniki stanu.',
-      setHpBar1: 'Ustaw pasek HP 1',
-      setHpBar2: 'Ustaw pasek HP 2',
-      setAcBar2: 'Ustaw pasek AC 2',
-      disableAc: 'Wyłącz klimatyzację',
-      presetReference: 'Przegląd ustawień wstępnych',
+        'Odśwież dziennik stanu, dodając podsumowanie śledzonych żetonów i zastosowanych zmian.',
+      configDesc: 'Ustaw, które paski żetonów pokazują PW i KP, i wybierz język interfejsu.',
+      helpDesc: 'Wyświetl pełną listę poleceń lub odbuduj Panel poleceń i dziennik stanu.',
+      setHpBar1: 'Ustaw pasek PW 1',
+      setHpBar2: 'Ustaw pasek PW 2',
+      setAcBar2: 'Ustaw pasek KP 2',
+      disableAc: 'Wyłącz KP',
+      presetReference: 'Przegląd ustawień',
       presetReferenceDesc:
-        'Co zmienia każde ustawienie wstępne. Przykłady dotyczą potwora z {hp} HP i KP {ac}. HP jest zaokrąglane do najbliższej liczby całkowitej, a ranny potwór zachowuje tę samą część swojego HP.',
+        'Co zmienia każde ustawienie. Przykłady dotyczą potwora z {hp} PW i KP {ac}. PW są zaokrąglane do najbliższej liczby całkowitej, a ranny potwór zachowuje tę samą część swoich PW.',
       partyPresets: 'Ustawienia dla drużyny',
       bossPresets: 'Ustawienia dla bossów',
       presetPlayers: 'Gracze',
@@ -5045,114 +5614,171 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Zawsze',
       clearBlood_off: 'Nigdy',
       clearBloodDesc:
-        'Po zresetowaniu strony, pełnym resecie lub wczytaniu starcia: zaproponuj usunięcie krwi z Blood and Honor, zawsze ją usuwaj albo zostaw.',
+        'Po zresetowaniu strony, pełnym resecie lub wczytaniu spotkania: zaproponuj usunięcie krwi z Blood and Honor, zawsze ją usuwaj albo zostaw.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} jest gotowy.',
+      welcome:
+        'Dziękujemy za zainstalowanie Combat Encounter Director. Wszystkie przyciski znajdziesz w materiale Panel poleceń; wpisz {command}, aby otworzyć szybkie menu.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     report: {
-      summary: 'Streszczenie',
+      summary: 'Podsumowanie',
       generated: 'Wygenerowano',
-      tokensOnPage: 'Tokeny na stronie',
-      trackedTokens: 'Śledzone tokeny',
-      changed: 'Zmieniono',
-      hiddenGm: 'Ukryty (warstwa GM)',
+      tokensOnPage: 'Żetony na stronie',
+      trackedTokens: 'Śledzone żetony',
+      changed: 'Zmienione',
+      hiddenGm: 'Ukryte (warstwa MG)',
       bossesLegendary: 'Bossowie / Legendarni',
-      minions: 'Minionki',
-      noTrackedTokens: 'Brak śledzonych tokenów.',
-      tokenCol: 'Znak',
+      minions: 'Sługusy',
+      noTrackedTokens: 'Brak śledzonych żetonów.',
+      tokenCol: 'Żeton',
       layerCol: 'Warstwa',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Wstępnie ustawione',
+      hpCol: 'PW',
+      acCol: 'KP',
+      presetCol: 'Ustawienie',
+      deleted: '[usunięto]',
+      placeholder: 'Uruchom {command}, aby wypełnić ten raport.',
+      statusHandout: 'Stan',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duet',
+      small: 'Mała drużyna',
+      standard: 'Standardowa drużyna',
+      large: 'Duża drużyna',
+      convention: 'Stół konwentowy',
+      massive: 'Ogromny stół',
+      minion: 'Sługus',
+      elite: 'Elita',
+      boss: 'Boss',
+      legendary: 'Legendarny',
+    },
+    chat: {
+      error: 'Błąd:',
+      example: 'Przykład: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skaluj według ustawienia',
+      scaleByPartySize: 'Skaluj według wielkości drużyny',
+      setHp: 'Ustaw % PW',
+      setAcModifier: 'Ustaw modyfikator KP',
+      applyPendingScaling: 'Zastosuj oczekujące skalowanie',
+      bossPreset: 'Ustawienie bossa',
+      eliteMinion: 'Elita / Sługus',
+      legendary: 'Legendarny',
+      duplicateTokens: 'Powiel żetony',
+      autonumberTokens: 'Ponumeruj żetony',
+      moveToGmLayer: 'Przenieś na warstwę MG',
+      moveToTokenLayer: 'Przenieś na warstwę żetonów',
+      hideSelected: 'Ukryj wybrane',
+      revealSelected: 'Ujawnij wybrane',
+      revealById: 'Ujawnij po ID (także z innych Modów)',
+      savePositions: 'Zapisz pozycje',
+      restorePositions: 'Przywróć pozycje',
+      saveEncounter: 'Zapisz spotkanie',
+      loadEncounter: 'Wczytaj spotkanie',
+      listEncounters: 'Pokaż spotkania',
+      resetSelected: 'Zresetuj wybrane',
+      resetPage: 'Zresetuj stronę',
+      resetAll: 'Zresetuj wszystko',
+      clearBlood: 'Usuń krew (Blood and Honor)',
+      clearBloodSetting: 'Ustawienie usuwania krwi',
+      reportRefresh: 'Odśwież raport',
+      reportChanged: 'Raport zmienionych żetonów',
+      config: 'Ustawienia',
+      setLanguage: 'Ustaw język',
+      readyMessageAtLoad: 'Komunikat gotowości przy wczytaniu',
+      rebuildJournals: 'Odbuduj dzienniki',
     },
   };
 
   const TRANSLATION$6 = {
     titles: {
-      scriptReady: 'Script pronto',
-      scalingApplied: 'Dimensionamento aplicado',
-      scalingPresetReady: 'Dimensionamento predefinido pronto',
-      hpUpdated: 'Dimensionamento HP atualizado',
-      acUpdated: 'Escala AC atualizada',
-      bossPreset: 'Predefinição do chefe: {preset}',
+      scalingApplied: 'Escala aplicada',
+      scalingPresetReady: 'Predefinição de escala pronta',
+      hpUpdated: 'Escala de PV atualizada',
+      acUpdated: 'Escala de CA atualizada',
+      bossPreset: 'Predefinição de chefe: {preset}',
       partySize: 'Tamanho do grupo: {size}',
       reinforcementsCreated: 'Reforços criados',
-      tokensNumbered: 'Tokens Numerados',
+      tokensNumbered: 'Tokens numerados',
       layerChanged: 'Camada alterada',
       tokensHidden: 'Tokens ocultos',
       tokensRevealed: 'Tokens revelados',
       positionsSaved: 'Posições guardadas',
       positionsRestored: 'Posições restauradas',
-      encounterSaved: 'Encontro salvo',
+      encounterSaved: 'Encontro guardado',
       encounterLoaded: 'Encontro carregado',
-      encounterDeleted: 'Encontro excluído',
-      savedEncounters: 'Encontros salvos',
-      tokensReset: 'Redefinição de tokens',
-      pageReset: 'Redefinição de página',
-      allReset: 'Todos os tokens redefinidos',
+      encounterDeleted: 'Encontro eliminado',
+      savedEncounters: 'Encontros guardados',
+      tokensReset: 'Tokens repostos',
+      pageReset: 'Página reposta',
+      allReset: 'Todos os tokens repostos',
       reportUpdated: 'Relatório atualizado',
       reportCleared: 'Relatório apagado',
       journalsRebuilt: 'Diários reconstruídos',
-      deckUpdated: 'Plataforma de comando atualizada',
+      deckUpdated: 'Painel de comandos atualizado',
       configUpdated: 'Configuração atualizada',
       currentConfig: 'Configuração atual',
       help: '{name} — Ajuda',
       bloodCleared: 'Sangue removido',
     },
     errors: {
+      invalidOnOff: '"{value}" não é on nem off.',
+      invalidOnOffHint: 'Use on ou off, por exemplo {command}.',
       unknownCommand: 'Comando desconhecido: "{sub}".',
-      unknownCommandHint: 'Digite !ced help para obter uma lista de comandos.',
+      unknownCommandHint: 'Escreva !ced help para obter uma lista de comandos.',
       noTokensSelected: 'Nenhum token selecionado. Selecione primeiro os tokens no mapa.',
       unknownScaleAction: 'Ação de escala desconhecida: "{action}".',
-      scaleActionHint: 'Ações válidas: predefinição, grupo, hp, ac, aplicar',
-      unknownPartyPreset: 'Predefinição de grupo desconhecido: "{preset}".',
+      scaleActionHint: 'Ações válidas: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Predefinição de grupo desconhecida: "{preset}".',
       partyPresetHint: 'Predefinições válidas: {presets}',
-      missingBossPreset: 'Nome predefinido do chefe ausente.',
+      missingBossPreset: 'Falta o nome da predefinição de chefe.',
       missingBossPresetHint: 'Predefinições válidas: {presets}',
       unknownBossPreset: 'Predefinição de chefe desconhecida: "{preset}".',
       unknownBossPresetHint: 'Predefinições válidas: {presets}',
-      unknownReinforceAction: 'Ação de reforço desconhecida: "{action}".',
-      reinforceActionHint: 'Ações válidas: duplicar, enumerar, mostrar',
-      noReinforcementsToReveal: 'Sem reforço recente para revelar.',
-      noReinforcementsToRevealHint: 'Utilize !ced para reforçar primeiro o duplicado.',
+      unknownReinforceAction: 'Ação de reforços desconhecida: "{action}".',
+      reinforceActionHint: 'Ações válidas: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Sem reforços recentes para revelar.',
+      noReinforcementsToRevealHint: 'Utilize primeiro !ced reinforce duplicate.',
       unknownLayer: 'Camada desconhecida: "{layer}".',
-      layerHint: 'Camadas válidas: token, gm, mapa',
+      layerHint: 'Camadas válidas: token, gm, map',
       unknownPositionAction: 'Ação de posição desconhecida: "{action}".',
-      positionActionHint: 'Ações válidas: guardar, restaurar',
+      positionActionHint: 'Ações válidas: save, restore',
       unknownEncounterAction: 'Ação de encontro desconhecida: "{action}".',
-      encounterActionHint: 'Ações válidas: guardar, carregar, eliminar, listar',
+      encounterActionHint: 'Ações válidas: save, load, delete, list',
       encounterNameRequired: 'Nome do encontro obrigatório.',
-      encounterNameRequiredHint: 'Exemplo: !ced encontro salvar duende-emboscada',
+      encounterNameRequiredHint: 'Exemplo: !ced encounter save goblin-ambush',
       encounterNotFound: 'Encontro "{name}" não encontrado.',
-      encounterNotFoundHint: 'Utilize !ced meet list para ver os encontros guardados.',
+      encounterNotFoundHint: 'Utilize !ced encounter list para ver os encontros guardados.',
       unknownResetScope: 'Âmbito de reposição desconhecido: "{scope}".',
-      resetScopeHint: 'Escopos válidos: selecionado, página, todos',
+      resetScopeHint: 'Escopos válidos: selected, page, all',
       unknownReportAction: 'Ação de relatório desconhecida: "{action}".',
-      reportActionHint: 'Ações válidas: atualizar, selecionar, alterar, limpar',
+      reportActionHint: 'Ações válidas: refresh, selected, changed, clear',
       unknownJournalAction: 'Ação de diário desconhecida: "{action}".',
-      journalActionHint: 'Ações válidas: reconstruir',
-      unknownDeckView: 'Visualização de baralho desconhecida: "{view}".',
-      deckViewHint: 'Visualizações válidas: todas, escala, posicionamento, administrador',
+      journalActionHint: 'Ações válidas: rebuild',
+      unknownDeckView: 'Vista do Painel de comandos desconhecida: "{view}".',
+      deckViewHint: 'Visualizações válidas: all, scaling, positioning, admin',
       unknownConfigKey: 'Chave de configuração desconhecida: "{key}".',
-      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, clear-blood, idioma',
-      invalidHpBar: 'Barra de HP inválida: "{value}".',
+      configKeyHint: 'Definições válidas: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Barra de PV inválida: "{value}".',
       invalidHpBarHint: 'Opções válidas: {options}',
-      invalidAcBar: 'Barra AC inválida: "{value}".',
+      invalidAcBar: 'Barra de CA inválida: "{value}".',
       invalidAcBarHint: 'Opções válidas: {options}',
       invalidLanguage: 'Idioma inválido: "{value}".',
       invalidLanguageHint: 'Compatível: {locales}',
-      invalidPartySize: 'O tamanho do grupo deve ser um número entre 1 e 30 (obteve "{value}").',
-      invalidHpPercent:
-        'A percentagem de HP deve estar entre 1 e 1000 (obteve "{value}"). Exemplo: 150',
-      invalidAcModifier:
-        'O modificador AC deve estar entre -10 e +10 (obteve "{value}"). Exemplo: +2',
+      invalidPartySize: 'O tamanho do grupo deve ser um número entre 1 e 30 (recebido: "{value}").',
+      invalidHpPercent: 'A percentagem de PV deve estar entre 1 e 1000 (recebido: "{value}").',
+      invalidAcModifier: 'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}").',
       damageScalingRemoved:
-        'A escala de dano foi removida na versão 1.0.2 porque nunca mudou nada no token. As predefinições agora apenas dimensionam HP e AC; ajuste você mesmo as jogadas de dano se quiser que uma criatura atinja com mais força.',
-      invalidDuplicateCount:
-        'A contagem de duplicados deve estar entre 1 e 50 (obtido "{value}"). Exemplo: 3',
+        'A escala de dano foi removida na versão 1.0.2 porque nunca mudou nada no token. As predefinições agora ajustam apenas os PV e a CA; ajuste você mesmo as jogadas de dano se quiser que uma criatura bata com mais força.',
+      invalidDuplicateCount: 'O número de cópias deve estar entre 1 e 50 (recebido: "{value}").',
       invalidEncounterName:
         'Nome de encontro inválido: "{name}". Os nomes podem conter letras, dígitos, espaços, hífens e sublinhados (máximo de 64 caracteres).',
-      invalidEncounterNameHint: 'Exemplo: !ced encontro salvar duende-emboscada',
+      invalidEncounterNameHint: 'Exemplo: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'A operação criaria tokens {requested}, excedendo o limite de {limit}. Selecione menos tokens ou utilize uma contagem mais baixa.',
+        'A operação criaria {requested} tokens, excedendo o limite de {limit}. Selecione menos tokens ou utilize um número menor.',
       unexpectedError: 'Ocorreu um erro inesperado: {message}',
       unexpectedErrorHint: 'Verifique a consola da API para obter detalhes.',
       unknownBloodAction: 'Ação de sangue desconhecida: "{action}".',
@@ -5160,120 +5786,131 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'O Mod Blood and Honor não está instalado.',
       invalidClearBlood: 'Definição de sangue inválida: "{value}".',
       invalidClearBloodHint: 'Opções válidas: {options}',
+      directorConflict:
+        'Outro Mod também usa {legacy}, por isso o Combat Encounter Director deixou de lhe responder. Altere as suas macros para usar {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Selecione tokens e clique em Aplicar dimensionamento.',
-      journalsRebuilt: 'O Command Deck e o diário de estado foram regenerados.',
-      deckUpdated: 'O Command Deck foi regenerado utilizando a vista {view}.',
+      scalingPresetPending: 'Selecione tokens e clique em Aplicar escala à seleção.',
+      journalsRebuilt: 'O Painel de comandos e o diário de estado foram regenerados.',
+      deckUpdated: 'O Painel de comandos foi regenerado com a vista {view}.',
       reportCleared: 'Relatório apagado.',
-      scriptReadyHint:
-        'Abra o diário Combat Encounter Director - Command Deck para o painel de controlo.',
+      scriptReadyHint: 'Abra o folheto {handout} para o painel de controlo.',
       langSet: 'Idioma definido como {locale}.',
     },
     labels: {
-      preset: 'Predefinido',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
+      preset: 'Predefinição',
       nearestPreset: 'Predefinição mais próxima',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'Modificador AC',
+      hp: 'PV',
+      ac: 'CA',
+      acModifier: 'Modificador de CA',
       appliedTo: 'Aplicado a',
       copiesPerToken: 'Cópias por token',
       totalCreated: 'Total criado',
-      renamed: 'Renomeado',
+      renamed: 'Renomeados',
       layer: 'Camada',
-      moved: 'Movido',
-      hidden: 'Oculto',
-      revealed: 'Revelado',
-      saved: 'Salvo',
-      restored: 'Restaurado',
+      moved: 'Movidos',
+      hidden: 'Ocultos',
+      revealed: 'Revelados',
+      saved: 'Guardadas',
+      restored: 'Restaurados',
       noSavedPosition: 'Nenhuma posição guardada',
-      tokensCaptured: 'Tokens capturados',
+      tokensCaptured: 'Tokens registados',
       loaded: 'Carregado',
       missingTokens: 'Tokens em falta',
-      reset: 'Reiniciar',
-      notTracked: 'Não rastreado',
+      reset: 'Repostos',
+      notTracked: 'Não rastreados',
       tokensInReport: 'Tokens no relatório',
       selectedTokensInReport: 'Tokens selecionados no relatório',
       changedTokensInReport: 'Tokens alterados no relatório',
-      hpBar: 'Barra de HP',
-      acBar: 'Barra CA',
+      hpBar: 'Barra de PV',
+      acBar: 'Barra de CA',
       language: 'Idioma',
       noEncountersSaved: 'Nenhum encontro guardado ainda.',
       name: 'Nome',
-      deleted: 'Excluído',
-      duplicateFailed: 'Não duplicado',
+      deleted: 'Eliminado',
+      duplicateFailed: 'Não duplicados',
       duplicateFailedHint:
-        'Imagem que não está na biblioteca Roll20 – adicione à sua biblioteca ou defina a imagem do token manualmente.',
+        'A imagem não está na biblioteca do Roll20 – adicione-a à sua biblioteca ou defina a imagem do token manualmente.',
       bloodRemoved: 'Sangue removido',
       clearBlood: 'Remover sangue',
+      hpSetTo: 'Definidos como {hp}',
     },
     ui: {
-      applyScalingButton: 'Aplicar escala ao selecionado',
-      partyScaling: 'Dimensionamento de festas',
-      customScaling: 'Dimensionamento personalizado',
-      bossTools: 'Ferramentas Chefe',
+      menu: 'Menu',
+      settings: 'Definições',
+      hideReady: 'Ocultar ao carregar',
+      on: 'Ligado',
+      off: 'Desligado',
+      showReadyMessageDesc:
+        'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      languageSwitch: 'Clique num código para mudar para esse idioma.',
+      applyScalingButton: 'Aplicar escala à seleção',
+      partyScaling: 'Escala de grupo',
+      customScaling: 'Escala personalizada',
+      bossTools: 'Ferramentas de chefe',
       bossPresetHint: 'Aplicar predefinição aos tokens selecionados',
       reinforcements: 'Reforços',
-      duplicateSelected: 'Duplicar selecionado:',
-      customDuplicate: 'Personalizado…',
-      autoNumber: 'Numeração automática selecionada',
-      layerVisibility: 'Camada e Visibilidade',
+      duplicateSelected: 'Duplicar a seleção:',
+      customDuplicate: 'Outro número…',
+      autoNumber: 'Numerar a seleção',
+      layerVisibility: 'Camada e visibilidade',
       moveToLayer: 'Mover para a camada:',
-      tokenLayer: 'Camada de token',
-      gmLayer: 'Camada GM',
+      tokenLayer: 'Camada de tokens',
+      gmLayer: 'Camada do Mestre',
       mapLayer: 'Camada do mapa',
-      hideSelected: 'Ocultar selecionado',
-      revealSelected: 'Revelar selecionado',
-      revealReinforcements: 'Revelar na camada de token',
-      positionSaving: 'Salvamento de posição',
+      hideSelected: 'Ocultar a seleção',
+      revealSelected: 'Revelar a seleção',
+      revealReinforcements: 'Revelar na camada de tokens',
+      positionSaving: 'Posições guardadas',
       savePositions: 'Guardar posições',
       restorePositions: 'Restaurar posições',
-      encounterTemplates: 'Modelos de Encontro',
+      encounterTemplates: 'Modelos de encontro',
       saveEncounter: 'Guardar encontro…',
       loadEncounter: 'Carregar encontro…',
-      deleteEncounter: 'Apagar encontro…',
+      deleteEncounter: 'Eliminar encontro…',
       listEncounters: 'Listar encontros',
       resetRecovery: 'Repor e recuperar',
-      resetSelected: 'Repor selecionado',
-      resetPage: 'Redefinir página',
-      resetAll: 'Redefinir tudo',
+      resetSelected: 'Repor a seleção',
+      resetPage: 'Repor página',
+      resetAll: 'Repor tudo',
       reporting: 'Relatórios',
       refreshReport: 'Atualizar relatório',
-      selectedReport: 'Selecionado',
-      changedReport: 'Mudado',
-      clearReport: 'Claro',
+      selectedReport: 'Selecionados',
+      changedReport: 'Alterados',
+      clearReport: 'Apagar',
       help: 'Ajuda',
       rebuildJournals: 'Reconstruir diários',
-      commandDeck: 'Convés de comando',
+      commandDeck: 'Painel de comandos',
       deckViewAll: 'Tudo',
-      deckViewScaling: 'Dimensionamento',
+      deckViewScaling: 'Escala',
       deckViewPositioning: 'Posicionamento',
-      deckViewAdmin: 'Administrador',
-      deckViewLabel: 'Ver:',
+      deckViewAdmin: 'Administração',
+      deckViewLabel: 'Vista:',
       languageCode: 'Código',
       languageName: 'Idioma',
       languageNative: 'Nome nativo',
-      partySizeLabel: 'Tamanho da festa:',
-      hpPercentLabel: '% de HP:',
-      acModLabel: 'Modificador AC:',
-      load: 'Carga',
+      partySizeLabel: 'Tamanho do grupo:',
+      hpPercentLabel: 'PV %:',
+      acModLabel: 'Modificador de CA:',
+      load: 'Carregar',
       delete: 'Eliminar',
       quickActions: 'Ações rápidas',
       config: 'Configuração',
       quickActionsDesc:
-        'Acesso rápido às predefinições de escala de grupo e aos tipos de bosses mais utilizados.',
+        'Acesso rápido às predefinições de grupo e aos tipos de chefe mais utilizados.',
       partyScalingDesc:
-        'Aplica o dimensionamento imediatamente aos tokens selecionados. Sem seleção, prepara os valores para Aplicar escala.',
+        'Aplica a escala imediatamente aos tokens selecionados. Sem seleção, deixa os valores prontos para Aplicar escala à seleção.',
       customScalingDesc:
-        'Aplica-se imediatamente aos tokens selecionados. Prepare primeiro os valores individuais e, em seguida, utilize Aplicar escalabilidade quando não for selecionado nenhum token.',
+        'Aplica-se imediatamente aos tokens selecionados. Se não houver nenhum, os valores ficam prontos; depois utilize Aplicar escala à seleção.',
       bossToolsDesc:
-        'Aplicar predefinições de funções a tokens selecionados – Minion reduz as estatísticas, Boss e Legendary aumentam-nas.',
+        'Aplique predefinições de função aos tokens selecionados – Lacaio reduz as estatísticas, Chefe e Lendário aumentam-nas.',
       reinforcementsDesc:
-        'Duplique os tokens selecionados no mapa e numere automaticamente os nomes dos tokens repetidos.',
+        'Duplique os tokens selecionados no mapa e numere automaticamente os nomes repetidos.',
       layerVisibilityDesc:
         'Mova os tokens selecionados entre camadas ou alterne a sua visibilidade para os jogadores.',
       positionSavingDesc:
-        'Capturar posições de tokens na página atual e restaurá-las a qualquer momento.',
+        'Registe as posições dos tokens na página atual e restaure-as a qualquer momento.',
       encounterTemplatesDesc:
         'Guarde o estado atual da página como um modelo nomeado e restaure-o em sessões futuras.',
       resetRecoveryDesc:
@@ -5281,16 +5918,16 @@ const CombatEncounterDirectorMod = (() => {
       reportingDesc:
         'Atualize o diário de estado com um resumo dos tokens rastreados e das alterações aplicadas.',
       configDesc:
-        'Defina quais as barras de tokens que rastreiam o HP e o AC e escolha o idioma da interface.',
+        'Defina que barras de token mostram os PV e a CA e escolha o idioma da interface.',
       helpDesc:
-        'Consulte a referência completa do comando ou reconstrua o Command Deck e os diários de estado.',
-      setHpBar1: 'Definir barra de HP 1',
-      setHpBar2: 'Definir barra HP 2',
-      setAcBar2: 'Definir barra AC 2',
+        'Consulte a referência completa de comandos ou reconstrua o Painel de comandos e o diário de estado.',
+      setHpBar1: 'Definir barra de PV 1',
+      setHpBar2: 'Definir barra de PV 2',
+      setAcBar2: 'Definir barra de CA 2',
       disableAc: 'Desativar CA',
       presetReference: 'Referência de predefinições',
       presetReferenceDesc:
-        'O que cada predefinição muda. Os exemplos são para um monstro com {hp} HP e AC {ac}. O HP é arredondado para o número inteiro mais próximo, e um monstro ferido mantém a mesma quota-parte do seu HP.',
+        'O que cada predefinição muda. Os exemplos são para um monstro com {hp} PV e CA {ac}. Os PV são arredondados para o número inteiro mais próximo, e um monstro ferido mantém a mesma parte dos seus PV.',
       partyPresets: 'Predefinições de grupo',
       bossPresets: 'Predefinições de chefe',
       presetPlayers: 'Jogadores',
@@ -5304,35 +5941,93 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Depois de repor uma página, repor tudo ou carregar um encontro: propor a remoção do sangue do Blood and Honor, removê-lo sempre ou deixá-lo.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} está pronto.',
+      welcome:
+        'Obrigado por instalar o Combat Encounter Director. Abra o folheto Painel de comandos para todos os controlos, ou escreva {command} para o menu rápido.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    },
     report: {
       summary: 'Resumo',
       generated: 'Gerado',
       tokensOnPage: 'Tokens na página',
       trackedTokens: 'Tokens rastreados',
-      changed: 'Mudado',
-      hiddenGm: 'Oculto (camada GM)',
+      changed: 'Alterados',
+      hiddenGm: 'Ocultos (camada do Mestre)',
       bossesLegendary: 'Chefes / Lendários',
       minions: 'Lacaios',
       noTrackedTokens: 'Nenhum token rastreado.',
-      tokenCol: 'Símbolo',
+      tokenCol: 'Token',
       layerCol: 'Camada',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Predefinido',
+      hpCol: 'PV',
+      acCol: 'CA',
+      presetCol: 'Predefinição',
+      deleted: '[eliminado]',
+      placeholder: 'Execute {command} para preencher este relatório.',
+      statusHandout: 'Estado',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Dupla',
+      small: 'Grupo pequeno',
+      standard: 'Grupo padrão',
+      large: 'Grupo grande',
+      convention: 'Mesa de evento',
+      massive: 'Mesa enorme',
+      minion: 'Lacaio',
+      elite: 'Elite',
+      boss: 'Chefe',
+      legendary: 'Lendário',
+    },
+    chat: {
+      error: 'Erro:',
+      example: 'Exemplo: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escalar por predefinição',
+      scaleByPartySize: 'Escalar pelo tamanho do grupo',
+      setHp: 'Definir % de PV',
+      setAcModifier: 'Definir modificador de CA',
+      applyPendingScaling: 'Aplicar a escala pendente',
+      bossPreset: 'Predefinição de chefe',
+      eliteMinion: 'Elite / Lacaio',
+      legendary: 'Lendário',
+      duplicateTokens: 'Duplicar tokens',
+      autonumberTokens: 'Numerar tokens',
+      moveToGmLayer: 'Mover para a camada do Mestre',
+      moveToTokenLayer: 'Mover para a camada de tokens',
+      hideSelected: 'Ocultar a seleção',
+      revealSelected: 'Revelar a seleção',
+      revealById: 'Revelar por ID (também de outros Mods)',
+      savePositions: 'Guardar posições',
+      restorePositions: 'Restaurar posições',
+      saveEncounter: 'Guardar encontro',
+      loadEncounter: 'Carregar encontro',
+      listEncounters: 'Listar encontros',
+      resetSelected: 'Repor a seleção',
+      resetPage: 'Repor página',
+      resetAll: 'Repor tudo',
+      clearBlood: 'Remover sangue (Blood and Honor)',
+      clearBloodSetting: 'Opção de remover sangue',
+      reportRefresh: 'Atualizar relatório',
+      reportChanged: 'Relatório dos tokens alterados',
+      config: 'Definições',
+      setLanguage: 'Definir idioma',
+      readyMessageAtLoad: 'Mensagem de pronto ao carregar',
+      rebuildJournals: 'Reconstruir diários',
     },
   };
 
   const TRANSLATION$5 = {
     titles: {
-      scriptReady: 'Script pronto',
-      scalingApplied: 'Dimensionamento aplicado',
-      scalingPresetReady: 'Dimensionamento predefinido pronto',
-      hpUpdated: 'Dimensionamento HP atualizado',
-      acUpdated: 'Escala AC atualizada',
+      scalingApplied: 'Escala aplicada',
+      scalingPresetReady: 'Predefinição de escala pronta',
+      hpUpdated: 'Escala de PV atualizada',
+      acUpdated: 'Escala de CA atualizada',
       bossPreset: 'Predefinição de chefe: {preset}',
       partySize: 'Tamanho do grupo: {size}',
       reinforcementsCreated: 'Reforços criados',
-      tokensNumbered: 'Tokens Numerados',
+      tokensNumbered: 'Tokens numerados',
       layerChanged: 'Camada alterada',
       tokensHidden: 'Tokens ocultos',
       tokensRevealed: 'Tokens revelados',
@@ -5342,74 +6037,73 @@ const CombatEncounterDirectorMod = (() => {
       encounterLoaded: 'Encontro carregado',
       encounterDeleted: 'Encontro excluído',
       savedEncounters: 'Encontros salvos',
-      tokensReset: 'Redefinição de tokens',
-      pageReset: 'Redefinição de página',
+      tokensReset: 'Tokens redefinidos',
+      pageReset: 'Página redefinida',
       allReset: 'Todos os tokens redefinidos',
       reportUpdated: 'Relatório atualizado',
       reportCleared: 'Relatório apagado',
       journalsRebuilt: 'Diários reconstruídos',
-      deckUpdated: 'Plataforma de comando atualizada',
+      deckUpdated: 'Painel de comandos atualizado',
       configUpdated: 'Configuração atualizada',
       currentConfig: 'Configuração atual',
       help: '{name} — Ajuda',
       bloodCleared: 'Sangue removido',
     },
     errors: {
+      invalidOnOff: '"{value}" não é on nem off.',
+      invalidOnOffHint: 'Use on ou off, por exemplo {command}.',
       unknownCommand: 'Comando desconhecido: "{sub}".',
       unknownCommandHint: 'Digite !ced help para obter uma lista de comandos.',
       noTokensSelected: 'Nenhum token selecionado. Selecione os tokens no mapa primeiro.',
       unknownScaleAction: 'Ação de escala desconhecida: "{action}".',
-      scaleActionHint: 'Ações válidas: predefinição, grupo, hp, ac, aplicar',
-      unknownPartyPreset: 'Predefinição de grupo desconhecido: "{preset}".',
+      scaleActionHint: 'Ações válidas: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Predefinição de grupo desconhecida: "{preset}".',
       partyPresetHint: 'Predefinições válidas: {presets}',
-      missingBossPreset: 'Nome predefinido do chefe ausente.',
+      missingBossPreset: 'Falta o nome da predefinição de chefe.',
       missingBossPresetHint: 'Predefinições válidas: {presets}',
       unknownBossPreset: 'Predefinição de chefe desconhecida: "{preset}".',
       unknownBossPresetHint: 'Predefinições válidas: {presets}',
-      unknownReinforceAction: 'Ação de reforço desconhecida: "{action}".',
-      reinforceActionHint: 'Ações válidas: duplicar, enumerar, mostrar',
+      unknownReinforceAction: 'Ação de reforços desconhecida: "{action}".',
+      reinforceActionHint: 'Ações válidas: duplicate, enumerate, show',
       noReinforcementsToReveal: 'Nenhum reforço recente para revelar.',
-      noReinforcementsToRevealHint: 'Use !ced para reforçar a duplicata primeiro.',
+      noReinforcementsToRevealHint: 'Use !ced reinforce duplicate primeiro.',
       unknownLayer: 'Camada desconhecida: "{layer}".',
-      layerHint: 'Camadas válidas: token, gm, mapa',
+      layerHint: 'Camadas válidas: token, gm, map',
       unknownPositionAction: 'Ação de posição desconhecida: "{action}".',
-      positionActionHint: 'Ações válidas: salvar, restaurar',
+      positionActionHint: 'Ações válidas: save, restore',
       unknownEncounterAction: 'Ação de encontro desconhecida: "{action}".',
-      encounterActionHint: 'Ações válidas: salvar, carregar, excluir, listar',
+      encounterActionHint: 'Ações válidas: save, load, delete, list',
       encounterNameRequired: 'Nome do encontro obrigatório.',
-      encounterNameRequiredHint: 'Exemplo: !ced encontro salvar goblin-emboscada',
+      encounterNameRequiredHint: 'Exemplo: !ced encounter save goblin-ambush',
       encounterNotFound: 'Encontro "{name}" não encontrado.',
-      encounterNotFoundHint: 'Use !ced meet list para ver os encontros salvos.',
+      encounterNotFoundHint: 'Use !ced encounter list para ver os encontros salvos.',
       unknownResetScope: 'Escopo de redefinição desconhecido: "{scope}".',
-      resetScopeHint: 'Escopos válidos: selecionado, página, todos',
+      resetScopeHint: 'Escopos válidos: selected, page, all',
       unknownReportAction: 'Ação de relatório desconhecida: "{action}".',
-      reportActionHint: 'Ações válidas: atualizar, selecionar, alterar, limpar',
+      reportActionHint: 'Ações válidas: refresh, selected, changed, clear',
       unknownJournalAction: 'Ação de diário desconhecida: "{action}".',
-      journalActionHint: 'Ações válidas: reconstruir',
-      unknownDeckView: 'Visualização de deck desconhecida: "{view}".',
-      deckViewHint: 'Visualizações válidas: todas, escala, posicionamento, administrador',
+      journalActionHint: 'Ações válidas: rebuild',
+      unknownDeckView: 'Visualização do Painel de comandos desconhecida: "{view}".',
+      deckViewHint: 'Visualizações válidas: all, scaling, positioning, admin',
       unknownConfigKey: 'Chave de configuração desconhecida: "{key}".',
-      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, clear-blood, idioma',
-      invalidHpBar: 'Barra de HP inválida: "{value}".',
+      configKeyHint: 'Configurações válidas: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Barra de PV inválida: "{value}".',
       invalidHpBarHint: 'Opções válidas: {options}',
-      invalidAcBar: 'Barra AC inválida: "{value}".',
+      invalidAcBar: 'Barra de CA inválida: "{value}".',
       invalidAcBarHint: 'Opções válidas: {options}',
       invalidLanguage: 'Idioma inválido: "{value}".',
       invalidLanguageHint: 'Compatível: {locales}',
-      invalidPartySize: 'O tamanho do grupo deve ser um número entre 1 e 30 (obteve "{value}").',
-      invalidHpPercent:
-        'A porcentagem de HP deve estar entre 1 e 1000 (obteve "{value}"). Exemplo: 150',
-      invalidAcModifier:
-        'O modificador AC deve estar entre -10 e +10 (obteve "{value}"). Exemplo: +2',
+      invalidPartySize: 'O tamanho do grupo deve ser um número entre 1 e 30 (recebido: "{value}").',
+      invalidHpPercent: 'A porcentagem de PV deve estar entre 1 e 1000 (recebido: "{value}").',
+      invalidAcModifier: 'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}").',
       damageScalingRemoved:
-        'A escala de dano foi removida na versão 1.0.2 porque nunca mudou nada no token. As predefinições agora dimensionam apenas HP e AC; ajuste você mesmo as jogadas de dano se quiser que uma criatura atinja com mais força.',
-      invalidDuplicateCount:
-        'A contagem de duplicatas deve estar entre 1 e 50 (obtido "{value}"). Exemplo: 3',
+        'A escala de dano foi removida na versão 1.0.2 porque nunca mudou nada no token. As predefinições agora ajustam apenas os PV e a CA; ajuste você mesmo as jogadas de dano se quiser que uma criatura bata mais forte.',
+      invalidDuplicateCount: 'O número de cópias deve estar entre 1 e 50 (recebido: "{value}").',
       invalidEncounterName:
         'Nome de encontro inválido: "{name}". Os nomes podem conter letras, dígitos, espaços, hífens e sublinhados (máximo de 64 caracteres).',
-      invalidEncounterNameHint: 'Exemplo: !ced encontro salvar goblin-emboscada',
+      invalidEncounterNameHint: 'Exemplo: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'A operação criaria tokens {requested}, excedendo o limite de {limit}. Selecione menos tokens ou use uma contagem menor.',
+        'A operação criaria {requested} tokens, excedendo o limite de {limit}. Selecione menos tokens ou use um número menor.',
       unexpectedError: 'Ocorreu um erro inesperado: {message}',
       unexpectedErrorHint: 'Verifique o console da API para obter detalhes.',
       unknownBloodAction: 'Ação de sangue desconhecida: "{action}".',
@@ -5417,136 +6111,147 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'O Mod Blood and Honor não está instalado.',
       invalidClearBlood: 'Configuração de sangue inválida: "{value}".',
       invalidClearBloodHint: 'Opções válidas: {options}',
+      directorConflict:
+        'Outro Mod também usa {legacy}, então o Combat Encounter Director não responde mais a ele. Altere suas macros para usar {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Selecione tokens e clique em Aplicar dimensionamento.',
-      journalsRebuilt: 'O Command Deck e o diário de status foram regenerados.',
-      deckUpdated: 'O Command Deck foi regenerado usando a visualização {view}.',
+      scalingPresetPending: 'Selecione tokens e clique em Aplicar escala à seleção.',
+      journalsRebuilt: 'O Painel de comandos e o diário de status foram regenerados.',
+      deckUpdated: 'O Painel de comandos foi regenerado com a visualização {view}.',
       reportCleared: 'Relatório apagado.',
-      scriptReadyHint:
-        'Abra o diário Combat Encounter Director - Command Deck para o painel de controle.',
+      scriptReadyHint: 'Abra o folheto {handout} para o painel de controle.',
       langSet: 'Idioma definido como {locale}.',
     },
     labels: {
-      preset: 'Predefinido',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
+      preset: 'Predefinição',
       nearestPreset: 'Predefinição mais próxima',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'Modificador AC',
+      hp: 'PV',
+      ac: 'CA',
+      acModifier: 'Modificador de CA',
       appliedTo: 'Aplicado a',
       copiesPerToken: 'Cópias por token',
       totalCreated: 'Total criado',
-      renamed: 'Renomeado',
+      renamed: 'Renomeados',
       layer: 'Camada',
-      moved: 'Movido',
-      hidden: 'Escondido',
-      revealed: 'Revelado',
-      saved: 'Salvo',
-      restored: 'Restaurado',
+      moved: 'Movidos',
+      hidden: 'Ocultos',
+      revealed: 'Revelados',
+      saved: 'Salvas',
+      restored: 'Restaurados',
       noSavedPosition: 'Nenhuma posição salva',
-      tokensCaptured: 'Tokens capturados',
+      tokensCaptured: 'Tokens registrados',
       loaded: 'Carregado',
       missingTokens: 'Tokens ausentes',
-      reset: 'Reiniciar',
-      notTracked: 'Não rastreado',
+      reset: 'Redefinidos',
+      notTracked: 'Não rastreados',
       tokensInReport: 'Tokens no relatório',
       selectedTokensInReport: 'Tokens selecionados no relatório',
       changedTokensInReport: 'Tokens alterados no relatório',
-      hpBar: 'Barra de HP',
-      acBar: 'Barra CA',
-      language: 'Linguagem',
+      hpBar: 'Barra de PV',
+      acBar: 'Barra de CA',
+      language: 'Idioma',
       noEncountersSaved: 'Nenhum encontro salvo ainda.',
       name: 'Nome',
       deleted: 'Excluído',
-      duplicateFailed: 'Não duplicado',
+      duplicateFailed: 'Não duplicados',
       duplicateFailedHint:
-        'Imagem que não está na biblioteca Roll20 – adicione à sua biblioteca ou defina a imagem do token manualmente.',
+        'A imagem não está na biblioteca do Roll20 – adicione-a à sua biblioteca ou defina a imagem do token manualmente.',
       bloodRemoved: 'Sangue removido',
       clearBlood: 'Remover sangue',
+      hpSetTo: 'Definidos como {hp}',
     },
     ui: {
-      applyScalingButton: 'Aplicar escala ao selecionado',
-      partyScaling: 'Dimensionamento de festa',
-      customScaling: 'Dimensionamento personalizado',
-      bossTools: 'Ferramentas Chefe',
+      menu: 'Menu',
+      settings: 'Configurações',
+      hideReady: 'Ocultar ao carregar',
+      on: 'Ligado',
+      off: 'Desligado',
+      showReadyMessageDesc:
+        'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+      languageSwitch: 'Clique em um código para mudar para esse idioma.',
+      applyScalingButton: 'Aplicar escala à seleção',
+      partyScaling: 'Escala de grupo',
+      customScaling: 'Escala personalizada',
+      bossTools: 'Ferramentas de chefe',
       bossPresetHint: 'Aplicar predefinição aos tokens selecionados',
       reinforcements: 'Reforços',
-      duplicateSelected: 'Duplicar selecionado:',
-      customDuplicate: 'Personalizado…',
-      autoNumber: 'Numeração automática selecionada',
-      layerVisibility: 'Camada e Visibilidade',
+      duplicateSelected: 'Duplicar a seleção:',
+      customDuplicate: 'Outro número…',
+      autoNumber: 'Numerar a seleção',
+      layerVisibility: 'Camada e visibilidade',
       moveToLayer: 'Mover para a camada:',
-      tokenLayer: 'Camada de token',
-      gmLayer: 'Camada GM',
+      tokenLayer: 'Camada de tokens',
+      gmLayer: 'Camada do Mestre',
       mapLayer: 'Camada do mapa',
-      hideSelected: 'Ocultar selecionado',
-      revealSelected: 'Revelar selecionado',
-      revealReinforcements: 'Revelar na camada de token',
-      positionSaving: 'Salvamento de posição',
+      hideSelected: 'Ocultar a seleção',
+      revealSelected: 'Revelar a seleção',
+      revealReinforcements: 'Revelar na camada de tokens',
+      positionSaving: 'Posições salvas',
       savePositions: 'Salvar posições',
       restorePositions: 'Restaurar posições',
-      encounterTemplates: 'Modelos de Encontro',
+      encounterTemplates: 'Modelos de encontro',
       saveEncounter: 'Salvar encontro…',
       loadEncounter: 'Carregar encontro…',
       deleteEncounter: 'Excluir encontro…',
       listEncounters: 'Listar encontros',
       resetRecovery: 'Redefinir e recuperar',
-      resetSelected: 'Redefinir selecionado',
+      resetSelected: 'Redefinir a seleção',
       resetPage: 'Redefinir página',
       resetAll: 'Redefinir tudo',
       reporting: 'Relatórios',
       refreshReport: 'Atualizar relatório',
-      selectedReport: 'Selecionado',
-      changedReport: 'Mudado',
-      clearReport: 'Claro',
+      selectedReport: 'Selecionados',
+      changedReport: 'Alterados',
+      clearReport: 'Apagar',
       help: 'Ajuda',
       rebuildJournals: 'Reconstruir diários',
-      commandDeck: 'Convés de comando',
-      deckViewAll: 'Todos',
-      deckViewScaling: 'Dimensionamento',
+      commandDeck: 'Painel de comandos',
+      deckViewAll: 'Tudo',
+      deckViewScaling: 'Escala',
       deckViewPositioning: 'Posicionamento',
-      deckViewAdmin: 'Administrador',
-      deckViewLabel: 'Visualizar:',
+      deckViewAdmin: 'Administração',
+      deckViewLabel: 'Visualização:',
       languageCode: 'Código',
       languageName: 'Idioma',
       languageNative: 'Nome nativo',
-      partySizeLabel: 'Tamanho da festa:',
-      hpPercentLabel: '% de HP:',
-      acModLabel: 'Modificador AC:',
+      partySizeLabel: 'Tamanho do grupo:',
+      hpPercentLabel: 'PV %:',
+      acModLabel: 'Modificador de CA:',
       load: 'Carregar',
       delete: 'Excluir',
       quickActions: 'Ações rápidas',
       config: 'Configuração',
-      quickActionsDesc:
-        'Acesso rápido às predefinições de escala de grupo e tipos de chefes mais usados.',
+      quickActionsDesc: 'Acesso rápido às predefinições de grupo e aos tipos de chefe mais usados.',
       partyScalingDesc:
-        'Aplica o dimensionamento imediatamente aos tokens selecionados. Sem seleção, prepara os valores para Aplicar escala.',
+        'Aplica a escala imediatamente aos tokens selecionados. Sem seleção, deixa os valores prontos para Aplicar escala à seleção.',
       customScalingDesc:
-        'Aplica-se imediatamente aos tokens selecionados. Prepare valores individuais primeiro e, em seguida, use Aplicar escalabilidade quando nenhum token for selecionado.',
+        'Aplica-se imediatamente aos tokens selecionados. Se não houver nenhum, os valores ficam prontos; depois use Aplicar escala à seleção.',
       bossToolsDesc:
-        'Aplique predefinições de funções a tokens selecionados – Minion reduz estatísticas, Boss e Legendary as aumentam.',
+        'Aplique predefinições de função aos tokens selecionados – Lacaio reduz as estatísticas, Chefe e Lendário as aumentam.',
       reinforcementsDesc:
-        'Duplique os tokens selecionados no mapa e numere automaticamente os nomes dos tokens repetidos.',
+        'Duplique os tokens selecionados no mapa e numere automaticamente os nomes repetidos.',
       layerVisibilityDesc:
         'Mova os tokens selecionados entre as camadas ou alterne sua visibilidade para os jogadores.',
       positionSavingDesc:
-        'Capturar posições de token na página atual e restaurá-las a qualquer momento.',
+        'Registre as posições dos tokens na página atual e restaure-as a qualquer momento.',
       encounterTemplatesDesc:
         'Salve o estado atual da página como um modelo nomeado e restaure-o em sessões futuras.',
       resetRecoveryDesc:
         'Restaure os tokens rastreados às suas estatísticas originais e remova seus registros de rastreamento.',
       reportingDesc:
         'Atualize o diário de status com um resumo dos tokens rastreados e das alterações aplicadas.',
-      configDesc: 'Defina quais barras de token rastreiam HP e AC e escolha o idioma da interface.',
+      configDesc:
+        'Defina quais barras de token mostram os PV e a CA e escolha o idioma da interface.',
       helpDesc:
-        'Veja a referência completa do comando ou reconstrua o Command Deck e os diários de status.',
-      setHpBar1: 'Definir barra de HP 1',
-      setHpBar2: 'Definir barra HP 2',
-      setAcBar2: 'Definir barra AC 2',
+        'Veja a referência completa de comandos ou reconstrua o Painel de comandos e o diário de status.',
+      setHpBar1: 'Definir barra de PV 1',
+      setHpBar2: 'Definir barra de PV 2',
+      setAcBar2: 'Definir barra de CA 2',
       disableAc: 'Desativar CA',
       presetReference: 'Referência de predefinições',
       presetReferenceDesc:
-        'O que cada predefinição muda. Os exemplos são para um monstro com {hp} HP e AC {ac}. O HP é arredondado para o número inteiro mais próximo, e um monstro ferido mantém a mesma parcela de seu HP.',
+        'O que cada predefinição muda. Os exemplos são para um monstro com {hp} PV e CA {ac}. Os PV são arredondados para o número inteiro mais próximo, e um monstro ferido mantém a mesma parcela de seus PV.',
       partyPresets: 'Predefinições de grupo',
       bossPresets: 'Predefinições de chefe',
       presetPlayers: 'Jogadores',
@@ -5560,256 +6265,323 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Após redefinir uma página, redefinir tudo ou carregar um encontro: oferecer a remoção do sangue do Blood and Honor, removê-lo sempre ou deixá-lo.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} está pronto.',
+      welcome:
+        'Obrigado por instalar o Combat Encounter Director. Abra o folheto Painel de comandos para todos os controles, ou digite {command} para o menu rápido.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
     report: {
       summary: 'Resumo',
       generated: 'Gerado',
       tokensOnPage: 'Tokens na página',
       trackedTokens: 'Tokens rastreados',
-      changed: 'Mudado',
-      hiddenGm: 'Oculto (camada GM)',
+      changed: 'Alterados',
+      hiddenGm: 'Ocultos (camada do Mestre)',
       bossesLegendary: 'Chefes / Lendários',
       minions: 'Lacaios',
       noTrackedTokens: 'Nenhum token rastreado.',
-      tokenCol: 'Símbolo',
+      tokenCol: 'Token',
       layerCol: 'Camada',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Predefinido',
+      hpCol: 'PV',
+      acCol: 'CA',
+      presetCol: 'Predefinição',
+      deleted: '[excluído]',
+      placeholder: 'Execute {command} para preencher este relatório.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Dupla',
+      small: 'Grupo pequeno',
+      standard: 'Grupo padrão',
+      large: 'Grupo grande',
+      convention: 'Mesa de evento',
+      massive: 'Mesa enorme',
+      minion: 'Lacaio',
+      elite: 'Elite',
+      boss: 'Chefe',
+      legendary: 'Lendário',
+    },
+    chat: {
+      error: 'Erro:',
+      example: 'Exemplo: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escalar por predefinição',
+      scaleByPartySize: 'Escalar pelo tamanho do grupo',
+      setHp: 'Definir % de PV',
+      setAcModifier: 'Definir modificador de CA',
+      applyPendingScaling: 'Aplicar a escala pendente',
+      bossPreset: 'Predefinição de chefe',
+      eliteMinion: 'Elite / Lacaio',
+      legendary: 'Lendário',
+      duplicateTokens: 'Duplicar tokens',
+      autonumberTokens: 'Numerar tokens',
+      moveToGmLayer: 'Mover para a camada do Mestre',
+      moveToTokenLayer: 'Mover para a camada de tokens',
+      hideSelected: 'Ocultar a seleção',
+      revealSelected: 'Revelar a seleção',
+      revealById: 'Revelar por ID (também de outros Mods)',
+      savePositions: 'Salvar posições',
+      restorePositions: 'Restaurar posições',
+      saveEncounter: 'Salvar encontro',
+      loadEncounter: 'Carregar encontro',
+      listEncounters: 'Listar encontros',
+      resetSelected: 'Redefinir a seleção',
+      resetPage: 'Redefinir página',
+      resetAll: 'Redefinir tudo',
+      clearBlood: 'Remover sangue (Blood and Honor)',
+      clearBloodSetting: 'Opção de remover sangue',
+      reportRefresh: 'Atualizar relatório',
+      reportChanged: 'Relatório dos tokens alterados',
+      config: 'Configurações',
+      setLanguage: 'Definir idioma',
+      readyMessageAtLoad: 'Mensagem de pronto ao carregar',
+      rebuildJournals: 'Reconstruir diários',
     },
   };
 
   const TRANSLATION$4 = {
     titles: {
-      scriptReady: 'Сценарий готов',
-      scalingApplied: 'Применено масштабирование',
-      scalingPresetReady: 'Предустановка масштабирования готова',
-      hpUpdated: 'Обновление масштабирования HP',
-      acUpdated: 'Обновлено масштабирование переменного тока',
-      bossPreset: 'Предустановка босса: {preset}',
-      partySize: 'Размер вечеринки: {size}',
-      reinforcementsCreated: 'Подкрепления созданы',
-      tokensNumbered: 'Жетоны пронумерованы',
+      scalingApplied: 'Масштабирование применено',
+      scalingPresetReady: 'Пресет масштабирования готов',
+      hpUpdated: 'Масштабирование хитов обновлено',
+      acUpdated: 'Масштабирование КБ обновлено',
+      bossPreset: 'Пресет босса: {preset}',
+      partySize: 'Размер группы: {size}',
+      reinforcementsCreated: 'Подкрепление создано',
+      tokensNumbered: 'Токены пронумерованы',
       layerChanged: 'Слой изменен',
       tokensHidden: 'Токены скрыты',
       tokensRevealed: 'Токены раскрыты',
       positionsSaved: 'Позиции сохранены',
       positionsRestored: 'Позиции восстановлены',
-      encounterSaved: 'Встреча сохранена',
-      encounterLoaded: 'Встреча загружена',
-      encounterDeleted: 'Встреча удалена',
-      savedEncounters: 'Сохраненные встречи',
-      tokensReset: 'Сброс токенов',
-      pageReset: 'Сброс страницы',
-      allReset: 'Сброс всех токенов',
+      encounterSaved: 'Столкновение сохранено',
+      encounterLoaded: 'Столкновение загружено',
+      encounterDeleted: 'Столкновение удалено',
+      savedEncounters: 'Сохраненные столкновения',
+      tokensReset: 'Токены сброшены',
+      pageReset: 'Страница сброшена',
+      allReset: 'Все токены сброшены',
       reportUpdated: 'Отчет обновлен',
       reportCleared: 'Отчет очищен',
-      journalsRebuilt: 'Журналы восстановлены',
-      deckUpdated: 'Обновлена ​​командная колода',
+      journalsRebuilt: 'Журналы пересозданы',
+      deckUpdated: 'Панель команд обновлена',
       configUpdated: 'Конфигурация обновлена',
       currentConfig: 'Текущая конфигурация',
-      help: '{name} — Помощь',
+      help: '{name} — Справка',
       bloodCleared: 'Кровь убрана',
     },
     errors: {
+      invalidOnOff: '«{value}» — это не on и не off.',
+      invalidOnOffHint: 'Используйте on или off, например {command}.',
       unknownCommand: 'Неизвестная команда: «{sub}».',
       unknownCommandHint: 'Введите !ced help для получения списка команд.',
-      noTokensSelected: 'Токены не выбраны. Сначала выберите жетоны на карте.',
-      unknownScaleAction: 'Неизвестное масштабное действие: «{action}».',
-      scaleActionHint: 'Допустимые действия: предустановка, группа, здоровье, ток, применить.',
-      unknownPartyPreset: 'Неизвестная предустановка участника: «{preset}».',
-      partyPresetHint: 'Допустимые настройки: {presets}.',
-      missingBossPreset: 'Отсутствует имя предустановки босса.',
-      missingBossPresetHint: 'Допустимые настройки: {presets}.',
-      unknownBossPreset: 'Предустановка неизвестного босса: «{preset}».',
-      unknownBossPresetHint: 'Допустимые настройки: {presets}.',
-      unknownReinforceAction: 'Неизвестное подкрепление: «{action}».',
-      reinforceActionHint: 'Допустимые действия: дублировать, перечислять, показывать.',
-      noReinforcementsToReveal: 'Никаких недавних подкреплений, о которых можно было бы узнать.',
-      noReinforcementsToRevealHint: 'Используйте !ced сначала для усиления дубликата.',
+      noTokensSelected: 'Токены не выбраны. Сначала выберите токены на карте.',
+      unknownScaleAction: 'Неизвестное действие масштабирования: «{action}».',
+      scaleActionHint: 'Допустимые действия: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Неизвестный пресет группы: «{preset}».',
+      partyPresetHint: 'Допустимые пресеты: {presets}',
+      missingBossPreset: 'Не указано имя пресета босса.',
+      missingBossPresetHint: 'Допустимые пресеты: {presets}',
+      unknownBossPreset: 'Неизвестный пресет босса: «{preset}».',
+      unknownBossPresetHint: 'Допустимые пресеты: {presets}',
+      unknownReinforceAction: 'Неизвестное действие с подкреплением: «{action}».',
+      reinforceActionHint: 'Допустимые действия: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Нет недавно созданного подкрепления, которое можно раскрыть.',
+      noReinforcementsToRevealHint: 'Сначала используйте !ced reinforce duplicate.',
       unknownLayer: 'Неизвестный слой: «{layer}».',
-      layerHint: 'Допустимые слои: жетон, гм, карта.',
-      unknownPositionAction: 'Неизвестное действие по позиции: «{action}».',
-      positionActionHint: 'Допустимые действия: сохранить, восстановить',
-      unknownEncounterAction: 'Неизвестное действие при столкновении: «{action}».',
-      encounterActionHint: 'Допустимые действия: сохранить, загрузить, удалить, составить список.',
-      encounterNameRequired: 'Требуется имя встречи.',
-      encounterNameRequiredHint: 'Пример: !ced встреча сохранить засаду гоблинов',
-      encounterNotFound: 'Встреча «{name}» не найдена.',
+      layerHint: 'Допустимые слои: token, gm, map',
+      unknownPositionAction: 'Неизвестное действие с позициями: «{action}».',
+      positionActionHint: 'Допустимые действия: save, restore',
+      unknownEncounterAction: 'Неизвестное действие со столкновением: «{action}».',
+      encounterActionHint: 'Допустимые действия: save, load, delete, list',
+      encounterNameRequired: 'Требуется название столкновения.',
+      encounterNameRequiredHint: 'Пример: !ced encounter save goblin-ambush',
+      encounterNotFound: 'Столкновение «{name}» не найдено.',
       encounterNotFoundHint:
-        'Используйте список встреч !ced, чтобы просмотреть сохраненные встречи.',
+        'Используйте !ced encounter list, чтобы просмотреть сохраненные столкновения.',
       unknownResetScope: 'Неизвестная область сброса: «{scope}».',
-      resetScopeHint: 'Допустимые области: выбрано, страница, все.',
-      unknownReportAction: 'Неизвестное действие по отчету: «{action}».',
-      reportActionHint: 'Допустимые действия: обновить, выбрать, изменить, очистить.',
-      unknownJournalAction: 'Неизвестное действие журнала: «{action}».',
-      journalActionHint: 'Допустимые действия: перестроить',
-      unknownDeckView: 'Неизвестный вид колоды: «{view}».',
-      deckViewHint: 'Допустимые виды: все, масштабирование, позиционирование, администрирование.',
+      resetScopeHint: 'Допустимые области: selected, page, all',
+      unknownReportAction: 'Неизвестное действие с отчетом: «{action}».',
+      reportActionHint: 'Допустимые действия: refresh, selected, changed, clear',
+      unknownJournalAction: 'Неизвестное действие с журналом: «{action}».',
+      journalActionHint: 'Допустимые действия: rebuild',
+      unknownDeckView: 'Неизвестный вид панели команд: «{view}».',
+      deckViewHint: 'Допустимые виды: all, scaling, positioning, admin',
       unknownConfigKey: 'Неизвестный ключ конфигурации: «{key}».',
-      configKeyHint: 'Действительные ключи: hp-bar, ac-bar, clear-blood, язык.',
-      invalidHpBar: 'Неверная полоска HP: «{value}».',
+      configKeyHint: 'Допустимые настройки: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Неверная полоса хитов: «{value}».',
       invalidHpBarHint: 'Допустимые параметры: {options}.',
-      invalidAcBar: 'Неверная полоса переменного тока: «{value}».',
+      invalidAcBar: 'Неверная полоса КБ: «{value}».',
       invalidAcBarHint: 'Допустимые параметры: {options}.',
       invalidLanguage: 'Неверный язык: «{value}».',
       invalidLanguageHint: 'Поддерживается: {locales}',
-      invalidPartySize: 'Размер группы должен быть числом от 1 до 30 (получено "{value}").',
-      invalidHpPercent: 'Процент HP должен быть между 1 и 1000 (получено "{value}"). Пример: 150',
-      invalidAcModifier:
-        'Модификатор AC должен быть между -10 и +10 (получено «{value}»). Пример: +2',
+      invalidPartySize: 'Размер группы должен быть числом от 1 до 30 (получено «{value}»).',
+      invalidHpPercent: 'Процент хитов должен быть от 1 до 1000 (получено «{value}»).',
+      invalidAcModifier: 'Модификатор КБ должен быть от -10 до +10 (получено «{value}»).',
       damageScalingRemoved:
-        'Масштабирование урона было удалено в версии 1.0.2, поскольку оно никогда ничего не меняло в токене. Пресеты теперь масштабируют только HP и AC; отрегулируйте броски урона самостоятельно, если хотите, чтобы существо било сильнее.',
-      invalidDuplicateCount:
-        'Число дубликатов должно быть от 1 до 50 (получено "{value}"). Пример: 3',
+        'Масштабирование урона было удалено в версии 1.0.2, поскольку оно никогда ничего не меняло в токене. Пресеты теперь масштабируют только хиты и КБ; если хотите, чтобы существо било сильнее, измените броски урона сами.',
+      invalidDuplicateCount: 'Число копий должно быть от 1 до 50 (получено «{value}»).',
       invalidEncounterName:
-        'Недопустимое имя встречи: «{name}». Имена могут содержать буквы, цифры, пробелы, дефисы и подчеркивания (максимум 64 символа).',
-      invalidEncounterNameHint: 'Пример: !ced встреча сохранить засаду гоблинов',
+        'Недопустимое название столкновения: «{name}». Названия могут содержать буквы, цифры, пробелы, дефисы и подчеркивания (максимум 64 символа).',
+      invalidEncounterNameHint: 'Пример: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'В результате операции будет создано {requested} токенов, что превысит ограничение в {limit}. Выберите меньше жетонов или используйте меньшее количество.',
-      unexpectedError: 'Произошла непредвиденная ошибка: {message}.',
-      unexpectedErrorHint: 'Подробности проверьте в консоли API.',
-      unknownBloodAction: 'Неизвестное действие с кровью: "{action}".',
+        'Будет создано токенов: {requested}, что превышает ограничение в {limit}. Выберите меньше токенов или укажите меньшее число.',
+      unexpectedError: 'Произошла непредвиденная ошибка: {message}',
+      unexpectedErrorHint: 'Подробности смотрите в консоли API.',
+      unknownBloodAction: 'Неизвестное действие с кровью: «{action}».',
       bloodActionHint: 'Допустимые действия: clear page, clear all',
       bloodNotInstalled: 'Мод Blood and Honor не установлен.',
-      invalidClearBlood: 'Недопустимая настройка крови: "{value}".',
+      invalidClearBlood: 'Недопустимая настройка крови: «{value}».',
       invalidClearBloodHint: 'Допустимые параметры: {options}.',
+      directorConflict:
+        'Другой Mod тоже использует {legacy}, поэтому Combat Encounter Director больше на него не отвечает. Измените макросы на {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Выберите токены и нажмите «Применить масштабирование».',
-      journalsRebuilt: 'Командная колода и журнал состояния были восстановлены.',
-      deckUpdated: 'Командная колода была воссоздана с использованием представления {view}.',
-      reportCleared: 'Отчет удален.',
-      scriptReadyHint:
-        'Откройте журнал боевых столкновений — командная колода для панели управления.',
+      scalingPresetPending: 'Выберите токены и нажмите «Применить масштабирование к выбранному».',
+      journalsRebuilt: 'Панель команд и журнал состояния пересозданы.',
+      deckUpdated: 'Панель команд пересоздана с видом {view}.',
+      reportCleared: 'Отчет очищен.',
+      scriptReadyHint: 'Панель управления находится в раздаточном материале {handout}.',
       langSet: 'Язык установлен на {locale}.',
     },
     labels: {
-      preset: 'Предустановка',
-      nearestPreset: 'Ближайшая предустановка',
-      hp: 'HP',
-      ac: 'переменного тока',
-      acModifier: 'модификатор переменного тока',
-      appliedTo: 'Применяется к',
+      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
+      preset: 'Пресет',
+      nearestPreset: 'Ближайший пресет',
+      hp: 'Хиты',
+      ac: 'КБ',
+      acModifier: 'Модификатор КБ',
+      appliedTo: 'Применено к токенам',
       copiesPerToken: 'Копий на токен',
       totalCreated: 'Всего создано',
-      renamed: 'Переименован',
+      renamed: 'Переименовано',
       layer: 'Слой',
-      moved: 'Взолнованный',
-      hidden: 'Скрытый',
-      revealed: 'Раскрытый',
+      moved: 'Перемещено',
+      hidden: 'Скрыто',
+      revealed: 'Раскрыто',
       saved: 'Сохранено',
-      restored: 'Восстановлен',
+      restored: 'Восстановлено',
       noSavedPosition: 'Нет сохраненной позиции',
-      tokensCaptured: 'Токены захвачены',
+      tokensCaptured: 'Сохранено токенов',
       loaded: 'Загружено',
       missingTokens: 'Отсутствующие токены',
-      reset: 'Перезагрузить',
+      reset: 'Сброшено',
       notTracked: 'Не отслеживается',
       tokensInReport: 'Токены в отчете',
       selectedTokensInReport: 'Выбранные токены в отчете',
-      changedTokensInReport: 'Изменены токены в отчете',
-      hpBar: 'полоска HP',
-      acBar: 'Бар переменного тока',
+      changedTokensInReport: 'Измененные токены в отчете',
+      hpBar: 'Полоса хитов',
+      acBar: 'Полоса КБ',
       language: 'Язык',
-      noEncountersSaved: 'Пока не сохранено ни одной встречи.',
-      name: 'Имя',
+      noEncountersSaved: 'Пока не сохранено ни одного столкновения.',
+      name: 'Название',
       deleted: 'Удалено',
-      duplicateFailed: 'Не дублируется',
+      duplicateFailed: 'Не скопировано',
       duplicateFailedHint:
-        'Изображение отсутствует в библиотеке Roll20 — добавьте в свою библиотеку или установите изображение токена вручную.',
+        'Изображения нет в библиотеке Roll20 — добавьте его в свою библиотеку или задайте изображение токена вручную.',
       bloodRemoved: 'Кровь убрана',
       clearBlood: 'Убрать кровь',
+      hpSetTo: 'Установлены на {hp}',
     },
     ui: {
+      menu: 'Меню',
+      settings: 'Настройки',
+      hideReady: 'Скрыть при загрузке',
+      on: 'Вкл.',
+      off: 'Выкл.',
+      showReadyMessageDesc:
+        'При каждом запуске песочницы API шепчет мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
+      languageSwitch: 'Нажмите на код, чтобы переключиться на этот язык.',
       applyScalingButton: 'Применить масштабирование к выбранному',
-      partyScaling: 'Масштабирование партии',
-      customScaling: 'Пользовательское масштабирование',
-      bossTools: 'Инструменты босса',
-      bossPresetHint: 'Применить предустановку к выбранным токенам',
-      reinforcements: 'Подкрепления',
-      duplicateSelected: 'Выбран дубликат:',
-      customDuplicate: 'Обычай…',
-      autoNumber: 'Автонумерация выбрана',
+      partyScaling: 'Масштабирование под группу',
+      customScaling: 'Свое масштабирование',
+      bossTools: 'Инструменты боссов',
+      bossPresetHint: 'Применить пресет к выбранным токенам',
+      reinforcements: 'Подкрепление',
+      duplicateSelected: 'Копировать выбранное:',
+      customDuplicate: 'Другое число…',
+      autoNumber: 'Пронумеровать выбранное',
       layerVisibility: 'Слой и видимость',
-      moveToLayer: 'Перейти на слой:',
+      moveToLayer: 'Переместить на слой:',
       tokenLayer: 'Слой токенов',
-      gmLayer: 'Слой ГМ',
+      gmLayer: 'Слой мастера',
       mapLayer: 'Слой карты',
       hideSelected: 'Скрыть выбранное',
-      revealSelected: 'Показать выбранное',
-      revealReinforcements: 'Раскрыть на уровне токена',
-      positionSaving: 'Сохранение позиции',
+      revealSelected: 'Раскрыть выбранное',
+      revealReinforcements: 'Раскрыть на слое токенов',
+      positionSaving: 'Сохранение позиций',
       savePositions: 'Сохранить позиции',
       restorePositions: 'Восстановить позиции',
-      encounterTemplates: 'Шаблоны встреч',
-      saveEncounter: 'Сохранить встречу…',
-      loadEncounter: 'Загрузить встречу…',
-      deleteEncounter: 'Удалить встречу…',
-      listEncounters: 'Список встреч',
+      encounterTemplates: 'Шаблоны столкновений',
+      saveEncounter: 'Сохранить столкновение…',
+      loadEncounter: 'Загрузить столкновение…',
+      deleteEncounter: 'Удалить столкновение…',
+      listEncounters: 'Список столкновений',
       resetRecovery: 'Сброс и восстановление',
       resetSelected: 'Сбросить выбранное',
       resetPage: 'Сбросить страницу',
-      resetAll: 'Сбросить все',
-      reporting: 'Отчетность',
+      resetAll: 'Сбросить всё',
+      reporting: 'Отчет',
       refreshReport: 'Обновить отчет',
-      selectedReport: 'Выбрано',
-      changedReport: 'Измененный',
-      clearReport: 'Прозрачный',
-      help: 'Помощь',
-      rebuildJournals: 'Восстановить журналы',
-      commandDeck: 'Командная колода',
-      deckViewAll: 'Все',
-      deckViewScaling: 'Масштабирование',
-      deckViewPositioning: 'Позиционирование',
-      deckViewAdmin: 'Админ',
+      selectedReport: 'Выбранные',
+      changedReport: 'Измененные',
+      clearReport: 'Очистить',
+      help: 'Справка',
+      rebuildJournals: 'Пересоздать журналы',
+      commandDeck: 'Панель команд',
+      deckViewAll: 'Всё',
+      deckViewScaling: 'Масштаб',
+      deckViewPositioning: 'Позиции',
+      deckViewAdmin: 'Управление',
       deckViewLabel: 'Вид:',
       languageCode: 'Код',
       languageName: 'Язык',
       languageNative: 'Самоназвание',
-      partySizeLabel: 'Размер вечеринки:',
-      hpPercentLabel: 'ХП %:',
-      acModLabel: 'Модификатор переменного тока:',
-      load: 'Нагрузка',
+      partySizeLabel: 'Размер группы:',
+      hpPercentLabel: 'Хиты %:',
+      acModLabel: 'Модификатор КБ:',
+      load: 'Загрузить',
       delete: 'Удалить',
       quickActions: 'Быстрые действия',
       config: 'Конфигурация',
-      quickActionsDesc:
-        'Быстрый доступ к наиболее часто используемым настройкам масштабирования отряда и типам боссов.',
+      quickActionsDesc: 'Быстрый доступ к самым используемым пресетам группы и типам боссов.',
       partyScalingDesc:
-        'Немедленно применяет масштабирование к выбранным токенам. Если выбор не выбран, устанавливаются значения для параметра «Применить масштабирование».',
+        'Сразу применяет масштабирование к выбранным токенам. Если ничего не выбрано, сохраняет значения для «Применить масштабирование к выбранному».',
       customScalingDesc:
-        'Применяется немедленно к выбранным токенам. Сначала подготовьте отдельные значения, а затем используйте «Применить масштабирование», если токены не выбраны.',
+        'Сразу применяется к выбранным токенам. Если токены не выбраны, значения сохраняются; затем нажмите «Применить масштабирование к выбранному».',
       bossToolsDesc:
-        'Примените настройки ролей к выбранным жетонам — Миньон снижает характеристики, Босс и Легендарный повышают их.',
+        'Примените пресеты ролей к выбранным токенам — Приспешник снижает характеристики, Босс и Легендарный повышают их.',
       reinforcementsDesc:
-        'Дублируйте выбранные токены на карте и автоматически нумеруйте повторяющиеся имена токенов.',
+        'Копируйте выбранные токены на карте и автоматически нумеруйте повторяющиеся имена.',
       layerVisibilityDesc:
-        'Перемещайте выбранные жетоны между слоями или переключайте их видимость для игроков.',
+        'Перемещайте выбранные токены между слоями или переключайте их видимость для игроков.',
       positionSavingDesc:
-        'Снимите позиции токенов на текущей странице и восстановите их в любое время.',
+        'Сохраните позиции токенов на текущей странице и восстанавливайте их в любое время.',
       encounterTemplatesDesc:
-        'Сохраните текущее состояние страницы как именованный шаблон и восстановите его в будущих сеансах.',
+        'Сохраните текущее состояние страницы как именованный шаблон и восстановите его на будущих сессиях.',
       resetRecoveryDesc:
-        'Восстановите исходную статистику отслеживаемых токенов и удалите их записи отслеживания.',
+        'Верните отслеживаемым токенам исходные характеристики и удалите записи об их отслеживании.',
       reportingDesc:
-        'Обновите журнал состояния со сводкой отслеживаемых токенов и примененных изменений.',
-      configDesc:
-        'Установите, какие панели токенов отслеживают HP и AC, и выберите язык интерфейса.',
+        'Обновите журнал состояния сводкой отслеживаемых токенов и примененных изменений.',
+      configDesc: 'Выберите, какие полосы токенов показывают хиты и КБ, и язык интерфейса.',
       helpDesc:
-        'Просмотрите полный справочник команд или перестройте панель команд и журналы состояний.',
-      setHpBar1: 'Установить полоску HP 1',
-      setHpBar2: 'Установить планку HP 2',
-      setAcBar2: 'Установите переменную панель 2',
-      disableAc: 'Отключить переменный ток',
+        'Просмотрите полный справочник команд или пересоздайте панель команд и журнал состояния.',
+      setHpBar1: 'Полоса хитов: 1',
+      setHpBar2: 'Полоса хитов: 2',
+      setAcBar2: 'Полоса КБ: 2',
+      disableAc: 'Отключить КБ',
       presetReference: 'Справка по пресетам',
       presetReferenceDesc:
-        'Что меняет каждый пресет. Примеры приведены для монстра с {hp} HP и AC {ac}. HP округляется до ближайшего целого числа, и раненый монстр сохраняет ту же долю своего HP.',
+        'Что меняет каждый пресет. Примеры приведены для монстра с {hp} хитами и КБ {ac}. Хиты округляются до ближайшего целого числа, и раненый монстр сохраняет ту же долю своих хитов.',
       partyPresets: 'Пресеты для группы',
       bossPresets: 'Пресеты боссов',
       presetPlayers: 'Игроки',
       presetChanges: 'Изменения',
       presetExample: 'Пример',
-      presetHpSet: 'устанавливается на {hp}',
+      presetHpSet: 'равны {hp}',
       clearBloodCount: 'Убрать кровь ({count})',
       clearBlood_ask: 'Спрашивать',
       clearBlood_always: 'Всегда',
@@ -5817,30 +6589,88 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'После сброса страницы, полного сброса или загрузки столкновения: предложить убрать кровь Blood and Honor, всегда убирать её или оставить.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} готов.',
+      welcome:
+        'Спасибо за установку Combat Encounter Director. Откройте раздаточный материал «Панель команд», чтобы увидеть все кнопки, или введите {command} для быстрого меню.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
     report: {
-      summary: 'Краткое содержание',
-      generated: 'Сгенерировано',
+      summary: 'Сводка',
+      generated: 'Создано',
       tokensOnPage: 'Токены на странице',
       trackedTokens: 'Отслеживаемые токены',
-      changed: 'Измененный',
-      hiddenGm: 'Скрытый (слой GM)',
-      bossesLegendary: 'Боссы / Легендарный',
-      minions: 'Миньоны',
+      changed: 'Измененные',
+      hiddenGm: 'Скрытые (слой мастера)',
+      bossesLegendary: 'Боссы / Легендарные',
+      minions: 'Приспешники',
       noTrackedTokens: 'Нет отслеживаемых токенов.',
       tokenCol: 'Токен',
       layerCol: 'Слой',
-      hpCol: 'HP',
-      acCol: 'переменного тока',
-      presetCol: 'Предустановка',
+      hpCol: 'Хиты',
+      acCol: 'КБ',
+      presetCol: 'Пресет',
+      deleted: '[удалено]',
+      placeholder: 'Выполните {command}, чтобы заполнить этот отчет.',
+      statusHandout: 'Состояние',
+    },
+    presets: {
+      solo: 'Соло',
+      duo: 'Дуэт',
+      small: 'Малая группа',
+      standard: 'Обычная группа',
+      large: 'Большая группа',
+      convention: 'Стол на конвенте',
+      massive: 'Огромный стол',
+      minion: 'Приспешник',
+      elite: 'Элита',
+      boss: 'Босс',
+      legendary: 'Легендарный',
+    },
+    chat: {
+      error: 'Ошибка:',
+      example: 'Пример: {command}',
+    },
+    help: {
+      scaleByPreset: 'Масштабировать по пресету',
+      scaleByPartySize: 'Масштабировать по размеру группы',
+      setHp: 'Задать хиты в %',
+      setAcModifier: 'Задать модификатор КБ',
+      applyPendingScaling: 'Применить отложенное масштабирование',
+      bossPreset: 'Пресет босса',
+      eliteMinion: 'Элита / Приспешник',
+      legendary: 'Легендарный',
+      duplicateTokens: 'Дублировать токены',
+      autonumberTokens: 'Пронумеровать токены',
+      moveToGmLayer: 'Переместить на слой мастера',
+      moveToTokenLayer: 'Переместить на слой токенов',
+      hideSelected: 'Скрыть выбранное',
+      revealSelected: 'Раскрыть выбранное',
+      revealById: 'Раскрыть по ID (и из других Mod)',
+      savePositions: 'Сохранить позиции',
+      restorePositions: 'Восстановить позиции',
+      saveEncounter: 'Сохранить столкновение',
+      loadEncounter: 'Загрузить столкновение',
+      listEncounters: 'Список столкновений',
+      resetSelected: 'Сбросить выбранное',
+      resetPage: 'Сбросить страницу',
+      resetAll: 'Сбросить всё',
+      clearBlood: 'Убрать кровь (Blood and Honor)',
+      clearBloodSetting: 'Настройка уборки крови',
+      reportRefresh: 'Обновить отчет',
+      reportChanged: 'Отчет об измененных токенах',
+      config: 'Настройки',
+      setLanguage: 'Задать язык',
+      readyMessageAtLoad: 'Сообщение о готовности при загрузке',
+      rebuildJournals: 'Пересоздать журналы',
     },
   };
 
   const TRANSLATION$3 = {
     titles: {
-      scriptReady: 'Guión listo',
-      scalingApplied: 'Escala aplicada',
-      scalingPresetReady: 'Escala preestablecida lista',
-      hpUpdated: 'Escalado de HP actualizado',
+      scalingApplied: 'Escalado aplicado',
+      scalingPresetReady: 'Preajuste de escalado listo',
+      hpUpdated: 'Escalado de PG actualizado',
       acUpdated: 'Escalado de CA actualizado',
       bossPreset: 'Preajuste de jefe: {preset}',
       partySize: 'Tamaño del grupo: {size}',
@@ -5855,169 +6685,183 @@ const CombatEncounterDirectorMod = (() => {
       encounterLoaded: 'Encuentro cargado',
       encounterDeleted: 'Encuentro eliminado',
       savedEncounters: 'Encuentros guardados',
-      tokensReset: 'Restablecer tokens',
-      pageReset: 'Restablecer página',
-      allReset: 'Restablecer todos los tokens',
+      tokensReset: 'Fichas restablecidas',
+      pageReset: 'Página restablecida',
+      allReset: 'Todas las fichas restablecidas',
       reportUpdated: 'Informe actualizado',
       reportCleared: 'Informe borrado',
-      journalsRebuilt: 'Revistas reconstruidas',
-      deckUpdated: 'Plataforma de mando actualizada',
+      journalsRebuilt: 'Diarios reconstruidos',
+      deckUpdated: 'Panel de comandos actualizado',
       configUpdated: 'Configuración actualizada',
       currentConfig: 'Configuración actual',
       help: '{name} — Ayuda',
       bloodCleared: 'Sangre eliminada',
     },
     errors: {
+      invalidOnOff: '«{value}» no es on ni off.',
+      invalidOnOffHint: 'Usa on u off, por ejemplo {command}.',
       unknownCommand: 'Comando desconocido: "{sub}".',
-      unknownCommandHint: 'Escriba !ced help para obtener una lista de comandos.',
-      noTokensSelected: 'No hay tokens seleccionados. Primero selecciona fichas en el mapa.',
-      unknownScaleAction: 'Acción de escala desconocida: "{action}".',
-      scaleActionHint: 'Acciones válidas: preestablecer, fiesta, hp, ac, aplicar',
+      unknownCommandHint: 'Escribe !ced help para obtener una lista de comandos.',
+      noTokensSelected: 'No hay fichas seleccionadas. Primero selecciona fichas en el mapa.',
+      unknownScaleAction: 'Acción de escalado desconocida: "{action}".',
+      scaleActionHint: 'Acciones válidas: preset, party, hp, ac, apply',
       unknownPartyPreset: 'Preajuste de grupo desconocido: "{preset}".',
-      partyPresetHint: 'Ajustes preestablecidos válidos: {presets}',
-      missingBossPreset: 'Falta el nombre preestablecido del jefe.',
-      missingBossPresetHint: 'Ajustes preestablecidos válidos: {presets}',
+      partyPresetHint: 'Preajustes válidos: {presets}',
+      missingBossPreset: 'Falta el nombre del preajuste de jefe.',
+      missingBossPresetHint: 'Preajustes válidos: {presets}',
       unknownBossPreset: 'Preajuste de jefe desconocido: "{preset}".',
-      unknownBossPresetHint: 'Ajustes preestablecidos válidos: {presets}',
-      unknownReinforceAction: 'Acción de refuerzo desconocida: "{action}".',
-      reinforceActionHint: 'Acciones válidas: duplicar, enumerar, mostrar',
+      unknownBossPresetHint: 'Preajustes válidos: {presets}',
+      unknownReinforceAction: 'Acción de refuerzos desconocida: "{action}".',
+      reinforceActionHint: 'Acciones válidas: duplicate, enumerate, show',
       noReinforcementsToReveal: 'No hay refuerzos recientes que revelar.',
-      noReinforcementsToRevealHint: 'Utilice !ced reforzar duplicado primero.',
+      noReinforcementsToRevealHint: 'Usa primero !ced reinforce duplicate.',
       unknownLayer: 'Capa desconocida: "{layer}".',
-      layerHint: 'Capas válidas: token, gm, mapa',
+      layerHint: 'Capas válidas: token, gm, map',
       unknownPositionAction: 'Acción de posición desconocida: "{action}".',
-      positionActionHint: 'Acciones válidas: guardar, restaurar',
+      positionActionHint: 'Acciones válidas: save, restore',
       unknownEncounterAction: 'Acción de encuentro desconocida: "{action}".',
-      encounterActionHint: 'Acciones válidas: guardar, cargar, eliminar, listar',
+      encounterActionHint: 'Acciones válidas: save, load, delete, list',
       encounterNameRequired: 'Se requiere el nombre del encuentro.',
-      encounterNameRequiredHint: 'Ejemplo: !ced encuentro salvar goblin-emboscada',
+      encounterNameRequiredHint: 'Ejemplo: !ced encounter save goblin-ambush',
       encounterNotFound: 'No se encontró el encuentro "{name}".',
-      encounterNotFoundHint:
-        'Utilice la lista de encuentros de !ced para ver los encuentros guardados.',
-      unknownResetScope: 'Alcance de reinicio desconocido: "{scope}".',
-      resetScopeHint: 'Ámbitos válidos: seleccionado, página, todos',
+      encounterNotFoundHint: 'Usa !ced encounter list para ver los encuentros guardados.',
+      unknownResetScope: 'Alcance de restablecimiento desconocido: "{scope}".',
+      resetScopeHint: 'Ámbitos válidos: selected, page, all',
       unknownReportAction: 'Acción de informe desconocida: "{action}".',
-      reportActionHint: 'Acciones válidas: actualizar, seleccionar, cambiar, borrar',
+      reportActionHint: 'Acciones válidas: refresh, selected, changed, clear',
       unknownJournalAction: 'Acción de diario desconocida: "{action}".',
-      journalActionHint: 'Acciones válidas: reconstruir',
-      unknownDeckView: 'Vista de plataforma desconocida: "{view}".',
-      deckViewHint: 'Vistas válidas: todas, escalado, posicionamiento, administración',
+      journalActionHint: 'Acciones válidas: rebuild',
+      unknownDeckView: 'Vista del Panel de comandos desconocida: "{view}".',
+      deckViewHint: 'Vistas válidas: all, scaling, positioning, admin',
       unknownConfigKey: 'Clave de configuración desconocida: "{key}".',
-      configKeyHint: 'Teclas válidas: hp-bar, ac-bar, clear-blood, idioma',
-      invalidHpBar: 'Barra de HP no válida: "{value}".',
+      configKeyHint: 'Ajustes válidos: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Barra de PG no válida: "{value}".',
       invalidHpBarHint: 'Opciones válidas: {options}',
       invalidAcBar: 'Barra de CA no válida: "{value}".',
       invalidAcBarHint: 'Opciones válidas: {options}',
       invalidLanguage: 'Idioma no válido: "{value}".',
       invalidLanguageHint: 'Compatible: {locales}',
-      invalidPartySize: 'El tamaño del grupo debe ser un número entre 1 y 30 (obtuvo "{value}").',
+      invalidPartySize:
+        'El tamaño del grupo debe ser un número entre 1 y 30 (valor recibido: "{value}").',
       invalidHpPercent:
-        'El porcentaje de HP debe estar entre 1 y 1000 (obtuvo "{value}"). Ejemplo: 150',
+        'El porcentaje de PG debe estar entre 1 y 1000 (valor recibido: "{value}").',
       invalidAcModifier:
-        'El modificador AC debe estar entre -10 y +10 (obtuvo "{value}"). Ejemplo: +2',
+        'El modificador de CA debe estar entre -10 y +10 (valor recibido: "{value}").',
       damageScalingRemoved:
-        'La escala de daño se eliminó en la versión 1.0.2 porque nunca cambió nada en el token. Los ajustes preestablecidos ahora escalan HP y AC únicamente; ajusta las tiradas de daño tú mismo si quieres que una criatura golpee más fuerte.',
+        'El escalado de daño se eliminó en la versión 1.0.2 porque nunca cambió nada en la ficha. Los preajustes ahora solo escalan los PG y la CA; ajusta tú mismo las tiradas de daño si quieres que una criatura golpee más fuerte.',
       invalidDuplicateCount:
-        'El recuento de duplicados debe estar entre 1 y 50 (obtuvo "{value}"). Ejemplo: 3',
+        'El número de copias debe estar entre 1 y 50 (valor recibido: "{value}").',
       invalidEncounterName:
         'Nombre de encuentro no válido: "{name}". Los nombres pueden contener letras, dígitos, espacios, guiones y guiones bajos (máximo 64 caracteres).',
-      invalidEncounterNameHint: 'Ejemplo: !ced encuentro salvar goblin-emboscada',
+      invalidEncounterNameHint: 'Ejemplo: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'La operación crearía {requested} tokens, excediendo el límite de {limit}. Seleccione menos tokens o utilice un recuento menor.',
+        'La operación crearía {requested} fichas y superaría el límite de {limit}. Selecciona menos fichas o usa un número menor.',
       unexpectedError: 'Se produjo un error inesperado: {message}',
-      unexpectedErrorHint: 'Consulte la consola API para obtener más detalles.',
+      unexpectedErrorHint: 'Consulta la consola de la API para obtener más detalles.',
       unknownBloodAction: 'Acción de sangre desconocida: "{action}".',
       bloodActionHint: 'Acciones válidas: clear page, clear all',
       bloodNotInstalled: 'El Mod Blood and Honor no está instalado.',
       invalidClearBlood: 'Ajuste de sangre no válido: "{value}".',
       invalidClearBloodHint: 'Opciones válidas: {options}',
+      directorConflict:
+        'Otro Mod también usa {legacy}, así que Combat Encounter Director ya no responde a ese comando. Cambia tus macros para usar {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Seleccione tokens y luego haga clic en Aplicar escala.',
-      journalsRebuilt: 'Se han regenerado la plataforma de mando y el diario de estado.',
-      deckUpdated: 'La plataforma de mando se ha regenerado utilizando la vista {view}.',
+      scalingPresetPending:
+        'Selecciona fichas y luego haz clic en Aplicar escalado a la selección.',
+      journalsRebuilt: 'Se han regenerado el Panel de comandos y el diario de estado.',
+      deckUpdated: 'El Panel de comandos se ha regenerado con la vista {view}.',
       reportCleared: 'Informe borrado.',
-      scriptReadyHint:
-        'Abra el diario Combat Encounter Director - Command Deck para el panel de control.',
+      scriptReadyHint: 'Abre el documento {handout} para ver el panel de control.',
       langSet: 'Idioma establecido en {locale}.',
     },
     labels: {
-      preset: 'Programar',
+      showReadyMessage: 'Mostrar el mensaje de listo al cargar',
+      preset: 'Preajuste',
       nearestPreset: 'Preajuste más cercano',
-      hp: 'caballos de fuerza',
-      ac: 'C.A.',
-      acModifier: 'modificador de CA',
+      hp: 'PG',
+      ac: 'CA',
+      acModifier: 'Modificador de CA',
       appliedTo: 'Aplicado a',
-      copiesPerToken: 'Copias por token',
+      copiesPerToken: 'Copias por ficha',
       totalCreated: 'Total creado',
-      renamed: 'Renombrado',
+      renamed: 'Renombradas',
       layer: 'Capa',
-      moved: 'Emocionado',
-      hidden: 'Oculto',
-      revealed: 'Reveló',
-      saved: 'Guardado',
-      restored: 'Restaurado',
+      moved: 'Movidas',
+      hidden: 'Ocultas',
+      revealed: 'Reveladas',
+      saved: 'Guardadas',
+      restored: 'Restauradas',
       noSavedPosition: 'Ninguna posición guardada',
-      tokensCaptured: 'Fichas capturadas',
+      tokensCaptured: 'Fichas registradas',
       loaded: 'Cargado',
-      missingTokens: 'fichas faltantes',
-      reset: 'Reiniciar',
-      notTracked: 'No rastreado',
+      missingTokens: 'Fichas que faltan',
+      reset: 'Restablecidas',
+      notTracked: 'Sin seguimiento',
       tokensInReport: 'Fichas en el informe',
-      selectedTokensInReport: 'Tokens seleccionados en el informe',
-      changedTokensInReport: 'Tokens modificados en el informe',
-      hpBar: 'barra de vida',
-      acBar: 'barra de aire acondicionado',
+      selectedTokensInReport: 'Fichas seleccionadas en el informe',
+      changedTokensInReport: 'Fichas modificadas en el informe',
+      hpBar: 'Barra de PG',
+      acBar: 'Barra de CA',
       language: 'Idioma',
       noEncountersSaved: 'Aún no se han guardado encuentros.',
       name: 'Nombre',
       deleted: 'Eliminado',
-      duplicateFailed: 'No duplicado',
+      duplicateFailed: 'No duplicadas',
       duplicateFailedHint:
-        'Imagen que no está en la biblioteca Roll20: agréguela a su biblioteca o configure la imagen del token manualmente.',
+        'La imagen no está en la biblioteca de Roll20: añádela a tu biblioteca o cambia la imagen de la ficha manualmente.',
       bloodRemoved: 'Sangre eliminada',
       clearBlood: 'Eliminar sangre',
+      hpSetTo: 'Fijados en {hp}',
     },
     ui: {
-      applyScalingButton: 'Aplicar escala a lo seleccionado',
-      partyScaling: 'Escalamiento del partido',
-      customScaling: 'Escala personalizada',
+      menu: 'Menú',
+      settings: 'Ajustes',
+      hideReady: 'Ocultar al cargar',
+      on: 'Activado',
+      off: 'Desactivado',
+      showReadyMessageDesc:
+        'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
+      languageSwitch: 'Haz clic en un código para cambiar a ese idioma.',
+      applyScalingButton: 'Aplicar escalado a la selección',
+      partyScaling: 'Escalado de grupo',
+      customScaling: 'Escalado personalizado',
       bossTools: 'Herramientas de jefe',
-      bossPresetHint: 'Aplicar ajustes preestablecidos a tokens seleccionados',
+      bossPresetHint: 'Aplicar el preajuste a las fichas seleccionadas',
       reinforcements: 'Refuerzos',
-      duplicateSelected: 'Duplicado seleccionado:',
-      customDuplicate: 'Costumbre…',
-      autoNumber: 'Numeración automática seleccionada',
+      duplicateSelected: 'Duplicar la selección:',
+      customDuplicate: 'Otro número…',
+      autoNumber: 'Numerar la selección',
       layerVisibility: 'Capa y visibilidad',
-      moveToLayer: 'Mover a capa:',
-      tokenLayer: 'Capa de token',
-      gmLayer: 'Capa GM',
-      mapLayer: 'Capa de mapa',
-      hideSelected: 'Ocultar seleccionado',
-      revealSelected: 'Revelar Seleccionado',
-      revealReinforcements: 'Revelar en la capa de token',
-      positionSaving: 'Guardar posición',
+      moveToLayer: 'Mover a la capa:',
+      tokenLayer: 'Capa de fichas',
+      gmLayer: 'Capa del DJ',
+      mapLayer: 'Capa del mapa',
+      hideSelected: 'Ocultar la selección',
+      revealSelected: 'Revelar la selección',
+      revealReinforcements: 'Revelar en la capa de fichas',
+      positionSaving: 'Guardado de posiciones',
       savePositions: 'Guardar posiciones',
       restorePositions: 'Restaurar posiciones',
       encounterTemplates: 'Plantillas de encuentro',
       saveEncounter: 'Guardar encuentro…',
-      loadEncounter: 'Cargar encuentro...',
+      loadEncounter: 'Cargar encuentro…',
       deleteEncounter: 'Eliminar encuentro…',
-      listEncounters: 'Encuentros de lista',
+      listEncounters: 'Ver encuentros',
       resetRecovery: 'Restablecimiento y recuperación',
-      resetSelected: 'Restablecer seleccionado',
+      resetSelected: 'Restablecer la selección',
       resetPage: 'Restablecer página',
       resetAll: 'Restablecer todo',
       reporting: 'Informes',
       refreshReport: 'Actualizar informe',
-      selectedReport: 'Seleccionado',
-      changedReport: 'Cambió',
-      clearReport: 'Claro',
+      selectedReport: 'Seleccionadas',
+      changedReport: 'Modificadas',
+      clearReport: 'Borrar',
       help: 'Ayuda',
       rebuildJournals: 'Reconstruir diarios',
-      commandDeck: 'Cubierta de mando',
+      commandDeck: 'Panel de comandos',
       deckViewAll: 'Todo',
-      deckViewScaling: 'Escalada',
+      deckViewScaling: 'Escalado',
       deckViewPositioning: 'Posicionamiento',
       deckViewAdmin: 'Administración',
       deckViewLabel: 'Vista:',
@@ -6025,43 +6869,42 @@ const CombatEncounterDirectorMod = (() => {
       languageName: 'Idioma',
       languageNative: 'Nombre nativo',
       partySizeLabel: 'Tamaño del grupo:',
-      hpPercentLabel: '% de vida:',
+      hpPercentLabel: 'PG %:',
       acModLabel: 'Modificador de CA:',
-      load: 'Carga',
-      delete: 'Borrar',
-      quickActions: 'Acciones Rápidas',
-      config: 'configuración',
+      load: 'Cargar',
+      delete: 'Eliminar',
+      quickActions: 'Acciones rápidas',
+      config: 'Configuración',
       quickActionsDesc:
-        'Acceso rápido a los ajustes preestablecidos de escalado de grupo y los tipos de jefes más utilizados.',
+        'Acceso rápido a los preajustes de grupo y los tipos de jefe más utilizados.',
       partyScalingDesc:
-        'Aplica la escala inmediatamente a los tokens seleccionados. Sin selección, organiza los valores para Aplicar escala.',
+        'Aplica el escalado de inmediato a las fichas seleccionadas. Sin selección, deja los valores preparados para Aplicar escalado a la selección.',
       customScalingDesc:
-        'Se aplica inmediatamente a los tokens seleccionados. Primero organice los valores individuales y luego use Aplicar escala cuando no se seleccionen tokens.',
+        'Se aplica de inmediato a las fichas seleccionadas. Si no hay ninguna, los valores quedan preparados; después usa Aplicar escalado a la selección.',
       bossToolsDesc:
-        'Aplique ajustes preestablecidos de roles a tokens seleccionados: Minion reduce las estadísticas, Boss y Legendary las aumentan.',
+        'Aplica preajustes de rol a las fichas seleccionadas: Esbirro reduce las estadísticas; Jefe y Legendario las aumentan.',
       reinforcementsDesc:
-        'Duplica los tokens seleccionados en el mapa y numera automáticamente los nombres de los tokens repetidos.',
+        'Duplica las fichas seleccionadas en el mapa y numera automáticamente los nombres repetidos.',
       layerVisibilityDesc:
-        'Mueva las fichas seleccionadas entre capas o cambie su visibilidad para los jugadores.',
+        'Mueve las fichas seleccionadas entre capas o cambia su visibilidad para los jugadores.',
       positionSavingDesc:
-        'Capture las posiciones de los tokens en la página actual y restáurelas en cualquier momento.',
+        'Registra las posiciones de las fichas en la página actual y restáuralas en cualquier momento.',
       encounterTemplatesDesc:
-        'Guarde el estado actual de la página como una plantilla con nombre y restáurelo en sesiones futuras.',
+        'Guarda el estado actual de la página como plantilla con nombre y restáuralo en sesiones futuras.',
       resetRecoveryDesc:
-        'Restaure los tokens rastreados a sus estadísticas originales y elimine sus registros de seguimiento.',
+        'Devuelve a las fichas en seguimiento sus estadísticas originales y elimina sus registros.',
       reportingDesc:
-        'Actualice el diario de estado con un resumen de los tokens rastreados y los cambios aplicados.',
-      configDesc:
-        'Establezca qué barras de tokens rastrean HP y AC, y elija el idioma de la interfaz.',
+        'Actualiza el diario de estado con un resumen de las fichas en seguimiento y los cambios aplicados.',
+      configDesc: 'Elige qué barras de ficha muestran los PG y la CA, y el idioma de la interfaz.',
       helpDesc:
-        'Vea la referencia de comando completa o reconstruya la plataforma de comando y los diarios de estado.',
-      setHpBar1: 'Establecer barra de HP 1',
-      setHpBar2: 'Establecer barra de HP 2',
+        'Consulta la referencia completa de comandos o reconstruye el Panel de comandos y el diario de estado.',
+      setHpBar1: 'Establecer barra de PG 1',
+      setHpBar2: 'Establecer barra de PG 2',
       setAcBar2: 'Establecer barra de CA 2',
-      disableAc: 'Desactivar aire acondicionado',
+      disableAc: 'Desactivar CA',
       presetReference: 'Referencia de preajustes',
       presetReferenceDesc:
-        'Qué cambia cada preset. Los ejemplos son para un monstruo con {hp} HP y AC {ac}. Los HP se redondean al número entero más cercano y un monstruo herido conserva la misma proporción de sus HP.',
+        'Qué cambia cada preajuste. Los ejemplos son para un monstruo con {hp} PG y CA {ac}. Los PG se redondean al número entero más cercano y un monstruo herido conserva la misma proporción de sus PG.',
       partyPresets: 'Preajustes de grupo',
       bossPresets: 'Preajustes de jefe',
       presetPlayers: 'Jugadores',
@@ -6073,111 +6916,169 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Siempre',
       clearBlood_off: 'Nunca',
       clearBloodDesc:
-        'Tras reiniciar una página, reiniciar todo o cargar un encuentro: ofrecer eliminar la sangre de Blood and Honor, eliminarla siempre o dejarla.',
+        'Tras restablecer una página, restablecer todo o cargar un encuentro: ofrecer eliminar la sangre de Blood and Honor, eliminarla siempre o dejarla.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} está listo.',
+      welcome:
+        'Gracias por instalar Combat Encounter Director. Abre el documento Panel de comandos para todos los controles, o escribe {command} para el menú rápido.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
     },
     report: {
       summary: 'Resumen',
       generated: 'Generado',
       tokensOnPage: 'Fichas en la página',
-      trackedTokens: 'Fichas rastreadas',
-      changed: 'Cambió',
-      hiddenGm: 'Oculto (capa GM)',
-      bossesLegendary: 'Jefes / Legendario',
-      minions: 'Minions',
-      noTrackedTokens: 'No hay tokens rastreados.',
-      tokenCol: 'Simbólico',
+      trackedTokens: 'Fichas en seguimiento',
+      changed: 'Modificadas',
+      hiddenGm: 'Ocultas (capa del DJ)',
+      bossesLegendary: 'Jefes / Legendarios',
+      minions: 'Esbirros',
+      noTrackedTokens: 'No hay fichas en seguimiento.',
+      tokenCol: 'Ficha',
       layerCol: 'Capa',
-      hpCol: 'caballos de fuerza',
-      acCol: 'C.A.',
-      presetCol: 'Programar',
+      hpCol: 'PG',
+      acCol: 'CA',
+      presetCol: 'Preajuste',
+      deleted: '[eliminado]',
+      placeholder: 'Ejecuta {command} para rellenar este informe.',
+      statusHandout: 'Estado',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Dúo',
+      small: 'Grupo pequeño',
+      standard: 'Grupo estándar',
+      large: 'Grupo grande',
+      convention: 'Mesa de jornadas',
+      massive: 'Mesa enorme',
+      minion: 'Esbirro',
+      elite: 'Élite',
+      boss: 'Jefe',
+      legendary: 'Legendario',
+    },
+    chat: {
+      error: 'Error:',
+      example: 'Ejemplo: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escalar con un preajuste',
+      scaleByPartySize: 'Escalar según el tamaño del grupo',
+      setHp: 'Fijar el % de PG',
+      setAcModifier: 'Fijar el modificador de CA',
+      applyPendingScaling: 'Aplicar el escalado pendiente',
+      bossPreset: 'Preajuste de jefe',
+      eliteMinion: 'Élite / Esbirro',
+      legendary: 'Legendario',
+      duplicateTokens: 'Duplicar fichas',
+      autonumberTokens: 'Numerar fichas',
+      moveToGmLayer: 'Mover a la capa del DJ',
+      moveToTokenLayer: 'Mover a la capa de fichas',
+      hideSelected: 'Ocultar la selección',
+      revealSelected: 'Revelar la selección',
+      revealById: 'Revelar por ID (también desde Mods)',
+      savePositions: 'Guardar posiciones',
+      restorePositions: 'Restaurar posiciones',
+      saveEncounter: 'Guardar encuentro',
+      loadEncounter: 'Cargar encuentro',
+      listEncounters: 'Ver encuentros',
+      resetSelected: 'Restablecer la selección',
+      resetPage: 'Restablecer página',
+      resetAll: 'Restablecer todo',
+      clearBlood: 'Eliminar sangre (Blood and Honor)',
+      clearBloodSetting: 'Ajuste de eliminar sangre',
+      reportRefresh: 'Actualizar informe',
+      reportChanged: 'Informe de fichas cambiadas',
+      config: 'Ajustes',
+      setLanguage: 'Cambiar idioma',
+      readyMessageAtLoad: 'Mensaje de listo al cargar',
+      rebuildJournals: 'Reconstruir diarios',
     },
   };
 
   const TRANSLATION$2 = {
     titles: {
-      scriptReady: 'Manus redo',
       scalingApplied: 'Skalning tillämpad',
       scalingPresetReady: 'Skalningsförinställning redo',
-      hpUpdated: 'HP Scaling uppdaterad',
-      acUpdated: 'AC-skalning uppdaterad',
-      bossPreset: 'Boss Preset: {preset}',
-      partySize: 'Feststorlek: {size}',
+      hpUpdated: 'KP-skalning uppdaterad',
+      acUpdated: 'RK-skalning uppdaterad',
+      bossPreset: 'Bossförinställning: {preset}',
+      partySize: 'Gruppstorlek: {size}',
       reinforcementsCreated: 'Förstärkningar skapade',
-      tokensNumbered: 'Polletter numrerade',
-      layerChanged: 'Skikt har ändrats',
-      tokensHidden: 'Poletter gömda',
+      tokensNumbered: 'Tokens numrerade',
+      layerChanged: 'Lager ändrat',
+      tokensHidden: 'Tokens dolda',
       tokensRevealed: 'Tokens avslöjade',
       positionsSaved: 'Positioner sparade',
       positionsRestored: 'Positioner återställda',
-      encounterSaved: 'Möte sparat',
-      encounterLoaded: 'Encounter Loaded',
-      encounterDeleted: 'Encounter raderade',
-      savedEncounters: 'Sparade möten',
-      tokensReset: 'Tokens återställs',
-      pageReset: 'Sidåterställning',
-      allReset: 'Alla tokens återställs',
+      encounterSaved: 'Encounter sparad',
+      encounterLoaded: 'Encounter inläst',
+      encounterDeleted: 'Encounter raderad',
+      savedEncounters: 'Sparade encounters',
+      tokensReset: 'Tokens återställda',
+      pageReset: 'Sida återställd',
+      allReset: 'Alla tokens återställda',
       reportUpdated: 'Rapport uppdaterad',
       reportCleared: 'Rapport rensad',
-      journalsRebuilt: 'Tidskrifter ombyggda',
-      deckUpdated: 'Command Deck uppdaterad',
-      configUpdated: 'Konfig uppdaterad',
-      currentConfig: 'Aktuell konfig',
+      journalsRebuilt: 'Journaler ombyggda',
+      deckUpdated: 'Kommandopanelen uppdaterad',
+      configUpdated: 'Konfiguration uppdaterad',
+      currentConfig: 'Aktuell konfiguration',
       help: '{name} — Hjälp',
       bloodCleared: 'Blod borttaget',
     },
     errors: {
+      invalidOnOff: '"{value}" är varken on eller off.',
+      invalidOnOffHint: 'Använd on eller off, till exempel {command}.',
       unknownCommand: 'Okänt kommando: "{sub}".',
       unknownCommandHint: 'Skriv !ced help för en lista med kommandon.',
       noTokensSelected: 'Inga tokens har valts. Välj tokens på kartan först.',
-      unknownScaleAction: 'Okänd skalåtgärd: "{action}".',
-      scaleActionHint: 'Giltiga åtgärder: förinställd, fest, hp, ac, tillämpa',
-      unknownPartyPreset: 'Okänd part förinställning: "{preset}".',
+      unknownScaleAction: 'Okänd skalningsåtgärd: "{action}".',
+      scaleActionHint: 'Giltiga åtgärder: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Okänd gruppförinställning: "{preset}".',
       partyPresetHint: 'Giltiga förinställningar: {presets}',
-      missingBossPreset: 'Förinställningsnamn för chef saknas.',
+      missingBossPreset: 'Namnet på bossförinställningen saknas.',
       missingBossPresetHint: 'Giltiga förinställningar: {presets}',
-      unknownBossPreset: 'Okänd chefsförinställning: "{preset}".',
+      unknownBossPreset: 'Okänd bossförinställning: "{preset}".',
       unknownBossPresetHint: 'Giltiga förinställningar: {presets}',
       unknownReinforceAction: 'Okänd förstärkningsåtgärd: "{action}".',
-      reinforceActionHint: 'Giltiga åtgärder: duplicera, räkna upp, visa',
-      noReinforcementsToReveal: 'Inga nya förstärkningar att avslöja.',
-      noReinforcementsToRevealHint: 'Använd !ced förstärka duplicate först.',
+      reinforceActionHint: 'Giltiga åtgärder: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Inga nyligen skapade förstärkningar att avslöja.',
+      noReinforcementsToRevealHint: 'Använd !ced reinforce duplicate först.',
       unknownLayer: 'Okänt lager: "{layer}".',
-      layerHint: 'Giltiga lager: token, gm, karta',
+      layerHint: 'Giltiga lager: token, gm, map',
       unknownPositionAction: 'Okänd positionsåtgärd: "{action}".',
-      positionActionHint: 'Giltiga åtgärder: spara, återställa',
-      unknownEncounterAction: 'Okänd mötesåtgärd: "{action}".',
-      encounterActionHint: 'Giltiga åtgärder: spara, ladda, ta bort, lista',
-      encounterNameRequired: 'Namn på möte krävs.',
-      encounterNameRequiredHint: 'Exempel: !direktör möte save goblin-bakhåll',
-      encounterNotFound: 'Möte "{name}" hittades inte.',
-      encounterNotFoundHint: 'Använd !ced möteslista för att se sparade möten.',
-      unknownResetScope: 'Okänd återställningsomfång: "{scope}".',
-      resetScopeHint: 'Giltiga omfång: valda, sida, alla',
+      positionActionHint: 'Giltiga åtgärder: save, restore',
+      unknownEncounterAction: 'Okänd encounteråtgärd: "{action}".',
+      encounterActionHint: 'Giltiga åtgärder: save, load, delete, list',
+      encounterNameRequired: 'Namn på encountern krävs.',
+      encounterNameRequiredHint: 'Exempel: !ced encounter save goblin-ambush',
+      encounterNotFound: 'Encountern "{name}" hittades inte.',
+      encounterNotFoundHint: 'Använd !ced encounter list för att se sparade encounters.',
+      unknownResetScope: 'Okänt återställningsomfång: "{scope}".',
+      resetScopeHint: 'Giltiga omfång: selected, page, all',
       unknownReportAction: 'Okänd rapportåtgärd: "{action}".',
-      reportActionHint: 'Giltiga åtgärder: uppdatera, vald, ändrad, rensa',
+      reportActionHint: 'Giltiga åtgärder: refresh, selected, changed, clear',
       unknownJournalAction: 'Okänd journalåtgärd: "{action}".',
-      journalActionHint: 'Giltiga åtgärder: bygg om',
-      unknownDeckView: 'Okänd däckvy: "{view}".',
-      deckViewHint: 'Giltiga vyer: alla, skalning, positionering, admin',
+      journalActionHint: 'Giltiga åtgärder: rebuild',
+      unknownDeckView: 'Okänd Kommandopanel-vy: "{view}".',
+      deckViewHint: 'Giltiga vyer: all, scaling, positioning, admin',
       unknownConfigKey: 'Okänd konfigurationsnyckel: "{key}".',
-      configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, clear-blood, språk',
-      invalidHpBar: 'Ogiltig HP-stapel: "{value}".',
+      configKeyHint: 'Giltiga inställningar: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Ogiltig KP-stapel: "{value}".',
       invalidHpBarHint: 'Giltiga alternativ: {options}',
-      invalidAcBar: 'Ogiltig AC-stapel: "{value}".',
+      invalidAcBar: 'Ogiltig RK-stapel: "{value}".',
       invalidAcBarHint: 'Giltiga alternativ: {options}',
       invalidLanguage: 'Ogiltigt språk: "{value}".',
       invalidLanguageHint: 'Stöds: {locales}',
-      invalidPartySize: 'Partistorleken måste vara ett tal mellan 1 och 30 (fick "{value}").',
-      invalidHpPercent: 'HP-procenten måste vara mellan 1 och 1000 (fick "{value}"). Exempel: 150',
-      invalidAcModifier:
-        'AC-modifieraren måste vara mellan -10 och +10 (fick "{value}"). Exempel: +2',
+      invalidPartySize: 'Gruppstorleken måste vara ett tal mellan 1 och 30 (fick "{value}").',
+      invalidHpPercent: 'KP-procenten måste vara mellan 1 och 1000 (fick "{value}").',
+      invalidAcModifier: 'RK-modifieraren måste vara mellan -10 och +10 (fick "{value}").',
       damageScalingRemoved:
-        'Skadeskalning togs bort i version 1.0.2 eftersom det aldrig ändrade något på token. Förinställningar skalar nu endast HP och AC; justera skadeslag själv om du vill att en varelse ska slå hårdare.',
-      invalidDuplicateCount:
-        'Dubblettantalet måste vara mellan 1 och 50 (fick "{value}"). Exempel: 3',
+        'Skadeskalningen togs bort i version 1.0.2 eftersom den aldrig ändrade något på token. Förinställningarna skalar nu bara KP och RK; justera skadeslag själv om du vill att en varelse ska slå hårdare.',
+      invalidDuplicateCount: 'Antalet kopior måste vara mellan 1 och 50 (fick "{value}").',
       invalidEncounterName:
-        'Ogiltigt mötesnamn: "{name}". Namn kan innehålla bokstäver, siffror, mellanslag, bindestreck och understreck (max 64 tecken).',
-      invalidEncounterNameHint: 'Exempel: !direktör möte save goblin-bakhåll',
+        'Ogiltigt encounternamn: "{name}". Namn kan innehålla bokstäver, siffror, mellanslag, bindestreck och understreck (max 64 tecken).',
+      invalidEncounterNameHint: 'Exempel: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
         'Åtgärden skulle skapa {requested} tokens, vilket överskrider gränsen på {limit}. Välj färre tokens eller använd ett mindre antal.',
       unexpectedError: 'Ett oväntat fel inträffade: {message}',
@@ -6187,135 +7088,146 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Modden Blood and Honor är inte installerad.',
       invalidClearBlood: 'Ogiltig blodinställning: "{value}".',
       invalidClearBloodHint: 'Giltiga alternativ: {options}',
+      directorConflict:
+        'En annan Mod använder också {legacy}, så Combat Encounter Director svarar inte längre på det. Ändra dina makron till {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Välj tokens och klicka sedan på Använd skalning.',
-      journalsRebuilt: 'Command Deck och statusjournal har återskapats.',
-      deckUpdated: 'Kommandodäcket har återskapats med vyn {view}.',
+      scalingPresetPending: 'Välj tokens och klicka sedan på Tillämpa skalning på valda.',
+      journalsRebuilt: 'Kommandopanelen och statusjournalen har återskapats.',
+      deckUpdated: 'Kommandopanelen har återskapats med vyn {view}.',
       reportCleared: 'Rapport rensad.',
-      scriptReadyHint:
-        'Öppna Combat Encounter Director - Command Deck journal för kontrollpanelen.',
+      scriptReadyHint: 'Öppna handouten {handout} för kontrollpanelen.',
       langSet: 'Språket är inställt på {locale}.',
     },
     labels: {
-      preset: 'Förinställa',
+      showReadyMessage: 'Visa klar-meddelandet vid laddning',
+      preset: 'Förinställning',
       nearestPreset: 'Närmaste förinställning',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'AC modifierare',
-      appliedTo: 'Tillämpas på',
+      hp: 'KP',
+      ac: 'RK',
+      acModifier: 'RK-modifierare',
+      appliedTo: 'Tillämpat på',
       copiesPerToken: 'Kopior per token',
       totalCreated: 'Totalt skapat',
-      renamed: 'Omdöpt',
+      renamed: 'Omdöpta',
       layer: 'Lager',
-      moved: 'Rörd',
-      hidden: 'Dold',
-      revealed: 'Avslöjat',
-      saved: 'Sparad',
-      restored: 'Återställd',
+      moved: 'Flyttade',
+      hidden: 'Dolda',
+      revealed: 'Avslöjade',
+      saved: 'Sparade',
+      restored: 'Återställda',
       noSavedPosition: 'Ingen sparad position',
-      tokensCaptured: 'Polletter tillfångatagna',
-      loaded: 'Lastad',
+      tokensCaptured: 'Registrerade tokens',
+      loaded: 'Inläst',
       missingTokens: 'Saknade tokens',
-      reset: 'Återställa',
-      notTracked: 'Ej spårad',
+      reset: 'Återställda',
+      notTracked: 'Ej spårade',
       tokensInReport: 'Tokens i rapporten',
       selectedTokensInReport: 'Valda tokens i rapporten',
       changedTokensInReport: 'Ändrade tokens i rapporten',
-      hpBar: 'HP bar',
-      acBar: 'AC bar',
+      hpBar: 'KP-stapel',
+      acBar: 'RK-stapel',
       language: 'Språk',
-      noEncountersSaved: 'Inga möten sparade ännu.',
+      noEncountersSaved: 'Inga encounters sparade ännu.',
       name: 'Namn',
       deleted: 'Raderad',
-      duplicateFailed: 'Inte duplicerad',
+      duplicateFailed: 'Ej duplicerade',
       duplicateFailedHint:
-        'Bild inte i Roll20 Library — lägg till i ditt bibliotek eller ställ in tokenbilden manuellt.',
+        'Bilden finns inte i Roll20-biblioteket — lägg till den i ditt bibliotek eller ange tokenbilden manuellt.',
       bloodRemoved: 'Blod borttaget',
       clearBlood: 'Ta bort blod',
+      hpSetTo: 'Satt till {hp}',
     },
     ui: {
+      menu: 'Meny',
+      settings: 'Inställningar',
+      hideReady: 'Dölj vid laddning',
+      on: 'På',
+      off: 'Av',
+      showReadyMessageDesc:
+        'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+      languageSwitch: 'Klicka på en kod för att byta till det språket.',
       applyScalingButton: 'Tillämpa skalning på valda',
-      partyScaling: 'Party Skalning',
+      partyScaling: 'Gruppskalning',
       customScaling: 'Anpassad skalning',
-      bossTools: 'Boss Tools',
+      bossTools: 'Bossverktyg',
       bossPresetHint: 'Använd förinställning på valda tokens',
       reinforcements: 'Förstärkningar',
-      duplicateSelected: 'Dubblett vald:',
-      customDuplicate: 'Beställnings…',
-      autoNumber: 'Automatiskt nummer valt',
-      layerVisibility: 'Lager & Synlighet',
+      duplicateSelected: 'Duplicera valda:',
+      customDuplicate: 'Annat antal…',
+      autoNumber: 'Numrera valda',
+      layerVisibility: 'Lager och synlighet',
       moveToLayer: 'Flytta till lager:',
       tokenLayer: 'Tokenlager',
-      gmLayer: 'GM lager',
+      gmLayer: 'SL-lager',
       mapLayer: 'Kartlager',
       hideSelected: 'Dölj valda',
-      revealSelected: 'Avslöja vald',
-      revealReinforcements: 'Avslöja på Token Layer',
-      positionSaving: 'Positionssparande',
+      revealSelected: 'Avslöja valda',
+      revealReinforcements: 'Avslöja på tokenlagret',
+      positionSaving: 'Spara positioner',
       savePositions: 'Spara positioner',
       restorePositions: 'Återställ positioner',
-      encounterTemplates: 'Möte mallar',
-      saveEncounter: 'Spara möte...',
-      loadEncounter: 'Ladda möte...',
-      deleteEncounter: 'Ta bort möte...',
-      listEncounters: 'Lista möten',
-      resetRecovery: 'Återställ och återställning',
-      resetSelected: 'Återställ valt',
+      encounterTemplates: 'Encountermallar',
+      saveEncounter: 'Spara encounter…',
+      loadEncounter: 'Läs in encounter…',
+      deleteEncounter: 'Radera encounter…',
+      listEncounters: 'Visa encounters',
+      resetRecovery: 'Återställning',
+      resetSelected: 'Återställ valda',
       resetPage: 'Återställ sida',
       resetAll: 'Återställ alla',
       reporting: 'Rapportering',
       refreshReport: 'Uppdatera rapport',
-      selectedReport: 'Vald',
-      changedReport: 'Ändrad',
+      selectedReport: 'Valda',
+      changedReport: 'Ändrade',
       clearReport: 'Rensa',
       help: 'Hjälp',
-      rebuildJournals: 'Bygg om tidskrifter',
-      commandDeck: 'Kommandodäck',
+      rebuildJournals: 'Bygg om journaler',
+      commandDeck: 'Kommandopanel',
       deckViewAll: 'Alla',
       deckViewScaling: 'Skalning',
       deckViewPositioning: 'Positionering',
       deckViewAdmin: 'Administration',
-      deckViewLabel: 'Se:',
-      languageCode: 'Koda',
+      deckViewLabel: 'Vy:',
+      languageCode: 'Kod',
       languageName: 'Språk',
       languageNative: 'Eget namn',
-      partySizeLabel: 'Feststorlek:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'AC modifierare:',
-      load: 'Ladda',
+      partySizeLabel: 'Gruppstorlek:',
+      hpPercentLabel: 'KP %:',
+      acModLabel: 'RK-modifierare:',
+      load: 'Läs in',
       delete: 'Radera',
-      quickActions: 'Snabba åtgärder',
-      config: 'Konfig',
+      quickActions: 'Snabbåtgärder',
+      config: 'Konfiguration',
       quickActionsDesc:
-        'Snabb åtkomst till de mest använda partyskalningsförinställningarna och bosstyperna.',
+        'Snabb åtkomst till de mest använda gruppförinställningarna och bosstyperna.',
       partyScalingDesc:
-        'Tillämpar skalning omedelbart på valda tokens. Utan något val, stegar värdena för Tillämpa skalning.',
+        'Tillämpar skalning direkt på valda tokens. Utan val förbereds värdena för Tillämpa skalning på valda.',
       customScalingDesc:
-        'Gäller omedelbart för valda tokens. Steg först individuella värden och använd sedan Tillämpa skalning när inga tokens har valts.',
+        'Tillämpas direkt på valda tokens. Om inga tokens är valda förbereds värdena; använd sedan Tillämpa skalning på valda.',
       bossToolsDesc:
-        'Tillämpa rollförinställningar på utvalda tokens — Minion minskar statistik, Boss och Legendary ökar dem.',
+        'Tillämpa rollförinställningar på valda tokens — Minion sänker värdena, Boss och Legendarisk höjer dem.',
       reinforcementsDesc:
         'Duplicera valda tokens på kartan och numrera upprepade tokennamn automatiskt.',
       layerVisibilityDesc:
         'Flytta valda tokens mellan lager eller växla deras synlighet för spelare.',
       positionSavingDesc:
-        'Snapshot token-positioner på den aktuella sidan och återställ dem när som helst.',
+        'Spara tokenpositioner på den aktuella sidan och återställ dem när som helst.',
       encounterTemplatesDesc:
-        'Spara den aktuella sidstatusen som en namngiven mall och återställ den i framtida sessioner.',
+        'Spara sidans aktuella tillstånd som en namngiven mall och återställ det i framtida sessioner.',
       resetRecoveryDesc:
-        'Återställ spårade tokens till deras ursprungliga statistik och ta bort deras spårningsrekord.',
+        'Återställ spårade tokens till deras ursprungliga värden och ta bort deras spårningsdata.',
       reportingDesc:
         'Uppdatera statusjournalen med en sammanfattning av spårade tokens och tillämpade ändringar.',
-      configDesc: 'Ställ in vilka tokenstaplar som spårar HP och AC och välj gränssnittsspråk.',
-      helpDesc: 'Se hela kommandoreferensen eller bygg om kommandodäcket och statusjournalerna.',
-      setHpBar1: 'Ställ in HP bar 1',
-      setHpBar2: 'Ställ in HP bar 2',
-      setAcBar2: 'Ställ in AC bar 2',
-      disableAc: 'Inaktivera AC',
+      configDesc: 'Välj vilka tokenstaplar som visar KP och RK och välj gränssnittsspråk.',
+      helpDesc: 'Se hela kommandoreferensen eller bygg om kommandopanelen och statusjournalen.',
+      setHpBar1: 'Ställ in KP-stapel 1',
+      setHpBar2: 'Ställ in KP-stapel 2',
+      setAcBar2: 'Ställ in RK-stapel 2',
+      disableAc: 'Inaktivera RK',
       presetReference: 'Översikt över förinställningar',
       presetReferenceDesc:
-        'Vad varje förinställning ändrar. Exemplen är för ett monster med {hp} HP och AC {ac}. HP avrundas till närmaste heltal, och ett skadat monster behåller samma andel av sin HP.',
+        'Vad varje förinställning ändrar. Exemplen är för ett monster med {hp} KP och RK {ac}. KP avrundas till närmaste heltal, och ett skadat monster behåller samma andel av sina KP.',
       partyPresets: 'Gruppförinställningar',
       bossPresets: 'Bossförinställningar',
       presetPlayers: 'Spelare',
@@ -6327,253 +7239,321 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Alltid',
       clearBlood_off: 'Aldrig',
       clearBloodDesc:
-        'Efter att en sida återställts, allt återställts eller ett möte lästs in: erbjud att ta bort blodet från Blood and Honor, ta alltid bort det eller låt det vara.',
+        'Efter att en sida återställts, allt återställts eller en encounter lästs in: erbjud att ta bort blodet från Blood and Honor, ta alltid bort det eller låt det vara.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} är redo.',
+      welcome:
+        'Tack för att du installerade Combat Encounter Director. Öppna handouten Kommandopanel för alla kontroller, eller skriv {command} för snabbmenyn.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
     },
     report: {
       summary: 'Sammanfattning',
-      generated: 'Genererad',
+      generated: 'Skapad',
       tokensOnPage: 'Tokens på sidan',
       trackedTokens: 'Spårade tokens',
-      changed: 'Ändrad',
-      hiddenGm: 'Dolt (GM-lager)',
-      bossesLegendary: 'Bossar / Legendarisk',
+      changed: 'Ändrade',
+      hiddenGm: 'Dolda (SL-lager)',
+      bossesLegendary: 'Bossar / Legendariska',
       minions: 'Minions',
       noTrackedTokens: 'Inga spårade tokens.',
-      tokenCol: 'Tecken',
+      tokenCol: 'Token',
       layerCol: 'Lager',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Förinställa',
+      hpCol: 'KP',
+      acCol: 'RK',
+      presetCol: 'Förinställning',
+      deleted: '[raderad]',
+      placeholder: 'Kör {command} för att fylla i rapporten.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Liten grupp',
+      standard: 'Standardgrupp',
+      large: 'Stor grupp',
+      convention: 'Konventsbord',
+      massive: 'Jättebord',
+      minion: 'Minion',
+      elite: 'Elit',
+      boss: 'Boss',
+      legendary: 'Legendarisk',
+    },
+    chat: {
+      error: 'Fel:',
+      example: 'Exempel: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skala med förinställning',
+      scaleByPartySize: 'Skala efter gruppstorlek',
+      setHp: 'Ange KP i %',
+      setAcModifier: 'Ange RK-modifierare',
+      applyPendingScaling: 'Tillämpa väntande skalning',
+      bossPreset: 'Bossförinställning',
+      eliteMinion: 'Elit / Minion',
+      legendary: 'Legendarisk',
+      duplicateTokens: 'Duplicera tokens',
+      autonumberTokens: 'Numrera tokens',
+      moveToGmLayer: 'Flytta till SL-lagret',
+      moveToTokenLayer: 'Flytta till tokenlagret',
+      hideSelected: 'Dölj valda',
+      revealSelected: 'Avslöja valda',
+      revealById: 'Avslöja via ID (även från Mods)',
+      savePositions: 'Spara positioner',
+      restorePositions: 'Återställ positioner',
+      saveEncounter: 'Spara encounter',
+      loadEncounter: 'Läs in encounter',
+      listEncounters: 'Visa encounters',
+      resetSelected: 'Återställ valda',
+      resetPage: 'Återställ sida',
+      resetAll: 'Återställ alla',
+      clearBlood: 'Ta bort blod (Blood and Honor)',
+      clearBloodSetting: 'Inställning för att ta bort blod',
+      reportRefresh: 'Uppdatera rapport',
+      reportChanged: 'Rapport över ändrade tokens',
+      config: 'Inställningar',
+      setLanguage: 'Ange språk',
+      readyMessageAtLoad: 'Klar-meddelande vid laddning',
+      rebuildJournals: 'Bygg om journaler',
     },
   };
 
   const TRANSLATION$1 = {
     titles: {
-      scriptReady: 'Senaryo Hazır',
       scalingApplied: 'Ölçeklendirme Uygulandı',
       scalingPresetReady: 'Ölçeklendirme Ön Ayarı Hazır',
-      hpUpdated: 'HP Ölçeklendirme Güncellendi',
-      acUpdated: 'AC Ölçeklendirme Güncellendi',
-      bossPreset: 'Patron Ön Ayarı: {preset}',
-      partySize: 'Parti Boyutu: {size}',
+      hpUpdated: 'CP Ölçeklendirme Güncellendi',
+      acUpdated: 'ZS Ölçeklendirme Güncellendi',
+      bossPreset: 'Boss Ön Ayarı: {preset}',
+      partySize: 'Grup Boyutu: {size}',
       reinforcementsCreated: 'Takviyeler Oluşturuldu',
-      tokensNumbered: 'Numaralandırılmış Jetonlar',
+      tokensNumbered: 'Tokenler Numaralandırıldı',
       layerChanged: 'Katman Değiştirildi',
-      tokensHidden: 'Gizli Jetonlar',
-      tokensRevealed: 'Tokenlar Ortaya Çıktı',
-      positionsSaved: 'Kaydedilen Pozisyonlar',
-      positionsRestored: 'Geri Yüklenen Pozisyonlar',
+      tokensHidden: 'Tokenler Gizlendi',
+      tokensRevealed: 'Tokenler Gösterildi',
+      positionsSaved: 'Konumlar Kaydedildi',
+      positionsRestored: 'Konumlar Geri Yüklendi',
       encounterSaved: 'Karşılaşma Kaydedildi',
       encounterLoaded: 'Karşılaşma Yüklendi',
       encounterDeleted: 'Karşılaşma Silindi',
       savedEncounters: 'Kayıtlı Karşılaşmalar',
-      tokensReset: 'Jetonları Sıfırla',
-      pageReset: 'Sayfa Sıfırlama',
-      allReset: 'Tüm Jetonları Sıfırla',
+      tokensReset: 'Tokenler Sıfırlandı',
+      pageReset: 'Sayfa Sıfırlandı',
+      allReset: 'Tüm Tokenler Sıfırlandı',
       reportUpdated: 'Rapor Güncellendi',
       reportCleared: 'Rapor Temizlendi',
       journalsRebuilt: 'Günlükler Yeniden Oluşturuldu',
-      deckUpdated: 'Komuta Güvertesi Güncellendi',
+      deckUpdated: 'Komut Paneli Güncellendi',
       configUpdated: 'Yapılandırma Güncellendi',
       currentConfig: 'Geçerli Yapılandırma',
       help: '{name} — Yardım',
       bloodCleared: 'Kan temizlendi',
     },
     errors: {
+      invalidOnOff: '"{value}" on ya da off değil.',
+      invalidOnOffHint: 'on veya off kullanın, örneğin {command}.',
       unknownCommand: 'Bilinmeyen komut: "{sub}".',
       unknownCommandHint: 'Komutların listesi için !ced help yazın.',
-      noTokensSelected: 'Hiçbir jeton seçilmedi. Önce haritada jetonları seçin.',
-      unknownScaleAction: 'Bilinmeyen ölçek eylemi: "{action}".',
-      scaleActionHint: 'Geçerli eylemler: ön ayar, parti, hp, ac, uygulama',
-      unknownPartyPreset: 'Bilinmeyen taraf ön ayarı: "{preset}".',
+      noTokensSelected: 'Hiçbir token seçilmedi. Önce haritada tokenleri seçin.',
+      unknownScaleAction: 'Bilinmeyen ölçeklendirme eylemi: "{action}".',
+      scaleActionHint: 'Geçerli eylemler: preset, party, hp, ac, apply',
+      unknownPartyPreset: 'Bilinmeyen grup ön ayarı: "{preset}".',
       partyPresetHint: 'Geçerli ön ayarlar: {presets}',
-      missingBossPreset: 'Patronun ön ayar adı eksik.',
+      missingBossPreset: 'Boss ön ayarının adı eksik.',
       missingBossPresetHint: 'Geçerli ön ayarlar: {presets}',
-      unknownBossPreset: 'Bilinmeyen patron ön ayarı: "{preset}".',
+      unknownBossPreset: 'Bilinmeyen boss ön ayarı: "{preset}".',
       unknownBossPresetHint: 'Geçerli ön ayarlar: {presets}',
       unknownReinforceAction: 'Bilinmeyen takviye eylemi: "{action}".',
-      reinforceActionHint: 'Geçerli eylemler: çoğalt, numaralandır, göster',
-      noReinforcementsToReveal: 'Açıklanacak yeni bir takviye yok.',
-      noReinforcementsToRevealHint: 'Önce !ced takviye kopyasını kullanın.',
+      reinforceActionHint: 'Geçerli eylemler: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Gösterilecek yeni takviye yok.',
+      noReinforcementsToRevealHint: 'Önce !ced reinforce duplicate komutunu kullanın.',
       unknownLayer: 'Bilinmeyen katman: "{layer}".',
-      layerHint: 'Geçerli katmanlar: jeton, gm, harita',
-      unknownPositionAction: 'Bilinmeyen konum işlemi: "{action}".',
-      positionActionHint: 'Geçerli eylemler: kaydet, geri yükle',
+      layerHint: 'Geçerli katmanlar: token, gm, map',
+      unknownPositionAction: 'Bilinmeyen konum eylemi: "{action}".',
+      positionActionHint: 'Geçerli eylemler: save, restore',
       unknownEncounterAction: 'Bilinmeyen karşılaşma eylemi: "{action}".',
-      encounterActionHint: 'Geçerli eylemler: kaydet, yükle, sil, listele',
+      encounterActionHint: 'Geçerli eylemler: save, load, delete, list',
       encounterNameRequired: 'Karşılaşma adı gerekli.',
-      encounterNameRequiredHint: 'Örnek: !ced karşılaşması goblin pususunu kurtarır',
-      encounterNotFound: '"{name}" ile karşılaşma bulunamadı.',
+      encounterNameRequiredHint: 'Örnek: !ced encounter save goblin-ambush',
+      encounterNotFound: '"{name}" karşılaşması bulunamadı.',
       encounterNotFoundHint:
-        'Kaydedilen karşılaşmaları görmek için !ced karşılaşma listesini kullanın.',
+        'Kaydedilen karşılaşmaları görmek için !ced encounter list komutunu kullanın.',
       unknownResetScope: 'Bilinmeyen sıfırlama kapsamı: "{scope}".',
-      resetScopeHint: 'Geçerli kapsamlar: seçili, sayfa, tümü',
+      resetScopeHint: 'Geçerli kapsamlar: selected, page, all',
       unknownReportAction: 'Bilinmeyen rapor eylemi: "{action}".',
-      reportActionHint: 'Geçerli eylemler: yenile, seçildi, değiştirildi, temizle',
+      reportActionHint: 'Geçerli eylemler: refresh, selected, changed, clear',
       unknownJournalAction: 'Bilinmeyen günlük eylemi: "{action}".',
-      journalActionHint: 'Geçerli eylemler: yeniden oluşturma',
-      unknownDeckView: 'Bilinmeyen güverte görünümü: "{view}".',
-      deckViewHint: 'Geçerli görünümler: tümü, ölçeklendirme, konumlandırma, yönetici',
+      journalActionHint: 'Geçerli eylemler: rebuild',
+      unknownDeckView: 'Bilinmeyen Komut Paneli görünümü: "{view}".',
+      deckViewHint: 'Geçerli görünümler: all, scaling, positioning, admin',
       unknownConfigKey: 'Bilinmeyen yapılandırma anahtarı: "{key}".',
-      configKeyHint: 'Geçerli tuşlar: hp-bar, ac-bar, clear-blood, dil',
-      invalidHpBar: 'Geçersiz HP çubuğu: "{value}".',
+      configKeyHint: 'Geçerli ayarlar: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Geçersiz CP çubuğu: "{value}".',
       invalidHpBarHint: 'Geçerli seçenekler: {options}',
-      invalidAcBar: 'Geçersiz AC çubuğu: "{value}".',
+      invalidAcBar: 'Geçersiz ZS çubuğu: "{value}".',
       invalidAcBarHint: 'Geçerli seçenekler: {options}',
       invalidLanguage: 'Geçersiz dil: "{value}".',
       invalidLanguageHint: 'Desteklenen: {locales}',
-      invalidPartySize:
-        'Parti büyüklüğü 1 ile 30 arasında bir sayı olmalıdır ("{value}" değerini alır).',
-      invalidHpPercent: 'HP yüzdesi 1 ile 1000 arasında olmalıdır ("{value}" aldı). Örnek: 150',
-      invalidAcModifier:
-        'AC değiştirici -10 ile +10 arasında olmalıdır ("{value}" alır). Örnek: +2',
+      invalidPartySize: 'Grup boyutu 1 ile 30 arasında bir sayı olmalıdır (girilen: "{value}").',
+      invalidHpPercent: 'CP yüzdesi 1 ile 1000 arasında olmalıdır (girilen: "{value}").',
+      invalidAcModifier: 'ZS değiştiricisi -10 ile +10 arasında olmalıdır (girilen: "{value}").',
       damageScalingRemoved:
-        "Hasar ölçeklendirmesi sürüm 1.0.2'de kaldırıldı çünkü token üzerinde hiçbir şeyi değiştirmiyordu. Ön ayarlar artık yalnızca HP ve AC'yi ölçeklendiriyor; bir yaratığın daha sert vurmasını istiyorsanız hasar atışlarını kendiniz ayarlayın.",
-      invalidDuplicateCount:
-        'Yinelenen kopya sayısı 1 ile 50 arasında olmalıdır ("{value}" aldı). Örnek: 3',
+        'Hasar ölçeklendirmesi, token üzerinde hiçbir şeyi değiştirmediği için 1.0.2 sürümünde kaldırıldı. Ön ayarlar artık yalnızca CP ve ZS değerlerini ölçeklendirir; bir yaratığın daha sert vurmasını istiyorsanız hasar zarlarını kendiniz ayarlayın.',
+      invalidDuplicateCount: 'Kopya sayısı 1 ile 50 arasında olmalıdır (girilen: "{value}").',
       invalidEncounterName:
         'Geçersiz karşılaşma adı: "{name}". İsimler harf, rakam, boşluk, tire ve alt çizgi içerebilir (en fazla 64 karakter).',
-      invalidEncounterNameHint: 'Örnek: !ced karşılaşması goblin pususunu kurtarır',
+      invalidEncounterNameHint: 'Örnek: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'İşlem, {limit} sınırını aşan {requested} jetonları oluşturacaktır. Daha az jeton seçin veya daha küçük bir sayı kullanın.',
+        'Bu işlem {requested} token oluşturur ve {limit} sınırını aşar. Daha az token seçin veya daha küçük bir sayı kullanın.',
       unexpectedError: 'Beklenmeyen bir hata oluştu: {message}',
       unexpectedErrorHint: 'Ayrıntılar için API konsolunu kontrol edin.',
-      unknownBloodAction: 'Bilinmeyen kan işlemi: "{action}".',
+      unknownBloodAction: 'Bilinmeyen kan eylemi: "{action}".',
       bloodActionHint: 'Geçerli işlemler: clear page, clear all',
       bloodNotInstalled: 'Blood and Honor Modu yüklü değil.',
       invalidClearBlood: 'Geçersiz kan ayarı: "{value}".',
       invalidClearBloodHint: 'Geçerli seçenekler: {options}',
+      directorConflict:
+        'Başka bir Mod da {legacy} komutunu kullanıyor, bu yüzden Combat Encounter Director artık ona yanıt vermiyor. Makrolarınızı {command} kullanacak şekilde değiştirin.',
     },
     confirm: {
-      scalingPresetPending: "Belirteçleri seçin ve ardından Ölçeklendirmeyi Uygula'ya tıklayın.",
-      journalsRebuilt: 'Komuta Güvertesi ve durum günlüğü yeniden oluşturuldu.',
-      deckUpdated: 'Komuta Güvertesi {view} görünümü kullanılarak yeniden oluşturuldu.',
+      scalingPresetPending:
+        'Tokenleri seçin ve ardından "Seçilenlere Ölçeklendirme Uygula" düğmesine tıklayın.',
+      journalsRebuilt: 'Komut Paneli ve durum günlüğü yeniden oluşturuldu.',
+      deckUpdated: 'Komut Paneli, {view} görünümüyle yeniden oluşturuldu.',
       reportCleared: 'Rapor temizlendi.',
-      scriptReadyHint:
-        'Kontrol paneli için Combat Encounter Director - Command Deck günlüğünü açın.',
+      scriptReadyHint: 'Kontrol paneli için {handout} belgesini açın.',
       langSet: 'Dil {locale} olarak ayarlandı.',
     },
     labels: {
+      showReadyMessage: 'Yüklemede hazır mesajını göster',
       preset: 'Ön ayar',
       nearestPreset: 'En yakın ön ayar',
-      hp: 'HP',
-      ac: 'klima',
-      acModifier: 'AC değiştirici',
-      appliedTo: 'Uygulanan',
-      copiesPerToken: 'Belirteç başına kopya sayısı',
+      hp: 'CP',
+      ac: 'ZS',
+      acModifier: 'ZS değiştiricisi',
+      appliedTo: 'Uygulanan token',
+      copiesPerToken: 'Token başına kopya',
       totalCreated: 'Toplam oluşturulan',
       renamed: 'Yeniden adlandırıldı',
       layer: 'Katman',
-      moved: 'Etkilenmiş',
-      hidden: 'Gizlenmiş',
-      revealed: 'Açıklığa kavuşmuş',
+      moved: 'Taşındı',
+      hidden: 'Gizlendi',
+      revealed: 'Gösterildi',
       saved: 'Kaydedildi',
       restored: 'Geri yüklendi',
       noSavedPosition: 'Kayıtlı konum yok',
-      tokensCaptured: 'Yakalanan jetonlar',
+      tokensCaptured: 'Kaydedilen tokenler',
       loaded: 'Yüklendi',
-      missingTokens: 'Eksik jetonlar',
-      reset: 'Sıfırla',
-      notTracked: 'Takip edilmedi',
-      tokensInReport: 'Rapordaki jetonlar',
-      selectedTokensInReport: 'Raporda seçilen belirteçler',
-      changedTokensInReport: 'Rapordaki jetonlar değiştirildi',
-      hpBar: 'HP çubuğu',
-      acBar: 'Klima çubuğu',
+      missingTokens: 'Eksik tokenler',
+      reset: 'Sıfırlandı',
+      notTracked: 'Takip edilmiyor',
+      tokensInReport: 'Rapordaki tokenler',
+      selectedTokensInReport: 'Rapordaki seçili tokenler',
+      changedTokensInReport: 'Rapordaki değiştirilmiş tokenler',
+      hpBar: 'CP çubuğu',
+      acBar: 'ZS çubuğu',
       language: 'Dil',
       noEncountersSaved: 'Henüz kaydedilen karşılaşma yok.',
-      name: 'İsim',
+      name: 'Ad',
       deleted: 'Silindi',
       duplicateFailed: 'Kopyalanmadı',
       duplicateFailedHint:
-        'Resim Roll20 Kitaplığında değil — kitaplığınıza ekleyin veya simge resmini manuel olarak ayarlayın.',
+        'Resim Roll20 Kitaplığında değil — kitaplığınıza ekleyin veya token resmini elle ayarlayın.',
       bloodRemoved: 'Kan temizlendi',
       clearBlood: 'Kanı temizle',
+      hpSetTo: '{hp} olarak ayarlanır',
     },
     ui: {
+      menu: 'Menü',
+      settings: 'Ayarlar',
+      hideReady: 'Yüklemede gizle',
+      on: 'Açık',
+      off: 'Kapalı',
+      showReadyMessageDesc:
+        "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+      languageSwitch: 'O dile geçmek için bir koda tıklayın.',
       applyScalingButton: 'Seçilenlere Ölçeklendirme Uygula',
-      partyScaling: 'Parti Ölçeklendirmesi',
+      partyScaling: 'Grup Ölçeklendirmesi',
       customScaling: 'Özel Ölçeklendirme',
-      bossTools: 'Patron Araçları',
-      bossPresetHint: 'Seçilen belirteçlere ön ayarı uygula',
+      bossTools: 'Boss Araçları',
+      bossPresetHint: 'Seçilen tokenlere ön ayarı uygula',
       reinforcements: 'Takviyeler',
-      duplicateSelected: 'Kopya seçildi:',
-      customDuplicate: 'Gelenek…',
-      autoNumber: 'Otomatik Numara Seçildi',
+      duplicateSelected: 'Seçilenleri kopyala:',
+      customDuplicate: 'Başka sayı…',
+      autoNumber: 'Seçilenleri Numaralandır',
       layerVisibility: 'Katman ve Görünürlük',
       moveToLayer: 'Katmana taşı:',
-      tokenLayer: 'Jeton Katmanı',
+      tokenLayer: 'Token Katmanı',
       gmLayer: 'GM Katmanı',
       mapLayer: 'Harita Katmanı',
-      hideSelected: 'Seçileni Gizle',
-      revealSelected: 'Seçileni Göster',
+      hideSelected: 'Seçilenleri Gizle',
+      revealSelected: 'Seçilenleri Göster',
       revealReinforcements: 'Token Katmanında Göster',
-      positionSaving: 'Pozisyon Kaydetme',
-      savePositions: 'Pozisyonları Kaydet',
-      restorePositions: 'Pozisyonları Geri Yükle',
+      positionSaving: 'Konum Kaydetme',
+      savePositions: 'Konumları Kaydet',
+      restorePositions: 'Konumları Geri Yükle',
       encounterTemplates: 'Karşılaşma Şablonları',
       saveEncounter: 'Karşılaşmayı Kaydet…',
       loadEncounter: 'Karşılaşmayı Yükle…',
       deleteEncounter: 'Karşılaşmayı Sil…',
-      listEncounters: 'Karşılaşmaları Listeleme',
+      listEncounters: 'Karşılaşmaları Listele',
       resetRecovery: 'Sıfırlama ve Kurtarma',
-      resetSelected: 'Seçileni Sıfırla',
+      resetSelected: 'Seçilenleri Sıfırla',
       resetPage: 'Sayfayı Sıfırla',
       resetAll: 'Tümünü Sıfırla',
       reporting: 'Raporlama',
       refreshReport: 'Raporu Yenile',
-      selectedReport: 'Seçildi',
-      changedReport: 'Değiştirildi',
-      clearReport: 'Temizlemek',
+      selectedReport: 'Seçilenler',
+      changedReport: 'Değiştirilenler',
+      clearReport: 'Temizle',
       help: 'Yardım',
       rebuildJournals: 'Günlükleri Yeniden Oluştur',
-      commandDeck: 'Komut Güvertesi',
-      deckViewAll: 'Tüm',
+      commandDeck: 'Komut Paneli',
+      deckViewAll: 'Tümü',
       deckViewScaling: 'Ölçeklendirme',
       deckViewPositioning: 'Konumlandırma',
-      deckViewAdmin: 'Yönetici',
-      deckViewLabel: 'Görüş:',
+      deckViewAdmin: 'Yönetim',
+      deckViewLabel: 'Görünüm:',
       languageCode: 'Kod',
       languageName: 'Dil',
-      languageNative: 'Yerel ad',
-      partySizeLabel: 'Parti büyüklüğü:',
-      hpPercentLabel: "HP %'si:",
-      acModLabel: 'AC değiştirici:',
-      load: 'Yük',
-      delete: 'Silmek',
+      languageNative: 'Kendi dilindeki adı',
+      partySizeLabel: 'Grup boyutu:',
+      hpPercentLabel: 'CP %:',
+      acModLabel: 'ZS değiştiricisi:',
+      load: 'Yükle',
+      delete: 'Sil',
       quickActions: 'Hızlı Eylemler',
       config: 'Yapılandırma',
-      quickActionsDesc:
-        'En çok kullanılan parti ölçeklendirme ön ayarlarına ve patron türlerine hızlı erişim.',
+      quickActionsDesc: 'En çok kullanılan grup ön ayarlarına ve boss türlerine hızlı erişim.',
       partyScalingDesc:
-        'Ölçeklendirmeyi seçilen belirteçlere hemen uygular. Hiçbir seçim yapılmadan, Ölçeklendirmeyi Uygula için değerler aşamalandırılır.',
+        'Ölçeklendirmeyi seçilen tokenlere hemen uygular. Seçim yoksa değerleri "Seçilenlere Ölçeklendirme Uygula" için hazırlar.',
       customScalingDesc:
-        "Seçilen belirteçlere anında uygulanır. Önce bireysel değerleri aşamalandırın, ardından hiçbir belirteç seçilmediğinde Ölçeklendirmeyi Uygula'yı kullanın.",
+        'Seçilen tokenlere hemen uygulanır. Token seçili değilse değerler hazırda bekler; ardından "Seçilenlere Ölçeklendirme Uygula" düğmesini kullanın.',
       bossToolsDesc:
-        'Rol ön ayarlarını seçilen jetonlara uygulayın - Minion istatistikleri azaltır, Boss ve Legendary ise bunları güçlendirir.',
+        'Seçilen tokenlere rol ön ayarları uygulayın — Minyon değerleri düşürür, Boss ve Efsanevi yükseltir.',
       reinforcementsDesc:
-        'Seçilen jetonları haritada çoğaltın ve tekrarlanan jeton adlarını otomatik olarak numaralandırın.',
+        'Seçilen tokenleri haritada çoğaltın ve tekrarlanan token adlarını otomatik olarak numaralandırın.',
       layerVisibilityDesc:
-        'Seçilen jetonları katmanlar arasında taşıyın veya oyuncular için görünürlüğünü değiştirin.',
+        'Seçilen tokenleri katmanlar arasında taşıyın veya oyuncular için görünürlüğünü değiştirin.',
       positionSavingDesc:
-        'Anlık görüntü jetonunun geçerli sayfadaki konumları ve bunları istediğiniz zaman geri yükleyin.',
+        'Tokenlerin geçerli sayfadaki konumlarını kaydedin ve istediğiniz zaman geri yükleyin.',
       encounterTemplatesDesc:
-        'Geçerli sayfa durumunu adlandırılmış bir şablon olarak kaydedin ve sonraki oturumlarda geri yükleyin.',
+        'Sayfanın o anki durumunu adlandırılmış bir şablon olarak kaydedin ve sonraki oturumlarda geri yükleyin.',
       resetRecoveryDesc:
-        'Takip edilen tokenleri orijinal istatistiklerine geri yükleyin ve takip kayıtlarını kaldırın.',
+        'Takip edilen tokenleri özgün değerlerine döndürün ve takip kayıtlarını kaldırın.',
       reportingDesc:
-        'İzlenen belirteçlerin ve uygulanan değişikliklerin özetiyle durum günlüğünü yenileyin.',
+        'Durum günlüğünü takip edilen tokenlerin ve uygulanan değişikliklerin özetiyle yenileyin.',
       configDesc:
-        "Hangi jeton çubuklarının HP ve AC'yi izleyeceğini ayarlayın ve arayüz dilini seçin.",
+        'CP ve ZS için hangi token çubuklarının kullanılacağını ayarlayın ve arayüz dilini seçin.',
       helpDesc:
-        'Komut referansının tamamını görüntüleyin veya Komut Güvertesi ve durum günlüklerini yeniden oluşturun.',
-      setHpBar1: "HP çubuğu 1'i ayarla",
-      setHpBar2: "HP çubuğu 2'yi ayarlayın",
-      setAcBar2: "AC çubuğu 2'yi ayarlayın",
-      disableAc: "AC'yi devre dışı bırak",
-      presetReference: 'Ön Ayar Başvurusu',
+        'Tüm komutları görüntüleyin veya Komut Paneli ile durum günlüğünü yeniden oluşturun.',
+      setHpBar1: "CP çubuğu 1'i ayarla",
+      setHpBar2: "CP çubuğu 2'yi ayarla",
+      setAcBar2: "ZS çubuğu 2'yi ayarla",
+      disableAc: "ZS'yi devre dışı bırak",
+      presetReference: 'Ön Ayarlara Genel Bakış',
       presetReferenceDesc:
-        "Her ön ayarın neleri değiştirdiği. Örnekler {hp} HP ve AC {ac} olan bir canavar içindir. HP, en yakın tam sayıya yuvarlanır ve yaralı bir canavar, HP'sinin aynı payını korur.",
+        "Her ön ayarın neyi değiştirdiği. Örnekler {hp} CP ve ZS {ac} olan bir canavar içindir. CP en yakın tam sayıya yuvarlanır ve yaralı bir canavar CP'sinin aynı oranını korur.",
       partyPresets: 'Grup ön ayarları',
       bossPresets: 'Boss ön ayarları',
       presetPlayers: 'Oyuncular',
@@ -6585,113 +7565,172 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Her zaman',
       clearBlood_off: 'Asla',
       clearBloodDesc:
-        'Sayfa sıfırlama, tam sıfırlama veya karşılaşma yüklemeden sonra: Blood and Honor kanını temizlemeyi öner, her zaman temizle veya olduğu gibi bırak.',
+        'Sayfa sıfırlandıktan, her şey sıfırlandıktan veya bir karşılaşma yüklendikten sonra: Blood and Honor kanını temizlemeyi sorar, her zaman temizler ya da olduğu gibi bırakır.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} hazır.',
+      welcome:
+        "Combat Encounter Director'ı yüklediğiniz için teşekkürler. Tüm denetimler için Komut Paneli belgesini açın veya hızlı menü için {command} yazın.",
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
     },
     report: {
       summary: 'Özet',
       generated: 'Oluşturuldu',
-      tokensOnPage: 'Sayfadaki jetonlar',
-      trackedTokens: 'Takip edilen jetonlar',
+      tokensOnPage: 'Sayfadaki tokenler',
+      trackedTokens: 'Takip edilen tokenler',
       changed: 'Değiştirildi',
       hiddenGm: 'Gizli (GM katmanı)',
-      bossesLegendary: 'Patronlar / Efsanevi',
+      bossesLegendary: 'Bosslar / Efsaneviler',
       minions: 'Minyonlar',
-      noTrackedTokens: 'Takip edilen jeton yok.',
-      tokenCol: 'Jeton',
+      noTrackedTokens: 'Takip edilen token yok.',
+      tokenCol: 'Token',
       layerCol: 'Katman',
-      hpCol: 'HP',
-      acCol: 'klima',
+      hpCol: 'CP',
+      acCol: 'ZS',
       presetCol: 'Ön ayar',
+      deleted: '[silindi]',
+      placeholder: 'Bu raporu doldurmak için {command} komutunu çalıştırın.',
+      statusHandout: 'Durum',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'İkili',
+      small: 'Küçük Grup',
+      standard: 'Standart Grup',
+      large: 'Büyük Grup',
+      convention: 'Etkinlik Masası',
+      massive: 'Dev Masa',
+      minion: 'Minyon',
+      elite: 'Seçkin',
+      boss: 'Boss',
+      legendary: 'Efsanevi',
+    },
+    chat: {
+      error: 'Hata:',
+      example: 'Örnek: {command}',
+    },
+    help: {
+      scaleByPreset: 'Ön ayara göre ölçeklendir',
+      scaleByPartySize: 'Grup büyüklüğüne göre ölçeklendir',
+      setHp: 'CP yüzdesini ayarla',
+      setAcModifier: 'ZS değiştiricisini ayarla',
+      applyPendingScaling: 'Bekleyen ölçeklendirmeyi uygula',
+      bossPreset: 'Boss ön ayarı',
+      eliteMinion: 'Seçkin / Minyon',
+      legendary: 'Efsanevi',
+      duplicateTokens: 'Tokenleri çoğalt',
+      autonumberTokens: 'Tokenleri numaralandır',
+      moveToGmLayer: 'GM katmanına taşı',
+      moveToTokenLayer: 'Token katmanına taşı',
+      hideSelected: 'Seçilenleri gizle',
+      revealSelected: 'Seçilenleri göster',
+      revealById: "Kimliğe göre göster (başka Mod'lardan da)",
+      savePositions: 'Konumları kaydet',
+      restorePositions: 'Konumları geri yükle',
+      saveEncounter: 'Karşılaşmayı kaydet',
+      loadEncounter: 'Karşılaşmayı yükle',
+      listEncounters: 'Karşılaşmaları listele',
+      resetSelected: 'Seçilenleri sıfırla',
+      resetPage: 'Sayfayı sıfırla',
+      resetAll: 'Tümünü sıfırla',
+      clearBlood: 'Kanı temizle (Blood and Honor)',
+      clearBloodSetting: 'Kan temizleme ayarı',
+      reportRefresh: 'Raporu yenile',
+      reportChanged: 'Değişen tokenlerin raporu',
+      config: 'Ayarlar',
+      setLanguage: 'Dili ayarla',
+      readyMessageAtLoad: 'Yüklemede hazır mesajı',
+      rebuildJournals: 'Günlükleri yeniden oluştur',
     },
   };
 
   const TRANSLATION = {
     titles: {
-      scriptReady: 'Сценарій готовий',
-      scalingApplied: 'Застосовано масштабування',
-      scalingPresetReady: 'Попереднє налаштування масштабування готове',
-      hpUpdated: 'Оновлено масштабування HP',
-      acUpdated: 'Масштабування змінного струму оновлено',
-      bossPreset: 'Попереднє налаштування боса: {preset}',
+      scalingApplied: 'Масштабування застосовано',
+      scalingPresetReady: 'Пресет масштабування готовий',
+      hpUpdated: 'Масштабування ОЗ оновлено',
+      acUpdated: 'Масштабування КБ оновлено',
+      bossPreset: 'Пресет боса: {preset}',
       partySize: 'Розмір групи: {size}',
       reinforcementsCreated: 'Підкріплення створено',
-      tokensNumbered: 'Жетони пронумеровані',
+      tokensNumbered: 'Токени пронумеровано',
       layerChanged: 'Шар змінено',
-      tokensHidden: 'Жетони приховано',
-      tokensRevealed: 'Розкрито токени',
+      tokensHidden: 'Токени приховано',
+      tokensRevealed: 'Токени розкрито',
       positionsSaved: 'Позиції збережено',
-      positionsRestored: 'Позиції відновлені',
-      encounterSaved: 'Зустріч збережено',
-      encounterLoaded: 'Зустріч завантажена',
-      encounterDeleted: 'Зустріч видалена',
-      savedEncounters: 'Збережені зустрічі',
-      tokensReset: 'Скидання токенів',
-      pageReset: 'Скидання сторінки',
-      allReset: 'Усі токени скинути',
+      positionsRestored: 'Позиції відновлено',
+      encounterSaved: 'Сутичку збережено',
+      encounterLoaded: 'Сутичку завантажено',
+      encounterDeleted: 'Сутичку видалено',
+      savedEncounters: 'Збережені сутички',
+      tokensReset: 'Токени скинуто',
+      pageReset: 'Сторінку скинуто',
+      allReset: 'Усі токени скинуто',
       reportUpdated: 'Звіт оновлено',
       reportCleared: 'Звіт очищено',
-      journalsRebuilt: 'Журнали перебудовані',
-      deckUpdated: 'Командна колода оновлена',
+      journalsRebuilt: 'Журнали перебудовано',
+      deckUpdated: 'Панель команд оновлено',
       configUpdated: 'Конфігурацію оновлено',
       currentConfig: 'Поточна конфігурація',
       help: '{name} — Довідка',
       bloodCleared: 'Кров прибрано',
     },
     errors: {
+      invalidOnOff: '«{value}» — це не on і не off.',
+      invalidOnOffHint: 'Використовуйте on або off, наприклад {command}.',
       unknownCommand: 'Невідома команда: "{sub}".',
       unknownCommandHint: 'Введіть !ced help, щоб отримати список команд.',
-      noTokensSelected: 'Токенів не вибрано. Спочатку виберіть жетони на карті.',
-      unknownScaleAction: 'Невідома дія масштабу: "{action}".',
+      noTokensSelected: 'Токени не вибрано. Спочатку виберіть токени на карті.',
+      unknownScaleAction: 'Невідома дія масштабування: "{action}".',
       scaleActionHint: 'Допустимі дії: preset, party, hp, ac, apply',
-      unknownPartyPreset: 'Налаштування невідомої сторони: "{preset}".',
-      partyPresetHint: 'Дійсні попередні налаштування: {presets}',
-      missingBossPreset: 'Відсутня назва боса.',
-      missingBossPresetHint: 'Дійсні попередні налаштування: {presets}',
-      unknownBossPreset: 'Невідомий стиль боса: "{preset}".',
-      unknownBossPresetHint: 'Дійсні попередні налаштування: {presets}',
-      unknownReinforceAction: 'Невідома дія посилення: "{action}".',
-      reinforceActionHint: 'Допустимі дії: дублювати, перераховувати, показувати',
-      noReinforcementsToReveal: 'Немає нещодавніх підкріплень.',
+      unknownPartyPreset: 'Невідомий пресет групи: "{preset}".',
+      partyPresetHint: 'Дійсні пресети: {presets}',
+      missingBossPreset: 'Не вказано назву пресета боса.',
+      missingBossPresetHint: 'Дійсні пресети: {presets}',
+      unknownBossPreset: 'Невідомий пресет боса: "{preset}".',
+      unknownBossPresetHint: 'Дійсні пресети: {presets}',
+      unknownReinforceAction: 'Невідома дія з підкріпленням: "{action}".',
+      reinforceActionHint: 'Допустимі дії: duplicate, enumerate, show',
+      noReinforcementsToReveal: 'Немає нещодавно створеного підкріплення, яке можна розкрити.',
       noReinforcementsToRevealHint: 'Спочатку використовуйте !ced reinforce duplicate.',
       unknownLayer: 'Невідомий шар: "{layer}".',
-      layerHint: 'Дійсні шари: маркер, gm, карта',
-      unknownPositionAction: 'Невідома дія позиції: "{action}".',
-      positionActionHint: 'Допустимі дії: зберегти, відновити',
-      unknownEncounterAction: 'Невідома зустрічна дія: "{action}".',
-      encounterActionHint: 'Допустимі дії: збереження, завантаження, видалення, список',
-      encounterNameRequired: 'Потрібна назва зустрічі.',
+      layerHint: 'Дійсні шари: token, gm, map',
+      unknownPositionAction: 'Невідома дія з позиціями: "{action}".',
+      positionActionHint: 'Допустимі дії: save, restore',
+      unknownEncounterAction: 'Невідома дія із сутичкою: "{action}".',
+      encounterActionHint: 'Допустимі дії: save, load, delete, list',
+      encounterNameRequired: 'Потрібна назва сутички.',
       encounterNameRequiredHint: 'Приклад: !ced encounter save goblin-ambush',
-      encounterNotFound: 'Зустріч "{name}" не знайдено.',
+      encounterNotFound: 'Сутичку "{name}" не знайдено.',
       encounterNotFoundHint:
-        'Використовуйте список зустрічей !ced, щоб переглянути збережені зустрічі.',
+        'Використовуйте !ced encounter list, щоб переглянути збережені сутички.',
       unknownResetScope: 'Невідомий діапазон скидання: "{scope}".',
-      resetScopeHint: 'Дійсні області: вибрані, сторінка, усі',
-      unknownReportAction: 'Невідома дія звіту: "{action}".',
-      reportActionHint: 'Допустимі дії: оновити, вибрати, змінити, очистити',
+      resetScopeHint: 'Дійсні області: selected, page, all',
+      unknownReportAction: 'Невідома дія зі звітом: "{action}".',
+      reportActionHint: 'Допустимі дії: refresh, selected, changed, clear',
       unknownJournalAction: 'Невідома дія журналу: "{action}".',
-      journalActionHint: 'Допустимі дії: перебудувати',
-      unknownDeckView: 'Невідомий вигляд колоди: "{view}".',
-      deckViewHint: 'Дійсні перегляди: усі, масштабування, позиціонування, адмін',
+      journalActionHint: 'Допустимі дії: rebuild',
+      unknownDeckView: 'Невідомий вигляд панелі команд: "{view}".',
+      deckViewHint: 'Дійсні перегляди: all, scaling, positioning, admin',
       unknownConfigKey: 'Невідомий ключ конфігурації: "{key}".',
-      configKeyHint: 'Дійсні ключі: hp-bar, ac-bar, clear-blood, language',
-      invalidHpBar: 'Недійсна панель HP: "{value}".',
+      configKeyHint: 'Дійсні налаштування: hp-bar, ac-bar, clear-blood, language, ready-message',
+      invalidHpBar: 'Недійсна смуга ОЗ: "{value}".',
       invalidHpBarHint: 'Дійсні варіанти: {options}',
-      invalidAcBar: 'Недійсна панель AC: "{value}".',
+      invalidAcBar: 'Недійсна смуга КБ: "{value}".',
       invalidAcBarHint: 'Дійсні варіанти: {options}',
       invalidLanguage: 'Недійсна мова: "{value}".',
       invalidLanguageHint: 'Підтримується: {locales}',
       invalidPartySize: 'Розмір групи має бути числом від 1 до 30 (отримано "{value}").',
-      invalidHpPercent: 'Відсоток HP має бути від 1 до 1000 (отримано "{value}"). Приклад: 150',
-      invalidAcModifier: 'Модифікатор AC має бути від -10 до +10 (отримано "{value}"). Приклад: +2',
+      invalidHpPercent: 'Відсоток ОЗ має бути від 1 до 1000 (отримано "{value}").',
+      invalidAcModifier: 'Модифікатор КБ має бути від -10 до +10 (отримано "{value}").',
       damageScalingRemoved:
-        'Масштабування пошкоджень було видалено у версії 1.0.2, оскільки воно ніколи нічого не змінювало на маркері. Попередні налаштування тепер масштабують лише HP і AC; налаштуйте кидки шкоди самостійно, якщо хочете, щоб істота завдавала сильніших ударів.',
-      invalidDuplicateCount:
-        'Кількість дублікатів має бути від 1 до 50 (отримано "{value}"). Приклад: 3',
+        'Масштабування шкоди було видалено у версії 1.0.2, оскільки воно ніколи нічого не змінювало на токені. Пресети тепер масштабують лише ОЗ і КБ; якщо хочете, щоб істота била сильніше, змініть кидки шкоди самостійно.',
+      invalidDuplicateCount: 'Кількість копій має бути від 1 до 50 (отримано "{value}").',
       invalidEncounterName:
-        'Недійсна назва зустрічі: "{name}". Імена можуть містити літери, цифри, пробіли, дефіси та підкреслення (максимум 64 символи).',
+        'Недійсна назва сутички: "{name}". Назви можуть містити літери, цифри, пробіли, дефіси та підкреслення (максимум 64 символи).',
       invalidEncounterNameHint: 'Приклад: !ced encounter save goblin-ambush',
       duplicateBurstLimit:
-        'Операція призведе до створення {requested} токенів, що перевищує ліміт у {limit}. Виберіть менше жетонів або використовуйте меншу кількість.',
+        'Буде створено токенів: {requested}, що перевищує ліміт у {limit}. Виберіть менше токенів або вкажіть меншу кількість.',
       unexpectedError: 'Сталася неочікувана помилка: {message}',
       unexpectedErrorHint: 'Перевірте консоль API для отримання деталей.',
       unknownBloodAction: 'Невідома дія з кров’ю: "{action}".',
@@ -6699,142 +7738,152 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Мод Blood and Honor не встановлено.',
       invalidClearBlood: 'Недопустиме налаштування крові: "{value}".',
       invalidClearBloodHint: 'Дійсні варіанти: {options}',
+      directorConflict:
+        'Інший Mod теж використовує {legacy}, тому Combat Encounter Director більше на нього не відповідає. Змініть макроси на {command}.',
     },
     confirm: {
-      scalingPresetPending: 'Виберіть маркери, а потім натисніть «Застосувати масштабування».',
-      journalsRebuilt: 'Командну колоду та журнал статусу було відновлено.',
-      deckUpdated: 'Панель команд було перетворено за допомогою перегляду {view}.',
+      scalingPresetPending:
+        'Виберіть токени, а потім натисніть «Застосувати масштабування до вибраного».',
+      journalsRebuilt: 'Панель команд і журнал стану перебудовано.',
+      deckUpdated: 'Панель команд перебудовано з виглядом {view}.',
       reportCleared: 'Звіт очищено.',
-      scriptReadyHint:
-        'Відкрийте журнал Combat Encounter Director - Command Deck для панелі керування.',
+      scriptReadyHint: 'Панель керування — у роздатковому матеріалі {handout}.',
       langSet: 'Вибрано мову {locale}.',
     },
     labels: {
-      preset: 'Попереднє налаштування',
+      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
+      preset: 'Пресет',
       nearestPreset: 'Найближчий пресет',
-      hp: 'HP',
-      ac: 'AC',
-      acModifier: 'Модифікатор змінного струму',
-      appliedTo: 'Застосовується до',
-      copiesPerToken: 'Копії на токен',
-      totalCreated: 'Всього створено',
+      hp: 'ОЗ',
+      ac: 'КБ',
+      acModifier: 'Модифікатор КБ',
+      appliedTo: 'Застосовано до токенів',
+      copiesPerToken: 'Копій на токен',
+      totalCreated: 'Усього створено',
       renamed: 'Перейменовано',
       layer: 'Шар',
-      moved: 'Переїхав',
-      hidden: 'Прихований',
+      moved: 'Переміщено',
+      hidden: 'Приховано',
       revealed: 'Розкрито',
       saved: 'Збережено',
       restored: 'Відновлено',
       noSavedPosition: 'Немає збереженої позиції',
-      tokensCaptured: 'Жетони захоплені',
+      tokensCaptured: 'Збережено токенів',
       loaded: 'Завантажено',
-      missingTokens: 'Відсутні жетони',
-      reset: 'Скинути',
-      notTracked: 'Не відслідковується',
-      tokensInReport: 'Жетони у звіті',
-      selectedTokensInReport: 'Вибрані маркери у звіті',
-      changedTokensInReport: 'Змінено токени у звіті',
-      hpBar: 'панель HP',
-      acBar: 'AC бар',
+      missingTokens: 'Відсутні токени',
+      reset: 'Скинуто',
+      notTracked: 'Не відстежується',
+      tokensInReport: 'Токени у звіті',
+      selectedTokensInReport: 'Вибрані токени у звіті',
+      changedTokensInReport: 'Змінені токени у звіті',
+      hpBar: 'Смуга ОЗ',
+      acBar: 'Смуга КБ',
       language: 'Мова',
-      noEncountersSaved: 'Ще немає збережених зустрічей.',
-      name: "Ім'я",
+      noEncountersSaved: 'Ще немає збережених сутичок.',
+      name: 'Назва',
       deleted: 'Видалено',
-      duplicateFailed: 'Не дублюється',
+      duplicateFailed: 'Не скопійовано',
       duplicateFailedHint:
-        'Зображення немає в бібліотеці Roll20 — додайте до своєї бібліотеки або встановіть зображення маркера вручну.',
+        'Зображення немає в бібліотеці Roll20 — додайте його до своєї бібліотеки або задайте зображення токена вручну.',
       bloodRemoved: 'Кров прибрано',
       clearBlood: 'Прибрати кров',
+      hpSetTo: 'Встановлено на {hp}',
     },
     ui: {
+      menu: 'Меню',
+      settings: 'Налаштування',
+      hideReady: 'Сховати під час завантаження',
+      on: 'Увімк.',
+      off: 'Вимк.',
+      showReadyMessageDesc:
+        'Під час кожного запуску пісочниці API шепоче майстру коротку картку з кнопками Меню, Довідка та Налаштування.',
+      languageSwitch: 'Натисніть код, щоб перейти на цю мову.',
       applyScalingButton: 'Застосувати масштабування до вибраного',
-      partyScaling: 'Масштабування партії',
-      customScaling: 'Спеціальне масштабування',
-      bossTools: 'Бос Інструменти',
-      bossPresetHint: 'Застосувати попередні налаштування до вибраних маркерів',
+      partyScaling: 'Масштабування під групу',
+      customScaling: 'Власне масштабування',
+      bossTools: 'Інструменти босів',
+      bossPresetHint: 'Застосувати пресет до вибраних токенів',
       reinforcements: 'Підкріплення',
-      duplicateSelected: 'Вибрано копію:',
-      customDuplicate: 'Спеціальний…',
-      autoNumber: 'Вибрано автонумерацію',
+      duplicateSelected: 'Копіювати вибране:',
+      customDuplicate: 'Інша кількість…',
+      autoNumber: 'Пронумерувати вибране',
       layerVisibility: 'Шар і видимість',
-      moveToLayer: 'Перейти до шару:',
-      tokenLayer: 'Рівень маркерів',
-      gmLayer: 'GM Layer',
+      moveToLayer: 'Перемістити на шар:',
+      tokenLayer: 'Шар токенів',
+      gmLayer: 'Шар майстра',
       mapLayer: 'Шар карти',
       hideSelected: 'Приховати вибране',
-      revealSelected: 'Відкрити вибране',
-      revealReinforcements: 'Розкрити на шарі маркерів',
-      positionSaving: 'Збереження позиції',
+      revealSelected: 'Розкрити вибране',
+      revealReinforcements: 'Розкрити на шарі токенів',
+      positionSaving: 'Збереження позицій',
       savePositions: 'Зберегти позиції',
       restorePositions: 'Відновити позиції',
-      encounterTemplates: 'Шаблони зустрічей',
-      saveEncounter: 'Зберегти зустріч…',
-      loadEncounter: 'Завантажити зустріч…',
-      deleteEncounter: 'Видалити зустріч…',
-      listEncounters: 'Список зустрічей',
+      encounterTemplates: 'Шаблони сутичок',
+      saveEncounter: 'Зберегти сутичку…',
+      loadEncounter: 'Завантажити сутичку…',
+      deleteEncounter: 'Видалити сутичку…',
+      listEncounters: 'Список сутичок',
       resetRecovery: 'Скидання та відновлення',
       resetSelected: 'Скинути вибране',
       resetPage: 'Скинути сторінку',
       resetAll: 'Скинути все',
-      reporting: 'Звітність',
+      reporting: 'Звіт',
       refreshReport: 'Оновити звіт',
-      selectedReport: 'Вибране',
-      changedReport: 'Змінено',
-      clearReport: 'ясно',
+      selectedReport: 'Вибрані',
+      changedReport: 'Змінені',
+      clearReport: 'Очистити',
       help: 'Довідка',
       rebuildJournals: 'Перебудувати журнали',
-      commandDeck: 'Командна колода',
-      deckViewAll: 'все',
+      commandDeck: 'Панель команд',
+      deckViewAll: 'Усе',
       deckViewScaling: 'Масштабування',
-      deckViewPositioning: 'Позиціонування',
-      deckViewAdmin: 'адмін',
-      deckViewLabel: 'Переглянути:',
+      deckViewPositioning: 'Позиції',
+      deckViewAdmin: 'Керування',
+      deckViewLabel: 'Вигляд:',
       languageCode: 'Код',
       languageName: 'Мова',
-      languageNative: 'Рідна назва',
-      partySizeLabel: 'Розмір партії:',
-      hpPercentLabel: 'HP %:',
-      acModLabel: 'Модифікатор змінного струму:',
-      load: 'навантаження',
+      languageNative: 'Самоназва',
+      partySizeLabel: 'Розмір групи:',
+      hpPercentLabel: 'ОЗ %:',
+      acModLabel: 'Модифікатор КБ:',
+      load: 'Завантажити',
       delete: 'Видалити',
       quickActions: 'Швидкі дії',
       config: 'Конфігурація',
-      quickActionsDesc:
-        'Швидкий доступ до найпопулярніших пресетів масштабування груп і типів босів.',
+      quickActionsDesc: 'Швидкий доступ до найуживаніших пресетів групи й типів босів.',
       partyScalingDesc:
-        'Негайно застосовує масштабування до вибраних токенів. Без вибору, розподіляє значення для застосування масштабування.',
+        'Одразу застосовує масштабування до вибраних токенів. Якщо нічого не вибрано, зберігає значення для «Застосувати масштабування до вибраного».',
       customScalingDesc:
-        'Застосовується негайно до вибраних токенів. Спочатку відредагуйте окремі значення, а потім скористайтеся «Застосувати масштабування», якщо не вибрано маркерів.',
+        'Одразу застосовується до вибраних токенів. Якщо токени не вибрано, значення зберігаються; потім натисніть «Застосувати масштабування до вибраного».',
       bossToolsDesc:
-        'Застосуйте шаблони ролей до вибраних жетонів — Міньйон зменшує статистику, Бос і Легендарний підвищують її.',
+        'Застосуйте пресети ролей до вибраних токенів — Посіпака зменшує характеристики, Бос і Легендарний підвищують їх.',
       reinforcementsDesc:
-        'Дублюйте вибрані маркери на карті та автоматично нумеруйте повторювані назви маркерів.',
+        'Копіюйте вибрані токени на карті та автоматично нумеруйте повторювані назви.',
       layerVisibilityDesc:
-        'Переміщуйте вибрані жетони між шарами або перемикайте їх видимість для гравців.',
+        'Переміщуйте вибрані токени між шарами або перемикайте їхню видимість для гравців.',
       positionSavingDesc:
-        'Зробіть знімок позицій маркерів на поточній сторінці та відновіть їх у будь-який час.',
+        'Збережіть позиції токенів на поточній сторінці та відновлюйте їх у будь-який час.',
       encounterTemplatesDesc:
         'Збережіть поточний стан сторінки як іменований шаблон і відновіть його в наступних сесіях.',
       resetRecoveryDesc:
-        'Відновити відстежувані маркери до початкової статистики та видалити їхні записи відстеження.',
-      reportingDesc: 'Оновіть журнал статусу з описом відстежених токенів і застосованих змін.',
-      configDesc:
-        'Установіть, які панелі маркерів відстежують HP і AC, і виберіть мову інтерфейсу.',
+        'Поверніть відстежуваним токенам початкові характеристики та видаліть записи про їх відстеження.',
+      reportingDesc: 'Оновіть журнал стану підсумком відстежуваних токенів і застосованих змін.',
+      configDesc: 'Виберіть, які смуги токенів показують ОЗ і КБ, та мову інтерфейсу.',
       helpDesc:
-        'Перегляньте повну довідку про команди або перебудуйте Command Deck і журнали стану.',
-      setHpBar1: 'Встановіть шкалу HP 1',
-      setHpBar2: 'Встановіть шкалу HP 2',
-      setAcBar2: 'Встановіть AC бар 2',
-      disableAc: 'Вимкнути AC',
+        'Перегляньте повну довідку про команди або перебудуйте панель команд і журнал стану.',
+      setHpBar1: 'Смуга ОЗ: 1',
+      setHpBar2: 'Смуга ОЗ: 2',
+      setAcBar2: 'Смуга КБ: 2',
+      disableAc: 'Вимкнути КБ',
       presetReference: 'Довідка з пресетів',
       presetReferenceDesc:
-        'Що змінює кожен пресет. Приклади для монстра з {hp} HP і AC {ac}. HP округлюється до найближчого цілого числа, і поранений монстр зберігає ту саму частку свого HP.',
+        'Що змінює кожен пресет. Приклади для монстра з {hp} ОЗ і КБ {ac}. ОЗ округлюються до найближчого цілого числа, і поранений монстр зберігає ту саму частку своїх ОЗ.',
       partyPresets: 'Пресети для групи',
       bossPresets: 'Пресети босів',
       presetPlayers: 'Гравці',
       presetChanges: 'Зміни',
       presetExample: 'Приклад',
-      presetHpSet: 'встановлюється {hp}',
+      presetHpSet: 'дорівнюють {hp}',
       clearBloodCount: 'Прибрати кров ({count})',
       clearBlood_ask: 'Питати',
       clearBlood_always: 'Завжди',
@@ -6842,21 +7891,80 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Після скидання сторінки, повного скидання або завантаження сутички: запропонувати прибрати кров Blood and Honor, завжди прибирати її або залишити.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} готовий.',
+      welcome:
+        'Дякуємо, що встановили Combat Encounter Director. Відкрийте роздатковий матеріал «Панель команд», щоб побачити всі кнопки, або введіть {command} для швидкого меню.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+    },
     report: {
-      summary: 'Резюме',
-      generated: 'Сформований',
-      tokensOnPage: 'Жетони на сторінці',
+      summary: 'Підсумок',
+      generated: 'Створено',
+      tokensOnPage: 'Токени на сторінці',
       trackedTokens: 'Відстежувані токени',
-      changed: 'Змінено',
-      hiddenGm: 'Прихований (шар GM)',
-      bossesLegendary: 'Боси / Легендарний',
-      minions: 'Міньйони',
-      noTrackedTokens: 'Немає відстежених токенів.',
+      changed: 'Змінені',
+      hiddenGm: 'Приховані (шар майстра)',
+      bossesLegendary: 'Боси / Легендарні',
+      minions: 'Посіпаки',
+      noTrackedTokens: 'Немає відстежуваних токенів.',
       tokenCol: 'Токен',
       layerCol: 'Шар',
-      hpCol: 'HP',
-      acCol: 'AC',
-      presetCol: 'Попереднє налаштування',
+      hpCol: 'ОЗ',
+      acCol: 'КБ',
+      presetCol: 'Пресет',
+      deleted: '[видалено]',
+      placeholder: 'Виконайте {command}, щоб заповнити цей звіт.',
+      statusHandout: 'Стан',
+    },
+    presets: {
+      solo: 'Соло',
+      duo: 'Дует',
+      small: 'Мала група',
+      standard: 'Звичайна група',
+      large: 'Велика група',
+      convention: 'Стіл на конвенті',
+      massive: 'Величезний стіл',
+      minion: 'Посіпака',
+      elite: 'Еліта',
+      boss: 'Бос',
+      legendary: 'Легендарний',
+    },
+    chat: {
+      error: 'Помилка:',
+      example: 'Приклад: {command}',
+    },
+    help: {
+      scaleByPreset: 'Масштабувати за пресетом',
+      scaleByPartySize: 'Масштабувати за розміром групи',
+      setHp: 'Задати ОЗ у %',
+      setAcModifier: 'Задати модифікатор КБ',
+      applyPendingScaling: 'Застосувати відкладене масштабування',
+      bossPreset: 'Пресет боса',
+      eliteMinion: 'Еліта / Посіпака',
+      legendary: 'Легендарний',
+      duplicateTokens: 'Дублювати токени',
+      autonumberTokens: 'Пронумерувати токени',
+      moveToGmLayer: 'Перемістити на шар майстра',
+      moveToTokenLayer: 'Перемістити на шар токенів',
+      hideSelected: 'Приховати вибране',
+      revealSelected: 'Розкрити вибране',
+      revealById: 'Розкрити за ID (і з інших Mod)',
+      savePositions: 'Зберегти позиції',
+      restorePositions: 'Відновити позиції',
+      saveEncounter: 'Зберегти сутичку',
+      loadEncounter: 'Завантажити сутичку',
+      listEncounters: 'Список сутичок',
+      resetSelected: 'Скинути вибране',
+      resetPage: 'Скинути сторінку',
+      resetAll: 'Скинути все',
+      clearBlood: 'Прибрати кров (Blood and Honor)',
+      clearBloodSetting: 'Налаштування прибирання крові',
+      reportRefresh: 'Оновити звіт',
+      reportChanged: 'Звіт про змінені токени',
+      config: 'Налаштування',
+      setLanguage: 'Задати мову',
+      readyMessageAtLoad: 'Повідомлення про готовність під час завантаження',
+      rebuildJournals: 'Перебудувати журнали',
     },
   };
 
@@ -7143,7 +8251,7 @@ const CombatEncounterDirectorMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -7210,6 +8318,471 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
+   * Names a party or boss preset in a language.
+   *
+   * @param {{key: string}} preset Preset from PARTY_PRESETS or BOSS_PRESETS.
+   * @param {string} locale Locale code.
+   * @returns {string} Preset name.
+   */
+  function presetName(preset, locale) {
+    return t(`presets.${preset.key}`, locale);
+  }
+
+  /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
+   * Returns the text direction CSS for a locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getDirectionStyle(locale) {
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps text left to right inside right-to-left text.
+  const LTR_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // A chat command with the plain words, numbers and options after it. The group
+  // keeps the command when text is split on it.
+  const COMMAND_IN_TEXT = /(![a-z][\w-]*(?: [+-]{0,2}\w[\w-]*)*)/gi;
+
+  // An option such as --dry-run or a number such as +2 (not a hyphen inside a word).
+  const OPTION_IN_TEXT = /(?<![\p{L}\p{N}])[+-]{1,2}[a-z\d][\w-]*/giu;
+
+  // Hebrew and Arabic letters.
+  const RTL_LETTER = /[֐-ࣿ]/;
+
+  /**
+   * Wraps HTML so that it reads from left to right.
+   *
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML.
+   */
+  function ltr(html) {
+    return `<span style="${LTR_STYLE}">${html}</span>`;
+  }
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_STYLE : '';
+  }
+
+  /**
+   * Says whether text has to be kept left to right: it has no right-to-left
+   * letters, such as a name, a number or English, but the locale around it is
+   * right to left. Without this "+2" reads "2+" and "(x3)" loses a bracket.
+   *
+   * @param {string} text Text.
+   * @param {string} locale Locale code.
+   * @returns {boolean} True when the text needs its own direction.
+   */
+  function needsLtr(text, locale) {
+    return isRtl(locale) && !RTL_LETTER.test(text);
+  }
+
+  /**
+   * Keeps a name, a number or English text left to right in a right-to-left
+   * locale. Anything else is returned unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepLtr(html, locale) {
+    return needsLtr(html, locale) ? ltr(html) : html;
+  }
+
+  /**
+   * Keeps the chat commands, options and signed numbers shown in a message or
+   * handout left to right, so a right-to-left language does not move a command's
+   * "!" to its far end. Other languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    const spans = (text) =>
+      text
+        .split(COMMAND_IN_TEXT)
+        .map((part, i) => (i % 2 ? ltr(part) : part.replaceAll(OPTION_IN_TEXT, ltr)))
+        .join('');
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>') + 1;
+      // Code sets its own direction
+      const inCode = part.startsWith('code');
+      return `<${part.slice(0, end)}${inCode ? part.slice(end) : spans(part.slice(end))}`;
+    });
+    return spans(start) + parts.join('');
+  }
+
+  /**
+   * Returns true when the value is a non-null plain object.
+   *
+   * @param {*} value Value to test.
+   * @returns {boolean} True when value is a plain object.
+   */
+  function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  }
+
+  /**
+   * Coerces a Roll20 attribute value to a string.
+   *
+   * @param {*} value Raw Roll20 value.
+   * @returns {string} String representation.
+   */
+  function toText(value) {
+    if (value === undefined || value === null) {
+      return '';
+    }
+    return String(value);
+  }
+
+  /**
+   * Escapes HTML special characters to prevent XSS in chat/handout output.
+   *
+   * @param {string} text Raw text.
+   * @returns {string} Escaped text.
+   */
+  function escapeHtml(text) {
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  /**
+   * Returns a Roll20 Graphic token object by ID, or null when not found.
+   *
+   * @param {string} tokenId Roll20 graphic ID.
+   * @returns {Graphic|null} Token object or null.
+   */
+  function getGraphicToken(tokenId) {
+    if (!tokenId) {
+      return null;
+    }
+    return getObj('graphic', tokenId) || null;
+  }
+
+  /**
+   * Returns the display name of a token, falling back to 'Unknown Token'.
+   *
+   * @param {Graphic} token Roll20 Graphic object.
+   * @returns {string} Token name.
+   */
+  function getTokenName(token) {
+    return toText(token?.get('name')) || 'Unknown Token';
+  }
+
+  /**
+   * Returns all GM player IDs currently in the campaign.
+   *
+   * @returns {string[]} Array of GM player IDs.
+   */
+  function getGmPlayerIds() {
+    return findObjs({ type: 'player' })
+      .filter((player) => playerIsGM(player.id))
+      .map((player) => player.id);
+  }
+
+  /**
+   * Safely reads a Roll20 token bar value, distinguishing blank/absent from zero.
+   *
+   * Roll20 returns an empty string ("") when a bar has never been set. This is
+   * fundamentally different from a bar explicitly set to 0. Writing any value
+   * (including 0) to a previously-blank bar activates it and makes it visible in
+   * the token HUD — so callers must check `valid` before writing.
+   *
+   * @param {*} raw Raw bar value from token.get().
+   * @returns {{ valid: boolean, value: number }}
+   *   valid = false → bar is blank or unparseable; do NOT write to the bar.
+   *   valid = true  → bar has an explicit numeric value (may be 0).
+   */
+  function readBarSafe(raw) {
+    const s = toText(raw).trim();
+    if (s === '') {
+      return { valid: false, value: 0 };
+    }
+    const n = Number.parseInt(s, 10);
+    return Number.isFinite(n) ? { valid: true, value: n } : { valid: false, value: 0 };
+  }
+
+  /**
+   * Strictly parses an integer from a string, rejecting partial matches like "150abc" or "6players".
+   * Only strings that consist entirely of an optional sign followed by digits are accepted.
+   *
+   * @param {*} raw Raw value to parse.
+   * @returns {number} Parsed integer, or NaN when the input is not a strict integer string.
+   */
+  function parseStrictInt(raw) {
+    const s = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!/^[+-]?\d+$/.test(s)) {
+      return Number.NaN;
+    }
+    return Number.parseInt(s, 10);
+  }
+
+  /**
+   * Rounds a number to the nearest integer, with a minimum of 1.
+   *
+   * @param {number} value Value to round.
+   * @returns {number} Rounded value, at least 1.
+   */
+  function roundAtLeastOne(value) {
+    return Math.max(1, Math.round(value));
+  }
+
+  /**
+   * Returns the page ID for a given token.
+   *
+   * @param {Graphic} token Roll20 Graphic object.
+   * @returns {string} Page ID.
+   */
+  function getTokenPageId(token) {
+    return toText(token?.get('_pageid'));
+  }
+
+  /**
+   * Returns the current page ID viewed by a specific player.
+   * Falls back to the first GM's page when no player ID is supplied.
+   *
+   * Use this instead of getCurrentPageId() when the calling command has access
+   * to the GM's player ID — it avoids targeting the wrong page in multi-GM games.
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Current page ID.
+   */
+  function getPlayerPageId(playerId) {
+    if (playerId) {
+      const player = getObj('player', playerId);
+      if (player) {
+        return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
+      }
+    }
+    return getCurrentPageId();
+  }
+
+  /**
+   * Returns the current page ID viewed by the GM.
+   * Prefer getPlayerPageId(playerId) when a player ID is available.
+   *
+   * @returns {string} Current page ID.
+   */
+  function getCurrentPageId() {
+    const player = findObjs({ type: 'player' }).find((p) => playerIsGM(p.id));
+    if (!player) {
+      return '';
+    }
+    return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
+  }
+
+  /**
+   * Returns all graphic tokens on the given page (all layers).
+   *
+   * @param {string} pageId Roll20 page ID.
+   * @returns {Graphic[]} Token objects.
+   */
+  function getTokensOnPage(pageId) {
+    if (!pageId) {
+      return [];
+    }
+    return findObjs({ type: 'graphic', _pageid: pageId, subtype: 'token' });
+  }
+
+  // Where Roll20 keeps uploaded images, and the size word in an image's file name.
+  const IMAGES_PATH = '/images/';
+  const IMAGE_SIZE_RE = /(thumb|med|original|max)\./;
+
+  /**
+   * Converts a Roll20 image URL to the thumb-sized format required by createObj.
+   *
+   * Roll20's API rejects imgsrc values that are not thumb-sized URLs from the
+   * user's library. token.get('imgsrc') often returns a 'med' or 'max' variant;
+   * this converts it to 'thumb' so createObj accepts it.
+   *
+   * If the URL does not match the expected Roll20 image path pattern, the
+   * original string is returned unchanged.
+   *
+   * @param {string} imgsrc Raw imgsrc value from token.get('imgsrc').
+   * @returns {string} Thumb-format URL, or the original string when not matched.
+   */
+  function getCleanImgsrc(imgsrc) {
+    if (!imgsrc) {
+      return '';
+    }
+    // Found with indexOf rather than one large regular expression, so a long
+    // address cannot make the match slow.
+    const queryAt = imgsrc.indexOf('?');
+    const base = queryAt === -1 ? imgsrc : imgsrc.slice(0, queryAt);
+    const query = queryAt === -1 ? '' : imgsrc.slice(queryAt);
+    const imagesAt = base.lastIndexOf(IMAGES_PATH);
+    if (imagesAt === -1) {
+      return imgsrc;
+    }
+    const from = imagesAt + IMAGES_PATH.length;
+    const size = IMAGE_SIZE_RE.exec(base.slice(from));
+    if (!size) {
+      return imgsrc;
+    }
+    const at = from + size.index;
+    return base.slice(0, at) + 'thumb' + base.slice(at + size[1].length) + query;
+  }
+
+  /**
+   * Returns the text inside the first pair of brackets that holds something,
+   * as in "12:00:00 GMT+0000 (Coordinated Universal Time)".
+   *
+   * @param {string} text Text to search.
+   * @returns {string} The bracketed text, or an empty string.
+   */
+  function parenthesised(text) {
+    let open = text.indexOf('(');
+    while (open !== -1) {
+      const close = text.indexOf(')', open + 1);
+      if (close === -1) {
+        return '';
+      }
+      if (close > open + 1) {
+        return text.slice(open + 1, close);
+      }
+      open = text.indexOf('(', close + 1);
+    }
+    return '';
+  }
+
+  /**
+   * Formats a timestamp as "DD MMM YYYY, HH:MM:SS TZ".
+   *
+   * The timezone abbreviation is resolved via Intl.DateTimeFormat (e.g. "BST",
+   * "EST", "UTC"). If Intl is unavailable the abbreviated name is derived from
+   * the parenthesised full name in toTimeString() by taking the first letter of
+   * each word (e.g. "British Summer Time" → "BST"). Note: the time reflects the
+   * Roll20 server's local timezone, not the GM's browser timezone.
+   *
+   * @param {number} timestamp Unix timestamp in milliseconds.
+   * @returns {string} Formatted date-time string, or 'Never' for falsy input.
+   */
+  function formatTimestamp(timestamp) {
+    if (!timestamp) {
+      return 'Never';
+    }
+
+    const d = new Date(timestamp);
+    const MONTHS = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = MONTHS[d.getMonth()];
+    const year = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+
+    // Resolve timezone abbreviation.
+    // Prefer Intl.DateTimeFormat which returns named abbreviations (BST, EST…).
+    // Fall back to parsing the parenthesised name in toTimeString().
+    let tz = '';
+    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d);
+      const tzPart = parts.find((p) => p.type === 'timeZoneName');
+      if (tzPart) {
+        tz = tzPart.value;
+      }
+    }
+
+    if (!tz) {
+      const name = parenthesised(d.toTimeString());
+      // The one name whose first letters are not its abbreviation.
+      tz =
+        !name || name === 'Coordinated Universal Time'
+          ? 'UTC'
+          : name
+              .split(' ')
+              .filter(Boolean)
+              .map((w) => w[0])
+              .join('')
+              .toUpperCase();
+    }
+
+    return `${day} ${month} ${year}, ${hh}:${mm}:${ss} ${tz}`;
+  }
+
+  /**
+   * Converts a percentage modifier to a display string.
+   *
+   * @param {number} pct Percentage value (100 = no change).
+   * @returns {string} e.g. '150%', '100% (base)'
+   */
+  function formatPct(pct) {
+    if (pct === 100) {
+      return '100% (base)';
+    }
+    return `${pct}%`;
+  }
+
+  /**
+   * Converts a flat modifier to a signed display string.
+   *
+   * @param {number} mod Modifier value.
+   * @returns {string} e.g. '+2', '0', '-1'
+   */
+  function formatMod(mod) {
+    if (mod === 0) {
+      return '0';
+    }
+    return mod > 0 ? `+${mod}` : String(mod);
+  }
+
+  /**
+   * Gives a handout the Combat Encounter Director journal icon unless it already has it. Roll20
+   * stores the icon as `.../max.webp?<number>`, so it is matched on its path.
+   *
+   * @param {object|null} handout Handout.
+   * @returns {object|null} The same handout.
+   */
+  function ensureHandoutIcon(handout) {
+    if (handout && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
+    return handout;
+  }
+
+  /**
    * Creates a fresh default deck state object.
    *
    * @returns {object} Default deck state.
@@ -7242,6 +8815,8 @@ const CombatEncounterDirectorMod = (() => {
       acBar: DEFAULT_AC_BAR,
       clearBlood: DEFAULT_CLEAR_BLOOD,
       language: DEFAULT_LOCALE$1,
+      // Off by default (house style): the GM sees the welcome card once, at install.
+      showReadyMessage: false,
     };
   }
 
@@ -7256,6 +8831,13 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const s = state[STATE_KEY];
+    // A game that already has settings was set up by an earlier version, so it
+    // gets no welcome card on upgrade.
+    const upgrading = isRecord(s.config);
+
+    if (!isRecord(s.notices)) {
+      s.notices = { installed: upgrading };
+    }
 
     if (isRecord(s.config)) {
       s.config = mergeConfig(s.config);
@@ -7322,7 +8904,30 @@ const CombatEncounterDirectorMod = (() => {
       acBar: VALID_AC_BARS.includes(c.acBar) ? c.acBar : defaults.acBar,
       clearBlood: VALID_CLEAR_BLOOD.includes(c.clearBlood) ? c.clearBlood : defaults.clearBlood,
       language: normalizeLocale(c.language) || defaults.language,
+      showReadyMessage:
+        typeof c.showReadyMessage === 'boolean' ? c.showReadyMessage : defaults.showReadyMessage,
     };
+  }
+
+  /**
+   * Reads an on/off value: a boolean, or text such as 'on', 'true' or 'yes'.
+   * Roll20 sends an unticked One-Click checkbox as an empty string, which is off.
+   *
+   * @param {*} raw Value to read.
+   * @returns {boolean|null} The value, or null when it is not on or off.
+   */
+  function parseOnOff(raw) {
+    if (typeof raw === 'boolean') {
+      return raw;
+    }
+    const text = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (['on', 'true', 'yes', '1'].includes(text)) {
+      return true;
+    }
+    if (['off', 'false', 'no', '0', ''].includes(text)) {
+      return false;
+    }
+    return null;
   }
 
   /**
@@ -7346,8 +8951,44 @@ const CombatEncounterDirectorMod = (() => {
     return s.config;
   }
 
+  // The One-Click options in script.json.
+  const USEROPTION_KEYS = new Set(['hpBar', 'acBar', 'clearBlood', 'language', 'showReadyMessage']);
+
+  /**
+   * Turns the One-Click useroptions into config updates, skipping values that
+   * are not valid.
+   *
+   * @param {object} options Useroptions, by name.
+   * @returns {object} Config updates.
+   */
+  function useroptionUpdates(options) {
+    const updates = {};
+    if (VALID_HP_BARS.includes(options.hpBar)) {
+      updates.hpBar = options.hpBar;
+    }
+    if (VALID_AC_BARS.includes(options.acBar)) {
+      updates.acBar = options.acBar;
+    }
+    if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
+      updates.clearBlood = options.clearBlood;
+    }
+    const lang = normalizeLocale(options.language);
+    if (lang) {
+      updates.language = lang;
+    }
+    if ('showReadyMessage' in options) {
+      const on = parseOnOff(options.showReadyMessage);
+      if (on !== null) {
+        updates.showReadyMessage = on;
+      }
+    }
+    return updates;
+  }
+
   /**
    * Imports Roll20 One-Click useroptions into persisted config when available.
+   * Only an option whose One-Click value changed since it was last applied is
+   * applied, so a setting the GM changed in chat is not undone at every restart.
    *
    * @returns {object} The saved configuration.
    */
@@ -7366,23 +9007,18 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const options = isRecord(branch.useroptions) ? branch.useroptions : branch;
-    const updates = {};
+    const s = ensureState();
+    const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
+    const changed = {};
+    for (const [key, value] of Object.entries(options)) {
+      if (USEROPTION_KEYS.has(key) && value !== applied[key]) {
+        changed[key] = value;
+        applied[key] = value;
+      }
+    }
+    s.notices.useroptions = applied;
 
-    if (VALID_HP_BARS.includes(options.hpBar)) {
-      updates.hpBar = options.hpBar;
-    }
-    if (VALID_AC_BARS.includes(options.acBar)) {
-      updates.acBar = options.acBar;
-    }
-    if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
-      updates.clearBlood = options.clearBlood;
-    }
-    const lang = normalizeLocale(options.language);
-    if (lang) {
-      updates.language = lang;
-    }
-
-    return setConfig(updates);
+    return setConfig(useroptionUpdates(changed));
   }
 
   /**
@@ -8028,6 +9664,590 @@ const CombatEncounterDirectorMod = (() => {
     return { applied, preset };
   }
 
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every chat card's header (house style).
+  // Handouts show it as their Journal avatar instead, so their cards have none.
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+
+  const BUTTON_STYLE = [
+    `background:${COLOR_BUTTON_BG}`,
+    `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const BUTTON_SECONDARY_STYLE = [
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `color:${COLOR_TEXT}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const SECTION_LABEL_STYLE = [
+    `color:${COLOR_MUTED}`,
+    'font-size:0.8em',
+    'text-transform:uppercase',
+    'letter-spacing:0.08em',
+    'margin-top:4px',
+    'margin-bottom:2px',
+  ].join(';');
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+
+  // Tables in handouts. Roll20's handout stylesheet gives tables borders and a white background,
+  // so every table part sets its own border and background to keep the chat card's look.
+  const TABLE_RESET = 'border:none;background:transparent';
+  const TABLE_STYLE = `width:100%;border-collapse:collapse;${TABLE_RESET};margin:0;font-size:0.9em`;
+  const TH_STYLE = [
+    TABLE_RESET,
+    `border-bottom:1px solid ${COLOR_ACCENT}`,
+    `color:${COLOR_MUTED}`,
+    'padding:2px 5px',
+    'text-align:left',
+    'font-weight:normal',
+    'font-size:0.8em',
+    'text-transform:uppercase',
+    'letter-spacing:0.08em',
+  ].join(';');
+  const TD_BASE_STYLE = `${TABLE_RESET};border-bottom:1px solid ${COLOR_BORDER};padding:3px 5px`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getConfig().language);
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Returns the side a line ends on in the language in use, for a value that
+   * sits at the far edge from its label.
+   *
+   * @returns {'left'|'right'} CSS text-align value.
+   */
+  function endSide() {
+    return isRtl(getConfig().language) ? 'left' : 'right';
+  }
+
+  /**
+   * Returns the style of a table heading, which lines up with its column.
+   *
+   * @returns {string} CSS declarations.
+   */
+  function headingStyle() {
+    return isRtl(getConfig().language)
+      ? TH_STYLE.replace('text-align:left', 'text-align:right')
+      : TH_STYLE;
+  }
+
+  /**
+   * Escapes text for a card, keeping a name, a number or English left to right
+   * in a right-to-left language.
+   *
+   * @param {string} text Plain text.
+   * @returns {string} HTML.
+   */
+  function textHtml(text) {
+    return keepLtr(escapeHtml(text), getConfig().language);
+  }
+
+  /**
+   * Sends a whisper to a specific player.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content or array of HTML strings.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    const html = buildCard(title, body);
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a warning card whispered to a player.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @param {string} message Warning message.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>Warning:</strong> ${textHtml(message)}</div>`,
+      getConfig().language
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends an error card whispered to a player.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @param {string} message Error description.
+   * @param {string} [hint] Optional hint explaining how to fix the error.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${textHtml(hint)}</div>`
+      : '';
+    const lang = getConfig().language;
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${textHtml(t('chat.error', lang))}</strong> ${textHtml(message)}${hintHtml}</div>`,
+      lang
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Builds a styled chat card with a header and body.
+   *
+   * @param {string} title Header text.
+   * @param {string} body HTML body content.
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    return cardHtml(icon + escapeHtml(title), body);
+  }
+
+  /**
+   * Builds the same card for a handout: no icon in the header, because Roll20
+   * already shows the handout's avatar above its notes.
+   *
+   * @param {string} title Header text.
+   * @param {string} body HTML body content.
+   * @returns {string} HTML string.
+   */
+  function buildHandoutCard(title, body) {
+    return cardHtml(escapeHtml(title), body);
+  }
+
+  /**
+   * Wraps a header and a body in the card frame.
+   *
+   * @param {string} headerHtml Trusted header HTML.
+   * @param {string} body Trusted body HTML.
+   * @returns {string} HTML string.
+   */
+  function cardHtml(headerHtml, body) {
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${headerHtml}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(html, getConfig().language);
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+  // button in a grid or a column of rows has the same width and height and
+  // lines up with its neighbours. Each button is a one-cell table with a set
+  // height, inside a cell of a fixed width: labels wrap inside the button
+  // instead of widening it (never cut short), the height is set from the
+  // longest label, once per grid, so a wrapped label does not leave the other
+  // buttons shorter, and a row made taller by its label does not stretch the
+  // button.
+
+  // Usable width of a chat card's body; the usual character width at the
+  // buttons' font size (lower-case letters and digits, measured in Roll20,
+  // rounded up); and the border and padding around a button's text. Used to
+  // guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  // Usable width of the Command Deck handout's body.
+  const HANDOUT_BODY_PX = 460;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of a button column in rows of a label and buttons.
+  const VALUE_BUTTON_PX = 120;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand
+  // edge. border:none stops Roll20's handout styles framing every table and cell.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
+
+  /**
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {{primary?: boolean, prefixHtml?: string}} [options] Main colour, and trusted HTML before the label.
+   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string}} Button.
+   */
+  function button(label, command, options = {}) {
+    return {
+      label: String(label),
+      command,
+      primary: Boolean(options.primary),
+      prefixHtml: options.prefixHtml || '',
+    };
+  }
+
+  /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little).
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%≤✕@]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is
+   * `room` pixels wide, wrapping between words as the browser does (and inside
+   * a word that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons
+      .filter(Boolean)
+      .map((b) => textLines(b.label, b.prefixHtml ? room - 14 : room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * Draws one button as a table cell.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+    ].join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+      needsLtr(b.label, getConfig().language) ? 'direction:ltr' : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    // The button is a one-cell table of its own, so a row made taller by a
+    // wrapped label does not stretch it.
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const lines = buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};border:none"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds rows of a label with buttons in fixed-width columns at the
+   * right-hand edge, so the buttons of every row form straight columns of one
+   * width and height. A row may leave a column empty.
+   *
+   * @param {Array<{label: string, labelHtml?: string, buttons?: Array<object|null|undefined>}>} rows
+   *   Rows: label text (escaped), or trusted labelHtml; buttons from button().
+   * @param {{widths?: number[], lines?: number}} [layout] Button column widths in pixels, and a
+   *   height in lines (worked out from the labels when left out).
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const widths = layout.widths || [VALUE_BUTTON_PX];
+    const lines =
+      layout.lines ||
+      Math.max(
+        1,
+        ...widths.map((w, i) =>
+          buttonLines(
+            rows.map((r) => (r.buttons || [])[i]),
+            w
+          )
+        )
+      );
+    const body = rows.map((row) => {
+      const label = row.labelHtml ?? escapeHtml(row.label);
+      const cells = [
+        `<td style="color:${COLOR_TEXT};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:anywhere;border:none">${label}</td>`,
+      ];
+      widths.forEach((w, i) => {
+        const b = (row.buttons || [])[i];
+        cells.push(
+          b
+            ? buttonCell(b, { lines, width: `${w}px` })
+            : `<td style="width:${w}px;padding:0;border:none"></td>`
+        );
+      });
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
+  /**
+   * Builds a section label (small caps, muted).
+   *
+   * @param {string} text Section label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a table styled like the chat cards, safe inside a handout.
+   *
+   * @param {string[]} headings Column headings (plain text — will be escaped).
+   * @param {string[][]} rows Cells of each row (trusted HTML).
+   * @param {string[]} [widths=[]] CSS widths of the first columns, such as a button column.
+   * @returns {string} HTML table string.
+   */
+  function buildTable(headings, rows, widths = []) {
+    const head = headings
+      .map((h, i) => {
+        const width = widths[i] ? `;width:${widths[i]}` : '';
+        return `<th style="${headingStyle()}${width}">${escapeHtml(h)}</th>`;
+      })
+      .join('');
+    const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
+    const body = rows
+      .map(
+        (cells) =>
+          `<tr style="${TABLE_RESET}">${cells.map((c) => cellOpen + c + '</td>').join('')}</tr>`
+      )
+      .join('');
+    return `<table style="${TABLE_STYLE}"><thead><tr style="${TABLE_RESET}">${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML hr string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds an inline key-value row for status display.
+   * Both label and value are HTML-escaped. Use buildRowHtml() when the value
+   * is already trusted HTML that must not be double-escaped.
+   *
+   * @param {string} label Label text.
+   * @param {string} value Value text (plain text — will be escaped).
+   * @param {string} [valueColor] Optional color for the value.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, value, valueColor) {
+    const valueStyle = `font-weight:bold;text-align:${endSide()}`;
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:55%">${escapeHtml(label)}</td>`,
+      `<td style="${valueStyle};width:45%">${textHtml(String(value))}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  /**
+   * Returns the whisper target for a player: their quoted display name, or
+   * `gm` when no player is given (a message for every GM).
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    if (!playerId) {
+      return 'gm';
+    }
+    const player = getObj('player', playerId);
+    const raw = player ? player.get('displayname') || playerId : playerId;
+    return `"${String(raw).replaceAll('"', '')}"`;
+  }
+
   /**
    * Returns true when a snapshot value is neither null nor undefined.
    *
@@ -8270,6 +10490,89 @@ const CombatEncounterDirectorMod = (() => {
       .sort((a, b) => a.localeCompare(b));
   }
 
+  // The Mod's two handouts: the word after the Mod's name, and the English name
+  // they had before they were translated. The Command Deck keeps its English
+  // name in every language (key null); only its label is translated.
+  const HANDOUTS = {
+    panel: { key: null, english: JOURNAL_PANEL_NAME },
+    status: { key: 'report.statusHandout', english: JOURNAL_STATUS_NAME },
+  };
+
+  // Before version 1.0.2 the Command Deck was called after the Mod alone.
+  const OLD_PANEL_NAME = 'Combat Encounter Director';
+
+  /**
+   * Names one of the Mod's handouts in a language.
+   *
+   * @param {'panel'|'status'} kind Which handout.
+   * @param {string} [lang] Locale code; the GM's language when left out.
+   * @returns {string} Handout name.
+   */
+  function handoutName(kind, lang = getConfig().language) {
+    const { key, english } = HANDOUTS[kind];
+    return key ? `${SCRIPT_NAME} - ${t(key, lang)}` : english;
+  }
+
+  /**
+   * Lists every name the handout may have: in each language, in English and,
+   * for the Command Deck, its name from before version 1.0.2.
+   *
+   * @param {'panel'|'status'} kind Which handout.
+   * @returns {Set<string>} Names.
+   */
+  function knownNames(kind) {
+    const names = new Set([HANDOUTS[kind].english]);
+    for (const code of Object.keys(TRANSLATIONS)) {
+      names.add(handoutName(kind, code));
+    }
+    if (kind === 'panel') {
+      names.add(OLD_PANEL_NAME);
+    }
+    return names;
+  }
+
+  /**
+   * Finds one of the Mod's handouts by its name in the GM's language, or by any
+   * name it had before (another language, or English).
+   *
+   * @param {'panel'|'status'} kind Which handout.
+   * @returns {object|undefined} Roll20 handout.
+   */
+  function findHandout(kind) {
+    const current = findObjs({ type: 'handout', name: handoutName(kind) })[0];
+    if (current) {
+      return current;
+    }
+    const names = knownNames(kind);
+    return findObjs({ type: 'handout' }).find((h) => names.has(h.get('name')));
+  }
+
+  /**
+   * Gives a handout its name in the GM's language.
+   *
+   * @param {object} handout Roll20 handout.
+   * @param {'panel'|'status'} kind Which handout.
+   * @returns {void}
+   */
+  function nameHandout(handout, kind) {
+    const name = handoutName(kind);
+    if (handout.get('name') !== name) {
+      handout.set('name', name);
+    }
+  }
+
+  /**
+   * Gives the Status handout its name in the GM's language, when it exists.
+   *
+   * @returns {void}
+   */
+  function renameStatusHandout() {
+    const handout = findHandout('status');
+    if (handout) {
+      nameHandout(handout, 'status');
+    }
+  }
+
   /**
    * Resolves a named party preset to a scaling object.
    *
@@ -8417,17 +10720,21 @@ const CombatEncounterDirectorMod = (() => {
   // Style constants shared across journal sections
   // ---------------------------------------------------------------------------
 
-  // The active tab is a chat-style primary button that cannot be clicked
-  const BTN_TAB_ACTIVE = [
-    `background:${COLOR_ACCENT}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'font-weight:bold',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
+  // Every language-code button in the Config section has one width, so the
+  // buttons form a straight column (Blood and Honor's Help handout pattern).
+  const LOCALE_BUTTON_LAYOUT =
+    'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap';
+
+  /**
+   * Lays Command Deck buttons out in equal columns, sized for the handout's width.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button().
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table.
+   */
+  function deckGrid(buttons, columns = 2) {
+    return buildButtonGrid(buttons, columns, HANDOUT_BODY_PX);
+  }
 
   // Each section is headed like a chat card's title bar
   const SECTION_HEADER = [
@@ -8444,6 +10751,9 @@ const CombatEncounterDirectorMod = (() => {
 
   const SECTION_BODY = 'padding:2px 4px 4px 4px';
 
+  // The Languages table's Code column: one width, so every code button is the same size.
+  const LANGUAGE_CODE_WIDTH = '6em';
+
   const SECTION_DESC_STYLE = [
     `color:${COLOR_MUTED}`,
     'font-size:0.8em',
@@ -8454,15 +10764,13 @@ const CombatEncounterDirectorMod = (() => {
   const DIVIDER = `<hr style="border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0">`;
 
   /**
-   * Builds a primary action button anchor.
+   * Builds the small muted label above a group of buttons.
    *
-   * @param {string} label Button text.
-   * @param {string} command !ced command.
-   * @param {boolean} [dark=false] Use dark/secondary button style.
-   * @returns {string} HTML anchor string.
+   * @param {string} text Label text (escaped).
+   * @returns {string} HTML div string.
    */
-  function btn(label, command, dark) {
-    return dark ? buildSecondaryButton(label, command) : buildButton(label, command);
+  function groupLabel(text) {
+    return `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(text)}</div>`;
   }
 
   /**
@@ -8509,7 +10817,7 @@ const CombatEncounterDirectorMod = (() => {
 
   /**
    * Builds the pseudo-tab row shown at the top of every Command Deck view.
-   * The active tab is a non-clickable highlighted span; inactive tabs are buttons.
+   * The active tab has the primary colour; every tab is the same size.
    *
    * @param {string} activeView Currently active deck view key.
    * @param {string} lang Locale code.
@@ -8518,12 +10826,9 @@ const CombatEncounterDirectorMod = (() => {
   function buildDeckTabs(activeView, lang) {
     const tabs = DECK_VIEW_KEYS.map((key) => {
       const label = deckViewLabel(key, lang);
-      if (key === activeView) {
-        return `<span style="${BTN_TAB_ACTIVE}">${escapeHtml(label)}</span>`;
-      }
-      return btn(label, `${COMMAND} deck ${key}`, true);
+      return button(label, `${COMMAND} deck ${key}`, { primary: key === activeView });
     });
-    return `<div style="padding:4px 4px 2px 4px">${tabs.join('')}</div>`;
+    return `<div style="padding:4px 4px 2px 4px">${deckGrid(tabs, tabs.length)}</div>`;
   }
 
   // ---------------------------------------------------------------------------
@@ -8538,20 +10843,19 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildQuickActionsSection(lang) {
     const partyPresetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} scale preset ${key}`)
+      button(presetName(preset, lang), `${COMMAND} scale preset ${key}`, { primary: true })
     );
     const bossPresetButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} boss ${key}`)
+      button(presetName(preset, lang), `${COMMAND} boss ${key}`, { primary: true })
     );
 
     return [
       section(t('ui.quickActions', lang)),
       desc(t('ui.quickActionsDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      ...partyPresetButtons,
-      '</div><div style="margin-top:3px">',
-      ...bossPresetButtons,
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      deckGrid(partyPresetButtons, 2),
+      deckGrid(bossPresetButtons, 4),
+      '</div>',
     ].join('');
   }
 
@@ -8563,23 +10867,20 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildPartyScalingSection(lang) {
     const presetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} scale preset ${key}`)
+      button(presetName(preset, lang), `${COMMAND} scale preset ${key}`, { primary: true })
     );
     const sizeButtons = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((size) =>
-      btn(String(size), `${COMMAND} scale party ${size}`, true)
+      button(String(size), `${COMMAND} scale party ${size}`)
     );
 
     return [
       section(t('ui.partyScaling', lang)),
       desc(t('ui.partyScalingDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      '<div style="margin-bottom:3px">',
-      ...presetButtons,
+      deckGrid(presetButtons, 2),
+      groupLabel(t('ui.partySizeLabel', lang)),
+      deckGrid(sizeButtons, 6),
       '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-bottom:2px">${escapeHtml(t('ui.partySizeLabel', lang))}</div>`,
-      '<div>',
-      ...sizeButtons,
-      '</div></div>',
     ].join('');
   }
 
@@ -8591,23 +10892,21 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildCustomScalingSection(lang) {
     const hpButtons = [25, 50, 75, 100, 125, 150, 175, 200, 300].map((pct) =>
-      btn(`${pct}%`, `${COMMAND} scale hp ${pct}`, pct === 100)
+      button(`${pct}%`, `${COMMAND} scale hp ${pct}`, { primary: pct !== 100 })
     );
     const acButtons = [-3, -2, -1, 0, 1, 2, 3, 4, 5].map((mod) => {
       const label = mod >= 0 ? `+${mod}` : String(mod);
-      return btn(label, `${COMMAND} scale ac ${mod}`, mod === 0);
+      return button(label, `${COMMAND} scale ac ${mod}`, { primary: mod !== 0 });
     });
 
     return [
       section(t('ui.customScaling', lang)),
       desc(t('ui.customScalingDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.hpPercentLabel', lang))}</div><div>`,
-      ...hpButtons,
-      '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('ui.acModLabel', lang))}</div><div>`,
-      ...acButtons,
-      '</div>',
+      groupLabel(t('ui.hpPercentLabel', lang)),
+      deckGrid(hpButtons, 3),
+      groupLabel(t('ui.acModLabel', lang)),
+      deckGrid(acButtons, 3),
       '</div>',
     ].join('');
   }
@@ -8620,15 +10919,14 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildBossToolsSection(lang) {
     const bossButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} boss ${key}`)
+      button(presetName(preset, lang), `${COMMAND} boss ${key}`, { primary: true })
     );
 
     return [
       section(t('ui.bossTools', lang)),
       desc(t('ui.bossToolsDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      ...bossButtons,
-      '</div>',
+      `<div style="${SECTION_BODY}">`,
+      deckGrid(bossButtons, 4),
       `<div style="color:${COLOR_MUTED};font-size:0.75em;margin-top:2px">${escapeHtml(t('ui.bossPresetHint', lang))}</div>`,
       '</div>',
     ].join('');
@@ -8642,23 +10940,22 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildReinforcementsSection(lang) {
     const duplicateButtons = DUPLICATE_OPTIONS.map((count) =>
-      btn(`×${count}`, `${COMMAND} reinforce duplicate ${count}`)
+      button(`×${count}`, `${COMMAND} reinforce duplicate ${count}`, { primary: true })
     );
-    const customDuplicateButton = btn(
+    const customDuplicateButton = button(
       t('ui.customDuplicate', lang),
-      `${COMMAND} reinforce duplicate ?{Copies|3}`
+      `${COMMAND} reinforce duplicate ?{Copies|3}`,
+      { primary: true }
     );
-    const autoNumberButton = btn(t('ui.autoNumber', lang), `${COMMAND} reinforce enumerate`, true);
+    const autoNumberButton = button(t('ui.autoNumber', lang), `${COMMAND} reinforce enumerate`);
 
     return [
       section(t('ui.reinforcements', lang)),
       desc(t('ui.reinforcementsDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.duplicateSelected', lang))}</div><div>`,
-      ...duplicateButtons,
-      customDuplicateButton,
-      '</div>',
-      `<div style="margin-top:3px">${autoNumberButton}</div>`,
+      groupLabel(t('ui.duplicateSelected', lang)),
+      deckGrid(duplicateButtons, 4),
+      deckGrid([customDuplicateButton, autoNumberButton], 2),
       '</div>',
     ].join('');
   }
@@ -8671,24 +10968,23 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildLayerVisibilitySection(lang) {
     const layerButtons = [
-      btn(t('ui.tokenLayer', lang), `${COMMAND} layer token`),
-      btn(t('ui.gmLayer', lang), `${COMMAND} layer gm`),
-      btn(t('ui.mapLayer', lang), `${COMMAND} layer map`),
+      button(t('ui.tokenLayer', lang), `${COMMAND} layer token`, { primary: true }),
+      button(t('ui.gmLayer', lang), `${COMMAND} layer gm`, { primary: true }),
+      button(t('ui.mapLayer', lang), `${COMMAND} layer map`, { primary: true }),
     ];
     const visibilityButtons = [
-      btn(t('ui.hideSelected', lang), `${COMMAND} hide`),
-      btn(t('ui.revealSelected', lang), `${COMMAND} reveal`),
+      button(t('ui.hideSelected', lang), `${COMMAND} hide`, { primary: true }),
+      button(t('ui.revealSelected', lang), `${COMMAND} reveal`, { primary: true }),
     ];
 
     return [
       section(t('ui.layerVisibility', lang)),
       desc(t('ui.layerVisibilityDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.moveToLayer', lang))}</div><div>`,
-      ...layerButtons,
-      '</div><div style="margin-top:3px">',
-      ...visibilityButtons,
-      '</div></div>',
+      groupLabel(t('ui.moveToLayer', lang)),
+      deckGrid(layerButtons, 3),
+      deckGrid(visibilityButtons, 2),
+      '</div>',
     ].join('');
   }
 
@@ -8702,10 +10998,12 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.positionSaving', lang)),
       desc(t('ui.positionSavingDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.savePositions', lang), `${COMMAND} position save`, true),
-      btn(t('ui.restorePositions', lang), `${COMMAND} position restore`, true),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      deckGrid([
+        button(t('ui.savePositions', lang), `${COMMAND} position save`),
+        button(t('ui.restorePositions', lang), `${COMMAND} position restore`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -8719,22 +11017,25 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.encounterTemplates', lang)),
       desc(t('ui.encounterTemplatesDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      btn(
-        t('ui.saveEncounter', lang),
-        `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`
-      ),
-      btn(
-        t('ui.loadEncounter', lang),
-        `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`
-      ),
-      btn(
-        t('ui.deleteEncounter', lang),
-        `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`,
-        true
-      ),
-      btn(t('ui.listEncounters', lang), `${COMMAND} encounter list`, true),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      deckGrid([
+        button(
+          t('ui.saveEncounter', lang),
+          `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`,
+          { primary: true }
+        ),
+        button(
+          t('ui.loadEncounter', lang),
+          `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`,
+          { primary: true }
+        ),
+        button(
+          t('ui.deleteEncounter', lang),
+          `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`
+        ),
+        button(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -8748,15 +11049,15 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.resetRecovery', lang)),
       desc(t('ui.resetRecoveryDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-      btn(t('ui.resetPage', lang), `${COMMAND} reset page`),
-      btn(t('ui.resetAll', lang), `${COMMAND} reset all`),
-      // Shown only when the Blood and Honor Mod is installed
-      bloodInstalled()
-        ? btn(t('labels.clearBlood', lang), `${COMMAND} blood clear page`, true)
-        : '',
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      deckGrid([
+        button(t('ui.resetSelected', lang), `${COMMAND} reset selected`, { primary: true }),
+        button(t('ui.resetPage', lang), `${COMMAND} reset page`, { primary: true }),
+        button(t('ui.resetAll', lang), `${COMMAND} reset all`, { primary: true }),
+        // Shown only when the Blood and Honor Mod is installed
+        bloodInstalled() ? button(t('labels.clearBlood', lang), `${COMMAND} blood clear page`) : '',
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -8770,12 +11071,14 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.reporting', lang)),
       desc(t('ui.reportingDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
-      btn(t('ui.selectedReport', lang), `${COMMAND} report selected`, true),
-      btn(t('ui.changedReport', lang), `${COMMAND} report changed`, true),
-      btn(t('ui.clearReport', lang), `${COMMAND} report clear`, true),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      deckGrid([
+        button(t('ui.refreshReport', lang), `${COMMAND} report refresh`, { primary: true }),
+        button(t('ui.selectedReport', lang), `${COMMAND} report selected`),
+        button(t('ui.changedReport', lang), `${COMMAND} report changed`),
+        button(t('ui.clearReport', lang), `${COMMAND} report clear`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -8787,64 +11090,95 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildConfigSection(lang) {
     const hpBarButtons = [
-      btn('Bar 1', `${COMMAND} config hp-bar bar1`, true),
-      btn('Bar 2', `${COMMAND} config hp-bar bar2`, true),
-      btn('Bar 3', `${COMMAND} config hp-bar bar3`, true),
+      button('Bar 1', `${COMMAND} config hp-bar bar1`),
+      button('Bar 2', `${COMMAND} config hp-bar bar2`),
+      button('Bar 3', `${COMMAND} config hp-bar bar3`),
     ];
     const acBarButtons = [
-      btn('Bar 1', `${COMMAND} config ac-bar bar1`, true),
-      btn('Bar 2', `${COMMAND} config ac-bar bar2`, true),
-      btn('Bar 3', `${COMMAND} config ac-bar bar3`, true),
-      btn(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`, true),
+      button('Bar 1', `${COMMAND} config ac-bar bar1`),
+      button('Bar 2', `${COMMAND} config ac-bar bar2`),
+      button('Bar 3', `${COMMAND} config ac-bar bar3`),
+      button(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
     ];
     // One button opens a drop-down of every language; the list below it shows what is available
     const languageQuery = LOCALE_DEFINITIONS.map((l) => `${l.nativeName || l.name},${l.code}`).join(
       '|'
     );
-    // The same table as the other MidNite Shadow mods: flag and code, English name, native name.
-    // The language in use is in bold.
+    // The same table as the other MidNite Shadow mods: Code (flag and code), Language, Native
+    // name. The code is a button that switches to that language; the one in use is bold and
+    // has the primary button colour.
     const languageTable = buildTable(
       [t('ui.languageCode', lang), t('ui.languageName', lang), t('ui.languageNative', lang)],
       LOCALE_DEFINITIONS.map((l) => {
         const bold = (html) => (l.code === lang ? `<b>${html}</b>` : html);
         return [
-          `${buildLocaleFlag(l)}${bold(escapeHtml(l.code))}`,
-          bold(escapeHtml(l.name)),
-          bold(escapeHtml(l.nativeName || l.name)),
+          buildLocaleButton(l, lang),
+          bold(textHtml(l.name)),
+          bold(textHtml(l.nativeName || l.name)),
         ];
-      })
+      }),
+      [LANGUAGE_CODE_WIDTH]
     );
+    const ready = getConfig().showReadyMessage;
 
     return [
       section(t('ui.config', lang)),
       desc(t('ui.configDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('labels.hpBar', lang))}</div><div>`,
-      ...hpBarButtons,
-      '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.acBar', lang))}</div><div>`,
-      ...acBarButtons,
-      '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.language', lang))}</div><div>`,
-      btn(
-        `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
-        `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`,
-        true
+      groupLabel(t('labels.hpBar', lang)),
+      deckGrid(hpBarButtons, 4),
+      groupLabel(t('labels.acBar', lang)),
+      deckGrid(acBarButtons, 4),
+      groupLabel(t('labels.language', lang)),
+      deckGrid(
+        [
+          button(
+            `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
+            `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`
+          ),
+        ],
+        1
       ),
-      '</div>',
       ...(bloodInstalled()
         ? [
-            `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t(`ui.clearBlood_${getConfig().clearBlood}`, lang))}</b></div><div>`,
-            ...VALID_CLEAR_BLOOD.map((mode) =>
-              btn(t(`ui.clearBlood_${mode}`, lang), `${COMMAND} config clear-blood ${mode}`, true)
+            `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t('ui.clearBlood_' + getConfig().clearBlood, lang))}</b></div>`,
+            deckGrid(
+              VALID_CLEAR_BLOOD.map((mode) =>
+                button(t('ui.clearBlood_' + mode, lang), `${COMMAND} config clear-blood ${mode}`)
+              ),
+              3
             ),
-            '</div>',
             `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
           ]
         : []),
-      `<div style="margin-top:4px">${languageTable}</div>`,
+      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div>`,
+      deckGrid([
+        button(t('ui.on', lang), `${COMMAND} config ready-message on`, { primary: !ready }),
+        button(t('ui.off', lang), `${COMMAND} config ready-message off`, { primary: ready }),
+      ]),
+      `<div style="font-size:0.8em">${escapeHtml(t('ui.showReadyMessageDesc', lang))}</div>`,
+      `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(t('ui.languageSwitch', lang))}</div>`,
+      `<div style="margin-top:2px">${languageTable}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds the first cell of a Languages-table row: the flag and code as a
+   * button that switches to that language (house pattern). The language in use
+   * has the primary style, the others the secondary one.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
+    const command = `${COMMAND} config language ${locale.code}`;
+    const layout = style.replace(BUTTON_INLINE_LAYOUT, LOCALE_BUTTON_LAYOUT);
+    // The flag comes before the code, or it would cover it in right-to-left text
+    const direction = isRtl(current) ? ';direction:ltr' : '';
+    return `<a href="${escapeHtml(command)}" style="${layout}${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -8888,10 +11222,12 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.help', lang)),
       desc(t('ui.helpDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.help', lang), `${COMMAND} help`, true),
-      btn(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`, true),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      deckGrid([
+        button(t('ui.help', lang), `${COMMAND} help`),
+        button(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -8951,11 +11287,12 @@ const CombatEncounterDirectorMod = (() => {
       : `${preset.hp}%`;
     const newHp = setHp ? preset.hp : roundAtLeastOne((EXAMPLE_HP * preset.hp) / 100);
     const lines = (rows) => rows.join('<br>');
+    const change = (from, to) => textHtml(`${from} → ${to}`);
     return [
-      lines([`${hpLabel} ${hpChange}`, `${acLabel} ${signed(preset.ac)}`]),
+      lines([`${hpLabel} ${hpChange}`, `${acLabel} ${textHtml(signed(preset.ac))}`]),
       lines([
-        `${hpLabel} ${EXAMPLE_HP} → ${newHp}`,
-        `${acLabel} ${EXAMPLE_AC} → ${EXAMPLE_AC + preset.ac}`,
+        `${hpLabel} ${change(EXAMPLE_HP, newHp)}`,
+        `${acLabel} ${change(EXAMPLE_AC, EXAMPLE_AC + preset.ac)}`,
       ]),
     ];
   }
@@ -8978,15 +11315,15 @@ const CombatEncounterDirectorMod = (() => {
         t('ui.presetExample', lang),
       ],
       Object.values(PARTY_PRESETS).map((preset) => [
-        escapeHtml(preset.label),
-        sizes.get(preset) || '',
+        textHtml(presetName(preset, lang)),
+        textHtml(sizes.get(preset) || ''),
         ...presetCells(preset, lang),
       ])
     );
     const bossTable = buildTable(
       [t('labels.preset', lang), t('ui.presetChanges', lang), t('ui.presetExample', lang)],
       Object.values(BOSS_PRESETS).map((preset) => [
-        escapeHtml(preset.label),
+        textHtml(presetName(preset, lang)),
         ...presetCells(preset, lang),
       ])
     );
@@ -9058,7 +11395,7 @@ const CombatEncounterDirectorMod = (() => {
   function buildDeckHeader(activeView, lang) {
     const viewLabel = deckViewLabel(activeView, lang);
     return [
-      `<div style="font-size:0.75em;color:${COLOR_MUTED};text-align:right">`,
+      `<div style="font-size:0.75em;color:${COLOR_MUTED};text-align:${endSide()}">`,
       `${escapeHtml(t('ui.deckViewLabel', lang))} ${escapeHtml(viewLabel)}`,
       '</div>',
     ].join('');
@@ -9086,7 +11423,7 @@ const CombatEncounterDirectorMod = (() => {
       .join('');
 
     // The deck is one chat card: the same frame, title bar and buttons as CED's chat replies
-    return buildCard(
+    return buildHandoutCard(
       `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
       [buildDeckHeader(activeView, lang), buildDeckTabs(activeView, lang), sectionHtml].join('')
     );
@@ -9097,31 +11434,22 @@ const CombatEncounterDirectorMod = (() => {
   // ---------------------------------------------------------------------------
 
   /**
-   * Creates or updates the Command Deck handout.
-   * Migrates the old 'Combat Encounter Director' handout name if found.
+   * Creates or updates the Command Deck handout, named in the GM's language.
+   * Finds it under any name it had before: English, another language or the
+   * Mod's name alone.
    *
    * @param {string} [view] Deck view to render. Defaults to DEFAULT_DECK_VIEW.
    * @returns {void}
    */
   function installControlPanelHandout(view = DEFAULT_DECK_VIEW) {
     const html = buildCommandDeck(view);
-
-    // Migrate old journal name from before the Command Deck rename.
-    const OLD_PANEL_NAME = 'Combat Encounter Director';
-    const legacy = findObjs({ type: 'handout', name: OLD_PANEL_NAME })[0];
-    if (legacy) {
-      legacy.set('name', JOURNAL_PANEL_NAME);
-      legacy.set('notes', html);
-      ensureHandoutIcon(legacy);
-      return;
-    }
-
-    const existing = findObjs({ type: 'handout', name: JOURNAL_PANEL_NAME })[0];
+    const existing = findHandout('panel');
     if (existing) {
+      nameHandout(existing, 'panel');
       existing.set('notes', html);
       ensureHandoutIcon(existing);
     } else {
-      createObj('handout', { name: JOURNAL_PANEL_NAME, notes: html, avatar: HANDOUT_ICON });
+      createObj('handout', { name: handoutName('panel'), notes: html, avatar: HANDOUT_ICON });
     }
   }
 
@@ -9131,15 +11459,22 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {void}
    */
   function installStatusHandout() {
-    const placeholder = buildCard(
-      t('report.summary', getConfig().language),
-      `<div style="color:${COLOR_MUTED};font-style:italic">Run <strong>!ced report refresh</strong> to populate this report.</div>`
+    const lang = getConfig().language;
+    const command = `<strong>${COMMAND} report refresh</strong>`;
+    const placeholder = buildHandoutCard(
+      t('report.summary', lang),
+      `<div style="color:${COLOR_MUTED};font-style:italic">${keepLtr(escapeHtml(t('report.placeholder', lang)).replace('{command}', command), lang)}</div>`
     );
-    const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
+    const existing = findHandout('status');
     if (existing) {
+      nameHandout(existing, 'status');
       ensureHandoutIcon(existing);
     } else {
-      createObj('handout', { name: JOURNAL_STATUS_NAME, notes: placeholder, avatar: HANDOUT_ICON });
+      createObj('handout', {
+        name: handoutName('status'),
+        notes: placeholder,
+        avatar: HANDOUT_ICON,
+      });
     }
   }
 
@@ -9151,7 +11486,7 @@ const CombatEncounterDirectorMod = (() => {
   const RESET = TABLE_RESET;
   const TR_STYLE = RESET;
   const SUMMARY_TD_LABEL_STYLE = `${RESET};padding:1px 0;color:${COLOR_MUTED}`;
-  const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold;text-align:right`;
+  const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold`;
   const TD_BASE = TD_BASE_STYLE;
   const TD_STYLE = `${TD_BASE};color:${COLOR_TEXT};font-weight:bold`;
   const TD_CHANGED_STYLE = `${TD_BASE};color:${COLOR_CHANGED};font-weight:bold`;
@@ -9179,6 +11514,18 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
+   * Names a token's boss preset in the GM's language. A record saved under a
+   * preset this version doesn't know shows its stored word.
+   *
+   * @param {string} key Preset key saved on the token's record.
+   * @param {string} lang Locale code.
+   * @returns {string} Preset name.
+   */
+  function bossPresetLabel(key, lang) {
+    return Object.hasOwn(BOSS_PRESETS, key) ? presetName(BOSS_PRESETS[key], lang) : key;
+  }
+
+  /**
    * Builds an HTML table row for a single tracked token.
    *
    * @param {object} record Token state record.
@@ -9187,12 +11534,10 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML tr string.
    */
   function buildTokenRow(record, token, lang) {
-    const name = token
-      ? escapeHtml(getTokenName(token))
-      : `<em style="color:${COLOR_MUTED}">—</em>`;
+    const name = token ? textHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
     const layer = token
       ? layerLabel(token.get('layer'), lang)
-      : `<em style="color:${COLOR_MUTED}">[deleted]</em>`;
+      : `<em style="color:${COLOR_MUTED}">${textHtml(t('report.deleted', lang))}</em>`;
 
     const hpChanged = record.hpModifier !== 100;
     const acChanged = record.acModifier !== 0;
@@ -9200,15 +11545,15 @@ const CombatEncounterDirectorMod = (() => {
     // Minions are flagged with -999: their hit points are set to 1, not scaled
     const hpText = record.hpModifier === -999 ? '= 1' : formatPct(record.hpModifier);
     const hpCell = hpChanged
-      ? `<td style="${TD_CHANGED_STYLE}">${hpText}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(hpText)}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     const acCell = acChanged
-      ? `<td style="${TD_CHANGED_STYLE}">${formatMod(record.acModifier)}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(formatMod(record.acModifier))}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     const presetCell = record.preset
-      ? `<td style="${TD_CHANGED_STYLE}">${escapeHtml(record.preset)}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(bossPresetLabel(record.preset, lang))}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     return [
@@ -9243,7 +11588,7 @@ const CombatEncounterDirectorMod = (() => {
     const bossCount = records.filter((r) => ['boss', 'legendary'].includes(r.preset)).length;
     const minionCount = records.filter((r) => r.preset === 'minion').length;
 
-    const summaryHtml = buildCard(
+    const summaryHtml = buildHandoutCard(
       t('report.summary', lang),
       [
         `<table style="${TABLE_STYLE}">`,
@@ -9262,7 +11607,7 @@ const CombatEncounterDirectorMod = (() => {
       return (
         summaryHtml +
         CARD_GAP +
-        buildCard(
+        buildHandoutCard(
           t('report.trackedTokens', lang),
           `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('report.noTrackedTokens', lang))}</div>`
         )
@@ -9272,11 +11617,11 @@ const CombatEncounterDirectorMod = (() => {
     const tableHtml = [
       `<table style="${TABLE_STYLE}">`,
       `<thead><tr style="${TR_STYLE}">`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.layerCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.hpCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.acCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.presetCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.layerCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.hpCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.acCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.presetCol', lang))}</th>`,
       '</tr></thead>',
       '<tbody>',
       ...records.map((record) => buildTokenRow(record, getGraphicToken(record.tokenId), lang)),
@@ -9284,7 +11629,7 @@ const CombatEncounterDirectorMod = (() => {
       '</table>',
     ].join('');
 
-    return summaryHtml + CARD_GAP + buildCard(t('report.trackedTokens', lang), tableHtml);
+    return summaryHtml + CARD_GAP + buildHandoutCard(t('report.trackedTokens', lang), tableHtml);
   }
 
   /**
@@ -9296,13 +11641,12 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML string.
    */
   function buildSummaryRow(label, value, valueColor) {
-    const valStyle = valueColor
-      ? `${SUMMARY_TD_VALUE_STYLE};color:${valueColor}`
-      : SUMMARY_TD_VALUE_STYLE;
+    const style = `${SUMMARY_TD_VALUE_STYLE};text-align:${endSide()}`;
+    const valStyle = valueColor ? `${style};color:${valueColor}` : style;
     return [
       `<tr style="${TR_STYLE}">`,
       `<td style="${SUMMARY_TD_LABEL_STYLE}">${escapeHtml(label)}</td>`,
-      `<td style="${valStyle}">${escapeHtml(value)}</td>`,
+      `<td style="${valStyle}">${textHtml(value)}</td>`,
       '</tr>',
     ].join('');
   }
@@ -9314,13 +11658,14 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {void}
    */
   function updateStatusHandout(content) {
-    const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
+    const existing = findHandout('status');
     if (existing) {
+      nameHandout(existing, 'status');
       existing.set('notes', content);
       ensureHandoutIcon(existing);
     } else {
       createObj('handout', {
-        name: JOURNAL_STATUS_NAME,
+        name: handoutName('status'),
         notes: content,
         avatar: HANDOUT_ICON,
       });
@@ -9405,7 +11750,7 @@ const CombatEncounterDirectorMod = (() => {
    */
   function clearStatusReport() {
     const lang = getConfig().language;
-    const emptyHtml = buildCard(
+    const emptyHtml = buildHandoutCard(
       t('report.summary', lang),
       `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('confirm.reportCleared', lang))}</div>`
     );
@@ -9630,10 +11975,65 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} Base name without trailing number.
    */
   function stripEnumeration(name) {
-    return name
-      .replace(/\s*\(\d+\)$/, '')
-      .replace(/\s+\d+$/, '')
-      .trim();
+    return stripTrailingNumber(stripTrailingCopyNumber(name)).trim();
+  }
+
+  /**
+   * Tells whether a one-character string is an ASCII digit.
+   *
+   * @param {string} ch One character.
+   * @returns {boolean} True for 0–9.
+   */
+  function isDigit(ch) {
+    return ch >= '0' && ch <= '9';
+  }
+
+  /**
+   * Returns the index where a run of digits ending at `end` starts.
+   *
+   * @param {string} text Text to scan.
+   * @param {number} end Index just after the last character to look at.
+   * @returns {number} Start of the digit run (equal to `end` when there is none).
+   */
+  function digitRunStart(text, end) {
+    let i = end;
+    while (i > 0 && isDigit(text[i - 1])) {
+      i--;
+    }
+    return i;
+  }
+
+  /**
+   * Removes a "(1)" that Roll20's Enumerate Tokens adds at the end of a name,
+   * with any white space before it. Scans by hand, so a long name costs one pass.
+   *
+   * @param {string} name Token name.
+   * @returns {string} Name without the trailing "(n)".
+   */
+  function stripTrailingCopyNumber(name) {
+    if (!name.endsWith(')')) {
+      return name;
+    }
+    const close = name.length - 1;
+    const start = digitRunStart(name, close);
+    if (start === close || start === 0 || name[start - 1] !== '(') {
+      return name;
+    }
+    return name.slice(0, start - 1).trimEnd();
+  }
+
+  /**
+   * Removes a trailing " 3" (white space, then digits) from a name.
+   *
+   * @param {string} name Token name.
+   * @returns {string} Name without the trailing number.
+   */
+  function stripTrailingNumber(name) {
+    const start = digitRunStart(name, name.length);
+    if (start === name.length || start === 0 || !/\s/.test(name[start - 1])) {
+      return name;
+    }
+    return name.slice(0, start).trimEnd();
   }
 
   /**
@@ -9794,6 +12194,18 @@ const CombatEncounterDirectorMod = (() => {
   ]);
 
   /**
+   * Tells whether a chat message is a command, as a whole word: `!cedhide` is
+   * not `!ced`, and may belong to another Mod.
+   *
+   * @param {string} content Chat message.
+   * @param {string} command Command word.
+   * @returns {boolean} True when the message is that command.
+   */
+  function isCommand(content, command) {
+    return content.split(/\s/, 1)[0] === command;
+  }
+
+  /**
    * Takes `--ids id1,id2` (or `--ids id1 id2`) out of the arguments.
    *
    * @param {string[]} args Command arguments.
@@ -9860,7 +12272,7 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const rawContent = msg.content || '';
-    if (!rawContent.startsWith(COMMAND)) {
+    if (!isCommand(rawContent, COMMAND)) {
       return;
     }
 
@@ -9883,9 +12295,9 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
-   * Handles the legacy `!ced` command for backward compatibility with v1.0.0.
+   * Handles the legacy `!director` command for backward compatibility with v1.0.0.
    *
-   * If the Director script (the community mod that also uses `!ced`) is
+   * If the Director script (the community mod that also uses `!director`) is
    * detected via its state key, only a deprecation whisper is sent and the
    * command is NOT processed — the other mod will handle it.
    *
@@ -9901,12 +12313,7 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const rawContent = msg.content || '';
-    if (!rawContent.startsWith(LEGACY_COMMAND)) {
-      return;
-    }
-
-    // Ignore if the message is actually the new !ced command (prefix overlap guard).
-    if (rawContent.startsWith(COMMAND)) {
+    if (!isCommand(rawContent, LEGACY_COMMAND)) {
       return;
     }
 
@@ -9922,11 +12329,10 @@ const CombatEncounterDirectorMod = (() => {
     const directorConflict = globalThis.state?.[DIRECTOR_CONFLICT_STATE_KEY] !== undefined;
 
     if (directorConflict) {
-      // Another mod owns !ced — just notify the GM and bail out.
+      // Another mod owns !director — just notify the GM and bail out.
       whisperWarning(
         playerId,
-        `⚠️ Command Conflict Detected — Another script is using !ced. ` +
-          `Please update your macros to use !ced to access Combat Encounter Director.`
+        t('errors.directorConflict', locale(), { legacy: LEGACY_COMMAND, command: COMMAND })
       );
       return;
     }
@@ -10040,7 +12446,7 @@ const CombatEncounterDirectorMod = (() => {
       apply: () => handleScaleApply(msg, playerId, lang),
     };
 
-    if (handlers[action]) {
+    if (Object.hasOwn(handlers, action)) {
       handlers[action]();
       return;
     }
@@ -10081,7 +12487,7 @@ const CombatEncounterDirectorMod = (() => {
         playerId,
         t('titles.scalingApplied', lang),
         [
-          buildRow(t('labels.preset', lang), preset.label),
+          buildRow(t('labels.preset', lang), presetName(preset, lang)),
           buildRow(t('labels.hp', lang), `${preset.hp}%`),
           buildRow(t('labels.ac', lang), formatMod(preset.ac)),
           buildDivider(),
@@ -10099,7 +12505,10 @@ const CombatEncounterDirectorMod = (() => {
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
         `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-        buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+        buildButtonGrid(
+          [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+          1
+        ),
       ].join('')
     );
   }
@@ -10119,7 +12528,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidPartySize', lang, { value: partySizeRaw }),
-        `Example: ${COMMAND} scale party 6`
+        t('chat.example', lang, { command: `${COMMAND} scale party 6` })
       );
       return;
     }
@@ -10134,7 +12543,7 @@ const CombatEncounterDirectorMod = (() => {
         playerId,
         t('titles.scalingApplied', lang),
         [
-          buildRow(t('labels.nearestPreset', lang), preset.label),
+          buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
           buildRow(t('labels.hp', lang), `${preset.hp}%`),
           buildRow(t('labels.ac', lang), formatMod(preset.ac)),
           buildDivider(),
@@ -10148,12 +12557,15 @@ const CombatEncounterDirectorMod = (() => {
       playerId,
       t('titles.partySize', lang, { size: parsed.value }),
       [
-        buildRow(t('labels.nearestPreset', lang), preset.label),
+        buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
         `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-        buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+        buildButtonGrid(
+          [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+          1
+        ),
       ].join('')
     );
   }
@@ -10173,7 +12585,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidHpPercent', lang, { value: hpRaw }),
-        `Example: ${COMMAND} scale hp 150`
+        t('chat.example', lang, { command: `${COMMAND} scale hp 150` })
       );
       return;
     }
@@ -10197,7 +12609,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidAcModifier', lang, { value: acRaw }),
-        `Example: ${COMMAND} scale ac +2`
+        t('chat.example', lang, { command: `${COMMAND} scale ac +2` })
       );
       return;
     }
@@ -10271,7 +12683,10 @@ const CombatEncounterDirectorMod = (() => {
         buildRow(t('labels.hp', lang), `${profile.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(profile.ac)),
         buildDivider(),
-        buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+        buildButtonGrid(
+          [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+          1
+        ),
       ].join('')
     );
   }
@@ -10317,11 +12732,11 @@ const CombatEncounterDirectorMod = (() => {
 
     whisper(
       playerId,
-      t('titles.bossPreset', lang, { preset: preset.label }),
+      t('titles.bossPreset', lang, { preset: presetName(preset, lang) }),
       [
         buildRow(
           t('labels.hp', lang),
-          preset.hpMode === 'set' ? `Set to ${preset.hp}` : `${preset.hp}%`
+          preset.hpMode === 'set' ? t('labels.hpSetTo', lang, { hp: preset.hp }) : `${preset.hp}%`
         ),
         buildRow(
           t('labels.acModifier', lang),
@@ -10350,7 +12765,7 @@ const CombatEncounterDirectorMod = (() => {
       enumerate: () => handleReinforceEnumerate(msg, playerId, lang),
     };
 
-    if (handlers[action]) {
+    if (Object.hasOwn(handlers, action)) {
       handlers[action]();
       return;
     }
@@ -10377,7 +12792,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidDuplicateCount', lang, { value: countRaw }),
-        `Example: ${COMMAND} reinforce duplicate 3`
+        t('chat.example', lang, { command: `${COMMAND} reinforce duplicate 3` })
       );
       return;
     }
@@ -10408,16 +12823,23 @@ const CombatEncounterDirectorMod = (() => {
         buildRow(t('labels.copiesPerToken', lang), String(parsed.value)),
         buildRow(t('labels.totalCreated', lang), String(result.created)),
         buildDivider(),
-        ...result.names.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+        ...result.names.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
         result.created > 0
-          ? buildButton(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`)
+          ? buildButtonGrid(
+              [
+                button(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`, {
+                  primary: true,
+                }),
+              ],
+              1
+            )
           : '',
         result.failedNames.length > 0
           ? [
               buildDivider(),
               buildRow(t('labels.duplicateFailed', lang), String(result.failedCount)),
               ...result.failedNames.map(
-                (n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`
+                (n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`
               ),
               `<div style="font-size:0.8em;margin-top:4px;opacity:0.75">${escapeHtml(t('labels.duplicateFailedHint', lang))}</div>`,
             ].join('')
@@ -10482,7 +12904,7 @@ const CombatEncounterDirectorMod = (() => {
       [
         buildRow(t('labels.renamed', lang), String(result.renamed.length)),
         buildDivider(),
-        ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+        ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
       ].join('')
     );
   }
@@ -10499,9 +12921,8 @@ const CombatEncounterDirectorMod = (() => {
     const [layerArg] = args;
     const lang = locale();
     const layerMap = { token: LAYER_TOKEN, gm: LAYER_GM, map: LAYER_MAP };
-    const layer = layerMap[layerArg];
 
-    if (!layer) {
+    if (!Object.hasOwn(layerMap, layerArg)) {
       whisperError(
         playerId,
         t('errors.unknownLayer', lang, { layer: layerArg }),
@@ -10516,7 +12937,7 @@ const CombatEncounterDirectorMod = (() => {
       return;
     }
 
-    const result = moveSelectedToLayer(msg, layer);
+    const result = moveSelectedToLayer(msg, layerMap[layerArg]);
     whisper(
       playerId,
       t('titles.layerChanged', lang),
@@ -10652,7 +13073,8 @@ const CombatEncounterDirectorMod = (() => {
         );
         return;
       }
-      if (!ENCOUNTER_NAME_RE.test(name)) {
+      // JavaScript would take a template called __proto__ for the object's prototype
+      if (!ENCOUNTER_NAME_RE.test(name) || name === '__proto__') {
         whisperError(
           playerId,
           t('errors.invalidEncounterName', lang, { name }),
@@ -10728,15 +13150,19 @@ const CombatEncounterDirectorMod = (() => {
           );
           return;
         }
-        const rows = names.map(
-          (n) =>
-            `<div>${escapeHtml(n)} ` +
-            buildSecondaryButton(t('ui.load', lang), `${COMMAND} encounter load ${n}`) +
-            ` ` +
-            buildSecondaryButton(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`) +
-            `</div>`
+        // Name on the left, Load and Delete in two fixed-width columns on the right
+        const rows = names.map((n) => ({
+          label: n,
+          buttons: [
+            button(t('ui.load', lang), `${COMMAND} encounter load ${n}`),
+            button(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`),
+          ],
+        }));
+        whisper(
+          playerId,
+          t('titles.savedEncounters', lang),
+          buildButtonRows(rows, { widths: ENCOUNTER_BUTTON_PX })
         );
-        whisper(playerId, t('titles.savedEncounters', lang), rows.join(''));
         break;
       }
 
@@ -10774,11 +13200,12 @@ const CombatEncounterDirectorMod = (() => {
     if (count === 0) {
       return [];
     }
+    const scope = pageId ? `page ${pageId}` : 'all';
     return [
       buildDivider(),
-      buildSecondaryButton(
-        t('ui.clearBloodCount', lang, { count }),
-        `${COMMAND} blood clear ${pageId ? `page ${pageId}` : 'all'}`
+      buildButtonGrid(
+        [button(t('ui.clearBloodCount', lang, { count }), `${COMMAND} blood clear ${scope}`)],
+        1
       ),
     ];
   }
@@ -11074,6 +13501,11 @@ const CombatEncounterDirectorMod = (() => {
         break;
       }
 
+      case 'ready-message':
+      case 'showReadyMessage':
+        setReadyMessage(value, playerId, lang);
+        break;
+
       case 'language': {
         const normalized = normalizeLocale(value);
         if (!normalized) {
@@ -11087,6 +13519,7 @@ const CombatEncounterDirectorMod = (() => {
         setConfig({ language: normalized });
         // Rewrite the Command Deck in the new language, on the view the GM was using
         installControlPanelHandout(getDeckView());
+        renameStatusHandout();
         // Use the NEW language for the confirmation so the GM sees it's working.
         whisper(
           playerId,
@@ -11097,44 +13530,9 @@ const CombatEncounterDirectorMod = (() => {
       }
 
       case undefined:
-      case '': {
-        const config = getConfig();
-        // The blood setting only means something with Blood and Honor installed
-        const withBlood = bloodInstalled();
-        whisper(
-          playerId,
-          t('titles.currentConfig', lang),
-          [
-            buildRow(t('labels.hpBar', lang), config.hpBar),
-            buildRow(t('labels.acBar', lang), config.acBar),
-            buildRow(t('labels.language', lang), config.language),
-            withBlood
-              ? buildRow(
-                  t('labels.clearBlood', lang),
-                  t(`ui.clearBlood_${config.clearBlood}`, lang)
-                )
-              : '',
-            buildDivider(),
-            buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
-            buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
-            buildDivider(),
-            buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
-            buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
-            ...(withBlood
-              ? [
-                  buildDivider(),
-                  ...VALID_CLEAR_BLOOD.map((mode) =>
-                    buildSecondaryButton(
-                      `${t('labels.clearBlood', lang)}: ${t(`ui.clearBlood_${mode}`, lang)}`,
-                      `${COMMAND} config clear-blood ${mode}`
-                    )
-                  ),
-                ]
-              : []),
-          ].join('')
-        );
+      case '':
+        showConfig(playerId, lang);
         break;
-      }
 
       default:
         whisperError(
@@ -11145,9 +13543,96 @@ const CombatEncounterDirectorMod = (() => {
     }
   }
 
+  /**
+   * Whispers the current configuration with buttons to change it.
+   *
+   * @param {string} playerId GM player ID.
+   * @param {string} lang Locale code.
+   * @returns {void}
+   */
+  function showConfig(playerId, lang) {
+    const config = getConfig();
+    // The blood setting only means something with Blood and Honor installed
+    const withBlood = bloodInstalled();
+    whisper(
+      playerId,
+      t('titles.currentConfig', lang),
+      [
+        buildRow(t('labels.hpBar', lang), config.hpBar),
+        buildRow(t('labels.acBar', lang), config.acBar),
+        buildRow(t('labels.language', lang), config.language),
+        withBlood
+          ? buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${config.clearBlood}`, lang))
+          : '',
+        buildRow(
+          t('labels.showReadyMessage', lang),
+          t(config.showReadyMessage ? 'ui.on' : 'ui.off', lang)
+        ),
+        buildDivider(),
+        buildButtonGrid([
+          button(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
+          button(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
+          button(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
+          button(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+        ]),
+        withBlood
+          ? buildButtonGrid(
+              VALID_CLEAR_BLOOD.map((mode) =>
+                button(
+                  `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
+                  `${COMMAND} config clear-blood ${mode}`
+                )
+              ),
+              3
+            )
+          : '',
+        buildButtonGrid(
+          [
+            button(
+              `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
+              `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+            ),
+          ],
+          1
+        ),
+      ].join('')
+    );
+  }
+
+  /**
+   * Turns the ready message at sandbox load on or off.
+   *
+   * @param {string} value 'on' or 'off'.
+   * @param {string} playerId GM player ID.
+   * @param {string} lang Locale code.
+   * @returns {void}
+   */
+  function setReadyMessage(value, playerId, lang) {
+    const on = parseOnOff(value ?? '-');
+    if (on === null) {
+      whisperError(
+        playerId,
+        t('errors.invalidOnOff', lang, { value }),
+        t('errors.invalidOnOffHint', lang, { command: `${COMMAND} config ready-message on` })
+      );
+      return;
+    }
+    setConfig({ showReadyMessage: on });
+    // The Command Deck shows the setting, so write it again
+    installControlPanelHandout(getDeckView());
+    whisper(
+      playerId,
+      t('titles.configUpdated', lang),
+      buildRow(t('labels.showReadyMessage', lang), t(on ? 'ui.on' : 'ui.off', lang))
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // Menus
   // ---------------------------------------------------------------------------
+
+  // Load and Delete columns of the saved-encounter list.
+  const ENCOUNTER_BUTTON_PX = [64, 64];
 
   /**
    * Whispers the main quick-action menu to a GM player.
@@ -11161,19 +13646,25 @@ const CombatEncounterDirectorMod = (() => {
       playerId,
       SCRIPT_NAME,
       [
-        `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — Open the <strong>${escapeHtml(SCRIPT_NAME)}</strong> journal for the full control panel.</div>`,
+        `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang, { handout: handoutName('panel', lang) }))}</div>`,
         buildDivider(),
         buildSectionLabel(t('ui.quickActions', lang)),
-        buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
-        buildButton('Boss', `${COMMAND} boss boss`),
-        buildButton('Elite', `${COMMAND} boss elite`),
-        buildButton('Minion', `${COMMAND} boss minion`),
+        buildButtonGrid([
+          button('Standard Party (4)', `${COMMAND} scale preset standard`, { primary: true }),
+          button('Boss', `${COMMAND} boss boss`, { primary: true }),
+          button('Elite', `${COMMAND} boss elite`, { primary: true }),
+          button('Minion', `${COMMAND} boss minion`, { primary: true }),
+        ]),
         buildDivider(),
-        buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-        buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+        buildButtonGrid([
+          button(t('ui.resetSelected', lang), `${COMMAND} reset selected`, { primary: true }),
+          button(t('ui.refreshReport', lang), `${COMMAND} report refresh`, { primary: true }),
+        ]),
         buildDivider(),
-        buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-        buildSecondaryButton(t('ui.config', lang), `${COMMAND} config`),
+        buildButtonGrid([
+          button(t('ui.help', lang), `${COMMAND} help`),
+          button(t('ui.config', lang), `${COMMAND} config`),
+        ]),
       ].join('')
     );
   }
@@ -11187,51 +13678,153 @@ const CombatEncounterDirectorMod = (() => {
   function showHelp(playerId) {
     const lang = locale();
     const cmds = [
-      ['Scale by preset', `${COMMAND} scale preset standard`],
-      ['Scale by party size', `${COMMAND} scale party 6`],
-      ['Set HP %', `${COMMAND} scale hp 150`],
-      ['Set AC modifier', `${COMMAND} scale ac +2`],
-      ['Apply pending scaling', `${COMMAND} scale apply`],
-      ['Boss preset', `${COMMAND} boss boss`],
-      ['Elite / Minion', `${COMMAND} boss elite`],
-      ['Legendary', `${COMMAND} boss legendary`],
-      ['Duplicate tokens', `${COMMAND} reinforce duplicate 3`],
-      ['Auto-number tokens', `${COMMAND} reinforce enumerate`],
-      ['Move to GM layer', `${COMMAND} layer gm`],
-      ['Move to token layer', `${COMMAND} layer token`],
-      ['Hide selected', `${COMMAND} hide`],
-      ['Reveal selected', `${COMMAND} reveal`],
-      ['Reveal by ID (also from Mods)', `${COMMAND} reveal --ids id1,id2`],
-      ['Save positions', `${COMMAND} position save`],
-      ['Restore positions', `${COMMAND} position restore`],
-      ['Save encounter', `${COMMAND} encounter save name`],
-      ['Load encounter', `${COMMAND} encounter load name`],
-      ['List encounters', `${COMMAND} encounter list`],
-      ['Reset selected', `${COMMAND} reset selected`],
-      ['Reset page', `${COMMAND} reset page`],
-      ['Reset all', `${COMMAND} reset all`],
-      ['Clear blood (Blood and Honor)', `${COMMAND} blood clear page`],
-      ['Clear blood setting', `${COMMAND} config clear-blood ask`],
-      ['Report refresh', `${COMMAND} report refresh`],
-      ['Report changed', `${COMMAND} report changed`],
-      ['Config', `${COMMAND} config`],
-      ['Set language', `${COMMAND} config language fr`],
-      ['Rebuild journals', `${COMMAND} journal rebuild`],
+      [t('help.scaleByPreset', lang), `${COMMAND} scale preset standard`],
+      [t('help.scaleByPartySize', lang), `${COMMAND} scale party 6`],
+      [t('help.setHp', lang), `${COMMAND} scale hp 150`],
+      [t('help.setAcModifier', lang), `${COMMAND} scale ac +2`],
+      [t('help.applyPendingScaling', lang), `${COMMAND} scale apply`],
+      [t('help.bossPreset', lang), `${COMMAND} boss boss`],
+      [t('help.eliteMinion', lang), `${COMMAND} boss elite`],
+      [t('help.legendary', lang), `${COMMAND} boss legendary`],
+      [t('help.duplicateTokens', lang), `${COMMAND} reinforce duplicate 3`],
+      [t('help.autonumberTokens', lang), `${COMMAND} reinforce enumerate`],
+      [t('help.moveToGmLayer', lang), `${COMMAND} layer gm`],
+      [t('help.moveToTokenLayer', lang), `${COMMAND} layer token`],
+      [t('help.hideSelected', lang), `${COMMAND} hide`],
+      [t('help.revealSelected', lang), `${COMMAND} reveal`],
+      [t('help.revealById', lang), `${COMMAND} reveal --ids id1,id2`],
+      [t('help.savePositions', lang), `${COMMAND} position save`],
+      [t('help.restorePositions', lang), `${COMMAND} position restore`],
+      [t('help.saveEncounter', lang), `${COMMAND} encounter save name`],
+      [t('help.loadEncounter', lang), `${COMMAND} encounter load name`],
+      [t('help.listEncounters', lang), `${COMMAND} encounter list`],
+      [t('help.resetSelected', lang), `${COMMAND} reset selected`],
+      [t('help.resetPage', lang), `${COMMAND} reset page`],
+      [t('help.resetAll', lang), `${COMMAND} reset all`],
+      [t('help.clearBlood', lang), `${COMMAND} blood clear page`],
+      [t('help.clearBloodSetting', lang), `${COMMAND} config clear-blood ask`],
+      [t('help.reportRefresh', lang), `${COMMAND} report refresh`],
+      [t('help.reportChanged', lang), `${COMMAND} report changed`],
+      [t('help.config', lang), `${COMMAND} config`],
+      [t('help.setLanguage', lang), `${COMMAND} config language fr`],
+      [t('help.readyMessageAtLoad', lang), `${COMMAND} config ready-message on`],
+      [t('help.rebuildJournals', lang), `${COMMAND} journal rebuild`],
     ];
 
+    const direction = getCodeDirectionStyle(lang);
+    const codeStyle = direction && `;${direction}`;
     const rows = cmds.map(
       ([label, cmd]) =>
         `<div style="display:flex;justify-content:space-between;padding:1px 0;font-size:0.8em">` +
-        `<span>${escapeHtml(label)}</span>` +
-        `<code style="font-size:0.9em">${escapeHtml(cmd)}</code>` +
+        `<span>${textHtml(label)}</span>` +
+        `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none${codeStyle}">${escapeHtml(cmd)}</code>` +
         `</div>`
     );
 
     whisper(playerId, t('titles.help', lang, { name: SCRIPT_NAME }), rows.join(''));
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern shared
+  // by MidNiteShadow7's Mods: off by default; Menu, Help, Settings and
+  // Hide-at-load buttons. CED has no Help handout: its Command Deck handout is
+  // the full reference, so the cards open that, and Help shows the command list.
+
   /**
-   * Initializes state, journals, and confirms startup to all GM players.
+   * Returns a button that opens the Command Deck handout, or rebuilds the
+   * handouts when it is missing.
+   *
+   * @param {string} lang Locale code.
+   * @returns {string} HTML anchor.
+   */
+  function commandDeckButton(lang) {
+    const handout = findHandout('panel');
+    const target = handout
+      ? `http://journal.roll20.net/handout/${handout.id}`
+      : `${COMMAND} journal rebuild`;
+    return button(t('ui.commandDeck', lang), target, { primary: true });
+  }
+
+  /**
+   * Builds the bold first line of a start card.
+   *
+   * @param {string} key Translation key.
+   * @param {string} lang Locale code.
+   * @returns {string} HTML.
+   */
+  function headline(key, lang) {
+    return `<div><strong>${escapeHtml(t(key, lang, { version: SCRIPT_VERSION }))}</strong></div>`;
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    const lang = getConfig().language;
+    return [
+      headline('ready.body', lang),
+      buildButtonGrid(
+        [
+          button(t('ui.menu', lang), COMMAND, { primary: true }),
+          commandDeckButton(lang),
+          button(t('ui.help', lang), `${COMMAND} help`),
+          button(t('ui.settings', lang), `${COMMAND} config`),
+          button(t('ui.hideReady', lang), `${COMMAND} config showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody() {
+    const lang = getConfig().language;
+    return [
+      headline('ready.body', lang),
+      `<div style="margin:3px 0">${escapeHtml(t('ready.welcome', lang, { command: COMMAND }))}</div>`,
+      buildButtonGrid(
+        [
+          button(t('ui.menu', lang), COMMAND, { primary: true }),
+          commandDeckButton(lang),
+          button(t('ui.help', lang), `${COMMAND} help`),
+          button(t('ui.settings', lang), `${COMMAND} config`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang, { setting: t('labels.showReadyMessage', lang) })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Call once from the ready handler, after the handouts
+   * are made (so the Command Deck button can open the handout).
+   *
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage() {
+    const s = ensureState();
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody());
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody());
+      return 'ready';
+    }
+    return '';
+  }
+
+  /**
+   * Initializes state and journals, then greets the GM: a welcome card on first
+   * install, or the ready card when that setting is on.
    *
    * @returns {void}
    */
@@ -11246,18 +13839,7 @@ const CombatEncounterDirectorMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const lang = getConfig().language;
-    const gmIds = getGmPlayerIds();
-
-    for (const gmId of gmIds) {
-      whisper(
-        gmId,
-        `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
-        `<div><strong>${escapeHtml(t('titles.scriptReady', lang))}</strong></div>` +
-          `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`
-      );
-      showMainMenu(gmId);
-    }
+    sendStartMessage();
   }
 
   /**

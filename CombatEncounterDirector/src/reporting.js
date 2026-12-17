@@ -1,15 +1,24 @@
-import { buildCard, TABLE_RESET, TABLE_STYLE, TD_BASE_STYLE, TH_STYLE } from './chat.js';
 import {
+  buildHandoutCard,
+  endSide,
+  headingStyle,
+  TABLE_RESET,
+  TABLE_STYLE,
+  TD_BASE_STYLE,
+  textHtml,
+} from './chat.js';
+import {
+  BOSS_PRESETS,
   COLOR_CHANGED,
   COLOR_MUTED,
   COLOR_TEXT,
   HANDOUT_ICON,
-  JOURNAL_STATUS_NAME,
   LAYER_GM,
   LAYER_MAP,
   LAYER_TOKEN,
 } from './constants.js';
-import { t } from './i18n.js';
+import { findHandout, handoutName, nameHandout } from './handouts.js';
+import { presetName, t } from './i18n.js';
 import { filterTokenRecords, getConfig, getTokenRecord } from './state.js';
 import { getSelectedTokens } from './tokens.js';
 import {
@@ -32,7 +41,7 @@ import {
 const RESET = TABLE_RESET;
 const TR_STYLE = RESET;
 const SUMMARY_TD_LABEL_STYLE = `${RESET};padding:1px 0;color:${COLOR_MUTED}`;
-const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold;text-align:right`;
+const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold`;
 const TD_BASE = TD_BASE_STYLE;
 const TD_STYLE = `${TD_BASE};color:${COLOR_TEXT};font-weight:bold`;
 const TD_CHANGED_STYLE = `${TD_BASE};color:${COLOR_CHANGED};font-weight:bold`;
@@ -60,6 +69,18 @@ function layerLabel(layer, lang) {
 }
 
 /**
+ * Names a token's boss preset in the GM's language. A record saved under a
+ * preset this version doesn't know shows its stored word.
+ *
+ * @param {string} key Preset key saved on the token's record.
+ * @param {string} lang Locale code.
+ * @returns {string} Preset name.
+ */
+function bossPresetLabel(key, lang) {
+  return Object.hasOwn(BOSS_PRESETS, key) ? presetName(BOSS_PRESETS[key], lang) : key;
+}
+
+/**
  * Builds an HTML table row for a single tracked token.
  *
  * @param {object} record Token state record.
@@ -68,10 +89,10 @@ function layerLabel(layer, lang) {
  * @returns {string} HTML tr string.
  */
 function buildTokenRow(record, token, lang) {
-  const name = token ? escapeHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
+  const name = token ? textHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
   const layer = token
     ? layerLabel(token.get('layer'), lang)
-    : `<em style="color:${COLOR_MUTED}">[deleted]</em>`;
+    : `<em style="color:${COLOR_MUTED}">${textHtml(t('report.deleted', lang))}</em>`;
 
   const hpChanged = record.hpModifier !== 100;
   const acChanged = record.acModifier !== 0;
@@ -79,15 +100,15 @@ function buildTokenRow(record, token, lang) {
   // Minions are flagged with -999: their hit points are set to 1, not scaled
   const hpText = record.hpModifier === -999 ? '= 1' : formatPct(record.hpModifier);
   const hpCell = hpChanged
-    ? `<td style="${TD_CHANGED_STYLE}">${hpText}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(hpText)}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   const acCell = acChanged
-    ? `<td style="${TD_CHANGED_STYLE}">${formatMod(record.acModifier)}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(formatMod(record.acModifier))}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   const presetCell = record.preset
-    ? `<td style="${TD_CHANGED_STYLE}">${escapeHtml(record.preset)}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(bossPresetLabel(record.preset, lang))}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   return [
@@ -122,7 +143,7 @@ export function buildStatusReportHtml(records, meta) {
   const bossCount = records.filter((r) => ['boss', 'legendary'].includes(r.preset)).length;
   const minionCount = records.filter((r) => r.preset === 'minion').length;
 
-  const summaryHtml = buildCard(
+  const summaryHtml = buildHandoutCard(
     t('report.summary', lang),
     [
       `<table style="${TABLE_STYLE}">`,
@@ -141,7 +162,7 @@ export function buildStatusReportHtml(records, meta) {
     return (
       summaryHtml +
       CARD_GAP +
-      buildCard(
+      buildHandoutCard(
         t('report.trackedTokens', lang),
         `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('report.noTrackedTokens', lang))}</div>`
       )
@@ -151,11 +172,11 @@ export function buildStatusReportHtml(records, meta) {
   const tableHtml = [
     `<table style="${TABLE_STYLE}">`,
     `<thead><tr style="${TR_STYLE}">`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.layerCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.hpCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.acCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.presetCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.layerCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.hpCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.acCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.presetCol', lang))}</th>`,
     '</tr></thead>',
     '<tbody>',
     ...records.map((record) => buildTokenRow(record, getGraphicToken(record.tokenId), lang)),
@@ -163,7 +184,7 @@ export function buildStatusReportHtml(records, meta) {
     '</table>',
   ].join('');
 
-  return summaryHtml + CARD_GAP + buildCard(t('report.trackedTokens', lang), tableHtml);
+  return summaryHtml + CARD_GAP + buildHandoutCard(t('report.trackedTokens', lang), tableHtml);
 }
 
 /**
@@ -175,13 +196,12 @@ export function buildStatusReportHtml(records, meta) {
  * @returns {string} HTML string.
  */
 function buildSummaryRow(label, value, valueColor) {
-  const valStyle = valueColor
-    ? `${SUMMARY_TD_VALUE_STYLE};color:${valueColor}`
-    : SUMMARY_TD_VALUE_STYLE;
+  const style = `${SUMMARY_TD_VALUE_STYLE};text-align:${endSide()}`;
+  const valStyle = valueColor ? `${style};color:${valueColor}` : style;
   return [
     `<tr style="${TR_STYLE}">`,
     `<td style="${SUMMARY_TD_LABEL_STYLE}">${escapeHtml(label)}</td>`,
-    `<td style="${valStyle}">${escapeHtml(value)}</td>`,
+    `<td style="${valStyle}">${textHtml(value)}</td>`,
     '</tr>',
   ].join('');
 }
@@ -193,13 +213,14 @@ function buildSummaryRow(label, value, valueColor) {
  * @returns {void}
  */
 export function updateStatusHandout(content) {
-  const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
+  const existing = findHandout('status');
   if (existing) {
+    nameHandout(existing, 'status');
     existing.set('notes', content);
     ensureHandoutIcon(existing);
   } else {
     createObj('handout', {
-      name: JOURNAL_STATUS_NAME,
+      name: handoutName('status'),
       notes: content,
       avatar: HANDOUT_ICON,
     });
@@ -284,7 +305,7 @@ export function reportChangedTokens(pageId) {
  */
 export function clearStatusReport() {
   const lang = getConfig().language;
-  const emptyHtml = buildCard(
+  const emptyHtml = buildHandoutCard(
     t('report.summary', lang),
     `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('confirm.reportCleared', lang))}</div>`
   );

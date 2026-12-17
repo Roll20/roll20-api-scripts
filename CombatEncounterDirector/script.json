@@ -1,12 +1,13 @@
 {
   "name": "Combat Encounter Director",
   "script": "CombatEncounterDirector.js",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "previousversions": [
     "1.0.0",
     "1.0.1",
     "1.0.2",
-    "1.0.3"
+    "1.0.3",
+    "1.0.4"
   ],
   "description": "Gives Game Masters rapid control over combat encounters — scaling, boss tools, reinforcements, battlefield management, reporting, and encounter recovery.",
   "authors": "MidNiteShadow7",
@@ -81,6 +82,14 @@
       ],
       "default": "en-US",
       "description": "Language code for GM messages. Run !ced config language to see all supported codes."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Command Deck, Help and Settings buttons each time the API sandbox starts. Off by default; the welcome card still shows once, when the Mod is first installed."
     }
   ],
   "dependencies": [],

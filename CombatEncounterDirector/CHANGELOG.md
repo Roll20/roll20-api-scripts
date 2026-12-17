@@ -4,7 +4,49 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-13
+
+Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: the Mod icon on its cards, a welcome card and an optional ready message, and language buttons in the Command Deck.
+
+### Added
+
+- **Welcome card**: on first install the GM is whispered one card with **Menu**, **Command Deck**, **Help** and **Settings** buttons.
+- **Show the ready message at load** (`!ced config ready-message on|off`, the Config section of the Command Deck, or a One-Click checkbox; off by default): a short ready card at each sandbox start, with the same buttons and **Hide at load**.
+- The Languages table in the Command Deck's Config section: click a code to switch to that language.
+- The how-to video and a Languages table in the README.
+- Tests for the cards, the settings, One-Click options, the icon and the colours, and for the rewritten name and image helpers.
+
+### Changed
+
+- Chat cards and handouts use the colours shared by MidNiteShadow7's Mods (dark slate card and header) and keep CED's red accent. Every chat card shows the Combat Encounter Director icon; the handouts show it as their Journal avatar.
+- Buttons in every chat card and in the Command Deck are the same size and line up: they sit in grids of equal columns (a button left over on its own takes the whole row), every button on a card is as tall as the one with the longest label, and long labels wrap inside the button rather than being cut short. Saved encounters list their Load and Delete buttons in fixed-width columns, and the language codes in the Languages table are all one width.
+- The sandbox no longer whispers every GM a Script Ready card and the quick menu at each start (see the ready message above).
+- The quick menu names the Command Deck handout by its real name.
+- The configuration hint lists the real setting names in every language.
+- The Status handout is named in the GM's language, such as **Combat Encounter Director - État** in French, and is renamed when the language changes. It and the Command Deck are still found under their English names and the Command Deck's name from before 1.0.2, so existing games keep their handouts.
+- Translations use the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, in every language. The Command Deck's label and button are translated (German and Dutch keep "Command Deck"); its handout keeps the name **Combat Encounter Director - Command Deck** in every language, so saved games still find it.
+- The `!director` warning now says plainly that another Mod uses `!director`, and asks you to change your macros to `!ced`.
+
+### Fixed
+
+- One-Click options were applied again at every sandbox start, so a bar, language or blood setting changed in chat went back at the next restart. Now an option is applied only when it changes in One-Click.
+- Commands on the Help card set their own colour, so they read in Roll20's light and dark themes.
+- Name enumeration, image addresses and time-zone names are read without regular expressions that could be slow on long input.
+- Words that mean something to JavaScript, such as `constructor` and `__proto__`, are refused like any other wrong word. `!ced scale` and `!ced reinforce` did nothing or gave an error, `!ced layer` tried to move the tokens, and `!ced config language` took them as languages. A saved encounter can't be called `__proto__`.
+- Only `!ced` and `!director` as whole words are commands. Anything that began with them ran too: `!cedhide` hid the selected tokens, and another Mod's `!cedric` got an error card.
+- Hints in 23 languages told the GM to type translated commands and words that did not work, such as `!ced encuentro salvar`. They now give the real ones.
+- Labels and messages in 23 languages were translated out of context: AC was alternating current or air conditioning, HP horsepower, Custom a tradition, Party a festival or a political party, and Clear the adjective. They now use each language's own D&D terms, and the same word for the same thing in chat and handouts.
+- The warning that another Mod uses `!director` said `!ced`.
+- Text that was still in English in every language is translated: the party and boss preset names, the Help card's command list, "Error:" and "Example:" on error cards, "[deleted]" and the first line of the Status report, and the boss value "Set to 1". Preset names in the Boss Tools description match the buttons. Typed commands and preset words are unchanged.
+- The error cards for a wrong HP percentage, AC modifier or duplicate count gave the example twice ("Example: 150Example: !ced scale hp 150"); they now give the full command once.
+- Some paragraphs in German, Greek, Hungarian, Japanese and Turkish read like translated English; they are rewritten.
+- The Russian Scaling tab of the Command Deck broke its word in the middle; it is now "Масштаб". A test draws every menu in every language and fails when a word is wider than its button.
+- The Status report shows the time zone UTC as "UTC", not "CUT".
+- Hebrew reads from right to left in every chat card, warning, error and handout. Labels and values swap sides, and commands, names and numbers such as `+2` stay left to right. Two Hebrew hints showed a translated command, which didn't work; they now show the real one.
+
 ## [1.0.4] - 2026-12-07
+
+Other Mods can now send CED's token commands, naming tokens by ID.
 
 ### Added
 
@@ -14,7 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [1.0.3] - 2026-12-06
 
-Nothing changes for games without Blood and Honor.
+Works with the Blood and Honor Mod. Nothing changes for games without it.
 
 ### Added
 
@@ -24,6 +66,8 @@ Nothing changes for games without Blood and Honor.
 - Automated tests (`npm test`) for the above.
 
 ## [1.0.2] - 2026-11-04
+
+A Language drop-down and a preset reference in the Command Deck, and damage scaling removed.
 
 ### Added
 
@@ -46,7 +90,7 @@ Nothing changes for games without Blood and Honor.
 
 ## [1.0.1] - 2026-06-15
 
-Technical details of this release are in `DEVELOPERS.md`.
+The command is now `!ced`. Technical details of this release are in `DEVELOPERS.md`.
 
 ### Added
 

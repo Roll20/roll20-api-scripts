@@ -8,6 +8,7 @@ A quick reference for where to find each feature in the source.
 | -------------------------- | -------------- | ----------------------- |
 | Roll20 event registration  | `src/index.js` | `registerEventHandlers` |
 | Startup / install journals | `src/index.js` | `checkInstall`          |
+| Welcome and ready cards    | `src/ready.js` | `sendStartMessage`      |
 
 ## Command Routing
 
@@ -96,12 +97,15 @@ A quick reference for where to find each feature in the source.
 
 ## Journals
 
-| Task                          | File              | Key function                  |
-| ----------------------------- | ----------------- | ----------------------------- |
-| Build control panel HTML      | `src/journals.js` | `buildControlPanelHtml`       |
-| Install/update control panel  | `src/journals.js` | `installControlPanelHandout`  |
-| Install/create status journal | `src/journals.js` | `installStatusHandout`        |
-| Preset reference tables       | `src/journals.js` | `buildPresetReferenceSection` |
+| Task                          | File              | Key function                         |
+| ----------------------------- | ----------------- | ------------------------------------ |
+| Build control panel HTML      | `src/journals.js` | `buildControlPanelHtml`              |
+| Install/update control panel  | `src/journals.js` | `installControlPanelHandout`         |
+| Install/create status journal | `src/journals.js` | `installStatusHandout`               |
+| Preset reference tables       | `src/journals.js` | `buildPresetReferenceSection`        |
+| Handout names per language    | `src/handouts.js` | `handoutName`                        |
+| Find a handout by any name    | `src/handouts.js` | `findHandout`                        |
+| Rename to the GM's language   | `src/handouts.js` | `nameHandout`, `renameStatusHandout` |
 
 ## State Management
 
@@ -130,15 +134,17 @@ A quick reference for where to find each feature in the source.
 
 ## Chat / UI Components
 
-| Task                    | File          | Key function     |
-| ----------------------- | ------------- | ---------------- |
-| Whisper to player       | `src/chat.js` | `whisper`        |
-| Whisper to all GMs      | `src/chat.js` | `whisperGm`      |
-| Whisper warning         | `src/chat.js` | `whisperWarning` |
-| Whisper error with hint | `src/chat.js` | `whisperError`   |
-| Build styled card       | `src/chat.js` | `buildCard`      |
-| Build action button     | `src/chat.js` | `buildButton`    |
-| Build key-value row     | `src/chat.js` | `buildRow`       |
+| Task                    | File          | Key function      |
+| ----------------------- | ------------- | ----------------- |
+| Whisper to player       | `src/chat.js` | `whisper`         |
+| Whisper to all GMs      | `src/chat.js` | `whisperGm`       |
+| Whisper warning         | `src/chat.js` | `whisperWarning`  |
+| Whisper error with hint | `src/chat.js` | `whisperError`    |
+| Build styled card       | `src/chat.js` | `buildCard`       |
+| Describe a button       | `src/chat.js` | `button`          |
+| Grid of equal buttons   | `src/chat.js` | `buildButtonGrid` |
+| Labelled button rows    | `src/chat.js` | `buildButtonRows` |
+| Build key-value row     | `src/chat.js` | `buildRow`        |
 
 ## Constants & Preset Data
 
@@ -152,3 +158,4 @@ A quick reference for where to find each feature in the source.
 | Primary command    | `src/constants.js` | `COMMAND`                                   |
 | State key          | `src/constants.js` | `STATE_KEY`                                 |
 | Journal names      | `src/constants.js` | `JOURNAL_PANEL_NAME`, `JOURNAL_STATUS_NAME` |
+| Preset names       | `src/locales/`     | `presets.*`; `presetName` in `src/i18n.js`  |

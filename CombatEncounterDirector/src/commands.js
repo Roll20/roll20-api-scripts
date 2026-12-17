@@ -1,5 +1,6 @@
 import {
   BOSS_PRESETS,
+  COLOR_ACCENT,
   COMMAND,
   DIRECTOR_CONFLICT_STATE_KEY,
   LEGACY_COMMAND,
@@ -25,11 +26,13 @@ import {
 } from './battlefield.js';
 import { applyBossPresetToSelected, isValidBossPreset, resolveBossPreset } from './bosses.js';
 import {
-  buildButton,
+  button,
+  buildButtonGrid,
+  buildButtonRows,
   buildDivider,
   buildRow,
   buildSectionLabel,
-  buildSecondaryButton,
+  textHtml,
   whisper,
   whisperError,
   whisperWarning,
@@ -40,7 +43,14 @@ import {
   loadEncounter,
   saveEncounter,
 } from './encounters.js';
-import { t, normalizeLocale, SUPPORTED_LOCALE_LIST } from './i18n.js';
+import { handoutName, renameStatusHandout } from './handouts.js';
+import {
+  getCodeDirectionStyle,
+  normalizeLocale,
+  presetName,
+  SUPPORTED_LOCALE_LIST,
+  t,
+} from './i18n.js';
 import { installControlPanelHandout, installStatusHandout } from './journals.js';
 import {
   clearStatusReport,
@@ -67,6 +77,7 @@ import {
   getConfig,
   getDeckView,
   getLastReinforcementIds,
+  parseOnOff,
   setConfig,
   setDeckView,
   setLastReinforcementIds,
@@ -143,6 +154,18 @@ const MOD_COMMANDS = new Set([
 ]);
 
 /**
+ * Tells whether a chat message is a command, as a whole word: `!cedhide` is
+ * not `!ced`, and may belong to another Mod.
+ *
+ * @param {string} content Chat message.
+ * @param {string} command Command word.
+ * @returns {boolean} True when the message is that command.
+ */
+function isCommand(content, command) {
+  return content.split(/\s/, 1)[0] === command;
+}
+
+/**
  * Takes `--ids id1,id2` (or `--ids id1 id2`) out of the arguments.
  *
  * @param {string[]} args Command arguments.
@@ -207,7 +230,7 @@ export function handleInput(msg) {
   }
 
   const rawContent = msg.content || '';
-  if (!rawContent.startsWith(COMMAND)) {
+  if (!isCommand(rawContent, COMMAND)) {
     return;
   }
 
@@ -230,9 +253,9 @@ export function handleInput(msg) {
 }
 
 /**
- * Handles the legacy `!ced` command for backward compatibility with v1.0.0.
+ * Handles the legacy `!director` command for backward compatibility with v1.0.0.
  *
- * If the Director script (the community mod that also uses `!ced`) is
+ * If the Director script (the community mod that also uses `!director`) is
  * detected via its state key, only a deprecation whisper is sent and the
  * command is NOT processed — the other mod will handle it.
  *
@@ -248,12 +271,7 @@ export function handleLegacyInput(msg) {
   }
 
   const rawContent = msg.content || '';
-  if (!rawContent.startsWith(LEGACY_COMMAND)) {
-    return;
-  }
-
-  // Ignore if the message is actually the new !ced command (prefix overlap guard).
-  if (rawContent.startsWith(COMMAND)) {
+  if (!isCommand(rawContent, LEGACY_COMMAND)) {
     return;
   }
 
@@ -269,11 +287,10 @@ export function handleLegacyInput(msg) {
   const directorConflict = globalThis.state?.[DIRECTOR_CONFLICT_STATE_KEY] !== undefined;
 
   if (directorConflict) {
-    // Another mod owns !ced — just notify the GM and bail out.
+    // Another mod owns !director — just notify the GM and bail out.
     whisperWarning(
       playerId,
-      `⚠️ Command Conflict Detected — Another script is using !ced. ` +
-        `Please update your macros to use !ced to access Combat Encounter Director.`
+      t('errors.directorConflict', locale(), { legacy: LEGACY_COMMAND, command: COMMAND })
     );
     return;
   }
@@ -387,7 +404,7 @@ function handleScale(msg, args, playerId) {
     apply: () => handleScaleApply(msg, playerId, lang),
   };
 
-  if (handlers[action]) {
+  if (Object.hasOwn(handlers, action)) {
     handlers[action]();
     return;
   }
@@ -428,7 +445,7 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
       playerId,
       t('titles.scalingApplied', lang),
       [
-        buildRow(t('labels.preset', lang), preset.label),
+        buildRow(t('labels.preset', lang), presetName(preset, lang)),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
@@ -446,7 +463,10 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-      buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+      buildButtonGrid(
+        [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+        1
+      ),
     ].join('')
   );
 }
@@ -466,7 +486,7 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
     whisperError(
       playerId,
       t('errors.invalidPartySize', lang, { value: partySizeRaw }),
-      `Example: ${COMMAND} scale party 6`
+      t('chat.example', lang, { command: `${COMMAND} scale party 6` })
     );
     return;
   }
@@ -481,7 +501,7 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
       playerId,
       t('titles.scalingApplied', lang),
       [
-        buildRow(t('labels.nearestPreset', lang), preset.label),
+        buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
@@ -495,12 +515,15 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
     playerId,
     t('titles.partySize', lang, { size: parsed.value }),
     [
-      buildRow(t('labels.nearestPreset', lang), preset.label),
+      buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
       buildRow(t('labels.hp', lang), `${preset.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-      buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+      buildButtonGrid(
+        [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+        1
+      ),
     ].join('')
   );
 }
@@ -520,7 +543,7 @@ function handleScaleHp(msg, playerId, lang, hpRaw) {
     whisperError(
       playerId,
       t('errors.invalidHpPercent', lang, { value: hpRaw }),
-      `Example: ${COMMAND} scale hp 150`
+      t('chat.example', lang, { command: `${COMMAND} scale hp 150` })
     );
     return;
   }
@@ -544,7 +567,7 @@ function handleScaleAc(msg, playerId, lang, acRaw) {
     whisperError(
       playerId,
       t('errors.invalidAcModifier', lang, { value: acRaw }),
-      `Example: ${COMMAND} scale ac +2`
+      t('chat.example', lang, { command: `${COMMAND} scale ac +2` })
     );
     return;
   }
@@ -618,7 +641,10 @@ function reportScaleProfileUpdate(msg, playerId, lang, profile, pendingTitle, op
       buildRow(t('labels.hp', lang), `${profile.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(profile.ac)),
       buildDivider(),
-      buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+      buildButtonGrid(
+        [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+        1
+      ),
     ].join('')
   );
 }
@@ -664,11 +690,11 @@ function handleBoss(msg, args, playerId) {
 
   whisper(
     playerId,
-    t('titles.bossPreset', lang, { preset: preset.label }),
+    t('titles.bossPreset', lang, { preset: presetName(preset, lang) }),
     [
       buildRow(
         t('labels.hp', lang),
-        preset.hpMode === 'set' ? `Set to ${preset.hp}` : `${preset.hp}%`
+        preset.hpMode === 'set' ? t('labels.hpSetTo', lang, { hp: preset.hp }) : `${preset.hp}%`
       ),
       buildRow(t('labels.acModifier', lang), preset.ac >= 0 ? `+${preset.ac}` : String(preset.ac)),
       buildDivider(),
@@ -694,7 +720,7 @@ function handleReinforce(msg, args, playerId) {
     enumerate: () => handleReinforceEnumerate(msg, playerId, lang),
   };
 
-  if (handlers[action]) {
+  if (Object.hasOwn(handlers, action)) {
     handlers[action]();
     return;
   }
@@ -721,7 +747,7 @@ function handleReinforceDuplicate(msg, playerId, lang, countRaw) {
     whisperError(
       playerId,
       t('errors.invalidDuplicateCount', lang, { value: countRaw }),
-      `Example: ${COMMAND} reinforce duplicate 3`
+      t('chat.example', lang, { command: `${COMMAND} reinforce duplicate 3` })
     );
     return;
   }
@@ -752,16 +778,23 @@ function handleReinforceDuplicate(msg, playerId, lang, countRaw) {
       buildRow(t('labels.copiesPerToken', lang), String(parsed.value)),
       buildRow(t('labels.totalCreated', lang), String(result.created)),
       buildDivider(),
-      ...result.names.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+      ...result.names.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
       result.created > 0
-        ? buildButton(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`)
+        ? buildButtonGrid(
+            [
+              button(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`, {
+                primary: true,
+              }),
+            ],
+            1
+          )
         : '',
       result.failedNames.length > 0
         ? [
             buildDivider(),
             buildRow(t('labels.duplicateFailed', lang), String(result.failedCount)),
             ...result.failedNames.map(
-              (n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`
+              (n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`
             ),
             `<div style="font-size:0.8em;margin-top:4px;opacity:0.75">${escapeHtml(t('labels.duplicateFailedHint', lang))}</div>`,
           ].join('')
@@ -826,7 +859,7 @@ function handleReinforceEnumerate(msg, playerId, lang) {
     [
       buildRow(t('labels.renamed', lang), String(result.renamed.length)),
       buildDivider(),
-      ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+      ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
     ].join('')
   );
 }
@@ -843,9 +876,8 @@ function handleLayer(msg, args, playerId) {
   const [layerArg] = args;
   const lang = locale();
   const layerMap = { token: LAYER_TOKEN, gm: LAYER_GM, map: LAYER_MAP };
-  const layer = layerMap[layerArg];
 
-  if (!layer) {
+  if (!Object.hasOwn(layerMap, layerArg)) {
     whisperError(
       playerId,
       t('errors.unknownLayer', lang, { layer: layerArg }),
@@ -860,7 +892,7 @@ function handleLayer(msg, args, playerId) {
     return;
   }
 
-  const result = moveSelectedToLayer(msg, layer);
+  const result = moveSelectedToLayer(msg, layerMap[layerArg]);
   whisper(
     playerId,
     t('titles.layerChanged', lang),
@@ -996,7 +1028,8 @@ function handleEncounter(msg, args, playerId) {
       );
       return;
     }
-    if (!ENCOUNTER_NAME_RE.test(name)) {
+    // JavaScript would take a template called __proto__ for the object's prototype
+    if (!ENCOUNTER_NAME_RE.test(name) || name === '__proto__') {
       whisperError(
         playerId,
         t('errors.invalidEncounterName', lang, { name }),
@@ -1072,15 +1105,19 @@ function handleEncounter(msg, args, playerId) {
         );
         return;
       }
-      const rows = names.map(
-        (n) =>
-          `<div>${escapeHtml(n)} ` +
-          buildSecondaryButton(t('ui.load', lang), `${COMMAND} encounter load ${n}`) +
-          ` ` +
-          buildSecondaryButton(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`) +
-          `</div>`
+      // Name on the left, Load and Delete in two fixed-width columns on the right
+      const rows = names.map((n) => ({
+        label: n,
+        buttons: [
+          button(t('ui.load', lang), `${COMMAND} encounter load ${n}`),
+          button(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`),
+        ],
+      }));
+      whisper(
+        playerId,
+        t('titles.savedEncounters', lang),
+        buildButtonRows(rows, { widths: ENCOUNTER_BUTTON_PX })
       );
-      whisper(playerId, t('titles.savedEncounters', lang), rows.join(''));
       break;
     }
 
@@ -1118,11 +1155,12 @@ function bloodFollowUp(pageId, lang) {
   if (count === 0) {
     return [];
   }
+  const scope = pageId ? `page ${pageId}` : 'all';
   return [
     buildDivider(),
-    buildSecondaryButton(
-      t('ui.clearBloodCount', lang, { count }),
-      `${COMMAND} blood clear ${pageId ? `page ${pageId}` : 'all'}`
+    buildButtonGrid(
+      [button(t('ui.clearBloodCount', lang, { count }), `${COMMAND} blood clear ${scope}`)],
+      1
     ),
   ];
 }
@@ -1408,6 +1446,11 @@ function handleConfig(args, playerId) {
       break;
     }
 
+    case 'ready-message':
+    case 'showReadyMessage':
+      setReadyMessage(value, playerId, lang);
+      break;
+
     case 'language': {
       const normalized = normalizeLocale(value);
       if (!normalized) {
@@ -1421,6 +1464,7 @@ function handleConfig(args, playerId) {
       setConfig({ language: normalized });
       // Rewrite the Command Deck in the new language, on the view the GM was using
       installControlPanelHandout(getDeckView());
+      renameStatusHandout();
       // Use the NEW language for the confirmation so the GM sees it's working.
       whisper(
         playerId,
@@ -1431,41 +1475,9 @@ function handleConfig(args, playerId) {
     }
 
     case undefined:
-    case '': {
-      const config = getConfig();
-      // The blood setting only means something with Blood and Honor installed
-      const withBlood = bloodInstalled();
-      whisper(
-        playerId,
-        t('titles.currentConfig', lang),
-        [
-          buildRow(t('labels.hpBar', lang), config.hpBar),
-          buildRow(t('labels.acBar', lang), config.acBar),
-          buildRow(t('labels.language', lang), config.language),
-          withBlood
-            ? buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${config.clearBlood}`, lang))
-            : '',
-          buildDivider(),
-          buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
-          buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
-          buildDivider(),
-          buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
-          buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
-          ...(withBlood
-            ? [
-                buildDivider(),
-                ...VALID_CLEAR_BLOOD.map((mode) =>
-                  buildSecondaryButton(
-                    `${t('labels.clearBlood', lang)}: ${t(`ui.clearBlood_${mode}`, lang)}`,
-                    `${COMMAND} config clear-blood ${mode}`
-                  )
-                ),
-              ]
-            : []),
-        ].join('')
-      );
+    case '':
+      showConfig(playerId, lang);
       break;
-    }
 
     default:
       whisperError(
@@ -1476,9 +1488,96 @@ function handleConfig(args, playerId) {
   }
 }
 
+/**
+ * Whispers the current configuration with buttons to change it.
+ *
+ * @param {string} playerId GM player ID.
+ * @param {string} lang Locale code.
+ * @returns {void}
+ */
+function showConfig(playerId, lang) {
+  const config = getConfig();
+  // The blood setting only means something with Blood and Honor installed
+  const withBlood = bloodInstalled();
+  whisper(
+    playerId,
+    t('titles.currentConfig', lang),
+    [
+      buildRow(t('labels.hpBar', lang), config.hpBar),
+      buildRow(t('labels.acBar', lang), config.acBar),
+      buildRow(t('labels.language', lang), config.language),
+      withBlood
+        ? buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${config.clearBlood}`, lang))
+        : '',
+      buildRow(
+        t('labels.showReadyMessage', lang),
+        t(config.showReadyMessage ? 'ui.on' : 'ui.off', lang)
+      ),
+      buildDivider(),
+      buildButtonGrid([
+        button(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
+        button(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
+        button(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
+        button(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+      ]),
+      withBlood
+        ? buildButtonGrid(
+            VALID_CLEAR_BLOOD.map((mode) =>
+              button(
+                `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
+                `${COMMAND} config clear-blood ${mode}`
+              )
+            ),
+            3
+          )
+        : '',
+      buildButtonGrid(
+        [
+          button(
+            `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
+            `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+          ),
+        ],
+        1
+      ),
+    ].join('')
+  );
+}
+
+/**
+ * Turns the ready message at sandbox load on or off.
+ *
+ * @param {string} value 'on' or 'off'.
+ * @param {string} playerId GM player ID.
+ * @param {string} lang Locale code.
+ * @returns {void}
+ */
+function setReadyMessage(value, playerId, lang) {
+  const on = parseOnOff(value ?? '-');
+  if (on === null) {
+    whisperError(
+      playerId,
+      t('errors.invalidOnOff', lang, { value }),
+      t('errors.invalidOnOffHint', lang, { command: `${COMMAND} config ready-message on` })
+    );
+    return;
+  }
+  setConfig({ showReadyMessage: on });
+  // The Command Deck shows the setting, so write it again
+  installControlPanelHandout(getDeckView());
+  whisper(
+    playerId,
+    t('titles.configUpdated', lang),
+    buildRow(t('labels.showReadyMessage', lang), t(on ? 'ui.on' : 'ui.off', lang))
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Menus
 // ---------------------------------------------------------------------------
+
+// Load and Delete columns of the saved-encounter list.
+const ENCOUNTER_BUTTON_PX = [64, 64];
 
 /**
  * Whispers the main quick-action menu to a GM player.
@@ -1492,19 +1591,25 @@ export function showMainMenu(playerId) {
     playerId,
     SCRIPT_NAME,
     [
-      `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — Open the <strong>${escapeHtml(SCRIPT_NAME)}</strong> journal for the full control panel.</div>`,
+      `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang, { handout: handoutName('panel', lang) }))}</div>`,
       buildDivider(),
       buildSectionLabel(t('ui.quickActions', lang)),
-      buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
-      buildButton('Boss', `${COMMAND} boss boss`),
-      buildButton('Elite', `${COMMAND} boss elite`),
-      buildButton('Minion', `${COMMAND} boss minion`),
+      buildButtonGrid([
+        button('Standard Party (4)', `${COMMAND} scale preset standard`, { primary: true }),
+        button('Boss', `${COMMAND} boss boss`, { primary: true }),
+        button('Elite', `${COMMAND} boss elite`, { primary: true }),
+        button('Minion', `${COMMAND} boss minion`, { primary: true }),
+      ]),
       buildDivider(),
-      buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-      buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+      buildButtonGrid([
+        button(t('ui.resetSelected', lang), `${COMMAND} reset selected`, { primary: true }),
+        button(t('ui.refreshReport', lang), `${COMMAND} report refresh`, { primary: true }),
+      ]),
       buildDivider(),
-      buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-      buildSecondaryButton(t('ui.config', lang), `${COMMAND} config`),
+      buildButtonGrid([
+        button(t('ui.help', lang), `${COMMAND} help`),
+        button(t('ui.config', lang), `${COMMAND} config`),
+      ]),
     ].join('')
   );
 }
@@ -1518,43 +1623,46 @@ export function showMainMenu(playerId) {
 export function showHelp(playerId) {
   const lang = locale();
   const cmds = [
-    ['Scale by preset', `${COMMAND} scale preset standard`],
-    ['Scale by party size', `${COMMAND} scale party 6`],
-    ['Set HP %', `${COMMAND} scale hp 150`],
-    ['Set AC modifier', `${COMMAND} scale ac +2`],
-    ['Apply pending scaling', `${COMMAND} scale apply`],
-    ['Boss preset', `${COMMAND} boss boss`],
-    ['Elite / Minion', `${COMMAND} boss elite`],
-    ['Legendary', `${COMMAND} boss legendary`],
-    ['Duplicate tokens', `${COMMAND} reinforce duplicate 3`],
-    ['Auto-number tokens', `${COMMAND} reinforce enumerate`],
-    ['Move to GM layer', `${COMMAND} layer gm`],
-    ['Move to token layer', `${COMMAND} layer token`],
-    ['Hide selected', `${COMMAND} hide`],
-    ['Reveal selected', `${COMMAND} reveal`],
-    ['Reveal by ID (also from Mods)', `${COMMAND} reveal --ids id1,id2`],
-    ['Save positions', `${COMMAND} position save`],
-    ['Restore positions', `${COMMAND} position restore`],
-    ['Save encounter', `${COMMAND} encounter save name`],
-    ['Load encounter', `${COMMAND} encounter load name`],
-    ['List encounters', `${COMMAND} encounter list`],
-    ['Reset selected', `${COMMAND} reset selected`],
-    ['Reset page', `${COMMAND} reset page`],
-    ['Reset all', `${COMMAND} reset all`],
-    ['Clear blood (Blood and Honor)', `${COMMAND} blood clear page`],
-    ['Clear blood setting', `${COMMAND} config clear-blood ask`],
-    ['Report refresh', `${COMMAND} report refresh`],
-    ['Report changed', `${COMMAND} report changed`],
-    ['Config', `${COMMAND} config`],
-    ['Set language', `${COMMAND} config language fr`],
-    ['Rebuild journals', `${COMMAND} journal rebuild`],
+    [t('help.scaleByPreset', lang), `${COMMAND} scale preset standard`],
+    [t('help.scaleByPartySize', lang), `${COMMAND} scale party 6`],
+    [t('help.setHp', lang), `${COMMAND} scale hp 150`],
+    [t('help.setAcModifier', lang), `${COMMAND} scale ac +2`],
+    [t('help.applyPendingScaling', lang), `${COMMAND} scale apply`],
+    [t('help.bossPreset', lang), `${COMMAND} boss boss`],
+    [t('help.eliteMinion', lang), `${COMMAND} boss elite`],
+    [t('help.legendary', lang), `${COMMAND} boss legendary`],
+    [t('help.duplicateTokens', lang), `${COMMAND} reinforce duplicate 3`],
+    [t('help.autonumberTokens', lang), `${COMMAND} reinforce enumerate`],
+    [t('help.moveToGmLayer', lang), `${COMMAND} layer gm`],
+    [t('help.moveToTokenLayer', lang), `${COMMAND} layer token`],
+    [t('help.hideSelected', lang), `${COMMAND} hide`],
+    [t('help.revealSelected', lang), `${COMMAND} reveal`],
+    [t('help.revealById', lang), `${COMMAND} reveal --ids id1,id2`],
+    [t('help.savePositions', lang), `${COMMAND} position save`],
+    [t('help.restorePositions', lang), `${COMMAND} position restore`],
+    [t('help.saveEncounter', lang), `${COMMAND} encounter save name`],
+    [t('help.loadEncounter', lang), `${COMMAND} encounter load name`],
+    [t('help.listEncounters', lang), `${COMMAND} encounter list`],
+    [t('help.resetSelected', lang), `${COMMAND} reset selected`],
+    [t('help.resetPage', lang), `${COMMAND} reset page`],
+    [t('help.resetAll', lang), `${COMMAND} reset all`],
+    [t('help.clearBlood', lang), `${COMMAND} blood clear page`],
+    [t('help.clearBloodSetting', lang), `${COMMAND} config clear-blood ask`],
+    [t('help.reportRefresh', lang), `${COMMAND} report refresh`],
+    [t('help.reportChanged', lang), `${COMMAND} report changed`],
+    [t('help.config', lang), `${COMMAND} config`],
+    [t('help.setLanguage', lang), `${COMMAND} config language fr`],
+    [t('help.readyMessageAtLoad', lang), `${COMMAND} config ready-message on`],
+    [t('help.rebuildJournals', lang), `${COMMAND} journal rebuild`],
   ];
 
+  const direction = getCodeDirectionStyle(lang);
+  const codeStyle = direction && `;${direction}`;
   const rows = cmds.map(
     ([label, cmd]) =>
       `<div style="display:flex;justify-content:space-between;padding:1px 0;font-size:0.8em">` +
-      `<span>${escapeHtml(label)}</span>` +
-      `<code style="font-size:0.9em">${escapeHtml(cmd)}</code>` +
+      `<span>${textHtml(label)}</span>` +
+      `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none${codeStyle}">${escapeHtml(cmd)}</code>` +
       `</div>`
   );
 

@@ -1,15 +1,15 @@
 # Combat Encounter Director — Testing Guide
 
-Run `npm run build -- --no-bump` then `npm test` for the automated tests (blood clearing with the Blood and Honor Mod). Everything else is tested by hand in a Roll20 campaign with API enabled. Run each checklist section in order; earlier sections are prerequisites for later ones.
+Run `npm run build -- --no-bump` then `npm test` for the automated tests, and `npm run coverage` for line coverage (SonarQube reads `coverage/lcov.info`). They run every command against a stub of the Roll20 sandbox and cover the cards, settings, One-Click options, blood clearing, commands from other Mods, the words the GM types, right-to-left Hebrew, the translations (every key, no English left, the shared glossary's words) and that every button label fits in every language. The checklist below is for testing by hand in a Roll20 campaign with API enabled. Run each checklist section in order; earlier sections are prerequisites for later ones.
 
 ---
 
 ## Setup
 
 - [ ] Upload `CombatEncounterDirector.js` to the campaign's API Scripts and save.
-- [ ] Confirm the API console shows: `-=> Combat Encounter Director v1.0.x <=-`
-- [ ] Confirm a startup whisper appears in chat for each GM player.
-- [ ] Confirm the quick-action menu appears in the whisper.
+- [ ] Confirm the API console shows: `-=> Combat Encounter Director v1.1.x <=-`
+- [ ] On first install, confirm the GM gets one welcome card with **Menu**, **Command Deck**, **Help** and **Settings** buttons; restart the sandbox and confirm no card appears.
+- [ ] `!ced config ready-message on`, restart the sandbox → a ready card appears; **Hide at load** turns it off again.
 - [ ] Confirm the **Combat Encounter Director - Command Deck** journal exists.
 - [ ] Confirm the **Combat Encounter Director - Status** journal exists.
 
@@ -183,6 +183,9 @@ Checked on 6 December 2026 in Mod Test Lab - Blood And Honor (22282257) with Blo
 - [ ] `!ced config language de` → all subsequent whisper titles and button labels appear in German.
 - [ ] Open the **Combat Encounter Director - Command Deck** journal after `!ced journal rebuild` → section headers are in German.
 - [ ] Open the status journal after `!ced report refresh` → summary labels and column headers are in German.
+- [ ] `!ced config language fr` → the Status handout is renamed **Combat Encounter Director - État**; the Command Deck handout keeps its English name, but its buttons read "Panneau de commandes".
+- [ ] `!ced config language he` → chat cards and handouts read from right to left; commands and numbers stay left to right.
+- [ ] In every language, no button label is cut short or broken in the middle of a word.
 - [ ] `!ced config language en-US` → output returns to English.
 - [ ] `!ced config language en` (alias) → accepted as `en-US`.
 - [ ] `!ced config language zh` (alias) → accepted as `zh-TW`.

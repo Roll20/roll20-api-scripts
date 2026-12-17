@@ -8,16 +8,21 @@ Combat Encounter Director gives Game Masters fast, journal-driven control over c
 
 The mod is designed to support anything from solo adventures to large convention-style games (1–30 players).
 
+[![Combat Encounter Director how-to video](https://img.youtube.com/vi/cTkjLgiaK7E/hqdefault.jpg)](https://youtu.be/cTkjLgiaK7E)
+
+[Watch the Combat Encounter Director how-to video on YouTube](https://youtu.be/cTkjLgiaK7E) (recorded with 1.0.2).
+
 ## Installation
 
 1. Upload `CombatEncounterDirector.js` to your Roll20 campaign's API Scripts.
-2. Save the script. The mod installs two journal handouts automatically:
+2. Save the script. The Mod installs two handouts automatically:
    - **Combat Encounter Director - Command Deck** — the primary GM control panel.
-   - **Combat Encounter Director - Status** — the encounter status report.
+   - **Combat Encounter Director - Status** — the encounter status report. Its name is in the GM's language (see [Languages](#languages)).
+3. On first install the GM is whispered a welcome card with **Menu**, **Command Deck**, **Help** and **Settings** buttons. After that the sandbox starts quietly, unless you turn on **Show the ready message at load** (see [Configuration](#configuration)).
 
 ## Quick Start
 
-Type `!ced` in chat for the quick-action menu, or open the **Combat Encounter Director - Command Deck** journal for the full control panel.
+Type `!ced` in chat for the quick-action menu, or open the **Combat Encounter Director - Command Deck** handout for the full control panel.
 
 ## Primary Command
 
@@ -139,7 +144,7 @@ The **Clear blood** setting chooses what happens:
 
 - **Ask** (the default): the reset or load card gets a **Clear blood** button showing how much blood there is.
 - **Always**: the blood is cleared and the card says how much was removed.
-- **Never**: blood is left alone.
+- **Never** (`off`): blood is left alone.
 
 ```
 !ced config clear-blood ask
@@ -153,7 +158,7 @@ Without Blood and Honor none of this is shown.
 
 ### Reporting
 
-Generate a status report in the **Combat Encounter Director - Status** journal:
+Generate a status report in the **Combat Encounter Director - Status** handout:
 
 ```
 !ced report refresh
@@ -171,11 +176,12 @@ Generate a status report in the **Combat Encounter Director - Status** journal:
 !ced config ac-bar none
 !ced config clear-blood ask
 !ced config language fr
+!ced config ready-message on
 ```
 
 ### Journal Management
 
-Rebuild the control panel and status journals:
+Rebuild the Command Deck and Status handouts:
 
 ```
 !ced journal rebuild
@@ -197,20 +203,48 @@ For example, an It's a Trap! trap whose API command is `!ced reveal --ids TARGET
 
 ## Configuration
 
-| Setting     | Default | Options                | Description                                                                                          |
-| ----------- | ------- | ---------------------- | ---------------------------------------------------------------------------------------------------- |
-| HP Bar      | bar1    | bar1, bar2, bar3       | Which token bar tracks HP                                                                            |
-| AC Bar      | bar2    | bar1, bar2, bar3, none | Which token bar tracks AC                                                                            |
-| Clear blood | ask     | ask, always, off       | With the Blood and Honor Mod: what a page reset, a full reset or a loaded encounter does about blood |
-| Language    | en-US   | see below              | Language of chat replies and handouts                                                                |
+| Setting                        | Default | Options                | Description                                                                                                                                 |
+| ------------------------------ | ------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| HP Bar                         | bar1    | bar1, bar2, bar3       | Which token bar tracks HP                                                                                                                   |
+| AC Bar                         | bar2    | bar1, bar2, bar3, none | Which token bar tracks AC                                                                                                                   |
+| Clear blood                    | ask     | ask, always, off       | With the Blood and Honor Mod: what a page reset, a full reset or a loaded encounter does about blood                                        |
+| Language                       | en-US   | see below              | Language of chat replies and handouts                                                                                                       |
+| Show the ready message at load | off     | on, off                | Whisper the GM a short ready card (Menu, Command Deck, Help, Settings, Hide at load) each time the API sandbox starts. Key: `ready-message` |
 
-Configure via Roll20 One-Click settings, the Config section of the Command Deck, or with `!ced config`.
+Configure via Roll20 One-Click settings, the Config section of the Command Deck, or with `!ced config`. A One-Click option is applied when you change it there, so a setting you later change in chat stays as you set it after a restart.
 
 ### Languages
 
 Combat Encounter Director speaks 24 languages: Afrikaans, Catalan, Chinese (Traditional), Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hungarian, Italian, Japanese, Korean, Polish, Portuguese (Portugal), Portuguese (Brazil), Russian, Spanish, Swedish, Turkish and Ukrainian.
 
-The Config section of the Command Deck lists them all in a table, with their flags, codes and native names. Its **Language** button opens a drop-down to choose one; or type `!ced config language <code>`, such as `!ced config language fr`. Chat replies, the Command Deck and the Status handout switch straight away.
+To switch, click a code in the Languages table in the Config section of the Command Deck, use its **Language** drop-down, or type `!ced config language <code>`, such as `!ced config language fr`. Chat replies, the Command Deck and the Status handout switch straight away, and so do the preset names on the buttons, the Help card and the error cards. The Status handout takes its name in the new language too (for example **Combat Encounter Director - État** in French); the Command Deck keeps its name in every language. Both handouts are found again under any name they had before, so nothing is lost when you switch. Commands and preset words such as `!ced scale preset large` stay in English in every language. Hebrew cards and handouts read from right to left. The translations use the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, and the Command Deck's buttons are labelled in the GM's language although its handout keeps its English name.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ---
 

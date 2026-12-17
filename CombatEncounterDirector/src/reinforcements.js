@@ -221,10 +221,65 @@ export function enumerateSelectedTokens(msg) {
  * @returns {string} Base name without trailing number.
  */
 export function stripEnumeration(name) {
-  return name
-    .replace(/\s*\(\d+\)$/, '')
-    .replace(/\s+\d+$/, '')
-    .trim();
+  return stripTrailingNumber(stripTrailingCopyNumber(name)).trim();
+}
+
+/**
+ * Tells whether a one-character string is an ASCII digit.
+ *
+ * @param {string} ch One character.
+ * @returns {boolean} True for 0–9.
+ */
+function isDigit(ch) {
+  return ch >= '0' && ch <= '9';
+}
+
+/**
+ * Returns the index where a run of digits ending at `end` starts.
+ *
+ * @param {string} text Text to scan.
+ * @param {number} end Index just after the last character to look at.
+ * @returns {number} Start of the digit run (equal to `end` when there is none).
+ */
+function digitRunStart(text, end) {
+  let i = end;
+  while (i > 0 && isDigit(text[i - 1])) {
+    i--;
+  }
+  return i;
+}
+
+/**
+ * Removes a "(1)" that Roll20's Enumerate Tokens adds at the end of a name,
+ * with any white space before it. Scans by hand, so a long name costs one pass.
+ *
+ * @param {string} name Token name.
+ * @returns {string} Name without the trailing "(n)".
+ */
+function stripTrailingCopyNumber(name) {
+  if (!name.endsWith(')')) {
+    return name;
+  }
+  const close = name.length - 1;
+  const start = digitRunStart(name, close);
+  if (start === close || start === 0 || name[start - 1] !== '(') {
+    return name;
+  }
+  return name.slice(0, start - 1).trimEnd();
+}
+
+/**
+ * Removes a trailing " 3" (white space, then digits) from a name.
+ *
+ * @param {string} name Token name.
+ * @returns {string} Name without the trailing number.
+ */
+function stripTrailingNumber(name) {
+  const start = digitRunStart(name, name.length);
+  if (start === name.length || start === 0 || !/\s/.test(name[start - 1])) {
+    return name;
+  }
+  return name.slice(0, start).trimEnd();
 }
 
 /**
