@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** is gereed. Maak die kieslys oop om inspirasie te gee of te spandeer, of die groepoorsig om te sien wie dit het.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+  },
   terms: {
     heroic: 'Heldhaftige Inspirasie',
     classic: 'Inspirasie',
   },
   titles: {
-    ready: 'InspirationTracker is gereed.',
     settings: 'InspirationTracker-instellings',
     help: 'InspirationTracker-opdragte',
     party: 'Groep se inspirasie',
@@ -17,7 +23,7 @@ const TRANSLATION = {
     gained: '{name} het {term}!',
     spent: '{name} gebruik {term}.',
     spentBy: '{player} het {term} vir {name} gebruik.',
-    spentSheet: '{name} het nie meer {term} nie (op die blad of teken verander).',
+    spentSheet: '{name} het nie meer {term} nie (op die blad of token verander).',
     restored: '{name} het {term} terug.',
     removed: '{term} van {name} weggeneem.',
     already: '{name} het reeds {term}.',
@@ -36,11 +42,10 @@ const TRANSLATION = {
       'Instellings van weergawe 0.1 is behou: merker, spesiale effek en die tipe daarvan. Die nuwe instellings begin by hul verstekwaardes.',
     legacyCommand: 'Jou ou opdrag {command} werk steeds, net soos {main}.',
     macroHint:
-      'Voer {command} uit om spelers ’n Gebruik-knoppie te gee. Dit voeg ’n tekenaksie vir almal by.',
+      'Voer {command} uit om spelers ’n Gebruik-knoppie te gee. Dit voeg ’n tokenaksie vir almal by.',
     macro:
-      'Die "{name}"-makro is gereed: spelers sien dit as ’n tekenaksie wanneer hulle ’n teken kies wat hulle beheer.',
-    journal: 'Hulp- en Command Deck-uitdeelstukke is herbou.',
-    readyHint: 'Tik {command} vir die kieslys, of maak die Command Deck-uitdeelstuk oop.',
+      'Die "{name}"-makro is gereed: spelers sien dit as ’n tokenaksie wanneer hulle ’n token kies wat hulle beheer.',
+    journal: 'Hulp- en Opdragpaneel-uitdeelstukke is herbou.',
   },
   pool: {
     gained: '{name} kry {amount} {term} ({before} → {after}).',
@@ -55,7 +60,7 @@ const TRANSLATION = {
   },
   pools: {
     introFlag:
-      'Opsporing is op die blad se inspirasieblokkie gestel. Stel dit op Puntepoel om "{name}" die poel te maak waarop Gee en Gebruik werk. Ander poele word met --pool gebruik.',
+      'Rekordhouding is op die blad se inspirasieblokkie gestel. Stel dit op Puntepoel om "{name}" die poel te maak waarop Gee en Gebruik werk. Ander poele word met --pool gebruik.',
     introPool:
       'Gee, Gebruik en Versterk werk op "{name}". Ander poele word vanaf hul Groep-knoppie gebruik, of met --pool.',
     defaultLabel: '{name} (verstek)',
@@ -94,15 +99,15 @@ const TRANSLATION = {
     gmOnly: 'Slegs die GM kan daardie opdrag gebruik.',
     gmOnlyHint: 'Spelers kan spend, party en help gebruik.',
     spendOff: 'Die GM het gebruik deur spelers afgeskakel.',
-    noCharacter: 'Hierdie tekens verteenwoordig nie ’n karakter nie: {names}.',
-    nothingSelected: 'Kies eers ’n teken.',
+    noCharacter: 'Hierdie tokens verteenwoordig nie ’n karakter nie: {names}.',
+    nothingSelected: 'Kies eers ’n token.',
     nothingSelectedHint:
-      'Kies tekens wat karakters verteenwoordig, of voeg --ids met teken- of karakter-ID’s by.',
+      'Kies tokens wat karakters verteenwoordig, of voeg --ids met token- of karakter-ID’s by.',
     writeFailed: 'Kon nie die blad van {name} verander nie.',
     offerGone: 'Daardie keuse is reeds gemaak, of het verval.',
     passInvalid: 'Kies ’n ander groeplid as die een wat dit het.',
     undoGone: 'Daardie gebruik is reeds ontdoen, of is te oud.',
-    unknownMarker: 'Daar is geen tekenmerker genaamd "{value}" nie.',
+    unknownMarker: 'Daar is geen tokenmerker genaamd "{value}" nie.',
     unknownMarkerHint:
       'Gebruik die Merker-knoppie in die instellings om een uit jou merkerstelle te kies.',
     badSetting: 'Kan {key} nie op "{value}" stel nie.',
@@ -111,7 +116,8 @@ const TRANSLATION = {
     unknownCommandHint: 'Tik !inspiration help vir die lys opdragte.',
   },
   menu: {
-    selected: 'Gekose tekens',
+    startup: 'Begin',
+    selected: 'Gekose tokens',
     party: 'Groep',
     tools: 'Gereedskap',
     hint: 'Volledige instruksies is in die "{help}"-uitdeelstuk.',
@@ -119,10 +125,11 @@ const TRANSLATION = {
     noneYours: 'Jy beheer geen karakters met ’n blad nie.',
     partyEmpty: 'Jy beheer geen groeplede nie.',
     partyEmptyGm:
-      'Niemand is nog in die groep nie. Ken karakters aan spelers toe, of kies tekens en klik Voeg by groep.',
+      'Niemand is nog in die groep nie. Ken karakters aan spelers toe, of kies tokens en klik Voeg by groep.',
     partyCount: '{count} van {total} het {term}.',
   },
   buttons: {
+    hideReady: 'Versteek by laai',
     menu: 'Kieslys',
     give: 'Gee',
     remove: 'Verwyder',
@@ -175,24 +182,24 @@ const TRANSLATION = {
       desc: 'Taal vir kieslyste, boodskappe en uitdeelstukke.',
     },
     tracking: {
-      label: 'Opsporing',
+      label: 'Rekordhouding',
       desc: 'Waarop Gee en Gebruik werk: die inspirasieblokkie op die D&D-blaaie, wat ’n karakter het of nie het nie, of ’n poel punte wat opbou en ’n paar op ’n slag gebruik word.',
     },
     marker: {
       label: 'Merker',
-      desc: 'Tekenmerker wat gewys word terwyl ’n karakter inspirasie het. Pasgemaakte merkerstelle word ook gelys. Kies Geen om geen merker te wys nie.',
+      desc: 'Tokenmerker wat gewys word terwyl ’n karakter inspirasie het. Pasgemaakte merkerstelle word ook gelys. Kies Geen om geen merker te wys nie.',
     },
     wording: {
       label: 'Bewoording',
       desc: 'Noem dit Inspirasie of Heldhaftige Inspirasie. "Van die blad" gebruik die reëls wat op elke D&D 2024-blad gekies is, en Inspirasie op die 2014-blad.',
     },
     announce: {
-      label: 'Aankondig',
+      label: 'Aankondiging',
       desc: 'Wie die kletsboodskap sien wanneer inspirasie verkry of gebruik word.',
     },
     fx: {
       label: 'Spesiale effek',
-      desc: 'Speel ’n spesiale effek op die teken wanneer dit inspirasie kry.',
+      desc: 'Speel ’n spesiale effek op die token wanneer dit inspirasie kry.',
     },
     fxType: {
       label: 'Effektipe',
@@ -210,6 +217,10 @@ const TRANSLATION = {
       label: 'Gee aan (2024)',
       desc: 'Volgens die 2024-reëls mag ’n karakter wat Heldhaftige Inspirasie sou kry terwyl hy dit reeds het, dit aan ’n ander groeplid gee.',
     },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+    },
   },
   status: {
     version: 'Weergawe',
@@ -218,14 +229,14 @@ const TRANSLATION = {
     none: 'Karakters sonder inspirasieblokkie',
     rules2024: 'Gebruik 2024-reëls',
     party: 'Groeplede',
-    tracking: 'Opsporing',
+    tracking: 'Rekordhouding',
     pools: 'Poele',
     marker: 'Merker',
     fx: 'Spesiale effek',
     legacyCommand: 'Ou opdrag',
   },
   help: {
-    menu: 'Wys die kieslys. Met tekens gekies, gee of neem dit inspirasie weg, soos weergawe 0.1 gedoen het.',
+    menu: 'Wys die kieslys. Met tokens gekies, gee of neem dit inspirasie weg, soos weergawe 0.1 gedoen het.',
     give: 'Gee inspirasie aan die gekose karakters.',
     remove: 'Neem inspirasie van die gekose karakters weg, sonder om dit as gebruik te tel.',
     toggle: 'Gee inspirasie aan gekose karakters sonder dit, en neem dit weg van dié wat dit het.',
@@ -233,7 +244,7 @@ const TRANSLATION = {
     party:
       'Wys wie in die groep inspirasie het, met knoppies om dit te gee, te verwyder of te gebruik.',
     partyEdit: 'Voeg die gekose karakters by die groep, of haal hulle uit.',
-    ids: 'Werk op die gegewe teken- of karakter-ID’s in plaas van die gekose tekens.',
+    ids: 'Werk op die gegewe token- of karakter-ID’s in plaas van die gekose tokens.',
     points:
       'Met ’n puntepoel: gee, neem weg of gebruik soveel punte. Sonder ’n getal, 1. remove all neem elke punt weg.',
     boost:
@@ -242,14 +253,14 @@ const TRANSLATION = {
     pools: 'Wys die puntepoele en hul instellings.',
     poolEdit: 'Voeg ’n poel by, of skrap een. Die punte op die blaaie bly soos hulle is.',
     poolSet:
-      'Verander ’n poel: sy naam, waar dit gehou word (resource of attribute), die punte wat elke +1 kos, die meeste punte toegelaat (0 vir geen limiet), of sy tekenmerker.',
+      'Verander ’n poel: sy naam, waar dit gehou word (resource of attribute), die punte wat elke +1 kos, die meeste punte toegelaat (0 vir geen limiet), of sy tokenmerker.',
     undo: 'Gee inspirasie terug wat gebruik is. Die ID kom uit die GM-boodskap oor die gebruik.',
-    macro: 'Voeg die "Inspiration"-tekenaksie by, wat spelers klik om inspirasie te gebruik.',
+    macro: 'Voeg die "Inspiration"-tokenaksie by, wat spelers klik om inspirasie te gebruik.',
     sync: 'Lees elke blad weer en stel die merkers reg.',
     set: 'Wys die instellings, of verander een.',
     reset: 'Stel elke instelling terug na sy verstek, behalwe die taal.',
     status: 'Wys die weergawe, die blaaie wat gevind is en die hoofinstellings.',
-    journal: 'Herbou die Hulp- en Command Deck-uitdeelstukke.',
+    journal: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
   },
   helpPlayer: {
@@ -264,14 +275,14 @@ const TRANSLATION = {
     subtitle: 'Inspirasie, Heldhaftige Inspirasie en puntepoele vir enige spel',
     overview: {
       heading: 'Oorsig',
-      body: 'InspirationTracker hou D&D-inspirasie op die karakterblad, die teken en die klets gelyk. Gee dit vanaf die kieslys, die blad of die tekenmerker, en elke teken vir daardie karakter wys die merker. Spelers kan dit met een klik gebruik, en die GM word ingelig, met ’n Ontdoen-knoppie. Dit werk met die D&D 2024-blad, waar dit Heldhaftige Inspirasie genoem word, en met die 2014 OGL-blad.',
+      body: 'InspirationTracker hou D&D-inspirasie op die karakterblad, die token en die klets gelyk. Gee dit vanaf die kieslys, die blad of die tokenmerker, en elke token vir daardie karakter wys die merker. Spelers kan dit met een klik gebruik, en die GM word ingelig, met ’n Ontdoen-knoppie. Dit werk met die D&D 2024-blad, waar dit Heldhaftige Inspirasie genoem word, en met die 2014 OGL-blad.',
     },
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        'Maak die Command Deck-uitdeelstuk oop, of tik !inspiration vir die kieslys.',
-        'Kies ’n teken en klik Gee. Die karakter kry inspirasie en sy tekens wys die merker.',
-        'Klik een keer op Spelermakro, sodat spelers ’n Inspiration-tekenaksie kry om dit te gebruik.',
+        'Maak die Opdragpaneel-uitdeelstuk oop, of tik !inspiration vir die kieslys.',
+        'Kies ’n token en klik Gee. Die karakter kry inspirasie en sy tokens wys die merker.',
+        'Klik een keer op Spelermakro, sodat spelers ’n Inspiration-tokenaksie kry om dit te gebruik.',
         'Klik Groep om te sien wie inspirasie het.',
       ],
     },
@@ -285,25 +296,25 @@ const TRANSLATION = {
       where2024:
         'Die Heroic Inspiration-blokkie, gelees en geskryf met getSheetItem en setSheetItem.',
       points: [
-        'As die blokkie op ’n blad gemerk of skoongemaak word, word dit dadelik opgemerk: die merker volg, en skoonmaak tel as gebruik.',
+        'As die blokkie op ’n blad gemerk of skoongemaak word, sien die Mod dit dadelik: die merker volg, en skoonmaak tel as gebruik.',
         'Met Bewoording op "Van die blad" gebruik elke D&D 2024-karakter die reëls wat in sy bladinstellings gekies is: 2024-reëls sê Heldhaftige Inspirasie, 2014-reëls sê Inspirasie.',
-        'Karakters met geen van die twee blaaie word met rus gelaat, dus word NPC-tekens nie verander nie.',
+        'Karakters wat nie een van hierdie blaaie gebruik nie, word met rus gelaat, so NPC-tokens word nie verander nie.',
       ],
     },
     players: {
       heading: 'Spelers',
       points: [
-        'Spelers kan inspirasie gebruik vir karakters wat hulle beheer: klik Gebruik in die klets, of die Inspiration-tekenaksie.',
+        'Spelers kan inspirasie gebruik vir karakters wat hulle beheer: klik Gebruik in die klets, of die Inspiration-tokenaksie.',
         'Die GM kry ’n boodskap wat sê wie dit gebruik het, met ’n Ontdoen-knoppie.',
-        'Om !inspiration te tik wys ’n speler sy karakters en of hulle inspirasie het.',
+        'As ’n speler !inspiration tik, sien hy sy karakters en of hulle inspirasie het.',
         'Skakel Spelers kan gebruik af om gebruik in die GM se hande te hou.',
       ],
     },
     passOn: {
       heading: 'Gee dit aan (2024-reëls)',
       points: [
-        '’n Karakter kan nie twee keer Heldhaftige Inspirasie hê nie. Wanneer een wat dit het dit weer sou kry, word sy spelers gevra om dit aan ’n ander groeplid te gee wat dit nie het nie.',
-        'Die keuse bied elke groeplid sonder Heldhaftige Inspirasie, en Laat gaan. Dit verval na ’n uur.',
+        '’n Karakter kan nie twee keer Heldhaftige Inspirasie hê nie. Wanneer ’n karakter wat dit reeds het, dit weer sou kry, word sy spelers gevra om dit aan ’n ander groeplid te gee wat dit nie het nie.',
+        'Hulle kan kies uit elke groeplid sonder Heldhaftige Inspirasie, of Laat gaan. Die keuse verval na ’n uur.',
         'Volgens die 2014-reëls word die GM net ingelig dat die karakter reeds Inspirasie het.',
         'Skakel Gee aan af om altyd eerder daardie boodskap te kry.',
       ],
@@ -311,7 +322,7 @@ const TRANSLATION = {
     party: {
       heading: 'Die groep',
       points: [
-        'Die groep is elke karakter wat ’n speler beheer. Kies tekens en klik Voeg by groep of Verwyder uit groep om dit te verander.',
+        'Die groep is elke karakter wat ’n speler beheer. Kies tokens en klik Voeg by groep of Verwyder uit groep om dit te verander.',
         'Die GM se oorsig het Gee-, Verwyder- en Gebruik-knoppies vir elke lid.',
         'Skakel Spelers sien groep aan om spelers ook die oorsig te laat sien. Hulle kry Gebruik-knoppies slegs vir hul eie karakters.',
       ],
@@ -320,30 +331,30 @@ const TRANSLATION = {
       heading: 'Puntepoele',
       points: [
         '’n Puntepoel is ’n getal wat opbou en ’n paar op ’n slag gebruik word: ’n poel inspirasiepunte, heldepunte, geluk, bennies en dies meer. Dit werk met enige karakterblad.',
-        'Stel Opsporing op Puntepoel, en Gee, Verwyder en Gebruik werk op die verstekpoel en vra hoeveel punte.',
+        'Stel Rekordhouding op Puntepoel, en Gee, Verwyder en Gebruik werk op die verstekpoel en vra hoeveel punte.',
         'Versterk gebruik punte om ’n worp te verhoog: tik die bonus wat jy wil hê, en die poel se Punte per +1 bepaal die koste. Teen 2 punte per +1 kos ’n bonus van 4 dus 8 punte. Die Mod kondig die gebruik aan; voeg self die bonus by die worp.',
         '’n Gebruik word geweier wanneer die karakter nie genoeg punte het nie. Die GM word ingelig wie wat gebruik het, met ’n Ontdoen-knoppie.',
         'Gehou in "Blad se hulpbronblokkie" gebruik die hulpbronblokkie op die blad wat die poel se naam het, soos ’n Other Resource-blokkie genaamd Inspiration op die 2014 D&D-blad. Wanneer die blad geen blokkie met daardie naam het nie, of met "Eienskap", word die punte in ’n gewone eienskap gehou, soos inspiration_pool. Die D&D 2024-blad gebruik altyd die eienskap.',
         'Die groepkaart en ’n speler se eie kaart sê waar elke karakter se punte gehou word: die naam van die blokkie op die blad, of die eienskap. ’n Eienskap word nie op die karakterblad gewys nie.',
-        'Om die getal met die hand op die blad te verander is in orde: die merker volg.',
+        'Jy kan die getal gerus met die hand op die blad verander: die merker volg.',
         'Klik Poele om die verstekpoel te hernoem, sy koste en maksimum te stel, of nog poele by te voeg. Ander poele word vanaf hul Groep-knoppie gebruik, of deur --pool en die poel se naam by ’n opdrag te voeg.',
         'Bardic Inspiration werk as ’n poel van sy eie: klik Voeg poel by en noem dit Bardic Inspiration, stel sy Maksimum op 1 en kies sy Merker. Die GM gee 1 vanaf daardie poel se Groep-kaart wanneer die bard ’n dobbelsteen uitdeel, en die houer klik Gebruik wanneer hy dit gebruik. Die Mod merk wie ’n dobbelsteen hou; die speler gooi dit self.',
       ],
     },
     markers: {
-      heading: 'Tekenmerkers',
+      heading: 'Tokenmerkers',
       points: [
         'Kies die merker met die Merker-instelling. Roll20 se gekleurde kolletjies, die verstekmerkers en jou pasgemaakte merkerstelle word gelys.',
-        'Om die merker met die hand, of met TokenMod, by ’n teken te voeg, gee die karakter inspirasie. Om dit af te haal, gebruik dit.',
-        'Om die merker te verander, skuif dit dadelik op elke teken.',
+        'As jy die merker met die hand, of met TokenMod, op ’n token sit, kry die karakter inspirasie. As jy dit afhaal, tel dit as gebruik.',
+        'As jy ’n ander merker kies, verskyn die nuwe een dadelik op elke token.',
         'Die D&D 2024-blad se eie toestandmerkers word nie aangebied nie, omdat die blad dit self stel.',
-        'Die Merker-instelling is vir die blad se inspirasieblokkie. Elke puntepoel het sy eie Merker, op die Poele-kaart, en begin met Geen. Kies Geen vir enigeen om geen merker op tekens te sit nie: die groepkaart wys steeds wie inspirasie het, of hoeveel punte.',
+        'Die Merker-instelling is vir die blad se inspirasieblokkie. Elke puntepoel het sy eie Merker, op die Poele-kaart, en begin met Geen. Kies Geen vir enigeen om geen merker op tokens te sit nie: die groepkaart wys steeds wie inspirasie het, of hoeveel punte.',
       ],
     },
     commands: {
       heading: 'Opdragte',
       intro:
-        'Elke opdrag begin met !inspiration. Opdragte werk op die gekose tekens tensy --ids gegee word.',
+        'Elke opdrag begin met !inspiration. Opdragte werk op die gekose tokens tensy --ids gegee word.',
       mods: 'Ander Mods kan ook hierdie opdragte stuur, byvoorbeeld vanaf ScriptCards. Ander Mods kan ook InspirationTracker.give, spend, remove en isInspired roep.',
       colCommand: 'Opdrag',
       colDesc: 'Wat dit doen',
@@ -360,14 +371,14 @@ const TRANSLATION = {
       points: [
         'Die merker, spesiale effek en effektipe van weergawe 0.1 word behou.',
         'As jy in 0.1 jou eie opdrag gekies het, werk dit steeds saam met !inspiration.',
-        '!inspiration met tekens gekies gee of neem steeds inspirasie weg.',
+        '!inspiration met tokens gekies gee of neem steeds inspirasie weg.',
       ],
     },
     troubleshooting: {
       heading: 'Probleemoplossing',
       points: [
-        'Wys die merker nie op ’n teken nie? Klik Sinchroniseer om elke blad weer te lees.',
-        '’n Teken wat nie ’n karakter verteenwoordig nie, kan nie inspirasie hê nie. Koppel dit eers aan ’n karakter.',
+        'Wys die merker nie op ’n token nie? Klik Sinchroniseer om elke blad weer te lees.',
+        '’n Token wat nie ’n karakter verteenwoordig nie, kan nie inspirasie hê nie. Koppel dit eers aan ’n karakter.',
         'Gebeur niks wanneer ’n speler Gebruik klik nie? Kyk of die karakter aan daardie speler toegeken is.',
         'Foute word na die API-konsole op die Mod Scripts-bladsy geskryf.',
       ],
@@ -378,6 +389,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Eie naam',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',
@@ -388,11 +400,11 @@ const TRANSLATION = {
     footer: 'Knoppies vir elke aksie is in die "{deck}"-uitdeelstuk.',
   },
   deck: {
-    subtitle: 'Command Deck',
-    selectedDesc: 'Kies een of meer tekens, en klik dan.',
+    subtitle: 'Opdragpaneel',
+    selectedDesc: 'Kies een of meer tokens, en klik dan.',
     partyDesc: 'Sien wie inspirasie het, en kies wie in die groep is.',
     poolsTitle: 'Puntepoel',
-    poolsDesc: 'Met Opsporing op Puntepoel gestel: kies tekens, klik, en tik die getal.',
+    poolsDesc: 'Met Rekordhouding op Puntepoel gestel: kies tokens, klik, en tik die getal.',
     toolsDesc: 'Kieslys, instellings, die spelermakro en hulp.',
     footer: 'Volledige instruksies is in die "{help}"-uitdeelstuk.',
   },

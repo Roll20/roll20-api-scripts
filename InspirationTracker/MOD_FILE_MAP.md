@@ -7,7 +7,8 @@ Where to look for each part of the Mod. Line numbers drift; search for the funct
 | What                                         | Where                                  |
 | -------------------------------------------- | -------------------------------------- |
 | Event handlers                               | `src/index.js` `registerEventHandlers` |
-| Startup, greeting, first sheet read          | `src/index.js` `checkInstall`          |
+| Startup, first sheet read                    | `src/index.js` `checkInstall`          |
+| Welcome card, ready card                     | `src/ready.js` `sendStartMessage`      |
 | Public API (`globalThis.InspirationTracker`) | `src/index.js` `publishApi`            |
 | TokenMod observer                            | `src/index.js` `observeOtherMods`      |
 | Error guard for async handlers               | `src/index.js` `guarded`               |
@@ -60,22 +61,29 @@ Where to look for each part of the Mod. Line numbers drift; search for the funct
 
 ## Menus and Handouts
 
-| What                           | Where                                        |
-| ------------------------------ | -------------------------------------------- |
-| GM menu, settings              | `src/menu.js` `showMainMenu`, `showSettings` |
-| Party overview, player card    | `src/menu.js` `showParty`, `showPlayerCard`  |
-| Status, help                   | `src/menu.js` `showStatus`, `showHelp`       |
-| Help and Command Deck handouts | `src/journals.js`                            |
-| Chat cards and buttons         | `src/chat.js`                                |
+| What                           | Where                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| GM menu, settings              | `src/menu.js` `showMainMenu`, `showSettings`                                                                                             |
+| Party overview, player card    | `src/menu.js` `showParty`, `showPlayerCard`                                                                                              |
+| Status, help                   | `src/menu.js` `showStatus`, `showHelp`                                                                                                   |
+| Help and Command Deck handouts | `src/journals.js`                                                                                                                        |
+| Language switch buttons        | `src/journals.js` `buildLocaleButton`                                                                                                    |
+| Handout styles, header, saving | `src/handouts.js`                                                                                                                        |
+| Chat cards and buttons         | `src/chat.js`                                                                                                                            |
+| One-line messages              | `src/chat.js` `buildLine`, `whisperLine`                                                                                                 |
+| Aligned buttons                | `src/chat.js` `button`, `buildButtonGrid`, `buildButtonRows`, `buttonLines`; Command Deck grid and language buttons in `src/journals.js` |
 
 ## State, Settings and Text
 
-| What                      | Where                                                             |
-| ------------------------- | ----------------------------------------------------------------- |
-| Defaults and option lists | `src/constants.js`                                                |
-| Setting validation        | `src/state.js` `validateConfigValue`                              |
-| 0.1.x migration           | `src/state.js` `convertLegacyConfig`, `initialiseState`           |
-| One-Click useroptions     | `src/state.js` `applyGlobalConfig`                                |
-| Last known values         | `src/state.js` `getKnown`, `setKnown`                             |
-| Undo and offers           | `src/state.js` `pushUndo`, `takeUndo`, `createOffer`, `takeOffer` |
-| English text              | `src/locales/locale/en-US.js`                                     |
+| What                      | Where                                                                |
+| ------------------------- | -------------------------------------------------------------------- |
+| Defaults and option lists | `src/constants.js`                                                   |
+| Setting validation        | `src/state.js` `validateConfigValue`                                 |
+| 0.1.x migration           | `src/state.js` `convertLegacyConfig`, `initialiseState`              |
+| One-Click useroptions     | `src/state.js` `applyGlobalConfig`                                   |
+| Last known values         | `src/state.js` `getKnown`, `setKnown`                                |
+| Undo and offers           | `src/state.js` `pushUndo`, `takeUndo`, `createOffer`, `takeOffer`    |
+| English text              | `src/locales/locale/en-US.js`                                        |
+| Pool IDs from names       | `src/state.js` `poolId`                                              |
+| Right-to-left (Hebrew)    | `src/i18n.js` `isRtl`, `getDirectionStyle`; `src/chat.js` `directed` |
+| Translation checks        | `tests/locales.test.mjs`, `tests/handouts.test.mjs`                  |

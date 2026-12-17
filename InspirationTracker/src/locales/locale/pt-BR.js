@@ -1,11 +1,17 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** está pronto. Abra o menu para dar ou gastar inspiração, ou a visão do grupo para ver quem a tem.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Opções.',
+  },
   terms: {
     heroic: 'Inspiração Heroica',
     classic: 'Inspiração',
   },
   titles: {
-    ready: 'InspirationTracker está pronto.',
-    settings: 'Configurações do InspirationTracker',
+    settings: 'Opções do InspirationTracker',
     help: 'Comandos do InspirationTracker',
     party: 'Inspiração do Grupo',
     poolParty: '{term} do Grupo',
@@ -16,7 +22,7 @@ const TRANSLATION = {
   messages: {
     gained: '{name} tem {term}!',
     spent: '{name} usa {term}.',
-    spentBy: '{player} gastou {term} por {name}.',
+    spentBy: '{player} gastou a {term} de {name}.',
     spentSheet: '{name} não tem mais {term} (alterado na ficha ou no token).',
     restored: '{name} tem {term} de volta.',
     removed: '{term} retirada de {name}.',
@@ -24,9 +30,9 @@ const TRANSLATION = {
     none: '{name} não tem {term}.',
     busy: '{name} ainda está sendo atualizado. Tente de novo em instantes.',
     passOffer:
-      '{name} já tem {term} e não pode tê-la duas vezes. Dê a um membro do grupo que não a tenha, ou abra mão dela.',
+      '{name} já tem {term} e não pode tê-la duas vezes. Passe-a para um membro do grupo que não a tenha, ou abra mão dela.',
     passNobody: 'Todos os outros membros do grupo já a têm.',
-    passAsked: 'Os jogadores de {name} foram perguntados sobre quem deve receber a {term}.',
+    passAsked: 'Perguntamos aos jogadores de {name} quem deve receber a {term}.',
     passed: '{from} dá {term} para {to}!',
     passAlready: '{to} já a tem. Escolha outra pessoa.',
     declined: '{name} abre mão da {term} extra.',
@@ -39,8 +45,7 @@ const TRANSLATION = {
       'Para dar aos jogadores um botão Gastar, execute {command}. Isso adiciona uma ação de token para todos.',
     macro:
       'A macro "{name}" está pronta: os jogadores a veem como ação de token ao selecionar um token que controlam.',
-    journal: 'Handouts de Ajuda e do Painel de Comandos recriados.',
-    readyHint: 'Digite {command} para o menu, ou abra o handout do Painel de Comandos.',
+    journal: 'Folhetos de Ajuda e do Painel de comandos recriados.',
   },
   pool: {
     gained: '{name} ganha {amount} de {term} ({before} → {after}).',
@@ -104,17 +109,18 @@ const TRANSLATION = {
     undoGone: 'Esse gasto já foi desfeito ou é antigo demais.',
     unknownMarker: 'Não existe marcador de token chamado "{value}".',
     unknownMarkerHint:
-      'Use o botão Marcador nas configurações para escolher um dos seus conjuntos de marcadores.',
+      'Use o botão Marcador em Opções para escolher um dos seus conjuntos de marcadores.',
     badSetting: 'Não é possível definir {key} como "{value}".',
     badSettingHint: 'Digite !inspiration set para ver todas as configurações e suas opções.',
     unknownCommand: 'Comando desconhecido: {command}.',
     unknownCommandHint: 'Digite !inspiration help para ver a lista de comandos.',
   },
   menu: {
+    startup: 'Inicialização',
     selected: 'Tokens selecionados',
     party: 'Grupo',
     tools: 'Ferramentas',
-    hint: 'As instruções completas estão no handout "{help}".',
+    hint: 'As instruções completas estão no folheto "{help}".',
     noSheet: 'sem ficha',
     noneYours: 'Você não controla nenhum personagem com ficha.',
     partyEmpty: 'Você não controla nenhum membro do grupo.',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count} de {total} têm {term}.',
   },
   buttons: {
+    hideReady: 'Ocultar ao carregar',
     menu: 'Menu',
     give: 'Dar',
     remove: 'Remover',
@@ -131,12 +138,12 @@ const TRANSLATION = {
     party: 'Grupo',
     partyAdd: 'Adicionar ao Grupo',
     partyRemove: 'Remover do Grupo',
-    settings: 'Configurações',
+    settings: 'Opções',
     macro: 'Macro de Jogador',
     sync: 'Sincronizar',
     status: 'Status',
     help: 'Ajuda',
-    reset: 'Redefinir Configurações',
+    reset: 'Redefinir Opções',
     refresh: 'Atualizar',
     undo: 'Desfazer',
     decline: 'Abrir mão',
@@ -172,7 +179,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma dos menus, mensagens e handouts.',
+      desc: 'Idioma dos menus, mensagens e folhetos.',
     },
     tracking: {
       label: 'Controle',
@@ -208,7 +215,11 @@ const TRANSLATION = {
     },
     passOn: {
       label: 'Repassar (2024)',
-      desc: 'Pelas regras de 2024, um personagem que ganharia Inspiração Heroica já tendo uma pode dá-la a outro membro do grupo.',
+      desc: 'Pelas regras de 2024, um personagem que ganharia Inspiração Heroica quando já a tem pode dá-la a outro membro do grupo.',
+    },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Opções sempre que o sandbox da API inicia.',
     },
   },
   status: {
@@ -246,10 +257,10 @@ const TRANSLATION = {
     macro:
       'Adiciona a ação de token "Inspiration", que os jogadores clicam para gastar inspiração.',
     sync: 'Lê todas as fichas de novo e acerta os marcadores.',
-    set: 'Mostra as configurações, ou altera uma.',
+    set: 'Mostra as opções, ou altera uma configuração.',
     reset: 'Volta todas as configurações ao padrão, exceto o idioma.',
     status: 'Mostra a versão, as fichas encontradas e as principais configurações.',
-    journal: 'Recria os handouts de Ajuda e do Painel de Comandos.',
+    journal: 'Recria os folhetos de Ajuda e do Painel de comandos.',
     help: 'Mostra esta lista.',
   },
   helpPlayer: {
@@ -264,12 +275,12 @@ const TRANSLATION = {
     subtitle: 'Inspiração, Inspiração Heroica e reservas de pontos para qualquer jogo',
     overview: {
       heading: 'Visão Geral',
-      body: 'O InspirationTracker mantém a inspiração de D&D sincronizada entre a ficha do personagem, o token e o chat. Dê inspiração pelo menu, pela ficha ou pelo marcador do token, e todos os tokens daquele personagem mostram o marcador. Os jogadores podem gastá-la com um clique, e o Mestre é avisado, com um botão Desfazer. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
+      body: 'O InspirationTracker mantém a inspiração de D&D sincronizada entre a ficha do personagem, o token e o chat. Você pode dar inspiração pelo menu, pela ficha ou pelo marcador do token, e todos os tokens daquele personagem passam a mostrar o marcador. Os jogadores a gastam com um só clique, e o Mestre recebe um aviso com um botão Desfazer. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
     },
     quickStart: {
       heading: 'Início Rápido',
       steps: [
-        'Abra o handout do Painel de Comandos, ou digite !inspiration para o menu.',
+        'Abra o folheto do Painel de comandos, ou digite !inspiration para o menu.',
         'Selecione um token e clique em Dar. O personagem ganha inspiração e seus tokens mostram o marcador.',
         'Clique em Macro de Jogador uma vez, para que os jogadores tenham uma ação de token Inspiration para gastá-la.',
         'Clique em Grupo para ver quem tem inspiração.',
@@ -292,7 +303,7 @@ const TRANSLATION = {
     players: {
       heading: 'Jogadores',
       points: [
-        'Os jogadores podem gastar a inspiração dos personagens que controlam: clique em Gastar no chat, ou na ação de token Inspiration.',
+        'Os jogadores podem gastar a inspiração dos personagens que controlam: basta clicar em Gastar no chat, ou na ação de token Inspiration.',
         'O Mestre recebe uma mensagem dizendo quem gastou, com um botão Desfazer.',
         'Digitar !inspiration mostra ao jogador seus personagens e se eles têm inspiração.',
         'Desligue Jogadores Podem Gastar para deixar o gasto nas mãos do Mestre.',
@@ -301,7 +312,7 @@ const TRANSLATION = {
     passOn: {
       heading: 'Repassando (Regras de 2024)',
       points: [
-        'Um personagem não pode ter Inspiração Heroica duas vezes. Quando quem já a tem ganharia de novo, seus jogadores são convidados a dá-la a outro membro do grupo que não a tenha.',
+        'Um personagem não pode ter Inspiração Heroica duas vezes. Quando um personagem que já a tem a ganharia de novo, seus jogadores são convidados a dá-la a outro membro do grupo que não a tenha.',
         'A escolha oferece todos os membros do grupo sem Inspiração Heroica, e Abrir mão. Expira depois de uma hora.',
         'Pelas regras de 2014, o Mestre só é avisado de que o personagem já tem Inspiração.',
         'Desligue Repassar para receber sempre essa mensagem.',
@@ -310,7 +321,7 @@ const TRANSLATION = {
     party: {
       heading: 'O Grupo',
       points: [
-        'O grupo é todo personagem controlado por um jogador. Selecione tokens e clique em Adicionar ao Grupo ou Remover do Grupo para alterá-lo.',
+        'O grupo é formado por todos os personagens controlados por jogadores. Selecione tokens e clique em Adicionar ao Grupo ou Remover do Grupo para alterá-lo.',
         'O resumo do Mestre tem botões Dar, Remover e Gastar para cada membro.',
         'Ligue Jogadores Veem o Grupo para que os jogadores também vejam o resumo. Eles só recebem botões Gastar para os próprios personagens.',
       ],
@@ -320,13 +331,13 @@ const TRANSLATION = {
       points: [
         'Uma reserva de pontos é um número que se acumula e é gasto aos poucos: uma reserva de pontos de inspiração, pontos de herói, sorte, bennies e afins. Funciona com qualquer ficha de personagem.',
         'Defina Controle como Reserva de pontos, e Dar, Remover e Gastar passam a agir sobre a reserva padrão, perguntando quantos pontos.',
-        'Impulsionar gasta pontos para aumentar uma rolagem: digite o bônus desejado, e o valor de Pontos por +1 da reserva decide o custo. A 2 pontos por +1, um bônus de 4 custa 8 pontos. O Mod anuncia o gasto; some o bônus à rolagem você mesmo.',
+        'Impulsionar gasta pontos para aumentar uma rolagem: digite o bônus desejado, e o valor de Pontos por +1 da reserva decide o custo. A 2 pontos por +1, um bônus de 4 custa 8 pontos. O Mod anuncia o gasto; você mesmo soma o bônus à rolagem.',
         'Um gasto é recusado quando o personagem não tem pontos suficientes. O Mestre é avisado de quem gastou o quê, com um botão Desfazer.',
-        'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiration na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos ficam guardados em um atributo simples, como inspiration_pool. A ficha D&D 2024 sempre usa o atributo.',
+        'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiração na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos ficam guardados em um atributo simples, como inspiration_pool. A ficha D&D 2024 sempre usa o atributo.',
         'O cartão do grupo e o cartão do próprio jogador dizem onde os pontos de cada personagem ficam guardados: o nome do campo da ficha, ou o atributo. Um atributo não aparece na ficha do personagem.',
         'Alterar o número na ficha manualmente não tem problema: o marcador acompanha.',
         'Clique em Reservas para renomear a reserva padrão, definir seu custo e seu máximo, ou adicionar mais reservas. As outras reservas são usadas pelo botão Grupo de cada uma, ou adicionando --pool e o nome da reserva a um comando.',
-        'Bardic Inspiration funciona como uma reserva própria: clique em Adicionar Reserva e dê a ela o nome Bardic Inspiration, defina o Máximo como 1 e escolha o Marcador. O GM dá 1 pelo cartão Grupo dessa reserva quando o bardo distribui um dado, e quem o tem clica em Gastar quando o usa. O Mod marca quem tem um dado; o jogador o rola por conta própria.',
+        'A Inspiração de Bardo pode ser controlada como uma reserva própria: clique em Adicionar Reserva, dê a ela o nome Inspiração de Bardo, defina o Máximo como 1 e escolha o Marcador. Quando o bardo concede um dado, o Mestre dá 1 pelo cartão do grupo dessa reserva, e quem está com o dado clica em Gastar ao usá-lo. O Mod só indica quem tem um dado; quem rola é o jogador.',
       ],
     },
     markers: {
@@ -348,8 +359,8 @@ const TRANSLATION = {
       colDesc: 'O que faz',
     },
     settings: {
-      heading: 'Configurações',
-      intro: 'Altere-as com o botão Configurações, ou digite !inspiration set <setting> <value>.',
+      heading: 'Opções',
+      intro: 'Altere-as com o botão Opções, ou digite !inspiration set <setting> <value>.',
       colKey: 'Configuração',
       colName: 'Nome',
       colDesc: 'O que faz',
@@ -377,6 +388,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique em um código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -384,16 +396,16 @@ const TRANSLATION = {
       maintainer: 'Versão 1 mantida por',
       support: 'Relate bugs e ideias no fórum de Mods do Roll20 ou no GitHub.',
     },
-    footer: 'Os botões para todas as ações estão no handout "{deck}".',
+    footer: 'Os botões para todas as ações estão no folheto "{deck}".',
   },
   deck: {
-    subtitle: 'Painel de Comandos',
+    subtitle: 'Painel de comandos',
     selectedDesc: 'Selecione um ou mais tokens e depois clique.',
     partyDesc: 'Veja quem tem inspiração e escolha quem está no grupo.',
     poolsTitle: 'Reserva de pontos',
     poolsDesc: 'Com Controle em Reserva de pontos: selecione tokens, clique e digite o número.',
-    toolsDesc: 'Menu, configurações, a macro de jogador e a ajuda.',
-    footer: 'As instruções completas estão no handout "{help}".',
+    toolsDesc: 'Menu, opções, a macro de jogador e a ajuda.',
+    footer: 'As instruções completas estão no folheto "{help}".',
   },
 };
 

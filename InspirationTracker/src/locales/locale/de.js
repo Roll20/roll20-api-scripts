@@ -1,11 +1,17 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** ist bereit. Öffne das Menü, um Inspiration zu vergeben oder auszugeben, oder die Gruppenübersicht, um zu sehen, wer sie hat.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Optionen ein.',
+  },
   terms: {
     heroic: 'Heldenhafte Inspiration',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker ist bereit.',
-    settings: 'InspirationTracker-Einstellungen',
+    settings: 'InspirationTracker-Optionen',
     help: 'InspirationTracker-Befehle',
     party: 'Inspiration der Gruppe',
     poolParty: '{term} der Gruppe',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Das Makro „{name}“ ist bereit: Spieler sehen es als Token-Aktion, wenn sie einen Token auswählen, den sie steuern.',
     journal: 'Hilfe- und Command-Deck-Handouts neu erstellt.',
-    readyHint: 'Gib {command} für das Menü ein oder öffne das Command-Deck-Handout.',
   },
   pool: {
     gained: '{name} erhält {amount} {term} ({before} → {after}).',
@@ -57,7 +62,7 @@ const TRANSLATION = {
     introFlag:
       'Die Erfassung steht auf dem Inspirationsfeld des Bogens. Stelle sie auf Punktepool, damit Geben und Ausgeben auf den Pool „{name}“ wirken. Andere Pools nutzt du mit --pool.',
     introPool:
-      'Geben, Ausgeben und Verstärken wirken auf „{name}“. Andere Pools nutzt du über ihren Gruppe-Button oder mit --pool.',
+      'Geben, Ausgeben und Verstärken wirken auf „{name}“. Andere Pools nutzt du über ihren Button Gruppe oder mit --pool.',
     defaultLabel: '{name} (Standard)',
     name: 'Name',
     source: 'Gespeichert in',
@@ -104,13 +109,15 @@ const TRANSLATION = {
     undoGone: 'Diese Ausgabe wurde bereits rückgängig gemacht oder ist zu alt.',
     unknownMarker: 'Es gibt keinen Token-Marker namens „{value}“.',
     unknownMarkerHint:
-      'Nutze den Marker-Button in den Einstellungen, um einen aus deinen Marker-Sets auszuwählen.',
+      'Nutze den Button Marker in den Optionen, um einen aus deinen Marker-Sets auszuwählen.',
     badSetting: '{key} kann nicht auf „{value}“ gesetzt werden.',
-    badSettingHint: 'Gib !inspiration set ein, um alle Einstellungen und ihre Optionen zu sehen.',
+    badSettingHint:
+      'Gib !inspiration set ein, um alle Einstellungen und ihre möglichen Werte zu sehen.',
     unknownCommand: 'Unbekannter Befehl: {command}.',
     unknownCommandHint: 'Gib !inspiration help ein, um die Befehlsliste zu sehen.',
   },
   menu: {
+    startup: 'Start',
     selected: 'Ausgewählte Token',
     party: 'Gruppe',
     tools: 'Werkzeuge',
@@ -123,6 +130,7 @@ const TRANSLATION = {
     partyCount: '{count} von {total} haben {term}.',
   },
   buttons: {
+    hideReady: 'Beim Laden ausblenden',
     menu: 'Menü',
     give: 'Geben',
     remove: 'Entfernen',
@@ -131,13 +139,13 @@ const TRANSLATION = {
     party: 'Gruppe',
     partyAdd: 'Zur Gruppe hinzufügen',
     partyRemove: 'Aus Gruppe entfernen',
-    settings: 'Einstellungen',
-    macro: 'Spielermakro',
-    sync: 'Synchronisieren',
+    settings: 'Optionen',
+    macro: 'Spieler-Makro',
+    sync: 'Abgleichen',
     status: 'Status',
     help: 'Hilfe',
-    reset: 'Einstellungen zurücksetzen',
-    refresh: 'Aktualisieren',
+    reset: 'Optionen zurücksetzen',
+    refresh: 'Neu laden',
     undo: 'Rückgängig',
     decline: 'Verzichten',
     boost: 'Verstärken',
@@ -210,6 +218,10 @@ const TRANSLATION = {
       label: 'Weitergeben (2024)',
       desc: 'Nach den Regeln von 2024 darf ein Charakter, der Heldenhafte Inspiration erhalten würde, während er sie schon hat, sie einem anderen Gruppenmitglied geben.',
     },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Buttons Menü, Hilfe und Optionen.',
+    },
   },
   status: {
     version: 'Version',
@@ -248,7 +260,7 @@ const TRANSLATION = {
     undo: 'Gibt ausgegebene Inspiration zurück. Die ID steht in der SL-Nachricht zur Ausgabe.',
     macro: 'Fügt die Token-Aktion „Inspiration“ hinzu, mit der Spieler Inspiration ausgeben.',
     sync: 'Liest alle Bögen neu ein und korrigiert die Marker.',
-    set: 'Zeigt die Einstellungen oder ändert eine.',
+    set: 'Zeigt die Optionen oder ändert eine Einstellung.',
     reset: 'Setzt alle Einstellungen außer der Sprache auf ihre Standardwerte zurück.',
     status: 'Zeigt die Version, die gefundenen Bögen und die wichtigsten Einstellungen.',
     journal: 'Erstellt die Hilfe- und Command-Deck-Handouts neu.',
@@ -266,14 +278,14 @@ const TRANSLATION = {
     subtitle: 'Inspiration, Heldenhafte Inspiration und Punktepools für jedes Spiel',
     overview: {
       heading: 'Überblick',
-      body: 'InspirationTracker hält D&D-Inspiration auf Charakterbogen, Token und im Chat synchron. Gib sie über das Menü, den Bogen oder den Token-Marker, und jeder Token dieses Charakters zeigt den Marker. Spieler können sie mit einem Klick ausgeben, und die SL wird informiert, mit einem Rückgängig-Button. Es funktioniert mit dem D&D-2024-Bogen, wo sie Heldenhafte Inspiration heißt, und mit dem 2014-OGL-Bogen.',
+      body: 'InspirationTracker hält D&D-Inspiration auf Charakterbogen, Token und im Chat auf demselben Stand. Vergib sie über das Menü, den Bogen oder den Token-Marker, und jeder Token dieses Charakters zeigt den Marker. Spieler geben sie mit einem Klick aus, und die SL erhält eine Nachricht mit einem Rückgängig-Button. Die Mod funktioniert mit dem D&D-2024-Bogen, wo sie Heldenhafte Inspiration heißt, und mit dem 2014-OGL-Bogen.',
     },
     quickStart: {
       heading: 'Schnellstart',
       steps: [
         'Öffne das Command-Deck-Handout oder gib !inspiration für das Menü ein.',
         'Wähle einen Token aus und klicke auf Geben. Der Charakter erhält Inspiration und seine Token zeigen den Marker.',
-        'Klicke einmal auf Spielermakro, damit Spieler eine Token-Aktion Inspiration zum Ausgeben bekommen.',
+        'Klicke einmal auf Spieler-Makro, damit Spieler eine Token-Aktion Inspiration zum Ausgeben bekommen.',
         'Klicke auf Gruppe, um zu sehen, wer Inspiration hat.',
       ],
     },
@@ -328,8 +340,8 @@ const TRANSLATION = {
         'Gespeichert in „Ressourcenfeld des Bogens“ nutzt das Ressourcenfeld auf dem Bogen, das den Namen des Pools trägt, etwa ein Feld Other Resource namens Inspiration auf dem D&D-Bogen von 2014. Hat der Bogen kein Feld mit diesem Namen, oder bei „Attribut“, werden die Punkte in einem einfachen Attribut gespeichert, etwa inspiration_pool. Der D&D-2024-Bogen nutzt immer das Attribut.',
         'Die Gruppenkarte und die eigene Karte eines Spielers nennen, wo die Punkte jedes Charakters gespeichert sind: der Name des Feldes auf dem Bogen oder das Attribut. Ein Attribut wird auf dem Charakterbogen nicht angezeigt.',
         'Die Zahl von Hand auf dem Bogen zu ändern ist in Ordnung: Der Marker folgt.',
-        'Klicke auf Pools, um den Standardpool umzubenennen, seine Kosten und sein Maximum festzulegen oder weitere Pools hinzuzufügen. Andere Pools nutzt du über ihren Gruppe-Button oder indem du --pool und den Namen des Pools an einen Befehl anhängst.',
-        'Bardic Inspiration funktioniert als eigener Pool: Klicke auf Pool hinzufügen und nenne ihn Bardic Inspiration, setze sein Maximum auf 1 und wähle seinen Marker. Der GM gibt 1 über die Gruppe-Karte dieses Pools, wenn der Barde einen Würfel vergibt, und wer ihn hält, klickt auf Ausgeben, wenn er ihn einsetzt. Der Mod markiert, wer einen Würfel hält; der Spieler würfelt ihn selbst.',
+        'Klicke auf Pools, um den Standardpool umzubenennen, seine Kosten und sein Maximum festzulegen oder weitere Pools hinzuzufügen. Andere Pools nutzt du über ihren Button Gruppe oder indem du --pool und den Namen des Pools an einen Befehl anhängst.',
+        'Bardische Inspiration lässt sich als eigener Pool führen: Klicke auf Pool hinzufügen, nenne ihn Bardische Inspiration, setze sein Maximum auf 1 und wähle seinen Marker. Vergibt der Barde einen Würfel, gibt die SL über die Gruppenkarte dieses Pools 1 Punkt, und wer den Würfel hat, klickt beim Einsetzen auf Ausgeben. Die Mod zeigt nur an, wer einen Würfel hat; würfeln muss der Spieler selbst.',
       ],
     },
     markers: {
@@ -339,7 +351,7 @@ const TRANSLATION = {
         'Fügst du einem Token den Marker von Hand oder mit TokenMod hinzu, erhält der Charakter Inspiration. Entfernst du ihn, wird sie ausgegeben.',
         'Wird der Marker geändert, wechselt er sofort auf allen Token.',
         'Die eigenen Zustandsmarker des D&D-2024-Bogens werden nicht angeboten, da der Bogen sie selbst setzt.',
-        'Die Einstellung Marker gilt für das Inspirationsfeld des Bogens. Jeder Punktepool hat einen eigenen Marker auf der Pools-Karte und beginnt mit Keiner. Wähle bei einem von beiden Keiner, damit kein Marker auf Tokens gesetzt wird: Die Gruppenkarte zeigt weiterhin, wer Inspiration hat oder wie viele Punkte.',
+        'Die Einstellung Marker gilt für das Inspirationsfeld des Bogens. Jeder Punktepool hat einen eigenen Marker auf der Pools-Karte und beginnt mit Keiner. Wähle bei einem von beiden Keiner, damit kein Marker auf Token gesetzt wird: Die Gruppenkarte zeigt weiterhin, wer Inspiration hat oder wie viele Punkte.',
       ],
     },
     commands: {
@@ -351,9 +363,8 @@ const TRANSLATION = {
       colDesc: 'Funktion',
     },
     settings: {
-      heading: 'Einstellungen',
-      intro:
-        'Ändere sie mit dem Button Einstellungen oder gib !inspiration set <setting> <value> ein.',
+      heading: 'Optionen',
+      intro: 'Ändere sie mit dem Button Optionen oder gib !inspiration set <setting> <value> ein.',
       colKey: 'Einstellung',
       colName: 'Name',
       colDesc: 'Funktion',
@@ -369,7 +380,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Fehlerbehebung',
       points: [
-        'Marker erscheint nicht auf einem Token? Klicke auf Synchronisieren, um alle Bögen neu einzulesen.',
+        'Marker erscheint nicht auf einem Token? Klicke auf Abgleichen, um alle Bögen neu einzulesen.',
         'Ein Token, der keinen Charakter darstellt, kann keine Inspiration haben. Verknüpfe ihn zuerst mit einem Charakter.',
         'Nichts passiert, wenn ein Spieler auf Ausgeben klickt? Prüfe, ob der Charakter diesem Spieler zugewiesen ist.',
         'Fehler werden in die API-Konsole auf der Seite Mod Scripts geschrieben.',
@@ -381,6 +392,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Eigenname',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Danksagung',
@@ -397,7 +409,7 @@ const TRANSLATION = {
     poolsTitle: 'Punktepool',
     poolsDesc:
       'Wenn Erfassung auf Punktepool steht: Token auswählen, klicken und die Zahl eingeben.',
-    toolsDesc: 'Menü, Einstellungen, das Spielermakro und Hilfe.',
+    toolsDesc: 'Menü, Optionen, das Spieler-Makro und Hilfe.',
     footer: 'Die vollständige Anleitung steht im Handout „{help}“.',
   },
 };

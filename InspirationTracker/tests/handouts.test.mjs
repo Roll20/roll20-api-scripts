@@ -52,6 +52,20 @@ test('the handouts are created GM-only, once', async () => {
     name: 'InspirationTracker - Command Deck',
   })[0];
   assert.match(deck.get('notes'), /!inspiration party add/);
+  // Command Deck buttons are cells of a four-column grid, never inline.
+  assert.doesNotMatch(deck.get('notes'), /display:inline-block/);
+  assert.match(deck.get('notes'), /table-layout:fixed/);
+  assert.match(
+    deck.get('notes'),
+    /<td style="padding:0;border:none;vertical-align:middle;width:25\.00%"><table/
+  );
+  // Every language button in the Help handout has one width.
+  const locales =
+    help.get('notes').match(/<a href="!inspiration set language [^"]*" style="[^"]*"/g) ?? [];
+  assert.ok(locales.length >= 24);
+  for (const a of locales) {
+    assert.match(a, /display:block;width:6em;/);
+  }
 });
 
 test('every locale has the same keys as en-US, with the same placeholders', async () => {
@@ -97,5 +111,29 @@ test('the handouts get the InspirationTracker journal icon, also handouts made b
   assert.ok(handouts.length >= 2);
   for (const handout of handouts) {
     assert.equal(handout.get('avatar'), icon, handout.get('name'));
+    assert.doesNotMatch(
+      handout.get('notes') ?? '',
+      /MVQIb3bWgcO-XABFmcaezw/,
+      'the notes do not repeat the icon'
+    );
   }
+});
+
+test('the Languages table codes are buttons that switch the language, the one in use highlighted', async () => {
+  const api = createSandbox();
+  await api.ready();
+  const helpNotes = () =>
+    api.sandbox.findObjs({ _type: 'handout', name: 'InspirationTracker - Help' })[0].get('notes');
+  let notes = helpNotes();
+  assert.match(notes, /Click a code to switch to that language\./);
+  assert.match(notes, /<a href="!inspiration set language fr" style="background:#26303c;[^"]*">/);
+  assert.match(
+    notes,
+    /<a href="!inspiration set language en-US" style="background:#6a4fb3;[^"]*">/
+  );
+  assert.match(notes, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
+  await api.command('!inspiration set language fr');
+  notes = helpNotes();
+  assert.match(notes, /<a href="!inspiration set language fr" style="background:#6a4fb3;[^"]*">/);
+  assert.doesNotMatch(notes, /✥/, 'plain header title');
 });

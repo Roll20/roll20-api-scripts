@@ -1,11 +1,17 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** is klaar. Open het menu om inspiratie te geven of te gebruiken, of het groepsoverzicht om te zien wie inspiratie heeft.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** is klaar.',
+    hint: 'Zet "{setting}" aan bij Opties om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   terms: {
     heroic: 'Heroïsche inspiratie',
     classic: 'Inspiratie',
   },
   titles: {
-    ready: 'InspirationTracker is klaar.',
-    settings: 'InspirationTracker-instellingen',
+    settings: 'InspirationTracker-opties',
     help: 'InspirationTracker-commando’s',
     party: 'Inspiratie van de groep',
     poolParty: '{term} van de groep',
@@ -24,13 +30,13 @@ const TRANSLATION = {
     none: '{name} heeft geen {term}.',
     busy: '{name} wordt nog bijgewerkt. Probeer het zo meteen opnieuw.',
     passOffer:
-      '{name} heeft al {term} en kan die niet twee keer hebben. Geef hem aan een groepslid dat hem niet heeft, of laat hem gaan.',
-    passNobody: 'Elk ander groepslid heeft hem al.',
+      '{name} heeft al {term} en kan die niet twee keer hebben. Geef die aan een groepslid dat ze niet heeft, of laat ze gaan.',
+    passNobody: 'Elk ander groepslid heeft ze al.',
     passAsked: 'De spelers van {name} is gevraagd wie de {term} moet krijgen.',
     passed: '{from} geeft {term} aan {to}!',
-    passAlready: '{to} heeft hem al. Kies iemand anders.',
+    passAlready: '{to} heeft ze al. Kies iemand anders.',
     declined: '{name} laat de extra {term} gaan.',
-    undoAlready: '{name} heeft hem alweer.',
+    undoAlready: '{name} heeft ze alweer.',
     synced: 'Bladen gelezen: {checked}. Met inspiratie: {inspired}.',
     migrated:
       'Instellingen uit versie 0.1 zijn behouden: marker, speciaal effect en het type daarvan. De nieuwe instellingen beginnen op hun standaardwaarden.',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'De macro "{name}" is klaar: spelers zien hem als tokenactie wanneer ze een token selecteren die ze besturen.',
     journal: 'De handouts Help en Command Deck zijn opnieuw opgebouwd.',
-    readyHint: 'Typ {command} voor het menu, of open de handout Command Deck.',
   },
   pool: {
     gained: '{name} krijgt {amount} {term} ({before} → {after}).',
@@ -101,17 +106,17 @@ const TRANSLATION = {
       'Selecteer tokens die personages vertegenwoordigen, of voeg --ids toe met token- of personage-ID’s.',
     writeFailed: 'Kon het blad van {name} niet wijzigen.',
     offerGone: 'Die keuze is al gemaakt, of is verlopen.',
-    passInvalid: 'Kies een ander groepslid dan degene die hem heeft.',
+    passInvalid: 'Kies een ander groepslid dan degene die ze heeft.',
     undoGone: 'Dat gebruik is al ongedaan gemaakt, of is te oud.',
     unknownMarker: 'Er is geen tokenmarker met de naam "{value}".',
-    unknownMarkerHint:
-      'Gebruik de knop Marker in de instellingen om er een uit je markersets te kiezen.',
+    unknownMarkerHint: 'Gebruik de knop Marker bij Opties om er een uit je markersets te kiezen.',
     badSetting: 'Kan {key} niet op "{value}" zetten.',
     badSettingHint: 'Typ !inspiration set om elke instelling en de keuzes te zien.',
     unknownCommand: 'Onbekend commando: {command}.',
     unknownCommandHint: 'Typ !inspiration help voor de lijst met commando’s.',
   },
   menu: {
+    startup: 'Opstarten',
     selected: 'Geselecteerde tokens',
     party: 'Groep',
     tools: 'Hulpmiddelen',
@@ -124,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count} van {total} hebben {term}.',
   },
   buttons: {
+    hideReady: 'Verbergen bij laden',
     menu: 'Menu',
     give: 'Geven',
     remove: 'Afnemen',
@@ -132,12 +138,12 @@ const TRANSLATION = {
     party: 'Groep',
     partyAdd: 'Aan groep toevoegen',
     partyRemove: 'Uit groep halen',
-    settings: 'Instellingen',
+    settings: 'Opties',
     macro: 'Spelersmacro',
-    sync: 'Synchroniseren',
+    sync: 'Opnieuw inlezen',
     status: 'Status',
     help: 'Help',
-    reset: 'Instellingen herstellen',
+    reset: 'Opties herstellen',
     refresh: 'Vernieuwen',
     undo: 'Ongedaan maken',
     decline: 'Laten gaan',
@@ -209,7 +215,11 @@ const TRANSLATION = {
     },
     passOn: {
       label: 'Doorgeven (2024)',
-      desc: 'Volgens de 2024-regels mag een personage dat Heroïsche inspiratie zou krijgen terwijl het die al heeft, hem aan een ander groepslid geven.',
+      desc: 'Volgens de 2024-regels mag een personage dat Heroïsche inspiratie zou krijgen terwijl het die al heeft, ze aan een ander groepslid geven.',
+    },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Opties.',
     },
   },
   status: {
@@ -231,7 +241,7 @@ const TRANSLATION = {
     remove:
       'Neemt inspiratie af van de geselecteerde personages, zonder dat het als gebruikt telt.',
     toggle:
-      'Geeft inspiratie aan geselecteerde personages zonder, en neemt het af van wie het heeft.',
+      'Geeft inspiratie aan geselecteerde personages die geen inspiratie hebben, en neemt ze af van wie ze wel heeft.',
     spend: 'Gebruikt inspiratie voor de geselecteerde personages en laat het de GM weten.',
     party:
       'Toont wie in de groep inspiratie heeft, met knoppen om het te geven, af te nemen of te gebruiken.',
@@ -251,7 +261,7 @@ const TRANSLATION = {
     macro:
       'Voegt de tokenactie "Inspiration" toe, waarop spelers klikken om inspiratie te gebruiken.',
     sync: 'Leest elk blad opnieuw en zet de markers goed.',
-    set: 'Toont de instellingen, of wijzigt er een.',
+    set: 'Toont de opties, of wijzigt er een.',
     reset: 'Zet elke instelling terug op de standaardwaarde, behalve de taal.',
     status: 'Toont de versie, de gevonden bladen en de belangrijkste instellingen.',
     journal: 'Bouwt de handouts Help en Command Deck opnieuw op.',
@@ -269,14 +279,14 @@ const TRANSLATION = {
     subtitle: 'Inspiratie, Heroïsche inspiratie en puntenpools voor elk spel',
     overview: {
       heading: 'Overzicht',
-      body: 'InspirationTracker houdt D&D-inspiratie op het personageblad, de token en in de chat gelijk. Geef het via het menu, het blad of de tokenmarker, en elke token van dat personage toont de marker. Spelers kunnen het met één klik gebruiken, en de GM krijgt bericht, met een knop Ongedaan maken. Het werkt met het D&D 2024-blad, waar het Heroïsche inspiratie heet, en met het 2014 OGL-blad.',
+      body: 'InspirationTracker houdt D&D-inspiratie op het personageblad, de token en in de chat gelijk. Je geeft ze via het menu, het blad of de tokenmarker, en elke token van dat personage toont dan de marker. Spelers gebruiken ze met één klik, en de GM krijgt een bericht met een knop Ongedaan maken. De Mod werkt met het D&D 2024-blad, waar het Heroïsche inspiratie heet, en met het 2014 OGL-blad.',
     },
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
         'Open de handout Command Deck, of typ !inspiration voor het menu.',
         'Selecteer een token en klik op Geven. Het personage krijgt inspiratie en zijn tokens tonen de marker.',
-        'Klik één keer op Spelersmacro, zodat spelers een tokenactie Inspiration krijgen om het te gebruiken.',
+        'Klik één keer op Spelersmacro, zodat spelers een tokenactie Inspiration krijgen om ze te gebruiken.',
         'Klik op Groep om te zien wie inspiratie heeft.',
       ],
     },
@@ -285,10 +295,10 @@ const TRANSLATION = {
       colSheet: 'Blad',
       colWhere: 'Waar inspiratie wordt bijgehouden',
       colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-      where2014: 'Het vakje Inspiration, attribuut "inspiration".',
+      where2014: 'Het vakje Inspiratie, attribuut "inspiration".',
       colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
       where2024:
-        'Het vakje Heroic Inspiration, gelezen en geschreven met getSheetItem en setSheetItem.',
+        'Het vakje Heroïsche inspiratie, gelezen en geschreven met getSheetItem en setSheetItem.',
       points: [
         'Het vakje op een blad aan- of uitvinken wordt meteen opgemerkt: de marker volgt, en uitvinken telt als gebruiken.',
         'Met Benaming op "Volgens het blad" gebruikt elk D&D 2024-personage de regels die in de bladinstellingen gekozen zijn: 2024-regels zeggen Heroïsche inspiratie, 2014-regels zeggen Inspiratie.',
@@ -298,8 +308,8 @@ const TRANSLATION = {
     players: {
       heading: 'Spelers',
       points: [
-        'Spelers kunnen inspiratie gebruiken voor personages die ze besturen: klik op Gebruiken in de chat, of op de tokenactie Inspiration.',
-        'De GM krijgt een bericht wie het heeft gebruikt, met een knop Ongedaan maken.',
+        'Spelers kunnen inspiratie gebruiken voor personages die ze besturen: ze klikken op Gebruiken in de chat, of op de tokenactie Inspiration.',
+        'De GM krijgt een bericht wie ze heeft gebruikt, met een knop Ongedaan maken.',
         'Wie als speler !inspiration typt, ziet zijn personages en of ze inspiratie hebben.',
         'Zet Spelers mogen gebruiken uit om het gebruik in handen van de GM te houden.',
       ],
@@ -307,7 +317,7 @@ const TRANSLATION = {
     passOn: {
       heading: 'Doorgeven (2024-regels)',
       points: [
-        'Een personage kan niet twee keer Heroïsche inspiratie hebben. Als een personage dat hem heeft hem opnieuw zou krijgen, wordt zijn spelers gevraagd hem aan een ander groepslid te geven dat hem niet heeft.',
+        'Een personage kan niet twee keer Heroïsche inspiratie hebben. Zou een personage dat ze al heeft ze opnieuw krijgen, dan wordt de spelers gevraagd ze aan een ander groepslid te geven dat ze nog niet heeft.',
         'De keuze biedt elk groepslid zonder Heroïsche inspiratie, en Laten gaan. Ze verloopt na een uur.',
         'Volgens de 2014-regels krijgt de GM alleen te horen dat het personage al Inspiratie heeft.',
         'Zet Doorgeven uit om altijd dat bericht te krijgen.',
@@ -316,7 +326,7 @@ const TRANSLATION = {
     party: {
       heading: 'De groep',
       points: [
-        'De groep bestaat uit elk personage dat een speler bestuurt. Selecteer tokens en klik op Aan groep toevoegen of Uit groep halen om hem te wijzigen.',
+        'De groep bestaat uit alle personages die door spelers worden bestuurd. Selecteer tokens en klik op Aan groep toevoegen of Uit groep halen om de groep aan te passen.',
         'Het overzicht van de GM heeft knoppen Geven, Afnemen en Gebruiken voor elk lid.',
         'Zet Spelers zien groep aan om spelers het overzicht ook te laten zien. Ze krijgen alleen knoppen Gebruiken voor hun eigen personages.',
       ],
@@ -328,18 +338,18 @@ const TRANSLATION = {
         'Zet Bijhouden op Puntenpool, en Geven, Afnemen en Gebruiken werken op de standaardpool en vragen om hoeveel punten het gaat.',
         'Boost gebruikt punten om een worp te verhogen: typ de gewenste bonus, en Punten per +1 van de pool bepaalt de kosten. Bij 2 punten per +1 kost een bonus van 4 dus 8 punten. De Mod kondigt het gebruik aan; tel de bonus zelf bij de worp op.',
         'Gebruik wordt geweigerd als het personage niet genoeg punten heeft. De GM krijgt te horen wie wat heeft gebruikt, met een knop Ongedaan maken.',
-        'Bewaard in "Resourcevakje op het blad" gebruikt het resourcevakje op het blad dat de naam van de pool heeft, zoals een vakje Other Resource met de naam Inspiration op het 2014 D&D-blad. Heeft het blad geen vakje met die naam, of staat er "Attribuut", dan worden de punten bewaard in een gewoon attribuut, zoals inspiration_pool. Het D&D 2024-blad gebruikt altijd het attribuut.',
+        'Bewaard in "Resourcevakje op het blad" gebruikt het resourcevakje op het blad dat de naam van de pool heeft, zoals een vakje Other Resource met de naam Inspiratie op het 2014 D&D-blad. Heeft het blad geen vakje met die naam, of staat er "Attribuut", dan worden de punten bewaard in een gewoon attribuut, zoals inspiration_pool. Het D&D 2024-blad gebruikt altijd het attribuut.',
         'De groepskaart en de eigen kaart van een speler zeggen waar de punten van elk personage worden bewaard: de naam van het vakje op het blad, of het attribuut. Een attribuut wordt niet op het personageblad getoond.',
         'Het getal op het blad met de hand wijzigen kan gewoon: de marker volgt.',
         'Klik op Pools om de standaardpool te hernoemen, de kosten en het maximum in te stellen, of meer pools toe te voegen. Andere pools gebruik je met hun knop Groep, of door --pool en de naam van de pool aan een commando toe te voegen.',
-        'Bardic Inspiration werkt als een eigen pool: klik op Pool toevoegen en noem hem Bardic Inspiration, zet het Maximum op 1 en kies de Marker. De GM geeft 1 vanaf de Groep-kaart van die pool wanneer de bard een dobbelsteen uitdeelt, en de houder klikt op Gebruiken wanneer hij hem inzet. De Mod markeert wie een dobbelsteen heeft; de speler gooit hem zelf.',
+        'Bardische inspiratie kun je als aparte pool bijhouden: klik op Pool toevoegen, noem hem Bardische inspiratie, zet het Maximum op 1 en kies de Marker. Deelt de bard een dobbelsteen uit, dan geeft de GM 1 vanaf de groepskaart van die pool, en wie de dobbelsteen heeft, klikt op Gebruiken zodra hij hem inzet. De Mod laat alleen zien wie een dobbelsteen heeft; gooien doet de speler zelf.',
       ],
     },
     markers: {
       heading: 'Tokenmarkers',
       points: [
         'Kies de marker met de instelling Marker. De gekleurde stippen van Roll20, de standaardmarkers en je eigen markersets staan erbij.',
-        'De marker met de hand, of met TokenMod, aan een token toevoegen geeft het personage inspiratie. Hem eraf halen gebruikt hem.',
+        'De marker met de hand, of met TokenMod, aan een token toevoegen geeft het personage inspiratie. Haal je hem eraf, dan wordt de inspiratie gebruikt.',
         'Een andere marker kiezen verplaatst hem meteen op elke token.',
         'De eigen conditiemarkers van het D&D 2024-blad worden niet aangeboden, omdat het blad die zelf zet.',
         'De instelling Marker hoort bij het inspiratievakje op het blad. Elke puntenpool heeft een eigen Marker, op de Pools-kaart, en begint met Geen. Kies bij een van beide Geen om geen marker op tokens te zetten: de groepskaart toont nog steeds wie inspiratie heeft, of hoeveel punten.',
@@ -354,8 +364,8 @@ const TRANSLATION = {
       colDesc: 'Wat het doet',
     },
     settings: {
-      heading: 'Instellingen',
-      intro: 'Wijzig ze met de knop Instellingen, of typ !inspiration set <setting> <value>.',
+      heading: 'Opties',
+      intro: 'Wijzig ze met de knop Opties, of typ !inspiration set <setting> <value>.',
       colKey: 'Instelling',
       colName: 'Naam',
       colDesc: 'Wat het doet',
@@ -371,7 +381,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Problemen oplossen',
       points: [
-        'Verschijnt de marker niet op een token? Klik op Synchroniseren om elk blad opnieuw te lezen.',
+        'Verschijnt de marker niet op een token? Klik op Opnieuw inlezen om elk blad opnieuw te lezen.',
         'Een token die geen personage vertegenwoordigt, kan geen inspiratie hebben. Koppel hem eerst aan een personage.',
         'Gebeurt er niets als een speler op Gebruiken klikt? Controleer of het personage aan die speler is toegewezen.',
         'Fouten worden naar de API-console op de pagina Mod Scripts geschreven.',
@@ -383,6 +393,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Taal',
       colNative: 'Eigen naam',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',
@@ -398,7 +409,7 @@ const TRANSLATION = {
     partyDesc: 'Zie wie inspiratie heeft, en kies wie in de groep zit.',
     poolsTitle: 'Puntenpool',
     poolsDesc: 'Met Bijhouden op Puntenpool: selecteer tokens, klik en typ het aantal.',
-    toolsDesc: 'Menu, instellingen, de spelersmacro en help.',
+    toolsDesc: 'Menu, opties, de spelersmacro en help.',
     footer: 'De volledige instructies staan in de handout "{help}".',
   },
 };

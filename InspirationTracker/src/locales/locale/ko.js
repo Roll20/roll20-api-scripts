@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** 준비 완료. 메뉴를 열어 영감을 주거나 사용하거나, 파티 개요에서 누가 가지고 있는지 확인하세요.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   terms: {
     heroic: '영웅적 영감',
     classic: '영감',
   },
   titles: {
-    ready: 'InspirationTracker가 준비되었습니다.',
     settings: 'InspirationTracker 설정',
     help: 'InspirationTracker 명령어',
     party: '파티 영감',
@@ -39,8 +45,7 @@ const TRANSLATION = {
       '플레이어에게 사용 버튼을 주려면 {command}을(를) 실행하세요. 모두에게 토큰 액션이 추가됩니다.',
     macro:
       '"{name}" 매크로가 준비되었습니다. 플레이어가 자신이 조종하는 토큰을 선택하면 토큰 액션으로 보입니다.',
-    journal: '도움말과 명령 데크 핸드아웃을 다시 만들었습니다.',
-    readyHint: '메뉴를 보려면 {command}을(를) 입력하거나 명령 데크 핸드아웃을 여세요.',
+    journal: '도움말과 명령 덱 핸드아웃을 다시 만들었습니다.',
   },
   pool: {
     gained: '{name}: {term} {amount} 획득 ({before} → {after}).',
@@ -85,7 +90,7 @@ const TRANSLATION = {
     poolExists: '"{value}"(이)라는 풀이 이미 있습니다.',
     poolFull: '풀을 더 추가할 자리가 없습니다.',
     poolNameHint:
-      '글자, 숫자, 공백으로 된 40자 이내의 이름 중 다른 풀이 쓰지 않는 이름을 사용하세요.',
+      '문자, 숫자, 공백으로 된 40자 이내의 이름 중 다른 풀이 쓰지 않는 이름을 사용하세요.',
     poolDefault: '기본 풀 "{name}"은(는) 삭제할 수 없습니다. 이름은 바꿀 수 있습니다.',
     poolMarkerHint: '마커 세트에서 마커 설정이나 다른 풀이 쓰지 않는 마커를 고르세요.',
     poolSetHint: '!inspiration pools를 입력하면 모든 풀과 그 설정을 볼 수 있습니다.',
@@ -109,6 +114,7 @@ const TRANSLATION = {
     unknownCommandHint: '명령어 목록을 보려면 !inspiration help를 입력하세요.',
   },
   menu: {
+    startup: '시작',
     selected: '선택한 토큰',
     party: '파티',
     tools: '도구',
@@ -121,6 +127,7 @@ const TRANSLATION = {
     partyCount: '{total}명 중 {count}명이 {term}을(를) 가지고 있습니다.',
   },
   buttons: {
+    hideReady: '불러올 때 숨기기',
     menu: '메뉴',
     give: '주기',
     remove: '회수',
@@ -208,6 +215,10 @@ const TRANSLATION = {
       label: '넘겨주기 (2024)',
       desc: '2024 규칙에서는 영웅적 영감을 이미 가진 캐릭터가 다시 얻게 되면 다른 파티원에게 넘겨줄 수 있습니다.',
     },
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+    },
   },
   status: {
     version: '버전',
@@ -246,7 +257,7 @@ const TRANSLATION = {
     set: '설정을 보여 주거나 하나를 변경합니다.',
     reset: '언어를 제외한 모든 설정을 기본값으로 되돌립니다.',
     status: '버전, 찾은 시트, 주요 설정을 보여 줍니다.',
-    journal: '도움말과 명령 데크 핸드아웃을 다시 만듭니다.',
+    journal: '도움말과 명령 덱 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 보여 줍니다.',
   },
   helpPlayer: {
@@ -266,7 +277,7 @@ const TRANSLATION = {
     quickStart: {
       heading: '빠른 시작',
       steps: [
-        '명령 데크 핸드아웃을 열거나 !inspiration을 입력해 메뉴를 엽니다.',
+        '명령 덱 핸드아웃을 열거나 !inspiration을 입력해 메뉴를 엽니다.',
         '토큰을 선택하고 주기를 클릭합니다. 캐릭터가 영감을 얻고 그 토큰에 마커가 표시됩니다.',
         '플레이어 매크로를 한 번 클릭하면 플레이어가 영감을 사용할 수 있는 Inspiration 토큰 액션이 생깁니다.',
         '파티를 클릭하면 누가 영감을 가졌는지 볼 수 있습니다.',
@@ -298,7 +309,7 @@ const TRANSLATION = {
     passOn: {
       heading: '넘겨주기 (2024 규칙)',
       points: [
-        '캐릭터는 영웅적 영감을 두 번 가질 수 없습니다. 이미 가진 캐릭터가 다시 얻게 되면, 그 플레이어에게 영감이 없는 다른 파티원에게 넘겨주라고 묻습니다.',
+        '캐릭터는 영웅적 영감을 두 번 가질 수 없습니다. 이미 가진 캐릭터가 다시 얻게 되면, 그 플레이어에게 영웅적 영감이 없는 다른 파티원 중 누구에게 넘겨줄지 묻습니다.',
         '선택지에는 영웅적 영감이 없는 모든 파티원과 포기가 있습니다. 한 시간 뒤에 만료됩니다.',
         '2014 규칙에서는 그 캐릭터가 이미 영감을 가지고 있다고 GM에게 알리기만 합니다.',
         '항상 그 메시지만 받으려면 넘겨주기를 끄세요.',
@@ -321,9 +332,9 @@ const TRANSLATION = {
         '캐릭터의 포인트가 모자라면 사용이 거부됩니다. GM에게는 누가 무엇을 사용했는지 되돌리기 버튼과 함께 알림이 갑니다.',
         '저장 위치가 "시트의 자원 칸"이면 시트에서 풀과 같은 이름을 가진 자원 칸을 사용합니다. 예를 들어 2014 D&D 시트에서 Inspiration이라고 이름 붙인 Other Resource 칸입니다. 시트에 그 이름의 칸이 없거나 저장 위치가 "속성"이면 포인트는 inspiration_pool 같은 일반 속성에 저장됩니다. D&D 2024 시트는 항상 속성을 사용합니다.',
         '파티 카드와 플레이어 자신의 카드에는 각 캐릭터의 포인트가 저장된 위치(시트의 칸 이름 또는 속성)가 표시됩니다. 속성은 캐릭터 시트에 표시되지 않습니다.',
-        '시트의 숫자를 직접 바꿔도 괜찮습니다. 마커가 따라 바뀝니다.',
+        '시트의 숫자를 직접 바꿔도 괜찮습니다. 마커도 알아서 따라 바뀝니다.',
         '풀을 클릭하면 기본 풀의 이름을 바꾸고, 비용과 최대치를 정하고, 풀을 더 추가할 수 있습니다. 다른 풀은 각 풀의 파티 버튼으로, 또는 명령어에 --pool과 풀 이름을 덧붙여 사용합니다.',
-        'Bardic Inspiration은 별도의 풀로 쓸 수 있습니다. 풀 추가를 클릭해 Bardic Inspiration이라고 이름 붙이고, 최대치를 1로 정하고, 마커를 고릅니다. 바드가 주사위를 나눠 주면 GM이 그 풀의 파티 카드에서 1을 주고, 주사위를 가진 캐릭터는 쓸 때 사용을 클릭합니다. Mod는 누가 주사위를 가졌는지만 표시하며, 주사위는 플레이어가 직접 굴립니다.',
+        '바드의 영감(Bardic Inspiration)은 별도의 풀로 쓸 수 있습니다. 풀 추가를 클릭해 Bardic Inspiration이라고 이름 붙이고, 최대치를 1로 정하고, 마커를 고릅니다. 바드가 주사위를 나눠 주면 GM이 그 풀의 파티 카드에서 1을 주고, 주사위를 가진 캐릭터는 쓸 때 사용을 클릭합니다. Mod는 누가 주사위를 가졌는지만 표시하며, 주사위는 플레이어가 직접 굴립니다.',
       ],
     },
     markers: {
@@ -374,6 +385,7 @@ const TRANSLATION = {
       colCode: '코드',
       colName: '언어',
       colNative: '현지어 이름',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '제작',
@@ -384,7 +396,7 @@ const TRANSLATION = {
     footer: '모든 작업의 버튼은 "{deck}" 핸드아웃에 있습니다.',
   },
   deck: {
-    subtitle: '명령 데크',
+    subtitle: '명령 덱',
     selectedDesc: '토큰을 하나 이상 선택한 뒤 클릭하세요.',
     partyDesc: '누가 영감을 가졌는지 보고, 파티에 누구를 넣을지 고릅니다.',
     poolsTitle: '포인트 풀',

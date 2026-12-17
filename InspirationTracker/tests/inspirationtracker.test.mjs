@@ -31,11 +31,66 @@ async function game(options = {}) {
   return { api, ...chars };
 }
 
-test('greets the GM and reads every sheet at start', async () => {
+test('welcomes the GM once on first install and reads every sheet at start', async () => {
   const { api } = await game();
-  assert.match(api.allChat(), /InspirationTracker is ready/);
-  assert.match(api.allChat(), /Sheets read: 4\. With inspiration: 0\./);
+  const welcome = api.allChat();
+  assert.match(welcome, /InspirationTracker 1\.\d+\.\d+<\/strong> is ready\. Open the menu/);
+  assert.match(welcome, /Sheets read: 4\. With inspiration: 0\./);
+  assert.match(welcome, /href="!inspiration party"/);
+  assert.match(welcome, /href="http:\/\/journal\.roll20\.net\/handout\//, 'Help opens the handout');
+  assert.match(welcome, /turn on "Show the ready message at load"/);
+  assert.match(
+    welcome,
+    /files\.d20\.io\/images\/506991612\/[^"]*thumb\.webp/,
+    'icon in the header'
+  );
   assert.ok(api.logs.some((l) => l.includes('InspirationTracker v1')));
+  assert.equal(api.itState().notices.installed, true);
+  const before = api.chat.length;
+  await api.fire('ready');
+  assert.equal(api.chat.length, before, 'nothing at later starts while the ready message is off');
+});
+
+test('the ready message shows at each start when turned on, and Hide at load turns it off', async () => {
+  const { api } = await game();
+  await api.command('!inspiration set showReadyMessage on');
+  assert.equal(api.itState().config.showReadyMessage, true);
+  let before = api.chat.length;
+  await api.fire('ready');
+  const ready = api.chatSince(before);
+  assert.match(ready, /InspirationTracker 1\.\d+\.\d+<\/strong> is ready\.</);
+  assert.match(ready, /Sheets read: 4/);
+  assert.match(ready, /href="!inspiration set showReadyMessage off"[^>]*>Hide at load/);
+  await api.command('!inspiration set showReadyMessage off');
+  before = api.chat.length;
+  await api.fire('ready');
+  assert.equal(api.chat.length, before);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const { api, kTok, oTok } = await game();
+  await api.command('!inspiration set showReadyMessage on');
+  await api.fire('ready');
+  await api.command('!inspiration give', [kTok]);
+  await api.command('!inspiration spend', [kTok], 'p1');
+  await api.command('!inspiration remove', [oTok]);
+  await api.command('!inspiration party');
+  await api.command('!inspiration pools');
+  await api.command('!inspiration status');
+  await api.command('!inspiration sync');
+  await api.command('!inspiration frobnicate');
+  await api.command('!inspiration', [], 'p1');
+  const html = api.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const handout of api.sandbox.findObjs({ _type: 'handout' })) {
+    html.push(handout.get('notes'));
+  }
+  assert.ok(html.length > 10);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
 });
 
 test('GM gives Heroic Inspiration on a 2024 sheet: sheet, every token, chat and effect', async () => {
@@ -423,6 +478,16 @@ test('other Mods can send commands and call the API', async () => {
   assert.ok(seen.includes(kTok.id));
 });
 
+test('the ready message One-Click checkbox turns it on, and an unticked box off again', async () => {
+  const globalconfig = { inspirationtracker: { showReadyMessage: 'true' } };
+  const api = createSandbox({ globalconfig });
+  await api.ready();
+  assert.equal(api.itState().config.showReadyMessage, true);
+  globalconfig.inspirationtracker = { showReadyMessage: '' };
+  await api.fire('ready');
+  assert.equal(api.itState().config.showReadyMessage, false);
+});
+
 test('One-Click useroptions are applied once', async () => {
   const api = createSandbox({
     globalconfig: { inspirationtracker: { wording: '2014', language: 'fr' } },
@@ -433,6 +498,15 @@ test('One-Click useroptions are applied once', async () => {
   await api.command('!inspiration set wording auto');
   await api.fire('ready');
   assert.equal(api.itState().config.wording, 'auto', 'a later chat change is kept');
+});
+
+test('an unticked One-Click checkbox turns its setting off', async () => {
+  const api = createSandbox({
+    state: { InspirationTracker: { config: { playerOverview: true } } },
+    globalconfig: { inspirationtracker: { playerOverview: '' } },
+  });
+  await api.ready();
+  assert.equal(api.itState().config.playerOverview, false);
 });
 
 test('status and help answer', async () => {
@@ -452,4 +526,38 @@ test('ignores other commands that start the same way', async () => {
   const before = api.chat.length;
   await api.command('!inspirational quote');
   assert.equal(api.chat.length, before);
+});
+
+test('buttons are the same size and line up: the cell draws the button, one height per card', async () => {
+  const { api } = await game();
+  // A button is a one-cell table whose cell has the button's colours and a set
+  // height, inside a fixed-width cell; the link fills it and wraps a long label
+  // instead of widening it.
+  const cell =
+    /<td(?: colspan="\d")? style="padding:0;border:none;vertical-align:middle[^"]*"><table style="[^"]*border:none"><tr><td style="background:[^"]*border-radius:3px;[^"]*height:([\d.]+)em"><a href="[^"]*" style="[^"]*display:block;[^"]*white-space:normal;overflow-wrap:anywhere">/g;
+  for (const command of [
+    '!inspiration set',
+    '!inspiration pools',
+    '!inspiration',
+    '!inspiration party',
+  ]) {
+    await api.command(command);
+    const html = api.lastChat();
+    assert.doesNotMatch(html, /<a [^>]*display:inline-block/, `${command}: no inline button`);
+    assert.doesNotMatch(html, /\u2026|&hellip;|text-overflow/, `${command}: never cut short`);
+    assert.match(html, cell, command);
+  }
+  await api.command('!inspiration set');
+  const settings = api.lastChat();
+  const heights = new Set(
+    [...settings.matchAll(/height:([\d.]+)em"><a href="!inspiration set /g)].map((m) => m[1])
+  );
+  const buttons = settings.match(/<a href="!inspiration set /g) ?? [];
+  assert.ok(buttons.length > 5);
+  assert.equal(
+    (settings.match(/vertical-align:middle;width:120px"><table/g) ?? []).length,
+    buttons.length,
+    'every setting button sits in the 120 px column'
+  );
+  assert.equal(heights.size, 1, 'one button height across the settings card');
 });

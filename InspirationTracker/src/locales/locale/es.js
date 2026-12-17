@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** está listo. Abre el menú para dar o gastar inspiración, o la vista del grupo para ver quién la tiene.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+  },
   terms: {
     heroic: 'Inspiración heroica',
     classic: 'Inspiración',
   },
   titles: {
-    ready: 'InspirationTracker está listo.',
     settings: 'Ajustes de InspirationTracker',
     help: 'Comandos de InspirationTracker',
     party: 'Inspiración del grupo',
@@ -16,7 +22,7 @@ const TRANSLATION = {
   messages: {
     gained: '¡{name} tiene {term}!',
     spent: '{name} usa {term}.',
-    spentBy: '{player} ha gastado {term} por {name}.',
+    spentBy: '{player} ha gastado la {term} de {name}.',
     spentSheet: '{name} ya no tiene {term} (cambiado en la hoja o en la ficha).',
     restored: '{name} recupera {term}.',
     removed: 'Se ha quitado {term} a {name}.',
@@ -39,14 +45,13 @@ const TRANSLATION = {
       'Para dar a los jugadores un botón Gastar, ejecuta {command}. Añade una acción de ficha para todos.',
     macro:
       'La macro "{name}" está lista: los jugadores la ven como acción de ficha al seleccionar una ficha que controlan.',
-    journal: 'Se han reconstruido los folletos de Ayuda y Panel de comandos.',
-    readyHint: 'Escribe {command} para ver el menú, o abre el folleto del Panel de comandos.',
+    journal: 'Se han reconstruido los documentos de Ayuda y Panel de comandos.',
   },
   pool: {
     gained: '{name} gana {amount} {term} ({before} → {after}).',
     spent: '{name} gasta {amount} {term} ({before} → {after}).',
     boosted: '{name} gasta {amount} {term} para +{bonus} a la tirada ({before} → {after}).',
-    spentBy: '{player} ha gastado {amount} {term} por {name}.',
+    spentBy: '{player} ha gastado {amount} {term} de {name}.',
     restored: '{name} recupera {amount} {term} ({before} → {after}).',
     removed: 'Se han quitado {amount} {term} a {name} ({before} → {after}).',
     none: '{name} no tiene {term}.',
@@ -92,9 +97,9 @@ const TRANSLATION = {
       'Elige un marcador de tus conjuntos de marcadores que no usen ni el ajuste Marcador ni las otras reservas.',
     poolSetHint: 'Escribe !inspiration pools para ver todas las reservas y sus ajustes.',
     denied: 'No puedes hacer eso con {name}.',
-    gmOnly: 'Solo el GM puede usar ese comando.',
+    gmOnly: 'Solo el DJ puede usar ese comando.',
     gmOnlyHint: 'Los jugadores pueden usar spend, party y help.',
-    spendOff: 'El GM ha desactivado que los jugadores gasten inspiración.',
+    spendOff: 'El DJ ha desactivado que los jugadores gasten inspiración.',
     noCharacter: 'Estas fichas no representan a ningún personaje: {names}.',
     nothingSelected: 'Selecciona primero una ficha.',
     nothingSelectedHint:
@@ -112,10 +117,11 @@ const TRANSLATION = {
     unknownCommandHint: 'Escribe !inspiration help para ver la lista de comandos.',
   },
   menu: {
+    startup: 'Inicio',
     selected: 'Fichas seleccionadas',
     party: 'Grupo',
     tools: 'Herramientas',
-    hint: 'Las instrucciones completas están en el folleto "{help}".',
+    hint: 'Las instrucciones completas están en el documento "{help}".',
     noSheet: 'sin hoja',
     noneYours: 'No controlas ningún personaje con hoja.',
     partyEmpty: 'No controlas ningún miembro del grupo.',
@@ -124,6 +130,7 @@ const TRANSLATION = {
     partyCount: '{count} de {total} tienen {term}.',
   },
   buttons: {
+    hideReady: 'Ocultar al cargar',
     menu: 'Menú',
     give: 'Dar',
     remove: 'Quitar',
@@ -166,14 +173,14 @@ const TRANSLATION = {
     },
     announce: {
       public: 'Todos',
-      gm: 'GM y propietarios',
+      gm: 'DJ y propietarios',
       off: 'Nadie',
     },
   },
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma de los menús, mensajes y folletos.',
+      desc: 'Idioma de los menús, mensajes y documentos.',
     },
     tracking: {
       label: 'Seguimiento',
@@ -201,7 +208,7 @@ const TRANSLATION = {
     },
     playerSpend: {
       label: 'Los jugadores pueden gastar',
-      desc: 'Permite a los jugadores gastar inspiración de los personajes que controlan. Se avisa al GM, con un botón Deshacer.',
+      desc: 'Permite a los jugadores gastar inspiración de los personajes que controlan. Se avisa al DJ, con un botón Deshacer.',
     },
     playerOverview: {
       label: 'Los jugadores ven el grupo',
@@ -210,6 +217,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Pasarla (2024)',
       desc: 'Con las reglas de 2024, un personaje que ganaría Inspiración heroica teniéndola ya puede dársela a otro miembro del grupo.',
+    },
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
   },
   status: {
@@ -231,7 +242,7 @@ const TRANSLATION = {
     remove: 'Quita inspiración a los personajes seleccionados, sin contarla como gastada.',
     toggle:
       'Da inspiración a los personajes seleccionados que no la tienen y se la quita a los que la tienen.',
-    spend: 'Gasta la inspiración de los personajes seleccionados y avisa al GM.',
+    spend: 'Gasta la inspiración de los personajes seleccionados y avisa al DJ.',
     party:
       'Muestra quién del grupo tiene inspiración, con botones para darla, quitarla o gastarla.',
     partyEdit: 'Añade los personajes seleccionados al grupo, o los saca de él.',
@@ -245,21 +256,21 @@ const TRANSLATION = {
     poolEdit: 'Añade una reserva, o elimina una. Los puntos de las hojas se dejan como están.',
     poolSet:
       'Cambia una reserva: su nombre, dónde se guarda (resource o attribute), los puntos que cuesta cada +1, el máximo de puntos permitido (0 para sin límite) o su marcador de ficha.',
-    undo: 'Devuelve la inspiración que se gastó. El ID viene del mensaje al GM sobre el gasto.',
+    undo: 'Devuelve la inspiración que se gastó. El ID viene del mensaje al DJ sobre el gasto.',
     macro:
       'Añade la acción de ficha "Inspiration", que los jugadores pulsan para gastar inspiración.',
     sync: 'Vuelve a leer todas las hojas y corrige los marcadores.',
     set: 'Muestra los ajustes, o cambia uno.',
     reset: 'Devuelve todos los ajustes a su valor por defecto, salvo el idioma.',
     status: 'Muestra la versión, las hojas encontradas y los ajustes principales.',
-    journal: 'Reconstruye los folletos de Ayuda y Panel de comandos.',
+    journal: 'Reconstruye los documentos de Ayuda y Panel de comandos.',
     help: 'Muestra esta lista.',
   },
   helpPlayer: {
     menu: 'Muestra tus personajes y si tienen inspiración.',
     spend: 'Gasta la inspiración del personaje seleccionado.',
     boost: 'Gasta puntos de una reserva para sumar ese bonificador a una tirada.',
-    party: 'Muestra el grupo, si el GM lo permite.',
+    party: 'Muestra el grupo, si el DJ lo permite.',
     help: 'Muestra esta lista.',
   },
   handout: {
@@ -267,12 +278,12 @@ const TRANSLATION = {
     subtitle: 'Inspiración, Inspiración heroica y reservas de puntos para cualquier juego',
     overview: {
       heading: 'Descripción general',
-      body: 'InspirationTracker mantiene sincronizada la inspiración de D&D en la hoja de personaje, la ficha y el chat. Dala desde el menú, la hoja o el marcador de la ficha, y todas las fichas de ese personaje muestran el marcador. Los jugadores pueden gastarla con un clic, y se avisa al GM, con un botón Deshacer. Funciona con la hoja de D&D 2024, donde se llama Inspiración heroica, y con la hoja OGL de 2014.',
+      body: 'InspirationTracker mantiene sincronizada la inspiración de D&D en la hoja de personaje, la ficha y el chat. Puedes darla desde el menú, la hoja o el marcador de la ficha, y todas las fichas de ese personaje mostrarán el marcador. Los jugadores la gastan con un solo clic, y el DJ recibe un aviso con un botón Deshacer. Funciona con la hoja de D&D 2024, donde se llama Inspiración heroica, y con la hoja OGL de 2014.',
     },
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Abre el folleto del Panel de comandos, o escribe !inspiration para ver el menú.',
+        'Abre el documento del Panel de comandos, o escribe !inspiration para ver el menú.',
         'Selecciona una ficha y pulsa Dar. El personaje gana inspiración y sus fichas muestran el marcador.',
         'Pulsa Macro de jugador una vez, para que los jugadores tengan una acción de ficha "Inspiration" con la que gastarla.',
         'Pulsa Grupo para ver quién tiene inspiración.',
@@ -296,9 +307,9 @@ const TRANSLATION = {
       heading: 'Jugadores',
       points: [
         'Los jugadores pueden gastar inspiración de los personajes que controlan: pulsando Gastar en el chat, o la acción de ficha "Inspiration".',
-        'El GM recibe un mensaje que dice quién la gastó, con un botón Deshacer.',
+        'El DJ recibe un mensaje que dice quién la gastó, con un botón Deshacer.',
         'Al escribir !inspiration, un jugador ve sus personajes y si tienen inspiración.',
-        'Desactiva Los jugadores pueden gastar para que solo el GM gaste inspiración.',
+        'Desactiva Los jugadores pueden gastar para que solo el DJ gaste inspiración.',
       ],
     },
     passOn: {
@@ -306,7 +317,7 @@ const TRANSLATION = {
       points: [
         'Un personaje no puede tener Inspiración heroica dos veces. Cuando uno que la tiene fuera a ganarla de nuevo, se pregunta a sus jugadores si quieren dársela a otro miembro del grupo que no la tenga.',
         'La elección ofrece a todos los miembros del grupo sin Inspiración heroica, y Dejar pasar. Caduca al cabo de una hora.',
-        'Con las reglas de 2014, simplemente se avisa al GM de que el personaje ya tiene Inspiración.',
+        'Con las reglas de 2014, simplemente se avisa al DJ de que el personaje ya tiene Inspiración.',
         'Desactiva Pasarla para recibir siempre ese mensaje.',
       ],
     },
@@ -314,7 +325,7 @@ const TRANSLATION = {
       heading: 'El grupo',
       points: [
         'El grupo son todos los personajes que controla algún jugador. Selecciona fichas y pulsa Añadir al grupo o Quitar del grupo para cambiarlo.',
-        'La vista general del GM tiene botones Dar, Quitar y Gastar para cada miembro.',
+        'La vista general del DJ tiene botones Dar, Quitar y Gastar para cada miembro.',
         'Activa Los jugadores ven el grupo para que los jugadores también vean la vista general. Solo tienen botones Gastar para sus propios personajes.',
       ],
     },
@@ -324,12 +335,12 @@ const TRANSLATION = {
         'Una reserva de puntos es un número que se acumula y se gasta poco a poco: una reserva de puntos de inspiración, puntos de héroe, suerte, bennies y similares. Funciona con cualquier hoja de personaje.',
         'Pon Seguimiento en Reserva de puntos, y Dar, Quitar y Gastar actúan sobre la reserva por defecto y preguntan cuántos puntos.',
         'Potenciar gasta puntos para subir una tirada: escribe el bonificador deseado, y los Puntos por +1 de la reserva deciden el coste. A 2 puntos por +1, un bonificador de 4 cuesta 8 puntos. El Mod anuncia el gasto; suma tú el bonificador a la tirada.',
-        'Un gasto se rechaza cuando el personaje no tiene puntos suficientes. Se avisa al GM de quién ha gastado qué, con un botón Deshacer.',
+        'Un gasto se rechaza cuando el personaje no tiene puntos suficientes. Se avisa al DJ de quién ha gastado qué, con un botón Deshacer.',
         'Con Guardado en "Casilla de recurso de la hoja" se usa la casilla de recurso de la hoja que lleva el nombre de la reserva, como una casilla Other Resource llamada Inspiración en la hoja de D&D de 2014. Cuando la hoja no tiene una casilla con ese nombre, o con "Atributo", los puntos se guardan en un atributo normal, como inspiration_pool. La hoja de D&D 2024 siempre usa el atributo.',
         'La tarjeta del grupo y la tarjeta propia de un jugador dicen dónde se guardan los puntos de cada personaje: el nombre de la casilla de la hoja, o el atributo. Un atributo no se muestra en la hoja de personaje.',
         'Cambiar el número en la hoja a mano no da problemas: el marcador lo sigue.',
         'Pulsa Reservas para cambiar el nombre de la reserva por defecto, fijar su coste y su máximo, o añadir más reservas. Las demás reservas se usan desde su botón Grupo, o añadiendo --pool y el nombre de la reserva a un comando.',
-        'Bardic Inspiration funciona como una reserva propia: pulsa Añadir reserva y llámala Bardic Inspiration, pon su Máximo en 1 y elige su Marcador. El GM da 1 desde la tarjeta Grupo de esa reserva cuando el bardo reparte un dado, y quien lo tiene pulsa Gastar cuando lo usa. El Mod marca quién tiene un dado; el jugador lo tira.',
+        'La Inspiración bárdica se puede llevar como una reserva aparte: pulsa Añadir reserva, llámala Inspiración bárdica, pon su Máximo en 1 y elige su Marcador. Cuando el bardo concede un dado, el DJ da 1 desde la tarjeta del grupo de esa reserva, y quien tenga el dado pulsa Gastar al usarlo. El Mod solo indica quién tiene un dado; la tirada la hace el jugador.',
       ],
     },
     markers: {
@@ -380,6 +391,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nombre nativo',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -387,7 +399,7 @@ const TRANSLATION = {
       maintainer: 'Versión 1 mantenida por',
       support: 'Informa de errores e ideas en el foro de Mods de Roll20 o en GitHub.',
     },
-    footer: 'Los botones para cada acción están en el folleto "{deck}".',
+    footer: 'Los botones para cada acción están en el documento "{deck}".',
   },
   deck: {
     subtitle: 'Panel de comandos',
@@ -397,7 +409,7 @@ const TRANSLATION = {
     poolsDesc:
       'Con Seguimiento en Reserva de puntos: selecciona fichas, pulsa y escribe el número.',
     toolsDesc: 'Menú, ajustes, la macro de jugador y la ayuda.',
-    footer: 'Las instrucciones completas están en el folleto "{help}".',
+    footer: 'Las instrucciones completas están en el documento "{help}".',
   },
 };
 

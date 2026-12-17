@@ -5,6 +5,8 @@ import { activePool, termFor } from './actions.js';
 import {
   buildButton,
   buildButtonGrid,
+  buildButtonRows,
+  buttonLines,
   buildCommandHelp,
   buildDivider,
   buildItemTitle,
@@ -12,6 +14,7 @@ import {
   buildRow,
   buildSecondaryButton,
   buildSectionLabel,
+  VALUE_BUTTON_PX,
   whisper,
 } from './chat.js';
 import {
@@ -36,10 +39,11 @@ import { escapeHtml, queryText, toText } from './utils.js';
 
 // The settings card's sections: a Help handout heading, and the settings under it.
 const SETTING_GROUPS = [
-  ['languages', ['language']],
-  ['sheets', ['tracking', 'wording']],
-  ['markers', ['marker', 'fx', 'fxType']],
-  ['players', ['announce', 'playerSpend', 'playerOverview', 'passOn']],
+  ['handout.languages.heading', ['language']],
+  ['handout.sheets.heading', ['tracking', 'wording']],
+  ['handout.markers.heading', ['marker', 'fx', 'fxType']],
+  ['handout.players.heading', ['announce', 'playerSpend', 'playerOverview', 'passOn']],
+  ['menu.startup', ['showReadyMessage']],
 ];
 
 const YES = '✔';
@@ -77,7 +81,20 @@ function onOff(value, lang) {
  * @returns {string} Roll query.
  */
 function ask(key, lang, value = 1) {
-  return `?{${queryText(t(`prompts.${key}`, lang))}|${queryText(value)}}`;
+  const prompt = queryText(t(`prompts.${key}`, lang));
+  return `?{${prompt}|${queryText(value)}}`;
+}
+
+/**
+ * Line shown on a party card with nobody in it.
+ *
+ * @param {boolean} gm True for the GM's card.
+ * @param {string} lang Locale code.
+ * @returns {string} HTML string.
+ */
+function emptyParty(gm, lang) {
+  const key = gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty';
+  return `<div>${escapeHtml(t(key, lang))}</div>`;
 }
 
 /**
@@ -132,8 +149,9 @@ export function showMainMenu(playerId) {
 function settingButton(key, lang) {
   const config = getConfig();
   const value = config[key];
+  const title = t(`settings.${key}.label`, lang);
   const set = (label, choices) =>
-    buildButton(label, `${COMMAND} set ${key} ${query(t(`settings.${key}.label`, lang), choices)}`);
+    buildButton(label, `${COMMAND} set ${key} ${query(title, choices)}`);
   switch (key) {
     case 'language':
       return set(
@@ -185,11 +203,21 @@ function settingButton(key, lang) {
 export function showSettings(playerId) {
   const lang = getConfig().language;
   // Grouped under the headings the Help handout uses for the same subjects
-  const rows = SETTING_GROUPS.flatMap(([heading, keys]) => [
-    buildSectionLabel(t(`handout.${heading}.heading`, lang)),
-    ...keys.map((key) =>
-      buildRow(t(`settings.${key}.label`, lang), settingButton(key, lang), true)
-    ),
+  const groups = SETTING_GROUPS.map(([heading, keys]) => [
+    heading,
+    keys.map((key) => ({
+      label: t(`settings.${key}.label`, lang),
+      button: settingButton(key, lang),
+    })),
+  ]);
+  // One button height for the whole card, from its longest value.
+  const lines = buttonLines(
+    groups.flatMap(([, rows]) => rows.map((r) => r.button)),
+    VALUE_BUTTON_PX
+  );
+  const rows = groups.flatMap(([heading, groupRows]) => [
+    buildSectionLabel(t(heading, lang)),
+    buildButtonRows(groupRows, { lines }),
   ]);
   whisper(playerId, t('titles.settings', lang), [
     ...rows,
@@ -206,6 +234,17 @@ export function showSettings(playerId) {
 }
 
 /**
+ * Names a pool's marker for its button.
+ *
+ * @param {object} pool Pool.
+ * @param {string} lang Locale code.
+ * @returns {string} Marker name, or None.
+ */
+function markerLabel(pool, lang) {
+  return pool.marker ? markerName(pool.marker) : t('values.none', lang);
+}
+
+/**
  * Shows the points pools, with a button for each of their settings.
  *
  * @param {string|null} playerId Who asked.
@@ -218,13 +257,25 @@ export function showPools(playerId) {
       t(activePool() ? 'pools.introPool' : 'pools.introFlag', lang, { name: defaultPool().name })
     ),
   ];
+  // One button height for the whole card, from its longest value.
+  const lines = buttonLines(
+    getPools().flatMap((pool) => [
+      buildButton(pool.name, ''),
+      buildButton(markerLabel(pool, lang), ''),
+    ]),
+    VALUE_BUTTON_PX
+  );
   for (const pool of getPools()) {
     const isDefault = pool === defaultPool();
     const set = (field, label, value) =>
-      buildRow(
-        t(`pools.${field}`, lang),
-        buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`),
-        true
+      buildButtonRows(
+        [
+          {
+            label: t(`pools.${field}`, lang),
+            button: buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`),
+          },
+        ],
+        { lines }
       );
     body.push(
       buildSectionLabel(isDefault ? t('pools.defaultLabel', lang, { name: pool.name }) : pool.name),
@@ -246,23 +297,25 @@ export function showPools(playerId) {
     );
     // Markers another pool uses are left out, and for a pool used beside the sheet's
     // inspiration box, so is the Marker setting's.
-    const taken = getPools()
-      .filter((p) => p !== pool)
-      .map((p) => p.marker)
-      .concat(isDefault ? [] : [getConfig().marker]);
+    const taken = new Set(
+      getPools()
+        .filter((p) => p !== pool)
+        .map((p) => p.marker)
+        .concat(isDefault ? [] : [getConfig().marker])
+    );
     body.push(
       set(
         'marker',
-        pool.marker ? markerName(pool.marker) : t('values.none', lang),
+        markerLabel(pool, lang),
         query(t('pools.marker', lang), [
           { label: t('values.none', lang), value: 'none' },
           ...listMarkers()
-            .filter((m) => !taken.includes(m.tag))
+            .filter((m) => !taken.has(m.tag))
             .map((m) => ({ label: m.name, value: m.tag })),
         ])
-      )
+      ),
+      buildNote(t('pools.attribute', lang, { attribute: poolAttributeName(pool) }))
     );
-    body.push(buildNote(t('pools.attribute', lang, { attribute: poolAttributeName(pool) })));
     if (!isDefault) {
       body.push(
         buildButtonGrid(
@@ -385,9 +438,7 @@ export async function showParty(playerId, gm, pool = null) {
   const count = rows.filter((r) => r.inspired).length;
   const term = rows.length > 0 ? termFor(rows[0].character.id, lang) : t('terms.heroic', lang);
   const body = [
-    lines.length > 0
-      ? lines.join('')
-      : `<div>${escapeHtml(t(gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty', lang))}</div>`,
+    lines.length > 0 ? lines.join('') : emptyParty(gm, lang),
     buildDivider(),
     `<div style="font-size:0.9em">${escapeHtml(t('menu.partyCount', lang, { count, total: rows.length, term }))}</div>`,
     buildButtonGrid(
@@ -508,9 +559,7 @@ function showPoolParty(playerId, gm, pool, characters) {
   );
   const flag = pool === activePool() ? '' : ` --pool ${pool.id}`;
   const body = [
-    lines.length > 0
-      ? lines.join('')
-      : `<div>${escapeHtml(t(gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty', lang))}</div>`,
+    lines.length > 0 ? lines.join('') : emptyParty(gm, lang),
     buildDivider(),
     `<div style="font-size:0.9em">${escapeHtml(t('pools.partyTotal', lang, { total, term: pool.name }))}</div>`,
     ...keptNote(rows, lang),
@@ -559,15 +608,17 @@ export async function showPlayerCard(playerId) {
   // party, or named as theirs. A character everyone controls (a shared helper token) is only
   // listed once it has points.
   const party = partyMembers();
-  const theirs = controlled.filter(
-    (c) => party.some((m) => m.id === c.id) || controllerIds(c).includes(playerId)
+  const theirs = new Set(
+    controlled.filter(
+      (c) => party.some((m) => m.id === c.id) || controllerIds(c).includes(playerId)
+    )
   );
   const pools = getPools().filter((pool) => pool === tracked || pool !== defaultPool());
   const poolRows = [];
   for (const pool of pools) {
     const listed = controlled
       .map((character) => poolRow(character, pool, lang))
-      .filter((row) => row.points > 0 || theirs.includes(row.character));
+      .filter((row) => row.points > 0 || theirs.has(row.character));
     poolRows.push(...listed);
     if (listed.length > 0 && (pools.length > 1 || !tracked)) {
       lines.push(buildSectionLabel(pool.name));

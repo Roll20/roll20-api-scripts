@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** est prêt. Ouvrez le menu pour donner ou dépenser l’inspiration, ou la vue du groupe pour voir qui l’a.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+  },
   terms: {
     heroic: 'Inspiration héroïque',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker est prêt.',
     settings: "Paramètres d'InspirationTracker",
     help: "Commandes d'InspirationTracker",
     party: 'Inspiration du groupe',
@@ -30,7 +36,7 @@ const TRANSLATION = {
     passed: "{from} donne l'{term} à {to} !",
     passAlready: "{to} l'a déjà. Choisissez quelqu'un d'autre.",
     declined: "{name} renonce à l'{term} en trop.",
-    undoAlready: "{name} l'a déjà de nouveau.",
+    undoAlready: "{name} l'a déjà récupérée.",
     synced: 'Fiches lues : {checked}. Avec inspiration : {inspired}.',
     migrated:
       'Les paramètres de la version 0.1 ont été conservés : marqueur, effet spécial et son type. Les nouveaux paramètres prennent leur valeur par défaut.',
@@ -39,8 +45,7 @@ const TRANSLATION = {
       'Pour donner aux joueurs un bouton Dépenser, lancez {command}. Cela ajoute une action de jeton pour tout le monde.',
     macro:
       "La macro « {name} » est prête : les joueurs la voient comme action de jeton quand ils sélectionnent un jeton qu'ils contrôlent.",
-    journal: "Documents d'aide et Command Deck reconstruits.",
-    readyHint: 'Tapez {command} pour le menu, ou ouvrez le document Command Deck.',
+    journal: 'Documents d\'aide et du Panneau de commandes reconstruits.',
   },
   pool: {
     gained: '{name} gagne {amount} {term} ({before} → {after}).',
@@ -89,7 +94,7 @@ const TRANSLATION = {
     poolDefault:
       'La réserve par défaut, « {name} », ne peut pas être supprimée. Elle peut être renommée.',
     poolMarkerHint:
-      "Choisissez dans vos jeux de marqueurs un marqueur que ni le réglage Marqueur ni les autres réserves n'utilisent.",
+      "Choisissez dans vos jeux de marqueurs un marqueur que ni le paramètre Marqueur ni les autres réserves n'utilisent.",
     poolSetHint: 'Tapez !inspiration pools pour voir chaque réserve et ses paramètres.',
     denied: 'Vous ne pouvez pas faire cela pour {name}.',
     gmOnly: 'Seul le MJ peut utiliser cette commande.',
@@ -112,6 +117,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Tapez !inspiration help pour la liste des commandes.',
   },
   menu: {
+    startup: 'Démarrage',
     selected: 'Jetons sélectionnés',
     party: 'Groupe',
     tools: 'Outils',
@@ -124,6 +130,7 @@ const TRANSLATION = {
     partyCount: "{count} sur {total} ont l'{term}.",
   },
   buttons: {
+    hideReady: 'Masquer au chargement',
     menu: 'Menu',
     give: 'Donner',
     remove: 'Retirer',
@@ -204,12 +211,16 @@ const TRANSLATION = {
       desc: "Permet aux joueurs de dépenser l'inspiration des personnages qu'ils contrôlent. Le MJ est prévenu, avec un bouton Annuler.",
     },
     playerOverview: {
-      label: 'Groupe visible des joueurs',
+      label: 'Groupe visible par les joueurs',
       desc: "Permet aux joueurs de voir qui, dans le groupe, a l'inspiration.",
     },
     passOn: {
       label: 'Transmettre (2024)',
       desc: "Selon les règles 2024, un personnage qui gagnerait l'Inspiration héroïque alors qu'il l'a déjà peut la donner à un autre membre du groupe.",
+    },
+    showReadyMessage: {
+      label: 'Afficher le message « prêt » au chargement',
+      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
     },
   },
   status: {
@@ -253,7 +264,7 @@ const TRANSLATION = {
     set: 'Affiche les paramètres, ou en modifie un.',
     reset: 'Remet tous les paramètres à leur valeur par défaut, sauf la langue.',
     status: 'Affiche la version, les fiches trouvées et les principaux paramètres.',
-    journal: "Reconstruit les documents d'aide et Command Deck.",
+    journal: 'Reconstruit les documents d\'aide et du Panneau de commandes.',
     help: 'Affiche cette liste.',
   },
   helpPlayer: {
@@ -268,14 +279,14 @@ const TRANSLATION = {
     subtitle: 'Inspiration, Inspiration héroïque et réserves de points pour tous les jeux',
     overview: {
       heading: 'Présentation',
-      body: "InspirationTracker synchronise l'inspiration D&D entre la fiche de personnage, le jeton et le chat. Donnez-la depuis le menu, la fiche ou le marqueur de jeton, et tous les jetons de ce personnage affichent le marqueur. Les joueurs peuvent la dépenser en un clic, et le MJ est prévenu, avec un bouton Annuler. Il fonctionne avec la fiche D&D 2024, où elle s'appelle Inspiration héroïque, et avec la fiche OGL 2014.",
+      body: "InspirationTracker garde l'inspiration D&D synchronisée entre la fiche de personnage, le jeton et le chat. Donnez-la depuis le menu, la fiche ou le marqueur de jeton : tous les jetons de ce personnage affichent alors le marqueur. Les joueurs la dépensent en un clic, et le MJ en est averti par un message doté d'un bouton Annuler. Il fonctionne avec la fiche D&D 2024, où elle s'appelle Inspiration héroïque, et avec la fiche OGL 2014.",
     },
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Ouvrez le document Command Deck, ou tapez !inspiration pour le menu.',
+        'Ouvrez le document Panneau de commandes, ou tapez !inspiration pour le menu.',
         "Sélectionnez un jeton et cliquez sur Donner. Le personnage gagne l'inspiration et ses jetons affichent le marqueur.",
-        'Cliquez une fois sur Macro joueurs, pour que les joueurs aient une action de jeton Inspiration pour la dépenser.',
+        "Cliquez une fois sur Macro joueurs, afin que les joueurs disposent d'une action de jeton Inspiration pour la dépenser.",
         "Cliquez sur Groupe pour voir qui a l'inspiration.",
       ],
     },
@@ -296,7 +307,7 @@ const TRANSLATION = {
     players: {
       heading: 'Joueurs',
       points: [
-        "Les joueurs peuvent dépenser l'inspiration des personnages qu'ils contrôlent : cliquez sur Dépenser dans le chat, ou sur l'action de jeton Inspiration.",
+        "Les joueurs peuvent dépenser l'inspiration des personnages qu'ils contrôlent : il leur suffit de cliquer sur Dépenser dans le chat, ou sur l'action de jeton Inspiration.",
         "Le MJ reçoit un message indiquant qui l'a dépensée, avec un bouton Annuler.",
         "Taper !inspiration montre à un joueur ses personnages et s'ils ont l'inspiration.",
         'Désactivez Dépense par les joueurs pour réserver la dépense au MJ.',
@@ -316,7 +327,7 @@ const TRANSLATION = {
       points: [
         'Le groupe comprend tous les personnages contrôlés par un joueur. Sélectionnez des jetons et cliquez sur Ajouter au groupe ou Retirer du groupe pour le modifier.',
         "La vue d'ensemble du MJ propose des boutons Donner, Retirer et Dépenser pour chaque membre.",
-        "Activez Groupe visible des joueurs pour que les joueurs voient aussi la vue d'ensemble. Ils n'ont des boutons Dépenser que pour leurs propres personnages.",
+        "Activez Groupe visible par les joueurs pour que les joueurs voient aussi la vue d'ensemble. Ils n'ont des boutons Dépenser que pour leurs propres personnages.",
       ],
     },
     pools: {
@@ -330,7 +341,7 @@ const TRANSLATION = {
         "La carte du groupe et la carte personnelle d'un joueur indiquent où sont conservés les points de chaque personnage : le nom de la case de la fiche, ou l'attribut. Un attribut n'est pas affiché sur la fiche de personnage.",
         'Modifier le nombre à la main sur la fiche ne pose aucun problème : le marqueur suit.',
         "Cliquez sur Réserves pour renommer la réserve par défaut, régler son coût et son maximum, ou ajouter d'autres réserves. Les autres réserves s'utilisent depuis leur bouton Groupe, ou en ajoutant --pool et le nom de la réserve à une commande.",
-        "Bardic Inspiration fonctionne comme une réserve à part : cliquez sur Ajouter une réserve et nommez-la Bardic Inspiration, réglez son Maximum sur 1 et choisissez son Marqueur. Le MJ donne 1 depuis la carte Groupe de cette réserve quand le barde distribue un dé, et son détenteur clique sur Dépenser quand il l'utilise. Le Mod indique qui détient un dé ; le joueur le lance lui-même.",
+        "L'Inspiration bardique peut se gérer comme une réserve à part : cliquez sur Ajouter une réserve, nommez-la Inspiration bardique, réglez son Maximum sur 1 et choisissez son Marqueur. Quand le barde accorde un dé, le MJ donne 1 depuis la carte du groupe de cette réserve, et celui qui détient le dé clique sur Dépenser au moment de l'utiliser. Le Mod se contente d'indiquer qui détient un dé ; c'est le joueur qui le lance.",
       ],
     },
     markers: {
@@ -340,7 +351,7 @@ const TRANSLATION = {
         "Ajouter le marqueur à un jeton à la main, ou avec TokenMod, donne l'inspiration au personnage. Le retirer la dépense.",
         'Changer de marqueur le remplace immédiatement sur tous les jetons.',
         "Les marqueurs d'état propres à la fiche D&D 2024 ne sont pas proposés, car la fiche les gère elle-même.",
-        "Le réglage Marqueur concerne la case d'inspiration de la fiche. Chaque réserve de points a son propre Marqueur, sur la carte Réserves, et commence avec Aucun. Choisissez Aucun pour l'un ou l'autre afin de ne mettre aucun marqueur sur les jetons : la carte du groupe indique toujours qui a l'inspiration, ou combien de points.",
+        "Le paramètre Marqueur concerne la case d'inspiration de la fiche. Chaque réserve de points a son propre Marqueur, sur la carte Réserves, et commence avec Aucun. Choisissez Aucun pour l'un ou l'autre afin de ne mettre aucun marqueur sur les jetons : la carte du groupe indique toujours qui a l'inspiration, ou combien de points.",
       ],
     },
     commands: {
@@ -381,6 +392,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Langue',
       colNative: 'Nom natif',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',
@@ -391,7 +403,7 @@ const TRANSLATION = {
     footer: 'Des boutons pour chaque action se trouvent dans le document « {deck} ».',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Panneau de commandes',
     selectedDesc: 'Sélectionnez un ou plusieurs jetons, puis cliquez.',
     partyDesc: "Voyez qui a l'inspiration, et choisissez qui fait partie du groupe.",
     poolsTitle: 'Réserve de points',

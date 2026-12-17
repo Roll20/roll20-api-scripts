@@ -84,6 +84,7 @@ export function validateConfigValue(key, raw) {
     case 'playerSpend':
     case 'playerOverview':
     case 'passOn':
+    case 'showReadyMessage':
       return flag();
     default:
       return bad;
@@ -244,6 +245,18 @@ export function resetConfig() {
 }
 
 /**
+ * Reads a One-Click value. Roll20 sends an unticked checkbox as an empty
+ * string, which means off for a yes/no setting.
+ *
+ * @param {string} key Config key.
+ * @param {*} raw Raw useroption value.
+ * @returns {*} Value to apply.
+ */
+function useroptionValue(key, raw) {
+  return typeof DEFAULT_CONFIG[key] === 'boolean' && toText(raw) === '' ? false : raw;
+}
+
+/**
  * Applies One-Click useroptions that changed since they were last applied, so
  * a GM's later chat changes are not overwritten on every restart.
  *
@@ -262,7 +275,7 @@ export function applyGlobalConfig() {
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
   for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }
@@ -289,15 +302,21 @@ export function getKnown(charId) {
  * Records the inspiration value seen for a character.
  *
  * @param {string} charId Character ID.
- * @param {boolean|undefined} inspired Value, or undefined to forget it.
+ * @param {boolean} inspired Value.
  * @returns {void}
  */
 export function setKnown(charId, inspired) {
-  if (inspired === undefined) {
-    delete getState().known[charId];
-  } else {
-    getState().known[charId] = Boolean(inspired);
-  }
+  getState().known[charId] = Boolean(inspired);
+}
+
+/**
+ * Forgets the inspiration value seen for a character.
+ *
+ * @param {string} charId Character ID.
+ * @returns {void}
+ */
+export function forgetKnown(charId) {
+  delete getState().known[charId];
 }
 
 /**
@@ -329,17 +348,28 @@ export function forgetCharacter(charId) {
 
 /**
  * Turns a pool name into its ID: lower-case letters, digits and hyphens.
+ * Letters of every script are kept, so a Greek or Japanese name has an ID;
+ * a Latin name gets the same ID as before, as saved pools rely on it.
  *
  * @param {string} name Pool name.
  * @returns {string} ID, or an empty string when the name has no letters or digits.
  */
 export function poolId(name) {
-  return toText(name)
-    .toLowerCase()
-    .normalize('NFKD')
-    .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
-    .slice(0, 30);
+  return (
+    toText(name)
+      .toLowerCase()
+      .normalize('NFKD')
+      // Latin letters other than a-z, and their accents, were dropped before, so
+      // they still are
+      .replaceAll(/(?![a-z])\p{Script=Latin}/gu, '-')
+      .replaceAll(/[^a-z0-9\p{L}\p{N}\p{M}]+/gu, '-')
+      .replaceAll(/(?<=^|[a-z0-9-])\p{M}+/gu, '-')
+      .replaceAll(/-+/g, '-')
+      // Runs of other characters are already one hyphen, so one at each end at most.
+      .replaceAll(/^-|-$/g, '')
+      .normalize('NFC')
+      .slice(0, 30)
+  );
 }
 
 /**
@@ -353,7 +383,7 @@ export function validatePoolField(field, raw) {
   const ok = (value) => ({ valid: true, value });
   const bad = { valid: false };
   const text = toText(raw);
-  const whole = /^\d{1,4}$/.test(text) ? Number(text) : NaN;
+  const whole = /^\d{1,4}$/.test(text) ? Number(text) : Number.NaN;
   switch (field) {
     case 'name':
       return /^[^<>{}|@[\]]{1,40}$/.test(text) && poolId(text) ? ok(text) : bad;
@@ -552,7 +582,7 @@ export function getPartyChoices() {
 export function pushUndo(charId, playerId, now, points) {
   const s = getState();
   const id = shortId();
-  s.undo.push({ id, charId, playerId, at: now, ...(points || {}) });
+  s.undo.push({ id, charId, playerId, at: now, ...points });
   while (s.undo.length > MAX_UNDO) {
     s.undo.shift();
   }
@@ -569,6 +599,16 @@ export function takeUndo(id) {
   const s = getState();
   const index = s.undo.findIndex((entry) => entry.id === id);
   return index < 0 ? null : s.undo.splice(index, 1)[0];
+}
+
+/**
+ * Puts back an undo entry that could not be used yet.
+ *
+ * @param {object} entry Undo entry.
+ * @returns {void}
+ */
+export function restoreUndo(entry) {
+  getState().undo.push(entry);
 }
 
 // ---------------------------------------------------------------------------

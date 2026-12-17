@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** er klar. Åbn menuen for at give eller bruge inspiration, eller gruppeoversigten for at se, hvem der har den.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
+  },
   terms: {
     heroic: 'Heroisk inspiration',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker er klar.',
     settings: 'InspirationTracker-indstillinger',
     help: 'InspirationTracker-kommandoer',
     party: 'Gruppens inspiration',
@@ -17,7 +23,7 @@ const TRANSLATION = {
     gained: '{name} har {term}!',
     spent: '{name} bruger {term}.',
     spentBy: '{player} brugte {term} for {name}.',
-    spentSheet: '{name} har ikke længere {term} (ændret på arket eller brikken).',
+    spentSheet: '{name} har ikke længere {term} (ændret på arket eller tokenet).',
     restored: '{name} har {term} igen.',
     removed: '{term} er fjernet fra {name}.',
     already: '{name} har allerede {term}.',
@@ -36,11 +42,10 @@ const TRANSLATION = {
       'Indstillinger fra version 0.1 er bevaret: markør, specialeffekt og dens type. De nye indstillinger starter med standardværdier.',
     legacyCommand: 'Din gamle kommando {command} virker stadig, ligesom {main}.',
     macroHint:
-      'Kør {command} for at give spillerne en Brug-knap. Den tilføjer en brikhandling for alle.',
+      'Kør {command} for at give spillerne en Brug-knap. Den tilføjer en tokenhandling for alle.',
     macro:
-      'Makroen "{name}" er klar: spillerne ser den som en brikhandling, når de vælger en brik, de styrer.',
-    journal: 'Hjælp- og Command Deck-dokumenterne er genopbygget.',
-    readyHint: 'Skriv {command} for menuen, eller åbn Command Deck-dokumentet.',
+      'Makroen "{name}" er klar: spillerne ser den som en tokenhandling, når de vælger et token, de styrer.',
+    journal: 'Hjælp- og Kommandopanel-handouts er genopbygget.',
   },
   pool: {
     gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -68,7 +73,7 @@ const TRANSLATION = {
     partyTotal: 'Gruppen i alt: {total} {term}.',
     keptBox: 'Felt på arket: {name}',
     keptAttribute: 'Attribut: {attribute}',
-    keptNote: 'Et attribut vises ikke på figurarket.',
+    keptNote: 'En attribut vises ikke på figurarket.',
   },
   prompts: {
     points: 'Point',
@@ -94,15 +99,15 @@ const TRANSLATION = {
     gmOnly: 'Kun GM kan bruge den kommando.',
     gmOnlyHint: 'Spillere kan bruge spend, party og help.',
     spendOff: 'GM har slået spillernes brug fra.',
-    noCharacter: 'Disse brikker repræsenterer ikke en figur: {names}.',
-    nothingSelected: 'Vælg en brik først.',
+    noCharacter: 'Disse tokens repræsenterer ikke en figur: {names}.',
+    nothingSelected: 'Vælg et token først.',
     nothingSelectedHint:
-      'Vælg brikker, der repræsenterer figurer, eller tilføj --ids med brik- eller figur-ID’er.',
+      'Vælg tokens, der repræsenterer figurer, eller tilføj --ids med token- eller figur-ID’er.',
     writeFailed: 'Kunne ikke ændre arket for {name}.',
     offerGone: 'Det valg er allerede truffet, eller det er udløbet.',
     passInvalid: 'Vælg et andet gruppemedlem end det, der har den.',
     undoGone: 'Den brug er allerede fortrudt, eller den er for gammel.',
-    unknownMarker: 'Der findes ingen brikmarkør ved navn "{value}".',
+    unknownMarker: 'Der findes ingen tokenmarkør ved navn "{value}".',
     unknownMarkerHint: 'Brug Markør-knappen i indstillingerne til at vælge en fra dine markørsæt.',
     badSetting: 'Kan ikke sætte {key} til "{value}".',
     badSettingHint: 'Skriv !inspiration set for at se alle indstillinger og deres valg.',
@@ -110,18 +115,20 @@ const TRANSLATION = {
     unknownCommandHint: 'Skriv !inspiration help for listen over kommandoer.',
   },
   menu: {
-    selected: 'Valgte brikker',
+    startup: 'Opstart',
+    selected: 'Valgte tokens',
     party: 'Gruppe',
     tools: 'Værktøjer',
-    hint: 'Den fulde vejledning findes i dokumentet "{help}".',
+    hint: 'Den fulde vejledning findes i handoutet "{help}".',
     noSheet: 'intet ark',
     noneYours: 'Du styrer ingen figurer med et ark.',
     partyEmpty: 'Du styrer ingen gruppemedlemmer.',
     partyEmptyGm:
-      'Der er ingen i gruppen endnu. Tildel figurer til spillere, eller vælg brikker og klik på Føj til gruppe.',
+      'Der er ingen i gruppen endnu. Tildel figurer til spillere, eller vælg tokens og klik på Føj til gruppe.',
     partyCount: '{count} af {total} har {term}.',
   },
   buttons: {
+    hideReady: 'Skjul ved indlæsning',
     menu: 'Menu',
     give: 'Giv',
     remove: 'Fjern',
@@ -171,7 +178,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Sprog',
-      desc: 'Sprog for menuer, beskeder og dokumenter.',
+      desc: 'Sprog for menuer, beskeder og handouts.',
     },
     tracking: {
       label: 'Sporing',
@@ -179,19 +186,19 @@ const TRANSLATION = {
     },
     marker: {
       label: 'Markør',
-      desc: 'Brikmarkør, der vises, mens en figur har inspiration. Egne markørsæt vises også. Vælg Ingen for ikke at vise nogen markør.',
+      desc: 'Tokenmarkør, der vises, mens en figur har inspiration. Egne markørsæt vises også. Vælg Ingen for ikke at vise nogen markør.',
     },
     wording: {
       label: 'Ordlyd',
       desc: 'Kald det Inspiration eller Heroisk inspiration. "Fra arket" bruger reglerne valgt på hvert D&D 2024-ark, og Inspiration på 2014-arket.',
     },
     announce: {
-      label: 'Meddel',
+      label: 'Meddelelser',
       desc: 'Hvem der ser chatbeskeden, når inspiration opnås eller bruges.',
     },
     fx: {
       label: 'Specialeffekt',
-      desc: 'Afspil en specialeffekt på brikken, når den får inspiration.',
+      desc: 'Afspil en specialeffekt på tokenet, når det får inspiration.',
     },
     fxType: {
       label: 'Effekttype',
@@ -209,6 +216,10 @@ const TRANSLATION = {
       label: 'Giv videre (2024)',
       desc: 'Efter 2024-reglerne må en figur, der ville få Heroisk inspiration, mens den allerede har den, give den til et andet gruppemedlem.',
     },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved indlæsning',
+      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
+    },
   },
   status: {
     version: 'Version',
@@ -224,7 +235,7 @@ const TRANSLATION = {
     legacyCommand: 'Gammel kommando',
   },
   help: {
-    menu: 'Viser menuen. Med valgte brikker giver eller fjerner den inspiration, som version 0.1 gjorde.',
+    menu: 'Viser menuen. Med valgte tokens giver eller fjerner den inspiration, som version 0.1 gjorde.',
     give: 'Giver inspiration til de valgte figurer.',
     remove: 'Fjerner inspiration fra de valgte figurer uden at tælle den som brugt.',
     toggle: 'Giver inspiration til valgte figurer uden den, og fjerner den fra dem, der har den.',
@@ -232,7 +243,7 @@ const TRANSLATION = {
     party:
       'Viser, hvem i gruppen der har inspiration, med knapper til at give, fjerne eller bruge den.',
     partyEdit: 'Føjer de valgte figurer til gruppen eller fjerner dem.',
-    ids: 'Virker på de angivne brik- eller figur-ID’er i stedet for de valgte brikker.',
+    ids: 'Virker på de angivne token- eller figur-ID’er i stedet for de valgte tokens.',
     points:
       'Med en pointpulje: giver, fjerner eller bruger så mange point. Uden et tal, 1. remove all fjerner alle point.',
     boost:
@@ -241,15 +252,15 @@ const TRANSLATION = {
     pools: 'Viser pointpuljerne og deres indstillinger.',
     poolEdit: 'Tilføjer en pulje eller sletter en. Pointene på arkene lades, som de er.',
     poolSet:
-      'Ændrer en pulje: dens navn, hvor den gemmes (resource eller attribute), hvor mange point hver +1 koster, det højeste tilladte antal point (0 for ingen grænse) eller dens brikmarkør.',
+      'Ændrer en pulje: dens navn, hvor den gemmes (resource eller attribute), hvor mange point hver +1 koster, det højeste tilladte antal point (0 for ingen grænse) eller dens tokenmarkør.',
     undo: 'Giver brugt inspiration tilbage. ID’et kommer fra GM-beskeden om brugen.',
     macro:
-      'Tilføjer brikhandlingen "Inspiration", som spillerne klikker på for at bruge inspiration.',
+      'Tilføjer tokenhandlingen "Inspiration", som spillerne klikker på for at bruge inspiration.',
     sync: 'Læser alle ark igen og retter markørerne.',
     set: 'Viser indstillingerne eller ændrer én.',
     reset: 'Sætter alle indstillinger tilbage til standard, undtagen sproget.',
     status: 'Viser versionen, de fundne ark og de vigtigste indstillinger.',
-    journal: 'Genopbygger Hjælp- og Command Deck-dokumenterne.',
+    journal: 'Genopbygger Hjælp- og Kommandopanel-handouts.',
     help: 'Viser denne liste.',
   },
   helpPlayer: {
@@ -264,14 +275,14 @@ const TRANSLATION = {
     subtitle: 'Inspiration, Heroisk inspiration og pointpuljer til ethvert spil',
     overview: {
       heading: 'Oversigt',
-      body: 'InspirationTracker holder D&D-inspiration i takt på figurarket, brikken og i chatten. Giv den fra menuen, arket eller brikmarkøren, og alle brikker for den figur viser markøren. Spillere kan bruge den med ét klik, og GM får besked, med en Fortryd-knap. Den virker med D&D 2024-arket, hvor den hedder Heroisk inspiration, og med 2014 OGL-arket.',
+      body: 'InspirationTracker holder D&D-inspiration i takt på figurarket, tokenet og i chatten. Giv den fra menuen, arket eller tokenmarkøren, og alle tokens for den figur viser markøren. Spillere kan bruge den med ét klik, og GM får besked, med en Fortryd-knap. Den virker med D&D 2024-arket, hvor den hedder Heroisk inspiration, og med 2014 OGL-arket.',
     },
     quickStart: {
       heading: 'Kom i gang',
       steps: [
-        'Åbn Command Deck-dokumentet, eller skriv !inspiration for menuen.',
-        'Vælg en brik og klik på Giv. Figuren får inspiration, og dens brikker viser markøren.',
-        'Klik én gang på Spillermakro, så spillerne får en Inspiration-brikhandling til at bruge den.',
+        'Åbn Kommandopanel-handoutet, eller skriv !inspiration for menuen.',
+        'Vælg et token og klik på Giv. Figuren får inspiration, og dens tokens viser markøren.',
+        'Klik én gang på Spillermakro, så spillerne får en Inspiration-tokenhandling til at bruge den.',
         'Klik på Gruppe for at se, hvem der har inspiration.',
       ],
     },
@@ -286,13 +297,13 @@ const TRANSLATION = {
       points: [
         'Når feltet på et ark sættes eller ryddes, opdages det med det samme: markøren følger med, og at rydde det tæller som at bruge det.',
         'Med Ordlyd sat til "Fra arket" bruger hver D&D 2024-figur de regler, der er valgt i arkets indstillinger: 2024-regler siger Heroisk inspiration, 2014-regler siger Inspiration.',
-        'Figurer uden nogen af arkene lades i fred, så NPC-brikker ændres ikke.',
+        'Figurer, der bruger et andet ark, lades i fred, så NPC-tokens bliver ikke ændret.',
       ],
     },
     players: {
       heading: 'Spillere',
       points: [
-        'Spillere kan bruge inspiration for figurer, de styrer: klik på Brug i chatten eller på brikhandlingen Inspiration.',
+        'Spillere kan bruge inspiration for figurer, de styrer: klik på Brug i chatten eller på tokenhandlingen Inspiration.',
         'GM får en besked om, hvem der brugte den, med en Fortryd-knap.',
         'Skriver en spiller !inspiration, ser vedkommende sine figurer, og om de har inspiration.',
         'Slå Spillere kan bruge fra for at holde brugen i GM’s hænder.',
@@ -301,8 +312,8 @@ const TRANSLATION = {
     passOn: {
       heading: 'Giv den videre (2024-regler)',
       points: [
-        'En figur kan ikke have Heroisk inspiration to gange. Når en, der har den, ville få den igen, bliver dens spillere bedt om at give den til et andet gruppemedlem, der ikke har den.',
-        'Valget tilbyder alle gruppemedlemmer uden Heroisk inspiration, samt Lad den gå. Det udløber efter en time.',
+        'En figur kan ikke have Heroisk inspiration to gange. Når en figur, der allerede har den, ville få den igen, bliver figurens spillere bedt om at give den til et andet gruppemedlem, der ikke har den.',
+        'Spillerne kan vælge mellem alle gruppemedlemmer uden Heroisk inspiration eller Lad den gå. Valget udløber efter en time.',
         'Efter 2014-reglerne får GM bare besked om, at figuren allerede har Inspiration.',
         'Slå Giv videre fra for altid at få den besked i stedet.',
       ],
@@ -310,7 +321,7 @@ const TRANSLATION = {
     party: {
       heading: 'Gruppen',
       points: [
-        'Gruppen er alle figurer, som en spiller styrer. Vælg brikker og klik på Føj til gruppe eller Fjern fra gruppe for at ændre den.',
+        'Gruppen er alle figurer, som en spiller styrer. Vælg tokens og klik på Føj til gruppe eller Fjern fra gruppe for at ændre den.',
         'GM’s oversigt har Giv-, Fjern- og Brug-knapper for hvert medlem.',
         'Slå Spillere ser gruppen til for også at lade spillerne se oversigten. De får kun Brug-knapper for deres egne figurer.',
       ],
@@ -320,29 +331,29 @@ const TRANSLATION = {
       points: [
         'En pointpulje er et tal, der bygges op og bruges nogle få ad gangen: en pulje af inspirationspoint, heltepoint, held, bennies og lignende. Den virker med ethvert figurark.',
         'Sæt Sporing til Pointpulje, så virker Giv, Fjern og Brug på standardpuljen og spørger, hvor mange point.',
-        'Boost bruger point på at hæve et slag: skriv den ønskede bonus, og puljens Point pr. +1 afgør prisen. Ved 2 point pr. +1 koster en bonus på 4 i alt 8 point. Mod’en meddeler forbruget; læg selv bonussen til slaget.',
+        'Boost bruger point på at hæve et slag: skriv den ønskede bonus, og puljens Point pr. +1 afgør prisen. Ved 2 point pr. +1 koster en bonus på 4 i alt 8 point. Mod’et meddeler forbruget; læg selv bonussen til slaget.',
         'Et forbrug afvises, når figuren ikke har point nok. GM får besked om, hvem der brugte hvad, med en Fortryd-knap.',
         'Gemmes i "Arkets ressourcefelt" bruger det ressourcefelt på arket, der har puljens navn, fx et Other Resource-felt ved navn Inspiration på 2014 D&D-arket. Når arket ikke har et felt med det navn, eller med "Attribut", gemmes pointene i en almindelig attribut, fx inspiration_pool. D&D 2024-arket bruger altid attributten.',
-        'Gruppekortet og en spillers eget kort fortæller, hvor hver figurs point gemmes: navnet på feltet på arket eller attributtet. Et attribut vises ikke på figurarket.',
+        'Gruppekortet og en spillers eget kort fortæller, hvor hver figurs point gemmes: navnet på feltet på arket eller attributten. En attribut vises ikke på figurarket.',
         'Det er fint at ændre tallet på arket i hånden: markøren følger med.',
         'Klik på Puljer for at omdøbe standardpuljen, sætte dens pris og maksimum eller tilføje flere puljer. Andre puljer bruges fra deres Gruppe-knap eller ved at føje --pool og puljens navn til en kommando.',
-        "Bardic Inspiration fungerer som sin egen pulje: klik på Tilføj pulje og kald den Bardic Inspiration, sæt dens Maksimum til 1 og vælg dens Markør. GM'en giver 1 fra den puljes Gruppe-kort, når barden deler en terning ud, og indehaveren klikker på Brug, når den bruges. Mod'et markerer, hvem der har en terning; spilleren slår den selv.",
+        "Bardic Inspiration fungerer som sin egen pulje: klik på Tilføj pulje og kald den Bardic Inspiration, sæt dens Maksimum til 1 og vælg dens Markør. GM giver 1 fra den puljes Gruppe-kort, når barden deler en terning ud, og indehaveren klikker på Brug, når den bruges. Mod'et markerer, hvem der har en terning; spilleren slår den selv.",
       ],
     },
     markers: {
-      heading: 'Brikmarkører',
+      heading: 'Tokenmarkører',
       points: [
         'Vælg markøren med indstillingen Markør. Roll20’s farvede prikker, standardmarkørerne og dine egne markørsæt vises.',
-        'At sætte markøren på en brik i hånden eller med TokenMod giver figuren inspiration. At fjerne den bruger den.',
-        'Når markøren ændres, flyttes den straks på alle brikker.',
+        'Sætter du markøren på et token i hånden eller med TokenMod, får figuren inspiration. Fjerner du den, tæller det som brugt.',
+        'Vælger du en anden markør, skiftes den straks på alle tokens.',
         'D&D 2024-arkets egne tilstandsmarkører tilbydes ikke, fordi arket selv sætter dem.',
-        'Indstillingen Markør gælder arkets inspirationsfelt. Hver pointpulje har sin egen Markør på Puljer-kortet og starter med Ingen. Vælg Ingen for en af dem for ikke at sætte nogen markør på brikker: gruppekortet viser stadig, hvem der har inspiration, eller hvor mange point.',
+        'Indstillingen Markør gælder arkets inspirationsfelt. Hver pointpulje har sin egen Markør på Puljer-kortet og starter med Ingen. Vælg Ingen for en af dem for ikke at sætte nogen markør på tokens: gruppekortet viser stadig, hvem der har inspiration, eller hvor mange point.',
       ],
     },
     commands: {
       heading: 'Kommandoer',
       intro:
-        'Alle kommandoer starter med !inspiration. Kommandoer virker på de valgte brikker, medmindre --ids angives.',
+        'Alle kommandoer starter med !inspiration. Kommandoer virker på de valgte tokens, medmindre --ids angives.',
       mods: 'Andre Mods kan også sende disse kommandoer, fx fra ScriptCards. Andre Mods kan også kalde InspirationTracker.give, spend, remove og isInspired.',
       colCommand: 'Kommando',
       colDesc: 'Hvad den gør',
@@ -359,14 +370,14 @@ const TRANSLATION = {
       points: [
         'Markør, specialeffekt og effekttype fra version 0.1 bevares.',
         'Hvis du valgte din egen kommando i 0.1, virker den stadig sammen med !inspiration.',
-        '!inspiration med valgte brikker giver eller fjerner stadig inspiration.',
+        '!inspiration med valgte tokens giver eller fjerner stadig inspiration.',
       ],
     },
     troubleshooting: {
       heading: 'Fejlfinding',
       points: [
-        'Vises markøren ikke på en brik? Klik på Synkroniser for at læse alle ark igen.',
-        'En brik, der ikke repræsenterer en figur, kan ikke have inspiration. Tilknyt den til en figur først.',
+        'Vises markøren ikke på et token? Klik på Synkroniser for at læse alle ark igen.',
+        'Et token, der ikke repræsenterer en figur, kan ikke have inspiration. Tilknyt det til en figur først.',
         'Sker der ingenting, når en spiller klikker på Brug? Tjek, at figuren er tildelt den spiller.',
         'Fejl skrives til API-konsollen på siden Mod Scripts.',
       ],
@@ -377,6 +388,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Sprog',
       colNative: 'Eget navn',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak til',
@@ -384,16 +396,16 @@ const TRANSLATION = {
       maintainer: 'Version 1 vedligeholdes af',
       support: 'Rapportér fejl og idéer på Roll20’s Mod-forum eller på GitHub.',
     },
-    footer: 'Knapper til alle handlinger findes i dokumentet "{deck}".',
+    footer: 'Knapper til alle handlinger findes i handoutet "{deck}".',
   },
   deck: {
-    subtitle: 'Command Deck',
-    selectedDesc: 'Vælg en eller flere brikker, og klik derefter.',
+    subtitle: 'Kommandopanel',
+    selectedDesc: 'Vælg et eller flere tokens, og klik derefter.',
     partyDesc: 'Se, hvem der har inspiration, og vælg, hvem der er i gruppen.',
     poolsTitle: 'Pointpulje',
-    poolsDesc: 'Med Sporing sat til Pointpulje: vælg brikker, klik, og skriv tallet.',
+    poolsDesc: 'Med Sporing sat til Pointpulje: vælg tokens, klik, og skriv tallet.',
     toolsDesc: 'Menu, indstillinger, spillermakroen og hjælp.',
-    footer: 'Den fulde vejledning findes i dokumentet "{help}".',
+    footer: 'Den fulde vejledning findes i handoutet "{help}".',
   },
 };
 

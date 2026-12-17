@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** está pronto. Abra o menu para dar ou gastar inspiração, ou a vista do grupo para ver quem a tem.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+  },
   terms: {
     heroic: 'Inspiração Heroica',
     classic: 'Inspiração',
   },
   titles: {
-    ready: 'O InspirationTracker está pronto.',
     settings: 'Definições do InspirationTracker',
     help: 'Comandos do InspirationTracker',
     party: 'Inspiração do Grupo',
@@ -16,7 +22,7 @@ const TRANSLATION = {
   messages: {
     gained: '{name} tem {term}!',
     spent: '{name} usa {term}.',
-    spentBy: '{player} gastou {term} por {name}.',
+    spentBy: '{player} gastou a {term} de {name}.',
     spentSheet: '{name} já não tem {term} (alterado na ficha ou no token).',
     restored: '{name} recuperou {term}.',
     removed: '{term} retirada a {name}.',
@@ -39,8 +45,7 @@ const TRANSLATION = {
       'Para dar aos jogadores um botão Gastar, execute {command}. Isto adiciona uma ação de token para todos.',
     macro:
       'A macro "{name}" está pronta: os jogadores veem-na como ação de token ao selecionarem um token que controlam.',
-    journal: 'Folhetos de Ajuda e do Painel de Comandos recriados.',
-    readyHint: 'Escreva {command} para abrir o menu, ou abra o folheto do Painel de Comandos.',
+    journal: 'Folhetos de Ajuda e do Painel de comandos recriados.',
   },
   pool: {
     gained: '{name} ganha {amount} de {term} ({before} → {after}).',
@@ -111,6 +116,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Escreva !inspiration help para ver a lista de comandos.',
   },
   menu: {
+    startup: 'Arranque',
     selected: 'Tokens selecionados',
     party: 'Grupo',
     tools: 'Ferramentas',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count} de {total} têm {term}.',
   },
   buttons: {
+    hideReady: 'Ocultar ao carregar',
     menu: 'Menu',
     give: 'Dar',
     remove: 'Retirar',
@@ -210,6 +217,10 @@ const TRANSLATION = {
       label: 'Passar (2024)',
       desc: 'Segundo as regras de 2024, uma personagem que ganharia Inspiração Heroica quando já a tem pode dá-la a outro membro do grupo.',
     },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+    },
   },
   status: {
     version: 'Versão',
@@ -249,7 +260,7 @@ const TRANSLATION = {
     set: 'Mostra as definições, ou altera uma.',
     reset: 'Repõe todas as definições nos valores predefinidos, exceto o idioma.',
     status: 'Mostra a versão, as fichas encontradas e as principais definições.',
-    journal: 'Recria os folhetos de Ajuda e do Painel de Comandos.',
+    journal: 'Recria os folhetos de Ajuda e do Painel de comandos.',
     help: 'Mostra esta lista.',
   },
   helpPlayer: {
@@ -264,12 +275,12 @@ const TRANSLATION = {
     subtitle: 'Inspiração, Inspiração Heroica e reservas de pontos para qualquer jogo',
     overview: {
       heading: 'Visão Geral',
-      body: 'O InspirationTracker mantém a inspiração de D&D em sintonia entre a ficha da personagem, o token e o chat. Dê-a pelo menu, pela ficha ou pelo marcador do token, e todos os tokens dessa personagem mostram o marcador. Os jogadores podem gastá-la com um clique, e o Mestre é avisado, com um botão Anular. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
+      body: 'O InspirationTracker mantém a inspiração de D&D em sintonia entre a ficha da personagem, o token e o chat. Pode dá-la pelo menu, pela ficha ou pelo marcador do token, e todos os tokens dessa personagem passam a mostrar o marcador. Os jogadores gastam-na com um só clique, e o Mestre recebe um aviso com um botão Anular. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
     },
     quickStart: {
       heading: 'Início Rápido',
       steps: [
-        'Abra o folheto do Painel de Comandos, ou escreva !inspiration para abrir o menu.',
+        'Abra o folheto do Painel de comandos, ou escreva !inspiration para abrir o menu.',
         'Selecione um token e clique em Dar. A personagem ganha inspiração e os seus tokens mostram o marcador.',
         'Clique uma vez em Macro de Jogador, para que os jogadores tenham uma ação de token Inspiration para a gastar.',
         'Clique em Grupo para ver quem tem inspiração.',
@@ -292,7 +303,7 @@ const TRANSLATION = {
     players: {
       heading: 'Jogadores',
       points: [
-        'Os jogadores podem gastar a inspiração das personagens que controlam: cliquem em Gastar no chat, ou na ação de token Inspiration.',
+        'Os jogadores podem gastar a inspiração das personagens que controlam: basta clicarem em Gastar no chat, ou na ação de token Inspiration.',
         'O Mestre recebe uma mensagem a dizer quem a gastou, com um botão Anular.',
         'Escrever !inspiration mostra ao jogador as suas personagens e se têm inspiração.',
         'Desligue Jogadores Podem Gastar para deixar o gasto nas mãos do Mestre.',
@@ -310,7 +321,7 @@ const TRANSLATION = {
     party: {
       heading: 'O Grupo',
       points: [
-        'O grupo é composto por todas as personagens que um jogador controla. Selecione tokens e clique em Adicionar ao Grupo ou Retirar do Grupo para o alterar.',
+        'O grupo é composto por todas as personagens controladas pelos jogadores. Selecione tokens e clique em Adicionar ao Grupo ou Retirar do Grupo para o alterar.',
         'A vista geral do Mestre tem botões Dar, Retirar e Gastar para cada membro.',
         'Ligue Jogadores Veem o Grupo para que os jogadores também vejam a vista geral. Só recebem botões Gastar para as suas próprias personagens.',
       ],
@@ -320,13 +331,13 @@ const TRANSLATION = {
       points: [
         'Uma reserva de pontos é um número que se vai acumulando e se gasta aos poucos: uma reserva de pontos de inspiração, pontos de herói, sorte, bennies e afins. Funciona com qualquer ficha de personagem.',
         'Defina Controlo como Reserva de pontos, e Dar, Retirar e Gastar passam a atuar sobre a reserva predefinida, perguntando quantos pontos.',
-        'Impulsionar gasta pontos para aumentar um lançamento: escreva o bónus pretendido, e o valor de Pontos por +1 da reserva determina o custo. A 2 pontos por +1, um bónus de 4 custa 8 pontos. O Mod anuncia o gasto; some o bónus ao lançamento por si.',
+        'Impulsionar gasta pontos para aumentar um lançamento: escreva o bónus pretendido, e o valor de Pontos por +1 da reserva determina o custo. A 2 pontos por +1, um bónus de 4 custa 8 pontos. O Mod anuncia o gasto; o bónus tem de ser somado ao lançamento por si.',
         'Um gasto é recusado quando a personagem não tem pontos suficientes. O Mestre é avisado de quem gastou o quê, com um botão Anular.',
-        'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiration na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos são guardados num atributo simples, como inspiration_pool. A ficha D&D 2024 usa sempre o atributo.',
+        'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiração na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos são guardados num atributo simples, como inspiration_pool. A ficha D&D 2024 usa sempre o atributo.',
         'O cartão do grupo e o cartão do próprio jogador dizem onde ficam guardados os pontos de cada personagem: o nome do campo da ficha, ou o atributo. Um atributo não é mostrado na ficha da personagem.',
         'Não há problema em alterar à mão o número na ficha: o marcador acompanha.',
         'Clique em Reservas para mudar o nome da reserva predefinida, definir o seu custo e o seu máximo, ou acrescentar mais reservas. As outras reservas usam-se a partir do respetivo botão Grupo, ou acrescentando --pool e o nome da reserva a um comando.',
-        'Bardic Inspiration funciona como uma reserva própria: clique em Adicionar Reserva e dê-lhe o nome Bardic Inspiration, defina o Máximo como 1 e escolha o Marcador. O GM dá 1 a partir do cartão Grupo dessa reserva quando o bardo distribui um dado, e quem o tem clica em Gastar quando o usa. O Mod marca quem tem um dado; o jogador lança-o por si.',
+        'A Inspiração de Bardo pode ser gerida como uma reserva própria: clique em Adicionar Reserva, dê-lhe o nome Inspiração de Bardo, defina o Máximo como 1 e escolha o Marcador. Quando o bardo concede um dado, o Mestre dá 1 a partir do cartão do grupo dessa reserva, e quem tem o dado clica em Gastar ao usá-lo. O Mod apenas indica quem tem um dado; quem o lança é o jogador.',
       ],
     },
     markers: {
@@ -335,7 +346,7 @@ const TRANSLATION = {
         'Escolha o marcador na definição Marcador. Os pontos coloridos do Roll20, os marcadores predefinidos e os seus conjuntos personalizados aparecem na lista.',
         'Adicionar o marcador a um token à mão, ou com o TokenMod, dá inspiração à personagem. Retirá-lo conta como gastar.',
         'Mudar o marcador move-o de imediato em todos os tokens.',
-        'Os marcadores de condição próprios da ficha D&D 2024 não são oferecidos, porque a ficha define-os ela própria.',
+        'Os marcadores de condição próprios da ficha D&D 2024 não são oferecidos, porque a ficha os define ela própria.',
         'A definição Marcador é para o campo de inspiração da ficha. Cada reserva de pontos tem o seu próprio Marcador, no cartão Reservas, e começa com Nenhum. Escolha Nenhum em qualquer um dos dois para não colocar marcador nos tokens: o cartão do grupo continua a mostrar quem tem inspiração, ou quantos pontos.',
       ],
     },
@@ -377,6 +388,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique num código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -387,7 +399,7 @@ const TRANSLATION = {
     footer: 'Os botões para todas as ações estão no folheto "{deck}".',
   },
   deck: {
-    subtitle: 'Painel de Comandos',
+    subtitle: 'Painel de comandos',
     selectedDesc: 'Selecione um ou mais tokens e depois clique.',
     partyDesc: 'Veja quem tem inspiração e escolha quem faz parte do grupo.',
     poolsTitle: 'Reserva de pontos',

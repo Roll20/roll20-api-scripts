@@ -7,7 +7,7 @@ npm run build -- --no-bump
 npm test
 ```
 
-These cover both sheets (including a 2024 sheet set to 2014 rules and a 2014 sheet with no attribute yet), giving, removing, toggling, spending, undo, the 2024 pass-on rule, changes made on the sheet or a token marker, the party overview for the GM and for players, permissions, custom markers, settings, the 0.1.x upgrade, One-Click useroptions, the player macro, the API for other Mods, and every locale's handouts, against a stubbed Roll20 API. They cannot check the real 2024 sheet, chat buttons or roll queries, so run the checklist below in a real game before release.
+These cover both sheets (including a 2024 sheet set to 2014 rules and a 2014 sheet with no attribute yet), giving, removing, toggling, spending, undo, the 2024 pass-on rule, changes made on the sheet or a token marker, the party overview for the GM and for players, permissions, custom markers, settings, the 0.1.x upgrade, One-Click useroptions, the player macro, the API for other Mods, points pools (including names in any script), right-to-left Hebrew cards, sheets that refuse a change, the developer scripts, and every locale's handouts and wording (missing keys, placeholders, text left in English and the shared glossary words), against a stubbed Roll20 API. `npm run coverage` runs them with line coverage for SonarQube. They cannot check the real 2024 sheet, chat buttons or roll queries, so run the checklist below in a real game before release.
 
 The Playwright spec `playwright-tests/tests/inspirationtracker/inspirationtracker.spec.ts` runs the main live checks.
 
@@ -21,8 +21,11 @@ Use **Mod Test Lab - InspirationTracker** (a copy of Mod Test Lab): Jumpgate, D&
 
 ## Setup
 
-- [ ] Install `InspirationTracker.js` and save. The API console shows `-=> InspirationTracker v1.0.0 … <=-`.
-- [ ] The GM receives the "InspirationTracker is ready." whisper with the number of sheets read.
+- [ ] Install `InspirationTracker.js` and save. The API console shows `-=> InspirationTracker v1.1.0 … <=-`.
+- [ ] On a first install the GM receives the welcome card (Menu, Party, Help, Settings) with the number of sheets read; restarting the sandbox sends nothing more.
+- [ ] Turn on **Show the ready message at load**: each restart whispers the ready card; **Hide at load** turns it off. Unticking the One-Click checkbox turns it off too.
+- [ ] In the Help handout, click a language code: the handouts rebuild in that language and its button is highlighted.
+- [ ] Every card and handout reads correctly with Roll20's Light Mode on and off (Settings > Accessibility).
 - [ ] The Journal has **InspirationTracker - Help** and **InspirationTracker - Command Deck**, neither visible to players.
 - [ ] Every button in the Command Deck works.
 
@@ -57,7 +60,7 @@ The Node tests in `tests/pools.test.mjs` cover pools on both kinds of sheet. By 
 3. `!inspiration spend 60`: refused, the box is unchanged.
 4. Type 0 into the box on the sheet: the marker goes. Type 5: it comes back.
 5. On a D&D 2024 character, `!inspiration give 3`: an `inspiration_pool` attribute holds 3 and the Heroic Inspiration box is untouched.
-6. `!inspiration pool add Luck`, `!inspiration give 2 --pool luck`: a `luck_pool` attribute holds 2. `!inspiration party --pool luck` lists it.
+6. `!inspiration pool add Luck`, `!inspiration give 2 --pool luck`: a `luck_pool` attribute holds 2. `!inspiration party --pool luck` lists it. `!inspiration pool add השראה` adds a pool with a Hebrew name, kept in `השראה_pool`.
 7. `!inspiration party` with both characters in the party: under the 2014 character's name the card says "Sheet box: Inspiration", under the 2024 character's "Attribute: inspiration_pool", and a note at the foot says an attribute is not shown on the character sheet.
 8. `!inspiration set tracking flag`: Give and Spend work on the sheet's inspiration box again.
 
@@ -71,11 +74,11 @@ Look at each card in a chat panel of ordinary width: `!inspiration`, `!inspirati
 - [ ] Choose **None** from the **Marker** drop-down: the marker comes off every token, giving inspiration puts none on, and the Party card still shows who has it. Choose a marker again: it goes back on everyone who has inspiration.
 - [ ] With Tracking on Points pool, change the **Marker** setting: the tokens do not change, because the pool has its own marker. On the **Pools** card set the pool's **Marker** to **None**: it comes off every token.
 - [ ] Change **Announce** to GM and owners, and Nobody.
-- [ ] Change **Language**: handouts and menus change; check a right-to-left language (Hebrew).
+- [ ] Change **Language**: handouts and menus change, and no button breaks in the middle of a word. In Hebrew, cards and handouts read from right to left. Put the language back to English afterwards.
 
 ## Upgrade from 0.1.4
 
-- [ ] Install 0.1.4 (`0.1.4/InspirationTracker.js`), choose a marker, effect and command name, then replace it with 1.0.0: the settings are kept and the old command still works.
+- [ ] Install 0.1.4 (`0.1.4/InspirationTracker.js`), choose a marker, effect and command name, then replace it with this version: the settings are kept and the old command still works.
 
 ## Other Mods
 

@@ -5,11 +5,12 @@ import {
   broadcast,
   buildButton,
   buildButtonGrid,
+  buildInlineButton,
   buildSecondaryButton,
-  whisper,
   whisperEach,
+  whisperLine,
 } from './chat.js';
-import { API_PLAYER_ID, COMMAND, ICON_URL, RULES_2024, SCRIPT_NAME } from './constants.js';
+import { API_PLAYER_ID, COMMAND, RULES_2024, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { canControl, ownerIds, partyMembers, tokensFor } from './party.js';
 import { readInspiration, readPool, rulesFor, writeInspiration, writePool } from './sheet.js';
@@ -21,7 +22,9 @@ import {
   getPools,
   pushUndo,
   restoreOffer,
+  restoreUndo,
   setKnown,
+  forgetKnown,
   setPoints,
   takeOffer,
   takeUndo,
@@ -192,13 +195,9 @@ function playFx(charId) {
  * @returns {string} HTML.
  */
 function announcementBody(text, buttons = '') {
-  return [
-    '<div style="overflow:hidden;min-height:38px">',
-    `<img src="${ICON_URL}" alt="" style="float:right;width:36px;height:36px;margin-left:6px">`,
-    `<div>${text}</div>`,
-    '</div>',
-    buttons ? `<div style="margin-top:4px">${buttons}</div>` : '',
-  ].join('');
+  return [`<div>${text}</div>`, buttons ? `<div style="margin-top:4px">${buttons}</div>` : ''].join(
+    ''
+  );
 }
 
 /**
@@ -251,7 +250,9 @@ async function store(charId, inspired) {
   const before = getKnown(charId);
   setKnown(charId, inspired);
   const result = await writeInspiration(charId, inspired);
-  if (!result.ok) {
+  if (!result.ok && before === undefined) {
+    forgetKnown(charId);
+  } else if (!result.ok) {
     setKnown(charId, before);
   }
   return result;
@@ -297,11 +298,22 @@ function announceSpend(character, playerId) {
   const line = who
     ? t('messages.spentBy', lang, { name, term, player: who })
     : t('messages.spentSheet', lang, { name, term });
-  whisper(
-    null,
-    SCRIPT_NAME,
-    `<div>${escapeHtml(line)}</div>${buildButtonGrid([buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)], 1)}`
+  whisperUndo(line, undoId, lang);
+}
+
+/**
+ * Whispers the GM a line about a spend, with an Undo button.
+ *
+ * @param {string} line Message text (not yet escaped).
+ * @param {string} undoId Undo entry ID.
+ * @param {string} lang Locale code.
+ * @returns {void}
+ */
+function whisperUndo(line, undoId, lang) {
+  const undo = buildInlineButton(
+    buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)
   );
+  whisperLine(null, `${escapeHtml(line)} ${undo}`);
 }
 
 /**
@@ -401,7 +413,14 @@ export async function undoSpend(undoId) {
   }
   if (entry.poolId) {
     const pool = getPools().find((p) => p.id === entry.poolId);
-    return pool ? undoPoolSpend(character, pool, entry.amount) : { status: 'unknown' };
+    if (!pool) {
+      return { status: 'unknown' };
+    }
+    const undone = await undoPoolSpend(character, pool, entry.amount);
+    if (undone.status === 'busy') {
+      restoreUndo(entry);
+    }
+    return undone;
   }
   const result = await exclusive(character.id, async () => {
     const { inspired } = await readInspiration(character.id);
@@ -415,6 +434,9 @@ export async function undoSpend(undoId) {
     syncTokens(character.id, true);
     return { status: 'restored' };
   });
+  if (result.status === 'failed' || result.status === 'busy') {
+    restoreUndo(entry);
+  }
   if (result.status === 'restored') {
     const lang = getConfig().language;
     const term = termFor(character.id, lang);
@@ -573,11 +595,7 @@ export function poolSpend(character, pool, amount, actorId, bonus = 0) {
     const undoId = pushUndo(character.id, playerId, Date.now(), { poolId: pool.id, amount });
     const who = playerId && getObj('player', playerId)?.get('displayname');
     const line = t('pool.spentBy', lang, { ...vars, player: who || SCRIPT_NAME });
-    whisper(
-      null,
-      SCRIPT_NAME,
-      `<div>${escapeHtml(line)}</div>${buildButtonGrid([buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)], 1)}`
-    );
+    whisperUndo(line, undoId, lang);
     return { status: 'spent', ...vars };
   });
 }
@@ -660,11 +678,7 @@ function offerPassOn(character, actorId) {
   const recipients = owners.length > 0 ? owners : getGmPlayerIds();
   whisperEach(recipients, term, body);
   if (owners.length > 0 && isGmOrMod(actorId, API_PLAYER_ID)) {
-    whisper(
-      null,
-      SCRIPT_NAME,
-      escapeHtml(t('messages.passAsked', lang, { name: nameOf(character), term }))
-    );
+    whisperLine(null, escapeHtml(t('messages.passAsked', lang, { name: nameOf(character), term })));
   }
 }
 
@@ -706,7 +720,8 @@ export async function passOn(offerId, targetId, actorId) {
     const written = await store(target.id, true);
     return written.ok ? { status: 'passed' } : { status: 'failed', error: written.error };
   });
-  if (result.status === 'already' || result.status === 'busy') {
+  // Anything but a success leaves the offer open, so it can be tried again.
+  if (result.status !== 'passed') {
     putBack();
   }
   if (result.status === 'passed') {
@@ -716,7 +731,10 @@ export async function passOn(offerId, targetId, actorId) {
     const term = termFor(target.id, lang);
     const text = t('messages.passed', lang, { from: nameOf(from), to: nameOf(target), term });
     const button = getConfig().playerSpend
-      ? buildButton(t('buttons.spend', lang), `${COMMAND} spend --ids ${target.id}`)
+      ? buildButtonGrid(
+          [buildButton(t('buttons.spend', lang), `${COMMAND} spend --ids ${target.id}`)],
+          1
+        )
       : '';
     announce(target, term, announcementBody(escapeHtml(text), button));
   }
@@ -794,33 +812,52 @@ export async function handleMarkerChange(token, shown) {
  * @returns {Promise<{checked: number, inspired: number}>} Counts.
  */
 export async function syncAll() {
-  let checked = 0;
-  let inspired = 0;
+  const counts = { checked: 0, inspired: 0 };
   const tracked = activePool();
   for (const character of findObjs({ _type: 'character' })) {
-    for (const pool of getPools()) {
-      const read = syncPool(character.id, pool);
-      if (pool === tracked && read.exists) {
-        checked += 1;
-        inspired += read.value > 0 ? 1 : 0;
-      }
-    }
-    const value = await readInspiration(character.id);
-    if (tracked) {
-      if (value.kind !== 'none') {
-        setKnown(character.id, value.inspired);
-      }
-      continue;
-    }
-    if (value.kind === 'none') {
-      continue;
-    }
-    checked += 1;
-    if (value.inspired) {
-      inspired += 1;
-    }
-    setKnown(character.id, value.inspired);
-    syncTokens(character.id, value.inspired);
+    syncCharacterPools(character.id, tracked, counts);
+    await syncCharacterFlag(character.id, tracked, counts);
   }
-  return { checked, inspired };
+  return counts;
+}
+
+/**
+ * Reads a character's points pools, counting the tracked one.
+ *
+ * @param {string} charId Character ID.
+ * @param {object|null} tracked The pool being tracked, or null for the sheet box.
+ * @param {{checked: number, inspired: number}} counts Counts to add to.
+ * @returns {void}
+ */
+function syncCharacterPools(charId, tracked, counts) {
+  for (const pool of getPools()) {
+    const read = syncPool(charId, pool);
+    if (pool === tracked && read.exists) {
+      counts.checked += 1;
+      counts.inspired += read.value > 0 ? 1 : 0;
+    }
+  }
+}
+
+/**
+ * Reads a character's inspiration box, records it and, when the box is
+ * tracked, counts it and puts the markers right.
+ *
+ * @param {string} charId Character ID.
+ * @param {object|null} tracked The pool being tracked, or null for the sheet box.
+ * @param {{checked: number, inspired: number}} counts Counts to add to.
+ * @returns {Promise<void>}
+ */
+async function syncCharacterFlag(charId, tracked, counts) {
+  const value = await readInspiration(charId);
+  if (value.kind === 'none') {
+    return;
+  }
+  setKnown(charId, value.inspired);
+  if (tracked) {
+    return;
+  }
+  counts.checked += 1;
+  counts.inspired += value.inspired ? 1 : 0;
+  syncTokens(charId, value.inspired);
 }

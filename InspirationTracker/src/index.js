@@ -14,7 +14,6 @@ import {
   syncTokens,
   trackedMarker,
 } from './actions.js';
-import { whisper } from './chat.js';
 import { handleInput } from './commands.js';
 import { showMainMenu } from './menu.js';
 import {
@@ -28,6 +27,7 @@ import {
 } from './constants.js';
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
+import { sendStartMessage } from './ready.js';
 import {
   inspirationFromStore,
   isPoolAttributeName,
@@ -42,10 +42,11 @@ import {
   getConfig,
   getKnown,
   getPools,
+  getState,
   initialiseState,
   takeNoticeOnce,
 } from './state.js';
-import { escapeHtml, hasMarker, isInspiredValue, isToken, toText } from './utils.js';
+import { hasMarker, isInspiredValue, isToken, toText } from './utils.js';
 
 let ready = false;
 
@@ -287,24 +288,19 @@ async function checkInstall() {
 
   const counts = await syncAll();
   const lang = getConfig().language;
-  const line = (text) => `<div style="margin-top:3px">${escapeHtml(text)}</div>`;
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-  lines.push(line(t('messages.synced', lang, counts)));
+  const welcomeLines = [];
   if (migrated) {
-    lines.push(line(t('messages.migrated', lang)));
+    welcomeLines.push(t('messages.migrated', lang));
     if (command) {
-      lines.push(
-        line(t('messages.legacyCommand', lang, { command: `!${command}`, main: COMMAND }))
+      welcomeLines.push(
+        t('messages.legacyCommand', lang, { command: `!${command}`, main: COMMAND })
       );
     }
   }
-  if (takeNoticeOnce('macroHint')) {
-    lines.push(line(t('messages.macroHint', lang, { command: `${COMMAND} macro` })));
+  if (!getState().notices.installed && takeNoticeOnce('macroHint')) {
+    welcomeLines.push(t('messages.macroHint', lang, { command: `${COMMAND} macro` }));
   }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { command: COMMAND }))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  sendStartMessage({ welcomeLines, notes: [t('messages.synced', lang, counts)] });
   if (migrated) {
     showMainMenu(null);
   }
