@@ -2,16 +2,16 @@
 
 ## Project Layout
 
-| Path                        | Purpose                                                           |
-| --------------------------- | ----------------------------------------------------------------- |
-| `src/`                      | ES module source. `src/index.js` is the Rollup entry point.       |
-| `src/locales/locale/*.js`   | Translations. `en-US.js` is the source; the others are generated. |
-| `tests/`                    | Node test runner suites (`*.test.mjs`) and the Roll20 API stub.   |
-| `scripts/`                  | Build, version bump and locale sync scripts.                      |
-| `DeathTracker.js`           | Generated bundle for the One-Click library. Do not edit.          |
-| `<version>/DeathTracker.js` | Generated snapshot for each released version.                     |
-| `0.1.4/` … `0.1.8/`         | Robin Kuiper's original releases. Never edit them.                |
-| `script.json`               | One-Click metadata and useroptions.                               |
+| Path                        | Purpose                                                                  |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `src/`                      | ES module source. `src/index.js` is the Rollup entry point.              |
+| `src/locales/locale/*.js`   | Translations. `en-US.js` is the source; the others are reviewed by hand. |
+| `tests/`                    | Node test runner suites (`*.test.mjs`) and the Roll20 API stub.          |
+| `scripts/`                  | Build, version bump, locale sync, locale check and coverage scripts.     |
+| `DeathTracker.js`           | Generated bundle for the One-Click library. Do not edit.                 |
+| `<version>/DeathTracker.js` | Generated snapshot for each released version.                            |
+| `0.1.4/` … `0.1.8/`         | Robin Kuiper's original releases. Never edit them.                       |
+| `script.json`               | One-Click metadata and useroptions.                                      |
 
 ## Building and Testing
 
@@ -19,10 +19,11 @@
 npm install
 npm run build -- --no-bump   # build without changing the version
 npm test
+npm run coverage             # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 npm run format
 ```
 
-`npm run build` with no arguments bumps the patch version first; pass `--no-bump` while working, or an explicit version (`npm run build -- 1.0.1`) to release. The build writes both `DeathTracker.js` and `<version>/DeathTracker.js`.
+`npm run build` with no arguments bumps the patch version first; pass `--no-bump` while working, or an explicit version (`npm run build -- 1.1.0`) to release. The build writes both `DeathTracker.js` and `<version>/DeathTracker.js`.
 
 ## Module Responsibilities
 
@@ -41,10 +42,12 @@ npm run format
 | `owners.js`      | Who handles death saves, colours and effects (`state.ModOwners`, shared with HealthColors 2.5+), and telling HealthColors. |
 | `commands.js`    | `!deathtracker` parsing and routing, settings changes, 0.1 `config`.                                                       |
 | `menu.js`        | Chat cards: menu, status, settings, markers, help; the command list.                                                       |
-| `journals.js`    | Help and Command Deck handouts and their icon.                                                                             |
+| `journals.js`    | Help and Command Deck handouts and their icon, the shared handout header and the language switch buttons.                  |
+| `ready.js`       | The welcome card (new install) and the optional ready card at sandbox start.                                               |
 | `state.js`       | Persistent state, setting validation, 0.1 migration, One-Click options, token records, PC/NPC choices.                     |
-| `chat.js`        | Chat cards, buttons, whispers and errors.                                                                                  |
-| `i18n.js`        | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                 |
+| `buttons.js`     | Buttons drawn in table cells: equal-width grids, aligned rows, wrapping, and shrinking a long word so it stays whole.      |
+| `chat.js`        | The house chat helpers shared with GMEyesOnly: cards with the icon, buttons, button grids, notes, whispers and errors.     |
+| `i18n.js`        | Translation lookup (`t`, `tRaw`), locale normalisation, text direction (right-to-left cards, commands left to right).      |
 | `constants.js`   | Build placeholders, command names, defaults, choices, markers, effects and colours.                                        |
 | `utils.js`       | Small helpers: escaping, number parsing, lists, colours.                                                                   |
 
@@ -55,10 +58,10 @@ npm run format
 ```js
 {
   schemaVersion: 1,
-  version: '1.0.0',
+  version: '1.1.0',
   settings: { /* DEFAULT_SETTINGS keys */ },
   tokens: {
-    [tokenId]: { status, hp, base: {s, f}, saves: {s, f}, markers: [tags DT added], tint, actions: {layer, turn} },
+    [tokenId]: { status, hp, base: {s, f}, saves: {s, f}, stableFailures, markers: [tags DT added], tint, actions: {layer, turn} },
   },
   roles: { [characterId or tokenId]: 'pc' | 'npc' },
   notices: { useroptions: {}, healthColors: false, migrated: false },
@@ -77,7 +80,7 @@ npm run format
 
 ## Locales
 
-Edit `src/locales/locale/en-US.js`, then run `npm run sync-locales` (only new and changed strings are sent to the translator). Use `--keys a.b,c.d` to re-translate particular strings and `--dry-run` to see what would change. After a sync, compare each locale with en-US for strings left in English, and remove any zero-width spaces.
+Edit `src/locales/locale/en-US.js`, then run `npm run sync-locales` (only new and changed strings are sent to the translator). Use `--keys a.b,c.d` to re-translate particular strings and `--dry-run` to see what would change. The translator only gives a first draft: read every changed string in every locale and correct it by hand, using each language's D&D terms and the shared glossary words for token, Command Deck, handout and GM (`mod-standardisation/shared-glossary.md`). Remove any zero-width spaces. `node scripts/check-locale.mjs` checks keys, placeholders and commands; `npm test` also fails on English left in a locale or a word the glossary does not use. Hebrew needs no vowel points.
 
 ## Releasing
 

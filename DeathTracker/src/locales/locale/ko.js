@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: '**DeathTracker {version}** 준비가 되었습니다.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   titles: {
     ready: 'DeathTracker가 준비되었습니다.',
     menu: 'DeathTracker',
@@ -33,7 +37,7 @@ export default {
       '토큰 액션 "{macro}"을(를) 만들었습니다. 플레이어는 죽음 내성 굴림을 굴린 뒤 자기 토큰을 선택하고 이것을 클릭합니다.',
     journalRebuilt: '"{help}" 및 "{deck}" 핸드아웃을 다시 만들었습니다.',
     resetDone: '설정을 기본값으로 되돌렸습니다.',
-    restartNotNeeded: '다시 시작할 필요가 없습니다. 지금부터 새 바를 사용합니다.',
+    restartNotNeeded: '다시 시작할 필요가 없습니다. 이제부터 새 바를 사용합니다.',
   },
   status: {
     healthy: '건강',
@@ -54,11 +58,11 @@ export default {
     actions: '사망 시 옮겨짐',
   },
   announce: {
-    dying: '{name}이(가) 쓰러져 죽어 가고 있습니다.',
+    dying: '{name}이(가) 쓰러져 빈사 상태입니다.',
     stable: '{name}이(가) 안정되었습니다.',
     dead: '{name}이(가) 사망했습니다.',
     up: '{name}이(가) 다시 일어섰습니다.',
-    savesHint: '시트에 체크한 죽음 내성 굴림은 할 때마다 집계됩니다.',
+    savesHint: '시트에 체크한 죽음 내성 굴림은 그때그때 집계됩니다.',
   },
   menu: {
     summary: '이 페이지',
@@ -70,10 +74,11 @@ export default {
     hcNote: 'HealthColors가 설치되어 있습니다.',
   },
   buttons: {
+    hideReady: '불러올 때 숨기기',
     menu: '메뉴',
     status: '상태',
     checkPage: '페이지 확인',
-    check: '선택 확인',
+    check: '선택 토큰 확인',
     settings: '설정',
     help: '도움말',
     stable: '안정화',
@@ -107,6 +112,7 @@ export default {
     general: '일반',
   },
   settings: {
+    showReadyMessage: '불러올 때 준비 메시지 표시',
     deathSavesBy: '죽음 내성 굴림과 0 HP 마커',
     coloursBy: '히트 포인트 색상',
     effectsBy: '피해와 치유 효과',
@@ -160,11 +166,12 @@ export default {
     set: '설정을 바꿉니다.',
     reset: '모든 설정을 기본값으로 되돌립니다.',
     config: '버전 0.1 명령어: 설정을 열거나 하나를 바꿉니다 (config bar|2).',
-    journal: '도움말과 Command Deck 핸드아웃을 다시 만듭니다.',
+    journal: '도움말과 명령 덱 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 보여 줍니다.',
     ids: '--ids id1,id2를 붙이면 선택 대신 ID로 토큰을 지정합니다.',
   },
   deck: {
+    title: '명령 덱',
     menuTitle: '메뉴',
     menuDesc: '메뉴, 상태, 설정, 도움말.',
     selectedTitle: '선택한 토큰',
@@ -247,6 +254,8 @@ export default {
       colKey: '설정',
       colDesc: '기능',
       rows: {
+        showReadyMessage:
+          'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
         deathSavesBy:
           '죽음 내성 굴림을 추적하고 빈사, 안정, 사망 마커를 붙일 Mod: DeathTracker, HealthColors 또는 off. HealthColors와 공유됩니다.',
         coloursBy:
@@ -302,7 +311,7 @@ export default {
       points: [
         '마커, 바, 색조, 효과 설정은 그대로 이어집니다.',
         '!dead는 계속 작동하며, !dead config와 !dead reset도 마찬가지입니다.',
-        'PC용 Unconscious 마커는 이제 빈사 마커입니다.',
+        'PC용 무의식 상태(Unconscious) 마커는 이제 빈사 마커입니다.',
         '바를 바꿔도 더 이상 다시 시작할 필요가 없습니다.',
       ],
     },
@@ -318,6 +327,7 @@ export default {
     languages: {
       heading: '언어',
       body: '!deathtracker set language <code>로 언어를 설정합니다.',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       colLanguage: '언어',
       colNative: '현지어 이름',
       colCode: '코드',

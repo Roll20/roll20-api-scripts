@@ -12,9 +12,10 @@ import {
   SCRIPT_VERSION,
   SETTING_CHOICES,
   STATE_KEY,
+  STATUS,
   STATUS_LIST,
 } from './constants.js';
-import { getLocale } from './i18n.js';
+import { getLocale, normalizeLocale } from './i18n.js';
 import { resolveMarker } from './markers.js';
 import { clamp, isRecord, parseBoolean, splitList, toNumber, toText } from './utils.js';
 
@@ -24,6 +25,7 @@ import { clamp, isRecord, parseBoolean, splitList, toNumber, toText } from './ut
  * @property {number|null} hp Hit points when last judged.
  * @property {{s: number, f: number}|null} base Sheet death-save counts when the token dropped to 0.
  * @property {{s: number, f: number}|null} saves Death saves counted since then.
+ * @property {number|null} stableFailures Failures among them when it became stable (null when it is not).
  * @property {string[]} markers Marker tags DeathTracker added (only these are ever removed).
  * @property {string|null} tint The token's own tint, kept while DeathTracker tints it.
  * @property {object|null} actions What was done when it died, so `restore` can undo it.
@@ -42,7 +44,7 @@ export function createDefaultState() {
     tokens: {},
     // GM choices of PC or NPC, by character ID (or token ID for tokens with no character).
     roles: {},
-    notices: { useroptions: {}, healthColors: false, migrated: false },
+    notices: { useroptions: {}, healthColors: false, migrated: false, installed: false },
   };
 }
 
@@ -66,6 +68,7 @@ export function cleanRecord(raw) {
     hp: toNumber(r.hp),
     base: counts(r.base),
     saves: counts(r.saves),
+    stableFailures: r.status === STATUS.STABLE ? toNumber(r.stableFailures) : null,
     markers: Array.isArray(r.markers) ? r.markers.map(toText).filter(Boolean) : [],
     tint: typeof r.tint === 'string' ? r.tint : null,
     actions: isRecord(r.actions) ? r.actions : null,
@@ -165,6 +168,10 @@ export function migrateState(raw, legacy) {
     roles: {},
     notices: { ...base.notices, ...(isRecord(raw.notices) ? raw.notices : {}) },
   };
+  // A game that already has 1.0 state is not a new install: no welcome card.
+  if (!isRecord(raw.notices) || raw.notices.installed !== false) {
+    clean.notices.installed = true;
+  }
   for (const [id, rec] of Object.entries(isRecord(raw.tokens) ? raw.tokens : {})) {
     clean.tokens[id] = cleanRecord(rec);
   }
@@ -173,18 +180,27 @@ export function migrateState(raw, legacy) {
       clean.roles[id] = role;
     }
   }
-  // Anything a hand edit broke goes back to its default.
-  for (const key of Object.keys(DEFAULT_SETTINGS)) {
-    if (!checkSetting(key, clean.settings[key]).ok) {
-      clean.settings[key] = DEFAULT_SETTINGS[key];
-    }
-  }
-  for (const key of Object.keys(clean.settings)) {
-    if (!(key in DEFAULT_SETTINGS)) {
-      delete clean.settings[key];
-    }
-  }
+  cleanSettings(clean.settings);
   return { state: clean, fresh: false, migrated: false };
+}
+
+/**
+ * Puts settings a hand edit broke back to their defaults and drops unknown ones.
+ *
+ * @param {object} settings Settings, changed in place.
+ * @returns {void}
+ */
+function cleanSettings(settings) {
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    if (!checkSetting(key, settings[key]).ok) {
+      settings[key] = DEFAULT_SETTINGS[key];
+    }
+  }
+  for (const key of Object.keys(settings)) {
+    if (!(key in DEFAULT_SETTINGS)) {
+      delete settings[key];
+    }
+  }
 }
 
 /**
@@ -240,41 +256,99 @@ export function checkSetting(key, value) {
   if (!(key in DEFAULT_SETTINGS)) {
     return { ok: false };
   }
+  const check = settingChecker(key);
+  return check ? check(value) : { ok: false };
+}
+
+const accept = (value) => ({ ok: true, value });
+const refuse = () => ({ ok: false });
+
+/**
+ * Checks the hit point bar: 1, 2 or 3 (also "bar2").
+ *
+ * @param {*} value Proposed value.
+ * @returns {{ok: boolean, value?: number}} Result.
+ */
+function checkBar(value) {
+  const n = toNumber(toText(value).replace(/^bar/i, ''));
+  return SETTING_CHOICES.hpBar.includes(n) ? accept(n) : refuse();
+}
+
+/**
+ * Checks the Bloodied percentage: 0 to 99 (a trailing % is allowed).
+ *
+ * @param {*} value Proposed value.
+ * @returns {{ok: boolean, value?: number}} Result.
+ */
+function checkPercent(value) {
+  const n = toNumber(toText(value).replace(/%$/, ''));
+  return n === null || n < 0 || n >= 100 ? refuse() : accept(Math.round(n));
+}
+
+/**
+ * Checks a marker's shape. Markers are checked against the game's list by the
+ * caller; an empty value means "no marker".
+ *
+ * @param {*} value Proposed value.
+ * @returns {{ok: boolean, value?: string}} Result.
+ */
+function checkMarker(value) {
+  const v = toText(value);
+  return /[,\s]/.test(v) ? refuse() : accept(v);
+}
+
+/**
+ * Checks a comma-separated list of sheet field names.
+ *
+ * @param {*} value Proposed value.
+ * @returns {{ok: boolean, value?: string}} Result.
+ */
+function checkFields(value) {
+  const list = splitList(value);
+  return list.length && list.every((f) => /^[\w-]+$/.test(f)) ? accept(list.join(',')) : refuse();
+}
+
+/**
+ * Picks the check for a setting.
+ *
+ * @param {string} key Setting name.
+ * @returns {((value: *) => {ok: boolean, value?: *})|null} The check, or null for none.
+ */
+function settingChecker(key) {
   if (key === 'language') {
-    return { ok: true, value: getLocale(value) };
+    return (value) => {
+      const locale = normalizeLocale(value);
+      return locale ? accept(locale) : refuse();
+    };
   }
   if (BOOLEAN_SETTINGS.includes(key)) {
-    const b = parseBoolean(value);
-    return b === null ? { ok: false } : { ok: true, value: b };
+    return (value) => {
+      const b = parseBoolean(value);
+      return b === null ? refuse() : accept(b);
+    };
   }
   if (key === 'hpBar') {
-    const n = toNumber(toText(value).replace(/^bar/i, ''));
-    return SETTING_CHOICES.hpBar.includes(n) ? { ok: true, value: n } : { ok: false };
+    return checkBar;
   }
   if (key === 'bloodiedPercent') {
-    const n = toNumber(toText(value).replace(/%$/, ''));
-    return n === null || n < 0 || n >= 100 ? { ok: false } : { ok: true, value: Math.round(n) };
+    return checkPercent;
   }
   if (key in SETTING_CHOICES) {
-    const v = toText(value).toLowerCase();
-    return SETTING_CHOICES[key].includes(v) ? { ok: true, value: v } : { ok: false };
+    return (value) => {
+      const v = toText(value).toLowerCase();
+      return SETTING_CHOICES[key].includes(v) ? accept(v) : refuse();
+    };
   }
   if (MARKER_SETTINGS.includes(key)) {
-    // Markers are checked against the game's list by the caller; here only
-    // the shape is checked. An empty value means "no marker".
-    const v = toText(value);
-    return /[,\s]/.test(v) ? { ok: false } : { ok: true, value: v };
+    return checkMarker;
   }
   if (key === 'hurtFxType' || key === 'healFxType') {
-    return isFxName(value) ? { ok: true, value: toText(value).toLowerCase() } : { ok: false };
+    return (value) => (isFxName(value) ? accept(toText(value).toLowerCase()) : refuse());
   }
   if (key === 'successFields' || key === 'failureFields') {
-    const list = splitList(value);
-    return list.length && list.every((f) => /^[\w-]+$/.test(f))
-      ? { ok: true, value: list.join(',') }
-      : { ok: false };
+    return checkFields;
   }
-  return { ok: false };
+  return null;
 }
 
 /**
@@ -331,8 +405,10 @@ export function applyGlobalConfig() {
     if (!(key in options)) {
       continue;
     }
-    // An unticked checkbox arrives as false; a ticked one as its value string.
-    const raw = options[key] === false && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
+    // An unticked checkbox arrives as false or an empty string; a ticked one
+    // as its value string.
+    const unticked = options[key] === false || options[key] === '';
+    const raw = unticked && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
     if (raw === applied[key]) {
       continue;
     }

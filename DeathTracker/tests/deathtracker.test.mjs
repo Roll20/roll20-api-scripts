@@ -12,6 +12,7 @@ import {
   tickSaves,
 } from './helpers.mjs';
 import { createSandbox } from './roll20-stub.mjs';
+import { button, buildButtonGrid, buildButtonRows, buttonLines } from '../src/buttons.js';
 
 test('loads, publishes the DeathTracker object and builds the handouts', () => {
   const api = start();
@@ -558,6 +559,31 @@ test('One-Click options apply once, then chat changes win', () => {
   assert.equal(api.dtState().settings.massiveDamage, true);
 });
 
+test('an unticked One-Click checkbox (empty string) turns the setting off', () => {
+  const api = start({ globalconfig: { deathtracker: { deathSaves: '', resetSheetSaves: false } } });
+  assert.equal(api.dtState().settings.deathSaves, false);
+  assert.equal(api.dtState().settings.resetSheetSaves, false);
+});
+
+test('markers come from libTokenMarkers, or the campaign when it fails', () => {
+  const lib = { getOrderedList: () => [{ tag: 'Skull::42', name: 'Skull' }, null] };
+  let api = start({ globals: { libTokenMarkers: lib } });
+  api.command('!deathtracker markers');
+  assert.match(api.lastChat(), /Skull.*Skull::42/);
+  const broken = {
+    getOrderedList: () => {
+      throw new Error('boom');
+    },
+  };
+  api = start({
+    globals: { libTokenMarkers: broken },
+    tokenMarkers: [{ tag: 'sheet-unconscious', name: 'Unconscious' }],
+  });
+  api.command('!deathtracker markers');
+  assert.match(api.lastChat(), /Unconscious.*sheet-unconscious/);
+  assert.match(api.lastChat(), /dead/);
+});
+
 test('clear removes markers and tint and forgets the token', () => {
   const api = start();
   const goblin = addNpc(api);
@@ -587,4 +613,175 @@ test('menus and cards render without errors', () => {
   }
   assert.match(api.ofType('handout')[0].get('notes'), /DeathTracker/);
   assert.equal(addCharacter(api, { store: storeValue() }).character.get('name'), 'Hero');
+});
+
+test('first install gets the welcome card once; later starts are quiet until the ready message is on', () => {
+  const api = createSandbox();
+  api.ready();
+  assert.match(api.allChat(), /<strong>DeathTracker [\d.]+<\/strong> is ready/);
+  assert.match(api.allChat(), /Show the ready message at load/);
+  assert.equal(api.dtState().notices.installed, true);
+
+  const again = createSandbox({ state: api.sandbox.state });
+  again.ready();
+  assert.equal(again.allChat(), '', 'no card on a normal restart');
+
+  again.command('!deathtracker set showReadyMessage on');
+  const third = createSandbox({ state: again.sandbox.state });
+  third.ready();
+  assert.match(third.allChat(), /is ready/);
+  assert.match(third.allChat(), /!deathtracker set showReadyMessage off/);
+  assert.match(
+    third.allChat(),
+    /http:\/\/journal\.roll20\.net\/handout\//,
+    'Help opens the handout'
+  );
+});
+
+test('a game upgraded from 1.0 gets no welcome card', () => {
+  const api = createSandbox({
+    state: { DeathTracker: { schemaVersion: 1, settings: {}, notices: { useroptions: {} } } },
+  });
+  api.ready();
+  assert.equal(api.allChat(), '');
+  assert.equal(api.dtState().settings.showReadyMessage, false);
+});
+
+test('the Help handout lists languages Code first, each code a switch button', () => {
+  const api = start();
+  const help = api.ofType('handout').find((h) => h.get('name') === 'DeathTracker - Help');
+  const notes = help.get('notes');
+  assert.match(notes, /Click a code to switch to that language/);
+  assert.match(notes, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
+  assert.match(notes, /href="!deathtracker set language fr"/);
+  assert.doesNotMatch(notes, /✦/, 'shared header');
+  api.command('!deathtracker set language fr');
+  assert.match(help.get('notes'), /href="!deathtracker set language en-US"/);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', () => {
+  const api = createSandbox({ globals: { HealthColors: sharingHealthColors() } });
+  api.ready();
+  const { token } = addPc(api);
+  const goblin = addNpc(api);
+  api.setHp(goblin, 0);
+  api.setHp(token, 0);
+  for (const cmd of [
+    '',
+    'status all',
+    'settings',
+    'markers',
+    'help',
+    'check',
+    'set hpBar 9',
+    'nosuch',
+    'set showReadyMessage on',
+  ]) {
+    api.command(`!deathtracker ${cmd}`.trim(), [token]);
+  }
+  const html = api.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const h of api.ofType('handout')) {
+    html.push(h.get('notes'));
+  }
+  assert.ok(html.length > 10);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
+  // Every link and button sets its own colour.
+  for (const text of html) {
+    for (const a of text.match(/<a\b[^>]*>/g) || []) {
+      assert.match(a, /style="([^"]*;)?color:/, a);
+    }
+  }
+});
+
+test('every button in chat and handouts is drawn by its cell, with a set height', () => {
+  const api = start();
+  addPc(api, { name: 'Ada', hp: 0 });
+  api.command('!deathtracker set showReadyMessage on');
+  for (const cmd of ['', 'settings', 'status all', 'check all', 'help']) {
+    api.command(`!deathtracker ${cmd}`.trim());
+  }
+  const html = api.chat.map((c) => c.text);
+  for (const h of api.ofType('handout')) {
+    html.push(h.get('notes'));
+  }
+  const all = html.join('\n');
+  assert.doesNotMatch(all, /\[object Object\]/);
+  assert.doesNotMatch(all, /<a [^>]*display:inline-block/);
+  const cellButtons =
+    all.match(/<td[^>]*style="[^"]*height:[\d.]+em[^"]*"><a href="![^"]*"/g) || [];
+  assert.ok(cellButtons.length > 40, `found ${cellButtons.length} cell buttons`);
+});
+
+test('the settings menu puts its buttons in one fixed-width column of one height', () => {
+  const api = start();
+  api.command('!deathtracker settings');
+  const card = api.lastChat();
+  const cells = [
+    ...card.matchAll(
+      /<td style="[^"]*width:120px"><table[^>]*><tr><td style="[^"]*height:([\d.]+em)"/g
+    ),
+  ];
+  assert.ok(cells.length >= 15, `found ${cells.length} button cells`);
+  assert.equal(new Set(cells.map((m) => m[1])).size, 1);
+  assert.doesNotMatch(card, /…|text-overflow/);
+  // The death save fields show a space after each comma, to wrap between them,
+  // while the button's query keeps the setting as it is.
+  assert.match(card, />deathsave_succ1, deathsave_succ2, deathsave_succ3</);
+  assert.match(card, /\|deathsave_fail1,deathsave_fail2,deathsave_fail3\}/);
+});
+
+test('buildButtonGrid gives equal columns, one height, and a leftover button the whole row', () => {
+  const grid = buildButtonGrid([
+    button('One', '!x', { primary: true }),
+    button('Two', '!y'),
+    button('A much longer label that wraps over lines', '!z'),
+  ]);
+  assert.equal((grid.match(/<\/table><\/td><\/tr>/g) || []).length, 2);
+  assert.equal((grid.match(/<table/g) || []).length, 4);
+  assert.match(grid, /<td colspan="2" style="/);
+  assert.equal((grid.match(/width:50\.00%/g) || []).length, 2);
+  assert.equal(new Set(grid.match(/height:[\d.]+em/g)).size, 1);
+  assert.equal(buildButtonGrid(['', null]), '');
+});
+
+test('buildButtonRows keeps every button at the same width and right edge, and wraps long values', () => {
+  const rows = buildButtonRows([
+    { label: 'Language', buttons: [button('en-US', '!a')] },
+    { label: 'Who sees death saves', buttons: [button('GM and controlling players', '!b')] },
+  ]);
+  assert.equal((rows.match(/width:120px"><table/g) || []).length, 2);
+  assert.equal(new Set(rows.match(/height:[\d.]+em/g)).size, 1);
+  assert.doesNotMatch(rows, /…|text-overflow/);
+  assert.doesNotMatch(rows, /text-align:right/);
+  const valued = buildButtonRows(
+    [{ label: 'Ada', value: '<b>5</b>', buttons: [button('Heal', '!h')] }, { label: 'Bob' }],
+    { valuePx: 40 }
+  );
+  assert.match(valued, /<td style="width:40px;text-align:right;[^"]*"><b>5<\/b><\/td>/);
+  assert.equal(
+    (valued.match(/<td style="width:40px;/g) || []).length,
+    2,
+    'a column, even if empty'
+  );
+  assert.equal(buttonLines([button('On', '!x')], 120), 1);
+  assert.ok(buttonLines([button('GM and controlling players', '!x')], 120) >= 2);
+});
+
+test('a long word shrinks a little to stay whole in a narrow button, other labels do not', () => {
+  const html = (label) => buildButtonRows([{ label: 'x', buttons: [button(label, '!x')] }]);
+  assert.match(html('Settings'), /font-size:0\.9em/);
+  const german = /font-size:(0\.\d+)em;line-height/.exec(html('Einstellungsübersicht'));
+  assert.ok(german && Number(german[1]) < 0.9 && Number(german[1]) >= 0.67, german?.[1]);
+  assert.match(html('設定を変更する長いラベル'), /font-size:0\.9em/, 'CJK wraps between letters');
+  assert.equal(buttonLines([button('Einstellungsübersicht', '!x')], 120), 1, 'and takes one line');
+  assert.equal(
+    buttonLines([button('Einstellungsübersichtsseitenleiste', '!x')], 120),
+    2,
+    'one too long still wraps'
+  );
 });

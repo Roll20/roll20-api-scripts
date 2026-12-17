@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: '**DeathTracker {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   titles: {
     ready: 'DeathTracker ist bereit.',
     menu: 'DeathTracker',
@@ -23,7 +27,7 @@ export default {
       'Dieses Spiel hat keinen Marker „{marker}“, daher wird er nicht angezeigt. Mit !deathtracker markers siehst du die Namen, die du verwenden kannst.',
     checked: '{count} Token geprüft.',
     cleared: 'DeathTracker-Marker von {count} Token entfernt.',
-    restored: '{count} Token zurückgesetzt.',
+    restored: '{count} Token zurückgeholt.',
     nothingToRestore: 'Keiner dieser Token wurde von DeathTracker verschoben.',
     roleSet: '{names}: {role}.',
     stabilised: 'Stabil: {count}.',
@@ -71,6 +75,7 @@ export default {
     hcNote: 'HealthColors ist installiert.',
   },
   buttons: {
+    hideReady: 'Beim Laden ausblenden',
     menu: 'Menü',
     status: 'Status',
     checkPage: 'Seite prüfen',
@@ -78,13 +83,13 @@ export default {
     settings: 'Einstellungen',
     help: 'Hilfe',
     stable: 'Stabilisieren',
-    restore: 'Zurücksetzen',
+    restore: 'Zurückholen',
     clear: 'Marker entfernen',
     pc: 'Zum SC machen',
     npc: 'Zum NSC machen',
     auto: 'Automatisch entscheiden',
     markers: 'Marker',
-    macro: 'Todesrettungswurf-Makro erstellen',
+    macro: 'Makro erstellen',
     rebuild: 'Handouts neu erstellen',
     reset: 'Einstellungen zurücksetzen',
     on: 'An',
@@ -108,6 +113,7 @@ export default {
     general: 'Allgemein',
   },
   settings: {
+    showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
     deathSavesBy: 'Todesrettungswürfe und 0-TP-Marker',
     coloursBy: 'Gesundheitsfarben',
     effectsBy: 'Schadens- und Heileffekte',
@@ -124,7 +130,7 @@ export default {
     successFields: 'Erfolgsfelder',
     failureFields: 'Fehlschlagfelder',
     massiveDamage: 'Massiver Schaden',
-    announce: 'Ankündigen',
+    announce: 'Ansagen',
     deathLayer: 'Tote verschieben nach',
     deathTurnOrder: 'Zugreihenfolge',
     deathActionsFor: 'Gilt für',
@@ -138,7 +144,7 @@ export default {
   choices: {
     hpBar: { 1: 'Leiste 1', 2: 'Leiste 2', 3: 'Leiste 3' },
     pcDetection: { auto: 'Spieler oder Bogen', players: 'Von einem Spieler gesteuert' },
-    deathLayer: { none: 'Bleibt liegen', gmlayer: 'SL-Ebene', map: 'Kartenebene' },
+    deathLayer: { none: 'Nicht verschieben', gmlayer: 'SL-Ebene', map: 'Kartenebene' },
     deathTurnOrder: { keep: 'Behalten', remove: 'Entfernen' },
     deathActionsFor: { npc: 'NSC', all: 'NSC und SC' },
     announce: { off: 'Aus', gm: 'SL', controllers: 'SL und Spieler' },
@@ -164,11 +170,12 @@ export default {
     set: 'Eine Einstellung ändern.',
     reset: 'Jede Einstellung auf ihren Standardwert zurücksetzen.',
     config: 'Befehle aus Version 0.1: die Einstellungen öffnen oder eine ändern (config bar|2).',
-    journal: 'Die Handouts Hilfe und Command Deck neu erstellen.',
+    journal: 'Die Handouts „Hilfe“ und „Command Deck“ neu erstellen.',
     help: 'Diese Liste zeigen.',
     ids: 'Füge --ids id1,id2 hinzu, um statt der Auswahl mit Token nach ID zu arbeiten.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menü',
     menuDesc: 'Menü, Status, Einstellungen und Hilfe.',
     selectedTitle: 'Ausgewählte Token',
@@ -213,17 +220,17 @@ export default {
       points: [
         'D&D-2024-Bogen: wird vom Bogen gelesen, wenn Kästchen angekreuzt oder Würfe gewürfelt werden.',
         'D&D-2014-Bogen und andere mit Kontrollkästchen: wird aus den Erfolgs- und Fehlschlagfeldern in den Einstellungen gelesen.',
-        'Der Bogen behält alte Kreuze nach der Heilung, daher werden Würfe ab dem Moment gezählt, in dem der SC auf 0 fällt. Mit Kästchen auf dem Bogen leeren leert DeathTracker die Kästchen des Bogens, wenn der SC auf 0 fällt und wenn er geheilt wird, und zeigt die Todesrettungswurf-Kästchen des D&D-2024-Bogens, wenn ein SC über die Token-Leiste auf 0 fällt.',
+        'Der Bogen behält alte Kreuze nach der Heilung, daher werden Würfe ab dem Moment gezählt, in dem der SC auf 0 fällt. Ist „Kästchen auf dem Bogen leeren“ an, leert DeathTracker die Kästchen des Bogens, wenn der SC auf 0 fällt und wenn er geheilt wird, und zeigt die Todesrettungswurf-Kästchen des D&D-2024-Bogens, wenn ein SC über die Token-Leiste auf 0 fällt.',
         'Wenn der Bogen nicht gelesen werden kann, erstelle das Todesrettungswurf-Makro (!deathtracker macro): Spieler wählen ihren Token aus und klicken es nach jedem Wurf an.',
-        'Wer ist ein SC: ein Token oder Charakter, den ein Spieler steuert, oder (Spieler oder Bogen) einer, dessen Bogen sagt, dass er kein NSC ist. Mit Zum SC machen / Zum NSC machen entscheidest du für einen Charakter.',
+        'Wer ist ein SC: ein Token oder Charakter, den ein Spieler steuert, oder (Spieler oder Bogen) einer, dessen Bogen sagt, dass er kein NSC ist. Mit „Zum SC machen“ / „Zum NSC machen“ legst du es für einen Charakter fest.',
       ],
     },
     onDeath: {
       heading: 'Wenn ein Token stirbt',
       points: [
         'Tote auf die SL-Ebene oder die Kartenebene verschieben und aus der Zugreihenfolge nehmen. Beides ist anfangs aus.',
-        'Gilt nur für NSC, außer es ist auf NSC und SC gestellt.',
-        'Einen toten Token zu heilen, nimmt seine Marker weg, verschiebt ihn aber nicht zurück. Wähle ihn aus und nutze Zurücksetzen (er kommt mit seiner Initiative zurück in die Zugreihenfolge).',
+        'Gilt nur für NSC, außer die Einstellung steht auf „NSC und SC“.',
+        'Einen toten Token zu heilen, nimmt seine Marker weg, verschiebt ihn aber nicht zurück. Wähle ihn aus und nutze „Zurückholen“ (er kommt mit seiner Initiative zurück in die Zugreihenfolge).',
         'Massiver Schaden (anfangs aus): ein SC, dessen Leiste um mindestens sein Maximum unter 0 fällt, stirbt sofort. Der 2024-Bogen hört bei 0 auf, daher funktioniert das nur, wenn die Leiste unter 0 eingetippt wird.',
       ],
     },
@@ -240,7 +247,7 @@ export default {
     commands: {
       heading: 'Befehle',
       intro:
-        'Jeder Befehl beginnt mit !deathtracker (oder !dt, oder !dead aus Version 0.1). Nur für den SL, außer dem Todesrettungswurf-Makro.',
+        'Jeder Befehl beginnt mit !deathtracker (oder !dt, oder !dead aus Version 0.1). Nur für die SL, ausgenommen das Todesrettungswurf-Makro.',
       colCommand: 'Befehl',
       colDesc: 'Was er tut',
     },
@@ -251,6 +258,8 @@ export default {
       colKey: 'Einstellung',
       colDesc: 'Was sie tut',
       rows: {
+        showReadyMessage:
+          'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
         deathSavesBy:
           'Wer Todesrettungswürfe verfolgt und die Sterbend-, Stabil- und Tot-Marker setzt: DeathTracker, HealthColors oder off. Mit HealthColors geteilt.',
         coloursBy:
@@ -307,7 +316,7 @@ export default {
       },
     },
     upgrading: {
-      heading: 'Aktualisieren von 0.1',
+      heading: 'Umstieg von 0.1',
       points: [
         'Deine Einstellungen für Marker, Leiste, Tönung und Effekte werden übernommen.',
         '!dead funktioniert weiterhin, ebenso !dead config und !dead reset.',
@@ -319,7 +328,7 @@ export default {
       heading: 'Fehlerbehebung',
       points: [
         'Nichts passiert: Prüfe die Trefferpunkte-Leiste in den Einstellungen und ob die Leiste eine Zahl enthält.',
-        'Ein SC wird als NSC behandelt: Wähle ihn aus und drücke Zum SC machen, oder lass einen Spieler den Charakter steuern.',
+        'Ein SC wird als NSC behandelt: Wähle ihn aus und drücke „Zum SC machen“ oder lass einen Spieler den Charakter steuern.',
         'Ein Marker wird nicht angezeigt: Nutze !deathtracker markers und wähle einen Namen aus der Liste.',
         'Von einem anderen Mod geänderte Trefferpunkte werden nicht erkannt: Dieser Mod sollte DeathTracker.check(token) aufrufen.',
       ],
@@ -327,19 +336,20 @@ export default {
     languages: {
       heading: 'Sprachen',
       body: 'Stelle die Sprache mit !deathtracker set language <code> ein.',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       colLanguage: 'Sprache',
       colNative: 'Eigenname',
       colCode: 'Code',
     },
     credits: {
-      heading: 'Danksagung',
+      heading: 'Mitwirkende',
       original: 'Geschrieben von',
       maintainer: 'Für Version 1.0 neu geschrieben von',
       support: 'Ein Problem gefunden oder eine Idee? Kontaktiere MidNiteShadow7 auf Roll20.',
     },
   },
   errors: {
-    gmOnly: 'Nur der SL kann diesen DeathTracker-Befehl verwenden.',
+    gmOnly: 'Nur die SL kann diesen DeathTracker-Befehl verwenden.',
     unknownCommand: 'DeathTracker hat keinen Befehl „{command}“.',
     noTokens: 'Wähle zuerst einen oder mehrere Token aus (oder füge --ids hinzu).',
     notYourToken: 'Du steuerst diesen Token nicht.',

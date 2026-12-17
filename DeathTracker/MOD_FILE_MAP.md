@@ -15,17 +15,18 @@ A quick reference for where to find each feature in the source.
 
 ## Judging Tokens
 
-| Task                                   | File             | Key function                            |
-| -------------------------------------- | ---------------- | --------------------------------------- |
-| Judge a token (markers, tint, actions) | `src/tracker.js` | `judge`                                 |
-| Status rules                           | `src/status.js`  | `decideStatus`                          |
-| PC or NPC                              | `src/tracker.js` | `isPc`                                  |
-| What the sheet says (PC/NPC)           | `src/sheet.js`   | `sheetRole`                             |
-| Who controls a token                   | `src/sheet.js`   | `tokenControllers`, `playerControllers` |
-| Hit points and linked maximum          | `src/hp.js`      | `readHp`                                |
-| Massive damage                         | `src/status.js`  | `isMassiveDamage`                       |
-| Announcements                          | `src/tracker.js` | `announce`                              |
-| Status change listeners                | `src/tracker.js` | `onStatusChange`                        |
+| Task                                   | File             | Key function                                    |
+| -------------------------------------- | ---------------- | ----------------------------------------------- |
+| Judge a token (markers, tint, actions) | `src/tracker.js` | `judge`                                         |
+| Status rules                           | `src/status.js`  | `decideStatus`                                  |
+| PC or NPC                              | `src/tracker.js` | `isPc`                                          |
+| What the sheet says (PC/NPC)           | `src/sheet.js`   | `sheetRole`                                     |
+| Who controls a token                   | `src/sheet.js`   | `tokenControllers`, `playerControllers`         |
+| Hit points and linked maximum          | `src/hp.js`      | `readHp`                                        |
+| Massive damage                         | `src/status.js`  | `isMassiveDamage`                               |
+| Announcements                          | `src/tracker.js` | `announce`                                      |
+| Status change listeners                | `src/tracker.js` | `onStatusChange`                                |
+| Stable that lasts after failed saves   | `src/tracker.js` | `rememberStable`; `src/commands.js` `cmdStable` |
 
 ## Death Saves
 
@@ -54,10 +55,24 @@ A quick reference for where to find each feature in the source.
 
 | Task                                  | File              | Key function                                                                        |
 | ------------------------------------- | ----------------- | ----------------------------------------------------------------------------------- |
-| Chat command routing                  | `src/commands.js` | `handleChat`, `parseCommand`                                                        |
+| Chat command routing                  | `src/commands.js` | `handleChat`, `parseCommand`, the `COMMANDS` table of `cmd*` handlers               |
+| Welcome and ready cards               | `src/ready.js`    | `sendStartMessage`, `buildWelcomeBody`, `buildReadyBody`                            |
+| Language switch buttons               | `src/journals.js` | `buildLocaleButton`, `handoutHeader`                                                |
 | `set`, `config` and validation        | `src/commands.js` | `changeSetting`; `src/state.js` `checkSetting`                                      |
 | Judge every tracked token again       | `src/commands.js` | `rejudgeAll`                                                                        |
 | Who handles what (with HealthColors)  | `src/owners.js`   | `getOwner`, `owns`, `setOwner`; `src/commands.js` `changeOwner`, `refreshForOwners` |
 | Menu, status, settings, markers, help | `src/menu.js`     | `showMenu`, `showStatus`, `showSettings`, `showMarkers`, `showHelp`                 |
 | Handouts                              | `src/journals.js` | `installHandouts`, `buildHelpHtml`, `buildDeckHtml`                                 |
 | Translations                          | `src/i18n.js`     | `t`, `tRaw`                                                                         |
+| Right to left (Hebrew)                | `src/i18n.js`     | `isRtl`, `getDirectionStyle`, `keepCodeLtr`                                         |
+| Language refused if unknown           | `src/state.js`    | `checkSetting`; `src/i18n.js` `normalizeLocale`                                     |
+| Buttons, grids, long-word shrinking   | `src/buttons.js`  | `button`, `buildButtonGrid`, `buildButtonRows`, `labelScale`                        |
+
+## Scripts
+
+| Task                             | File                       |
+| -------------------------------- | -------------------------- |
+| Build (Rollup, version snapshot) | `scripts/build.mjs`        |
+| Locale check                     | `scripts/check-locale.mjs` |
+| Locale sync (first drafts)       | `scripts/sync-locales.mjs` |
+| Line coverage for SonarQube      | `scripts/coverage.mjs`     |

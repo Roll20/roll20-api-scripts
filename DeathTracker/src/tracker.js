@@ -29,6 +29,9 @@ const statusListeners = [];
 const ANNOUNCE_REPEAT_MS = 5000;
 const lastAnnounced = new Map();
 
+// Statuses of a token at or below 0 hit points.
+const DOWN_STATUSES = new Set([STATUS.DYING, STATUS.STABLE, STATUS.DEAD]);
+
 /**
  * Registers a function called whenever a token's status changes.
  *
@@ -98,45 +101,17 @@ export function judge(token, { prevHp = null, event = false, force = null } = {}
   const pc = isPc(token, character);
   // HealthColors may be the one handling death saves, colours or effects.
   const ownSaves = owns('deathSaves');
-  const deathSaves = settings.deathSaves && ownSaves;
+  const ctx = { token, record, settings, character, pc, ownSaves, hp, max };
+  ctx.deathSaves = settings.deathSaves && ownSaves;
   const before = record.hp ?? prevHp;
-  const wasDown = [STATUS.DYING, STATUS.STABLE, STATUS.DEAD].includes(previous);
+  const wasDown = DOWN_STATUSES.has(previous);
   const dropped = hp <= 0 && (before === null ? false : before > 0) && !wasDown;
   const healed = hp > 0 && (wasDown || (before !== null && before <= 0));
 
   if (healed) {
-    record.base = null;
-    record.saves = null;
-    if (pc && character && ownSaves && settings.resetSheetSaves) {
-      clearDeathSaves(character.id, settings, false);
-    }
+    forgetSaves(ctx);
   }
-
-  let massive = false;
-  if (pc && hp <= 0) {
-    if (dropped) {
-      massive = settings.massiveDamage && isMassiveDamage(hp, max);
-      record.saves = null;
-      record.base = { s: 0, f: 0 };
-      if (character && deathSaves) {
-        if (settings.resetSheetSaves) {
-          clearDeathSaves(character.id, settings, true);
-          record.base = { s: 0, f: 0 };
-        } else {
-          const now = readDeathSaves(character.id, settings);
-          record.base = now ? { s: now.s, f: now.f } : { s: 0, f: 0 };
-        }
-      }
-    }
-    if (character && deathSaves) {
-      const sheet = readDeathSaves(character.id, settings);
-      if (sheet) {
-        const counted = countSaves(sheet, record.base);
-        record.base = counted.base;
-        record.saves = counted.saves;
-      }
-    }
-  }
+  const massive = pc && hp <= 0 ? trackDeathSaves(ctx, dropped) : false;
 
   let status = decideStatus({
     hp,
@@ -144,51 +119,166 @@ export function judge(token, { prevHp = null, event = false, force = null } = {}
     isPc: pc,
     previous,
     saves: record.saves ? capSaves(record.saves) : null,
-    deathSaves,
+    stableFailures: record.stableFailures,
+    deathSaves: ctx.deathSaves,
     bloodiedPercent: settings.bloodiedPercent,
     massive,
   });
   if (force === STATUS.STABLE && pc && hp <= 0 && status !== STATUS.DEAD) {
     status = STATUS.STABLE;
+    record.stableFailures = null;
   }
+  rememberStable(record, status);
 
-  // The dying, stable and dead markers go with death saves.
-  const down = [STATUS.DYING, STATUS.STABLE, STATUS.DEAD].includes(status);
-  const marker = down && !ownSaves ? '' : markerFor(status, settings);
-  record.markers = applyMarkers(token, record.markers, [marker]);
-  if (owns('colours') && (pc ? settings.tintPlayers : settings.tintNpcs)) {
-    applyTint(token, record, hp, max);
-  } else {
-    clearTint(token, record);
-  }
+  showStatusOnToken(ctx, status);
   if (event && prevHp !== null && hp !== prevHp && owns('effects')) {
-    if (hp < prevHp && settings.hurtFx) {
-      playFx(token, settings.hurtFxType);
-    } else if (hp > prevHp && settings.healFx) {
-      playFx(token, settings.healFxType);
-    }
+    playHpFx(token, settings, hp, prevHp);
   }
 
   record.hp = hp;
   record.status = status;
   const changed = status !== previous;
   if (changed) {
-    if (status === STATUS.DEAD && (!pc || settings.deathActionsFor === 'all')) {
-      const done = runDeathActions(token, settings);
-      if (done) {
-        record.actions = { ...done, ...(record.actions || {}) };
-      }
-    }
-    announce(token, status, previous, pc, record.saves, event);
-    for (const fn of statusListeners) {
-      try {
-        fn({ token, status, previous, isPc: pc });
-      } catch (e) {
-        log(`DeathTracker: a status listener failed: ${e?.message || e}`);
-      }
-    }
+    statusChanged(ctx, status, previous, event);
   }
   return { status, previous, changed, isPc: pc, saves: record.saves };
+}
+
+/**
+ * Remembers how many failures a PC had when it became stable, so that only a
+ * later one makes it dying again. Clearing the sheet's boxes lowers it.
+ *
+ * @param {object} record Token record.
+ * @param {string} status New status.
+ * @returns {void}
+ */
+function rememberStable(record, status) {
+  const failures = record.saves?.f ?? 0;
+  record.stableFailures =
+    status === STATUS.STABLE ? Math.min(record.stableFailures ?? failures, failures) : null;
+}
+
+/**
+ * Forgets a healed token's death saves, clearing the sheet's boxes when set.
+ *
+ * @param {object} ctx Judging context from judge().
+ * @returns {void}
+ */
+function forgetSaves({ record, pc, character, ownSaves, settings }) {
+  record.base = null;
+  record.saves = null;
+  if (pc && character && ownSaves && settings.resetSheetSaves) {
+    clearDeathSaves(character.id, settings, false);
+  }
+}
+
+/**
+ * Counts a downed PC's death saves: takes the baseline at the drop, then
+ * counts the sheet's saves from it.
+ *
+ * @param {object} ctx Judging context from judge().
+ * @param {boolean} dropped True when the PC has just dropped to 0.
+ * @returns {boolean} True when the drop was massive damage.
+ */
+function trackDeathSaves(ctx, dropped) {
+  const { record, settings, character, deathSaves } = ctx;
+  let massive = false;
+  if (dropped) {
+    massive = settings.massiveDamage && isMassiveDamage(ctx.hp, ctx.max);
+    record.saves = null;
+    record.base = { s: 0, f: 0 };
+    if (character && deathSaves) {
+      record.base = takeBaseline(character.id, settings);
+    }
+  }
+  if (character && deathSaves) {
+    const sheet = readDeathSaves(character.id, settings);
+    if (sheet) {
+      const counted = countSaves(sheet, record.base);
+      record.base = counted.base;
+      record.saves = counted.saves;
+    }
+  }
+  return massive;
+}
+
+/**
+ * Takes the death-save baseline at the drop: clears the sheet's boxes when
+ * set (baseline 0/0), otherwise reads what the sheet already shows.
+ *
+ * @param {string} characterId Character ID.
+ * @param {object} settings Settings.
+ * @returns {{s: number, f: number}} Baseline.
+ */
+function takeBaseline(characterId, settings) {
+  if (settings.resetSheetSaves) {
+    clearDeathSaves(characterId, settings, true);
+    return { s: 0, f: 0 };
+  }
+  const now = readDeathSaves(characterId, settings);
+  return now ? { s: now.s, f: now.f } : { s: 0, f: 0 };
+}
+
+/**
+ * Brings the token's markers and tint up to date for a status.
+ *
+ * @param {object} ctx Judging context from judge().
+ * @param {string} status New status.
+ * @returns {void}
+ */
+function showStatusOnToken({ token, record, settings, pc, ownSaves, hp, max }, status) {
+  // The dying, stable and dead markers go with death saves.
+  const marker = DOWN_STATUSES.has(status) && !ownSaves ? '' : markerFor(status, settings);
+  record.markers = applyMarkers(token, record.markers, [marker]);
+  if (owns('colours') && (pc ? settings.tintPlayers : settings.tintNpcs)) {
+    applyTint(token, record, hp, max);
+  } else {
+    clearTint(token, record);
+  }
+}
+
+/**
+ * Plays the hurt or heal effect for a change of hit points.
+ *
+ * @param {object} token Roll20 graphic.
+ * @param {object} settings Settings.
+ * @param {number} hp Hit points now.
+ * @param {number} prevHp Hit points before.
+ * @returns {void}
+ */
+function playHpFx(token, settings, hp, prevHp) {
+  if (hp < prevHp && settings.hurtFx) {
+    playFx(token, settings.hurtFxType);
+  } else if (hp > prevHp && settings.healFx) {
+    playFx(token, settings.healFxType);
+  }
+}
+
+/**
+ * Acts on a change of status: the on-death actions, the announcement and the
+ * onStatusChange listeners.
+ *
+ * @param {object} ctx Judging context from judge().
+ * @param {string} status New status.
+ * @param {string|null} previous Old status.
+ * @param {boolean} event True when hit points changed just now.
+ * @returns {void}
+ */
+function statusChanged({ token, record, settings, pc }, status, previous, event) {
+  if (status === STATUS.DEAD && (!pc || settings.deathActionsFor === 'all')) {
+    const done = runDeathActions(token, settings);
+    if (done) {
+      record.actions = { ...done, ...record.actions };
+    }
+  }
+  announce(token, status, previous, pc, record.saves, event);
+  for (const fn of statusListeners) {
+    try {
+      fn({ token, status, previous, isPc: pc });
+    } catch (e) {
+      log(`DeathTracker: a status listener failed: ${e?.message || e}`);
+    }
+  }
 }
 
 /**
@@ -210,11 +300,10 @@ function announce(token, status, previous, pc, saves, event) {
   if (!pc || settings.announce === 'off' || (previous === null && !event) || !owns('deathSaves')) {
     return;
   }
-  const down = [STATUS.DYING, STATUS.STABLE, STATUS.DEAD];
   let key = null;
-  if (down.includes(status)) {
+  if (DOWN_STATUSES.has(status)) {
     key = status;
-  } else if (down.includes(previous)) {
+  } else if (DOWN_STATUSES.has(previous)) {
     key = 'up';
   }
   if (!key) {
@@ -223,7 +312,7 @@ function announce(token, status, previous, pc, saves, event) {
   const who = toText(token.get('represents')) || token.id;
   const now = Date.now();
   const last = lastAnnounced.get(who);
-  if (last && last.key === key && now - last.at < ANNOUNCE_REPEAT_MS) {
+  if (last?.key === key && now - last.at < ANNOUNCE_REPEAT_MS) {
     return;
   }
   lastAnnounced.set(who, { key, at: now });

@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: '**DeathTracker {version}** is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   titles: {
     ready: 'DeathTracker is ready.',
     menu: 'DeathTracker',
@@ -70,6 +74,7 @@ export default {
     hcNote: 'HealthColors is installed.',
   },
   buttons: {
+    hideReady: 'Hide at load',
     menu: 'Menu',
     status: 'Status',
     checkPage: 'Check page',
@@ -107,6 +112,7 @@ export default {
     general: 'General',
   },
   settings: {
+    showReadyMessage: 'Show the ready message at load',
     deathSavesBy: 'Death saves and 0 HP markers',
     coloursBy: 'Health colours',
     effectsBy: 'Hurt and heal effects',
@@ -165,6 +171,7 @@ export default {
     ids: 'Add --ids id1,id2 to work on tokens by ID instead of the selection.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'The menu, status, settings and help.',
     selectedTitle: 'Selected tokens',
@@ -247,6 +254,8 @@ export default {
       colKey: 'Setting',
       colDesc: 'What it does',
       rows: {
+        showReadyMessage:
+          'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
         deathSavesBy:
           'Who tracks death saves and sets the dying, stable and dead markers: DeathTracker, HealthColors or off. Shared with HealthColors.',
         coloursBy:
@@ -320,6 +329,7 @@ export default {
     languages: {
       heading: 'Languages',
       body: 'Set the language with !deathtracker set language <code>.',
+      switch: 'Click a code to switch to that language.',
       colLanguage: 'Language',
       colNative: 'Native name',
       colCode: 'Code',

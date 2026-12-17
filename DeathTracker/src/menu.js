@@ -1,15 +1,20 @@
 // Chat cards: the main menu, status, settings, markers and help.
 
 import {
-  buildButton,
+  button,
+  buildButtonGrid,
+  buildButtonRows,
+  buildCommandHelp,
   buildDivider,
-  buildRow,
-  buildSecondaryButton,
+  buildNote,
   buildSectionLabel,
+  buttonLines,
+  VALUE_BUTTON_PX,
   whisper,
 } from './chat.js';
 import {
   BOOLEAN_SETTINGS,
+  COLOR_MUTED,
   COMMAND,
   FX_COLOURS,
   FX_TYPES,
@@ -27,7 +32,7 @@ import { getOwner, healthColorsShares, OWNER_SETTINGS } from './owners.js';
 import { getSandboxVersion } from './sheet.js';
 import { getLang, getRecord, getSettings } from './state.js';
 import { isPc } from './tracker.js';
-import { escapeForChat, escapeHtml, toText, truncate } from './utils.js';
+import { escapeForChat, escapeHtml, splitList, toText, truncate } from './utils.js';
 
 // Every command, with the key of its description under help.*. Shared by the
 // help card and the Help handout.
@@ -70,7 +75,7 @@ function queryText(text) {
  */
 export function gmPageId(playerId) {
   const player = getObj('player', playerId);
-  return (player && player.get('_lastpage')) || Campaign().get('playerpageid');
+  return player?.get('_lastpage') || Campaign().get('playerpageid');
 }
 
 /**
@@ -94,8 +99,9 @@ export function tokensWithHp(pageId) {
  * @returns {string} HTML.
  */
 function statusLabel(status, lang) {
-  const colour = STATUS_COLOURS[status] || '#a99fc9';
-  return `<span style="color:${colour};font-weight:bold">${escapeHtml(t(`status.${status || 'none'}`, lang))}</span>`;
+  const colour = STATUS_COLOURS[status] || COLOR_MUTED;
+  const label = escapeHtml(t('status.' + (status || 'none'), lang));
+  return `<span style="color:${colour};font-weight:bold">${label}</span>`;
 }
 
 /**
@@ -109,10 +115,10 @@ export function tokenLine(token, lang) {
   const rec = getRecord(token.id);
   const { value, max } = readHp(token, getSettings().hpBar);
   const name = escapeForChat(truncate(token.get('name') || t('status.unnamed', lang), 32));
-  const hp =
-    value === null
-      ? ''
-      : t(max ? 'status.hp' : 'status.hpNoMax', lang, { hp: value, max: max ?? '' });
+  let hp = '';
+  if (value !== null) {
+    hp = t(max ? 'status.hp' : 'status.hpNoMax', lang, { hp: value, max: max ?? '' });
+  }
   const role = t(isPc(token) ? 'status.pc' : 'status.npc', lang);
   let extra = '';
   if (rec?.saves && [STATUS.DYING, STATUS.STABLE].includes(rec.status)) {
@@ -152,6 +158,7 @@ export function showMenu(playerId) {
     .map((s) => `${statusLabel(s, lang)} ${counts[s]}`)
     .join(' • ');
   const sandbox = getSandboxVersion() || t('menu.sandboxUnknown', lang);
+  const hcNote = healthColorsInstalled() ? ' • ' + t('menu.hcNote', lang) : '';
   whisper(playerId, t('titles.menu', lang), [
     `<div style="font-size:0.85em">${escapeHtml(t('status.page', lang, { page: escapeForChat(page?.get('name') || '') }))}</div>`,
     buildSectionLabel(t('menu.summary', lang)),
@@ -161,21 +168,27 @@ export function showMenu(playerId) {
       ? down.map((tok) => tokenLine(tok, lang)).join('')
       : `<div>${escapeHtml(t('menu.noneDown', lang))}</div>`,
     buildDivider(),
-    buildButton(t('buttons.checkPage', lang), `${COMMAND} check all`),
-    buildButton(t('buttons.status', lang), `${COMMAND} status`),
-    buildSecondaryButton(t('buttons.check', lang), `${COMMAND} check`),
-    buildSecondaryButton(t('buttons.stable', lang), `${COMMAND} stable`),
-    buildSecondaryButton(t('buttons.restore', lang), `${COMMAND} restore`),
-    buildSecondaryButton(t('buttons.clear', lang), `${COMMAND} clear`),
+    buildButtonGrid([
+      button(t('buttons.checkPage', lang), `${COMMAND} check all`, { primary: true }),
+      button(t('buttons.status', lang), `${COMMAND} status`, { primary: true }),
+      button(t('buttons.check', lang), `${COMMAND} check`),
+      button(t('buttons.stable', lang), `${COMMAND} stable`),
+      button(t('buttons.restore', lang), `${COMMAND} restore`),
+      button(t('buttons.clear', lang), `${COMMAND} clear`),
+    ]),
     buildSectionLabel(t('menu.tools', lang)),
-    buildSecondaryButton(t('buttons.pc', lang), `${COMMAND} pc`),
-    buildSecondaryButton(t('buttons.npc', lang), `${COMMAND} npc`),
-    buildSecondaryButton(t('buttons.auto', lang), `${COMMAND} auto`),
-    buildSecondaryButton(t('buttons.markers', lang), `${COMMAND} markers`),
-    buildButton(t('buttons.settings', lang), `${COMMAND} settings`),
-    buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`),
+    // Two columns, like the grid above: in three, "Decide automatically"
+    // broke inside the word in Roll20 (checked live 2026-12-09).
+    buildButtonGrid([
+      button(t('buttons.pc', lang), `${COMMAND} pc`),
+      button(t('buttons.npc', lang), `${COMMAND} npc`),
+      button(t('buttons.auto', lang), `${COMMAND} auto`),
+      button(t('buttons.markers', lang), `${COMMAND} markers`),
+      button(t('buttons.settings', lang), `${COMMAND} settings`, { primary: true }),
+      button(t('buttons.help', lang), `${COMMAND} help`),
+    ]),
     buildDivider(),
-    `<div style="font-size:0.8em;color:#a99fc9">v${SCRIPT_VERSION} • ${escapeHtml(t('menu.sandbox', lang, { version: sandbox }))}${healthColorsInstalled() ? ` • ${escapeHtml(t('menu.hcNote', lang))}` : ''}</div>`,
+    buildNote(`v${SCRIPT_VERSION} • ${t('menu.sandbox', lang, { version: sandbox })}${hcNote}`),
   ]);
 }
 
@@ -192,8 +205,25 @@ export function showStatus(playerId, tokens) {
   whisper(playerId, t('titles.status', lang), [
     lines.length ? lines.join('') : `<div>${escapeHtml(t('status.noneHere', lang))}</div>`,
     buildDivider(),
-    buildSecondaryButton(t('buttons.menu', lang), COMMAND),
+    buildButtonGrid([button(t('buttons.menu', lang), COMMAND)]),
   ]);
+}
+
+/**
+ * Describes a "who handles what" choice, flagging a Mod that is not installed.
+ *
+ * @param {string} value 'DeathTracker', 'HealthColors' or 'off'.
+ * @param {string} lang Locale.
+ * @returns {string} Text.
+ */
+function describeOwner(value, lang) {
+  if (value === 'off') {
+    return t('buttons.off', lang);
+  }
+  const missing =
+    (value === 'HealthColors' && !healthColorsShares()) ||
+    (value !== 'HealthColors' && value !== 'DeathTracker');
+  return missing ? `${value} (${t('choices.notInstalled', lang)})` : value;
 }
 
 /**
@@ -206,13 +236,7 @@ export function showStatus(playerId, tokens) {
  */
 export function describeValue(key, value, lang) {
   if (key in OWNER_SETTINGS) {
-    if (value === 'off') {
-      return t('buttons.off', lang);
-    }
-    const missing =
-      (value === 'HealthColors' && !healthColorsShares()) ||
-      (value !== 'HealthColors' && value !== 'DeathTracker');
-    return missing ? `${value} (${t('choices.notInstalled', lang)})` : value;
+    return describeOwner(value, lang);
   }
   if (BOOLEAN_SETTINGS.includes(key)) {
     return t(value ? 'buttons.on' : 'buttons.off', lang);
@@ -229,6 +253,10 @@ export function describeValue(key, value, lang) {
   if (key === 'language') {
     return LOCALE_DEFINITIONS.find((d) => d.code === value)?.nativeName || value;
   }
+  if (key === 'successFields' || key === 'failureFields') {
+    // A space after each comma lets a narrow button wrap between the fields
+    return splitList(value).join(', ');
+  }
   return toText(value);
 }
 
@@ -242,17 +270,18 @@ export function describeValue(key, value, lang) {
  */
 function settingCommand(key, value, lang) {
   const set = `${COMMAND} set ${key}`;
+  const title = queryText(t('settings.' + key, lang));
   if (key in OWNER_SETTINGS) {
-    return `${set} ?{${queryText(t(`settings.${key}`, lang))}|DeathTracker|HealthColors|${queryText(t('buttons.off', lang))},off} --settings`;
+    return `${set} ?{${title}|DeathTracker|HealthColors|${queryText(t('buttons.off', lang))},off} --settings`;
   }
   if (BOOLEAN_SETTINGS.includes(key)) {
     return `${set} ${value ? 'off' : 'on'} --settings`;
   }
   if (key in SETTING_CHOICES) {
     const options = SETTING_CHOICES[key]
-      .map((v) => `${queryText(t(`choices.${key}.${v}`, lang))},${v}`)
+      .map((v) => queryText(t(`choices.${key}.${v}`, lang)) + ',' + v)
       .join('|');
-    return `${set} ?{${queryText(t(`settings.${key}`, lang))}|${options}} --settings`;
+    return `${set} ?{${title}|${options}} --settings`;
   }
   if (MARKER_SETTINGS.includes(key)) {
     const options = [
@@ -300,7 +329,7 @@ const SETTING_SECTIONS = [
   ],
   ['onDeath', ['deathLayer', 'deathTurnOrder', 'deathActionsFor']],
   ['looks', ['tintPlayers', 'tintNpcs', 'hurtFx', 'hurtFxType', 'healFx', 'healFxType']],
-  ['general', ['language']],
+  ['general', ['language', 'showReadyMessage']],
 ];
 
 /**
@@ -312,25 +341,34 @@ const SETTING_SECTIONS = [
 export function showSettings(playerId) {
   const lang = getLang();
   const s = getSettings();
-  const parts = [];
-  for (const [section, keys] of SETTING_SECTIONS) {
-    parts.push(buildSectionLabel(t(`sections.${section}`, lang)));
-    for (const key of keys) {
+  const sections = SETTING_SECTIONS.map(([section, keys]) => ({
+    section,
+    rows: keys.map((key) => {
       const value = key in OWNER_SETTINGS ? getOwner(OWNER_SETTINGS[key]) : s[key];
-      const label = describeValue(key, value, lang);
-      parts.push(
-        buildRow(
-          t(`settings.${key}`, lang),
-          buildSecondaryButton(truncate(label, 24), settingCommand(key, value, lang))
-        )
-      );
-    }
+      return {
+        label: t(`settings.${key}`, lang),
+        buttons: [button(describeValue(key, value, lang), settingCommand(key, value, lang))],
+      };
+    }),
+  }));
+  // One button height across every section, so the whole column lines up.
+  const lines = buttonLines(
+    sections.flatMap((sec) => sec.rows.map((r) => r.buttons[0])),
+    VALUE_BUTTON_PX
+  );
+  const parts = [];
+  for (const { section, rows } of sections) {
+    parts.push(buildSectionLabel(t(`sections.${section}`, lang)), buildButtonRows(rows, { lines }));
   }
-  parts.push(buildDivider());
-  parts.push(buildSecondaryButton(t('buttons.macro', lang), `${COMMAND} macro`));
-  parts.push(buildSecondaryButton(t('buttons.rebuild', lang), `${COMMAND} journal rebuild`));
-  parts.push(buildSecondaryButton(t('buttons.reset', lang), `${COMMAND} reset`));
-  parts.push(buildButton(t('buttons.back', lang), COMMAND));
+  parts.push(
+    buildDivider(),
+    buildButtonGrid([
+      button(t('buttons.macro', lang), `${COMMAND} macro`),
+      button(t('buttons.rebuild', lang), `${COMMAND} journal rebuild`),
+      button(t('buttons.reset', lang), `${COMMAND} reset`),
+      button(t('buttons.back', lang), COMMAND, { primary: true }),
+    ])
+  );
   whisper(playerId, t('titles.settings', lang), parts);
 }
 
@@ -342,14 +380,19 @@ export function showSettings(playerId) {
  */
 export function showMarkers(playerId) {
   const lang = getLang();
-  const rows = listMarkers().map(
-    (m) =>
-      `<div style="font-size:0.9em">${escapeForChat(m.name)}${m.name === m.tag ? '' : ` <span style="color:#a99fc9">(${escapeForChat(m.tag)})</span>`}</div>`
-  );
+  const rows = listMarkers().map((m) => {
+    const tag =
+      m.name === m.tag
+        ? ''
+        : ` <span style="color:${COLOR_MUTED}">(${escapeForChat(m.tag)})</span>`;
+    return `<div style="font-size:0.9em">${escapeForChat(m.name)}${tag}</div>`;
+  });
   whisper(playerId, t('titles.markers', lang), [
     ...rows,
     buildDivider(),
-    buildButton(t('buttons.settings', lang), `${COMMAND} settings`),
+    buildButtonGrid([
+      button(t('buttons.settings', lang), `${COMMAND} settings`, { primary: true }),
+    ]),
   ]);
 }
 
@@ -361,14 +404,13 @@ export function showMarkers(playerId) {
  */
 export function showHelp(playerId) {
   const lang = getLang();
-  const rows = COMMAND_LIST.map(
-    ([cmd, key]) =>
-      `<div style="margin:2px 0"><code>${escapeForChat(`${COMMAND} ${cmd}`.trim())}</code><div style="font-size:0.85em;margin-left:8px">${escapeHtml(t(`help.${key}`, lang))}</div></div>`
+  const rows = COMMAND_LIST.map(([cmd, key]) =>
+    buildCommandHelp((COMMAND + ' ' + cmd).trim(), t('help.' + key, lang))
   );
   whisper(playerId, t('titles.help', lang), [
     ...rows,
-    `<div style="font-size:0.85em">${escapeHtml(t('help.ids', lang))}</div>`,
     buildDivider(),
-    buildButton(t('buttons.menu', lang), COMMAND),
+    buildNote(t('help.ids', lang)),
+    buildButtonGrid([button(t('buttons.menu', lang), COMMAND, { primary: true })]),
   ]);
 }

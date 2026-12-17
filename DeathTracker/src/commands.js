@@ -56,7 +56,7 @@ const LEGACY_CONFIG_KEYS = {
 };
 
 // Settings whose change alters how tokens already judged should look.
-const REJUDGE_SETTINGS = [
+const REJUDGE_SETTINGS = new Set([
   'hpBar',
   'bloodiedPercent',
   'bloodiedMarker',
@@ -67,7 +67,7 @@ const REJUDGE_SETTINGS = [
   'deathSaves',
   'tintPlayers',
   'tintNpcs',
-];
+]);
 
 /**
  * Splits a command line into words, keeping --flags apart.
@@ -244,7 +244,7 @@ function changeSetting(playerId, rawKey, rawValue, showCard) {
   if (key === 'language') {
     installHandouts();
   }
-  if (REJUDGE_SETTINGS.includes(key) && after !== before) {
+  if (REJUDGE_SETTINGS.has(key) && after !== before) {
     // Markers DeathTracker put on with the old setting are its to take off.
     rejudgeAll();
   }
@@ -300,6 +300,184 @@ function handleSync(msg, words) {
 }
 
 /**
+ * Whispers the "no tokens" error when a command found none.
+ *
+ * @param {object} ctx Command context.
+ * @param {object[]} list Tokens found.
+ * @returns {boolean} True when there are tokens to work on.
+ */
+function needTokens(ctx, list) {
+  if (!list.length) {
+    whisperError(ctx.replyTo, t('errors.noTokens', ctx.lang));
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Sends a short reply on the menu card.
+ *
+ * @param {object} ctx Command context.
+ * @param {string} html Body.
+ * @returns {void}
+ */
+function reply(ctx, html) {
+  whisper(ctx.replyTo, t('titles.menu', ctx.lang), html);
+}
+
+// Each cmd* function below handles one GM sub-command. It gets the context
+// built in handleChat: sub, words, flags, lang, playerId, replyTo (null when
+// another Mod sent the command) and tokens() (the selected or --ids tokens).
+
+function cmdStatus(ctx) {
+  let list = ctx.tokens();
+  if (!list.length || ctx.words[0] === 'all') {
+    list = tokensWithHp(gmPageId(ctx.playerId)).filter((tok) => getRecord(tok.id));
+  }
+  showStatus(ctx.replyTo, list);
+}
+
+function cmdCheck(ctx) {
+  const list = ctx.words[0] === 'all' ? tokensWithHp(gmPageId(ctx.playerId)) : ctx.tokens();
+  if (!needTokens(ctx, list)) {
+    return;
+  }
+  list.forEach((tok) => judge(tok));
+  reply(ctx, t('messages.checked', ctx.lang, { count: list.length }));
+}
+
+function cmdStable(ctx) {
+  const list = ctx.tokens();
+  if (!needTokens(ctx, list)) {
+    return;
+  }
+  const n = list.filter(
+    (tok) => judge(tok, { force: STATUS.STABLE }).status === STATUS.STABLE
+  ).length;
+  reply(ctx, t(n ? 'messages.stabilised' : 'messages.notDown', ctx.lang, { count: n }));
+}
+
+function cmdClear(ctx) {
+  const list = ctx.tokens();
+  if (!needTokens(ctx, list)) {
+    return;
+  }
+  for (const tok of list) {
+    const rec = getRecord(tok.id);
+    if (rec) {
+      applyMarkers(tok, rec.markers, []);
+      clearTint(tok, rec);
+      dropRecord(tok.id);
+    }
+  }
+  reply(ctx, t('messages.cleared', ctx.lang, { count: list.length }));
+}
+
+function cmdRestore(ctx) {
+  const list = ctx.tokens();
+  if (!needTokens(ctx, list)) {
+    return;
+  }
+  let n = 0;
+  for (const tok of list) {
+    const rec = getRecord(tok.id);
+    if (rec?.actions) {
+      const back = undoDeathActions(tok, rec.actions);
+      rec.actions = null;
+      if (back.layer || back.turn) {
+        n += 1;
+      }
+    }
+  }
+  reply(ctx, t(n ? 'messages.restored' : 'messages.nothingToRestore', ctx.lang, { count: n }));
+}
+
+function cmdRole(ctx) {
+  const { sub, lang } = ctx;
+  const list = ctx.tokens();
+  if (!needTokens(ctx, list)) {
+    return;
+  }
+  const names = new Set();
+  for (const tok of list) {
+    const character = getCharacter(tok);
+    setRole(character ? character.id : tok.id, sub === 'auto' ? null : sub);
+    names.add(character ? character.get('name') : tok.get('name') || t('status.unnamed', lang));
+  }
+  list.forEach((tok) => judge(tok));
+  const role = sub === 'auto' ? t('buttons.auto', lang) : t(`status.${sub}`, lang);
+  reply(ctx, escapeForChat(t('messages.roleSet', lang, { names: [...names].join(', '), role })));
+}
+
+function cmdMacro(ctx) {
+  installMacro(ctx.playerId);
+  reply(ctx, t('messages.macroCreated', ctx.lang, { macro: MACRO_NAME }));
+}
+
+function cmdSet(ctx) {
+  const { words, flags, replyTo } = ctx;
+  if (words.length < 2) {
+    showSettings(ctx.playerId);
+    return;
+  }
+  changeSetting(replyTo, words[0], words.slice(1).join(' '), !!flags.settings && !!replyTo);
+}
+
+function cmdReset(ctx) {
+  const language = getSettings().language;
+  getState().settings = { ...DEFAULT_SETTINGS, language };
+  rejudgeAll();
+  whisper(ctx.replyTo, t('titles.settings', ctx.lang), t('messages.resetDone', ctx.lang));
+  if (ctx.replyTo) {
+    showSettings(ctx.playerId);
+  }
+}
+
+// 0.1.x: `!dead config` showed the settings; `!dead config key|value` changed one.
+function cmdConfig(ctx) {
+  const { words, replyTo } = ctx;
+  if (!words.length) {
+    showSettings(ctx.playerId);
+    return;
+  }
+  const [oldKey, ...rest] = words.join(' ').split('|');
+  const key = LEGACY_CONFIG_KEYS[toText(oldKey).toLowerCase()] || oldKey;
+  changeSetting(replyTo, key, rest.join('|'), !!replyTo);
+}
+
+function cmdJournal(ctx) {
+  installHandouts();
+  reply(
+    ctx,
+    escapeForChat(
+      t('messages.journalRebuilt', ctx.lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME })
+    )
+  );
+}
+
+// GM sub-commands, by word.
+const COMMANDS = {
+  menu: (ctx) => showMenu(ctx.playerId),
+  help: (ctx) => showHelp(ctx.replyTo),
+  status: cmdStatus,
+  check: cmdCheck,
+  stable: cmdStable,
+  clear: cmdClear,
+  restore: cmdRestore,
+  pc: cmdRole,
+  npc: cmdRole,
+  auto: cmdRole,
+  markers: (ctx) => showMarkers(ctx.playerId),
+  macro: cmdMacro,
+  settings: (ctx) => showSettings(ctx.playerId),
+  set: cmdSet,
+  reset: cmdReset,
+  config: cmdConfig,
+  journal: cmdJournal,
+  handouts: cmdJournal,
+};
+
+/**
  * Handles a chat message.
  *
  * @param {object} msg Roll20 chat message.
@@ -326,173 +504,21 @@ export function handleChat(msg) {
   }
   // Replies to another Mod go to the GM.
   const replyTo = playerId === API_PLAYER_ID ? null : playerId;
-  const tokens = () => targets(msg, flags);
-  const needTokens = (list) => {
-    if (!list.length) {
-      whisperError(replyTo, t('errors.noTokens', lang));
-      return false;
-    }
-    return true;
-  };
-
-  switch (sub) {
-    case 'menu':
-      showMenu(playerId);
-      return;
-    case 'help':
-      showHelp(replyTo);
-      return;
-    case 'status': {
-      let list = tokens();
-      if (!list.length || words[0] === 'all') {
-        list = tokensWithHp(gmPageId(playerId)).filter((tok) => getRecord(tok.id));
-      }
-      showStatus(replyTo, list);
-      return;
-    }
-    case 'check': {
-      const list = words[0] === 'all' ? tokensWithHp(gmPageId(playerId)) : tokens();
-      if (!needTokens(list)) {
-        return;
-      }
-      list.forEach((tok) => judge(tok));
-      whisper(replyTo, t('titles.menu', lang), t('messages.checked', lang, { count: list.length }));
-      return;
-    }
-    case 'stable': {
-      const list = tokens();
-      if (!needTokens(list)) {
-        return;
-      }
-      const n = list.filter(
-        (tok) => judge(tok, { force: STATUS.STABLE }).status === STATUS.STABLE
-      ).length;
-      whisper(
-        replyTo,
-        t('titles.menu', lang),
-        t(n ? 'messages.stabilised' : 'messages.notDown', lang, { count: n })
-      );
-      return;
-    }
-    case 'clear': {
-      const list = tokens();
-      if (!needTokens(list)) {
-        return;
-      }
-      for (const tok of list) {
-        const rec = getRecord(tok.id);
-        if (rec) {
-          applyMarkers(tok, rec.markers, []);
-          clearTint(tok, rec);
-          dropRecord(tok.id);
-        }
-      }
-      whisper(replyTo, t('titles.menu', lang), t('messages.cleared', lang, { count: list.length }));
-      return;
-    }
-    case 'restore': {
-      const list = tokens();
-      if (!needTokens(list)) {
-        return;
-      }
-      let n = 0;
-      for (const tok of list) {
-        const rec = getRecord(tok.id);
-        if (rec?.actions) {
-          const back = undoDeathActions(tok, rec.actions);
-          rec.actions = null;
-          if (back.layer || back.turn) {
-            n += 1;
-          }
-        }
-      }
-      whisper(
-        replyTo,
-        t('titles.menu', lang),
-        t(n ? 'messages.restored' : 'messages.nothingToRestore', lang, { count: n })
-      );
-      return;
-    }
-    case 'pc':
-    case 'npc':
-    case 'auto': {
-      const list = tokens();
-      if (!needTokens(list)) {
-        return;
-      }
-      const names = new Set();
-      for (const tok of list) {
-        const character = getCharacter(tok);
-        setRole(character ? character.id : tok.id, sub === 'auto' ? null : sub);
-        names.add(character ? character.get('name') : tok.get('name') || t('status.unnamed', lang));
-      }
-      list.forEach((tok) => judge(tok));
-      const role = sub === 'auto' ? t('buttons.auto', lang) : t(`status.${sub}`, lang);
-      whisper(
-        replyTo,
-        t('titles.menu', lang),
-        escapeForChat(t('messages.roleSet', lang, { names: [...names].join(', '), role }))
-      );
-      return;
-    }
-    case 'markers':
-      showMarkers(playerId);
-      return;
-    case 'macro':
-      installMacro(playerId);
-      whisper(
-        replyTo,
-        t('titles.menu', lang),
-        t('messages.macroCreated', lang, { macro: MACRO_NAME })
-      );
-      return;
-    case 'settings':
-      showSettings(playerId);
-      return;
-    case 'set':
-      if (words.length < 2) {
-        showSettings(playerId);
-        return;
-      }
-      changeSetting(replyTo, words[0], words.slice(1).join(' '), !!flags.settings && !!replyTo);
-      return;
-    case 'reset': {
-      const language = getSettings().language;
-      getState().settings = { ...DEFAULT_SETTINGS, language };
-      rejudgeAll();
-      whisper(replyTo, t('titles.settings', lang), t('messages.resetDone', lang));
-      if (replyTo) {
-        showSettings(playerId);
-      }
-      return;
-    }
-    case 'config': {
-      // 0.1.x: `!dead config` showed the settings; `!dead config key|value` changed one.
-      if (!words.length) {
-        showSettings(playerId);
-        return;
-      }
-      const [oldKey, ...rest] = words.join(' ').split('|');
-      const key = LEGACY_CONFIG_KEYS[toText(oldKey).toLowerCase()] || oldKey;
-      changeSetting(replyTo, key, rest.join('|'), !!replyTo);
-      return;
-    }
-    case 'journal':
-    case 'handouts':
-      installHandouts();
-      whisper(
-        replyTo,
-        t('titles.menu', lang),
-        escapeForChat(
-          t('messages.journalRebuilt', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME })
-        )
-      );
-      return;
-    default:
-      whisperError(
-        replyTo,
-        t('errors.unknownCommand', lang, { command: sub }),
-        t('errors.hint', lang)
-      );
+  if (!Object.hasOwn(COMMANDS, sub)) {
+    whisperError(
+      replyTo,
+      t('errors.unknownCommand', lang, { command: sub }),
+      t('errors.hint', lang)
+    );
+    return;
   }
+  COMMANDS[sub]({
+    sub,
+    words,
+    flags,
+    lang,
+    playerId,
+    replyTo,
+    tokens: () => targets(msg, flags),
+  });
 }

@@ -4,6 +4,12 @@ A Roll20 Mod that watches hit points and marks tokens as **Bloodied**, **Dying**
 
 **Version 1.0.0 is a full rewrite of Robin Kuiper's DeathTracker 0.1.8** for Jumpgate and the D&D 2024 sheet. Your 0.1 settings carry over, and `!dead` still works.
 
+## How-To Video
+
+[![DeathTracker how-to video](https://img.youtube.com/vi/fY0ucDm7tNk/hqdefault.jpg)](https://youtu.be/fY0ucDm7tNk)
+
+[Watch the DeathTracker how-to video on YouTube](https://youtu.be/fY0ucDm7tNk) (5:14). It shows version 1.0.0; version 1.1 adds the ready message, the language buttons and the shared card look.
+
 ## Installation
 
 1. Install **DeathTracker** from the Roll20 One-Click library, or upload `DeathTracker.js` to the game's Mod Scripts.
@@ -37,6 +43,7 @@ An empty bar, or one that does not hold a number, is never read as 0. Markers ca
 - **D&D 2014 sheet** and other sheets that keep death saves as checkboxes: read from the success and failure fields in Settings (`deathsave_succ1` to `3` and `deathsave_fail1` to `3` by default).
 - Sheets keep old ticks after healing, so saves are counted from the moment the PC drops to 0. With **Clear sheet boxes** on (the default), DeathTracker clears the sheet's boxes when the PC drops to 0 and when it is healed. On the D&D 2024 sheet it also shows the death save boxes when a PC drops to 0 from the token bar (the sheet only shows them by itself after its own Damage box), and hides them again on healing.
 - If the sheet cannot be read, run `!deathtracker macro` to make a **DeathSaves** token action. Players select their token and click it after each save.
+- A PC made stable with **Stabilise** (`!deathtracker stable`) stays stable until it fails a death save after that, even if it had failed some before. It also stays stable while death saves are off or HealthColors handles them.
 
 ### Who is a PC?
 
@@ -98,34 +105,72 @@ Add `--ids id1,id2` to work on tokens by ID instead of the selection.
 
 ## Settings
 
-| Setting           | Default                                           | What it does                                                                                                                       |
-| ----------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `deathSavesBy`    | `DeathTracker`                                    | Who handles death saves and the dying, stable and dead markers: `DeathTracker`, `HealthColors` or `off`. Shared with HealthColors. |
-| `coloursBy`       | `HealthColors` if installed, else `DeathTracker`  | Who colours tokens by hit points. Shared with HealthColors.                                                                        |
-| `effectsBy`       | `HealthColors` if installed, else `DeathTracker`  | Who plays the hurt and heal effects. Shared with HealthColors.                                                                     |
-| `language`        | `en-US`                                           | Language of menus, messages and handouts (24 languages).                                                                           |
-| `hpBar`           | `1`                                               | The bar that holds hit points.                                                                                                     |
-| `bloodiedPercent` | `50`                                              | Bloodied at or below this percentage of maximum (`0` turns Bloodied off).                                                          |
-| `bloodiedMarker`  | `red`                                             | Marker for Bloodied (`none` for no marker).                                                                                        |
-| `dyingMarker`     | `sleepy`                                          | Marker for a dying PC.                                                                                                             |
-| `stableMarker`    | `green`                                           | Marker for a stable PC.                                                                                                            |
-| `deadMarker`      | `dead`                                            | Marker for the dead.                                                                                                               |
-| `pcDetection`     | `auto`                                            | `auto`: player-controlled or the sheet says PC. `players`: player-controlled only.                                                 |
-| `deathSaves`      | `on`                                              | Track death saves for PCs at 0.                                                                                                    |
-| `resetSheetSaves` | `on`                                              | Clear the sheet's death save boxes at the drop to 0 and when healed; show them on the 2024 sheet.                                  |
-| `successFields`   | `deathsave_succ1,deathsave_succ2,deathsave_succ3` | Sheet fields for successes (2014 and other sheets).                                                                                |
-| `failureFields`   | `deathsave_fail1,deathsave_fail2,deathsave_fail3` | Sheet fields for failures.                                                                                                         |
-| `massiveDamage`   | `off`                                             | A PC whose bar goes below 0 by at least its maximum dies outright.                                                                 |
-| `announce`        | `controllers`                                     | Who is told that a PC went down, became stable, died or got up: `off`, `gm`, `controllers`.                                        |
-| `deathLayer`      | `none`                                            | Move the dead to `none`, `gmlayer` or `map`.                                                                                       |
-| `deathTurnOrder`  | `keep`                                            | `keep` or `remove` the dead from the turn order.                                                                                   |
-| `deathActionsFor` | `npc`                                             | `npc`, or `all` for PCs as well.                                                                                                   |
-| `tintPlayers`     | `on`                                              | Tint PCs by hit points.                                                                                                            |
-| `tintNpcs`        | `on`                                              | Tint NPCs by hit points.                                                                                                           |
-| `hurtFx`          | `on`                                              | Play an effect when a token loses hit points.                                                                                      |
-| `hurtFxType`      | `splatter-blood`                                  | That effect.                                                                                                                       |
-| `healFx`          | `off`                                             | Play an effect when a token gains hit points.                                                                                      |
-| `healFxType`      | `glow-holy`                                       | That effect.                                                                                                                       |
+| Setting            | Default                                           | What it does                                                                                                                       |
+| ------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `deathSavesBy`     | `DeathTracker`                                    | Who handles death saves and the dying, stable and dead markers: `DeathTracker`, `HealthColors` or `off`. Shared with HealthColors. |
+| `coloursBy`        | `HealthColors` if installed, else `DeathTracker`  | Who colours tokens by hit points. Shared with HealthColors.                                                                        |
+| `effectsBy`        | `HealthColors` if installed, else `DeathTracker`  | Who plays the hurt and heal effects. Shared with HealthColors.                                                                     |
+| `language`         | `en-US`                                           | Language of menus, messages and handouts (24 languages).                                                                           |
+| `hpBar`            | `1`                                               | The bar that holds hit points.                                                                                                     |
+| `bloodiedPercent`  | `50`                                              | Bloodied at or below this percentage of maximum (`0` turns Bloodied off).                                                          |
+| `bloodiedMarker`   | `red`                                             | Marker for Bloodied (`none` for no marker).                                                                                        |
+| `dyingMarker`      | `sleepy`                                          | Marker for a dying PC.                                                                                                             |
+| `stableMarker`     | `green`                                           | Marker for a stable PC.                                                                                                            |
+| `deadMarker`       | `dead`                                            | Marker for the dead.                                                                                                               |
+| `pcDetection`      | `auto`                                            | `auto`: player-controlled or the sheet says PC. `players`: player-controlled only.                                                 |
+| `deathSaves`       | `on`                                              | Track death saves for PCs at 0.                                                                                                    |
+| `resetSheetSaves`  | `on`                                              | Clear the sheet's death save boxes at the drop to 0 and when healed; show them on the 2024 sheet.                                  |
+| `successFields`    | `deathsave_succ1,deathsave_succ2,deathsave_succ3` | Sheet fields for successes (2014 and other sheets).                                                                                |
+| `failureFields`    | `deathsave_fail1,deathsave_fail2,deathsave_fail3` | Sheet fields for failures.                                                                                                         |
+| `massiveDamage`    | `off`                                             | A PC whose bar goes below 0 by at least its maximum dies outright.                                                                 |
+| `announce`         | `controllers`                                     | Who is told that a PC went down, became stable, died or got up: `off`, `gm`, `controllers`.                                        |
+| `deathLayer`       | `none`                                            | Move the dead to `none`, `gmlayer` or `map`.                                                                                       |
+| `deathTurnOrder`   | `keep`                                            | `keep` or `remove` the dead from the turn order.                                                                                   |
+| `deathActionsFor`  | `npc`                                             | `npc`, or `all` for PCs as well.                                                                                                   |
+| `tintPlayers`      | `on`                                              | Tint PCs by hit points.                                                                                                            |
+| `tintNpcs`         | `on`                                              | Tint NPCs by hit points.                                                                                                           |
+| `hurtFx`           | `on`                                              | Play an effect when a token loses hit points.                                                                                      |
+| `hurtFxType`       | `splatter-blood`                                  | That effect.                                                                                                                       |
+| `healFx`           | `off`                                             | Play an effect when a token gains hit points.                                                                                      |
+| `healFxType`       | `glow-holy`                                       | That effect.                                                                                                                       |
+| `showReadyMessage` | `off`                                             | Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.                                 |
+
+Every setting can also be set on the Mod's page in the API Scripts screen (One-Click options).
+
+When DeathTracker is first installed it whispers the GM a welcome card. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
+
+## Languages
+
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!deathtracker set language <code>`, or by clicking its code in the Languages table of the **DeathTracker - Help** handout. A code that is not in the table is refused, and the language stays as it was.
+
+In Hebrew, cards, messages and handouts read from right to left; commands shown in them stay left to right.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Working with Other Mods
 
@@ -137,13 +182,14 @@ Add `--ids id1,id2` to work on tokens by ID instead of the selection.
 
 ### API
 
-| Function                              | What it does                                                                  |
-| ------------------------------------- | ----------------------------------------------------------------------------- |
-| `DeathTracker.check(token)`           | Judge a token now; returns its status.                                        |
-| `DeathTracker.getStatus(token)`       | `healthy`, `bloodied`, `dying`, `stable`, `dead`, or `null`.                  |
-| `DeathTracker.onStatusChange(fn)`     | Called with `{token, status, previous, isPc}` when a status changes.          |
-| `DeathTracker.ObserveTokenChange(fn)` | Version 0.1: called with `(token, prev)` after a hit point change is handled. |
-| `DeathTracker.isManagingDeathSaves()` | `true` when DeathTracker tracks death saves.                                  |
+| Function                              | What it does                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------- |
+| `DeathTracker.check(token)`           | Judge a token now; returns its status.                                          |
+| `DeathTracker.getStatus(token)`       | `healthy`, `bloodied`, `dying`, `stable`, `dead`, or `null`.                    |
+| `DeathTracker.onStatusChange(fn)`     | Called with `{token, status, previous, isPc}` when a status changes.            |
+| `DeathTracker.ObserveTokenChange(fn)` | Version 0.1: called with `(token, prev)` after a hit point change is handled.   |
+| `DeathTracker.isManagingDeathSaves()` | `true` when DeathTracker tracks death saves.                                    |
+| `DeathTracker.ownersChanged()`        | Bring tokens up to date after who handles what changed (HealthColors calls it). |
 
 ## Upgrading from Version 0.1
 
@@ -156,7 +202,7 @@ Add `--ids id1,id2` to work on tokens by ID instead of the selection.
 ## Credits
 
 - Original Mod by [Robin Kuiper](https://app.roll20.net/users/1226016/robin) ([GitHub](https://github.com/RobinKuiper/Roll20APIScripts), [Patreon](https://www.patreon.com/robinkuiper)), with TokenMod support by The Aaron.
-- Version 1.0 by [MidNiteShadow7](https://app.roll20.net/users/16506286/midniteshadow7) ([GitHub](https://github.com/steverobertsuk)).
+- Versions 1.0 and 1.1 by [MidNiteShadow7](https://app.roll20.net/users/16506286/midniteshadow7) ([GitHub](https://github.com/steverobertsuk)).
 
 ## License
 

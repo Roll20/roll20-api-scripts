@@ -77,7 +77,7 @@ export function toNumber(raw) {
     return Number.isFinite(raw) ? raw : null;
   }
   const text = toText(raw);
-  if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+  if (text === '' || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(text)) {
     return null;
   }
   return Number(text);

@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: '**DeathTracker {version}** の準備ができました。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+  },
   titles: {
     ready: 'DeathTracker の準備ができました。',
     menu: 'DeathTracker',
@@ -27,13 +31,13 @@ export default {
     nothingToRestore: 'それらのトークンはどれも DeathTracker が移動したものではありません。',
     roleSet: '{names}: {role}。',
     stabilised: '安定状態: {count}。',
-    notDown: 'それらのトークンにヒット・ポイント 0 の PC はいません。',
+    notDown: 'それらのトークンの中に、ヒット・ポイント 0 の PC はいません。',
     synced: '{name}: 成功 {s} 回、失敗 {f} 回。',
     macroCreated:
       'トークンアクション「{macro}」を作成しました。プレイヤーは死亡セーヴを振った後、自分のトークンを選択してこれをクリックします。',
     journalRebuilt: 'ハンドアウト「{help}」と「{deck}」を作り直しました。',
     resetDone: '設定を初期値に戻しました。',
-    restartNotNeeded: '再起動は不要です。今から新しいバーが使われます。',
+    restartNotNeeded: '再起動は不要です。これ以降は新しいバーが使われます。',
   },
   status: {
     healthy: '健康',
@@ -58,7 +62,7 @@ export default {
     stable: '{name} は安定状態になりました。',
     dead: '{name} は死亡しました。',
     up: '{name} は再び立ち上がりました。',
-    savesHint: 'シートでチェックされた死亡セーヴは、行われるたびに数えられます。',
+    savesHint: 'シートでチェックした死亡セーヴは、その都度数えられます。',
   },
   menu: {
     summary: 'このページ',
@@ -70,13 +74,14 @@ export default {
     hcNote: 'HealthColors が導入されています。',
   },
   buttons: {
+    hideReady: '読み込み時に隠す',
     menu: 'メニュー',
     status: '状態',
     checkPage: 'ページを確認',
     check: '選択を確認',
     settings: '設定',
     help: 'ヘルプ',
-    stable: '容態安定',
+    stable: '容態を安定',
     restore: '元に戻す',
     clear: 'マーカーを外す',
     pc: 'PC にする',
@@ -107,6 +112,7 @@ export default {
     general: '一般',
   },
   settings: {
+    showReadyMessage: '読み込み時に準備完了メッセージを表示',
     deathSavesBy: '死亡セーヴと HP 0 のマーカー',
     coloursBy: 'HP に応じた色付け',
     effectsBy: 'ダメージと回復のエフェクト',
@@ -160,11 +166,12 @@ export default {
     set: '設定を変更します。',
     reset: 'すべての設定を初期値に戻します。',
     config: 'バージョン 0.1 のコマンド: 設定を開くか、1 つ変更します (config bar|2)。',
-    journal: 'ヘルプと Command Deck のハンドアウトを作り直します。',
+    journal: 'ヘルプとコマンドデッキのハンドアウトを作り直します。',
     help: 'この一覧を表示します。',
     ids: '--ids id1,id2 を付けると、選択ではなく ID でトークンを指定できます。',
   },
   deck: {
+    title: 'コマンドデッキ',
     menuTitle: 'メニュー',
     menuDesc: 'メニュー、状態、設定、ヘルプ。',
     selectedTitle: '選択したトークン',
@@ -247,6 +254,8 @@ export default {
       colKey: '設定',
       colDesc: '内容',
       rows: {
+        showReadyMessage:
+          'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
         deathSavesBy:
           '死亡セーヴを記録し、瀕死・安定状態・死亡のマーカーを付ける Mod: DeathTracker、HealthColors、off。HealthColors と共有します。',
         coloursBy:
@@ -303,7 +312,7 @@ export default {
       points: [
         'マーカー、バー、色付け、エフェクトの設定は引き継がれます。',
         '!dead は引き続き使え、!dead config と !dead reset も同様です。',
-        'PC の Unconscious マーカーは瀕死マーカーになりました。',
+        'PC の気絶 (Unconscious) マーカーは瀕死マーカーになりました。',
         'バーを変えても再起動は不要になりました。',
       ],
     },
@@ -319,6 +328,7 @@ export default {
     languages: {
       heading: '言語',
       body: '!deathtracker set language <code> で言語を設定します。',
+      switch: 'コードをクリックするとその言語に切り替わります。',
       colLanguage: '言語',
       colNative: '現地語名',
       colCode: 'コード',

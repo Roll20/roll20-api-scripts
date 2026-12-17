@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: '**DeathTracker {version}** è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   titles: {
     ready: 'DeathTracker è pronto.',
     menu: 'DeathTracker',
@@ -31,7 +35,7 @@ export default {
     synced: '{name}: {s} successo/i, {f} fallimento/i.',
     macroCreated:
       'Creata l’azione del token «{macro}». Un giocatore seleziona il suo token e la clicca dopo aver tirato un tiro salvezza contro morte.',
-    journalRebuilt: 'Gli handout «{help}» e «{deck}» sono stati ricreati.',
+    journalRebuilt: 'Le dispense «{help}» e «{deck}» sono state ricreate.',
     resetDone: 'Le impostazioni sono tornate ai valori predefiniti.',
     restartNotNeeded: 'Non serve riavviare: la nuova barra viene usata da adesso.',
   },
@@ -71,6 +75,7 @@ export default {
     hcNote: 'HealthColors è installato.',
   },
   buttons: {
+    hideReady: 'Nascondi al caricamento',
     menu: 'Menu',
     status: 'Stato',
     checkPage: 'Controlla pagina',
@@ -80,20 +85,20 @@ export default {
     stable: 'Stabilizza',
     restore: 'Ripristina',
     clear: 'Togli segnalini',
-    pc: 'Rendi PG',
-    npc: 'Rendi PNG',
+    pc: 'Tratta come PG',
+    npc: 'Tratta come PNG',
     auto: 'Decidi in automatico',
     markers: 'Segnalini',
     macro: 'Crea macro dei tiri contro morte',
-    rebuild: 'Ricrea handout',
+    rebuild: 'Ricrea dispense',
     reset: 'Reimposta impostazioni',
     on: 'Attivo',
-    off: 'Spento',
+    off: 'Disattivo',
     back: 'Indietro',
   },
   prompts: {
     marker: 'Segnalino',
-    percent: 'Sanguinante pari o sotto (% del massimo)',
+    percent: 'Soglia Sanguinante (% del massimo)',
     fields: 'Nomi dei campi separati da virgole',
     fx: 'Effetto (tipo-colore)',
     language: 'Lingua',
@@ -108,12 +113,13 @@ export default {
     general: 'Generale',
   },
   settings: {
+    showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
     deathSavesBy: 'Tiri contro morte e segnalini a 0 PF',
     coloursBy: 'Colori della salute',
     effectsBy: 'Effetti di ferita e cura',
     language: 'Lingua',
     hpBar: 'Barra dei punti ferita',
-    bloodiedPercent: 'Sanguinante a',
+    bloodiedPercent: 'Soglia Sanguinante',
     bloodiedMarker: 'Segnalino Sanguinante',
     dyingMarker: 'Segnalino Morente',
     stableMarker: 'Segnalino Stabile',
@@ -124,7 +130,7 @@ export default {
     successFields: 'Campi dei successi',
     failureFields: 'Campi dei fallimenti',
     massiveDamage: 'Danni massicci',
-    announce: 'Annuncia',
+    announce: 'Annunci',
     deathLayer: 'Sposta i morti su',
     deathTurnOrder: 'Ordine dei turni',
     deathActionsFor: 'Si applica a',
@@ -138,12 +144,12 @@ export default {
   choices: {
     hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
     pcDetection: { auto: 'Giocatori o scheda', players: 'Controllato da un giocatore' },
-    deathLayer: { none: 'Resta dov’è', gmlayer: 'Livello GM', map: 'Livello mappa' },
+    deathLayer: { none: 'Non spostare', gmlayer: 'Livello GM', map: 'Livello mappa' },
     deathTurnOrder: { keep: 'Mantieni', remove: 'Rimuovi' },
     deathActionsFor: { npc: 'PNG', all: 'PNG e PG' },
-    announce: { off: 'Spento', gm: 'GM', controllers: 'GM e giocatori' },
+    announce: { off: 'Disattivo', gm: 'GM', controllers: 'GM e giocatori' },
     none: 'Nessuno',
-    notInstalled: 'non installata',
+    notInstalled: 'non installato',
   },
   help: {
     menu: 'Apri il menu.',
@@ -162,11 +168,12 @@ export default {
     set: 'Cambia un’impostazione.',
     reset: 'Riporta ogni impostazione al valore predefinito.',
     config: 'Comandi della versione 0.1: apri le impostazioni, o cambiane una (config bar|2).',
-    journal: 'Ricrea gli handout Aiuto e Command Deck.',
+    journal: 'Ricrea le dispense «Aiuto» e «Pannello comandi».',
     help: 'Mostra questo elenco.',
     ids: 'Aggiungi --ids id1,id2 per agire sui token per ID invece che sulla selezione.',
   },
   deck: {
+    title: 'Pannello comandi',
     menuTitle: 'Menu',
     menuDesc: 'Il menu, lo stato, le impostazioni e l’aiuto.',
     selectedTitle: 'Token selezionati',
@@ -174,14 +181,14 @@ export default {
     roleTitle: 'PG o PNG',
     roleDesc: 'Per i personaggi dei token selezionati.',
     toolsTitle: 'Strumenti',
-    toolsDesc: 'I segnalini, la macro dei tiri contro morte e questi handout.',
-    footer: 'La guida completa è nell’handout «{help}».',
+    toolsDesc: 'I segnalini, la macro dei tiri contro morte e queste dispense.',
+    footer: 'La guida completa è nella dispensa «{help}».',
   },
   handout: {
     versionLabel: 'Versione',
     subtitle:
       'Sanguinante, morente, stabile e morto, dai punti ferita e dai tiri salvezza contro morte',
-    footer: 'I pulsanti per ogni comando sono in «{deck}».',
+    footer: 'I pulsanti di tutti i comandi sono in «{deck}».',
     overview: {
       heading: 'Panoramica',
       body: 'DeathTracker osserva la barra dei punti ferita di ogni token. Segna i token sanguinanti o morti, tiene traccia dei tiri salvezza contro morte dei personaggi giocanti a 0 punti ferita, e può togliere i morti dalla mappa e dall’ordine dei turni.',
@@ -199,8 +206,8 @@ export default {
     statuses: {
       heading: 'Stati',
       points: [
-        'In salute: sopra la quota Sanguinante dei punti ferita massimi (nessun segnalino).',
-        'Sanguinante: pari o sotto quella quota (50% salvo modifiche).',
+        'In salute: sopra la soglia Sanguinante (nessun segnalino).',
+        'Sanguinante: alla soglia o sotto (il 50% dei punti ferita massimi, salvo modifiche).',
         'Morente: un PG a 0 punti ferita che sta facendo tiri salvezza contro morte.',
         'Stabile: un PG a 0 con tre successi, o stabilizzato con il comando stable.',
         'Morto: un PNG a 0, un PG con tre fallimenti, o un PG ucciso da danni massicci.',
@@ -212,27 +219,27 @@ export default {
       points: [
         'Scheda D&D 2024: letti dalla scheda man mano che si spuntano le caselle o si tirano i tiri salvezza.',
         'Scheda D&D 2014 e altre con caselle: letti dai campi dei successi e dei fallimenti nelle Impostazioni.',
-        'La scheda conserva le vecchie spunte dopo la cura, quindi i tiri vengono contati dal momento in cui il PG scende a 0. Con Svuota le caselle della scheda attivo, DeathTracker svuota le caselle della scheda quando il PG scende a 0 e quando viene curato, e mostra le caselle dei tiri contro morte della scheda D&D 2024 quando un PG scende a 0 dalla barra del token.',
+        'La scheda conserva le vecchie spunte dopo la cura, quindi i tiri vengono contati dal momento in cui il PG scende a 0. Con «Svuota le caselle della scheda» attivo, DeathTracker svuota le caselle della scheda quando il PG scende a 0 e quando viene curato, e mostra le caselle dei tiri contro morte della scheda D&D 2024 quando un PG scende a 0 dalla barra del token.',
         'Se la scheda non si può leggere, crea la macro dei tiri contro morte (!deathtracker macro): i giocatori selezionano il loro token e la cliccano dopo ogni tiro.',
-        'Chi è un PG: un token o personaggio controllato da un giocatore, o (Giocatori o scheda) uno la cui scheda dice che non è un PNG. Usa Rendi PG / Rendi PNG per decidere per un personaggio.',
+        'Chi è un PG: un token o personaggio controllato da un giocatore oppure, con «Giocatori o scheda», uno la cui scheda dice che non è un PNG. Usa «Tratta come PG» / «Tratta come PNG» per decidere tu per un singolo personaggio.',
       ],
     },
     onDeath: {
       heading: 'Quando un token muore',
       points: [
-        'Sposta i morti sul livello GM o sul livello mappa, e toglili dall’ordine dei turni. Entrambe le opzioni sono spente all’inizio.',
-        'Si applica solo ai PNG, a meno che non sia impostato su PNG e PG.',
-        'Curare un token morto gli toglie i segnalini ma non lo rimette a posto. Selezionalo e usa Ripristina (torna nell’ordine dei turni con la sua iniziativa).',
-        'Danni massicci (spento all’inizio): un PG la cui barra scende sotto 0 di almeno il suo massimo muore sul colpo. La scheda 2024 si ferma a 0, quindi funziona solo quando nella barra si scrive un valore sotto 0.',
+        'Sposta i morti sul livello GM o sul livello mappa, e toglili dall’ordine dei turni. Entrambe le opzioni sono disattivate all’inizio.',
+        'Si applica solo ai PNG, a meno che l’impostazione non sia «PNG e PG».',
+        'Curare un token morto gli toglie i segnalini ma non lo rimette a posto. Selezionalo e usa «Ripristina» (torna nell’ordine dei turni con la sua iniziativa).',
+        'Danni massicci (disattivato all’inizio): un PG la cui barra scende sotto 0 di almeno il suo massimo muore sul colpo. La scheda 2024 si ferma a 0, quindi funziona solo quando nella barra si scrive un valore sotto 0.',
       ],
     },
     healthColors: {
       heading: 'HealthColors e altre Mod',
       points: [
-        'Chi gestisce cosa, nelle Impostazioni, sceglie quale Mod si occupa dei tiri contro morte (con i segnalini di morente, stabile e morto), dei colori della salute e degli effetti di ferita e cura: DeathTracker, HealthColors o Spento. HealthColors dalla 2.5 in poi mostra la stessa scelta, e cambiarla in una delle due Mod la cambia per entrambe.',
+        'L’impostazione «Chi gestisce cosa» sceglie quale Mod si occupa dei tiri contro morte (con i segnalini di morente, stabile e morto), dei colori della salute e degli effetti di ferita e cura: DeathTracker, HealthColors o Disattivo. HealthColors dalla 2.5 in poi mostra la stessa scelta, e cambiarla in una delle due Mod la cambia per entrambe.',
         'All’inizio DeathTracker gestisce i tiri contro morte e HealthColors i colori e gli effetti. Senza HealthColors, DeathTracker gestisce tutti e tre.',
         'Le versioni di HealthColors precedenti alla 2.5 non condividono la scelta: spegni i loro tiri contro morte con !aura deathsaves off.',
-        'Le modifiche fatte da TokenMod vengono viste. Le altre Mod possono chiamare DeathTracker.check(token) dopo aver cambiato i punti ferita.',
+        'Le modifiche fatte da TokenMod vengono rilevate. Le altre Mod possono chiamare DeathTracker.check(token) dopo aver cambiato i punti ferita.',
         'DeathTracker toglie solo i segnalini che ha messo lui.',
       ],
     },
@@ -250,13 +257,15 @@ export default {
       colKey: 'Impostazione',
       colDesc: 'Cosa fa',
       rows: {
+        showReadyMessage:
+          "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
         deathSavesBy:
           'Chi tiene traccia dei tiri contro morte e mette i segnalini di morente, stabile e morto: DeathTracker, HealthColors o off. Condiviso con HealthColors.',
         coloursBy:
           'Chi colora i token in base ai punti ferita: DeathTracker (la sua tinta), HealthColors o off. Condiviso con HealthColors.',
         effectsBy:
           'Chi riproduce gli effetti di ferita e cura: DeathTracker, HealthColors o off. Condiviso con HealthColors.',
-        language: 'Lingua di menu, messaggi e handout.',
+        language: 'Lingua di menu, messaggi e dispense.',
         hpBar: 'La barra che contiene i punti ferita (1, 2 o 3).',
         bloodiedPercent:
           'Sanguinante pari o sotto questa percentuale dei punti ferita massimi (0 disattiva Sanguinante).',
@@ -318,14 +327,15 @@ export default {
       heading: 'Risoluzione dei problemi',
       points: [
         'Non succede niente: controlla la barra dei punti ferita nelle Impostazioni, e che la barra contenga un numero.',
-        'Un PG viene trattato come PNG: selezionalo e premi Rendi PG, o lascia che un giocatore controlli il personaggio.',
+        'Un PG viene trattato come PNG: selezionalo e premi «Tratta come PG», o lascia che un giocatore controlli il personaggio.',
         'Un segnalino non si vede: usa !deathtracker markers e scegli un nome dall’elenco.',
-        'I punti ferita cambiati da un’altra Mod non vengono visti: quella Mod deve chiamare DeathTracker.check(token).',
+        'I punti ferita cambiati da un’altra Mod non vengono rilevati: quella Mod deve chiamare DeathTracker.check(token).',
       ],
     },
     languages: {
       heading: 'Lingue',
       body: 'Imposta la lingua con !deathtracker set language <code>.',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
       colLanguage: 'Lingua',
       colNative: 'Nome originale',
       colCode: 'Codice',

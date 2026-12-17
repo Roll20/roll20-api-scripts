@@ -24,29 +24,14 @@ export function listMarkers() {
       seen.set(t, { tag: t, name: toText(name) || t });
     }
   };
-  try {
-    if (
-      typeof libTokenMarkers !== 'undefined' &&
-      typeof libTokenMarkers.getOrderedList === 'function'
-    ) {
-      for (const m of libTokenMarkers.getOrderedList()) {
-        add(m.tag, m.name);
-      }
-    }
-  } catch {
-    // Fall back to the campaign's own list.
+  for (const m of libraryMarkers()) {
+    add(m?.tag, m?.name);
   }
   if (!seen.size) {
     for (const tag of COLOUR_MARKERS) {
       add(tag, tag);
     }
-    let custom = [];
-    try {
-      custom = JSON.parse(Campaign().get('token_markers') || '[]');
-    } catch {
-      custom = [];
-    }
-    for (const m of Array.isArray(custom) ? custom : []) {
+    for (const m of campaignMarkers()) {
       add(m?.tag, m?.name);
     }
     for (const tag of BUILTIN_MARKERS) {
@@ -54,6 +39,39 @@ export function listMarkers() {
     }
   }
   return [...seen.values()];
+}
+
+/**
+ * Returns libTokenMarkers' list, or an empty list when it is not installed or fails.
+ *
+ * @returns {object[]} Markers with tag and name.
+ */
+function libraryMarkers() {
+  try {
+    if (
+      typeof libTokenMarkers !== 'undefined' &&
+      typeof libTokenMarkers.getOrderedList === 'function'
+    ) {
+      return [...libTokenMarkers.getOrderedList()];
+    }
+  } catch {
+    // Fall back to the campaign's own list.
+  }
+  return [];
+}
+
+/**
+ * Returns the campaign's custom token markers.
+ *
+ * @returns {object[]} Markers with tag and name (entries may be junk).
+ */
+function campaignMarkers() {
+  try {
+    const custom = JSON.parse(Campaign().get('token_markers') || '[]');
+    return Array.isArray(custom) ? custom : [];
+  } catch {
+    return [];
+  }
 }
 
 /**

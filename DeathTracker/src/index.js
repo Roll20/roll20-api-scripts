@@ -1,6 +1,6 @@
 // DeathTracker: start-up, event wiring and the public DeathTracker object.
 
-import { whisper, whisperWarning } from './chat.js';
+import { whisperWarning } from './chat.js';
 import { handleChat, refreshForOwners } from './commands.js';
 import { SCRIPT_LAST_UPDATED, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { handleAttributeChange, startPoll } from './deathsaves.js';
@@ -19,6 +19,7 @@ import {
   getState,
   initialiseState,
 } from './state.js';
+import { sendStartMessage } from './ready.js';
 import { judge, onStatusChange } from './tracker.js';
 
 let started = false;
@@ -98,7 +99,7 @@ function start() {
     return;
   }
   started = true;
-  const { fresh, migrated } = initialiseState();
+  const { migrated } = initialiseState();
   const s = getState();
   applyGlobalConfig();
   const lang = getLang();
@@ -116,19 +117,9 @@ function start() {
   installHandouts();
 
   const sandbox = getSandboxVersion();
-  log(
-    `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${sandbox ? `Mod Script Sandbox v${sandbox}` : ''}`
-  );
-  if (fresh || migrated) {
-    const lines = [t('messages.readyHint', lang)];
-    if (migrated) {
-      lines.push(t('messages.migrated', lang));
-    }
-    if (fresh && healthColorsShares()) {
-      lines.push(t('messages.healthColors', lang));
-    }
-    whisper(null, t('titles.ready', lang), lines.map((l) => `<div>${l}</div>`).join(''));
-  }
+  const sandboxNote = sandbox ? 'Mod Script Sandbox v' + sandbox : '';
+  log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${sandboxNote}`);
+  sendStartMessage(migrated);
   // HealthColors before 2.5 does not read who handles what, so it may track
   // death saves as well.
   if (

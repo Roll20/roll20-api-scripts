@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: '**DeathTracker {version}** is gereed.',
+    hint: 'Skakel “{setting}” in Instellings aan om elke keer as die API-sandput begin ’n kort gereed-kaart te sien.',
+  },
   titles: {
     ready: 'DeathTracker is gereed.',
     menu: 'DeathTracker',
@@ -13,14 +17,14 @@ export default {
     migrated:
       'Jou DeathTracker 0.1-instellings is oorgedra. !dead werk steeds; !deathtracker is die nuwe opdrag.',
     healthColors:
-      'HealthColors is geïnstalleer: DeathTracker hanteer doodsreddingsgooie en die sterwend-, stabiel- en dood-merkers, en HealthColors die gesondheidskleure en seer-/genesingseffekte. Verander in Instellings wie wat hanteer.',
+      'HealthColors is geïnstalleer: DeathTracker hanteer doodsreddingsgooie en die sterwend-, stabiel- en dood-merkers, en HealthColors die gesondheidskleure en beserings- en genesingseffekte. Verander in Instellings wie wat hanteer.',
     healthColorsSaves:
       'HealthColors hou ook doodsreddingsgooie dop en sit sterwend-merkers. Skakel een van die twee af (!aura deathsaves off) sodat hulle nie oor merkers baklei nie.',
     settingChanged: '{setting} is nou {value}.',
-    settingRejected: '"{value}" is nie ’n geldige waarde vir {setting} nie.',
-    unknownSetting: 'Daar is geen instelling met die naam "{setting}" nie.',
+    settingRejected: '“{value}” is nie ’n geldige waarde vir {setting} nie.',
+    unknownSetting: 'Daar is geen instelling met die naam “{setting}” nie.',
     markerUnknown:
-      'Hierdie speletjie het geen merker "{marker}" nie, so dit sal nie wys nie. Gebruik !deathtracker markers om die name te sien wat jy kan gebruik.',
+      'Hierdie spel het geen merker “{marker}” nie, so dit sal nie wys nie. Gebruik !deathtracker markers om die beskikbare name te sien.',
     checked: '{count} token(s) nagegaan.',
     cleared: 'DeathTracker-merkers van {count} token(s) verwyder.',
     restored: '{count} token(s) teruggesit.',
@@ -30,8 +34,8 @@ export default {
     notDown: 'Geen van daardie tokens is ’n PC met 0 lewenspunte nie.',
     synced: '{name}: {s} sukses(se), {f} mislukking(s).',
     macroCreated:
-      'Die tokenaksie "{macro}" is gemaak. ’n Speler kies sy token en klik daarop nadat hy ’n doodsreddingsgooi gegooi het.',
-    journalRebuilt: 'Die uitdeelstukke "{help}" en "{deck}" is herbou.',
+      'Die tokenaksie “{macro}” is gemaak. ’n Speler kies hul token en klik daarop ná elke doodsreddingsgooi.',
+    journalRebuilt: 'Die uitdeelstukke “{help}” en “{deck}” is herbou.',
     resetDone: 'Die instellings is terug op hul verstekwaardes.',
     restartNotNeeded: 'Geen herbegin nodig nie: die nuwe balk word van nou af gebruik.',
   },
@@ -65,15 +69,16 @@ export default {
     down: 'PC’s wat neer is',
     noneDown: 'Geen PC’s is neer nie.',
     tools: 'Gereedskap',
-    sandbox: 'Mod-sandbox: {version}',
+    sandbox: 'Mod-sandput: {version}',
     sandboxUnknown: 'onbekend',
     hcNote: 'HealthColors is geïnstalleer.',
   },
   buttons: {
+    hideReady: 'Versteek by laai',
     menu: 'Kieslys',
     status: 'Status',
     checkPage: 'Gaan bladsy na',
-    check: 'Gaan gekose na',
+    check: 'Gaan keuse na',
     settings: 'Instellings',
     help: 'Hulp',
     stable: 'Stabiliseer',
@@ -81,7 +86,7 @@ export default {
     clear: 'Vee merkers uit',
     pc: 'Maak PC',
     npc: 'Maak NPC',
-    auto: 'Besluit outomaties',
+    auto: 'Outomaties',
     markers: 'Merkers',
     macro: 'Maak doodsreddingsgooi-makro',
     rebuild: 'Herbou uitdeelstukke',
@@ -107,9 +112,10 @@ export default {
     general: 'Algemeen',
   },
   settings: {
+    showReadyMessage: 'Wys die gereed-boodskap by laai',
     deathSavesBy: 'Doodsreddingsgooie en 0-LP-merkers',
     coloursBy: 'Gesondheidskleure',
-    effectsBy: 'Seer- en genesingseffekte',
+    effectsBy: 'Beserings- en genesingseffekte',
     language: 'Taal',
     hpBar: 'Lewenspuntebalk',
     bloodiedPercent: 'Bebloed op',
@@ -129,8 +135,8 @@ export default {
     deathActionsFor: 'Geld vir',
     tintPlayers: 'Tint PC’s',
     tintNpcs: 'Tint NPC’s',
-    hurtFx: 'Seer-effek',
-    hurtFxType: 'Tipe seer-effek',
+    hurtFx: 'Beseringseffek',
+    hurtFxType: 'Tipe beseringseffek',
     healFx: 'Genesingseffek',
     healFxType: 'Tipe genesingseffek',
   },
@@ -154,7 +160,7 @@ export default {
     restore:
       'Sit dooie tokens wat DeathTracker geskuif het terug op hul laag en in die beurtvolgorde.',
     role: 'Behandel die karakters van die gekose tokens as PC’s of NPC’s, of laat DeathTracker besluit.',
-    markers: 'Lys die merkers wat hierdie speletjie het, met die name om te gebruik.',
+    markers: 'Lys die merkers wat hierdie spel het, met die name wat jy kan gebruik.',
     macro:
       'Maak ’n tokenaksie waarop spelers klik om hul doodsreddingsgooie te stuur (vir blaaie wat DeathTracker nie kan lees nie).',
     dsync: 'Gestuur deur die doodsreddingsgooi-makro.',
@@ -162,11 +168,12 @@ export default {
     set: 'Verander ’n instelling.',
     reset: 'Stel elke instelling terug na sy verstekwaarde.',
     config: 'Opdragte van weergawe 0.1: maak die instellings oop, of verander een (config bar|2).',
-    journal: 'Herbou die Hulp- en Command Deck-uitdeelstukke.',
+    journal: 'Herbou die hulp- en opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
-    ids: 'Voeg --ids id1,id2 by om op tokens volgens ID te werk in plaas van die keuse.',
+    ids: 'Voeg --ids id1,id2 by om tokens volgens ID aan te dui in plaas daarvan om hulle te kies.',
   },
   deck: {
+    title: 'Opdragpaneel',
     menuTitle: 'Kieslys',
     menuDesc: 'Die kieslys, status, instellings en hulp.',
     selectedTitle: 'Gekose tokens',
@@ -175,12 +182,12 @@ export default {
     roleDesc: 'Vir die karakters van die gekose tokens.',
     toolsTitle: 'Gereedskap',
     toolsDesc: 'Merkers, die doodsreddingsgooi-makro en hierdie uitdeelstukke.',
-    footer: 'Die volledige gids is in die uitdeelstuk "{help}".',
+    footer: 'Die volledige gids is in die uitdeelstuk “{help}”.',
   },
   handout: {
     versionLabel: 'Weergawe',
     subtitle: 'Bebloed, sterwend, stabiel en dood, uit lewenspunte en doodsreddingsgooie',
-    footer: 'Knoppies vir elke opdrag is in "{deck}".',
+    footer: 'Knoppies vir elke opdrag is in die uitdeelstuk “{deck}”.',
     overview: {
       heading: 'Oorsig',
       body: 'DeathTracker hou die lewenspuntebalk van elke token dop. Dit merk tokens wat bebloed of dood is, hou doodsreddingsgooie dop vir spelerkarakters met 0 lewenspunte, en kan die dooies van die kaart af en uit die beurtvolgorde skuif.',
@@ -189,8 +196,8 @@ export default {
       heading: 'Vinnige begin',
       steps: [
         'Sit lewenspunte in Balk 1 (of kies ’n ander balk in Instellings).',
-        'Beskadig ’n token: op die helfte van sy maksimum kry dit die Bebloed-merker; op 0 kry ’n NPC die Dood-merker.',
-        '’n PC op 0 kry die Sterwend-merker. Merk doodsreddingsgooie op die blad: drie suksesse maak dit Stabiel, drie mislukkings Dood.',
+        'Beskadig ’n token: op die helfte van sy maksimum kry dit die Bebloed-merker, en ’n NPC op 0 kry die Dood-merker.',
+        '’n PC op 0 kry die Sterwend-merker. Merk doodsreddingsgooie op die blad: ná drie suksesse is dit Stabiel, ná drie mislukkings Dood.',
         'Genees dit bo 0 en die merkers verdwyn.',
         'Tik !deathtracker vir die kieslys.',
       ],
@@ -198,8 +205,8 @@ export default {
     statuses: {
       heading: 'Statusse',
       points: [
-        'Gesond: bo die Bebloed-deel van die maksimum lewenspunte (geen merker).',
-        'Bebloed: op of onder daardie deel (50% tensy verander).',
+        'Gesond: lewenspunte bo die Bebloed-drempel (geen merker).',
+        'Bebloed: op of onder daardie drempel (by verstek 50% van die maksimum).',
         'Sterwend: ’n PC met 0 lewenspunte wat doodsreddingsgooie maak.',
         'Stabiel: ’n PC op 0 met drie suksesse, of gestabiliseer met die stable-opdrag.',
         'Dood: ’n NPC op 0, ’n PC met drie mislukkings, of ’n PC wat deur massiewe skade gedood is.',
@@ -209,11 +216,11 @@ export default {
     deathSaves: {
       heading: 'Doodsreddingsgooie',
       points: [
-        'D&D 2024-blad: gelees van die blad soos blokkies gemerk of gooie gegooi word.',
-        'D&D 2014-blad en ander met merkblokkies: gelees uit die sukses- en mislukkingvelde in Instellings.',
-        'Die blad hou ou merke ná genesing, so gooie word getel van die oomblik dat die PC tot 0 daal. Met Vee blokkies op blad uit aan, vee DeathTracker die blad se blokkies uit wanneer die PC tot 0 daal en wanneer dit genees word, en wys dit die D&D 2024-blad se doodsreddingsgooi-blokkies wanneer ’n PC via die tokenbalk tot 0 daal.',
+        'D&D 2024-blad: die gooie word van die blad gelees sodra blokkies gemerk of gooie gegooi word.',
+        'D&D 2014-blad en ander blaaie met merkblokkies: die gooie word gelees uit die sukses- en mislukkingvelde wat in Instellings gestel is.',
+        'Die blad hou ou merke ná genesing, so gooie word getel van die oomblik dat die PC tot 0 daal. As “Vee blokkies op blad uit” aan is, vee DeathTracker die blad se blokkies uit wanneer die PC tot 0 daal en wanneer dit genees word, en wys dit die D&D 2024-blad se doodsreddingsgooi-blokkies wanneer ’n PC via die tokenbalk tot 0 daal.',
         'As die blad nie gelees kan word nie, maak die doodsreddingsgooi-makro (!deathtracker macro): spelers kies hul token en klik daarop ná elke gooi.',
-        'Wie is ’n PC: ’n token of karakter wat deur ’n speler beheer word, of (Spelers of blad) een wie se blad sê dit is nie ’n NPC nie. Gebruik Maak PC / Maak NPC om vir ’n karakter te besluit.',
+        'Wie is ’n PC: ’n token of karakter wat deur ’n speler beheer word, of (met die keuse Spelers of blad) ’n karakter wie se blad nie sê dit is ’n NPC nie. Met Maak PC / Maak NPC besluit jy dit vir ’n bepaalde karakter.',
       ],
     },
     onDeath: {
@@ -221,14 +228,14 @@ export default {
       points: [
         'Skuif die dooies na die GM-laag of die Kaartlaag, en haal hulle uit die beurtvolgorde. Albei is aanvanklik af.',
         'Geld net vir NPC’s, tensy dit op NPC’s en PC’s gestel is.',
-        'Om ’n dooie token te genees haal sy merkers af, maar skuif dit nie terug nie. Kies dit en gebruik Herstel (dit gaan terug in die beurtvolgorde met sy inisiatief).',
-        'Massiewe skade (aanvanklik af): ’n PC wie se balk met minstens sy maksimum onder 0 gaan, sterf dadelik. Die 2024-blad stop by 0, so dit werk net wanneer die waarde onder 0 in die balk getik word.',
+        'Om ’n dooie token te genees haal sy merkers af, maar skuif dit nie terug nie. Kies dit en druk Herstel (dit gaan terug in die beurtvolgorde met sy inisiatief).',
+        'Massiewe skade (aanvanklik af): ’n PC wie se balk met minstens sy maksimum onder 0 gaan, sterf dadelik. Die 2024-blad stop by 0, so dit werk net as jy ’n waarde onder 0 in die balk tik.',
       ],
     },
     healthColors: {
       heading: 'HealthColors en ander Mods',
       points: [
-        'Wie hanteer wat, in Instellings, bepaal watter Mod doodsreddingsgooie (met die sterwend-, stabiel- en dood-merkers), gesondheidskleure en seer-/genesingseffekte hanteer: DeathTracker, HealthColors of Af. HealthColors 2.5 en later wys dieselfde keuse, en ’n verandering in enige van die twee Mods geld vir albei.',
+        '“Wie hanteer wat” in Instellings bepaal watter Mod doodsreddingsgooie (met die sterwend-, stabiel- en dood-merkers), gesondheidskleure en beserings- en genesingseffekte hanteer: DeathTracker, HealthColors of Af. HealthColors 2.5 en later wys dieselfde keuse, en ’n verandering in enige van die twee Mods geld vir albei.',
         'Aanvanklik hanteer DeathTracker doodsreddingsgooie en HealthColors die kleure en effekte. Sonder HealthColors hanteer DeathTracker al drie.',
         'HealthColors voor 2.5 deel nie die keuse nie: skakel sy doodsreddingsgooie af met !aura deathsaves off.',
         'Veranderings wat TokenMod maak, word raakgesien. Ander Mods kan DeathTracker.check(token) roep nadat hulle lewenspunte verander het.',
@@ -245,16 +252,18 @@ export default {
     settings: {
       heading: 'Instellings',
       intro:
-        'Verander hulle in die kieslys, met !deathtracker set <setting> <value>, of in die Mod-biblioteek se opsies.',
+        'Verander hulle in die kieslys, met !deathtracker set <instelling> <waarde>, of in die Mod-biblioteek se opsies.',
       colKey: 'Instelling',
       colDesc: 'Wat dit doen',
       rows: {
+        showReadyMessage:
+          'Fluister die GM ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.',
         deathSavesBy:
           'Wie doodsreddingsgooie dophou en die sterwend-, stabiel- en dood-merkers sit: DeathTracker, HealthColors of off. Gedeel met HealthColors.',
         coloursBy:
           'Wie tokens volgens lewenspunte kleur: DeathTracker (sy tint), HealthColors of off. Gedeel met HealthColors.',
         effectsBy:
-          'Wie die seer- en genesingseffekte speel: DeathTracker, HealthColors of off. Gedeel met HealthColors.',
+          'Wie die beserings- en genesingseffekte speel: DeathTracker, HealthColors of off. Gedeel met HealthColors.',
         language: 'Taal van kieslyste, boodskappe en uitdeelstukke.',
         hpBar: 'Die balk wat die lewenspunte hou (1, 2 of 3).',
         bloodiedPercent:
@@ -274,7 +283,8 @@ export default {
         announce:
           'Wie hoor wanneer ’n PC neergaan, stabiel word, sterf of opstaan: off, gm of controllers.',
         deathLayer: 'Skuif die dooies na: none, gmlayer of map.',
-        deathTurnOrder: 'keep (hou) of remove (verwyder) die dooies uit die beurtvolgorde.',
+        deathTurnOrder:
+          'keep: die dooies bly in die beurtvolgorde; remove: hulle word daaruit verwyder.',
         deathActionsFor: 'npc: skuif en beurtvolgorde geld vir NPC’s; all: ook vir PC’s.',
         tintPlayers: 'Tint PC’s van groen na rooi soos hulle lewenspunte verloor.',
         tintNpcs: 'Tint NPC’s op dieselfde manier.',
@@ -322,7 +332,8 @@ export default {
     },
     languages: {
       heading: 'Tale',
-      body: 'Stel die taal met !deathtracker set language <code>.',
+      body: 'Stel die taal met !deathtracker set language <kode>.',
+      switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
       colLanguage: 'Taal',
       colNative: 'Eie naam',
       colCode: 'Kode',
@@ -336,7 +347,7 @@ export default {
   },
   errors: {
     gmOnly: 'Net die GM kan daardie DeathTracker-opdrag gebruik.',
-    unknownCommand: 'DeathTracker het geen opdrag "{command}" nie.',
+    unknownCommand: 'DeathTracker het geen opdrag “{command}” nie.',
     noTokens: 'Kies eers een of meer tokens (of voeg --ids by).',
     notYourToken: 'Jy beheer nie daardie token nie.',
     hint: 'Tik !deathtracker help vir die lys opdragte.',

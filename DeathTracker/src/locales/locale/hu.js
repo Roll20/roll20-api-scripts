@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: 'A **DeathTracker {version}** készen áll.',
+    hint: 'Ha az API-homokozó minden indításakor szeretnél egy rövid készenléti kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   titles: {
     ready: 'A DeathTracker készen áll.',
     menu: 'DeathTracker',
@@ -9,18 +13,18 @@ export default {
     markers: 'Tokenjelölők',
   },
   messages: {
-    readyHint: 'Írd be: !deathtracker a menü megnyitásához.',
+    readyHint: 'A menüt a !deathtracker paranccsal nyithatod meg.',
     migrated:
       'A DeathTracker 0.1 beállításaid átkerültek. A !dead továbbra is működik; a !deathtracker az új parancs.',
     healthColors:
       'A HealthColors telepítve van: a DeathTracker kezeli a halál elleni mentődobásokat és a haldokló, stabil és halott jelölőket, a HealthColors pedig az életerő-színeket és a sebződés/gyógyulás effekteket. Hogy ki mit kezel, azt a Beállításokban módosíthatod.',
     healthColorsSaves:
-      'A HealthColors is követi a halál elleni mentődobásokat és haldokló jelölőket tesz fel. Kapcsold ki az egyiket (!aura deathsaves off), hogy ne harcoljanak a jelölőkön.',
+      'A HealthColors is követi a halál elleni mentődobásokat és haldokló jelölőket tesz fel. Kapcsold ki az egyiket (!aura deathsaves off), hogy ne írják felül egymás jelölőit.',
     settingChanged: '{setting} új értéke: {value}.',
-    settingRejected: '"{value}" nem érvényes érték ehhez: {setting}.',
-    unknownSetting: 'Nincs "{setting}" nevű beállítás.',
+    settingRejected: 'A(z) „{value}” nem érvényes érték ehhez: {setting}.',
+    unknownSetting: 'Nincs „{setting}” nevű beállítás.',
     markerUnknown:
-      'Ebben a játékban nincs "{marker}" jelölő, így nem fog látszani. A !deathtracker markers paranccsal láthatod a használható neveket.',
+      'Ebben a játékban nincs „{marker}” jelölő, így nem fog látszani. A !deathtracker markers paranccsal láthatod a használható neveket.',
     checked: 'Ellenőrzött tokenek: {count}.',
     cleared: 'DeathTracker-jelölők eltávolítva ennyi tokenről: {count}.',
     restored: 'Visszahelyezett tokenek: {count}.',
@@ -30,8 +34,8 @@ export default {
     notDown: 'Ezek közül egyik token sem 0 életerőpontos JK.',
     synced: '{name}: {s} siker, {f} kudarc.',
     macroCreated:
-      'Elkészült a(z) "{macro}" tokenművelet. A játékos kijelöli a tokenjét, és halál elleni mentődobás után rákattint.',
-    journalRebuilt: 'A(z) "{help}" és "{deck}" segédletek újra elkészültek.',
+      'Elkészült a(z) „{macro}” tokenművelet. A játékos kijelöli a tokenjét, és halál elleni mentődobás után rákattint.',
+    journalRebuilt: 'A(z) „{help}” és „{deck}” segédanyag újra elkészült.',
     resetDone: 'A beállítások visszaálltak az alapértékekre.',
     restartNotNeeded: 'Nincs szükség újraindításra: mostantól az új sáv van használatban.',
   },
@@ -70,6 +74,7 @@ export default {
     hcNote: 'A HealthColors telepítve van.',
   },
   buttons: {
+    hideReady: 'Elrejtés betöltéskor',
     menu: 'Menü',
     status: 'Állapot',
     checkPage: 'Lap ellenőrzése',
@@ -77,14 +82,14 @@ export default {
     settings: 'Beállítások',
     help: 'Súgó',
     stable: 'Stabilizálás',
-    restore: 'Visszaállítás',
+    restore: 'Visszahelyezés',
     clear: 'Jelölők törlése',
     pc: 'Legyen JK',
     npc: 'Legyen NJK',
-    auto: 'Automatikus döntés',
+    auto: 'Automatikus',
     markers: 'Jelölők',
     macro: 'Halálmentő makró készítése',
-    rebuild: 'Segédletek újraépítése',
+    rebuild: 'Segédanyagok újraépítése',
     reset: 'Beállítások visszaállítása',
     on: 'Be',
     off: 'Ki',
@@ -107,6 +112,7 @@ export default {
     general: 'Általános',
   },
   settings: {
+    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
     deathSavesBy: 'Halálmentők és 0 ÉP-s jelölők',
     coloursBy: 'Életerő-színek',
     effectsBy: 'Sebződés/gyógyulás effektek',
@@ -126,7 +132,7 @@ export default {
     announce: 'Bejelentés',
     deathLayer: 'Halottak áthelyezése ide',
     deathTurnOrder: 'Körsorrend',
-    deathActionsFor: 'Érvényes',
+    deathActionsFor: 'Kire vonatkozik',
     tintPlayers: 'JK-k színezése',
     tintNpcs: 'NJK-k színezése',
     hurtFx: 'Sebződés effekt',
@@ -163,11 +169,12 @@ export default {
     reset: 'Minden beállítást visszaállít az alapértékre.',
     config:
       'A 0.1-es verzió parancsai: megnyitja a beállításokat, vagy módosít egyet (config bar|2).',
-    journal: 'Újraépíti a Help és Command Deck segédleteket.',
+    journal: 'Újraépíti a súgó és a parancspult segédanyagot.',
     help: 'Megmutatja ezt a listát.',
-    ids: 'Add hozzá: --ids id1,id2, hogy a kijelölés helyett azonosító alapján dolgozz a tokeneken.',
+    ids: 'Add hozzá a --ids id1,id2 kapcsolót, ha a kijelölés helyett azonosító alapján adnád meg a tokeneket.',
   },
   deck: {
+    title: 'Parancspult',
     menuTitle: 'Menü',
     menuDesc: 'A menü, az állapot, a beállítások és a súgó.',
     selectedTitle: 'Kijelölt tokenek',
@@ -175,14 +182,14 @@ export default {
     roleTitle: 'JK vagy NJK',
     roleDesc: 'A kijelölt tokenek karaktereihez.',
     toolsTitle: 'Eszközök',
-    toolsDesc: 'Jelölők, a halálmentő makró és ezek a segédletek.',
-    footer: 'A teljes útmutató a(z) "{help}" segédletben található.',
+    toolsDesc: 'Jelölők, a halálmentő makró és ezek a segédanyagok.',
+    footer: 'A teljes útmutató a(z) „{help}” segédanyagban található.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle:
       'Vérző, haldokló, stabil és halott, életerőpontok és halál elleni mentődobások alapján',
-    footer: 'Minden parancshoz tartozó gomb itt található: "{deck}".',
+    footer: 'Minden parancs gombja a(z) „{deck}” segédanyagban található.',
     overview: {
       heading: 'Áttekintés',
       body: 'A DeathTracker figyeli minden token életerőpont-sávját. Megjelöli a vérző vagy halott tokeneket, követi a 0 életerőpontos játékos karakterek halál elleni mentődobásait, és le tudja venni a halottakat a térképről, illetve ki tudja venni őket a körsorrendből.',
@@ -191,17 +198,17 @@ export default {
       heading: 'Gyors kezdés',
       steps: [
         'Tedd az életerőpontokat az 1. sávba (vagy válassz másik sávot a Beállításokban).',
-        'Sebezz meg egy tokent: a maximuma felénél megkapja a Vérző jelölőt; 0-nál egy NJK megkapja a Halott jelölőt.',
-        'Egy 0-n lévő JK megkapja a Haldokló jelölőt. Jelöld be a halál elleni mentődobásokat a karakterlapon: három siker Stabillá teszi, három kudarc Halottá.',
+        'Sebezz meg egy tokent: a maximuma felénél megkapja a Vérző jelölőt, egy NJK pedig 0-nál a Halott jelölőt.',
+        'Egy 0-n lévő JK megkapja a Haldokló jelölőt. Jelöld be a halál elleni mentődobásokat a karakterlapon: három siker után Stabil, három kudarc után Halott lesz.',
         'Gyógyítsd 0 fölé, és a jelölők eltűnnek.',
-        'Írd be: !deathtracker a menühöz.',
+        'A menüt a !deathtracker paranccsal nyithatod meg.',
       ],
     },
     statuses: {
       heading: 'Állapotok',
       points: [
-        'Egészséges: a maximális életerőpontok Vérző határa fölött (nincs jelölő).',
-        'Vérző: ezen a határon vagy alatta (50%, ha nem változtattad).',
+        'Egészséges: az életerőpontok a Vérző határ fölött vannak (nincs jelölő).',
+        'Vérző: ezen a határon vagy alatta (alapértelmezés szerint a maximum 50%-a).',
         'Haldokló: 0 életerőpontos JK, aki halál elleni mentődobásokat dob.',
         'Stabil: 0-n lévő JK három sikerrel, vagy a stable paranccsal stabilizálva.',
         'Halott: 0-n lévő NJK, három kudarcot szerzett JK, vagy hatalmas sebzés által megölt JK.',
@@ -211,11 +218,11 @@ export default {
     deathSaves: {
       heading: 'Halál elleni mentődobások',
       points: [
-        'D&D 2024 karakterlap: a karakterlapról olvassuk, ahogy a mezőket bejelölik vagy a dobásokat dobják.',
-        'D&D 2014 karakterlap és más jelölőnégyzetes lapok: a Beállításokban megadott siker- és kudarcmezőkből olvassuk.',
+        'D&D 2024 karakterlap: a dobásokat a karakterlapról olvassuk, amint bejelölik a mezőket vagy dobnak.',
+        'D&D 2014 karakterlap és más jelölőnégyzetes lapok: a dobásokat a Beállításokban megadott siker- és kudarcmezőkből olvassuk.',
         'A karakterlap gyógyulás után is megtartja a régi jelöléseket, ezért a dobásokat attól a pillanattól számoljuk, amikor a JK 0-ra esik. Ha a Karakterlap mezőinek törlése be van kapcsolva, a DeathTracker törli a karakterlap mezőit, amikor a JK 0-ra esik és amikor meggyógyul, és megjeleníti a D&D 2024 karakterlap halálmentő mezőit, amikor egy JK a tokensávról 0-ra esik.',
         'Ha a karakterlap nem olvasható, készítsd el a halálmentő makrót (!deathtracker macro): a játékosok kijelölik a tokenjüket, és minden dobás után rákattintanak.',
-        'Ki számít JK-nak: játékos által irányított token vagy karakter, vagy (Játékosok vagy karakterlap) olyan, amelynek a karakterlapja szerint nem NJK. A Legyen JK / Legyen NJK gombbal dönthetsz egy karakterről.',
+        'Ki számít JK-nak: játékos által irányított token vagy karakter, vagy (a Játékosok vagy karakterlap beállításnál) olyan, amelynek a karakterlapja szerint nem NJK. A Legyen JK / Legyen NJK gombbal egy adott karakterről dönthetsz.',
       ],
     },
     onDeath: {
@@ -223,14 +230,14 @@ export default {
       points: [
         'A halottak áthelyezése a KM-rétegre vagy a térképrétegre, és eltávolításuk a körsorrendből. Kezdetben mindkettő ki van kapcsolva.',
         'Csak az NJK-kra érvényes, hacsak nincs NJK-k és JK-k értékre állítva.',
-        'Egy halott token gyógyítása leveszi a jelölőit, de nem helyezi vissza. Jelöld ki, és használd a Visszaállítás gombot (a kezdeményezésével együtt visszakerül a körsorrendbe).',
-        'Hatalmas sebzés (kezdetben kikapcsolva): az a JK, akinek a sávja legalább a maximumával 0 alá megy, azonnal meghal. A 2024-es karakterlap megáll 0-nál, így ez csak akkor működik, ha a sávba 0 alatti értéket írnak.',
+        'Egy halott token gyógyítása leveszi a jelölőit, de nem helyezi vissza. Jelöld ki, és nyomd meg a Visszahelyezés gombot (a kezdeményezésével együtt visszakerül a körsorrendbe).',
+        'Hatalmas sebzés (kezdetben kikapcsolva): az a JK, akinek a sávja legalább a maximumával 0 alá megy, azonnal meghal. A 2024-es karakterlap megáll 0-nál, így ez csak akkor működik, ha 0 alatti értéket írsz a sávba.',
       ],
     },
     healthColors: {
       heading: 'HealthColors és más Modok',
       points: [
-        'A Beállítások "Ki mit kezel" része határozza meg, melyik Mod kezeli a halál elleni mentődobásokat (a haldokló, stabil és halott jelölőkkel együtt), az életerő-színeket és a sebződés/gyógyulás effekteket: DeathTracker, HealthColors vagy Ki. A HealthColors 2.5-ös és újabb verziói ugyanezt a választást mutatják, és ha bármelyik Modban módosítod, mindkettőben megváltozik.',
+        'A Beállítások „Ki mit kezel” része határozza meg, melyik Mod kezeli a halál elleni mentődobásokat (a haldokló, stabil és halott jelölőkkel együtt), az életerő-színeket és a sebződés/gyógyulás effekteket: DeathTracker, HealthColors vagy Ki. A HealthColors 2.5-ös és újabb verziói ugyanezt a választást mutatják, és ha bármelyik Modban módosítod, mindkettőben megváltozik.',
         'Kezdetben a DeathTracker kezeli a halál elleni mentődobásokat, a HealthColors pedig a színeket és az effekteket. HealthColors nélkül a DeathTracker kezeli mindhármat.',
         'A HealthColors 2.5 előtti verziói nem osztják meg a választást: a halálmentőiket a !aura deathsaves off paranccsal kapcsold ki.',
         'A TokenMod által végzett változtatásokat észleli. Más Modok az életerőpontok módosítása után meghívhatják a DeathTracker.check(token) függvényt.',
@@ -251,13 +258,15 @@ export default {
       colKey: 'Beállítás',
       colDesc: 'Mit csinál',
       rows: {
+        showReadyMessage:
+          'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         deathSavesBy:
           'Ki követi a halál elleni mentődobásokat és teszi fel a haldokló, stabil és halott jelölőket: DeathTracker, HealthColors vagy off. Közös a HealthColors-szal.',
         coloursBy:
           'Ki színezi a tokeneket az életerőpontok szerint: DeathTracker (a saját színezése), HealthColors vagy off. Közös a HealthColors-szal.',
         effectsBy:
           'Ki játssza le a sebződés/gyógyulás effekteket: DeathTracker, HealthColors vagy off. Közös a HealthColors-szal.',
-        language: 'A menük, üzenetek és segédletek nyelve.',
+        language: 'A menük, üzenetek és segédanyagok nyelve.',
         hpBar: 'Az életerőpontokat tartalmazó sáv (1, 2 vagy 3).',
         bloodiedPercent:
           'Vérző a maximális életerőpontok ennyi százalékán vagy alatta (0 kikapcsolja a Vérzőt).',
@@ -276,7 +285,7 @@ export default {
         announce:
           'Ki kap értesítést, amikor egy JK elesik, stabil lesz, meghal vagy feláll: off, gm vagy controllers.',
         deathLayer: 'A halottak áthelyezése ide: none, gmlayer vagy map.',
-        deathTurnOrder: 'keep vagy remove a halottakat a körsorrendben.',
+        deathTurnOrder: 'keep: a halottak a körsorrendben maradnak; remove: kikerülnek belőle.',
         deathActionsFor:
           'npc: az áthelyezés és a körsorrend az NJK-kra vonatkozik; all: a JK-kra is.',
         tintPlayers: 'A JK-k színezése zöldtől pirosig, ahogy életerőpontot veszítenek.',
@@ -326,6 +335,7 @@ export default {
     languages: {
       heading: 'Nyelvek',
       body: 'A nyelvet a !deathtracker set language <kód> paranccsal állíthatod be.',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       colLanguage: 'Nyelv',
       colNative: 'Saját név',
       colCode: 'Kód',
@@ -339,9 +349,9 @@ export default {
   },
   errors: {
     gmOnly: 'Ezt a DeathTracker-parancsot csak a KM használhatja.',
-    unknownCommand: 'A DeathTrackernek nincs "{command}" parancsa.',
+    unknownCommand: 'A DeathTrackernek nincs „{command}” parancsa.',
     noTokens: 'Előbb jelölj ki egy vagy több tokent (vagy add meg: --ids).',
     notYourToken: 'Nem te irányítod azt a tokent.',
-    hint: 'Írd be: !deathtracker help a parancsok listájához.',
+    hint: 'A parancsok listáját a !deathtracker help paranccsal láthatod.',
   },
 };

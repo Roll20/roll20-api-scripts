@@ -1,4 +1,8 @@
 export default {
+  ready: {
+    body: '**DeathTracker {version}** hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar’da “{setting}” seçeneğini açın.',
+  },
   titles: {
     ready: 'DeathTracker hazır.',
     menu: 'DeathTracker',
@@ -6,7 +10,7 @@ export default {
     settings: 'DeathTracker Ayarları',
     help: 'DeathTracker Komutları',
     announce: 'DeathTracker',
-    markers: 'Jeton İşaretçileri',
+    markers: 'Token İşaretçileri',
   },
   messages: {
     readyHint: 'Menüyü açmak için !deathtracker yazın.',
@@ -15,22 +19,22 @@ export default {
     healthColors:
       'HealthColors kurulu: ölüm kurtarma atışlarını ve ölmekte, stabil ve ölü işaretçilerini DeathTracker, sağlık renklerini ve hasar/iyileşme efektlerini HealthColors yönetiyor. Neyi kimin yöneteceğini Ayarlar’dan değiştirin.',
     healthColorsSaves:
-      'HealthColors da ölüm kurtarma atışlarını izliyor ve ölmekte işaretçileri koyuyor. İşaretçiler için çakışmamaları adına birini kapatın (!aura deathsaves off).',
+      'HealthColors da ölüm kurtarma atışlarını izliyor ve ölmekte işaretçileri koyuyor. İşaretçilerde çakışmamaları için birini kapatın (!aura deathsaves off).',
     settingChanged: '{setting} artık {value}.',
     settingRejected: '“{value}”, {setting} için geçerli bir değer değil.',
     unknownSetting: '“{setting}” adında bir ayar yok.',
     markerUnknown:
       'Bu oyunda “{marker}” işaretçisi yok, bu yüzden görünmeyecek. Kullanabileceğiniz adları görmek için !deathtracker markers yazın.',
-    checked: '{count} jeton kontrol edildi.',
-    cleared: '{count} jetondan DeathTracker işaretçileri kaldırıldı.',
-    restored: '{count} jeton geri konuldu.',
-    nothingToRestore: 'Bu jetonların hiçbiri DeathTracker tarafından taşınmadı.',
+    checked: '{count} token kontrol edildi.',
+    cleared: '{count} tokenden DeathTracker işaretçileri kaldırıldı.',
+    restored: '{count} token geri konuldu.',
+    nothingToRestore: 'Bu tokenlerin hiçbiri DeathTracker tarafından taşınmadı.',
     roleSet: '{names}: {role}.',
     stabilised: 'Stabil: {count}.',
-    notDown: 'Bu jetonların hiçbiri 0 can puanında bir PC değil.',
+    notDown: 'Bu tokenlerin hiçbiri 0 can puanında bir PC değil.',
     synced: '{name}: {s} başarı, {f} başarısızlık.',
     macroCreated:
-      '“{macro}” jeton eylemi oluşturuldu. Oyuncu ölüm kurtarma atışı yaptıktan sonra jetonunu seçip buna tıklar.',
+      '“{macro}” token eylemi oluşturuldu. Oyuncu ölüm kurtarma atışı yaptıktan sonra tokenini seçip buna tıklar.',
     journalRebuilt: '“{help}” ve “{deck}” belgeleri yeniden oluşturuldu.',
     resetDone: 'Ayarlar varsayılanlarına döndü.',
     restartNotNeeded: 'Yeniden başlatma gerekmez: yeni çubuk bundan sonra kullanılır.',
@@ -47,10 +51,10 @@ export default {
     hp: 'CP {hp}/{max}',
     hpNoMax: 'CP {hp}',
     saves: 'Ölüm kurtarma atışları: {s} başarı, {f} başarısızlık',
-    unnamed: 'Bir jeton',
-    noneHere: 'Bu sayfada henüz can puanı olan jeton yok.',
+    unnamed: 'Bir token',
+    noneHere: 'Bu sayfada henüz can puanı olan token yok.',
     page: 'Sayfa: {page}',
-    selected: 'Seçili jetonlar',
+    selected: 'Seçili tokenler',
     actions: 'Öldüğünde taşındı',
   },
   announce: {
@@ -65,11 +69,12 @@ export default {
     down: 'Düşen PC’ler',
     noneDown: 'Düşen PC yok.',
     tools: 'Araçlar',
-    sandbox: 'Mod sandbox’ı: {version}',
+    sandbox: 'Mod korumalı alanı: {version}',
     sandboxUnknown: 'bilinmiyor',
     hcNote: 'HealthColors kurulu.',
   },
   buttons: {
+    hideReady: 'Yüklemede gizle',
     menu: 'Menü',
     status: 'Durum',
     checkPage: 'Sayfayı kontrol et',
@@ -81,7 +86,7 @@ export default {
     clear: 'İşaretçileri temizle',
     pc: 'PC yap',
     npc: 'NPC yap',
-    auto: 'Otomatik karar ver',
+    auto: 'Otomatik',
     markers: 'İşaretçiler',
     macro: 'Ölüm kurtarma atışı makrosu oluştur',
     rebuild: 'Belgeleri yeniden oluştur',
@@ -102,11 +107,12 @@ export default {
     hp: 'Can puanları',
     markers: 'İşaretçiler',
     deathSaves: 'Ölüm kurtarma atışları (PC’ler)',
-    onDeath: 'Bir jeton öldüğünde',
+    onDeath: 'Bir token öldüğünde',
     looks: 'Renklendirme ve efektler',
     general: 'Genel',
   },
   settings: {
+    showReadyMessage: 'Yüklemede hazır mesajını göster',
     deathSavesBy: 'Ölüm kurtarma ve 0 CP işaretçileri',
     coloursBy: 'Sağlık renkleri',
     effectsBy: 'Hasar ve iyileşme efektleri',
@@ -126,7 +132,7 @@ export default {
     announce: 'Duyur',
     deathLayer: 'Ölüleri taşı',
     deathTurnOrder: 'Tur sırası',
-    deathActionsFor: 'Uygulandığı',
+    deathActionsFor: 'Kimlere uygulanır',
     tintPlayers: 'PC’leri renklendir',
     tintNpcs: 'NPC’leri renklendir',
     hurtFx: 'Hasar efekti',
@@ -146,32 +152,33 @@ export default {
   },
   help: {
     menu: 'Menüyü açar.',
-    status: 'Seçili jetonların ya da sayfanızdaki izlenen her jetonun durumunu gösterir.',
-    check: 'Seçili jetonları yeniden değerlendirir (all: sayfanızdaki her jeton).',
+    status: 'Seçili tokenlerin ya da sayfanızdaki izlenen her tokenin durumunu gösterir.',
+    check: 'Seçili tokenleri yeniden değerlendirir (all: sayfanızdaki her token).',
     stable: '0 can puanındaki seçili PC’leri stabil olarak işaretler.',
     clear:
-      'DeathTracker’ın işaretçilerini ve renklendirmesini seçili jetonlardan kaldırır ve onları unutur.',
-    restore: 'DeathTracker’ın taşıdığı ölü jetonları katmanlarına ve tur sırasına geri koyar.',
-    role: 'Seçili jetonların karakterlerini PC veya NPC sayar ya da kararı DeathTracker’a bırakır.',
+      'DeathTracker’ın işaretçilerini ve renklendirmesini seçili tokenlerden kaldırır ve onları unutur.',
+    restore: 'DeathTracker’ın taşıdığı ölü tokenleri katmanlarına ve tur sırasına geri koyar.',
+    role: 'Seçili tokenlerin karakterlerini PC veya NPC sayar ya da kararı DeathTracker’a bırakır.',
     markers: 'Bu oyundaki işaretçileri, kullanılacak adlarıyla listeler.',
     macro:
-      'Oyuncuların ölüm kurtarma atışlarını göndermek için tıkladığı bir jeton eylemi oluşturur (DeathTracker’ın okuyamadığı sayfalar için).',
+      'Oyuncuların ölüm kurtarma atışlarını göndermek için tıkladığı bir token eylemi oluşturur (DeathTracker’ın okuyamadığı sayfalar için).',
     dsync: 'Ölüm kurtarma atışı makrosu tarafından gönderilir.',
     settings: 'Ayarları açar.',
     set: 'Bir ayarı değiştirir.',
     reset: 'Tüm ayarları varsayılanlarına döndürür.',
     config: 'Sürüm 0.1 komutları: ayarları açar veya birini değiştirir (config bar|2).',
-    journal: 'Help ve Command Deck belgelerini yeniden oluşturur.',
+    journal: 'Yardım ve komut paneli belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
-    ids: 'Seçim yerine ID ile jetonlar üzerinde çalışmak için --ids id1,id2 ekleyin.',
+    ids: 'Tokenleri seçmek yerine ID ile belirtmek için --ids id1,id2 ekleyin.',
   },
   deck: {
+    title: 'Komut Paneli',
     menuTitle: 'Menü',
     menuDesc: 'Menü, durum, ayarlar ve yardım.',
-    selectedTitle: 'Seçili jetonlar',
-    selectedDesc: 'Haritada jetonları seçin, sonra bir düğmeye basın.',
+    selectedTitle: 'Seçili tokenler',
+    selectedDesc: 'Haritada tokenleri seçin, sonra bir düğmeye basın.',
     roleTitle: 'PC veya NPC',
-    roleDesc: 'Seçili jetonların karakterleri için.',
+    roleDesc: 'Seçili tokenlerin karakterleri için.',
     toolsTitle: 'Araçlar',
     toolsDesc: 'İşaretçiler, ölüm kurtarma atışı makrosu ve bu belgeler.',
     footer: 'Tam kılavuz “{help}” belgesinde.',
@@ -179,26 +186,26 @@ export default {
   handout: {
     versionLabel: 'Sürüm',
     subtitle: 'Can puanlarından ve ölüm kurtarma atışlarından kanlı, ölmekte, stabil ve ölü',
-    footer: 'Her komutun düğmesi “{deck}” içinde.',
+    footer: 'Her komutun düğmesi “{deck}” belgesinde.',
     overview: {
       heading: 'Genel bakış',
-      body: 'DeathTracker her jetonun can puanı çubuğunu izler. Kanlı veya ölü jetonları işaretler, 0 can puanındaki oyuncu karakterlerinin ölüm kurtarma atışlarını izler ve ölüleri haritadan ve tur sırasından çıkarabilir.',
+      body: 'DeathTracker her tokenin can puanı çubuğunu izler. Kanlı veya ölü tokenleri işaretler, 0 can puanındaki oyuncu karakterlerinin ölüm kurtarma atışlarını izler ve ölüleri haritadan ve tur sırasından çıkarabilir.',
     },
     quickStart: {
       heading: 'Hızlı başlangıç',
       steps: [
-        'Can puanlarını Çubuk 1’e koyun (veya Ayarlar’dan başka bir çubuk seçin).',
-        'Bir jetona hasar verin: maksimumunun yarısında Kanlı işaretçisini alır; 0’da bir NPC Ölü işaretçisini alır.',
-        '0’daki bir PC Ölmekte işaretçisini alır. Ölüm kurtarma atışlarını sayfada işaretleyin: üç başarı onu Stabil, üç başarısızlık Ölü yapar.',
-        'Onu 0’ın üstüne iyileştirin, işaretçiler kalkar.',
+        'Can puanlarını Çubuk 1’e girin (veya Ayarlar’dan başka bir çubuk seçin).',
+        'Bir tokene hasar verin: maksimumunun yarısında Kanlı işaretçisini alır, bir NPC ise 0’da Ölü işaretçisini alır.',
+        '0’daki bir PC Ölmekte işaretçisini alır. Ölüm kurtarma atışlarını sayfada işaretleyin: üç başarıda Stabil, üç başarısızlıkta Ölü olur.',
+        '0’ın üzerine iyileştirdiğinizde işaretçiler kalkar.',
         'Menü için !deathtracker yazın.',
       ],
     },
     statuses: {
       heading: 'Durumlar',
       points: [
-        'Sağlıklı: maksimum can puanının Kanlı eşiğinin üstünde (işaretçi yok).',
-        'Kanlı: o eşikte veya altında (değiştirilmediyse %50).',
+        'Sağlıklı: can puanı Kanlı eşiğinin üstünde (işaretçi yok).',
+        'Kanlı: bu eşikte veya altında (varsayılan olarak maksimumun %50’si).',
         'Ölmekte: 0 can puanında, ölüm kurtarma atışları yapan bir PC.',
         'Stabil: üç başarısı olan 0’daki bir PC ya da stable komutuyla stabilize edilmiş bir PC.',
         'Ölü: 0’daki bir NPC, üç başarısızlığı olan bir PC ya da büyük hasarla ölen bir PC.',
@@ -208,19 +215,19 @@ export default {
     deathSaves: {
       heading: 'Ölüm kurtarma atışları',
       points: [
-        'D&D 2024 sayfası: kutular işaretlendikçe veya atışlar yapıldıkça sayfadan okunur.',
-        'D&D 2014 sayfası ve onay kutulu diğerleri: Ayarlar’daki başarı ve başarısızlık alanlarından okunur.',
-        'Sayfa iyileşmeden sonra eski işaretleri tutar, bu yüzden atışlar PC’nin 0’a düştüğü andan itibaren sayılır. Sayfa kutularını temizle açıkken DeathTracker, PC 0’a düştüğünde ve iyileştiğinde sayfanın kutularını temizler ve bir PC jeton çubuğundan 0’a düştüğünde D&D 2024 sayfasının ölüm kurtarma atışı kutularını gösterir.',
-        'Sayfa okunamıyorsa ölüm kurtarma atışı makrosunu oluşturun (!deathtracker macro): oyuncular her atıştan sonra jetonlarını seçip ona tıklar.',
-        'Kim PC sayılır: bir oyuncunun kontrol ettiği bir jeton veya karakter ya da (Oyuncular veya sayfa) sayfası NPC olmadığını söyleyen biri. Bir karakter için karar vermek üzere PC yap / NPC yap kullanın.',
+        'D&D 2024 sayfası: atışlar, kutular işaretlendikçe veya zarlar atıldıkça sayfadan okunur.',
+        'D&D 2014 sayfası ve onay kutulu diğer sayfalar: atışlar, Ayarlar’da belirtilen başarı ve başarısızlık alanlarından okunur.',
+        'Sayfa iyileşmeden sonra eski işaretleri tutar, bu yüzden atışlar PC’nin 0’a düştüğü andan itibaren sayılır. “Sayfa kutularını temizle” açıkken DeathTracker, PC 0’a düştüğünde ve iyileştiğinde sayfanın kutularını temizler ve bir PC token çubuğundan 0’a düştüğünde D&D 2024 sayfasının ölüm kurtarma atışı kutularını gösterir.',
+        'Sayfa okunamıyorsa ölüm kurtarma atışı makrosunu oluşturun (!deathtracker macro): oyuncular her atıştan sonra tokenlerini seçip ona tıklar.',
+        'Kim PC sayılır: bir oyuncunun kontrol ettiği bir token veya karakter ya da (Oyuncular veya sayfa seçeneğinde) sayfasında NPC olarak işaretlenmemiş bir karakter. Belirli bir karakter için PC yap / NPC yap düğmelerini kullanın.',
       ],
     },
     onDeath: {
-      heading: 'Bir jeton öldüğünde',
+      heading: 'Bir token öldüğünde',
       points: [
-        'Ölüleri GM katmanına veya Harita katmanına taşır ve tur sırasından çıkarır. İkisi de başta kapalıdır.',
+        'Ölüleri GM katmanına veya Harita katmanına taşıyabilir ve tur sırasından çıkarabilir. İkisi de başta kapalıdır.',
         'NPC’ler ve PC’ler olarak ayarlanmadıkça yalnızca NPC’lere uygulanır.',
-        'Ölü bir jetonu iyileştirmek işaretçilerini kaldırır ama onu geri taşımaz. Onu seçip Geri getir’i kullanın (inisiyatifiyle birlikte tur sırasına geri döner).',
+        'Ölü bir tokeni iyileştirmek işaretçilerini kaldırır ama onu geri taşımaz. Onu seçip Geri getir düğmesine basın (inisiyatifiyle birlikte tur sırasına geri döner).',
         'Büyük hasar (başta kapalı): çubuğu en az maksimumu kadar 0’ın altına inen bir PC anında ölür. 2024 sayfası 0’da durur, bu yüzden bu yalnızca çubuğa 0’ın altında bir değer yazıldığında çalışır.',
       ],
     },
@@ -244,14 +251,16 @@ export default {
     settings: {
       heading: 'Ayarlar',
       intro:
-        'Bunları menüden, !deathtracker set <setting> <value> ile veya Mod Kütüphanesi seçeneklerinden değiştirin.',
+        'Bunları menüden, !deathtracker set <ayar> <değer> ile veya Mod Kütüphanesi seçeneklerinden değiştirin.',
       colKey: 'Ayar',
       colDesc: 'Ne yapar',
       rows: {
+        showReadyMessage:
+          'API korumalı alanı her başladığında GM’ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.',
         deathSavesBy:
           'Ölüm kurtarma atışlarını kimin izleyip ölmekte, stabil ve ölü işaretçilerini koyacağı: DeathTracker, HealthColors veya kapalı. HealthColors ile ortaktır.',
         coloursBy:
-          'Jetonları can puanına göre kimin renklendireceği: DeathTracker (kendi renklendirmesi), HealthColors veya kapalı. HealthColors ile ortaktır.',
+          'Tokenleri can puanına göre kimin renklendireceği: DeathTracker (kendi renklendirmesi), HealthColors veya kapalı. HealthColors ile ortaktır.',
         effectsBy:
           'Hasar ve iyileşme efektlerini kimin oynatacağı: DeathTracker, HealthColors veya kapalı. HealthColors ile ortaktır.',
         language: 'Menülerin, mesajların ve belgelerin dili.',
@@ -273,13 +282,13 @@ export default {
         announce:
           'Bir PC düştüğünde, stabil olduğunda, öldüğünde veya ayağa kalktığında kime bildirilir: off, gm veya controllers.',
         deathLayer: 'Ölülerin taşınacağı yer: none, gmlayer veya map.',
-        deathTurnOrder: 'Ölüleri tur sırasında keep (tut) veya remove (çıkar).',
+        deathTurnOrder: 'keep: ölüler tur sırasında kalır; remove: tur sırasından çıkarılır.',
         deathActionsFor: 'npc: taşıma ve tur sırası NPC’lere uygulanır; all: PC’lere de.',
         tintPlayers: 'PC’leri can puanı kaybettikçe yeşilden kırmızıya renklendirir.',
         tintNpcs: 'NPC’leri de aynı şekilde renklendirir.',
-        hurtFx: 'Bir jeton can puanı kaybettiğinde efekt oynatır.',
+        hurtFx: 'Bir token can puanı kaybettiğinde efekt oynatır.',
         hurtFxType: 'O efekt, tür-renk olarak (splatter-blood).',
-        healFx: 'Bir jeton can puanı kazandığında efekt oynatır.',
+        healFx: 'Bir token can puanı kazandığında efekt oynatır.',
         healFxType: 'O efekt (glow-holy).',
       },
     },
@@ -289,8 +298,8 @@ export default {
       colFunction: 'Fonksiyon',
       colDesc: 'Ne yapar',
       rows: {
-        check: 'Bir jetonu şimdi değerlendirir (bir Mod’dan can puanlarını değiştirdikten sonra).',
-        getStatus: 'Bir jetonun durumu: healthy, bloodied, dying, stable, dead veya null.',
+        check: 'Bir tokeni şimdi değerlendirir (bir Mod’dan can puanlarını değiştirdikten sonra).',
+        getStatus: 'Bir tokenin durumu: healthy, bloodied, dying, stable, dead veya null.',
         onStatusChange:
           'Bir durum değiştiğinde bildirim alırsınız ({token, status, previous, isPc}).',
         observe:
@@ -298,7 +307,7 @@ export default {
         managing:
           'DeathTracker ölüm kurtarma atışlarını izliyorsa true: atışlar açıktır ve onları yönetmek için DeathTracker seçilmiştir (HealthColors bunu kullanır).',
         ownersChanged:
-          'Neyi kimin yöneteceği değiştikten sonra jetonları günceller (HealthColors bunu çağırır).',
+          'Neyi kimin yöneteceği değiştikten sonra tokenleri günceller (HealthColors bunu çağırır).',
       },
     },
     upgrading: {
@@ -313,15 +322,16 @@ export default {
     troubleshooting: {
       heading: 'Sorun giderme',
       points: [
-        'Hiçbir şey olmuyor: Ayarlar’daki can puanı çubuğunu ve çubuğun bir sayı içerdiğini kontrol edin.',
-        'Bir PC, NPC gibi davranılıyor: onu seçip PC yap’a basın ya da karakteri bir oyuncunun kontrol etmesini sağlayın.',
+        'Hiçbir şey olmuyor: Ayarlar’daki can puanı çubuğunu ve çubukta bir sayı olup olmadığını kontrol edin.',
+        'Bir PC, NPC olarak değerlendiriliyor: onu seçip PC yap düğmesine basın ya da karakteri bir oyuncunun kontrol etmesini sağlayın.',
         'Bir işaretçi görünmüyor: !deathtracker markers kullanın ve listeden bir ad seçin.',
         'Başka bir Mod’un değiştirdiği can puanları görülmüyor: o Mod DeathTracker.check(token) çağırmalıdır.',
       ],
     },
     languages: {
       heading: 'Diller',
-      body: 'Dili !deathtracker set language <code> ile ayarlayın.',
+      body: 'Dili !deathtracker set language <kod> ile ayarlayın.',
+      switch: 'O dile geçmek için bir koda tıklayın.',
       colLanguage: 'Dil',
       colNative: 'Yerel adı',
       colCode: 'Kod',
@@ -337,8 +347,8 @@ export default {
   errors: {
     gmOnly: 'Bu DeathTracker komutunu yalnızca GM kullanabilir.',
     unknownCommand: 'DeathTracker’ın “{command}” adında bir komutu yok.',
-    noTokens: 'Önce bir veya daha fazla jeton seçin (ya da --ids ekleyin).',
-    notYourToken: 'O jetonu siz kontrol etmiyorsunuz.',
+    noTokens: 'Önce bir veya daha fazla token seçin (ya da --ids ekleyin).',
+    notYourToken: 'O tokeni siz kontrol etmiyorsunuz.',
     hint: 'Komut listesi için !deathtracker help yazın.',
   },
 };
