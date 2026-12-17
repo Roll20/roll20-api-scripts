@@ -22,12 +22,16 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** is klaar. Open het menu om geheime worpen te doen, of voer de controle uit om te zien of dit spel de eigen geheime worpkaarten van Roll20 toont.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   menu: {
     rolls: 'Geheime worpen',
     tools: 'Hulpmiddelen',
     pickCharacter: 'Wie gooit er?',
     noCharacters:
-      'Je bestuurt geen personages. Selecteer een token dat je bestuurt, of vraag het de SL.',
+      'Je bestuurt geen personages. Selecteer een token dat je bestuurt, of vraag het de GM.',
     rollingFor: 'Worp voor **{who}**.',
     optionsFor: '**{roll}** voor **{who}**.',
     theParty: 'de groep',
@@ -35,7 +39,7 @@ const TRANSLATION = {
   },
   groups: {
     save: 'Reddingsworpen',
-    ability: 'Eigenschapsproeven',
+    ability: 'Eigenschappen',
     skill: 'Vaardigheden',
     passive: 'Passief',
     other: 'Doodsworp en overig',
@@ -43,8 +47,9 @@ const TRANSLATION = {
     flat: 'Vlakke proeven',
   },
   rollLabels: {
-    save: 'Reddingsworp {name}',
-    ability: 'Proef {name}',
+    save: 'Reddingsworp op {name}',
+    ability: 'Proef op {name}',
+    lore: 'Kennis: {name}',
   },
   rollNames: {
     str: 'Kracht',
@@ -109,8 +114,8 @@ const TRANSLATION = {
   outcomes: {
     critSuccess: 'Kritiek succes',
     success: 'Succes',
-    failure: 'Mislukt',
-    critFailure: 'Kritiek mislukt',
+    failure: 'Mislukking',
+    critFailure: 'Kritieke mislukking',
     revive: 'Natuurlijke 20: weer op de been',
     twoFailures: 'Natuurlijke 1: twee mislukkingen',
   },
@@ -133,14 +138,14 @@ const TRANSLATION = {
     supportUnknown:
       'Deze kaart staat hier omdat de eigen geheime kaart van Roll20 in dit spel misschien niet verschijnt.',
     revealedTo: 'Getoond aan {count} speler(s).',
-    revealedNobody: 'Geen speler bestuurt dit personage, dus alleen de SL zag het.',
+    revealedNobody: 'Geen speler bestuurt dit personage, dus alleen de GM zag het.',
   },
   player: {
-    sent: 'Je hebt een geheime worp naar de SL gestuurd',
+    sent: 'Je hebt een geheime worp naar de GM gestuurd',
   },
   group: {
     passes: '{passes} van {total} geslaagd.',
-    skipped: 'Geen zulke worp voor: {names}',
+    skipped: 'Deze worp bestaat niet voor: {names}',
     revealedTo: 'Getoond aan de spelers van: {names}',
     revealedNobody: 'Geen speler bestuurt: {names}',
   },
@@ -159,7 +164,7 @@ const TRANSLATION = {
   },
   check: {
     intro:
-      'Klik op de knop hieronder. Die stuurt een piepkleine geheime worp **vanuit je eigen browser**, die laat zien of dit spel de geheime worpen van Roll20 heeft.',
+      'Klik op de knop hieronder. Die stuurt een piepkleine geheime worp **vanuit je eigen browser**; zo zie je of dit spel de geheime worpen van Roll20 kent.',
     legacyHint:
       'Als Roll20 **Unrecognized command** zegt, draait dit spel op de Legacy-client: klik op **Legacy-client**. GMEyesOnly stuurt dan altijd zijn eigen kaart.',
     works:
@@ -188,9 +193,9 @@ const TRANSLATION = {
     title: 'Geheime dobbelbak',
     superTitle: 'Supergeheime dobbelbak',
     intro:
-      'Klik om in het geheim te gooien: de SL ziet het resultaat; jij ziet ‘Je hebt een geheime worp naar de SL gestuurd’.',
+      'Klik om in het geheim te gooien: de GM ziet het resultaat; jij ziet ‘Je hebt een geheime worp naar de GM gestuurd’.',
     superIntro:
-      'Supergeheime worpen: niemand behalve de SL weet dat ze gebeurd zijn. De eigen Dice Roller van Roll20 heeft geen Super-Secret-tabblad.',
+      'Supergeheime worpen: niemand behalve de GM weet dat ze gebeurd zijn. De Dice Roller van Roll20 heeft geen tabblad voor supergeheime worpen.',
     advantage: 'Voordeel',
     disadvantage: 'Nadeel',
     modifier: '+ modifier',
@@ -198,7 +203,7 @@ const TRANSLATION = {
     forSelected: 'Gooi voor het geselecteerde token',
     shared: 'Spelers kunnen de geheime dobbelbak zien.',
     notShared:
-      'Alleen de SL ziet de dobbelbakken. Zet ‘Spelers krijgen de geheime dobbelbak’ aan om de geheime te delen.',
+      'Alleen de GM ziet de dobbelbakken. Zet ‘Spelers krijgen de geheime dobbelbak’ aan om de geheime te delen.',
   },
   log: {
     title: 'Logboek geheime worpen',
@@ -271,7 +276,7 @@ const TRANSLATION = {
     check: 'Controle',
     checkNow: 'Geheime worpen controleren',
     legacy: 'Legacy-client',
-    works: 'Het werkte',
+    works: 'Gelukt',
     reveal: 'Onthullen',
     revealShort: 'Onthullen',
     revealAll: 'Aan iedereen onthullen',
@@ -281,17 +286,18 @@ const TRANSLATION = {
     back: 'Terug',
     all: 'Alle',
     none: 'Geen',
-    playersPage: 'Pagina van spelers',
+    playersPage: 'Spelerspagina',
     clearLog: 'Logboek wissen',
     reset: 'Resetten',
     remove: 'Verwijderen',
+    hideReady: 'Verbergen bij laden',
   },
   errors: {
     internal: 'Er ging iets mis. De API-console heeft de details.',
-    gmOnly: 'Alleen de SL kan dat doen.',
+    gmOnly: 'Alleen de GM kan dat doen.',
     noTarget: 'Wie gooit er?',
     noTargetHint: 'Selecteer een token dat je bestuurt, of open het menu met !eyesonly.',
-    rollUsage: 'Zeg welke worp: een soort en een worp.',
+    rollUsage: 'Geef aan welke worp: een soort worp en een worp.',
     unknownRoll: 'Onbekende worp: {roll}',
     unknownRollHint: 'Open het menu met !eyesonly om de worpen voor dit blad te zien.',
     unknownGroup: 'Onbekende soort worp: {group}',
@@ -316,7 +322,7 @@ const TRANSLATION = {
     },
     pack: {
       label: 'Spelsysteem',
-      desc: 'Welke worpen de menu’s aanbieden. Automatisch kiest per personageblad.',
+      desc: 'Welke worpen de menu’s aanbieden. ‘Automatisch’ kiest op basis van het blad van elk personage.',
       options: {
         auto: 'Automatisch (per blad)',
         generic: 'Algemene dobbelstenen',
@@ -335,7 +341,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Om een DC vragen',
-      desc: 'Bij elke worp, alleen bij groepsworpen, of nooit. Alleen de GM wordt het gevraagd.',
+      desc: 'Bij elke worp, alleen bij groepsworpen, of nooit. Alleen de GM krijgt die vraag.',
       options: { always: 'Elke worp', group: 'Groepsworpen', never: 'Nooit' },
     },
     askOptions: {
@@ -344,10 +350,10 @@ const TRANSLATION = {
     },
     revealEvery: {
       label: 'Onthulknop bij elke worp',
-      desc: 'Een SL-regel met Onthullen toevoegen, ook zonder DC (spellen waarin Roll20 zijn eigen kaart toont).',
+      desc: 'Een GM-regel met Onthullen toevoegen, ook zonder DC (spellen waarin Roll20 zijn eigen kaart toont).',
     },
     revealTo: {
-      label: 'Onthullen toont aan',
+      label: 'Onthullen aan',
       desc: 'De gooier en de spelers van het personage, of iedereen.',
       options: { roller: 'De gooier', all: 'Iedereen' },
     },
@@ -373,15 +379,15 @@ const TRANSLATION = {
       options: { sheet: 'Op het blad', off: 'Alleen kaart' },
     },
     deathSavePrompt: {
-      label: 'Melden als een SP stervende is',
-      desc: 'Met DeathTracker: de SL een doodsworpknop fluisteren als een spelerspersonage begint te sterven.',
+      label: 'Melden als een spelerspersonage stervende is',
+      desc: 'Met DeathTracker: de GM een doodsworpknop fluisteren als een spelerspersonage begint te sterven.',
     },
     deathSaveTurn: {
       label: 'Melden aan het begin van de beurt',
-      desc: 'Met DeathTracker: de SL een doodsworpknop fluisteren als een stervend personage aan de beurt is.',
+      desc: 'Met DeathTracker: de GM een doodsworpknop fluisteren als een stervend personage aan de beurt is.',
     },
     triggerOnce: {
-      label: 'Triggers gooien',
+      label: 'Triggers gaan af',
       desc: 'De standaard voor nieuwe triggers.',
       options: {
         each: 'Eén keer per personage',
@@ -389,26 +395,30 @@ const TRANSLATION = {
         always: 'Elke keer',
       },
     },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+    },
   },
   help: {
     menu: 'Het menu openen.',
     roll: 'Gooien voor de geselecteerde token(s) of je personage, bijv. ‘roll skill stealth --dc 15 --ssr’.',
     ids: 'Gooien voor deze tokens of personages in plaats van de geselecteerde.',
     dice: 'Gewone dobbelstenen in het geheim gooien, bijv. ‘dice 2d6+1 --ssr’.',
-    group: 'SL: gooien voor elk aangevinkt groepslid; één groepskaart met geslaagd of mislukt.',
-    party: 'SL: de handout Groep openen om aan te vinken wie meedoet aan groepsworpen.',
+    group: 'GM: gooien voor elk aangevinkt groepslid; één groepskaart met geslaagd of mislukt.',
+    party: 'GM: de handout Groep openen om aan te vinken wie meedoet aan groepsworpen.',
     deathsaves:
-      'SL: geheime doodsworpen voor iedereen die stervende is (DeathTracker), of voor de geselecteerde tokens.',
-    reveal: 'SL: een geheime worp aan de gooier tonen, of aan iedereen met ‘all’.',
-    reroll: 'SL: opnieuw gooien met dezelfde keuzes.',
-    log: 'SL: de handout Logboek geheime worpen openen (‘clear’ maakt het leeg).',
-    tray: 'SL: de handouts Geheime en Supergeheime dobbelbak maken.',
-    triggerSet: 'SL: de geselecteerde token(s) tot valtrigger maken.',
-    trigger: 'SL: triggers verwijderen, tonen of resetten.',
-    check: 'SL: controleren of dit spel de eigen geheime kaarten van Roll20 toont.',
-    set: 'SL: instellingen tonen of wijzigen.',
-    status: 'SL: versie, ondersteuning geheime worpen en andere gevonden Mods.',
-    journal: 'SL: de handouts opnieuw maken.',
+      'GM: geheime doodsworpen voor iedereen die stervende is (DeathTracker), of voor de geselecteerde tokens.',
+    reveal: 'GM: een geheime worp aan de gooier tonen, of aan iedereen met ‘all’.',
+    reroll: 'GM: opnieuw gooien met dezelfde keuzes.',
+    log: 'GM: de handout Logboek geheime worpen openen (‘clear’ maakt het leeg).',
+    tray: 'GM: de handouts Geheime en Supergeheime dobbelbak maken.',
+    triggerSet: 'GM: de geselecteerde token(s) tot valtrigger maken.',
+    trigger: 'GM: triggers verwijderen, tonen of resetten.',
+    check: 'GM: controleren of dit spel de eigen geheime kaarten van Roll20 toont.',
+    set: 'GM: instellingen tonen of wijzigen.',
+    status: 'GM: versie, ondersteuning geheime worpen en andere gevonden Mods.',
+    journal: 'GM: de handouts opnieuw maken.',
     help: 'Deze lijst tonen.',
   },
   deck: {
@@ -429,43 +439,43 @@ const TRANSLATION = {
     footer: 'Knoppen voor elk commando staan in de handout ‘{deck}’.',
     overview: {
       heading: 'Overzicht',
-      body: 'GMEyesOnly maakt de geheime worpen (/sr) en supergeheime worpen (/ssr) van Roll20 makkelijk: menu’s voor reddingsworpen, eigenschapsproeven, vaardigheden en doodsworpen lezen de modifier van het blad, de SL ziet geslaagd of mislukt tegen een DC, worpen kunnen later onthuld worden, en een logboek bewaart ze allemaal. Groepsworpen, dobbelbakken en valtriggers zitten erbij. Het werkt met elk spel: D&D 5e (bladen uit 2014 en 2024) en Pathfinder 2e hebben hun worpen ingebouwd, en gewone dobbelstenen werken overal.',
+      body: 'GMEyesOnly maakt de geheime worpen (/sr) en supergeheime worpen (/ssr) van Roll20 makkelijk: menu’s voor reddingsworpen, eigenschapsproeven, vaardigheden en doodsworpen lezen de modifier van het blad, de GM ziet of een worp de DC haalt, worpen kunnen later onthuld worden, en een logboek bewaart ze allemaal. Groepsworpen, dobbelbakken en valtriggers zitten erbij. Het werkt met elk spel: D&D 5e (bladen uit 2014 en 2024) en Pathfinder 2e hebben hun worpen ingebouwd, en gewone dobbelstenen werken overal.',
     },
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
-        'Typ !eyesonly (of open het Command Deck) en klik op Controle. De controle laat zien of dit spel de geheime worpkaarten van Roll20 heeft.',
-        'Selecteer een token en klik op Gooi voor selectie: kies een soort worp, dan de worp, dan de opties.',
+        'Typ !eyesonly (of open het Command Deck) en klik op ‘Controle’. De controle laat zien of dit spel de geheime worpkaarten van Roll20 heeft.',
+        'Selecteer een token en klik op ‘Gooi voor selectie’: kies eerst een soort worp, dan de worp en dan de opties.',
         'Spelers typen !eyesonly om voor hun eigen personages te gooien.',
-        'Voor een groepsworp open je Groep, vink je aan wie meedoet en klik je op een worp.',
-        'Klik op Onthullen op een kaart als het moment daar is.',
+        'Voor een groepsworp open je ‘Groep’, vink je aan wie meedoet en klik je op een worp.',
+        'Klik op een kaart op ‘Onthullen’ zodra het moment daar is.',
       ],
     },
     cards: {
-      heading: 'Wat de SL ziet',
+      heading: 'Wat de GM ziet',
       points: [
-        'Elke worp wordt als echte /sr of /ssr verstuurd, dus in spellen die ze hebben ziet de SL de eigen geheime kaart van Roll20.',
-        'Als er iets is dat de kaart van Roll20 niet kan tonen (een DC, geslaagd of mislukt, een groepsworp, een doodsworp), volgt een korte SL-regel met de uitkomst en een Onthullen-knop.',
+        'Elke worp gaat als echte /sr of /ssr de deur uit; in spellen die dat ondersteunen ziet de GM dus de eigen geheime kaart van Roll20.',
+        'Als er iets is dat de kaart van Roll20 niet kan tonen (een DC, geslaagd of mislukt, een groepsworp, een doodsworp), volgt een korte GM-regel met de uitkomst en een Onthullen-knop.',
         'In spellen op de Legacy-client van Roll20 verschijnen geheime worpen helemaal niet, dus stuurt GMEyesOnly in plaats daarvan zijn eigen kaart met de worp. Tot de controle is uitgevoerd stuurt het ook zijn eigen kaart, zodat er niets verloren gaat.',
-        'Een speler die geheim gooit, ziet ‘Je hebt een geheime worp naar de SL gestuurd’, net als in Roll20. Een supergeheime worp toont de speler niets.',
-        'Geheime worpen die met de hand getypt zijn, of gedaan met de Dice Roller van Roll20 of token-reacties, worden ook gelogd.',
+        'Een speler die geheim gooit, ziet ‘Je hebt een geheime worp naar de GM gestuurd’, net als in Roll20. Een supergeheime worp toont de speler niets.',
+        'Geheime worpen die met de hand getypt zijn, of gedaan met de Dice Roller van Roll20 of token-reacties, komen ook in het logboek.',
       ],
     },
     players: {
       heading: 'Spelers',
       points: [
         'Spelers gooien voor personages die ze besturen, via !eyesonly of de geheime dobbelbak.',
-        'Spelers doen geheime worpen; supergeheime worpen zijn voor de SL, tenzij ‘Spelers mogen supergeheim gooien’ aan staat.',
+        'Spelers gooien geheim; supergeheime worpen zijn voorbehouden aan de GM, tenzij ‘Spelers mogen supergeheim gooien’ aan staat.',
         'Modifiers komen van het blad, dus spelers hoeven geen attribuutnamen te kennen.',
       ],
     },
     group: {
       heading: 'Groepsworpen',
       points: [
-        'De handout Groep toont elk spelerspersonage (bestuurd door een speler, of een spelerspersonage volgens het blad) met een vinkvakje. Klik op een naam om die aan of uit te vinken; Alle, Geen en Pagina van spelers zetten ze allemaal.',
-        'Klik op een worp in de handout Groep, of op Groepsworp in het menu, om voor iedereen die aangevinkt is te gooien. Eén groepskaart toont elk totaal en geslaagd of mislukt.',
-        'Aan elke speler onthullen, aan iedereen onthullen, of één rij tegelijk onthullen. Bij Aan elke speler onthullen ziet elke speler alleen zijn eigen worp en krijgt de GM één samenvatting.',
-        'Meerdere tokens selecteren en gooien geeft ook een groepskaart.',
+        'De handout Groep toont elk spelerspersonage (bestuurd door een speler, of een spelerspersonage volgens het blad) met een vinkvakje. Klik op een naam om die aan of uit te vinken; ‘Alle’, ‘Geen’ en ‘Spelerspagina’ vinken ze allemaal tegelijk aan of uit.',
+        'Klik op een worp in de handout Groep, of op ‘Groepsworp’ in het menu, om voor iedereen die aangevinkt is te gooien. Eén groepskaart toont elk totaal en of het geslaagd of mislukt is.',
+        'Onthullen kan met ‘Aan elke speler onthullen’, met ‘Aan iedereen onthullen’ of rij voor rij. Bij ‘Aan elke speler onthullen’ ziet elke speler alleen zijn eigen worp en krijgt de GM één samenvatting.',
+        'Wie meerdere tokens selecteert en gooit, krijgt ook een groepskaart.',
         'Passieve Waarneming en de andere passieve waarden hebben geen dobbelstenen nodig.',
       ],
     },
@@ -474,15 +484,15 @@ const TRANSLATION = {
       points: [
         'Doodsworpen in D&D 5e: 10 of hoger slaagt, een natuurlijke 1 telt als twee mislukkingen, een natuurlijke 20 brengt het personage terug met 1 hitpoint. Drie successen: stabiel; drie mislukkingen: dood.',
         'Met ‘Doodsworpen vastleggen’ aan vinkt GMEyesOnly de vakjes op het blad aan, en DeathTracker of HealthColors tellen ze zoals gewoonlijk. De stervende speler kan de vakjes op zijn blad zien.',
-        'Met DeathTracker geïnstalleerd krijgt de SL een doodsworpknop als een spelerspersonage begint te sterven, en !eyesonly deathsaves gooit voor iedereen die stervende is.',
+        'Met DeathTracker geïnstalleerd krijgt de GM een doodsworpknop als een spelerspersonage begint te sterven, en !eyesonly deathsaves gooit voor iedereen die stervende is.',
         'Pathfinder 2e: de herstelproef gebruikt DC 10 + de waarde Stervende; pas Stervende daarna aan op het blad.',
       ],
     },
     trays: {
       heading: 'Dobbelbakken',
       points: [
-        'De supergeheime dobbelbak (alleen SL) en de geheime dobbelbak zijn ingedeeld zoals de Dice Roller van Roll20: één klik gooit 1 tot 6 van elke dobbelsteen.',
-        'De Dice Roller van Roll20 heeft geen Super-Secret-tabblad; de supergeheime dobbelbak vult dat gat.',
+        'De supergeheime dobbelbak (alleen GM) en de geheime dobbelbak zijn ingedeeld zoals de Dice Roller van Roll20: één klik gooit 1 tot 6 van elke dobbelsteen.',
+        'De Dice Roller van Roll20 heeft geen tabblad voor supergeheime worpen; de supergeheime dobbelbak vult dat gat.',
         'De geheime dobbelbak bereikt spelers alleen als ‘Spelers krijgen de geheime dobbelbak’ aan staat.',
         'De knoppen onder het raster openen het worpmenu voor het geselecteerde token.',
       ],
@@ -491,7 +501,7 @@ const TRANSLATION = {
       heading: 'Valtriggers',
       points: [
         'Selecteer een token (een verborgen token op de GM-laag werkt goed) en voer !eyesonly trigger set save dex --dc 13 uit.',
-        'Als het token van een spelerspersonage erin stopt, gooit GMEyesOnly supergeheim voor dat personage en fluistert de SL het resultaat.',
+        'Als het token van een spelerspersonage erin stopt, gooit GMEyesOnly supergeheim voor dat personage en fluistert de GM het resultaat.',
         '--once each: elk personage gooit één keer; --once first: alleen het eerste personage; --once always: elke keer dat een token binnenkomt.',
         '--radius 2 gebruikt een cirkel van 2 rastervakken rond de trigger in plaats van zijn eigen grootte.',
         'Bewegingen met TokenMod worden ook gezien.',
@@ -501,20 +511,20 @@ const TRANSLATION = {
       heading: 'Spelsystemen',
       points: [
         'D&D 5e, bladen uit 2014 en 2024: reddingsworpen, eigenschapsproeven, alle 18 vaardigheden, passieve Waarneming, Onderzoek en Inzicht, doodsworpen, initiatief en concentratie, met voordeel en nadeel.',
-        'Pathfinder 2e (Roll20-blad): reddingsworpen, Waarneming, vaardigheden en elke Lore, vlakke proeven en herstelproeven, met vier graden van succes.',
+        'Pathfinder 2e (Roll20-blad): reddingsworpen, Waarneming, vaardigheden en elke Kennis-vaardigheid, vlakke proeven en herstelproeven, met vier graden van succes.',
         'Algemeen: d20 + modifier, d100 onder een doel, 2d6, 3d6 en X op 6, voor elk spel zonder bladondersteuning.',
-        'Automatisch kiest per personageblad; de instelling Spelsysteem legt er één vast voor het hele spel.',
+        '‘Automatisch’ kiest op basis van het blad van elk personage; de instelling Spelsysteem legt er één vast voor het hele spel.',
       ],
     },
     handouts: {
       heading: 'Handouts',
       colName: 'Handout',
-      colDesc: 'Waar het voor is',
-      party: 'Alleen SL: vinkvakjes voor groepsworpen, en de knoppen voor groepsworpen.',
-      superTray: 'Alleen SL: dobbelraster voor supergeheime worpen.',
-      tray: 'Dobbelraster voor geheime worpen; in het journaal van spelers als de SL het toestaat.',
-      log: 'Alleen SL: de nieuwste geheime worpen, met Onthullen-knoppen.',
-      deck: 'Alleen SL: knoppen voor elk commando.',
+      colDesc: 'Waarvoor het dient',
+      party: 'Alleen GM: vinkvakjes voor groepsworpen, en de knoppen voor groepsworpen.',
+      superTray: 'Alleen GM: dobbelraster voor supergeheime worpen.',
+      tray: 'Dobbelraster voor geheime worpen; in het journaal van spelers als de GM het toestaat.',
+      log: 'Alleen GM: de nieuwste geheime worpen, met Onthullen-knoppen.',
+      deck: 'Alleen GM: knoppen voor elk commando.',
     },
     mods: {
       heading: 'Samen met andere Mods',
@@ -553,10 +563,11 @@ const TRANSLATION = {
       body: 'Kies de taal met !eyesonly set language <code>.',
       colCode: 'Code',
       colName: 'Taal',
-      colNative: 'Eigen naam',
+      colNative: 'Naam in eigen taal',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
-      heading: 'Met dank aan',
+      heading: 'Credits',
       maintainer: 'Geschreven door',
       thanks: 'Met dank aan Hellion voor het idee.',
     },

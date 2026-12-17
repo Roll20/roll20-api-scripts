@@ -14,11 +14,22 @@ import {
   SCRIPT_VERSION,
   SETTINGS,
 } from './constants.js';
-import { STYLE, handoutButton, list, table, upsertHandout } from './handouts.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import { HANDOUT_BODY_PX, button, buildButtonGrid } from './buttons.js';
+import { STYLE, handoutButton, handoutHeader, list, table, upsertHandout } from './handouts.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml, queryText } from './utils.js';
 
+// Width of a language code button in the Help handout's Languages table.
+const LOCALE_BUTTON_PX = 80;
 /**
  * Builds a flag image for a locale (Roll20 on Windows shows emoji flags as
  * letter pairs).
@@ -38,6 +49,25 @@ function buildLocaleFlag(locale) {
 }
 
 /**
+ * Builds the first cell of a Languages table row: the flag and code as a
+ * button that switches the Mod to that language. The language in use is a
+ * primary button; the others are secondary ones. Each fills its table cell,
+ * so the column of buttons is one width and one height.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Locale code in use.
+ * @returns {string} HTML table holding the button.
+ */
+export function buildLocaleButton(locale, current) {
+  const code = button(locale.code, `${COMMAND} set language ${locale.code}`, {
+    primary: locale.code === current,
+    prefixHtml: buildLocaleFlag(locale),
+  });
+  // A one-button grid in a fixed-width box, so every code button is one size.
+  return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([code], 1, LOCALE_BUTTON_PX)}</div>`;
+}
+
+/**
  * Builds the Help handout.
  *
  * @param {string} locale Locale code.
@@ -47,8 +77,9 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const code = (text) =>
+    `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
+  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
   const commands = HELP_COMMANDS.map(([text, key]) => [
     code(`${COMMAND} ${text}`.trim()),
     escapeHtml(t(`help.${key}`, lang)),
@@ -59,7 +90,7 @@ export function buildHelpHtml(locale) {
     escapeHtml(t(`settings.${key}.desc`, lang)),
   ]);
   const locales = LOCALE_DEFINITIONS.map((l) => [
-    `${buildLocaleFlag(l)}${code(l.code)}`,
+    buildLocaleButton(l, lang),
     escapeHtml(l.name),
     escapeHtml(l.nativeName || l.name),
   ]);
@@ -71,11 +102,8 @@ export function buildHelpHtml(locale) {
     [HANDOUT_DECK_NAME, 'handouts.deck'],
   ].map(([name, key]) => [escapeHtml(name), h(key)]);
   const { maintainer } = AUTHOR_LINKS;
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('cards', list(raw('cards.points')))}
@@ -85,15 +113,16 @@ export function buildHelpHtml(locale) {
     ${section('trays', list(raw('trays.points')))}
     ${section('triggers', list(raw('triggers.points')))}
     ${section('systems', list(raw('systems.points')))}
-    ${section('handouts', table([t('handout.handouts.colName', lang), t('handout.handouts.colDesc', lang)], handouts))}
+    ${section('handouts', table([t('handout.handouts.colName', lang), t('handout.handouts.colDesc', lang)], handouts, lang))}
     ${section('mods', list(raw('mods.points')))}
-    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
+    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands, lang)}`)}
+    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings, lang)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, lang)}`)}
     ${section('credits', `<p style="${STYLE.p}">${h('credits.maintainer')} <a href="${maintainer.profile}" style="${STYLE.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${STYLE.link}">GitHub</a></p><p style="${STYLE.p}">${h('credits.thanks')}</p>`)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
@@ -108,13 +137,10 @@ export function buildDeckHtml(locale) {
   const btn = (key, args, dark = false) =>
     handoutButton(tr(`buttons.${key}`), `${COMMAND} ${args}`.trim(), dark);
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
   const dice = queryText(tr('prompts.dice'));
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
     ${group('menu.rolls', 'deck.rollsDesc', [btn('menu', ''), btn('rollSelected', 'kinds --selected', true), btn('groupRoll', 'kinds --group', true), btn('deathSaves', 'deathsaves', true)])}
     ${group('deck.diceTitle', 'deck.diceDesc', [btn('diceSecret', `dice ?{${dice}|1d20} --sr`), btn('diceSuper', `dice ?{${dice}|1d20} --ssr`, true), btn('trays', 'tray', true)])}
     ${group('deck.partyTitle', 'deck.partyDesc', [btn('party', 'party'), btn('log', 'log', true)])}

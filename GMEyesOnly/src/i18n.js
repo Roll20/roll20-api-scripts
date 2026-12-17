@@ -27,7 +27,7 @@ export function normalizeLocale(lang) {
   if (VALID_LOCALES.has(s)) {
     return s;
   }
-  if (LOCALE_ALIASES[s]) {
+  if (Object.hasOwn(LOCALE_ALIASES, s)) {
     return LOCALE_ALIASES[s];
   }
   const normalized = s.toLowerCase();
@@ -85,15 +85,90 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// Words of code or plain Latin text with single spaces between them, with any
+// <placeholders> (escaped): the whole of "!eyesonly trigger set save dex --dc 13".
+const LATIN_WORDS =
+  /(?:[!/\w+-][\w+,-]*|&lt;[\w,;]+&gt;)(?: (?:[!/\w+-][\w+,-]*|&lt;[\w,;]+&gt;))*/g;
+
+// What makes such words code: a !command, a --option or a /sr.
+const CODE_MARK = /(?:^| )(?:[!/]|--)[a-z]/;
+
+// An API call such as GMEyesOnly.roll(), or dice such as "2d20 (4, ~17~)".
+const CALL_OR_DICE = /GMEyesOnly\.\w+\(\)|\d{1,3}d\w{1,4} \([\d~, -]+\)/g;
+
+// A number with a sign, but not the hyphen that joins a word to a number.
+const SIGNED_NUMBER = /(?<![\p{L}\p{N}])[+-]\d/gu;
+
+const LTR_MARK = String.fromCodePoint(0x200e);
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Marks the code and the signed numbers in a piece of text as left to right.
+ *
+ * @param {string} text Escaped text, no tags.
+ * @returns {string} HTML.
+ */
+function markCode(text) {
+  const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+  return text
+    .replaceAll(LATIN_WORDS, (words) => (CODE_MARK.test(words) ? ltr(words) : words))
+    .replaceAll(CALL_OR_DICE, ltr)
+    .replaceAll(SIGNED_NUMBER, (number) => LTR_MARK + number);
+}
+
+/**
+ * Keeps the commands, dice and signed numbers shown in a message or handout
+ * left to right, so a right-to-left language does not move a command's "!"
+ * or a number's "+" to its far end. Other languages get the HTML back
+ * unchanged.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  // Only text is searched: a tag holds the commands of links
+  const [start, ...rest] = html.split('<');
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>') + 1;
+    return `<${part.slice(0, end)}${markCode(part.slice(end))}`;
+  });
+  return markCode(start) + parts.join('');
 }
 
 /**

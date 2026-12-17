@@ -220,10 +220,13 @@ export function writeDeathSaves(charId, counts) {
   const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
   const store = readStore(charId);
   if (attr && store) {
-    const copy = JSON.parse(JSON.stringify(store));
-    copy.hitpoints = isRecord(copy.hitpoints) ? copy.hitpoints : {};
-    const old = isRecord(copy.hitpoints.deathSaves) ? copy.hitpoints.deathSaves : {};
-    copy.hitpoints.deathSaves = { ...old, successes: s, failures: f, open: true };
+    // A new object along the changed path only; the rest is not changed.
+    const hitpoints = isRecord(store.hitpoints) ? store.hitpoints : {};
+    const old = isRecord(hitpoints.deathSaves) ? hitpoints.deathSaves : {};
+    const copy = {
+      ...store,
+      hitpoints: { ...hitpoints, deathSaves: { ...old, successes: s, failures: f, open: true } },
+    };
     attr.set('current', copy);
     return true;
   }

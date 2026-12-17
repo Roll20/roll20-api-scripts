@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: "**GMEyesOnly {version}** is ready. Open the menu to make secret rolls, or run the check to see whether this game shows Roll20's own secret roll cards.",
   },
+  ready: {
+    body: '**GMEyesOnly {version}** is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   menu: {
     rolls: 'Secret rolls',
     tools: 'Tools',
@@ -44,6 +48,7 @@ const TRANSLATION = {
   rollLabels: {
     save: '{name} save',
     ability: '{name} check',
+    lore: 'Lore: {name}',
   },
   rollNames: {
     str: 'Strength',
@@ -283,6 +288,7 @@ const TRANSLATION = {
     clearLog: 'Clear log',
     reset: 'Reset',
     remove: 'Remove',
+    hideReady: 'Hide at load',
   },
   errors: {
     internal: 'Something went wrong. The API console has the details.',
@@ -382,6 +388,10 @@ const TRANSLATION = {
       label: 'Triggers roll',
       desc: 'The default for new triggers.',
       options: { each: 'Once per character', first: 'First character only', always: 'Every time' },
+    },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
     },
   },
   help: {
@@ -548,6 +558,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Language',
       colNative: 'Native name',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',

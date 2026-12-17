@@ -5,8 +5,6 @@ import {
   COLOR_BORDER,
   COLOR_BUTTON_ALT_BG,
   COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_HEADER_BG,
   COLOR_HEADER_TEXT,
@@ -21,6 +19,8 @@ import {
   HANDOUT_SUPER_TRAY_NAME,
   HANDOUT_TRAY_NAME,
 } from './constants.js';
+import { button } from './buttons.js';
+import { isRtl } from './i18n.js';
 import { escapeHtml } from './utils.js';
 
 export const STYLE = {
@@ -38,23 +38,46 @@ export const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   cell: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:4px 0;border-radius:3px;text-decoration:none;display:block;font-weight:bold;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
 
 /**
- * Builds a handout link button.
+ * Builds a handout's header: the title (escaped) and a line of small print
+ * under it (escaped). Every GMEyesOnly handout uses it. The Mod's icon is the
+ * handout's journal avatar, which Roll20 shows above the notes and in the
+ * Journal list, so the header does not repeat it.
+ *
+ * @param {string} title Title text.
+ * @param {string} subtitle Small print.
+ * @returns {string} HTML.
+ */
+export function handoutHeader(title, subtitle) {
+  return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+}
+
+/**
+ * Describes a handout button, for buildButtonGrid with HANDOUT_BODY_PX.
  *
  * @param {string} label Text.
  * @param {string} command Chat command.
  * @param {boolean} [dark] Secondary look.
- * @returns {string} HTML.
+ * @returns {object} Button from button().
  */
 export function handoutButton(label, command, dark = false) {
-  return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+  return button(label, command, { primary: !dark });
+}
+
+/**
+ * Returns the style of a table heading, which starts at the same side as the
+ * language.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations.
+ */
+export function headingStyle(locale) {
+  return isRtl(locale) ? `${STYLE.th}text-align:right;` : STYLE.th;
 }
 
 /**
@@ -62,12 +85,17 @@ export function handoutButton(label, command, dark = false) {
  *
  * @param {string[]} headings Column headings (escaped).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} locale Locale code.
+ * @param {boolean} [narrow] Less padding, for a table of many columns.
  * @returns {string} HTML.
  */
-export function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+export function table(headings, rows, locale, narrow = false) {
+  const pad = (style) => (narrow ? `${style}padding:4px 3px;` : style);
+  const th = pad(headingStyle(locale));
+  const td = pad(STYLE.td);
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+    .map((cells) => '<tr>' + cells.map((c) => `<td style="${td}">${c}</td>`).join('') + '</tr>')
     .join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }

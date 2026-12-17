@@ -20,7 +20,11 @@ const TRANSLATION = {
     journal: 'Uitdeelstukke',
   },
   welcome: {
-    body: '**GMEyesOnly {version}** is gereed. Maak die kieslys oop om geheime gooie te doen, of doen die toets om te sien of hierdie speletjie Roll20 se eie geheime kaarte wys.',
+    body: '**GMEyesOnly {version}** is gereed. Maak die kieslys oop om geheime gooie te doen, of doen die toets om te sien of hierdie spel Roll20 se eie geheime kaarte wys.',
+  },
+  ready: {
+    body: '**GMEyesOnly {version}** is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbox begin \'n kort gereed-kaart te sien.',
   },
   menu: {
     rolls: 'Geheime gooie',
@@ -37,13 +41,14 @@ const TRANSLATION = {
     ability: 'Vermoëtoetse',
     skill: 'Vaardighede',
     passive: 'Passief',
-    other: 'Doodsredding en ander',
+    other: 'Doodsredding en meer',
     check: 'Dobbelstene',
     flat: 'Plat toetse',
   },
   rollLabels: {
-    save: '{name}-redding',
+    save: 'Reddingsgooi vir {name}',
     ability: '{name}-toets',
+    lore: 'Kennis: {name}',
   },
   rollNames: {
     str: 'Krag',
@@ -131,7 +136,7 @@ const TRANSLATION = {
       "Roll20 het nie 'n uitslag teruggestuur nie. Probeer weer, of kyk na die dobbelstene.",
     notOnSheet: 'Nie op die blad gevind nie: met +0 gegooi.',
     supportUnknown:
-      'Hierdie kaart is hier omdat Roll20 se eie geheime kaart dalk nie in hierdie speletjie wys nie.',
+      'Hierdie kaart is hier omdat Roll20 se eie geheime kaart dalk nie in hierdie spel wys nie.',
     revealedTo: 'Aan {count} speler(s) gewys.',
     revealedNobody: 'Geen speler beheer hierdie karakter nie, so net die GM het dit gesien.',
   },
@@ -159,13 +164,13 @@ const TRANSLATION = {
   },
   check: {
     intro:
-      "Klik op die knoppie hieronder. Dit stuur 'n klein geheime gooi **vanuit jou eie blaaier**, wat wys of hierdie speletjie Roll20 se geheime gooie het.",
+      "Klik op die knoppie hieronder. Dit stuur 'n klein geheime gooi **vanuit jou eie blaaier**; so sien jy of hierdie spel Roll20 se geheime gooie ondersteun.",
     legacyHint:
-      'As Roll20 **Unrecognized command** sê, is hierdie speletjie op die Legacy-kliënt: klik op **Legacy-kliënt**. GMEyesOnly stuur dan altyd sy eie kaart.',
+      'As Roll20 **Unrecognized command** sê, is hierdie spel op die Legacy-kliënt: klik op **Legacy-kliënt**. GMEyesOnly stuur dan altyd sy eie kaart.',
     works:
-      'Geheime gooie werk in hierdie speletjie. GMEyesOnly laat die kaarte nou aan Roll20 oor en voeg net DC, uitslag en Onthul by wanneer daar iets by te voeg is.',
+      'Geheime gooie werk in hierdie spel. GMEyesOnly laat die kaarte nou aan Roll20 oor en voeg net DC, uitslag en Onthul by wanneer daar iets by te voeg is.',
     learned:
-      "'n Geheime gooi wat in hierdie speletjie getik is, het GMEyesOnly bereik, so Roll20 se eie geheime kaarte wys hier. GMEyesOnly sal ophou om hulle te herhaal.",
+      "'n Geheime gooi wat in hierdie spel getik is, het GMEyesOnly bereik, so Roll20 se eie geheime kaarte wys hier. GMEyesOnly sal ophou om hulle te herhaal.",
     recorded: 'Ondersteuning vir geheime gooie: **{status}**.',
     status: 'Ondersteuning vir geheime gooie: **{status}**.',
   },
@@ -190,7 +195,7 @@ const TRANSLATION = {
     intro:
       "Klik om in die geheim te gooi: die GM sien die uitslag; jy sien “Jy het 'n geheime gooi na die GM gestuur”.",
     superIntro:
-      'Supergeheime gooie: niemand behalwe die GM weet dat hulle gebeur het nie. Roll20 se eie dobbelsteengooier het geen Supergeheim-oortjie nie.',
+      'Supergeheime gooie: niemand behalwe die GM weet dat hulle gebeur het nie. Roll20 se eie dobbelsteengooier het geen oortjie vir supergeheime gooie nie.',
     advantage: 'Voordeel',
     disadvantage: 'Nadeel',
     modifier: '+ wysiger',
@@ -198,7 +203,7 @@ const TRANSLATION = {
     forSelected: 'Gooi vir die gekose token',
     shared: 'Spelers kan die Geheime dobbelsteenbak sien.',
     notShared:
-      'Net die GM sien die bakke. Skakel “Spelers kry die Geheime dobbelsteenbak” aan om die geheime een te deel.',
+      'Net die GM sien die dobbelsteenbakke. Skakel “Spelers kry die Geheime dobbelsteenbak” aan om die geheime een te deel.',
   },
   log: {
     title: 'Logboek van geheime gooie',
@@ -221,9 +226,9 @@ const TRANSLATION = {
     howTo:
       "Kies 'n token ('n versteekte een op die GM-laag werk goed), dan: !eyesonly trigger set save dex --dc 13",
     fired: 'Sneller: **{area}**',
-    noRoll: "**{name}** het 'n sneller afgaan, maar hul blad het geen gooi “{roll}” nie.",
+    noRoll: "**{name}** het 'n sneller laat afgaan, maar hul blad het geen gooi “{roll}” nie.",
     unnamed: 'naamlose sneller',
-    spent: 'gebruik',
+    spent: 'opgebruik',
     once_each: 'een keer per karakter',
     once_first: 'net die eerste karakter',
     once_always: 'elke keer',
@@ -261,7 +266,7 @@ const TRANSLATION = {
     dice: 'Dobbelstene',
     diceSecret: 'Geheime dobbelstene',
     diceSuper: 'Supergeheime dobbelstene',
-    trays: 'Dobbelsteenbakke',
+    trays: 'Bakke vir dobbelstene',
     log: 'Logboek',
     triggers: 'Snellers',
     triggerReset: 'Stel alle snellers terug',
@@ -285,13 +290,14 @@ const TRANSLATION = {
     clearLog: 'Maak logboek skoon',
     reset: 'Stel terug',
     remove: 'Verwyder',
+    hideReady: 'Versteek by laai',
   },
   errors: {
     internal: 'Iets het verkeerd geloop. Die API-konsole het die besonderhede.',
     gmOnly: 'Net die GM kan dit doen.',
     noTarget: 'Wie gooi?',
     noTargetHint: "Kies 'n token wat jy beheer, of maak die kieslys oop met !eyesonly.",
-    rollUsage: "Sê watter gooi: 'n groep en 'n gooi.",
+    rollUsage: "Sê watter gooi: 'n soort gooi en 'n gooi.",
     unknownRoll: 'Onbekende gooi: {roll}',
     unknownRollHint: 'Maak die kieslys oop met !eyesonly om die gooie vir hierdie blad te sien.',
     unknownGroup: 'Onbekende soort gooi: {group}',
@@ -335,7 +341,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: "Vra vir 'n DC",
-      desc: 'Elke gooi, net groepgooie, of nooit. Net die SL word gevra.',
+      desc: 'Elke gooi, net groepgooie, of nooit. Net die GM word gevra.',
       options: { always: 'Elke gooi', group: 'Groepgooie', never: 'Nooit' },
     },
     askOptions: {
@@ -344,7 +350,7 @@ const TRANSLATION = {
     },
     revealEvery: {
       label: 'Onthul-knoppie op elke gooi',
-      desc: "Voeg 'n GM-reël met Onthul by selfs as daar geen DC is nie (speletjies waar Roll20 sy eie kaart wys).",
+      desc: "Voeg 'n GM-reël met Onthul by selfs as daar geen DC is nie (spelle waar Roll20 sy eie kaart wys).",
     },
     revealTo: {
       label: 'Onthul wys aan',
@@ -373,7 +379,7 @@ const TRANSLATION = {
       options: { sheet: 'Op die blad', off: 'Net die kaart' },
     },
     deathSavePrompt: {
-      label: "Waarsku wanneer 'n SK sterwend is",
+      label: "Waarsku wanneer 'n spelerkarakter sterwend is",
       desc: "Met DeathTracker: fluister vir die GM 'n doodsredding-knoppie wanneer 'n spelerkarakter begin sterf.",
     },
     deathSaveTurn: {
@@ -381,7 +387,7 @@ const TRANSLATION = {
       desc: "Met DeathTracker: fluister vir die GM 'n doodsredding-knoppie wanneer 'n sterwende karakter se beurt aanbreek.",
     },
     triggerOnce: {
-      label: 'Snellers gooi',
+      label: 'Snellers gaan af',
       desc: 'Die verstek vir nuwe snellers.',
       options: {
         each: 'Een keer per karakter',
@@ -389,11 +395,15 @@ const TRANSLATION = {
         always: 'Elke keer',
       },
     },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: "Fluister vir die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.",
+    },
   },
   help: {
     menu: 'Maak die kieslys oop.',
     roll: 'Gooi vir die gekose token(s) of jou karakter, bv. “roll skill stealth --dc 15 --ssr”.',
-    ids: 'Gooi vir hierdie tokens of karakters in plaas van die gekose eenes.',
+    ids: 'Gooi vir hierdie tokens of karakters in plaas van dié wat gekies is.',
     dice: 'Gooi gewone dobbelstene in die geheim, bv. “dice 2d6+1 --ssr”.',
     group: 'GM: gooi vir elke gemerkte groeplid; een groepkaart met geslaag of gedruip.',
     party: 'GM: maak die Groep-uitdeelstuk oop om te merk wie aan groepgooie deelneem.',
@@ -405,9 +415,9 @@ const TRANSLATION = {
     tray: 'GM: bou die Geheime en Supergeheime dobbelsteenbak-uitdeelstukke.',
     triggerSet: "GM: maak die gekose token(s) 'n strikvalsneller.",
     trigger: 'GM: verwyder, lys of stel snellers terug.',
-    check: 'GM: toets of hierdie speletjie Roll20 se eie geheime kaarte wys.',
+    check: 'GM: toets of hierdie spel Roll20 se eie geheime kaarte wys.',
     set: 'GM: wys of verander instellings.',
-    status: 'GM: weergawe, ondersteuning vir geheime gooie en ander Mods gevind.',
+    status: 'GM: weergawe, ondersteuning vir geheime gooie en ander Mods wat gevind is.',
     journal: 'GM: herbou die uitdeelstukke.',
     help: 'Wys hierdie lys.',
   },
@@ -425,28 +435,28 @@ const TRANSLATION = {
   },
   handout: {
     versionLabel: 'Weergawe',
-    subtitle: 'Geheime en supergeheime gooie vir enige speletjie',
+    subtitle: 'Geheime en supergeheime gooie vir enige spel',
     footer: 'Knoppies vir elke opdrag is in die “{deck}”-uitdeelstuk.',
     overview: {
       heading: 'Oorsig',
-      body: "GMEyesOnly maak Roll20 se geheime gooie (/sr) en supergeheime gooie (/ssr) maklik: kieslyste vir reddingsgooie, vermoëtoetse, vaardighede en doodsreddings lees die wysiger van die blad af, die GM sien geslaag of gedruip teen 'n DC, gooie kan later onthul word, en 'n logboek hou hulle almal by. Groepgooie, dobbelsteenbakke en strikvalsnellers is ingesluit. Dit werk met enige speletjie: D&D 5e (2014- en 2024-blaaie) en Pathfinder 2e het hul gooie ingebou, en gewone dobbelstene werk oral.",
+      body: "GMEyesOnly maak Roll20 se geheime gooie (/sr) en supergeheime gooie (/ssr) maklik: kieslyste vir reddingsgooie, vermoëtoetse, vaardighede en doodsreddings lees die wysiger van die blad af, die GM sien of 'n gooi die DC haal, gooie kan later onthul word, en 'n logboek hou hulle almal by. Groepgooie, dobbelsteenbakke en strikvalsnellers is ingesluit. Dit werk met enige spel: D&D 5e (2014- en 2024-blaaie) en Pathfinder 2e het hul gooie ingebou, en gewone dobbelstene werk oral.",
     },
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        'Tik !eyesonly (of maak die Opdragpaneel oop) en klik op Toets. Die toets wys of hierdie speletjie Roll20 se geheime kaarte het.',
-        "Kies 'n token en klik op Gooi vir gekose: kies 'n soort gooi, dan die gooi, dan die opsies.",
+        'Tik !eyesonly (of maak die Opdragpaneel oop) en klik op “Toets”. Die toets wys of hierdie spel Roll20 se geheime kaarte het.',
+        "Kies 'n token en klik op “Gooi vir gekose”: kies eers 'n soort gooi, dan die gooi en dan die opsies.",
         'Spelers tik !eyesonly om vir hul eie karakters te gooi.',
-        "Vir 'n groepgooi, maak Groep oop, merk wie deelneem en klik op 'n gooi.",
-        "Klik op Onthul op 'n kaart wanneer die oomblik aanbreek.",
+        "Vir 'n groepgooi maak jy “Groep” oop, merk wie deelneem en klik op 'n gooi.",
+        "Klik op 'n kaart op “Onthul” wanneer die oomblik aanbreek.",
       ],
     },
     cards: {
       heading: 'Wat die GM sien',
       points: [
-        "Elke gooi word as 'n regte /sr of /ssr gestuur, so in speletjies wat dit het, sien die GM Roll20 se eie geheime kaart.",
+        "Elke gooi word as 'n regte /sr of /ssr gestuur; in spelle wat dit ondersteun, sien die GM dus Roll20 se eie geheime kaart.",
         "Wanneer daar iets is wat Roll20 se kaart nie kan wys nie ('n DC, geslaag of gedruip, 'n groepgooi, 'n doodsredding), volg 'n kort GM-reël met die uitslag en 'n Onthul-knoppie.",
-        'In speletjies op Roll20 se Legacy-kliënt wys geheime gooie glad nie, so GMEyesOnly stuur eerder sy eie kaart met die gooi. Totdat die toets gedoen is, stuur dit ook sy eie kaart, sodat niks verlore gaan nie.',
+        'In spelle op Roll20 se Legacy-kliënt wys geheime gooie glad nie, so GMEyesOnly stuur eerder sy eie kaart met die gooi. Totdat die toets gedoen is, stuur dit ook sy eie kaart, sodat niks verlore gaan nie.',
         "'n Speler wat 'n geheime gooi doen, sien “Jy het 'n geheime gooi na die GM gestuur”, soos in Roll20. 'n Supergeheime gooi wys die speler niks.",
         'Geheime gooie wat met die hand getik is, of met Roll20 se dobbelsteengooier of token-reaksies gedoen is, word ook aangeteken.',
       ],
@@ -455,17 +465,17 @@ const TRANSLATION = {
       heading: 'Spelers',
       points: [
         'Spelers gooi vir karakters wat hulle beheer, vanaf !eyesonly of die Geheime dobbelsteenbak.',
-        'Spelers doen geheime gooie; supergeheime gooie is vir die GM, tensy “Spelers mag supergeheim gooi” aan is.',
+        'Spelers gooi in die geheim; supergeheime gooie is net vir die GM, tensy “Spelers mag supergeheim gooi” aan is.',
         'Wysigers kom van die blad af, so spelers hoef nie eienskapname te ken nie.',
       ],
     },
     group: {
       heading: 'Groepgooie',
       points: [
-        "Die Groep-uitdeelstuk lys elke spelerkarakter (deur 'n speler beheer, of 'n spelerkarakter op sy blad) met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; Almal, Geen en Spelers se bladsy stel hulle almal gelyk.",
-        "Klik op 'n gooi in die Groep-uitdeelstuk, of op Groepgooi in die kieslys, om vir almal wat gemerk is te gooi. Een groepkaart wys elke totaal en geslaag of gedruip.",
-        "Onthul aan elke speler, Onthul aan almal, of onthul een ry op 'n slag. Met Onthul aan elke speler sien elke speler net sy eie gooi, en die SL kry een opsomming.",
-        "Om verskeie tokens te kies en te gooi, maak ook 'n groepkaart.",
+        "Die Groep-uitdeelstuk lys elke spelerkarakter (deur 'n speler beheer, of 'n spelerkarakter op sy blad) met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; “Almal”, “Geen” en “Spelers se bladsy” merk of ontmerk hulle almal tegelyk.",
+        "Klik op 'n gooi in die Groep-uitdeelstuk, of op “Groepgooi” in die kieslys, om vir almal wat gemerk is te gooi. Een groepkaart wys elke totaal en of dit geslaag of gedruip het.",
+        "Onthul met “Onthul aan elke speler”, met “Onthul aan almal”, of een ry op 'n slag. Met “Onthul aan elke speler” sien elke speler net sy eie gooi, en die GM kry een opsomming.",
+        "As jy verskeie tokens kies en gooi, kry jy ook 'n groepkaart.",
         'Passiewe Waarneming en die ander passiewe waardes het geen dobbelstene nodig nie.',
       ],
     },
@@ -482,7 +492,7 @@ const TRANSLATION = {
       heading: 'Dobbelsteenbakke',
       points: [
         'Die Supergeheime dobbelsteenbak (net die GM) en die Geheime dobbelsteenbak is uitgelê soos Roll20 se dobbelsteengooier: een klik gooi 1 tot 6 van enige dobbelsteen.',
-        'Roll20 se dobbelsteengooier het geen Supergeheim-oortjie nie; die Supergeheime dobbelsteenbak vul daardie gaping.',
+        'Roll20 se dobbelsteengooier het geen oortjie vir supergeheime gooie nie; die Supergeheime dobbelsteenbak vul daardie gaping.',
         'Die Geheime dobbelsteenbak bereik spelers net wanneer “Spelers kry die Geheime dobbelsteenbak” aan is.',
         'Die knoppies onder die rooster maak die gooi-kieslys vir die gekose token oop.',
       ],
@@ -501,9 +511,9 @@ const TRANSLATION = {
       heading: 'Spelstelsels',
       points: [
         'D&D 5e, 2014- en 2024-blaaie: reddingsgooie, vermoëtoetse, al 18 vaardighede, passiewe Waarneming, Ondersoek en Insig, doodsreddings, inisiatief en konsentrasie, met voordeel en nadeel.',
-        'Pathfinder 2e (Roll20-blad): reddingsgooie, Waarneming, vaardighede en elke Lore, plat toetse en hersteltoetse, met vier grade van sukses.',
-        "Algemeen: d20 + wysiger, d100 onder 'n teiken, 2d6, 3d6 en X uit 6, vir enige speletjie sonder bladondersteuning.",
-        'Outo kies volgens elke karakter se blad; die Spelstelsel-instelling bepaal een vir die hele speletjie.',
+        'Pathfinder 2e (Roll20-blad): reddingsgooie, Waarneming, vaardighede en elke Kennis-vaardigheid, plat toetse en hersteltoetse, met vier grade van sukses.',
+        "Algemeen: d20 + wysiger, d100 onder 'n teiken, 2d6, 3d6 en X uit 6, vir enige spel sonder bladondersteuning.",
+        'Outo kies volgens elke karakter se blad; die Spelstelsel-instelling bepaal een vir die hele spel.',
       ],
     },
     handouts: {
@@ -542,7 +552,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Probleemoplossing',
       points: [
-        'Geen Roll20-geheime kaart wys nie: die speletjie is dalk op die Legacy-kliënt. Doen die toets (!eyesonly check); GMEyesOnly stuur dan sy eie kaarte.',
+        'Geen Roll20-geheime kaart wys nie: die spel is dalk op die Legacy-kliënt. Doen die toets (!eyesonly check); GMEyesOnly stuur dan sy eie kaarte.',
         "'n Wysiger wys +0: die blad het nie daardie waarde nie. Die kaart sê “Nie op die blad gevind nie”.",
         'D&D 2024-blaaie het die sandbox nodig wat getSheetItem ondersteun (API-bediener v1.5 of Experimental).',
         "Roll20 speel dalk steeds sy kletsklank wanneer 'n supergeheime gooi aankom.",
@@ -553,7 +563,8 @@ const TRANSLATION = {
       body: 'Kies die taal met !eyesonly set language <kode>.',
       colCode: 'Kode',
       colName: 'Taal',
-      colNative: 'Eie naam',
+      colNative: 'Naam in eie taal',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',

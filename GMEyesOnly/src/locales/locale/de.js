@@ -22,12 +22,16 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** ist bereit. Öffne das Menü für geheime Würfe, oder führe den Test aus, um zu sehen, ob dieses Spiel die eigenen geheimen Wurfkarten von Roll20 zeigt.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   menu: {
     rolls: 'Geheime Würfe',
     tools: 'Werkzeuge',
     pickCharacter: 'Wer würfelt?',
     noCharacters:
-      'Du steuerst keine Charaktere. Wähle einen Spielstein aus, den du steuerst, oder frag die SL.',
+      'Du steuerst keine Charaktere. Wähle einen Token aus, den du steuerst, oder frag die SL.',
     rollingFor: 'Wurf für **{who}**.',
     optionsFor: '**{roll}** für **{who}**.',
     theParty: 'die Gruppe',
@@ -38,13 +42,14 @@ const TRANSLATION = {
     ability: 'Attributswürfe',
     skill: 'Fertigkeiten',
     passive: 'Passiv',
-    other: 'Todesrettungswurf und Weiteres',
+    other: 'Sterben und Weiteres',
     check: 'Würfel',
     flat: 'Glatte Würfe',
   },
   rollLabels: {
     save: 'Rettungswurf auf {name}',
     ability: 'Attributswurf auf {name}',
+    lore: 'Wissen: {name}',
   },
   rollNames: {
     str: 'Stärke',
@@ -82,7 +87,7 @@ const TRANSLATION = {
     passive_perception: 'Passive Wahrnehmung',
     passive_investigation: 'Passive Nachforschungen',
     passive_insight: 'Passives Motiv erkennen',
-    death: 'Todesrettungswurf',
+    death: 'Rettungswurf gegen den Tod',
     initiative: 'Initiative',
     concentration: 'Konzentration',
     flat_concealed: 'Glatter Wurf (verborgen, SG 5)',
@@ -141,7 +146,7 @@ const TRANSLATION = {
   group: {
     passes: '{passes} von {total} bestanden.',
     skipped: 'Diesen Wurf gibt es nicht für: {names}',
-    revealedTo: 'Gezeigt den Spielern von: {names}',
+    revealedTo: 'Den Spielern dieser Charaktere gezeigt: {names}',
     revealedNobody: 'Kein Spieler steuert: {names}',
   },
   death: {
@@ -153,14 +158,14 @@ const TRANSLATION = {
     written: 'Auf den Bogen geschrieben.',
     notWritten: 'Nicht auf den Bogen geschrieben (Einstellung „Todesrettungswürfe festhalten“).',
     nobody:
-      'Niemand liegt im Sterben. Wähle Spielsteine aus, um Todesrettungswürfe für sie zu würfeln.',
+      'Niemand liegt im Sterben. Wähle Token aus, um Todesrettungswürfe für sie zu würfeln.',
     recovered: '**{name}** liegt nicht mehr im Sterben (Sterbend {from} → 0).',
     dyingNow: '**{name}**: Sterbend {from} → {to}.',
     recoveryManual: 'Ändere den Wert „Sterbend“ auf dem Bogen.',
   },
   check: {
     intro:
-      'Klicke auf die Schaltfläche unten. Sie schickt einen winzigen geheimen Wurf **aus deinem eigenen Browser**, der zeigt, ob dieses Spiel die geheimen Würfe von Roll20 hat.',
+      'Klicke auf die Schaltfläche unten. Sie schickt einen winzigen geheimen Wurf **aus deinem eigenen Browser**; daran zeigt sich, ob dieses Spiel die geheimen Würfe von Roll20 kennt.',
     legacyHint:
       'Wenn Roll20 **Unrecognized command** meldet, läuft dieses Spiel auf dem Legacy-Client: Klicke auf **Legacy-Client**. GMEyesOnly schickt dann immer seine eigene Karte.',
     works:
@@ -191,12 +196,12 @@ const TRANSLATION = {
     intro:
       'Klicken, um geheim zu würfeln: Die SL sieht das Ergebnis; du siehst „Du hast der SL einen geheimen Wurf geschickt“.',
     superIntro:
-      'Supergeheime Würfe: Niemand außer der SL weiß, dass sie stattgefunden haben. Der eigene Würfelroller von Roll20 hat keinen Super-Secret-Reiter.',
+      'Supergeheime Würfe: Niemand außer der SL weiß, dass sie stattgefunden haben. Der Würfelroller von Roll20 hat keinen Reiter für supergeheime Würfe.',
     advantage: 'Vorteil',
     disadvantage: 'Nachteil',
     modifier: '+ Modifikator',
     custom: 'Andere Würfel…',
-    forSelected: 'Für den ausgewählten Spielstein würfeln',
+    forSelected: 'Für den ausgewählten Token würfeln',
     shared: 'Spieler sehen die geheime Würfelschale.',
     notShared:
       'Nur die SL sieht die Würfelschalen. Schalte „Spieler bekommen die geheime Würfelschale“ ein, um die geheime zu teilen.',
@@ -220,7 +225,7 @@ const TRANSLATION = {
     reset: '{count} Auslöser wieder bereit.',
     none: 'Noch keine Auslöser.',
     howTo:
-      'Wähle einen Spielstein aus (ein versteckter auf der GM-Ebene eignet sich gut), dann: !eyesonly trigger set save dex --dc 13',
+      'Wähle einen Token aus (ein versteckter auf der SL-Ebene eignet sich gut), dann: !eyesonly trigger set save dex --dc 13',
     fired: 'Auslöser: **{area}**',
     noRoll: '**{name}** hat einen Auslöser ausgelöst, aber der Bogen hat keinen Wurf „{roll}“.',
     unnamed: 'unbenannter Auslöser',
@@ -236,7 +241,7 @@ const TRANSLATION = {
     pack: 'System',
     partyPack: 'Gruppenwürfe aus',
     triggers: 'Auslöser',
-    mods: 'Gefundene andere Mods',
+    mods: 'Andere gefundene Mods',
     noMods: 'keine',
   },
   journal: {
@@ -256,8 +261,8 @@ const TRANSLATION = {
     rollSelected: 'Für Auswahl würfeln',
     groupRoll: 'Gruppenwurf',
     party: 'Gruppe',
-    deathSaves: 'Todesrettungswürfe',
-    deathSave: 'Geheimer Todesrettungswurf',
+    deathSaves: 'Rettungswürfe gegen den Tod',
+    deathSave: 'Geheimer Wurf gegen den Tod',
     deathSaveSuper: 'Supergeheim',
     dice: 'Würfel',
     diceSecret: 'Geheime Würfel',
@@ -282,17 +287,18 @@ const TRANSLATION = {
     back: 'Zurück',
     all: 'Alle',
     none: 'Keine',
-    playersPage: 'Seite der Spieler',
+    playersPage: 'Spielerseite',
     clearLog: 'Protokoll leeren',
     reset: 'Zurücksetzen',
     remove: 'Entfernen',
+    hideReady: 'Beim Laden ausblenden',
   },
   errors: {
     internal: 'Etwas ist schiefgelaufen. Die API-Konsole zeigt die Details.',
     gmOnly: 'Nur die SL kann das tun.',
     noTarget: 'Wer würfelt?',
-    noTargetHint: 'Wähle einen Spielstein aus, den du steuerst, oder öffne das Menü mit !eyesonly.',
-    rollUsage: 'Gib an, welcher Wurf: eine Art und ein Wurf.',
+    noTargetHint: 'Wähle einen Token aus, den du steuerst, oder öffne das Menü mit !eyesonly.',
+    rollUsage: 'Gib den Wurf an: eine Wurfart und einen Wurf.',
     unknownRoll: 'Unbekannter Wurf: {roll}',
     unknownRollHint: 'Öffne das Menü mit !eyesonly, um die Würfe für diesen Bogen zu sehen.',
     unknownGroup: 'Unbekannte Wurfart: {group}',
@@ -306,10 +312,10 @@ const TRANSLATION = {
     nobodyRolled: 'Niemand konnte diesen Wurf machen.',
     nobodyRolledHint: 'Hake Gruppenmitglieder im Handout Gruppe an (!eyesonly party).',
     noDeathSave: '{name} hat auf diesem Bogen keinen Todesrettungswurf.',
-    triggerUsage: 'Wähle den oder die Auslöser-Spielsteine aus und gib an, welcher Wurf.',
+    triggerUsage: 'Wähle den oder die Auslöser-Token aus und gib an, welcher Wurf.',
     unknownCommand: 'Unbekannter Befehl: {command}',
     groupDeath:
-      'Todesrettungswürfe werden für die Sterbenden gewürfelt: Verwende Todesrettungswürfe.',
+      'Todesrettungswürfe werden für die Sterbenden gewürfelt: Verwende „Rettungswürfe gegen den Tod“.',
   },
   settings: {
     language: {
@@ -337,7 +343,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Nach einem SG fragen',
-      desc: 'Bei jedem Wurf, nur bei Gruppenwürfen oder nie. Gefragt wird nur der SL.',
+      desc: 'Bei jedem Wurf, nur bei Gruppenwürfen oder nie. Gefragt wird nur die SL.',
       options: { always: 'Jeder Wurf', group: 'Gruppenwürfe', never: 'Nie' },
     },
     askOptions: {
@@ -375,7 +381,7 @@ const TRANSLATION = {
       options: { sheet: 'Auf dem Bogen', off: 'Nur Karte' },
     },
     deathSavePrompt: {
-      label: 'Nachfragen, wenn ein SC stirbt',
+      label: 'Nachfragen, wenn ein SC im Sterben liegt',
       desc: 'Mit DeathTracker: Der SL eine Schaltfläche für den Todesrettungswurf flüstern, wenn ein Spielercharakter zu sterben beginnt.',
     },
     deathSaveTurn: {
@@ -383,7 +389,7 @@ const TRANSLATION = {
       desc: 'Mit DeathTracker: Der SL eine Schaltfläche für den Todesrettungswurf flüstern, wenn ein sterbender Charakter am Zug ist.',
     },
     triggerOnce: {
-      label: 'Auslöser würfeln',
+      label: 'Auslöser lösen aus',
       desc: 'Die Vorgabe für neue Auslöser.',
       options: {
         each: 'Einmal pro Charakter',
@@ -391,38 +397,42 @@ const TRANSLATION = {
         always: 'Jedes Mal',
       },
     },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+    },
   },
   help: {
     menu: 'Das Menü öffnen.',
-    roll: 'Für den oder die ausgewählten Spielsteine oder deinen Charakter würfeln, z. B. „roll skill stealth --dc 15 --ssr“.',
-    ids: 'Für diese Spielsteine oder Charaktere statt der ausgewählten würfeln.',
+    roll: 'Für den oder die ausgewählten Token oder deinen Charakter würfeln, z. B. „roll skill stealth --dc 15 --ssr“.',
+    ids: 'Für diese Token oder Charaktere statt der ausgewählten würfeln.',
     dice: 'Einfache Würfel geheim würfeln, z. B. „dice 2d6+1 --ssr“.',
     group:
       'SL: Für jedes angehakte Gruppenmitglied würfeln; eine Gruppenkarte mit bestanden oder nicht bestanden.',
     party: 'SL: Das Handout Gruppe öffnen, um anzuhaken, wer an Gruppenwürfen teilnimmt.',
     deathsaves:
-      'SL: Geheime Todesrettungswürfe für alle Sterbenden (DeathTracker) oder für die ausgewählten Spielsteine.',
+      'SL: Geheime Todesrettungswürfe für alle Sterbenden (DeathTracker) oder für die ausgewählten Token.',
     reveal: 'SL: Einen geheimen Wurf dem Würfelnden zeigen, oder mit „all“ allen.',
     reroll: 'SL: Mit denselben Entscheidungen erneut würfeln.',
     log: 'SL: Das Handout Protokoll geheimer Würfe öffnen („clear“ leert es).',
     tray: 'SL: Die Handouts Geheime und Supergeheime Würfelschale erstellen.',
-    triggerSet: 'SL: Den oder die ausgewählten Spielsteine zum Fallenauslöser machen.',
+    triggerSet: 'SL: Den oder die ausgewählten Token zum Fallenauslöser machen.',
     trigger: 'SL: Auslöser entfernen, auflisten oder zurücksetzen.',
     check: 'SL: Prüfen, ob dieses Spiel die eigenen geheimen Karten von Roll20 zeigt.',
     set: 'SL: Einstellungen zeigen oder ändern.',
-    status: 'SL: Version, Unterstützung geheimer Würfe und gefundene andere Mods.',
+    status: 'SL: Version, Unterstützung geheimer Würfe und andere gefundene Mods.',
     journal: 'SL: Die Handouts neu erstellen.',
     help: 'Diese Liste zeigen.',
   },
   deck: {
     subtitle: 'Command Deck',
-    rollsDesc: 'Geheime Würfe für die ausgewählten Spielsteine, die Gruppe oder die Sterbenden.',
+    rollsDesc: 'Geheime Würfe für die ausgewählten Token, die Gruppe oder die Sterbenden.',
     diceTitle: 'Würfel',
     diceDesc: 'Einfache Würfel, geheim oder supergeheim, und die Würfelschalen.',
     partyTitle: 'Gruppe und Protokoll',
     partyDesc: 'Wer an Gruppenwürfen teilnimmt, und jeder geheime Wurf bisher.',
     triggersTitle: 'Auslöser',
-    triggersDesc: 'Fallen-Spielsteine, die für jeden würfeln, der sie betritt.',
+    triggersDesc: 'Fallen-Token, die für jeden würfeln, der sie betritt.',
     toolsDesc: 'Einstellungen, der Test für geheime Würfe, Status und Hilfe.',
     footer: 'Die vollständige Anleitung steht im Handout „{help}“.',
   },
@@ -432,22 +442,22 @@ const TRANSLATION = {
     footer: 'Schaltflächen für jeden Befehl stehen im Handout „{deck}“.',
     overview: {
       heading: 'Überblick',
-      body: 'GMEyesOnly macht die geheimen Würfe (/sr) und supergeheimen Würfe (/ssr) von Roll20 einfach: Menüs für Rettungswürfe, Attributswürfe, Fertigkeiten und Todesrettungswürfe lesen den Modifikator vom Bogen, die SL sieht bestanden oder nicht bestanden gegen einen SG, Würfe lassen sich später aufdecken, und ein Protokoll hält sie alle fest. Gruppenwürfe, Würfelschalen und Fallenauslöser sind dabei. Es funktioniert mit jedem Spiel: D&D 5e (Bögen 2014 und 2024) und Pathfinder 2e haben ihre Würfe eingebaut, und einfache Würfel funktionieren überall.',
+      body: 'GMEyesOnly macht die geheimen Würfe (/sr) und supergeheimen Würfe (/ssr) von Roll20 einfach: Menüs für Rettungswürfe, Attributswürfe, Fertigkeiten und Todesrettungswürfe lesen den Modifikator vom Bogen, die SL sieht, ob ein Wurf gegen den SG gelingt, Würfe lassen sich später aufdecken, und ein Protokoll hält sie alle fest. Gruppenwürfe, Würfelschalen und Fallenauslöser sind dabei. Es funktioniert mit jedem Spiel: D&D 5e (Bögen 2014 und 2024) und Pathfinder 2e haben ihre Würfe eingebaut, und einfache Würfel funktionieren überall.',
     },
     quickStart: {
       heading: 'Schnellstart',
       steps: [
-        'Tippe !eyesonly (oder öffne das Command Deck) und klicke auf Test. Der Test zeigt, ob dieses Spiel die geheimen Wurfkarten von Roll20 hat.',
-        'Wähle einen Spielstein aus und klicke auf Für Auswahl würfeln: Wähle eine Wurfart, dann den Wurf, dann die Optionen.',
+        'Tippe !eyesonly (oder öffne das Command Deck) und klicke auf „Test“. Der Test zeigt, ob dieses Spiel die geheimen Wurfkarten von Roll20 hat.',
+        'Wähle einen Token aus und klicke auf „Für Auswahl würfeln“: erst die Wurfart, dann den Wurf, dann die Optionen.',
         'Spieler tippen !eyesonly, um für ihre eigenen Charaktere zu würfeln.',
-        'Für einen Gruppenwurf öffne Gruppe, hake an, wer teilnimmt, und klicke auf einen Wurf.',
-        'Klicke auf Aufdecken auf einer Karte, wenn der Moment gekommen ist.',
+        'Für einen Gruppenwurf öffne „Gruppe“, hake an, wer mitmacht, und klicke auf einen Wurf.',
+        'Klicke auf einer Karte auf „Aufdecken“, sobald der richtige Moment gekommen ist.',
       ],
     },
     cards: {
       heading: 'Was die SL sieht',
       points: [
-        'Jeder Wurf wird als echtes /sr oder /ssr geschickt, also sieht die SL in Spielen, die sie haben, die eigene geheime Karte von Roll20.',
+        'Jeder Wurf geht als echtes /sr oder /ssr hinaus; in Spielen, die das unterstützen, sieht die SL also die eigene geheime Karte von Roll20.',
         'Wenn es etwas gibt, das die Karte von Roll20 nicht zeigen kann (ein SG, bestanden oder nicht, ein Gruppenwurf, ein Todesrettungswurf), folgt eine kurze SL-Zeile mit dem Ergebnis und einer Aufdecken-Schaltfläche.',
         'In Spielen auf dem Legacy-Client von Roll20 erscheinen geheime Würfe gar nicht, daher schickt GMEyesOnly stattdessen seine eigene Karte mit dem Wurf. Bis der Test ausgeführt wurde, schickt es ebenfalls seine eigene Karte, damit nichts verloren geht.',
         'Ein Spieler, der geheim würfelt, sieht „Du hast der SL einen geheimen Wurf geschickt“, wie in Roll20. Ein supergeheimer Wurf zeigt dem Spieler nichts.',
@@ -458,17 +468,17 @@ const TRANSLATION = {
       heading: 'Spieler',
       points: [
         'Spieler würfeln für Charaktere, die sie steuern, über !eyesonly oder die geheime Würfelschale.',
-        'Spieler machen geheime Würfe; supergeheime Würfe sind für die SL, außer „Spieler dürfen supergeheim würfeln“ ist an.',
+        'Spieler würfeln geheim; supergeheime Würfe bleiben der SL vorbehalten, es sei denn, „Spieler dürfen supergeheim würfeln“ ist an.',
         'Modifikatoren kommen vom Bogen, Spieler müssen also keine Attributnamen kennen.',
       ],
     },
     group: {
       heading: 'Gruppenwürfe',
       points: [
-        'Das Handout Gruppe listet jeden Spielercharakter (von einem Spieler gesteuert oder laut Bogen ein Spielercharakter) mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; Alle, Keine und Seite der Spieler setzen alle auf einmal.',
-        'Klicke auf einen Wurf im Handout Gruppe oder auf Gruppenwurf im Menü, um für alle Angehakten zu würfeln. Eine Gruppenkarte zeigt jede Summe und bestanden oder nicht.',
-        'Jedem Spieler aufdecken, allen aufdecken oder Zeile für Zeile aufdecken. Bei Jedem Spieler aufdecken sieht jeder Spieler nur seinen eigenen Wurf, und der SL erhält eine Zusammenfassung.',
-        'Mehrere Spielsteine auswählen und würfeln ergibt ebenfalls eine Gruppenkarte.',
+        'Das Handout Gruppe listet jeden Spielercharakter (von einem Spieler gesteuert oder laut Bogen ein Spielercharakter) mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; „Alle“, „Keine“ und „Spielerseite“ setzen alle auf einmal.',
+        'Klicke auf einen Wurf im Handout Gruppe oder auf „Gruppenwurf“ im Menü, um für alle Angehakten zu würfeln. Eine Gruppenkarte zeigt jedes Ergebnis und ob es bestanden ist.',
+        'Aufdecken lässt sich mit „Jedem Spieler aufdecken“, mit „Allen aufdecken“ oder Zeile für Zeile. Bei „Jedem Spieler aufdecken“ sieht jeder Spieler nur seinen eigenen Wurf, und die SL bekommt eine Zusammenfassung.',
+        'Wer mehrere Token auswählt und würfelt, bekommt ebenfalls eine Gruppenkarte.',
         'Passive Wahrnehmung und die anderen passiven Werte brauchen keine Würfel.',
       ],
     },
@@ -487,15 +497,15 @@ const TRANSLATION = {
         'Die supergeheime Würfelschale (nur SL) und die geheime Würfelschale sind wie der Würfelroller von Roll20 aufgebaut: Ein Klick würfelt 1 bis 6 eines beliebigen Würfels.',
         'Der Würfelroller von Roll20 hat keinen Super-Secret-Reiter; die supergeheime Würfelschale füllt diese Lücke.',
         'Die geheime Würfelschale erreicht Spieler nur, wenn „Spieler bekommen die geheime Würfelschale“ an ist.',
-        'Die Schaltflächen unter dem Raster öffnen das Wurfmenü für den ausgewählten Spielstein.',
+        'Die Schaltflächen unter dem Raster öffnen das Wurfmenü für den ausgewählten Token.',
       ],
     },
     triggers: {
       heading: 'Fallenauslöser',
       points: [
-        'Wähle einen Spielstein aus (ein versteckter Spielstein auf der GM-Ebene eignet sich gut) und führe !eyesonly trigger set save dex --dc 13 aus.',
-        'Wenn der Spielstein eines Spielercharakters darin stehen bleibt, würfelt GMEyesOnly supergeheim für ihn und flüstert der SL das Ergebnis.',
-        '--once each: Jeder Charakter würfelt einmal; --once first: nur der erste Charakter; --once always: jedes Mal, wenn ein Spielstein hineinkommt.',
+        'Wähle einen Token aus (ein versteckter Token auf der SL-Ebene eignet sich gut) und führe !eyesonly trigger set save dex --dc 13 aus.',
+        'Wenn der Token eines Spielercharakters darin stehen bleibt, würfelt GMEyesOnly supergeheim für ihn und flüstert der SL das Ergebnis.',
+        '--once each: Jeder Charakter würfelt einmal; --once first: nur der erste Charakter; --once always: jedes Mal, wenn ein Token hineinkommt.',
         '--radius 2 nutzt einen Kreis von 2 Rasterfeldern um den Auslöser statt seiner eigenen Größe.',
         'Bewegungen mit TokenMod werden ebenfalls erkannt.',
       ],
@@ -504,7 +514,7 @@ const TRANSLATION = {
       heading: 'Spielsysteme',
       points: [
         'D&D 5e, Bögen 2014 und 2024: Rettungswürfe, Attributswürfe, alle 18 Fertigkeiten, passive Wahrnehmung, Nachforschungen und Motiv erkennen, Todesrettungswürfe, Initiative und Konzentration, mit Vorteil und Nachteil.',
-        'Pathfinder 2e (Roll20-Bogen): Rettungswürfe, Wahrnehmung, Fertigkeiten und jedes Wissen, glatte Würfe und Erholungswürfe, mit vier Erfolgsgraden.',
+        'Pathfinder 2e (Roll20-Bogen): Rettungswürfe, Wahrnehmung, Fertigkeiten und alle Wissensfertigkeiten, glatte Würfe und Erholungswürfe, mit vier Erfolgsgraden.',
         'Allgemein: d20 + Modifikator, d100 unter einem Zielwert, 2d6, 3d6 und X von 6, für jedes Spiel ohne Bogenunterstützung.',
         'Automatisch wählt nach dem Bogen jedes Charakters; die Einstellung Spielsystem legt eines für das ganze Spiel fest.',
       ],
@@ -512,7 +522,7 @@ const TRANSLATION = {
     handouts: {
       heading: 'Handouts',
       colName: 'Handout',
-      colDesc: 'Wofür es ist',
+      colDesc: 'Wozu es dient',
       party: 'Nur SL: Kästchen für Gruppenwürfe und die Schaltflächen für Gruppenwürfe.',
       superTray: 'Nur SL: Würfelraster für supergeheime Würfe.',
       tray: 'Würfelraster für geheime Würfe; in den Journalen der Spieler, wenn die SL es erlaubt.',
@@ -524,7 +534,7 @@ const TRANSLATION = {
       points: [
         'DeathTracker: Schaltflächen für Todesrettungswürfe für die Sterbenden, und Todesrettungswürfe auf dem Bogen werden sofort gezählt.',
         'HealthColors: Auf den Bogen geschriebene Todesrettungswürfe werden wie gewohnt gezählt.',
-        'TokenMod: Auslöser-Spielsteine erkennen Bewegungen mit TokenMod.',
+        'TokenMod: Auslöser-Token erkennen Bewegungen mit TokenMod.',
         'Andere Mods können über GMEyesOnly.roll() geheim würfeln und mit GMEyesOnly.onRoll() jeden Wurf mitbekommen; siehe die README.',
       ],
     },
@@ -556,7 +566,8 @@ const TRANSLATION = {
       body: 'Wähle die Sprache mit !eyesonly set language <code>.',
       colCode: 'Code',
       colName: 'Sprache',
-      colNative: 'Eigener Name',
+      colNative: 'Eigenbezeichnung',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Mitwirkende',

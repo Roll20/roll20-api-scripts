@@ -1,48 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { game, store2024 } from './game.mjs';
 import { createSandbox, decode } from './roll20-stub.mjs';
-
-const store2024 = (extra = {}) => ({
-  settings: { layoutState: 'Compact' },
-  hitpoints: {},
-  ...extra,
-});
-
-/** A game with two D&D 2024 PCs (Seraphina for p1, Kildrak for p2) and a goblin. */
-async function game(options = {}) {
-  const g = createSandbox(options);
-  g.sera = g.character('Seraphina', {
-    controlledby: 'p1',
-    sheet: {
-      stealth_bonus: 7,
-      dexterity_save_bonus: 5,
-      perception_bonus: 2,
-      passive_wisdom: 12,
-      npc: 0,
-      death_save_bonus: 0,
-    },
-    attrs: { store: store2024() },
-  });
-  g.kil = g.character('Kildrak', {
-    controlledby: 'p2',
-    sheet: {
-      stealth_bonus: 1,
-      dexterity_save_bonus: 1,
-      perception_bonus: 2,
-      passive_wisdom: 12,
-      npc: 0,
-    },
-    attrs: { store: store2024() },
-    left: 210,
-  });
-  g.gob = g.character('Goblin', {
-    sheet: { npc: 1, npc_dex_save: 2, dexterity_save_bonus: 2, stealth_bonus: 6 },
-    attrs: { store: store2024({ settings: { layoutState: 'Stat Block' } }) },
-    left: 350,
-  });
-  await g.ready();
-  return g;
-}
+import { button, buildButtonGrid, buildButtonRows, buttonLines } from '../src/buttons.js';
 
 const gmChat = (g, from = 0) => g.chatSince(from);
 
@@ -516,4 +476,169 @@ test('a group reveal sends each player their roll and the GM one summary', async
   assert.equal((out.match(/\/w gm /g) || []).length, 1);
   assert.match(out, /Shown to the players of: .*Seraphina/);
   assert.match(out, /No player controls: Atala/);
+});
+
+test('first install whispers the welcome card; later starts stay quiet by default', async () => {
+  const first = await game();
+  const welcome = first.allChat();
+  assert.match(welcome, /^\/w gm .*GMEyesOnly 1\.\d+\.\d+.*is ready/s);
+  assert.match(welcome, /Show the ready message at load/);
+  assert.match(welcome, /href="http:\/\/journal\.roll20\.net\/handout\//);
+  // Second start with the same state: no card, because the setting is off.
+  const again = createSandbox({ state: first.sandbox.state });
+  await again.ready();
+  assert.equal(again.allChat(), '');
+});
+
+test('the ready card shows at load when the setting is on, and can turn itself off', async () => {
+  const first = await game();
+  await first.command('!eyesonly set showReadyMessage on');
+  assert.equal(first.eoState().config.showReadyMessage, true);
+  const again = createSandbox({ state: first.sandbox.state });
+  await again.ready();
+  const out = again.allChat();
+  assert.match(out, /is ready\./);
+  assert.match(out, /href="!eyesonly set showReadyMessage off"/);
+  assert.match(out, /href="!eyesonly set"/);
+  await again.command('!eyesonly set showReadyMessage off');
+  assert.equal(again.eoState().config.showReadyMessage, false);
+});
+
+test('chat cards carry the Mod icon; handouts carry it as their journal avatar only', async () => {
+  const g = await game();
+  assert.match(
+    g.allChat(),
+    /<img src="https:\/\/files\.d20\.io\/images\/509621163\/[^"]+\/thumb\.webp"/
+  );
+  for (const name of ['GMEyesOnly - Help', 'GMEyesOnly - Command Deck']) {
+    assert.match(g.handout(name).get('avatar'), /509621163/);
+    assert.doesNotMatch(g.handout(name).get('notes'), /509621163/);
+  }
+});
+
+test('the Help handout switches language from its Languages table', async () => {
+  const g = await game();
+  const notes = g.handout('GMEyesOnly - Help').get('notes');
+  assert.match(notes, /<a href="!eyesonly set language fr" style="[^"]*"><img[^>]*>fr<\/a>/);
+  // The language in use is the primary (filled) button.
+  assert.match(notes, /<td style="background:#6a4fb3[^"]*"><a href="!eyesonly set language en-US"/);
+  await g.command('!eyesonly set language fr');
+  const fr = g.handout('GMEyesOnly - Help').get('notes');
+  assert.match(fr, /<td style="background:#6a4fb3[^"]*"><a href="!eyesonly set language fr"/);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const g = await game();
+  g.dice.push(10);
+  await g.command('!eyesonly set askDc always');
+  await g.command('!eyesonly roll skill stealth --sr --dc 12', [g.sera.token], 'p1');
+  await g.command('!eyesonly roll skill nosuchskill', [g.sera.token], 'gm1');
+  await g.command('!eyesonly set showReadyMessage on');
+  await g.command('!eyesonly status');
+  await g.command('!eyesonly party');
+  await g.command('!eyesonly tray');
+  await g.command('!eyesonly log');
+  const html = g.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const h of handoutNames(g)) {
+    html.push(g.handout(h).get('notes'));
+  }
+  assert.ok(html.length > 8);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
+});
+
+test('every button in chat and handouts is drawn by its cell, with a set height', async () => {
+  const g = await game();
+  g.dice.push(10, 12, 8);
+  await g.command('!eyesonly set askDc always');
+  await g.command('!eyesonly roll skill stealth --sr --dc 12', [g.sera.token], 'gm1');
+  await g.command('!eyesonly group save dex --dc 12', [], 'gm1');
+  await g.command('!eyesonly set showReadyMessage on');
+  await g.command('!eyesonly set');
+  await g.command('!eyesonly');
+  await g.command('!eyesonly check');
+  await g.command('!eyesonly party');
+  await g.command('!eyesonly tray');
+  await g.command('!eyesonly log');
+  const html = g.chat.map((c) => c.text);
+  for (const h of handoutNames(g)) {
+    html.push(g.handout(h).get('notes'));
+  }
+  const all = html.join('\n');
+  assert.doesNotMatch(all, /\[object Object\]/);
+  assert.doesNotMatch(all, /<a [^>]*display:inline-block/);
+  const cellButtons =
+    all.match(/<td[^>]*style="[^"]*height:[\d.]+em[^"]*"><a href="![^"]*"/g) || [];
+  assert.ok(cellButtons.length > 40, `found ${cellButtons.length} cell buttons`);
+});
+
+test('the settings menu puts its buttons in one fixed-width column of one height', async () => {
+  const g = await game();
+  await g.command('!eyesonly set');
+  const card = g.chat.at(-1).text;
+  const cells = [
+    ...card.matchAll(
+      /<td style="[^"]*width:120px"><table[^>]*><tr><td style="[^"]*height:([\d.]+em)"/g
+    ),
+  ];
+  assert.ok(cells.length >= 15, `found ${cells.length} button cells`);
+  assert.equal(new Set(cells.map((m) => m[1])).size, 1);
+});
+
+test('buildButtonGrid gives equal columns, one height, and a leftover button the whole row', () => {
+  const grid = buildButtonGrid([
+    button('One', '!x', { primary: true }),
+    button('Two', '!y'),
+    button('A much longer label that wraps over lines', '!z'),
+  ]);
+  // Two rows of the grid, each button a one-cell table of its own.
+  assert.equal((grid.match(/<\/table><\/td><\/tr>/g) || []).length, 2);
+  assert.equal((grid.match(/<table/g) || []).length, 4);
+  assert.match(grid, /<td colspan="2" style="/);
+  assert.equal((grid.match(/width:50\.00%/g) || []).length, 2);
+  assert.equal(new Set(grid.match(/height:[\d.]+em/g)).size, 1);
+  assert.equal(buildButtonGrid(['', null]), '');
+});
+
+test('buildButtonRows keeps every button at the same width and right edge, and wraps long values', () => {
+  const rows = buildButtonRows([
+    { label: 'Language', buttons: [button('en-US', '!a')] },
+    { label: 'Reveal shows to', buttons: [button('GM and controlling players', '!b')] },
+  ]);
+  assert.equal((rows.match(/width:120px"><table/g) || []).length, 2);
+  assert.equal(new Set(rows.match(/height:[\d.]+em/g)).size, 1);
+  assert.doesNotMatch(rows, /…|text-overflow/);
+  assert.equal(buttonLines([button('On', '!x')], 120), 1);
+  assert.equal(buttonLines([button('Once per character', '!x')], 120), 2);
+  assert.ok(buttonLines([button('GM and controlling players', '!x')], 120) >= 2);
+});
+
+test('the check button keeps its macro link as it is', async () => {
+  const g = await game();
+  await g.command('!eyesonly check');
+  assert.match(g.chat.at(-1).text, /<a href="!&#13;#/);
+});
+
+/** Names of the GMEyesOnly handouts in a game. */
+function handoutNames(g) {
+  return [...g.objects.values()]
+    .filter((o) => o.attrs._type === 'handout' && /^GMEyesOnly - /.test(o.attrs.name))
+    .map((o) => o.attrs.name);
+}
+
+test('One-Click checkboxes turn settings on, and an unticked box turns them off again', async () => {
+  const globalconfig = { gmeyesonly: { showReadyMessage: 'true', playerTray: 'true' } };
+  const g = createSandbox({ globals: { globalconfig } });
+  await g.ready();
+  assert.equal(g.eoState().config.showReadyMessage, true);
+  assert.equal(g.eoState().config.playerTray, true);
+  globalconfig.gmeyesonly = { showReadyMessage: '', playerTray: '' };
+  const again = createSandbox({ state: g.sandbox.state, globals: { globalconfig } });
+  await again.ready();
+  assert.equal(again.eoState().config.showReadyMessage, false);
+  assert.equal(again.eoState().config.playerTray, false);
 });

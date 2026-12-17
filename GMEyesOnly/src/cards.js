@@ -8,7 +8,9 @@
 
 import {
   buildButton,
+  buildButtonGrid,
   buildCard,
+  buildLine,
   buildNote,
   buildRow,
   buildSecondaryButton,
@@ -18,9 +20,7 @@ import {
   API_PLAYER_ID,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_CARD_BG_BOTTOM,
   COLOR_MUTED,
-  COLOR_TEXT,
   COMMAND,
   MODE_SUPER,
   SCRIPT_NAME,
@@ -31,19 +31,6 @@ import { characterPlayers } from './characters.js';
 import { getConfig, getSupport } from './state.js';
 import { rich, tr } from './text.js';
 import { escapeHtml, getGmPlayerIds, signed } from './utils.js';
-
-// A one-line message (the GM's extras line, the player's confirmation): a small
-// card with its own background and text colour, readable in light and dark themes.
-const LINE_STYLE = [
-  `border:1px solid ${COLOR_BORDER}`,
-  `border-left:3px solid ${COLOR_ACCENT}`,
-  'border-radius:3px',
-  'padding:3px 6px',
-  'margin:2px 0',
-  `background:${COLOR_CARD_BG_BOTTOM}`,
-  `color:${COLOR_TEXT}`,
-  'font-size:0.92em',
-].join(';');
 
 /**
  * Says whether Roll20's own card showed for a roll.
@@ -85,7 +72,7 @@ export function outcomeText(record) {
     record.margin === null || record.margin === undefined || record.death
       ? ''
       : ` (${signed(record.margin)})`;
-  const flag = record.flag ? ` · ${tr(`flags.${record.flag}`)}` : '';
+  const flag = record.flag ? ' · ' + tr('flags.' + record.flag) : '';
   return `${word}${margin}${flag}`;
 }
 
@@ -118,7 +105,7 @@ export function rollButtons(record) {
   if (record.source !== 'typed' && record.source !== 'tray') {
     buttons.push(buildSecondaryButton(tr('buttons.reroll'), `${COMMAND} reroll ${record.id}`));
   }
-  return buttons.join('');
+  return buildButtonGrid(buttons);
 }
 
 /**
@@ -135,13 +122,14 @@ export function buildExtrasLine(record, extraHtml = '') {
       : ` · ${tr('card.dcValue', { dc: record.dc })}`;
   const total = record.total === null ? '' : ` = <strong>${record.total}</strong>`;
   const outcome = outcomeHtml(record);
-  return [
-    `<div style="${LINE_STYLE}">`,
-    `<div><strong>${escapeHtml(record.name)}</strong> · ${escapeHtml(record.label)}${escapeHtml(dc)}${total}${outcome ? ` · ${outcome}` : ''}</div>`,
-    extraHtml,
-    `<div style="margin-top:2px">${rollButtons(record)}</div>`,
-    '</div>',
-  ].join('');
+  const outcomePart = outcome ? ' · ' + outcome : '';
+  return buildLine(
+    [
+      `<div><strong>${escapeHtml(record.name)}</strong> · ${escapeHtml(record.label)}${escapeHtml(dc)}${total}${outcomePart}</div>`,
+      extraHtml,
+      `<div style="margin-top:2px">${rollButtons(record)}</div>`,
+    ].join('')
+  );
 }
 
 /**
@@ -189,11 +177,11 @@ export function buildRollBody(record, extraHtml = '') {
   ) {
     lines.push(buildNote(tr('card.notOnSheet')));
   }
-  lines.push(extraHtml);
-  lines.push(`<div style="text-align:center;margin-top:4px">${rollButtons(record)}</div>`);
+  lines.push(extraHtml, `<div style="margin-top:4px">${rollButtons(record)}</div>`);
   if (!record.passive && getSupport().status === SUPPORT_UNKNOWN) {
+    const check = buildSecondaryButton(tr('buttons.check'), `${COMMAND} check`);
     lines.push(
-      `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')} ${buildSecondaryButton(tr('buttons.check'), `${COMMAND} check`)}</div>`
+      `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')}${buildButtonGrid([check])}</div>`
     );
   }
   return lines.join('');
@@ -258,8 +246,7 @@ export function confirmToPlayer(record) {
   const name = String(player.get('displayname') || '').replaceAll('"', '');
   sendChat(
     SCRIPT_NAME,
-    // Its own background and text colour, so it reads the same in Roll20's light and dark themes
-    `/w "${name}" <div style="${LINE_STYLE};font-style:italic">${escapeHtml(tr('player.sent'))}</div>`,
+    `/w "${name}" ${buildLine(escapeHtml(tr('player.sent')), 'font-style:italic')}`,
     null,
     { noarchive: true }
   );

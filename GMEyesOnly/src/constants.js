@@ -88,10 +88,17 @@ export const DEFAULT_CONFIG = {
   deathSavePrompt: true,
   deathSaveTurn: false,
   triggerOnce: 'each',
+  showReadyMessage: false,
 };
 
 // Settings the GM can change on the Mod's page in the API Scripts screen.
-export const USEROPTION_KEYS = ['language', 'pack', 'playerSuperSecret', 'playerTray'];
+export const USEROPTION_KEYS = [
+  'language',
+  'pack',
+  'playerSuperSecret',
+  'playerTray',
+  'showReadyMessage',
+];
 
 // Settings shown in the settings menu, in order, with their kinds.
 export const SETTINGS = [
@@ -111,6 +118,7 @@ export const SETTINGS = [
   ['deathSavePrompt', 'boolean'],
   ['deathSaveTurn', 'boolean'],
   ['triggerOnce', TRIGGER_ONCE_OPTIONS],
+  ['showReadyMessage', 'boolean'],
 ];
 export const MAX_LOG_SIZE = 500;
 
@@ -145,7 +153,10 @@ export const HELP_COMMANDS = [
   ['help', 'help'],
 ];
 
-// Colour palette for chat cards and handouts: misty slate with a violet edge.
+// Colour palette for chat cards and handouts. The house layout (every Mod):
+// dark slate card and handout backgrounds with light text, so they read the
+// same in Roll20's light and dark themes; each Mod has its own accent and
+// button colour (GMEyesOnly: violet).
 export const COLOR_HEADER_BG = '#1e2733';
 export const COLOR_HEADER_TEXT = '#eef3f8';
 export const COLOR_CARD_BG_TOP = '#33414f';

@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** er klar. Åbn menuen for at slå hemmelige slag, eller kør testen for at se, om dette spil viser Roll20s egne hemmelige kort.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
+  },
   menu: {
     rolls: 'Hemmelige slag',
     tools: 'Værktøjer',
@@ -42,8 +46,9 @@ const TRANSLATION = {
     flat: 'Flade tjek',
   },
   rollLabels: {
-    save: 'Redningsslag ({name})',
-    ability: 'Tjek ({name})',
+    save: 'Redningsslag på {name}',
+    ability: '{name}-tjek',
+    lore: 'Viden: {name}',
   },
   rollNames: {
     str: 'Styrke',
@@ -139,8 +144,8 @@ const TRANSLATION = {
   },
   group: {
     passes: '{passes} af {total} klarede den.',
-    skipped: 'Intet sådant slag for: {names}',
-    revealedTo: 'Vist til spillerne for: {names}',
+    skipped: 'Det slag findes ikke for: {names}',
+    revealedTo: 'Vist til spillerne bag: {names}',
     revealedNobody: 'Ingen spiller styrer: {names}',
   },
   death: {
@@ -158,7 +163,7 @@ const TRANSLATION = {
   },
   check: {
     intro:
-      'Klik på knappen nedenfor. Den sender et lille hemmeligt slag **fra din egen browser**, som viser, om dette spil har Roll20s hemmelige slag.',
+      'Klik på knappen nedenfor. Den sender et lille hemmeligt slag **fra din egen browser**; så kan du se, om dette spil har Roll20s hemmelige slag.',
     legacyHint:
       'Hvis Roll20 siger **Unrecognized command**, kører dette spil på Legacy-klienten: klik på **Legacy-klient**. GMEyesOnly sender så altid sit eget kort.',
     works:
@@ -189,7 +194,7 @@ const TRANSLATION = {
     intro:
       'Klik for at slå i hemmelighed: GM ser resultatet; du ser "Du har sendt et hemmeligt slag til GM".',
     superIntro:
-      'Superhemmelige slag: ingen andre end GM ved, at de skete. Roll20s egen terningkaster har ingen Superhemmelig-fane.',
+      'Superhemmelige slag: ingen andre end GM ved, at de skete. Roll20s egen terningkaster har ingen fane til superhemmelige slag.',
     advantage: 'Fordel',
     disadvantage: 'Ulempe',
     modifier: '+ modifikator',
@@ -197,7 +202,7 @@ const TRANSLATION = {
     forSelected: 'Slå for den valgte token',
     shared: 'Spillerne kan se den hemmelige terningbakke.',
     notShared:
-      'Kun GM ser bakkerne. Slå "Spillere får den hemmelige terningbakke" til for at dele den hemmelige.',
+      'Kun GM ser terningbakkerne. Slå "Spillere får den hemmelige terningbakke" til for at dele den hemmelige.',
   },
   log: {
     title: 'Log over hemmelige slag',
@@ -220,9 +225,9 @@ const TRANSLATION = {
     howTo:
       'Vælg en token (en skjult en på GM-laget fungerer godt), og så: !eyesonly trigger set save dex --dc 13',
     fired: 'Udløser: **{area}**',
-    noRoll: '**{name}** udløste en udløser, men deres ark har intet slag "{roll}".',
+    noRoll: '**{name}** satte en udløser i gang, men deres ark har intet slag "{roll}".',
     unnamed: 'unavngiven udløser',
-    spent: 'brugt',
+    spent: 'opbrugt',
     once_each: 'én gang pr. karakter',
     once_first: 'kun første karakter',
     once_always: 'hver gang',
@@ -284,13 +289,14 @@ const TRANSLATION = {
     clearLog: 'Ryd log',
     reset: 'Nulstil',
     remove: 'Fjern',
+    hideReady: 'Skjul ved indlæsning',
   },
   errors: {
     internal: 'Noget gik galt. API-konsollen har detaljerne.',
     gmOnly: 'Kun GM kan gøre det.',
     noTarget: 'Hvem slår?',
     noTargetHint: 'Vælg en token, du styrer, eller åbn menuen med !eyesonly.',
-    rollUsage: 'Sig hvilket slag: en gruppe og et slag.',
+    rollUsage: 'Sig, hvilket slag: en slagtype og et slag.',
     unknownRoll: 'Ukendt slag: {roll}',
     unknownRollHint: 'Åbn menuen med !eyesonly for at se slagene for dette ark.',
     unknownGroup: 'Ukendt slags slag: {group}',
@@ -334,7 +340,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Spørg om en DC',
-      desc: "Hvert slag, kun gruppeslag, eller aldrig. Kun GM'en bliver spurgt.",
+      desc: 'Hvert slag, kun gruppeslag, eller aldrig. Kun GM bliver spurgt.',
       options: { always: 'Hvert slag', group: 'Gruppeslag', never: 'Aldrig' },
     },
     askOptions: {
@@ -372,7 +378,7 @@ const TRANSLATION = {
       options: { sheet: 'På arket', off: 'Kun kortet' },
     },
     deathSavePrompt: {
-      label: 'Giv besked når en SP er døende',
+      label: 'Giv besked, når en spillerkarakter er døende',
       desc: 'Med DeathTracker: hvisk GM en dødsredningsknap, når en spillerkarakter begynder at dø.',
     },
     deathSaveTurn: {
@@ -383,6 +389,10 @@ const TRANSLATION = {
       label: 'Udløsere slår',
       desc: 'Standarden for nye udløsere.',
       options: { each: 'Én gang pr. karakter', first: 'Kun første karakter', always: 'Hver gang' },
+    },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved indlæsning',
+      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
     },
   },
   help: {
@@ -402,7 +412,7 @@ const TRANSLATION = {
     trigger: 'GM: fjern, vis eller nulstil udløsere.',
     check: 'GM: test om dette spil viser Roll20s egne hemmelige kort.',
     set: 'GM: vis eller ændr indstillinger.',
-    status: 'GM: version, understøttelse af hemmelige slag og andre Mods fundet.',
+    status: 'GM: version, understøttelse af hemmelige slag og andre fundne Mods.',
     journal: 'GM: genopbyg handoutene.',
     help: 'Vis denne liste.',
   },
@@ -424,43 +434,43 @@ const TRANSLATION = {
     footer: 'Knapper til hver kommando er i handoutet "{deck}".',
     overview: {
       heading: 'Overblik',
-      body: 'GMEyesOnly gør Roll20s hemmelige slag (/sr) og superhemmelige slag (/ssr) nemme: menuer til redningsslag, evnetjek, færdigheder og dødsredninger læser modifikatoren fra arket, GM ser klaret eller fejlet mod en DC, slag kan afsløres senere, og en log gemmer dem alle. Gruppeslag, terningbakker og fældeudløsere er med. Det virker med ethvert spil: D&D 5e (2014- og 2024-ark) og Pathfinder 2e har deres slag indbygget, og almindelige terninger virker overalt.',
+      body: 'GMEyesOnly gør Roll20s hemmelige slag (/sr) og superhemmelige slag (/ssr) nemme: menuer til redningsslag, evnetjek, færdigheder og dødsredninger læser modifikatoren fra arket, GM ser, om slaget klarer DC, slag kan afsløres senere, og en log gemmer dem alle. Gruppeslag, terningbakker og fældeudløsere er med. Det virker med ethvert spil: D&D 5e (2014- og 2024-ark) og Pathfinder 2e har deres slag indbygget, og almindelige terninger virker overalt.',
     },
     quickStart: {
       heading: 'Kom hurtigt i gang',
       steps: [
-        'Skriv !eyesonly (eller åbn Kommandopanelet) og klik på Test. Testen viser, om dette spil har Roll20s hemmelige kort.',
-        'Vælg en token og klik på Slå for valgte: vælg en slags slag, så slaget, så valgmulighederne.',
+        'Skriv !eyesonly (eller åbn Kommandopanelet) og klik på "Test". Testen viser, om dette spil har Roll20s hemmelige kort.',
+        'Vælg en token og klik på "Slå for valgte": vælg først en slagtype, så slaget og til sidst valgmulighederne.',
         'Spillere skriver !eyesonly for at slå for deres egne karakterer.',
-        'For et gruppeslag skal du åbne Gruppe, sætte flueben ved deltagerne og klikke på et slag.',
-        'Klik på Afslør på et kort, når øjeblikket kommer.',
+        'For et gruppeslag skal du åbne "Gruppe", sætte flueben ved deltagerne og klikke på et slag.',
+        'Klik på "Afslør" på et kort, når tiden er inde.',
       ],
     },
     cards: {
       heading: 'Hvad GM ser',
       points: [
-        'Hvert slag sendes som et ægte /sr eller /ssr, så i spil, der har dem, ser GM Roll20s eget hemmelige kort.',
+        'Hvert slag sendes som et ægte /sr eller /ssr; i spil, der understøtter det, ser GM derfor Roll20s eget hemmelige kort.',
         'Når der er noget, Roll20s kort ikke kan vise (en DC, klaret eller fejlet, et gruppeslag, en dødsredning), følger en kort GM-linje med udfaldet og en Afslør-knap.',
         'I spil på Roll20s Legacy-klient vises hemmelige slag slet ikke, så GMEyesOnly sender i stedet sit eget kort med slaget. Indtil testen er kørt, sender den også sit eget kort, så intet går tabt.',
         'En spiller, der slår et hemmeligt slag, ser "Du har sendt et hemmeligt slag til GM", som i Roll20. Et superhemmeligt slag viser spilleren intet.',
-        'Hemmelige slag skrevet i hånden, eller slået med Roll20s terningkaster eller token-reaktioner, logges også.',
+        'Hemmelige slag skrevet i hånden, eller slået med Roll20s terningkaster eller token-reaktioner, kommer også i loggen.',
       ],
     },
     players: {
       heading: 'Spillere',
       points: [
         'Spillere slår for karakterer, de styrer, fra !eyesonly eller den hemmelige terningbakke.',
-        'Spillere slår hemmelige slag; superhemmelige slag er for GM, medmindre "Spillere må slå superhemmeligt" er slået til.',
+        'Spillere slår hemmelige slag; superhemmelige slag er forbeholdt GM, medmindre "Spillere må slå superhemmeligt" er slået til.',
         'Modifikatorer kommer fra arket, så spillere behøver ikke kende attributnavne.',
       ],
     },
     group: {
       heading: 'Gruppeslag',
       points: [
-        'Gruppe-handoutet viser hver spillerkarakter (styret af en spiller eller en spillerkarakter ifølge sit ark) med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; Alle, Ingen og Spillernes side sætter dem alle på én gang.',
-        'Klik på et slag i Gruppe-handoutet, eller på Gruppeslag i menuen, for at slå for alle afkrydsede. Ét gruppekort viser hver total og klaret eller fejlet.',
-        "Afslør for hver spiller, Afslør for alle, eller afslør én række ad gangen. Med Afslør for hver spiller ser hver spiller kun sit eget slag, og GM'en får én opsummering.",
-        'At vælge flere tokens og slå laver også et gruppekort.',
+        'Gruppe-handoutet viser hver spillerkarakter (styret af en spiller eller en spillerkarakter ifølge sit ark) med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; "Alle", "Ingen" og "Spillernes side" sætter eller fjerner dem alle på én gang.',
+        'Klik på et slag i Gruppe-handoutet, eller på "Gruppeslag" i menuen, for at slå for alle afkrydsede. Ét gruppekort viser hvert resultat, og om det er klaret eller fejlet.',
+        'Afslør med "Afslør for hver spiller", med "Afslør for alle" eller én række ad gangen. Med "Afslør for hver spiller" ser hver spiller kun sit eget slag, og GM får én opsummering.',
+        'Vælger du flere tokens og slår, får du også et gruppekort.',
         'Passiv opmærksomhed og de andre passive værdier kræver ingen terninger.',
       ],
     },
@@ -477,7 +487,7 @@ const TRANSLATION = {
       heading: 'Terningbakker',
       points: [
         'Den superhemmelige terningbakke (kun GM) og den hemmelige terningbakke er sat op som Roll20s terningkaster: ét klik slår 1 til 6 af en hvilken som helst terning.',
-        'Roll20s terningkaster har ingen Superhemmelig-fane; den superhemmelige terningbakke udfylder det hul.',
+        'Roll20s terningkaster har ingen fane til superhemmelige slag; den superhemmelige terningbakke udfylder det hul.',
         'Den hemmelige terningbakke når kun spillerne, når "Spillere får den hemmelige terningbakke" er slået til.',
         'Knapperne under gitteret åbner slagmenuen for den valgte token.',
       ],
@@ -496,7 +506,7 @@ const TRANSLATION = {
       heading: 'Spilsystemer',
       points: [
         'D&D 5e, 2014- og 2024-ark: redningsslag, evnetjek, alle 18 færdigheder, passiv Opmærksomhed, Efterforskning og Indsigt, dødsredninger, initiativ og koncentration, med fordel og ulempe.',
-        'Pathfinder 2e (Roll20-ark): redningsslag, Opmærksomhed, færdigheder og hver Lore, flade tjek og bedringstjek, med fire grader af succes.',
+        'Pathfinder 2e (Roll20-ark): redningsslag, Opmærksomhed, færdigheder og alle Viden-færdigheder, flade tjek og bedringstjek, med fire grader af succes.',
         'Generelt: d20 + modifikator, d100 under et mål, 2d6, 3d6 og X ud af 6, til ethvert spil uden arkunderstøttelse.',
         'Auto vælger efter hver karakters ark; indstillingen Spilsystem fastlægger ét for hele spillet.',
       ],
@@ -548,7 +558,8 @@ const TRANSLATION = {
       body: 'Vælg sproget med !eyesonly set language <kode>.',
       colCode: 'Kode',
       colName: 'Sprog',
-      colNative: 'Eget navn',
+      colNative: 'Navn på sproget',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak',

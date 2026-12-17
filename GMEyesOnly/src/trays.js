@@ -17,7 +17,8 @@ import {
   TRAY_DICE,
 } from './constants.js';
 import { getDirectionStyle } from './i18n.js';
-import { STYLE, handoutButton, upsertHandout } from './handouts.js';
+import { HANDOUT_BODY_PX, buildButtonGrid } from './buttons.js';
+import { STYLE, handoutButton, handoutHeader, headingStyle, upsertHandout } from './handouts.js';
 import { getConfig } from './state.js';
 import { tr } from './text.js';
 import { escapeHtml, queryText } from './utils.js';
@@ -31,32 +32,39 @@ import { escapeHtml, queryText } from './utils.js';
 export function buildTrayHtml(mode) {
   const lang = getConfig().language;
   const flag = `--${mode}`;
-  const cell = (label, expr) =>
-    `<td style="${STYLE.tdCenter}"><a href="${escapeHtml(`${COMMAND} dice ${expr} ${flag}`)}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
-  const head = `<tr><th style="${STYLE.th}"></th>${TRAY_COUNTS.map((n) => `<th style="${STYLE.th};text-align:center">${n}</th>`).join('')}</tr>`;
-  const rows = TRAY_DICE.map(
-    (sides) =>
-      `<tr><th style="${STYLE.th}">D${sides}</th>${TRAY_COUNTS.map((n) => cell(`${n}d${sides}`, `${n}d${sides}`)).join('')}</tr>`
+  const th = headingStyle(lang);
+  const cell = (label, expr) => {
+    const command = escapeHtml(`${COMMAND} dice ${expr} ${flag}`);
+    return `<td style="${STYLE.tdCenter}"><a href="${command}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
+  };
+  const countHeads = TRAY_COUNTS.map(
+    (n) => `<th style="${STYLE.th};text-align:center">${n}</th>`
   ).join('');
+  const head = `<tr><th style="${STYLE.th}"></th>${countHeads}</tr>`;
+  const rows = TRAY_DICE.map((sides) => {
+    const cells = TRAY_COUNTS.map((n) => cell(n + 'd' + sides, n + 'd' + sides)).join('');
+    return `<tr><th style="${th}">D${sides}</th>${cells}</tr>`;
+  }).join('');
   const mod = queryText(tr('prompts.modifier'));
-  const extra = `<tr><th style="${STYLE.th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${cell(tr('tray.modifier'), `1d20+?{${mod}|0}`)}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
+  const modifierCell = cell(tr('tray.modifier'), '1d20+?{' + mod + '|0}');
+  const extra = `<tr><th style="${th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${modifierCell}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
   const custom = handoutButton(
     tr('tray.custom'),
     `${COMMAND} dice ?{${queryText(tr('prompts.dice'))}|1d20} ${flag}`,
     true
   );
-  const selected = ['save', 'ability', 'skill', 'other']
-    .map((g) => handoutButton(tr(`groups.${g}`), `${COMMAND} pick ${g} --selected`, true))
-    .join('');
+  const selected = ['save', 'ability', 'skill', 'other'].map((g) =>
+    handoutButton(tr(`groups.${g}`), `${COMMAND} pick ${g} --selected`, true)
+  );
   const title = tr(mode === MODE_SUPER ? 'tray.superTitle' : 'tray.title');
   const intro = tr(mode === MODE_SUPER ? 'tray.superIntro' : 'tray.intro');
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION}</p></div>
+    ${handoutHeader(title, `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
     <p style="${STYLE.p}">${escapeHtml(intro)}</p>
     <table style="${STYLE.table};table-layout:fixed">${head}${rows}${extra}</table>
-    <div>${custom}</div>
+    ${buildButtonGrid([custom], 1, HANDOUT_BODY_PX)}
     <div style="${STYLE.section}">${escapeHtml(tr('tray.forSelected'))}</div>
-    <div>${selected}</div>
+    ${buildButtonGrid(selected, 4, HANDOUT_BODY_PX)}
   </div>`;
 }
 

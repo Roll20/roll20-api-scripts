@@ -17,17 +17,21 @@ const TRANSLATION = {
     party: 'Parti',
     log: 'Gizli Atış Kaydı',
     trays: 'Zar Tepsileri',
-    journal: 'Notlar',
+    journal: 'Belgeler',
   },
   welcome: {
     body: "**GMEyesOnly {version}** hazır. Gizli atış yapmak için menüyü açın ya da bu oyunun Roll20'nin kendi gizli atış kartlarını gösterip göstermediğini görmek için kontrolü çalıştırın.",
+  },
+  ready: {
+    body: '**GMEyesOnly {version}** hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
   },
   menu: {
     rolls: 'Gizli atışlar',
     tools: 'Araçlar',
     pickCharacter: 'Kim atıyor?',
     noCharacters:
-      "Kontrol ettiğiniz bir karakter yok. Kontrol ettiğiniz bir jetonu seçin ya da GM'e sorun.",
+      "Kontrol ettiğiniz bir karakter yok. Kontrol ettiğiniz bir tokeni seçin ya da GM'ye sorun.",
     rollingFor: 'Atan: **{who}**.',
     optionsFor: '**{roll}** — **{who}**.',
     theParty: 'parti',
@@ -38,13 +42,14 @@ const TRANSLATION = {
     ability: 'Yetenek Kontrolleri',
     skill: 'Beceriler',
     passive: 'Pasif',
-    other: 'Ölüm Kurtarma Zarı ve Diğer',
+    other: 'Ölüm Kurtarma Zarı ve Diğerleri',
     check: 'Zarlar',
     flat: 'Düz Kontroller',
   },
   rollLabels: {
     save: '{name} kurtarma zarı',
     ability: '{name} kontrolü',
+    lore: 'Bilgi: {name}',
   },
   rollNames: {
     str: 'Güç',
@@ -104,7 +109,7 @@ const TRANSLATION = {
   modes: {
     sr: 'Gizli',
     ssr: 'Çok gizli',
-    ssrShort: 'çok',
+    ssrShort: 'çok gizli',
   },
   outcomes: {
     critSuccess: 'Kritik başarı',
@@ -135,7 +140,7 @@ const TRANSLATION = {
     revealedNobody: 'Bu karakteri hiçbir oyuncu kontrol etmiyor, bu yüzden yalnızca GM gördü.',
   },
   player: {
-    sent: "GM'e gizli bir atış gönderdiniz",
+    sent: "GM'ye gizli bir atış gönderdiniz",
   },
   group: {
     passes: '{total} kişiden {passes} kişi geçti.',
@@ -151,7 +156,7 @@ const TRANSLATION = {
     revive: '**{name}** doğal 20 attı ve 1 can puanı kazandı.',
     written: 'Kağıda yazıldı.',
     notWritten: 'Kağıda yazılmadı ("Ölüm kurtarma zarlarını kaydet" ayarı).',
-    nobody: 'Ölmek üzere olan kimse yok. Ölüm kurtarma zarı atmak için jetonları seçin.',
+    nobody: 'Ölmek üzere olan kimse yok. Ölüm kurtarma zarı atmak için tokenleri seçin.',
     recovered: '**{name}** artık ölmekte değil (Ölmekte {from} → 0).',
     dyingNow: '**{name}**: Ölmekte {from} → {to}.',
     recoveryManual: 'Kağıttaki Ölmekte değerini değiştirin.',
@@ -160,9 +165,9 @@ const TRANSLATION = {
     intro:
       "Aşağıdaki düğmeye tıklayın. **Kendi tarayıcınızdan** küçük bir gizli atış gönderir ve bu oyunda Roll20'nin gizli atışlarının olup olmadığını gösterir.",
     legacyHint:
-      'Roll20 **Unrecognized command** derse, bu oyun Eski istemcidedir: **Eski istemci** düğmesine tıklayın. GMEyesOnly bundan sonra hep kendi kartını gönderir.',
+      'Roll20 **Unrecognized command** derse, bu oyun Legacy istemcidedir: **Legacy istemci** düğmesine tıklayın. GMEyesOnly bundan sonra hep kendi kartını gönderir.',
     works:
-      "Bu oyunda gizli atışlar çalışıyor. GMEyesOnly artık kartları Roll20'ye bırakır ve yalnızca eklenecek bir şey olduğunda DC, sonuç ve Açıkla ekler.",
+      "Bu oyunda gizli atışlar çalışıyor. GMEyesOnly artık kartları Roll20'ye bırakır ve yalnızca eklenecek bir şey olduğunda DC, sonuç ve Açıkla düğmesini ekler.",
     learned:
       "Bu oyunda yazılan bir gizli atış GMEyesOnly'ye ulaştı, yani Roll20'nin kendi gizli kartları burada görünüyor. GMEyesOnly onları tekrarlamayı bırakacak.",
     recorded: 'Gizli atış desteği: **{status}**.',
@@ -171,7 +176,7 @@ const TRANSLATION = {
   support: {
     unknown: 'henüz kontrol edilmedi',
     yes: 'Roll20 gizli kartları gösteriyor',
-    no: 'Eski istemci: GMEyesOnly kendi kartlarını gösteriyor',
+    no: 'Legacy istemci: GMEyesOnly kendi kartlarını gösteriyor',
     since: '{status} ({date} itibarıyla)',
   },
   party: {
@@ -181,7 +186,7 @@ const TRANSLATION = {
     none: 'Henüz oyuncu karakteri yok: bir karakter, bir oyuncu onu kontrol ettiğinde ya da kağıdı bir oyuncu karakteri kağıdı olduğunda sayılır.',
     mode: 'Grup atışları:',
     packNote: 'Atışların kaynağı: {pack}',
-    open: 'Parti listesi ve grup atışı düğmeleri notta:',
+    open: 'Parti listesi ve grup atışı düğmeleri belgede:',
   },
   tray: {
     title: 'Gizli Zar Tepsisi',
@@ -194,14 +199,14 @@ const TRANSLATION = {
     disadvantage: 'Dezavantaj',
     modifier: '+ değiştirici',
     custom: 'Diğer zarlar…',
-    forSelected: 'Seçili jeton için at',
+    forSelected: 'Seçili token için at',
     shared: 'Oyuncular Gizli Zar Tepsisini görebilir.',
     notShared:
       'Tepsileri yalnızca GM görür. Gizli olanı paylaşmak için "Oyunculara Gizli Zar Tepsisi verilsin" ayarını açın.',
   },
   log: {
     title: 'Gizli Atış Kaydı',
-    subtitle: 'en yeni önce, en fazla {count}',
+    subtitle: 'en yenisi başta, en fazla {count}',
     empty: 'Henüz gizli atış yok.',
     time: 'Saat (UTC)',
     who: 'Kim',
@@ -218,7 +223,7 @@ const TRANSLATION = {
     reset: '{count} tetik yeniden hazır.',
     none: 'Henüz tetik yok.',
     howTo:
-      'Bir jeton seçin (GM katmanında gizli bir jeton iyi iş görür), sonra: !eyesonly trigger set save dex --dc 13',
+      'Bir token seçin (GM katmanında gizli bir token iyi iş görür), sonra: !eyesonly trigger set save dex --dc 13',
     fired: 'Tetik: **{area}**',
     noRoll: '**{name}** bir tetiği çalıştırdı, ama kağıdında "{roll}" atışı yok.',
     unnamed: 'adsız tetik',
@@ -238,7 +243,7 @@ const TRANSLATION = {
     noMods: 'yok',
   },
   journal: {
-    rebuilt: 'Yardım, Komut Destesi, Parti, Kayıt ve Zar Tepsisi notları yeniden oluşturuldu.',
+    rebuilt: 'Yardım, Komut Paneli, Parti, Kayıt ve Zar Tepsisi belgeleri yeniden oluşturuldu.',
   },
   values: {
     on: 'Açık',
@@ -251,11 +256,11 @@ const TRANSLATION = {
   },
   buttons: {
     menu: 'Menü',
-    rollSelected: 'Seçili için at',
+    rollSelected: 'Seçililer için at',
     groupRoll: 'Grup atışı',
     party: 'Parti',
-    deathSaves: 'Ölüm zarları',
-    deathSave: 'Gizli ölüm zarı',
+    deathSaves: 'Ölüm kurtarma zarları',
+    deathSave: 'Gizli ölüm kurtarma zarı',
     deathSaveSuper: 'Çok gizli',
     dice: 'Zarlar',
     diceSecret: 'Gizli zarlar',
@@ -269,7 +274,7 @@ const TRANSLATION = {
     status: 'Durum',
     check: 'Kontrol',
     checkNow: 'Gizli atışları kontrol et',
-    legacy: 'Eski istemci',
+    legacy: 'Legacy istemci',
     works: 'Çalıştı',
     reveal: 'Açıkla',
     revealShort: 'Açıkla',
@@ -280,16 +285,17 @@ const TRANSLATION = {
     back: 'Geri',
     all: 'Hepsi',
     none: 'Hiçbiri',
-    playersPage: 'Oyuncu sayfası',
+    playersPage: 'Oyuncuların sayfası',
     clearLog: 'Kaydı temizle',
     reset: 'Sıfırla',
     remove: 'Kaldır',
+    hideReady: 'Başlangıçta gizle',
   },
   errors: {
     internal: 'Bir şeyler ters gitti. Ayrıntılar API konsolunda.',
     gmOnly: 'Bunu yalnızca GM yapabilir.',
     noTarget: 'Kim atıyor?',
-    noTargetHint: 'Kontrol ettiğiniz bir jetonu seçin ya da menüyü !eyesonly ile açın.',
+    noTargetHint: 'Kontrol ettiğiniz bir tokeni seçin ya da menüyü !eyesonly ile açın.',
     rollUsage: 'Hangi atış olduğunu söyleyin: bir tür ve bir atış.',
     unknownRoll: 'Bilinmeyen atış: {roll}',
     unknownRollHint: 'Bu kağıdın atışlarını görmek için menüyü !eyesonly ile açın.',
@@ -302,17 +308,17 @@ const TRANSLATION = {
     rollGone: 'Bu atış artık saklanmıyor.',
     cannotReroll: 'Bu atış yeniden atılamaz.',
     nobodyRolled: 'Bu atışı kimse yapamadı.',
-    nobodyRolledHint: 'Parti notunda parti üyelerini işaretleyin (!eyesonly party).',
+    nobodyRolledHint: 'Parti belgesinde parti üyelerini işaretleyin (!eyesonly party).',
     noDeathSave: 'Bu kağıtta ölüm kurtarma zarı yok: {name}',
-    triggerUsage: 'Tetik jetonlarını seçin ve hangi atış olduğunu söyleyin.',
+    triggerUsage: 'Tetik tokenlerini seçin ve hangi atış olduğunu söyleyin.',
     unknownCommand: 'Bilinmeyen komut: {command}',
     groupDeath:
-      'Ölüm kurtarma zarlarını ölmek üzere olanlar atar: Ölüm zarları düğmesini kullanın.',
+      'Ölüm kurtarma zarlarını ölmek üzere olanlar atar: Ölüm kurtarma zarları düğmesini kullanın.',
   },
   settings: {
     language: {
       label: 'Dil',
-      desc: 'Menüler, kartlar ve notlar için dil.',
+      desc: 'Menüler, kartlar ve belgeler için dil.',
     },
     pack: {
       label: 'Oyun sistemi',
@@ -335,7 +341,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'DC sor',
-      desc: "Her atışta, yalnızca grup atışlarında ya da hiçbir zaman. Yalnızca GM'e sorulur.",
+      desc: "Her atışta, yalnızca grup atışlarında ya da hiçbir zaman. Yalnızca GM'ye sorulur.",
       options: { always: 'Her atış', group: 'Grup atışları', never: 'Hiçbir zaman' },
     },
     askOptions: {
@@ -347,7 +353,7 @@ const TRANSLATION = {
       desc: "DC olmasa bile Açıkla düğmeli bir GM satırı ekler (Roll20'nin kendi kartını gösterdiği oyunlar için).",
     },
     revealTo: {
-      label: 'Açıkla kime gösterir',
+      label: 'Açıklama kime gösterilir',
       desc: 'Atana ve karakterin oyuncularına ya da herkese.',
       options: { roller: 'Atan kişi', all: 'Herkes' },
     },
@@ -361,7 +367,7 @@ const TRANSLATION = {
     },
     playerTray: {
       label: 'Oyunculara Gizli Zar Tepsisi verilsin',
-      desc: 'Gizli Zar Tepsisi notunu her oyuncunun günlüğüne koy.',
+      desc: 'Gizli Zar Tepsisi belgesini her oyuncunun günlüğüne koy.',
     },
     logSize: {
       label: 'Kayıt boyutu',
@@ -373,12 +379,12 @@ const TRANSLATION = {
       options: { sheet: 'Kağıda', off: 'Yalnızca kart' },
     },
     deathSavePrompt: {
-      label: 'Bir PC ölmek üzereyken uyar',
-      desc: "DeathTracker ile: bir oyuncu karakteri ölmeye başladığında GM'e bir ölüm kurtarma zarı düğmesi fısılda.",
+      label: 'Bir oyuncu karakteri ölmek üzereyken uyar',
+      desc: "DeathTracker ile: bir oyuncu karakteri ölmeye başladığında GM'ye bir ölüm kurtarma zarı düğmesi fısılda.",
     },
     deathSaveTurn: {
       label: 'Sırası başladığında uyar',
-      desc: "DeathTracker ile: ölmek üzere olan bir karakterin sırası geldiğinde GM'e bir ölüm kurtarma zarı düğmesi fısılda.",
+      desc: "DeathTracker ile: ölmek üzere olan bir karakterin sırası geldiğinde GM'ye bir ölüm kurtarma zarı düğmesi fısılda.",
     },
     triggerOnce: {
       label: 'Tetikler atar',
@@ -389,56 +395,60 @@ const TRANSLATION = {
         always: 'Her seferinde',
       },
     },
+    showReadyMessage: {
+      label: 'Başlangıçta hazır mesajını göster',
+      desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+    },
   },
   help: {
     menu: 'Menüyü açar.',
-    roll: 'Seçili jeton(lar) ya da karakteriniz için atar, örneğin "roll skill stealth --dc 15 --ssr".',
-    ids: 'Seçili olanlar yerine bu jetonlar ya da karakterler için atar.',
-    dice: 'Düz zarları gizlice atar, örneğin "dice 2d6+1 --ssr".',
+    roll: 'Seçili token(ler) ya da karakteriniz için atar, örneğin "roll skill stealth --dc 15 --ssr".',
+    ids: 'Seçili olanlar yerine bu tokenler ya da karakterler için atar.',
+    dice: 'Sıradan zarları gizlice atar, örneğin "dice 2d6+1 --ssr".',
     group:
       'GM: işaretli her parti üyesi için atar; geçti ya da kaldı bilgisiyle tek bir grup kartı.',
-    party: 'GM: grup atışlarına kimin katılacağını işaretlemek için Parti notunu açar.',
+    party: 'GM: grup atışlarına kimin katılacağını işaretlemek için Parti belgesini açar.',
     deathsaves:
-      'GM: ölmek üzere olan herkes (DeathTracker) ya da seçili jetonlar için gizli ölüm kurtarma zarları.',
+      'GM: ölmek üzere olan herkes (DeathTracker) ya da seçili tokenler için gizli ölüm kurtarma zarları.',
     reveal: 'GM: gizli bir atışı atana, ya da "all" ile herkese gösterir.',
     reroll: 'GM: aynı seçimlerle yeniden atar.',
-    log: 'GM: Gizli Atış Kaydı notunu açar ("clear" onu boşaltır).',
-    tray: 'GM: Gizli ve Çok Gizli Zar Tepsisi notlarını oluşturur.',
-    triggerSet: 'GM: seçili jeton(lar)ı bir tuzak tetiği yapar.',
+    log: 'GM: Gizli Atış Kaydı belgesini açar ("clear" onu boşaltır).',
+    tray: 'GM: Gizli ve Çok Gizli Zar Tepsisi belgelerini oluşturur.',
+    triggerSet: 'GM: seçili token(ler)i bir tuzak tetiği yapar.',
     trigger: 'GM: tetikleri kaldırır, listeler ya da sıfırlar.',
     check: "GM: bu oyunun Roll20'nin kendi gizli kartlarını gösterip göstermediğini kontrol eder.",
     set: 'GM: ayarları gösterir ya da değiştirir.',
     status: "GM: sürüm, gizli atış desteği ve bulunan diğer Mod'lar.",
-    journal: 'GM: notları yeniden oluşturur.',
+    journal: 'GM: belgeleri yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
   },
   deck: {
-    subtitle: 'Komut Destesi',
-    rollsDesc: 'Seçili jetonlar, parti ya da ölmek üzere olanlar için gizli atışlar.',
+    subtitle: 'Komut Paneli',
+    rollsDesc: 'Seçili tokenler, parti ya da ölmek üzere olanlar için gizli atışlar.',
     diceTitle: 'Zarlar',
-    diceDesc: 'Gizli ya da çok gizli düz zarlar ve zar tepsileri.',
+    diceDesc: 'Gizli ya da çok gizli sıradan zarlar ve zar tepsileri.',
     partyTitle: 'Parti ve kayıt',
     partyDesc: 'Grup atışlarına kimin katıldığı ve şimdiye kadarki tüm gizli atışlar.',
     triggersTitle: 'Tetikler',
-    triggersDesc: 'Üzerine basan kim olursa onun için atan tuzak jetonları.',
+    triggersDesc: 'Üzerine basan kim olursa onun için atan tuzak tokenleri.',
     toolsDesc: 'Ayarlar, gizli atış kontrolü, durum ve yardım.',
-    footer: 'Tam açıklamalar "{help}" notunda.',
+    footer: 'Tam açıklamalar "{help}" belgesinde.',
   },
   handout: {
     versionLabel: 'Sürüm',
     subtitle: 'Her oyun için gizli ve çok gizli atışlar',
-    footer: 'Her komutun düğmesi "{deck}" notunda.',
+    footer: 'Her komutun düğmesi "{deck}" belgesinde.',
     overview: {
       heading: 'Genel bakış',
-      body: "GMEyesOnly, Roll20'nin Gizli Atışlarını (/sr) ve Çok Gizli Atışlarını (/ssr) kolaylaştırır: kurtarma zarları, yetenek kontrolleri, beceriler ve ölüm kurtarma zarları için menüler değiştiriciyi kağıttan okur, GM bir DC'ye karşı geçti ya da kaldı sonucunu görür, atışlar sonradan açıklanabilir ve bir kayıt hepsini tutar. Grup atışları, zar tepsileri ve tuzak tetikleri de dahildir. Her oyunla çalışır: D&D 5e (2014 ve 2024 kağıtları) ve Pathfinder 2e atışları yerleşiktir, düz zarlar her yerde çalışır.",
+      body: "GMEyesOnly, Roll20'nin Gizli Atışlarını (/sr) ve Çok Gizli Atışlarını (/ssr) kolaylaştırır: kurtarma zarları, yetenek kontrolleri, beceriler ve ölüm kurtarma zarları için menüler değiştiriciyi kağıttan okur, GM bir DC'ye karşı geçti ya da kaldı sonucunu görür, atışlar sonradan açıklanabilir ve bir kayıt hepsini tutar. Grup atışları, zar tepsileri ve tuzak tetikleri de dahildir. Her oyunla çalışır: D&D 5e (2014 ve 2024 kağıtları) ve Pathfinder 2e atışları yerleşiktir, sıradan zarlar her yerde çalışır.",
     },
     quickStart: {
       heading: 'Hızlı başlangıç',
       steps: [
-        "!eyesonly yazın (ya da Komut Destesini açın) ve Kontrol düğmesine tıklayın. Kontrol, bu oyunda Roll20'nin gizli atış kartlarının olup olmadığını gösterir.",
-        'Bir jeton seçin ve Seçili için at düğmesine tıklayın: bir atış türü, sonra atış, sonra seçenekler.',
+        "!eyesonly yazın (ya da Komut Panelini açın) ve Kontrol düğmesine tıklayın. Kontrol, bu oyunda Roll20'nin gizli atış kartlarının olup olmadığını gösterir.",
+        'Bir token seçin ve Seçililer için at düğmesine tıklayın: önce atış türünü, sonra atışı, sonra seçenekleri seçin.',
         'Oyuncular kendi karakterleri için atmak üzere !eyesonly yazar.',
-        'Parti atışı için Parti notunu açın, katılanları işaretleyin ve bir atışa tıklayın.',
+        'Parti atışı için Parti belgesini açın, katılanları işaretleyin ve bir atışa tıklayın.',
         'Zamanı gelince karttaki Açıkla düğmesine tıklayın.',
       ],
     },
@@ -447,9 +457,9 @@ const TRANSLATION = {
       points: [
         "Her atış gerçek bir /sr ya da /ssr olarak gönderilir, böylece bunların olduğu oyunlarda GM Roll20'nin kendi gizli kartını görür.",
         "Roll20'nin kartının gösteremediği bir şey olduğunda (DC, geçti ya da kaldı, grup atışı, ölüm kurtarma zarı), ardından sonucu ve Açıkla düğmesini içeren kısa bir GM satırı gelir.",
-        "Roll20'nin Eski istemcisindeki oyunlarda gizli atışlar hiç görünmez, bu yüzden GMEyesOnly bunun yerine atışla birlikte kendi kartını gönderir. Kontrol çalıştırılana kadar da kendi kartını gönderir, böylece hiçbir şey kaybolmaz.",
+        "Roll20'nin Legacy istemcisindeki oyunlarda gizli atışlar hiç görünmez, bu yüzden GMEyesOnly bunun yerine atışla birlikte kendi kartını gönderir. Kontrol çalıştırılana kadar da kendi kartını gönderir, böylece hiçbir şey kaybolmaz.",
         'Gizli atış yapan oyuncu, Roll20\'deki gibi "GM\'e gizli bir atış gönderdiniz" mesajını görür. Çok gizli atış oyuncuya hiçbir şey göstermez.',
-        "Elle yazılan ya da Roll20'nin Zar Atıcısı veya jeton Tepkileri ile yapılan gizli atışlar da kaydedilir.",
+        "Elle yazılan ya da Roll20'nin Zar Atıcısı veya token Tepkileri ile yapılan gizli atışlar da kaydedilir.",
       ],
     },
     players: {
@@ -463,10 +473,10 @@ const TRANSLATION = {
     group: {
       heading: 'Grup atışları',
       points: [
-        'Parti notu her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncu sayfası hepsini birden ayarlar.',
-        'İşaretli herkes için atmak üzere Parti notunda bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
+        'Parti belgesi her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncuların sayfası hepsini birden ayarlar.',
+        'İşaretli herkes için atmak üzere Parti belgesinde bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
         'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın. Her oyuncuya açıkla ile her oyuncu yalnızca kendi atışını görür, GM ise tek bir özet alır.',
-        'Birkaç jeton seçip atmak da bir grup kartı oluşturur.',
+        'Birkaç token seçip atmak da bir grup kartı oluşturur.',
         'Pasif Algı ve diğer pasif değerler zar gerektirmez.',
       ],
     },
@@ -485,15 +495,15 @@ const TRANSLATION = {
         "Çok Gizli Zar Tepsisi (yalnızca GM) ve Gizli Zar Tepsisi, Roll20'nin Zar Atıcısı gibi düzenlenmiştir: tek tıklama herhangi bir zardan 1 ile 6 arası atar.",
         "Roll20'nin Zar Atıcısında Çok Gizli sekmesi yoktur; Çok Gizli Zar Tepsisi bu boşluğu doldurur.",
         'Gizli Zar Tepsisi oyunculara yalnızca "Oyunculara Gizli Zar Tepsisi verilsin" açıkken ulaşır.',
-        'Izgaranın altındaki düğmeler seçili jeton için atış menüsünü açar.',
+        'Izgaranın altındaki düğmeler seçili token için atış menüsünü açar.',
       ],
     },
     triggers: {
       heading: 'Tuzak tetikleri',
       points: [
-        'Bir jeton seçin (GM katmanında gizli bir jeton iyi iş görür) ve !eyesonly trigger set save dex --dc 13 komutunu çalıştırın.',
-        "Bir oyuncu karakterinin jetonu içinde durduğunda GMEyesOnly onun için çok gizli atar ve sonucu GM'e fısıldar.",
-        '--once each: her karakter bir kez atar; --once first: yalnızca ilk karakter; --once always: bir jeton her girdiğinde.',
+        'Bir token seçin (GM katmanında gizli bir token iyi iş görür) ve !eyesonly trigger set save dex --dc 13 komutunu çalıştırın.',
+        "Bir oyuncu karakterinin tokeni içinde durduğunda GMEyesOnly onun için çok gizli atar ve sonucu GM'ye fısıldar.",
+        '--once each: her karakter bir kez atar; --once first: yalnızca ilk karakter; --once always: bir token her girdiğinde.',
         '--radius 2, tetiğin kendi boyutu yerine çevresinde 2 kareli bir daire kullanır.',
         'TokenMod ile yapılan hareketler de görülür.',
       ],
@@ -508,8 +518,8 @@ const TRANSLATION = {
       ],
     },
     handouts: {
-      heading: 'Notlar',
-      colName: 'Not',
+      heading: 'Belgeler',
+      colName: 'Belge',
       colDesc: 'Ne işe yarar',
       party: 'Yalnızca GM: grup atışları için onay kutuları ve grup atışı düğmeleri.',
       superTray: 'Yalnızca GM: çok gizli atışlar için zar ızgarası.',
@@ -522,7 +532,7 @@ const TRANSLATION = {
       points: [
         'DeathTracker: ölmek üzere olanlar için ölüm kurtarma zarı düğmeleri; kağıttaki ölüm kurtarma zarları da hemen sayılır.',
         'HealthColors: kağıda yazılan ölüm kurtarma zarları her zamanki gibi sayılır.',
-        'TokenMod: tetik jetonları TokenMod ile yapılan hareketleri görür.',
+        'TokenMod: tetik tokenleri TokenMod ile yapılan hareketleri görür.',
         "Diğer Mod'lar GMEyesOnly.roll() ile gizlice atabilir ve GMEyesOnly.onRoll() ile her atışı duyabilir; README'ye bakın.",
       ],
     },
@@ -543,9 +553,9 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Sorun giderme',
       points: [
-        'Roll20 gizli kartı görünmüyor: oyun Eski istemcide olabilir. Kontrolü çalıştırın (!eyesonly check); GMEyesOnly sonra kendi kartlarını gönderir.',
+        'Roll20 gizli kartı görünmüyor: oyun Legacy istemcide olabilir. Kontrolü çalıştırın (!eyesonly check); GMEyesOnly sonra kendi kartlarını gönderir.',
         'Bir değiştirici +0 gösteriyor: kağıtta o değer yok. Kart "Kağıtta bulunamadı" der.',
-        "D&D 2024 kağıtları getSheetItem'ı destekleyen sandbox'ı gerektirir (API sunucusu v1.5 ya da Experimental).",
+        "D&D 2024 kağıtları getSheetItem'ı destekleyen API korumalı alanını gerektirir (API sunucusu v1.5 ya da Experimental).",
         'Çok gizli bir atış geldiğinde Roll20 yine de sohbet sesini çalabilir.',
       ],
     },
@@ -555,6 +565,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Dil',
       colNative: 'Yerel ad',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği geçenler',

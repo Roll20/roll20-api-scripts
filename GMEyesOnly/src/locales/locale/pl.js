@@ -4,9 +4,9 @@ const TRANSLATION = {
     kinds: 'Tajny rzut',
     secretRoll: 'Tajny rzut',
     superSecretRoll: 'Supertajny rzut',
-    revealed: 'Tajny rzut odsłonięty',
+    revealed: 'Tajny rzut ujawniony',
     group: 'Rzut grupowy: {roll}',
-    groupRevealed: 'Rzut grupowy odsłonięty: {roll}',
+    groupRevealed: 'Rzut grupowy ujawniony: {roll}',
     check: 'Sprawdzenie tajnych rzutów',
     deathSave: 'Rzut przeciw śmierci',
     trigger: 'Wyzwalacz',
@@ -15,12 +15,16 @@ const TRANSLATION = {
     status: 'Stan GMEyesOnly',
     help: 'Polecenia GMEyesOnly',
     party: 'Drużyna',
-    log: 'Dziennik tajnych rzutów',
+    log: 'Rejestr tajnych rzutów',
     trays: 'Tacki na kości',
-    journal: 'Notatki',
+    journal: 'Materiały',
   },
   welcome: {
     body: '**GMEyesOnly {version}** jest gotowy. Otwórz menu, aby wykonywać tajne rzuty, albo uruchom sprawdzenie, aby zobaczyć, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
+  },
+  ready: {
+    body: '**GMEyesOnly {version}** jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
   menu: {
     rolls: 'Tajne rzuty',
@@ -44,6 +48,7 @@ const TRANSLATION = {
   rollLabels: {
     save: 'Rzut obronny: {name}',
     ability: 'Test: {name}',
+    lore: 'Wiedza: {name}',
   },
   rollNames: {
     str: 'Siła',
@@ -110,11 +115,11 @@ const TRANSLATION = {
     success: 'Sukces',
     failure: 'Porażka',
     critFailure: 'Porażka krytyczna',
-    revive: 'Naturalne 20: znów na nogach',
+    revive: 'Naturalna 20: znów na nogach',
     twoFailures: 'Naturalna 1: dwie porażki',
   },
   flags: {
-    nat20: 'naturalne 20',
+    nat20: 'naturalna 20',
     nat1: 'naturalna 1',
   },
   card: {
@@ -148,7 +153,7 @@ const TRANSLATION = {
     count: 'Rzuty przeciw śmierci: sukcesy **{s}**, porażki **{f}**.',
     stable: '**{name}** jest w stanie stabilnym.',
     dead: '**{name}** nie żyje.',
-    revive: '**{name}** wyrzuca naturalne 20 i odzyskuje 1 punkt wytrzymałości.',
+    revive: '**{name}** wyrzuca naturalną 20 i odzyskuje 1 punkt wytrzymałości.',
     written: 'Zapisano na karcie.',
     notWritten: 'Nie zapisano na karcie (ustawienie „Zapisuj rzuty przeciw śmierci”).',
     nobody: 'Nikt nie umiera. Zaznacz żetony, aby wykonać dla nich rzuty przeciw śmierci.',
@@ -162,7 +167,7 @@ const TRANSLATION = {
     legacyHint:
       'Jeśli Roll20 odpowie **Unrecognized command**, ta gra działa na starszym kliencie: kliknij **Klient Legacy**. GMEyesOnly będzie wtedy zawsze wysyłać własną kartę.',
     works:
-      'Tajne rzuty działają w tej grze. GMEyesOnly zostawia teraz karty Roll20 i dodaje tylko ST, rezultat i Odsłoń, gdy jest coś do dodania.',
+      'Tajne rzuty działają w tej grze. GMEyesOnly zostawia teraz karty Roll20 i dodaje tylko ST, rezultat i Ujawnij, gdy jest coś do dodania.',
     learned:
       'Tajny rzut wpisany w tej grze dotarł do GMEyesOnly, więc własne karty tajnych rzutów Roll20 się tu pokazują. GMEyesOnly przestanie je powtarzać.',
     recorded: 'Obsługa tajnych rzutów: **{status}**.',
@@ -181,7 +186,7 @@ const TRANSLATION = {
     none: 'Brak postaci graczy: postać się liczy, gdy kontroluje ją gracz lub jej karta jest kartą postaci gracza.',
     mode: 'Rzuty grupowe są',
     packNote: 'Rzuty z: {pack}',
-    open: 'Lista drużyny i przyciski rzutów grupowych są w notatce:',
+    open: 'Lista drużyny i przyciski rzutów grupowych są w materiale:',
   },
   tray: {
     title: 'Tajna tacka na kości',
@@ -200,7 +205,7 @@ const TRANSLATION = {
       'Tylko MG widzi tacki. Włącz „Gracze dostają Tajną tackę na kości”, aby udostępnić tę tajną.',
   },
   log: {
-    title: 'Dziennik tajnych rzutów',
+    title: 'Rejestr tajnych rzutów',
     subtitle: 'najnowsze na górze, do {count}',
     empty: 'Jeszcze nie ma tajnych rzutów.',
     time: 'Czas (UTC)',
@@ -209,7 +214,7 @@ const TRANSLATION = {
     total: 'Wynik',
     dc: 'ST',
     outcome: 'Rezultat',
-    revealed: 'Odsłonięty',
+    revealed: 'Ujawniony',
     yes: 'tak',
   },
   trigger: {
@@ -238,11 +243,11 @@ const TRANSLATION = {
     noMods: 'brak',
   },
   journal: {
-    rebuilt: 'Odbudowano notatki Pomoc, Panel poleceń, Drużyna, Dziennik i Tacka na kości.',
+    rebuilt: 'Odbudowano materiały Pomoc, Panel poleceń, Drużyna, Rejestr i Tacka na kości.',
   },
   values: {
-    on: 'Wł.',
-    off: 'Wył.',
+    on: 'Włączone',
+    off: 'Wyłączone',
   },
   prompts: {
     dc: 'ST (puste = brak)',
@@ -261,7 +266,7 @@ const TRANSLATION = {
     diceSecret: 'Tajne kości',
     diceSuper: 'Supertajne kości',
     trays: 'Tacki na kości',
-    log: 'Dziennik',
+    log: 'Rejestr',
     triggers: 'Wyzwalacze',
     triggerReset: 'Zresetuj wszystkie wyzwalacze',
     settings: 'Ustawienia',
@@ -271,19 +276,20 @@ const TRANSLATION = {
     checkNow: 'Sprawdź tajne rzuty',
     legacy: 'Klient Legacy',
     works: 'Zadziałało',
-    reveal: 'Odsłoń',
-    revealShort: 'Odsłoń',
-    revealAll: 'Odsłoń wszystkim',
-    revealAllPlayers: 'Odsłoń każdemu graczowi',
+    reveal: 'Ujawnij',
+    revealShort: 'Ujawnij',
+    revealAll: 'Ujawnij wszystkim',
+    revealAllPlayers: 'Ujawnij każdemu graczowi',
     reroll: 'Rzuć ponownie',
     extraMod: '+ modyfikator',
     back: 'Wstecz',
     all: 'Wszyscy',
     none: 'Nikt',
     playersPage: 'Strona graczy',
-    clearLog: 'Wyczyść dziennik',
+    clearLog: 'Wyczyść rejestr',
     reset: 'Resetuj',
     remove: 'Usuń',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   errors: {
     internal: 'Coś poszło nie tak. Szczegóły są w konsoli API.',
@@ -302,7 +308,7 @@ const TRANSLATION = {
     rollGone: 'Ten rzut nie jest już przechowywany.',
     cannotReroll: 'Tego rzutu nie można powtórzyć.',
     nobodyRolled: 'Nikt nie mógł wykonać tego rzutu.',
-    nobodyRolledHint: 'Zaznacz członków drużyny w notatce Drużyna (!eyesonly party).',
+    nobodyRolledHint: 'Zaznacz członków drużyny w materiale Drużyna (!eyesonly party).',
     noDeathSave: '{name} nie ma na tej karcie rzutu przeciw śmierci.',
     triggerUsage: 'Zaznacz żeton(y) wyzwalacza i podaj rzut.',
     unknownCommand: 'Nieznane polecenie: {command}',
@@ -311,7 +317,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Język',
-      desc: 'Język menu, kart i notatek.',
+      desc: 'Język menu, kart i materiałów.',
     },
     pack: {
       label: 'System gry',
@@ -330,7 +336,7 @@ const TRANSLATION = {
     },
     playerSuperSecret: {
       label: 'Gracze mogą rzucać supertajnie',
-      desc: 'Wył.: gracze wykonują tylko tajne rzuty, bo gracz, który wie o rzucie, niweczy rzut supertajny.',
+      desc: 'Wyłączone: gracze wykonują tylko tajne rzuty, bo gracz, który wie o rzucie, niweczy rzut supertajny.',
     },
     askDc: {
       label: 'Pytaj o ST',
@@ -339,32 +345,32 @@ const TRANSLATION = {
     },
     askOptions: {
       label: 'Pokazuj krok opcji',
-      desc: 'Ułatwienie, dodatkowy modyfikator, tajny albo supertajny przed każdym rzutem. Wył.: rzut od razu.',
+      desc: 'Ułatwienie, dodatkowy modyfikator, tajny albo supertajny przed każdym rzutem. Wyłączone: rzut od razu.',
     },
     revealEvery: {
-      label: 'Przycisk Odsłoń przy każdym rzucie',
-      desc: 'Dodaje wiersz MG z Odsłoń nawet bez ST (w grach, w których Roll20 pokazuje własną kartę).',
+      label: 'Przycisk Ujawnij przy każdym rzucie',
+      desc: 'Dodaje wiersz MG z Ujawnij nawet bez ST (w grach, w których Roll20 pokazuje własną kartę).',
     },
     revealTo: {
-      label: 'Odsłonięcie pokazuje',
+      label: 'Ujawnienie pokazuje',
       desc: 'Rzucającemu i graczom postaci albo wszystkim.',
       options: { roller: 'Rzucającemu', all: 'Wszystkim' },
     },
     showDcOnReveal: {
-      label: 'Pokazuj ST przy odsłonięciu',
-      desc: 'Dołącza ST i rezultat, gdy rzut zostaje odsłonięty.',
+      label: 'Pokazuj ST przy ujawnieniu',
+      desc: 'Dołącza ST i rezultat, gdy rzut zostaje ujawniony.',
     },
     groupRoll20Cards: {
       label: 'Rzuty grupowe pokazują karty Roll20',
-      desc: 'Wył.: rzut grupowy wysyła jedną kartę grupową zamiast jednej karty Roll20 na postać.',
+      desc: 'Wyłączone: rzut grupowy wysyła jedną kartę grupową zamiast jednej karty Roll20 na postać.',
     },
     playerTray: {
       label: 'Gracze dostają Tajną tackę na kości',
-      desc: 'Umieszcza notatkę Tajna tacka na kości w dzienniku każdego gracza.',
+      desc: 'Umieszcza materiał Tajna tacka na kości w dzienniku każdego gracza.',
     },
     logSize: {
-      label: 'Rozmiar dziennika',
-      desc: 'Ile rzutów pokazuje Dziennik tajnych rzutów.',
+      label: 'Rozmiar rejestru',
+      desc: 'Ile rzutów pokazuje Rejestr tajnych rzutów.',
     },
     deathSaveRecord: {
       label: 'Zapisuj rzuty przeciw śmierci',
@@ -384,6 +390,10 @@ const TRANSLATION = {
       desc: 'Wartość domyślna dla nowych wyzwalaczy.',
       options: { each: 'Raz na postać', first: 'Tylko pierwsza postać', always: 'Za każdym razem' },
     },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+    },
   },
   help: {
     menu: 'Otwiera menu.',
@@ -392,19 +402,19 @@ const TRANSLATION = {
     dice: 'Tajny rzut zwykłymi kośćmi, np. „dice 2d6+1 --ssr”.',
     group:
       'MG: rzut dla każdego zaznaczonego członka drużyny; jedna karta grupowa ze zdane/niezdane.',
-    party: 'MG: otwiera notatkę Drużyna, aby zaznaczyć, kto bierze udział w rzutach grupowych.',
+    party: 'MG: otwiera materiał Drużyna, aby zaznaczyć, kto bierze udział w rzutach grupowych.',
     deathsaves:
       'MG: tajne rzuty przeciw śmierci dla wszystkich umierających (DeathTracker) lub dla zaznaczonych żetonów.',
     reveal: 'MG: pokazuje tajny rzut rzucającemu albo wszystkim z „all”.',
     reroll: 'MG: rzuca ponownie z tymi samymi wyborami.',
-    log: 'MG: otwiera notatkę Dziennik tajnych rzutów („clear” go czyści).',
-    tray: 'MG: tworzy notatki Tajna i Supertajna tacka na kości.',
+    log: 'MG: otwiera materiał Rejestr tajnych rzutów („clear” go czyści).',
+    tray: 'MG: tworzy materiały Tajna i Supertajna tacka na kości.',
     triggerSet: 'MG: zmienia zaznaczone żetony w wyzwalacz pułapki.',
     trigger: 'MG: usuwa, wyświetla albo resetuje wyzwalacze.',
     check: 'MG: sprawdza, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
     set: 'MG: pokazuje lub zmienia ustawienia.',
     status: 'MG: wersja, obsługa tajnych rzutów i znalezione inne Mody.',
-    journal: 'MG: odbudowuje notatki.',
+    journal: 'MG: odbudowuje materiały.',
     help: 'Pokazuje tę listę.',
   },
   deck: {
@@ -412,20 +422,20 @@ const TRANSLATION = {
     rollsDesc: 'Tajne rzuty dla zaznaczonych żetonów, drużyny lub umierających.',
     diceTitle: 'Kości',
     diceDesc: 'Zwykłe kości, tajne lub supertajne, oraz tacki na kości.',
-    partyTitle: 'Drużyna i dziennik',
+    partyTitle: 'Drużyna i rejestr',
     partyDesc: 'Kto bierze udział w rzutach grupowych i wszystkie dotychczasowe tajne rzuty.',
     triggersTitle: 'Wyzwalacze',
     triggersDesc: 'Żetony pułapek, które rzucają dla każdego, kto na nie wejdzie.',
     toolsDesc: 'Ustawienia, sprawdzenie tajnych rzutów, stan i pomoc.',
-    footer: 'Pełne instrukcje są w notatce „{help}”.',
+    footer: 'Pełne instrukcje są w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle: 'Tajne i supertajne rzuty do każdej gry',
-    footer: 'Przyciski wszystkich poleceń są w notatce „{deck}”.',
+    footer: 'Przyciski wszystkich poleceń są w materiale „{deck}”.',
     overview: {
       heading: 'Przegląd',
-      body: 'GMEyesOnly ułatwia tajne rzuty (/sr) i supertajne rzuty (/ssr) Roll20: menu rzutów obronnych, testów cech, umiejętności i rzutów przeciw śmierci odczytują modyfikator z karty, MG widzi zdane lub niezdane wobec ST, rzuty można odsłonić później, a dziennik przechowuje je wszystkie. W zestawie są też rzuty grupowe, tacki na kości i wyzwalacze pułapek. Działa z każdą grą: D&D 5e (karty 2014 i 2024) i Pathfinder 2e mają wbudowane rzuty, a zwykłe kości działają wszędzie.',
+      body: 'GMEyesOnly ułatwia tajne rzuty (/sr) i supertajne rzuty (/ssr) Roll20: menu rzutów obronnych, testów cech, umiejętności i rzutów przeciw śmierci odczytują modyfikator z karty, MG widzi zdane lub niezdane wobec ST, rzuty można ujawnić później, a rejestr przechowuje je wszystkie. W zestawie są też rzuty grupowe, tacki na kości i wyzwalacze pułapek. Działa z każdą grą: D&D 5e (karty 2014 i 2024) i Pathfinder 2e mają wbudowane rzuty, a zwykłe kości działają wszędzie.',
     },
     quickStart: {
       heading: 'Szybki start',
@@ -434,17 +444,17 @@ const TRANSLATION = {
         'Zaznacz żeton i kliknij Rzuć dla zaznaczonych: wybierz rodzaj rzutu, potem rzut, potem opcje.',
         'Gracze wpisują !eyesonly, aby rzucać dla własnych postaci.',
         'Aby rzucić dla drużyny, otwórz Drużyna, zaznacz uczestników i kliknij rzut.',
-        'Kliknij Odsłoń na karcie, gdy nadejdzie odpowiednia chwila.',
+        'Kliknij Ujawnij na karcie, gdy nadejdzie odpowiednia chwila.',
       ],
     },
     cards: {
       heading: 'Co widzi MG',
       points: [
         'Każdy rzut jest wysyłany jako prawdziwe /sr lub /ssr, więc w grach, które je mają, MG widzi własną kartę tajnego rzutu Roll20.',
-        'Gdy jest coś, czego karta Roll20 nie pokaże (ST, zdane lub niezdane, rzut grupowy, rzut przeciw śmierci), pojawia się po niej krótki wiersz MG z rezultatem i przyciskiem Odsłoń.',
+        'Gdy jest coś, czego karta Roll20 nie pokaże (ST, zdane lub niezdane, rzut grupowy, rzut przeciw śmierci), pojawia się po niej krótki wiersz MG z rezultatem i przyciskiem Ujawnij.',
         'W grach na starszym kliencie Roll20 (Legacy) tajne rzuty w ogóle się nie pokazują, więc GMEyesOnly wysyła zamiast nich własną kartę z rzutem. Dopóki sprawdzenie nie zostało uruchomione, też wysyła własną kartę, więc nic nie ginie.',
         'Gracz, który wykonuje tajny rzut, widzi „Wysłano tajny rzut do MG”, jak w Roll20. Rzut supertajny nie pokazuje graczowi niczego.',
-        'Tajne rzuty wpisane ręcznie albo wykonane Kreatorem rzutów Roll20 lub reakcjami żetonów też trafiają do dziennika.',
+        'Tajne rzuty wpisane ręcznie albo wykonane Kreatorem rzutów Roll20 lub reakcjami żetonów też trafiają do rejestru.',
       ],
     },
     players: {
@@ -458,9 +468,9 @@ const TRANSLATION = {
     group: {
       heading: 'Rzuty grupowe',
       points: [
-        'Notatka Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
-        'Kliknij rzut w notatce Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
-        'Odsłoń każdemu graczowi, Odsłoń wszystkim albo odsłaniaj po jednym wierszu. Przy Odsłoń każdemu graczowi każdy gracz widzi tylko swój rzut, a MG dostaje jedno podsumowanie.',
+        'Materiał Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
+        'Kliknij rzut w materiale Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
+        'Ujawnij każdemu graczowi, Ujawnij wszystkim albo ujawniaj po jednym wierszu. Przy opcji Ujawnij każdemu graczowi każdy gracz widzi tylko swój rzut, a MG dostaje jedno podsumowanie.',
         'Zaznaczenie kilku żetonów i rzut też tworzy kartę grupową.',
         'Pasywna Percepcja i inne wartości pasywne nie wymagają kości.',
       ],
@@ -468,7 +478,7 @@ const TRANSLATION = {
     deathSaves: {
       heading: 'Rzuty przeciw śmierci',
       points: [
-        'Rzuty przeciw śmierci w D&D 5e: 10 lub więcej to sukces, naturalna 1 liczy się jako dwie porażki, naturalne 20 przywraca postać z 1 punktem wytrzymałości. Trzy sukcesy: stan stabilny; trzy porażki: śmierć.',
+        'Rzuty przeciw śmierci w D&D 5e: 10 lub więcej to sukces, naturalna 1 liczy się jako dwie porażki, naturalna 20 przywraca postać z 1 punktem wytrzymałości. Trzy sukcesy: stan stabilny; trzy porażki: śmierć.',
         'Przy włączonym „Zapisuj rzuty przeciw śmierci” GMEyesOnly zaznacza pola na karcie, a DeathTracker lub HealthColors liczą je jak zwykle. Umierający gracz widzi te pola na swojej karcie.',
         'Gdy zainstalowany jest DeathTracker, MG dostaje przycisk rzutu przeciw śmierci, gdy bohater gracza zaczyna umierać, a !eyesonly deathsaves rzuca dla wszystkich umierających.',
         'Pathfinder 2e: test powrotu do sił ma ST 10 + wartość Umierający; potem zmień Umierający na karcie.',
@@ -503,13 +513,13 @@ const TRANSLATION = {
       ],
     },
     handouts: {
-      heading: 'Notatki',
-      colName: 'Notatka',
+      heading: 'Materiały',
+      colName: 'Materiał',
       colDesc: 'Do czego służy',
       party: 'Tylko MG: pola wyboru dla rzutów grupowych i przyciski rzutów grupowych.',
       superTray: 'Tylko MG: siatka kości dla rzutów supertajnych.',
       tray: 'Siatka kości dla tajnych rzutów; w dziennikach graczy, gdy MG na to pozwoli.',
-      log: 'Tylko MG: najnowsze tajne rzuty z przyciskami Odsłoń.',
+      log: 'Tylko MG: najnowsze tajne rzuty z przyciskami Ujawnij.',
       deck: 'Tylko MG: przyciski wszystkich poleceń.',
     },
     mods: {
@@ -546,10 +556,11 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Języki',
-      body: 'Wybierz język poleceniem !eyesonly set language <code>.',
+      body: 'Wybierz język poleceniem !eyesonly set language <kod>.',
       colCode: 'Kod',
       colName: 'Język',
       colNative: 'Nazwa rodzima',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Podziękowania',

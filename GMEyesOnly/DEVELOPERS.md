@@ -5,7 +5,7 @@
 ```
 GMEyesOnly/
 ├── GMEyesOnly.js          built bundle (do not edit)
-├── 1.0.0/GMEyesOnly.js    the same build, kept per version
+├── 1.0.0/, 1.1.0/        the build of each version (the newest matches GMEyesOnly.js)
 ├── script.json            Mod Library metadata (version written by the build)
 ├── src/                   source modules (see MOD_FILE_MAP.md)
 │   └── locales/locale/    one file per language; en-US.js is the source
@@ -64,8 +64,9 @@ A pack is `{ id, label, modes, groups: [{ id, rolls: [...] }] }`. A roll is `{ i
 
 ```
 npm install
-npm run build -- --no-bump   # bundle into GMEyesOnly.js and 1.0.0/GMEyesOnly.js
+npm run build -- --no-bump   # bundle into GMEyesOnly.js and 1.1.0/GMEyesOnly.js
 npm test                     # node --test tests/*.test.mjs
+npm run coverage             # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 node scripts/check-locale.mjs   # every translation against en-US
 ```
 
@@ -73,12 +74,29 @@ node scripts/check-locale.mjs   # every translation against en-US
 
 ## Internationalisation
 
-All text is in `src/locales/locale/en-US.js`. Translations were made with Claude, as for the other MidNiteShadow7 Mods: translate only changed keys, then run `node scripts/check-locale.mjs` (same keys, array lengths, `{placeholders}`, `--flags`, `!eyesonly`, `**bold**`, `/sr`; no `| , { }` in `prompts.*`). `scripts/sync-locales.mjs` is the house Google-translate fallback.
+All text is in `src/locales/locale/en-US.js`. Translations were made with Claude, as for the other MidNiteShadow7 Mods: translate only changed keys, then run `node scripts/check-locale.mjs` (same keys, array lengths, `{placeholders}`, `--flags`, `!eyesonly`, `**bold**`, `/sr`; no `| , { }` in `prompts.*`). `scripts/sync-locales.mjs` is the house Google-translate fallback; it also drops texts English no longer has, even when there is nothing to translate.
+
+`tests/locales.test.mjs` fails when a language is missing a text, changes a placeholder, leaves a text in English that is not listed as rightly the same (`SAME_AS_ENGLISH`), or uses another word than the shared glossary's for token, Command Deck, handout or GM (`OTHER_WORDS`; the glossary is `mod-standardisation/shared-glossary.md`).
+
+Hebrew reads from right to left: `isRtl`, `getDirectionStyle` and `keepCodeLtr` in i18n.js set the direction of cards and handouts and keep commands, dice and signed numbers in their order. Handout names stay English in every language, so the Mod always finds its own handouts.
 
 ## Journal Icon
 
-`HANDOUT_ICON` / `HANDOUT_ICON_PATH` in constants.js point at the 100 px purple GMEyesOnly icon in Roll20's file store (`thumb.webp`; an existing handout is matched by path, as Roll20 stores the avatar as `max.webp?<number>`). Every handout the Mod makes gets it, and older handouts are given it when the Mod next starts.
+`HANDOUT_ICON` / `HANDOUT_ICON_PATH` in constants.js point at the 100 px purple GMEyesOnly icon in Roll20's file store (`thumb.webp`; an existing handout is matched by path, as Roll20 stores the avatar as `max.webp?<number>`). Every handout the Mod makes gets it, and older handouts are given it when the Mod next starts. The same icon sits at the left of every chat card header (`buildCard` in chat.js). Handout headers (`handoutHeader` in handouts.js) do not repeat it: Roll20 shows the avatar above the notes and in the Journal list.
+
+The start-up message is in ready.js: the welcome card on first install (`state.GMEyesOnly.notices.installed`), then the ready card only when `showReadyMessage` is on (off by default). Every chat message and handout sets its own background and text colour so it reads in Roll20's light and dark themes; a unit test checks this. These are the house patterns other Mods copy (see `mod-standardisation/STANDARDS.md`).
 
 ## Coding Standards
 
 Prettier (single quotes, 100 columns), JSDoc on every function, no `@{}` or templates inside `/sr`, every chat card whispered with `noarchive`, and every other Mod looked up at use time through `globalThis`.
+
+## Buttons
+
+Every button in a chat card or handout is the same size as its neighbours and lines up with them (house rule shared by MidNiteShadow7's Mods). `src/buttons.js` is a port of Blood and Honor's helpers:
+
+- `button(label, command, { primary, prefixHtml, href })` describes a button. `buildButton`, `buildSecondaryButton` (chat.js) and `handoutButton` (handouts.js) return one; they are not HTML.
+- `buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX)` lays buttons out in equal columns; a single leftover button takes the whole row. Handouts pass `HANDOUT_BODY_PX`.
+- `buildButtonRows(rows, { widths, valuePx, lines })` puts a label on the left and buttons in fixed-width columns (120 px) on the right, as in the settings menu.
+- The table cell draws the button, so a row's buttons share one height, and the height comes from the longest label, so a wrapped value never leaves its neighbours short. Labels wrap; they are never cut short.
+- A button inside another table (the Help handout's language codes, the log's Reveal column, the group card's Reveal column) is a one-button grid: `buildButtonGrid([b], 1, columnPx)`.
+- `href` is for a trusted link that must not be escaped: the check macro's `!&#13;#EyesOnlyCheck`.

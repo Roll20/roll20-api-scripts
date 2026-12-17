@@ -4,8 +4,10 @@
 // party lives in a GM-only handout: a ☑/☐ link per player character, which
 // rewrites the handout in place, and the group roll buttons underneath.
 
+import { HANDOUT_BODY_PX } from './buttons.js';
 import {
   buildButton,
+  buildButtonGrid,
   buildCard,
   buildNote,
   buildSecondaryButton,
@@ -15,6 +17,7 @@ import {
 import {
   COLOR_BORDER,
   COLOR_MUTED,
+  COLOR_TEXT,
   COMMAND,
   HANDOUT_PARTY_NAME,
   MODE_SECRET,
@@ -24,14 +27,16 @@ import {
 } from './constants.js';
 import { playerCharacters, playerPageId, targetFromCharacter, tokenFor } from './characters.js';
 import { getDirectionStyle } from './i18n.js';
-import { STYLE, handoutButton, upsertHandout } from './handouts.js';
+import { STYLE, handoutButton, handoutHeader, upsertHandout } from './handouts.js';
 import { outcomeText, revealRoll } from './cards.js';
 import { getPack } from './packs.js';
 import { keepGroup, getConfig, getGroup, getRoll, getState, isTicked, setTicked } from './state.js';
-import { groupName, rollName, tr } from './text.js';
+import { groupName, packName, rollName, tr } from './text.js';
 import { escapeHtml, queryText } from './utils.js';
 import { makeRoll, packFor, resolveRoll } from './rolls.js';
 
+// The group card's column of Reveal buttons: one width, so they line up.
+const REVEAL_COLUMN_WIDTH = 70;
 /**
  * Returns the group roll mode chosen in the party handout.
  *
@@ -99,7 +104,8 @@ export function buildPartyHtml() {
         .map((c) => {
           const on = isTicked(c.id);
           const box = on ? '☑' : '☐';
-          return `<div style="margin:2px 0"><a href="${escapeHtml(`${COMMAND} party toggle ${c.id}`)}" style="text-decoration:none;color:inherit;font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
+          const toggle = escapeHtml(`${COMMAND} party toggle ${c.id}`);
+          return `<div style="margin:2px 0"><a href="${toggle}" style="text-decoration:none;color:${COLOR_TEXT};font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
         })
         .join('')
     : `<p style="${STYLE.p}">${escapeHtml(tr('party.none'))}</p>`;
@@ -115,7 +121,7 @@ export function buildPartyHtml() {
       `${COMMAND} party super`,
       mode !== MODE_SUPER
     ),
-  ].join('');
+  ];
   const pack = partyPack();
   const groups = pack.groups
     .map((g) => {
@@ -127,18 +133,23 @@ export function buildPartyHtml() {
             `${COMMAND} group ${g.id} ${r.id}${r.dc || r.recovery ? '' : dcQuery()}`,
             true
           )
-        )
-        .join('');
-      return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div><div>${buttons}</div>`;
+        );
+      return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
     })
     .join('');
+  const tickButtons = [
+    ['all', 'all'],
+    ['none', 'none'],
+    ['playersPage', 'page'],
+  ].map(([key, how]) => handoutButton(tr('buttons.' + key), `${COMMAND} party ${how}`, true));
+  const subtitle = `${SCRIPT_NAME} ${SCRIPT_VERSION}`;
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(tr('party.title'))}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION}</p></div>
+    ${handoutHeader(tr('party.title'), subtitle)}
     <p style="${STYLE.p}">${escapeHtml(tr('party.intro'))}</p>
     ${rows}
-    <div style="margin:6px 0">${handoutButton(tr('buttons.all'), `${COMMAND} party all`, true)}${handoutButton(tr('buttons.none'), `${COMMAND} party none`, true)}${handoutButton(tr('buttons.playersPage'), `${COMMAND} party page`, true)}</div>
-    <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div><div>${modeButtons}</div>
-    <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: pack.label }))}</p>
+    <div style="margin:6px 0">${buildButtonGrid(tickButtons, 3, HANDOUT_BODY_PX)}</div>
+    <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div>${buildButtonGrid(modeButtons, 2, HANDOUT_BODY_PX)}
+    <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: packName(pack) }))}</p>
     ${groups}
   </div>`;
 }
@@ -241,16 +252,25 @@ export function buildGroupBody(group, records, skipped = []) {
         ? `<img src="${escapeHtml(String(token.get('imgsrc') || '').replace(/(max|med|original)\./, 'thumb.'))}" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">`
         : '';
       const outcome = outcomeText(r);
+      const reveal = buildSecondaryButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`);
       return [
         `<tr style="border-bottom:1px solid ${COLOR_BORDER}">`,
         `<td style="padding:2px">${img}${escapeHtml(r.name)}</td>`,
         `<td style="padding:2px;text-align:center;font-weight:bold">${r.total ?? '—'}</td>`,
         `<td style="padding:2px;color:${r.colour || COLOR_MUTED}">${escapeHtml(outcome)}</td>`,
-        `<td style="padding:2px;text-align:right">${buildSecondaryButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`)}</td>`,
+        `<td style="padding:0;width:${REVEAL_COLUMN_WIDTH}px;vertical-align:middle">${buildButtonGrid([reveal], 1, REVEAL_COLUMN_WIDTH)}</td>`,
         '</tr>',
       ].join('');
     })
     .join('');
+  const revealEach = buildButton(
+    tr('buttons.revealAllPlayers'),
+    `${COMMAND} reveal group ${group.id}`
+  );
+  const revealAll = buildSecondaryButton(
+    tr('buttons.revealAll'),
+    `${COMMAND} reveal group ${group.id} all`
+  );
   const passes = records.filter((r) => r.pass === true).length;
   const judged = records.some((r) => r.pass !== null);
   const lines = [
@@ -262,7 +282,7 @@ export function buildGroupBody(group, records, skipped = []) {
       ? `<div style="margin-top:3px">${escapeHtml(tr('group.passes', { passes, total: records.length }))}</div>`
       : '',
     skipped.length ? buildNote(tr('group.skipped', { names: skipped.join(', ') })) : '',
-    `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.revealAllPlayers'), `${COMMAND} reveal group ${group.id}`)}${buildSecondaryButton(tr('buttons.revealAll'), `${COMMAND} reveal group ${group.id} all`)}</div>`,
+    `<div style="margin-top:4px">${buildButtonGrid([revealEach, revealAll])}</div>`,
   ];
   return lines.join('');
 }
@@ -282,10 +302,11 @@ export function revealGroup(groupId, toAll) {
   const records = group.rollIds.map((id) => getRoll(id)).filter(Boolean);
   if (toAll) {
     const body = records
-      .map(
-        (r) =>
-          `<div><strong>${escapeHtml(r.name)}</strong>: ${r.total ?? '—'}${getConfig().showDcOnReveal && outcomeText(r) ? ` · ${escapeHtml(outcomeText(r))}` : ''}</div>`
-      )
+      .map((r) => {
+        const outcome = getConfig().showDcOnReveal ? outcomeText(r) : '';
+        const outcomePart = outcome ? ' · ' + escapeHtml(outcome) : '';
+        return `<div><strong>${escapeHtml(r.name)}</strong>: ${r.total ?? '—'}${outcomePart}</div>`;
+      })
       .join('');
     const dc =
       getConfig().showDcOnReveal && group.dc !== null && group.dc !== undefined
