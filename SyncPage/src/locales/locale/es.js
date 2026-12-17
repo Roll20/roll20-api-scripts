@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage está listo.',
     group: 'Grupo de sincronización: {name}',
     players: 'Jugadores: {name}',
     settings: 'Ajustes de SyncPage',
@@ -12,11 +11,17 @@ export default {
     repairedOnStart: 'SyncPage ha reparado tus grupos',
     help: 'Comandos de SyncPage',
     deleted: 'Eliminado en una página',
-    leftovers: 'Objetos sin pareja',
+    leftovers: 'Objetos sin coincidencia',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} está instalado. Crea un grupo de sincronización a partir de una página y luego añádele copias de esa página.',
+  },
+  ready: {
+    body: 'SyncPage {version} está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+  },
   messages: {
-    readyHint: 'Escribe !syncpage para abrir el menú.',
     migrated:
       'Se ha conservado tu configuración de SyncPage 0.1: {groups} grupo(s), {links} vínculo(s) mantenido(s), {hidden} copia(s) oculta(s). Ya puedes cambiar el nombre de las páginas que terminan en «_synced».',
     trueCopyGone:
@@ -24,8 +29,9 @@ export default {
     groupCreated:
       'Grupo «{name}» creado a partir de {page}, con {count} objeto(s). Duplica la página y luego añade la copia con «Añadir esta página a un grupo».',
     pageAdded:
-      '{page} se ha unido a «{name}»: {paired} emparejado(s), {copied} copiado(s), {failed} no se pudieron copiar, {leftovers} sin pareja.',
-    pageRemoved: '{page} ha salido de «{name}». Sus objetos se quedan, desvinculados.',
+      '{page} se ha unido a «{name}»: {paired} emparejado(s), {copied} copiado(s), {failed} no se pudieron copiar, {leftovers} sin coincidencia.',
+    pageRemoved:
+      '{page} ha salido de «{name}». Sus objetos se quedan, pero ya no están vinculados.',
     groupDeleted: 'Grupo «{name}» eliminado. Los objetos se quedan en sus páginas.',
     notConfirmed: 'No se ha cambiado nada (sin confirmar).',
     hidden: '{count} copia(s) oculta(s). {skipped} objeto(s) no están vinculados.',
@@ -33,7 +39,7 @@ export default {
     hideFallback:
       '{count} copia(s) usan una imagen que la API no puede volver a crear, así que se han movido a la capa del DJ en lugar de eliminarse.',
     deletedAsk: '{name} se ha eliminado en {page}. Sus copias en las otras páginas siguen ahí.',
-    deletedEverywhere: 'Se han eliminado {count} copia(s) más. Deshacer las recupera.',
+    deletedEverywhere: 'Se han eliminado {count} copia(s) más. «Deshacer» las recupera.',
     keptOthers: 'Las otras copias se quedan.',
     restored: 'Se han restaurado {count} objeto(s). {failed} no se pudieron restaurar.',
     nothingToUndo: 'No hay nada que deshacer.',
@@ -57,7 +63,7 @@ export default {
       'La réplica de «{name}» vuelve a estar activa. Se han encontrado {count} diferencia(s).',
     settingsReset: 'Se han restablecido los ajustes predeterminados.',
     resetMoved: 'Usa {command} para restablecer los ajustes predeterminados.',
-    handouts: 'Se han reconstruido los folletos de ayuda y de comandos.',
+    handouts: 'Se han reconstruido los documentos Ayuda y Panel de comandos.',
     pruned: 'Limpieza hecha: {links} vínculo(s) vacío(s), {pages} página(s) que faltaban.',
     startRepair:
       '{name}: {drifted} desajustado(s), {recreated} recreado(s), {removed} eliminado(s), {mirrored} objeto(s) nuevo(s) copiado(s).',
@@ -155,8 +161,8 @@ export default {
     window: 'Ventana',
   },
   values: {
-    on: 'Sí',
-    off: 'No',
+    on: 'Activado',
+    off: 'Desactivado',
     none: 'Ninguno',
   },
   queries: {
@@ -170,6 +176,7 @@ export default {
   },
   buttons: {
     menu: 'Menú',
+    hideReady: 'Ocultar al cargar',
     group: 'Grupo',
     players: 'Jugadores',
     repair: 'Reparar',
@@ -185,7 +192,7 @@ export default {
     createGroup: 'Crear grupo con esta página',
     addToGroup: 'Añadir esta página a un grupo',
     removePage: 'Quitar del grupo',
-    makeSource: 'Hacer origen',
+    makeSource: 'Convertir en origen',
     settings: 'Ajustes',
     groupSettings: 'Ajustes del grupo',
     recycle: 'Papelera',
@@ -207,12 +214,12 @@ export default {
     copyAll: 'Copiar todo',
     keepAll: 'Dejar todo aquí',
     unlink: 'Desvincular',
-    rebuild: 'Reconstruir folletos',
+    rebuild: 'Reconstruir documentos',
   },
   settings: {
     deleteMode: 'Al eliminar un objeto',
     hideMode: 'Cómo se ocultan las copias',
-    pairLeftovers: 'Objetos sin pareja',
+    pairLeftovers: 'Objetos sin coincidencia',
     newObjects: 'Objetos nuevos',
     localProps: 'Propio de cada página (fichas)',
     localPageSettings: 'Propio de cada página (ajustes de página)',
@@ -222,6 +229,7 @@ export default {
     playerMenu: 'Quién puede abrir la tarjeta de jugadores',
     recycleSize: 'Tamaño de la papelera',
     language: 'Idioma',
+    showReadyMessage: 'Mostrar el mensaje de listo al cargar',
     groupHint:
       'Estos ajustes solo se aplican a este grupo. «Usar global» vuelve al ajuste general.',
     override: 'este grupo',
@@ -229,7 +237,7 @@ export default {
   },
   settingsHelp: {
     deleteMode:
-      'En todas: eliminar en cualquier página elimina todas las copias. Solo página de origen: solo se extienden las eliminaciones en la página de origen. Desvincular: nunca se extienden. Preguntar: susurra una elección.',
+      'En todas: eliminar en cualquier página elimina todas las copias. Solo página de origen: solo se propagan las eliminaciones hechas en la página de origen. Desvincular: nunca se propagan. Preguntar: te susurra las opciones.',
     hideMode:
       'Capa del DJ: la copia pasa a la capa del DJ. Quitar: la copia se elimina y se vuelve a crear al mostrarla, así que no queda nada que los jugadores puedan encontrar.',
     pairLeftovers:
@@ -237,9 +245,9 @@ export default {
     newObjects:
       'Replicar: se copian los objetos creados en cualquier página. Solo origen: solo se copian los objetos creados en la página de origen.',
     localProps:
-      'Propiedades de ficha que cada página conserva para sí, como la visión para un jugador.',
+      'Propiedades de ficha que cada página conserva para sí, como la visión de un solo jugador.',
     localPageSettings:
-      'Ajustes de página que cada página conserva para sí, como la oscuridad para un grupo de jugadores.',
+      'Ajustes de página que cada página conserva para sí, como la oscuridad para una parte de los jugadores.',
     excludeLayers: 'Los objetos de estas capas se quedan en su propia página.',
     syncPageSettings:
       'Copia los ajustes de página (iluminación, cuadrícula, tamaño…) entre las páginas del grupo.',
@@ -247,7 +255,9 @@ export default {
       'Cuando se inicia el sandbox: reparar en silencio, reparar e informar, o no hacer nada.',
     playerMenu: 'Solo el DJ, o también los jugadores pueden preguntar en qué página están.',
     recycleSize: 'Cuántas eliminaciones guarda cada grupo para Deshacer.',
-    language: 'Idioma de los menús, mensajes y folletos.',
+    language: 'Idioma de los menús, mensajes y documentos.',
+    showReadyMessage:
+      'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
   },
   options: {
     deleteMode: {
@@ -274,7 +284,7 @@ export default {
       lighting: 'Iluminación',
       daylight: 'Luz diurna',
       explorer: 'Modo explorador',
-      fog: 'Niebla',
+      fog: 'Niebla de guerra',
       grid: 'Cuadrícula',
       background: 'Fondo',
       scale: 'Tamaño y escala',
@@ -287,7 +297,7 @@ export default {
       foreground: 'Primer plano',
       walls: 'Muros',
     },
-    repairOnStart: { quiet: 'En silencio', report: 'E informar', off: 'No' },
+    repairOnStart: { quiet: 'En silencio', report: 'Con informe', off: 'Desactivado' },
     playerMenu: { gm: 'Solo el DJ', players: 'También jugadores' },
   },
   help: {
@@ -295,14 +305,15 @@ export default {
     groupCreate: 'Crea un grupo de sincronización con esta página.',
     groupAdd:
       'Añade esta página a un grupo: los objetos que coinciden se emparejan y los que faltan se copian.',
-    groupRemove: 'Saca esta página de su grupo. Los objetos se quedan, desvinculados.',
+    groupRemove:
+      'Saca esta página de su grupo. Los objetos se quedan, pero ya no están vinculados.',
     groupShow: 'Muestra la tarjeta de un grupo.',
     groupRename: 'Cambia el nombre de un grupo.',
     groupSource:
       'Convierte esta página en el origen del grupo (la referencia para las reparaciones).',
     groupDelete: 'Elimina un grupo (pregunta antes). Los objetos se quedan.',
     players:
-      'Muestra quién está en cada página, con botones para moverlos y para ocultar o mostrar las fichas seleccionadas por página.',
+      'Muestra quién está en cada página, con botones para mover a los jugadores y para ocultar o mostrar las fichas seleccionadas por página.',
     move: 'Mueve a un jugador a una página (dividir el grupo).',
     moveAll: 'Mueve a todos los jugadores del grupo a una página y recuerda dónde estaban.',
     layout: 'Recuerda o restaura en qué página está cada jugador.',
@@ -310,21 +321,22 @@ export default {
     show: 'Vuelve a mostrar las copias ocultas.',
     status: 'Muestra los vínculos de los objetos seleccionados y dónde están ocultos.',
     unlink: 'Deja los objetos seleccionados solo en esta página.',
-    repair: 'Vuelve a poner las copias al día con la página de origen. --dry-run solo informa.',
-    pause: 'Detiene la réplica de un grupo durante un rato.',
-    resume: 'Vuelve a replicar; muestra las diferencias.',
+    repair: 'Vuelve a sincronizar las copias con la página de origen. --dry-run solo informa.',
+    pause: 'Pausa la réplica de un grupo durante un tiempo.',
+    resume: 'Reanuda la réplica y muestra las diferencias.',
     undo: 'Recupera la última eliminación.',
-    recycle: 'Lista las eliminaciones y restaura cualquiera de ellas.',
+    recycle: 'Lista las eliminaciones y permite restaurar las que quieras.',
     settings: 'Muestra los ajustes, globales o de un grupo.',
     set: 'Cambia un ajuste. Las listas admiten +name o -name.',
     settingsReset: 'Restablece los ajustes predeterminados (pregunta antes).',
-    handouts: 'Reconstruye los folletos de ayuda y de comandos.',
+    handouts: 'Reconstruye los documentos Ayuda y Panel de comandos.',
     help: 'Muestra esta lista.',
     ids: 'Actúa sobre estos objetos en lugar de los seleccionados.',
     page: 'Actúa sobre esta página en lugar de la que estás viendo.',
-    footer: 'El folleto {help} lo explica todo; {deck} tiene botones.',
+    footer: 'El documento {help} lo explica todo; {deck} tiene botones.',
   },
   deck: {
+    title: 'Panel de comandos',
     menuTitle: 'Menú',
     menuDesc: 'El menú principal, los jugadores y los ajustes.',
     groupsTitle: 'Grupos',
@@ -332,23 +344,23 @@ export default {
     selectedTitle: 'Objetos seleccionados',
     selectedDesc: 'Oculta o muestra las copias de los objetos seleccionados.',
     toolsTitle: 'Herramientas',
-    toolsDesc: 'Reparar, deshacer, pausar y folletos.',
+    toolsDesc: 'Reparar, deshacer, pausar y documentos.',
     footer: 'Consulta {help} para saber cómo funciona SyncPage.',
   },
   handout: {
     versionLabel: 'Versión',
     subtitle: 'Páginas vinculadas para grupos divididos',
-    footer: 'Abre {deck} para ver los botones.',
+    footer: 'Los botones están en {deck}.',
     overview: {
       heading: 'Descripción general',
-      body: 'SyncPage mantiene las páginas al día entre sí. Las páginas de un grupo de sincronización comparten sus fichas, dibujos, muros, puertas, ventanas, textos y ajustes de página: lo que cambia en una página cambia en las demás. Con la función de dividir el grupo de Roll20 pones a los jugadores en copias distintas y luego ocultas o muestras cosas en cada copia, para que cada jugador vea solo lo que debe ver su personaje.',
+      body: 'SyncPage mantiene las páginas sincronizadas. Las páginas de un grupo de sincronización comparten sus fichas, dibujos, muros, puertas, ventanas, textos y ajustes de página: lo que cambia en una página cambia también en las demás. Cuando el grupo de aventureros se divide, Roll20 te deja poner a cada jugador en una página distinta: ponlos en copias distintas y luego oculta o muestra cosas en cada copia. Así cada jugador ve solo lo que debe ver su personaje.',
       why: 'Roll20 no puede ocultar un objeto solo a algunos jugadores en una misma página. La iluminación dinámica da a cada ficha su propia visión, pero no permite «este PNJ es invisible solo para el pícaro». Las páginas replicadas sí lo permiten.',
     },
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
         'Ve a la página de tu mapa y escribe !syncpage; luego haz clic en «Crear grupo con esta página».',
-        'Usa Duplicar página de Roll20 en esa página (el menú de la tarjeta de la página). Copia el arte del Marketplace, algo que la API no puede hacer.',
+        'Usa Duplicar página de Roll20 en esa página (en el menú de la tarjeta de la página). Así se copia también el arte del Marketplace, algo que la API no puede hacer.',
         'Ve a la copia y haz clic en «Añadir esta página a un grupo». SyncPage empareja los objetos que coinciden y copia lo que falte.',
         'Abre Jugadores para mover a los jugadores a la copia; luego selecciona fichas y ocúltalas en una página.',
       ],
@@ -361,8 +373,8 @@ export default {
         'Ajustes de página como la iluminación, la cuadrícula y el tamaño, salvo que se desactiven o se mantengan por página.',
         'Se pueden excluir capas por grupo, y propiedades de ficha como la visión se pueden mantener por página.',
         'También se replican los cambios que otros Mods hacen mediante TokenMod. Otros Mods pueden llamar a SyncPage.notify; la reparación se encarga del resto.',
-        'Con «Al eliminar un objeto» en Preguntar, SyncPage susurra una tarjeta cuando se elimina algo en una página: Eliminar en todas, Conservar las demás o Deshacer.',
-        'Los objetos de una página que se añade al grupo y que no coinciden con nada siguen «Objetos sin pareja». Con Preguntar, una tarjeta ofrece Copiar o Dejar aquí para cada objeto, o Copiar todo y Dejar todo aquí.',
+        'Si «Al eliminar un objeto» está en Preguntar, SyncPage te susurra una tarjeta cuando se elimina algo en una página: Eliminar en todas, Conservar las demás o Deshacer.',
+        'Los objetos de una página que se añade al grupo y que no coinciden con nada siguen el ajuste «Objetos sin coincidencia». Con Preguntar, una tarjeta ofrece Copiar o Dejar aquí para cada objeto, además de Copiar todo y Dejar todo aquí.',
       ],
     },
     visibility: {
@@ -379,22 +391,22 @@ export default {
         'La tarjeta de Jugadores muestra cada jugador y la página en la que está, con un botón por página para moverlo (dividir el grupo).',
         '«Todos a» reúne a los jugadores en una página y recuerda dónde estaban; «Restaurar distribución» los devuelve.',
         'Selecciona fichas antes de abrir la tarjeta para ver una cuadrícula de sus copias: haz clic en una página para ocultar o mostrar allí la ficha.',
-        'Con «Quién puede abrir la tarjeta de jugadores» en También jugadores, un jugador que escribe !syncpage sabe en qué página está.',
+        'Si «Quién puede abrir la tarjeta de jugadores» está en También jugadores, un jugador que escribe !syncpage sabe en qué página está.',
       ],
     },
     repair: {
       heading: 'Reparación',
       points: [
-        'La reparación vuelve a poner las copias al día con la página de origen: propiedades desajustadas, copias que faltan y objetos eliminados o creados mientras SyncPage no estaba atento.',
+        'La reparación vuelve a sincronizar las copias con la página de origen: propiedades desajustadas, copias que faltan y objetos eliminados o creados mientras SyncPage no estaba vigilando.',
         'Previsualizar muestra lo que cambiaría sin cambiar nada. Una reparación que cambiaría muchos objetos pregunta antes.',
-        'La reparación se ejecuta en silencio al iniciarse el sandbox (ajuste). Los ID de los objetos no cambian, a diferencia de la 0.1.',
+        'Al iniciarse el sandbox, la reparación se ejecuta en silencio (configurable). A diferencia de la 0.1, los ID de los objetos no cambian.',
       ],
     },
     memory: {
       heading: 'Qué recuerda SyncPage',
       points: [
-        'Una papelera por grupo: cada eliminación extendida y cada limpieza se puede recuperar con Deshacer.',
-        'Dónde estaba cada jugador, para poder restaurar una división.',
+        'Una papelera por grupo: cada eliminación propagada y cada limpieza se pueden recuperar con Deshacer.',
+        'Dónde estaba cada jugador, para poder restaurar la distribución.',
         'El último grupo que usaste, la última reparación y sus resultados.',
         'Los botones que necesitan datos llevan un código corto; funcionan una vez y caducan a los 10 minutos.',
       ],
@@ -443,16 +455,17 @@ export default {
       heading: 'Solución de problemas',
       points: [
         'Una ficha copiada con la imagen equivocada: la API no puede copiar el arte del Marketplace. Haz la copia con Duplicar página y añádela al grupo.',
-        'Copias desajustadas después de que otro Mod cambiara cosas: ejecuta Reparar o pide al autor de ese Mod que llame a SyncPage.notify.',
+        'Copias desajustadas después de que otro Mod hiciera cambios: ejecuta Reparar o pide al autor de ese Mod que llame a SyncPage.notify.',
         '¿Quieres reorganizar una copia a propósito? Pausa el grupo, haz los cambios y luego reanúdalo y elige no reparar.',
       ],
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Elige el idioma en la tarjeta de ajustes. Los menús, los mensajes y estos folletos lo siguen.',
+      body: 'Elige el idioma en la tarjeta de ajustes. Los menús, los mensajes y estos documentos lo siguen.',
       colLanguage: 'Idioma',
       colNative: 'Nombre nativo',
       colCode: 'Código',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',

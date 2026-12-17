@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage on valmis.',
     group: 'Synkronointiryhmä: {name}',
     players: 'Pelaajat: {name}',
     settings: 'SyncPage-asetukset',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objektit ilman vastinetta',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} on asennettu. Luo sivusta synkronointiryhmä ja lisää siihen sitten sivun kopioita.',
+  },
+  ready: {
+    body: 'SyncPage {version} on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   messages: {
-    readyHint: 'Avaa valikko kirjoittamalla !syncpage.',
     migrated:
       'SyncPage 0.1 -asetuksesi siirrettiin: ryhmiä {groups}, linkkejä säilytetty {links}, piilotettuja kopioita {hidden}. Sivut, joiden nimi päättyy "_synced", voi nyt nimetä uudelleen.',
     trueCopyGone:
@@ -31,7 +36,7 @@ export default {
     hidden: 'Piilotettu kopioita: {count}. Linkittämättömiä objekteja: {skipped}.',
     shown: 'Näytetty kopioita: {count}. Linkittämättömiä objekteja: {skipped}.',
     hideFallback:
-      'Kopioita {count} käyttää kuvaa, jota API ei voi luoda uudelleen, joten ne siirrettiin PJ-tasolle poistamisen sijaan.',
+      'Kopioita, joiden kuvaa API ei voi luoda uudelleen: {count}. Ne siirrettiin pelinjohtajan tasolle poistamisen sijaan.',
     deletedAsk: '{name} poistettiin sivulta {page}. Sen kopiot muilla sivuilla ovat yhä tallella.',
     deletedEverywhere: 'Poistettu muita kopioita: {count}. Kumoa palauttaa ne.',
     keptOthers: 'Muut kopiot jäävät.',
@@ -48,7 +53,7 @@ export default {
     moved: '{player} siirrettiin sivulle {page}.',
     movedAll:
       'Pelaajia siirrettiin sivulle {page}: {count}. "Palauta sijoittelu" siirtää heidät takaisin.',
-    layoutSaved: 'Tallennettu, missä {count} pelaajaa ovat.',
+    layoutSaved: 'Pelaajien sijainnit tallennettu: {count}.',
     layoutRestored: 'Siirretty takaisin pelaajia: {count}.',
     layoutReset: 'Tallennettu sijoittelu tyhjennettiin.',
     unlinked: 'Linkitys purettu objekteilta: {count}. Ne jäävät vain tälle sivulle.',
@@ -57,14 +62,14 @@ export default {
     resumed: 'Ryhmän "{name}" peilaus on taas päällä. Eroja löytyi: {count}.',
     settingsReset: 'Asetukset palautettiin oletuksiin.',
     resetMoved: 'Palauta oletusasetukset komennolla {command}.',
-    handouts: 'Ohje- ja Komentopaneeli-monisteet rakennettiin uudelleen.',
+    handouts: 'Ohje- ja Komentopaneeli-monisteet luotiin uudelleen.',
     pruned: 'Siivottu: tyhjiä linkkejä {links}, puuttuvia sivuja {pages}.',
     startRepair:
       '{name}: poikennut {drifted}, luotu uudelleen {recreated}, poistettu {removed}, uusia objekteja kopioitu {mirrored}.',
   },
   errors: {
     hint: 'Näet komennot kirjoittamalla {command} help.',
-    gmOnly: 'Vain PJ voi käyttää SyncPagea.',
+    gmOnly: 'Vain pelinjohtaja voi käyttää SyncPagea.',
     unknownCommand: 'Tuntematon komento: {command}.',
     unknownSetting: 'Tuntematon asetus: {key}.',
     badValue: '"{value}" ei ole kelvollinen arvo asetukselle {key}.',
@@ -147,7 +152,7 @@ export default {
     days: '{count} päivää sitten',
   },
   types: {
-    graphic: 'Tokeni',
+    graphic: 'Token',
     text: 'Teksti',
     path: 'Piirros',
     pathv2: 'Piirros',
@@ -170,6 +175,7 @@ export default {
   },
   buttons: {
     menu: 'Valikko',
+    hideReady: 'Piilota latauksessa',
     group: 'Ryhmä',
     players: 'Pelaajat',
     repair: 'Korjaa',
@@ -191,7 +197,7 @@ export default {
     recycle: 'Roskakori',
     undo: 'Kumoa',
     help: 'Ohje',
-    rename: 'Nimeä',
+    rename: 'Nimeä uudelleen',
     deleteGroup: 'Poista ryhmä',
     everyoneTo: 'Kaikki sivulle {page}',
     saveLayout: 'Tallenna sijoittelu',
@@ -207,7 +213,7 @@ export default {
     copyAll: 'Kopioi kaikki',
     keepAll: 'Pidä kaikki tässä',
     unlink: 'Pura linkitys',
-    rebuild: 'Rakenna monisteet',
+    rebuild: 'Luo monisteet',
   },
   settings: {
     deleteMode: 'Kun objekti poistetaan',
@@ -222,6 +228,7 @@ export default {
     playerMenu: 'Kuka saa avata pelaajakortin',
     recycleSize: 'Roskakorin koko',
     language: 'Kieli',
+    showReadyMessage: 'Näytä valmis-viesti latauksessa',
     groupHint: 'Nämä asetukset koskevat vain tätä ryhmää. "Käytä yleistä" palaa pääasetukseen.',
     override: 'tämä ryhmä',
     global: 'yleinen',
@@ -230,7 +237,7 @@ export default {
     deleteMode:
       'Kaikkialta: poisto millä tahansa sivulla poistaa kaikki kopiot. Vain lähdesivu: vain lähdesivun poistot leviävät. Pura linkitys: ei leviä koskaan. Kysy: kuiskaa valinnan.',
     hideMode:
-      'PJ-taso: kopio siirretään PJ-tasolle. Poista: kopio poistetaan ja luodaan uudelleen, kun se näytetään, joten pelaajille ei jää mitään löydettävää.',
+      'Pelinjohtajan taso: kopio siirretään pelinjohtajan tasolle. Poista: kopio poistetaan ja luodaan uudelleen, kun se näytetään, joten pelaajille ei jää mitään löydettävää.',
     pairLeftovers:
       'Kun sivu liittyy ryhmään tai korjataan: kysy, kopioi ne muille sivuille tai jätä ne omalle sivulleen.',
     newObjects:
@@ -242,10 +249,12 @@ export default {
     excludeLayers: 'Näiden tasojen objektit pysyvät omalla sivullaan.',
     syncPageSettings: 'Kopioi sivun asetukset (valaistus, ruudukko, koko…) ryhmän sivujen välillä.',
     repairOnStart:
-      'Kun hiekkalaatikko käynnistyy: korjaa hiljaa, korjaa ja raportoi tai älä tee mitään.',
-    playerMenu: 'Vain PJ, tai pelaajat saavat kysyä, millä sivulla he ovat.',
+      'Kun API-hiekkalaatikko käynnistyy: korjaa hiljaa, korjaa ja raportoi tai älä tee mitään.',
+    playerMenu: 'Vain pelinjohtaja, tai pelaajat saavat kysyä, millä sivulla he ovat.',
     recycleSize: 'Kuinka monta poistoa kukin ryhmä säilyttää Kumoa-toimintoa varten.',
     language: 'Valikkojen, viestien ja monisteiden kieli.',
+    showReadyMessage:
+      'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
   },
   options: {
     deleteMode: {
@@ -254,11 +263,11 @@ export default {
       unlink: 'Pura linkitys',
       ask: 'Kysy',
     },
-    hideMode: { gmlayer: 'PJ-taso', remove: 'Poista' },
+    hideMode: { gmlayer: 'Pelinjohtajan taso', remove: 'Poista' },
     pairLeftovers: { ask: 'Kysy', copy: 'Kopioi', leave: 'Jätä' },
     newObjects: { mirror: 'Peilaa', sourceOnly: 'Vain lähde' },
     localProps: {
-      gmnotes: 'PJ:n muistiinpanot',
+      gmnotes: 'Pelinjohtajan muistiinpanot',
       name: 'Nimi',
       bars: 'Palkit',
       markers: 'Merkit',
@@ -272,7 +281,7 @@ export default {
       lighting: 'Valaistus',
       daylight: 'Päivänvalo',
       explorer: 'Tutkijatila',
-      fog: 'Sumu',
+      fog: 'Sodan sumu',
       grid: 'Ruudukko',
       background: 'Tausta',
       scale: 'Koko ja mittakaava',
@@ -281,12 +290,12 @@ export default {
     excludeLayers: {
       map: 'Kartta',
       objects: 'Tokenit',
-      gmlayer: 'PJ',
+      gmlayer: 'Pelinjohtaja',
       foreground: 'Etuala',
       walls: 'Seinät',
     },
     repairOnStart: { quiet: 'Hiljaa', report: 'Raportoiden', off: 'Pois' },
-    playerMenu: { gm: 'Vain PJ', players: 'Myös pelaajat' },
+    playerMenu: { gm: 'Vain pelinjohtaja', players: 'Myös pelaajat' },
   },
   help: {
     menu: 'Avaa valikko.',
@@ -314,13 +323,14 @@ export default {
     settings: 'Näytä asetukset, yleisesti tai yhdelle ryhmälle.',
     set: 'Muuta asetusta. Luetteloille annetaan +name tai -name.',
     settingsReset: 'Palauta oletusasetukset (kysyy ensin).',
-    handouts: 'Rakenna Ohje- ja Komentopaneeli-monisteet uudelleen.',
+    handouts: 'Luo Ohje- ja Komentopaneeli-monisteet uudelleen.',
     help: 'Näytä tämä luettelo.',
     ids: 'Käsittele näitä objekteja valittujen sijaan.',
     page: 'Käsittele tätä sivua katsomasi sivun sijaan.',
     footer: 'Moniste {help} selittää kaiken; monisteessa {deck} on painikkeet.',
   },
   deck: {
+    title: 'Komentopaneeli',
     menuTitle: 'Valikko',
     menuDesc: 'Päävalikko, pelaajat ja asetukset.',
     groupsTitle: 'Ryhmät',
@@ -337,7 +347,7 @@ export default {
     footer: 'Painikkeet ovat monisteessa {deck}.',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'SyncPage pitää sivut tahdissa. Synkronointiryhmän sivut jakavat tokenit, piirrokset, seinät, ovet, ikkunat, tekstit ja sivun asetukset: mikä muuttuu yhdellä sivulla, muuttuu muillakin. Roll20:n ryhmän jakamisella sijoitat pelaajat eri kopioille ja piilotat tai näytät asioita kopiokohtaisesti, joten kukin pelaaja näkee vain sen, mitä hänen hahmonsa kuuluu nähdä.',
+      body: 'SyncPage pitää sivut tahdissa. Synkronointiryhmän sivuilla on yhteiset tokenit, piirrokset, seinät, ovet, ikkunat, tekstit ja sivun asetukset: mikä muuttuu yhdellä sivulla, muuttuu muillakin. Roll20:n ryhmän jakamisella sijoitat pelaajat eri kopioille ja piilotat tai näytät asioita kopiokohtaisesti, joten kukin pelaaja näkee vain sen, mitä hänen hahmonsa kuuluu nähdä.',
       why: 'Roll20 ei voi piilottaa objektia vain joiltakin pelaajilta yhdellä sivulla. Dynaaminen valaistus antaa kullekin tokenille oman näön, mutta ei "tämä NPC on näkymätön vain varkaalle". Peilatut sivut tekevät sen.',
     },
     quickStart: {
@@ -357,7 +367,7 @@ export default {
         'Sivun asetukset, kuten valaistus, ruudukko ja koko, ellei niitä ole kytketty pois tai pidetä sivukohtaisina.',
         'Tasoja voi jättää pois ryhmäkohtaisesti, ja tokenin ominaisuudet, kuten näkö, voi pitää sivukohtaisina.',
         'Myös muiden Modien TokenModin kautta tekemät muutokset peilataan. Muut Modit voivat kutsua SyncPage.notify; korjaus hoitaa loput.',
-        'Kun "Kun objekti poistetaan" on Kysy, SyncPage kuiskaa kortin, kun jotain poistetaan yhdeltä sivulta: Poista kaikkialta, Pidä muut tai Kumoa.',
+        'Kun asetuksen "Kun objekti poistetaan" arvo on Kysy, SyncPage kuiskaa kortin, kun jotain poistetaan yhdeltä sivulta: Poista kaikkialta, Pidä muut tai Kumoa.',
         'Ryhmään lisättävän sivun objektit, jotka eivät vastaa mitään, noudattavat asetusta "Objektit ilman vastinetta". Arvolla Kysy kortti tarjoaa jokaiselle objektille Kopioi tai Pidä tässä, tai Kopioi kaikki ja Pidä kaikki tässä.',
       ],
     },
@@ -366,7 +376,7 @@ export default {
       points: [
         'Valitse tokenit ja käytä painikkeita Piilota tässä tai Piilota muilla sivuilla, tai Pelaajat-kortin ruudukkoa.',
         'Vain kyseisen sivun kopio piilotetaan. Muiden sivujen muutokset eivät koskaan kumoa piilotusta.',
-        'PJ-taso-tila siirtää kopion PJ-tasolle. Poista-tila poistaa sen ja luo sen uudelleen, kun se näytetään, joten sivulle ei jää pelaajille mitään löydettävää.',
+        'Pelinjohtajan taso -tila siirtää kopion pelinjohtajan tasolle. Poista-tila poistaa sen ja luo sen uudelleen, kun se näytetään, joten sivulle ei jää pelaajille mitään löydettävää.',
       ],
     },
     players: {
@@ -375,15 +385,15 @@ export default {
         'Pelaajat-kortti luettelee jokaisen pelaajan ja sivun, jolla hän on, sekä painikkeen sivua kohden hänen siirtämiseensä (ryhmän jakaminen).',
         '"Kaikki sivulle" kokoaa pelaajat yhdelle sivulle ja muistaa, missä he olivat; "Palauta sijoittelu" siirtää heidät takaisin.',
         'Valitse tokenit ennen kortin avaamista, niin näet ruudukon niiden kopioista: napsauta sivua piilottaaksesi tai näyttääksesi tokenin siellä.',
-        'Kun "Kuka saa avata pelaajakortin" on Myös pelaajat, pelaaja, joka kirjoittaa !syncpage, näkee, millä sivulla hän on.',
+        'Kun asetuksen "Kuka saa avata pelaajakortin" arvo on Myös pelaajat, pelaaja, joka kirjoittaa !syncpage, näkee, millä sivulla hän on.',
       ],
     },
     repair: {
       heading: 'Korjaus',
       points: [
         'Korjaus tuo kopiot taas lähdesivun tahtiin: poikenneet ominaisuudet, puuttuvat kopiot sekä objektit, jotka poistettiin tai luotiin, kun SyncPage ei ollut valvomassa.',
-        'Esikatsele näyttää, mitä muuttuisi, muuttamatta mitään. Korjaus, joka muuttaisi monta objektia, kysyy ensin.',
-        'Korjaus ajetaan hiljaa, kun hiekkalaatikko käynnistyy (asetus). Objektien tunnisteet pysyvät samoina, toisin kuin versiossa 0.1.',
+        'Esikatselu näyttää, mitä muuttuisi, muuttamatta mitään. Korjaus, joka muuttaisi monta objektia, kysyy ensin.',
+        'Kun API-hiekkalaatikko käynnistyy, korjaus ajetaan hiljaa (asetuksesta riippuen). Objektien tunnisteet pysyvät samoina, toisin kuin versiossa 0.1.',
       ],
     },
     memory: {
@@ -392,12 +402,12 @@ export default {
         'Roskakorin ryhmää kohden: jokaisen leviävän poiston ja jokaisen siivouksen voi palauttaa Kumoa-toiminnolla.',
         'Missä kukin pelaaja oli, jotta jako voidaan palauttaa.',
         'Viimeksi käyttämäsi ryhmän, viimeisimmän korjauksen ja sen tulokset.',
-        'Dataa tarvitsevissa painikkeissa on lyhyt koodi; ne toimivat kerran ja vanhenevat 10 minuutin kuluttua.',
+        'Tietoja tarvitsevissa painikkeissa on lyhyt koodi; ne toimivat vain kerran ja vanhenevat 10 minuutin kuluttua.',
       ],
     },
     commands: {
       heading: 'Komennot',
-      intro: 'Vain PJ. Myös !sync toimii.',
+      intro: 'Vain pelinjohtajalle. Myös !sync toimii.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
     },
@@ -422,7 +432,7 @@ export default {
         getLinked: 'Objektin linkitetyt kopiot sivuittain.',
         notify: 'Peilaa Modisi tekemä muutos (API-muutokset eivät laukaise tapahtumia).',
         isHidden: 'Onko objektin kopio piilotettu sivulla.',
-        onSync: 'Saa tieto jokaisesta peilatusta luonnista, muutoksesta ja poistosta.',
+        onSync: 'Ilmoittaa jokaisesta peilatusta luonnista, muutoksesta ja poistosta.',
         repair: 'Korjaa ryhmä; { dryRun: true } vain laskee.',
       },
     },
@@ -431,8 +441,8 @@ export default {
       points: [
         'Sivu, jonka nimi päättyy "_synced", liittyy ryhmään saman nimisen sivun kanssa ilman päätettä, ja siitä tulee lähde. Voit nimetä sivut uudelleen jälkeenpäin.',
         'Vanhat linkit säilytetään; kaikki muu paritetaan sijainnin ja kuvan mukaan.',
-        'PJ:n muistiinpanojen Show/Hide-liput muuttuvat piilotetuiksi kopioiksi, ja lipun teksti poistetaan muistiinpanoista.',
-        'Vanhan asetuksen oma komento toimii yhä. "True Copy" on poistettu: käytä Monista sivu -toimintoa.',
+        'Pelinjohtajan muistiinpanojen Show/Hide-liput muuttuvat piilotetuiksi kopioiksi, ja lipun teksti poistetaan muistiinpanoista.',
+        'Vanhoissa asetuksissa määritetty oma komento toimii yhä. "True Copy" on poistettu: käytä Monista sivu -toimintoa.',
       ],
     },
     troubleshooting: {
@@ -440,15 +450,16 @@ export default {
       points: [
         'Token kopioitui väärällä kuvalla: API ei voi kopioida kauppapaikan kuvia. Tee kopio Monista sivu -toiminnolla ja lisää se ryhmään.',
         'Kopiot epätahdissa, kun toinen Mod muutti jotain: aja Korjaa tai pyydä kyseisen Modin tekijää kutsumaan SyncPage.notify.',
-        'Haluatko muuttaa yhtä kopiota tarkoituksella? Keskeytä ryhmä, tee muutokset, valitse sitten Jatka ja valitse, ettei korjata.',
+        'Haluatko muuttaa yhtä kopiota tarkoituksella? Keskeytä ryhmä, tee muutokset, valitse sitten Jatka ja jätä korjaus tekemättä.',
       ],
     },
     languages: {
       heading: 'Kielet',
-      body: 'Valitse kieli asetuskortilla. Valikot, viestit ja nämä monisteet noudattavat sitä.',
+      body: 'Valitse kieli asetuskortilla. Valikot, viestit ja nämä monisteet näytetään sillä kielellä.',
       colLanguage: 'Kieli',
       colNative: 'Oma nimi',
       colCode: 'Koodi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Tekijät',

@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage è pronto.',
     group: 'Gruppo sincronizzato: {name}',
     players: 'Giocatori: {name}',
     settings: 'Impostazioni di SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Oggetti senza corrispondenza',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} è installato. Crea un gruppo di sincronizzazione da una pagina, poi aggiungi al gruppo le copie di quella pagina.',
+  },
+  ready: {
+    body: 'SyncPage {version} è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   messages: {
-    readyHint: 'Scrivi !syncpage per aprire il menu.',
     migrated:
       'La configurazione di SyncPage 0.1 è stata trasferita: gruppi: {groups}, collegamenti mantenuti: {links}, copie nascoste: {hidden}. Ora puoi rinominare le pagine il cui nome finisce con «_synced».',
     trueCopyGone:
@@ -25,7 +30,7 @@ export default {
       'Gruppo «{name}» creato da {page}, oggetti: {count}. Duplica la pagina, poi aggiungi la copia con «Aggiungi questa pagina a un gruppo».',
     pageAdded:
       '{page} è entrata in «{name}»: abbinati {paired}, copiati {copied}, non copiabili {failed}, senza corrispondenza {leftovers}.',
-    pageRemoved: '{page} è uscita da «{name}». I suoi oggetti restano, scollegati.',
+    pageRemoved: '{page} è uscita da «{name}». I suoi oggetti restano, ma scollegati.',
     groupDeleted: 'Gruppo «{name}» eliminato. Gli oggetti restano sulle loro pagine.',
     notConfirmed: 'Non è stato cambiato nulla (non confermato).',
     hidden: 'Copie nascoste: {count}. Oggetti non collegati: {skipped}.',
@@ -34,7 +39,7 @@ export default {
       "Copie spostate nel livello GM invece che rimosse: {count}. Usano un'immagine che l'API non può ricreare.",
     deletedAsk:
       '{name} è stato eliminato su {page}. Le sue copie sulle altre pagine ci sono ancora.',
-    deletedEverywhere: 'Altre copie eliminate: {count}. Annulla le rimette al loro posto.',
+    deletedEverywhere: 'Altre copie eliminate: {count}. «Annulla» le rimette al loro posto.',
     keptOthers: 'Le altre copie restano.',
     restored: 'Oggetti ripristinati: {count}. Non ripristinabili: {failed}.',
     nothingToUndo: "Non c'è nulla da annullare.",
@@ -58,14 +63,14 @@ export default {
     resumed: 'Il rispecchiamento di «{name}» è di nuovo attivo. Differenze trovate: {count}.',
     settingsReset: 'Impostazioni riportate ai valori predefiniti.',
     resetMoved: 'Usa {command} per ripristinare le impostazioni predefinite.',
-    handouts: 'Le dispense di aiuto e dei comandi sono state ricreate.',
+    handouts: 'Le dispense Aiuto e Pannello comandi sono state ricreate.',
     pruned: 'Pulizia: collegamenti vuoti {links}, pagine mancanti {pages}.',
     startRepair:
       '{name}: disallineati {drifted}, ricreati {recreated}, rimossi {removed}, nuovi oggetti copiati {mirrored}.',
   },
   errors: {
     hint: 'Scrivi {command} help per i comandi.',
-    gmOnly: 'Solo il Master può usare SyncPage.',
+    gmOnly: 'Solo il GM può usare SyncPage.',
     unknownCommand: 'Comando sconosciuto: {command}.',
     unknownSetting: 'Impostazione sconosciuta: {key}.',
     badValue: '«{value}» non è un valore valido per {key}.',
@@ -145,7 +150,7 @@ export default {
     now: 'proprio ora',
     minutes: '{count} min fa',
     hours: '{count} h fa',
-    days: '{count} g fa',
+    days: '{count} giorni fa',
   },
   types: {
     graphic: 'Token',
@@ -171,6 +176,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Nascondi al caricamento',
     group: 'Gruppo',
     players: 'Giocatori',
     repair: 'Ripara',
@@ -181,12 +187,12 @@ export default {
     status: 'Stato',
     hideHere: 'Nascondi qui',
     showHere: 'Mostra qui',
-    hideOthers: 'Nascondi sulle altre pagine',
-    showOthers: 'Mostra sulle altre pagine',
+    hideOthers: 'Nascondi altrove',
+    showOthers: 'Mostra altrove',
     createGroup: 'Crea un gruppo da questa pagina',
     addToGroup: 'Aggiungi questa pagina a un gruppo',
     removePage: 'Togli dal gruppo',
-    makeSource: 'Rendi origine',
+    makeSource: 'Imposta come origine',
     settings: 'Impostazioni',
     groupSettings: 'Impostazioni gruppo',
     recycle: 'Cestino',
@@ -223,14 +229,15 @@ export default {
     playerMenu: 'Chi può aprire la scheda giocatori',
     recycleSize: 'Dimensione del cestino',
     language: 'Lingua',
+    showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
     groupHint:
-      "Queste impostazioni valgono solo per questo gruppo. «Usa globale» torna all'impostazione principale.",
+      "Queste impostazioni valgono solo per questo gruppo. «Usa globale» torna all'impostazione generale.",
     override: 'questo gruppo',
     global: 'globale',
   },
   settingsHelp: {
     deleteMode:
-      'Ovunque: eliminare su qualsiasi pagina elimina ogni copia. Solo pagina origine: si propagano solo le eliminazioni sulla pagina di origine. Scollega: nessuna propagazione. Chiedi: sussurra una scelta.',
+      'Ovunque: eliminare su qualsiasi pagina elimina ogni copia. Solo pagina origine: si propagano solo le eliminazioni sulla pagina di origine. Scollega: nessuna propagazione. Chiedi: ti viene sussurrata una scelta.',
     hideMode:
       'Livello GM: la copia passa al livello GM. Rimuovi: la copia viene eliminata e ricreata quando la mostri, così ai giocatori non resta nulla da trovare.',
     pairLeftovers:
@@ -240,16 +247,17 @@ export default {
     localProps:
       'Proprietà dei token che ogni pagina tiene per sé, come la visione per un solo giocatore.',
     localPageSettings:
-      "Impostazioni di pagina che ogni pagina tiene per sé, come l'oscurità per un gruppo di giocatori.",
+      "Impostazioni di pagina che ogni pagina tiene per sé, come l'oscurità per una parte dei giocatori.",
     excludeLayers: 'Gli oggetti su questi livelli restano sulla propria pagina.',
     syncPageSettings:
       'Copia le impostazioni di pagina (luci, griglia, dimensioni…) tra le pagine del gruppo.',
     repairOnStart:
-      "All'avvio della sandbox: ripara in silenzio, ripara e riferisci, oppure non fare nulla.",
-    playerMenu:
-      'Solo il Master, oppure anche i giocatori possono chiedere su quale pagina si trovano.',
+      "All'avvio della sandbox: ripara in silenzio, ripara e fai un resoconto, oppure non fare nulla.",
+    playerMenu: 'Solo il GM, oppure anche i giocatori possono chiedere su quale pagina si trovano.',
     recycleSize: 'Quante rimozioni ogni gruppo conserva per Annulla.',
     language: 'Lingua di menu, messaggi e dispense.',
+    showReadyMessage:
+      "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
   },
   options: {
     deleteMode: {
@@ -276,7 +284,7 @@ export default {
       lighting: 'Illuminazione',
       daylight: 'Luce diurna',
       explorer: 'Modalità esploratore',
-      fog: 'Nebbia',
+      fog: 'Nebbia di guerra',
       grid: 'Griglia',
       background: 'Sfondo',
       scale: 'Dimensioni e scala',
@@ -289,19 +297,19 @@ export default {
       foreground: 'Primo piano',
       walls: 'Muri',
     },
-    repairOnStart: { quiet: 'In silenzio', report: 'E riferisci', off: 'Disattivo' },
-    playerMenu: { gm: 'Solo il Master', players: 'Anche i giocatori' },
+    repairOnStart: { quiet: 'In silenzio', report: 'Con resoconto', off: 'Disattivo' },
+    playerMenu: { gm: 'Solo il GM', players: 'Anche i giocatori' },
   },
   help: {
     menu: 'Apre il menu.',
     groupCreate: 'Crea un gruppo sincronizzato da questa pagina.',
     groupAdd:
       'Aggiunge questa pagina a un gruppo: gli oggetti corrispondenti vengono abbinati, quelli mancanti copiati.',
-    groupRemove: 'Toglie questa pagina dal suo gruppo. Gli oggetti restano, scollegati.',
+    groupRemove: 'Toglie questa pagina dal suo gruppo. Gli oggetti restano, ma scollegati.',
     groupShow: 'Mostra la scheda di un gruppo.',
     groupRename: 'Rinomina un gruppo.',
     groupSource: "Rende questa pagina l'origine del gruppo (il riferimento per le riparazioni).",
-    groupDelete: 'Elimina un gruppo (chiede prima). Gli oggetti restano.',
+    groupDelete: 'Elimina un gruppo (chiede conferma). Gli oggetti restano.',
     players:
       'Mostra chi è su quale pagina, con pulsanti per spostare i giocatori e per nascondere o mostrare i token selezionati pagina per pagina.',
     move: 'Sposta un giocatore su una pagina (party diviso).',
@@ -314,18 +322,19 @@ export default {
     repair: 'Riallinea le copie alla pagina di origine. --dry-run si limita a riferire.',
     pause: "Sospende per un po' il rispecchiamento di un gruppo.",
     resume: 'Riprende il rispecchiamento; mostra cosa è diverso.',
-    undo: "Rimette a posto l'ultima rimozione.",
-    recycle: 'Elenca le rimozioni e ne ripristina una qualsiasi.',
+    undo: "Annulla l'ultima rimozione.",
+    recycle: 'Elenca le rimozioni e permette di ripristinarle.',
     settings: 'Mostra le impostazioni, globali o di un gruppo.',
     set: "Cambia un'impostazione. Le liste accettano +name o -name.",
-    settingsReset: 'Ripristina le impostazioni predefinite (chiede prima).',
-    handouts: 'Ricrea le dispense di aiuto e dei comandi.',
+    settingsReset: 'Ripristina le impostazioni predefinite (chiede conferma).',
+    handouts: 'Ricrea le dispense Aiuto e Pannello comandi.',
     help: 'Mostra questo elenco.',
     ids: 'Agisce su questi oggetti invece che su quelli selezionati.',
-    page: 'Agisce su questa pagina invece che su quella che stai guardando.',
+    page: 'Agisce su questa pagina invece che su quella visualizzata.',
     footer: 'La dispensa {help} spiega tutto; {deck} ha i pulsanti.',
   },
   deck: {
+    title: 'Pannello comandi',
     menuTitle: 'Menu',
     menuDesc: 'Il menu principale, i giocatori e le impostazioni.',
     groupsTitle: 'Gruppi',
@@ -340,17 +349,17 @@ export default {
   handout: {
     versionLabel: 'Versione',
     subtitle: 'Pagine collegate per party divisi',
-    footer: 'Apri {deck} per i pulsanti.',
+    footer: 'I pulsanti sono in {deck}.',
     overview: {
       heading: 'Panoramica',
-      body: 'SyncPage mantiene le pagine allineate. Le pagine di un gruppo sincronizzato condividono token, disegni, muri, porte, finestre, testi e impostazioni di pagina: ciò che cambia su una pagina cambia sulle altre. Con la funzione di Roll20 per dividere il party metti i giocatori su copie diverse, poi nascondi o mostri gli elementi copia per copia, così ogni giocatore vede solo ciò che dovrebbe vedere il suo personaggio.',
-      why: "Roll20 non può nascondere un oggetto solo ad alcuni giocatori su una pagina. L'illuminazione dinamica dà a ogni token la propria visione, ma non «questo PNG è invisibile solo al ladro». Le pagine rispecchiate lo fanno.",
+      body: 'SyncPage mantiene le pagine allineate. Le pagine di un gruppo sincronizzato condividono token, disegni, muri, porte, finestre, testi e impostazioni di pagina: ciò che cambia su una pagina cambia anche sulle altre. Quando il party si divide, Roll20 ti permette di mettere i giocatori su pagine diverse: mettili su copie diverse, poi nascondi o mostra gli elementi copia per copia. Così ogni giocatore vede solo ciò che il suo personaggio dovrebbe vedere.',
+      why: "Su una stessa pagina, Roll20 non può nascondere un oggetto solo ad alcuni giocatori. L'illuminazione dinamica dà a ogni token la propria visione, ma non «questo PNG è invisibile solo al ladro». Con le pagine rispecchiate invece si può.",
     },
     quickStart: {
       heading: 'Guida rapida',
       steps: [
         'Vai alla pagina della mappa e scrivi !syncpage, poi clicca «Crea un gruppo da questa pagina».',
-        "Usa Duplica pagina di Roll20 su quella pagina (dal menu della scheda della pagina). Copia l'arte del marketplace, cosa che l'API non può fare.",
+        "Usa Duplica pagina di Roll20 su quella pagina (dal menu della scheda della pagina). In questo modo viene copiata anche l'arte del marketplace, cosa che l'API non può fare.",
         'Vai alla copia e clicca «Aggiungi questa pagina a un gruppo». SyncPage abbina gli oggetti corrispondenti e copia ciò che manca.',
         'Apri Giocatori per spostare i giocatori sulla copia, poi seleziona dei token e nascondili su una pagina.',
       ],
@@ -363,14 +372,14 @@ export default {
         'Impostazioni di pagina come illuminazione, griglia e dimensioni, a meno che non siano disattivate o tenute per pagina.',
         'Si possono escludere dei livelli per gruppo, e proprietà dei token come la visione possono essere tenute per pagina.',
         'Anche le modifiche che altre Mod fanno tramite TokenMod vengono rispecchiate. Le altre Mod possono chiamare SyncPage.notify; la riparazione sistema il resto.',
-        'Con «Quando un oggetto è eliminato» su Chiedi, SyncPage sussurra una scheda quando qualcosa viene eliminato su una pagina: Elimina ovunque, Tieni le altre o Annulla.',
-        'Gli oggetti di una pagina aggiunta al gruppo che non corrispondono a nulla seguono «Oggetti senza corrispondenza». Con Chiedi, una scheda offre Copia o Tieni qui per ogni oggetto, oppure Copia tutti e Tieni tutti qui.',
+        'Se «Quando un oggetto è eliminato» è su Chiedi, SyncPage ti sussurra una scheda quando qualcosa viene eliminato su una pagina: Elimina ovunque, Tieni le altre o Annulla.',
+        'Quando una pagina entra nel gruppo, i suoi oggetti che non corrispondono a nulla seguono l’impostazione «Oggetti senza corrispondenza». Con Chiedi, una scheda offre Copia o Tieni qui per ogni oggetto, oltre a Copia tutti e Tieni tutti qui.',
       ],
     },
     visibility: {
       heading: 'Nascondere per pagina',
       points: [
-        'Seleziona dei token e usa Nascondi qui, Nascondi sulle altre pagine o la griglia della scheda Giocatori.',
+        'Seleziona dei token e usa Nascondi qui, Nascondi altrove o la griglia della scheda Giocatori.',
         "Viene nascosta solo la copia di quella pagina. Le modifiche dalle altre pagine non annullano mai l'occultamento.",
         'La modalità Livello GM sposta la copia nel livello GM. La modalità Rimuovi la elimina e la ricrea quando viene mostrata, così sulla pagina non resta nulla da trovare per i giocatori.',
       ],
@@ -381,29 +390,29 @@ export default {
         'La scheda Giocatori elenca ogni giocatore e la pagina in cui si trova, con un pulsante per pagina per spostarlo (party diviso).',
         '«Tutti su» riunisce i giocatori su una pagina e ricorda dove si trovavano; «Ripristina disposizione» li riporta indietro.',
         'Seleziona dei token prima di aprire la scheda per vedere una griglia delle loro copie: fai clic su una pagina per nascondere o mostrare lì il token.',
-        'Con «Chi può aprire la scheda giocatori» su Anche i giocatori, un giocatore che digita !syncpage scopre su quale pagina si trova.',
+        'Se «Chi può aprire la scheda giocatori» è su Anche i giocatori, un giocatore che digita !syncpage scopre su quale pagina si trova.',
       ],
     },
     repair: {
       heading: 'Riparazione',
       points: [
-        'La riparazione riallinea le copie alla pagina di origine: proprietà disallineate, copie mancanti, oggetti eliminati o creati mentre SyncPage non osservava.',
-        'Anteprima riparazione mostra cosa cambierebbe senza cambiare nulla. Una riparazione che cambierebbe molti oggetti chiede prima.',
-        "La riparazione viene eseguita in silenzio all'avvio della sandbox (impostazione). Gli ID degli oggetti restano gli stessi, a differenza della 0.1.",
+        'La riparazione riallinea le copie alla pagina di origine: proprietà disallineate, copie mancanti, oggetti eliminati o creati mentre SyncPage non era attivo.',
+        'Anteprima riparazione mostra cosa cambierebbe senza cambiare nulla. Una riparazione che cambierebbe molti oggetti chiede prima conferma.',
+        "All'avvio della sandbox la riparazione viene eseguita in silenzio (configurabile). A differenza della 0.1, gli ID degli oggetti restano gli stessi.",
       ],
     },
     memory: {
       heading: 'Cosa ricorda SyncPage',
       points: [
-        'Un cestino per gruppo: ogni eliminazione propagata e ogni pulizia si può annullare con Annulla.',
-        'Dove si trovava ogni giocatore, così una divisione si può ripristinare.',
+        'Un cestino per gruppo: ogni eliminazione propagata e ogni pulizia si possono annullare con Annulla.',
+        'Dove si trovava ogni giocatore, così la disposizione si può ripristinare.',
         "L'ultimo gruppo usato, l'ultima riparazione e i suoi risultati.",
         'I pulsanti che richiedono dati portano un breve codice; funzionano una volta e scadono dopo 10 minuti.',
       ],
     },
     commands: {
       heading: 'Comandi',
-      intro: 'Solo per il Master. Funziona anche !sync.',
+      intro: 'Solo per il GM. Funziona anche !sync.',
       colCommand: 'Comando',
       colDesc: 'Cosa fa',
     },
@@ -456,6 +465,7 @@ export default {
       colLanguage: 'Lingua',
       colNative: 'Nome nativo',
       colCode: 'Codice',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Riconoscimenti',

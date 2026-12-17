@@ -7,11 +7,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'SyncPage.js'), 'utf8');
+// npm run coverage passes a source-mapped test bundle, so coverage is
+// reported against src/; otherwise the tests load the built Mod.
+const BUNDLE_FILE = process.env.SP_TEST_BUNDLE || path.join(__dirname, '..', 'SyncPage.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 export const LIB_IMG = 'https://files.d20.io/images/1/abc/thumb.png?1';
 export const MARKET_IMG = 'https://s3.amazonaws.com/files.d20.io/marketplace/2/xyz/max.png?2';
@@ -264,7 +267,7 @@ export function createSandbox({ state = {}, globalconfig = {}, globals = {}, set
   setup?.(api);
 
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
   return api;
 }
 

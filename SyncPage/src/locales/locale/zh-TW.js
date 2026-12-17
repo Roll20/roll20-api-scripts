@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage 已準備就緒。',
     group: '同步群組：{name}',
     players: '玩家：{name}',
     settings: 'SyncPage 設定',
@@ -15,8 +14,14 @@ export default {
     leftovers: '沒有對應的物件',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} 已安裝。請從一個頁面建立同步群組，再把該頁面的副本加入群組。',
+  },
+  ready: {
+    body: 'SyncPage {version} 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+  },
   messages: {
-    readyHint: '輸入 !syncpage 開啟選單。',
     migrated:
       '已沿用你的 SyncPage 0.1 設定：{groups} 個群組，保留 {links} 個連結，{hidden} 個隱藏的副本。名稱以「_synced」結尾的頁面現在可以重新命名。',
     trueCopyGone:
@@ -97,7 +102,7 @@ export default {
     links: '已連結的物件',
     hidden: '隱藏的副本',
     recycle: '在資源回收筒中',
-    overrides: '自訂設定',
+    overrides: '群組專屬設定',
     none: '無',
     lastRepair: '上次修復 {when}：{drifted} 個偏移，{recreated} 個重建。',
   },
@@ -105,7 +110,7 @@ export default {
     none: '這個遊戲還沒有玩家。',
     elsewhere: '不在此群組',
     visibility: '選取的物件：點選以在各頁面隱藏或顯示',
-    selectHint: '選取標記後再次開啟此卡片，即可逐頁隱藏或顯示它們。',
+    selectHint: '先選取指示物，再重新開啟此卡片，即可逐頁隱藏或顯示它們。',
     shown: '顯示',
     hidden: '隱藏',
     layoutSaved: '已記住 {count} 位玩家的配置。',
@@ -143,7 +148,7 @@ export default {
     days: '{count} 天前',
   },
   types: {
-    graphic: '標記',
+    graphic: '指示物',
     text: '文字',
     path: '繪圖',
     pathv2: '繪圖',
@@ -166,6 +171,7 @@ export default {
   },
   buttons: {
     menu: '選單',
+    hideReady: '載入時隱藏',
     group: '群組',
     players: '玩家',
     repair: '修復',
@@ -210,7 +216,7 @@ export default {
     hideMode: '副本的隱藏方式',
     pairLeftovers: '沒有對應的物件',
     newObjects: '新物件',
-    localProps: '每頁各自保留（標記）',
+    localProps: '每頁各自保留（指示物）',
     localPageSettings: '每頁各自保留（頁面設定）',
     excludeLayers: '不同步的圖層',
     syncPageSettings: '鏡像同步頁面設定',
@@ -218,6 +224,7 @@ export default {
     playerMenu: '誰可以開啟玩家卡片',
     recycleSize: '資源回收筒大小',
     language: '語言',
+    showReadyMessage: '載入時顯示就緒訊息',
     groupHint: '這裡的設定只套用於此群組。「使用全域設定」會改回主要設定。',
     override: '此群組',
     global: '全域',
@@ -229,7 +236,7 @@ export default {
       'GM 圖層：副本會移到 GM 圖層。移除：副本會被刪除，顯示時再重新建立，玩家什麼都找不到。',
     pairLeftovers: '當頁面加入群組或進行修復時：詢問、複製到其他頁面，或留在原本的頁面上。',
     newObjects: '鏡像：在任一頁面建立的物件都會被複製。僅來源：只有在來源頁面建立的物件會被複製。',
-    localProps: '每個頁面各自保留的標記屬性，例如給單一玩家的視野。',
+    localProps: '每個頁面各自保留的指示物屬性，例如給單一玩家的視野。',
     localPageSettings: '每個頁面各自保留的頁面設定，例如給一組玩家的黑暗程度。',
     excludeLayers: '這些圖層上的物件只會留在自己的頁面上。',
     syncPageSettings: '在群組的頁面之間複製頁面設定（照明、格線、尺寸…）。',
@@ -237,6 +244,7 @@ export default {
     playerMenu: '僅限 GM，或玩家也可以查詢自己在哪個頁面。',
     recycleSize: '每個群組為「復原」保留多少筆移除紀錄。',
     language: '選單、訊息和講義使用的語言。',
+    showReadyMessage: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
   },
   options: {
     deleteMode: { all: '所有頁面', source: '僅來源頁面', unlink: '取消連結', ask: '詢問' },
@@ -266,12 +274,12 @@ export default {
     },
     excludeLayers: {
       map: '地圖',
-      objects: '標記',
+      objects: '指示物',
       gmlayer: 'GM',
       foreground: '前景',
       walls: '牆',
     },
-    repairOnStart: { quiet: '安靜', report: '並回報', off: '關閉' },
+    repairOnStart: { quiet: '安靜修復', report: '修復並回報', off: '關閉' },
     playerMenu: { gm: '僅限 GM', players: '玩家也可' },
   },
   help: {
@@ -283,7 +291,7 @@ export default {
     groupRename: '重新命名群組。',
     groupSource: '將此頁面設為群組的來源（修復時的依據）。',
     groupDelete: '刪除群組（會先詢問）。物件會保留。',
-    players: '顯示誰在哪個頁面，並提供按鈕來移動玩家，以及逐頁隱藏或顯示選取的標記。',
+    players: '顯示誰在哪個頁面，並提供按鈕來移動玩家，以及逐頁隱藏或顯示選取的指示物。',
     move: '將一位玩家移到某個頁面（分隊）。',
     moveAll: '將群組中的所有玩家移到同一個頁面，並記住他們原本的位置。',
     layout: '記住或還原每位玩家所在的頁面。',
@@ -306,6 +314,7 @@ export default {
     footer: '{help} 講義說明所有內容；{deck} 提供按鈕。',
   },
   deck: {
+    title: '指令面板',
     menuTitle: '選單',
     menuDesc: '主選單、玩家和設定。',
     groupsTitle: '群組',
@@ -318,12 +327,12 @@ export default {
   },
   handout: {
     versionLabel: '版本',
-    subtitle: '為分隊而連結的頁面',
+    subtitle: '分隊專用的連結頁面',
     footer: '開啟 {deck} 使用按鈕。',
     overview: {
       heading: '概覽',
-      body: 'SyncPage 讓多個頁面保持一致。同步群組中的頁面共用標記、繪圖、牆、門、窗、文字和頁面設定：一個頁面上的任何變更，都會同樣出現在其他頁面上。搭配 Roll20 的分隊功能，你可以把玩家放在不同的副本上，再逐一副本隱藏或顯示東西，讓每位玩家只看到自己角色該看到的內容。',
-      why: 'Roll20 無法在同一個頁面上只對部分玩家隱藏物件。動態光照讓每個標記有自己的視野，但做不到「這個 NPC 只對盜賊隱形」。鏡像頁面可以做到。',
+      body: 'SyncPage 讓多個頁面保持一致。同步群組中的頁面共用指示物、繪圖、牆、門、窗、文字和頁面設定：一個頁面上的任何變更，都會同樣出現在其他頁面上。搭配 Roll20 的分隊功能，你可以把玩家放在不同的副本上，再逐一副本隱藏或顯示東西，讓每位玩家只看到自己角色該看到的內容。',
+      why: 'Roll20 無法在同一個頁面上只對部分玩家隱藏物件。動態光照讓每個指示物有自己的視野，但做不到「這個 NPC 只對盜賊隱形」。鏡像頁面可以做到。',
     },
     quickStart: {
       heading: '快速入門',
@@ -331,25 +340,25 @@ export default {
         '前往你的地圖頁面並輸入 !syncpage，然後點選「從此頁面建立群組」。',
         '對該頁面使用 Roll20 的「複製頁面」（在頁面卡片的選單中）。它會複製市集美術素材，這是 API 做不到的。',
         '前往副本並點選「將此頁面加入群組」。SyncPage 會配對相符的物件，並複製缺少的內容。',
-        '開啟「玩家」將玩家移到副本，然後選取標記，在其中一個頁面上隱藏它們。',
+        '開啟「玩家」卡片將玩家移到副本，然後選取指示物，在其中一個頁面上隱藏它們。',
       ],
     },
     mirroring: {
       heading: '鏡像同步的內容',
       points: [
-        '標記（包括 Jumpgate 光源）、文字、舊版和 Jumpgate 繪圖、各種牆、門和窗。',
+        '指示物（包括 Jumpgate 光源）、文字、Legacy 和 Jumpgate 繪圖、各種牆、門和窗。',
         '新物件、變更和刪除，雙向同步。刪除會依照「刪除物件時」設定處理。',
         '照明、格線和尺寸等頁面設定，除非已關閉或設為每頁各自保留。',
-        '可以依群組排除圖層，也可以讓視野等標記屬性每頁各自保留。',
+        '可以依群組排除圖層，也可以讓視野等指示物屬性每頁各自保留。',
         '其他 Mod 透過 TokenMod 所做的變更也會鏡像同步。其他 Mod 可以呼叫 SyncPage.notify；其餘的由修復處理。',
-        '當「刪除物件時」設為詢問時，在某一頁刪除東西，SyncPage 會密語一張卡片：全部刪除、保留其他或復原。',
-        '加入群組的頁面上沒有任何對應的物件，會依照「沒有對應的物件」處理。設為詢問時，卡片會為每個物件提供複製或保留在此，或一次全部複製或全部保留在此。',
+        '當「刪除物件時」設為「詢問」，在某一頁刪除東西時，SyncPage 會密語一張卡片給你，可選「全部刪除」、「保留其他」或「復原」。',
+        '加入群組的頁面上若有物件找不到對應，會依照「沒有對應的物件」設定處理。設為「詢問」時，卡片會讓你逐一選擇「複製」或「保留在此」，或一次「全部複製」或「全部保留在此」。',
       ],
     },
     visibility: {
       heading: '逐頁隱藏',
       points: [
-        '選取標記並使用「在此隱藏」、「在其他頁面隱藏」，或玩家卡片上的表格。',
+        '選取指示物並使用「在此隱藏」、「在其他頁面隱藏」，或玩家卡片上的表格。',
         '只有該頁面的副本會被隱藏。來自其他頁面的變更永遠不會取消隱藏。',
         'GM 圖層模式會把副本移到 GM 圖層。移除模式會刪除副本，顯示時再重新建立，所以頁面上不會留下任何東西讓玩家找到。',
       ],
@@ -359,8 +368,8 @@ export default {
       points: [
         '玩家卡片列出每位玩家和他們所在的頁面，每個頁面都有一個按鈕可移動他們（分隊）。',
         '「全員到…」會把玩家集合到同一個頁面，並記住他們原本的位置；「還原配置」可以把他們移回去。',
-        '開啟卡片前先選取標記，就會看到它們副本的表格：點擊某一頁即可在該頁隱藏或顯示標記。',
-        '當「誰可以開啟玩家卡片」設為玩家也可時，輸入 !syncpage 的玩家會得知自己在哪一頁。',
+        '開啟卡片前先選取指示物，就會看到它們副本的表格：點選某一頁即可在該頁隱藏或顯示指示物。',
+        '當「誰可以開啟玩家卡片」設為「玩家也可」時，輸入 !syncpage 的玩家會得知自己在哪一頁。',
       ],
     },
     repair: {
@@ -368,7 +377,7 @@ export default {
       points: [
         '修復會讓副本重新與來源頁面一致：偏移的屬性、遺失的副本，以及在 SyncPage 沒有監看時被刪除或建立的物件。',
         '「預覽修復」會顯示將變更的內容，但不會實際變更。會變更大量物件的修復會先詢問。',
-        '沙盒啟動時會安靜地執行修復（可設定）。與 0.1 不同，物件 ID 會維持不變。',
+        '沙盒啟動時會自動安靜修復（可在設定中變更）。與 0.1 不同，物件 ID 會維持不變。',
       ],
     },
     memory: {
@@ -423,7 +432,7 @@ export default {
     troubleshooting: {
       heading: '疑難排解',
       points: [
-        '標記複製後圖片不對：API 無法複製市集美術素材。請用「複製頁面」建立副本，再加入群組。',
+        '指示物複製後圖片不對：API 無法複製市集美術素材。請用「複製頁面」建立副本，再加入群組。',
         '其他 Mod 變更內容後副本不一致：執行修復，或請該 Mod 的作者呼叫 SyncPage.notify。',
         '想刻意重新排列某個副本嗎？先暫停群組，進行變更，然後按「繼續」並選擇不修復。',
       ],
@@ -432,8 +441,9 @@ export default {
       heading: '語言',
       body: '在設定卡片上設定語言。選單、訊息和這些講義都會跟著變更。',
       colLanguage: '語言',
-      colNative: '原文名稱',
+      colNative: '本地名稱',
       colCode: '代碼',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '致謝',

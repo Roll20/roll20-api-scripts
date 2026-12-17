@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage is gereed.',
     group: 'Sinchroniseergroep: {name}',
     players: 'Spelers: {name}',
     settings: 'SyncPage-instellings',
@@ -8,15 +7,21 @@ export default {
     status: 'SyncPage-status',
     recycle: 'Herwinningsblik: {name}',
     dryRun: 'Voorskou van herstel: {name}',
-    repaired: 'Herstel: {name}',
+    repaired: 'Herstel voltooi: {name}',
     repairedOnStart: 'SyncPage het u groepe herstel',
     help: 'SyncPage-opdragte',
     deleted: 'Op een bladsy geskrap',
     leftovers: 'Objekte sonder eweknie',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} is geïnstalleer. Maak ’n sinchroniseergroep van ’n bladsy en voeg dan kopieë van daardie bladsy daarby.',
+  },
+  ready: {
+    body: 'SyncPage {version} is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+  },
   messages: {
-    readyHint: 'Tik !syncpage om die kieslys oop te maak.',
     migrated:
       'U SyncPage 0.1-opstelling is oorgedra: {groups} groep(e), {links} skakel(s) behou, {hidden} versteekte kopie(ë). Bladsye waarvan die naam op “_synced” eindig, kan nou hernoem word.',
     trueCopyGone:
@@ -31,7 +36,7 @@ export default {
     hidden: '{count} kopie(ë) versteek. {skipped} objek(te) is nie gekoppel nie.',
     shown: '{count} kopie(ë) gewys. {skipped} objek(te) is nie gekoppel nie.',
     hideFallback:
-      '{count} kopie(ë) gebruik ’n prent wat die API nie kan herskep nie. Hulle is daarom na die SL-laag geskuif in plaas daarvan om verwyder te word.',
+      '{count} kopie(ë) gebruik ’n prent wat die API nie kan herskep nie. Hulle is daarom na die GM-laag geskuif in plaas daarvan om verwyder te word.',
     deletedAsk: '{name} is op {page} geskrap. Die kopieë op die ander bladsye is nog daar.',
     deletedEverywhere: '{count} ander kopie(ë) geskrap. “Ontdoen” sit hulle terug.',
     keptOthers: 'Die ander kopieë bly.',
@@ -46,7 +51,7 @@ export default {
     imageNotCopied:
       '{name} op {page} gebruik ’n prent wat die API nie kan kopieer nie (Marketplace-kuns). Gebruik Roll20 se “Dupliseer bladsy” om kopieë daarmee te maak en voeg dan die kopie by die groep.',
     moved: '{player} is na {page} geskuif.',
-    movedAll: '{count} speler(s) na {page} geskuif. “Herstel uitleg” sit hulle terug.',
+    movedAll: '{count} speler(s) na {page} geskuif. “Sit uitleg terug” skuif hulle terug.',
     layoutSaved: 'Onthou waar {count} speler(s) is.',
     layoutRestored: '{count} speler(s) teruggeskuif.',
     layoutReset: 'Die onthoude uitleg is uitgevee.',
@@ -56,14 +61,14 @@ export default {
     resumed: 'Weerspieëling vir “{name}” is weer aan. {count} verskil(le) gevind.',
     settingsReset: 'Instellings is na hul verstekwaardes teruggestel.',
     resetMoved: 'Gebruik {command} om die verstekinstellings terug te stel.',
-    handouts: 'Die uitdeelstukke Help en Command Deck is herbou.',
+    handouts: 'Die uitdeelstukke Hulp en Opdragpaneel is herbou.',
     pruned: 'Opgeruim: {links} leë skakel(s), {pages} ontbrekende bladsy(e).',
     startRepair:
       '{name}: {drifted} afgewyk, {recreated} herskep, {removed} verwyder, {mirrored} nuwe objek(te) gekopieer.',
   },
   errors: {
     hint: 'Tik {command} help vir die opdragte.',
-    gmOnly: 'Net die spelleier kan SyncPage gebruik.',
+    gmOnly: 'Net die GM kan SyncPage gebruik.',
     unknownCommand: 'Onbekende opdrag: {command}.',
     unknownSetting: 'Onbekende instelling: {key}.',
     badValue: '“{value}” is nie ’n geldige waarde vir {key} nie.',
@@ -140,9 +145,9 @@ export default {
     doneNote: 'Klaar. Verwyderde objekte is in die herwinningsblik.',
   },
   age: {
-    now: 'netnou',
+    now: 'sopas',
     minutes: '{count} min gelede',
-    hours: '{count} h gelede',
+    hours: '{count} uur gelede',
     days: '{count} dae gelede',
   },
   types: {
@@ -169,6 +174,7 @@ export default {
   },
   buttons: {
     menu: 'Kieslys',
+    hideReady: 'Versteek by laai',
     group: 'Groep',
     players: 'Spelers',
     repair: 'Herstel',
@@ -194,7 +200,7 @@ export default {
     deleteGroup: 'Skrap groep',
     everyoneTo: 'Almal na {page}',
     saveLayout: 'Stoor uitleg',
-    restoreLayout: 'Herstel uitleg',
+    restoreLayout: 'Sit uitleg terug',
     useGlobal: 'Gebruik globaal',
     reset: 'Stel terug',
     restore: 'Sit terug',
@@ -221,6 +227,7 @@ export default {
     playerMenu: 'Wie die spelerskaart mag oopmaak',
     recycleSize: 'Grootte van herwinningsblik',
     language: 'Taal',
+    showReadyMessage: 'Wys die gereed-boodskap by laai',
     groupHint:
       'Hierdie instellings geld net vir hierdie groep. “Gebruik globaal” gaan terug na die hoofinstelling.',
     override: 'hierdie groep',
@@ -230,35 +237,37 @@ export default {
     deleteMode:
       'Oral: skrap op enige bladsy skrap elke kopie. Net bronbladsy: net skrappings op die bronbladsy word versprei. Ontkoppel: nooit versprei nie. Vra: ’n keuse word gefluister.',
     hideMode:
-      'SL-laag: die kopie skuif na die SL-laag. Verwyder: die kopie word geskrap en weer gemaak wanneer dit gewys word, sodat spelers niks kan vind nie.',
+      'GM-laag: die kopie skuif na die GM-laag. Verwyder: die kopie word geskrap en weer gemaak wanneer dit gewys word, sodat spelers niks kan vind nie.',
     pairLeftovers:
-      'Wanneer ’n bladsy by ’n groep aansluit of herstel word: vra, kopieer hulle na die ander bladsye, of los hulle op hul bladsy.',
+      'Wanneer ’n bladsy by ’n groep aansluit of herstel word: vra, kopieer hulle na die ander bladsye, of laat hulle op hul bladsy staan.',
     newObjects:
       'Weerspieël: objekte wat op enige bladsy gemaak word, word gekopieer. Net bron: net objekte wat op die bronbladsy gemaak word, word gekopieer.',
-    localProps: 'Token-eienskappe wat elke bladsy vir homself hou, soos visie vir een speler.',
+    localProps: 'Token-eienskappe wat elke bladsy vir homself hou, soos sig vir een speler.',
     localPageSettings:
       'Bladsy-instellings wat elke bladsy vir homself hou, soos donkerte vir een groep spelers.',
     excludeLayers: 'Objekte op hierdie lae bly op hul eie bladsy.',
     syncPageSettings:
       'Kopieer bladsy-instellings (beligting, rooster, grootte…) tussen die groep se bladsye.',
-    repairOnStart: 'Wanneer die sandbox begin: herstel stil, herstel en rapporteer, of doen niks.',
-    playerMenu: 'Net SL, of spelers mag vra op watter bladsy hulle is.',
+    repairOnStart: 'Wanneer die sandput begin: herstel stil, herstel en rapporteer, of doen niks.',
+    playerMenu: 'Net GM, of spelers mag vra op watter bladsy hulle is.',
     recycleSize: 'Hoeveel verwyderings elke groep vir “Ontdoen” hou.',
     language: 'Taal van kieslyste, boodskappe en uitdeelstukke.',
+    showReadyMessage:
+      "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
   },
   options: {
     deleteMode: { all: 'Oral', source: 'Net bronbladsy', unlink: 'Ontkoppel', ask: 'Vra' },
-    hideMode: { gmlayer: 'SL-laag', remove: 'Verwyder' },
-    pairLeftovers: { ask: 'Vra', copy: 'Kopieer', leave: 'Los' },
+    hideMode: { gmlayer: 'GM-laag', remove: 'Verwyder' },
+    pairLeftovers: { ask: 'Vra', copy: 'Kopieer', leave: 'Laat staan' },
     newObjects: { mirror: 'Weerspieël', sourceOnly: 'Net bron' },
     localProps: {
-      gmnotes: 'SL-notas',
+      gmnotes: 'GM-notas',
       name: 'Naam',
-      bars: 'Stawe',
+      bars: 'Balke',
       markers: 'Merkers',
-      tint: 'Tint',
+      tint: 'Kleurtint',
       aura: 'Auras',
-      vision: 'Visie',
+      vision: 'Sig',
       light: 'Lig',
       controlledby: 'Beheer deur',
     },
@@ -275,12 +284,12 @@ export default {
     excludeLayers: {
       map: 'Kaart',
       objects: 'Tokens',
-      gmlayer: 'SL',
+      gmlayer: 'GM',
       foreground: 'Voorgrond',
       walls: 'Mure',
     },
     repairOnStart: { quiet: 'Stil', report: 'En rapporteer', off: 'Af' },
-    playerMenu: { gm: 'Net SL', players: 'Spelers ook' },
+    playerMenu: { gm: 'Net GM', players: 'Spelers ook' },
   },
   help: {
     menu: 'Maak die kieslys oop.',
@@ -294,9 +303,9 @@ export default {
     groupDelete: 'Skrap ’n groep (vra eers). Objekte bly.',
     players:
       'Wys wie op watter bladsy is, met knoppies om hulle te skuif en om die gekose tokens per bladsy te versteek of te wys.',
-    move: 'Skuif een speler na ’n bladsy (verdeel die groep).',
+    move: 'Skuif een speler na ’n bladsy (verdeel die geselskap).',
     moveAll: 'Skuif elke speler in die groep na een bladsy en onthou waar hulle was.',
-    layout: 'Onthou of herstel op watter bladsy elke speler is.',
+    layout: 'Onthou op watter bladsy elke speler is, of skuif hulle daarheen terug.',
     hide: 'Versteek die gekose objekte se kopieë: hier, op die ander bladsye, oral, of op genoemde bladsye.',
     show: 'Wys versteekte kopieë weer.',
     status: 'Wys die gekose objekte se skakels en waar hulle versteek is.',
@@ -309,13 +318,14 @@ export default {
     settings: 'Wys die instellings, globaal of vir een groep.',
     set: 'Verander ’n instelling. Lyste neem +name of -name.',
     settingsReset: 'Stel die verstekinstellings terug (vra eers).',
-    handouts: 'Herbou die uitdeelstukke Help en Command Deck.',
+    handouts: 'Herbou die uitdeelstukke Hulp en Opdragpaneel.',
     help: 'Wys hierdie lys.',
     ids: 'Werk op hierdie objekte in plaas van die gekose objekte.',
     page: 'Werk op hierdie bladsy in plaas van die een wat u bekyk.',
     footer: 'Die uitdeelstuk {help} verduidelik alles; {deck} het knoppies.',
   },
   deck: {
+    title: 'Opdragpaneel',
     menuTitle: 'Kieslys',
     menuDesc: 'Die hoofkieslys, spelers en instellings.',
     groupsTitle: 'Groepe',
@@ -328,12 +338,12 @@ export default {
   },
   handout: {
     versionLabel: 'Weergawe',
-    subtitle: 'Gekoppelde bladsye vir verdeelde groepe',
+    subtitle: 'Gekoppelde bladsye vir ’n verdeelde geselskap',
     footer: 'Maak {deck} oop vir knoppies.',
     overview: {
       heading: 'Oorsig',
-      body: 'SyncPage hou bladsye in pas. Bladsye in ’n sinchroniseergroep deel hul tokens, tekeninge, mure, deure, vensters, teks en bladsy-instellings: wat ook al op een bladsy verander, verander op die ander. Met Roll20 se groepverdeling (split party) plaas u spelers op verskillende kopieë en versteek of wys dan dinge per kopie, sodat elke speler net sien wat sy karakter behoort te sien.',
-      why: 'Roll20 kan nie ’n objek op een bladsy vir net sommige spelers versteek nie. Dinamiese beligting gee elke token sy eie visie, maar nie “hierdie NPC is net vir die skelm onsigbaar” nie. Weerspieëlde bladsye doen dit.',
+      body: 'SyncPage hou bladsye in pas. Bladsye in ’n sinchroniseergroep deel hul tokens, tekeninge, mure, deure, vensters, teks en bladsy-instellings: wat ook al op een bladsy verander, verander op die ander. Met Roll20 se funksie om die geselskap te verdeel plaas u spelers op verskillende kopieë en versteek of wys dan dinge per kopie, sodat elke speler net sien wat sy karakter behoort te sien.',
+      why: 'Roll20 kan nie ’n objek op een bladsy vir net sommige spelers versteek nie. Dinamiese beligting gee elke token sy eie sig, maar nie “hierdie NPC is net vir die skelm onsigbaar” nie. Weerspieëlde bladsye doen dit.',
     },
     quickStart: {
       heading: 'Vinnige begin',
@@ -341,7 +351,7 @@ export default {
         'Gaan na u kaartbladsy en tik !syncpage, klik dan op “Maak ’n groep van hierdie bladsy”.',
         'Gebruik Roll20 se “Dupliseer bladsy” op daardie bladsy (die bladsykaart se kieslys). Dit kopieer Marketplace-kuns, wat die API nie kan nie.',
         'Gaan na die kopie en klik op “Voeg hierdie bladsy by ’n groep”. SyncPage paar die objekte wat ooreenstem en kopieer enigiets wat ontbreek.',
-        'Maak Spelers oop om spelers na die kopie te skuif, kies dan tokens en versteek hulle op een bladsy.',
+        'Maak die spelerskaart oop om spelers na die kopie te skuif, kies dan tokens en versteek hulle op een bladsy.',
       ],
     },
     mirroring: {
@@ -350,49 +360,49 @@ export default {
         'Tokens (insluitend Jumpgate-ligte), teks, Legacy- en Jumpgate-tekeninge, mure van elke soort, deure en vensters.',
         'Nuwe objekte, veranderinge en skrappings, in albei rigtings. Skrappings volg die instelling “Wanneer ’n objek geskrap word”.',
         'Bladsy-instellings soos beligting, rooster en grootte, tensy afgeskakel of per bladsy gehou.',
-        'Lae kan per groep uitgesluit word, en token-eienskappe soos visie kan per bladsy gehou word.',
+        'Lae kan per groep uitgesluit word, en token-eienskappe soos sig kan per bladsy gehou word.',
         'Veranderinge wat ander Mods deur TokenMod maak, word ook weerspieël. Ander Mods kan SyncPage.notify roep; herstel vang die res.',
-        'Met "Wanneer ’n objek geskrap word" op Vra gestel, fluister SyncPage ’n kaart wanneer iets op een bladsy geskrap word: Skrap oral, Hou die ander of Ontdoen.',
-        'Objekte op ’n bladsy wat by die groep aansluit en met niks ooreenstem nie, volg "Objekte sonder eweknie". Met Vra bied ’n kaart Kopieer of Hou hier vir elke objek, of Kopieer alles en Hou alles hier.',
+        'As “Wanneer ’n objek geskrap word” op “Vra” gestel is, fluister SyncPage ’n kaart wanneer iets op een bladsy geskrap word, met die keuses Skrap oral, Hou die ander of Ontdoen.',
+        'Objekte op ’n bladsy wat by die groep aansluit en met niks ooreenstem nie, volg die instelling “Objekte sonder eweknie”. As dit op “Vra” gestel is, kies u op ’n kaart Kopieer of Hou hier vir elke objek, of Kopieer alles en Hou alles hier.',
       ],
     },
     visibility: {
       heading: 'Versteek per bladsy',
       points: [
-        'Kies tokens en gebruik Versteek hier, Versteek elders, of die rooster op die Spelers-kaart.',
+        'Kies tokens en gebruik Versteek hier, Versteek elders, of die rooster op die spelerskaart.',
         'Net daardie bladsy se kopie word versteek. Veranderinge van ander bladsye maak die versteek nooit ongedaan nie.',
-        'Die SL-laag-modus skuif die kopie na die SL-laag. Die Verwyder-modus skrap dit en maak dit weer wanneer dit gewys word, sodat niks op die bladsy oorbly vir spelers om te vind nie.',
+        'Die GM-laagmodus skuif die kopie na die GM-laag. Die Verwydermodus skrap dit en maak dit weer wanneer dit gewys word, sodat niks op die bladsy oorbly vir spelers om te vind nie.',
       ],
     },
     players: {
       heading: 'Spelers',
       points: [
-        'Die Spelers-kaart lys elke speler en die bladsy waarop hulle is, met ’n knoppie per bladsy om hulle te skuif (verdeel die groep).',
-        '“Almal na” bring die spelers op een bladsy bymekaar en onthou waar hulle was; “Herstel uitleg” sit hulle terug.',
-        'Kies tokens voordat jy die kaart oopmaak om ’n rooster van hul kopieë te kry: klik op ’n bladsy om die token daar te versteek of te wys.',
-        'Met "Wie die spelerskaart mag oopmaak" op Spelers ook gestel, hoor ’n speler wat !syncpage tik op watter bladsy hulle is.',
+        'Die spelerskaart lys elke speler en die bladsy waarop hulle is, met ’n knoppie per bladsy om hulle te skuif (verdeel die geselskap).',
+        '“Almal na” bring die spelers op een bladsy bymekaar en onthou waar hulle was; “Sit uitleg terug” skuif hulle terug.',
+        'Kies tokens voordat u die kaart oopmaak om ’n rooster van hul kopieë te kry: klik op ’n bladsy om die token daar te versteek of te wys.',
+        'As “Wie die spelerskaart mag oopmaak” op “Spelers ook” gestel is, hoor ’n speler wat !syncpage tik op watter bladsy hy of sy is.',
       ],
     },
     repair: {
       heading: 'Herstel',
       points: [
         'Herstel bring die kopieë weer in pas met die bronbladsy: eienskappe wat afgewyk het, ontbrekende kopieë, objekte wat geskrap of gemaak is terwyl SyncPage nie gekyk het nie.',
-        'Voorskou herstel wys wat sou verander sonder om iets te verander. ’n Herstel wat baie objekte sou verander, vra eers.',
-        'Herstel loop stil wanneer die sandbox begin (instelling). Objek-ID’s bly dieselfde, anders as by 0.1.',
+        '“Voorskou herstel” wys wat sou verander sonder om iets te verander. ’n Herstel wat baie objekte sou verander, vra eers.',
+        'Herstel loop stil wanneer die sandput begin (verstel dit in die instellings). Objek-ID’s bly dieselfde, anders as by 0.1.',
       ],
     },
     memory: {
       heading: 'Wat SyncPage onthou',
       points: [
         '’n Herwinningsblik per groep: elke skrapping wat versprei en elke opruiming kan met Ontdoen teruggesit word.',
-        'Waar elke speler was, sodat ’n verdeling herstel kan word.',
+        'Waar elke speler was, sodat ’n verdeling teruggesit kan word.',
         'Die laaste groep wat u gebruik het, die laaste herstel en die resultate daarvan.',
         'Knoppies wat data nodig het, dra ’n kort kode; hulle werk een keer en verval na 10 minute.',
       ],
     },
     commands: {
       heading: 'Opdragte',
-      intro: 'Net vir die SL. !sync werk ook.',
+      intro: 'Net vir die GM. !sync werk ook.',
       colCommand: 'Opdrag',
       colDesc: 'Wat dit doen',
     },
@@ -427,7 +437,7 @@ export default {
       points: [
         '’n Bladsy waarvan die naam op “_synced” eindig, sluit by ’n groep aan saam met die bladsy met dieselfde naam daarsonder, wat die bron word. U kan die bladsye daarna hernoem.',
         'Ou skakels word behou; alles anders word volgens posisie en prent gepaar.',
-        'Show/Hide-merkers in SL-notas word versteekte kopieë, en die merkerteks word uit die SL-notas verwyder.',
+        'Show/Hide-merkers in GM-notas word versteekte kopieë, en die merkerteks word uit die GM-notas verwyder.',
         '’n Pasgemaakte opdrag uit die ou konfigurasie werk steeds. “True Copy” bestaan nie meer nie: gebruik “Dupliseer bladsy”.',
       ],
     },
@@ -443,8 +453,9 @@ export default {
       heading: 'Tale',
       body: 'Stel die taal op die instellingskaart. Kieslyste, boodskappe en hierdie uitdeelstukke volg dit.',
       colLanguage: 'Taal',
-      colNative: 'Eie naam',
+      colNative: 'Naam in die taal self',
       colCode: 'Kode',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',

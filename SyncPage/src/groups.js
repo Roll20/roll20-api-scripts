@@ -388,33 +388,11 @@ export function findAny(id, type) {
 export function prune() {
   const removed = { links: 0, pages: 0 };
   for (const group of Object.values(getState().groups)) {
-    for (const pageId of [...group.pages]) {
-      if (!getObj('page', pageId)) {
-        removed.pages += 1;
-        if (!removePage(group, pageId)) {
-          break;
-        }
-      }
-    }
+    removed.pages += prunePages(group);
     if (!getState().groups[group.id]) {
       continue;
     }
-    for (const [linkId, link] of Object.entries(group.links)) {
-      for (const [pageId, objId] of Object.entries(link.objects)) {
-        if (!getObj(link.type, objId)) {
-          // A copy hidden by removal has no object on purpose.
-          if (group.hidden[linkId]?.[pageId]?.snapshot) {
-            continue;
-          }
-          delete link.objects[pageId];
-          index.delete(objId);
-        }
-      }
-      if (Object.keys(link.objects).length === 0 && !group.hidden[linkId]) {
-        delete group.links[linkId];
-        removed.links += 1;
-      }
-    }
+    removed.links += pruneLinks(group);
     group.pageOnly = group.pageOnly.filter((id) => findAny(id));
     for (const playerId of Object.keys(group.layout)) {
       if (!getObj('player', playerId)) {
@@ -424,4 +402,51 @@ export function prune() {
   }
   rebuildIndex();
   return removed;
+}
+
+/**
+ * Takes pages that no longer exist out of a group. Stops once the group is
+ * gone.
+ *
+ * @param {object} group Group.
+ * @returns {number} Pages removed.
+ */
+function prunePages(group) {
+  let count = 0;
+  // removePage changes group.pages, so walk a copy.
+  for (const pageId of group.pages.slice()) {
+    if (getObj('page', pageId)) {
+      continue;
+    }
+    count += 1;
+    if (!removePage(group, pageId)) {
+      break;
+    }
+  }
+  return count;
+}
+
+/**
+ * Drops a group's link entries for objects that no longer exist, and links
+ * left with nothing.
+ *
+ * @param {object} group Group.
+ * @returns {number} Links removed.
+ */
+function pruneLinks(group) {
+  let count = 0;
+  for (const [linkId, link] of Object.entries(group.links)) {
+    for (const [pageId, objId] of Object.entries(link.objects)) {
+      // A copy hidden by removal has no object on purpose.
+      if (!getObj(link.type, objId) && !group.hidden[linkId]?.[pageId]?.snapshot) {
+        delete link.objects[pageId];
+        index.delete(objId);
+      }
+    }
+    if (Object.keys(link.objects).length === 0 && !group.hidden[linkId]) {
+      delete group.links[linkId];
+      count += 1;
+    }
+  }
+  return count;
 }

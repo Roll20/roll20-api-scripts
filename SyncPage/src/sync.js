@@ -29,7 +29,7 @@ import { t } from './i18n.js';
 import { addToRecycle } from './recycle.js';
 import { createRequest } from './requests.js';
 import { getLang, getSetting } from './state.js';
-import { escapeHtml, keyInList, sameValue } from './utils.js';
+import { escapeForChat, keyInList, sameValue } from './utils.js';
 import { absorbIntoHidden, hiddenOn } from './visibility.js';
 
 /** @type {Map<string, {type: string, id: string}>} */
@@ -124,7 +124,7 @@ function reportImage(obj) {
   whisper(
     null,
     t('titles.warning', lang),
-    `<div>${escapeHtml(t('messages.imageNotCopied', lang, { name: obj.get('name') || obj.id, page: pageName(obj.get('_pageid')) }))}</div>`
+    `<div>${escapeForChat(t('messages.imageNotCopied', lang, { name: obj.get('name') || obj.id, page: pageName(obj.get('_pageid')) }))}</div>`
   );
 }
 
@@ -293,6 +293,72 @@ export function removeCopies(group, linkId, keepId, reason, items = []) {
 }
 
 /**
+ * Lets an unlinked object join its group when it is moved off an excluded
+ * layer onto a synced one.
+ *
+ * @param {object} group Group.
+ * @param {object} obj Changed object.
+ * @param {string[]} keys Changed keys.
+ * @param {object} prev Previous attributes.
+ * @returns {void}
+ */
+function joinFromExcludedLayer(group, obj, keys, prev) {
+  if (
+    keys.includes('layer') &&
+    prev &&
+    layerExcluded(group, prev.layer) &&
+    !layerExcluded(group, obj.get('layer')) &&
+    !group.pageOnly.includes(obj.id)
+  ) {
+    mirrorNew(group, obj);
+  }
+}
+
+/**
+ * The GM moved a hidden copy by hand: off the GM layer means show it on that
+ * page.
+ *
+ * @param {object} group Group.
+ * @param {string} linkId Link ID.
+ * @param {string} pageId Page of the moved copy.
+ * @param {string} layer Its new layer.
+ * @returns {void}
+ */
+function showIfMovedOffHiddenLayer(group, linkId, pageId, layer) {
+  if (layer === HIDDEN_LAYER) {
+    return;
+  }
+  delete group.hidden[linkId][pageId];
+  if (Object.keys(group.hidden[linkId]).length === 0) {
+    delete group.hidden[linkId];
+  }
+}
+
+/**
+ * Writes changed properties to every other page's copy, or into the
+ * snapshot of a copy hidden by removal.
+ *
+ * @param {object} group Group.
+ * @param {string} linkId Link ID.
+ * @param {object} link Link.
+ * @param {string} pageId Page the change came from.
+ * @param {string} type Object type.
+ * @param {object} props Properties to write.
+ * @returns {void}
+ */
+function mirrorProps(group, linkId, link, pageId, type, props) {
+  const pages = new Set([...Object.keys(link.objects), ...Object.keys(group.hidden[linkId] || {})]);
+  pages.delete(pageId);
+  for (const p of pages) {
+    const rest = absorbIntoHidden(group, linkId, p, props);
+    const copy = link.objects[p] ? getObj(type, link.objects[p]) : null;
+    if (copy && Object.keys(rest).length) {
+      applyProps(copy, rest);
+    }
+  }
+}
+
+/**
  * Handles change:<type>: mirrors the changed properties to the linked copies.
  *
  * @param {object} obj Changed object.
@@ -314,53 +380,27 @@ export function handleChange(obj, prev) {
     return;
   }
   const found = linkOf(obj.id);
-  const layer = obj.get('layer');
   if (!found) {
-    // Moved off an excluded layer: it joins the group now.
-    if (
-      keys.includes('layer') &&
-      prev &&
-      layerExcluded(group, prev.layer) &&
-      !layerExcluded(group, layer) &&
-      !group.pageOnly.includes(obj.id)
-    ) {
-      mirrorNew(group, obj);
-    }
+    joinFromExcludedLayer(group, obj, keys, prev);
     return;
   }
   const { linkId, link } = found;
+  const layer = obj.get('layer');
   if (keys.includes('layer') && layerExcluded(group, layer)) {
     // Moved onto an excluded layer: the copies go and it stays here alone.
     removeCopies(group, linkId, obj.id, 'exclude');
     dropLink(group, linkId);
     return;
   }
-  const own = hiddenOn(group, linkId, pageId);
-  if (own && keys.includes('layer')) {
-    // The GM moved a hidden copy by hand: off the GM layer means show it here.
-    if (layer !== HIDDEN_LAYER) {
-      delete group.hidden[linkId][pageId];
-      if (Object.keys(group.hidden[linkId]).length === 0) {
-        delete group.hidden[linkId];
-      }
-    }
+  if (keys.includes('layer') && hiddenOn(group, linkId, pageId)) {
+    showIfMovedOffHiddenLayer(group, linkId, pageId, layer);
     keys = keys.filter((k) => k !== 'layer');
   }
   const props = syncableChanges(obj, keys, group);
   if (!Object.keys(props).length) {
     return;
   }
-  const pages = new Set([...Object.keys(link.objects), ...Object.keys(group.hidden[linkId] || {})]);
-  for (const p of pages) {
-    if (p === pageId) {
-      continue;
-    }
-    const rest = absorbIntoHidden(group, linkId, p, props);
-    const copy = link.objects[p] ? getObj(type, link.objects[p]) : null;
-    if (copy && Object.keys(rest).length) {
-      applyProps(copy, rest);
-    }
-  }
+  mirrorProps(group, linkId, link, pageId, type, props);
   tell({ kind: 'change', group, linkId, source: obj, copies: { ...link.objects }, props });
 }
 
@@ -379,7 +419,7 @@ function askAboutDelete(group, linkId, obj, entry) {
   const undo = createRequest('restore', '', { groupId: group.id, entry });
   const name = obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang);
   whisper(null, t('titles.deleted', lang), [
-    `<div>${escapeHtml(t('messages.deletedAsk', lang, { name, page: pageName(obj.get('_pageid')) }))}</div>`,
+    `<div>${escapeForChat(t('messages.deletedAsk', lang, { name, page: pageName(obj.get('_pageid')) }))}</div>`,
     buildButtonGrid(
       [
         buildButton(t('buttons.deleteEverywhere', lang), `${COMMAND} request ${all}`),

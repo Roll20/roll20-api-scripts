@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage hazır.',
     group: 'Eşitleme grubu: {name}',
     players: 'Oyuncular: {name}',
     settings: 'SyncPage Ayarları',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Eşi olmayan nesneler',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} yüklendi. Bir sayfadan eşitleme grubu oluşturun, ardından o sayfanın kopyalarını gruba ekleyin.',
+  },
+  ready: {
+    body: 'SyncPage {version} hazır.',
+    hint: 'API sandbox\'ı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+  },
   messages: {
-    readyHint: 'Menüyü açmak için !syncpage yazın.',
     migrated:
       'SyncPage 0.1 kurulumunuz aktarıldı: {groups} grup, {links} bağlantı korundu, {hidden} gizli kopya. Adı "_synced" ile biten sayfalar artık yeniden adlandırılabilir.',
     trueCopyGone:
@@ -56,14 +61,14 @@ export default {
     resumed: '"{name}" için yansıtma yeniden açık. {count} fark bulundu.',
     settingsReset: 'Ayarlar varsayılanlarına döndürüldü.',
     resetMoved: 'Varsayılan ayarlara dönmek için {command} kullanın.',
-    handouts: 'Yardım ve Komut Paneli notları yeniden oluşturuldu.',
+    handouts: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
     pruned: 'Toparlandı: {links} boş bağlantı, {pages} eksik sayfa.',
     startRepair:
-      '{name}: {drifted} kaymış, {recreated} yeniden oluşturuldu, {removed} kaldırıldı, {mirrored} yeni nesne kopyalandı.',
+      '{name}: {drifted} sapmış, {recreated} yeniden oluşturuldu, {removed} kaldırıldı, {mirrored} yeni nesne kopyalandı.',
   },
   errors: {
     hint: 'Komutlar için {command} help yazın.',
-    gmOnly: "SyncPage'i yalnızca Oyun Yöneticisi kullanabilir.",
+    gmOnly: "SyncPage'i yalnızca GM kullanabilir.",
     unknownCommand: 'Bilinmeyen komut: {command}.',
     unknownSetting: 'Bilinmeyen ayar: {key}.',
     badValue: '"{value}", {key} için geçerli bir değer değil.',
@@ -101,7 +106,7 @@ export default {
     recycle: 'Çöp kutusunda',
     overrides: 'Kendi ayarları',
     none: 'yok',
-    lastRepair: 'Son onarım {when}: {drifted} kaymış, {recreated} yeniden oluşturuldu.',
+    lastRepair: 'Son onarım {when}: {drifted} sapmış, {recreated} yeniden oluşturuldu.',
   },
   players: {
     none: 'Bu oyunda henüz oyuncu yok.',
@@ -122,14 +127,14 @@ export default {
   recycle: {
     empty: 'Çöp kutusu boş.',
     reasons: {
-      delete: 'Silindi',
+      delete: 'Silme',
       repair: 'Onarım',
-      exclude: 'Hariç katman',
+      exclude: 'Hariç tutulan katman',
       group: 'Grup kaldırıldı',
     },
   },
   repair: {
-    drifted: 'Kaymış kopyalar',
+    drifted: 'Sapmış kopyalar',
     recreated: 'Yeniden oluşturulan eksik kopyalar',
     removed: 'Kaldırılan kopyalar (kaynak silindi)',
     dropped: 'Atılan boş bağlantılar',
@@ -169,11 +174,12 @@ export default {
   },
   buttons: {
     menu: 'Menü',
+    hideReady: 'Yüklemede gizle',
     group: 'Grup',
     players: 'Oyuncular',
     repair: 'Onar',
     repairNow: 'Şimdi onar',
-    dryRun: 'Onarım önizle',
+    dryRun: 'Onarımı önizle',
     pause: 'Duraklat',
     resume: 'Devam et',
     status: 'Durum',
@@ -192,7 +198,7 @@ export default {
     help: 'Yardım',
     rename: 'Yeniden adlandır',
     deleteGroup: 'Grubu sil',
-    everyoneTo: 'Herkes: {page}',
+    everyoneTo: 'Herkesi taşı: {page}',
     saveLayout: 'Düzeni kaydet',
     restoreLayout: 'Düzeni geri yükle',
     useGlobal: 'Geneli kullan',
@@ -206,7 +212,7 @@ export default {
     copyAll: 'Hepsini kopyala',
     keepAll: 'Hepsini burada tut',
     unlink: 'Bağlantıyı kaldır',
-    rebuild: 'Notları yenile',
+    rebuild: 'Belgeleri yenile',
   },
   settings: {
     deleteMode: 'Bir nesne silindiğinde',
@@ -221,6 +227,7 @@ export default {
     playerMenu: 'Oyuncu kartını kim açabilir',
     recycleSize: 'Çöp kutusu boyutu',
     language: 'Dil',
+    showReadyMessage: 'Yüklemede hazır mesajını göster',
     groupHint:
       'Buradaki ayarlar yalnızca bu grup için geçerlidir. "Geneli kullan" ana ayara geri döner.',
     override: 'bu grup',
@@ -242,10 +249,13 @@ export default {
     excludeLayers: 'Bu katmanlardaki nesneler kendi sayfalarında kalır.',
     syncPageSettings:
       'Sayfa ayarlarını (aydınlatma, ızgara, boyut…) grubun sayfaları arasında kopyala.',
-    repairOnStart: 'Sandbox başladığında: sessizce onar, onar ve bildir ya da hiçbir şey yapma.',
-    playerMenu: 'Yalnızca Oyun Yöneticisi ya da oyuncular da hangi sayfada olduklarını sorabilir.',
+    repairOnStart:
+      "API sandbox'ı başladığında: sessizce onar, onar ve bildir ya da hiçbir şey yapma.",
+    playerMenu: 'Yalnızca GM ya da oyuncular da hangi sayfada olduklarını sorabilir.',
     recycleSize: 'Her grubun Geri Al için sakladığı kaldırma sayısı.',
-    language: 'Menülerin, mesajların ve notların dili.',
+    language: 'Menülerin, mesajların ve belgelerin dili.',
+    showReadyMessage:
+      "API sandbox'ı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
   },
   options: {
     deleteMode: {
@@ -272,7 +282,7 @@ export default {
       lighting: 'Aydınlatma',
       daylight: 'Gün ışığı',
       explorer: 'Kâşif modu',
-      fog: 'Sis',
+      fog: 'Savaş sisi',
       grid: 'Izgara',
       background: 'Arka plan',
       scale: 'Boyut ve ölçek',
@@ -285,7 +295,7 @@ export default {
       foreground: 'Ön plan',
       walls: 'Duvarlar',
     },
-    repairOnStart: { quiet: 'Sessizce', report: 'Ve bildir', off: 'Kapalı' },
+    repairOnStart: { quiet: 'Sessizce', report: 'Bildirerek', off: 'Kapalı' },
     playerMenu: { gm: 'Yalnızca GM', players: 'Oyuncular da' },
   },
   help: {
@@ -315,13 +325,14 @@ export default {
     settings: 'Ayarları genel olarak veya bir grup için gösterir.',
     set: 'Bir ayarı değiştirir. Listeler +name veya -name alır.',
     settingsReset: 'Varsayılan ayarlara döner (önce sorar).',
-    handouts: 'Yardım ve Komut Paneli notlarını yeniden oluşturur.',
+    handouts: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
     ids: 'Seçili nesneler yerine bu nesnelere uygular.',
     page: 'Baktığınız sayfa yerine bu sayfaya uygular.',
-    footer: '{help} notu her şeyi açıklar; {deck} düğmeler içerir.',
+    footer: '{help} belgesi her şeyi açıklar; {deck} düğmeler içerir.',
   },
   deck: {
+    title: 'Komut Paneli',
     menuTitle: 'Menü',
     menuDesc: 'Ana menü, oyuncular ve ayarlar.',
     groupsTitle: 'Gruplar',
@@ -329,13 +340,13 @@ export default {
     selectedTitle: 'Seçili nesneler',
     selectedDesc: 'Seçili nesnelerin kopyalarını gizleyin veya gösterin.',
     toolsTitle: 'Araçlar',
-    toolsDesc: 'Onarım, geri alma, duraklatma ve notlar.',
-    footer: "SyncPage'in nasıl çalıştığı için {help} notuna bakın.",
+    toolsDesc: 'Onarım, geri alma, duraklatma ve belgeler.',
+    footer: "SyncPage'in nasıl çalıştığı için {help} belgesine bakın.",
   },
   handout: {
     versionLabel: 'Sürüm',
     subtitle: 'Bölünmüş ekipler için bağlı sayfalar',
-    footer: 'Düğmeler için {deck} notunu açın.',
+    footer: 'Düğmeler için {deck} belgesini açın.',
     overview: {
       heading: 'Genel bakış',
       body: "SyncPage sayfaları uyum içinde tutar. Bir eşitleme grubundaki sayfalar token'larını, çizimlerini, duvarlarını, kapılarını, pencerelerini, metinlerini ve sayfa ayarlarını paylaşır: bir sayfada ne değişirse diğerlerinde de değişir. Roll20'nin ekibi bölme özelliğiyle oyuncuları farklı kopyalara koyar, sonra her kopyada bir şeyleri gizler veya gösterirsiniz; böylece her oyuncu yalnızca karakterinin görmesi gerekeni görür.",
@@ -345,7 +356,7 @@ export default {
       heading: 'Hızlı başlangıç',
       steps: [
         'Harita sayfanıza gidin ve !syncpage yazın, sonra "Bu sayfadan grup oluştur" düğmesine tıklayın.',
-        'O sayfada Roll20\'nin "Sayfayı Çoğalt" komutunu kullanın (sayfa kartının menüsünde). Bu komut, API\'nin yapamadığı şekilde mağaza görsellerini de kopyalar.',
+        'O sayfada Roll20\'nin "Sayfayı Çoğalt" komutunu kullanın (sayfa kartının menüsünde). Bu komut mağaza görsellerini de kopyalar; API bunu yapamaz.',
         'Kopyaya gidin ve "Sayfayı bir gruba ekle" düğmesine tıklayın. SyncPage eşleşen nesneleri eşler ve eksik olanları kopyalar.',
         "Oyuncuları kopyaya taşımak için Oyuncular'ı açın, sonra token'ları seçin ve bir sayfada gizleyin.",
       ],
@@ -374,17 +385,17 @@ export default {
       heading: 'Oyuncular',
       points: [
         'Oyuncular kartı her oyuncuyu ve bulunduğu sayfayı listeler; onu taşımak için her sayfaya bir düğme vardır (ekibi bölme).',
-        '"Herkes" düğmesi oyuncuları tek bir sayfada toplar ve nerede olduklarını hatırlar; "Düzeni geri yükle" onları geri götürür.',
-        'Kartı açmadan önce token seçerseniz kopyalarının bir tablosu görünür: tokenı orada gizlemek veya göstermek için bir sayfaya tıklayın.',
+        '"Herkesi taşı" düğmesi oyuncuları tek bir sayfada toplar ve nerede olduklarını hatırlar; "Düzeni geri yükle" onları geri götürür.',
+        "Kartı açmadan önce token seçerseniz kopyalarının bir tablosu görünür: token'ı orada gizlemek veya göstermek için bir sayfaya tıklayın.",
         '"Oyuncu kartını kim açabilir" ayarı Oyuncular da olduğunda, !syncpage yazan oyuncuya hangi sayfada olduğu söylenir.',
       ],
     },
     repair: {
       heading: 'Onarım',
       points: [
-        'Onarım kopyaları kaynak sayfayla yeniden uyumlu hâle getirir: kaymış özellikler, eksik kopyalar, SyncPage izlemiyorken silinen veya oluşturulan nesneler.',
+        'Onarım kopyaları kaynak sayfayla yeniden uyumlu hâle getirir: sapmış özellikler, eksik kopyalar, SyncPage izlemiyorken silinen veya oluşturulan nesneler.',
         'Onarım önizlemesi hiçbir şeyi değiştirmeden neyin değişeceğini gösterir. Çok sayıda nesneyi değiştirecek bir onarım önce sorar.',
-        "Onarım sandbox başladığında sessizce çalışır (ayar). Nesne kimlikleri 0.1'den farklı olarak aynı kalır.",
+        "API sandbox'ı başladığında onarım sessizce çalışır (ayara bağlı). Nesne kimlikleri 0.1'den farklı olarak aynı kalır.",
       ],
     },
     memory: {
@@ -393,12 +404,12 @@ export default {
         'Grup başına bir çöp kutusu: yayılan her silme ve her temizlik Geri Al ile geri getirilebilir.',
         'Her oyuncunun nerede olduğu; böylece bir bölünme geri yüklenebilir.',
         'Kullandığınız son grup, son onarım ve sonuçları.',
-        'Veri gerektiren düğmeler kısa bir kod taşır; bir kez çalışır ve 10 dakika sonra süresi dolar.',
+        'Veri gerektiren düğmeler kısa bir kod içerir; yalnızca bir kez çalışır ve 10 dakika sonra süresi dolar.',
       ],
     },
     commands: {
       heading: 'Komutlar',
-      intro: 'Yalnızca Oyun Yöneticisi. !sync de çalışır.',
+      intro: 'Yalnızca GM içindir. !sync de çalışır.',
       colCommand: 'Komut',
       colDesc: 'Ne yapar',
     },
@@ -446,10 +457,11 @@ export default {
     },
     languages: {
       heading: 'Diller',
-      body: 'Dili ayarlar kartında seçin. Menüler, mesajlar ve bu notlar onu izler.',
+      body: 'Dili ayarlar kartında seçin. Menüler, mesajlar ve bu belgeler o dilde gösterilir.',
       colLanguage: 'Dil',
       colNative: 'Yerel adı',
       colCode: 'Kod',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği geçenler',

@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage est prêt.',
     group: 'Groupe de synchronisation : {name}',
     players: 'Joueurs : {name}',
     settings: 'Paramètres de SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objets sans correspondance',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} est installé. Créez un groupe de synchronisation à partir d’une page, puis ajoutez-y des copies de cette page.',
+  },
+  ready: {
+    body: 'SyncPage {version} est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+  },
   messages: {
-    readyHint: 'Tapez !syncpage pour ouvrir le menu.',
     migrated:
       'Votre configuration SyncPage 0.1 a été reprise : {groups} groupe(s), {links} lien(s) conservé(s), {hidden} copie(s) masquée(s). Les pages dont le nom se termine par « _synced » peuvent maintenant être renommées.',
     trueCopyGone:
@@ -24,8 +29,8 @@ export default {
     groupCreated:
       'Groupe « {name} » créé à partir de {page}, avec {count} objet(s). Dupliquez la page, puis ajoutez la copie avec « Ajouter cette page à un groupe ».',
     pageAdded:
-      '{page} a rejoint « {name} » : {paired} associé(s), {copied} copié(s), {failed} impossible(s) à copier, {leftovers} sans correspondance.',
-    pageRemoved: '{page} a quitté « {name} ». Ses objets restent, sans lien.',
+      '{page} a rejoint « {name} » : {paired} associé(s), {copied} copié(s), {failed} non copiable(s), {leftovers} sans correspondance.',
+    pageRemoved: '{page} a quitté « {name} ». Ses objets restent, mais ne sont plus liés.',
     groupDeleted: 'Groupe « {name} » supprimé. Les objets restent sur leurs pages.',
     notConfirmed: "Rien n'a été modifié (non confirmé).",
     hidden: '{count} copie(s) masquée(s). {skipped} objet(s) non lié(s).',
@@ -41,27 +46,27 @@ export default {
     recycleEmptied: 'La corbeille est vide.',
     leftovers:
       '{count} objet(s) sur {page} ne correspondent à rien dans le groupe. Les copier sur les autres pages, ou les garder sur cette page seulement ?',
-    andMore: '…et {count} de plus.',
+    andMore: '…et {count} autre(s).',
     leftoversCopied: '{count} objet(s) copié(s) sur les autres pages.',
     leftoversKept: '{count} objet(s) gardé(s) sur leur page seulement.',
     imageNotCopied:
       "{name} sur {page} utilise une image que l'API ne peut pas copier (illustration du marketplace). Utilisez « Dupliquer la page » de Roll20 pour faire des copies avec cette image, puis ajoutez la copie au groupe.",
     moved: '{player} a été déplacé vers {page}.',
     movedAll:
-      '{count} joueur(s) déplacé(s) vers {page}. « Rétablir la disposition » les remet en place.',
-    layoutSaved: 'Position de {count} joueur(s) mémorisée.',
+      '{count} joueur(s) déplacé(s) vers {page}. « Rétablir la répartition » les remet en place.',
+    layoutSaved: 'Répartition de {count} joueur(s) mémorisée.',
     layoutRestored: '{count} joueur(s) remis en place.',
-    layoutReset: 'La disposition mémorisée a été effacée.',
-    unlinked: '{count} objet(s) délié(s). Ils restent sur cette page seulement.',
+    layoutReset: 'La répartition mémorisée a été effacée.',
+    unlinked: '{count} objet(s) dissocié(s). Ils restent sur cette page seulement.',
     paused:
       "La réplication de « {name} » est en pause. Les modifications restent sur la page où elles sont faites jusqu'à la reprise.",
     resumed: 'La réplication de « {name} » est réactivée. {count} différence(s) trouvée(s).',
     settingsReset: 'Paramètres remis à leurs valeurs par défaut.',
     resetMoved: 'Utilisez {command} pour rétablir les paramètres par défaut.',
-    handouts: 'Les aides de jeu « Help » et « Command Deck » ont été reconstruites.',
+    handouts: 'Les documents « Aide » et « Panneau de commandes » ont été recréés.',
     pruned: 'Nettoyage : {links} lien(s) vide(s), {pages} page(s) manquante(s).',
     startRepair:
-      '{name} : {drifted} décalé(s), {recreated} recréé(s), {removed} supprimé(s), {mirrored} objet(s) nouveau(x) copié(s).',
+      '{name} : {drifted} divergent(s), {recreated} recréé(s), {removed} supprimé(s), {mirrored} objet(s) nouveau(x) copié(s).',
   },
   errors: {
     hint: 'Tapez {command} help pour voir les commandes.',
@@ -103,7 +108,7 @@ export default {
     recycle: 'Dans la corbeille',
     overrides: 'Paramètres propres',
     none: 'aucun',
-    lastRepair: 'Dernière réparation {when} : {drifted} décalé(s), {recreated} recréé(s).',
+    lastRepair: 'Dernière réparation {when} : {drifted} divergent(s), {recreated} recréé(s).',
   },
   players: {
     none: "Il n'y a encore aucun joueur dans cette partie.",
@@ -113,7 +118,7 @@ export default {
       'Sélectionnez des jetons et rouvrez cette carte pour les masquer ou les afficher page par page.',
     shown: 'affiché',
     hidden: 'masqué',
-    layoutSaved: 'Une disposition de {count} joueur(s) est mémorisée.',
+    layoutSaved: 'Une répartition de {count} joueur(s) est mémorisée.',
     youAreOn: 'Vous êtes sur {page}.',
   },
   status: {
@@ -131,13 +136,13 @@ export default {
     },
   },
   repair: {
-    drifted: 'Copies décalées',
+    drifted: 'Copies divergentes',
     recreated: 'Copies manquantes recréées',
     removed: 'Copies supprimées (source supprimée)',
     dropped: 'Liens vides retirés',
     mirrored: 'Nouveaux objets copiés',
     leftovers: 'Nouveaux objets sur les copies',
-    pageSettings: "Pages avec d'autres paramètres",
+    pageSettings: 'Pages aux paramètres différents',
     dryRunNote: "Rien n'a encore été modifié.",
     doneNote: 'Terminé. Les objets supprimés sont dans la corbeille.',
   },
@@ -171,6 +176,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Masquer au chargement',
     group: 'Groupe',
     players: 'Joueurs',
     repair: 'Réparer',
@@ -195,8 +201,8 @@ export default {
     rename: 'Renommer',
     deleteGroup: 'Supprimer le groupe',
     everyoneTo: 'Tous vers {page}',
-    saveLayout: 'Mémoriser la disposition',
-    restoreLayout: 'Rétablir la disposition',
+    saveLayout: 'Mémoriser la répartition',
+    restoreLayout: 'Rétablir la répartition',
     useGlobal: 'Valeur globale',
     reset: 'Réinitialiser',
     restore: 'Restaurer',
@@ -207,8 +213,8 @@ export default {
     keepHere: 'Garder ici',
     copyAll: 'Tout copier',
     keepAll: 'Tout garder ici',
-    unlink: 'Délier',
-    rebuild: 'Reconstruire les aides',
+    unlink: 'Dissocier',
+    rebuild: 'Recréer les documents',
   },
   settings: {
     deleteMode: 'Quand un objet est supprimé',
@@ -223,14 +229,15 @@ export default {
     playerMenu: 'Qui peut ouvrir la carte des joueurs',
     recycleSize: 'Taille de la corbeille',
     language: 'Langue',
+    showReadyMessage: 'Afficher le message « prêt » au chargement',
     groupHint:
-      "Les paramètres ici s'appliquent à ce groupe seulement. « Valeur globale » revient au paramètre principal.",
+      "Les paramètres ici s'appliquent à ce groupe seulement. « Valeur globale » reprend le paramètre général.",
     override: 'ce groupe',
     global: 'global',
   },
   settingsHelp: {
     deleteMode:
-      "Partout : supprimer sur n'importe quelle page supprime toutes les copies. Page source seule : seules les suppressions sur la page source se propagent. Délier : aucune propagation. Demander : un choix est chuchoté.",
+      "Partout : supprimer sur n'importe quelle page supprime toutes les copies. Page source seule : seules les suppressions sur la page source se propagent. Dissocier : aucune propagation. Demander : un choix vous est chuchoté.",
     hideMode:
       'Calque MJ : la copie passe sur le calque MJ. Supprimer : la copie est supprimée puis recréée quand elle est affichée, pour que les joueurs ne trouvent rien.',
     pairLeftovers:
@@ -238,20 +245,27 @@ export default {
     newObjects:
       "Répliquer : les objets créés sur n'importe quelle page sont copiés. Source seule : seuls les objets créés sur la page source sont copiés.",
     localProps:
-      'Propriétés de jeton que chaque page garde pour elle, comme la vision pour un joueur.',
+      'Propriétés de jeton que chaque page garde pour elle, comme la vision d’un seul joueur.',
     localPageSettings:
-      "Paramètres de page que chaque page garde pour elle, comme l'obscurité pour un groupe de joueurs.",
+      "Paramètres de page que chaque page garde pour elle, comme l'obscurité pour une partie des joueurs.",
     excludeLayers: 'Les objets sur ces calques restent sur leur propre page.',
     syncPageSettings:
       'Copier les paramètres de page (éclairage, grille, taille…) entre les pages du groupe.',
     repairOnStart:
-      'Au démarrage du sandbox : réparer discrètement, réparer avec un rapport, ou ne rien faire.',
+      'Au démarrage du bac à sable : réparer discrètement, réparer avec un rapport, ou ne rien faire.',
     playerMenu: 'MJ seulement, ou les joueurs peuvent demander sur quelle page ils sont.',
     recycleSize: 'Nombre de suppressions que chaque groupe garde pour « Annuler ».',
-    language: 'Langue des menus, des messages et des aides de jeu.',
+    language: 'Langue des menus, des messages et des documents.',
+    showReadyMessage:
+      "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
   },
   options: {
-    deleteMode: { all: 'Partout', source: 'Page source seule', unlink: 'Délier', ask: 'Demander' },
+    deleteMode: {
+      all: 'Partout',
+      source: 'Page source seule',
+      unlink: 'Dissocier',
+      ask: 'Demander',
+    },
     hideMode: { gmlayer: 'Calque MJ', remove: 'Supprimer' },
     pairLeftovers: { ask: 'Demander', copy: 'Copier', leave: 'Laisser' },
     newObjects: { mirror: 'Répliquer', sourceOnly: 'Source seule' },
@@ -270,7 +284,7 @@ export default {
       lighting: 'Éclairage',
       daylight: 'Lumière du jour',
       explorer: 'Mode explorateur',
-      fog: 'Brouillard',
+      fog: 'Brouillard de guerre',
       grid: 'Grille',
       background: 'Arrière-plan',
       scale: 'Taille et échelle',
@@ -290,37 +304,37 @@ export default {
     menu: 'Ouvrir le menu.',
     groupCreate: 'Créer un groupe de synchronisation à partir de cette page.',
     groupAdd:
-      'Ajouter cette page à un groupe : les objets correspondants sont associés, les manquants sont copiés.',
-    groupRemove: 'Retirer cette page de son groupe. Les objets restent, sans lien.',
+      'Ajouter cette page à un groupe : les objets qui correspondent sont associés, ceux qui manquent sont copiés.',
+    groupRemove: 'Retirer cette page de son groupe. Les objets restent, mais ne sont plus liés.',
     groupShow: "Afficher la carte d'un groupe.",
     groupRename: 'Renommer un groupe.',
     groupSource: 'Faire de cette page la source du groupe (la référence pour les réparations).',
-    groupDelete: "Supprimer un groupe (demande d'abord). Les objets restent.",
+    groupDelete: 'Supprimer un groupe (avec confirmation). Les objets restent.',
     players:
       'Montrer qui est sur quelle page, avec des boutons pour déplacer les joueurs et pour masquer ou afficher les jetons sélectionnés par page.',
-    move: 'Déplacer un joueur vers une page (séparation du groupe).',
+    move: 'Déplacer un joueur vers une page (groupe séparé).',
     moveAll: 'Déplacer tous les joueurs du groupe vers une page, en mémorisant où ils étaient.',
     layout: 'Mémoriser ou rétablir la page de chaque joueur.',
     hide: 'Masquer les copies des objets sélectionnés : ici, sur les autres pages, partout, ou sur des pages nommées.',
     show: 'Afficher à nouveau les copies masquées.',
     status: 'Afficher les liens des objets sélectionnés et où ils sont masqués.',
     unlink: 'Garder les objets sélectionnés sur cette page seulement.',
-    repair:
-      'Remettre les copies en accord avec la page source. --dry-run fait seulement un rapport.',
-    pause: "Arrêter la réplication d'un groupe pour un temps.",
-    resume: 'Répliquer à nouveau ; montre les différences.',
-    undo: 'Remettre en place la dernière suppression.',
-    recycle: "Lister les suppressions et restaurer n'importe laquelle.",
+    repair: 'Resynchroniser les copies sur la page source. --dry-run se contente d’un rapport.',
+    pause: "Suspendre un moment la réplication d'un groupe.",
+    resume: 'Reprendre la réplication ; montre les différences.',
+    undo: 'Annuler la dernière suppression.',
+    recycle: 'Lister les suppressions et en restaurer certaines.',
     settings: 'Afficher les paramètres, globaux ou pour un groupe.',
     set: 'Modifier un paramètre. Les listes acceptent +name ou -name.',
-    settingsReset: "Rétablir les paramètres par défaut (demande d'abord).",
-    handouts: 'Reconstruire les aides de jeu « Help » et « Command Deck ».',
+    settingsReset: 'Rétablir les paramètres par défaut (avec confirmation).',
+    handouts: 'Reconstruire les documents « Aide » et « Panneau de commandes ».',
     help: 'Afficher cette liste.',
     ids: 'Agir sur ces objets au lieu des objets sélectionnés.',
-    page: 'Agir sur cette page au lieu de celle que vous regardez.',
-    footer: "L'aide de jeu {help} explique tout ; {deck} contient des boutons.",
+    page: 'Agir sur cette page au lieu de celle affichée.',
+    footer: 'Le document {help} explique tout ; {deck} contient des boutons.',
   },
   deck: {
+    title: 'Panneau de commandes',
     menuTitle: 'Menu',
     menuDesc: 'Le menu principal, les joueurs et les paramètres.',
     groupsTitle: 'Groupes',
@@ -329,24 +343,24 @@ export default {
     selectedTitle: 'Objets sélectionnés',
     selectedDesc: 'Masquer ou afficher les copies des objets sélectionnés.',
     toolsTitle: 'Outils',
-    toolsDesc: 'Réparation, annulation, pause et aides de jeu.',
-    footer: 'Voir {help} pour comprendre le fonctionnement de SyncPage.',
+    toolsDesc: 'Réparation, annulation, pause et documents.',
+    footer: 'Le fonctionnement de SyncPage est expliqué dans {help}.',
   },
   handout: {
     versionLabel: 'Version',
     subtitle: 'Pages liées pour groupes séparés',
-    footer: 'Ouvrez {deck} pour les boutons.',
+    footer: 'Les boutons sont dans {deck}.',
     overview: {
       heading: 'Présentation',
-      body: "SyncPage garde les pages en accord. Les pages d'un groupe de synchronisation partagent leurs jetons, dessins, murs, portes, fenêtres, textes et paramètres de page : tout ce qui change sur une page change sur les autres. Avec la séparation du groupe de Roll20, vous placez les joueurs sur différentes copies, puis vous masquez ou affichez des éléments par copie, pour que chaque joueur ne voie que ce que son personnage doit voir.",
-      why: "Roll20 ne peut pas masquer un objet à certains joueurs seulement sur une même page. L'éclairage dynamique donne à chaque jeton sa propre vision, mais pas « ce PNJ est invisible pour le roublard seulement ». Les pages répliquées le permettent.",
+      body: "SyncPage garde les pages synchronisées. Les pages d'un groupe de synchronisation partagent leurs jetons, dessins, murs, portes, fenêtres, textes et paramètres de page : tout ce qui change sur une page change aussi sur les autres. Quand le groupe d'aventuriers se sépare, Roll20 vous permet de placer les joueurs sur des pages différentes : mettez-les sur différentes copies, puis masquez ou affichez des éléments copie par copie. Chaque joueur ne voit ainsi que ce que son personnage doit voir.",
+      why: "Sur une même page, Roll20 ne peut pas cacher un objet à certains joueurs seulement. L'éclairage dynamique donne à chaque jeton sa propre vision, mais pas « ce PNJ est invisible pour le roublard seulement ». Les pages répliquées le permettent.",
     },
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
         'Allez sur votre page de carte et tapez !syncpage, puis cliquez sur « Créer un groupe avec cette page ».',
         "Utilisez « Dupliquer la page » de Roll20 sur cette page (menu de la vignette de la page). Cela copie les illustrations du marketplace, ce que l'API ne peut pas faire.",
-        'Allez sur la copie et cliquez sur « Ajouter cette page à un groupe ». SyncPage associe les objets qui correspondent et copie tout ce qui manque.',
+        'Allez sur la copie et cliquez sur « Ajouter cette page à un groupe ». SyncPage associe les objets qui se correspondent et copie tout ce qui manque.',
         'Ouvrez Joueurs pour déplacer les joueurs vers la copie, puis sélectionnez des jetons et masquez-les sur une page.',
       ],
     },
@@ -357,9 +371,9 @@ export default {
         'Les nouveaux objets, modifications et suppressions, dans les deux sens. Les suppressions suivent le paramètre « Quand un objet est supprimé ».',
         "Les paramètres de page comme l'éclairage, la grille et la taille, sauf s'ils sont désactivés ou propres à chaque page.",
         'Des calques peuvent être exclus par groupe, et des propriétés de jeton comme la vision peuvent rester propres à chaque page.',
-        "Les modifications que d'autres Mods font via TokenMod sont aussi répliquées. D'autres Mods peuvent appeler SyncPage.notify ; la réparation rattrape le reste.",
-        'Avec « Quand un objet est supprimé » sur Demander, SyncPage chuchote une carte quand quelque chose est supprimé sur une page : Supprimer partout, Garder les autres ou Annuler.',
-        "Les objets d'une page ajoutée au groupe qui ne correspondent à rien suivent « Objets sans correspondance ». Avec Demander, une carte propose Copier ou Garder ici pour chaque objet, ou Tout copier et Tout garder ici.",
+        "Les modifications faites par d'autres Mods via TokenMod sont aussi répliquées. D'autres Mods peuvent appeler SyncPage.notify ; la réparation rattrape le reste.",
+        'Si « Quand un objet est supprimé » vaut Demander, SyncPage vous chuchote une carte quand quelque chose est supprimé sur une page : Supprimer partout, Garder les autres ou Annuler.',
+        'Quand une page rejoint le groupe, ses objets qui ne correspondent à rien suivent le paramètre « Objets sans correspondance ». Avec Demander, une carte propose Copier ou Garder ici pour chaque objet, ainsi que Tout copier et Tout garder ici.',
       ],
     },
     visibility: {
@@ -373,25 +387,25 @@ export default {
     players: {
       heading: 'Joueurs',
       points: [
-        'La carte Joueurs liste chaque joueur et la page où il se trouve, avec un bouton par page pour le déplacer (séparation du groupe).',
-        '« Tous vers » rassemble les joueurs sur une page et mémorise où ils étaient ; « Rétablir la disposition » les remet en place.',
+        'La carte Joueurs liste chaque joueur et la page où il se trouve, avec un bouton par page pour le déplacer (groupe séparé).',
+        '« Tous vers » rassemble les joueurs sur une page et mémorise où ils étaient ; « Rétablir la répartition » les remet en place.',
         "Sélectionnez des jetons avant d'ouvrir la carte pour voir une grille de leurs copies : cliquez sur une page pour y masquer ou afficher le jeton.",
-        'Avec « Qui peut ouvrir la carte des joueurs » sur Joueurs aussi, un joueur qui tape !syncpage apprend sur quelle page il se trouve.',
+        'Si « Qui peut ouvrir la carte des joueurs » vaut Joueurs aussi, un joueur qui tape !syncpage apprend sur quelle page il se trouve.',
       ],
     },
     repair: {
       heading: 'Réparation',
       points: [
-        'La réparation remet les copies en accord avec la page source : propriétés décalées, copies manquantes, objets supprimés ou créés pendant que SyncPage ne surveillait pas.',
-        "L'aperçu de la réparation montre ce qui changerait sans rien changer. Une réparation qui changerait beaucoup d'objets demande d'abord.",
-        'La réparation se fait discrètement au démarrage du sandbox (paramètre). Les identifiants des objets restent les mêmes, contrairement à la 0.1.',
+        'La réparation resynchronise les copies sur la page source : propriétés divergentes, copies manquantes, objets supprimés ou créés pendant que SyncPage ne surveillait pas.',
+        "L'aperçu de la réparation montre ce qui changerait sans rien changer. Une réparation qui changerait beaucoup d'objets demande confirmation.",
+        'Au démarrage du bac à sable, la réparation se fait discrètement (réglable). Contrairement à la 0.1, les identifiants des objets ne changent pas.',
       ],
     },
     memory: {
       heading: 'Ce que SyncPage mémorise',
       points: [
-        'Une corbeille par groupe : chaque suppression propagée et chaque nettoyage peut être annulé avec « Annuler ».',
-        "La page de chaque joueur, pour qu'une séparation puisse être rétablie.",
+        'Une corbeille par groupe : chaque suppression propagée et chaque nettoyage peuvent être annulés avec « Annuler ».',
+        'La page de chaque joueur, pour pouvoir rétablir la répartition.',
         'Le dernier groupe utilisé, la dernière réparation et ses résultats.',
         'Les boutons qui ont besoin de données portent un code court ; ils fonctionnent une fois et expirent après 10 minutes.',
       ],
@@ -441,16 +455,17 @@ export default {
       heading: 'Dépannage',
       points: [
         "Un jeton copié avec la mauvaise image : l'API ne peut pas copier les illustrations du marketplace. Faites la copie avec « Dupliquer la page » et ajoutez-la au groupe.",
-        "Des copies désaccordées après qu'un autre Mod a modifié des éléments : lancez Réparer, ou demandez à l'auteur de ce Mod d'appeler SyncPage.notify.",
+        "Des copies désynchronisées après le passage d'un autre Mod : lancez Réparer, ou demandez à l'auteur de ce Mod d'appeler SyncPage.notify.",
         'Vous voulez réorganiser une copie volontairement ? Mettez le groupe en pause, faites les modifications, puis cliquez sur Reprendre et choisissez de ne pas réparer.',
       ],
     },
     languages: {
       heading: 'Langues',
-      body: 'Choisissez la langue sur la carte des paramètres. Les menus, les messages et ces aides de jeu la suivent.',
+      body: 'Choisissez la langue sur la carte des paramètres. Les menus, les messages et ces documents la suivent.',
       colLanguage: 'Langue',
       colNative: 'Nom natif',
       colCode: 'Code',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',

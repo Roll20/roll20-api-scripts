@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage가 준비되었습니다.',
     group: '동기화 그룹: {name}',
     players: '플레이어: {name}',
     settings: 'SyncPage 설정',
@@ -15,8 +14,14 @@ export default {
     leftovers: '짝이 없는 오브젝트',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version}이(가) 설치되었습니다. 페이지로 동기화 그룹을 만든 다음, 그 페이지의 사본을 그룹에 추가하세요.',
+  },
+  ready: {
+    body: 'SyncPage {version}이(가) 준비되었습니다.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 완료 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   messages: {
-    readyHint: '메뉴를 열려면 !syncpage를 입력하세요.',
     migrated:
       'SyncPage 0.1 설정을 가져왔습니다: 그룹 {groups}개, 링크 {links}개 유지, 숨긴 사본 {hidden}개. 이름이 "_synced"로 끝나는 페이지는 이제 이름을 바꿀 수 있습니다.',
     trueCopyGone:
@@ -129,9 +134,9 @@ export default {
   },
   repair: {
     drifted: '어긋난 사본',
-    recreated: '다시 만든 빠진 사본',
+    recreated: '없어서 다시 만든 사본',
     removed: '제거한 사본 (원본 삭제됨)',
-    dropped: '버린 빈 링크',
+    dropped: '정리한 빈 링크',
     mirrored: '복사한 새 오브젝트',
     leftovers: '사본에 있는 새 오브젝트',
     pageSettings: '설정이 다른 페이지',
@@ -147,8 +152,8 @@ export default {
   types: {
     graphic: '토큰',
     text: '텍스트',
-    path: '그리기',
-    pathv2: '그리기',
+    path: '그림',
+    pathv2: '그림',
     door: '문',
     window: '창문',
   },
@@ -168,6 +173,7 @@ export default {
   },
   buttons: {
     menu: '메뉴',
+    hideReady: '시작 시 숨기기',
     group: '그룹',
     players: '플레이어',
     repair: '복구',
@@ -220,6 +226,7 @@ export default {
     playerMenu: '플레이어 카드를 열 수 있는 사람',
     recycleSize: '휴지통 크기',
     language: '언어',
+    showReadyMessage: '시작 시 준비 완료 메시지 표시',
     groupHint:
       '여기의 설정은 이 그룹에만 적용됩니다. "전체 설정 사용"을 누르면 기본 설정으로 돌아갑니다.',
     override: '이 그룹',
@@ -233,7 +240,7 @@ export default {
     pairLeftovers:
       '페이지가 그룹에 들어오거나 복구될 때: 묻기, 다른 페이지로 복사, 또는 원래 페이지에 두기.',
     newObjects:
-      '미러: 어느 페이지에서 만든 오브젝트든 복사됩니다. 원본만: 원본 페이지에서 만든 오브젝트만 복사됩니다.',
+      '미러링: 어느 페이지에서 만든 오브젝트든 복사됩니다. 원본만: 원본 페이지에서 만든 오브젝트만 복사됩니다.',
     localProps: '각 페이지가 따로 유지하는 토큰 속성입니다. 예: 한 플레이어를 위한 시야.',
     localPageSettings:
       '각 페이지가 따로 유지하는 페이지 설정입니다. 예: 한 플레이어 그룹을 위한 어둠.',
@@ -243,12 +250,14 @@ export default {
     playerMenu: 'GM만, 또는 플레이어도 자신이 어느 페이지에 있는지 물어볼 수 있습니다.',
     recycleSize: '실행 취소를 위해 각 그룹이 보관하는 제거 기록 수입니다.',
     language: '메뉴, 메시지, 핸드아웃의 언어입니다.',
+    showReadyMessage:
+      'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
   },
   options: {
     deleteMode: { all: '모든 곳', source: '원본 페이지만', unlink: '링크 해제', ask: '묻기' },
     hideMode: { gmlayer: 'GM 레이어', remove: '제거' },
     pairLeftovers: { ask: '묻기', copy: '복사', leave: '두기' },
-    newObjects: { mirror: '미러', sourceOnly: '원본만' },
+    newObjects: { mirror: '미러링', sourceOnly: '원본만' },
     localProps: {
       gmnotes: 'GM 메모',
       name: '이름',
@@ -257,12 +266,12 @@ export default {
       tint: '색조',
       aura: '오라',
       vision: '시야',
-      light: '빛',
-      controlledby: '조종자',
+      light: '광원',
+      controlledby: '제어 권한',
     },
     localPageSettings: {
       lighting: '조명',
-      daylight: '주광',
+      daylight: '낮 조명',
       explorer: '탐험 모드',
       fog: '안개',
       grid: '격자',
@@ -277,7 +286,7 @@ export default {
       foreground: '전경',
       walls: '벽',
     },
-    repairOnStart: { quiet: '조용히', report: '보고와 함께', off: '끔' },
+    repairOnStart: { quiet: '조용히 복구', report: '복구 후 보고', off: '끔' },
     playerMenu: { gm: 'GM만', players: '플레이어도' },
   },
   help: {
@@ -313,6 +322,7 @@ export default {
     footer: '{help} 핸드아웃에 모든 설명이 있고, {deck}에는 버튼이 있습니다.',
   },
   deck: {
+    title: '명령 덱',
     menuTitle: '메뉴',
     menuDesc: '메인 메뉴, 플레이어, 설정.',
     groupsTitle: '그룹',
@@ -329,7 +339,7 @@ export default {
     footer: '버튼은 {deck}을(를) 여세요.',
     overview: {
       heading: '개요',
-      body: 'SyncPage는 페이지를 서로 맞춰 둡니다. 동기화 그룹의 페이지는 토큰, 그리기, 벽, 문, 창문, 텍스트, 페이지 설정을 공유합니다. 한 페이지에서 바뀐 것은 다른 페이지에서도 바뀝니다. Roll20의 파티 분할로 플레이어를 서로 다른 사본에 두고 사본마다 물건을 숨기거나 표시하면, 각 플레이어는 자기 캐릭터가 봐야 할 것만 봅니다.',
+      body: 'SyncPage는 페이지를 서로 맞춰 둡니다. 동기화 그룹의 페이지는 토큰, 그림, 벽, 문, 창문, 텍스트, 페이지 설정을 공유합니다. 한 페이지에서 바뀐 것은 다른 페이지에서도 바뀝니다. Roll20의 파티 분할로 플레이어를 서로 다른 사본에 두고 사본마다 물건을 숨기거나 표시하면, 각 플레이어는 자기 캐릭터가 봐야 할 것만 봅니다.',
       why: 'Roll20은 한 페이지에서 일부 플레이어에게만 오브젝트를 숨길 수 없습니다. 동적 조명은 토큰마다 시야를 따로 주지만 "이 NPC는 로그에게만 보이지 않는다"는 할 수 없습니다. 미러링된 페이지는 이것을 할 수 있습니다.',
     },
     quickStart: {
@@ -338,19 +348,19 @@ export default {
         '맵 페이지로 가서 !syncpage를 입력한 뒤 "이 페이지로 그룹 만들기"를 클릭합니다.',
         '그 페이지에 Roll20의 페이지 복제(페이지 카드의 메뉴)를 사용합니다. API로는 할 수 없는 마켓플레이스 아트도 복사됩니다.',
         '사본으로 가서 "이 페이지를 그룹에 추가"를 클릭합니다. SyncPage가 맞는 오브젝트를 짝짓고 빠진 것을 복사합니다.',
-        '플레이어를 열어 플레이어를 사본으로 옮긴 뒤, 토큰을 선택해 한 페이지에서 숨깁니다.',
+        '"플레이어" 카드를 열어 플레이어들을 사본으로 옮긴 뒤, 토큰을 선택해 한 페이지에서 숨깁니다.',
       ],
     },
     mirroring: {
       heading: '미러링되는 것',
       points: [
-        '토큰(Jumpgate 조명 포함), 텍스트, 레거시와 Jumpgate 그리기, 모든 종류의 벽, 문과 창문.',
+        '토큰(Jumpgate 광원 포함), 텍스트, Legacy와 Jumpgate 그림, 모든 종류의 벽, 문과 창문.',
         '새 오브젝트, 변경, 삭제를 양방향으로. 삭제는 "오브젝트가 삭제될 때" 설정을 따릅니다.',
         '조명, 격자, 크기 같은 페이지 설정. 꺼 두거나 페이지별로 유지하는 경우는 제외합니다.',
         '레이어는 그룹별로 제외할 수 있고, 시야 같은 토큰 속성은 페이지별로 유지할 수 있습니다.',
         '다른 Mod가 TokenMod를 통해 한 변경도 미러링됩니다. 다른 Mod는 SyncPage.notify를 호출할 수 있고, 나머지는 복구가 잡아냅니다.',
-        '"오브젝트가 삭제될 때"이(가) 묻기(으)로 설정되어 있으면, 한 페이지에서 무언가를 삭제할 때 SyncPage가 카드를 귓속말로 보냅니다: 모두 삭제, 나머지 유지 또는 실행 취소.',
-        '그룹에 추가되는 페이지에서 아무것과도 일치하지 않는 오브젝트는 "짝이 없는 오브젝트"을(를) 따릅니다. 묻기(이)면 카드가 오브젝트마다 복사 또는 여기에 두기, 또는 모두 복사과 모두 여기에 두기을 제안합니다.',
+        '"오브젝트가 삭제될 때"를 "묻기"로 설정하면, 한 페이지에서 무언가가 삭제될 때 SyncPage가 카드를 귓속말로 보냅니다. "모두 삭제", "나머지 유지", "실행 취소" 중에서 고르세요.',
+        '그룹에 추가되는 페이지에서 어떤 것과도 짝이 맞지 않는 오브젝트는 "짝이 없는 오브젝트" 설정을 따릅니다. "묻기"로 설정하면 카드에서 오브젝트마다 "복사"나 "여기에 두기"를 고르거나, 한꺼번에 "모두 복사"나 "모두 여기에 두기"를 고를 수 있습니다.',
       ],
     },
     visibility: {
@@ -364,17 +374,17 @@ export default {
     players: {
       heading: '플레이어',
       points: [
-        '플레이어 카드는 각 플레이어와 그가 있는 페이지를 보여 주며, 페이지마다 옮기는 버튼이 있습니다(파티 분할).',
-        '"모두 …(으)로" 버튼은 플레이어를 한 페이지에 모으고 원래 위치를 기억합니다. "배치 복원"으로 되돌릴 수 있습니다.',
+        '플레이어 카드는 각 플레이어와 그 플레이어가 있는 페이지를 보여 주며, 페이지마다 옮기는 버튼이 있습니다(파티 분할).',
+        '"모두 (페이지)로" 버튼은 플레이어를 한 페이지에 모으고 원래 위치를 기억합니다. "배치 복원"으로 되돌릴 수 있습니다.',
         '카드를 열기 전에 토큰을 선택하면 사본 표가 나타납니다. 페이지를 클릭하면 그 페이지에서 토큰을 숨기거나 표시합니다.',
-        '"플레이어 카드를 열 수 있는 사람"이(가) 플레이어도(으)로 설정되어 있으면, !syncpage를 입력한 플레이어에게 자신이 있는 페이지를 알려 줍니다.',
+        '"플레이어 카드를 열 수 있는 사람"을 "플레이어도"로 설정하면, !syncpage를 입력한 플레이어에게 지금 있는 페이지를 알려 줍니다.',
       ],
     },
     repair: {
       heading: '복구',
       points: [
         '복구는 사본을 원본 페이지와 다시 맞춥니다: 어긋난 속성, 빠진 사본, SyncPage가 지켜보지 않는 동안 삭제되거나 만들어진 오브젝트.',
-        '복구 미리보기는 아무것도 바꾸지 않고 바뀔 내용을 보여 줍니다. 많은 오브젝트를 바꾸는 복구는 먼저 묻습니다.',
+        '"복구 미리보기"는 아무것도 바꾸지 않고 바뀔 내용을 보여 줍니다. 많은 오브젝트를 바꾸는 복구는 먼저 묻습니다.',
         '샌드박스가 시작될 때 복구가 조용히 실행됩니다(설정). 0.1과 달리 오브젝트 ID는 그대로입니다.',
       ],
     },
@@ -405,7 +415,7 @@ export default {
       scopeGlobal: '전체',
     },
     api: {
-      heading: '다른 Mod를 위해',
+      heading: '다른 Mod 제작자용',
       intro: '전역 SyncPage 오브젝트:',
       colFunction: '함수',
       colDesc: '하는 일',
@@ -439,8 +449,9 @@ export default {
       heading: '언어',
       body: '언어는 설정 카드에서 정합니다. 메뉴, 메시지, 이 핸드아웃이 그 언어를 따릅니다.',
       colLanguage: '언어',
-      colNative: '고유 이름',
+      colNative: '해당 언어 이름',
       colCode: '코드',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '만든 사람',

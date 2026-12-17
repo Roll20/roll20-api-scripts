@@ -15,6 +15,7 @@ import {
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { migrateLegacy } from './migrate.js';
+import { sendStartMessage } from './ready.js';
 import { repairGroup, repairTotal } from './repair.js';
 import { applyGlobalConfig, getLang, getSetting, initialiseState } from './state.js';
 import {
@@ -26,7 +27,7 @@ import {
   notify,
   onSync,
 } from './sync.js';
-import { escapeHtml } from './utils.js';
+import { escapeForChat } from './utils.js';
 import { hiddenOn } from './visibility.js';
 
 let started = false;
@@ -69,7 +70,7 @@ function repairOnStart() {
     const counts = repairGroup(group);
     if (repairTotal(counts) > 0) {
       lines.push(
-        `<div>${escapeHtml(t('messages.startRepair', lang, { name: group.name, drifted: counts.drifted, recreated: counts.recreated, removed: counts.removed + counts.dropped, mirrored: counts.mirrored }))}</div>`
+        `<div>${escapeForChat(t('messages.startRepair', lang, { name: group.name, drifted: counts.drifted, recreated: counts.recreated, removed: counts.removed + counts.dropped, mirrored: counts.mirrored }))}</div>`
       );
     }
   }
@@ -88,12 +89,11 @@ function start() {
     return;
   }
   started = true;
-  const { fresh } = initialiseState();
+  initialiseState();
   applyGlobalConfig();
   rebuildIndex();
   const migrated = migrateLegacy();
   prune();
-  const lang = getLang();
 
   on('chat:message', guarded('chat:message', handleChat));
   for (const type of SYNC_TYPES) {
@@ -110,26 +110,7 @@ function start() {
   setTimeout(guarded('repair on start', repairOnStart), START_REPAIR_DELAY_MS);
 
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
-  if (fresh || migrated) {
-    const lines = [t('messages.readyHint', lang)];
-    if (migrated) {
-      lines.push(
-        t('messages.migrated', lang, {
-          groups: migrated.groups,
-          links: migrated.links,
-          hidden: migrated.hidden,
-        })
-      );
-      if (migrated.trueCopy) {
-        lines.push(t('messages.trueCopyGone', lang));
-      }
-    }
-    whisper(
-      null,
-      t('titles.ready', lang),
-      lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')
-    );
-  }
+  sendStartMessage(migrated);
 }
 
 on('ready', start);
