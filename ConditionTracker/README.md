@@ -4,7 +4,7 @@
 
 ## How-To Video
 
-[Watch the Condition Tracker how-to on YouTube](https://youtu.be/qb7XzYJUtNc). It was recorded with version 1.2.0; the commands are the same.
+[Watch the Condition Tracker how-to on YouTube](https://youtu.be/JRvWvPPLa7o). It was recorded with version 1.5.0.
 
 ## Features
 
