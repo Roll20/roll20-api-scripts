@@ -1,0 +1,19 @@
+{
+  "name": "5E 2024 NPC Kit",
+  "script": "NPCKit.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "NPC generator for the 2024 D&D character sheet. One chat card makes a new working character: a Quick NPC (stat block with CR, attacks, Multiattack, class and species features, 2024-style Spellcasting; works with the GM Kit Monster card) or a Detailed NPC (full class build: background, class levels, subclass, HP per level, proficiencies, features, resources, spell slots and spells, weapons, armor, coins, magic items). Every choice has realistic options, custom entry and random: role, level, class, species and size, name, gender, age, alignment, equipment, attitude. Each NPC gets a generated description (looks, personality, voice, what they want) in Bio and a secret in GM notes. Also copies any character or compendium monster as a varied template, places tokens and deletes NPCs. Install with !npc install. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": [],
+  "modifies": {
+    "character": "write",
+    "attribute": "write",
+    "macro": "write",
+    "graphic": "write",
+    "state.NPCKit": "write"
+  },
+  "conflicts": []
+}

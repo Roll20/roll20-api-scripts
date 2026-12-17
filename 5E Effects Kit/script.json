@@ -1,0 +1,18 @@
+{
+  "name": "5E Effects Kit",
+  "script": "EffectsKit.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "Visual and sound effects for attacks and spells, played on the map for everyone on the page. Ranged attacks and spells fly from the attacker to the target and explode on impact (fire bolts, arrows, lightning, frost, acid, necrotic, radiant, force and psychic each look different); a miss flies on past the target and explodes on a wall behind it, or fizzles at the end of its range. Melee hits burst on the target (blood splatter on a crit), heals glow gold, and area spells explode at the aimed point (spheres), sweep from the caster (cones and lines) or ring the caster (emanations). Hit or miss comes from the card's own attack roll against the target's AC. Sounds play from Jukebox tracks with set names. Works with the GM Kit (monster attacks), Core Kit (weapon attacks) and Spell Kit (spells); settings, test buttons and a track list with !fx. Install with !fx install. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": [],
+  "modifies": {
+    "custfx": "write",
+    "jukeboxtrack": "write",
+    "macro": "write",
+    "state.EffectsKit": "write"
+  },
+  "conflicts": []
+}

@@ -1,0 +1,18 @@
+{
+  "name": "5E Place Kit",
+  "script": "PlaceKit.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "Place name generator made for the table: pick a size (hamlet, village, town, city, capital, kingdom, region, landmark), pick one of 5 names, and a journal handout is made at once, hidden from players: size and population, looks, what it's known for, an inn and its keeper, a landmark, market and ruler (kingdoms get a capital, banner, neighbours and exports), with a rumour, secret and current trouble in the GM notes. Options for tone, a shared regional ending and a first letter; famous places are never offered. Result card: label on the map, show to players, new details, delete; pairs with the NPC Kit (make the innkeeper or ruler) and the GM Kit (shop loot, GM Tools row). Install with !place install. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": [],
+  "modifies": {
+    "handout": "write",
+    "text": "write",
+    "macro": "write",
+    "state.PlaceKit": "write"
+  },
+  "conflicts": []
+}
