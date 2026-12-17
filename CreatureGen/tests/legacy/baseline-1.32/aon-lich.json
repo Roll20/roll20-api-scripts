@@ -1,0 +1,162 @@
+{
+  "character": {
+    "name": "lich"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +2", " +2"],
+    "CGen_Str": [" 10", " 10"],
+    "CGen_Dex": [" 14", " 14"],
+    "CGen_Con": [" —", " —"],
+    "CGen_Int": [" 22", " 22"],
+    "CGen_Wis": [" 14", " 14"],
+    "CGen_Cha": [" 16", " 16"],
+    "CGen_Base Atk": [" +5", " +5"],
+    "CGen_CMB": [" +5", " +5"],
+    "CGen_CMD": [" 25", " 25"],
+    "CGen_AC": ["23", "23"],
+    "CGen_touch": ["14", "14"],
+    "CGen_flat-footed": ["21", "21"],
+    "CGen_hp": ["111", "111"],
+    "CGen_Fort": [" +6", " +6"],
+    "CGen_Ref": [" +7", " +7"],
+    "CGen_Will": [" +11", " +11"],
+    "CGen_Size": ["Fine", "Fine"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM lich: Init: [[ 1d20+2 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM lich: Fort: [[ 1d20+6]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM lich: Ref: [[ 1d20+7]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM lich: Will: [[ 1d20+11]]"
+    },
+    {
+      "name": "SP-grave-touch",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=grave touch\"><span>grave touch</span></a> (9/day)</div>"
+    },
+    {
+      "name": "SP-paralyzing-touch",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=paralyzing touch\"><span>paralyzing touch</span></a> (DC 18)</div>"
+    },
+    {
+      "name": "SP-power-over-undead",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=power over undead\"><span>power over undead</span></a> (9/day, DC 18)</div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >lich</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{lich|SP-grave-touch}\">grave touch</a></span></div><div><span ><a href=\"!&#37;{lich|SP-paralyzing-touch}\">paralyzing touch</a></span></div><div><span ><a href=\"!&#37;{lich|SP-power-over-undead}\">power over undead</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_touch",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with touch!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+5]]</td></tr><tr><td>Damage:</td><td>[[1d8+5]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><p><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=paralyzing touch\"><span>paralyzing touch</span></a>  (DC 18)</p> </div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >lich</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{lich|ATK_touch}\">ATK_touch</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM lich: CMB: [[ 1d20+5]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >lich</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{lich|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{lich|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{lich|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Craft-(alchemy)",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Craft-(alchemy) [[1d20+20]]"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Intimidate [[1d20+17]]"
+    },
+    {
+      "name": "SK-Knowledge-(arcana)",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Knowledge-(arcana) [[1d20+20]]"
+    },
+    {
+      "name": "SK-Knowledge-(planes)",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Knowledge-(planes) [[1d20+20]]"
+    },
+    {
+      "name": "SK-Linguistics",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Linguistics [[1d20+20]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Perception [[1d20+24]]"
+    },
+    {
+      "name": "SK-Sense-Motive",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Sense-Motive [[1d20+24]]"
+    },
+    {
+      "name": "SK-Spellcraft",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Spellcraft [[1d20+20]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM lich SK-Stealth [[1d20+24]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >lich</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{lich|SK-Craft-(alchemy)}\">Craft (alchemy)</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Knowledge-(arcana)}\">Knowledge (arcana)</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Knowledge-(planes)}\">Knowledge (planes)</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Linguistics}\">Linguistics</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Sense-Motive}\">Sense Motive</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Spellcraft}\">Spellcraft</a></span></div><div><span ><a href=\"!&#37;{lich|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >lich</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Craft Wondrous Item\"><span>Craft Wondrous Item</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Defensive Combat Training\"><span>Defensive Combat Training</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Extend Spell\"><span>Extend Spell</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Lightning Reflexes\"><span>Improved Lightning Reflexes</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Iron Will\"><span>Iron Will</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Lightning Reflexes\"><span>Lightning Reflexes</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Maximize Spell\"><span>Maximize Spell</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Quicken Spell\"><span>Quicken Spell</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Scribe Scroll\"><span>Scribe Scroll</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Toughness\"><span>Toughness</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >lich</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>25</span></div><div><span >DR:</span> <span>15/bludgeoning and magic</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=life sight\"><span>life sight</span></a></span></div><div><span>Aura:</span></div><div><span title=\"(60-ft. radius, DC 18)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=fear \"><span>fear </span></a></span></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=cold\"><span>cold</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=electricity\"><span>electricity</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=undead traits\"><span>undead traits</span></a></span></div><div><span>Defensive Abilities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=channel resistance +4\"><span>channel resistance +4</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >lich</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{lich|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{lich|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{lich|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "lich",
+    "bar1": ["111", "111"],
+    "bar3": "23",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM lich has been generated successfully!"],
+  "errors": []
+}

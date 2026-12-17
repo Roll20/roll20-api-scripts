@@ -1,0 +1,142 @@
+{
+  "character": {
+    "name": "harpy"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +2", " +2"],
+    "CGen_Str": [" 12", " 12"],
+    "CGen_Dex": [" 15", " 15"],
+    "CGen_Con": [" 10", " 10"],
+    "CGen_Int": [" 7", " 7"],
+    "CGen_Wis": [" 12", " 12"],
+    "CGen_Cha": [" 17", " 17"],
+    "CGen_Base Atk": [" +7", " +7"],
+    "CGen_CMB": [" +8", " +8"],
+    "CGen_CMD": [" 21", " 21"],
+    "CGen_AC": ["16", "16"],
+    "CGen_touch": ["13", "13"],
+    "CGen_flat-footed": ["13", "13"],
+    "CGen_hp": ["38", "38"],
+    "CGen_Fort": [" +4", " +4"],
+    "CGen_Ref": [" +7", " +7"],
+    "CGen_Will": [" +6", " +6"],
+    "CGen_Size": ["Medium", "Medium"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM harpy: Init: [[ 1d20+2 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM harpy: Fort: [[ 1d20+4]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM harpy: Ref: [[ 1d20+7]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM harpy: Will: [[ 1d20+6]]"
+    },
+    {
+      "name": "SP-captivating-song",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=captivating song\"><span>captivating song</span></a></div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >harpy</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{harpy|SP-captivating-song}\">captivating song</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_morningstar(1)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with morningstar!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+8]]</td></tr><tr><td>Damage:</td><td>[[1d8+1]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_morningstar(2)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with morningstar!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+3]]</td></tr><tr><td>Damage:</td><td>[[1d8+1]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_2 talons",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 talons!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+3]]</td></tr><tr><td>Damage:</td><td>[[1d6]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >harpy</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{harpy|ATK_morningstar(1)}\">ATK_morningstar(1)</a></span></div><div><span ><a href=\"!&#37;{harpy|ATK_morningstar(2)}\">ATK_morningstar(2)</a></span></div><div><span ><a href=\"!&#37;{harpy|ATK_2 talons}\">ATK_2 talons</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM harpy: CMB: [[ 1d20+8]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >harpy</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{harpy|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{harpy|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{harpy|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Bluff",
+      "tokenAction": false,
+      "text": "!\n/w GM harpy SK-Bluff [[1d20+7]]"
+    },
+    {
+      "name": "SK-Fly",
+      "tokenAction": false,
+      "text": "!\n/w GM harpy SK-Fly [[1d20+12]]"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM harpy SK-Intimidate [[1d20+7]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM harpy SK-Perception [[1d20+7]]"
+    },
+    {
+      "name": "SK-Perform-(song)",
+      "tokenAction": false,
+      "text": "!\n/w GM harpy SK-Perform-(song) [[1d20+5]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >harpy</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{harpy|SK-Bluff}\">Bluff</a></span></div><div><span ><a href=\"!&#37;{harpy|SK-Fly}\">Fly</a></span></div><div><span ><a href=\"!&#37;{harpy|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{harpy|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{harpy|SK-Perform-(song)}\">Perform (song)</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >harpy</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Dodge\"><span>Dodge</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Flyby Attack\"><span>Flyby Attack</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Great Fortitude\"><span>Great Fortitude</span></a></span></div><div><span title=\"(Bluff)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Skill Focus\"><span>Skill Focus</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >harpy</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>21</span></div><div><span>Speed:</span></div><div><table><tr><td><span >20 ft.</span></td><td><span title=\"(average)\">fly 80 ft.</span></td></tr></table></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >harpy</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{harpy|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{harpy|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{harpy|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "harpy",
+    "bar1": ["38", "38"],
+    "bar3": "16",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM harpy has been generated successfully!"],
+  "errors": []
+}

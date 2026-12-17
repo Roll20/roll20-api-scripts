@@ -1,0 +1,137 @@
+{
+  "character": {
+    "name": "ghoul"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +2", " +2"],
+    "CGen_Str": [" 13", " 13"],
+    "CGen_Dex": [" 15", " 15"],
+    "CGen_Con": [" —", " —"],
+    "CGen_Int": [" 13", " 13"],
+    "CGen_Wis": [" 14", " 14"],
+    "CGen_Cha": [" 14", " 14"],
+    "CGen_Base Atk": [" +1", " +1"],
+    "CGen_CMB": [" +2", " +2"],
+    "CGen_CMD": [" 14", " 14"],
+    "CGen_AC": ["14", "14"],
+    "CGen_touch": ["12", "12"],
+    "CGen_flat-footed": ["12", "12"],
+    "CGen_hp": ["13", "13"],
+    "CGen_Fort": [" +2", " +2"],
+    "CGen_Ref": [" +2", " +2"],
+    "CGen_Will": [" +5", " +5"],
+    "CGen_Size": ["Fine", "Fine"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM ghoul: Init: [[ 1d20+2 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM ghoul: Fort: [[ 1d20+2]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM ghoul: Ref: [[ 1d20+2]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM ghoul: Will: [[ 1d20+5]]"
+    },
+    {
+      "name": "SP-paralysis",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=paralysis\"><span>paralysis</span></a> ([[1d4+1]] rounds, DC 13, elves are immune to this effect)</div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ghoul</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{ghoul|SP-paralysis}\">paralysis</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_bite",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with bite!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+3]]</td></tr><tr><td>Damage:</td><td>[[1d6+1]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=disease\"><span>disease</span></a> </div><div><p><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=paralysis\"><span>paralysis</span></a>  ([[1d4+1]] rounds, DC 13, elves are immune to this effect)</p> </div>"
+    },
+    {
+      "name": "ATK_2 claws",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 claws!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+3]]</td></tr><tr><td>Damage:</td><td>[[1d6+1]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=paralysis\"><span>paralysis</span></a> </div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ghoul</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{ghoul|ATK_bite}\">ATK_bite</a></span></div><div><span ><a href=\"!&#37;{ghoul|ATK_2 claws}\">ATK_2 claws</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM ghoul: CMB: [[ 1d20+2]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >ghoul</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{ghoul|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{ghoul|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{ghoul|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Acrobatics",
+      "tokenAction": false,
+      "text": "!\n/w GM ghoul SK-Acrobatics [[1d20+4]]"
+    },
+    {
+      "name": "SK-Climb",
+      "tokenAction": false,
+      "text": "!\n/w GM ghoul SK-Climb [[1d20+6]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM ghoul SK-Perception [[1d20+7]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM ghoul SK-Stealth [[1d20+7]]"
+    },
+    {
+      "name": "SK-Swim",
+      "tokenAction": false,
+      "text": "!\n/w GM ghoul SK-Swim [[1d20+3]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ghoul</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{ghoul|SK-Acrobatics}\">Acrobatics</a></span></div><div><span ><a href=\"!&#37;{ghoul|SK-Climb}\">Climb</a></span></div><div><span ><a href=\"!&#37;{ghoul|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{ghoul|SK-Stealth}\">Stealth</a></span></div><div><span ><a href=\"!&#37;{ghoul|SK-Swim}\">Swim</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ghoul</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Finesse\"><span>Weapon Finesse</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ghoul</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>14</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span>Defensive Abilities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=channel resistance +2\"><span>channel resistance +2</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >ghoul</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{ghoul|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{ghoul|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{ghoul|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "ghoul",
+    "bar1": ["13", "13"],
+    "bar3": "14",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM ghoul has been generated successfully!"],
+  "errors": []
+}

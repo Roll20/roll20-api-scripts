@@ -1,0 +1,107 @@
+{
+  "character": {
+    "name": "mummy"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +0", " +0"],
+    "CGen_Str": [" 24", " 24"],
+    "CGen_Dex": [" 10", " 10"],
+    "CGen_Con": [" —", " —"],
+    "CGen_Int": [" 6", " 6"],
+    "CGen_Wis": [" 15", " 15"],
+    "CGen_Cha": [" 15", " 15"],
+    "CGen_Base Atk": [" +6", " +6"],
+    "CGen_CMB": [" +13", " +13"],
+    "CGen_CMD": [" 23", " 23"],
+    "CGen_AC": ["20", "20"],
+    "CGen_touch": ["10", "10"],
+    "CGen_flat-footed": ["20", "20"],
+    "CGen_hp": ["60", "60"],
+    "CGen_Fort": [" +4", " +4"],
+    "CGen_Ref": [" +2", " +2"],
+    "CGen_Will": [" +8", " +8"],
+    "CGen_Size": ["Medium", "Medium"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM mummy: Init: [[ 1d20+0 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM mummy: Fort: [[ 1d20+4]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM mummy: Ref: [[ 1d20+2]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM mummy: Will: [[ 1d20+8]]"
+    },
+    {
+      "name": "ATK_slam",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with slam!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+14]]</td></tr><tr><td>Damage:</td><td>[[1d8+10]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=mummy rot\"><span>mummy rot</span></a> </div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >mummy</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{mummy|ATK_slam}\">ATK_slam</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM mummy: CMB: [[ 1d20+13]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >mummy</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{mummy|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{mummy|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM mummy SK-Perception [[1d20+16]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM mummy SK-Stealth [[1d20+11]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >mummy</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{mummy|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{mummy|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >mummy</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Power Attack\"><span>Power Attack</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Toughness\"><span>Toughness</span></a></span></div><div><span title=\"(Perception)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Skill Focus\"><span>Skill Focus</span></a></span></div><div><span title=\"(slam)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Focus\"><span>Weapon Focus</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >mummy</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>23</span></div><div><span >DR:</span> <span>5/—</span></div><div><span>Speed:</span></div><div><span >20 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span>Aura:</span></div><div><span title=\"(30 ft., paralyzed for 1d4 rounds, Will DC 16 negates)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=despair \"><span>despair </span></a></span></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=undead traits\"><span>undead traits</span></a></span></div><div><span>Weaknesses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=vulnerable to fire\"><span>vulnerable to fire</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >mummy</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{mummy|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{mummy|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{mummy|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "mummy",
+    "bar1": ["60", "60"],
+    "bar3": "20",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM mummy has been generated successfully!"],
+  "errors": []
+}

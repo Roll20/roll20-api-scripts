@@ -1,0 +1,127 @@
+{
+  "character": {
+    "name": "goblin"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +6", " +6"],
+    "CGen_Str": [" 11", " 11"],
+    "CGen_Dex": [" 15", " 15"],
+    "CGen_Con": [" 12", " 12"],
+    "CGen_Int": [" 10", " 10"],
+    "CGen_Wis": [" 9", " 9"],
+    "CGen_Cha": [" 6", " 6"],
+    "CGen_Base Atk": [" +1", " +1"],
+    "CGen_CMB": [" +0", " +0"],
+    "CGen_CMD": [" 12", " 12"],
+    "CGen_AC": ["16", "16"],
+    "CGen_touch": ["13", "13"],
+    "CGen_flat-footed": ["14", "14"],
+    "CGen_hp": ["6", "6"],
+    "CGen_Fort": [" +3", " +3"],
+    "CGen_Ref": [" +2", " +2"],
+    "CGen_Will": [" -1", " -1"],
+    "CGen_Size": ["Small", "Small"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM goblin: Init: [[ 1d20+6 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM goblin: Fort: [[ 1d20+3]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM goblin: Ref: [[ 1d20+2]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM goblin: Will: [[ 1d20-1]]"
+    },
+    {
+      "name": "ATK_short sword",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with short sword!</span></div><div><table><tr><td>Attack:</td><td>[[1d20cs>19+2]] (19-20)</td></tr><tr><td>Damage:</td><td>[[1d4]] </td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >goblin</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{goblin|ATK_short sword}\">ATK_short sword</a></span></div></div><div></div>"
+    },
+    {
+      "name": "RNG_short bow",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with short bow!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+4]] (×3)</td></tr><tr><td>Damage:</td><td>[[1d4]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "RNG",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >goblin</span></div><div><span >Ranged</span></div></div><div><span ><a href=\"!&#37;{goblin|RNG_short bow}\">RNG_short bow</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM goblin: CMB: [[ 1d20+0]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >goblin</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{goblin|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{goblin|RNG}\">Ranged</a></span></div><div><span ><a href=\"!&#37;{goblin|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Ride",
+      "tokenAction": false,
+      "text": "!\n/w GM goblin SK-Ride [[1d20+10]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM goblin SK-Stealth [[1d20+10]]"
+    },
+    {
+      "name": "SK-Swim",
+      "tokenAction": false,
+      "text": "!\n/w GM goblin SK-Swim [[1d20+4]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM goblin SK-Perception [[1d20-1]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >goblin</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{goblin|SK-Ride}\">Ride</a></span></div><div><span ><a href=\"!&#37;{goblin|SK-Stealth}\">Stealth</a></span></div><div><span ><a href=\"!&#37;{goblin|SK-Swim}\">Swim</a></span></div><div><span ><a href=\"!&#37;{goblin|SK-Perception}\">Perception</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >goblin</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Initiative\"><span>Improved Initiative</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >goblin</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>12</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >goblin</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{goblin|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{goblin|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{goblin|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "goblin",
+    "bar1": ["6", "6"],
+    "bar3": "16",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM goblin has been generated successfully!"],
+  "errors": []
+}

@@ -1,0 +1,195 @@
+{
+  "name": "Minotaur",
+  "cr": "4",
+  "mr": null,
+  "xp": 1200,
+  "flavour": "With the body of a powerfully built man and the head of a snarling bull, this creature stomps its hooves as if preparing to charge.",
+  "source": "Pathfinder RPG Bestiary pg. 206",
+  "classes": "",
+  "alignment": "CE",
+  "size": "Large",
+  "type": "monstrous humanoid",
+  "init": 0,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 10,
+  "aura": [],
+  "ac": {
+    "ac": 14,
+    "touch": 9,
+    "flatFooted": 14,
+    "details": "+5 natural, -1 size"
+  },
+  "hp": {
+    "hp": 45,
+    "dice": "6d10+12",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 6,
+      "riders": ""
+    },
+    "ref": {
+      "value": 5,
+      "riders": ""
+    },
+    "will": {
+      "value": 5,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [
+      {
+        "name": "natural cunning",
+        "riders": ""
+      }
+    ],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "greataxe",
+        "count": 1,
+        "bonuses": [9, 4],
+        "touch": false,
+        "damage": {
+          "dice": "3d6+6",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 3
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "greataxe +9/+4 (3d6+6/×3)"
+      },
+      {
+        "name": "gore",
+        "count": 1,
+        "bonuses": [4],
+        "touch": false,
+        "damage": {
+          "dice": "1d6+2",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "gore +4 (1d6+2)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "10 ft.",
+  "reach": "10 ft.",
+  "specialAttacks": [
+    {
+      "name": "powerful charge",
+      "riders": "(gore +11, 2d6+6)"
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 19,
+    "dex": 10,
+    "con": 15,
+    "int": 7,
+    "wis": 10,
+    "cha": 8
+  },
+  "bab": 6,
+  "cmb": {
+    "value": 11,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 21,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Great Fortitude",
+      "riders": ""
+    },
+    {
+      "name": "Improved Bull Rush",
+      "riders": ""
+    },
+    {
+      "name": "Power Attack",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Intimidate",
+      "bonus": 5,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 2,
+      "riders": ""
+    },
+    {
+      "name": "Survival",
+      "bonus": 10,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+4 Perception, +4 Survival",
+  "languages": "Giant",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Natural Cunning",
+      "kind": "Ex",
+      "text": "Although minotaurs are not especially intelligent, they possess innate cunning and logical ability. This gives them immunity to maze spells and prevents them from ever becoming lost. Further, they are never caught flat-footed."
+    }
+  ],
+  "ecology": {
+    "environment": "temperate ruins or underground",
+    "organization": "solitary, pair, or gang (3-4)",
+    "treasure": "standard (greataxe, other treasure)"
+  },
+  "warnings": []
+}

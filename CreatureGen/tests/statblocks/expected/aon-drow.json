@@ -1,0 +1,217 @@
+{
+  "name": "Drow",
+  "cr": "1/3",
+  "mr": null,
+  "xp": 135,
+  "flavour": "This dark-skinned elf stands in a battle-ready pose, her hair silver and eyes white and pupilless.",
+  "source": "Pathfinder RPG Bestiary pg. 114",
+  "classes": "Drow warrior 1",
+  "alignment": "CE",
+  "size": "Medium",
+  "type": "humanoid (elf)",
+  "init": 2,
+  "senses": [
+    {
+      "name": "darkvision 120 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 2,
+  "aura": [],
+  "ac": {
+    "ac": 15,
+    "touch": 12,
+    "flatFooted": 13,
+    "details": "+2 armor, +2 Dex, +1 shield"
+  },
+  "hp": {
+    "hp": 5,
+    "dice": "1d10",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 2,
+      "riders": ""
+    },
+    "ref": {
+      "value": 2,
+      "riders": ""
+    },
+    "will": {
+      "value": -1,
+      "riders": ""
+    },
+    "riders": "+2 vs. enchantment"
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "7",
+    "immune": [
+      {
+        "name": "sleep",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [
+      {
+        "name": "light blindness",
+        "riders": ""
+      }
+    ],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "rapier",
+        "count": 1,
+        "bonuses": [2],
+        "touch": false,
+        "damage": {
+          "dice": "1d6",
+          "type": "",
+          "crit": {
+            "range": 18,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "rapier +2 (1d6/18-20)"
+      }
+    ]
+  ],
+  "ranged": [
+    [
+      {
+        "name": "hand crossbow",
+        "count": 1,
+        "bonuses": [3],
+        "touch": false,
+        "damage": {
+          "dice": "1d4",
+          "type": "",
+          "crit": {
+            "range": 19,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["poison"]
+        },
+        "text": "hand crossbow +3 (1d4/19-20 plus poison)"
+      }
+    ]
+  ],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [],
+  "spellBlocks": [
+    {
+      "kind": "sla",
+      "caster": "",
+      "label": "Spell-Like Abilities",
+      "cl": 1,
+      "concentration": null,
+      "notes": "",
+      "levels": [
+        {
+          "level": "1/day",
+          "spells": [
+            {
+              "name": "dancing lights",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "darkness",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "faerie fire",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "extra": []
+    }
+  ],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 11,
+    "dex": 15,
+    "con": 10,
+    "int": 10,
+    "wis": 9,
+    "cha": 10
+  },
+  "bab": 1,
+  "cmb": {
+    "value": 1,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 13,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Weapon Finesse",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Perception",
+      "bonus": 2,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 2,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+2 Perception",
+  "languages": "Elven, Undercommon",
+  "sq": [
+    {
+      "name": "poison use",
+      "riders": ""
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Poison Use",
+      "kind": "Ex",
+      "text": "Drow are skilled in the use of poison and never risk accidentally poisoning themselves. Drow favor an insidious toxin that causes its victims to lapse into unconsciousness—this poison allows drow to capture slaves with great ease.Drow Poison—injury; save Fort DC 13; frequency 1/minute for 2 minutes; initial effect unconsciousness for 1 minute; secondary effect unconsciousness for 2d4 hours; cure 1 save."
+    }
+  ],
+  "ecology": {
+    "environment": "underground",
+    "organization": "pair, squad (3-4), patrol (5-8), or war party (10-40)",
+    "treasure": "NPC Gear (leather armor, light steel shield, rapier, hand crossbow with 20 bolts, drow poison [2 doses], 3d6 gp, other treasure)"
+  },
+  "warnings": []
+}

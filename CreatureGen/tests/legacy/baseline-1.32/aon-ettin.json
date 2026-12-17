@@ -1,0 +1,132 @@
+{
+  "character": {
+    "name": "ettin"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +3", " +3"],
+    "CGen_Str": [" 23", " 23"],
+    "CGen_Dex": [" 8", " 8"],
+    "CGen_Con": [" 15", " 15"],
+    "CGen_Int": [" 6", " 6"],
+    "CGen_Wis": [" 10", " 10"],
+    "CGen_Cha": [" 11", " 11"],
+    "CGen_Base Atk": [" +7", " +7"],
+    "CGen_CMB": [" +14", " +14"],
+    "CGen_CMD": [" 23", " 23"],
+    "CGen_AC": ["18", "18"],
+    "CGen_touch": ["8", "8"],
+    "CGen_flat-footed": ["18", "18"],
+    "CGen_hp": ["65", "65"],
+    "CGen_Fort": [" +9", " +9"],
+    "CGen_Ref": [" +2", " +2"],
+    "CGen_Will": [" +5", " +5"],
+    "CGen_Size": ["Large", "Large"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM ettin: Init: [[ 1d20+3 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM ettin: Fort: [[ 1d20+9]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM ettin: Ref: [[ 1d20+2]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM ettin: Will: [[ 1d20+5]]"
+    },
+    {
+      "name": "SP-superior-two-weapon-fighting",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=superior two-weapon fighting\"><span>superior two-weapon fighting</span></a></div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{ettin|SP-superior-two-weapon-fighting}\">superior two-weapon fighting</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_2 flails(1)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 flails!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+12]]</td></tr><tr><td>Damage:</td><td>[[2d6+6]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_2 flails(2)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 flails!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+7]]</td></tr><tr><td>Damage:</td><td>[[2d6+6]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{ettin|ATK_2 flails(1)}\">ATK_2 flails(1)</a></span></div><div><span ><a href=\"!&#37;{ettin|ATK_2 flails(2)}\">ATK_2 flails(2)</a></span></div></div><div></div>"
+    },
+    {
+      "name": "RNG_2 javelins",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 javelins!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+5]]</td></tr><tr><td>Damage:</td><td>[[1d8+6]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "RNG",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Ranged</span></div></div><div><span ><a href=\"!&#37;{ettin|RNG_2 javelins}\">RNG_2 javelins</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM ettin: CMB: [[ 1d20+14]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{ettin|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{ettin|RNG}\">Ranged</a></span></div><div><span ><a href=\"!&#37;{ettin|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{ettin|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Handle-Animal",
+      "tokenAction": false,
+      "text": "!\n/w GM ettin SK-Handle-Animal [[1d20+8]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM ettin SK-Perception [[1d20+12]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{ettin|SK-Handle-Animal}\">Handle Animal</a></span></div><div><span ><a href=\"!&#37;{ettin|SK-Perception}\">Perception</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Cleave\"><span>Cleave</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Initiative\"><span>Improved Initiative</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Overrun\"><span>Improved Overrun</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Iron Will\"><span>Iron Will</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Power Attack\"><span>Power Attack</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>23</span></div><div><span>Speed:</span></div><div><span >40 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=low-light vision\"><span>low-light vision</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >ettin</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{ettin|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{ettin|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{ettin|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "ettin",
+    "bar1": ["65", "65"],
+    "bar3": "18",
+    "size": [140, 140]
+  },
+  "feedback": ["/w GM ettin has been generated successfully!"],
+  "errors": []
+}

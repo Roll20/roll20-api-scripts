@@ -1,0 +1,29 @@
+Minotaur
+With the body of a powerfully built man and the head of a snarling bull, this creature stomps its hooves as if preparing to charge.
+Minotaur CR 4
+Source Pathfinder RPG Bestiary pg. 206
+XP 1,200
+CE Large monstrous humanoid
+Init +0; Senses darkvision 60 ft.; Perception +10
+Defense
+AC 14, touch 9, flat-footed 14 (+5 natural, –1 size)
+hp 45 (6d10+12)
+Fort +6, Ref +5, Will +5
+Defensive Abilities natural cunning
+Offense
+Speed 30 ft.
+Melee greataxe +9/+4 (3d6+6/×3) and gore +4 (1d6+2)
+Space 10 ft., Reach 10 ft.
+Special Attacks powerful charge (gore +11, 2d6+6)
+Statistics
+Str 19, Dex 10, Con 15, Int 7, Wis 10, Cha 8
+Base Atk +6; CMB +11; CMD 21
+Feats Great Fortitude, Improved Bull Rush, Power Attack
+Skills Intimidate +5, Perception +10, Stealth +2, Survival +10; Racial Modifiers +4 Perception, +4 Survival
+Languages Giant
+Ecology
+Environment temperate ruins or underground
+Organization solitary, pair, or gang (3–4)
+Treasure standard (greataxe, other treasure)
+Special Abilities
+Natural Cunning (Ex) Although minotaurs are not especially intelligent, they possess innate cunning and logical ability. This gives them immunity to maze spells and prevents them from ever becoming lost. Further, they are never caught flat-footed.

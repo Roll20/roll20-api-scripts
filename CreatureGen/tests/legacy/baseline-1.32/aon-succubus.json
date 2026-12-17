@@ -1,0 +1,167 @@
+{
+  "character": {
+    "name": "demon, succubus"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +3", " +3"],
+    "CGen_Str": [" 13", " 13"],
+    "CGen_Dex": [" 17", " 17"],
+    "CGen_Con": [" 20", " 20"],
+    "CGen_Int": [" 18", " 18"],
+    "CGen_Wis": [" 14", " 14"],
+    "CGen_Cha": [" 27", " 27"],
+    "CGen_Base Atk": [" +8", " +8"],
+    "CGen_CMB": [" +11", " +11"],
+    "CGen_CMD": [" 22", " 22"],
+    "CGen_AC": ["20", "20"],
+    "CGen_touch": ["13", "13"],
+    "CGen_flat-footed": ["17", "17"],
+    "CGen_hp": ["84", "84"],
+    "CGen_Fort": [" +7", " +7"],
+    "CGen_Ref": [" +9", " +9"],
+    "CGen_Will": [" +10", " +10"],
+    "CGen_Size": ["Fine", "Fine"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM demon, succubus: Init: [[ 1d20+3 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM demon, succubus: Fort: [[ 1d20+7]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM demon, succubus: Ref: [[ 1d20+9]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM demon, succubus: Will: [[ 1d20+10]]"
+    },
+    {
+      "name": "SP-energy-drain",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=energy drain\"><span>energy drain</span></a></div>"
+    },
+    {
+      "name": "SP-profane-gift",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=profane gift\"><span>profane gift</span></a></div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{demon, succubus|SP-energy-drain}\">energy drain</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SP-profane-gift}\">profane gift</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_2 claws",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 claws!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+11]]</td></tr><tr><td>Damage:</td><td>[[1d6+1]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{demon, succubus|ATK_2 claws}\">ATK_2 claws</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus: CMB: [[ 1d20+11]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{demon, succubus|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Bluff",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Bluff [[1d20+27]]"
+    },
+    {
+      "name": "SK-Diplomacy",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Diplomacy [[1d20+19]]"
+    },
+    {
+      "name": "SK-Disguise",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Disguise [[1d20+19]]"
+    },
+    {
+      "name": "SK-Escape-Artist",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Escape-Artist [[1d20+11]]"
+    },
+    {
+      "name": "SK-Fly",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Fly [[1d20+14]]"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Intimidate [[1d20+16]]"
+    },
+    {
+      "name": "SK-Knowledge-(local)",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Knowledge-(local) [[1d20+15]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Perception [[1d20+21]]"
+    },
+    {
+      "name": "SK-Sense-Motive",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Sense-Motive [[1d20+13]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM demon, succubus SK-Stealth [[1d20+14]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Bluff}\">Bluff</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Diplomacy}\">Diplomacy</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Disguise}\">Disguise</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Escape-Artist}\">Escape Artist</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Fly}\">Fly</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Knowledge-(local)}\">Knowledge (local)</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Sense-Motive}\">Sense Motive</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Agile Maneuvers\"><span>Agile Maneuvers</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Combat Reflexes\"><span>Combat Reflexes</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Iron Will\"><span>Iron Will</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Finesse\"><span>Weapon Finesse</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "SQ",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >SQ</span></div></div><div><span title=\"(alter self, Small or Medium humanoid)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=change shape\"><span>change shape</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>22</span></div><div><table><tr><td><span >DR:</span> <span>10/cold iron or good</span></td><td><span >SR:</span> <span>18</span></td></tr></table></div><div><span>Speed:</span></div><div><table><tr><td><span >30 ft.</span></td><td><span title=\"(average)\">fly 50 ft.</span></td></tr></table></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=detect good\"><span>detect good</span></a></span></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=electricity\"><span>electricity</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=fire\"><span>fire</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=poison\"><span>poison</span></a></span></div><div><span>Resistances:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=acid 10\"><span>acid 10</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=cold 10\"><span>cold 10</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >demon, succubus</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{demon, succubus|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|SQ}\">SQ</a></span></div><div><span ><a href=\"!&#37;{demon, succubus|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "demon, succubus",
+    "bar1": ["84", "84"],
+    "bar3": "20",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM demon, succubus has been generated successfully!"],
+  "errors": []
+}

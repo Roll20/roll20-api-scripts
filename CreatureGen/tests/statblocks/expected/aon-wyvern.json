@@ -1,0 +1,227 @@
+{
+  "name": "Wyvern",
+  "cr": "6",
+  "mr": null,
+  "xp": 2400,
+  "flavour": "A dark blue dragon, its wings immense and its tail tipped with a hooked stinger, lands on two taloned feet and roars a challenge.",
+  "source": "Pathfinder RPG Bestiary pg. 282",
+  "classes": "",
+  "alignment": "N",
+  "size": "Large",
+  "type": "dragon",
+  "init": 5,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    },
+    {
+      "name": "low-light vision",
+      "riders": ""
+    },
+    {
+      "name": "scent",
+      "riders": ""
+    }
+  ],
+  "perception": 18,
+  "aura": [],
+  "ac": {
+    "ac": 19,
+    "touch": 10,
+    "flatFooted": 18,
+    "details": "+1 Dex, +9 natural, -1 size"
+  },
+  "hp": {
+    "hp": 73,
+    "dice": "7d12+28",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 9,
+      "riders": ""
+    },
+    "ref": {
+      "value": 6,
+      "riders": ""
+    },
+    "will": {
+      "value": 8,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [
+      {
+        "name": "sleep",
+        "riders": ""
+      },
+      {
+        "name": "paralysis",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "20 ft.",
+      "riders": ""
+    },
+    {
+      "name": "fly 60 ft.",
+      "riders": "(poor)"
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "sting",
+        "count": 1,
+        "bonuses": [10],
+        "touch": false,
+        "damage": {
+          "dice": "1d6+4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["poison"]
+        },
+        "text": "sting +10 melee (1d6+4 plus poison)"
+      },
+      {
+        "name": "bite",
+        "count": 1,
+        "bonuses": [10],
+        "touch": false,
+        "damage": {
+          "dice": "2d6+4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["grab"]
+        },
+        "text": "bite +10 melee (2d6+4 plus grab)"
+      },
+      {
+        "name": "wings",
+        "count": 2,
+        "bonuses": [5],
+        "touch": false,
+        "damage": {
+          "dice": "1d6+2",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 wings +5 (1d6+2)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "10 ft.",
+  "reach": "5 ft.",
+  "specialAttacks": [],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 19,
+    "dex": 12,
+    "con": 18,
+    "int": 7,
+    "wis": 12,
+    "cha": 9
+  },
+  "bab": 7,
+  "cmb": {
+    "value": 12,
+    "riders": "(+16 grapple)"
+  },
+  "cmd": {
+    "value": 23,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Flyby Attack",
+      "riders": ""
+    },
+    {
+      "name": "Improved Initiative",
+      "riders": ""
+    },
+    {
+      "name": "Iron Will",
+      "riders": ""
+    },
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Fly",
+      "bonus": 5,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 18,
+      "riders": ""
+    },
+    {
+      "name": "Sense Motive",
+      "bonus": 11,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 7,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "",
+  "languages": "Draconic",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Poison",
+      "kind": "Ex",
+      "text": "Sting—injury; save DC 17; frequency 1/round for 6 rounds; effect 1d4 Constitution damage; cure 2 consecutive saves. The save DC is Constitution-based."
+    }
+  ],
+  "ecology": {
+    "environment": "temperate or warm hills",
+    "organization": "solitary, pair, or flight (3-6)",
+    "treasure": "standard"
+  },
+  "warnings": []
+}

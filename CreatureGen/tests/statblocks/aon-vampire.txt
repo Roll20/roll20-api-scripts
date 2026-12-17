@@ -1,0 +1,38 @@
+Vampire
+This alluring, raven-haired beauty casually wipes a trickle of blood from a pale cheek, then smiles to reveal needle-sharp fangs.
+Vampire CR 9
+Source Pathfinder RPG Bestiary pg. 270
+XP 6,400
+Female human vampire sorcerer 8
+CE Medium undead (augmented humanoid)
+Init +8; Senses darkvision 60 ft.; Perception +21
+Defense
+AC 23, touch 17, flat-footed 18 (+2 deflection, +4 Dex, +1 dodge, +6 natural)
+hp 102 (8d6+72); fast healing 5
+Fort +13, Ref +11, Will +12
+Defensive Abilities channel resistance +4; DR 10/magic and silver; Immune undead traits; Resist cold 10, electricity 10
+Weaknesses vampire weaknesses
+Offense
+Speed 30 ft.
+Melee slam +8 (1d4+4 plus energy drain)
+Special Attacks blood drain, children of the night, create spawn, dominate (DC 22), energy drain (2 levels, DC 22)
+Spell-Like Abilities (CL 8th, +7 touch)
+11/day—grave touch
+Sorcerer Spells Known (CL 8th, +8 ranged touch)
+4th (5/day)—greater invisibility
+3rd (5/day)—dispel magic, fireball (DC 21), vampiric touch
+2nd (8/day)—false life, invisibility, scorching ray, web (DC 20)
+1st (8/day)—burning hands (DC 19), chill touch (DC 19), disguise self, expeditious retreat, mage armor, magic missile
+0—acid splash, detect magic, light, mage hand, mending, message, open/close, read magic
+Bloodline undead
+Statistics
+Str 16, Dex 18, Con —, Int 14, Wis 16, Cha 26
+Base Atk +4; CMB +7; CMD 24
+Feats AlertnessB, Blind-Fight, Combat Casting, Combat ReflexesB, DodgeB, Eschew Materials, Extend Spell, Improved InitiativeB, Lightning ReflexesB, Silent Spell, Still Spell, ToughnessB, Weapon Finesse
+Skills Bluff +27, Knowledge (arcana) +13, Knowledge (religion) +10, Perception +21, Sense Motive +13, Spellcraft +13, Stealth +12, Use Magic Device +19; Racial Modifiers +8 Bluff, +8 Perception, +8 Sense Motive, +8 Stealth
+Languages Abyssal, Common, Draconic
+SQ change shape (dire bat or wolf, beast shape II), gaseous form, shadowless, spider climb
+Ecology
+Environment any
+Organization solitary or family (vampire plus 2–8 spawn)
+Treasure NPC gear (cloak of resistance +3, headband of alluring charisma +4, ring of protection +2)

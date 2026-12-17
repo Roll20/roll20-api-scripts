@@ -1,0 +1,187 @@
+{
+  "name": "Human Skeleton",
+  "cr": "1/3",
+  "mr": null,
+  "xp": 135,
+  "flavour": "The pile of bones suddenly stirs, rising up to take on a human shape. Its long, bony fingers reach out to claw at the living.",
+  "source": "Pathfinder RPG Bestiary pg. 250",
+  "classes": "",
+  "alignment": "NE",
+  "size": "Medium",
+  "type": "undead",
+  "init": 6,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 0,
+  "aura": [],
+  "ac": {
+    "ac": 16,
+    "touch": 12,
+    "flatFooted": 14,
+    "details": "+2 armor, +2 Dex, +2 natural"
+  },
+  "hp": {
+    "hp": 4,
+    "dice": "1d8",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 0,
+      "riders": ""
+    },
+    "ref": {
+      "value": 2,
+      "riders": ""
+    },
+    "will": {
+      "value": 2,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "5/bludgeoning",
+    "sr": "",
+    "immune": [
+      {
+        "name": "cold",
+        "riders": ""
+      },
+      {
+        "name": "undead traits",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "broken scimitar",
+        "count": 1,
+        "bonuses": [0],
+        "touch": false,
+        "damage": {
+          "dice": "1d6",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "broken scimitar +0 (1d6)"
+      },
+      {
+        "name": "claw",
+        "count": 1,
+        "bonuses": [-3],
+        "touch": false,
+        "damage": {
+          "dice": "1d4+1",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "claw -3 (1d4+1)"
+      }
+    ],
+    [
+      {
+        "name": "claws",
+        "count": 2,
+        "bonuses": [2],
+        "touch": false,
+        "damage": {
+          "dice": "1d4+2",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 claws +2 (1d4+2)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 15,
+    "dex": 14,
+    "con": null,
+    "int": null,
+    "wis": 10,
+    "cha": 10
+  },
+  "bab": 0,
+  "cmb": {
+    "value": 2,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 14,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Improved InitiativeB",
+      "riders": ""
+    }
+  ],
+  "skills": [],
+  "racialModifiers": "",
+  "languages": "",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": [
+      {
+        "name": "broken chain shirt",
+        "riders": ""
+      },
+      {
+        "name": "broken scimitar",
+        "riders": ""
+      }
+    ]
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "any",
+    "organization": "any",
+    "treasure": "none"
+  },
+  "warnings": []
+}

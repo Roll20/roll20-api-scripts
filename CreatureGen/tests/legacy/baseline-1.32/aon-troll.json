@@ -1,0 +1,122 @@
+{
+  "character": {
+    "name": "troll"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +2", " +2"],
+    "CGen_Str": [" 21", " 21"],
+    "CGen_Dex": [" 14", " 14"],
+    "CGen_Con": [" 23", " 23"],
+    "CGen_Int": [" 6", " 6"],
+    "CGen_Wis": [" 9", " 9"],
+    "CGen_Cha": [" 6", " 6"],
+    "CGen_Base Atk": [" +4", " +4"],
+    "CGen_CMB": [" +10", " +10"],
+    "CGen_CMD": [" 22", " 22"],
+    "CGen_AC": ["16", "16"],
+    "CGen_touch": ["11", "11"],
+    "CGen_flat-footed": ["14", "14"],
+    "CGen_hp": ["63", "63"],
+    "CGen_Fort": [" +11", " +11"],
+    "CGen_Ref": [" +4", " +4"],
+    "CGen_Will": [" +3", " +3"],
+    "CGen_Size": ["Large", "Large"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM troll: Init: [[ 1d20+2 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM troll: Fort: [[ 1d20+11]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM troll: Ref: [[ 1d20+4]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM troll: Will: [[ 1d20+3]]"
+    },
+    {
+      "name": "SP-rend",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=rend\"><span>rend</span></a> (2 claws, [[1d6+7]])</div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >troll</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{troll|SP-rend}\">rend</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_bite",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with bite!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+8]]</td></tr><tr><td>Damage:</td><td>[[1d8+5]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_2 claws",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 claws!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+8]]</td></tr><tr><td>Damage:</td><td>[[1d6+5]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >troll</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{troll|ATK_bite}\">ATK_bite</a></span></div><div><span ><a href=\"!&#37;{troll|ATK_2 claws}\">ATK_2 claws</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM troll: CMB: [[ 1d20+10]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >troll</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{troll|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{troll|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{troll|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM troll SK-Intimidate [[1d20+9]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM troll SK-Perception [[1d20+8]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >troll</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{troll|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{troll|SK-Perception}\">Perception</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >troll</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Intimidating Prowess\"><span>Intimidating Prowess</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Iron Will\"><span>Iron Will</span></a></span></div><div><span title=\"(Perception)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Skill Focus\"><span>Skill Focus</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >troll</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>22</span></div><div><span title=\"(acid or fire)\">Regeneration:</span> <span>5</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=low-light vision\"><span>low-light vision</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=scent\"><span>scent</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >troll</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{troll|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{troll|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{troll|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "troll",
+    "bar1": ["63", "63"],
+    "bar3": "16",
+    "size": [140, 140]
+  },
+  "feedback": ["/w GM troll has been generated successfully!"],
+  "errors": []
+}

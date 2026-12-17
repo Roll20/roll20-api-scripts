@@ -1,0 +1,171 @@
+{
+  "name": "Basilisk",
+  "cr": "5",
+  "mr": null,
+  "xp": 1600,
+  "flavour": "This squat, reptilian monster has eight legs, bony spurs jutting from its back, and eyes that glow with pale green fire.",
+  "source": "Pathfinder RPG Bestiary pg. 29",
+  "classes": "",
+  "alignment": "N",
+  "size": "Medium",
+  "type": "magical beast",
+  "init": -1,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    },
+    {
+      "name": "low-light vision",
+      "riders": ""
+    }
+  ],
+  "perception": 10,
+  "aura": [],
+  "ac": {
+    "ac": 17,
+    "touch": 9,
+    "flatFooted": 17,
+    "details": "-1 Dex, +8 natural"
+  },
+  "hp": {
+    "hp": 52,
+    "dice": "7d10+14",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 9,
+      "riders": ""
+    },
+    "ref": {
+      "value": 4,
+      "riders": ""
+    },
+    "will": {
+      "value": 5,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "20 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "bite",
+        "count": 1,
+        "bonuses": [10],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "bite +10 (1d8+4)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "gaze",
+      "riders": ""
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 16,
+    "dex": 8,
+    "con": 15,
+    "int": 2,
+    "wis": 13,
+    "cha": 11
+  },
+  "bab": 7,
+  "cmb": {
+    "value": 10,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 19,
+    "riders": "(31 vs. trip)"
+  },
+  "feats": [
+    {
+      "name": "Blind-Fight",
+      "riders": ""
+    },
+    {
+      "name": "Great Fortitude",
+      "riders": ""
+    },
+    {
+      "name": "Iron Will",
+      "riders": ""
+    },
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Perception",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 10,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+4 Stealth",
+  "languages": "",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Gaze",
+      "kind": "Ex",
+      "text": "Turn to stone permanently (as flesh to stone), range 30 feet, Fortitude DC 15 negates. A creature petrified in this matter that is then coated (not just splashed) with fresh basilisk blood (taken from a basilisk no more than 1 hour dead) is instantly restored to flesh. A single basilisk contains enough blood to coat 1d3 Medium creatures in this manner. The save DC is Constitution-based."
+    }
+  ],
+  "ecology": {
+    "environment": "any",
+    "organization": "solitary, pair, or colony (3-6)",
+    "treasure": "incidental"
+  },
+  "warnings": []
+}

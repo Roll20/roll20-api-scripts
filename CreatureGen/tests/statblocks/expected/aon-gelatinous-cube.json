@@ -1,0 +1,177 @@
+{
+  "name": "Gelatinous Cube",
+  "cr": "3",
+  "mr": null,
+  "xp": 800,
+  "flavour": "Bits of broken weapons, coins, and a partially digested skeleton are visible inside this quivering cube of slime.",
+  "source": "Pathfinder RPG Bestiary pg. 138",
+  "classes": "",
+  "alignment": "N",
+  "size": "Large",
+  "type": "ooze",
+  "init": -5,
+  "senses": [
+    {
+      "name": "blindsight 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": -5,
+  "aura": [],
+  "ac": {
+    "ac": 4,
+    "touch": 4,
+    "flatFooted": 4,
+    "details": "-5 Dex, -1 size"
+  },
+  "hp": {
+    "hp": 50,
+    "dice": "4d8+32",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 9,
+      "riders": ""
+    },
+    "ref": {
+      "value": -4,
+      "riders": ""
+    },
+    "will": {
+      "value": -4,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [
+      {
+        "name": "electricity",
+        "riders": ""
+      },
+      {
+        "name": "ooze traits",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "15 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "slam",
+        "count": 1,
+        "bonuses": [2],
+        "touch": false,
+        "damage": {
+          "dice": "1d6",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [
+            {
+              "dice": "1d6",
+              "type": "acid"
+            }
+          ],
+          "effects": []
+        },
+        "text": "slam +2 (1d6 plus 1d6 acid)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "10 ft.",
+  "reach": "5 ft.",
+  "specialAttacks": [
+    {
+      "name": "engulf",
+      "riders": ""
+    },
+    {
+      "name": "paralysis",
+      "riders": ""
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 10,
+    "dex": 1,
+    "con": 26,
+    "int": null,
+    "wis": 1,
+    "cha": 1
+  },
+  "bab": 3,
+  "cmb": {
+    "value": 4,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 9,
+    "riders": "(can't be tripped)"
+  },
+  "feats": [],
+  "skills": [],
+  "racialModifiers": "",
+  "languages": "",
+  "sq": [
+    {
+      "name": "transparent",
+      "riders": ""
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Acid",
+      "kind": "Ex",
+      "text": "A gelatinous cube's acid does not harm metal or stone."
+    },
+    {
+      "name": "Engulf",
+      "kind": "Ex",
+      "text": "Although it moves slowly, a gelatinous cube can simply engulf Large or smaller creatures in its path as a standard action. It cannot make a slam attack during a round in which it engulfs. The gelatinous cube merely has to move over the opponents, affecting as many as it can cover. Opponents can make attacks of opportunity against the cube, but if they do so they are not entitled to a saving throw. Those who do not attempt attacks of opportunity can attempt a DC 12 Reflex save to avoid being engulfed—on a success, they are pushed back or aside (opponent's choice) as the cube moves forward. Engulfed creatures are subject to the cube's paralysis and acid, gain the pinned condition, are in danger of suffocating, and are trapped within its body until they are no longer pinned. The save DC is Strength-based."
+    },
+    {
+      "name": "Paralysis",
+      "kind": "Ex",
+      "text": "A gelatinous cube secretes an anesthetizing slime. A target hit by a cube's melee or engulf attack must succeed on a DC 20 Fortitude save or be paralyzed for 3d6 rounds. The cube can automatically engulf a paralyzed opponent. The save DC is Constitution-based."
+    },
+    {
+      "name": "Transparent",
+      "kind": "Ex",
+      "text": "Due to its lack of coloration, a gelatinous cube is difficult to discern. A DC 15 Perception check is required to notice a motionless gelatinous cube. Any creature that fails to notice a gelatinous cube and walks into it is automatically engulfed."
+    }
+  ],
+  "ecology": {
+    "environment": "any underground",
+    "organization": "solitary",
+    "treasure": "incidental"
+  },
+  "warnings": []
+}

@@ -1,0 +1,153 @@
+{
+  "name": "Wolf",
+  "cr": "1",
+  "mr": null,
+  "xp": 400,
+  "flavour": "This powerful canine watches its prey with piercing yellow eyes, darting its tongue across sharp white teeth.",
+  "source": "Pathfinder RPG Bestiary pg. 278",
+  "classes": "",
+  "alignment": "N",
+  "size": "Medium",
+  "type": "animal",
+  "init": 2,
+  "senses": [
+    {
+      "name": "low-light vision",
+      "riders": ""
+    },
+    {
+      "name": "scent",
+      "riders": ""
+    }
+  ],
+  "perception": 8,
+  "aura": [],
+  "ac": {
+    "ac": 14,
+    "touch": 12,
+    "flatFooted": 12,
+    "details": "+2 Dex, +2 natural"
+  },
+  "hp": {
+    "hp": 13,
+    "dice": "2d8+4",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 5,
+      "riders": ""
+    },
+    "ref": {
+      "value": 5,
+      "riders": ""
+    },
+    "will": {
+      "value": 1,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "50 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "bite",
+        "count": 1,
+        "bonuses": [2],
+        "touch": false,
+        "damage": {
+          "dice": "1d6+1",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["trip"]
+        },
+        "text": "bite +2 (1d6+1 plus trip)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 13,
+    "dex": 15,
+    "con": 15,
+    "int": 2,
+    "wis": 12,
+    "cha": 6
+  },
+  "bab": 1,
+  "cmb": {
+    "value": 2,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 14,
+    "riders": "(18 vs. trip)"
+  },
+  "feats": [
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Perception",
+      "bonus": 8,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 6,
+      "riders": ""
+    },
+    {
+      "name": "Survival",
+      "bonus": 1,
+      "riders": "(+5 scent tracking)"
+    }
+  ],
+  "racialModifiers": "+4 Survival when tracking by scent",
+  "languages": "",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "cold or temperate forests",
+    "organization": "solitary, pair, or pack (3-12)",
+    "treasure": "none"
+  },
+  "warnings": []
+}

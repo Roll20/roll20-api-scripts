@@ -1,0 +1,172 @@
+{
+  "character": {
+    "name": "vampire"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +8", " +8"],
+    "CGen_Str": [" 16", " 16"],
+    "CGen_Dex": [" 18", " 18"],
+    "CGen_Con": [" —", " —"],
+    "CGen_Int": [" 14", " 14"],
+    "CGen_Wis": [" 16", " 16"],
+    "CGen_Cha": [" 26", " 26"],
+    "CGen_Base Atk": [" +4", " +4"],
+    "CGen_CMB": [" +7", " +7"],
+    "CGen_CMD": [" 24", " 24"],
+    "CGen_AC": ["23", "23"],
+    "CGen_touch": ["17", "17"],
+    "CGen_flat-footed": ["18", "18"],
+    "CGen_hp": ["102", "102"],
+    "CGen_Fort": [" +13", " +13"],
+    "CGen_Ref": [" +11", " +11"],
+    "CGen_Will": [" +12", " +12"],
+    "CGen_Size": ["Fine", "Fine"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM vampire: Init: [[ 1d20+8 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM vampire: Fort: [[ 1d20+13]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM vampire: Ref: [[ 1d20+11]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM vampire: Will: [[ 1d20+12]]"
+    },
+    {
+      "name": "SP-blood-drain",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=blood drain\"><span>blood drain</span></a></div>"
+    },
+    {
+      "name": "SP-children-of-the-night",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=children of the night\"><span>children of the night</span></a></div>"
+    },
+    {
+      "name": "SP-create-spawn",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=create spawn\"><span>create spawn</span></a></div>"
+    },
+    {
+      "name": "SP-dominate",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=dominate\"><span>dominate</span></a> (DC 22)</div>"
+    },
+    {
+      "name": "SP-energy-drain",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=energy drain\"><span>energy drain</span></a> (2 levels, DC 22)</div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >vampire</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{vampire|SP-blood-drain}\">blood drain</a></span></div><div><span ><a href=\"!&#37;{vampire|SP-children-of-the-night}\">children of the night</a></span></div><div><span ><a href=\"!&#37;{vampire|SP-create-spawn}\">create spawn</a></span></div><div><span ><a href=\"!&#37;{vampire|SP-dominate}\">dominate</a></span></div><div><span ><a href=\"!&#37;{vampire|SP-energy-drain}\">energy drain</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_slam",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with slam!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+8]]</td></tr><tr><td>Damage:</td><td>[[1d4+4]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><p><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=energy drain\"><span>energy drain</span></a>  (2 levels, DC 22)</p> </div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >vampire</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{vampire|ATK_slam}\">ATK_slam</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire: CMB: [[ 1d20+7]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >vampire</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{vampire|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{vampire|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{vampire|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Bluff",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Bluff [[1d20+27]]"
+    },
+    {
+      "name": "SK-Knowledge-(arcana)",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Knowledge-(arcana) [[1d20+13]]"
+    },
+    {
+      "name": "SK-Knowledge-(religion)",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Knowledge-(religion) [[1d20+10]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Perception [[1d20+21]]"
+    },
+    {
+      "name": "SK-Sense-Motive",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Sense-Motive [[1d20+13]]"
+    },
+    {
+      "name": "SK-Spellcraft",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Spellcraft [[1d20+13]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Stealth [[1d20+12]]"
+    },
+    {
+      "name": "SK-Use-Magic-Device",
+      "tokenAction": false,
+      "text": "!\n/w GM vampire SK-Use-Magic-Device [[1d20+19]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >vampire</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{vampire|SK-Bluff}\">Bluff</a></span></div><div><span ><a href=\"!&#37;{vampire|SK-Knowledge-(arcana)}\">Knowledge (arcana)</a></span></div><div><span ><a href=\"!&#37;{vampire|SK-Knowledge-(religion)}\">Knowledge (religion)</a></span></div><div><span ><a href=\"!&#37;{vampire|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{vampire|SK-Sense-Motive}\">Sense Motive</a></span></div><div><span ><a href=\"!&#37;{vampire|SK-Spellcraft}\">Spellcraft</a></span></div><div><span ><a href=\"!&#37;{vampire|SK-Stealth}\">Stealth</a></span></div><div><span ><a href=\"!&#37;{vampire|SK-Use-Magic-Device}\">Use Magic Device</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >vampire</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Alertness\"><span>Alertness</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Blind-Fight\"><span>Blind-Fight</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Combat Casting\"><span>Combat Casting</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Combat Reflexes\"><span>Combat Reflexes</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Dodge\"><span>Dodge</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Eschew Materials\"><span>Eschew Materials</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Extend Spell\"><span>Extend Spell</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Initiative\"><span>Improved Initiative</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Lightning Reflexes\"><span>Lightning Reflexes</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Silent Spell\"><span>Silent Spell</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Still Spell\"><span>Still Spell</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Toughness\"><span>Toughness</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Finesse\"><span>Weapon Finesse</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "SQ",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >vampire</span></div><div><span >SQ</span></div></div><div><span title=\"(dire bat or wolf, beast shape II)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=change shape\"><span>change shape</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=gaseous form\"><span>gaseous form</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=shadowless\"><span>shadowless</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=spider climb\"><span>spider climb</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >vampire</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>24</span></div><div><span >Fast Healing:</span> <span>5</span></div><div><span >DR:</span> <span>10/magic and silver</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=undead traits\"><span>undead traits</span></a></span></div><div><span>Resistances:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=cold 10\"><span>cold 10</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=electricity 10\"><span>electricity 10</span></a></span></div><div><span>Weaknesses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=vampire weaknesses\"><span>vampire weaknesses</span></a></span></div><div><span>Defensive Abilities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=channel resistance +4\"><span>channel resistance +4</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >vampire</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{vampire|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{vampire|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{vampire|SQ}\">SQ</a></span></div><div><span ><a href=\"!&#37;{vampire|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "vampire",
+    "bar1": ["102", "102"],
+    "bar3": "23",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM vampire has been generated successfully!"],
+  "errors": []
+}

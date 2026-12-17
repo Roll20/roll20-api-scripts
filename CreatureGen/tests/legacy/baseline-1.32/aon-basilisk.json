@@ -1,0 +1,117 @@
+{
+  "character": {
+    "name": "basilisk"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" -1", " -1"],
+    "CGen_Str": [" 16", " 16"],
+    "CGen_Dex": [" 8", " 8"],
+    "CGen_Con": [" 15", " 15"],
+    "CGen_Int": [" 2", " 2"],
+    "CGen_Wis": [" 13", " 13"],
+    "CGen_Cha": [" 11", " 11"],
+    "CGen_Base Atk": [" +7", " +7"],
+    "CGen_CMB": [" +10", " +10"],
+    "CGen_CMD": [" 19 (31 vs. trip)", " 19 (31 vs. trip)"],
+    "CGen_AC": ["17", "17"],
+    "CGen_touch": ["9", "9"],
+    "CGen_flat-footed": ["17", "17"],
+    "CGen_hp": ["52", "52"],
+    "CGen_Fort": [" +9", " +9"],
+    "CGen_Ref": [" +4", " +4"],
+    "CGen_Will": [" +5", " +5"],
+    "CGen_Size": ["Medium", "Medium"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM basilisk: Init: [[ 1d20-1 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM basilisk: Fort: [[ 1d20+9]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM basilisk: Ref: [[ 1d20+4]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM basilisk: Will: [[ 1d20+5]]"
+    },
+    {
+      "name": "SP-gaze",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=gaze\"><span>gaze</span></a></div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >basilisk</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{basilisk|SP-gaze}\">gaze</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_bite",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with bite!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+10]]</td></tr><tr><td>Damage:</td><td>[[1d8+4]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >basilisk</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{basilisk|ATK_bite}\">ATK_bite</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM basilisk: CMB: [[ 1d20+10]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >basilisk</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{basilisk|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{basilisk|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{basilisk|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM basilisk SK-Perception [[1d20+10]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM basilisk SK-Stealth [[1d20+10]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >basilisk</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{basilisk|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{basilisk|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >basilisk</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Blind-Fight\"><span>Blind-Fight</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Great Fortitude\"><span>Great Fortitude</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Iron Will\"><span>Iron Will</span></a></span></div><div><span title=\"(Perception)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Skill Focus\"><span>Skill Focus</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >basilisk</span></div><div><span >Defenses</span></div></div><div><span title=\"(31 vs. trip)\">CMD:</span> <span>19</span></div><div><span>Speed:</span></div><div><span >20 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=low-light vision\"><span>low-light vision</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >basilisk</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{basilisk|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{basilisk|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{basilisk|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "basilisk",
+    "bar1": ["52", "52"],
+    "bar3": "17",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM basilisk has been generated successfully!"],
+  "errors": []
+}

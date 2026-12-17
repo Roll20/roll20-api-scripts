@@ -1,0 +1,97 @@
+{
+  "character": {
+    "name": "zombie, human zombie"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +0", " +0"],
+    "CGen_Str": [" 17", " 17"],
+    "CGen_Dex": [" 10", " 10"],
+    "CGen_Con": [" —", " —"],
+    "CGen_Int": [" —", " —"],
+    "CGen_Wis": [" 10", " 10"],
+    "CGen_Cha": [" 10", " 10"],
+    "CGen_Base Atk": [" +1", " +1"],
+    "CGen_CMB": [" +4", " +4"],
+    "CGen_CMD": [" 14", " 14"],
+    "CGen_AC": ["12", "12"],
+    "CGen_touch": ["10", "10"],
+    "CGen_flat-footed": ["12", "12"],
+    "CGen_hp": ["12", "12"],
+    "CGen_Fort": [" +0", " +0"],
+    "CGen_Ref": [" +0", " +0"],
+    "CGen_Will": [" +3", " +3"],
+    "CGen_Size": ["Medium", "Medium"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM zombie, human zombie: Init: [[ 1d20+0 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM zombie, human zombie: Fort: [[ 1d20+0]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM zombie, human zombie: Ref: [[ 1d20+0]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM zombie, human zombie: Will: [[ 1d20+3]]"
+    },
+    {
+      "name": "ATK_slam",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with slam!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+4]]</td></tr><tr><td>Damage:</td><td>[[1d6+4]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >zombie, human zombie</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{zombie, human zombie|ATK_slam}\">ATK_slam</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM zombie, human zombie: CMB: [[ 1d20+4]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >zombie, human zombie</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{zombie, human zombie|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{zombie, human zombie|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >zombie, human zombie</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Toughness\"><span>Toughness</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "SQ",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >zombie, human zombie</span></div><div><span >SQ</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=staggered\"><span>staggered</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >zombie, human zombie</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>14</span></div><div><span >DR:</span> <span>5/slashing</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=undead traits\"><span>undead traits</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >zombie, human zombie</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{zombie, human zombie|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{zombie, human zombie|SQ}\">SQ</a></span></div><div><span ><a href=\"!&#37;{zombie, human zombie|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "zombie, human zombie",
+    "bar1": ["12", "12"],
+    "bar3": "12",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM zombie, human zombie has been generated successfully!"],
+  "errors": []
+}

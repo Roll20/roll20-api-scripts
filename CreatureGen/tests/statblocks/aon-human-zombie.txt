@@ -1,0 +1,24 @@
+Zombie, Human Zombie
+This walking corpse wears only a few soiled rags, its flesh rotting off its bones as it stumbles forward, arms outstretched.
+Human Zombie CR 1/2
+Source Pathfinder RPG Bestiary pg. 288
+XP 200
+NE Medium undead
+Init +0; Senses darkvision 60 ft.; Perception +0
+Defense
+AC 12, touch 10, flat-footed 12 (+2 natural)
+hp 12 (2d8+3)
+Fort +0, Ref +0, Will +3
+DR 5/slashing; Immune undead traits
+Offense
+Speed 30 ft.
+Melee slam +4 (1d6+4)
+Statistics
+Str 17, Dex 10, Con —, Int —, Wis 10, Cha 10
+Base Atk +1; CMB +4; CMD 14
+Feats ToughnessB
+SQ staggered
+Ecology
+Environment any
+Organization any
+Treasure none

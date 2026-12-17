@@ -1,0 +1,28 @@
+Giant, Hill Giant
+This hunched giant exudes power and a crude, stupid anger, its filthy fur clothing bespeaking a brutish and backwoods lifestyle.
+Hill Giant CR 7
+Source Pathfinder RPG Bestiary pg. 150
+XP 3,200
+CE Large humanoid (giant)
+Init –1; Senses low-light vision; Perception +6
+Defense
+AC 21, touch 8, flat-footed 21 (+4 armor, –1 Dex, +9 natural, –1 size)
+hp 85 (10d8+40)
+Fort +11, Ref +2, Will +3
+Defensive Abilities rock catching
+Offense
+Speed 40 ft. (30 ft. in armor)
+Melee greatclub +14/+9 (2d8+10) or 2 slams +13 (1d8+7)
+Ranged rock +6 (1d8+10)
+Space 10 ft., Reach 10 ft.
+Special Attacks rock throwing (120 ft.)
+Statistics
+Str 25, Dex 8, Con 19, Int 6, Wis 10, Cha 7
+Base Atk +7; CMB +15; CMD 24
+Feats Cleave, Intimidating Prowess, Martial Weapon Proficiency (greatclub), Power Attack, Weapon Focus (greatclub)
+Skills Climb +10, Intimidate +12, Perception +6
+Languages Giant
+Ecology
+Environment temperate hills
+Organization solitary, gang (2–5), band (6–8), raiding party (9–12 plus 1d4 dire wolves), or tribe (13–30 plus 35% noncombatants plus 1 barbarian or fighter chief of 4th–6th level, 11–16 dire wolves, 1–4 ogres, and 13–20 orc slaves)
+Treasure standard (hide armor, greatclub, other treasure)
