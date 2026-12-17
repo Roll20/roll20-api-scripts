@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener est prêt.',
     settings: 'Paramètres de CRL',
     languages: 'Choisir une langue',
     help: 'Commandes de CRL',
@@ -28,7 +27,7 @@ const TRANSLATION = {
     inspectOff: 'Arrêter l’inspection',
     new: 'Nouvel écouteur',
     openJournal: 'Ouvrir dans le Journal',
-    rebuildJournal: 'Reconstruire les documents',
+    rebuildJournal: 'Recréer les documents',
     rename: 'Renommer',
     setCommands: 'Définir les commandes',
     settings: 'Paramètres',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Écouteurs',
     turnOn: 'Activer l’écoute',
     turnOff: 'Couper l’écoute',
+    hideReady: 'Masquer au chargement',
+    allowApi: 'Vérifier les commandes API',
+    allowApiAll: 'Corriger tous les écouteurs',
+    confirmAllowApi: 'Oui, les modifier',
   },
   prompts: {
     newName: 'Nom du nouvel écouteur',
@@ -50,12 +53,12 @@ const TRANSLATION = {
     text: 'Texte à chercher - voir le document d’aide - vide pour tout',
     exclude: 'Texte qui arrête l’écouteur - séparez les morceaux par && - vide pour aucun',
     regex: 'Comment lire le texte',
-    who: 'Noms d’orateurs ou de personnages séparés par des virgules - vide pour tout le monde',
+    who: 'Noms d’auteurs ou de personnages séparés par des virgules - vide pour tout le monde',
     players: 'Noms de joueurs séparés par des virgules - vide pour tout le monde',
-    fields: 'Champs du modèle, par exemple subcategory=Attack && title~sword - vide pour tous',
+    fields: 'Champs du modèle comme subcategory=Attack && title~sword - vide pour tous',
     results: 'Résultat du jet',
-    total: 'Total du jet, par exemple 15 ou 19-20 - voir le document d’aide - vide pour tous',
-    natural: 'Résultat naturel du dé, par exemple 20 ou 1-2 - vide pour tous',
+    total: 'Total du jet comme 15 ou 19-20 - voir le document d’aide - vide pour tous',
+    natural: 'Résultat naturel du dé comme 20 ou 1-2 - vide pour tous',
     dice: 'Quels dés les vérifications examinent',
     cooldown: 'Secondes d’attente avant un nouveau déclenchement - 0 pour aucune',
     speaker: 'Envoyer les commandes en tant que',
@@ -93,7 +96,7 @@ const TRANSLATION = {
     text: 'Texte',
     exclude: 'Texte exclu',
     regex: 'Le texte est',
-    who: 'Orateurs / personnages',
+    who: 'Auteurs / personnages',
     players: 'Joueurs',
     fields: 'Champs du modèle',
     results: 'Résultat du jet',
@@ -122,10 +125,14 @@ const TRANSLATION = {
       label: 'Langue',
       desc: 'Langue des menus, messages et documents.',
     },
+    showReadyMessage: {
+      label: 'Afficher le message « prêt » au chargement',
+      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
+    },
   },
   inspect: {
     type: 'Type',
-    who: 'Orateur',
+    who: 'Auteur',
     character: 'Personnage',
     player: 'Joueur',
     template: 'Modèle de jet',
@@ -136,6 +143,7 @@ const TRANSLATION = {
     dice: 'dés',
     table: 'table',
     target: 'a un seuil de réussite',
+    notKept: 'non conservé par la feuille, donc non vérifié',
     crit: 'critique',
     fumble: 'échec critique',
     text: 'Texte (tel que lu par les écouteurs)',
@@ -146,7 +154,7 @@ const TRANSLATION = {
       disabled: 'désactivé',
       type: 'le type de message ne correspond pas',
       template: 'le modèle de jet ne correspond pas',
-      who: 'l’orateur ou le personnage ne correspond pas',
+      who: 'l’auteur ou le personnage ne correspond pas',
       player: 'le joueur ne correspond pas',
       field: 'le champ du modèle ne correspond pas',
       text: 'texte introuvable',
@@ -164,6 +172,12 @@ const TRANSLATION = {
     listeningOff: 'L’écoute est désactivée. Tapez !crl on pour l’activer.',
     readyHint:
       '{count} écouteur(s). Tapez !crl pour le menu ou !crl help pour toutes les commandes.',
+    apiSkipped:
+      'L’écouteur « {name} » correspondrait à cette commande API, mais il ignore les commandes API. Les écouteurs de la version 1 les vérifiaient ; les mises à niveau antérieures à 2.2.0 ont perdu ce comportement.',
+    confirmAllowApi:
+      '{count} écouteur(s) ignorent les commandes API : {names}. Leur faire tous vérifier les commandes API, comme les écouteurs de la version 1 ? Les écouteurs créés en version 2 ignorent aussi les commandes API ; ne continuez que si chacun d’eux doit réagir à des commandes comme !splay.',
+    allowApiDone: '{count} écouteur(s) vérifient désormais les commandes API.',
+    allowApiNone: 'Tous les écouteurs vérifient déjà les commandes API.',
     loopStopped:
       'L’écouteur « {name} » s’est déclenché trop souvent en peu de temps, sans doute parce que ses commandes le redéclenchent ; il a donc été désactivé.',
     noCommands: 'L’écouteur « {name} » n’a aucune commande à exécuter.',
@@ -173,7 +187,7 @@ const TRANSLATION = {
     deleted: 'L’écouteur « {name} » a été supprimé.',
     inspectOn: 'Le prochain message du chat sera inspecté et le résultat vous sera chuchoté.',
     inspectOff: 'L’inspecteur a été désactivé.',
-    journalRebuilt: 'Les documents « {help} » et « {deck} » ont été reconstruits.',
+    journalRebuilt: 'Les documents « {help} » et « {deck} » ont été recréés.',
   },
   errors: {
     gmOnly: 'Seul un MJ peut utiliser les commandes de Customizable Roll Listener.',
@@ -218,7 +232,7 @@ const TRANSLATION = {
     badCooldown: 'Utilisez un nombre entier de secondes entre 0 et 3600.',
     badSpeaker: 'Utilisez default, crl ou roller.',
     badSetting: 'Les paramètres sont : {keys}.',
-    noStore: 'Vérifiez les erreurs dans la console API, puis redémarrez le sandbox.',
+    noStore: 'Vérifiez les erreurs dans la console API, puis redémarrez le bac à sable de l’API.',
   },
   help: {
     menu: 'Affiche la liste des écouteurs.',
@@ -231,12 +245,14 @@ const TRANSLATION = {
     move: 'Avance ou recule un écouteur dans l’ordre de vérification.',
     test: 'Exécute maintenant les commandes d’un écouteur, comme si un 20 naturel avait été obtenu.',
     delete: 'Supprime un écouteur et ses commandes (après confirmation).',
+    allowApi:
+      'Fait vérifier les commandes API à chaque écouteur qui les ignore, comme les écouteurs de la version 1 (après confirmation).',
     inspect:
       'Chuchote une analyse du prochain message du chat et des écouteurs qu’il déclencherait.',
     inspectOff: 'Cesse d’attendre un message à inspecter.',
     onOff: 'Active ou désactive toute l’écoute.',
     config: 'Affiche ou modifie les paramètres généraux.',
-    journal: 'Reconstruit les documents d’aide et de tableau de commandes.',
+    journal: 'Recrée les documents Aide et Panneau de commandes.',
     help: 'Affiche cette liste.',
     optionsTitle: 'Options',
     options:
@@ -248,17 +264,17 @@ const TRANSLATION = {
   store: {
     bio: 'Ce personnage appartient au mod Customizable Roll Listener. Chaque capacité est un écouteur : la capacité contient les commandes à exécuter, et sa description contient les règles de l’écouteur.',
     bioHelp:
-      'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document Tableau de commandes. Supprimer une capacité supprime son écouteur.',
+      'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document « Command Deck » (Panneau de commandes). Supprimer une capacité supprime son écouteur.',
   },
   deck: {
-    subtitle: 'Tableau de commandes',
+    subtitle: 'Panneau de commandes',
     listeners: 'Écouteurs',
     listenersDesc: 'Voir, créer, modifier et tester les écouteurs.',
     listening: 'Écoute',
     listeningDesc: 'Activer ou désactiver tous les écouteurs d’un coup.',
     tools: 'Outils',
     toolsDesc:
-      'Inspecter un message du chat, modifier les paramètres, reconstruire les documents ou lire l’aide.',
+      'Inspecter un message du chat, modifier les paramètres, recréer les documents ou lire l’aide.',
     footer:
       'Toutes les commandes sont réservées au MJ. Voir le document « {help} » pour les détails.',
   },
@@ -273,7 +289,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Tableau de commandes).',
+        'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Panneau de commandes, « Command Deck » dans le Journal).',
         'Cliquez sur Nouvel écouteur et donnez-lui un nom, par exemple Son critique.',
         'Cliquez sur Modifier à côté de Résultat du jet et choisissez Critique.',
         'Cliquez sur Définir les commandes et saisissez ce qu’il faut exécuter, par exemple !roll20AM --audio,play|Crit.',
@@ -287,7 +303,7 @@ const TRANSLATION = {
         'Table d’échecs critiques sur un 1 naturel dans le modèle d’attaque D&D 5e 2014 : --templates atkdmg atk --natural 1',
         'Réagir à un résultat de table aléatoire : --text Combat',
         'Pour un seul personnage : --who Alice',
-        'Un total de 20 ou plus sur le premier jet en ligne d’un jet de « Force » : --text Force && ## --total >=20',
+        'Un total de 20 ou plus sur le premier jet en ligne d’un jet de « Strength » : --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Son critique --results crit --commands !roll20AM --audio,play|Crit',
@@ -305,7 +321,7 @@ const TRANSLATION = {
         '## dans le texte représente un jet en ligne ; les vérifications de jet n’examinent alors que les jets trouvés à cet endroit. Sans ##, tous les jets du message sont vérifiés.',
         'Le texte peut être une expression régulière au lieu de texte simple (--regex on).',
         'Texte exclu : morceaux de texte, séparés par &&, qui arrêtent l’écouteur dès que l’un d’eux apparaît, comme --text sword --exclude dagger. Ils sont cherchés comme le texte, et lus comme des expressions régulières avec --regex on.',
-        'Orateurs / personnages : le nom affiché dans le chat, ou le nom du personnage dans le modèle de jet. Joueurs : le nom d’affichage du joueur.',
+        'Auteurs / personnages : le nom affiché dans le chat, ou le nom du personnage dans le modèle de jet. Joueurs : le nom d’affichage du joueur.',
         'Champs du modèle : conditions sur les champs listés par Inspecter, par exemple subcategory=Attack ou title~sword, séparées par &&. = et != comparent la valeur entière, ~ et !~ cherchent du texte dedans, et la casse est ignorée. Un champ absent compte comme vide. Utilisez-le plutôt que --text quand vous visez un seul champ, car --text cherche aussi dans le HTML caché d’une carte Beacon.',
       ],
     },
@@ -319,6 +335,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Fiche',
       colNames: 'Noms des modèles',
+      anyGame: 'Tout jeu (intégré)',
       links: 'En savoir plus sur les modèles de jet :',
       builtIn: 'Roll20 : modèles de jet intégrés',
       dnd5e2014: 'Roll20 : modèles de jet D&D 5e (2014)',
@@ -328,12 +345,12 @@ const TRANSLATION = {
       heading: 'Vérifications de jet',
       points: [
         'Résultat du jet : critique (la face la plus haute du dé, ou la plage cs), échec critique (un 1, ou la plage cf), réussite (au moins un dé atteint le seuil écrit dans le jet, comme 1d20>15 ou la réserve de dés 5d6>4), échec (un jet avec un seuil et aucune réussite). Plusieurs résultats signifient n’importe lequel d’entre eux.',
-        'La réussite et l’échec ne fonctionnent qu’avec des jets qui portent leur propre seuil. Les attaques, jets de sauvegarde et tests des fiches D&D sont des jets simples comme 1d20+5, car la fiche ne connaît ni l’AC ni le DC : ils ne sont donc jamais une réussite ni un échec. Pour réagir quand une AC ou un DC est atteint, utilisez Total du jet, comme >=15.',
+        'La réussite et l’échec ne fonctionnent qu’avec des jets qui portent leur propre seuil. Les attaques, jets de sauvegarde et tests des fiches D&D sont des jets simples comme 1d20+5, car la fiche ne connaît ni la CA ni le DD : ils ne sont donc jamais une réussite ni un échec. Pour réagir quand une CA ou un DD est atteint, utilisez Total du jet, comme >=15.',
         'Total du jet : un nombre, une comparaison comme >=15, ou une plage comme 19-20.',
         'Dé naturel : la face sur laquelle un dé est tombé, comme 20, ou <=2.',
         'Dés vérifiés : auto n’examine que les d20 quand il y en a un, pour que les dés de dégâts sur leur face maximale ne comptent pas comme des critiques. Choisissez N’importe quel dé, ou une taille comme d100, pour changer cela.',
         'Les dés écartés (avantage et désavantage) et les dés relancés sont ignorés.',
-        'La fiche D&D 5E by Roll20 (2014) lance l’avantage et le désavantage comme deux jets de d20 séparés (r1 et r2), CRL vérifie donc les deux : avec l’avantage, un 1 sur le dé le plus bas compte quand même comme échec critique, et avec le désavantage, un 20 sur le dé le plus haut compte quand même comme critique.',
+        'La feuille D&D 5E by Roll20 (2014) lance toujours deux d20 (r1 et r2). CRL vérifie celui que la feuille conserve : r1 pour un jet normal, le plus haut avec avantage et le plus bas avec désavantage. Quand la feuille est réglée pour toujours lancer avec avantage, elle affiche les deux et le joueur choisit, donc CRL vérifie les deux. Un écouteur dont le texte contient r2=## vérifie toujours r2.',
         'Un écouteur se déclenche quand au moins un jet remplit toutes les vérifications de jet.',
       ],
     },
@@ -341,7 +358,7 @@ const TRANSLATION = {
       heading: 'Commandes de chat',
       intro:
         'Toutes les commandes sont réservées au MJ. Un écouteur peut être désigné par son nom ou son ID.',
-      mods: "D'autres mods, tels que ScriptCards, peuvent également envoyer ces commandes. Leurs réponses sont murmurées au MJ.",
+      mods: "D'autres mods, tels que ScriptCards, peuvent également envoyer ces commandes. Leurs réponses sont chuchotées au MJ.",
       colCommand: 'Commande',
       colDesc: 'Ce qu’elle fait',
     },
@@ -358,7 +375,7 @@ const TRANSLATION = {
       exclude:
         'Texte qui arrête l’écouteur : si un morceau apparaît, il ne se déclenche pas. Séparez les morceaux par &&. Cherché comme --text.',
       regex: 'on pour lire le texte comme des expressions régulières, off pour du texte simple.',
-      who: 'Noms d’orateurs ou de personnages, séparés par des virgules.',
+      who: 'Noms d’auteurs ou de personnages, séparés par des virgules.',
       players: 'Noms d’affichage des joueurs, séparés par des virgules.',
       fields:
         'Conditions sur les champs du modèle, séparées par && : name=value (est), name!=value (n’est pas), name~text (contient), name!~text (ne contient pas). Avec --regex on, ~ lit une expression régulière.',
@@ -406,7 +423,7 @@ const TRANSLATION = {
     inspector: {
       heading: 'L’inspecteur',
       points: [
-        'Cliquez sur Inspecter le prochain message, puis faites le jet. CRL chuchote ce qu’il a vu : le type de message, l’orateur, le personnage, le modèle et ses champs, chaque jet avec ses dés, le texte examiné par les écouteurs, le contenu brut (le message tel que Roll20 l’a envoyé, avec les images intégrées raccourcies, que --text examine aussi), et pourquoi chaque écouteur s’est déclenché ou non.',
+        'Cliquez sur Inspecter le prochain message, puis faites le jet. CRL chuchote ce qu’il a vu : le type de message, l’auteur, le personnage, le modèle et ses champs, chaque jet avec ses dés, le texte examiné par les écouteurs, le contenu brut (le message tel que Roll20 l’a envoyé, avec les images intégrées raccourcies, que --text examine aussi), et pourquoi chaque écouteur s’est déclenché ou non.',
         'Utilisez-le pour trouver le nom de modèle d’une fiche, ou pour voir ce qu’envoie une fiche Beacon (comme D&D 2024).',
         'Les fiches Beacon publient des cartes de jet au lieu de modèles de jet. CRL les lit : le modèle est la première classe de la carte (dnd-2024 pour D&D 2024), le personnage, le titre (comme Test de Dextérité) et la sous-catégorie deviennent des champs, et chaque jet du détail est un jet ; les vérifications critique, échec critique, total et naturel fonctionnent donc.',
       ],
@@ -430,6 +447,8 @@ const TRANSLATION = {
         'Un texte qui ne contient que des caractères simples devient du texte simple et ignore désormais les majuscules et minuscules. Un texte utilisant des symboles d’expression régulière reste une expression régulière.',
         'Les écouteurs avec un résultat de jet mais sans ## échouaient avec « not parseable » ; ils vérifient désormais tous les jets du message.',
         'Échec signifie désormais un jet à seuil sans aucune réussite ; un jet exactement égal au seuil est une réussite.',
+        'La version 1 vérifiait chaque message, y compris les commandes API comme !splay fireballsound, donc les écouteurs convertis vérifient tous les types de message. Les écouteurs mis à niveau par les versions 2.0.0 à 2.1.0 ignorent les commandes API ; la première fois que l’un d’eux aurait correspondu à une commande API, CRL chuchote au MJ un bouton qui corrige cela.',
+        'Pour corriger d’un coup tous les écouteurs mis à niveau, tapez !crl allowapi. La commande nomme les écouteurs qui ignorent les commandes API et demande avant de les modifier.',
         'Les commandes de la version 1 fonctionnent toujours :',
       ],
       colV1: 'Version 1',
@@ -440,7 +459,7 @@ const TRANSLATION = {
       points: [
         'Rien ne se passe : vérifiez que l’écoute est activée et que l’écouteur est activé, puis utilisez l’inspecteur pour voir quel filtre échoue.',
         'Les jets d’une fiche ne sont pas reconnus : inspectez-en un ; le nom de modèle et les champs affichés sont ce sur quoi filtrer.',
-        'Les fiches Beacon (comme D&D 2024) nécessitent le sandbox Experimental Mod pour que les mods voient leurs jets.',
+        'Les fiches Beacon (comme D&D 2024) nécessitent le bac à sable Mod « Experimental » pour que les mods voient leurs jets.',
         'Les commandes utilisant @{…} ou %{…} les perdent quand elles sont tapées dans !crl ; modifiez plutôt la capacité dans le Journal.',
         'Dés de dégâts comptés comme critiques : réglez Dés vérifiés sur d20.',
         'Les erreurs sont écrites dans la console API avec le préfixe « Customizable Roll Listener ».',
@@ -452,6 +471,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Langue',
       colNative: 'Nom natif',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',
@@ -460,6 +480,13 @@ const TRANSLATION = {
       support: 'Signalez les problèmes sur les forums Roll20 ou sur le dépôt GitHub.',
       wiki: 'Page wiki de la version 1',
     },
+  },
+  welcome: {
+    body: "**Customizable Roll Listener {version}** est installé. Il exécute des commandes de chat quand un jet ou un message correspondant apparaît dans le chat. Créez votre premier écouteur avec {button}, ou ouvrez le document d'aide.",
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
   },
 };
 

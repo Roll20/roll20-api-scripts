@@ -4,17 +4,20 @@
 // being copied (Roll20 does not copy the state object).
 
 import {
+  CHECKBOX_USEROPTIONS,
   DEFAULT_CONFIG,
   DEFAULT_LISTENER,
   LISTENER_SPEAKER_OPTIONS,
   MAX_COOLDOWN_SECONDS,
   MAX_LIST_ITEMS,
   MAX_TEXT_TERMS,
+  MESSAGE_TYPES,
   RESULT_ALIASES,
   RULES_MARKER,
   SCHEMA_VERSION,
   SPEAKER_OPTIONS,
   STATE_KEY,
+  USEROPTION_KEYS,
 } from './constants.js';
 import { getLocale, normalizeLocale } from './i18n.js';
 import { ROLL_PLACEHOLDER } from './match.js';
@@ -39,33 +42,11 @@ export function getState() {
  */
 export function initialiseState() {
   const s = getState();
-  let migratedFrom = null;
-  if (s.schemaVersion !== SCHEMA_VERSION) {
-    // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
-    if (s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s)) {
-      migratedFrom = 1;
-    }
-    const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
-    if (migratedFrom === 1) {
-      config.enabled = s.listen !== 'off';
-    }
-    const fresh = {
-      schemaVersion: SCHEMA_VERSION,
-      config,
-      characterId: toText(s.characterId || s.help),
-      listeners: isRecord(s.listeners) ? s.listeners : {},
-      order: Array.isArray(s.order) ? s.order : [],
-      notices: isRecord(s.notices) ? s.notices : {},
-    };
-    for (const key of Object.keys(s)) {
-      delete s[key];
-    }
-    Object.assign(s, fresh);
-  }
+  const migratedFrom = s.schemaVersion === SCHEMA_VERSION ? null : migrateState(s);
   s.config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
   s.config.language = getLocale(s.config.language);
   s.listeners = isRecord(s.listeners) ? s.listeners : {};
-  s.order = Array.isArray(s.order) ? s.order.filter((id) => id in s.listeners) : [];
+  s.order = Array.isArray(s.order) ? s.order.filter((id) => Object.hasOwn(s.listeners, id)) : [];
   for (const id of Object.keys(s.listeners)) {
     s.listeners[id] = normaliseListener(s.listeners[id]);
     if (!s.order.includes(id)) {
@@ -74,6 +55,34 @@ export function initialiseState() {
   }
   s.notices = isRecord(s.notices) ? s.notices : {};
   return migratedFrom;
+}
+
+/**
+ * Rewrites an older state in the current schema, keeping what it can.
+ *
+ * @param {object} s State (changed in place).
+ * @returns {number|null} 1 when it was a version 1 install, otherwise null.
+ */
+function migrateState(s) {
+  // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
+  const fromV1 = s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s);
+  const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
+  if (fromV1) {
+    config.enabled = s.listen !== 'off';
+  }
+  const fresh = {
+    schemaVersion: SCHEMA_VERSION,
+    config,
+    characterId: toText(s.characterId || s.help),
+    listeners: isRecord(s.listeners) ? s.listeners : {},
+    order: Array.isArray(s.order) ? s.order : [],
+    notices: isRecord(s.notices) ? s.notices : {},
+  };
+  for (const key of Object.keys(s)) {
+    delete s[key];
+  }
+  Object.assign(s, fresh);
+  return fromV1 ? 1 : null;
 }
 
 /**
@@ -104,7 +113,8 @@ export function setConfigValue(key, raw) {
       return true;
     }
     case 'enabled':
-    case 'listenToMods': {
+    case 'listenToMods':
+    case 'showReadyMessage': {
       const value = parseBoolean(raw);
       if (value === null) {
         return false;
@@ -123,6 +133,18 @@ export function setConfigValue(key, raw) {
     default:
       return false;
   }
+}
+
+/**
+ * Returns a One-Click useroption's value for setConfigValue. Roll20 sends an
+ * unticked checkbox as an empty string, which means off.
+ *
+ * @param {string} key Setting key.
+ * @param {*} raw Value from globalconfig.
+ * @returns {*} Value to store.
+ */
+function useroptionValue(key, raw) {
+  return CHECKBOX_USEROPTIONS.has(key) && toText(raw) === '' ? false : raw;
 }
 
 /**
@@ -148,9 +170,9 @@ export function applyGlobalConfig() {
   // applied and only re-apply on change; otherwise chat changes would be
   // overwritten on every restart.
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-  for (const key of ['speaker', 'listenToMods', 'language']) {
+  for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }
@@ -165,8 +187,25 @@ export function applyGlobalConfig() {
  * @returns {string[]} Items.
  */
 function cleanList(value, limit = MAX_LIST_ITEMS) {
-  const items = Array.isArray(value) ? value : toText(value) ? [value] : [];
+  let items = [];
+  if (Array.isArray(value)) {
+    items = value;
+  } else if (toText(value)) {
+    items = [value];
+  }
   return [...new Set(items.map(toText).filter(Boolean))].slice(0, limit);
+}
+
+/**
+ * Returns the known roll results in a list, under their usual names.
+ *
+ * @param {*} value Raw list.
+ * @returns {string[]} Results.
+ */
+function knownResults(value) {
+  const names = cleanList(value).map((r) => r.toLowerCase());
+  const known = names.filter((r) => Object.hasOwn(RESULT_ALIASES, r));
+  return [...new Set(known.map((r) => RESULT_ALIASES[r]))];
 }
 
 /**
@@ -178,12 +217,13 @@ function cleanList(value, limit = MAX_LIST_ITEMS) {
 export function normaliseListener(raw) {
   const src = isRecord(raw) ? raw : {};
   const cooldown = Number(src.cooldown);
-  const results = cleanList(src.results)
-    .map((r) => RESULT_ALIASES[r.toLowerCase()])
-    .filter(Boolean);
+  const results = knownResults(src.results);
+  // Without its roll results a listener would fire on every message, so one
+  // saved with none that CRL knows is switched off.
+  const lostResults = results.length === 0 && (src.results?.length ?? 0) > 0;
   return {
     name: toText(src.name),
-    enabled: src.enabled !== false,
+    enabled: src.enabled !== false && !lostResults,
     templates: cleanList(src.templates),
     types: cleanList(src.types).map((t) => t.toLowerCase()),
     text: cleanList(src.text, MAX_TEXT_TERMS),
@@ -192,7 +232,7 @@ export function normaliseListener(raw) {
     who: cleanList(src.who),
     players: cleanList(src.players),
     fields: cleanList(src.fields, MAX_TEXT_TERMS),
-    results: [...new Set(results)],
+    results,
     total: toText(src.total),
     natural: toText(src.natural),
     dice: toText(src.dice) || DEFAULT_LISTENER.dice,
@@ -207,7 +247,8 @@ export function normaliseListener(raw) {
  * {txt, templates, roll}. Version 1 turned the first "##" of each text into
  * the pattern \$\[\[\d\]\] and matched text as a regular expression; text
  * that only holds plain characters becomes plain text, anything else stays
- * a regular expression.
+ * a regular expression. Version 1 checked every message, API commands such
+ * as "!splay fireballsound" included, so the listener gets every type.
  *
  * @param {object} rules Version 1 rules.
  * @param {string} name Listener name.
@@ -224,9 +265,11 @@ export function convertV1Rules(rules, name) {
   return normaliseListener({
     name,
     templates: toList(rules.templates),
+    types: [...MESSAGE_TYPES],
     text,
     regex,
-    results: toList(rules.roll),
+    // Unknown names are left out first, so an upgrade never switches a listener off.
+    results: knownResults(toList(rules.roll)),
   });
 }
 
@@ -264,7 +307,8 @@ export function parseStoredRules(description, name) {
  * @returns {string} JSON text.
  */
 export function serialiseRules(listener) {
-  const { name: _name, ...rules } = listener;
+  const rules = { ...listener };
+  delete rules.name;
   return JSON.stringify({ [RULES_MARKER]: SCHEMA_VERSION, ...rules });
 }
 
@@ -275,7 +319,9 @@ export function serialiseRules(listener) {
  */
 export function getListeners() {
   const s = getState();
-  return s.order.filter((id) => id in s.listeners).map((id) => ({ id, listener: s.listeners[id] }));
+  return s.order
+    .filter((id) => Object.hasOwn(s.listeners, id))
+    .map((id) => ({ id, listener: s.listeners[id] }));
 }
 
 /**
@@ -285,7 +331,9 @@ export function getListeners() {
  * @returns {object|null} Listener rules.
  */
 export function getListener(id) {
-  return getState().listeners[id] || null;
+  const { listeners } = getState();
+  // A name typed in chat may be one every object has, such as "constructor".
+  return Object.hasOwn(listeners, id) ? listeners[id] : null;
 }
 
 /**

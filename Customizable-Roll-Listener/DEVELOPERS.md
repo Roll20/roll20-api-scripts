@@ -5,9 +5,9 @@
 | Path                      | Purpose                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
 | `src/`                    | ES module source. `src/index.js` is the Rollup entry point.        |
-| `src/locales/locale/*.js` | Translations. `en-US.js` is the source; the others are generated.  |
+| `src/locales/locale/*.js` | Translations. `en-US.js` is the source; the others translate it.   |
 | `tests/`                  | Node test runner suites (`*.test.mjs`) and the Roll20 API stub.    |
-| `scripts/`                | Build, version bump and locale sync scripts.                       |
+| `scripts/`                | Build, version bump, locale sync and check, test coverage scripts. |
 | `CRL.js`                  | Generated bundle for the One-Click library. Do not edit.           |
 | `<version>/CRL.js`        | Generated snapshot for each released version.                      |
 | `1.0/`, `1.1/`            | Scott C.'s original releases, kept for the One-Click version list. |
@@ -19,31 +19,33 @@ The script file keeps version 1's name, `CRL.js`, so One-Click upgrades replace 
 
 ```bash
 npm install
-npm run build -- --no-bump   # build CRL.js and 2.1.0/CRL.js without changing the version
+npm run build -- --no-bump   # build CRL.js and 2.2.0/CRL.js without changing the version
 npm test                     # run every suite against src/ and the built bundle
+npm run coverage             # run the tests and write coverage/lcov.info for SonarQube
 npm run format               # Prettier
 ```
 
-`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.1.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
+`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.2.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
 
 ## Module Responsibilities
 
-| Module         | Responsibility                                                                                                 |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `index.js`     | Event registration, startup (`checkInstall`), public `CRL` API.                                                |
-| `commands.js`  | `!crl` parsing and routing, option validation, chat menus (main, listener card, settings, help).               |
-| `legacy.js`    | Parses version 1 `!crl \\action,key=value \\command` syntax.                                                   |
-| `listen.js`    | Chat listener: runs matching listeners, loop protection, inspector, `test`, observers.                         |
-| `analyse.js`   | Pure: turns a chat message into a description (type, speaker, character, template fields, text, rolls).        |
-| `match.js`     | Pure: listener matching, text terms, comparisons, die-size filters.                                            |
-| `actions.js`   | Placeholders, splitting commands into messages, speaker resolution, cooldown and loop counters.                |
-| `state.js`     | Persistent state, config, listener normalisation, version 1 state and rules conversion, rules (de)serialising. |
-| `store.js`     | The store character and its abilities: sync on startup, adoption, mirroring rules, Journal edit handlers.      |
-| `journals.js`  | Help and Command Deck handouts.                                                                                |
-| `chat.js`      | Chat cards, buttons, whispers and errors.                                                                      |
-| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                     |
-| `constants.js` | Build placeholders, names, defaults, limits and colours.                                                       |
-| `utils.js`     | Small helpers: escaping, parsing, list splitting, GM lookup.                                                   |
+| Module         | Responsibility                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`     | Event registration, startup (`checkInstall`), public `CRL` API.                                                                  |
+| `commands.js`  | `!crl` parsing and routing, option validation, chat menus (main, listener card, settings, help).                                 |
+| `legacy.js`    | Parses version 1 `!crl \\action,key=value \\command` syntax.                                                                     |
+| `listen.js`    | Chat listener: runs matching listeners, loop protection, inspector, `test`, observers.                                           |
+| `analyse.js`   | Pure: turns a chat message into a description (type, speaker, character, template fields, text, rolls).                          |
+| `match.js`     | Pure: listener matching, text terms, comparisons, die-size filters.                                                              |
+| `actions.js`   | Placeholders, splitting commands into messages, speaker resolution, cooldown and loop counters.                                  |
+| `state.js`     | Persistent state, config, listener normalisation, version 1 state and rules conversion, rules (de)serialising.                   |
+| `store.js`     | The store character and its abilities: sync on startup, adoption, mirroring rules, Journal edit handlers.                        |
+| `journals.js`  | Help and Command Deck handouts.                                                                                                  |
+| `ready.js`     | Welcome card (first install), optional ready card at each sandbox start, start-up notices.                                       |
+| `chat.js`      | House-style chat cards, one-line messages, aligned buttons (equal-column grids, fixed-width button column), whispers and errors. |
+| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                       |
+| `constants.js` | Build placeholders, names, defaults, limits and colours.                                                                         |
+| `utils.js`     | Small helpers: escaping, parsing, list splitting, GM lookup.                                                                     |
 
 `analyse.js`, `match.js`, `legacy.js` and most of `actions.js` must stay free of Roll20 globals so they can be unit tested directly. There are no circular imports.
 
@@ -131,10 +133,13 @@ npm run regenerate-locales                             # re-translate everything
 - After rewording an English string, run `--keys` with its key path (array items by index, e.g. `handout.quickStart.steps.2`); otherwise the old translations stay.
 - Four locales are translated at once (`--concurrency=N`, `1` for one at a time). The script slows down and retries when Google asks it to, and asks before starting unless given `--yes`.
 - It uses Google Translate's free endpoint (no key needed), masks `{placeholders}`, `--options` and `&lt;…&gt;`, keeps English when a placeholder does not survive, and formats files with the Mod's Prettier settings.
-- Review the machine translations before a release.
+- Review the machine translations before a release. The 2.2.0 translations were all read and corrected by hand (Claude), not machine translated.
+- Token, Command Deck, handout and GM use the shared glossary's word in each language (`mod-standardisation/shared-glossary.md`); the locales test lists the words it replaced and fails if one comes back.
 - `scripts/sync-locales.mjs` is the same file in every Mod in this repository; copy changes to the others.
 
 `tests/parse.test.mjs` checks that every literal key used in `src/` exists in `en-US.js`, and `tests/crl.test.mjs` checks that no whisper shows an untranslated key.
+
+`npm run check-locales` (`scripts/check-locale.mjs`, optionally with locale codes) lists what is wrong with each locale: missing or extra keys, arrays of the wrong length, changed placeholders, `--options`, `!commands`, `##` or `&&`, and `| , { }` in `prompts.*`, which Roll20 queries turn into spaces. `tests/locales.test.mjs` runs it on every locale and also fails on text left in English, unless its key is on the test's list of texts rightly the same as English ("Version" in German).
 
 ## Releasing
 

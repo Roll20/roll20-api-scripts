@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener가 준비되었습니다.',
     settings: 'CRL 설정',
     languages: '언어 선택',
     help: 'CRL 명령어',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: '리스너',
     turnOn: '감지 켜기',
     turnOff: '감지 끄기',
+    hideReady: '불러올 때 숨기기',
+    allowApi: 'API 명령어 확인',
+    allowApiAll: '모든 리스너 고치기',
+    confirmAllowApi: '예, 변경합니다',
   },
   prompts: {
     newName: '새 리스너의 이름',
@@ -122,6 +125,10 @@ const TRANSLATION = {
       label: '언어',
       desc: '메뉴, 메시지, 핸드아웃에 쓸 언어입니다.',
     },
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+    },
   },
   inspect: {
     type: '유형',
@@ -136,12 +143,13 @@ const TRANSLATION = {
     dice: '주사위',
     table: '테이블',
     target: '성공 목표값 있음',
+    notKept: '시트가 채택하지 않아 확인하지 않음',
     crit: '치명타',
     fumble: '펌블',
     text: '텍스트(리스너가 읽는 형태)',
     raw: '원본 내용',
     listeners: '리스너',
-    matched: '발동함 {result}',
+    matched: '발동: {result}',
     reasons: {
       disabled: '꺼져 있음',
       type: '메시지 유형이 일치하지 않음',
@@ -163,6 +171,12 @@ const TRANSLATION = {
     removed: '어빌리티가 삭제된 리스너 {count}개를 제거했습니다.',
     listeningOff: '감지가 꺼져 있습니다. 켜려면 !crl on을 입력하세요.',
     readyHint: '리스너 {count}개. 메뉴는 !crl, 전체 명령어는 !crl help를 입력하세요.',
+    apiSkipped:
+      '리스너 "{name}"은(는) 이 API 명령어와 일치하지만 API 명령어를 건너뜁니다. 버전 1 리스너는 API 명령어도 확인했지만, 2.2.0 이전 업그레이드에서 이 동작이 빠졌습니다.',
+    confirmAllowApi:
+      'API 명령어를 건너뛰는 리스너 {count}개: {names}. 버전 1 리스너처럼 모두 API 명령어를 확인하게 할까요? 버전 2에서 만든 리스너도 API 명령어를 건너뛰므로, 각 리스너가 모두 !splay 같은 명령어에 반응해야 할 때만 계속하세요.',
+    allowApiDone: '이제 리스너 {count}개가 API 명령어를 확인합니다.',
+    allowApiNone: '모든 리스너가 이미 API 명령어를 확인합니다.',
     loopStopped:
       '리스너 "{name}"이(가) 짧은 시간에 너무 자주 발동해 꺼졌습니다. 명령어가 리스너를 다시 발동시키는 것으로 보입니다.',
     noCommands: '리스너 "{name}"에는 실행할 명령어가 없습니다.',
@@ -228,11 +242,13 @@ const TRANSLATION = {
     move: '리스너를 확인 순서에서 앞이나 뒤로 옮깁니다.',
     test: '주사위 눈 20이 나온 것처럼 리스너의 명령어를 지금 실행합니다.',
     delete: '리스너와 그 명령어를 삭제합니다(먼저 확인).',
+    allowApi:
+      'API 명령어를 건너뛰는 모든 리스너가 버전 1 리스너처럼 API 명령어를 확인하게 합니다(먼저 확인).',
     inspect: '다음 채팅 메시지의 분석 내용과 그 메시지로 발동할 리스너를 귓속말로 보냅니다.',
     inspectOff: '검사할 메시지 대기를 중지합니다.',
     onOff: '감지 전체를 켜거나 끕니다.',
     config: '전역 설정을 표시하거나 변경합니다.',
-    journal: '도움말 및 커맨드 덱 핸드아웃을 다시 만듭니다.',
+    journal: '도움말 및 명령 덱 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 표시합니다.',
     optionsTitle: '옵션',
     options:
@@ -244,10 +260,10 @@ const TRANSLATION = {
   store: {
     bio: '이 캐릭터는 Customizable Roll Listener 모드가 사용합니다. 어빌리티 하나가 리스너 하나이며, 어빌리티에는 실행할 명령어가, 설명에는 리스너의 규칙이 저장됩니다.',
     bioHelp:
-      '명령어는 여기에서 편집할 수 있습니다. 규칙은 !crl이나 커맨드 덱 핸드아웃에서 변경하세요. 어빌리티를 삭제하면 해당 리스너도 삭제됩니다.',
+      '명령어는 여기에서 편집할 수 있습니다. 규칙은 !crl이나 명령 덱 핸드아웃에서 변경하세요. 어빌리티를 삭제하면 해당 리스너도 삭제됩니다.',
   },
   deck: {
-    subtitle: '커맨드 덱',
+    subtitle: '명령 덱',
     listeners: '리스너',
     listenersDesc: '리스너를 확인하고, 만들고, 변경하고, 테스트합니다.',
     listening: '감지',
@@ -258,7 +274,7 @@ const TRANSLATION = {
   },
   handout: {
     versionLabel: '버전',
-    subtitle: '주사위 소리를 듣고, 액션으로 답하라',
+    subtitle: '주사위 소리를 듣고, 액션을 들어라',
     footer: '모든 명령어의 버튼은 "{deck}" 핸드아웃에 있습니다.',
     overview: {
       heading: '개요',
@@ -267,7 +283,7 @@ const TRANSLATION = {
     quickStart: {
       heading: '빠른 시작',
       steps: [
-        '채팅에 !crl을 입력합니다(또는 커맨드 덱 핸드아웃에서 리스너를 클릭합니다).',
+        '채팅에 !crl을 입력합니다(또는 명령 덱 핸드아웃에서 리스너를 클릭합니다).',
         '새 리스너를 클릭하고 치명타 소리 같은 이름을 붙입니다.',
         '굴림 결과 옆의 변경을 클릭하고 치명타를 선택합니다.',
         '명령어 설정을 클릭하고 실행할 내용을 입력합니다(예: !roll20AM --audio,play|Crit).',
@@ -285,7 +301,7 @@ const TRANSLATION = {
       ],
       code: [
         '!crl new 치명타 소리 --results crit --commands !roll20AM --audio,play|Crit',
-        '!crl new 펌블 --natural 1 --dice 20 --commands /em 펌블! \\\\ /roll 1t[Fumbles]',
+        '!crl new 펌블 --natural 1 --dice 20 --commands /em 펌블을 냈다! \\\\ /roll 1t[Fumbles]',
         '!crl new 내레이터 --results crit fumble --speaker crl --commands /desc ${who}의 굴림 결과: ${result}!',
       ],
     },
@@ -313,6 +329,7 @@ const TRANSLATION = {
       ],
       colSheet: '시트',
       colNames: '템플릿 이름',
+      anyGame: '모든 게임(기본 제공)',
       links: '롤 템플릿 더 알아보기:',
       builtIn: 'Roll20: 기본 제공 롤 템플릿',
       dnd5e2014: 'Roll20: D&D 5e(2014) 롤 템플릿',
@@ -327,14 +344,14 @@ const TRANSLATION = {
         '주사위 눈: 주사위에서 나온 눈(예: 20 또는 <=2).',
         '확인할 주사위: auto는 d20을 굴렸을 때 d20만 보므로, 피해 주사위가 최댓값을 내도 치명타로 치지 않습니다. 바꾸려면 any나 d100 같은 주사위 종류를 고르세요.',
         '버린 주사위(이점과 불리점)와 다시 굴린 주사위는 무시합니다.',
-        'D&D 5E by Roll20 (2014) 시트는 이점과 불리점을 별개의 d20 굴림 두 번(r1과 r2)으로 굴리므로 CRL은 둘 다 확인합니다. 이점일 때 낮은 주사위의 1도 펌블로, 불리점일 때 높은 주사위의 20도 치명타로 계산됩니다.',
+        'D&D 5E by Roll20(2014) 시트는 항상 d20을 두 개(r1과 r2) 굴립니다. CRL은 시트가 채택한 쪽을 확인합니다. 일반 굴림에서는 r1, 이점에서는 높은 쪽, 불리점에서는 낮은 쪽입니다. 시트가 항상 이점으로 굴리도록 설정되어 있으면 둘 다 표시되고 플레이어가 고르므로 CRL은 둘 다 확인합니다. 텍스트에 r2=##가 있는 리스너는 여전히 r2를 확인합니다.',
         '굴림 하나 이상이 모든 굴림 조건을 충족하면 리스너가 발동합니다.',
       ],
     },
     commands: {
       heading: '채팅 명령어',
       intro: '모든 명령어는 GM 전용입니다. 리스너는 이름이나 ID로 지정할 수 있습니다.',
-      mods: 'ScriptCards 같은 다른 모드도 이 명령을 보낼 수 있습니다. 응답은 GM에게 귓속말로 전달됩니다.',
+      mods: 'ScriptCards 같은 다른 모드도 이 명령어를 보낼 수 있습니다. 응답은 GM에게 귓속말로 전달됩니다.',
       colCommand: '명령어',
       colDesc: '기능',
     },
@@ -422,6 +439,8 @@ const TRANSLATION = {
         '일반 문자로만 된 텍스트는 일반 텍스트가 되며 이제 대소문자를 구분하지 않습니다. 정규식 기호를 쓴 텍스트는 정규식으로 남습니다.',
         '굴림 결과는 있지만 ##이 없는 리스너는 예전에는 "not parseable" 오류로 실패했지만, 이제는 메시지의 모든 굴림을 확인합니다.',
         '이제 실패는 목표값이 있는 굴림에서 성공이 없는 경우를 뜻합니다. 목표값과 정확히 같은 굴림은 성공입니다.',
+        '버전 1은 !splay fireballsound 같은 API 명령어를 포함해 모든 메시지를 확인했으므로, 변환된 리스너는 모든 메시지 유형을 확인합니다. 버전 2.0.0~2.1.0에서 업그레이드된 리스너는 API 명령어를 건너뜁니다. 그런 리스너가 처음으로 API 명령어와 일치하게 되면 CRL이 GM에게 이를 고치는 버튼을 귓속말로 보냅니다.',
+        '업그레이드된 리스너를 한 번에 고치려면 !crl allowapi를 입력하세요. API 명령어를 건너뛰는 리스너를 보여 주고 변경하기 전에 묻습니다.',
         '버전 1 명령어도 계속 쓸 수 있습니다:',
       ],
       colV1: '버전 1',
@@ -444,6 +463,7 @@ const TRANSLATION = {
       colCode: '코드',
       colName: '언어',
       colNative: '원어 이름',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '크레딧',
@@ -452,6 +472,13 @@ const TRANSLATION = {
       support: '문제는 Roll20 포럼이나 GitHub 저장소에 보고하세요.',
       wiki: '버전 1 위키 페이지',
     },
+  },
+  welcome: {
+    body: "**Customizable Roll Listener {version}** 설치 완료. 조건에 맞는 굴림이나 메시지가 채팅에 나타나면 채팅 명령어를 실행합니다. '{button}'로 첫 리스너를 만들거나 도움말 핸드아웃을 여세요.",
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
 };
 

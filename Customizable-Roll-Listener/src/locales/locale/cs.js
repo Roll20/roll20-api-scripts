@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener je připraven.',
     settings: 'Nastavení CRL',
     languages: 'Vyberte jazyk',
     help: 'Příkazy CRL',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Posluchači',
     turnOn: 'Naslouchání zapnuto',
     turnOff: 'Naslouchání vypnuto',
+    hideReady: 'Skrýt při načtení',
+    allowApi: 'Kontrolovat příkazy API',
+    allowApiAll: 'Opravit všechny posluchače',
+    confirmAllowApi: 'Ano, změnit je',
   },
   prompts: {
     newName: 'Název nového posluchače',
@@ -48,14 +51,14 @@ const TRANSLATION = {
       'Šablony hodů oddělené mezerami – none pro žádnou šablonu – prázdné pro jakoukoli – Prozkoumat ukáže šablonu hodu',
     types: 'Typy zpráv oddělené mezerami – prázdné pro jakýkoli kromě api',
     text: 'Hledaný text – viz podklad Nápověda – prázdné pro jakýkoli',
-    exclude: 'Text, který zastaví posluchače – části oddělte && – prázdné pro žádný',
+    exclude: 'Text zastavující posluchače – části oddělte && – prázdné pro žádný',
     regex: 'Jak číst text',
     who: 'Jména mluvčích nebo postav oddělená čárkami – prázdné pro kohokoli',
     players: 'Jména hráčů oddělená čárkami – prázdné pro kohokoli',
-    fields: 'Pole šablony, např. subcategory=Attack && title~sword – prázdné pro jakákoli',
+    fields: 'Pole šablony jako subcategory=Attack && title~sword – prázdné pro jakákoli',
     results: 'Výsledek hodu',
-    total: 'Součet hodu, např. 15 nebo 19-20 – viz podklad Nápověda – prázdné pro jakýkoli',
-    natural: 'Přirozený výsledek kostky, např. 20 nebo 1-2 – prázdné pro jakýkoli',
+    total: 'Součet hodu jako 15 nebo 19-20 – viz podklad Nápověda – prázdné pro jakýkoli',
+    natural: 'Přirozený výsledek kostky jako 20 nebo 1-2 – prázdné pro jakýkoli',
     dice: 'Které kostky kontroly sledují',
     cooldown: 'Sekundy čekání před dalším spuštěním – 0 pro žádné',
     speaker: 'Odesílat příkazy jako',
@@ -122,6 +125,10 @@ const TRANSLATION = {
       label: 'Jazyk',
       desc: 'Jazyk nabídek, zpráv a podkladů.',
     },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+    },
   },
   inspect: {
     type: 'Typ',
@@ -136,8 +143,9 @@ const TRANSLATION = {
     dice: 'kostky',
     table: 'tabulka',
     target: 'má cíl úspěchu',
+    notKept: 'list ho neponechal, takže se nekontroluje',
     crit: 'krit',
-    fumble: 'selhání',
+    fumble: 'kritické selhání',
     text: 'Text (jak ho čtou posluchači)',
     raw: 'Surový obsah',
     listeners: 'Posluchači',
@@ -163,6 +171,12 @@ const TRANSLATION = {
     removed: 'Odebraní posluchači, jejichž schopnost byla smazána: {count}.',
     listeningOff: 'Naslouchání je vypnuté. Zapnete ho příkazem !crl on.',
     readyHint: 'Posluchači: {count}. Napište !crl pro nabídku nebo !crl help pro všechny příkazy.',
+    apiSkipped:
+      'Posluchač „{name}“ by odpovídal tomuto příkazu API, ale příkazy API přeskakuje. Posluchači verze 1 je kontrolovali; aktualizace před verzí 2.2.0 to vypustily.',
+    confirmAllowApi:
+      'Příkazy API přeskakuje tento počet posluchačů: {count} ({names}). Mají všichni kontrolovat příkazy API jako posluchači verze 1? Posluchači vytvoření ve verzi 2 příkazy API také přeskakují, proto pokračujte, jen pokud má každý z nich reagovat na příkazy jako !splay.',
+    allowApiDone: 'Příkazy API nyní kontroluje tento počet posluchačů: {count}.',
+    allowApiNone: 'Všichni posluchači už příkazy API kontrolují.',
     loopStopped:
       'Posluchač „{name}“ se v krátké době spustil příliš často, nejspíš proto, že ho jeho vlastní příkazy spouštějí znovu, a byl proto vypnut.',
     noCommands: 'Posluchač „{name}“ nemá žádné příkazy ke spuštění.',
@@ -174,7 +188,7 @@ const TRANSLATION = {
     journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly obnoveny.',
   },
   errors: {
-    gmOnly: 'Příkazy Customizable Roll Listener může používat jen GM.',
+    gmOnly: 'Příkazy Customizable Roll Listener může používat jen PJ.',
     unexpected: 'Něco se pokazilo: {message}',
     unknownCommand: 'Neznámý příkaz „{command}“.',
     badOption: 'Neznámá volba --{option}.',
@@ -198,7 +212,7 @@ const TRANSLATION = {
     badSettingValue: 'Hodnota „{value}“ není platná pro {key}.',
   },
   hints: {
-    gmOnly: 'Požádejte svého GM, aby vám posluchače nastavil.',
+    gmOnly: 'Požádejte svého PJ, aby vám posluchače nastavil.',
     unknownCommand: 'Napište !crl help a uvidíte všechny příkazy.',
     badOption:
       'Volby jsou --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands.',
@@ -210,8 +224,8 @@ const TRANSLATION = {
       'Použijte název pole, pak = (je), != (není), ~ (obsahuje) nebo !~ (neobsahuje), pak hodnotu, např. subcategory=Attack. Prozkoumat ukáže pole hodu.',
     badType: 'Typy zpráv jsou: {types}.',
     badResult: 'Použijte crit, fumble, success nebo fail.',
-    badComparison: 'Použijte číslo, porovnání jako >=15 nebo <3, nebo rozsah jako 19-20.',
-    badDice: 'Použijte auto, any, nebo velikost kostky jako 20 či d20.',
+    badComparison: 'Použijte číslo, porovnání jako >=15 či <3, nebo rozsah jako 19-20.',
+    badDice: 'Použijte auto, any nebo velikost kostky jako 20 či d20.',
     badCooldown: 'Použijte celý počet sekund od 0 do 3600.',
     badSpeaker: 'Použijte default, crl nebo roller.',
     badSetting: 'Nastavení jsou: {keys}.',
@@ -228,6 +242,8 @@ const TRANSLATION = {
     move: 'Posunout posluchače dopředu nebo dozadu v pořadí, v jakém se posluchači kontrolují.',
     test: 'Spustit příkazy posluchače hned, jako by padla přirozená 20.',
     delete: 'Smazat posluchače a jeho příkazy (nejprve se zeptá).',
+    allowApi:
+      'Nechá každého posluchače, který přeskakuje příkazy API, je kontrolovat jako posluchači verze 1 (nejprve se zeptá).',
     inspect: 'Pošeptat rozbor další zprávy v chatu a které posluchače by spustila.',
     inspectOff: 'Přestat čekat na zprávu ke zkoumání.',
     onOff: 'Zapnout nebo vypnout veškeré naslouchání.',
@@ -255,7 +271,7 @@ const TRANSLATION = {
     tools: 'Nástroje',
     toolsDesc:
       'Prozkoumejte zprávu v chatu, změňte nastavení, obnovte podklady nebo si přečtěte nápovědu.',
-    footer: 'Všechny příkazy jsou jen pro GM. Podrobnosti najdete v podkladu „{help}“.',
+    footer: 'Všechny příkazy jsou jen pro PJ. Podrobnosti najdete v podkladu „{help}“.',
   },
   handout: {
     versionLabel: 'Verze',
@@ -314,6 +330,7 @@ const TRANSLATION = {
       ],
       colSheet: 'List',
       colNames: 'Názvy šablon',
+      anyGame: 'Jakákoli hra (vestavěné)',
       links: 'Více o šablonách hodů:',
       builtIn: 'Roll20: vestavěné šablony hodů',
       dnd5e2014: 'Roll20: šablony hodů D&D 5e (2014)',
@@ -323,19 +340,19 @@ const TRANSLATION = {
       heading: 'Kontroly hodu',
       points: [
         'Výsledek hodu: kritický zásah (nejvyšší stěna kostky nebo rozsah cs), kritické selhání (1 nebo rozsah cf), úspěch (aspoň jedna kostka splní cíl zapsaný v hodu, např. 1d20>15 nebo sada kostek 5d6>4), neúspěch (hod s cílem bez úspěchů). Více výsledků znamená kterýkoli z nich.',
-        'Úspěch a neúspěch fungují jen u hodů, které nesou vlastní cíl. Útoky, záchranné hody a ověření z deníků D&D jsou prosté hody jako 1d20+5, protože deník nezná AC ani DC, takže nikdy nejsou úspěchem ani neúspěchem. Chcete-li reagovat na dosažení AC nebo DC, použijte Součet hodu, např. >=15.',
-        'Součet hodu: číslo, porovnání jako >=15, nebo rozsah jako 19-20.',
+        'Úspěch a neúspěch fungují jen u hodů, které nesou vlastní cíl. Útoky, záchranné hody a ověření vlastností z listů postav D&D jsou prosté hody jako 1d20+5, protože list nezná OČ ani SO, takže nikdy nejsou úspěchem ani neúspěchem. Chcete-li reagovat na dosažení OČ nebo SO, použijte Součet hodu, např. >=15.',
+        'Součet hodu: číslo, porovnání jako >=15 nebo rozsah jako 19-20.',
         'Přirozená kostka: stěna, na kterou kostka padla, např. 20 nebo <=2.',
         'Kontrolované kostky: auto sleduje jen d20, pokud se házela, takže kostky zranění s nejvyšší stěnou se nepočítají jako kritické zásahy. Chcete-li to změnit, zvolte Jakákoli kostka nebo velikost jako d100.',
         'Zahozené kostky (výhoda a nevýhoda) a přehozené kostky se ignorují.',
-        'List D&D 5E by Roll20 (2014) hází výhodu a nevýhodu jako dva samostatné hody d20 (r1 a r2), takže CRL kontroluje oba: při výhodě se 1 na nižší kostce stále počítá jako kritické selhání a při nevýhodě se 20 na vyšší kostce stále počítá jako kritický zásah.',
+        'List D&D 5E by Roll20 (2014) vždy hází dvěma d20 (r1 a r2). CRL kontroluje ten, který list ponechá: r1 při běžném hodu, vyšší při výhodě a nižší při nevýhodě. Když je list nastaven na hod vždy s výhodou, ukáže oba a hráč si vybere, takže CRL kontroluje oba. Posluchač s r2=## v textu stále kontroluje r2.',
         'Posluchač se spustí, když aspoň jeden hod splní všechny kontroly hodu.',
       ],
     },
     commands: {
       heading: 'Příkazy chatu',
-      intro: 'Každý příkaz je jen pro GM. Posluchače lze označit jeho názvem nebo ID.',
-      mods: 'Jiné mody, jako jsou ScriptCards, mohou také odesílat tyto příkazy. Jejich odpovědi jsou šeptány GM.',
+      intro: 'Každý příkaz je jen pro PJ. Posluchače lze označit jeho názvem nebo ID.',
+      mods: 'Jiné mody, jako jsou ScriptCards, mohou také odesílat tyto příkazy. Jejich odpovědi dostane PJ šeptem.',
       colCommand: 'Příkaz',
       colDesc: 'Co dělá',
     },
@@ -360,7 +377,7 @@ const TRANSLATION = {
         'crit, fumble, success a/nebo fail. success a fail potřebují cíl v hodu, např. 1d20>15.',
       total: 'Součet hodu: 15, >=15, <5 nebo 19-20.',
       natural: 'Stěna přirozené kostky: 20, <=2 nebo 19-20.',
-      dice: 'auto, any, nebo velikost kostky jako 20.',
+      dice: 'auto, any nebo velikost kostky jako 20.',
       cooldown: 'Počet sekund, než se posluchač může znovu spustit.',
       stop: 'on zastaví kontrolu dalších posluchačů, jakmile se tento spustí.',
       speaker: 'default, crl nebo roller.',
@@ -390,10 +407,10 @@ const TRANSLATION = {
       points: [
         'Každý řádek se odešle jako samostatná zpráva v chatu, kromě bloku {{ … }} rozloženého na více řádků (šablona hodu nebo skript ScriptCards), který zůstane pohromadě.',
         'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
-        'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný token (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
+        'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
         'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
         'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
-        'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a GM dostane zprávu.',
+        'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',
       ],
     },
     inspector: {
@@ -401,7 +418,7 @@ const TRANSLATION = {
       points: [
         'Klikněte na Prozkoumat další zprávu a pak hoďte. CRL pošeptá, co viděl: typ zprávy, mluvčího, postavu, šablonu a její pole, každý hod s jeho kostkami, text, ve kterém posluchači hledají, surový obsah (zprávu tak, jak ji poslal Roll20, se zkrácenými vloženými obrázky, a v níž hledá i --text) a proč se který posluchač spustil či nespustil.',
         'Použijte ho ke zjištění názvu šablony listu nebo k zobrazení toho, co posílá list Beacon (např. D&D 2024).',
-        'Listy Beacon posílají místo šablon hodů karty hodů. CRL je umí číst: šablonou je první třída karty (dnd-2024 pro D&D 2024), postava, titulek (např. Dexterity Check) a podkategorie se stanou poli a každý hod v rozpisu je hod, takže kontroly crit, fumble, total a natural fungují.',
+        'Listy Beacon posílají místo šablon hodů karty hodů. CRL je umí číst: šablonou je první třída karty (dnd-2024 pro D&D 2024), postava, titulek (např. Dexterity Check) a subcategory se stanou poli a každý hod v rozpisu je hod, takže kontroly crit, fumble, total a natural fungují.',
       ],
     },
     settings: {
@@ -422,7 +439,9 @@ const TRANSLATION = {
         'Posluchači z verze 1 se při prvním spuštění převedou a zachovají si své příkazy.',
         'Text obsahující jen běžné znaky se stane prostým textem a nově nerozlišuje velká a malá písmena. Text se symboly regulárních výrazů zůstane regulárním výrazem.',
         'Posluchači s výsledkem hodu, ale bez ##, dříve selhávali s chybou „not parseable“; nyní kontrolují každý hod ve zprávě.',
-        'Fail nyní znamená hod na cíl bez úspěchů; hod přesně na cíl je úspěch.',
+        'Neúspěch nyní znamená hod na cíl bez úspěchů; hod přesně na cíl je úspěch.',
+        'Verze 1 kontrolovala každou zprávu včetně příkazů API, jako je !splay fireballsound, takže převedení posluchači kontrolují všechny typy zpráv. Posluchači aktualizovaní verzemi 2.0.0 až 2.1.0 příkazy API přeskakují; když by poprvé odpovídali příkazu API, CRL pošeptá PJ tlačítko, které to opraví.',
+        'Chcete-li opravit všechny převedené posluchače najednou, napište !crl allowapi. Vypíše posluchače, kteří přeskakují příkazy API, a před změnou se zeptá.',
         'Příkazy verze 1 stále fungují:',
       ],
       colV1: 'Verze 1',
@@ -444,7 +463,8 @@ const TRANSLATION = {
       body: 'Jazyk zvolte pomocí !crl config language nebo volby One-Click Language. Podporované jazyky:',
       colCode: 'Kód',
       colName: 'Jazyk',
-      colNative: 'Původní název',
+      colNative: 'Název v daném jazyce',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',
@@ -453,6 +473,13 @@ const TRANSLATION = {
       support: 'Problémy hlaste na fórech Roll20 nebo v repozitáři na GitHubu.',
       wiki: 'Wiki stránka verze 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** je nainstalován. Spouští příkazy chatu, když se v chatu objeví odpovídající hod nebo zpráva. Prvního posluchače vytvoříte tlačítkem {button}, nebo otevřete podklad Nápověda.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
   },
 };
 

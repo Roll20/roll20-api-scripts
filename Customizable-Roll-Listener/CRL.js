@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Customizable Roll Listener
  * Script: CRL.js
- * Version: 2.1.0
- * Built: 2026-11-10T00:57:23.170Z
+ * Version: 2.2.0
+ * Built: 2026-12-12T13:33:18.374Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -71,7 +71,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Escaped pattern.
    */
   function escapeRegExp(text) {
-    return String(text).replaceAll(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+    return String(text).replaceAll(/[\\^$.*+?()[\]{}|]/g, String.raw`\$&`);
   }
 
   /**
@@ -160,7 +160,31 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Name without the suffix.
    */
   function stripGmSuffix(who) {
-    return toText(who).replace(/\s*\(GM\)$/, '');
+    const name = toText(who);
+    return name.endsWith('(GM)') ? name.slice(0, -4).trimEnd() : name;
+  }
+
+  /**
+   * Replaces every HTML tag (from "<" to the next ">") with some text, in one
+   * pass with no regular expression backtracking.
+   *
+   * @param {string} html HTML.
+   * @param {string} [replacement=' '] Text put where each tag was.
+   * @returns {string} Text without tags.
+   */
+  function stripTags(html, replacement = ' ') {
+    const text = String(html);
+    let out = '';
+    let from = 0;
+    for (let open = text.indexOf('<'); open >= 0; open = text.indexOf('<', from)) {
+      const close = text.indexOf('>', open + 1);
+      if (close < 0) {
+        break;
+      }
+      out += text.slice(from, open) + replacement;
+      from = close + 1;
+    }
+    return out + text.slice(from);
   }
 
   // Reads the roll cards Beacon sheets (such as D&D 2024) post to chat. They
@@ -178,7 +202,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function textOfClass(html, className) {
     const pattern = new RegExp(
-      `<([a-z0-9]+)[^>]*class="[^"]*\\b${className}\\b[^"]*"[^>]*>([\\s\\S]*?)</\\1>`,
+      String.raw`<([a-z0-9]+)[^>]*class="[^"]*\b${className}\b[^"]*"[^>]*>([\s\S]*?)</\1>`,
       'i'
     );
     const match = pattern.exec(html);
@@ -192,9 +216,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Text.
    */
   function cleanText(html) {
-    return decodeEntities(String(html).replaceAll(/<[^>]*>/g, ' '))
-      .replaceAll(/\s+/g, ' ')
-      .trim();
+    return decodeEntities(stripTags(html)).replaceAll(/\s+/g, ' ').trim();
   }
 
   /**
@@ -205,13 +227,13 @@ const CustomizableRollListenerMod = (() => {
    * @returns {number|null} Die size.
    */
   function singleDie(formula) {
-    const terms = [...String(formula).matchAll(/(\d*)d(\d+)(k[hl]?(\d+))?/gi)];
+    const terms = [...String(formula).matchAll(/(\d{0,6})d(\d{1,6})(k[hl]?(\d{1,6}))?/gi)];
     if (terms.length !== 1) {
       return null;
     }
     const [, count, sides, keep, kept] = terms[0];
-    const rolled = Number(count || 1);
-    return (keep ? Number(kept || 1) : rolled) === 1 ? Number(sides) : null;
+    const counted = keep ? Number(kept || 1) : Number(count || 1);
+    return counted === 1 ? Number(sides) : null;
   }
 
   /**
@@ -234,6 +256,22 @@ const CustomizableRollListenerMod = (() => {
   function parseBeaconCard(content) {
     const html = String(content);
     const classes = toText(/<rolltemplate\s[^>]*class="([^"]*)"/i.exec(html)?.[1]).split(/\s+/);
+    const fields = cardFields(html);
+    return {
+      template: classes[0] || '',
+      character: textOfClass(html, 'meta__character-name'),
+      fields,
+      rolls: cardRolls(html, fields),
+    };
+  }
+
+  /**
+   * Reads a Beacon card's title, roll subcategory and advantage mode.
+   *
+   * @param {string} html Card HTML.
+   * @returns {object} Fields (title, subcategory, mode) the card has.
+   */
+  function cardFields(html) {
     const fields = {};
     const title = textOfClass(html, 'header__title');
     if (title) {
@@ -247,7 +285,18 @@ const CustomizableRollListenerMod = (() => {
     if (mode) {
       fields.mode = mode;
     }
+    return fields;
+  }
 
+  /**
+   * Reads every roll on a Beacon card, and adds each named roll's total to the
+   * fields (so base=17 can be matched).
+   *
+   * @param {string} html Card HTML.
+   * @param {object} fields Card fields (changed in place).
+   * @returns {object[]} Roll descriptions.
+   */
+  function cardRolls(html, fields) {
     // The card's headline result (the total, including bonuses).
     const headline = /die__total--preferred[^>]*data-result="(-?\d+)"/.exec(html);
     const rolls = [];
@@ -257,35 +306,46 @@ const CustomizableRollListenerMod = (() => {
         ...block.matchAll(/class="rt-formula__evaluated-string[^"]*"([^>]*)>([\s\S]*?)<\/span>/gi),
       ];
       for (const [, attrs, inner] of values) {
-        const name = /data-rollname="([^"]*)"/i.exec(attrs)?.[1] || '';
-        const value = Number(cleanText(inner));
-        if (!Number.isFinite(value)) {
-          continue;
+        const roll = cardRoll(rolls.length, expression, attrs, inner, headline);
+        if (roll) {
+          rolls.push(roll);
+          if (roll.name) {
+            fields[roll.name.toLowerCase()] = String(roll.total);
+          }
         }
-        const sides = singleDie(expression);
-        const isBase = name.toLowerCase() === 'base';
-        const total = isBase && headline ? Number(headline[1]) : value;
-        if (name) {
-          fields[name.toLowerCase()] = String(total);
-        }
-        rolls.push({
-          index: rolls.length,
-          expression,
-          total,
-          dice: sides
-            ? [{ sides, value, crit: value === sides, fumble: value === 1, success: null }]
-            : [],
-          tableItems: [],
-          hasTarget: false,
-          name,
-        });
       }
     }
+    return rolls;
+  }
+
+  /**
+   * Describes one evaluated roll on a Beacon card.
+   *
+   * @param {number} index Roll index.
+   * @param {string} expression The formula's raw expression, such as 1d20+5.
+   * @param {string} attrs Attributes of the evaluated-string element.
+   * @param {string} inner Its content (the rolled value).
+   * @param {Array|null} headline The card's headline result match, if any.
+   * @returns {object|null} Roll description, or null when the value is not a number.
+   */
+  function cardRoll(index, expression, attrs, inner, headline) {
+    const name = /data-rollname="([^"]*)"/i.exec(attrs)?.[1] || '';
+    const value = Number(cleanText(inner));
+    if (!Number.isFinite(value)) {
+      return null;
+    }
+    const sides = singleDie(expression);
+    const isBase = name.toLowerCase() === 'base';
     return {
-      template: classes[0] || '',
-      character: textOfClass(html, 'meta__character-name'),
-      fields,
-      rolls,
+      index,
+      expression,
+      total: isBase && headline ? Number(headline[1]) : value,
+      dice: sides
+        ? [{ sides, value, crit: value === sides, fumble: value === 1, success: null }]
+        : [],
+      tableItems: [],
+      hasTarget: false,
+      name,
     };
   }
 
@@ -372,26 +432,80 @@ const CustomizableRollListenerMod = (() => {
       return;
     }
     if (part.type === 'G' && Array.isArray(part.rolls)) {
-      for (const group of part.rolls) {
-        for (const inner of Array.isArray(group) ? group : [group]) {
-          collectPart(inner, out);
-        }
+      // A group's rolls are lists of parts (or single parts).
+      for (const inner of part.rolls.flat()) {
+        collectPart(inner, out);
       }
-      return;
+    } else if (part.type === 'R' && Array.isArray(part.results)) {
+      if (part.table) {
+        collectTableItems(part, out);
+      } else {
+        collectDice(part, out);
+      }
     }
-    if (part.type !== 'R' || !Array.isArray(part.results)) {
-      return;
+  }
+
+  /**
+   * Collects the item names a rollable table roll drew.
+   *
+   * @param {object} part Roll20 roll part with a table.
+   * @param {object} out Accumulator: {dice, tableItems, targets}.
+   * @returns {void}
+   */
+  function collectTableItems(part, out) {
+    for (const result of part.results) {
+      const name = toText(result?.tableItem?.name);
+      if (name && !result.d) {
+        out.tableItems.push(name);
+      }
     }
+  }
+
+  /**
+   * Returns the value of a die that still counts: dropped (kh/kl, d) and
+   * rerolled dice do not.
+   *
+   * @param {*} result Roll20 die result.
+   * @returns {number|null} Value, or null when the die does not count.
+   */
+  function keptValue(result) {
+    if (!isRecord(result) || result.d || result.r) {
+      return null;
+    }
+    const value = Number(result.v);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  /**
+   * Decides whether a die is a crit or a fumble. Beacon rolls mark that
+   * themselves; otherwise Roll20's cs/cf ranges or the plain face decide.
+   *
+   * @param {*} marked The die's own isCrit/isFumble flag, if any.
+   * @param {boolean} numeric Whether the die has numbered faces.
+   * @param {number} value Die value.
+   * @param {*} ranges Roll20 custom ranges (customCrit/customFumble).
+   * @param {number} face The face that counts without ranges.
+   * @returns {boolean} True when it is.
+   */
+  function judgeFace(marked, numeric, value, ranges, face) {
+    if (typeof marked === 'boolean') {
+      return marked;
+    }
+    if (!numeric) {
+      return false;
+    }
+    return ranges ? meetsAny(value, ranges) : value === face;
+  }
+
+  /**
+   * Collects the dice of a plain roll part.
+   *
+   * @param {object} part Roll20 roll part (type R, not a table).
+   * @param {object} out Accumulator: {dice, tableItems, targets}.
+   * @returns {void}
+   */
+  function collectDice(part, out) {
     const mods = isRecord(part.mods) ? part.mods : {};
-    if (part.table) {
-      for (const result of part.results) {
-        const name = toText(result?.tableItem?.name);
-        if (name && !result.d) {
-          out.tableItems.push(name);
-        }
-      }
-      return;
-    }
     const sides = Number(part.sides);
     // Fate dice and other non-numeric dice have no crit or fumble face.
     const numeric = Number.isFinite(sides) && sides > 1 && !part.fate;
@@ -400,34 +514,15 @@ const CustomizableRollListenerMod = (() => {
       out.targets.push({ comp: success.comp, point: Number(success.point) });
     }
     for (const result of part.results) {
-      // Dropped (kh/kl, d) and rerolled dice no longer count.
-      if (!isRecord(result) || result.d || result.r) {
-        continue;
-      }
-      const value = Number(result.v);
-      if (!Number.isFinite(value)) {
+      const value = keptValue(result);
+      if (value === null) {
         continue;
       }
       out.dice.push({
         sides: numeric ? sides : null,
         value,
-        // Beacon rolls mark crits and fumbles themselves.
-        crit:
-          typeof result.isCrit === 'boolean'
-            ? result.isCrit
-            : numeric
-              ? mods.customCrit
-                ? meetsAny(value, mods.customCrit)
-                : value === sides
-              : false,
-        fumble:
-          typeof result.isFumble === 'boolean'
-            ? result.isFumble
-            : numeric
-              ? mods.customFumble
-                ? meetsAny(value, mods.customFumble)
-                : value === 1
-              : false,
+        crit: judgeFace(result.isCrit, numeric, value, mods.customCrit, sides),
+        fumble: judgeFace(result.isFumble, numeric, value, mods.customFumble, 1),
         success: success ? compare(value, success.comp, Number(success.point)) : null,
       });
     }
@@ -464,14 +559,30 @@ const CustomizableRollListenerMod = (() => {
    * @returns {object} Fields keyed by lower-case name.
    */
   function parseTemplateFields(content) {
-    const fields = {};
-    for (const match of String(content).matchAll(/\{\{\s*([^=}]+?)\s*(?:=([\s\S]*?))?\}\}/g)) {
-      const key = match[1].toLowerCase();
-      if (!(key in fields)) {
-        fields[key] = toText(match[2]);
+    // No prototype, so a field may have any name, such as "constructor".
+    const fields = Object.create(null);
+    const text = String(content);
+    let from = 0;
+    for (let open = text.indexOf('{{'); open >= 0; open = text.indexOf('{{', from)) {
+      const close = text.indexOf('}}', open + 2);
+      if (close < 0) {
+        break;
       }
+      const inner = text.slice(open + 2, close);
+      const equals = inner.indexOf('=');
+      const name = equals < 0 ? inner : inner.slice(0, equals);
+      // A name is at least one character and never contains "}".
+      if (!name || name.includes('}')) {
+        from = open + 1;
+        continue;
+      }
+      const key = (name.trim() || name).toLowerCase();
+      if (!(key in fields)) {
+        fields[key] = equals < 0 ? '' : toText(inner.slice(equals + 1));
+      }
+      from = close + 2;
     }
-    return fields;
+    return { ...fields };
   }
 
   /**
@@ -496,20 +607,58 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Returns the roll a template field holds when the field is just one inline
+   * roll, such as {{r1=$[[0]]}}.
+   *
+   * @param {string|undefined} value Field value.
+   * @param {object[]} rolls Roll descriptions.
+   * @returns {object|null} Roll description, or null.
+   */
+  function soleRollIn(value, rolls) {
+    const match = /^\s{0,20}\$\[\[(\d{1,4})\]\]\s{0,20}$/.exec(toText(value));
+    return match ? rolls.find((r) => r.index === Number(match[1])) || null : null;
+  }
+
+  /**
+   * Marks the r2 roll the D&D 5E by Roll20 (2014) sheet did not keep. That
+   * sheet always rolls the d20 twice ({{r1}} and {{r2}}) and says which counts
+   * with {{normal=1}} (r1 only; r2 is hidden), {{advantage=1}} (the higher) or
+   * {{disadvantage=1}} (the lower). With {{always=1}} both are shown and the
+   * player chooses, so both count.
+   *
+   * @param {object} fields Template fields.
+   * @param {object[]} rolls Roll descriptions (changed in place).
+   * @returns {void}
+   */
+  function markUnkeptRolls(fields, rolls) {
+    const r1 = soleRollIn(fields.r1, rolls);
+    const r2 = soleRollIn(fields.r2, rolls);
+    if (!r1 || !r2 || r1 === r2 || r1.total === null || r2.total === null) {
+      return;
+    }
+    if ('normal' in fields) {
+      r2.unkept = 'normal';
+    } else if ('advantage' in fields) {
+      (r2.total > r1.total ? r1 : r2).unkept = 'advantage';
+    } else if ('disadvantage' in fields) {
+      (r2.total < r1.total ? r1 : r2).unkept = 'disadvantage';
+    }
+  }
+
+  /**
    * Converts message HTML to searchable plain text.
    *
    * @param {string} text Content.
    * @returns {string} Plain text.
    */
   function toPlainText(text) {
-    return decodeEntities(
-      String(text)
-        .replaceAll(/<br\s*\/?>/gi, '\n')
-        .replaceAll(/<[^>]*>/g, ' ')
-    )
-      .replaceAll(/[ \t]*\n\s*/g, '\n')
-      .replaceAll(/[ \t]+/g, ' ')
-      .trim();
+    // Each line trimmed, blank lines dropped, runs of spaces made one.
+    return decodeEntities(stripTags(String(text).replaceAll(/<br\s*\/?>/gi, '\n')))
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join('\n')
+      .replaceAll(/[ \t]+/g, ' ');
   }
 
   /**
@@ -528,6 +677,102 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Parses JSON, or returns null.
+   *
+   * @param {string} text JSON text.
+   * @returns {*} Parsed value, or null when it is not JSON.
+   */
+  function parseJson(text) {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Reads the classic rolls of a message: a /roll result, or inline rolls.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {string} type Message type.
+   * @param {string} content Message content.
+   * @returns {{rolls: object[], raw: string}} Rolls, and the content with a
+   *          $[[0]] marker for a /roll result.
+   */
+  function readRolls(msg, type, content) {
+    if (ROLL_RESULT_TYPES.has(type)) {
+      const parsed = parseJson(content);
+      return isRecord(parsed)
+        ? {
+            rolls: [describeRoll(0, msg.origRoll, parsed)],
+            raw: `${toText(msg.origRoll)} = $[[0]]`,
+          }
+        : { rolls: [], raw: content };
+    }
+    const rolls = Array.isArray(msg?.inlinerolls)
+      ? msg.inlinerolls.map((roll, index) => describeRoll(index, roll?.expression, roll?.results))
+      : [];
+    return { rolls, raw: content };
+  }
+
+  /**
+   * Reads the rolls Beacon sheets send as msg.rolls, keyed by roll name.
+   *
+   * @param {object} rolls msg.rolls.
+   * @returns {object[]} Roll descriptions.
+   */
+  function readNamedRolls(rolls) {
+    return Object.values(rolls)
+      .filter(isRecord)
+      .map((roll, index) => ({
+        ...describeRoll(index, roll.expression, roll.results),
+        name: toText(roll.rollName),
+      }));
+  }
+
+  /**
+   * Adds what a Beacon sheet says was rolled, such as
+   * {action: 'repeating_attack', args: [id, 'attack', 'dmg']}, as the fields
+   * "action" and "args".
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {object} fields Template fields (changed in place).
+   * @returns {void}
+   */
+  function addActionFields(msg, fields) {
+    if (!isRecord(msg?.action)) {
+      return;
+    }
+    fields.action = toText(msg.action.action);
+    if (Array.isArray(msg.action.args)) {
+      fields.args = msg.action.args.map(toText).join(' ');
+    }
+  }
+
+  /**
+   * Combines a message's rolls with those read from its Beacon card. The
+   * card's headline result includes the sheet's bonuses; the Base roll's own
+   * total is only the dice.
+   *
+   * @param {object[]} rolls Rolls from the message.
+   * @param {object[]} cardRolls Rolls read from the card.
+   * @returns {object[]} Rolls to use.
+   */
+  function mergeCardRolls(rolls, cardRolls) {
+    if (rolls.length === 0) {
+      return cardRolls;
+    }
+    const isBase = (roll) => toText(roll.name).toLowerCase() === 'base';
+    const base = cardRolls.find(isBase);
+    if (base) {
+      for (const roll of rolls.filter(isBase)) {
+        roll.total = base.total;
+      }
+    }
+    return rolls;
+  }
+
+  /**
    * Describes a chat message.
    *
    * @param {object} msg Roll20 chat message.
@@ -538,65 +783,29 @@ const CustomizableRollListenerMod = (() => {
   function analyseMessage(msg, extra = {}) {
     const type = toText(msg?.type);
     const content = typeof msg?.content === 'string' ? msg.content : '';
-    let rolls = [];
-    let raw = content;
-
-    if (ROLL_RESULT_TYPES.has(type)) {
-      let parsed = null;
-      try {
-        parsed = JSON.parse(content);
-      } catch {
-        parsed = null;
-      }
-      if (isRecord(parsed)) {
-        rolls = [describeRoll(0, msg.origRoll, parsed)];
-        raw = `${toText(msg.origRoll)} = $[[0]]`;
-      }
-    } else if (Array.isArray(msg?.inlinerolls)) {
-      rolls = msg.inlinerolls.map((roll, index) =>
-        describeRoll(index, roll?.expression, roll?.results)
-      );
-    }
+    const read = readRolls(msg, type, content);
+    const raw = read.raw;
+    let rolls = read.rolls;
 
     let template = toText(msg?.rolltemplate);
     let fields = template ? parseTemplateFields(content) : {};
+    if (template) {
+      markUnkeptRolls(fields, rolls);
+    }
     const who = stripGmSuffix(msg?.who);
     const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
     let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;
 
-    // Beacon sheets send their dice as msg.rolls, keyed by roll name.
     if (rolls.length === 0 && isRecord(msg?.rolls)) {
-      rolls = Object.values(msg.rolls)
-        .filter(isRecord)
-        .map((roll, index) => ({
-          ...describeRoll(index, roll.expression, roll.results),
-          name: toText(roll.rollName),
-        }));
+      rolls = readNamedRolls(msg.rolls);
     }
-    // Beacon sheets say what was rolled, e.g. {action: 'repeating_attack', args: [id, 'attack', 'dmg']}.
-    if (isRecord(msg?.action)) {
-      fields.action = toText(msg.action.action);
-      if (Array.isArray(msg.action.args)) {
-        fields.args = msg.action.args.map(toText).join(' ');
-      }
-    }
+    addActionFields(msg, fields);
     if (isBeaconCard(content)) {
       const card = parseBeaconCard(content);
       template = template || card.template;
       fields = { ...card.fields, ...fields };
       character = card.character || character;
-      if (rolls.length === 0) {
-        rolls = card.rolls;
-      } else {
-        // The card's headline result includes the sheet's bonuses; the Base
-        // roll's own total is only the dice.
-        const base = card.rolls.find((r) => r.name.toLowerCase() === 'base');
-        for (const roll of rolls) {
-          if (base && roll.name.toLowerCase() === 'base') {
-            roll.total = base.total;
-          }
-        }
-      }
+      rolls = mergeCardRolls(rolls, card.rolls);
     }
 
     return {
@@ -624,8 +833,8 @@ const CustomizableRollListenerMod = (() => {
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
-  const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:57:23.170Z';
+  const SCRIPT_VERSION = '2.2.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:33:18.374Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -672,9 +881,10 @@ const CustomizableRollListenerMod = (() => {
     sheets: 'https://github.com/Roll20/roll20-character-sheets',
   };
 
-  // Template names of common sheets, shown in the Help handout.
+  // Template names of common sheets, shown in the Help handout. A sheet without
+  // a product name has a translation key (handout.templates.*) instead.
   const COMMON_TEMPLATES = [
-    { sheet: 'Any game (built in)', names: 'default' },
+    { key: 'anyGame', names: 'default' },
     {
       sheet: 'D&D 5E by Roll20 (2014)',
       names: 'simple, atk, dmg, atkdmg, spell, desc, npcaction, npcfullatk, npcatk, npcdmg',
@@ -724,7 +934,15 @@ const CustomizableRollListenerMod = (() => {
     enabled: true,
     speaker: 'crl',
     listenToMods: true,
+    showReadyMessage: false,
   };
+
+  // Global settings, in the order the settings card and Help handout list them.
+  const SETTING_KEYS = ['enabled', 'speaker', 'listenToMods', 'language', 'showReadyMessage'];
+
+  // Settings the One-Click install page can set, and which of them are checkboxes.
+  const USEROPTION_KEYS = ['speaker', 'listenToMods', 'language', 'showReadyMessage'];
+  const CHECKBOX_USEROPTIONS = new Set(['showReadyMessage']);
 
   // A new listener matches everything until filters are added.
   const DEFAULT_LISTENER = {
@@ -761,269 +979,28 @@ const CustomizableRollListenerMod = (() => {
   // The inspector shows at most this many characters of a message's content.
   const INSPECT_CONTENT_LIMIT = 3000;
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#1a1f36';
-  const COLOR_HEADER_TEXT = '#e6e9f5';
-  const COLOR_CARD_BG_TOP = '#252c4c';
-  const COLOR_CARD_BG_BOTTOM = '#161b30';
-  const COLOR_BORDER = '#3b4675';
-  const COLOR_TEXT = '#e3e6f2';
-  const COLOR_MUTED = '#9aa3c2';
+  // Colour palette for chat cards and handouts: the dark-slate house style
+  // shared by MidNiteShadow7's Mods, with CRL's own gold accent and blue buttons.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#f2b134';
   const COLOR_BUTTON_BG = '#2f6fd6';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON_DARK_BG = '#2a3255';
-  const COLOR_BUTTON_DARK_BORDER = '#4a5688';
-  const COLOR_OK = '#7bd389';
-  const COLOR_OFF = '#e07a7a';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+  const COLOR_SUCCESS = '#5fd38d';
+  const COLOR_FAILURE = '#ff7b7b';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_DARK_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_DARK_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
-  ].join(';');
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Keeps chat HTML on one line. Roll20 only whispers the first line of a
-   * message and posts the rest publicly, so a stray line break would leak
-   * the end of a GM card to the players.
-   *
-   * @param {string} html Chat HTML.
-   * @returns {string} The same HTML without line breaks.
-   */
-  function oneLine(html) {
-    return String(html).replaceAll(/\r?\n/g, ' ');
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(
-      SCRIPT_NAME,
-      `/w ${whisperTarget(playerId)} ${oneLine(buildCard(title, body))}`,
-      null,
-      {
-        noarchive: true,
-      }
-    );
-  }
-
-  /**
-   * Sends a warning whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message Warning text.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a primary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
-   */
-  function buildButton(label, command) {
-    return `<a href="${escapeAttr(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a secondary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
-   */
-  function buildSecondaryButton(label, command) {
-    return `<a href="${escapeAttr(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  /**
-   * Builds a block of monospace text, keeping line breaks.
-   *
-   * @param {string} text Text (escaped here).
-   * @returns {string} HTML string.
-   */
-  function buildCode(text) {
-    const style =
-      'font-family:monospace;font-size:0.85em;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.25);padding:3px 5px;border-radius:3px;margin:2px 0';
-    return `<div style="${style}">${escapeHtml(text).replaceAll(/\r?\n/g, '<br>')}</div>`;
-  }
 
   // Runs a matched listener's commands: fills in placeholders, works out who
   // to send them as, applies cooldowns and stops runaway loops.
@@ -1072,10 +1049,13 @@ const CustomizableRollListenerMod = (() => {
     return String(command).replaceAll(/\$\{(\w+)(?::([^}]*))?\}/g, (match, name, arg) => {
       const key = name.toLowerCase();
       if (key === 'field') {
-        const field = values.fields?.[toText(arg).toLowerCase()];
-        return field === undefined ? '' : clean(expandMarkers(field, values.rolls || []));
+        const fields = values.fields || {};
+        const wanted = toText(arg).toLowerCase();
+        return Object.hasOwn(fields, wanted)
+          ? clean(expandMarkers(fields[wanted], values.rolls || []))
+          : '';
       }
-      if (arg !== undefined || !(key in values) || key === 'fields' || key === 'rolls') {
+      if (arg !== undefined || !Object.hasOwn(values, key) || key === 'fields' || key === 'rolls') {
         return match;
       }
       return clean(values[key]);
@@ -1196,7 +1176,6 @@ const CustomizableRollListenerMod = (() => {
 
   const TRANSLATION$m = {
     titles: {
-      ready: 'Customizable Roll Listener is gereed.',
       settings: 'CRL-instellings',
       languages: "Kies 'n taal",
       help: 'CRL-bevele',
@@ -1221,7 +1200,7 @@ const CustomizableRollListenerMod = (() => {
       edit: 'Wysig',
       help: 'Hulp',
       inspect: 'Inspekteer volgende boodskap',
-      inspectOff: 'Stop inspeksie',
+      inspectOff: 'Staak inspeksie',
       new: 'Nuwe luisteraar',
       openJournal: 'Open in Joernaal',
       rebuildJournal: 'Herbou uitdeelstukke',
@@ -1234,6 +1213,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Luisteraars',
       turnOn: 'Luister aan',
       turnOff: 'Luister af',
+      hideReady: 'Versteek by laai',
+      allowApi: 'Gaan API-bevele na',
+      allowApiAll: 'Herstel alle luisteraars',
+      confirmAllowApi: 'Ja, verander hulle',
     },
     prompts: {
       newName: 'Naam vir die nuwe luisteraar',
@@ -1318,6 +1301,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Taal',
         desc: 'Taal vir kieslyste, boodskappe en uitdeelstukke.',
       },
+      showReadyMessage: {
+        label: 'Wys die gereed-boodskap by laai',
+        desc: "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.",
+      },
     },
     inspect: {
       type: 'Tipe',
@@ -1332,6 +1319,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dobbelstene',
       table: 'tabel',
       target: "het 'n suksesteiken",
+      notKept: 'nie deur die blad behou nie, dus nie nagegaan nie',
       crit: 'kritiek',
       fumble: 'flater',
       text: 'Teks (soos luisteraars dit lees)',
@@ -1359,6 +1347,12 @@ const CustomizableRollListenerMod = (() => {
       removed: '{count} luisteraar(s) verwyder waarvan die vermoë geskrap is.',
       listeningOff: 'Luister is afgeskakel. Tik !crl on om dit aan te skakel.',
       readyHint: '{count} luisteraar(s). Tik !crl vir die kieslys of !crl help vir elke bevel.',
+      apiSkipped:
+        'Die luisteraar "{name}" sou by hierdie API-bevel pas, maar dit slaan API-bevele oor. Weergawe 1-luisteraars het hulle nagegaan; opgraderings voor 2.2.0 het dit laat vaar.',
+      confirmAllowApi:
+        '{count} luisteraar(s) slaan API-bevele oor: {names}. Laat hulle almal API-bevele nagaan, soos weergawe 1-luisteraars gedoen het? Luisteraars wat in weergawe 2 gemaak is, slaan API-bevele ook oor, so gaan net voort as elkeen hiervan op opdragte soos !splay moet reageer.',
+      allowApiDone: '{count} luisteraar(s) gaan nou API-bevele na.',
+      allowApiNone: 'Elke luisteraar gaan reeds API-bevele na.',
       loopStopped:
         'Die luisteraar "{name}" het te dikwels in \'n kort tyd afgegaan, waarskynlik omdat sy bevele dit weer laat afgaan, en is dus afgeskakel.',
       noCommands: 'Die luisteraar "{name}" het geen bevele om uit te voer nie.',
@@ -1426,12 +1420,14 @@ const CustomizableRollListenerMod = (() => {
       move: "Skuif 'n luisteraar vroeër of later in die volgorde waarin luisteraars nagegaan word.",
       test: "Voer 'n luisteraar se bevele nou uit, asof 'n natuurlike 20 gegooi is.",
       delete: "Skrap 'n luisteraar en sy bevele (vra eers).",
+      allowApi:
+        'Laat elke luisteraar wat API-bevele oorslaan, hulle nagaan, soos weergawe 1-luisteraars gedoen het (vra eers).',
       inspect:
         "Fluister 'n ontleding van die volgende kletsboodskap en watter luisteraars dit sou laat afgaan.",
       inspectOff: "Hou op wag vir 'n boodskap om te inspekteer.",
-      onOff: 'Skakel alle luister aan of af.',
+      onOff: 'Skakel luister heeltemal aan of af.',
       config: 'Wys of verander die algemene instellings.',
-      journal: 'Herbou die Hulp- en Bevelpaneel-uitdeelstukke.',
+      journal: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie lys.',
       optionsTitle: 'Opsies',
       options:
@@ -1444,10 +1440,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Hierdie karakter behoort aan die Customizable Roll Listener-mod. Elke vermoë is een luisteraar: die vermoë bevat die bevele om uit te voer, en sy beskrywing bevat die luisteraar se reëls.',
       bioHelp:
-        "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Bevelpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
+        "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Opdragpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
     },
     deck: {
-      subtitle: 'Bevelpaneel',
+      subtitle: 'Opdragpaneel',
       listeners: 'Luisteraars',
       listenersDesc: 'Sien, maak, verander en toets luisteraars.',
       listening: 'Luister',
@@ -1468,7 +1464,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Vinnige begin',
         steps: [
-          'Tik !crl in die klets (of klik Luisteraars in die Bevelpaneel-uitdeelstuk).',
+          'Tik !crl in die klets (of klik Luisteraars in die Opdragpaneel-uitdeelstuk).',
           "Klik Nuwe luisteraar en gee dit 'n naam, soos Kritieke Klank.",
           'Klik Verander langs Rolresultaat en kies Kritiek.',
           'Klik Stel bevele en voer in wat uitgevoer moet word, byvoorbeeld !roll20AM --audio,play|Crit.',
@@ -1486,7 +1482,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         code: [
           '!crl new Kritieke Klank --results crit --commands !roll20AM --audio,play|Crit',
-          '!crl new Flater --natural 1 --dice 20 --commands /em flater! \\\\ /roll 1t[Flaters]',
+          '!crl new Flater --natural 1 --dice 20 --commands /em maak ’n flater! \\\\ /roll 1t[Flaters]',
           "!crl new Verteller --results crit fumble --speaker crl --commands /desc ${who} het 'n ${result} gegooi!",
         ],
       },
@@ -1514,6 +1510,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Blad',
         colNames: 'Sjabloonname',
+        anyGame: 'Enige spel (ingebou)',
         links: 'Meer oor rolsjablone:',
         builtIn: 'Roll20: ingeboude rolsjablone',
         dnd5e2014: 'Roll20: D&D 5e (2014) rolsjablone',
@@ -1526,9 +1523,9 @@ const CustomizableRollListenerMod = (() => {
           "Sukses en mislukking werk net met rolle wat hul eie teiken bevat. Aanvalle, reddingsrolle en toetse van D&D-karakterblaaie is gewone rolle soos 1d20+5, omdat die karakterblad nie die AC of DC ken nie, so hulle is nooit 'n sukses of 'n mislukking nie. Om te reageer wanneer 'n AC of DC gehaal word, gebruik Roltotaal, soos >=15.",
           "Roltotaal: 'n getal, 'n vergelyking soos >=15, of 'n reeks soos 19-20.",
           "Natuurlike dobbelsteen: die kant waarop 'n dobbelsteen geland het, soos 20, of <=2.",
-          "Dobbelstene nagegaan: auto kyk net na d20's wanneer een gegooi is, sodat skadedobbelstene wat hul hoogste kant gooi nie as kritiek tel nie. Kies any (enige dobbelsteen), of 'n grootte soos d100, om dit te verander.",
+          "Dobbelstene nagegaan: auto kyk net na d20's wanneer een gegooi is, sodat skadedobbelstene wat hul hoogste kant gooi nie as kritiek tel nie. Kies Enige dobbelsteen, of 'n grootte soos d100, om dit te verander.",
           'Weggelate dobbelstene (voordeel en nadeel) en hergooide dobbelstene word geïgnoreer.',
-          "Die D&D 5E by Roll20 (2014)-blad gooi voordeel en nadeel as twee aparte d20-rolle (r1 en r2), so CRL gaan albei na: met voordeel tel 'n 1 op die laer dobbelsteen steeds as 'n flater, en met nadeel tel 'n 20 op die hoër dobbelsteen steeds as 'n kritiek.",
+          "Die D&D 5E by Roll20 (2014)-blad gooi altyd twee d20's (r1 en r2). CRL gaan die een na wat die blad behou: r1 by 'n gewone gooi, die hoër een met voordeel en die laer een met nadeel. As die blad gestel is om altyd met voordeel te gooi, wys dit albei en die speler kies, so CRL gaan albei na. 'n Luisteraar met r2=## in sy teks gaan steeds r2 na.",
           "'n Luisteraar gaan af wanneer minstens een rol aan elke roltoets voldoen.",
         ],
       },
@@ -1590,7 +1587,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           "Elke reël word as sy eie kletsboodskap gestuur, behalwe dat 'n {{ … }}-blok oor verskeie reëls ('n rolsjabloon of ScriptCards-skrip) bymekaar gehou word.",
           'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
-          'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tekens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
+          'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
           "Luisteraars word in volgorde nagegaan. 'n Luisteraar wat op Stop ná hierdie een gestel is, keer dat latere luisteraars op dieselfde boodskap afgaan.",
           "'n Afkoeltyd keer dat 'n luisteraar vir soveel sekondes weer afgaan.",
           "CRL ignoreer sy eie boodskappe. As 'n luisteraar steeds meer as 20 keer in 10 sekondes afgaan, word dit afgeskakel en die GM word ingelig.",
@@ -1601,7 +1598,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Klik Inspekteer volgende boodskap en gooi dan die rol. CRL fluister wat dit gesien het: die boodskaptipe, spreker, karakter, sjabloon en sy velde, elke rol met sy dobbelstene, die teks wat luisteraars deursoek, die rou inhoud (die boodskap soos Roll20 dit gestuur het, met ingebedde beelde verkort, wat --text ook deursoek), en waarom elke luisteraar wel of nie afgegaan het nie.',
           "Gebruik dit om 'n blad se sjabloonnaam te vind, of om te sien wat 'n Beacon-blad (soos D&D 2024) stuur.",
-          "Beacon-blaaie plaas rolkaarte in plaas van rolsjablone. CRL lees hulle: die sjabloon is die kaart se eerste klas (dnd-2024 vir D&D 2024), die karakter, titel (soos Dexterity Check) en subkategorie word velde, en elke rol in die ontleding is 'n rol, so kritiek-, flater-, totaal- en natuurlike-dobbelsteentoetse werk.",
+          "Beacon-blaaie plaas rolkaarte in plaas van rolsjablone. CRL lees hulle: die sjabloon is die kaart se eerste klas (dnd-2024 vir D&D 2024), die karakter, titel (soos Dexterity Check) en subcategory word velde, en elke rol in die ontleding is 'n rol, so kritiek-, flater-, totaal- en natuurlike-dobbelsteentoetse werk.",
         ],
       },
       settings: {
@@ -1614,7 +1611,7 @@ const CustomizableRollListenerMod = (() => {
       },
       storage: {
         heading: 'Waar luisteraars gehou word',
-        body: "Elke luisteraar is 'n vermoë op die geargiveerde karakter \"{character}\". Die vermoë bevat die bevele, so jy kan hulle in die Joernaal met die volle makroredigeerder wysig. Sy beskrywing bevat die luisteraar se reëls, wat luisteraars ook laat oorleef wanneer die speletjie gekopieer word. As jy 'n vermoë skrap, word sy luisteraar ook geskrap; 'n vermoë wat met die hand bygevoeg is, verskyn afgeskakel in die kieslys.",
+        body: "Elke luisteraar is 'n vermoë op die geargiveerde karakter \"{character}\". Die vermoë bevat die bevele, so jy kan hulle in die Joernaal met die volle makroredigeerder wysig. Sy beskrywing bevat die luisteraar se reëls, wat luisteraars ook laat oorleef wanneer die spel gekopieer word. As jy 'n vermoë skrap, word sy luisteraar ook geskrap; 'n vermoë wat met die hand bygevoeg is, verskyn afgeskakel in die kieslys.",
       },
       upgrading: {
         heading: 'Opgradering vanaf weergawe 1',
@@ -1623,6 +1620,8 @@ const CustomizableRollListenerMod = (() => {
           "Teks wat net gewone karakters bevat, word gewone teks en ignoreer nou hoof- en kleinletters. Teks wat simbole van gereelde uitdrukkings gebruik, bly 'n gereelde uitdrukking.",
           'Luisteraars met \'n rolresultaat maar sonder ## het vroeër met "not parseable" misluk; hulle gaan nou elke rol in die boodskap na.',
           "Mislukking beteken nou 'n teikenrol sonder suksesse; 'n rol presies op die teiken is 'n sukses.",
+          'Weergawe 1 het elke boodskap nagegaan, API-bevele soos !splay fireballsound ingesluit, so omgeskakelde luisteraars gaan elke boodskaptipe na. Luisteraars wat deur weergawes 2.0.0 tot 2.1.0 opgegradeer is, slaan API-bevele oor; die eerste keer dat een by ’n API-bevel sou pas, fluister CRL vir die GM ’n knoppie wat dit regmaak.',
+          'Tik !crl allowapi om elke opgegradeerde luisteraar gelyktydig te herstel. Dit noem die luisteraars wat API-bevele oorslaan en vra voordat dit hulle verander.',
           'Die weergawe 1-bevele werk steeds:',
         ],
         colV1: 'Weergawe 1',
@@ -1645,6 +1644,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Inheemse naam',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       },
       credits: {
         heading: 'Erkennings',
@@ -1654,11 +1654,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Weergawe 1-wikibladsy',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** is geïnstalleer. Dit voer kletsbevele uit wanneer 'n passende gooi of boodskap in die klets verskyn. Maak jou eerste luisteraar met {button}, of maak die Hulp-uitdeelstuk oop.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbox begin \'n kort gereed-kaart te sien.',
+    },
   };
 
   const TRANSLATION$l = {
     titles: {
-      ready: 'Customizable Roll Listener està a punt.',
       settings: 'Configuració de CRL',
       languages: 'Tria un idioma',
       help: 'Ordres de CRL',
@@ -1696,6 +1702,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Oients',
       turnOn: 'Escolta activada',
       turnOff: 'Escolta desactivada',
+      hideReady: 'Amaga en carregar',
+      allowApi: 'Comprova les ordres API',
+      allowApiAll: 'Corregeix tots els oients',
+      confirmAllowApi: 'Sí, canvia’ls',
     },
     prompts: {
       newName: 'Nom del nou oient',
@@ -1705,17 +1715,17 @@ const CustomizableRollListenerMod = (() => {
       templates:
         'Plantilles de tirada separades per espais - none per a cap plantilla - buit per a qualsevol - Inspecciona mostra la plantilla d’una tirada',
       types: 'Tipus de missatge separats per espais - buit per a qualsevol excepte api',
-      text: 'Text a cercar - vegeu el document d’Ajuda - buit per a qualsevol',
+      text: 'Text a cercar - consulta el document d’ajuda - buit per a qualsevol',
       exclude: 'Text que atura l’oient - separa els fragments amb && - buit per a cap',
       regex: 'Com s’ha de llegir el text',
-      who: 'Noms de parlants o personatges separats per comes - buit per a tothom',
+      who: 'Noms d’autors o personatges separats per comes - buit per a tothom',
       players: 'Noms de jugadors separats per comes - buit per a tothom',
       fields:
-        'Camps de la plantilla, com ara subcategory=Attack && title~sword - buit per a qualsevol',
+        'Camps de la plantilla com ara subcategory=Attack && title~sword - buit per a qualsevol',
       results: 'Resultat de la tirada',
       total:
-        'Total de la tirada, com ara 15 o 19-20 - vegeu el document d’Ajuda - buit per a qualsevol',
-      natural: 'Resultat natural del dau, com ara 20 o 1-2 - buit per a qualsevol',
+        'Total de la tirada com ara 15 o 19-20 - consulta el document d’ajuda - buit per a qualsevol',
+      natural: 'Resultat natural del dau com ara 20 o 1-2 - buit per a qualsevol',
       dice: 'Quins daus miren les comprovacions',
       cooldown: 'Segons d’espera abans de tornar a activar-se - 0 per a cap',
       speaker: 'Envia les ordres com a',
@@ -1753,7 +1763,7 @@ const CustomizableRollListenerMod = (() => {
       text: 'Text',
       exclude: 'Text exclòs',
       regex: 'El text és',
-      who: 'Parlants / personatges',
+      who: 'Autors / personatges',
       players: 'Jugadors',
       fields: 'Camps de la plantilla',
       results: 'Resultat de la tirada',
@@ -1782,10 +1792,14 @@ const CustomizableRollListenerMod = (() => {
         label: 'Idioma',
         desc: 'Idioma dels menús, missatges i documents.',
       },
+      showReadyMessage: {
+        label: 'Mostra el missatge «a punt» en carregar',
+        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+      },
     },
     inspect: {
       type: 'Tipus',
-      who: 'Parlant',
+      who: 'Autor',
       character: 'Personatge',
       player: 'Jugador',
       template: 'Plantilla de tirada',
@@ -1796,6 +1810,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'daus',
       table: 'taula',
       target: 'té un objectiu d’èxit',
+      notKept: 'el full no la conserva, així que no es comprova',
       crit: 'crític',
       fumble: 'pifia',
       text: 'Text (tal com el llegeixen els oients)',
@@ -1806,7 +1821,7 @@ const CustomizableRollListenerMod = (() => {
         disabled: 'desactivat',
         type: 'el tipus de missatge no coincideix',
         template: 'la plantilla de tirada no coincideix',
-        who: 'el parlant o personatge no coincideix',
+        who: 'l’autor o el personatge no coincideix',
         player: 'el jugador no coincideix',
         field: 'el camp de la plantilla no coincideix',
         text: 'no s’ha trobat el text',
@@ -1824,6 +1839,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'L’escolta està desactivada. Escriu !crl on per activar-la.',
       readyHint:
         '{count} oient(s). Escriu !crl per al menú o !crl help per veure totes les ordres.',
+      apiSkipped:
+        'L’oient "{name}" coincidiria amb aquesta ordre API, però omet les ordres API. Els oients de la versió 1 les comprovaven; les actualitzacions anteriors a la 2.2.0 ho van perdre.',
+      confirmAllowApi:
+        '{count} oient(s) ometen les ordres API: {names}. Vols que tots comprovin les ordres API, com feien els oients de la versió 1? Els oients creats a la versió 2 també ometen les ordres API, així que continua només si cadascun d’aquests ha de reaccionar a ordres com ara !splay.',
+      allowApiDone: '{count} oient(s) ara comproven les ordres API.',
+      allowApiNone: 'Tots els oients ja comproven les ordres API.',
       loopStopped:
         'L’oient "{name}" s’ha activat massa vegades en poc temps, probablement perquè les seves ordres el tornen a activar, així que s’ha desactivat.',
       noCommands: 'L’oient "{name}" no té ordres per executar.',
@@ -1890,6 +1911,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Mou un oient abans o després en l’ordre en què es comproven els oients.',
       test: 'Executa ara les ordres d’un oient, com si s’hagués tret un 20 natural.',
       delete: 'Esborra un oient i les seves ordres (primer ho pregunta).',
+      allowApi:
+        'Fa que tots els oients que ometen les ordres API les comprovin, com feien els oients de la versió 1 (primer ho pregunta).',
       inspect: 'Xiuxiueja un desglossament del missatge següent del xat i quins oients activaria.',
       inspectOff: 'Deixa d’esperar un missatge per inspeccionar.',
       onOff: 'Activa o desactiva tota l’escolta.',
@@ -1906,7 +1929,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Aquest personatge pertany al mod Customizable Roll Listener. Cada habilitat és un oient: l’habilitat conté les ordres que s’executen i la seva descripció conté les regles de l’oient.',
       bioHelp:
-        'Pots editar les ordres aquí. Canvia les regles amb !crl o des del document Tauler d’ordres. Si esborres una habilitat, també n’esborres l’oient.',
+        'Pots editar les ordres aquí. Canvia les regles amb !crl o des del document Tauler d’ordres (Command Deck al Diari). Si esborres una habilitat, també n’esborres l’oient.',
     },
     deck: {
       subtitle: 'Tauler d’ordres',
@@ -1931,7 +1954,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
-          'Escriu !crl al xat (o fes clic a Oients al document Tauler d’ordres).',
+          'Escriu !crl al xat (o fes clic a Oients al document Tauler d’ordres, Command Deck al Diari).',
           'Fes clic a Oient nou i posa-li un nom, com ara So de crític.',
           'Fes clic a Canvia al costat de Resultat de la tirada i tria Crític.',
           'Fes clic a Defineix les ordres i introdueix què s’ha d’executar, per exemple !roll20AM --audio,play|Crit.',
@@ -1945,11 +1968,11 @@ const CustomizableRollListenerMod = (() => {
           'Taula de pifies amb un 1 natural a la plantilla d’atac de D&D 5e 2014: --templates atkdmg atk --natural 1',
           'Reacciona al resultat d’una taula aleatòria: --text Combat',
           'Només per a un personatge: --who Alice',
-          'Un total de 20 o més a la primera tirada en línia d’una tirada de "Força": --text Força && ## --total >=20',
+          'Un total de 20 o més a la primera tirada en línia d’una tirada de "Strength": --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new So de crític --results crit --commands !roll20AM --audio,play|Crit',
-          '!crl new Pifia --natural 1 --dice 20 --commands /em fa una pifia! \\\\ /roll 1t[Pifies]',
+          '!crl new Pifia --natural 1 --dice 20 --commands /em fa una pifia! \\\\ /roll 1t[Fumbles]',
           '!crl new Narrador --results crit fumble --speaker crl --commands /desc ${who} ha tret un ${result}!',
         ],
       },
@@ -1963,7 +1986,7 @@ const CustomizableRollListenerMod = (() => {
           '## al text representa una tirada en línia; aleshores les comprovacions de tirada només miren les tirades que s’hi troben. Sense ##, es comprova cada tirada del missatge.',
           'El text pot ser una expressió regular en lloc de text normal (--regex on).',
           'Text exclòs: fragments de text, separats per &&, que aturen l’oient quan n’apareix qualsevol, com ara --text sword --exclude dagger. Es cerquen com el text i es llegeixen com a expressions regulars amb --regex on.',
-          'Parlants / personatges: el nom que es mostra al xat, o el nom del personatge a la plantilla de tirada. Jugadors: el nom visible del jugador.',
+          'Autors / personatges: el nom que es mostra al xat, o el nom del personatge a la plantilla de tirada. Jugadors: el nom visible del jugador.',
           'Camps de la plantilla: condicions sobre els camps que llista Inspecciona, com ara subcategory=Attack o title~sword, separades per &&. = i != comparen el valor sencer, ~ i !~ hi busquen text, i no es distingeix entre majúscules i minúscules. Un camp que falta compta com a buit. Fes-lo servir en lloc de --text quan vulguis un sol camp, perquè --text també cerca a l’HTML ocult d’una targeta de Beacon.',
         ],
       },
@@ -1977,6 +2000,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Full',
         colNames: 'Noms de plantilla',
+        anyGame: 'Qualsevol joc (integrat)',
         links: 'Més informació sobre les plantilles de tirada:',
         builtIn: 'Roll20: plantilles de tirada integrades',
         dnd5e2014: 'Roll20: plantilles de tirada de D&D 5e (2014)',
@@ -1986,12 +2010,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Comprovacions de tirada',
         points: [
           'Resultat de la tirada: crític (la cara més alta del dau, o l’interval cs), pifia (un 1, o l’interval cf), èxit (almenys un dau assoleix l’objectiu escrit a la tirada, com ara 1d20>15 o la reserva de daus 5d6>4), fracàs (una tirada amb objectiu i cap èxit). Diversos resultats volen dir qualsevol d’ells.',
-          'L’èxit i el fracàs només funcionen amb tirades que porten el seu propi objectiu. Els atacs, les salvacions i les proves dels fulls de D&D són tirades simples com ara 1d20+5, perquè el full no coneix ni l’AC ni la DC, així que mai no són un èxit ni un fracàs. Per reaccionar quan s’assoleix una AC o una DC, fes servir Total de la tirada, com ara >=15.',
+          'L’èxit i el fracàs només funcionen amb tirades que porten el seu propi objectiu. Els atacs, les tirades de salvació i les proves dels fulls de D&D són tirades simples com ara 1d20+5, perquè el full no coneix ni la CA ni la CD, així que mai no són un èxit ni un fracàs. Per reaccionar quan s’assoleix una CA o una CD, fes servir Total de la tirada, com ara >=15.',
           'Total de la tirada: un nombre, una comparació com ara >=15, o un interval com ara 19-20.',
           'Dau natural: la cara en què ha caigut un dau, com ara 20, o <=2.',
-          'Daus comprovats: auto només mira els d20 quan se n’ha tirat un, de manera que els daus de dany que treuen la cara més alta no compten com a crítics. Tria any (qualsevol dau), o una mida com ara d100, per canviar-ho.',
+          'Daus comprovats: auto només mira els d20 quan se n’ha tirat un, de manera que els daus de dany que treuen la cara més alta no compten com a crítics. Tria Qualsevol dau, o una mida com ara d100, per canviar-ho.',
           'Els daus descartats (avantatge i desavantatge) i els daus tornats a tirar s’ignoren.',
-          'El full D&D 5E by Roll20 (2014) tira l’avantatge i el desavantatge com dues tirades de d20 separades (r1 i r2), així que CRL comprova totes dues: amb avantatge, un 1 al dau més baix encara compta com a pifia, i amb desavantatge, un 20 al dau més alt encara compta com a crític.',
+          'El full D&D 5E by Roll20 (2014) sempre tira dos d20 (r1 i r2). CRL comprova el que el full conserva: r1 en una tirada normal, el més alt amb avantatge i el més baix amb desavantatge. Quan el full està configurat per tirar sempre amb avantatge, mostra tots dos i el jugador tria, així que CRL comprova tots dos. Un oient amb r2=## al text continua comprovant r2.',
           'Un oient s’activa quan almenys una tirada compleix totes les comprovacions de tirada.',
         ],
       },
@@ -1999,7 +2023,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Ordres de xat',
         intro:
           'Totes les ordres són només per al DJ. Un oient es pot indicar pel seu nom o pel seu ID.',
-        mods: 'Altres mods, com ara ScriptCards, també poden enviar aquestes ordres. Les seves respostes es xiuxiuegen al GM.',
+        mods: 'Altres mods, com ara ScriptCards, també poden enviar aquestes ordres. Les seves respostes es xiuxiuegen al DJ.',
         colCommand: 'Ordre',
         colDesc: 'Què fa',
       },
@@ -2010,13 +2034,13 @@ const CustomizableRollListenerMod = (() => {
         colOption: 'Opció',
         colDesc: 'Significat',
         templates:
-          'Noms de plantilles de tirada, separats per espais. none = cap plantilla. Vegeu Noms de plantilles de tirada més amunt.',
+          'Noms de plantilles de tirada, separats per espais. none = cap plantilla. Consulta Noms de plantilles de tirada més amunt.',
         types: 'Tipus de missatge, separats per espais: {types}.',
         text: 'Text a cercar. Separa els fragments amb &&. ## marca una tirada en línia.',
         exclude:
           'Text que atura l’oient: si apareix qualsevol fragment, no s’activa. Separa els fragments amb &&. Es cerca com --text.',
         regex: 'on per llegir el text com a expressions regulars, off per a text normal.',
-        who: 'Noms de parlants o personatges, separats per comes.',
+        who: 'Noms d’autors o personatges, separats per comes.',
         players: 'Noms visibles dels jugadors, separats per comes.',
         fields:
           'Condicions sobre camps de la plantilla, separades per &&: name=value (és), name!=value (no és), name~text (conté), name!~text (no conté). Amb --regex on, ~ llegeix una expressió regular.',
@@ -2065,9 +2089,9 @@ const CustomizableRollListenerMod = (() => {
       inspector: {
         heading: 'L’inspector',
         points: [
-          'Fes clic a Inspecciona el missatge següent i després fes la tirada. CRL et xiuxiueja el que ha vist: el tipus de missatge, el parlant, el personatge, la plantilla i els seus camps, cada tirada amb els seus daus, el text que cerquen els oients, el contingut en brut (el missatge tal com l’ha enviat Roll20, amb les imatges incrustades escurçades, on --text també cerca) i per què cada oient s’ha activat o no.',
+          'Fes clic a Inspecciona el missatge següent i després fes la tirada. CRL et xiuxiueja el que ha vist: el tipus de missatge, l’autor, el personatge, la plantilla i els seus camps, cada tirada amb els seus daus, el text que cerquen els oients, el contingut en brut (el missatge tal com l’ha enviat Roll20, amb les imatges incrustades escurçades, on --text també cerca) i per què cada oient s’ha activat o no.',
           'Fes-lo servir per trobar el nom de la plantilla d’un full, o per veure què envia un full Beacon (com ara D&D 2024).',
-          'Els fulls Beacon publiquen targetes de tirada en lloc de plantilles de tirada. CRL les llegeix: la plantilla és la primera classe de la targeta (dnd-2024 per a D&D 2024), el personatge, el títol (com ara Dexterity Check) i la subcategoria es converteixen en camps, i cada tirada del desglossament és una tirada, de manera que funcionen les comprovacions de crític, pifia, total i dau natural.',
+          'Els fulls Beacon publiquen targetes de tirada en lloc de plantilles de tirada. CRL les llegeix: la plantilla és la primera classe de la targeta (dnd-2024 per a D&D 2024), el personatge, el títol (com ara prova de Destresa) i la subcategoria es converteixen en camps, i cada tirada del desglossament és una tirada, de manera que funcionen les comprovacions de crític, pifia, total i dau natural.',
         ],
       },
       settings: {
@@ -2089,6 +2113,8 @@ const CustomizableRollListenerMod = (() => {
           'El text que només conté caràcters normals passa a ser text normal i ara no distingeix entre majúscules i minúscules. El text que fa servir símbols d’expressions regulars continua sent una expressió regular.',
           'Els oients amb un resultat de tirada però sense ## fallaven amb "not parseable"; ara comproven cada tirada del missatge.',
           'Fracàs ara vol dir una tirada amb objectiu sense cap èxit; una tirada exactament igual a l’objectiu és un èxit.',
+          'La versió 1 comprovava tots els missatges, incloses ordres API com !splay fireballsound, així que els oients convertits comproven tots els tipus de missatge. Els oients actualitzats per les versions 2.0.0 a 2.1.0 ometen les ordres API; la primera vegada que un hauria coincidit amb una ordre API, CRL xiuxiueja al DJ un botó que ho arregla.',
+          'Per corregir tots els oients actualitzats alhora, escriu !crl allowapi. Mostra els oients que ometen les ordres API i pregunta abans de canviar-los.',
           'Les ordres de la versió 1 encara funcionen:',
         ],
         colV1: 'Versió 1',
@@ -2107,10 +2133,11 @@ const CustomizableRollListenerMod = (() => {
       },
       languages: {
         heading: 'Idiomes',
-        body: 'Tria un idioma amb !crl config language o l’opció One-Click Idioma. Idiomes disponibles:',
+        body: 'Tria un idioma amb !crl config language o l’opció Language de One-Click. Idiomes disponibles:',
         colCode: 'Codi',
         colName: 'Idioma',
         colNative: 'Nom natiu',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -2120,11 +2147,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Pàgina wiki de la versió 1',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** està instal·lat. Executa ordres de xat quan apareix al xat una tirada o un missatge que hi coincideix. Crea el primer oient amb {button}, o obre el document d'ajuda.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+    },
   };
 
   const TRANSLATION$k = {
     titles: {
-      ready: 'Customizable Roll Listener 已就緒。',
       settings: 'CRL 設定',
       languages: '選擇語言',
       help: 'CRL 指令',
@@ -2162,6 +2195,10 @@ const CustomizableRollListenerMod = (() => {
       menu: '監聽器',
       turnOn: '開啟監聽',
       turnOff: '關閉監聽',
+      hideReady: '載入時隱藏',
+      allowApi: '檢查 API 指令',
+      allowApiAll: '修正所有監聽器',
+      confirmAllowApi: '是，變更',
     },
     prompts: {
       newName: '新監聽器的名稱',
@@ -2247,6 +2284,10 @@ const CustomizableRollListenerMod = (() => {
         label: '語言',
         desc: '選單、訊息和講義使用的語言。',
       },
+      showReadyMessage: {
+        label: '載入時顯示就緒訊息',
+        desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
+      },
     },
     inspect: {
       type: '類型',
@@ -2261,12 +2302,13 @@ const CustomizableRollListenerMod = (() => {
       dice: '骰子',
       table: '表格',
       target: '有成功目標值',
+      notKept: '角色卡未採用，因此不檢查',
       crit: '爆擊',
       fumble: '大失敗',
       text: '文字（監聽器讀取的樣子）',
       raw: '原始內容',
       listeners: '監聽器',
-      matched: '會觸發 {result}',
+      matched: '會觸發：{result}',
       reasons: {
         disabled: '已關閉',
         type: '訊息類型不符',
@@ -2287,6 +2329,12 @@ const CustomizableRollListenerMod = (() => {
       removed: '已移除 {count} 個能力已被刪除的監聽器。',
       listeningOff: '監聽已關閉。輸入 !crl on 即可開啟。',
       readyHint: '{count} 個監聽器。輸入 !crl 開啟選單，或輸入 !crl help 查看所有指令。',
+      apiSkipped:
+        '監聽器「{name}」會符合這個 API 指令，但它設定為略過 API 指令。第 1 版的監聽器會檢查這些指令；2.2.0 之前的升級遺失了這個行為。',
+      confirmAllowApi:
+        '有 {count} 個監聽器會略過 API 指令：{names}。要讓它們全部像第 1 版的監聽器一樣檢查 API 指令嗎？在第 2 版建立的監聽器也會略過 API 指令，因此只有在每個監聽器都應回應 !splay 這類指令時才繼續。',
+      allowApiDone: '現在有 {count} 個監聽器會檢查 API 指令。',
+      allowApiNone: '所有監聽器都已檢查 API 指令。',
       loopStopped:
         '監聽器「{name}」在短時間內觸發太多次，可能是它的指令又觸發了自己，因此已將它關閉。',
       noCommands: '監聽器「{name}」沒有可執行的指令。',
@@ -2339,7 +2387,7 @@ const CustomizableRollListenerMod = (() => {
       badCooldown: '請使用 0 到 3600 之間的整數秒數。',
       badSpeaker: '請使用 default、crl 或 roller。',
       badSetting: '可用設定：{keys}。',
-      noStore: '請檢查 API 主控台中的錯誤，然後重新啟動沙箱。',
+      noStore: '請檢查 API 主控台中的錯誤，然後重新啟動沙盒。',
     },
     help: {
       menu: '顯示監聽器列表。',
@@ -2351,11 +2399,12 @@ const CustomizableRollListenerMod = (() => {
       move: '調整監聽器在檢查順序中的位置。',
       test: '立即執行監聽器的指令，如同擲出原始 20。',
       delete: '刪除監聽器及其指令（會先詢問）。',
+      allowApi: '讓每個略過 API 指令的監聽器像第 1 版的監聽器一樣檢查這些指令（會先詢問）。',
       inspect: '密語下一則聊天訊息的分析，以及它會觸發哪些監聽器。',
       inspectOff: '停止等待要檢查的訊息。',
       onOff: '開啟或關閉所有監聽。',
       config: '顯示或變更全域設定。',
-      journal: '重建說明和 Command Deck 講義。',
+      journal: '重建說明講義和指令面板（Command Deck）講義。',
       help: '顯示此列表。',
       optionsTitle: '選項',
       options:
@@ -2367,7 +2416,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: '此角色屬於 Customizable Roll Listener 模組。每個能力就是一個監聽器：能力存放要執行的指令，其描述存放監聽器的規則。',
       bioHelp:
-        '你可以在這裡編輯指令。規則請用 !crl 或從 Command Deck 講義變更。刪除能力會一併刪除其監聽器。',
+        '你可以在這裡編輯指令。規則請用 !crl 或在指令面板（Command Deck）講義中變更。刪除能力會一併刪除其監聽器。',
     },
     deck: {
       subtitle: '指令面板',
@@ -2390,8 +2439,8 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: '快速入門',
         steps: [
-          '在聊天中輸入 !crl（或在 Command Deck 講義中點選「監聽器」）。',
-          '點選「新增監聽器」並為它命名，例如 Crit Sound。',
+          '在聊天中輸入 !crl（或在指令面板（Command Deck）講義中點選「監聽器」）。',
+          '點選「新增監聽器」並為它命名，例如「爆擊音效」。',
           '點選「擲骰結果」旁的「變更」，並選擇「爆擊」。',
           '點選「設定指令」並輸入要執行的內容，例如 !roll20AM --audio,play|Crit。',
           '點選「測試」檢查指令，然後擲一次攻擊。若沒有觸發，請使用「檢查下一則訊息」。',
@@ -2407,7 +2456,7 @@ const CustomizableRollListenerMod = (() => {
           '在「Strength」擲骰的第一個行內擲骰中總值達 20 以上：--text Strength && ## --total >=20',
         ],
         code: [
-          '!crl new Crit Sound --results crit --commands !roll20AM --audio,play|Crit',
+          '!crl new 爆擊音效 --results crit --commands !roll20AM --audio,play|Crit',
           '!crl new 大失敗 --natural 1 --dice 20 --commands /em 大失敗了！ \\\\ /roll 1t[Fumbles]',
           '!crl new 旁白 --results crit fumble --speaker crl --commands /desc ${who} 擲出了 ${result}！',
         ],
@@ -2436,6 +2485,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: '角色卡',
         colNames: '模板名稱',
+        anyGame: '任何遊戲（內建）',
         links: '更多關於擲骰模板的資訊：',
         builtIn: 'Roll20：內建擲骰模板',
         dnd5e2014: 'Roll20：D&D 5e（2014）擲骰模板',
@@ -2450,14 +2500,14 @@ const CustomizableRollListenerMod = (() => {
           '原始骰值：骰子擲出的面，例如 20 或 <=2。',
           '檢查的骰子：auto 在有擲 d20 時只看 d20，因此傷害骰擲出最大面不會算作爆擊。選擇「任何骰子」或某個面數（例如 d100）即可改變此行為。',
           '被捨棄的骰子（優勢與劣勢）和重擲的骰子會被忽略。',
-          'D&D 5E by Roll20（2014）角色卡會把優勢與劣勢擲成兩次獨立的 d20 擲骰（r1 和 r2），因此 CRL 會同時檢查兩者：有優勢時，較低那顆骰出 1 仍算大失敗；有劣勢時，較高那顆骰出 20 仍算爆擊。',
+          'D&D 5E by Roll20（2014）角色卡一律擲兩顆 d20（r1 與 r2）。CRL 只檢查角色卡採用的那一顆：一般擲骰為 r1，優勢取較高者，劣勢取較低者。若角色卡設定為一律以優勢擲骰，兩顆都會顯示並由玩家選擇，因此 CRL 兩顆都檢查。文字中含有 r2=## 的監聽器仍會檢查 r2。',
           '當至少一次擲骰符合所有擲骰檢查時，監聽器就會觸發。',
         ],
       },
       commands: {
         heading: '聊天指令',
         intro: '所有指令僅限 GM 使用。可用名稱或 ID 指定監聽器。',
-        mods: '其他 Mod（例如 ScriptCards）也可以發送這些指令。它們的回覆會以密語傳給 GM。',
+        mods: '其他模組（例如 ScriptCards）也可以發送這些指令。它們的回覆會以密語傳給 GM。',
         colCommand: '指令',
         colDesc: '作用',
       },
@@ -2511,7 +2561,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           '每一行都會作為獨立的聊天訊息發送，但跨越多行的 {{ … }} 區塊（擲骰模板或 ScriptCards 腳本）會保持在一起。',
           '指令會以 CRL 或擲骰角色的身分發送，依各監聽器或設定而定。其他模組會將 CRL 發送的指令視為來自 API。',
-          '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。選取 token 的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
+          '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。所選指示物的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
           '監聽器依順序檢查。設定了「觸發後停止」的監聽器會阻止後面的監聽器對同一則訊息觸發。',
           '冷卻時間會讓監聽器在該秒數內不再觸發。',
           'CRL 會忽略自己的訊息。若某個監聽器仍在 10 秒內觸發超過 20 次，它會被關閉並通知 GM。',
@@ -2542,7 +2592,9 @@ const CustomizableRollListenerMod = (() => {
           '第 1 版的監聽器會在首次啟動時轉換，並保留其指令。',
           '只含一般字元的文字會變成純文字，現在比對時不分大小寫。使用正規表達式符號的文字仍維持為正規表達式。',
           '有擲骰結果但沒有 ## 的監聽器以前會因 "not parseable" 而失敗；現在它們會檢查訊息中的每一次擲骰。',
-          'Fail 現在表示有目標值但沒有任何成功的擲骰；剛好等於目標值的擲骰算成功。',
+          '「失敗」（fail）現在表示有目標值但沒有任何成功的擲骰；剛好等於目標值的擲骰算成功。',
+          '第 1 版會檢查每則訊息，包括 !splay fireballsound 這類 API 指令，因此轉換後的監聽器會檢查所有訊息類型。由 2.0.0 至 2.1.0 版升級的監聽器會略過 API 指令；當這類監聽器第一次本該符合 API 指令時，CRL 會以密語傳給 GM 一個修正按鈕。',
+          '若要一次修正所有升級的監聽器，請輸入 !crl allowapi。它會列出略過 API 指令的監聽器，並在變更前詢問。',
           '第 1 版的指令仍然可用：',
         ],
         colV1: '第 1 版',
@@ -2553,7 +2605,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           '沒有任何反應：確認「監聽」已開啟且監聽器已開啟，然後使用檢查器查看是哪個篩選條件不符。',
           '無法辨識某張角色卡的擲骰：檢查其中一次；它顯示的模板名稱和欄位就是要篩選的對象。',
-          'Beacon 角色卡（例如 D&D 2024）需要使用 Experimental Mod 沙箱，模組才能看到它們的擲骰。',
+          'Beacon 角色卡（例如 D&D 2024）需要使用 Experimental Mod 沙盒，模組才能看到它們的擲骰。',
           '在 !crl 中輸入含有 @{…} 或 %{…} 的指令時，它們會遺失；請改在日誌中編輯能力。',
           '傷害骰被算作爆擊：將「檢查的骰子」設為 d20。',
           '錯誤會寫入 API 主控台，並帶有前綴 "Customizable Roll Listener"。',
@@ -2565,6 +2617,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: '代碼',
         colName: '語言',
         colNative: '原文名稱',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '致謝',
@@ -2574,11 +2627,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: '第 1 版 Wiki 頁面',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** 已安裝。當聊天中出現符合的擲骰或訊息時，它會執行聊天指令。用「{button}」建立你的第一個監聽器，或開啟說明講義。',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
   };
 
   const TRANSLATION$j = {
     titles: {
-      ready: 'Customizable Roll Listener je připraven.',
       settings: 'Nastavení CRL',
       languages: 'Vyberte jazyk',
       help: 'Příkazy CRL',
@@ -2616,6 +2675,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Posluchači',
       turnOn: 'Naslouchání zapnuto',
       turnOff: 'Naslouchání vypnuto',
+      hideReady: 'Skrýt při načtení',
+      allowApi: 'Kontrolovat příkazy API',
+      allowApiAll: 'Opravit všechny posluchače',
+      confirmAllowApi: 'Ano, změnit je',
     },
     prompts: {
       newName: 'Název nového posluchače',
@@ -2626,14 +2689,14 @@ const CustomizableRollListenerMod = (() => {
         'Šablony hodů oddělené mezerami – none pro žádnou šablonu – prázdné pro jakoukoli – Prozkoumat ukáže šablonu hodu',
       types: 'Typy zpráv oddělené mezerami – prázdné pro jakýkoli kromě api',
       text: 'Hledaný text – viz podklad Nápověda – prázdné pro jakýkoli',
-      exclude: 'Text, který zastaví posluchače – části oddělte && – prázdné pro žádný',
+      exclude: 'Text zastavující posluchače – části oddělte && – prázdné pro žádný',
       regex: 'Jak číst text',
       who: 'Jména mluvčích nebo postav oddělená čárkami – prázdné pro kohokoli',
       players: 'Jména hráčů oddělená čárkami – prázdné pro kohokoli',
-      fields: 'Pole šablony, např. subcategory=Attack && title~sword – prázdné pro jakákoli',
+      fields: 'Pole šablony jako subcategory=Attack && title~sword – prázdné pro jakákoli',
       results: 'Výsledek hodu',
-      total: 'Součet hodu, např. 15 nebo 19-20 – viz podklad Nápověda – prázdné pro jakýkoli',
-      natural: 'Přirozený výsledek kostky, např. 20 nebo 1-2 – prázdné pro jakýkoli',
+      total: 'Součet hodu jako 15 nebo 19-20 – viz podklad Nápověda – prázdné pro jakýkoli',
+      natural: 'Přirozený výsledek kostky jako 20 nebo 1-2 – prázdné pro jakýkoli',
       dice: 'Které kostky kontroly sledují',
       cooldown: 'Sekundy čekání před dalším spuštěním – 0 pro žádné',
       speaker: 'Odesílat příkazy jako',
@@ -2700,6 +2763,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Jazyk',
         desc: 'Jazyk nabídek, zpráv a podkladů.',
       },
+      showReadyMessage: {
+        label: 'Zobrazit zprávu o připravenosti při načtení',
+        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+      },
     },
     inspect: {
       type: 'Typ',
@@ -2714,8 +2781,9 @@ const CustomizableRollListenerMod = (() => {
       dice: 'kostky',
       table: 'tabulka',
       target: 'má cíl úspěchu',
+      notKept: 'list ho neponechal, takže se nekontroluje',
       crit: 'krit',
-      fumble: 'selhání',
+      fumble: 'kritické selhání',
       text: 'Text (jak ho čtou posluchači)',
       raw: 'Surový obsah',
       listeners: 'Posluchači',
@@ -2742,6 +2810,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Naslouchání je vypnuté. Zapnete ho příkazem !crl on.',
       readyHint:
         'Posluchači: {count}. Napište !crl pro nabídku nebo !crl help pro všechny příkazy.',
+      apiSkipped:
+        'Posluchač „{name}“ by odpovídal tomuto příkazu API, ale příkazy API přeskakuje. Posluchači verze 1 je kontrolovali; aktualizace před verzí 2.2.0 to vypustily.',
+      confirmAllowApi:
+        'Příkazy API přeskakuje tento počet posluchačů: {count} ({names}). Mají všichni kontrolovat příkazy API jako posluchači verze 1? Posluchači vytvoření ve verzi 2 příkazy API také přeskakují, proto pokračujte, jen pokud má každý z nich reagovat na příkazy jako !splay.',
+      allowApiDone: 'Příkazy API nyní kontroluje tento počet posluchačů: {count}.',
+      allowApiNone: 'Všichni posluchači už příkazy API kontrolují.',
       loopStopped:
         'Posluchač „{name}“ se v krátké době spustil příliš často, nejspíš proto, že ho jeho vlastní příkazy spouštějí znovu, a byl proto vypnut.',
       noCommands: 'Posluchač „{name}“ nemá žádné příkazy ke spuštění.',
@@ -2753,7 +2827,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly obnoveny.',
     },
     errors: {
-      gmOnly: 'Příkazy Customizable Roll Listener může používat jen GM.',
+      gmOnly: 'Příkazy Customizable Roll Listener může používat jen PJ.',
       unexpected: 'Něco se pokazilo: {message}',
       unknownCommand: 'Neznámý příkaz „{command}“.',
       badOption: 'Neznámá volba --{option}.',
@@ -2777,7 +2851,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'Hodnota „{value}“ není platná pro {key}.',
     },
     hints: {
-      gmOnly: 'Požádejte svého GM, aby vám posluchače nastavil.',
+      gmOnly: 'Požádejte svého PJ, aby vám posluchače nastavil.',
       unknownCommand: 'Napište !crl help a uvidíte všechny příkazy.',
       badOption:
         'Volby jsou --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands.',
@@ -2789,8 +2863,8 @@ const CustomizableRollListenerMod = (() => {
         'Použijte název pole, pak = (je), != (není), ~ (obsahuje) nebo !~ (neobsahuje), pak hodnotu, např. subcategory=Attack. Prozkoumat ukáže pole hodu.',
       badType: 'Typy zpráv jsou: {types}.',
       badResult: 'Použijte crit, fumble, success nebo fail.',
-      badComparison: 'Použijte číslo, porovnání jako >=15 nebo <3, nebo rozsah jako 19-20.',
-      badDice: 'Použijte auto, any, nebo velikost kostky jako 20 či d20.',
+      badComparison: 'Použijte číslo, porovnání jako >=15 či <3, nebo rozsah jako 19-20.',
+      badDice: 'Použijte auto, any nebo velikost kostky jako 20 či d20.',
       badCooldown: 'Použijte celý počet sekund od 0 do 3600.',
       badSpeaker: 'Použijte default, crl nebo roller.',
       badSetting: 'Nastavení jsou: {keys}.',
@@ -2807,6 +2881,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Posunout posluchače dopředu nebo dozadu v pořadí, v jakém se posluchači kontrolují.',
       test: 'Spustit příkazy posluchače hned, jako by padla přirozená 20.',
       delete: 'Smazat posluchače a jeho příkazy (nejprve se zeptá).',
+      allowApi:
+        'Nechá každého posluchače, který přeskakuje příkazy API, je kontrolovat jako posluchači verze 1 (nejprve se zeptá).',
       inspect: 'Pošeptat rozbor další zprávy v chatu a které posluchače by spustila.',
       inspectOff: 'Přestat čekat na zprávu ke zkoumání.',
       onOff: 'Zapnout nebo vypnout veškeré naslouchání.',
@@ -2834,7 +2910,7 @@ const CustomizableRollListenerMod = (() => {
       tools: 'Nástroje',
       toolsDesc:
         'Prozkoumejte zprávu v chatu, změňte nastavení, obnovte podklady nebo si přečtěte nápovědu.',
-      footer: 'Všechny příkazy jsou jen pro GM. Podrobnosti najdete v podkladu „{help}“.',
+      footer: 'Všechny příkazy jsou jen pro PJ. Podrobnosti najdete v podkladu „{help}“.',
     },
     handout: {
       versionLabel: 'Verze',
@@ -2893,6 +2969,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'List',
         colNames: 'Názvy šablon',
+        anyGame: 'Jakákoli hra (vestavěné)',
         links: 'Více o šablonách hodů:',
         builtIn: 'Roll20: vestavěné šablony hodů',
         dnd5e2014: 'Roll20: šablony hodů D&D 5e (2014)',
@@ -2902,19 +2979,19 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Kontroly hodu',
         points: [
           'Výsledek hodu: kritický zásah (nejvyšší stěna kostky nebo rozsah cs), kritické selhání (1 nebo rozsah cf), úspěch (aspoň jedna kostka splní cíl zapsaný v hodu, např. 1d20>15 nebo sada kostek 5d6>4), neúspěch (hod s cílem bez úspěchů). Více výsledků znamená kterýkoli z nich.',
-          'Úspěch a neúspěch fungují jen u hodů, které nesou vlastní cíl. Útoky, záchranné hody a ověření z deníků D&D jsou prosté hody jako 1d20+5, protože deník nezná AC ani DC, takže nikdy nejsou úspěchem ani neúspěchem. Chcete-li reagovat na dosažení AC nebo DC, použijte Součet hodu, např. >=15.',
-          'Součet hodu: číslo, porovnání jako >=15, nebo rozsah jako 19-20.',
+          'Úspěch a neúspěch fungují jen u hodů, které nesou vlastní cíl. Útoky, záchranné hody a ověření vlastností z listů postav D&D jsou prosté hody jako 1d20+5, protože list nezná OČ ani SO, takže nikdy nejsou úspěchem ani neúspěchem. Chcete-li reagovat na dosažení OČ nebo SO, použijte Součet hodu, např. >=15.',
+          'Součet hodu: číslo, porovnání jako >=15 nebo rozsah jako 19-20.',
           'Přirozená kostka: stěna, na kterou kostka padla, např. 20 nebo <=2.',
           'Kontrolované kostky: auto sleduje jen d20, pokud se házela, takže kostky zranění s nejvyšší stěnou se nepočítají jako kritické zásahy. Chcete-li to změnit, zvolte Jakákoli kostka nebo velikost jako d100.',
           'Zahozené kostky (výhoda a nevýhoda) a přehozené kostky se ignorují.',
-          'List D&D 5E by Roll20 (2014) hází výhodu a nevýhodu jako dva samostatné hody d20 (r1 a r2), takže CRL kontroluje oba: při výhodě se 1 na nižší kostce stále počítá jako kritické selhání a při nevýhodě se 20 na vyšší kostce stále počítá jako kritický zásah.',
+          'List D&D 5E by Roll20 (2014) vždy hází dvěma d20 (r1 a r2). CRL kontroluje ten, který list ponechá: r1 při běžném hodu, vyšší při výhodě a nižší při nevýhodě. Když je list nastaven na hod vždy s výhodou, ukáže oba a hráč si vybere, takže CRL kontroluje oba. Posluchač s r2=## v textu stále kontroluje r2.',
           'Posluchač se spustí, když aspoň jeden hod splní všechny kontroly hodu.',
         ],
       },
       commands: {
         heading: 'Příkazy chatu',
-        intro: 'Každý příkaz je jen pro GM. Posluchače lze označit jeho názvem nebo ID.',
-        mods: 'Jiné mody, jako jsou ScriptCards, mohou také odesílat tyto příkazy. Jejich odpovědi jsou šeptány GM.',
+        intro: 'Každý příkaz je jen pro PJ. Posluchače lze označit jeho názvem nebo ID.',
+        mods: 'Jiné mody, jako jsou ScriptCards, mohou také odesílat tyto příkazy. Jejich odpovědi dostane PJ šeptem.',
         colCommand: 'Příkaz',
         colDesc: 'Co dělá',
       },
@@ -2939,7 +3016,7 @@ const CustomizableRollListenerMod = (() => {
           'crit, fumble, success a/nebo fail. success a fail potřebují cíl v hodu, např. 1d20>15.',
         total: 'Součet hodu: 15, >=15, <5 nebo 19-20.',
         natural: 'Stěna přirozené kostky: 20, <=2 nebo 19-20.',
-        dice: 'auto, any, nebo velikost kostky jako 20.',
+        dice: 'auto, any nebo velikost kostky jako 20.',
         cooldown: 'Počet sekund, než se posluchač může znovu spustit.',
         stop: 'on zastaví kontrolu dalších posluchačů, jakmile se tento spustí.',
         speaker: 'default, crl nebo roller.',
@@ -2970,10 +3047,10 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Každý řádek se odešle jako samostatná zpráva v chatu, kromě bloku {{ … }} rozloženého na více řádků (šablona hodu nebo skript ScriptCards), který zůstane pohromadě.',
           'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
-          'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný token (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
+          'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
           'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
           'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
-          'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a GM dostane zprávu.',
+          'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',
         ],
       },
       inspector: {
@@ -2981,7 +3058,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Klikněte na Prozkoumat další zprávu a pak hoďte. CRL pošeptá, co viděl: typ zprávy, mluvčího, postavu, šablonu a její pole, každý hod s jeho kostkami, text, ve kterém posluchači hledají, surový obsah (zprávu tak, jak ji poslal Roll20, se zkrácenými vloženými obrázky, a v níž hledá i --text) a proč se který posluchač spustil či nespustil.',
           'Použijte ho ke zjištění názvu šablony listu nebo k zobrazení toho, co posílá list Beacon (např. D&D 2024).',
-          'Listy Beacon posílají místo šablon hodů karty hodů. CRL je umí číst: šablonou je první třída karty (dnd-2024 pro D&D 2024), postava, titulek (např. Dexterity Check) a podkategorie se stanou poli a každý hod v rozpisu je hod, takže kontroly crit, fumble, total a natural fungují.',
+          'Listy Beacon posílají místo šablon hodů karty hodů. CRL je umí číst: šablonou je první třída karty (dnd-2024 pro D&D 2024), postava, titulek (např. Dexterity Check) a subcategory se stanou poli a každý hod v rozpisu je hod, takže kontroly crit, fumble, total a natural fungují.',
         ],
       },
       settings: {
@@ -3002,7 +3079,9 @@ const CustomizableRollListenerMod = (() => {
           'Posluchači z verze 1 se při prvním spuštění převedou a zachovají si své příkazy.',
           'Text obsahující jen běžné znaky se stane prostým textem a nově nerozlišuje velká a malá písmena. Text se symboly regulárních výrazů zůstane regulárním výrazem.',
           'Posluchači s výsledkem hodu, ale bez ##, dříve selhávali s chybou „not parseable“; nyní kontrolují každý hod ve zprávě.',
-          'Fail nyní znamená hod na cíl bez úspěchů; hod přesně na cíl je úspěch.',
+          'Neúspěch nyní znamená hod na cíl bez úspěchů; hod přesně na cíl je úspěch.',
+          'Verze 1 kontrolovala každou zprávu včetně příkazů API, jako je !splay fireballsound, takže převedení posluchači kontrolují všechny typy zpráv. Posluchači aktualizovaní verzemi 2.0.0 až 2.1.0 příkazy API přeskakují; když by poprvé odpovídali příkazu API, CRL pošeptá PJ tlačítko, které to opraví.',
+          'Chcete-li opravit všechny převedené posluchače najednou, napište !crl allowapi. Vypíše posluchače, kteří přeskakují příkazy API, a před změnou se zeptá.',
           'Příkazy verze 1 stále fungují:',
         ],
         colV1: 'Verze 1',
@@ -3024,7 +3103,8 @@ const CustomizableRollListenerMod = (() => {
         body: 'Jazyk zvolte pomocí !crl config language nebo volby One-Click Language. Podporované jazyky:',
         colCode: 'Kód',
         colName: 'Jazyk',
-        colNative: 'Původní název',
+        colNative: 'Název v daném jazyce',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
       },
       credits: {
         heading: 'Poděkování',
@@ -3034,11 +3114,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wiki stránka verze 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** je nainstalován. Spouští příkazy chatu, když se v chatu objeví odpovídající hod nebo zpráva. Prvního posluchače vytvoříte tlačítkem {button}, nebo otevřete podklad Nápověda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
   };
 
   const TRANSLATION$i = {
     titles: {
-      ready: 'Customizable Roll Listener er klar.',
       settings: 'CRL-indstillinger',
       languages: 'Vælg et sprog',
       help: 'CRL-kommandoer',
@@ -3076,6 +3162,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Lyttere',
       turnOn: 'Lytning til',
       turnOff: 'Lytning fra',
+      hideReady: 'Skjul ved indlæsning',
+      allowApi: 'Tjek API-kommandoer',
+      allowApiAll: 'Ret alle lyttere',
+      confirmAllowApi: 'Ja, skift dem',
     },
     prompts: {
       newName: 'Navn på den nye lytter',
@@ -3083,7 +3173,7 @@ const CustomizableRollListenerMod = (() => {
       target: 'Lytterens navn',
       commands: 'Kommandoer – adskil linjer med to omvendte skråstreger',
       templates:
-        'Slagskabeloner adskilt af mellemrum – none for ingen skabelon – tom for alle – Inspicér viser et slags skabelon',
+        'Slagskabeloner adskilt af mellemrum – none for ingen skabelon – tom for alle – Inspicér viser skabelonen for et slag',
       types: 'Beskedtyper adskilt af mellemrum – tom for alle undtagen api',
       text: 'Tekst at søge efter – se Hjælp-handoutet – tom for alle',
       exclude: 'Tekst der stopper lytteren – adskil stykker med && – tom for ingen',
@@ -3099,7 +3189,7 @@ const CustomizableRollListenerMod = (() => {
       speaker: 'Send kommandoer som',
     },
     choices: {
-      critOrFumble: 'Kritisk eller fumle',
+      critOrFumble: 'Kritisk eller fumble',
     },
     values: {
       on: 'Til',
@@ -3120,7 +3210,7 @@ const CustomizableRollListenerMod = (() => {
     },
     results: {
       crit: 'Kritisk',
-      fumble: 'Fumle',
+      fumble: 'Fumble',
       success: 'Succes',
       fail: 'Fiasko',
     },
@@ -3160,6 +3250,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Sprog',
         desc: 'Sprog for menuer, beskeder og handouts.',
       },
+      showReadyMessage: {
+        label: 'Vis klar-beskeden ved indlæsning',
+        desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM’en, hver gang API-sandboxen starter.',
+      },
     },
     inspect: {
       type: 'Type',
@@ -3174,8 +3268,9 @@ const CustomizableRollListenerMod = (() => {
       dice: 'terninger',
       table: 'tabel',
       target: 'har et succesmål',
+      notKept: 'ikke beholdt af arket, så ikke tjekket',
       crit: 'krit',
-      fumble: 'fumle',
+      fumble: 'fumble',
       text: 'Tekst (som lyttere læser den)',
       raw: 'Råt indhold',
       listeners: 'Lyttere',
@@ -3201,6 +3296,12 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Fjernede {count} lytter(e), hvis evne var slettet.',
       listeningOff: 'Lytning er slået fra. Skriv !crl on for at slå den til.',
       readyHint: '{count} lytter(e). Skriv !crl for menuen eller !crl help for alle kommandoer.',
+      apiSkipped:
+        'Lytteren "{name}" ville matche denne API-kommando, men den springer API-kommandoer over. Lyttere fra version 1 tjekkede dem; opgraderinger før 2.2.0 fjernede det.',
+      confirmAllowApi:
+        '{count} lytter(e) springer API-kommandoer over: {names}. Skal de alle tjekke API-kommandoer, som lyttere i version 1 gjorde? Lyttere lavet i version 2 springer også API-kommandoer over, så fortsæt kun, hvis hver af dem skal reagere på kommandoer som !splay.',
+      allowApiDone: '{count} lytter(e) tjekker nu API-kommandoer.',
+      allowApiNone: 'Alle lyttere tjekker allerede API-kommandoer.',
       loopStopped:
         'Lytteren "{name}" blev udløst for ofte på kort tid, sandsynligvis fordi dens kommandoer udløser den igen, så den er slået fra.',
       noCommands: 'Lytteren "{name}" har ingen kommandoer at køre.',
@@ -3245,7 +3346,7 @@ const CustomizableRollListenerMod = (() => {
         'Brug op til {max} tegn, uden disse: | { } [ ] \\ @ % # ? ~ eller "--", og start ikke med "-".',
       badOnOff: 'Brug on eller off.',
       badField:
-        'Brug et feltnavn, derefter = (er), != (er ikke), ~ (indeholder) eller !~ (indeholder ikke), og derefter værdien, som subcategory=Attack. Inspicér viser et slags felter.',
+        'Brug et feltnavn, derefter = (er), != (er ikke), ~ (indeholder) eller !~ (indeholder ikke), og derefter værdien, som subcategory=Attack. Inspicér viser felterne i et slag.',
       badType: 'Beskedtyper er: {types}.',
       badResult: 'Brug crit, fumble, success eller fail.',
       badComparison:
@@ -3266,6 +3367,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Flyt en lytter frem eller tilbage i den rækkefølge, lyttere tjekkes i.',
       test: 'Kør en lytters kommandoer nu, som om der var slået en naturlig 20.',
       delete: 'Slet en lytter og dens kommandoer (spørger først).',
+      allowApi:
+        'Lad alle lyttere, der springer API-kommandoer over, tjekke dem, som lyttere i version 1 gjorde (spørger først).',
       inspect: 'Hvisk en gennemgang af den næste chatbesked, og hvilke lyttere den ville udløse.',
       inspectOff: 'Stop med at vente på en besked at inspicere.',
       onOff: 'Slå al lytning til eller fra.',
@@ -3292,7 +3395,7 @@ const CustomizableRollListenerMod = (() => {
       listeningDesc: 'Slå alle lyttere til eller fra på én gang.',
       tools: 'Værktøjer',
       toolsDesc: 'Inspicér en chatbesked, ændr indstillinger, genopbyg handouts eller læs hjælpen.',
-      footer: 'Alle kommandoer er kun for GM. Se handoutet "{help}" for detaljer.',
+      footer: 'Alle kommandoer er kun for GM’en. Se handoutet "{help}" for detaljer.',
     },
     handout: {
       versionLabel: 'Version',
@@ -3300,7 +3403,7 @@ const CustomizableRollListenerMod = (() => {
       footer: 'Knapper til alle kommandoer findes i handoutet "{deck}".',
       overview: {
         heading: 'Overblik',
-        body: 'Customizable Roll Listener (CRL) holder øje med chatten og kører kommandoer efter dit valg, når en besked matcher en lytter. En lytter kan se på slagskabelonen, teksten, hvem der sendte beskeden, og slagene i den: kritiske slag, fumler, succeser, fiaskoer, totaler og naturlige terningresultater. Kommandoer kan være alt, hvad du kunne skrive i chatten, også andre mods’ kommandoer, så CRL kan afspille lyde, slå på tabeller, sende emotes, sætte statusmarkører og meget mere.',
+        body: 'Customizable Roll Listener (CRL) holder øje med chatten og kører kommandoer efter dit valg, når en besked matcher en lytter. En lytter kan se på slagskabelonen, teksten, hvem der sendte beskeden, og slagene i den: kritiske slag, fumbles, succeser, fiaskoer, totaler og naturlige terningresultater. Kommandoer kan være alt, hvad du kunne skrive i chatten, også andre mods’ kommandoer, så CRL kan afspille lyde, slå på tabeller, sende emotes, sætte statusmarkører og meget mere.',
       },
       quickStart: {
         heading: 'Hurtig start',
@@ -3316,14 +3419,14 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Eksempler',
         points: [
           'Lyd ved ethvert kritisk slag fra ethvert ark: --results crit',
-          'Fumletabel ved en naturlig 1 i angrebsskabelonen til D&D 5e 2014: --templates atkdmg atk --natural 1',
+          'Fumbletabel ved en naturlig 1 i angrebsskabelonen til D&D 5e 2014: --templates atkdmg atk --natural 1',
           'Reagér på et resultat fra en slagtabel: --text Combat',
           'Kun for én figur: --who Alice',
           'En total på 20 eller mere på det første inline-slag i et "Strength"-slag: --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new Kritlyd --results crit --commands !roll20AM --audio,play|Crit',
-          '!crl new Fumle --natural 1 --dice 20 --commands /em fumler! \\\\ /roll 1t[Fumbles]',
+          '!crl new Fumble --natural 1 --dice 20 --commands /em fumler! \\\\ /roll 1t[Fumbles]',
           '!crl new Fortæller --results crit fumble --speaker crl --commands /desc ${who} slog ${result}!',
         ],
       },
@@ -3351,6 +3454,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Ark',
         colNames: 'Skabelonnavne',
+        anyGame: 'Alle spil (indbygget)',
         links: 'Mere om slagskabeloner:',
         builtIn: 'Roll20: indbyggede slagskabeloner',
         dnd5e2014: 'Roll20: slagskabeloner til D&D 5e (2014)',
@@ -3359,25 +3463,25 @@ const CustomizableRollListenerMod = (() => {
       rolls: {
         heading: 'Slagtjek',
         points: [
-          'Slagresultat: kritisk (terningens højeste side eller cs-intervallet), fumle (en 1’er eller cf-intervallet), succes (mindst én terning når det mål, der står i slaget, som 1d20>15 eller terningpuljen 5d6>4), fiasko (et slag med et mål og ingen succeser). Flere resultater betyder et hvilket som helst af dem.',
+          'Slagresultat: kritisk (terningens højeste side eller cs-intervallet), fumble (en 1’er eller cf-intervallet), succes (mindst én terning når det mål, der står i slaget, som 1d20>15 eller terningpuljen 5d6>4), fiasko (et slag med et mål og ingen succeser). Flere resultater betyder et hvilket som helst af dem.',
           'Succes og fiasko virker kun med slag, der har deres eget mål. Angreb, redningsslag og evneprøver fra D&D-ark er almindelige slag som 1d20+5, fordi arket ikke kender AC eller DC, så de er aldrig en succes eller en fiasko. Brug Slagtotal, som >=15, for at reagere på at nå en AC eller DC.',
           'Slagtotal: et tal, en sammenligning som >=15 eller et interval som 19-20.',
           'Naturlig terning: den side, en terning landede på, f.eks. 20 eller <=2.',
           'Tjekkede terninger: auto ser kun på d20’ere, når der blev slået en, så skadesterninger, der slår deres højeste side, tæller ikke som kritiske slag. Vælg Enhver terning eller en størrelse som d100 for at ændre det.',
           'Fravalgte terninger (fordel og ulempe) og omslåede terninger ignoreres.',
-          'Arket D&D 5E by Roll20 (2014) slår fordel og ulempe som to separate d20-slag (r1 og r2), så CRL tjekker begge: med fordel tæller en 1’er på den laveste terning stadig som fumle, og med ulempe tæller en 20 på den højeste terning stadig som kritisk.',
+          'D&D 5E by Roll20 (2014)-arket slår altid to d20’ere (r1 og r2). CRL tjekker den, arket beholder: r1 ved et normalt slag, den højeste med fordel og den laveste med ulempe. Når arket er sat til altid at slå med fordel, viser det begge, og spilleren vælger, så CRL tjekker begge. En lytter med r2=## i sin tekst tjekker stadig r2.',
           'En lytter udløses, når mindst ét slag opfylder alle slagtjek.',
         ],
       },
       commands: {
         heading: 'Chatkommandoer',
-        intro: 'Alle kommandoer er kun for GM. En lytter kan angives med sit navn eller sit ID.',
-        mods: 'Andre mods, såsom ScriptCards, kan også sende disse kommandoer. Deres svar bliver hvisket til GM.',
+        intro: 'Alle kommandoer er kun for GM’en. En lytter kan angives med sit navn eller sit ID.',
+        mods: 'Andre mods, såsom ScriptCards, kan også sende disse kommandoer. Deres svar bliver hvisket til GM’en.',
         colCommand: 'Kommando',
         colDesc: 'Hvad den gør',
       },
       options: {
-        heading: 'Lytterindstillinger',
+        heading: 'Valgmuligheder for lyttere',
         intro:
           'Tilføj disse til !crl new eller !crl edit. Lad en værdi være tom, eller brug -, for at rydde den. --commands skal komme sidst.',
         colOption: 'Valgmulighed',
@@ -3439,7 +3543,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Klik på Inspicér næste besked, og slå så slaget. CRL hvisker, hvad den så: beskedtypen, taleren, figuren, skabelonen og dens felter, hvert slag med dets terninger, teksten som lyttere søger i, det rå indhold (beskeden, som Roll20 sendte den, med indlejrede billeder forkortet, og som --text også søger i), og hvorfor hver lytter blev eller ikke blev udløst.',
           'Brug den til at finde et arks skabelonnavn eller til at se, hvad et Beacon-ark (f.eks. D&D 2024) sender.',
-          'Beacon-ark sender slagkort i stedet for slagskabeloner. CRL læser dem: skabelonen er kortets første klasse (dnd-2024 for D&D 2024), figuren, titlen (f.eks. Dexterity Check) og underkategorien bliver til felter, og hvert slag i opgørelsen er et slag, så crit-, fumble-, total- og natural-tjek virker.',
+          'Beacon-ark sender slagkort i stedet for slagskabeloner. CRL læser dem: skabelonen er kortets første klasse (dnd-2024 for D&D 2024), figuren, titlen (f.eks. Dexterity Check) og subcategory bliver til felter, og hvert slag i opgørelsen er et slag, så crit-, fumble-, total- og natural-tjek virker.',
         ],
       },
       settings: {
@@ -3460,7 +3564,9 @@ const CustomizableRollListenerMod = (() => {
           'Lyttere fra version 1 konverteres ved første start og beholder deres kommandoer.',
           'Tekst med kun almindelige tegn bliver almindelig tekst og skelner nu ikke mellem store og små bogstaver. Tekst med symboler fra regulære udtryk forbliver et regulært udtryk.',
           'Lyttere med et slagresultat men uden ## fejlede tidligere med "not parseable"; nu tjekker de alle slag i beskeden.',
-          'Fail betyder nu et slag mod et mål uden succeser; et slag præcis på målet er en succes.',
+          'Fiasko betyder nu et slag mod et mål uden succeser; et slag præcis på målet er en succes.',
+          'Version 1 tjekkede alle beskeder, også API-kommandoer som !splay fireballsound, så konverterede lyttere tjekker alle beskedtyper. Lyttere opgraderet af version 2.0.0 til 2.1.0 springer API-kommandoer over; første gang en ville have matchet en API-kommando, hvisker CRL en knap til GM’en, der retter det.',
+          'Skriv !crl allowapi for at rette alle opgraderede lyttere på én gang. Den viser de lyttere, der springer API-kommandoer over, og spørger, før den ændrer dem.',
           'Kommandoerne fra version 1 virker stadig:',
         ],
         colV1: 'Version 1',
@@ -3482,7 +3588,8 @@ const CustomizableRollListenerMod = (() => {
         body: 'Vælg et sprog med !crl config language eller One-Click-indstillingen Language. Understøttede sprog:',
         colCode: 'Kode',
         colName: 'Sprog',
-        colNative: 'Oprindeligt navn',
+        colNative: 'Navn på eget sprog',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Tak til',
@@ -3492,11 +3599,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wikiside for version 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** er installeret. Den kører chatkommandoer, når et matchende slag eller en matchende besked dukker op i chatten. Lav din første lytter med {button}, eller åbn Hjælp-handoutet.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandboxen starter.',
+    },
   };
 
   const TRANSLATION$h = {
     titles: {
-      ready: 'Customizable Roll Listener is klaar.',
       settings: 'CRL-instellingen',
       languages: 'Kies een taal',
       help: 'CRL-commando’s',
@@ -3519,7 +3632,7 @@ const CustomizableRollListenerMod = (() => {
       confirmDelete: 'Ja, verwijderen',
       delete: 'Verwijderen',
       edit: 'Bewerken',
-      help: 'Hulp',
+      help: 'Help',
       inspect: 'Volgend bericht inspecteren',
       inspectOff: 'Inspectie stoppen',
       new: 'Nieuwe luisteraar',
@@ -3534,6 +3647,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Luisteraars',
       turnOn: 'Luisteren aan',
       turnOff: 'Luisteren uit',
+      hideReady: 'Verbergen bij laden',
+      allowApi: 'API-commando’s controleren',
+      allowApiAll: 'Alle luisteraars herstellen',
+      confirmAllowApi: 'Ja, wijzigen',
     },
     prompts: {
       newName: 'Naam voor de nieuwe luisteraar',
@@ -3572,7 +3689,7 @@ const CustomizableRollListenerMod = (() => {
       diceAny: 'Elke dobbelsteen',
       seconds: '{seconds} s',
       speaker: {
-        default: 'Standaardinstelling',
+        default: 'Standaard',
         crl: 'CRL',
         roller: 'De werper',
       },
@@ -3619,6 +3736,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Taal',
         desc: 'Taal voor menu’s, berichten en handouts.',
       },
+      showReadyMessage: {
+        label: 'Klaar-bericht tonen bij laden',
+        desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+      },
     },
     inspect: {
       type: 'Soort',
@@ -3633,6 +3754,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dobbelstenen',
       table: 'tabel',
       target: 'heeft een succesdoel',
+      notKept: 'niet behouden door de sheet, dus niet gecontroleerd',
       crit: 'kritiek',
       fumble: 'blunder',
       text: 'Tekst (zoals luisteraars hem lezen)',
@@ -3660,6 +3782,12 @@ const CustomizableRollListenerMod = (() => {
       removed: '{count} luisteraar(s) verwijderd waarvan de vaardigheid was gewist.',
       listeningOff: 'Luisteren is uitgeschakeld. Typ !crl on om het aan te zetten.',
       readyHint: '{count} luisteraar(s). Typ !crl voor het menu of !crl help voor alle commando’s.',
+      apiSkipped:
+        'De luisteraar "{name}" zou op dit API-commando passen, maar slaat API-commando’s over. Luisteraars uit versie 1 controleerden ze; upgrades vóór 2.2.0 lieten dat vallen.',
+      confirmAllowApi:
+        '{count} luisteraar(s) slaan API-commando’s over: {names}. Laten ze allemaal API-commando’s controleren, zoals luisteraars in versie 1 deden? Luisteraars die in versie 2 zijn gemaakt slaan API-commando’s ook over, dus ga alleen door als elk ervan op commando’s zoals !splay moet reageren.',
+      allowApiDone: '{count} luisteraar(s) controleren nu API-commando’s.',
+      allowApiNone: 'Alle luisteraars controleren al API-commando’s.',
       loopStopped:
         'De luisteraar "{name}" werd in korte tijd te vaak geactiveerd, waarschijnlijk omdat zijn commando’s hem opnieuw activeren, en is daarom uitgeschakeld.',
       noCommands: 'De luisteraar "{name}" heeft geen commando’s om uit te voeren.',
@@ -3728,6 +3856,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Verplaats een luisteraar naar voren of naar achteren in de volgorde waarin luisteraars worden gecontroleerd.',
       test: 'Voer de commando’s van een luisteraar nu uit, alsof er een natuurlijke 20 is gegooid.',
       delete: 'Verwijder een luisteraar en zijn commando’s (vraagt eerst).',
+      allowApi:
+        'Laat elke luisteraar die API-commando’s overslaat ze controleren, zoals luisteraars in versie 1 (vraagt eerst).',
       inspect:
         'Fluister een analyse van het volgende chatbericht en welke luisteraars het zou activeren.',
       inspectOff: 'Stop met wachten op een bericht om te inspecteren.',
@@ -3748,7 +3878,7 @@ const CustomizableRollListenerMod = (() => {
         'Je kunt de commando’s hier bewerken. Wijzig de regels met !crl of via de handout Command Deck. Een vaardigheid verwijderen verwijdert ook haar luisteraar.',
     },
     deck: {
-      subtitle: 'Commandopaneel',
+      subtitle: 'Command Deck',
       listeners: 'Luisteraars',
       listenersDesc: 'Bekijk, maak, wijzig en test luisteraars.',
       listening: 'Luisteren',
@@ -3779,7 +3909,7 @@ const CustomizableRollListenerMod = (() => {
       examples: {
         heading: 'Voorbeelden',
         points: [
-          'Geluid bij elke kritieke treffer, van elk sheet: --results crit',
+          'Geluid bij elke kritieke treffer, van elke sheet: --results crit',
           'Blundertabel bij een natuurlijke 1 in het aanvalssjabloon van D&D 5e 2014: --templates atkdmg atk --natural 1',
           'Reageren op een resultaat van een gooibare tabel: --text Combat',
           'Alleen voor één personage: --who Alice',
@@ -3808,13 +3938,14 @@ const CustomizableRollListenerMod = (() => {
       templates: {
         heading: 'Namen van rolsjablonen',
         points: [
-          'Een rolsjabloon is de opmaak die een sheet gebruikt voor zijn worpkaarten. De naam is het deel na template: in een macro, dus &{template:atkdmg} is het sjabloon atkdmg. Elk sheet heeft zijn eigen namen.',
-          'De snelste manier om een naam te vinden: klik op Volgend bericht inspecteren, gooi vanaf het sheet en lees de regel Rolsjabloon die CRL terugfluistert.',
-          'Je kunt de naam ook lezen in de macro van een sheetknop, of in de broncode van het sheet op GitHub, waar elk sjabloon een <rolltemplate class="sheet-rolltemplate-NAME"> is.',
+          'Een rolsjabloon is de opmaak die een sheet gebruikt voor zijn worpkaarten. De naam is het deel na template: in een macro, dus &{template:atkdmg} is het sjabloon atkdmg. Elke sheet heeft zijn eigen namen.',
+          'De snelste manier om een naam te vinden: klik op Volgend bericht inspecteren, gooi vanaf de sheet en lees de regel Rolsjabloon die CRL terugfluistert.',
+          'Je kunt de naam ook lezen in de macro van een sheetknop, of in de broncode van de sheet op GitHub, waar elk sjabloon een <rolltemplate class="sheet-rolltemplate-NAME"> is.',
           'Sjablonen van veelgebruikte sheets:',
         ],
-        colSheet: 'Personageblad',
+        colSheet: 'Sheet',
         colNames: 'Sjabloonnamen',
+        anyGame: 'Elk spel (ingebouwd)',
         links: 'Meer over rolsjablonen:',
         builtIn: 'Roll20: ingebouwde rolsjablonen',
         dnd5e2014: 'Roll20: rolsjablonen van D&D 5e (2014)',
@@ -3828,8 +3959,8 @@ const CustomizableRollListenerMod = (() => {
           'Worptotaal: een getal, een vergelijking zoals >=15, of een bereik zoals 19-20.',
           'Natuurlijke worp: de zijde waarop een dobbelsteen landde, zoals 20, of <=2.',
           'Gecontroleerde dobbelstenen: auto kijkt alleen naar d20’s als er een is gegooid, zodat schadedobbelstenen met hun hoogste zijde niet als kritiek tellen. Kies Elke dobbelsteen, of een grootte zoals d100, om dat te veranderen.',
-          'Weggevallen dobbelstenen (voordeel en nadeel) en opnieuw gegooide dobbelstenen worden genegeerd.',
-          'Het sheet D&D 5E by Roll20 (2014) gooit voordeel en nadeel als twee aparte d20-worpen (r1 en r2), dus CRL controleert beide: met voordeel telt een 1 op de laagste dobbelsteen nog steeds als blunder, en met nadeel telt een 20 op de hoogste dobbelsteen nog steeds als kritiek.',
+          'Niet meegetelde dobbelstenen (voordeel en nadeel) en opnieuw gegooide dobbelstenen worden genegeerd.',
+          "De sheet D&D 5E by Roll20 (2014) gooit altijd twee d20's (r1 en r2). CRL controleert de worp die de sheet houdt: r1 bij een normale worp, de hoogste met voordeel en de laagste met nadeel. Als de sheet is ingesteld om altijd met voordeel te gooien, toont het beide en kiest de speler, dus controleert CRL beide. Een luisteraar met r2=## in zijn tekst controleert r2 nog steeds.",
           'Een luisteraar activeert wanneer minstens één worp aan alle worpcontroles voldoet.',
         ],
       },
@@ -3837,7 +3968,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Chatcommando’s',
         intro:
           'Elk commando is alleen voor de GM. Een luisteraar kan worden aangeduid met zijn naam of zijn ID.',
-        mods: 'Andere mods, zoals ScriptCards, kunnen deze opdrachten ook verzenden. Hun antwoorden worden naar de GM gefluisterd.',
+        mods: 'Andere mods, zoals ScriptCards, kunnen deze commando’s ook versturen. Hun antwoorden worden naar de GM gefluisterd.',
         colCommand: 'Commando',
         colDesc: 'Wat het doet',
       },
@@ -3893,7 +4024,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Elke regel wordt als apart chatbericht verstuurd, behalve dat een {{ … }}-blok over meerdere regels (een rolsjabloon of ScriptCards-script) bij elkaar blijft.',
           'Commando’s worden verstuurd als CRL, of als het personage dat gooide, zoals per luisteraar of in de instellingen is ingesteld. Andere mods zien commando’s van CRL als afkomstig van de API.',
-          'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand om het aan te vragen.',
+          'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand aan wie het gevraagd kan worden.',
           'Luisteraars worden op volgorde gecontroleerd. Een luisteraar met Hierna stoppen voorkomt dat latere luisteraars op hetzelfde bericht activeren.',
           'Een afkoeltijd voorkomt dat een luisteraar gedurende dat aantal seconden opnieuw activeert.',
           'CRL negeert zijn eigen berichten. Als een luisteraar toch meer dan 20 keer in 10 seconden activeert, wordt hij uitgeschakeld en krijgt de GM een melding.',
@@ -3925,7 +4056,9 @@ const CustomizableRollListenerMod = (() => {
           'Luisteraars van versie 1 worden bij de eerste start omgezet en behouden hun commando’s.',
           'Tekst met alleen gewone tekens wordt platte tekst en negeert nu hoofdletters en kleine letters. Tekst met symbolen van reguliere expressies blijft een reguliere expressie.',
           'Luisteraars met een worpresultaat maar zonder ## faalden vroeger met "not parseable"; ze controleren nu elke worp in het bericht.',
-          'Fail betekent nu een worp met doel zonder successen; een worp precies op het doel is een succes.',
+          'Mislukt betekent nu een worp met doel zonder successen; een worp precies op het doel is een succes.',
+          'Versie 1 controleerde elk bericht, ook API-commando’s zoals !splay fireballsound, dus omgezette luisteraars controleren elk berichttype. Luisteraars die door versie 2.0.0 tot 2.1.0 zijn geüpgraded, slaan API-commando’s over; de eerste keer dat zo’n luisteraar op een API-commando zou passen, fluistert CRL de GM een knop die het herstelt.',
+          'Typ !crl allowapi om alle bijgewerkte luisteraars in één keer te herstellen. Het noemt de luisteraars die API-commando’s overslaan en vraagt eerst voordat het ze wijzigt.',
           'De commando’s van versie 1 werken nog steeds:',
         ],
         colV1: 'Versie 1',
@@ -3948,6 +4081,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Taalcode',
         colName: 'Taal',
         colNative: 'Naam in eigen taal',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Met dank aan',
@@ -3957,11 +4091,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wikipagina van versie 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** is geïnstalleerd. Het voert chatcommando’s uit wanneer er een passende worp of passend bericht in de chat verschijnt. Maak je eerste luisteraar met {button}, of open de Help-handout.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    },
   };
 
   var localeEnUS = {
     titles: {
-      ready: 'Customizable Roll Listener is ready.',
       settings: 'CRL Settings',
       languages: 'Choose a Language',
       help: 'CRL Commands',
@@ -3999,6 +4139,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Listeners',
       turnOn: 'Listening On',
       turnOff: 'Listening Off',
+      hideReady: 'Hide at load',
+      allowApi: 'Check API Commands',
+      allowApiAll: 'Fix All Listeners',
+      confirmAllowApi: 'Yes, Change Them',
     },
     prompts: {
       newName: 'Name for the new listener',
@@ -4084,6 +4228,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Language',
         desc: 'Language for menus, messages and handouts.',
       },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
+      },
     },
     inspect: {
       type: 'Type',
@@ -4098,6 +4246,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dice',
       table: 'table',
       target: 'has a success target',
+      notKept: 'not kept by the sheet, so not checked',
       crit: 'crit',
       fumble: 'fumble',
       text: 'Text (as listeners read it)',
@@ -4125,6 +4274,12 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Removed {count} listener(s) whose ability was deleted.',
       listeningOff: 'Listening is switched off. Type !crl on to turn it on.',
       readyHint: '{count} listener(s). Type !crl for the menu or !crl help for every command.',
+      apiSkipped:
+        'The listener "{name}" would match this API command, but it skips API commands. Version 1 listeners checked them; upgrades before 2.2.0 dropped that.',
+      confirmAllowApi:
+        '{count} listener(s) skip API commands: {names}. Let them all check API commands, as version 1 listeners did? Listeners made in version 2 skip API commands too, so only go ahead if each of these should react to commands such as !splay.',
+      allowApiDone: '{count} listener(s) now check API commands.',
+      allowApiNone: 'Every listener already checks API commands.',
       loopStopped:
         'The listener "{name}" fired too often in a short time, probably because its commands trigger it again, so it has been switched off.',
       noCommands: 'The listener "{name}" has no commands to run.',
@@ -4190,6 +4345,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Move a listener earlier or later in the order listeners are checked.',
       test: 'Run a listener’s commands now, as if a natural 20 had been rolled.',
       delete: 'Delete a listener and its commands (asks first).',
+      allowApi:
+        'Let every listener that skips API commands check them, as version 1 listeners did (asks first).',
       inspect: 'Whisper a breakdown of the next chat message and which listeners it would trigger.',
       inspectOff: 'Stop waiting for a message to inspect.',
       onOff: 'Turn all listening on or off.',
@@ -4275,6 +4432,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Sheet',
         colNames: 'Template names',
+        anyGame: 'Any game (built in)',
         links: 'More about roll templates:',
         builtIn: 'Roll20: built-in roll templates',
         dnd5e2014: 'Roll20: D&D 5e (2014) roll templates',
@@ -4289,7 +4447,7 @@ const CustomizableRollListenerMod = (() => {
           'Natural die: the face a die landed on, such as 20, or <=2.',
           'Dice checked: auto looks only at d20s when one was rolled, so damage dice rolling their highest face do not count as crits. Choose any die, or a size such as d100, to change that.',
           'Dropped dice (advantage and disadvantage) and rerolled dice are ignored.',
-          'The D&D 5E by Roll20 (2014) sheet rolls advantage and disadvantage as two separate d20 rolls (r1 and r2), so CRL checks both: with advantage a 1 on the lower die still counts as a fumble, and with disadvantage a 20 on the higher die still counts as a crit.',
+          'The D&D 5E by Roll20 (2014) sheet always rolls two d20s (r1 and r2). CRL checks the one the sheet keeps: r1 on a normal roll, the higher with advantage and the lower with disadvantage. When the sheet is set to always roll advantage it shows both and the player chooses, so CRL checks both. A listener with r2=## in its text still checks r2.',
           'A listener triggers when at least one roll meets every roll check.',
         ],
       },
@@ -4385,6 +4543,8 @@ const CustomizableRollListenerMod = (() => {
           'Text that only holds plain characters becomes plain text and now ignores upper and lower case. Text using regular expression symbols stays a regular expression.',
           'Listeners with a roll result but no ## used to fail with "not parseable"; they now check every roll in the message.',
           'Fail now means a target roll with no successes; a roll exactly on the target is a success.',
+          'Version 1 checked every message, API commands such as !splay fireballsound included, so converted listeners check every message type. Listeners upgraded by versions 2.0.0 to 2.1.0 skip API commands; the first time one would have matched an API command, CRL whispers the GM a button that fixes it.',
+          'To fix every upgraded listener at once, type !crl allowapi. It names the listeners that skip API commands and asks before changing them.',
           'The version 1 commands still work:',
         ],
         colV1: 'Version 1',
@@ -4407,6 +4567,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Code',
         colName: 'Language',
         colNative: 'Native name',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -4416,11 +4577,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Version 1 wiki page',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** is installed. It runs chat commands when a matching roll or message appears in chat. Make your first listener with {button}, or open the Help handout.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
   };
 
   const TRANSLATION$g = {
     titles: {
-      ready: 'Customizable Roll Listener on valmis.',
       settings: 'CRL-asetukset',
       languages: 'Valitse kieli',
       help: 'CRL-komennot',
@@ -4435,7 +4602,7 @@ const CustomizableRollListenerMod = (() => {
       noListeners: 'Ei vielä kuuntelijoita. Luo sellainen napsauttamalla Uusi kuuntelija.',
       noCommands: 'Ei vielä komentoja.',
       commandsHint:
-        'Erota rivit merkeillä \\\\, kun kirjoitat komentoja chattiin. Muokkaa @{...}- tai %{...}-viittauksia varten kykyä mieluummin Journalissa, koska chat korvaa ne ennen kuin CRL näkee ne.',
+        'Erota rivit merkeillä \\\\, kun kirjoitat komentoja chattiin. Jos käytät @{...}- tai %{...}-viittauksia, muokkaa kykyä mieluummin Journalissa, koska chat korvaa ne ennen kuin CRL näkee ne.',
     },
     buttons: {
       back: 'Takaisin',
@@ -4458,6 +4625,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Kuuntelijat',
       turnOn: 'Kuuntelu päälle',
       turnOff: 'Kuuntelu pois',
+      hideReady: 'Piilota latauksessa',
+      allowApi: 'Tarkista API-komennot',
+      allowApiAll: 'Korjaa kaikki kuuntelijat',
+      confirmAllowApi: 'Kyllä, muuta ne',
     },
     prompts: {
       newName: 'Uuden kuuntelijan nimi',
@@ -4468,14 +4639,14 @@ const CustomizableRollListenerMod = (() => {
         'Heittopohjat välilyönnein eroteltuina - none = ei pohjaa - tyhjä = mikä tahansa - Tutki näyttää heiton pohjan',
       types: 'Viestityypit välilyönnein eroteltuina - tyhjä = kaikki paitsi api',
       text: 'Etsittävä teksti - katso Ohje-moniste - tyhjä = mikä tahansa',
-      exclude: 'Teksti, joka pysäyttää kuuntelijan - erota pätkät merkeillä && - tyhjä = ei mitään',
+      exclude: 'Kuuntelijan pysäyttävä teksti - erota pätkät merkeillä && - tyhjä = ei mitään',
       regex: 'Miten teksti luetaan',
       who: 'Puhujien tai hahmojen nimet pilkuin eroteltuina - tyhjä = kuka tahansa',
       players: 'Pelaajien nimet pilkuin eroteltuina - tyhjä = kuka tahansa',
-      fields: 'Pohjan kentät, esim. subcategory=Attack && title~sword - tyhjä = mikä tahansa',
+      fields: 'Pohjan kentät esim. subcategory=Attack && title~sword - tyhjä = mikä tahansa',
       results: 'Heiton tulos',
-      total: 'Heiton summa, esim. 15 tai 19-20 - katso Ohje-moniste - tyhjä = mikä tahansa',
-      natural: 'Nopan luonnollinen tulos, esim. 20 tai 1-2 - tyhjä = mikä tahansa',
+      total: 'Heiton summa esim. 15 tai 19-20 - katso Ohje-moniste - tyhjä = mikä tahansa',
+      natural: 'Nopan luonnollinen tulos esim. 20 tai 1-2 - tyhjä = mikä tahansa',
       dice: 'Mitä noppia tarkistukset katsovat',
       cooldown: 'Odotusaika sekunteina ennen uutta laukeamista - 0 = ei odotusta',
       speaker: 'Lähetä komennot nimellä',
@@ -4542,6 +4713,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Kieli',
         desc: 'Valikkojen, viestien ja monisteiden kieli.',
       },
+      showReadyMessage: {
+        label: 'Näytä valmis-viesti latauksessa',
+        desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+      },
     },
     inspect: {
       type: 'Tyyppi',
@@ -4556,6 +4731,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'nopat',
       table: 'taulukko',
       target: 'on onnistumisraja',
+      notKept: 'lomake ei säilyttänyt tätä, joten sitä ei tarkisteta',
       crit: 'kriittinen',
       fumble: 'kömmähdys',
       text: 'Teksti (kuten kuuntelijat sen lukevat)',
@@ -4584,6 +4760,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Kuuntelu on pois päältä. Kirjoita !crl on kytkeäksesi sen päälle.',
       readyHint:
         '{count} kuuntelija(a). Kirjoita !crl avataksesi valikon tai !crl help nähdäksesi kaikki komennot.',
+      apiSkipped:
+        'Kuuntelija ”{name}” vastaisi tätä API-komentoa, mutta se ohittaa API-komennot. Version 1 kuuntelijat tarkistivat ne; ennen versiota 2.2.0 tehdyt päivitykset poistivat sen.',
+      confirmAllowApi:
+        'API-komennot ohittavia kuuntelijoita: {count} ({names}). Annetaanko kaikkien tarkistaa API-komennot, kuten version 1 kuuntelijat tekivät? Myös versiossa 2 tehdyt kuuntelijat ohittavat API-komennot, joten jatka vain, jos jokaisen niistä pitää reagoida komentoihin kuten !splay.',
+      allowApiDone: 'API-komennot tarkistavia kuuntelijoita nyt: {count}.',
+      allowApiNone: 'Kaikki kuuntelijat tarkistavat jo API-komennot.',
       loopStopped:
         'Kuuntelija ”{name}” laukesi liian usein lyhyessä ajassa, luultavasti koska sen komennot laukaisevat sen uudelleen, joten se on kytketty pois päältä.',
       noCommands: 'Kuuntelijalla ”{name}” ei ole suoritettavia komentoja.',
@@ -4636,7 +4818,7 @@ const CustomizableRollListenerMod = (() => {
       badCooldown: 'Käytä kokonaislukua sekunteina välillä 0–3600.',
       badSpeaker: 'Käytä default, crl tai roller.',
       badSetting: 'Asetukset ovat: {keys}.',
-      noStore: 'Tarkista virheet API-konsolista ja käynnistä sitten sandbox uudelleen.',
+      noStore: 'Tarkista virheet API-konsolista ja käynnistä sitten hiekkalaatikko uudelleen.',
     },
     help: {
       menu: 'Näytä kuuntelijoiden luettelo.',
@@ -4644,17 +4826,19 @@ const CustomizableRollListenerMod = (() => {
       show: 'Näytä kuuntelija asetuksineen ja painikkeet niiden muuttamiseen.',
       edit: 'Muuta kuuntelijaa. Jätä arvo tyhjäksi (tai käytä -) tyhjentääksesi sen.',
       commands:
-        'Korvaa kuuntelijan komennot. Kaikki --commands-valitsimen jälkeinen käytetään, joten laita se viimeiseksi.',
+        'Korvaa kuuntelijan komennot. Valitsimen --commands jälkeen tuleva teksti käytetään kokonaan, joten laita se viimeiseksi.',
       enable: 'Kytke kuuntelija päälle tai pois.',
       move: 'Siirrä kuuntelijaa aiemmaksi tai myöhemmäksi tarkistusjärjestyksessä.',
       test: 'Suorita kuuntelijan komennot nyt, ikään kuin olisi heitetty luonnollinen 20.',
       delete: 'Poista kuuntelija ja sen komennot (kysyy ensin).',
+      allowApi:
+        'Antaa jokaisen API-komennot ohittavan kuuntelijan tarkistaa ne, kuten version 1 kuuntelijat (kysyy ensin).',
       inspect:
         'Kuiskaa erittely seuraavasta chat-viestistä ja siitä, mitkä kuuntelijat se laukaisisi.',
       inspectOff: 'Lopeta tutkittavan viestin odottaminen.',
       onOff: 'Kytke kaikki kuuntelu päälle tai pois.',
       config: 'Näytä tai muuta yleisasetuksia.',
-      journal: 'Luo Ohje- ja Komentotaulu-monisteet uudelleen.',
+      journal: 'Luo Ohje- ja Komentopaneeli-monisteet uudelleen.',
       help: 'Näytä tämä luettelo.',
       optionsTitle: 'Valitsimet',
       options:
@@ -4666,10 +4850,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Tämä hahmo kuuluu Customizable Roll Listener -modiin. Jokainen kyky on yksi kuuntelija: kyky sisältää suoritettavat komennot ja sen kuvaus kuuntelijan säännöt.',
       bioHelp:
-        'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentotaulu-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
+        'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentopaneeli-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
     },
     deck: {
-      subtitle: 'Komentotaulu',
+      subtitle: 'Komentopaneeli',
       listeners: 'Kuuntelijat',
       listenersDesc: 'Katso, luo, muuta ja testaa kuuntelijoita.',
       listening: 'Kuuntelu',
@@ -4689,7 +4873,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Pika-aloitus',
         steps: [
-          'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentotaulu-monisteessa).',
+          'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentopaneeli-monisteessa).',
           'Napsauta Uusi kuuntelija ja anna sille nimi, esimerkiksi Kriittinen ääni.',
           'Napsauta Muuta kohdan Heiton tulos vieressä ja valitse Kriittinen.',
           'Napsauta Aseta komennot ja kirjoita suoritettava komento, esimerkiksi !roll20AM --audio,play|Crit.',
@@ -4722,7 +4906,7 @@ const CustomizableRollListenerMod = (() => {
           'Teksti voi olla tavallisen tekstin sijaan säännöllinen lauseke (--regex on).',
           'Poissuljettu teksti: tekstinpätkiä &&-merkein eroteltuina, jotka pysäyttävät kuuntelijan, kun mikä tahansa niistä esiintyy, esimerkiksi --text sword --exclude dagger. Niitä etsitään kuten tekstiä, ja --regex on lukee ne säännöllisinä lausekkeina.',
           'Puhujat / hahmot: chatissa näkyvä nimi tai heittopohjan hahmon nimi. Pelaajat: pelaajan näyttönimi.',
-          'Pohjan kentät: ehdot kentille, jotka Tutki listaa, esim. subcategory=Attack tai title~sword, &&-merkein eroteltuina. = ja != vertaavat koko arvoa, ~ ja !~ etsivät siitä tekstiä, eikä isoilla ja pienillä kirjaimilla ole väliä. Puuttuva kenttä lasketaan tyhjäksi. Käytä tätä --text-asetuksen sijaan, kun tarkoitat yhtä kenttää, sillä --text etsii myös Beacon-kortin piilotetusta HTML:stä.',
+          'Pohjan kentät: ehdot kentille, jotka Tutki listaa, esim. subcategory=Attack tai title~sword, &&-merkein eroteltuina. = ja != vertaavat koko arvoa, ~ ja !~ etsivät siitä tekstiä, eikä isoilla ja pienillä kirjaimilla ole väliä. Puuttuva kenttä lasketaan tyhjäksi. Käytä tätä valitsimen --text sijaan, kun tarkoitat yhtä kenttää, sillä --text etsii myös Beacon-kortin piilotetusta HTML:stä.',
         ],
       },
       templates: {
@@ -4735,6 +4919,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Lomake',
         colNames: 'Pohjien nimet',
+        anyGame: 'Mikä tahansa peli (sisäänrakennettu)',
         links: 'Lisää heittopohjista:',
         builtIn: 'Roll20: sisäänrakennetut heittopohjat',
         dnd5e2014: 'Roll20: D&D 5e (2014) -heittopohjat',
@@ -4744,12 +4929,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Heittotarkistukset',
         points: [
           'Heiton tulos: kriittinen (nopan suurin silmäluku tai cs-väli), kömmähdys (1 tai cf-väli), onnistuminen (vähintään yksi noppa saavuttaa heittoon kirjoitetun rajan, kuten 1d20>15 tai noppapooli 5d6>4), epäonnistuminen (heitto, jossa on raja mutta ei onnistumisia). Useampi tulos tarkoittaa mitä tahansa niistä.',
-          'Onnistuminen ja epäonnistuminen toimivat vain heitoissa, joissa on oma raja. D&D-hahmolomakkeiden hyökkäykset, pelastusheitot ja kokeet ovat tavallisia heittoja, kuten 1d20+5, koska lomake ei tiedä AC:tä tai DC:tä, joten ne eivät ole koskaan onnistumisia tai epäonnistumisia. Jos haluat reagoida AC:n tai DC:n saavuttamiseen, käytä Heiton summa -asetusta, kuten >=15.',
+          'Onnistuminen ja epäonnistuminen toimivat vain heitoissa, joissa on oma raja. D&D-hahmolomakkeiden hyökkäykset, pelastusheitot ja ominaisuuskokeet ovat tavallisia heittoja, kuten 1d20+5, koska lomake ei tiedä AC:tä tai DC:tä, joten ne eivät ole koskaan onnistumisia tai epäonnistumisia. Jos haluat reagoida AC:n tai DC:n saavuttamiseen, käytä Heiton summa -asetusta, kuten >=15.',
           'Heiton summa: luku, vertailu kuten >=15 tai väli kuten 19-20.',
           'Luonnollinen noppa: silmäluku, jolle noppa pysähtyi, kuten 20 tai <=2.',
           'Tarkistetut nopat: auto katsoo vain d20-noppia, kun sellainen heitettiin, joten suurimman silmäluvun saaneita vahinkonoppia ei lasketa kriittisiksi. Valitse Mikä tahansa noppa tai koko kuten d100 muuttaaksesi tätä.',
           'Pudotetut nopat (etu ja haitta) ja uudelleen heitetyt nopat ohitetaan.',
-          'D&D 5E by Roll20 (2014) -lomake heittää edun ja haitan kahtena erillisenä d20-heittona (r1 ja r2), joten CRL tarkistaa molemmat: edulla 1 pienemmässä nopassa lasketaan silti kömmähdykseksi ja haitalla 20 suuremmassa nopassa lasketaan silti kriittiseksi.',
+          'D&D 5E by Roll20 (2014) -lomake heittää aina kaksi d20:tä (r1 ja r2). CRL tarkistaa sen, jonka lomake pitää: tavallisessa heitossa r1, edulla suuremman ja haitalla pienemmän. Kun lomake on asetettu heittämään aina edulla, se näyttää molemmat ja pelaaja valitsee, joten CRL tarkistaa molemmat. Kuuntelija, jonka tekstissä on r2=##, tarkistaa silti r2:n.',
           'Kuuntelija laukeaa, kun vähintään yksi heitto täyttää kaikki heittotarkistukset.',
         ],
       },
@@ -4757,7 +4942,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Chat-komennot',
         intro:
           'Kaikki komennot ovat vain pelinjohtajalle. Kuuntelijaan voi viitata nimellä tai ID-tunnuksella.',
-        mods: 'Myös muut modit, kuten ScriptCards, voivat lähettää näitä komentoja. Niiden vastaukset kuiskataan GM:lle.',
+        mods: 'Myös muut modit, kuten ScriptCards, voivat lähettää näitä komentoja. Niiden vastaukset kuiskataan pelinjohtajalle.',
         colCommand: 'Komento',
         colDesc: 'Mitä se tekee',
       },
@@ -4813,7 +4998,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Jokainen rivi lähetetään omana chat-viestinään, paitsi että usealle riville jakautuva {{ … }}-lohko (heittopohja tai ScriptCards-skripti) pidetään yhdessä.',
           'Komennot lähetetään CRL:n tai heittäneen hahmon nimissä kuuntelijan tai asetusten mukaan. Muut modit näkevät CRL:n lähettämät komennot API:sta tulevina.',
-          'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun merkin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska kysyttävää ei ole.',
+          'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun tokenin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska ei ole ketään, jolta kysyä.',
           'Kuuntelijat tarkistetaan järjestyksessä. Kuuntelija, jossa on Lopeta tämän jälkeen, estää myöhempiä kuuntelijoita laukeamasta samasta viestistä.',
           'Odotusaika estää kuuntelijaa laukeamasta uudelleen niin moneen sekuntiin.',
           'CRL ohittaa omat viestinsä. Jos kuuntelija silti laukeaa yli 20 kertaa 10 sekunnissa, se kytketään pois päältä ja pelinjohtajalle ilmoitetaan.',
@@ -4824,7 +5009,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Napsauta Tutki seuraava viesti ja heitä sitten. CRL kuiskaa, mitä se näki: viestityypin, puhujan, hahmon, pohjan ja sen kentät, jokaisen heiton noppineen, kuuntelijoiden etsimän tekstin, raakasisällön (viestin sellaisena kuin Roll20 sen lähetti, upotetut kuvat lyhennettyinä; myös --text etsii siitä) sekä syyn, miksi kukin kuuntelija laukesi tai ei lauennut.',
           'Käytä sitä lomakkeen pohjan nimen löytämiseen tai nähdäksesi, mitä Beacon-lomake (kuten D&D 2024) lähettää.',
-          'Beacon-lomakkeet lähettävät heittopohjien sijaan heittokortteja. CRL lukee ne: pohja on kortin ensimmäinen luokka (dnd-2024 D&D 2024:lle), hahmosta, otsikosta (kuten Dexterity Check) ja alaluokasta tulee kenttiä, ja jokainen erittelyn heitto on heitto, joten kriittinen-, kömmähdys-, summa- ja luonnollinen-tarkistukset toimivat.',
+          'Beacon-lomakkeet lähettävät heittopohjien sijaan heittokortteja. CRL lukee ne: pohja on kortin ensimmäinen luokka (dnd-2024 D&D 2024:lle), hahmosta, otsikosta (kuten Dexterity Check) ja subcategory-kentästä tulee kenttiä, ja jokainen erittelyn heitto on heitto, joten kriittisten, kömmähdysten, summien ja luonnollisten tulosten tarkistukset toimivat.',
         ],
       },
       settings: {
@@ -4846,6 +5031,8 @@ const CustomizableRollListenerMod = (() => {
           'Teksti, jossa on vain tavallisia merkkejä, muuttuu tavalliseksi tekstiksi eikä enää välitä isoista ja pienistä kirjaimista. Säännöllisen lausekkeen symboleja käyttävä teksti pysyy säännöllisenä lausekkeena.',
           'Kuuntelijat, joilla oli heiton tulos mutta ei ##-merkkiä, epäonnistuivat ennen virheellä ”not parseable”; nyt ne tarkistavat viestin jokaisen heiton.',
           'Epäonnistuminen tarkoittaa nyt rajaheittoa ilman onnistumisia; täsmälleen rajan suuruinen heitto on onnistuminen.',
+          'Versio 1 tarkisti jokaisen viestin, myös API-komennot kuten !splay fireballsound, joten muunnetut kuuntelijat tarkistavat kaikki viestityypit. Versioiden 2.0.0–2.1.0 päivittämät kuuntelijat ohittavat API-komennot; kun sellainen ensimmäisen kerran olisi vastannut API-komentoa, CRL kuiskaa pelinjohtajalle painikkeen, joka korjaa sen.',
+          'Korjaa kaikki päivitetyt kuuntelijat kerralla kirjoittamalla !crl allowapi. Se luettelee API-komennot ohittavat kuuntelijat ja kysyy ennen muutosta.',
           'Version 1 komennot toimivat yhä:',
         ],
         colV1: 'Versio 1',
@@ -4856,7 +5043,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Mitään ei tapahdu: tarkista, että Kuuntelu on päällä ja kuuntelija on päällä, ja katso sitten tarkastimella, mikä suodatin ei täsmää.',
           'Lomakkeen heittoja ei tunnisteta: tutki yksi; sen näyttämä pohjan nimi ja kentät ovat se, millä suodattaa.',
-          'Beacon-lomakkeet (kuten D&D 2024) vaativat Experimental Mod -sandboxin, jotta modit näkevät niiden heitot.',
+          'Beacon-lomakkeet (kuten D&D 2024) vaativat Experimental Mod -hiekkalaatikon, jotta modit näkevät niiden heitot.',
           'Komennot, joissa on @{…} tai %{…}, menettävät ne, kun ne kirjoitetaan komentoon !crl; muokkaa kykyä mieluummin Journalissa.',
           'Vahinkonoppia lasketaan kriittisiksi: aseta Tarkistetut nopat arvoon d20.',
           'Virheet kirjoitetaan API-konsoliin etuliitteellä ”Customizable Roll Listener”.',
@@ -4867,7 +5054,8 @@ const CustomizableRollListenerMod = (() => {
         body: 'Valitse kieli komennolla !crl config language tai One-Click-asetuksella Language. Tuetut kielet:',
         colCode: 'Koodi',
         colName: 'Kieli',
-        colNative: 'Alkuperäinen nimi',
+        colNative: 'Nimi omalla kielellä',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Tekijät',
@@ -4877,11 +5065,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Version 1 wikisivu',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** on asennettu. Se suorittaa chat-komentoja, kun chattiin tulee sopiva heitto tai viesti. Tee ensimmäinen kuuntelijasi painikkeella {button} tai avaa Ohje-moniste.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
   };
 
   const TRANSLATION$f = {
     titles: {
-      ready: 'Customizable Roll Listener est prêt.',
       settings: 'Paramètres de CRL',
       languages: 'Choisir une langue',
       help: 'Commandes de CRL',
@@ -4909,7 +5103,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Arrêter l’inspection',
       new: 'Nouvel écouteur',
       openJournal: 'Ouvrir dans le Journal',
-      rebuildJournal: 'Reconstruire les documents',
+      rebuildJournal: 'Recréer les documents',
       rename: 'Renommer',
       setCommands: 'Définir les commandes',
       settings: 'Paramètres',
@@ -4919,6 +5113,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Écouteurs',
       turnOn: 'Activer l’écoute',
       turnOff: 'Couper l’écoute',
+      hideReady: 'Masquer au chargement',
+      allowApi: 'Vérifier les commandes API',
+      allowApiAll: 'Corriger tous les écouteurs',
+      confirmAllowApi: 'Oui, les modifier',
     },
     prompts: {
       newName: 'Nom du nouvel écouteur',
@@ -4931,12 +5129,12 @@ const CustomizableRollListenerMod = (() => {
       text: 'Texte à chercher - voir le document d’aide - vide pour tout',
       exclude: 'Texte qui arrête l’écouteur - séparez les morceaux par && - vide pour aucun',
       regex: 'Comment lire le texte',
-      who: 'Noms d’orateurs ou de personnages séparés par des virgules - vide pour tout le monde',
+      who: 'Noms d’auteurs ou de personnages séparés par des virgules - vide pour tout le monde',
       players: 'Noms de joueurs séparés par des virgules - vide pour tout le monde',
-      fields: 'Champs du modèle, par exemple subcategory=Attack && title~sword - vide pour tous',
+      fields: 'Champs du modèle comme subcategory=Attack && title~sword - vide pour tous',
       results: 'Résultat du jet',
-      total: 'Total du jet, par exemple 15 ou 19-20 - voir le document d’aide - vide pour tous',
-      natural: 'Résultat naturel du dé, par exemple 20 ou 1-2 - vide pour tous',
+      total: 'Total du jet comme 15 ou 19-20 - voir le document d’aide - vide pour tous',
+      natural: 'Résultat naturel du dé comme 20 ou 1-2 - vide pour tous',
       dice: 'Quels dés les vérifications examinent',
       cooldown: 'Secondes d’attente avant un nouveau déclenchement - 0 pour aucune',
       speaker: 'Envoyer les commandes en tant que',
@@ -4974,7 +5172,7 @@ const CustomizableRollListenerMod = (() => {
       text: 'Texte',
       exclude: 'Texte exclu',
       regex: 'Le texte est',
-      who: 'Orateurs / personnages',
+      who: 'Auteurs / personnages',
       players: 'Joueurs',
       fields: 'Champs du modèle',
       results: 'Résultat du jet',
@@ -5003,10 +5201,14 @@ const CustomizableRollListenerMod = (() => {
         label: 'Langue',
         desc: 'Langue des menus, messages et documents.',
       },
+      showReadyMessage: {
+        label: 'Afficher le message « prêt » au chargement',
+        desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
+      },
     },
     inspect: {
       type: 'Type',
-      who: 'Orateur',
+      who: 'Auteur',
       character: 'Personnage',
       player: 'Joueur',
       template: 'Modèle de jet',
@@ -5017,6 +5219,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dés',
       table: 'table',
       target: 'a un seuil de réussite',
+      notKept: 'non conservé par la feuille, donc non vérifié',
       crit: 'critique',
       fumble: 'échec critique',
       text: 'Texte (tel que lu par les écouteurs)',
@@ -5027,7 +5230,7 @@ const CustomizableRollListenerMod = (() => {
         disabled: 'désactivé',
         type: 'le type de message ne correspond pas',
         template: 'le modèle de jet ne correspond pas',
-        who: 'l’orateur ou le personnage ne correspond pas',
+        who: 'l’auteur ou le personnage ne correspond pas',
         player: 'le joueur ne correspond pas',
         field: 'le champ du modèle ne correspond pas',
         text: 'texte introuvable',
@@ -5045,6 +5248,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'L’écoute est désactivée. Tapez !crl on pour l’activer.',
       readyHint:
         '{count} écouteur(s). Tapez !crl pour le menu ou !crl help pour toutes les commandes.',
+      apiSkipped:
+        'L’écouteur « {name} » correspondrait à cette commande API, mais il ignore les commandes API. Les écouteurs de la version 1 les vérifiaient ; les mises à niveau antérieures à 2.2.0 ont perdu ce comportement.',
+      confirmAllowApi:
+        '{count} écouteur(s) ignorent les commandes API : {names}. Leur faire tous vérifier les commandes API, comme les écouteurs de la version 1 ? Les écouteurs créés en version 2 ignorent aussi les commandes API ; ne continuez que si chacun d’eux doit réagir à des commandes comme !splay.',
+      allowApiDone: '{count} écouteur(s) vérifient désormais les commandes API.',
+      allowApiNone: 'Tous les écouteurs vérifient déjà les commandes API.',
       loopStopped:
         'L’écouteur « {name} » s’est déclenché trop souvent en peu de temps, sans doute parce que ses commandes le redéclenchent ; il a donc été désactivé.',
       noCommands: 'L’écouteur « {name} » n’a aucune commande à exécuter.',
@@ -5054,7 +5263,7 @@ const CustomizableRollListenerMod = (() => {
       deleted: 'L’écouteur « {name} » a été supprimé.',
       inspectOn: 'Le prochain message du chat sera inspecté et le résultat vous sera chuchoté.',
       inspectOff: 'L’inspecteur a été désactivé.',
-      journalRebuilt: 'Les documents « {help} » et « {deck} » ont été reconstruits.',
+      journalRebuilt: 'Les documents « {help} » et « {deck} » ont été recréés.',
     },
     errors: {
       gmOnly: 'Seul un MJ peut utiliser les commandes de Customizable Roll Listener.',
@@ -5099,7 +5308,7 @@ const CustomizableRollListenerMod = (() => {
       badCooldown: 'Utilisez un nombre entier de secondes entre 0 et 3600.',
       badSpeaker: 'Utilisez default, crl ou roller.',
       badSetting: 'Les paramètres sont : {keys}.',
-      noStore: 'Vérifiez les erreurs dans la console API, puis redémarrez le sandbox.',
+      noStore: 'Vérifiez les erreurs dans la console API, puis redémarrez le bac à sable de l’API.',
     },
     help: {
       menu: 'Affiche la liste des écouteurs.',
@@ -5112,12 +5321,14 @@ const CustomizableRollListenerMod = (() => {
       move: 'Avance ou recule un écouteur dans l’ordre de vérification.',
       test: 'Exécute maintenant les commandes d’un écouteur, comme si un 20 naturel avait été obtenu.',
       delete: 'Supprime un écouteur et ses commandes (après confirmation).',
+      allowApi:
+        'Fait vérifier les commandes API à chaque écouteur qui les ignore, comme les écouteurs de la version 1 (après confirmation).',
       inspect:
         'Chuchote une analyse du prochain message du chat et des écouteurs qu’il déclencherait.',
       inspectOff: 'Cesse d’attendre un message à inspecter.',
       onOff: 'Active ou désactive toute l’écoute.',
       config: 'Affiche ou modifie les paramètres généraux.',
-      journal: 'Reconstruit les documents d’aide et de tableau de commandes.',
+      journal: 'Recrée les documents Aide et Panneau de commandes.',
       help: 'Affiche cette liste.',
       optionsTitle: 'Options',
       options:
@@ -5130,17 +5341,17 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Ce personnage appartient au mod Customizable Roll Listener. Chaque capacité est un écouteur : la capacité contient les commandes à exécuter, et sa description contient les règles de l’écouteur.',
       bioHelp:
-        'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document Tableau de commandes. Supprimer une capacité supprime son écouteur.',
+        'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document « Command Deck » (Panneau de commandes). Supprimer une capacité supprime son écouteur.',
     },
     deck: {
-      subtitle: 'Tableau de commandes',
+      subtitle: 'Panneau de commandes',
       listeners: 'Écouteurs',
       listenersDesc: 'Voir, créer, modifier et tester les écouteurs.',
       listening: 'Écoute',
       listeningDesc: 'Activer ou désactiver tous les écouteurs d’un coup.',
       tools: 'Outils',
       toolsDesc:
-        'Inspecter un message du chat, modifier les paramètres, reconstruire les documents ou lire l’aide.',
+        'Inspecter un message du chat, modifier les paramètres, recréer les documents ou lire l’aide.',
       footer:
         'Toutes les commandes sont réservées au MJ. Voir le document « {help} » pour les détails.',
     },
@@ -5155,7 +5366,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
-          'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Tableau de commandes).',
+          'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Panneau de commandes, « Command Deck » dans le Journal).',
           'Cliquez sur Nouvel écouteur et donnez-lui un nom, par exemple Son critique.',
           'Cliquez sur Modifier à côté de Résultat du jet et choisissez Critique.',
           'Cliquez sur Définir les commandes et saisissez ce qu’il faut exécuter, par exemple !roll20AM --audio,play|Crit.',
@@ -5169,7 +5380,7 @@ const CustomizableRollListenerMod = (() => {
           'Table d’échecs critiques sur un 1 naturel dans le modèle d’attaque D&D 5e 2014 : --templates atkdmg atk --natural 1',
           'Réagir à un résultat de table aléatoire : --text Combat',
           'Pour un seul personnage : --who Alice',
-          'Un total de 20 ou plus sur le premier jet en ligne d’un jet de « Force » : --text Force && ## --total >=20',
+          'Un total de 20 ou plus sur le premier jet en ligne d’un jet de « Strength » : --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new Son critique --results crit --commands !roll20AM --audio,play|Crit',
@@ -5187,7 +5398,7 @@ const CustomizableRollListenerMod = (() => {
           '## dans le texte représente un jet en ligne ; les vérifications de jet n’examinent alors que les jets trouvés à cet endroit. Sans ##, tous les jets du message sont vérifiés.',
           'Le texte peut être une expression régulière au lieu de texte simple (--regex on).',
           'Texte exclu : morceaux de texte, séparés par &&, qui arrêtent l’écouteur dès que l’un d’eux apparaît, comme --text sword --exclude dagger. Ils sont cherchés comme le texte, et lus comme des expressions régulières avec --regex on.',
-          'Orateurs / personnages : le nom affiché dans le chat, ou le nom du personnage dans le modèle de jet. Joueurs : le nom d’affichage du joueur.',
+          'Auteurs / personnages : le nom affiché dans le chat, ou le nom du personnage dans le modèle de jet. Joueurs : le nom d’affichage du joueur.',
           'Champs du modèle : conditions sur les champs listés par Inspecter, par exemple subcategory=Attack ou title~sword, séparées par &&. = et != comparent la valeur entière, ~ et !~ cherchent du texte dedans, et la casse est ignorée. Un champ absent compte comme vide. Utilisez-le plutôt que --text quand vous visez un seul champ, car --text cherche aussi dans le HTML caché d’une carte Beacon.',
         ],
       },
@@ -5201,6 +5412,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Fiche',
         colNames: 'Noms des modèles',
+        anyGame: 'Tout jeu (intégré)',
         links: 'En savoir plus sur les modèles de jet :',
         builtIn: 'Roll20 : modèles de jet intégrés',
         dnd5e2014: 'Roll20 : modèles de jet D&D 5e (2014)',
@@ -5210,12 +5422,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Vérifications de jet',
         points: [
           'Résultat du jet : critique (la face la plus haute du dé, ou la plage cs), échec critique (un 1, ou la plage cf), réussite (au moins un dé atteint le seuil écrit dans le jet, comme 1d20>15 ou la réserve de dés 5d6>4), échec (un jet avec un seuil et aucune réussite). Plusieurs résultats signifient n’importe lequel d’entre eux.',
-          'La réussite et l’échec ne fonctionnent qu’avec des jets qui portent leur propre seuil. Les attaques, jets de sauvegarde et tests des fiches D&D sont des jets simples comme 1d20+5, car la fiche ne connaît ni l’AC ni le DC : ils ne sont donc jamais une réussite ni un échec. Pour réagir quand une AC ou un DC est atteint, utilisez Total du jet, comme >=15.',
+          'La réussite et l’échec ne fonctionnent qu’avec des jets qui portent leur propre seuil. Les attaques, jets de sauvegarde et tests des fiches D&D sont des jets simples comme 1d20+5, car la fiche ne connaît ni la CA ni le DD : ils ne sont donc jamais une réussite ni un échec. Pour réagir quand une CA ou un DD est atteint, utilisez Total du jet, comme >=15.',
           'Total du jet : un nombre, une comparaison comme >=15, ou une plage comme 19-20.',
           'Dé naturel : la face sur laquelle un dé est tombé, comme 20, ou <=2.',
           'Dés vérifiés : auto n’examine que les d20 quand il y en a un, pour que les dés de dégâts sur leur face maximale ne comptent pas comme des critiques. Choisissez N’importe quel dé, ou une taille comme d100, pour changer cela.',
           'Les dés écartés (avantage et désavantage) et les dés relancés sont ignorés.',
-          'La fiche D&D 5E by Roll20 (2014) lance l’avantage et le désavantage comme deux jets de d20 séparés (r1 et r2), CRL vérifie donc les deux : avec l’avantage, un 1 sur le dé le plus bas compte quand même comme échec critique, et avec le désavantage, un 20 sur le dé le plus haut compte quand même comme critique.',
+          'La feuille D&D 5E by Roll20 (2014) lance toujours deux d20 (r1 et r2). CRL vérifie celui que la feuille conserve : r1 pour un jet normal, le plus haut avec avantage et le plus bas avec désavantage. Quand la feuille est réglée pour toujours lancer avec avantage, elle affiche les deux et le joueur choisit, donc CRL vérifie les deux. Un écouteur dont le texte contient r2=## vérifie toujours r2.',
           'Un écouteur se déclenche quand au moins un jet remplit toutes les vérifications de jet.',
         ],
       },
@@ -5223,7 +5435,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Commandes de chat',
         intro:
           'Toutes les commandes sont réservées au MJ. Un écouteur peut être désigné par son nom ou son ID.',
-        mods: "D'autres mods, tels que ScriptCards, peuvent également envoyer ces commandes. Leurs réponses sont murmurées au MJ.",
+        mods: "D'autres mods, tels que ScriptCards, peuvent également envoyer ces commandes. Leurs réponses sont chuchotées au MJ.",
         colCommand: 'Commande',
         colDesc: 'Ce qu’elle fait',
       },
@@ -5240,7 +5452,7 @@ const CustomizableRollListenerMod = (() => {
         exclude:
           'Texte qui arrête l’écouteur : si un morceau apparaît, il ne se déclenche pas. Séparez les morceaux par &&. Cherché comme --text.',
         regex: 'on pour lire le texte comme des expressions régulières, off pour du texte simple.',
-        who: 'Noms d’orateurs ou de personnages, séparés par des virgules.',
+        who: 'Noms d’auteurs ou de personnages, séparés par des virgules.',
         players: 'Noms d’affichage des joueurs, séparés par des virgules.',
         fields:
           'Conditions sur les champs du modèle, séparées par && : name=value (est), name!=value (n’est pas), name~text (contient), name!~text (ne contient pas). Avec --regex on, ~ lit une expression régulière.',
@@ -5288,7 +5500,7 @@ const CustomizableRollListenerMod = (() => {
       inspector: {
         heading: 'L’inspecteur',
         points: [
-          'Cliquez sur Inspecter le prochain message, puis faites le jet. CRL chuchote ce qu’il a vu : le type de message, l’orateur, le personnage, le modèle et ses champs, chaque jet avec ses dés, le texte examiné par les écouteurs, le contenu brut (le message tel que Roll20 l’a envoyé, avec les images intégrées raccourcies, que --text examine aussi), et pourquoi chaque écouteur s’est déclenché ou non.',
+          'Cliquez sur Inspecter le prochain message, puis faites le jet. CRL chuchote ce qu’il a vu : le type de message, l’auteur, le personnage, le modèle et ses champs, chaque jet avec ses dés, le texte examiné par les écouteurs, le contenu brut (le message tel que Roll20 l’a envoyé, avec les images intégrées raccourcies, que --text examine aussi), et pourquoi chaque écouteur s’est déclenché ou non.',
           'Utilisez-le pour trouver le nom de modèle d’une fiche, ou pour voir ce qu’envoie une fiche Beacon (comme D&D 2024).',
           'Les fiches Beacon publient des cartes de jet au lieu de modèles de jet. CRL les lit : le modèle est la première classe de la carte (dnd-2024 pour D&D 2024), le personnage, le titre (comme Test de Dextérité) et la sous-catégorie deviennent des champs, et chaque jet du détail est un jet ; les vérifications critique, échec critique, total et naturel fonctionnent donc.',
         ],
@@ -5312,6 +5524,8 @@ const CustomizableRollListenerMod = (() => {
           'Un texte qui ne contient que des caractères simples devient du texte simple et ignore désormais les majuscules et minuscules. Un texte utilisant des symboles d’expression régulière reste une expression régulière.',
           'Les écouteurs avec un résultat de jet mais sans ## échouaient avec « not parseable » ; ils vérifient désormais tous les jets du message.',
           'Échec signifie désormais un jet à seuil sans aucune réussite ; un jet exactement égal au seuil est une réussite.',
+          'La version 1 vérifiait chaque message, y compris les commandes API comme !splay fireballsound, donc les écouteurs convertis vérifient tous les types de message. Les écouteurs mis à niveau par les versions 2.0.0 à 2.1.0 ignorent les commandes API ; la première fois que l’un d’eux aurait correspondu à une commande API, CRL chuchote au MJ un bouton qui corrige cela.',
+          'Pour corriger d’un coup tous les écouteurs mis à niveau, tapez !crl allowapi. La commande nomme les écouteurs qui ignorent les commandes API et demande avant de les modifier.',
           'Les commandes de la version 1 fonctionnent toujours :',
         ],
         colV1: 'Version 1',
@@ -5322,7 +5536,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Rien ne se passe : vérifiez que l’écoute est activée et que l’écouteur est activé, puis utilisez l’inspecteur pour voir quel filtre échoue.',
           'Les jets d’une fiche ne sont pas reconnus : inspectez-en un ; le nom de modèle et les champs affichés sont ce sur quoi filtrer.',
-          'Les fiches Beacon (comme D&D 2024) nécessitent le sandbox Experimental Mod pour que les mods voient leurs jets.',
+          'Les fiches Beacon (comme D&D 2024) nécessitent le bac à sable Mod « Experimental » pour que les mods voient leurs jets.',
           'Les commandes utilisant @{…} ou %{…} les perdent quand elles sont tapées dans !crl ; modifiez plutôt la capacité dans le Journal.',
           'Dés de dégâts comptés comme critiques : réglez Dés vérifiés sur d20.',
           'Les erreurs sont écrites dans la console API avec le préfixe « Customizable Roll Listener ».',
@@ -5334,6 +5548,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Code',
         colName: 'Langue',
         colNative: 'Nom natif',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Crédits',
@@ -5343,11 +5558,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Page wiki de la version 1',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** est installé. Il exécute des commandes de chat quand un jet ou un message correspondant apparaît dans le chat. Créez votre premier écouteur avec {button}, ou ouvrez le document d'aide.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+    },
   };
 
   const TRANSLATION$e = {
     titles: {
-      ready: 'Customizable Roll Listener ist bereit.',
       settings: 'CRL-Einstellungen',
       languages: 'Sprache wählen',
       help: 'CRL-Befehle',
@@ -5357,7 +5578,7 @@ const CustomizableRollListenerMod = (() => {
       listenerCommands: 'Befehle: {name}',
     },
     menu: {
-      listening: 'Lauschen',
+      listening: 'Überwachung',
       listeners: 'Listener (in dieser Reihenfolge geprüft)',
       noListeners: 'Noch keine Listener. Klicke auf „Neuer Listener“, um einen anzulegen.',
       noCommands: 'Noch keine Befehle.',
@@ -5383,8 +5604,12 @@ const CustomizableRollListenerMod = (() => {
       enable: 'Einschalten',
       disable: 'Ausschalten',
       menu: 'Listener',
-      turnOn: 'Lauschen an',
-      turnOff: 'Lauschen aus',
+      turnOn: 'Überwachung an',
+      turnOff: 'Überwachung aus',
+      hideReady: 'Beim Laden ausblenden',
+      allowApi: 'API-Befehle prüfen',
+      allowApiAll: 'Alle Listener reparieren',
+      confirmAllowApi: 'Ja, ändern',
     },
     prompts: {
       newName: 'Name des neuen Listeners',
@@ -5392,13 +5617,13 @@ const CustomizableRollListenerMod = (() => {
       target: 'Name des Listeners',
       commands: 'Befehle – Zeilen mit zwei Backslashes trennen',
       templates:
-        'Wurfvorlagen, durch Leerzeichen getrennt – none für keine Vorlage – leer für jede – der Inspektor zeigt die Vorlage eines Wurfs',
-      types: 'Nachrichtentypen, durch Leerzeichen getrennt – leer für alle außer api',
+        'Wurfvorlagen durch Leerzeichen getrennt – none für keine Vorlage – leer für jede – der Inspektor zeigt die Vorlage eines Wurfs',
+      types: 'Nachrichtentypen durch Leerzeichen getrennt – leer für alle außer api',
       text: 'Gesuchter Text – siehe Hilfe-Handout – leer für jeden',
-      exclude: 'Text, der den Listener stoppt – Stücke mit && trennen – leer für keinen',
+      exclude: 'Ausschlusstext (stoppt den Listener) – Teile mit && trennen – leer für keinen',
       regex: 'Wie der Text gelesen wird',
-      who: 'Sprecher- oder Charakternamen, durch Kommas getrennt – leer für alle',
-      players: 'Spielernamen, durch Kommas getrennt – leer für alle',
+      who: 'Sprecher- oder Charakternamen durch Kommas getrennt – leer für alle',
+      players: 'Spielernamen durch Kommas getrennt – leer für alle',
       fields: 'Vorlagenfelder wie subcategory=Attack && title~sword – leer für alle',
       results: 'Wurfergebnis',
       total: 'Wurfsumme wie 15 oder 19-20 – siehe Hilfe-Handout – leer für jede',
@@ -5416,13 +5641,13 @@ const CustomizableRollListenerMod = (() => {
       none: 'Keine',
       any: 'Beliebig',
       allButApi: 'Beliebig (keine API-Befehle)',
-      plain: 'Klartext',
+      plain: 'Normaler Text',
       regex: 'Regulärer Ausdruck',
       diceAuto: 'Auto (W20, falls gewürfelt)',
       diceAny: 'Jeder Würfel',
       seconds: '{seconds} s',
       speaker: {
-        default: 'Standardeinstellung',
+        default: 'Standard',
         crl: 'CRL',
         roller: 'Der Würfelnde',
       },
@@ -5454,7 +5679,7 @@ const CustomizableRollListenerMod = (() => {
     },
     settings: {
       enabled: {
-        label: 'Lauschen',
+        label: 'Überwachung',
         desc: 'Schaltet alle Listener auf einmal ein oder aus.',
       },
       speaker: {
@@ -5469,6 +5694,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Sprache',
         desc: 'Sprache für Menüs, Meldungen und Handouts.',
       },
+      showReadyMessage: {
+        label: 'Bereit-Meldung beim Laden zeigen',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+      },
     },
     inspect: {
       type: 'Typ',
@@ -5482,7 +5711,8 @@ const CustomizableRollListenerMod = (() => {
       rolls: 'Würfe',
       dice: 'Würfel',
       table: 'Tabelle',
-      target: 'hat einen Erfolgswert',
+      target: 'hat einen Zielwert',
+      notKept: 'vom Bogen nicht behalten, daher nicht geprüft',
       crit: 'Krit',
       fumble: 'Patzer',
       text: 'Text (wie Listener ihn lesen)',
@@ -5508,8 +5738,14 @@ const CustomizableRollListenerMod = (() => {
       adopted:
         '{count} Fähigkeit(en) ohne Listener-Regeln auf dem Speicher-Charakter gefunden. Sie wurden ausgeschaltet hinzugefügt; richte sie über das Menü ein.',
       removed: '{count} Listener entfernt, deren Fähigkeit gelöscht wurde.',
-      listeningOff: 'Lauschen ist ausgeschaltet. Gib !crl on ein, um es einzuschalten.',
+      listeningOff: 'Die Überwachung ist ausgeschaltet. Gib !crl on ein, um sie einzuschalten.',
       readyHint: '{count} Listener. Gib !crl für das Menü oder !crl help für alle Befehle ein.',
+      apiSkipped:
+        'Der Listener „{name}“ würde zu diesem API-Befehl passen, überspringt aber API-Befehle. Listener aus Version 1 haben sie geprüft; Upgrades vor 2.2.0 haben das entfernt.',
+      confirmAllowApi:
+        '{count} Listener überspringen API-Befehle: {names}. Sollen alle API-Befehle prüfen, wie es Listener in Version 1 taten? In Version 2 erstellte Listener überspringen API-Befehle ebenfalls; fahre also nur fort, wenn jeder davon auf Befehle wie !splay reagieren soll.',
+      allowApiDone: '{count} Listener prüfen jetzt API-Befehle.',
+      allowApiNone: 'Alle Listener prüfen bereits API-Befehle.',
       loopStopped:
         'Der Listener „{name}“ hat in kurzer Zeit zu oft ausgelöst, vermutlich weil seine Befehle ihn erneut auslösen, und wurde daher ausgeschaltet.',
       noCommands: 'Der Listener „{name}“ hat keine Befehle zum Ausführen.',
@@ -5533,7 +5769,7 @@ const CustomizableRollListenerMod = (() => {
       badOnOff: 'Der Wert „{value}“ ist für --{option} nicht gültig.',
       badType: 'Unbekannte(r) Nachrichtentyp(en): {value}.',
       badRegex: 'Der reguläre Ausdruck „{term}“ ist nicht gültig: {error}',
-      tooManyTerms: 'Ein Listener kann nach höchstens {max} Textstücken suchen.',
+      tooManyTerms: 'Ein Listener kann nach höchstens {max} Textteilen suchen.',
       badField: 'Die Vorlagenfeld-Bedingung „{term}“ kann nicht gelesen werden.',
       tooManyFields: 'Ein Listener kann höchstens {max} Vorlagenfelder prüfen.',
       badResult: 'Unbekannte(s) Wurfergebnis(se): {value}.',
@@ -5577,12 +5813,14 @@ const CustomizableRollListenerMod = (() => {
       move: 'Verschiebt einen Listener in der Prüfreihenfolge nach vorne oder hinten.',
       test: 'Führt die Befehle eines Listeners jetzt aus, als wäre eine natürliche 20 gewürfelt worden.',
       delete: 'Löscht einen Listener und seine Befehle (mit Rückfrage).',
+      allowApi:
+        'Lässt jeden Listener, der API-Befehle überspringt, sie prüfen, wie es Listener in Version 1 taten (mit Rückfrage).',
       inspect:
         'Flüstert eine Aufschlüsselung der nächsten Chatnachricht und welche Listener sie auslösen würde.',
       inspectOff: 'Wartet nicht mehr auf eine zu prüfende Nachricht.',
-      onOff: 'Schaltet das gesamte Lauschen ein oder aus.',
+      onOff: 'Schaltet die gesamte Überwachung ein oder aus.',
       config: 'Zeigt oder ändert die globalen Einstellungen.',
-      journal: 'Erstellt die Handouts Hilfe und Befehlsdeck neu.',
+      journal: 'Erstellt die Handouts Hilfe und Command Deck neu.',
       help: 'Zeigt diese Liste.',
       optionsTitle: 'Optionen',
       options:
@@ -5594,13 +5832,13 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Dieser Charakter gehört zum Mod Customizable Roll Listener. Jede Fähigkeit ist ein Listener: Die Fähigkeit enthält die auszuführenden Befehle, ihre Beschreibung die Regeln des Listeners.',
       bioHelp:
-        'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout Befehlsdeck. Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
+        'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout „Command Deck“. Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
     },
     deck: {
-      subtitle: 'Befehlsdeck',
+      subtitle: 'Command Deck',
       listeners: 'Listener',
       listenersDesc: 'Listener ansehen, erstellen, ändern und testen.',
-      listening: 'Lauschen',
+      listening: 'Überwachung',
       listeningDesc: 'Alle Listener auf einmal ein- oder ausschalten.',
       tools: 'Werkzeuge',
       toolsDesc:
@@ -5618,7 +5856,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Schnellstart',
         steps: [
-          'Gib !crl im Chat ein (oder klicke im Handout Befehlsdeck auf Listener).',
+          'Gib !crl im Chat ein (oder klicke im Handout „Command Deck“ auf Listener).',
           'Klicke auf Neuer Listener und gib ihm einen Namen, etwa Krit-Sound.',
           'Klicke neben Wurfergebnis auf Ändern und wähle Kritisch.',
           'Klicke auf Befehle festlegen und gib ein, was ausgeführt werden soll, zum Beispiel !roll20AM --audio,play|Crit.',
@@ -5632,11 +5870,11 @@ const CustomizableRollListenerMod = (() => {
           'Patzertabelle bei einer natürlichen 1 in der Angriffsvorlage von D&D 5e 2014: --templates atkdmg atk --natural 1',
           'Auf ein Ergebnis einer Würfeltabelle reagieren: --text Combat',
           'Nur für einen Charakter: --who Alice',
-          'Eine Summe von 20 oder mehr im ersten Inline-Wurf eines „Stärke“-Wurfs: --text Stärke && ## --total >=20',
+          'Eine Summe von 20 oder mehr im ersten Inline-Wurf eines „Strength“-Wurfs: --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new Krit-Sound --results crit --commands !roll20AM --audio,play|Crit',
-          '!crl new Patzer --natural 1 --dice 20 --commands /em patzt! \\\\ /roll 1t[Patzer]',
+          '!crl new Patzer --natural 1 --dice 20 --commands /em patzt! \\\\ /roll 1t[Fumbles]',
           '!crl new Erzähler --results crit fumble --speaker crl --commands /desc ${who} würfelt: ${result}!',
         ],
       },
@@ -5646,10 +5884,10 @@ const CustomizableRollListenerMod = (() => {
           'Ein Listener löst aus, wenn alle seine Filter passen. Leere Filter passen auf alles.',
           'Wurfvorlagen: der Vorlagenname, etwa atkdmg oder simple. „none“ passt auf Nachrichten ohne Vorlage. Mehrere Namen bedeuten: einer davon.',
           'Nachrichtentypen: general, rollresult, gmrollresult, emote, whisper, desc, advancedroll (Beacon-Bögen) und api. Wenn leer, wird jeder Typ außer api-Befehlen geprüft.',
-          'Text: ein oder mehrere Textstücke, getrennt durch &&, die alle vorkommen müssen. Groß- und Kleinschreibung wird ignoriert. Text wird auch in Wurfsummen und Ergebnissen von Würfeltabellen gefunden, sowie im Rohinhalt der Nachricht, den der Inspektor unter Rohinhalt zeigt: Bei einer Beacon-Karte ist das ihr HTML.',
+          'Text: ein oder mehrere Textteile, getrennt durch &&, die alle vorkommen müssen. Groß- und Kleinschreibung wird ignoriert. Text wird auch in Wurfsummen und Ergebnissen von Würfeltabellen gefunden, sowie im Rohinhalt der Nachricht, den der Inspektor unter Rohinhalt zeigt: Bei einer Beacon-Karte ist das ihr HTML.',
           '## im Text steht für einen Inline-Wurf; die Wurfprüfungen betrachten dann nur die dort gefundenen Würfe. Ohne ## wird jeder Wurf der Nachricht geprüft.',
-          'Text kann statt Klartext ein regulärer Ausdruck sein (--regex on).',
-          'Ausgeschlossener Text: Textstücke, getrennt durch &&, die den Listener stoppen, sobald eines davon vorkommt, etwa --text sword --exclude dagger. Sie werden wie der Text gesucht und mit --regex on als reguläre Ausdrücke gelesen.',
+          'Text kann statt normalem Text ein regulärer Ausdruck sein (--regex on).',
+          'Ausgeschlossener Text: Textteile, getrennt durch &&, die den Listener stoppen, sobald eines davon vorkommt, etwa --text sword --exclude dagger. Sie werden wie der Text gesucht und mit --regex on als reguläre Ausdrücke gelesen.',
           'Sprecher / Charaktere: der im Chat angezeigte Name oder der Charaktername in der Wurfvorlage. Spieler: der Anzeigename des Spielers.',
           'Vorlagenfelder: Bedingungen für die Felder, die der Inspektor auflistet, etwa subcategory=Attack oder title~sword, getrennt durch &&. = und != vergleichen den ganzen Wert, ~ und !~ suchen Text darin, Groß- und Kleinschreibung wird ignoriert. Ein fehlendes Feld gilt als leer. Verwende es statt --text, wenn du ein bestimmtes Feld meinst, denn --text durchsucht auch das versteckte HTML einer Beacon-Karte.',
         ],
@@ -5664,6 +5902,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Bogen',
         colNames: 'Vorlagennamen',
+        anyGame: 'Jedes Spiel (eingebaut)',
         links: 'Mehr über Wurfvorlagen:',
         builtIn: 'Roll20: eingebaute Wurfvorlagen',
         dnd5e2014: 'Roll20: Wurfvorlagen für D&D 5e (2014)',
@@ -5673,12 +5912,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Wurfprüfungen',
         points: [
           'Wurfergebnis: kritisch (die höchste Seite des Würfels oder der cs-Bereich), Patzer (eine 1 oder der cf-Bereich), Erfolg (mindestens ein Würfel erreicht den im Wurf angegebenen Zielwert, etwa 1d20>15 oder der Würfelpool 5d6>4), Fehlschlag (ein Wurf mit Zielwert ohne Erfolge). Mehrere Ergebnisse bedeuten: eines davon.',
-          'Erfolg und Fehlschlag funktionieren nur bei Würfen, die ihren eigenen Zielwert mitbringen. Angriffe, Rettungswürfe und Proben von D&D-Charakterbögen sind einfache Würfe wie 1d20+5, weil der Bogen die AC oder DC nicht kennt; sie sind also nie ein Erfolg oder Fehlschlag. Um darauf zu reagieren, dass eine AC oder DC erreicht wird, verwende Wurfsumme, etwa >=15.',
+          'Erfolg und Fehlschlag funktionieren nur bei Würfen, die ihren eigenen Zielwert mitbringen. Angriffe, Rettungswürfe und Proben von D&D-Charakterbögen sind einfache Würfe wie 1d20+5, weil der Bogen die RK oder den SG nicht kennt; sie sind also nie ein Erfolg oder Fehlschlag. Um darauf zu reagieren, dass eine RK oder ein SG erreicht wird, verwende Wurfsumme, etwa >=15.',
           'Wurfsumme: eine Zahl, ein Vergleich wie >=15 oder ein Bereich wie 19-20.',
           'Natürlicher Wurf: die Seite, auf der ein Würfel landete, etwa 20 oder <=2.',
           'Geprüfte Würfel: auto betrachtet nur W20, wenn einer gewürfelt wurde, damit Schadenswürfel mit ihrer höchsten Seite nicht als Krit zählen. Wähle Jeder Würfel oder eine Größe wie d100, um das zu ändern.',
           'Verworfene Würfel (Vorteil und Nachteil) und neu gewürfelte Würfel werden ignoriert.',
-          'Der Bogen D&D 5E by Roll20 (2014) würfelt Vorteil und Nachteil als zwei getrennte W20-Würfe (r1 und r2), daher prüft CRL beide: Mit Vorteil zählt eine 1 auf dem niedrigeren Würfel trotzdem als Patzer, mit Nachteil eine 20 auf dem höheren Würfel trotzdem als Krit.',
+          'Der Bogen D&D 5E by Roll20 (2014) würfelt immer zwei W20 (r1 und r2). CRL prüft den, den der Bogen behält: r1 bei einem normalen Wurf, den höheren bei Vorteil und den niedrigeren bei Nachteil. Ist der Bogen so eingestellt, dass er immer mit Vorteil würfelt, zeigt er beide und der Spieler wählt, also prüft CRL beide. Ein Listener mit r2=## im Text prüft weiterhin r2.',
           'Ein Listener löst aus, wenn mindestens ein Wurf alle Wurfprüfungen erfüllt.',
         ],
       },
@@ -5686,7 +5925,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Chatbefehle',
         intro:
           'Alle Befehle sind nur für die SL. Ein Listener kann über seinen Namen oder seine ID angegeben werden.',
-        mods: 'Andere Mods, wie zum Beispiel ScriptCards, können diese Befehle ebenfalls senden. Ihre Antworten werden dem GM zugeflüstert.',
+        mods: 'Andere Mods, wie zum Beispiel ScriptCards, können diese Befehle ebenfalls senden. Ihre Antworten werden der SL zugeflüstert.',
         colCommand: 'Befehl',
         colDesc: 'Funktion',
       },
@@ -5699,10 +5938,10 @@ const CustomizableRollListenerMod = (() => {
         templates:
           'Namen von Wurfvorlagen, durch Leerzeichen getrennt. none = keine Vorlage. Siehe Namen von Wurfvorlagen oben.',
         types: 'Nachrichtentypen, durch Leerzeichen getrennt: {types}.',
-        text: 'Gesuchter Text. Stücke mit && trennen. ## markiert einen Inline-Wurf.',
+        text: 'Gesuchter Text. Teile mit && trennen. ## markiert einen Inline-Wurf.',
         exclude:
-          'Text, der den Listener stoppt: Kommt eines der Stücke vor, löst er nicht aus. Stücke mit && trennen. Wird wie --text gesucht.',
-        regex: 'on, um den Text als reguläre Ausdrücke zu lesen, off für Klartext.',
+          'Text, der den Listener stoppt: Kommt einer der Teile vor, löst er nicht aus. Teile mit && trennen. Wird wie --text gesucht.',
+        regex: 'on, um den Text als reguläre Ausdrücke zu lesen, off für normalen Text.',
         who: 'Sprecher- oder Charakternamen, durch Kommas getrennt.',
         players: 'Anzeigenamen der Spieler, durch Kommas getrennt.',
         fields:
@@ -5772,9 +6011,11 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Upgrade von Version 1',
         points: [
           'Listener aus Version 1 werden beim ersten Start umgewandelt und behalten ihre Befehle.',
-          'Text, der nur einfache Zeichen enthält, wird zu Klartext und ignoriert nun Groß- und Kleinschreibung. Text mit Symbolen regulärer Ausdrücke bleibt ein regulärer Ausdruck.',
+          'Text, der nur einfache Zeichen enthält, wird zu normalem Text und ignoriert nun Groß- und Kleinschreibung. Text mit Symbolen regulärer Ausdrücke bleibt ein regulärer Ausdruck.',
           'Listener mit Wurfergebnis, aber ohne ## schlugen früher mit „not parseable“ fehl; jetzt prüfen sie jeden Wurf der Nachricht.',
           'Fehlschlag bedeutet nun ein Zielwurf ohne Erfolge; ein Wurf genau auf dem Zielwert ist ein Erfolg.',
+          'Version 1 prüfte jede Nachricht, auch API-Befehle wie !splay fireballsound, daher prüfen umgewandelte Listener jeden Nachrichtentyp. Listener, die von den Versionen 2.0.0 bis 2.1.0 umgewandelt wurden, überspringen API-Befehle; wenn einer zum ersten Mal zu einem API-Befehl gepasst hätte, flüstert CRL der SL eine Schaltfläche, die das behebt.',
+          'Um alle aktualisierten Listener auf einmal zu reparieren, gib !crl allowapi ein. Es nennt die Listener, die API-Befehle überspringen, und fragt vor der Änderung nach.',
           'Die Befehle aus Version 1 funktionieren weiterhin:',
         ],
         colV1: 'Version 1',
@@ -5783,7 +6024,7 @@ const CustomizableRollListenerMod = (() => {
       troubleshooting: {
         heading: 'Fehlerbehebung',
         points: [
-          'Nichts passiert: Prüfe, ob Lauschen und der Listener eingeschaltet sind, und finde dann mit dem Inspektor heraus, welcher Filter scheitert.',
+          'Nichts passiert: Prüfe, ob die Überwachung und der Listener eingeschaltet sind, und finde dann mit dem Inspektor heraus, welcher Filter scheitert.',
           'Die Würfe eines Bogens werden nicht erkannt: Prüfe einen; der angezeigte Vorlagenname und die Felder sind das, wonach du filtern solltest.',
           'Beacon-Bögen (etwa D&D 2024) brauchen die Experimental-Mod-Sandbox, damit Mods ihre Würfe sehen.',
           'Befehle mit @{…} oder %{…} verlieren diese, wenn sie in !crl getippt werden; bearbeite stattdessen die Fähigkeit im Journal.',
@@ -5797,6 +6038,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Code',
         colName: 'Sprache',
         colNative: 'Eigenname',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Mitwirkende',
@@ -5806,11 +6048,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wiki-Seite zu Version 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** ist installiert. Er führt Chatbefehle aus, wenn ein passender Wurf oder eine passende Nachricht im Chat erscheint. Lege deinen ersten Listener mit „{button}“ an oder öffne das Hilfe-Handout.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+    },
   };
 
   const TRANSLATION$d = {
     titles: {
-      ready: 'Το Customizable Roll Listener είναι έτοιμο.',
       settings: 'Ρυθμίσεις CRL',
       languages: 'Επιλογή γλώσσας',
       help: 'Εντολές CRL',
@@ -5848,6 +6096,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Ακροατές',
       turnOn: 'Ακρόαση ανοιχτή',
       turnOff: 'Ακρόαση κλειστή',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
+      allowApi: 'Έλεγχος εντολών API',
+      allowApiAll: 'Διόρθωση όλων των ακροατών',
+      confirmAllowApi: 'Ναι, αλλαγή',
     },
     prompts: {
       newName: 'Όνομα του νέου ακροατή',
@@ -5862,16 +6114,16 @@ const CustomizableRollListenerMod = (() => {
       regex: 'Πώς διαβάζεται το κείμενο',
       who: 'Ονόματα ομιλητών ή χαρακτήρων χωρισμένα με κόμματα - κενό για όλους',
       players: 'Ονόματα παικτών χωρισμένα με κόμματα - κενό για όλους',
-      fields: 'Πεδία προτύπου, π.χ. subcategory=Attack && title~sword - κενό για οποιοδήποτε',
+      fields: 'Πεδία προτύπου όπως subcategory=Attack && title~sword - κενό για οποιοδήποτε',
       results: 'Αποτέλεσμα ζαριάς',
-      total: 'Σύνολο ζαριάς, π.χ. 15 ή 19-20 - δείτε το φυλλάδιο Βοήθειας - κενό για οποιοδήποτε',
-      natural: 'Φυσικό αποτέλεσμα ζαριού, π.χ. 20 ή 1-2 - κενό για οποιοδήποτε',
+      total: 'Σύνολο ζαριάς όπως 15 ή 19-20 - δείτε το φυλλάδιο Βοήθειας - κενό για οποιοδήποτε',
+      natural: 'Φυσικό αποτέλεσμα ζαριού όπως 20 ή 1-2 - κενό για οποιοδήποτε',
       dice: 'Ποια ζάρια εξετάζουν οι έλεγχοι',
       cooldown: 'Δευτερόλεπτα αναμονής πριν από νέα ενεργοποίηση - 0 για καθόλου',
       speaker: 'Αποστολή εντολών ως',
     },
     choices: {
-      critOrFumble: 'Κρίσιμη επιτυχία ή αποτυχία',
+      critOrFumble: 'Κρίσιμη επιτυχία ή κρίσιμη αποτυχία',
     },
     values: {
       on: 'Ανοιχτό',
@@ -5932,6 +6184,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Γλώσσα',
         desc: 'Γλώσσα για μενού, μηνύματα και φυλλάδια.',
       },
+      showReadyMessage: {
+        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        desc: 'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+      },
     },
     inspect: {
       type: 'Τύπος',
@@ -5946,12 +6202,13 @@ const CustomizableRollListenerMod = (() => {
       dice: 'ζάρια',
       table: 'πίνακας',
       target: 'έχει στόχο επιτυχίας',
-      crit: 'κρίσιμη',
-      fumble: 'αποτυχία',
+      notKept: 'δεν κρατήθηκε από το φύλλο, άρα δεν ελέγχεται',
+      crit: 'κρίσιμη επιτυχία',
+      fumble: 'κρίσιμη αποτυχία',
       text: 'Κείμενο (όπως το διαβάζουν οι ακροατές)',
       raw: 'Ακατέργαστο περιεχόμενο',
       listeners: 'Ακροατές',
-      matched: 'θα ενεργοποιούνταν {result}',
+      matched: 'θα ενεργοποιούνταν: {result}',
       reasons: {
         disabled: 'απενεργοποιημένος',
         type: 'ο τύπος μηνύματος δεν ταιριάζει',
@@ -5975,6 +6232,12 @@ const CustomizableRollListenerMod = (() => {
         'Η ακρόαση είναι απενεργοποιημένη. Πληκτρολογήστε !crl on για να την ενεργοποιήσετε.',
       readyHint:
         '{count} ακροατές. Πληκτρολογήστε !crl για το μενού ή !crl help για όλες τις εντολές.',
+      apiSkipped:
+        'Ο ακροατής «{name}» θα ταίριαζε με αυτή την εντολή API, αλλά παραλείπει τις εντολές API. Οι ακροατές της έκδοσης 1 τις έλεγχαν· οι αναβαθμίσεις πριν από την 2.2.0 το αφαίρεσαν.',
+      confirmAllowApi:
+        'Ακροατές που παραλείπουν εντολές API ({count}): {names}. Να ελέγχουν όλοι εντολές API, όπως οι ακροατές της έκδοσης 1; Οι ακροατές που δημιουργήθηκαν στην έκδοση 2 παραλείπουν κι αυτοί εντολές API, οπότε συνεχίστε μόνο αν καθένας τους πρέπει να αντιδρά σε εντολές όπως !splay.',
+      allowApiDone: 'Ακροατές που ελέγχουν πλέον εντολές API: {count}.',
+      allowApiNone: 'Όλοι οι ακροατές ελέγχουν ήδη εντολές API.',
       loopStopped:
         'Ο ακροατής «{name}» ενεργοποιήθηκε πολύ συχνά σε σύντομο χρόνο, πιθανώς επειδή οι εντολές του τον ενεργοποιούν ξανά, γι’ αυτό απενεργοποιήθηκε.',
       noCommands: 'Ο ακροατής «{name}» δεν έχει εντολές για εκτέλεση.',
@@ -6041,6 +6304,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Μετακινεί έναν ακροατή νωρίτερα ή αργότερα στη σειρά ελέγχου.',
       test: 'Εκτελεί τώρα τις εντολές ενός ακροατή, σαν να είχε ριχτεί φυσικό 20.',
       delete: 'Διαγράφει έναν ακροατή και τις εντολές του (ζητά επιβεβαίωση).',
+      allowApi:
+        'Κάνει κάθε ακροατή που παραλείπει εντολές API να τις ελέγχει, όπως οι ακροατές της έκδοσης 1 (ζητά επιβεβαίωση).',
       inspect:
         'Ψιθυρίζει ανάλυση του επόμενου μηνύματος συνομιλίας και ποιους ακροατές θα ενεργοποιούσε.',
       inspectOff: 'Σταματά την αναμονή για μήνυμα προς επιθεώρηση.',
@@ -6083,7 +6348,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Γρήγορο ξεκίνημα',
         steps: [
           'Πληκτρολογήστε !crl στη συνομιλία (ή πατήστε Ακροατές στο φυλλάδιο Πίνακας εντολών).',
-          'Πατήστε Νέος ακροατής και δώστε του ένα όνομα, π.χ. Ήχος κρίσιμης.',
+          'Πατήστε Νέος ακροατής και δώστε του ένα όνομα, π.χ. Ήχος κρίσιμης επιτυχίας.',
           'Πατήστε Αλλαγή δίπλα στο Αποτέλεσμα ζαριάς και επιλέξτε Κρίσιμη επιτυχία.',
           'Πατήστε Ορισμός εντολών και εισάγετε τι θα εκτελεστεί, για παράδειγμα !roll20AM --audio,play|Crit.',
           'Πατήστε Δοκιμή για να ελέγξετε τις εντολές και μετά ρίξτε μια επίθεση. Αν δεν ενεργοποιηθεί, χρησιμοποιήστε την Επιθεώρηση επόμενου μηνύματος.',
@@ -6099,7 +6364,7 @@ const CustomizableRollListenerMod = (() => {
           'Σύνολο 20 ή περισσότερο στην πρώτη ενσωματωμένη ζαριά μιας ζαριάς «Δύναμη»: --text Δύναμη && ## --total >=20',
         ],
         code: [
-          '!crl new Ήχος κρίσιμης --results crit --commands !roll20AM --audio,play|Crit',
+          '!crl new Ήχος κρίσιμης επιτυχίας --results crit --commands !roll20AM --audio,play|Crit',
           '!crl new Αποτυχία --natural 1 --dice 20 --commands /em αποτυγχάνει παταγωδώς! \\\\ /roll 1t[Αποτυχίες]',
           '!crl new Αφηγητής --results crit fumble --speaker crl --commands /desc ${who} έφερε ${result}!',
         ],
@@ -6128,6 +6393,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Φύλλο',
         colNames: 'Ονόματα προτύπων',
+        anyGame: 'Οποιοδήποτε παιχνίδι (ενσωματωμένα)',
         links: 'Περισσότερα για τα πρότυπα ζαριάς:',
         builtIn: 'Roll20: ενσωματωμένα πρότυπα ζαριάς',
         dnd5e2014: 'Roll20: πρότυπα ζαριάς D&D 5e (2014)',
@@ -6137,12 +6403,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Έλεγχοι ζαριάς',
         points: [
           'Αποτέλεσμα ζαριάς: κρίσιμη επιτυχία (η μέγιστη έδρα του ζαριού ή το εύρος cs), κρίσιμη αποτυχία (ένα 1 ή το εύρος cf), επιτυχία (τουλάχιστον ένα ζάρι πιάνει τον στόχο που είναι γραμμένος στη ζαριά, όπως 1d20>15 ή η δεξαμενή ζαριών 5d6>4), αποτυχία (ζαριά με στόχο χωρίς επιτυχίες). Πολλά αποτελέσματα σημαίνουν οποιοδήποτε από αυτά.',
-          'Η επιτυχία και η αποτυχία λειτουργούν μόνο με ζαριές που έχουν δικό τους στόχο. Οι επιθέσεις, οι ζαριές σωτηρίας και οι έλεγχοι από φύλλα D&D είναι απλές ζαριές όπως 1d20+5, επειδή το φύλλο δεν γνωρίζει το AC ή το DC, οπότε δεν είναι ποτέ επιτυχία ή αποτυχία. Για να αντιδράσετε όταν πιάνεται ένα AC ή DC, χρησιμοποιήστε το Σύνολο ζαριάς, όπως >=15.',
+          'Η επιτυχία και η αποτυχία λειτουργούν μόνο με ζαριές που έχουν δικό τους στόχο. Οι επιθέσεις, οι ζαριές σωτηρίας και οι έλεγχοι χαρακτηριστικών από φύλλα D&D είναι απλές ζαριές όπως 1d20+5, επειδή το φύλλο δεν γνωρίζει το AC ή το DC, οπότε δεν είναι ποτέ επιτυχία ή αποτυχία. Για να αντιδράσετε όταν πιάνεται ένα AC ή DC, χρησιμοποιήστε το Σύνολο ζαριάς, όπως >=15.',
           'Σύνολο ζαριάς: ένας αριθμός, μια σύγκριση όπως >=15 ή ένα εύρος όπως 19-20.',
           'Φυσικό ζάρι: η έδρα στην οποία έπεσε ένα ζάρι, π.χ. 20 ή <=2.',
-          'Ελεγχόμενα ζάρια: το auto εξετάζει μόνο d20 όταν ρίχτηκε κάποιο, ώστε τα ζάρια ζημιάς στη μέγιστη έδρα τους να μη μετρούν ως κρίσιμες. Επιλέξτε Οποιοδήποτε ζάρι ή ένα μέγεθος όπως d100 για να το αλλάξετε.',
+          'Ελεγχόμενα ζάρια: το auto εξετάζει μόνο d20 όταν ρίχτηκε κάποιο, ώστε τα ζάρια ζημιάς στη μέγιστη έδρα τους να μη μετρούν ως κρίσιμες επιτυχίες. Επιλέξτε Οποιοδήποτε ζάρι ή ένα μέγεθος όπως d100 για να το αλλάξετε.',
           'Τα ζάρια που απορρίπτονται (πλεονέκτημα και μειονέκτημα) και τα ξαναριγμένα ζάρια αγνοούνται.',
-          'Το φύλλο D&D 5E by Roll20 (2014) ρίχνει το πλεονέκτημα και το μειονέκτημα ως δύο ξεχωριστές ζαριές d20 (r1 και r2), οπότε το CRL ελέγχει και τις δύο: με πλεονέκτημα ένα 1 στο χαμηλότερο ζάρι μετρά ακόμα ως κρίσιμη αποτυχία, και με μειονέκτημα ένα 20 στο υψηλότερο ζάρι μετρά ακόμα ως κρίσιμη επιτυχία.',
+          'Το φύλλο D&D 5E by Roll20 (2014) ρίχνει πάντα δύο d20 (r1 και r2). Το CRL ελέγχει αυτό που κρατά το φύλλο: το r1 σε κανονική ζαριά, το μεγαλύτερο με πλεονέκτημα και το μικρότερο με μειονέκτημα. Όταν το φύλλο είναι ρυθμισμένο να ρίχνει πάντα με πλεονέκτημα, δείχνει και τα δύο και επιλέγει ο παίκτης, οπότε το CRL ελέγχει και τα δύο. Ένας ακροατής με r2=## στο κείμενό του εξακολουθεί να ελέγχει το r2.',
           'Ένας ακροατής ενεργοποιείται όταν τουλάχιστον μία ζαριά πληροί όλους τους ελέγχους ζαριάς.',
         ],
       },
@@ -6207,7 +6473,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Κάθε γραμμή στέλνεται ως ξεχωριστό μήνυμα συνομιλίας, εκτός από ένα μπλοκ {{ … }} που εκτείνεται σε πολλές γραμμές (ένα πρότυπο ζαριάς ή σενάριο ScriptCards), το οποίο μένει ενιαίο.',
           'Οι εντολές στέλνονται ως CRL ή ως ο χαρακτήρας που έριξε, όπως ορίζεται ανά ακροατή ή στις ρυθμίσεις. Τα άλλα mods βλέπουν τις εντολές που στέλνει το CRL ως προερχόμενες από το API.',
-          'Οι εντολές μπορούν να χρησιμοποιούν ενσωματωμένες ζαριές, πρότυπα ζαριάς, @{Character|attribute} και %{Character|ability}. Οι αναφορές σε επιλεγμένο token (@{selected|…}) και τα ερωτήματα (?{…}) δεν λειτουργούν, γιατί δεν υπάρχει κάποιος να ερωτηθεί.',
+          'Οι εντολές μπορούν να χρησιμοποιούν ενσωματωμένες ζαριές, πρότυπα ζαριάς, @{Character|attribute} και %{Character|ability}. Οι αναφορές σε επιλεγμένο πιόνι (@{selected|…}) και τα ερωτήματα (?{…}) δεν λειτουργούν, γιατί δεν υπάρχει κάποιος να ερωτηθεί.',
           'Οι ακροατές ελέγχονται με τη σειρά. Ένας ακροατής με Διακοπή μετά από αυτόν εμποδίζει τους επόμενους ακροατές να ενεργοποιηθούν στο ίδιο μήνυμα.',
           'Ο χρόνος αναμονής εμποδίζει έναν ακροατή να ενεργοποιηθεί ξανά για τόσα δευτερόλεπτα.',
           'Το CRL αγνοεί τα δικά του μηνύματα. Αν ένας ακροατής ενεργοποιηθεί πάνω από 20 φορές σε 10 δευτερόλεπτα, απενεργοποιείται και ενημερώνεται ο GM.',
@@ -6218,7 +6484,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Πατήστε Επιθεώρηση επόμενου μηνύματος και μετά ρίξτε. Το CRL ψιθυρίζει τι είδε: τον τύπο μηνύματος, τον ομιλητή, τον χαρακτήρα, το πρότυπο και τα πεδία του, κάθε ζαριά με τα ζάρια της, το κείμενο που αναζητούν οι ακροατές, το ακατέργαστο περιεχόμενο (το μήνυμα όπως το έστειλε το Roll20, με τις ενσωματωμένες εικόνες συντομευμένες, όπου ψάχνει και το --text) και γιατί κάθε ακροατής ενεργοποιήθηκε ή όχι.',
           'Χρησιμοποιήστε τον για να βρείτε το όνομα προτύπου ενός φύλλου ή για να δείτε τι στέλνει ένα φύλλο Beacon (όπως το D&D 2024).',
-          'Τα φύλλα Beacon δημοσιεύουν κάρτες ζαριάς αντί για πρότυπα ζαριάς. Το CRL τις διαβάζει: το πρότυπο είναι η πρώτη κλάση της κάρτας (dnd-2024 για το D&D 2024), ο χαρακτήρας, ο τίτλος (π.χ. Έλεγχος Επιδεξιότητας) και η υποκατηγορία γίνονται πεδία, και κάθε ζαριά της ανάλυσης είναι μια ζαριά, οπότε λειτουργούν οι έλεγχοι κρίσιμης επιτυχίας, κρίσιμης αποτυχίας, συνόλου και φυσικού ζαριού.',
+          'Τα φύλλα Beacon δημοσιεύουν κάρτες ζαριάς αντί για πρότυπα ζαριάς. Το CRL τις διαβάζει: το πρότυπο είναι η πρώτη κλάση της κάρτας (dnd-2024 για το D&D 2024), ο χαρακτήρας, ο τίτλος (π.χ. Έλεγχος Επιδεξιότητας) και το subcategory γίνονται πεδία, και κάθε ζαριά της ανάλυσης είναι μια ζαριά, οπότε λειτουργούν οι έλεγχοι κρίσιμης επιτυχίας, κρίσιμης αποτυχίας, συνόλου και φυσικού ζαριού.',
         ],
       },
       settings: {
@@ -6240,6 +6506,8 @@ const CustomizableRollListenerMod = (() => {
           'Κείμενο με μόνο απλούς χαρακτήρες γίνεται απλό κείμενο και πλέον αγνοεί πεζά-κεφαλαία. Κείμενο με σύμβολα κανονικών εκφράσεων παραμένει κανονική έκφραση.',
           'Οι ακροατές με αποτέλεσμα ζαριάς αλλά χωρίς ## αποτύγχαναν με «not parseable»· τώρα ελέγχουν κάθε ζαριά του μηνύματος.',
           'Αποτυχία σημαίνει πλέον ζαριά με στόχο χωρίς επιτυχίες· μια ζαριά ακριβώς στον στόχο είναι επιτυχία.',
+          'Η έκδοση 1 έλεγχε κάθε μήνυμα, μαζί με εντολές API όπως η !splay fireballsound, οπότε οι ακροατές που μετατρέπονται ελέγχουν κάθε τύπο μηνύματος. Οι ακροατές που αναβαθμίστηκαν από τις εκδόσεις 2.0.0 έως 2.1.0 παραλείπουν τις εντολές API· την πρώτη φορά που κάποιος θα ταίριαζε με εντολή API, το CRL ψιθυρίζει στον GM ένα κουμπί που το διορθώνει.',
+          'Για να διορθώσετε όλους τους αναβαθμισμένους ακροατές μαζί, πληκτρολογήστε !crl allowapi. Αναφέρει τους ακροατές που παραλείπουν εντολές API και ρωτά πριν τους αλλάξει.',
           'Οι εντολές της έκδοσης 1 εξακολουθούν να λειτουργούν:',
         ],
         colV1: 'Έκδοση 1',
@@ -6252,7 +6520,7 @@ const CustomizableRollListenerMod = (() => {
           'Οι ζαριές ενός φύλλου δεν αναγνωρίζονται: επιθεωρήστε μία· το όνομα προτύπου και τα πεδία που εμφανίζει είναι αυτά στα οποία φιλτράρετε.',
           'Τα φύλλα Beacon (όπως το D&D 2024) χρειάζονται το Experimental Mod sandbox για να βλέπουν τα mods τις ζαριές τους.',
           'Οι εντολές που χρησιμοποιούν @{…} ή %{…} τα χάνουν όταν πληκτρολογούνται στο !crl· επεξεργαστείτε την ικανότητα στο Journal.',
-          'Ζάρια ζημιάς μετρούν ως κρίσιμες: ορίστε τα Ελεγχόμενα ζάρια σε d20.',
+          'Ζάρια ζημιάς μετρούν ως κρίσιμες επιτυχίες: ορίστε τα Ελεγχόμενα ζάρια σε d20.',
           'Τα σφάλματα γράφονται στην κονσόλα API με το πρόθεμα «Customizable Roll Listener».',
         ],
       },
@@ -6262,6 +6530,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -6271,11 +6540,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Σελίδα wiki της έκδοσης 1',
       },
     },
+    welcome: {
+      body: 'Το **Customizable Roll Listener {version}** εγκαταστάθηκε. Εκτελεί εντολές συνομιλίας όταν εμφανίζεται στη συνομιλία μια ζαριά ή ένα μήνυμα που ταιριάζει. Φτιάξτε τον πρώτο σας ακροατή με το «{button}» ή ανοίξτε το φυλλάδιο Βοήθειας.',
+    },
+    ready: {
+      body: 'Το **Customizable Roll Listener {version}** είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+    },
   };
 
   const TRANSLATION$c = {
     titles: {
-      ready: 'Customizable Roll Listener מוכן.',
       settings: 'הגדרות CRL',
       languages: 'בחירת שפה',
       help: 'פקודות CRL',
@@ -6311,8 +6586,12 @@ const CustomizableRollListenerMod = (() => {
       enable: 'הפעלה',
       disable: 'כיבוי',
       menu: 'מאזינים',
-      turnOn: 'האזנה פעילה',
-      turnOff: 'האזנה כבויה',
+      turnOn: 'הפעלת האזנה',
+      turnOff: 'כיבוי האזנה',
+      hideReady: 'הסתרה בטעינה',
+      allowApi: 'בדיקת פקודות API',
+      allowApiAll: 'תיקון כל המאזינים',
+      confirmAllowApi: 'כן, לשנות',
     },
     prompts: {
       newName: 'שם המאזין החדש',
@@ -6329,8 +6608,8 @@ const CustomizableRollListenerMod = (() => {
       players: 'שמות שחקנים מופרדים בפסיקים - ריק לכולם',
       fields: 'שדות תבנית כגון subcategory=Attack && title~sword - ריק לכל ערך',
       results: 'תוצאת ההטלה',
-      total: 'סכום ההטלה, כגון 15 או 19-20 - ראו את דף העזרה - ריק לכל סכום',
-      natural: 'תוצאה טבעית של הקובייה, כגון 20 או 1-2 - ריק לכל תוצאה',
+      total: 'סכום ההטלה כגון 15 או 19-20 - ראו את דף העזרה - ריק לכל סכום',
+      natural: 'תוצאה טבעית של הקובייה כגון 20 או 1-2 - ריק לכל תוצאה',
       dice: 'באילו קוביות הבדיקות מתחשבות',
       cooldown: 'שניות המתנה לפני הפעלה חוזרת - 0 ללא המתנה',
       speaker: 'שליחת הפקודות בשם',
@@ -6397,6 +6676,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'שפה',
         desc: 'השפה של התפריטים, ההודעות ודפי המידע.',
       },
+      showReadyMessage: {
+        label: 'הצגת הודעת "מוכן" בטעינה',
+        desc: 'לחישת כרטיס קצר למנחה, עם הלחצנים תפריט, עזרה והגדרות, בכל הפעלה של ארגז החול של ה-API.',
+      },
     },
     inspect: {
       type: 'סוג',
@@ -6411,12 +6694,13 @@ const CustomizableRollListenerMod = (() => {
       dice: 'קוביות',
       table: 'טבלה',
       target: 'יש יעד הצלחה',
+      notKept: 'הגיליון לא שמר אותה, ולכן היא לא נבדקת',
       crit: 'קריטי',
       fumble: 'כישלון חרוץ',
       text: 'טקסט (כפי שהמאזינים קוראים אותו)',
       raw: 'תוכן גולמי',
       listeners: 'מאזינים',
-      matched: 'היה מופעל {result}',
+      matched: 'היה מופעל: {result}',
       reasons: {
         disabled: 'כבוי',
         type: 'סוג ההודעה לא תואם',
@@ -6437,6 +6721,12 @@ const CustomizableRollListenerMod = (() => {
       removed: 'הוסרו {count} מאזינים שהיכולת שלהם נמחקה.',
       listeningOff: 'ההאזנה כבויה. הקלידו !crl on כדי להפעיל אותה.',
       readyHint: '{count} מאזינים. הקלידו !crl לתפריט או !crl help לרשימת כל הפקודות.',
+      apiSkipped:
+        'המאזין "{name}" היה תואם לפקודת API זו, אך הוא מדלג על פקודות API. מאזינים מגרסה 1 בדקו אותן; שדרוגים לפני 2.2.0 ביטלו זאת.',
+      confirmAllowApi:
+        'מאזינים שמדלגים על פקודות API ({count}): {names}. לאפשר לכולם לבדוק פקודות API, כמו שעשו מאזינים מגרסה 1? גם מאזינים שנוצרו בגרסה 2 מדלגים על פקודות API, לכן המשיכו רק אם כל אחד מהם צריך להגיב לפקודות כמו !splay.',
+      allowApiDone: 'מאזינים שבודקים עכשיו פקודות API: {count}.',
+      allowApiNone: 'כל המאזינים כבר בודקים פקודות API.',
       loopStopped:
         'המאזין "{name}" הופעל יותר מדי פעמים בזמן קצר, כנראה כי הפקודות שלו מפעילות אותו שוב, ולכן הוא כובה.',
       noCommands: 'למאזין "{name}" אין פקודות להרצה.',
@@ -6448,7 +6738,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'דפי המידע "{help}" ו-"{deck}" נבנו מחדש.',
     },
     errors: {
-      gmOnly: 'רק GM יכול להשתמש בפקודות של Customizable Roll Listener.',
+      gmOnly: 'רק המנחה יכול להשתמש בפקודות של Customizable Roll Listener.',
       unexpected: 'משהו השתבש: {message}',
       unknownCommand: 'פקודה לא מוכרת "{command}".',
       badOption: 'אפשרות לא מוכרת --{option}.',
@@ -6472,7 +6762,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'הערך "{value}" אינו תקין עבור {key}.',
     },
     hints: {
-      gmOnly: 'בקשו מה-GM שלכם להגדיר עבורכם מאזינים.',
+      gmOnly: 'בקשו מהמנחה שלכם להגדיר עבורכם מאזינים.',
       unknownCommand: 'הקלידו !crl help כדי לראות את כל הפקודות.',
       badOption:
         'האפשרויות הן --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ו--commands.',
@@ -6489,7 +6779,7 @@ const CustomizableRollListenerMod = (() => {
       badCooldown: 'השתמשו במספר שלם של שניות בין 0 ל-3600.',
       badSpeaker: 'השתמשו ב-default, crl או roller.',
       badSetting: 'ההגדרות הן: {keys}.',
-      noStore: 'בדקו אם יש שגיאות במסוף ה-API, ואז הפעילו מחדש את ה-sandbox.',
+      noStore: 'בדקו אם יש שגיאות במסוף ה-API, ואז הפעילו מחדש את ארגז החול.',
     },
     help: {
       menu: 'הצגת רשימת המאזינים.',
@@ -6501,6 +6791,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'הזזת מאזין קדימה או אחורה בסדר שבו המאזינים נבדקים.',
       test: 'הרצת הפקודות של מאזין עכשיו, כאילו הוטל 20 טבעי.',
       delete: 'מחיקת מאזין והפקודות שלו (עם בקשת אישור).',
+      allowApi:
+        'מתן אפשרות לכל מאזין שמדלג על פקודות API לבדוק אותן, כמו מאזינים מגרסה 1 (עם בקשת אישור).',
       inspect: "לחישת פירוט של הודעת הצ'אט הבאה ואילו מאזינים היא הייתה מפעילה.",
       inspectOff: 'הפסקת ההמתנה להודעה לבדיקה.',
       onOff: 'הפעלה או כיבוי של כל ההאזנה.',
@@ -6527,7 +6819,7 @@ const CustomizableRollListenerMod = (() => {
       listeningDesc: 'הפעלה או כיבוי של כל המאזינים בבת אחת.',
       tools: 'כלים',
       toolsDesc: "בדיקת הודעת צ'אט, שינוי הגדרות, בנייה מחדש של דפי המידע או קריאת העזרה.",
-      footer: 'כל הפקודות מיועדות ל-GM בלבד. פרטים בדף המידע "{help}".',
+      footer: 'כל הפקודות מיועדות למנחה בלבד. פרטים בדף המידע "{help}".',
     },
     handout: {
       versionLabel: 'גרסה',
@@ -6559,7 +6851,7 @@ const CustomizableRollListenerMod = (() => {
         code: [
           '!crl new צליל קריטי --results crit --commands !roll20AM --audio,play|Crit',
           '!crl new כישלון חרוץ --natural 1 --dice 20 --commands /em נכשל כישלון חרוץ! \\\\ /roll 1t[Fumbles]',
-          '!crl new מספר --results crit fumble --speaker crl --commands /desc ${who} הטיל ${result}!',
+          '!crl new קריין --results crit fumble --speaker crl --commands /desc ${who} הטיל ${result}!',
         ],
       },
       matching: {
@@ -6586,6 +6878,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'גיליון',
         colNames: 'שמות תבניות',
+        anyGame: 'כל משחק (מובנות)',
         links: 'עוד על תבניות הטלה:',
         builtIn: 'Roll20: תבניות הטלה מובנות',
         dnd5e2014: 'Roll20: תבניות הטלה של D&D 5e (2014)',
@@ -6600,14 +6893,14 @@ const CustomizableRollListenerMod = (() => {
           'קובייה טבעית: הפאה שעליה נחתה הקובייה, כגון 20 או <=2.',
           'קוביות נבדקות: אוטומטי בודק רק קוביות d20 כשהוטלה אחת, כך שקוביות נזק שיצאה בהן הפאה הגבוהה ביותר לא נחשבות קריטי. כדי לשנות זאת, בחרו כל קובייה או גודל כגון d100.',
           'קוביות שהושמטו (יתרון וחיסרון) וקוביות שהוטלו מחדש אינן נלקחות בחשבון.',
-          'הגיליון D&D 5E by Roll20 (2014) מטיל יתרון וחיסרון כשתי הטלות d20 נפרדות (r1 ו-r2), ולכן CRL בודק את שתיהן: ביתרון, 1 בקובייה הנמוכה עדיין נחשב כישלון חרוץ, ובחיסרון, 20 בקובייה הגבוהה עדיין נחשב קריטי.',
+          'הגיליון D&D 5E by Roll20 (2014) תמיד מטיל שתי קוביות d20 ‏(r1 ו-r2). CRL בודק את זו שהגיליון שומר: r1 בהטלה רגילה, הגבוהה ביתרון והנמוכה בחיסרון. כשהגיליון מוגדר להטיל תמיד ביתרון, הוא מציג את שתיהן והשחקן בוחר, ולכן CRL בודק את שתיהן. מאזין שבטקסט שלו יש r2=## עדיין בודק את r2.',
           'מאזין מופעל כשלפחות הטלה אחת עומדת בכל בדיקות ההטלה.',
         ],
       },
       commands: {
         heading: "פקודות צ'אט",
-        intro: 'כל הפקודות מיועדות ל-GM בלבד. אפשר לציין מאזין לפי השם או המזהה שלו.',
-        mods: 'מודים אחרים, כמו ScriptCards, יכולים גם הם לשלוח את הפקודות האלה. התשובות שלהם נשלחות בלחישה ל-GM.',
+        intro: 'כל הפקודות מיועדות למנחה בלבד. אפשר לציין מאזין לפי השם או המזהה שלו.',
+        mods: 'מודים אחרים, כמו ScriptCards, יכולים גם הם לשלוח את הפקודות האלה. התשובות שלהם נשלחות בלחישה למנחה.',
         colCommand: 'פקודה',
         colDesc: 'מה היא עושה',
       },
@@ -6664,7 +6957,7 @@ const CustomizableRollListenerMod = (() => {
           'פקודות יכולות להשתמש בהטלות מוטבעות, בתבניות הטלה, ב-@{Character|attribute} וב-%{Character|ability}. הפניות לאסימון הנבחר (@{selected|…}) ושאילתות (?{…}) לא עובדות, כי אין את מי לשאול.',
           'המאזינים נבדקים לפי הסדר. מאזין שמוגדרת בו עצירה אחרי מאזין זה מונע ממאזינים מאוחרים יותר להיות מופעלים מאותה הודעה.',
           'זמן המתנה מונע ממאזין להיות מופעל שוב במשך מספר השניות הזה.',
-          'CRL מתעלם מההודעות של עצמו. אם מאזין בכל זאת מופעל יותר מ-20 פעמים ב-10 שניות, הוא מכובה וה-GM מקבל הודעה.',
+          'CRL מתעלם מההודעות של עצמו. אם מאזין בכל זאת מופעל יותר מ-20 פעמים ב-10 שניות, הוא מכובה והמנחה מקבל הודעה.',
         ],
       },
       inspector: {
@@ -6694,6 +6987,8 @@ const CustomizableRollListenerMod = (() => {
           'טקסט שמכיל רק תווים רגילים הופך לטקסט רגיל, ומעכשיו אין בו הבחנה בין אותיות גדולות לקטנות. טקסט שמשתמש בסימנים של ביטוי רגולרי נשאר ביטוי רגולרי.',
           'מאזינים עם תוצאת הטלה אבל בלי ## נכשלו בעבר עם "not parseable"; עכשיו הם בודקים כל הטלה בהודעה.',
           'כישלון פירושו עכשיו הטלה עם יעד ללא הצלחות; הטלה שמגיעה בדיוק ליעד היא הצלחה.',
+          'גרסה 1 בדקה כל הודעה, כולל פקודות API כמו !splay fireballsound, ולכן מאזינים שהומרו בודקים כל סוג הודעה. מאזינים ששודרגו בגרסאות 2.0.0 עד 2.1.0 מדלגים על פקודות API; בפעם הראשונה שמאזין כזה היה תואם לפקודת API, CRL לוחש למנחה לחצן שמתקן זאת.',
+          'כדי לתקן את כל המאזינים המשודרגים בבת אחת, הקלידו !crl allowapi. הפקודה מציגה את המאזינים שמדלגים על פקודות API ושואלת לפני שהיא משנה אותם.',
           'הפקודות של גרסה 1 עדיין עובדות:',
         ],
         colV1: 'גרסה 1',
@@ -6704,7 +6999,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'שום דבר לא קורה: ודאו שההאזנה פעילה ושהמאזין פעיל, ואז השתמשו בבודק כדי לראות איזה מסנן נכשל.',
           'ההטלות של גיליון לא מזוהות: בדקו אחת מהן; שם התבנית והשדות שמוצגים הם מה שצריך לסנן לפיו.',
-          'גיליונות Beacon (כגון D&D 2024) דורשים את ה-sandbox של Experimental Mod כדי שמודים יראו את ההטלות שלהם.',
+          'גיליונות Beacon (כגון D&D 2024) דורשים את ארגז החול Experimental Mod כדי שמודים יראו את ההטלות שלהם.',
           'פקודות שמשתמשות ב-@{…} או ב-%{…} מאבדות אותם כשמקלידים אותן ב-!crl; ערכו את היכולת ביומן במקום זאת.',
           'קוביות נזק נספרות כקריטי: הגדירו את קוביות נבדקות ל-d20.',
           'שגיאות נכתבות למסוף ה-API עם הקידומת "Customizable Roll Listener".',
@@ -6716,6 +7011,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'קוד',
         colName: 'שפה',
         colNative: 'שם מקורי',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -6725,11 +7021,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'דף הוויקי של גרסה 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** הותקן. הוא מריץ פקודות צ\'אט כשמופיעים בצ\'אט הטלה או הודעה מתאימים. צרו את המאזין הראשון שלכם עם "{button}", או פתחו את דף העזרה.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+    },
   };
 
   const TRANSLATION$b = {
     titles: {
-      ready: 'A Customizable Roll Listener készen áll.',
       settings: 'CRL-beállítások',
       languages: 'Nyelv kiválasztása',
       help: 'CRL-parancsok',
@@ -6767,6 +7069,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Figyelők',
       turnOn: 'Figyelés be',
       turnOff: 'Figyelés ki',
+      hideReady: 'Elrejtés betöltéskor',
+      allowApi: 'API-parancsok ellenőrzése',
+      allowApiAll: 'Összes figyelő javítása',
+      confirmAllowApi: 'Igen, módosítás',
     },
     prompts: {
       newName: 'Az új figyelő neve',
@@ -6775,16 +7081,16 @@ const CustomizableRollListenerMod = (() => {
       commands: 'Parancsok – a sorokat két fordított perjellel válassza el',
       templates:
         'Dobássablonok szóközzel elválasztva – none: sablon nélkül – üres: bármelyik – a vizsgáló megmutatja egy dobás sablonját',
-      types: 'Üzenettípusok szóközzel elválasztva – üres: bármelyik, kivéve api',
+      types: 'Üzenettípusok szóközzel elválasztva – üres: bármelyik az api kivételével',
       text: 'Keresett szöveg – lásd a Súgó segédanyagot – üres: bármi',
-      exclude: 'Szöveg, amely leállítja a figyelőt – a részeket &&-vel válassza el – üres: nincs',
+      exclude: 'A figyelőt leállító szöveg – a részeket &&-vel válassza el – üres: nincs',
       regex: 'Hogyan értelmezze a szöveget',
       who: 'Beszélők vagy karakterek nevei vesszővel elválasztva – üres: bárki',
       players: 'Játékosnevek vesszővel elválasztva – üres: bárki',
-      fields: 'Sablonmezők, pl. subcategory=Attack && title~sword – üres: bármelyik',
+      fields: 'Sablonmezők (pl. subcategory=Attack && title~sword) – üres: bármelyik',
       results: 'Dobás eredménye',
-      total: 'Dobás összege, pl. 15 vagy 19-20 – lásd a Súgó segédanyagot – üres: bármennyi',
-      natural: 'Natúr kockaérték, pl. 20 vagy 1-2 – üres: bármennyi',
+      total: 'Dobás összege (pl. 15 vagy 19-20) – lásd a Súgó segédanyagot – üres: bármennyi',
+      natural: 'Natúr kockaérték (pl. 20 vagy 1-2) – üres: bármennyi',
       dice: 'Mely kockákat nézzék az ellenőrzések',
       cooldown: 'Várakozás másodpercben az újbóli aktiválás előtt – 0: nincs',
       speaker: 'Parancsok küldője',
@@ -6830,7 +7136,7 @@ const CustomizableRollListenerMod = (() => {
       natural: 'Natúr kocka',
       dice: 'Ellenőrzött kockák',
       cooldown: 'Várakozási idő',
-      stop: 'Megállás ennél',
+      stop: 'Megállás ez után',
       speaker: 'Küldő',
       commands: 'Parancsok',
     },
@@ -6851,6 +7157,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Nyelv',
         desc: 'A menük, üzenetek és segédanyagok nyelve.',
       },
+      showReadyMessage: {
+        label: 'Kész üzenet megjelenítése betöltéskor',
+        desc: 'Az API-sandbox minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      },
     },
     inspect: {
       type: 'Típus',
@@ -6865,12 +7175,13 @@ const CustomizableRollListenerMod = (() => {
       dice: 'kockák',
       table: 'táblázat',
       target: 'van sikercélja',
+      notKept: 'a lap nem tartotta meg, ezért nincs ellenőrizve',
       crit: 'kritikus',
       fumble: 'kritikus hiba',
       text: 'Szöveg (ahogy a figyelők látják)',
       raw: 'Nyers tartalom',
       listeners: 'Figyelők',
-      matched: 'aktiválódna {result}',
+      matched: 'aktiválódna: {result}',
       reasons: {
         disabled: 'kikapcsolva',
         type: 'az üzenettípus nem egyezik',
@@ -6893,6 +7204,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'A figyelés ki van kapcsolva. Bekapcsoláshoz írja be: !crl on',
       readyHint:
         '{count} figyelő. Írja be a !crl parancsot a menühöz, vagy a !crl help parancsot az összes parancshoz.',
+      apiSkipped:
+        'A(z) „{name}” figyelő illeszkedne erre az API-parancsra, de kihagyja az API-parancsokat. Az 1-es verzió figyelői ellenőrizték őket; a 2.2.0 előtti frissítések ezt elhagyták.',
+      confirmAllowApi:
+        '{count} figyelő kihagyja az API-parancsokat: {names}. Mindegyik ellenőrizze az API-parancsokat, ahogy az 1-es verzió figyelői tették? A 2-es verzióban létrehozott figyelők is kihagyják az API-parancsokat, ezért csak akkor folytassa, ha mindegyiknek reagálnia kell az olyan parancsokra, mint a !splay.',
+      allowApiDone: '{count} figyelő ellenőrzi most az API-parancsokat.',
+      allowApiNone: 'Már minden figyelő ellenőrzi az API-parancsokat.',
       loopStopped:
         'A(z) „{name}” figyelő rövid idő alatt túl sokszor aktiválódott, valószínűleg mert a parancsai újra aktiválják, ezért kikapcsoltuk.',
       noCommands: 'A(z) „{name}” figyelőnek nincsenek futtatható parancsai.',
@@ -6904,7 +7221,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'A(z) „{help}” és „{deck}” segédanyag újraépítve.',
     },
     errors: {
-      gmOnly: 'A Customizable Roll Listener parancsait csak GM használhatja.',
+      gmOnly: 'A Customizable Roll Listener parancsait csak a KM használhatja.',
       unexpected: 'Hiba történt: {message}',
       unknownCommand: 'Ismeretlen parancs: „{command}”.',
       badOption: 'Ismeretlen opció: --{option}.',
@@ -6928,7 +7245,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'A(z) „{value}” érték érvénytelen ehhez: {key}.',
     },
     hints: {
-      gmOnly: 'Kérje meg a GM-et, hogy állítson be figyelőket.',
+      gmOnly: 'Kérje meg a KM-et, hogy állítson be figyelőket.',
       unknownCommand: 'Az összes parancsot a !crl help paranccsal láthatja.',
       badOption:
         'A lehetőségek: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands.',
@@ -6942,7 +7259,7 @@ const CustomizableRollListenerMod = (() => {
       badResult: 'Használja: crit, fumble, success vagy fail.',
       badComparison:
         'Adjon meg számot, összehasonlítást (pl. >=15 vagy <3) vagy tartományt (pl. 19-20).',
-      badDice: 'Használja: auto, any, vagy egy kockaméret, pl. 20 vagy d20.',
+      badDice: 'Használja: auto, any vagy egy kockaméret, pl. 20 vagy d20.',
       badCooldown: 'Adjon meg egész számú másodpercet 0 és 3600 között.',
       badSpeaker: 'Használja: default, crl vagy roller.',
       badSetting: 'A beállítások a következők: {keys}.',
@@ -6959,6 +7276,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Figyelő előbbre vagy hátrébb helyezése az ellenőrzési sorrendben.',
       test: 'Egy figyelő parancsainak futtatása most, mintha natúr 20-at dobtak volna.',
       delete: 'Figyelő és parancsainak törlése (előbb rákérdez).',
+      allowApi:
+        'Minden API-parancsokat kihagyó figyelő ellenőrizze őket, ahogy az 1-es verzió figyelői (előbb rákérdez).',
       inspect:
         'A következő chatüzenet részletezése suttogásban, és hogy mely figyelőket aktiválná.',
       inspectOff: 'A vizsgálandó üzenetre várakozás leállítása.',
@@ -6988,7 +7307,7 @@ const CustomizableRollListenerMod = (() => {
       tools: 'Eszközök',
       toolsDesc:
         'Chatüzenet vizsgálata, beállítások módosítása, segédanyagok újraépítése vagy a súgó olvasása.',
-      footer: 'Minden parancs csak GM-nek érhető el. Részletek a(z) „{help}” segédanyagban.',
+      footer: 'Minden parancs csak a KM számára érhető el. Részletek a(z) „{help}” segédanyagban.',
     },
     handout: {
       versionLabel: 'Verzió',
@@ -7047,6 +7366,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Lap',
         colNames: 'Sablonnevek',
+        anyGame: 'Bármely játék (beépített)',
         links: 'Bővebben a dobássablonokról:',
         builtIn: 'Roll20: beépített dobássablonok',
         dnd5e2014: 'Roll20: D&D 5e (2014) dobássablonok',
@@ -7056,20 +7376,20 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Dobásellenőrzések',
         points: [
           'Dobás eredménye: kritikus (a kocka legnagyobb értéke vagy a cs tartomány), kritikus hiba (1-es vagy a cf tartomány), siker (legalább egy kocka eléri a dobásba írt célt, pl. 1d20>15 vagy az 5d6>4 kockakészlet), kudarc (céllal rendelkező dobás siker nélkül). Több eredmény esetén bármelyik megfelel.',
-          'A siker és a kudarc csak olyan dobásoknál működik, amelyek saját célt tartalmaznak. A D&D-lapok támadásai, mentődobásai és próbái egyszerű dobások, pl. 1d20+5, mert a lap nem ismeri az AC-t vagy a DC-t, így sosem számítanak sikernek vagy kudarcnak. Ha arra szeretne reagálni, hogy a dobás eléri az AC-t vagy a DC-t, használja a Dobás összege beállítást, pl. >=15.',
+          'A siker és a kudarc csak olyan dobásoknál működik, amelyek saját célt tartalmaznak. A D&D-lapok támadásai, mentődobásai és képességpróbái egyszerű dobások, pl. 1d20+5, mert a lap nem ismeri az AC-t vagy a DC-t, így sosem számítanak sikernek vagy kudarcnak. Ha arra szeretne reagálni, hogy a dobás eléri az AC-t vagy a DC-t, használja a Dobás összege beállítást, pl. >=15.',
           'Dobás összege: szám, összehasonlítás (pl. >=15) vagy tartomány (pl. 19-20).',
           'Natúr kocka: az érték, amelyre a kocka esett, pl. 20 vagy <=2.',
           'Ellenőrzött kockák: az Automatikus csak a d20-akat nézi, ha dobtak ilyet, így a maximumot dobó sebzéskockák nem számítanak kritikusnak. Ezen a Bármely kocka vagy egy méret (pl. d100) választásával változtathat.',
           'Az eldobott kockák (előny és hátrány) és az újradobott kockák nem számítanak.',
-          'A D&D 5E by Roll20 (2014) lap az előnyt és a hátrányt két külön d20-dobásként (r1 és r2) dobja, ezért a CRL mindkettőt ellenőrzi: előnnyel az alacsonyabb kockán dobott 1-es is kritikus hibának számít, hátránnyal pedig a magasabb kockán dobott 20-as is kritikusnak.',
+          'A D&D 5E by Roll20 (2014) lap mindig két d20-szal dob (r1 és r2). A CRL azt ellenőrzi, amelyiket a lap megtartja: normál dobásnál az r1-et, előnnyel a nagyobbat, hátránnyal a kisebbet. Ha a lap úgy van beállítva, hogy mindig előnnyel dobjon, mindkettőt mutatja, és a játékos választ, ezért a CRL mindkettőt ellenőrzi. Az a figyelő, amelynek szövegében r2=## szerepel, továbbra is az r2-t ellenőrzi.',
           'Egy figyelő akkor aktiválódik, ha legalább egy dobás minden dobásellenőrzésnek megfelel.',
         ],
       },
       commands: {
         heading: 'Chatparancsok',
         intro:
-          'Minden parancs csak GM-nek érhető el. A figyelőre a nevével vagy az azonosítójával hivatkozhat.',
-        mods: 'Más modok, például a ScriptCards is küldhetik ezeket a parancsokat. Válaszaikat a GM-nek suttogják.',
+          'Minden parancs csak a KM számára érhető el. A figyelőre a nevével vagy az azonosítójával hivatkozhat.',
+        mods: 'Más modok, például a ScriptCards is küldhetik ezeket a parancsokat. Válaszaikat a KM kapja meg suttogásban.',
         colCommand: 'Parancs',
         colDesc: 'Mit csinál',
       },
@@ -7094,7 +7414,7 @@ const CustomizableRollListenerMod = (() => {
           'crit, fumble, success és/vagy fail. A success és a fail csak akkor működik, ha a dobásban van cél, pl. 1d20>15.',
         total: 'Dobás összege: 15, >=15, <5 vagy 19-20.',
         natural: 'Natúr kockaérték: 20, <=2 vagy 19-20.',
-        dice: 'auto, any, vagy egy kockaméret, pl. 20.',
+        dice: 'auto, any vagy egy kockaméret, pl. 20.',
         cooldown: 'Ennyi másodperc után aktiválódhat újra a figyelő.',
         stop: 'on: ha ez a figyelő aktiválódik, a későbbieket már nem ellenőrzi.',
         speaker: 'default, crl vagy roller.',
@@ -7126,9 +7446,9 @@ const CustomizableRollListenerMod = (() => {
           'Minden sor külön chatüzenetként megy el, kivéve a több sorra kiterjedő {{ … }} blokkot (dobássablon vagy ScriptCards-szkript), amely egyben marad.',
           'A parancsok a CRL vagy a dobó karakter nevében mennek el, a figyelő vagy a beállítások szerint. Más modok a CRL által küldött parancsokat az API-tól érkezőnek látják.',
           'A parancsokban használhatók beágyazott dobások, dobássablonok, @{Character|attribute} és %{Character|ability}. A kijelölt tokenre mutató hivatkozások (@{selected|…}) és a lekérdezések (?{…}) nem működnek, mert nincs kitől kérdezni.',
-          'A figyelők ellenőrzése sorrendben történik. A Megállás ennél beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
+          'A figyelők ellenőrzése sorrendben történik. A Megállás ez után beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
           'A várakozási idő alatt a figyelő ennyi másodpercig nem aktiválódhat újra.',
-          'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a GM-et.',
+          'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a KM-et.',
         ],
       },
       inspector: {
@@ -7136,7 +7456,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Kattintson a Következő üzenet vizsgálata gombra, majd dobjon. A CRL visszasúgja, mit látott: az üzenet típusát, a beszélőt, a karaktert, a sablont és a mezőit, minden dobást a kockáival, a szöveget, amelyben a figyelők keresnek, a nyers tartalmat (az üzenetet úgy, ahogy a Roll20 elküldte, rövidített beágyazott képekkel; a --text ebben is keres), és hogy az egyes figyelők miért aktiválódtak vagy miért nem.',
           'Ezzel megtalálhatja egy lap sablonnevét, vagy megnézheti, mit küld egy Beacon lap (például a D&D 2024).',
-          'A Beacon lapok dobássablonok helyett dobáskártyákat küldenek. A CRL ezeket is beolvassa: a sablon a kártya első osztálya (D&D 2024 esetén dnd-2024), a karakter, a cím (pl. Dexterity Check) és az alkategória mezők lesznek, a lebontás minden dobása pedig dobásnak számít, így a kritikus, kritikus hiba, összeg és natúr ellenőrzések működnek.',
+          'A Beacon lapok dobássablonok helyett dobáskártyákat küldenek. A CRL ezeket is beolvassa: a sablon a kártya első osztálya (D&D 2024 esetén dnd-2024), a karakter, a cím (pl. Dexterity Check) és a subcategory mezők lesznek, a lebontás minden dobása pedig dobásnak számít, így a kritikus, kritikus hiba, összeg és natúr ellenőrzések működnek.',
         ],
       },
       settings: {
@@ -7158,6 +7478,8 @@ const CustomizableRollListenerMod = (() => {
           'A csak egyszerű karaktereket tartalmazó szöveg egyszerű szöveg lesz, és már nem számít benne a kis- és nagybetű. A reguláris kifejezések jeleit használó szöveg reguláris kifejezés marad.',
           'A dobáseredményt figyelő, de ## nélküli figyelők korábban „not parseable” hibával elbuktak; most az üzenet minden dobását ellenőrzik.',
           'A kudarc mostantól siker nélküli céldobást jelent; a pontosan a célt elérő dobás siker.',
+          'Az 1-es verzió minden üzenetet ellenőrzött, az olyan API-parancsokat is, mint a !splay fireballsound, ezért az átalakított figyelők minden üzenettípust ellenőriznek. A 2.0.0–2.1.0 verziók által frissített figyelők kihagyják az API-parancsokat; amikor egy ilyen először illeszkedett volna egy API-parancsra, a CRL egy javító gombot suttog a KM-nek.',
+          'Az összes frissített figyelő egyszerre javításához írja be: !crl allowapi. Felsorolja az API-parancsokat kihagyó figyelőket, és rákérdez, mielőtt módosítja őket.',
           'Az 1-es verzió parancsai továbbra is működnek:',
         ],
         colV1: '1-es verzió',
@@ -7179,7 +7501,8 @@ const CustomizableRollListenerMod = (() => {
         body: 'Nyelvet a !crl config language paranccsal vagy a Language One-Click opcióval választhat. Támogatott nyelvek:',
         colCode: 'Kód',
         colName: 'Nyelv',
-        colNative: 'Eredeti név',
+        colNative: 'Saját nyelvén',
+        switch: 'Kattintson egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Köszönetnyilvánítás',
@@ -7189,11 +7512,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Az 1-es verzió wikioldala',
       },
     },
+    welcome: {
+      body: 'A **Customizable Roll Listener {version}** telepítve van. Chatparancsokat futtat, amikor egy illeszkedő dobás vagy üzenet jelenik meg a chatben. Az első figyelőt a(z) {button} gombbal hozhatja létre, vagy nyissa meg a Súgó segédanyagot.',
+    },
+    ready: {
+      body: 'A **Customizable Roll Listener {version}** készen áll.',
+      hint: 'Ha az API-sandbox minden indulásakor szeretne egy rövid kész-kártyát látni, kapcsolja be a Beállításokban ezt: „{setting}”.',
+    },
   };
 
   const TRANSLATION$a = {
     titles: {
-      ready: 'Customizable Roll Listener è pronto.',
       settings: 'Impostazioni CRL',
       languages: 'Scegli una lingua',
       help: 'Comandi CRL',
@@ -7231,6 +7560,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Listener',
       turnOn: 'Ascolto attivo',
       turnOff: 'Ascolto disattivato',
+      hideReady: 'Nascondi al caricamento',
+      allowApi: 'Controlla i comandi API',
+      allowApiAll: 'Correggi tutti i listener',
+      confirmAllowApi: 'Sì, modificali',
     },
     prompts: {
       newName: 'Nome del nuovo listener',
@@ -7245,11 +7578,10 @@ const CustomizableRollListenerMod = (() => {
       regex: 'Come leggere il testo',
       who: 'Nomi di mittenti o personaggi separati da virgole - vuoto per chiunque',
       players: 'Nomi dei giocatori separati da virgole - vuoto per chiunque',
-      fields:
-        'Campi del template, ad esempio subcategory=Attack && title~sword - vuoto per qualsiasi',
+      fields: 'Campi del template come subcategory=Attack && title~sword - vuoto per qualsiasi',
       results: 'Risultato del tiro',
-      total: 'Totale del tiro, ad esempio 15 o 19-20 - vedi la dispensa Help - vuoto per qualsiasi',
-      natural: 'Risultato naturale del dado, ad esempio 20 o 1-2 - vuoto per qualsiasi',
+      total: 'Totale del tiro come 15 o 19-20 - vedi la dispensa Help - vuoto per qualsiasi',
+      natural: 'Risultato naturale del dado come 20 o 1-2 - vuoto per qualsiasi',
       dice: 'Quali dadi esaminano i controlli',
       cooldown: 'Secondi di attesa prima di attivarsi di nuovo - 0 per nessuna attesa',
       speaker: 'Invia i comandi come',
@@ -7258,8 +7590,8 @@ const CustomizableRollListenerMod = (() => {
       critOrFumble: 'Critico o fallimento critico',
     },
     values: {
-      on: 'Attivo',
-      off: 'Disattivo',
+      on: 'Attivato',
+      off: 'Disattivato',
       none: 'Nessuno',
       any: 'Qualsiasi',
       allButApi: 'Qualsiasi (non comandi API)',
@@ -7316,6 +7648,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Lingua',
         desc: 'Lingua di menu, messaggi e dispense.',
       },
+      showReadyMessage: {
+        label: 'Mostra il messaggio «pronto» al caricamento',
+        desc: "Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+      },
     },
     inspect: {
       type: 'Tipo',
@@ -7330,6 +7666,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dadi',
       table: 'tabella',
       target: 'ha una soglia di successo',
+      notKept: 'non tenuto dalla scheda, quindi non controllato',
       crit: 'critico',
       fumble: 'fallimento critico',
       text: 'Testo (come lo leggono i listener)',
@@ -7340,7 +7677,7 @@ const CustomizableRollListenerMod = (() => {
         disabled: 'disattivato',
         type: 'il tipo di messaggio non corrisponde',
         template: 'il template di tiro non corrisponde',
-        who: 'mittente o personaggio non corrisponde',
+        who: 'il mittente o il personaggio non corrisponde',
         player: 'il giocatore non corrisponde',
         field: 'il campo del template non corrisponde',
         text: 'testo non trovato',
@@ -7356,6 +7693,12 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Rimossi {count} listener la cui abilità è stata eliminata.',
       listeningOff: "L'ascolto è disattivato. Digita !crl on per attivarlo.",
       readyHint: "{count} listener. Digita !crl per il menu o !crl help per l'elenco dei comandi.",
+      apiSkipped:
+        'Il listener "{name}" corrisponderebbe a questo comando API, ma salta i comandi API. I listener della versione 1 li controllavano; gli aggiornamenti precedenti alla 2.2.0 lo hanno perso.',
+      confirmAllowApi:
+        '{count} listener saltano i comandi API: {names}. Far controllare a tutti i comandi API, come facevano i listener della versione 1? Anche i listener creati nella versione 2 saltano i comandi API, quindi continua solo se ognuno di questi deve reagire a comandi come !splay.',
+      allowApiDone: '{count} listener ora controllano i comandi API.',
+      allowApiNone: 'Tutti i listener controllano già i comandi API.',
       loopStopped:
         'Il listener "{name}" si è attivato troppe volte in poco tempo, probabilmente perché i suoi comandi lo riattivano, quindi è stato disattivato.',
       noCommands: 'Il listener "{name}" non ha comandi da eseguire.',
@@ -7423,6 +7766,8 @@ const CustomizableRollListenerMod = (() => {
       move: "Sposta un listener prima o dopo nell'ordine in cui vengono controllati i listener.",
       test: 'Esegui subito i comandi di un listener, come se fosse uscito un 20 naturale.',
       delete: 'Elimina un listener e i suoi comandi (chiede conferma).',
+      allowApi:
+        'Fa controllare i comandi API a ogni listener che li salta, come i listener della versione 1 (chiede conferma).',
       inspect: "Sussurra un'analisi del prossimo messaggio in chat e quali listener attiverebbe.",
       inspectOff: 'Smetti di attendere un messaggio da ispezionare.',
       onOff: "Attiva o disattiva tutto l'ascolto.",
@@ -7439,7 +7784,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: "Questo personaggio appartiene al mod Customizable Roll Listener. Ogni abilità è un listener: l'abilità contiene i comandi da eseguire e la sua descrizione contiene le regole del listener.",
       bioHelp:
-        "Puoi modificare i comandi qui. Cambia le regole con !crl o dalla dispensa Command Deck. Eliminare un'abilità elimina il suo listener.",
+        "Puoi modificare i comandi qui. Cambia le regole con !crl o dalla dispensa Command Deck (Pannello comandi). Eliminare un'abilità elimina il suo listener.",
     },
     deck: {
       subtitle: 'Pannello comandi',
@@ -7463,7 +7808,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Guida rapida',
         steps: [
-          'Digita !crl in chat (o fai clic su Listener nella dispensa Command Deck).',
+          'Digita !crl in chat (o fai clic su Listener nella dispensa Command Deck, il Pannello comandi).',
           'Fai clic su Nuovo listener e dagli un nome, ad esempio Suono Critico.',
           'Fai clic su Cambia accanto a Risultato del tiro e scegli Critico.',
           'Fai clic su Imposta comandi e inserisci cosa eseguire, ad esempio !roll20AM --audio,play|Crit.',
@@ -7475,9 +7820,9 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Suono a ogni colpo critico, da qualsiasi scheda: --results crit',
           'Tabella dei fallimenti critici con un 1 naturale nel template di attacco di D&D 5e 2014: --templates atkdmg atk --natural 1',
-          'Reagire al risultato di una tabella casuale: --text Combattimento',
+          'Reagire al risultato di una tabella casuale: --text Combat',
           'Solo per un personaggio: --who Alice',
-          'Un totale di 20 o più nel primo tiro inline di un tiro di "Forza": --text Forza && ## --total >=20',
+          'Un totale di 20 o più nel primo tiro inline di un tiro di "Strength": --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new Suono Critico --results crit --commands !roll20AM --audio,play|Crit',
@@ -7509,6 +7854,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Scheda',
         colNames: 'Nomi dei template',
+        anyGame: 'Qualsiasi gioco (integrato)',
         links: 'Altre informazioni sui template di tiro:',
         builtIn: 'Roll20: template di tiro integrati',
         dnd5e2014: 'Roll20: template di tiro di D&D 5e (2014)',
@@ -7518,12 +7864,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Controlli sui tiri',
         points: [
           "Risultato del tiro: critico (la faccia più alta del dado, o l'intervallo cs), fallimento critico (un 1, o l'intervallo cf), successo (almeno un dado raggiunge la soglia scritta nel tiro, come 1d20>15 o la riserva di dadi 5d6>4), fallimento (un tiro con una soglia e nessun successo). Più risultati indicano uno qualsiasi di essi.",
-          'Successo e fallimento funzionano solo con tiri che contengono la propria soglia. Attacchi, tiri salvezza e prove delle schede di D&D sono tiri semplici come 1d20+5, perché la scheda non conosce la AC o la DC, quindi non sono mai un successo o un fallimento. Per reagire al raggiungimento di una AC o una DC, usa Totale del tiro, come >=15.',
+          'Successo e fallimento funzionano solo con tiri che contengono la propria soglia. Attacchi, tiri salvezza e prove delle schede di D&D sono tiri semplici come 1d20+5, perché la scheda non conosce la CA o la CD, quindi non sono mai un successo o un fallimento. Per reagire al raggiungimento di una CA o di una CD, usa Totale del tiro, come >=15.',
           'Totale del tiro: un numero, un confronto come >=15 o un intervallo come 19-20.',
           'Dado naturale: la faccia su cui è caduto un dado, ad esempio 20, o <=2.',
           'Dadi controllati: auto esamina solo i d20 quando ne è stato tirato uno, così i dadi dei danni che fanno il massimo non contano come critici. Scegli qualsiasi dado, o una dimensione come d100, per cambiare questo comportamento.',
           'I dadi scartati (vantaggio e svantaggio) e i dadi ritirati vengono ignorati.',
-          'La scheda D&D 5E by Roll20 (2014) tira vantaggio e svantaggio come due tiri di d20 separati (r1 e r2), quindi CRL li controlla entrambi: con vantaggio un 1 sul dado più basso conta comunque come fallimento critico, e con svantaggio un 20 sul dado più alto conta comunque come critico.',
+          'La scheda D&D 5E by Roll20 (2014) tira sempre due d20 (r1 e r2). CRL controlla quello che la scheda tiene: r1 in un tiro normale, il più alto con vantaggio e il più basso con svantaggio. Quando la scheda è impostata per tirare sempre con vantaggio, li mostra entrambi e sceglie il giocatore, quindi CRL li controlla entrambi. Un listener con r2=## nel testo controlla comunque r2.',
           'Un listener si attiva quando almeno un tiro soddisfa tutti i controlli sui tiri.',
         ],
       },
@@ -7620,6 +7966,8 @@ const CustomizableRollListenerMod = (() => {
           "Il testo che contiene solo caratteri normali diventa testo semplice e ora ignora maiuscole e minuscole. Il testo che usa simboli delle espressioni regolari resta un'espressione regolare.",
           'I listener con un risultato del tiro ma senza ## fallivano con "not parseable"; ora controllano ogni tiro del messaggio.',
           'Fallimento ora indica un tiro con soglia senza successi; un tiro esattamente uguale alla soglia è un successo.',
+          'La versione 1 controllava ogni messaggio, compresi i comandi API come !splay fireballsound, quindi i listener convertiti controllano ogni tipo di messaggio. I listener aggiornati dalle versioni da 2.0.0 a 2.1.0 saltano i comandi API; la prima volta che uno avrebbe corrisposto a un comando API, CRL sussurra al GM un pulsante che lo corregge.',
+          'Per correggere tutti insieme i listener aggiornati, digita !crl allowapi. Elenca i listener che saltano i comandi API e chiede prima di modificarli.',
           'I comandi della versione 1 funzionano ancora:',
         ],
         colV1: 'Versione 1',
@@ -7642,6 +7990,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Codice',
         colName: 'Lingua',
         colNative: 'Nome originale',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Riconoscimenti',
@@ -7651,11 +8000,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Pagina wiki della versione 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** è installato. Esegue comandi di chat quando in chat compare un tiro o un messaggio corrispondente. Crea il tuo primo listener con {button}, oppure apri la dispensa di aiuto.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** è pronto.',
+      hint: "Per vedere un breve riquadro «pronto» ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
   };
 
   const TRANSLATION$9 = {
     titles: {
-      ready: 'Customizable Roll Listener の準備ができました。',
       settings: 'CRL 設定',
       languages: '言語の選択',
       help: 'CRL コマンド',
@@ -7693,6 +8048,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'リスナー',
       turnOn: 'リスニングをオン',
       turnOff: 'リスニングをオフ',
+      hideReady: '読み込み時に隠す',
+      allowApi: 'API コマンドも確認',
+      allowApiAll: 'すべてのリスナーを修正',
+      confirmAllowApi: 'はい、変更します',
     },
     prompts: {
       newName: '新しいリスナーの名前',
@@ -7777,6 +8136,10 @@ const CustomizableRollListenerMod = (() => {
         label: '言語',
         desc: 'メニュー、メッセージ、ハンドアウトの言語。',
       },
+      showReadyMessage: {
+        label: '読み込み時に準備完了メッセージを表示',
+        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
+      },
     },
     inspect: {
       type: 'タイプ',
@@ -7791,12 +8154,13 @@ const CustomizableRollListenerMod = (() => {
       dice: 'ダイス',
       table: 'テーブル',
       target: '成功目標値あり',
+      notKept: 'シートが採用しなかったため、判定しません',
       crit: 'クリティカル',
       fumble: 'ファンブル',
       text: 'テキスト（リスナーが読む形）',
       raw: '元の内容',
       listeners: 'リスナー',
-      matched: '発動します {result}',
+      matched: '発動: {result}',
       reasons: {
         disabled: 'オフになっている',
         type: 'メッセージタイプが一致しない',
@@ -7818,6 +8182,12 @@ const CustomizableRollListenerMod = (() => {
       removed: 'アビリティが削除された {count} 個のリスナーを削除しました。',
       listeningOff: 'リスニングはオフです。オンにするには !crl on と入力してください。',
       readyHint: 'リスナー {count} 個。!crl でメニュー、!crl help ですべてのコマンドを表示します。',
+      apiSkipped:
+        'リスナー「{name}」はこの API コマンドに一致しますが、API コマンドをスキップする設定です。バージョン 1 のリスナーは API コマンドも確認していましたが、2.2.0 より前のアップグレードでこの動作が失われました。',
+      confirmAllowApi:
+        'API コマンドをスキップするリスナーが {count} 個あります: {names}。バージョン 1 のリスナーと同じように、すべてのリスナーで API コマンドも確認するようにしますか？ バージョン 2 で作成したリスナーも API コマンドをスキップするため、どのリスナーも !splay などのコマンドに反応すべき場合にのみ続けてください。',
+      allowApiDone: '{count} 個のリスナーが API コマンドも確認するようになりました。',
+      allowApiNone: 'すべてのリスナーがすでに API コマンドも確認しています。',
       loopStopped:
         'リスナー「{name}」が短時間に何度も発動したため、オフにしました。コマンドが自身を再び発動させている可能性があります。',
       noCommands: 'リスナー「{name}」には実行するコマンドがありません。',
@@ -7883,6 +8253,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'リスナーをチェック順の前または後ろに移動します。',
       test: '出目 20 が出たものとして、リスナーのコマンドを今すぐ実行します。',
       delete: 'リスナーとそのコマンドを削除します（確認あり）。',
+      allowApi:
+        'API コマンドをスキップしているすべてのリスナーに、バージョン 1 のリスナーと同じく API コマンドも確認させます（確認あり）。',
       inspect: '次のチャットメッセージの内訳と、それで発動するリスナーをウィスパーで送ります。',
       inspectOff: '検査するメッセージの待機を中止します。',
       onOff: 'リスニング全体をオン/オフにします。',
@@ -7915,7 +8287,7 @@ const CustomizableRollListenerMod = (() => {
     },
     handout: {
       versionLabel: 'バージョン',
-      subtitle: 'ダイスの声を聞き、アクションを起こす',
+      subtitle: 'ダイスを聴け、アクションを聴け',
       footer: 'すべてのコマンドのボタンはハンドアウト「{deck}」にあります。',
       overview: {
         heading: '概要',
@@ -7925,7 +8297,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'クイックスタート',
         steps: [
           'チャットに !crl と入力します（またはコマンドデッキのハンドアウトで「リスナー」をクリックします）。',
-          '「新規リスナー」をクリックし、クリティカル音 などの名前を付けます。',
+          '「新規リスナー」をクリックし、「クリティカル音」などの名前を付けます。',
           '「ロール結果」の横の「変更」をクリックし、「クリティカル」を選びます。',
           '「コマンドを設定」をクリックし、実行する内容を入力します（例: !roll20AM --audio,play|Crit）。',
           '「テスト」をクリックしてコマンドを確認し、攻撃ロールをします。発動しない場合は「次のメッセージを検査」を使ってください。',
@@ -7970,6 +8342,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'シート',
         colNames: 'テンプレート名',
+        anyGame: 'すべてのゲーム（組み込み）',
         links: 'ロールテンプレートの詳細:',
         builtIn: 'Roll20: 組み込みロールテンプレート',
         dnd5e2014: 'Roll20: D&D 5e（2014）のロールテンプレート',
@@ -7984,7 +8357,7 @@ const CustomizableRollListenerMod = (() => {
           'ダイスの出目: ダイスの出た目（20 や <=2 など）。',
           'チェック対象のダイス: auto は d20 を振ったときは d20 だけを見るため、ダメージダイスが最大の目を出してもクリティカルにはなりません。変えるには any か、d100 などのダイスの種類を選びます。',
           '捨てたダイス（有利・不利）と振り直したダイスは無視されます。',
-          'D&D 5E by Roll20 (2014) シートは有利と不利を 2 回の別々の d20 ロール（r1 と r2）として振るため、CRL は両方をチェックします。有利では低い方のダイスの 1 もファンブル、不利では高い方のダイスの 20 もクリティカルとして扱います。',
+          'D&D 5E by Roll20（2014）シートは常に d20 を 2 個（r1 と r2）振ります。CRL はシートが採用した方を判定します。通常のロールでは r1、有利では高い方、不利では低い方です。シートが「常に有利で振る」設定のときは両方が表示されてプレイヤーが選ぶため、CRL は両方を判定します。テキストに r2=## を含むリスナーは、引き続き r2 を判定します。',
           'リスナーは、少なくとも 1 つのロールがすべてのロール条件を満たすと発動します。',
         ],
       },
@@ -8080,6 +8453,8 @@ const CustomizableRollListenerMod = (() => {
           '通常の文字だけのテキストはプレーンテキストになり、大文字と小文字を区別しなくなります。正規表現の記号を使ったテキストは正規表現のままです。',
           'ロール結果を指定していて ## のないリスナーは、以前は「not parseable」で失敗していましたが、今はメッセージ内のすべてのロールをチェックします。',
           '失敗は、目標値付きのロールで成功が 0 の場合を指すようになりました。目標値ちょうどのロールは成功です。',
+          'バージョン 1 は !splay fireballsound のような API コマンドも含めてすべてのメッセージを確認していたため、変換されたリスナーはすべてのメッセージタイプを確認します。バージョン 2.0.0〜2.1.0 でアップグレードされたリスナーは API コマンドをスキップします。そのようなリスナーが初めて API コマンドに一致するはずだったとき、CRL は修正用のボタンを GM にささやきます。',
+          'アップグレードしたリスナーをまとめて修正するには、!crl allowapi と入力します。API コマンドをスキップするリスナーを表示し、変更する前に確認します。',
           'バージョン 1 のコマンドも引き続き使えます:',
         ],
         colV1: 'バージョン 1',
@@ -8102,6 +8477,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'コード',
         colName: '言語',
         colNative: '現地語名',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -8111,11 +8487,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'バージョン 1 の wiki ページ',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** をインストールしました。条件に合うロールやメッセージがチャットに現れると、チャットコマンドを実行します。「{button}」で最初のリスナーを作るか、ヘルプのハンドアウトを開いてください。',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+    },
   };
 
   const TRANSLATION$8 = {
     titles: {
-      ready: 'Customizable Roll Listener가 준비되었습니다.',
       settings: 'CRL 설정',
       languages: '언어 선택',
       help: 'CRL 명령어',
@@ -8153,6 +8535,10 @@ const CustomizableRollListenerMod = (() => {
       menu: '리스너',
       turnOn: '감지 켜기',
       turnOff: '감지 끄기',
+      hideReady: '불러올 때 숨기기',
+      allowApi: 'API 명령어 확인',
+      allowApiAll: '모든 리스너 고치기',
+      confirmAllowApi: '예, 변경합니다',
     },
     prompts: {
       newName: '새 리스너의 이름',
@@ -8237,6 +8623,10 @@ const CustomizableRollListenerMod = (() => {
         label: '언어',
         desc: '메뉴, 메시지, 핸드아웃에 쓸 언어입니다.',
       },
+      showReadyMessage: {
+        label: '불러올 때 준비 메시지 표시',
+        desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+      },
     },
     inspect: {
       type: '유형',
@@ -8251,12 +8641,13 @@ const CustomizableRollListenerMod = (() => {
       dice: '주사위',
       table: '테이블',
       target: '성공 목표값 있음',
+      notKept: '시트가 채택하지 않아 확인하지 않음',
       crit: '치명타',
       fumble: '펌블',
       text: '텍스트(리스너가 읽는 형태)',
       raw: '원본 내용',
       listeners: '리스너',
-      matched: '발동함 {result}',
+      matched: '발동: {result}',
       reasons: {
         disabled: '꺼져 있음',
         type: '메시지 유형이 일치하지 않음',
@@ -8278,6 +8669,12 @@ const CustomizableRollListenerMod = (() => {
       removed: '어빌리티가 삭제된 리스너 {count}개를 제거했습니다.',
       listeningOff: '감지가 꺼져 있습니다. 켜려면 !crl on을 입력하세요.',
       readyHint: '리스너 {count}개. 메뉴는 !crl, 전체 명령어는 !crl help를 입력하세요.',
+      apiSkipped:
+        '리스너 "{name}"은(는) 이 API 명령어와 일치하지만 API 명령어를 건너뜁니다. 버전 1 리스너는 API 명령어도 확인했지만, 2.2.0 이전 업그레이드에서 이 동작이 빠졌습니다.',
+      confirmAllowApi:
+        'API 명령어를 건너뛰는 리스너 {count}개: {names}. 버전 1 리스너처럼 모두 API 명령어를 확인하게 할까요? 버전 2에서 만든 리스너도 API 명령어를 건너뛰므로, 각 리스너가 모두 !splay 같은 명령어에 반응해야 할 때만 계속하세요.',
+      allowApiDone: '이제 리스너 {count}개가 API 명령어를 확인합니다.',
+      allowApiNone: '모든 리스너가 이미 API 명령어를 확인합니다.',
       loopStopped:
         '리스너 "{name}"이(가) 짧은 시간에 너무 자주 발동해 꺼졌습니다. 명령어가 리스너를 다시 발동시키는 것으로 보입니다.',
       noCommands: '리스너 "{name}"에는 실행할 명령어가 없습니다.',
@@ -8343,11 +8740,13 @@ const CustomizableRollListenerMod = (() => {
       move: '리스너를 확인 순서에서 앞이나 뒤로 옮깁니다.',
       test: '주사위 눈 20이 나온 것처럼 리스너의 명령어를 지금 실행합니다.',
       delete: '리스너와 그 명령어를 삭제합니다(먼저 확인).',
+      allowApi:
+        'API 명령어를 건너뛰는 모든 리스너가 버전 1 리스너처럼 API 명령어를 확인하게 합니다(먼저 확인).',
       inspect: '다음 채팅 메시지의 분석 내용과 그 메시지로 발동할 리스너를 귓속말로 보냅니다.',
       inspectOff: '검사할 메시지 대기를 중지합니다.',
       onOff: '감지 전체를 켜거나 끕니다.',
       config: '전역 설정을 표시하거나 변경합니다.',
-      journal: '도움말 및 커맨드 덱 핸드아웃을 다시 만듭니다.',
+      journal: '도움말 및 명령 덱 핸드아웃을 다시 만듭니다.',
       help: '이 목록을 표시합니다.',
       optionsTitle: '옵션',
       options:
@@ -8359,10 +8758,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: '이 캐릭터는 Customizable Roll Listener 모드가 사용합니다. 어빌리티 하나가 리스너 하나이며, 어빌리티에는 실행할 명령어가, 설명에는 리스너의 규칙이 저장됩니다.',
       bioHelp:
-        '명령어는 여기에서 편집할 수 있습니다. 규칙은 !crl이나 커맨드 덱 핸드아웃에서 변경하세요. 어빌리티를 삭제하면 해당 리스너도 삭제됩니다.',
+        '명령어는 여기에서 편집할 수 있습니다. 규칙은 !crl이나 명령 덱 핸드아웃에서 변경하세요. 어빌리티를 삭제하면 해당 리스너도 삭제됩니다.',
     },
     deck: {
-      subtitle: '커맨드 덱',
+      subtitle: '명령 덱',
       listeners: '리스너',
       listenersDesc: '리스너를 확인하고, 만들고, 변경하고, 테스트합니다.',
       listening: '감지',
@@ -8373,7 +8772,7 @@ const CustomizableRollListenerMod = (() => {
     },
     handout: {
       versionLabel: '버전',
-      subtitle: '주사위 소리를 듣고, 액션으로 답하라',
+      subtitle: '주사위 소리를 듣고, 액션을 들어라',
       footer: '모든 명령어의 버튼은 "{deck}" 핸드아웃에 있습니다.',
       overview: {
         heading: '개요',
@@ -8382,7 +8781,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: '빠른 시작',
         steps: [
-          '채팅에 !crl을 입력합니다(또는 커맨드 덱 핸드아웃에서 리스너를 클릭합니다).',
+          '채팅에 !crl을 입력합니다(또는 명령 덱 핸드아웃에서 리스너를 클릭합니다).',
           '새 리스너를 클릭하고 치명타 소리 같은 이름을 붙입니다.',
           '굴림 결과 옆의 변경을 클릭하고 치명타를 선택합니다.',
           '명령어 설정을 클릭하고 실행할 내용을 입력합니다(예: !roll20AM --audio,play|Crit).',
@@ -8400,7 +8799,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         code: [
           '!crl new 치명타 소리 --results crit --commands !roll20AM --audio,play|Crit',
-          '!crl new 펌블 --natural 1 --dice 20 --commands /em 펌블! \\\\ /roll 1t[Fumbles]',
+          '!crl new 펌블 --natural 1 --dice 20 --commands /em 펌블을 냈다! \\\\ /roll 1t[Fumbles]',
           '!crl new 내레이터 --results crit fumble --speaker crl --commands /desc ${who}의 굴림 결과: ${result}!',
         ],
       },
@@ -8428,6 +8827,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: '시트',
         colNames: '템플릿 이름',
+        anyGame: '모든 게임(기본 제공)',
         links: '롤 템플릿 더 알아보기:',
         builtIn: 'Roll20: 기본 제공 롤 템플릿',
         dnd5e2014: 'Roll20: D&D 5e(2014) 롤 템플릿',
@@ -8442,14 +8842,14 @@ const CustomizableRollListenerMod = (() => {
           '주사위 눈: 주사위에서 나온 눈(예: 20 또는 <=2).',
           '확인할 주사위: auto는 d20을 굴렸을 때 d20만 보므로, 피해 주사위가 최댓값을 내도 치명타로 치지 않습니다. 바꾸려면 any나 d100 같은 주사위 종류를 고르세요.',
           '버린 주사위(이점과 불리점)와 다시 굴린 주사위는 무시합니다.',
-          'D&D 5E by Roll20 (2014) 시트는 이점과 불리점을 별개의 d20 굴림 두 번(r1과 r2)으로 굴리므로 CRL은 둘 다 확인합니다. 이점일 때 낮은 주사위의 1도 펌블로, 불리점일 때 높은 주사위의 20도 치명타로 계산됩니다.',
+          'D&D 5E by Roll20(2014) 시트는 항상 d20을 두 개(r1과 r2) 굴립니다. CRL은 시트가 채택한 쪽을 확인합니다. 일반 굴림에서는 r1, 이점에서는 높은 쪽, 불리점에서는 낮은 쪽입니다. 시트가 항상 이점으로 굴리도록 설정되어 있으면 둘 다 표시되고 플레이어가 고르므로 CRL은 둘 다 확인합니다. 텍스트에 r2=##가 있는 리스너는 여전히 r2를 확인합니다.',
           '굴림 하나 이상이 모든 굴림 조건을 충족하면 리스너가 발동합니다.',
         ],
       },
       commands: {
         heading: '채팅 명령어',
         intro: '모든 명령어는 GM 전용입니다. 리스너는 이름이나 ID로 지정할 수 있습니다.',
-        mods: 'ScriptCards 같은 다른 모드도 이 명령을 보낼 수 있습니다. 응답은 GM에게 귓속말로 전달됩니다.',
+        mods: 'ScriptCards 같은 다른 모드도 이 명령어를 보낼 수 있습니다. 응답은 GM에게 귓속말로 전달됩니다.',
         colCommand: '명령어',
         colDesc: '기능',
       },
@@ -8537,6 +8937,8 @@ const CustomizableRollListenerMod = (() => {
           '일반 문자로만 된 텍스트는 일반 텍스트가 되며 이제 대소문자를 구분하지 않습니다. 정규식 기호를 쓴 텍스트는 정규식으로 남습니다.',
           '굴림 결과는 있지만 ##이 없는 리스너는 예전에는 "not parseable" 오류로 실패했지만, 이제는 메시지의 모든 굴림을 확인합니다.',
           '이제 실패는 목표값이 있는 굴림에서 성공이 없는 경우를 뜻합니다. 목표값과 정확히 같은 굴림은 성공입니다.',
+          '버전 1은 !splay fireballsound 같은 API 명령어를 포함해 모든 메시지를 확인했으므로, 변환된 리스너는 모든 메시지 유형을 확인합니다. 버전 2.0.0~2.1.0에서 업그레이드된 리스너는 API 명령어를 건너뜁니다. 그런 리스너가 처음으로 API 명령어와 일치하게 되면 CRL이 GM에게 이를 고치는 버튼을 귓속말로 보냅니다.',
+          '업그레이드된 리스너를 한 번에 고치려면 !crl allowapi를 입력하세요. API 명령어를 건너뛰는 리스너를 보여 주고 변경하기 전에 묻습니다.',
           '버전 1 명령어도 계속 쓸 수 있습니다:',
         ],
         colV1: '버전 1',
@@ -8559,6 +8961,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: '코드',
         colName: '언어',
         colNative: '원어 이름',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '크레딧',
@@ -8568,11 +8971,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: '버전 1 위키 페이지',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** 설치 완료. 조건에 맞는 굴림이나 메시지가 채팅에 나타나면 채팅 명령어를 실행합니다. '{button}'로 첫 리스너를 만들거나 도움말 핸드아웃을 여세요.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+    },
   };
 
   const TRANSLATION$7 = {
     titles: {
-      ready: 'Customizable Roll Listener jest gotowy.',
       settings: 'Ustawienia CRL',
       languages: 'Wybierz język',
       help: 'Polecenia CRL',
@@ -8596,11 +9005,11 @@ const CustomizableRollListenerMod = (() => {
       delete: 'Usuń',
       edit: 'Edytuj',
       help: 'Pomoc',
-      inspect: 'Sprawdź następną wiadomość',
-      inspectOff: 'Przestań sprawdzać',
+      inspect: 'Zbadaj następną wiadomość',
+      inspectOff: 'Przestań badać',
       new: 'Nowy listener',
       openJournal: 'Otwórz w Dzienniku',
-      rebuildJournal: 'Odtwórz notatki',
+      rebuildJournal: 'Odtwórz materiały',
       rename: 'Zmień nazwę',
       setCommands: 'Ustaw polecenia',
       settings: 'Ustawienia',
@@ -8610,6 +9019,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Listenery',
       turnOn: 'Nasłuchiwanie wł.',
       turnOff: 'Nasłuchiwanie wył.',
+      hideReady: 'Ukryj przy wczytaniu',
+      allowApi: 'Sprawdzaj polecenia API',
+      allowApiAll: 'Napraw wszystkie listenery',
+      confirmAllowApi: 'Tak, zmień je',
     },
     prompts: {
       newName: 'Nazwa nowego listenera',
@@ -8617,24 +9030,23 @@ const CustomizableRollListenerMod = (() => {
       target: 'Nazwa listenera',
       commands: 'Polecenia - oddzielaj wiersze dwoma ukośnikami odwrotnymi',
       templates:
-        'Szablony rzutów oddzielone spacjami - none, jeśli bez szablonu - puste dla dowolnego - Sprawdź pokazuje szablon rzutu',
+        'Szablony rzutów oddzielone spacjami - none = bez szablonu - puste dla dowolnego - Zbadaj pokazuje szablon rzutu',
       types: 'Typy wiadomości oddzielone spacjami - puste dla wszystkich oprócz api',
-      text: 'Tekst do wyszukania - zobacz notatkę Help - puste dla dowolnego',
-      exclude:
-        'Tekst, który zatrzymuje listener - fragmenty oddzielaj && - puste, aby nic nie wykluczać',
+      text: 'Tekst do wyszukania - zobacz materiał Pomoc - puste dla dowolnego',
+      exclude: 'Tekst zatrzymujący listener - fragmenty oddzielaj && - puste aby nic nie wykluczać',
       regex: 'Jak czytać tekst',
       who: 'Nazwy nadawców lub postaci oddzielone przecinkami - puste dla każdego',
       players: 'Nazwy graczy oddzielone przecinkami - puste dla każdego',
-      fields: 'Pola szablonu, np. subcategory=Attack && title~sword - puste dla dowolnych',
+      fields: 'Pola szablonu np. subcategory=Attack && title~sword - puste dla dowolnych',
       results: 'Wynik rzutu',
-      total: 'Suma rzutu, np. 15 lub 19-20 - zobacz notatkę Help - puste dla dowolnej',
-      natural: 'Naturalny wynik kości, np. 20 lub 1-2 - puste dla dowolnego',
+      total: 'Suma rzutu np. 15 lub 19-20 - zobacz materiał Pomoc - puste dla dowolnej',
+      natural: 'Naturalny wynik kości np. 20 lub 1-2 - puste dla dowolnego',
       dice: 'Które kości są sprawdzane',
-      cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0, aby nie czekać',
+      cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0 bez czekania',
       speaker: 'Wysyłaj polecenia jako',
     },
     choices: {
-      critOrFumble: 'Krytyczny sukces lub porażka',
+      critOrFumble: 'Krytyczny sukces lub krytyczna porażka',
     },
     values: {
       on: 'Włączone',
@@ -8693,7 +9105,11 @@ const CustomizableRollListenerMod = (() => {
       },
       language: {
         label: 'Język',
-        desc: 'Język menu, komunikatów i notatek.',
+        desc: 'Język menu, komunikatów i materiałów.',
+      },
+      showReadyMessage: {
+        label: 'Pokazuj komunikat gotowości przy wczytaniu',
+        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     inspect: {
@@ -8709,6 +9125,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'kości',
       table: 'tabela',
       target: 'ma próg sukcesu',
+      notKept: 'karta go nie zachowała, więc nie jest sprawdzany',
       crit: 'krytyczny sukces',
       fumble: 'krytyczna porażka',
       text: 'Tekst (tak, jak czytają go listenery)',
@@ -8737,15 +9154,21 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Nasłuchiwanie jest wyłączone. Wpisz !crl on, aby je włączyć.',
       readyHint:
         'Listenery: {count}. Wpisz !crl, aby otworzyć menu, lub !crl help, aby zobaczyć wszystkie polecenia.',
+      apiSkipped:
+        'Listener „{name}” pasowałby do tego polecenia API, ale pomija polecenia API. Listenery z wersji 1 je sprawdzały; aktualizacje sprzed 2.2.0 to usunęły.',
+      confirmAllowApi:
+        'Listenery pomijające polecenia API ({count}): {names}. Czy wszystkie mają sprawdzać polecenia API, jak listenery z wersji 1? Listenery utworzone w wersji 2 też pomijają polecenia API, więc kontynuuj tylko wtedy, gdy każdy z nich ma reagować na polecenia takie jak !splay.',
+      allowApiDone: 'Listenery sprawdzające teraz polecenia API: {count}.',
+      allowApiNone: 'Wszystkie listenery już sprawdzają polecenia API.',
       loopStopped:
         'Listener „{name}” uruchamiał się zbyt często w krótkim czasie, prawdopodobnie dlatego, że jego polecenia uruchamiają go ponownie, więc został wyłączony.',
       noCommands: 'Listener „{name}” nie ma poleceń do wykonania.',
       tested: 'Wykonano polecenia listenera „{name}” (wiadomości: {count}).',
       confirmDelete: 'Usunąć listener „{name}” i jego polecenia? Tej operacji nie można cofnąć.',
       deleted: 'Usunięto listener „{name}”.',
-      inspectOn: 'Następna wiadomość na czacie zostanie sprawdzona, a wynik wysłany Ci szeptem.',
+      inspectOn: 'Następna wiadomość na czacie zostanie zbadana, a wynik wysłany Ci szeptem.',
       inspectOff: 'Inspektor został wyłączony.',
-      journalRebuilt: 'Odtworzono notatki „{help}” i „{deck}”.',
+      journalRebuilt: 'Odtworzono materiały „{help}” i „{deck}”.',
     },
     errors: {
       gmOnly: 'Tylko MG może używać poleceń Customizable Roll Listener.',
@@ -8781,7 +9204,7 @@ const CustomizableRollListenerMod = (() => {
         'Użyj najwyżej {max} znaków, bez tych: | { } [ ] \\ @ % # ? ~ ani „--”, i nie zaczynaj od „-”.',
       badOnOff: 'Użyj on lub off.',
       badField:
-        'Użyj nazwy pola, potem = (jest), != (nie jest), ~ (zawiera) lub !~ (nie zawiera), a potem wartości, np. subcategory=Attack. Sprawdź pokazuje pola rzutu.',
+        'Użyj nazwy pola, potem = (jest), != (nie jest), ~ (zawiera) lub !~ (nie zawiera), a potem wartości, np. subcategory=Attack. Zbadaj pokazuje pola rzutu.',
       badType: 'Typy wiadomości to: {types}.',
       badResult: 'Użyj crit, fumble, success lub fail.',
       badComparison: 'Użyj liczby, porównania, np. >=15 lub <3, albo zakresu, np. 19-20.',
@@ -8802,24 +9225,26 @@ const CustomizableRollListenerMod = (() => {
       move: 'Przesuń listener wcześniej lub później w kolejności sprawdzania listenerów.',
       test: 'Wykonaj teraz polecenia listenera, jakby wypadła naturalna 20.',
       delete: 'Usuń listener i jego polecenia (z potwierdzeniem).',
+      allowApi:
+        'Każdy listener pomijający polecenia API zacznie je sprawdzać, jak listenery z wersji 1 (z potwierdzeniem).',
       inspect:
         'Wyślij szeptem analizę następnej wiadomości na czacie i listę listenerów, które by uruchomiła.',
-      inspectOff: 'Przestań czekać na wiadomość do sprawdzenia.',
+      inspectOff: 'Przestań czekać na wiadomość do zbadania.',
       onOff: 'Włącz lub wyłącz całe nasłuchiwanie.',
       config: 'Pokaż lub zmień ustawienia globalne.',
-      journal: 'Odtwórz notatki Help i Command Deck.',
+      journal: 'Odtwórz materiały Pomoc i Panel poleceń.',
       help: 'Pokaż tę listę.',
       optionsTitle: 'Opcje',
       options:
         'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
       placeholders:
         'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
-      handouts: 'Notatka „{help}” wyjaśnia wszystko; notatka „{deck}” zawiera przyciski.',
+      handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
     },
     store: {
       bio: 'Ta postać należy do moda Customizable Roll Listener. Każda zdolność to jeden listener: zdolność zawiera polecenia do wykonania, a jej opis zawiera reguły listenera.',
       bioHelp:
-        'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w notatce Command Deck. Usunięcie zdolności usuwa jej listener.',
+        'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w materiale Panel poleceń. Usunięcie zdolności usuwa jej listener.',
     },
     deck: {
       subtitle: 'Panel poleceń',
@@ -8829,25 +9254,25 @@ const CustomizableRollListenerMod = (() => {
       listeningDesc: 'Włącz lub wyłącz wszystkie listenery naraz.',
       tools: 'Narzędzia',
       toolsDesc:
-        'Sprawdź wiadomość na czacie, zmień ustawienia, odtwórz notatki lub przeczytaj pomoc.',
-      footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w notatce „{help}”.',
+        'Zbadaj wiadomość na czacie, zmień ustawienia, odtwórz materiały lub przeczytaj pomoc.',
+      footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w materiale „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
       subtitle: 'Usłysz kości, usłysz akcję',
-      footer: 'Przyciski wszystkich poleceń znajdują się w notatce „{deck}”.',
+      footer: 'Przyciski wszystkich poleceń znajdują się w materiale „{deck}”.',
       overview: {
         heading: 'Przegląd',
-        body: 'Customizable Roll Listener (CRL) obserwuje czat i wykonuje wybrane przez Ciebie polecenia, gdy wiadomość pasuje do listenera. Listener może sprawdzać szablon rzutu, tekst, nadawcę wiadomości oraz zawarte w niej rzuty: trafienia krytyczne, krytyczne porażki, sukcesy, porażki, sumy i naturalne wyniki kości. Poleceniem może być wszystko, co możesz wpisać na czacie, także polecenia innych modów, więc CRL może odtwarzać dźwięki, rzucać na tabelach losowych, publikować emotki, nakładać znaczniki stanu i nie tylko.',
+        body: 'Customizable Roll Listener (CRL) obserwuje czat i wykonuje wybrane przez Ciebie polecenia, gdy wiadomość pasuje do listenera. Listener może sprawdzać szablon rzutu, tekst, nadawcę wiadomości oraz zawarte w niej rzuty: trafienia krytyczne, krytyczne porażki, sukcesy, porażki, sumy i naturalne wyniki kości. Poleceniem może być wszystko, co możesz wpisać na czacie, także polecenia innych modów, więc CRL może odtwarzać dźwięki, losować z tabel losowych, wysyłać wiadomości /em, nakładać znaczniki stanu i nie tylko.',
       },
       quickStart: {
         heading: 'Szybki start',
         steps: [
-          'Wpisz !crl na czacie (lub kliknij Listenery w notatce Command Deck).',
+          'Wpisz !crl na czacie (lub kliknij Listenery w materiale Panel poleceń).',
           'Kliknij Nowy listener i nadaj mu nazwę, np. Dźwięk krytyka.',
           'Kliknij Zmień obok Wynik rzutu i wybierz Krytyczny sukces.',
           'Kliknij Ustaw polecenia i wpisz, co ma zostać wykonane, np. !roll20AM --audio,play|Crit.',
-          'Kliknij Testuj, aby sprawdzić polecenia, a potem wykonaj rzut na atak. Jeśli listener się nie uruchomi, użyj Sprawdź następną wiadomość.',
+          'Kliknij Testuj, aby sprawdzić polecenia, a potem wykonaj rzut na atak. Jeśli listener się nie uruchomi, użyj Zbadaj następną wiadomość.',
         ],
       },
       examples: {
@@ -8871,24 +9296,25 @@ const CustomizableRollListenerMod = (() => {
           'Listener uruchamia się, gdy pasują wszystkie jego filtry. Puste filtry pasują do wszystkiego.',
           'Szablony rzutów: nazwa szablonu, np. atkdmg lub simple. „none” pasuje do wiadomości bez szablonu. Kilka nazw oznacza dowolną z nich.',
           'Typy wiadomości: general, rollresult, gmrollresult, emote, whisper, desc, advancedroll (karty Beacon) i api. Gdy pole jest puste, sprawdzane są wszystkie typy oprócz poleceń api.',
-          'Tekst: jeden lub więcej fragmentów tekstu, oddzielonych &&, które muszą wystąpić wszystkie. Wielkość liter nie ma znaczenia. Tekst jest wyszukiwany także w sumach rzutów i wynikach tabel losowych, a także w surowej treści wiadomości, którą Sprawdź pokazuje pod Surowa treść: w przypadku karty Beacon jest to jej HTML.',
+          'Tekst: jeden lub więcej fragmentów tekstu, oddzielonych &&, które muszą wystąpić wszystkie. Wielkość liter nie ma znaczenia. Tekst jest wyszukiwany także w sumach rzutów i wynikach tabel losowych, a także w surowej treści wiadomości, którą Zbadaj pokazuje pod Surowa treść: w przypadku karty Beacon jest to jej HTML.',
           '## w tekście oznacza rzut inline; warunki rzutu dotyczą wtedy tylko znalezionych tam rzutów. Bez ## sprawdzany jest każdy rzut w wiadomości.',
           'Tekst może być wyrażeniem regularnym zamiast zwykłego tekstu (--regex on).',
           'Tekst wykluczony: fragmenty tekstu, oddzielone &&, które zatrzymują listener, gdy wystąpi którykolwiek z nich, np. --text sword --exclude dagger. Są wyszukiwane tak jak tekst, a przy --regex on czytane jako wyrażenia regularne.',
           'Nadawcy / postacie: nazwa wyświetlana na czacie lub nazwa postaci w szablonie rzutu. Gracze: wyświetlana nazwa gracza.',
-          'Pola szablonu: warunki na polach, które wyświetla Sprawdź, np. subcategory=Attack lub title~sword, oddzielone &&. = i != porównują całą wartość, ~ i !~ szukają w niej tekstu, a wielkość liter nie ma znaczenia. Brakujące pole liczy się jako puste. Używaj tego zamiast --text, gdy chodzi o jedno pole, bo --text przeszukuje też ukryty HTML karty Beacon.',
+          'Pola szablonu: warunki na polach, które wyświetla Zbadaj, np. subcategory=Attack lub title~sword, oddzielone &&. = i != porównują całą wartość, ~ i !~ szukają w niej tekstu, a wielkość liter nie ma znaczenia. Brakujące pole liczy się jako puste. Używaj tego zamiast --text, gdy chodzi o jedno pole, bo --text przeszukuje też ukryty HTML karty Beacon.',
         ],
       },
       templates: {
         heading: 'Nazwy szablonów rzutów',
         points: [
           'Szablon rzutu to układ, w jakim karta postaci wyświetla wyniki rzutów. Jego nazwa to część po template: w makrze, więc &{template:atkdmg} to szablon atkdmg. Każda karta ma własne nazwy.',
-          'Najszybszy sposób na znalezienie nazwy: kliknij Sprawdź następną wiadomość, wykonaj rzut z karty postaci i odczytaj wiersz Szablon rzutu, który CRL wyśle Ci szeptem.',
+          'Najszybszy sposób na znalezienie nazwy: kliknij Zbadaj następną wiadomość, wykonaj rzut z karty postaci i odczytaj wiersz Szablon rzutu, który CRL wyśle Ci szeptem.',
           'Nazwę możesz też odczytać w makrze przycisku na karcie postaci albo w źródle karty na GitHubie, gdzie każdy szablon to <rolltemplate class="sheet-rolltemplate-NAME">.',
           'Szablony popularnych kart postaci:',
         ],
         colSheet: 'Karta postaci',
         colNames: 'Nazwy szablonów',
+        anyGame: 'Dowolna gra (wbudowane)',
         links: 'Więcej o szablonach rzutów:',
         builtIn: 'Roll20: wbudowane szablony rzutów',
         dnd5e2014: 'Roll20: szablony rzutów D&D 5e (2014)',
@@ -8898,12 +9324,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Warunki rzutów',
         points: [
           'Wynik rzutu: krytyczny sukces (najwyższa ścianka kości lub zakres cs), krytyczna porażka (1 lub zakres cf), sukces (co najmniej jedna kość osiąga próg zapisany w rzucie, np. 1d20>15 lub pula kości 5d6>4), porażka (rzut z progiem bez sukcesów). Kilka wyników oznacza dowolny z nich.',
-          'Sukces i porażka działają tylko z rzutami, które zawierają własny próg. Ataki, rzuty obronne i testy z kart D&D to zwykłe rzuty, np. 1d20+5, bo karta nie zna AC ani DC, więc nigdy nie są sukcesem ani porażką. Aby reagować na osiągnięcie AC lub DC, użyj opcji Suma rzutu, np. >=15.',
+          'Sukces i porażka działają tylko z rzutami, które zawierają własny próg. Ataki, rzuty obronne i testy atrybutów z kart D&D to zwykłe rzuty, np. 1d20+5, bo karta nie zna KP ani ST, więc nigdy nie są sukcesem ani porażką. Aby reagować na osiągnięcie KP lub ST, użyj opcji Suma rzutu, np. >=15.',
           'Suma rzutu: liczba, porównanie, np. >=15, lub zakres, np. 19-20.',
           'Naturalna kość: ścianka, na którą upadła kość, np. 20 lub <=2.',
-          'Sprawdzane kości: auto bierze pod uwagę tylko d20, jeśli rzucono taką kością, więc kości obrażeń z najwyższym wynikiem nie liczą się jako krytyki. Aby to zmienić, wybierz dowolną kość lub rozmiar, np. d100.',
+          'Sprawdzane kości: auto bierze pod uwagę tylko d20, jeśli rzucono taką kością, więc kości obrażeń z najwyższym wynikiem nie liczą się jako krytyczne sukcesy. Aby to zmienić, wybierz Dowolna kość lub rozmiar, np. d100.',
           'Odrzucone kości (ułatwienie i utrudnienie) oraz przerzucone kości są ignorowane.',
-          'Karta D&D 5E by Roll20 (2014) rzuca z ułatwieniem i utrudnieniem jako dwa osobne rzuty d20 (r1 i r2), więc CRL sprawdza oba: przy ułatwieniu 1 na niższej kości nadal liczy się jako krytyczna porażka, a przy utrudnieniu 20 na wyższej kości nadal liczy się jako krytyczny sukces.',
+          'Karta D&D 5E by Roll20 (2014) zawsze rzuca dwiema kośćmi d20 (r1 i r2). CRL sprawdza tę, którą karta zachowuje: r1 przy zwykłym rzucie, wyższą przy ułatwieniu i niższą przy utrudnieniu. Gdy karta jest ustawiona na rzut zawsze z ułatwieniem, pokazuje obie, a gracz wybiera, więc CRL sprawdza obie. Listener z r2=## w tekście nadal sprawdza r2.',
           'Listener uruchamia się, gdy co najmniej jeden rzut spełnia wszystkie warunki rzutu.',
         ],
       },
@@ -8911,7 +9337,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Polecenia czatu',
         intro:
           'Wszystkie polecenia są tylko dla MG. Listener można wskazać nazwą lub identyfikatorem.',
-        mods: 'Inne mody, takie jak ScriptCards, również mogą wysyłać te polecenia. Ich odpowiedzi są szeptane do GM.',
+        mods: 'Inne mody, takie jak ScriptCards, również mogą wysyłać te polecenia. Ich odpowiedzi trafiają szeptem do MG.',
         colCommand: 'Polecenie',
         colDesc: 'Działanie',
       },
@@ -8967,7 +9393,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Każdy wiersz jest wysyłany jako osobna wiadomość na czacie, z wyjątkiem bloku {{ … }} rozciągniętego na kilka wierszy (szablonu rzutu lub skryptu ScriptCards), który pozostaje w całości.',
           'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
-          'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego tokena (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
+          'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
           'Listenery są sprawdzane po kolei. Listener z ustawieniem Zatrzymaj po tym nie pozwala kolejnym listenerom uruchomić się na tej samej wiadomości.',
           'Czas odnowienia nie pozwala listenerowi uruchomić się ponownie przez podaną liczbę sekund.',
           'CRL ignoruje własne wiadomości. Jeśli listener mimo to uruchomi się więcej niż 20 razy w ciągu 10 sekund, zostanie wyłączony, a MG dostanie powiadomienie.',
@@ -8976,9 +9402,9 @@ const CustomizableRollListenerMod = (() => {
       inspector: {
         heading: 'Inspektor',
         points: [
-          'Kliknij Sprawdź następną wiadomość, a potem wykonaj rzut. CRL wyśle szeptem to, co zobaczył: typ wiadomości, nadawcę, postać, szablon i jego pola, każdy rzut z kośćmi, tekst przeszukiwany przez listenery, surową treść (wiadomość w postaci wysłanej przez Roll20, ze skróconymi osadzonymi obrazami, którą przeszukuje też --text) oraz powód, dla którego każdy listener się uruchomił lub nie.',
+          'Kliknij Zbadaj następną wiadomość, a potem wykonaj rzut. CRL wyśle szeptem to, co zobaczył: typ wiadomości, nadawcę, postać, szablon i jego pola, każdy rzut z kośćmi, tekst przeszukiwany przez listenery, surową treść (wiadomość w postaci wysłanej przez Roll20, ze skróconymi osadzonymi obrazami, którą przeszukuje też --text) oraz powód, dla którego każdy listener się uruchomił lub nie.',
           'Użyj go, aby poznać nazwę szablonu karty postaci lub zobaczyć, co wysyła karta Beacon (np. D&D 2024).',
-          'Karty Beacon wysyłają okienka rzutów zamiast szablonów rzutów. CRL je odczytuje: szablon to pierwsza klasa okienka (dnd-2024 dla D&D 2024), postać, tytuł (np. Test Zręczności) i podkategoria stają się polami, a każdy rzut w rozbiciu jest rzutem, więc warunki krytycznego sukcesu, krytycznej porażki, sumy i naturalnej kości działają.',
+          'Karty Beacon wysyłają okienka rzutów zamiast szablonów rzutów. CRL je odczytuje: szablon to pierwsza klasa okienka (dnd-2024 dla D&D 2024), postać, tytuł (np. test Zręczności) i subcategory stają się polami, a każdy rzut w rozbiciu jest rzutem, więc warunki krytycznego sukcesu, krytycznej porażki, sumy i naturalnej kości działają.',
         ],
       },
       settings: {
@@ -9000,6 +9426,8 @@ const CustomizableRollListenerMod = (() => {
           'Tekst zawierający tylko zwykłe znaki staje się zwykłym tekstem i teraz nie rozróżnia wielkości liter. Tekst z symbolami wyrażeń regularnych pozostaje wyrażeniem regularnym.',
           'Listenery z wynikiem rzutu, ale bez ##, kończyły się wcześniej błędem „not parseable”; teraz sprawdzają każdy rzut w wiadomości.',
           'Porażka oznacza teraz rzut z progiem bez sukcesów; rzut równy progowi jest sukcesem.',
+          'Wersja 1 sprawdzała każdą wiadomość, w tym polecenia API takie jak !splay fireballsound, więc przekonwertowane listenery sprawdzają każdy typ wiadomości. Listenery zaktualizowane przez wersje od 2.0.0 do 2.1.0 pomijają polecenia API; gdy taki listener po raz pierwszy pasowałby do polecenia API, CRL szepcze MG przycisk, który to naprawia.',
+          'Aby naprawić naraz wszystkie zaktualizowane listenery, wpisz !crl allowapi. Polecenie wymienia listenery pomijające polecenia API i pyta przed ich zmianą.',
           'Polecenia z wersji 1 nadal działają:',
         ],
         colV1: 'Wersja 1',
@@ -9009,10 +9437,10 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Rozwiązywanie problemów',
         points: [
           'Nic się nie dzieje: sprawdź, czy Nasłuchiwanie i listener są włączone, a potem użyj inspektora, aby zobaczyć, który filtr nie pasuje.',
-          'Rzuty z karty postaci nie są rozpoznawane: sprawdź jeden z nich; nazwa szablonu i pola, które zobaczysz, to właśnie to, po czym należy filtrować.',
+          'Rzuty z karty postaci nie są rozpoznawane: zbadaj jeden z nich; nazwa szablonu i pola, które zobaczysz, to właśnie to, po czym należy filtrować.',
           'Karty Beacon (np. D&D 2024) wymagają piaskownicy Experimental, aby mody widziały ich rzuty.',
           'Polecenia używające @{…} lub %{…} tracą je po wpisaniu do !crl; zamiast tego edytuj zdolność w Dzienniku.',
-          'Kości obrażeń liczone jako krytyki: ustaw Sprawdzane kości na d20.',
+          'Kości obrażeń liczone jako krytyczne sukcesy: ustaw Sprawdzane kości na d20.',
           'Błędy są zapisywane w konsoli API z przedrostkiem „Customizable Roll Listener”.',
         ],
       },
@@ -9021,7 +9449,8 @@ const CustomizableRollListenerMod = (() => {
         body: 'Wybierz język za pomocą !crl config language lub opcji One-Click Language. Obsługiwane języki:',
         colCode: 'Kod',
         colName: 'Język',
-        colNative: 'Nazwa oryginalna',
+        colNative: 'Nazwa rodzima',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Autorzy',
@@ -9031,11 +9460,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Strona wiki wersji 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz materiał Pomoc.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+    },
   };
 
   const TRANSLATION$6 = {
     titles: {
-      ready: 'O Customizable Roll Listener está pronto.',
       settings: 'Definições do CRL',
       languages: 'Escolha um idioma',
       help: 'Comandos do CRL',
@@ -9073,6 +9508,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Ouvintes',
       turnOn: 'Ligar escuta',
       turnOff: 'Desligar escuta',
+      hideReady: 'Ocultar ao carregar',
+      allowApi: 'Verificar comandos API',
+      allowApiAll: 'Corrigir todos os ouvintes',
+      confirmAllowApi: 'Sim, alterar',
     },
     prompts: {
       newName: 'Nome do novo ouvinte',
@@ -9081,17 +9520,17 @@ const CustomizableRollListenerMod = (() => {
       commands: 'Comandos - separe as linhas com duas barras invertidas',
       templates:
         'Modelos de lançamento separados por espaços - none para nenhum modelo - vazio para qualquer um - Inspecionar mostra o modelo de um lançamento',
-      types: 'Tipos de mensagem separados por espaços - vazio para qualquer um, exceto api',
+      types: 'Tipos de mensagem separados por espaços - vazio para qualquer um exceto api',
       text: 'Texto a procurar - consulte o folheto Help - vazio para qualquer um',
       exclude: 'Texto que bloqueia o ouvinte - separe os excertos com && - vazio para nenhum',
       regex: 'Como interpretar o texto',
-      who: 'Nomes de oradores ou personagens separados por vírgulas - vazio para qualquer um',
+      who: 'Nomes de autores ou personagens separados por vírgulas - vazio para qualquer um',
       players: 'Nomes de jogadores separados por vírgulas - vazio para qualquer um',
-      fields: 'Campos do modelo, como subcategory=Attack && title~sword - vazio para qualquer um',
+      fields: 'Campos do modelo como subcategory=Attack && title~sword - vazio para qualquer um',
       results: 'Resultado do lançamento',
       total:
-        'Total do lançamento, como 15 ou 19-20 - consulte o folheto Help - vazio para qualquer um',
-      natural: 'Resultado natural do dado, como 20 ou 1-2 - vazio para qualquer um',
+        'Total do lançamento como 15 ou 19-20 - consulte o folheto Help - vazio para qualquer um',
+      natural: 'Resultado natural do dado como 20 ou 1-2 - vazio para qualquer um',
       dice: 'Que dados as verificações consideram',
       cooldown: 'Segundos de espera antes de voltar a ser acionado - 0 para nenhum',
       speaker: 'Enviar comandos como',
@@ -9129,7 +9568,7 @@ const CustomizableRollListenerMod = (() => {
       text: 'Texto',
       exclude: 'Texto excluído',
       regex: 'O texto é',
-      who: 'Oradores / personagens',
+      who: 'Autores / personagens',
       players: 'Jogadores',
       fields: 'Campos do modelo',
       results: 'Resultado do lançamento',
@@ -9158,10 +9597,14 @@ const CustomizableRollListenerMod = (() => {
         label: 'Idioma',
         desc: 'Idioma dos menus, mensagens e folhetos.',
       },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      },
     },
     inspect: {
       type: 'Tipo',
-      who: 'Orador',
+      who: 'Autor',
       character: 'Personagem',
       player: 'Jogador',
       template: 'Modelo de lançamento',
@@ -9172,6 +9615,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dados',
       table: 'tabela',
       target: 'tem um alvo de sucesso',
+      notKept: 'não mantido pela ficha, por isso não é verificado',
       crit: 'crítico',
       fumble: 'falha crítica',
       text: 'Texto (tal como os ouvintes o leem)',
@@ -9182,7 +9626,7 @@ const CustomizableRollListenerMod = (() => {
         disabled: 'desligado',
         type: 'o tipo de mensagem não corresponde',
         template: 'o modelo de lançamento não corresponde',
-        who: 'o orador ou a personagem não corresponde',
+        who: 'o autor ou a personagem não corresponde',
         player: 'o jogador não corresponde',
         field: 'o campo do modelo não corresponde',
         text: 'texto não encontrado',
@@ -9200,6 +9644,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'A escuta está desligada. Escreva !crl on para a ligar.',
       readyHint:
         '{count} ouvinte(s). Escreva !crl para ver o menu ou !crl help para ver todos os comandos.',
+      apiSkipped:
+        'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 verificavam-nos; as atualizações anteriores à 2.2.0 perderam isso.',
+      confirmAllowApi:
+        '{count} ouvinte(s) ignoram os comandos API: {names}. Fazer com que todos verifiquem os comandos API, como faziam os ouvintes da versão 1? Os ouvintes criados na versão 2 também ignoram os comandos API, por isso continue apenas se cada um deles deve reagir a comandos como !splay.',
+      allowApiDone: '{count} ouvinte(s) verificam agora os comandos API.',
+      allowApiNone: 'Todos os ouvintes já verificam os comandos API.',
       loopStopped:
         'O ouvinte "{name}" foi acionado demasiadas vezes em pouco tempo, provavelmente porque os seus comandos o voltam a acionar, por isso foi desligado.',
       noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -9212,7 +9662,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'Os folhetos "{help}" e "{deck}" foram recriados.',
     },
     errors: {
-      gmOnly: 'Só o mestre pode utilizar os comandos do Customizable Roll Listener.',
+      gmOnly: 'Só o Mestre pode utilizar os comandos do Customizable Roll Listener.',
       unexpected: 'Algo correu mal: {message}',
       unknownCommand: 'Comando desconhecido "{command}".',
       badOption: 'Opção desconhecida --{option}.',
@@ -9236,7 +9686,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'O valor "{value}" não é válido para {key}.',
     },
     hints: {
-      gmOnly: 'Peça ao seu mestre que configure ouvintes por si.',
+      gmOnly: 'Peça ao seu Mestre que configure ouvintes por si.',
       unknownCommand: 'Escreva !crl help para ver todos os comandos.',
       badOption:
         'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
@@ -9254,7 +9704,7 @@ const CustomizableRollListenerMod = (() => {
       badCooldown: 'Utilize um número inteiro de segundos entre 0 e 3600.',
       badSpeaker: 'Utilize default, crl ou roller.',
       badSetting: 'As definições são: {keys}.',
-      noStore: 'Verifique se há erros na consola da API e reinicie o sandbox.',
+      noStore: 'Verifique se há erros na consola da API e reinicie a sandbox.',
     },
     help: {
       menu: 'Mostra a lista de ouvintes.',
@@ -9267,6 +9717,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Move um ouvinte para antes ou depois na ordem pela qual os ouvintes são verificados.',
       test: 'Executa já os comandos de um ouvinte, como se tivesse saído um 20 natural.',
       delete: 'Apaga um ouvinte e os seus comandos (pede confirmação).',
+      allowApi:
+        'Faz com que cada ouvinte que ignora os comandos API os verifique, como os ouvintes da versão 1 (pede confirmação).',
       inspect: 'Sussurra uma análise da próxima mensagem do chat e dos ouvintes que acionaria.',
       inspectOff: 'Deixa de esperar por uma mensagem para inspecionar.',
       onOff: 'Liga ou desliga toda a escuta.',
@@ -9283,7 +9735,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Esta personagem pertence ao mod Customizable Roll Listener. Cada habilidade é um ouvinte: a habilidade guarda os comandos a executar e a sua descrição guarda as regras do ouvinte.',
       bioHelp:
-        'Pode editar os comandos aqui. Altere as regras com !crl ou a partir do folheto Command Deck. Apagar uma habilidade apaga o respetivo ouvinte.',
+        'Pode editar os comandos aqui. Altere as regras com !crl ou a partir do folheto Command Deck (Painel de comandos). Apagar uma habilidade apaga o respetivo ouvinte.',
     },
     deck: {
       subtitle: 'Painel de comandos',
@@ -9295,7 +9747,7 @@ const CustomizableRollListenerMod = (() => {
       toolsDesc:
         'Inspecione uma mensagem do chat, altere as definições, recrie os folhetos ou leia a ajuda.',
       footer:
-        'Todos os comandos são exclusivos do mestre. Consulte o folheto "{help}" para mais pormenores.',
+        'Todos os comandos são exclusivos do Mestre. Consulte o folheto "{help}" para mais pormenores.',
     },
     handout: {
       versionLabel: 'Versão',
@@ -9308,7 +9760,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Escreva !crl no chat (ou clique em Ouvintes no folheto Command Deck).',
+          'Escreva !crl no chat (ou clique em Ouvintes no folheto Command Deck, o Painel de comandos).',
           'Clique em Novo ouvinte e dê-lhe um nome, como Som de Crítico.',
           'Clique em Alterar junto a Resultado do lançamento e escolha Crítico.',
           'Clique em Definir comandos e introduza o que executar, por exemplo !roll20AM --audio,play|Crit.',
@@ -9320,9 +9772,9 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Som em qualquer acerto crítico, de qualquer ficha: --results crit',
           'Tabela de falhas críticas num 1 natural no modelo de ataque do D&D 5e 2014: --templates atkdmg atk --natural 1',
-          'Reagir ao resultado de uma tabela aleatória: --text Combate',
+          'Reagir ao resultado de uma tabela aleatória: --text Combat',
           'Apenas para uma personagem: --who Alice',
-          'Total de 20 ou mais no primeiro lançamento em linha de um lançamento de "Força": --text Força && ## --total >=20',
+          'Total de 20 ou mais no primeiro lançamento em linha de um lançamento de "Strength": --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new Som de Crítico --results crit --commands !roll20AM --audio,play|Crit',
@@ -9340,7 +9792,7 @@ const CustomizableRollListenerMod = (() => {
           '## no texto representa um lançamento em linha; as verificações de lançamento passam então a considerar apenas os lançamentos aí encontrados. Sem ##, são verificados todos os lançamentos da mensagem.',
           'O texto pode ser uma expressão regular em vez de texto simples (--regex on).',
           'Texto excluído: excertos de texto, separados por &&, que bloqueiam o ouvinte quando aparece qualquer um deles, como --text sword --exclude dagger. São procurados como o texto e lidos como expressões regulares com --regex on.',
-          'Oradores / personagens: o nome apresentado no chat, ou o nome da personagem no modelo de lançamento. Jogadores: o nome de apresentação do jogador.',
+          'Autores / personagens: o nome apresentado no chat, ou o nome da personagem no modelo de lançamento. Jogadores: o nome de apresentação do jogador.',
           'Campos do modelo: condições sobre os campos que Inspecionar apresenta, como subcategory=Attack ou title~sword, separadas por &&. = e != comparam o valor completo, ~ e !~ procuram texto nele, e maiúsculas e minúsculas são ignoradas. Um campo em falta conta como vazio. Utilize-o em vez de --text quando pretender um único campo, porque --text também procura no HTML oculto de um cartão Beacon.',
         ],
       },
@@ -9354,6 +9806,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Ficha',
         colNames: 'Nomes de modelos',
+        anyGame: 'Qualquer jogo (incorporado)',
         links: 'Mais sobre modelos de lançamento:',
         builtIn: 'Roll20: modelos de lançamento incorporados',
         dnd5e2014: 'Roll20: modelos de lançamento do D&D 5e (2014)',
@@ -9363,20 +9816,20 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Verificações de lançamento',
         points: [
           'Resultado do lançamento: crítico (a face mais alta do dado, ou o intervalo cs), falha crítica (um 1, ou o intervalo cf), sucesso (pelo menos um dado atinge o alvo escrito no lançamento, como em 1d20>15 ou na reserva de dados 5d6>4), falha (um lançamento com alvo e nenhum sucesso). Vários resultados significam qualquer um deles.',
-          'Sucesso e falha só funcionam com lançamentos que trazem o seu próprio alvo. Ataques, testes de resistência e testes de atributo das fichas de D&D são lançamentos simples como 1d20+5, porque a ficha não conhece a AC nem a DC, pelo que nunca são um sucesso nem uma falha. Para reagir quando uma AC ou DC é alcançada, utilize Total do lançamento, como >=15.',
+          'Sucesso e falha só funcionam com lançamentos que trazem o seu próprio alvo. Ataques, testes de resistência e testes de atributo das fichas de D&D são lançamentos simples como 1d20+5, porque a ficha não conhece a CA nem a CD, pelo que nunca são um sucesso nem uma falha. Para reagir quando uma CA ou CD é alcançada, utilize Total do lançamento, como >=15.',
           'Total do lançamento: um número, uma comparação como >=15 ou um intervalo como 19-20.',
           'Dado natural: a face em que o dado caiu, como 20 ou <=2.',
           'Dados verificados: auto considera apenas os d20 quando foi lançado algum, por isso os dados de dano que tiram a face mais alta não contam como críticos. Escolha Qualquer dado, ou um tamanho como d100, para mudar isto.',
           'Os dados descartados (vantagem e desvantagem) e os dados relançados são ignorados.',
-          'A ficha D&D 5E by Roll20 (2014) lança vantagem e desvantagem como dois lançamentos de d20 separados (r1 e r2), por isso o CRL verifica ambos: com vantagem, um 1 no dado mais baixo continua a contar como falha crítica, e com desvantagem, um 20 no dado mais alto continua a contar como crítico.',
+          'A ficha D&D 5E by Roll20 (2014) lança sempre dois d20 (r1 e r2). O CRL verifica o que a ficha mantém: r1 num lançamento normal, o mais alto com vantagem e o mais baixo com desvantagem. Quando a ficha está configurada para lançar sempre com vantagem, mostra ambos e o jogador escolhe, por isso o CRL verifica ambos. Um ouvinte com r2=## no texto continua a verificar r2.',
           'Um ouvinte é acionado quando pelo menos um lançamento cumpre todas as verificações de lançamento.',
         ],
       },
       commands: {
         heading: 'Comandos de chat',
         intro:
-          'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-        mods: 'Outros mods, como os ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas para o GM.',
+          'Todos os comandos são exclusivos do Mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
+        mods: 'Outros mods, como o ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas ao Mestre.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -9393,7 +9846,7 @@ const CustomizableRollListenerMod = (() => {
         exclude:
           'Texto que bloqueia o ouvinte: se aparecer qualquer excerto, não é acionado. Separe os excertos com &&. Procurado como --text.',
         regex: 'on para ler o texto como expressões regulares, off para texto simples.',
-        who: 'Nomes de oradores ou personagens, separados por vírgulas.',
+        who: 'Nomes de autores ou personagens, separados por vírgulas.',
         players: 'Nomes de apresentação dos jogadores, separados por vírgulas.',
         fields:
           'Condições sobre campos do modelo, separadas por &&: name=value (é), name!=value (não é), name~text (contém), name!~text (não contém). Com --regex on, ~ lê uma expressão regular.',
@@ -9435,13 +9888,13 @@ const CustomizableRollListenerMod = (() => {
           'Os comandos podem usar lançamentos em linha, modelos de lançamento, @{Character|attribute} e %{Character|ability}. As referências ao token selecionado (@{selected|…}) e as consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
           'Os ouvintes são verificados por ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
           'O tempo de espera impede que um ouvinte volte a ser acionado durante esse número de segundos.',
-          'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o mestre é avisado.',
+          'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o Mestre é avisado.',
         ],
       },
       inspector: {
         heading: 'O inspetor',
         points: [
-          'Clique em Inspecionar próxima mensagem e faça o lançamento. O CRL sussurra o que viu: o tipo de mensagem, o orador, a personagem, o modelo e os seus campos, cada lançamento com os seus dados, o texto em que os ouvintes procuram, o conteúdo em bruto (a mensagem tal como o Roll20 a enviou, com as imagens incorporadas encurtadas, onde --text também procura) e porque é que cada ouvinte foi ou não acionado.',
+          'Clique em Inspecionar próxima mensagem e faça o lançamento. O CRL sussurra o que viu: o tipo de mensagem, o autor, a personagem, o modelo e os seus campos, cada lançamento com os seus dados, o texto em que os ouvintes procuram, o conteúdo em bruto (a mensagem tal como o Roll20 a enviou, com as imagens incorporadas encurtadas, onde --text também procura) e porque é que cada ouvinte foi ou não acionado.',
           'Utilize-o para descobrir o nome do modelo de uma ficha, ou para ver o que uma ficha Beacon (como a de D&D 2024) envia.',
           'As fichas Beacon publicam cartões de lançamento em vez de modelos de lançamento. O CRL lê-os: o modelo é a primeira classe do cartão (dnd-2024 para D&D 2024), a personagem, o título (como Teste de Destreza) e a subcategoria tornam-se campos, e cada lançamento do detalhe é um lançamento, por isso as verificações de crítico, falha crítica, total e dado natural funcionam.',
         ],
@@ -9465,6 +9918,8 @@ const CustomizableRollListenerMod = (() => {
           'O texto que só contém caracteres comuns passa a texto simples e agora ignora maiúsculas e minúsculas. O texto que usa símbolos de expressão regular continua a ser uma expressão regular.',
           'Os ouvintes com resultado de lançamento mas sem ## falhavam com "not parseable"; agora verificam todos os lançamentos da mensagem.',
           'Falha significa agora um lançamento com alvo sem nenhum sucesso; um lançamento exatamente no alvo é um sucesso.',
+          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao Mestre um botão que corrige isso.',
+          'Para corrigir todos os ouvintes atualizados de uma só vez, escreva !crl allowapi. Indica os ouvintes que ignoram os comandos API e pergunta antes de os alterar.',
           'Os comandos da versão 1 continuam a funcionar:',
         ],
         colV1: 'Versão 1',
@@ -9475,7 +9930,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Não acontece nada: verifique se a Escuta e o ouvinte estão ligados e, de seguida, utilize o inspetor para ver que filtro falha.',
           'Os lançamentos de uma ficha não são reconhecidos: inspecione um; o nome do modelo e os campos que mostra são o que deve usar nos filtros.',
-          'As fichas Beacon (como a de D&D 2024) precisam do sandbox Experimental de mods para que os mods vejam os seus lançamentos.',
+          'As fichas Beacon (como a de D&D 2024) precisam da sandbox Experimental de mods para que os mods vejam os seus lançamentos.',
           'Os comandos que usam @{…} ou %{…} perdem-nos quando são escritos em !crl; nesse caso, edite a habilidade no Diário.',
           'Dados de dano contados como críticos: defina Dados verificados como d20.',
           'Os erros são registados na consola da API com o prefixo "Customizable Roll Listener".',
@@ -9487,6 +9942,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -9496,11 +9952,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Página da wiki da versão 1',
       },
     },
+    welcome: {
+      body: 'O **Customizable Roll Listener {version}** está instalado. Executa comandos de chat quando aparece no chat um lançamento ou uma mensagem correspondente. Crie o primeiro ouvinte com {button}, ou abra o folheto de Ajuda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    },
   };
 
   const TRANSLATION$5 = {
     titles: {
-      ready: 'O Customizable Roll Listener está pronto.',
       settings: 'Configurações do CRL',
       languages: 'Escolha um idioma',
       help: 'Comandos do CRL',
@@ -9538,6 +10000,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Ouvintes',
       turnOn: 'Ligar escuta',
       turnOff: 'Desligar escuta',
+      hideReady: 'Ocultar ao carregar',
+      allowApi: 'Verificar comandos API',
+      allowApiAll: 'Corrigir todos os ouvintes',
+      confirmAllowApi: 'Sim, alterar',
     },
     prompts: {
       newName: 'Nome do novo ouvinte',
@@ -9546,16 +10012,16 @@ const CustomizableRollListenerMod = (() => {
       commands: 'Comandos - separe as linhas com duas barras invertidas',
       templates:
         'Modelos de rolagem separados por espaços - none para nenhum modelo - vazio para qualquer um - Inspecionar mostra o modelo de uma rolagem',
-      types: 'Tipos de mensagem separados por espaços - vazio para qualquer um, exceto api',
+      types: 'Tipos de mensagem separados por espaços - vazio para qualquer um exceto api',
       text: 'Texto a procurar - veja o folheto Help - vazio para qualquer um',
       exclude: 'Texto que bloqueia o ouvinte - separe os trechos com && - vazio para nenhum',
       regex: 'Como ler o texto',
-      who: 'Nomes de falantes ou personagens separados por vírgulas - vazio para qualquer um',
+      who: 'Nomes de autores ou personagens separados por vírgulas - vazio para qualquer um',
       players: 'Nomes de jogadores separados por vírgulas - vazio para qualquer um',
-      fields: 'Campos do modelo, como subcategory=Attack && title~sword - vazio para qualquer um',
+      fields: 'Campos do modelo como subcategory=Attack && title~sword - vazio para qualquer um',
       results: 'Resultado da rolagem',
-      total: 'Total da rolagem, como 15 ou 19-20 - veja o folheto Help - vazio para qualquer um',
-      natural: 'Resultado natural do dado, como 20 ou 1-2 - vazio para qualquer um',
+      total: 'Total da rolagem como 15 ou 19-20 - veja o folheto Help - vazio para qualquer um',
+      natural: 'Resultado natural do dado como 20 ou 1-2 - vazio para qualquer um',
       dice: 'Quais dados as verificações consideram',
       cooldown: 'Segundos de espera antes de acionar novamente - 0 para nenhum',
       speaker: 'Enviar comandos como',
@@ -9593,7 +10059,7 @@ const CustomizableRollListenerMod = (() => {
       text: 'Texto',
       exclude: 'Texto excluído',
       regex: 'O texto é',
-      who: 'Falantes / personagens',
+      who: 'Autores / personagens',
       players: 'Jogadores',
       fields: 'Campos do modelo',
       results: 'Resultado da rolagem',
@@ -9622,10 +10088,14 @@ const CustomizableRollListenerMod = (() => {
         label: 'Idioma',
         desc: 'Idioma dos menus, mensagens e folhetos.',
       },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+      },
     },
     inspect: {
       type: 'Tipo',
-      who: 'Falante',
+      who: 'Autor',
       character: 'Personagem',
       player: 'Jogador',
       template: 'Modelo de rolagem',
@@ -9636,6 +10106,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dados',
       table: 'tabela',
       target: 'tem um alvo de sucesso',
+      notKept: 'não mantido pela ficha, então não é verificado',
       crit: 'crítico',
       fumble: 'falha crítica',
       text: 'Texto (como os ouvintes o leem)',
@@ -9646,7 +10117,7 @@ const CustomizableRollListenerMod = (() => {
         disabled: 'desligado',
         type: 'o tipo de mensagem não corresponde',
         template: 'o modelo de rolagem não corresponde',
-        who: 'o falante ou personagem não corresponde',
+        who: 'o autor ou o personagem não corresponde',
         player: 'o jogador não corresponde',
         field: 'o campo do modelo não corresponde',
         text: 'texto não encontrado',
@@ -9664,6 +10135,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'A escuta está desligada. Digite !crl on para ligá-la.',
       readyHint:
         '{count} ouvinte(s). Digite !crl para ver o menu ou !crl help para ver todos os comandos.',
+      apiSkipped:
+        'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 os verificavam; atualizações anteriores à 2.2.0 perderam isso.',
+      confirmAllowApi:
+        '{count} ouvinte(s) ignoram comandos API: {names}. Fazer todos verificarem comandos API, como os ouvintes da versão 1 faziam? Ouvintes criados na versão 2 também ignoram comandos API, então continue só se cada um deles deve reagir a comandos como !splay.',
+      allowApiDone: '{count} ouvinte(s) agora verificam comandos API.',
+      allowApiNone: 'Todos os ouvintes já verificam comandos API.',
       loopStopped:
         'O ouvinte "{name}" foi acionado vezes demais em pouco tempo, provavelmente porque seus comandos o acionam de novo, então ele foi desligado.',
       noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -9676,7 +10153,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'Os folhetos "{help}" e "{deck}" foram recriados.',
     },
     errors: {
-      gmOnly: 'Somente o mestre pode usar os comandos do Customizable Roll Listener.',
+      gmOnly: 'Somente o Mestre pode usar os comandos do Customizable Roll Listener.',
       unexpected: 'Algo deu errado: {message}',
       unknownCommand: 'Comando desconhecido "{command}".',
       badOption: 'Opção desconhecida --{option}.',
@@ -9700,7 +10177,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'O valor "{value}" não é válido para {key}.',
     },
     hints: {
-      gmOnly: 'Peça ao seu mestre para configurar ouvintes para você.',
+      gmOnly: 'Peça ao seu Mestre para configurar ouvintes para você.',
       unknownCommand: 'Digite !crl help para ver todos os comandos.',
       badOption:
         'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
@@ -9730,6 +10207,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Move um ouvinte para antes ou depois na ordem em que os ouvintes são verificados.',
       test: 'Executa os comandos de um ouvinte agora, como se tivesse saído um 20 natural.',
       delete: 'Exclui um ouvinte e seus comandos (pede confirmação).',
+      allowApi:
+        'Faz todo ouvinte que ignora comandos API verificá-los, como os ouvintes da versão 1 (pede confirmação).',
       inspect:
         'Sussurra uma análise da próxima mensagem do chat e de quais ouvintes ela acionaria.',
       inspectOff: 'Para de esperar uma mensagem para inspecionar.',
@@ -9747,7 +10226,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Este personagem pertence ao mod Customizable Roll Listener. Cada habilidade é um ouvinte: a habilidade guarda os comandos a executar, e sua descrição guarda as regras do ouvinte.',
       bioHelp:
-        'Você pode editar os comandos aqui. Altere as regras com !crl ou pelo folheto Command Deck. Excluir uma habilidade exclui o ouvinte dela.',
+        'Você pode editar os comandos aqui. Altere as regras com !crl ou pelo folheto Command Deck (Painel de comandos). Excluir uma habilidade exclui o ouvinte dela.',
     },
     deck: {
       subtitle: 'Painel de comandos',
@@ -9759,7 +10238,7 @@ const CustomizableRollListenerMod = (() => {
       toolsDesc:
         'Inspecione uma mensagem do chat, altere as configurações, recrie os folhetos ou leia a ajuda.',
       footer:
-        'Todos os comandos são exclusivos do mestre. Veja o folheto "{help}" para mais detalhes.',
+        'Todos os comandos são exclusivos do Mestre. Veja o folheto "{help}" para mais detalhes.',
     },
     handout: {
       versionLabel: 'Versão',
@@ -9772,7 +10251,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Digite !crl no chat (ou clique em Ouvintes no folheto Command Deck).',
+          'Digite !crl no chat (ou clique em Ouvintes no folheto Command Deck, o Painel de comandos).',
           'Clique em Novo ouvinte e dê um nome a ele, como Som de Crítico.',
           'Clique em Alterar ao lado de Resultado da rolagem e escolha Crítico.',
           'Clique em Definir comandos e informe o que executar, por exemplo !roll20AM --audio,play|Crit.',
@@ -9784,9 +10263,9 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Som em qualquer acerto crítico, de qualquer ficha: --results crit',
           'Tabela de falhas críticas com 1 natural no modelo de ataque do D&D 5e 2014: --templates atkdmg atk --natural 1',
-          'Reagir ao resultado de uma tabela rolável: --text Combate',
+          'Reagir ao resultado de uma tabela rolável: --text Combat',
           'Só para um personagem: --who Alice',
-          'Total de 20 ou mais na primeira rolagem em linha de uma rolagem de "Força": --text Força && ## --total >=20',
+          'Total de 20 ou mais na primeira rolagem em linha de uma rolagem de "Strength": --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new Som de Crítico --results crit --commands !roll20AM --audio,play|Crit',
@@ -9804,7 +10283,7 @@ const CustomizableRollListenerMod = (() => {
           '## no texto representa uma rolagem em linha; as verificações de rolagem então consideram só as rolagens encontradas ali. Sem ##, todas as rolagens da mensagem são verificadas.',
           'O texto pode ser uma expressão regular em vez de texto simples (--regex on).',
           'Texto excluído: trechos de texto, separados por &&, que bloqueiam o ouvinte quando qualquer um deles aparece, como --text sword --exclude dagger. Eles são procurados como o texto e lidos como expressões regulares com --regex on.',
-          'Falantes / personagens: o nome mostrado no chat, ou o nome do personagem no modelo de rolagem. Jogadores: o nome de exibição do jogador.',
+          'Autores / personagens: o nome mostrado no chat, ou o nome do personagem no modelo de rolagem. Jogadores: o nome de exibição do jogador.',
           'Campos do modelo: condições sobre os campos que Inspecionar lista, como subcategory=Attack ou title~sword, separadas por &&. = e != comparam o valor inteiro, ~ e !~ procuram texto nele, e maiúsculas e minúsculas são ignoradas. Um campo ausente conta como vazio. Use isso em vez de --text quando quiser um único campo, porque --text também procura no HTML oculto de um cartão do Beacon.',
         ],
       },
@@ -9818,6 +10297,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Ficha',
         colNames: 'Nomes de modelos',
+        anyGame: 'Qualquer jogo (nativo)',
         links: 'Mais sobre modelos de rolagem:',
         builtIn: 'Roll20: modelos de rolagem nativos',
         dnd5e2014: 'Roll20: modelos de rolagem do D&D 5e (2014)',
@@ -9827,20 +10307,20 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Verificações de rolagem',
         points: [
           'Resultado da rolagem: crítico (a face mais alta do dado, ou o intervalo cs), falha crítica (um 1, ou o intervalo cf), sucesso (pelo menos um dado atinge o alvo escrito na rolagem, como em 1d20>15 ou na parada de dados 5d6>4), falha (uma rolagem com alvo e nenhum sucesso). Vários resultados significam qualquer um deles.',
-          'Sucesso e falha só funcionam com rolagens que trazem o próprio alvo. Ataques, testes de resistência e testes de habilidade das fichas de D&D são rolagens simples como 1d20+5, porque a ficha não conhece a AC nem a DC, então nunca são um sucesso nem uma falha. Para reagir quando uma AC ou DC é alcançada, use Total da rolagem, como >=15.',
+          'Sucesso e falha só funcionam com rolagens que trazem o próprio alvo. Ataques, testes de resistência e testes de habilidade das fichas de D&D são rolagens simples como 1d20+5, porque a ficha não conhece a CA nem a CD, então nunca são um sucesso nem uma falha. Para reagir quando uma CA ou CD é alcançada, use Total da rolagem, como >=15.',
           'Total da rolagem: um número, uma comparação como >=15 ou um intervalo como 19-20.',
           'Dado natural: a face que o dado mostrou, como 20 ou <=2.',
           'Dados verificados: auto considera só os d20 quando algum foi rolado, então dados de dano que tiram a face mais alta não contam como críticos. Escolha Qualquer dado, ou um tamanho como d100, para mudar isso.',
           'Dados descartados (vantagem e desvantagem) e dados rerrolados são ignorados.',
-          'A ficha D&D 5E by Roll20 (2014) rola vantagem e desvantagem como duas rolagens de d20 separadas (r1 e r2), então o CRL verifica as duas: com vantagem, um 1 no dado menor ainda conta como falha crítica, e com desvantagem, um 20 no dado maior ainda conta como crítico.',
+          'A ficha D&D 5E by Roll20 (2014) sempre rola dois d20 (r1 e r2). O CRL verifica o que a ficha mantém: r1 em uma rolagem normal, o maior com vantagem e o menor com desvantagem. Quando a ficha está configurada para sempre rolar com vantagem, ela mostra os dois e o jogador escolhe, então o CRL verifica os dois. Um ouvinte com r2=## no texto continua verificando r2.',
           'Um ouvinte é acionado quando pelo menos uma rolagem atende a todas as verificações de rolagem.',
         ],
       },
       commands: {
         heading: 'Comandos de chat',
         intro:
-          'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-        mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o GM.',
+          'Todos os comandos são exclusivos do Mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
+        mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o Mestre.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -9857,7 +10337,7 @@ const CustomizableRollListenerMod = (() => {
         exclude:
           'Texto que bloqueia o ouvinte: se qualquer trecho aparecer, ele não é acionado. Separe os trechos com &&. Procurado como --text.',
         regex: 'on para ler o texto como expressões regulares, off para texto simples.',
-        who: 'Nomes de falantes ou personagens, separados por vírgulas.',
+        who: 'Nomes de autores ou personagens, separados por vírgulas.',
         players: 'Nomes de exibição dos jogadores, separados por vírgulas.',
         fields:
           'Condições sobre campos do modelo, separadas por &&: name=value (é), name!=value (não é), name~text (contém), name!~text (não contém). Com --regex on, ~ lê uma expressão regular.',
@@ -9899,13 +10379,13 @@ const CustomizableRollListenerMod = (() => {
           'Os comandos podem usar rolagens em linha, modelos de rolagem, @{Character|attribute} e %{Character|ability}. Referências ao token selecionado (@{selected|…}) e consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
           'Os ouvintes são verificados em ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
           'A recarga impede que um ouvinte seja acionado de novo durante esse número de segundos.',
-          'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o mestre é avisado.',
+          'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o Mestre é avisado.',
         ],
       },
       inspector: {
         heading: 'O inspetor',
         points: [
-          'Clique em Inspecionar próxima mensagem e faça a rolagem. O CRL sussurra o que viu: o tipo de mensagem, o falante, o personagem, o modelo e seus campos, cada rolagem com seus dados, o texto em que os ouvintes procuram, o conteúdo bruto (a mensagem como o Roll20 a enviou, com as imagens incorporadas encurtadas, em que --text também procura) e por que cada ouvinte foi ou não acionado.',
+          'Clique em Inspecionar próxima mensagem e faça a rolagem. O CRL sussurra o que viu: o tipo de mensagem, o autor, o personagem, o modelo e seus campos, cada rolagem com seus dados, o texto em que os ouvintes procuram, o conteúdo bruto (a mensagem como o Roll20 a enviou, com as imagens incorporadas encurtadas, em que --text também procura) e por que cada ouvinte foi ou não acionado.',
           'Use-o para descobrir o nome do modelo de uma ficha, ou para ver o que uma ficha Beacon (como a de D&D 2024) envia.',
           'As fichas Beacon publicam cartões de rolagem em vez de modelos de rolagem. O CRL os lê: o modelo é a primeira classe do cartão (dnd-2024 para D&D 2024), o personagem, o título (como Teste de Destreza) e a subcategoria viram campos, e cada rolagem do detalhamento é uma rolagem, então as verificações de crítico, falha crítica, total e dado natural funcionam.',
         ],
@@ -9929,6 +10409,8 @@ const CustomizableRollListenerMod = (() => {
           'Texto com apenas caracteres comuns vira texto simples e agora ignora maiúsculas e minúsculas. Texto com símbolos de expressão regular continua sendo uma expressão regular.',
           'Ouvintes com resultado de rolagem mas sem ## falhavam com "not parseable"; agora eles verificam todas as rolagens da mensagem.',
           'Falha agora significa uma rolagem com alvo sem nenhum sucesso; uma rolagem exatamente no alvo é um sucesso.',
+          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, então os ouvintes convertidos verificam todos os tipos de mensagem. Ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao Mestre um botão que corrige isso.',
+          'Para corrigir todos os ouvintes atualizados de uma vez, digite !crl allowapi. Ele lista os ouvintes que ignoram comandos API e pergunta antes de alterá-los.',
           'Os comandos da versão 1 continuam funcionando:',
         ],
         colV1: 'Versão 1',
@@ -9951,6 +10433,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -9960,11 +10443,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Página da wiki da versão 1',
       },
     },
+    welcome: {
+      body: 'O **Customizable Roll Listener {version}** está instalado. Ele executa comandos de chat quando uma rolagem ou mensagem correspondente aparece no chat. Crie seu primeiro ouvinte com {button}, ou abra o folheto de ajuda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
   };
 
   const TRANSLATION$4 = {
     titles: {
-      ready: 'Customizable Roll Listener готов к работе.',
       settings: 'Настройки CRL',
       languages: 'Выбор языка',
       help: 'Команды CRL',
@@ -10000,8 +10489,12 @@ const CustomizableRollListenerMod = (() => {
       enable: 'Включить',
       disable: 'Выключить',
       menu: 'Слушатели',
-      turnOn: 'Прослушивание вкл.',
-      turnOff: 'Прослушивание выкл.',
+      turnOn: 'Слушать: вкл.',
+      turnOff: 'Слушать: выкл.',
+      hideReady: 'Скрыть при загрузке',
+      allowApi: 'Проверять команды API',
+      allowApiAll: 'Исправить всех слушателей',
+      confirmAllowApi: 'Да, изменить',
     },
     prompts: {
       newName: 'Имя нового слушателя',
@@ -10009,21 +10502,20 @@ const CustomizableRollListenerMod = (() => {
       target: 'Имя слушателя',
       commands: 'Команды — строки разделяются двумя обратными косыми чертами',
       templates:
-        'Шаблоны бросков через пробел — none, если без шаблона — пусто, если любой — инспектор показывает шаблон броска',
-      types: 'Типы сообщений через пробел — пусто, если любой, кроме api',
-      text: 'Искомый текст — см. раздаточный материал «Справка» — пусто, если любой',
+        'Шаблоны бросков через пробел — none для бросков без шаблона — пусто для любого — инспектор покажет шаблон броска',
+      types: 'Типы сообщений через пробел — пусто для любых кроме api',
+      text: 'Искомый текст — подробнее в справке — пусто для любого',
       exclude:
-        'Текст, который останавливает слушателя — фрагменты разделяются && — пусто, если нет',
+        'Исключённый текст останавливает слушателя — фрагменты разделяются && — пусто: без исключений',
       regex: 'Как читать текст',
-      who: 'Имена отправителей или персонажей через запятую — пусто, если любые',
-      players: 'Имена игроков через запятую — пусто, если любые',
-      fields: 'Поля шаблона, например subcategory=Attack && title~sword — пусто, если любые',
+      who: 'Имена отправителей или персонажей через запятую — пусто для всех',
+      players: 'Имена игроков через запятую — пусто для всех',
+      fields: 'Поля шаблона (например subcategory=Attack && title~sword) — пусто для любых',
       results: 'Результат броска',
-      total:
-        'Сумма броска, например 15 или 19-20 — см. раздаточный материал «Справка» — пусто, если любая',
-      natural: 'Натуральный результат кубика, например 20 или 1-2 — пусто, если любой',
+      total: 'Сумма броска (например 15 или 19-20) — подробнее в справке — пусто для любой',
+      natural: 'Натуральный результат кубика (например 20 или 1-2) — пусто для любого',
       dice: 'Какие кубики проверяются',
-      cooldown: 'Сколько секунд ждать до повторного срабатывания — 0, если без перезарядки',
+      cooldown: 'Сколько секунд ждать до повторного срабатывания — 0 без перезарядки',
       speaker: 'Отправлять команды от имени',
     },
     choices: {
@@ -10037,7 +10529,7 @@ const CustomizableRollListenerMod = (() => {
       allButApi: 'Любой (кроме команд API)',
       plain: 'Обычный текст',
       regex: 'Регулярное выражение',
-      diceAuto: 'Авто (d20, если брошен)',
+      diceAuto: 'Авто (d20, если брошены)',
       diceAny: 'Любой кубик',
       seconds: '{seconds} с',
       speaker: {
@@ -10088,6 +10580,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Язык',
         desc: 'Язык меню, сообщений и раздаточных материалов.',
       },
+      showReadyMessage: {
+        label: 'Показывать сообщение о готовности при загрузке',
+        desc: 'При каждом запуске песочницы API присылать мастеру шёпотом короткую карточку с кнопками «Меню», «Справка» и «Настройки».',
+      },
     },
     inspect: {
       type: 'Тип',
@@ -10102,6 +10598,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'кубики',
       table: 'таблица',
       target: 'есть порог успеха',
+      notKept: 'лист не оставил этот бросок, поэтому он не проверяется',
       crit: 'крит. успех',
       fumble: 'крит. провал',
       text: 'Текст (как его видят слушатели)',
@@ -10130,6 +10627,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Прослушивание выключено. Введите !crl on, чтобы включить его.',
       readyHint:
         'Слушателей: {count}. Введите !crl, чтобы открыть меню, или !crl help, чтобы увидеть все команды.',
+      apiSkipped:
+        'Слушатель «{name}» совпал бы с этой командой API, но он пропускает команды API. Слушатели версии 1 их проверяли; обновления до 2.2.0 это убрали.',
+      confirmAllowApi:
+        'Слушатели, пропускающие команды API ({count}): {names}. Разрешить им всем проверять команды API, как это делали слушатели версии 1? Слушатели, созданные в версии 2, тоже пропускают команды API, поэтому продолжайте, только если каждый из них должен реагировать на команды вроде !splay.',
+      allowApiDone: 'Слушатели, теперь проверяющие команды API: {count}.',
+      allowApiNone: 'Все слушатели уже проверяют команды API.',
       loopStopped:
         'Слушатель «{name}» срабатывал слишком часто за короткое время — вероятно, его команды снова его запускают, — поэтому он выключен.',
       noCommands: 'У слушателя «{name}» нет команд для выполнения.',
@@ -10196,12 +10699,14 @@ const CustomizableRollListenerMod = (() => {
       move: 'Переместить слушателя выше или ниже в порядке проверки.',
       test: 'Выполнить команды слушателя сейчас, как будто выпала натуральная 20.',
       delete: 'Удалить слушателя и его команды (с подтверждением).',
+      allowApi:
+        'Разрешить каждому слушателю, пропускающему команды API, проверять их, как в версии 1 (с подтверждением).',
       inspect:
         'Прислать шёпотом разбор следующего сообщения в чате и список слушателей, которые на него сработают.',
       inspectOff: 'Перестать ждать сообщение для проверки.',
       onOff: 'Включить или выключить всё прослушивание.',
       config: 'Показать или изменить общие настройки.',
-      journal: 'Пересоздать раздаточные материалы «Справка» и «Панель команд».',
+      journal: 'Пересоздать раздаточные материалы со справкой и панелью команд.',
       help: 'Показать этот список.',
       optionsTitle: 'Параметры',
       options:
@@ -10214,7 +10719,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Этот персонаж принадлежит моду Customizable Roll Listener. Каждая способность — это один слушатель: в самой способности хранятся выполняемые команды, а в её описании — правила слушателя.',
       bioHelp:
-        'Здесь можно редактировать команды. Правила меняются через !crl или в раздаточном материале «Панель команд». Удаление способности удаляет и её слушателя.',
+        'Здесь можно редактировать команды. Правила меняются через !crl или на панели команд (раздаточный материал Command Deck). Удаление способности удаляет и её слушателя.',
     },
     deck: {
       subtitle: 'Панель команд',
@@ -10230,16 +10735,16 @@ const CustomizableRollListenerMod = (() => {
     },
     handout: {
       versionLabel: 'Версия',
-      subtitle: 'Слушай кубики — слушай действие',
+      subtitle: 'Услышь кубики — услышь действие',
       footer: 'Кнопки для всех команд — в раздаточном материале «{deck}».',
       overview: {
         heading: 'Обзор',
-        body: 'Customizable Roll Listener (CRL) следит за чатом и выполняет выбранные вами команды, когда сообщение подходит под слушателя. Слушатель может учитывать шаблон броска, текст, отправителя сообщения и броски в нём: критические успехи, критические провалы, успехи, провалы, суммы и натуральные результаты кубиков. Командой может быть всё, что можно ввести в чат, включая команды других модов, поэтому CRL может проигрывать звуки, бросать по таблицам, отправлять эмоции, ставить маркеры состояний и многое другое.',
+        body: 'Customizable Roll Listener (CRL) следит за чатом и выполняет выбранные вами команды, когда сообщение подходит под слушателя. Слушатель может учитывать шаблон броска, текст, отправителя сообщения и броски в нём: критические успехи, критические провалы, успехи, провалы, суммы и натуральные результаты кубиков. Командой может быть всё, что можно ввести в чат, включая команды других модов, поэтому CRL может проигрывать звуки, бросать по таблицам, отправлять эмоуты, ставить маркеры состояний и многое другое.',
       },
       quickStart: {
         heading: 'Быстрый старт',
         steps: [
-          'Введите !crl в чате (или нажмите «Слушатели» в раздаточном материале «Панель команд»).',
+          'Введите !crl в чате (или нажмите «Слушатели» на панели команд — в раздаточном материале Command Deck).',
           'Нажмите «Новый слушатель» и задайте имя, например «Звук крита».',
           'Нажмите «Изменить» рядом с пунктом «Результат броска» и выберите «Критический успех».',
           'Нажмите «Задать команды» и введите, что нужно выполнить, например !roll20AM --audio,play|Crit.',
@@ -10285,6 +10790,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Лист',
         colNames: 'Имена шаблонов',
+        anyGame: 'Любая игра (встроенные)',
         links: 'Подробнее о шаблонах бросков:',
         builtIn: 'Roll20: встроенные шаблоны бросков',
         dnd5e2014: 'Roll20: шаблоны бросков D&D 5e (2014)',
@@ -10294,19 +10800,19 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Проверки броска',
         points: [
           'Результат броска: критический успех (максимальная грань кубика или диапазон cs), критический провал (1 или диапазон cf), успех (хотя бы один кубик достиг порога, записанного в броске, например 1d20>15 или пул кубиков 5d6>4), провал (бросок с порогом без единого успеха). Если указано несколько результатов, подходит любой.',
-          'Успех и провал работают только с бросками, в которых записан собственный порог. Атаки, спасброски и проверки из листов D&D — это обычные броски вроде 1d20+5: лист не знает AC или DC, поэтому они никогда не бывают успехом или провалом. Чтобы реагировать на достижение AC или DC, используйте «Сумма броска», например >=15.',
+          'Успех и провал работают только с бросками, в которых записан собственный порог. Атаки, спасброски и проверки из листов D&D — это обычные броски вроде 1d20+5: лист не знает КД или Сл, поэтому они никогда не бывают успехом или провалом. Чтобы реагировать на достижение КД или Сл, используйте «Сумма броска», например >=15.',
           'Сумма броска: число, сравнение, например >=15, или диапазон, например 19-20.',
           'Натуральный результат: грань, выпавшая на кубике, например 20 или <=2.',
           'Проверяемые кубики: auto смотрит только на d20, если они были брошены, поэтому максимальная грань на кубиках урона не считается критом. Чтобы это изменить, выберите любой кубик или размер, например d100.',
           'Отброшенные кубики (преимущество и помеха) и переброшенные кубики не учитываются.',
-          'Лист D&D 5E by Roll20 (2014) бросает преимущество и помеху как два отдельных броска d20 (r1 и r2), поэтому CRL проверяет оба: при преимуществе 1 на меньшем кубике всё равно считается критическим провалом, а при помехе 20 на большем кубике всё равно считается критическим успехом.',
+          'Лист D&D 5E by Roll20 (2014) всегда бросает две d20 (r1 и r2). CRL проверяет ту, которую оставляет лист: r1 при обычном броске, большую при преимуществе и меньшую при помехе. Если лист настроен всегда бросать с преимуществом, он показывает обе и выбирает игрок, поэтому CRL проверяет обе. Слушатель с r2=## в тексте по-прежнему проверяет r2.',
           'Слушатель срабатывает, когда хотя бы один бросок проходит все проверки броска.',
         ],
       },
       commands: {
         heading: 'Команды чата',
         intro: 'Все команды доступны только мастеру. Слушателя можно указать по имени или по ID.',
-        mods: 'Другие моды, такие как ScriptCards, тоже могут отправлять эти команды. Их ответы шёпотом приходят ГМ.',
+        mods: 'Другие моды, такие как ScriptCards, тоже могут отправлять эти команды. Их ответы приходят мастеру шёпотом.',
         colCommand: 'Команда',
         colDesc: 'Что делает',
       },
@@ -10395,6 +10901,8 @@ const CustomizableRollListenerMod = (() => {
           'Текст из одних обычных символов становится обычным текстом и теперь ищется без учёта регистра. Текст с символами регулярных выражений остаётся регулярным выражением.',
           'Слушатели с результатом броска, но без ##, раньше завершались ошибкой «not parseable»; теперь они проверяют каждый бросок в сообщении.',
           'fail теперь означает бросок с порогом без единого успеха; бросок, ровно достигший порога, — успех.',
+          'Версия 1 проверяла каждое сообщение, включая команды API вроде !splay fireballsound, поэтому преобразованные слушатели проверяют все типы сообщений. Слушатели, обновлённые версиями 2.0.0–2.1.0, пропускают команды API; когда такой слушатель впервые совпал бы с командой API, CRL шёпотом присылает мастеру кнопку, которая это исправляет.',
+          'Чтобы исправить всех обновлённых слушателей сразу, введите !crl allowapi. Команда покажет слушателей, пропускающих команды API, и спросит перед изменением.',
           'Команды версии 1 по-прежнему работают:',
         ],
         colV1: 'Версия 1',
@@ -10417,6 +10925,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Код',
         colName: 'Язык',
         colNative: 'Самоназвание',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Авторы',
@@ -10426,11 +10935,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Вики-страница версии 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** установлен. Он выполняет команды чата, когда в чате появляется подходящий бросок или сообщение. Создайте первого слушателя кнопкой «{button}» или откройте раздаточный материал со справкой.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
   };
 
   const TRANSLATION$3 = {
     titles: {
-      ready: 'Customizable Roll Listener está listo.',
       settings: 'Ajustes de CRL',
       languages: 'Elige un idioma',
       help: 'Comandos de CRL',
@@ -10458,7 +10973,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Dejar de inspeccionar',
       new: 'Nuevo oyente',
       openJournal: 'Abrir en el Diario',
-      rebuildJournal: 'Regenerar folletos',
+      rebuildJournal: 'Regenerar documentos',
       rename: 'Renombrar',
       setCommands: 'Definir comandos',
       settings: 'Ajustes',
@@ -10468,6 +10983,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Oyentes',
       turnOn: 'Activar escucha',
       turnOff: 'Desactivar escucha',
+      hideReady: 'Ocultar al cargar',
+      allowApi: 'Comprobar comandos API',
+      allowApiAll: 'Corregir todos los oyentes',
+      confirmAllowApi: 'Sí, cambiarlos',
     },
     prompts: {
       newName: 'Nombre del nuevo oyente',
@@ -10477,17 +10996,17 @@ const CustomizableRollListenerMod = (() => {
       templates:
         'Plantillas de tirada separadas por espacios - none para sin plantilla - vacío para cualquiera - Inspeccionar muestra la plantilla de una tirada',
       types: 'Tipos de mensaje separados por espacios - vacío para cualquiera excepto api',
-      text: 'Texto que buscar - consulta el folleto Help - vacío para cualquiera',
+      text: 'Texto que buscar - consulta el documento de ayuda - vacío para cualquiera',
       exclude: 'Texto que detiene al oyente - separa los fragmentos con && - vacío para ninguno',
       regex: 'Cómo interpretar el texto',
-      who: 'Nombres de hablantes o personajes separados por comas - vacío para cualquiera',
+      who: 'Nombres de autores o personajes separados por comas - vacío para cualquiera',
       players: 'Nombres de jugadores separados por comas - vacío para cualquiera',
       fields:
-        'Campos de la plantilla, como subcategory=Attack && title~sword - vacío para cualquiera',
+        'Campos de la plantilla como subcategory=Attack && title~sword - vacío para cualquiera',
       results: 'Resultado de la tirada',
       total:
-        'Total de la tirada, como 15 o 19-20 - consulta el folleto Help - vacío para cualquiera',
-      natural: 'Resultado natural del dado, como 20 o 1-2 - vacío para cualquiera',
+        'Total de la tirada como 15 o 19-20 - consulta el documento de ayuda - vacío para cualquiera',
+      natural: 'Resultado natural del dado como 20 o 1-2 - vacío para cualquiera',
       dice: 'Qué dados miran las comprobaciones',
       cooldown: 'Segundos de espera antes de volver a activarse - 0 para ninguno',
       speaker: 'Enviar comandos como',
@@ -10507,7 +11026,7 @@ const CustomizableRollListenerMod = (() => {
       diceAny: 'Cualquier dado',
       seconds: '{seconds} s',
       speaker: {
-        default: 'Ajuste predeterminado',
+        default: 'Ajuste por defecto',
         crl: 'CRL',
         roller: 'Quien tira',
       },
@@ -10525,7 +11044,7 @@ const CustomizableRollListenerMod = (() => {
       text: 'Texto',
       exclude: 'Texto excluido',
       regex: 'El texto es',
-      who: 'Hablantes / personajes',
+      who: 'Autores / personajes',
       players: 'Jugadores',
       fields: 'Campos de la plantilla',
       results: 'Resultado de la tirada',
@@ -10552,12 +11071,16 @@ const CustomizableRollListenerMod = (() => {
       },
       language: {
         label: 'Idioma',
-        desc: 'Idioma de los menús, mensajes y folletos.',
+        desc: 'Idioma de los menús, mensajes y documentos.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar el aviso de listo al cargar',
+        desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     inspect: {
       type: 'Tipo',
-      who: 'Hablante',
+      who: 'Autor',
       character: 'Personaje',
       player: 'Jugador',
       template: 'Plantilla de tirada',
@@ -10568,6 +11091,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dados',
       table: 'tabla',
       target: 'tiene un objetivo de éxito',
+      notKept: 'la hoja no lo conserva, así que no se comprueba',
       crit: 'crítico',
       fumble: 'pifia',
       text: 'Texto (tal como lo leen los oyentes)',
@@ -10578,7 +11102,7 @@ const CustomizableRollListenerMod = (() => {
         disabled: 'desactivado',
         type: 'el tipo de mensaje no coincide',
         template: 'la plantilla de tirada no coincide',
-        who: 'el hablante o el personaje no coincide',
+        who: 'el autor o el personaje no coincide',
         player: 'el jugador no coincide',
         field: 'el campo de la plantilla no coincide',
         text: 'texto no encontrado',
@@ -10596,6 +11120,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'La escucha está desactivada. Escribe !crl on para activarla.',
       readyHint:
         '{count} oyente(s). Escribe !crl para ver el menú o !crl help para ver todos los comandos.',
+      apiSkipped:
+        'El oyente "{name}" coincidiría con este comando API, pero omite los comandos API. Los oyentes de la versión 1 los comprobaban; las actualizaciones anteriores a la 2.2.0 lo perdieron.',
+      confirmAllowApi:
+        '{count} oyente(s) omiten los comandos API: {names}. ¿Hacer que todos comprueben los comandos API, como hacían los oyentes de la versión 1? Los oyentes creados en la versión 2 también omiten los comandos API, así que continúa solo si cada uno de ellos debe reaccionar a comandos como !splay.',
+      allowApiDone: '{count} oyente(s) comprueban ahora los comandos API.',
+      allowApiNone: 'Todos los oyentes ya comprueban los comandos API.',
       loopStopped:
         'El oyente "{name}" se activó demasiadas veces en poco tiempo, probablemente porque sus comandos lo vuelven a activar, así que se ha desactivado.',
       noCommands: 'El oyente "{name}" no tiene comandos que ejecutar.',
@@ -10604,7 +11134,7 @@ const CustomizableRollListenerMod = (() => {
       deleted: 'Se eliminó el oyente "{name}".',
       inspectOn: 'Se inspeccionará el siguiente mensaje del chat y se te susurrará el resultado.',
       inspectOff: 'Se ha desactivado el inspector.',
-      journalRebuilt: 'Se regeneraron los folletos "{help}" y "{deck}".',
+      journalRebuilt: 'Se regeneraron los documentos "{help}" y "{deck}".',
     },
     errors: {
       gmOnly: 'Solo un DJ puede usar los comandos de Customizable Roll Listener.',
@@ -10661,23 +11191,25 @@ const CustomizableRollListenerMod = (() => {
       move: 'Adelanta o retrasa un oyente en el orden en que se comprueban los oyentes.',
       test: 'Ejecuta ahora los comandos de un oyente, como si se hubiera sacado un 20 natural.',
       delete: 'Elimina un oyente y sus comandos (pide confirmación).',
+      allowApi:
+        'Hace que todos los oyentes que omiten los comandos API los comprueben, como los oyentes de la versión 1 (pide confirmación).',
       inspect: 'Susurra un desglose del siguiente mensaje del chat y qué oyentes activaría.',
       inspectOff: 'Deja de esperar un mensaje que inspeccionar.',
       onOff: 'Activa o desactiva toda la escucha.',
       config: 'Muestra o cambia los ajustes globales.',
-      journal: 'Regenera los folletos Help y Command Deck.',
+      journal: 'Regenera los documentos Help y Command Deck.',
       help: 'Muestra esta lista.',
       optionsTitle: 'Opciones',
       options:
         'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
       placeholders:
         'Los comandos pueden usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
-      handouts: 'El folleto "{help}" lo explica todo; el folleto "{deck}" tiene botones.',
+      handouts: 'El documento "{help}" lo explica todo; el documento "{deck}" tiene botones.',
     },
     store: {
       bio: 'Este personaje pertenece al mod Customizable Roll Listener. Cada habilidad es un oyente: la habilidad contiene los comandos que se ejecutan y su descripción contiene las reglas del oyente.',
       bioHelp:
-        'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el folleto Command Deck. Borrar una habilidad borra su oyente.',
+        'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el documento Command Deck (Panel de comandos). Borrar una habilidad borra su oyente.',
     },
     deck: {
       subtitle: 'Panel de comandos',
@@ -10687,14 +11219,14 @@ const CustomizableRollListenerMod = (() => {
       listeningDesc: 'Activa o desactiva todos los oyentes a la vez.',
       tools: 'Herramientas',
       toolsDesc:
-        'Inspecciona un mensaje del chat, cambia los ajustes, regenera los folletos o lee la ayuda.',
+        'Inspecciona un mensaje del chat, cambia los ajustes, regenera los documentos o lee la ayuda.',
       footer:
-        'Todos los comandos son solo para el DJ. Consulta el folleto "{help}" para más detalles.',
+        'Todos los comandos son solo para el DJ. Consulta el documento "{help}" para más detalles.',
     },
     handout: {
       versionLabel: 'Versión',
       subtitle: 'Escucha los dados, escucha la acción',
-      footer: 'Los botones de todos los comandos están en el folleto "{deck}".',
+      footer: 'Los botones de todos los comandos están en el documento "{deck}".',
       overview: {
         heading: 'Descripción general',
         body: 'Customizable Roll Listener (CRL) vigila el chat y ejecuta los comandos que elijas cuando un mensaje coincide con un oyente. Un oyente puede fijarse en la plantilla de tirada, el texto, quién envió el mensaje y las tiradas que contiene: críticos, pifias, éxitos, fallos, totales y resultados naturales de los dados. Los comandos pueden ser cualquier cosa que escribirías en el chat, incluidos comandos de otros mods, así que CRL puede reproducir sonidos, tirar en tablas, publicar emotes, aplicar marcadores de estado y mucho más.',
@@ -10702,7 +11234,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
-          'Escribe !crl en el chat (o haz clic en Oyentes en el folleto Command Deck).',
+          'Escribe !crl en el chat (o haz clic en Oyentes en el documento Command Deck, el Panel de comandos).',
           'Haz clic en Nuevo oyente y ponle un nombre, como Sonido Crítico.',
           'Haz clic en Cambiar junto a Resultado de la tirada y elige Crítico.',
           'Haz clic en Definir comandos e introduce lo que se debe ejecutar, por ejemplo !roll20AM --audio,play|Crit.',
@@ -10714,9 +11246,9 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Sonido con cualquier crítico, desde cualquier hoja: --results crit',
           'Tabla de pifias con un 1 natural en la plantilla de ataque de D&D 5e 2014: --templates atkdmg atk --natural 1',
-          'Reaccionar al resultado de una tabla aleatoria: --text Combate',
+          'Reaccionar al resultado de una tabla aleatoria: --text Combat',
           'Solo para un personaje: --who Alice',
-          'Un total de 20 o más en la primera tirada en línea de una tirada de "Fuerza": --text Fuerza && ## --total >=20',
+          'Un total de 20 o más en la primera tirada en línea de una tirada de "Strength": --text Strength && ## --total >=20',
         ],
         code: [
           '!crl new Sonido Crítico --results crit --commands !roll20AM --audio,play|Crit',
@@ -10734,7 +11266,7 @@ const CustomizableRollListenerMod = (() => {
           '## en el texto representa una tirada en línea; entonces las comprobaciones de tirada solo miran las tiradas que haya ahí. Sin ##, se comprueban todas las tiradas del mensaje.',
           'El texto puede ser una expresión regular en lugar de texto normal (--regex on).',
           'Texto excluido: fragmentos de texto, separados por &&, que detienen al oyente cuando aparece cualquiera de ellos, como --text sword --exclude dagger. Se buscan como el texto y se leen como expresiones regulares con --regex on.',
-          'Hablantes / personajes: el nombre que se muestra en el chat, o el nombre del personaje en la plantilla de tirada. Jugadores: el nombre visible del jugador.',
+          'Autores / personajes: el nombre que se muestra en el chat, o el nombre del personaje en la plantilla de tirada. Jugadores: el nombre visible del jugador.',
           'Campos de la plantilla: condiciones sobre los campos que lista Inspeccionar, como subcategory=Attack o title~sword, separadas por &&. = y != comparan el valor completo, ~ y !~ buscan texto en él, y no se distingue entre mayúsculas y minúsculas. Un campo que falta cuenta como vacío. Úsalo en lugar de --text cuando te refieras a un solo campo, porque --text también busca en el HTML oculto de una tarjeta de Beacon.',
         ],
       },
@@ -10748,6 +11280,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Hoja',
         colNames: 'Nombres de plantilla',
+        anyGame: 'Cualquier juego (integrado)',
         links: 'Más sobre las plantillas de tirada:',
         builtIn: 'Roll20: plantillas de tirada integradas',
         dnd5e2014: 'Roll20: plantillas de tirada de D&D 5e (2014)',
@@ -10757,12 +11290,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Comprobaciones de tirada',
         points: [
           'Resultado de la tirada: crítico (la cara más alta del dado, o el rango cs), pifia (un 1, o el rango cf), éxito (al menos un dado alcanza el objetivo escrito en la tirada, como en 1d20>15 o la reserva de dados 5d6>4), fallo (una tirada con objetivo y ningún éxito). Si hay varios resultados, vale cualquiera de ellos.',
-          'El éxito y el fallo solo funcionan con tiradas que llevan su propio objetivo. Los ataques, salvaciones y pruebas de las hojas de D&D son tiradas simples como 1d20+5, porque la hoja no conoce la AC ni la DC, así que nunca son un éxito ni un fallo. Para reaccionar cuando se alcanza una AC o una DC, usa Total de la tirada, como >=15.',
+          'El éxito y el fallo solo funcionan con tiradas que llevan su propio objetivo. Los ataques, tiradas de salvación y pruebas de las hojas de D&D son tiradas simples como 1d20+5, porque la hoja no conoce la CA ni la CD, así que nunca son un éxito ni un fallo. Para reaccionar cuando se alcanza una CA o una CD, usa Total de la tirada, como >=15.',
           'Total de la tirada: un número, una comparación como >=15 o un rango como 19-20.',
           'Dado natural: la cara en la que cayó un dado, como 20 o <=2.',
           'Dados comprobados: auto solo mira los d20 cuando se ha tirado alguno, así que los dados de daño que sacan su cara más alta no cuentan como críticos. Elige Cualquier dado, o un tamaño como d100, para cambiarlo.',
           'Se ignoran los dados descartados (ventaja y desventaja) y los dados que se vuelven a tirar.',
-          'La hoja D&D 5E by Roll20 (2014) tira la ventaja y la desventaja como dos tiradas de d20 separadas (r1 y r2), así que CRL comprueba ambas: con ventaja, un 1 en el dado más bajo sigue contando como pifia, y con desventaja, un 20 en el dado más alto sigue contando como crítico.',
+          'La hoja D&D 5E by Roll20 (2014) siempre tira dos d20 (r1 y r2). CRL comprueba el que conserva la hoja: r1 en una tirada normal, el más alto con ventaja y el más bajo con desventaja. Cuando la hoja está configurada para tirar siempre con ventaja, muestra los dos y el jugador elige, así que CRL comprueba los dos. Un oyente con r2=## en su texto sigue comprobando r2.',
           'Un oyente se activa cuando al menos una tirada cumple todas las comprobaciones de tirada.',
         ],
       },
@@ -10770,7 +11303,7 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Comandos de chat',
         intro:
           'Todos los comandos son solo para el DJ. Un oyente se puede indicar por su nombre o por su ID.',
-        mods: 'Otros mods, como ScriptCards, también pueden enviar estos comandos. Sus respuestas se susurran al GM.',
+        mods: 'Otros mods, como ScriptCards, también pueden enviar estos comandos. Sus respuestas se susurran al DJ.',
         colCommand: 'Comando',
         colDesc: 'Qué hace',
       },
@@ -10787,7 +11320,7 @@ const CustomizableRollListenerMod = (() => {
         exclude:
           'Texto que detiene al oyente: si aparece cualquier fragmento, no se activa. Separa los fragmentos con &&. Se busca como --text.',
         regex: 'on para leer el texto como expresiones regulares, off para texto normal.',
-        who: 'Nombres de hablantes o personajes, separados por comas.',
+        who: 'Nombres de autores o personajes, separados por comas.',
         players: 'Nombres visibles de los jugadores, separados por comas.',
         fields:
           'Condiciones sobre campos de la plantilla, separadas por &&: name=value (es), name!=value (no es), name~text (contiene), name!~text (no contiene). Con --regex on, ~ lee una expresión regular.',
@@ -10827,7 +11360,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Cada línea se envía como un mensaje de chat independiente, salvo un bloque {{ … }} repartido en varias líneas (una plantilla de tirada o un script de ScriptCards), que se mantiene unido.',
           'Los comandos se envían como CRL o como el personaje que tiró, según lo que indique cada oyente o los ajustes. Otros mods ven los comandos enviados por CRL como procedentes de la API.',
-          'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias al token seleccionado (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
+          'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias a la ficha seleccionada (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
           'Los oyentes se comprueban en orden. Un oyente con Detenerse tras este impide que los oyentes siguientes se activen con el mismo mensaje.',
           'El enfriamiento impide que un oyente vuelva a activarse durante esos segundos.',
           'CRL ignora sus propios mensajes. Si aun así un oyente se activa más de 20 veces en 10 segundos, se desactiva y se avisa al DJ.',
@@ -10836,7 +11369,7 @@ const CustomizableRollListenerMod = (() => {
       inspector: {
         heading: 'El inspector',
         points: [
-          'Haz clic en Inspeccionar siguiente mensaje y haz la tirada. CRL te susurra lo que ha visto: el tipo de mensaje, el hablante, el personaje, la plantilla y sus campos, cada tirada con sus dados, el texto en el que buscan los oyentes, el contenido sin procesar (el mensaje tal como lo envió Roll20, con las imágenes incrustadas acortadas, donde --text también busca) y por qué cada oyente se activó o no.',
+          'Haz clic en Inspeccionar siguiente mensaje y haz la tirada. CRL te susurra lo que ha visto: el tipo de mensaje, el autor, el personaje, la plantilla y sus campos, cada tirada con sus dados, el texto en el que buscan los oyentes, el contenido sin procesar (el mensaje tal como lo envió Roll20, con las imágenes incrustadas acortadas, donde --text también busca) y por qué cada oyente se activó o no.',
           'Úsalo para averiguar el nombre de plantilla de una hoja, o para ver qué envía una hoja Beacon (como D&D 2024).',
           'Las hojas Beacon publican tarjetas de tirada en lugar de plantillas de tirada. CRL las lee: la plantilla es la primera clase de la tarjeta (dnd-2024 para D&D 2024), el personaje, el título (como Prueba de Destreza) y la subcategoría pasan a ser campos, y cada tirada del desglose es una tirada, así que funcionan las comprobaciones de crítico, pifia, total y dado natural.',
         ],
@@ -10860,6 +11393,8 @@ const CustomizableRollListenerMod = (() => {
           'El texto que solo contiene caracteres normales pasa a ser texto normal y ahora no distingue entre mayúsculas y minúsculas. El texto que usa símbolos de expresiones regulares sigue siendo una expresión regular.',
           'Los oyentes con un resultado de tirada pero sin ## fallaban antes con "not parseable"; ahora comprueban todas las tiradas del mensaje.',
           'Fallo ahora significa una tirada con objetivo sin ningún éxito; una tirada que iguala exactamente el objetivo es un éxito.',
+          'La versión 1 comprobaba todos los mensajes, incluidos comandos API como !splay fireballsound, así que los oyentes convertidos comprueban todos los tipos de mensaje. Los oyentes actualizados por las versiones 2.0.0 a 2.1.0 omiten los comandos API; la primera vez que uno habría coincidido con un comando API, CRL susurra al DJ un botón que lo arregla.',
+          'Para corregir todos los oyentes actualizados a la vez, escribe !crl allowapi. Muestra los oyentes que omiten los comandos API y pregunta antes de cambiarlos.',
           'Los comandos de la versión 1 siguen funcionando:',
         ],
         colV1: 'Versión 1',
@@ -10882,6 +11417,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nombre nativo',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -10891,11 +11427,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Página de la wiki de la versión 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** está instalado. Ejecuta comandos de chat cuando aparece en el chat una tirada o un mensaje que coincide. Crea tu primer oyente con {button}, o abre el documento de ayuda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa "{setting}" en Ajustes.',
+    },
   };
 
   const TRANSLATION$2 = {
     titles: {
-      ready: 'Customizable Roll Listener är redo.',
       settings: 'CRL-inställningar',
       languages: 'Välj språk',
       help: 'CRL-kommandon',
@@ -10933,6 +11475,10 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Lyssnare',
       turnOn: 'Lyssning på',
       turnOff: 'Lyssning av',
+      hideReady: 'Dölj vid laddning',
+      allowApi: 'Kontrollera API-kommandon',
+      allowApiAll: 'Åtgärda alla lyssnare',
+      confirmAllowApi: 'Ja, ändra dem',
     },
     prompts: {
       newName: 'Namn på den nya lyssnaren',
@@ -10942,15 +11488,15 @@ const CustomizableRollListenerMod = (() => {
       templates:
         'Slagmallar åtskilda med mellanslag - none för ingen mall - tomt för alla - Inspektera visar vilken mall ett slag har',
       types: 'Meddelandetyper åtskilda med mellanslag - tomt för alla utom api',
-      text: 'Text att leta efter - se Help-handouten - tomt för all text',
+      text: 'Text att leta efter - se Hjälp-handouten - tomt för all text',
       exclude: 'Text som stoppar lyssnaren - skilj bitarna åt med && - tomt för ingen',
       regex: 'Hur texten ska läsas',
       who: 'Talar- eller karaktärsnamn åtskilda med kommatecken - tomt för alla',
       players: 'Spelarnamn åtskilda med kommatecken - tomt för alla',
-      fields: 'Mallfält, till exempel subcategory=Attack && title~sword - tomt för alla',
+      fields: 'Mallfält som subcategory=Attack && title~sword - tomt för alla',
       results: 'Slagresultat',
-      total: 'Slagsumma, till exempel 15 eller 19-20 - se Help-handouten - tomt för alla',
-      natural: 'Naturligt tärningsresultat, till exempel 20 eller 1-2 - tomt för alla',
+      total: 'Slagsumma som 15 eller 19-20 - se Hjälp-handouten - tomt för alla',
+      natural: 'Naturligt tärningsresultat som 20 eller 1-2 - tomt för alla',
       dice: 'Vilka tärningar kontrollerna tittar på',
       cooldown: 'Sekunder att vänta innan den kan utlösas igen - 0 för ingen väntan',
       speaker: 'Skicka kommandon som',
@@ -11017,6 +11563,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Språk',
         desc: 'Språk för menyer, meddelanden och handouts.',
       },
+      showReadyMessage: {
+        label: 'Visa klar-meddelandet vid laddning',
+        desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL:en varje gång API-sandlådan startar.',
+      },
     },
     inspect: {
       type: 'Typ',
@@ -11031,6 +11581,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'tärningar',
       table: 'tabell',
       target: 'har ett mål för lyckat',
+      notKept: 'behålls inte av formuläret, så kontrolleras inte',
       crit: 'kritiskt',
       fumble: 'fummel',
       text: 'Text (som lyssnarna läser den)',
@@ -11058,6 +11609,12 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Tog bort {count} lyssnare vars förmåga hade tagits bort.',
       listeningOff: 'Lyssningen är avstängd. Skriv !crl on för att slå på den.',
       readyHint: '{count} lyssnare. Skriv !crl för menyn eller !crl help för alla kommandon.',
+      apiSkipped:
+        'Lyssnaren "{name}" skulle matcha detta API-kommando, men den hoppar över API-kommandon. Lyssnare från version 1 kontrollerade dem; uppgraderingar före 2.2.0 tog bort det.',
+      confirmAllowApi:
+        '{count} lyssnare hoppar över API-kommandon: {names}. Ska alla kontrollera API-kommandon, som lyssnare i version 1 gjorde? Lyssnare som skapats i version 2 hoppar också över API-kommandon, så fortsätt bara om var och en av dem ska reagera på kommandon som !splay.',
+      allowApiDone: '{count} lyssnare kontrollerar nu API-kommandon.',
+      allowApiNone: 'Alla lyssnare kontrollerar redan API-kommandon.',
       loopStopped:
         'Lyssnaren "{name}" utlöstes för ofta på kort tid, troligen för att dess kommandon utlöser den igen, så den har stängts av.',
       noCommands: 'Lyssnaren "{name}" har inga kommandon att köra.',
@@ -11069,7 +11626,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'Byggde om handouterna "{help}" och "{deck}".',
     },
     errors: {
-      gmOnly: 'Endast en GM kan använda kommandona i Customizable Roll Listener.',
+      gmOnly: 'Endast en SL kan använda kommandona i Customizable Roll Listener.',
       unexpected: 'Något gick fel: {message}',
       unknownCommand: 'Okänt kommando "{command}".',
       badOption: 'Okänt alternativ --{option}.',
@@ -11093,7 +11650,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'Värdet "{value}" är inte giltigt för {key}.',
     },
     hints: {
-      gmOnly: 'Be din GM att ställa in lyssnare åt dig.',
+      gmOnly: 'Be din SL att ställa in lyssnare åt dig.',
       unknownCommand: 'Skriv !crl help för att se alla kommandon.',
       badOption:
         'Alternativen är --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands.',
@@ -11102,7 +11659,7 @@ const CustomizableRollListenerMod = (() => {
         'Använd högst {max} tecken, utan dessa: | { } [ ] \\ @ % # ? ~ eller "--", och börja inte med "-".',
       badOnOff: 'Använd on eller off.',
       badField:
-        'Använd ett fältnamn, sedan = (är), != (är inte), ~ (innehåller) eller !~ (innehåller inte), sedan värdet, till exempel subcategory=Attack. Inspektera visar ett slags fält.',
+        'Använd ett fältnamn, sedan = (är), != (är inte), ~ (innehåller) eller !~ (innehåller inte), sedan värdet, till exempel subcategory=Attack. Inspektera visar fälten i ett slag.',
       badType: 'Meddelandetyperna är: {types}.',
       badResult: 'Använd crit, fumble, success eller fail.',
       badComparison:
@@ -11123,11 +11680,13 @@ const CustomizableRollListenerMod = (() => {
       move: 'Flytta en lyssnare tidigare eller senare i den ordning lyssnarna kontrolleras.',
       test: 'Kör en lyssnares kommandon nu, som om en naturlig 20 hade slagits.',
       delete: 'Ta bort en lyssnare och dess kommandon (frågar först).',
+      allowApi:
+        'Låter varje lyssnare som hoppar över API-kommandon kontrollera dem, som lyssnare i version 1 (frågar först).',
       inspect: 'Viska en genomgång av nästa chattmeddelande och vilka lyssnare det skulle utlösa.',
       inspectOff: 'Sluta vänta på ett meddelande att inspektera.',
       onOff: 'Slå på eller av all lyssning.',
       config: 'Visa eller ändra de globala inställningarna.',
-      journal: 'Bygg om handouterna Help och Command Deck.',
+      journal: 'Bygg om handouterna Hjälp och Kommandopanel.',
       help: 'Visa den här listan.',
       optionsTitle: 'Alternativ',
       options:
@@ -11139,7 +11698,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Den här karaktären tillhör modden Customizable Roll Listener. Varje förmåga är en lyssnare: förmågan innehåller kommandona som ska köras och dess beskrivning innehåller lyssnarens regler.',
       bioHelp:
-        'Du kan redigera kommandona här. Ändra reglerna med !crl eller från handouten Command Deck. Tar du bort en förmåga tas dess lyssnare bort.',
+        'Du kan redigera kommandona här. Ändra reglerna med !crl eller från handouten Kommandopanel. Tar du bort en förmåga tas dess lyssnare bort.',
     },
     deck: {
       subtitle: 'Kommandopanel',
@@ -11150,7 +11709,7 @@ const CustomizableRollListenerMod = (() => {
       tools: 'Verktyg',
       toolsDesc:
         'Inspektera ett chattmeddelande, ändra inställningar, bygg om handouterna eller läs hjälpen.',
-      footer: 'Alla kommandon är endast för GM. Se handouten "{help}" för detaljer.',
+      footer: 'Alla kommandon är endast för SL:en. Se handouten "{help}" för detaljer.',
     },
     handout: {
       versionLabel: 'Version',
@@ -11163,7 +11722,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Snabbstart',
         steps: [
-          'Skriv !crl i chatten (eller klicka på Lyssnare i handouten Command Deck).',
+          'Skriv !crl i chatten (eller klicka på Lyssnare i handouten Kommandopanel).',
           'Klicka på Ny lyssnare och ge den ett namn, till exempel Kritljud.',
           'Klicka på Ändra bredvid Slagresultat och välj Kritiskt.',
           'Klicka på Ange kommandon och skriv vad som ska köras, till exempel !roll20AM --audio,play|Crit.',
@@ -11209,6 +11768,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Formulär',
         colNames: 'Mallnamn',
+        anyGame: 'Alla spel (inbyggda)',
         links: 'Mer om slagmallar:',
         builtIn: 'Roll20: inbyggda slagmallar',
         dnd5e2014: 'Roll20: slagmallar för D&D 5e (2014)',
@@ -11221,24 +11781,24 @@ const CustomizableRollListenerMod = (() => {
           'Lyckat och misslyckat fungerar bara med slag som har ett eget mål. Attacker, räddningsslag och färdighetsslag från D&D-rollformulär är vanliga slag som 1d20+5, eftersom formuläret inte känner till AC eller DC, så de blir aldrig lyckade eller misslyckade. För att reagera när en AC eller DC nås, använd Slagsumma, som >=15.',
           'Slagsumma: ett tal, en jämförelse som >=15, eller ett intervall som 19-20.',
           'Naturlig tärning: sidan en tärning landade på, till exempel 20, eller <=2.',
-          'Kontrollerade tärningar: auto tittar bara på d20 när en sådan slogs, så skadetärningar som visar sin högsta sida räknas inte som kritiska. Välj valfri tärning, eller en storlek som d100, för att ändra det.',
+          'Kontrollerade tärningar: auto tittar bara på d20 när en sådan slogs, så skadetärningar som visar sin högsta sida räknas inte som kritiska. Välj Valfri tärning, eller en storlek som d100, för att ändra det.',
           'Bortvalda tärningar (fördel och nackdel) och omslagna tärningar ignoreras.',
-          'Formuläret D&D 5E by Roll20 (2014) slår fördel och nackdel som två separata d20-slag (r1 och r2), så CRL kontrollerar båda: med fördel räknas en 1:a på den lägre tärningen ändå som fummel, och med nackdel räknas en 20 på den högre tärningen ändå som kritiskt.',
+          'Formuläret D&D 5E by Roll20 (2014) slår alltid två d20 (r1 och r2). CRL kontrollerar den som formuläret behåller: r1 vid ett vanligt slag, den högre med fördel och den lägre med nackdel. När formuläret är inställt på att alltid slå med fördel visar det båda och spelaren väljer, så CRL kontrollerar båda. En lyssnare med r2=## i sin text kontrollerar fortfarande r2.',
           'En lyssnare utlöses när minst ett slag uppfyller alla slagkontroller.',
         ],
       },
       commands: {
         heading: 'Chattkommandon',
         intro:
-          'Alla kommandon är endast för GM. En lyssnare kan anges med sitt namn eller sitt ID.',
-        mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till GM.',
+          'Alla kommandon är endast för SL:en. En lyssnare kan anges med sitt namn eller sitt ID.',
+        mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till SL:en.',
         colCommand: 'Kommando',
         colDesc: 'Vad det gör',
       },
       options: {
         heading: 'Lyssnaralternativ',
         intro:
-          'Lägg till dessa efter !crl new eller !crl edit. Lämna ett värde tomt, eller använd -, för att rensa det. --commands måste komma sist.',
+          'Lägg till dessa i !crl new eller !crl edit. Lämna ett värde tomt, eller använd -, för att rensa det. --commands måste komma sist.',
         colOption: 'Alternativ',
         colDesc: 'Betydelse',
         templates:
@@ -11290,7 +11850,7 @@ const CustomizableRollListenerMod = (() => {
           'Kommandon kan använda inline-slag, slagmallar, @{Character|attribute} och %{Character|ability}. Referenser till markerad token (@{selected|…}) och frågor (?{…}) fungerar inte, eftersom det inte finns någon att fråga.',
           'Lyssnarna kontrolleras i ordning. En lyssnare med Stoppa efter denna hindrar senare lyssnare från att utlösas av samma meddelande.',
           'En väntetid hindrar en lyssnare från att utlösas igen under så många sekunder.',
-          'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och GM:en meddelas.',
+          'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och SL:en meddelas.',
         ],
       },
       inspector: {
@@ -11298,7 +11858,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Klicka på Inspektera nästa meddelande och slå sedan slaget. CRL viskar vad den såg: meddelandetyp, talare, karaktär, mall och dess fält, varje slag med sina tärningar, texten som lyssnarna söker i, råinnehållet (meddelandet som Roll20 skickade det, med inbäddade bilder förkortade, som --text också söker i) och varför varje lyssnare utlöstes eller inte.',
           'Använd den för att hitta ett formulärs mallnamn, eller för att se vad ett Beacon-formulär (som D&D 2024) skickar.',
-          'Beacon-formulär skickar slagkort i stället för slagmallar. CRL läser dem: mallen är kortets första klass (dnd-2024 för D&D 2024), karaktären, titeln (som Dexterity Check) och underkategorin blir fält, och varje slag i uppdelningen är ett slag, så kontroller av kritiskt, fummel, summa och naturlig tärning fungerar.',
+          'Beacon-formulär skickar slagkort i stället för slagmallar. CRL läser dem: mallen är kortets första klass (dnd-2024 för D&D 2024), karaktären, titeln (som Dexterity Check) och subcategory blir fält, och varje slag i uppdelningen är ett slag, så kontroller av kritiskt, fummel, summa och naturlig tärning fungerar.',
         ],
       },
       settings: {
@@ -11320,6 +11880,8 @@ const CustomizableRollListenerMod = (() => {
           'Text som bara innehåller vanliga tecken blir vanlig text och skiljer nu inte på stora och små bokstäver. Text med tecken för reguljära uttryck förblir ett reguljärt uttryck.',
           'Lyssnare med ett slagresultat men utan ## misslyckades förut med "not parseable"; nu kontrollerar de alla slag i meddelandet.',
           'Misslyckat betyder nu ett slag mot mål utan lyckade; ett slag exakt på målet är lyckat.',
+          'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till SL:en som rättar det.',
+          'Skriv !crl allowapi för att åtgärda alla uppgraderade lyssnare på en gång. Det visar lyssnarna som hoppar över API-kommandon och frågar innan de ändras.',
           'Kommandona från version 1 fungerar fortfarande:',
         ],
         colV1: 'Version 1',
@@ -11342,6 +11904,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kod',
         colName: 'Språk',
         colNative: 'Eget namn',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Tack till',
@@ -11351,16 +11914,22 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wikisida för version 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** är installerat. Det kör chattkommandon när ett matchande slag eller meddelande dyker upp i chatten. Skapa din första lyssnare med {button}, eller öppna Hjälp-handouten.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
+    },
   };
 
   const TRANSLATION$1 = {
     titles: {
-      ready: 'Customizable Roll Listener hazır.',
       settings: 'CRL Ayarları',
       languages: 'Dil Seçin',
       help: 'CRL Komutları',
       confirm: 'Lütfen Onaylayın',
-      inspect: 'CRL Denetleyicisi',
+      inspect: 'CRL İnceleyicisi',
       listener: 'Dinleyici: {name}',
       listenerCommands: 'Komutlar: {name}',
     },
@@ -11391,8 +11960,12 @@ const CustomizableRollListenerMod = (() => {
       enable: 'Aç',
       disable: 'Kapat',
       menu: 'Dinleyiciler',
-      turnOn: 'Dinleme Açık',
-      turnOff: 'Dinleme Kapalı',
+      turnOn: 'Dinlemeyi Aç',
+      turnOff: 'Dinlemeyi Kapat',
+      hideReady: 'Yüklemede gizle',
+      allowApi: 'API Komutlarını Denetle',
+      allowApiAll: 'Tüm Dinleyicileri Düzelt',
+      confirmAllowApi: 'Evet, Değiştir',
     },
     prompts: {
       newName: 'Yeni dinleyicinin adı',
@@ -11400,7 +11973,7 @@ const CustomizableRollListenerMod = (() => {
       target: 'Dinleyici adı',
       commands: 'Komutlar - satırları iki ters eğik çizgiyle ayırın',
       templates:
-        'Boşlukla ayrılmış atış şablonları - şablonsuz için none - hepsi için boş - İnceleme, atışın şablonunu gösterir',
+        'Boşlukla ayrılmış atış şablonları - şablonsuz için none - hepsi için boş - İnceleyici atışın şablonunu gösterir',
       types: 'Boşlukla ayrılmış mesaj türleri - api dışındaki hepsi için boş',
       text: 'Aranacak metin - Yardım belgesine bakın - hepsi için boş',
       exclude: 'Dinleyiciyi durduran metin - parçaları && ile ayırın - hiçbiri için boş',
@@ -11413,7 +11986,7 @@ const CustomizableRollListenerMod = (() => {
       natural: '20 veya 1-2 gibi doğal zar sonucu - hepsi için boş',
       dice: 'Kontrollerin baktığı zarlar',
       cooldown: 'Yeniden tetiklenmeden önce beklenecek saniye - beklemesiz için 0',
-      speaker: 'Komutları gönderen',
+      speaker: 'Komutlar kimin adına gönderilsin',
     },
     choices: {
       critOrFumble: 'Kritik başarı veya kritik başarısızlık',
@@ -11457,7 +12030,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Kontrol edilen zarlar',
       cooldown: 'Bekleme süresi',
       stop: 'Bundan sonra dur',
-      speaker: 'Gönderen',
+      speaker: 'Kimin adına',
       commands: 'Komutlar',
     },
     settings: {
@@ -11466,7 +12039,7 @@ const CustomizableRollListenerMod = (() => {
         desc: 'Tüm dinleyicileri tek seferde açar veya kapatır.',
       },
       speaker: {
-        label: 'Komutları gönderen',
+        label: 'Komutlar kimin adına gönderilir',
         desc: 'Dinleyici aksini belirtmedikçe dinleyici komutlarının kimin adına gönderileceği: CRL ya da mesajı dinleyiciyi tetikleyen karakter (veya oyuncu).',
       },
       listenToMods: {
@@ -11476,6 +12049,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Dil',
         desc: 'Menüler, mesajlar ve belgeler için dil.',
+      },
+      showReadyMessage: {
+        label: 'Yüklemede hazır mesajını göster',
+        desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmelerini içeren kısa bir kart fısıldanır.",
       },
     },
     inspect: {
@@ -11491,6 +12068,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'zarlar',
       table: 'tablo',
       target: 'başarı hedefi var',
+      notKept: 'sayfa bu atışı tutmadı, bu yüzden kontrol edilmez',
       crit: 'kritik başarı',
       fumble: 'kritik başarısızlık',
       text: 'Metin (dinleyicilerin okuduğu hâliyle)',
@@ -11517,6 +12095,12 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Yeteneği silinen {count} dinleyici kaldırıldı.',
       listeningOff: 'Dinleme kapalı. Açmak için !crl on yazın.',
       readyHint: '{count} dinleyici. Menü için !crl, tüm komutlar için !crl help yazın.',
+      apiSkipped:
+        '"{name}" dinleyicisi bu API komutuyla eşleşirdi, ancak API komutlarını atlıyor. Sürüm 1 dinleyicileri bunları denetliyordu; 2.2.0 öncesi yükseltmeler bunu kaldırdı.',
+      confirmAllowApi:
+        "API komutlarını atlayan dinleyiciler ({count}): {names}. Hepsi, sürüm 1 dinleyicilerinin yaptığı gibi API komutlarını denetlesin mi? Sürüm 2'de oluşturulan dinleyiciler de API komutlarını atlar; bu yüzden yalnızca her biri !splay gibi komutlara tepki vermeliyse devam edin.",
+      allowApiDone: 'Artık API komutlarını denetleyen dinleyiciler: {count}.',
+      allowApiNone: 'Tüm dinleyiciler zaten API komutlarını denetliyor.',
       loopStopped:
         '"{name}" dinleyicisi kısa sürede çok sık tetiklendiği için kapatıldı; büyük olasılıkla komutları onu yeniden tetikliyor.',
       noCommands: '"{name}" dinleyicisinin çalıştıracak komutu yok.',
@@ -11524,7 +12108,7 @@ const CustomizableRollListenerMod = (() => {
       confirmDelete: '"{name}" dinleyicisi ve komutları silinsin mi? Bu işlem geri alınamaz.',
       deleted: '"{name}" dinleyicisi silindi.',
       inspectOn: 'Bir sonraki sohbet mesajı incelenecek ve sonuç size fısıltıyla gönderilecek.',
-      inspectOff: 'Denetleyici kapatıldı.',
+      inspectOff: 'İnceleyici kapatıldı.',
       journalRebuilt: '"{help}" ve "{deck}" belgeleri yeniden oluşturuldu.',
     },
     errors: {
@@ -11561,7 +12145,7 @@ const CustomizableRollListenerMod = (() => {
         'En fazla {max} karakter kullanın; şunları kullanmayın: | { } [ ] \\ @ % # ? ~ veya "--". Ad "-" ile başlamamalı.',
       badOnOff: 'on veya off kullanın.',
       badField:
-        'Bir alan adı, ardından = (eşittir), != (eşit değildir), ~ (içerir) veya !~ (içermez), ardından değeri kullanın; örneğin subcategory=Attack. İnceleme, atışın alanlarını gösterir.',
+        'Bir alan adı, ardından = (eşittir), != (eşit değildir), ~ (içerir) veya !~ (içermez), ardından değeri yazın; örneğin subcategory=Attack. İnceleyici atışın alanlarını gösterir.',
       badType: 'Mesaj türleri: {types}.',
       badResult: 'crit, fumble, success veya fail kullanın.',
       badComparison:
@@ -11571,7 +12155,7 @@ const CustomizableRollListenerMod = (() => {
       badSpeaker: 'default, crl veya roller kullanın.',
       badSetting: 'Ayarlar: {keys}.',
       noStore:
-        "API konsolunda hata olup olmadığını kontrol edin, ardından sandbox'ı yeniden başlatın.",
+        'API konsolunda hata olup olmadığını kontrol edin, ardından korumalı alanı yeniden başlatın.',
     },
     help: {
       menu: 'Dinleyici listesini gösterir.',
@@ -11584,6 +12168,8 @@ const CustomizableRollListenerMod = (() => {
       move: 'Bir dinleyiciyi kontrol sırasında öne veya arkaya taşır.',
       test: 'Dinleyicinin komutlarını, doğal 20 atılmış gibi hemen çalıştırır.',
       delete: 'Bir dinleyiciyi ve komutlarını siler (önce sorar).',
+      allowApi:
+        'API komutlarını atlayan her dinleyicinin, sürüm 1 dinleyicileri gibi onları denetlemesini sağlar (önce sorar).',
       inspect:
         'Bir sonraki sohbet mesajının dökümünü ve hangi dinleyicileri tetikleyeceğini fısıltıyla gönderir.',
       inspectOff: 'İncelenecek mesajı beklemeyi bırakır.',
@@ -11653,12 +12239,12 @@ const CustomizableRollListenerMod = (() => {
           'Bir dinleyici, sahip olduğu tüm filtreler eşleştiğinde tetiklenir. Boş filtreler her şeyle eşleşir.',
           'Atış şablonları: atkdmg veya simple gibi şablon adı. "none", şablonu olmayan mesajlarla eşleşir. Birden fazla ad, bunlardan herhangi biri anlamına gelir.',
           'Mesaj türleri: general, rollresult, gmrollresult, emote, whisper, desc, advancedroll (Beacon sayfaları) ve api. Boş olduğunda api komutları dışındaki tüm türler kontrol edilir.',
-          "Metin: && ile ayrılmış, hepsinin geçmesi gereken bir veya daha fazla metin parçası. Eşleştirmede büyük/küçük harf ayrımı yapılmaz. Metin, atış toplamlarında ve atış tablosu sonuçlarında ve mesajın ham içeriğinde de aranır; İnceleme bunu Ham içerik altında gösterir: bir Beacon kartı için bu, kartın HTML'idir.",
+          "Metin: && ile ayrılmış, hepsinin geçmesi gereken bir veya daha fazla metin parçası. Eşleştirmede büyük/küçük harf ayrımı yapılmaz. Metin, atış toplamlarında ve atış tablosu sonuçlarında ve mesajın ham içeriğinde de aranır; İnceleyici bunu Ham içerik başlığı altında gösterir: bir Beacon kartı için bu, kartın HTML'idir.",
           'Metindeki ## bir satır içi atışı temsil eder; atış kontrolleri bu durumda yalnızca orada bulunan atışlara bakar. ## yoksa mesajdaki her atış kontrol edilir.',
           'Metin, düz metin yerine düzenli ifade olabilir (--regex on).',
           'Hariç tutulan metin: && ile ayrılmış, herhangi biri geçtiğinde dinleyiciyi durduran metin parçaları; örneğin --text sword --exclude dagger. Metin gibi aranır ve --regex on ile düzenli ifade olarak okunur.',
           'Gönderenler / karakterler: sohbette görünen ad veya atış şablonundaki karakter adı. Oyuncular: oyuncunun görünen adı.',
-          "Şablon alanları: İnceleme tarafından listelenen alanlar üzerindeki koşullar, örneğin subcategory=Attack veya title~sword, && ile ayrılır. = ve != tüm değeri karşılaştırır, ~ ve !~ içinde metin arar ve büyük/küçük harf ayrımı yapılmaz. Eksik bir alan boş sayılır. Tek bir alanı kastettiğinizde --text yerine bunu kullanın, çünkü --text bir Beacon kartının gizli HTML'inde de arama yapar.",
+          "Şablon alanları: İnceleyicinin listelediği alanlara ilişkin, && ile ayrılmış koşullar; örneğin subcategory=Attack veya title~sword. = ve != tüm değeri karşılaştırır, ~ ve !~ içinde metin arar ve büyük/küçük harf ayrımı yapılmaz. Eksik bir alan boş sayılır. Tek bir alanı kastettiğinizde --text yerine bunu kullanın, çünkü --text bir Beacon kartının gizli HTML'inde de arama yapar.",
         ],
       },
       templates: {
@@ -11671,6 +12257,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Sayfa',
         colNames: 'Şablon adları',
+        anyGame: 'Her oyun (yerleşik)',
         links: 'Atış şablonları hakkında daha fazlası:',
         builtIn: 'Roll20: yerleşik atış şablonları',
         dnd5e2014: 'Roll20: D&D 5e (2014) atış şablonları',
@@ -11680,12 +12267,12 @@ const CustomizableRollListenerMod = (() => {
         heading: 'Atış Kontrolleri',
         points: [
           'Atış sonucu: kritik başarı (zarın en yüksek yüzü veya cs aralığı), kritik başarısızlık (1 veya cf aralığı), başarı (en az bir zar, atışa yazılmış hedefi tutturur; örneğin 1d20>15 veya 5d6>4 zar havuzu), başarısızlık (hedefi olan ama hiç başarı içermeyen atış). Birden fazla sonuç, bunlardan herhangi biri anlamına gelir.',
-          "Başarı ve başarısızlık yalnızca kendi hedefini taşıyan atışlarda çalışır. D&D karakter kâğıtlarındaki saldırılar, kurtarma atışları ve yetenek kontrolleri 1d20+5 gibi düz atışlardır; kâğıt AC'yi veya DC'yi bilmediği için bunlar asla başarı ya da başarısızlık olmaz. Bir AC'ye veya DC'ye ulaşıldığında tepki vermek için >=15 gibi Atış toplamı kullanın.",
+          "Başarı ve başarısızlık yalnızca kendi hedefini taşıyan atışlarda çalışır. D&D karakter sayfalarındaki saldırılar, kurtarma atışları ve yetenek kontrolleri 1d20+5 gibi düz atışlardır; sayfa AC'yi veya DC'yi bilmediği için bunlar asla başarı ya da başarısızlık olmaz. Bir AC'ye veya DC'ye ulaşıldığında tepki vermek için >=15 gibi Atış toplamı kullanın.",
           'Atış toplamı: bir sayı, >=15 gibi bir karşılaştırma veya 19-20 gibi bir aralık.',
           'Doğal zar: zarın geldiği yüz, örneğin 20 veya <=2.',
           "Kontrol edilen zarlar: auto, d20 atıldıysa yalnızca d20'lere bakar; böylece en yüksek yüzü gelen hasar zarları kritik sayılmaz. Bunu değiştirmek için herhangi bir zarı ya da d100 gibi bir boyutu seçin.",
           'Düşürülen zarlar (avantaj ve dezavantaj) ve yeniden atılan zarlar dikkate alınmaz.',
-          'D&D 5E by Roll20 (2014) sayfası avantaj ve dezavantajı iki ayrı d20 atışı (r1 ve r2) olarak atar, bu yüzden CRL ikisini de kontrol eder: avantajda düşük zardaki 1 yine de kritik başarısızlık, dezavantajda yüksek zardaki 20 yine de kritik başarı sayılır.',
+          "D&D 5E by Roll20 (2014) karakter sayfası her zaman iki d20 atar (r1 ve r2). CRL, sayfanın tuttuğu zarı kontrol eder: normal atışta r1, avantajda yüksek olanı, dezavantajda düşük olanı. Sayfa her zaman avantajla atacak şekilde ayarlıysa ikisini de gösterir ve oyuncu seçer, bu yüzden CRL ikisini de kontrol eder. Metninde r2=## olan bir dinleyici yine r2'yi kontrol eder.",
           'Bir dinleyici, en az bir atış tüm atış kontrollerini karşıladığında tetiklenir.',
         ],
       },
@@ -11756,7 +12343,7 @@ const CustomizableRollListenerMod = (() => {
         ],
       },
       inspector: {
-        heading: 'Denetleyici',
+        heading: 'İnceleyici',
         points: [
           "Sonraki Mesajı İncele'ye tıklayın, ardından atışı yapın. CRL gördüklerini fısıldar: mesaj türü, gönderen, karakter, şablon ve alanları, zarlarıyla birlikte her atış, dinleyicilerin aradığı metin, ham içerik (mesajın Roll20'nin gönderdiği hâli, gömülü görseller kısaltılmış olarak; --text de burada arar) ve her dinleyicinin neden tetiklendiği ya da tetiklenmediği.",
           'Bir sayfanın şablon adını bulmak veya bir Beacon sayfasının (D&D 2024 gibi) ne gönderdiğini görmek için kullanın.',
@@ -11782,6 +12369,8 @@ const CustomizableRollListenerMod = (() => {
           'Yalnızca düz karakterler içeren metin düz metne dönüşür ve artık büyük/küçük harf ayrımı yapmaz. Düzenli ifade sembolleri kullanan metin düzenli ifade olarak kalır.',
           'Atış sonucu olan ama ## içermeyen dinleyiciler eskiden "not parseable" hatasıyla başarısız oluyordu; artık mesajdaki her atışı kontrol ederler.',
           'fail artık hiç başarı olmayan hedefli atış anlamına gelir; hedefi tam tutturan atış başarıdır.',
+          'Sürüm 1, !splay fireballsound gibi API komutları dahil her mesajı denetliyordu, bu yüzden dönüştürülen dinleyiciler her mesaj türünü denetler. 2.0.0–2.1.0 sürümlerinin yükselttiği dinleyiciler API komutlarını atlar; böyle bir dinleyici ilk kez bir API komutuyla eşleşecek olduğunda CRL, GM’ye bunu düzelten bir düğme fısıldar.',
+          'Yükseltilen tüm dinleyicileri bir kerede düzeltmek için !crl allowapi yazın. API komutlarını atlayan dinleyicileri listeler ve değiştirmeden önce sorar.',
           'Sürüm 1 komutları hâlâ çalışır:',
         ],
         colV1: 'Sürüm 1',
@@ -11790,9 +12379,9 @@ const CustomizableRollListenerMod = (() => {
       troubleshooting: {
         heading: 'Sorun Giderme',
         points: [
-          "Hiçbir şey olmuyor: Dinleme'nin ve dinleyicinin açık olduğunu kontrol edin, ardından hangi filtrenin tutmadığını görmek için denetleyiciyi kullanın.",
+          "Hiçbir şey olmuyor: Dinleme'nin ve dinleyicinin açık olduğunu kontrol edin, ardından hangi filtrenin tutmadığını görmek için inceleyiciyi kullanın.",
           'Bir sayfanın atışları tanınmıyor: birini inceleyin; gösterilen şablon adı ve alanlar filtrelemeniz gereken şeylerdir.',
-          "Modların Beacon sayfalarının (D&D 2024 gibi) atışlarını görebilmesi için Experimental Mod sandbox'ı gerekir.",
+          'Modların Beacon sayfalarının (D&D 2024 gibi) atışlarını görebilmesi için Experimental Mod korumalı alanı gerekir.',
           "@{…} veya %{…} kullanan komutlar !crl ile yazıldığında bunları kaybeder; bunun yerine yeteneği Günlük'te düzenleyin.",
           "Hasar zarları kritik sayılıyor: Kontrol edilen zarlar'ı d20 olarak ayarlayın.",
           'Hatalar API konsoluna "Customizable Roll Listener" önekiyle yazılır.',
@@ -11804,6 +12393,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kod',
         colName: 'Dil',
         colNative: 'Yerel adı',
+        switch: 'O dile geçmek için bir koda tıklayın.',
       },
       credits: {
         heading: 'Emeği Geçenler',
@@ -11813,11 +12403,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Sürüm 1 wiki sayfası',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** kuruldu. Sohbette eşleşen bir zar atışı ya da mesaj göründüğünde sohbet komutlarını çalıştırır. İlk dinleyicinizi {button} ile oluşturun ya da Yardım belgesini açın.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    },
   };
 
   const TRANSLATION = {
     titles: {
-      ready: 'Customizable Roll Listener готовий до роботи.',
       settings: 'Налаштування CRL',
       languages: 'Вибір мови',
       help: 'Команди CRL',
@@ -11853,8 +12449,12 @@ const CustomizableRollListenerMod = (() => {
       enable: 'Увімкнути',
       disable: 'Вимкнути',
       menu: 'Слухачі',
-      turnOn: 'Прослуховування увімк.',
-      turnOff: 'Прослуховування вимк.',
+      turnOn: 'Слухати: увімк.',
+      turnOff: 'Слухати: вимк.',
+      hideReady: 'Не показувати при запуску',
+      allowApi: 'Перевіряти команди API',
+      allowApiAll: 'Виправити всіх слухачів',
+      confirmAllowApi: 'Так, змінити',
     },
     prompts: {
       newName: 'Ім’я нового слухача',
@@ -11862,20 +12462,20 @@ const CustomizableRollListenerMod = (() => {
       target: 'Ім’я слухача',
       commands: 'Команди — рядки розділяються двома зворотними скісними рисками',
       templates:
-        'Шаблони кидків через пробіл — none, якщо без шаблону — порожньо, якщо будь-який — інспектор показує шаблон кидка',
-      types: 'Типи повідомлень через пробіл — порожньо, якщо будь-який, крім api',
-      text: 'Текст для пошуку — див. роздатковий матеріал «Довідка» — порожньо, якщо будь-який',
-      exclude: 'Текст, який зупиняє слухача — фрагменти розділяються && — порожньо, якщо немає',
+        'Шаблони кидків через пробіл — none для кидків без шаблону — порожньо для будь-якого — інспектор покаже шаблон кидка',
+      types: 'Типи повідомлень через пробіл — порожньо для будь-яких крім api',
+      text: 'Текст для пошуку — докладніше в довідці — порожньо для будь-якого',
+      exclude:
+        'Виключений текст зупиняє слухача — фрагменти розділяються && — порожньо: без винятків',
       regex: 'Як читати текст',
-      who: 'Імена відправників або персонажів через кому — порожньо, якщо будь-хто',
-      players: 'Імена гравців через кому — порожньо, якщо будь-хто',
-      fields: 'Поля шаблону, наприклад subcategory=Attack && title~sword — порожньо, якщо будь-які',
+      who: 'Імена відправників або персонажів через кому — порожньо для всіх',
+      players: 'Імена гравців через кому — порожньо для всіх',
+      fields: 'Поля шаблону (наприклад subcategory=Attack && title~sword) — порожньо для будь-яких',
       results: 'Результат кидка',
-      total:
-        'Сума кидка, наприклад 15 або 19-20 — див. роздатковий матеріал «Довідка» — порожньо, якщо будь-яка',
-      natural: 'Натуральний результат кубика, наприклад 20 або 1-2 — порожньо, якщо будь-який',
+      total: 'Сума кидка (наприклад 15 або 19-20) — докладніше в довідці — порожньо для будь-якої',
+      natural: 'Натуральний результат кубика (наприклад 20 або 1-2) — порожньо для будь-якого',
       dice: 'Які кубики перевіряються',
-      cooldown: 'Скільки секунд чекати до повторного спрацювання — 0, якщо без перезарядки',
+      cooldown: 'Скільки секунд чекати до повторного спрацювання — 0 без перезарядки',
       speaker: 'Надсилати команди від імені',
     },
     choices: {
@@ -11889,7 +12489,7 @@ const CustomizableRollListenerMod = (() => {
       allButApi: 'Будь-який (крім команд API)',
       plain: 'Звичайний текст',
       regex: 'Регулярний вираз',
-      diceAuto: 'Авто (d20, якщо кинуто)',
+      diceAuto: 'Авто (d20, якщо їх кинуто)',
       diceAny: 'Будь-який кубик',
       seconds: '{seconds} с',
       speaker: {
@@ -11940,6 +12540,10 @@ const CustomizableRollListenerMod = (() => {
         label: 'Мова',
         desc: 'Мова меню, повідомлень і роздаткових матеріалів.',
       },
+      showReadyMessage: {
+        label: 'Показувати повідомлення про готовність під час завантаження',
+        desc: 'Під час кожного запуску пісочниці API надсилати майстру пошепки коротку картку з кнопками «Меню», «Довідка» та «Налаштування».',
+      },
     },
     inspect: {
       type: 'Тип',
@@ -11954,6 +12558,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'кубики',
       table: 'таблиця',
       target: 'є поріг успіху',
+      notKept: 'аркуш не залишив цей кидок, тому він не перевіряється',
       crit: 'крит. успіх',
       fumble: 'крит. провал',
       text: 'Текст (як його бачать слухачі)',
@@ -11982,6 +12587,12 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Прослуховування вимкнено. Введіть !crl on, щоб увімкнути його.',
       readyHint:
         'Слухачів: {count}. Введіть !crl, щоб відкрити меню, або !crl help, щоб побачити всі команди.',
+      apiSkipped:
+        'Слухач «{name}» збігся б із цією командою API, але він пропускає команди API. Слухачі версії 1 їх перевіряли; оновлення до 2.2.0 це прибрали.',
+      confirmAllowApi:
+        'Слухачі, що пропускають команди API ({count}): {names}. Дозволити їм усім перевіряти команди API, як це робили слухачі версії 1? Слухачі, створені у версії 2, теж пропускають команди API, тож продовжуйте, лише якщо кожен із них має реагувати на команди на кшталт !splay.',
+      allowApiDone: 'Слухачі, які тепер перевіряють команди API: {count}.',
+      allowApiNone: 'Усі слухачі вже перевіряють команди API.',
       loopStopped:
         'Слухач «{name}» спрацьовував надто часто за короткий час — імовірно, його команди знову його запускають, — тому його вимкнено.',
       noCommands: 'Слухач «{name}» не має команд для виконання.',
@@ -12048,12 +12659,14 @@ const CustomizableRollListenerMod = (() => {
       move: 'Перемістити слухача вище або нижче в порядку перевірки.',
       test: 'Виконати команди слухача зараз, ніби випало натуральне 20.',
       delete: 'Видалити слухача та його команди (з підтвердженням).',
+      allowApi:
+        'Дозволити кожному слухачу, що пропускає команди API, перевіряти їх, як у версії 1 (з підтвердженням).',
       inspect:
         'Надіслати пошепки розбір наступного повідомлення в чаті та список слухачів, які на нього спрацюють.',
       inspectOff: 'Перестати чекати повідомлення для перевірки.',
       onOff: 'Увімкнути або вимкнути все прослуховування.',
       config: 'Показати або змінити загальні налаштування.',
-      journal: 'Перестворити роздаткові матеріали «Довідка» і «Панель команд».',
+      journal: 'Перестворити роздаткові матеріали з довідкою та панеллю команд.',
       help: 'Показати цей список.',
       optionsTitle: 'Параметри',
       options:
@@ -12065,7 +12678,7 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Цей персонаж належить моду Customizable Roll Listener. Кожна здібність — це один слухач: у самій здібності зберігаються команди для виконання, а в її описі — правила слухача.',
       bioHelp:
-        'Тут можна редагувати команди. Правила змінюються через !crl або в роздатковому матеріалі «Панель команд». Видалення здібності видаляє і її слухача.',
+        'Тут можна редагувати команди. Правила змінюються через !crl або на панелі команд (роздатковий матеріал Command Deck). Видалення здібності видаляє і її слухача.',
     },
     deck: {
       subtitle: 'Панель команд',
@@ -12080,16 +12693,16 @@ const CustomizableRollListenerMod = (() => {
     },
     handout: {
       versionLabel: 'Версія',
-      subtitle: 'Слухай кубики — слухай дію',
+      subtitle: 'Почуй кубики — почуй дію',
       footer: 'Кнопки для всіх команд — у роздатковому матеріалі «{deck}».',
       overview: {
         heading: 'Огляд',
-        body: 'Customizable Roll Listener (CRL) стежить за чатом і виконує вибрані вами команди, коли повідомлення відповідає слухачу. Слухач може враховувати шаблон кидка, текст, відправника повідомлення та кидки в ньому: критичні успіхи, критичні провали, успіхи, провали, суми й натуральні результати кубиків. Командою може бути все, що можна ввести в чат, зокрема команди інших модів, тож CRL може програвати звуки, кидати по таблицях, надсилати емоції, ставити маркери станів і багато іншого.',
+        body: 'Customizable Roll Listener (CRL) стежить за чатом і виконує вибрані вами команди, коли повідомлення відповідає слухачу. Слухач може враховувати шаблон кидка, текст, відправника повідомлення та кидки в ньому: критичні успіхи, критичні провали, успіхи, провали, суми й натуральні результати кубиків. Командою може бути все, що можна ввести в чат, зокрема команди інших модів, тож CRL може програвати звуки, кидати по таблицях, надсилати емоути, ставити маркери станів і багато іншого.',
       },
       quickStart: {
         heading: 'Швидкий старт',
         steps: [
-          'Введіть !crl у чаті (або натисніть «Слухачі» в роздатковому матеріалі «Панель команд»).',
+          'Введіть !crl у чаті (або натисніть «Слухачі» на панелі команд — у роздатковому матеріалі Command Deck).',
           'Натисніть «Новий слухач» і задайте ім’я, наприклад «Звук крита».',
           'Натисніть «Змінити» поруч із пунктом «Результат кидка» та виберіть «Критичний успіх».',
           'Натисніть «Задати команди» та введіть, що потрібно виконати, наприклад !roll20AM --audio,play|Crit.',
@@ -12135,6 +12748,7 @@ const CustomizableRollListenerMod = (() => {
         ],
         colSheet: 'Аркуш',
         colNames: 'Імена шаблонів',
+        anyGame: 'Будь-яка гра (вбудовані)',
         links: 'Докладніше про шаблони кидків:',
         builtIn: 'Roll20: вбудовані шаблони кидків',
         dnd5e2014: 'Roll20: шаблони кидків D&D 5e (2014)',
@@ -12149,14 +12763,14 @@ const CustomizableRollListenerMod = (() => {
           'Натуральний результат: грань, що випала на кубику, наприклад 20 або <=2.',
           'Кубики, що перевіряються: auto дивиться лише на d20, якщо їх кидали, тож найвища грань на кубиках шкоди не вважається критом. Щоб це змінити, виберіть будь-який кубик або розмір, наприклад d100.',
           'Відкинуті кубики (перевага й перешкода) та перекинуті кубики не враховуються.',
-          'Аркуш D&D 5E by Roll20 (2014) кидає перевагу й перешкоду як два окремі кидки d20 (r1 і r2), тому CRL перевіряє обидва: з перевагою 1 на меншому кубику все одно вважається критичним провалом, а з перешкодою 20 на більшому кубику все одно вважається критичним успіхом.',
+          'Аркуш D&D 5E by Roll20 (2014) завжди кидає дві d20 (r1 і r2). CRL перевіряє ту, яку залишає аркуш: r1 при звичайному кидку, більшу з перевагою і меншу з перешкодою. Якщо аркуш налаштовано завжди кидати з перевагою, він показує обидві, а вибирає гравець, тому CRL перевіряє обидві. Слухач із r2=## у тексті все одно перевіряє r2.',
           'Слухач спрацьовує, коли хоча б один кидок проходить усі перевірки кидка.',
         ],
       },
       commands: {
         heading: 'Команди чату',
         intro: 'Усі команди доступні лише майстру. Слухача можна вказати за ім’ям або за ID.',
-        mods: 'Інші моди, такі як ScriptCards, також можуть надсилати ці команди. Їхні відповіді надходять GM пошепки.',
+        mods: 'Інші моди, такі як ScriptCards, також можуть надсилати ці команди. Їхні відповіді надходять майстру пошепки.',
         colCommand: 'Команда',
         colDesc: 'Що робить',
       },
@@ -12245,6 +12859,8 @@ const CustomizableRollListenerMod = (() => {
           'Текст лише зі звичайних символів стає звичайним текстом і тепер шукається без урахування регістру. Текст із символами регулярних виразів залишається регулярним виразом.',
           'Слухачі з результатом кидка, але без ##, раніше завершувалися помилкою «not parseable»; тепер вони перевіряють кожен кидок у повідомленні.',
           'fail тепер означає кидок із порогом без жодного успіху; кидок, що рівно досяг порогу, — успіх.',
+          'Версія 1 перевіряла кожне повідомлення, зокрема команди API на кшталт !splay fireballsound, тому перетворені слухачі перевіряють усі типи повідомлень. Слухачі, оновлені версіями 2.0.0–2.1.0, пропускають команди API; коли такий слухач уперше збігся б із командою API, CRL надсилає майстру пошепки кнопку, яка це виправляє.',
+          'Щоб виправити всіх оновлених слухачів одразу, введіть !crl allowapi. Команда покаже слухачів, що пропускають команди API, і запитає перед зміною.',
           'Команди версії 1 досі працюють:',
         ],
         colV1: 'Версія 1',
@@ -12267,6 +12883,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Код',
         colName: 'Мова',
         colNative: 'Власна назва',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Автори',
@@ -12275,6 +12892,13 @@ const CustomizableRollListenerMod = (() => {
         support: 'Повідомляйте про проблеми на форумах Roll20 або в репозиторії GitHub.',
         wiki: 'Вікі-сторінка версії 1',
       },
+    },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** встановлено. Він виконує команди чату, коли в чаті з’являється відповідний кидок або повідомлення. Створіть першого слухача кнопкою «{button}» або відкрийте роздатковий матеріал із довідкою.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
   };
 
@@ -12561,7 +13185,7 @@ const CustomizableRollListenerMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -12619,15 +13243,99 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text: a block of code, and
+  // code in a sentence.
+  const LTR_BLOCK_STYLE = 'direction:ltr;text-align:left;';
+  const LTR_CODE_STYLE = `${LTR_BLOCK_STYLE}unicode-bidi:embed;display:inline-block;`;
+
+  // Where code starts in escaped text: a command (!crl), an option (--text), a
+  // comparison (>=15, but not the end of 1d20>15) or a placeholder (${who}).
+  // One hyphen does not start an option inside a word; two do, as Hebrew joins
+  // "and" to the word after it.
+  const CODE_START = String.raw`(?:--|(?<![\p{L}\p{N}-])[+-]|(?<![\p{L}\p{N}])!)(?=[a-z])|(?<![\p{L}\p{N}])&[gl]t;=?(?=\d)|[$](?=&#123;)`;
+
+  // The rest of a word of code. A full stop or comma at its end, and quotes,
+  // belong to the sentence.
+  const CODE_WORD = String.raw`(?:[\w:=|~-]|[,.](?=\w)|&(?:[gl]t|amp|#[1-9]\d*);)+`;
+
+  // Code, with the words in Latin letters, options and comparisons after it.
+  const CODE_IN_TEXT = new RegExp(`(?:${CODE_START})${CODE_WORD}(?: !?${CODE_WORD})*`, 'giu');
+
+  /**
+   * Returns the CSS that keeps code in a sentence left to right in a
+   * right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Returns the CSS that keeps a block of code left to right in a
+   * right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeBlockDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_BLOCK_STYLE : '';
+  }
+
+  /**
+   * Keeps the commands, options and other code shown in a message or handout
+   * left to right, so a right-to-left language does not move a command's "!"
+   * to its far end. Code that is left to right already is left alone, and
+   * other languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML, with "<" and ">" escaped in its text and attributes.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    const spans = (text) =>
+      text.replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`);
+    // Only text is searched: a tag holds the commands of links.
+    const [start, ...rest] = html.split('<');
+    // The closing tag of the code being passed over.
+    let codeEnd = '';
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      let tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (codeEnd) {
+        codeEnd = tag === codeEnd ? '' : codeEnd;
+      } else if (tag === 'code' || tag.includes(LTR_BLOCK_STYLE)) {
+        codeEnd = `/${tag.split(' ', 1)[0]}`;
+        tag = tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+      }
+      return `<${tag}>${codeEnd ? text : spans(text)}`;
+    });
+    return spans(start) + parts.join('');
   }
 
   /**
@@ -12663,12 +13371,8 @@ const CustomizableRollListenerMod = (() => {
   // Placeholder a listener's text uses for "an inline roll goes here".
   const ROLL_PLACEHOLDER = '##';
 
-  const MARKER_PATTERN = '\\$\\[\\[\\d+\\]\\]';
+  const MARKER_PATTERN = String.raw`\$\[\[\d+\]\]`;
   const MARKER_GLOBAL = /\$\[\[(\d+)\]\]/g;
-
-  // A template field condition: name, operator (= is, != is not, ~ contains,
-  // !~ does not contain) and value, such as "subcategory=Attack".
-  const FIELD_TERM = /^([^=~!]+?)\s*(!=|!~|=|~)\s*([\s\S]*)$/;
 
   /**
    * Parses a comparison typed by the GM: "15", "=15", ">=15", ">15", "<=5",
@@ -12767,33 +13471,46 @@ const CustomizableRollListenerMod = (() => {
     const rollIndexes = new Set();
     let usedPlaceholder = false;
     for (const term of listener.text) {
-      let pattern;
-      try {
-        pattern = compileTerm(term, listener.regex);
-      } catch {
-        return { ok: false, rollIndexes, usedPlaceholder };
-      }
-      const hits = [...message.raw.matchAll(pattern)].filter((hit) => hit[0].length > 0);
-      if (term.includes(ROLL_PLACEHOLDER)) {
-        usedPlaceholder = true;
-        for (const hit of hits) {
-          for (const marker of hit[0].matchAll(MARKER_GLOBAL)) {
-            rollIndexes.add(Number(marker[1]));
-          }
-        }
-        if (hits.length === 0) {
-          return { ok: false, rollIndexes, usedPlaceholder };
-        }
-        continue;
-      }
-      // Text without "##" may also be found in the readable text, so roll
-      // totals and rollable table results can be matched.
-      pattern.lastIndex = 0;
-      if (hits.length === 0 && !pattern.test(message.text)) {
+      const hasPlaceholder = term.includes(ROLL_PLACEHOLDER);
+      usedPlaceholder ||= hasPlaceholder;
+      if (!termFound(term, hasPlaceholder, listener.regex, message, rollIndexes)) {
         return { ok: false, rollIndexes, usedPlaceholder };
       }
     }
     return { ok: true, rollIndexes, usedPlaceholder };
+  }
+
+  /**
+   * Looks for one text term in a message. A term with "##" is searched in the
+   * raw content and adds the inline rolls it matched to rollIndexes; a term
+   * without one may also be found in the readable text, so roll totals and
+   * rollable table results can be matched.
+   *
+   * @param {string} term Term typed by the GM.
+   * @param {boolean} hasPlaceholder Whether the term contains "##".
+   * @param {boolean} regex Whether the term is a regular expression.
+   * @param {object} message Analysed message.
+   * @param {Set<number>} rollIndexes Matched inline rolls (added to).
+   * @returns {boolean} True when the term was found.
+   */
+  function termFound(term, hasPlaceholder, regex, message, rollIndexes) {
+    let pattern;
+    try {
+      pattern = compileTerm(term, regex);
+    } catch {
+      return false;
+    }
+    const hits = [...message.raw.matchAll(pattern)].filter((hit) => hit[0].length > 0);
+    if (hasPlaceholder) {
+      for (const hit of hits) {
+        for (const marker of hit[0].matchAll(MARKER_GLOBAL)) {
+          rollIndexes.add(Number(marker[1]));
+        }
+      }
+      return hits.length > 0;
+    }
+    pattern.lastIndex = 0;
+    return hits.length > 0 || pattern.test(message.text);
   }
 
   /**
@@ -12827,11 +13544,20 @@ const CustomizableRollListenerMod = (() => {
    *          or null when it has no field name or operator.
    */
   function parseFieldTerm(term) {
-    const match = FIELD_TERM.exec(toText(term).trim());
-    if (!match) {
+    // Name, operator (= is, != is not, ~ contains, !~ does not contain) and value.
+    const text = toText(term).trim();
+    const at = text.search(/[=~!]/);
+    if (at < 1) {
       return null;
     }
-    return { name: match[1].trim(), op: match[2], value: match[3].trim() };
+    let op = text[at];
+    if (op === '!') {
+      op += text[at + 1] ?? '';
+      if (op !== '!=' && op !== '!~') {
+        return null;
+      }
+    }
+    return { name: text.slice(0, at).trim(), op, value: text.slice(at + op.length).trim() };
   }
 
   /**
@@ -12954,6 +13680,78 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Returns true when a message's type is one a listener listens to. Without a
+   * list, every type but 'api' (Mod commands) counts.
+   *
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @returns {boolean} True when the type matches.
+   */
+  function typeMatches(listener, message) {
+    return listener.types.length > 0
+      ? listener.types.includes(message.type)
+      : message.type !== 'api';
+  }
+
+  /**
+   * Returns true when a message uses one of a listener's roll templates.
+   *
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @returns {boolean} True when it does, or when the listener has no list.
+   */
+  function templateMatches(listener, message) {
+    if (listener.templates.length === 0) {
+      return true;
+    }
+    const template = message.template.toLowerCase();
+    return listener.templates.some((t) =>
+      t.toLowerCase() === TEMPLATE_NONE ? !template : t.toLowerCase() === template
+    );
+  }
+
+  /**
+   * Returns the first of a listener's message filters (everything but text and
+   * roll checks) that a message fails.
+   *
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @returns {string} The failed filter's reason, or '' when all pass.
+   */
+  function failedFilter(listener, message) {
+    const filters = [
+      ['disabled', () => listener.enabled],
+      ['type', () => typeMatches(listener, message)],
+      ['template', () => templateMatches(listener, message)],
+      [
+        'who',
+        () => listener.who.length === 0 || listHas(listener.who, message.who, message.character),
+      ],
+      [
+        'player',
+        () => listener.players.length === 0 || listHas(listener.players, message.playerName),
+      ],
+      ['field', () => listener.fields.length === 0 || matchFields(listener, message)],
+    ];
+    return filters.find(([, passes]) => !passes())?.[0] ?? '';
+  }
+
+  /**
+   * Picks the die size auto checks look at. Most crit and fumble rules are
+   * about the d20, so when the rolls include one, damage dice rolling their
+   * highest face do not count as crits. Beacon sheets post damage on its own
+   * card; its dice are never crits.
+   *
+   * @param {object} message Analysed message.
+   * @param {object[]} scope Rolls being checked.
+   * @returns {number|string} 20 or 'any'.
+   */
+  function autoDice(message, scope) {
+    const damageCard = /^damage$/i.test(message.fields?.subcategory || '');
+    return damageCard || scope.some((r) => r.dice.some((d) => d.sides === 20)) ? 20 : 'any';
+  }
+
+  /**
    * Tests a listener against an analysed message.
    *
    * @param {object} listener Listener rules.
@@ -12964,33 +13762,9 @@ const CustomizableRollListenerMod = (() => {
   function matchListener(listener, message) {
     const fail = (reason) => ({ ok: false, reason, roll: null, result: '' });
 
-    if (!listener.enabled) {
-      return fail('disabled');
-    }
-    if (listener.types.length > 0) {
-      if (!listener.types.includes(message.type)) {
-        return fail('type');
-      }
-    } else if (message.type === 'api') {
-      return fail('type');
-    }
-    if (listener.templates.length > 0) {
-      const template = message.template.toLowerCase();
-      const ok = listener.templates.some((t) =>
-        t.toLowerCase() === TEMPLATE_NONE ? !template : t.toLowerCase() === template
-      );
-      if (!ok) {
-        return fail('template');
-      }
-    }
-    if (listener.who.length > 0 && !listHas(listener.who, message.who, message.character)) {
-      return fail('who');
-    }
-    if (listener.players.length > 0 && !listHas(listener.players, message.playerName)) {
-      return fail('player');
-    }
-    if (listener.fields.length > 0 && !matchFields(listener, message)) {
-      return fail('field');
+    const failed = failedFilter(listener, message);
+    if (failed) {
+      return fail(failed);
     }
 
     const text = matchText(listener, message);
@@ -13008,19 +13782,16 @@ const CustomizableRollListenerMod = (() => {
       dice: parseDice(listener.dice) ?? 'auto',
     };
     const needsRoll = checks.results.length > 0 || checks.total || checks.natural;
+    // A listener that names a roll with "##" checks that roll; otherwise rolls
+    // the sheet did not keep (the hidden or losing d20 of a 2014 sheet) are left out.
     const scope = text.usedPlaceholder
       ? message.rolls.filter((r) => text.rollIndexes.has(r.index))
-      : message.rolls;
+      : message.rolls.filter((r) => !r.unkept);
     if (!needsRoll) {
       return { ok: true, reason: '', roll: scope[0] || null, result: '' };
     }
     if (checks.dice === 'auto') {
-      // Most crit and fumble rules are about the d20, so when the rolls include
-      // one, damage dice rolling their highest face do not count as crits.
-      // Beacon sheets post damage on its own card; its dice are never crits.
-      const damageCard = /^damage$/i.test(message.fields?.subcategory || '');
-      checks.dice =
-        damageCard || scope.some((r) => r.dice.some((d) => d.sides === 20)) ? 20 : 'any';
+      checks.dice = autoDice(message, scope);
     }
     for (const roll of scope) {
       const result = checkRoll(roll, checks);
@@ -13055,33 +13826,11 @@ const CustomizableRollListenerMod = (() => {
    */
   function initialiseState() {
     const s = getState();
-    let migratedFrom = null;
-    if (s.schemaVersion !== SCHEMA_VERSION) {
-      // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
-      if (s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s)) {
-        migratedFrom = 1;
-      }
-      const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
-      if (migratedFrom === 1) {
-        config.enabled = s.listen !== 'off';
-      }
-      const fresh = {
-        schemaVersion: SCHEMA_VERSION,
-        config,
-        characterId: toText(s.characterId || s.help),
-        listeners: isRecord(s.listeners) ? s.listeners : {},
-        order: Array.isArray(s.order) ? s.order : [],
-        notices: isRecord(s.notices) ? s.notices : {},
-      };
-      for (const key of Object.keys(s)) {
-        delete s[key];
-      }
-      Object.assign(s, fresh);
-    }
+    const migratedFrom = s.schemaVersion === SCHEMA_VERSION ? null : migrateState(s);
     s.config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
     s.config.language = getLocale(s.config.language);
     s.listeners = isRecord(s.listeners) ? s.listeners : {};
-    s.order = Array.isArray(s.order) ? s.order.filter((id) => id in s.listeners) : [];
+    s.order = Array.isArray(s.order) ? s.order.filter((id) => Object.hasOwn(s.listeners, id)) : [];
     for (const id of Object.keys(s.listeners)) {
       s.listeners[id] = normaliseListener(s.listeners[id]);
       if (!s.order.includes(id)) {
@@ -13090,6 +13839,35 @@ const CustomizableRollListenerMod = (() => {
     }
     s.notices = isRecord(s.notices) ? s.notices : {};
     return migratedFrom;
+  }
+
+  /**
+   * Rewrites an older state in the current schema, keeping what it can.
+   *
+   * @param {object} s State (changed in place).
+   * @returns {number|null} 1 when it was a version 1 install, otherwise null.
+   */
+  function migrateState(s) {
+    // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
+    const fromV1 =
+      s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s);
+    const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
+    if (fromV1) {
+      config.enabled = s.listen !== 'off';
+    }
+    const fresh = {
+      schemaVersion: SCHEMA_VERSION,
+      config,
+      characterId: toText(s.characterId || s.help),
+      listeners: isRecord(s.listeners) ? s.listeners : {},
+      order: Array.isArray(s.order) ? s.order : [],
+      notices: isRecord(s.notices) ? s.notices : {},
+    };
+    for (const key of Object.keys(s)) {
+      delete s[key];
+    }
+    Object.assign(s, fresh);
+    return fromV1 ? 1 : null;
   }
 
   /**
@@ -13120,7 +13898,8 @@ const CustomizableRollListenerMod = (() => {
         return true;
       }
       case 'enabled':
-      case 'listenToMods': {
+      case 'listenToMods':
+      case 'showReadyMessage': {
         const value = parseBoolean(raw);
         if (value === null) {
           return false;
@@ -13139,6 +13918,18 @@ const CustomizableRollListenerMod = (() => {
       default:
         return false;
     }
+  }
+
+  /**
+   * Returns a One-Click useroption's value for setConfigValue. Roll20 sends an
+   * unticked checkbox as an empty string, which means off.
+   *
+   * @param {string} key Setting key.
+   * @param {*} raw Value from globalconfig.
+   * @returns {*} Value to store.
+   */
+  function useroptionValue(key, raw) {
+    return CHECKBOX_USEROPTIONS.has(key) && toText(raw) === '' ? false : raw;
   }
 
   /**
@@ -13164,9 +13955,9 @@ const CustomizableRollListenerMod = (() => {
     // applied and only re-apply on change; otherwise chat changes would be
     // overwritten on every restart.
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-    for (const key of ['speaker', 'listenToMods', 'language']) {
+    for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setConfigValue(key, options[key]);
+        setConfigValue(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
@@ -13181,8 +13972,25 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string[]} Items.
    */
   function cleanList(value, limit = MAX_LIST_ITEMS) {
-    const items = Array.isArray(value) ? value : toText(value) ? [value] : [];
+    let items = [];
+    if (Array.isArray(value)) {
+      items = value;
+    } else if (toText(value)) {
+      items = [value];
+    }
     return [...new Set(items.map(toText).filter(Boolean))].slice(0, limit);
+  }
+
+  /**
+   * Returns the known roll results in a list, under their usual names.
+   *
+   * @param {*} value Raw list.
+   * @returns {string[]} Results.
+   */
+  function knownResults(value) {
+    const names = cleanList(value).map((r) => r.toLowerCase());
+    const known = names.filter((r) => Object.hasOwn(RESULT_ALIASES, r));
+    return [...new Set(known.map((r) => RESULT_ALIASES[r]))];
   }
 
   /**
@@ -13194,12 +14002,13 @@ const CustomizableRollListenerMod = (() => {
   function normaliseListener(raw) {
     const src = isRecord(raw) ? raw : {};
     const cooldown = Number(src.cooldown);
-    const results = cleanList(src.results)
-      .map((r) => RESULT_ALIASES[r.toLowerCase()])
-      .filter(Boolean);
+    const results = knownResults(src.results);
+    // Without its roll results a listener would fire on every message, so one
+    // saved with none that CRL knows is switched off.
+    const lostResults = results.length === 0 && (src.results?.length ?? 0) > 0;
     return {
       name: toText(src.name),
-      enabled: src.enabled !== false,
+      enabled: src.enabled !== false && !lostResults,
       templates: cleanList(src.templates),
       types: cleanList(src.types).map((t) => t.toLowerCase()),
       text: cleanList(src.text, MAX_TEXT_TERMS),
@@ -13208,7 +14017,7 @@ const CustomizableRollListenerMod = (() => {
       who: cleanList(src.who),
       players: cleanList(src.players),
       fields: cleanList(src.fields, MAX_TEXT_TERMS),
-      results: [...new Set(results)],
+      results,
       total: toText(src.total),
       natural: toText(src.natural),
       dice: toText(src.dice) || DEFAULT_LISTENER.dice,
@@ -13225,7 +14034,8 @@ const CustomizableRollListenerMod = (() => {
    * {txt, templates, roll}. Version 1 turned the first "##" of each text into
    * the pattern \$\[\[\d\]\] and matched text as a regular expression; text
    * that only holds plain characters becomes plain text, anything else stays
-   * a regular expression.
+   * a regular expression. Version 1 checked every message, API commands such
+   * as "!splay fireballsound" included, so the listener gets every type.
    *
    * @param {object} rules Version 1 rules.
    * @param {string} name Listener name.
@@ -13242,9 +14052,11 @@ const CustomizableRollListenerMod = (() => {
     return normaliseListener({
       name,
       templates: toList(rules.templates),
+      types: [...MESSAGE_TYPES],
       text,
       regex,
-      results: toList(rules.roll),
+      // Unknown names are left out first, so an upgrade never switches a listener off.
+      results: knownResults(toList(rules.roll)),
     });
   }
 
@@ -13282,7 +14094,8 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} JSON text.
    */
   function serialiseRules(listener) {
-    const { name: _name, ...rules } = listener;
+    const rules = { ...listener };
+    delete rules.name;
     return JSON.stringify({ [RULES_MARKER]: SCHEMA_VERSION, ...rules });
   }
 
@@ -13294,7 +14107,7 @@ const CustomizableRollListenerMod = (() => {
   function getListeners() {
     const s = getState();
     return s.order
-      .filter((id) => id in s.listeners)
+      .filter((id) => Object.hasOwn(s.listeners, id))
       .map((id) => ({ id, listener: s.listeners[id] }));
   }
 
@@ -13305,7 +14118,9 @@ const CustomizableRollListenerMod = (() => {
    * @returns {object|null} Listener rules.
    */
   function getListener(id) {
-    return getState().listeners[id] || null;
+    const { listeners } = getState();
+    // A name typed in chat may be one every object has, such as "constructor".
+    return Object.hasOwn(listeners, id) ? listeners[id] : null;
   }
 
   /**
@@ -13368,12 +14183,496 @@ const CustomizableRollListenerMod = (() => {
     return value === null || value < 0 || value > MAX_COOLDOWN_SECONDS ? null : value;
   }
 
+  // Chat output in the house style shared by MidNiteShadow7's Mods: cards
+  // with the Mod's icon in the header, one-line messages, buttons and the
+  // warning and error boxes. Every message sets its own background and text
+  // colour, so it reads the same in Roll20's light and dark themes.
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a confirmation, a short notice): a small box with its
+  // own background and text colour.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+  // button in a grid or a column of rows has the same width and height and
+  // lines up with its neighbours. Each button is a one-cell table with a set
+  // height, inside a cell of a fixed width: labels wrap instead of widening a
+  // button (never cut short), the height is set from the longest label, worked
+  // out once per card, so a wrapped label does not leave the other buttons
+  // shorter, and a row made taller by its label does not stretch the button.
+
+  // Usable width of a chat card's body; the usual character width at the
+  // buttons' font size (lower-case letters and digits, measured in Roll20,
+  // rounded up); and the border and padding around a button's text. Used to
+  // guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 90;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  // Handouts draw a frame round every table and cell, so these set border:none.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
+
+  // Matches the section headings of the Command Deck handout.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+  const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
+
+  /**
+   * Draws a message's box in the text direction of the language in use. The
+   * direction goes last in the style, because it has to win over a card's own
+   * text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML string.
+   */
+  function buildBox(style, html) {
+    const lang = getConfig().language;
+    const direction = getDirectionStyle(lang);
+    const css = direction ? `${style};${direction}` : style;
+    return keepCodeLtr(`<div style="${css}">${html}</div>`, lang);
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Keeps chat HTML on one line. Roll20 only whispers the first line of a
+   * message and posts the rest publicly, so a stray line break would leak
+   * the end of a GM card to the players.
+   *
+   * @param {string} html Chat HTML.
+   * @returns {string} The same HTML without line breaks.
+   */
+  function oneLine(html) {
+    return String(html).replaceAll(/\r?\n/g, ' ');
+  }
+
+  /**
+   * Whispers HTML to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Chat HTML.
+   * @returns {void}
+   */
+  function whisperHtml(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    whisperHtml(playerId, buildCard(title, body));
+  }
+
+  /**
+   * Sends a one-line message whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    whisperHtml(playerId, buildLine(html));
+  }
+
+  /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT};border:1px solid ${COLOR_WARNING_BORDER};${BOX_STYLE}`;
+    whisperHtml(playerId, buildBox(style, escapeHtml(message)));
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};border:1px solid ${COLOR_ERROR_BORDER};${BOX_STYLE}`;
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    whisperHtml(playerId, buildBox(style, `<strong>${escapeHtml(message)}</strong>${hintHtml}`));
+  }
+
+  /**
+   * Builds a styled chat card, with the Mod's icon before the title.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    const header = `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`;
+    const content = `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`;
+    return buildBox(CHAT_CARD_STYLE, `${header}${content}`);
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return buildBox(style, html);
+  }
+
+  /**
+   * Describes a primary action button, for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @returns {{label: string, command: string, primary: boolean}} Button.
+   */
+  function buildButton(label, command) {
+    return { label: String(label), command, primary: true };
+  }
+
+  /**
+   * Describes a secondary action button, for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @returns {{label: string, command: string, primary: boolean}} Button.
+   */
+  function buildSecondaryButton(label, command) {
+    return { label: String(label), command, primary: false };
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined|false|''>} buttons Buttons; empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons.filter(Boolean).map((b) => textLines(b.label, room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little).
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    // CJK, Hangul and full-width forms.
+    if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%≤✕@▲▼]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is
+   * `room` pixels wide, wrapping between words as the browser does (and inside
+   * a word that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Draws one button as a table cell.
+   *
+   * @param {{label: string, command: string, primary: boolean}} b Button.
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+    ].join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:break-word',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    // The button is a one-cell table of its own, so a row made taller by a
+    // wrapped label does not stretch it.
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeAttr(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined|false|''>} buttons Buttons; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {{widthPx?: number, lines?: number}} [layout] Width the grid has, and a
+   *        height in lines for the whole card (worked out from the labels when left out).
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, layout = {}) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};padding:0;border:none"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds rows of a label (with an optional value under it) and a button. The
+   * buttons form one column of a fixed width at the right-hand edge, so they
+   * line up and share one height; long labels wrap inside the button.
+   *
+   * @param {{label: string, value?: string, button: object}[]} rows Label and
+   *        value text (escaped here) and a button.
+   * @param {{lines?: number}} [layout] Height in lines for the whole card
+   *        (worked out from the labels when left out).
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const lines =
+      layout.lines ||
+      buttonLines(
+        rows.map((row) => row.button),
+        VALUE_BUTTON_PX
+      );
+    const body = rows.map((row) => {
+      const value = row.value
+        ? `<div style="color:${COLOR_TEXT}">${escapeHtml(row.value)}</div>`
+        : '';
+      return [
+        '<tr>',
+        `<td style="font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;overflow-wrap:anywhere;border:none">`,
+        `<div style="color:${COLOR_MUTED}">${escapeHtml(row.label)}</div>${value}</td>`,
+        buttonCell(row.button, { lines, width: `${VALUE_BUTTON_PX}px` }),
+        '</tr>',
+      ].join('');
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
+  /**
+   * Builds a block of monospace text, keeping line breaks. It is code, so it
+   * stays left to right in every language.
+   *
+   * @param {string} text Text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function buildCode(text) {
+    const style = `font-family:monospace;font-size:0.85em;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.25);color:${COLOR_TEXT};padding:3px 5px;border-radius:3px;margin:2px 0`;
+    const direction = getCodeBlockDirectionStyle(getConfig().language);
+    const css = direction ? `${style};${direction}` : style;
+    return `<div style="${css}">${escapeHtml(text).replaceAll(/\r?\n/g, '<br>')}</div>`;
+  }
+
   // Journal handouts: the Help handout and the Command Deck.
 
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
     header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.7em;letter-spacing:0.04em;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
     subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
     h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
     p: `color:${COLOR_TEXT};margin:6px 0;`,
@@ -13386,24 +14685,54 @@ const CustomizableRollListenerMod = (() => {
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_DARK_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_DARK_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
 
+  // Makes a language button fill its cell in the Languages table's code
+  // column, so every code has the same width.
+  const HANDOUT_BUTTON_FILL = 'display:block;margin:0;text-align:center;';
+
+  // Aligned buttons: the Command Deck's groups are grids of four equal columns
+  // (the handout body is about 460 px wide), all one height.
+  const DECK_COLUMNS = 4;
+  const HANDOUT_BODY_PX = 460;
+
   /**
    * Builds a table.
    *
+   * @param {string} lang Locale code.
    * @param {string[]} headings Column headings (escaped).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string[]} [widths] Fixed widths of the first columns (CSS lengths).
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function table(lang, headings, rows, widths = []) {
+    // After the heading's own text-align, so it wins.
+    const direction = getDirectionStyle(lang);
+    const width = (i) => (widths[i] ? `width:${widths[i]};` : '');
+    const head = headings
+      .map((h, i) => `<th style="${STYLE.th}${width(i)}${direction}">${escapeHtml(h)}</th>`)
+      .join('');
+    const cell = (c, i) => `<td style="${STYLE.td}${width(i)}">${c}</td>`;
     const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+      .map((cells) => `<tr>${cells.map((c, i) => cell(c, i)).join('')}</tr>`)
       .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it
+   * (both escaped). The Mod's icon is the handout's journal avatar, which
+   * Roll20 shows above the notes, so the header does not repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML string.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
   }
 
   /**
@@ -13464,6 +14793,21 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Builds the first cell of a Languages table row: the flag and code as a
+   * button that switches CRL to that language. The language in use is a
+   * primary button; the others are secondary ones.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale code in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} config language ${locale.code}`;
+    return `<a href="${escapeAttr(command)}" style="${style}${HANDOUT_BUTTON_FILL}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
    * Builds the Help handout HTML.
    *
    * @param {string} locale Locale code.
@@ -13473,20 +14817,23 @@ const CustomizableRollListenerMod = (() => {
     const lang = getLocale(locale);
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-    const pre = (text) => `<div style="${STYLE.pre}">${escapeHtml(text)}</div>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
+    const pre = (text) =>
+      `<div style="${STYLE.pre}${getCodeBlockDirectionStyle(lang)}">${escapeHtml(text)}</div>`;
+    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
     const commands = [
       ['', 'menu'],
       ['new <name> [--option value …] [--commands …]', 'new'],
       ['show <name>', 'show'],
       ['edit <name> --option value …', 'edit'],
-      ['edit <name> --commands line 1 \\\\ line 2', 'commands'],
+      [String.raw`edit <name> --commands line 1 \\ line 2`, 'commands'],
       ['enable <name> / disable <name>', 'enable'],
       ['up <name> / down <name>', 'move'],
       ['test <name>', 'test'],
       ['delete <name>', 'delete'],
+      ['allowapi', 'allowApi'],
       ['inspect', 'inspect'],
       ['inspect off', 'inspectOff'],
       ['on / off', 'onOff'],
@@ -13534,7 +14881,7 @@ const CustomizableRollListenerMod = (() => {
       .map((name) => [code(`\${${name}}`), escapeHtml(t(`handout.placeholders.${name}`, lang))])
       .concat([[code('${field:key}'), escapeHtml(t('handout.placeholders.field', lang))]]);
 
-    const settings = ['enabled', 'speaker', 'listenToMods', 'language'].map((key) => [
+    const settings = SETTING_KEYS.map((key) => [
       code(key),
       escapeHtml(t(`settings.${key}.label`, lang)),
       escapeHtml(t(`settings.${key}.desc`, lang)),
@@ -13542,17 +14889,17 @@ const CustomizableRollListenerMod = (() => {
 
     const legacy = [
       [
-        '!crl \\\\create,name=N,text=T,template=a b,roll=critical \\\\cmd',
+        String.raw`!crl \\create,name=N,text=T,template=a b,roll=critical \\cmd`,
         `${COMMAND} new N --text T --templates a b --results crit --commands cmd`,
       ],
-      ['!crl \\\\edit,name=N,…', `${COMMAND} edit N --…`],
-      ['!crl \\\\delete,name=N', `${COMMAND} delete N`],
-      ['!crl \\\\config[,menu=N]', `${COMMAND} / ${COMMAND} show N`],
-      ['!crl \\\\set,listen=on|off', `${COMMAND} on / ${COMMAND} off`],
+      [String.raw`!crl \\edit,name=N,…`, `${COMMAND} edit N --…`],
+      [String.raw`!crl \\delete,name=N`, `${COMMAND} delete N`],
+      [String.raw`!crl \\config[,menu=N]`, `${COMMAND} / ${COMMAND} show N`],
+      [String.raw`!crl \\set,listen=on|off`, `${COMMAND} on / ${COMMAND} off`],
     ].map(([v1, v2]) => [code(v1), code(v2)]);
 
-    const templates = COMMON_TEMPLATES.map(({ sheet, names }) => [
-      escapeHtml(sheet),
+    const templates = COMMON_TEMPLATES.map(({ sheet, key, names }) => [
+      escapeHtml(sheet ?? t(`handout.templates.${key}`, lang)),
       names
         .split(', ')
         .map((name) => code(name))
@@ -13564,38 +14911,35 @@ const CustomizableRollListenerMod = (() => {
 
     const locales = SUPPORTED_LOCALES.map((c) => LOCALE_DEFINITIONS.find((d) => d.code === c)).map(
       (locale) => [
-        `${localeFlag(locale)}${code(locale.code)}`,
+        buildLocaleButton(locale, lang),
         escapeHtml(locale.name),
         escapeHtml(locale.nativeName || locale.name),
       ]
     );
     const { original, maintainer } = AUTHOR_LINKS;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">🎲 ${SCRIPT_NAME} 🎲</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('examples', `${list(raw('examples.points'))}${pre(raw('examples.code')?.join?.('\n') || '')}`)}
     ${section('matching', list(raw('matching.points')))}
     ${section(
       'templates',
-      `${list(raw('templates.points'))}${table([t('handout.templates.colSheet', lang), t('handout.templates.colNames', lang)], templates)}
+      `${list(raw('templates.points'))}${table(lang, [t('handout.templates.colSheet', lang), t('handout.templates.colNames', lang)], templates)}
        <p style="${STYLE.p}">${h('templates.links')} ${templateLinks}</p>`
     )}
     ${section('rolls', list(raw('rolls.points')))}
-    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('options', `<p style="${STYLE.p}">${h('options.intro')}</p>${table([t('handout.options.colOption', lang), t('handout.options.colDesc', lang)], options)}`)}
-    ${section('placeholders', `<p style="${STYLE.p}">${h('placeholders.intro')}</p>${table([t('handout.placeholders.colName', lang), t('handout.placeholders.colDesc', lang)], placeholders)}`)}
+    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table(lang, [t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
+    ${section('options', `<p style="${STYLE.p}">${h('options.intro')}</p>${table(lang, [t('handout.options.colOption', lang), t('handout.options.colDesc', lang)], options)}`)}
+    ${section('placeholders', `<p style="${STYLE.p}">${h('placeholders.intro')}</p>${table(lang, [t('handout.placeholders.colName', lang), t('handout.placeholders.colDesc', lang)], placeholders)}`)}
     ${section('running', list(raw('running.points')))}
     ${section('inspector', list(raw('inspector.points')))}
-    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
+    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table(lang, [t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('storage', `<p style="${STYLE.p}">${h('storage.body', { character: STORE_CHARACTER_NAME })}</p>`)}
-    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], legacy)}`)}
+    ${section('upgrading', `${list(raw('upgrading.points'))}${table(lang, [t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], legacy)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p><p style="${STYLE.p}">${h('languages.switch')}</p>${table(lang, [t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, ['7.5em'])}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.wiki, t('handout.credits.wiki', lang))}</p>
@@ -13604,6 +14948,7 @@ const CustomizableRollListenerMod = (() => {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -13615,22 +14960,57 @@ const CustomizableRollListenerMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const q = (key) => `?{${tr(`prompts.${key}`).replaceAll(/[|{},]/g, ' ')}|}`;
+    const q = (key) => {
+      const prompt = tr('prompts.' + key).replaceAll(/[|{},]/g, ' ');
+      return `?{${prompt}|}`;
+    };
     const btn = (key, cmd, dark = false) =>
-      `<a href="${escapeAttr(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
-    const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      (dark ? buildSecondaryButton : buildButton)(
+        tr('buttons.' + key),
+        (COMMAND + ' ' + cmd).trim()
+      );
+    const groups = [
+      [
+        'deck.listeners',
+        'deck.listenersDesc',
+        [
+          btn('menu', ''),
+          btn('new', `new ${q('newName')}`),
+          btn('edit', `show ${q('target')}`, true),
+          btn('test', `test ${q('target')}`, true),
+        ],
+      ],
+      ['deck.listening', 'deck.listeningDesc', [btn('turnOn', 'on'), btn('turnOff', 'off', true)]],
+      [
+        'deck.tools',
+        'deck.toolsDesc',
+        [
+          btn('inspect', 'inspect'),
+          btn('inspectOff', 'inspect off', true),
+          btn('settings', 'config', true),
+          btn('rebuildJournal', 'journal', true),
+          btn('help', 'help', true),
+        ],
+      ],
+    ];
+    // Every group is a grid of four equal columns and one height, so the
+    // buttons line up down the handout.
+    const layout = {
+      widthPx: HANDOUT_BODY_PX,
+      lines: buttonLines(
+        groups.flatMap(([, , buttons]) => buttons),
+        HANDOUT_BODY_PX / DECK_COLUMNS
+      ),
+    };
+    const group = ([titleKey, descKey, buttons]) =>
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, layout)}`;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">🎲 ${SCRIPT_NAME} 🎲</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
-    ${group('deck.listeners', 'deck.listenersDesc', [btn('menu', ''), btn('new', `new ${q('newName')}`), btn('edit', `show ${q('target')}`, true), btn('test', `test ${q('target')}`, true)])}
-    ${group('deck.listening', 'deck.listeningDesc', [btn('turnOn', 'on'), btn('turnOff', 'off', true)])}
-    ${group('deck.tools', 'deck.toolsDesc', [btn('inspect', 'inspect'), btn('inspectOff', 'inspect off', true), btn('settings', 'config', true), btn('rebuildJournal', 'journal', true), btn('help', 'help', true)])}
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
+    ${groups.map(group).join('\n    ')}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -13707,7 +15087,8 @@ const CustomizableRollListenerMod = (() => {
    *          null when no action keyword was given.
    */
   function parseLegacyCommand(content) {
-    const [, details = '', ...commands] = toText(content).split(/\s+\\\\/);
+    // Pieces start at a "\\" after a space; the spaces before it are trimmed later.
+    const [, details = '', ...commands] = toText(content).split(/\s\\\\/);
     const action = ACTIONS.find((a) => details.toLowerCase().startsWith(a));
     if (!action) {
       return null;
@@ -13725,7 +15106,7 @@ const CustomizableRollListenerMod = (() => {
     }
     if ('text' in values) {
       const terms = values.text
-        .split(/\s*&&\s*/)
+        .split('&&')
         .map((term) => term.trim())
         .filter(Boolean);
       options.regex = needsRegex(terms) ? 'on' : 'off';
@@ -13976,7 +15357,7 @@ const CustomizableRollListenerMod = (() => {
     }
     const name = toText(ability.get('name'));
     const stored = parseStoredRules(ability.get('description'), name);
-    if (stored && stored.version === 2) {
+    if (stored?.version === 2) {
       // The GM edited the rules JSON by hand.
       putListener(ability.id, stored.rules);
     } else {
@@ -14006,6 +15387,9 @@ const CustomizableRollListenerMod = (() => {
   // Callbacks registered through the public API.
   const observers = [];
 
+  // Listeners the GM has already been told skip API commands (this session).
+  const apiHinted = new Set();
+
   /**
    * Translates a key in the active locale.
    *
@@ -14013,7 +15397,7 @@ const CustomizableRollListenerMod = (() => {
    * @param {object} [vars] Interpolation variables.
    * @returns {string} Translated text.
    */
-  function tr$1(key, vars) {
+  function tr$2(key, vars) {
     return t(key, getConfig().language, vars);
   }
 
@@ -14069,7 +15453,43 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Content with each quoted data: URI cut to its type.
    */
   function shortenDataUris(text) {
-    return String(text).replaceAll(/(["'])data:([^,;"']*)[^"']*\1/gi, '$1data:$2,…$1');
+    const source = String(text);
+    let out = '';
+    let from = 0;
+    for (const start of source.matchAll(/(["'])data:/gi)) {
+      if (start.index < from) {
+        continue;
+      }
+      const quote = start[1];
+      const bodyStart = start.index + start[0].length;
+      const end = nextQuote(source, bodyStart);
+      // A data: URI ends at the same quote it started with.
+      if (end < 0 || source[end] !== quote) {
+        continue;
+      }
+      const body = source.slice(bodyStart, end);
+      const typeEnd = body.search(/[,;]/);
+      const type = typeEnd < 0 ? body : body.slice(0, typeEnd);
+      out += `${source.slice(from, start.index)}${quote}data:${type},…${quote}`;
+      from = end + 1;
+    }
+    return out + source.slice(from);
+  }
+
+  /**
+   * Returns the position of the next single or double quote.
+   *
+   * @param {string} text Text.
+   * @param {number} from Position to search from.
+   * @returns {number} Position, or -1 when there is none.
+   */
+  function nextQuote(text, from) {
+    const double = text.indexOf('"', from);
+    const single = text.indexOf("'", from);
+    if (double < 0 || single < 0) {
+      return Math.max(double, single);
+    }
+    return Math.min(double, single);
   }
 
   /**
@@ -14091,23 +15511,27 @@ const CustomizableRollListenerMod = (() => {
   function describeRollLine(roll) {
     const dice = roll.dice
       .map((d) => {
-        const flags = [d.crit && tr$1('inspect.crit'), d.fumble && tr$1('inspect.fumble')]
+        const flags = [d.crit && tr$2('inspect.crit'), d.fumble && tr$2('inspect.fumble')]
           .filter(Boolean)
           .join(', ');
         const die = d.sides ? `d${d.sides}` : '?';
-        return `${die}:${d.value}${flags ? ` (${flags})` : ''}`;
+        const note = flags ? ' (' + flags + ')' : '';
+        return `${die}:${d.value}${note}`;
       })
       .join(' ');
     const label = roll.name ? `${roll.name}: ` : `$[[${roll.index}]] `;
     const parts = [`${label}${roll.expression || '?'} = ${roll.total ?? '?'}`];
     if (dice) {
-      parts.push(`${tr$1('inspect.dice')}: ${dice}`);
+      parts.push(`${tr$2('inspect.dice')}: ${dice}`);
     }
     if (roll.tableItems.length > 0) {
-      parts.push(`${tr$1('inspect.table')}: ${roll.tableItems.join(', ')}`);
+      parts.push(`${tr$2('inspect.table')}: ${roll.tableItems.join(', ')}`);
     }
     if (roll.hasTarget) {
-      parts.push(tr$1('inspect.target'));
+      parts.push(tr$2('inspect.target'));
+    }
+    if (roll.unkept) {
+      parts.push(tr$2('inspect.notKept'));
     }
     return parts.join(' • ');
   }
@@ -14121,62 +15545,61 @@ const CustomizableRollListenerMod = (() => {
    */
   function sendInspection(playerId, message) {
     const row = (label, value) =>
-      `<div><span style="color:${COLOR_MUTED}">${escapeHtml(label)}:</span> ${escapeHtml(value || tr$1('values.none'))}</div>`;
+      `<div><span style="color:${COLOR_MUTED}">${escapeHtml(label)}:</span> ${escapeHtml(value || tr$2('values.none'))}</div>`;
     const lines = [
-      row(tr$1('inspect.type'), message.type),
-      row(tr$1('inspect.who'), message.who),
-      row(tr$1('inspect.character'), message.character),
-      row(tr$1('inspect.player'), message.playerName || (message.playerId === 'API' ? 'API' : '')),
-      row(tr$1('inspect.template'), message.template),
+      row(tr$2('inspect.type'), message.type),
+      row(tr$2('inspect.who'), message.who),
+      row(tr$2('inspect.character'), message.character),
+      row(tr$2('inspect.player'), message.playerName || (message.playerId === 'API' ? 'API' : '')),
+      row(tr$2('inspect.template'), message.template),
     ];
-    lines.push(row(tr$1('inspect.keys'), (message.keys || []).join(', ')));
+    lines.push(row(tr$2('inspect.keys'), (message.keys || []).join(', ')));
     const fieldNames = Object.keys(message.fields);
     if (fieldNames.length > 0) {
       lines.push(
         row(
-          tr$1('inspect.fields'),
+          tr$2('inspect.fields'),
           fieldNames.map((k) => `${k}=${message.fields[k].slice(0, 40)}`).join(', ')
         )
       );
     }
-    lines.push(buildSectionLabel(tr$1('inspect.rolls')));
     lines.push(
+      buildSectionLabel(tr$2('inspect.rolls')),
       message.rolls.length > 0
         ? buildCode(message.rolls.map(describeRollLine).join('\n'))
-        : `<div>${escapeHtml(tr$1('values.none'))}</div>`
+        : `<div>${escapeHtml(tr$2('values.none'))}</div>`,
+      buildSectionLabel(tr$2('inspect.text')),
+      buildCode(truncate(message.text)),
+      buildSectionLabel(tr$2('inspect.raw')),
+      buildCode(truncate(shortenDataUris(message.raw))),
+      buildSectionLabel(tr$2('inspect.listeners'))
     );
-    lines.push(buildSectionLabel(tr$1('inspect.text')));
-    lines.push(buildCode(truncate(message.text)));
-    lines.push(buildSectionLabel(tr$1('inspect.raw')));
-    lines.push(buildCode(truncate(shortenDataUris(message.raw))));
-    lines.push(buildSectionLabel(tr$1('inspect.listeners')));
     const listeners = getListeners();
     if (listeners.length === 0) {
-      lines.push(`<div>${escapeHtml(tr$1('menu.noListeners'))}</div>`);
+      lines.push(`<div>${escapeHtml(tr$2('menu.noListeners'))}</div>`);
     }
     for (const { listener } of listeners) {
       const verdict = matchListener(listener, message);
       const mark = verdict.ok
-        ? `<span style="color:${COLOR_OK}">✔</span>`
-        : `<span style="color:${COLOR_OFF}">✘</span>`;
+        ? `<span style="color:${COLOR_SUCCESS}">✔</span>`
+        : `<span style="color:${COLOR_FAILURE}">✘</span>`;
       const why = verdict.ok
-        ? tr$1('inspect.matched', {
-            result: verdict.result ? tr$1(`results.${verdict.result}`) : '',
+        ? tr$2('inspect.matched', {
+            result: verdict.result ? tr$2(`results.${verdict.result}`) : '',
           })
-        : tr$1(`inspect.reasons.${verdict.reason}`);
+        : tr$2(`inspect.reasons.${verdict.reason}`);
       lines.push(
         `<div>${mark} <strong>${escapeHtml(listener.name)}</strong> — ${escapeHtml(why)}</div>`
       );
     }
-    lines.push(
-      `<div style="margin-top:4px">${buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`)}</div>`
-    );
-    whisper(playerId, tr$1('titles.inspect'), lines);
+    const again = buildButton(tr$2('buttons.inspect'), `${COMMAND} inspect`);
+    lines.push(buildButtonGrid([again]));
+    whisper(playerId, tr$2('titles.inspect'), lines);
     // Extra data (Beacon's roll objects and so on) goes in its own whisper to
     // keep each message a reasonable size.
     const extras = JSON.stringify(message.extras || {}, null, 1);
     if (extras !== '{}') {
-      whisper(playerId, tr$1('inspect.extras'), buildCode(truncate(extras)));
+      whisper(playerId, tr$2('inspect.extras'), buildCode(truncate(extras)));
     }
   }
 
@@ -14191,7 +15614,7 @@ const CustomizableRollListenerMod = (() => {
     listener.enabled = false;
     mirrorRules(id);
     resetFires(id);
-    const text = tr$1('messages.loopStopped', { name: listener.name });
+    const text = tr$2('messages.loopStopped', { name: listener.name });
     const gms = getGmPlayerIds();
     for (const gm of gms.length > 0 ? gms : [null]) {
       whisperWarning(gm, text);
@@ -14225,30 +15648,88 @@ const CustomizableRollListenerMod = (() => {
     const now = Date.now();
     for (const { id, listener } of getListeners()) {
       const verdict = matchListener(listener, message);
-      if (!verdict.ok || isCoolingDown(id, listener.cooldown, now)) {
-        continue;
-      }
-      if (recordFire(id, now)) {
-        stopLoop(id, listener);
-        continue;
-      }
-      const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
-      runCommands(
-        getCommands(id),
-        resolveSpeaker(mode, message),
-        buildPlaceholderValues(message, verdict, listener.name)
-      );
-      for (const fn of observers) {
-        try {
-          fn({ id, listener: { ...listener }, message, verdict });
-        } catch (err) {
-          log(`${SCRIPT_NAME}: observer failed: ${err?.message || err}`);
+      if (verdict.ok && !isCoolingDown(id, listener.cooldown, now)) {
+        const fired = fireListener(id, listener, message, verdict, now);
+        if (fired && listener.stop) {
+          break;
         }
-      }
-      if (listener.stop) {
-        break;
+      } else if (verdict.reason === 'type') {
+        hintApiCommands(id, listener, message);
       }
     }
+  }
+
+  /**
+   * Tells the GM, once a session, about a listener that would have matched an
+   * API command (such as "!splay fireballsound") if it checked API commands.
+   * Listeners upgraded by 2.0.0 to 2.1.0 lost version 1's habit of checking
+   * every message, so this points at the one-click fix, and at
+   * "!crl allowapi" when more listeners skip API commands.
+   *
+   * @param {string} id Listener ID.
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @returns {void}
+   */
+  function hintApiCommands(id, listener, message) {
+    if (
+      message.type !== 'api' ||
+      listener.types.length > 0 ||
+      apiHinted.has(id) ||
+      /^!crl\b/i.test(message.text) ||
+      !matchListener({ ...listener, types: ['api'] }, message).ok
+    ) {
+      return;
+    }
+    apiHinted.add(id);
+    const text = escapeHtml(tr$2('messages.apiSkipped', { name: listener.name }));
+    const buttons = [
+      buildButton(
+        tr$2('buttons.allowApi'),
+        `${COMMAND} edit ${id} --types ${MESSAGE_TYPES.join(',')}`
+      ),
+    ];
+    // Upgraded games usually have many such listeners: offer to fix them all.
+    if (getListeners().filter((entry) => entry.listener.types.length === 0).length > 1) {
+      buttons.push(buildButton(tr$2('buttons.allowApiAll'), `${COMMAND} allowapi`));
+    }
+    const gms = getGmPlayerIds();
+    for (const gm of gms.length > 0 ? gms : [null]) {
+      whisperLine(gm, `${text}${buildButtonGrid(buttons)}`);
+    }
+  }
+
+  /**
+   * Runs a matched listener's commands and tells the observers, unless it
+   * keeps triggering itself, in which case it is switched off.
+   *
+   * @param {string} id Listener ID.
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @param {object} verdict Match verdict.
+   * @param {number} now Time in milliseconds.
+   * @returns {boolean} True when its commands ran.
+   */
+  function fireListener(id, listener, message, verdict, now) {
+    if (recordFire(id, now)) {
+      stopLoop(id, listener);
+      return false;
+    }
+    const config = getConfig();
+    const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
+    runCommands(
+      getCommands(id),
+      resolveSpeaker(mode, message),
+      buildPlaceholderValues(message, verdict, listener.name)
+    );
+    for (const fn of observers) {
+      try {
+        fn({ id, listener: { ...listener }, message, verdict });
+      } catch (err) {
+        log(`${SCRIPT_NAME}: observer failed: ${err?.message || err}`);
+      }
+    }
+    return true;
   }
 
   /**
@@ -14362,7 +15843,7 @@ const CustomizableRollListenerMod = (() => {
    * @param {object} [vars] Interpolation variables.
    * @returns {string} Translated text.
    */
-  function tr(key, vars) {
+  function tr$1(key, vars) {
     return t(key, getConfig().language, vars);
   }
 
@@ -14376,7 +15857,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function fail(playerId, key, vars) {
     const hint = t(`hints.${key}`, getConfig().language, vars);
-    whisperError(playerId, tr(`errors.${key}`, vars), hint === `hints.${key}` ? '' : hint);
+    whisperError(playerId, tr$1(`errors.${key}`, vars), hint === `hints.${key}` ? '' : hint);
   }
 
   /**
@@ -14388,7 +15869,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {void}
    */
   function done(playerId, key, vars) {
-    whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(tr(`messages.${key}`, vars))}</div>`);
+    whisperLine(playerId, escapeHtml(tr$1(`messages.${key}`, vars)));
   }
 
   /**
@@ -14408,7 +15889,8 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Query.
    */
   function textQuery(promptKey) {
-    return `?{${queryText(tr(`prompts.${promptKey}`))}|}`;
+    const prompt = queryText(tr$1(`prompts.${promptKey}`));
+    return `?{${prompt}|}`;
   }
 
   /**
@@ -14420,7 +15902,8 @@ const CustomizableRollListenerMod = (() => {
    */
   function choiceQuery(promptKey, options) {
     const list = options.map(([label, value]) => `${queryText(label)},${value}`).join('|');
-    return `?{${queryText(tr(`prompts.${promptKey}`))}|${list}}`;
+    const prompt = queryText(tr$1(`prompts.${promptKey}`));
+    return `?{${prompt}|${list}}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -14469,12 +15952,16 @@ const CustomizableRollListenerMod = (() => {
     const options = {};
     const unknown = [];
     for (const piece of pieces) {
-      const match = /^([a-z]+)\s*([\s\S]*)$/i.exec(piece.trim());
-      const key = match ? OPTION_KEYS[match[1].toLowerCase()] : null;
-      if (key) {
-        options[key] = match[2].trim();
-      } else if (match) {
-        unknown.push(match[1]);
+      const text = piece.trim();
+      const word = /^[a-z]+/i.exec(text)?.[0];
+      if (!word) {
+        continue;
+      }
+      const name = word.toLowerCase();
+      if (Object.hasOwn(OPTION_KEYS, name)) {
+        options[OPTION_KEYS[name]] = text.slice(word.length).trim();
+      } else {
+        unknown.push(word);
       }
     }
     const trimmed = head.trim();
@@ -14497,7 +15984,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function commandLines(text) {
     return String(text)
-      .split(/\s*\\\\\s*|\r?\n/)
+      .split(/\\\\|\n/)
       .map((line) => line.trim())
       .filter(Boolean)
       .join('\n');
@@ -14561,165 +16048,314 @@ const CustomizableRollListenerMod = (() => {
     const next = { ...base };
     const errors = [];
     const problem = (key, vars = {}) => errors.push({ key, vars });
-    const cleared = (value) => CLEAR_VALUES.has(toText(value).toLowerCase());
-
-    if ('name' in options) {
-      const name = toText(options.name);
-      const err = nameProblem(name, ownId);
-      if (err) {
-        problem(err, { name, max: MAX_NAME_LENGTH });
-      } else {
-        next.name = name;
-      }
-    }
-    if ('regex' in options) {
-      const value = parseBoolean(options.regex);
-      if (value === null) {
-        problem('badOnOff', { option: 'regex', value: options.regex });
-      } else {
-        next.regex = value;
-      }
-    }
-    if ('templates' in options) {
-      next.templates = cleared(options.templates) ? [] : splitList(options.templates);
-    }
-    if ('types' in options) {
-      const types = cleared(options.types) ? [] : splitList(options.types.toLowerCase());
-      const bad = types.filter((type) => !MESSAGE_TYPES.includes(type));
-      if (bad.length > 0) {
-        problem('badType', { value: bad.join(', '), types: MESSAGE_TYPES.join(', ') });
-      } else {
-        next.types = types;
-      }
-    }
-    if ('text' in options) {
-      const terms =
-        cleared(options.text) && toText(options.text) !== 'any'
-          ? []
-          : toText(options.text)
-              .split(/\s*&&\s*/)
-              .map((term) => term.trim())
-              .filter(Boolean);
-      const invalid = next.regex ? findInvalidTerm(terms) : null;
-      if (terms.length > MAX_TEXT_TERMS) {
-        problem('tooManyTerms', { max: MAX_TEXT_TERMS });
-      } else if (invalid) {
-        problem('badRegex', invalid);
-      } else {
-        next.text = terms;
-      }
-    } else if ('regex' in options && next.regex) {
-      const invalid = findInvalidTerm(next.text);
-      if (invalid) {
-        problem('badRegex', invalid);
-      }
-    }
-    if ('exclude' in options) {
-      const terms = cleared(options.exclude)
-        ? []
-        : toText(options.exclude)
-            .split(/\s*&&\s*/)
-            .map((term) => term.trim())
-            .filter(Boolean);
-      const invalid = next.regex ? findInvalidTerm(terms) : null;
-      if (terms.length > MAX_TEXT_TERMS) {
-        problem('tooManyTerms', { max: MAX_TEXT_TERMS });
-      } else if (invalid) {
-        problem('badRegex', invalid);
-      } else {
-        next.exclude = terms;
-      }
-    } else if ('regex' in options && next.regex) {
-      const invalid = findInvalidTerm(next.exclude);
-      if (invalid) {
-        problem('badRegex', invalid);
-      }
-    }
-    if ('fields' in options) {
-      const terms = cleared(options.fields)
-        ? []
-        : toText(options.fields)
-            .split(/\s*&&\s*/)
-            .map((term) => term.trim())
-            .filter(Boolean);
-      const invalid = findInvalidField(terms, next.regex);
-      if (terms.length > MAX_TEXT_TERMS) {
-        problem('tooManyFields', { max: MAX_TEXT_TERMS });
-      } else if (invalid) {
-        problem(invalid.error ? 'badRegex' : 'badField', invalid);
-      } else {
-        next.fields = terms;
-      }
-    } else if ('regex' in options && next.regex) {
-      const invalid = findInvalidField(next.fields, true);
-      if (invalid) {
-        problem(invalid.error ? 'badRegex' : 'badField', invalid);
-      }
-    }
-    for (const key of ['who', 'players']) {
-      if (key in options) {
-        next[key] = cleared(options[key]) ? [] : splitList(options[key], /\s*,\s*/);
-      }
-    }
-    if ('results' in options) {
-      const words = cleared(options.results) ? [] : splitList(options.results.toLowerCase());
-      const bad = words.filter((word) => !RESULT_ALIASES[word]);
-      if (bad.length > 0) {
-        problem('badResult', { value: bad.join(', ') });
-      } else {
-        next.results = [...new Set(words.map((word) => RESULT_ALIASES[word]))];
-      }
-    }
-    for (const key of ['total', 'natural']) {
-      if (key in options) {
-        if (cleared(options[key])) {
-          next[key] = '';
-        } else {
-          const parsed = parseComparison(options[key]);
-          if (parsed) {
-            next[key] = parsed.text;
-          } else {
-            problem('badComparison', { option: key, value: options[key] });
-          }
-        }
-      }
-    }
-    if ('dice' in options) {
-      const dice = parseDice(options.dice);
-      if (dice === null) {
-        problem('badDice', { value: options.dice });
-      } else {
-        next.dice = String(dice);
-      }
-    }
-    if ('cooldown' in options) {
-      const cooldown = parseCooldown(options.cooldown);
-      if (cooldown === null) {
-        problem('badCooldown', { value: options.cooldown });
-      } else {
-        next.cooldown = cooldown;
-      }
-    }
-    for (const key of ['stop', 'enabled']) {
-      if (key in options) {
-        const value = parseBoolean(options[key]);
-        if (value === null) {
-          problem('badOnOff', { option: key, value: options[key] });
-        } else {
-          next[key] = value;
-        }
-      }
-    }
-    if ('speaker' in options) {
-      const value = toText(options.speaker).toLowerCase();
-      if (LISTENER_SPEAKER_OPTIONS.includes(value)) {
-        next.speaker = value;
-      } else {
-        problem('badSpeaker', { value: options.speaker });
-      }
+    // In this order: text, exclude and fields are checked with the new regex mode.
+    for (const apply of OPTION_STEPS) {
+      apply(next, options, problem, ownId);
     }
     return { listener: normaliseListener(next), errors };
   }
+
+  /**
+   * Returns true when a typed value clears a list or comparison.
+   *
+   * @param {*} value Typed value.
+   * @returns {boolean} True for '', '-', 'clear' and 'any'.
+   */
+  function isCleared(value) {
+    return CLEAR_VALUES.has(toText(value).toLowerCase());
+  }
+
+  /**
+   * Splits typed text into terms separated by "&&".
+   *
+   * @param {*} raw Typed text.
+   * @returns {string[]} Terms.
+   */
+  function splitTerms(raw) {
+    return toText(raw)
+      .split('&&')
+      .map((term) => term.trim())
+      .filter(Boolean);
+  }
+
+  /**
+   * Applies --name.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string|null} ownId Listener ID when editing.
+   * @returns {void}
+   */
+  function applyName(next, options, problem, ownId) {
+    if (!('name' in options)) {
+      return;
+    }
+    const name = toText(options.name);
+    const err = nameProblem(name, ownId);
+    if (err) {
+      problem(err, { name, max: MAX_NAME_LENGTH });
+    } else {
+      next.name = name;
+    }
+  }
+
+  /**
+   * Applies an on/off option such as --regex, --stop or --enabled.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string} key Option.
+   * @returns {void}
+   */
+  function applySwitch(next, options, problem, key) {
+    if (!(key in options)) {
+      return;
+    }
+    const value = parseBoolean(options[key]);
+    if (value === null) {
+      problem('badOnOff', { option: key, value: options[key] });
+    } else {
+      next[key] = value;
+    }
+  }
+
+  /**
+   * Applies --templates.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @returns {void}
+   */
+  function applyTemplates(next, options) {
+    if ('templates' in options) {
+      next.templates = isCleared(options.templates) ? [] : splitList(options.templates);
+    }
+  }
+
+  /**
+   * Applies --types.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyTypes(next, options, problem) {
+    if (!('types' in options)) {
+      return;
+    }
+    const types = isCleared(options.types) ? [] : splitList(options.types.toLowerCase());
+    const bad = types.filter((type) => !MESSAGE_TYPES.includes(type));
+    if (bad.length > 0) {
+      problem('badType', { value: bad.join(', '), types: MESSAGE_TYPES.join(', ') });
+    } else {
+      next.types = types;
+    }
+  }
+
+  /**
+   * Applies --text or --exclude. When only --regex changed, the listener's
+   * current terms are checked against the new mode.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string} key 'text' or 'exclude'.
+   * @returns {void}
+   */
+  function applyTerms(next, options, problem, key) {
+    if (!(key in options)) {
+      const invalid = 'regex' in options && next.regex ? findInvalidTerm(next[key]) : null;
+      if (invalid) {
+        problem('badRegex', invalid);
+      }
+      return;
+    }
+    const raw = toText(options[key]);
+    // "any" clears --exclude, but is ordinary text for --text.
+    const clear = isCleared(raw) && !(key === 'text' && raw === 'any');
+    const terms = clear ? [] : splitTerms(raw);
+    const invalid = next.regex ? findInvalidTerm(terms) : null;
+    if (terms.length > MAX_TEXT_TERMS) {
+      problem('tooManyTerms', { max: MAX_TEXT_TERMS });
+    } else if (invalid) {
+      problem('badRegex', invalid);
+    } else {
+      next[key] = terms;
+    }
+  }
+
+  /**
+   * Applies --fields. When only --regex changed, the listener's current
+   * conditions are checked against the new mode.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyFields(next, options, problem) {
+    const report = (invalid) => problem(invalid.error ? 'badRegex' : 'badField', invalid);
+    if (!('fields' in options)) {
+      const invalid = 'regex' in options && next.regex ? findInvalidField(next.fields, true) : null;
+      if (invalid) {
+        report(invalid);
+      }
+      return;
+    }
+    const terms = isCleared(options.fields) ? [] : splitTerms(options.fields);
+    const invalid = findInvalidField(terms, next.regex);
+    if (terms.length > MAX_TEXT_TERMS) {
+      problem('tooManyFields', { max: MAX_TEXT_TERMS });
+    } else if (invalid) {
+      report(invalid);
+    } else {
+      next.fields = terms;
+    }
+  }
+
+  /**
+   * Applies --who or --players (comma-separated names).
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {string} key 'who' or 'players'.
+   * @returns {void}
+   */
+  function applyNames(next, options, key) {
+    if (key in options) {
+      next[key] = isCleared(options[key]) ? [] : splitList(options[key], ',');
+    }
+  }
+
+  /**
+   * Applies --results.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyResults(next, options, problem) {
+    if (!('results' in options)) {
+      return;
+    }
+    const words = isCleared(options.results) ? [] : splitList(options.results.toLowerCase());
+    const bad = words.filter((word) => !Object.hasOwn(RESULT_ALIASES, word));
+    if (bad.length > 0) {
+      problem('badResult', { value: bad.join(', ') });
+    } else {
+      next.results = [...new Set(words.map((word) => RESULT_ALIASES[word]))];
+    }
+  }
+
+  /**
+   * Applies --total or --natural.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string} key 'total' or 'natural'.
+   * @returns {void}
+   */
+  function applyComparison(next, options, problem, key) {
+    if (!(key in options)) {
+      return;
+    }
+    if (isCleared(options[key])) {
+      next[key] = '';
+      return;
+    }
+    const parsed = parseComparison(options[key]);
+    if (parsed) {
+      next[key] = parsed.text;
+    } else {
+      problem('badComparison', { option: key, value: options[key] });
+    }
+  }
+
+  /**
+   * Applies --dice.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyDice(next, options, problem) {
+    if (!('dice' in options)) {
+      return;
+    }
+    const dice = parseDice(options.dice);
+    if (dice === null) {
+      problem('badDice', { value: options.dice });
+    } else {
+      next.dice = String(dice);
+    }
+  }
+
+  /**
+   * Applies --cooldown.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyCooldown(next, options, problem) {
+    if (!('cooldown' in options)) {
+      return;
+    }
+    const cooldown = parseCooldown(options.cooldown);
+    if (cooldown === null) {
+      problem('badCooldown', { value: options.cooldown });
+    } else {
+      next.cooldown = cooldown;
+    }
+  }
+
+  /**
+   * Applies --speaker.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applySpeaker(next, options, problem) {
+    if (!('speaker' in options)) {
+      return;
+    }
+    const value = toText(options.speaker).toLowerCase();
+    if (LISTENER_SPEAKER_OPTIONS.includes(value)) {
+      next.speaker = value;
+    } else {
+      problem('badSpeaker', { value: options.speaker });
+    }
+  }
+
+  // Every option, in the order applyOptions applies and reports them.
+  const OPTION_STEPS = [
+    applyName,
+    (next, options, problem) => applySwitch(next, options, problem, 'regex'),
+    applyTemplates,
+    applyTypes,
+    (next, options, problem) => applyTerms(next, options, problem, 'text'),
+    (next, options, problem) => applyTerms(next, options, problem, 'exclude'),
+    applyFields,
+    (next, options) => applyNames(next, options, 'who'),
+    (next, options) => applyNames(next, options, 'players'),
+    applyResults,
+    (next, options, problem) => applyComparison(next, options, problem, 'total'),
+    (next, options, problem) => applyComparison(next, options, problem, 'natural'),
+    applyDice,
+    applyCooldown,
+    (next, options, problem) => applySwitch(next, options, problem, 'stop'),
+    (next, options, problem) => applySwitch(next, options, problem, 'enabled'),
+    applySpeaker,
+  ];
 
   /**
    * Whispers every problem found in a command.
@@ -14747,40 +16383,61 @@ const CustomizableRollListenerMod = (() => {
    */
   function formatField(listener, key) {
     const value = listener[key];
-    switch (key) {
-      case 'enabled':
-      case 'stop':
-        return tr(value ? 'values.on' : 'values.off');
-      case 'regex':
-        return tr(value ? 'values.regex' : 'values.plain');
-      case 'text':
-      case 'fields':
-        return value.length > 0 ? value.join(' && ') : tr('values.any');
-      case 'exclude':
-        return value.length > 0 ? value.join(' && ') : tr('values.none');
-      case 'results':
-        return value.length > 0
-          ? value.map((r) => tr(`results.${r}`)).join(', ')
-          : tr('values.any');
-      case 'types':
-        return value.length > 0 ? value.join(', ') : tr('values.allButApi');
-      case 'dice':
-        return value === 'auto'
-          ? tr('values.diceAuto')
-          : value === 'any'
-            ? tr('values.diceAny')
-            : `d${value}`;
-      case 'cooldown':
-        return value > 0 ? tr('values.seconds', { seconds: value }) : tr('values.off');
-      case 'speaker':
-        return tr(`values.speaker.${value}`);
-      default:
-        if (Array.isArray(value)) {
-          return value.length > 0 ? value.join(', ') : tr('values.any');
-        }
-        return toText(value) || tr('values.any');
+    const format = FIELD_FORMATS[key];
+    if (format) {
+      return format(value);
     }
+    if (Array.isArray(value)) {
+      return listOr(value, ', ', 'values.any');
+    }
+    return toText(value) || tr$1('values.any');
   }
+
+  /**
+   * Joins a list for display, or names what an empty list means.
+   *
+   * @param {string[]} items Items.
+   * @param {string} separator Separator.
+   * @param {string} emptyKey Translation key shown for an empty list.
+   * @returns {string} Display text.
+   */
+  function listOr(items, separator, emptyKey) {
+    return items.length > 0 ? items.join(separator) : tr$1(emptyKey);
+  }
+
+  /**
+   * Formats a listener's die-size filter.
+   *
+   * @param {string} value 'auto', 'any' or a die size.
+   * @returns {string} Display text.
+   */
+  function formatDice(value) {
+    if (value === 'auto') {
+      return tr$1('values.diceAuto');
+    }
+    return value === 'any' ? tr$1('values.diceAny') : `d${value}`;
+  }
+
+  // Display formats of the listener fields that need one.
+  const FIELD_FORMATS = {
+    enabled: (value) => tr$1(value ? 'values.on' : 'values.off'),
+    stop: (value) => tr$1(value ? 'values.on' : 'values.off'),
+    regex: (value) => tr$1(value ? 'values.regex' : 'values.plain'),
+    text: (value) => listOr(value, ' && ', 'values.any'),
+    fields: (value) => listOr(value, ' && ', 'values.any'),
+    exclude: (value) => listOr(value, ' && ', 'values.none'),
+    results: (value) =>
+      listOr(
+        value.map((r) => tr$1(`results.${r}`)),
+        ', ',
+        'values.any'
+      ),
+    types: (value) => listOr(value, ', ', 'values.allButApi'),
+    dice: formatDice,
+    cooldown: (value) =>
+      value > 0 ? tr$1('values.seconds', { seconds: value }) : tr$1('values.off'),
+    speaker: (value) => tr$1(`values.speaker.${value}`),
+  };
 
   /**
    * Returns the command a listener card's Change button runs for a field.
@@ -14801,28 +16458,28 @@ const CustomizableRollListenerMod = (() => {
         return edit(
           'regex',
           choiceQuery('regex', [
-            [tr('values.plain'), 'off'],
-            [tr('values.regex'), 'on'],
+            [tr$1('values.plain'), 'off'],
+            [tr$1('values.regex'), 'on'],
           ])
         );
       case 'results':
         return edit(
           'results',
           choiceQuery('results', [
-            [tr('values.any'), '-'],
-            [tr('results.crit'), 'crit'],
-            [tr('results.fumble'), 'fumble'],
-            [tr('choices.critOrFumble'), 'crit fumble'],
-            [tr('results.success'), 'success'],
-            [tr('results.fail'), 'fail'],
+            [tr$1('values.any'), '-'],
+            [tr$1('results.crit'), 'crit'],
+            [tr$1('results.fumble'), 'fumble'],
+            [tr$1('choices.critOrFumble'), 'crit fumble'],
+            [tr$1('results.success'), 'success'],
+            [tr$1('results.fail'), 'fail'],
           ])
         );
       case 'dice':
         return edit(
           'dice',
           choiceQuery('dice', [
-            [tr('values.diceAuto'), 'auto'],
-            [tr('values.diceAny'), 'any'],
+            [tr$1('values.diceAuto'), 'auto'],
+            [tr$1('values.diceAny'), 'any'],
             ...[20, 100, 12, 10, 8, 6, 4].map((n) => [`d${n}`, String(n)]),
           ])
         );
@@ -14831,7 +16488,7 @@ const CustomizableRollListenerMod = (() => {
           'speaker',
           choiceQuery(
             'speaker',
-            LISTENER_SPEAKER_OPTIONS.map((value) => [tr(`values.speaker.${value}`), value])
+            LISTENER_SPEAKER_OPTIONS.map((value) => [tr$1(`values.speaker.${value}`), value])
           )
         );
       default:
@@ -14847,48 +16504,51 @@ const CustomizableRollListenerMod = (() => {
    */
   function showMainMenu(playerId) {
     const config = getConfig();
-    const lines = [
-      buildRow(
-        tr('menu.listening'),
+    const toggle = buildSecondaryButton(
+      tr$1(config.enabled ? 'values.on' : 'values.off'),
+      `${COMMAND} ${config.enabled ? 'off' : 'on'}`
+    );
+    const listeners = getListeners().map(({ id, listener }) => ({
+      listener,
+      buttons: [
+        buildSecondaryButton(tr$1('buttons.edit'), `${COMMAND} show ${id}`),
         buildSecondaryButton(
-          tr(config.enabled ? 'values.on' : 'values.off'),
-          `${COMMAND} ${config.enabled ? 'off' : 'on'}`
-        )
-      ),
-      buildSectionLabel(tr('menu.listeners')),
+          tr$1(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
+          `${COMMAND} ${listener.enabled ? 'disable' : 'enable'} ${id}`
+        ),
+        buildSecondaryButton('▲', `${COMMAND} up ${id}`),
+        buildSecondaryButton('▼', `${COMMAND} down ${id}`),
+      ],
+    }));
+    const footer = [
+      buildButton(tr$1('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
+      buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`),
+      buildSecondaryButton(tr$1('buttons.settings'), `${COMMAND} config`),
+      buildSecondaryButton(tr$1('buttons.help'), `${COMMAND} help`),
     ];
-    const listeners = getListeners();
+    // One button height for the whole card.
+    const layout = {
+      lines: Math.max(
+        buttonLines([toggle], VALUE_BUTTON_PX),
+        buttonLines([...footer, ...listeners.flatMap((l) => l.buttons)], CHAT_BODY_PX / 2)
+      ),
+    };
+    const lines = [
+      buildButtonRows([{ label: tr$1('menu.listening'), button: toggle }], layout),
+      buildSectionLabel(tr$1('menu.listeners')),
+    ];
     if (listeners.length === 0) {
-      lines.push(`<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noListeners'))}</div>`);
+      lines.push(`<div style="color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.noListeners'))}</div>`);
     }
-    for (const { id, listener } of listeners) {
-      const colour = listener.enabled ? COLOR_OK : COLOR_OFF;
+    for (const { listener, buttons } of listeners) {
+      const colour = listener.enabled ? COLOR_SUCCESS : COLOR_FAILURE;
       const label = `<span style="color:${colour}">●</span> ${escapeHtml(listener.name)}`;
       lines.push(
-        [
-          '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-          `<td>${label}</td>`,
-          '<td style="text-align:right;white-space:nowrap">',
-          buildSecondaryButton(tr('buttons.edit'), `${COMMAND} show ${id}`),
-          buildSecondaryButton(
-            tr(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
-            `${COMMAND} ${listener.enabled ? 'disable' : 'enable'} ${id}`
-          ),
-          buildSecondaryButton('▲', `${COMMAND} up ${id}`),
-          buildSecondaryButton('▼', `${COMMAND} down ${id}`),
-          '</td></tr></table>',
-        ].join('')
+        `<div style="margin-top:4px;overflow-wrap:anywhere">${label}</div>`,
+        buildButtonGrid(buttons, 2, layout)
       );
     }
-    lines.push(buildDivider());
-    lines.push(
-      [
-        buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
-        buildButton(tr('buttons.inspect'), `${COMMAND} inspect`),
-        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
-        buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
-      ].join('')
-    );
+    lines.push(buildDivider(), buildButtonGrid(footer, 2, layout));
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
   }
 
@@ -14905,51 +16565,51 @@ const CustomizableRollListenerMod = (() => {
       showMainMenu(playerId);
       return;
     }
-    const lines = [];
-    for (const key of LISTENER_ROWS) {
-      lines.push(
-        buildRow(
-          tr(`fields.${key}`),
-          `${escapeHtml(formatField(listener, key))} ${buildSecondaryButton(tr('buttons.change'), changeCommand(id, listener, key))}`
-        )
-      );
-    }
+    const lines = [
+      buildButtonRows(
+        LISTENER_ROWS.map((key) => ({
+          label: tr$1(`fields.${key}`),
+          value: formatField(listener, key),
+          button: buildSecondaryButton(tr$1('buttons.change'), changeCommand(id, listener, key)),
+        }))
+      ),
+    ];
     // Roll20 silently drops very long chat messages, so the card is sent in
     // two parts: the rules, then the commands and actions.
-    whisper(playerId, tr('titles.listener', { name: listener.name }), lines);
+    whisper(playerId, tr$1('titles.listener', { name: listener.name }), lines);
     lines.length = 0;
     const commands = getCommands(id);
+    const link = getStoreLink();
+    const commandButtons = [
+      buildSecondaryButton(
+        tr$1('buttons.setCommands'),
+        `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
+      ),
+      link ? buildSecondaryButton(tr$1('buttons.openJournal'), link) : '',
+    ];
+    const actionButtons = [
+      buildButton(tr$1('buttons.test'), `${COMMAND} test ${id}`),
+      buildSecondaryButton(
+        tr$1('buttons.rename'),
+        `${COMMAND} edit ${id} --name ${textQuery('name')}`
+      ),
+      buildSecondaryButton(tr$1('buttons.delete'), `${COMMAND} delete ${id}`),
+      buildSecondaryButton(tr$1('buttons.back'), COMMAND),
+    ];
+    // One button height for the whole card.
+    const layout = {
+      lines: buttonLines([...commandButtons, ...actionButtons], CHAT_BODY_PX / 2),
+    };
     lines.push(
       commands
         ? buildCode(commands)
-        : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`
+        : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.noCommands'))}</div>`,
+      buildButtonGrid(commandButtons, 2, layout),
+      `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.commandsHint'))}</div>`,
+      buildDivider(),
+      buildButtonGrid(actionButtons, 2, layout)
     );
-    const link = getStoreLink();
-    lines.push(
-      [
-        buildSecondaryButton(
-          tr('buttons.setCommands'),
-          `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
-        ),
-        link ? buildSecondaryButton(tr('buttons.openJournal'), link) : '',
-      ].join('')
-    );
-    lines.push(
-      `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`
-    );
-    lines.push(buildDivider());
-    lines.push(
-      [
-        buildButton(tr('buttons.test'), `${COMMAND} test ${id}`),
-        buildSecondaryButton(
-          tr('buttons.rename'),
-          `${COMMAND} edit ${id} --name ${textQuery('name')}`
-        ),
-        buildSecondaryButton(tr('buttons.delete'), `${COMMAND} delete ${id}`),
-        buildSecondaryButton(tr('buttons.back'), COMMAND),
-      ].join('')
-    );
-    whisper(playerId, tr('titles.listenerCommands', { name: listener.name }), lines);
+    whisper(playerId, tr$1('titles.listenerCommands', { name: listener.name }), lines);
   }
 
   /**
@@ -14960,49 +16620,63 @@ const CustomizableRollListenerMod = (() => {
    */
   function showConfig(playerId) {
     const config = getConfig();
-    const row = (key, value, command) =>
-      buildRow(
-        tr(`settings.${key}.label`),
-        `${escapeHtml(value)} ${buildSecondaryButton(tr('buttons.change'), command)}`
-      );
-    const lines = [
+    const row = (key, value, command) => ({
+      label: tr$1(`settings.${key}.label`),
+      value,
+      button: buildSecondaryButton(tr$1('buttons.change'), command),
+    });
+    const rows = [
       row(
         'enabled',
-        tr(config.enabled ? 'values.on' : 'values.off'),
+        tr$1(config.enabled ? 'values.on' : 'values.off'),
         `${COMMAND} config enabled ${config.enabled ? 'off' : 'on'}`
       ),
       row(
         'speaker',
-        tr(`values.speaker.${config.speaker}`),
+        tr$1(`values.speaker.${config.speaker}`),
         `${COMMAND} config speaker ${choiceQuery(
           'speaker',
-          SPEAKER_OPTIONS.map((value) => [tr(`values.speaker.${value}`), value])
+          SPEAKER_OPTIONS.map((value) => [tr$1(`values.speaker.${value}`), value])
         )}`
       ),
       row(
         'listenToMods',
-        tr(config.listenToMods ? 'values.on' : 'values.off'),
+        tr$1(config.listenToMods ? 'values.on' : 'values.off'),
         `${COMMAND} config listenToMods ${config.listenToMods ? 'off' : 'on'}`
       ),
       row(
         'language',
         LOCALE_LABELS[config.language] || config.language,
-        `${COMMAND} config language ?{${queryText(tr('settings.language.label'))}|${SUPPORTED_LOCALES.join('|')}}`
+        `${COMMAND} config language ?{${queryText(tr$1('settings.language.label'))}|${SUPPORTED_LOCALES.join('|')}}`
+      ),
+      row(
+        'showReadyMessage',
+        tr$1(config.showReadyMessage ? 'values.on' : 'values.off'),
+        `${COMMAND} config showReadyMessage ${config.showReadyMessage ? 'off' : 'on'}`
       ),
     ];
-    for (const key of ['enabled', 'speaker', 'listenToMods', 'language']) {
-      lines.push(
-        `<div style="font-size:0.8em;color:${COLOR_MUTED}">${escapeHtml(tr(`settings.${key}.label`))}: ${escapeHtml(tr(`settings.${key}.desc`))}</div>`
-      );
+    const footer = [
+      buildSecondaryButton(tr$1('buttons.rebuildJournal'), `${COMMAND} journal`),
+      buildSecondaryButton(tr$1('buttons.back'), COMMAND),
+    ];
+    // One button height for the whole card.
+    const layout = {
+      lines: Math.max(
+        buttonLines(
+          rows.map((row) => row.button),
+          VALUE_BUTTON_PX
+        ),
+        buttonLines(footer, CHAT_BODY_PX / 2)
+      ),
+    };
+    const lines = [buildButtonRows(rows, layout)];
+    for (const key of SETTING_KEYS) {
+      const label = escapeHtml(tr$1(`settings.${key}.label`));
+      const desc = escapeHtml(tr$1(`settings.${key}.desc`));
+      lines.push(`<div style="font-size:0.8em;color:${COLOR_MUTED}">${label}: ${desc}</div>`);
     }
-    lines.push(buildDivider());
-    lines.push(
-      [
-        buildSecondaryButton(tr('buttons.rebuildJournal'), `${COMMAND} journal`),
-        buildSecondaryButton(tr('buttons.back'), COMMAND),
-      ].join('')
-    );
-    whisper(playerId, tr('titles.settings'), lines);
+    lines.push(buildDivider(), buildButtonGrid(footer, 2, layout));
+    whisper(playerId, tr$1('titles.settings'), lines);
   }
 
   /**
@@ -15022,23 +16696,25 @@ const CustomizableRollListenerMod = (() => {
       ['up <name> / down <name>', 'move'],
       ['test <name>', 'test'],
       ['delete <name>', 'delete'],
+      ['allowapi', 'allowApi'],
       ['inspect', 'inspect'],
       ['on / off', 'onOff'],
       ['config [setting value]', 'config'],
       ['journal', 'journal'],
       ['help', 'help'],
     ];
-    const lines = rows.map(
-      ([cmd, key]) =>
-        `<div><code>${escapeHtml(`${COMMAND} ${cmd}`.trim())}</code><br><span style="font-size:0.9em;color:${COLOR_MUTED}">${escapeHtml(tr(`help.${key}`))}</span></div>`
-    );
-    lines.push(buildSectionLabel(tr('help.optionsTitle')));
+    const lines = rows.map(([cmd, key]) => {
+      const command = escapeHtml(`${COMMAND} ${cmd}`.trim());
+      const text = escapeHtml(tr$1(`help.${key}`));
+      return `<div><code>${command}</code><br><span style="font-size:0.9em;color:${COLOR_MUTED}">${text}</span></div>`;
+    });
     lines.push(
-      `<div style="font-size:0.9em">${escapeHtml(tr('help.options'))}</div>`,
-      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr('help.placeholders'))}</div>`,
-      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr('help.handouts', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
+      buildSectionLabel(tr$1('help.optionsTitle')),
+      `<div style="font-size:0.9em">${escapeHtml(tr$1('help.options'))}</div>`,
+      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr$1('help.placeholders'))}</div>`,
+      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr$1('help.handouts', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
     );
-    whisper(playerId, tr('titles.help'), lines);
+    whisper(playerId, tr$1('titles.help'), lines);
   }
 
   // ---------------------------------------------------------------------------
@@ -15126,23 +16802,21 @@ const CustomizableRollListenerMod = (() => {
    * @returns {void}
    */
   function changeConfig(playerId, key, value) {
-    const keys = {
-      enabled: 'enabled',
-      speaker: 'speaker',
-      listentomods: 'listenToMods',
-      language: 'language',
-    };
-    const setting = keys[key.toLowerCase()];
+    const setting = SETTING_KEYS.find((name) => name.toLowerCase() === key.toLowerCase());
     if (!setting) {
-      fail(playerId, 'badSetting', { key, keys: Object.values(keys).join(', ') });
+      fail(playerId, 'badSetting', { key, keys: SETTING_KEYS.join(', ') });
       return;
     }
     if (!value && setting === 'language') {
       whisper(
         playerId,
-        tr('titles.languages'),
-        SUPPORTED_LOCALES.map((code) =>
-          buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
+        tr$1('titles.languages'),
+        buildButtonGrid(
+          SUPPORTED_LOCALES.map((code) =>
+            buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
+          ),
+          // One column: every language name fits on one line, so the buttons stay short.
+          1
         )
       );
       return;
@@ -15167,57 +16841,73 @@ const CustomizableRollListenerMod = (() => {
    */
   function routeLegacy(playerId, content) {
     const parsed = parseLegacyCommand(content);
-    if (!parsed) {
+    const handler = parsed ? LEGACY_HANDLERS.get(parsed.action) : null;
+    if (handler) {
+      handler(playerId, parsed, findListener(parsed.name));
+    } else {
       showHelp(playerId);
-      return;
     }
-    const found = findListener(parsed.name);
-    switch (parsed.action) {
-      case 'create':
+  }
+
+  // Version 1 actions: (playerId, parsed command, listener it names or null).
+  const LEGACY_HANDLERS = new Map([
+    [
+      'create',
+      (playerId, parsed, found) => {
         if (!parsed.name) {
           fail(playerId, 'nameRequired');
         } else if (found) {
           fail(playerId, 'nameTaken', { name: parsed.name });
         } else {
-          createListener(playerId, parsed.name, parsed.options, parsed.commands);
+          // Version 1 checked every message, API commands included.
+          const options = { types: MESSAGE_TYPES.join(','), ...parsed.options };
+          createListener(playerId, parsed.name, options, parsed.commands);
         }
-        return;
-      case 'edit':
-        if (!found) {
-          fail(playerId, 'notFound', { name: parsed.name });
-        } else {
+      },
+    ],
+    [
+      'edit',
+      (playerId, parsed, found) => {
+        if (found) {
           editListener(playerId, found.id, parsed.options, parsed.commands);
-        }
-        return;
-      case 'delete':
-        if (!found) {
-          fail(playerId, 'notFound', { name: parsed.name });
         } else {
+          fail(playerId, 'notFound', { name: parsed.name });
+        }
+      },
+    ],
+    [
+      'delete',
+      (playerId, parsed, found) => {
+        if (found) {
           removeListener(found.id);
           showMainMenu(playerId);
+        } else {
+          fail(playerId, 'notFound', { name: parsed.name });
         }
-        return;
-      case 'config': {
+      },
+    ],
+    [
+      'config',
+      (playerId, parsed) => {
         const menu = findListener(parsed.menu);
         if (menu) {
           showListener(playerId, menu.id);
         } else {
           showMainMenu(playerId);
         }
-        return;
-      }
-      case 'set': {
+      },
+    ],
+    [
+      'set',
+      (playerId, parsed) => {
         const value = parseBoolean(parsed.listen);
         if (value !== null) {
           setConfigValue('enabled', value);
         }
         showMainMenu(playerId);
-        return;
-      }
-      default:
-        showHelp(playerId);
-    }
-  }
+      },
+    ],
+  ]);
 
   /**
    * Runs a "!crl" command.
@@ -15233,133 +16923,240 @@ const CustomizableRollListenerMod = (() => {
       return;
     }
     // "delete <name> confirm" is the second step of deleting.
-    const confirmed = ['delete', 'remove'].includes(args.sub) && /\s+confirm$/i.test(args.target);
-    if (confirmed) {
-      args.target = args.target.replace(/\s+confirm$/i, '');
+    const confirm = DELETE_COMMANDS.has(args.sub) ? /\sconfirm$/i.exec(args.target) : null;
+    args.confirmed = Boolean(confirm);
+    if (confirm) {
+      args.target = args.target.slice(0, confirm.index).trimEnd();
     }
-    const needsTarget = [
-      'show',
-      'view',
-      'edit',
-      'set',
-      'delete',
-      'remove',
-      'enable',
-      'disable',
-      'toggle',
-      'up',
-      'down',
-      'test',
-    ];
-    const found = needsTarget.includes(args.sub) ? findListener(args.target) : null;
-    if (needsTarget.includes(args.sub) && !found) {
-      fail(playerId, args.target ? 'notFound' : 'nameRequired', { name: args.target });
+    const handler = COMMAND_HANDLERS.get(args.sub);
+    if (!handler) {
+      fail(playerId, 'unknownCommand', { command: args.sub });
       return;
     }
-    const hasOptions = Object.keys(args.options).length > 0 || args.commands !== null;
+    let found = null;
+    if (NEEDS_LISTENER.has(args.sub)) {
+      found = findListener(args.target);
+      if (!found) {
+        fail(playerId, args.target ? 'notFound' : 'nameRequired', { name: args.target });
+        return;
+      }
+    }
+    handler(playerId, args, found);
+  }
 
-    switch (args.sub) {
-      case '':
-      case 'menu':
-      case 'list':
-        showMainMenu(playerId);
-        return;
-      case 'help':
-        showHelp(playerId);
-        return;
-      case 'new':
-      case 'create':
-      case 'add':
-        createListener(playerId, args.target, args.options, args.commands);
-        return;
-      case 'show':
-      case 'view':
-        showListener(playerId, found.id);
-        return;
-      case 'edit':
-      case 'set':
-        if (hasOptions) {
-          editListener(playerId, found.id, args.options, args.commands);
-        } else {
-          showListener(playerId, found.id);
-        }
-        return;
-      case 'enable':
-      case 'disable':
-        editListener(
-          playerId,
-          found.id,
-          { enabled: args.sub === 'enable' ? 'on' : 'off' },
-          null,
-          false
-        );
-        showMainMenu(playerId);
-        return;
-      case 'toggle':
-        editListener(playerId, found.id, { enabled: found.listener.enabled ? 'off' : 'on' }, null);
-        return;
-      case 'up':
-      case 'down':
-        moveListener(found.id, args.sub === 'up' ? -1 : 1);
-        showMainMenu(playerId);
-        return;
-      case 'test': {
-        const sent = testListener(found.id, found.listener, playerId);
-        if (sent === 0) {
-          whisperWarning(playerId, tr('messages.noCommands', { name: found.listener.name }));
-        } else {
-          done(playerId, 'tested', { name: found.listener.name, count: sent });
-        }
-        return;
-      }
-      case 'delete':
-      case 'remove': {
-        if (!confirmed) {
-          whisper(playerId, tr('titles.confirm'), [
-            `<div>${escapeHtml(tr('messages.confirmDelete', { name: found.listener.name }))}</div>`,
-            `<div style="margin-top:4px">${buildButton(tr('buttons.confirmDelete'), `${COMMAND} delete ${found.id} confirm`)}${buildSecondaryButton(tr('buttons.back'), `${COMMAND} show ${found.id}`)}</div>`,
-          ]);
-          return;
-        }
-        removeListener(found.id);
-        done(playerId, 'deleted', { name: found.listener.name });
-        showMainMenu(playerId);
-        return;
-      }
-      case 'inspect':
-        if (/^(off|stop|cancel)$/i.test(args.target)) {
-          setInspector(null);
-          done(playerId, 'inspectOff');
-        } else {
-          setInspector(playerId);
-          done(playerId, 'inspectOn');
-        }
-        return;
-      case 'on':
-      case 'off':
-        setConfigValue('enabled', args.sub);
-        showMainMenu(playerId);
-        return;
-      case 'config':
-      case 'settings': {
-        const [key = '', ...value] = args.target.split(/\s+/).filter(Boolean);
-        if (!key) {
-          showConfig(playerId);
-        } else {
-          changeConfig(playerId, key, value.join(' '));
-        }
-        return;
-      }
-      case 'journal':
-      case 'handouts':
-        installHandouts();
-        prepareStoreCharacter();
-        done(playerId, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
-        return;
-      default:
-        fail(playerId, 'unknownCommand', { command: args.sub });
+  // Commands that delete a listener, and every command that names one.
+  const DELETE_COMMANDS = new Set(['delete', 'remove']);
+  const NEEDS_LISTENER = new Set([
+    'show',
+    'view',
+    'edit',
+    'set',
+    'delete',
+    'remove',
+    'enable',
+    'disable',
+    'toggle',
+    'up',
+    'down',
+    'test',
+  ]);
+
+  /**
+   * "!crl edit <name>": changes a listener, or shows its card when nothing
+   * was given to change.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @param {{id: string, listener: object}} found Listener.
+   * @returns {void}
+   */
+  function commandEdit(playerId, args, found) {
+    const hasOptions = Object.keys(args.options).length > 0 || args.commands !== null;
+    if (hasOptions) {
+      editListener(playerId, found.id, args.options, args.commands);
+    } else {
+      showListener(playerId, found.id);
     }
   }
+
+  /**
+   * "!crl test <name>": runs a listener's commands with sample values.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @param {{id: string, listener: object}} found Listener.
+   * @returns {void}
+   */
+  function commandTest(playerId, args, found) {
+    const sent = testListener(found.id, found.listener, playerId);
+    if (sent === 0) {
+      whisperWarning(playerId, tr$1('messages.noCommands', { name: found.listener.name }));
+    } else {
+      done(playerId, 'tested', { name: found.listener.name, count: sent });
+    }
+  }
+
+  /**
+   * "!crl delete <name>": asks first, then deletes on "confirm".
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @param {{id: string, listener: object}} found Listener.
+   * @returns {void}
+   */
+  function commandDelete(playerId, args, found) {
+    if (!args.confirmed) {
+      const question = escapeHtml(tr$1('messages.confirmDelete', { name: found.listener.name }));
+      const yes = buildButton(
+        tr$1('buttons.confirmDelete'),
+        `${COMMAND} delete ${found.id} confirm`
+      );
+      const back = buildSecondaryButton(tr$1('buttons.back'), `${COMMAND} show ${found.id}`);
+      whisper(playerId, tr$1('titles.confirm'), [
+        `<div>${question}</div>`,
+        buildButtonGrid([yes, back]),
+      ]);
+      return;
+    }
+    removeListener(found.id);
+    done(playerId, 'deleted', { name: found.listener.name });
+    showMainMenu(playerId);
+  }
+
+  /**
+   * "!crl inspect [off]": inspects the next chat message, or stops waiting.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @returns {void}
+   */
+  function commandInspect(playerId, args) {
+    if (/^(off|stop|cancel)$/i.test(args.target)) {
+      setInspector(null);
+      done(playerId, 'inspectOff');
+    } else {
+      setInspector(playerId);
+      done(playerId, 'inspectOn');
+    }
+  }
+
+  /**
+   * "!crl config [setting value]": shows or changes the settings.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @returns {void}
+   */
+  function commandConfig(playerId, args) {
+    const [key = '', ...value] = args.target.split(/\s+/).filter(Boolean);
+    if (key) {
+      changeConfig(playerId, key, value.join(' '));
+    } else {
+      showConfig(playerId);
+    }
+  }
+
+  /**
+   * "!crl allowapi [confirm]": lets every listener that skips API commands
+   * check them, as version 1 listeners did. Asks first, naming the listeners,
+   * because listeners made in version 2 skip API commands too.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @returns {void}
+   */
+  function commandAllowApi(playerId, args) {
+    const skipping = getListeners().filter(({ listener }) => listener.types.length === 0);
+    if (skipping.length === 0) {
+      done(playerId, 'allowApiNone');
+      return;
+    }
+    if (!/^confirm$/i.test(args.target)) {
+      const names = skipping.map(({ listener }) => `"${listener.name}"`).join(', ');
+      const question = escapeHtml(
+        tr$1('messages.confirmAllowApi', { count: skipping.length, names })
+      );
+      const yes = buildButton(tr$1('buttons.confirmAllowApi'), `${COMMAND} allowapi confirm`);
+      const back = buildSecondaryButton(tr$1('buttons.back'), COMMAND);
+      whisper(playerId, tr$1('titles.confirm'), [
+        `<div>${question}</div>`,
+        buildButtonGrid([yes, back]),
+      ]);
+      return;
+    }
+    const types = MESSAGE_TYPES.join(',');
+    const changed = skipping.filter(({ id }) => editListener(playerId, id, { types }, null, false));
+    done(playerId, 'allowApiDone', { count: changed.length });
+    showMainMenu(playerId);
+  }
+
+  /**
+   * "!crl journal": rebuilds the handouts and the store character.
+   *
+   * @param {string} playerId Player ID.
+   * @returns {void}
+   */
+  function commandJournal(playerId) {
+    installHandouts();
+    prepareStoreCharacter();
+    done(playerId, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
+  }
+
+  const showMenuCommand = (playerId) => showMainMenu(playerId);
+  const newCommand = (playerId, args) =>
+    createListener(playerId, args.target, args.options, args.commands);
+  const showCommand = (playerId, args, found) => showListener(playerId, found.id);
+  const enableCommand = (playerId, args, found) => {
+    editListener(
+      playerId,
+      found.id,
+      { enabled: args.sub === 'enable' ? 'on' : 'off' },
+      null,
+      false
+    );
+    showMainMenu(playerId);
+  };
+  const toggleCommand = (playerId, args, found) =>
+    editListener(playerId, found.id, { enabled: found.listener.enabled ? 'off' : 'on' }, null);
+  const moveCommand = (playerId, args, found) => {
+    moveListener(found.id, args.sub === 'up' ? -1 : 1);
+    showMainMenu(playerId);
+  };
+  const onOffCommand = (playerId, args) => {
+    setConfigValue('enabled', args.sub);
+    showMainMenu(playerId);
+  };
+
+  // "!crl <sub>" handlers: (playerId, parsed arguments, listener or null).
+  const COMMAND_HANDLERS = new Map([
+    ['', showMenuCommand],
+    ['menu', showMenuCommand],
+    ['list', showMenuCommand],
+    ['help', (playerId) => showHelp(playerId)],
+    ['new', newCommand],
+    ['create', newCommand],
+    ['add', newCommand],
+    ['show', showCommand],
+    ['view', showCommand],
+    ['edit', commandEdit],
+    ['set', commandEdit],
+    ['enable', enableCommand],
+    ['disable', enableCommand],
+    ['toggle', toggleCommand],
+    ['up', moveCommand],
+    ['down', moveCommand],
+    ['test', commandTest],
+    ['delete', commandDelete],
+    ['remove', commandDelete],
+    ['inspect', commandInspect],
+    ['on', onOffCommand],
+    ['off', onOffCommand],
+    ['config', commandConfig],
+    ['settings', commandConfig],
+    ['journal', commandJournal],
+    ['allowapi', commandAllowApi],
+    ['handouts', commandJournal],
+  ]);
 
   /**
    * Handles "!crl" chat commands.
@@ -15396,6 +17193,136 @@ const CustomizableRollListenerMod = (() => {
       fail(msg.playerid, 'unexpected', { message: err?.message || String(err) });
     }
     return true;
+  }
+
+  // The welcome card (first install), the ready card (each sandbox start, when
+  // the GM turns on "Show the ready message at load") and the start-up notices.
+  // House pattern shared by MidNiteShadow7's Mods: the ready card is off by
+  // default and has Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Translates a key in the active locale.
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} Translated text.
+   */
+  function tr(key, vars) {
+    return t(key, getConfig().language, vars);
+  }
+
+  /**
+   * Translates a key and turns its **bold** parts into <strong>.
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} HTML.
+   */
+  function rich(key, vars) {
+    return escapeHtml(tr(key, vars)).replaceAll(/\*\*([^*]{1,200})\*\*/g, '<strong>$1</strong>');
+  }
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @returns {string} HTML anchor.
+   */
+  function helpButton() {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `https://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(tr('buttons.help'), target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    const parts = [`<div>${rich('ready.body', { version: SCRIPT_VERSION })}</div>`];
+    if (!getConfig().enabled) {
+      parts.push(buildNote(tr('messages.listeningOff')));
+    }
+    parts.push(
+      buildNote(tr('messages.readyHint', { count: getListeners().length })),
+      buildButtonGrid([
+        buildButton(tr('buttons.menu'), COMMAND),
+        helpButton(),
+        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
+        buildSecondaryButton(tr('buttons.hideReady'), `${COMMAND} config showReadyMessage off`),
+      ])
+    );
+    return parts;
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody() {
+    return [
+      `<div>${rich('welcome.body', { version: SCRIPT_VERSION, button: tr('buttons.new') })}</div>`,
+      buildButtonGrid([
+        buildButton(tr('buttons.menu'), COMMAND),
+        buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
+        helpButton(),
+        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
+      ]),
+      buildNote(tr('ready.hint', { setting: tr('settings.showReadyMessage.label') })),
+    ];
+  }
+
+  /**
+   * Lists what start-up changed that the GM should know about: listeners
+   * upgraded from version 1, restored from their abilities, adopted or removed.
+   *
+   * @param {{upgraded: number, restored: number, adopted: number, removed: number}} counts
+   *        What syncListeners did.
+   * @param {number|null} migratedFrom 1 when a version 1 install was upgraded.
+   * @returns {string[]} One-line messages (HTML).
+   */
+  function buildStartNotices(counts, migratedFrom) {
+    const notices = [];
+    if (migratedFrom === 1 || counts.upgraded > 0) {
+      notices.push(['messages.upgraded', counts.upgraded]);
+    }
+    for (const key of ['restored', 'adopted', 'removed']) {
+      if (counts[key] > 0) {
+        notices.push([`messages.${key}`, counts[key]]);
+      }
+    }
+    return notices.map(([key, count]) => buildLine(escapeHtml(tr(key, { count }))));
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Start-up notices go on that card, or on a card of their
+   * own when neither is shown. Call once from the ready handler, after the
+   * handouts are made (so the Help button can open the Help handout).
+   *
+   * @param {object} counts What syncListeners did.
+   * @param {number|null} migratedFrom 1 when a version 1 install was upgraded.
+   * @returns {'welcome'|'ready'|'notices'|''} Which card was sent.
+   */
+  function sendStartMessage(counts, migratedFrom) {
+    const s = getState();
+    const notices = buildStartNotices(counts, migratedFrom);
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, [...buildWelcomeBody(), ...notices]);
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, [...buildReadyBody(), ...notices]);
+      return 'ready';
+    }
+    if (notices.length > 0) {
+      whisper(null, SCRIPT_NAME, notices);
+      return 'notices';
+    }
+    return '';
   }
 
   let ready = false;
@@ -15478,7 +17405,8 @@ const CustomizableRollListenerMod = (() => {
 
   /**
    * Startup: migrate state, take on the store character, install handouts and
-   * greet the GM.
+   * greet the GM (welcome card on first install, ready card when the GM has
+   * turned it on, and any start-up notices).
    *
    * @returns {void}
    */
@@ -15493,30 +17421,7 @@ const CustomizableRollListenerMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const config = getConfig();
-    const lang = config.language;
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-    const note = (key, vars) =>
-      lines.push(`<div style="margin-top:3px">${escapeHtml(t(key, lang, vars))}</div>`);
-    if (migratedFrom === 1 || counts.upgraded > 0) {
-      note('messages.upgraded', { count: counts.upgraded });
-    }
-    if (counts.restored > 0) {
-      note('messages.restored', { count: counts.restored });
-    }
-    if (counts.adopted > 0) {
-      note('messages.adopted', { count: counts.adopted });
-    }
-    if (counts.removed > 0) {
-      note('messages.removed', { count: counts.removed });
-    }
-    if (!config.enabled) {
-      note('messages.listeningOff');
-    }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { count: getListeners().length }))}</div>`
-    );
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    sendStartMessage(counts, migratedFrom);
     if (migratedFrom === 1 || counts.upgraded > 0) {
       showMainMenu(null);
     }

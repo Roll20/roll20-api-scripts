@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener is gereed.',
     settings: 'CRL-instellings',
     languages: "Kies 'n taal",
     help: 'CRL-bevele',
@@ -25,7 +24,7 @@ const TRANSLATION = {
     edit: 'Wysig',
     help: 'Hulp',
     inspect: 'Inspekteer volgende boodskap',
-    inspectOff: 'Stop inspeksie',
+    inspectOff: 'Staak inspeksie',
     new: 'Nuwe luisteraar',
     openJournal: 'Open in Joernaal',
     rebuildJournal: 'Herbou uitdeelstukke',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Luisteraars',
     turnOn: 'Luister aan',
     turnOff: 'Luister af',
+    hideReady: 'Versteek by laai',
+    allowApi: 'Gaan API-bevele na',
+    allowApiAll: 'Herstel alle luisteraars',
+    confirmAllowApi: 'Ja, verander hulle',
   },
   prompts: {
     newName: 'Naam vir die nuwe luisteraar',
@@ -122,6 +125,10 @@ const TRANSLATION = {
       label: 'Taal',
       desc: 'Taal vir kieslyste, boodskappe en uitdeelstukke.',
     },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.",
+    },
   },
   inspect: {
     type: 'Tipe',
@@ -136,6 +143,7 @@ const TRANSLATION = {
     dice: 'dobbelstene',
     table: 'tabel',
     target: "het 'n suksesteiken",
+    notKept: 'nie deur die blad behou nie, dus nie nagegaan nie',
     crit: 'kritiek',
     fumble: 'flater',
     text: 'Teks (soos luisteraars dit lees)',
@@ -163,6 +171,12 @@ const TRANSLATION = {
     removed: '{count} luisteraar(s) verwyder waarvan die vermoë geskrap is.',
     listeningOff: 'Luister is afgeskakel. Tik !crl on om dit aan te skakel.',
     readyHint: '{count} luisteraar(s). Tik !crl vir die kieslys of !crl help vir elke bevel.',
+    apiSkipped:
+      'Die luisteraar "{name}" sou by hierdie API-bevel pas, maar dit slaan API-bevele oor. Weergawe 1-luisteraars het hulle nagegaan; opgraderings voor 2.2.0 het dit laat vaar.',
+    confirmAllowApi:
+      '{count} luisteraar(s) slaan API-bevele oor: {names}. Laat hulle almal API-bevele nagaan, soos weergawe 1-luisteraars gedoen het? Luisteraars wat in weergawe 2 gemaak is, slaan API-bevele ook oor, so gaan net voort as elkeen hiervan op opdragte soos !splay moet reageer.',
+    allowApiDone: '{count} luisteraar(s) gaan nou API-bevele na.',
+    allowApiNone: 'Elke luisteraar gaan reeds API-bevele na.',
     loopStopped:
       'Die luisteraar "{name}" het te dikwels in \'n kort tyd afgegaan, waarskynlik omdat sy bevele dit weer laat afgaan, en is dus afgeskakel.',
     noCommands: 'Die luisteraar "{name}" het geen bevele om uit te voer nie.',
@@ -230,12 +244,14 @@ const TRANSLATION = {
     move: "Skuif 'n luisteraar vroeër of later in die volgorde waarin luisteraars nagegaan word.",
     test: "Voer 'n luisteraar se bevele nou uit, asof 'n natuurlike 20 gegooi is.",
     delete: "Skrap 'n luisteraar en sy bevele (vra eers).",
+    allowApi:
+      'Laat elke luisteraar wat API-bevele oorslaan, hulle nagaan, soos weergawe 1-luisteraars gedoen het (vra eers).',
     inspect:
       "Fluister 'n ontleding van die volgende kletsboodskap en watter luisteraars dit sou laat afgaan.",
     inspectOff: "Hou op wag vir 'n boodskap om te inspekteer.",
-    onOff: 'Skakel alle luister aan of af.',
+    onOff: 'Skakel luister heeltemal aan of af.',
     config: 'Wys of verander die algemene instellings.',
-    journal: 'Herbou die Hulp- en Bevelpaneel-uitdeelstukke.',
+    journal: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
     optionsTitle: 'Opsies',
     options:
@@ -247,10 +263,10 @@ const TRANSLATION = {
   store: {
     bio: 'Hierdie karakter behoort aan die Customizable Roll Listener-mod. Elke vermoë is een luisteraar: die vermoë bevat die bevele om uit te voer, en sy beskrywing bevat die luisteraar se reëls.',
     bioHelp:
-      "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Bevelpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
+      "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Opdragpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
   },
   deck: {
-    subtitle: 'Bevelpaneel',
+    subtitle: 'Opdragpaneel',
     listeners: 'Luisteraars',
     listenersDesc: 'Sien, maak, verander en toets luisteraars.',
     listening: 'Luister',
@@ -271,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        'Tik !crl in die klets (of klik Luisteraars in die Bevelpaneel-uitdeelstuk).',
+        'Tik !crl in die klets (of klik Luisteraars in die Opdragpaneel-uitdeelstuk).',
         "Klik Nuwe luisteraar en gee dit 'n naam, soos Kritieke Klank.",
         'Klik Verander langs Rolresultaat en kies Kritiek.',
         'Klik Stel bevele en voer in wat uitgevoer moet word, byvoorbeeld !roll20AM --audio,play|Crit.',
@@ -289,7 +305,7 @@ const TRANSLATION = {
       ],
       code: [
         '!crl new Kritieke Klank --results crit --commands !roll20AM --audio,play|Crit',
-        '!crl new Flater --natural 1 --dice 20 --commands /em flater! \\\\ /roll 1t[Flaters]',
+        '!crl new Flater --natural 1 --dice 20 --commands /em maak ’n flater! \\\\ /roll 1t[Flaters]',
         "!crl new Verteller --results crit fumble --speaker crl --commands /desc ${who} het 'n ${result} gegooi!",
       ],
     },
@@ -317,6 +333,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Blad',
       colNames: 'Sjabloonname',
+      anyGame: 'Enige spel (ingebou)',
       links: 'Meer oor rolsjablone:',
       builtIn: 'Roll20: ingeboude rolsjablone',
       dnd5e2014: 'Roll20: D&D 5e (2014) rolsjablone',
@@ -329,9 +346,9 @@ const TRANSLATION = {
         "Sukses en mislukking werk net met rolle wat hul eie teiken bevat. Aanvalle, reddingsrolle en toetse van D&D-karakterblaaie is gewone rolle soos 1d20+5, omdat die karakterblad nie die AC of DC ken nie, so hulle is nooit 'n sukses of 'n mislukking nie. Om te reageer wanneer 'n AC of DC gehaal word, gebruik Roltotaal, soos >=15.",
         "Roltotaal: 'n getal, 'n vergelyking soos >=15, of 'n reeks soos 19-20.",
         "Natuurlike dobbelsteen: die kant waarop 'n dobbelsteen geland het, soos 20, of <=2.",
-        "Dobbelstene nagegaan: auto kyk net na d20's wanneer een gegooi is, sodat skadedobbelstene wat hul hoogste kant gooi nie as kritiek tel nie. Kies any (enige dobbelsteen), of 'n grootte soos d100, om dit te verander.",
+        "Dobbelstene nagegaan: auto kyk net na d20's wanneer een gegooi is, sodat skadedobbelstene wat hul hoogste kant gooi nie as kritiek tel nie. Kies Enige dobbelsteen, of 'n grootte soos d100, om dit te verander.",
         'Weggelate dobbelstene (voordeel en nadeel) en hergooide dobbelstene word geïgnoreer.',
-        "Die D&D 5E by Roll20 (2014)-blad gooi voordeel en nadeel as twee aparte d20-rolle (r1 en r2), so CRL gaan albei na: met voordeel tel 'n 1 op die laer dobbelsteen steeds as 'n flater, en met nadeel tel 'n 20 op die hoër dobbelsteen steeds as 'n kritiek.",
+        "Die D&D 5E by Roll20 (2014)-blad gooi altyd twee d20's (r1 en r2). CRL gaan die een na wat die blad behou: r1 by 'n gewone gooi, die hoër een met voordeel en die laer een met nadeel. As die blad gestel is om altyd met voordeel te gooi, wys dit albei en die speler kies, so CRL gaan albei na. 'n Luisteraar met r2=## in sy teks gaan steeds r2 na.",
         "'n Luisteraar gaan af wanneer minstens een rol aan elke roltoets voldoen.",
       ],
     },
@@ -393,7 +410,7 @@ const TRANSLATION = {
       points: [
         "Elke reël word as sy eie kletsboodskap gestuur, behalwe dat 'n {{ … }}-blok oor verskeie reëls ('n rolsjabloon of ScriptCards-skrip) bymekaar gehou word.",
         'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
-        'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tekens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
+        'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
         "Luisteraars word in volgorde nagegaan. 'n Luisteraar wat op Stop ná hierdie een gestel is, keer dat latere luisteraars op dieselfde boodskap afgaan.",
         "'n Afkoeltyd keer dat 'n luisteraar vir soveel sekondes weer afgaan.",
         "CRL ignoreer sy eie boodskappe. As 'n luisteraar steeds meer as 20 keer in 10 sekondes afgaan, word dit afgeskakel en die GM word ingelig.",
@@ -404,7 +421,7 @@ const TRANSLATION = {
       points: [
         'Klik Inspekteer volgende boodskap en gooi dan die rol. CRL fluister wat dit gesien het: die boodskaptipe, spreker, karakter, sjabloon en sy velde, elke rol met sy dobbelstene, die teks wat luisteraars deursoek, die rou inhoud (die boodskap soos Roll20 dit gestuur het, met ingebedde beelde verkort, wat --text ook deursoek), en waarom elke luisteraar wel of nie afgegaan het nie.',
         "Gebruik dit om 'n blad se sjabloonnaam te vind, of om te sien wat 'n Beacon-blad (soos D&D 2024) stuur.",
-        "Beacon-blaaie plaas rolkaarte in plaas van rolsjablone. CRL lees hulle: die sjabloon is die kaart se eerste klas (dnd-2024 vir D&D 2024), die karakter, titel (soos Dexterity Check) en subkategorie word velde, en elke rol in die ontleding is 'n rol, so kritiek-, flater-, totaal- en natuurlike-dobbelsteentoetse werk.",
+        "Beacon-blaaie plaas rolkaarte in plaas van rolsjablone. CRL lees hulle: die sjabloon is die kaart se eerste klas (dnd-2024 vir D&D 2024), die karakter, titel (soos Dexterity Check) en subcategory word velde, en elke rol in die ontleding is 'n rol, so kritiek-, flater-, totaal- en natuurlike-dobbelsteentoetse werk.",
       ],
     },
     settings: {
@@ -417,7 +434,7 @@ const TRANSLATION = {
     },
     storage: {
       heading: 'Waar luisteraars gehou word',
-      body: "Elke luisteraar is 'n vermoë op die geargiveerde karakter \"{character}\". Die vermoë bevat die bevele, so jy kan hulle in die Joernaal met die volle makroredigeerder wysig. Sy beskrywing bevat die luisteraar se reëls, wat luisteraars ook laat oorleef wanneer die speletjie gekopieer word. As jy 'n vermoë skrap, word sy luisteraar ook geskrap; 'n vermoë wat met die hand bygevoeg is, verskyn afgeskakel in die kieslys.",
+      body: "Elke luisteraar is 'n vermoë op die geargiveerde karakter \"{character}\". Die vermoë bevat die bevele, so jy kan hulle in die Joernaal met die volle makroredigeerder wysig. Sy beskrywing bevat die luisteraar se reëls, wat luisteraars ook laat oorleef wanneer die spel gekopieer word. As jy 'n vermoë skrap, word sy luisteraar ook geskrap; 'n vermoë wat met die hand bygevoeg is, verskyn afgeskakel in die kieslys.",
     },
     upgrading: {
       heading: 'Opgradering vanaf weergawe 1',
@@ -426,6 +443,8 @@ const TRANSLATION = {
         "Teks wat net gewone karakters bevat, word gewone teks en ignoreer nou hoof- en kleinletters. Teks wat simbole van gereelde uitdrukkings gebruik, bly 'n gereelde uitdrukking.",
         'Luisteraars met \'n rolresultaat maar sonder ## het vroeër met "not parseable" misluk; hulle gaan nou elke rol in die boodskap na.',
         "Mislukking beteken nou 'n teikenrol sonder suksesse; 'n rol presies op die teiken is 'n sukses.",
+        'Weergawe 1 het elke boodskap nagegaan, API-bevele soos !splay fireballsound ingesluit, so omgeskakelde luisteraars gaan elke boodskaptipe na. Luisteraars wat deur weergawes 2.0.0 tot 2.1.0 opgegradeer is, slaan API-bevele oor; die eerste keer dat een by ’n API-bevel sou pas, fluister CRL vir die GM ’n knoppie wat dit regmaak.',
+        'Tik !crl allowapi om elke opgegradeerde luisteraar gelyktydig te herstel. Dit noem die luisteraars wat API-bevele oorslaan en vra voordat dit hulle verander.',
         'Die weergawe 1-bevele werk steeds:',
       ],
       colV1: 'Weergawe 1',
@@ -448,6 +467,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Inheemse naam',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',
@@ -456,6 +476,13 @@ const TRANSLATION = {
       support: 'Rapporteer probleme op die Roll20-forums of die GitHub-bewaarplek.',
       wiki: 'Weergawe 1-wikibladsy',
     },
+  },
+  welcome: {
+    body: "**Customizable Roll Listener {version}** is geïnstalleer. Dit voer kletsbevele uit wanneer 'n passende gooi of boodskap in die klets verskyn. Maak jou eerste luisteraar met {button}, of maak die Hulp-uitdeelstuk oop.",
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbox begin \'n kort gereed-kaart te sien.',
   },
 };
 

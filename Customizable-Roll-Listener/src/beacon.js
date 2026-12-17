@@ -4,7 +4,7 @@
 // template name, so the rolls are read from the HTML itself. Pure functions
 // only.
 
-import { decodeEntities, toText } from './utils.js';
+import { decodeEntities, stripTags, toText } from './utils.js';
 
 /**
  * Returns the text inside the first element carrying a class.
@@ -15,7 +15,7 @@ import { decodeEntities, toText } from './utils.js';
  */
 function textOfClass(html, className) {
   const pattern = new RegExp(
-    `<([a-z0-9]+)[^>]*class="[^"]*\\b${className}\\b[^"]*"[^>]*>([\\s\\S]*?)</\\1>`,
+    String.raw`<([a-z0-9]+)[^>]*class="[^"]*\b${className}\b[^"]*"[^>]*>([\s\S]*?)</\1>`,
     'i'
   );
   const match = pattern.exec(html);
@@ -29,9 +29,7 @@ function textOfClass(html, className) {
  * @returns {string} Text.
  */
 function cleanText(html) {
-  return decodeEntities(String(html).replaceAll(/<[^>]*>/g, ' '))
-    .replaceAll(/\s+/g, ' ')
-    .trim();
+  return decodeEntities(stripTags(html)).replaceAll(/\s+/g, ' ').trim();
 }
 
 /**
@@ -42,13 +40,13 @@ function cleanText(html) {
  * @returns {number|null} Die size.
  */
 function singleDie(formula) {
-  const terms = [...String(formula).matchAll(/(\d*)d(\d+)(k[hl]?(\d+))?/gi)];
+  const terms = [...String(formula).matchAll(/(\d{0,6})d(\d{1,6})(k[hl]?(\d{1,6}))?/gi)];
   if (terms.length !== 1) {
     return null;
   }
   const [, count, sides, keep, kept] = terms[0];
-  const rolled = Number(count || 1);
-  return (keep ? Number(kept || 1) : rolled) === 1 ? Number(sides) : null;
+  const counted = keep ? Number(kept || 1) : Number(count || 1);
+  return counted === 1 ? Number(sides) : null;
 }
 
 /**
@@ -71,6 +69,22 @@ export function isBeaconCard(content) {
 export function parseBeaconCard(content) {
   const html = String(content);
   const classes = toText(/<rolltemplate\s[^>]*class="([^"]*)"/i.exec(html)?.[1]).split(/\s+/);
+  const fields = cardFields(html);
+  return {
+    template: classes[0] || '',
+    character: textOfClass(html, 'meta__character-name'),
+    fields,
+    rolls: cardRolls(html, fields),
+  };
+}
+
+/**
+ * Reads a Beacon card's title, roll subcategory and advantage mode.
+ *
+ * @param {string} html Card HTML.
+ * @returns {object} Fields (title, subcategory, mode) the card has.
+ */
+function cardFields(html) {
   const fields = {};
   const title = textOfClass(html, 'header__title');
   if (title) {
@@ -84,7 +98,18 @@ export function parseBeaconCard(content) {
   if (mode) {
     fields.mode = mode;
   }
+  return fields;
+}
 
+/**
+ * Reads every roll on a Beacon card, and adds each named roll's total to the
+ * fields (so base=17 can be matched).
+ *
+ * @param {string} html Card HTML.
+ * @param {object} fields Card fields (changed in place).
+ * @returns {object[]} Roll descriptions.
+ */
+function cardRolls(html, fields) {
   // The card's headline result (the total, including bonuses).
   const headline = /die__total--preferred[^>]*data-result="(-?\d+)"/.exec(html);
   const rolls = [];
@@ -94,34 +119,45 @@ export function parseBeaconCard(content) {
       ...block.matchAll(/class="rt-formula__evaluated-string[^"]*"([^>]*)>([\s\S]*?)<\/span>/gi),
     ];
     for (const [, attrs, inner] of values) {
-      const name = /data-rollname="([^"]*)"/i.exec(attrs)?.[1] || '';
-      const value = Number(cleanText(inner));
-      if (!Number.isFinite(value)) {
-        continue;
+      const roll = cardRoll(rolls.length, expression, attrs, inner, headline);
+      if (roll) {
+        rolls.push(roll);
+        if (roll.name) {
+          fields[roll.name.toLowerCase()] = String(roll.total);
+        }
       }
-      const sides = singleDie(expression);
-      const isBase = name.toLowerCase() === 'base';
-      const total = isBase && headline ? Number(headline[1]) : value;
-      if (name) {
-        fields[name.toLowerCase()] = String(total);
-      }
-      rolls.push({
-        index: rolls.length,
-        expression,
-        total,
-        dice: sides
-          ? [{ sides, value, crit: value === sides, fumble: value === 1, success: null }]
-          : [],
-        tableItems: [],
-        hasTarget: false,
-        name,
-      });
     }
   }
+  return rolls;
+}
+
+/**
+ * Describes one evaluated roll on a Beacon card.
+ *
+ * @param {number} index Roll index.
+ * @param {string} expression The formula's raw expression, such as 1d20+5.
+ * @param {string} attrs Attributes of the evaluated-string element.
+ * @param {string} inner Its content (the rolled value).
+ * @param {Array|null} headline The card's headline result match, if any.
+ * @returns {object|null} Roll description, or null when the value is not a number.
+ */
+function cardRoll(index, expression, attrs, inner, headline) {
+  const name = /data-rollname="([^"]*)"/i.exec(attrs)?.[1] || '';
+  const value = Number(cleanText(inner));
+  if (!Number.isFinite(value)) {
+    return null;
+  }
+  const sides = singleDie(expression);
+  const isBase = name.toLowerCase() === 'base';
   return {
-    template: classes[0] || '',
-    character: textOfClass(html, 'meta__character-name'),
-    fields,
-    rolls,
+    index,
+    expression,
+    total: isBase && headline ? Number(headline[1]) : value,
+    dice: sides
+      ? [{ sides, value, crit: value === sides, fumble: value === 1, success: null }]
+      : [],
+    tableItems: [],
+    hasTarget: false,
+    name,
   };
 }

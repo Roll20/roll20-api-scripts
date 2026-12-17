@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'Customizable Roll Listener is ready.',
     settings: 'CRL Settings',
     languages: 'Choose a Language',
     help: 'CRL Commands',
@@ -38,6 +37,10 @@ export default {
     menu: 'Listeners',
     turnOn: 'Listening On',
     turnOff: 'Listening Off',
+    hideReady: 'Hide at load',
+    allowApi: 'Check API Commands',
+    allowApiAll: 'Fix All Listeners',
+    confirmAllowApi: 'Yes, Change Them',
   },
   prompts: {
     newName: 'Name for the new listener',
@@ -123,6 +126,10 @@ export default {
       label: 'Language',
       desc: 'Language for menus, messages and handouts.',
     },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
+    },
   },
   inspect: {
     type: 'Type',
@@ -137,6 +144,7 @@ export default {
     dice: 'dice',
     table: 'table',
     target: 'has a success target',
+    notKept: 'not kept by the sheet, so not checked',
     crit: 'crit',
     fumble: 'fumble',
     text: 'Text (as listeners read it)',
@@ -164,6 +172,12 @@ export default {
     removed: 'Removed {count} listener(s) whose ability was deleted.',
     listeningOff: 'Listening is switched off. Type !crl on to turn it on.',
     readyHint: '{count} listener(s). Type !crl for the menu or !crl help for every command.',
+    apiSkipped:
+      'The listener "{name}" would match this API command, but it skips API commands. Version 1 listeners checked them; upgrades before 2.2.0 dropped that.',
+    confirmAllowApi:
+      '{count} listener(s) skip API commands: {names}. Let them all check API commands, as version 1 listeners did? Listeners made in version 2 skip API commands too, so only go ahead if each of these should react to commands such as !splay.',
+    allowApiDone: '{count} listener(s) now check API commands.',
+    allowApiNone: 'Every listener already checks API commands.',
     loopStopped:
       'The listener "{name}" fired too often in a short time, probably because its commands trigger it again, so it has been switched off.',
     noCommands: 'The listener "{name}" has no commands to run.',
@@ -228,6 +242,8 @@ export default {
     move: 'Move a listener earlier or later in the order listeners are checked.',
     test: 'Run a listener’s commands now, as if a natural 20 had been rolled.',
     delete: 'Delete a listener and its commands (asks first).',
+    allowApi:
+      'Let every listener that skips API commands check them, as version 1 listeners did (asks first).',
     inspect: 'Whisper a breakdown of the next chat message and which listeners it would trigger.',
     inspectOff: 'Stop waiting for a message to inspect.',
     onOff: 'Turn all listening on or off.',
@@ -313,6 +329,7 @@ export default {
       ],
       colSheet: 'Sheet',
       colNames: 'Template names',
+      anyGame: 'Any game (built in)',
       links: 'More about roll templates:',
       builtIn: 'Roll20: built-in roll templates',
       dnd5e2014: 'Roll20: D&D 5e (2014) roll templates',
@@ -327,7 +344,7 @@ export default {
         'Natural die: the face a die landed on, such as 20, or <=2.',
         'Dice checked: auto looks only at d20s when one was rolled, so damage dice rolling their highest face do not count as crits. Choose any die, or a size such as d100, to change that.',
         'Dropped dice (advantage and disadvantage) and rerolled dice are ignored.',
-        'The D&D 5E by Roll20 (2014) sheet rolls advantage and disadvantage as two separate d20 rolls (r1 and r2), so CRL checks both: with advantage a 1 on the lower die still counts as a fumble, and with disadvantage a 20 on the higher die still counts as a crit.',
+        'The D&D 5E by Roll20 (2014) sheet always rolls two d20s (r1 and r2). CRL checks the one the sheet keeps: r1 on a normal roll, the higher with advantage and the lower with disadvantage. When the sheet is set to always roll advantage it shows both and the player chooses, so CRL checks both. A listener with r2=## in its text still checks r2.',
         'A listener triggers when at least one roll meets every roll check.',
       ],
     },
@@ -423,6 +440,8 @@ export default {
         'Text that only holds plain characters becomes plain text and now ignores upper and lower case. Text using regular expression symbols stays a regular expression.',
         'Listeners with a roll result but no ## used to fail with "not parseable"; they now check every roll in the message.',
         'Fail now means a target roll with no successes; a roll exactly on the target is a success.',
+        'Version 1 checked every message, API commands such as !splay fireballsound included, so converted listeners check every message type. Listeners upgraded by versions 2.0.0 to 2.1.0 skip API commands; the first time one would have matched an API command, CRL whispers the GM a button that fixes it.',
+        'To fix every upgraded listener at once, type !crl allowapi. It names the listeners that skip API commands and asks before changing them.',
         'The version 1 commands still work:',
       ],
       colV1: 'Version 1',
@@ -445,6 +464,7 @@ export default {
       colCode: 'Code',
       colName: 'Language',
       colNative: 'Native name',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',
@@ -453,5 +473,12 @@ export default {
       support: 'Report problems on the Roll20 forums or the GitHub repository.',
       wiki: 'Version 1 wiki page',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** is installed. It runs chat commands when a matching roll or message appears in chat. Make your first listener with {button}, or open the Help handout.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
   },
 };

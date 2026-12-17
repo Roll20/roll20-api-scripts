@@ -5,7 +5,13 @@ import test from 'node:test';
 
 import { analyseMessage, parseTemplateFields } from '../src/analyse.js';
 import { DEFAULT_LISTENER } from '../src/constants.js';
-import { matchListener, matchText, parseComparison, parseDice } from '../src/match.js';
+import {
+  matchListener,
+  matchText,
+  parseComparison,
+  parseDice,
+  parseFieldTerm,
+} from '../src/match.js';
 import { dice, inlineRoll } from './roll20-stub.mjs';
 
 const listener = (rules) => ({ ...DEFAULT_LISTENER, name: 'Test', ...rules });
@@ -291,4 +297,61 @@ test('HTML content is searchable as text', () => {
 
 test('switched off listeners never match', () => {
   assert.equal(matchListener(listener({ enabled: false }), attack()).reason, 'disabled');
+});
+
+/** A D&D 5E 2014 atkdmg message with both d20s rolled, as r1 and r2. */
+function twoD20(mode, r1, r2) {
+  return analyseMessage({
+    type: 'general',
+    who: 'Alice',
+    rolltemplate: 'atkdmg',
+    content: `{{rname=Longsword}} {{r1=$[[0]]}} {{${mode}=1}} {{r2=$[[1]]}} {{dmg1=$[[2]]}}`,
+    inlinerolls: [
+      inlineRoll('1d20+5', [dice(20, [r1]), math('+5')], r1 + 5),
+      inlineRoll('1d20+5', [dice(20, [r2]), math('+5')], r2 + 5),
+      inlineRoll('1d8+3', [dice(8, [4]), math('+3')], 7),
+    ],
+  });
+}
+
+test('2014 sheet: only the d20 the sheet keeps counts', () => {
+  const crit = listener({ results: ['crit'] });
+  const fumble = listener({ results: ['fumble'] });
+  // Normal roll: r2 is rolled but hidden.
+  assert.equal(matchListener(fumble, twoD20('normal', 12, 1)).ok, false);
+  assert.equal(matchListener(crit, twoD20('normal', 20, 3)).ok, true);
+  // Advantage keeps the higher, disadvantage the lower.
+  assert.equal(matchListener(fumble, twoD20('advantage', 1, 15)).ok, false);
+  assert.equal(matchListener(crit, twoD20('advantage', 4, 20)).ok, true);
+  assert.equal(matchListener(crit, twoD20('disadvantage', 20, 6)).ok, false);
+  assert.equal(matchListener(fumble, twoD20('disadvantage', 9, 1)).ok, true);
+  // "Always roll advantage" shows both; the player chooses, so both count.
+  assert.equal(matchListener(fumble, twoD20('always', 1, 15)).ok, true);
+  // A listener that names r2 still checks it.
+  assert.equal(
+    matchListener(listener({ text: ['r2=##'], results: ['fumble'] }), twoD20('normal', 12, 1)).ok,
+    true
+  );
+  const message = twoD20('advantage', 1, 15);
+  assert.equal(message.rolls[0].unkept, 'advantage');
+  assert.equal(message.rolls[1].unkept, undefined);
+});
+
+test('parses template field conditions', () => {
+  assert.deepEqual(parseFieldTerm('subcategory=Attack'), {
+    name: 'subcategory',
+    op: '=',
+    value: 'Attack',
+  });
+  assert.deepEqual(parseFieldTerm('  title !~ long sword '), {
+    name: 'title',
+    op: '!~',
+    value: 'long sword',
+  });
+  assert.deepEqual(parseFieldTerm('title~'), { name: 'title', op: '~', value: '' });
+  assert.deepEqual(parseFieldTerm('a!=b=c'), { name: 'a', op: '!=', value: 'b=c' });
+  assert.equal(parseFieldTerm('=Attack'), null);
+  assert.equal(parseFieldTerm('title'), null);
+  assert.equal(parseFieldTerm('title!x'), null);
+  assert.equal(parseFieldTerm(''), null);
 });

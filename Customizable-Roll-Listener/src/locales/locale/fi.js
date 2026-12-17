@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener on valmis.',
     settings: 'CRL-asetukset',
     languages: 'Valitse kieli',
     help: 'CRL-komennot',
@@ -15,7 +14,7 @@ const TRANSLATION = {
     noListeners: 'Ei vielä kuuntelijoita. Luo sellainen napsauttamalla Uusi kuuntelija.',
     noCommands: 'Ei vielä komentoja.',
     commandsHint:
-      'Erota rivit merkeillä \\\\, kun kirjoitat komentoja chattiin. Muokkaa @{...}- tai %{...}-viittauksia varten kykyä mieluummin Journalissa, koska chat korvaa ne ennen kuin CRL näkee ne.',
+      'Erota rivit merkeillä \\\\, kun kirjoitat komentoja chattiin. Jos käytät @{...}- tai %{...}-viittauksia, muokkaa kykyä mieluummin Journalissa, koska chat korvaa ne ennen kuin CRL näkee ne.',
   },
   buttons: {
     back: 'Takaisin',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Kuuntelijat',
     turnOn: 'Kuuntelu päälle',
     turnOff: 'Kuuntelu pois',
+    hideReady: 'Piilota latauksessa',
+    allowApi: 'Tarkista API-komennot',
+    allowApiAll: 'Korjaa kaikki kuuntelijat',
+    confirmAllowApi: 'Kyllä, muuta ne',
   },
   prompts: {
     newName: 'Uuden kuuntelijan nimi',
@@ -48,14 +51,14 @@ const TRANSLATION = {
       'Heittopohjat välilyönnein eroteltuina - none = ei pohjaa - tyhjä = mikä tahansa - Tutki näyttää heiton pohjan',
     types: 'Viestityypit välilyönnein eroteltuina - tyhjä = kaikki paitsi api',
     text: 'Etsittävä teksti - katso Ohje-moniste - tyhjä = mikä tahansa',
-    exclude: 'Teksti, joka pysäyttää kuuntelijan - erota pätkät merkeillä && - tyhjä = ei mitään',
+    exclude: 'Kuuntelijan pysäyttävä teksti - erota pätkät merkeillä && - tyhjä = ei mitään',
     regex: 'Miten teksti luetaan',
     who: 'Puhujien tai hahmojen nimet pilkuin eroteltuina - tyhjä = kuka tahansa',
     players: 'Pelaajien nimet pilkuin eroteltuina - tyhjä = kuka tahansa',
-    fields: 'Pohjan kentät, esim. subcategory=Attack && title~sword - tyhjä = mikä tahansa',
+    fields: 'Pohjan kentät esim. subcategory=Attack && title~sword - tyhjä = mikä tahansa',
     results: 'Heiton tulos',
-    total: 'Heiton summa, esim. 15 tai 19-20 - katso Ohje-moniste - tyhjä = mikä tahansa',
-    natural: 'Nopan luonnollinen tulos, esim. 20 tai 1-2 - tyhjä = mikä tahansa',
+    total: 'Heiton summa esim. 15 tai 19-20 - katso Ohje-moniste - tyhjä = mikä tahansa',
+    natural: 'Nopan luonnollinen tulos esim. 20 tai 1-2 - tyhjä = mikä tahansa',
     dice: 'Mitä noppia tarkistukset katsovat',
     cooldown: 'Odotusaika sekunteina ennen uutta laukeamista - 0 = ei odotusta',
     speaker: 'Lähetä komennot nimellä',
@@ -122,6 +125,10 @@ const TRANSLATION = {
       label: 'Kieli',
       desc: 'Valikkojen, viestien ja monisteiden kieli.',
     },
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti latauksessa',
+      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+    },
   },
   inspect: {
     type: 'Tyyppi',
@@ -136,6 +143,7 @@ const TRANSLATION = {
     dice: 'nopat',
     table: 'taulukko',
     target: 'on onnistumisraja',
+    notKept: 'lomake ei säilyttänyt tätä, joten sitä ei tarkisteta',
     crit: 'kriittinen',
     fumble: 'kömmähdys',
     text: 'Teksti (kuten kuuntelijat sen lukevat)',
@@ -164,6 +172,12 @@ const TRANSLATION = {
     listeningOff: 'Kuuntelu on pois päältä. Kirjoita !crl on kytkeäksesi sen päälle.',
     readyHint:
       '{count} kuuntelija(a). Kirjoita !crl avataksesi valikon tai !crl help nähdäksesi kaikki komennot.',
+    apiSkipped:
+      'Kuuntelija ”{name}” vastaisi tätä API-komentoa, mutta se ohittaa API-komennot. Version 1 kuuntelijat tarkistivat ne; ennen versiota 2.2.0 tehdyt päivitykset poistivat sen.',
+    confirmAllowApi:
+      'API-komennot ohittavia kuuntelijoita: {count} ({names}). Annetaanko kaikkien tarkistaa API-komennot, kuten version 1 kuuntelijat tekivät? Myös versiossa 2 tehdyt kuuntelijat ohittavat API-komennot, joten jatka vain, jos jokaisen niistä pitää reagoida komentoihin kuten !splay.',
+    allowApiDone: 'API-komennot tarkistavia kuuntelijoita nyt: {count}.',
+    allowApiNone: 'Kaikki kuuntelijat tarkistavat jo API-komennot.',
     loopStopped:
       'Kuuntelija ”{name}” laukesi liian usein lyhyessä ajassa, luultavasti koska sen komennot laukaisevat sen uudelleen, joten se on kytketty pois päältä.',
     noCommands: 'Kuuntelijalla ”{name}” ei ole suoritettavia komentoja.',
@@ -216,7 +230,7 @@ const TRANSLATION = {
     badCooldown: 'Käytä kokonaislukua sekunteina välillä 0–3600.',
     badSpeaker: 'Käytä default, crl tai roller.',
     badSetting: 'Asetukset ovat: {keys}.',
-    noStore: 'Tarkista virheet API-konsolista ja käynnistä sitten sandbox uudelleen.',
+    noStore: 'Tarkista virheet API-konsolista ja käynnistä sitten hiekkalaatikko uudelleen.',
   },
   help: {
     menu: 'Näytä kuuntelijoiden luettelo.',
@@ -224,17 +238,19 @@ const TRANSLATION = {
     show: 'Näytä kuuntelija asetuksineen ja painikkeet niiden muuttamiseen.',
     edit: 'Muuta kuuntelijaa. Jätä arvo tyhjäksi (tai käytä -) tyhjentääksesi sen.',
     commands:
-      'Korvaa kuuntelijan komennot. Kaikki --commands-valitsimen jälkeinen käytetään, joten laita se viimeiseksi.',
+      'Korvaa kuuntelijan komennot. Valitsimen --commands jälkeen tuleva teksti käytetään kokonaan, joten laita se viimeiseksi.',
     enable: 'Kytke kuuntelija päälle tai pois.',
     move: 'Siirrä kuuntelijaa aiemmaksi tai myöhemmäksi tarkistusjärjestyksessä.',
     test: 'Suorita kuuntelijan komennot nyt, ikään kuin olisi heitetty luonnollinen 20.',
     delete: 'Poista kuuntelija ja sen komennot (kysyy ensin).',
+    allowApi:
+      'Antaa jokaisen API-komennot ohittavan kuuntelijan tarkistaa ne, kuten version 1 kuuntelijat (kysyy ensin).',
     inspect:
       'Kuiskaa erittely seuraavasta chat-viestistä ja siitä, mitkä kuuntelijat se laukaisisi.',
     inspectOff: 'Lopeta tutkittavan viestin odottaminen.',
     onOff: 'Kytke kaikki kuuntelu päälle tai pois.',
     config: 'Näytä tai muuta yleisasetuksia.',
-    journal: 'Luo Ohje- ja Komentotaulu-monisteet uudelleen.',
+    journal: 'Luo Ohje- ja Komentopaneeli-monisteet uudelleen.',
     help: 'Näytä tämä luettelo.',
     optionsTitle: 'Valitsimet',
     options:
@@ -246,10 +262,10 @@ const TRANSLATION = {
   store: {
     bio: 'Tämä hahmo kuuluu Customizable Roll Listener -modiin. Jokainen kyky on yksi kuuntelija: kyky sisältää suoritettavat komennot ja sen kuvaus kuuntelijan säännöt.',
     bioHelp:
-      'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentotaulu-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
+      'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentopaneeli-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
   },
   deck: {
-    subtitle: 'Komentotaulu',
+    subtitle: 'Komentopaneeli',
     listeners: 'Kuuntelijat',
     listenersDesc: 'Katso, luo, muuta ja testaa kuuntelijoita.',
     listening: 'Kuuntelu',
@@ -269,7 +285,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Pika-aloitus',
       steps: [
-        'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentotaulu-monisteessa).',
+        'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentopaneeli-monisteessa).',
         'Napsauta Uusi kuuntelija ja anna sille nimi, esimerkiksi Kriittinen ääni.',
         'Napsauta Muuta kohdan Heiton tulos vieressä ja valitse Kriittinen.',
         'Napsauta Aseta komennot ja kirjoita suoritettava komento, esimerkiksi !roll20AM --audio,play|Crit.',
@@ -302,7 +318,7 @@ const TRANSLATION = {
         'Teksti voi olla tavallisen tekstin sijaan säännöllinen lauseke (--regex on).',
         'Poissuljettu teksti: tekstinpätkiä &&-merkein eroteltuina, jotka pysäyttävät kuuntelijan, kun mikä tahansa niistä esiintyy, esimerkiksi --text sword --exclude dagger. Niitä etsitään kuten tekstiä, ja --regex on lukee ne säännöllisinä lausekkeina.',
         'Puhujat / hahmot: chatissa näkyvä nimi tai heittopohjan hahmon nimi. Pelaajat: pelaajan näyttönimi.',
-        'Pohjan kentät: ehdot kentille, jotka Tutki listaa, esim. subcategory=Attack tai title~sword, &&-merkein eroteltuina. = ja != vertaavat koko arvoa, ~ ja !~ etsivät siitä tekstiä, eikä isoilla ja pienillä kirjaimilla ole väliä. Puuttuva kenttä lasketaan tyhjäksi. Käytä tätä --text-asetuksen sijaan, kun tarkoitat yhtä kenttää, sillä --text etsii myös Beacon-kortin piilotetusta HTML:stä.',
+        'Pohjan kentät: ehdot kentille, jotka Tutki listaa, esim. subcategory=Attack tai title~sword, &&-merkein eroteltuina. = ja != vertaavat koko arvoa, ~ ja !~ etsivät siitä tekstiä, eikä isoilla ja pienillä kirjaimilla ole väliä. Puuttuva kenttä lasketaan tyhjäksi. Käytä tätä valitsimen --text sijaan, kun tarkoitat yhtä kenttää, sillä --text etsii myös Beacon-kortin piilotetusta HTML:stä.',
       ],
     },
     templates: {
@@ -315,6 +331,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Lomake',
       colNames: 'Pohjien nimet',
+      anyGame: 'Mikä tahansa peli (sisäänrakennettu)',
       links: 'Lisää heittopohjista:',
       builtIn: 'Roll20: sisäänrakennetut heittopohjat',
       dnd5e2014: 'Roll20: D&D 5e (2014) -heittopohjat',
@@ -324,12 +341,12 @@ const TRANSLATION = {
       heading: 'Heittotarkistukset',
       points: [
         'Heiton tulos: kriittinen (nopan suurin silmäluku tai cs-väli), kömmähdys (1 tai cf-väli), onnistuminen (vähintään yksi noppa saavuttaa heittoon kirjoitetun rajan, kuten 1d20>15 tai noppapooli 5d6>4), epäonnistuminen (heitto, jossa on raja mutta ei onnistumisia). Useampi tulos tarkoittaa mitä tahansa niistä.',
-        'Onnistuminen ja epäonnistuminen toimivat vain heitoissa, joissa on oma raja. D&D-hahmolomakkeiden hyökkäykset, pelastusheitot ja kokeet ovat tavallisia heittoja, kuten 1d20+5, koska lomake ei tiedä AC:tä tai DC:tä, joten ne eivät ole koskaan onnistumisia tai epäonnistumisia. Jos haluat reagoida AC:n tai DC:n saavuttamiseen, käytä Heiton summa -asetusta, kuten >=15.',
+        'Onnistuminen ja epäonnistuminen toimivat vain heitoissa, joissa on oma raja. D&D-hahmolomakkeiden hyökkäykset, pelastusheitot ja ominaisuuskokeet ovat tavallisia heittoja, kuten 1d20+5, koska lomake ei tiedä AC:tä tai DC:tä, joten ne eivät ole koskaan onnistumisia tai epäonnistumisia. Jos haluat reagoida AC:n tai DC:n saavuttamiseen, käytä Heiton summa -asetusta, kuten >=15.',
         'Heiton summa: luku, vertailu kuten >=15 tai väli kuten 19-20.',
         'Luonnollinen noppa: silmäluku, jolle noppa pysähtyi, kuten 20 tai <=2.',
         'Tarkistetut nopat: auto katsoo vain d20-noppia, kun sellainen heitettiin, joten suurimman silmäluvun saaneita vahinkonoppia ei lasketa kriittisiksi. Valitse Mikä tahansa noppa tai koko kuten d100 muuttaaksesi tätä.',
         'Pudotetut nopat (etu ja haitta) ja uudelleen heitetyt nopat ohitetaan.',
-        'D&D 5E by Roll20 (2014) -lomake heittää edun ja haitan kahtena erillisenä d20-heittona (r1 ja r2), joten CRL tarkistaa molemmat: edulla 1 pienemmässä nopassa lasketaan silti kömmähdykseksi ja haitalla 20 suuremmassa nopassa lasketaan silti kriittiseksi.',
+        'D&D 5E by Roll20 (2014) -lomake heittää aina kaksi d20:tä (r1 ja r2). CRL tarkistaa sen, jonka lomake pitää: tavallisessa heitossa r1, edulla suuremman ja haitalla pienemmän. Kun lomake on asetettu heittämään aina edulla, se näyttää molemmat ja pelaaja valitsee, joten CRL tarkistaa molemmat. Kuuntelija, jonka tekstissä on r2=##, tarkistaa silti r2:n.',
         'Kuuntelija laukeaa, kun vähintään yksi heitto täyttää kaikki heittotarkistukset.',
       ],
     },
@@ -337,7 +354,7 @@ const TRANSLATION = {
       heading: 'Chat-komennot',
       intro:
         'Kaikki komennot ovat vain pelinjohtajalle. Kuuntelijaan voi viitata nimellä tai ID-tunnuksella.',
-      mods: 'Myös muut modit, kuten ScriptCards, voivat lähettää näitä komentoja. Niiden vastaukset kuiskataan GM:lle.',
+      mods: 'Myös muut modit, kuten ScriptCards, voivat lähettää näitä komentoja. Niiden vastaukset kuiskataan pelinjohtajalle.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
     },
@@ -393,7 +410,7 @@ const TRANSLATION = {
       points: [
         'Jokainen rivi lähetetään omana chat-viestinään, paitsi että usealle riville jakautuva {{ … }}-lohko (heittopohja tai ScriptCards-skripti) pidetään yhdessä.',
         'Komennot lähetetään CRL:n tai heittäneen hahmon nimissä kuuntelijan tai asetusten mukaan. Muut modit näkevät CRL:n lähettämät komennot API:sta tulevina.',
-        'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun merkin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska kysyttävää ei ole.',
+        'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun tokenin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska ei ole ketään, jolta kysyä.',
         'Kuuntelijat tarkistetaan järjestyksessä. Kuuntelija, jossa on Lopeta tämän jälkeen, estää myöhempiä kuuntelijoita laukeamasta samasta viestistä.',
         'Odotusaika estää kuuntelijaa laukeamasta uudelleen niin moneen sekuntiin.',
         'CRL ohittaa omat viestinsä. Jos kuuntelija silti laukeaa yli 20 kertaa 10 sekunnissa, se kytketään pois päältä ja pelinjohtajalle ilmoitetaan.',
@@ -404,7 +421,7 @@ const TRANSLATION = {
       points: [
         'Napsauta Tutki seuraava viesti ja heitä sitten. CRL kuiskaa, mitä se näki: viestityypin, puhujan, hahmon, pohjan ja sen kentät, jokaisen heiton noppineen, kuuntelijoiden etsimän tekstin, raakasisällön (viestin sellaisena kuin Roll20 sen lähetti, upotetut kuvat lyhennettyinä; myös --text etsii siitä) sekä syyn, miksi kukin kuuntelija laukesi tai ei lauennut.',
         'Käytä sitä lomakkeen pohjan nimen löytämiseen tai nähdäksesi, mitä Beacon-lomake (kuten D&D 2024) lähettää.',
-        'Beacon-lomakkeet lähettävät heittopohjien sijaan heittokortteja. CRL lukee ne: pohja on kortin ensimmäinen luokka (dnd-2024 D&D 2024:lle), hahmosta, otsikosta (kuten Dexterity Check) ja alaluokasta tulee kenttiä, ja jokainen erittelyn heitto on heitto, joten kriittinen-, kömmähdys-, summa- ja luonnollinen-tarkistukset toimivat.',
+        'Beacon-lomakkeet lähettävät heittopohjien sijaan heittokortteja. CRL lukee ne: pohja on kortin ensimmäinen luokka (dnd-2024 D&D 2024:lle), hahmosta, otsikosta (kuten Dexterity Check) ja subcategory-kentästä tulee kenttiä, ja jokainen erittelyn heitto on heitto, joten kriittisten, kömmähdysten, summien ja luonnollisten tulosten tarkistukset toimivat.',
       ],
     },
     settings: {
@@ -426,6 +443,8 @@ const TRANSLATION = {
         'Teksti, jossa on vain tavallisia merkkejä, muuttuu tavalliseksi tekstiksi eikä enää välitä isoista ja pienistä kirjaimista. Säännöllisen lausekkeen symboleja käyttävä teksti pysyy säännöllisenä lausekkeena.',
         'Kuuntelijat, joilla oli heiton tulos mutta ei ##-merkkiä, epäonnistuivat ennen virheellä ”not parseable”; nyt ne tarkistavat viestin jokaisen heiton.',
         'Epäonnistuminen tarkoittaa nyt rajaheittoa ilman onnistumisia; täsmälleen rajan suuruinen heitto on onnistuminen.',
+        'Versio 1 tarkisti jokaisen viestin, myös API-komennot kuten !splay fireballsound, joten muunnetut kuuntelijat tarkistavat kaikki viestityypit. Versioiden 2.0.0–2.1.0 päivittämät kuuntelijat ohittavat API-komennot; kun sellainen ensimmäisen kerran olisi vastannut API-komentoa, CRL kuiskaa pelinjohtajalle painikkeen, joka korjaa sen.',
+        'Korjaa kaikki päivitetyt kuuntelijat kerralla kirjoittamalla !crl allowapi. Se luettelee API-komennot ohittavat kuuntelijat ja kysyy ennen muutosta.',
         'Version 1 komennot toimivat yhä:',
       ],
       colV1: 'Versio 1',
@@ -436,7 +455,7 @@ const TRANSLATION = {
       points: [
         'Mitään ei tapahdu: tarkista, että Kuuntelu on päällä ja kuuntelija on päällä, ja katso sitten tarkastimella, mikä suodatin ei täsmää.',
         'Lomakkeen heittoja ei tunnisteta: tutki yksi; sen näyttämä pohjan nimi ja kentät ovat se, millä suodattaa.',
-        'Beacon-lomakkeet (kuten D&D 2024) vaativat Experimental Mod -sandboxin, jotta modit näkevät niiden heitot.',
+        'Beacon-lomakkeet (kuten D&D 2024) vaativat Experimental Mod -hiekkalaatikon, jotta modit näkevät niiden heitot.',
         'Komennot, joissa on @{…} tai %{…}, menettävät ne, kun ne kirjoitetaan komentoon !crl; muokkaa kykyä mieluummin Journalissa.',
         'Vahinkonoppia lasketaan kriittisiksi: aseta Tarkistetut nopat arvoon d20.',
         'Virheet kirjoitetaan API-konsoliin etuliitteellä ”Customizable Roll Listener”.',
@@ -447,7 +466,8 @@ const TRANSLATION = {
       body: 'Valitse kieli komennolla !crl config language tai One-Click-asetuksella Language. Tuetut kielet:',
       colCode: 'Koodi',
       colName: 'Kieli',
-      colNative: 'Alkuperäinen nimi',
+      colNative: 'Nimi omalla kielellä',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Tekijät',
@@ -456,6 +476,13 @@ const TRANSLATION = {
       support: 'Ilmoita ongelmista Roll20-foorumeilla tai GitHub-repositoriossa.',
       wiki: 'Version 1 wikisivu',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** on asennettu. Se suorittaa chat-komentoja, kun chattiin tulee sopiva heitto tai viesti. Tee ensimmäinen kuuntelijasi painikkeella {button} tai avaa Ohje-moniste.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
   },
 };
 

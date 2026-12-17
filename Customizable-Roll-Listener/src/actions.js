@@ -49,10 +49,13 @@ export function fillPlaceholders(command, values) {
   return String(command).replaceAll(/\$\{(\w+)(?::([^}]*))?\}/g, (match, name, arg) => {
     const key = name.toLowerCase();
     if (key === 'field') {
-      const field = values.fields?.[toText(arg).toLowerCase()];
-      return field === undefined ? '' : clean(expandMarkers(field, values.rolls || []));
+      const fields = values.fields || {};
+      const wanted = toText(arg).toLowerCase();
+      return Object.hasOwn(fields, wanted)
+        ? clean(expandMarkers(fields[wanted], values.rolls || []))
+        : '';
     }
-    if (arg !== undefined || !(key in values) || key === 'fields' || key === 'rolls') {
+    if (arg !== undefined || !Object.hasOwn(values, key) || key === 'fields' || key === 'rolls') {
       return match;
     }
     return clean(values[key]);

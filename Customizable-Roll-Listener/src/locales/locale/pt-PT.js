@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'O Customizable Roll Listener está pronto.',
     settings: 'Definições do CRL',
     languages: 'Escolha um idioma',
     help: 'Comandos do CRL',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Ouvintes',
     turnOn: 'Ligar escuta',
     turnOff: 'Desligar escuta',
+    hideReady: 'Ocultar ao carregar',
+    allowApi: 'Verificar comandos API',
+    allowApiAll: 'Corrigir todos os ouvintes',
+    confirmAllowApi: 'Sim, alterar',
   },
   prompts: {
     newName: 'Nome do novo ouvinte',
@@ -46,17 +49,17 @@ const TRANSLATION = {
     commands: 'Comandos - separe as linhas com duas barras invertidas',
     templates:
       'Modelos de lançamento separados por espaços - none para nenhum modelo - vazio para qualquer um - Inspecionar mostra o modelo de um lançamento',
-    types: 'Tipos de mensagem separados por espaços - vazio para qualquer um, exceto api',
+    types: 'Tipos de mensagem separados por espaços - vazio para qualquer um exceto api',
     text: 'Texto a procurar - consulte o folheto Help - vazio para qualquer um',
     exclude: 'Texto que bloqueia o ouvinte - separe os excertos com && - vazio para nenhum',
     regex: 'Como interpretar o texto',
-    who: 'Nomes de oradores ou personagens separados por vírgulas - vazio para qualquer um',
+    who: 'Nomes de autores ou personagens separados por vírgulas - vazio para qualquer um',
     players: 'Nomes de jogadores separados por vírgulas - vazio para qualquer um',
-    fields: 'Campos do modelo, como subcategory=Attack && title~sword - vazio para qualquer um',
+    fields: 'Campos do modelo como subcategory=Attack && title~sword - vazio para qualquer um',
     results: 'Resultado do lançamento',
     total:
-      'Total do lançamento, como 15 ou 19-20 - consulte o folheto Help - vazio para qualquer um',
-    natural: 'Resultado natural do dado, como 20 ou 1-2 - vazio para qualquer um',
+      'Total do lançamento como 15 ou 19-20 - consulte o folheto Help - vazio para qualquer um',
+    natural: 'Resultado natural do dado como 20 ou 1-2 - vazio para qualquer um',
     dice: 'Que dados as verificações consideram',
     cooldown: 'Segundos de espera antes de voltar a ser acionado - 0 para nenhum',
     speaker: 'Enviar comandos como',
@@ -94,7 +97,7 @@ const TRANSLATION = {
     text: 'Texto',
     exclude: 'Texto excluído',
     regex: 'O texto é',
-    who: 'Oradores / personagens',
+    who: 'Autores / personagens',
     players: 'Jogadores',
     fields: 'Campos do modelo',
     results: 'Resultado do lançamento',
@@ -123,10 +126,14 @@ const TRANSLATION = {
       label: 'Idioma',
       desc: 'Idioma dos menus, mensagens e folhetos.',
     },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+    },
   },
   inspect: {
     type: 'Tipo',
-    who: 'Orador',
+    who: 'Autor',
     character: 'Personagem',
     player: 'Jogador',
     template: 'Modelo de lançamento',
@@ -137,6 +144,7 @@ const TRANSLATION = {
     dice: 'dados',
     table: 'tabela',
     target: 'tem um alvo de sucesso',
+    notKept: 'não mantido pela ficha, por isso não é verificado',
     crit: 'crítico',
     fumble: 'falha crítica',
     text: 'Texto (tal como os ouvintes o leem)',
@@ -147,7 +155,7 @@ const TRANSLATION = {
       disabled: 'desligado',
       type: 'o tipo de mensagem não corresponde',
       template: 'o modelo de lançamento não corresponde',
-      who: 'o orador ou a personagem não corresponde',
+      who: 'o autor ou a personagem não corresponde',
       player: 'o jogador não corresponde',
       field: 'o campo do modelo não corresponde',
       text: 'texto não encontrado',
@@ -165,6 +173,12 @@ const TRANSLATION = {
     listeningOff: 'A escuta está desligada. Escreva !crl on para a ligar.',
     readyHint:
       '{count} ouvinte(s). Escreva !crl para ver o menu ou !crl help para ver todos os comandos.',
+    apiSkipped:
+      'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 verificavam-nos; as atualizações anteriores à 2.2.0 perderam isso.',
+    confirmAllowApi:
+      '{count} ouvinte(s) ignoram os comandos API: {names}. Fazer com que todos verifiquem os comandos API, como faziam os ouvintes da versão 1? Os ouvintes criados na versão 2 também ignoram os comandos API, por isso continue apenas se cada um deles deve reagir a comandos como !splay.',
+    allowApiDone: '{count} ouvinte(s) verificam agora os comandos API.',
+    allowApiNone: 'Todos os ouvintes já verificam os comandos API.',
     loopStopped:
       'O ouvinte "{name}" foi acionado demasiadas vezes em pouco tempo, provavelmente porque os seus comandos o voltam a acionar, por isso foi desligado.',
     noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -176,7 +190,7 @@ const TRANSLATION = {
     journalRebuilt: 'Os folhetos "{help}" e "{deck}" foram recriados.',
   },
   errors: {
-    gmOnly: 'Só o mestre pode utilizar os comandos do Customizable Roll Listener.',
+    gmOnly: 'Só o Mestre pode utilizar os comandos do Customizable Roll Listener.',
     unexpected: 'Algo correu mal: {message}',
     unknownCommand: 'Comando desconhecido "{command}".',
     badOption: 'Opção desconhecida --{option}.',
@@ -200,7 +214,7 @@ const TRANSLATION = {
     badSettingValue: 'O valor "{value}" não é válido para {key}.',
   },
   hints: {
-    gmOnly: 'Peça ao seu mestre que configure ouvintes por si.',
+    gmOnly: 'Peça ao seu Mestre que configure ouvintes por si.',
     unknownCommand: 'Escreva !crl help para ver todos os comandos.',
     badOption:
       'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
@@ -217,7 +231,7 @@ const TRANSLATION = {
     badCooldown: 'Utilize um número inteiro de segundos entre 0 e 3600.',
     badSpeaker: 'Utilize default, crl ou roller.',
     badSetting: 'As definições são: {keys}.',
-    noStore: 'Verifique se há erros na consola da API e reinicie o sandbox.',
+    noStore: 'Verifique se há erros na consola da API e reinicie a sandbox.',
   },
   help: {
     menu: 'Mostra a lista de ouvintes.',
@@ -230,6 +244,8 @@ const TRANSLATION = {
     move: 'Move um ouvinte para antes ou depois na ordem pela qual os ouvintes são verificados.',
     test: 'Executa já os comandos de um ouvinte, como se tivesse saído um 20 natural.',
     delete: 'Apaga um ouvinte e os seus comandos (pede confirmação).',
+    allowApi:
+      'Faz com que cada ouvinte que ignora os comandos API os verifique, como os ouvintes da versão 1 (pede confirmação).',
     inspect: 'Sussurra uma análise da próxima mensagem do chat e dos ouvintes que acionaria.',
     inspectOff: 'Deixa de esperar por uma mensagem para inspecionar.',
     onOff: 'Liga ou desliga toda a escuta.',
@@ -246,7 +262,7 @@ const TRANSLATION = {
   store: {
     bio: 'Esta personagem pertence ao mod Customizable Roll Listener. Cada habilidade é um ouvinte: a habilidade guarda os comandos a executar e a sua descrição guarda as regras do ouvinte.',
     bioHelp:
-      'Pode editar os comandos aqui. Altere as regras com !crl ou a partir do folheto Command Deck. Apagar uma habilidade apaga o respetivo ouvinte.',
+      'Pode editar os comandos aqui. Altere as regras com !crl ou a partir do folheto Command Deck (Painel de comandos). Apagar uma habilidade apaga o respetivo ouvinte.',
   },
   deck: {
     subtitle: 'Painel de comandos',
@@ -258,7 +274,7 @@ const TRANSLATION = {
     toolsDesc:
       'Inspecione uma mensagem do chat, altere as definições, recrie os folhetos ou leia a ajuda.',
     footer:
-      'Todos os comandos são exclusivos do mestre. Consulte o folheto "{help}" para mais pormenores.',
+      'Todos os comandos são exclusivos do Mestre. Consulte o folheto "{help}" para mais pormenores.',
   },
   handout: {
     versionLabel: 'Versão',
@@ -271,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Escreva !crl no chat (ou clique em Ouvintes no folheto Command Deck).',
+        'Escreva !crl no chat (ou clique em Ouvintes no folheto Command Deck, o Painel de comandos).',
         'Clique em Novo ouvinte e dê-lhe um nome, como Som de Crítico.',
         'Clique em Alterar junto a Resultado do lançamento e escolha Crítico.',
         'Clique em Definir comandos e introduza o que executar, por exemplo !roll20AM --audio,play|Crit.',
@@ -283,9 +299,9 @@ const TRANSLATION = {
       points: [
         'Som em qualquer acerto crítico, de qualquer ficha: --results crit',
         'Tabela de falhas críticas num 1 natural no modelo de ataque do D&D 5e 2014: --templates atkdmg atk --natural 1',
-        'Reagir ao resultado de uma tabela aleatória: --text Combate',
+        'Reagir ao resultado de uma tabela aleatória: --text Combat',
         'Apenas para uma personagem: --who Alice',
-        'Total de 20 ou mais no primeiro lançamento em linha de um lançamento de "Força": --text Força && ## --total >=20',
+        'Total de 20 ou mais no primeiro lançamento em linha de um lançamento de "Strength": --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Som de Crítico --results crit --commands !roll20AM --audio,play|Crit',
@@ -303,7 +319,7 @@ const TRANSLATION = {
         '## no texto representa um lançamento em linha; as verificações de lançamento passam então a considerar apenas os lançamentos aí encontrados. Sem ##, são verificados todos os lançamentos da mensagem.',
         'O texto pode ser uma expressão regular em vez de texto simples (--regex on).',
         'Texto excluído: excertos de texto, separados por &&, que bloqueiam o ouvinte quando aparece qualquer um deles, como --text sword --exclude dagger. São procurados como o texto e lidos como expressões regulares com --regex on.',
-        'Oradores / personagens: o nome apresentado no chat, ou o nome da personagem no modelo de lançamento. Jogadores: o nome de apresentação do jogador.',
+        'Autores / personagens: o nome apresentado no chat, ou o nome da personagem no modelo de lançamento. Jogadores: o nome de apresentação do jogador.',
         'Campos do modelo: condições sobre os campos que Inspecionar apresenta, como subcategory=Attack ou title~sword, separadas por &&. = e != comparam o valor completo, ~ e !~ procuram texto nele, e maiúsculas e minúsculas são ignoradas. Um campo em falta conta como vazio. Utilize-o em vez de --text quando pretender um único campo, porque --text também procura no HTML oculto de um cartão Beacon.',
       ],
     },
@@ -317,6 +333,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Ficha',
       colNames: 'Nomes de modelos',
+      anyGame: 'Qualquer jogo (incorporado)',
       links: 'Mais sobre modelos de lançamento:',
       builtIn: 'Roll20: modelos de lançamento incorporados',
       dnd5e2014: 'Roll20: modelos de lançamento do D&D 5e (2014)',
@@ -326,20 +343,20 @@ const TRANSLATION = {
       heading: 'Verificações de lançamento',
       points: [
         'Resultado do lançamento: crítico (a face mais alta do dado, ou o intervalo cs), falha crítica (um 1, ou o intervalo cf), sucesso (pelo menos um dado atinge o alvo escrito no lançamento, como em 1d20>15 ou na reserva de dados 5d6>4), falha (um lançamento com alvo e nenhum sucesso). Vários resultados significam qualquer um deles.',
-        'Sucesso e falha só funcionam com lançamentos que trazem o seu próprio alvo. Ataques, testes de resistência e testes de atributo das fichas de D&D são lançamentos simples como 1d20+5, porque a ficha não conhece a AC nem a DC, pelo que nunca são um sucesso nem uma falha. Para reagir quando uma AC ou DC é alcançada, utilize Total do lançamento, como >=15.',
+        'Sucesso e falha só funcionam com lançamentos que trazem o seu próprio alvo. Ataques, testes de resistência e testes de atributo das fichas de D&D são lançamentos simples como 1d20+5, porque a ficha não conhece a CA nem a CD, pelo que nunca são um sucesso nem uma falha. Para reagir quando uma CA ou CD é alcançada, utilize Total do lançamento, como >=15.',
         'Total do lançamento: um número, uma comparação como >=15 ou um intervalo como 19-20.',
         'Dado natural: a face em que o dado caiu, como 20 ou <=2.',
         'Dados verificados: auto considera apenas os d20 quando foi lançado algum, por isso os dados de dano que tiram a face mais alta não contam como críticos. Escolha Qualquer dado, ou um tamanho como d100, para mudar isto.',
         'Os dados descartados (vantagem e desvantagem) e os dados relançados são ignorados.',
-        'A ficha D&D 5E by Roll20 (2014) lança vantagem e desvantagem como dois lançamentos de d20 separados (r1 e r2), por isso o CRL verifica ambos: com vantagem, um 1 no dado mais baixo continua a contar como falha crítica, e com desvantagem, um 20 no dado mais alto continua a contar como crítico.',
+        'A ficha D&D 5E by Roll20 (2014) lança sempre dois d20 (r1 e r2). O CRL verifica o que a ficha mantém: r1 num lançamento normal, o mais alto com vantagem e o mais baixo com desvantagem. Quando a ficha está configurada para lançar sempre com vantagem, mostra ambos e o jogador escolhe, por isso o CRL verifica ambos. Um ouvinte com r2=## no texto continua a verificar r2.',
         'Um ouvinte é acionado quando pelo menos um lançamento cumpre todas as verificações de lançamento.',
       ],
     },
     commands: {
       heading: 'Comandos de chat',
       intro:
-        'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-      mods: 'Outros mods, como os ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas para o GM.',
+        'Todos os comandos são exclusivos do Mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
+      mods: 'Outros mods, como o ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas ao Mestre.',
       colCommand: 'Comando',
       colDesc: 'O que faz',
     },
@@ -356,7 +373,7 @@ const TRANSLATION = {
       exclude:
         'Texto que bloqueia o ouvinte: se aparecer qualquer excerto, não é acionado. Separe os excertos com &&. Procurado como --text.',
       regex: 'on para ler o texto como expressões regulares, off para texto simples.',
-      who: 'Nomes de oradores ou personagens, separados por vírgulas.',
+      who: 'Nomes de autores ou personagens, separados por vírgulas.',
       players: 'Nomes de apresentação dos jogadores, separados por vírgulas.',
       fields:
         'Condições sobre campos do modelo, separadas por &&: name=value (é), name!=value (não é), name~text (contém), name!~text (não contém). Com --regex on, ~ lê uma expressão regular.',
@@ -398,13 +415,13 @@ const TRANSLATION = {
         'Os comandos podem usar lançamentos em linha, modelos de lançamento, @{Character|attribute} e %{Character|ability}. As referências ao token selecionado (@{selected|…}) e as consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
         'Os ouvintes são verificados por ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
         'O tempo de espera impede que um ouvinte volte a ser acionado durante esse número de segundos.',
-        'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o mestre é avisado.',
+        'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o Mestre é avisado.',
       ],
     },
     inspector: {
       heading: 'O inspetor',
       points: [
-        'Clique em Inspecionar próxima mensagem e faça o lançamento. O CRL sussurra o que viu: o tipo de mensagem, o orador, a personagem, o modelo e os seus campos, cada lançamento com os seus dados, o texto em que os ouvintes procuram, o conteúdo em bruto (a mensagem tal como o Roll20 a enviou, com as imagens incorporadas encurtadas, onde --text também procura) e porque é que cada ouvinte foi ou não acionado.',
+        'Clique em Inspecionar próxima mensagem e faça o lançamento. O CRL sussurra o que viu: o tipo de mensagem, o autor, a personagem, o modelo e os seus campos, cada lançamento com os seus dados, o texto em que os ouvintes procuram, o conteúdo em bruto (a mensagem tal como o Roll20 a enviou, com as imagens incorporadas encurtadas, onde --text também procura) e porque é que cada ouvinte foi ou não acionado.',
         'Utilize-o para descobrir o nome do modelo de uma ficha, ou para ver o que uma ficha Beacon (como a de D&D 2024) envia.',
         'As fichas Beacon publicam cartões de lançamento em vez de modelos de lançamento. O CRL lê-os: o modelo é a primeira classe do cartão (dnd-2024 para D&D 2024), a personagem, o título (como Teste de Destreza) e a subcategoria tornam-se campos, e cada lançamento do detalhe é um lançamento, por isso as verificações de crítico, falha crítica, total e dado natural funcionam.',
       ],
@@ -428,6 +445,8 @@ const TRANSLATION = {
         'O texto que só contém caracteres comuns passa a texto simples e agora ignora maiúsculas e minúsculas. O texto que usa símbolos de expressão regular continua a ser uma expressão regular.',
         'Os ouvintes com resultado de lançamento mas sem ## falhavam com "not parseable"; agora verificam todos os lançamentos da mensagem.',
         'Falha significa agora um lançamento com alvo sem nenhum sucesso; um lançamento exatamente no alvo é um sucesso.',
+        'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao Mestre um botão que corrige isso.',
+        'Para corrigir todos os ouvintes atualizados de uma só vez, escreva !crl allowapi. Indica os ouvintes que ignoram os comandos API e pergunta antes de os alterar.',
         'Os comandos da versão 1 continuam a funcionar:',
       ],
       colV1: 'Versão 1',
@@ -438,7 +457,7 @@ const TRANSLATION = {
       points: [
         'Não acontece nada: verifique se a Escuta e o ouvinte estão ligados e, de seguida, utilize o inspetor para ver que filtro falha.',
         'Os lançamentos de uma ficha não são reconhecidos: inspecione um; o nome do modelo e os campos que mostra são o que deve usar nos filtros.',
-        'As fichas Beacon (como a de D&D 2024) precisam do sandbox Experimental de mods para que os mods vejam os seus lançamentos.',
+        'As fichas Beacon (como a de D&D 2024) precisam da sandbox Experimental de mods para que os mods vejam os seus lançamentos.',
         'Os comandos que usam @{…} ou %{…} perdem-nos quando são escritos em !crl; nesse caso, edite a habilidade no Diário.',
         'Dados de dano contados como críticos: defina Dados verificados como d20.',
         'Os erros são registados na consola da API com o prefixo "Customizable Roll Listener".',
@@ -450,6 +469,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique num código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -458,6 +478,13 @@ const TRANSLATION = {
       support: 'Comunique problemas nos fóruns do Roll20 ou no repositório do GitHub.',
       wiki: 'Página da wiki da versão 1',
     },
+  },
+  welcome: {
+    body: 'O **Customizable Roll Listener {version}** está instalado. Executa comandos de chat quando aparece no chat um lançamento ou uma mensagem correspondente. Crie o primeiro ouvinte com {button}, ou abra o folheto de Ajuda.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
   },
 };
 

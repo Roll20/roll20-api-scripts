@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener jest gotowy.',
     settings: 'Ustawienia CRL',
     languages: 'Wybierz język',
     help: 'Polecenia CRL',
@@ -24,11 +23,11 @@ const TRANSLATION = {
     delete: 'Usuń',
     edit: 'Edytuj',
     help: 'Pomoc',
-    inspect: 'Sprawdź następną wiadomość',
-    inspectOff: 'Przestań sprawdzać',
+    inspect: 'Zbadaj następną wiadomość',
+    inspectOff: 'Przestań badać',
     new: 'Nowy listener',
     openJournal: 'Otwórz w Dzienniku',
-    rebuildJournal: 'Odtwórz notatki',
+    rebuildJournal: 'Odtwórz materiały',
     rename: 'Zmień nazwę',
     setCommands: 'Ustaw polecenia',
     settings: 'Ustawienia',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Listenery',
     turnOn: 'Nasłuchiwanie wł.',
     turnOff: 'Nasłuchiwanie wył.',
+    hideReady: 'Ukryj przy wczytaniu',
+    allowApi: 'Sprawdzaj polecenia API',
+    allowApiAll: 'Napraw wszystkie listenery',
+    confirmAllowApi: 'Tak, zmień je',
   },
   prompts: {
     newName: 'Nazwa nowego listenera',
@@ -45,24 +48,23 @@ const TRANSLATION = {
     target: 'Nazwa listenera',
     commands: 'Polecenia - oddzielaj wiersze dwoma ukośnikami odwrotnymi',
     templates:
-      'Szablony rzutów oddzielone spacjami - none, jeśli bez szablonu - puste dla dowolnego - Sprawdź pokazuje szablon rzutu',
+      'Szablony rzutów oddzielone spacjami - none = bez szablonu - puste dla dowolnego - Zbadaj pokazuje szablon rzutu',
     types: 'Typy wiadomości oddzielone spacjami - puste dla wszystkich oprócz api',
-    text: 'Tekst do wyszukania - zobacz notatkę Help - puste dla dowolnego',
-    exclude:
-      'Tekst, który zatrzymuje listener - fragmenty oddzielaj && - puste, aby nic nie wykluczać',
+    text: 'Tekst do wyszukania - zobacz materiał Pomoc - puste dla dowolnego',
+    exclude: 'Tekst zatrzymujący listener - fragmenty oddzielaj && - puste aby nic nie wykluczać',
     regex: 'Jak czytać tekst',
     who: 'Nazwy nadawców lub postaci oddzielone przecinkami - puste dla każdego',
     players: 'Nazwy graczy oddzielone przecinkami - puste dla każdego',
-    fields: 'Pola szablonu, np. subcategory=Attack && title~sword - puste dla dowolnych',
+    fields: 'Pola szablonu np. subcategory=Attack && title~sword - puste dla dowolnych',
     results: 'Wynik rzutu',
-    total: 'Suma rzutu, np. 15 lub 19-20 - zobacz notatkę Help - puste dla dowolnej',
-    natural: 'Naturalny wynik kości, np. 20 lub 1-2 - puste dla dowolnego',
+    total: 'Suma rzutu np. 15 lub 19-20 - zobacz materiał Pomoc - puste dla dowolnej',
+    natural: 'Naturalny wynik kości np. 20 lub 1-2 - puste dla dowolnego',
     dice: 'Które kości są sprawdzane',
-    cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0, aby nie czekać',
+    cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0 bez czekania',
     speaker: 'Wysyłaj polecenia jako',
   },
   choices: {
-    critOrFumble: 'Krytyczny sukces lub porażka',
+    critOrFumble: 'Krytyczny sukces lub krytyczna porażka',
   },
   values: {
     on: 'Włączone',
@@ -121,7 +123,11 @@ const TRANSLATION = {
     },
     language: {
       label: 'Język',
-      desc: 'Język menu, komunikatów i notatek.',
+      desc: 'Język menu, komunikatów i materiałów.',
+    },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
   },
   inspect: {
@@ -137,6 +143,7 @@ const TRANSLATION = {
     dice: 'kości',
     table: 'tabela',
     target: 'ma próg sukcesu',
+    notKept: 'karta go nie zachowała, więc nie jest sprawdzany',
     crit: 'krytyczny sukces',
     fumble: 'krytyczna porażka',
     text: 'Tekst (tak, jak czytają go listenery)',
@@ -165,15 +172,21 @@ const TRANSLATION = {
     listeningOff: 'Nasłuchiwanie jest wyłączone. Wpisz !crl on, aby je włączyć.',
     readyHint:
       'Listenery: {count}. Wpisz !crl, aby otworzyć menu, lub !crl help, aby zobaczyć wszystkie polecenia.',
+    apiSkipped:
+      'Listener „{name}” pasowałby do tego polecenia API, ale pomija polecenia API. Listenery z wersji 1 je sprawdzały; aktualizacje sprzed 2.2.0 to usunęły.',
+    confirmAllowApi:
+      'Listenery pomijające polecenia API ({count}): {names}. Czy wszystkie mają sprawdzać polecenia API, jak listenery z wersji 1? Listenery utworzone w wersji 2 też pomijają polecenia API, więc kontynuuj tylko wtedy, gdy każdy z nich ma reagować na polecenia takie jak !splay.',
+    allowApiDone: 'Listenery sprawdzające teraz polecenia API: {count}.',
+    allowApiNone: 'Wszystkie listenery już sprawdzają polecenia API.',
     loopStopped:
       'Listener „{name}” uruchamiał się zbyt często w krótkim czasie, prawdopodobnie dlatego, że jego polecenia uruchamiają go ponownie, więc został wyłączony.',
     noCommands: 'Listener „{name}” nie ma poleceń do wykonania.',
     tested: 'Wykonano polecenia listenera „{name}” (wiadomości: {count}).',
     confirmDelete: 'Usunąć listener „{name}” i jego polecenia? Tej operacji nie można cofnąć.',
     deleted: 'Usunięto listener „{name}”.',
-    inspectOn: 'Następna wiadomość na czacie zostanie sprawdzona, a wynik wysłany Ci szeptem.',
+    inspectOn: 'Następna wiadomość na czacie zostanie zbadana, a wynik wysłany Ci szeptem.',
     inspectOff: 'Inspektor został wyłączony.',
-    journalRebuilt: 'Odtworzono notatki „{help}” i „{deck}”.',
+    journalRebuilt: 'Odtworzono materiały „{help}” i „{deck}”.',
   },
   errors: {
     gmOnly: 'Tylko MG może używać poleceń Customizable Roll Listener.',
@@ -209,7 +222,7 @@ const TRANSLATION = {
       'Użyj najwyżej {max} znaków, bez tych: | { } [ ] \\ @ % # ? ~ ani „--”, i nie zaczynaj od „-”.',
     badOnOff: 'Użyj on lub off.',
     badField:
-      'Użyj nazwy pola, potem = (jest), != (nie jest), ~ (zawiera) lub !~ (nie zawiera), a potem wartości, np. subcategory=Attack. Sprawdź pokazuje pola rzutu.',
+      'Użyj nazwy pola, potem = (jest), != (nie jest), ~ (zawiera) lub !~ (nie zawiera), a potem wartości, np. subcategory=Attack. Zbadaj pokazuje pola rzutu.',
     badType: 'Typy wiadomości to: {types}.',
     badResult: 'Użyj crit, fumble, success lub fail.',
     badComparison: 'Użyj liczby, porównania, np. >=15 lub <3, albo zakresu, np. 19-20.',
@@ -230,24 +243,26 @@ const TRANSLATION = {
     move: 'Przesuń listener wcześniej lub później w kolejności sprawdzania listenerów.',
     test: 'Wykonaj teraz polecenia listenera, jakby wypadła naturalna 20.',
     delete: 'Usuń listener i jego polecenia (z potwierdzeniem).',
+    allowApi:
+      'Każdy listener pomijający polecenia API zacznie je sprawdzać, jak listenery z wersji 1 (z potwierdzeniem).',
     inspect:
       'Wyślij szeptem analizę następnej wiadomości na czacie i listę listenerów, które by uruchomiła.',
-    inspectOff: 'Przestań czekać na wiadomość do sprawdzenia.',
+    inspectOff: 'Przestań czekać na wiadomość do zbadania.',
     onOff: 'Włącz lub wyłącz całe nasłuchiwanie.',
     config: 'Pokaż lub zmień ustawienia globalne.',
-    journal: 'Odtwórz notatki Help i Command Deck.',
+    journal: 'Odtwórz materiały Pomoc i Panel poleceń.',
     help: 'Pokaż tę listę.',
     optionsTitle: 'Opcje',
     options:
       'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
     placeholders:
       'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
-    handouts: 'Notatka „{help}” wyjaśnia wszystko; notatka „{deck}” zawiera przyciski.',
+    handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
   },
   store: {
     bio: 'Ta postać należy do moda Customizable Roll Listener. Każda zdolność to jeden listener: zdolność zawiera polecenia do wykonania, a jej opis zawiera reguły listenera.',
     bioHelp:
-      'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w notatce Command Deck. Usunięcie zdolności usuwa jej listener.',
+      'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w materiale Panel poleceń. Usunięcie zdolności usuwa jej listener.',
   },
   deck: {
     subtitle: 'Panel poleceń',
@@ -257,25 +272,25 @@ const TRANSLATION = {
     listeningDesc: 'Włącz lub wyłącz wszystkie listenery naraz.',
     tools: 'Narzędzia',
     toolsDesc:
-      'Sprawdź wiadomość na czacie, zmień ustawienia, odtwórz notatki lub przeczytaj pomoc.',
-    footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w notatce „{help}”.',
+      'Zbadaj wiadomość na czacie, zmień ustawienia, odtwórz materiały lub przeczytaj pomoc.',
+    footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle: 'Usłysz kości, usłysz akcję',
-    footer: 'Przyciski wszystkich poleceń znajdują się w notatce „{deck}”.',
+    footer: 'Przyciski wszystkich poleceń znajdują się w materiale „{deck}”.',
     overview: {
       heading: 'Przegląd',
-      body: 'Customizable Roll Listener (CRL) obserwuje czat i wykonuje wybrane przez Ciebie polecenia, gdy wiadomość pasuje do listenera. Listener może sprawdzać szablon rzutu, tekst, nadawcę wiadomości oraz zawarte w niej rzuty: trafienia krytyczne, krytyczne porażki, sukcesy, porażki, sumy i naturalne wyniki kości. Poleceniem może być wszystko, co możesz wpisać na czacie, także polecenia innych modów, więc CRL może odtwarzać dźwięki, rzucać na tabelach losowych, publikować emotki, nakładać znaczniki stanu i nie tylko.',
+      body: 'Customizable Roll Listener (CRL) obserwuje czat i wykonuje wybrane przez Ciebie polecenia, gdy wiadomość pasuje do listenera. Listener może sprawdzać szablon rzutu, tekst, nadawcę wiadomości oraz zawarte w niej rzuty: trafienia krytyczne, krytyczne porażki, sukcesy, porażki, sumy i naturalne wyniki kości. Poleceniem może być wszystko, co możesz wpisać na czacie, także polecenia innych modów, więc CRL może odtwarzać dźwięki, losować z tabel losowych, wysyłać wiadomości /em, nakładać znaczniki stanu i nie tylko.',
     },
     quickStart: {
       heading: 'Szybki start',
       steps: [
-        'Wpisz !crl na czacie (lub kliknij Listenery w notatce Command Deck).',
+        'Wpisz !crl na czacie (lub kliknij Listenery w materiale Panel poleceń).',
         'Kliknij Nowy listener i nadaj mu nazwę, np. Dźwięk krytyka.',
         'Kliknij Zmień obok Wynik rzutu i wybierz Krytyczny sukces.',
         'Kliknij Ustaw polecenia i wpisz, co ma zostać wykonane, np. !roll20AM --audio,play|Crit.',
-        'Kliknij Testuj, aby sprawdzić polecenia, a potem wykonaj rzut na atak. Jeśli listener się nie uruchomi, użyj Sprawdź następną wiadomość.',
+        'Kliknij Testuj, aby sprawdzić polecenia, a potem wykonaj rzut na atak. Jeśli listener się nie uruchomi, użyj Zbadaj następną wiadomość.',
       ],
     },
     examples: {
@@ -299,24 +314,25 @@ const TRANSLATION = {
         'Listener uruchamia się, gdy pasują wszystkie jego filtry. Puste filtry pasują do wszystkiego.',
         'Szablony rzutów: nazwa szablonu, np. atkdmg lub simple. „none” pasuje do wiadomości bez szablonu. Kilka nazw oznacza dowolną z nich.',
         'Typy wiadomości: general, rollresult, gmrollresult, emote, whisper, desc, advancedroll (karty Beacon) i api. Gdy pole jest puste, sprawdzane są wszystkie typy oprócz poleceń api.',
-        'Tekst: jeden lub więcej fragmentów tekstu, oddzielonych &&, które muszą wystąpić wszystkie. Wielkość liter nie ma znaczenia. Tekst jest wyszukiwany także w sumach rzutów i wynikach tabel losowych, a także w surowej treści wiadomości, którą Sprawdź pokazuje pod Surowa treść: w przypadku karty Beacon jest to jej HTML.',
+        'Tekst: jeden lub więcej fragmentów tekstu, oddzielonych &&, które muszą wystąpić wszystkie. Wielkość liter nie ma znaczenia. Tekst jest wyszukiwany także w sumach rzutów i wynikach tabel losowych, a także w surowej treści wiadomości, którą Zbadaj pokazuje pod Surowa treść: w przypadku karty Beacon jest to jej HTML.',
         '## w tekście oznacza rzut inline; warunki rzutu dotyczą wtedy tylko znalezionych tam rzutów. Bez ## sprawdzany jest każdy rzut w wiadomości.',
         'Tekst może być wyrażeniem regularnym zamiast zwykłego tekstu (--regex on).',
         'Tekst wykluczony: fragmenty tekstu, oddzielone &&, które zatrzymują listener, gdy wystąpi którykolwiek z nich, np. --text sword --exclude dagger. Są wyszukiwane tak jak tekst, a przy --regex on czytane jako wyrażenia regularne.',
         'Nadawcy / postacie: nazwa wyświetlana na czacie lub nazwa postaci w szablonie rzutu. Gracze: wyświetlana nazwa gracza.',
-        'Pola szablonu: warunki na polach, które wyświetla Sprawdź, np. subcategory=Attack lub title~sword, oddzielone &&. = i != porównują całą wartość, ~ i !~ szukają w niej tekstu, a wielkość liter nie ma znaczenia. Brakujące pole liczy się jako puste. Używaj tego zamiast --text, gdy chodzi o jedno pole, bo --text przeszukuje też ukryty HTML karty Beacon.',
+        'Pola szablonu: warunki na polach, które wyświetla Zbadaj, np. subcategory=Attack lub title~sword, oddzielone &&. = i != porównują całą wartość, ~ i !~ szukają w niej tekstu, a wielkość liter nie ma znaczenia. Brakujące pole liczy się jako puste. Używaj tego zamiast --text, gdy chodzi o jedno pole, bo --text przeszukuje też ukryty HTML karty Beacon.',
       ],
     },
     templates: {
       heading: 'Nazwy szablonów rzutów',
       points: [
         'Szablon rzutu to układ, w jakim karta postaci wyświetla wyniki rzutów. Jego nazwa to część po template: w makrze, więc &{template:atkdmg} to szablon atkdmg. Każda karta ma własne nazwy.',
-        'Najszybszy sposób na znalezienie nazwy: kliknij Sprawdź następną wiadomość, wykonaj rzut z karty postaci i odczytaj wiersz Szablon rzutu, który CRL wyśle Ci szeptem.',
+        'Najszybszy sposób na znalezienie nazwy: kliknij Zbadaj następną wiadomość, wykonaj rzut z karty postaci i odczytaj wiersz Szablon rzutu, który CRL wyśle Ci szeptem.',
         'Nazwę możesz też odczytać w makrze przycisku na karcie postaci albo w źródle karty na GitHubie, gdzie każdy szablon to <rolltemplate class="sheet-rolltemplate-NAME">.',
         'Szablony popularnych kart postaci:',
       ],
       colSheet: 'Karta postaci',
       colNames: 'Nazwy szablonów',
+      anyGame: 'Dowolna gra (wbudowane)',
       links: 'Więcej o szablonach rzutów:',
       builtIn: 'Roll20: wbudowane szablony rzutów',
       dnd5e2014: 'Roll20: szablony rzutów D&D 5e (2014)',
@@ -326,12 +342,12 @@ const TRANSLATION = {
       heading: 'Warunki rzutów',
       points: [
         'Wynik rzutu: krytyczny sukces (najwyższa ścianka kości lub zakres cs), krytyczna porażka (1 lub zakres cf), sukces (co najmniej jedna kość osiąga próg zapisany w rzucie, np. 1d20>15 lub pula kości 5d6>4), porażka (rzut z progiem bez sukcesów). Kilka wyników oznacza dowolny z nich.',
-        'Sukces i porażka działają tylko z rzutami, które zawierają własny próg. Ataki, rzuty obronne i testy z kart D&D to zwykłe rzuty, np. 1d20+5, bo karta nie zna AC ani DC, więc nigdy nie są sukcesem ani porażką. Aby reagować na osiągnięcie AC lub DC, użyj opcji Suma rzutu, np. >=15.',
+        'Sukces i porażka działają tylko z rzutami, które zawierają własny próg. Ataki, rzuty obronne i testy atrybutów z kart D&D to zwykłe rzuty, np. 1d20+5, bo karta nie zna KP ani ST, więc nigdy nie są sukcesem ani porażką. Aby reagować na osiągnięcie KP lub ST, użyj opcji Suma rzutu, np. >=15.',
         'Suma rzutu: liczba, porównanie, np. >=15, lub zakres, np. 19-20.',
         'Naturalna kość: ścianka, na którą upadła kość, np. 20 lub <=2.',
-        'Sprawdzane kości: auto bierze pod uwagę tylko d20, jeśli rzucono taką kością, więc kości obrażeń z najwyższym wynikiem nie liczą się jako krytyki. Aby to zmienić, wybierz dowolną kość lub rozmiar, np. d100.',
+        'Sprawdzane kości: auto bierze pod uwagę tylko d20, jeśli rzucono taką kością, więc kości obrażeń z najwyższym wynikiem nie liczą się jako krytyczne sukcesy. Aby to zmienić, wybierz Dowolna kość lub rozmiar, np. d100.',
         'Odrzucone kości (ułatwienie i utrudnienie) oraz przerzucone kości są ignorowane.',
-        'Karta D&D 5E by Roll20 (2014) rzuca z ułatwieniem i utrudnieniem jako dwa osobne rzuty d20 (r1 i r2), więc CRL sprawdza oba: przy ułatwieniu 1 na niższej kości nadal liczy się jako krytyczna porażka, a przy utrudnieniu 20 na wyższej kości nadal liczy się jako krytyczny sukces.',
+        'Karta D&D 5E by Roll20 (2014) zawsze rzuca dwiema kośćmi d20 (r1 i r2). CRL sprawdza tę, którą karta zachowuje: r1 przy zwykłym rzucie, wyższą przy ułatwieniu i niższą przy utrudnieniu. Gdy karta jest ustawiona na rzut zawsze z ułatwieniem, pokazuje obie, a gracz wybiera, więc CRL sprawdza obie. Listener z r2=## w tekście nadal sprawdza r2.',
         'Listener uruchamia się, gdy co najmniej jeden rzut spełnia wszystkie warunki rzutu.',
       ],
     },
@@ -339,7 +355,7 @@ const TRANSLATION = {
       heading: 'Polecenia czatu',
       intro:
         'Wszystkie polecenia są tylko dla MG. Listener można wskazać nazwą lub identyfikatorem.',
-      mods: 'Inne mody, takie jak ScriptCards, również mogą wysyłać te polecenia. Ich odpowiedzi są szeptane do GM.',
+      mods: 'Inne mody, takie jak ScriptCards, również mogą wysyłać te polecenia. Ich odpowiedzi trafiają szeptem do MG.',
       colCommand: 'Polecenie',
       colDesc: 'Działanie',
     },
@@ -394,7 +410,7 @@ const TRANSLATION = {
       points: [
         'Każdy wiersz jest wysyłany jako osobna wiadomość na czacie, z wyjątkiem bloku {{ … }} rozciągniętego na kilka wierszy (szablonu rzutu lub skryptu ScriptCards), który pozostaje w całości.',
         'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
-        'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego tokena (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
+        'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
         'Listenery są sprawdzane po kolei. Listener z ustawieniem Zatrzymaj po tym nie pozwala kolejnym listenerom uruchomić się na tej samej wiadomości.',
         'Czas odnowienia nie pozwala listenerowi uruchomić się ponownie przez podaną liczbę sekund.',
         'CRL ignoruje własne wiadomości. Jeśli listener mimo to uruchomi się więcej niż 20 razy w ciągu 10 sekund, zostanie wyłączony, a MG dostanie powiadomienie.',
@@ -403,9 +419,9 @@ const TRANSLATION = {
     inspector: {
       heading: 'Inspektor',
       points: [
-        'Kliknij Sprawdź następną wiadomość, a potem wykonaj rzut. CRL wyśle szeptem to, co zobaczył: typ wiadomości, nadawcę, postać, szablon i jego pola, każdy rzut z kośćmi, tekst przeszukiwany przez listenery, surową treść (wiadomość w postaci wysłanej przez Roll20, ze skróconymi osadzonymi obrazami, którą przeszukuje też --text) oraz powód, dla którego każdy listener się uruchomił lub nie.',
+        'Kliknij Zbadaj następną wiadomość, a potem wykonaj rzut. CRL wyśle szeptem to, co zobaczył: typ wiadomości, nadawcę, postać, szablon i jego pola, każdy rzut z kośćmi, tekst przeszukiwany przez listenery, surową treść (wiadomość w postaci wysłanej przez Roll20, ze skróconymi osadzonymi obrazami, którą przeszukuje też --text) oraz powód, dla którego każdy listener się uruchomił lub nie.',
         'Użyj go, aby poznać nazwę szablonu karty postaci lub zobaczyć, co wysyła karta Beacon (np. D&D 2024).',
-        'Karty Beacon wysyłają okienka rzutów zamiast szablonów rzutów. CRL je odczytuje: szablon to pierwsza klasa okienka (dnd-2024 dla D&D 2024), postać, tytuł (np. Test Zręczności) i podkategoria stają się polami, a każdy rzut w rozbiciu jest rzutem, więc warunki krytycznego sukcesu, krytycznej porażki, sumy i naturalnej kości działają.',
+        'Karty Beacon wysyłają okienka rzutów zamiast szablonów rzutów. CRL je odczytuje: szablon to pierwsza klasa okienka (dnd-2024 dla D&D 2024), postać, tytuł (np. test Zręczności) i subcategory stają się polami, a każdy rzut w rozbiciu jest rzutem, więc warunki krytycznego sukcesu, krytycznej porażki, sumy i naturalnej kości działają.',
       ],
     },
     settings: {
@@ -427,6 +443,8 @@ const TRANSLATION = {
         'Tekst zawierający tylko zwykłe znaki staje się zwykłym tekstem i teraz nie rozróżnia wielkości liter. Tekst z symbolami wyrażeń regularnych pozostaje wyrażeniem regularnym.',
         'Listenery z wynikiem rzutu, ale bez ##, kończyły się wcześniej błędem „not parseable”; teraz sprawdzają każdy rzut w wiadomości.',
         'Porażka oznacza teraz rzut z progiem bez sukcesów; rzut równy progowi jest sukcesem.',
+        'Wersja 1 sprawdzała każdą wiadomość, w tym polecenia API takie jak !splay fireballsound, więc przekonwertowane listenery sprawdzają każdy typ wiadomości. Listenery zaktualizowane przez wersje od 2.0.0 do 2.1.0 pomijają polecenia API; gdy taki listener po raz pierwszy pasowałby do polecenia API, CRL szepcze MG przycisk, który to naprawia.',
+        'Aby naprawić naraz wszystkie zaktualizowane listenery, wpisz !crl allowapi. Polecenie wymienia listenery pomijające polecenia API i pyta przed ich zmianą.',
         'Polecenia z wersji 1 nadal działają:',
       ],
       colV1: 'Wersja 1',
@@ -436,10 +454,10 @@ const TRANSLATION = {
       heading: 'Rozwiązywanie problemów',
       points: [
         'Nic się nie dzieje: sprawdź, czy Nasłuchiwanie i listener są włączone, a potem użyj inspektora, aby zobaczyć, który filtr nie pasuje.',
-        'Rzuty z karty postaci nie są rozpoznawane: sprawdź jeden z nich; nazwa szablonu i pola, które zobaczysz, to właśnie to, po czym należy filtrować.',
+        'Rzuty z karty postaci nie są rozpoznawane: zbadaj jeden z nich; nazwa szablonu i pola, które zobaczysz, to właśnie to, po czym należy filtrować.',
         'Karty Beacon (np. D&D 2024) wymagają piaskownicy Experimental, aby mody widziały ich rzuty.',
         'Polecenia używające @{…} lub %{…} tracą je po wpisaniu do !crl; zamiast tego edytuj zdolność w Dzienniku.',
-        'Kości obrażeń liczone jako krytyki: ustaw Sprawdzane kości na d20.',
+        'Kości obrażeń liczone jako krytyczne sukcesy: ustaw Sprawdzane kości na d20.',
         'Błędy są zapisywane w konsoli API z przedrostkiem „Customizable Roll Listener”.',
       ],
     },
@@ -448,7 +466,8 @@ const TRANSLATION = {
       body: 'Wybierz język za pomocą !crl config language lub opcji One-Click Language. Obsługiwane języki:',
       colCode: 'Kod',
       colName: 'Język',
-      colNative: 'Nazwa oryginalna',
+      colNative: 'Nazwa rodzima',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Autorzy',
@@ -457,6 +476,13 @@ const TRANSLATION = {
       support: 'Zgłaszaj problemy na forach Roll20 lub w repozytorium GitHub.',
       wiki: 'Strona wiki wersji 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz materiał Pomoc.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
 };
 

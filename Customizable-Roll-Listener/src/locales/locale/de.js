@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener ist bereit.',
     settings: 'CRL-Einstellungen',
     languages: 'Sprache wählen',
     help: 'CRL-Befehle',
@@ -10,7 +9,7 @@ const TRANSLATION = {
     listenerCommands: 'Befehle: {name}',
   },
   menu: {
-    listening: 'Lauschen',
+    listening: 'Überwachung',
     listeners: 'Listener (in dieser Reihenfolge geprüft)',
     noListeners: 'Noch keine Listener. Klicke auf „Neuer Listener“, um einen anzulegen.',
     noCommands: 'Noch keine Befehle.',
@@ -36,8 +35,12 @@ const TRANSLATION = {
     enable: 'Einschalten',
     disable: 'Ausschalten',
     menu: 'Listener',
-    turnOn: 'Lauschen an',
-    turnOff: 'Lauschen aus',
+    turnOn: 'Überwachung an',
+    turnOff: 'Überwachung aus',
+    hideReady: 'Beim Laden ausblenden',
+    allowApi: 'API-Befehle prüfen',
+    allowApiAll: 'Alle Listener reparieren',
+    confirmAllowApi: 'Ja, ändern',
   },
   prompts: {
     newName: 'Name des neuen Listeners',
@@ -45,13 +48,13 @@ const TRANSLATION = {
     target: 'Name des Listeners',
     commands: 'Befehle – Zeilen mit zwei Backslashes trennen',
     templates:
-      'Wurfvorlagen, durch Leerzeichen getrennt – none für keine Vorlage – leer für jede – der Inspektor zeigt die Vorlage eines Wurfs',
-    types: 'Nachrichtentypen, durch Leerzeichen getrennt – leer für alle außer api',
+      'Wurfvorlagen durch Leerzeichen getrennt – none für keine Vorlage – leer für jede – der Inspektor zeigt die Vorlage eines Wurfs',
+    types: 'Nachrichtentypen durch Leerzeichen getrennt – leer für alle außer api',
     text: 'Gesuchter Text – siehe Hilfe-Handout – leer für jeden',
-    exclude: 'Text, der den Listener stoppt – Stücke mit && trennen – leer für keinen',
+    exclude: 'Ausschlusstext (stoppt den Listener) – Teile mit && trennen – leer für keinen',
     regex: 'Wie der Text gelesen wird',
-    who: 'Sprecher- oder Charakternamen, durch Kommas getrennt – leer für alle',
-    players: 'Spielernamen, durch Kommas getrennt – leer für alle',
+    who: 'Sprecher- oder Charakternamen durch Kommas getrennt – leer für alle',
+    players: 'Spielernamen durch Kommas getrennt – leer für alle',
     fields: 'Vorlagenfelder wie subcategory=Attack && title~sword – leer für alle',
     results: 'Wurfergebnis',
     total: 'Wurfsumme wie 15 oder 19-20 – siehe Hilfe-Handout – leer für jede',
@@ -69,13 +72,13 @@ const TRANSLATION = {
     none: 'Keine',
     any: 'Beliebig',
     allButApi: 'Beliebig (keine API-Befehle)',
-    plain: 'Klartext',
+    plain: 'Normaler Text',
     regex: 'Regulärer Ausdruck',
     diceAuto: 'Auto (W20, falls gewürfelt)',
     diceAny: 'Jeder Würfel',
     seconds: '{seconds} s',
     speaker: {
-      default: 'Standardeinstellung',
+      default: 'Standard',
       crl: 'CRL',
       roller: 'Der Würfelnde',
     },
@@ -107,7 +110,7 @@ const TRANSLATION = {
   },
   settings: {
     enabled: {
-      label: 'Lauschen',
+      label: 'Überwachung',
       desc: 'Schaltet alle Listener auf einmal ein oder aus.',
     },
     speaker: {
@@ -122,6 +125,10 @@ const TRANSLATION = {
       label: 'Sprache',
       desc: 'Sprache für Menüs, Meldungen und Handouts.',
     },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+    },
   },
   inspect: {
     type: 'Typ',
@@ -135,7 +142,8 @@ const TRANSLATION = {
     rolls: 'Würfe',
     dice: 'Würfel',
     table: 'Tabelle',
-    target: 'hat einen Erfolgswert',
+    target: 'hat einen Zielwert',
+    notKept: 'vom Bogen nicht behalten, daher nicht geprüft',
     crit: 'Krit',
     fumble: 'Patzer',
     text: 'Text (wie Listener ihn lesen)',
@@ -161,8 +169,14 @@ const TRANSLATION = {
     adopted:
       '{count} Fähigkeit(en) ohne Listener-Regeln auf dem Speicher-Charakter gefunden. Sie wurden ausgeschaltet hinzugefügt; richte sie über das Menü ein.',
     removed: '{count} Listener entfernt, deren Fähigkeit gelöscht wurde.',
-    listeningOff: 'Lauschen ist ausgeschaltet. Gib !crl on ein, um es einzuschalten.',
+    listeningOff: 'Die Überwachung ist ausgeschaltet. Gib !crl on ein, um sie einzuschalten.',
     readyHint: '{count} Listener. Gib !crl für das Menü oder !crl help für alle Befehle ein.',
+    apiSkipped:
+      'Der Listener „{name}“ würde zu diesem API-Befehl passen, überspringt aber API-Befehle. Listener aus Version 1 haben sie geprüft; Upgrades vor 2.2.0 haben das entfernt.',
+    confirmAllowApi:
+      '{count} Listener überspringen API-Befehle: {names}. Sollen alle API-Befehle prüfen, wie es Listener in Version 1 taten? In Version 2 erstellte Listener überspringen API-Befehle ebenfalls; fahre also nur fort, wenn jeder davon auf Befehle wie !splay reagieren soll.',
+    allowApiDone: '{count} Listener prüfen jetzt API-Befehle.',
+    allowApiNone: 'Alle Listener prüfen bereits API-Befehle.',
     loopStopped:
       'Der Listener „{name}“ hat in kurzer Zeit zu oft ausgelöst, vermutlich weil seine Befehle ihn erneut auslösen, und wurde daher ausgeschaltet.',
     noCommands: 'Der Listener „{name}“ hat keine Befehle zum Ausführen.',
@@ -186,7 +200,7 @@ const TRANSLATION = {
     badOnOff: 'Der Wert „{value}“ ist für --{option} nicht gültig.',
     badType: 'Unbekannte(r) Nachrichtentyp(en): {value}.',
     badRegex: 'Der reguläre Ausdruck „{term}“ ist nicht gültig: {error}',
-    tooManyTerms: 'Ein Listener kann nach höchstens {max} Textstücken suchen.',
+    tooManyTerms: 'Ein Listener kann nach höchstens {max} Textteilen suchen.',
     badField: 'Die Vorlagenfeld-Bedingung „{term}“ kann nicht gelesen werden.',
     tooManyFields: 'Ein Listener kann höchstens {max} Vorlagenfelder prüfen.',
     badResult: 'Unbekannte(s) Wurfergebnis(se): {value}.',
@@ -230,12 +244,14 @@ const TRANSLATION = {
     move: 'Verschiebt einen Listener in der Prüfreihenfolge nach vorne oder hinten.',
     test: 'Führt die Befehle eines Listeners jetzt aus, als wäre eine natürliche 20 gewürfelt worden.',
     delete: 'Löscht einen Listener und seine Befehle (mit Rückfrage).',
+    allowApi:
+      'Lässt jeden Listener, der API-Befehle überspringt, sie prüfen, wie es Listener in Version 1 taten (mit Rückfrage).',
     inspect:
       'Flüstert eine Aufschlüsselung der nächsten Chatnachricht und welche Listener sie auslösen würde.',
     inspectOff: 'Wartet nicht mehr auf eine zu prüfende Nachricht.',
-    onOff: 'Schaltet das gesamte Lauschen ein oder aus.',
+    onOff: 'Schaltet die gesamte Überwachung ein oder aus.',
     config: 'Zeigt oder ändert die globalen Einstellungen.',
-    journal: 'Erstellt die Handouts Hilfe und Befehlsdeck neu.',
+    journal: 'Erstellt die Handouts Hilfe und Command Deck neu.',
     help: 'Zeigt diese Liste.',
     optionsTitle: 'Optionen',
     options:
@@ -247,13 +263,13 @@ const TRANSLATION = {
   store: {
     bio: 'Dieser Charakter gehört zum Mod Customizable Roll Listener. Jede Fähigkeit ist ein Listener: Die Fähigkeit enthält die auszuführenden Befehle, ihre Beschreibung die Regeln des Listeners.',
     bioHelp:
-      'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout Befehlsdeck. Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
+      'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout „Command Deck“. Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
   },
   deck: {
-    subtitle: 'Befehlsdeck',
+    subtitle: 'Command Deck',
     listeners: 'Listener',
     listenersDesc: 'Listener ansehen, erstellen, ändern und testen.',
-    listening: 'Lauschen',
+    listening: 'Überwachung',
     listeningDesc: 'Alle Listener auf einmal ein- oder ausschalten.',
     tools: 'Werkzeuge',
     toolsDesc:
@@ -271,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Schnellstart',
       steps: [
-        'Gib !crl im Chat ein (oder klicke im Handout Befehlsdeck auf Listener).',
+        'Gib !crl im Chat ein (oder klicke im Handout „Command Deck“ auf Listener).',
         'Klicke auf Neuer Listener und gib ihm einen Namen, etwa Krit-Sound.',
         'Klicke neben Wurfergebnis auf Ändern und wähle Kritisch.',
         'Klicke auf Befehle festlegen und gib ein, was ausgeführt werden soll, zum Beispiel !roll20AM --audio,play|Crit.',
@@ -285,11 +301,11 @@ const TRANSLATION = {
         'Patzertabelle bei einer natürlichen 1 in der Angriffsvorlage von D&D 5e 2014: --templates atkdmg atk --natural 1',
         'Auf ein Ergebnis einer Würfeltabelle reagieren: --text Combat',
         'Nur für einen Charakter: --who Alice',
-        'Eine Summe von 20 oder mehr im ersten Inline-Wurf eines „Stärke“-Wurfs: --text Stärke && ## --total >=20',
+        'Eine Summe von 20 oder mehr im ersten Inline-Wurf eines „Strength“-Wurfs: --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Krit-Sound --results crit --commands !roll20AM --audio,play|Crit',
-        '!crl new Patzer --natural 1 --dice 20 --commands /em patzt! \\\\ /roll 1t[Patzer]',
+        '!crl new Patzer --natural 1 --dice 20 --commands /em patzt! \\\\ /roll 1t[Fumbles]',
         '!crl new Erzähler --results crit fumble --speaker crl --commands /desc ${who} würfelt: ${result}!',
       ],
     },
@@ -299,10 +315,10 @@ const TRANSLATION = {
         'Ein Listener löst aus, wenn alle seine Filter passen. Leere Filter passen auf alles.',
         'Wurfvorlagen: der Vorlagenname, etwa atkdmg oder simple. „none“ passt auf Nachrichten ohne Vorlage. Mehrere Namen bedeuten: einer davon.',
         'Nachrichtentypen: general, rollresult, gmrollresult, emote, whisper, desc, advancedroll (Beacon-Bögen) und api. Wenn leer, wird jeder Typ außer api-Befehlen geprüft.',
-        'Text: ein oder mehrere Textstücke, getrennt durch &&, die alle vorkommen müssen. Groß- und Kleinschreibung wird ignoriert. Text wird auch in Wurfsummen und Ergebnissen von Würfeltabellen gefunden, sowie im Rohinhalt der Nachricht, den der Inspektor unter Rohinhalt zeigt: Bei einer Beacon-Karte ist das ihr HTML.',
+        'Text: ein oder mehrere Textteile, getrennt durch &&, die alle vorkommen müssen. Groß- und Kleinschreibung wird ignoriert. Text wird auch in Wurfsummen und Ergebnissen von Würfeltabellen gefunden, sowie im Rohinhalt der Nachricht, den der Inspektor unter Rohinhalt zeigt: Bei einer Beacon-Karte ist das ihr HTML.',
         '## im Text steht für einen Inline-Wurf; die Wurfprüfungen betrachten dann nur die dort gefundenen Würfe. Ohne ## wird jeder Wurf der Nachricht geprüft.',
-        'Text kann statt Klartext ein regulärer Ausdruck sein (--regex on).',
-        'Ausgeschlossener Text: Textstücke, getrennt durch &&, die den Listener stoppen, sobald eines davon vorkommt, etwa --text sword --exclude dagger. Sie werden wie der Text gesucht und mit --regex on als reguläre Ausdrücke gelesen.',
+        'Text kann statt normalem Text ein regulärer Ausdruck sein (--regex on).',
+        'Ausgeschlossener Text: Textteile, getrennt durch &&, die den Listener stoppen, sobald eines davon vorkommt, etwa --text sword --exclude dagger. Sie werden wie der Text gesucht und mit --regex on als reguläre Ausdrücke gelesen.',
         'Sprecher / Charaktere: der im Chat angezeigte Name oder der Charaktername in der Wurfvorlage. Spieler: der Anzeigename des Spielers.',
         'Vorlagenfelder: Bedingungen für die Felder, die der Inspektor auflistet, etwa subcategory=Attack oder title~sword, getrennt durch &&. = und != vergleichen den ganzen Wert, ~ und !~ suchen Text darin, Groß- und Kleinschreibung wird ignoriert. Ein fehlendes Feld gilt als leer. Verwende es statt --text, wenn du ein bestimmtes Feld meinst, denn --text durchsucht auch das versteckte HTML einer Beacon-Karte.',
       ],
@@ -317,6 +333,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Bogen',
       colNames: 'Vorlagennamen',
+      anyGame: 'Jedes Spiel (eingebaut)',
       links: 'Mehr über Wurfvorlagen:',
       builtIn: 'Roll20: eingebaute Wurfvorlagen',
       dnd5e2014: 'Roll20: Wurfvorlagen für D&D 5e (2014)',
@@ -326,12 +343,12 @@ const TRANSLATION = {
       heading: 'Wurfprüfungen',
       points: [
         'Wurfergebnis: kritisch (die höchste Seite des Würfels oder der cs-Bereich), Patzer (eine 1 oder der cf-Bereich), Erfolg (mindestens ein Würfel erreicht den im Wurf angegebenen Zielwert, etwa 1d20>15 oder der Würfelpool 5d6>4), Fehlschlag (ein Wurf mit Zielwert ohne Erfolge). Mehrere Ergebnisse bedeuten: eines davon.',
-        'Erfolg und Fehlschlag funktionieren nur bei Würfen, die ihren eigenen Zielwert mitbringen. Angriffe, Rettungswürfe und Proben von D&D-Charakterbögen sind einfache Würfe wie 1d20+5, weil der Bogen die AC oder DC nicht kennt; sie sind also nie ein Erfolg oder Fehlschlag. Um darauf zu reagieren, dass eine AC oder DC erreicht wird, verwende Wurfsumme, etwa >=15.',
+        'Erfolg und Fehlschlag funktionieren nur bei Würfen, die ihren eigenen Zielwert mitbringen. Angriffe, Rettungswürfe und Proben von D&D-Charakterbögen sind einfache Würfe wie 1d20+5, weil der Bogen die RK oder den SG nicht kennt; sie sind also nie ein Erfolg oder Fehlschlag. Um darauf zu reagieren, dass eine RK oder ein SG erreicht wird, verwende Wurfsumme, etwa >=15.',
         'Wurfsumme: eine Zahl, ein Vergleich wie >=15 oder ein Bereich wie 19-20.',
         'Natürlicher Wurf: die Seite, auf der ein Würfel landete, etwa 20 oder <=2.',
         'Geprüfte Würfel: auto betrachtet nur W20, wenn einer gewürfelt wurde, damit Schadenswürfel mit ihrer höchsten Seite nicht als Krit zählen. Wähle Jeder Würfel oder eine Größe wie d100, um das zu ändern.',
         'Verworfene Würfel (Vorteil und Nachteil) und neu gewürfelte Würfel werden ignoriert.',
-        'Der Bogen D&D 5E by Roll20 (2014) würfelt Vorteil und Nachteil als zwei getrennte W20-Würfe (r1 und r2), daher prüft CRL beide: Mit Vorteil zählt eine 1 auf dem niedrigeren Würfel trotzdem als Patzer, mit Nachteil eine 20 auf dem höheren Würfel trotzdem als Krit.',
+        'Der Bogen D&D 5E by Roll20 (2014) würfelt immer zwei W20 (r1 und r2). CRL prüft den, den der Bogen behält: r1 bei einem normalen Wurf, den höheren bei Vorteil und den niedrigeren bei Nachteil. Ist der Bogen so eingestellt, dass er immer mit Vorteil würfelt, zeigt er beide und der Spieler wählt, also prüft CRL beide. Ein Listener mit r2=## im Text prüft weiterhin r2.',
         'Ein Listener löst aus, wenn mindestens ein Wurf alle Wurfprüfungen erfüllt.',
       ],
     },
@@ -339,7 +356,7 @@ const TRANSLATION = {
       heading: 'Chatbefehle',
       intro:
         'Alle Befehle sind nur für die SL. Ein Listener kann über seinen Namen oder seine ID angegeben werden.',
-      mods: 'Andere Mods, wie zum Beispiel ScriptCards, können diese Befehle ebenfalls senden. Ihre Antworten werden dem GM zugeflüstert.',
+      mods: 'Andere Mods, wie zum Beispiel ScriptCards, können diese Befehle ebenfalls senden. Ihre Antworten werden der SL zugeflüstert.',
       colCommand: 'Befehl',
       colDesc: 'Funktion',
     },
@@ -352,10 +369,10 @@ const TRANSLATION = {
       templates:
         'Namen von Wurfvorlagen, durch Leerzeichen getrennt. none = keine Vorlage. Siehe Namen von Wurfvorlagen oben.',
       types: 'Nachrichtentypen, durch Leerzeichen getrennt: {types}.',
-      text: 'Gesuchter Text. Stücke mit && trennen. ## markiert einen Inline-Wurf.',
+      text: 'Gesuchter Text. Teile mit && trennen. ## markiert einen Inline-Wurf.',
       exclude:
-        'Text, der den Listener stoppt: Kommt eines der Stücke vor, löst er nicht aus. Stücke mit && trennen. Wird wie --text gesucht.',
-      regex: 'on, um den Text als reguläre Ausdrücke zu lesen, off für Klartext.',
+        'Text, der den Listener stoppt: Kommt einer der Teile vor, löst er nicht aus. Teile mit && trennen. Wird wie --text gesucht.',
+      regex: 'on, um den Text als reguläre Ausdrücke zu lesen, off für normalen Text.',
       who: 'Sprecher- oder Charakternamen, durch Kommas getrennt.',
       players: 'Anzeigenamen der Spieler, durch Kommas getrennt.',
       fields:
@@ -425,9 +442,11 @@ const TRANSLATION = {
       heading: 'Upgrade von Version 1',
       points: [
         'Listener aus Version 1 werden beim ersten Start umgewandelt und behalten ihre Befehle.',
-        'Text, der nur einfache Zeichen enthält, wird zu Klartext und ignoriert nun Groß- und Kleinschreibung. Text mit Symbolen regulärer Ausdrücke bleibt ein regulärer Ausdruck.',
+        'Text, der nur einfache Zeichen enthält, wird zu normalem Text und ignoriert nun Groß- und Kleinschreibung. Text mit Symbolen regulärer Ausdrücke bleibt ein regulärer Ausdruck.',
         'Listener mit Wurfergebnis, aber ohne ## schlugen früher mit „not parseable“ fehl; jetzt prüfen sie jeden Wurf der Nachricht.',
         'Fehlschlag bedeutet nun ein Zielwurf ohne Erfolge; ein Wurf genau auf dem Zielwert ist ein Erfolg.',
+        'Version 1 prüfte jede Nachricht, auch API-Befehle wie !splay fireballsound, daher prüfen umgewandelte Listener jeden Nachrichtentyp. Listener, die von den Versionen 2.0.0 bis 2.1.0 umgewandelt wurden, überspringen API-Befehle; wenn einer zum ersten Mal zu einem API-Befehl gepasst hätte, flüstert CRL der SL eine Schaltfläche, die das behebt.',
+        'Um alle aktualisierten Listener auf einmal zu reparieren, gib !crl allowapi ein. Es nennt die Listener, die API-Befehle überspringen, und fragt vor der Änderung nach.',
         'Die Befehle aus Version 1 funktionieren weiterhin:',
       ],
       colV1: 'Version 1',
@@ -436,7 +455,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Fehlerbehebung',
       points: [
-        'Nichts passiert: Prüfe, ob Lauschen und der Listener eingeschaltet sind, und finde dann mit dem Inspektor heraus, welcher Filter scheitert.',
+        'Nichts passiert: Prüfe, ob die Überwachung und der Listener eingeschaltet sind, und finde dann mit dem Inspektor heraus, welcher Filter scheitert.',
         'Die Würfe eines Bogens werden nicht erkannt: Prüfe einen; der angezeigte Vorlagenname und die Felder sind das, wonach du filtern solltest.',
         'Beacon-Bögen (etwa D&D 2024) brauchen die Experimental-Mod-Sandbox, damit Mods ihre Würfe sehen.',
         'Befehle mit @{…} oder %{…} verlieren diese, wenn sie in !crl getippt werden; bearbeite stattdessen die Fähigkeit im Journal.',
@@ -450,6 +469,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Eigenname',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Mitwirkende',
@@ -458,6 +478,13 @@ const TRANSLATION = {
       support: 'Melde Probleme in den Roll20-Foren oder im GitHub-Repository.',
       wiki: 'Wiki-Seite zu Version 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** ist installiert. Er führt Chatbefehle aus, wenn ein passender Wurf oder eine passende Nachricht im Chat erscheint. Lege deinen ersten Listener mit „{button}“ an oder öffne das Hilfe-Handout.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
   },
 };
 

@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener is klaar.',
     settings: 'CRL-instellingen',
     languages: 'Kies een taal',
     help: 'CRL-commando’s',
@@ -23,7 +22,7 @@ const TRANSLATION = {
     confirmDelete: 'Ja, verwijderen',
     delete: 'Verwijderen',
     edit: 'Bewerken',
-    help: 'Hulp',
+    help: 'Help',
     inspect: 'Volgend bericht inspecteren',
     inspectOff: 'Inspectie stoppen',
     new: 'Nieuwe luisteraar',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Luisteraars',
     turnOn: 'Luisteren aan',
     turnOff: 'Luisteren uit',
+    hideReady: 'Verbergen bij laden',
+    allowApi: 'API-commando’s controleren',
+    allowApiAll: 'Alle luisteraars herstellen',
+    confirmAllowApi: 'Ja, wijzigen',
   },
   prompts: {
     newName: 'Naam voor de nieuwe luisteraar',
@@ -76,7 +79,7 @@ const TRANSLATION = {
     diceAny: 'Elke dobbelsteen',
     seconds: '{seconds} s',
     speaker: {
-      default: 'Standaardinstelling',
+      default: 'Standaard',
       crl: 'CRL',
       roller: 'De werper',
     },
@@ -123,6 +126,10 @@ const TRANSLATION = {
       label: 'Taal',
       desc: 'Taal voor menu’s, berichten en handouts.',
     },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+    },
   },
   inspect: {
     type: 'Soort',
@@ -137,6 +144,7 @@ const TRANSLATION = {
     dice: 'dobbelstenen',
     table: 'tabel',
     target: 'heeft een succesdoel',
+    notKept: 'niet behouden door de sheet, dus niet gecontroleerd',
     crit: 'kritiek',
     fumble: 'blunder',
     text: 'Tekst (zoals luisteraars hem lezen)',
@@ -164,6 +172,12 @@ const TRANSLATION = {
     removed: '{count} luisteraar(s) verwijderd waarvan de vaardigheid was gewist.',
     listeningOff: 'Luisteren is uitgeschakeld. Typ !crl on om het aan te zetten.',
     readyHint: '{count} luisteraar(s). Typ !crl voor het menu of !crl help voor alle commando’s.',
+    apiSkipped:
+      'De luisteraar "{name}" zou op dit API-commando passen, maar slaat API-commando’s over. Luisteraars uit versie 1 controleerden ze; upgrades vóór 2.2.0 lieten dat vallen.',
+    confirmAllowApi:
+      '{count} luisteraar(s) slaan API-commando’s over: {names}. Laten ze allemaal API-commando’s controleren, zoals luisteraars in versie 1 deden? Luisteraars die in versie 2 zijn gemaakt slaan API-commando’s ook over, dus ga alleen door als elk ervan op commando’s zoals !splay moet reageren.',
+    allowApiDone: '{count} luisteraar(s) controleren nu API-commando’s.',
+    allowApiNone: 'Alle luisteraars controleren al API-commando’s.',
     loopStopped:
       'De luisteraar "{name}" werd in korte tijd te vaak geactiveerd, waarschijnlijk omdat zijn commando’s hem opnieuw activeren, en is daarom uitgeschakeld.',
     noCommands: 'De luisteraar "{name}" heeft geen commando’s om uit te voeren.',
@@ -232,6 +246,8 @@ const TRANSLATION = {
     move: 'Verplaats een luisteraar naar voren of naar achteren in de volgorde waarin luisteraars worden gecontroleerd.',
     test: 'Voer de commando’s van een luisteraar nu uit, alsof er een natuurlijke 20 is gegooid.',
     delete: 'Verwijder een luisteraar en zijn commando’s (vraagt eerst).',
+    allowApi:
+      'Laat elke luisteraar die API-commando’s overslaat ze controleren, zoals luisteraars in versie 1 (vraagt eerst).',
     inspect:
       'Fluister een analyse van het volgende chatbericht en welke luisteraars het zou activeren.',
     inspectOff: 'Stop met wachten op een bericht om te inspecteren.',
@@ -252,7 +268,7 @@ const TRANSLATION = {
       'Je kunt de commando’s hier bewerken. Wijzig de regels met !crl of via de handout Command Deck. Een vaardigheid verwijderen verwijdert ook haar luisteraar.',
   },
   deck: {
-    subtitle: 'Commandopaneel',
+    subtitle: 'Command Deck',
     listeners: 'Luisteraars',
     listenersDesc: 'Bekijk, maak, wijzig en test luisteraars.',
     listening: 'Luisteren',
@@ -283,7 +299,7 @@ const TRANSLATION = {
     examples: {
       heading: 'Voorbeelden',
       points: [
-        'Geluid bij elke kritieke treffer, van elk sheet: --results crit',
+        'Geluid bij elke kritieke treffer, van elke sheet: --results crit',
         'Blundertabel bij een natuurlijke 1 in het aanvalssjabloon van D&D 5e 2014: --templates atkdmg atk --natural 1',
         'Reageren op een resultaat van een gooibare tabel: --text Combat',
         'Alleen voor één personage: --who Alice',
@@ -312,13 +328,14 @@ const TRANSLATION = {
     templates: {
       heading: 'Namen van rolsjablonen',
       points: [
-        'Een rolsjabloon is de opmaak die een sheet gebruikt voor zijn worpkaarten. De naam is het deel na template: in een macro, dus &{template:atkdmg} is het sjabloon atkdmg. Elk sheet heeft zijn eigen namen.',
-        'De snelste manier om een naam te vinden: klik op Volgend bericht inspecteren, gooi vanaf het sheet en lees de regel Rolsjabloon die CRL terugfluistert.',
-        'Je kunt de naam ook lezen in de macro van een sheetknop, of in de broncode van het sheet op GitHub, waar elk sjabloon een <rolltemplate class="sheet-rolltemplate-NAME"> is.',
+        'Een rolsjabloon is de opmaak die een sheet gebruikt voor zijn worpkaarten. De naam is het deel na template: in een macro, dus &{template:atkdmg} is het sjabloon atkdmg. Elke sheet heeft zijn eigen namen.',
+        'De snelste manier om een naam te vinden: klik op Volgend bericht inspecteren, gooi vanaf de sheet en lees de regel Rolsjabloon die CRL terugfluistert.',
+        'Je kunt de naam ook lezen in de macro van een sheetknop, of in de broncode van de sheet op GitHub, waar elk sjabloon een <rolltemplate class="sheet-rolltemplate-NAME"> is.',
         'Sjablonen van veelgebruikte sheets:',
       ],
-      colSheet: 'Personageblad',
+      colSheet: 'Sheet',
       colNames: 'Sjabloonnamen',
+      anyGame: 'Elk spel (ingebouwd)',
       links: 'Meer over rolsjablonen:',
       builtIn: 'Roll20: ingebouwde rolsjablonen',
       dnd5e2014: 'Roll20: rolsjablonen van D&D 5e (2014)',
@@ -332,8 +349,8 @@ const TRANSLATION = {
         'Worptotaal: een getal, een vergelijking zoals >=15, of een bereik zoals 19-20.',
         'Natuurlijke worp: de zijde waarop een dobbelsteen landde, zoals 20, of <=2.',
         'Gecontroleerde dobbelstenen: auto kijkt alleen naar d20’s als er een is gegooid, zodat schadedobbelstenen met hun hoogste zijde niet als kritiek tellen. Kies Elke dobbelsteen, of een grootte zoals d100, om dat te veranderen.',
-        'Weggevallen dobbelstenen (voordeel en nadeel) en opnieuw gegooide dobbelstenen worden genegeerd.',
-        'Het sheet D&D 5E by Roll20 (2014) gooit voordeel en nadeel als twee aparte d20-worpen (r1 en r2), dus CRL controleert beide: met voordeel telt een 1 op de laagste dobbelsteen nog steeds als blunder, en met nadeel telt een 20 op de hoogste dobbelsteen nog steeds als kritiek.',
+        'Niet meegetelde dobbelstenen (voordeel en nadeel) en opnieuw gegooide dobbelstenen worden genegeerd.',
+        "De sheet D&D 5E by Roll20 (2014) gooit altijd twee d20's (r1 en r2). CRL controleert de worp die de sheet houdt: r1 bij een normale worp, de hoogste met voordeel en de laagste met nadeel. Als de sheet is ingesteld om altijd met voordeel te gooien, toont het beide en kiest de speler, dus controleert CRL beide. Een luisteraar met r2=## in zijn tekst controleert r2 nog steeds.",
         'Een luisteraar activeert wanneer minstens één worp aan alle worpcontroles voldoet.',
       ],
     },
@@ -341,7 +358,7 @@ const TRANSLATION = {
       heading: 'Chatcommando’s',
       intro:
         'Elk commando is alleen voor de GM. Een luisteraar kan worden aangeduid met zijn naam of zijn ID.',
-      mods: 'Andere mods, zoals ScriptCards, kunnen deze opdrachten ook verzenden. Hun antwoorden worden naar de GM gefluisterd.',
+      mods: 'Andere mods, zoals ScriptCards, kunnen deze commando’s ook versturen. Hun antwoorden worden naar de GM gefluisterd.',
       colCommand: 'Commando',
       colDesc: 'Wat het doet',
     },
@@ -397,7 +414,7 @@ const TRANSLATION = {
       points: [
         'Elke regel wordt als apart chatbericht verstuurd, behalve dat een {{ … }}-blok over meerdere regels (een rolsjabloon of ScriptCards-script) bij elkaar blijft.',
         'Commando’s worden verstuurd als CRL, of als het personage dat gooide, zoals per luisteraar of in de instellingen is ingesteld. Andere mods zien commando’s van CRL als afkomstig van de API.',
-        'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand om het aan te vragen.',
+        'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand aan wie het gevraagd kan worden.',
         'Luisteraars worden op volgorde gecontroleerd. Een luisteraar met Hierna stoppen voorkomt dat latere luisteraars op hetzelfde bericht activeren.',
         'Een afkoeltijd voorkomt dat een luisteraar gedurende dat aantal seconden opnieuw activeert.',
         'CRL negeert zijn eigen berichten. Als een luisteraar toch meer dan 20 keer in 10 seconden activeert, wordt hij uitgeschakeld en krijgt de GM een melding.',
@@ -429,7 +446,9 @@ const TRANSLATION = {
         'Luisteraars van versie 1 worden bij de eerste start omgezet en behouden hun commando’s.',
         'Tekst met alleen gewone tekens wordt platte tekst en negeert nu hoofdletters en kleine letters. Tekst met symbolen van reguliere expressies blijft een reguliere expressie.',
         'Luisteraars met een worpresultaat maar zonder ## faalden vroeger met "not parseable"; ze controleren nu elke worp in het bericht.',
-        'Fail betekent nu een worp met doel zonder successen; een worp precies op het doel is een succes.',
+        'Mislukt betekent nu een worp met doel zonder successen; een worp precies op het doel is een succes.',
+        'Versie 1 controleerde elk bericht, ook API-commando’s zoals !splay fireballsound, dus omgezette luisteraars controleren elk berichttype. Luisteraars die door versie 2.0.0 tot 2.1.0 zijn geüpgraded, slaan API-commando’s over; de eerste keer dat zo’n luisteraar op een API-commando zou passen, fluistert CRL de GM een knop die het herstelt.',
+        'Typ !crl allowapi om alle bijgewerkte luisteraars in één keer te herstellen. Het noemt de luisteraars die API-commando’s overslaan en vraagt eerst voordat het ze wijzigt.',
         'De commando’s van versie 1 werken nog steeds:',
       ],
       colV1: 'Versie 1',
@@ -452,6 +471,7 @@ const TRANSLATION = {
       colCode: 'Taalcode',
       colName: 'Taal',
       colNative: 'Naam in eigen taal',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',
@@ -460,6 +480,13 @@ const TRANSLATION = {
       support: 'Meld problemen op de Roll20-forums of in de GitHub-repository.',
       wiki: 'Wikipagina van versie 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** is geïnstalleerd. Het voert chatcommando’s uit wanneer er een passende worp of passend bericht in de chat verschijnt. Maak je eerste luisteraar met {button}, of open de Help-handout.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
   },
 };
 

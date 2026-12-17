@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'O Customizable Roll Listener está pronto.',
     settings: 'Configurações do CRL',
     languages: 'Escolha um idioma',
     help: 'Comandos do CRL',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Ouvintes',
     turnOn: 'Ligar escuta',
     turnOff: 'Desligar escuta',
+    hideReady: 'Ocultar ao carregar',
+    allowApi: 'Verificar comandos API',
+    allowApiAll: 'Corrigir todos os ouvintes',
+    confirmAllowApi: 'Sim, alterar',
   },
   prompts: {
     newName: 'Nome do novo ouvinte',
@@ -46,16 +49,16 @@ const TRANSLATION = {
     commands: 'Comandos - separe as linhas com duas barras invertidas',
     templates:
       'Modelos de rolagem separados por espaços - none para nenhum modelo - vazio para qualquer um - Inspecionar mostra o modelo de uma rolagem',
-    types: 'Tipos de mensagem separados por espaços - vazio para qualquer um, exceto api',
+    types: 'Tipos de mensagem separados por espaços - vazio para qualquer um exceto api',
     text: 'Texto a procurar - veja o folheto Help - vazio para qualquer um',
     exclude: 'Texto que bloqueia o ouvinte - separe os trechos com && - vazio para nenhum',
     regex: 'Como ler o texto',
-    who: 'Nomes de falantes ou personagens separados por vírgulas - vazio para qualquer um',
+    who: 'Nomes de autores ou personagens separados por vírgulas - vazio para qualquer um',
     players: 'Nomes de jogadores separados por vírgulas - vazio para qualquer um',
-    fields: 'Campos do modelo, como subcategory=Attack && title~sword - vazio para qualquer um',
+    fields: 'Campos do modelo como subcategory=Attack && title~sword - vazio para qualquer um',
     results: 'Resultado da rolagem',
-    total: 'Total da rolagem, como 15 ou 19-20 - veja o folheto Help - vazio para qualquer um',
-    natural: 'Resultado natural do dado, como 20 ou 1-2 - vazio para qualquer um',
+    total: 'Total da rolagem como 15 ou 19-20 - veja o folheto Help - vazio para qualquer um',
+    natural: 'Resultado natural do dado como 20 ou 1-2 - vazio para qualquer um',
     dice: 'Quais dados as verificações consideram',
     cooldown: 'Segundos de espera antes de acionar novamente - 0 para nenhum',
     speaker: 'Enviar comandos como',
@@ -93,7 +96,7 @@ const TRANSLATION = {
     text: 'Texto',
     exclude: 'Texto excluído',
     regex: 'O texto é',
-    who: 'Falantes / personagens',
+    who: 'Autores / personagens',
     players: 'Jogadores',
     fields: 'Campos do modelo',
     results: 'Resultado da rolagem',
@@ -122,10 +125,14 @@ const TRANSLATION = {
       label: 'Idioma',
       desc: 'Idioma dos menus, mensagens e folhetos.',
     },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+    },
   },
   inspect: {
     type: 'Tipo',
-    who: 'Falante',
+    who: 'Autor',
     character: 'Personagem',
     player: 'Jogador',
     template: 'Modelo de rolagem',
@@ -136,6 +143,7 @@ const TRANSLATION = {
     dice: 'dados',
     table: 'tabela',
     target: 'tem um alvo de sucesso',
+    notKept: 'não mantido pela ficha, então não é verificado',
     crit: 'crítico',
     fumble: 'falha crítica',
     text: 'Texto (como os ouvintes o leem)',
@@ -146,7 +154,7 @@ const TRANSLATION = {
       disabled: 'desligado',
       type: 'o tipo de mensagem não corresponde',
       template: 'o modelo de rolagem não corresponde',
-      who: 'o falante ou personagem não corresponde',
+      who: 'o autor ou o personagem não corresponde',
       player: 'o jogador não corresponde',
       field: 'o campo do modelo não corresponde',
       text: 'texto não encontrado',
@@ -164,6 +172,12 @@ const TRANSLATION = {
     listeningOff: 'A escuta está desligada. Digite !crl on para ligá-la.',
     readyHint:
       '{count} ouvinte(s). Digite !crl para ver o menu ou !crl help para ver todos os comandos.',
+    apiSkipped:
+      'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 os verificavam; atualizações anteriores à 2.2.0 perderam isso.',
+    confirmAllowApi:
+      '{count} ouvinte(s) ignoram comandos API: {names}. Fazer todos verificarem comandos API, como os ouvintes da versão 1 faziam? Ouvintes criados na versão 2 também ignoram comandos API, então continue só se cada um deles deve reagir a comandos como !splay.',
+    allowApiDone: '{count} ouvinte(s) agora verificam comandos API.',
+    allowApiNone: 'Todos os ouvintes já verificam comandos API.',
     loopStopped:
       'O ouvinte "{name}" foi acionado vezes demais em pouco tempo, provavelmente porque seus comandos o acionam de novo, então ele foi desligado.',
     noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -176,7 +190,7 @@ const TRANSLATION = {
     journalRebuilt: 'Os folhetos "{help}" e "{deck}" foram recriados.',
   },
   errors: {
-    gmOnly: 'Somente o mestre pode usar os comandos do Customizable Roll Listener.',
+    gmOnly: 'Somente o Mestre pode usar os comandos do Customizable Roll Listener.',
     unexpected: 'Algo deu errado: {message}',
     unknownCommand: 'Comando desconhecido "{command}".',
     badOption: 'Opção desconhecida --{option}.',
@@ -200,7 +214,7 @@ const TRANSLATION = {
     badSettingValue: 'O valor "{value}" não é válido para {key}.',
   },
   hints: {
-    gmOnly: 'Peça ao seu mestre para configurar ouvintes para você.',
+    gmOnly: 'Peça ao seu Mestre para configurar ouvintes para você.',
     unknownCommand: 'Digite !crl help para ver todos os comandos.',
     badOption:
       'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
@@ -230,6 +244,8 @@ const TRANSLATION = {
     move: 'Move um ouvinte para antes ou depois na ordem em que os ouvintes são verificados.',
     test: 'Executa os comandos de um ouvinte agora, como se tivesse saído um 20 natural.',
     delete: 'Exclui um ouvinte e seus comandos (pede confirmação).',
+    allowApi:
+      'Faz todo ouvinte que ignora comandos API verificá-los, como os ouvintes da versão 1 (pede confirmação).',
     inspect: 'Sussurra uma análise da próxima mensagem do chat e de quais ouvintes ela acionaria.',
     inspectOff: 'Para de esperar uma mensagem para inspecionar.',
     onOff: 'Liga ou desliga toda a escuta.',
@@ -246,7 +262,7 @@ const TRANSLATION = {
   store: {
     bio: 'Este personagem pertence ao mod Customizable Roll Listener. Cada habilidade é um ouvinte: a habilidade guarda os comandos a executar, e sua descrição guarda as regras do ouvinte.',
     bioHelp:
-      'Você pode editar os comandos aqui. Altere as regras com !crl ou pelo folheto Command Deck. Excluir uma habilidade exclui o ouvinte dela.',
+      'Você pode editar os comandos aqui. Altere as regras com !crl ou pelo folheto Command Deck (Painel de comandos). Excluir uma habilidade exclui o ouvinte dela.',
   },
   deck: {
     subtitle: 'Painel de comandos',
@@ -258,7 +274,7 @@ const TRANSLATION = {
     toolsDesc:
       'Inspecione uma mensagem do chat, altere as configurações, recrie os folhetos ou leia a ajuda.',
     footer:
-      'Todos os comandos são exclusivos do mestre. Veja o folheto "{help}" para mais detalhes.',
+      'Todos os comandos são exclusivos do Mestre. Veja o folheto "{help}" para mais detalhes.',
   },
   handout: {
     versionLabel: 'Versão',
@@ -271,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Digite !crl no chat (ou clique em Ouvintes no folheto Command Deck).',
+        'Digite !crl no chat (ou clique em Ouvintes no folheto Command Deck, o Painel de comandos).',
         'Clique em Novo ouvinte e dê um nome a ele, como Som de Crítico.',
         'Clique em Alterar ao lado de Resultado da rolagem e escolha Crítico.',
         'Clique em Definir comandos e informe o que executar, por exemplo !roll20AM --audio,play|Crit.',
@@ -283,9 +299,9 @@ const TRANSLATION = {
       points: [
         'Som em qualquer acerto crítico, de qualquer ficha: --results crit',
         'Tabela de falhas críticas com 1 natural no modelo de ataque do D&D 5e 2014: --templates atkdmg atk --natural 1',
-        'Reagir ao resultado de uma tabela rolável: --text Combate',
+        'Reagir ao resultado de uma tabela rolável: --text Combat',
         'Só para um personagem: --who Alice',
-        'Total de 20 ou mais na primeira rolagem em linha de uma rolagem de "Força": --text Força && ## --total >=20',
+        'Total de 20 ou mais na primeira rolagem em linha de uma rolagem de "Strength": --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Som de Crítico --results crit --commands !roll20AM --audio,play|Crit',
@@ -303,7 +319,7 @@ const TRANSLATION = {
         '## no texto representa uma rolagem em linha; as verificações de rolagem então consideram só as rolagens encontradas ali. Sem ##, todas as rolagens da mensagem são verificadas.',
         'O texto pode ser uma expressão regular em vez de texto simples (--regex on).',
         'Texto excluído: trechos de texto, separados por &&, que bloqueiam o ouvinte quando qualquer um deles aparece, como --text sword --exclude dagger. Eles são procurados como o texto e lidos como expressões regulares com --regex on.',
-        'Falantes / personagens: o nome mostrado no chat, ou o nome do personagem no modelo de rolagem. Jogadores: o nome de exibição do jogador.',
+        'Autores / personagens: o nome mostrado no chat, ou o nome do personagem no modelo de rolagem. Jogadores: o nome de exibição do jogador.',
         'Campos do modelo: condições sobre os campos que Inspecionar lista, como subcategory=Attack ou title~sword, separadas por &&. = e != comparam o valor inteiro, ~ e !~ procuram texto nele, e maiúsculas e minúsculas são ignoradas. Um campo ausente conta como vazio. Use isso em vez de --text quando quiser um único campo, porque --text também procura no HTML oculto de um cartão do Beacon.',
       ],
     },
@@ -317,6 +333,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Ficha',
       colNames: 'Nomes de modelos',
+      anyGame: 'Qualquer jogo (nativo)',
       links: 'Mais sobre modelos de rolagem:',
       builtIn: 'Roll20: modelos de rolagem nativos',
       dnd5e2014: 'Roll20: modelos de rolagem do D&D 5e (2014)',
@@ -326,20 +343,20 @@ const TRANSLATION = {
       heading: 'Verificações de rolagem',
       points: [
         'Resultado da rolagem: crítico (a face mais alta do dado, ou o intervalo cs), falha crítica (um 1, ou o intervalo cf), sucesso (pelo menos um dado atinge o alvo escrito na rolagem, como em 1d20>15 ou na parada de dados 5d6>4), falha (uma rolagem com alvo e nenhum sucesso). Vários resultados significam qualquer um deles.',
-        'Sucesso e falha só funcionam com rolagens que trazem o próprio alvo. Ataques, testes de resistência e testes de habilidade das fichas de D&D são rolagens simples como 1d20+5, porque a ficha não conhece a AC nem a DC, então nunca são um sucesso nem uma falha. Para reagir quando uma AC ou DC é alcançada, use Total da rolagem, como >=15.',
+        'Sucesso e falha só funcionam com rolagens que trazem o próprio alvo. Ataques, testes de resistência e testes de habilidade das fichas de D&D são rolagens simples como 1d20+5, porque a ficha não conhece a CA nem a CD, então nunca são um sucesso nem uma falha. Para reagir quando uma CA ou CD é alcançada, use Total da rolagem, como >=15.',
         'Total da rolagem: um número, uma comparação como >=15 ou um intervalo como 19-20.',
         'Dado natural: a face que o dado mostrou, como 20 ou <=2.',
         'Dados verificados: auto considera só os d20 quando algum foi rolado, então dados de dano que tiram a face mais alta não contam como críticos. Escolha Qualquer dado, ou um tamanho como d100, para mudar isso.',
         'Dados descartados (vantagem e desvantagem) e dados rerrolados são ignorados.',
-        'A ficha D&D 5E by Roll20 (2014) rola vantagem e desvantagem como duas rolagens de d20 separadas (r1 e r2), então o CRL verifica as duas: com vantagem, um 1 no dado menor ainda conta como falha crítica, e com desvantagem, um 20 no dado maior ainda conta como crítico.',
+        'A ficha D&D 5E by Roll20 (2014) sempre rola dois d20 (r1 e r2). O CRL verifica o que a ficha mantém: r1 em uma rolagem normal, o maior com vantagem e o menor com desvantagem. Quando a ficha está configurada para sempre rolar com vantagem, ela mostra os dois e o jogador escolhe, então o CRL verifica os dois. Um ouvinte com r2=## no texto continua verificando r2.',
         'Um ouvinte é acionado quando pelo menos uma rolagem atende a todas as verificações de rolagem.',
       ],
     },
     commands: {
       heading: 'Comandos de chat',
       intro:
-        'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-      mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o GM.',
+        'Todos os comandos são exclusivos do Mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
+      mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o Mestre.',
       colCommand: 'Comando',
       colDesc: 'O que faz',
     },
@@ -356,7 +373,7 @@ const TRANSLATION = {
       exclude:
         'Texto que bloqueia o ouvinte: se qualquer trecho aparecer, ele não é acionado. Separe os trechos com &&. Procurado como --text.',
       regex: 'on para ler o texto como expressões regulares, off para texto simples.',
-      who: 'Nomes de falantes ou personagens, separados por vírgulas.',
+      who: 'Nomes de autores ou personagens, separados por vírgulas.',
       players: 'Nomes de exibição dos jogadores, separados por vírgulas.',
       fields:
         'Condições sobre campos do modelo, separadas por &&: name=value (é), name!=value (não é), name~text (contém), name!~text (não contém). Com --regex on, ~ lê uma expressão regular.',
@@ -398,13 +415,13 @@ const TRANSLATION = {
         'Os comandos podem usar rolagens em linha, modelos de rolagem, @{Character|attribute} e %{Character|ability}. Referências ao token selecionado (@{selected|…}) e consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
         'Os ouvintes são verificados em ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
         'A recarga impede que um ouvinte seja acionado de novo durante esse número de segundos.',
-        'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o mestre é avisado.',
+        'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o Mestre é avisado.',
       ],
     },
     inspector: {
       heading: 'O inspetor',
       points: [
-        'Clique em Inspecionar próxima mensagem e faça a rolagem. O CRL sussurra o que viu: o tipo de mensagem, o falante, o personagem, o modelo e seus campos, cada rolagem com seus dados, o texto em que os ouvintes procuram, o conteúdo bruto (a mensagem como o Roll20 a enviou, com as imagens incorporadas encurtadas, em que --text também procura) e por que cada ouvinte foi ou não acionado.',
+        'Clique em Inspecionar próxima mensagem e faça a rolagem. O CRL sussurra o que viu: o tipo de mensagem, o autor, o personagem, o modelo e seus campos, cada rolagem com seus dados, o texto em que os ouvintes procuram, o conteúdo bruto (a mensagem como o Roll20 a enviou, com as imagens incorporadas encurtadas, em que --text também procura) e por que cada ouvinte foi ou não acionado.',
         'Use-o para descobrir o nome do modelo de uma ficha, ou para ver o que uma ficha Beacon (como a de D&D 2024) envia.',
         'As fichas Beacon publicam cartões de rolagem em vez de modelos de rolagem. O CRL os lê: o modelo é a primeira classe do cartão (dnd-2024 para D&D 2024), o personagem, o título (como Teste de Destreza) e a subcategoria viram campos, e cada rolagem do detalhamento é uma rolagem, então as verificações de crítico, falha crítica, total e dado natural funcionam.',
       ],
@@ -428,6 +445,8 @@ const TRANSLATION = {
         'Texto com apenas caracteres comuns vira texto simples e agora ignora maiúsculas e minúsculas. Texto com símbolos de expressão regular continua sendo uma expressão regular.',
         'Ouvintes com resultado de rolagem mas sem ## falhavam com "not parseable"; agora eles verificam todas as rolagens da mensagem.',
         'Falha agora significa uma rolagem com alvo sem nenhum sucesso; uma rolagem exatamente no alvo é um sucesso.',
+        'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, então os ouvintes convertidos verificam todos os tipos de mensagem. Ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao Mestre um botão que corrige isso.',
+        'Para corrigir todos os ouvintes atualizados de uma vez, digite !crl allowapi. Ele lista os ouvintes que ignoram comandos API e pergunta antes de alterá-los.',
         'Os comandos da versão 1 continuam funcionando:',
       ],
       colV1: 'Versão 1',
@@ -450,6 +469,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique em um código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -458,6 +478,13 @@ const TRANSLATION = {
       support: 'Relate problemas nos fóruns do Roll20 ou no repositório do GitHub.',
       wiki: 'Página da wiki da versão 1',
     },
+  },
+  welcome: {
+    body: 'O **Customizable Roll Listener {version}** está instalado. Ele executa comandos de chat quando uma rolagem ou mensagem correspondente aparece no chat. Crie seu primeiro ouvinte com {button}, ou abra o folheto de ajuda.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
   },
 };
 

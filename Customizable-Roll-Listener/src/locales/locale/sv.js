@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener är redo.',
     settings: 'CRL-inställningar',
     languages: 'Välj språk',
     help: 'CRL-kommandon',
@@ -38,6 +37,10 @@ const TRANSLATION = {
     menu: 'Lyssnare',
     turnOn: 'Lyssning på',
     turnOff: 'Lyssning av',
+    hideReady: 'Dölj vid laddning',
+    allowApi: 'Kontrollera API-kommandon',
+    allowApiAll: 'Åtgärda alla lyssnare',
+    confirmAllowApi: 'Ja, ändra dem',
   },
   prompts: {
     newName: 'Namn på den nya lyssnaren',
@@ -47,15 +50,15 @@ const TRANSLATION = {
     templates:
       'Slagmallar åtskilda med mellanslag - none för ingen mall - tomt för alla - Inspektera visar vilken mall ett slag har',
     types: 'Meddelandetyper åtskilda med mellanslag - tomt för alla utom api',
-    text: 'Text att leta efter - se Help-handouten - tomt för all text',
+    text: 'Text att leta efter - se Hjälp-handouten - tomt för all text',
     exclude: 'Text som stoppar lyssnaren - skilj bitarna åt med && - tomt för ingen',
     regex: 'Hur texten ska läsas',
     who: 'Talar- eller karaktärsnamn åtskilda med kommatecken - tomt för alla',
     players: 'Spelarnamn åtskilda med kommatecken - tomt för alla',
-    fields: 'Mallfält, till exempel subcategory=Attack && title~sword - tomt för alla',
+    fields: 'Mallfält som subcategory=Attack && title~sword - tomt för alla',
     results: 'Slagresultat',
-    total: 'Slagsumma, till exempel 15 eller 19-20 - se Help-handouten - tomt för alla',
-    natural: 'Naturligt tärningsresultat, till exempel 20 eller 1-2 - tomt för alla',
+    total: 'Slagsumma som 15 eller 19-20 - se Hjälp-handouten - tomt för alla',
+    natural: 'Naturligt tärningsresultat som 20 eller 1-2 - tomt för alla',
     dice: 'Vilka tärningar kontrollerna tittar på',
     cooldown: 'Sekunder att vänta innan den kan utlösas igen - 0 för ingen väntan',
     speaker: 'Skicka kommandon som',
@@ -122,6 +125,10 @@ const TRANSLATION = {
       label: 'Språk',
       desc: 'Språk för menyer, meddelanden och handouts.',
     },
+    showReadyMessage: {
+      label: 'Visa klar-meddelandet vid laddning',
+      desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL:en varje gång API-sandlådan startar.',
+    },
   },
   inspect: {
     type: 'Typ',
@@ -136,6 +143,7 @@ const TRANSLATION = {
     dice: 'tärningar',
     table: 'tabell',
     target: 'har ett mål för lyckat',
+    notKept: 'behålls inte av formuläret, så kontrolleras inte',
     crit: 'kritiskt',
     fumble: 'fummel',
     text: 'Text (som lyssnarna läser den)',
@@ -163,6 +171,12 @@ const TRANSLATION = {
     removed: 'Tog bort {count} lyssnare vars förmåga hade tagits bort.',
     listeningOff: 'Lyssningen är avstängd. Skriv !crl on för att slå på den.',
     readyHint: '{count} lyssnare. Skriv !crl för menyn eller !crl help för alla kommandon.',
+    apiSkipped:
+      'Lyssnaren "{name}" skulle matcha detta API-kommando, men den hoppar över API-kommandon. Lyssnare från version 1 kontrollerade dem; uppgraderingar före 2.2.0 tog bort det.',
+    confirmAllowApi:
+      '{count} lyssnare hoppar över API-kommandon: {names}. Ska alla kontrollera API-kommandon, som lyssnare i version 1 gjorde? Lyssnare som skapats i version 2 hoppar också över API-kommandon, så fortsätt bara om var och en av dem ska reagera på kommandon som !splay.',
+    allowApiDone: '{count} lyssnare kontrollerar nu API-kommandon.',
+    allowApiNone: 'Alla lyssnare kontrollerar redan API-kommandon.',
     loopStopped:
       'Lyssnaren "{name}" utlöstes för ofta på kort tid, troligen för att dess kommandon utlöser den igen, så den har stängts av.',
     noCommands: 'Lyssnaren "{name}" har inga kommandon att köra.',
@@ -174,7 +188,7 @@ const TRANSLATION = {
     journalRebuilt: 'Byggde om handouterna "{help}" och "{deck}".',
   },
   errors: {
-    gmOnly: 'Endast en GM kan använda kommandona i Customizable Roll Listener.',
+    gmOnly: 'Endast en SL kan använda kommandona i Customizable Roll Listener.',
     unexpected: 'Något gick fel: {message}',
     unknownCommand: 'Okänt kommando "{command}".',
     badOption: 'Okänt alternativ --{option}.',
@@ -198,7 +212,7 @@ const TRANSLATION = {
     badSettingValue: 'Värdet "{value}" är inte giltigt för {key}.',
   },
   hints: {
-    gmOnly: 'Be din GM att ställa in lyssnare åt dig.',
+    gmOnly: 'Be din SL att ställa in lyssnare åt dig.',
     unknownCommand: 'Skriv !crl help för att se alla kommandon.',
     badOption:
       'Alternativen är --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands.',
@@ -207,7 +221,7 @@ const TRANSLATION = {
       'Använd högst {max} tecken, utan dessa: | { } [ ] \\ @ % # ? ~ eller "--", och börja inte med "-".',
     badOnOff: 'Använd on eller off.',
     badField:
-      'Använd ett fältnamn, sedan = (är), != (är inte), ~ (innehåller) eller !~ (innehåller inte), sedan värdet, till exempel subcategory=Attack. Inspektera visar ett slags fält.',
+      'Använd ett fältnamn, sedan = (är), != (är inte), ~ (innehåller) eller !~ (innehåller inte), sedan värdet, till exempel subcategory=Attack. Inspektera visar fälten i ett slag.',
     badType: 'Meddelandetyperna är: {types}.',
     badResult: 'Använd crit, fumble, success eller fail.',
     badComparison:
@@ -228,11 +242,13 @@ const TRANSLATION = {
     move: 'Flytta en lyssnare tidigare eller senare i den ordning lyssnarna kontrolleras.',
     test: 'Kör en lyssnares kommandon nu, som om en naturlig 20 hade slagits.',
     delete: 'Ta bort en lyssnare och dess kommandon (frågar först).',
+    allowApi:
+      'Låter varje lyssnare som hoppar över API-kommandon kontrollera dem, som lyssnare i version 1 (frågar först).',
     inspect: 'Viska en genomgång av nästa chattmeddelande och vilka lyssnare det skulle utlösa.',
     inspectOff: 'Sluta vänta på ett meddelande att inspektera.',
     onOff: 'Slå på eller av all lyssning.',
     config: 'Visa eller ändra de globala inställningarna.',
-    journal: 'Bygg om handouterna Help och Command Deck.',
+    journal: 'Bygg om handouterna Hjälp och Kommandopanel.',
     help: 'Visa den här listan.',
     optionsTitle: 'Alternativ',
     options:
@@ -244,7 +260,7 @@ const TRANSLATION = {
   store: {
     bio: 'Den här karaktären tillhör modden Customizable Roll Listener. Varje förmåga är en lyssnare: förmågan innehåller kommandona som ska köras och dess beskrivning innehåller lyssnarens regler.',
     bioHelp:
-      'Du kan redigera kommandona här. Ändra reglerna med !crl eller från handouten Command Deck. Tar du bort en förmåga tas dess lyssnare bort.',
+      'Du kan redigera kommandona här. Ändra reglerna med !crl eller från handouten Kommandopanel. Tar du bort en förmåga tas dess lyssnare bort.',
   },
   deck: {
     subtitle: 'Kommandopanel',
@@ -255,7 +271,7 @@ const TRANSLATION = {
     tools: 'Verktyg',
     toolsDesc:
       'Inspektera ett chattmeddelande, ändra inställningar, bygg om handouterna eller läs hjälpen.',
-    footer: 'Alla kommandon är endast för GM. Se handouten "{help}" för detaljer.',
+    footer: 'Alla kommandon är endast för SL:en. Se handouten "{help}" för detaljer.',
   },
   handout: {
     versionLabel: 'Version',
@@ -268,7 +284,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Snabbstart',
       steps: [
-        'Skriv !crl i chatten (eller klicka på Lyssnare i handouten Command Deck).',
+        'Skriv !crl i chatten (eller klicka på Lyssnare i handouten Kommandopanel).',
         'Klicka på Ny lyssnare och ge den ett namn, till exempel Kritljud.',
         'Klicka på Ändra bredvid Slagresultat och välj Kritiskt.',
         'Klicka på Ange kommandon och skriv vad som ska köras, till exempel !roll20AM --audio,play|Crit.',
@@ -314,6 +330,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Formulär',
       colNames: 'Mallnamn',
+      anyGame: 'Alla spel (inbyggda)',
       links: 'Mer om slagmallar:',
       builtIn: 'Roll20: inbyggda slagmallar',
       dnd5e2014: 'Roll20: slagmallar för D&D 5e (2014)',
@@ -326,23 +343,24 @@ const TRANSLATION = {
         'Lyckat och misslyckat fungerar bara med slag som har ett eget mål. Attacker, räddningsslag och färdighetsslag från D&D-rollformulär är vanliga slag som 1d20+5, eftersom formuläret inte känner till AC eller DC, så de blir aldrig lyckade eller misslyckade. För att reagera när en AC eller DC nås, använd Slagsumma, som >=15.',
         'Slagsumma: ett tal, en jämförelse som >=15, eller ett intervall som 19-20.',
         'Naturlig tärning: sidan en tärning landade på, till exempel 20, eller <=2.',
-        'Kontrollerade tärningar: auto tittar bara på d20 när en sådan slogs, så skadetärningar som visar sin högsta sida räknas inte som kritiska. Välj valfri tärning, eller en storlek som d100, för att ändra det.',
+        'Kontrollerade tärningar: auto tittar bara på d20 när en sådan slogs, så skadetärningar som visar sin högsta sida räknas inte som kritiska. Välj Valfri tärning, eller en storlek som d100, för att ändra det.',
         'Bortvalda tärningar (fördel och nackdel) och omslagna tärningar ignoreras.',
-        'Formuläret D&D 5E by Roll20 (2014) slår fördel och nackdel som två separata d20-slag (r1 och r2), så CRL kontrollerar båda: med fördel räknas en 1:a på den lägre tärningen ändå som fummel, och med nackdel räknas en 20 på den högre tärningen ändå som kritiskt.',
+        'Formuläret D&D 5E by Roll20 (2014) slår alltid två d20 (r1 och r2). CRL kontrollerar den som formuläret behåller: r1 vid ett vanligt slag, den högre med fördel och den lägre med nackdel. När formuläret är inställt på att alltid slå med fördel visar det båda och spelaren väljer, så CRL kontrollerar båda. En lyssnare med r2=## i sin text kontrollerar fortfarande r2.',
         'En lyssnare utlöses när minst ett slag uppfyller alla slagkontroller.',
       ],
     },
     commands: {
       heading: 'Chattkommandon',
-      intro: 'Alla kommandon är endast för GM. En lyssnare kan anges med sitt namn eller sitt ID.',
-      mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till GM.',
+      intro:
+        'Alla kommandon är endast för SL:en. En lyssnare kan anges med sitt namn eller sitt ID.',
+      mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till SL:en.',
       colCommand: 'Kommando',
       colDesc: 'Vad det gör',
     },
     options: {
       heading: 'Lyssnaralternativ',
       intro:
-        'Lägg till dessa efter !crl new eller !crl edit. Lämna ett värde tomt, eller använd -, för att rensa det. --commands måste komma sist.',
+        'Lägg till dessa i !crl new eller !crl edit. Lämna ett värde tomt, eller använd -, för att rensa det. --commands måste komma sist.',
       colOption: 'Alternativ',
       colDesc: 'Betydelse',
       templates:
@@ -393,7 +411,7 @@ const TRANSLATION = {
         'Kommandon kan använda inline-slag, slagmallar, @{Character|attribute} och %{Character|ability}. Referenser till markerad token (@{selected|…}) och frågor (?{…}) fungerar inte, eftersom det inte finns någon att fråga.',
         'Lyssnarna kontrolleras i ordning. En lyssnare med Stoppa efter denna hindrar senare lyssnare från att utlösas av samma meddelande.',
         'En väntetid hindrar en lyssnare från att utlösas igen under så många sekunder.',
-        'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och GM:en meddelas.',
+        'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och SL:en meddelas.',
       ],
     },
     inspector: {
@@ -401,7 +419,7 @@ const TRANSLATION = {
       points: [
         'Klicka på Inspektera nästa meddelande och slå sedan slaget. CRL viskar vad den såg: meddelandetyp, talare, karaktär, mall och dess fält, varje slag med sina tärningar, texten som lyssnarna söker i, råinnehållet (meddelandet som Roll20 skickade det, med inbäddade bilder förkortade, som --text också söker i) och varför varje lyssnare utlöstes eller inte.',
         'Använd den för att hitta ett formulärs mallnamn, eller för att se vad ett Beacon-formulär (som D&D 2024) skickar.',
-        'Beacon-formulär skickar slagkort i stället för slagmallar. CRL läser dem: mallen är kortets första klass (dnd-2024 för D&D 2024), karaktären, titeln (som Dexterity Check) och underkategorin blir fält, och varje slag i uppdelningen är ett slag, så kontroller av kritiskt, fummel, summa och naturlig tärning fungerar.',
+        'Beacon-formulär skickar slagkort i stället för slagmallar. CRL läser dem: mallen är kortets första klass (dnd-2024 för D&D 2024), karaktären, titeln (som Dexterity Check) och subcategory blir fält, och varje slag i uppdelningen är ett slag, så kontroller av kritiskt, fummel, summa och naturlig tärning fungerar.',
       ],
     },
     settings: {
@@ -423,6 +441,8 @@ const TRANSLATION = {
         'Text som bara innehåller vanliga tecken blir vanlig text och skiljer nu inte på stora och små bokstäver. Text med tecken för reguljära uttryck förblir ett reguljärt uttryck.',
         'Lyssnare med ett slagresultat men utan ## misslyckades förut med "not parseable"; nu kontrollerar de alla slag i meddelandet.',
         'Misslyckat betyder nu ett slag mot mål utan lyckade; ett slag exakt på målet är lyckat.',
+        'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till SL:en som rättar det.',
+        'Skriv !crl allowapi för att åtgärda alla uppgraderade lyssnare på en gång. Det visar lyssnarna som hoppar över API-kommandon och frågar innan de ändras.',
         'Kommandona från version 1 fungerar fortfarande:',
       ],
       colV1: 'Version 1',
@@ -445,6 +465,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Språk',
       colNative: 'Eget namn',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Tack till',
@@ -453,6 +474,13 @@ const TRANSLATION = {
       support: 'Rapportera problem på Roll20-forumen eller i GitHub-repot.',
       wiki: 'Wikisida för version 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** är installerat. Det kör chattkommandon när ett matchande slag eller meddelande dyker upp i chatten. Skapa din första lyssnare med {button}, eller öppna Hjälp-handouten.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
   },
 };
 

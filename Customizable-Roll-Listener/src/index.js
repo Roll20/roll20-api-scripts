@@ -1,19 +1,17 @@
 import { analyseMessage } from './analyse.js';
-import { whisper } from './chat.js';
 import { handleCommand, showMainMenu } from './commands.js';
 import { SCRIPT_LAST_UPDATED, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
-import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { addObserver, handleChatMessage } from './listen.js';
 import { matchListener } from './match.js';
-import { applyGlobalConfig, getConfig, getListeners, initialiseState } from './state.js';
+import { sendStartMessage } from './ready.js';
+import { applyGlobalConfig, getListeners, initialiseState } from './state.js';
 import {
   handleAbilityChanged,
   handleAbilityDestroyed,
   prepareStoreCharacter,
   syncListeners,
 } from './store.js';
-import { escapeHtml } from './utils.js';
 
 let ready = false;
 
@@ -95,7 +93,8 @@ function publishApi() {
 
 /**
  * Startup: migrate state, take on the store character, install handouts and
- * greet the GM.
+ * greet the GM (welcome card on first install, ready card when the GM has
+ * turned it on, and any start-up notices).
  *
  * @returns {void}
  */
@@ -110,30 +109,7 @@ function checkInstall() {
 
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-  const config = getConfig();
-  const lang = config.language;
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-  const note = (key, vars) =>
-    lines.push(`<div style="margin-top:3px">${escapeHtml(t(key, lang, vars))}</div>`);
-  if (migratedFrom === 1 || counts.upgraded > 0) {
-    note('messages.upgraded', { count: counts.upgraded });
-  }
-  if (counts.restored > 0) {
-    note('messages.restored', { count: counts.restored });
-  }
-  if (counts.adopted > 0) {
-    note('messages.adopted', { count: counts.adopted });
-  }
-  if (counts.removed > 0) {
-    note('messages.removed', { count: counts.removed });
-  }
-  if (!config.enabled) {
-    note('messages.listeningOff');
-  }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { count: getListeners().length }))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  sendStartMessage(counts, migratedFrom);
   if (migratedFrom === 1 || counts.upgraded > 0) {
     showMainMenu(null);
   }
