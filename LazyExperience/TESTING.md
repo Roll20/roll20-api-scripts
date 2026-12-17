@@ -14,9 +14,18 @@ npm test
 - payout modes, undo and the Roll20 party
 - defeats (bar, linked attribute, marker, TokenMod, DeathTracker, prompt and automatic modes)
 - level-ups
-- the D&D 2024 and 2014 sheets, sandbox 1.0, migration from 0.1.14, settings, One-Click options, escaping and every card
+- the D&D 2024 and 2014 sheets, sandbox 1.0, migration from 0.1.14, settings, One-Click options (including unticked boxes), escaping and every card
+- non-earners, the welcome card and ready message, and the colours of every message and handout in Roll20's light and dark themes
 
 `tests/systems.test.mjs` covers each game-system profile, and `tests/tracks.test.mjs` the Pathfinder 1E track setting (single tracks, tracks by level, `sheet`, the next-level box on both Pathfinder 1E sheets, Starfinder's box, `show` and the settings card).
+
+`tests/units.test.mjs` imports the source modules directly for small helpers, and `tests/commands.test.mjs` covers commands, announcements and the public API.
+
+`tests/locales.test.mjs` checks every translation against English (keys, list lengths, placeholders, options and commands, texts left in English) and the shared glossary's words for token, Command Deck, handout and GM.
+
+`tests/rtl.test.mjs` covers Hebrew cards and handouts, and `tests/edges.test.mjs` damaged saved data, failing events, sheets that are not written and refused settings.
+
+`tests/tools.test.mjs` runs the developer scripts (build, version bump and locale sync) in a temporary folder, with a stand-in for the translator, and `tests/coverage.test.mjs` and `tests/coverage-lib.test.mjs` run the coverage report on a tiny stand-in Mod.
 
 The stub keeps an `attr_<name>_max` sheet field as the max of `<name>`, as Roll20 does.
 
@@ -41,11 +50,11 @@ All 12 passed. The milestone-mode test was removed with the feature, leaving 11:
 1. `!lazyxp` opens the menu, and `!xp` is an alias.
 2. Add XP asks for the XP and a reason and splits it between the party.
 3. A creature typed down to 0 HP prompts the GM, and Add puts its XP in the session.
-4. TokenMod setting HP to 0 is noticed, and Ignore adds nothing.
+4. TokenMod setting HP to 0 is noticed, and Ignore adds nothing and says so.
 5. The dead marker counts as a defeat once only.
 6. Other Amount adds the XP typed in.
 7. An absent character gets no share, and bonus XP goes to one character.
-8. Undo takes back the last award.
+8. Undo takes back the latest award.
 9. End Session writes the 2024 sheets, announces the session and whispers Test Player. The XP is then taken off again with a negative `give`.
 10. A settings button makes defeats add their XP straight away.
 11. The Party card's Share button sets a half share.
@@ -134,9 +143,40 @@ Game "Mod Test Lab - LazyExperience PF1" (22232975, Pathfinder by Roll20 sheet, 
 
 Found while testing: a sheet opened straight after reloading the game showed blank boxes until the character's attributes had loaded. The values were saved; reopening the sheet showed them.
 
+## 1.2.0 checks — 9 December 2026, Jumpgate, sandbox v1.5
+
+Game 22183309 was upgraded from 1.1.0 by saving the 1.2.0 bundle in its Mod script. The Mastiff (an NPC) was given the journal tags `Familiar, pet` and ticked as Party Member through the API. Afterwards it was put back (no tags, not in the party).
+
+| Step                                                     | Result                                                                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Sandbox start after the upgrade                          | The welcome card (Menu, Party, Help, Settings, ready-message hint) was whispered once                                       |
+| `roster` with the tagged Mastiff                         | Mastiff (no XP) with Earns XP and Leave Out; the four PCs have Share, Absent, No XP and Leave Out                           |
+| Main menu                                                | Shares 4, "No XP: Mastiff"                                                                                                  |
+| `bonus 10` for the Mastiff, then `earn`, then `noxp`     | Amber warning "Mastiff gain no XP, so they were left out."; "Earning XP again: Mastiff."; "In the party, but gaining no XP" |
+| Settings card                                            | General group, and the No-XP tags row in the Party group                                                                    |
+| Help, Command Deck and Session Log handouts              | Icon at the top, house header, Languages table Code / Language / Native name, deck No XP and Earns XP buttons               |
+| `de` button in the Help handout's Languages table        | Ran `!lazyxp set language de`; the Party card came back in German (Keine EP, Erhält EP); `lang en-US` switched it back      |
+| Every card, one-liner and handout in light and dark mode | Readable in both (Roll20's `localStorage.colorTheme` switched, game reopened)                                               |
+
+Roll20 keeps a character's journal tags as a JSON list in its `tags` property, such as `'["Familiar","pet"]'`, and the API can write it. A character in the Roll20 party also carries the tag `_roll20_internal_party_tag_`.
+
+The handouts then showed the icon twice: once as the Journal avatar (which Roll20 draws above the notes) and again in the header. The header icon was removed afterwards, so handouts show it only as the avatar. Chat cards keep their small header icon.
+
+Aligned buttons, checked later the same day in light and dark: the main menu, Settings, Party and Language cards, the Command Deck and the Help handout's language codes. Every button in a grid or column has one width and right edge, and buttons share one height. A label that wraps over two lines (Kildrak Battlehammer) does not stretch its buttons. The Command Deck grids have no white frame, and a single leftover button spans its row. The Settings card is checked in German too: "Aus dem Charakterbogen erkennen" wraps to three lines and fits. The No-XP tags value wraps to three lines, so every button on the Settings card is three lines tall, as the one-height-per-card rule asks.
+
 ## Translations
 
-The 23 translations were written by Claude (Google Translate refused the sync with HTTP 429) and checked by script against en-US: same keys and list lengths, every `{placeholder}` and command kept, and no characters that would break a Roll20 query. The few strings still identical to English are words that are the same in that language (Session, Version, Menu, Status) or names kept on purpose (Mod sandbox). They have not been proofread by native speakers.
+The 23 translations were first written by Claude (Google Translate refused the sync with HTTP 429). On 12 December 2026 all of them were read through again and corrected, then changed to the shared glossary's words for token, Command Deck, handout and GM. `tests/locales.test.mjs` checks them against en-US on every test run. The few texts still identical to English are words that are the same in that language (Status, Version, Menu) or names kept on purpose (Mod sandbox, Command Deck in German and Dutch). They have not been proofread by native speakers; open questions for native speakers are kept with the standardisation notes.
+
+## Hebrew and translation checks — 11 to 13 December 2026, Jumpgate, sandbox v1.5
+
+Game 22183309 with the latest 1.2.0 build. Each language was chosen with `!lazyxp lang`, and the game was put back to English afterwards.
+
+| Check                                                                                | Result                                                                                                     |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Hebrew chat cards, warnings and handouts                                             | Read right to left; commands, signed amounts and option words such as `end` stay left to right             |
+| Menu, settings card and Help handout in German, Finnish, French, Japanese and Hebrew | Fit; long Finnish and French values wrap between words in their buttons                                    |
+| Glossary words in German, Hebrew and French (menu, Command Deck)                     | "Command Deck" and "Ausgewählte Token", "לוח פקודות", "Panneau de commandes" and "Jetons sélectionnés" fit |
 
 ## Found live and fixed
 

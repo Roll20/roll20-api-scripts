@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience is ready.',
     help: 'LazyExperience Help',
     settings: 'LazyExperience Settings',
     status: 'LazyExperience Status',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Level {level}',
     shareTag: 'Share {share}',
+    nonEarnerTag: '(no XP)',
+    nonEarners: 'No XP: {names}',
     rosterSource: 'Party from',
     excluded: 'Left out',
     blank: '(blank)',
+    groupGeneral: 'General',
     groupXp: 'Experience',
     groupParty: 'Party',
     groupKills: 'Defeated creatures',
@@ -55,6 +57,8 @@ export default {
     present: 'Present',
     share: 'Share',
     exclude: 'Leave Out',
+    noXp: 'No XP',
+    earnXp: 'Earns XP',
     include: 'Include',
     partyAdd: 'Add Selected to Party',
     partyRemove: 'Remove Selected',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Other Amount',
     ignore: 'Ignore',
     trackPlan: 'Mixed',
+    hideReady: 'Hide at load',
   },
   prompts: {
     xp: 'XP',
@@ -89,6 +94,16 @@ export default {
     },
     system: { auto: 'Detect from the sheet' },
     pf1Track: { fast: 'Fast', medium: 'Medium', slow: 'Slow', sheet: 'Sheet box as typed' },
+  },
+  // Names of the game system profiles that are not just a sheet's name.
+  systemNames: {
+    swade: 'Savage Worlds (advances)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere and other level-only sheets',
+    cthulhu: 'Call of Cthulhu 7E (no XP)',
+    generic: 'Other sheet (common names)',
+    custom: 'Custom fields',
   },
   settings: {
     language: { label: 'Language', desc: 'Language for chat cards and handouts.' },
@@ -119,6 +134,10 @@ export default {
     extraShares: {
       label: 'Extra shares',
       desc: 'Shares for companions or hirelings who are not on a sheet. Their XP is not paid to anyone.',
+    },
+    nonEarnerTags: {
+      label: 'No-XP tags',
+      desc: 'Characters with one of these journal tags, separated by commas, gain no XP, like those marked No XP. Earns XP overrides a tag for one character. Blank turns tags off.',
     },
     killMode: {
       label: 'Defeated creatures',
@@ -166,6 +185,17 @@ export default {
       label: 'Custom level table',
       desc: 'XP needed for each level, from level 1, such as 0,300,900,2700. Blank turns level-up notices off for custom sheets.',
     },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a card with Menu, Help and Settings buttons each time the Mod starts. Off by default.',
+    },
+  },
+  welcome: {
+    body: 'Thanks for installing {name}. Open the Party card to check who shares the XP, then use the menu during play.',
+  },
+  ready: {
+    body: '{name} is ready.',
+    hint: 'Turn on “{setting}” in the settings to see a ready card each time the Mod starts.',
   },
   roster: {
     explain: {
@@ -213,7 +243,6 @@ export default {
   awardKinds: { pool: 'Session XP', bonus: 'Bonus XP', give: 'XP given' },
   messages: {
     saved: 'Saved.',
-    commands: 'Commands: {commands}',
     aliasTaken: '{alias} is left to {mods}. Use !lazyxp.',
     migrated: 'Your LazyExperience 0.1 settings, session XP and extra XP have been brought across.',
     handouts: 'The Help, Command Deck and Session Log handouts have been rebuilt.',
@@ -221,11 +250,13 @@ export default {
     poolAdded: '{xp} XP added to the session.',
     bonusAdded: '{xp} bonus XP for {names}.',
     killAdded: '{xp} XP for {name} added to the session.',
-    killGone: 'That defeat has already been added or is no longer pending.',
+    killIgnored:
+      'Ignored: {name}. No XP was added. Add and Other Amount still work until the session ends.',
+    killGone: 'That defeat’s XP has already been added, or its session has ended.',
     undone: 'Took back {xp} XP ({reason}).',
     nothingToUndo: 'There is nothing to undo this session.',
     nothingToUndoInstant:
-      'XP has already been paid. Use give with a negative amount to correct it.',
+      'The latest XP has already been paid. Use give with a negative amount to correct it.',
     sessionReset: 'The session XP and bonuses were cleared. Nothing was paid.',
     absent: 'Marked absent this session: {names}.',
     present: 'Marked present: {names}.',
@@ -233,6 +264,11 @@ export default {
       add: 'Added to the party: {names}.',
       remove: 'Removed from the party: {names}.',
     },
+    nonEarner: {
+      noxp: 'In the party, but gaining no XP: {names}.',
+      earn: 'Earning XP again: {names}.',
+    },
+    nonEarnersSkipped: '{names} gain no XP, so they were left out.',
   },
   warnings: {
     sandbox:
@@ -240,6 +276,8 @@ export default {
     partyLegacy:
       'The Roll20 party is a Jumpgate feature; in this game the mod keeps its own party list.',
     nobodyToPay: 'Nobody is in the party, so {xp} XP is kept for later.',
+    negativeInstant:
+      'XP is paid straight away, so there is no session XP to take it from. Use give with a negative amount to correct a character.',
     write: {
       zero: '{name}: the sheet cannot be set to 0 XP from a Mod. Change it on the sheet.',
       sandbox: '{name}: this sheet needs Mod sandbox v1.5 to update XP.',
@@ -258,6 +296,7 @@ export default {
     settingsHint: 'Open the settings card to see the settings.',
     badValue: '"{value}" is not a valid value for {name}.',
     badXp: 'Give the XP as a whole number, such as 250.',
+    xpTooHigh: 'That is too much XP. The most you can give at once is {max}.',
     badShare: 'Give the share as a number from 0 to 10, such as 0.5 or 50%.',
     noCharacters: 'Select tokens that stand for characters, or use --ids.',
     noTokens: 'Select the defeated tokens first, or use --ids.',
@@ -290,9 +329,10 @@ export default {
       'Add a defeated creature’s XP (the prompt’s button), optionally with another amount.',
     absent: 'Mark the selected characters absent for this session.',
     present: 'Mark the selected characters present again.',
+    noxp: 'Mark the selected characters as gaining no XP, such as familiars, pets, steeds and followers; earn makes them earn XP again.',
     share: 'Set the selected characters’ share (1 = full).',
     exclude: 'Leave characters out of the party, or include them again.',
-    undo: 'Take back the last award that has not been paid.',
+    undo: 'Take back the latest award, if it has not been paid.',
     end: 'End the session: pay the XP, announce it and log it.',
     resetSession: 'Clear the session XP without paying it.',
     show: 'Show each party member’s XP and level from the sheet.',
@@ -308,6 +348,7 @@ export default {
     handouts: 'More in the {help} and {deck} handouts.',
   },
   deck: {
+    title: 'Command Deck',
     session: 'Session',
     sessionDesc: 'Add XP to the session, check the party and end the session.',
     selected: 'Selected tokens',
@@ -353,6 +394,7 @@ export default {
         'Characters controlled by "All players" only, such as helper tokens, are not counted.',
         'Party add and Party remove tick or untick Party Member for the selected characters.',
         'Leave Out takes a character out of the party for good; Include puts it back.',
+        'No XP keeps a familiar, pet, steed or follower in the party but gives it no XP: it takes no share, gets no bonus, and its defeat is never counted as a creature’s. Earns XP undoes it.',
         'A character controlled by several players counts once.',
       ],
     },
@@ -375,6 +417,7 @@ export default {
         'Only tokens for characters outside the party that no player controls are counted, and each token only once per session.',
         'The XP comes from the sheet: the creature’s XP value, or its challenge rating.',
         'Ask the GM (the default) whispers a prompt with Add, Other Amount and Ignore. Add automatically skips the prompt.',
+        'Ignore adds no XP. If you change your mind, Add and Other Amount still work until the session ends.',
       ],
     },
     levels: {
@@ -437,9 +480,10 @@ export default {
     languages: {
       heading: 'Languages',
       body: 'Choose a language with !lazyxp lang. Chat cards and handouts change at once.',
-      colLanguage: 'Language',
-      colNative: 'Name',
+      switch: 'Click a code to switch to that language.',
       colCode: 'Code',
+      colName: 'Language',
+      colNative: 'Native name',
     },
     credits: {
       heading: 'Credits',

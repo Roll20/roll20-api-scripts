@@ -1,9 +1,8 @@
 export default {
   titles: {
-    ready: 'LazyExperience är redo.',
-    help: 'LazyExperience Hjälp',
-    settings: 'LazyExperience Inställningar',
-    status: 'LazyExperience Status',
+    help: 'Hjälp för LazyExperience',
+    settings: 'Inställningar för LazyExperience',
+    status: 'Status för LazyExperience',
     roster: 'Gruppen',
     language: 'Språk',
     levelUp: 'Nivåhöjning!',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Nivå {level}',
     shareTag: 'Andel {share}',
+    nonEarnerTag: '(ingen XP)',
+    nonEarners: 'Ingen XP: {names}',
     rosterSource: 'Grupp från',
     excluded: 'Utelämnade',
     blank: '(tomt)',
+    groupGeneral: 'Allmänt',
     groupXp: 'Erfarenhet',
     groupParty: 'Grupp',
     groupKills: 'Besegrade varelser',
@@ -55,6 +57,8 @@ export default {
     present: 'Närvarande',
     share: 'Andel',
     exclude: 'Utelämna',
+    noXp: 'Ingen XP',
+    earnXp: 'Får XP',
     include: 'Ta med',
     partyAdd: 'Lägg valda i gruppen',
     partyRemove: 'Ta bort valda',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Annat belopp',
     ignore: 'Ignorera',
     trackPlan: 'Blandad',
+    hideReady: 'Dölj vid start',
   },
   prompts: {
     xp: 'XP',
@@ -77,14 +82,14 @@ export default {
       auto: 'Automatiskt',
       party: 'Roll20-grupp',
       players: 'Spelarnas karaktärer',
-      manual: 'Valda av spelledaren',
+      manual: 'Valda av SL',
     },
-    killMode: { prompt: 'Fråga spelledaren', auto: 'Lägg till automatiskt', off: 'Av' },
-    announce: { public: 'Alla', whisper: 'Berörda spelare', gm: 'Endast spelledaren', off: 'Av' },
+    killMode: { prompt: 'Fråga SL', auto: 'Lägg till automatiskt', off: 'Av' },
+    announce: { public: 'Alla', whisper: 'Berörda spelare', gm: 'Endast SL', off: 'Av' },
     levelNotice: {
       public: 'Alla',
-      whisper: 'Spelaren och spelledaren',
-      gm: 'Endast spelledaren',
+      whisper: 'Spelaren och SL',
+      gm: 'Endast SL',
       off: 'Av',
     },
     system: { auto: 'Identifiera från bladet' },
@@ -94,6 +99,15 @@ export default {
       slow: 'Långsam',
       sheet: 'Bladets ruta som den skrivits',
     },
+  },
+  systemNames: {
+    swade: 'Savage Worlds (avancemang)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere och andra blad med bara nivå',
+    cthulhu: 'Call of Cthulhu 7E (ingen XP)',
+    generic: 'Annat blad (vanliga namn)',
+    custom: 'Egna fält',
   },
   settings: {
     language: { label: 'Språk', desc: 'Språk för chattkort och handouts.' },
@@ -111,7 +125,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E-bana',
-      desc: 'XP-banan för nivåer i Pathfinder 1E: fast, medium eller slow, eller banor som byts efter nivå, som fast 1-3, medium 4-13, slow 14+. XP till nästa nivå skrivs i bladets ruta. sheet: använd rutan som spelledaren skriver den.',
+      desc: 'XP-banan för nivåer i Pathfinder 1E: fast, medium eller slow, eller banor som byts efter nivå, som fast 1-3, medium 4-13, slow 14+. XP till nästa nivå skrivs i bladets ruta. sheet: använd rutan som SL skriver den.',
     },
     roster: {
       label: 'Grupp från',
@@ -125,18 +139,22 @@ export default {
       label: 'Extra andelar',
       desc: 'Andelar för följeslagare eller legohjon som inte finns på något blad. Deras XP betalas inte ut till någon.',
     },
+    nonEarnerTags: {
+      label: 'Taggar utan XP',
+      desc: 'Karaktärer med någon av dessa journaltaggar, åtskilda med kommatecken, får ingen XP, precis som de som är markerade ”Ingen XP”. ”Får XP” går före en tagg för en enskild karaktär. Tomt stänger av taggar.',
+    },
     killMode: {
       label: 'Besegrade varelser',
-      desc: 'prompt: fråga spelledaren innan en varelses XP läggs till. auto: lägg till direkt. off: bevaka inte pjäser.',
+      desc: 'prompt: fråga SL innan en varelses XP läggs till. auto: lägg till direkt. off: bevaka inte tokens.',
     },
     killBar: {
       label: 'Bevaka HP-fältet',
       desc: 'Räkna en varelse som besegrad när dess HP-fält sjunker till 0 eller lägre.',
     },
-    hpBar: { label: 'HP-fält', desc: 'Vilket pjäsfält (1, 2 eller 3) som innehåller träffpoäng.' },
+    hpBar: { label: 'HP-fält', desc: 'Vilket tokenfält (1, 2 eller 3) som innehåller träffpoäng.' },
     killMarker: {
       label: 'Bevaka markör',
-      desc: 'Räkna en varelse som besegrad när markören för besegrad sätts på dess pjäs.',
+      desc: 'Räkna en varelse som besegrad när markören för besegrad sätts på dess token.',
     },
     marker: {
       label: 'Markör för besegrad',
@@ -148,11 +166,11 @@ export default {
     },
     announce: {
       label: 'XP-meddelanden',
-      desc: 'Vem som ser XP-tilldelningar och sammanfattningen vid spelmötets slut: public, whisper (berörda spelare och spelledaren), gm eller off.',
+      desc: 'Vem som ser XP-tilldelningar och sammanfattningen vid spelmötets slut: public, whisper (berörda spelare och SL), gm eller off.',
     },
     levelNotice: {
       label: 'Nivåmeddelanden',
-      desc: 'Vem som ser nivåmeddelanden: public, whisper (spelaren och spelledaren), gm eller off.',
+      desc: 'Vem som ser nivåmeddelanden: public, whisper (spelaren och SL), gm eller off.',
     },
     customXp: {
       label: 'Eget XP-fält',
@@ -171,6 +189,17 @@ export default {
       label: 'Egen nivåtabell',
       desc: 'XP som krävs för varje nivå, från nivå 1, till exempel 0,300,900,2700. Tomt stänger av nivåmeddelanden för egna blad.',
     },
+    showReadyMessage: {
+      label: 'Visa redo-meddelandet vid start',
+      desc: 'Viska ett kort med knapparna Meny, Hjälp och Inställningar till SL varje gång modden startar. Av som standard.',
+    },
+  },
+  welcome: {
+    body: 'Tack för att du installerade {name}. Öppna gruppkortet för att se vilka som delar på XP, och använd sedan menyn under spelet.',
+  },
+  ready: {
+    body: '{name} är redo.',
+    hint: 'Slå på ”{setting}” i inställningarna för att se ett redo-kort varje gång modden startar.',
   },
   roster: {
     explain: {
@@ -179,14 +208,14 @@ export default {
         'Karaktärer som styrs av en spelare delar på XP. Markera Party Member på karaktärer för att använda Roll20-gruppen i stället.',
       manual: 'Bara karaktärer som du tar med delar på XP.',
     },
-    selectHint: 'Markera pjäser först för att lägga till dem i gruppen eller ta bort dem.',
+    selectHint: 'Markera tokens först för att lägga till dem i gruppen eller ta bort dem.',
   },
   kills: {
     prompt: '{name} besegrades. Lägga till {xp} XP i spelmötet?',
     noXp: '{name} besegrades, men dess blad har inget XP-värde.',
     reason: 'Besegrade {name}',
     result: {
-      prompted: 'tillfrågad',
+      prompted: 'SL tillfrågad',
       added: 'tillagd',
       counted: 'redan räknad i detta spelmöte',
       noXp: 'ingen XP på bladet: använd --xp',
@@ -218,20 +247,21 @@ export default {
   awardKinds: { pool: 'Spelmötets XP', bonus: 'Bonus-XP', give: 'Given XP' },
   messages: {
     saved: 'Sparat.',
-    commands: 'Kommandon: {commands}',
     aliasTaken: '{alias} är upptaget av {mods}. Använd !lazyxp.',
     migrated:
       'Dina inställningar, spelmötes-XP och extra XP från LazyExperience 0.1 har förts över.',
-    handouts: 'Handouts för Hjälp, Command Deck och Spelmötslogg har byggts om.',
+    handouts: 'Handouterna Help, Command Deck och Session Log har byggts om.',
     noLog: 'Inget spelmöte har avslutats ännu, så det finns ingen spelmötslogg.',
     poolAdded: '{xp} XP lades till i spelmötet.',
     bonusAdded: '{xp} bonus-XP till {names}.',
     killAdded: '{xp} XP för {name} lades till i spelmötet.',
-    killGone: 'Den segern har redan lagts till eller väntar inte längre.',
+    killIgnored:
+      'Ignorerad: {name}. Ingen XP lades till. Lägg till och Annat belopp fungerar fortfarande tills spelmötet är slut.',
+    killGone: 'XP för den besegrade varelsen har redan lagts till, eller så är spelmötet slut.',
     undone: 'Tog tillbaka {xp} XP ({reason}).',
     nothingToUndo: 'Det finns inget att ångra i detta spelmöte.',
     nothingToUndoInstant:
-      'XP har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
+      'Den senaste XP:n har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
     sessionReset: 'Spelmötets XP och bonusar rensades. Inget betalades ut.',
     absent: 'Markerade som frånvarande i detta spelmöte: {names}.',
     present: 'Markerade som närvarande: {names}.',
@@ -239,6 +269,11 @@ export default {
       add: 'Lades till i gruppen: {names}.',
       remove: 'Togs bort från gruppen: {names}.',
     },
+    nonEarner: {
+      noxp: 'Med i gruppen men får ingen XP: {names}.',
+      earn: 'Får XP igen: {names}.',
+    },
+    nonEarnersSkipped: '{names} får ingen XP och lämnades därför utanför.',
   },
   warnings: {
     sandbox:
@@ -246,6 +281,8 @@ export default {
     partyLegacy:
       'Roll20-gruppen är en Jumpgate-funktion; i det här spelet för modden sin egen grupplista.',
     nobodyToPay: 'Ingen är med i gruppen, så {xp} XP sparas till senare.',
+    negativeInstant:
+      'XP betalas ut direkt, så det finns ingen spelmötes-XP att ta den från. Använd give med ett negativt belopp för att rätta en karaktär.',
     write: {
       zero: '{name}: bladet kan inte sättas till 0 XP från en Mod. Ändra det på bladet.',
       sandbox: '{name}: det här bladet kräver Mod sandbox v1.5 för att uppdatera XP.',
@@ -257,7 +294,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Bara spelledaren kan använda LazyExperience-kommandon.',
+    gmOnly: 'Bara SL kan använda LazyExperience-kommandon.',
     failed: 'Något gick fel: {message}',
     unknownCommand: 'Okänt kommando "{name}".',
     helpHint: 'Skriv {command} help för kommandona.',
@@ -265,9 +302,10 @@ export default {
     settingsHint: 'Öppna inställningskortet för att se inställningarna.',
     badValue: '"{value}" är inte ett giltigt värde för {name}.',
     badXp: 'Ange XP som ett heltal, till exempel 250.',
+    xpTooHigh: 'Det är för mycket XP. Du kan ge högst {max} åt gången.',
     badShare: 'Ange andelen som ett tal från 0 till 10, till exempel 0,5 eller 50 %.',
-    noCharacters: 'Markera pjäser som representerar karaktärer, eller använd --ids.',
-    noTokens: 'Markera de besegrade pjäserna först, eller använd --ids.',
+    noCharacters: 'Markera tokens som representerar karaktärer, eller använd --ids.',
+    noTokens: 'Markera de besegrade tokens först, eller använd --ids.',
   },
   status: {
     version: 'Version',
@@ -292,14 +330,15 @@ export default {
     add: 'Lägg till XP i spelmötets pott, med en valfri orsak.',
     bonus: 'Ge de valda karaktärerna bonus-XP utöver deras andel.',
     give: 'Betala ut XP till de valda karaktärerna direkt.',
-    kill: 'Räkna de valda pjäserna som besegrade och lägg till deras XP.',
+    kill: 'Räkna de valda tokens som besegrade och lägg till deras XP.',
     killConfirm:
       'Lägg till en besegrad varelses XP (knappen i frågan), eventuellt med ett annat belopp.',
     absent: 'Markera de valda karaktärerna som frånvarande i detta spelmöte.',
     present: 'Markera de valda karaktärerna som närvarande igen.',
+    noxp: 'Markera att de valda karaktärerna inte får XP, till exempel familjärer, husdjur, riddjur och följeslagare; earn gör att de får XP igen.',
     share: 'Ange de valda karaktärernas andel (1 = hel).',
     exclude: 'Utelämna karaktärer från gruppen, eller ta med dem igen.',
-    undo: 'Ta tillbaka den senaste tilldelningen som inte har betalats ut.',
+    undo: 'Ta tillbaka den senaste tilldelningen, om den inte har betalats ut.',
     end: 'Avsluta spelmötet: betala ut XP, tillkännage det och logga det.',
     resetSession: 'Rensa spelmötets XP utan att betala ut den.',
     show: 'Visa varje gruppmedlems XP och nivå från bladet.',
@@ -315,10 +354,11 @@ export default {
     handouts: 'Mer i handouts {help} och {deck}.',
   },
   deck: {
+    title: 'Kommandopanel',
     session: 'Spelmöte',
     sessionDesc: 'Lägg till XP i spelmötet, kontrollera gruppen och avsluta spelmötet.',
-    selected: 'Valda pjäser',
-    selectedDesc: 'Markera pjäser på kartan först.',
+    selected: 'Valda tokens',
+    selectedDesc: 'Markera tokens på kartan först.',
     party: 'Grupp',
     partyDesc: 'Vem som delar på XP.',
     tools: 'Verktyg',
@@ -338,7 +378,7 @@ export default {
       steps: [
         'Markera Party Member på varje spelarkaraktär (i karaktärsfönstrets inställningar), eller låt bli: karaktärer som styrs av spelare används.',
         'Skriv !lazyxp för att öppna menyn.',
-        'När gruppen besegrar en varelse frågar systemet om du vill lägga till dess XP när dess HP-fält når 0. Du kan också markera pjäser och trycka på Besegrad: Valda.',
+        'När gruppen besegrar en varelse och dess HP-fält når 0 får du frågan om dess XP ska läggas till. Du kan också markera tokens och trycka på Besegrad: Valda.',
         'Lägg till XP för allt annat med Lägg till XP, och bonus-XP för en karaktär med Bonus: Valda.',
         'Markera spelare som missade spelmötet som Frånvarande.',
         'Tryck på Avsluta spelmöte. Allas andel skrivs till deras blad, tillkännages och läggs till i handouten Spelmötslogg.',
@@ -347,9 +387,9 @@ export default {
     commands: {
       heading: 'Kommandon',
       intro:
-        'Varje kommando börjar med !lazyxp; {long} fungerar också, och det gör {short} så länge ingen annan XP-Mod använder det. Bara spelledaren kan använda dem.',
+        'Varje kommando börjar med !lazyxp; {long} fungerar också, och det gör {short} så länge ingen annan XP-Mod använder det. Bara SL kan använda dem.',
       targets:
-        'Kommandon för karaktärer använder de valda pjäserna, eller --ids följt av karaktärs- eller pjäs-ID:n åtskilda med kommatecken.',
+        'Kommandon för karaktärer använder de valda tokens, eller --ids följt av karaktärs- eller token-ID:n åtskilda med kommatecken.',
       colCommand: 'Kommando',
       colDesc: 'Vad det gör',
     },
@@ -357,9 +397,10 @@ export default {
       heading: 'Gruppen',
       points: [
         'Automatiskt: när någon karaktär är markerad som Party Member i Roll20 (Jumpgate) delar Roll20-gruppen på XP; annars gör varje karaktär som styrs av en spelare det.',
-        'Karaktärer som bara styrs av "All players", till exempel hjälppjäser, räknas inte.',
-        'Grupp lägg till och Grupp ta bort kryssar i eller ur Party Member för de valda karaktärerna.',
+        'Karaktärer som bara styrs av "All players", till exempel hjälptokens, räknas inte.',
+        'Kommandona party add och party remove kryssar i eller ur Party Member för de valda karaktärerna.',
         'Utelämna tar bort en karaktär från gruppen för gott; Ta med sätter tillbaka den.',
+        'Ingen XP behåller en familjär, ett husdjur, ett riddjur eller en följeslagare i gruppen men ger den ingen XP: den får ingen andel och ingen bonus, och när den besegras räknas den aldrig som en varelse. Får XP ångrar det.',
         'En karaktär som styrs av flera spelare räknas en gång.',
       ],
     },
@@ -368,7 +409,7 @@ export default {
       points: [
         'Spelmötets XP delas med antalet andelar: en per gruppmedlem, plus eventuella extra andelar.',
         'Frånvarande karaktärer får inställningen Frånvaroandel (0 % som standard). Frånvaron gäller ett spelmöte.',
-        'En karaktär kan ha en annan andel, till exempel 0,5 för en hjälte-assistent.',
+        'En karaktär kan ha en annan andel, till exempel 0,5 för en medhjälpare (sidekick).',
         'Bonus-XP går till de valda karaktärerna utöver deras andel.',
         'XP som inte går att dela jämnt förs över till nästa spelmöte.',
         'Med Utbetala XP satt till instant delas och betalas varje tilldelning ut direkt.',
@@ -379,9 +420,10 @@ export default {
       points: [
         'En varelse räknas som besegrad när dess HP-fält sjunker till 0, när markören för besegrad sätts på, eller när DeathTracker markerar den som död.',
         'Ändringar som görs av TokenMod, av bladet eller av andra Mods via det länkade attributet märks också.',
-        'Bara pjäser för karaktärer utanför gruppen som ingen spelare styr räknas, och varje pjäs bara en gång per spelmöte.',
+        'Bara tokens för karaktärer utanför gruppen som ingen spelare styr räknas, och varje token bara en gång per spelmöte.',
         'XP kommer från bladet: varelsens XP-värde, eller dess utmaningsgrad.',
-        'Fråga spelledaren (standard) viskar en fråga med Lägg till, Annat belopp och Ignorera. Lägg till automatiskt hoppar över frågan.',
+        'Fråga SL (standard) viskar en fråga med Lägg till, Annat belopp och Ignorera. Lägg till automatiskt hoppar över frågan.',
+        'Ignorera lägger inte till någon XP. Om du ändrar dig fungerar Lägg till och Annat belopp tills spelmötet är slut.',
       ],
     },
     levels: {
@@ -437,16 +479,17 @@ export default {
       points: [
         'Inget skrivs till D&D 2024-blad: kontrollera att spelet använder Mod sandbox v1.5 (!lazyxp status).',
         'En varelse ger 0 XP: dess blad har varken XP eller utmaningsgrad. Använd Annat belopp, eller !lazyxp kill --xp 100.',
-        'Segrar märks inte: kontrollera att HP-fält är det fält som innehåller träffpoäng.',
+        'Besegrade varelser märks inte: kontrollera att HP-fält är det fält som innehåller träffpoäng.',
         '!xp gör ingenting: en annan XP-Mod använder det. Använd !lazyxp.',
       ],
     },
     languages: {
       heading: 'Språk',
       body: 'Välj språk med !lazyxp lang. Chattkort och handouts ändras direkt.',
-      colLanguage: 'Språk',
-      colNative: 'Namn',
+      switch: 'Klicka på en kod för att byta till det språket.',
       colCode: 'Kod',
+      colName: 'Språk',
+      colNative: 'Namn på språket',
     },
     credits: {
       heading: 'Tack till',

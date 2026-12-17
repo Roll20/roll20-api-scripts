@@ -1,7 +1,7 @@
 // Who shares the XP: Roll20's own party, the players' characters, or a hand-picked list.
 
 import { getCharacterRecord, getConfig } from './state.js';
-import { splitList, toText } from './utils.js';
+import { splitList, splitTags, toText } from './utils.js';
 
 /**
  * Returns the non-GM player IDs that control a character. "all" is not a player.
@@ -70,6 +70,58 @@ export function getRoster() {
 }
 
 /**
+ * Returns true when a character is in the party but gains no XP (a familiar, pet,
+ * steed or follower): set with noxp or earn, or else from its journal tags.
+ *
+ * @param {string} characterId Character ID.
+ * @returns {boolean} True for a non-earner.
+ */
+export function isNonEarner(characterId) {
+  const flag = getCharacterRecord(characterId).nonEarner;
+  if (typeof flag === 'boolean') {
+    return flag;
+  }
+  return hasNonEarnerTag(getObj('character', characterId));
+}
+
+/**
+ * Reads a character's tags from the journal. Roll20 keeps them as a JSON list in
+ * the character's tags property.
+ *
+ * @param {object} character Roll20 character.
+ * @returns {string[]} Tags in lower case.
+ */
+export function characterTags(character) {
+  try {
+    const list = JSON.parse(toText(character?.get('tags')) || '[]');
+    return Array.isArray(list) ? list.map((tag) => toText(tag).trim().toLowerCase()) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Returns true when a character has one of the tags in the nonEarnerTags setting.
+ *
+ * @param {object} character Roll20 character.
+ * @returns {boolean} True for a tagged non-earner.
+ */
+export function hasNonEarnerTag(character) {
+  const wanted = splitTags(getConfig().nonEarnerTags);
+  return wanted.length > 0 && characterTags(character).some((tag) => wanted.includes(tag));
+}
+
+/**
+ * Returns the party members who earn XP: the roster without its non-earners.
+ *
+ * @param {object[]} [roster] Characters (defaults to the roster).
+ * @returns {object[]} Roll20 characters.
+ */
+export function getEarners(roster = getRoster()) {
+  return roster.filter((c) => !isNonEarner(c.id));
+}
+
+/**
  * Returns true when a character is on the roster.
  *
  * @param {string} characterId Character ID.
@@ -96,13 +148,13 @@ export function shareOf(characterId) {
 }
 
 /**
- * Splits an amount of XP between the roster.
+ * Splits an amount of XP between the party members who earn XP.
  *
  * @param {number} amount XP to split.
- * @param {object[]} [roster] Characters (defaults to the roster).
+ * @param {object[]} [roster] Characters (defaults to the earners).
  * @returns {{perShare: number, shares: number, remainder: number, rows: {id: string, name: string, share: number, xp: number}[]}} Split.
  */
-export function splitXp(amount, roster = getRoster()) {
+export function splitXp(amount, roster = getEarners()) {
   const extra = Math.max(0, Number(getConfig().extraShares) || 0);
   const rows = roster.map((c) => ({ id: c.id, name: c.get('name'), share: shareOf(c.id), xp: 0 }));
   const shares = rows.reduce((sum, r) => sum + r.share, 0) + extra;
@@ -132,7 +184,7 @@ export function splitXp(amount, roster = getRoster()) {
  * @returns {number|null} Average level, or null when none is known.
  */
 export function averagePartyLevel() {
-  const levels = getRoster()
+  const levels = getEarners()
     .map((c) => getCharacterRecord(c.id).level)
     .filter((n) => Number.isFinite(n) && n > 0);
   if (levels.length === 0) {

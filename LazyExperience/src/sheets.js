@@ -61,33 +61,53 @@ function findAttribute(characterId, name) {
  * @returns {Promise<{name: string, value: *}|null>} Field and value, or null.
  */
 export async function readField(character, names, access) {
-  const id = character.id;
+  if (access === 'beacon' && !canUseBeacon()) {
+    return null;
+  }
   for (const name of names || []) {
-    if (access === 'beacon') {
-      if (!canUseBeacon()) {
-        return null;
-      }
-      try {
-        const value = await getSheetItem(id, name);
-        if (value !== undefined && value !== null && toText(value) !== '') {
-          return { name, value };
-        }
-      } catch {
-        // Unknown field: try the next name.
-      }
-    } else {
-      const attr = findAttribute(id, name);
-      if (attr && toText(attr.get('current')) !== '') {
-        return { name, value: attr.get('current') };
-      }
-      // Roll20 keeps a sheet input named attr_<name>_max as the max of <name>.
-      const base = !attr && /_max$/i.test(name) ? findAttribute(id, name.slice(0, -4)) : null;
-      if (base && toText(base.get('max')) !== '') {
-        return { name, value: base.get('max') };
-      }
+    const value =
+      access === 'beacon'
+        ? await readBeaconField(character.id, name)
+        : readLegacyField(character.id, name);
+    if (value !== null) {
+      return { name, value };
     }
   }
   return null;
+}
+
+/**
+ * Reads one field of a Beacon sheet.
+ *
+ * @param {string} characterId Character ID.
+ * @param {string} name Field name.
+ * @returns {Promise<*>} Value, or null when blank or unknown.
+ */
+async function readBeaconField(characterId, name) {
+  try {
+    const value = await getSheetItem(characterId, name);
+    return toText(value) === '' ? null : value;
+  } catch {
+    // Unknown field: the caller tries the next name.
+    return null;
+  }
+}
+
+/**
+ * Reads one attribute of a legacy sheet.
+ *
+ * @param {string} characterId Character ID.
+ * @param {string} name Attribute name.
+ * @returns {*} Value, or null when blank or missing.
+ */
+function readLegacyField(characterId, name) {
+  const attr = findAttribute(characterId, name);
+  if (attr) {
+    return toText(attr.get('current')) === '' ? null : attr.get('current');
+  }
+  // Roll20 keeps a sheet input named attr_<name>_max as the max of <name>.
+  const base = /_max$/i.test(name) ? findAttribute(characterId, name.slice(0, -4)) : null;
+  return base && toText(base.get('max')) !== '' ? base.get('max') : null;
 }
 
 /**
@@ -101,7 +121,7 @@ export async function readProgress(character) {
   const xpField = await readField(character, profile.pc?.xp, profile.access);
   const levelField = await readField(character, profile.pc?.level, profile.access);
   const nextField = await readField(character, profile.pc?.next, profile.access);
-  const level = levelField ? parseStrictInt(String(levelField.value).replace(/\D.*$/, '')) : null;
+  const level = levelField ? parseStrictInt(/^\d*/.exec(String(levelField.value))[0]) : null;
   let next = nextField ? parseXpText(nextField.value) : null;
   if (next === null && typeof profile.nextXp === 'function' && Number.isFinite(level)) {
     next = profile.nextXp(level);

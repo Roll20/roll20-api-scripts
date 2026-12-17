@@ -18,7 +18,7 @@ async function game(options) {
 
 test('starts, installs handouts and answers !lazyxp', async () => {
   const g = await game();
-  assert.match(g.logs.join('\n'), /LazyExperience v1\.1\.0/);
+  assert.match(g.logs.join('\n'), /LazyExperience v\d+\.\d+\.\d+/);
   const names = g.sandbox.findObjs({ _type: 'handout' }).map((h) => h.get('name'));
   assert.deepEqual(names.sort(), ['LazyExperience - Command Deck', 'LazyExperience - Help']);
   await g.command('!lazyxp');
@@ -34,6 +34,21 @@ test('the menu shows a half share as 0.5 of a share, not rounded', async () => {
   const text = g.lastChat().replace(/<[^>]+>/g, ' ');
   assert.match(text, /Shares\s+1\.5\s/);
   assert.match(text, /XP per share\s+20\s/);
+});
+
+test('a share with a decimal comma, as many languages write it, is taken too', async () => {
+  const g = await game();
+  await g.command(`!lazyxp share 0,5 --ids ${g.atala.id}`);
+  await g.command('!lazyxp');
+  assert.match(g.lastChat().replace(/<[^>]+>/g, ' '), /Shares\s+1\.5\s/);
+});
+
+test('the Party card rounds a share to two decimals', async () => {
+  const g = await game();
+  await g.command(`!lazyxp share 0.33333 --ids ${g.atala.id}`);
+  const text = g.lastChat().replace(/<[^>]+>/g, ' ');
+  assert.match(text, /Share 0\.33\s/);
+  assert.doesNotMatch(text, /0\.333/);
 });
 
 test('!xp is an alias only when no other XP Mod uses it', async () => {
@@ -133,6 +148,18 @@ test('instant payout writes straight away', async () => {
   assert.equal(g.lx().session.pool, 0);
   await g.command('!lazyxp undo');
   assert.match(g.lastChat(), /already been paid/);
+});
+
+test('instant payout refuses a negative session amount and keeps the carried XP', async () => {
+  const g = await game();
+  await g.command('!lazyxp set payout instant');
+  await g.command('!lazyxp add 101');
+  assert.equal(g.lx().session.carried, 1);
+  await g.command('!lazyxp add -40');
+  assert.equal(g.lx().session.carried, 1);
+  assert.equal(g.beacon.get(g.kildrak.id).experience, 50);
+  assert.match(g.lastChat(), /give with a negative amount/);
+  assert.doesNotMatch(g.chatText(), /Nobody is in the party/);
 });
 
 test('undo takes back the last unpaid award', async () => {
@@ -418,6 +445,24 @@ test('One-Click options apply when newer than the last ones applied', async () =
   assert.equal(g.lx().config.hpBar, 3);
 });
 
+test('an unticked One-Click checkbox (an empty string) turns the setting off', async () => {
+  const g = createSandbox({
+    globalconfig: {
+      lazyexperience: { lastsaved: 7, updateSheets: '', killBar: '', killMarker: 'true' },
+    },
+  });
+  await g.ready();
+  assert.equal(g.lx().config.updateSheets, false);
+  assert.equal(g.lx().config.killBar, false);
+  assert.equal(g.lx().config.killMarker, true);
+});
+
+test('One-Click options without a saved time are not applied', async () => {
+  const g = createSandbox({ globalconfig: { lazyexperience: { payout: 'instant' } } });
+  await g.ready();
+  assert.equal(g.lx().config.payout, 'end');
+});
+
 test('sheet text is escaped before it reaches chat', async () => {
   const g = await game();
   g.kildrak.attrs.name = 'Bob [[1d6]] @{x}';
@@ -449,4 +494,221 @@ test('the handouts get the LazyExperience journal icon, also handouts made befor
   for (const handout of handouts) {
     assert.equal(handout.get('avatar'), icon, handout.get('name'));
   }
+});
+
+test('a non-earner stays in the party but takes no share, bonus or creature XP', async () => {
+  const g = await game();
+  g.whiskers = g.pc2024('Whiskers', { controlledby: 'p1' });
+  await g.command(`!lazyxp noxp --ids ${g.whiskers.id}`);
+  assert.match(g.lastChat(), /gaining no XP: Whiskers/);
+  assert.equal(g.lx().characters[g.whiskers.id].nonEarner, true);
+
+  await g.command('!lazyxp add 300');
+  await g.command('!lazyxp');
+  const menu = g.lastChat().replace(/<[^>]+>/g, ' ');
+  assert.match(menu, /Shares\s+2\s/);
+  assert.match(menu, /No XP: Whiskers/);
+
+  await g.command('!lazyxp roster');
+  assert.match(g.lastChat(), /\(no XP\)/);
+  assert.match(g.lastChat(), /lazyxp earn --ids/);
+
+  await g.command(`!lazyxp bonus 50 --ids ${g.whiskers.id},${g.kildrak.id}`);
+  assert.match(g.chatText(), /Whiskers gain no XP, so they were left out/);
+  assert.equal(g.lx().session.bonuses[g.whiskers.id], undefined);
+  assert.equal(g.lx().session.bonuses[g.kildrak.id], 50);
+
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.kildrak.id).experience, 200);
+  assert.equal(g.beacon.get(g.atala.id).experience, 150);
+  assert.equal(g.beacon.get(g.whiskers.id).experience, 0);
+});
+
+test('earn makes a non-earner share the XP again', async () => {
+  const g = await game();
+  await g.command(`!lazyxp noxp --ids ${g.atala.id}`);
+  await g.command(`!lazyxp earn --ids ${g.atala.id}`);
+  assert.equal(g.lx().characters[g.atala.id].nonEarner, false);
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 50);
+});
+
+test('a character with a No-XP tag gains no XP unless earn overrides it', async () => {
+  const g = await game();
+  g.atala.set('tags', JSON.stringify(['Familiar', '_roll20_internal_party_tag_']));
+  await g.command('!lazyxp roster');
+  assert.match(g.lastChat(), /\(no XP\)/);
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.kildrak.id).experience, 100);
+  assert.equal(g.beacon.get(g.atala.id).experience, 0);
+
+  await g.command(`!lazyxp earn --ids ${g.atala.id}`);
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 50);
+});
+
+test('the No-XP tags setting is a comma list, and blank turns tags off', async () => {
+  const g = await game();
+  g.atala.set('tags', JSON.stringify(['animal companion']));
+  await g.command('!lazyxp set nonEarnerTags Animal Companion, PET,pet');
+  assert.equal(g.lx().config.nonEarnerTags, 'animal companion, pet');
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 0);
+
+  await g.command('!lazyxp set nonEarnerTags');
+  assert.equal(g.lx().config.nonEarnerTags, '');
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 50);
+
+  await g.command('!lazyxp settings');
+  assert.match(g.lastChat(), /No-XP tags/);
+});
+
+test('a familiar in the Roll20 party is not a defeated creature when its HP drops to 0', async () => {
+  const g = createSandbox();
+  g.pc2024('Kildrak', { controlledby: 'p1', inParty: true });
+  const familiar = g.pc2024('Whiskers', { controlledby: '', inParty: true });
+  await g.ready();
+  await g.command(`!lazyxp noxp --ids ${familiar.id}`);
+  const token = g.add('graphic', {
+    represents: familiar.id,
+    _subtype: 'token',
+    name: 'Whiskers',
+    bar1_value: '4',
+  });
+  const before = g.chat.length;
+  await g.edit(token, { bar1_value: '0' });
+  assert.equal(g.chat.length, before);
+  assert.equal(Object.keys(g.lx().session.kills).length, 0);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const g = await game();
+  const { token } = g.npc2024('Ogre', { xp: 450 });
+  await g.edit(token, { bar1_value: '0' });
+  for (const cmd of ['', 'roster', 'settings', 'status', 'lang', 'help', 'log', 'show']) {
+    await g.command(`!lazyxp ${cmd}`.trim());
+  }
+  await g.command('!lazyxp add nonsense');
+  await g.command('!lazyxp set payout instant');
+  await g.command('!lazyxp add -5');
+  await g.command('!lazyxp set payout end');
+  await g.command('!lazyxp add 2000 Quest');
+  await g.command('!lazyxp end');
+  const html = g.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const h of g.sandbox.findObjs({ _type: 'handout' })) {
+    html.push(h.get('notes'));
+  }
+  assert.ok(html.length > 12);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
+});
+
+test('handouts show the Mod icon once (as the avatar), cards in the header, and Help switches language', async () => {
+  const g = await game();
+  const help = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
+  const notes = help.get('notes');
+  assert.match(help.get('avatar'), /files\.d20\.io\/images\/506991614\/[^"]+thumb\.webp/);
+  for (const name of ['LazyExperience - Help', 'LazyExperience - Command Deck']) {
+    const h = g.sandbox.findObjs({ _type: 'handout', name })[0];
+    assert.doesNotMatch(h.get('notes'), /506991614/, name);
+  }
+  const languages = notes.slice(notes.indexOf('Languages</h2>'));
+  // Code (a button), Language, Native name.
+  assert.match(languages, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
+  assert.match(languages, /href="!lazyxp set language fr"/);
+  await g.command('!lazyxp');
+  assert.match(g.lastChat(), /thumb\.webp/);
+  await g.command('!lazyxp set language fr');
+  const french = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
+  assert.match(french.get('notes'), /href="!lazyxp set language fr" style="background:#b8862b/);
+});
+
+test('buttons line up: table cells draw every button at one height per card, codes share one width', async () => {
+  const g = await game();
+  const anchors = (html) => html.match(/<a [^>]*>/g) || [];
+  // The cell that draws each button, and the heights used in a card.
+  const buttonCells = (html) => html.match(/<td[^>]*>(?=<a )/g) || [];
+  const heights = (cells) => new Set(cells.map((td) => /height:([\d.]+em)/.exec(td)?.[1]));
+  await g.command(`!lazyxp exclude --ids ${g.atala.id}`);
+  for (const cmd of ['!lazyxp', '!lazyxp roster', '!lazyxp settings', '!lazyxp lang']) {
+    await g.command(cmd);
+    const card = g.lastChat();
+    const cells = buttonCells(card);
+    // Every button is drawn by its cell: none is left inline in the text.
+    assert.equal(cells.length, anchors(card).length, cmd);
+    for (const td of cells) {
+      assert.match(
+        td,
+        /background:[^;]+;border:1px solid [^;]+;.*height:[\d.]+em/,
+        `${cmd}: ${td}`
+      );
+    }
+  }
+  // The settings card uses one height for every button, and one width for the column.
+  await g.command('!lazyxp settings');
+  const settings = buttonCells(g.lastChat()).slice(0, -2);
+  assert.equal(heights(settings).size, 1);
+  // Each button sits in an outer cell of a fixed width; the settings column is one width.
+  const outer = (g.lastChat().match(/<td[^>]*>(?=<table)/g) || []).slice(0, -2);
+  const widths = new Set(outer.map((td) => /width:(\d+px)/.exec(td)?.[1]));
+  assert.deepEqual([...widths], ['120px']);
+  // Roll20's handout styles frame tables, so every button table and cell turns the frame off.
+  for (const tag of g.lastChat().match(/<(table|td)[^>]*>/g) || []) {
+    if (!tag.includes('background:')) assert.match(tag, /border:none/, tag);
+  }
+  const deck = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Command Deck' })[0];
+  const deckCells = buttonCells(deck.get('notes'));
+  assert.equal(deckCells.length, anchors(deck.get('notes')).length);
+  assert.ok(deckCells.length >= 19);
+  const help = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
+  const codes = anchors(help.get('notes')).filter((a) => a.includes('set language'));
+  assert.equal(codes.length, 24);
+  for (const a of codes) {
+    assert.match(a, /width:5\.6em/, a);
+  }
+});
+
+test('the welcome card shows once; the ready card only when the setting is on', async () => {
+  const g = createSandbox();
+  g.pc2024('Kildrak', { controlledby: 'p1' });
+  await g.ready();
+  assert.match(g.chatText(), /Thanks for installing/);
+  assert.match(g.chatText(), /Show the ready message at load/);
+  assert.equal(g.lx().notices.installed, true);
+  assert.equal(g.lx().config.showReadyMessage, false);
+
+  const quiet = createSandbox({ state: g.sandbox.state });
+  await quiet.ready();
+  assert.doesNotMatch(quiet.chatText(), /Thanks for installing|is ready/);
+
+  g.lx().config.showReadyMessage = true;
+  const loud = createSandbox({ state: g.sandbox.state });
+  await loud.ready();
+  assert.match(loud.chatText(), /LazyExperience \d+\.\d+\.\d+<\/strong> is ready/);
+  assert.match(loud.chatText(), /set showReadyMessage off/);
+  assert.match(loud.chatText(), /journal\.roll20\.net\/handout\//);
+  await loud.command('!lazyxp set showReadyMessage off');
+  assert.equal(loud.lx().config.showReadyMessage, false);
+});
+
+test('the ready message One-Click checkbox turns it on, and unticked turns it off', async () => {
+  const on = createSandbox({
+    globalconfig: { lazyexperience: { lastsaved: 3, showReadyMessage: 'true' } },
+  });
+  await on.ready();
+  assert.equal(on.lx().config.showReadyMessage, true);
+  on.sandbox.globalconfig.lazyexperience = { lastsaved: 4, showReadyMessage: '' };
+  const off = createSandbox({ state: on.sandbox.state, globalconfig: on.sandbox.globalconfig });
+  await off.ready();
+  assert.equal(off.lx().config.showReadyMessage, false);
 });

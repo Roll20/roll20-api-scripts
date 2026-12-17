@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience está listo.',
     help: 'Ayuda de LazyExperience',
     settings: 'Ajustes de LazyExperience',
     status: 'Estado de LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} extra)',
     levelTag: 'Nivel {level}',
     shareTag: 'Parte {share}',
+    nonEarnerTag: '(sin PX)',
+    nonEarners: 'Sin PX: {names}',
     rosterSource: 'Grupo según',
     excluded: 'Excluidos',
     blank: '(vacío)',
+    groupGeneral: 'General',
     groupXp: 'Experiencia',
     groupParty: 'Grupo',
     groupKills: 'Criaturas derrotadas',
@@ -55,6 +57,8 @@ export default {
     present: 'Presente',
     share: 'Parte',
     exclude: 'Excluir',
+    noXp: 'Sin PX',
+    earnXp: 'Gana PX',
     include: 'Incluir',
     partyAdd: 'Añadir selección al grupo',
     partyRemove: 'Quitar selección',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Otra cantidad',
     ignore: 'Ignorar',
     trackPlan: 'Mixta',
+    hideReady: 'Ocultar al cargar',
   },
   prompts: {
     xp: 'PX',
@@ -100,11 +105,21 @@ export default {
       sheet: 'Casilla de la hoja tal como se escribe',
     },
   },
+  // Names of the game system profiles that are not just a sheet's name.
+  systemNames: {
+    swade: 'Savage Worlds (avances)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere y otras hojas solo con nivel',
+    cthulhu: 'Call of Cthulhu 7E (sin PX)',
+    generic: 'Otra hoja (nombres comunes)',
+    custom: 'Campos personalizados',
+  },
   settings: {
-    language: { label: 'Idioma', desc: 'Idioma de las tarjetas de chat y los handouts.' },
+    language: { label: 'Idioma', desc: 'Idioma de las tarjetas de chat y los documentos.' },
     payout: {
       label: 'Pagar PX',
-      desc: 'end: los PX se acumulan en la reserva de la sesión y se reparten al terminar la sesión. instant: cada premio se divide y se paga de inmediato.',
+      desc: 'end: los PX se acumulan en la reserva de la sesión y se reparten al terminar la sesión. instant: cada concesión se divide y se paga de inmediato.',
     },
     updateSheets: {
       label: 'Actualizar hojas',
@@ -129,6 +144,10 @@ export default {
     extraShares: {
       label: 'Partes adicionales',
       desc: 'Partes para compañeros o sirvientes que no tienen hoja. Sus PX no se pagan a nadie.',
+    },
+    nonEarnerTags: {
+      label: 'Etiquetas sin PX',
+      desc: 'Los personajes con alguna de estas etiquetas del diario, separadas por comas, no ganan PX, igual que los marcados con «Sin PX». «Gana PX» anula una etiqueta para un personaje. En blanco desactiva las etiquetas.',
     },
     killMode: {
       label: 'Criaturas derrotadas',
@@ -156,7 +175,7 @@ export default {
     },
     announce: {
       label: 'Mensajes de PX',
-      desc: 'Quién ve los premios de PX y el resumen de fin de sesión: public, whisper (jugadores implicados y DJ), gm u off.',
+      desc: 'Quién ve las concesiones de PX y el resumen de fin de sesión: public, whisper (jugadores implicados y DJ), gm u off.',
     },
     levelNotice: {
       label: 'Avisos de subida de nivel',
@@ -182,6 +201,17 @@ export default {
       label: 'Tabla de niveles personalizada',
       desc: 'PX necesarios para cada nivel, desde el nivel 1, por ejemplo 0,300,900,2700. En blanco desactiva los avisos de subida de nivel para hojas personalizadas.',
     },
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Susurra al DJ una tarjeta con los botones Menú, Ayuda y Ajustes cada vez que se inicia el Mod. Desactivado por defecto.',
+    },
+  },
+  welcome: {
+    body: 'Gracias por instalar {name}. Abre la tarjeta Grupo para comprobar quién se reparte los PX y luego usa el menú durante la partida.',
+  },
+  ready: {
+    body: '{name} está listo.',
+    hint: 'Activa «{setting}» en los ajustes para ver una tarjeta de listo cada vez que se inicie el Mod.',
   },
   roster: {
     explain: {
@@ -229,20 +259,21 @@ export default {
   awardKinds: { pool: 'PX de la sesión', bonus: 'PX extra', give: 'PX entregados' },
   messages: {
     saved: 'Guardado.',
-    commands: 'Comandos: {commands}',
     aliasTaken: '{alias} está reservado para {mods}. Usa !lazyxp.',
     migrated:
       'Se han traído tus ajustes, los PX de sesión y los PX adicionales de LazyExperience 0.1.',
-    handouts: 'Se han reconstruido los handouts Help, Command Deck y Session Log.',
-    noLog: 'Aún no ha terminado ninguna sesión, así que no hay Session Log.',
+    handouts: 'Se han reconstruido los documentos Help, Command Deck y Session Log.',
+    noLog: 'Aún no ha terminado ninguna sesión, así que aún no hay registro de sesión.',
     poolAdded: '{xp} PX añadidos a la sesión.',
     bonusAdded: '{xp} PX extra para {names}.',
     killAdded: '{xp} PX por {name} añadidos a la sesión.',
-    killGone: 'Esa derrota ya se añadió o ya no está pendiente.',
+    killIgnored:
+      'Ignorado: {name}. No se añadieron PX. «Añadir» y «Otra cantidad» siguen disponibles hasta que termine la sesión.',
+    killGone: 'Los PX de esa criatura ya se añadieron o la sesión ha terminado.',
     undone: 'Se retiraron {xp} PX ({reason}).',
     nothingToUndo: 'No hay nada que deshacer en esta sesión.',
     nothingToUndoInstant:
-      'Los PX ya se han pagado. Usa give con una cantidad negativa para corregirlo.',
+      'Los últimos PX ya se han pagado. Usa give con una cantidad negativa para corregirlo.',
     sessionReset: 'Se borraron los PX de sesión y los extras. No se pagó nada.',
     absent: 'Marcados como ausentes en esta sesión: {names}.',
     present: 'Marcados como presentes: {names}.',
@@ -250,6 +281,11 @@ export default {
       add: 'Añadidos al grupo: {names}.',
       remove: 'Quitados del grupo: {names}.',
     },
+    nonEarner: {
+      noxp: 'En el grupo, pero sin ganar PX: {names}.',
+      earn: 'Vuelven a ganar PX: {names}.',
+    },
+    nonEarnersSkipped: '{names} no ganan PX, así que se han dejado fuera.',
   },
   warnings: {
     sandbox:
@@ -257,6 +293,8 @@ export default {
     partyLegacy:
       'El grupo de Roll20 es una función de Jumpgate; en esta partida el Mod mantiene su propia lista de grupo.',
     nobodyToPay: 'No hay nadie en el grupo, así que {xp} PX se guardan para más tarde.',
+    negativeInstant:
+      'Los PX se pagan al instante, así que no hay PX de la sesión de los que restarlos. Usa give con una cantidad negativa para corregir a un personaje.',
     write: {
       zero: '{name}: un Mod no puede poner la hoja a 0 PX. Cámbialo en la hoja.',
       sandbox: '{name}: esta hoja necesita Mod sandbox v1.5 para actualizar los PX.',
@@ -275,7 +313,8 @@ export default {
     settingsHint: 'Abre la tarjeta de ajustes para verlos.',
     badValue: '«{value}» no es un valor válido para {name}.',
     badXp: 'Indica los PX como un número entero, por ejemplo 250.',
-    badShare: 'Indica la parte como un número de 0 a 10, por ejemplo 0.5 o 50 %.',
+    xpTooHigh: 'Son demasiados PX. Lo máximo que puedes dar de una vez es {max}.',
+    badShare: 'Indica la parte como un número de 0 a 10, por ejemplo 0,5 o 50 %.',
     noCharacters: 'Selecciona fichas que representen personajes, o usa --ids.',
     noTokens: 'Selecciona primero las fichas derrotadas, o usa --ids.',
   },
@@ -286,14 +325,14 @@ export default {
     commands: 'Comandos',
     profiles: 'Sistemas de juego en uso',
     characters: '{count} personajes',
-    handouts: 'Consulta los handouts {help} y {deck}.',
+    handouts: 'Consulta los documentos {help} y {deck}.',
   },
   log: {
     title: 'Registro de sesión',
     sessionHeading: 'Sesión {number} — {date}',
     colCharacter: 'Personaje',
     colXp: 'PX',
-    awards: 'Premios',
+    awards: 'Concesiones',
     levelUps: 'Niveles:',
     empty: 'Aún no ha terminado ninguna sesión.',
   },
@@ -307,9 +346,10 @@ export default {
       'Añade los PX de una criatura derrotada (el botón de la consulta), opcionalmente con otra cantidad.',
     absent: 'Marca a los personajes seleccionados como ausentes en esta sesión.',
     present: 'Vuelve a marcar como presentes a los personajes seleccionados.',
+    noxp: 'Marca a los personajes seleccionados como personajes que no ganan PX, como familiares, mascotas, monturas y seguidores; earn hace que vuelvan a ganar PX.',
     share: 'Fija la parte de los personajes seleccionados (1 = completa).',
     exclude: 'Excluye personajes del grupo o los vuelve a incluir.',
-    undo: 'Deshace el último premio que no se ha pagado.',
+    undo: 'Deshace la última concesión, si aún no se ha pagado.',
     end: 'Termina la sesión: paga los PX, los anuncia y los registra.',
     resetSession: 'Borra los PX de la sesión sin pagarlos.',
     show: 'Muestra los PX y el nivel de cada miembro del grupo según la hoja.',
@@ -319,12 +359,13 @@ export default {
     set: 'Cambia un ajuste.',
     lang: 'Elige el idioma.',
     status: 'Muestra el sandbox, los comandos y los sistemas de juego en uso.',
-    log: 'Enlace al handout Session Log.',
-    journal: 'Reconstruye los handouts.',
+    log: 'Enlace al documento del registro de sesión.',
+    journal: 'Reconstruye los documentos.',
     help: 'Muestra esta ayuda.',
-    handouts: 'Más información en los handouts {help} y {deck}.',
+    handouts: 'Más información en los documentos {help} y {deck}.',
   },
   deck: {
+    title: 'Panel de comandos',
     session: 'Sesión',
     sessionDesc: 'Añade PX a la sesión, revisa el grupo y termina la sesión.',
     selected: 'Fichas seleccionadas',
@@ -334,12 +375,12 @@ export default {
     tools: 'Herramientas',
     toolsDesc: 'Ajustes, estado y ayuda.',
     footer:
-      'Los botones ejecutan comandos de LazyExperience. Consulta el handout {help} para más detalles.',
+      'Los botones ejecutan comandos de LazyExperience. Consulta el documento {help} para más detalles.',
   },
   handout: {
     versionLabel: 'Versión',
     subtitle: 'La experiencia de la sesión, repartida con justicia, en cualquier hoja',
-    footer: 'Los botones de todos los comandos están en el handout {deck}.',
+    footer: 'Los botones de todos los comandos están en el documento {deck}.',
     overview: {
       heading: 'Descripción general',
       body: 'LazyExperience recoge los puntos de experiencia ganados durante una sesión, los reparte entre el grupo y los escribe en las hojas de personaje. Lee y escribe la hoja de D&D 2024 así como hojas más antiguas y de otros sistemas, usa el grupo propio de Roll20, detecta las criaturas derrotadas, gestiona jugadores ausentes y PX extra, anuncia las subidas de nivel y guarda un registro de cada sesión.',
@@ -347,12 +388,12 @@ export default {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Marca Party Member en cada personaje jugador (en los ajustes de la ventana del personaje), o déjalo así: se usan los personajes controlados por jugadores.',
+        'Marca Party Member en cada personaje jugador (en los ajustes de la ventana del personaje), o no marques ninguno: entonces se usan los personajes controlados por jugadores.',
         'Escribe !lazyxp para abrir el menú.',
-        'Cuando el grupo derrote a una criatura, su barra de PG al llegar a 0 te preguntará si añadir sus PX. También puedes seleccionar fichas y pulsar Derrotados: selección.',
-        'Añade PX por cualquier otra cosa con Añadir PX, y PX extra para un personaje con Extra: selección.',
-        'Marca como Ausente a los jugadores que faltaron a la sesión.',
-        'Pulsa Terminar sesión. La parte de cada uno se escribe en su hoja, se anuncia y se añade al handout Session Log.',
+        'Cuando el grupo derrote a una criatura y su barra de PG llegue a 0, se te preguntará si quieres añadir sus PX. También puedes seleccionar fichas y pulsar «Derrotados: selección».',
+        'Para todo lo demás, añade PX con «Añadir PX», y PX extra para un solo personaje con «Extra: selección».',
+        'Marca con «Ausente» a los jugadores que faltaron a la sesión.',
+        'Pulsa «Terminar sesión». La parte de cada uno se escribe en su hoja, se anuncia y se anota en el documento del registro de sesión.',
       ],
     },
     commands: {
@@ -369,8 +410,9 @@ export default {
       points: [
         'Automático: cuando algún personaje está marcado como Party Member en Roll20 (Jumpgate), el grupo de Roll20 se reparte los PX; si no, lo hace cada personaje controlado por un jugador.',
         'Los personajes controlados solo por «Todos los jugadores», como las fichas auxiliares, no se cuentan.',
-        'Añadir al grupo y Quitar del grupo marcan o desmarcan Party Member en los personajes seleccionados.',
-        'Excluir saca a un personaje del grupo de forma permanente; Incluir lo devuelve.',
+        '«Añadir selección al grupo» y «Quitar selección» marcan o desmarcan Party Member en los personajes seleccionados.',
+        '«Excluir» saca a un personaje del grupo de forma permanente; «Incluir» lo devuelve.',
+        '«Sin PX» mantiene a un familiar, mascota, montura o seguidor en el grupo pero no le da PX: no ocupa ninguna parte, no recibe extras y, si lo derrotan, nunca cuenta como criatura derrotada. «Gana PX» lo deshace.',
         'Un personaje controlado por varios jugadores cuenta una sola vez.',
       ],
     },
@@ -378,11 +420,11 @@ export default {
       heading: 'Reparto de los PX',
       points: [
         'Los PX de la sesión se dividen entre el número de partes: una por miembro del grupo, más las partes adicionales.',
-        'Los personajes ausentes reciben el ajuste Parte de ausentes (0 % por defecto). La ausencia dura una sesión.',
-        'Un personaje puede tener una parte distinta, como 0.5 para un acompañante.',
+        'Los personajes ausentes reciben lo que indique el ajuste «Parte de ausentes» (0 % por defecto). La ausencia solo dura una sesión.',
+        'Un personaje puede tener una parte distinta, como 0,5 para un acompañante.',
         'Los PX extra van a los personajes elegidos además de su parte.',
         'Los PX que no se dividen por igual pasan a la próxima sesión.',
-        'Con Pagar PX en instant, cada premio se divide y se paga al momento.',
+        'Con «Pagar PX» en instant, cada concesión se divide y se paga al momento.',
       ],
     },
     kills: {
@@ -392,7 +434,8 @@ export default {
         'También se detectan los cambios hechos por TokenMod, por la hoja o por otros Mods mediante el atributo enlazado.',
         'Solo se cuentan las fichas de personajes fuera del grupo que ningún jugador controla, y cada ficha una sola vez por sesión.',
         'Los PX salen de la hoja: el valor de PX de la criatura o su valor de desafío.',
-        'Preguntar al DJ (el valor por defecto) susurra una consulta con Añadir, Otra cantidad e Ignorar. Añadir automáticamente se salta la consulta.',
+        '«Preguntar al DJ» (la opción por defecto) susurra una consulta con «Añadir», «Otra cantidad» e «Ignorar». «Añadir automáticamente» se salta la consulta.',
+        '«Ignorar» no añade PX. Si cambias de opinión, «Añadir» y «Otra cantidad» siguen disponibles hasta que termine la sesión.',
       ],
     },
     levels: {
@@ -405,7 +448,7 @@ export default {
     systems: {
       heading: 'Sistemas de juego',
       intro:
-        'LazyExperience elige un perfil según la hoja de cada personaje. Fija el sistema de juego para forzar uno, o ponlo en custom para indicar tú mismo los campos.',
+        'LazyExperience elige un perfil según la hoja de cada personaje. Fija «Sistema de juego» para forzar uno, o ponlo en custom para indicar tú mismo los campos.',
       colSystem: 'Sistema',
       colId: 'ID',
       colSheets: 'Hojas',
@@ -420,7 +463,7 @@ export default {
         'Elige la hoja por su nombre en los Ajustes de la partida. Las hojas que no figuran usan los nombres de campo habituales experience, xp y level, o fija el sistema de juego en custom.',
         'Probado en Roll20 significa que se escribieron PX en esa hoja en una partida de Jumpgate, se ejecutaron los cálculos propios de la hoja y se comprobaron las criaturas derrotadas y los avisos de subida de nivel.',
         'Las hojas Beacon como D&D 2024 necesitan Mod sandbox v1.5, y un Mod no puede ponerlas a 0 PX.',
-        'Pathfinder 1E sigue el ajuste Progresión de Pathfinder 1E (media si no lo cambias) y escribe los PX para el siguiente nivel en la casilla de la hoja. La progresión puede cambiar según el nivel, por ejemplo rápida para los niveles 1 a 3, media hasta el 13 y lenta después. Starfinder usa la casilla de PX para el siguiente nivel de la hoja, o su propia tabla si está vacía.',
+        'Pathfinder 1E sigue el ajuste «Progresión de Pathfinder 1E» (media si no lo cambias) y escribe los PX para el siguiente nivel en la casilla de la hoja. La progresión puede cambiar según el nivel, por ejemplo rápida para los niveles 1 a 3, media hasta el 13 y lenta después. Starfinder usa la casilla de PX para el siguiente nivel de la hoja, o su propia tabla si está vacía.',
         'WFRP 4E: cada concesión se añade como una fila en la lista Experience de la hoja, pero en las pruebas la hoja no recalculó sus totales de PX, así que compruébalos en la hoja.',
         'Savage Worlds, 13th Age, Cosmere y Call of Cthulhu no tienen PX que un Mod pueda escribir.',
       ],
@@ -448,15 +491,16 @@ export default {
       points: [
         'No se escribe nada en las hojas de D&D 2024: comprueba que la partida usa Mod sandbox v1.5 (!lazyxp status).',
         'Una criatura da 0 PX: su hoja no tiene PX ni valor de desafío. Usa Otra cantidad, o !lazyxp kill --xp 100.',
-        'No se detectan las derrotas: comprueba que la barra de PG es la que contiene los puntos de golpe.',
+        'No se detectan las criaturas derrotadas: comprueba que «Barra de PG» indica la barra que contiene los puntos de golpe.',
         '!xp no hace nada: otro Mod de PX lo usa. Usa !lazyxp.',
       ],
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Elige un idioma con !lazyxp lang. Las tarjetas de chat y los handouts cambian al instante.',
-      colLanguage: 'Idioma',
-      colNative: 'Nombre',
+      body: 'Elige un idioma con !lazyxp lang. Las tarjetas de chat y los documentos cambian al instante.',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
+      colName: 'Idioma',
+      colNative: 'Nombre nativo',
       colCode: 'Código',
     },
     credits: {

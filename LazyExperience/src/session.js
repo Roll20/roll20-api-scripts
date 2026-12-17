@@ -4,7 +4,7 @@ import { announce, buildNote, whisper, whisperWarning } from './chat.js';
 import { MAX_AWARDS_PER_SESSION, MAX_REASON_LENGTH, MAX_XP, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { checkLevelUp } from './levels.js';
-import { controllingPlayers, getRoster, splitXp } from './roster.js';
+import { controllingPlayers, getEarners, isNonEarner, splitXp } from './roster.js';
 import { addXp } from './sheets.js';
 import { getCharacterRecord, getConfig, getSession, getState, newSession } from './state.js';
 import { escapeForChat, formatNumber, makeId, toText } from './utils.js';
@@ -170,6 +170,11 @@ export async function addToPool(xp, reason = '', meta = {}) {
   }
   const config = getConfig();
   const session = getSession();
+  if (config.payout === 'instant' && amount < 0) {
+    // Instant XP is already on the sheets, so there is no pool to take it from.
+    whisperWarning(null, t('warnings.negativeInstant', config.language));
+    return null;
+  }
   const award = record({
     id: makeId(),
     kind: 'pool',
@@ -237,21 +242,36 @@ export async function addBonus(characterIds, xp, reason = '') {
 }
 
 /**
- * Takes back the last award that has not been paid yet.
+ * Takes back the latest award, unless it has been paid. An older award is never taken
+ * back past a paid one.
  *
- * @returns {object|null} The award taken back, or null.
+ * @returns {object|null} The latest award (its `undone` is not set when it was already
+ *   paid, so nothing was taken back), or null when there is none.
  */
 export function undoLast() {
   const session = getSession();
-  let index = -1;
-  for (let i = session.awards.length - 1; i >= 0 && index < 0; i--) {
-    if (!session.awards[i].paid && !session.awards[i].undone) index = i;
+  let award = null;
+  for (const a of session.awards) {
+    if (!a.undone) award = a;
   }
-  if (index < 0) {
+  if (!award) {
     return null;
   }
-  const award = session.awards[index];
-  award.undone = true;
+  if (!award.paid) {
+    award.undone = true;
+    takeBack(session, award);
+  }
+  return award;
+}
+
+/**
+ * Takes an award's XP back out of the pool or the bonuses.
+ *
+ * @param {object} session Session.
+ * @param {object} award Award.
+ * @returns {void}
+ */
+function takeBack(session, award) {
   if (award.kind === 'pool') {
     session.pool = Math.max(0, session.pool - award.xp);
     if (award.tokenId && session.kills[award.tokenId]) {
@@ -263,7 +283,6 @@ export function undoLast() {
       if (session.bonuses[id] === 0) delete session.bonuses[id];
     }
   }
-  return award;
 }
 
 /**
@@ -273,7 +292,7 @@ export function undoLast() {
  */
 export function previewPayout() {
   const session = getSession();
-  const roster = getRoster();
+  const roster = getEarners();
   const split = splitXp(session.pool + session.carried, roster);
   const ids = new Set(split.rows.map((r) => r.id));
   const rows = split.rows.map((r) => ({
@@ -281,10 +300,11 @@ export function previewPayout() {
     bonus: session.bonuses[r.id] || 0,
     total: r.xp + (session.bonuses[r.id] || 0),
   }));
-  // Bonus XP for a character no longer on the roster is still paid.
+  // Bonus XP for a character no longer on the roster is still paid, but not to a
+  // non-earner.
   for (const [id, bonus] of Object.entries(session.bonuses)) {
     const character = getObj('character', id);
-    if (!ids.has(id) && character && bonus) {
+    if (!ids.has(id) && character && bonus && !isNonEarner(id)) {
       rows.push({ id, name: character.get('name'), share: 0, xp: 0, bonus, total: bonus });
     }
   }
@@ -379,9 +399,8 @@ export function resetSession() {
  */
 function announceInstant(award, split, results) {
   const lang = getConfig().language;
-  const lines = [
-    `<div>${t('instant.everyone', lang, { xp: `<strong>${formatNumber(split.perShare)}</strong>` })}</div>`,
-  ];
+  const xp = `<strong>${formatNumber(split.perShare)}</strong>`;
+  const lines = [`<div>${t('instant.everyone', lang, { xp })}</div>`];
   if (award.reason) {
     lines.push(buildNote(escapeForChat(award.reason)));
   }
@@ -401,10 +420,8 @@ function announceInstant(award, split, results) {
  */
 function announceBonus(award, results) {
   const lang = getConfig().language;
-  const names = results.map((r) => escapeForChat(r.name)).join(', ');
-  const lines = [
-    `<div>${t('instant.bonus', lang, { names: `<strong>${names}</strong>`, xp: formatNumber(award.xp) })}</div>`,
-  ];
+  const names = `<strong>${results.map((r) => escapeForChat(r.name)).join(', ')}</strong>`;
+  const lines = [`<div>${t('instant.bonus', lang, { names, xp: formatNumber(award.xp) })}</div>`];
   if (award.reason) {
     lines.push(buildNote(escapeForChat(award.reason)));
   }

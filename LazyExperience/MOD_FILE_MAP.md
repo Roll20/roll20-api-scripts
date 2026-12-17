@@ -8,6 +8,7 @@ A quick reference for where to find each feature in the source.
 | -------------------------------------- | -------------- | ----------------------- |
 | Roll20 event registration              | `src/index.js` | `registerEventHandlers` |
 | Startup, migration, handouts, greeting | `src/index.js` | `checkInstall`          |
+| Welcome card and ready message         | `src/ready.js` | `sendStartMessage`      |
 | TokenMod and DeathTracker hooks        | `src/index.js` | `observeOtherMods`      |
 | Public API                             | `src/index.js` | `publishApi`            |
 | 0.1 state migration                    | `src/state.js` | `migrateLegacy`         |
@@ -25,14 +26,15 @@ A quick reference for where to find each feature in the source.
 
 ## XP
 
-| Task                             | File             | Key function                      |
-| -------------------------------- | ---------------- | --------------------------------- |
-| Add to the pool / instant payout | `src/session.js` | `addToPool`                       |
-| Bonus XP                         | `src/session.js` | `addBonus`                        |
-| Write XP to sheets, level checks | `src/session.js` | `pay`                             |
-| End of session                   | `src/session.js` | `endSession`, `previewPayout`     |
-| Undo                             | `src/session.js` | `undoLast`                        |
-| Party, shares and the split      | `src/roster.js`  | `getRoster`, `shareOf`, `splitXp` |
+| Task                             | File             | Key function                                 |
+| -------------------------------- | ---------------- | -------------------------------------------- |
+| Add to the pool / instant payout | `src/session.js` | `addToPool`                                  |
+| Bonus XP                         | `src/session.js` | `addBonus`                                   |
+| Write XP to sheets, level checks | `src/session.js` | `pay`                                        |
+| End of session                   | `src/session.js` | `endSession`, `previewPayout`                |
+| Undo                             | `src/session.js` | `undoLast`                                   |
+| Party, shares and the split      | `src/roster.js`  | `getRoster`, `shareOf`, `splitXp`            |
+| Non-earners (no XP), No-XP tags  | `src/roster.js`  | `isNonEarner`, `getEarners`, `characterTags` |
 
 ## Sheets and systems
 
@@ -62,3 +64,14 @@ A quick reference for where to find each feature in the source.
 | Help, Command Deck | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml` |
 | Session Log        | `src/journals.js` | `logSession`, `buildLogHtml`     |
 | Install or refresh | `src/journals.js` | `installHandouts`                |
+
+## Chat cards and languages
+
+| Task                                    | File                      | Key function                                                |
+| --------------------------------------- | ------------------------- | ----------------------------------------------------------- |
+| Cards, buttons and aligned button grids | `src/chat.js`             | `buildCard`, `button`, `buildButtonGrid`, `buildButtonRows` |
+| Announcements and whispers              | `src/chat.js`             | `broadcast`                                                 |
+| Translation lookup                      | `src/i18n.js`             | `t`, `getLocale`, `normalizeLocale`                         |
+| Hebrew: right to left, code kept LTR    | `src/i18n.js`             | `isRtl`, `getDirectionStyle`, `keepCodeLtr`                 |
+| Translated game-system names            | `src/systems.js`          | `profileLabel`                                              |
+| Translations                            | `src/locales/locale/*.js` | `en-US.js` is the source                                    |

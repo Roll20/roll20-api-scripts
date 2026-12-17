@@ -1,12 +1,11 @@
 export default {
   titles: {
-    ready: 'LazyExperience is klaar.',
     help: 'LazyExperience-help',
     settings: 'LazyExperience-instellingen',
     status: 'LazyExperience-status',
     roster: 'Groep',
     language: 'Taal',
-    levelUp: 'Niveau omhoog!',
+    levelUp: 'Nieuw niveau!',
     defeated: 'Wezen verslagen',
     xpAwarded: 'Ervaring toegekend',
     sessionEnded: 'Sessie {number} afgelopen',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Niveau {level}',
     shareTag: 'Aandeel {share}',
+    nonEarnerTag: '(geen XP)',
+    nonEarners: 'Geen XP: {names}',
     rosterSource: 'Groep uit',
     excluded: 'Uitgesloten',
     blank: '(leeg)',
+    groupGeneral: 'Algemeen',
     groupXp: 'Ervaring',
     groupParty: 'Groep',
     groupKills: 'Verslagen wezens',
@@ -55,6 +57,8 @@ export default {
     present: 'Aanwezig',
     share: 'Aandeel',
     exclude: 'Uitsluiten',
+    noXp: 'Geen XP',
+    earnXp: 'Krijgt XP',
     include: 'Opnemen',
     partyAdd: 'Selectie aan groep toevoegen',
     partyRemove: 'Selectie verwijderen',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Ander bedrag',
     ignore: 'Negeren',
     trackPlan: 'Gemengd',
+    hideReady: 'Verbergen bij laden',
   },
   prompts: {
     xp: 'XP',
@@ -77,14 +82,14 @@ export default {
       auto: 'Automatisch',
       party: 'Roll20-groep',
       players: 'Personages van spelers',
-      manual: 'Gekozen door de SL',
+      manual: 'Gekozen door de GM',
     },
-    killMode: { prompt: 'Vraag de SL', auto: 'Automatisch toevoegen', off: 'Uit' },
-    announce: { public: 'Iedereen', whisper: 'De betrokken spelers', gm: 'Alleen SL', off: 'Uit' },
+    killMode: { prompt: 'Vraag de GM', auto: 'Automatisch toevoegen', off: 'Uit' },
+    announce: { public: 'Iedereen', whisper: 'De betrokken spelers', gm: 'Alleen GM', off: 'Uit' },
     levelNotice: {
       public: 'Iedereen',
-      whisper: 'De speler en SL',
-      gm: 'Alleen SL',
+      whisper: 'De speler en GM',
+      gm: 'Alleen GM',
       off: 'Uit',
     },
     system: { auto: 'Herkennen aan de sheet' },
@@ -94,6 +99,16 @@ export default {
       slow: 'Langzaam',
       sheet: 'Vak op de sheet zoals ingevuld',
     },
+  },
+  // Names of the game system profiles that are not just a sheet's name.
+  systemNames: {
+    swade: 'Savage Worlds (advances)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere en andere sheets met alleen niveaus',
+    cthulhu: 'Call of Cthulhu 7E (geen XP)',
+    generic: 'Andere sheet (gangbare namen)',
+    custom: 'Eigen velden',
   },
   settings: {
     language: { label: 'Taal', desc: 'Taal voor chatkaarten en handouts.' },
@@ -125,9 +140,13 @@ export default {
       label: 'Extra aandelen',
       desc: 'Aandelen voor metgezellen of huurlingen die geen sheet hebben. Hun XP wordt aan niemand uitbetaald.',
     },
+    nonEarnerTags: {
+      label: 'Geen-XP-tags',
+      desc: 'Personages met een van deze journaltags, gescheiden door komma’s, krijgen geen XP, net als personages die met “Geen XP” zijn gemarkeerd. “Krijgt XP” gaat voor één personage boven een tag. Leeg laten schakelt tags uit.',
+    },
     killMode: {
       label: 'Verslagen wezens',
-      desc: 'prompt: vraag de SL voordat de XP van een wezen wordt toegevoegd. auto: meteen toevoegen. off: tokens niet in de gaten houden.',
+      desc: 'prompt: vraag de GM voordat de XP van een wezen wordt toegevoegd. auto: meteen toevoegen. off: tokens niet in de gaten houden.',
     },
     killBar: {
       label: 'HP-balk bewaken',
@@ -148,11 +167,11 @@ export default {
     },
     announce: {
       label: 'XP-berichten',
-      desc: 'Wie XP-toekenningen en de samenvatting aan het einde van de sessie ziet: public, whisper (betrokken spelers en SL), gm of off.',
+      desc: 'Wie XP-toekenningen en de samenvatting aan het einde van de sessie ziet: public, whisper (betrokken spelers en GM), gm of off.',
     },
     levelNotice: {
       label: 'Niveaumeldingen',
-      desc: 'Wie meldingen van een niveau omhoog ziet: public, whisper (de speler en SL), gm of off.',
+      desc: 'Wie meldingen over een nieuw niveau ziet: public, whisper (de speler en GM), gm of off.',
     },
     customXp: {
       label: 'Eigen XP-veld',
@@ -174,6 +193,17 @@ export default {
       label: 'Eigen niveautabel',
       desc: 'XP die nodig is voor elk niveau, vanaf niveau 1, zoals 0,300,900,2700. Leeg laten schakelt niveaumeldingen uit voor custom sheets.',
     },
+    showReadyMessage: {
+      label: 'Toon het startbericht bij laden',
+      desc: 'Fluistert de GM bij elke start van de Mod een kaart met de knoppen Menu, Help en Instellingen. Standaard uit.',
+    },
+  },
+  welcome: {
+    body: 'Bedankt voor het installeren van {name}. Open de groepskaart om te controleren wie de XP deelt, en gebruik tijdens het spel het menu.',
+  },
+  ready: {
+    body: '{name} is klaar.',
+    hint: 'Zet ‘{setting}’ aan in de instellingen om telkens als de Mod start een startkaart te zien.',
   },
   roster: {
     explain: {
@@ -198,7 +228,7 @@ export default {
   },
   levels: {
     reached: '{name} heeft genoeg XP voor niveau {level}!',
-    sheetButton: 'Gebruik de niveau-omhoogknop op de personagesheet.',
+    sheetButton: 'Gebruik de knop Level Up op de personagesheet.',
     updateSheet: 'Werk het niveau op de personagesheet bij.',
     pf2: 'Verhoog het niveau op de sheet en trek 1.000 af van de XP.',
     spend: 'Geef de XP uit en verhoog het niveau op de sheet.',
@@ -221,7 +251,6 @@ export default {
   awardKinds: { pool: 'Sessie-XP', bonus: 'Bonus-XP', give: 'Gegeven XP' },
   messages: {
     saved: 'Opgeslagen.',
-    commands: 'Commando’s: {commands}',
     aliasTaken: '{alias} is in gebruik door {mods}. Gebruik !lazyxp.',
     migrated: 'Je instellingen, sessie-XP en extra XP van LazyExperience 0.1 zijn overgenomen.',
     handouts: 'De handouts Help, Command Deck en Session Log zijn opnieuw opgebouwd.',
@@ -229,11 +258,13 @@ export default {
     poolAdded: '{xp} XP aan de sessie toegevoegd.',
     bonusAdded: '{xp} bonus-XP voor {names}.',
     killAdded: '{xp} XP voor {name} aan de sessie toegevoegd.',
-    killGone: 'Die overwinning is al toegevoegd of staat niet meer open.',
+    killIgnored:
+      'Genegeerd: {name}. Er is geen XP toegevoegd. ‘Toevoegen’ en ‘Ander bedrag’ werken nog tot het einde van de sessie.',
+    killGone: 'De XP voor dat wezen is al toegevoegd, of de sessie is afgelopen.',
     undone: '{xp} XP teruggenomen ({reason}).',
     nothingToUndo: 'Er is deze sessie niets om ongedaan te maken.',
     nothingToUndoInstant:
-      'De XP is al uitbetaald. Gebruik give met een negatief bedrag om dit te corrigeren.',
+      'De laatste XP is al uitbetaald. Gebruik give met een negatief bedrag om dit te corrigeren.',
     sessionReset: 'De sessie-XP en bonussen zijn gewist. Er is niets uitbetaald.',
     absent: 'Deze sessie als afwezig gemarkeerd: {names}.',
     present: 'Als aanwezig gemarkeerd: {names}.',
@@ -241,13 +272,20 @@ export default {
       add: 'Aan de groep toegevoegd: {names}.',
       remove: 'Uit de groep gehaald: {names}.',
     },
+    nonEarner: {
+      noxp: 'In de groep, maar krijgen geen XP: {names}.',
+      earn: 'Krijgen weer XP: {names}.',
+    },
+    nonEarnersSkipped: '{names} krijgen geen XP en zijn dus overgeslagen.',
   },
   warnings: {
     sandbox:
       'Sommige personages gebruiken een Beacon-sheet (zoals D&D 2024), die de Mod sandbox alleen op v1.5 kan lezen en schrijven. Kies sandbox v1.5 in de Mod-instellingen van het spel.',
     partyLegacy:
-      'De Roll20-groep is een Jumpgate-functie; in dit spel houdt de mod een eigen groepslijst bij.',
+      'De Roll20-groep is een Jumpgate-functie; in dit spel houdt de Mod een eigen groepslijst bij.',
     nobodyToPay: 'Er zit niemand in de groep, dus {xp} XP wordt bewaard voor later.',
+    negativeInstant:
+      'XP wordt meteen uitbetaald, dus er is geen sessie-XP om het van af te halen. Gebruik give met een negatief bedrag om een personage te corrigeren.',
     write: {
       zero: '{name}: de sheet kan vanuit een Mod niet op 0 XP worden gezet. Pas het op de sheet aan.',
       sandbox: '{name}: deze sheet heeft Mod sandbox v1.5 nodig om XP bij te werken.',
@@ -258,7 +296,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Alleen de SL kan LazyExperience-commando’s gebruiken.',
+    gmOnly: 'Alleen de GM kan LazyExperience-commando’s gebruiken.',
     failed: 'Er ging iets mis: {message}',
     unknownCommand: 'Onbekend commando “{name}”.',
     helpHint: 'Typ {command} help voor de commando’s.',
@@ -266,6 +304,7 @@ export default {
     settingsHint: 'Open de instellingenkaart om de instellingen te zien.',
     badValue: '“{value}” is geen geldige waarde voor {name}.',
     badXp: 'Geef de XP op als geheel getal, zoals 250.',
+    xpTooHigh: 'Dat is te veel XP. Je kunt er hoogstens {max} tegelijk geven.',
     badShare: 'Geef het aandeel op als getal van 0 tot 10, zoals 0,5 of 50%.',
     noCharacters: 'Selecteer tokens die personages voorstellen, of gebruik --ids.',
     noTokens: 'Selecteer eerst de verslagen tokens, of gebruik --ids.',
@@ -298,9 +337,10 @@ export default {
       'Voeg de XP van een verslagen wezen toe (de knop van de melding), eventueel met een ander bedrag.',
     absent: 'Markeer de geselecteerde personages als afwezig voor deze sessie.',
     present: 'Markeer de geselecteerde personages weer als aanwezig.',
+    noxp: 'Markeer de geselecteerde personages als personages die geen XP krijgen, zoals familiars, huisdieren, rijdieren en volgelingen; earn laat ze weer XP krijgen.',
     share: 'Stel het aandeel van de geselecteerde personages in (1 = volledig).',
     exclude: 'Sluit personages uit de groep uit, of neem ze weer op.',
-    undo: 'Neem de laatste toekenning terug die nog niet is uitbetaald.',
+    undo: 'Neem de laatste toekenning terug, als die nog niet is uitbetaald.',
     end: 'Rond de sessie af: betaal de XP uit, kondig het aan en log het.',
     resetSession: 'Wis de sessie-XP zonder die uit te betalen.',
     show: 'Toon de XP en het niveau van elk groepslid volgens de sheet.',
@@ -310,12 +350,13 @@ export default {
     set: 'Wijzig een instelling.',
     lang: 'Kies de taal.',
     status: 'Toon de sandbox, de commando’s en de gebruikte spelsystemen.',
-    log: 'Link naar de handout Session Log.',
+    log: 'Link naar de handout met het sessielogboek.',
     journal: 'Bouw de handouts opnieuw op.',
     help: 'Toon deze help.',
     handouts: 'Meer in de handouts {help} en {deck}.',
   },
   deck: {
+    title: 'Command Deck',
     session: 'Sessie',
     sessionDesc: 'Voeg XP aan de sessie toe, bekijk de groep en rond de sessie af.',
     selected: 'Geselecteerde tokens',
@@ -332,23 +373,23 @@ export default {
     footer: 'Knoppen voor alle commando’s staan in de handout {deck}.',
     overview: {
       heading: 'Overzicht',
-      body: 'LazyExperience verzamelt de ervaringspunten die tijdens een sessie zijn verdiend, verdeelt ze over de groep en schrijft ze naar de personagesheets. Het leest en schrijft de D&D 2024-sheet en ook oudere en andere sheets, gebruikt de eigen groep van Roll20, merkt verslagen wezens op, regelt afwezige spelers en bonus-XP, kondigt niveaus omhoog aan en houdt een logboek bij van elke sessie.',
+      body: 'LazyExperience verzamelt de ervaringspunten die tijdens een sessie zijn verdiend, verdeelt ze over de groep en schrijft ze naar de personagesheets. Het leest en schrijft de D&D 2024-sheet en ook oudere en andere sheets, gebruikt de eigen groep van Roll20, merkt verslagen wezens op, regelt afwezige spelers en bonus-XP, meldt nieuwe niveaus en houdt een logboek bij van elke sessie.',
     },
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
-        'Vink Party Member aan bij elk spelerspersonage (in de instellingen van het personagevenster), of laat het zo: personages die door spelers worden bestuurd, worden gebruikt.',
+        'Vink Party Member aan bij elk spelerspersonage (in de instellingen van het personagevenster), of vink er geen aan: dan worden de personages gebruikt die door spelers worden bestuurd.',
         'Typ !lazyxp om het menu te openen.',
-        'Als de groep een wezen verslaat, vraagt de HP-balk die 0 bereikt of je de XP wilt toevoegen. Je kunt ook tokens selecteren en op Verslagen: geselecteerd drukken.',
-        'Voeg XP voor al het andere toe met XP toevoegen, en bonus-XP voor één personage met Bonus: geselecteerd.',
-        'Markeer spelers die de sessie hebben gemist als Afwezig.',
-        'Druk op Sessie afronden. Ieders aandeel wordt naar de sheets geschreven, aangekondigd en toegevoegd aan de handout Session Log.',
+        'Verslaat de groep een wezen en zakt zijn HP-balk naar 0, dan krijg je de vraag of je de XP wilt toevoegen. Je kunt ook tokens selecteren en op ‘Verslagen: geselecteerd’ drukken.',
+        'Voor al het andere voeg je XP toe met ‘XP toevoegen’, en bonus-XP voor één personage met ‘Bonus: geselecteerd’.',
+        'Markeer spelers die de sessie hebben gemist met ‘Afwezig’.',
+        'Druk op ‘Sessie afronden’. Ieders aandeel wordt naar zijn sheet geschreven, aangekondigd en vastgelegd in de handout met het sessielogboek.',
       ],
     },
     commands: {
       heading: 'Commando’s',
       intro:
-        'Elk commando begint met !lazyxp; {long} werkt ook, en {short} ook zolang geen andere XP-Mod het gebruikt. Alleen de SL kan ze gebruiken.',
+        'Elk commando begint met !lazyxp; {long} werkt ook, en {short} ook zolang geen andere XP-Mod het gebruikt. Alleen de GM kan ze gebruiken.',
       targets:
         'Commando’s voor personages gebruiken de geselecteerde tokens, of --ids gevolgd door personage- of token-ID’s gescheiden door komma’s.',
       colCommand: 'Commando',
@@ -359,8 +400,9 @@ export default {
       points: [
         'Automatisch: als een personage in Roll20 (Jumpgate) als Party Member is aangevinkt, deelt de Roll20-groep de XP; anders doet elk personage dat door een speler wordt bestuurd.',
         'Personages die alleen door “Alle spelers” worden bestuurd, zoals hulptokens, tellen niet mee.',
-        'Aan groep toevoegen en Uit groep halen vinken Party Member aan of uit voor de geselecteerde personages.',
-        'Uitsluiten haalt een personage definitief uit de groep; Opnemen zet het terug.',
+        '‘Selectie aan groep toevoegen’ en ‘Selectie verwijderen’ vinken Party Member aan of uit voor de geselecteerde personages.',
+        '‘Uitsluiten’ haalt een personage definitief uit de groep; ‘Opnemen’ zet het terug.',
+        '‘Geen XP’ houdt een familiar, huisdier, rijdier of volgeling in de groep maar geeft het geen XP: het krijgt geen aandeel en geen bonus, en als het verslagen wordt, telt dat nooit als een verslagen wezen. ‘Krijgt XP’ maakt dit ongedaan.',
         'Een personage dat door meerdere spelers wordt bestuurd, telt één keer.',
       ],
     },
@@ -368,11 +410,11 @@ export default {
       heading: 'De XP verdelen',
       points: [
         'De sessie-XP wordt gedeeld door het aantal aandelen: één per groepslid, plus eventuele extra aandelen.',
-        'Afwezige personages krijgen de instelling Aandeel afwezigen (standaard 0%). Afwezigheid geldt voor één sessie.',
+        'Afwezige personages krijgen wat de instelling ‘Aandeel afwezigen’ aangeeft (standaard 0%). Afwezigheid geldt maar voor één sessie.',
         'Een personage kan een ander aandeel hebben, zoals 0,5 voor een sidekick.',
         'Bonus-XP gaat naar de gekozen personages bovenop hun aandeel.',
         'XP die niet gelijk te verdelen is, gaat mee naar de volgende sessie.',
-        'Met XP uitbetalen op instant wordt elke toekenning meteen verdeeld en uitbetaald.',
+        'Met ‘XP uitbetalen’ op instant wordt elke toekenning meteen verdeeld en uitbetaald.',
       ],
     },
     kills: {
@@ -382,20 +424,21 @@ export default {
         'Wijzigingen door TokenMod, door de sheet of door andere Mods via het gekoppelde attribuut worden ook opgemerkt.',
         'Alleen tokens van personages buiten de groep die door geen enkele speler worden bestuurd, tellen mee, en elke token maar één keer per sessie.',
         'De XP komt van de sheet: de XP-waarde van het wezen, of zijn uitdagingsgraad.',
-        'Vraag de SL (de standaard) fluistert een melding met Toevoegen, Ander bedrag en Negeren. Automatisch toevoegen slaat de melding over.',
+        '‘Vraag de GM’ (de standaard) fluistert een melding met ‘Toevoegen’, ‘Ander bedrag’ en ‘Negeren’. ‘Automatisch toevoegen’ slaat de melding over.',
+        '‘Negeren’ voegt geen XP toe. Als je van gedachten verandert, werken ‘Toevoegen’ en ‘Ander bedrag’ nog tot het einde van de sessie.',
       ],
     },
     levels: {
       heading: 'Niveaustijgingen',
       points: [
         'Nadat de XP is geschreven, controleert LazyExperience de niveautabel van het systeem en meldt het wanneer een personage genoeg XP heeft voor een nieuw niveau.',
-        'Op de D&D 2024-sheet drukt de speler dan op de niveau-omhoogknop van de sheet.',
+        'Op de D&D 2024-sheet drukt de speler dan op de knop Level Up van de sheet.',
       ],
     },
     systems: {
       heading: 'Spelsystemen',
       intro:
-        'LazyExperience kiest een profiel op basis van de sheet van elk personage. Stel Spelsysteem in om er een af te dwingen, of op custom om zelf de velden op te geven.',
+        'LazyExperience kiest een profiel op basis van de sheet van elk personage. Stel ‘Spelsysteem’ in om er een af te dwingen, of op custom om zelf de velden op te geven.',
       colSystem: 'Systeem',
       colId: 'ID',
       colSheets: 'Sheets',
@@ -410,14 +453,15 @@ export default {
         'Kies de sheet op naam in de Instellingen van het spel. Sheets die niet in de lijst staan, gebruiken de gangbare veldnamen experience, xp en level, of stel Spelsysteem in op custom.',
         'Getest in Roll20 betekent dat XP in een Jumpgate-spel naar die sheet is geschreven, de eigen berekeningen van de sheet zijn uitgevoerd, en verslagen wezens en niveaumeldingen zijn gecontroleerd.',
         'Beacon-sheets zoals D&D 2024 hebben Mod sandbox v1.5 nodig, en een Mod kan ze niet op 0 XP zetten.',
-        'Pathfinder 1E volgt de instelling Pathfinder 1E-traject (gemiddeld, tenzij je die wijzigt) en schrijft de XP tot het volgende niveau in het vak op de sheet. Het traject kan per niveau wisselen, bijvoorbeeld snel voor niveau 1 tot 3, gemiddeld tot 13 en daarna langzaam. Starfinder gebruikt het vak voor XP tot het volgende niveau op de sheet, of een eigen tabel als het leeg is.',
+        'Pathfinder 1E volgt de instelling ‘Pathfinder 1E-traject’ (gemiddeld, tenzij je die wijzigt) en schrijft de XP tot het volgende niveau in het vak op de sheet. Het traject kan per niveau wisselen, bijvoorbeeld snel voor niveau 1 tot 3, gemiddeld tot 13 en daarna langzaam. Starfinder gebruikt het vak voor XP tot het volgende niveau op de sheet, of een eigen tabel als het leeg is.',
         'WFRP 4E: elke toekenning wordt als rij toegevoegd aan de Experience-lijst van de sheet, maar de sheet herberekende zijn XP-totalen niet tijdens het testen, dus controleer ze op de sheet.',
         'Savage Worlds, 13th Age, Cosmere en Call of Cthulhu hebben geen XP die een Mod kan schrijven.',
       ],
     },
     settings: {
       heading: 'Instellingen',
-      intro: 'Wijzig instellingen op de instellingenkaart, of met !lazyxp set <setting> <value>.',
+      intro:
+        'Wijzig instellingen op de instellingenkaart, of met !lazyxp set <instelling> <waarde>.',
       colKey: 'Instelling',
       colName: 'Naam',
       colDesc: 'Wat het doet',
@@ -438,15 +482,16 @@ export default {
       points: [
         'Er wordt niets naar D&D 2024-sheets geschreven: controleer of het spel Mod sandbox v1.5 gebruikt (!lazyxp status).',
         'Een wezen geeft 0 XP: de sheet heeft geen XP of uitdagingsgraad. Gebruik Ander bedrag, of !lazyxp kill --xp 100.',
-        'Verslagen wezens worden niet opgemerkt: controleer of HP-balk de balk is met de hitpoints.',
+        'Verslagen wezens worden niet opgemerkt: controleer of ‘HP-balk’ de balk is met de hitpoints.',
         '!xp doet niets: een andere XP-Mod gebruikt het. Gebruik !lazyxp.',
       ],
     },
     languages: {
       heading: 'Talen',
       body: 'Kies een taal met !lazyxp lang. Chatkaarten en handouts veranderen meteen.',
-      colLanguage: 'Taal',
-      colNative: 'Naam',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
+      colName: 'Taal',
+      colNative: 'Eigen naam',
       colCode: 'Code',
     },
     credits: {

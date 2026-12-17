@@ -3,12 +3,12 @@
 // TokenMod, a marker going on, or DeathTracker 1.0 reporting a death. Each token
 // counts once per session.
 
-import { buildButton, buildSecondaryButton, whisper } from './chat.js';
+import { primaryButton, buildButtonGrid, button, whisper } from './chat.js';
 import { COMMAND, RECENT_ATTR_MS, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { averagePartyLevel, controllingPlayers, isOnRoster } from './roster.js';
 import { readCreatureXp } from './sheets.js';
-import { addToPool } from './session.js';
+import { addToPool, validXp } from './session.js';
 import { getConfig, getSession } from './state.js';
 import { escapeForChat, formatNumber, isRecord, toText } from './utils.js';
 
@@ -200,7 +200,8 @@ export async function noticeDefeat(token, { xp = null, manual = false } = {}) {
     tokenId: token.id,
     characterId: character.id,
     name,
-    xp: Number.isFinite(value) ? value : 0,
+    // An amount the session would refuse counts as no XP, so the GM is asked for one.
+    xp: validXp(value) ?? 0,
     status: 'pending',
     at: Date.now(),
   };
@@ -221,22 +222,31 @@ export async function noticeDefeat(token, { xp = null, manual = false } = {}) {
  */
 function promptGm(kill) {
   const lang = getConfig().language;
-  const name = escapeForChat(kill.name);
-  const lines = [];
+  const name = `<strong>${escapeForChat(kill.name)}</strong>`;
+  const xp = formatNumber(kill.xp);
+  const confirm = `${COMMAND} kill confirm ${kill.tokenId}`;
+  const xpPrompt = t('prompts.xp', lang);
+  const ignore = button(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`);
   if (kill.xp > 0) {
-    lines.push(
-      `<div>${t('kills.prompt', lang, { name: `<strong>${name}</strong>`, xp: `<strong>${formatNumber(kill.xp)}</strong>` })}</div>`
-    );
-    lines.push(
-      `<div style="margin-top:4px">${buildButton(t('buttons.addKill', lang, { xp: formatNumber(kill.xp) }), `${COMMAND} kill confirm ${kill.tokenId}`)}${buildSecondaryButton(t('buttons.otherXp', lang), `${COMMAND} kill confirm ${kill.tokenId} ?{${t('prompts.xp', lang)}|${kill.xp}}`)}${buildSecondaryButton(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`)}</div>`
-    );
-  } else {
-    lines.push(`<div>${t('kills.noXp', lang, { name: `<strong>${name}</strong>` })}</div>`);
-    lines.push(
-      `<div style="margin-top:4px">${buildButton(t('buttons.otherXp', lang), `${COMMAND} kill confirm ${kill.tokenId} ?{${t('prompts.xp', lang)}}`)}${buildSecondaryButton(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`)}</div>`
-    );
+    const text = t('kills.prompt', lang, { name, xp: `<strong>${xp}</strong>` });
+    const other = `${confirm} ?{${xpPrompt}|${kill.xp}}`;
+    whisper(null, t('titles.defeated', lang), [
+      `<div>${text}</div>`,
+      buildButtonGrid([
+        primaryButton(t('buttons.addKill', lang, { xp }), confirm),
+        button(t('buttons.otherXp', lang), other),
+        ignore,
+      ]),
+    ]);
+    return;
   }
-  whisper(null, t('titles.defeated', lang), lines);
+  whisper(null, t('titles.defeated', lang), [
+    `<div>${t('kills.noXp', lang, { name })}</div>`,
+    buildButtonGrid([
+      primaryButton(t('buttons.otherXp', lang), `${confirm} ?{${xpPrompt}}`),
+      ignore,
+    ]),
+  ]);
 }
 
 /**
@@ -244,13 +254,13 @@ function promptGm(kill) {
  *
  * @param {string} tokenId Token ID.
  * @param {number} [xp] XP (defaults to the recorded amount).
- * @returns {boolean} True when added.
+ * @returns {boolean} True when added. A refused amount leaves the defeat as it was.
  */
 export function confirmKill(tokenId, xp) {
   const kill = getSession().kills[tokenId];
   if (!kill || kill.status === 'added') return false;
-  const amount = Number.isFinite(xp) ? xp : kill.xp;
-  if (!(amount > 0)) return false;
+  const amount = validXp(Number.isFinite(xp) ? xp : kill.xp);
+  if (amount === null) return false;
   kill.xp = amount;
   kill.status = 'added';
   void addToPool(amount, t('kills.reason', getConfig().language, { name: kill.name }), {
@@ -261,14 +271,14 @@ export function confirmKill(tokenId, xp) {
 }
 
 /**
- * Ignores a recorded defeat.
+ * Ignores a recorded defeat. The GM can still add it later in the session.
  *
  * @param {string} tokenId Token ID.
- * @returns {boolean} True when there was a pending defeat.
+ * @returns {boolean} True when the defeat is now ignored, or already was.
  */
 export function ignoreKill(tokenId) {
   const kill = getSession().kills[tokenId];
-  if (!kill || kill.status !== 'pending') return false;
+  if (kill?.status !== 'pending' && kill?.status !== 'ignored') return false;
   kill.status = 'ignored';
   return true;
 }
