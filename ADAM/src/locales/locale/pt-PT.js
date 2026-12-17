@@ -1,0 +1,333 @@
+const TRANSLATION = {
+  titles: {
+    error: 'Erro',
+    noTokenSelected: 'Nenhum token selecionado',
+    tokenError: 'Erro de token',
+    missingDirection: 'Falta a direção',
+    invalidDirection: 'Direção inválida',
+    missingState: 'Falta o estado',
+    invalidState: 'Estado inválido',
+    missingAction: 'Falta a ação',
+    invalidAction: 'Ação inválida',
+    accessDenied: 'Acesso negado',
+    invalidValue: 'Valor inválido',
+    unknownCommand: 'Comando desconhecido',
+    moveError: 'Erro de movimento',
+    macroExists: 'A macro já existe',
+    macroInstalled: 'Macro instalada',
+    invalidUsage: 'Sintaxe incorreta',
+    profileAssigned: 'Perfil atribuído',
+    profileRemoved: 'Perfil retirado',
+    unknownProfile: 'Perfil desconhecido',
+    configuration: 'Definições',
+    settingsReset: 'Definições repostas',
+    scriptReady: 'Mod pronto',
+    versionInfo: 'Informações da versão',
+    creditsTitle: 'Créditos',
+    adamsMenu: 'A.D.A.M. – Painel de controlo',
+    adamsHelp: 'A.D.A.M. – Ajuda',
+    adamsSettings: 'A.D.A.M. – Definições',
+    profiles: 'Perfis configurados',
+    tokenProfile: 'Perfil do token',
+    success: 'Feito',
+    langSet: 'Idioma alterado',
+    langInvalid: 'Idioma inválido',
+    profileCreated: 'Perfil criado',
+    profileUpdated: 'Perfil atualizado',
+    profileDeleted: 'Perfil eliminado',
+    profileRenamed: 'Perfil renomeado',
+    draftSubmitted: 'Rascunho enviado',
+    draftApproved: 'Rascunho aprovado',
+    draftRejected: 'Rascunho rejeitado',
+    pendingDrafts: 'Rascunhos de perfil pendentes',
+    profileCreationMode: 'Criação de perfis',
+    draftNotification: 'Rascunho de perfil pendente',
+    welcome: 'Bem-vindo ao A.D.A.M.',
+  },
+  errors: {
+    noTokenSelected:
+      'Nenhum token selecionado. Selecione primeiro um token e depois clique numa direção.',
+    noTokenSelectedStill: 'Continua sem nenhum token selecionado.',
+    noTokenSelectedPersistent: 'Admiro a sua persistência. Selecione primeiro um token.',
+    tokenNotFound: 'Não foi possível encontrar o token selecionado.',
+    missingDirection:
+      'Indique uma direção. Exemplo: <code>!adam --move n</code><br><em>Direções: n, ne, e, se, s, sw, w, nw</em>',
+    invalidDirection:
+      'Direção desconhecida: <strong>{value}</strong><br><br>Valores possíveis: n, ne, e, se, s, sw, w, nw (ou o nome completo, como north, northeast)',
+    missingState: 'Indique um estado.<br>Valores possíveis: {states}',
+    invalidState:
+      'Estado desconhecido: <strong>{value}</strong><br><br>Valores possíveis: {states}',
+    missingAction: 'Indique uma ação. Exemplos: help, spellcast, rage, dash, sneak, idle, combat',
+    invalidAction: 'Ação desconhecida: <strong>{value}</strong><br><br>Ações conhecidas: {actions}',
+    accessDeniedConfig: 'Só o Mestre pode alterar as definições.',
+    accessDeniedProfileAssign: 'Só o Mestre pode atribuir perfis.',
+    accessDeniedProfileRemove: 'Só o Mestre pode retirar perfis.',
+    accessDeniedMacro: 'Só o Mestre pode instalar a macro.',
+    accessDeniedReset: 'Só o Mestre pode repor as definições.',
+    unknownCommand:
+      'Comando desconhecido. Escreva <code>!adam --help</code> para ver a lista de comandos.',
+    moveFailed: 'Não foi possível mover.',
+    gridSizeInvalid: 'O tamanho da grelha tem de ser um número inteiro entre 10 e 1000 (píxeis).',
+    moveDistanceInvalid:
+      'A distância de movimento tem de ser um número inteiro entre 1 e 20 (quadrados).',
+    autoFaceInvalid: 'A orientação automática só aceita on ou off.',
+    humourInvalid: 'O humor só aceita on ou off.',
+    langInvalid: 'Idioma inválido. Idiomas disponíveis: {locales}',
+    profileUsage:
+      'Sintaxe: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
+    profileAssignUsage: 'Sintaxe: <code>!adam --profile assign &lt;profileId&gt;</code>',
+    profileUnknown:
+      'O perfil <strong>{id}</strong> não existe. Escreva <code>!adam --profile list</code> para ver os perfis disponíveis.',
+    profileUnknownSub:
+      'Subcomando de perfil desconhecido: <strong>{sub}</strong><br><br>Valores possíveis: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+    profileIdInvalid:
+      'ID de perfil inválido: <strong>{id}</strong>. Utilize apenas letras, números, hífenes e sublinhados (máximo de 50 caracteres).',
+    profileAlreadyExists:
+      'O perfil <strong>{id}</strong> já existe. Altere-o com <code>!adam --profile edit-side</code> ou elimine-o primeiro.',
+    profileNotFound: 'Perfil <strong>{id}</strong> não encontrado.',
+    profileCreateUsage:
+      'Sintaxe: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileEditSideUsage:
+      'Sintaxe: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+    profileRenameUsage:
+      'Sintaxe: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileDeleteUsage: 'Sintaxe: <code>!adam --profile delete &lt;profileId&gt;</code>',
+    profileDraftUsage:
+      'Sintaxe: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileDraftSideUsage:
+      'Sintaxe: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+    profileDraftNotFound:
+      'Não há nenhum rascunho pendente para <strong>{id}</strong>. Envie um com <code>!adam --profile draft</code>.',
+    profileGmOnly: 'Só o Mestre pode criar perfis.',
+    profileEditGmOnly: 'Só o Mestre pode alterar este perfil.',
+    profileDeleteGmOnly: 'Só o Mestre pode eliminar este perfil.',
+    profileGlobalReadOnly:
+      'O perfil <strong>{id}</strong> é um perfil global e só o Mestre o pode alterar.',
+    profileNotOwned: 'O perfil <strong>{id}</strong> não é seu, por isso não o pode alterar.',
+    profileModeRequiresDraft:
+      'Neste jogo, os perfis novos precisam da aprovação do Mestre. Envie um rascunho com <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+    profileAssignNoControl: 'Só pode atribuir perfis pessoais aos tokens que controla.',
+    profileAssignNotOwned:
+      'Só pode atribuir os seus próprios perfis, e só aos tokens que controla. O perfil <strong>{id}</strong> pertence a outro jogador.',
+    profileCreationModeInvalid:
+      'Modo de criação de perfis inválido. Valores possíveis: gm-only, gm-approved, all-users.',
+    profileReviewGmOnly: 'Só o Mestre pode rever os rascunhos pendentes.',
+    profileApproveGmOnly: 'Só o Mestre pode aprovar rascunhos de perfil.',
+    profileRejectGmOnly: 'Só o Mestre pode rejeitar rascunhos de perfil.',
+    invalidAnimSet: 'O conjunto de animação tem de ser north ou south.',
+    invalidSideNumber: 'O número da face tem de ser um número inteiro positivo (1 ou mais).',
+    noDrafts: 'Não há rascunhos de perfil pendentes.',
+    profileDraftConflict:
+      'Já existe um rascunho pendente para <strong>{id}</strong> e pertence a outro jogador.',
+    profileDraftNotGmApproved:
+      'Só é possível enviar rascunhos quando o modo de criação de perfis é <code>gm-approved</code>.',
+    profileApproveConflict:
+      'Já existe um perfil ativo chamado <strong>{id}</strong>. Elimine-o antes de aprovar este rascunho.',
+    macroExists: 'Já existe uma macro chamada «<strong>{name}</strong>».',
+    showReadyMessageInvalid: 'A mensagem de pronto só aceita on ou off.',
+    simonUnknown:
+      'O Simon não sabe fazer isto: <em>{command}</em><br><br>Experimente: <code>!simon says move n</code>',
+  },
+  confirm: {
+    facing: '<strong>{token}</strong> está agora virado para <strong>{direction}</strong>.',
+    stateSet: 'Estado de <strong>{token}</strong>: <strong>{state}</strong>.',
+    actionSet:
+      '<strong>{token}</strong> – ação: <strong>{action}</strong> → estado: <strong>{state}</strong>.',
+    profileAssigned: 'Perfil <strong>{id}</strong> atribuído a <strong>{token}</strong>.',
+    profileRemoved: 'Perfil retirado de <strong>{token}</strong>.',
+    profileCreated: 'Perfil <strong>{id}</strong> criado.',
+    profileSideSet: 'Perfil <strong>{id}</strong>: {state}/{animSet} → face {number}.',
+    profileRenamed: 'Perfil <strong>{id}</strong> renomeado para <strong>{name}</strong>.',
+    profileDeleted: 'Perfil <strong>{id}</strong> eliminado.',
+    profileDraftSubmitted:
+      'Rascunho do perfil <strong>{id}</strong> enviado ao Mestre para aprovação.',
+    profileDraftApproved:
+      'Rascunho de perfil <strong>{id}</strong> aprovado e adicionado aos perfis ativos.',
+    profileDraftRejected: 'O rascunho do perfil <strong>{id}</strong> foi rejeitado.',
+    macroInstalled:
+      'A macro global «<strong>{name}</strong>» foi criada e está visível para todos os jogadores.',
+    configUpdated: 'Definições guardadas.',
+    settingsReset: '<strong>Todas as definições voltaram aos valores predefinidos.</strong>',
+    langSet: 'Idioma alterado para {locale}.',
+  },
+  settings: {
+    gridSize: 'Tamanho da grelha',
+    gridSizeDesc: '{size} px por quadrado',
+    moveDistance: 'Distância de movimento',
+    moveDistanceDesc: '{squares} quadrado(s) — {pixels} px por movimento',
+    autoFace: 'Orientação automática ao mover',
+    humour: 'Humor (easter eggs)',
+    language: 'Idioma',
+    profileCreationMode: 'Criação de perfis',
+    on: 'Ligado',
+    off: 'Desligado',
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+    },
+    moreInHelp: 'O folheto de ajuda lista todos os comandos e definições.',
+  },
+  profiles: {
+    none: 'Não há perfis de token animado configurados.',
+    noProfile: 'O token selecionado não tem nenhum perfil atribuído.',
+    id: 'ID do perfil',
+    displayName: 'Nome visível',
+    mappedStates: 'Estados associados',
+    noneValue: '(nenhum)',
+    personal: 'pessoal',
+    owner: 'Dono',
+    submittedBy: 'enviado por',
+    approveHint:
+      'Escreva !adam --profile approve &lt;id&gt; para aprovar ou reject &lt;id&gt; para rejeitar.',
+  },
+  menu: {
+    title: 'A.D.A.M. – Painel de controlo',
+    movement: 'Movimento',
+    facing: 'Orientação',
+    state: 'Estado',
+    stateLabel: 'Estado',
+    facingLabel: 'Orientação',
+    profileLabel: 'Perfil',
+    noProfile: 'Sem perfil',
+    help: 'Ajuda',
+    config: 'Definições',
+    states: {
+      idle: 'Parado',
+      combat: 'Combate',
+      walk: 'Andar',
+      dash: 'Disparada',
+      sneak: 'Furtividade',
+      rage: 'Fúria',
+      spellcasting: 'Conjurar',
+      help: 'Ajudar',
+    },
+  },
+  info: {
+    subtitle: 'Animated Direction And Movement',
+    versionLabel: 'Versão',
+    updatedLabel: 'Atualizado',
+    creditsBody:
+      'A.D.A.M.<br>Animated Direction And Movement<br><br>Movido a SIMON.<br>Que, garantidamente, não se chama Simon.',
+    ready: 'MOD PRONTO',
+  },
+  buttons: {
+    menu: 'Menu',
+    help: 'Ajuda',
+    settings: 'Definições',
+    hideReady: 'Ocultar ao carregar',
+    installMacro: 'Instalar macro',
+    helpHandout: 'Abrir o folheto de ajuda',
+  },
+  ready: {
+    body: '<strong>A.D.A.M. {version}</strong> está pronto.',
+    hint: 'Para ver um cartão curto sempre que a sandbox da API arrancar, ative «{setting}» nas Definições.',
+  },
+  welcome: {
+    body: '<strong>A.D.A.M. {version}</strong> está pronto. Selecione um token e abra o menu para o mover, orientar e animar, ou instale a macro ADAM-Menu para os seus jogadores.',
+  },
+  handout: {
+    intro:
+      'O A.D.A.M. move, roda e anima tokens com comandos de chat, com o painel de controlo ou com botões nas suas próprias entradas do diário.',
+    commands: {
+      heading: 'Comandos',
+      note: 'Escreva os comandos exatamente como aparecem: as palavras deles ficam em inglês em todos os idiomas.',
+      colCommand: 'Comando',
+      colDescription: 'O que faz',
+    },
+    settings: {
+      heading: 'Definições',
+      body: 'Só o Mestre pode alterar as definições. A maioria também se pode definir nas opções One-Click do Mod.',
+      colSetting: 'Definição',
+      colCommand: 'Comando',
+      colDefault: 'Predefinição',
+    },
+    languages: {
+      heading: 'Idiomas',
+      body: 'Escolha o idioma com !adam --config language <código>.',
+      switch: 'Clique num código para mudar para esse idioma.',
+      colCode: 'Código',
+      colName: 'Idioma',
+      colNative: 'Nome original',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Token desconhecido',
+  },
+  reference: {
+    movement: {
+      title: 'Movimento',
+      note: 'Direções: {directions} (ou o nome completo: north, northeast, etc.)',
+      move: 'Move o token selecionado um passo.',
+    },
+    facing: {
+      title: 'Orientação',
+      face: 'Roda o token sem o mover.',
+    },
+    state: {
+      title: 'Estado',
+      note: 'Estados: {states}',
+      state: 'Define o estado de movimento ou de ação do token.',
+      action: 'Outro nome para <code>--state</code>. Aceita também spellcast e mage-hand.',
+    },
+    menu: {
+      title: 'Menu',
+      menu: 'Abre o painel de controlo do A.D.A.M. para o token selecionado.',
+    },
+    config: {
+      title: 'Definições (Mestre)',
+      show: 'Mostra as definições atuais.',
+      gridSize: 'Píxeis por quadrado da grelha (predefinição: 70).',
+      moveDistance: 'Quadrados por movimento (predefinição: 1).',
+      autoFace: 'Roda o token na direção em que se move (predefinição: on).',
+      humour: 'Respostas com easter eggs (predefinição: on).',
+      language: 'Idioma das mensagens (por exemplo fr, de, ja).',
+      profileCreationMode:
+        'Quem pode criar perfis: gm-only (predefinição), gm-approved ou all-users.',
+      reset: 'Repõe todas as definições nos valores predefinidos.',
+    },
+    profiles: {
+      title: 'Perfis de token animado',
+      note: 'Um perfil liga o estado e a orientação de um token às faces de um token de tabela aleatória.',
+      list: 'Lista todos os perfis.',
+      show: 'Mostra o perfil do token selecionado.',
+      create: 'Cria um perfil novo e vazio.',
+      editSide: 'Escolhe a face mostrada para um estado e uma orientação.',
+      rename: 'Muda o nome de um perfil.',
+      delete: 'Elimina um perfil.',
+      assign: 'Atribui um perfil ao token selecionado.',
+      remove: 'Retira o perfil do token selecionado.',
+    },
+    drafts: {
+      title: 'Rascunhos para aprovação do Mestre',
+      draft: 'Envia um rascunho de perfil ao Mestre para revisão.',
+      draftSide: 'Escolhe, num rascunho, a face mostrada para um estado e uma orientação.',
+      review: 'Lista os rascunhos à espera de revisão (só o Mestre).',
+      approve: 'Aprova um rascunho (só o Mestre).',
+      reject: 'Rejeita um rascunho (só o Mestre).',
+    },
+    info: {
+      title: 'Informações',
+      version: 'Mostra a versão.',
+      credits: 'Mostra os créditos.',
+      help: 'Mostra esta ajuda.',
+      installMacro: 'Instala a macro ADAM-Menu (só o Mestre).',
+    },
+    simon: {
+      title: 'Alias easter egg',
+      move: 'O mesmo que <code>{command} --move</code>.',
+      state: 'O mesmo que <code>{command} --state</code>.',
+      face: 'O mesmo que <code>{command} --face</code>.',
+      action: 'O mesmo que <code>{command} --action</code>.',
+    },
+    journal: {
+      title: 'Painéis de controlo no diário',
+      note: 'Coloque botões nas suas próprias entradas do diário para criar painéis de controlo. Por exemplo:',
+      moveN: 'Mover para norte.',
+      moveNw: 'Mover para noroeste.',
+      menu: 'Abrir o painel de controlo.',
+    },
+  },
+};
+
+export default TRANSLATION;

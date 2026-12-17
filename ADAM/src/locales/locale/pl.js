@@ -1,0 +1,333 @@
+const TRANSLATION = {
+  titles: {
+    error: 'Błąd',
+    noTokenSelected: 'Nie wybrano żetonu',
+    tokenError: 'Błąd żetonu',
+    missingDirection: 'Brak kierunku',
+    invalidDirection: 'Nieprawidłowy kierunek',
+    missingState: 'Brak stanu',
+    invalidState: 'Nieprawidłowy stan',
+    missingAction: 'Brak akcji',
+    invalidAction: 'Nieprawidłowa akcja',
+    accessDenied: 'Odmowa dostępu',
+    invalidValue: 'Nieprawidłowa wartość',
+    unknownCommand: 'Nieznane polecenie',
+    moveError: 'Błąd ruchu',
+    macroExists: 'Makro już istnieje',
+    macroInstalled: 'Makro zainstalowane',
+    invalidUsage: 'Nieprawidłowe użycie',
+    profileAssigned: 'Profil przypisany',
+    profileRemoved: 'Profil odłączony',
+    unknownProfile: 'Nieznany profil',
+    configuration: 'Ustawienia',
+    settingsReset: 'Reset ustawień',
+    scriptReady: 'Mod gotowy',
+    versionInfo: 'Informacje o wersji',
+    creditsTitle: 'Twórcy',
+    adamsMenu: 'A.D.A.M. – Panel sterowania',
+    adamsHelp: 'A.D.A.M. – Pomoc',
+    adamsSettings: 'A.D.A.M. – Ustawienia',
+    profiles: 'Skonfigurowane profile',
+    tokenProfile: 'Profil żetonu',
+    success: 'Gotowe',
+    langSet: 'Ustawiono język',
+    langInvalid: 'Nieprawidłowy język',
+    profileCreated: 'Profil utworzony',
+    profileUpdated: 'Profil zaktualizowany',
+    profileDeleted: 'Profil usunięty',
+    profileRenamed: 'Zmieniono nazwę profilu',
+    draftSubmitted: 'Szkic przesłany',
+    draftApproved: 'Szkic zatwierdzony',
+    draftRejected: 'Szkic odrzucony',
+    pendingDrafts: 'Oczekujące szkice profili',
+    profileCreationMode: 'Tryb tworzenia profili',
+    draftNotification: 'Szkic profilu oczekuje',
+    welcome: 'Witaj w A.D.A.M.',
+  },
+  errors: {
+    noTokenSelected:
+      'Nie wybrano żetonu. Najpierw wybierz żeton, a następnie kliknij przycisk kierunku.',
+    noTokenSelectedStill: 'Nadal nie wybrano żetonu.',
+    noTokenSelectedPersistent: 'Podziwiam twoją wytrwałość. Najpierw wybierz żeton.',
+    tokenNotFound: 'Nie można znaleźć wybranego żetonu.',
+    missingDirection:
+      'Podaj kierunek. Przykład: <code>!adam --move n</code><br><em>Kierunki: n, ne, e, se, s, sw, w, nw</em>',
+    invalidDirection:
+      'Nieznany kierunek: <strong>{value}</strong><br><br>Dozwolone: n, ne, e, se, s, sw, w, nw (lub pełne nazwy, np. north, northeast)',
+    missingState: 'Podaj stan.<br>Dozwolone: {states}',
+    invalidState: 'Nieznany stan: <strong>{value}</strong><br><br>Dozwolone: {states}',
+    missingAction: 'Podaj akcję. Przykłady: help, spellcast, rage, dash, sneak, idle, combat',
+    invalidAction: 'Nieznana akcja: <strong>{value}</strong><br><br>Znane akcje: {actions}',
+    accessDeniedConfig: 'Ustawienia może zmieniać tylko MG.',
+    accessDeniedProfileAssign: 'Profile może przypisywać tylko MG.',
+    accessDeniedProfileRemove: 'Profile może odłączać tylko MG.',
+    accessDeniedMacro: 'Makra może instalować tylko MG.',
+    accessDeniedReset: 'Ustawienia może resetować tylko MG.',
+    unknownCommand:
+      'Nieznane polecenie. Wpisz <code>!adam --help</code>, aby zobaczyć listę dostępnych poleceń.',
+    moveFailed: 'Ruch nie powiódł się.',
+    gridSizeInvalid: 'Rozmiar siatki musi być liczbą całkowitą od 10 do 1000 (pikseli).',
+    moveDistanceInvalid: 'Odległość ruchu musi być liczbą całkowitą od 1 do 20 (pól).',
+    autoFaceInvalid: 'Wartość automatycznego obracania musi wynosić: on lub off.',
+    humourInvalid: 'Wartość humoru musi wynosić: on lub off.',
+    langInvalid: 'Nieprawidłowy kod języka. Obsługiwane: {locales}',
+    profileUsage:
+      'Użycie: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
+    profileAssignUsage: 'Użycie: <code>!adam --profile assign &lt;profileId&gt;</code>',
+    profileUnknown:
+      'Profil <strong>{id}</strong> nie istnieje. Użyj <code>!adam --profile list</code>, aby zobaczyć dostępne profile.',
+    profileUnknownSub:
+      'Nieznane podpolecenie profilu: <strong>{sub}</strong><br><br>Dozwolone: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+    profileIdInvalid:
+      'Nieprawidłowy identyfikator profilu: <strong>{id}</strong>. Używaj tylko liter, cyfr, łączników i podkreśleń (maks. 50 znaków).',
+    profileAlreadyExists:
+      'Profil <strong>{id}</strong> już istnieje. Użyj <code>!adam --profile edit-side</code>, aby go zmienić, albo najpierw go usuń.',
+    profileNotFound: 'Nie znaleziono profilu <strong>{id}</strong>.',
+    profileCreateUsage:
+      'Użycie: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileEditSideUsage:
+      'Użycie: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+    profileRenameUsage:
+      'Użycie: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileDeleteUsage: 'Użycie: <code>!adam --profile delete &lt;profileId&gt;</code>',
+    profileDraftUsage:
+      'Użycie: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileDraftSideUsage:
+      'Użycie: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+    profileDraftNotFound:
+      'Nie znaleziono oczekującego szkicu dla <strong>{id}</strong>. Prześlij go poleceniem <code>!adam --profile draft</code>.',
+    profileGmOnly: 'Profile może tworzyć tylko MG.',
+    profileEditGmOnly: 'Ten profil może zmieniać tylko MG.',
+    profileDeleteGmOnly: 'Ten profil może usunąć tylko MG.',
+    profileGlobalReadOnly:
+      'Profil <strong>{id}</strong> jest profilem globalnym i może go zmieniać tylko MG.',
+    profileNotOwned:
+      'Nie jesteś właścicielem profilu <strong>{id}</strong> i nie możesz go zmieniać.',
+    profileModeRequiresDraft:
+      'W tej grze tworzenie profili wymaga zatwierdzenia przez MG. Użyj <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>, aby przesłać szkic.',
+    profileAssignNoControl:
+      'Profile osobiste możesz przypisywać tylko do żetonów, które kontrolujesz.',
+    profileAssignNotOwned:
+      'Własne profile możesz przypisywać tylko do żetonów, które kontrolujesz. Profil <strong>{id}</strong> należy do innego gracza.',
+    profileCreationModeInvalid:
+      'Nieprawidłowy tryb tworzenia profili. Dozwolone: gm-only, gm-approved, all-users.',
+    profileReviewGmOnly: 'Tylko MG może przeglądać oczekujące szkice.',
+    profileApproveGmOnly: 'Tylko MG może zatwierdzać szkice profili.',
+    profileRejectGmOnly: 'Tylko MG może odrzucać szkice profili.',
+    invalidAnimSet: 'Zestaw animacji musi mieć wartość: north lub south.',
+    invalidSideNumber: 'Numer strony musi być dodatnią liczbą całkowitą (1 lub więcej).',
+    noDrafts: 'Brak oczekujących szkiców profili.',
+    profileDraftConflict:
+      'Oczekujący szkic dla <strong>{id}</strong> już istnieje i należy do innego gracza.',
+    profileDraftNotGmApproved:
+      'Przesyłanie szkiców jest dostępne tylko wtedy, gdy tryb tworzenia profili to <code>gm-approved</code>.',
+    profileApproveConflict:
+      'Aktywny profil o nazwie <strong>{id}</strong> już istnieje. Usuń go przed zatwierdzeniem tego szkicu.',
+    macroExists: 'Makro o nazwie „<strong>{name}</strong>” już istnieje.',
+    showReadyMessageInvalid: 'Wartość komunikatu gotowości musi wynosić: on lub off.',
+    simonUnknown:
+      'Simon nie wie, jak to zrobić: <em>{command}</em><br><br>Spróbuj: <code>!simon says move n</code>',
+  },
+  confirm: {
+    facing: '<strong>{token}</strong> jest teraz zwrócony na <strong>{direction}</strong>.',
+    stateSet: 'Stan żetonu <strong>{token}</strong> ustawiono na <strong>{state}</strong>.',
+    actionSet:
+      '<strong>{token}</strong> – akcja: <strong>{action}</strong> → stan: <strong>{state}</strong>.',
+    profileAssigned: 'Profil <strong>{id}</strong> przypisano do <strong>{token}</strong>.',
+    profileRemoved: 'Odłączono profil od <strong>{token}</strong>.',
+    profileCreated: 'Utworzono profil <strong>{id}</strong>.',
+    profileSideSet: 'Profil <strong>{id}</strong>: {state}/{animSet} → strona {number}.',
+    profileRenamed: 'Zmieniono nazwę profilu <strong>{id}</strong> na <strong>{name}</strong>.',
+    profileDeleted: 'Usunięto profil <strong>{id}</strong>.',
+    profileDraftSubmitted:
+      'Szkic profilu <strong>{id}</strong> przesłano do zatwierdzenia przez MG.',
+    profileDraftApproved:
+      'Szkic profilu <strong>{id}</strong> zatwierdzono i dodano do aktywnych profili.',
+    profileDraftRejected: 'Szkic profilu <strong>{id}</strong> został odrzucony.',
+    macroInstalled:
+      'Utworzono globalne makro „<strong>{name}</strong>”, widoczne dla wszystkich graczy.',
+    configUpdated: 'Zaktualizowano ustawienia.',
+    settingsReset: '<strong>Przywrócono ustawienia domyślne.</strong>',
+    langSet: 'Ustawiono język: {locale}.',
+  },
+  settings: {
+    gridSize: 'Rozmiar siatki',
+    gridSizeDesc: '{size}px na pole',
+    moveDistance: 'Odległość ruchu',
+    moveDistanceDesc: 'Pola: {squares} — {pixels}px na ruch',
+    autoFace: 'Automatyczne obracanie przy ruchu',
+    humour: 'Humor (easter eggi)',
+    language: 'Język',
+    profileCreationMode: 'Tryb tworzenia profili',
+    on: 'Wł.',
+    off: 'Wył.',
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+    },
+    moreInHelp: 'Wszystkie polecenia i ustawienia znajdziesz w materiale Pomoc.',
+  },
+  profiles: {
+    none: 'Nie skonfigurowano żadnych profili animowanych żetonów.',
+    noProfile: 'Wybrany żeton nie ma przypisanego profilu.',
+    id: 'ID profilu',
+    displayName: 'Nazwa wyświetlana',
+    mappedStates: 'Przypisane stany',
+    noneValue: '(brak)',
+    personal: 'osobisty',
+    owner: 'Właściciel',
+    submittedBy: 'przesłał(a)',
+    approveHint:
+      'Użyj !adam --profile approve &lt;id&gt;, aby zatwierdzić, lub reject &lt;id&gt;, aby odrzucić.',
+  },
+  menu: {
+    title: 'A.D.A.M. – Panel sterowania',
+    movement: 'Ruch',
+    facing: 'Kierunek',
+    state: 'Stan',
+    stateLabel: 'Stan',
+    facingLabel: 'Kierunek',
+    profileLabel: 'Profil',
+    noProfile: 'Brak profilu',
+    help: 'Pomoc',
+    config: 'Ustawienia',
+    states: {
+      idle: 'Spoczynek',
+      combat: 'Walka',
+      walk: 'Chód',
+      dash: 'Sprint',
+      sneak: 'Skradanie',
+      rage: 'Szał',
+      spellcasting: 'Rzucanie czaru',
+      help: 'Pomoc',
+    },
+  },
+  info: {
+    subtitle: 'Animated Direction And Movement',
+    versionLabel: 'Wersja',
+    updatedLabel: 'Zaktualizowano',
+    creditsBody:
+      'A.D.A.M.<br>Animated Direction And Movement<br><br>Napędza go SIMON.<br>I na pewno nie nazywa się Simon.',
+    ready: 'MOD GOTOWY',
+  },
+  buttons: {
+    menu: 'Menu',
+    help: 'Pomoc',
+    settings: 'Ustawienia',
+    hideReady: 'Ukryj przy wczytaniu',
+    installMacro: 'Zainstaluj makro',
+    helpHandout: 'Otwórz materiał Pomoc',
+  },
+  ready: {
+    body: '<strong>A.D.A.M. {version}</strong> jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+  },
+  welcome: {
+    body: '<strong>A.D.A.M. {version}</strong> jest gotowy. Wybierz żeton i otwórz menu, aby go przesuwać, obracać i animować, albo zainstaluj makro ADAM-Menu dla graczy.',
+  },
+  handout: {
+    intro:
+      'A.D.A.M. przesuwa, obraca i animuje żetony za pomocą poleceń czatu, menu panelu sterowania lub przycisków w twoich własnych wpisach dziennika.',
+    commands: {
+      heading: 'Polecenia',
+      note: 'Wpisuj polecenia dokładnie tak, jak są podane: ich słowa w każdym języku pozostają po angielsku.',
+      colCommand: 'Polecenie',
+      colDescription: 'Działanie',
+    },
+    settings: {
+      heading: 'Ustawienia',
+      body: 'Ustawienia może zmieniać tylko MG. Większość z nich można też ustawić w opcjach One-Click moda.',
+      colSetting: 'Ustawienie',
+      colCommand: 'Polecenie',
+      colDefault: 'Domyślnie',
+    },
+    languages: {
+      heading: 'Języki',
+      body: 'Wybierz język poleceniem !adam --config language <code>.',
+      switch: 'Kliknij kod, aby przełączyć się na ten język.',
+      colCode: 'Kod',
+      colName: 'Język',
+      colNative: 'Nazwa rodzima',
+    },
+  },
+  names: {
+    token: 'Żeton',
+    unknownToken: 'Nieznany żeton',
+  },
+  reference: {
+    movement: {
+      title: 'Ruch',
+      note: 'Kierunki: {directions} (lub pełne nazwy: north, northeast itd.)',
+      move: 'Przesuwa wybrany żeton o jeden krok.',
+    },
+    facing: {
+      title: 'Kierunek',
+      face: 'Obraca żeton bez przesuwania go.',
+    },
+    state: {
+      title: 'Stan',
+      note: 'Stany: {states}',
+      state: 'Ustawia stan ruchu lub akcji żetonu.',
+      action: 'Inna nazwa <code>--state</code>. Przyjmuje też spellcast i mage-hand.',
+    },
+    menu: {
+      title: 'Menu',
+      menu: 'Otwiera panel sterowania A.D.A.M. dla wybranego żetonu.',
+    },
+    config: {
+      title: 'Ustawienia (MG)',
+      show: 'Pokazuje bieżące ustawienia.',
+      gridSize: 'Liczba pikseli na pole siatki (domyślnie: 70).',
+      moveDistance: 'Liczba pól na jeden ruch (domyślnie: 1).',
+      autoFace: 'Obraca żeton, gdy się porusza (domyślnie: on).',
+      humour: 'Żartobliwe odpowiedzi – easter eggi (domyślnie: on).',
+      language: 'Język komunikatów (np. fr, de, ja).',
+      profileCreationMode:
+        'Kto może tworzyć profile: gm-only (domyślnie), gm-approved lub all-users.',
+      reset: 'Przywraca wszystkie ustawienia domyślne.',
+    },
+    profiles: {
+      title: 'Profile animowanych żetonów',
+      note: 'Profil łączy stan i kierunek żetonu ze stronami żetonu z tabeli losowej.',
+      list: 'Wyświetla wszystkie profile.',
+      show: 'Pokazuje profil wybranego żetonu.',
+      create: 'Tworzy nowy, pusty profil.',
+      editSide: 'Wybiera stronę pokazywaną dla danego stanu i kierunku.',
+      rename: 'Zmienia nazwę profilu.',
+      delete: 'Usuwa profil.',
+      assign: 'Przypisuje profil do wybranego żetonu.',
+      remove: 'Odłącza profil od wybranego żetonu.',
+    },
+    drafts: {
+      title: 'Szkice do zatwierdzenia przez MG',
+      draft: 'Przesyła szkic profilu do przejrzenia przez MG.',
+      draftSide: 'Wybiera w szkicu stronę pokazywaną dla danego stanu i kierunku.',
+      review: 'Wyświetla szkice czekające na przejrzenie (tylko MG).',
+      approve: 'Zatwierdza szkic (tylko MG).',
+      reject: 'Odrzuca szkic (tylko MG).',
+    },
+    info: {
+      title: 'Informacje',
+      version: 'Pokazuje wersję.',
+      credits: 'Pokazuje twórców.',
+      help: 'Pokazuje tę pomoc.',
+      installMacro: 'Instaluje makro ADAM-Menu (tylko MG).',
+    },
+    simon: {
+      title: 'Żartobliwy alias',
+      move: 'To samo co <code>{command} --move</code>.',
+      state: 'To samo co <code>{command} --state</code>.',
+      face: 'To samo co <code>{command} --face</code>.',
+      action: 'To samo co <code>{command} --action</code>.',
+    },
+    journal: {
+      title: 'Panele sterowania w dzienniku',
+      note: 'Umieść przyciski we własnych wpisach dziennika, aby zrobić z nich panele sterowania. Na przykład:',
+      moveN: 'Ruch na północ.',
+      moveNw: 'Ruch na północny zachód.',
+      menu: 'Otwiera panel sterowania.',
+    },
+  },
+};
+
+export default TRANSLATION;

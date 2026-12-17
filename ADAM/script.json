@@ -1,0 +1,109 @@
+{
+  "name": "ADAM",
+  "script": "ADAM.js",
+  "version": "1.0.0",
+  "description": "A.D.A.M. (Animated Direction And Movement) — A Roll20 API mod for directional token movement, token facing, movement states, and optional animated token side switching via rollable table tokens.\n\nSelect a token and use !adam --move <direction> to move it, !adam --face <direction> to set facing, !adam --state <state> to set a movement or combat state, or !adam --menu to open the control deck.\n\nFor instructions open the ADAM - Help handout or run `!adam --help` in game.",
+  "authors": "MidNiteShadow7",
+  "roll20userid": "16506286",
+  "useroptions": [
+    {
+      "name": "grid-size",
+      "displayname": "Grid size (pixels)",
+      "type": "text",
+      "default": "70",
+      "description": "Pixels per grid square on your map, 10 to 1000. The Roll20 default is 70."
+    },
+    {
+      "name": "move-distance",
+      "displayname": "Move distance (squares)",
+      "type": "text",
+      "default": "1",
+      "description": "Number of grid squares to move per move command, 1 to 20."
+    },
+    {
+      "name": "auto-face",
+      "displayname": "Auto-face on move",
+      "type": "select",
+      "options": ["on", "off"],
+      "default": "on",
+      "description": "Automatically rotate the token to face the movement direction."
+    },
+    {
+      "name": "humour",
+      "displayname": "Humour (easter eggs)",
+      "type": "select",
+      "options": ["on", "off"],
+      "default": "on",
+      "description": "Enable easter egg humour responses."
+    },
+    {
+      "name": "language",
+      "displayname": "Language",
+      "type": "select",
+      "options": [
+        "af",
+        "ca",
+        "zh-TW",
+        "cs",
+        "da",
+        "nl",
+        "en-US",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-PT",
+        "pt-BR",
+        "ru",
+        "es",
+        "sv",
+        "tr",
+        "uk"
+      ],
+      "default": "en-US",
+      "description": "Output language for chat messages and the Help handout."
+    },
+    {
+      "name": "show-ready-message",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
+    }
+  ],
+  "dependencies": [],
+  "modifies": {
+    "state.ADAM": "read,write",
+    "graphic.left": "read,write",
+    "graphic.top": "read,write",
+    "graphic.rotation": "read,write",
+    "graphic.currentSide": "read,write",
+    "graphic.width": "read",
+    "graphic.height": "read",
+    "graphic.pageid": "read",
+    "graphic.name": "read",
+    "graphic.controlledby": "read",
+    "graphic.represents": "read",
+    "character.controlledby": "read",
+    "player.displayname": "read",
+    "handout.name": "read,write",
+    "handout.notes": "read,write",
+    "handout.avatar": "read,write",
+    "handout.inplayerjournals": "read,write",
+    "handout.controlledby": "read,write",
+    "macro.name": "read,write",
+    "macro.action": "write",
+    "macro.isvisibleto": "write",
+    "page.width": "read",
+    "page.height": "read"
+  },
+  "conflicts": [],
+  "previousversions": []
+}

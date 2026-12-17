@@ -1,0 +1,333 @@
+const TRANSLATION = {
+  titles: {
+    error: 'Hiba',
+    noTokenSelected: 'Nincs kijelölt token',
+    tokenError: 'Tokenhiba',
+    missingDirection: 'Hiányzó irány',
+    invalidDirection: 'Érvénytelen irány',
+    missingState: 'Hiányzó állapot',
+    invalidState: 'Érvénytelen állapot',
+    missingAction: 'Hiányzó művelet',
+    invalidAction: 'Érvénytelen művelet',
+    accessDenied: 'Hozzáférés megtagadva',
+    invalidValue: 'Érvénytelen érték',
+    unknownCommand: 'Ismeretlen parancs',
+    moveError: 'Mozgatási hiba',
+    macroExists: 'A makró már létezik',
+    macroInstalled: 'Makró telepítve',
+    invalidUsage: 'Érvénytelen használat',
+    profileAssigned: 'Profil hozzárendelve',
+    profileRemoved: 'Profil eltávolítva',
+    unknownProfile: 'Ismeretlen profil',
+    configuration: 'Beállítások',
+    settingsReset: 'Beállítások visszaállítva',
+    scriptReady: 'A mod kész',
+    versionInfo: 'Verzióinformáció',
+    creditsTitle: 'Készítők',
+    adamsMenu: 'A.D.A.M. vezérlőpult',
+    adamsHelp: 'A.D.A.M. súgó',
+    adamsSettings: 'A.D.A.M. beállítások',
+    profiles: 'Beállított profilok',
+    tokenProfile: 'Tokenprofil',
+    success: 'Sikerült',
+    langSet: 'Nyelv beállítva',
+    langInvalid: 'Érvénytelen nyelv',
+    profileCreated: 'Profil létrehozva',
+    profileUpdated: 'Profil frissítve',
+    profileDeleted: 'Profil törölve',
+    profileRenamed: 'Profil átnevezve',
+    draftSubmitted: 'Vázlat beküldve',
+    draftApproved: 'Vázlat jóváhagyva',
+    draftRejected: 'Vázlat elutasítva',
+    pendingDrafts: 'Függőben lévő profilvázlatok',
+    profileCreationMode: 'Profillétrehozási mód',
+    draftNotification: 'Profilvázlat függőben',
+    welcome: 'Üdvözöl az A.D.A.M.',
+  },
+  errors: {
+    noTokenSelected:
+      'Nincs kijelölt token. Előbb jelölj ki egy tokent, majd kattints egy iránygombra.',
+    noTokenSelectedStill: 'Még mindig nincs kijelölt token.',
+    noTokenSelectedPersistent: 'Csodálom a kitartásodat. Előbb jelölj ki egy tokent.',
+    tokenNotFound: 'A kijelölt token nem található.',
+    missingDirection:
+      'Adj meg egy irányt. Példa: <code>!adam --move n</code><br><em>Irányok: n, ne, e, se, s, sw, w, nw</em>',
+    invalidDirection:
+      'Ismeretlen irány: <strong>{value}</strong><br><br>Érvényes: n, ne, e, se, s, sw, w, nw (vagy teljes nevek, például north, northeast)',
+    missingState: 'Adj meg egy állapotot.<br>Érvényes: {states}',
+    invalidState: 'Ismeretlen állapot: <strong>{value}</strong><br><br>Érvényes: {states}',
+    missingAction:
+      'Adj meg egy műveletet. Példák: help, spellcast, rage, dash, sneak, idle, combat',
+    invalidAction:
+      'Ismeretlen művelet: <strong>{value}</strong><br><br>Ismert műveletek: {actions}',
+    accessDeniedConfig: 'A beállításokat csak a KM módosíthatja.',
+    accessDeniedProfileAssign: 'Profilt csak a KM rendelhet hozzá.',
+    accessDeniedProfileRemove: 'Profilt csak a KM távolíthat el.',
+    accessDeniedMacro: 'A makrót csak a KM telepítheti.',
+    accessDeniedReset: 'A beállításokat csak a KM állíthatja vissza.',
+    unknownCommand:
+      'Ismeretlen parancs. Az elérhető parancsok listájához próbáld ki a <code>!adam --help</code> parancsot.',
+    moveFailed: 'A mozgatás nem sikerült.',
+    gridSizeInvalid: 'A rácsméretnek 10 és 1000 közötti egész számnak kell lennie (pixel).',
+    moveDistanceInvalid: 'A mozgási távolságnak 1 és 20 közötti egész számnak kell lennie (mező).',
+    autoFaceInvalid: 'Az automatikus fordulás értéke csak on vagy off lehet.',
+    humourInvalid: 'A humor értéke csak on vagy off lehet.',
+    langInvalid: 'Érvénytelen nyelv. Támogatott: {locales}',
+    profileUsage:
+      'Használat: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
+    profileAssignUsage: 'Használat: <code>!adam --profile assign &lt;profileId&gt;</code>',
+    profileUnknown:
+      'A(z) <strong>{id}</strong> profil nem létezik. Az elérhető profilokat a <code>!adam --profile list</code> paranccsal láthatod.',
+    profileUnknownSub:
+      'Ismeretlen profil-alparancs: <strong>{sub}</strong><br><br>Érvényes: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+    profileIdInvalid:
+      'Érvénytelen profilazonosító: <strong>{id}</strong>. Csak betűket, számokat, kötőjeleket és aláhúzásjeleket használj (legfeljebb 50 karakter).',
+    profileAlreadyExists:
+      'A(z) <strong>{id}</strong> profil már létezik. Módosítsd a <code>!adam --profile edit-side</code> paranccsal, vagy előbb töröld.',
+    profileNotFound: 'A(z) <strong>{id}</strong> profil nem található.',
+    profileCreateUsage:
+      'Használat: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileEditSideUsage:
+      'Használat: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+    profileRenameUsage:
+      'Használat: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileDeleteUsage: 'Használat: <code>!adam --profile delete &lt;profileId&gt;</code>',
+    profileDraftUsage:
+      'Használat: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
+    profileDraftSideUsage:
+      'Használat: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+    profileDraftNotFound:
+      'Nincs függőben lévő vázlat ehhez: <strong>{id}</strong>. Küldj be egyet a <code>!adam --profile draft</code> paranccsal.',
+    profileGmOnly: 'Profilt csak a KM hozhat létre.',
+    profileEditGmOnly: 'Ezt a profilt csak a KM módosíthatja.',
+    profileDeleteGmOnly: 'Ezt a profilt csak a KM törölheti.',
+    profileGlobalReadOnly:
+      'A(z) <strong>{id}</strong> profil globális profil, és csak a KM módosíthatja.',
+    profileNotOwned: 'A(z) <strong>{id}</strong> profil nem a tiéd, ezért nem módosíthatod.',
+    profileModeRequiresDraft:
+      'Ebben a játékban a profil létrehozásához a KM jóváhagyása szükséges. Vázlat beküldéséhez használd a <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> parancsot.',
+    profileAssignNoControl: 'Személyes profilt csak az általad irányított tokenekhez rendelhetsz.',
+    profileAssignNotOwned:
+      'A saját profiljaidat csak az általad irányított tokenekhez rendelheted. A(z) <strong>{id}</strong> profil egy másik játékosé.',
+    profileCreationModeInvalid:
+      'Érvénytelen profillétrehozási mód. Érvényes: gm-only, gm-approved, all-users.',
+    profileReviewGmOnly: 'Csak a KM tekintheti át a függőben lévő vázlatokat.',
+    profileApproveGmOnly: 'Csak a KM hagyhatja jóvá a profilvázlatokat.',
+    profileRejectGmOnly: 'Csak a KM utasíthatja el a profilvázlatokat.',
+    invalidAnimSet: 'Az animációs készlet csak north vagy south lehet.',
+    invalidSideNumber: 'Az oldal sorszámának pozitív egész számnak kell lennie (1 vagy nagyobb).',
+    noDrafts: 'Nincsenek függőben lévő profilvázlatok.',
+    profileDraftConflict:
+      'A(z) <strong>{id}</strong> profilhoz már létezik függőben lévő vázlat, és egy másik játékosé.',
+    profileDraftNotGmApproved:
+      'Vázlatot csak akkor lehet beküldeni, ha a profillétrehozási mód <code>gm-approved</code>.',
+    profileApproveConflict:
+      'Már létezik <strong>{id}</strong> nevű aktív profil. A vázlat jóváhagyása előtt töröld.',
+    macroExists: 'Már létezik „<strong>{name}</strong>” nevű makró.',
+    showReadyMessageInvalid: 'A „kész” üzenet értéke csak on vagy off lehet.',
+    simonUnknown:
+      'Simon nem tudja, hogyan kell ezt: <em>{command}</em><br><br>Próbáld így: <code>!simon says move n</code>',
+  },
+  confirm: {
+    facing: '<strong>{token}</strong> most erre néz: <strong>{direction}</strong>.',
+    stateSet: '<strong>{token}</strong> állapota beállítva: <strong>{state}</strong>.',
+    actionSet:
+      '<strong>{token}</strong> művelet: <strong>{action}</strong> → állapot: <strong>{state}</strong>.',
+    profileAssigned:
+      'A(z) <strong>{id}</strong> profil hozzárendelve ehhez: <strong>{token}</strong>.',
+    profileRemoved: 'Profil eltávolítva innen: <strong>{token}</strong>.',
+    profileCreated: 'A(z) <strong>{id}</strong> profil létrehozva.',
+    profileSideSet: 'Profil <strong>{id}</strong>: {state}/{animSet} → {number}. oldal.',
+    profileRenamed: 'A(z) <strong>{id}</strong> profil új neve: <strong>{name}</strong>.',
+    profileDeleted: 'A(z) <strong>{id}</strong> profil törölve.',
+    profileDraftSubmitted: 'A(z) <strong>{id}</strong> profil vázlata beküldve a KM jóváhagyására.',
+    profileDraftApproved:
+      'A(z) <strong>{id}</strong> profilvázlat jóváhagyva, és hozzáadva az aktív profilokhoz.',
+    profileDraftRejected: 'A(z) <strong>{id}</strong> profilvázlat elutasítva.',
+    macroInstalled:
+      'A(z) „<strong>{name}</strong>” globális makró létrejött, és minden játékos számára látható.',
+    configUpdated: 'Beállítások frissítve.',
+    settingsReset: '<strong>A beállítások visszaálltak a gyári alapértékekre.</strong>',
+    langSet: 'Nyelv beállítva: {locale}.',
+  },
+  settings: {
+    gridSize: 'Rácsméret',
+    gridSizeDesc: '{size} px mezőnként',
+    moveDistance: 'Mozgási távolság',
+    moveDistanceDesc: '{squares} mező – {pixels} px lépésenként',
+    autoFace: 'Automatikus fordulás mozgáskor',
+    humour: 'Humor (easter eggek)',
+    language: 'Nyelv',
+    profileCreationMode: 'Profillétrehozási mód',
+    on: 'Be',
+    off: 'Ki',
+    showReadyMessage: {
+      label: 'Kész üzenet megjelenítése betöltéskor',
+      desc: 'Az API-homokozó minden indításakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+    },
+    moreInHelp: 'A Súgó segédanyag minden parancsot és beállítást felsorol.',
+  },
+  profiles: {
+    none: 'Nincs beállított animált tokenprofil.',
+    noProfile: 'A kijelölt tokenhez nincs profil rendelve.',
+    id: 'Profilazonosító',
+    displayName: 'Megjelenített név',
+    mappedStates: 'Hozzárendelt állapotok',
+    noneValue: '(nincs)',
+    personal: 'személyes',
+    owner: 'Tulajdonos',
+    submittedBy: 'beküldte:',
+    approveHint:
+      'Jóváhagyáshoz használd az !adam --profile approve &lt;id&gt;, elutasításhoz a reject &lt;id&gt; parancsot.',
+  },
+  menu: {
+    title: 'A.D.A.M. vezérlőpult',
+    movement: 'Mozgás',
+    facing: 'Nézési irány',
+    state: 'Állapot',
+    stateLabel: 'Állapot',
+    facingLabel: 'Nézési irány',
+    profileLabel: 'Profil',
+    noProfile: 'Nincs profil',
+    help: 'Súgó',
+    config: 'Beállítások',
+    states: {
+      idle: 'Várakozás',
+      combat: 'Harc',
+      walk: 'Járás',
+      dash: 'Futás',
+      sneak: 'Lopakodás',
+      rage: 'Dühöngés',
+      spellcasting: 'Varázslás',
+      help: 'Segítség',
+    },
+  },
+  info: {
+    subtitle: 'Animated Direction And Movement',
+    versionLabel: 'Verzió',
+    updatedLabel: 'Frissítve',
+    creditsBody:
+      'A.D.A.M.<br>Animated Direction And Movement<br><br>Hajtóereje: SIMON.<br>És egészen biztosan nem Simonnak hívják.',
+    ready: 'A MOD KÉSZ',
+  },
+  buttons: {
+    menu: 'Menü',
+    help: 'Súgó',
+    settings: 'Beállítások',
+    hideReady: 'Elrejtés betöltéskor',
+    installMacro: 'Makró telepítése',
+    helpHandout: 'Súgó segédanyag megnyitása',
+  },
+  ready: {
+    body: 'Az <strong>A.D.A.M. {version}</strong> készen áll.',
+    hint: 'Ha az API-homokozó minden indításakor szeretnél egy rövid „kész” kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
+  welcome: {
+    body: 'Az <strong>A.D.A.M. {version}</strong> készen áll. Jelölj ki egy tokent, és nyisd meg a menüt, hogy mozgasd, fordítsd és animáld, vagy telepítsd az ADAM-Menu makrót a játékosaidnak.',
+  },
+  handout: {
+    intro:
+      'Az A.D.A.M. csetparancsokkal, a vezérlőpult menüjével vagy a saját naplóbejegyzéseidben lévő gombokkal mozgatja, fordítja és animálja a tokeneket.',
+    commands: {
+      heading: 'Parancsok',
+      note: 'A parancsokat pontosan úgy írd be, ahogy itt látod: a szavaik minden nyelven angolok maradnak.',
+      colCommand: 'Parancs',
+      colDescription: 'Mit csinál',
+    },
+    settings: {
+      heading: 'Beállítások',
+      body: 'A beállításokat csak a KM módosíthatja. A legtöbb a mod One-Click beállításaiban is megadható.',
+      colSetting: 'Beállítás',
+      colCommand: 'Parancs',
+      colDefault: 'Alapértelmezett',
+    },
+    languages: {
+      heading: 'Nyelvek',
+      body: 'A nyelvet a !adam --config language <code> paranccsal választhatod ki.',
+      switch: 'Kattints egy kódra, hogy arra a nyelvre válts.',
+      colCode: 'Kód',
+      colName: 'Nyelv',
+      colNative: 'Eredeti név',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Ismeretlen token',
+  },
+  reference: {
+    movement: {
+      title: 'Mozgás',
+      note: 'Irányok: {directions} (vagy teljes nevek: north, northeast stb.)',
+      move: 'Egy lépéssel arrébb viszi a kijelölt tokent.',
+    },
+    facing: {
+      title: 'Nézési irány',
+      face: 'Elfordítja a tokent anélkül, hogy elmozdítaná.',
+    },
+    state: {
+      title: 'Állapot',
+      note: 'Állapotok: {states}',
+      state: 'Beállítja a token mozgási vagy cselekvési állapotát.',
+      action: 'A <code>--state</code> másik neve. A spellcast és a mage-hand értéket is elfogadja.',
+    },
+    menu: {
+      title: 'Menü',
+      menu: 'Megnyitja az A.D.A.M. vezérlőpultját a kijelölt tokenhez.',
+    },
+    config: {
+      title: 'Beállítások (KM)',
+      show: 'Megmutatja a jelenlegi beállításokat.',
+      gridSize: 'Pixel rácsmezőnként (alapértelmezés: 70).',
+      moveDistance: 'Mező lépésenként (alapértelmezés: 1).',
+      autoFace: 'Mozgáskor elfordítja a tokent (alapértelmezés: on).',
+      humour: 'Tréfás easter egg válaszok (alapértelmezés: on).',
+      language: 'Az üzenetek nyelve (például fr, de, ja).',
+      profileCreationMode:
+        'Ki hozhat létre profilt: gm-only (alapértelmezés), gm-approved vagy all-users.',
+      reset: 'Minden beállítást visszaállít az alapértékre.',
+    },
+    profiles: {
+      title: 'Animált tokenprofilok',
+      note: 'A profil a token állapotát és nézési irányát egy dobótáblás token oldalaihoz köti.',
+      list: 'Felsorolja az összes profilt.',
+      show: 'Megmutatja a kijelölt token profilját.',
+      create: 'Új, üres profilt hoz létre.',
+      editSide: 'Kiválasztja, melyik oldal látszik egy állapotnál és nézési iránynál.',
+      rename: 'Átnevezi a profilt.',
+      delete: 'Törli a profilt.',
+      assign: 'Profilt rendel a kijelölt tokenhez.',
+      remove: 'Leveszi a profilt a kijelölt tokenről.',
+    },
+    drafts: {
+      title: 'Vázlatok a KM jóváhagyására',
+      draft: 'Profilvázlatot küld be a KM-nek átnézésre.',
+      draftSide: 'Kiválasztja a vázlatban, melyik oldal látszik egy állapotnál és nézési iránynál.',
+      review: 'Felsorolja az átnézésre váró vázlatokat (csak KM).',
+      approve: 'Jóváhagy egy vázlatot (csak KM).',
+      reject: 'Elutasít egy vázlatot (csak KM).',
+    },
+    info: {
+      title: 'Információ',
+      version: 'Megmutatja a verziót.',
+      credits: 'Megmutatja a készítőket.',
+      help: 'Megmutatja ezt a súgót.',
+      installMacro: 'Telepíti az ADAM-Menu makrót (csak KM).',
+    },
+    simon: {
+      title: 'Tréfás álnév',
+      move: 'Ugyanaz, mint a <code>{command} --move</code>.',
+      state: 'Ugyanaz, mint a <code>{command} --state</code>.',
+      face: 'Ugyanaz, mint a <code>{command} --face</code>.',
+      action: 'Ugyanaz, mint a <code>{command} --action</code>.',
+    },
+    journal: {
+      title: 'Vezérlőpultok a naplóban',
+      note: 'Tegyél gombokat a saját naplóbejegyzéseidbe, és máris vezérlőpultjaid lesznek. Például:',
+      moveN: 'Lépés északra.',
+      moveNw: 'Lépés északnyugatra.',
+      menu: 'Megnyitja a vezérlőpultot.',
+    },
+  },
+};
+
+export default TRANSLATION;
