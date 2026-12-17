@@ -1,3 +1,7 @@
+node_modules
+coverage/
+
 *.zip
 *alpha*
 *beta*
+preview.html
