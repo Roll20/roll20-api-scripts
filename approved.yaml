@@ -1536,10 +1536,46 @@ Layout:
 - "Layout"
 - "Utility"
 
-ClassKit:
-- "ClassKit"
-- "Utility"
-
 ASHDOM-Companion:
 - "ASHDOM Companion"
+- "Utility"
+
+CreatureGen:
+- "CreatureGen"
+- "Utility"
+
+ClassKit:
+- "5E 2024 Class Kits"
+- "Utility"
+
+CoreKit:
+- "5E 2024 Core Kit"
+- "Utility"
+
+GMKit:
+- "5E 2024 GM Kit"
+- "Utility"
+
+NPCKit:
+- "5E 2024 NPC Kit"
+- "Utility"
+
+SpellKit:
+- "5E 2024 Spell Kit"
+- "Utility"
+
+EffectsKit:
+- "5E Effects Kit"
+- "Utility"
+
+PlaceKit:
+- "5E Place Kit"
+- "Utility"
+
+TableHelper:
+- "5E Table Helper"
+- "Utility"
+
+BloodAndHonor:
+- "Blood and Honor"
 - "Utility"
