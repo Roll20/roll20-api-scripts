@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.5.0
- * Built: 2026-12-15T01:06:12.062Z
+ * Built: 2026-12-17T12:27:42.606Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.5.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-15T01:06:12.062Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-17T12:27:42.606Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
