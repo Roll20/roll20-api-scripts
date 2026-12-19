@@ -67,6 +67,7 @@ export default {
     ignore: 'Ohita',
     trackPlan: 'Sekoitettu',
     hideReady: 'Piilota käynnistyksessä',
+    newCampaign: 'Uusi kampanja',
   },
   prompts: {
     xp: 'XP',
@@ -267,6 +268,10 @@ export default {
     nothingToUndoInstant:
       'Viimeisin XP on jo maksettu. Korjaa se käyttämällä give-komentoa negatiivisella määrällä.',
     sessionReset: 'Session XP ja bonukset tyhjennettiin. Mitään ei maksettu.',
+    campaignConfirm:
+      'Aloitetaanko uusi kampanja? Session numero palaa ykköseen, maksamaton XP ja poissaolot tyhjennetään, ja uusi sessioloki aloitetaan. Vanha loki säilyy monisteena. Asetukset, seurue ja hahmolomakkeiden XP eivät muutu.',
+    campaignReset: 'Uusi kampanja alkaa sessiosta 1. Maksamaton XP tyhjennettiin.',
+    campaignLogKept: 'Vanha sessioloki on nyt moniste {name}.',
     absent: 'Merkitty poissaoleviksi tässä sessiossa: {names}.',
     present: 'Merkitty paikalla oleviksi: {names}.',
     party: {
@@ -343,6 +348,8 @@ export default {
     undo: 'Ota takaisin viimeisin palkkio, jos sitä ei ole maksettu.',
     end: 'Päätä sessio: maksa XP, ilmoita siitä ja kirjaa se lokiin.',
     resetSession: 'Tyhjennä session XP maksamatta sitä.',
+    resetCampaign:
+      'Aloita uusi kampanja: takaisin sessioon 1 ilman maksamatonta XP:tä ja uudella sessiolokilla. Kysyy ensin ja säilyttää vanhan lokin.',
     show: 'Näytä kunkin seurueen jäsenen XP ja taso lomakkeelta.',
     roster: 'Näytä seuruekortti.',
     party: 'Merkitse tai poista merkintä Roll20:n Party Member -ruudusta valituille hahmoille.',

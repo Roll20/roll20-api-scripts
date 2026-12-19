@@ -67,6 +67,7 @@ export default {
     ignore: 'Yoksay',
     trackPlan: 'Karışık',
     hideReady: 'Açılışta Gizle',
+    newCampaign: 'Yeni Kampanya',
   },
   prompts: {
     xp: 'XP',
@@ -267,6 +268,10 @@ export default {
     nothingToUndoInstant:
       'En son XP zaten ödendi. Düzeltmek için give komutunu negatif bir miktarla kullan.',
     sessionReset: 'Oturum XP’si ve bonuslar temizlendi. Hiçbir şey ödenmedi.',
+    campaignConfirm:
+      'Yeni bir kampanya başlatılsın mı? Oturum numarası 1’e döner, ödenmemiş XP ve yokluklar temizlenir ve yeni bir Oturum Günlüğü başlar. Eski günlük belge olarak saklanır. Ayarlar, grup ve karakter kâğıtlarındaki XP değişmez.',
+    campaignReset: 'Yeni kampanya 1. oturumdan başlıyor. Ödenmemiş XP temizlendi.',
+    campaignLogKept: 'Eski Oturum Günlüğü artık şu belge: {name}.',
     absent: 'Bu oturuma gelmedi olarak işaretlenenler: {names}.',
     present: 'Geldi olarak işaretlenenler: {names}.',
     party: {
@@ -343,6 +348,8 @@ export default {
     undo: 'Henüz ödenmediyse son ödülü geri al.',
     end: 'Oturumu bitir: XP’yi öde, duyur ve günlüğe kaydet.',
     resetSession: 'Oturum XP’sini ödemeden temizle.',
+    resetCampaign:
+      'Yeni bir kampanya başlat: 1. oturuma dön, ödenmemiş XP temizlensin ve yeni bir Oturum Günlüğü başlasın. Önce sorar ve eski günlüğü saklar.',
     show: 'Her grup üyesinin kâğıttaki XP ve seviyesini göster.',
     roster: 'Grup kartını göster.',
     party:

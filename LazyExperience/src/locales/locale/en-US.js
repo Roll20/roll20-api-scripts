@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignore',
     trackPlan: 'Mixed',
     hideReady: 'Hide at load',
+    newCampaign: 'New Campaign',
   },
   prompts: {
     xp: 'XP',
@@ -258,6 +259,10 @@ export default {
     nothingToUndoInstant:
       'The latest XP has already been paid. Use give with a negative amount to correct it.',
     sessionReset: 'The session XP and bonuses were cleared. Nothing was paid.',
+    campaignConfirm:
+      'Start a new campaign? The session number goes back to 1, unpaid XP and absences are cleared, and a new Session Log is started. The old log is kept as a handout. The settings, the party and the XP on the character sheets do not change.',
+    campaignReset: 'A new campaign starts at session 1. Unpaid XP was cleared.',
+    campaignLogKept: 'The old Session Log is now the handout {name}.',
     absent: 'Marked absent this session: {names}.',
     present: 'Marked present: {names}.',
     party: {
@@ -335,6 +340,8 @@ export default {
     undo: 'Take back the latest award, if it has not been paid.',
     end: 'End the session: pay the XP, announce it and log it.',
     resetSession: 'Clear the session XP without paying it.',
+    resetCampaign:
+      'Start a new campaign: back to session 1, with no unpaid XP and a new Session Log. Asks first and keeps the old log.',
     show: 'Show each party member’s XP and level from the sheet.',
     roster: 'Show the party card.',
     party: 'Tick or untick Roll20’s Party Member box for the selected characters.',

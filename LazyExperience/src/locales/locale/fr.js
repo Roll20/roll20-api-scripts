@@ -68,6 +68,7 @@ export default {
     ignore: 'Ignorer',
     trackPlan: 'Mixte',
     hideReady: 'Masquer au chargement',
+    newCampaign: 'Nouvelle campagne',
   },
   prompts: {
     xp: 'PX',
@@ -277,6 +278,11 @@ export default {
     nothingToUndoInstant:
       'Les derniers PX ont déjà été versés. Utilisez give avec un montant négatif pour corriger.',
     sessionReset: 'Les PX de séance et les bonus ont été effacés. Rien n’a été versé.',
+    campaignConfirm:
+      'Commencer une nouvelle campagne ? Le numéro de séance revient à 1, les PX non versés et les absences sont effacés, et un nouveau journal de séance commence. L’ancien journal est conservé comme document. Les réglages, le groupe et les PX des fiches de personnage ne changent pas.',
+    campaignReset:
+      'Une nouvelle campagne commence à la séance 1. Les PX non versés ont été effacés.',
+    campaignLogKept: 'L’ancien journal de séance est maintenant le document {name}.',
     absent: 'Marqués absents pour cette séance : {names}.',
     present: 'Marqués présents : {names}.',
     party: {
@@ -355,6 +361,8 @@ export default {
     undo: 'Annule la dernière attribution, si elle n’a pas été versée.',
     end: 'Termine la séance : verse les PX, les annonce et les consigne.',
     resetSession: 'Efface les PX de la séance sans les verser.',
+    resetCampaign:
+      'Commence une nouvelle campagne : retour à la séance 1, sans PX non versés et avec un nouveau journal de séance. Demande d’abord confirmation et conserve l’ancien journal.',
     show: 'Affiche les PX et le niveau de chaque membre du groupe d’après la fiche.',
     roster: 'Affiche la carte du groupe.',
     party: 'Coche ou décoche la case Party Member de Roll20 pour les personnages sélectionnés.',

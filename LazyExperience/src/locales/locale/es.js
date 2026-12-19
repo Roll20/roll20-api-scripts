@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignorar',
     trackPlan: 'Mixta',
     hideReady: 'Ocultar al cargar',
+    newCampaign: 'Nueva campaña',
   },
   prompts: {
     xp: 'PX',
@@ -275,6 +276,10 @@ export default {
     nothingToUndoInstant:
       'Los últimos PX ya se han pagado. Usa give con una cantidad negativa para corregirlo.',
     sessionReset: 'Se borraron los PX de sesión y los extras. No se pagó nada.',
+    campaignConfirm:
+      '¿Empezar una nueva campaña? El número de sesión vuelve a 1, se borran los PX sin pagar y las ausencias, y empieza un nuevo registro de sesión. El registro antiguo se conserva como documento. Los ajustes, el grupo y los PX de las hojas de personaje no cambian.',
+    campaignReset: 'Empieza una nueva campaña en la sesión 1. Se borraron los PX sin pagar.',
+    campaignLogKept: 'El registro de sesión antiguo es ahora el documento {name}.',
     absent: 'Marcados como ausentes en esta sesión: {names}.',
     present: 'Marcados como presentes: {names}.',
     party: {
@@ -352,6 +357,8 @@ export default {
     undo: 'Deshace la última concesión, si aún no se ha pagado.',
     end: 'Termina la sesión: paga los PX, los anuncia y los registra.',
     resetSession: 'Borra los PX de la sesión sin pagarlos.',
+    resetCampaign:
+      'Empieza una nueva campaña: vuelve a la sesión 1, sin PX por pagar y con un nuevo registro de sesión. Pregunta antes y conserva el registro antiguo.',
     show: 'Muestra los PX y el nivel de cada miembro del grupo según la hoja.',
     roster: 'Muestra la tarjeta del grupo.',
     party: 'Marca o desmarca la casilla Party Member de Roll20 para los personajes seleccionados.',

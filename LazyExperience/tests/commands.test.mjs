@@ -102,12 +102,87 @@ test('reset session clears the XP and keeps the settings and session number', as
   assert.equal(g.lx().config.extraShares, 2);
 });
 
+test('reset campaign asks first and changes nothing until it is confirmed', async () => {
+  const g = await game();
+  await g.command('!lazyxp add 10');
+  await g.command('!lazyxp end');
+  await g.command('!lazyxp add 300');
+  await g.command('!lazyxp reset campaign');
+  assert.match(g.lastChat(), /Start a new campaign/);
+  assert.match(g.lastChat(), /!lazyxp reset campaign yes/);
+  assert.equal(g.lx().session.number, 2);
+  assert.equal(g.lx().session.pool, 300);
+  assert.equal(g.lx().history.length, 1);
+});
+
+test('reset campaign yes starts at session 1 and keeps the old log, party and settings', async () => {
+  const g = await game();
+  const logs = () =>
+    g.sandbox
+      .findObjs({ _type: 'handout' })
+      .filter((h) => h.get('name').startsWith('LazyExperience - Session Log'));
+  await g.command('!lazyxp set extraShares 1');
+  await g.command(`!lazyxp share 0.5 --ids ${g.atala.id}`);
+  await g.command('!lazyxp add 61 old quest');
+  await g.command('!lazyxp end');
+  await g.command(`!lazyxp absent --ids ${g.atala.id}`);
+  await g.command(`!lazyxp bonus 5 --ids ${g.kildrak.id}`);
+  await g.command('!lazyxp add 300');
+  const oldLog = logs()[0];
+  await g.command('!lazyxp reset campaign yes');
+
+  const { session, history, characters, config } = g.lx();
+  assert.deepEqual([session.number, session.pool, session.carried, history.length], [1, 0, 0, 0]);
+  assert.equal(Object.keys(session.bonuses).length, 0);
+  assert.equal(characters[g.atala.id].absent, false);
+  assert.equal(characters[g.atala.id].share, 0.5);
+  assert.equal(config.extraShares, 1);
+  assert.match(oldLog.get('name'), /^LazyExperience - Session Log to \d{4}-\d\d-\d\d$/);
+  assert.ok(g.lastChat().includes(oldLog.get('name')));
+
+  await g.command('!lazyxp add 90 new quest');
+  await g.command('!lazyxp end');
+  const newLog = logs().find((h) => h.id !== oldLog.id);
+  assert.equal(newLog.get('name'), 'LazyExperience - Session Log');
+  assert.match(newLog.get('notes'), /Session 1 /);
+  assert.match(newLog.get('notes'), /new quest/);
+  assert.doesNotMatch(newLog.get('notes'), /old quest/);
+  assert.match(oldLog.get('notes'), /old quest/);
+});
+
+test('level-ups are announced again after reset campaign', async () => {
+  const g = await game();
+  const notices = () => g.chat.filter((c) => /has enough XP for level 2/.test(c.text)).length;
+  const before = g.sandbox.state.LazyExperience;
+  await g.command(`!lazyxp give 300 --ids ${g.kildrak.id}`);
+  assert.equal(notices(), 1);
+  assert.equal(before.characters[g.kildrak.id].notified, 2);
+  await g.command('!lazyxp reset campaign yes');
+  await g.command(`!lazyxp give 1 --ids ${g.kildrak.id}`);
+  assert.equal(notices(), 2);
+});
+
+test('reset campaign works before any session has ended', async () => {
+  const g = await game();
+  await g.command('!lazyxp reset campaign yes');
+  assert.equal(g.lx().session.number, 1);
+  assert.doesNotMatch(g.lastChat(), /old Session Log/);
+});
+
 test('reset with an unknown word is refused and keeps the settings', async () => {
   const g = await game();
   await g.command('!lazyxp set extraShares 2');
   await g.command('!lazyxp reset campain');
   assert.match(g.lastChat(), /Unknown command/);
   assert.equal(g.lx().config.extraShares, 2);
+});
+
+test('only the GM can start a new campaign', async () => {
+  const g = await game();
+  await g.command('!lazyxp add 10');
+  await g.command('!lazyxp end');
+  await g.command('!lazyxp reset campaign yes', [], 'p1');
+  assert.equal(g.lx().session.number, 2);
 });
 
 test('undo takes back a bonus, and a defeat does not come back for the same token', async () => {

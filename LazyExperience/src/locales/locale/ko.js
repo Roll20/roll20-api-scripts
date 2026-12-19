@@ -67,6 +67,7 @@ export default {
     ignore: '무시',
     trackPlan: '혼합',
     hideReady: '시작 시 숨기기',
+    newCampaign: '새 캠페인',
   },
   prompts: {
     xp: 'XP',
@@ -265,6 +266,10 @@ export default {
     nothingToUndoInstant:
       '가장 최근의 XP는 이미 지급되었습니다. 바로잡으려면 음수 값으로 give를 사용하세요.',
     sessionReset: '세션 XP와 보너스를 지웠습니다. 지급된 것은 없습니다.',
+    campaignConfirm:
+      '새 캠페인을 시작할까요? 세션 번호가 1로 돌아가고, 지급되지 않은 XP와 결석 표시가 지워지며, 새 세션 기록이 시작됩니다. 이전 기록은 핸드아웃으로 남습니다. 설정, 파티, 캐릭터 시트의 XP는 바뀌지 않습니다.',
+    campaignReset: '새 캠페인이 세션 1부터 시작됩니다. 지급되지 않은 XP를 지웠습니다.',
+    campaignLogKept: '이전 세션 기록은 이제 다음 핸드아웃입니다: {name}.',
     absent: '이번 세션 결석으로 표시: {names}.',
     present: '출석으로 표시: {names}.',
     party: {
@@ -342,6 +347,8 @@ export default {
     undo: '가장 최근에 준 XP를 아직 지급되지 않았다면 되돌립니다.',
     end: '세션을 종료합니다: XP를 지급하고, 알리고, 기록합니다.',
     resetSession: '지급하지 않고 세션 XP를 지웁니다.',
+    resetCampaign:
+      '새 캠페인을 시작합니다. 세션 1로 돌아가고, 지급되지 않은 XP가 지워지며, 세션 기록이 새로 시작됩니다. 먼저 확인하고 이전 기록은 남겨 둡니다.',
     show: '시트에 있는 각 파티원의 XP와 레벨을 표시합니다.',
     roster: '파티 카드를 표시합니다.',
     party: '선택한 캐릭터의 Roll20 Party Member 체크를 켜거나 끕니다.',

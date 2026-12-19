@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignorer',
     trackPlan: 'Blandet',
     hideReady: 'Skjul ved start',
+    newCampaign: 'Ny kampagne',
   },
   prompts: {
     xp: 'XP',
@@ -266,6 +267,10 @@ export default {
     nothingToUndoInstant:
       'Den seneste XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
     sessionReset: 'Sessionens XP og bonusser blev ryddet. Intet blev udbetalt.',
+    campaignConfirm:
+      'Starte en ny kampagne? Sessionsnummeret går tilbage til 1, ikke-udbetalt XP og fravær ryddes, og en ny sessionslog begyndes. Den gamle log beholdes som handout. Indstillingerne, gruppen og XP på karakterarkene ændres ikke.',
+    campaignReset: 'En ny kampagne starter ved session 1. Ikke-udbetalt XP blev ryddet.',
+    campaignLogKept: 'Den gamle sessionslog er nu handouten {name}.',
     absent: 'Markeret som fraværende i denne session: {names}.',
     present: 'Markeret som til stede: {names}.',
     party: {
@@ -343,6 +348,8 @@ export default {
     undo: 'Tag den seneste tildeling tilbage, hvis den ikke er udbetalt.',
     end: 'Afslut sessionen: udbetal XP, meld det og log det.',
     resetSession: 'Ryd sessionens XP uden at udbetale den.',
+    resetCampaign:
+      'Start en ny kampagne: tilbage til session 1, uden ikke-udbetalt XP og med en ny sessionslog. Spørger først og beholder den gamle log.',
     show: 'Vis hvert gruppemedlems XP og niveau fra arket.',
     roster: 'Vis gruppekortet.',
     party: 'Sæt eller fjern kryds i Roll20s felt Party Member for de valgte karakterer.',

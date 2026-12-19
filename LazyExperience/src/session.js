@@ -390,6 +390,24 @@ export function resetSession() {
 }
 
 /**
+ * Starts a new campaign: session 1, nothing unpaid or carried over, an empty
+ * history, nobody absent, and level-up notices from the first level again.
+ * Settings and who is in the party are kept.
+ *
+ * @returns {void}
+ */
+export function resetCampaign() {
+  const s = getState();
+  s.session = newSession(1);
+  s.history = [];
+  for (const rec of Object.values(s.characters)) {
+    rec.absent = false;
+    rec.level = null;
+    rec.notified = null;
+  }
+}
+
+/**
  * Announces an instant award.
  *
  * @param {object} award Award.

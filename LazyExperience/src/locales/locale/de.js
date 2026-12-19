@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignorieren',
     trackPlan: 'Gemischt',
     hideReady: 'Beim Laden ausblenden',
+    newCampaign: 'Neue Kampagne',
   },
   prompts: {
     xp: 'EP',
@@ -268,6 +269,11 @@ export default {
     nothingToUndoInstant:
       'Die letzten EP wurden bereits ausgezahlt. Korrigiere sie mit give und einem negativen Betrag.',
     sessionReset: 'Die Sitzungs-EP und Boni wurden gelöscht. Es wurde nichts ausgezahlt.',
+    campaignConfirm:
+      'Eine neue Kampagne beginnen? Die Sitzungsnummer geht auf 1 zurück, nicht ausgezahlte EP und Abwesenheiten werden gelöscht, und ein neues Sitzungsprotokoll wird begonnen. Das alte Protokoll bleibt als Handout erhalten. Die Einstellungen, die Gruppe und die EP auf den Charakterbögen ändern sich nicht.',
+    campaignReset:
+      'Eine neue Kampagne beginnt bei Sitzung 1. Nicht ausgezahlte EP wurden gelöscht.',
+    campaignLogKept: 'Das alte Sitzungsprotokoll ist jetzt das Handout {name}.',
     absent: 'In dieser Sitzung als abwesend markiert: {names}.',
     present: 'Als anwesend markiert: {names}.',
     party: {
@@ -347,6 +353,8 @@ export default {
     undo: 'Nimmt die letzte Vergabe zurück, wenn sie noch nicht ausgezahlt ist.',
     end: 'Beendet die Sitzung: zahlt die EP aus, verkündet sie und protokolliert sie.',
     resetSession: 'Löscht die Sitzungs-EP, ohne sie auszuzahlen.',
+    resetCampaign:
+      'Beginnt eine neue Kampagne: zurück zu Sitzung 1, ohne offene EP und mit neuem Sitzungsprotokoll. Fragt vorher nach und behält das alte Protokoll.',
     show: 'Zeigt EP und Stufe jedes Gruppenmitglieds aus dem Bogen.',
     roster: 'Zeigt die Gruppenkarte.',
     party: 'Hakt das Kästchen Party Member von Roll20 für die ausgewählten Charaktere an oder ab.',

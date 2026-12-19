@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignorera',
     trackPlan: 'Blandad',
     hideReady: 'Dölj vid start',
+    newCampaign: 'Ny kampanj',
   },
   prompts: {
     xp: 'XP',
@@ -263,6 +264,10 @@ export default {
     nothingToUndoInstant:
       'Den senaste XP:n har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
     sessionReset: 'Spelmötets XP och bonusar rensades. Inget betalades ut.',
+    campaignConfirm:
+      'Starta en ny kampanj? Spelmötets nummer går tillbaka till 1, ej utbetald XP och frånvaro rensas och en ny spelmötslogg påbörjas. Den gamla loggen behålls som handout. Inställningarna, gruppen och XP på karaktärsbladen ändras inte.',
+    campaignReset: 'En ny kampanj börjar med spelmöte 1. Ej utbetald XP rensades.',
+    campaignLogKept: 'Den gamla spelmötsloggen är nu handouten {name}.',
     absent: 'Markerade som frånvarande i detta spelmöte: {names}.',
     present: 'Markerade som närvarande: {names}.',
     party: {
@@ -341,6 +346,8 @@ export default {
     undo: 'Ta tillbaka den senaste tilldelningen, om den inte har betalats ut.',
     end: 'Avsluta spelmötet: betala ut XP, tillkännage det och logga det.',
     resetSession: 'Rensa spelmötets XP utan att betala ut den.',
+    resetCampaign:
+      'Starta en ny kampanj: tillbaka till spelmöte 1, utan obetald XP och med en ny spelmötslogg. Frågar först och behåller den gamla loggen.',
     show: 'Visa varje gruppmedlems XP och nivå från bladet.',
     roster: 'Visa gruppkortet.',
     party: 'Kryssa i eller ur Roll20:s ruta Party Member för de valda karaktärerna.',

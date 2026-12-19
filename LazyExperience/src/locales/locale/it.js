@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignora',
     trackPlan: 'Mista',
     hideReady: 'Nascondi all’avvio',
+    newCampaign: 'Nuova campagna',
   },
   prompts: {
     xp: 'PE',
@@ -273,6 +274,11 @@ export default {
     nothingToUndoInstant:
       'Gli ultimi PE sono già stati pagati. Usa give con un importo negativo per correggere.',
     sessionReset: 'I PE di sessione e i bonus sono stati azzerati. Non è stato pagato nulla.',
+    campaignConfirm:
+      'Iniziare una nuova campagna? Il numero della sessione torna a 1, i PE non pagati e le assenze vengono azzerati e inizia un nuovo registro della sessione. Il vecchio registro resta come dispensa. Le impostazioni, il gruppo e i PE sulle schede dei personaggi non cambiano.',
+    campaignReset:
+      'Una nuova campagna inizia dalla sessione 1. I PE non pagati sono stati azzerati.',
+    campaignLogKept: 'Il vecchio registro della sessione è ora la dispensa {name}.',
     absent: 'Segnati come assenti in questa sessione: {names}.',
     present: 'Segnati come presenti: {names}.',
     party: {
@@ -351,6 +357,8 @@ export default {
     undo: 'Annulla l’ultima assegnazione, se non è ancora stata pagata.',
     end: 'Termina la sessione: paga i PE, li annuncia e li registra.',
     resetSession: 'Azzera i PE della sessione senza pagarli.',
+    resetCampaign:
+      'Inizia una nuova campagna: si torna alla sessione 1, senza PE non pagati e con un nuovo registro della sessione. Prima chiede conferma e conserva il vecchio registro.',
     show: 'Mostra i PE e il livello di ogni membro del gruppo dalla scheda.',
     roster: 'Mostra la scheda del gruppo.',
     party:

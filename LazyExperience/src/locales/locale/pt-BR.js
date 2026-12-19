@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignorar',
     trackPlan: 'Mista',
     hideReady: 'Ocultar ao carregar',
+    newCampaign: 'Nova campanha',
   },
   prompts: {
     xp: 'XP',
@@ -278,6 +279,10 @@ export default {
     nothingToUndo: 'Não há nada para desfazer nesta sessão.',
     nothingToUndoInstant: 'O último XP já foi pago. Use give com um valor negativo para corrigir.',
     sessionReset: 'O XP da sessão e os bônus foram apagados. Nada foi pago.',
+    campaignConfirm:
+      'Começar uma nova campanha? O número da sessão volta a 1, o XP não pago e as ausências são apagados, e um novo registro da sessão é iniciado. O registro antigo é mantido como folheto. As configurações, o grupo e o XP nas fichas de personagem não mudam.',
+    campaignReset: 'Uma nova campanha começa na sessão 1. O XP não pago foi apagado.',
+    campaignLogKept: 'O registro da sessão antigo agora é o folheto {name}.',
     absent: 'Marcados como ausentes nesta sessão: {names}.',
     present: 'Marcados como presentes: {names}.',
     party: {
@@ -355,6 +360,8 @@ export default {
     undo: 'Desfaz a última recompensa, se ainda não foi paga.',
     end: 'Encerra a sessão: paga o XP, anuncia e registra.',
     resetSession: 'Apaga o XP da sessão sem pagá-lo.',
+    resetCampaign:
+      'Começa uma nova campanha: volta à sessão 1, sem XP não pago e com um novo registro da sessão. Pergunta antes e mantém o registro antigo.',
     show: 'Mostra o XP e o nível de cada membro do grupo, conforme a ficha.',
     roster: 'Mostra o cartão do grupo.',
     party: 'Marca ou desmarca a caixa Party Member do Roll20 para os personagens selecionados.',

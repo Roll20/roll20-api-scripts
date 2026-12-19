@@ -40,7 +40,7 @@ async function everyMessage(g) {
     ...['', 'help', 'settings', 'status', 'roster', 'show', 'lang', 'log', 'nonsense', 'add lots'],
     ...['set payout wrong', 'add 90', 'undo', `bonus 5 --ids ${g.pc.id}`, 'kill', 'kill ignore x'],
     ...['add 60', 'end', 'set payout instant', 'add -5', 'add 90', 'journal', 'reset session'],
-    ...['reset wrong'],
+    ...['reset campaign', 'reset wrong'],
   ]) {
     await g.command(`!lazyxp ${c}`);
   }

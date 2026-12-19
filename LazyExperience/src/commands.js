@@ -1,6 +1,15 @@
 // Chat command parsing and handling.
 
-import { announce, buildNote, buildRow, whisper, whisperError, whisperWarning } from './chat.js';
+import {
+  announce,
+  buildButtonGrid,
+  buildNote,
+  buildRow,
+  primaryButton,
+  whisper,
+  whisperError,
+  whisperWarning,
+} from './chat.js';
 import {
   API_PLAYER_ID,
   BUILTIN_MARKERS,
@@ -19,7 +28,7 @@ import {
   SHORT_ALIAS,
 } from './constants.js';
 import { normalizeLocale, t } from './i18n.js';
-import { installHandouts } from './journals.js';
+import { archiveLog, installHandouts } from './journals.js';
 import { confirmKill, ignoreKill, noticeDefeat } from './kills.js';
 import { showLanguages, showMainMenu, showRoster, showSettings, showStatus } from './menu.js';
 import { controllingPlayers, getEarners, isNonEarner } from './roster.js';
@@ -28,6 +37,7 @@ import {
   addToPool,
   endSession,
   pay,
+  resetCampaign,
   resetSession,
   setAbsent,
   undoLast,
@@ -756,8 +766,32 @@ function cmdResetXp(ctx) {
 }
 
 /**
- * `reset session`, and 0.1's `reset` (the settings). Any other word is refused,
- * so a typing mistake does not reset the settings.
+ * `reset campaign`: asks first, then `reset campaign yes` goes back to session 1.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdResetCampaign({ who, lang, args }) {
+  const title = t('buttons.newCampaign', lang);
+  if (toText(args[1]).toLowerCase() !== 'yes') {
+    whisper(who, title, [
+      `<div>${escapeForChat(t('messages.campaignConfirm', lang))}</div>`,
+      buildButtonGrid([primaryButton(title, `${COMMAND} reset campaign yes`)], 1),
+    ]);
+    return;
+  }
+  const name = archiveLog();
+  resetCampaign();
+  const lines = [`<div>${escapeForChat(t('messages.campaignReset', lang))}</div>`];
+  if (name) {
+    lines.push(buildNote(escapeForChat(t('messages.campaignLogKept', lang, { name }))));
+  }
+  whisper(who, title, lines);
+}
+
+/**
+ * `reset session`, `reset campaign`, and 0.1's `reset` (the settings). Any other
+ * word is refused, so a typing mistake does not reset the settings.
  *
  * @param {object} ctx Command context.
  * @returns {void}
@@ -766,6 +800,10 @@ function cmdReset(ctx) {
   const what = toText(ctx.args[0]).toLowerCase();
   if (what === 'session') {
     clearSession(ctx);
+    return;
+  }
+  if (what === 'campaign') {
+    cmdResetCampaign(ctx);
     return;
   }
   if (what) {

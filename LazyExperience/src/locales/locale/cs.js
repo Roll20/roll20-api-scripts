@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignorovat',
     trackPlan: 'Smíšený',
     hideReady: 'Skrýt při načtení',
+    newCampaign: 'Nové tažení',
   },
   prompts: {
     xp: 'XP',
@@ -262,6 +263,10 @@ export default {
     nothingToUndoInstant:
       'Poslední XP už byly vyplaceny. Oprav to příkazem give se zápornou hodnotou.',
     sessionReset: 'XP sezení a bonusy byly vymazány. Nic nebylo vyplaceno.',
+    campaignConfirm:
+      'Začít nové tažení? Číslo sezení se vrátí na 1, nevyplacené XP a nepřítomnosti se vymažou a začne nový Záznam sezení. Starý záznam zůstane jako podklad. Nastavení, družina a XP na kartách postav se nezmění.',
+    campaignReset: 'Nové tažení začíná sezením 1. Nevyplacené XP byly vymazány.',
+    campaignLogKept: 'Starý Záznam sezení je teď podklad {name}.',
     absent: 'Označeni jako nepřítomní v tomto sezení: {names}.',
     present: 'Označeni jako přítomní: {names}.',
     party: {
@@ -338,6 +343,8 @@ export default {
     undo: 'Vezme zpět poslední odměnu, pokud ještě nebyla vyplacena.',
     end: 'Ukončí sezení: vyplatí XP, oznámí je a zapíše do záznamu.',
     resetSession: 'Vymaže XP sezení bez vyplacení.',
+    resetCampaign:
+      'Začne nové tažení: zpět na sezení 1, bez nevyplacených XP a s novým Záznamem sezení. Nejdřív se zeptá a starý záznam zachová.',
     show: 'Zobrazí XP a úroveň každého člena družiny z karty.',
     roster: 'Zobrazí kartu družiny.',
     party: 'Zaškrtne nebo odškrtne políčko Party Member v Roll20 u vybraných postav.',
