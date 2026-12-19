@@ -67,6 +67,7 @@ export default {
     ignore: 'Negeren',
     trackPlan: 'Gemengd',
     hideReady: 'Verbergen bij laden',
+    newCampaign: 'Nieuwe campagne',
   },
   prompts: {
     xp: 'XP',
@@ -266,6 +267,10 @@ export default {
     nothingToUndoInstant:
       'De laatste XP is al uitbetaald. Gebruik give met een negatief bedrag om dit te corrigeren.',
     sessionReset: 'De sessie-XP en bonussen zijn gewist. Er is niets uitbetaald.',
+    campaignConfirm:
+      'Een nieuwe campagne beginnen? Het sessienummer gaat terug naar 1, niet-uitbetaalde XP en afwezigheden worden gewist en er begint een nieuw sessielogboek. Het oude logboek blijft bewaard als handout. De instellingen, de groep en de XP op de sheets veranderen niet.',
+    campaignReset: 'Een nieuwe campagne begint bij sessie 1. Niet-uitbetaalde XP is gewist.',
+    campaignLogKept: 'Het oude sessielogboek is nu de handout {name}.',
     absent: 'Deze sessie als afwezig gemarkeerd: {names}.',
     present: 'Als aanwezig gemarkeerd: {names}.',
     party: {
@@ -343,6 +348,8 @@ export default {
     undo: 'Neem de laatste toekenning terug, als die nog niet is uitbetaald.',
     end: 'Rond de sessie af: betaal de XP uit, kondig het aan en log het.',
     resetSession: 'Wis de sessie-XP zonder die uit te betalen.',
+    resetCampaign:
+      'Begin een nieuwe campagne: terug naar sessie 1, zonder niet-uitbetaalde XP en met een nieuw sessielogboek. Vraagt het eerst en bewaart het oude logboek.',
     show: 'Toon de XP en het niveau van elk groepslid volgens de sheet.',
     roster: 'Toon de groepskaart.',
     party: 'Vink het vakje Party Member van Roll20 aan of uit voor de geselecteerde personages.',

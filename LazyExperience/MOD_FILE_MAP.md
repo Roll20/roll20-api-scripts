@@ -59,11 +59,11 @@ A quick reference for where to find each feature in the source.
 
 ## Handouts
 
-| Task               | File              | Key function                     |
-| ------------------ | ----------------- | -------------------------------- |
-| Help, Command Deck | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml` |
-| Session Log        | `src/journals.js` | `logSession`, `buildLogHtml`     |
-| Install or refresh | `src/journals.js` | `installHandouts`                |
+| Task               | File              | Key function                               |
+| ------------------ | ----------------- | ------------------------------------------ |
+| Help, Command Deck | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`           |
+| Session Log        | `src/journals.js` | `logSession`, `buildLogHtml`, `archiveLog` |
+| Install or refresh | `src/journals.js` | `installHandouts`                          |
 
 ## Chat cards and languages
 

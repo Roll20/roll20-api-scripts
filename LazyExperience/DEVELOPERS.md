@@ -32,7 +32,7 @@ npm run sync-locales          # translate new or changed en-US strings
 | `ready.js`    | The first-install welcome card and the optional ready message at load.                                       |
 | `commands.js` | Command words and aliases, parsing (`--ids`, `--xp`, quoted text), routing, setting checks.                  |
 | `menu.js`     | Main, Party, settings, status and language cards.                                                            |
-| `session.js`  | Pool, bonuses, awards, `pay`, undo, end of session, announcements.                                           |
+| `session.js`  | Pool, bonuses, awards, `pay`, undo, end of session, new campaign, announcements.                             |
 | `roster.js`   | Roll20 party / players / manual roster, non-earners, shares and the split.                                   |
 | `kills.js`    | Defeat detection (bar, linked attribute, marker, DeathTracker), prompts and dedupe.                          |
 | `levels.js`   | Level-up notices.                                                                                            |
@@ -49,7 +49,7 @@ npm run sync-locales          # translate new or changed en-US strings
 ```js
 {
   schemaVersion: 1,
-  version: '1.2.0',
+  version: '1.3.0',
   config: { ...DEFAULT_CONFIG },
   characters: { [characterId]: { member, excluded, absent, nonEarner, share, level, notified } },
   session: { number, started, pool, carried, bonuses, kills, awards, paid, levelUps },

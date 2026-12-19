@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-19
+
+Start a new campaign at session 1 in the same game.
+
+### Added
+
+- **New campaign**: `!lazyxp reset campaign`, or **New Campaign** on the Command Deck, takes the session number back to 1 and clears unpaid XP, bonuses, carried-over XP and absences. It asks first. The old Session Log is kept as a handout with the date in its name, and level-up notices start again from the first level. The settings, the party and the XP on the character sheets stay as they are. Suggested by FFR.
+
+### Changed
+
+- `!lazyxp reset` followed by a word it doesn't know is now refused. It used to reset the settings, so a mistyped `reset session` lost them. `!lazyxp reset` on its own still resets the settings.
+
 ## [1.2.0] - 2026-12-13
 
 LazyExperience gets non-earners (familiars, pets, steeds and followers that gain no XP) and the house look shared by MidNiteShadow7's Mods.

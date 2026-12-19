@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: LazyExperience
  * Script: LazyExperience.js
- * Version: 1.2.0
- * Built: 2026-12-12T15:11:26.170Z
+ * Version: 1.3.0
+ * Built: 2026-12-19T03:29:24.383Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
-  const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T15:11:26.170Z';
+  const SCRIPT_VERSION = '1.3.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-19T03:29:24.383Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -279,6 +279,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignoreer',
       trackPlan: 'Gemeng',
       hideReady: 'Versteek by laai',
+      newCampaign: 'Nuwe veldtog',
     },
     prompts: {
       xp: 'XP',
@@ -480,6 +481,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         "Die jongste XP is reeds uitbetaal. Gebruik give met 'n negatiewe bedrag om dit reg te stel.",
       sessionReset: 'Die sessie-XP en bonusse is uitgevee. Niks is uitbetaal nie.',
+      campaignConfirm:
+        'Begin ’n nuwe veldtog? Die sessienommer gaan terug na 1, onbetaalde XP en afwesighede word uitgevee, en ’n nuwe sessielogboek word begin. Die ou logboek word as ’n uitdeelstuk behou. Die instellings, die groep en die XP op die karakterblaaie verander nie.',
+      campaignReset: '’n Nuwe veldtog begin by sessie 1. Onbetaalde XP is uitgevee.',
+      campaignLogKept: 'Die ou sessielogboek is nou die uitdeelstuk {name}.',
       absent: 'Hierdie sessie as afwesig gemerk: {names}.',
       present: 'As teenwoordig gemerk: {names}.',
       party: {
@@ -557,6 +562,8 @@ const LazyExperienceMod = (() => {
       undo: 'Neem die jongste toekenning terug, as dit nog nie uitbetaal is nie.',
       end: 'Beëindig die sessie: betaal die XP uit, kondig dit aan en teken dit aan.',
       resetSession: 'Vee die sessie-XP uit sonder om dit uit te betaal.',
+      resetCampaign:
+        'Begin ’n nuwe veldtog: terug na sessie 1, sonder onbetaalde XP en met ’n nuwe sessielogboek. Vra eers en behou die ou logboek.',
       show: 'Wys elke groeplid se XP en vlak vanaf die blad.',
       roster: 'Wys die groepkaart.',
       party: 'Merk of ontmerk Roll20 se Party Member-blokkie vir die gekiesde karakters.',
@@ -787,6 +794,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignora',
       trackPlan: 'Mixta',
       hideReady: 'Amaga en carregar',
+      newCampaign: 'Campanya nova',
     },
     prompts: {
       xp: 'XP',
@@ -995,6 +1003,11 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         "L'últim XP ja s'ha pagat. Fes servir give amb una quantitat negativa per corregir-ho.",
       sessionReset: "S'han esborrat l'XP de la sessió i les bonificacions. No s'ha pagat res.",
+      campaignConfirm:
+        "Vols començar una campanya nova? El número de sessió torna a 1, s'esborren l'XP pendent de pagar i les absències, i comença un registre de la sessió nou. El registre antic es conserva com a document. La configuració, el grup i l'XP dels fulls de personatge no canvien.",
+      campaignReset:
+        "Comença una campanya nova a la sessió 1. S'ha esborrat l'XP pendent de pagar.",
+      campaignLogKept: 'El registre de la sessió antic ara és el document {name}.',
       absent: 'Marcats com a absents en aquesta sessió: {names}.',
       present: 'Marcats com a presents: {names}.',
       party: {
@@ -1072,6 +1085,8 @@ const LazyExperienceMod = (() => {
       undo: "Desfà l'últim atorgament, si encara no s'ha pagat.",
       end: "Acaba la sessió: paga l'XP, l'anuncia i el registra.",
       resetSession: "Esborra l'XP de la sessió sense pagar-lo.",
+      resetCampaign:
+        'Comença una campanya nova: torna a la sessió 1, sense XP pendent de pagar i amb un registre de la sessió nou. Primer ho pregunta i conserva el registre antic.',
       show: "Mostra l'XP i el nivell de cada membre del grup segons el full.",
       roster: 'Mostra la targeta del grup.',
       party: 'Marca o desmarca la casella Party Member de Roll20 per als personatges seleccionats.',
@@ -1303,6 +1318,7 @@ const LazyExperienceMod = (() => {
       ignore: '忽略',
       trackPlan: '混合',
       hideReady: '載入時隱藏',
+      newCampaign: '新戰役',
     },
     prompts: {
       xp: 'XP',
@@ -1495,6 +1511,10 @@ const LazyExperienceMod = (() => {
       nothingToUndo: '本場次沒有可復原的項目。',
       nothingToUndoInstant: '最近一筆 XP 已經發放。請用負數的 give 來更正。',
       sessionReset: '已清除場次 XP 與獎勵 XP,沒有發放任何 XP。',
+      campaignConfirm:
+        '要開始新戰役嗎?場次編號會回到 1,尚未發放的 XP 與缺席標記會清除,並開始新的場次紀錄。舊紀錄會保留為講義。設定、隊伍與角色卡上的 XP 不會改變。',
+      campaignReset: '新戰役從場次 1 開始。已清除尚未發放的 XP。',
+      campaignLogKept: '舊的場次紀錄現在是講義 {name}。',
       absent: '本場次已標記為缺席:{names}。',
       present: '已標記為出席:{names}。',
       party: {
@@ -1568,6 +1588,8 @@ const LazyExperienceMod = (() => {
       undo: '收回最近一筆 XP(限尚未發放者)。',
       end: '結束場次:發放 XP、公告並記錄。',
       resetSession: '清除場次 XP,但不發放。',
+      resetCampaign:
+        '開始新戰役:回到場次 1,清除尚未發放的 XP,並開始新的場次紀錄。會先詢問,並保留舊紀錄。',
       show: '顯示角色卡上每位隊伍成員的 XP 與等級。',
       roster: '顯示隊伍卡片。',
       party: '為選取的角色勾選或取消勾選 Roll20 的 Party Member 欄位。',
@@ -1796,6 +1818,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorovat',
       trackPlan: 'Smíšený',
       hideReady: 'Skrýt při načtení',
+      newCampaign: 'Nové tažení',
     },
     prompts: {
       xp: 'XP',
@@ -1991,6 +2014,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Poslední XP už byly vyplaceny. Oprav to příkazem give se zápornou hodnotou.',
       sessionReset: 'XP sezení a bonusy byly vymazány. Nic nebylo vyplaceno.',
+      campaignConfirm:
+        'Začít nové tažení? Číslo sezení se vrátí na 1, nevyplacené XP a nepřítomnosti se vymažou a začne nový Záznam sezení. Starý záznam zůstane jako podklad. Nastavení, družina a XP na kartách postav se nezmění.',
+      campaignReset: 'Nové tažení začíná sezením 1. Nevyplacené XP byly vymazány.',
+      campaignLogKept: 'Starý Záznam sezení je teď podklad {name}.',
       absent: 'Označeni jako nepřítomní v tomto sezení: {names}.',
       present: 'Označeni jako přítomní: {names}.',
       party: {
@@ -2067,6 +2094,8 @@ const LazyExperienceMod = (() => {
       undo: 'Vezme zpět poslední odměnu, pokud ještě nebyla vyplacena.',
       end: 'Ukončí sezení: vyplatí XP, oznámí je a zapíše do záznamu.',
       resetSession: 'Vymaže XP sezení bez vyplacení.',
+      resetCampaign:
+        'Začne nové tažení: zpět na sezení 1, bez nevyplacených XP a s novým Záznamem sezení. Nejdřív se zeptá a starý záznam zachová.',
       show: 'Zobrazí XP a úroveň každého člena družiny z karty.',
       roster: 'Zobrazí kartu družiny.',
       party: 'Zaškrtne nebo odškrtne políčko Party Member v Roll20 u vybraných postav.',
@@ -2295,6 +2324,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorer',
       trackPlan: 'Blandet',
       hideReady: 'Skjul ved start',
+      newCampaign: 'Ny kampagne',
     },
     prompts: {
       xp: 'XP',
@@ -2494,6 +2524,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Den seneste XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
       sessionReset: 'Sessionens XP og bonusser blev ryddet. Intet blev udbetalt.',
+      campaignConfirm:
+        'Starte en ny kampagne? Sessionsnummeret går tilbage til 1, ikke-udbetalt XP og fravær ryddes, og en ny sessionslog begyndes. Den gamle log beholdes som handout. Indstillingerne, gruppen og XP på karakterarkene ændres ikke.',
+      campaignReset: 'En ny kampagne starter ved session 1. Ikke-udbetalt XP blev ryddet.',
+      campaignLogKept: 'Den gamle sessionslog er nu handouten {name}.',
       absent: 'Markeret som fraværende i denne session: {names}.',
       present: 'Markeret som til stede: {names}.',
       party: {
@@ -2571,6 +2605,8 @@ const LazyExperienceMod = (() => {
       undo: 'Tag den seneste tildeling tilbage, hvis den ikke er udbetalt.',
       end: 'Afslut sessionen: udbetal XP, meld det og log det.',
       resetSession: 'Ryd sessionens XP uden at udbetale den.',
+      resetCampaign:
+        'Start en ny kampagne: tilbage til session 1, uden ikke-udbetalt XP og med en ny sessionslog. Spørger først og beholder den gamle log.',
       show: 'Vis hvert gruppemedlems XP og niveau fra arket.',
       roster: 'Vis gruppekortet.',
       party: 'Sæt eller fjern kryds i Roll20s felt Party Member for de valgte karakterer.',
@@ -2799,6 +2835,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Negeren',
       trackPlan: 'Gemengd',
       hideReady: 'Verbergen bij laden',
+      newCampaign: 'Nieuwe campagne',
     },
     prompts: {
       xp: 'XP',
@@ -3003,6 +3040,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'De laatste XP is al uitbetaald. Gebruik give met een negatief bedrag om dit te corrigeren.',
       sessionReset: 'De sessie-XP en bonussen zijn gewist. Er is niets uitbetaald.',
+      campaignConfirm:
+        'Een nieuwe campagne beginnen? Het sessienummer gaat terug naar 1, niet-uitbetaalde XP en afwezigheden worden gewist en er begint een nieuw sessielogboek. Het oude logboek blijft bewaard als handout. De instellingen, de groep en de XP op de sheets veranderen niet.',
+      campaignReset: 'Een nieuwe campagne begint bij sessie 1. Niet-uitbetaalde XP is gewist.',
+      campaignLogKept: 'Het oude sessielogboek is nu de handout {name}.',
       absent: 'Deze sessie als afwezig gemarkeerd: {names}.',
       present: 'Als aanwezig gemarkeerd: {names}.',
       party: {
@@ -3080,6 +3121,8 @@ const LazyExperienceMod = (() => {
       undo: 'Neem de laatste toekenning terug, als die nog niet is uitbetaald.',
       end: 'Rond de sessie af: betaal de XP uit, kondig het aan en log het.',
       resetSession: 'Wis de sessie-XP zonder die uit te betalen.',
+      resetCampaign:
+        'Begin een nieuwe campagne: terug naar sessie 1, zonder niet-uitbetaalde XP en met een nieuw sessielogboek. Vraagt het eerst en bewaart het oude logboek.',
       show: 'Toon de XP en het niveau van elk groepslid volgens de sheet.',
       roster: 'Toon de groepskaart.',
       party: 'Vink het vakje Party Member van Roll20 aan of uit voor de geselecteerde personages.',
@@ -3309,6 +3352,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignore',
       trackPlan: 'Mixed',
       hideReady: 'Hide at load',
+      newCampaign: 'New Campaign',
     },
     prompts: {
       xp: 'XP',
@@ -3501,6 +3545,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'The latest XP has already been paid. Use give with a negative amount to correct it.',
       sessionReset: 'The session XP and bonuses were cleared. Nothing was paid.',
+      campaignConfirm:
+        'Start a new campaign? The session number goes back to 1, unpaid XP and absences are cleared, and a new Session Log is started. The old log is kept as a handout. The settings, the party and the XP on the character sheets do not change.',
+      campaignReset: 'A new campaign starts at session 1. Unpaid XP was cleared.',
+      campaignLogKept: 'The old Session Log is now the handout {name}.',
       absent: 'Marked absent this session: {names}.',
       present: 'Marked present: {names}.',
       party: {
@@ -3578,6 +3626,8 @@ const LazyExperienceMod = (() => {
       undo: 'Take back the latest award, if it has not been paid.',
       end: 'End the session: pay the XP, announce it and log it.',
       resetSession: 'Clear the session XP without paying it.',
+      resetCampaign:
+        'Start a new campaign: back to session 1, with no unpaid XP and a new Session Log. Asks first and keeps the old log.',
       show: 'Show each party member’s XP and level from the sheet.',
       roster: 'Show the party card.',
       party: 'Tick or untick Roll20’s Party Member box for the selected characters.',
@@ -3806,6 +3856,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ohita',
       trackPlan: 'Sekoitettu',
       hideReady: 'Piilota käynnistyksessä',
+      newCampaign: 'Uusi kampanja',
     },
     prompts: {
       xp: 'XP',
@@ -4009,6 +4060,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Viimeisin XP on jo maksettu. Korjaa se käyttämällä give-komentoa negatiivisella määrällä.',
       sessionReset: 'Session XP ja bonukset tyhjennettiin. Mitään ei maksettu.',
+      campaignConfirm:
+        'Aloitetaanko uusi kampanja? Session numero palaa ykköseen, maksamaton XP ja poissaolot tyhjennetään, ja uusi sessioloki aloitetaan. Vanha loki säilyy monisteena. Asetukset, seurue ja hahmolomakkeiden XP eivät muutu.',
+      campaignReset: 'Uusi kampanja alkaa sessiosta 1. Maksamaton XP tyhjennettiin.',
+      campaignLogKept: 'Vanha sessioloki on nyt moniste {name}.',
       absent: 'Merkitty poissaoleviksi tässä sessiossa: {names}.',
       present: 'Merkitty paikalla oleviksi: {names}.',
       party: {
@@ -4086,6 +4141,8 @@ const LazyExperienceMod = (() => {
       undo: 'Ota takaisin viimeisin palkkio, jos sitä ei ole maksettu.',
       end: 'Päätä sessio: maksa XP, ilmoita siitä ja kirjaa se lokiin.',
       resetSession: 'Tyhjennä session XP maksamatta sitä.',
+      resetCampaign:
+        'Aloita uusi kampanja: takaisin sessioon 1 ilman maksamatonta XP:tä ja uudella sessiolokilla. Kysyy ensin ja säilyttää vanhan lokin.',
       show: 'Näytä kunkin seurueen jäsenen XP ja taso lomakkeelta.',
       roster: 'Näytä seuruekortti.',
       party: 'Merkitse tai poista merkintä Roll20:n Party Member -ruudusta valituille hahmoille.',
@@ -4315,6 +4372,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorer',
       trackPlan: 'Mixte',
       hideReady: 'Masquer au chargement',
+      newCampaign: 'Nouvelle campagne',
     },
     prompts: {
       xp: 'PX',
@@ -4524,6 +4582,11 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Les derniers PX ont déjà été versés. Utilisez give avec un montant négatif pour corriger.',
       sessionReset: 'Les PX de séance et les bonus ont été effacés. Rien n’a été versé.',
+      campaignConfirm:
+        'Commencer une nouvelle campagne ? Le numéro de séance revient à 1, les PX non versés et les absences sont effacés, et un nouveau journal de séance commence. L’ancien journal est conservé comme document. Les réglages, le groupe et les PX des fiches de personnage ne changent pas.',
+      campaignReset:
+        'Une nouvelle campagne commence à la séance 1. Les PX non versés ont été effacés.',
+      campaignLogKept: 'L’ancien journal de séance est maintenant le document {name}.',
       absent: 'Marqués absents pour cette séance : {names}.',
       present: 'Marqués présents : {names}.',
       party: {
@@ -4603,6 +4666,8 @@ const LazyExperienceMod = (() => {
       undo: 'Annule la dernière attribution, si elle n’a pas été versée.',
       end: 'Termine la séance : verse les PX, les annonce et les consigne.',
       resetSession: 'Efface les PX de la séance sans les verser.',
+      resetCampaign:
+        'Commence une nouvelle campagne : retour à la séance 1, sans PX non versés et avec un nouveau journal de séance. Demande d’abord confirmation et conserve l’ancien journal.',
       show: 'Affiche les PX et le niveau de chaque membre du groupe d’après la fiche.',
       roster: 'Affiche la carte du groupe.',
       party: 'Coche ou décoche la case Party Member de Roll20 pour les personnages sélectionnés.',
@@ -4834,6 +4899,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorieren',
       trackPlan: 'Gemischt',
       hideReady: 'Beim Laden ausblenden',
+      newCampaign: 'Neue Kampagne',
     },
     prompts: {
       xp: 'EP',
@@ -5039,6 +5105,11 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Die letzten EP wurden bereits ausgezahlt. Korrigiere sie mit give und einem negativen Betrag.',
       sessionReset: 'Die Sitzungs-EP und Boni wurden gelöscht. Es wurde nichts ausgezahlt.',
+      campaignConfirm:
+        'Eine neue Kampagne beginnen? Die Sitzungsnummer geht auf 1 zurück, nicht ausgezahlte EP und Abwesenheiten werden gelöscht, und ein neues Sitzungsprotokoll wird begonnen. Das alte Protokoll bleibt als Handout erhalten. Die Einstellungen, die Gruppe und die EP auf den Charakterbögen ändern sich nicht.',
+      campaignReset:
+        'Eine neue Kampagne beginnt bei Sitzung 1. Nicht ausgezahlte EP wurden gelöscht.',
+      campaignLogKept: 'Das alte Sitzungsprotokoll ist jetzt das Handout {name}.',
       absent: 'In dieser Sitzung als abwesend markiert: {names}.',
       present: 'Als anwesend markiert: {names}.',
       party: {
@@ -5118,6 +5189,8 @@ const LazyExperienceMod = (() => {
       undo: 'Nimmt die letzte Vergabe zurück, wenn sie noch nicht ausgezahlt ist.',
       end: 'Beendet die Sitzung: zahlt die EP aus, verkündet sie und protokolliert sie.',
       resetSession: 'Löscht die Sitzungs-EP, ohne sie auszuzahlen.',
+      resetCampaign:
+        'Beginnt eine neue Kampagne: zurück zu Sitzung 1, ohne offene EP und mit neuem Sitzungsprotokoll. Fragt vorher nach und behält das alte Protokoll.',
       show: 'Zeigt EP und Stufe jedes Gruppenmitglieds aus dem Bogen.',
       roster: 'Zeigt die Gruppenkarte.',
       party:
@@ -5350,6 +5423,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Παράβλεψη',
       trackPlan: 'Μικτή',
       hideReady: 'Απόκρυψη στην εκκίνηση',
+      newCampaign: 'Νέα εκστρατεία',
     },
     prompts: {
       xp: 'XP',
@@ -5557,6 +5631,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Τα τελευταία XP έχουν ήδη πληρωθεί. Χρησιμοποιήστε το give με αρνητικό ποσό για διόρθωση.',
       sessionReset: 'Τα XP συνεδρίας και τα μπόνους μηδενίστηκαν. Δεν πληρώθηκε τίποτα.',
+      campaignConfirm:
+        'Να ξεκινήσει νέα εκστρατεία; Ο αριθμός συνεδρίας επιστρέφει στο 1, τα απλήρωτα XP και οι απουσίες μηδενίζονται και ξεκινά νέο αρχείο συνεδριών. Το παλιό αρχείο διατηρείται ως φυλλάδιο. Οι ρυθμίσεις, η ομάδα και τα XP στα φύλλα χαρακτήρων δεν αλλάζουν.',
+      campaignReset: 'Μια νέα εκστρατεία ξεκινά από τη συνεδρία 1. Τα απλήρωτα XP μηδενίστηκαν.',
+      campaignLogKept: 'Το παλιό αρχείο συνεδριών είναι τώρα το φυλλάδιο {name}.',
       absent: 'Σημειώθηκαν ως απόντες σε αυτή τη συνεδρία: {names}.',
       present: 'Σημειώθηκαν ως παρόντες: {names}.',
       party: {
@@ -5635,6 +5713,8 @@ const LazyExperienceMod = (() => {
       undo: 'Αναιρεί την τελευταία απονομή, αν δεν έχει πληρωθεί.',
       end: 'Λήξη συνεδρίας: πληρωμή των XP, ανακοίνωση και καταγραφή.',
       resetSession: 'Μηδενίζει τα XP συνεδρίας χωρίς να τα πληρώσει.',
+      resetCampaign:
+        'Ξεκινά νέα εκστρατεία: πίσω στη συνεδρία 1, χωρίς απλήρωτα XP και με νέο αρχείο συνεδριών. Ρωτά πρώτα και διατηρεί το παλιό αρχείο.',
       show: 'Εμφανίζει τα XP και το επίπεδο κάθε μέλους της ομάδας από το φύλλο.',
       roster: 'Εμφανίζει την κάρτα της ομάδας.',
       party:
@@ -5865,6 +5945,7 @@ const LazyExperienceMod = (() => {
       ignore: 'התעלמות',
       trackPlan: 'משולב',
       hideReady: 'הסתרה בטעינה',
+      newCampaign: 'מערכה חדשה',
     },
     prompts: {
       xp: 'XP',
@@ -6058,6 +6139,10 @@ const LazyExperienceMod = (() => {
       nothingToUndo: 'אין מה לבטל במפגש הזה.',
       nothingToUndoInstant: 'ה-XP האחרון כבר שולם. השתמשו ב-give עם כמות שלילית כדי לתקן.',
       sessionReset: 'ה-XP והבונוסים של המפגש נוקו. דבר לא שולם.',
+      campaignConfirm:
+        'להתחיל מערכה חדשה? מספר המפגש חוזר ל-1, ה-XP שטרם שולם והיעדרויות מתנקים, ומתחיל יומן מפגשים חדש. היומן הישן נשמר כדף מידע. ההגדרות, הקבוצה וה-XP בדפי הדמויות אינם משתנים.',
+      campaignReset: 'מערכה חדשה מתחילה במפגש 1. ה-XP שטרם שולם נוקה.',
+      campaignLogKept: 'יומן המפגשים הישן הוא עכשיו דף המידע {name}.',
       absent: 'סומנו כנעדרים במפגש הזה: {names}.',
       present: 'סומנו כנוכחים: {names}.',
       party: {
@@ -6133,6 +6218,8 @@ const LazyExperienceMod = (() => {
       undo: 'ביטול ההענקה האחרונה, אם טרם שולמה.',
       end: 'סיום המפגש: תשלום ה-XP, הכרזה ורישום ביומן.',
       resetSession: 'ניקוי ה-XP של המפגש בלי לשלם אותו.',
+      resetCampaign:
+        'התחלת מערכה חדשה: חזרה למפגש 1, בלי XP שטרם שולם ועם יומן מפגשים חדש. הפקודה מבקשת אישור תחילה ושומרת את היומן הישן.',
       show: 'הצגת ה-XP והרמה של כל חבר בקבוצה מתוך הדף.',
       roster: 'הצגת כרטיס הקבוצה.',
       party: 'סימון או ביטול סימון של התיבה Party Member ב-Roll20 עבור הדמויות הנבחרות.',
@@ -6361,6 +6448,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Mellőzés',
       trackPlan: 'Vegyes',
       hideReady: 'Elrejtés betöltéskor',
+      newCampaign: 'Új kampány',
     },
     prompts: {
       xp: 'XP',
@@ -6566,6 +6654,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'A legutóbbi XP már ki lett fizetve. A javításhoz használd a give parancsot negatív értékkel.',
       sessionReset: 'Az alkalom XP-je és a bónuszok törölve. Semmi sem lett kifizetve.',
+      campaignConfirm:
+        'Új kampányt kezdesz? Az alkalom sorszáma visszaáll 1-re, a ki nem fizetett XP és a hiányzások törlődnek, és új Alkalomnapló kezdődik. A régi napló segédanyagként megmarad. A beállítások, a csapat és a karakterlapokon lévő XP nem változik.',
+      campaignReset: 'Új kampány kezdődik az 1. alkalommal. A ki nem fizetett XP törölve.',
+      campaignLogKept: 'A régi Alkalomnapló mostantól ez a segédanyag: {name}.',
       absent: 'Ebben az alkalomban távolinak jelölve: {names}.',
       present: 'Jelenlévőnek jelölve: {names}.',
       party: {
@@ -6643,6 +6735,8 @@ const LazyExperienceMod = (() => {
       undo: 'A legutóbbi jutalom visszavonása, ha még nem lett kifizetve.',
       end: 'Az alkalom lezárása: az XP kifizetése, bejelentése és naplózása.',
       resetSession: 'Az alkalom XP-jének törlése kifizetés nélkül.',
+      resetCampaign:
+        'Új kampány kezdése: vissza az 1. alkalomhoz, ki nem fizetett XP nélkül és új Alkalomnaplóval. Előbb rákérdez, és megtartja a régi naplót.',
       show: 'A csapat minden tagjának XP-je és szintje a lapról.',
       roster: 'A csapatkártya megjelenítése.',
       party:
@@ -6874,6 +6968,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignora',
       trackPlan: 'Mista',
       hideReady: 'Nascondi all’avvio',
+      newCampaign: 'Nuova campagna',
     },
     prompts: {
       xp: 'PE',
@@ -7084,6 +7179,11 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Gli ultimi PE sono già stati pagati. Usa give con un importo negativo per correggere.',
       sessionReset: 'I PE di sessione e i bonus sono stati azzerati. Non è stato pagato nulla.',
+      campaignConfirm:
+        'Iniziare una nuova campagna? Il numero della sessione torna a 1, i PE non pagati e le assenze vengono azzerati e inizia un nuovo registro della sessione. Il vecchio registro resta come dispensa. Le impostazioni, il gruppo e i PE sulle schede dei personaggi non cambiano.',
+      campaignReset:
+        'Una nuova campagna inizia dalla sessione 1. I PE non pagati sono stati azzerati.',
+      campaignLogKept: 'Il vecchio registro della sessione è ora la dispensa {name}.',
       absent: 'Segnati come assenti in questa sessione: {names}.',
       present: 'Segnati come presenti: {names}.',
       party: {
@@ -7162,6 +7262,8 @@ const LazyExperienceMod = (() => {
       undo: 'Annulla l’ultima assegnazione, se non è ancora stata pagata.',
       end: 'Termina la sessione: paga i PE, li annuncia e li registra.',
       resetSession: 'Azzera i PE della sessione senza pagarli.',
+      resetCampaign:
+        'Inizia una nuova campagna: si torna alla sessione 1, senza PE non pagati e con un nuovo registro della sessione. Prima chiede conferma e conserva il vecchio registro.',
       show: 'Mostra i PE e il livello di ogni membro del gruppo dalla scheda.',
       roster: 'Mostra la scheda del gruppo.',
       party:
@@ -7393,6 +7495,7 @@ const LazyExperienceMod = (() => {
       ignore: '無視',
       trackPlan: '混合',
       hideReady: '起動時に隠す',
+      newCampaign: '新しいキャンペーン',
     },
     prompts: {
       xp: 'XP',
@@ -7591,6 +7694,11 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         '直近の XP はすでに支払われています。修正するには、負の数値で give を使ってください。',
       sessionReset: 'セッション XP とボーナスをクリアしました。支払いは行われていません。',
+      campaignConfirm:
+        '新しいキャンペーンを始めますか? セッション番号は 1 に戻り、未払いの XP と欠席はクリアされ、新しいセッションログが始まります。古いログはハンドアウトとして残ります。設定、パーティ、キャラクターシートの XP は変わりません。',
+      campaignReset:
+        '新しいキャンペーンをセッション 1 から始めます。未払いの XP をクリアしました。',
+      campaignLogKept: '古いセッションログはハンドアウト {name} になりました。',
       absent: 'このセッションの欠席に設定: {names}。',
       present: '出席に設定: {names}。',
       party: {
@@ -7669,6 +7777,8 @@ const LazyExperienceMod = (() => {
       undo: '直近の付与がまだ支払われていなければ取り消します。',
       end: 'セッションを終了します: XP の支払い、通知、記録を行います。',
       resetSession: '支払わずにセッション XP をクリアします。',
+      resetCampaign:
+        '新しいキャンペーンを始めます。セッション 1 に戻り、未払いの XP はなくなり、セッションログも新しくなります。実行前に確認し、古いログは残します。',
       show: 'シートにある各パーティメンバーの XP とレベルを表示します。',
       roster: 'パーティカードを表示します。',
       party: '選択したキャラクターの Roll20 の「Party Member」欄のオンとオフを切り替えます。',
@@ -7898,6 +8008,7 @@ const LazyExperienceMod = (() => {
       ignore: '무시',
       trackPlan: '혼합',
       hideReady: '시작 시 숨기기',
+      newCampaign: '새 캠페인',
     },
     prompts: {
       xp: 'XP',
@@ -8096,6 +8207,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         '가장 최근의 XP는 이미 지급되었습니다. 바로잡으려면 음수 값으로 give를 사용하세요.',
       sessionReset: '세션 XP와 보너스를 지웠습니다. 지급된 것은 없습니다.',
+      campaignConfirm:
+        '새 캠페인을 시작할까요? 세션 번호가 1로 돌아가고, 지급되지 않은 XP와 결석 표시가 지워지며, 새 세션 기록이 시작됩니다. 이전 기록은 핸드아웃으로 남습니다. 설정, 파티, 캐릭터 시트의 XP는 바뀌지 않습니다.',
+      campaignReset: '새 캠페인이 세션 1부터 시작됩니다. 지급되지 않은 XP를 지웠습니다.',
+      campaignLogKept: '이전 세션 기록은 이제 다음 핸드아웃입니다: {name}.',
       absent: '이번 세션 결석으로 표시: {names}.',
       present: '출석으로 표시: {names}.',
       party: {
@@ -8173,6 +8288,8 @@ const LazyExperienceMod = (() => {
       undo: '가장 최근에 준 XP를 아직 지급되지 않았다면 되돌립니다.',
       end: '세션을 종료합니다: XP를 지급하고, 알리고, 기록합니다.',
       resetSession: '지급하지 않고 세션 XP를 지웁니다.',
+      resetCampaign:
+        '새 캠페인을 시작합니다. 세션 1로 돌아가고, 지급되지 않은 XP가 지워지며, 세션 기록이 새로 시작됩니다. 먼저 확인하고 이전 기록은 남겨 둡니다.',
       show: '시트에 있는 각 파티원의 XP와 레벨을 표시합니다.',
       roster: '파티 카드를 표시합니다.',
       party: '선택한 캐릭터의 Roll20 Party Member 체크를 켜거나 끕니다.',
@@ -8402,6 +8519,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Zignoruj',
       trackPlan: 'Mieszane',
       hideReady: 'Ukryj przy starcie',
+      newCampaign: 'Nowa kampania',
     },
     prompts: {
       xp: 'XP',
@@ -8602,6 +8720,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Ostatnie XP zostało już wypłacone. Użyj give z ujemną wartością, aby to poprawić.',
       sessionReset: 'XP sesji i bonusy zostały wyczyszczone. Nic nie wypłacono.',
+      campaignConfirm:
+        'Rozpocząć nową kampanię? Numer sesji wraca do 1, niewypłacone XP i nieobecności zostaną wyczyszczone i zacznie się nowy Dziennik sesji. Stary dziennik pozostanie jako materiał. Ustawienia, drużyna i XP na kartach postaci się nie zmienią.',
+      campaignReset: 'Nowa kampania zaczyna się od sesji 1. Niewypłacone XP zostały wyczyszczone.',
+      campaignLogKept: 'Stary Dziennik sesji to teraz materiał {name}.',
       absent: 'Oznaczono jako nieobecnych w tej sesji: {names}.',
       present: 'Oznaczono jako obecnych: {names}.',
       party: {
@@ -8679,6 +8801,8 @@ const LazyExperienceMod = (() => {
       undo: 'Cofnij ostatnią nagrodę, jeśli nie została jeszcze wypłacona.',
       end: 'Zakończ sesję: wypłać XP, ogłoś je i zapisz w dzienniku.',
       resetSession: 'Wyczyść XP sesji bez wypłacania.',
+      resetCampaign:
+        'Rozpocznij nową kampanię: powrót do sesji 1, bez niewypłaconych XP i z nowym Dziennikiem sesji. Najpierw pyta i zachowuje stary dziennik.',
       show: 'Pokaż XP i poziom każdego członka drużyny z karty.',
       roster: 'Pokaż kartę drużyny.',
       party: 'Zaznacz lub odznacz pole Party Member w Roll20 dla zaznaczonych postaci.',
@@ -8908,6 +9032,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorar',
       trackPlan: 'Mista',
       hideReady: 'Ocultar ao carregar',
+      newCampaign: 'Nova campanha',
     },
     prompts: {
       xp: 'XP',
@@ -9120,6 +9245,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'O último XP já foi pago. Use give com um valor negativo para corrigir.',
       sessionReset: 'O XP da sessão e os bónus foram limpos. Nada foi pago.',
+      campaignConfirm:
+        'Começar uma nova campanha? O número da sessão volta a 1, o XP por pagar e as ausências são limpos, e é iniciado um novo registo da sessão. O registo antigo é mantido como folheto. As definições, o grupo e o XP nas fichas de personagem não mudam.',
+      campaignReset: 'Uma nova campanha começa na sessão 1. O XP por pagar foi limpo.',
+      campaignLogKept: 'O registo da sessão antigo é agora o folheto {name}.',
       absent: 'Marcados como ausentes nesta sessão: {names}.',
       present: 'Marcados como presentes: {names}.',
       party: {
@@ -9197,6 +9326,8 @@ const LazyExperienceMod = (() => {
       undo: 'Anula a última recompensa, se ainda não foi paga.',
       end: 'Termina a sessão: paga o XP, anuncia-o e regista-o.',
       resetSession: 'Limpa o XP da sessão sem o pagar.',
+      resetCampaign:
+        'Começa uma nova campanha: volta à sessão 1, sem XP por pagar e com um novo registo da sessão. Pergunta primeiro e mantém o registo antigo.',
       show: 'Mostra o XP e o nível de cada membro do grupo, segundo a ficha.',
       roster: 'Mostra o cartão do grupo.',
       party: 'Marca ou desmarca a caixa Party Member do Roll20 para os personagens selecionados.',
@@ -9427,6 +9558,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorar',
       trackPlan: 'Mista',
       hideReady: 'Ocultar ao carregar',
+      newCampaign: 'Nova campanha',
     },
     prompts: {
       xp: 'XP',
@@ -9639,6 +9771,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'O último XP já foi pago. Use give com um valor negativo para corrigir.',
       sessionReset: 'O XP da sessão e os bônus foram apagados. Nada foi pago.',
+      campaignConfirm:
+        'Começar uma nova campanha? O número da sessão volta a 1, o XP não pago e as ausências são apagados, e um novo registro da sessão é iniciado. O registro antigo é mantido como folheto. As configurações, o grupo e o XP nas fichas de personagem não mudam.',
+      campaignReset: 'Uma nova campanha começa na sessão 1. O XP não pago foi apagado.',
+      campaignLogKept: 'O registro da sessão antigo agora é o folheto {name}.',
       absent: 'Marcados como ausentes nesta sessão: {names}.',
       present: 'Marcados como presentes: {names}.',
       party: {
@@ -9716,6 +9852,8 @@ const LazyExperienceMod = (() => {
       undo: 'Desfaz a última recompensa, se ainda não foi paga.',
       end: 'Encerra a sessão: paga o XP, anuncia e registra.',
       resetSession: 'Apaga o XP da sessão sem pagá-lo.',
+      resetCampaign:
+        'Começa uma nova campanha: volta à sessão 1, sem XP não pago e com um novo registro da sessão. Pergunta antes e mantém o registro antigo.',
       show: 'Mostra o XP e o nível de cada membro do grupo, conforme a ficha.',
       roster: 'Mostra o cartão do grupo.',
       party: 'Marca ou desmarca a caixa Party Member do Roll20 para os personagens selecionados.',
@@ -9945,6 +10083,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Игнорировать',
       trackPlan: 'Смешанный',
       hideReady: 'Скрыть при загрузке',
+      newCampaign: 'Новая кампания',
     },
     prompts: {
       xp: 'XP',
@@ -10148,6 +10287,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Последние XP уже выплачены. Чтобы исправить, используйте give с отрицательным значением.',
       sessionReset: 'Опыт сессии и бонусы сброшены. Ничего не выплачено.',
+      campaignConfirm:
+        'Начать новую кампанию? Номер сессии вернётся к 1, невыплаченный опыт и отметки об отсутствии будут сброшены, и начнётся новый журнал сессий. Старый журнал сохранится как раздаточный материал. Настройки, группа и опыт в листах персонажей не изменятся.',
+      campaignReset: 'Новая кампания начинается с сессии 1. Невыплаченный опыт сброшен.',
+      campaignLogKept: 'Старый журнал сессий теперь — раздаточный материал {name}.',
       absent: 'Отмечены отсутствующими в этой сессии: {names}.',
       present: 'Отмечены присутствующими: {names}.',
       party: {
@@ -10225,6 +10368,8 @@ const LazyExperienceMod = (() => {
       undo: 'Отменить последнюю награду, если она ещё не выплачена.',
       end: 'Завершить сессию: выплатить XP, объявить об этом и записать в журнал.',
       resetSession: 'Сбросить опыт сессии без выплаты.',
+      resetCampaign:
+        'Начать новую кампанию: снова сессия 1, без невыплаченного опыта и с новым журналом сессий. Сначала спрашивает и сохраняет старый журнал.',
       show: 'Показать XP и уровень каждого члена группы по листу.',
       roster: 'Показать карточку группы.',
       party: 'Поставить или снять отметку Party Member в Roll20 у выбранных персонажей.',
@@ -10455,6 +10600,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorar',
       trackPlan: 'Mixta',
       hideReady: 'Ocultar al cargar',
+      newCampaign: 'Nueva campaña',
     },
     prompts: {
       xp: 'PX',
@@ -10663,6 +10809,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Los últimos PX ya se han pagado. Usa give con una cantidad negativa para corregirlo.',
       sessionReset: 'Se borraron los PX de sesión y los extras. No se pagó nada.',
+      campaignConfirm:
+        '¿Empezar una nueva campaña? El número de sesión vuelve a 1, se borran los PX sin pagar y las ausencias, y empieza un nuevo registro de sesión. El registro antiguo se conserva como documento. Los ajustes, el grupo y los PX de las hojas de personaje no cambian.',
+      campaignReset: 'Empieza una nueva campaña en la sesión 1. Se borraron los PX sin pagar.',
+      campaignLogKept: 'El registro de sesión antiguo es ahora el documento {name}.',
       absent: 'Marcados como ausentes en esta sesión: {names}.',
       present: 'Marcados como presentes: {names}.',
       party: {
@@ -10740,6 +10890,8 @@ const LazyExperienceMod = (() => {
       undo: 'Deshace la última concesión, si aún no se ha pagado.',
       end: 'Termina la sesión: paga los PX, los anuncia y los registra.',
       resetSession: 'Borra los PX de la sesión sin pagarlos.',
+      resetCampaign:
+        'Empieza una nueva campaña: vuelve a la sesión 1, sin PX por pagar y con un nuevo registro de sesión. Pregunta antes y conserva el registro antiguo.',
       show: 'Muestra los PX y el nivel de cada miembro del grupo según la hoja.',
       roster: 'Muestra la tarjeta del grupo.',
       party:
@@ -10970,6 +11122,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ignorera',
       trackPlan: 'Blandad',
       hideReady: 'Dölj vid start',
+      newCampaign: 'Ny kampanj',
     },
     prompts: {
       xp: 'XP',
@@ -11169,6 +11322,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Den senaste XP:n har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
       sessionReset: 'Spelmötets XP och bonusar rensades. Inget betalades ut.',
+      campaignConfirm:
+        'Starta en ny kampanj? Spelmötets nummer går tillbaka till 1, ej utbetald XP och frånvaro rensas och en ny spelmötslogg påbörjas. Den gamla loggen behålls som handout. Inställningarna, gruppen och XP på karaktärsbladen ändras inte.',
+      campaignReset: 'En ny kampanj börjar med spelmöte 1. Ej utbetald XP rensades.',
+      campaignLogKept: 'Den gamla spelmötsloggen är nu handouten {name}.',
       absent: 'Markerade som frånvarande i detta spelmöte: {names}.',
       present: 'Markerade som närvarande: {names}.',
       party: {
@@ -11247,6 +11404,8 @@ const LazyExperienceMod = (() => {
       undo: 'Ta tillbaka den senaste tilldelningen, om den inte har betalats ut.',
       end: 'Avsluta spelmötet: betala ut XP, tillkännage det och logga det.',
       resetSession: 'Rensa spelmötets XP utan att betala ut den.',
+      resetCampaign:
+        'Starta en ny kampanj: tillbaka till spelmöte 1, utan obetald XP och med en ny spelmötslogg. Frågar först och behåller den gamla loggen.',
       show: 'Visa varje gruppmedlems XP och nivå från bladet.',
       roster: 'Visa gruppkortet.',
       party: 'Kryssa i eller ur Roll20:s ruta Party Member för de valda karaktärerna.',
@@ -11476,6 +11635,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Yoksay',
       trackPlan: 'Karışık',
       hideReady: 'Açılışta Gizle',
+      newCampaign: 'Yeni Kampanya',
     },
     prompts: {
       xp: 'XP',
@@ -11679,6 +11839,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'En son XP zaten ödendi. Düzeltmek için give komutunu negatif bir miktarla kullan.',
       sessionReset: 'Oturum XP’si ve bonuslar temizlendi. Hiçbir şey ödenmedi.',
+      campaignConfirm:
+        'Yeni bir kampanya başlatılsın mı? Oturum numarası 1’e döner, ödenmemiş XP ve yokluklar temizlenir ve yeni bir Oturum Günlüğü başlar. Eski günlük belge olarak saklanır. Ayarlar, grup ve karakter kâğıtlarındaki XP değişmez.',
+      campaignReset: 'Yeni kampanya 1. oturumdan başlıyor. Ödenmemiş XP temizlendi.',
+      campaignLogKept: 'Eski Oturum Günlüğü artık şu belge: {name}.',
       absent: 'Bu oturuma gelmedi olarak işaretlenenler: {names}.',
       present: 'Geldi olarak işaretlenenler: {names}.',
       party: {
@@ -11756,6 +11920,8 @@ const LazyExperienceMod = (() => {
       undo: 'Henüz ödenmediyse son ödülü geri al.',
       end: 'Oturumu bitir: XP’yi öde, duyur ve günlüğe kaydet.',
       resetSession: 'Oturum XP’sini ödemeden temizle.',
+      resetCampaign:
+        'Yeni bir kampanya başlat: 1. oturuma dön, ödenmemiş XP temizlensin ve yeni bir Oturum Günlüğü başlasın. Önce sorar ve eski günlüğü saklar.',
       show: 'Her grup üyesinin kâğıttaki XP ve seviyesini göster.',
       roster: 'Grup kartını göster.',
       party:
@@ -11986,6 +12152,7 @@ const LazyExperienceMod = (() => {
       ignore: 'Ігнорувати',
       trackPlan: 'Змішаний',
       hideReady: 'Сховати при запуску',
+      newCampaign: 'Нова кампанія',
     },
     prompts: {
       xp: 'XP',
@@ -12182,6 +12349,10 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'Останні XP уже виплачено. Щоб виправити, використайте give з від’ємним значенням.',
       sessionReset: 'Досвід сесії та бонуси скинуто. Нічого не виплачено.',
+      campaignConfirm:
+        'Почати нову кампанію? Номер сесії повернеться до 1, невиплачений досвід і позначки про відсутність буде скинуто, і почнеться новий журнал сесій. Старий журнал збережеться як роздатковий матеріал. Налаштування, група та досвід в аркушах персонажів не зміняться.',
+      campaignReset: 'Нова кампанія починається із сесії 1. Невиплачений досвід скинуто.',
+      campaignLogKept: 'Старий журнал сесій тепер — роздатковий матеріал {name}.',
       absent: 'Позначено відсутніми в цій сесії: {names}.',
       present: 'Позначено присутніми: {names}.',
       party: {
@@ -12257,6 +12428,8 @@ const LazyExperienceMod = (() => {
       undo: 'Скасувати останню нагороду, якщо її ще не виплачено.',
       end: 'Завершити сесію: виплатити XP, оголосити про це й записати в журнал.',
       resetSession: 'Скинути досвід сесії без виплати.',
+      resetCampaign:
+        'Почати нову кампанію: знову сесія 1, без невиплаченого досвіду та з новим журналом сесій. Спершу запитує та зберігає старий журнал.',
       show: 'Показати XP та рівень кожного члена групи за аркушем.',
       roster: 'Показати картку групи.',
       party: 'Поставити або зняти позначку Party Member у Roll20 для вибраних персонажів.',
@@ -14849,6 +15022,7 @@ const LazyExperienceMod = (() => {
       ['undo', 'undo'],
       ['end', 'end'],
       ['reset session', 'resetSession'],
+      ['reset campaign', 'resetCampaign'],
       ['show', 'show'],
       ['roster', 'roster'],
       ['party add | remove', 'party'],
@@ -15002,7 +15176,7 @@ const LazyExperienceMod = (() => {
     ${group('deck.session', 'deck.sessionDesc', [btn('menu', ''), btn('addXp', 'add ' + xp + ' ' + reason), btn('undo', 'undo', true), btn('show', 'show', true), btn('endSession', 'end ' + confirmEnd)])}
     ${group('deck.selected', 'deck.selectedDesc', [btn('killSelected', 'kill'), btn('bonusSelected', 'bonus ' + xp + ' ' + reason), btn('giveSelected', 'give ' + xp + ' ' + reason, true), btn('absent', 'absent', true), btn('present', 'present', true)])}
     ${group('deck.party', 'deck.partyDesc', [btn('roster', 'roster'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true), btn('noXp', 'noxp', true), btn('earnXp', 'earn', true)])}
-    ${group('deck.tools', 'deck.toolsDesc', [btn('settings', 'settings', true), btn('status', 'status', true), btn('log', 'log', true), btn('help', 'help', true)])}
+    ${group('deck.tools', 'deck.toolsDesc', [btn('settings', 'settings', true), btn('status', 'status', true), btn('log', 'log', true), btn('newCampaign', 'reset campaign', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
     return keepCodeLtr(html, lang);
@@ -15115,6 +15289,24 @@ const LazyExperienceMod = (() => {
     });
     s.history.splice(MAX_LOGGED_SESSIONS);
     upsertHandout(HANDOUT_LOG_NAME, buildLogHtml(getConfig().language));
+  }
+
+  /**
+   * Renames the Session Log handout so that the next ended session starts a new
+   * one. The old log stays in the journal.
+   *
+   * @returns {string|null} The old log's new name, or null when there was no log.
+   */
+  function archiveLog() {
+    const logs = findObjs({ _type: 'handout', name: HANDOUT_LOG_NAME });
+    if (logs.length === 0) {
+      return null;
+    }
+    const name = `${HANDOUT_LOG_NAME} to ${new Date().toISOString().slice(0, 10)}`;
+    for (const handout of logs) {
+      handout.set('name', name);
+    }
+    return name;
   }
 
   /**
@@ -16163,6 +16355,24 @@ const LazyExperienceMod = (() => {
   function resetSession() {
     const s = getState();
     s.session = newSession(s.session.number);
+  }
+
+  /**
+   * Starts a new campaign: session 1, nothing unpaid or carried over, an empty
+   * history, nobody absent, and level-up notices from the first level again.
+   * Settings and who is in the party are kept.
+   *
+   * @returns {void}
+   */
+  function resetCampaign() {
+    const s = getState();
+    s.session = newSession(1);
+    s.history = [];
+    for (const rec of Object.values(s.characters)) {
+      rec.absent = false;
+      rec.level = null;
+      rec.notified = null;
+    }
   }
 
   /**
@@ -17727,14 +17937,52 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * `reset session`, and 0.1's `reset` (the settings).
+   * `reset campaign`: asks first, then `reset campaign yes` goes back to session 1.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function cmdResetCampaign({ who, lang, args }) {
+    const title = t('buttons.newCampaign', lang);
+    if (toText(args[1]).toLowerCase() !== 'yes') {
+      whisper(who, title, [
+        `<div>${escapeForChat(t('messages.campaignConfirm', lang))}</div>`,
+        buildButtonGrid([primaryButton(title, `${COMMAND} reset campaign yes`)], 1),
+      ]);
+      return;
+    }
+    const name = archiveLog();
+    resetCampaign();
+    const lines = [`<div>${escapeForChat(t('messages.campaignReset', lang))}</div>`];
+    if (name) {
+      lines.push(buildNote(escapeForChat(t('messages.campaignLogKept', lang, { name }))));
+    }
+    whisper(who, title, lines);
+  }
+
+  /**
+   * `reset session`, `reset campaign`, and 0.1's `reset` (the settings). Any other
+   * word is refused, so a typing mistake does not reset the settings.
    *
    * @param {object} ctx Command context.
    * @returns {void}
    */
   function cmdReset(ctx) {
-    if (toText(ctx.args[0]).toLowerCase() === 'session') {
+    const what = toText(ctx.args[0]).toLowerCase();
+    if (what === 'session') {
       clearSession(ctx);
+      return;
+    }
+    if (what === 'campaign') {
+      cmdResetCampaign(ctx);
+      return;
+    }
+    if (what) {
+      whisperError(
+        ctx.who,
+        t('errors.unknownCommand', ctx.lang, { name: `reset ${what}` }),
+        t('errors.helpHint', ctx.lang, { command: COMMAND })
+      );
       return;
     }
     getState().config = { ...DEFAULT_CONFIG, language: ctx.config.language };

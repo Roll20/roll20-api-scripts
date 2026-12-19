@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignoreer',
     trackPlan: 'Gemeng',
     hideReady: 'Versteek by laai',
+    newCampaign: 'Nuwe veldtog',
   },
   prompts: {
     xp: 'XP',
@@ -267,6 +268,10 @@ export default {
     nothingToUndoInstant:
       "Die jongste XP is reeds uitbetaal. Gebruik give met 'n negatiewe bedrag om dit reg te stel.",
     sessionReset: 'Die sessie-XP en bonusse is uitgevee. Niks is uitbetaal nie.',
+    campaignConfirm:
+      'Begin ’n nuwe veldtog? Die sessienommer gaan terug na 1, onbetaalde XP en afwesighede word uitgevee, en ’n nuwe sessielogboek word begin. Die ou logboek word as ’n uitdeelstuk behou. Die instellings, die groep en die XP op die karakterblaaie verander nie.',
+    campaignReset: '’n Nuwe veldtog begin by sessie 1. Onbetaalde XP is uitgevee.',
+    campaignLogKept: 'Die ou sessielogboek is nou die uitdeelstuk {name}.',
     absent: 'Hierdie sessie as afwesig gemerk: {names}.',
     present: 'As teenwoordig gemerk: {names}.',
     party: {
@@ -344,6 +349,8 @@ export default {
     undo: 'Neem die jongste toekenning terug, as dit nog nie uitbetaal is nie.',
     end: 'Beëindig die sessie: betaal die XP uit, kondig dit aan en teken dit aan.',
     resetSession: 'Vee die sessie-XP uit sonder om dit uit te betaal.',
+    resetCampaign:
+      'Begin ’n nuwe veldtog: terug na sessie 1, sonder onbetaalde XP en met ’n nuwe sessielogboek. Vra eers en behou die ou logboek.',
     show: 'Wys elke groeplid se XP en vlak vanaf die blad.',
     roster: 'Wys die groepkaart.',
     party: 'Merk of ontmerk Roll20 se Party Member-blokkie vir die gekiesde karakters.',

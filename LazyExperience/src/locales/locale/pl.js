@@ -67,6 +67,7 @@ export default {
     ignore: 'Zignoruj',
     trackPlan: 'Mieszane',
     hideReady: 'Ukryj przy starcie',
+    newCampaign: 'Nowa kampania',
   },
   prompts: {
     xp: 'XP',
@@ -267,6 +268,10 @@ export default {
     nothingToUndoInstant:
       'Ostatnie XP zostało już wypłacone. Użyj give z ujemną wartością, aby to poprawić.',
     sessionReset: 'XP sesji i bonusy zostały wyczyszczone. Nic nie wypłacono.',
+    campaignConfirm:
+      'Rozpocząć nową kampanię? Numer sesji wraca do 1, niewypłacone XP i nieobecności zostaną wyczyszczone i zacznie się nowy Dziennik sesji. Stary dziennik pozostanie jako materiał. Ustawienia, drużyna i XP na kartach postaci się nie zmienią.',
+    campaignReset: 'Nowa kampania zaczyna się od sesji 1. Niewypłacone XP zostały wyczyszczone.',
+    campaignLogKept: 'Stary Dziennik sesji to teraz materiał {name}.',
     absent: 'Oznaczono jako nieobecnych w tej sesji: {names}.',
     present: 'Oznaczono jako obecnych: {names}.',
     party: {
@@ -344,6 +349,8 @@ export default {
     undo: 'Cofnij ostatnią nagrodę, jeśli nie została jeszcze wypłacona.',
     end: 'Zakończ sesję: wypłać XP, ogłoś je i zapisz w dzienniku.',
     resetSession: 'Wyczyść XP sesji bez wypłacania.',
+    resetCampaign:
+      'Rozpocznij nową kampanię: powrót do sesji 1, bez niewypłaconych XP i z nowym Dziennikiem sesji. Najpierw pyta i zachowuje stary dziennik.',
     show: 'Pokaż XP i poziom każdego członka drużyny z karty.',
     roster: 'Pokaż kartę drużyny.',
     party: 'Zaznacz lub odznacz pole Party Member w Roll20 dla zaznaczonych postaci.',

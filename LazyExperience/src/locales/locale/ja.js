@@ -67,6 +67,7 @@ export default {
     ignore: '無視',
     trackPlan: '混合',
     hideReady: '起動時に隠す',
+    newCampaign: '新しいキャンペーン',
   },
   prompts: {
     xp: 'XP',
@@ -265,6 +266,10 @@ export default {
     nothingToUndoInstant:
       '直近の XP はすでに支払われています。修正するには、負の数値で give を使ってください。',
     sessionReset: 'セッション XP とボーナスをクリアしました。支払いは行われていません。',
+    campaignConfirm:
+      '新しいキャンペーンを始めますか? セッション番号は 1 に戻り、未払いの XP と欠席はクリアされ、新しいセッションログが始まります。古いログはハンドアウトとして残ります。設定、パーティ、キャラクターシートの XP は変わりません。',
+    campaignReset: '新しいキャンペーンをセッション 1 から始めます。未払いの XP をクリアしました。',
+    campaignLogKept: '古いセッションログはハンドアウト {name} になりました。',
     absent: 'このセッションの欠席に設定: {names}。',
     present: '出席に設定: {names}。',
     party: {
@@ -342,6 +347,8 @@ export default {
     undo: '直近の付与がまだ支払われていなければ取り消します。',
     end: 'セッションを終了します: XP の支払い、通知、記録を行います。',
     resetSession: '支払わずにセッション XP をクリアします。',
+    resetCampaign:
+      '新しいキャンペーンを始めます。セッション 1 に戻り、未払いの XP はなくなり、セッションログも新しくなります。実行前に確認し、古いログは残します。',
     show: 'シートにある各パーティメンバーの XP とレベルを表示します。',
     roster: 'パーティカードを表示します。',
     party: '選択したキャラクターの Roll20 の「Party Member」欄のオンとオフを切り替えます。',

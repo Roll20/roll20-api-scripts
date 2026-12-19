@@ -67,6 +67,7 @@ export default {
     ignore: '忽略',
     trackPlan: '混合',
     hideReady: '載入時隱藏',
+    newCampaign: '新戰役',
   },
   prompts: {
     xp: 'XP',
@@ -259,6 +260,10 @@ export default {
     nothingToUndo: '本場次沒有可復原的項目。',
     nothingToUndoInstant: '最近一筆 XP 已經發放。請用負數的 give 來更正。',
     sessionReset: '已清除場次 XP 與獎勵 XP,沒有發放任何 XP。',
+    campaignConfirm:
+      '要開始新戰役嗎?場次編號會回到 1,尚未發放的 XP 與缺席標記會清除,並開始新的場次紀錄。舊紀錄會保留為講義。設定、隊伍與角色卡上的 XP 不會改變。',
+    campaignReset: '新戰役從場次 1 開始。已清除尚未發放的 XP。',
+    campaignLogKept: '舊的場次紀錄現在是講義 {name}。',
     absent: '本場次已標記為缺席:{names}。',
     present: '已標記為出席:{names}。',
     party: {
@@ -332,6 +337,8 @@ export default {
     undo: '收回最近一筆 XP(限尚未發放者)。',
     end: '結束場次:發放 XP、公告並記錄。',
     resetSession: '清除場次 XP,但不發放。',
+    resetCampaign:
+      '開始新戰役:回到場次 1,清除尚未發放的 XP,並開始新的場次紀錄。會先詢問,並保留舊紀錄。',
     show: '顯示角色卡上每位隊伍成員的 XP 與等級。',
     roster: '顯示隊伍卡片。',
     party: '為選取的角色勾選或取消勾選 Roll20 的 Party Member 欄位。',

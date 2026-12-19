@@ -168,6 +168,7 @@ export function buildHelpHtml(locale) {
     ['undo', 'undo'],
     ['end', 'end'],
     ['reset session', 'resetSession'],
+    ['reset campaign', 'resetCampaign'],
     ['show', 'show'],
     ['roster', 'roster'],
     ['party add | remove', 'party'],
@@ -321,7 +322,7 @@ export function buildDeckHtml(locale) {
     ${group('deck.session', 'deck.sessionDesc', [btn('menu', ''), btn('addXp', 'add ' + xp + ' ' + reason), btn('undo', 'undo', true), btn('show', 'show', true), btn('endSession', 'end ' + confirmEnd)])}
     ${group('deck.selected', 'deck.selectedDesc', [btn('killSelected', 'kill'), btn('bonusSelected', 'bonus ' + xp + ' ' + reason), btn('giveSelected', 'give ' + xp + ' ' + reason, true), btn('absent', 'absent', true), btn('present', 'present', true)])}
     ${group('deck.party', 'deck.partyDesc', [btn('roster', 'roster'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true), btn('noXp', 'noxp', true), btn('earnXp', 'earn', true)])}
-    ${group('deck.tools', 'deck.toolsDesc', [btn('settings', 'settings', true), btn('status', 'status', true), btn('log', 'log', true), btn('help', 'help', true)])}
+    ${group('deck.tools', 'deck.toolsDesc', [btn('settings', 'settings', true), btn('status', 'status', true), btn('log', 'log', true), btn('newCampaign', 'reset campaign', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
   return keepCodeLtr(html, lang);
@@ -434,6 +435,24 @@ export function logSession(summary) {
   });
   s.history.splice(MAX_LOGGED_SESSIONS);
   upsertHandout(HANDOUT_LOG_NAME, buildLogHtml(getConfig().language));
+}
+
+/**
+ * Renames the Session Log handout so that the next ended session starts a new
+ * one. The old log stays in the journal.
+ *
+ * @returns {string|null} The old log's new name, or null when there was no log.
+ */
+export function archiveLog() {
+  const logs = findObjs({ _type: 'handout', name: HANDOUT_LOG_NAME });
+  if (logs.length === 0) {
+    return null;
+  }
+  const name = `${HANDOUT_LOG_NAME} to ${new Date().toISOString().slice(0, 10)}`;
+  for (const handout of logs) {
+    handout.set('name', name);
+  }
+  return name;
 }
 
 /**

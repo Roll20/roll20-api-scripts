@@ -67,6 +67,7 @@ export default {
     ignore: 'Ignora',
     trackPlan: 'Mixta',
     hideReady: 'Amaga en carregar',
+    newCampaign: 'Campanya nova',
   },
   prompts: {
     xp: 'XP',
@@ -275,6 +276,10 @@ export default {
     nothingToUndoInstant:
       "L'últim XP ja s'ha pagat. Fes servir give amb una quantitat negativa per corregir-ho.",
     sessionReset: "S'han esborrat l'XP de la sessió i les bonificacions. No s'ha pagat res.",
+    campaignConfirm:
+      "Vols començar una campanya nova? El número de sessió torna a 1, s'esborren l'XP pendent de pagar i les absències, i comença un registre de la sessió nou. El registre antic es conserva com a document. La configuració, el grup i l'XP dels fulls de personatge no canvien.",
+    campaignReset: "Comença una campanya nova a la sessió 1. S'ha esborrat l'XP pendent de pagar.",
+    campaignLogKept: 'El registre de la sessió antic ara és el document {name}.',
     absent: 'Marcats com a absents en aquesta sessió: {names}.',
     present: 'Marcats com a presents: {names}.',
     party: {
@@ -352,6 +357,8 @@ export default {
     undo: "Desfà l'últim atorgament, si encara no s'ha pagat.",
     end: "Acaba la sessió: paga l'XP, l'anuncia i el registra.",
     resetSession: "Esborra l'XP de la sessió sense pagar-lo.",
+    resetCampaign:
+      'Comença una campanya nova: torna a la sessió 1, sense XP pendent de pagar i amb un registre de la sessió nou. Primer ho pregunta i conserva el registre antic.',
     show: "Mostra l'XP i el nivell de cada membre del grup segons el full.",
     roster: 'Mostra la targeta del grup.',
     party: 'Marca o desmarca la casella Party Member de Roll20 per als personatges seleccionats.',

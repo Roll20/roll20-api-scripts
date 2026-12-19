@@ -67,6 +67,7 @@ export default {
     ignore: 'Mellőzés',
     trackPlan: 'Vegyes',
     hideReady: 'Elrejtés betöltéskor',
+    newCampaign: 'Új kampány',
   },
   prompts: {
     xp: 'XP',
@@ -271,6 +272,10 @@ export default {
     nothingToUndoInstant:
       'A legutóbbi XP már ki lett fizetve. A javításhoz használd a give parancsot negatív értékkel.',
     sessionReset: 'Az alkalom XP-je és a bónuszok törölve. Semmi sem lett kifizetve.',
+    campaignConfirm:
+      'Új kampányt kezdesz? Az alkalom sorszáma visszaáll 1-re, a ki nem fizetett XP és a hiányzások törlődnek, és új Alkalomnapló kezdődik. A régi napló segédanyagként megmarad. A beállítások, a csapat és a karakterlapokon lévő XP nem változik.',
+    campaignReset: 'Új kampány kezdődik az 1. alkalommal. A ki nem fizetett XP törölve.',
+    campaignLogKept: 'A régi Alkalomnapló mostantól ez a segédanyag: {name}.',
     absent: 'Ebben az alkalomban távolinak jelölve: {names}.',
     present: 'Jelenlévőnek jelölve: {names}.',
     party: {
@@ -348,6 +353,8 @@ export default {
     undo: 'A legutóbbi jutalom visszavonása, ha még nem lett kifizetve.',
     end: 'Az alkalom lezárása: az XP kifizetése, bejelentése és naplózása.',
     resetSession: 'Az alkalom XP-jének törlése kifizetés nélkül.',
+    resetCampaign:
+      'Új kampány kezdése: vissza az 1. alkalomhoz, ki nem fizetett XP nélkül és új Alkalomnaplóval. Előbb rákérdez, és megtartja a régi naplót.',
     show: 'A csapat minden tagjának XP-je és szintje a lapról.',
     roster: 'A csapatkártya megjelenítése.',
     party:
