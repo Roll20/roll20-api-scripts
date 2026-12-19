@@ -47,6 +47,7 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 | `!lazyxp undo`                        | Take back the latest award, if it hasn't been paid.                  |
 | `!lazyxp end`                         | End the session: pay, announce and log.                              |
 | `!lazyxp reset session`               | Clear the session XP without paying it.                              |
+| `!lazyxp reset campaign`              | Start a new campaign at session 1. Asks first.                       |
 | `!lazyxp show`                        | Each party member's XP and level from the sheet, and the next level. |
 | `!lazyxp roster`                      | The Party card: who shares, shares, absence.                         |
 | `!lazyxp party add` / `remove`        | Tick or untick Roll20's Party Member for the selected characters.    |
@@ -83,6 +84,15 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 | `customXp` …       | (see Help)                                    | With `system custom`: XP, level, creature XP and challenge fields, and an optional level table.    |
 
 Every setting except the language can also be set on install from the One-Click options.
+
+## Starting a new campaign
+
+To start again at session 1 in the same game, for example after testing, press **New Campaign** on the Command Deck or type `!lazyxp reset campaign`. A card explains what will change, and nothing happens until you press its **New Campaign** button.
+
+- The session number goes back to 1. Unpaid XP, bonuses, XP carried over and absences are cleared.
+- The old Session Log is kept as a handout with the date in its name, such as **LazyExperience - Session Log to 2026-12-19**. Delete it if you don't need it. A new Session Log is made when the first session ends.
+- Level-up notices start again, so characters who go back to level 1 are announced at each level.
+- The settings, the party, shares and **No XP** marks stay. XP already on the character sheets isn't changed, so set it by hand if it should start again.
 
 ## Characters that gain no XP
 

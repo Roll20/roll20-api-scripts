@@ -178,6 +178,24 @@ Game 22183309 with the latest 1.2.0 build. Each language was chosen with `!lazyx
 | Menu, settings card and Help handout in German, Finnish, French, Japanese and Hebrew | Fit; long Finnish and French values wrap between words in their buttons                                    |
 | Glossary words in German, Hebrew and French (menu, Command Deck)                     | "Command Deck" and "Ausgewählte Token", "לוח פקודות", "Panneau de commandes" and "Jetons sélectionnés" fit |
 
+## 1.3.0 checks — 19 December 2026, Jumpgate, sandbox v1.5
+
+Game 22183309 was upgraded from 1.2.0 by saving the 1.3.0 bundle in its Mod script. It was at session 9, and its characters had already been announced at level 2. Afterwards the XP was put back and the language and theme were as before.
+
+| Step                                                        | Result                                                                                                            |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `reset campaign` with 40 XP in the session and Atala absent | The card explains what changes; the menu still shows session 9, 40 XP and Atala absent                            |
+| The card's New Campaign button                              | Session 1, 0 XP, nobody absent, party and settings kept                                                           |
+| Session Log handout                                         | Renamed to "LazyExperience - Session Log to 2026-12-19" with its sessions; `log` says there is no Session Log yet |
+| `give 1` to Kildrak (400 XP) before and after the reset     | No notice before; "has enough XP for level 2!" after                                                              |
+| `add 40`, `end`                                             | "Session 1 Ended"; a new Session Log with session 1 only; the menu shows session 2                                |
+| `reset campain` (typing mistake)                            | Refused as an unknown command                                                                                     |
+| New Campaign on the Command Deck                            | Shows the card; lines up with the other Tools buttons                                                             |
+| Command Deck and cards in light and dark mode               | Readable in both                                                                                                  |
+| The card in German and Hebrew                               | Fits; Hebrew reads right to left                                                                                  |
+
+A second reset on the same day gives the next old log the same name. Both handouts are kept.
+
 ## Found live and fixed
 
 - The Party card's three buttons wrapped beside each name in the narrow chat panel. They now sit on a line under the name.
