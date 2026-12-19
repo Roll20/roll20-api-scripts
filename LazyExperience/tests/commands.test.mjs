@@ -102,6 +102,14 @@ test('reset session clears the XP and keeps the settings and session number', as
   assert.equal(g.lx().config.extraShares, 2);
 });
 
+test('reset with an unknown word is refused and keeps the settings', async () => {
+  const g = await game();
+  await g.command('!lazyxp set extraShares 2');
+  await g.command('!lazyxp reset campain');
+  assert.match(g.lastChat(), /Unknown command/);
+  assert.equal(g.lx().config.extraShares, 2);
+});
+
 test('undo takes back a bonus, and a defeat does not come back for the same token', async () => {
   const g = await game();
   await g.command(`!lazyxp bonus 50 --ids ${g.kildrak.id}`);

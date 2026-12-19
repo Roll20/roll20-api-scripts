@@ -756,14 +756,24 @@ function cmdResetXp(ctx) {
 }
 
 /**
- * `reset session`, and 0.1's `reset` (the settings).
+ * `reset session`, and 0.1's `reset` (the settings). Any other word is refused,
+ * so a typing mistake does not reset the settings.
  *
  * @param {object} ctx Command context.
  * @returns {void}
  */
 function cmdReset(ctx) {
-  if (toText(ctx.args[0]).toLowerCase() === 'session') {
+  const what = toText(ctx.args[0]).toLowerCase();
+  if (what === 'session') {
     clearSession(ctx);
+    return;
+  }
+  if (what) {
+    whisperError(
+      ctx.who,
+      t('errors.unknownCommand', ctx.lang, { name: `reset ${what}` }),
+      t('errors.helpHint', ctx.lang, { command: COMMAND })
+    );
     return;
   }
   getState().config = { ...DEFAULT_CONFIG, language: ctx.config.language };
