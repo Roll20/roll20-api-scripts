@@ -27,8 +27,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 	*/
 
 	const APINAME = "ScriptCards";
-	const APIVERSION = "4.0.0";
-	const NUMERIC_VERSION = "400000"
+	const APIVERSION = "4.0.1";
+	const NUMERIC_VERSION = "400010"
 	const APIAUTHOR = "Kurt Jaegers";
 	const debugMode = false;
 
@@ -283,14 +283,15 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		"%25:%",
 		"%26:&",
 		"%27:'",
-		"%28,(",
-		"%29,)",
+		"%28:(",
+		"%29:)",
 		"%2A:*",
 		"%2B:+",
 		"%2C:,",
 		"%2D:-",
 		"%2E:.",
 		"%2F:/",
+		"%3A::",
 		"%3C:<",
 		"%3D:=",
 		"%3E:>",
@@ -1202,6 +1203,14 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 	var lineCounter = 1;
 	var lastBlockAction = "";
 
+	// Structure tables built by buildBlockTables() before a script runs. Skipping a code block or leaving a loop
+	// jumps straight to its matching end line, so blocks and loops can be nested.
+	var blockEnd = {};          // block start line (--?...|[ or --]|[) -> line of its matching --]| or --]|[
+	var loopEnd = {};           // loop start line (--%Var|...) -> line of its matching --%|
+	var useBlockTable = false;  // false when the script's blocks don't pair up: use the old "next --]|" scan instead
+	var useLoopTable = false;   // false when the script's loops don't pair up: use the old "next --%|" scan instead
+	var reportedLoopReuseLines = {}; // loop start lines whose reused loop variable checkScriptStructure() already reported
+
 	// Storage for any Library handouts found in the game
 	var ScriptCardsLibrary = {};
 
@@ -1756,6 +1765,11 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					}
 				}
 
+				// pair up code block and loop start/end lines so nested structures can be skipped correctly
+				buildBlockTables(cardLines);
+				// report problems that can be found without running the script (undefined labels, missing |, ...)
+				checkScriptStructure(cardLines);
+
 				if (isReentrant) {
 					outputLines = [];
 					bareoutputLines = [];
@@ -1774,7 +1788,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					while (lineCounter < cardLines.length) {
 
 						startBeaconReadAhead(cardLines, lineCounter, cardParameters);
-						let thisTag = await replaceVariableContent(getLineTag(cardLines[lineCounter], lineCounter, true), cardParameters, false);
+						// Lines missing their | are reported once by checkScriptStructure(), not every time they run
+						let thisTag = await replaceVariableContent(getLineTag(cardLines[lineCounter], lineCounter, false), cardParameters, false);
 						const lowerTag = thisTag.toLowerCase();
 						const preserveObjectModificationEscapedPipes = lowerTag.startsWith("!a:")
 							|| lowerTag.startsWith("!c:")
@@ -1870,7 +1885,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							if (thisTag.charAt(0) === "%") {
 								var loopCounter = thisTag.substring(1);
 								if (loopCounter && loopCounter !== "!") {
-									if (loopControl[loopCounter]) { log(`ScriptCards: Warning - loop counter ${loopCounter} reused inside itself on line ${lineCounter}.`); }
+									if (loopControl[loopCounter] && !reportedLoopReuseLines[lineCounter]) { log(`ScriptCards: Warning - loop counter ${loopCounter} reused inside itself on line ${lineCounter}.`); }
 									var params = thisContent.split(cardParameters.parameterdelimiter);
 									if (params.length === 2 && params[0].toLowerCase().endsWith("each")) {
 										// This will be a for-each loop, so the first (and only) parameter must be an array name
@@ -1880,7 +1895,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 											loopStack.push(loopCounter);
 											if (cardParameters.debug == 1) { log(`ScriptCards: Info - Beginning of loop ${loopCounter}`) }
 										} else {
-											log(`ScriptCards For...Each loop without a defined array or with empty array on line ${lineCounter}`)
+											// Nothing to loop over: skip the loop body. Without this, the body ran once and its --%| advanced
+											// whatever loop was running outside this one. A missing array isn't reported: removing an array's
+											// last item deletes the array, so a missing array is usually just an empty one.
+											if (cardParameters.debug == 1) {
+												log(`ScriptCards: Info - For...Each loop ${loopCounter} on line ${lineCounter} skipped because array ${params[1]} is empty or not defined`)
+											}
+											skipPastLoop(lineCounter, cardLines, loopCounter);
 										}
 									}
 									if (params.length === 2 && (params[0].toLowerCase().endsWith("while") || params[0].toLowerCase().endsWith("until"))) {
@@ -1893,17 +1914,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 											loopStack.push(loopCounter);
 											if (cardParameters.debug == 1) { log(`ScriptCards: Info - Beginning of loop ${loopCounter}`) }
 										} else {
-											var line = lineCounter;
-											for (line = lineCounter + 1; line < cardLines.length; line++) {
-												if (getLineTag(cardLines[line], line, "").trim() == "%") {
-													lineCounter = line;
-													break;
-												}
-											}
-											if (lineCounter > cardLines.length) {
-												log(`ScriptCards: Warning - no end block marker found for loop block started ${loopCounter}`);
-												lineCounter = cardLines.length + 1;
-											}
+											// The loop doesn't run at all: this line is its start line
+											skipPastLoop(lineCounter, cardLines, loopCounter);
 										}
 									}
 									if (params.length === 2 && (!params[0].toLowerCase().endsWith("each")) && (!params[0].toLowerCase().endsWith("until")) && (!params[0].toLowerCase().endsWith("while"))) { params.push("1"); } // Add a "1" as the assumed step value if only two parameters
@@ -1958,21 +1970,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 												(loopControl[currentLoop].step < 0 && loopControl[currentLoop].current < loopControl[currentLoop].end) ||
 												loopCounter == "!") {
 												stringVariables[currentLoop] = beforeLoopEnded;
+												var breakLoopStartLine = loopControl[currentLoop].nextIndex;
 												loopStack.pop();
 												delete loopControl[currentLoop];
 												if (cardParameters.debug == 1) { log(`ScriptCards: Info - End of loop ${currentLoop}`) }
 												if (loopCounter == "!") {
-													var line = lineCounter;
-													for (line = lineCounter + 1; line < cardLines.length; line++) {
-														if (getLineTag(cardLines[line], line, "").trim() == "%") {
-															lineCounter = line;
-															break;
-														}
-													}
-													if (lineCounter > cardLines.length) {
-														log(`ScriptCards: Warning - no end block marker found for loop block started ${loopCounter}`);
-														lineCounter = cardLines.length + 1;
-													}
+													skipPastLoop(breakLoopStartLine, cardLines, currentLoop);
 												}
 											} else {
 												lineCounter = loopControl[currentLoop].nextIndex;
@@ -6343,7 +6346,16 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										if (!targetSettingName) {
 											continue;
 										}
-										if (!targetInfo.exists && !settingValue) {
+										let description;
+										if (setType === "current" && targetSettingName.toLowerCase().startsWith("user.")) {
+											const separator = settingValue.search(/(?<!\\);/);
+											if (separator !== -1) {
+												description = settingValue.slice(separator + 1).replace(/\\;/g, ";");
+												settingValue = settingValue.slice(0, separator);
+											}
+											settingValue = settingValue.replace(/\\;/g, ";");
+										}
+										if (!targetInfo.exists && !settingValue && description === undefined) {
 											continue;
 										}
 
@@ -6374,6 +6386,20 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										} catch (error) {
 											const errorMessage = error && error.message ? error.message : error;
 											log(`ScriptCards Error: Beacon --!a write "${targetSettingName}" failed: ${errorMessage}`);
+											continue;
+										}
+										if (description === undefined) continue;
+
+										try {
+											await setSheetItem(characterObj.id, targetSettingName, description, "description", { allowThrow: true });
+											invalidateBeaconCharacterCaches(characterObj.id);
+
+											if (cardParameters.debug === "1") {
+												log(`ScriptCards Beacon --!a write: ${targetSettingName}.description = ${JSON.stringify(description)}.`);
+											}
+										} catch (error) {
+											const errorMessage = error && error.message ? error.message : error;
+											log(`ScriptCards Error: ${targetSettingName}.current was written, but its description failed: ${errorMessage}`);
 										}
 									}
 									break;
@@ -6896,8 +6922,205 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 	}
 
+	// True when a --? line's content (true action, optional false action) starts a code block. Matches the
+	// destination test in handleConditionalBlock.
+	function isBlockStartContent(content) {
+		const parts = content.split("|");
+		return parts[0].trim() === "[" || (parts.length > 1 && parts[1].trim() === "[");
+	}
+
+	// Pairs every code block start (--?...|[ and --]|[) with its end line and every loop start (--%Var|...) with its
+	// --%| line, using a stack so nested structures pair correctly. If a script's blocks (or loops) don't pair up,
+	// that structure keeps the old behavior of skipping to the next end line, so existing scripts run as before.
+	function buildBlockTables(cardLines) {
+		blockEnd = {};
+		loopEnd = {};
+		const openBlocks = [];
+		const openLoops = [];
+		let blockProblem = "";
+		let loopProblem = "";
+		for (let x = 0; x < cardLines.length; x++) {
+			const tag = getLineTag(cardLines[x], x, false).trim();
+			if (tag.charAt(0) === "?") {
+				if (isBlockStartContent(getLineContent(cardLines[x]))) { openBlocks.push(x); }
+			} else if (tag === "]") {
+				if (openBlocks.length > 0) {
+					blockEnd[openBlocks.pop()] = x;
+				} else if (!blockProblem) {
+					blockProblem = `--]| on line ${x} has no block to end`;
+				}
+				// --]|[ ends the true block and starts the else block
+				if (getLineContent(cardLines[x]).charAt(0) === "[") { openBlocks.push(x); }
+			} else if (tag === "%") {
+				if (openLoops.length > 0) {
+					loopEnd[openLoops.pop()] = x;
+				} else if (!loopProblem) {
+					loopProblem = `--%| on line ${x} has no loop to end`;
+				}
+			} else if (tag.charAt(0) === "%" && tag !== "%!") {
+				openLoops.push(x);
+			}
+		}
+		if (!blockProblem && openBlocks.length > 0) { blockProblem = `the block started on line ${openBlocks[openBlocks.length - 1]} has no --]|`; }
+		if (!loopProblem && openLoops.length > 0) { loopProblem = `the loop started on line ${openLoops[openLoops.length - 1]} has no --%|`; }
+		useBlockTable = !blockProblem;
+		useLoopTable = !loopProblem;
+		if (blockProblem) {
+			log(`ScriptCards Warning: code blocks don't pair up (${blockProblem}). Nested code blocks are turned off for this script: a skipped block ends at the next --]| line.`);
+		}
+		if (loopProblem) {
+			log(`ScriptCards Warning: loops don't pair up (${loopProblem}). Leaving a loop early skips to the next --%| line.`);
+		}
+	}
+
+	// Reports problems that can be found before a script runs, once each, instead of only when (and every time) the
+	// faulty line runs. Labels that contain a variable reference are only known at run time, so they are not checked.
+	// Each destination is read the same way the line's handler reads it at run time.
+	function checkScriptStructure(cardLines) {
+		reportedLoopReuseLines = {};
+		const warn = (text) => log(`ScriptCards Warning: ${text}`);
+
+		// --#parameterdelimiter changes the separator between a GOSUB label and its parameters
+		const delimiters = [";"];
+		for (let x = 0; x < cardLines.length; x++) {
+			if (getLineTag(cardLines[x], x, false).toLowerCase() === "#parameterdelimiter") {
+				const delimiter = getLineContent(cardLines[x]);
+				if (delimiter && !delimiters.includes(delimiter)) { delimiters.push(delimiter); }
+			}
+		}
+		const gosubLabel = (text) => {
+			let end = text.length;
+			for (const delimiter of delimiters) {
+				const at = text.indexOf(delimiter);
+				if (at >= 0 && at < end) { end = at; }
+			}
+			return text.substring(0, end);
+		};
+
+		const branches = [];      // { line, kind: "goto" | "gosub", label }
+		const loopExits = [];     // { line, text, loopDepth } for --%!| lines and % / %! actions
+		// A --?, --c, ^ or > destination, read as handleConditionalBlock / handleCaseCommand read it
+		const addAction = (line, dest) => {
+			if (!dest) { return; }
+			switch (dest.charAt(0)) {
+				case ">": branches.push({ line, kind: "gosub", label: gosubLabel(dest.substring(1)) }); break;
+				case "%": loopExits.push({ line, text: `the ${dest.charAt(1) === "!" ? "%!" : "%"} action`, loopDepth }); break;
+				case "<": case "[": case "+": case "*": case "=": case "&": break;
+				default: branches.push({ line, kind: "goto", label: dest });
+			}
+		};
+
+		const loopNames = [];     // names of the loops open at the current line, outermost first
+		let loopDepth = 0;
+		for (let x = 0; x < cardLines.length; x++) {
+			const raw = cardLines[x];
+			if (raw.trim() === "") { continue; }
+			if (!raw.match(/(?<!\\\\)\|/)) {
+				// A comment is ignored either way
+				if (raw.trim().charAt(0) === "/") { continue; }
+				warn(`line ${x} has no | after its tag, so it is ignored: --${raw.trim().substring(0, 60)}`);
+				continue;
+			}
+			const tag = getLineTag(raw, x, false);
+			const first = tag.charAt(0);
+			if (first === "^") {
+				branches.push({ line: x, kind: "goto", label: tag.substring(1) });
+			} else if (first === ">") {
+				branches.push({ line: x, kind: "gosub", label: tag.substring(1) });
+			} else if (first === "?") {
+				const content = getLineContent(raw).trim();
+				if (content.indexOf("|") >= 0) {
+					addAction(x, content.split("|")[0].trim());
+					addAction(x, content.split("|")[1].trim());
+				} else {
+					addAction(x, content);
+				}
+			} else if (first.toLowerCase() === "c") {
+				for (const caseAction of getLineContent(raw).split(/(?<![\\\\])\|/)) {
+					addAction(x, caseAction.split(":")[1]);
+				}
+			} else if (tag === "%!") {
+				loopExits.push({ line: x, text: "--%!|", loopDepth });
+			} else if (tag === "%") {
+				loopNames.pop();
+				loopDepth = Math.max(0, loopDepth - 1);
+			} else if (first === "%") {
+				const name = tag.substring(1);
+				if (name.indexOf("[") < 0 && loopNames.includes(name)) {
+					warn(`the loop on line ${x} reuses the loop variable ${name} of a loop it is nested in`);
+					reportedLoopReuseLines[x] = true;
+				}
+				loopNames.push(name);
+				loopDepth++;
+			}
+		}
+
+		for (const branch of branches) {
+			// Skip labels built from variables ([...]) and pieces of Roll20 @{...} / ?{...} references, whose | splits the line
+			// here but which Roll20 replaces before the script runs
+			if (!branch.label || /[\[{}]/.test(branch.label) || lineLabels[branch.label] !== undefined) { continue; }
+			const similar = labelChecking[branch.label.toLowerCase()];
+			const hint = similar ? ` Did you mean ${similar}? (Labels are case sensitive.)` : "";
+			warn(`line ${branch.line} ${branch.kind === "gosub" ? "calls procedure" : "jumps to label"} ${branch.label}, which is not defined.${hint}`);
+		}
+
+		// A loop exit inside a procedure can be valid when the procedure is called from inside a loop. Procedures can't be
+		// told apart from other code reliably, so only check lines before the first label that a GOSUB calls.
+		let firstProcedureLine = cardLines.length;
+		for (const branch of branches) {
+			if (branch.kind === "gosub" && lineLabels[branch.label] !== undefined) {
+				firstProcedureLine = Math.min(firstProcedureLine, lineLabels[branch.label]);
+			}
+		}
+		for (const exit of loopExits) {
+			if (exit.loopDepth === 0 && exit.line < firstProcedureLine) {
+				warn(`${exit.text} on line ${exit.line} is not inside a loop, so there is no loop for it to leave`);
+			}
+		}
+	}
+
+	// Old (non-nesting) skip: move lineCounter to the next line whose tag is endTag. If there is none, lineCounter is left
+	// where it is, as before.
+	function scanForwardToTag(cardLines, endTag, warning) {
+		for (let line = lineCounter + 1; line < cardLines.length; line++) {
+			if (getLineTag(cardLines[line], line, "").trim() == endTag) {
+				lineCounter = line;
+				return;
+			}
+		}
+		log(warning);
+	}
+
+	// Skip the code block that starts on the current line. lineCounter ends on the block's end line (--]| or --]|[),
+	// so execution continues on the line after it: after the block, or at the start of the else block.
+	function skipBlock(cardLines) {
+		if (useBlockTable && blockEnd[lineCounter] !== undefined) {
+			lineCounter = blockEnd[lineCounter];
+			return;
+		}
+		lastBlockAction = "S";
+		scanForwardToTag(cardLines, "]", `ScriptCards: Warning - no end block marker found for block started on line ${lineCounter}`);
+	}
+
+	// Leave the loop that starts on loopStartLine. lineCounter ends on its --%| line, so execution continues after the loop.
+	function skipPastLoop(loopStartLine, cardLines, loopName) {
+		if (useLoopTable && loopStartLine !== undefined && loopEnd[loopStartLine] !== undefined) {
+			lineCounter = loopEnd[loopStartLine];
+			return;
+		}
+		scanForwardToTag(cardLines, "%", `ScriptCards: Warning - no end block marker found for loop block started ${loopName}`);
+	}
+
 	function handleBlockEndCommand(thisTag, thisContent, cardLines) {
 		try {
+			if (useBlockTable) {
+				// A skipped true block jumps past its --]|[ line, so reaching --]|[ means the true block ran: skip the else block.
+				lastBlockAction = "";
+				if (thisContent.charAt(0) === "[" && blockEnd[lineCounter] !== undefined) {
+					lineCounter = blockEnd[lineCounter];
+				}
+				return;
+			}
 			if (thisContent.charAt(0) === "[") {
 				if (lastBlockAction === "S") {
 					lastBlockAction = "";
@@ -7749,11 +7972,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					if (params.length > 4) {
 						if (params[1].toLowerCase() == "set") {
 							if (String(cardParameters.beaconsheet) === "1") {
+								const description = params.length > 5 ? params.slice(5).join(cardParameters.parameterdelimiter) : undefined;
 								const beaconAttributeResult = await setBeaconAttributeFunction(
 									params[2],
 									params[3],
 									params[4],
-									cardParameters.debug === "1"
+									cardParameters.debug === "1",
+									description
 								);
 								if (!beaconAttributeResult.success) {
 									log(`ScriptCards Error: Beacon attribute;set failed: ${beaconAttributeResult.error}.`);
@@ -7933,8 +8158,10 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								tempparams.shift();
 								var tempString = tempparams.join();
 								for (let zz = 0; zz < EncodingReplaements.length; zz++) {
-									let f = EncodingReplaements[zz].split(":")[0]
-									let r = EncodingReplaements[zz].split(":")[1]
+									// Split at the first : only, because the replacement for %3A is itself a :
+									let separator = EncodingReplaements[zz].indexOf(":")
+									let f = EncodingReplaements[zz].substring(0, separator)
+									let r = EncodingReplaements[zz].substring(separator + 1)
 									if (f && tempString && r) {
 										tempString = tempString.replaceAll(f.toUpperCase(), r);
 										tempString = tempString.replaceAll(f.toLowerCase(), r);
@@ -12352,9 +12579,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 			var jumpDest = isTrue ? trueDest : falseDest;
 			var blockSkip = false;
 			var blockChar = "]";
-			if (falseDest == "[" || trueDest == "]") {
-				blockDepth++
-			}
+			var blockStartLine = lineCounter;
+			var loopStartLine = undefined;
 			if (isTrue && falseDest == "[") { blockSkip = true; }
 			if (!isTrue && trueDest == "[") { blockSkip = true; }
 			if (jumpDest) {
@@ -12480,6 +12706,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								if ((loopControl[currentLoop].step > 0 && loopControl[currentLoop].current > loopControl[currentLoop].end) ||
 									(loopControl[currentLoop].step < 0 && loopControl[currentLoop].current < loopControl[currentLoop].end) ||
 									jumpDest.charAt(1) == "!" || breakLoop) {
+									loopStartLine = loopControl[currentLoop].nextIndex;
 									loopStack.pop();
 									delete loopControl[currentLoop];
 									blockSkip = true;
@@ -12496,18 +12723,15 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 				}
 			}
 			if (blockSkip) {
-				var line = lineCounter;
-				if (blockChar === "]") { lastBlockAction = "S"; }
-				for (line = lineCounter + 1; line < cardLines.length; line++) {
-					if (getLineTag(cardLines[line], line, "").trim() == blockChar) {
-						lineCounter = line + (blockChar == "]" ? 0 : 0);
-						break;
-					}
+				if (blockChar === "%") {
+					skipPastLoop(loopStartLine, cardLines, "");
+				} else if (lineCounter === blockStartLine) {
+					skipBlock(cardLines);
+				} else if (resultType === "gosub" && useBlockTable && blockEnd[blockStartLine] !== undefined) {
+					// --?cond|>Proc|[ : when the procedure returns, continue after the skipped block, not inside it
+					returnStack[returnStack.length - 1] = blockEnd[blockStartLine];
 				}
-				if (lineCounter > cardLines.length) {
-					log(`ScriptCards: Warning - no end block marker found for block started reference on line ${lineCounter}`);
-					lineCounter = cardLines.length + 1;
-				}
+				// Any other jump (GOTO, return) has already left this line, so there is no block to skip here
 			}
 		} catch (e) {
 			log(`Error processing conditional ${e.message}, thisTag: ${thisTag}, thisContent: ${thisContent} line: ${lineCounter}`)
@@ -12520,6 +12744,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 			var cases = thisContent.split(/(?<![\\\\])\|/);
 			var blockSkip = false;
 			var blockChar = "";
+			var loopStartLine = undefined;
 			if (cases) {
 				for (var x = 0; x < cases.length; x++) {
 					var testcase = cases[x].split(":")[0].replace(/\\\\\|/gi, "|");
@@ -12650,6 +12875,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 											if ((loopControl[currentLoop].step > 0 && loopControl[currentLoop].current > loopControl[currentLoop].end) ||
 												(loopControl[currentLoop].step < 0 && loopControl[currentLoop].current < loopControl[currentLoop].end) ||
 												jumpDest.charAt(1) == "!" || breakLoop) {
+												loopStartLine = loopControl[currentLoop].nextIndex;
 												loopStack.pop();
 												delete loopControl[currentLoop];
 												blockSkip = true;
@@ -12667,17 +12893,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 				}
 			}
 			if (blockSkip) {
-				var line = lineCounter;
-				for (line = lineCounter + 1; line < cardLines.length; line++) {
-					if (getLineTag(cardLines[line], line, "").trim() == blockChar) {
-						lineCounter = line;
-						break;
-					}
-				}
-				if (lineCounter > cardLines.length) {
-					log(`ScriptCards: Warning - no end block marker found for block started reference on line ${lineCounter}`);
-					lineCounter = cardLines.length + 1;
-				}
+				skipPastLoop(loopStartLine, cardLines, "");
 			}
 		} catch (e) {
 			log(`Error processing case statement ${e.message}, thisTag: ${thisTag}, thisContent: ${thisContent}`)
@@ -14244,7 +14460,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		return result.success ? result : { success: false };
 	}
 
-	async function setBeaconAttributeFunction(characterId, attributeName, value, debug) {
+	async function setBeaconAttributeFunction(characterId, attributeName, value, debug, description) {
 		const character = getObj("character", characterId);
 		if (!character) {
 			return { success: false, error: `unable to find character ${characterId}` };
@@ -14260,7 +14476,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 
 		const explicitBeacon = requestedName.includes("->");
-		if (!explicitBeacon) {
+		const explicitCustomDescription = description !== undefined && requestedName.toLowerCase().startsWith("user.") && !requestedName.endsWith("^");
+		if (!explicitBeacon && !explicitCustomDescription) {
 			const exactClassicAttributes = findObjs({
 				_type: "attribute",
 				_characterid: characterId,
@@ -14335,11 +14552,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 
 		const target = await getBeaconAttributeSetSheetItemTarget(characterId, beaconName, operation);
-		if (!target.exists && settingValue === "") {
+		const writeDescription = description !== undefined && operation === "current" && target.targetName.toLowerCase().startsWith("user.");
+		if (!writeDescription && !target.exists && settingValue === "") {
 			return { success: true, existed: false, route: "missing sheet item" };
 		}
 
-		if (settingValue === "" && target.targetName.toLowerCase().startsWith("user.")) {
+		if (!writeDescription && settingValue === "" && target.targetName.toLowerCase().startsWith("user.")) {
 			const backingAttributes = findObjs({
 				_type: "attribute",
 				_characterid: characterId,
@@ -14372,6 +14590,17 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 		if (debug) {
 			log(`ScriptCards Beacon attribute;set: ${settingValue === "" ? "cleared" : "set"} ${target.targetName}.${operation} through ${target.route}.`);
+		}
+		if (writeDescription) {
+			try {
+				await setSheetItem(characterId, target.targetName, description, "description", { allowThrow: true });
+				invalidateBeaconCharacterCaches(characterId);
+				if (debug) {
+					log(`ScriptCards Beacon attribute;set: ${target.targetName}.description = ${JSON.stringify(description)}.`);
+				}
+			} catch (error) {
+				return { success: false, error: `${target.targetName}.current was written, but its description failed: ${error.message ?? error}` };
+			}
 		}
 		return { success: true, value: settingValue, route: target.route, cleared: settingValue === "" };
 	}
