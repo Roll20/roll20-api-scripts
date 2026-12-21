@@ -708,12 +708,13 @@ export const sortPtsClockwise = function (ptsArr) {
  *   row, counted in cells from the page's left and top edges.
  */
 export const getPageGrid = function (page, pageGridIncrement) {
+  //whole numbers, even when the page's size is not: the grid starts at the page's left and top edges
   const cells = (pageSize) => {
-    const first = 0 - pageSize;
-    const count = Math.ceil(2 * pageSize * (1 / pageGridIncrement) - first);
-    return { first, last: first + Math.max(count - 1, 0) };
+    const first = 0 - Math.ceil(pageSize);
+    const last = Math.ceil(2 * pageSize * (1 / pageGridIncrement)) - 1;
+    return { first, last: Math.max(first, last) };
   };
-  return { columns: cells(page.get('width')), rows: cells(page.get('height')) };
+  return { columns: cells(Number(page.get('width'))), rows: cells(Number(page.get('height'))) };
 };
 
 /**

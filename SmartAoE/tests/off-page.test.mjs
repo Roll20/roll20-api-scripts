@@ -86,6 +86,46 @@ test('a page with half-size squares is safe too', () => {
   }
 });
 
+test('a page whose size is not a whole number of squares keeps the squares on its grid', () => {
+  for (const page of [
+    { width: 18.5, height: 12.25 },
+    { width: '27.93', height: '18.63' }, //Roll20 can give a page's size as text
+    { width: 18.5, height: 12.25, increment: 0.5 },
+  ]) {
+    for (const aoeType of ['5econe', 'cone', 'PFcone', 'circle', 'PFcircle', 'square', 'wall']) {
+      checkShape({ aoeType, radius: 20 * FEET }, page, [[630, 420]], DIAGONALS);
+    }
+  }
+});
+
+test('an AoE at the part square on a page edge covers it', () => {
+  const page = { width: 10.5, height: 10.5 };
+  const squares = squaresOnPage(
+    { aoeType: 'circle', radius: 140 },
+    { x: 700, y: 700 },
+    90,
+    { width: 11, height: 11 },
+    10.5,
+  );
+  assert.ok(squares.includes('735,735'), squares.join(' '));
+  checkShape({ aoeType: 'circle', radius: 80 * FEET }, page, [[350, 350]], DIAGONALS);
+});
+
+test('in a game, the squares drawn on an 18.5 x 12.5 page line up with its grid', async () => {
+  const api = createSandbox({ setup: (game) => game.objects.get('page1').set({ width: 18.5, height: 12.5 }) });
+  const caster = api.character('Dragon', { left: 385, top: 385 }).token;
+  await api.ready();
+  await api.command('!smartaoe {{ --aoeType|5econe --radius|20ft --noSave|true --damageFormula1|1 }}', [caster]);
+  const control = api.ofType('graphic').find((g) => g.attrs.name === 'AoEControlToken');
+  await api.move(control, 665, 385);
+  const { pathIDs } = api.aoeState().links[0];
+  const squares = [...api.ofType('path'), ...api.ofType('pathv2')].filter(
+    (path) => pathIDs.includes(path.id) && path.attrs.width === 70 && path.attrs.height === 70,
+  );
+  assert.ok(squares.length > 5, `squares were drawn (${squares.length})`);
+  for (const { attrs } of squares) assert.deepEqual([attrs.left % 70, attrs.top % 70], [35, 35]);
+});
+
 test('an AoE that is nowhere near the page covers nothing on it', () => {
   for (const aoeType of ['5econe', 'cone', 'PFcone', 'circle', 'PFcircle', 'square', 'wall']) {
     assert.deepEqual(squaresOnPage({ aoeType, radius: 140 }, { x: 9000, y: -9000 }, 90, SMALL), [], aoeType);
