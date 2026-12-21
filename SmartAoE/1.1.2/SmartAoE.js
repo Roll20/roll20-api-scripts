@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.2
- * Built: 2026-12-21T16:04:16.844Z
+ * Built: 2026-12-21T17:07:14.933Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -11480,17 +11480,21 @@ const SmartAoEMod = (() => {
   }
 
   /**
-   * Builds the card for a message that is only text: a notice, the damage applied, or an error.
+   * Builds the card for a message that is only text: a notice, or the damage applied.
    *
    * @param {string} html - Trusted HTML.
-   * @param {{error?: boolean}} [options] - Draw the header line and the text in the error colours.
    * @returns {string} HTML.
    */
-  function buildMessageCard(html, { error = false } = {}) {
-    return error
-      ? buildCard(scriptName, `<div style="color:${COLOR_ERROR_ON_CARD}">${html}</div>`, COLOR_FAILURE)
-      : buildCard(scriptName, html);
-  }
+  const buildMessageCard = (html) => buildCard(scriptName, html);
+
+  /**
+   * Builds the card for an error: the message card with its header line and text in the error colours.
+   *
+   * @param {string} html - Trusted HTML.
+   * @returns {string} HTML.
+   */
+  const buildErrorCard = (html) =>
+    buildCard(scriptName, `<div style="color:${COLOR_ERROR_ON_CARD}">${html}</div>`, COLOR_FAILURE);
 
   /**
    * Sends a message to the caller of a command, as a card: whispered when whisperString is a /w prefix, public when it
@@ -11512,7 +11516,7 @@ const SmartAoEMod = (() => {
    * @returns {void}
    */
   function sayError(whisperString, text) {
-    const card = buildMessageCard(chatText(text), { error: true });
+    const card = buildErrorCard(chatText(text));
     sendChat(scriptName, `${whisperString} ${card}`.trim(), null, { noarchive: true });
   }
 
@@ -12651,8 +12655,9 @@ const SmartAoEMod = (() => {
     const centres = centresAround(testPt.x, pageGrid.columns, pageGridIncrement).flatMap((x) =>
       rows.map((y) => new pt(x, y)),
     );
-    return centres.reduce((nearest, centre) =>
-      distBetweenPts(centre, testPt) < distBetweenPts(nearest, testPt) ? centre : nearest,
+    return centres.reduce(
+      (nearest, centre) => (distBetweenPts(centre, testPt) < distBetweenPts(nearest, testPt) ? centre : nearest),
+      centres[0],
     );
   };
 
@@ -18932,6 +18937,18 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Drops semicolons and spaces from the end of a style value: Roll20's chat drops the styles after two semicolons.
+   *
+   * @param {string} value - A style value.
+   * @returns {string} The value without them.
+   */
+  const trimStyleEnd = function (value) {
+    let end = value.length;
+    while (end > 0 && (value[end - 1] === ';' || value[end - 1].trim() === '')) end--;
+    return value.slice(0, end);
+  };
+
+  /**
    * Replaces every !{styleName} placeholder in an HTML string with the matching value from cardParameters. A semicolon
    * at the end of a value is left out: Roll20's chat drops the styles after two in a row.
    *
@@ -18966,7 +18983,7 @@ const SmartAoEMod = (() => {
     ];
 
     for (const style of styleList) {
-      outputLine = outputLine.replaceAll('!{' + style + '}', String(cardParmeters[style] ?? '').replace(/[;\s]+$/, ''));
+      outputLine = outputLine.replaceAll('!{' + style + '}', trimStyleEnd(String(cardParmeters[style] ?? '')));
     }
     return outputLine;
   };
