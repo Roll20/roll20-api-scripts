@@ -360,7 +360,7 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate layering',
-          'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. Clicking the control token may select a square instead; Trigger still works.',
+          'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. The control token stays on top, so you can always move it.',
         ],
         [
           'Attached squares and circles',

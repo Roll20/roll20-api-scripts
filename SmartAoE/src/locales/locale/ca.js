@@ -390,7 +390,7 @@ const TRANSLATION = {
       rows: [
         [
           'Capes a Jumpgate',
-          'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. En fer clic a la fitxa de control pot ser que se seleccioni una casella; l’activació continua funcionant.',
+          'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. La fitxa de control es queda sempre a sobre, de manera que sempre la pots moure.',
         ],
         [
           'Quadrats i cercles units',

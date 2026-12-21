@@ -375,7 +375,7 @@ const TRANSLATION = {
       rows: [
         [
           'Tasojärjestys Jumpgatessa',
-          'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustokenin napsauttaminen voi valita ruudun sen sijaan; laukaisu toimii silti.',
+          'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä.',
         ],
         [
           'Kiinnitetyt neliöt ja ympyrät',

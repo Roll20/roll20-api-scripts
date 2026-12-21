@@ -377,7 +377,7 @@ const TRANSLATION = {
       rows: [
         [
           'Calques dans Jumpgate',
-          'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Cliquer sur le jeton de contrôle peut sélectionner une case à la place ; le déclenchement fonctionne quand même.',
+          'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer.',
         ],
         [
           'Carrés et cercles attachés',

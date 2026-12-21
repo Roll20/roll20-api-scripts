@@ -389,7 +389,7 @@ const TRANSLATION = {
       rows: [
         [
           'Lagen in Jumpgate',
-          'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Klikken op het besturingstoken kan in plaats daarvan een vak selecteren; Trigger werkt nog steeds.',
+          'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen.',
         ],
         [
           'Vastgemaakte vierkanten en cirkels',

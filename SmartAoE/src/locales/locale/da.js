@@ -370,7 +370,7 @@ const TRANSLATION = {
       rows: [
         [
           'Lag i Jumpgate',
-          'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Et klik på kontroltokenen kan markere et felt i stedet; Trigger virker stadig.',
+          'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Kontroltokenen bliver øverst, så du altid kan flytte den.',
         ],
         [
           'Fastgjorte firkanter og cirkler',

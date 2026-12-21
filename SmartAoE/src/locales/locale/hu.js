@@ -375,7 +375,7 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate rétegezés',
-          'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtokenre kattintva helyette egy mező jelölődhet ki; a Trigger ettől még működik.',
+          'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtoken mindig felül marad, így bármikor mozgathatod.',
         ],
         [
           'Csatolt négyzetek és körök',

@@ -373,7 +373,7 @@ const TRANSLATION = {
       rows: [
         [
           'Lager i Jumpgate',
-          'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Ett klick på kontrolltoken kan markera en ruta i stället; Trigger fungerar ändå.',
+          'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Kontrolltoken ligger alltid överst, så du kan alltid flytta den.',
         ],
         [
           'Fästa kvadrater och cirklar',

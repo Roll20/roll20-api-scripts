@@ -1,5 +1,6 @@
 // ————— MAP UPDATES —————
 
+import { scriptName } from './constants.js';
 import { distBetweenPts, getAngle2ControlToken, getNearestOriginPt, getPossibleOriginPts } from './geometry.js';
 import { updateAoELink } from './links.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
@@ -211,9 +212,37 @@ const outlineOf = function (link, originPtPx, controlPtPx, wallParams) {
 };
 
 /**
+ * The tokens that move an AoE: its control token and, for a wall, the one at its other end.
+ *
+ * @param {object} link - The AoE link.
+ * @returns {string[]} The tokens' ids.
+ */
+const controlTokensOf = (link) =>
+  link.aoeType === 'wall' ? [link.originTokID, link.controlTokID] : [link.controlTokID];
+
+/**
+ * Brings the control tokens of the AoEs on the redrawn AoEs' pages to the front. Roll20 puts new drawings on top, so
+ * the squares would otherwise cover the control tokens (another AoE's too) and be picked up instead of them.
+ *
+ * @param {object[]} redrawn - The links that were just redrawn; their tokens end up highest.
+ * @returns {void}
+ */
+const raiseControlTokens = function (redrawn) {
+  const pages = new Set(redrawn.map((link) => link.pageID));
+  const others = state[scriptName].links.filter((link) => pages.has(link.pageID) && !redrawn.includes(link));
+  const last = new Set(redrawn.flatMap(controlTokensOf));
+  const first = new Set(others.flatMap(controlTokensOf).filter((id) => !last.has(id)));
+  [...first, ...last].forEach((id) => {
+    const tok = getObj('graphic', id);
+    if (tok) toFront(tok);
+  });
+};
+
+/**
  * Redraws every AoE in the given link set: deletes the old grid-square and outline paths, recalculates the origin
  * point (optionally re-picking the nearest corner/face), creates new Roll20 paths for the affected cells and the true
- * outline, then saves the new path IDs, origin index and bounding box to state via updateAoELink.
+ * outline, then saves the new path IDs, origin index and bounding box to state via updateAoELink, and brings the
+ * control tokens back to the front.
  *
  * @param {{links: object[], indices: number[]}} aoeLinks - Links (and their state indices) returned by getAoELinks.
  * @param {boolean} [recalcNearest=true] - Re-compute candidate origin points and pick the nearest; false reuses the
@@ -260,6 +289,7 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
     //Update the State object with new paths, originIndex, and bounding box array
     updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox);
   });
+  raiseControlTokens(aoeLinks.links);
 }
 
 /**

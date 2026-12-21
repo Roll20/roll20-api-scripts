@@ -370,7 +370,7 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate katmanları',
-          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ına tıklamak onun yerine bir kare seçebilir; tetikleme yine çalışır.',
+          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz.',
         ],
         [
           'Bağlı kareler ve daireler',

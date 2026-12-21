@@ -107,6 +107,7 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
   const logs = [];
   const fx = [];
   const order = [];
+  const stack = []; //ids of everything on the pages, bottom first: new objects go on top
   const dice = [];
   const sheets = new Map();
   const random = seeded(seed);
@@ -121,12 +122,20 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
     return Math.min(sides, Math.max(1, v));
   };
 
+  const restack = (id, end) => {
+    const at = stack.indexOf(id);
+    if (at >= 0) stack.splice(at, 1);
+    if (end === 'front') stack.push(id);
+    if (end === 'back') stack.unshift(id);
+  };
+
   class Obj {
     constructor(type, attrs) {
       this.attrs = { ...attrs, _type: type };
       if (!this.attrs._id) {
         this.attrs._id = `-id${String(nextId++).padStart(4, '0')}`;
       }
+      restack(this.attrs._id, 'front');
     }
     get id() {
       return this.attrs._id;
@@ -154,6 +163,7 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
     }
     remove() {
       if (objects.delete(this.attrs._id)) {
+        restack(this.attrs._id);
         fire(`destroy:${this.attrs._type}`, this);
       }
     }
@@ -226,8 +236,14 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
     sendPing: (...args) => fx.push({ ping: args }),
     spawnFx: (...args) => fx.push({ fx: args }),
     spawnFxBetweenPoints: (...args) => fx.push({ fxBetween: args }),
-    toBack: (obj) => order.push(['back', obj?.id]),
-    toFront: (obj) => order.push(['front', obj?.id]),
+    toBack: (obj) => {
+      order.push(['back', obj?.id]);
+      restack(obj?.id, 'back');
+    },
+    toFront: (obj) => {
+      order.push(['front', obj?.id]);
+      restack(obj?.id, 'front');
+    },
     playerIsGM: (id) => objects.get(id)?.attrs.gm === true,
     Campaign: () => campaign,
     randomInteger: (n) => 1 + Math.floor(random() * n),
@@ -274,6 +290,7 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
     logs,
     fx,
     order,
+    stack,
     dice,
     campaign,
     sheets,

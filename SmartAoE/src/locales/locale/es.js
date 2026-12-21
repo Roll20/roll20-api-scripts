@@ -386,7 +386,7 @@ const TRANSLATION = {
       rows: [
         [
           'Capas en Jumpgate',
-          'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. Al hacer clic en la ficha de control puede que se seleccione una casilla; la activación sigue funcionando.',
+          'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. La ficha de control se queda siempre encima, así que siempre puedes moverla.',
         ],
         [
           'Cuadrados y círculos unidos',

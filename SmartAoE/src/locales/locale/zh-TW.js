@@ -342,7 +342,7 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate 圖層',
-          '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。點擊控制指示物時可能會改選到格子；Trigger 仍然有效。',
+          '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。控制指示物會保持在最上層，因此隨時都能移動它。',
         ],
         ['固定在施法者身上的正方形與圓形', '沒有 `float` 的固定半徑正方形與圓形只適用於佔一格的施法者。'],
         [

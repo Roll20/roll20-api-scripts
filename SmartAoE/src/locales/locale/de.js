@@ -383,7 +383,7 @@ const TRANSLATION = {
       rows: [
         [
           'Ebenen in Jumpgate',
-          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Ein Klick auf das Steuer-Token wählt eventuell stattdessen ein Feld aus; Trigger funktioniert trotzdem.',
+          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst.',
         ],
         [
           'Mitgeführte Quadrate und Kreise',

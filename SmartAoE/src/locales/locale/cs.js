@@ -367,7 +367,7 @@ const TRANSLATION = {
       rows: [
         [
           'Vrstvy v Jumpgate',
-          'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Kliknutí na ovládací žeton může místo něj vybrat pole; spuštění přesto funguje.',
+          'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout.',
         ],
         [
           'Připojené čtverce a kruhy',

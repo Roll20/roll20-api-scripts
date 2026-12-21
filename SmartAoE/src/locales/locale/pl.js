@@ -369,7 +369,7 @@ const TRANSLATION = {
       rows: [
         [
           'Warstwy w Jumpgate',
-          'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Kliknięcie żetonu sterującego może zaznaczyć pole zamiast niego; wyzwalanie i tak działa.',
+          'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć.',
         ],
         [
           'Przyczepione kwadraty i koła',

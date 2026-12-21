@@ -382,7 +382,7 @@ const TRANSLATION = {
       rows: [
         [
           'Camadas no Jumpgate',
-          'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. Clicar no token de controlo pode selecionar antes um quadrado; a ativação continua a funcionar.',
+          'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. O token de controlo fica sempre por cima, por isso pode sempre movê-lo.',
         ],
         [
           'Quadrados e círculos presos',

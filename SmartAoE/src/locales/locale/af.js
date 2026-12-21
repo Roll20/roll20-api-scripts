@@ -364,7 +364,7 @@ const TRANSLATION = {
       rows: [
         [
           'Lae in Jumpgate',
-          "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. As jy op die beheertoken klik, kan dit eerder 'n blokkie kies; aktivering werk steeds.",
+          "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif.",
         ],
         [
           'Vasgehegte vierkante en sirkels',

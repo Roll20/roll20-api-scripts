@@ -390,7 +390,7 @@ const TRANSLATION = {
       rows: [
         [
           'Livelli in Jumpgate',
-          'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Facendo clic sul token di controllo può venire selezionato un quadretto; l’attivazione funziona lo stesso.',
+          'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo.',
         ],
         [
           'Quadrati e cerchi agganciati',

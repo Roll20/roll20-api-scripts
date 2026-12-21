@@ -309,17 +309,16 @@ const defaultForceIntersection = function (o, gridIncrement) {
 };
 
 /**
- * Draws the first square of the AoE under the control token and sends the tokens to the back, so the AoE squares
- * drawn later sit under them.
+ * Draws the first square of the AoE under the tokens, and brings the control token(s) to the front so that they can
+ * be picked up.
  *
  * @param {object[]} controlToks - Control token(s); a wall has two.
- * @param {object} oTok - Caster token.
  * @param {object} o - AoE options.
  * @param {string} pageID - Page id.
  * @param {number} gridIncrement - Page snapping increment.
  * @returns {object|undefined} The path, or undefined when Roll20 did not make it.
  */
-const drawFirstSquare = function (controlToks, oTok, o, pageID, gridIncrement) {
+const drawFirstSquare = function (controlToks, o, pageID, gridIncrement) {
   const square = 70 * gridIncrement;
   const path = createPath({
     pathstring: buildSquarePath(35 * gridIncrement),
@@ -336,12 +335,8 @@ const drawFirstSquare = function (controlToks, oTok, o, pageID, gridIncrement) {
   if (!path) {
     return undefined;
   }
-  controlToks.forEach((tok) => toBack(tok));
-  //a control token bigger than a square (the caster itself, or a large one) covers the caster already
-  if (controlToks[0].get('width') <= square && oTok.get('_id') !== controlToks[0].get('_id')) {
-    toBack(oTok);
-  }
   toBack(path);
+  controlToks.forEach((tok) => toFront(tok));
   return path;
 };
 
@@ -355,7 +350,7 @@ const drawFirstSquare = function (controlToks, oTok, o, pageID, gridIncrement) {
  */
 const createSelfAoE = async function (oTok, o, ctx) {
   const controlTok = getObj('graphic', oTok.get('_id'));
-  const path = drawFirstSquare([controlTok], oTok, o, ctx.pageID, ctx.gridIncrement);
+  const path = drawFirstSquare([controlTok], o, ctx.pageID, ctx.gridIncrement);
   if (!path) {
     sayError(ctx.whisperString, tr('errors.createFailed'));
     return false;
@@ -423,7 +418,7 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
   }
 
   const removeControlToks = () => controlToks.forEach((tok) => removeToken(tok.get('_id')));
-  const path = drawFirstSquare(controlToks, origin.oTok, o, ctx.pageID, ctx.gridIncrement);
+  const path = drawFirstSquare(controlToks, o, ctx.pageID, ctx.gridIncrement);
   if (!path) {
     removeControlToks();
     sayError(ctx.whisperString, tr('errors.createFailed'));
