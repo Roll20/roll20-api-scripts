@@ -446,6 +446,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 - Resistance handling is simple: conditional resistances such as "non-magical piercing" aren't recognised.
 - Very large AoEs with `--fx` can lag. This is a Roll20 limitation.
 - Pathfinder cone and circle templates follow their own grid rules, so use `PFcone` and `PFcircle`. See [Grid rules by game system](#grid-rules-by-game-system) for the settings for each system.
+- The control token's character needs a **default token**. If it has none (for example because you made `AoEControlToken` by hand), no AoE is made and the GM is whispered how to fix it: delete or rename the character and restart the API sandbox so SmartAoE makes a new one, or set its default token yourself.
 - If the stored AoE links get out of step with the map (e.g. after copying pages), run `!smartclearcache`. (Trigger-Target no longer stops with a "Cannot read properties of undefined" error because of a stale AoE, but clearing the cache tidies up.)
 - **Line lengths** are measured with true (Euclidean) distance, so diagonal lines cover fewer squares than 5e's "every square counts as 5 ft" rule would give. For an exact count, leave out `--radius` and place the control token by hand.
 - **Line origins** for casters larger than one square start from the token's centre or nearest corner/face (`--origin`), not from the edge facing the target.

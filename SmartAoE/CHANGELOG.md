@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - **"Cannot read properties of undefined (reading 'get')" when a token is moved.** If an AoE's control token (or caster) was deleted while the API sandbox was stopped, SmartAoE never heard about it and kept the AoE, and the next move of the other token stopped the sandbox. Such an AoE is now removed, with its drawing, its turn and any control token left over, the next time it is moved, triggered, queried or rotated.
 - **"Possible infinite loop detected" on a page with no grid.** On a page whose grid size is 0, SmartAoE stepped across the page 0 pixels at a time, so moving a control token never finished and Roll20 shut the sandbox down. Such a page is now treated as having 70 pixel squares, and the control token is made at its normal size instead of 0 pixels wide.
 - **Snapping a control token to a grid intersection** works out the nearest one directly instead of listing every intersection on the page, which could take very long on a large page with a small grid. A control token dropped well off the page snaps to the page's edge instead of causing an error.
+- **"Cannot set properties of null (setting 'pageid')" when making an AoE.** This happened when the control token's character had no default token, for example an `AoEControlToken` made by hand. SmartAoE now whispers the GM what is wrong and how to fix it, in all 24 languages, and tells a player that the GM knows.
 
 ## [1.1.0] - 2026-12-13
 
