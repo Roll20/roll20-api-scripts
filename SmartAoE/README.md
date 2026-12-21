@@ -420,13 +420,13 @@ SmartAoE works on gridded pages only. These summaries are a guide; check your ru
 
 ## Jumpgate
 
-SmartAoE's saves, damage and markers work in Jumpgate games, but there is a known **layering problem**: the AoE squares can appear on top of the control token and the tokens inside the AoE, making them hard to select. Roll20 staff traced this to Jumpgate not passing "send to back" changes made by Mod scripts to the browser ([forum report](https://app.roll20.net/forum/post/12193888/script-smartaoe-anyone-using-it-in-a-jumpgate-campaign-successfully)). It has to be fixed by Roll20; a script cannot work around it directly.
+SmartAoE's saves, damage and markers work in Jumpgate games. Roll20 puts every new drawing on top, so the AoE squares can cover the **tokens inside the AoE** and make them hard to select ([forum report](https://app.roll20.net/forum/post/12193888/script-smartaoe-anyone-using-it-in-a-jumpgate-campaign-successfully)). The **control token** is brought back to the top each time the AoE is drawn, so you can always pick it up and move it.
 
-Workarounds reported on the forums:
+If the squares are in the way of other tokens:
 
 - **Draw the AoE on the map layer:** add `--aoeLayer|map` to your `!smartaoe` macros. The squares then sit below all tokens. Players confirmed this works for circles and lines ([forum thread](https://app.roll20.net/forum/post/12349884/smartaoe-controltoken-spawns-behind-its-colored-squares)). In a legacy (non-Jumpgate) game, test it first: the AoE may end up behind the map image.
-- **Refresh the browser**, or select the squares and use _To Back_, after the AoE is placed.
-- **Triggering:** clicking the control token often selects one of the squares on top of it instead. `!smarttrigger` (and the **Trigger-ALL** token action) now accepts that: a selected square triggers its own AoE.
+- **Send them back by hand:** select the squares and use _To Back_, after the AoE is placed.
+- **Triggering:** `!smarttrigger` (and the **Trigger-ALL** token action) also accepts a selected square, and triggers that square's AoE.
 
 ### D&D 2024 (Beacon) sheets
 

@@ -50,27 +50,31 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
    - Before moving it, run `!smarttrigger <controlTokenID>`. Expected: A whisper to move the control token first (before 1.0.1: "Cannot read properties of undefined (reading 'x')").
 2. Select the control token and run `!smarttrigger` (or the Trigger-ALL token action).
    - Expected: A results card listing the creatures inside.
-3. In Jumpgate, click the reticle so that one of the red squares is selected instead, then run `!smarttrigger`.
+3. In Jumpgate, click one of the red squares (not the reticle) to select it, then run `!smarttrigger`.
    - Expected: The AoE still triggers (no "Cannot read properties of undefined" error).
 4. Run `!smarttrigger <controlTokenID>` with nothing selected, then `!smarttrigger <controlTokenID> nosuchtoken`.
    - Expected: The first triggers everything in the AoE; the second whispers "Unable to find a target token…".
 5. On a page of 10 x 10 squares, make a 60 ft `5econe` and move its control token all round the caster, page corners included.
    - Expected: The cone is redrawn every time and the sandbox keeps running (before 1.1.2: "Cannot read properties of undefined (reading 'x')").
-6. Trigger an AoE with `--autoApply|true` on a normal token and one on the GM layer, then run `!smartaoe spell nonsense`.
+6. Set the page to 18.5 x 12.5 squares, then make a `5econe` and move its control token.
+   - Expected: The covered squares line up with the map's grid (before 1.1.2 they were half a square off).
+7. Drag a control token by its centre several times without reselecting anything, then draw a second AoE that overlaps it and move that one too.
+   - Expected: Each drag picks up the control token, never a square; both control tokens stay above both AoEs' squares.
+8. Trigger an AoE with `--autoApply|true` on a normal token and one on the GM layer, then run `!smartaoe spell nonsense`.
    - Expected: The results, the GM's results, the damage and the error are all cards of the same width with the icon in the header; the error has a red line and light red text. Check them in Roll20's light and dark themes.
-7. Run `!smarttrigger` with nothing selected.
+9. Run `!smarttrigger` with nothing selected.
    - Expected: A whisper asking you to select a control token; no error.
-8. Delete the control token.
-   - Expected: All its squares disappear.
-9. Repeat with `--aoeType|5econe --origin|nearest, face` and use the CW / CCW token actions.
-   - Expected: The cone's origin moves around the caster's corners and faces. Only that AoE is redrawn.
-10. On a caster larger than one square, create `--aoeType|circle --radius|10ft --origin|nearest` and move the control token around.
+10. Delete the control token.
+    - Expected: All its squares disappear.
+11. Repeat with `--aoeType|5econe --origin|nearest, face` and use the CW / CCW token actions.
+    - Expected: The cone's origin moves around the caster's corners and faces. Only that AoE is redrawn.
+12. On a caster larger than one square, create `--aoeType|circle --radius|10ft --origin|nearest` and move the control token around.
     - Expected: The squares along every edge of the circle are drawn, whichever corner is the origin.
-11. `--aoeType|circle, float --radius|2ft` with the control token in the middle of a square.
+13. `--aoeType|circle, float --radius|2ft` with the control token in the middle of a square.
     - Expected: That one square is drawn (before 1.0.0, nothing was drawn).
-12. Create two AoEs from the same caster (titles A and B, damage `[[11]]` and `[[22]]`), move both control tokens, then run `!smarttrigger <casterTokenID>`.
+14. Create two AoEs from the same caster (titles A and B, damage `[[11]]` and `[[22]]`), move both control tokens, then run `!smarttrigger <casterTokenID>`.
     - Expected: Two cards, A with 11 and B with 22 only.
-13. `!smartpinggm <tokenID>` and `!smartpinggm nosuchtoken`.
+15. `!smartpinggm <tokenID>` and `!smartpinggm nosuchtoken`.
     - Expected: A GM ping on the token; then a whisper that the token doesn't exist.
 
 ## Damage and healing

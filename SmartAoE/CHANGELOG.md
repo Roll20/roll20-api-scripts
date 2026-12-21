@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 ### Fixed
 
 - **"Cannot read properties of undefined (reading 'x')" when an AoE reaches far off a small page.** An AoE that reached more than about one page width or height past the page's edge, such as a 60 ft cone on a 10 x 10 page, stopped the sandbox and every Mod in the game. All cones, circles, squares and walls were affected. Such an AoE is now drawn, with any squares beyond that distance left out; the squares covered on the page are the same as before.
+- **Squares off the grid on a page whose size is not a whole number of squares.** On a page 18.5 squares wide, for example, the covered squares were drawn half a square to the side of the map's grid, and creatures were checked against those. They now line up with the grid on every page.
+- **The control token no longer gets stuck under the squares.** Roll20 puts new drawings on top, so each time an AoE was drawn again its squares covered the control token (the reticle), which could make it hard to pick up. The control tokens of all AoEs on the page, both ends of a wall included, are now brought back to the top after every draw, and a new one starts on top instead of at the back.
 
 ### Changed
 
