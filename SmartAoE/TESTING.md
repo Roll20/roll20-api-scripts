@@ -17,9 +17,9 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
 ## Install and handout
 
 1. Restart the sandbox.
-   - Expected: The console logs `SmartAoE v1.1.1 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
+   - Expected: The console logs `SmartAoE v1.1.2 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
 2. Open the Journal.
-   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.1.1, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
+   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.1.2, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
 3. Run `!smarthelp`.
    - Expected: A whisper with a link that opens the handout; no second handout is created.
 4. On a fresh game, the first start whispers the GM a welcome card; a second restart says nothing. Run `!smartaoe set showReadyMessage on` and restart: a ready card with Menu, Help, Settings and Hide at load. Check both cards in Roll20's light and dark themes.
@@ -54,19 +54,23 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
    - Expected: The AoE still triggers (no "Cannot read properties of undefined" error).
 4. Run `!smarttrigger <controlTokenID>` with nothing selected, then `!smarttrigger <controlTokenID> nosuchtoken`.
    - Expected: The first triggers everything in the AoE; the second whispers "Unable to find a target token…".
-5. Run `!smarttrigger` with nothing selected.
+5. On a page of 10 x 10 squares, make a 60 ft `5econe` and move its control token all round the caster, page corners included.
+   - Expected: The cone is redrawn every time and the sandbox keeps running (before 1.1.2: "Cannot read properties of undefined (reading 'x')").
+6. Trigger an AoE with `--autoApply|true` on a normal token and one on the GM layer, then run `!smartaoe spell nonsense`.
+   - Expected: The results, the GM's results, the damage and the error are all cards of the same width with the icon in the header; the error has a red line and light red text. Check them in Roll20's light and dark themes.
+7. Run `!smarttrigger` with nothing selected.
    - Expected: A whisper asking you to select a control token; no error.
-6. Delete the control token.
+8. Delete the control token.
    - Expected: All its squares disappear.
-7. Repeat with `--aoeType|5econe --origin|nearest, face` and use the CW / CCW token actions.
+9. Repeat with `--aoeType|5econe --origin|nearest, face` and use the CW / CCW token actions.
    - Expected: The cone's origin moves around the caster's corners and faces. Only that AoE is redrawn.
-8. On a caster larger than one square, create `--aoeType|circle --radius|10ft --origin|nearest` and move the control token around.
-   - Expected: The squares along every edge of the circle are drawn, whichever corner is the origin.
-9. `--aoeType|circle, float --radius|2ft` with the control token in the middle of a square.
-   - Expected: That one square is drawn (before 1.0.0, nothing was drawn).
-10. Create two AoEs from the same caster (titles A and B, damage `[[11]]` and `[[22]]`), move both control tokens, then run `!smarttrigger <casterTokenID>`.
+10. On a caster larger than one square, create `--aoeType|circle --radius|10ft --origin|nearest` and move the control token around.
+    - Expected: The squares along every edge of the circle are drawn, whichever corner is the origin.
+11. `--aoeType|circle, float --radius|2ft` with the control token in the middle of a square.
+    - Expected: That one square is drawn (before 1.0.0, nothing was drawn).
+12. Create two AoEs from the same caster (titles A and B, damage `[[11]]` and `[[22]]`), move both control tokens, then run `!smarttrigger <casterTokenID>`.
     - Expected: Two cards, A with 11 and B with 22 only.
-11. `!smartpinggm <tokenID>` and `!smartpinggm nosuchtoken`.
+13. `!smartpinggm <tokenID>` and `!smartpinggm nosuchtoken`.
     - Expected: A GM ping on the token; then a whisper that the token doesn't exist.
 
 ## Damage and healing

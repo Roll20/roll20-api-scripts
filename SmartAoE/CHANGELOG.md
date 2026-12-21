@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.1.2] - 2026-12-21
+
+### Fixed
+
+- **"Cannot read properties of undefined (reading 'x')" when an AoE reaches far off a small page.** An AoE that reached more than about one page width or height past the page's edge, such as a 60 ft cone on a 10 x 10 page, stopped the sandbox and every Mod in the game. All cones, circles, squares and walls were affected. Such an AoE is now drawn, with any squares beyond that distance left out; the squares covered on the page are the same as before.
+
+### Changed
+
+- **Every chat message is the same card.** Notices, errors, damage lines and results now share the menu's card: the same width, position, text and header with the SmartAoE icon. Errors have a red line under the header and light red text instead of a pink box. The style parameters of the results card (`--titleCardBackground` and so on) still work, and a plain colour now works as `--titleCardBackground`.
+- **Results whispered to the GM** (hidden targets, `--whisperResults`) have the AoE's title and column headings, instead of rows with no heading.
+- `--chatAvatarsEnabled` is no longer needed, because the results card lines up whether chat avatars are on or off. Macros that send it still work.
+
 ## [1.1.1] - 2026-12-21
 
 ### Fixed

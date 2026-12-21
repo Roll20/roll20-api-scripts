@@ -5,7 +5,7 @@
 ```
 SmartAoE/
 ├── SmartAoE.js           built bundle (do not edit)
-├── 1.1.1/SmartAoE.js     the same build, kept per version
+├── 1.1.2/SmartAoE.js     the same build, kept per version
 ├── script.json           Mod Library metadata (version written by the build)
 ├── src/                  source modules (see MOD_FILE_MAP.md)
 ├── tests/                Node tests
