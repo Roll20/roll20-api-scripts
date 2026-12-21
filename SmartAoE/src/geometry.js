@@ -700,37 +700,57 @@ export const sortPtsClockwise = function (ptsArr) {
 };
 
 /**
- * Finds the grid-cell centre nearest to a point, searching only centres within one cell (70 * pageGridIncrement px)
- * on each axis.
+ * The grid cells an AoE may cover: those on a page and a page's width and height beyond it on each side.
+ *
+ * @param {object} page - Roll20 page.
+ * @param {number} pageGridIncrement - Page snapping_increment.
+ * @returns {{columns:{first:number, last:number}, rows:{first:number, last:number}}} The first and last column and
+ *   row, counted in cells from the page's left and top edges.
+ */
+export const getPageGrid = function (page, pageGridIncrement) {
+  const cells = (pageSize) => {
+    const first = 0 - pageSize;
+    const count = Math.ceil(2 * pageSize * (1 / pageGridIncrement) - first);
+    return { first, last: first + Math.max(count - 1, 0) };
+  };
+  return { columns: cells(page.get('width')), rows: cells(page.get('height')) };
+};
+
+/**
+ * The centres of the column (or row) of cells a position is in and of its neighbours, lowest first. A position
+ * beyond the grid gives the outermost one.
+ *
+ * @param {number} position - Position in pixels.
+ * @param {{first:number, last:number}} cells - The columns (or rows), from getPageGrid.
+ * @param {number} pageGridIncrement - Page snapping_increment.
+ * @returns {number[]} The centres' positions in pixels.
+ */
+const centresAround = function (position, cells, pageGridIncrement) {
+  const { first, last } = cells;
+  const steps = Math.floor(position / (70 * pageGridIncrement) - first);
+  return [steps - 1, steps, steps + 1].map((step) => {
+    const cell = Math.min(Math.max(first + step, first), last);
+    return 35 * pageGridIncrement + cell * 70 * pageGridIncrement;
+  });
+};
+
+/**
+ * Finds the grid-cell centre nearest to a point; of two as near, the one further left, then the one higher up. A
+ * point beyond the grid gives the nearest cell at its edge, so an AoE that reaches far off the page is cut off there.
  *
  * @param {{x:number, y:number}} testPt - Point in pixels.
- * @param {pt[]} ptArray - Candidate grid-cell centres in pixels.
+ * @param {object} pageGrid - The page's cells, from getPageGrid.
  * @param {number} pageGridIncrement - Page snapping_increment.
- * @returns {pt|undefined} The nearest centre, or undefined if none is within one cell.
+ * @returns {pt} The nearest centre.
  */
-export const getClosestGridPt = function (testPt, ptArray, pageGridIncrement) {
-  //first, filter out points in the master array that are farther than 1 unit away
-  const arr = ptArray.filter((pt) => {
-    if (
-      pt.x <= testPt.x + 70 * pageGridIncrement &&
-      pt.x >= testPt.x - 70 * pageGridIncrement &&
-      pt.y <= testPt.y + 70 * pageGridIncrement &&
-      pt.y >= testPt.y - 70 * pageGridIncrement
-    ) {
-      return true;
-    }
-  });
-
-  let minDist = 99999;
-  let d, idx;
-  arr.forEach((pt, i) => {
-    d = distBetweenPts(pt, testPt);
-    if (d < minDist) {
-      minDist = d;
-      idx = i;
-    }
-  });
-  return arr[idx];
+export const getClosestGridPt = function (testPt, pageGrid, pageGridIncrement) {
+  const rows = centresAround(testPt.y, pageGrid.rows, pageGridIncrement);
+  const centres = centresAround(testPt.x, pageGrid.columns, pageGridIncrement).flatMap((x) =>
+    rows.map((y) => new pt(x, y)),
+  );
+  return centres.reduce((nearest, centre) =>
+    distBetweenPts(centre, testPt) < distBetweenPts(nearest, testPt) ? centre : nearest,
+  );
 };
 
 //function taken from https://stackoverflow.com/questions/37224912/circle-line-segment-collision/37225895
@@ -810,17 +830,14 @@ export const isPointInCircle = function (pt, centerPt, rad) {
  *
  * @param {pt} minPt - Upper-left corner of the box, in pixels.
  * @param {pt} maxPt - Lower-right corner of the box, in pixels.
- * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+ * @param {object} pageGrid - The page's cells, from getPageGrid.
  * @param {number} pageGridIncrement - Page snapping_increment.
  * @returns {{minX:number, maxX:number, minY:number, maxY:number}} Centre coordinates of the outermost cells.
  */
-export const getGridBounds = function (minPt, maxPt, pageGridCenters, pageGridIncrement) {
-  return {
-    minX: getClosestGridPt(minPt, pageGridCenters, pageGridIncrement).x,
-    maxX: getClosestGridPt(maxPt, pageGridCenters, pageGridIncrement).x,
-    minY: getClosestGridPt(minPt, pageGridCenters, pageGridIncrement).y,
-    maxY: getClosestGridPt(maxPt, pageGridCenters, pageGridIncrement).y,
-  };
+export const getGridBounds = function (minPt, maxPt, pageGrid, pageGridIncrement) {
+  const min = getClosestGridPt(minPt, pageGrid, pageGridIncrement);
+  const max = getClosestGridPt(maxPt, pageGrid, pageGridIncrement);
+  return { minX: min.x, maxX: max.x, minY: min.y, maxY: max.y };
 };
 
 /**
@@ -832,17 +849,17 @@ export const getGridBounds = function (minPt, maxPt, pageGridCenters, pageGridIn
  * @param {number} radY - Vertical half-size of the AoE, in pixels.
  * @param {number} offsetX - Horizontal origin offset, in pixels.
  * @param {number} offsetY - Vertical origin offset, in pixels.
- * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+ * @param {object} pageGrid - The page's cells, from getPageGrid.
  * @param {number} pageGridIncrement - Page snapping_increment.
  * @returns {{minX:number, maxX:number, minY:number, maxY:number}} Centre coordinates of the outermost cells.
  */
-export const getOriginGridBounds = function (oPt, radX, radY, offsetX, offsetY, pageGridCenters, pageGridIncrement) {
+export const getOriginGridBounds = function (oPt, radX, radY, offsetX, offsetY, pageGrid, pageGridIncrement) {
   const searchX = radX + Math.abs(offsetX || 0);
   const searchY = radY + Math.abs(offsetY || 0);
   return getGridBounds(
     new pt(oPt.x - searchX, oPt.y - searchY),
     new pt(oPt.x + searchX, oPt.y + searchY),
-    pageGridCenters,
+    pageGrid,
     pageGridIncrement,
   );
 };
@@ -964,7 +981,7 @@ export const cellsToCoords = function (cells) {
  * inside it keeps that cell. For 'PFcircle', cells must also pass a Pathfinder distance check (cell centre, or
  * farthest corner if forceIntersection). All values in pixels.
  *
- * @param {object} area - The page: pageGridCenters (every grid-cell centre), pageGridIncrement, pageScaleNumber (for
+ * @param {object} area - The page: pageGrid (its cells, from getPageGrid), pageGridIncrement, pageScaleNumber (for
  *   PF distances), and offsetX and offsetY (the origin's offset from the token centre, which widens the search box).
  * @param {object} circle - aoeType ('circle' or 'PFcircle'), minGridArea (minimum covered fraction of a cell, 0-1),
  *   rad (radius in pixels) and forceIntersection (for 'PFcircle', test the farthest corner instead of the centre).
@@ -972,10 +989,10 @@ export const cellsToCoords = function (cells) {
  * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
  */
 export const getCircleLocations = function (area, circle, oPt) {
-  const { pageGridCenters, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
+  const { pageGrid, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
   const { aoeType, minGridArea, rad, forceIntersection } = circle;
   const cellArea = 70 * 70 * pageGridIncrement * pageGridIncrement;
-  const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGridCenters, pageGridIncrement);
+  const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGrid, pageGridIncrement);
   let cells = getCoveredCells(
     {
       isCornerInside: (p) => isPointInCircle(p, oPt, rad),
@@ -1009,20 +1026,20 @@ export const getCircleLocations = function (area, circle, oPt) {
  * kept; partly covered cells are clipped against the wall polygon and kept if the covered area is at least
  * minGridArea of a cell. All values in pixels.
  *
- * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+ * @param {object} pageGrid - The page's cells, from getPageGrid.
  * @param {number} minGridArea - Minimum covered fraction of a cell (0-1).
  * @param {object} wallParams - From getWallParams: corners pt1-pt4 and extreme points pMinX, pMaxX, pMinY, pMaxY.
  * @param {number} pageGridIncrement - Page snapping_increment.
  * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
  */
-export const getWallLocations = function (pageGridCenters, minGridArea, wallParams, pageGridIncrement) {
+export const getWallLocations = function (pageGrid, minGridArea, wallParams, pageGridIncrement) {
   const wallAoEPolygon = [wallParams.pt1, wallParams.pt2, wallParams.pt3, wallParams.pt4, wallParams.pt1];
   const wallEdges = [0, 1, 2, 3].map((k) => [wallAoEPolygon[k], wallAoEPolygon[k + 1]]);
   const bounds = {
-    minX: getClosestGridPt(wallParams.pMinX, pageGridCenters, pageGridIncrement).x,
-    maxX: getClosestGridPt(wallParams.pMaxX, pageGridCenters, pageGridIncrement).x,
-    minY: getClosestGridPt(wallParams.pMinY, pageGridCenters, pageGridIncrement).y,
-    maxY: getClosestGridPt(wallParams.pMaxY, pageGridCenters, pageGridIncrement).y,
+    minX: getClosestGridPt(wallParams.pMinX, pageGrid, pageGridIncrement).x,
+    maxX: getClosestGridPt(wallParams.pMaxX, pageGrid, pageGridIncrement).x,
+    minY: getClosestGridPt(wallParams.pMinY, pageGrid, pageGridIncrement).y,
+    maxY: getClosestGridPt(wallParams.pMaxY, pageGrid, pageGridIncrement).y,
   };
   const cells = getCoveredCells(
     {
@@ -1043,7 +1060,7 @@ export const getWallLocations = function (pageGridCenters, minGridArea, wallPara
  * by the offsets on each side. Cells fully inside are kept; partly covered cells are clipped and kept if the
  * covered area is at least minGridArea of a cell. All values in pixels.
  *
- * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+ * @param {object} pageGrid - The page's cells, from getPageGrid.
  * @param {number} minGridArea - Minimum covered fraction of a cell (0-1).
  * @param {pt} oPt - Square centre.
  * @param {number} rad - Half the side length in pixels.
@@ -1052,15 +1069,7 @@ export const getWallLocations = function (pageGridCenters, minGridArea, wallPara
  * @param {number} offsetY - Vertical widening, in pixels.
  * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
  */
-export const getSquareLocations = function (
-  pageGridCenters,
-  minGridArea,
-  oPt,
-  rad,
-  pageGridIncrement,
-  offsetX,
-  offsetY,
-) {
+export const getSquareLocations = function (pageGrid, minGridArea, oPt, rad, pageGridIncrement, offsetX, offsetY) {
   const squareAoEPolygon = [
     new pt(oPt.x - rad - offsetX, oPt.y - rad - offsetY),
     new pt(oPt.x + rad + offsetX, oPt.y - rad - offsetY),
@@ -1077,7 +1086,7 @@ export const getSquareLocations = function (
     [squareAoEPolygon[0], squareAoEPolygon[1]],
     [squareAoEPolygon[2], squareAoEPolygon[3]],
   ];
-  const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGridCenters, pageGridIncrement);
+  const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGrid, pageGridIncrement);
   const cells = getCoveredCells(
     {
       isCornerInside: (p) => isPointInPolygon(p, squareAoEPolygon),
@@ -1106,7 +1115,7 @@ export const getSquareLocations = function (
  * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
  */
 export const getConeLocations = function (area, cone, oPt, oSize) {
-  const { pageGridCenters, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
+  const { pageGrid, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
   const { aoeType, minGridArea, coneDirection, coneWidth, rad } = cone;
   const isFlatCone = aoeType === '5econe';
   let bbRadX;
@@ -1154,7 +1163,7 @@ export const getConeLocations = function (area, cone, oPt, oSize) {
     return crossings; //a full circle has no arc ends to clip against
   };
 
-  const bounds = getOriginGridBounds(oPt, bbRadX, bbRadY, offsetX, offsetY, pageGridCenters, pageGridIncrement);
+  const bounds = getOriginGridBounds(oPt, bbRadX, bbRadY, offsetX, offsetY, pageGrid, pageGridIncrement);
   let cells = getCoveredCells(
     { isCornerInside: inCone, edgeCrossings, vertices: coneEndPts, farFrom: oPt },
     bounds,
