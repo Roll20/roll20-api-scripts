@@ -329,7 +329,6 @@ const TRANSLATION = {
         cardText: { values: 'τίτλος κάρτας, υπότιτλοι και περιγραφή (%br% = αλλαγή γραμμής)', def: 'SmartAoE' },
         hideNames: { values: 'εμφάνιση στόχων ως Target_1, Target_2…', def: 'false' },
         whisper: { values: 'ψίθυρος ολόκληρης της κάρτας / μόνο των αποτελεσμάτων', def: 'false' },
-        chatAvatars: { values: 'false αν τα avatar της συνομιλίας είναι απενεργοποιημένα', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

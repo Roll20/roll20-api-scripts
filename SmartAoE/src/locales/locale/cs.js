@@ -306,7 +306,6 @@ const TRANSLATION = {
         cardText: { values: 'nadpis, podnadpisy a popis karty (%br% = nový řádek)', def: 'SmartAoE' },
         hideNames: { values: 'zobrazit cíle jako Target_1, Target_2…', def: 'false' },
         whisper: { values: 'pošeptat celou kartu / jen výsledky', def: 'false' },
-        chatAvatars: { values: 'false, pokud jsou avatary v chatu vypnuté', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

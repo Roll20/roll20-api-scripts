@@ -292,7 +292,6 @@ const TRANSLATION = {
         cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },
         hideNames: { values: 'הצגת המטרות בשמות מטרה_1, מטרה_2…', def: 'false' },
         whisper: { values: 'לחישת הכרטיס כולו / רק התוצאות', def: 'false' },
-        chatAvatars: { values: 'false אם האווטארים בצ׳אט כבויים', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

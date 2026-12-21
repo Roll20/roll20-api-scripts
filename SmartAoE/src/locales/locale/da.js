@@ -309,7 +309,6 @@ const TRANSLATION = {
         cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
         hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
         whisper: { values: 'hvisk hele kortet / kun resultaterne', def: 'false' },
-        chatAvatars: { values: 'false, hvis chat-avatarer er slået fra', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

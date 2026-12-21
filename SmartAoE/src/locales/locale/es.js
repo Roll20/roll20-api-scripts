@@ -322,7 +322,6 @@ const TRANSLATION = {
         cardText: { values: 'título, subtítulos y descripción de la tarjeta (%br% = salto de línea)', def: 'SmartAoE' },
         hideNames: { values: 'muestra los objetivos como Target_1, Target_2…', def: 'false' },
         whisper: { values: 'susurra toda la tarjeta / solo los resultados', def: 'false' },
-        chatAvatars: { values: 'false si los avatares del chat están desactivados', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

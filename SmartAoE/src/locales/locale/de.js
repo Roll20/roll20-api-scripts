@@ -319,7 +319,6 @@ const TRANSLATION = {
         cardText: { values: 'Kartentitel, Untertitel und Beschreibung (%br% = Zeilenumbruch)', def: 'SmartAoE' },
         hideNames: { values: 'Ziele als Ziel_1, Ziel_2… anzeigen', def: 'false' },
         whisper: { values: 'ganze Karte flüstern / nur die Ergebnisse', def: 'false' },
-        chatAvatars: { values: 'false, wenn Chat-Avatare ausgeschaltet sind', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

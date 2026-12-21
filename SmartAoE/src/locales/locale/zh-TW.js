@@ -287,7 +287,6 @@ const TRANSLATION = {
         cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
         hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
         whisper: { values: '以密語傳送整張卡片／僅結果', def: 'false' },
-        chatAvatars: { values: '若關閉了聊天頭像則設為 false', def: 'true' },
         styling: {
           values:
             '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',

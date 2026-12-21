@@ -292,7 +292,6 @@ const TRANSLATION = {
         cardText: { values: '카드 제목, 부제목, 설명(%br% = 줄 바꿈)', def: 'SmartAoE' },
         hideNames: { values: '대상을 대상_1, 대상_2…로 표시', def: 'false' },
         whisper: { values: '카드 전체 / 결과만 귓속말로 보냄', def: 'false' },
-        chatAvatars: { values: '채팅 아바타를 껐다면 false', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

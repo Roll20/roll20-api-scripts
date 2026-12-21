@@ -464,9 +464,8 @@ export const OPTION_READERS = {
   desc: describe,
   description: describe,
   ...Object.fromEntries(CARD_TEXT_OPTIONS.map((key) => [key, cardText(key)])),
-  chatavatarsenabled: (o, param) => {
-    o.cardParameters.leftmargin = isYes(param) ? '-42px' : '-12px';
-  },
+  //moved the results card for chat avatars; every card now lines up without it, so old macros may still send it
+  chatavatarsenabled: () => {},
   resource: readResource,
   spawnsound: text('spawnSound'),
   movesound: text('moveSound'),

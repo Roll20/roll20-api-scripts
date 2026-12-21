@@ -1,12 +1,11 @@
 // ————— RESULTS OUTPUT —————
 //this was modified from Jakob's group-check api script
 
-import { buildLine, chatText, sayError } from './chat.js';
+import { buildMessageCard, chatText, sayError } from './chat.js';
 import { tr } from './text.js';
 import {
   buildDamageRows,
   buildDescRow,
-  buildGMOutput,
   buildSaveHeaderRow,
   buildSaveRow,
   buildTableBody,
@@ -171,9 +170,11 @@ export const processFinalMessages = function (messages, damageRolls, tokenRolls,
     sendChat(scriptName, `${whisperString} ${damageLines(out.publicDamage)}`.trim());
   }
 
-  //GM output
+  //GM output: a card of its own, with the same title and headings
   if (gmSaveRolls) {
-    sendChat(scriptName, `/w gm ${buildGMOutput(gmSaveRolls, aoeLink.cardParameters)}`);
+    const { cardParameters } = aoeLink;
+    const gmTable = buildTableBody(buildSaveHeaderRow(cardParameters), gmSaveRolls, '', cardParameters);
+    sendChat(scriptName, `/w gm ${buildTitle(cardParameters)}${gmTable}`);
   }
   if (out.gmDamage.length > 0) {
     sendChat(scriptName, `/w gm ${damageLines(out.gmDamage)}`);
@@ -235,9 +236,9 @@ export const processMessagesMaster = function (messages, damageRolls, tokenRolls
 };
 
 /**
- * Builds the damage and healing lines posted after a results card as one-line messages.
+ * Builds the card with the damage and healing lines posted after a results card.
  *
  * @param {string[]} lines - Plain-text lines.
  * @returns {string} HTML.
  */
-const damageLines = (lines) => buildLine(lines.map(chatText).join('<br>'));
+const damageLines = (lines) => buildMessageCard(lines.map(chatText).join('<br>'));

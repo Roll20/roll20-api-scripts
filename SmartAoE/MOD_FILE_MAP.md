@@ -44,7 +44,7 @@ Where each part of the Mod lives in `src/`.
 | `spells.js`    | The spell templates: names, books, shapes and sizes, and the parameters each makes |
 | `ready.js`     | The welcome card on first install and the optional ready card                      |
 | `state.js`     | `state.SmartAoE`: settings (with the One-Click page's values) and notices          |
-| `chat.js`      | House chat style: cards, lines, buttons, error boxes                               |
+| `chat.js`      | House chat style: cards, buttons, message cards                                    |
 | `text.js`      | Translated text helpers (`tr`, `rich`) and HTML escaping                           |
 | `i18n.js`      | Locale lookup with English fallback; `src/locales/` holds the 24 languages         |
 | `constants.js` | Name, version (filled in by the build), default card style, marker URLs            |

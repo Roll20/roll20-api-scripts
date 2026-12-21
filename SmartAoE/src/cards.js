@@ -1,6 +1,7 @@
 // ————— CHAT CARD OUTPUT —————
 
-import { cardCounters, HANDOUT_ICON } from './constants.js';
+import { CHAT_ICON_STYLE } from './chat.js';
+import { cardCounters, defaultParameters, HANDOUT_ICON } from './constants.js';
 import { getDirectionStyle, getLtrBlockStyle, hasHebrew, isRtl } from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml, setApart, tr } from './text.js';
@@ -21,13 +22,14 @@ const startSide = () => (isRtl(getConfig().language) ? 'right' : 'left');
 const cardDirection = () => getDirectionStyle(getConfig().language);
 
 /**
- * Builds the opening HTML of the chat card: the outer container and the title/subtitle header.
+ * Builds the opening HTML of the results card: the outer container and the title/subtitle header, with the width,
+ * header and text of the house card (buildCard in chat.js) unless the style settings change them.
  * The subtitle is leftsub and rightsub joined by subtitleseperator, or whichever one is non-empty. Style
  * placeholders are filled from cardParameters.
  *
  * @param {object} cardParameters - Chat card style/content settings (title, leftsub, rightsub, subtitleseperator,
  *   colours, fonts).
- * @returns {string} HTML for the card header (outer divs are closed later by buildTableBody/buildGMOutput).
+ * @returns {string} HTML for the card header (the outer div is closed later by buildTableBody).
  */
 export const buildTitle = function (cardParameters) {
   let subtitle = '';
@@ -41,22 +43,21 @@ export const buildTitle = function (cardParameters) {
     subtitle = cardParameters.rightsub;
   }
 
-  const icon = HANDOUT_ICON
-    ? `<img src="${HANDOUT_ICON}" alt="" style="width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px">`
-    : '';
-  let output =
-    `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}">` +
-    `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: ${startSide()}; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
-    `<div style="display: table-header-group; background-image: !{titlecardbackground}; border-bottom: !{titlecardbottomborder};">` +
-    `<div style="display: table-row;">` +
-    `<div style="display: table-cell; padding: 2px 2px; text-align: center; border-bottom: !{titlecardbottomborder}border-top-left-radius: !{tableborderradius};border-top-right-radius: !{tableborderradius};">` +
-    `<span style="font-family: !{titlefontface}; font-style:normal; font-size: !{titlefontsize}; line-height: !{titlefontlineheight}; font-weight: bold; color: !{titlefontcolor}; text-shadow: -1px 1px 0 #000, 1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;">${icon}${setApart(cardParameters.title)}</span>` +
-    `<br><span style="font-family: !{subtitlefontface}; font-variant: normal; font-size: !{subtitlefontsize}; font-style:normal; font-weight: bold; color: !{subtitlefontcolor}; ">${setApart(subtitle)}</span>` +
-    `</div>` +
-    `</div>` +
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
+  //a background of the caller's own may be a light one, so its title keeps an outline
+  const outline =
+    cardParameters.titlecardbackground === defaultParameters.titlecardbackground
+      ? ''
+      : ';text-shadow:-1px 1px 0 #000,1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000';
+  const output =
+    `<div style="${cardDirection()}width:100%;margin:2px auto;overflow:hidden;text-align:${startSide()};background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder};border-radius:!{tableborderradius};box-shadow:!{tableshadow}">` +
+    `<div style="padding:4px 8px;text-align:center;background:!{titlecardbackground};border-bottom:!{titlecardbottomborder}">` +
+    `<div style="font-family:!{titlefontface};font-size:!{titlefontsize};line-height:!{titlefontlineheight};color:!{titlefontcolor};font-weight:bold;font-variant:small-caps;letter-spacing:0.05em${outline}">${icon}${setApart(cardParameters.title)}</div>` +
+    (subtitle
+      ? `<div style="font-family:!{subtitlefontface};font-size:!{subtitlefontsize};color:!{subtitlefontcolor};font-weight:bold">${setApart(subtitle)}</div>`
+      : '') +
     `</div>`;
-  output = replaceStyleInformation(output, cardParameters);
-  return output;
+  return replaceStyleInformation(output, cardParameters);
 };
 
 //Inline roll for a plain-number damage formula. Roll20 can't start an inline roll with a negative number,
@@ -113,9 +114,9 @@ export const buildDamageRows = function (damageRolls, aoeLink) {
  */
 export const buildDamageRow = function (cardParameters, damRoll1, damType1, damRoll2 = '', damType2 = '') {
   const damageCell = (roll, type) =>
-    `<td style="width:270px;padding:3px;line-height: !{lineheight};width:100%;vertical-align:middle;text-align:center;font-weight:bold; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
+    `<td style="padding:3px;vertical-align:middle;text-align:center;font-weight:bold;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
     `<span>${escapeHtml(tr('card.dmg'))}</span>` +
-    `${roll}` +
+    ` ${roll} ` +
     `<span>${setApart(type)}</span>` +
     `</td>`;
 
@@ -125,7 +126,7 @@ export const buildDamageRow = function (cardParameters, damRoll1, damType1, damR
   }
 
   let output =
-    `<table style="width:270px; border-collapse:collapse; table-layout:fixed; width 270px; font-size:!{bodyfontsize}; font-family: !{bodyfontface}; border-bottom: 1px solid #4f6276;">` +
+    `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface};border-bottom:1px solid #4f6276">` +
     `<tr style="background: !{tablebgcolor}; text-align:center">${rowData}</tr>` +
     `</table>`;
 
@@ -158,7 +159,7 @@ export const buildSaveHeaderRow = function (cardParameters) {
 
   let output =
     `<tr style="background: ${rowBackground}; color:${fontColor}; text-align:center;border-bottom: 1px solid #4f6276;">` +
-    `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
+    `<td style="padding:3px;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
     `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
     `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
     `<td style="width:58px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
@@ -168,33 +169,8 @@ export const buildSaveHeaderRow = function (cardParameters) {
 };
 
 /**
- * Wraps the GM-only save rows (e.g. tokens on the GM layer) in their own table for a separate whisper to the GM.
- * Closes the outer card divs opened by buildTitle.
- *
- * @param {string} saveRows - Concatenated HTML <tr> rows for GM-only targets.
- * @param {object} cardParameters - Chat card style settings used to fill placeholders.
- * @returns {string} HTML table for the GM whisper.
- */
-export const buildGMOutput = function (saveRows, cardParameters) {
-  let output =
-    `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
-    `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
-    `<tr>` +
-    `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
-    `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
-    `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
-    `<td style="width:58px;font-weight:bold; padding: 2px 2px"></td>` +
-    `</tr>` +
-    `${saveRows}` +
-    `</table></div></div>`;
-
-  output = replaceStyleInformation(output, cardParameters);
-  return output;
-};
-
-/**
- * Assembles the saving-throw table from the header row, the save rows and the description row, and closes the outer
- * card divs opened by buildTitle.
+ * Assembles the saving-throw table from the header row, the save rows and the description row, and closes the
+ * card opened by buildTitle.
  *
  * @param {string} saveHeaderRow - HTML header row ('' to omit).
  * @param {string} saveRows - Concatenated HTML save rows ('' to omit).
@@ -204,11 +180,11 @@ export const buildGMOutput = function (saveRows, cardParameters) {
  */
 export const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardParameters) {
   let output =
-    `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
+    `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
     `${saveHeaderRow}` +
     `${saveRows}` +
     `${descRow}` +
-    `</table></div></div>`;
+    `</table></div>`;
 
   output = replaceStyleInformation(output, cardParameters);
   return output;
@@ -300,24 +276,28 @@ export const buildSaveRow = function (target, row, aoeLink, whisperString) {
  *
  * @param {string} descText - Description text or HTML.
  * @param {object} cardParameters - Chat card style settings used to fill placeholders.
- * @returns {string} HTML for the description row.
+ * @returns {string} HTML for the description row, or '' when there is no description.
  */
 export const buildDescRow = function (descText, cardParameters) {
+  if (!descText) {
+    return '';
+  }
   //a description with no Hebrew keeps its own direction in a right-to-left card
   const direction = hasHebrew(descText) ? '' : getLtrBlockStyle(getConfig().language);
   let output =
-    `<desc style="background: !{tablebgcolor}; border-bottom-left-radius: !{tableborderradius};border-bottom-right-radius: !{tableborderradius};">` +
-    `<td colspan="4">` +
-    `<div style="text-align:justify;text-justify:inter-word; margin:2px 2px 2px 2px;border-top: 1px solid #4f6276;${direction}">${descText}</div>` +
+    `<tr style="background:!{tablebgcolor}">` +
+    `<td colspan="4" style="padding:3px 8px;border-top:1px solid #4f6276">` +
+    `<div style="text-align:justify;text-justify:inter-word; ${direction}">${descText}</div>` +
     `</td>` +
-    `</desc>`;
+    `</tr>`;
 
   output = replaceStyleInformation(output, cardParameters);
   return output;
 };
 
 /**
- * Replaces every !{styleName} placeholder in an HTML string with the matching value from cardParameters.
+ * Replaces every !{styleName} placeholder in an HTML string with the matching value from cardParameters. A semicolon
+ * at the end of a value is left out: Roll20's chat drops the styles after two in a row.
  *
  * @param {string} outputLine - HTML containing !{...} placeholders.
  * @param {object} cardParmeters - Chat card style settings keyed by placeholder name.
@@ -346,12 +326,11 @@ export const replaceStyleInformation = function (outputLine, cardParmeters) {
     'dicefontcolor',
     'dicefontsize',
     'descriptiontext',
-    'leftmargin',
     'oddrowfontcolor',
   ];
 
   for (const style of styleList) {
-    outputLine = outputLine.replaceAll('!{' + style + '}', cardParmeters[style]);
+    outputLine = outputLine.replaceAll('!{' + style + '}', String(cardParmeters[style] ?? '').replace(/[;\s]+$/, ''));
   }
   return outputLine;
 };

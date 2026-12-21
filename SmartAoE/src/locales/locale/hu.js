@@ -314,7 +314,6 @@ const TRANSLATION = {
         cardText: { values: 'kártyacím, alcímek és leírás (%br% = sortörés)', def: 'SmartAoE' },
         hideNames: { values: 'célpontok megjelenítése így: Target_1, Target_2…', def: 'false' },
         whisper: { values: 'az egész kártya / csak az eredmények suttogása', def: 'false' },
-        chatAvatars: { values: 'false, ha a csevegő avatarjai ki vannak kapcsolva', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

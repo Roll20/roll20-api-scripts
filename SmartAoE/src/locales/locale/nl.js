@@ -325,7 +325,6 @@ const TRANSLATION = {
         cardText: { values: 'titel, ondertitels en beschrijving van de kaart (%br% = regeleinde)', def: 'SmartAoE' },
         hideNames: { values: 'doelwitten tonen als Doelwit_1, Doelwit_2…', def: 'false' },
         whisper: { values: 'de hele kaart fluisteren / alleen de resultaten', def: 'false' },
-        chatAvatars: { values: 'false als chatavatars uitgeschakeld zijn', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

@@ -305,7 +305,6 @@ const TRANSLATION = {
         cardText: { values: 'tytuł, podtytuły i opis karty (%br% = nowa linia)', def: 'SmartAoE' },
         hideNames: { values: 'pokazuj cele jako Target_1, Target_2…', def: 'false' },
         whisper: { values: 'szepcz całą kartę / tylko wyniki', def: 'false' },
-        chatAvatars: { values: 'false, jeśli awatary na czacie są wyłączone', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

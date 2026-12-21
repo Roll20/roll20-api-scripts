@@ -69,7 +69,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   const { api } = await game();
   const welcome = api.allChat();
   assert.match(welcome, /^\/w gm /);
-  assert.match(welcome, /SmartAoE 1\.1\.1<\/strong> is ready/);
+  assert.match(welcome, /SmartAoE 1\.1\.2<\/strong> is ready/);
   assert.match(welcome, /!smartaoe spells/);
   assert.match(welcome, /Show the ready message at load/);
   assert.equal(api.aoeState().notices.installed, true);
@@ -85,7 +85,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   third.sandbox.state = state;
   await third.ready();
   const ready = third.allChat();
-  assert.match(ready, /SmartAoE 1\.1\.1<\/strong> is ready\./);
+  assert.match(ready, /SmartAoE 1\.1\.2<\/strong> is ready\./);
   assert.match(ready, /!smartaoe set showReadyMessage off/);
   assert.match(ready, /journal\.roll20\.net\/handout\//, 'Help opens the handout');
 });
@@ -357,7 +357,7 @@ test('every chat message and handout sets its own background and text colour (li
   const hs = firstStyle(notes);
   if (!/background/.test(hs) || !/(^|;)\s*color:/.test(hs)) bad.push('handout');
   assert.deepEqual(bad, []);
-  assert.match(api.allChat(), /margin-left:-42px/, 'a results card was checked');
+  assert.match(api.allChat(), /<span>Dmg:<\/span>/, 'a results card was checked');
   assert.match(api.allChat(), /Applied \d+ damage to Goblin/, 'a damage line was checked');
   assert.ok(api.chat.length > 12, `enough messages were checked (${api.chat.length})`);
 });
@@ -430,12 +430,28 @@ async function everyMessage(language) {
   return { messages, notes: helpHandout(api).attrs.notes };
 }
 
+test('every message is the same card: one width, one header with the icon, no style Roll20 would drop', async () => {
+  const { messages } = await everyMessage('en-US');
+  assert.ok(messages.length > 14, `enough messages were checked (${messages.length})`);
+  for (const html of messages) {
+    const [, box, header] = /^\s*<div style="([^"]*)"><div style="([^"]*)">/.exec(html) ?? [];
+    assert.match(box ?? '', /(^|;)width:100%/, html.slice(0, 200));
+    assert.match(box, /margin:2px auto/);
+    assert.match(box, /border:1px solid #4f6276/);
+    assert.match(header, /background:#1e2733/);
+    assert.match(header, /border-bottom:2px solid #(f4a261|b3261e)/);
+    assert.match(html.slice(0, 1500), /<img src="https:\/\/files\.d20\.io\/images\/506991622\//);
+    assert.doesNotMatch(html, /;\s*;/, 'Roll20 drops the styles after two semicolons');
+    assert.doesNotMatch(html, /!\{/, 'no style placeholder is left');
+  }
+});
+
 test('in a right-to-left language every card and message runs from right to left', async () => {
   const { messages, notes } = await everyMessage('he');
   assert.ok(messages.length > 14, `enough messages were checked (${messages.length})`);
   for (const html of messages) {
     const style = /^\s*<div style="([^"]*)"/.exec(html)?.[1] ?? '';
-    // last, to win over the box's own text-align; first in a results card, whose settings may end in a semicolon
+    // last, to win over the box's own text-align; first in a results card
     assert.match(style, /^direction:rtl;text-align:right;|direction:rtl;text-align:right;$/, html.slice(0, 200));
     assert.doesNotMatch(style, /;;.*direction/, html.slice(0, 200));
   }
@@ -452,8 +468,8 @@ test('in a right-to-left language every card and message runs from right to left
   assert.match(all, /\u2066\d+ \/ \d+\u2069/);
   assert.match(all, /\u2066Level 3 \(Evocation\)\u2069/);
   // an English description keeps its own direction; a Hebrew one follows the card
-  assert.match(all, /#4f6276;direction:ltr;text-align:left;">Each creature/);
-  assert.match(all, /#4f6276;">כל יצור/);
+  assert.match(all, /inter-word; ?direction:ltr;text-align:left;">Each creature/);
+  assert.match(all, /inter-word; ?">כל יצור/);
   // the button that applies the damage sends it without the invisible marks
   assert.match(all, /href='!smartapply --args\|/);
   assert.doesNotMatch(all, /href='[^']*[\u2066-\u2069\u200e]/);

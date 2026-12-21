@@ -303,7 +303,6 @@ const TRANSLATION = {
         cardText: { values: 'kaarttitel, subtitels en beskrywing (%br% = reëlbreuk)', def: 'SmartAoE' },
         hideNames: { values: 'wys teikens as Teiken_1, Teiken_2…', def: 'false' },
         whisper: { values: 'fluister die hele kaart / net die resultate', def: 'false' },
-        chatAvatars: { values: 'false as kletsavatars afgeskakel is', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

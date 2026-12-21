@@ -311,7 +311,6 @@ const TRANSLATION = {
         cardText: { values: 'kortin otsikko, alaotsikot ja kuvaus (%br% = rivinvaihto)', def: 'SmartAoE' },
         hideNames: { values: 'näytä kohteet muodossa Kohde_1, Kohde_2…', def: 'false' },
         whisper: { values: 'kuiskaa koko kortti / vain tulokset', def: 'false' },
-        chatAvatars: { values: 'false, jos chat-avatarit on poistettu käytöstä', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

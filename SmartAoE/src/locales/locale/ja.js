@@ -306,7 +306,6 @@ const TRANSLATION = {
         cardText: { values: 'カードのタイトル、サブタイトル、説明（%br% = 改行）', def: 'SmartAoE' },
         hideNames: { values: '対象を「対象_1」「対象_2」…と表示する', def: 'false' },
         whisper: { values: 'カード全体／結果だけをささやく', def: 'false' },
-        chatAvatars: { values: 'チャット・アバターをオフにしている場合は false', def: 'true' },
         styling: {
           values:
             '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',

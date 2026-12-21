@@ -309,7 +309,6 @@ const TRANSLATION = {
         cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
         hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
         whisper: { values: 'tüm kartı / yalnızca sonuçları fısılda', def: 'false' },
-        chatAvatars: { values: 'sohbet avatarları kapalıysa false', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

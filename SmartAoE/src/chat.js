@@ -10,16 +10,12 @@ import {
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_CARD_BG_TOP,
-  COLOR_ERROR_BG,
-  COLOR_ERROR_BORDER,
-  COLOR_ERROR_TEXT,
+  COLOR_ERROR_ON_CARD,
+  COLOR_FAILURE,
   COLOR_HEADER_BG,
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
   COLOR_TEXT,
-  COLOR_WARNING_BG,
-  COLOR_WARNING_BORDER,
-  COLOR_WARNING_TEXT,
   HANDOUT_ICON,
   scriptName,
 } from './constants.js';
@@ -38,37 +34,24 @@ const CHAT_CARD_STYLE = [
   'overflow:hidden',
 ].join(';');
 
-const CHAT_HEADER_STYLE = [
-  `background:${COLOR_HEADER_BG}`,
-  `color:${COLOR_HEADER_TEXT}`,
-  'padding:4px 8px',
-  `border-bottom:2px solid ${COLOR_ACCENT}`,
-  'font-variant:small-caps',
-  'font-weight:bold',
-  'font-size:1.05em',
-  'text-align:center',
-  'letter-spacing:0.05em',
-].join(';');
+const chatHeaderStyle = (accent) =>
+  [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${accent}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
 
 const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
 // The Mod's icon at the left of every card header (house style).
-const CHAT_ICON_STYLE =
+export const CHAT_ICON_STYLE =
   'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-// A one-line message (a GM extras line, a player's confirmation, the ready
-// line): a small card with its own background and text colour, so it reads
-// the same in Roll20's light and dark themes.
-const LINE_STYLE = [
-  `border:1px solid ${COLOR_BORDER}`,
-  `border-left:3px solid ${COLOR_ACCENT}`,
-  'border-radius:3px',
-  'padding:3px 6px',
-  'margin:2px 0',
-  `background:${COLOR_CARD_BG_BOTTOM}`,
-  `color:${COLOR_TEXT}`,
-  'font-size:0.92em',
-].join(';');
 
 // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method, commits 0fb6754b, 48d4fe63 and 528f21ca): every
 // button in a grid or a column of rows has the same width and height and lines up with its neighbours. Each button
@@ -274,132 +257,22 @@ const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margi
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
 
 /**
- * Returns the whisper target for a player, falling back to all GMs.
- *
- * Double quotes are stripped so the name is safe inside /w "name".
- *
- * @param {string} [playerId] Roll20 player ID.
- * @returns {string} Whisper target text.
- */
-function whisperTarget(playerId) {
-  const player = playerId ? getObj('player', playerId) : null;
-  if (!player) {
-    return 'gm';
-  }
-  return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-}
-
-/**
- * Sends a styled card whispered to a player, or to every GM when no player is given.
- *
- * @param {string|null} playerId Roll20 player ID.
- * @param {string} title Card header text.
- * @param {string|string[]} content HTML body content.
- * @returns {void}
- */
-export function whisper(playerId, title, content) {
-  const body = Array.isArray(content) ? content.join('') : content;
-  sendChat(scriptName, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-    noarchive: true,
-  });
-}
-
-/**
- * Sends the same card to several players, once each.
- *
- * @param {string[]} playerIds Roll20 player IDs.
- * @param {string} title Card header text.
- * @param {string|string[]} content HTML body content.
- * @returns {void}
- */
-export function whisperEach(playerIds, title, content) {
-  for (const id of new Set(playerIds)) {
-    whisper(id, title, content);
-  }
-}
-
-/**
- * Sends a styled card to everyone.
- *
- * @param {string} title Card header text.
- * @param {string} body HTML body content.
- * @returns {void}
- */
-export function broadcast(title, body) {
-  sendChat(scriptName, buildCard(title, body));
-}
-
-/**
- * Sends a warning whispered to a player (or every GM).
- *
- * @param {string|null} playerId Roll20 player ID.
- * @param {string} message Warning text.
- * @returns {void}
- */
-export function whisperWarning(playerId, message) {
-  const style = [
-    `background:${COLOR_WARNING_BG}`,
-    `color:${COLOR_WARNING_TEXT}`,
-    `border:1px solid ${COLOR_WARNING_BORDER}`,
-    'padding:4px 8px',
-    'border-radius:4px',
-    'font-size:0.95em',
-  ].join(';');
-  const html = codeLtr(`<div style="${directed(style)}">${escapeHtml(message)}</div>`);
-  sendChat(scriptName, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-}
-
-/**
- * Sends an error whispered to a player (or every GM).
- *
- * @param {string|null} playerId Roll20 player ID.
- * @param {string} message What went wrong.
- * @param {string} [hint] How to fix it.
- * @returns {void}
- */
-export function whisperError(playerId, message, hint) {
-  const style = [
-    `background:${COLOR_ERROR_BG}`,
-    `color:${COLOR_ERROR_TEXT}`,
-    `border:1px solid ${COLOR_ERROR_BORDER}`,
-    'padding:4px 8px',
-    'border-radius:4px',
-    'font-size:0.95em',
-  ].join(';');
-  const hintHtml = hint ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>` : '';
-  const html = codeLtr(`<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`);
-  sendChat(scriptName, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-}
-
-/**
  * Builds a styled chat card.
  *
  * @param {string} title Header text (escaped).
  * @param {string} body Body HTML (trusted).
+ * @param {string} [accent=COLOR_ACCENT] Colour of the line under the header.
  * @returns {string} HTML string.
  */
-export function buildCard(title, body) {
+export function buildCard(title, body, accent = COLOR_ACCENT) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   const html = [
     `<div style="${directed(CHAT_CARD_STYLE)}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+    `<div style="${chatHeaderStyle(accent)}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
   return codeLtr(html);
-}
-
-/**
- * Builds a one-line message: a small box with its own colours, for a line
- * that does not need a whole card.
- *
- * @param {string} html Trusted HTML.
- * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
- * @returns {string} HTML string.
- */
-export function buildLine(html, extraStyle = '') {
-  const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return codeLtr(`<div style="${directed(style)}">${html}</div>`);
 }
 
 /**
@@ -559,25 +432,20 @@ export function chatText(text) {
 }
 
 /**
- * Builds an error box: light red with dark text, so it reads in both themes.
+ * Builds the card for a message that is only text: a notice, the damage applied, or an error.
  *
- * @param {string} message - What went wrong (plain text).
+ * @param {string} html - Trusted HTML.
+ * @param {{error?: boolean}} [options] - Draw the header line and the text in the error colours.
  * @returns {string} HTML.
  */
-export function buildErrorBox(message) {
-  const style = [
-    `background:${COLOR_ERROR_BG}`,
-    `color:${COLOR_ERROR_TEXT}`,
-    `border:1px solid ${COLOR_ERROR_BORDER}`,
-    'padding:4px 8px',
-    'border-radius:4px',
-    'font-size:0.95em',
-  ].join(';');
-  return codeLtr(`<div style="${directed(style)}">${chatText(message)}</div>`);
+export function buildMessageCard(html, { error = false } = {}) {
+  return error
+    ? buildCard(scriptName, `<div style="color:${COLOR_ERROR_ON_CARD}">${html}</div>`, COLOR_FAILURE)
+    : buildCard(scriptName, html);
 }
 
 /**
- * Sends a one-line message to the caller of a command: whispered when whisperString is a /w prefix, public when it
+ * Sends a message to the caller of a command, as a card: whispered when whisperString is a /w prefix, public when it
  * is empty (as the command's other output).
  *
  * @param {string} whisperString - '/w "name"', '/w gm' or ''.
@@ -585,16 +453,17 @@ export function buildErrorBox(message) {
  * @returns {void}
  */
 export function sayLine(whisperString, text) {
-  sendChat(scriptName, `${whisperString} ${buildLine(chatText(text))}`.trim(), null, { noarchive: true });
+  sendChat(scriptName, `${whisperString} ${buildMessageCard(chatText(text))}`.trim(), null, { noarchive: true });
 }
 
 /**
- * Sends an error box to the caller of a command (see sayLine).
+ * Sends an error card to the caller of a command (see sayLine).
  *
  * @param {string} whisperString - '/w "name"', '/w gm' or ''.
  * @param {string} text - Plain text.
  * @returns {void}
  */
 export function sayError(whisperString, text) {
-  sendChat(scriptName, `${whisperString} ${buildErrorBox(text)}`.trim(), null, { noarchive: true });
+  const card = buildMessageCard(chatText(text), { error: true });
+  sendChat(scriptName, `${whisperString} ${card}`.trim(), null, { noarchive: true });
 }

@@ -308,7 +308,6 @@ const TRANSLATION = {
         cardText: { values: 'заголовок, подзаголовки и описание карточки (%br% = перенос строки)', def: 'SmartAoE' },
         hideNames: { values: 'показывать цели как Target_1, Target_2…', def: 'false' },
         whisper: { values: 'шептать всю карточку / только результаты', def: 'false' },
-        chatAvatars: { values: 'false, если аватары в чате выключены', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

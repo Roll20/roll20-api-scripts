@@ -6,7 +6,7 @@ import {
   buildButton,
   buildButtonGrid,
   buildCard,
-  buildLine,
+  buildMessageCard,
   buildNote,
   buildButtonRows,
   cardButtonLines,
@@ -17,7 +17,7 @@ import {
   sayError,
   sayLine,
 } from './chat.js';
-import { COLOR_ACCENT, COLOR_CARD_BG_BOTTOM, COMMAND, scriptName, SETTINGS, SPELL_RULES_OPTIONS } from './constants.js';
+import { COLOR_ACCENT, COMMAND, scriptName, SETTINGS, SPELL_RULES_OPTIONS } from './constants.js';
 import { handleCreateAoeCommand } from './create.js';
 import { findHelpHandout, getCaller, installHandout, spellShapeText } from './help.js';
 import { LOCALE_DEFINITIONS } from './i18n.js';
@@ -294,8 +294,8 @@ export const handleHelpCommand = function (msg) {
     sayError(whisperString, tr('messages.helpMissing'));
     return;
   }
-  const link = `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:${COLOR_ACCENT};background:${COLOR_CARD_BG_BOTTOM}">${chatText(tr('messages.helpLink'))}</a>`;
-  sendChat(scriptName, `${whisperString} ${buildLine(link)}`.trim(), null, { noarchive: true });
+  const link = `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:${COLOR_ACCENT};background:transparent">${chatText(tr('messages.helpLink'))}</a>`;
+  sendChat(scriptName, `${whisperString} ${buildMessageCard(link)}`.trim(), null, { noarchive: true });
 };
 
 /**

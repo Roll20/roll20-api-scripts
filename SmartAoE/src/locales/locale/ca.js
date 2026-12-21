@@ -326,7 +326,6 @@ const TRANSLATION = {
         cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
         hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
         whisper: { values: 'xiuxiueja tota la targeta / només els resultats', def: 'false' },
-        chatAvatars: { values: 'false si els avatars del xat estan desactivats', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

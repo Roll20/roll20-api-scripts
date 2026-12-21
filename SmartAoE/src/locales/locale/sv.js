@@ -312,7 +312,6 @@ const TRANSLATION = {
         cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
         hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
         whisper: { values: 'viska hela kortet / bara resultaten', def: 'false' },
-        chatAvatars: { values: 'false om chattavatarer är avstängda', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

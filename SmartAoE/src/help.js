@@ -119,7 +119,6 @@ export const HANDOUT_PARAMS = {
     cardText: '--title / --leftSub / --rightSub / --desc',
     hideNames: '--hideNames',
     whisper: '--whisperAll / --whisperResults',
-    chatAvatars: '--chatAvatarsEnabled',
     styling: '--titleCardBackground …',
   },
 };
