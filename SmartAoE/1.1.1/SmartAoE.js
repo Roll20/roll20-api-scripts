@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.1
- * Built: 2026-12-21T01:41:12.333Z
+ * Built: 2026-12-21T03:46:24.606Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -15,6 +15,8 @@ const SmartAoEMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
 
   const scriptName = 'SmartAoE';
+  /** The character SmartAoE makes for its control token, and the default --controlTokName. */
+  const defaultControlTokName = 'AoEControlToken';
   const version = '1.1.1';
   const schemaVersion = '0.1';
 
@@ -301,6 +303,13 @@ const SmartAoEMod = (() => {
       selfShape:
         "Net 'n swewende sirkel of vierkant met 'n vaste radius kan --controlTokName|self gebruik (byvoorbeeld --aoeType|circle, float met --radius|15ft).",
       noControlCharacter: 'Die karakter "{name}" moet in die joernaal wees met \'n verstek-token.',
+      noDefaultToken: 'Die karakter "{name}" het nie \'n verstek-token nie, dus kon die AoE nie gemaak word nie.',
+      remakeCharacter:
+        "Die vinnigste oplossing is om daardie karakter uit te vee of te hernoem en dan die API-sandput te herbegin: SmartAoE maak 'n nuwe een met sy token en vermoëns.",
+      setDefaultToken:
+        "Om self vir die karakter 'n verstek-token te gee, sit die token op die kaart en kies dit, wysig dan die karakter en stel die gekose token as sy verstek-token.",
+      gmToldNoToken:
+        'Die AoE kon nie gemaak word nie: die karakter "{name}" het nie \'n verstek-token nie. Die GM is ingelig hoe om dit reg te maak.',
       noControlSide: 'Die beheertoken het geen kant {side} nie (dit het {count}).',
       noImage:
         'Kon nie die prent van die verstek-token van {name} vind nie. Die prent moet na jou Roll20-biblioteek opgelaai wees.',
@@ -546,6 +555,10 @@ const SmartAoEMod = (() => {
             "Gebruik die Mod Script Sandbox v1.5. Reddingsgooie, skadetipe-eienskappe, `--ignore` en `--resource` lees die 2024-blad; towerspreukgleuwe (`lvlN_slots_expended`) tel op tot `lvlN_slots_total`. Magic Resistance kom van 'n vermoë met daardie naam.",
           ],
           [
+            'Geen verstek-token nie',
+            "Die karakter `AoEControlToken` het 'n verstek-token nodig. As 'n boodskap sê dat dit nie een het nie, vee die karakter uit of hernoem dit en herbegin die API-sandput: SmartAoE maak 'n nuwe een.",
+          ],
+          [
             'Verouderde skakels',
             "As AoE's nie meer by die kaart pas nie (bv. ná die kopieer van bladsye), voer `!smartclearcache` uit.",
           ],
@@ -726,6 +739,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Només un cercle o quadrat flotant amb un radi fix pot fer servir --controlTokName|self (per exemple --aoeType|circle, float amb --radius|15ft).',
       noControlCharacter: 'El personatge "{name}" ha de ser al diari amb una fitxa per defecte.',
+      noDefaultToken: 'El personatge "{name}" no té cap fitxa per defecte, així que no s’ha pogut crear l’AoE.',
+      remakeCharacter:
+        'La solució més ràpida és suprimir aquest personatge o canviar-li el nom i després reiniciar el sandbox de l’API: SmartAoE en crea un de nou amb la seva fitxa i les seves habilitats.',
+      setDefaultToken:
+        'Per posar tu mateix una fitxa per defecte al personatge, col·loca la fitxa al mapa i selecciona-la; després edita el personatge i defineix la fitxa seleccionada com a fitxa per defecte.',
+      gmToldNoToken:
+        'No s’ha pogut crear l’AoE: el personatge "{name}" no té cap fitxa per defecte. El DJ ha rebut instruccions per solucionar-ho.',
       noControlSide: 'La fitxa de control no té la cara {side} (en té {count}).',
       noImage:
         'No s’ha pogut trobar la imatge de la fitxa per defecte de {name}. La imatge ha d’estar pujada a la teva biblioteca de Roll20.',
@@ -985,6 +1005,10 @@ const SmartAoEMod = (() => {
             'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen el full de personatge 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom.',
           ],
           [
+            'Sense fitxa per defecte',
+            'El personatge `AoEControlToken` necessita una fitxa per defecte. Si un missatge diu que no en té, suprimeix el personatge o canvia-li el nom i reinicia el sandbox de l’API: SmartAoE en crea un de nou.',
+          ],
+          [
             'Vincles obsolets',
             'Si les AoE deixen de coincidir amb el mapa (p. ex. després de copiar pàgines), executa `!smartclearcache`.',
           ],
@@ -1152,6 +1176,12 @@ const SmartAoEMod = (() => {
       selfShape:
         '只有半徑固定的浮動圓形或正方形能使用 --controlTokName|self（例如 --aoeType|circle, float 搭配 --radius|15ft）。',
       noControlCharacter: '角色「{name}」必須在日誌中，且具有預設指示物。',
+      noDefaultToken: '角色「{name}」沒有預設指示物，因此無法建立 AoE。',
+      remakeCharacter:
+        '最快的解決方法是刪除或重新命名該角色，然後重新啟動 API 沙盒：SmartAoE 會建立一個含指示物與能力的新角色。',
+      setDefaultToken:
+        '若要自行設定預設指示物，請將指示物放到地圖上並選取它，然後編輯該角色，將選取的指示物設為預設指示物。',
+      gmToldNoToken: '無法建立 AoE：角色「{name}」沒有預設指示物。已告知 GM 如何修正。',
       noControlSide: '控制指示物沒有第 {side} 面（它有 {count} 面）。',
       noImage: '找不到 {name} 的預設指示物圖片。圖片必須上傳到你的 Roll20 圖庫。',
       unexpected: '發生錯誤：{message}',
@@ -1372,6 +1402,10 @@ const SmartAoEMod = (() => {
             '2024（Beacon）角色卡',
             '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。',
           ],
+          [
+            '沒有預設指示物',
+            '`AoEControlToken` 角色需要預設指示物。若有訊息指出它沒有預設指示物，請刪除或重新命名該角色，並重新啟動 API 沙盒：SmartAoE 會建立新的角色。',
+          ],
           ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
         ],
       },
@@ -1543,6 +1577,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
       noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
+      noDefaultToken: 'Postava „{name}“ nemá výchozí žeton, proto AoE nebylo možné vytvořit.',
+      remakeCharacter:
+        'Nejrychlejší oprava je tuto postavu smazat nebo přejmenovat a pak restartovat API sandbox: SmartAoE vytvoří novou i s žetonem a schopnostmi.',
+      setDefaultToken:
+        'Chceš-li postavě nastavit výchozí žeton ručně, umísti žeton na mapu a vyber ho, pak uprav postavu a nastav vybraný žeton jako její výchozí.',
+      gmToldNoToken:
+        'AoE nebylo možné vytvořit: postava „{name}“ nemá výchozí žeton. PJ dostal pokyny, jak to opravit.',
       noControlSide: 'Ovládací žeton nemá stranu {side} (má jich {count}).',
       noImage:
         'Obrázek výchozího žetonu postavy {name} nebyl nalezen. Obrázek musí být nahraný do tvé knihovny Roll20.',
@@ -1788,6 +1829,10 @@ const SmartAoEMod = (() => {
             'Použij Mod Script Sandbox v1.5. Záchranné hody, atributy typů zranění, `--ignore` a `--resource` čtou deník 2024; pozice kouzel (`lvlN_slots_expended`) přičítají až k `lvlN_slots_total`. Odolnost vůči magii pochází ze schopnosti toho názvu.',
           ],
           [
+            'Chybí výchozí žeton',
+            'Postava `AoEControlToken` potřebuje výchozí žeton. Pokud zpráva hlásí, že žádný nemá, postavu smaž nebo přejmenuj a restartuj API sandbox: SmartAoE vytvoří novou.',
+          ],
+          [
             'Zastaralé vazby',
             'Pokud AoE přestanou odpovídat mapě (např. po kopírování stránek), spusť `!smartclearcache`.',
           ],
@@ -1963,6 +2008,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Kun en svævende cirkel eller firkant med fast radius kan bruge --controlTokName|self (for eksempel --aoeType|circle, float med --radius|15ft).',
       noControlCharacter: 'Figuren "{name}" skal være i journalen med en standardtoken.',
+      noDefaultToken: 'Figuren "{name}" har ingen standardtoken, så AoE’en kunne ikke laves.',
+      remakeCharacter:
+        'Den hurtigste løsning er at slette eller omdøbe figuren og derefter genstarte API-sandkassen: SmartAoE laver en ny med token og evner.',
+      setDefaultToken:
+        'Hvis du selv vil give figuren en standardtoken, skal du sætte tokenen på kortet og vælge den, derefter redigere figuren og angive den valgte token som standardtoken.',
+      gmToldNoToken:
+        'AoE’en kunne ikke laves: figuren "{name}" har ingen standardtoken. GM har fået besked om, hvordan det løses.',
       noControlSide: 'Kontroltokenen har ingen side {side} (den har {count}).',
       noImage:
         'Kunne ikke finde billedet til standardtokenen for {name}. Billedet skal være uploadet til dit Roll20-bibliotek.',
@@ -2210,6 +2262,10 @@ const SmartAoEMod = (() => {
             'Brug Mod Script Sandbox v1.5. Redningskast, skadetype-attributter, `--ignore` og `--resource` læser 2024-arket; besværgelsespladser (`lvlN_slots_expended`) tæller op til `lvlN_slots_total`. Magic Resistance kommer fra en egenskab med det navn.',
           ],
           [
+            'Ingen standardtoken',
+            'Figuren `AoEControlToken` skal have en standardtoken. Hvis en besked siger, at den ikke har nogen, så slet eller omdøb figuren og genstart API-sandkassen: SmartAoE laver en ny.',
+          ],
+          [
             'Forældede links',
             'Hvis AoE holder op med at passe til kortet (f.eks. efter kopiering af sider), så kør `!smartclearcache`.',
           ],
@@ -2387,6 +2443,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Alleen een zwevende cirkel of vierkant met een vaste straal kan --controlTokName|self gebruiken (bijvoorbeeld --aoeType|circle, float met --radius|15ft).',
       noControlCharacter: 'Het personage "{name}" moet met een standaardtoken in het journaal staan.',
+      noDefaultToken: 'Het personage "{name}" heeft geen standaardtoken, dus kon de AoE niet worden gemaakt.',
+      remakeCharacter:
+        'De snelste oplossing is dat personage te verwijderen of te hernoemen en daarna de API-sandbox opnieuw te starten: SmartAoE maakt dan een nieuw personage met token en vaardigheden.',
+      setDefaultToken:
+        'Wil je zelf een standaardtoken instellen, zet het token dan op de kaart en selecteer het. Bewerk daarna het personage en stel het geselecteerde token in als standaardtoken.',
+      gmToldNoToken:
+        'De AoE kon niet worden gemaakt: het personage "{name}" heeft geen standaardtoken. De GM heeft bericht gekregen hoe dit op te lossen is.',
       noControlSide: 'Het besturingstoken heeft geen kant {side} (het heeft er {count}).',
       noImage:
         'Kon de afbeelding van het standaardtoken van {name} niet vinden. De afbeelding moet naar je Roll20-bibliotheek zijn geüpload.',
@@ -2650,6 +2713,10 @@ const SmartAoEMod = (() => {
             'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spellslots (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam.',
           ],
           [
+            'Geen standaardtoken',
+            'Het personage `AoEControlToken` heeft een standaardtoken nodig. Meldt een bericht dat het er geen heeft, verwijder of hernoem het personage dan en start de API-sandbox opnieuw: SmartAoE maakt een nieuw personage.',
+          ],
+          [
             'Verouderde koppelingen',
             'Als AoE’s niet meer met de kaart overeenkomen (bijv. na het kopiëren van pagina’s), voer dan `!smartclearcache` uit.',
           ],
@@ -2825,6 +2892,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Only a floating circle or square with a set radius can use --controlTokName|self (for example --aoeType|circle, float with --radius|15ft).',
       noControlCharacter: 'The character "{name}" must be in the journal with a default token.',
+      noDefaultToken: 'The character "{name}" has no default token, so the AoE could not be made.',
+      remakeCharacter:
+        'The quickest fix is to delete or rename that character, then restart the API sandbox: SmartAoE makes a new one with its token and abilities.',
+      setDefaultToken:
+        'To give the character a default token yourself, put the token on the map and select it, then edit the character and set the selected token as its default token.',
+      gmToldNoToken:
+        'The AoE could not be made: the character "{name}" has no default token. The GM has been told how to fix it.',
       noControlSide: 'The control token has no side {side} (it has {count}).',
       noImage:
         'Could not find the image of the default token of {name}. The image must be uploaded to your Roll20 library.',
@@ -3059,6 +3133,10 @@ const SmartAoEMod = (() => {
             '2024 (Beacon) sheets',
             'Use the Mod Script Sandbox v1.5. Saves, damage-type attributes, `--ignore` and `--resource` read the 2024 sheet; spell slots (`lvlN_slots_expended`) count up to `lvlN_slots_total`. Magic Resistance comes from a feature of that name.',
           ],
+          [
+            'No default token',
+            'The `AoEControlToken` character needs a default token. If a message says it has none, delete or rename the character and restart the API sandbox: SmartAoE makes a new one.',
+          ],
           ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
         ],
       },
@@ -3229,6 +3307,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Vain kelluva ympyrä tai neliö, jolla on kiinteä säde, voi käyttää parametria --controlTokName|self (esimerkiksi --aoeType|circle, float ja --radius|15ft).',
       noControlCharacter: 'Hahmon "{name}" on oltava journalissa oletustokenin kanssa.',
+      noDefaultToken: 'Hahmolla "{name}" ei ole oletustokenia, joten AoE:ta ei voitu luoda.',
+      remakeCharacter:
+        'Nopein korjaus on poistaa hahmo tai nimetä se uudelleen ja käynnistää sitten API-hiekkalaatikko uudelleen: SmartAoE luo uuden hahmon tokeneineen ja kykyineen.',
+      setDefaultToken:
+        'Jos haluat asettaa hahmon oletustokenin itse, aseta token kartalle ja valitse se, muokkaa sitten hahmoa ja aseta valittu token sen oletustokeniksi.',
+      gmToldNoToken:
+        'AoE:ta ei voitu luoda: hahmolla "{name}" ei ole oletustokenia. Pelinjohtajalle on kerrottu, miten asian voi korjata.',
       noControlSide: 'Ohjaustokenilla ei ole puolta {side} (sillä on {count}).',
       noImage: 'Hahmon {name} oletustokenin kuvaa ei löytynyt. Kuva on oltava ladattuna Roll20-kirjastoosi.',
       unexpected: 'Jokin meni vikaan: {message}',
@@ -3489,6 +3574,10 @@ const SmartAoEMod = (() => {
             'Käytä Mod Script Sandbox v1.5:tä. Pelastusheitot, vahinkotyyppien attribuutit, `--ignore` ja `--resource` lukevat 2024-lomaketta; loitsupaikat (`lvlN_slots_expended`) laskevat ylös arvoon `lvlN_slots_total`. Magic Resistance tulee samannimisestä piirteestä.',
           ],
           [
+            'Ei oletustokenia',
+            'Hahmo `AoEControlToken` tarvitsee oletustokenin. Jos viesti kertoo, ettei sillä ole sellaista, poista hahmo tai nimeä se uudelleen ja käynnistä API-hiekkalaatikko uudelleen: SmartAoE luo uuden.',
+          ],
+          [
             'Vanhentuneet linkit',
             'Jos AoE:t lakkaavat vastaamasta karttaa (esim. sivujen kopioinnin jälkeen), suorita `!smartclearcache`.',
           ],
@@ -3667,6 +3756,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Seuls un cercle ou un carré flottant avec un rayon fixe peuvent utiliser --controlTokName|self (par exemple --aoeType|circle, float avec --radius|15ft).',
       noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
+      noDefaultToken: 'Le personnage « {name} » n’a pas de jeton par défaut : la zone n’a pas pu être créée.',
+      remakeCharacter:
+        'Le plus rapide est de supprimer ou de renommer ce personnage, puis de relancer le bac à sable API : SmartAoE en crée un nouveau avec son jeton et ses capacités.',
+      setDefaultToken:
+        'Pour définir vous-même le jeton par défaut, placez le jeton sur la carte et sélectionnez-le, puis modifiez le personnage et choisissez le jeton sélectionné comme jeton par défaut.',
+      gmToldNoToken:
+        'La zone n’a pas pu être créée : le personnage « {name} » n’a pas de jeton par défaut. Le MJ a été informé de la marche à suivre.',
       noControlSide: 'Le jeton de contrôle n’a pas de face {side} (il en a {count}).',
       noImage:
         'Impossible de trouver l’image du jeton par défaut de {name}. L’image doit être importée dans votre bibliothèque Roll20.',
@@ -3923,6 +4019,10 @@ const SmartAoEMod = (() => {
             'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) montent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom.',
           ],
           [
+            'Pas de jeton par défaut',
+            'Le personnage `AoEControlToken` a besoin d’un jeton par défaut. Si un message indique qu’il n’en a pas, supprimez ou renommez le personnage et relancez le bac à sable API : SmartAoE en crée un nouveau.',
+          ],
+          [
             'Liens périmés',
             'Si les zones ne correspondent plus à la carte (par ex. après avoir copié des pages), lancez `!smartclearcache`.',
           ],
@@ -4100,6 +4200,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Nur ein schwebender Kreis oder ein schwebendes Quadrat mit festem Radius kann --controlTokName|self verwenden (zum Beispiel --aoeType|circle, float mit --radius|15ft).',
       noControlCharacter: 'Der Charakter „{name}“ muss mit einem Standard-Token im Journal stehen.',
+      noDefaultToken: 'Der Charakter „{name}“ hat kein Standard-Token, daher konnte der AoE nicht erstellt werden.',
+      remakeCharacter:
+        'Am schnellsten geht es so: Lösche diesen Charakter oder benenne ihn um und starte dann die API-Sandbox neu. SmartAoE erstellt einen neuen mit Token und Fähigkeiten.',
+      setDefaultToken:
+        'Um dem Charakter selbst ein Standard-Token zu geben, lege das Token auf die Karte und wähle es aus. Bearbeite dann den Charakter und lege das ausgewählte Token als Standard-Token fest.',
+      gmToldNoToken:
+        'Der AoE konnte nicht erstellt werden: Der Charakter „{name}“ hat kein Standard-Token. Dem SL wurde mitgeteilt, wie sich das beheben lässt.',
       noControlSide: 'Das Steuer-Token hat keine Seite {side} (es hat {count}).',
       noImage:
         'Das Bild des Standard-Tokens von {name} wurde nicht gefunden. Das Bild muss in deine Roll20-Bibliothek hochgeladen sein.',
@@ -4359,6 +4466,10 @@ const SmartAoEMod = (() => {
             'Verwende die Mod Script Sandbox v1.5. Rettungswürfe, Schadensart-Attribute, `--ignore` und `--resource` lesen den 2024-Bogen; Zauberplätze (`lvlN_slots_expended`) zählen bis `lvlN_slots_total` hoch. Magieresistenz kommt von einem gleichnamigen Merkmal.',
           ],
           [
+            'Kein Standard-Token',
+            'Der Charakter `AoEControlToken` braucht ein Standard-Token. Wenn eine Meldung sagt, dass er keines hat, lösche ihn oder benenne ihn um und starte die API-Sandbox neu: SmartAoE erstellt einen neuen.',
+          ],
+          [
             'Veraltete Verknüpfungen',
             'Wenn AoEs nicht mehr zur Karte passen (z. B. nach dem Kopieren von Seiten), führe `!smartclearcache` aus.',
           ],
@@ -4537,6 +4648,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Μόνο ένας αιωρούμενος κύκλος ή τετράγωνο με ορισμένη ακτίνα μπορεί να χρησιμοποιήσει το --controlTokName|self (για παράδειγμα --aoeType|circle, float με --radius|15ft).',
       noControlCharacter: 'Ο χαρακτήρας «{name}» πρέπει να υπάρχει στο journal με προεπιλεγμένο πιόνι.',
+      noDefaultToken: 'Ο χαρακτήρας «{name}» δεν έχει προεπιλεγμένο πιόνι, οπότε το AoE δεν μπόρεσε να δημιουργηθεί.',
+      remakeCharacter:
+        'Η πιο γρήγορη λύση είναι να διαγράψετε ή να μετονομάσετε αυτόν τον χαρακτήρα και μετά να επανεκκινήσετε το API sandbox: το SmartAoE θα δημιουργήσει έναν νέο, με το πιόνι και τις ικανότητές του.',
+      setDefaultToken:
+        'Για να ορίσετε εσείς προεπιλεγμένο πιόνι στον χαρακτήρα, βάλτε το πιόνι στον χάρτη και επιλέξτε το, μετά επεξεργαστείτε τον χαρακτήρα και ορίστε το επιλεγμένο πιόνι ως προεπιλεγμένο.',
+      gmToldNoToken:
+        'Το AoE δεν μπόρεσε να δημιουργηθεί: ο χαρακτήρας «{name}» δεν έχει προεπιλεγμένο πιόνι. Ο GM έχει ενημερωθεί για το πώς να το διορθώσει.',
       noControlSide: 'Το πιόνι ελέγχου δεν έχει πλευρά {side} (έχει {count}).',
       noImage:
         'Δεν βρέθηκε η εικόνα του προεπιλεγμένου πιονιού του {name}. Η εικόνα πρέπει να έχει ανέβει στη βιβλιοθήκη σας στο Roll20.',
@@ -4800,6 +4918,10 @@ const SmartAoEMod = (() => {
             'Χρησιμοποιήστε το Mod Script Sandbox v1.5. Οι ρίψεις σωτηρίας, τα χαρακτηριστικά τύπων ζημιάς, το `--ignore` και το `--resource` διαβάζουν το φύλλο 2024· οι θέσεις ξορκιών (`lvlN_slots_expended`) μετράνε ως το `lvlN_slots_total`. Η Magic Resistance (αντίσταση στη μαγεία) διαβάζεται από ικανότητα με αυτό το όνομα.',
           ],
           [
+            'Χωρίς προεπιλεγμένο πιόνι',
+            'Ο χαρακτήρας `AoEControlToken` χρειάζεται προεπιλεγμένο πιόνι. Αν ένα μήνυμα λέει ότι δεν έχει, διαγράψτε ή μετονομάστε τον χαρακτήρα και επανεκκινήστε το API sandbox: το SmartAoE θα δημιουργήσει έναν νέο.',
+          ],
+          [
             'Παλιές συνδέσεις',
             'Αν τα AoE δεν ταιριάζουν πια με τον χάρτη (π.χ. μετά από αντιγραφή σελίδων), τρέξτε `!smartclearcache`.',
           ],
@@ -4969,6 +5091,12 @@ const SmartAoEMod = (() => {
       selfShape:
         'רק עיגול או ריבוע צף עם רדיוס קבוע יכולים להשתמש בפרמטר --controlTokName|self (למשל --aoeType|circle, float עם --radius|15ft).',
       noControlCharacter: 'הדמות "{name}" חייבת להיות ביומן (journal) עם אסימון ברירת מחדל.',
+      noDefaultToken: 'לדמות "{name}" אין אסימון ברירת מחדל, לכן לא ניתן היה ליצור את ה-AoE.',
+      remakeCharacter:
+        'הפתרון המהיר ביותר הוא למחוק את הדמות הזו או לשנות את שמה, ואז להפעיל מחדש את ה-API sandbox: SmartAoE ייצור דמות חדשה עם האסימון והיכולות שלה.',
+      setDefaultToken:
+        'כדי להגדיר לדמות אסימון ברירת מחדל בעצמכם, הניחו את האסימון על המפה ובחרו אותו, ואז ערכו את הדמות והגדירו את האסימון הנבחר כאסימון ברירת המחדל שלה.',
+      gmToldNoToken: 'לא ניתן היה ליצור את ה-AoE: לדמות "{name}" אין אסימון ברירת מחדל. המנחה קיבל הסבר כיצד לתקן זאת.',
       noControlSide: 'לאסימון השליטה אין צד {side} (יש לו {count}).',
       noImage: 'לא נמצאה התמונה של אסימון ברירת המחדל של {name}. התמונה חייבת להיות מועלית לספרייה שלכם ב-Roll20.',
       unexpected: 'משהו השתבש: {message}',
@@ -5198,6 +5326,10 @@ const SmartAoEMod = (() => {
             'גיליונות 2024 (Beacon)',
             'השתמשו ב-Mod Script Sandbox v1.5. גלגולי הצלה, תכונות סוגי נזק, `--ignore` ו-`--resource` קוראים את גיליון 2024; משבצות לחש (`lvlN_slots_expended`) עולות עד `lvlN_slots_total`. Magic Resistance נלקח מיכולת בשם הזה.',
           ],
+          [
+            'אין אסימון ברירת מחדל',
+            'הדמות `AoEControlToken` צריכה אסימון ברירת מחדל. אם מופיעה הודעה שאין לה, מחקו את הדמות או שנו את שמה והפעילו מחדש את ה-API sandbox: SmartAoE ייצור דמות חדשה.',
+          ],
           ['קישורים ישנים', 'אם ה-AoE כבר לא תואמים את המפה (למשל אחרי העתקת עמודים), הריצו `!smartclearcache`.'],
         ],
       },
@@ -5373,6 +5505,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Csak rögzített sugarú lebegő kör vagy négyzet használhatja a --controlTokName|self beállítást (például --aoeType|circle, float és --radius|15ft).',
       noControlCharacter: 'A(z) „{name}” karakternek alapértelmezett tokennel a journalban kell lennie.',
+      noDefaultToken: 'A(z) „{name}” karakternek nincs alapértelmezett tokenje, ezért az AoE nem jött létre.',
+      remakeCharacter:
+        'A leggyorsabb megoldás, ha törlöd vagy átnevezed ezt a karaktert, majd újraindítod az API sandboxot: a SmartAoE létrehoz egy újat a tokenjével és a képességeivel együtt.',
+      setDefaultToken:
+        'Ha magad szeretnéd beállítani az alapértelmezett tokent, tedd a tokent a térképre, és jelöld ki, majd szerkeszd a karaktert, és állítsd be a kijelölt tokent alapértelmezettként.',
+      gmToldNoToken:
+        'Az AoE nem jött létre: a(z) „{name}” karakternek nincs alapértelmezett tokenje. A KM megkapta a javításhoz szükséges útmutatást.',
       noControlSide: 'A vezérlőtokennek nincs {side}. oldala (ennyi van: {count}).',
       noImage:
         'Nem található {name} alapértelmezett tokenjének képe. A képnek a Roll20 könyvtáradba feltöltve kell lennie.',
@@ -5625,6 +5764,10 @@ const SmartAoEMod = (() => {
             'Használd a Mod Script Sandbox v1.5-öt. A mentődobások, a sebzéstípus-attribútumok, a `--ignore` és a `--resource` a 2024-es lapról olvas; a varázslathelyek (`lvlN_slots_expended`) `lvlN_slots_total`-ig számolnak. A Magic Resistance az ilyen nevű képességből jön.',
           ],
           [
+            'Nincs alapértelmezett token',
+            'Az `AoEControlToken` karakternek szüksége van alapértelmezett tokenre. Ha egy üzenet szerint nincs neki, töröld vagy nevezd át a karaktert, és indítsd újra az API sandboxot: a SmartAoE létrehoz egy újat.',
+          ],
+          [
             'Elavult kapcsolatok',
             'Ha az AoE-k már nem egyeznek a térképpel (pl. oldalak másolása után), futtasd a `!smartclearcache` parancsot.',
           ],
@@ -5805,6 +5948,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Solo un cerchio o un quadrato fluttuante con un raggio fisso può usare --controlTokName|self (per esempio --aoeType|circle, float con --radius|15ft).',
       noControlCharacter: 'Il personaggio «{name}» deve essere nel diario con un token predefinito.',
+      noDefaultToken: 'Il personaggio «{name}» non ha un token predefinito, quindi l’area non è stata creata.',
+      remakeCharacter:
+        'La soluzione più rapida è eliminare o rinominare quel personaggio e poi riavviare la sandbox API: SmartAoE ne crea uno nuovo con il suo token e le sue abilità.',
+      setDefaultToken:
+        'Per assegnare tu un token predefinito al personaggio, metti il token sulla mappa e selezionalo, poi modifica il personaggio e imposta il token selezionato come token predefinito.',
+      gmToldNoToken:
+        'L’area non è stata creata: il personaggio «{name}» non ha un token predefinito. Il GM ha ricevuto le istruzioni per risolvere.',
       noControlSide: 'Il token di controllo non ha la faccia {side} (ne ha {count}).',
       noImage:
         'Impossibile trovare l’immagine del token predefinito di {name}. L’immagine deve essere caricata nella tua libreria di Roll20.',
@@ -6068,6 +6218,10 @@ const SmartAoEMod = (() => {
             'Usa la Mod Script Sandbox v1.5. Tiri salvezza, attributi dei tipi di danno, `--ignore` e `--resource` leggono la scheda 2024; gli slot incantesimo (`lvlN_slots_expended`) salgono fino a `lvlN_slots_total`. La Resistenza alla magia deriva da un privilegio con quel nome.',
           ],
           [
+            'Nessun token predefinito',
+            'Il personaggio `AoEControlToken` ha bisogno di un token predefinito. Se un messaggio dice che non ne ha uno, elimina o rinomina il personaggio e riavvia la sandbox API: SmartAoE ne crea uno nuovo.',
+          ],
+          [
             'Collegamenti obsoleti',
             'Se le aree non corrispondono più alla mappa (ad es. dopo aver copiato delle pagine), esegui `!smartclearcache`.',
           ],
@@ -6246,6 +6400,13 @@ const SmartAoEMod = (() => {
       selfShape:
         '--controlTokName|self を使えるのは、半径が決まった浮動する円か正方形だけです（例：--aoeType|circle, float と --radius|15ft）。',
       noControlCharacter: 'キャラクター「{name}」がデフォルト・トークン付きでジャーナルにある必要があります。',
+      noDefaultToken: 'キャラクター「{name}」にデフォルト・トークンがないため、AoE を作成できませんでした。',
+      remakeCharacter:
+        '一番早い解決方法は、そのキャラクターを削除するか名前を変えてから、API サンドボックスを再起動することです。SmartAoE がトークンとアビリティ付きの新しいキャラクターを作成します。',
+      setDefaultToken:
+        '自分でデフォルト・トークンを設定するには、トークンをマップに置いて選択し、キャラクターを編集して、選択したトークンをデフォルト・トークンに設定してください。',
+      gmToldNoToken:
+        'AoE を作成できませんでした。キャラクター「{name}」にデフォルト・トークンがありません。直し方は GM に伝えてあります。',
       noControlSide: 'コントロール・トークンに面 {side} はありません（面は {count} 個です）。',
       noImage:
         '{name} のデフォルト・トークンの画像が見つかりませんでした。画像は Roll20 ライブラリにアップロードされている必要があります。',
@@ -6481,6 +6642,10 @@ const SmartAoEMod = (() => {
             'Mod Script Sandbox v1.5 を使ってください。セーヴ、ダメージ種別の属性、`--ignore` と `--resource` は 2024 シートを読みます。呪文スロット（`lvlN_slots_expended`）は `lvlN_slots_total` まで増えます。魔法抵抗は同じ名前の特徴から取得します。',
           ],
           [
+            'デフォルト・トークンがない',
+            'キャラクター `AoEControlToken` にはデフォルト・トークンが必要です。ないというメッセージが出たら、そのキャラクターを削除するか名前を変えて、API サンドボックスを再起動してください。SmartAoE が新しいキャラクターを作成します。',
+          ],
+          [
             '古いリンク',
             'AoE がマップと合わなくなったら（例：ページをコピーした後）、`!smartclearcache` を実行してください。',
           ],
@@ -6651,6 +6816,12 @@ const SmartAoEMod = (() => {
       selfShape:
         '--controlTokName|self는 반경이 정해진 떠 있는 원이나 정사각형만 쓸 수 있습니다(예: --aoeType|circle, float와 --radius|15ft).',
       noControlCharacter: '캐릭터 "{name}"이(가) 기본 토큰과 함께 저널에 있어야 합니다.',
+      noDefaultToken: '캐릭터 "{name}"에 기본 토큰이 없어 AoE를 만들 수 없었습니다.',
+      remakeCharacter:
+        '가장 빠른 해결 방법은 그 캐릭터를 삭제하거나 이름을 바꾼 뒤 API 샌드박스를 다시 시작하는 것입니다. 그러면 SmartAoE가 토큰과 능력을 갖춘 새 캐릭터를 만듭니다.',
+      setDefaultToken:
+        '기본 토큰을 직접 설정하려면 토큰을 맵에 놓고 선택한 다음, 캐릭터를 편집해 선택한 토큰을 기본 토큰으로 설정하세요.',
+      gmToldNoToken: 'AoE를 만들 수 없었습니다. 캐릭터 "{name}"에 기본 토큰이 없습니다. 해결 방법은 GM에게 알렸습니다.',
       noControlSide: '컨트롤 토큰에 {side}번 면이 없습니다(면은 {count}개입니다).',
       noImage: '{name}의 기본 토큰 이미지를 찾을 수 없습니다. 이미지는 Roll20 라이브러리에 업로드되어 있어야 합니다.',
       unexpected: '문제가 생겼습니다: {message}',
@@ -6879,6 +7050,10 @@ const SmartAoEMod = (() => {
             '2024(Beacon) 시트',
             'Mod Script Sandbox v1.5를 쓰세요. 내성, 피해 유형 속성, `--ignore`와 `--resource`는 2024 시트를 읽습니다. 주문 슬롯(`lvlN_slots_expended`)은 `lvlN_slots_total`까지 늘어납니다. 마법 저항은 같은 이름의 특징에서 가져옵니다.',
           ],
+          [
+            '기본 토큰 없음',
+            '`AoEControlToken` 캐릭터에는 기본 토큰이 필요합니다. 기본 토큰이 없다는 메시지가 나오면 캐릭터를 삭제하거나 이름을 바꾸고 API 샌드박스를 다시 시작하세요. SmartAoE가 새 캐릭터를 만듭니다.',
+          ],
           ['오래된 연결', 'AoE가 맵과 맞지 않게 되면(예: 페이지를 복사한 뒤) `!smartclearcache`를 실행하세요.'],
         ],
       },
@@ -7050,6 +7225,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Tylko pływające koło lub kwadrat o ustalonym promieniu może używać --controlTokName|self (na przykład --aoeType|circle, float z --radius|15ft).',
       noControlCharacter: 'Postać „{name}” musi być w dzienniku i mieć domyślny żeton.',
+      noDefaultToken: 'Postać „{name}” nie ma domyślnego żetonu, więc AoE nie zostało utworzone.',
+      remakeCharacter:
+        'Najszybciej jest usunąć tę postać lub zmienić jej nazwę, a potem ponownie uruchomić piaskownicę API: SmartAoE utworzy nową postać z żetonem i zdolnościami.',
+      setDefaultToken:
+        'Aby samodzielnie ustawić domyślny żeton, umieść żeton na mapie i zaznacz go, a potem otwórz edycję postaci i ustaw zaznaczony żeton jako domyślny.',
+      gmToldNoToken:
+        'AoE nie zostało utworzone: postać „{name}” nie ma domyślnego żetonu. MG wie już, jak to naprawić.',
       noControlSide: 'Żeton sterujący nie ma strony {side} (ma ich {count}).',
       noImage:
         'Nie udało się znaleźć obrazu domyślnego żetonu postaci {name}. Obraz musi być przesłany do Twojej biblioteki Roll20.',
@@ -7296,6 +7478,10 @@ const SmartAoEMod = (() => {
             'Używaj Mod Script Sandbox v1.5. Rzuty obronne, atrybuty typów obrażeń, `--ignore` i `--resource` odczytują kartę 2024; komórki czarów (`lvlN_slots_expended`) liczą w górę do `lvlN_slots_total`. Odporność na magię pochodzi z cechy o tej nazwie.',
           ],
           [
+            'Brak domyślnego żetonu',
+            'Postać `AoEControlToken` musi mieć domyślny żeton. Jeśli komunikat mówi, że go nie ma, usuń tę postać lub zmień jej nazwę i ponownie uruchom piaskownicę API: SmartAoE utworzy nową.',
+          ],
+          [
             'Nieaktualne powiązania',
             'Jeśli AoE przestały pasować do mapy (np. po skopiowaniu stron), uruchom `!smartclearcache`.',
           ],
@@ -7475,6 +7661,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Só um círculo ou quadrado flutuante com raio definido pode usar --controlTokName|self (por exemplo --aoeType|circle, float com --radius|15ft).',
       noControlCharacter: 'A personagem "{name}" tem de estar no diário com um token predefinido.',
+      noDefaultToken: 'A personagem "{name}" não tem um token predefinido, por isso não foi possível criar a AoE.',
+      remakeCharacter:
+        'A solução mais rápida é apagar essa personagem ou mudar-lhe o nome e reiniciar a sandbox da API: o SmartAoE cria uma nova, com token e habilidades.',
+      setDefaultToken:
+        'Para definir o token predefinido manualmente, coloque o token no mapa e selecione-o. Depois, edite a personagem e defina o token selecionado como token predefinido.',
+      gmToldNoToken:
+        'Não foi possível criar a AoE: a personagem "{name}" não tem um token predefinido. O Mestre de Jogo já foi informado de como resolver o problema.',
       noControlSide: 'O token de controlo não tem o lado {side} (tem {count}).',
       noImage:
         'Não foi possível encontrar a imagem do token predefinido de {name}. A imagem tem de estar carregada na sua biblioteca do Roll20.',
@@ -7730,6 +7923,10 @@ const SmartAoEMod = (() => {
             'Use a Mod Script Sandbox v1.5. Os testes de resistência, os atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; os espaços de feitiço (`lvlN_slots_expended`) contam até `lvlN_slots_total`. A Resistência à Magia vem de uma característica com esse nome.',
           ],
           [
+            'Sem token predefinido',
+            'A personagem `AoEControlToken` precisa de um token predefinido. Se uma mensagem disser que não o tem, apague a personagem ou mude-lhe o nome e reinicie a sandbox da API: o SmartAoE cria uma nova.',
+          ],
+          [
             'Ligações desatualizadas',
             'Se as AoE deixarem de corresponder ao mapa (por exemplo depois de copiar páginas), execute `!smartclearcache`.',
           ],
@@ -7908,6 +8105,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Só um círculo ou quadrado flutuante com raio definido pode usar --controlTokName|self (por exemplo --aoeType|circle, float com --radius|15ft).',
       noControlCharacter: 'O personagem "{name}" precisa estar no diário com um token padrão.',
+      noDefaultToken: 'O personagem "{name}" não tem um token padrão, por isso não foi possível criar a AoE.',
+      remakeCharacter:
+        'A solução mais rápida é apagar ou renomear esse personagem e reiniciar o sandbox da API: o SmartAoE cria um novo, com token e habilidades.',
+      setDefaultToken:
+        'Para definir o token padrão você mesmo, coloque o token no mapa e selecione-o. Depois, edite o personagem e defina o token selecionado como token padrão.',
+      gmToldNoToken:
+        'Não foi possível criar a AoE: o personagem "{name}" não tem um token padrão. O Mestre já foi avisado de como resolver.',
       noControlSide: 'O token de controle não tem o lado {side} (ele tem {count}).',
       noImage:
         'Não foi possível encontrar a imagem do token padrão de {name}. A imagem precisa estar enviada para a sua biblioteca do Roll20.',
@@ -8160,6 +8364,10 @@ const SmartAoEMod = (() => {
             'Use o Mod Script Sandbox v1.5. Testes de resistência, atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; espaços de magia (`lvlN_slots_expended`) contam até `lvlN_slots_total`. Resistência à Magia vem de uma característica com esse nome.',
           ],
           [
+            'Sem token padrão',
+            'O personagem `AoEControlToken` precisa de um token padrão. Se uma mensagem disser que ele não tem, apague ou renomeie o personagem e reinicie o sandbox da API: o SmartAoE cria um novo.',
+          ],
+          [
             'Vínculos desatualizados',
             'Se as AoEs deixarem de corresponder ao mapa (por exemplo depois de copiar páginas), execute `!smartclearcache`.',
           ],
@@ -8334,6 +8542,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Только плавающий круг или квадрат с заданным радиусом может использовать --controlTokName|self (например, --aoeType|circle, float с --radius|15ft).',
       noControlCharacter: 'Персонаж «{name}» должен быть в журнале и иметь токен по умолчанию.',
+      noDefaultToken: 'У персонажа «{name}» нет токена по умолчанию, поэтому создать AoE не удалось.',
+      remakeCharacter:
+        'Проще всего удалить или переименовать этого персонажа и перезапустить песочницу API: SmartAoE создаст нового, с токеном и способностями.',
+      setDefaultToken:
+        'Чтобы задать токен по умолчанию вручную, поместите токен на карту и выделите его, затем откройте персонажа для редактирования и назначьте выделенный токен токеном по умолчанию.',
+      gmToldNoToken:
+        'Не удалось создать AoE: у персонажа «{name}» нет токена по умолчанию. Мастер уже получил инструкции, как это исправить.',
       noControlSide: 'У управляющего токена нет стороны {side} (всего сторон: {count}).',
       noImage:
         'Не удалось найти изображение токена по умолчанию для {name}. Изображение должно быть загружено в вашу библиотеку Roll20.',
@@ -8580,6 +8795,10 @@ const SmartAoEMod = (() => {
             'Используйте Mod Script Sandbox v1.5. Спасброски, атрибуты типов урона, `--ignore` и `--resource` читают лист 2024; ячейки заклинаний (`lvlN_slots_expended`) растут до `lvlN_slots_total`. Сопротивление магии берётся из умения с таким названием.',
           ],
           [
+            'Нет токена по умолчанию',
+            'Персонажу `AoEControlToken` нужен токен по умолчанию. Если в сообщении сказано, что его нет, удалите или переименуйте персонажа и перезапустите песочницу API: SmartAoE создаст нового.',
+          ],
+          [
             'Устаревшие связи',
             'Если AoE перестали соответствовать карте (например, после копирования страниц), выполните `!smartclearcache`.',
           ],
@@ -8758,6 +8977,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Solo un círculo o un cuadrado flotante con un radio fijo puede usar --controlTokName|self (por ejemplo --aoeType|circle, float con --radius|15ft).',
       noControlCharacter: 'El personaje «{name}» debe estar en el diario con una ficha por defecto.',
+      noDefaultToken: 'El personaje «{name}» no tiene ficha por defecto, así que no se pudo crear el área.',
+      remakeCharacter:
+        'La solución más rápida es eliminar ese personaje o cambiarle el nombre y luego reiniciar el entorno de la API: SmartAoE crea uno nuevo con su ficha y sus habilidades.',
+      setDefaultToken:
+        'Para asignar tú mismo una ficha por defecto al personaje, coloca la ficha en el mapa y selecciónala; después edita el personaje y establece la ficha seleccionada como su ficha por defecto.',
+      gmToldNoToken:
+        'No se pudo crear el área: el personaje «{name}» no tiene ficha por defecto. El DJ ya ha recibido instrucciones para solucionarlo.',
       noControlSide: 'La ficha de control no tiene cara {side} (tiene {count}).',
       noImage:
         'No se encontró la imagen de la ficha por defecto de {name}. La imagen debe estar subida a tu biblioteca de Roll20.',
@@ -9021,6 +9247,10 @@ const SmartAoEMod = (() => {
             'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre.',
           ],
           [
+            'Sin ficha por defecto',
+            'El personaje `AoEControlToken` necesita una ficha por defecto. Si un mensaje dice que no la tiene, elimina el personaje o cámbiale el nombre y reinicia el entorno de la API: SmartAoE crea uno nuevo.',
+          ],
+          [
             'Vínculos obsoletos',
             'Si las áreas dejan de coincidir con el mapa (p. ej. tras copiar páginas), ejecuta `!smartclearcache`.',
           ],
@@ -9198,6 +9428,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Bara en flytande cirkel eller kvadrat med fast radie kan använda --controlTokName|self (till exempel --aoeType|circle, float med --radius|15ft).',
       noControlCharacter: 'Rollpersonen "{name}" måste finnas i journalen med en standardtoken.',
+      noDefaultToken: 'Rollpersonen "{name}" har ingen standardtoken, så AoE:n kunde inte skapas.',
+      remakeCharacter:
+        'Den snabbaste lösningen är att ta bort rollpersonen eller byta namn på den och sedan starta om API-sandlådan: SmartAoE skapar en ny med token och förmågor.',
+      setDefaultToken:
+        'Om du vill ange en standardtoken själv lägger du en token på kartan och markerar den. Redigera sedan rollpersonen och ange den markerade token som standardtoken.',
+      gmToldNoToken:
+        'AoE:n kunde inte skapas: rollpersonen "{name}" har ingen standardtoken. SL har fått veta hur det åtgärdas.',
       noControlSide: 'Kontrolltoken har ingen sida {side} (den har {count}).',
       noImage:
         'Kunde inte hitta bilden för standardtoken för {name}. Bilden måste vara uppladdad till ditt Roll20-bibliotek.',
@@ -9443,6 +9680,10 @@ const SmartAoEMod = (() => {
             'Använd Mod Script Sandbox v1.5. Räddningsslag, skadetypsattribut, `--ignore` och `--resource` läser 2024-bladet; besvärjelseplatser (`lvlN_slots_expended`) räknar upp till `lvlN_slots_total`. Magic Resistance kommer från en förmåga med det namnet.',
           ],
           [
+            'Ingen standardtoken',
+            'Rollpersonen `AoEControlToken` behöver en standardtoken. Om ett meddelande säger att den saknas, ta bort rollpersonen eller byt namn på den och starta om API-sandlådan: SmartAoE skapar en ny.',
+          ],
+          [
             'Inaktuella länkar',
             'Om AoE slutar stämma med kartan (t.ex. efter att sidor har kopierats), kör `!smartclearcache`.',
           ],
@@ -9619,6 +9860,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Yalnızca sabit yarıçaplı yüzen bir daire ya da kare --controlTokName|self kullanabilir (örneğin --radius|15ft ile --aoeType|circle, float).',
       noControlCharacter: '"{name}" karakteri, varsayılan token’ı ile journal’da bulunmalıdır.',
+      noDefaultToken: '"{name}" karakterinin varsayılan token’ı yok, bu yüzden AoE oluşturulamadı.',
+      remakeCharacter:
+        'En hızlı çözüm, bu karakteri silmek ya da yeniden adlandırmak ve ardından API sandbox’ı yeniden başlatmaktır: SmartAoE, token’ı ve yetenekleriyle yeni bir karakter oluşturur.',
+      setDefaultToken:
+        'Varsayılan token’ı kendiniz ayarlamak için token’ı haritaya yerleştirip seçin, ardından karakteri düzenleyin ve seçili token’ı varsayılan token olarak ayarlayın.',
+      gmToldNoToken:
+        'AoE oluşturulamadı: "{name}" karakterinin varsayılan token’ı yok. Sorunun nasıl çözüleceği GM’e bildirildi.',
       noControlSide: 'Kontrol token’ının {side}. yüzü yok ({count} yüzü var).',
       noImage: '{name} varsayılan token’ının resmi bulunamadı. Resmin Roll20 kitaplığınıza yüklenmiş olması gerekir.',
       unexpected: 'Bir şeyler ters gitti: {message}',
@@ -9862,6 +10110,10 @@ const SmartAoEMod = (() => {
             'Mod Script Sandbox v1.5 kullanın. Kurtarma zarları, hasar türü nitelikleri, `--ignore` ve `--resource` 2024 sayfasını okur; büyü yuvaları (`lvlN_slots_expended`) `lvlN_slots_total` değerine kadar sayar. Magic Resistance bu addaki bir özellikten gelir.',
           ],
           [
+            'Varsayılan token yok',
+            '`AoEControlToken` karakterinin varsayılan bir token’ı olmalıdır. Bir mesaj token’ın olmadığını söylüyorsa karakteri silin ya da yeniden adlandırın ve API sandbox’ı yeniden başlatın: SmartAoE yenisini oluşturur.',
+          ],
+          [
             'Eskimiş bağlantılar',
             'AoE’ler haritayla artık eşleşmiyorsa (örn. sayfalar kopyalandıktan sonra) `!smartclearcache` çalıştırın.',
           ],
@@ -10036,6 +10288,13 @@ const SmartAoEMod = (() => {
       selfShape:
         'Лише плаваюче коло або квадрат із заданим радіусом може використовувати --controlTokName|self (наприклад, --aoeType|circle, float з --radius|15ft).',
       noControlCharacter: 'Персонаж «{name}» має бути в журналі й мати токен за замовчуванням.',
+      noDefaultToken: 'Персонаж «{name}» не має токена за замовчуванням, тому створити AoE не вдалося.',
+      remakeCharacter:
+        'Найпростіше видалити або перейменувати цього персонажа й перезапустити пісочницю API: SmartAoE створить нового, з токеном і здібностями.',
+      setDefaultToken:
+        'Щоб задати токен за замовчуванням вручну, розмістіть токен на мапі й виділіть його, потім відкрийте персонажа для редагування та призначте виділений токен токеном за замовчуванням.',
+      gmToldNoToken:
+        'Не вдалося створити AoE: персонаж «{name}» не має токена за замовчуванням. Майстер уже отримав інструкції, як це виправити.',
       noControlSide: 'Керувальний токен не має сторони {side} (усього сторін: {count}).',
       noImage:
         'Не вдалося знайти зображення токена за замовчуванням для {name}. Зображення має бути завантажене до вашої бібліотеки Roll20.',
@@ -10289,6 +10548,10 @@ const SmartAoEMod = (() => {
           [
             'Аркуші 2024 (Beacon)',
             'Використовуйте Mod Script Sandbox v1.5. Рятівні кидки, атрибути типів шкоди, `--ignore` і `--resource` читають аркуш 2024; комірки заклинань (`lvlN_slots_expended`) зростають до `lvlN_slots_total`. Опір магії береться з уміння з такою назвою.',
+          ],
+          [
+            'Немає токена за замовчуванням',
+            'Персонажу `AoEControlToken` потрібен токен за замовчуванням. Якщо в повідомленні сказано, що його немає, видаліть або перейменуйте персонажа й перезапустіть пісочницю API: SmartAoE створить нового.',
           ],
           [
             'Застарілі зв’язки',
@@ -16559,7 +16822,7 @@ const SmartAoEMod = (() => {
     minGridArea: 0.01, //from 0 to 1, minimum fraction of grid cell to be "counted" as within AoE (ignored for lines)
     minTokArea: 0.01, //from 0 to 1, minimum fraction of token area in order to be "counted" as within AoE
     fxType: '',
-    controlTokName: 'AoEControlToken',
+    controlTokName: defaultControlTokName,
     controlTokSize: 1,
     controlTokSide: -999,
     aoeColor: '#ff000050',
@@ -17530,6 +17793,40 @@ const SmartAoEMod = (() => {
     ['circle', 'PFcircle', 'square'].includes(o.aoeType) && o.aoeFloat === true && isNumber(o.radius);
 
   /**
+   * Whether a character's default token can be used. One made by hand in the journal often has none: Roll20 then gives
+   * '' or 'null'.
+   *
+   * @param {*} defaultToken - The character's default token (JSON text).
+   * @returns {boolean} True when it holds a token's settings.
+   */
+  const isTokenJSON = function (defaultToken) {
+    try {
+      const token = JSON.parse(defaultToken);
+      return token !== null && typeof token === 'object';
+    } catch {
+      return false;
+    }
+  };
+
+  /**
+   * Tells the GM how to give the control token's character a default token. A player who sent the command is told that
+   * the GM knows. SmartAoE makes only its own character again, so only that one can be deleted to fix it.
+   *
+   * @param {string} name - The character's name.
+   * @param {object} origin - The caster: who and controlledby.
+   * @returns {void}
+   */
+  const reportNoDefaultToken = function (name, origin) {
+    const steps = ['errors.noDefaultToken'];
+    if (name.toLowerCase() === defaultControlTokName.toLowerCase()) steps.push('errors.remakeCharacter');
+    steps.push('errors.setDefaultToken');
+    sayError('/w gm', steps.map((key) => tr(key, { name })).join(' '));
+    if (origin.who && !playerIsGM(origin.controlledby)) {
+      sayError(`/w "${origin.who}"`, tr('errors.gmToldNoToken', { name }));
+    }
+  };
+
+  /**
    * Converts the AoE's sizes to pixels for the caster's page, checks where the control token goes, and creates the AoE:
    * around the caster for --controlTokName|self, otherwise with a control token spawned from the named character.
    *
@@ -17584,6 +17881,10 @@ const SmartAoEMod = (() => {
     const defaultToken = await new Promise((resolve) => {
       spawnObj.get('_defaulttoken', resolve);
     });
+    if (!isTokenJSON(defaultToken)) {
+      reportNoDefaultToken(spawnObj.get('name'), origin);
+      return false;
+    }
     return spawnControlAoE(defaultToken, origin, o, ctx);
   };
 
@@ -17909,7 +18210,7 @@ const SmartAoEMod = (() => {
     //  Also creates multiple abilities/token actions, plus a collections macro for calling up an AoE Generator chat menu
     //----------------------------------------------------------------------------------
     //declared outside the try block so the catch handler can name them (it threw a ReferenceError and hid the real error)
-    const charName = 'AoEControlToken';
+    const charName = defaultControlTokName;
     const macroName = 'AoEGenerator';
     try {
       ensureControlTokenCharacter(charName);
