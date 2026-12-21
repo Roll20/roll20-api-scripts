@@ -11,7 +11,7 @@ import { readAoeOptions } from './options.js';
 import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
 import { pt } from './points.js';
-import { isNumber, modifyTurnTracker, playJukeboxTrack } from './utils.js';
+import { gridIncrementOf, isNumber, modifyTurnTracker, playJukeboxTrack } from './utils.js';
 
 /**
  * Converts an `--offset` value from grid squares to pixels. On a token bigger than one square the offset is
@@ -516,7 +516,9 @@ const placeAoE = async function (origin, o, whisperString, spend) {
   const pageID = oTok.get('pageid');
   const thePage = getObj('page', pageID);
   const scale = thePage.get('scale_number');
-  const gridIncrement = thePage.get('snapping_increment');
+  //0 on a gridless map: sizes are then read from the page's scale, and nothing snaps to intersections by default
+  const snapping = Number(thePage.get('snapping_increment'));
+  const gridIncrement = gridIncrementOf(thePage);
 
   //convert user input to pixels using current grid size & origin token size
   const spawnX = oTok.get('left') + offsetToPixels(o.offsetX, oTok.get('width'), gridIncrement);
@@ -526,9 +528,9 @@ const placeAoE = async function (origin, o, whisperString, spend) {
     return false;
   }
 
-  o.radius = toPixels(o.radius, o.convertRadius, gridIncrement, scale, whisperString);
-  o.wallWidth = toPixels(o.wallWidth, o.convertWidth, gridIncrement, scale, whisperString);
-  defaultForceIntersection(o, gridIncrement);
+  o.radius = toPixels(o.radius, o.convertRadius, snapping, scale, whisperString);
+  o.wallWidth = toPixels(o.wallWidth, o.convertWidth, snapping, scale, whisperString);
+  defaultForceIntersection(o, snapping);
 
   const isSelf = o.controlTokName.toLowerCase() === 'self';
   if (isSelf && !selfAllowed(o)) {

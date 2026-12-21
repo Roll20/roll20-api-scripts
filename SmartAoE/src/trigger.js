@@ -11,7 +11,7 @@ import { getCaller } from './help.js';
 import { processTokenRolls, readCharacterValue, sortTokenRollsByLayer } from './parsing.js';
 import { pt } from './points.js';
 import { processMessagesMaster, sendErrorMessage } from './results.js';
-import { playJukeboxTrack } from './utils.js';
+import { gridIncrementOf, playJukeboxTrack } from './utils.js';
 
 /**
  * Whispers a short notice to the caller without archiving it.
@@ -234,7 +234,7 @@ export const handleTriggerCommand = async function (msg) {
 
   resetCardCounters();
   const pageID = tok.get('pageid');
-  const gridIncrement = getObj('page', pageID).get('snapping_increment');
+  const gridIncrement = gridIncrementOf(getObj('page', pageID));
 
   //find links associated with the aoeControlToken
   const aoeLinks = getLiveAoELinks(tok.get('id'));

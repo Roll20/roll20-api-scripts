@@ -3,6 +3,7 @@
 import { schemaVersion, scriptName } from './constants.js';
 import { rememberZeroHPMarkers } from './damage.js';
 import { calcRectangleOverlapArea, getCellCoords } from './geometry.js';
+import { gridIncrementOf } from './utils.js';
 
 /**
  * Expands a hex colour (#rgb, #rgba, #rrggbb or #rrggbbaa) to the full 8-digit #rrggbbaa form.
@@ -183,7 +184,7 @@ export const getAoELinks = function (ID, fromTarget = false) {
     if (!page) {
       return undefined;
     }
-    const pageGridIncrement = page.get('snapping_increment');
+    const pageGridIncrement = gridIncrementOf(page);
 
     state[scriptName].links.forEach((link, index) => {
       if (link.pageID === pageID) {

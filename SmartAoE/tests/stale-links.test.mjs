@@ -1,4 +1,4 @@
-/* AoEs whose tokens went missing while the sandbox was stopped. */
+/* AoEs whose tokens went missing while the sandbox was stopped, and pages with no grid. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSandbox, decode } from './roll20-stub.mjs';
@@ -95,4 +95,27 @@ test('triggering, querying and rotating a stale AoE remove it', async () => {
   await api.command(`!smartquery ${target.id}`);
   assertGone(api, reticles);
   assert.equal(decode(api.chatSince(n)), '');
+});
+
+test('an AoE on a page with no grid is drawn on 70 pixel squares', { timeout: 20000 }, async () => {
+  for (const command of [BALL, CONE, WALL, BALL.replace(' }}', ' --forceIntersection|1 }}')]) {
+    const { api, control } = await gameWith(command, { snapping_increment: 0 });
+    assert.equal(control.attrs.width, 70);
+    const squares = api.ofType('path').filter((p) => p.attrs.width === 70);
+    assert.ok(squares.length > 1, command);
+    assert.ok(squares.every((p) => Number.isFinite(p.attrs.left) && Number.isFinite(p.attrs.top)));
+  }
+});
+
+test('a control token snaps to the nearest intersection, on a small grid and off the page', async () => {
+  const { api, control } = await gameWith(BALL);
+  const at = () => [control.attrs.left, control.attrs.top];
+  assert.deepEqual(at(), [560, 420], 'halfway between two lines goes to the lower one');
+  await api.move(control, 600, 460);
+  assert.deepEqual(at(), [630, 490]);
+  await api.move(control, -400, 9000);
+  assert.deepEqual(at(), [0, 1750]);
+  Object.assign(api.objects.get('page1').attrs, { snapping_increment: 0.5 });
+  await api.move(control, 600, 440);
+  assert.deepEqual(at(), [595, 455]);
 });

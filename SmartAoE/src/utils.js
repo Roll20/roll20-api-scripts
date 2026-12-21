@@ -156,3 +156,15 @@ export const unwrapDoubleBraces = function (text) {
   }
   return out + text.slice(pos);
 };
+
+/**
+ * The size of a page's grid squares, in units of 70 pixels. A page with no grid has a snapping_increment of 0; it is
+ * treated as having 70 pixel squares, because stepping across it 0 pixels at a time would never end.
+ *
+ * @param {object} page - Roll20 page.
+ * @returns {number} The snapping increment, always more than 0.
+ */
+export const gridIncrementOf = function (page) {
+  const increment = Number(page.get('snapping_increment'));
+  return increment > 0 ? increment : 1;
+};

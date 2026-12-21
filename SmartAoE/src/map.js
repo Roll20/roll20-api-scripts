@@ -1,12 +1,6 @@
 // ————— MAP UPDATES —————
 
-import {
-  distBetweenPts,
-  getAngle2ControlToken,
-  getClosestGridPt,
-  getNearestOriginPt,
-  getPossibleOriginPts,
-} from './geometry.js';
+import { distBetweenPts, getAngle2ControlToken, getNearestOriginPt, getPossibleOriginPts } from './geometry.js';
 import { updateAoELink } from './links.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
 import {
@@ -19,6 +13,7 @@ import {
   getWallParams,
 } from './paths.js';
 import { pt } from './points.js';
+import { gridIncrementOf } from './utils.js';
 import { filterLocationsByWalls, getIndexFromPtArray, getPathLocations } from './walls.js';
 
 /** Floating AoEs of these shapes are centred on the control token rather than the caster. */
@@ -47,7 +42,7 @@ const findAoEOrigin = function (link, oTok, controlPtPx, recalcNearest, ctx) {
   if (!page) {
     return originPtPx;
   }
-  ctx.gridIncrement = page.get('snapping_increment');
+  ctx.gridIncrement = gridIncrementOf(page);
   ctx.scale = page.get('scale_number');
   if (!recalcNearest) {
     //use the originPt found in state object link
@@ -268,6 +263,20 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
 }
 
 /**
+ * The grid line nearest a position along one side of the page. Halfway between two lines gives the lower one, and a
+ * position off the page gives the line at that edge.
+ *
+ * @param {number} position - Position in pixels.
+ * @param {number} pageSize - The page's width or height in pixels.
+ * @param {number} square - Size of a grid square in pixels.
+ * @returns {number} The grid line's position in pixels.
+ */
+const nearestGridLine = function (position, pageSize, square) {
+  const line = Math.ceil(position / square - 0.5);
+  return Math.min(Math.max(line, 0), Math.floor(pageSize / square)) * square;
+};
+
+/**
  * Moves a token to the nearest grid intersection on its page, then notifies observers of the change.
  * Used for floating AoEs whose control token must sit on grid lines (forceIntersection).
  *
@@ -276,18 +285,11 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
 export const snapToIntersection = function (tok) {
   const pageID = tok.get('_pageid');
   const page = getObj('page', pageID);
-  const pageGridIncrement = page.get('snapping_increment');
-  const pageWidthPx = page.get('width') * 70;
-  const pageHeightPx = page.get('height') * 70;
-
-  const intersections = [];
-  for (let i = 0; i <= pageWidthPx * (1 / pageGridIncrement); i += 70 * pageGridIncrement) {
-    for (let j = 0; j <= pageHeightPx * (1 / pageGridIncrement); j += 70 * pageGridIncrement) {
-      intersections.push(new pt(i, j));
-    }
-  }
-  const tokPt = new pt(tok.get('left'), tok.get('top'));
-  const newPt = getClosestGridPt(tokPt, intersections, pageGridIncrement);
+  const square = 70 * gridIncrementOf(page);
+  const newPt = new pt(
+    nearestGridLine(tok.get('left'), page.get('width') * 70, square),
+    nearestGridLine(tok.get('top'), page.get('height') * 70, square),
+  );
 
   //grab the previous token settings before setting new ones
   const prevTok = tokenSnapshot(tok);
