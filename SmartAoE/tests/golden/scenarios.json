@@ -9,15 +9,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -26,21 +22,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -142,7 +153,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0186 path 35,175 70x70 #0e04dd007075",
    "-id0187 path 35,245 70x70 #0e04dd007075",
@@ -233,15 +244,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -250,21 +257,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -366,7 +388,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0394 path -175,105 70x70 #0e04dd007075",
    "-id0395 path -175,175 70x70 #0e04dd007075",
@@ -561,15 +583,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -578,21 +596,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -694,7 +727,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0186 path 35,175 70x70 #0e04dd007075",
    "-id0187 path 35,245 70x70 #0e04dd007075",
@@ -785,15 +818,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -802,21 +831,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -918,7 +962,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -993,15 +1037,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -1010,21 +1050,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -1126,7 +1181,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0360 path 105,175 70x70 #0e04dd007075",
    "-id0361 path 105,245 70x70 #0e04dd007075",
@@ -1297,15 +1352,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -1314,21 +1365,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -1430,7 +1496,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -1505,15 +1571,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -1522,21 +1584,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -1638,7 +1715,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0170 path 35,245 70x70 #0e04dd007075",
    "-id0171 path 35,315 70x70 #0e04dd007075",
@@ -1721,15 +1798,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -1738,21 +1811,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -1854,7 +1942,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0338 path -175,245 70x70 #0e04dd007075",
    "-id0339 path -175,315 70x70 #0e04dd007075",
@@ -2025,15 +2113,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -2042,21 +2126,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -2158,7 +2257,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0170 path 35,245 70x70 #0e04dd007075",
    "-id0171 path 35,315 70x70 #0e04dd007075",
@@ -2241,15 +2340,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -2258,21 +2353,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -2374,7 +2484,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0144 path 315,385 70x70 #0e04dd007075",
    "-id0145 path 315,455 70x70 #0e04dd007075",
@@ -2437,15 +2547,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -2454,21 +2560,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -2570,7 +2691,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0288 path 105,385 70x70 #0e04dd007075",
    "-id0289 path 105,455 70x70 #0e04dd007075",
@@ -2705,15 +2826,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -2722,21 +2839,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -2838,7 +2970,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0144 path 315,385 70x70 #0e04dd007075",
    "-id0145 path 315,455 70x70 #0e04dd007075",
@@ -2901,15 +3033,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -2918,21 +3046,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -3034,7 +3177,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0194 path 35,35 70x70 #0e04dd007075",
    "-id0195 path 35,105 70x70 #0e04dd007075",
@@ -3137,15 +3280,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -3154,21 +3293,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -3270,7 +3424,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0434 path -175,-175 70x70 #0e04dd007075",
    "-id0435 path -175,-105 70x70 #0e04dd007075",
@@ -3505,15 +3659,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -3522,21 +3672,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -3638,7 +3803,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0194 path 35,35 70x70 #0e04dd007075",
    "-id0195 path 35,105 70x70 #0e04dd007075",
@@ -3741,15 +3906,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -3758,21 +3919,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -3874,7 +4050,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -3949,15 +4125,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -3966,21 +4138,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -4082,7 +4269,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0384 path 105,35 70x70 #0e04dd007075",
    "-id0385 path 105,105 70x70 #0e04dd007075",
@@ -4265,15 +4452,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -4282,21 +4465,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -4398,7 +4596,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -4473,15 +4671,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -4490,21 +4684,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -4604,7 +4813,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0122 path 315,315 70x70 #0e04dd007075",
    "-id0123 path 315,385 70x70 #0e04dd007075",
@@ -4652,15 +4861,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -4669,21 +4874,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -4785,7 +5005,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0179 path 315,315 70x70 #0e04dd007075",
    "-id0180 path 315,385 70x70 #0e04dd007075",
@@ -4858,15 +5078,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -4875,21 +5091,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -4989,7 +5220,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0122 path 315,315 70x70 #0e04dd007075",
    "-id0123 path 315,385 70x70 #0e04dd007075",
@@ -5037,15 +5268,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -5054,21 +5281,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -5168,7 +5410,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0117 path 315,315 70x70 #0e04dd007075",
    "-id0118 path 315,385 70x70 #0e04dd007075",
@@ -5215,15 +5457,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -5232,21 +5470,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -5348,7 +5601,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0157 path 315,315 70x70 #0e04dd007075",
    "-id0158 path 315,385 70x70 #0e04dd007075",
@@ -5418,15 +5671,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -5435,21 +5684,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -5549,7 +5813,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0117 path 315,315 70x70 #0e04dd007075",
    "-id0118 path 315,385 70x70 #0e04dd007075",
@@ -5596,15 +5860,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -5613,21 +5873,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -5727,7 +6002,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0110 path 315,315 70x70 #0e04dd007075",
    "-id0111 path 385,315 70x70 #0e04dd007075",
@@ -5772,15 +6047,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -5789,21 +6060,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -5905,7 +6191,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0134 path 315,315 70x70 #0e04dd007075",
    "-id0135 path 385,315 70x70 #0e04dd007075",
@@ -5961,15 +6247,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -5978,21 +6260,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -6092,7 +6389,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0110 path 315,315 70x70 #0e04dd007075",
    "-id0111 path 385,315 70x70 #0e04dd007075",
@@ -6137,15 +6434,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -6154,21 +6447,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -6268,7 +6576,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0116 path 315,315 70x70 #0e04dd007075",
    "-id0117 path 315,385 70x70 #0e04dd007075",
@@ -6313,15 +6621,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -6330,21 +6634,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -6446,7 +6765,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0161 path 315,315 70x70 #0e04dd007075",
    "-id0162 path 315,385 70x70 #0e04dd007075",
@@ -6510,15 +6829,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -6527,21 +6842,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -6641,7 +6971,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0116 path 315,315 70x70 #0e04dd007075",
    "-id0117 path 315,385 70x70 #0e04dd007075",
@@ -6686,15 +7016,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -6703,21 +7029,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -6819,7 +7160,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0118 path 315,315 70x70 #0e04dd007075",
    "-id0119 path 315,385 70x70 #0e04dd007075",
@@ -6867,15 +7208,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -6884,21 +7221,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -7000,7 +7352,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0154 path 315,315 70x70 #0e04dd007075",
    "-id0155 path 315,385 70x70 #0e04dd007075",
@@ -7066,15 +7418,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -7083,21 +7431,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -7199,7 +7562,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0118 path 315,315 70x70 #0e04dd007075",
    "-id0119 path 315,385 70x70 #0e04dd007075",
@@ -7247,15 +7610,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -7264,21 +7623,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -7378,7 +7752,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0102 path 245,245 70x70 #0e04dd007075",
    "-id0103 path 315,315 70x70 #0e04dd007075",
@@ -7421,15 +7795,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -7438,21 +7808,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -7554,7 +7939,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0107 path 245,245 70x70 #0e04dd007075",
    "-id0108 path 315,315 70x70 #0e04dd007075",
@@ -7599,15 +7984,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -7616,21 +7997,36 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -7730,7 +8126,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0102 path 245,245 70x70 #0e04dd007075",
    "-id0103 path 315,315 70x70 #0e04dd007075",
@@ -7773,19 +8169,15 @@
     "order": [
      [
       "back",
+      "-id0094"
+     ],
+     [
+      "front",
       "-id0092"
      ],
      [
-      "back",
+      "front",
       "-id0093"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
-      "-id0094"
      ]
     ]
    },
@@ -7794,14 +8186,32 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
@@ -7910,7 +8320,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0104 path 245,315 70x70 #0e04dd007075",
@@ -7959,19 +8369,15 @@
     "order": [
      [
       "back",
+      "-id0094"
+     ],
+     [
+      "front",
       "-id0092"
      ],
      [
-      "back",
+      "front",
       "-id0093"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
-      "-id0094"
      ]
     ]
    },
@@ -7980,14 +8386,32 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
@@ -8096,7 +8520,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0112 path 105,175 70x70 #0e04dd007075",
@@ -8151,19 +8575,15 @@
     "order": [
      [
       "back",
+      "-id0094"
+     ],
+     [
+      "front",
       "-id0092"
      ],
      [
-      "back",
+      "front",
       "-id0093"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
-      "-id0094"
      ]
     ]
    },
@@ -8172,14 +8592,32 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move control 498,401",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "move caster 280,280",
@@ -8288,7 +8726,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0104 path 245,315 70x70 #0e04dd007075",
@@ -8337,15 +8775,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -8354,7 +8788,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -8457,7 +8896,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0094 path 315,175 70x70 #0e04dd007075",
    "-id0095 path 315,245 70x70 #0e04dd007075",
@@ -8556,15 +8995,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -8573,7 +9008,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -8692,7 +9132,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0094 path 315,175 70x70 #0e04dd007075",
    "-id0095 path 315,245 70x70 #0e04dd007075",
@@ -8791,15 +9231,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -8808,7 +9244,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -8908,7 +9349,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0094 path 175,105 70x70 #0e04dd007075",
    "-id0095 path 175,175 70x70 #0e04dd007075",
@@ -9079,15 +9520,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -9096,7 +9533,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartaoe {{ --aoeType|cone, 60 --radius|20ft --title|Second --minTokArea|0.6 --noSave|1 --damageFormula1|[[1d4]] }}",
@@ -9106,15 +9548,11 @@
     "order": [
      [
       "back",
-      "-id0112"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0113"
+     ],
+     [
+      "front",
+      "-id0112"
      ]
     ]
    },
@@ -9123,7 +9561,16 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ],
+     [
+      "front",
+      "-id0112"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger",
@@ -9226,7 +9673,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 525,455 70x70 #93dc9973c634",
    "-id0094 path 315,315 70x70 #0e04dd007075",
    "-id0095 path 315,385 70x70 #0e04dd007075",
@@ -9302,15 +9749,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -9319,7 +9762,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -9422,7 +9870,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 420,280 70x70 #6ea1711b2eee",
    "-id0094 path 175,105 70x70 #0e04dd007075",
    "-id0095 path 175,175 70x70 #0e04dd007075",
@@ -9521,15 +9969,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -9538,7 +9982,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -9557,15 +10006,11 @@
     "order": [
      [
       "back",
-      "-id0134"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0135"
+     ],
+     [
+      "front",
+      "-id0134"
      ]
     ]
    },
@@ -9574,7 +10019,16 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ],
+     [
+      "front",
+      "-id0134"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0134",
@@ -9677,7 +10131,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 595,315 70x70 #93dc9973c634",
    "-id0094 path 315,315 70x70 #0e04dd007075",
    "-id0095 path 385,245 70x70 #0e04dd007075",
@@ -9755,15 +10209,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -9772,7 +10222,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0092",
@@ -9874,7 +10329,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 525,315 70x70 #93dc9973c634",
    "-id0094 path 175,175 70x70 #0e04dd007075",
    "-id0095 path 175,245 70x70 #0e04dd007075",
@@ -9938,15 +10393,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -9955,7 +10406,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartquery",
@@ -9974,15 +10430,11 @@
     "order": [
      [
       "back",
-      "-id0132"
-     ],
-     [
-      "back",
-      "-id0031"
-     ],
-     [
-      "back",
       "-id0133"
+     ],
+     [
+      "front",
+      "-id0132"
      ]
     ]
    },
@@ -9991,7 +10443,16 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ],
+     [
+      "front",
+      "-id0132"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0132",
@@ -10093,7 +10554,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 560,420 70x70 #6ea1711b2eee",
    "-id0094 path 105,245 70x70 #0e04dd007075",
    "-id0095 path 105,315 70x70 #0e04dd007075",
@@ -10194,15 +10655,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0031"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -10211,7 +10668,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartaoe {{ --aoeType|circle --radius|15ft --offset|-2,0 }}",
@@ -10221,15 +10683,11 @@
     "order": [
      [
       "back",
-      "-id0164"
-     ],
-     [
-      "back",
-      "-id0031"
-     ],
-     [
-      "back",
       "-id0165"
+     ],
+     [
+      "front",
+      "-id0164"
      ]
     ]
    },
@@ -10238,7 +10696,16 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ],
+     [
+      "front",
+      "-id0164"
+     ]
+    ]
    },
    {
     "step": "!smartaoe {{ --aoeType|circle --radius|15ft --offset|2,2 }}",
@@ -10248,15 +10715,11 @@
     "order": [
      [
       "back",
-      "-id0236"
-     ],
-     [
-      "back",
-      "-id0031"
-     ],
-     [
-      "back",
       "-id0237"
+     ],
+     [
+      "front",
+      "-id0236"
      ]
     ]
    },
@@ -10265,7 +10728,20 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ],
+     [
+      "front",
+      "-id0164"
+     ],
+     [
+      "front",
+      "-id0236"
+     ]
+    ]
    }
   ],
   "objects": [
@@ -10358,7 +10834,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 735,245 70x70 #93dc9973c634",
    "-id0094 path 455,385 70x70 #0e04dd007075",
    "-id0095 path 455,455 70x70 #0e04dd007075",
@@ -10617,11 +11093,11 @@
     "order": [
      [
       "back",
-      "-id0094"
+      "-id0095"
      ],
      [
-      "back",
-      "-id0095"
+      "front",
+      "-id0094"
      ]
     ]
    },
@@ -10630,7 +11106,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0094"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0094",
@@ -10649,15 +11130,11 @@
     "order": [
      [
       "back",
-      "-id0097"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0098"
+     ],
+     [
+      "front",
+      "-id0097"
      ]
     ]
    },
@@ -10666,7 +11143,16 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0094"
+     ],
+     [
+      "front",
+      "-id0097"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0097",
@@ -10831,7 +11317,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 jukeboxtrack #aa47d53e11d0",
    "-id0093 jukeboxtrack #f2a358c7b48e",
    "-id0094 graphic \"AoEControlToken\" 490,350 140x140 #06c6dcc992f2",
@@ -10880,11 +11366,15 @@
     "order": [
      [
       "back",
+      "-id0092"
+     ],
+     [
+      "front",
       "-id0025"
      ],
      [
-      "back",
-      "-id0092"
+      "front",
+      "-id0025"
      ]
     ]
    },
@@ -10914,15 +11404,11 @@
     "order": [
      [
       "back",
-      "-id0126"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0127"
+     ],
+     [
+      "front",
+      "-id0126"
      ]
     ]
    }
@@ -11017,7 +11503,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0093 path 245,35 70x70 #0e04dd007075",
    "-id0094 path 245,105 70x70 #0e04dd007075",
    "-id0095 path 245,175 70x70 #0e04dd007075",
@@ -11109,11 +11595,15 @@
     "order": [
      [
       "back",
+      "-id0092"
+     ],
+     [
+      "front",
       "-id0025"
      ],
      [
-      "back",
-      "-id0092"
+      "front",
+      "-id0025"
      ]
     ]
    }
@@ -11208,7 +11698,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0093 path 245,-35 70x70 #0e04dd007075",
    "-id0094 path 245,35 70x70 #0e04dd007075",
    "-id0095 path 245,105 70x70 #0e04dd007075",
@@ -11289,15 +11779,11 @@
     "order": [
      [
       "back",
-      "-id0093"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0094"
+     ],
+     [
+      "front",
+      "-id0093"
      ]
     ]
    },
@@ -11306,7 +11792,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ]
+    ]
    },
    {
     "step": "!smartaoe {{ --aoeType|circle, float --radius|25ft --blockedBy|walls, spread }}",
@@ -11316,15 +11807,11 @@
     "order": [
      [
       "back",
-      "-id0163"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0164"
+     ],
+     [
+      "front",
+      "-id0163"
      ]
     ]
    },
@@ -11333,7 +11820,16 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0163"
+     ]
+    ]
    },
    {
     "step": "!smartaoe {{ --aoeType|cone --radius|30ft --blockedBy|walls }}",
@@ -11343,15 +11839,11 @@
     "order": [
      [
       "back",
-      "-id0233"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0234"
+     ],
+     [
+      "front",
+      "-id0233"
      ]
     ]
    },
@@ -11360,7 +11852,20 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0163"
+     ],
+     [
+      "front",
+      "-id0233"
+     ]
+    ]
    }
   ],
   "objects": [
@@ -11453,7 +11958,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 pathv2 #de049a8d5748",
    "-id0093 graphic \"AoEControlToken\" 350,280 70x70 #6ea1711b2eee",
    "-id0095 path 35,105 70x70 #0e04dd007075",
@@ -11651,15 +12156,11 @@
     "order": [
      [
       "back",
-      "-id0093"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0094"
+     ],
+     [
+      "front",
+      "-id0093"
      ]
     ]
    },
@@ -11668,7 +12169,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0093",
@@ -11689,15 +12195,11 @@
     "order": [
      [
       "back",
-      "-id0112"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0113"
+     ],
+     [
+      "front",
+      "-id0112"
      ]
     ]
    },
@@ -11706,7 +12208,16 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ],
+     [
+      "front",
+      "-id0112"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0112",
@@ -11817,7 +12328,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 attribute \"ki\" #dd84b5213cb9",
    "-id0093 graphic \"AoEControlToken\" 490,280 70x70 #6ea1711b2eee",
    "-id0095 path 385,175 70x70 #0e04dd007075",
@@ -11902,15 +12413,11 @@
     "order": [
      [
       "back",
-      "-id0093"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0094"
+     ],
+     [
+      "front",
+      "-id0093"
      ]
     ]
    },
@@ -11919,7 +12426,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0093"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0093",
@@ -12031,7 +12543,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 attribute \"type\" #14dd1207a91e",
    "-id0093 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0095 path 175,105 70x70 #0e04dd007075",
@@ -12203,15 +12715,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -12220,42 +12728,72 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartrotateorigin cw",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartrotateorigin cw",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartrotateorigin ccw",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartrotateorigin ccw",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartrotateorigin ccw",
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    }
   ],
   "objects": [
@@ -12348,7 +12886,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 525,455 70x70 #93dc9973c634",
    "-id0170 path 455,385 70x70 #0e04dd007075",
    "-id0171 path 455,455 70x70 #0e04dd007075",
@@ -12395,15 +12933,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -12412,7 +12946,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "!smartquery",
@@ -12625,7 +13164,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "gm1 player #b8fe657a045f",
    "p1 player #d4eb21b6f603",
@@ -12661,15 +13200,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -12678,7 +13213,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ]
+    ]
    },
    {
     "step": "custom",
@@ -12695,15 +13235,11 @@
     "order": [
      [
       "back",
-      "-id0155"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0156"
+     ],
+     [
+      "front",
+      "-id0155"
      ]
     ]
    },
@@ -12712,7 +13248,12 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0155"
+     ]
+    ]
    },
    {
     "step": "custom",
@@ -12811,7 +13352,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "gm1 player #b8fe657a045f",
    "p1 player #d4eb21b6f603",
    "page1 page \"Battle\" #1ba72136eb73"
@@ -12846,15 +13387,11 @@
     "order": [
      [
       "back",
-      "-id0092"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0093"
+     ],
+     [
+      "front",
+      "-id0092"
      ]
     ]
    },
@@ -12895,15 +13432,11 @@
     "order": [
      [
       "back",
-      "-id0094"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0095"
+     ],
+     [
+      "front",
+      "-id0094"
      ]
     ]
    },
@@ -12915,19 +13448,15 @@
     "order": [
      [
       "back",
+      "-id0098"
+     ],
+     [
+      "front",
       "-id0096"
      ],
      [
-      "back",
+      "front",
       "-id0097"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
-      "-id0098"
      ]
     ]
    },
@@ -12936,7 +13465,24 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ],
+     [
+      "front",
+      "-id0094"
+     ],
+     [
+      "front",
+      "-id0097"
+     ],
+     [
+      "front",
+      "-id0096"
+     ]
+    ]
    },
    {
     "step": "!smarttrigger -id0097",
@@ -12955,15 +13501,11 @@
     "order": [
      [
       "back",
-      "-id0114"
-     ],
-     [
-      "back",
-      "-id0004"
-     ],
-     [
-      "back",
       "-id0115"
+     ],
+     [
+      "front",
+      "-id0114"
      ]
     ]
    },
@@ -12972,7 +13514,28 @@
     "chat": [],
     "logs": [],
     "fx": [],
-    "order": []
+    "order": [
+     [
+      "front",
+      "-id0092"
+     ],
+     [
+      "front",
+      "-id0094"
+     ],
+     [
+      "front",
+      "-id0097"
+     ],
+     [
+      "front",
+      "-id0096"
+     ],
+     [
+      "front",
+      "-id0114"
+     ]
+    ]
    }
   ],
   "objects": [
@@ -13065,7 +13628,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #dfad0dd4690a",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #bfdbcf8723fc",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 path 315,315 70x70 #0e04dd007075",
    "-id0094 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",

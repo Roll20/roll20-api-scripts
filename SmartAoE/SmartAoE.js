@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.2
- * Built: 2026-12-21T14:40:33.074Z
+ * Built: 2026-12-21T16:04:16.844Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -531,7 +531,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Lae in Jumpgate',
-            "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. As jy op die beheertoken klik, kan dit eerder 'n blokkie kies; aktivering werk steeds.",
+            "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif.",
           ],
           [
             'Vasgehegte vierkante en sirkels',
@@ -980,7 +980,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Capes a Jumpgate',
-            'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. En fer clic a la fitxa de control pot ser que se seleccioni una casella; l’activació continua funcionant.',
+            'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. La fitxa de control es queda sempre a sobre, de manera que sempre la pots moure.',
           ],
           [
             'Quadrats i cercles units',
@@ -1380,7 +1380,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Jumpgate 圖層',
-            '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。點擊控制指示物時可能會改選到格子；Trigger 仍然有效。',
+            '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。控制指示物會保持在最上層，因此隨時都能移動它。',
           ],
           ['固定在施法者身上的正方形與圓形', '沒有 `float` 的固定半徑正方形與圓形只適用於佔一格的施法者。'],
           [
@@ -1802,7 +1802,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Vrstvy v Jumpgate',
-            'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Kliknutí na ovládací žeton může místo něj vybrat pole; spuštění přesto funguje.',
+            'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout.',
           ],
           [
             'Připojené čtverce a kruhy',
@@ -2234,7 +2234,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Lag i Jumpgate',
-            'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Et klik på kontroltokenen kan markere et felt i stedet; Trigger virker stadig.',
+            'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Kontroltokenen bliver øverst, så du altid kan flytte den.',
           ],
           [
             'Fastgjorte firkanter og cirkler',
@@ -2684,7 +2684,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Lagen in Jumpgate',
-            'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Klikken op het besturingstoken kan in plaats daarvan een vak selecteren; Trigger werkt nog steeds.',
+            'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen.',
           ],
           [
             'Vastgemaakte vierkanten en cirkels',
@@ -3104,7 +3104,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Jumpgate layering',
-            'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. Clicking the control token may select a square instead; Trigger still works.',
+            'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. The control token stays on top, so you can always move it.',
           ],
           [
             'Attached squares and circles',
@@ -3543,7 +3543,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Tasojärjestys Jumpgatessa',
-            'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustokenin napsauttaminen voi valita ruudun sen sijaan; laukaisu toimii silti.',
+            'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä.',
           ],
           [
             'Kiinnitetyt neliöt ja ympyrät',
@@ -3987,7 +3987,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Calques dans Jumpgate',
-            'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Cliquer sur le jeton de contrôle peut sélectionner une case à la place ; le déclenchement fonctionne quand même.',
+            'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer.',
           ],
           [
             'Carrés et cercles attachés',
@@ -4433,7 +4433,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Ebenen in Jumpgate',
-            'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Ein Klick auf das Steuer-Token wählt eventuell stattdessen ein Feld aus; Trigger funktioniert trotzdem.',
+            'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst.',
           ],
           [
             'Mitgeführte Quadrate und Kreise',
@@ -4884,7 +4884,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Στρώσεις στο Jumpgate',
-            'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Προσθέστε `--aoeLayer|map` ή ανανεώστε τον browser. Το κλικ στο πιόνι ελέγχου μπορεί να επιλέξει ένα τετράγωνο αντί γι’ αυτό· το Trigger εξακολουθεί να λειτουργεί.',
+            'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Προσθέστε `--aoeLayer|map` ή ανανεώστε τον browser. Το πιόνι ελέγχου μένει πάντα από πάνω, ώστε να μπορείτε πάντα να το μετακινήσετε.',
           ],
           [
             'Προσαρτημένα τετράγωνα και κύκλοι',
@@ -5292,7 +5292,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'שכבות ב-Jumpgate',
-            'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הוסיפו `--aoeLayer|map`, או רעננו את הדפדפן. לחיצה על אסימון השליטה עלולה לבחור משבצת במקומו; Trigger עדיין עובד.',
+            'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הוסיפו `--aoeLayer|map`, או רעננו את הדפדפן. אסימון השליטה נשאר תמיד למעלה, כך שתמיד אפשר להזיז אותו.',
           ],
           [
             'ריבועים ועיגולים צמודים למטיל הלחש',
@@ -5728,7 +5728,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Jumpgate rétegezés',
-            'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtokenre kattintva helyette egy mező jelölődhet ki; a Trigger ettől még működik.',
+            'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtoken mindig felül marad, így bármikor mozgathatod.',
           ],
           [
             'Csatolt négyzetek és körök',
@@ -6181,7 +6181,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Livelli in Jumpgate',
-            'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Facendo clic sul token di controllo può venire selezionato un quadretto; l’attivazione funziona lo stesso.',
+            'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo.',
           ],
           [
             'Quadrati e cerchi agganciati',
@@ -6607,7 +6607,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Jumpgate の重なり順',
-            'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンをクリックすると代わりにマスが選択されることがありますが、Trigger は動作します。',
+            'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。',
           ],
           ['術者に固定された正方形と円', '`float` なしの半径固定の正方形と円は、1 マスの術者にしか合いません。'],
           [
@@ -7015,7 +7015,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Jumpgate 레이어',
-            'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰을 클릭하면 대신 칸이 선택될 수 있지만 Trigger는 그대로 작동합니다.',
+            'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다.',
           ],
           ['시전자에게 고정된 정사각형과 원', '`float` 없는 고정 반경 정사각형과 원은 1칸짜리 시전자에게만 맞습니다.'],
           [
@@ -7438,7 +7438,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Warstwy w Jumpgate',
-            'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Kliknięcie żetonu sterującego może zaznaczyć pole zamiast niego; wyzwalanie i tak działa.',
+            'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć.',
           ],
           [
             'Przyczepione kwadraty i koła',
@@ -7882,7 +7882,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Camadas no Jumpgate',
-            'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. Clicar no token de controlo pode selecionar antes um quadrado; a ativação continua a funcionar.',
+            'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. O token de controlo fica sempre por cima, por isso pode sempre movê-lo.',
           ],
           [
             'Quadrados e círculos presos',
@@ -8322,7 +8322,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Camadas no Jumpgate',
-            'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. Clicar no token de controle pode selecionar um quadrado em vez dele; a ativação continua funcionando.',
+            'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. O token de controle fica sempre por cima, então você sempre pode movê-lo.',
           ],
           [
             'Quadrados e círculos presos',
@@ -8752,7 +8752,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Слои в Jumpgate',
-            'В Jumpgate клетки AoE могут перекрывать токены (проблема Roll20). Добавьте `--aoeLayer|map` или обновите страницу браузера. Щелчок по управляющему токену может выбрать вместо него клетку; активация всё равно работает.',
+            'В Jumpgate клетки AoE могут перекрывать токены (проблема Roll20). Добавьте `--aoeLayer|map` или обновите страницу браузера. Управляющий токен всегда остаётся сверху, поэтому его всегда можно передвинуть.',
           ],
           [
             'Прикреплённые квадраты и круги',
@@ -9203,7 +9203,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Capas en Jumpgate',
-            'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. Al hacer clic en la ficha de control puede que se seleccione una casilla; la activación sigue funcionando.',
+            'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. La ficha de control se queda siempre encima, así que siempre puedes moverla.',
           ],
           [
             'Cuadrados y círculos unidos',
@@ -9635,7 +9635,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Lager i Jumpgate',
-            'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Ett klick på kontrolltoken kan markera en ruta i stället; Trigger fungerar ändå.',
+            'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Kontrolltoken ligger alltid överst, så du kan alltid flytta den.',
           ],
           [
             'Fästa kvadrater och cirklar',
@@ -10064,7 +10064,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Jumpgate katmanları',
-            'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ına tıklamak onun yerine bir kare seçebilir; tetikleme yine çalışır.',
+            'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz.',
           ],
           [
             'Bağlı kareler ve daireler',
@@ -10503,7 +10503,7 @@ const SmartAoEMod = (() => {
         rows: [
           [
             'Шари в Jumpgate',
-            'У Jumpgate клітинки AoE можуть перекривати токени (проблема Roll20). Додайте `--aoeLayer|map` або оновіть сторінку браузера. Клацання по керувальному токену може вибрати замість нього клітинку; активація однаково працює.',
+            'У Jumpgate клітинки AoE можуть перекривати токени (проблема Roll20). Додайте `--aoeLayer|map` або оновіть сторінку браузера. Керувальний токен завжди залишається зверху, тож його завжди можна пересунути.',
           ],
           [
             'Прикріплені квадрати й кола',
@@ -12610,12 +12610,13 @@ const SmartAoEMod = (() => {
    *   row, counted in cells from the page's left and top edges.
    */
   const getPageGrid = function (page, pageGridIncrement) {
+    //whole numbers, even when the page's size is not: the grid starts at the page's left and top edges
     const cells = (pageSize) => {
-      const first = 0 - pageSize;
-      const count = Math.ceil(2 * pageSize * (1 / pageGridIncrement) - first);
-      return { first, last: first + Math.max(count - 1, 0) };
+      const first = 0 - Math.ceil(pageSize);
+      const last = Math.ceil(2 * pageSize * (1 / pageGridIncrement)) - 1;
+      return { first, last: Math.max(first, last) };
     };
-    return { columns: cells(page.get('width')), rows: cells(page.get('height')) };
+    return { columns: cells(Number(page.get('width'))), rows: cells(Number(page.get('height'))) };
   };
 
   /**
@@ -14701,9 +14702,37 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * The tokens that move an AoE: its control token and, for a wall, the one at its other end.
+   *
+   * @param {object} link - The AoE link.
+   * @returns {string[]} The tokens' ids.
+   */
+  const controlTokensOf = (link) =>
+    link.aoeType === 'wall' ? [link.originTokID, link.controlTokID] : [link.controlTokID];
+
+  /**
+   * Brings the control tokens of the AoEs on the redrawn AoEs' pages to the front. Roll20 puts new drawings on top, so
+   * the squares would otherwise cover the control tokens (another AoE's too) and be picked up instead of them.
+   *
+   * @param {object[]} redrawn - The links that were just redrawn; their tokens end up highest.
+   * @returns {void}
+   */
+  const raiseControlTokens = function (redrawn) {
+    const pages = new Set(redrawn.map((link) => link.pageID));
+    const others = state[scriptName].links.filter((link) => pages.has(link.pageID) && !redrawn.includes(link));
+    const last = new Set(redrawn.flatMap(controlTokensOf));
+    const first = new Set(others.flatMap(controlTokensOf).filter((id) => !last.has(id)));
+    [...first, ...last].forEach((id) => {
+      const tok = getObj('graphic', id);
+      if (tok) toFront(tok);
+    });
+  };
+
+  /**
    * Redraws every AoE in the given link set: deletes the old grid-square and outline paths, recalculates the origin
    * point (optionally re-picking the nearest corner/face), creates new Roll20 paths for the affected cells and the true
-   * outline, then saves the new path IDs, origin index and bounding box to state via updateAoELink.
+   * outline, then saves the new path IDs, origin index and bounding box to state via updateAoELink, and brings the
+   * control tokens back to the front.
    *
    * @param {{links: object[], indices: number[]}} aoeLinks - Links (and their state indices) returned by getAoELinks.
    * @param {boolean} [recalcNearest=true] - Re-compute candidate origin points and pick the nearest; false reuses the
@@ -14750,6 +14779,7 @@ const SmartAoEMod = (() => {
       //Update the State object with new paths, originIndex, and bounding box array
       updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox);
     });
+    raiseControlTokens(aoeLinks.links);
   }
 
   /**
@@ -17538,17 +17568,16 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Draws the first square of the AoE under the control token and sends the tokens to the back, so the AoE squares
-   * drawn later sit under them.
+   * Draws the first square of the AoE under the tokens, and brings the control token(s) to the front so that they can
+   * be picked up.
    *
    * @param {object[]} controlToks - Control token(s); a wall has two.
-   * @param {object} oTok - Caster token.
    * @param {object} o - AoE options.
    * @param {string} pageID - Page id.
    * @param {number} gridIncrement - Page snapping increment.
    * @returns {object|undefined} The path, or undefined when Roll20 did not make it.
    */
-  const drawFirstSquare = function (controlToks, oTok, o, pageID, gridIncrement) {
+  const drawFirstSquare = function (controlToks, o, pageID, gridIncrement) {
     const square = 70 * gridIncrement;
     const path = createPath({
       pathstring: buildSquarePath(35 * gridIncrement),
@@ -17565,12 +17594,8 @@ const SmartAoEMod = (() => {
     if (!path) {
       return undefined;
     }
-    controlToks.forEach((tok) => toBack(tok));
-    //a control token bigger than a square (the caster itself, or a large one) covers the caster already
-    if (controlToks[0].get('width') <= square && oTok.get('_id') !== controlToks[0].get('_id')) {
-      toBack(oTok);
-    }
     toBack(path);
+    controlToks.forEach((tok) => toFront(tok));
     return path;
   };
 
@@ -17584,7 +17609,7 @@ const SmartAoEMod = (() => {
    */
   const createSelfAoE = async function (oTok, o, ctx) {
     const controlTok = getObj('graphic', oTok.get('_id'));
-    const path = drawFirstSquare([controlTok], oTok, o, ctx.pageID, ctx.gridIncrement);
+    const path = drawFirstSquare([controlTok], o, ctx.pageID, ctx.gridIncrement);
     if (!path) {
       sayError(ctx.whisperString, tr('errors.createFailed'));
       return false;
@@ -17652,7 +17677,7 @@ const SmartAoEMod = (() => {
     }
 
     const removeControlToks = () => controlToks.forEach((tok) => removeToken(tok.get('_id')));
-    const path = drawFirstSquare(controlToks, origin.oTok, o, ctx.pageID, ctx.gridIncrement);
+    const path = drawFirstSquare(controlToks, o, ctx.pageID, ctx.gridIncrement);
     if (!path) {
       removeControlToks();
       sayError(ctx.whisperString, tr('errors.createFailed'));
