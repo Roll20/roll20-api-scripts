@@ -2,7 +2,7 @@
 
 import { sayError, sayLine } from './chat.js';
 import { tr } from './text.js';
-import { scriptName } from './constants.js';
+import { defaultControlTokName, scriptName } from './constants.js';
 import { addStatusMarkers, removeToken } from './damage.js';
 import { smartAoE_handleTokenChange } from './events.js';
 import { getCaller } from './help.js';
@@ -502,6 +502,40 @@ const selfAllowed = (o) =>
   ['circle', 'PFcircle', 'square'].includes(o.aoeType) && o.aoeFloat === true && isNumber(o.radius);
 
 /**
+ * Whether a character's default token can be used. One made by hand in the journal often has none: Roll20 then gives
+ * '' or 'null'.
+ *
+ * @param {*} defaultToken - The character's default token (JSON text).
+ * @returns {boolean} True when it holds a token's settings.
+ */
+const isTokenJSON = function (defaultToken) {
+  try {
+    const token = JSON.parse(defaultToken);
+    return token !== null && typeof token === 'object';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Tells the GM how to give the control token's character a default token. A player who sent the command is told that
+ * the GM knows. SmartAoE makes only its own character again, so only that one can be deleted to fix it.
+ *
+ * @param {string} name - The character's name.
+ * @param {object} origin - The caster: who and controlledby.
+ * @returns {void}
+ */
+const reportNoDefaultToken = function (name, origin) {
+  const steps = ['errors.noDefaultToken'];
+  if (name.toLowerCase() === defaultControlTokName.toLowerCase()) steps.push('errors.remakeCharacter');
+  steps.push('errors.setDefaultToken');
+  sayError('/w gm', steps.map((key) => tr(key, { name })).join(' '));
+  if (origin.who && !playerIsGM(origin.controlledby)) {
+    sayError(`/w "${origin.who}"`, tr('errors.gmToldNoToken', { name }));
+  }
+};
+
+/**
  * Converts the AoE's sizes to pixels for the caster's page, checks where the control token goes, and creates the AoE:
  * around the caster for --controlTokName|self, otherwise with a control token spawned from the named character.
  *
@@ -556,6 +590,10 @@ const placeAoE = async function (origin, o, whisperString, spend) {
   const defaultToken = await new Promise((resolve) => {
     spawnObj.get('_defaulttoken', resolve);
   });
+  if (!isTokenJSON(defaultToken)) {
+    reportNoDefaultToken(spawnObj.get('name'), origin);
+    return false;
+  }
   return spawnControlAoE(defaultToken, origin, o, ctx);
 };
 

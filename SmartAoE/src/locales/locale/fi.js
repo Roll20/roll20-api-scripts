@@ -141,6 +141,13 @@ const TRANSLATION = {
     selfShape:
       'Vain kelluva ympyrä tai neliö, jolla on kiinteä säde, voi käyttää parametria --controlTokName|self (esimerkiksi --aoeType|circle, float ja --radius|15ft).',
     noControlCharacter: 'Hahmon "{name}" on oltava journalissa oletustokenin kanssa.',
+    noDefaultToken: 'Hahmolla "{name}" ei ole oletustokenia, joten AoE:ta ei voitu luoda.',
+    remakeCharacter:
+      'Nopein korjaus on poistaa hahmo tai nimetä se uudelleen ja käynnistää sitten API-hiekkalaatikko uudelleen: SmartAoE luo uuden hahmon tokeneineen ja kykyineen.',
+    setDefaultToken:
+      'Jos haluat asettaa hahmon oletustokenin itse, aseta token kartalle ja valitse se, muokkaa sitten hahmoa ja aseta valittu token sen oletustokeniksi.',
+    gmToldNoToken:
+      'AoE:ta ei voitu luoda: hahmolla "{name}" ei ole oletustokenia. Pelinjohtajalle on kerrottu, miten asian voi korjata.',
     noControlSide: 'Ohjaustokenilla ei ole puolta {side} (sillä on {count}).',
     noImage: 'Hahmon {name} oletustokenin kuvaa ei löytynyt. Kuva on oltava ladattuna Roll20-kirjastoosi.',
     unexpected: 'Jokin meni vikaan: {message}',
@@ -390,6 +397,10 @@ const TRANSLATION = {
         [
           '2024-lomakkeet (Beacon)',
           'Käytä Mod Script Sandbox v1.5:tä. Pelastusheitot, vahinkotyyppien attribuutit, `--ignore` ja `--resource` lukevat 2024-lomaketta; loitsupaikat (`lvlN_slots_expended`) laskevat ylös arvoon `lvlN_slots_total`. Magic Resistance tulee samannimisestä piirteestä.',
+        ],
+        [
+          'Ei oletustokenia',
+          'Hahmo `AoEControlToken` tarvitsee oletustokenin. Jos viesti kertoo, ettei sillä ole sellaista, poista hahmo tai nimeä se uudelleen ja käynnistä API-hiekkalaatikko uudelleen: SmartAoE luo uuden.',
         ],
         [
           'Vanhentuneet linkit',

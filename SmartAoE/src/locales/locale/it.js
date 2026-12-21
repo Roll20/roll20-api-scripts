@@ -147,6 +147,13 @@ const TRANSLATION = {
     selfShape:
       'Solo un cerchio o un quadrato fluttuante con un raggio fisso può usare --controlTokName|self (per esempio --aoeType|circle, float con --radius|15ft).',
     noControlCharacter: 'Il personaggio «{name}» deve essere nel diario con un token predefinito.',
+    noDefaultToken: 'Il personaggio «{name}» non ha un token predefinito, quindi l’area non è stata creata.',
+    remakeCharacter:
+      'La soluzione più rapida è eliminare o rinominare quel personaggio e poi riavviare la sandbox API: SmartAoE ne crea uno nuovo con il suo token e le sue abilità.',
+    setDefaultToken:
+      'Per assegnare tu un token predefinito al personaggio, metti il token sulla mappa e selezionalo, poi modifica il personaggio e imposta il token selezionato come token predefinito.',
+    gmToldNoToken:
+      'L’area non è stata creata: il personaggio «{name}» non ha un token predefinito. Il GM ha ricevuto le istruzioni per risolvere.',
     noControlSide: 'Il token di controllo non ha la faccia {side} (ne ha {count}).',
     noImage:
       'Impossibile trovare l’immagine del token predefinito di {name}. L’immagine deve essere caricata nella tua libreria di Roll20.',
@@ -405,6 +412,10 @@ const TRANSLATION = {
         [
           'Schede 2024 (Beacon)',
           'Usa la Mod Script Sandbox v1.5. Tiri salvezza, attributi dei tipi di danno, `--ignore` e `--resource` leggono la scheda 2024; gli slot incantesimo (`lvlN_slots_expended`) salgono fino a `lvlN_slots_total`. La Resistenza alla magia deriva da un privilegio con quel nome.',
+        ],
+        [
+          'Nessun token predefinito',
+          'Il personaggio `AoEControlToken` ha bisogno di un token predefinito. Se un messaggio dice che non ne ha uno, elimina o rinomina il personaggio e riavvia la sandbox API: SmartAoE ne crea uno nuovo.',
         ],
         [
           'Collegamenti obsoleti',

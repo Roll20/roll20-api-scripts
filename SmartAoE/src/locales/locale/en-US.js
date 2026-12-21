@@ -142,6 +142,13 @@ const TRANSLATION = {
     selfShape:
       'Only a floating circle or square with a set radius can use --controlTokName|self (for example --aoeType|circle, float with --radius|15ft).',
     noControlCharacter: 'The character "{name}" must be in the journal with a default token.',
+    noDefaultToken: 'The character "{name}" has no default token, so the AoE could not be made.',
+    remakeCharacter:
+      'The quickest fix is to delete or rename that character, then restart the API sandbox: SmartAoE makes a new one with its token and abilities.',
+    setDefaultToken:
+      'To give the character a default token yourself, put the token on the map and select it, then edit the character and set the selected token as its default token.',
+    gmToldNoToken:
+      'The AoE could not be made: the character "{name}" has no default token. The GM has been told how to fix it.',
     noControlSide: 'The control token has no side {side} (it has {count}).',
     noImage:
       'Could not find the image of the default token of {name}. The image must be uploaded to your Roll20 library.',
@@ -375,6 +382,10 @@ const TRANSLATION = {
         [
           '2024 (Beacon) sheets',
           'Use the Mod Script Sandbox v1.5. Saves, damage-type attributes, `--ignore` and `--resource` read the 2024 sheet; spell slots (`lvlN_slots_expended`) count up to `lvlN_slots_total`. Magic Resistance comes from a feature of that name.',
+        ],
+        [
+          'No default token',
+          'The `AoEControlToken` character needs a default token. If a message says it has none, delete or rename the character and restart the API sandbox: SmartAoE makes a new one.',
         ],
         ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
       ],

@@ -145,6 +145,13 @@ const TRANSLATION = {
     selfShape:
       'Nur ein schwebender Kreis oder ein schwebendes Quadrat mit festem Radius kann --controlTokName|self verwenden (zum Beispiel --aoeType|circle, float mit --radius|15ft).',
     noControlCharacter: 'Der Charakter „{name}“ muss mit einem Standard-Token im Journal stehen.',
+    noDefaultToken: 'Der Charakter „{name}“ hat kein Standard-Token, daher konnte der AoE nicht erstellt werden.',
+    remakeCharacter:
+      'Am schnellsten geht es so: Lösche diesen Charakter oder benenne ihn um und starte dann die API-Sandbox neu. SmartAoE erstellt einen neuen mit Token und Fähigkeiten.',
+    setDefaultToken:
+      'Um dem Charakter selbst ein Standard-Token zu geben, lege das Token auf die Karte und wähle es aus. Bearbeite dann den Charakter und lege das ausgewählte Token als Standard-Token fest.',
+    gmToldNoToken:
+      'Der AoE konnte nicht erstellt werden: Der Charakter „{name}“ hat kein Standard-Token. Dem SL wurde mitgeteilt, wie sich das beheben lässt.',
     noControlSide: 'Das Steuer-Token hat keine Seite {side} (es hat {count}).',
     noImage:
       'Das Bild des Standard-Tokens von {name} wurde nicht gefunden. Das Bild muss in deine Roll20-Bibliothek hochgeladen sein.',
@@ -398,6 +405,10 @@ const TRANSLATION = {
         [
           '2024-Bögen (Beacon)',
           'Verwende die Mod Script Sandbox v1.5. Rettungswürfe, Schadensart-Attribute, `--ignore` und `--resource` lesen den 2024-Bogen; Zauberplätze (`lvlN_slots_expended`) zählen bis `lvlN_slots_total` hoch. Magieresistenz kommt von einem gleichnamigen Merkmal.',
+        ],
+        [
+          'Kein Standard-Token',
+          'Der Charakter `AoEControlToken` braucht ein Standard-Token. Wenn eine Meldung sagt, dass er keines hat, lösche ihn oder benenne ihn um und starte die API-Sandbox neu: SmartAoE erstellt einen neuen.',
         ],
         [
           'Veraltete Verknüpfungen',

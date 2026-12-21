@@ -146,6 +146,13 @@ const TRANSLATION = {
     selfShape:
       'Só um círculo ou quadrado flutuante com raio definido pode usar --controlTokName|self (por exemplo --aoeType|circle, float com --radius|15ft).',
     noControlCharacter: 'O personagem "{name}" precisa estar no diário com um token padrão.',
+    noDefaultToken: 'O personagem "{name}" não tem um token padrão, por isso não foi possível criar a AoE.',
+    remakeCharacter:
+      'A solução mais rápida é apagar ou renomear esse personagem e reiniciar o sandbox da API: o SmartAoE cria um novo, com token e habilidades.',
+    setDefaultToken:
+      'Para definir o token padrão você mesmo, coloque o token no mapa e selecione-o. Depois, edite o personagem e defina o token selecionado como token padrão.',
+    gmToldNoToken:
+      'Não foi possível criar a AoE: o personagem "{name}" não tem um token padrão. O Mestre já foi avisado de como resolver.',
     noControlSide: 'O token de controle não tem o lado {side} (ele tem {count}).',
     noImage:
       'Não foi possível encontrar a imagem do token padrão de {name}. A imagem precisa estar enviada para a sua biblioteca do Roll20.',
@@ -387,6 +394,10 @@ const TRANSLATION = {
         [
           'Fichas 2024 (Beacon)',
           'Use o Mod Script Sandbox v1.5. Testes de resistência, atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; espaços de magia (`lvlN_slots_expended`) contam até `lvlN_slots_total`. Resistência à Magia vem de uma característica com esse nome.',
+        ],
+        [
+          'Sem token padrão',
+          'O personagem `AoEControlToken` precisa de um token padrão. Se uma mensagem disser que ele não tem, apague ou renomeie o personagem e reinicie o sandbox da API: o SmartAoE cria um novo.',
         ],
         [
           'Vínculos desatualizados',

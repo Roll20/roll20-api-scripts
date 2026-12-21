@@ -142,6 +142,12 @@ const TRANSLATION = {
     selfShape:
       'Tylko pływające koło lub kwadrat o ustalonym promieniu może używać --controlTokName|self (na przykład --aoeType|circle, float z --radius|15ft).',
     noControlCharacter: 'Postać „{name}” musi być w dzienniku i mieć domyślny żeton.',
+    noDefaultToken: 'Postać „{name}” nie ma domyślnego żetonu, więc AoE nie zostało utworzone.',
+    remakeCharacter:
+      'Najszybciej jest usunąć tę postać lub zmienić jej nazwę, a potem ponownie uruchomić piaskownicę API: SmartAoE utworzy nową postać z żetonem i zdolnościami.',
+    setDefaultToken:
+      'Aby samodzielnie ustawić domyślny żeton, umieść żeton na mapie i zaznacz go, a potem otwórz edycję postaci i ustaw zaznaczony żeton jako domyślny.',
+    gmToldNoToken: 'AoE nie zostało utworzone: postać „{name}” nie ma domyślnego żetonu. MG wie już, jak to naprawić.',
     noControlSide: 'Żeton sterujący nie ma strony {side} (ma ich {count}).',
     noImage:
       'Nie udało się znaleźć obrazu domyślnego żetonu postaci {name}. Obraz musi być przesłany do Twojej biblioteki Roll20.',
@@ -385,6 +391,10 @@ const TRANSLATION = {
         [
           'Karty 2024 (Beacon)',
           'Używaj Mod Script Sandbox v1.5. Rzuty obronne, atrybuty typów obrażeń, `--ignore` i `--resource` odczytują kartę 2024; komórki czarów (`lvlN_slots_expended`) liczą w górę do `lvlN_slots_total`. Odporność na magię pochodzi z cechy o tej nazwie.',
+        ],
+        [
+          'Brak domyślnego żetonu',
+          'Postać `AoEControlToken` musi mieć domyślny żeton. Jeśli komunikat mówi, że go nie ma, usuń tę postać lub zmień jej nazwę i ponownie uruchom piaskownicę API: SmartAoE utworzy nową.',
         ],
         [
           'Nieaktualne powiązania',

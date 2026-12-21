@@ -146,6 +146,13 @@ const TRANSLATION = {
     selfShape:
       '--controlTokName|self を使えるのは、半径が決まった浮動する円か正方形だけです（例：--aoeType|circle, float と --radius|15ft）。',
     noControlCharacter: 'キャラクター「{name}」がデフォルト・トークン付きでジャーナルにある必要があります。',
+    noDefaultToken: 'キャラクター「{name}」にデフォルト・トークンがないため、AoE を作成できませんでした。',
+    remakeCharacter:
+      '一番早い解決方法は、そのキャラクターを削除するか名前を変えてから、API サンドボックスを再起動することです。SmartAoE がトークンとアビリティ付きの新しいキャラクターを作成します。',
+    setDefaultToken:
+      '自分でデフォルト・トークンを設定するには、トークンをマップに置いて選択し、キャラクターを編集して、選択したトークンをデフォルト・トークンに設定してください。',
+    gmToldNoToken:
+      'AoE を作成できませんでした。キャラクター「{name}」にデフォルト・トークンがありません。直し方は GM に伝えてあります。',
     noControlSide: 'コントロール・トークンに面 {side} はありません（面は {count} 個です）。',
     noImage:
       '{name} のデフォルト・トークンの画像が見つかりませんでした。画像は Roll20 ライブラリにアップロードされている必要があります。',
@@ -379,6 +386,10 @@ const TRANSLATION = {
         [
           '2024（Beacon）シート',
           'Mod Script Sandbox v1.5 を使ってください。セーヴ、ダメージ種別の属性、`--ignore` と `--resource` は 2024 シートを読みます。呪文スロット（`lvlN_slots_expended`）は `lvlN_slots_total` まで増えます。魔法抵抗は同じ名前の特徴から取得します。',
+        ],
+        [
+          'デフォルト・トークンがない',
+          'キャラクター `AoEControlToken` にはデフォルト・トークンが必要です。ないというメッセージが出たら、そのキャラクターを削除するか名前を変えて、API サンドボックスを再起動してください。SmartAoE が新しいキャラクターを作成します。',
         ],
         [
           '古いリンク',

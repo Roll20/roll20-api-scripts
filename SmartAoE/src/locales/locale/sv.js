@@ -145,6 +145,13 @@ const TRANSLATION = {
     selfShape:
       'Bara en flytande cirkel eller kvadrat med fast radie kan använda --controlTokName|self (till exempel --aoeType|circle, float med --radius|15ft).',
     noControlCharacter: 'Rollpersonen "{name}" måste finnas i journalen med en standardtoken.',
+    noDefaultToken: 'Rollpersonen "{name}" har ingen standardtoken, så AoE:n kunde inte skapas.',
+    remakeCharacter:
+      'Den snabbaste lösningen är att ta bort rollpersonen eller byta namn på den och sedan starta om API-sandlådan: SmartAoE skapar en ny med token och förmågor.',
+    setDefaultToken:
+      'Om du vill ange en standardtoken själv lägger du en token på kartan och markerar den. Redigera sedan rollpersonen och ange den markerade token som standardtoken.',
+    gmToldNoToken:
+      'AoE:n kunde inte skapas: rollpersonen "{name}" har ingen standardtoken. SL har fått veta hur det åtgärdas.',
     noControlSide: 'Kontrolltoken har ingen sida {side} (den har {count}).',
     noImage:
       'Kunde inte hitta bilden för standardtoken för {name}. Bilden måste vara uppladdad till ditt Roll20-bibliotek.',
@@ -388,6 +395,10 @@ const TRANSLATION = {
         [
           '2024-blad (Beacon)',
           'Använd Mod Script Sandbox v1.5. Räddningsslag, skadetypsattribut, `--ignore` och `--resource` läser 2024-bladet; besvärjelseplatser (`lvlN_slots_expended`) räknar upp till `lvlN_slots_total`. Magic Resistance kommer från en förmåga med det namnet.',
+        ],
+        [
+          'Ingen standardtoken',
+          'Rollpersonen `AoEControlToken` behöver en standardtoken. Om ett meddelande säger att den saknas, ta bort rollpersonen eller byt namn på den och starta om API-sandlådan: SmartAoE skapar en ny.',
         ],
         [
           'Inaktuella länkar',

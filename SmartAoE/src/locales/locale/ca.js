@@ -149,6 +149,13 @@ const TRANSLATION = {
     selfShape:
       'Només un cercle o quadrat flotant amb un radi fix pot fer servir --controlTokName|self (per exemple --aoeType|circle, float amb --radius|15ft).',
     noControlCharacter: 'El personatge "{name}" ha de ser al diari amb una fitxa per defecte.',
+    noDefaultToken: 'El personatge "{name}" no té cap fitxa per defecte, així que no s’ha pogut crear l’AoE.',
+    remakeCharacter:
+      'La solució més ràpida és suprimir aquest personatge o canviar-li el nom i després reiniciar el sandbox de l’API: SmartAoE en crea un de nou amb la seva fitxa i les seves habilitats.',
+    setDefaultToken:
+      'Per posar tu mateix una fitxa per defecte al personatge, col·loca la fitxa al mapa i selecciona-la; després edita el personatge i defineix la fitxa seleccionada com a fitxa per defecte.',
+    gmToldNoToken:
+      'No s’ha pogut crear l’AoE: el personatge "{name}" no té cap fitxa per defecte. El DJ ha rebut instruccions per solucionar-ho.',
     noControlSide: 'La fitxa de control no té la cara {side} (en té {count}).',
     noImage:
       'No s’ha pogut trobar la imatge de la fitxa per defecte de {name}. La imatge ha d’estar pujada a la teva biblioteca de Roll20.',
@@ -405,6 +412,10 @@ const TRANSLATION = {
         [
           'Fulls de personatge 2024 (Beacon)',
           'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen el full de personatge 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom.',
+        ],
+        [
+          'Sense fitxa per defecte',
+          'El personatge `AoEControlToken` necessita una fitxa per defecte. Si un missatge diu que no en té, suprimeix el personatge o canvia-li el nom i reinicia el sandbox de l’API: SmartAoE en crea un de nou.',
         ],
         [
           'Vincles obsolets',

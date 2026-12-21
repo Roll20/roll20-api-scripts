@@ -2,6 +2,8 @@
 // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
 
 export const scriptName = '__SCRIPT_NAME__';
+/** The character SmartAoE makes for its control token, and the default --controlTokName. */
+export const defaultControlTokName = 'AoEControlToken';
 export const version = '__BUILD_VERSION__';
 export const schemaVersion = '0.1';
 

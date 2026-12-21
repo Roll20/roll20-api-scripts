@@ -145,6 +145,13 @@ const TRANSLATION = {
     selfShape:
       "Net 'n swewende sirkel of vierkant met 'n vaste radius kan --controlTokName|self gebruik (byvoorbeeld --aoeType|circle, float met --radius|15ft).",
     noControlCharacter: 'Die karakter "{name}" moet in die joernaal wees met \'n verstek-token.',
+    noDefaultToken: 'Die karakter "{name}" het nie \'n verstek-token nie, dus kon die AoE nie gemaak word nie.',
+    remakeCharacter:
+      "Die vinnigste oplossing is om daardie karakter uit te vee of te hernoem en dan die API-sandput te herbegin: SmartAoE maak 'n nuwe een met sy token en vermoëns.",
+    setDefaultToken:
+      "Om self vir die karakter 'n verstek-token te gee, sit die token op die kaart en kies dit, wysig dan die karakter en stel die gekose token as sy verstek-token.",
+    gmToldNoToken:
+      'Die AoE kon nie gemaak word nie: die karakter "{name}" het nie \'n verstek-token nie. Die GM is ingelig hoe om dit reg te maak.',
     noControlSide: 'Die beheertoken het geen kant {side} nie (dit het {count}).',
     noImage:
       'Kon nie die prent van die verstek-token van {name} vind nie. Die prent moet na jou Roll20-biblioteek opgelaai wees.',
@@ -379,6 +386,10 @@ const TRANSLATION = {
         [
           '2024-blaaie (Beacon)',
           "Gebruik die Mod Script Sandbox v1.5. Reddingsgooie, skadetipe-eienskappe, `--ignore` en `--resource` lees die 2024-blad; towerspreukgleuwe (`lvlN_slots_expended`) tel op tot `lvlN_slots_total`. Magic Resistance kom van 'n vermoë met daardie naam.",
+        ],
+        [
+          'Geen verstek-token nie',
+          "Die karakter `AoEControlToken` het 'n verstek-token nodig. As 'n boodskap sê dat dit nie een het nie, vee die karakter uit of hernoem dit en herbegin die API-sandput: SmartAoE maak 'n nuwe een.",
         ],
         [
           'Verouderde skakels',

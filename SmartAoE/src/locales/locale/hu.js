@@ -146,6 +146,13 @@ const TRANSLATION = {
     selfShape:
       'Csak rögzített sugarú lebegő kör vagy négyzet használhatja a --controlTokName|self beállítást (például --aoeType|circle, float és --radius|15ft).',
     noControlCharacter: 'A(z) „{name}” karakternek alapértelmezett tokennel a journalban kell lennie.',
+    noDefaultToken: 'A(z) „{name}” karakternek nincs alapértelmezett tokenje, ezért az AoE nem jött létre.',
+    remakeCharacter:
+      'A leggyorsabb megoldás, ha törlöd vagy átnevezed ezt a karaktert, majd újraindítod az API sandboxot: a SmartAoE létrehoz egy újat a tokenjével és a képességeivel együtt.',
+    setDefaultToken:
+      'Ha magad szeretnéd beállítani az alapértelmezett tokent, tedd a tokent a térképre, és jelöld ki, majd szerkeszd a karaktert, és állítsd be a kijelölt tokent alapértelmezettként.',
+    gmToldNoToken:
+      'Az AoE nem jött létre: a(z) „{name}” karakternek nincs alapértelmezett tokenje. A KM megkapta a javításhoz szükséges útmutatást.',
     noControlSide: 'A vezérlőtokennek nincs {side}. oldala (ennyi van: {count}).',
     noImage:
       'Nem található {name} alapértelmezett tokenjének képe. A képnek a Roll20 könyvtáradba feltöltve kell lennie.',
@@ -390,6 +397,10 @@ const TRANSLATION = {
         [
           '2024-es (Beacon) lapok',
           'Használd a Mod Script Sandbox v1.5-öt. A mentődobások, a sebzéstípus-attribútumok, a `--ignore` és a `--resource` a 2024-es lapról olvas; a varázslathelyek (`lvlN_slots_expended`) `lvlN_slots_total`-ig számolnak. A Magic Resistance az ilyen nevű képességből jön.',
+        ],
+        [
+          'Nincs alapértelmezett token',
+          'Az `AoEControlToken` karakternek szüksége van alapértelmezett tokenre. Ha egy üzenet szerint nincs neki, töröld vagy nevezd át a karaktert, és indítsd újra az API sandboxot: a SmartAoE létrehoz egy újat.',
         ],
         [
           'Elavult kapcsolatok',

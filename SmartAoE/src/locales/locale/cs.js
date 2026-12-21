@@ -141,6 +141,12 @@ const TRANSLATION = {
     selfShape:
       'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
     noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
+    noDefaultToken: 'Postava „{name}“ nemá výchozí žeton, proto AoE nebylo možné vytvořit.',
+    remakeCharacter:
+      'Nejrychlejší oprava je tuto postavu smazat nebo přejmenovat a pak restartovat API sandbox: SmartAoE vytvoří novou i s žetonem a schopnostmi.',
+    setDefaultToken:
+      'Chceš-li postavě nastavit výchozí žeton ručně, umísti žeton na mapu a vyber ho, pak uprav postavu a nastav vybraný žeton jako její výchozí.',
+    gmToldNoToken: 'AoE nebylo možné vytvořit: postava „{name}“ nemá výchozí žeton. PJ dostal pokyny, jak to opravit.',
     noControlSide: 'Ovládací žeton nemá stranu {side} (má jich {count}).',
     noImage: 'Obrázek výchozího žetonu postavy {name} nebyl nalezen. Obrázek musí být nahraný do tvé knihovny Roll20.',
     unexpected: 'Něco se pokazilo: {message}',
@@ -383,6 +389,10 @@ const TRANSLATION = {
         [
           'Deníky 2024 (Beacon)',
           'Použij Mod Script Sandbox v1.5. Záchranné hody, atributy typů zranění, `--ignore` a `--resource` čtou deník 2024; pozice kouzel (`lvlN_slots_expended`) přičítají až k `lvlN_slots_total`. Odolnost vůči magii pochází ze schopnosti toho názvu.',
+        ],
+        [
+          'Chybí výchozí žeton',
+          'Postava `AoEControlToken` potřebuje výchozí žeton. Pokud zpráva hlásí, že žádný nemá, postavu smaž nebo přejmenuj a restartuj API sandbox: SmartAoE vytvoří novou.',
         ],
         [
           'Zastaralé vazby',

@@ -146,6 +146,13 @@ const TRANSLATION = {
     selfShape:
       'Alleen een zwevende cirkel of vierkant met een vaste straal kan --controlTokName|self gebruiken (bijvoorbeeld --aoeType|circle, float met --radius|15ft).',
     noControlCharacter: 'Het personage "{name}" moet met een standaardtoken in het journaal staan.',
+    noDefaultToken: 'Het personage "{name}" heeft geen standaardtoken, dus kon de AoE niet worden gemaakt.',
+    remakeCharacter:
+      'De snelste oplossing is dat personage te verwijderen of te hernoemen en daarna de API-sandbox opnieuw te starten: SmartAoE maakt dan een nieuw personage met token en vaardigheden.',
+    setDefaultToken:
+      'Wil je zelf een standaardtoken instellen, zet het token dan op de kaart en selecteer het. Bewerk daarna het personage en stel het geselecteerde token in als standaardtoken.',
+    gmToldNoToken:
+      'De AoE kon niet worden gemaakt: het personage "{name}" heeft geen standaardtoken. De GM heeft bericht gekregen hoe dit op te lossen is.',
     noControlSide: 'Het besturingstoken heeft geen kant {side} (het heeft er {count}).',
     noImage:
       'Kon de afbeelding van het standaardtoken van {name} niet vinden. De afbeelding moet naar je Roll20-bibliotheek zijn geüpload.',
@@ -404,6 +411,10 @@ const TRANSLATION = {
         [
           '2024-bladen (Beacon)',
           'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spellslots (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam.',
+        ],
+        [
+          'Geen standaardtoken',
+          'Het personage `AoEControlToken` heeft een standaardtoken nodig. Meldt een bericht dat het er geen heeft, verwijder of hernoem het personage dan en start de API-sandbox opnieuw: SmartAoE maakt een nieuw personage.',
         ],
         [
           'Verouderde koppelingen',

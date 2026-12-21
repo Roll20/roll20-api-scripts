@@ -147,6 +147,13 @@ const TRANSLATION = {
     selfShape:
       'Solo un círculo o un cuadrado flotante con un radio fijo puede usar --controlTokName|self (por ejemplo --aoeType|circle, float con --radius|15ft).',
     noControlCharacter: 'El personaje «{name}» debe estar en el diario con una ficha por defecto.',
+    noDefaultToken: 'El personaje «{name}» no tiene ficha por defecto, así que no se pudo crear el área.',
+    remakeCharacter:
+      'La solución más rápida es eliminar ese personaje o cambiarle el nombre y luego reiniciar el entorno de la API: SmartAoE crea uno nuevo con su ficha y sus habilidades.',
+    setDefaultToken:
+      'Para asignar tú mismo una ficha por defecto al personaje, coloca la ficha en el mapa y selecciónala; después edita el personaje y establece la ficha seleccionada como su ficha por defecto.',
+    gmToldNoToken:
+      'No se pudo crear el área: el personaje «{name}» no tiene ficha por defecto. El DJ ya ha recibido instrucciones para solucionarlo.',
     noControlSide: 'La ficha de control no tiene cara {side} (tiene {count}).',
     noImage:
       'No se encontró la imagen de la ficha por defecto de {name}. La imagen debe estar subida a tu biblioteca de Roll20.',
@@ -401,6 +408,10 @@ const TRANSLATION = {
         [
           'Hojas de 2024 (Beacon)',
           'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre.',
+        ],
+        [
+          'Sin ficha por defecto',
+          'El personaje `AoEControlToken` necesita una ficha por defecto. Si un mensaje dice que no la tiene, elimina el personaje o cámbiale el nombre y reinicia el entorno de la API: SmartAoE crea uno nuevo.',
         ],
         [
           'Vínculos obsoletos',

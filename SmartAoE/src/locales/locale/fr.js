@@ -147,6 +147,13 @@ const TRANSLATION = {
     selfShape:
       'Seuls un cercle ou un carré flottant avec un rayon fixe peuvent utiliser --controlTokName|self (par exemple --aoeType|circle, float avec --radius|15ft).',
     noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
+    noDefaultToken: 'Le personnage « {name} » n’a pas de jeton par défaut : la zone n’a pas pu être créée.',
+    remakeCharacter:
+      'Le plus rapide est de supprimer ou de renommer ce personnage, puis de relancer le bac à sable API : SmartAoE en crée un nouveau avec son jeton et ses capacités.',
+    setDefaultToken:
+      'Pour définir vous-même le jeton par défaut, placez le jeton sur la carte et sélectionnez-le, puis modifiez le personnage et choisissez le jeton sélectionné comme jeton par défaut.',
+    gmToldNoToken:
+      'La zone n’a pas pu être créée : le personnage « {name} » n’a pas de jeton par défaut. Le MJ a été informé de la marche à suivre.',
     noControlSide: 'Le jeton de contrôle n’a pas de face {side} (il en a {count}).',
     noImage:
       'Impossible de trouver l’image du jeton par défaut de {name}. L’image doit être importée dans votre bibliothèque Roll20.',
@@ -392,6 +399,10 @@ const TRANSLATION = {
         [
           'Fiches 2024 (Beacon)',
           'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) montent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom.',
+        ],
+        [
+          'Pas de jeton par défaut',
+          'Le personnage `AoEControlToken` a besoin d’un jeton par défaut. Si un message indique qu’il n’en a pas, supprimez ou renommez le personnage et relancez le bac à sable API : SmartAoE en crée un nouveau.',
         ],
         [
           'Liens périmés',

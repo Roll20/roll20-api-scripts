@@ -144,6 +144,13 @@ const TRANSLATION = {
     selfShape:
       'Yalnızca sabit yarıçaplı yüzen bir daire ya da kare --controlTokName|self kullanabilir (örneğin --radius|15ft ile --aoeType|circle, float).',
     noControlCharacter: '"{name}" karakteri, varsayılan token’ı ile journal’da bulunmalıdır.',
+    noDefaultToken: '"{name}" karakterinin varsayılan token’ı yok, bu yüzden AoE oluşturulamadı.',
+    remakeCharacter:
+      'En hızlı çözüm, bu karakteri silmek ya da yeniden adlandırmak ve ardından API sandbox’ı yeniden başlatmaktır: SmartAoE, token’ı ve yetenekleriyle yeni bir karakter oluşturur.',
+    setDefaultToken:
+      'Varsayılan token’ı kendiniz ayarlamak için token’ı haritaya yerleştirip seçin, ardından karakteri düzenleyin ve seçili token’ı varsayılan token olarak ayarlayın.',
+    gmToldNoToken:
+      'AoE oluşturulamadı: "{name}" karakterinin varsayılan token’ı yok. Sorunun nasıl çözüleceği GM’e bildirildi.',
     noControlSide: 'Kontrol token’ının {side}. yüzü yok ({count} yüzü var).',
     noImage: '{name} varsayılan token’ının resmi bulunamadı. Resmin Roll20 kitaplığınıza yüklenmiş olması gerekir.',
     unexpected: 'Bir şeyler ters gitti: {message}',
@@ -385,6 +392,10 @@ const TRANSLATION = {
         [
           '2024 (Beacon) sayfaları',
           'Mod Script Sandbox v1.5 kullanın. Kurtarma zarları, hasar türü nitelikleri, `--ignore` ve `--resource` 2024 sayfasını okur; büyü yuvaları (`lvlN_slots_expended`) `lvlN_slots_total` değerine kadar sayar. Magic Resistance bu addaki bir özellikten gelir.',
+        ],
+        [
+          'Varsayılan token yok',
+          '`AoEControlToken` karakterinin varsayılan bir token’ı olmalıdır. Bir mesaj token’ın olmadığını söylüyorsa karakteri silin ya da yeniden adlandırın ve API sandbox’ı yeniden başlatın: SmartAoE yenisini oluşturur.',
         ],
         [
           'Eskimiş bağlantılar',

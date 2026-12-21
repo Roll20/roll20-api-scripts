@@ -4,7 +4,7 @@
 
 import { sayLine } from './chat.js';
 import { tr } from './text.js';
-import { defaultParameters } from './constants.js';
+import { defaultControlTokName, defaultParameters } from './constants.js';
 import { toFullColor } from './links.js';
 import { decodeInlineExpression } from './parsing.js';
 import { saveList } from './rolls.js';
@@ -31,7 +31,7 @@ export const aoeDefaults = () => ({
   minGridArea: 0.01, //from 0 to 1, minimum fraction of grid cell to be "counted" as within AoE (ignored for lines)
   minTokArea: 0.01, //from 0 to 1, minimum fraction of token area in order to be "counted" as within AoE
   fxType: '',
-  controlTokName: 'AoEControlToken',
+  controlTokName: defaultControlTokName,
   controlTokSize: 1,
   controlTokSide: -999,
   aoeColor: '#ff000050',

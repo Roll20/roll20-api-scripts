@@ -136,6 +136,12 @@ const TRANSLATION = {
     selfShape:
       '只有半徑固定的浮動圓形或正方形能使用 --controlTokName|self（例如 --aoeType|circle, float 搭配 --radius|15ft）。',
     noControlCharacter: '角色「{name}」必須在日誌中，且具有預設指示物。',
+    noDefaultToken: '角色「{name}」沒有預設指示物，因此無法建立 AoE。',
+    remakeCharacter:
+      '最快的解決方法是刪除或重新命名該角色，然後重新啟動 API 沙盒：SmartAoE 會建立一個含指示物與能力的新角色。',
+    setDefaultToken:
+      '若要自行設定預設指示物，請將指示物放到地圖上並選取它，然後編輯該角色，將選取的指示物設為預設指示物。',
+    gmToldNoToken: '無法建立 AoE：角色「{name}」沒有預設指示物。已告知 GM 如何修正。',
     noControlSide: '控制指示物沒有第 {side} 面（它有 {count} 面）。',
     noImage: '找不到 {name} 的預設指示物圖片。圖片必須上傳到你的 Roll20 圖庫。',
     unexpected: '發生錯誤：{message}',
@@ -355,6 +361,10 @@ const TRANSLATION = {
         [
           '2024（Beacon）角色卡',
           '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。',
+        ],
+        [
+          '沒有預設指示物',
+          '`AoEControlToken` 角色需要預設指示物。若有訊息指出它沒有預設指示物，請刪除或重新命名該角色，並重新啟動 API 沙盒：SmartAoE 會建立新的角色。',
         ],
         ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
       ],

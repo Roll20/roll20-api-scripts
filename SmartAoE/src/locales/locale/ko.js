@@ -139,6 +139,12 @@ const TRANSLATION = {
     selfShape:
       '--controlTokName|self는 반경이 정해진 떠 있는 원이나 정사각형만 쓸 수 있습니다(예: --aoeType|circle, float와 --radius|15ft).',
     noControlCharacter: '캐릭터 "{name}"이(가) 기본 토큰과 함께 저널에 있어야 합니다.',
+    noDefaultToken: '캐릭터 "{name}"에 기본 토큰이 없어 AoE를 만들 수 없었습니다.',
+    remakeCharacter:
+      '가장 빠른 해결 방법은 그 캐릭터를 삭제하거나 이름을 바꾼 뒤 API 샌드박스를 다시 시작하는 것입니다. 그러면 SmartAoE가 토큰과 능력을 갖춘 새 캐릭터를 만듭니다.',
+    setDefaultToken:
+      '기본 토큰을 직접 설정하려면 토큰을 맵에 놓고 선택한 다음, 캐릭터를 편집해 선택한 토큰을 기본 토큰으로 설정하세요.',
+    gmToldNoToken: 'AoE를 만들 수 없었습니다. 캐릭터 "{name}"에 기본 토큰이 없습니다. 해결 방법은 GM에게 알렸습니다.',
     noControlSide: '컨트롤 토큰에 {side}번 면이 없습니다(면은 {count}개입니다).',
     noImage: '{name}의 기본 토큰 이미지를 찾을 수 없습니다. 이미지는 Roll20 라이브러리에 업로드되어 있어야 합니다.',
     unexpected: '문제가 생겼습니다: {message}',
@@ -366,6 +372,10 @@ const TRANSLATION = {
         [
           '2024(Beacon) 시트',
           'Mod Script Sandbox v1.5를 쓰세요. 내성, 피해 유형 속성, `--ignore`와 `--resource`는 2024 시트를 읽습니다. 주문 슬롯(`lvlN_slots_expended`)은 `lvlN_slots_total`까지 늘어납니다. 마법 저항은 같은 이름의 특징에서 가져옵니다.',
+        ],
+        [
+          '기본 토큰 없음',
+          '`AoEControlToken` 캐릭터에는 기본 토큰이 필요합니다. 기본 토큰이 없다는 메시지가 나오면 캐릭터를 삭제하거나 이름을 바꾸고 API 샌드박스를 다시 시작하세요. SmartAoE가 새 캐릭터를 만듭니다.',
         ],
         ['오래된 연결', 'AoE가 맵과 맞지 않게 되면(예: 페이지를 복사한 뒤) `!smartclearcache`를 실행하세요.'],
       ],

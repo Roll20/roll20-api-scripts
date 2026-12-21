@@ -144,6 +144,13 @@ const TRANSLATION = {
     selfShape:
       'Kun en svævende cirkel eller firkant med fast radius kan bruge --controlTokName|self (for eksempel --aoeType|circle, float med --radius|15ft).',
     noControlCharacter: 'Figuren "{name}" skal være i journalen med en standardtoken.',
+    noDefaultToken: 'Figuren "{name}" har ingen standardtoken, så AoE’en kunne ikke laves.',
+    remakeCharacter:
+      'Den hurtigste løsning er at slette eller omdøbe figuren og derefter genstarte API-sandkassen: SmartAoE laver en ny med token og evner.',
+    setDefaultToken:
+      'Hvis du selv vil give figuren en standardtoken, skal du sætte tokenen på kortet og vælge den, derefter redigere figuren og angive den valgte token som standardtoken.',
+    gmToldNoToken:
+      'AoE’en kunne ikke laves: figuren "{name}" har ingen standardtoken. GM har fået besked om, hvordan det løses.',
     noControlSide: 'Kontroltokenen har ingen side {side} (den har {count}).',
     noImage:
       'Kunne ikke finde billedet til standardtokenen for {name}. Billedet skal være uploadet til dit Roll20-bibliotek.',
@@ -385,6 +392,10 @@ const TRANSLATION = {
         [
           '2024-ark (Beacon)',
           'Brug Mod Script Sandbox v1.5. Redningskast, skadetype-attributter, `--ignore` og `--resource` læser 2024-arket; besværgelsespladser (`lvlN_slots_expended`) tæller op til `lvlN_slots_total`. Magic Resistance kommer fra en egenskab med det navn.',
+        ],
+        [
+          'Ingen standardtoken',
+          'Figuren `AoEControlToken` skal have en standardtoken. Hvis en besked siger, at den ikke har nogen, så slet eller omdøb figuren og genstart API-sandkassen: SmartAoE laver en ny.',
         ],
         [
           'Forældede links',
