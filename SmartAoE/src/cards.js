@@ -296,6 +296,18 @@ export const buildDescRow = function (descText, cardParameters) {
 };
 
 /**
+ * Drops semicolons and spaces from the end of a style value: Roll20's chat drops the styles after two semicolons.
+ *
+ * @param {string} value - A style value.
+ * @returns {string} The value without them.
+ */
+const trimStyleEnd = function (value) {
+  let end = value.length;
+  while (end > 0 && (value[end - 1] === ';' || value[end - 1].trim() === '')) end--;
+  return value.slice(0, end);
+};
+
+/**
  * Replaces every !{styleName} placeholder in an HTML string with the matching value from cardParameters. A semicolon
  * at the end of a value is left out: Roll20's chat drops the styles after two in a row.
  *
@@ -330,7 +342,7 @@ export const replaceStyleInformation = function (outputLine, cardParmeters) {
   ];
 
   for (const style of styleList) {
-    outputLine = outputLine.replaceAll('!{' + style + '}', String(cardParmeters[style] ?? '').replace(/[;\s]+$/, ''));
+    outputLine = outputLine.replaceAll('!{' + style + '}', trimStyleEnd(String(cardParmeters[style] ?? '')));
   }
   return outputLine;
 };

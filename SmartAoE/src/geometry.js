@@ -749,8 +749,9 @@ export const getClosestGridPt = function (testPt, pageGrid, pageGridIncrement) {
   const centres = centresAround(testPt.x, pageGrid.columns, pageGridIncrement).flatMap((x) =>
     rows.map((y) => new pt(x, y)),
   );
-  return centres.reduce((nearest, centre) =>
-    distBetweenPts(centre, testPt) < distBetweenPts(nearest, testPt) ? centre : nearest,
+  return centres.reduce(
+    (nearest, centre) => (distBetweenPts(centre, testPt) < distBetweenPts(nearest, testPt) ? centre : nearest),
+    centres[0],
   );
 };
 

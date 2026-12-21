@@ -1,6 +1,7 @@
 /* The house UI (ready card, menu, settings, languages, Help handout) and the spell templates, run in the stub. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { replaceStyleInformation } from '../src/cards.js';
 import { createSandbox, decode } from './roll20-stub.mjs';
 
 const HELP = 'SmartAoE — Help & Reference';
@@ -444,6 +445,18 @@ test('every message is the same card: one width, one header with the icon, no st
     assert.doesNotMatch(html, /;\s*;/, 'Roll20 drops the styles after two semicolons');
     assert.doesNotMatch(html, /!\{/, 'no style placeholder is left');
   }
+});
+
+test('semicolons and spaces at the end of a style value are dropped, however many there are', () => {
+  const styled = (value) =>
+    replaceStyleInformation('<td style="color:!{oddrowfontcolor}">', { oddrowfontcolor: value });
+  assert.equal(styled('#fff ; ;'), '<td style="color:#fff">');
+  assert.equal(styled('a;b'), '<td style="color:a;b">');
+  assert.equal(styled(' ;'), '<td style="color:">');
+  const spaces = ' '.repeat(200000);
+  const start = Date.now();
+  assert.equal(styled(`a${spaces}b;`), `<td style="color:a${spaces}b">`);
+  assert.ok(Date.now() - start < 1000, 'a long run of spaces is quick');
 });
 
 test('in a right-to-left language every card and message runs from right to left', async () => {

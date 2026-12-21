@@ -432,17 +432,21 @@ export function chatText(text) {
 }
 
 /**
- * Builds the card for a message that is only text: a notice, the damage applied, or an error.
+ * Builds the card for a message that is only text: a notice, or the damage applied.
  *
  * @param {string} html - Trusted HTML.
- * @param {{error?: boolean}} [options] - Draw the header line and the text in the error colours.
  * @returns {string} HTML.
  */
-export function buildMessageCard(html, { error = false } = {}) {
-  return error
-    ? buildCard(scriptName, `<div style="color:${COLOR_ERROR_ON_CARD}">${html}</div>`, COLOR_FAILURE)
-    : buildCard(scriptName, html);
-}
+export const buildMessageCard = (html) => buildCard(scriptName, html);
+
+/**
+ * Builds the card for an error: the message card with its header line and text in the error colours.
+ *
+ * @param {string} html - Trusted HTML.
+ * @returns {string} HTML.
+ */
+const buildErrorCard = (html) =>
+  buildCard(scriptName, `<div style="color:${COLOR_ERROR_ON_CARD}">${html}</div>`, COLOR_FAILURE);
 
 /**
  * Sends a message to the caller of a command, as a card: whispered when whisperString is a /w prefix, public when it
@@ -464,6 +468,6 @@ export function sayLine(whisperString, text) {
  * @returns {void}
  */
 export function sayError(whisperString, text) {
-  const card = buildMessageCard(chatText(text), { error: true });
+  const card = buildErrorCard(chatText(text));
   sendChat(scriptName, `${whisperString} ${card}`.trim(), null, { noarchive: true });
 }
