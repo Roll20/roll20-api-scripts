@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: SmartAoE
  * Script: SmartAoE.js
- * Version: 1.1.1
- * Built: 2026-12-21T03:46:24.606Z
+ * Version: 1.1.2
+ * Built: 2026-12-21T14:40:33.074Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17,34 +17,34 @@ const SmartAoEMod = (() => {
   const scriptName = 'SmartAoE';
   /** The character SmartAoE makes for its control token, and the default --controlTokName. */
   const defaultControlTokName = 'AoEControlToken';
-  const version = '1.1.1';
+  const version = '1.1.2';
   const schemaVersion = '0.1';
 
   const tokenMarkerURLs = {};
 
   //Default look of the results card: the house palette (dark slate, light text, SmartAoE's orange accent), so it reads
-  //the same in Roll20's light and dark themes. Every value can still be changed per AoE with --titleCardBackground etc.
+  //the same in Roll20's light and dark themes, with the text of the other chat cards. Every value can still be changed
+  //per AoE with --titleCardBackground etc.
   const defaultParameters = {
-    leftmargin: '-42px',
     tableborder: '1px solid #4f6276;',
     tablebgcolor: '#19212b',
     tableborderradius: '4px;',
     tableshadow: '1px 1px 3px rgba(0,0,0,0.4);',
     title: 'SmartAoE',
-    titlecardbackground: 'linear-gradient(135deg, #33414f, #1e2733)',
+    titlecardbackground: '#1e2733',
     titlecardbottomborder: '2px solid #f4a261;',
-    titlefontface: 'Arial',
-    titlefontsize: '1.2em',
+    titlefontface: 'inherit',
+    titlefontsize: '1.05em',
     titlefontlineheight: '1.2em',
     descriptiontext: '',
     lineheight: 'normal',
     titlefontcolor: '#eef3f8',
-    subtitlefontsize: '13px',
-    subtitlefontface: 'Tahoma',
+    subtitlefontsize: '0.85em',
+    subtitlefontface: 'inherit',
     subtitlefontcolor: '#a7b5c3',
     subtitleseperator: ' &' + '#x2666; ',
-    bodyfontsize: '14px;',
-    bodyfontface: 'Helvetica',
+    bodyfontsize: 'inherit',
+    bodyfontface: 'inherit',
     oddrowbackground: '#19212b',
     evenrowbackground: '#222c38',
     oddrowfontcolor: '#e7edf3',
@@ -152,9 +152,9 @@ const SmartAoEMod = (() => {
   const COLOR_BUTTON_TEXT = '#ffffff';
   const COLOR_BUTTON_ALT_BG = '#26303c';
   const COLOR_BUTTON_ALT_BORDER = '#5d7186';
-  const COLOR_ERROR_BG = '#fee2e2';
-  const COLOR_ERROR_BORDER = '#991b1b';
-  const COLOR_ERROR_TEXT = '#991b1b';
+  const COLOR_FAILURE = '#b3261e';
+  // Error text on the dark card (COLOR_FAILURE is too dark to read there).
+  const COLOR_ERROR_ON_CARD = '#ffb4ab';
 
   // Afrikaans text for SmartAoE (translated from en-US).
   const TRANSLATION$n = {
@@ -470,7 +470,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'kaarttitel, subtitels en beskrywing (%br% = reëlbreuk)', def: 'SmartAoE' },
           hideNames: { values: 'wys teikens as Teiken_1, Teiken_2…', def: 'false' },
           whisper: { values: 'fluister die hele kaart / net die resultate', def: 'false' },
-          chatAvatars: { values: 'false as kletsavatars afgeskakel is', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -917,7 +916,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
           hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
           whisper: { values: 'xiuxiueja tota la targeta / només els resultats', def: 'false' },
-          chatAvatars: { values: 'false si els avatars del xat estan desactivats', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -1327,7 +1325,6 @@ const SmartAoEMod = (() => {
           cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
           hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
           whisper: { values: '以密語傳送整張卡片／僅結果', def: 'false' },
-          chatAvatars: { values: '若關閉了聊天頭像則設為 false', def: 'true' },
           styling: {
             values:
               '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',
@@ -1744,7 +1741,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'nadpis, podnadpisy a popis karty (%br% = nový řádek)', def: 'SmartAoE' },
           hideNames: { values: 'zobrazit cíle jako Target_1, Target_2…', def: 'false' },
           whisper: { values: 'pošeptat celou kartu / jen výsledky', def: 'false' },
-          chatAvatars: { values: 'false, pokud jsou avatary v chatu vypnuté', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -2177,7 +2173,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
           hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
           whisper: { values: 'hvisk hele kortet / kun resultaterne', def: 'false' },
-          chatAvatars: { values: 'false, hvis chat-avatarer er slået fra', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -2625,7 +2620,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'titel, ondertitels en beschrijving van de kaart (%br% = regeleinde)', def: 'SmartAoE' },
           hideNames: { values: 'doelwitten tonen als Doelwit_1, Doelwit_2…', def: 'false' },
           whisper: { values: 'de hele kaart fluisteren / alleen de resultaten', def: 'false' },
-          chatAvatars: { values: 'false als chatavatars uitgeschakeld zijn', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -3049,7 +3043,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'card title, subtitles and description (%br% = line break)', def: 'SmartAoE' },
           hideNames: { values: 'show targets as Target_1, Target_2…', def: 'false' },
           whisper: { values: 'whisper the whole card / only the results', def: 'false' },
-          chatAvatars: { values: 'false if chat avatars are turned off', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -3486,7 +3479,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'kortin otsikko, alaotsikot ja kuvaus (%br% = rivinvaihto)', def: 'SmartAoE' },
           hideNames: { values: 'näytä kohteet muodossa Kohde_1, Kohde_2…', def: 'false' },
           whisper: { values: 'kuiskaa koko kortti / vain tulokset', def: 'false' },
-          chatAvatars: { values: 'false, jos chat-avatarit on poistettu käytöstä', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -3931,7 +3923,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'titre, sous-titres et description de la carte (%br% = saut de ligne)', def: 'SmartAoE' },
           hideNames: { values: 'affiche les cibles comme Target_1, Target_2…', def: 'false' },
           whisper: { values: 'chuchote toute la carte / seulement les résultats', def: 'false' },
-          chatAvatars: { values: 'false si les avatars du chat sont désactivés', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -4378,7 +4369,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'Kartentitel, Untertitel und Beschreibung (%br% = Zeilenumbruch)', def: 'SmartAoE' },
           hideNames: { values: 'Ziele als Ziel_1, Ziel_2… anzeigen', def: 'false' },
           whisper: { values: 'ganze Karte flüstern / nur die Ergebnisse', def: 'false' },
-          chatAvatars: { values: 'false, wenn Chat-Avatare ausgeschaltet sind', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -4833,7 +4823,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'τίτλος κάρτας, υπότιτλοι και περιγραφή (%br% = αλλαγή γραμμής)', def: 'SmartAoE' },
           hideNames: { values: 'εμφάνιση στόχων ως Target_1, Target_2…', def: 'false' },
           whisper: { values: 'ψίθυρος ολόκληρης της κάρτας / μόνο των αποτελεσμάτων', def: 'false' },
-          chatAvatars: { values: 'false αν τα avatar της συνομιλίας είναι απενεργοποιημένα', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -5245,7 +5234,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },
           hideNames: { values: 'הצגת המטרות בשמות מטרה_1, מטרה_2…', def: 'false' },
           whisper: { values: 'לחישת הכרטיס כולו / רק התוצאות', def: 'false' },
-          chatAvatars: { values: 'false אם האווטארים בצ׳אט כבויים', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -5679,7 +5667,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'kártyacím, alcímek és leírás (%br% = sortörés)', def: 'SmartAoE' },
           hideNames: { values: 'célpontok megjelenítése így: Target_1, Target_2…', def: 'false' },
           whisper: { values: 'az egész kártya / csak az eredmények suttogása', def: 'false' },
-          chatAvatars: { values: 'false, ha a csevegő avatarjai ki vannak kapcsolva', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -6133,7 +6120,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'titolo, sottotitoli e descrizione del riquadro (%br% = a capo)', def: 'SmartAoE' },
           hideNames: { values: 'mostra i bersagli come Target_1, Target_2…', def: 'false' },
           whisper: { values: 'sussurra l’intero riquadro / solo i risultati', def: 'false' },
-          chatAvatars: { values: 'false se gli avatar della chat sono disattivati', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -6560,7 +6546,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'カードのタイトル、サブタイトル、説明（%br% = 改行）', def: 'SmartAoE' },
           hideNames: { values: '対象を「対象_1」「対象_2」…と表示する', def: 'false' },
           whisper: { values: 'カード全体／結果だけをささやく', def: 'false' },
-          chatAvatars: { values: 'チャット・アバターをオフにしている場合は false', def: 'true' },
           styling: {
             values:
               '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',
@@ -6969,7 +6954,6 @@ const SmartAoEMod = (() => {
           cardText: { values: '카드 제목, 부제목, 설명(%br% = 줄 바꿈)', def: 'SmartAoE' },
           hideNames: { values: '대상을 대상_1, 대상_2…로 표시', def: 'false' },
           whisper: { values: '카드 전체 / 결과만 귓속말로 보냄', def: 'false' },
-          chatAvatars: { values: '채팅 아바타를 껐다면 false', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -7390,7 +7374,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'tytuł, podtytuły i opis karty (%br% = nowa linia)', def: 'SmartAoE' },
           hideNames: { values: 'pokazuj cele jako Target_1, Target_2…', def: 'false' },
           whisper: { values: 'szepcz całą kartę / tylko wyniki', def: 'false' },
-          chatAvatars: { values: 'false, jeśli awatary na czacie są wyłączone', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -7838,7 +7821,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'título, subtítulos e descrição do cartão (%br% = quebra de linha)', def: 'SmartAoE' },
           hideNames: { values: 'mostrar os alvos como Target_1, Target_2…', def: 'false' },
           whisper: { values: 'sussurrar o cartão inteiro / só os resultados', def: 'false' },
-          chatAvatars: { values: 'false se os avatares do chat estiverem desativados', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -8279,7 +8261,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'título, subtítulos e descrição do cartão (%br% = quebra de linha)', def: 'SmartAoE' },
           hideNames: { values: 'mostrar os alvos como Target_1, Target_2…', def: 'false' },
           whisper: { values: 'sussurrar o cartão inteiro / só os resultados', def: 'false' },
-          chatAvatars: { values: 'false se os avatares do chat estiverem desligados', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -8707,7 +8688,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'заголовок, подзаголовки и описание карточки (%br% = перенос строки)', def: 'SmartAoE' },
           hideNames: { values: 'показывать цели как Target_1, Target_2…', def: 'false' },
           whisper: { values: 'шептать всю карточку / только результаты', def: 'false' },
-          chatAvatars: { values: 'false, если аватары в чате выключены', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -9159,7 +9139,6 @@ const SmartAoEMod = (() => {
           },
           hideNames: { values: 'muestra los objetivos como Target_1, Target_2…', def: 'false' },
           whisper: { values: 'susurra toda la tarjeta / solo los resultados', def: 'false' },
-          chatAvatars: { values: 'false si los avatares del chat están desactivados', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -9595,7 +9574,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
           hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
           whisper: { values: 'viska hela kortet / bara resultaten', def: 'false' },
-          chatAvatars: { values: 'false om chattavatarer är avstängda', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -10025,7 +10003,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
           hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
           whisper: { values: 'tüm kartı / yalnızca sonuçları fısılda', def: 'false' },
-          chatAvatars: { values: 'sohbet avatarları kapalıysa false', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -10462,7 +10439,6 @@ const SmartAoEMod = (() => {
           cardText: { values: 'заголовок, підзаголовки й опис картки (%br% = перенесення рядка)', def: 'SmartAoE' },
           hideNames: { values: 'показувати цілі як Target_1, Target_2…', def: 'false' },
           whisper: { values: 'шепотіти всю картку / лише результати', def: 'false' },
-          chatAvatars: { values: 'false, якщо аватари в чаті вимкнено', def: 'true' },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -11156,37 +11132,24 @@ const SmartAoEMod = (() => {
     'overflow:hidden',
   ].join(';');
 
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
+  const chatHeaderStyle = (accent) =>
+    [
+      `background:${COLOR_HEADER_BG}`,
+      `color:${COLOR_HEADER_TEXT}`,
+      'padding:4px 8px',
+      `border-bottom:2px solid ${accent}`,
+      'font-variant:small-caps',
+      'font-weight:bold',
+      'font-size:1.05em',
+      'text-align:center',
+      'letter-spacing:0.05em',
+    ].join(';');
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
   // The Mod's icon at the left of every card header (house style).
   const CHAT_ICON_STYLE =
     'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message (a GM extras line, a player's confirmation, the ready
-  // line): a small card with its own background and text colour, so it reads
-  // the same in Roll20's light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
 
   // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method, commits 0fb6754b, 48d4fe63 and 528f21ca): every
   // button in a grid or a column of rows has the same width and height and lines up with its neighbours. Each button
@@ -11391,30 +11354,18 @@ const SmartAoEMod = (() => {
    *
    * @param {string} title Header text (escaped).
    * @param {string} body Body HTML (trusted).
+   * @param {string} [accent=COLOR_ACCENT] Colour of the line under the header.
    * @returns {string} HTML string.
    */
-  function buildCard(title, body) {
+  function buildCard(title, body, accent = COLOR_ACCENT) {
     const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
     const html = [
       `<div style="${directed(CHAT_CARD_STYLE)}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${chatHeaderStyle(accent)}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
     return codeLtr(html);
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours, for a line
-   * that does not need a whole card.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return codeLtr(`<div style="${directed(style)}">${html}</div>`);
   }
 
   /**
@@ -11529,25 +11480,20 @@ const SmartAoEMod = (() => {
   }
 
   /**
-   * Builds an error box: light red with dark text, so it reads in both themes.
+   * Builds the card for a message that is only text: a notice, the damage applied, or an error.
    *
-   * @param {string} message - What went wrong (plain text).
+   * @param {string} html - Trusted HTML.
+   * @param {{error?: boolean}} [options] - Draw the header line and the text in the error colours.
    * @returns {string} HTML.
    */
-  function buildErrorBox(message) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    return codeLtr(`<div style="${directed(style)}">${chatText(message)}</div>`);
+  function buildMessageCard(html, { error = false } = {}) {
+    return error
+      ? buildCard(scriptName, `<div style="color:${COLOR_ERROR_ON_CARD}">${html}</div>`, COLOR_FAILURE)
+      : buildCard(scriptName, html);
   }
 
   /**
-   * Sends a one-line message to the caller of a command: whispered when whisperString is a /w prefix, public when it
+   * Sends a message to the caller of a command, as a card: whispered when whisperString is a /w prefix, public when it
    * is empty (as the command's other output).
    *
    * @param {string} whisperString - '/w "name"', '/w gm' or ''.
@@ -11555,18 +11501,19 @@ const SmartAoEMod = (() => {
    * @returns {void}
    */
   function sayLine(whisperString, text) {
-    sendChat(scriptName, `${whisperString} ${buildLine(chatText(text))}`.trim(), null, { noarchive: true });
+    sendChat(scriptName, `${whisperString} ${buildMessageCard(chatText(text))}`.trim(), null, { noarchive: true });
   }
 
   /**
-   * Sends an error box to the caller of a command (see sayLine).
+   * Sends an error card to the caller of a command (see sayLine).
    *
    * @param {string} whisperString - '/w "name"', '/w gm' or ''.
    * @param {string} text - Plain text.
    * @returns {void}
    */
   function sayError(whisperString, text) {
-    sendChat(scriptName, `${whisperString} ${buildErrorBox(text)}`.trim(), null, { noarchive: true });
+    const card = buildMessageCard(chatText(text), { error: true });
+    sendChat(scriptName, `${whisperString} ${card}`.trim(), null, { noarchive: true });
   }
 
   // ————— OBSERVERS (PUBLIC HOOKS) —————
@@ -12655,37 +12602,57 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Finds the grid-cell centre nearest to a point, searching only centres within one cell (70 * pageGridIncrement px)
-   * on each axis.
+   * The grid cells an AoE may cover: those on a page and a page's width and height beyond it on each side.
+   *
+   * @param {object} page - Roll20 page.
+   * @param {number} pageGridIncrement - Page snapping_increment.
+   * @returns {{columns:{first:number, last:number}, rows:{first:number, last:number}}} The first and last column and
+   *   row, counted in cells from the page's left and top edges.
+   */
+  const getPageGrid = function (page, pageGridIncrement) {
+    const cells = (pageSize) => {
+      const first = 0 - pageSize;
+      const count = Math.ceil(2 * pageSize * (1 / pageGridIncrement) - first);
+      return { first, last: first + Math.max(count - 1, 0) };
+    };
+    return { columns: cells(page.get('width')), rows: cells(page.get('height')) };
+  };
+
+  /**
+   * The centres of the column (or row) of cells a position is in and of its neighbours, lowest first. A position
+   * beyond the grid gives the outermost one.
+   *
+   * @param {number} position - Position in pixels.
+   * @param {{first:number, last:number}} cells - The columns (or rows), from getPageGrid.
+   * @param {number} pageGridIncrement - Page snapping_increment.
+   * @returns {number[]} The centres' positions in pixels.
+   */
+  const centresAround = function (position, cells, pageGridIncrement) {
+    const { first, last } = cells;
+    const steps = Math.floor(position / (70 * pageGridIncrement) - first);
+    return [steps - 1, steps, steps + 1].map((step) => {
+      const cell = Math.min(Math.max(first + step, first), last);
+      return 35 * pageGridIncrement + cell * 70 * pageGridIncrement;
+    });
+  };
+
+  /**
+   * Finds the grid-cell centre nearest to a point; of two as near, the one further left, then the one higher up. A
+   * point beyond the grid gives the nearest cell at its edge, so an AoE that reaches far off the page is cut off there.
    *
    * @param {{x:number, y:number}} testPt - Point in pixels.
-   * @param {pt[]} ptArray - Candidate grid-cell centres in pixels.
+   * @param {object} pageGrid - The page's cells, from getPageGrid.
    * @param {number} pageGridIncrement - Page snapping_increment.
-   * @returns {pt|undefined} The nearest centre, or undefined if none is within one cell.
+   * @returns {pt} The nearest centre.
    */
-  const getClosestGridPt = function (testPt, ptArray, pageGridIncrement) {
-    //first, filter out points in the master array that are farther than 1 unit away
-    const arr = ptArray.filter((pt) => {
-      if (
-        pt.x <= testPt.x + 70 * pageGridIncrement &&
-        pt.x >= testPt.x - 70 * pageGridIncrement &&
-        pt.y <= testPt.y + 70 * pageGridIncrement &&
-        pt.y >= testPt.y - 70 * pageGridIncrement
-      ) {
-        return true;
-      }
-    });
-
-    let minDist = 99999;
-    let d, idx;
-    arr.forEach((pt, i) => {
-      d = distBetweenPts(pt, testPt);
-      if (d < minDist) {
-        minDist = d;
-        idx = i;
-      }
-    });
-    return arr[idx];
+  const getClosestGridPt = function (testPt, pageGrid, pageGridIncrement) {
+    const rows = centresAround(testPt.y, pageGrid.rows, pageGridIncrement);
+    const centres = centresAround(testPt.x, pageGrid.columns, pageGridIncrement).flatMap((x) =>
+      rows.map((y) => new pt(x, y)),
+    );
+    return centres.reduce((nearest, centre) =>
+      distBetweenPts(centre, testPt) < distBetweenPts(nearest, testPt) ? centre : nearest,
+    );
   };
 
   //function taken from https://stackoverflow.com/questions/37224912/circle-line-segment-collision/37225895
@@ -12765,17 +12732,14 @@ const SmartAoEMod = (() => {
    *
    * @param {pt} minPt - Upper-left corner of the box, in pixels.
    * @param {pt} maxPt - Lower-right corner of the box, in pixels.
-   * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+   * @param {object} pageGrid - The page's cells, from getPageGrid.
    * @param {number} pageGridIncrement - Page snapping_increment.
    * @returns {{minX:number, maxX:number, minY:number, maxY:number}} Centre coordinates of the outermost cells.
    */
-  const getGridBounds = function (minPt, maxPt, pageGridCenters, pageGridIncrement) {
-    return {
-      minX: getClosestGridPt(minPt, pageGridCenters, pageGridIncrement).x,
-      maxX: getClosestGridPt(maxPt, pageGridCenters, pageGridIncrement).x,
-      minY: getClosestGridPt(minPt, pageGridCenters, pageGridIncrement).y,
-      maxY: getClosestGridPt(maxPt, pageGridCenters, pageGridIncrement).y,
-    };
+  const getGridBounds = function (minPt, maxPt, pageGrid, pageGridIncrement) {
+    const min = getClosestGridPt(minPt, pageGrid, pageGridIncrement);
+    const max = getClosestGridPt(maxPt, pageGrid, pageGridIncrement);
+    return { minX: min.x, maxX: max.x, minY: min.y, maxY: max.y };
   };
 
   /**
@@ -12787,17 +12751,17 @@ const SmartAoEMod = (() => {
    * @param {number} radY - Vertical half-size of the AoE, in pixels.
    * @param {number} offsetX - Horizontal origin offset, in pixels.
    * @param {number} offsetY - Vertical origin offset, in pixels.
-   * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+   * @param {object} pageGrid - The page's cells, from getPageGrid.
    * @param {number} pageGridIncrement - Page snapping_increment.
    * @returns {{minX:number, maxX:number, minY:number, maxY:number}} Centre coordinates of the outermost cells.
    */
-  const getOriginGridBounds = function (oPt, radX, radY, offsetX, offsetY, pageGridCenters, pageGridIncrement) {
+  const getOriginGridBounds = function (oPt, radX, radY, offsetX, offsetY, pageGrid, pageGridIncrement) {
     const searchX = radX + Math.abs(offsetX || 0);
     const searchY = radY + Math.abs(offsetY || 0);
     return getGridBounds(
       new pt(oPt.x - searchX, oPt.y - searchY),
       new pt(oPt.x + searchX, oPt.y + searchY),
-      pageGridCenters,
+      pageGrid,
       pageGridIncrement,
     );
   };
@@ -12919,7 +12883,7 @@ const SmartAoEMod = (() => {
    * inside it keeps that cell. For 'PFcircle', cells must also pass a Pathfinder distance check (cell centre, or
    * farthest corner if forceIntersection). All values in pixels.
    *
-   * @param {object} area - The page: pageGridCenters (every grid-cell centre), pageGridIncrement, pageScaleNumber (for
+   * @param {object} area - The page: pageGrid (its cells, from getPageGrid), pageGridIncrement, pageScaleNumber (for
    *   PF distances), and offsetX and offsetY (the origin's offset from the token centre, which widens the search box).
    * @param {object} circle - aoeType ('circle' or 'PFcircle'), minGridArea (minimum covered fraction of a cell, 0-1),
    *   rad (radius in pixels) and forceIntersection (for 'PFcircle', test the farthest corner instead of the centre).
@@ -12927,10 +12891,10 @@ const SmartAoEMod = (() => {
    * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
    */
   const getCircleLocations = function (area, circle, oPt) {
-    const { pageGridCenters, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
+    const { pageGrid, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
     const { aoeType, minGridArea, rad, forceIntersection } = circle;
     const cellArea = 70 * 70 * pageGridIncrement * pageGridIncrement;
-    const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGridCenters, pageGridIncrement);
+    const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGrid, pageGridIncrement);
     let cells = getCoveredCells(
       {
         isCornerInside: (p) => isPointInCircle(p, oPt, rad),
@@ -12964,20 +12928,20 @@ const SmartAoEMod = (() => {
    * kept; partly covered cells are clipped against the wall polygon and kept if the covered area is at least
    * minGridArea of a cell. All values in pixels.
    *
-   * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+   * @param {object} pageGrid - The page's cells, from getPageGrid.
    * @param {number} minGridArea - Minimum covered fraction of a cell (0-1).
    * @param {object} wallParams - From getWallParams: corners pt1-pt4 and extreme points pMinX, pMaxX, pMinY, pMaxY.
    * @param {number} pageGridIncrement - Page snapping_increment.
    * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
    */
-  const getWallLocations = function (pageGridCenters, minGridArea, wallParams, pageGridIncrement) {
+  const getWallLocations = function (pageGrid, minGridArea, wallParams, pageGridIncrement) {
     const wallAoEPolygon = [wallParams.pt1, wallParams.pt2, wallParams.pt3, wallParams.pt4, wallParams.pt1];
     const wallEdges = [0, 1, 2, 3].map((k) => [wallAoEPolygon[k], wallAoEPolygon[k + 1]]);
     const bounds = {
-      minX: getClosestGridPt(wallParams.pMinX, pageGridCenters, pageGridIncrement).x,
-      maxX: getClosestGridPt(wallParams.pMaxX, pageGridCenters, pageGridIncrement).x,
-      minY: getClosestGridPt(wallParams.pMinY, pageGridCenters, pageGridIncrement).y,
-      maxY: getClosestGridPt(wallParams.pMaxY, pageGridCenters, pageGridIncrement).y,
+      minX: getClosestGridPt(wallParams.pMinX, pageGrid, pageGridIncrement).x,
+      maxX: getClosestGridPt(wallParams.pMaxX, pageGrid, pageGridIncrement).x,
+      minY: getClosestGridPt(wallParams.pMinY, pageGrid, pageGridIncrement).y,
+      maxY: getClosestGridPt(wallParams.pMaxY, pageGrid, pageGridIncrement).y,
     };
     const cells = getCoveredCells(
       {
@@ -12998,7 +12962,7 @@ const SmartAoEMod = (() => {
    * by the offsets on each side. Cells fully inside are kept; partly covered cells are clipped and kept if the
    * covered area is at least minGridArea of a cell. All values in pixels.
    *
-   * @param {pt[]} pageGridCenters - Every grid-cell centre on the page.
+   * @param {object} pageGrid - The page's cells, from getPageGrid.
    * @param {number} minGridArea - Minimum covered fraction of a cell (0-1).
    * @param {pt} oPt - Square centre.
    * @param {number} rad - Half the side length in pixels.
@@ -13007,7 +12971,7 @@ const SmartAoEMod = (() => {
    * @param {number} offsetY - Vertical widening, in pixels.
    * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
    */
-  const getSquareLocations = function (pageGridCenters, minGridArea, oPt, rad, pageGridIncrement, offsetX, offsetY) {
+  const getSquareLocations = function (pageGrid, minGridArea, oPt, rad, pageGridIncrement, offsetX, offsetY) {
     const squareAoEPolygon = [
       new pt(oPt.x - rad - offsetX, oPt.y - rad - offsetY),
       new pt(oPt.x + rad + offsetX, oPt.y - rad - offsetY),
@@ -13024,7 +12988,7 @@ const SmartAoEMod = (() => {
       [squareAoEPolygon[0], squareAoEPolygon[1]],
       [squareAoEPolygon[2], squareAoEPolygon[3]],
     ];
-    const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGridCenters, pageGridIncrement);
+    const bounds = getOriginGridBounds(oPt, rad, rad, offsetX, offsetY, pageGrid, pageGridIncrement);
     const cells = getCoveredCells(
       {
         isCornerInside: (p) => isPointInPolygon(p, squareAoEPolygon),
@@ -13053,7 +13017,7 @@ const SmartAoEMod = (() => {
    * @returns {{xVals:number[], yVals:number[]}} Pixel centres of the covered cells.
    */
   const getConeLocations = function (area, cone, oPt, oSize) {
-    const { pageGridCenters, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
+    const { pageGrid, pageGridIncrement, pageScaleNumber, offsetX, offsetY } = area;
     const { aoeType, minGridArea, coneDirection, coneWidth, rad } = cone;
     const isFlatCone = aoeType === '5econe';
     let bbRadX;
@@ -13101,7 +13065,7 @@ const SmartAoEMod = (() => {
       return crossings; //a full circle has no arc ends to clip against
     };
 
-    const bounds = getOriginGridBounds(oPt, bbRadX, bbRadY, offsetX, offsetY, pageGridCenters, pageGridIncrement);
+    const bounds = getOriginGridBounds(oPt, bbRadX, bbRadY, offsetX, offsetY, pageGrid, pageGridIncrement);
     let cells = getCoveredCells(
       { isCornerInside: inCone, edgeCrossings, vertices: coneEndPts, farFrom: oPt },
       bounds,
@@ -14445,9 +14409,9 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Works out the grid cells covered by an AoE link by building the page's grid-cell centres and calling the
-   * shape-specific function for link.aoeType (cone types, square, wall, circle types, otherwise line). For a
-   * fixed-radius line the control point is first moved to the set length along the same bearing. Pixels throughout.
+   * Works out the grid cells covered by an AoE link by calling the shape-specific function for link.aoeType (cone
+   * types, square, wall, circle types, otherwise line). For a fixed-radius line the control point is first moved to the
+   * set length along the same bearing. Pixels throughout.
    *
    * @param {object} link - AoE link from state (aoeType, radius, coneWidth, minGridArea, aoeFloat, forceIntersection,
    *   pageID, ...).
@@ -14464,8 +14428,8 @@ const SmartAoEMod = (() => {
       return undefined;
     }
     const { offsetX, offsetY, gridIncrement: pageGridIncrement, scale: pageScaleNumber, wallParams } = ctx;
-    const pageGridCenters = gridCentres(page, pageGridIncrement);
-    const area = { pageGridCenters, pageGridIncrement, pageScaleNumber, offsetX, offsetY };
+    const pageGrid = getPageGrid(page, pageGridIncrement);
+    const area = { pageGrid, pageGridIncrement, pageScaleNumber, offsetX, offsetY };
     const { aoeType, minGridArea } = link;
 
     switch (aoeType) {
@@ -14483,11 +14447,11 @@ const SmartAoEMod = (() => {
         if (link.radius === 'variable' && !link.aoeFloat) {
           rad = Math.max(Math.abs(originPtPx.x - controlPtPx.x), Math.abs(originPtPx.y - controlPtPx.y));
         }
-        return getSquareLocations(pageGridCenters, minGridArea, originPtPx, rad, pageGridIncrement, offsetX, offsetY);
+        return getSquareLocations(pageGrid, minGridArea, originPtPx, rad, pageGridIncrement, offsetX, offsetY);
       }
       case 'wall':
         //wallParams were worked out by the caller, radius included
-        return getWallLocations(pageGridCenters, minGridArea, wallParams, pageGridIncrement);
+        return getWallLocations(pageGrid, minGridArea, wallParams, pageGridIncrement);
       case 'PFcircle':
       case 'circle': {
         let rad = link.radius;
@@ -14501,30 +14465,6 @@ const SmartAoEMod = (() => {
         // 'line' is the default
         return lineLocations(link, originPtPx, controlPtPx, pageGridIncrement);
     }
-  };
-
-  /**
-   * Every grid-cell centre on a page and a page's width and height beyond it on each side, in pixels.
-   *
-   * @param {object} page - Roll20 page.
-   * @param {number} pageGridIncrement - Page snapping_increment.
-   * @returns {pt[]} The centres, column by column.
-   */
-  const gridCentres = function (page, pageGridIncrement) {
-    const pageWidth = page.get('width');
-    const pageHeight = page.get('height');
-    const centres = [];
-    for (let i = 0 - pageWidth; i < 2 * pageWidth * (1 / pageGridIncrement); i++) {
-      for (let j = 0 - pageHeight; j < 2 * pageHeight * (1 / pageGridIncrement); j++) {
-        centres.push(
-          new pt(
-            35 * pageGridIncrement + i * 70 * pageGridIncrement,
-            35 * pageGridIncrement + j * 70 * pageGridIncrement,
-          ),
-        );
-      }
-    }
-    return centres;
   };
 
   /**
@@ -15546,7 +15486,6 @@ const SmartAoEMod = (() => {
       cardText: '--title / --leftSub / --rightSub / --desc',
       hideNames: '--hideNames',
       whisper: '--whisperAll / --whisperResults',
-      chatAvatars: '--chatAvatarsEnabled',
       styling: '--titleCardBackground …',
     },
   };
@@ -17255,9 +17194,8 @@ const SmartAoEMod = (() => {
     desc: describe,
     description: describe,
     ...Object.fromEntries(CARD_TEXT_OPTIONS.map((key) => [key, cardText(key)])),
-    chatavatarsenabled: (o, param) => {
-      o.cardParameters.leftmargin = isYes(param) ? '-42px' : '-12px';
-    },
+    //moved the results card for chat avatars; every card now lines up without it, so old macros may still send it
+    chatavatarsenabled: () => {},
     resource: readResource,
     spawnsound: text('spawnSound'),
     movesound: text('moveSound'),
@@ -18495,8 +18433,8 @@ const SmartAoEMod = (() => {
       sayError(whisperString, tr('messages.helpMissing'));
       return;
     }
-    const link = `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:${COLOR_ACCENT};background:${COLOR_CARD_BG_BOTTOM}">${chatText(tr('messages.helpLink'))}</a>`;
-    sendChat(scriptName, `${whisperString} ${buildLine(link)}`.trim(), null, { noarchive: true });
+    const link = `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:${COLOR_ACCENT};background:transparent">${chatText(tr('messages.helpLink'))}</a>`;
+    sendChat(scriptName, `${whisperString} ${buildMessageCard(link)}`.trim(), null, { noarchive: true });
   };
 
   /**
@@ -18695,13 +18633,14 @@ const SmartAoEMod = (() => {
   const cardDirection = () => getDirectionStyle(getConfig().language);
 
   /**
-   * Builds the opening HTML of the chat card: the outer container and the title/subtitle header.
+   * Builds the opening HTML of the results card: the outer container and the title/subtitle header, with the width,
+   * header and text of the house card (buildCard in chat.js) unless the style settings change them.
    * The subtitle is leftsub and rightsub joined by subtitleseperator, or whichever one is non-empty. Style
    * placeholders are filled from cardParameters.
    *
    * @param {object} cardParameters - Chat card style/content settings (title, leftsub, rightsub, subtitleseperator,
    *   colours, fonts).
-   * @returns {string} HTML for the card header (outer divs are closed later by buildTableBody/buildGMOutput).
+   * @returns {string} HTML for the card header (the outer div is closed later by buildTableBody).
    */
   const buildTitle = function (cardParameters) {
     let subtitle = '';
@@ -18715,22 +18654,21 @@ const SmartAoEMod = (() => {
       subtitle = cardParameters.rightsub;
     }
 
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px">`
-      : '';
-    let output =
-      `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}">` +
-      `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: ${startSide()}; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
-      `<div style="display: table-header-group; background-image: !{titlecardbackground}; border-bottom: !{titlecardbottomborder};">` +
-      `<div style="display: table-row;">` +
-      `<div style="display: table-cell; padding: 2px 2px; text-align: center; border-bottom: !{titlecardbottomborder}border-top-left-radius: !{tableborderradius};border-top-right-radius: !{tableborderradius};">` +
-      `<span style="font-family: !{titlefontface}; font-style:normal; font-size: !{titlefontsize}; line-height: !{titlefontlineheight}; font-weight: bold; color: !{titlefontcolor}; text-shadow: -1px 1px 0 #000, 1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;">${icon}${setApart(cardParameters.title)}</span>` +
-      `<br><span style="font-family: !{subtitlefontface}; font-variant: normal; font-size: !{subtitlefontsize}; font-style:normal; font-weight: bold; color: !{subtitlefontcolor}; ">${setApart(subtitle)}</span>` +
-      `</div>` +
-      `</div>` +
+    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
+    //a background of the caller's own may be a light one, so its title keeps an outline
+    const outline =
+      cardParameters.titlecardbackground === defaultParameters.titlecardbackground
+        ? ''
+        : ';text-shadow:-1px 1px 0 #000,1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000';
+    const output =
+      `<div style="${cardDirection()}width:100%;margin:2px auto;overflow:hidden;text-align:${startSide()};background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder};border-radius:!{tableborderradius};box-shadow:!{tableshadow}">` +
+      `<div style="padding:4px 8px;text-align:center;background:!{titlecardbackground};border-bottom:!{titlecardbottomborder}">` +
+      `<div style="font-family:!{titlefontface};font-size:!{titlefontsize};line-height:!{titlefontlineheight};color:!{titlefontcolor};font-weight:bold;font-variant:small-caps;letter-spacing:0.05em${outline}">${icon}${setApart(cardParameters.title)}</div>` +
+      (subtitle
+        ? `<div style="font-family:!{subtitlefontface};font-size:!{subtitlefontsize};color:!{subtitlefontcolor};font-weight:bold">${setApart(subtitle)}</div>`
+        : '') +
       `</div>`;
-    output = replaceStyleInformation(output, cardParameters);
-    return output;
+    return replaceStyleInformation(output, cardParameters);
   };
 
   //Inline roll for a plain-number damage formula. Roll20 can't start an inline roll with a negative number,
@@ -18787,9 +18725,9 @@ const SmartAoEMod = (() => {
    */
   const buildDamageRow = function (cardParameters, damRoll1, damType1, damRoll2 = '', damType2 = '') {
     const damageCell = (roll, type) =>
-      `<td style="width:270px;padding:3px;line-height: !{lineheight};width:100%;vertical-align:middle;text-align:center;font-weight:bold; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
+      `<td style="padding:3px;vertical-align:middle;text-align:center;font-weight:bold;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
       `<span>${escapeHtml(tr('card.dmg'))}</span>` +
-      `${roll}` +
+      ` ${roll} ` +
       `<span>${setApart(type)}</span>` +
       `</td>`;
 
@@ -18799,7 +18737,7 @@ const SmartAoEMod = (() => {
     }
 
     let output =
-      `<table style="width:270px; border-collapse:collapse; table-layout:fixed; width 270px; font-size:!{bodyfontsize}; font-family: !{bodyfontface}; border-bottom: 1px solid #4f6276;">` +
+      `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface};border-bottom:1px solid #4f6276">` +
       `<tr style="background: !{tablebgcolor}; text-align:center">${rowData}</tr>` +
       `</table>`;
 
@@ -18832,7 +18770,7 @@ const SmartAoEMod = (() => {
 
     let output =
       `<tr style="background: ${rowBackground}; color:${fontColor}; text-align:center;border-bottom: 1px solid #4f6276;">` +
-      `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
+      `<td style="padding:3px;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
       `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
       `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
       `<td style="width:58px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
@@ -18842,33 +18780,8 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Wraps the GM-only save rows (e.g. tokens on the GM layer) in their own table for a separate whisper to the GM.
-   * Closes the outer card divs opened by buildTitle.
-   *
-   * @param {string} saveRows - Concatenated HTML <tr> rows for GM-only targets.
-   * @param {object} cardParameters - Chat card style settings used to fill placeholders.
-   * @returns {string} HTML table for the GM whisper.
-   */
-  const buildGMOutput = function (saveRows, cardParameters) {
-    let output =
-      `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
-      `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
-      `<tr>` +
-      `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
-      `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
-      `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
-      `<td style="width:58px;font-weight:bold; padding: 2px 2px"></td>` +
-      `</tr>` +
-      `${saveRows}` +
-      `</table></div></div>`;
-
-    output = replaceStyleInformation(output, cardParameters);
-    return output;
-  };
-
-  /**
-   * Assembles the saving-throw table from the header row, the save rows and the description row, and closes the outer
-   * card divs opened by buildTitle.
+   * Assembles the saving-throw table from the header row, the save rows and the description row, and closes the
+   * card opened by buildTitle.
    *
    * @param {string} saveHeaderRow - HTML header row ('' to omit).
    * @param {string} saveRows - Concatenated HTML save rows ('' to omit).
@@ -18878,11 +18791,11 @@ const SmartAoEMod = (() => {
    */
   const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardParameters) {
     let output =
-      `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
+      `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
       `${saveHeaderRow}` +
       `${saveRows}` +
       `${descRow}` +
-      `</table></div></div>`;
+      `</table></div>`;
 
     output = replaceStyleInformation(output, cardParameters);
     return output;
@@ -18974,24 +18887,28 @@ const SmartAoEMod = (() => {
    *
    * @param {string} descText - Description text or HTML.
    * @param {object} cardParameters - Chat card style settings used to fill placeholders.
-   * @returns {string} HTML for the description row.
+   * @returns {string} HTML for the description row, or '' when there is no description.
    */
   const buildDescRow = function (descText, cardParameters) {
+    if (!descText) {
+      return '';
+    }
     //a description with no Hebrew keeps its own direction in a right-to-left card
     const direction = hasHebrew(descText) ? '' : getLtrBlockStyle(getConfig().language);
     let output =
-      `<desc style="background: !{tablebgcolor}; border-bottom-left-radius: !{tableborderradius};border-bottom-right-radius: !{tableborderradius};">` +
-      `<td colspan="4">` +
-      `<div style="text-align:justify;text-justify:inter-word; margin:2px 2px 2px 2px;border-top: 1px solid #4f6276;${direction}">${descText}</div>` +
+      `<tr style="background:!{tablebgcolor}">` +
+      `<td colspan="4" style="padding:3px 8px;border-top:1px solid #4f6276">` +
+      `<div style="text-align:justify;text-justify:inter-word; ${direction}">${descText}</div>` +
       `</td>` +
-      `</desc>`;
+      `</tr>`;
 
     output = replaceStyleInformation(output, cardParameters);
     return output;
   };
 
   /**
-   * Replaces every !{styleName} placeholder in an HTML string with the matching value from cardParameters.
+   * Replaces every !{styleName} placeholder in an HTML string with the matching value from cardParameters. A semicolon
+   * at the end of a value is left out: Roll20's chat drops the styles after two in a row.
    *
    * @param {string} outputLine - HTML containing !{...} placeholders.
    * @param {object} cardParmeters - Chat card style settings keyed by placeholder name.
@@ -19020,12 +18937,11 @@ const SmartAoEMod = (() => {
       'dicefontcolor',
       'dicefontsize',
       'descriptiontext',
-      'leftmargin',
       'oddrowfontcolor',
     ];
 
     for (const style of styleList) {
-      outputLine = outputLine.replaceAll('!{' + style + '}', cardParmeters[style]);
+      outputLine = outputLine.replaceAll('!{' + style + '}', String(cardParmeters[style] ?? '').replace(/[;\s]+$/, ''));
     }
     return outputLine;
   };
@@ -19187,9 +19103,11 @@ const SmartAoEMod = (() => {
       sendChat(scriptName, `${whisperString} ${damageLines(out.publicDamage)}`.trim());
     }
 
-    //GM output
+    //GM output: a card of its own, with the same title and headings
     if (gmSaveRolls) {
-      sendChat(scriptName, `/w gm ${buildGMOutput(gmSaveRolls, aoeLink.cardParameters)}`);
+      const { cardParameters } = aoeLink;
+      const gmTable = buildTableBody(buildSaveHeaderRow(cardParameters), gmSaveRolls, '', cardParameters);
+      sendChat(scriptName, `/w gm ${buildTitle(cardParameters)}${gmTable}`);
     }
     if (out.gmDamage.length > 0) {
       sendChat(scriptName, `/w gm ${damageLines(out.gmDamage)}`);
@@ -19251,12 +19169,12 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Builds the damage and healing lines posted after a results card as one-line messages.
+   * Builds the card with the damage and healing lines posted after a results card.
    *
    * @param {string[]} lines - Plain-text lines.
    * @returns {string} HTML.
    */
-  const damageLines = (lines) => buildLine(lines.map(chatText).join('<br>'));
+  const damageLines = (lines) => buildMessageCard(lines.map(chatText).join('<br>'));
 
   // ————— !smarttrigger —————
 
