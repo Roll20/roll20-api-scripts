@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.1.1] - 2026-12-21
+
+### Fixed
+
+- **"Cannot read properties of undefined (reading 'get')" when a token is moved.** If an AoE's control token (or caster) was deleted while the API sandbox was stopped, SmartAoE never heard about it and kept the AoE, and the next move of the other token stopped the sandbox. Such an AoE is now removed, with its drawing, its turn and any control token left over, the next time it is moved, triggered, queried or rotated.
+- **"Possible infinite loop detected" on a page with no grid.** On a page whose grid size is 0, SmartAoE stepped across the page 0 pixels at a time, so moving a control token never finished and Roll20 shut the sandbox down. Such a page is now treated as having 70 pixel squares, and the control token is made at its normal size instead of 0 pixels wide.
+- **Snapping a control token to a grid intersection** works out the nearest one directly instead of listing every intersection on the page, which could take very long on a large page with a small grid. A control token dropped well off the page snaps to the page's edge instead of causing an error.
+
 ## [1.1.0] - 2026-12-13
 
 SmartAoE gets spell templates for common area spells, the house look shared by MidNiteShadow7's Mods, settings, a menu and 24 languages.
