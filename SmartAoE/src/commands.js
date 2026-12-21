@@ -7,9 +7,8 @@ import { sayError, sayLine } from './chat.js';
 import { tr } from './text.js';
 import { scriptName } from './constants.js';
 import { addStatusMarkers, applyDamage } from './damage.js';
-import { deleteAoELinksAndControlToks } from './events.js';
+import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
 import { getCaller } from './help.js';
-import { getAoELinks } from './links.js';
 import { updateMapWithAoE } from './map.js';
 import { splitBeforeFlag } from './utils.js';
 
@@ -100,7 +99,7 @@ export const handleQueryCommand = async function (msg) {
   targetTok = getObj('graphic', targetTokID);
 
   if (targetTok) {
-    const aoeLinks = getAoELinks(targetTokID, true);
+    const aoeLinks = getLiveAoELinks(targetTokID, true);
 
     if (aoeLinks) {
       aoeLinks.links.forEach((link) => {
@@ -207,7 +206,7 @@ export const handleRotateOriginCommand = async function (msg) {
   }
   //"ccw" rotates the originPt counter-clockwise; anything else clockwise
   const direction = /ccw/i.exec(cmd[1]) ? -1 : 1;
-  const aoeLinks = getAoELinks(tok.get('id'));
+  const aoeLinks = getLiveAoELinks(tok.get('id'));
   if (!aoeLinks) {
     return;
   }
@@ -222,7 +221,6 @@ export const handleRotateOriginCommand = async function (msg) {
     link.originIndex = (((link.originIndex + direction) % count) + count) % count;
 
     const oTok = getObj('graphic', link.originTokID);
-    if (!oTok) return; //the caster token was deleted
     const offsetX = link.originPts[link.originIndex].x - oTok.get('left');
     const offsetY = link.originPts[link.originIndex].y - oTok.get('top');
     //Re-draw this AoE only (it used to redraw every linked AoE with this one's offsets)

@@ -9,6 +9,49 @@ import { deleteLinkedPaths } from './paths.js';
 import { modifyTurnTracker, playJukeboxTrack } from './utils.js';
 
 /**
+ * Removes AoEs that lost a token without SmartAoE being told, such as a control token deleted while the API sandbox
+ * was stopped. What is left of each goes, as it would have when the token was deleted: its drawing, turn and
+ * remaining control tokens.
+ *
+ * @param {object[]} stale - Links whose control or origin token no longer exists.
+ */
+const removeStaleLinks = function (stale) {
+  //out of state first, so that removing a control token below does not find its link again
+  state[scriptName].links = state[scriptName].links.filter((link) => !stale.includes(link));
+  stale.forEach((link) => {
+    deleteLinkedPaths(link.pathIDs || []);
+    modifyTurnTracker('remove', '', '', '', link.controlTokID, '');
+    if (link.controlTokID !== link.originTokID) {
+      removeToken(link.controlTokID);
+    }
+    //a wall's origin is a second control token, not the caster
+    if (link.aoeType === 'wall') {
+      removeToken(link.originTokID);
+    }
+  });
+  log(`${scriptName}: removed ${stale.length} AoE(s) whose control or origin token no longer exists.`);
+};
+
+/**
+ * As getAoELinks, but only gives AoEs that still have both their tokens, and removes any found that do not.
+ *
+ * @param {string} ID - Control/origin token id, or a target token id when fromTarget is true.
+ * @param {boolean} [fromTarget=false] - Search by area overlap with the target token instead of by id.
+ * @returns {{links:object[], indices:number[]}|undefined} As getAoELinks.
+ */
+export const getLiveAoELinks = function (ID, fromTarget = false) {
+  const found = getAoELinks(ID, fromTarget);
+  const stale = (found?.links ?? []).filter(
+    (link) => !getObj('graphic', link.controlTokID) || !getObj('graphic', link.originTokID),
+  );
+  if (stale.length === 0) {
+    return found;
+  }
+  removeStaleLinks(stale);
+  return getAoELinks(ID, fromTarget);
+};
+
+/**
  * 'change:graphic' handler. When a token linked to an AoE is moved, optionally snaps it to a grid intersection,
  * plays the move sound and redraws the linked AoE(s) via updateMapWithAoE. Ignores changes that do not alter
  * left/top.
@@ -28,7 +71,7 @@ export async function smartAoE_handleTokenChange(obj, prev) {
   }
 
   const tokID = obj.get('id');
-  const aoeLinks = getAoELinks(tokID);
+  const aoeLinks = getLiveAoELinks(tokID);
 
   //potentially force the AoEControlToken to snap to grid intersection for floating AoE squares
   let tempLinks = [];

@@ -5,10 +5,9 @@ import { tr } from './text.js';
 import { baseDamageFormula } from './cards.js';
 import { findTriggerToken } from './commands.js';
 import { resetCardCounters, scriptName } from './constants.js';
-import { deleteAoELinksAndControlToks } from './events.js';
+import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
 import { calcRectangleOverlapArea, getCellCoords, rectanglesOverlap, sortPathsByDistanceToOrigin } from './geometry.js';
 import { getCaller } from './help.js';
-import { getAoELinks } from './links.js';
 import { processTokenRolls, readCharacterValue, sortTokenRollsByLayer } from './parsing.js';
 import { pt } from './points.js';
 import { processMessagesMaster, sendErrorMessage } from './results.js';
@@ -238,7 +237,7 @@ export const handleTriggerCommand = async function (msg) {
   const gridIncrement = getObj('page', pageID).get('snapping_increment');
 
   //find links associated with the aoeControlToken
-  const aoeLinks = getAoELinks(tok.get('id'));
+  const aoeLinks = getLiveAoELinks(tok.get('id'));
   if (!aoeLinks) {
     whisperNotice(whisperString, tr('errors.notAnAoE'));
     return;
