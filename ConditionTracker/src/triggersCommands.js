@@ -34,6 +34,7 @@ import {
   TRIGGER_EVENTS,
   findTriggerHandout,
   loadTriggers,
+  resolveHeader,
   runBlock,
   writeTriggerLines,
 } from './triggers.js';
@@ -349,6 +350,24 @@ function deleteBlock(lines, key) {
 }
 
 /**
+ * Splits "<condition> <text>" after the condition, whose name may be more
+ * than one word ("Mortally Wounded").
+ *
+ * @param {string[]} words Words.
+ * @returns {{condition: string, text: string}} Condition, and the words after it.
+ */
+function splitCondition(words) {
+  for (let n = words.length; n > 1; n -= 1) {
+    const known = resolveHeader(words.slice(0, n).join(' '));
+    if (known?.condition && !known.text) {
+      return { condition: known.condition, text: words.slice(n).join(' ') };
+    }
+  }
+  const [condition = '', ...rest] = words;
+  return { condition, text: rest.join(' ') };
+}
+
+/**
  * Offers the conditions a new trigger can be for, or adds one.
  *
  * @param {string} playerId GM player id.
@@ -357,12 +376,11 @@ function deleteBlock(lines, key) {
  */
 function newTrigger(playerId, rest) {
   const locale = getConfig().language;
-  const [condition = '', ...words] = rest;
+  const { condition, text } = splitCondition(rest);
   if (!condition) {
     showNewTriggerStep(playerId, locale);
     return;
   }
-  const text = words.join(' ');
   const header =
     condition === '*'
       ? '*'
