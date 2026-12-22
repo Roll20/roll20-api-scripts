@@ -14,6 +14,7 @@ import {
   buildButton,
   buildButtonGrid,
   buildRemoveButton,
+  buildSecondaryButton,
   heading,
   htmlTable,
   rawHtml,
@@ -32,6 +33,7 @@ import {
   isAdvantageType,
   isCustomEffectType,
   isCustomTextCondition,
+  offeredConditions,
 } from './conditions.js';
 import {
   ATTACKER_ANY,
@@ -39,6 +41,7 @@ import {
   COLOR_BUTTON_BG,
   COMMAND,
   COMMAND_CLASSIFY,
+  COMMAND_CUSTOM,
   COMMAND_REPORT_TOKEN,
   COMMAND_SAVED,
   COMMAND_TRIGGERS,
@@ -57,6 +60,8 @@ import {
   SCRIPT_VERSION,
   VALID_EXHAUSTION_RULES,
 } from './constants.js';
+import { defaultDuration } from './customConditions.js';
+import { handleCustom } from './customConditionsCommands.js';
 import { formatDuration, parseDuration } from './durations.js';
 
 export { formatDuration } from './durations.js';
@@ -69,6 +74,7 @@ import {
   addActiveCondition,
   clearActorTokenOverride,
   createDefaultConfig,
+  defaultMarkers,
   ensureState,
   findActiveCondition,
   getActiveBySource,
@@ -739,12 +745,14 @@ function showConditionStep(playerId, args) {
   const profile = getSystemProfile(config.gameSystem);
   const base = buildWizardBase(args);
 
-  const standardButtons = profile.STANDARD_CONDITIONS.map((c) =>
+  const { standard, custom } = offeredConditions();
+
+  const standardButtons = standard.map((c) =>
     buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
   );
 
-  const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions()].map((c) =>
-    buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
+  const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions(), ...custom].map(
+    (c) => buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
   );
 
   const tableRows = buildTwoColumnRows(standardButtons, customButtons);
@@ -766,6 +774,9 @@ function showConditionStep(playerId, args) {
   body.push(
     htmlTable([t('ui.col.conditions', locale), t('ui.col.customEffects', locale)], tableRows)
   );
+  if (freshStart) {
+    body.push(buildSecondaryButton(t('ui.custom.title', locale), COMMAND_CUSTOM));
+  }
 
   whisper(playerId, t('ui.wizard.selectCondition', locale), body);
 }
@@ -989,7 +1000,8 @@ export function showPromptUi(playerId, args) {
   }
 
   const canonical = conditionRaw ? getCanonicalCondition(conditionRaw) : '';
-  const resolved = resolvePromptWizardArgs(args, canonical);
+  const duration = toText(args.duration) || defaultDuration(canonical);
+  const resolved = resolvePromptWizardArgs(duration ? { ...args, duration } : args, canonical);
   if (!resolved.valid) {
     whisperWarning(playerId, resolved.message);
     return;
@@ -1366,6 +1378,7 @@ const filled = (flag) => (args) => Boolean(args[flag]);
 const PRIMARY_ROUTES = [
   [given('multi-target'), (msg) => handleMultiTargetTrigger(msg)],
   [given('preset'), (msg, args) => handlePreset(msg.playerid, args)],
+  [given('custom'), (msg, args) => handleCustom(msg.playerid, args)],
   [given('prompt'), (msg, args) => showPromptUi(msg.playerid, args)],
   [filled('used'), (msg, args) => handleUsed(msg.playerid, args.used)],
   [filled('menu'), (msg, args) => showMenu(msg.playerid, args.menu)],
@@ -1467,7 +1480,8 @@ function prepareApply(playerId, args) {
   const locale = config.language;
   // Empty unless --lang names a language the Mod has
   const extraLocale = normalizeLocale(toText(args.lang));
-  const durationResult = parseDuration(args.duration, {
+  const duration = toText(args.duration) || defaultDuration(validation.condition);
+  const durationResult = parseDuration(duration, {
     sourceTokenId: validation.sourceToken.id,
     targetTokenId: validation.targetToken.id,
     currentTurnTokenId: getCurrentTurnTokenId(),
@@ -2147,6 +2161,7 @@ export function updateExhaustionConfig(playerId, option, value) {
  */
 export function resetConfig(playerId) {
   const defaultConfig = createDefaultConfig();
+  defaultConfig.markers = defaultMarkers(defaultConfig.gameSystem);
   setConfig(defaultConfig);
   installHandout(defaultConfig.language);
   whisper(
@@ -2210,12 +2225,12 @@ export function updateGameSystemConfig(playerId, value) {
   }
 
   const config = getConfig();
-  const profile = getSystemProfile(result.value);
+  const markers = defaultMarkers(result.value);
   applyConfigUpdate(
     playerId,
     (cfg) => {
       cfg.gameSystem = result.value;
-      cfg.markers = { ...profile.DEFAULT_MARKERS };
+      cfg.markers = markers;
     },
     t('ui.msg.gameSystemSet', config.language, { system: result.value })
   );
@@ -2471,6 +2486,7 @@ export function showMenu(playerId, menu) {
         [code(cmdReportToken), buildButton(t('ui.btn.reportToken', locale), cmdReportToken)],
         [code(cmdSaved), buildButton(t('ui.btn.savedEffects', locale), cmdSaved)],
         [code(cmdSavedSync), buildButton(t('ui.btn.syncSaved', locale), cmdSavedSync)],
+        [code(COMMAND_CUSTOM), buildButton(t('ui.custom.title', locale), COMMAND_CUSTOM)],
         [code(cmdTriggers), buildButton(t('ui.btn.editTriggers', locale), cmdTriggers)],
         [code(cmdRemoveMenu), buildButton(t('ui.btn.openRemovalList', locale), cmdRemoveMenu)],
         [code(cmdConfig), buildButton(t('ui.btn.showConfig', locale), cmdConfig)],
@@ -2554,7 +2570,8 @@ export function showConfig(playerId) {
   const config = getConfig();
   const locale = config.language;
   const profile = getSystemProfile(config.gameSystem);
-  const allConditions = [...profile.STANDARD_CONDITIONS, ...profile.CUSTOM_EFFECT_TYPES];
+  const { standard, custom } = offeredConditions();
+  const allConditions = [...standard, ...profile.CUSTOM_EFFECT_TYPES, ...custom];
   const markerRows = allConditions.map((condition) => [
     escapeHtml(getConditionDisplayName(condition, profile, locale)),
     code(config.markers[condition] || t('ui.system.noMarker', locale)),
