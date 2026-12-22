@@ -27,8 +27,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 	*/
 
 	const APINAME = "ScriptCards";
-	const APIVERSION = "4.0.1";
-	const NUMERIC_VERSION = "400010"
+	const APIVERSION = "4.0.2";
+	const NUMERIC_VERSION = "400020"
 	const APIAUTHOR = "Kurt Jaegers";
 	const debugMode = false;
 
@@ -40,7 +40,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		"buttonbackgroundcolor": "buttonbackground",
 		"concatentioncharacter": "concatenationcharacter",
 		"reentry": "reentrant",
-		"storagecharacterid": "storagecharid"
+		"storagecharacterid": "storagecharid",
+		"pemdas": "orderofoperations",
+		"bodmas": "orderofoperations",
+		"bidmas": "orderofoperations",
+		"bedmas": "orderofoperations",
+		"gemdas": "orderofoperations"
 	}
 
 	var lastExecutedByID;
@@ -113,6 +118,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		hidetitlecard: "0",
 		dontcheckbuttonsforapi: "0",
 		roundup: "0",
+		orderofoperations: "0",
 		buttonbackground: "#1C6EA4",
 		buttonbackgroundimage: "",
 		buttontextcolor: "White",
@@ -239,6 +245,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		"hidetitlecard",
 		"dontcheckbuttonsforapi",
 		"roundup",
+		"orderofoperations",
 		"usehollowdice",
 		"allowplaintextinrolls",
 		"showfromfornonwhispers",
@@ -332,7 +339,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 
 	const getActivePages = () => [...new Set([
 		Campaign().get('playerpageid'),
-		...Object.values(Campaign().get('playerspecificpages')),
+		...Object.values(Campaign().get('playerspecificpages') || {}),
 		...findObjs({
 			type: 'player',
 			online: true
@@ -1726,13 +1733,19 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					// Split the card into an array of tag-based (--) lines
 					//let cardWork = cardContent.match(/\{\{(.*?)\}\}/gis)
 					let cardWork = getFirstOutermostDoubleBraceBlock(cardContent);
+					if (cardWork === null) {
+						// Usually a ${ with no matching $}, which hides the closing }} of the script
+						log(`ScriptCards Error: Could not find the end of the script. Check for a \${ literal block with no matching \$}.`);
+						return;
+					}
 					//cardWork = cardWork.trim().slice(2, cardWork.length - 2);
 					cardWork = cardWork.trim().slice(2, -2);
 					if (cardWork) {
 						cardWork = cardWork.replaceAll("!{!{", "{{").replaceAll("!}!}", "}}");
 						//var cardLines = cardWork[0].substring(2, cardWork[0].length - 3).split("--")
 						if ((cardWork.indexOf("$}") > -1) && (cardWork.indexOf("${") > -1)) {
-							cardLines = splitOutsideProtectedBlocks(cardWork.substring(2, cardWork.length - 3), /--/);
+							// cardWork no longer has its {{ and }}, so it is split as it is
+							cardLines = splitOutsideProtectedBlocks(cardWork, /--/);
 						} else {
 							cardLines = cardWork.split("--");
 						}
@@ -1791,8 +1804,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						// Lines missing their | are reported once by checkScriptStructure(), not every time they run
 						let thisTag = await replaceVariableContent(getLineTag(cardLines[lineCounter], lineCounter, false), cardParameters, false);
 						const lowerTag = thisTag.toLowerCase();
+						// These statements split their content on | themselves, so an escaped \\| must
+						// reach them as it was written
 						const preserveObjectModificationEscapedPipes = lowerTag.startsWith("!a:")
 							|| lowerTag.startsWith("!c:")
+							|| lowerTag.startsWith("!t:")
+							|| lowerTag.charAt(0) === "c"
 							|| (String(cardParameters.beaconsheet) === "1" && lowerTag.startsWith("!or:"));
 						const lineContent = getLineContent(cardLines[lineCounter], preserveObjectModificationEscapedPipes);
 						let thisContent = await replaceVariableContent(lineContent, cardParameters, (thisTag.charAt(0) == "+" || thisTag.charAt(0) == "*" || thisTag.charAt(0) == "&"));
@@ -1858,7 +1875,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								} break;
 								case "z": handleZOrderSettingCommands(thisTag, thisContent); break;
 								case "~": await handleFunctionCommands(thisTag, thisContent, cardParameters, msg); break;
-								case "^": if (lineLabels[thisTag.substring(1)]) { lineCounter = lineLabels[thisTag.substring(1)] } else { log(`ScriptCards Error: Label ${jumpTo} is not defined on line ${lineCounter} (${thisTag}, ${thisContent})`) } break;
+								case "^": if (lineLabels[thisTag.substring(1)]) { lineCounter = lineLabels[thisTag.substring(1)] } else { log(`ScriptCards Error: Label ${thisTag.substring(1)} is not defined on line ${lineCounter} (${thisTag}, ${thisContent})`) } break;
 								case "@": handleAPICallCommands(thisTag, thisContent, cardParameters, msg); break;
 								case "#": handleCardSettingsCommands(thisTag, thisContent, cardParameters); break;
 								case "+": case "*": await handleOutputCommands(thisTag, thisContent, cardParameters); break;
@@ -1921,12 +1938,19 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 									if (params.length === 2 && (!params[0].toLowerCase().endsWith("each")) && (!params[0].toLowerCase().endsWith("until")) && (!params[0].toLowerCase().endsWith("while"))) { params.push("1"); } // Add a "1" as the assumed step value if only two parameters
 									if (params.length === 3) {
 										if (isNumeric(params[0]) && isNumeric(params[1]) && isNumeric(params[2]) && parseInt(params[2]) != 0) {
-											loopControl[loopCounter] = { loopType: "fornext", initial: parseInt(params[0]), current: parseInt(params[0]), end: parseInt(params[1]), step: parseInt(params[2]), nextIndex: lineCounter }
-											stringVariables[loopCounter] = params[0];
-											loopStack.push(loopCounter);
-											if (cardParameters.debug == 1) { log(`ScriptCards: Info - Beginning of loop ${loopCounter}`) }
+											var forStart = parseInt(params[0]), forEnd = parseInt(params[1]), forStep = parseInt(params[2]);
+											if ((forStep > 0 && forStart > forEnd) || (forStep < 0 && forStart < forEnd)) {
+												// The start is already past the end, so the loop body doesn't run at all
+												if (cardParameters.debug == 1) { log(`ScriptCards: Info - For...Next loop ${loopCounter} on line ${lineCounter} skipped because ${forStart} is already past ${forEnd}`) }
+												skipPastLoop(lineCounter, cardLines, loopCounter);
+											} else {
+												loopControl[loopCounter] = { loopType: "fornext", initial: forStart, current: forStart, end: forEnd, step: forStep, nextIndex: lineCounter }
+												stringVariables[loopCounter] = params[0];
+												loopStack.push(loopCounter);
+												if (cardParameters.debug == 1) { log(`ScriptCards: Info - Beginning of loop ${loopCounter}`) }
+											}
 										} else {
-											if (parseInt(params[2] == 0)) {
+											if (isNumeric(params[2]) && parseInt(params[2]) == 0) {
 												log(`ScriptCards: Error - cannot use loop step of 0 at line ${lineCounter}`)
 											} else {
 												log(`ScriptCards: Error - loop initialization contains non-numeric values on line ${lineCounter}`)
@@ -2505,7 +2529,11 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 			switch (thisMatch.charAt(1)) {
 				case "&":
 					// Replace a string variable
-					if (thisMatch.match(/(?<=\[\&).*?(?=[\(])/g) != null) {
+					if (thisMatch.startsWith("[&zwnj;")) {
+						// Not a variable: flavor text that cleanUpRollSpacing marked with &zwnj; in a
+						// roll's text. Put it back as written, including any parentheses.
+						replacement = "[" + thisMatch.substring(7, thisMatch.length - 1).replace(/zwnj;/g, "") + "]";
+					} else if (thisMatch.match(/(?<=\[\&).*?(?=[\(])/g) != null) {
 						// String variable with substring information
 						var vName = thisMatch.match(/(?<=\[\&).*?(?=[\(])/g)[0];
 						if (stringVariables[vName] != null) {
@@ -2550,7 +2578,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										case "iincludes":
 											if (substringInfo.length == 2) {
 												var c1 = stringVariables[vName]; var c2 = substringInfo[1]
-												if (substringInfo[0].toLowerCase().startsWith("i")) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
+												if (/^i(contains|includes|indexof|lastindexof)$/.test(substringInfo[0].toLowerCase())) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
 												if (c1.includes(c2)) {
 													replacement = "1"
 												} else {
@@ -2584,7 +2612,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										case "iindexof":
 											if (substringInfo.length == 2) {
 												var c1 = stringVariables[vName]; var c2 = substringInfo[1]
-												if (substringInfo[0].toLowerCase().startsWith("i")) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
+												if (/^i(contains|includes|indexof|lastindexof)$/.test(substringInfo[0].toLowerCase())) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
 												replacement = c1.indexOf(c2);
 											} else {
 												replacement = "Indexof Argument Error"
@@ -2596,7 +2624,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										case "ilastindexof":
 											if (substringInfo.length == 2) {
 												var c1 = stringVariables[vName]; var c2 = substringInfo[1]
-												if (substringInfo[0].toLowerCase().startsWith("i")) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
+												if (/^i(contains|includes|indexof|lastindexof)$/.test(substringInfo[0].toLowerCase())) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
 												replacement = c1.lastIndexOf(c2);
 											} else {
 												replacement = "Indexof Argument Error"
@@ -2615,14 +2643,11 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										case "replaceall":
 											if (substringInfo.length == 3) {
 												try {
-													if (substringInfo[2].indexOf(substringInfo[1]) == -1) {
-														var str = stringVariables[vName];
-														while (str.includes(substringInfo[1])) { str = str.replace(substringInfo[1], substringInfo[2]) }
-														replacement = str;
-													} else {
-														log(`ScriptCards Error : Replace all string cannot contain the search string: ${substringInfo[0]}, ${substringInfo[1]}, ${substringInfo[2]}`);
-														replacement = stringVariables[vName];
-													}
+													// Replaces each occurrence in the original value once. An empty
+													// search string leaves the value unchanged.
+													replacement = substringInfo[1] === ""
+														? stringVariables[vName]
+														: stringVariables[vName].split(substringInfo[1]).join(substringInfo[2]);
 												} catch (e) {
 													log(e);
 												}
@@ -2864,8 +2889,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						vName = thisMatch.substring(2, thisMatch.indexOf(":"));
 						rollFormula = thisMatch.substring(thisMatch.indexOf(":") + 1, thisMatch.length - 1);
 					}
-					rollVariables[vName] = await parseDiceRoll(rollFormula, cardParameters);
-					replacement = rollVariables[vName]["Total"]
+					var inlineRoll = await setRollVariable(vName, rollFormula, cardParameters);
+					replacement = inlineRoll ? inlineRoll.Total : "";
 					break;
 
 				case "@":
@@ -3064,17 +3089,20 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						var objectInfo = StripAndSplit(thisMatch, ":");
 						replacement = ""
 
-						if (state[objectInfo[1]] != null) {
-							var baseObj = state[objectInfo[1]]
-							for (var ai = 2; ai < objectInfo.length; ai++) {
-								if (Object.prototype.hasOwnProperty.call(baseObj, objectInfo[ai])) {
-									baseObj = baseObj[objectInfo[ai]]
-								} else {
-									replacement = "StateObjectReferenceError"
-								}
+						// Walk down the keys, stopping at the first one that doesn't exist
+						var baseObj = state;
+						var stateKeyFound = true;
+						for (var ai = 1; ai < objectInfo.length; ai++) {
+							if (baseObj !== null && typeof baseObj === "object" && Object.prototype.hasOwnProperty.call(baseObj, objectInfo[ai])) {
+								baseObj = baseObj[objectInfo[ai]]
+							} else {
+								stateKeyFound = false;
+								break;
 							}
 						}
-						if (replacement !== "StateObjectReferenceError") {
+						if (!stateKeyFound || baseObj === undefined || baseObj === null) {
+							replacement = "StateObjectReferenceError"
+						} else {
 							replacement = baseObj.toString() == "[object Object]" ? JSON.stringify(baseObj) : baseObj.toString();
 						}
 					}
@@ -3301,12 +3329,177 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 	}
 
 	// Take a "Roll Text" string (ie, "1d20 + 5 [Str] + 3 [Prof]") and execute the rolls.
+	// Arithmetic evaluator used by parseDiceRoll when the orderofoperations setting is on.
+	// parseDiceRoll still reads the roll from left to right, but instead of applying each
+	// operator to a running total right away, it passes values, operators, parentheses and
+	// {functions} to this evaluator, which applies precedence: ( ) first, then ^ (grouping
+	// from the right, so 2^3^2 is 2^9), then * / \ %, then + -. Nothing here uses eval().
+	//
+	// Each value carries two numbers: t, which counts toward the roll's Total, and b, which
+	// counts toward its Base. b is null for anything that isn't a dice roll, and a null
+	// operand drops out of a Base calculation, so Base stays "the dice part" of the roll
+	// (as it does in left-to-right mode). {functions} change only t, also as before.
+	function createOrderOfOperationsEvaluator(cardParameters) {
+		const precedenceLevels = [["*", "/", "\\", "%"], ["+", "-"]];
+		var groups = [newGroup()];
+
+		function newGroup() {
+			return { terms: [], pendingOperator: "+", roundPrecision: null };
+		}
+
+		function currentGroup() {
+			return groups[groups.length - 1];
+		}
+
+		function applyOperator(left, operator, right) {
+			switch (operator) {
+				case "+": return left + right;
+				case "-": return left - right;
+				case "*": return left * right;
+				case "/": return left / right;
+				case "%": return left % right;
+				case "^": return Math.pow(left, right);
+				case "\\": return cardParameters.roundup == "0" ? Math.floor(left / right) : Math.ceil(left / right);
+			}
+			return left;
+		}
+
+		function applyBaseOperator(left, operator, right) {
+			if (left === null && right === null) { return null; }
+			if (right === null) { return left; }
+			if (left === null) { return operator == "-" ? -right : right; }
+			return applyOperator(left, operator, right);
+		}
+
+		function combine(left, operator, right) {
+			return { t: applyOperator(left.t, operator, right.t), b: applyBaseOperator(left.b, operator, right.b) };
+		}
+
+		// Works out a list of { operator, value } terms with precedence and returns one value.
+		function reduceTerms(terms) {
+			if (terms.length == 0) { return { t: 0, b: null }; }
+			var values = [];
+			var operators = [];
+			for (var i = 0; i < terms.length; i++) {
+				if (i == 0) {
+					// An operator with nothing to its left applies to an implied 0, as in
+					// left-to-right mode (so "-1d6" is negative).
+					if (terms[i].operator !== "+") {
+						values.push({ t: 0, b: null });
+						operators.push(terms[i].operator);
+					}
+				} else {
+					operators.push(terms[i].operator);
+				}
+				values.push(terms[i].value);
+			}
+			for (var i = operators.length - 1; i >= 0; i--) {
+				if (operators[i] == "^") {
+					values.splice(i, 2, combine(values[i], "^", values[i + 1]));
+					operators.splice(i, 1);
+				}
+			}
+			precedenceLevels.forEach(function (level) {
+				var i = 0;
+				while (i < operators.length) {
+					if (level.includes(operators[i])) {
+						values.splice(i, 2, combine(values[i], operators[i], values[i + 1]));
+						operators.splice(i, 1);
+					} else {
+						i++;
+					}
+				}
+			});
+			return values[0];
+		}
+
+		function addTerm(value) {
+			var group = currentGroup();
+			group.terms.push({ operator: group.pendingOperator, value: value });
+			group.roundPrecision = null;
+		}
+
+		return {
+			// Sets the operator for the next value. As in left-to-right mode, it stays set
+			// until another operator replaces it.
+			setOperator: function (operator) {
+				currentGroup().pendingOperator = operator;
+			},
+
+			addValue: function (total, base) {
+				addTerm({ t: total, b: base === undefined ? null : base });
+			},
+
+			openGroup: function () {
+				groups.push(newGroup());
+			},
+
+			// Returns false for a ) with no matching (, which is then ignored.
+			closeGroup: function () {
+				if (groups.length < 2) { return false; }
+				var group = groups.pop();
+				addTerm(reduceTerms(group.terms));
+				return true;
+			},
+
+			// The value of everything so far in the innermost open group, which is what a
+			// {function} acts on.
+			currentGroupTotal: function () {
+				return reduceTerms(currentGroup().terms).t;
+			},
+
+			// Replaces the innermost open group's contents with the result of a {function}.
+			// roundPrecision is set for {ROUND:n}, so that if nothing follows it, the final
+			// Total keeps its fixed decimal places (for example 3.50).
+			replaceCurrentGroup: function (total, roundPrecision) {
+				var group = currentGroup();
+				var base = reduceTerms(group.terms).b;
+				group.terms = [{ operator: "+", value: { t: total, b: base } }];
+				group.roundPrecision = roundPrecision === undefined ? null : roundPrecision;
+			},
+
+			// A table or array roll replaces the value of the innermost open group, as it
+			// replaces the whole Total in left-to-right mode.
+			resetCurrentGroup: function (total, base) {
+				var group = currentGroup();
+				group.terms = [{ operator: "+", value: { t: total, b: base } }];
+				group.roundPrecision = null;
+			},
+
+			// Closes any groups left open and returns the result.
+			finish: function () {
+				var unclosedGroups = groups.length - 1;
+				while (groups.length > 1) {
+					var group = groups.pop();
+					addTerm(reduceTerms(group.terms));
+				}
+				var result = reduceTerms(groups[0].terms);
+				var total = result.t;
+				if (groups[0].roundPrecision !== null && typeof total === "number") {
+					total = total.toFixed(groups[0].roundPrecision);
+				}
+				return { total: total, base: result.b === null ? 0 : result.b, unclosedGroups: unclosedGroups };
+			}
+		};
+	}
+
+	// Evaluates rollText and stores the result as a roll variable. While disablerollprocessing
+	// is on, parseDiceRoll returns null and the variable keeps whatever value it had.
+	async function setRollVariable(variableName, rollText, cardParameters) {
+		const rollResult = await parseDiceRoll(rollText, cardParameters);
+		if (rollResult) { rollVariables[variableName] = rollResult; }
+		return rollResult;
+	}
+
+	// Returns null, without evaluating anything, while disablerollprocessing is on.
 	async function parseDiceRoll(rollText, cardParameters) {
-		if (cardParameters.disablerollprocessing !== "0") { return content; }
+		if (cardParameters.disablerollprocessing !== "0") { return null; }
 		rollText = await replaceVariableContent(rollText, cardParameters, false);
 		rollText = removeBRs(rollText);
 		rollText = removeTags(rollText);
-		rollText = cleanUpRollSpacing(rollText);
+		const useOrderOfOperations = cardParameters.orderofoperations == "1";
+		const evaluator = useOrderOfOperations ? createOrderOfOperationsEvaluator(cardParameters) : null;
+		rollText = cleanUpRollSpacing(rollText, useOrderOfOperations);
 		rollText = rollText.trim();
 		var rollComponents = rollText.split(" ");
 		var rollResult = {
@@ -3386,7 +3579,9 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					}
 				}
 
-				switch (currentOperator) {
+				if (useOrderOfOperations) {
+					evaluator.addValue(thisRollHandled.rollTotal, thisRollHandled.dontBase ? null : thisRollHandled.rollTotal);
+				} else switch (currentOperator) {
 					case "+": rollResult.Total += thisRollHandled.rollTotal; if (!thisRollHandled.dontBase) { rollResult.Base += thisRollHandled.rollTotal; } break;
 					case "-": rollResult.Total -= thisRollHandled.rollTotal; if (!thisRollHandled.dontBase) { rollResult.Base -= thisRollHandled.rollTotal; } break;
 					case "*": rollResult.Total *= thisRollHandled.rollTotal; if (!thisRollHandled.dontBase) { rollResult.Base *= thisRollHandled.rollTotal; } break;
@@ -3432,6 +3627,10 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							operation = "CLAMP";
 						}
 					}
+					// With orderofoperations on, a function acts on everything to its left inside
+					// its own parentheses (or the whole roll so far, outside any parentheses).
+					var functionChangedTotal = true;
+					if (useOrderOfOperations) { rollResult.Total = evaluator.currentGroupTotal(); }
 					switch (operation.toLowerCase()) {
 						case "abs":
 							rollResult.Total = Math.abs(rollResult.Total);
@@ -3518,6 +3717,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 
 						case "pad":
 							rollResult.PaddingDigits = value1;
+							functionChangedTotal = false;
 							break;
 
 						case "min":
@@ -3543,18 +3743,43 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							}
 							rollResult.Text += `{CLAMP:${value1}:${value2}}`;
 							break;
+
+						default:
+							functionChangedTotal = false;
+							break;
+					}
+					if (useOrderOfOperations && functionChangedTotal) {
+						if (operation == "ROUND:") {
+							evaluator.replaceCurrentGroup(Number(rollResult.Total), precision);
+						} else {
+							evaluator.replaceCurrentGroup(rollResult.Total);
+						}
 					}
 				}
 			}
 
 			// An operator
 			if (!componentHandled) {
-				if (text.match(/^[\+\-\*\/\\\%]$/)) {// && !text.match(/^-\d*$/)) {
+				if (text.match(/^[\+\-\*\/\\\%]$/) || (useOrderOfOperations && text == "^")) {// && !text.match(/^-\d*$/)) {
 					componentHandled = true;
 					currentOperator = text;
-					componentHandled = true;
+					if (useOrderOfOperations) { evaluator.setOperator(text); }
 					//rollResult.Text += `${currentOperator} `;
 					rollResult.Text += currentOperator == "*" ? "x " : currentOperator + " ";
+				}
+			}
+
+			// Grouping parentheses (orderofoperations only; cleanUpRollSpacing has made each
+			// one a separate component)
+			if (!componentHandled && useOrderOfOperations && (text == "(" || text == ")")) {
+				componentHandled = true;
+				if (text == "(") {
+					evaluator.openGroup();
+					rollResult.Text += "(";
+				} else if (evaluator.closeGroup()) {
+					rollResult.Text = rollResult.Text.trimEnd() + ") ";
+				} else if (cardParameters.debug == "1") {
+					log(`ScriptCards: Ignoring ) with no matching ( in roll: ${rollText}`);
 				}
 			}
 
@@ -3571,7 +3796,9 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					componentHandled = true;
 					rollResult.Text += `${text} `;
 
-					if (!isNaN(text)) {
+					if (useOrderOfOperations) {
+						if (text !== "" && !isNaN(text)) { evaluator.addValue(Number(text), null); }
+					} else if (!isNaN(text)) {
 						switch (currentOperator) {
 							case "+": rollResult.Total += Number(text.replace("#", "")); break;
 							case "-": rollResult.Total -= Number(text.replace("#", "")); break;
@@ -3598,7 +3825,9 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						rollResult.Text += `${thisValue} `;
 					}
 
-					switch (currentOperator) {
+					if (useOrderOfOperations) {
+						evaluator.addValue(thisValue, null);
+					} else switch (currentOperator) {
 						case "+": rollResult.Total += thisValue; break;
 						case "-": rollResult.Total -= thisValue; break;
 						case "*": rollResult.Total *= thisValue; break;
@@ -3624,6 +3853,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						rollResult.Text = tableResult[0];
 						rollResult.tableEntryValue = isNaN(rollResult.tableEntryText) ? 0 : parseInt(rollResult.tableEntryText);
 						rollResult.tableEntryWeight = tableResult[3];
+						if (useOrderOfOperations) { evaluator.resetCurrentGroup(tableResult[2], tableResult[2]); }
 					}
 				}
 
@@ -3640,6 +3870,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						rollResult.Text = arrayResult[0];
 						rollResult.tableEntryValue = isNaN(rollResult.tableEntryText) ? 0 : parseInt(rollResult.tableEntryText);
 						rollResult.tableEntryWeight = arrayResult[3];
+						if (useOrderOfOperations) { evaluator.resetCurrentGroup(arrayResult[2], arrayResult[2]); }
 					}
 				}
 			}
@@ -3674,6 +3905,16 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 			}
 		}
 
+		if (useOrderOfOperations) {
+			var evaluated = evaluator.finish();
+			rollResult.Total = evaluated.total;
+			rollResult.Base = evaluated.base;
+			if (evaluated.unclosedGroups > 0) {
+				rollResult.Text = rollResult.Text.trimEnd() + ")".repeat(evaluated.unclosedGroups) + " ";
+				if (cardParameters.debug == "1") { log(`ScriptCards: Closed ${evaluated.unclosedGroups} unmatched ( at the end of roll: ${rollText}`); }
+			}
+		}
+
 		if (hadOne && hadAce) { rollResult.Style = cardParameters.styleboth; }
 		if (hadOne && !hadAce) { rollResult.Style = cardParameters.stylefumble; }
 		if (!hadOne && hadAce) { rollResult.Style = cardParameters.stylecrit; }
@@ -3688,7 +3929,28 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		return rollResult;
 	}
 
-	function cleanUpRollSpacing(input) {
+	// Puts spaces around ( ) and ^ so each is its own roll component, except inside [...]
+	// (flavor text, table names) and {...} (functions), where they are left alone.
+	function spaceOutGroupingAndExponents(input) {
+		var output = "";
+		var bracketDepth = 0;
+		var braceDepth = 0;
+		for (const ch of input) {
+			if (ch == "[") { bracketDepth++; }
+			else if (ch == "]" && bracketDepth > 0) { bracketDepth--; }
+			else if (ch == "{") { braceDepth++; }
+			else if (ch == "}" && braceDepth > 0) { braceDepth--; }
+			if (bracketDepth == 0 && braceDepth == 0 && (ch == "(" || ch == ")" || ch == "^")) {
+				output += ` ${ch} `;
+			} else {
+				output += ch;
+			}
+		}
+		return output;
+	}
+
+	function cleanUpRollSpacing(input, useOrderOfOperations = false) {
+		if (useOrderOfOperations) { input = spaceOutGroupingAndExponents(input); }
 		input = input.replace(/\+/g, " + ");
 		//input = input.replace(/\-(?![^[]*?])/g, " - ");
 		input = input.replace(/(?<![:])\-(?![^[]*?])/g, " - ");
@@ -3703,8 +3965,9 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		input = input.replace(/\* \- /g, "* -");
 		input = input.replace(/\- \- /g, "- -");
 		input = input.replace(/\/ \- /g, "/ -");
-		input = input.replace(/\\ \- /g, "\ -");
+		input = input.replace(/\\ \- /g, "\\ -");
 		input = input.replace(/\% \- /g, "% -");
+		if (useOrderOfOperations) { input = input.replace(/\^ \- /g, "^ -"); }
 		return input;
 	}
 
@@ -4360,9 +4623,15 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 
 	// Despite the name, this function takes a semicolon separated value string and returns an
 	// array of objects. Used to parse parameter lists to gosub branches.
-	function CSVtoArray(text) {
-		var re_valid = /^\s*(?:'[^'\\]*(?:\\[\S\s][^'\\]*)*'|"[^"\\]*(?:\\[\S\s][^"\\]*)*"|[^;'"\s\\]*(?:\s+[^;'"\s\\]+)*)\s*(?:;\s*(?:'[^'\\]*(?:\\[\S\s][^'\\]*)*'|"[^"\\]*(?:\\[\S\s][^"\\]*)*"|[^;'"\s]*(?:\s+[^;'"\s\\]+)*)\s*)*$/;
-		var re_value = /(?!\s*$)\s*(?:'([^'\\]*(?:\\[\S\s][^'\\]*)*)'|"([^"\\]*(?:\\[\S\s][^"\\]*)*)"|([^;'"\s]*(?:\s+[^;'"\s\\]+)*))\s*(?:;|$)/g;
+	// delimiter separates the values (one character, ; by default). Procedure calls pass the
+	// parameterdelimiter setting. In the patterns below, ; stands for the delimiter.
+	function CSVtoArray(text, delimiter = ";") {
+		if (typeof delimiter !== "string" || delimiter.length !== 1) {
+			return text.split(delimiter);
+		}
+		const d = delimiter.replace(/[\\^$.*+?()[\]{}|\/-]/g, "\\$&");
+		var re_valid = new RegExp(/^\s*(?:'[^'\\]*(?:\\[\S\s][^'\\]*)*'|"[^"\\]*(?:\\[\S\s][^"\\]*)*"|[^;'"\s\\]*(?:\s+[^;'"\s\\]+)*)\s*(?:;\s*(?:'[^'\\]*(?:\\[\S\s][^'\\]*)*'|"[^"\\]*(?:\\[\S\s][^"\\]*)*"|[^;'"\s]*(?:\s+[^;'"\s\\]+)*)\s*)*$/.source.replaceAll(";", d));
+		var re_value = new RegExp(/(?!\s*$)\s*(?:'([^'\\]*(?:\\[\S\s][^'\\]*)*)'|"([^"\\]*(?:\\[\S\s][^"\\]*)*)"|([^;'"\s]*(?:\s+[^;'"\s\\]+)*))\s*(?:;|$)/.source.replaceAll(";", d), "g");
 		// Return NULL if input string is not well formed CSV string.
 		if (!re_valid.test(text)) {
 			log(`ScriptCards Error: Parameter content is not valid. Do you have unescaped quotes or qoutes not surrounding escaped values? (${text})`)
@@ -4383,7 +4652,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 			});
 
 		// Handle special case of empty last value.
-		if (/,\s*$/.test(text)) a.push('');
+		if (new RegExp(`${d}\\s*$`).test(text)) a.push('');
 		return a;
 	}
 
@@ -4747,26 +5016,27 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		}
 	}
 
+	// Emphasis: removes the remaining die closest to centerValue. Of two equally close dice the
+	// lower is removed, so once all but one are gone, the die furthest from the center is kept,
+	// and of two equally far dice, the higher one.
 	function removeClosestRolls(rollSet, rollSetText, droppedRollSet, centerValue) {
-		var difference = 0;
-		var emphasisIndex = -1;
+		var closestIndex = -1;
 		for (var x = 0; x < rollSet.length; x++) {
-			if ((Math.abs(centerValue - rollSet[x]) < difference && rollSet[x] > 0)
-				|| (emphasisIndex == -1)
-				|| (Math.abs(centerValue - rollSet[x] && rollSet[x] > rollSet[emphasisIndex])
-				)) {
-				difference = Math.abs(centerValue - rollSet[x]);
-				emphasisIndex = x;
+			if (String(rollSetText[x]).startsWith("[x")) { continue; } // already removed
+			if (closestIndex == -1) {
+				closestIndex = x;
+				continue;
+			}
+			var distance = Math.abs(centerValue - rollSet[x]);
+			var closestDistance = Math.abs(centerValue - rollSet[closestIndex]);
+			if (distance < closestDistance || (distance == closestDistance && rollSet[x] < rollSet[closestIndex])) {
+				closestIndex = x;
 			}
 		}
-		if (emphasisIndex > -1) {
-			for (let x = 0; x < rollSet.length; x++) {
-				if (x !== emphasisIndex) {
-					droppedRollSet.push(rollSet[rollSet[x]])
-				}
-			}
-			rollSet[emphasisIndex] = 0;
-			rollSetText[emphasisIndex] = "[x" + rollSetText[emphasisIndex] + "x]"
+		if (closestIndex > -1) {
+			droppedRollSet.push(rollSet[closestIndex]);
+			rollSet[closestIndex] = 0;
+			rollSetText[closestIndex] = "[x" + rollSetText[closestIndex] + "x]"
 		}
 	}
 
@@ -5839,10 +6109,11 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							var tokenID = thisTag.substring(3);
 							if (tokenID.toLowerCase() == "s" && cardParameters.sourcetoken) { tokenID = cardParameters.sourcetoken; }
 							if (tokenID.toLowerCase() == "t" && cardParameters.targettoken) { tokenID = cardParameters.targettoken; }
-							let settings = splitOutsideProtectedBlocks(thisContent, /\|(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+							// Split on | that is not escaped as \\| (values unescape it below)
+							let settings = splitOutsideProtectedBlocks(thisContent, /(?<!\\\\)\|(?=(?:[^"]*"[^"]*")*[^"]*$)/);
 							//let settings = thisContent.split(/(?<![\\\\])\|/);
 							let theToken = getObj("graphic", tokenID);
-							let prevTok = JSON.parse(JSON.stringify(theToken));
+							let prevTok = theToken ? JSON.parse(JSON.stringify(theToken)) : undefined;
 
 							if (theToken) {
 								for (let i = 0; i < settings.length; i++) {
@@ -5980,7 +6251,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 									}
 
 
-									forceLightUpdateOnPage();
+									forceLightUpdateOnPage(theToken.get("_pageid"));
 
 								}
 							} else {
@@ -6531,7 +6802,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 									thisObject.set(settingName, settingValue);
 								}
 							}
-							if (objectType.toLowerCase() == "graphic") { forceLightUpdateOnPage() }
+							if (objectType.toLowerCase() == "graphic") { forceLightUpdateOnPage(thisObject.get("_pageid")) }
 						} else {
 							log(`ScriptCards Error: Modify object called without valid object type or object ID`)
 						}
@@ -6625,7 +6896,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 	function handleGosubCommands(thisTag, thisContent, cardParameters) {
 		try {
 			parameterStack.push(callParamList);
-			let paramList = CSVtoArray(thisContent.trim());
+			let paramList = CSVtoArray(thisContent.trim(), cardParameters.parameterdelimiter);
 			callParamList = {};
 			arrayVariables["args"] = []
 			let paramCount = 1;
@@ -7824,7 +8095,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							}
 						}
 					}
-					rollVariables[variableName] = await parseDiceRoll(result.toString(), cardParameters);
+					await setRollVariable(variableName, result.toString(), cardParameters);
 					break;
 
 				case "euclideanpixel":
@@ -7848,7 +8119,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							}
 						}
 					}
-					rollVariables[variableName] = await parseDiceRoll(result.toString(), cardParameters);
+					await setRollVariable(variableName, result.toString(), cardParameters);
 					break;
 
 				case "getselected":
@@ -7858,10 +8129,10 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							stringVariables[variableName + (x + 1).toString()] = obj.get("id");
 						}
 						stringVariables[variableName + "Count"] = msg.selected.length.toString();
-						rollVariables[variableName + "Count"] = await parseDiceRoll(msg.selected.length.toString(), cardParameters);
+						await setRollVariable(variableName + "Count", msg.selected.length.toString(), cardParameters);
 					} else {
 						stringVariables[variableName + "Count"] = "0";
-						rollVariables[variableName + "Count"] = await parseDiceRoll("0", cardParameters);
+						await setRollVariable(variableName + "Count", "0", cardParameters);
 					}
 					break;
 
@@ -7914,6 +8185,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							if (params.length == 4) {
 								let val1 = await parseDiceRoll(params[2], cardParameters);
 								let val2 = await parseDiceRoll(params[3], cardParameters);
+								if (!val1 || !val2) { break; }
 								rollVariables[variableName] = params[1].toLowerCase() == "min" ? (val1.Total <= val2.Total ? val1 : val2) :
 									val1.Total >= val2.Total ? val1 : val2;
 							}
@@ -7921,14 +8193,14 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 
 						case "abs":
 							if (params.length == 3 && !isNaN(parseFloat((params[2])))) {
-								rollVariables[variableName] = await parseDiceRoll(Math.abs(parseFloat(params[2])), cardParameters)
+								await setRollVariable(variableName, Math.abs(parseFloat(params[2])), cardParameters)
 							}
 							break;
 
 						case "sqrt":
 						case "squareroot":
 							if (params.length == 3 && !isNaN(parseFloat((params[2])))) {
-								rollVariables[variableName] = await parseDiceRoll(Math.sqrt(parseFloat(params[2])), cardParameters)
+								await setRollVariable(variableName, Math.sqrt(parseFloat(params[2])), cardParameters)
 							}
 							break;
 
@@ -7937,6 +8209,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								let val = await parseDiceRoll(params[2], cardParameters);
 								let lower = await parseDiceRoll(params[3], cardParameters);
 								let upper = await parseDiceRoll(params[4], cardParameters);
+								if (!val || !lower || !upper) { break; }
 								val.Total >= lower.Total && val.Total <= upper.Total ? rollVariables[variableName] = val :
 									val.Total < lower.Total ? rollVariables[variableName] = lower : rollVariables[variableName] = upper;
 							}
@@ -7945,13 +8218,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 
 					if (params.length == 3) {
 						if (params[1].toLowerCase() == "down" || params[1].toLowerCase() == "floor") {
-							rollVariables[variableName] = await parseDiceRoll(Math.floor(Number(params[2])).toString(), cardParameters);
+							await setRollVariable(variableName, Math.floor(Number(params[2])).toString(), cardParameters);
 						}
 						if (params[1].toLowerCase() == "up" || params[1].toLowerCase() == "ceil") {
-							rollVariables[variableName] = await parseDiceRoll(Math.ceil(Number(params[2])).toString(), cardParameters);
+							await setRollVariable(variableName, Math.ceil(Number(params[2])).toString(), cardParameters);
 						}
 						if (params[1].toLowerCase() == "closest" || params[1].toLowerCase() == "round") {
-							rollVariables[variableName] = await parseDiceRoll(Math.round(Number(params[2])).toString(), cardParameters);
+							await setRollVariable(variableName, Math.round(Number(params[2])).toString(), cardParameters);
 						}
 					}
 
@@ -8007,7 +8280,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							//stringfuncs;strlength;string
 							case "strlength":
 							case "length":
-								rollVariables[variableName] = await parseDiceRoll((params[2].length.toString()), cardParameters)
+								await setRollVariable(variableName, (params[2].length.toString()), cardParameters)
 								break;
 
 							case "tolowercase":
@@ -8074,7 +8347,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							//stringfuncs;split;delimeter;string
 							case "split":
 								var splits = params[3].split(params[2]);
-								rollVariables[variableName + "Count"] = await parseDiceRoll(splits.length.toString(), cardParameters);
+								await setRollVariable(variableName + "Count", splits.length.toString(), cardParameters);
 								for (var x = 0; x < splits.length; x++) {
 									stringVariables[variableName + (x + 1).toString()] = splits[x];
 								}
@@ -8141,11 +8414,9 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								break;
 
 							case "replaceall":
-								if (!params[3].includes(params[2])) {
-									var str = params[4];
-									while (str.includes(params[2])) { str = str.replace(params[2], params[3]) }
-									await setStringOrArrayElement(variableName, str, cardParameters);
-								}
+								// Replaces each occurrence in the original text once. An empty search
+								// string leaves the text unchanged.
+								await setStringOrArrayElement(variableName, params[2] === "" ? params[4] : params[4].split(params[2]).join(params[3]), cardParameters);
 								break;
 						}
 					}
@@ -9351,7 +9622,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		try {
 			var rollIDName = thisTag.substring(1).trim();
 			if (rollIDName.indexOf('.') == -1) {
-				rollVariables[rollIDName] = await parseDiceRoll(await replaceVariableContent(thisContent, cardParameters), cardParameters, true);
+				await setRollVariable(rollIDName, await replaceVariableContent(thisContent, cardParameters), cardParameters);
 			} else {
 				var parts = rollIDName.split(".");
 				if (parts[0] && rollVariables[parts[0]]) {
@@ -12650,7 +12921,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					case "gosub":
 						jumpDest = jumpDest.substring(1);
 						parameterStack.push(callParamList);
-						var paramList = CSVtoArray(jumpDest.trim());
+						var paramList = CSVtoArray(jumpDest.trim(), cardParameters.parameterdelimiter);
 						callParamList = {};
 						var paramCount = 0;
 						arrayVariables["args"] = []
@@ -12670,7 +12941,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						}
 						break;
 					case "rollset":
-						rollVariables[varName] = await parseDiceRoll(await replaceVariableContent(varValue, cardParameters, false), cardParameters);
+						await setRollVariable(varName, await replaceVariableContent(varValue, cardParameters, false), cardParameters);
 						break;
 					case "stringset":
 						if (varName) {
@@ -12750,6 +13021,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					var testcase = cases[x].split(":")[0].replace(/\\\\\|/gi, "|");
 					if (testvalue.toLowerCase() == testcase.toLowerCase()) {
 						var jumpDest = cases[x].split(":")[1];
+						if (jumpDest) { jumpDest = jumpDest.replace(/\\\\\|/gi, "|"); }
 						var resultType = "goto";
 						var varName = undefined;
 						var varValue = undefined;
@@ -12819,7 +13091,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								case "gosub":
 									jumpDest = jumpDest.substring(1);
 									parameterStack.push(callParamList);
-									var paramList = CSVtoArray(jumpDest.trim());
+									var paramList = CSVtoArray(jumpDest.trim(), cardParameters.parameterdelimiter);
 									callParamList = {};
 									var paramCount = 0;
 									arrayVariables["args"] = []
@@ -12839,7 +13111,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 									}
 									break;
 								case "rollset":
-									rollVariables[varName] = await parseDiceRoll(await replaceVariableContent(varValue, cardParameters), cardParameters, true);
+									await setRollVariable(varName, await replaceVariableContent(varValue, cardParameters), cardParameters);
 									break;
 								case "stringset":
 									if (varName) {
