@@ -1188,6 +1188,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 	var repeatingSectionIDs = undefined;
 	var repeatingIndex = undefined;
 	var repeatingCharID = undefined;
+	// No longer filled (nothing read it, and filling it meant reading every attribute of the character).
+	// It is still saved with and restored from reentrant scripts stashed by older versions.
 	var repeatingCharAttrs = undefined;
 	var repeatingSectionName = undefined;
 	var repeatingBeaconState = undefined;
@@ -1814,7 +1816,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							|| lowerTag.charAt(0) === "c"
 							|| (String(cardParameters.beaconsheet) === "1" && lowerTag.startsWith("!or:"));
 						const lineContent = getLineContent(cardLines[lineCounter], preserveObjectModificationEscapedPipes);
-						let thisContent = await replaceVariableContent(lineContent, cardParameters, (thisTag.charAt(0) == "+" || thisTag.charAt(0) == "*" || thisTag.charAt(0) == "&"));
+						// A comment's content is never used, so its references aren't resolved (which could mean
+						// reading character sheets). They still are when debug is on, because the debug log shows
+						// the resolved content, and when the comment has an inline roll, which can set a variable.
+						const isQuietComment = thisTag.charAt(0) === "/" && cardParameters.debug != 1 && lineContent.indexOf("[=") < 0;
+						let thisContent = isQuietComment
+							? lineContent
+							: await replaceVariableContent(lineContent, cardParameters, (thisTag.charAt(0) == "+" || thisTag.charAt(0) == "*" || thisTag.charAt(0) == "&"));
 
 						if (cardParameters.debug == 1) {
 							log(`Line Counter: ${lineCounter}, Tag:${thisTag}, Content:${thisContent}`);
@@ -3195,15 +3203,15 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								replacement = ""
 								var values = attrName.match(/(\-.*)\:(.*)\:(\d*)\:(.*)/)
 								values.shift();
-								repeatingSectionIDs = getRepeatingSectionIDs(values[0], values[1])
+								var refCharAttrs = findObjs({ _type: "attribute", _characterid: values[0] });
+								repeatingSectionIDs = getRepeatingSectionIDs(values[0], values[1], refCharAttrs)
 								if (values[3].endsWith("^")) { values[3] = values[3].substring(0, values[3].length - 1) + "_max" }
 								if (repeatingSectionIDs) {
 									if (thisMatch.charAt(3) == ":") {
 										let repeatingIndex = Number(values[2]);
 										let repeatingCharID = values[0];
 										let repeatingSectionName = values[1];
-										fillCharAttrs(findObjs({ _type: 'attribute', _characterid: repeatingCharID }));
-										repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex]);
+										repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex], "|", refCharAttrs);
 										repeatingIndex = Number(values[2]);
 										if (repeatingSectionIDs) {
 											for (let i in repeatingSection) {
@@ -3319,8 +3327,11 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 			}
 			return "/Error - No Line Tag Specified";
 		}
-		if (line.match(/(?<!\\\\)\|/)) {
-			return line.split(/(?<!\\\\)\|/)[0].replaceAll("\\\\|", "|").trim();
+		// The tag is everything before the first unescaped |. Finding that | once is cheaper
+		// than splitting the whole line just to keep its first piece.
+		const divider = line.search(/(?<!\\\\)\|/);
+		if (divider >= 0) {
+			return line.substring(0, divider).replaceAll("\\\\|", "|").trim();
 		} else {
 			if (line.trim() !== "" && logerror) {
 				log(`ScriptCards Error: Line ${linenum} is missing a | character. (${line})`);
@@ -4095,6 +4106,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 
 	function processInlineFormatting(outputLine, cardParameters, raw) {
 		if (cardParameters.disableinlineformatting !== "0") { return outputLine; }
+		// Every piece of inline formatting starts with [, so a line without one is returned as it is
+		if (typeof outputLine === "string" && outputLine.indexOf("[") < 0) { return outputLine; }
 		outputLine = outputLine.replace(/\[\#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})\](.*?)\[\/[\#]\]/g, "<span style='color: #$1;'>$2</span>"); // [#xxx] or [#xxxx]...[/#] for color codes. xxx is a 3-digit hex code
 		outputLine = outputLine.replace(/\[hr(.*?)\]/gi, '<hr style="width:95%; align:center; margin:0px 0px 5px 5px; border-top:2px solid $1;">');
 		outputLine = outputLine.replace(/\[br\]/gi, "<br />");
@@ -4324,23 +4337,16 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		return text.replace(/\[\[/g, " ").replace(/\]\]/g, " ");
 	}
 
-	function fillCharAttrs(attrs) {
-		if (!attrs) { return; }
-		repeatingCharAttrs = {};
-		attrs.forEach(function (x) {
-			repeatingCharAttrs[x.get("name")] = x.get("current");
-		});
-	}
-
-	function getRepeatingSectionIDs(charid, prefix) {
+	// charAttrs (optional) is the character's attributes, if the caller already has them
+	function getRepeatingSectionIDs(charid, prefix, charAttrs) {
 		const repeatingAttrs = {};
 		regExp = new RegExp(`^${prefix}_(-[-A-Za-z0-9]+?|\\d+)_`);
 		let repOrder;
 		// Get attributes
-		findObjs({
+		(charAttrs || findObjs({
 			_type: 'attribute',
 			_characterid: charid
-		}).forEach(o => {
+		})).forEach(o => {
 			const attrName = o.get('name');
 			if (attrName.search(regExp) === 0)
 				repeatingAttrs[attrName] = o;
@@ -4354,7 +4360,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 			.map(n => n.match(regExp))
 			.filter(x => !!x)
 			.map(a => a[1]))];
-		const repRowIds = [...new Set(repOrder.filter(x => unorderedIds.includes(x)).concat(unorderedIds))];
+		const unorderedIdSet = new Set(unorderedIds);
+		const repRowIds = [...new Set(repOrder.filter(x => unorderedIdSet.has(x)).concat(unorderedIds))];
 		return repRowIds;
 	}
 
@@ -4460,12 +4467,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		return (return_set);
 	}
 
-	function getSectionAttrsByID(charid, sectionname, sectionID, joiner = "|") {
+	// charAttrs (optional) is the character's attributes, if the caller already has them
+	function getSectionAttrsByID(charid, sectionname, sectionID, joiner = "|", charAttrs) {
 		var return_set = [];
 		var action_prefix = sectionname + "_" + sectionID + "_";
 
 		try {
-			var action_attrs = findObjs({ type: "attribute", _characterid: charid })
+			var action_attrs = charAttrs || findObjs({ type: "attribute", _characterid: charid })
 			action_attrs = action_attrs.filter(function (z) { return (z.get("name").startsWith(action_prefix)); })
 		} catch {
 			return return_set;
@@ -4886,10 +4894,15 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 
 			// Roll the dice
 			for (var x = 0; x < count; x++) {
+				var uniqueTries = 0;
 				do {
 					var thisDiceRoll = rollWithReroll(sides, rerollThreshold, rerollType, rerollUnlimited);
 					var thisRoll = Number(thisDiceRoll[1]);
-				} while (resultSet.rollSet.includes(thisRoll) && rollUnique)
+					uniqueTries++;
+				} while (rollUnique && resultSet.rollSet.includes(thisRoll) && uniqueTries < DICE_RETRY_LIMIT)
+				if (rollUnique && uniqueTries >= DICE_RETRY_LIMIT) {
+					log(`ScriptCards Warning: no unique result left for die ${x + 1} of a ${count}u${sides} roll (rerolls can limit the possible results), so it repeats a result. Check the dice formula.`);
+				}
 				if (Number(minRollValue) > 1) {
 					thisRoll = Number(minRollValue);
 					thisDiceRoll[0] = sides.toString() + ` {MIN ${minRollValue}}`;
@@ -4901,11 +4914,16 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 				if (fudgeDice) {
 					thisText = fudgeText[thisRoll + 1];
 				}
-				while ((explodeValue > 0) && (thisRoll >= explodeValue)) {
+				var explosions = 0;
+				while ((explodeValue > 0) && (thisRoll >= explodeValue) && explosions < DICE_RETRY_LIMIT) {
 					thisReroll = rollWithReroll(sides, rerollThreshold, rerollType, rerollUnlimited);
 					thisRoll = Number(thisReroll[1]);
 					thisTotal += Number(thisReroll[1]);
 					thisText += "!" + thisReroll[0].toString();
+					explosions++;
+				}
+				if (explosions >= DICE_RETRY_LIMIT) {
+					log(`ScriptCards Warning: a d${sides} exploded ${DICE_RETRY_LIMIT} times, so it stopped exploding. Every result explodes with this formula; check it.`);
 				}
 				resultSet.rollSet.push(thisTotal);
 				resultSet.rawRollSet.push(thisTotal);
@@ -4942,10 +4960,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 				var thisRoll = randomInteger(sides);
 				var thisTotal = thisRoll;
 				var thisText = thisTotal.toString();
-				while (thisRoll == sides) {
+				var wildExplosions = 0;
+				while (thisRoll == sides && wildExplosions < DICE_RETRY_LIMIT) {
 					thisRoll = randomInteger(sides);
 					thisTotal += thisRoll;
 					thisText += "!" + thisRoll.toString();
+					wildExplosions++;
 				}
 				if (thisTotal == 1) { resultSet.hadOne = true; }
 				if (thisTotal >= sides) { resultSet.hadAce = true; }
@@ -4988,12 +5008,22 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		return resultSet;
 	}
 
+	// The most times a die is rerolled, exploded, or rolled again for a unique result. A formula that can
+	// never stop (1d6r<6, 1d1!, or 4u6r<3, which needs four different results from 4, 5 and 6) used to hang
+	// the API sandbox. A real roll reaching this many is so unlikely that it never happens in practice.
+	const DICE_RETRY_LIMIT = 10000;
+
 	function rollWithReroll(sides, rerollThreshold, rType, unlimited) {
 		var thisRoll = randomInteger(sides);
 		var rollText = "";
 		var once = false;
-		while (rType == ">" && (unlimited || !once) && thisRoll >= rerollThreshold) { rollText += `[x${thisRoll}x]`; thisRoll = randomInteger(sides); once = true; }
-		while (rType == "<" && (unlimited || !once) && thisRoll <= rerollThreshold) { rollText += `[x${thisRoll}x]`; thisRoll = randomInteger(sides); once = true; }
+		var rerolls = 0;
+		while (rType == ">" && (unlimited || !once) && thisRoll >= rerollThreshold && rerolls < DICE_RETRY_LIMIT) { rollText += `[x${thisRoll}x]`; thisRoll = randomInteger(sides); once = true; rerolls++; }
+		while (rType == "<" && (unlimited || !once) && thisRoll <= rerollThreshold && rerolls < DICE_RETRY_LIMIT) { rollText += `[x${thisRoll}x]`; thisRoll = randomInteger(sides); once = true; rerolls++; }
+		if (rerolls >= DICE_RETRY_LIMIT) {
+			log(`ScriptCards Warning: a d${sides} rerolled ${DICE_RETRY_LIMIT} times without leaving the reroll range (${rType}${rerollThreshold}), so the last result was kept. Check the dice formula.`);
+			rollText = `[x...x]`;
+		}
 		rollText += thisRoll;
 		return [rollText, thisRoll]
 	}
@@ -7723,7 +7753,6 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 								repeatingIndex = Number(sourceRow);
 								repeatingCharID = sourceCharacter.id;
 								repeatingSectionName = section;
-								fillCharAttrs(findObjs({ _type: 'attribute', _characterid: repeatingCharID }));
 								repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex], "-|-");
 
 								copyRepeatingSectionRow(destCharacter, repeatingSectionName, repeatingSection, "-|-", destRepeatinSection);
@@ -7756,7 +7785,6 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							if (repeatingSectionIDs) {
 								repeatingCharID = sourceCharacter.id;
 								repeatingSectionName = section;
-								fillCharAttrs(findObjs({ _type: 'attribute', _characterid: repeatingCharID }));
 								repeatingSection = getSectionAttrsEx(sourceCharacter.id, matchValue, section, matchField, true, "-|-");
 								if (Array.isArray(repeatingSection) && repeatingSection.length > 0) {
 									copyRepeatingSectionRow(destCharacter, repeatingSectionName, repeatingSection, "-|-", destRepeatinSection);
@@ -8406,9 +8434,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							case "stripchars":
 								var str = params[3]
 								for (var i = 0; i < params[2].length; i++) {
-									while (str.includes(params[2].substring(i, i + 1))) {
-										str = str.replace(params[2].substring(i, i + 1), "")
-									}
+									// Removes every copy of this character in one pass
+									str = str.split(params[2].substring(i, i + 1)).join("");
 								}
 								await setStringOrArrayElement(variableName, str, cardParameters);
 								break;
@@ -8767,10 +8794,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										}
 									}
 								} else {
-									let sectionIDs = getRepeatingSectionIDs(charid, sectionname)
+									// Read the character's attributes once, rather than once per row
+									const sectionCharAttrs = findObjs({ _type: "attribute", _characterid: charid });
+									let sectionIDs = getRepeatingSectionIDs(charid, sectionname, sectionCharAttrs)
 
 									for (let x = 0; x < sectionIDs.length; x++) {
-										let thisSection = getSectionAttrsByID(charid, sectionname, sectionIDs[x])
+										let thisSection = getSectionAttrsByID(charid, sectionname, sectionIDs[x], "|", sectionCharAttrs)
 										for (let y = 0; y < thisSection.length; y++) {
 											let rowName = thisSection[y].split("|")[0]
 											let rowValue = thisSection[y].split("|")[1]
@@ -9537,10 +9566,12 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										}
 									} else {
 										var pushValue = "";
-										var localSectionIDs = getRepeatingSectionIDs(params[3], params[4]);
+										// Read the character's attributes once, rather than once per row
+										var localCharAttrs = findObjs({ _type: "attribute", _characterid: params[3] });
+										var localSectionIDs = getRepeatingSectionIDs(params[3], params[4], localCharAttrs);
 										if (localSectionIDs && localSectionIDs.length > 0) {
 											for (var x = 0; x < localSectionIDs.length; x++) {
-												var thisRepeatingSection = getSectionAttrsByID(params[3], params[4], localSectionIDs[x]);
+												var thisRepeatingSection = getSectionAttrsByID(params[3], params[4], localSectionIDs[x], "|", localCharAttrs);
 												pushValue = "";
 												for (var q = 0; q < thisRepeatingSection.length; q++) {
 													if (thisRepeatingSection[q].split("|")[0] == params[5]) {
@@ -9577,11 +9608,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										}
 									} else {
 										var pushValue = "";
-										var localSectionIDs = getRepeatingSectionIDs(params[3], params[4]);
+										// Read the character's attributes once, rather than once per row
+										var localCharAttrs = findObjs({ _type: "attribute", _characterid: params[3] });
+										var localSectionIDs = getRepeatingSectionIDs(params[3], params[4], localCharAttrs);
 										if (localSectionIDs && localSectionIDs.length > 0) {
 											for (var x = 0; x < localSectionIDs.length; x++) {
 												pushValue = [];
-												var thisRepeatingSection = getSectionAttrsByID(params[3], params[4], localSectionIDs[x]);
+												var thisRepeatingSection = getSectionAttrsByID(params[3], params[4], localSectionIDs[x], "|", localCharAttrs);
 												for (var y = 0; y < attrList.length; y++) {
 													var found = false
 													for (var q = 0; q < thisRepeatingSection.length; q++) {
@@ -12748,7 +12781,6 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 				case "search":
 					var fuzzy = (command.toLowerCase() == "search" ? true : false)
 					repeatingSection = getSectionAttrs(param[0], param[1], param[2], param[3], fuzzy);
-					fillCharAttrs(findObjs({ _type: 'attribute', _characterid: param[0] }));
 					repeatingCharID = param[0];
 					repeatingSectionName = param[2];
 					if (repeatingSection && repeatingSection[0]) {
@@ -12762,13 +12794,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					}
 					break;
 				case "first":
-					repeatingSectionIDs = getRepeatingSectionIDs(param[0], param[1]);
+					var rowCharAttrs = findObjs({ _type: "attribute", _characterid: param[0] });
+					repeatingSectionIDs = getRepeatingSectionIDs(param[0], param[1], rowCharAttrs);
 					if (repeatingSectionIDs) {
 						repeatingIndex = 0;
 						repeatingCharID = param[0];
 						repeatingSectionName = param[1];
-						fillCharAttrs(findObjs({ _type: 'attribute', _characterid: repeatingCharID }));
-						repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex]);
+						repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex], "|", rowCharAttrs);
 						repeatingIndex = 0;
 					} else {
 						repeatingSection = undefined;
@@ -12776,13 +12808,13 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 					break;
 				case "byindex":
 					if (param[0] && param[1] && param[2]) {
-						repeatingSectionIDs = getRepeatingSectionIDs(param[0], param[1]);
+						var rowCharAttrs = findObjs({ _type: "attribute", _characterid: param[0] });
+						repeatingSectionIDs = getRepeatingSectionIDs(param[0], param[1], rowCharAttrs);
 						if (repeatingSectionIDs) {
 							repeatingIndex = Number(param[2]);
 							repeatingCharID = param[0];
 							repeatingSectionName = param[1];
-							fillCharAttrs(findObjs({ _type: 'attribute', _characterid: repeatingCharID }));
-							repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex]);
+							repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex], "|", rowCharAttrs);
 							repeatingIndex = Number(param[2]);
 						} else {
 							repeatingSection = undefined;
@@ -12799,7 +12831,8 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 						if (param[3] && (param[3] == "1" || param[3].toLowerCase() == "i")) {
 							ci = true
 						}
-						repeatingSectionIDs = getRepeatingSectionIDs(charID, secName);
+						var rowCharAttrs = findObjs({ _type: "attribute", _characterid: charID });
+						repeatingSectionIDs = getRepeatingSectionIDs(charID, secName, rowCharAttrs);
 						if (repeatingSectionIDs) {
 							repeatingIndex = undefined;
 							for (let x = 0; x < repeatingSectionIDs.length; x++) {
@@ -12812,8 +12845,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 							}
 							repeatingCharID = charID;
 							repeatingSectionName = secName;
-							fillCharAttrs(findObjs({ _type: 'attribute', _characterid: repeatingCharID }));
-							repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex]);
+							repeatingSection = getSectionAttrsByID(repeatingCharID, repeatingSectionName, repeatingSectionIDs[repeatingIndex], "|", rowCharAttrs);
 						} else {
 							repeatingSection = undefined;
 						}
