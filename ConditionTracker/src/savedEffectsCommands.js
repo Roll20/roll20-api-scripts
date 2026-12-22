@@ -10,7 +10,12 @@ import {
   whisperWarning,
   CODE_STYLE,
 } from './chat.js';
-import { getCanonicalCondition, getConditionLabel, isCustomTextCondition } from './conditions.js';
+import {
+  getCanonicalCondition,
+  getConditionLabel,
+  isCustomTextCondition,
+  offeredConditions,
+} from './conditions.js';
 import {
   COMMAND,
   CONDITION_EXHAUSTION,
@@ -544,18 +549,21 @@ function showSavedConditionStep(playerId, tokenId, locale) {
   const config = getConfig();
   const profile = getSystemProfile(config.gameSystem);
 
-  const standardButtons = profile.STANDARD_CONDITIONS.map((c) =>
+  const { standard, custom } = offeredConditions();
+
+  const standardButtons = standard.map((c) =>
     buildButton(
       getConditionLabel(c, locale),
       buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
     )
   );
 
-  const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions()].map((c) =>
-    buildButton(
-      getConditionLabel(c, locale),
-      buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
-    )
+  const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions(), ...custom].map(
+    (c) =>
+      buildButton(
+        getConditionLabel(c, locale),
+        buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
+      )
   );
 
   const tableRows = buildTwoColumnRows(standardButtons, customButtons);
@@ -685,7 +693,7 @@ function isOn(value) {
  *
  * @returns {string[]} Conditions, such as Exhaustion in D&D 5e.
  */
-function levelledConditions() {
+export function levelledConditions() {
   return getConfig().gameSystem === 'dnd5e' ? [CONDITION_EXHAUSTION] : [];
 }
 

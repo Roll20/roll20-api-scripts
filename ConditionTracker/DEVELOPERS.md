@@ -350,6 +350,16 @@ Exports parser/build helpers (`parseDuration`, `createTurnEndDuration`, `createT
 
 One-click effect presets (currently `help`). A preset names a condition type and the wizard arguments to pre-fill; `handlePreset()` in `commands.js` expands it and hands off to the normal wizard, so a preset only needs an entry here plus its `ui.preset.<id>` label and reason strings. `getPresetsForProfile()` hides presets whose condition type the active game system does not offer.
 
+### Custom conditions: `src/customConditions.js` and `src/customConditionsCommands.js`
+
+The GM's own conditions, kept in `state.ConditionTracker.customConditions` as `{name, emoji, duration}`. The name is also the canonical condition. Markers are in `config.markers` like every other condition's; `defaultMarkers(gameSystem)` in `state.js` carries them over when the markers are reset.
+
+- `offeredConditions()` in `conditions.js` returns the conditions to offer, `{standard, custom}`. Use it, not `profile.STANDARD_CONDITIONS`, wherever a GM picks a condition. A custom condition the game system has one of its own for is left out.
+- `getCanonicalCondition()` finds them last, so built-in names always win.
+- They have no verb, so `getNamedEffect()` announces them by name. The same goes for a deleted one that a creature still has.
+- `isUsableName()` keeps out what would break a chat button, a Roll20 query or a `[Trigger]` header.
+- `defaultDuration()` fills in a duration for the wizard and direct commands. `ConditionTracker.apply()` does not use it.
+
 ### Advantage / Disadvantage records
 
 Active records for these types carry extra fields: `anyAttacker` (applies to whoever attacks the target; `sourceTokenId` is then the granter), `once` (single use), `reason` (label), and `markerTokenId` (the token carrying the marker; records without it fall back to `targetTokenId`).

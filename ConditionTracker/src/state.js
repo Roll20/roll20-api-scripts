@@ -88,7 +88,8 @@ export function ensureState() {
     isRecord(existing.config) &&
     Array.isArray(existing.active) &&
     isRecord(existing.runtime) &&
-    isRecord(existing.notices)
+    isRecord(existing.notices) &&
+    Array.isArray(existing.customConditions)
   ) {
     return existing;
   }
@@ -111,6 +112,10 @@ export function ensureState() {
 
   if (!Array.isArray(trackerState.active)) {
     trackerState.active = [];
+  }
+
+  if (!Array.isArray(trackerState.customConditions)) {
+    trackerState.customConditions = [];
   }
 
   if (!isRecord(trackerState.runtime)) {
@@ -176,6 +181,22 @@ export function mergeConfig(config) {
       typeof nextConfig.exhaustionHomebrew === 'string' ? nextConfig.exhaustionHomebrew : '',
     markers: { ...defaults.markers, ...markers },
   };
+}
+
+/**
+ * Returns a game system's default markers, with the ones the GM gave to
+ * custom conditions, which belong to no system.
+ *
+ * @param {string} gameSystem Game system id.
+ * @returns {object} Marker of each condition.
+ */
+export function defaultMarkers(gameSystem) {
+  const { config, customConditions } = ensureState();
+  const markers = { ...getSystemProfile(gameSystem).DEFAULT_MARKERS };
+  for (const { name } of customConditions) {
+    if (Object.hasOwn(config.markers, name)) markers[name] = config.markers[name];
+  }
+  return markers;
 }
 
 /**
@@ -265,7 +286,7 @@ export function applyGlobalConfig() {
 
   if (changed('gameSystem') && VALID_GAME_SYSTEMS.has(options.gameSystem)) {
     nextConfig.gameSystem = options.gameSystem;
-    nextConfig.markers = { ...getSystemProfile(options.gameSystem).DEFAULT_MARKERS };
+    nextConfig.markers = defaultMarkers(options.gameSystem);
   }
 
   for (const key of BOOLEAN_SETTINGS) {

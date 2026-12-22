@@ -285,6 +285,34 @@ const TRANSLATION = {
       addReasonBtn: 'Okcímke hozzáadása',
       reasonPrompt: 'Okcímke (pl. Segítség)',
       reasonCurrent: 'Ok: {reason}',
+      exhaustionDesc:
+        'Válassza ki azt a lényt, amely egy kimerültségi szintet kap. Ez mentett hatásként megmarad, amíg a lény fel nem épül.',
+    },
+    custom: {
+      title: 'Egyéni állapotok',
+      intro: 'Saját állapotok, amelyek a varázslókban a beépítettek mellett választhatók.',
+      none: 'Még nincs egy sem.',
+      added:
+        '{name}: állapot hozzáadva. Adjon meg hozzá emojit, jelölőt vagy alapértelmezett időtartamot, vagy használja úgy, ahogy van.',
+      saved: '{name}: állapot frissítve.',
+      deleted: '{name}: állapot törölve. Az érintett lényeken megmarad, amíg véget nem ér.',
+      notFound: 'Nincs „{name}” nevű egyéni állapot.',
+      exists: 'Már van „{name}” nevű állapot.',
+      badName:
+        'A név legfeljebb 40 karakter lehet: betűk, számok, szóközök, kötőjelek, aposztrófok, pontok és pluszjelek. Betűvel vagy számmal kell kezdődnie.',
+      badEmoji: 'Egyetlen emojit adjon meg, vagy hagyja üresen a szokásoshoz.',
+      defaultDuration: 'Alapértelmezett időtartam',
+      askEachTime: 'Kérdezzen rá mindig',
+      btn: {
+        add: 'Állapot hozzáadása',
+        emoji: 'Emoji módosítása',
+        marker: 'Jelölő kiválasztása',
+        duration: 'Alapidőtartam',
+        rounds: 'Körök száma',
+        apply: 'Állapot alkalmazása',
+        delete: 'Állapot törlése',
+      },
+      prompt: { name: 'Az állapot neve', emoji: 'Emoji (üresen a szokásos)' },
     },
     preset: {
       help: {
@@ -1021,12 +1049,28 @@ const TRANSLATION = {
           '--used &lt;állapotazonosító&gt;',
           'Egyszer használatos hatás eltávolítása és felhasználásának bejelentése',
         ],
+        [
+          '--custom',
+          'Az egyéni állapotok listája, gombokkal a hozzáadásukhoz, módosításukhoz és törlésükhöz',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Egyéni állapot hozzáadása vagy módosítása. Az emoji, a jelölő és az alapértelmezett időtartam nem kötelező; bármelyik törléséhez írja be: none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Egyéni állapot törlése; az érintett lényeken megmarad, amíg véget nem ér',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Alapállapotok ({system})',
       colCondition: 'Állapot',
       none: 'Ehhez a játékrendszerhez nincsenek alapállapotok meghatározva. Szabad szöveges hatásokhoz használja az Egyéb egyéni hatástípust.',
+    },
+    customConditions: {
+      heading: 'Egyéni állapotok',
+      body: 'Saját állapotokat a !condition-tracker --custom paranccsal vagy a menü és a varázsló Egyéni állapotok gombjával adhat hozzá. Mindegyiknek van neve, és lehet emojija, állapotjelölője és alapértelmezett időtartama; ha van alapértelmezett időtartama, a varázsló nem kérdez rá. Ugyanúgy működnek, mint a beépítettek: minden varázslóban, mentett hatásként, a kiváltókban és a parancsokban. Játékrendszer-váltáskor és a beállítások visszaállításakor is megmaradnak.',
     },
     customEffects: {
       heading: 'Egyéni hatástípusok',

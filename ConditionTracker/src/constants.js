@@ -48,6 +48,7 @@ export const COMMAND = '!condition-tracker';
 export const COMMAND_HELP = `${COMMAND} --help`;
 export const COMMAND_TRIGGERS = `${COMMAND} --triggers`;
 export const COMMAND_PROMPT = `${COMMAND} --prompt`;
+export const COMMAND_CUSTOM = `${COMMAND} --custom`;
 export const COMMAND_MULTI_TARGET = `${COMMAND} --multi-target`;
 export const COMMAND_REPORT_TOKEN = `${COMMAND} --report-token`;
 export const TURN_ORDER_PREFIX = `${STATE_KEY}:`;

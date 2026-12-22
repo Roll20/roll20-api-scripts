@@ -6,6 +6,7 @@ import {
   CONDITION_ADVANTAGE,
   CONDITION_DISADVANTAGE,
 } from './constants.js';
+import { customConditionNames, findCustomCondition } from './customConditions.js';
 import { DEFAULT_LOCALE, getConditionLocalData, getLocale, t } from './i18n.js';
 import { getConfig } from './state.js';
 import { getSystemProfile } from './systems/index.js';
@@ -43,7 +44,8 @@ export function isCustomTextCondition(condition) {
 
 /**
  * Returns the canonical condition label for user input.
- * Checks canonical custom types first, then the active system's standard conditions.
+ * Checks canonical custom types first, then the active system's standard
+ * conditions, then the GM's custom conditions.
  *
  * @param {string} value The condition label from chat.
  * @returns {string} The canonical label or an empty string.
@@ -63,7 +65,18 @@ export function getCanonicalCondition(value) {
     }
   }
 
-  return '';
+  return findCustomCondition(value)?.name || '';
+}
+
+/**
+ * Returns the conditions the active game system offers: its own, then the
+ * GM's custom ones.
+ *
+ * @returns {{standard: string[], custom: string[]}} Canonical conditions.
+ */
+export function offeredConditions() {
+  const profile = activeProfile();
+  return { standard: [...profile.STANDARD_CONDITIONS], custom: customConditionNames(profile) };
 }
 
 /**
@@ -98,8 +111,9 @@ export function getConditionLabel(condition, locale) {
 /**
  * Returns the effect to name in a "{source} applies {effect} to {target}"
  * sentence, or '' for a condition with its own wording. Custom effects are
- * named by their text. In languages other than English, so is a condition
- * the locale has no verb for, rather than mixing in the English verb.
+ * named by their text. So is a condition there is no verb for: the GM's own,
+ * and in languages other than English one the locale has none for, rather
+ * than mixing in the English verb.
  *
  * @param {object} details Display details or condition record.
  * @param {string} locale Locale string.
@@ -110,8 +124,8 @@ function getNamedEffect(details, locale) {
   if (isCustomTextCondition(condition)) return details.customText;
   const isWorded =
     isAdvantageType(condition) ||
-    getLocale(locale) === DEFAULT_LOCALE ||
-    getConditionLocalData(condition, locale);
+    getConditionLocalData(condition, locale) ||
+    (getLocale(locale) === DEFAULT_LOCALE && activeProfile().CONDITION_DATA[condition]);
   return isWorded ? '' : getConditionLabel(condition, locale);
 }
 
@@ -136,8 +150,8 @@ function getLocalizedPast(condition, locale) {
  * @returns {string} Emoji character.
  */
 export function getConditionEmoji(condition) {
-  const data = activeProfile().CONDITION_DATA[condition];
-  return data ? data.emoji : '✨';
+  const data = activeProfile().CONDITION_DATA[condition] || findCustomCondition(condition);
+  return data?.emoji || '✨';
 }
 
 /**

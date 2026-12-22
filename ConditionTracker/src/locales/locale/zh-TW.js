@@ -281,6 +281,32 @@ const TRANSLATION = {
       addReasonBtn: '新增原因標籤',
       reasonPrompt: '原因標籤（例如協助）',
       reasonCurrent: '原因：{reason}',
+      exhaustionDesc: '選擇將增加一級力竭的生物。力竭會以已儲存的效果保留，直到該生物恢復為止。',
+    },
+    custom: {
+      title: '自訂狀態',
+      intro: '你自己的狀態，會在精靈中與內建狀態一起列出。',
+      none: '目前還沒有。',
+      added: '已新增「{name}」。你可以為它設定表情符號、標記或預設持續時間，也可以直接使用。',
+      saved: '已更新「{name}」。',
+      deleted: '已刪除「{name}」。已有此狀態的生物會保留它，直到結束為止。',
+      notFound: '沒有名為「{name}」的自訂狀態。',
+      exists: '已經有名為「{name}」的狀態。',
+      badName:
+        '名稱最多 40 個字元，可使用文字、數字、空格、連字號、撇號、句點和加號，且必須以文字或數字開頭。',
+      badEmoji: '請輸入單一表情符號，或留空以使用一般的表情符號。',
+      defaultDuration: '預設持續時間',
+      askEachTime: '每次詢問',
+      btn: {
+        add: '新增狀態',
+        emoji: '變更表情符號',
+        marker: '選擇標記',
+        duration: '預設持續時間',
+        rounds: '輪數',
+        apply: '套用狀態',
+        delete: '刪除狀態',
+      },
+      prompt: { name: '狀態名稱', emoji: '表情符號（留空則使用一般的）' },
     },
     preset: {
       help: {
@@ -939,12 +965,22 @@ const TRANSLATION = {
         ['--once true|false', '僅限優勢／劣勢：下一次攻擊後即用掉；GM 會獲得「標記為已使用」按鈕'],
         ['--reason &lt;文字&gt;', '僅限優勢／劣勢：顯示在該列中的原因標籤（例如協助）'],
         ['--used &lt;狀態-id&gt;', '移除一次性效果並公告已使用'],
+        ['--custom', '列出你的自訂狀態，並提供新增、變更和刪除按鈕'],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          '新增或變更自訂狀態。表情符號、標記和預設持續時間皆為選填；輸入 none 可清除該項設定',
+        ],
+        ['--custom delete &lt;name&gt;', '刪除自訂狀態；已有此狀態的生物會保留它，直到結束為止'],
       ],
     },
     standardConditions: {
       heading: '標準狀態（{system}）',
       colCondition: '狀態',
       none: '此遊戲系統沒有定義標準狀態。若要使用自由文字效果，請選用「其他」自訂效果類型。',
+    },
+    customConditions: {
+      heading: '自訂狀態',
+      body: '使用 !condition-tracker --custom，或選單和精靈中的「自訂狀態」按鈕，即可新增你自己的狀態。每個狀態都有名稱，也可以設定表情符號、狀態標記和預設持續時間；設定預設持續時間後，精靈就不會再詢問持續時間。它們的運作方式與內建狀態相同：可用於所有精靈、已儲存的效果、觸發器和指令。變更遊戲系統或重設設定時，它們都會保留。',
     },
     customEffects: {
       heading: '自訂效果類型',
