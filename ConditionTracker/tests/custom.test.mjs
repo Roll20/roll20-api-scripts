@@ -51,6 +51,8 @@ test('a custom condition is added, listed and offered in every wizard', async ()
     { name: "Hunter's Mark", emoji: '🏹', duration: '10 rounds' },
   ]);
   assert.match(await say(g, '--custom'), /--custom edit Hunter's Mark/);
+  // A worded button would squeeze the names until they break mid-word
+  assert.match(await say(g, '--custom'), />✏️</);
   assert.match(await say(g, '--prompt'), /--condition Hunter's Mark/);
   assert.match(await say(g, '--saved add', [g.gob.token]), /--condition Hunter's Mark/);
   assert.match(await say(g, '--trigger new'), /--trigger new Hunter's Mark/);

@@ -247,7 +247,8 @@ function showCustomList(playerId, message = '') {
         customs.map((c) => [
           escapeHtml(`${getConditionEmoji(c.name)} ${getConditionLabel(c.name, locale)}`),
           escapeHtml(durationLabel(c.duration, locale)),
-          buildButton(t('ui.btn.editSaved', locale), `${COMMAND_CUSTOM} edit ${c.name}`),
+          // An icon, so the button leaves the names room to stay whole
+          buildButton('✏️', `${COMMAND_CUSTOM} edit ${c.name}`),
         ])
       )
     );
