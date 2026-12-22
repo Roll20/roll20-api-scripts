@@ -316,6 +316,8 @@ const TRANSLATION = {
       addReasonBtn: 'Add a reason label',
       reasonPrompt: 'Reason label (e.g. Help)',
       reasonCurrent: 'Reason: {reason}',
+      exhaustionDesc:
+        'Select the creature that gains a level of Exhaustion. It is kept as a saved effect until it recovers.',
     },
     preset: {
       help: {

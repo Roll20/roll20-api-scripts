@@ -685,7 +685,7 @@ function isOn(value) {
  *
  * @returns {string[]} Conditions, such as Exhaustion in D&D 5e.
  */
-function levelledConditions() {
+export function levelledConditions() {
   return getConfig().gameSystem === 'dnd5e' ? [CONDITION_EXHAUSTION] : [];
 }
 

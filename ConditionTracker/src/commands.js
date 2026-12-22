@@ -43,6 +43,7 @@ import {
   COMMAND_SAVED,
   COMMAND_TRIGGERS,
   CONDITION_DISADVANTAGE,
+  CONDITION_EXHAUSTION,
   DURATION_OPTIONS,
   DURATION_UNTIL_REMOVED,
   HANDOUT_NAME,
@@ -85,7 +86,7 @@ import { installHandout } from './handout.js';
 import { LOCALE_DEFINITIONS, normalizeLocale, t, tRaw } from './i18n.js';
 import { getGmVisibleTo, installMacro } from './macros.js';
 import { getSavedEffectsForToken } from './savedEffects.js';
-import { handleSaved } from './savedEffectsCommands.js';
+import { handleSaved, levelledConditions } from './savedEffectsCommands.js';
 import { handleTrigger, handleTriggerLine, showTriggers } from './triggersCommands.js';
 import { syncSavedEffects } from './savedSync.js';
 import { findTriggerHandout } from './triggers.js';
@@ -619,22 +620,29 @@ function buildTwoColumnRows(leftButtons, rightButtons) {
  * @param {object[]} [options.extraButtons] Extra buttons shown above the token list.
  * @param {string|null} [options.sourceShortcutLabel] Label for the target step's
  *   "same token as source" button; null hides the button.
+ * @param {string[]} [options.only] Ids of the only tokens to offer; all when empty.
+ * @param {(id: string) => string} [options.command] Command of a token's
+ *   button; the next wizard step by default.
  * @returns {void}
  */
 function showTokenStep(playerId, title, args, slot, description, options = {}) {
   const locale = getConfig().language;
-  const tokens = getPageTokens();
+  const only = options.only || [];
+  const tokens =
+    only.length > 0
+      ? only.map((id) => tokenToPromptEntry(getGraphicToken(id))).filter(Boolean)
+      : getPageTokens();
   if (tokens.length === 0) {
     whisper(playerId, title, t('ui.wizard.noTokens', locale));
     return;
   }
 
-  const playerButtons = tokens
-    .filter((tok) => tok.isPlayer)
-    .map((tok) => buildTokenChoiceButton(tok, args, slot));
-  const npcButtons = tokens
-    .filter((tok) => !tok.isPlayer)
-    .map((tok) => buildTokenChoiceButton(tok, args, slot));
+  const choice = (tok) =>
+    options.command
+      ? buildButton(tok.name, options.command(tok.id))
+      : buildTokenChoiceButton(tok, args, slot);
+  const playerButtons = tokens.filter((tok) => tok.isPlayer).map(choice);
+  const npcButtons = tokens.filter((tok) => !tok.isPlayer).map(choice);
   const tableRows = buildTwoColumnRows(playerButtons, npcButtons);
 
   const body = [];
@@ -735,7 +743,7 @@ function showConditionStep(playerId, args) {
     buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
   );
 
-  const customButtons = profile.CUSTOM_EFFECT_TYPES.map((c) =>
+  const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions()].map((c) =>
     buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
   );
 
@@ -760,6 +768,37 @@ function showConditionStep(playerId, args) {
   );
 
   whisper(playerId, t('ui.wizard.selectCondition', locale), body);
+}
+
+/**
+ * Whispers the creatures that can gain a level of Exhaustion. It is a saved
+ * effect, so it needs neither a source nor a duration.
+ *
+ * @param {string} playerId GM player id.
+ * @param {object} args Current wizard args; tokens already chosen are the
+ *   only ones offered.
+ * @returns {void}
+ */
+function showExhaustionStep(playerId, args) {
+  const locale = getConfig().language;
+  const chosen = ['target', 'targets', 'selected-ids']
+    .flatMap((key) => toText(args[key]).split(','))
+    .filter(Boolean)
+    .map((ref) => resolveWizardTokenArg(ref, 'target'))
+    .filter((result) => result.valid)
+    .map((result) => result.value);
+  showTokenStep(
+    playerId,
+    t('ui.wizard.selectTarget', locale),
+    args,
+    'target',
+    t('ui.wizard.exhaustionDesc', locale),
+    {
+      sourceShortcutLabel: null,
+      only: chosen,
+      command: (id) => `${COMMAND_SAVED} add --token ${id} --condition ${CONDITION_EXHAUSTION}`,
+    }
+  );
 }
 
 /**
@@ -944,6 +983,11 @@ function showUsageStep(playerId, args) {
  */
 export function showPromptUi(playerId, args) {
   const conditionRaw = toText(args.condition);
+  if (levelledConditions().some((c) => c.toLowerCase() === conditionRaw.toLowerCase())) {
+    showExhaustionStep(playerId, args);
+    return;
+  }
+
   const canonical = conditionRaw ? getCanonicalCondition(conditionRaw) : '';
   const resolved = resolvePromptWizardArgs(args, canonical);
   if (!resolved.valid) {
