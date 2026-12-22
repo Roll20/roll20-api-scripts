@@ -281,6 +281,34 @@ const TRANSLATION = {
       addReasonBtn: '이유 라벨 추가',
       reasonPrompt: '이유 라벨 (예: 돕기)',
       reasonCurrent: '이유: {reason}',
+      exhaustionDesc:
+        '탈진 단계가 올라갈 생물을 선택하세요. 회복할 때까지 저장된 효과로 유지됩니다.',
+    },
+    custom: {
+      title: '사용자 정의 상태',
+      intro: '직접 만든 상태입니다. 위저드에서 기본 제공 상태와 함께 표시됩니다.',
+      none: '아직 없습니다.',
+      added:
+        '{name} 상태를 추가했습니다. 이모지, 마커, 기본 지속 시간을 지정하거나 그대로 사용하세요.',
+      saved: '{name} 상태를 업데이트했습니다.',
+      deleted: '{name} 상태를 삭제했습니다. 이미 이 상태인 생물에게는 끝날 때까지 유지됩니다.',
+      notFound: '"{name}"(이)라는 사용자 정의 상태가 없습니다.',
+      exists: '"{name}"(이)라는 상태가 이미 있습니다.',
+      badName:
+        '이름은 최대 40자이며 글자, 숫자, 공백, 하이픈, 아포스트로피, 마침표, 더하기 기호를 쓸 수 있습니다. 이름은 글자나 숫자로 시작해야 합니다.',
+      badEmoji: '이모지를 하나만 입력하세요. 비워 두면 기본 이모지를 사용합니다.',
+      defaultDuration: '기본 지속 시간',
+      askEachTime: '매번 묻기',
+      btn: {
+        add: '상태 추가',
+        emoji: '이모지 변경',
+        marker: '마커 선택',
+        duration: '기본 지속 시간',
+        rounds: '라운드 수',
+        apply: '상태 적용',
+        delete: '상태 삭제',
+      },
+      prompt: { name: '상태 이름', emoji: '이모지 (비워 두면 기본 이모지)' },
     },
     preset: {
       help: {
@@ -968,12 +996,25 @@ const TRANSLATION = {
         ],
         ['--reason &lt;텍스트&gt;', '이점 / 불리점 전용: 행에 표시되는 이유 라벨 (예: 돕기)'],
         ['--used &lt;상태-id&gt;', '일회용 효과를 제거하고 사용되었음을 알립니다'],
+        ['--custom', '사용자 정의 상태 목록을 추가, 변경, 삭제 버튼과 함께 표시합니다'],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          '사용자 정의 상태를 추가하거나 변경합니다. 이모지, 마커, 기본 지속 시간은 선택 사항이며, none을 입력하면 해당 값이 지워집니다',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          '사용자 정의 상태를 삭제합니다. 이미 이 상태인 생물에게는 끝날 때까지 유지됩니다',
+        ],
       ],
     },
     standardConditions: {
       heading: '표준 상태 ({system})',
       colCondition: '상태',
       none: '이 게임 시스템에 정의된 표준 상태가 없습니다. 자유 텍스트 효과에는 사용자 정의 효과 유형 ‘기타’를 사용하세요.',
+    },
+    customConditions: {
+      heading: '사용자 정의 상태',
+      body: '!condition-tracker --custom 명령어나 메뉴와 위저드의 ‘사용자 정의 상태’ 버튼으로 나만의 상태를 추가하세요. 각 상태에는 이름이 있으며 이모지, 상태 마커, 기본 지속 시간도 지정할 수 있습니다. 기본 지속 시간을 지정하면 위저드에서 지속 시간을 묻지 않습니다. 모든 위저드, 저장된 효과, 트리거, 명령어에서 기본 제공 상태와 똑같이 작동합니다. 게임 시스템을 바꾸거나 설정을 재설정해도 유지됩니다.',
     },
     customEffects: {
       heading: '사용자 정의 효과 유형',

@@ -288,6 +288,35 @@ const TRANSLATION = {
       addReasonBtn: 'Ajouter une raison',
       reasonPrompt: 'Raison (par exemple Aide)',
       reasonCurrent: 'Raison : {reason}',
+      exhaustionDesc:
+        'Sélectionnez la créature qui gagne un niveau d’épuisement. Il est conservé comme effet enregistré jusqu’à ce qu’elle récupère.',
+    },
+    custom: {
+      title: 'États personnalisés',
+      intro: 'Vos propres états, proposés dans les assistants à côté des états intégrés.',
+      none: 'Il n’y en a pas encore.',
+      added:
+        '{name} : état ajouté. Donnez-lui un emoji, un marqueur ou une durée par défaut, ou utilisez-le tel quel.',
+      saved: '{name} : état mis à jour.',
+      deleted:
+        '{name} : état supprimé. Les créatures qui en sont affectées le gardent jusqu’à ce qu’il prenne fin.',
+      notFound: 'Il n’existe aucun état personnalisé nommé « {name} ».',
+      exists: 'Il existe déjà un état nommé « {name} ».',
+      badName:
+        'Un nom peut comporter jusqu’à 40 lettres, chiffres, espaces, traits d’union, apostrophes, points et signes plus, et commence par une lettre ou un chiffre.',
+      badEmoji: 'Saisissez un seul emoji, ou laissez vide pour garder l’emoji habituel.',
+      defaultDuration: 'Durée par défaut',
+      askEachTime: 'Demander à chaque fois',
+      btn: {
+        add: 'Ajouter un état',
+        emoji: 'Changer l’emoji',
+        marker: 'Choisir le marqueur',
+        duration: 'Durée par défaut',
+        rounds: 'Nombre de rounds',
+        apply: 'Appliquer l’état',
+        delete: 'Supprimer l’état',
+      },
+      prompt: { name: 'Nom de l’état', emoji: 'Emoji (vide pour l’emoji habituel)' },
     },
     preset: {
       help: {
@@ -1024,12 +1053,28 @@ const TRANSLATION = {
           '--used &lt;id-condition&gt;',
           'Supprimer un effet à usage unique et l’annoncer comme utilisé',
         ],
+        [
+          '--custom',
+          'Lister vos états personnalisés, avec des boutons pour les ajouter, les modifier et les supprimer',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Ajouter ou modifier un état personnalisé. L’emoji, le marqueur et la durée par défaut sont facultatifs ; pour en effacer un, indiquez none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Supprimer un état personnalisé ; les créatures qui en sont affectées le gardent jusqu’à ce qu’il prenne fin',
+        ],
       ],
     },
     standardConditions: {
       heading: 'États standard ({system})',
       colCondition: 'État',
       none: 'Aucun état standard défini pour ce système de jeu. Utilisez le type d’effet personnalisé Autre pour les effets en texte libre.',
+    },
+    customConditions: {
+      heading: 'États personnalisés',
+      body: 'Ajoutez vos propres états avec !condition-tracker --custom ou le bouton États personnalisés du menu et de l’assistant. Chacun a un nom et peut avoir un emoji, un marqueur de statut et une durée par défaut ; avec une durée par défaut, l’assistant ne la demande pas. Ils fonctionnent comme les états intégrés : dans tous les assistants, comme effets enregistrés, dans les déclencheurs et dans les commandes. Ils sont conservés quand vous changez de système de jeu ou réinitialisez les paramètres.',
     },
     customEffects: {
       heading: 'Types d’effets personnalisés',

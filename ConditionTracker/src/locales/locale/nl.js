@@ -290,6 +290,34 @@ const TRANSLATION = {
       addReasonBtn: 'Reden toevoegen',
       reasonPrompt: 'Reden (bijv. Hulp)',
       reasonCurrent: 'Reden: {reason}',
+      exhaustionDesc:
+        'Selecteer het wezen dat een niveau van Uitputting krijgt. Het blijft bewaard als opgeslagen effect totdat het wezen herstelt.',
+    },
+    custom: {
+      title: 'Aangepaste condities',
+      intro: 'Je eigen condities, die in de wizards naast de ingebouwde worden aangeboden.',
+      none: 'Er zijn er nog geen.',
+      added:
+        '{name} toegevoegd. Geef de conditie een emoji, een markering of een standaardduur, of gebruik haar zoals ze is.',
+      saved: '{name} bijgewerkt.',
+      deleted: '{name} verwijderd. Wezens die de conditie hebben, houden die totdat ze eindigt.',
+      notFound: 'Er is geen aangepaste conditie met de naam “{name}”.',
+      exists: 'Er is al een conditie met de naam “{name}”.',
+      badName:
+        'Een naam mag maximaal 40 letters, cijfers, spaties, koppeltekens, apostroffen, punten en plustekens bevatten en begint met een letter of cijfer.',
+      badEmoji: 'Voer één emoji in, of laat het veld leeg voor de gebruikelijke.',
+      defaultDuration: 'Standaardduur',
+      askEachTime: 'Elke keer vragen',
+      btn: {
+        add: 'Conditie toevoegen',
+        emoji: 'Emoji wijzigen',
+        marker: 'Markering kiezen',
+        duration: 'Standaardduur',
+        rounds: 'Aantal rondes',
+        apply: 'Conditie toepassen',
+        delete: 'Conditie verwijderen',
+      },
+      prompt: { name: 'Naam van de conditie', emoji: 'Emoji (leeg voor de gebruikelijke)' },
     },
     preset: {
       help: {
@@ -1021,12 +1049,28 @@ const TRANSLATION = {
           'Alleen Voordeel / Nadeel: reden die in de rij wordt getoond (bijv. Hulp)',
         ],
         ['--used &lt;conditie-ID&gt;', 'Verwijder een eenmalig effect en meld dat het is gebruikt'],
+        [
+          '--custom',
+          'Toon je aangepaste condities, met knoppen om ze toe te voegen, te wijzigen en te verwijderen',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Voeg een aangepaste conditie toe of wijzig er een. De emoji, markering en standaardduur zijn optioneel; wis een waarde met none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Verwijder een aangepaste conditie; wezens die de conditie hebben, houden die totdat ze eindigt',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standaardcondities ({system})',
       colCondition: 'Conditie',
       none: 'Voor dit spelsysteem zijn geen standaardcondities gedefinieerd. Gebruik het aangepaste effecttype Overig voor effecten met vrije tekst.',
+    },
+    customConditions: {
+      heading: 'Aangepaste condities',
+      body: 'Voeg je eigen condities toe met !condition-tracker --custom of met de knop Aangepaste condities in het menu en de wizard. Elke conditie heeft een naam en kan een emoji, een statusmarkering en een standaardduur hebben; bij een standaardduur vraagt de wizard niet naar de duur. Ze werken net als de ingebouwde condities: in elke wizard, als opgeslagen effecten, in triggers en in opdrachten. Ze blijven behouden wanneer je van spelsysteem wisselt of de instellingen terugzet.',
     },
     customEffects: {
       heading: 'Aangepaste effecttypen',

@@ -293,6 +293,35 @@ const TRANSLATION = {
       addReasonBtn: 'Lisää syy',
       reasonPrompt: 'Syy (esim. Auttaminen)',
       reasonCurrent: 'Syy: {reason}',
+      exhaustionDesc:
+        'Valitse olento, joka saa yhden uupumuksen tason. Uupumus säilyy tallennettuna vaikutuksena, kunnes olento toipuu.',
+    },
+    custom: {
+      title: 'Mukautetut tilat',
+      intro:
+        'Omat tilasi, jotka ovat valittavissa ohjatuissa toiminnoissa sisäänrakennettujen rinnalla.',
+      none: 'Niitä ei vielä ole.',
+      added:
+        '{name} lisätty. Anna tilalle emoji, merkki tai oletuskesto, tai käytä sitä sellaisenaan.',
+      saved: '{name} päivitetty.',
+      deleted: '{name} poistettu. Olennot, joilla tila on, pitävät sen, kunnes se päättyy.',
+      notFound: 'Mukautettua tilaa nimeltä ”{name}” ei ole.',
+      exists: 'Tila nimeltä ”{name}” on jo olemassa.',
+      badName:
+        'Nimessä voi olla enintään 40 merkkiä: kirjaimia, numeroita, välilyöntejä, yhdysmerkkejä, heittomerkkejä, pisteitä ja plusmerkkejä. Sen on alettava kirjaimella tai numerolla.',
+      badEmoji: 'Anna yksi emoji tai jätä kenttä tyhjäksi, niin käytetään tavallista.',
+      defaultDuration: 'Oletuskesto',
+      askEachTime: 'Kysy joka kerta',
+      btn: {
+        add: 'Lisää tila',
+        emoji: 'Vaihda emoji',
+        marker: 'Valitse merkki',
+        duration: 'Oletuskesto',
+        rounds: 'Kierrosten määrä',
+        apply: 'Aseta tila',
+        delete: 'Poista tila',
+      },
+      prompt: { name: 'Tilan nimi', emoji: 'Emoji (tyhjä = tavallinen)' },
     },
     preset: {
       help: {
@@ -1012,12 +1041,28 @@ const TRANSLATION = {
         ],
         ['--reason &lt;teksti&gt;', 'Vain Etu / Haitta: rivillä näkyvä syy (esim. Auttaminen)'],
         ['--used &lt;tilan-tunnus&gt;', 'Poista kertakäyttöinen vaikutus ja ilmoita se käytetyksi'],
+        [
+          '--custom',
+          'Luettele mukautetut tilasi; painikkeilla voit lisätä, muuttaa ja poistaa niitä',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Lisää mukautettu tila tai muuta sitä. Emoji, merkki ja oletuskesto ovat valinnaisia; tyhjennä arvo antamalla none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Poista mukautettu tila; olennot, joilla se on, pitävät sen, kunnes se päättyy',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Vakiotilat ({system})',
       colCondition: 'Tila',
       none: 'Tälle pelijärjestelmälle ei ole määritetty vakiotiloja. Käytä mukautettua vaikutustyyppiä Muu vapaamuotoisiin vaikutuksiin.',
+    },
+    customConditions: {
+      heading: 'Mukautetut tilat',
+      body: 'Lisää omia tilojasi komennolla !condition-tracker --custom tai valikon ja ohjatun toiminnon painikkeella Mukautetut tilat. Jokaisella on nimi, ja sillä voi olla emoji, tilamerkki ja oletuskesto; jos oletuskesto on asetettu, ohjattu toiminto ei kysy kestoa. Ne toimivat kuten sisäänrakennetut tilat: kaikissa ohjatuissa toiminnoissa, tallennettuina vaikutuksina, laukaisimissa ja komennoissa. Ne säilyvät, kun vaihdat pelijärjestelmää tai palautat asetukset oletuksiin.',
     },
     customEffects: {
       heading: 'Mukautetut vaikutustyypit',

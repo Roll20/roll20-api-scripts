@@ -287,6 +287,34 @@ const TRANSLATION = {
       addReasonBtn: 'Dodaj etykietę powodu',
       reasonPrompt: 'Etykieta powodu (np. Pomoc)',
       reasonCurrent: 'Powód: {reason}',
+      exhaustionDesc:
+        'Wybierz istotę, która otrzymuje poziom wyczerpania. Pozostanie on zapisanym efektem, dopóki istota nie wyzdrowieje.',
+    },
+    custom: {
+      title: 'Własne stany',
+      intro: 'Twoje własne stany, dostępne w kreatorach obok wbudowanych.',
+      none: 'Nie ma jeszcze żadnych.',
+      added:
+        '{name}: stan dodany. Nadaj mu emoji, znacznik lub domyślny czas trwania albo używaj go bez zmian.',
+      saved: '{name}: stan zaktualizowany.',
+      deleted: '{name}: stan usunięty. Istoty, które go mają, zachowają go, aż się zakończy.',
+      notFound: 'Nie ma własnego stanu o nazwie „{name}”.',
+      exists: 'Istnieje już stan o nazwie „{name}”.',
+      badName:
+        'Nazwa może mieć do 40 znaków: liter, cyfr, spacji, łączników, apostrofów, kropek i plusów. Musi zaczynać się od litery lub cyfry.',
+      badEmoji: 'Podaj jedno emoji albo zostaw puste pole, aby użyć zwykłego.',
+      defaultDuration: 'Domyślny czas trwania',
+      askEachTime: 'Pytaj za każdym razem',
+      btn: {
+        add: 'Dodaj stan',
+        emoji: 'Zmień emoji',
+        marker: 'Wybierz znacznik',
+        duration: 'Domyślny czas trwania',
+        rounds: 'Liczba rund',
+        apply: 'Zastosuj stan',
+        delete: 'Usuń stan',
+      },
+      prompt: { name: 'Nazwa stanu', emoji: 'Emoji (puste = zwykłe)' },
     },
     preset: {
       help: {
@@ -585,7 +613,8 @@ const TRANSLATION = {
         'Zakres musi mieć wartość --scope character lub --scope token. --scope character wymaga żetonu, który reprezentuje postać.',
       savedLevelChanged: '{name} ma już ten efekt, więc jego poziom wzrósł: {label}.',
       savedNotLevelled: 'Ten zapisany efekt nie ma poziomu.',
-      savedTokenGone: 'Jego żeton już nie istnieje, więc nie można przenieść efektu na --scope token.',
+      savedTokenGone:
+        'Jego żeton już nie istnieje, więc nie można przenieść efektu na --scope token.',
     },
     removal: {
       conditionField: 'Stan',
@@ -1008,12 +1037,28 @@ const TRANSLATION = {
           'Tylko Ułatwienie / Utrudnienie: etykieta powodu widoczna w wierszu (np. Pomoc)',
         ],
         ['--used &lt;condition-id&gt;', 'Usuń efekt jednorazowy i ogłoś jego wykorzystanie'],
+        [
+          '--custom',
+          'Pokaż listę własnych stanów z przyciskami do ich dodawania, zmieniania i usuwania',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Dodaj lub zmień własny stan. Emoji, znacznik i domyślny czas trwania są opcjonalne; aby usunąć jedno z nich, wpisz none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Usuń własny stan; istoty, które go mają, zachowają go, aż się zakończy',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standardowe stany ({system})',
       colCondition: 'Stan',
       none: 'Dla tego systemu gry nie zdefiniowano standardowych stanów. Do efektów z dowolnym tekstem użyj typu efektu Inne.',
+    },
+    customConditions: {
+      heading: 'Własne stany',
+      body: 'Dodawaj własne stany poleceniem !condition-tracker --custom lub przyciskiem Własne stany w menu i kreatorze. Każdy ma nazwę, a może też mieć emoji, znacznik statusu i domyślny czas trwania; jeśli go ma, kreator nie pyta o czas trwania. Działają tak jak wbudowane: w każdym kreatorze, jako zapisane efekty, w wyzwalaczach i w poleceniach. Zostają zachowane po zmianie systemu gry lub przywróceniu ustawień domyślnych.',
     },
     customEffects: {
       heading: 'Typy własnych efektów',
