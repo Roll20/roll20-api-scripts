@@ -69,6 +69,27 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
    - Expected: The wizard skips straight to **Against whom?**.
 9. Check the Turn Tracker pr column renders `1×` and `⏳` legibly and that sorting the tracker does not disturb the rows.
 
+## Custom Conditions and Exhaustion
+
+1. In D&D 5e, run `!condition-tracker --prompt`.
+   - Expected: **Deafened** is among the conditions, **Exhaustion** among the custom effects, and a **Custom Conditions** button is at the end.
+2. Click **Exhaustion**, then a creature.
+   - Expected: The creature gains a level of Exhaustion as a saved effect; no source or duration is asked for.
+3. Run `!condition-tracker --custom`, click **Add Condition** and enter `Hunter's Mark`.
+   - Expected: Its card opens, with no marker and **Ask each time** as its duration.
+4. Use **Change Emoji**, **Pick Marker**, **Default Duration** and **Number of Rounds**.
+   - Expected: `--custom edit Hunter's Mark` shows each change.
+5. Click **Apply Condition**, then a source and a target.
+   - Expected: It is applied without asking for a duration, with its emoji in the row and its marker on the target.
+6. Add it as a saved effect, and make a trigger for it with **New Trigger**.
+   - Expected: It is offered in both, and the trigger runs when it is applied.
+7. Switch `gameSystem` and back, then run `--config reset`.
+   - Expected: It is still there, with its marker.
+8. Click **Delete Condition** while a creature has it.
+   - Expected: It is gone from the wizards; the creature keeps its row and marker until it is removed.
+9. Try to add `Prone`, `[Trap]` and an empty name.
+   - Expected: A warning each time, and nothing added.
+
 ## Removal
 
 1. Run `!condition-tracker --menu remove`.

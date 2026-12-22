@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - Unreleased
+
+Condition Tracker can now hold your own conditions beside the built-in ones, and D&D 5e gets the two that were missing from its wizard: Deafened and Exhaustion.
+
+### Added
+
+- **Custom conditions.** `--custom`, or the **Custom Conditions** button in the menu and the wizard, lists your own conditions, with buttons to add, change and delete them. Each has a name, and can have an emoji, a status marker and a default duration; with a default duration the wizard does not ask for one. They work like the built-in ones: in every wizard, as saved effects, in triggers and in commands. They are kept when the game system changes or the settings are reset, and deleting one leaves the creatures that have it alone.
+- **Deafened** in D&D 5e, with the `edge-crack` marker and a `markerDeafened` One-Click option.
+- **Exhaustion** in the D&D 5e wizard. It asks only who gains it, then adds a level as a saved effect. Before, it could be added only from the Saved Effects menu.
+- The Help handout has a Custom Conditions section, and everything new is translated into all 23 languages.
+
+### Fixed
+
+- **New Trigger** works for conditions of more than one word, such as Mortally Wounded in Cyberpunk Red. Before, it wrote a header that Condition Tracker could not read.
+- In English, a condition the current game system does not have, such as one applied before the system was changed, is announced by its name rather than as "affects".
+
 ## [1.5.0] - 2026-12-17
 
 Condition Tracker can now run other Mods' commands when conditions start, change and end, and saved effects last between sessions: on the character or on one token, in and out of combat, with Exhaustion levels in D&D 5e.
