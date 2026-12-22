@@ -202,6 +202,12 @@
       "description": "Status marker tag used for Charmed. Default: chained-heart."
     },
     {
+      "name": "markerDeafened",
+      "type": "text",
+      "default": "edge-crack",
+      "description": "Status marker tag used for Deafened. Default: edge-crack."
+    },
+    {
       "name": "markerFrightened",
       "type": "text",
       "default": "screaming",
