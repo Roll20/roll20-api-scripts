@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.6.0
- * Built: 2026-12-22T11:31:56.895Z
+ * Built: 2026-12-22T12:13:14.875Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.6.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-22T11:31:56.895Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-22T12:13:14.875Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -45633,7 +45633,8 @@ const ConditionTrackerMod = (() => {
           customs.map((c) => [
             escapeHtml(`${getConditionEmoji(c.name)} ${getConditionLabel(c.name, locale)}`),
             escapeHtml(durationLabel(c.duration, locale)),
-            buildButton(t('ui.btn.editSaved', locale), `${COMMAND_CUSTOM} edit ${c.name}`),
+            // An icon, so the button leaves the names room to stay whole
+            buildButton('✏️', `${COMMAND_CUSTOM} edit ${c.name}`),
           ])
         )
       );
