@@ -119,6 +119,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		dontcheckbuttonsforapi: "0",
 		roundup: "0",
 		orderofoperations: "0",
+		usecasesensitiveincludes: "0",
 		buttonbackground: "#1C6EA4",
 		buttonbackgroundimage: "",
 		buttontextcolor: "White",
@@ -246,6 +247,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		"dontcheckbuttonsforapi",
 		"roundup",
 		"orderofoperations",
+		"usecasesensitiveincludes",
 		"usehollowdice",
 		"allowplaintextinrolls",
 		"showfromfornonwhispers",
@@ -2515,6 +2517,18 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 		return reference;
 	}
 
+	// Whether a string modifier such as (iindexof,...) ignores capitalization. With usecasesensitiveincludes on, only
+	// the i versions (icontains, iincludes, iindexof, ilastindexof) do. With it off (the default), this keeps the
+	// behavior from before 4.0.2: every modifier whose name starts with i ignores it, so (includes,...) and
+	// (indexof,...) do too, while (contains,...) and (lastindexof,...) don't.
+	function searchModifierIgnoresCase(modifierName, cardParameters) {
+		var name = modifierName.toLowerCase();
+		if (cardParameters && cardParameters.usecasesensitiveincludes == "1") {
+			return /^i(contains|includes|indexof|lastindexof)$/.test(name);
+		}
+		return name.startsWith("i");
+	}
+
 	async function replaceVariableContent(content, cardParameters, rollHilighting) {
 		if (cardParameters && cardParameters.disablevariableexpansion && cardParameters.disablevariableexpansion == 1) { return content }
 		var failCount = 0;
@@ -2578,7 +2592,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										case "iincludes":
 											if (substringInfo.length == 2) {
 												var c1 = stringVariables[vName]; var c2 = substringInfo[1]
-												if (/^i(contains|includes|indexof|lastindexof)$/.test(substringInfo[0].toLowerCase())) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
+												if (searchModifierIgnoresCase(substringInfo[0], cardParameters)) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
 												if (c1.includes(c2)) {
 													replacement = "1"
 												} else {
@@ -2612,7 +2626,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										case "iindexof":
 											if (substringInfo.length == 2) {
 												var c1 = stringVariables[vName]; var c2 = substringInfo[1]
-												if (/^i(contains|includes|indexof|lastindexof)$/.test(substringInfo[0].toLowerCase())) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
+												if (searchModifierIgnoresCase(substringInfo[0], cardParameters)) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
 												replacement = c1.indexOf(c2);
 											} else {
 												replacement = "Indexof Argument Error"
@@ -2624,7 +2638,7 @@ const ScriptCards = (async () => { // eslint-disable-line no-unused-vars
 										case "ilastindexof":
 											if (substringInfo.length == 2) {
 												var c1 = stringVariables[vName]; var c2 = substringInfo[1]
-												if (/^i(contains|includes|indexof|lastindexof)$/.test(substringInfo[0].toLowerCase())) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
+												if (searchModifierIgnoresCase(substringInfo[0], cardParameters)) { c1 = c1.toLowerCase(); c2 = c2.toLowerCase(); }
 												replacement = c1.lastIndexOf(c2);
 											} else {
 												replacement = "Indexof Argument Error"
