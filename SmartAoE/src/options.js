@@ -44,6 +44,7 @@ export const aoeDefaults = () => ({
   outlineOnly: false,
   blockedBy: 'none', //'none', 'line' (stops at walls) or 'spread' (also flows round corners)
   aoeLayer: 'objects',
+  aoeImage: '', //an image from a Roll20 library, shown instead of the squares
   DC: 0,
   noSave: false,
   saveFormula: '',
@@ -510,6 +511,9 @@ export const OPTION_READERS = {
   blockedby: readBlockedBy,
   outlineonly: yesNo('outlineOnly'),
   aoelayer: readLayer,
+  aoeimage: (o, param) => {
+    o.aoeImage = param.toLowerCase() === 'none' ? '' : param;
+  },
   castercondition: (o, param) => {
     const c = nameList(param);
     o.casterCondition = c[0];

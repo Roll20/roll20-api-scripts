@@ -10,7 +10,7 @@ import { makeAoELink } from './links.js';
 import { readAoeOptions } from './options.js';
 import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
-import { pt } from './points.js';
+import { getCleanImgsrc, pt } from './points.js';
 import { gridIncrementOf, isNumber, modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
 /**
@@ -450,6 +450,23 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
 };
 
 /**
+ * Checks --aoeImage: only a circle or square can show one, and Roll20 lets Mods use only images from a Roll20 library.
+ *
+ * @param {object} o - AoE options (the image's address is tidied in place).
+ * @param {string[]} errors - Problems found so far (added to).
+ */
+const checkImage = function (o, errors) {
+  const image = /d20\.io\/images\//.test(o.aoeImage) ? getCleanImgsrc(o.aoeImage) : undefined;
+  if (!['circle', 'PFcircle', 'square'].includes(o.aoeType)) {
+    errors.push(tr('errors.imageShape'));
+  } else if (image === undefined) {
+    errors.push(tr('errors.imageSource'));
+  } else {
+    o.aoeImage = image;
+  }
+};
+
+/**
  * Checks the options that do not depend on the page: the offset, and whether there is a save. With no --saveFormula
  * and no --noSave, each target used to send an empty roll that Roll20 never answers, so the AoE silently did
  * nothing when triggered; it is now treated as no save (full damage to every target), like --noSave|true.
@@ -469,6 +486,9 @@ const checkOptions = function (o, errors) {
     o.DC = 999999;
   }
   o.saveType = o.saveType || o.formulaType;
+  if (o.aoeImage !== '') {
+    checkImage(o, errors);
+  }
 };
 
 /** Shapes whose fixed radius is measured from the caster's edge rather than its centre. */

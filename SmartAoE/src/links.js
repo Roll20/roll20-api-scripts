@@ -144,6 +144,7 @@ const LINK_KEYS_TAIL = [
   'casterConditionOnFail',
   'affectsCaster',
   'blockedBy',
+  'aoeImage',
   'saveType',
   'evasion',
   'casterPlayerID',
@@ -179,7 +180,7 @@ export const makeAoELink = function (o) {
 //Return object containing arrays of {[linkObj], [indices]} from state object, given tokenID or pathID based on searchType. Returns undefined if none found.
 //normally an AoEControlToken id is passed, but a potential target token_id can also be passed (fromTarget=true) to find all AoE's that overlap the target's square
 /**
- * Finds AoE links in state. Normally matches links whose control or origin token is the given id. With fromTarget,
+ * Finds AoE links in state. Normally matches links whose control or origin token, or image, is the given id. With fromTarget,
  * treats the id as a target token and returns the links on its page whose grid squares cover at least minTokArea of
  * the token.
  *
@@ -225,7 +226,7 @@ export const getAoELinks = function (ID, fromTarget = false) {
     });
   } else {
     state[scriptName].links.forEach((link, index) => {
-      if (link.controlTokID === ID || link.originTokID === ID) {
+      if (link.controlTokID === ID || link.originTokID === ID || link.imageTokID === ID) {
         linkObjs.push(link);
         indices.push(index);
       }

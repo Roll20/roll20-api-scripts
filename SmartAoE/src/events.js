@@ -2,10 +2,10 @@
 //Move DL path to remain under source token
 
 import { scriptName } from './constants.js';
+import { forgetEvasion } from './evasion.js';
 import { getAoELinks } from './links.js';
 import { snapToIntersection, updateMapWithAoE } from './map.js';
 import { deleteLinkedPaths } from './paths.js';
-import { forgetEvasion } from './evasion.js';
 import { forgetRemoved } from './removed.js';
 import { modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
@@ -21,6 +21,7 @@ const removeStaleLinks = function (stale) {
   state[scriptName].links = state[scriptName].links.filter((link) => !stale.includes(link));
   stale.forEach((link) => {
     deleteLinkedPaths(link.pathIDs || []);
+    removeToken(link.imageTokID);
     modifyTurnTracker('remove', '', '', '', link.controlTokID, '');
     if (link.controlTokID !== link.originTokID) {
       removeToken(link.controlTokID);
@@ -101,6 +102,30 @@ export async function smartAoE_handleTokenChange(obj, prev) {
 }
 
 /**
+ * The tokens that go when one of an AoE's tokens is deleted.
+ *
+ * @param {object} link - The AoE link.
+ * @param {string} tokID - The deleted token's id.
+ * @returns {string[]} Token ids; the deleted one may be among them.
+ */
+const tokensToRemove = function (link, tokID) {
+  const ids = [];
+  //the control token goes with the source token, and with the AoE's image, but never a caster that is its own
+  //control token
+  if ((tokID === link.originTokID || tokID === link.imageTokID) && link.controlTokID !== link.originTokID) {
+    ids.push(link.controlTokID);
+  }
+  if (link.imageTokID) {
+    ids.push(link.imageTokID);
+  }
+  //for walls (for which we spawned *two* controlToks), delete the "origin tok" also
+  if (/wall/i.test(link.aoeType)) {
+    ids.push(link.originTokID);
+  }
+  return ids;
+};
+
+/**
  * Tears down every AoE linked to a token: removes any turn-tracker entry for it, deletes the linked paths,
  * splices the links out of state, removes associated control tokens (and the second token spawned for walls),
  * and plays the delete sound.
@@ -123,15 +148,7 @@ export const deleteAoELinksAndControlToks = function (obj) {
       const stateLinkIndex = aoeLinks.indices[i];
       deleteLinkedPaths(state[scriptName].links[stateLinkIndex].pathIDs);
 
-      //If deleted token is a source token, remove all control tokens associated with that source token
-      if (tokID === aoeLinks.links[i].originTokID && tokID !== aoeLinks.links[i].controlTokID) {
-        controlToks.push(aoeLinks.links[i].controlTokID);
-      }
-
-      //for walls (for which we spawned *two* controlToks), delete the "origin tok" also
-      if (aoeLinks.links[i].aoeType.match(/wall/i)) {
-        controlToks.push(aoeLinks.links[i].originTokID);
-      }
+      controlToks.push(...tokensToRemove(aoeLinks.links[i], tokID));
 
       state[scriptName].links.splice(stateLinkIndex, 1);
     }

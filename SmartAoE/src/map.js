@@ -3,6 +3,7 @@
 import { scriptName } from './constants.js';
 import { distBetweenPts, getAngle2ControlToken, getNearestOriginPt, getPossibleOriginPts } from './geometry.js';
 import { updateAoELink } from './links.js';
+import { sayError } from './chat.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
 import {
   build5eCone,
@@ -14,6 +15,7 @@ import {
   getWallParams,
 } from './paths.js';
 import { pt } from './points.js';
+import { tr } from './text.js';
 import { gridIncrementOf } from './utils.js';
 import { filterLocationsByWalls, getIndexFromPtArray, getPathLocations } from './walls.js';
 
@@ -225,6 +227,39 @@ const outlineOf = function (link, originPtPx, controlPtPx, wallParams) {
 };
 
 /**
+ * Puts an AoE's image (--aoeImage) over its true shape, making it the first time. It goes under the creatures; on the
+ * map layer it stays above the map. If Roll20 will not use the image, the AoE goes back to drawn squares.
+ *
+ * @param {object} link - The AoE link (imageTokID is set, or aoeImage emptied).
+ * @param {object} outline - From outlineOf.
+ */
+const placeImage = function (link, outline) {
+  const { left, top } = outline;
+  const place = { left, top, width: Math.max(outline.width, 1), height: Math.max(outline.height, 1) };
+  const old = getObj('graphic', link.imageTokID);
+  if (old) {
+    old.set(place);
+    return;
+  }
+  const image = createObj('graphic', {
+    ...place,
+    pageid: link.pageID,
+    layer: link.aoeLayer,
+    imgsrc: link.aoeImage,
+    isdrawing: true,
+  });
+  if (!image) {
+    link.aoeImage = '';
+    sayError(link.whisperString || '/w gm', tr('errors.imageSource'));
+    return;
+  }
+  link.imageTokID = image.get('_id');
+  if (link.aoeLayer !== 'map') {
+    toBack(image);
+  }
+};
+
+/**
  * The tokens that move an AoE: its control token and, for a wall, the one at its other end.
  *
  * @param {object} link - The AoE link.
@@ -284,10 +319,13 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
       link.aoeType === 'wall' ? getWallParams(originPtPx, controlPtPx, link.radius, link.wallWidth) : undefined;
     const squares = coveredSquares(link, oTok, originPtPx, controlPtPx, wallParams, ctx);
     const outline = outlineOf(link, originPtPx, controlPtPx, wallParams);
-    const newPaths = link.outlineOnly ? [] : drawSquares(link, squares, ctx.gridIncrement);
+    if (link.aoeImage) {
+      placeImage(link, outline);
+    }
+    const newPaths = link.outlineOnly || link.aoeImage ? [] : drawSquares(link, squares, ctx.gridIncrement);
 
-    //create a path with the true outline of the AoE
-    if (outline) {
+    //create a path with the true outline of the AoE; with an image only if --outlineOnly asks for it
+    if (outline && (link.outlineOnly || !link.aoeImage)) {
       const path = createPath({
         ...outline,
         pageID: link.pageID,
