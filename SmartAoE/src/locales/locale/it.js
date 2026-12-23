@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Modelli di incantesimi',
     spell: '{name}',
     macro: 'Macro dei modelli di incantesimi',
+    evasion: 'Elusione',
+    removed: 'Token a 0 PF',
   },
   welcome: {
     body: '**SmartAoE {version}** è pronto. Seleziona il token di un incantatore e scegli un modello di incantesimo, oppure apri la dispensa di aiuto per tutte le opzioni.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Tutti i manuali',
     rules2014: 'Elenco 2014',
     rules2024: 'Elenco 2024',
+    applyAll: 'Applica tutto',
+    apply: 'Applica',
+    undo: 'Annulla',
+    undoAll: 'Annulla tutto',
+    delete: 'Elimina',
+    deleteAll: 'Elimina tutti',
+    bringBack: 'Ripristina',
+    bringAllBack: 'Ripristina tutti',
+    evasion: 'Elusione',
   },
   values: {
     on: 'Attivato',
     off: 'Disattivato',
+    none: 'Nessuno',
   },
   menu: {
     body: 'Seleziona prima il token dell’incantatore, poi scegli cosa disegnare.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Mostra il messaggio di avvio al caricamento',
       desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox API.',
     },
+    defaultParameters: {
+      label: 'Parametri predefiniti',
+      hint: 'scrivi none per svuotare',
+      desc: 'Parametri aggiunti a ogni modello di incantesimo e a ogni pulsante del menu delle forme, come --aoeLayer|map. Sostituiscono quelli del modello; i parametri che scrivi in un comando sostituiscono questi.',
+    },
   },
   spells: {
     intro:
@@ -97,6 +114,37 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  evasion: {
+    evasion: 'Elusione',
+    improved: 'Elusione migliorata',
+    none: 'Nessuna',
+    follow: 'Come il personaggio',
+    blocked: '{name} non disponibile: {condition}',
+    select: 'Seleziona uno o più token ed esegui di nuovo questo comando per impostarne l’Elusione.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (questo token)',
+    fromCharacter: '{name}: {value} (il suo personaggio)',
+    fromMarker: '{name}: {value} (il suo segnalino)',
+    character: 'Tutti i token del personaggio',
+    token: 'Solo i token selezionati',
+    marker: 'Segnalini dei token',
+    markerNote: 'Un token con uno di questi segnalini ha Elusione finché il segnalino è presente.',
+    markerQuery: 'Nome del segnalino del token',
+    markerClear: 'Dimentica {marker}',
+    rules:
+      'Conta per i tiri salvezza su Destrezza (D&D 5e) e sui Riflessi (Pathfinder 1e) contro un’area di effetto che infligge metà danni se il tiro riesce.',
+    noMarker: 'In questa partita non c’è nessun segnalino chiamato «{marker}».',
+    badCommand: 'Usa i pulsanti del riquadro Elusione per impostare chi ha Elusione.',
+  },
+  removed: {
+    body: 'Questi token sono arrivati a 0 PF. Ora sono in fondo al livello della mappa, e non viene eliminato nulla finché non scegli tu.',
+    all: 'Tutti',
+    unnamed: 'Token senza nome',
+    none: 'Nessun token in attesa di essere eliminato.',
+    notWaiting: 'Quei token non sono più in attesa: sono già stati eliminati o ripristinati.',
+    deleted: 'Eliminati: {names}',
+    restored: 'Ripristinati: {names}',
+  },
   messages: {
     helpLink: 'Apri la dispensa di aiuto di SmartAoE',
     helpMissing: 'Impossibile creare la dispensa di aiuto; vedi la console API.',
@@ -110,6 +158,12 @@ const TRANSLATION = {
     damageApplied: 'Applicati {amount} danni a {name}',
     healed: 'Curati {amount} punti a {name}',
     healedMax: 'Curati {amount} punti a {name} (al massimo)',
+    undone: 'Annullato per {name}',
+    tokenGone: '{name} non è più sulla mappa',
+    alreadyApplied: 'È già stato applicato. Usa prima Annulla per applicarlo di nuovo.',
+    nothingToUndo: 'Lì non c’è più nulla da annullare.',
+    damageSet: '{name}: {amount} danni, pronti da applicare',
+    leftOut: '{name} è escluso da Applica tutto',
     resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
     resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
     coneWidth: 'Impossibile calcolare l’ampiezza del cono, quindi si usa un cono di 90°.',
@@ -122,6 +176,19 @@ const TRANSLATION = {
     gmOnly: 'Solo il GM può farlo.',
     badSetting: '«{value}» non è un valore per l’impostazione {key}.',
     badSettingHint: 'Apri le Impostazioni e scegli un valore dall’elenco.',
+    casterOnly: 'Solo il GM e il giocatore che ha lanciato quest’area di effetto possono farlo.',
+    cardGone:
+      'Quel riquadro è troppo vecchio per essere usato. SmartAoE conserva i risultati degli ultimi {count} riquadri.',
+    undoFirst: 'I danni di {name} sono già stati applicati. Annullali prima di modificarli.',
+    damageNumber:
+      '«{value}» non è un numero intero. Scrivi i danni, un numero negativo per curare, oppure x per escludere il bersaglio.',
+    defaultRolls:
+      'I parametri predefiniti non possono contenere tiri in linea, perché verrebbero tirati una volta sola. Scrivi il tiro come <<8d6>> invece di [[8d6]].',
+    noShape: 'Quella non è una forma. Scegline una dal menu delle forme.',
+    imageShape: 'Solo cerchi e quadrati possono mostrare un’immagine. Ometti --aoeImage per le altre forme.',
+    imageSource:
+      'Roll20 non può usare quell’immagine. --aoeImage richiede l’indirizzo di un’immagine della tua libreria di Roll20, che inizia con https://files.d20.io/images/.',
+    saveType: 'Valore di --saveType sconosciuto. Usa dex, ref o other.',
     selectToken: 'Seleziona un token o indica l’id di un token per continuare.',
     selectCaster: 'Seleziona il token dell’incantatore, oppure indica il suo id con --selectedID.',
     selectTokenToPing: 'Seleziona un token, o indica il suo id, per segnalarlo.',
@@ -181,6 +248,8 @@ const TRANSLATION = {
     pass: 'S',
     fail: 'F',
     unnamed: 'Bersaglio_{n}',
+    editQuery: 'Danni per {name} (x per escludere il bersaglio)',
+    editTitle: 'Modifica i danni o escludi questo bersaglio',
   },
   handout: {
     versionLabel: 'Versione',
@@ -195,7 +264,7 @@ const TRANSLATION = {
         'Seleziona il token dell’incantatore ed esegui `!smartaoe menu`, poi scegli un modello di incantesimo (oppure esegui una tua macro `!smartaoe`; la macro `AoEGenerator` sussurra un menu di forme semplici).',
         'Sposta il token di controllo (il mirino) per mirare; coni e linee partono dall’incantatore verso di esso.',
         'Seleziona il token di controllo ed esegui `!smarttrigger` (azione del token Trigger-ALL). Vengono effettuati i tiri salvezza e pubblicato un riquadro dei risultati.',
-        'Con `--autoApply|true` danni e segnalini vengono applicati subito; altrimenti usa i pulsanti nel riquadro.',
+        'Con `--autoApply|true` danni e segnalini vengono applicati subito; altrimenti usa Applica tutto o i pulsanti nel riquadro. Fai clic sui danni di un bersaglio per modificarli o per escludere il bersaglio, e usa Annulla per tornare indietro su un risultato.',
         'Elimina il token di controllo (o usa `--instant|true`) per rimuovere l’area di effetto.',
       ],
     },
@@ -224,6 +293,8 @@ const TRANSLATION = {
         'Sussurra il menu dei modelli di incantesimi; aggiungi 2014, 2024, tce o all per un altro elenco, oppure macro per creare la macro AoESpells.',
       spell: 'Crea l’area di un modello di incantesimo per il token selezionato; i parametri extra vanno dopo.',
       set: 'Mostra le impostazioni, o ne cambia una (solo GM).',
+      evasion: 'Imposta quali personaggi, token o segnalini dei token hanno Elusione o Elusione migliorata (solo GM).',
+      removed: 'Elenca i token rimossi a 0 PF, per eliminarli o ripristinarli (solo GM).',
       help: 'Ricrea questa dispensa di aiuto e sussurra un link a essa.',
       trigger:
         'Attiva l’area del token di controllo selezionato (o quello di cui è dato l’id) su tutto ciò che contiene. Funziona anche selezionare uno dei quadretti dell’area.',
@@ -233,7 +304,7 @@ const TRANSLATION = {
       remove: 'Rimuove tutte le aree e i token di controllo collegati al token selezionato.',
       clearCache:
         'Dimentica tutti i collegamenti delle aree salvati nella partita (token e disegni restano). Usalo solo se i collegamenti sono danneggiati.',
-      apply: 'Usato dai pulsanti Applica del riquadro della chat. Di norma non si scrive a mano.',
+      apply: 'Usato dai pulsanti del riquadro dei risultati. Di norma non si scrive a mano.',
     },
     params: {
       heading: 'Parametri di !smartaoe',
@@ -274,10 +345,7 @@ const TRANSLATION = {
           values: 'personaggio di cui si usa il token predefinito, oppure self',
           def: 'AoEControlToken',
         },
-        controlTokSize: {
-          values: 'dimensione in quadretti / faccia di un token a più facce',
-          def: '1 / predefinita',
-        },
+        controlTokSize: { values: 'dimensione in quadretti / faccia di un token a più facce', def: '1 / predefinita' },
         isDrawing: {
           values: 'flag di disegno del token di controllo / testo del suggerimento',
           def: 'false / nessuno',
@@ -286,6 +354,11 @@ const TRANSLATION = {
         gridColor: {
           values: 'colore delle linee della griglia (alfa 00 le nasconde) / contorno senza riempimento',
           def: '#000000 / false',
+        },
+        aoeImage: {
+          values:
+            'indirizzo di un’immagine della tua libreria di Roll20, mostrata sotto le creature al posto dei quadretti (solo cerchi e quadrati)',
+          def: 'nessuna',
         },
         fx: { values: 'effetto Roll20 <tipo>-<colore> su ogni quadretto colpito', def: 'nessuno' },
         sounds: { values: 'nomi delle tracce del jukebox', def: 'nessuno' },
@@ -298,6 +371,11 @@ const TRANSLATION = {
           values:
             'nessun tiro salvezza (presunto se manca --saveFormula) / nomeAttributo, valore per escludere personaggi',
           def: 'false / nessuno',
+        },
+        evasion: {
+          values:
+            'dex, ref o other: che cosa tira una tua --saveFormula / true o false: se Elusione conta, qualunque sia il tiro salvezza',
+          def: 'dal tiro salvezza / auto',
         },
         damageFormula: {
           values: 'numero o tiro per ciascuna; negativo cura; la formula 2 si può usare da sola',
@@ -322,7 +400,8 @@ const TRANSLATION = {
           def: 'nessuno',
         },
         zeroHP: {
-          values: 'segnalino quando l’ultima barra arriva a 0 / rimuovi il token a 0',
+          values:
+            'segnalino quando l’ultima barra arriva a 0 / togli il token dal tabellone a 0 e chiedi al GM di eliminarlo o ripristinarlo',
           def: 'nessuno / false',
         },
         casterCondition: { values: 'segnalino sull’incantatore, oppure "segnalino, onFail"', def: 'nessuno' },
@@ -341,7 +420,11 @@ const TRANSLATION = {
       cube: 'Cubo di 20 ft che fluttua liberamente',
       cone: 'Cono 5e che ruota attorno all’incantatore',
       fireball: 'Fireball: tiro salvezza su DES, metà danni, segnalino a 0 PF',
+      extraDamage:
+        'Danni extra dai privilegi, tutti in un solo tiro: un soffio da 1d10 con Colpo Brutale, Frenesia e Ira',
       healing: 'Cura senza tiro salvezza',
+      sheetRoll:
+        'Usa un tiro per i danni fatto sulla scheda del personaggio (richiede la Mod Customizable Roll Listener): tira dalla scheda, seleziona il tuo token, poi fai clic sul pulsante nella chat',
     },
     grid: {
       heading: 'Regole della griglia per sistema di gioco',
@@ -391,6 +474,10 @@ const TRANSLATION = {
         [
           'Livelli in Jumpgate',
           'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo.',
+        ],
+        [
+          'Ridisegno lento',
+          'Tutti i quadretti vengono ridisegnati ogni volta che il token di controllo si sposta. Se sul tuo computer è lento, disegna meno con `--outlineOnly|true` o `--aoeImage`. Per usarlo ovunque, inseriscilo nell’impostazione Parametri predefiniti.',
         ],
         [
           'Quadrati e cerchi agganciati',

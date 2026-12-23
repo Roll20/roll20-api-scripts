@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Modelos de magia',
     spell: '{name}',
     macro: 'Macro de modelos de magia',
+    evasion: 'Evasão',
+    removed: 'Tokens com 0 PV',
   },
   welcome: {
     body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de magia, ou abra o folheto de Ajuda para ver todas as opções.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Todos os livros',
     rules2014: 'Lista 2014',
     rules2024: 'Lista 2024',
+    applyAll: 'Aplicar tudo',
+    apply: 'Aplicar',
+    undo: 'Desfazer',
+    undoAll: 'Desfazer tudo',
+    delete: 'Apagar',
+    deleteAll: 'Apagar todos',
+    bringBack: 'Trazer de volta',
+    bringAllBack: 'Trazer todos de volta',
+    evasion: 'Evasão',
   },
   values: {
     on: 'Ligado',
     off: 'Desligado',
+    none: 'Nenhum',
   },
   menu: {
     body: 'Selecione primeiro o token do conjurador e depois escolha o que desenhar.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Mostrar a mensagem de pronto ao carregar',
       desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API iniciar.',
     },
+    defaultParameters: {
+      label: 'Parâmetros padrão',
+      hint: 'digite none para limpar',
+      desc: 'Parâmetros adicionados a todos os modelos de magia e a todos os botões do menu de formas, como --aoeLayer|map. Eles substituem os do próprio modelo; os parâmetros que você digita num comando substituem estes.',
+    },
   },
   spells: {
     intro:
@@ -97,6 +114,37 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  evasion: {
+    evasion: 'Evasão',
+    improved: 'Evasão Aprimorada',
+    none: 'Nenhuma',
+    follow: 'Igual à do personagem',
+    blocked: '{name} indisponível: {condition}',
+    select: 'Selecione um ou mais tokens e execute isto de novo para definir a Evasão deles.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (este token)',
+    fromCharacter: '{name}: {value} (pelo personagem)',
+    fromMarker: '{name}: {value} (pelo marcador)',
+    character: 'Todos os tokens do personagem',
+    token: 'Só os tokens selecionados',
+    marker: 'Marcadores de token',
+    markerNote: 'Um token com um destes marcadores tem Evasão enquanto o marcador estiver nele.',
+    markerQuery: 'Nome do marcador de token',
+    markerClear: 'Esquecer {marker}',
+    rules:
+      'Vale para testes de resistência de Destreza (D&D 5e) e de Reflexos (Pathfinder 1e) contra uma AoE que causa metade do dano em caso de sucesso.',
+    noMarker: 'Não há nenhum marcador de token chamado "{marker}" neste jogo.',
+    badCommand: 'Use os botões do cartão de Evasão para definir quem tem Evasão.',
+  },
+  removed: {
+    body: 'Estes tokens chegaram a 0 PV. Agora eles estão no fundo da camada do mapa, e nada é apagado até você escolher.',
+    all: 'Todos eles',
+    unnamed: 'Token sem nome',
+    none: 'Nenhum token está esperando para ser apagado.',
+    notWaiting: 'Esses tokens não estão mais esperando: já foram apagados ou trazidos de volta.',
+    deleted: 'Apagados: {names}',
+    restored: 'Trazidos de volta: {names}',
+  },
   messages: {
     helpLink: 'Abrir o folheto de ajuda do SmartAoE',
     helpMissing: 'Não foi possível criar o folheto de ajuda; veja o console da API.',
@@ -110,6 +158,12 @@ const TRANSLATION = {
     damageApplied: '{amount} de dano aplicado a {name}',
     healed: '{name} curado em {amount}',
     healedMax: '{name} curado em {amount} (no máximo)',
+    undone: 'Desfeito para {name}',
+    tokenGone: '{name} não está mais no mapa',
+    alreadyApplied: 'Isso já foi aplicado. Use Desfazer primeiro para aplicar de novo.',
+    nothingToUndo: 'Não há mais nada para desfazer aí.',
+    damageSet: '{name}: {amount} de dano, pronto para aplicar',
+    leftOut: '{name} fica de fora de Aplicar tudo',
     resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
     resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
     coneWidth: 'Não foi possível calcular a largura do cone, então será usado um cone de 90°.',
@@ -122,6 +176,19 @@ const TRANSLATION = {
     gmOnly: 'Só o Mestre pode fazer isso.',
     badSetting: '"{value}" não é um valor válido para a configuração {key}.',
     badSettingHint: 'Abra as Configurações e escolha um valor da lista.',
+    casterOnly: 'Só o Mestre e o jogador que conjurou esta AoE podem fazer isso.',
+    cardGone:
+      'Esse cartão é antigo demais para ser usado. O SmartAoE guarda os resultados dos últimos {count} cartões.',
+    undoFirst: 'O dano de {name} já foi aplicado. Desfaça-o antes de alterá-lo.',
+    damageNumber:
+      '"{value}" não é um número inteiro. Digite o dano, um número negativo para curar, ou x para deixar o alvo de fora.',
+    defaultRolls:
+      'Os parâmetros padrão não podem conter rolagens embutidas, porque elas seriam roladas só uma vez. Escreva a rolagem como <<8d6>> em vez de [[8d6]].',
+    noShape: 'Isso não é uma forma. Escolha uma no menu de formas.',
+    imageShape: 'Só círculos e quadrados podem mostrar uma imagem. Não use --aoeImage em outras formas.',
+    imageSource:
+      'O Roll20 não consegue usar essa imagem. O --aoeImage precisa do endereço de uma imagem da sua biblioteca do Roll20, que começa com https://files.d20.io/images/.',
+    saveType: 'Valor de --saveType desconhecido. Use dex, ref ou other.',
     selectToken: 'Selecione um token ou informe o id de um token para continuar.',
     selectCaster: 'Selecione o token do conjurador, ou informe o id dele com --selectedID.',
     selectTokenToPing: 'Selecione um token, ou informe o id dele, para pingá-lo.',
@@ -180,6 +247,8 @@ const TRANSLATION = {
     pass: 'S',
     fail: 'F',
     unnamed: 'Alvo_{n}',
+    editQuery: 'Dano de {name} (x deixa de fora)',
+    editTitle: 'Altere o dano ou deixe este alvo de fora',
   },
   handout: {
     versionLabel: 'Versão',
@@ -194,7 +263,7 @@ const TRANSLATION = {
         'Selecione o token do conjurador e execute `!smartaoe menu`, depois escolha um modelo de magia (ou execute uma macro `!smartaoe` sua; a macro `AoEGenerator` sussurra um menu de formas simples).',
         'Mova o token de controle (a mira) para apontar; cones e linhas vão do conjurador em direção a ele.',
         'Selecione o token de controle e execute `!smarttrigger` (ação de token Trigger-ALL). Os testes de resistência são rolados e um cartão de resultados é publicado.',
-        'Com `--autoApply|true` o dano e os marcadores são aplicados na hora; caso contrário, use os botões do cartão.',
+        'Com `--autoApply|true` o dano e os marcadores são aplicados na hora; caso contrário, use Aplicar tudo ou os botões do cartão. Clique no dano de um alvo para alterá-lo ou deixar o alvo de fora, e use Desfazer para voltar atrás num resultado.',
         'Apague o token de controle (ou use `--instant|true`) para remover a AoE.',
       ],
     },
@@ -223,6 +292,8 @@ const TRANSLATION = {
         'Sussurra o menu de modelos de magia; adicione 2014, 2024, tce ou all para outra lista, ou macro para criar a macro AoESpells.',
       spell: 'Cria a AoE de um modelo de magia para o token selecionado; parâmetros extras vêm depois.',
       set: 'Mostra as configurações, ou altera uma (só o Mestre).',
+      evasion: 'Define quais personagens, tokens ou marcadores de token têm Evasão ou Evasão Aprimorada (só o Mestre).',
+      removed: 'Lista os tokens removidos com 0 PV, para apagá-los ou trazê-los de volta (só o Mestre).',
       help: 'Recria este folheto de ajuda e sussurra um link para ele.',
       trigger:
         'Ativa a AoE do token de controle selecionado (ou daquele cujo id foi informado) em tudo o que estiver dentro dela. Selecionar um dos quadrados da AoE também funciona.',
@@ -232,7 +303,7 @@ const TRANSLATION = {
       remove: 'Remove todas as AoEs e tokens de controle vinculados ao token selecionado.',
       clearCache:
         'Esquece todos os vínculos de AoE guardados no jogo (tokens e desenhos permanecem). Use só se os vínculos estiverem corrompidos.',
-      apply: 'Usado pelos botões de aplicar do cartão de chat. Normalmente não é digitado à mão.',
+      apply: 'Usado pelos botões do cartão de resultados. Normalmente não é digitado à mão.',
     },
     params: {
       heading: 'Parâmetros de !smartaoe',
@@ -278,6 +349,11 @@ const TRANSLATION = {
           values: 'cor das linhas da grade (alfa 00 oculta) / contorno sem preenchimento',
           def: '#000000 / false',
         },
+        aoeImage: {
+          values:
+            'endereço de uma imagem da sua biblioteca do Roll20, mostrada embaixo das criaturas no lugar dos quadrados (só círculos e quadrados)',
+          def: 'nenhum',
+        },
         fx: { values: 'efeito do Roll20 <tipo>-<cor> em cada quadrado afetado', def: 'nenhum' },
         sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
         turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
@@ -286,6 +362,11 @@ const TRANSLATION = {
           values:
             'sem teste (assumido quando não há --saveFormula) / nomeDoAtributo, valor para deixar personagens de fora',
           def: 'false / nenhum',
+        },
+        evasion: {
+          values:
+            'dex, ref ou other: o que um --saveFormula seu rola / true ou false: se a Evasão conta, seja qual for o teste',
+          def: 'conforme o teste / auto',
         },
         damageFormula: {
           values: 'número ou rolagem de cada um; negativo cura; a fórmula 2 pode ser usada sozinha',
@@ -306,7 +387,11 @@ const TRANSLATION = {
           def: 'custo 1',
         },
         conditions: { values: 'marcador(es) num teste falho / bem-sucedido (@# adiciona um número)', def: 'nenhum' },
-        zeroHP: { values: 'marcador quando a última barra chega a 0 / remover o token em 0', def: 'nenhum / false' },
+        zeroHP: {
+          values:
+            'marcador quando a última barra chega a 0 / tirar o token do tabuleiro em 0 e perguntar ao Mestre se quer apagá-lo ou trazê-lo de volta',
+          def: 'nenhum / false',
+        },
         casterCondition: { values: 'marcador no conjurador, ou "marcador, onFail"', def: 'nenhum' },
         cardText: { values: 'título, subtítulos e descrição do cartão (%br% = quebra de linha)', def: 'SmartAoE' },
         hideNames: { values: 'mostrar os alvos como Target_1, Target_2…', def: 'false' },
@@ -323,7 +408,11 @@ const TRANSLATION = {
       cube: 'Cubo de 20 ft que flutua livremente',
       cone: 'Cone 5e que gira em torno do conjurador',
       fireball: 'Fireball: teste de DES, metade do dano, marcador de 0 PV',
+      extraDamage:
+        'Dano extra de características, tudo numa só rolagem: um sopro de 1d10 com Golpe Brutal, Frenesi e Fúria',
       healing: 'Cura sem teste de resistência',
+      sheetRoll:
+        'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha, selecione seu token e clique no botão no chat',
     },
     grid: {
       heading: 'Regras de grade por sistema de jogo',
@@ -373,6 +462,10 @@ const TRANSLATION = {
         [
           'Camadas no Jumpgate',
           'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. O token de controle fica sempre por cima, então você sempre pode movê-lo.',
+        ],
+        [
+          'Lento para redesenhar',
+          'Todos os quadrados são desenhados de novo cada vez que o token de controle se move. Se isso for lento no seu computador, desenhe menos com `--outlineOnly|true` ou `--aoeImage`. Para usar isso sempre, coloque-o na configuração Parâmetros padrão.',
         ],
         [
           'Quadrados e círculos presos',

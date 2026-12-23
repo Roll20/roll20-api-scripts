@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Plantilles d’encanteri',
     spell: '{name}',
     macro: 'Macro de plantilles d’encanteri',
+    evasion: 'Evasió',
+    removed: 'Fitxes a 0 PV',
   },
   welcome: {
     body: '**SmartAoE {version}** està a punt. Selecciona la fitxa del llançador i tria una plantilla d’encanteri, o obre el document d’Ajuda per veure totes les opcions.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Tots els llibres',
     rules2014: 'Llista 2014',
     rules2024: 'Llista 2024',
+    applyAll: 'Aplica-ho tot',
+    apply: 'Aplica',
+    undo: 'Desfés',
+    undoAll: 'Desfés-ho tot',
+    delete: 'Esborra',
+    deleteAll: 'Esborra-les totes',
+    bringBack: 'Recupera',
+    bringAllBack: 'Recupera-les totes',
+    evasion: 'Evasió',
   },
   values: {
     on: 'Activat',
     off: 'Desactivat',
+    none: 'Cap',
   },
   menu: {
     body: 'Primer selecciona la fitxa del llançador i després tria què vols dibuixar.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Mostra el missatge d’inici en carregar',
       desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
     },
+    defaultParameters: {
+      label: 'Paràmetres per defecte',
+      hint: 'escriu none per buidar-ho',
+      desc: 'Paràmetres que s’afegeixen a totes les plantilles d’encanteri i a tots els botons del menú de formes, com ara --aoeLayer|map. Substitueixen els de la plantilla; els paràmetres que escriguis en una ordre els substitueixen a ells.',
+    },
   },
   spells: {
     intro:
@@ -98,6 +115,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Evasió',
+    improved: 'Evasió millorada',
+    none: 'Cap',
+    follow: 'Igual que el personatge',
+    blocked: '{name} no disponible: {condition}',
+    select: 'Selecciona una o més fitxes i torna a executar això per definir-ne l’Evasió.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (aquesta fitxa)',
+    fromCharacter: '{name}: {value} (el seu personatge)',
+    fromMarker: '{name}: {value} (el seu marcador)',
+    character: 'Totes les fitxes del personatge',
+    token: 'Només les fitxes seleccionades',
+    marker: 'Marcadors de fitxa',
+    markerNote: 'Una fitxa amb un d’aquests marcadors té Evasió mentre porti el marcador.',
+    markerQuery: 'Nom del marcador de fitxa',
+    markerClear: 'Oblida {marker}',
+    rules:
+      'Compta per a les salvacions de Destresa (D&D 5e) i de Reflexos (Pathfinder 1e) contra una AoE que fa la meitat de dany si se superen.',
+    noMarker: 'No hi ha cap marcador de fitxa anomenat "{marker}" en aquesta partida.',
+    badCommand: 'Fes servir els botons de la targeta d’Evasió per definir qui té Evasió.',
+  },
+  removed: {
+    body: 'Aquestes fitxes han arribat a 0 PV. Ara són al fons de la capa del mapa, i no s’esborra res fins que ho decideixis.',
+    all: 'Totes',
+    unnamed: 'Fitxa sense nom',
+    none: 'No hi ha cap fitxa pendent d’esborrar.',
+    notWaiting: 'Aquestes fitxes ja no estan pendents: ja s’han esborrat o recuperat.',
+    deleted: 'Esborrades: {names}',
+    restored: 'Recuperades: {names}',
+  },
   messages: {
     helpLink: 'Obre el document d’ajuda de SmartAoE',
     helpMissing: 'No s’ha pogut crear el document d’ajuda; mira la consola de l’API.',
@@ -111,6 +159,12 @@ const TRANSLATION = {
     damageApplied: 'S’han aplicat {amount} punts de dany a {name}',
     healed: 'S’han curat {amount} punts a {name}',
     healedMax: 'S’han curat {amount} punts a {name} (al màxim)',
+    undone: 'S’ha desfet per a {name}',
+    tokenGone: '{name} ja no és al mapa',
+    alreadyApplied: 'Això ja s’ha aplicat. Fes servir primer Desfés per tornar-ho a aplicar.',
+    nothingToUndo: 'Aquí ja no queda res per desfer.',
+    damageSet: '{name}: {amount} punts de dany, a punt per aplicar',
+    leftOut: '{name} queda fora d’Aplica-ho tot',
     resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
     resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
     coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
@@ -124,6 +178,20 @@ const TRANSLATION = {
     gmOnly: 'Només el DJ pot fer això.',
     badSetting: '"{value}" no és un valor vàlid per a l’opció {key}.',
     badSettingHint: 'Obre la Configuració i tria un valor de la llista.',
+    casterOnly: 'Només el DJ i el jugador que ha llançat aquesta AoE poden fer això.',
+    cardGone:
+      'Aquesta targeta és massa antiga per fer-la servir. SmartAoE desa els resultats de les últimes {count} targetes.',
+    undoFirst: 'El dany de {name} ja s’ha aplicat. Desfés-lo abans de canviar-lo.',
+    damageNumber:
+      '"{value}" no és un nombre enter. Escriu el dany, un nombre negatiu per curar, o x per deixar fora l’objectiu.',
+    defaultRolls:
+      'Els paràmetres per defecte no poden contenir tirades en línia, perquè només es tirarien una vegada. Escriu la tirada com <<8d6>> en lloc de [[8d6]].',
+    noShape: 'Això no és una forma. Tria’n una al menú de formes.',
+    imageShape:
+      'Només els cercles i els quadrats poden mostrar una imatge. Deixa de banda --aoeImage en les altres formes.',
+    imageSource:
+      'Roll20 no pot fer servir aquesta imatge. --aoeImage necessita l’adreça d’una imatge de la teva biblioteca de Roll20, que comença per https://files.d20.io/images/.',
+    saveType: 'Valor de --saveType desconegut. Fes servir dex, ref o other.',
     selectToken: 'Selecciona una fitxa o indica l’id d’una fitxa per continuar.',
     selectCaster: 'Selecciona la fitxa del llançador, o indica’n l’id amb --selectedID.',
     selectTokenToPing: 'Selecciona una fitxa, o indica’n l’id, per assenyalar-la.',
@@ -183,6 +251,8 @@ const TRANSLATION = {
     pass: 'E',
     fail: 'F',
     unnamed: 'Objectiu_{n}',
+    editQuery: 'Dany per a {name} (x per deixar-lo fora)',
+    editTitle: 'Canvia el dany o deixa fora aquest objectiu',
   },
   handout: {
     versionLabel: 'Versió',
@@ -197,7 +267,7 @@ const TRANSLATION = {
         'Selecciona la fitxa del llançador i executa `!smartaoe menu`, després tria una plantilla d’encanteri (o executa una macro `!smartaoe` teva; la macro `AoEGenerator` xiuxiueja un menú de formes simples).',
         'Mou la fitxa de control (el punt de mira) per apuntar; els cons i les línies van del llançador cap a ella.',
         'Selecciona la fitxa de control i executa `!smarttrigger` (acció de fitxa Trigger-ALL). Es fan les tirades de salvació i es publica una targeta de resultats.',
-        'Amb `--autoApply|true` el dany i els marcadors s’apliquen de seguida; si no, fes servir els botons de la targeta.',
+        'Amb `--autoApply|true` el dany i els marcadors s’apliquen de seguida; si no, fes servir Aplica-ho tot o els botons de la targeta. Fes clic en el dany d’un objectiu per canviar-lo o deixar fora l’objectiu, i fes servir Desfés per revertir un resultat.',
         'Esborra la fitxa de control (o fes servir `--instant|true`) per treure l’AoE.',
       ],
     },
@@ -226,6 +296,8 @@ const TRANSLATION = {
         'Xiuxiueja el menú de plantilles d’encanteri; afegeix 2014, 2024, tce o all per a una altra llista, o macro per crear la macro AoESpells.',
       spell: 'Crea l’AoE d’una plantilla d’encanteri per a la fitxa seleccionada; els paràmetres extra van al darrere.',
       set: 'Mostra la configuració, o en canvia una opció (només el DJ).',
+      evasion: 'Defineix quins personatges, fitxes o marcadors de fitxa tenen Evasió o Evasió millorada (només el DJ).',
+      removed: 'Mostra les fitxes retirades a 0 PV, per esborrar-les o recuperar-les (només el DJ).',
       help: 'Refà aquest document d’ajuda i xiuxiueja’n un enllaç.',
       trigger:
         'Activa l’AoE de la fitxa de control seleccionada (o la de la fitxa amb l’id indicat) sobre tot el que hi hagi a dins. També funciona seleccionar una de les caselles de l’AoE.',
@@ -235,7 +307,7 @@ const TRANSLATION = {
       remove: 'Treu totes les AoE i les fitxes de control vinculades a la fitxa seleccionada.',
       clearCache:
         'Oblida tots els vincles d’AoE desats a la partida (les fitxes i els dibuixos es queden). Fes-ho servir només si els vincles estan malmesos.',
-      apply: 'La fan servir els botons Aplica de la targeta de xat. Normalment no s’escriu a mà.',
+      apply: 'La fan servir els botons de la targeta de resultats. Normalment no s’escriu a mà.',
     },
     params: {
       heading: 'Paràmetres de !smartaoe',
@@ -287,6 +359,11 @@ const TRANSLATION = {
           values: 'color de les línies de la quadrícula (alfa 00 les amaga) / contorn sense farciment',
           def: '#000000 / false',
         },
+        aoeImage: {
+          values:
+            'adreça d’una imatge de la teva biblioteca de Roll20, que es mostra sota les criatures en lloc de les caselles (només cercles i quadrats)',
+          def: 'cap',
+        },
         fx: { values: 'efecte de Roll20 <tipus>-<color> a cada casella afectada', def: 'cap' },
         sounds: { values: 'noms de pistes de la jukebox', def: 'cap' },
         turnorder: { values: 'nom, valor, fórmula, linked', def: 'linked' },
@@ -298,6 +375,11 @@ const TRANSLATION = {
           values:
             'sense salvació (se suposa si no hi ha --saveFormula) / nomAtribut, valor per deixar fora personatges',
           def: 'false / cap',
+        },
+        evasion: {
+          values:
+            'dex, ref o other: què tira una --saveFormula teva / true o false: si l’Evasió compta, sigui quina sigui la salvació',
+          def: 'segons la salvació / auto',
         },
         damageFormula: {
           values: 'nombre o tirada de cadascuna; negatiu cura; la fórmula 2 es pot fer servir sola',
@@ -321,7 +403,11 @@ const TRANSLATION = {
           def: 'cost 1',
         },
         conditions: { values: 'marcador(s) en una salvació fallada / superada (@# afegeix un nombre)', def: 'cap' },
-        zeroHP: { values: 'marcador quan l’última barra arriba a 0 / treu la fitxa a 0', def: 'cap / false' },
+        zeroHP: {
+          values:
+            'marcador quan l’última barra arriba a 0 / treu la fitxa del tauler a 0 i demana al DJ que l’esborri o la recuperi',
+          def: 'cap / false',
+        },
         casterCondition: { values: 'marcador al llançador, o "marcador, onFail"', def: 'cap' },
         cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
         hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
@@ -338,7 +424,10 @@ const TRANSLATION = {
       cube: 'Cub de 20 ft que flota lliurement',
       cone: 'Con 5e que gira al voltant del llançador',
       fireball: 'Fireball: salvació de DES, meitat de dany, marcador de 0 PV',
+      extraDamage: 'Dany extra d’aptituds, tot en una tirada: un atac d’alè d’1d10 amb Cop brutal, Frenesí i Fúria',
       healing: 'Curació sense salvació',
+      sheetRoll:
+        'Fes servir una tirada de dany feta al full de personatge (cal el Mod Customizable Roll Listener): tira des del full, selecciona la teva fitxa i fes clic al botó del xat',
     },
     grid: {
       heading: 'Regles de quadrícula per sistema de joc',
@@ -391,6 +480,10 @@ const TRANSLATION = {
         [
           'Capes a Jumpgate',
           'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. La fitxa de control es queda sempre a sobre, de manera que sempre la pots moure.',
+        ],
+        [
+          'Redibuix lent',
+          'Totes les caselles es tornen a dibuixar cada vegada que es mou la fitxa de control. Si això va lent al teu ordinador, dibuixa’n menys amb `--outlineOnly|true` o `--aoeImage`. Per fer-ho servir sempre, posa-ho a l’opció Paràmetres per defecte.',
         ],
         [
           'Quadrats i cercles units',

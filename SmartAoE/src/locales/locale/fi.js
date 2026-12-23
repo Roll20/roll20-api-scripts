@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Loitsupohjat',
     spell: '{name}',
     macro: 'Loitsupohjien makro',
+    evasion: 'Väistö',
+    removed: 'Tokenit, joilla 0 HP',
   },
   welcome: {
     body: '**SmartAoE {version}** on valmis. Valitse loitsijan token ja sitten loitsupohja, tai avaa ohjemoniste, jossa ovat kaikki vaihtoehdot.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Kaikki kirjat',
     rules2014: 'Lista 2014',
     rules2024: 'Lista 2024',
+    applyAll: 'Toteuta kaikki',
+    apply: 'Toteuta',
+    undo: 'Kumoa',
+    undoAll: 'Kumoa kaikki',
+    delete: 'Poista',
+    deleteAll: 'Poista kaikki',
+    bringBack: 'Palauta',
+    bringAllBack: 'Palauta kaikki',
+    evasion: 'Väistö',
   },
   values: {
     on: 'Päällä',
     off: 'Pois',
+    none: 'Ei mitään',
   },
   menu: {
     body: 'Valitse ensin loitsijan token ja valitse sitten, mitä piirretään.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Näytä valmiusilmoitus latauksessa',
       desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
     },
+    defaultParameters: {
+      label: 'Oletusparametrit',
+      hint: 'tyhjennä kirjoittamalla none',
+      desc: 'Parametrit, jotka lisätään jokaiseen loitsupohjaan ja muotovalikon jokaiseen painikkeeseen, esimerkiksi --aoeLayer|map. Ne korvaavat loitsupohjan omat parametrit, mutta komentoon kirjoittamasi parametrit ohittavat ne.',
+    },
   },
   spells: {
     intro:
@@ -95,6 +112,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Väistö',
+    improved: 'Parannettu väistö',
+    none: 'Ei väistöä',
+    follow: 'Sama kuin hahmolla',
+    blocked: '{name} ei käytettävissä: {condition}',
+    select: 'Valitse yksi tai useampi token ja suorita tämä uudelleen asettaaksesi niiden väistön.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (tämä token)',
+    fromCharacter: '{name}: {value} (tokenin hahmo)',
+    fromMarker: '{name}: {value} (tokenin merkki)',
+    character: 'Kaikki hahmon tokenit',
+    token: 'Vain valitut tokenit',
+    marker: 'Token-merkit',
+    markerNote: 'Tokenilla, jolla on jokin näistä merkeistä, on väistö niin kauan kuin merkki on siinä.',
+    markerQuery: 'Token-merkin nimi',
+    markerClear: 'Unohda {marker}',
+    rules:
+      'Se vaikuttaa DEX-pelastusheittoihin (D&D 5e) ja Reflex-pelastusheittoihin (Pathfinder 1e), kun AoE tekee onnistuneella heitolla puolet vahingosta.',
+    noMarker: 'Tässä pelissä ei ole token-merkkiä nimeltä "{marker}".',
+    badCommand: 'Aseta Väistö-kortin painikkeilla, kenellä on väistö.',
+  },
+  removed: {
+    body: 'Nämä tokenit putosivat 0 HP:hen. Ne ovat nyt karttatason taustalla, eikä mitään poisteta ennen kuin teet valinnan.',
+    all: 'Kaikki',
+    unnamed: 'Nimetön token',
+    none: 'Yksikään token ei odota poistamista.',
+    notWaiting: 'Nuo tokenit eivät enää odota: ne on jo poistettu tai palautettu.',
+    deleted: 'Poistettu: {names}',
+    restored: 'Palautettu: {names}',
+  },
   messages: {
     helpLink: 'Avaa SmartAoE:n ohjemoniste',
     helpMissing: 'Ohjemonisteen luonti epäonnistui; katso API-konsoli.',
@@ -106,6 +154,12 @@ const TRANSLATION = {
     damageApplied: 'Kohteelle {name} tehtiin {amount} vahinkoa',
     healed: 'Kohdetta {name} parannettiin {amount} osumapisteen verran',
     healedMax: 'Kohdetta {name} parannettiin {amount} osumapisteen verran (maksimi saavutettu)',
+    undone: 'Kumottu: {name}',
+    tokenGone: '{name} ei ole enää kartalla',
+    alreadyApplied: 'Tuo on jo toteutettu. Jos haluat toteuttaa sen uudelleen, paina ensin Kumoa.',
+    nothingToUndo: 'Siinä ei ole enää mitään kumottavaa.',
+    damageSet: '{name}: {amount} vahinkoa, valmis toteutettavaksi',
+    leftOut: '{name} jätetään pois Toteuta kaikki -toiminnosta',
     resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
     resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
     coneWidth: 'Kartion leveyttä ei voitu laskea, joten käytetään 90° kartiota.',
@@ -118,6 +172,18 @@ const TRANSLATION = {
     gmOnly: 'Vain pelinjohtaja voi tehdä tuon.',
     badSetting: '"{value}" ei ole kelvollinen arvo asetukselle {key}.',
     badSettingHint: 'Avaa Asetukset ja valitse arvo listasta.',
+    casterOnly: 'Vain pelinjohtaja ja tämän AoE:n luonut pelaaja voivat tehdä tuon.',
+    cardGone: 'Tuo kortti on liian vanha käytettäväksi. SmartAoE säilyttää viimeisten {count} kortin tulokset.',
+    undoFirst: 'Kohteen {name} vahinko on jo toteutettu. Kumoa se ennen kuin muutat sitä.',
+    damageNumber:
+      '"{value}" ei ole kokonaisluku. Kirjoita vahinko, negatiivinen luku parantaaksesi tai x jättääksesi kohteen pois.',
+    defaultRolls:
+      'Oletusparametreissa ei voi olla rivinsisäisiä heittoja, koska ne heitettäisiin vain kerran. Kirjoita heitto muodossa <<8d6>> eikä [[8d6]].',
+    noShape: 'Tuo ei ole muoto. Valitse muoto muotovalikosta.',
+    imageShape: 'Vain ympyrät ja neliöt voivat näyttää kuvan. Jätä --aoeImage pois muista muodoista.',
+    imageSource:
+      'Roll20 ei voi käyttää tuota kuvaa. --aoeImage tarvitsee Roll20-kirjastossasi olevan kuvan osoitteen, jonka alku on https://files.d20.io/images/.',
+    saveType: 'Tuntematon --saveType-arvo. Käytä dex, ref tai other.',
     selectToken: 'Valitse token tai anna token-id jatkaaksesi.',
     selectCaster: 'Valitse loitsijan token tai anna sen id parametrilla --selectedID.',
     selectTokenToPing: 'Valitse token tai anna sen token-id, jotta se voidaan pingata.',
@@ -174,6 +240,8 @@ const TRANSLATION = {
     pass: 'O',
     fail: 'E',
     unnamed: 'Kohde_{n}',
+    editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
+    editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
   },
   handout: {
     versionLabel: 'Versio',
@@ -188,7 +256,7 @@ const TRANSLATION = {
         'Valitse loitsijan token ja suorita `!smartaoe menu`, valitse sitten loitsupohja (tai suorita oma `!smartaoe`-makrosi; `AoEGenerator`-makro kuiskaa valikon pelkistä muodoista).',
         'Siirrä ohjaustokenia (tähtäintä) tähdätäksesi; kartiot ja viivat kulkevat loitsijasta sitä kohti.',
         'Valitse ohjaustoken ja suorita `!smarttrigger` (token-toiminto Trigger-ALL). Pelastusheitot heitetään ja tuloskortti julkaistaan.',
-        'Kun `--autoApply|true` on käytössä, vahinko ja merkit lisätään heti; muuten käytä kortin painikkeita.',
+        'Kun `--autoApply|true` on käytössä, vahinko ja merkit lisätään heti; muuten käytä Toteuta kaikki -painiketta tai kortin muita painikkeita. Napsauta kohteen vahinkoa muuttaaksesi sitä tai jättääksesi kohteen pois, ja peru tulos Kumoa-painikkeella.',
         'Poista ohjaustoken (tai käytä `--instant|true`) poistaaksesi AoE:n.',
       ],
     },
@@ -217,6 +285,9 @@ const TRANSLATION = {
         'Kuiskaa loitsupohjien valikko; lisää 2014, 2024, tce tai all toista listaa varten, tai macro luodaksesi AoESpells-makron.',
       spell: 'Luo yhden loitsupohjan AoE valitulle tokenille; lisäparametrit lisätään perään.',
       set: 'Näytä asetukset tai muuta yhtä (vain pelinjohtaja).',
+      evasion:
+        'Aseta, millä hahmoilla, tokeneilla tai token-merkeillä on väistö tai parannettu väistö (vain pelinjohtaja).',
+      removed: 'Listaa 0 HP:n vuoksi siirretyt tokenit, jotta voit poistaa tai palauttaa ne (vain pelinjohtaja).',
       help: 'Rakenna tämä ohjemoniste uudelleen ja kuiskaa linkki siihen.',
       trigger:
         'Laukaise valitun ohjaustokenin AoE (tai sen, jonka id annetaan) kaikkeen sen sisällä olevaan. Myös AoE:n ruudun valitseminen toimii.',
@@ -226,7 +297,7 @@ const TRANSLATION = {
       remove: 'Poista kaikki valittuun tokeniin linkitetyt AoE:t ja ohjaustokenit.',
       clearCache:
         'Unohda kaikki pelin tallennetut AoE-linkit (tokenit ja piirrokset jäävät). Käytä vain, jos linkit ovat rikki.',
-      apply: 'Chat-kortin painikkeiden käyttämä komento. Sitä ei yleensä kirjoiteta käsin.',
+      apply: 'Tuloskortin painikkeiden käyttämä komento. Sitä ei yleensä kirjoiteta käsin.',
     },
     params: {
       heading: '!smartaoe-parametrit',
@@ -260,10 +331,7 @@ const TRANSLATION = {
           def: 'none',
         },
         aoeLayer: { values: 'objects/token, gm tai map (map välttää Jumpgaten tasojärjestysongelman)', def: 'objects' },
-        ids: {
-          values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)',
-          def: 'valinta',
-        },
+        ids: { values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)', def: 'valinta' },
         controlTokName: { values: 'hahmo, jonka oletustokenia käytetään, tai self', def: 'AoEControlToken' },
         controlTokSize: { values: 'koko ruutuina / monipuolisen tokenin puoli', def: '1 / oletus' },
         isDrawing: { values: 'ohjaustokenin piirroslippu / työkaluvihjeen teksti', def: 'false / ei mitään' },
@@ -271,6 +339,11 @@ const TRANSLATION = {
         gridColor: {
           values: 'ruudukkoviivan väri (alfa 00 piilottaa) / ääriviiva ilman täyttöä',
           def: '#000000 / false',
+        },
+        aoeImage: {
+          values:
+            'Roll20-kirjastossasi olevan kuvan osoite; kuva näytetään olentojen alla ruutujen sijaan (vain ympyrät ja neliöt)',
+          def: 'ei mitään',
         },
         fx: { values: 'Roll20-efekti <tyyppi>-<väri> jokaiseen vaikutettuun ruutuun', def: 'ei mitään' },
         sounds: { values: 'jukebox-kappaleiden nimet', def: 'ei mitään' },
@@ -283,6 +356,11 @@ const TRANSLATION = {
           values:
             'ei pelastusheittoa (oletetaan, kun --saveFormula puuttuu) / attrName, value hahmojen poisjättämiseen',
           def: 'false / ei mitään',
+        },
+        evasion: {
+          values:
+            'dex, ref tai other: mitä oma --saveFormula heittää / true tai false: lasketaanko väistö pelastusheitosta riippumatta',
+          def: 'pelastusheitosta / auto',
         },
         damageFormula: {
           values: 'luku tai heitto kullekin; negatiivinen parantaa; kaavaa 2 voi käyttää yksinään',
@@ -306,7 +384,11 @@ const TRANSLATION = {
           values: 'merkki tai merkit epäonnistuneella / onnistuneella pelastusheitolla (@# lisää numeron)',
           def: 'ei mitään',
         },
-        zeroHP: { values: 'merkki, kun viimeinen palkki saavuttaa 0 / poista token, kun 0', def: 'ei mitään / false' },
+        zeroHP: {
+          values:
+            'merkki, kun viimeinen palkki saavuttaa 0 / siirrä token pois pelilaudalta, kun 0, ja kysy pelinjohtajalta, poistetaanko vai palautetaanko se',
+          def: 'ei mitään / false',
+        },
         casterCondition: { values: 'merkki loitsijaan, tai "merkki, onFail"', def: 'ei mitään' },
         cardText: { values: 'kortin otsikko, alaotsikot ja kuvaus (%br% = rivinvaihto)', def: 'SmartAoE' },
         hideNames: { values: 'näytä kohteet muodossa Kohde_1, Kohde_2…', def: 'false' },
@@ -323,7 +405,10 @@ const TRANSLATION = {
       cube: '20 ft kuutio, joka kelluu vapaasti',
       cone: '5e-kartio, joka kääntyy loitsijan ympäri',
       fireball: 'Fireball: DEX-pelastusheitto, puolet vahingosta, 0 HP -merkki',
+      extraDamage: 'Piirteiden lisävahinko yhdessä heitossa: 1d10 henkäysase sekä Raaka isku, Vimma ja Raivo',
       healing: 'Parantaminen ilman pelastusheittoa',
+      sheetRoll:
+        'Käytä hahmolomakkeella tehtyä vahinkoheittoa (vaatii Customizable Roll Listener -Modin): heitä lomakkeella, valitse tokenisi ja napsauta sitten chatin painiketta',
     },
     grid: {
       heading: 'Ruudukkosäännöt pelijärjestelmittäin',
@@ -376,6 +461,10 @@ const TRANSLATION = {
         [
           'Tasojärjestys Jumpgatessa',
           'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä.',
+        ],
+        [
+          'Hidas piirtäminen',
+          'Jokainen ruutu piirretään uudelleen aina, kun ohjaustoken liikkuu. Jos se on koneellasi hidasta, piirrä vähemmän parametrilla `--outlineOnly|true` tai `--aoeImage`. Jos haluat sen käyttöön kaikkialla, lisää se Oletusparametrit-asetukseen.',
         ],
         [
           'Kiinnitetyt neliöt ja ympyrät',

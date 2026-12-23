@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Besvärjelsemallar',
     spell: '{name}',
     macro: 'Makro för besvärjelsemallar',
+    evasion: 'Evasion',
+    removed: 'Tokens på 0 HP',
   },
   welcome: {
     body: '**SmartAoE {version}** är redo. Markera besvärjarens token och välj en besvärjelsemall, eller öppna hjälp-handouten för alla alternativ.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Alla böcker',
     rules2014: 'Lista 2014',
     rules2024: 'Lista 2024',
+    applyAll: 'Tillämpa alla',
+    apply: 'Tillämpa',
+    undo: 'Ångra',
+    undoAll: 'Ångra alla',
+    delete: 'Ta bort',
+    deleteAll: 'Ta bort alla',
+    bringBack: 'Hämta tillbaka',
+    bringAllBack: 'Hämta tillbaka alla',
+    evasion: 'Evasion',
   },
   values: {
     on: 'På',
     off: 'Av',
+    none: 'Inga',
   },
   menu: {
     body: 'Markera besvärjarens token först och välj sedan vad som ska ritas.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Visa startkortet vid laddning',
       desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
+    defaultParameters: {
+      label: 'Standardparametrar',
+      hint: 'skriv none för att rensa',
+      desc: 'Parametrar som läggs till i alla besvärjelsemallar och alla knappar i formmenyn, till exempel --aoeLayer|map. De ersätter mallens egna; parametrar som du skriver i ett kommando ersätter dem.',
+    },
   },
   spells: {
     intro:
@@ -97,6 +114,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Evasion',
+    improved: 'Improved Evasion',
+    none: 'Ingen',
+    follow: 'Samma som rollpersonen',
+    blocked: '{name} ej tillgänglig: {condition}',
+    select: 'Markera en eller flera tokens och kör detta igen för att ange deras Evasion.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (denna token)',
+    fromCharacter: '{name}: {value} (dess rollperson)',
+    fromMarker: '{name}: {value} (dess markör)',
+    character: 'Rollpersonens alla tokens',
+    token: 'Bara de markerade tokens',
+    marker: 'Tokenmarkörer',
+    markerNote: 'En token med någon av dessa markörer har Evasion så länge markören sitter på den.',
+    markerQuery: 'Tokenmarkörens namn',
+    markerClear: 'Glöm {marker}',
+    rules:
+      'Det gäller för DEX-räddningsslag (D&D 5e) och Reflex-räddningsslag (Pathfinder 1e) mot en AoE som ger halv skada när slaget lyckas.',
+    noMarker: 'Det finns ingen tokenmarkör som heter "{marker}" i det här spelet.',
+    badCommand: 'Använd knapparna på Evasion-kortet för att ange vem som har Evasion.',
+  },
+  removed: {
+    body: 'Dessa tokens har nått 0 HP. De ligger nu längst bak på kartlagret, och inget tas bort förrän du väljer.',
+    all: 'Allihop',
+    unnamed: 'Namnlös token',
+    none: 'Inga tokens väntar på att tas bort.',
+    notWaiting: 'De tokens väntar inte längre: de har redan tagits bort eller hämtats tillbaka.',
+    deleted: 'Borttagna: {names}',
+    restored: 'Hämtade tillbaka: {names}',
+  },
   messages: {
     helpLink: 'Öppna hjälp-handouten för SmartAoE',
     helpMissing: 'Kunde inte skapa hjälp-handouten; se API-konsolen.',
@@ -110,6 +158,12 @@ const TRANSLATION = {
     damageApplied: '{name} tog {amount} i skada',
     healed: 'Läkte {name} med {amount}',
     healedMax: 'Läkte {name} med {amount} (på max)',
+    undone: 'Ångrat för {name}',
+    tokenGone: '{name} finns inte längre på kartan',
+    alreadyApplied: 'Det har redan tillämpats. Använd Ångra först för att tillämpa det igen.',
+    nothingToUndo: 'Det finns inget kvar att ångra där.',
+    damageSet: '{name}: {amount} i skada, redo att tillämpas',
+    leftOut: '{name} hoppas över av Tillämpa alla',
     resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
     resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
     coneWidth: 'Kunde inte räkna ut konens bredd, så en kon på 90° används.',
@@ -122,6 +176,18 @@ const TRANSLATION = {
     gmOnly: 'Bara SL kan göra det.',
     badSetting: '"{value}" är inte ett värde för inställningen {key}.',
     badSettingHint: 'Öppna Inställningar och välj ett värde i listan.',
+    casterOnly: 'Bara SL och spelaren som skapade denna AoE kan göra det.',
+    cardGone: 'Det kortet är för gammalt för att användas. SmartAoE sparar resultaten från de senaste {count} korten.',
+    undoFirst: 'Skadan för {name} har redan tillämpats. Ångra den innan du ändrar den.',
+    damageNumber:
+      '"{value}" är inte ett heltal. Skriv skadan, ett negativt tal för att läka, eller x för att hoppa över målet.',
+    defaultRolls:
+      'Standardparametrar kan inte innehålla inline-slag, eftersom de bara skulle slås en gång. Skriv slaget som <<8d6>> i stället för [[8d6]].',
+    noShape: 'Det är inte en form. Välj en i formmenyn.',
+    imageShape: 'Bara cirklar och kvadrater kan visa en bild. Utelämna --aoeImage för andra former.',
+    imageSource:
+      'Roll20 kan inte använda den bilden. --aoeImage behöver adressen till en bild i ditt Roll20-bibliotek, som börjar med https://files.d20.io/images/.',
+    saveType: 'Okänt värde för --saveType. Använd dex, ref eller other.',
     selectToken: 'Markera en token eller ange ett token-id för att fortsätta.',
     selectCaster: 'Markera besvärjarens token, eller ange dess id med --selectedID.',
     selectTokenToPing: 'Markera en token, eller ange dess token-id, för att pinga den.',
@@ -179,6 +245,8 @@ const TRANSLATION = {
     pass: 'L',
     fail: 'M',
     unnamed: 'Mål_{n}',
+    editQuery: 'Skada för {name} (x hoppar över målet)',
+    editTitle: 'Ändra skadan eller hoppa över målet',
   },
   handout: {
     versionLabel: 'Version',
@@ -193,7 +261,7 @@ const TRANSLATION = {
         'Markera besvärjarens token, kör `!smartaoe menu` och välj en besvärjelsemall (eller kör ett eget `!smartaoe`-makro; makrot `AoEGenerator` viskar en meny med enkla former).',
         'Flytta kontrolltoken (siktet) för att sikta; koner och linjer går från besvärjaren mot den.',
         'Markera kontrolltoken och kör `!smarttrigger` (tokenhandlingen Trigger-ALL). Räddningsslag slås och ett resultatkort visas i chatten.',
-        'Med `--autoApply|true` ges skada och markörer direkt; annars används knapparna på kortet.',
+        'Med `--autoApply|true` ges skada och markörer direkt; annars används Tillämpa alla eller knapparna på kortet. Klicka på ett måls skada för att ändra den eller hoppa över målet, och använd Ångra för att ta tillbaka ett resultat.',
         'Ta bort kontrolltoken (eller använd `--instant|true`) för att ta bort AoE:n.',
       ],
     },
@@ -222,6 +290,9 @@ const TRANSLATION = {
         'Viska menyn med besvärjelsemallar; lägg till 2014, 2024, tce eller all för en annan lista, eller macro för att skapa makrot AoESpells.',
       spell: 'Skapa AoE:n för en besvärjelsemall för den markerade token; extra parametrar läggs till efter.',
       set: 'Visa inställningarna, eller ändra en (bara SL).',
+      evasion: 'Ange vilka rollpersoner, tokens eller tokenmarkörer som har Evasion eller Improved Evasion (bara SL).',
+      removed:
+        'Lista de tokens som plockats bort vid 0 HP, för att ta bort dem helt eller hämta tillbaka dem (bara SL).',
       help: 'Bygg om den här hjälp-handouten och viska en länk till den.',
       trigger:
         'Utlös AoE:n för den markerade kontrolltoken (eller den vars id anges) på allt som är innanför. Det går också att markera en av AoE:ns rutor.',
@@ -231,7 +302,7 @@ const TRANSLATION = {
       remove: 'Ta bort alla AoE och kontrolltokens som är länkade till den markerade token.',
       clearCache:
         'Glöm alla sparade AoE-länkar i spelet (tokens och ritningar finns kvar). Använd bara om länkarna är trasiga.',
-      apply: 'Används av chattkortets knappar för att ge skada. Skrivs normalt inte för hand.',
+      apply: 'Används av resultatkortets knappar. Skrivs normalt inte för hand.',
     },
     params: {
       heading: 'Parametrar för !smartaoe',
@@ -273,6 +344,11 @@ const TRANSLATION = {
         isDrawing: { values: 'ritningsflagga för kontrolltoken / verktygstipstext', def: 'false / ingen' },
         aoeColor: { values: '#RRGGBBAA fyllning / #RRGGBB kontur, eller player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'rutnätslinjens färg (alfa 00 döljer) / kontur utan fyllning', def: '#000000 / false' },
+        aoeImage: {
+          values:
+            'adressen till en bild i ditt Roll20-bibliotek, som visas under varelserna i stället för rutorna (bara cirklar och kvadrater)',
+          def: 'ingen',
+        },
         fx: { values: 'Roll20-effekt <typ>-<färg> på varje påverkad ruta', def: 'ingen' },
         sounds: { values: 'namn på jukeboxspår', def: 'inga' },
         turnorder: { values: 'namn, värde, formel, linked', def: 'linked' },
@@ -284,6 +360,11 @@ const TRANSLATION = {
           values:
             'inget räddningsslag (antas när --saveFormula saknas) / attributnamn, värde för att utesluta rollpersoner',
           def: 'false / ingen',
+        },
+        evasion: {
+          values:
+            'dex, ref eller other: vad en egen --saveFormula slår / true eller false: om Evasion räknas, oavsett räddningsslag',
+          def: 'från räddningsslaget / auto',
         },
         damageFormula: {
           values: 'tal eller slag för varje; negativt läker; formel 2 kan användas ensam',
@@ -307,7 +388,11 @@ const TRANSLATION = {
           values: 'markör(er) vid misslyckat / lyckat räddningsslag (@# lägger till ett tal)',
           def: 'ingen',
         },
-        zeroHP: { values: 'markör när sista mätaren når 0 / ta bort token vid 0', def: 'ingen / false' },
+        zeroHP: {
+          values:
+            'markör när sista mätaren når 0 / flytta token från brädet vid 0 och be SL ta bort den eller hämta tillbaka den',
+          def: 'ingen / false',
+        },
         casterCondition: { values: 'markör på besvärjaren, eller "markör, onFail"', def: 'ingen' },
         cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
         hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
@@ -324,7 +409,11 @@ const TRANSLATION = {
       cube: 'Kub på 20 ft som flyter fritt',
       cone: '5e-kon som vrids runt besvärjaren',
       fireball: 'Fireball: DEX-räddningsslag, halv skada, markör vid 0 HP',
+      extraDamage:
+        'Extra skada från förmågor, allt i ett slag: ett andningsvapen på 1d10 med Brutal Strike, Frenzy och Rage',
       healing: 'Läkning utan räddningsslag',
+      sheetRoll:
+        'Använd ett skadeslag från karaktärsbladet (kräver Customizable Roll Listener-Moden): slå på bladet, markera din token och klicka sedan på knappen i chatten',
     },
     grid: {
       heading: 'Rutnätsregler per spelsystem',
@@ -374,6 +463,10 @@ const TRANSLATION = {
         [
           'Lager i Jumpgate',
           'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Kontrolltoken ligger alltid överst, så du kan alltid flytta den.',
+        ],
+        [
+          'Långsam omritning',
+          'Varje ruta ritas om varje gång kontrolltoken flyttas. Om det går långsamt på din dator kan du rita mindre med `--outlineOnly|true` eller `--aoeImage`. Lägg det i inställningen Standardparametrar för att använda det överallt.',
         ],
         [
           'Fästa kvadrater och cirklar',

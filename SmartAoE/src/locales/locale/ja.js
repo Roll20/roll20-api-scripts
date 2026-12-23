@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: '呪文テンプレート',
     spell: '{name}',
     macro: '呪文テンプレート・マクロ',
+    evasion: '身かわし',
+    removed: 'HP 0 のトークン',
   },
   welcome: {
     body: '**SmartAoE {version}** の準備ができました。術者のトークンを選択して呪文テンプレートを選ぶか、ヘルプ・ハンドアウトですべてのオプションを確認してください。',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: '全書籍',
     rules2014: '2014版',
     rules2024: '2024版',
+    applyAll: 'すべて適用',
+    apply: '適用',
+    undo: '取り消す',
+    undoAll: 'すべて取り消す',
+    delete: '削除',
+    deleteAll: 'すべて削除',
+    bringBack: '戻す',
+    bringAllBack: 'すべて戻す',
+    evasion: '身かわし',
   },
   values: {
     on: 'オン',
     off: 'オフ',
+    none: 'なし',
   },
   menu: {
     body: 'まず術者のトークンを選択し、それから描くものを選んでください。',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: '起動時に準備完了メッセージを表示',
       desc: 'API サンドボックスの起動時に毎回、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
     },
+    defaultParameters: {
+      label: 'デフォルトのパラメーター',
+      hint: '消去するには none と入力',
+      desc: 'すべての呪文テンプレートと図形メニューのすべてのボタンに加えるパラメーターです（例：--aoeLayer|map）。テンプレート自体のパラメーターより優先されますが、コマンドに入力したパラメーターがあればそちらが優先されます。',
+    },
   },
   spells: {
     intro:
@@ -96,6 +113,37 @@ const TRANSLATION = {
       tce: 'ターシャ',
     },
   },
+  evasion: {
+    evasion: '身かわし',
+    improved: '身かわし強化',
+    none: 'なし',
+    follow: 'キャラクターと同じ',
+    blocked: '{name}使用不可：{condition}',
+    select: 'トークンを 1 つ以上選択してからもう一度実行すると、身かわしを設定できます。',
+    has: '{name}：{value}',
+    fromToken: '{name}：{value}（このトークン）',
+    fromCharacter: '{name}：{value}（キャラクターの設定）',
+    fromMarker: '{name}：{value}（マーカーによる）',
+    character: 'このキャラクターの全トークン',
+    token: '選択したトークンのみ',
+    marker: 'トークン・マーカー',
+    markerNote: 'これらのマーカーのどれかが付いているトークンは、付いている間、身かわしを持ちます。',
+    markerQuery: 'トークン・マーカーの名前',
+    markerClear: '{marker} を解除',
+    rules:
+      'セーヴ成功時にダメージが半減する AoE に対する、【敏捷力】セーヴ（D&D 5e）と反応セーヴ（Pathfinder 1e）で有効です。',
+    noMarker: 'このゲームには「{marker}」というトークン・マーカーはありません。',
+    badCommand: '誰が身かわしを持つかは、身かわしカードのボタンで設定してください。',
+  },
+  removed: {
+    body: 'これらのトークンは HP が 0 になりました。現在はマップ・レイヤーの最背面にあり、選択するまで何も削除されません。',
+    all: 'すべて',
+    unnamed: '名前のないトークン',
+    none: '削除待ちのトークンはありません。',
+    notWaiting: 'それらのトークンはもう削除待ちではありません。すでに削除されたか、戻されています。',
+    deleted: '削除しました：{names}',
+    restored: '戻しました：{names}',
+  },
   messages: {
     helpLink: 'SmartAoE ヘルプ・ハンドアウトを開く',
     helpMissing: 'ヘルプ・ハンドアウトを作成できませんでした。API コンソールを確認してください。',
@@ -109,6 +157,12 @@ const TRANSLATION = {
     damageApplied: '{name} に {amount} ダメージを与えました',
     healed: '{name} を {amount} 回復しました',
     healedMax: '{name} を {amount} 回復しました（最大値）',
+    undone: '{name} への適用を取り消しました',
+    tokenGone: '{name} はもうマップ上にありません',
+    alreadyApplied: 'それはすでに適用されています。もう一度適用するには、先に「取り消す」を使ってください。',
+    nothingToUndo: '取り消せるものはもうありません。',
+    damageSet: '{name}：{amount} ダメージ（適用待ち）',
+    leftOut: '{name} は「すべて適用」の対象から外れます',
     resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
     resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
     coneWidth: '円錐形の幅を求められなかったため、90°の円錐形を使います。',
@@ -121,6 +175,18 @@ const TRANSLATION = {
     gmOnly: 'それができるのは GM だけです。',
     badSetting: '「{value}」は設定 {key} の値ではありません。',
     badSettingHint: '設定を開いて、一覧から値を選んでください。',
+    casterOnly: 'それができるのは、GM とこの AoE を使ったプレイヤーだけです。',
+    cardGone: 'そのカードは古すぎて使えません。SmartAoE が結果を保持するのは直近 {count} 枚のカードです。',
+    undoFirst: '{name} へのダメージはすでに適用されています。変更する前に取り消してください。',
+    damageNumber:
+      '「{value}」は整数ではありません。ダメージの数値を入力してください。回復するには負の数、対象から外すには x を入力します。',
+    defaultRolls:
+      'デフォルトのパラメーターにインライン・ロールは使えません。一度しかロールされないためです。ロールは [[8d6]] ではなく <<8d6>> と書いてください。',
+    noShape: 'それは図形ではありません。図形メニューから選んでください。',
+    imageShape: '画像を表示できるのは円と正方形だけです。他の形では --aoeImage を省いてください。',
+    imageSource:
+      'Roll20 はその画像を使えません。--aoeImage には、Roll20 ライブラリにある画像のアドレス（https://files.d20.io/images/ で始まるもの）が必要です。',
+    saveType: '不明な --saveType の値です。dex、ref または other を使ってください。',
     selectToken: '続けるには、トークンを選択するかトークン ID を指定してください。',
     selectCaster: '術者のトークンを選択するか、--selectedID でその ID を指定してください。',
     selectTokenToPing: 'ピンを打つには、トークンを選択するかそのトークン ID を指定してください。',
@@ -180,6 +246,8 @@ const TRANSLATION = {
     pass: '成',
     fail: '失',
     unnamed: '対象_{n}',
+    editQuery: '{name} へのダメージ（x で対象から外す）',
+    editTitle: 'ダメージを変更するか、この対象を外す',
   },
   handout: {
     versionLabel: 'バージョン',
@@ -194,7 +262,7 @@ const TRANSLATION = {
         '術者のトークンを選択して `!smartaoe menu` を実行し、呪文テンプレートを選びます（または自作の `!smartaoe` マクロを実行します。`AoEGenerator` マクロは基本図形のメニューをささやきます）。',
         'コントロール・トークン（照準）を動かして狙います。円錐形と直線は術者からその方向へ伸びます。',
         'コントロール・トークンを選択して `!smarttrigger`（トークン・アクション Trigger-ALL）を実行します。セーヴがロールされ、結果カードが投稿されます。',
-        '`--autoApply|true` を付けるとダメージとマーカーがすぐに適用されます。付けない場合はカードのボタンを使います。',
+        '`--autoApply|true` を付けるとダメージとマーカーがすぐに適用されます。付けない場合は「すべて適用」かカードの各ボタンを使います。対象のダメージをクリックすると、数値を変更したり対象から外したりできます。適用した結果は「取り消す」で元に戻せます。',
         'コントロール・トークンを削除する（または `--instant|true` を使う）と AoE が消えます。',
       ],
     },
@@ -223,6 +291,8 @@ const TRANSLATION = {
         '呪文テンプレート・メニューをささやきます。別のリストには 2014、2024、tce または all を、AoESpells マクロを作るには macro を付けます。',
       spell: '選択したトークンに 1 つの呪文テンプレートの AoE を作成します。追加のパラメーターはその後に付けます。',
       set: '設定を表示するか、1 つを変更します（GM のみ）。',
+      evasion: '身かわしや身かわし強化を持つキャラクター、トークン、トークン・マーカーを設定します（GM のみ）。',
+      removed: 'HP 0 で取り除かれたトークンを一覧表示し、削除するか戻すかを選べます（GM のみ）。',
       help: 'このヘルプ・ハンドアウトを作り直し、そのリンクをささやきます。',
       trigger:
         '選択したコントロール・トークンの AoE（または ID を指定したもの）を、範囲内のすべてに対して発動させます。AoE のマスの 1 つを選択しても動作します。',
@@ -232,7 +302,7 @@ const TRANSLATION = {
       remove: '選択したトークンにリンクされたすべての AoE とコントロール・トークンを削除します。',
       clearCache:
         'ゲームに保存されたすべての AoE リンクを消去します（トークンと図形は残ります）。リンクが壊れた場合にだけ使ってください。',
-      apply: 'チャット・カードの適用ボタンが使います。通常は手で入力しません。',
+      apply: '結果カードのボタンが使います。通常は手で入力しません。',
     },
     params: {
       heading: '!smartaoe のパラメーター',
@@ -269,15 +339,16 @@ const TRANSLATION = {
           values: 'objects/token、gm または map（map なら Jumpgate の重なり順の問題を避けられる）',
           def: 'objects',
         },
-        ids: {
-          values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）',
-          def: '選択',
-        },
+        ids: { values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）', def: '選択' },
         controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
         controlTokSize: { values: 'マス単位のサイズ／多面トークンの面', def: '1 ／ デフォルト' },
         isDrawing: { values: 'コントロール・トークンの描画フラグ／ツールチップの文', def: 'false ／ none' },
         aoeColor: { values: '#RRGGBBAA の塗り／#RRGGBB の輪郭、または player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'グリッド線の色（アルファ 00 で非表示）／塗りなしの輪郭', def: '#000000 / false' },
+        aoeImage: {
+          values: 'Roll20 ライブラリにある画像のアドレス。マスの代わりにクリーチャーの下に表示される（円と正方形のみ）',
+          def: 'none',
+        },
         fx: { values: '影響を受ける各マスに Roll20 のエフェクト <type>-<colour>', def: 'none' },
         sounds: { values: 'ジュークボックスのトラック名', def: 'none' },
         turnorder: { values: '名前、値、式、linked', def: 'linked' },
@@ -285,6 +356,11 @@ const TRANSLATION = {
         noSave: {
           values: 'セーヴなし（--saveFormula がないときはこれとみなす）／除外するキャラクターの attrName, value',
           def: 'false ／ none',
+        },
+        evasion: {
+          values:
+            'dex、ref または other：自作の --saveFormula が何のセーヴか／true または false：セーヴの種類にかかわらず身かわしを有効にするかどうか',
+          def: 'セーヴに従う ／ auto',
         },
         damageFormula: { values: 'それぞれ数値またはロール。負の値は回復。式 2 は単独でも使える', def: 'none' },
         damageType: { values: '各式のダメージ種別', def: 'none' },
@@ -301,7 +377,10 @@ const TRANSLATION = {
           def: 'コスト 1',
         },
         conditions: { values: 'セーヴ失敗時／成功時のマーカー（@# で数値を付ける）', def: 'none' },
-        zeroHP: { values: '最後のバーが 0 になったときのマーカー／0 でトークンを削除', def: 'none / false' },
+        zeroHP: {
+          values: '最後のバーが 0 になったときのマーカー／0 でトークンを盤上から外し、削除するか戻すかを GM に尋ねる',
+          def: 'none / false',
+        },
         casterCondition: { values: '術者へのマーカー、または "marker, onFail"', def: 'none' },
         cardText: { values: 'カードのタイトル、サブタイトル、説明（%br% = 改行）', def: 'SmartAoE' },
         hideNames: { values: '対象を「対象_1」「対象_2」…と表示する', def: 'false' },
@@ -318,7 +397,11 @@ const TRANSLATION = {
       cube: '自由に浮動する20フィートの立方体',
       cone: '術者の周りを回る5eの円錐形',
       fireball: 'Fireball：【敏捷力】セーヴ、半減ダメージ、HP 0 マーカー',
+      extraDamage:
+        '特徴による追加ダメージを 1 回のロールにまとめる：1d10 のブレス攻撃に「残忍な打撃」「狂乱」「激怒」を加える',
       healing: 'セーヴなしの回復',
+      sheetRoll:
+        'キャラクターシートで振ったダメージ・ロールを使う（Customizable Roll Listener Mod が必要）：シートでロールし、自分のトークンを選択してから、チャットのボタンをクリック',
     },
     grid: {
       heading: 'ゲーム・システム別のグリッド・ルール',
@@ -368,6 +451,10 @@ const TRANSLATION = {
         [
           'Jumpgate の重なり順',
           'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。',
+        ],
+        [
+          '再描画が遅い',
+          'コントロール・トークンが動くたびに、すべてのマスが描き直されます。お使いのコンピューターで遅い場合は、`--outlineOnly|true` か `--aoeImage` で描く量を減らしてください。常に使うには、「デフォルトのパラメーター」の設定に入れます。',
         ],
         ['術者に固定された正方形と円', '`float` なしの半径固定の正方形と円は、1 マスの術者にしか合いません。'],
         [

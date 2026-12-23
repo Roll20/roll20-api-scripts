@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Varázslatsablonok',
     spell: '{name}',
     macro: 'Varázslatsablon-makró',
+    evasion: 'Kitérés',
+    removed: '0 ÉP-s tokenek',
   },
   welcome: {
     body: 'A **SmartAoE {version}** kész. Jelöld ki a varázsló tokenjét, és válassz egy varázslatsablont, vagy nyisd meg a Súgó segédanyagot az összes lehetőségért.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Minden könyv',
     rules2014: '2014-es lista',
     rules2024: '2024-es lista',
+    applyAll: 'Összes alkalmazása',
+    apply: 'Alkalmazás',
+    undo: 'Visszavonás',
+    undoAll: 'Összes visszavonása',
+    delete: 'Törlés',
+    deleteAll: 'Összes törlése',
+    bringBack: 'Visszahozás',
+    bringAllBack: 'Összes visszahozása',
+    evasion: 'Kitérés',
   },
   values: {
     on: 'Be',
     off: 'Ki',
+    none: 'Nincs',
   },
   menu: {
     body: 'Először jelöld ki a varázsló tokenjét, aztán válaszd ki, mit szeretnél rajzolni.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'A „kész” üzenet megjelenítése betöltéskor',
       desc: 'Az API sandbox minden indulásakor egy rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
+    defaultParameters: {
+      label: 'Alapértelmezett paraméterek',
+      hint: 'törléshez írd be: none',
+      desc: 'Minden varázslatsablonhoz és az alakzatmenü minden gombjához hozzáadott paraméterek, például --aoeLayer|map. Felülírják a sablon saját paramétereit; a parancsba beírt paraméterek viszont ezeket írják felül.',
+    },
   },
   spells: {
     intro:
@@ -97,6 +114,38 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Kitérés',
+    improved: 'Fejlett kitérés',
+    none: 'Nincs',
+    follow: 'Mint a karakteré',
+    blocked: '{name} nem használható: {condition}',
+    select: 'Jelölj ki egy vagy több tokent, és futtasd ezt újra a Kitérésük beállításához.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (ez a token)',
+    fromCharacter: '{name}: {value} (a karaktere)',
+    fromMarker: '{name}: {value} (a jelölője)',
+    character: 'A karakter minden tokenje',
+    token: 'Csak a kijelölt tokenek',
+    marker: 'Tokenjelölők',
+    markerNote:
+      'Ha egy tokenen e jelölők bármelyike rajta van, a token addig rendelkezik Kitéréssel, amíg a jelölő rajta marad.',
+    markerQuery: 'A tokenjelölő neve',
+    markerClear: '{marker} elfelejtése',
+    rules:
+      'Ügyesség-mentődobásoknál (D&D 5e) és Reflex-mentődobásoknál (Pathfinder 1e) számít, olyan AoE ellen, amely sikeres mentődobás esetén fél sebzést okoz.',
+    noMarker: 'Nincs „{marker}” nevű tokenjelölő ebben a játékban.',
+    badCommand: 'A Kitérés kártya gombjaival állítsd be, kinek van Kitérése.',
+  },
+  removed: {
+    body: 'Ezek a tokenek elérték a 0 ÉP-t. Most a térképréteg hátuljában vannak, és semmi sem törlődik, amíg nem döntesz.',
+    all: 'Mindegyik',
+    unnamed: 'Névtelen token',
+    none: 'Nincs törlésre váró token.',
+    notWaiting: 'Ezek a tokenek már nem várakoznak: korábban törölték vagy visszahozták őket.',
+    deleted: 'Törölve: {names}',
+    restored: 'Visszahozva: {names}',
+  },
   messages: {
     helpLink: 'A SmartAoE súgó segédanyag megnyitása',
     helpMissing: 'Nem sikerült létrehozni a súgó segédanyagot; lásd az API konzolt.',
@@ -110,6 +159,12 @@ const TRANSLATION = {
     damageApplied: '{name}: {amount} sebzés',
     healed: '{name}: {amount} gyógyulás',
     healedMax: '{name}: {amount} gyógyulás (elérte a maximumot)',
+    undone: 'Visszavonva: {name}',
+    tokenGone: '{name} már nincs a térképen',
+    alreadyApplied: 'Ez már alkalmazva van. Ha újra alkalmaznád, előbb használd a Visszavonás gombot.',
+    nothingToUndo: 'Itt már nincs mit visszavonni.',
+    damageSet: '{name}: {amount} sebzés, alkalmazásra kész',
+    leftOut: '{name} kimarad az „Összes alkalmazása” műveletből',
     resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
     resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
     coneWidth: 'Nem sikerült kiszámítani a kúp szélességét, ezért 90°-os kúpot használ.',
@@ -122,6 +177,18 @@ const TRANSLATION = {
     gmOnly: 'Ezt csak a KM teheti meg.',
     badSetting: '„{value}” nem érvényes érték a(z) {key} beállításhoz.',
     badSettingHint: 'Nyisd meg a Beállításokat, és válassz egy értéket a listából.',
+    casterOnly: 'Ezt csak a KM és az AoE-t létrehozó játékos teheti meg.',
+    cardGone: 'Ez a kártya már túl régi. A SmartAoE az utolsó {count} kártya eredményeit őrzi meg.',
+    undoFirst: '{name} sebzése már alkalmazva van. Vond vissza, mielőtt módosítod.',
+    damageNumber:
+      '„{value}” nem egész szám. Írd be a sebzést, gyógyításhoz egy negatív számot, vagy x-et a célpont kihagyásához.',
+    defaultRolls:
+      'Az alapértelmezett paraméterek nem tartalmazhatnak beágyazott dobást, mert azt csak egyszer dobná ki a rendszer. Írd a dobást <<8d6>> alakban [[8d6]] helyett.',
+    noShape: 'Ez nem alakzat. Válassz egyet az alakzatmenüből.',
+    imageShape: 'Csak kör és négyzet jeleníthet meg képet. Más alakzatoknál hagyd el az --aoeImage paramétert.',
+    imageSource:
+      'A Roll20 nem tudja használni ezt a képet. Az --aoeImage egy, a Roll20 könyvtáradban lévő kép címét várja, amely így kezdődik: https://files.d20.io/images/.',
+    saveType: 'Ismeretlen --saveType érték. Használd: dex, ref vagy other.',
     selectToken: 'A folytatáshoz jelölj ki egy tokent, vagy add meg egy token azonosítóját.',
     selectCaster: 'Jelöld ki a varázsló tokenjét, vagy add meg az azonosítóját a --selectedID segítségével.',
     selectTokenToPing: 'Jelölj ki egy tokent, vagy add meg az azonosítóját a pingeléshez.',
@@ -180,6 +247,8 @@ const TRANSLATION = {
     pass: 'S',
     fail: 'B',
     unnamed: 'Célpont_{n}',
+    editQuery: '{name} sebzése (x = kihagyás)',
+    editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
   },
   handout: {
     versionLabel: 'Verzió',
@@ -194,7 +263,7 @@ const TRANSLATION = {
         'Jelöld ki a varázsló tokenjét, és futtasd a `!smartaoe menu` parancsot, majd válassz egy varázslatsablont (vagy futtasd egy saját `!smartaoe` makródat; az `AoEGenerator` makró egyszerű alakzatok menüjét suttogja).',
         'Mozgasd a vezérlőtokent (a célkeresztet) a célzáshoz; a kúpok és vonalak a varázslótól a vezérlőtoken felé haladnak.',
         'Jelöld ki a vezérlőtokent, és futtasd a `!smarttrigger` parancsot (Trigger-ALL tokenművelet). A SmartAoE elvégzi a mentődobásokat, és kiír egy eredménykártyát.',
-        '`--autoApply|true` esetén a sebzés és a jelölők azonnal érvényesülnek; különben használd a kártya gombjait.',
+        '`--autoApply|true` esetén a sebzés és a jelölők azonnal érvényesülnek; különben használd az „Összes alkalmazása” gombot vagy a kártya többi gombját. Kattints egy célpont sebzésére, ha módosítanád vagy kihagynád a célpontot; egy eredményt a Visszavonás gombbal vonhatsz vissza.',
         'Töröld a vezérlőtokent (vagy használd a `--instant|true` paramétert) az AoE eltávolításához.',
       ],
     },
@@ -223,6 +292,9 @@ const TRANSLATION = {
         'A varázslatsablonok menü suttogása; más listához add hozzá: 2014, 2024, tce vagy all, illetve macro az AoESpells makró elkészítéséhez.',
       spell: 'Egy varázslatsablon AoE-jének létrehozása a kijelölt tokenhez; az extra paraméterek utána jönnek.',
       set: 'A beállítások megjelenítése vagy egy módosítása (csak KM).',
+      evasion:
+        'Beállítja, mely karaktereknek, tokeneknek vagy tokenjelölőknek van Kitérése vagy Fejlett kitérése (csak KM).',
+      removed: 'A 0 ÉP-nál eltávolított tokenek listája, törléshez vagy visszahozáshoz (csak KM).',
       help: 'Ennek a súgó segédanyagnak az újraépítése és egy rá mutató link suttogása.',
       trigger:
         'A kijelölt vezérlőtoken AoE-jének (vagy a megadott azonosítójúnak) kiváltása mindenre, ami benne van. Az AoE egyik mezőjének kijelölése is működik.',
@@ -232,7 +304,7 @@ const TRANSLATION = {
       remove: 'A kijelölt tokenhez kapcsolt összes AoE és vezérlőtoken eltávolítása.',
       clearCache:
         'A játékban tárolt összes AoE-kapcsolat elfelejtése (a tokenek és rajzok megmaradnak). Csak akkor használd, ha a kapcsolatok sérültek.',
-      apply: 'A csevegőkártya alkalmazás gombjai használják. Általában nem kézzel írjuk be.',
+      apply: 'Az eredménykártya gombjai használják. Általában nem kézzel írjuk be.',
     },
     params: {
       heading: '!smartaoe paraméterek',
@@ -281,6 +353,11 @@ const TRANSLATION = {
         isDrawing: { values: 'vezérlőtoken rajz jelzője / tooltip szöveg', def: 'false / nincs' },
         aoeColor: { values: '#RRGGBBAA kitöltés / #RRGGBB körvonal, vagy player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'rácsvonal színe (alpha 00 elrejti) / körvonal kitöltés nélkül', def: '#000000 / false' },
+        aoeImage: {
+          values:
+            'egy, a Roll20 könyvtáradban lévő kép címe; a kép a mezők helyett, a lények alatt jelenik meg (csak kör és négyzet)',
+          def: 'nincs',
+        },
         fx: { values: 'Roll20 effekt <típus>-<szín> minden érintett mezőn', def: 'nincs' },
         sounds: { values: 'jukebox számok nevei', def: 'nincs' },
         turnorder: { values: 'név, érték, képlet, linked', def: 'linked' },
@@ -289,6 +366,11 @@ const TRANSLATION = {
           values:
             'nincs mentődobás (ezt feltételezi, ha nincs --saveFormula) / attrName, value karakterek kihagyásához',
           def: 'false / nincs',
+        },
+        evasion: {
+          values:
+            'dex, ref vagy other: mit dob a saját --saveFormula képleted / true vagy false: számít-e a Kitérés, bármilyen mentődobásnál',
+          def: 'a mentődobásból / auto',
         },
         damageFormula: {
           values: 'szám vagy dobás mindegyikhez; a negatív gyógyít; a 2. képlet önmagában is használható',
@@ -309,7 +391,11 @@ const TRANSLATION = {
           def: 'költség 1',
         },
         conditions: { values: 'jelölő(k) sikertelen / sikeres mentődobásnál (a @# számot ad hozzá)', def: 'nincs' },
-        zeroHP: { values: 'jelölő, amikor az utolsó sáv 0-ra ér / a token eltávolítása 0-nál', def: 'nincs / false' },
+        zeroHP: {
+          values:
+            'jelölő, amikor az utolsó sáv 0-ra ér / a token levétele a tábláról 0-nál, majd a KM megkérdezése, hogy törli vagy visszahozza-e',
+          def: 'nincs / false',
+        },
         casterCondition: { values: 'jelölő a varázslón, vagy "marker, onFail"', def: 'nincs' },
         cardText: { values: 'kártyacím, alcímek és leírás (%br% = sortörés)', def: 'SmartAoE' },
         hideNames: { values: 'célpontok megjelenítése így: Target_1, Target_2…', def: 'false' },
@@ -326,7 +412,11 @@ const TRANSLATION = {
       cube: 'Szabadon lebegő, 20 láb élű kocka',
       cone: 'A varázsló körül forduló 5e kúp',
       fireball: 'Fireball: Ügyesség-mentődobás, fél sebzés, jelölő 0 ÉP-nál',
+      extraDamage:
+        'Képességekből származó extra sebzés, egyetlen dobásban: 1d10-es leheletfegyver Brutális csapással, Tombolással és Dühvel',
       healing: 'Gyógyítás mentődobás nélkül',
+      sheetRoll:
+        'A karakterlapon dobott sebzés használata (a Customizable Roll Listener Mod szükséges hozzá): dobj a lapon, jelöld ki a tokenedet, majd kattints a csevegőben megjelenő gombra',
     },
     grid: {
       heading: 'Rácsszabályok játékrendszerenként',
@@ -376,6 +466,10 @@ const TRANSLATION = {
         [
           'Jumpgate rétegezés',
           'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtoken mindig felül marad, így bármikor mozgathatod.',
+        ],
+        [
+          'Lassú újrarajzolás',
+          'A vezérlőtoken minden mozgatásakor minden mező újra kirajzolódik. Ha ez lassú a gépeden, rajzoltass kevesebbet az `--outlineOnly|true` vagy az `--aoeImage` paraméterrel. Ha mindenhol ezt szeretnéd, írd be az Alapértelmezett paraméterek beállításba.',
         ],
         [
           'Csatolt négyzetek és körök',
