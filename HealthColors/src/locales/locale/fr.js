@@ -343,8 +343,10 @@ export default {
       menu: 'Ouvrir le menu des réglages du MJ.',
       settings: 'Publier une copie en lecture seule des réglages dans le chat de la partie.',
       handout: 'Reconstruire ce document d’aide.',
-      onOff: 'Activer ou désactiver HealthColors pour toute la partie.',
-      forceall: 'Recolorer tous les jetons du calque Objects.',
+      onOff:
+        'Activer ou désactiver HealthColors pour toute la partie. La désactivation retire son aura ou sa teinte de tous les jetons ; l’activation rétablit les couleurs de santé.',
+      forceall:
+        'Recolorer tous les jetons du calque Objects. Quand HealthColors est désactivé, retire plutôt ses couleurs des jetons.',
       update: 'Recolorer uniquement les jetons sélectionnés.',
       reset: 'Remettre tous les réglages à leurs valeurs par défaut.',
       resetAll: 'Restaurer les valeurs par défaut, reconstruire les effets par défaut et actualiser tous les jetons.',
@@ -407,7 +409,7 @@ export default {
       lock: 'Verrou joueurs',
       lockDesc: 'Empêche les joueurs contrôlant le jeton de modifier Aura 1 tant que HealthColors le gère.',
       after:
-        'Modifier l’un de ces réglages actualise immédiatement tous les jetons. En mode aura, les modifications manuelles d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré (utilisez la forme **Keep** pour gérer les formes vous-même). Passer en mode teinte efface Aura 1, remet sa forme sur Circle (sauf avec Keep) et permet de nouveau aux joueurs de la modifier. HealthColors ne touche jamais à Aura 2.',
+        'Modifier l’un de ces réglages actualise immédiatement tous les jetons. En mode aura, les modifications manuelles d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré (utilisez la forme **Keep** pour gérer les formes vous-même). Passer en mode teinte efface Aura 1, remet sa forme sur Circle (sauf avec Keep) et permet de nouveau aux joueurs de la modifier. HealthColors ne touche jamais à Aura 2. Passer en mode aura efface la teinte appliquée par HealthColors ; ensuite, il ne touche plus à la teinte du jeton, et une teinte appliquée par vous ou par un autre Mod est conservée.',
     },
     palettes: {
       heading: 'Palettes de couleurs',

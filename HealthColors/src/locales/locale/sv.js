@@ -340,8 +340,10 @@ export default {
       menu: 'Öppna SL:s inställningsmeny.',
       settings: 'Skicka en skrivskyddad kopia av inställningarna till spelchatten.',
       handout: 'Bygg om den här hjälphandouten.',
-      onOff: 'Slå på eller av HealthColors för hela spelet.',
-      forceall: 'Färga om alla tokens på objektlagret.',
+      onOff:
+        'Slå på eller av HealthColors för hela spelet. Av tar bort dess aura eller toning från alla tokens; på lägger tillbaka hälsofärgerna.',
+      forceall:
+        'Färga om alla tokens på objektlagret. När HealthColors är avslaget tar det i stället bort sina färger från dem.',
       update: 'Färga bara om de markerade tokens.',
       reset: 'Återställ alla inställningar till standard.',
       resetAll: 'Återställ standardvärdena, bygg om standardeffekterna och uppdatera alla tokens.',
@@ -403,7 +405,7 @@ export default {
       lock: 'Spelarlås',
       lockDesc: 'Hindrar kontrollerande spelare att redigera Aura 1 medan HealthColors sköter den.',
       after:
-        'Ändrar du någon av dessa uppdateras alla tokens direkt. Manuella ändringar av Aura 1 i auraläge återställs när HP ändras eller token sparas (använd formen **Keep** för att sköta formerna själv). Byte till toningsläge rensar Aura 1, sätter tillbaka formen till Circle (om inte Keep) och låter spelarna redigera den igen. HealthColors rör aldrig Aura 2.',
+        'Ändrar du någon av dessa uppdateras alla tokens direkt. Manuella ändringar av Aura 1 i auraläge återställs när HP ändras eller token sparas (använd formen **Keep** för att sköta formerna själv). Byte till toningsläge rensar Aura 1, sätter tillbaka formen till Circle (om inte Keep) och låter spelarna redigera den igen. HealthColors rör aldrig Aura 2. Byte till auraläge tar bort toningen som HealthColors hade satt; därefter låter det tokens toning vara, så en toning från dig eller en annan Mod blir kvar.',
     },
     palettes: {
       heading: 'Färgpaletter',

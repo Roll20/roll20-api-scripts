@@ -343,8 +343,10 @@ export default {
       menu: 'Obre el menú de configuració del DJ.',
       settings: 'Publica una còpia de només lectura de la configuració al xat de la partida.',
       handout: 'Refà aquest document d’ajuda.',
-      onOff: 'Activa o desactiva HealthColors per a tota la partida.',
-      forceall: 'Torna a acolorir totes les fitxes de la capa Objects.',
+      onOff:
+        'Activa o desactiva HealthColors per a tota la partida. En desactivar-lo, treu la seva aura o tint de totes les fitxes; en activar-lo, torna a posar els colors de salut.',
+      forceall:
+        'Torna a acolorir totes les fitxes de la capa Objects. Mentre HealthColors està desactivat, en treu els seus colors.',
       update: 'Torna a acolorir només les fitxes seleccionades.',
       reset: 'Restableix totes les opcions als valors per defecte.',
       resetAll: 'Restaura els valors per defecte, refà els efectes per defecte i actualitza totes les fitxes.',
@@ -407,7 +409,7 @@ export default {
       lock: 'Bloqueig de jugadors',
       lockDesc: 'Impedeix que els jugadors que controlen la fitxa editin l’Aura 1 mentre HealthColors la gestiona.',
       after:
-        'Canviar qualsevol d’aquestes opcions actualitza totes les fitxes immediatament. En mode aura, els canvis manuals a l’Aura 1 es desfan quan canvien els PV o es desa la fitxa (fes servir la forma **Keep** per gestionar tu les formes). Passar al mode tint esborra l’Aura 1, en torna la forma a Circle (tret de Keep) i deixa que els jugadors la tornin a editar. HealthColors no toca mai l’Aura 2.',
+        'Canviar qualsevol d’aquestes opcions actualitza totes les fitxes immediatament. En mode aura, els canvis manuals a l’Aura 1 es desfan quan canvien els PV o es desa la fitxa (fes servir la forma **Keep** per gestionar tu les formes). Passar al mode tint esborra l’Aura 1, en torna la forma a Circle (tret de Keep) i deixa que els jugadors la tornin a editar. HealthColors no toca mai l’Aura 2. Passar al mode aura esborra el tint que havia posat HealthColors; després ja no toca el tint de la fitxa, de manera que es conserva el que hi posis tu o un altre Mod.',
     },
     palettes: {
       heading: 'Paletes de colors',

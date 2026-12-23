@@ -340,8 +340,10 @@ export default {
       menu: 'Maak die GM-instellingsmenu oop.',
       settings: 'Plaas ’n leesalleen-kopie van die instellings in die spelklets.',
       handout: 'Herbou hierdie Hulp-uitdeelstuk.',
-      onOff: 'Skakel HealthColors aan of af vir die hele spel.',
-      forceall: 'Kleur elke token op die Objects-laag weer in.',
+      onOff:
+        'Skakel HealthColors aan of af vir die hele spel. Af haal sy aura of tint van elke token af; aan sit die gesondheidskleure terug.',
+      forceall:
+        'Kleur elke token op die Objects-laag weer in. Terwyl HealthColors af is, haal dit eerder sy kleure van hulle af.',
       update: 'Kleur net die gekose tokens weer in.',
       reset: 'Stel alle instellings terug na hul verstekwaardes.',
       resetAll: 'Herstel die verstekwaardes, herbou die verstekeffekte en verfris elke token.',
@@ -402,7 +404,7 @@ export default {
       lock: 'Spelerslot',
       lockDesc: 'Keer dat beherende spelers Aura 1 wysig terwyl HealthColors dit bestuur.',
       after:
-        'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie.',
+        'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie. Wanneer jy na aura-modus oorskakel, word die tint wat HealthColors gestel het, verwyder; daarna laat dit die token se tint met rus, sodat ’n tint wat jy of ’n ander Mod stel, bly.',
     },
     palettes: {
       heading: 'Kleurpalette',

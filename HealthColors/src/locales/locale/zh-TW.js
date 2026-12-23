@@ -332,8 +332,9 @@ export default {
       menu: '開啟 GM 設定選單。',
       settings: '將設定的唯讀副本張貼到遊戲聊天室。',
       handout: '重建此說明講義。',
-      onOff: '為整個遊戲開啟或關閉 HealthColors。',
-      forceall: '為 Objects 圖層上的所有指示物重新上色。',
+      onOff:
+        '為整個遊戲開啟或關閉 HealthColors。關閉時會移除所有指示物上由 HealthColors 加上的光環或染色；開啟時會恢復生命顏色。',
+      forceall: '為 Objects 圖層上的所有指示物重新上色。HealthColors 關閉時，則改為移除它加在指示物上的顏色。',
       update: '只為所選指示物重新上色。',
       reset: '將所有設定還原為預設值。',
       resetAll: '還原預設值、重建預設特效並重新整理所有指示物。',
@@ -394,7 +395,7 @@ export default {
       lock: '玩家鎖定',
       lockDesc: '在 HealthColors 管理光環 1 期間，禁止控制指示物的玩家編輯它。',
       after:
-        '變更其中任何一項都會立即重新整理所有指示物。在光環模式下，手動對光環 1 的變更會在 HP 變化或指示物儲存時被還原（使用形狀 **Keep** 可自行管理形狀）。切換到染色模式會清除光環 1、將其形狀恢復為 Circle（Keep 除外），並讓玩家可以再次編輯。HealthColors 從不更動光環 2。',
+        '變更其中任何一項都會立即重新整理所有指示物。在光環模式下，手動對光環 1 的變更會在 HP 變化或指示物儲存時被還原（使用形狀 **Keep** 可自行管理形狀）。切換到染色模式會清除光環 1、將其形狀恢復為 Circle（Keep 除外），並讓玩家可以再次編輯。HealthColors 從不更動光環 2。切換到光環模式會清除 HealthColors 設定的染色；之後它不會更動指示物的染色，因此你或其他 Mod 設定的染色會保留。',
     },
     palettes: {
       heading: '色盤',

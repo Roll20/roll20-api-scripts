@@ -320,6 +320,39 @@ test('entering tint mode frees Aura 1, and leaving it puts the aura back', async
   g.stop();
 });
 
+test('turning HealthColors off takes its colours off; on puts them back, and other tints stay', async () => {
+  const g = await game();
+  await g.change(g.gob.token, { bar1_value: '5' });
+  const kil = g.token({ name: 'Kildrak', hp: 13, max: 13 });
+  kil.token.set('tint_color', '#8b5a2b');
+  await g.command('!aura off');
+  await wait(20);
+  assert.equal(g.gob.token.get('aura1_radius'), 0);
+  assert.equal(g.gob.token.get('aura1_color'), 'transparent');
+  assert.equal(kil.token.get('tint_color'), '#8b5a2b');
+  // A forced refresh while off keeps the tokens plain
+  await g.command('!aura forceall');
+  await wait(20);
+  assert.equal(g.gob.token.get('aura1_radius'), 0);
+  await g.command('!aura on');
+  await wait(20);
+  assert.equal(g.gob.token.get('aura1_color'), '#ffff00');
+  assert.equal(kil.token.get('tint_color'), '#8b5a2b');
+  g.stop();
+});
+
+test('off in tint mode takes the tint off', async () => {
+  const g = await game();
+  await g.command('!aura tint');
+  await wait(20);
+  await g.change(g.gob.token, { bar1_value: '5' });
+  assert.equal(g.gob.token.get('tint_color'), '#ffff00');
+  await g.command('!aura off');
+  await wait(20);
+  assert.equal(g.gob.token.get('tint_color'), 'transparent');
+  g.stop();
+});
+
 test('aura opacity adds an alpha channel to the colour', async () => {
   const g = await game();
   await g.command('!aura opacity 50');

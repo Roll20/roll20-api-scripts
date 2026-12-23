@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
- * Version: 2.6.0
- * Built: 2026-12-12T13:21:34.035Z
+ * Version: 2.6.1
+ * Built: 2026-12-23T17:20:00.306Z
  */
 const HealthColorsMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
-  const VERSION = '2.6.0';
-  const UPDATED = '2026-12-12T13:21:34.035Z';
+  const VERSION = '2.6.1';
+  const UPDATED = '2026-12-23T17:20:00.306Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -413,8 +413,10 @@ const HealthColorsMod = (() => {
         menu: 'Maak die GM-instellingsmenu oop.',
         settings: 'Plaas ’n leesalleen-kopie van die instellings in die spelklets.',
         handout: 'Herbou hierdie Hulp-uitdeelstuk.',
-        onOff: 'Skakel HealthColors aan of af vir die hele spel.',
-        forceall: 'Kleur elke token op die Objects-laag weer in.',
+        onOff:
+          'Skakel HealthColors aan of af vir die hele spel. Af haal sy aura of tint van elke token af; aan sit die gesondheidskleure terug.',
+        forceall:
+          'Kleur elke token op die Objects-laag weer in. Terwyl HealthColors af is, haal dit eerder sy kleure van hulle af.',
         update: 'Kleur net die gekose tokens weer in.',
         reset: 'Stel alle instellings terug na hul verstekwaardes.',
         resetAll: 'Herstel die verstekwaardes, herbou die verstekeffekte en verfris elke token.',
@@ -476,7 +478,7 @@ const HealthColorsMod = (() => {
         lock: 'Spelerslot',
         lockDesc: 'Keer dat beherende spelers Aura 1 wysig terwyl HealthColors dit bestuur.',
         after:
-          'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie.',
+          'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie. Wanneer jy na aura-modus oorskakel, word die tint wat HealthColors gestel het, verwyder; daarna laat dit die token se tint met rus, sodat ’n tint wat jy of ’n ander Mod stel, bly.',
       },
       palettes: {
         heading: 'Kleurpalette',
@@ -937,8 +939,10 @@ const HealthColorsMod = (() => {
         menu: 'Obre el menú de configuració del DJ.',
         settings: 'Publica una còpia de només lectura de la configuració al xat de la partida.',
         handout: 'Refà aquest document d’ajuda.',
-        onOff: 'Activa o desactiva HealthColors per a tota la partida.',
-        forceall: 'Torna a acolorir totes les fitxes de la capa Objects.',
+        onOff:
+          'Activa o desactiva HealthColors per a tota la partida. En desactivar-lo, treu la seva aura o tint de totes les fitxes; en activar-lo, torna a posar els colors de salut.',
+        forceall:
+          'Torna a acolorir totes les fitxes de la capa Objects. Mentre HealthColors està desactivat, en treu els seus colors.',
         update: 'Torna a acolorir només les fitxes seleccionades.',
         reset: 'Restableix totes les opcions als valors per defecte.',
         resetAll: 'Restaura els valors per defecte, refà els efectes per defecte i actualitza totes les fitxes.',
@@ -1001,7 +1005,7 @@ const HealthColorsMod = (() => {
         lock: 'Bloqueig de jugadors',
         lockDesc: 'Impedeix que els jugadors que controlen la fitxa editin l’Aura 1 mentre HealthColors la gestiona.',
         after:
-          'Canviar qualsevol d’aquestes opcions actualitza totes les fitxes immediatament. En mode aura, els canvis manuals a l’Aura 1 es desfan quan canvien els PV o es desa la fitxa (fes servir la forma **Keep** per gestionar tu les formes). Passar al mode tint esborra l’Aura 1, en torna la forma a Circle (tret de Keep) i deixa que els jugadors la tornin a editar. HealthColors no toca mai l’Aura 2.',
+          'Canviar qualsevol d’aquestes opcions actualitza totes les fitxes immediatament. En mode aura, els canvis manuals a l’Aura 1 es desfan quan canvien els PV o es desa la fitxa (fes servir la forma **Keep** per gestionar tu les formes). Passar al mode tint esborra l’Aura 1, en torna la forma a Circle (tret de Keep) i deixa que els jugadors la tornin a editar. HealthColors no toca mai l’Aura 2. Passar al mode aura esborra el tint que havia posat HealthColors; després ja no toca el tint de la fitxa, de manera que es conserva el que hi posis tu o un altre Mod.',
       },
       palettes: {
         heading: 'Paletes de colors',
@@ -1451,8 +1455,9 @@ const HealthColorsMod = (() => {
         menu: '開啟 GM 設定選單。',
         settings: '將設定的唯讀副本張貼到遊戲聊天室。',
         handout: '重建此說明講義。',
-        onOff: '為整個遊戲開啟或關閉 HealthColors。',
-        forceall: '為 Objects 圖層上的所有指示物重新上色。',
+        onOff:
+          '為整個遊戲開啟或關閉 HealthColors。關閉時會移除所有指示物上由 HealthColors 加上的光環或染色；開啟時會恢復生命顏色。',
+        forceall: '為 Objects 圖層上的所有指示物重新上色。HealthColors 關閉時，則改為移除它加在指示物上的顏色。',
         update: '只為所選指示物重新上色。',
         reset: '將所有設定還原為預設值。',
         resetAll: '還原預設值、重建預設特效並重新整理所有指示物。',
@@ -1513,7 +1518,7 @@ const HealthColorsMod = (() => {
         lock: '玩家鎖定',
         lockDesc: '在 HealthColors 管理光環 1 期間，禁止控制指示物的玩家編輯它。',
         after:
-          '變更其中任何一項都會立即重新整理所有指示物。在光環模式下，手動對光環 1 的變更會在 HP 變化或指示物儲存時被還原（使用形狀 **Keep** 可自行管理形狀）。切換到染色模式會清除光環 1、將其形狀恢復為 Circle（Keep 除外），並讓玩家可以再次編輯。HealthColors 從不更動光環 2。',
+          '變更其中任何一項都會立即重新整理所有指示物。在光環模式下，手動對光環 1 的變更會在 HP 變化或指示物儲存時被還原（使用形狀 **Keep** 可自行管理形狀）。切換到染色模式會清除光環 1、將其形狀恢復為 Circle（Keep 除外），並讓玩家可以再次編輯。HealthColors 從不更動光環 2。切換到光環模式會清除 HealthColors 設定的染色；之後它不會更動指示物的染色，因此你或其他 Mod 設定的染色會保留。',
       },
       palettes: {
         heading: '色盤',
@@ -1969,8 +1974,10 @@ const HealthColorsMod = (() => {
         menu: 'Otevře nabídku nastavení pro PJ.',
         settings: 'Zveřejní kopii nastavení jen pro čtení do herního chatu.',
         handout: 'Znovu vytvoří tento podklad s nápovědou.',
-        onOff: 'Zapne nebo vypne HealthColors pro celou hru.',
-        forceall: 'Znovu obarví všechny žetony ve vrstvě Objects (objekty).',
+        onOff:
+          'Zapne nebo vypne HealthColors pro celou hru. Vypnutí odstraní jeho auru nebo tónování ze všech žetonů, zapnutí vrátí barvy zdraví.',
+        forceall:
+          'Znovu obarví všechny žetony ve vrstvě Objects (objekty). Když je HealthColors vypnutý, místo toho z nich své barvy odstraní.',
         update: 'Znovu obarví jen vybrané žetony.',
         reset: 'Vrátí všechna nastavení na výchozí hodnoty.',
         resetAll: 'Obnoví výchozí hodnoty, znovu vytvoří výchozí efekty a obnoví všechny žetony.',
@@ -2033,7 +2040,7 @@ const HealthColorsMod = (() => {
         lock: 'Zámek pro hráče',
         lockDesc: 'Zabrání ovládajícím hráčům upravovat Auru 1, dokud ji spravuje HealthColors.',
         after:
-          'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění.',
+          'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění. Přepnutí do režimu aury odstraní tónování, které nastavil HealthColors; potom už tónování žetonu nechává být, takže tónování od tebe nebo jiného Modu zůstane.',
       },
       palettes: {
         heading: 'Barevné palety',
@@ -2486,8 +2493,10 @@ const HealthColorsMod = (() => {
         menu: 'Åbn GM’ens indstillingsmenu.',
         settings: 'Del en skrivebeskyttet kopi af indstillingerne i spillets chat.',
         handout: 'Genopbyg dette Hjælp-handout.',
-        onOff: 'Slå HealthColors til eller fra for hele spillet.',
-        forceall: 'Farv alle tokens på Objects-laget igen.',
+        onOff:
+          'Slå HealthColors til eller fra for hele spillet. Fra fjerner HealthColors’ aura eller farvetone fra alle tokens; til sætter helbredsfarverne på igen.',
+        forceall:
+          'Farv alle tokens på Objects-laget igen. Mens HealthColors er slået fra, fjernes dets farver fra dem i stedet.',
         update: 'Farv kun de valgte tokens igen.',
         reset: 'Nulstil alle indstillinger til standardværdierne.',
         resetAll: 'Gendan standardværdierne, genopbyg standardeffekterne og opdater alle tokens.',
@@ -2551,7 +2560,7 @@ const HealthColorsMod = (() => {
         lock: 'Spillerlås',
         lockDesc: 'Forhindrer styrende spillere i at redigere Aura 1, mens HealthColors styrer den.',
         after:
-          'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2.',
+          'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2. Et skift til aura-tilstand fjerner den farvetone, HealthColors havde sat; derefter røres tokenets farvetone ikke, så en farvetone sat af dig eller en anden Mod bliver.',
       },
       palettes: {
         heading: 'Farvepaletter',
@@ -3007,8 +3016,10 @@ const HealthColorsMod = (() => {
         menu: 'Open het instellingenmenu voor de GM.',
         settings: 'Plaats een alleen-lezen kopie van de instellingen in de spelchat.',
         handout: 'Maak deze Help-handout opnieuw.',
-        onOff: 'Zet HealthColors aan of uit voor het hele spel.',
-        forceall: 'Kleur elke token op de laag Objects opnieuw.',
+        onOff:
+          'Zet HealthColors aan of uit voor het hele spel. Uit haalt de aura of tint van HealthColors van elke token; aan zet de gezondheidskleuren terug.',
+        forceall:
+          'Kleur elke token op de laag Objects opnieuw. Als HealthColors uit staat, haalt het in plaats daarvan zijn kleuren eraf.',
         update: 'Kleur alleen de geselecteerde tokens opnieuw.',
         reset: 'Zet alle instellingen terug op hun standaardwaarden.',
         resetAll: 'Herstel de standaardwaarden, maak de standaardeffecten opnieuw en vernieuw elke token.',
@@ -3071,7 +3082,7 @@ const HealthColorsMod = (() => {
         lock: 'Spelervergrendeling',
         lockDesc: 'Voorkomt dat besturende spelers Aura 1 bewerken zolang HealthColors die beheert.',
         after:
-          'Als je een van deze wijzigt, wordt elke token meteen vernieuwd. Handmatige wijzigingen aan Aura 1 in aura-modus worden teruggezet zodra de HP verandert of de token wordt opgeslagen (gebruik Vorm **Keep** om vormen zelf te beheren). Overschakelen naar tint-modus wist Aura 1, zet de vorm terug op Circle (tenzij Keep) en laat spelers hem weer bewerken. HealthColors raakt Aura 2 nooit aan.',
+          'Als je een van deze wijzigt, wordt elke token meteen vernieuwd. Handmatige wijzigingen aan Aura 1 in aura-modus worden teruggezet zodra de HP verandert of de token wordt opgeslagen (gebruik Vorm **Keep** om vormen zelf te beheren). Overschakelen naar tint-modus wist Aura 1, zet de vorm terug op Circle (tenzij Keep) en laat spelers hem weer bewerken. HealthColors raakt Aura 2 nooit aan. Overschakelen naar aura-modus wist de tint die HealthColors had ingesteld; daarna laat het de tint van de token met rust, zodat een tint van jou of een andere Mod blijft staan.',
       },
       palettes: {
         heading: 'Kleurpaletten',
@@ -3526,8 +3537,10 @@ const HealthColorsMod = (() => {
         menu: 'Open the GM settings menu.',
         settings: 'Post a read-only copy of the settings to game chat.',
         handout: 'Rebuild this Help handout.',
-        onOff: 'Turn HealthColors on or off for the whole game.',
-        forceall: 'Re-colour every token on the Objects layer.',
+        onOff:
+          'Turn HealthColors on or off for the whole game. Off takes its aura or tint off every token; on puts the health colours back.',
+        forceall:
+          'Re-colour every token on the Objects layer. While HealthColors is off, it takes its colours off them instead.',
         update: 'Re-colour the selected tokens only.',
         reset: 'Reset all settings to their defaults.',
         resetAll: 'Restore the defaults, rebuild the default effects and refresh every token.',
@@ -3589,7 +3602,7 @@ const HealthColorsMod = (() => {
         lock: 'Player lock',
         lockDesc: 'Stops controlling players editing Aura 1 while HealthColors manages it.',
         after:
-          'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved (use Shape **Keep** to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. Aura 2 is never touched by HealthColors.',
+          'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved (use Shape **Keep** to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. Aura 2 is never touched by HealthColors. Switching to aura mode clears the tint HealthColors had set; after that it leaves the token tint alone, so a tint set by you or another Mod stays.',
       },
       palettes: {
         heading: 'Colour palettes',
@@ -4046,8 +4059,10 @@ const HealthColorsMod = (() => {
         menu: 'Avaa pelinjohtajan asetusvalikko.',
         settings: 'Lähetä asetuksista vain luku -kopio pelin chattiin.',
         handout: 'Luo tämä ohjemoniste uudelleen.',
-        onOff: 'Ota HealthColors käyttöön tai pois käytöstä koko pelissä.',
-        forceall: 'Väritä Objects-tason kaikki tokenit uudelleen.',
+        onOff:
+          'Ota HealthColors käyttöön tai pois käytöstä koko pelissä. Poistaminen käytöstä poistaa sen auran tai sävytyksen kaikilta tokeneilta, ja käyttöönotto palauttaa terveysvärit.',
+        forceall:
+          'Väritä Objects-tason kaikki tokenit uudelleen. Kun HealthColors on pois käytöstä, se poistaa niiltä sen sijaan omat värinsä.',
         update: 'Väritä vain valitut tokenit uudelleen.',
         reset: 'Palauta kaikki asetukset oletuksiin.',
         resetAll: 'Palauta oletukset, luo oletusefektit uudelleen ja päivitä kaikki tokenit.',
@@ -4110,7 +4125,7 @@ const HealthColorsMod = (() => {
         lock: 'Pelaajalukko',
         lockDesc: 'Estää tokenia hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
         after:
-          'Minkä tahansa näistä muuttaminen päivittää kaikki tokenit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai token tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een.',
+          'Minkä tahansa näistä muuttaminen päivittää kaikki tokenit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai token tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een. Auratilaan vaihtaminen poistaa HealthColorsin asettaman sävytyksen. Sen jälkeen se ei koske tokenin sävytykseen, joten sinun tai toisen Modin asettama sävytys säilyy.',
       },
       palettes: {
         heading: 'Väripaletit',
@@ -4570,8 +4585,10 @@ const HealthColorsMod = (() => {
         menu: 'Ouvrir le menu des réglages du MJ.',
         settings: 'Publier une copie en lecture seule des réglages dans le chat de la partie.',
         handout: 'Reconstruire ce document d’aide.',
-        onOff: 'Activer ou désactiver HealthColors pour toute la partie.',
-        forceall: 'Recolorer tous les jetons du calque Objects.',
+        onOff:
+          'Activer ou désactiver HealthColors pour toute la partie. La désactivation retire son aura ou sa teinte de tous les jetons ; l’activation rétablit les couleurs de santé.',
+        forceall:
+          'Recolorer tous les jetons du calque Objects. Quand HealthColors est désactivé, retire plutôt ses couleurs des jetons.',
         update: 'Recolorer uniquement les jetons sélectionnés.',
         reset: 'Remettre tous les réglages à leurs valeurs par défaut.',
         resetAll: 'Restaurer les valeurs par défaut, reconstruire les effets par défaut et actualiser tous les jetons.',
@@ -4634,7 +4651,7 @@ const HealthColorsMod = (() => {
         lock: 'Verrou joueurs',
         lockDesc: 'Empêche les joueurs contrôlant le jeton de modifier Aura 1 tant que HealthColors le gère.',
         after:
-          'Modifier l’un de ces réglages actualise immédiatement tous les jetons. En mode aura, les modifications manuelles d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré (utilisez la forme **Keep** pour gérer les formes vous-même). Passer en mode teinte efface Aura 1, remet sa forme sur Circle (sauf avec Keep) et permet de nouveau aux joueurs de la modifier. HealthColors ne touche jamais à Aura 2.',
+          'Modifier l’un de ces réglages actualise immédiatement tous les jetons. En mode aura, les modifications manuelles d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré (utilisez la forme **Keep** pour gérer les formes vous-même). Passer en mode teinte efface Aura 1, remet sa forme sur Circle (sauf avec Keep) et permet de nouveau aux joueurs de la modifier. HealthColors ne touche jamais à Aura 2. Passer en mode aura efface la teinte appliquée par HealthColors ; ensuite, il ne touche plus à la teinte du jeton, et une teinte appliquée par vous ou par un autre Mod est conservée.',
       },
       palettes: {
         heading: 'Palettes de couleurs',
@@ -5095,8 +5112,10 @@ const HealthColorsMod = (() => {
         menu: 'Das SL-Einstellungsmenü öffnen.',
         settings: 'Eine schreibgeschützte Kopie der Einstellungen im Spielchat posten.',
         handout: 'Dieses Hilfe-Handout neu erstellen.',
-        onOff: 'HealthColors für das ganze Spiel ein- oder ausschalten.',
-        forceall: 'Alle Tokens auf der Objects-Ebene neu einfärben.',
+        onOff:
+          'HealthColors für das ganze Spiel ein- oder ausschalten. Ausschalten entfernt seine Aura oder Tönung von allen Tokens, Einschalten stellt die Gesundheitsfarben wieder her.',
+        forceall:
+          'Alle Tokens auf der Objects-Ebene neu einfärben. Ist HealthColors ausgeschaltet, werden stattdessen seine Farben von ihnen entfernt.',
         update: 'Nur die ausgewählten Tokens neu einfärben.',
         reset: 'Alle Einstellungen auf die Standardwerte zurücksetzen.',
         resetAll: 'Standardwerte wiederherstellen, Standardeffekte neu erstellen und alle Tokens aktualisieren.',
@@ -5160,7 +5179,7 @@ const HealthColorsMod = (() => {
         lock: 'Spielersperre',
         lockDesc: 'Hindert steuernde Spieler daran, Aura 1 zu bearbeiten, solange HealthColors sie verwaltet.',
         after:
-          'Jede Änderung hieran aktualisiert sofort alle Tokens. Manuelle Änderungen an Aura 1 im Aura-Modus werden zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird (mit der Form **Keep** lassen sich Formen selbst verwalten). Der Wechsel in den Tönungsmodus leert Aura 1, setzt ihre Form auf Circle zurück (außer bei Keep) und erlaubt Spielern wieder, sie zu bearbeiten. Aura 2 wird von HealthColors nie angetastet.',
+          'Jede Änderung hieran aktualisiert sofort alle Tokens. Manuelle Änderungen an Aura 1 im Aura-Modus werden zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird (mit der Form **Keep** lassen sich Formen selbst verwalten). Der Wechsel in den Tönungsmodus leert Aura 1, setzt ihre Form auf Circle zurück (außer bei Keep) und erlaubt Spielern wieder, sie zu bearbeiten. Aura 2 wird von HealthColors nie angetastet. Der Wechsel in den Aura-Modus entfernt die von HealthColors gesetzte Tönung; danach lässt es die Tönung des Tokens in Ruhe, sodass eine von Hand oder von einem anderen Mod gesetzte Tönung bleibt.',
       },
       palettes: {
         heading: 'Farbpaletten',
@@ -5620,8 +5639,10 @@ const HealthColorsMod = (() => {
         menu: 'Άνοιγμα του μενού ρυθμίσεων του GM.',
         settings: 'Δημοσίευση αντιγράφου μόνο για ανάγνωση των ρυθμίσεων στη συνομιλία του παιχνιδιού.',
         handout: 'Αναδημιουργία αυτού του φυλλαδίου βοήθειας.',
-        onOff: 'Ενεργοποίηση ή απενεργοποίηση του HealthColors για όλο το παιχνίδι.',
-        forceall: 'Επαναχρωματισμός όλων των πιονιών στο επίπεδο Objects.',
+        onOff:
+          'Ενεργοποίηση ή απενεργοποίηση του HealthColors για όλο το παιχνίδι. Η απενεργοποίηση αφαιρεί την αύρα ή την απόχρωσή του από όλα τα πιόνια και η ενεργοποίηση επαναφέρει τα χρώματα υγείας.',
+        forceall:
+          'Επαναχρωματισμός όλων των πιονιών στο επίπεδο Objects. Όσο το HealthColors είναι απενεργοποιημένο, αφαιρεί αντίθετα τα χρώματά του από αυτά.',
         update: 'Επαναχρωματισμός μόνο των επιλεγμένων πιονιών.',
         reset: 'Επαναφορά όλων των ρυθμίσεων στις προεπιλογές.',
         resetAll: 'Επαναφορά των προεπιλογών, αναδημιουργία των προεπιλεγμένων εφέ και ανανέωση όλων των πιονιών.',
@@ -5686,7 +5707,7 @@ const HealthColorsMod = (() => {
         lockDesc:
           'Εμποδίζει τους παίκτες που ελέγχουν το πιόνι να επεξεργαστούν το Aura 1 όσο το διαχειρίζεται το HealthColors.',
         after:
-          'Η αλλαγή οποιουδήποτε από αυτά ανανεώνει αμέσως όλα τα πιόνια. Οι χειροκίνητες αλλαγές στο Aura 1 σε λειτουργία αύρας αναιρούνται όταν αλλάζουν τα HP ή αποθηκεύεται το πιόνι (χρησιμοποιήστε το σχήμα **Keep** για να διαχειρίζεστε τα σχήματα μόνοι σας). Η μετάβαση σε λειτουργία απόχρωσης καθαρίζει το Aura 1, επαναφέρει το σχήμα του σε Circle (εκτός αν είναι Keep) και επιτρέπει ξανά στους παίκτες να το επεξεργαστούν. Το HealthColors δεν αγγίζει ποτέ το Aura 2.',
+          'Η αλλαγή οποιουδήποτε από αυτά ανανεώνει αμέσως όλα τα πιόνια. Οι χειροκίνητες αλλαγές στο Aura 1 σε λειτουργία αύρας αναιρούνται όταν αλλάζουν τα HP ή αποθηκεύεται το πιόνι (χρησιμοποιήστε το σχήμα **Keep** για να διαχειρίζεστε τα σχήματα μόνοι σας). Η μετάβαση σε λειτουργία απόχρωσης καθαρίζει το Aura 1, επαναφέρει το σχήμα του σε Circle (εκτός αν είναι Keep) και επιτρέπει ξανά στους παίκτες να το επεξεργαστούν. Το HealthColors δεν αγγίζει ποτέ το Aura 2. Η μετάβαση σε λειτουργία αύρας καθαρίζει την απόχρωση που είχε ορίσει το HealthColors. Από εκεί και πέρα δεν αγγίζει την απόχρωση του πιονιού, οπότε μια απόχρωση που ορίζετε εσείς ή άλλο Mod παραμένει.',
       },
       palettes: {
         heading: 'Παλέτες χρωμάτων',
@@ -6140,8 +6161,10 @@ const HealthColorsMod = (() => {
         menu: 'פתיחת תפריט ההגדרות של המנחה.',
         settings: 'פרסום עותק לקריאה בלבד של ההגדרות בצ׳אט המשחק.',
         handout: 'בניית דף המידע הזה מחדש.',
-        onOff: 'הפעלה או כיבוי של HealthColors בכל המשחק.',
-        forceall: 'צביעה מחדש של כל האסימונים בשכבת Objects.',
+        onOff:
+          'הפעלה או כיבוי של HealthColors בכל המשחק. כיבוי מסיר את ההילה או הגוון שלו מכל האסימונים; הפעלה מחזירה את צבעי הבריאות.',
+        forceall:
+          'צביעה מחדש של כל האסימונים בשכבת Objects. כש-HealthColors כבוי, הפקודה מסירה מהם את הצבעים שלו במקום זאת.',
         update: 'צביעה מחדש של האסימונים הנבחרים בלבד.',
         reset: 'איפוס כל ההגדרות לברירות המחדל.',
         resetAll: 'שחזור ברירות המחדל, בנייה מחדש של אפקטי ברירת המחדל ורענון כל האסימונים.',
@@ -6203,7 +6226,7 @@ const HealthColorsMod = (() => {
         lock: 'נעילת שחקנים',
         lockDesc: 'מונעת משחקנים השולטים באסימון לערוך את Aura 1 כל עוד HealthColors מנהל אותה.',
         after:
-          'שינוי של כל אחת מההגדרות האלה מרענן מיד את כל האסימונים. שינויים ידניים ב-Aura 1 במצב הילה מוחזרים כשה-HP משתנה או כשהאסימון נשמר (צורת **Keep** מאפשרת לנהל צורות בעצמכם). מעבר למצב גוון מנקה את Aura 1, מחזיר את צורתה ל-Circle (אלא אם Keep) ומאפשר שוב לשחקנים לערוך אותה. HealthColors לעולם לא נוגע ב-Aura 2.',
+          'שינוי של כל אחת מההגדרות האלה מרענן מיד את כל האסימונים. שינויים ידניים ב-Aura 1 במצב הילה מוחזרים כשה-HP משתנה או כשהאסימון נשמר (צורת **Keep** מאפשרת לנהל צורות בעצמכם). מעבר למצב גוון מנקה את Aura 1, מחזיר את צורתה ל-Circle (אלא אם Keep) ומאפשר שוב לשחקנים לערוך אותה. HealthColors לעולם לא נוגע ב-Aura 2. מעבר למצב הילה מנקה את הגוון ש-HealthColors קבע; לאחר מכן הוא לא נוגע בגוון האסימון, ולכן גוון שקבעתם אתם או Mod אחר נשאר.',
       },
       palettes: {
         heading: 'פלטות צבעים',
@@ -6664,8 +6687,10 @@ const HealthColorsMod = (() => {
         menu: 'A KM beállítási menüjének megnyitása.',
         settings: 'A beállítások csak olvasható másolatának közzététele a játék csetjében.',
         handout: 'Ennek a súgó segédanyagnak az újraépítése.',
-        onOff: 'A HealthColors be- vagy kikapcsolása az egész játékban.',
-        forceall: 'Az Objects réteg összes tokenjének újraszínezése.',
+        onOff:
+          'A HealthColors be- vagy kikapcsolása az egész játékban. Kikapcsoláskor minden tokenről leveszi az auráját vagy árnyalatát, bekapcsoláskor visszateszi az életerőszíneket.',
+        forceall:
+          'Az Objects réteg összes tokenjének újraszínezése. Amíg a HealthColors ki van kapcsolva, ehelyett leveszi róluk a színeit.',
         update: 'Csak a kijelölt tokenek újraszínezése.',
         reset: 'Minden beállítás visszaállítása az alapértékre.',
         resetAll: 'Az alapértékek visszaállítása, az alapértelmezett effektek újraépítése és minden token frissítése.',
@@ -6728,7 +6753,7 @@ const HealthColorsMod = (() => {
         lock: 'Zárolás a játékosok elől',
         lockDesc: 'Megakadályozza, hogy az irányító játékosok szerkesszék az Aura 1-et, amíg a HealthColors kezeli.',
         after:
-          'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl.',
+          'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl. Az aura módra váltás törli a HealthColors által beállított árnyalatot; ezután nem nyúl a token árnyalatához, így az általad vagy egy másik Mod által beállított árnyalat megmarad.',
       },
       palettes: {
         heading: 'Színpaletták',
@@ -7187,8 +7212,10 @@ const HealthColorsMod = (() => {
         menu: 'Apre il menu delle impostazioni del GM.',
         settings: 'Pubblica in chat una copia in sola lettura delle impostazioni.',
         handout: 'Ricrea questa dispensa di aiuto.',
-        onOff: 'Attiva o disattiva HealthColors per tutta la partita.',
-        forceall: 'Ricolora tutti i token del livello Objects.',
+        onOff:
+          'Attiva o disattiva HealthColors per tutta la partita. Disattivandolo, toglie la sua aura o tinta da tutti i token; attivandolo, ripristina i colori della salute.',
+        forceall:
+          'Ricolora tutti i token del livello Objects. Mentre HealthColors è disattivato, toglie invece i suoi colori dai token.',
         update: 'Ricolora solo i token selezionati.',
         reset: 'Riporta tutte le impostazioni ai valori predefiniti.',
         resetAll: 'Ripristina i valori predefiniti, ricrea gli effetti predefiniti e aggiorna tutti i token.',
@@ -7253,7 +7280,7 @@ const HealthColorsMod = (() => {
         lockDesc:
           'Impedisce ai giocatori che controllano il token di modificare Aura 1 mentre la gestisce HealthColors.',
         after:
-          'Cambiare uno di questi valori aggiorna subito tutti i token. In modalità aura le modifiche manuali ad Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato (usa la forma **Keep** per gestire le forme da solo). Passare alla modalità tinta svuota Aura 1, riporta la sua forma a Circle (salvo Keep) e permette di nuovo ai giocatori di modificarla. HealthColors non tocca mai Aura 2.',
+          'Cambiare uno di questi valori aggiorna subito tutti i token. In modalità aura le modifiche manuali ad Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato (usa la forma **Keep** per gestire le forme da solo). Passare alla modalità tinta svuota Aura 1, riporta la sua forma a Circle (salvo Keep) e permette di nuovo ai giocatori di modificarla. HealthColors non tocca mai Aura 2. Passare alla modalità aura cancella la tinta impostata da HealthColors; da quel momento non tocca più la tinta del token, quindi una tinta impostata da te o da un altro Mod resta.',
       },
       palettes: {
         heading: 'Tavolozze di colori',
@@ -7710,8 +7737,10 @@ const HealthColorsMod = (() => {
         menu: 'GM 設定メニューを開きます。',
         settings: '設定の閲覧専用コピーをゲームチャットに投稿します。',
         handout: 'このヘルプのハンドアウトを再作成します。',
-        onOff: 'ゲーム全体で HealthColors をオン/オフします。',
-        forceall: 'Objects レイヤーのすべてのトークンを色付けし直します。',
+        onOff:
+          'ゲーム全体で HealthColors をオン/オフします。オフにするとすべてのトークンから HealthColors のオーラまたは色合いを外し、オンにすると体力の色を元に戻します。',
+        forceall:
+          'Objects レイヤーのすべてのトークンを色付けし直します。HealthColors がオフの間は、代わりに HealthColors の色をトークンから外します。',
         update: '選択中のトークンだけを色付けし直します。',
         reset: 'すべての設定を初期値に戻します。',
         resetAll: '初期値を復元し、既定のエフェクトを再作成し、すべてのトークンを更新します。',
@@ -7772,7 +7801,7 @@ const HealthColorsMod = (() => {
         lock: 'プレイヤーロック',
         lockDesc: 'HealthColors が管理している間、操作権を持つプレイヤーによるオーラ1の編集を禁止します。',
         after:
-          'これらを変更すると、すべてのトークンがすぐに更新されます。オーラモードでオーラ1を手動で変更しても、HP が変わるかトークンが保存されると元に戻ります (形を自分で管理するには形を **Keep** にします)。色合いモードに切り替えるとオーラ1が消去され、形が Circle に戻り (Keep を除く)、プレイヤーが再び編集できるようになります。オーラ2には HealthColors は一切触れません。',
+          'これらを変更すると、すべてのトークンがすぐに更新されます。オーラモードでオーラ1を手動で変更しても、HP が変わるかトークンが保存されると元に戻ります (形を自分で管理するには形を **Keep** にします)。色合いモードに切り替えるとオーラ1が消去され、形が Circle に戻り (Keep を除く)、プレイヤーが再び編集できるようになります。オーラ2には HealthColors は一切触れません。オーラモードに切り替えると、HealthColors が設定した色合いが消去されます。その後はトークンの色合いに触れないため、自分や他の Mod が設定した色合いはそのまま残ります。',
       },
       palettes: {
         heading: '色パレット',
@@ -8227,8 +8256,10 @@ const HealthColorsMod = (() => {
         menu: 'GM 설정 메뉴를 엽니다.',
         settings: '설정의 읽기 전용 사본을 게임 채팅에 게시합니다.',
         handout: '이 도움말 핸드아웃을 다시 만듭니다.',
-        onOff: '게임 전체에서 HealthColors를 켜거나 끕니다.',
-        forceall: 'Objects 레이어의 모든 토큰을 다시 색칠합니다.',
+        onOff:
+          '게임 전체에서 HealthColors를 켜거나 끕니다. 끄면 모든 토큰에서 HealthColors의 오라나 색조를 없애고, 켜면 체력 색상을 되돌립니다.',
+        forceall:
+          'Objects 레이어의 모든 토큰을 다시 색칠합니다. HealthColors가 꺼져 있으면 대신 토큰에서 HealthColors의 색을 없앱니다.',
         update: '선택한 토큰만 다시 색칠합니다.',
         reset: '모든 설정을 기본값으로 되돌립니다.',
         resetAll: '기본값을 복원하고, 기본 효과를 다시 만들고, 모든 토큰을 새로 고칩니다.',
@@ -8289,7 +8320,7 @@ const HealthColorsMod = (() => {
         lock: '플레이어 잠금',
         lockDesc: 'HealthColors가 관리하는 동안 토큰을 조종하는 플레이어가 오라 1을 편집하지 못하게 합니다.',
         after:
-          '이 값 중 하나를 바꾸면 모든 토큰을 바로 새로 고칩니다. 오라 모드에서 오라 1을 직접 바꾸면 HP가 바뀌거나 토큰이 저장될 때 원래대로 돌아갑니다 (모양을 직접 관리하려면 모양을 **Keep**으로 하세요). 색조 모드로 전환하면 오라 1이 지워지고, 모양이 Circle로 돌아가며 (Keep 제외), 플레이어가 다시 편집할 수 있습니다. HealthColors는 오라 2를 절대 건드리지 않습니다.',
+          '이 값 중 하나를 바꾸면 모든 토큰을 바로 새로 고칩니다. 오라 모드에서 오라 1을 직접 바꾸면 HP가 바뀌거나 토큰이 저장될 때 원래대로 돌아갑니다 (모양을 직접 관리하려면 모양을 **Keep**으로 하세요). 색조 모드로 전환하면 오라 1이 지워지고, 모양이 Circle로 돌아가며 (Keep 제외), 플레이어가 다시 편집할 수 있습니다. HealthColors는 오라 2를 절대 건드리지 않습니다. 오라 모드로 전환하면 HealthColors가 설정한 색조가 지워집니다. 그 뒤로는 토큰의 색조를 건드리지 않으므로 직접 설정하거나 다른 Mod가 설정한 색조는 그대로 남습니다.',
       },
       palettes: {
         heading: '색상 팔레트',
@@ -8750,8 +8781,10 @@ const HealthColorsMod = (() => {
         menu: 'Otwiera menu ustawień MG.',
         settings: 'Wysyła na czat gry kopię ustawień tylko do odczytu.',
         handout: 'Tworzy od nowa ten materiał pomocy.',
-        onOff: 'Włącza lub wyłącza HealthColors w całej grze.',
-        forceall: 'Ponownie koloruje wszystkie żetony na warstwie Objects.',
+        onOff:
+          'Włącza lub wyłącza HealthColors w całej grze. Wyłączenie usuwa jego aurę lub zabarwienie ze wszystkich żetonów, a włączenie przywraca kolory zdrowia.',
+        forceall:
+          'Ponownie koloruje wszystkie żetony na warstwie Objects. Gdy HealthColors jest wyłączony, zamiast tego usuwa z nich swoje kolory.',
         update: 'Ponownie koloruje tylko zaznaczone żetony.',
         reset: 'Przywraca wszystkie ustawienia do wartości domyślnych.',
         resetAll: 'Przywraca wartości domyślne, tworzy ponownie domyślne efekty i odświeża wszystkie żetony.',
@@ -8814,7 +8847,7 @@ const HealthColorsMod = (() => {
         lock: 'Blokada dla graczy',
         lockDesc: 'Uniemożliwia graczom kontrolującym żeton edycję Aury 1, gdy zarządza nią HealthColors.',
         after:
-          'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2.',
+          'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2. Przełączenie na tryb aury usuwa zabarwienie ustawione przez HealthColors; potem nie rusza on zabarwienia żetonu, więc zabarwienie ustawione przez ciebie lub inny Mod pozostaje.',
       },
       palettes: {
         heading: 'Palety kolorów',
@@ -9275,8 +9308,10 @@ const HealthColorsMod = (() => {
         menu: 'Abre o menu de definições do Mestre.',
         settings: 'Publica no chat do jogo uma cópia só de leitura das definições.',
         handout: 'Recria este folheto de ajuda.',
-        onOff: 'Liga ou desliga o HealthColors em todo o jogo.',
-        forceall: 'Volta a colorir todos os tokens da camada Objects.',
+        onOff:
+          'Liga ou desliga o HealthColors em todo o jogo. Desligar retira a sua aura ou tonalidade de todos os tokens; ligar repõe as cores de saúde.',
+        forceall:
+          'Volta a colorir todos os tokens da camada Objects. Com o HealthColors desligado, retira-lhes antes as suas cores.',
         update: 'Volta a colorir só os tokens selecionados.',
         reset: 'Repõe todas as definições nos valores predefinidos.',
         resetAll: 'Repõe as predefinições, recria os efeitos predefinidos e atualiza todos os tokens.',
@@ -9339,7 +9374,7 @@ const HealthColorsMod = (() => {
         lock: 'Bloqueio de jogadores',
         lockDesc: 'Impede que os jogadores que controlam o token editem a Aura 1 enquanto o HealthColors a gere.',
         after:
-          'Alterar qualquer um destes atualiza logo todos os tokens. No modo aura, as alterações manuais à Aura 1 são revertidas quando os PV mudam ou o token é guardado (use a forma **Keep** para gerir as formas manualmente). Mudar para o modo tonalidade limpa a Aura 1, repõe a sua forma em Circle (exceto com Keep) e volta a deixar os jogadores editá-la. O HealthColors nunca mexe na Aura 2.',
+          'Alterar qualquer um destes atualiza logo todos os tokens. No modo aura, as alterações manuais à Aura 1 são revertidas quando os PV mudam ou o token é guardado (use a forma **Keep** para gerir as formas manualmente). Mudar para o modo tonalidade limpa a Aura 1, repõe a sua forma em Circle (exceto com Keep) e volta a deixar os jogadores editá-la. O HealthColors nunca mexe na Aura 2. Mudar para o modo aura limpa a tonalidade que o HealthColors tinha aplicado; depois disso, não mexe na tonalidade do token, pelo que uma tonalidade aplicada por si ou por outro Mod se mantém.',
       },
       palettes: {
         heading: 'Paletas de cores',
@@ -9799,8 +9834,10 @@ const HealthColorsMod = (() => {
         menu: 'Abre o menu de configurações do Mestre.',
         settings: 'Posta no chat do jogo uma cópia somente leitura das configurações.',
         handout: 'Recria este folheto de ajuda.',
-        onOff: 'Liga ou desliga o HealthColors no jogo inteiro.',
-        forceall: 'Colore de novo todos os tokens da camada Objects.',
+        onOff:
+          'Liga ou desliga o HealthColors no jogo inteiro. Desligar tira a aura ou tonalidade dele de todos os tokens; ligar traz de volta as cores de saúde.',
+        forceall:
+          'Colore de novo todos os tokens da camada Objects. Com o HealthColors desligado, tira as cores dele dos tokens em vez disso.',
         update: 'Colore de novo só os tokens selecionados.',
         reset: 'Volta todas as configurações ao padrão.',
         resetAll: 'Restaura os padrões, recria os efeitos padrão e atualiza todos os tokens.',
@@ -9862,7 +9899,7 @@ const HealthColorsMod = (() => {
         lock: 'Bloqueio de jogadores',
         lockDesc: 'Impede que os jogadores que controlam o token editem a Aura 1 enquanto o HealthColors a controla.',
         after:
-          'Alterar qualquer um destes atualiza todos os tokens na hora. No modo aura, mudanças manuais na Aura 1 são desfeitas quando os PV mudam ou o token é salvo (use a forma **Keep** para controlar as formas você mesmo). Mudar para o modo tonalidade limpa a Aura 1, volta a forma dela para Circle (a menos que seja Keep) e deixa os jogadores editá-la de novo. O HealthColors nunca mexe na Aura 2.',
+          'Alterar qualquer um destes atualiza todos os tokens na hora. No modo aura, mudanças manuais na Aura 1 são desfeitas quando os PV mudam ou o token é salvo (use a forma **Keep** para controlar as formas você mesmo). Mudar para o modo tonalidade limpa a Aura 1, volta a forma dela para Circle (a menos que seja Keep) e deixa os jogadores editá-la de novo. O HealthColors nunca mexe na Aura 2. Mudar para o modo aura limpa a tonalidade que o HealthColors tinha aplicado; depois disso ele não mexe na tonalidade do token, então uma tonalidade aplicada por você ou por outro Mod permanece.',
       },
       palettes: {
         heading: 'Paletas de cores',
@@ -10322,8 +10359,10 @@ const HealthColorsMod = (() => {
         menu: 'Открыть меню настроек мастера.',
         settings: 'Отправить в чат игры копию настроек только для чтения.',
         handout: 'Пересоздать этот раздаточный материал справки.',
-        onOff: 'Включить или выключить HealthColors для всей игры.',
-        forceall: 'Перекрасить все токены на слое объектов.',
+        onOff:
+          'Включить или выключить HealthColors для всей игры. При выключении его аура или оттенок снимаются со всех токенов, при включении цвета здоровья возвращаются.',
+        forceall:
+          'Перекрасить все токены на слое объектов. Пока HealthColors выключен, вместо этого снимает с них свои цвета.',
         update: 'Перекрасить только выбранные токены.',
         reset: 'Сбросить все настройки к значениям по умолчанию.',
         resetAll: 'Восстановить значения по умолчанию, пересоздать эффекты по умолчанию и обновить все токены.',
@@ -10386,7 +10425,7 @@ const HealthColorsMod = (() => {
         lock: 'Блокировка для игроков',
         lockDesc: 'Не даёт управляющим игрокам менять Ауру 1, пока ею управляет HealthColors.',
         after:
-          'Изменение любой из этих настроек сразу обновляет все токены. Ручные изменения Ауры 1 в режиме ауры отменяются при изменении HP или сохранении токена (выберите форму **Keep**, чтобы управлять формами самостоятельно). Переход в режим оттенка очищает Ауру 1, возвращает ей форму Circle (если не выбрано Keep) и снова разрешает игрокам её менять. Ауру 2 HealthColors никогда не трогает.',
+          'Изменение любой из этих настроек сразу обновляет все токены. Ручные изменения Ауры 1 в режиме ауры отменяются при изменении HP или сохранении токена (выберите форму **Keep**, чтобы управлять формами самостоятельно). Переход в режим оттенка очищает Ауру 1, возвращает ей форму Circle (если не выбрано Keep) и снова разрешает игрокам её менять. Ауру 2 HealthColors никогда не трогает. Переход в режим ауры убирает оттенок, заданный HealthColors; после этого он не трогает оттенок токена, поэтому оттенок, заданный вами или другим Mod, сохраняется.',
       },
       palettes: {
         heading: 'Цветовые палитры',
@@ -10847,8 +10886,10 @@ const HealthColorsMod = (() => {
         menu: 'Abrir el menú de ajustes del DJ.',
         settings: 'Publicar en el chat de la partida una copia de solo lectura de los ajustes.',
         handout: 'Regenerar este documento de ayuda.',
-        onOff: 'Activar o desactivar HealthColors en toda la partida.',
-        forceall: 'Volver a colorear todas las fichas de la capa de objetos.',
+        onOff:
+          'Activar o desactivar HealthColors en toda la partida. Al desactivarlo, quita su aura o tinte de todas las fichas; al activarlo, vuelve a poner los colores de salud.',
+        forceall:
+          'Volver a colorear todas las fichas de la capa de objetos. Mientras HealthColors está desactivado, les quita sus colores.',
         update: 'Volver a colorear solo las fichas seleccionadas.',
         reset: 'Restablecer todos los ajustes a sus valores predeterminados.',
         resetAll:
@@ -10914,7 +10955,7 @@ const HealthColorsMod = (() => {
         lock: 'Bloqueo de jugadores',
         lockDesc: 'Impide que los jugadores que controlan la ficha editen el Aura 1 mientras HealthColors la gestiona.',
         after:
-          'Cambiar cualquiera de estos ajustes actualiza todas las fichas al instante. En modo aura, los cambios manuales del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha (usa la forma **Keep** para gestionar las formas tú mismo). Pasar al modo tinte borra el Aura 1, devuelve su forma a Circle (salvo con Keep) y permite de nuevo que los jugadores la editen. HealthColors nunca toca el Aura 2.',
+          'Cambiar cualquiera de estos ajustes actualiza todas las fichas al instante. En modo aura, los cambios manuales del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha (usa la forma **Keep** para gestionar las formas tú mismo). Pasar al modo tinte borra el Aura 1, devuelve su forma a Circle (salvo con Keep) y permite de nuevo que los jugadores la editen. HealthColors nunca toca el Aura 2. Pasar al modo aura borra el tinte que había puesto HealthColors; después ya no toca el tinte de la ficha, así que se conserva el que pongas tú u otro Mod.',
       },
       palettes: {
         heading: 'Paletas de colores',
@@ -11371,8 +11412,10 @@ const HealthColorsMod = (() => {
         menu: 'Öppna SL:s inställningsmeny.',
         settings: 'Skicka en skrivskyddad kopia av inställningarna till spelchatten.',
         handout: 'Bygg om den här hjälphandouten.',
-        onOff: 'Slå på eller av HealthColors för hela spelet.',
-        forceall: 'Färga om alla tokens på objektlagret.',
+        onOff:
+          'Slå på eller av HealthColors för hela spelet. Av tar bort dess aura eller toning från alla tokens; på lägger tillbaka hälsofärgerna.',
+        forceall:
+          'Färga om alla tokens på objektlagret. När HealthColors är avslaget tar det i stället bort sina färger från dem.',
         update: 'Färga bara om de markerade tokens.',
         reset: 'Återställ alla inställningar till standard.',
         resetAll: 'Återställ standardvärdena, bygg om standardeffekterna och uppdatera alla tokens.',
@@ -11434,7 +11477,7 @@ const HealthColorsMod = (() => {
         lock: 'Spelarlås',
         lockDesc: 'Hindrar kontrollerande spelare att redigera Aura 1 medan HealthColors sköter den.',
         after:
-          'Ändrar du någon av dessa uppdateras alla tokens direkt. Manuella ändringar av Aura 1 i auraläge återställs när HP ändras eller token sparas (använd formen **Keep** för att sköta formerna själv). Byte till toningsläge rensar Aura 1, sätter tillbaka formen till Circle (om inte Keep) och låter spelarna redigera den igen. HealthColors rör aldrig Aura 2.',
+          'Ändrar du någon av dessa uppdateras alla tokens direkt. Manuella ändringar av Aura 1 i auraläge återställs när HP ändras eller token sparas (använd formen **Keep** för att sköta formerna själv). Byte till toningsläge rensar Aura 1, sätter tillbaka formen till Circle (om inte Keep) och låter spelarna redigera den igen. HealthColors rör aldrig Aura 2. Byte till auraläge tar bort toningen som HealthColors hade satt; därefter låter det tokens toning vara, så en toning från dig eller en annan Mod blir kvar.',
       },
       palettes: {
         heading: 'Färgpaletter',
@@ -11894,8 +11937,10 @@ const HealthColorsMod = (() => {
         menu: 'GM ayarlar menüsünü aç.',
         settings: 'Ayarların salt okunur bir kopyasını oyun sohbetine gönder.',
         handout: 'Bu yardım belgesini yeniden oluştur.',
-        onOff: "HealthColors'ı tüm oyun için aç veya kapat.",
-        forceall: "Nesneler katmanındaki tüm token'ları yeniden renklendir.",
+        onOff:
+          "HealthColors'ı tüm oyun için aç veya kapat. Kapatmak aurasını veya renk tonunu tüm token'lardan kaldırır; açmak sağlık renklerini geri getirir.",
+        forceall:
+          "Nesneler katmanındaki tüm token'ları yeniden renklendir. HealthColors kapalıyken bunun yerine renklerini onlardan kaldırır.",
         update: "Yalnızca seçili token'ları yeniden renklendir.",
         reset: 'Tüm ayarları varsayılanlarına sıfırla.',
         resetAll: "Varsayılanları geri yükle, varsayılan efektleri yeniden oluştur ve tüm token'ları yenile.",
@@ -11958,7 +12003,7 @@ const HealthColorsMod = (() => {
         lock: 'Oyuncu kilidi',
         lockDesc: "HealthColors yönetirken kontrol eden oyuncuların Aura 1'i düzenlemesini engeller.",
         after:
-          "Bunlardan herhangi birini değiştirmek tüm token'ları hemen yeniler. Aura modunda Aura 1'e elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır (şekilleri kendiniz yönetmek için **Keep** şeklini kullanın). Renk tonu moduna geçmek Aura 1'i temizler, şeklini Circle'a döndürür (Keep değilse) ve oyuncuların yeniden düzenlemesine izin verir. HealthColors Aura 2'ye asla dokunmaz.",
+          "Bunlardan herhangi birini değiştirmek tüm token'ları hemen yeniler. Aura modunda Aura 1'e elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır (şekilleri kendiniz yönetmek için **Keep** şeklini kullanın). Renk tonu moduna geçmek Aura 1'i temizler, şeklini Circle'a döndürür (Keep değilse) ve oyuncuların yeniden düzenlemesine izin verir. HealthColors Aura 2'ye asla dokunmaz. Aura moduna geçmek HealthColors'ın ayarladığı renk tonunu temizler; bundan sonra token'ın renk tonuna dokunmaz, böylece sizin veya başka bir Mod'un ayarladığı renk tonu kalır.",
       },
       palettes: {
         heading: 'Renk paletleri',
@@ -12417,8 +12462,10 @@ const HealthColorsMod = (() => {
         menu: 'Відкрити меню налаштувань майстра.',
         settings: 'Надіслати в чат гри копію налаштувань лише для читання.',
         handout: 'Перебудувати цей роздатковий матеріал довідки.',
-        onOff: 'Увімкнути або вимкнути HealthColors для всієї гри.',
-        forceall: "Перефарбувати всі токени на шарі об'єктів.",
+        onOff:
+          "Увімкнути або вимкнути HealthColors для всієї гри. Вимкнення знімає його ауру або відтінок з усіх токенів, увімкнення повертає кольори здоров'я.",
+        forceall:
+          "Перефарбувати всі токени на шарі об'єктів. Поки HealthColors вимкнено, натомість знімає з них свої кольори.",
         update: 'Перефарбувати лише вибрані токени.',
         reset: 'Скинути всі налаштування до типових значень.',
         resetAll: 'Відновити типові значення, перебудувати типові ефекти й оновити всі токени.',
@@ -12481,7 +12528,7 @@ const HealthColorsMod = (() => {
         lock: 'Блокування для гравців',
         lockDesc: 'Не дає гравцям-власникам змінювати Ауру 1, поки нею керує HealthColors.',
         after:
-          'Зміна будь-якого з цих налаштувань одразу оновлює всі токени. Ручні зміни Аури 1 у режимі аури скасовуються, коли змінюються HP або токен зберігається (виберіть форму **Keep**, щоб керувати формами самостійно). Перехід у режим відтінку очищає Ауру 1, повертає їй форму Circle (якщо не вибрано Keep) і знову дозволяє гравцям її змінювати. Аури 2 HealthColors ніколи не торкається.',
+          'Зміна будь-якого з цих налаштувань одразу оновлює всі токени. Ручні зміни Аури 1 у режимі аури скасовуються, коли змінюються HP або токен зберігається (виберіть форму **Keep**, щоб керувати формами самостійно). Перехід у режим відтінку очищає Ауру 1, повертає їй форму Circle (якщо не вибрано Keep) і знову дозволяє гравцям її змінювати. Аури 2 HealthColors ніколи не торкається. Перехід у режим аури прибирає відтінок, який задав HealthColors; після цього він не чіпає відтінок токена, тож відтінок, заданий вами або іншим Mod, залишається.',
       },
       palettes: {
         heading: 'Палітри кольорів',
@@ -15957,18 +16004,16 @@ const HealthColorsMod = (() => {
   }
 
   /**
-   * Hard-clears all health-indicator visual settings (aura/tint).
-   * Used for dead tokens or when the script/aura is disabled for a type.
+   * Clears the health indicator HealthColors draws: the tint in tint mode, Aura 1 in aura mode.
+   * Used for dead tokens or when the script/aura is disabled for a type. The other one is left
+   * alone, so a tint set by the GM or another Mod (such as a TokenMod trigger from Condition
+   * Tracker) survives in aura mode.
    *
    * @param {object} obj - Roll20 token graphic object.
    */
   function clearAuras(obj) {
-    const changes = { tint_color: 'transparent' };
-    if (!state.HealthColors.auraTint) {
-      changes.aura1_color = 'transparent';
-      changes.aura1_radius = 0;
-    }
-    obj.set(changes);
+    if (state.HealthColors.auraTint) obj.set({ tint_color: 'transparent' });
+    else obj.set({ aura1_color: 'transparent', aura1_radius: 0 });
   }
   /**
    * Applies a health color to a token via aura or tint depending on configuration.
@@ -15987,7 +16032,6 @@ const HealthColorsMod = (() => {
       return;
     }
     const changes = {
-      tint_color: 'transparent',
       aura1_radius: sizeSet,
       aura1_color: withAuraOpacity(markerColor),
       showplayers_aura1: true,
@@ -15996,6 +16040,23 @@ const HealthColorsMod = (() => {
     const shape = resolveAura1Shape(obj);
     if (shape) changes.aura1_options = shape;
     obj.set(changes);
+  }
+  /**
+   * Hands the tint back to the GM when the script stops managing it (switching to aura mode).
+   *
+   * @param {object} obj - Roll20 token graphic object.
+   */
+  function releaseTint(obj) {
+    obj.set({ tint_color: 'transparent' });
+  }
+  /**
+   * Takes HealthColors' colour off a token: the tint in tint mode, Aura 1 in aura mode.
+   *
+   * @param {object} obj - Roll20 token graphic object.
+   */
+  function releaseColours(obj) {
+    if (state.HealthColors.auraTint) releaseTint(obj);
+    else releaseAura1(obj);
   }
   /**
    * Hands Aura 1 back to the GM when the script stops managing it (switching to tint mode):
@@ -16028,8 +16089,8 @@ const HealthColorsMod = (() => {
    * Handles the visual transition when switching between aura and tint modes.
    * Processes every token in a single drain queue pass: when switching to tint mode
    * it releases aura1 on each token (see releaseAura1) before re-evaluating health, ensuring no stale
-   * HC-set aura rings remain. When switching to aura mode it re-evaluates health
-   * directly so tokenSet clears the tint and applies the aura ring in one step.
+   * HC-set aura rings remain. When switching to aura mode it clears the tint HealthColors
+   * set, then re-evaluates health so tokenSet applies the aura ring.
    *
    * @param {boolean} toTint - True when switching into tint mode, false when switching out.
    */
@@ -16043,6 +16104,7 @@ const HealthColorsMod = (() => {
       const token = workQueue.shift();
       if (!token) return;
       if (toTint) releaseAura1(token);
+      else releaseTint(token);
       const prev = deepClone(token);
       handleToken(token, prev, 'YES');
       setTimeout(drainQueue, 0);
@@ -16052,7 +16114,8 @@ const HealthColorsMod = (() => {
   /**
    * Forces a re-evaluation of every token on the objects layer,
    * processing them one at a time via a setTimeout drain queue to avoid
-   * blocking the Roll20 sandbox event loop.
+   * blocking the Roll20 sandbox event loop. While HealthColors is off it takes its colours
+   * off every token instead, so turning it off and refreshing leaves the tokens plain.
    */
   function menuForceUpdate() {
     const workQueue = findObjs({
@@ -16061,11 +16124,12 @@ const HealthColorsMod = (() => {
       layer: 'objects',
     });
     gmLine(rich('refresh.start', { count: workQueue.length }));
+    const enabled = state.HealthColors.auraColorOn === true;
     const drainQueue = () => {
       const token = workQueue.shift();
       if (token) {
-        const prev = deepClone(token);
-        handleToken(token, prev, 'YES');
+        if (enabled) handleToken(token, deepClone(token), 'YES');
+        else releaseColours(token);
         setTimeout(drainQueue, 0);
       } else {
         gmLine(rich('refresh.done'));
@@ -16543,7 +16607,7 @@ const HealthColorsMod = (() => {
     // Reconcile visual changes even when HP, size and bar linkage stayed the same.
     const indicatorKeys = state.HealthColors.auraTint
       ? ['tint_color']
-      : ['aura1_radius', 'aura1_color', 'aura1_options', 'aura1_square', 'showplayers_aura1', 'tint_color'];
+      : ['aura1_radius', 'aura1_color', 'aura1_options', 'aura1_square', 'showplayers_aura1'];
     const indicatorChanged = indicatorKeys.some(
       (key) => String(getPrevBarValue(prev, key) ?? '') !== String(obj.get(key) ?? ''),
     );
@@ -18092,12 +18156,15 @@ const HealthColorsMod = (() => {
         modeSwitch(s.auraTint);
         return { handled: true, earlyReturn: false };
       },
+      // Turning it on or off repaints every token, so none keeps a colour from before
       ON: () => {
         s.auraColorOn = true;
+        menuForceUpdate();
         return { handled: true, earlyReturn: false };
       },
       OFF: () => {
         s.auraColorOn = false;
+        menuForceUpdate();
         return { handled: true, earlyReturn: false };
       },
       BAR: () => {

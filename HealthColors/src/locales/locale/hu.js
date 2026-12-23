@@ -198,8 +198,7 @@ export default {
       colSet: 'Beállítás',
       colName: 'Egyéni effekt',
       colId: 'Azonosító',
-      empty:
-        'Ebben a játékban még nincsenek egyéni effektek (az Effects menüben hozhatod létre őket).',
+      empty: 'Ebben a játékban még nincsenek egyéni effektek (az Effects menüben hozhatod létre őket).',
       builtin: 'A beépített effektek neve típus-szín, például glow-holy vagy explode-blood.',
       types: 'Típusok: {list}',
       colours: 'Színek: {list}',
@@ -345,8 +344,10 @@ export default {
       menu: 'A KM beállítási menüjének megnyitása.',
       settings: 'A beállítások csak olvasható másolatának közzététele a játék csetjében.',
       handout: 'Ennek a súgó segédanyagnak az újraépítése.',
-      onOff: 'A HealthColors be- vagy kikapcsolása az egész játékban.',
-      forceall: 'Az Objects réteg összes tokenjének újraszínezése.',
+      onOff:
+        'A HealthColors be- vagy kikapcsolása az egész játékban. Kikapcsoláskor minden tokenről leveszi az auráját vagy árnyalatát, bekapcsoláskor visszateszi az életerőszíneket.',
+      forceall:
+        'Az Objects réteg összes tokenjének újraszínezése. Amíg a HealthColors ki van kapcsolva, ehelyett leveszi róluk a színeit.',
       update: 'Csak a kijelölt tokenek újraszínezése.',
       reset: 'Minden beállítás visszaállítása az alapértékre.',
       resetAll: 'Az alapértékek visszaállítása, az alapértelmezett effektek újraépítése és minden token frissítése.',
@@ -409,7 +410,7 @@ export default {
       lock: 'Zárolás a játékosok elől',
       lockDesc: 'Megakadályozza, hogy az irányító játékosok szerkesszék az Aura 1-et, amíg a HealthColors kezeli.',
       after:
-        'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl.',
+        'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl. Az aura módra váltás törli a HealthColors által beállított árnyalatot; ezután nem nyúl a token árnyalatához, így az általad vagy egy másik Mod által beállított árnyalat megmarad.',
     },
     palettes: {
       heading: 'Színpaletták',

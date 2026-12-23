@@ -149,12 +149,15 @@ export function runAuraSpecialOption(option, parts, msg, s) {
       modeSwitch(s.auraTint);
       return { handled: true, earlyReturn: false };
     },
+    // Turning it on or off repaints every token, so none keeps a colour from before
     ON: () => {
       s.auraColorOn = true;
+      menuForceUpdate();
       return { handled: true, earlyReturn: false };
     },
     OFF: () => {
       s.auraColorOn = false;
+      menuForceUpdate();
       return { handled: true, earlyReturn: false };
     },
     BAR: () => {

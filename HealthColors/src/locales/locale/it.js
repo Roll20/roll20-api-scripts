@@ -343,8 +343,10 @@ export default {
       menu: 'Apre il menu delle impostazioni del GM.',
       settings: 'Pubblica in chat una copia in sola lettura delle impostazioni.',
       handout: 'Ricrea questa dispensa di aiuto.',
-      onOff: 'Attiva o disattiva HealthColors per tutta la partita.',
-      forceall: 'Ricolora tutti i token del livello Objects.',
+      onOff:
+        'Attiva o disattiva HealthColors per tutta la partita. Disattivandolo, toglie la sua aura o tinta da tutti i token; attivandolo, ripristina i colori della salute.',
+      forceall:
+        'Ricolora tutti i token del livello Objects. Mentre HealthColors è disattivato, toglie invece i suoi colori dai token.',
       update: 'Ricolora solo i token selezionati.',
       reset: 'Riporta tutte le impostazioni ai valori predefiniti.',
       resetAll: 'Ripristina i valori predefiniti, ricrea gli effetti predefiniti e aggiorna tutti i token.',
@@ -408,7 +410,7 @@ export default {
       lock: 'Blocco giocatori',
       lockDesc: 'Impedisce ai giocatori che controllano il token di modificare Aura 1 mentre la gestisce HealthColors.',
       after:
-        'Cambiare uno di questi valori aggiorna subito tutti i token. In modalità aura le modifiche manuali ad Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato (usa la forma **Keep** per gestire le forme da solo). Passare alla modalità tinta svuota Aura 1, riporta la sua forma a Circle (salvo Keep) e permette di nuovo ai giocatori di modificarla. HealthColors non tocca mai Aura 2.',
+        'Cambiare uno di questi valori aggiorna subito tutti i token. In modalità aura le modifiche manuali ad Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato (usa la forma **Keep** per gestire le forme da solo). Passare alla modalità tinta svuota Aura 1, riporta la sua forma a Circle (salvo Keep) e permette di nuovo ai giocatori di modificarla. HealthColors non tocca mai Aura 2. Passare alla modalità aura cancella la tinta impostata da HealthColors; da quel momento non tocca più la tinta del token, quindi una tinta impostata da te o da un altro Mod resta.',
     },
     palettes: {
       heading: 'Tavolozze di colori',

@@ -344,8 +344,10 @@ export default {
       menu: 'GM ayarlar menüsünü aç.',
       settings: 'Ayarların salt okunur bir kopyasını oyun sohbetine gönder.',
       handout: 'Bu yardım belgesini yeniden oluştur.',
-      onOff: "HealthColors'ı tüm oyun için aç veya kapat.",
-      forceall: "Nesneler katmanındaki tüm token'ları yeniden renklendir.",
+      onOff:
+        "HealthColors'ı tüm oyun için aç veya kapat. Kapatmak aurasını veya renk tonunu tüm token'lardan kaldırır; açmak sağlık renklerini geri getirir.",
+      forceall:
+        "Nesneler katmanındaki tüm token'ları yeniden renklendir. HealthColors kapalıyken bunun yerine renklerini onlardan kaldırır.",
       update: "Yalnızca seçili token'ları yeniden renklendir.",
       reset: 'Tüm ayarları varsayılanlarına sıfırla.',
       resetAll: "Varsayılanları geri yükle, varsayılan efektleri yeniden oluştur ve tüm token'ları yenile.",
@@ -408,7 +410,7 @@ export default {
       lock: 'Oyuncu kilidi',
       lockDesc: "HealthColors yönetirken kontrol eden oyuncuların Aura 1'i düzenlemesini engeller.",
       after:
-        "Bunlardan herhangi birini değiştirmek tüm token'ları hemen yeniler. Aura modunda Aura 1'e elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır (şekilleri kendiniz yönetmek için **Keep** şeklini kullanın). Renk tonu moduna geçmek Aura 1'i temizler, şeklini Circle'a döndürür (Keep değilse) ve oyuncuların yeniden düzenlemesine izin verir. HealthColors Aura 2'ye asla dokunmaz.",
+        "Bunlardan herhangi birini değiştirmek tüm token'ları hemen yeniler. Aura modunda Aura 1'e elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır (şekilleri kendiniz yönetmek için **Keep** şeklini kullanın). Renk tonu moduna geçmek Aura 1'i temizler, şeklini Circle'a döndürür (Keep değilse) ve oyuncuların yeniden düzenlemesine izin verir. HealthColors Aura 2'ye asla dokunmaz. Aura moduna geçmek HealthColors'ın ayarladığı renk tonunu temizler; bundan sonra token'ın renk tonuna dokunmaz, böylece sizin veya başka bir Mod'un ayarladığı renk tonu kalır.",
     },
     palettes: {
       heading: 'Renk paletleri',

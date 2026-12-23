@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Dates for 1.2.0 to 1.6.1 are the dates of the commits that added each version to the Roll20 Mod repository.
 
+## [2.6.1] - 2026-12-23
+
+### Changed
+
+- `!aura off` takes HealthColors' aura or tint off every token, and `!aura on` puts the health colours back straight away. Before, turning it off left the last colours on every token.
+- **Refresh All** (`!aura forceall`) while HealthColors is off takes its colours off every token. Before, it did nothing.
+
+### Fixed
+
+- In aura mode, HealthColors no longer clears the token tint. Before, it set the tint to transparent each time it drew Aura 1 and whenever the tint changed, so a tint from the GM, TokenMod or a Condition Tracker trigger vanished at once. Switching from tint mode to aura mode still clears the tint HealthColors had set.
+
 ## [2.6.0] - 2026-12-13
 
 HealthColors gets the house look shared by MidNiteShadow7's Mods, speaks 24 languages, gains an optional ready message and fixes fourteen bugs, most of them long-standing.

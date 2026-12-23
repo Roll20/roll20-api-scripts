@@ -9,7 +9,7 @@
 - **Palette-Based Color Shifting**: Automatically transitions across a 3-stop health gradient with a dedicated dead color at 0 HP.
 - **Built-In Palettes**: Choose between `default` and `colorblind` palettes for clearer table visibility.
 - **Aura & Tint Modes**: Choose between a glowing health ring (Aura 1) or a full token color overlay (Tint).
-- **Exclusive Mode Management**: The script manages either Aura 1 (aura mode) or the token tint (tint mode) — never both simultaneously. In tint mode, Aura 1 is left untouched alongside Aura 2, freeing both rings for manual use as range indicators, light sources, or status markers.
+- **Exclusive Mode Management**: The script manages either Aura 1 (aura mode) or the token tint (tint mode) — never both simultaneously. In tint mode, Aura 1 is left untouched alongside Aura 2, freeing both rings for manual use as range indicators, light sources, or status markers. In aura mode the tint is left untouched, so a tint set by hand or by another Mod (such as a Condition Tracker trigger through TokenMod) stays.
 - **All Six Roll20 Aura Shapes**: The Aura 1 health ring can be a Circle, Square, Hex, Circle Border, Square Border or Hex Border, or **Auto** (hex on hex-grid pages once the radius is at least one grid cell, circle otherwise). Border shapes draw an outline without shading the token. **Keep** leaves each token's own shape alone. See [Aura Shapes & Appearance](#aura-shapes--appearance).
 - **Aura Opacity & Player Lock**: Make the health ring see-through (`!aura opacity`) and stop controlling players from editing it by accident (`!aura lock`).
 - **Any of the Four Token Bars**: Health can be read from bar 1–4 (bar 4 needs the game's _Maximum Token Bubbles/Bars_ setting raised to 4).
@@ -64,9 +64,9 @@ HealthColors keeps a GM-only **HealthColors — Help & Reference** handout in th
 | `!aura`                                       | Opens the main configuration menu.                                                                                                                                                                                  |
 | `!aura settings`                              | Outputs the current HealthColors settings snapshot to game chat.                                                                                                                                                    |
 | `!aura handout`                               | Rebuilds the GM-only **HealthColors — Help & Reference** handout and whispers a link to it.                                                                                                                         |
-| `!aura forceall`                              | Forces a visual sync for every token on the current map.                                                                                                                                                            |
+| `!aura forceall`                              | Forces a visual sync for every token on the current map. While HealthColors is off, it takes HealthColors' colours off every token instead.                                                                         |
 | `!aura set <setting> <value>`                 | Changes one setting by its One-Click option name, with the same checks, e.g. `!aura set language fr` or `!aura set showReadyMessage on`.                                                                            |
-| `!aura on/off`                                | Enables or disables the script globally.                                                                                                                                                                            |
+| `!aura on/off`                                | Enables or disables the script globally. Off takes HealthColors' aura or tint off every token; on puts the health colours back.                                                                                     |
 | `!aura tint`                                  | Toggles between **Aura 1** mode and **Tint** mode.                                                                                                                                                                  |
 | `!aura palette <name>`                        | Sets the health palette (`default` or `colorblind`) and auto-refreshes all tokens.                                                                                                                                  |
 | `!aura size <n>`                              | Sets the Aura 1 radius in page units (usually feet) from the token edge (e.g., `!aura size 0.35`; a decimal comma, `0,35`, works too) and refreshes tokens.                                                         |
@@ -139,7 +139,9 @@ Changing any of these from the menu or chat refreshes every token straight away.
 
 **Upgrading from 2.3.x or earlier:** the old Aura 1 Shape setting was display-only. If your game still had the old default `Circle`, it is switched to `Keep` on first load so auras you shaped by hand are not changed. Any other stored shape is applied from now on. Pick `Auto` (or another shape) in the menu to let HealthColors manage the shape.
 
-**Switching to tint mode** releases Aura 1: the ring is cleared, the shape returns to Roll20's default Circle (unless Shape is `Keep`) and players can edit Aura 1 again.
+**Switching to tint mode** releases Aura 1: the ring is cleared, the shape returns to Roll20's default Circle (unless Shape is `Keep`) and players can edit Aura 1 again. **Switching to aura mode** clears the tint HealthColors had set, once; after that the tint is yours.
+
+**Tints from other Mods.** In aura mode HealthColors never touches the tint, so Condition Tracker triggers or TokenMod commands that tint a token work alongside it. In tint mode HealthColors owns the tint and puts the health colour back whenever the token changes: give such triggers Aura 2 (`aura2_radius`, `aura2_color`) instead, which HealthColors never touches.
 
 ---
 

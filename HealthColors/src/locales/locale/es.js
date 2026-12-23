@@ -345,8 +345,10 @@ export default {
       menu: 'Abrir el menú de ajustes del DJ.',
       settings: 'Publicar en el chat de la partida una copia de solo lectura de los ajustes.',
       handout: 'Regenerar este documento de ayuda.',
-      onOff: 'Activar o desactivar HealthColors en toda la partida.',
-      forceall: 'Volver a colorear todas las fichas de la capa de objetos.',
+      onOff:
+        'Activar o desactivar HealthColors en toda la partida. Al desactivarlo, quita su aura o tinte de todas las fichas; al activarlo, vuelve a poner los colores de salud.',
+      forceall:
+        'Volver a colorear todas las fichas de la capa de objetos. Mientras HealthColors está desactivado, les quita sus colores.',
       update: 'Volver a colorear solo las fichas seleccionadas.',
       reset: 'Restablecer todos los ajustes a sus valores predeterminados.',
       resetAll:
@@ -412,7 +414,7 @@ export default {
       lock: 'Bloqueo de jugadores',
       lockDesc: 'Impide que los jugadores que controlan la ficha editen el Aura 1 mientras HealthColors la gestiona.',
       after:
-        'Cambiar cualquiera de estos ajustes actualiza todas las fichas al instante. En modo aura, los cambios manuales del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha (usa la forma **Keep** para gestionar las formas tú mismo). Pasar al modo tinte borra el Aura 1, devuelve su forma a Circle (salvo con Keep) y permite de nuevo que los jugadores la editen. HealthColors nunca toca el Aura 2.',
+        'Cambiar cualquiera de estos ajustes actualiza todas las fichas al instante. En modo aura, los cambios manuales del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha (usa la forma **Keep** para gestionar las formas tú mismo). Pasar al modo tinte borra el Aura 1, devuelve su forma a Circle (salvo con Keep) y permite de nuevo que los jugadores la editen. HealthColors nunca toca el Aura 2. Pasar al modo aura borra el tinte que había puesto HealthColors; después ya no toca el tinte de la ficha, así que se conserva el que pongas tú u otro Mod.',
     },
     palettes: {
       heading: 'Paletas de colores',

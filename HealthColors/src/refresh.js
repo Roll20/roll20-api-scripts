@@ -1,6 +1,6 @@
 import { gmLine, gmWhisper } from './chat.js';
 import { handleToken } from './health.js';
-import { releaseAura1 } from './tokens.js';
+import { releaseAura1, releaseColours, releaseTint } from './tokens.js';
 import { rich, tr } from './text.js';
 import { deepClone, escapeForChat } from './utils.js';
 
@@ -8,8 +8,8 @@ import { deepClone, escapeForChat } from './utils.js';
  * Handles the visual transition when switching between aura and tint modes.
  * Processes every token in a single drain queue pass: when switching to tint mode
  * it releases aura1 on each token (see releaseAura1) before re-evaluating health, ensuring no stale
- * HC-set aura rings remain. When switching to aura mode it re-evaluates health
- * directly so tokenSet clears the tint and applies the aura ring in one step.
+ * HC-set aura rings remain. When switching to aura mode it clears the tint HealthColors
+ * set, then re-evaluates health so tokenSet applies the aura ring.
  *
  * @param {boolean} toTint - True when switching into tint mode, false when switching out.
  */
@@ -23,6 +23,7 @@ export function modeSwitch(toTint) {
     const token = workQueue.shift();
     if (!token) return;
     if (toTint) releaseAura1(token);
+    else releaseTint(token);
     const prev = deepClone(token);
     handleToken(token, prev, 'YES');
     setTimeout(drainQueue, 0);
@@ -32,7 +33,8 @@ export function modeSwitch(toTint) {
 /**
  * Forces a re-evaluation of every token on the objects layer,
  * processing them one at a time via a setTimeout drain queue to avoid
- * blocking the Roll20 sandbox event loop.
+ * blocking the Roll20 sandbox event loop. While HealthColors is off it takes its colours
+ * off every token instead, so turning it off and refreshing leaves the tokens plain.
  */
 export function menuForceUpdate() {
   const workQueue = findObjs({
@@ -41,11 +43,12 @@ export function menuForceUpdate() {
     layer: 'objects',
   });
   gmLine(rich('refresh.start', { count: workQueue.length }));
+  const enabled = state.HealthColors.auraColorOn === true;
   const drainQueue = () => {
     const token = workQueue.shift();
     if (token) {
-      const prev = deepClone(token);
-      handleToken(token, prev, 'YES');
+      if (enabled) handleToken(token, deepClone(token), 'YES');
+      else releaseColours(token);
       setTimeout(drainQueue, 0);
     } else {
       gmLine(rich('refresh.done'));
