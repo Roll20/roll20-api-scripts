@@ -345,8 +345,10 @@ export default {
       menu: 'Das SL-Einstellungsmenü öffnen.',
       settings: 'Eine schreibgeschützte Kopie der Einstellungen im Spielchat posten.',
       handout: 'Dieses Hilfe-Handout neu erstellen.',
-      onOff: 'HealthColors für das ganze Spiel ein- oder ausschalten.',
-      forceall: 'Alle Tokens auf der Objects-Ebene neu einfärben.',
+      onOff:
+        'HealthColors für das ganze Spiel ein- oder ausschalten. Ausschalten entfernt seine Aura oder Tönung von allen Tokens, Einschalten stellt die Gesundheitsfarben wieder her.',
+      forceall:
+        'Alle Tokens auf der Objects-Ebene neu einfärben. Ist HealthColors ausgeschaltet, werden stattdessen seine Farben von ihnen entfernt.',
       update: 'Nur die ausgewählten Tokens neu einfärben.',
       reset: 'Alle Einstellungen auf die Standardwerte zurücksetzen.',
       resetAll: 'Standardwerte wiederherstellen, Standardeffekte neu erstellen und alle Tokens aktualisieren.',
@@ -409,7 +411,7 @@ export default {
       lock: 'Spielersperre',
       lockDesc: 'Hindert steuernde Spieler daran, Aura 1 zu bearbeiten, solange HealthColors sie verwaltet.',
       after:
-        'Jede Änderung hieran aktualisiert sofort alle Tokens. Manuelle Änderungen an Aura 1 im Aura-Modus werden zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird (mit der Form **Keep** lassen sich Formen selbst verwalten). Der Wechsel in den Tönungsmodus leert Aura 1, setzt ihre Form auf Circle zurück (außer bei Keep) und erlaubt Spielern wieder, sie zu bearbeiten. Aura 2 wird von HealthColors nie angetastet.',
+        'Jede Änderung hieran aktualisiert sofort alle Tokens. Manuelle Änderungen an Aura 1 im Aura-Modus werden zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird (mit der Form **Keep** lassen sich Formen selbst verwalten). Der Wechsel in den Tönungsmodus leert Aura 1, setzt ihre Form auf Circle zurück (außer bei Keep) und erlaubt Spielern wieder, sie zu bearbeiten. Aura 2 wird von HealthColors nie angetastet. Der Wechsel in den Aura-Modus entfernt die von HealthColors gesetzte Tönung; danach lässt es die Tönung des Tokens in Ruhe, sodass eine von Hand oder von einem anderen Mod gesetzte Tönung bleibt.',
     },
     palettes: {
       heading: 'Farbpaletten',

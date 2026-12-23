@@ -171,7 +171,8 @@ export default {
   install: {
     creatingHurt: 'Tworzenie domyślnego efektu obrażeń (-DefaultHurt).',
     creatingHeal: 'Tworzenie domyślnego efektu leczenia (-DefaultHeal).',
-    resetAll: 'Pełny reset: przywrócono wartości domyślne, ponownie utworzono domyślne efekty i odświeżono wszystkie żetony.',
+    resetAll:
+      'Pełny reset: przywrócono wartości domyślne, ponownie utworzono domyślne efekty i odświeżono wszystkie żetony.',
   },
   oneClick: {
     title: 'Opcje One-Click',
@@ -214,7 +215,8 @@ export default {
       'Znacznik umierającego „{tag}” nie jest znacznikiem w tej grze, więc nie będzie widoczny. Uruchom **!aura deathsaves markers**, aby poznać właściwe tagi, a potem **!aura deathsaves dyingmarker <tag>**.',
     markerMissingStable:
       'Znacznik stabilnego „{tag}” nie jest znacznikiem w tej grze, więc nie będzie widoczny. Uruchom **!aura deathsaves markers**, aby poznać właściwe tagi, a potem **!aura deathsaves stablemarker <tag>**.',
-    isOff: 'Integracja rzutów obronnych przed śmiercią jest wyłączona. Najpierw włącz ją przez **!aura deathsaves on**.',
+    isOff:
+      'Integracja rzutów obronnych przed śmiercią jest wyłączona. Najpierw włącz ją przez **!aura deathsaves on**.',
     handledBy:
       'Rzutami obronnymi przed śmiercią zajmuje się {owner}, nie HealthColors. Zmień to przez **!aura owner deathsaves HealthColors**.',
     selectForSync: 'Zaznacz żetony, a potem uruchom **!aura deathsaves sync**.',
@@ -343,13 +345,16 @@ export default {
       menu: 'Otwiera menu ustawień MG.',
       settings: 'Wysyła na czat gry kopię ustawień tylko do odczytu.',
       handout: 'Tworzy od nowa ten materiał pomocy.',
-      onOff: 'Włącza lub wyłącza HealthColors w całej grze.',
-      forceall: 'Ponownie koloruje wszystkie żetony na warstwie Objects.',
+      onOff:
+        'Włącza lub wyłącza HealthColors w całej grze. Wyłączenie usuwa jego aurę lub zabarwienie ze wszystkich żetonów, a włączenie przywraca kolory zdrowia.',
+      forceall:
+        'Ponownie koloruje wszystkie żetony na warstwie Objects. Gdy HealthColors jest wyłączony, zamiast tego usuwa z nich swoje kolory.',
       update: 'Ponownie koloruje tylko zaznaczone żetony.',
       reset: 'Przywraca wszystkie ustawienia do wartości domyślnych.',
       resetAll: 'Przywraca wartości domyślne, tworzy ponownie domyślne efekty i odświeża wszystkie żetony.',
       set: 'Zmienia ustawienie, np. language lub showReadyMessage.',
-      ownerDeathSaves: 'Kto śledzi rzuty obronne przed śmiercią i nadaje znaczniki umierającego, stabilnego i martwego.',
+      ownerDeathSaves:
+        'Kto śledzi rzuty obronne przed śmiercią i nadaje znaczniki umierającego, stabilnego i martwego.',
       ownerColours: 'Kto koloruje żetony według zdrowia (aura lub zabarwienie).',
       ownerEffects: 'Kto odtwarza efekty obrażeń i leczenia.',
       bar: 'Wybiera pasek żetonu, w którym są PW. Pasek 4 wymaga ustawienia Maximum Token Bubbles/Bars na 4.',
@@ -406,7 +411,7 @@ export default {
       lock: 'Blokada dla graczy',
       lockDesc: 'Uniemożliwia graczom kontrolującym żeton edycję Aury 1, gdy zarządza nią HealthColors.',
       after:
-        'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2.',
+        'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2. Przełączenie na tryb aury usuwa zabarwienie ustawione przez HealthColors; potem nie rusza on zabarwienia żetonu, więc zabarwienie ustawione przez ciebie lub inny Mod pozostaje.',
     },
     palettes: {
       heading: 'Palety kolorów',

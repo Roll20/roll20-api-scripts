@@ -337,8 +337,10 @@ export default {
       menu: 'Åbn GM’ens indstillingsmenu.',
       settings: 'Del en skrivebeskyttet kopi af indstillingerne i spillets chat.',
       handout: 'Genopbyg dette Hjælp-handout.',
-      onOff: 'Slå HealthColors til eller fra for hele spillet.',
-      forceall: 'Farv alle tokens på Objects-laget igen.',
+      onOff:
+        'Slå HealthColors til eller fra for hele spillet. Fra fjerner HealthColors’ aura eller farvetone fra alle tokens; til sætter helbredsfarverne på igen.',
+      forceall:
+        'Farv alle tokens på Objects-laget igen. Mens HealthColors er slået fra, fjernes dets farver fra dem i stedet.',
       update: 'Farv kun de valgte tokens igen.',
       reset: 'Nulstil alle indstillinger til standardværdierne.',
       resetAll: 'Gendan standardværdierne, genopbyg standardeffekterne og opdater alle tokens.',
@@ -369,7 +371,8 @@ export default {
       fx: 'Slå partikeleffekterne for helbredelse og skade til eller fra.',
       heal: 'Helbredelseseffekt: en hex-farve, en indbygget effekt (glow-holy), et brugerdefineret effektnavn eller -id, eller default.',
       hurt: 'Skadeseffekt: de samme typer som helbredelse (f.eks. explode-blood).',
-      listfx: 'Vis brugerdefinerede effekter med knapperne Helbredelse og Skade samt navnene på de indbyggede effekter.',
+      listfx:
+        'Vis brugerdefinerede effekter med knapperne Helbredelse og Skade samt navnene på de indbyggede effekter.',
       resetFx: 'Genopbyg de brugerdefinerede effekter -DefaultHeal og -DefaultHurt.',
       deadfx:
         'Jukebox-nummer/-numre, der afspilles, når et token dør (adskil med kommaer for et tilfældigt), eller None.',
@@ -401,7 +404,7 @@ export default {
       lock: 'Spillerlås',
       lockDesc: 'Forhindrer styrende spillere i at redigere Aura 1, mens HealthColors styrer den.',
       after:
-        'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2.',
+        'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2. Et skift til aura-tilstand fjerner den farvetone, HealthColors havde sat; derefter røres tokenets farvetone ikke, så en farvetone sat af dig eller en anden Mod bliver.',
     },
     palettes: {
       heading: 'Farvepaletter',

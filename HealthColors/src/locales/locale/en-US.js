@@ -339,8 +339,10 @@ export default {
       menu: 'Open the GM settings menu.',
       settings: 'Post a read-only copy of the settings to game chat.',
       handout: 'Rebuild this Help handout.',
-      onOff: 'Turn HealthColors on or off for the whole game.',
-      forceall: 'Re-colour every token on the Objects layer.',
+      onOff:
+        'Turn HealthColors on or off for the whole game. Off takes its aura or tint off every token; on puts the health colours back.',
+      forceall:
+        'Re-colour every token on the Objects layer. While HealthColors is off, it takes its colours off them instead.',
       update: 'Re-colour the selected tokens only.',
       reset: 'Reset all settings to their defaults.',
       resetAll: 'Restore the defaults, rebuild the default effects and refresh every token.',
@@ -401,7 +403,7 @@ export default {
       lock: 'Player lock',
       lockDesc: 'Stops controlling players editing Aura 1 while HealthColors manages it.',
       after:
-        'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved (use Shape **Keep** to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. Aura 2 is never touched by HealthColors.',
+        'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved (use Shape **Keep** to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. Aura 2 is never touched by HealthColors. Switching to aura mode clears the tint HealthColors had set; after that it leaves the token tint alone, so a tint set by you or another Mod stays.',
     },
     palettes: {
       heading: 'Colour palettes',

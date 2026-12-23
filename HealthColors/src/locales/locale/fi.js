@@ -341,8 +341,10 @@ export default {
       menu: 'Avaa pelinjohtajan asetusvalikko.',
       settings: 'Lähetä asetuksista vain luku -kopio pelin chattiin.',
       handout: 'Luo tämä ohjemoniste uudelleen.',
-      onOff: 'Ota HealthColors käyttöön tai pois käytöstä koko pelissä.',
-      forceall: 'Väritä Objects-tason kaikki tokenit uudelleen.',
+      onOff:
+        'Ota HealthColors käyttöön tai pois käytöstä koko pelissä. Poistaminen käytöstä poistaa sen auran tai sävytyksen kaikilta tokeneilta, ja käyttöönotto palauttaa terveysvärit.',
+      forceall:
+        'Väritä Objects-tason kaikki tokenit uudelleen. Kun HealthColors on pois käytöstä, se poistaa niiltä sen sijaan omat värinsä.',
       update: 'Väritä vain valitut tokenit uudelleen.',
       reset: 'Palauta kaikki asetukset oletuksiin.',
       resetAll: 'Palauta oletukset, luo oletusefektit uudelleen ja päivitä kaikki tokenit.',
@@ -405,7 +407,7 @@ export default {
       lock: 'Pelaajalukko',
       lockDesc: 'Estää tokenia hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
       after:
-        'Minkä tahansa näistä muuttaminen päivittää kaikki tokenit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai token tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een.',
+        'Minkä tahansa näistä muuttaminen päivittää kaikki tokenit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai token tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een. Auratilaan vaihtaminen poistaa HealthColorsin asettaman sävytyksen. Sen jälkeen se ei koske tokenin sävytykseen, joten sinun tai toisen Modin asettama sävytys säilyy.',
     },
     palettes: {
       heading: 'Väripaletit',

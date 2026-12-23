@@ -344,8 +344,10 @@ export default {
       menu: 'Abre o menu de definições do Mestre.',
       settings: 'Publica no chat do jogo uma cópia só de leitura das definições.',
       handout: 'Recria este folheto de ajuda.',
-      onOff: 'Liga ou desliga o HealthColors em todo o jogo.',
-      forceall: 'Volta a colorir todos os tokens da camada Objects.',
+      onOff:
+        'Liga ou desliga o HealthColors em todo o jogo. Desligar retira a sua aura ou tonalidade de todos os tokens; ligar repõe as cores de saúde.',
+      forceall:
+        'Volta a colorir todos os tokens da camada Objects. Com o HealthColors desligado, retira-lhes antes as suas cores.',
       update: 'Volta a colorir só os tokens selecionados.',
       reset: 'Repõe todas as definições nos valores predefinidos.',
       resetAll: 'Repõe as predefinições, recria os efeitos predefinidos e atualiza todos os tokens.',
@@ -408,7 +410,7 @@ export default {
       lock: 'Bloqueio de jogadores',
       lockDesc: 'Impede que os jogadores que controlam o token editem a Aura 1 enquanto o HealthColors a gere.',
       after:
-        'Alterar qualquer um destes atualiza logo todos os tokens. No modo aura, as alterações manuais à Aura 1 são revertidas quando os PV mudam ou o token é guardado (use a forma **Keep** para gerir as formas manualmente). Mudar para o modo tonalidade limpa a Aura 1, repõe a sua forma em Circle (exceto com Keep) e volta a deixar os jogadores editá-la. O HealthColors nunca mexe na Aura 2.',
+        'Alterar qualquer um destes atualiza logo todos os tokens. No modo aura, as alterações manuais à Aura 1 são revertidas quando os PV mudam ou o token é guardado (use a forma **Keep** para gerir as formas manualmente). Mudar para o modo tonalidade limpa a Aura 1, repõe a sua forma em Circle (exceto com Keep) e volta a deixar os jogadores editá-la. O HealthColors nunca mexe na Aura 2. Mudar para o modo aura limpa a tonalidade que o HealthColors tinha aplicado; depois disso, não mexe na tonalidade do token, pelo que uma tonalidade aplicada por si ou por outro Mod se mantém.',
     },
     palettes: {
       heading: 'Paletas de cores',

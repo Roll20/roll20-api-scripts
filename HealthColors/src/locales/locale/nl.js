@@ -340,8 +340,10 @@ export default {
       menu: 'Open het instellingenmenu voor de GM.',
       settings: 'Plaats een alleen-lezen kopie van de instellingen in de spelchat.',
       handout: 'Maak deze Help-handout opnieuw.',
-      onOff: 'Zet HealthColors aan of uit voor het hele spel.',
-      forceall: 'Kleur elke token op de laag Objects opnieuw.',
+      onOff:
+        'Zet HealthColors aan of uit voor het hele spel. Uit haalt de aura of tint van HealthColors van elke token; aan zet de gezondheidskleuren terug.',
+      forceall:
+        'Kleur elke token op de laag Objects opnieuw. Als HealthColors uit staat, haalt het in plaats daarvan zijn kleuren eraf.',
       update: 'Kleur alleen de geselecteerde tokens opnieuw.',
       reset: 'Zet alle instellingen terug op hun standaardwaarden.',
       resetAll: 'Herstel de standaardwaarden, maak de standaardeffecten opnieuw en vernieuw elke token.',
@@ -404,7 +406,7 @@ export default {
       lock: 'Spelervergrendeling',
       lockDesc: 'Voorkomt dat besturende spelers Aura 1 bewerken zolang HealthColors die beheert.',
       after:
-        'Als je een van deze wijzigt, wordt elke token meteen vernieuwd. Handmatige wijzigingen aan Aura 1 in aura-modus worden teruggezet zodra de HP verandert of de token wordt opgeslagen (gebruik Vorm **Keep** om vormen zelf te beheren). Overschakelen naar tint-modus wist Aura 1, zet de vorm terug op Circle (tenzij Keep) en laat spelers hem weer bewerken. HealthColors raakt Aura 2 nooit aan.',
+        'Als je een van deze wijzigt, wordt elke token meteen vernieuwd. Handmatige wijzigingen aan Aura 1 in aura-modus worden teruggezet zodra de HP verandert of de token wordt opgeslagen (gebruik Vorm **Keep** om vormen zelf te beheren). Overschakelen naar tint-modus wist Aura 1, zet de vorm terug op Circle (tenzij Keep) en laat spelers hem weer bewerken. HealthColors raakt Aura 2 nooit aan. Overschakelen naar aura-modus wist de tint die HealthColors had ingesteld; daarna laat het de tint van de token met rust, zodat een tint van jou of een andere Mod blijft staan.',
     },
     palettes: {
       heading: 'Kleurpaletten',

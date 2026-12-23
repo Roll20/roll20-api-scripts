@@ -206,8 +206,7 @@ export default {
     },
   },
   deathSaves: {
-    enabled:
-      'Integrace záchranných hodů proti smrti je zapnutá. Značky teď automaticky sledují hlídaná pole.',
+    enabled: 'Integrace záchranných hodů proti smrti je zapnutá. Značky teď automaticky sledují hlídaná pole.',
     disabled: 'Integrace záchranných hodů proti smrti je vypnutá.',
     markerMissingDying:
       'Značka umírání „{tag}“ v této hře neexistuje, takže se nezobrazí. Spusť **!aura deathsaves markers** pro správné štítky a pak **!aura deathsaves dyingmarker <tag>**.',
@@ -342,8 +341,10 @@ export default {
       menu: 'Otevře nabídku nastavení pro PJ.',
       settings: 'Zveřejní kopii nastavení jen pro čtení do herního chatu.',
       handout: 'Znovu vytvoří tento podklad s nápovědou.',
-      onOff: 'Zapne nebo vypne HealthColors pro celou hru.',
-      forceall: 'Znovu obarví všechny žetony ve vrstvě Objects (objekty).',
+      onOff:
+        'Zapne nebo vypne HealthColors pro celou hru. Vypnutí odstraní jeho auru nebo tónování ze všech žetonů, zapnutí vrátí barvy zdraví.',
+      forceall:
+        'Znovu obarví všechny žetony ve vrstvě Objects (objekty). Když je HealthColors vypnutý, místo toho z nich své barvy odstraní.',
       update: 'Znovu obarví jen vybrané žetony.',
       reset: 'Vrátí všechna nastavení na výchozí hodnoty.',
       resetAll: 'Obnoví výchozí hodnoty, znovu vytvoří výchozí efekty a obnoví všechny žetony.',
@@ -406,7 +407,7 @@ export default {
       lock: 'Zámek pro hráče',
       lockDesc: 'Zabrání ovládajícím hráčům upravovat Auru 1, dokud ji spravuje HealthColors.',
       after:
-        'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění.',
+        'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění. Přepnutí do režimu aury odstraní tónování, které nastavil HealthColors; potom už tónování žetonu nechává být, takže tónování od tebe nebo jiného Modu zůstane.',
     },
     palettes: {
       heading: 'Barevné palety',
