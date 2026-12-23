@@ -17,9 +17,9 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
 ## Install and handout
 
 1. Restart the sandbox.
-   - Expected: The console logs `SmartAoE v1.1.2 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
+   - Expected: The console logs `SmartAoE v1.2.0 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
 2. Open the Journal.
-   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.1.2, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
+   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.2.0, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
 3. Run `!smarthelp`.
    - Expected: A whisper with a link that opens the handout; no second handout is created.
 4. On a fresh game, the first start whispers the GM a welcome card; a second restart says nothing. Run `!smartaoe set showReadyMessage on` and restart: a ready card with Menu, Help, Settings and Hide at load. Check both cards in Roll20's light and dark themes.
@@ -123,9 +123,29 @@ Use a game with the D&D 2024 sheet on Mod Script Sandbox v1.5: a PC caster with 
 2. Heal it with `--damageFormula1|-30 --zeroHPmarker|pummeled`.
    - Expected: `pummeled` (and any `pummeled@N`) is removed.
 3. On a spare token with 5 HP (not linked to a sheet), deal 10 damage with `--removeAtZero|true`.
-   - Expected: The token is removed from the map; nearby tokens are untouched.
+   - Expected: The token goes to the back of the map layer and the GM gets a card with Delete and Bring back; nearby tokens are untouched. Bring back returns it to its layer at 0 HP; Delete removes it for good; `!smartaoe removed` lists the tokens still waiting.
 4. `--conditionFail|red, blue, red` on a token that already has `red@2`.
    - Expected: Only `blue` is added; `red@2` is untouched.
+
+## Apply all, Undo and Evasion
+
+1. Trigger an AoE with a save over two NPCs, without `--autoApply`. Click one target's damage and type another number, then click **Apply all**.
+   - Expected: Both lose HP, one by the number you typed. The message has Undo for each and Undo all.
+2. Deal 3 more damage to one of them by hand, then click **Undo all**.
+   - Expected: The HP and markers go back, except for the 3 damage. Apply all works again.
+3. As a player who did not cast it, click Apply all.
+   - Expected: A whisper says that only the GM and the caster can.
+4. Select an NPC, run `!smartaoe evasion` and click **Evasion** under "Only the selected tokens". Trigger an AoE with `--saveFormula|5eDEX`, once with `--dc|-50` and once with `--dc|99`.
+   - Expected: No damage, then half damage, with "Evasion" under the name.
+
+## Image, outline and default parameters
+
+1. Draw a floating circle with `--aoeImage|<address of an image in your library>` and move the control token.
+   - Expected: One image, sized to the circle, follows the control token under the creatures. Triggering hits the creatures inside. Deleting the control token deletes the image.
+2. Repeat with `--outlineOnly|true` instead of the image.
+   - Expected: Only the outline is drawn; triggering hits the same creatures.
+3. Run `!smartaoe set defaultParameters --aoeLayer|map`, then draw a shape from `!smartaoe shapes` and a spell template.
+   - Expected: Both are drawn on the map layer. `!smartaoe set defaultParameters none` puts it back.
 
 ## Trigger-Target and stale links
 

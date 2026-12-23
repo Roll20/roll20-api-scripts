@@ -5,7 +5,7 @@
 ```
 SmartAoE/
 ├── SmartAoE.js           built bundle (do not edit)
-├── 1.1.2/SmartAoE.js     the same build, kept per version
+├── 1.2.0/SmartAoE.js     the same build, kept per version
 ├── script.json           Mod Library metadata (version written by the build)
 ├── src/                  source modules (see MOD_FILE_MAP.md)
 ├── tests/                Node tests
@@ -32,4 +32,4 @@ The tests load the built bundle in a `vm` context with stubbed Roll20 globals, s
 
 ## State Structure
 
-`state.SmartAoE` holds `version` (the schema version), `config` (the settings: `language`, `spellRules`, `showReadyMessage`), `notices` (`installed`, and the One-Click values last applied in `useroptions`) and `links`: one entry per AoE, with its type, origin and control token IDs, the path IDs of its squares, the page, and every option given to `!smartaoe` (saves, damage, markers, sounds and so on). See `makeAoELink` in `links.js`.
+`state.SmartAoE` holds `version` (the schema version), `config` (the settings: `language`, `spellRules`, `showReadyMessage`, `defaultParameters`), `notices` (`installed`, and the One-Click values last applied in `useroptions`) and `links`: one entry per AoE, with its type, origin and control token IDs, the path IDs of its squares, the page, and every option given to `!smartaoe` (saves, damage, markers, sounds and so on). See `makeAoELink` in `links.js`. A link's `squares` are the centres of the squares it covers, drawn or not; hits are decided from them (`squaresOf`). `results` holds the last 30 results cards (`cards`, and the `next` number), each with its targets' damage, markers and what applying them changed, for Apply and Undo (`applied.js`). `removed` maps each token taken off the board at 0 HP to the layer it was on (`removed.js`), and `evasion` holds who has Evasion, by `characters`, `tokens` and `markers` (`evasion.js`). `resetLinks` clears only the links.

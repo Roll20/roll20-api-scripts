@@ -32,6 +32,9 @@ Where each part of the Mod lives in `src/`.
 | `parsing.js` | Arguments, inline rolls, sheet values, attribute replacement, each target's save roll |
 | `rolls.js`   | Save names per game system, inline roll formatting and critical detection             |
 | `damage.js`  | Applying damage to bars, status markers, math rules                                   |
+| `applied.js` | The stored results of each card: Apply, Apply all, changing the damage and Undo       |
+| `removed.js` | Tokens removed at 0 HP: Delete and Bring back                                         |
+| `evasion.js` | Evasion and Improved Evasion: who has it, when it counts, and the GM's card           |
 | `results.js` | Collecting roll results and sending the results card                                  |
 | `cards.js`   | Chat card HTML (title, rows, damage, description) and the card counters               |
 

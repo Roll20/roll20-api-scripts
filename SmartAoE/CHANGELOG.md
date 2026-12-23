@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- **Apply all.** One button on the results card applies every result that has not been applied yet. The GM's card for hidden targets has its own.
+- **Change the damage before you apply it.** Click a target's damage on the card to type another amount, or `x` to leave the target out of Apply all.
+- **Undo.** Every damage message has an Undo button for each target, and Undo all, with `--autoApply` too. It puts back the hit points in each bar, the markers and a token removed at 0 HP, and keeps any damage or healing that came later.
+- **Evasion and Improved Evasion.** `!smartaoe evasion` sets who has it: a character, single tokens, or any token with a marker you choose. It counts for D&D 5e Dexterity saves and Pathfinder 1e Reflex saves that halve the damage. `--saveType` tells SmartAoE what a save formula of your own rolls, and `--evasion|true` or `false` decides it for one AoE. With Condition Tracker 1.3.0+, conditions that stop Evasion are taken into account.
+- **`--aoeImage`** shows one image from your Roll20 library in place of the squares of a circle or square.
+- **Default parameters** (`!smartaoe set defaultParameters`, or the Mod's page): parameters added to every spell template and every button of the shapes menu, such as `--aoeLayer|map`.
+- An example of extra damage from several features in one roll, in the README and the Help handout.
+- How to use a damage roll made on the character sheet, with the Customizable Roll Listener Mod, in the README and the Help handout.
+
+### Changed
+
+- **`--removeAtZero` no longer deletes the token at once.** It moves the token to the back of the map layer and asks the GM to delete it or bring it back. `!smartaoe removed` lists the tokens still waiting.
+- Hits and effects are worked out from the AoE's calculated area instead of the squares drawn on the map, so deleting a square by hand no longer changes who is hit.
+- Only the GM and the player who cast the AoE can use Apply all, Undo and change the damage. A single visible target's button still works for everyone.
+
+### Fixed
+
+- **`--outlineOnly|true` AoEs can be triggered.** They used to hit nobody, because no squares were drawn.
+- **`--radius|variable` works when it is written out.** It used to be read as "not a number"; only leaving `--radius` out worked.
+- A second `--radius` or `--wallWidth` with no unit no longer keeps the unit of the first one.
+- `!smartquery` (Trigger-Target) finds AoEs on pages whose grid squares are two units or larger.
+
 ## [1.1.2] - 2026-12-21
 
 ### Fixed

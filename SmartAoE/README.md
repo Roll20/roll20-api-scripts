@@ -15,7 +15,9 @@ Full original documentation: [Roll20 wiki – SmartAoE](https://wiki.roll20.net/
 - **Interactive placement**: move the control token to aim; cones can rotate their origin around the caster's corners and faces.
 - **Saves and damage**: per-target saving throws (5e shorthands built in), two damage formulas with damage types, a rule for successful saves (half damage by default) and resistance/vulnerability/immunity checks. 5e Magic Resistance is detected and the save is rolled with advantage. Works with both the 2014 and the 2024 (Beacon) D&D sheets.
 - **Markers**: status markers for passed saves, failed saves, 0 HP and the caster.
-- **Apply now or later**: apply damage and markers automatically, or from buttons on the chat card.
+- **Apply now or later**: apply damage and markers automatically, all at once from **Apply all**, or target by target. Change a target's damage first, and **Undo** it afterwards. See [Applying, changing and undoing results](#applying-changing-and-undoing-results).
+- **Evasion and Improved Evasion**: set who has it once, and saves take it into account. See [Evasion](#evasion).
+- **Your own image**: show a fireball picture instead of coloured squares. See [Your own image](#your-own-image).
 - **Extras**: particle FX on affected squares, jukebox sounds, turn-order entries, tooltips, resource (spell slot) costs, whisper options and a fully styleable results card.
 - **Menu, settings and 24 languages**: `!smartaoe menu`, a settings card, and menus, messages, cards and the Help handout in your language. See [Settings](#settings) and [Languages](#languages).
 - **Other scripts**: exposes `SmartAoE.ObserveTokenChange` so scripts such as HealthColors can react to the token changes SmartAoE makes.
@@ -131,8 +133,11 @@ Fireball as a template is the same as:
 | Language                       | en-US   | Menus, messages, chat cards and the Help handout (24 languages)                                      |
 | Spell rules                    | 2024    | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule |
 | Show the ready message at load | Off     | A short GM card with Menu, Help and Settings at each start                                           |
+| Default parameters             | None    | Parameters added to every spell template and shape button                                            |
 
 Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set <setting> <value>`, or on the Mod's page in the API Scripts screen. Only the GM can change them.
+
+**Default parameters** are added to every spell template and to every button of the shapes menu, for example `--aoeLayer|map --aoeColor|player`. They replace a template's own parameters, and parameters you type after a template's name replace them. A `!smartaoe` command typed in full, or in a macro of your own, is left as it is. Set them from the settings card, with `!smartaoe set defaultParameters --aoeLayer|map` (`none` clears them), or on the Mod's page. They can't hold inline rolls: write a roll as `<<8d6>>`.
 
 ---
 
@@ -174,10 +179,35 @@ Menus, messages, chat cards and the Help handout come in 24 languages. Choose on
 1. Select the caster's token and run `!smartaoe` (from the `AoEGenerator` menu, an ability or your own macro).
 2. SmartAoE places a control token linked to the caster and draws the AoE. Move the control token to aim; for cones and lines the AoE runs from the caster towards the control token.
 3. Trigger the AoE with `!smarttrigger` (or the **Trigger-ALL** token action). Saves are rolled, FX play and a results card is posted.
-4. With `--autoApply|true`, damage and markers are applied at once. Otherwise each row of the card has a button that applies them for that target (`!smartapply`).
+4. With `--autoApply|true`, damage and markers are applied at once. Otherwise the card has an **Apply all** button, and each row has a button for that target alone. See [Applying, changing and undoing results](#applying-changing-and-undoing-results).
 5. Delete the control token (or use `--instant`) to remove the AoE.
 
 Results for tokens on the GM layer are always whispered to the GM.
+
+### Applying, changing and undoing results
+
+- **Apply all** applies every result on the card that has not been applied yet. Hidden targets are on the GM's own card, with their own button.
+- **Change the damage:** click a target's damage on the card and type another amount (a minus number heals), or `x` to leave the target out of Apply all. Do this before you apply it.
+- **Undo:** every damage message has an Undo button for each target, and **Undo all** when there are several. Undo puts back the hit points in each bar, the markers, and a token removed at 0 HP. Damage or healing the target took afterwards is kept. It works with `--autoApply` too. A `--casterCondition` marker or a spent `--resource` is not undone.
+- **Who can click:** the GM and the player who cast the AoE can use Apply all, Undo and change the damage. As before, anyone can click the button of a single visible target. Only the GM can use the buttons for hidden targets.
+- SmartAoE keeps the results of the last 30 cards; the buttons of an older card say so. Buttons on cards posted before 1.2.0 still work, without Undo.
+
+### Evasion
+
+SmartAoE can apply **Evasion** and **Improved Evasion** for you. The GM sets who has it with `!smartaoe evasion` (or **Evasion** in the menu):
+
+- for **every token of a character**;
+- for **only the selected tokens**, which wins over the character's setting (for one named goblin, or to switch it off);
+- by **token marker**: a token has Evasion while it wears the marker.
+
+| Save                   | Evasion: passed | Evasion: failed | Improved Evasion: failed |
+| :--------------------- | :-------------- | :-------------- | :----------------------- |
+| Dexterity (D&D 5e)     | No damage       | Half damage     | Half damage              |
+| Reflex (Pathfinder 1e) | No damage       | Full damage     | Half damage              |
+
+It counts when the save halves the damage (`--damageSaveRule|*0.5`, the default) and is `5eDEX`, `pf1REF` or `pfcREF`. For a save formula of your own, add `--saveType|dex` or `--saveType|ref`. `--evasion|false` turns it off for one AoE, and `--evasion|true` makes it count whatever the save is. The results card shows **Evasion** under the target's name when it was used.
+
+With **Condition Tracker** 1.3.0 or later installed, a condition that stops Evasion is taken into account: Incapacitated, Paralyzed, Petrified, Stunned or Unconscious under the 2024 rules (the 2014 rules have no such limit), and Helpless, Paralyzed, Petrified, Unconscious or Asleep in Pathfinder.
 
 ---
 
@@ -191,6 +221,8 @@ Results for tokens on the GM layer are always whispered to the GM.
 | `!smartaoe spell <name> [--param\|value …]`          | Draw a spell template for the selected token. Parameters after the name are added to it, and can change its own.                                                                                   |
 | `!smartaoe shapes`                                   | Whisper the plain shapes menu (the same as the AoEGenerator macro).                                                                                                                                |
 | `!smartaoe set [setting value]`                      | Whisper the settings card, or change a setting (GM only). `!smartaoe set reset` puts every setting back to its default.                                                                            |
+| `!smartaoe evasion`                                  | Whisper the Evasion card: set which characters, tokens or token markers have Evasion or Improved Evasion (GM only). See [Evasion](#evasion).                                                       |
+| `!smartaoe removed`                                  | List the tokens that `--removeAtZero` took off the board, to delete them or bring them back (GM only).                                                                                             |
 | `!smartaoe help`                                     | The same as `!smarthelp`.                                                                                                                                                                          |
 | `!smarttrigger [controlTokenID]`                     | Trigger the selected control token's AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE's squares instead of the control token also works.                       |
 | `!smartquery <token_id>`                             | Trigger only the AoEs that overlap the given token's square, e.g. `!smartquery @{target\|Choose a Target\|token_id}` for start/end-of-turn effects.                                                |
@@ -198,7 +230,7 @@ Results for tokens on the GM layer are always whispered to the GM.
 | `!smartremove`                                       | Remove all AoEs and control tokens linked to the selected token.                                                                                                                                   |
 | `!smartclearcache`                                   | Clear every AoE link stored for the campaign (tokens and drawings are left in place; settings are kept). Use only if the stored links are corrupted. The menu's button asks you to type YES first. |
 | `!smarthelp`                                         | Rebuild the GM-only **SmartAoE — Help & Reference** handout and whisper a link to it.                                                                                                              |
-| `!smartapply --args\|…`                              | Used by the chat card's apply buttons to apply damage and markers to one target. Not normally typed by hand.                                                                                       |
+| `!smartapply …`                                      | Used by the buttons on the results card and the damage messages. Not normally typed by hand.                                                                                                       |
 | `!smartpingall <tokenID>` / `!smartpinggm <tokenID>` | Used by the results card's token pictures: ping the token and move the view there, for everyone or (on the GM layer) for the GM only. With a token selected, the id can be left out.               |
 
 ---
@@ -238,24 +270,41 @@ Parameters are case-insensitive. Boolean options accept `true`/`yes`/`1` (and `f
 
 ### Appearance and sound
 
-| Parameter                                                        | Values                                                                                             | Default     |
-| :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- | :---------- |
-| `--aoeColor`                                                     | Fill colour `#RRGGBBAA`, or `player` for the player's colour.                                      | `#ff000050` |
-| `--aoeOutlineColor`                                              | Outline colour `#RRGGBB`, or `player`.                                                             | `#ff0000`   |
-| `--gridColor`                                                    | Grid-line colour `#RRGGBBAA` (alpha `00` hides the lines).                                         | `#000000`   |
-| `--outlineOnly`                                                  | Draw only the outline, without a fill.                                                             | `false`     |
-| `--fx`                                                           | Roll20 effect `<type>-<colour>` (e.g. `burn-fire`) spawned on each affected square when triggered. | None        |
-| `--spawnSound`, `--moveSound`, `--triggerSound`, `--deleteSound` | Jukebox track names played on spawn, move, trigger and delete.                                     | None        |
-| `--turnorder`                                                    | `name, value, formula, linked` — add a turn-order entry, optionally linked to the control token.   | Linked      |
+| Parameter                                                        | Values                                                                                                                                     | Default     |
+| :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :---------- |
+| `--aoeColor`                                                     | Fill colour `#RRGGBBAA`, or `player` for the player's colour.                                                                              | `#ff000050` |
+| `--aoeOutlineColor`                                              | Outline colour `#RRGGBB`, or `player`.                                                                                                     | `#ff0000`   |
+| `--gridColor`                                                    | Grid-line colour `#RRGGBBAA` (alpha `00` hides the lines).                                                                                 | `#000000`   |
+| `--outlineOnly`                                                  | Draw only the outline, without the squares. The same creatures are hit.                                                                    | `false`     |
+| `--aoeImage`                                                     | Address of an image to show in place of the squares, under the creatures. Circles and squares only. See [Your own image](#your-own-image). | None        |
+| `--fx`                                                           | Roll20 effect `<type>-<colour>` (e.g. `burn-fire`) spawned on each affected square when triggered.                                         | None        |
+| `--spawnSound`, `--moveSound`, `--triggerSound`, `--deleteSound` | Jukebox track names played on spawn, move, trigger and delete.                                                                             | None        |
+| `--turnorder`                                                    | `name, value, formula, linked` — add a turn-order entry, optionally linked to the control token.                                           | Linked      |
+
+### Your own image
+
+`--aoeImage` shows one picture in place of the coloured squares, sized to the AoE's true shape:
+
+```text
+!smartaoe {{
+  --aoeType|circle, float
+  --radius|20ft
+  --aoeImage|https://files.d20.io/images/…/thumb.png?…
+}}
+```
+
+Roll20 only lets Mods use images from a Roll20 library. Upload the image to your library, drag it onto a character's avatar or a handout, then right-click it there and copy the image address. It starts with `https://files.d20.io/images/`. Images from other sites and from the Marketplace are refused.
 
 ### Saves
 
-| Parameter       | Values                                                                                                                                                                                                   | Default |
-| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
-| `--dc`          | Save DC; a roll equal to or above it succeeds. Accepts an inline roll or attribute.                                                                                                                      | `0`     |
-| `--saveFormula` | `5eSTR`, `5eDEX`, `5eCON`, `5eINT`, `5eWIS`, `5eCHA`, or a custom formula. For a roll per target use `<<…>>` instead of `[[…]]` and `a{…}` instead of `@{…}`, e.g. `<<1d20 + a{dexterity_save_bonus}>>`. | None    |
-| `--noSave`      | No saving throw (for healing or unavoidable effects). If neither `--saveFormula` nor `--noSave` is given, the AoE is treated as no save.                                                                 | `false` |
-| `--ignore`      | `attrName, value` — characters whose attribute has that value are left out of the results.                                                                                                               | None    |
+| Parameter       | Values                                                                                                                                                                                                   | Default             |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ |
+| `--dc`          | Save DC; a roll equal to or above it succeeds. Accepts an inline roll or attribute.                                                                                                                      | `0`                 |
+| `--saveFormula` | `5eSTR`, `5eDEX`, `5eCON`, `5eINT`, `5eWIS`, `5eCHA`, or a custom formula. For a roll per target use `<<…>>` instead of `[[…]]` and `a{…}` instead of `@{…}`, e.g. `<<1d20 + a{dexterity_save_bonus}>>`. | None                |
+| `--noSave`      | No saving throw (for healing or unavoidable effects). If neither `--saveFormula` nor `--noSave` is given, the AoE is treated as no save.                                                                 | `false`             |
+| `--saveType`    | `dex`, `ref` or `other`: what a custom `--saveFormula` rolls, for [Evasion](#evasion).                                                                                                                   | From the named save |
+| `--evasion`     | `true` or `false` decides whether Evasion counts for this AoE, whatever the save.                                                                                                                        | Automatic           |
+| `--ignore`      | `attrName, value` — characters whose attribute has that value are left out of the results.                                                                                                               | None                |
 
 ### Damage and healing
 
@@ -272,13 +321,13 @@ Parameters are case-insensitive. Boolean options accept `true`/`yes`/`1` (and `f
 
 ### Markers
 
-| Parameter           | Values                                                                                           | Default |
-| :------------------ | :----------------------------------------------------------------------------------------------- | :------ |
-| `--conditionFail`   | Marker(s) added to targets that fail their save. `@#` adds a number badge.                       | None    |
-| `--conditionPass`   | Marker(s) added to targets that pass their save.                                                 | None    |
-| `--zeroHPmarker`    | Marker(s) added when the last bar in `--bar` reaches 0, and removed when it is healed above 0.   | None    |
-| `--removeAtZero`    | Remove the token from the map when the last bar in `--bar` reaches 0.                            | `false` |
-| `--casterCondition` | `marker` (always) or `marker, onFail` (only if at least one target fails) — added to the caster. | None    |
+| Parameter           | Values                                                                                                                                                                           | Default |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| `--conditionFail`   | Marker(s) added to targets that fail their save. `@#` adds a number badge.                                                                                                       | None    |
+| `--conditionPass`   | Marker(s) added to targets that pass their save.                                                                                                                                 | None    |
+| `--zeroHPmarker`    | Marker(s) added when the last bar in `--bar` reaches 0, and removed when it is healed above 0.                                                                                   | None    |
+| `--removeAtZero`    | When the last bar in `--bar` reaches 0, move the token to the back of the map layer and ask the GM to delete it or bring it back. Nothing is deleted until the GM clicks Delete. | `false` |
+| `--casterCondition` | `marker` (always) or `marker, onFail` (only if at least one target fails) — added to the caster.                                                                                 | None    |
 
 Default Roll20 markers are referenced by name (`dead`, `skull`, `red`). Custom token markers need their full `name::id` tag (TokenMod's help handout lists them).
 
@@ -351,6 +400,19 @@ A fireball that stops at walls but spreads round corners, as the 2014 spell does
 }}
 ```
 
+Extra damage from features goes in the same roll, one part after another. Here a 1d10 breath weapon has Brutal Strike, Frenzy and Rage added:
+
+```text
+!smartaoe {{
+  --aoeType|line
+  --radius|30ft
+  --dc|15
+  --saveFormula|5eDEX
+  --damageFormula1|[[1d10 + 1d10 + 3d6 + 3 + 1d4 + 3]]
+  --damageType1|fire
+}}
+```
+
 Healing (no save). Roll20 can't start an inline roll with a negative number, hence the `0 +`; a plain number such as `--damageFormula1|-5` needs no workaround:
 
 ```text
@@ -362,6 +424,24 @@ Healing (no save). Roll20 can't start an inline roll with a negative number, hen
   --autoApply|true
 }}
 ```
+
+### Using a damage roll from the character sheet
+
+SmartAoE rolls its own damage, but it can also use a roll made on the character sheet. The [Customizable Roll Listener](https://github.com/Roll20/roll20-api-scripts/tree/master/Customizable-Roll-Listener) Mod (version 2) can answer a damage roll with a chat button that holds the total. Make one listener per spell:
+
+D&D 2024 sheet (put your own save DC in place of 13, as the damage card doesn't show it):
+
+```text
+!crl new Thunderwave area --fields subcategory=Damage && title~Thunderwave --commands /w "${player}" [Place Thunderwave (${total} damage)](!smartaoe --aoeType|square --radius|15ft --dc|13 --saveFormula|5eCON --damageFormula1|${total} --damageType1|thunder)
+```
+
+D&D 2014 sheet (the save DC comes from the roll):
+
+```text
+!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe --aoeType|circle, float --radius|20ft --dc|${field:savedc} --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)
+```
+
+Then roll the spell's damage on the sheet, select your token and click the button in chat. Change the shape, size, save and damage type to suit the spell. If a listener doesn't answer, run `!crl inspect` and roll again to see what the sheet sent.
 
 ---
 
@@ -445,6 +525,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 - Fixed-radius squares and circles that are **attached** to the caster (no `float`) don't account for token size and are only accurate for one-square casters.
 - Resistance handling is simple: conditional resistances such as "non-magical piercing" aren't recognised.
 - Very large AoEs with `--fx` can lag. This is a Roll20 limitation.
+- **Slow to redraw?** Every square is drawn again each time the control token moves. On a slow computer, draw less with `--outlineOnly|true` or `--aoeImage`; put it in the [Default parameters](#settings) setting to use it everywhere. Creatures are hit just the same.
 - Pathfinder cone and circle templates follow their own grid rules, so use `PFcone` and `PFcircle`. See [Grid rules by game system](#grid-rules-by-game-system) for the settings for each system.
 - The control token's character needs a **default token**. If it has none (for example because you made `AoEControlToken` by hand), no AoE is made and the GM is whispered how to fix it: delete or rename the character and restart the API sandbox so SmartAoE makes a new one, or set its default token yourself.
 - If the stored AoE links get out of step with the map (e.g. after copying pages), run `!smartclearcache`. (Trigger-Target no longer stops with a "Cannot read properties of undefined" error because of a stale AoE, but clearing the cache tidies up.)
@@ -459,7 +540,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 ## Development
 
 - The code follows conventions such as: `'use strict'`, section headers, a JSDoc block on every function, one handler per chat command (see `COMMAND_HANDLERS`), and Prettier formatting with the bundled `.prettierrc`.
-- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.1.2/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
+- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.2.0/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
 - Run through [TESTING.md](TESTING.md) in a live game before a release.
 
 ---
