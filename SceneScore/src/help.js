@@ -1,0 +1,130 @@
+// The Help handout (GM only). Keep it in step with README.md.
+
+import { button, buildButtonGrid } from './buttons.js';
+import {
+  AUTHOR_LINKS,
+  COMMAND,
+  HANDOUT_HELP_NAME,
+  HELP_COMMANDS,
+  SCRIPT_NAME,
+  SCRIPT_VERSION,
+  SETTINGS,
+} from './constants.js';
+import { codeBlock, handoutHeader, list, STYLE, table, upsertHandout } from './handouts.js';
+import { getDirectionStyle, LOCALE_DEFINITIONS } from './i18n.js';
+import { getConfig, getState } from './state.js';
+import { tr, trRaw } from './text.js';
+import { escapeHtml } from './utils.js';
+
+// Width of a language code button in the Languages table.
+const LOCALE_BUTTON_PX = 80;
+
+// Code shown in the For Mod Authors section (not translated).
+const API_EXAMPLE = [
+  "if (globalThis.SceneScore) SceneScore.play('Battle');",
+  "SceneScore.stop('Battle');",
+  'SceneScore.stopAll();',
+  'SceneScore.list(); // [{ id, name, kind }]',
+  'SceneScore.isReady(); // true, false',
+].join('\n');
+
+const LINKS = {
+  terms: ['YouTube Terms of Service', 'https://www.youtube.com/t/terms'],
+  privacy: ['Google Privacy Policy', 'https://policies.google.com/privacy'],
+};
+
+/** Builds a flag, as Roll20 on Windows shows emoji flags as letter pairs. */
+function buildFlag(locale) {
+  const codes = Array.from(locale.flag).map((c) => c.codePointAt(0).toString(16));
+  const label = escapeHtml(locale.flagLabel);
+  return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codes.join('-')}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+}
+
+/** Builds the button that switches the Mod to a language. */
+function buildLocaleButton(locale) {
+  const code = button(locale.code, `${COMMAND} set language ${locale.code}`, {
+    primary: locale.code === getConfig().language,
+    prefixHtml: buildFlag(locale),
+  });
+  return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([code], 1, LOCALE_BUTTON_PX)}</div>`;
+}
+
+const h = (key) => escapeHtml(tr(`handout.${key}`));
+const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
+const link = ([text, href]) => `<a href="${href}" style="${STYLE.link}">${text}</a>`;
+const code = (text) =>
+  `<span style="${STYLE.code}white-space:normal;direction:ltr;unicode-bidi:embed">${escapeHtml(text)}</span>`;
+const section = (key, ...body) =>
+  [`<h2 style="${STYLE.h2}">`, h(`${key}.heading`), '</h2>', ...body].join('');
+const points = (key, ordered) => list(trRaw(`handout.${key}`), ordered);
+const columns = (...keys) => keys.map((key) => tr(`handout.columns.${key}`));
+
+/**
+ * Builds the Help handout in the GM's language.
+ *
+ * @returns {string} HTML.
+ */
+export function buildHelpHtml() {
+  const commands = HELP_COMMANDS.map(([text, key]) => [
+    code(`${COMMAND} ${text}`.trim()),
+    escapeHtml(tr(`help.${key}`)),
+  ]);
+  const settings = SETTINGS.map(([key]) => [
+    code(key),
+    escapeHtml(tr(`settings.${key}.label`)),
+    escapeHtml(tr(`settings.${key}.desc`)),
+  ]);
+  const locales = LOCALE_DEFINITIONS.map((l) => [
+    buildLocaleButton(l),
+    escapeHtml(l.name),
+    escapeHtml(l.nativeName || l.name),
+  ]);
+  const { maintainer } = AUTHOR_LINKS;
+  return [
+    `<div style="${STYLE.outer}${getDirectionStyle(getConfig().language)}">`,
+    handoutHeader(SCRIPT_NAME, `${SCRIPT_VERSION} • ${tr('handout.subtitle')}`),
+    section('overview', p('overview.body'), p('overview.needs')),
+    section('start', points('start.steps', true)),
+    section('players', p('players.body'), points('players.points')),
+    section('playlists', p('playlists.body'), points('playlists.points')),
+    section('triggers', p('triggers.body'), points('triggers.points')),
+    section('board', p('board.body')),
+    section('panel', points('panel.points')),
+    section('transfer', points('transfer.steps', true), p('transfer.body')),
+    section('trouble', points('trouble.points')),
+    section('privacy', p('privacy.body'), p('privacy.youtube')),
+    `<p style="${STYLE.p}">${link(LINKS.terms)} • ${link(LINKS.privacy)}</p>`,
+    section('authors', p('authors.body'), codeBlock(API_EXAMPLE)),
+    section('commands', table(columns('command', 'does'), commands)),
+    section('settings', table(columns('key', 'setting', 'does'), settings)),
+    section(
+      'languages',
+      p('languages.body'),
+      table(columns('code', 'language', 'native'), locales)
+    ),
+    section(
+      'credits',
+      `<p style="${STYLE.p}">${link([maintainer.name, maintainer.profile])} • ${link(['GitHub', maintainer.github])}</p>`,
+      p('credits.unofficial')
+    ),
+    `<div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION}</div>`,
+    '</div>',
+  ].join('');
+}
+
+/**
+ * Makes the Help handout, or brings it up to date for a new version or language.
+ *
+ * @param {boolean} [again] Write it even if it is up to date.
+ * @returns {object|null} The handout.
+ */
+export function updateHelp(again = false) {
+  const { notices } = getState();
+  const [handout] = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME });
+  const wanted = `${SCRIPT_VERSION} ${getConfig().language}`;
+  if (handout && notices.help === wanted && !again) {
+    return handout;
+  }
+  notices.help = wanted;
+  return upsertHandout(HANDOUT_HELP_NAME, buildHelpHtml());
+}
