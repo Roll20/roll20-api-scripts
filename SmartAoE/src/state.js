@@ -89,6 +89,7 @@ export const getState = function () {
   if (!Array.isArray(s.links)) s.links = [];
   s.config = mergeConfig(s.config);
   if (!isRecord(s.notices)) s.notices = {};
+  if (!isRecord(s.removed)) s.removed = {}; //tokens removed at 0 HP and the layer each was on (removed.js)
   return s;
 };
 

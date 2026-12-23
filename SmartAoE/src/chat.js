@@ -181,13 +181,14 @@ export function cardButtonLines(grids) {
 /**
  * The height, in lines, for the buttons of label/button rows (their values in the fixed-width column).
  *
- * @param {Array<[string, object]>} rows Label text and a button from button().
+ * @param {Array<[string, object|null]>} rows Label text and a button from button().
+ * @param {number} [widthPx] Width of the button column.
  * @returns {number} Lines, at least 1.
  */
-export function rowsButtonLines(rows) {
+export function rowsButtonLines(rows, widthPx = VALUE_BUTTON_PX) {
   return buttonLines(
     rows.map(([, b]) => b),
-    VALUE_BUTTON_PX,
+    widthPx,
   );
 }
 
@@ -401,20 +402,21 @@ export function buildDivider() {
  * Builds rows of a label and a button, such as the settings card, as one table: every button sits in the same
  * fixed-width column at the right-hand edge with one height, and a long value wraps inside its button.
  *
- * @param {Array<[string, object]>} rows Label text (escaped) and a button from button().
+ * @param {Array<[string, object|null]>} rows Label text (escaped) and a button from button(), or null for none.
  * @param {number} [lines] Height in lines (from cardButtonLines); worked out from these labels when left out.
+ * @param {number} [widthPx] Width of the button column.
  * @returns {string} HTML table, or an empty string when there are no rows.
  */
-export function buildButtonRows(rows, lines = 0) {
+export function buildButtonRows(rows, lines = 0, widthPx = VALUE_BUTTON_PX) {
   if (rows.length === 0) {
     return '';
   }
-  const layout = { lines: lines || rowsButtonLines(rows), width: `${VALUE_BUTTON_PX}px` };
+  const layout = { lines: lines || rowsButtonLines(rows, widthPx), width: `${widthPx}px` };
   const body = rows
     .map(
       ([label, b]) =>
-        `<tr><td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${escapeHtml(label)}</td>` +
-        `${buttonCell(b, layout)}</tr>`,
+        `<tr><td${b ? '' : ' colspan="2"'} style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${chatText(label)}</td>` +
+        `${b ? buttonCell(b, layout) : ''}</tr>`,
     )
     .join('');
   return `<table style="${BUTTON_TABLE_STYLE}">${body}</table>`;

@@ -39,7 +39,7 @@ test('the card’s F button applies the damage and the failed-save marker', asyn
   await game.api.command(button);
   assert.equal(game.goblin.get('bar1_value'), 3);
   assert.equal(game.goblin.get('statusmarkers'), 'red');
-  assert.match(game.api.chatSince(from), /Applied 4 damage to "Goblin"/);
+  assert.match(game.api.chatSince(from), /Applied 4 damage to Goblin/);
 });
 
 test('the button reports to the GM alone when the results were whispered', async () => {
@@ -66,7 +66,7 @@ test('the button of a token that has since been deleted says so', async () => {
   game.goblin.remove();
   const from = game.api.chat.length;
   await game.api.command(button);
-  assert.match(game.api.chatSince(from), /It may have been deleted/);
+  assert.match(game.api.chatSince(from), /Goblin is no longer on the map/);
 });
 
 test('0 HP adds the marker once, and healing takes it off again', async () => {
@@ -89,10 +89,11 @@ test('removing markers leaves a token without them alone', async () => {
   assert.equal(game.goblin.get('statusmarkers'), 'blue');
 });
 
-test('--removeAtZero removes the token', async () => {
+test('--removeAtZero takes the token off the board without deleting it', async () => {
   const game = await table();
   await cast(game, '--noSave|1 --damageFormula1|50 --autoApply|1 --removeAtZero|1');
-  assert.equal(game.api.objects.has(game.goblin.id), false);
+  assert.equal(game.goblin.get('layer'), 'map');
+  assert.equal(game.api.objects.has(game.goblin.id), true);
 });
 
 test('damage runs through temporary hit points first, then the rest', async () => {

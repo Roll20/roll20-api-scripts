@@ -57,9 +57,10 @@ export const resetLinks = function () {
     version: schemaVersion,
     links: [],
   };
-  //the GM's settings and one-off notices are not part of the links, so they survive a reset
-  if (old.config) state[scriptName].config = old.config;
-  if (old.notices) state[scriptName].notices = old.notices;
+  //what the GM set, one-off notices and results already on cards are not part of the links, so they survive a reset
+  ['config', 'notices', 'removed'].forEach((key) => {
+    if (old[key]) state[scriptName][key] = old[key];
+  });
 };
 
 /**

@@ -2,11 +2,11 @@
 //Move DL path to remain under source token
 
 import { scriptName } from './constants.js';
-import { removeToken } from './damage.js';
 import { getAoELinks } from './links.js';
 import { snapToIntersection, updateMapWithAoE } from './map.js';
 import { deleteLinkedPaths } from './paths.js';
-import { modifyTurnTracker, playJukeboxTrack } from './utils.js';
+import { forgetRemoved } from './removed.js';
+import { modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
 /**
  * Removes AoEs that lost a token without SmartAoE being told, such as a control token deleted while the API sandbox
@@ -152,4 +152,5 @@ export const deleteAoELinksAndControlToks = function (obj) {
  */
 export const smartAoE_handleRemoveToken = function (obj) {
   deleteAoELinksAndControlToks(obj);
+  forgetRemoved(obj.id);
 };

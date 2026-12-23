@@ -2,19 +2,7 @@
 
 import { tr } from './text.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
-
-/**
- * Deletes a graphic from the board if it still exists.
- *
- * @param {string} tokID - Roll20 graphic ID.
- */
-export const removeToken = function (tokID) {
-  const tok = getObj('graphic', tokID);
-
-  if (tok) {
-    tok.remove();
-  }
-};
+import { keepRemoved } from './removed.js';
 
 /**
  * Takes damage from the bars in order: each bar goes no lower than 0, and only damage left over moves to the next.
@@ -64,8 +52,8 @@ const healBars = function (currentHP, maxHP, heal) {
 
 /**
  * Applies damage (or healing, if negative) to a token's bar(s), cascading leftover damage or healing to the next bar;
- * damage never goes below 0 and healing never goes above max. Adds or removes the 0 HP marker, optionally removes
- * the token at 0 HP, and otherwise updates the bars and notifies observers.
+ * damage never goes below 0 and healing never goes above max. Adds or removes the 0 HP marker, updates the bars and
+ * notifies observers. A token removed at 0 HP goes to the back of the map layer until the GM decides (removed.js).
  *
  * @param {string} tokID - Roll20 graphic (token) ID.
  * @param {string} name - Name to show in the result message.
@@ -115,19 +103,20 @@ export const applyDamage = function (tokID, name, bar, damageArr, zeroHPmarker, 
     removeStatusMarkers(tokID, zeroHPmarker);
   }
 
+  //grab the previous token settings before setting new ones
+  const prevTok = tokenSnapshot(tok);
+  const changes = Object.fromEntries(newHP.map((hp, idx) => [`bar${bar[idx]}_value`, hp]));
   //newHP is an array; like the zeroHPmarker check above, test the last bar (newHP===0 was never true)
-  if (removeAtZero && newHP[bar.length - 1] === 0) {
-    removeToken(tokID);
-  } else {
-    //grab the previous token settings before setting new ones
-    const prevTok = tokenSnapshot(tok);
-    //set new tok settings
-    newHP.forEach((hp, idx) => {
-      tok.set(`bar${bar[idx]}_value`, hp);
-    });
-    //trigger tokenChange event for other api scripts
-    notifyObservers('tokenChange', tok, prevTok);
+  const remove = removeAtZero && newHP[bar.length - 1] === 0;
+  if (remove) {
+    Object.assign(changes, keepRemoved(tok));
   }
+  tok.set(changes);
+  if (remove) {
+    toBack(tok);
+  }
+  //trigger tokenChange event for other api scripts
+  notifyObservers('tokenChange', tok, prevTok);
 
   return returnString;
 };

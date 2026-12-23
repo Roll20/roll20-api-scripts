@@ -10,6 +10,7 @@ import { addStatusMarkers, applyDamage } from './damage.js';
 import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
 import { getCaller } from './help.js';
 import { updateMapWithAoE } from './map.js';
+import { removedLayer, sendRemovedCard } from './removed.js';
 import { splitBeforeFlag } from './utils.js';
 
 /**
@@ -142,12 +143,16 @@ export const handleApplyCommand = async function (msg) {
 
   const token = getObj('graphic', tokenID);
   if (token) {
+    const wasRemoved = removedLayer(tokenID) !== undefined;
     damageMsg = applyDamage(tokenID, name, bar, damageArr, zeroHPmarker, removeAtZero);
 
     sayLine(gmWhisper ? '/w gm' : whisperString, damageMsg);
 
     if (marker) {
       addStatusMarkers(tokenID, marker);
+    }
+    if (!wasRemoved && removedLayer(tokenID) !== undefined) {
+      sendRemovedCard([tokenID]);
     }
   } else {
     sayError(whisperString, tr('errors.noTokenMaybeDeleted', { id: tokenID }));

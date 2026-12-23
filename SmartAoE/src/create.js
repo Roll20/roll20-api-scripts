@@ -3,7 +3,7 @@
 import { sayError, sayLine } from './chat.js';
 import { tr } from './text.js';
 import { defaultControlTokName, scriptName } from './constants.js';
-import { addStatusMarkers, removeToken } from './damage.js';
+import { addStatusMarkers } from './damage.js';
 import { smartAoE_handleTokenChange } from './events.js';
 import { getCaller } from './help.js';
 import { makeAoELink } from './links.js';
@@ -11,7 +11,7 @@ import { readAoeOptions } from './options.js';
 import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
 import { pt } from './points.js';
-import { gridIncrementOf, isNumber, modifyTurnTracker, playJukeboxTrack } from './utils.js';
+import { gridIncrementOf, isNumber, modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
 /**
  * Converts an `--offset` value from grid squares to pixels. On a token bigger than one square the offset is
