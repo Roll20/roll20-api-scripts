@@ -635,39 +635,6 @@ export const pushUniqueElementToArray = function (arr, element) {
 };
 
 /**
- * Orders Roll20 path IDs by the distance of each path's centre from a point, nearest first. IDs of paths that no
- * longer exist are dropped.
- *
- * @param {string[]} pathsArr - Roll20 path object IDs.
- * @param {{x:number, y:number}} oPt - Reference point in pixels.
- * @returns {string[]} The surviving IDs, sorted by distance.
- */
-export const sortPathsByDistanceToOrigin = function (pathsArr, oPt) {
-  let tempPath;
-  let tempPt;
-  let dist;
-
-  //populate temp array of objects with pathIDs & dist
-  const pathDistID = [];
-  pathsArr.forEach((pathID) => {
-    tempPath = getObj('path', pathID);
-    if (!tempPath) {
-      return; //path no longer exists
-    }
-    tempPt = new pt(tempPath.get('left'), tempPath.get('top'));
-    dist = distBetweenPts(tempPt, oPt);
-    pathDistID.push({ id: pathID, dist: dist });
-  });
-
-  //sort temp array by dist
-  pathDistID.sort((a, b) => a.dist - b.dist);
-
-  //copy the sorted xy coords to a return array
-  const retArr = pathDistID.map((e) => e.id);
-  return retArr;
-};
-
-/**
  * Sorts points by angle around their centroid so they form a non-self-intersecting polygon (needed before
  * calcPolygonArea). Uses atan2 ascending, which is clockwise on screen because Roll20 y grows downward.
  *

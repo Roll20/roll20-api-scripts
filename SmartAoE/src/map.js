@@ -100,7 +100,8 @@ const boundingBoxOf = function (locations, gridIncrement) {
 };
 
 /**
- * Draws the grid squares an AoE covers (cut off at walls with --blockedBy) and records their bounding box.
+ * Works out the grid squares an AoE covers (cut off at walls with --blockedBy) and records their bounding box. Hits
+ * and effects are decided from these, whether or not the squares are drawn.
  *
  * @param {object} link - The AoE link (its boundingBox is set).
  * @param {object} oTok - The origin token.
@@ -108,9 +109,9 @@ const boundingBoxOf = function (locations, gridIncrement) {
  * @param {pt} controlPtPx - The control token's centre.
  * @param {object} wallParams - From getWallParams, for a wall.
  * @param {object} ctx - offsetX, offsetY, gridIncrement and scale.
- * @returns {string[]} The new squares' path ids.
+ * @returns {number[][]} The squares' centres [x, y] in pixels.
  */
-const drawSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, ctx) {
+const coveredSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, ctx) {
   //This function returns the coords of the grid area paths (the individual squares)
   let pathLocations = getPathLocations(link, oTok, originPtPx, controlPtPx, { ...ctx, wallParams });
   //cut the AoE off at walls and closed doors (--blockedBy|walls)
@@ -126,10 +127,22 @@ const drawSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, c
   }
   link.boundingBox = boundingBoxOf(pathLocations, ctx.gridIncrement);
 
-  const square = 70 * ctx.gridIncrement;
-  return pathLocations.xVals.map((x, p) =>
+  return pathLocations.xVals.map((x, p) => [x, pathLocations.yVals[p]]);
+};
+
+/**
+ * Draws the grid squares an AoE covers.
+ *
+ * @param {object} link - The AoE link.
+ * @param {number[][]} squares - The squares' centres [x, y].
+ * @param {number} gridIncrement - Page snapping increment.
+ * @returns {string[]} The new squares' path ids.
+ */
+const drawSquares = function (link, squares, gridIncrement) {
+  const square = 70 * gridIncrement;
+  return squares.map(([left, top]) =>
     createPath({
-      pathstring: buildSquarePath(35 * ctx.gridIncrement),
+      pathstring: buildSquarePath(35 * gridIncrement),
       pageID: link.pageID,
       layer: link.aoeLayer,
       fillColor: link.aoeColor,
@@ -137,8 +150,8 @@ const drawSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, c
       strokeWidth: 2,
       height: square,
       width: square,
-      left: x,
-      top: pathLocations.yVals[p],
+      left,
+      top,
     }).get('_id'),
   );
 };
@@ -269,11 +282,11 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
     //walls are pre-calculated once, for both the grid area paths and the outline path
     const wallParams =
       link.aoeType === 'wall' ? getWallParams(originPtPx, controlPtPx, link.radius, link.wallWidth) : undefined;
-    const newPaths =
-      link.outlineOnly === false ? drawSquares(link, oTok, originPtPx, controlPtPx, wallParams, ctx) : [];
+    const squares = coveredSquares(link, oTok, originPtPx, controlPtPx, wallParams, ctx);
+    const outline = outlineOf(link, originPtPx, controlPtPx, wallParams);
+    const newPaths = link.outlineOnly ? [] : drawSquares(link, squares, ctx.gridIncrement);
 
     //create a path with the true outline of the AoE
-    const outline = outlineOf(link, originPtPx, controlPtPx, wallParams);
     if (outline) {
       const path = createPath({
         ...outline,
@@ -286,8 +299,8 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
       newPaths.push(path.get('_id'));
     }
 
-    //Update the State object with new paths, originIndex, and bounding box array
-    updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox);
+    //Update the State object with new paths, originIndex, bounding box array and covered squares
+    updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox, squares);
   });
   raiseControlTokens(aoeLinks.links);
 }

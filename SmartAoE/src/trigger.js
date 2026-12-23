@@ -6,8 +6,9 @@ import { baseDamageFormula } from './cards.js';
 import { findTriggerToken } from './commands.js';
 import { resetCardCounters, scriptName } from './constants.js';
 import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
-import { calcRectangleOverlapArea, getCellCoords, rectanglesOverlap, sortPathsByDistanceToOrigin } from './geometry.js';
+import { calcRectangleOverlapArea, distBetweenPts, getCellCoords, rectanglesOverlap } from './geometry.js';
 import { getCaller } from './help.js';
+import { squaresOf } from './links.js';
 import { processTokenRolls, readCharacterValue, sortTokenRollsByLayer } from './parsing.js';
 import { pt } from './points.js';
 import { processMessagesMaster, sendErrorMessage } from './results.js';
@@ -120,13 +121,12 @@ const tokensInRange = async function (candidates, link) {
  * Adds up how much of each token every grid square of the AoE covers, spawning the AoE's FX on each square (a
  * single target trigger spawns it on the target instead, and a beam fires once along a line).
  *
- * @param {object} link - The AoE link (its paths are sorted by distance to the origin).
+ * @param {object} link - The AoE link.
  * @param {object[]} toks - Tokens in range (their overlapArea is added to).
  * @param {object} ctx - pageID, gridIncrement and targetTok.
  */
 const measureOverlap = function (link, toks, ctx) {
   const originPt = link.originPts[link.originIndex];
-  link.pathIDs = sortPathsByDistanceToOrigin(link.pathIDs, originPt);
   const controlTok = getObj('graphic', link.controlTokID);
   const controlPt = new pt(controlTok.get('left'), controlTok.get('top'));
 
@@ -138,14 +138,15 @@ const measureOverlap = function (link, toks, ctx) {
     spawnFx(ctx.targetTok.get('left'), ctx.targetTok.get('top'), link.fxType, ctx.pageID);
   }
 
-  link.pathIDs.forEach((pathID) => {
-    const square = getObj('path', pathID);
-    //only the grid squares count, not the AoE's outline
-    if (!square || square.get('width') > 70 * ctx.gridIncrement) return;
+  //nearest the origin first, so the effects spread outwards
+  const squares = squaresOf(link, ctx.gridIncrement)
+    .map((centre) => ({ centre, dist: distBetweenPts(centre, originPt) }))
+    .sort((a, b) => a.dist - b.dist);
+  squares.forEach(({ centre }) => {
     if (link.fxType !== '' && !ctx.targetTok) {
-      spawnFx(square.get('left'), square.get('top'), link.fxType, ctx.pageID);
+      spawnFx(centre.x, centre.y, link.fxType, ctx.pageID);
     }
-    const squareRect = getCellCoords(square.get('left'), square.get('top'), square.get('width'));
+    const squareRect = getCellCoords(centre.x, centre.y, 70 * ctx.gridIncrement);
     toks.forEach((obj) => {
       obj.overlapArea += calcRectangleOverlapArea(squareRect, obj.corners);
     });

@@ -3,7 +3,26 @@
 import { schemaVersion, scriptName } from './constants.js';
 import { rememberZeroHPMarkers } from './damage.js';
 import { calcRectangleOverlapArea, getCellCoords } from './geometry.js';
+import { pt } from './points.js';
 import { gridIncrementOf } from './utils.js';
+
+/**
+ * The centres of the grid squares an AoE covers, as last worked out (updateMapWithAoE). An AoE drawn by a version
+ * before 1.2.0 has none stored until it is next moved: its drawn squares are read instead.
+ *
+ * @param {object} link - The AoE link.
+ * @param {number} gridIncrement - Page snapping increment.
+ * @returns {pt[]} Centres in pixels.
+ */
+export const squaresOf = function (link, gridIncrement) {
+  if (link.squares) {
+    return link.squares.map(([x, y]) => new pt(x, y));
+  }
+  return (link.pathIDs || [])
+    .map((id) => getObj('path', id))
+    .filter((path) => path && path.get('width') <= 70 * gridIncrement) //not the AoE's outline
+    .map((path) => new pt(path.get('left'), path.get('top')));
+};
 
 /**
  * Expands a hex colour (#rgb, #rgba, #rrggbb or #rrggbbaa) to the full 8-digit #rrggbbaa form.
@@ -44,19 +63,21 @@ export const resetLinks = function () {
 };
 
 /**
- * Writes recalculated path ids, origin index and bounding box back to an existing AoE link in state.
+ * Writes recalculated path ids, origin index, bounding box and covered squares back to an AoE link in state.
  *
  * @param {number} linkIndex - Index of the link in state[scriptName].links.
  * @param {string[]} pathIDs - Ids of the AoE's current Roll20 paths (copied).
  * @param {number} originIndex - Index into the link's originPts of the active origin.
  * @param {pt[]} boundingBox - Corner points [UL, UR, LR, LL] of the affected grid area.
+ * @param {number[][]} squares - Centres [x, y] of the covered grid squares, drawn or not.
  */
-export const updateAoELink = function (linkIndex, pathIDs, originIndex, boundingBox) {
+export const updateAoELink = function (linkIndex, pathIDs, originIndex, boundingBox, squares) {
   //clear old paths from memory
 
   state[scriptName].links[linkIndex].pathIDs = pathIDs.map((x) => x);
   state[scriptName].links[linkIndex].originIndex = originIndex;
   state[scriptName].links[linkIndex].boundingBox = boundingBox;
+  state[scriptName].links[linkIndex].squares = squares;
 };
 
 /** The link keys copied unchanged from the options, in the order they are stored (saved state keeps this order). */
@@ -157,7 +178,6 @@ export const makeAoELink = function (o) {
  * Finds AoE links in state. Normally matches links whose control or origin token is the given id. With fromTarget,
  * treats the id as a target token and returns the links on its page whose grid squares cover at least minTokArea of
  * the token.
- * Grid-square paths that no longer exist are skipped.
  *
  * @param {string} ID - Control/origin token id, or a target token id when fromTarget is true.
  * @param {boolean} [fromTarget=false] - Search by area overlap with the target token instead of by id.
@@ -189,17 +209,9 @@ export const getAoELinks = function (ID, fromTarget = false) {
     state[scriptName].links.forEach((link, index) => {
       if (link.pageID === pageID) {
         let totalOverlapArea = 0;
-        (link.pathIDs || []).forEach((pid) => {
-          const path = getObj('path', pid);
-
-          //skip paths that no longer exist (deleted by hand, page copied, etc.). A stale AoE used to
-          //throw "Cannot read properties of undefined (reading 'get')" and break every Trigger-Target
-          //only check grid squares, not the outer AoE boundary path
-          if (path && path.get('width') * path.get('height') <= 4900 * pageGridIncrement) {
-            const gridSq = getCellCoords(path.get('left'), path.get('top'), path.get('width'), path.get('height'));
-            const overlapArea = calcRectangleOverlapArea(gridSq, tokCorners);
-            totalOverlapArea += overlapArea;
-          }
+        squaresOf(link, pageGridIncrement).forEach((centre) => {
+          const gridSq = getCellCoords(centre.x, centre.y, 70 * pageGridIncrement);
+          totalOverlapArea += calcRectangleOverlapArea(gridSq, tokCorners);
         });
         if (totalOverlapArea >= link.minTokArea * tokArea) {
           linkObjs.push(link);
