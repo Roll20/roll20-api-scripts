@@ -724,6 +724,14 @@ test('the players’ link is sent to everyone and to players who ask', () => {
   assert.equal(game.saved.session, '');
 });
 
+test('a player who asks is answered even when there is nothing to join', () => {
+  const game = createGame();
+  const from = game.chat.length;
+  game.run('ext link', { playerid: 'p1' });
+  assert.equal(game.chat.length, from + 1);
+  assert.match(game.chat[from].text, /^\/w "Ada".*SCENESCORELINK\|1\|</);
+});
+
 test('players can use no other command', () => {
   const { game } = musicGame();
   const before = JSON.stringify(game.saved);

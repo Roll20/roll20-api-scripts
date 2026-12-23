@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.0.0
- * Built: 2026-12-23T09:26:20.765Z
+ * Built: 2026-12-23T12:08:39.138Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -12933,20 +12933,19 @@ const SceneScoreMod = (() => {
 
   /**
    * Whispers a player's extension what is needed to join: the YouTube item
-   * playing, and the session to listen to.
+   * playing, and the session to listen to. It is answered even when there is
+   * neither, so that the player's panel knows the Mod is there.
    *
    * @param {string} target Whisper target.
    * @param {object|null} tube YouTube item playing.
-   * @param {string} session Syrinscape session.
+   * @param {string} session Syrinscape session, or an empty string.
    * @returns {void}
    */
   function sendJoin(target, tube, session) {
     if (tube) {
       whisperSignal(target, tubeParts('play', tube));
     }
-    if (session) {
-      whisperSignal(target, ['SCENESCORELINK', SIGNAL_FORMAT, session]);
-    }
+    whisperSignal(target, ['SCENESCORELINK', SIGNAL_FORMAT, session]);
   }
 
   /**
