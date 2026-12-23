@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Dates for 1.2.0 to 1.6.1 are the dates of the commits that added each version to the Roll20 Mod repository.
 
-## [2.6.1] - Unreleased
+## [2.6.1] - 2026-12-23
 
 ### Changed
 
