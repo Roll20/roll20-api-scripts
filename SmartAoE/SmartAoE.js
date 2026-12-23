@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: SmartAoE
  * Script: SmartAoE.js
- * Version: 1.1.2
- * Built: 2026-12-21T17:07:14.933Z
+ * Version: 1.2.0
+ * Built: 2026-12-23T20:30:30.356Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17,7 +17,7 @@ const SmartAoEMod = (() => {
   const scriptName = 'SmartAoE';
   /** The character SmartAoE makes for its control token, and the default --controlTokName. */
   const defaultControlTokName = 'AoEControlToken';
-  const version = '1.1.2';
+  const version = '1.2.0';
   const schemaVersion = '0.1';
 
   const tokenMarkerURLs = {};
@@ -125,16 +125,18 @@ const SmartAoEMod = (() => {
     language: 'en-US',
     spellRules: '2024',
     showReadyMessage: false,
+    defaultParameters: '',
   };
 
   /** Settings the GM can change on the Mod's page in the API Scripts screen (One-Click useroptions). */
-  const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage'];
+  const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage', 'defaultParameters'];
 
   /** Settings shown in the settings menu and the Help handout, in order, with their kinds. */
   const SETTINGS = [
     ['language', 'locale'],
     ['spellRules', SPELL_RULES_OPTIONS],
     ['showReadyMessage', 'boolean'],
+    ['defaultParameters', 'parameters'],
   ];
 
   // Colour palette for chat cards and handouts. The house layout shared by MidNiteShadow7's Mods: dark slate card
@@ -164,6 +166,8 @@ const SmartAoEMod = (() => {
       spells: 'Spreuksjablone',
       spell: '{name}',
       macro: 'Makro vir spreuksjablone',
+      evasion: 'Evasion',
+      removed: 'Tokens op 0 HP',
     },
     welcome: {
       body: "**SmartAoE {version}** is gereed. Kies die towenaar se token en dan 'n spreuksjabloon, of maak die hulp-uitdeelstuk oop vir al die opsies.",
@@ -184,10 +188,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Alle boeke',
       rules2014: 'Lys 2014',
       rules2024: 'Lys 2024',
+      applyAll: 'Dien alles toe',
+      apply: 'Dien toe',
+      undo: 'Ontdoen',
+      undoAll: 'Ontdoen alles',
+      delete: 'Vee uit',
+      deleteAll: 'Vee almal uit',
+      bringBack: 'Bring terug',
+      bringAllBack: 'Bring almal terug',
+      evasion: 'Evasion',
     },
     values: {
       on: 'Aan',
       off: 'Af',
+      none: 'Geen',
     },
     menu: {
       body: 'Kies eers die towenaar se token, en kies dan wat om te teken.',
@@ -225,6 +239,11 @@ const SmartAoEMod = (() => {
         label: 'Wys die gereed-boodskap by laai',
         desc: "Fluister die GM elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
       },
+      defaultParameters: {
+        label: 'Verstekparameters',
+        hint: 'tik none om dit skoon te maak',
+        desc: "Parameters wat by elke spreuksjabloon en elke knoppie van die vormkieslys gevoeg word, soos --aoeLayer|map. Hulle vervang die sjabloon se eie; parameters wat jy in 'n opdrag tik, vervang weer hulle.",
+      },
     },
     spells: {
       intro:
@@ -255,6 +274,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Evasion',
+      improved: 'Improved Evasion',
+      none: 'Geen',
+      follow: 'Dieselfde as die karakter',
+      blocked: '{name} nie beskikbaar nie: {condition}',
+      select: 'Kies een of meer tokens en voer dit weer uit om hulle Evasion te stel.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (hierdie token)',
+      fromCharacter: '{name}: {value} (sy karakter)',
+      fromMarker: '{name}: {value} (sy merker)',
+      character: 'Elke token van die karakter',
+      token: 'Net die gekose tokens',
+      marker: 'Tokenmerkers',
+      markerNote: "'n Token met een van hierdie merkers het Evasion solank die merker daarop is.",
+      markerQuery: 'Naam van die tokenmerker',
+      markerClear: 'Vergeet {marker}',
+      rules:
+        "Dit tel vir DEX-reddingsgooie (D&D 5e) en Reflex-reddingsgooie (Pathfinder 1e) teen 'n AoE wat by sukses halwe skade doen.",
+      noMarker: 'Daar is geen tokenmerker met die naam "{marker}" in hierdie speletjie nie.',
+      badCommand: 'Gebruik die knoppies op die Evasion-kaart om te stel wie Evasion het.',
+    },
+    removed: {
+      body: 'Hierdie tokens het 0 HP bereik. Hulle is nou heel agter op die kaartlaag, en niks word uitgevee voordat jy kies nie.',
+      all: 'Almal',
+      unnamed: 'Naamlose token',
+      none: 'Geen tokens wag om uitgevee te word nie.',
+      notWaiting: 'Daardie tokens wag nie meer nie: hulle is reeds uitgevee of teruggebring.',
+      deleted: 'Uitgevee: {names}',
+      restored: 'Teruggebring: {names}',
+    },
     messages: {
       helpLink: 'Maak die hulp-uitdeelstuk van SmartAoE oop',
       helpMissing: 'Kon nie die hulp-uitdeelstuk skep nie; sien die API-konsole.',
@@ -268,6 +318,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{amount} skade aan {name} toegedien',
       healed: '{name} met {amount} trefpunte genees',
       healedMax: '{name} met {amount} trefpunte genees (maksimum bereik)',
+      undone: 'Ontdoen vir {name}',
+      tokenGone: '{name} is nie meer op die kaart nie',
+      alreadyApplied: 'Dit is reeds toegedien. Gebruik eers Ontdoen om dit weer toe te dien.',
+      nothingToUndo: 'Daar is niks meer om daar te ontdoen nie.',
+      damageSet: '{name}: {amount} skade, gereed om toe te dien',
+      leftOut: '{name} word by Dien alles toe uitgelaat',
       resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
       resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
       coneWidth: "Kon nie die keël se breedte uitwerk nie, dus word 'n 90°-keël gebruik.",
@@ -280,6 +336,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Net die GM kan dit doen.',
       badSetting: '"{value}" is nie \'n waarde vir die instelling {key} nie.',
       badSettingHint: "Maak Instellings oop en kies 'n waarde uit die lys.",
+      casterOnly: 'Net die GM en die speler wat hierdie AoE gemaak het, kan dit doen.',
+      cardGone: 'Daardie kaart is te oud om te gebruik. SmartAoE hou die resultate van die laaste {count} kaarte.',
+      undoFirst: 'Die skade vir {name} is reeds toegedien. Ontdoen dit voordat jy dit verander.',
+      damageNumber:
+        '"{value}" is nie \'n heelgetal nie. Tik die skade, \'n negatiewe getal om te genees, of x om die teiken uit te laat.',
+      defaultRolls:
+        'Verstekparameters kan nie inlyn-gooie bevat nie, want hulle sou net een keer gegooi word. Skryf die gooi as <<8d6>> in plaas van [[8d6]].',
+      noShape: "Dit is nie 'n vorm nie. Kies een uit die vormkieslys.",
+      imageShape: "Net sirkels en vierkante kan 'n prent wys. Laat --aoeImage uit by ander vorms.",
+      imageSource:
+        "Roll20 kan nie daardie prent gebruik nie. --aoeImage het die adres van 'n prent in jou Roll20-biblioteek nodig, wat met https://files.d20.io/images/ begin.",
+      saveType: 'Onbekende --saveType-waarde. Gebruik dex, ref of other.',
       selectToken: "Kies 'n token of gee 'n token-id om voort te gaan.",
       selectCaster: 'Kies die towenaar se token, of gee sy id met --selectedID.',
       selectTokenToPing: "Kies 'n token, of gee sy token-id, om dit te ping.",
@@ -337,6 +405,8 @@ const SmartAoEMod = (() => {
       pass: 'S',
       fail: 'D',
       unnamed: 'Teiken_{n}',
+      editQuery: 'Skade vir {name} (x laat die teiken uit)',
+      editTitle: 'Verander die skade of laat hierdie teiken uit',
     },
     handout: {
       versionLabel: 'Weergawe',
@@ -351,7 +421,7 @@ const SmartAoEMod = (() => {
           "Kies die towenaar se token en voer `!smartaoe menu` uit, kies dan 'n spreuksjabloon (of voer jou eie `!smartaoe`-makro uit; die `AoEGenerator`-makro fluister 'n kieslys van gewone vorms).",
           'Skuif die beheertoken (die visier) om te mik; keëls en lyne loop van die towenaar daarheen.',
           "Kies die beheertoken en voer `!smarttrigger` uit (token-aksie Trigger-ALL). Reddingsgooie word gegooi en 'n resultatekaart word geplaas.",
-          'Met `--autoApply|true` word skade en merkers dadelik toegedien; gebruik andersins die knoppies op die kaart.',
+          "Met `--autoApply|true` word skade en merkers dadelik toegedien; gebruik andersins Dien alles toe of die knoppies op die kaart. Klik op 'n teiken se skade om dit te verander of die teiken uit te laat, en gebruik Ontdoen om 'n resultaat terug te trek.",
           'Vee die beheertoken uit (of gebruik `--instant|true`) om die AoE te verwyder.',
         ],
       },
@@ -380,6 +450,8 @@ const SmartAoEMod = (() => {
           "Fluister die spreuksjablone-kieslys; voeg 2014, 2024, tce of all by vir 'n ander lys, of macro om die AoESpells-makro te maak.",
         spell: 'Skep die AoE van een spreuksjabloon vir die gekose token; ekstra parameters word daarna bygevoeg.',
         set: 'Wys die instellings, of verander een (net die GM).',
+        evasion: 'Stel watter karakters, tokens of tokenmerkers Evasion of Improved Evasion het (net die GM).',
+        removed: 'Lys die tokens wat by 0 HP verwyder is, om hulle uit te vee of terug te bring (net die GM).',
         help: "Herbou hierdie hulp-uitdeelstuk en fluister 'n skakel daarna.",
         trigger:
           'Aktiveer die gekose beheertoken se AoE (of die een waarvan die id gegee is) op alles daarbinne. Om een van die AoE-blokkies te kies, werk ook.',
@@ -389,7 +461,7 @@ const SmartAoEMod = (() => {
         remove: "Verwyder alle AoE's en beheertokens wat aan die gekose token gekoppel is.",
         clearCache:
           'Vergeet elke gestoorde AoE-skakel in die speletjie (tokens en tekeninge bly). Gebruik net as skakels korrup is.',
-        apply: 'Word deur die kletskaart se toedien-knoppies gebruik. Word gewoonlik nie met die hand getik nie.',
+        apply: 'Word deur die resultatekaart se knoppies gebruik. Word gewoonlik nie met die hand getik nie.',
       },
       params: {
         heading: '!smartaoe-parameters',
@@ -422,15 +494,17 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: { values: 'objects/token, gm of map (map vermy die Jumpgate-laagprobleem)', def: 'objects' },
-          ids: {
-            values: 'towenaar se token-id / beherende speler se id (vir roepe vanaf ander Mods)',
-            def: 'keuse',
-          },
+          ids: { values: 'towenaar se token-id / beherende speler se id (vir roepe vanaf ander Mods)', def: 'keuse' },
           controlTokName: { values: 'karakter wie se verstek-token gebruik word, of self', def: 'AoEControlToken' },
           controlTokSize: { values: "grootte in blokkies / kant van 'n veelkantige token", def: '1 / verstek' },
           isDrawing: { values: 'tekenvlag van die beheertoken / wenkteks', def: 'false / geen' },
           aoeColor: { values: '#RRGGBBAA vulling / #RRGGBB buitelyn, of player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'roosterlynkleur (alfa 00 versteek) / buitelyn sonder vulling', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              "adres van 'n prent in jou Roll20-biblioteek, wat onder die wesens gewys word in plaas van die blokkies (net sirkels en vierkante)",
+            def: 'geen',
+          },
           fx: { values: 'Roll20-effek <tipe>-<kleur> op elke geraakte blokkie', def: 'geen' },
           sounds: { values: 'jukeboks-snitname', def: 'geen' },
           turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
@@ -442,6 +516,11 @@ const SmartAoEMod = (() => {
             values:
               'geen reddingsgooi nie (aanvaar as daar geen --saveFormula is nie) / attrName, value om karakters uit te laat',
             def: 'false / geen',
+          },
+          evasion: {
+            values:
+              'dex, ref of other: wat jou eie --saveFormula gooi / true of false: of Evasion tel, ongeag die reddingsgooi',
+            def: 'volgens die reddingsgooi / auto',
           },
           damageFormula: {
             values: 'getal of gooi elk; negatief genees; formule 2 kan alleen gebruik word',
@@ -465,7 +544,11 @@ const SmartAoEMod = (() => {
             values: "merker(s) by 'n gedruipte / geslaagde reddingsgooi (@# voeg 'n getal by)",
             def: 'geen',
           },
-          zeroHP: { values: 'merker wanneer die laaste balk 0 bereik / verwyder die token by 0', def: 'geen / false' },
+          zeroHP: {
+            values:
+              'merker wanneer die laaste balk 0 bereik / haal die token by 0 van die bord af en vra die GM om dit uit te vee of terug te bring',
+            def: 'geen / false',
+          },
           casterCondition: { values: 'merker op die towenaar, of "merker, onFail"', def: 'geen' },
           cardText: { values: 'kaarttitel, subtitels en beskrywing (%br% = reëlbreuk)', def: 'SmartAoE' },
           hideNames: { values: 'wys teikens as Teiken_1, Teiken_2…', def: 'false' },
@@ -482,7 +565,11 @@ const SmartAoEMod = (() => {
         cube: '20 ft kubus wat vrylik sweef',
         cone: '5e-keël wat om die towenaar draai',
         fireball: 'Fireball: DEX-reddingsgooi, halwe skade, 0 HP-merker',
+        extraDamage:
+          "Ekstra skade van vermoëns, alles in een gooi: 'n asemwapen van 1d10 met Brutal Strike, Frenzy en Rage",
         healing: 'Genesing sonder reddingsgooi',
+        sheetRoll:
+          "Gebruik 'n skadegooi wat op die karakterblad gemaak is (benodig die Customizable Roll Listener-Mod): gooi op die blad, kies jou token en klik dan die knoppie in die klets",
       },
       grid: {
         heading: 'Roosterreëls per speelstelsel',
@@ -532,6 +619,10 @@ const SmartAoEMod = (() => {
           [
             'Lae in Jumpgate',
             "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif.",
+          ],
+          [
+            'Stadige hertekening',
+            'Elke blokkie word oorgeteken elke keer as die beheertoken skuif. As dit op jou rekenaar stadig is, teken minder met `--outlineOnly|true` of `--aoeImage`. Om dit oral te gebruik, sit dit in die Verstekparameters-instelling.',
           ],
           [
             'Vasgehegte vierkante en sirkels',
@@ -595,6 +686,8 @@ const SmartAoEMod = (() => {
       spells: 'Plantilles d’encanteri',
       spell: '{name}',
       macro: 'Macro de plantilles d’encanteri',
+      evasion: 'Evasió',
+      removed: 'Fitxes a 0 PV',
     },
     welcome: {
       body: '**SmartAoE {version}** està a punt. Selecciona la fitxa del llançador i tria una plantilla d’encanteri, o obre el document d’Ajuda per veure totes les opcions.',
@@ -615,10 +708,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Tots els llibres',
       rules2014: 'Llista 2014',
       rules2024: 'Llista 2024',
+      applyAll: 'Aplica-ho tot',
+      apply: 'Aplica',
+      undo: 'Desfés',
+      undoAll: 'Desfés-ho tot',
+      delete: 'Esborra',
+      deleteAll: 'Esborra-les totes',
+      bringBack: 'Recupera',
+      bringAllBack: 'Recupera-les totes',
+      evasion: 'Evasió',
     },
     values: {
       on: 'Activat',
       off: 'Desactivat',
+      none: 'Cap',
     },
     menu: {
       body: 'Primer selecciona la fitxa del llançador i després tria què vols dibuixar.',
@@ -656,6 +759,11 @@ const SmartAoEMod = (() => {
         label: 'Mostra el missatge d’inici en carregar',
         desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
       },
+      defaultParameters: {
+        label: 'Paràmetres per defecte',
+        hint: 'escriu none per buidar-ho',
+        desc: 'Paràmetres que s’afegeixen a totes les plantilles d’encanteri i a tots els botons del menú de formes, com ara --aoeLayer|map. Substitueixen els de la plantilla; els paràmetres que escriguis en una ordre els substitueixen a ells.',
+      },
     },
     spells: {
       intro:
@@ -687,6 +795,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Evasió',
+      improved: 'Evasió millorada',
+      none: 'Cap',
+      follow: 'Igual que el personatge',
+      blocked: '{name} no disponible: {condition}',
+      select: 'Selecciona una o més fitxes i torna a executar això per definir-ne l’Evasió.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (aquesta fitxa)',
+      fromCharacter: '{name}: {value} (el seu personatge)',
+      fromMarker: '{name}: {value} (el seu marcador)',
+      character: 'Totes les fitxes del personatge',
+      token: 'Només les fitxes seleccionades',
+      marker: 'Marcadors de fitxa',
+      markerNote: 'Una fitxa amb un d’aquests marcadors té Evasió mentre porti el marcador.',
+      markerQuery: 'Nom del marcador de fitxa',
+      markerClear: 'Oblida {marker}',
+      rules:
+        'Compta per a les salvacions de Destresa (D&D 5e) i de Reflexos (Pathfinder 1e) contra una AoE que fa la meitat de dany si se superen.',
+      noMarker: 'No hi ha cap marcador de fitxa anomenat "{marker}" en aquesta partida.',
+      badCommand: 'Fes servir els botons de la targeta d’Evasió per definir qui té Evasió.',
+    },
+    removed: {
+      body: 'Aquestes fitxes han arribat a 0 PV. Ara són al fons de la capa del mapa, i no s’esborra res fins que ho decideixis.',
+      all: 'Totes',
+      unnamed: 'Fitxa sense nom',
+      none: 'No hi ha cap fitxa pendent d’esborrar.',
+      notWaiting: 'Aquestes fitxes ja no estan pendents: ja s’han esborrat o recuperat.',
+      deleted: 'Esborrades: {names}',
+      restored: 'Recuperades: {names}',
+    },
     messages: {
       helpLink: 'Obre el document d’ajuda de SmartAoE',
       helpMissing: 'No s’ha pogut crear el document d’ajuda; mira la consola de l’API.',
@@ -700,6 +839,12 @@ const SmartAoEMod = (() => {
       damageApplied: 'S’han aplicat {amount} punts de dany a {name}',
       healed: 'S’han curat {amount} punts a {name}',
       healedMax: 'S’han curat {amount} punts a {name} (al màxim)',
+      undone: 'S’ha desfet per a {name}',
+      tokenGone: '{name} ja no és al mapa',
+      alreadyApplied: 'Això ja s’ha aplicat. Fes servir primer Desfés per tornar-ho a aplicar.',
+      nothingToUndo: 'Aquí ja no queda res per desfer.',
+      damageSet: '{name}: {amount} punts de dany, a punt per aplicar',
+      leftOut: '{name} queda fora d’Aplica-ho tot',
       resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
       resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
       coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
@@ -713,6 +858,20 @@ const SmartAoEMod = (() => {
       gmOnly: 'Només el DJ pot fer això.',
       badSetting: '"{value}" no és un valor vàlid per a l’opció {key}.',
       badSettingHint: 'Obre la Configuració i tria un valor de la llista.',
+      casterOnly: 'Només el DJ i el jugador que ha llançat aquesta AoE poden fer això.',
+      cardGone:
+        'Aquesta targeta és massa antiga per fer-la servir. SmartAoE desa els resultats de les últimes {count} targetes.',
+      undoFirst: 'El dany de {name} ja s’ha aplicat. Desfés-lo abans de canviar-lo.',
+      damageNumber:
+        '"{value}" no és un nombre enter. Escriu el dany, un nombre negatiu per curar, o x per deixar fora l’objectiu.',
+      defaultRolls:
+        'Els paràmetres per defecte no poden contenir tirades en línia, perquè només es tirarien una vegada. Escriu la tirada com <<8d6>> en lloc de [[8d6]].',
+      noShape: 'Això no és una forma. Tria’n una al menú de formes.',
+      imageShape:
+        'Només els cercles i els quadrats poden mostrar una imatge. Deixa de banda --aoeImage en les altres formes.',
+      imageSource:
+        'Roll20 no pot fer servir aquesta imatge. --aoeImage necessita l’adreça d’una imatge de la teva biblioteca de Roll20, que comença per https://files.d20.io/images/.',
+      saveType: 'Valor de --saveType desconegut. Fes servir dex, ref o other.',
       selectToken: 'Selecciona una fitxa o indica l’id d’una fitxa per continuar.',
       selectCaster: 'Selecciona la fitxa del llançador, o indica’n l’id amb --selectedID.',
       selectTokenToPing: 'Selecciona una fitxa, o indica’n l’id, per assenyalar-la.',
@@ -772,6 +931,8 @@ const SmartAoEMod = (() => {
       pass: 'E',
       fail: 'F',
       unnamed: 'Objectiu_{n}',
+      editQuery: 'Dany per a {name} (x per deixar-lo fora)',
+      editTitle: 'Canvia el dany o deixa fora aquest objectiu',
     },
     handout: {
       versionLabel: 'Versió',
@@ -786,7 +947,7 @@ const SmartAoEMod = (() => {
           'Selecciona la fitxa del llançador i executa `!smartaoe menu`, després tria una plantilla d’encanteri (o executa una macro `!smartaoe` teva; la macro `AoEGenerator` xiuxiueja un menú de formes simples).',
           'Mou la fitxa de control (el punt de mira) per apuntar; els cons i les línies van del llançador cap a ella.',
           'Selecciona la fitxa de control i executa `!smarttrigger` (acció de fitxa Trigger-ALL). Es fan les tirades de salvació i es publica una targeta de resultats.',
-          'Amb `--autoApply|true` el dany i els marcadors s’apliquen de seguida; si no, fes servir els botons de la targeta.',
+          'Amb `--autoApply|true` el dany i els marcadors s’apliquen de seguida; si no, fes servir Aplica-ho tot o els botons de la targeta. Fes clic en el dany d’un objectiu per canviar-lo o deixar fora l’objectiu, i fes servir Desfés per revertir un resultat.',
           'Esborra la fitxa de control (o fes servir `--instant|true`) per treure l’AoE.',
         ],
       },
@@ -816,6 +977,9 @@ const SmartAoEMod = (() => {
         spell:
           'Crea l’AoE d’una plantilla d’encanteri per a la fitxa seleccionada; els paràmetres extra van al darrere.',
         set: 'Mostra la configuració, o en canvia una opció (només el DJ).',
+        evasion:
+          'Defineix quins personatges, fitxes o marcadors de fitxa tenen Evasió o Evasió millorada (només el DJ).',
+        removed: 'Mostra les fitxes retirades a 0 PV, per esborrar-les o recuperar-les (només el DJ).',
         help: 'Refà aquest document d’ajuda i xiuxiueja’n un enllaç.',
         trigger:
           'Activa l’AoE de la fitxa de control seleccionada (o la de la fitxa amb l’id indicat) sobre tot el que hi hagi a dins. També funciona seleccionar una de les caselles de l’AoE.',
@@ -825,7 +989,7 @@ const SmartAoEMod = (() => {
         remove: 'Treu totes les AoE i les fitxes de control vinculades a la fitxa seleccionada.',
         clearCache:
           'Oblida tots els vincles d’AoE desats a la partida (les fitxes i els dibuixos es queden). Fes-ho servir només si els vincles estan malmesos.',
-        apply: 'La fan servir els botons Aplica de la targeta de xat. Normalment no s’escriu a mà.',
+        apply: 'La fan servir els botons de la targeta de resultats. Normalment no s’escriu a mà.',
       },
       params: {
         heading: 'Paràmetres de !smartaoe',
@@ -877,6 +1041,11 @@ const SmartAoEMod = (() => {
             values: 'color de les línies de la quadrícula (alfa 00 les amaga) / contorn sense farciment',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'adreça d’una imatge de la teva biblioteca de Roll20, que es mostra sota les criatures en lloc de les caselles (només cercles i quadrats)',
+            def: 'cap',
+          },
           fx: { values: 'efecte de Roll20 <tipus>-<color> a cada casella afectada', def: 'cap' },
           sounds: { values: 'noms de pistes de la jukebox', def: 'cap' },
           turnorder: { values: 'nom, valor, fórmula, linked', def: 'linked' },
@@ -888,6 +1057,11 @@ const SmartAoEMod = (() => {
             values:
               'sense salvació (se suposa si no hi ha --saveFormula) / nomAtribut, valor per deixar fora personatges',
             def: 'false / cap',
+          },
+          evasion: {
+            values:
+              'dex, ref o other: què tira una --saveFormula teva / true o false: si l’Evasió compta, sigui quina sigui la salvació',
+            def: 'segons la salvació / auto',
           },
           damageFormula: {
             values: 'nombre o tirada de cadascuna; negatiu cura; la fórmula 2 es pot fer servir sola',
@@ -911,7 +1085,11 @@ const SmartAoEMod = (() => {
             def: 'cost 1',
           },
           conditions: { values: 'marcador(s) en una salvació fallada / superada (@# afegeix un nombre)', def: 'cap' },
-          zeroHP: { values: 'marcador quan l’última barra arriba a 0 / treu la fitxa a 0', def: 'cap / false' },
+          zeroHP: {
+            values:
+              'marcador quan l’última barra arriba a 0 / treu la fitxa del tauler a 0 i demana al DJ que l’esborri o la recuperi',
+            def: 'cap / false',
+          },
           casterCondition: { values: 'marcador al llançador, o "marcador, onFail"', def: 'cap' },
           cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
           hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
@@ -928,7 +1106,10 @@ const SmartAoEMod = (() => {
         cube: 'Cub de 20 ft que flota lliurement',
         cone: 'Con 5e que gira al voltant del llançador',
         fireball: 'Fireball: salvació de DES, meitat de dany, marcador de 0 PV',
+        extraDamage: 'Dany extra d’aptituds, tot en una tirada: un atac d’alè d’1d10 amb Cop brutal, Frenesí i Fúria',
         healing: 'Curació sense salvació',
+        sheetRoll:
+          'Fes servir una tirada de dany feta al full de personatge (cal el Mod Customizable Roll Listener): tira des del full, selecciona la teva fitxa i fes clic al botó del xat',
       },
       grid: {
         heading: 'Regles de quadrícula per sistema de joc',
@@ -981,6 +1162,10 @@ const SmartAoEMod = (() => {
           [
             'Capes a Jumpgate',
             'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. La fitxa de control es queda sempre a sobre, de manera que sempre la pots moure.',
+          ],
+          [
+            'Redibuix lent',
+            'Totes les caselles es tornen a dibuixar cada vegada que es mou la fitxa de control. Si això va lent al teu ordinador, dibuixa’n menys amb `--outlineOnly|true` o `--aoeImage`. Per fer-ho servir sempre, posa-ho a l’opció Paràmetres per defecte.',
           ],
           [
             'Quadrats i cercles units',
@@ -1044,6 +1229,8 @@ const SmartAoEMod = (() => {
       spells: '法術模板',
       spell: '{name}',
       macro: '法術模板巨集',
+      evasion: '反射閃避',
+      removed: '0 HP 的指示物',
     },
     welcome: {
       body: '**SmartAoE {version}** 已就緒。選取施法者的指示物並挑選法術模板，或開啟說明講義查看所有選項。',
@@ -1064,10 +1251,20 @@ const SmartAoEMod = (() => {
       allBooks: '所有書籍',
       rules2014: '2014 清單',
       rules2024: '2024 清單',
+      applyAll: '全部套用',
+      apply: '套用',
+      undo: '復原',
+      undoAll: '全部復原',
+      delete: '刪除',
+      deleteAll: '全部刪除',
+      bringBack: '放回',
+      bringAllBack: '全部放回',
+      evasion: '反射閃避',
     },
     values: {
       on: '開',
       off: '關',
+      none: '無',
     },
     menu: {
       body: '請先選取施法者的指示物，再選擇要繪製的內容。',
@@ -1105,6 +1302,11 @@ const SmartAoEMod = (() => {
         label: '載入時顯示就緒訊息',
         desc: '每次 API 沙盒啟動時，以密語傳給 GM 一張附有選單、說明與設定按鈕的簡短卡片。',
       },
+      defaultParameters: {
+        label: '預設參數',
+        hint: '輸入 none 可清除',
+        desc: '加到每個法術模板與形狀選單每個按鈕的參數，例如 --aoeLayer|map。它們會取代模板本身的參數；你在指令中輸入的參數則會取代它們。',
+      },
     },
     spells: {
       intro: '選取施法者的指示物，然後點選法術。標有 ⟳ 的法術會持續：請用 Trigger-Target 對生物觸發。',
@@ -1132,6 +1334,36 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: '反射閃避',
+      improved: '精通反射閃避',
+      none: '無',
+      follow: '與角色相同',
+      blocked: '{name}無法使用：{condition}',
+      select: '請選取一個或多個指示物，再執行一次以設定它們的反射閃避。',
+      has: '{name}：{value}',
+      fromToken: '{name}：{value}（此指示物）',
+      fromCharacter: '{name}：{value}（來自角色）',
+      fromMarker: '{name}：{value}（來自標記）',
+      character: '該角色的所有指示物',
+      token: '僅選取的指示物',
+      marker: '指示物標記',
+      markerNote: '帶有其中任一標記的指示物，在標記存在期間擁有反射閃避。',
+      markerQuery: '指示物標記的名稱',
+      markerClear: '取消 {marker}',
+      rules: '適用於對抗「豁免成功時傷害減半」的 AoE 所做的敏捷豁免（D&D 5e）與反射豁免（Pathfinder 1e）。',
+      noMarker: '此遊戲中沒有名為「{marker}」的指示物標記。',
+      badCommand: '請使用反射閃避卡片上的按鈕，設定誰擁有反射閃避。',
+    },
+    removed: {
+      body: '這些指示物已降至 0 HP。它們目前位於地圖圖層的最底層，在你做出選擇之前不會刪除任何東西。',
+      all: '全部',
+      unnamed: '未命名的指示物',
+      none: '沒有等待刪除的指示物。',
+      notWaiting: '那些指示物已不在等待清單中：先前已被刪除或放回。',
+      deleted: '已刪除：{names}',
+      restored: '已放回：{names}',
+    },
     messages: {
       helpLink: '開啟 SmartAoE 說明講義',
       helpMissing: '無法建立說明講義，請查看 API 主控台。',
@@ -1142,6 +1374,12 @@ const SmartAoEMod = (() => {
       damageApplied: '對 {name} 造成 {amount} 點傷害',
       healed: '為 {name} 治療 {amount} 點',
       healedMax: '為 {name} 治療 {amount} 點（已達最大值）',
+      undone: '已復原對 {name} 的套用',
+      tokenGone: '{name} 已不在地圖上',
+      alreadyApplied: '已經套用過了。若要再次套用，請先使用「復原」。',
+      nothingToUndo: '已經沒有可復原的項目。',
+      damageSet: '{name}：{amount} 點傷害，等待套用',
+      leftOut: '「全部套用」將略過 {name}',
       resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
       resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
       coneWidth: '無法算出錐形的寬度，因此使用 90° 錐形。',
@@ -1153,6 +1391,16 @@ const SmartAoEMod = (() => {
       gmOnly: '只有 GM 能這麼做。',
       badSetting: '「{value}」不是設定 {key} 的有效值。',
       badSettingHint: '請開啟設定，從清單中選擇一個值。',
+      casterOnly: '只有 GM 和施放此 AoE 的玩家能這麼做。',
+      cardGone: '那張卡片太舊，無法使用。SmartAoE 只保留最近 {count} 張卡片的結果。',
+      undoFirst: '{name} 的傷害已經套用。請先復原再變更。',
+      damageNumber: '「{value}」不是整數。請輸入傷害；輸入負數為治療，輸入 x 則略過該目標。',
+      defaultRolls: '預設參數不能包含內嵌擲骰，因為只會擲一次。請把擲骰寫成 <<8d6>> 而不是 [[8d6]]。',
+      noShape: '那不是形狀。請從形狀選單中選擇。',
+      imageShape: '只有圓形和正方形能顯示圖片。其他形狀請省略 --aoeImage。',
+      imageSource:
+        'Roll20 無法使用該圖片。--aoeImage 需要你的 Roll20 圖庫中圖片的網址，開頭為 https://files.d20.io/images/ 。',
+      saveType: '未知的 --saveType 值。請使用 dex、ref 或 other。',
       selectToken: '請選取一個指示物或提供指示物 ID 以繼續。',
       selectCaster: '請選取施法者的指示物，或用 --selectedID 提供其 ID。',
       selectTokenToPing: '請選取一個指示物或提供其指示物 ID，以對它發出提示（ping）。',
@@ -1206,6 +1454,8 @@ const SmartAoEMod = (() => {
       pass: '成',
       fail: '敗',
       unnamed: '目標_{n}',
+      editQuery: '{name} 受到的傷害（輸入 x 則略過）',
+      editTitle: '變更傷害，或略過此目標',
     },
     handout: {
       versionLabel: '版本',
@@ -1220,7 +1470,7 @@ const SmartAoEMod = (() => {
           '選取施法者的指示物並執行 `!smartaoe menu`，然後挑選法術模板（或執行你自己的 `!smartaoe` 巨集；`AoEGenerator` 巨集會以密語傳出基本形狀的選單）。',
           '移動控制指示物（準星）來瞄準；錐形和直線會從施法者朝它延伸。',
           '選取控制指示物並執行 `!smarttrigger`（指示物動作 Trigger-ALL）。系統會擲豁免檢定並張貼結果卡片。',
-          '使用 `--autoApply|true` 時，傷害與標記會立即套用；否則請使用卡片上的按鈕。',
+          '使用 `--autoApply|true` 時，傷害與標記會立即套用；否則請使用「全部套用」或卡片上的按鈕。點選目標的傷害即可變更數值或略過該目標，用「復原」可撤回結果。',
           '刪除控制指示物（或使用 `--instant|true`）即可移除 AoE。',
         ],
       },
@@ -1248,6 +1498,8 @@ const SmartAoEMod = (() => {
         spells: '以密語傳出法術模板選單；加上 2014、2024、tce 或 all 可切換清單，加上 macro 可建立 AoESpells 巨集。',
         spell: '為選取的指示物建立單一法術模板的 AoE；額外參數加在其後。',
         set: '顯示設定，或變更其中一項（僅限 GM）。',
+        evasion: '設定哪些角色、指示物或指示物標記擁有反射閃避或精通反射閃避（僅限 GM）。',
+        removed: '列出因 0 HP 而移除的指示物，以便刪除或放回（僅限 GM）。',
         help: '重建此說明講義，並以密語傳出它的連結。',
         trigger: '對選取的控制指示物的 AoE（或指定 ID 的 AoE）範圍內的所有對象觸發。選取 AoE 的某一格也可以。',
         query:
@@ -1255,7 +1507,7 @@ const SmartAoEMod = (() => {
         rotate: '將錐形的起點移到施法者的下一個角或邊。',
         remove: '移除連結到選取指示物的所有 AoE 與控制指示物。',
         clearCache: '忘記遊戲中儲存的所有 AoE 連結（指示物與圖形會保留）。僅在連結損壞時使用。',
-        apply: '供聊天卡片的套用按鈕使用。通常不需手動輸入。',
+        apply: '供結果卡片上的按鈕使用。通常不需手動輸入。',
       },
       params: {
         heading: '!smartaoe 參數',
@@ -1283,20 +1535,18 @@ const SmartAoEMod = (() => {
           minArea: { values: '一格／指示物必須被覆蓋的比例（0–1）', def: '0.01' },
           instant: { values: '觸發後刪除控制指示物', def: 'false' },
           affectsCaster: { values: '施法者也可能受影響', def: 'false' },
-          blockedBy: {
-            values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none',
-            def: 'none',
-          },
+          blockedBy: { values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none', def: 'none' },
           aoeLayer: { values: 'objects/token、gm 或 map（map 可避開 Jumpgate 的圖層問題）', def: 'objects' },
-          ids: {
-            values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）',
-            def: '目前選取',
-          },
+          ids: { values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）', def: '目前選取' },
           controlTokName: { values: '使用其預設指示物的角色，或 self', def: 'AoEControlToken' },
           controlTokSize: { values: '以格為單位的大小／多面指示物的面', def: '1／預設' },
           isDrawing: { values: '控制指示物的繪圖旗標／提示文字', def: 'false／none' },
           aoeColor: { values: '#RRGGBBAA 填色／#RRGGBB 外框，或 player', def: '#ff000050 / #ff0000' },
           gridColor: { values: '格線顏色（alpha 00 為隱藏）／無填色的外框', def: '#000000 / false' },
+          aoeImage: {
+            values: '你的 Roll20 圖庫中圖片的網址，會取代格子顯示在生物下方（僅限圓形和正方形）',
+            def: 'none',
+          },
           fx: { values: '在每個受影響的格子上播放 Roll20 特效 <type>-<colour>', def: 'none' },
           sounds: { values: '點唱機曲目名稱', def: 'none' },
           turnorder: { values: '名稱、數值、公式、linked', def: 'linked' },
@@ -1304,6 +1554,11 @@ const SmartAoEMod = (() => {
           noSave: {
             values: '無豁免（沒有 --saveFormula 時即視為如此）／用於排除角色的 attrName, value',
             def: 'false／none',
+          },
+          evasion: {
+            values:
+              'dex、ref 或 other：你自訂的 --saveFormula 擲的是哪種豁免／true 或 false：無論何種豁免，反射閃避是否生效',
+            def: '依豁免而定／auto',
           },
           damageFormula: { values: '每項為數字或擲骰；負數為治療；公式 2 可單獨使用', def: 'none' },
           damageType: { values: '每個公式的傷害類型', def: 'none' },
@@ -1320,7 +1575,10 @@ const SmartAoEMod = (() => {
             def: '消耗 1',
           },
           conditions: { values: '豁免失敗／成功時的標記（@# 會加上數字）', def: 'none' },
-          zeroHP: { values: '最後一條歸 0 時的標記／歸 0 時移除指示物', def: 'none / false' },
+          zeroHP: {
+            values: '最後一條歸 0 時的標記／歸 0 時將指示物移出場外，並詢問 GM 要刪除還是放回',
+            def: 'none / false',
+          },
           casterCondition: { values: '施法者身上的標記，或 "marker, onFail"', def: 'none' },
           cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
           hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
@@ -1337,7 +1595,10 @@ const SmartAoEMod = (() => {
         cube: '可自由浮動的 20 呎立方體',
         cone: '繞施法者轉動的 5e 錐形',
         fireball: 'Fireball：敏捷豁免、傷害減半、0 HP 標記',
+        extraDamage: '將特性的額外傷害合在一次擲骰中：1d10 的吐息武器加上殘暴打擊、狂亂與狂暴',
         healing: '無豁免的治療',
+        sheetRoll:
+          '使用在角色卡上擲出的傷害骰（需要 Customizable Roll Listener Mod）：在角色卡上擲骰，選取你的指示物，然後點選聊天中的按鈕',
       },
       grid: {
         heading: '各遊戲系統的格子規則',
@@ -1381,6 +1642,10 @@ const SmartAoEMod = (() => {
           [
             'Jumpgate 圖層',
             '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。控制指示物會保持在最上層，因此隨時都能移動它。',
+          ],
+          [
+            '重繪緩慢',
+            '每次控制指示物移動時，所有格子都會重新繪製。如果在你的電腦上很慢，請用 `--outlineOnly|true` 或 `--aoeImage` 減少繪製量。若要處處套用，請把它放進「預設參數」設定。',
           ],
           ['固定在施法者身上的正方形與圓形', '沒有 `float` 的固定半徑正方形與圓形只適用於佔一格的施法者。'],
           [
@@ -1438,6 +1703,8 @@ const SmartAoEMod = (() => {
       spells: 'Šablony kouzel',
       spell: '{name}',
       macro: 'Makro šablon kouzel',
+      evasion: 'Uhýbání',
+      removed: 'Žetony s 0 životy',
     },
     welcome: {
       body: '**SmartAoE {version}** je připraven. Vyber žeton sesilatele a zvol šablonu kouzla, nebo otevři podklad s nápovědou, kde najdeš všechny možnosti.',
@@ -1458,10 +1725,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Všechny knihy',
       rules2014: 'Seznam 2014',
       rules2024: 'Seznam 2024',
+      applyAll: 'Použít vše',
+      apply: 'Použít',
+      undo: 'Vzít zpět',
+      undoAll: 'Vzít zpět vše',
+      delete: 'Smazat',
+      deleteAll: 'Smazat všechny',
+      bringBack: 'Vrátit',
+      bringAllBack: 'Vrátit všechny',
+      evasion: 'Uhýbání',
     },
     values: {
       on: 'Zap.',
       off: 'Vyp.',
+      none: 'Žádné',
     },
     menu: {
       body: 'Nejdřív vyber žeton sesilatele a pak zvol, co nakreslit.',
@@ -1499,6 +1776,11 @@ const SmartAoEMod = (() => {
         label: 'Zobrazit zprávu o připravenosti při načtení',
         desc: 'Pošeptá PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
       },
+      defaultParameters: {
+        label: 'Výchozí parametry',
+        hint: 'vymažeš je zadáním none',
+        desc: 'Parametry přidávané ke každé šabloně kouzla a ke každému tlačítku menu tvarů, například --aoeLayer|map. Mají přednost před parametry samotné šablony; parametry, které napíšeš do příkazu, mají přednost před nimi.',
+      },
     },
     spells: {
       intro:
@@ -1528,6 +1810,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Uhýbání',
+      improved: 'Zdokonalené uhýbání',
+      none: 'Žádné',
+      follow: 'Stejně jako postava',
+      blocked: '{name} nedostupné: {condition}',
+      select: 'Vyber jeden nebo více žetonů a spusť to znovu, abys jim nastavil Uhýbání.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (tento žeton)',
+      fromCharacter: '{name}: {value} (podle postavy)',
+      fromMarker: '{name}: {value} (podle značky)',
+      character: 'Všechny žetony postavy',
+      token: 'Jen vybrané žetony',
+      marker: 'Značky žetonů',
+      markerNote: 'Žeton s některou z těchto značek má Uhýbání, dokud na něm značka je.',
+      markerQuery: 'Název značky žetonu',
+      markerClear: 'Zapomenout {marker}',
+      rules:
+        'Platí pro záchranné hody na Obratnost (D&D 5e) a na Reflex (Pathfinder 1e) proti AoE, které při úspěchu udělí poloviční zranění.',
+      noMarker: 'V této hře není žádná značka žetonu s názvem „{marker}“.',
+      badCommand: 'Kdo má Uhýbání, nastavíš tlačítky na kartě Uhýbání.',
+    },
+    removed: {
+      body: 'Tyto žetony klesly na 0 životů. Teď jsou úplně vespod ve vrstvě mapy a nic se nesmaže, dokud se nerozhodneš.',
+      all: 'Všechny',
+      unnamed: 'Nepojmenovaný žeton',
+      none: 'Na smazání nečekají žádné žetony.',
+      notWaiting: 'Tyto žetony už nečekají: byly dříve smazány nebo vráceny.',
+      deleted: 'Smazáno: {names}',
+      restored: 'Vráceno: {names}',
+    },
     messages: {
       helpLink: 'Otevřít podklad s nápovědou SmartAoE',
       helpMissing: 'Podklad s nápovědou se nepodařilo vytvořit; viz konzole API.',
@@ -1539,6 +1852,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name}: uděleno zranění {amount}',
       healed: '{name}: vyléčeno {amount}',
       healedMax: '{name}: vyléčeno {amount} (na maximum)',
+      undone: 'Vzato zpět: {name}',
+      tokenGone: '{name} už není na mapě',
+      alreadyApplied: 'To už bylo použito. Chceš-li to použít znovu, klikni nejdřív na „Vzít zpět“.',
+      nothingToUndo: 'Tady už není co vzít zpět.',
+      damageSet: '{name}: zranění {amount}, připraveno k použití',
+      leftOut: '{name}: cíl se při „Použít vše“ vynechá',
       resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
       resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
       coneWidth: 'Šířku kuželu nebylo možné zjistit, proto je použit kužel 90°.',
@@ -1551,6 +1870,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'To může udělat jen PJ.',
       badSetting: '„{value}“ není hodnota pro nastavení {key}.',
       badSettingHint: 'Otevři Nastavení a vyber hodnotu ze seznamu.',
+      casterOnly: 'To může udělat jen PJ a hráč, který toto AoE seslal.',
+      cardGone:
+        'Tato karta je příliš stará a nelze ji použít. SmartAoE uchovává jen výsledky posledních karet (nejvýše {count}).',
+      undoFirst: '{name}: zranění už bylo použito. Než ho změníš, vezmi ho zpět.',
+      damageNumber: '„{value}“ není celé číslo. Napiš zranění, záporné číslo pro léčení, nebo x pro vynechání cíle.',
+      defaultRolls:
+        'Výchozí parametry nemohou obsahovat vložené hody, protože by se hodily jen jednou. Zapiš hod jako <<8d6>> místo [[8d6]].',
+      noShape: 'To není tvar. Vyber si z menu tvarů.',
+      imageShape: 'Obrázek mohou zobrazit jen kruhy a čtverce. U ostatních tvarů --aoeImage vynech.',
+      imageSource:
+        'Roll20 tento obrázek nemůže použít. --aoeImage potřebuje adresu obrázku z tvé knihovny Roll20, která začíná na https://files.d20.io/images/.',
+      saveType: 'Neznámá hodnota --saveType. Použij dex, ref nebo other.',
       selectToken: 'Pro pokračování vyber žeton nebo zadej id žetonu.',
       selectCaster: 'Vyber žeton sesilatele, nebo zadej jeho id pomocí --selectedID.',
       selectTokenToPing: 'Vyber žeton nebo zadej jeho id, abys ho označil na mapě.',
@@ -1608,6 +1939,8 @@ const SmartAoEMod = (() => {
       pass: 'Ú',
       fail: 'N',
       unnamed: 'Cíl_{n}',
+      editQuery: 'Zranění: {name} (x cíl vynechá)',
+      editTitle: 'Změnit zranění nebo tento cíl vynechat',
     },
     handout: {
       versionLabel: 'Verze',
@@ -1622,7 +1955,7 @@ const SmartAoEMod = (() => {
           'Vyber žeton sesilatele a spusť `!smartaoe menu`, pak zvol šablonu kouzla (nebo spusť vlastní makro `!smartaoe`; makro `AoEGenerator` pošeptá menu jednoduchých tvarů).',
           'Míř posouváním ovládacího žetonu (zaměřovače); kužely a čáry vedou od sesilatele k němu.',
           'Vyber ovládací žeton a spusť `!smarttrigger` (akce žetonu Trigger-ALL). Provedou se záchranné hody a zveřejní se karta s výsledky.',
-          'S `--autoApply|true` se zranění a značky použijí hned; jinak použij tlačítka na kartě.',
+          'S `--autoApply|true` se zranění a značky použijí hned; jinak použij „Použít vše“ nebo tlačítka na kartě. Kliknutím na zranění cíle ho změníš nebo cíl vynecháš a tlačítkem „Vzít zpět“ výsledek zrušíš.',
           'AoE odstraníš smazáním ovládacího žetonu (nebo použij `--instant|true`).',
         ],
       },
@@ -1651,6 +1984,8 @@ const SmartAoEMod = (() => {
           'Pošeptá menu šablon kouzel; pro jiný seznam přidej 2014, 2024, tce nebo all, nebo macro pro vytvoření makra AoESpells.',
         spell: 'Vytvoří AoE jedné šablony kouzla pro vybraný žeton; další parametry se přidávají za ni.',
         set: 'Zobrazí nastavení nebo jedno změní (jen PJ).',
+        evasion: 'Nastaví, které postavy, žetony nebo značky žetonů mají Uhýbání nebo Zdokonalené uhýbání (jen PJ).',
+        removed: 'Vypíše žetony odstraněné při 0 životech, aby šly smazat nebo vrátit (jen PJ).',
         help: 'Znovu vytvoří tento podklad s nápovědou a pošeptá na něj odkaz.',
         trigger:
           'Spustí AoE vybraného ovládacího žetonu (nebo toho se zadaným id) na všechno uvnitř. Funguje i výběr jednoho z polí AoE.',
@@ -1660,7 +1995,7 @@ const SmartAoEMod = (() => {
         remove: 'Odstraní všechna AoE a ovládací žetony propojené s vybraným žetonem.',
         clearCache:
           'Zapomene všechny uložené vazby AoE ve hře (žetony a kresby zůstanou). Použij jen při poškozených vazbách.',
-        apply: 'Používají ho tlačítka pro použití na kartě v chatu. Ručně se obvykle nezadává.',
+        apply: 'Používají ho tlačítka na kartě s výsledky. Ručně se obvykle nezadává.',
       },
       params: {
         heading: 'Parametry !smartaoe',
@@ -1693,15 +2028,16 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: { values: 'objects/token, gm nebo map (map obchází problém vrstev v Jumpgate)', def: 'objects' },
-          ids: {
-            values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)',
-            def: 'výběr',
-          },
+          ids: { values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)', def: 'výběr' },
           controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
           controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
           isDrawing: { values: 'příznak kresby ovládacího žetonu / text nápovědy', def: 'false / žádný' },
           aoeColor: { values: '#RRGGBBAA výplň / #RRGGBB obrys, nebo player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'barva čar mřížky (alfa 00 skryje) / obrys bez výplně', def: '#000000 / false' },
+          aoeImage: {
+            values: 'adresa obrázku z tvé knihovny Roll20, který se zobrazí pod tvory místo polí (jen kruhy a čtverce)',
+            def: 'žádný',
+          },
           fx: { values: 'efekt Roll20 <typ>-<barva> na každém zasaženém poli', def: 'žádný' },
           sounds: { values: 'názvy skladeb jukeboxu', def: 'žádné' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -1713,6 +2049,11 @@ const SmartAoEMod = (() => {
             values:
               'bez záchranného hodu (předpokládá se, když chybí --saveFormula) / attrName, value pro vynechání postav',
             def: 'false / žádný',
+          },
+          evasion: {
+            values:
+              'dex, ref nebo other: na co hází tvůj vlastní --saveFormula / true nebo false: zda se Uhýbání počítá bez ohledu na záchranný hod',
+            def: 'podle záchranného hodu / auto',
           },
           damageFormula: {
             values: 'číslo nebo hod pro každý; záporná hodnota léčí; vzorec 2 lze použít samostatně',
@@ -1736,7 +2077,11 @@ const SmartAoEMod = (() => {
             values: 'značka/značky při neúspěšném / úspěšném záchranném hodu (@# přidá číslo)',
             def: 'žádné',
           },
-          zeroHP: { values: 'značka, když poslední ukazatel dosáhne 0 / odstranit žeton při 0', def: 'žádná / false' },
+          zeroHP: {
+            values:
+              'značka, když poslední ukazatel dosáhne 0 / při 0 odsunout žeton z hrací plochy a zeptat se PJ, zda ho smazat, nebo vrátit',
+            def: 'žádná / false',
+          },
           casterCondition: { values: 'značka na sesilateli, nebo „marker, onFail“', def: 'žádná' },
           cardText: { values: 'nadpis, podnadpisy a popis karty (%br% = nový řádek)', def: 'SmartAoE' },
           hideNames: { values: 'zobrazit cíle jako Target_1, Target_2…', def: 'false' },
@@ -1753,7 +2098,11 @@ const SmartAoEMod = (() => {
         cube: 'Volně plovoucí krychle 20 stop',
         cone: 'Kužel 5e, který se otáčí kolem sesilatele',
         fireball: 'Fireball: záchranný hod na OBR, poloviční zranění, značka 0 životů',
+        extraDamage:
+          'Zranění navíc ze schopností, vše v jednom hodu: dechová zbraň 1d10 s Brutálním úderem, Běsněním a Zuřivostí',
         healing: 'Léčení bez záchranného hodu',
+        sheetRoll:
+          'Použití hodu na zranění z deníku postavy (vyžaduje Mod Customizable Roll Listener): hoď si v deníku, vyber svůj žeton a pak klikni na tlačítko v chatu',
       },
       grid: {
         heading: 'Pravidla mřížky podle herního systému',
@@ -1803,6 +2152,10 @@ const SmartAoEMod = (() => {
           [
             'Vrstvy v Jumpgate',
             'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout.',
+          ],
+          [
+            'Pomalé překreslování',
+            'Při každém posunutí ovládacího žetonu se všechna pole kreslí znovu. Pokud je to na tvém počítači pomalé, kresli méně pomocí `--outlineOnly|true` nebo `--aoeImage`. Chceš-li to používat všude, zapiš to do nastavení Výchozí parametry.',
           ],
           [
             'Připojené čtverce a kruhy',
@@ -1866,6 +2219,8 @@ const SmartAoEMod = (() => {
       spells: 'Besværgelsesskabeloner',
       spell: '{name}',
       macro: 'Makro til besværgelsesskabeloner',
+      evasion: 'Evasion',
+      removed: 'Tokens på 0 HP',
     },
     welcome: {
       body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpe-handoutet for alle muligheder.',
@@ -1886,10 +2241,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Alle bøger',
       rules2014: 'Liste 2014',
       rules2024: 'Liste 2024',
+      applyAll: 'Anvend alle',
+      apply: 'Anvend',
+      undo: 'Fortryd',
+      undoAll: 'Fortryd alle',
+      delete: 'Slet',
+      deleteAll: 'Slet alle',
+      bringBack: 'Hent tilbage',
+      bringAllBack: 'Hent alle tilbage',
+      evasion: 'Evasion',
     },
     values: {
       on: 'Til',
       off: 'Fra',
+      none: 'Ingen',
     },
     menu: {
       body: 'Markér først besværgerens token, og vælg så, hvad der skal tegnes.',
@@ -1927,6 +2292,11 @@ const SmartAoEMod = (() => {
         label: 'Vis klar-beskeden ved start',
         desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
+      defaultParameters: {
+        label: 'Standardparametre',
+        hint: 'skriv none for at rydde',
+        desc: 'Parametre, der føjes til alle besværgelsesskabeloner og alle knapper i formmenuen, for eksempel --aoeLayer|map. De erstatter skabelonens egne; parametre, du skriver i en kommando, erstatter dem.',
+      },
     },
     spells: {
       intro:
@@ -1957,6 +2327,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Evasion',
+      improved: 'Improved Evasion',
+      none: 'Ingen',
+      follow: 'Samme som figuren',
+      blocked: '{name} ikke tilgængelig: {condition}',
+      select: 'Markér en eller flere tokens, og kør dette igen for at angive deres Evasion.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (denne token)',
+      fromCharacter: '{name}: {value} (dens figur)',
+      fromMarker: '{name}: {value} (dens markør)',
+      character: 'Alle figurens tokens',
+      token: 'Kun de markerede tokens',
+      marker: 'Tokenmarkører',
+      markerNote: 'En token med en af disse markører har Evasion, så længe markøren sidder på den.',
+      markerQuery: 'Navn på tokenmarkøren',
+      markerClear: 'Glem {marker}',
+      rules:
+        'Det gælder for DEX-redningskast (D&D 5e) og Reflex-redningskast (Pathfinder 1e) mod en AoE, der giver halv skade ved succes.',
+      noMarker: 'Der findes ingen tokenmarkør, der hedder "{marker}", i dette spil.',
+      badCommand: 'Brug knapperne på Evasion-kortet til at angive, hvem der har Evasion.',
+    },
+    removed: {
+      body: 'Disse tokens er nået ned på 0 HP. De ligger nu bagest på kortlaget, og intet slettes, før du vælger.',
+      all: 'Alle sammen',
+      unnamed: 'Token uden navn',
+      none: 'Ingen tokens venter på at blive slettet.',
+      notWaiting: 'De tokens venter ikke længere: de er allerede slettet eller hentet tilbage.',
+      deleted: 'Slettet: {names}',
+      restored: 'Hentet tilbage: {names}',
+    },
     messages: {
       helpLink: 'Åbn hjælpe-handoutet til SmartAoE',
       helpMissing: 'Kunne ikke oprette hjælpe-handoutet; se API-konsollen.',
@@ -1969,6 +2370,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name} tog {amount} skade',
       healed: 'Helede {name} med {amount}',
       healedMax: 'Helede {name} med {amount} (på maksimum)',
+      undone: 'Fortrudt for {name}',
+      tokenGone: '{name} er ikke længere på kortet',
+      alreadyApplied: 'Det er allerede anvendt. Brug først Fortryd for at anvende det igen.',
+      nothingToUndo: 'Der er ikke mere at fortryde der.',
+      damageSet: '{name}: {amount} skade, klar til at blive anvendt',
+      leftOut: '{name} springes over ved Anvend alle',
       resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
       resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
       coneWidth: 'Kunne ikke regne keglens bredde ud, så der bruges en kegle på 90°.',
@@ -1981,6 +2388,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Kun GM kan gøre det.',
       badSetting: '"{value}" er ikke en værdi for indstillingen {key}.',
       badSettingHint: 'Åbn Indstillinger og vælg en værdi fra listen.',
+      casterOnly: 'Kun GM og den spiller, der kastede denne AoE, kan gøre det.',
+      cardGone: 'Det kort er for gammelt til at bruge. SmartAoE gemmer resultaterne af de seneste {count} kort.',
+      undoFirst: 'Skaden for {name} er allerede anvendt. Fortryd den, før du ændrer den.',
+      damageNumber:
+        '"{value}" er ikke et helt tal. Skriv skaden, et negativt tal for at hele, eller x for at springe målet over.',
+      defaultRolls:
+        'Standardparametre kan ikke indeholde inline-slag, fordi de kun ville blive slået én gang. Skriv slaget som <<8d6>> i stedet for [[8d6]].',
+      noShape: 'Det er ikke en form. Vælg en fra formmenuen.',
+      imageShape: 'Kun cirkler og firkanter kan vise et billede. Udelad --aoeImage for andre former.',
+      imageSource:
+        'Roll20 kan ikke bruge det billede. --aoeImage skal have adressen på et billede i dit Roll20-bibliotek, som starter med https://files.d20.io/images/.',
+      saveType: 'Ukendt værdi for --saveType. Brug dex, ref eller other.',
       selectToken: 'Markér en token, eller angiv et token-id for at fortsætte.',
       selectCaster: 'Markér besværgerens token, eller angiv dens id med --selectedID.',
       selectTokenToPing: 'Markér en token, eller angiv dens token-id, for at pinge den.',
@@ -2038,6 +2457,8 @@ const SmartAoEMod = (() => {
       pass: 'B',
       fail: 'D',
       unnamed: 'Mål_{n}',
+      editQuery: 'Skade for {name} (x springer målet over)',
+      editTitle: 'Ændr skaden, eller spring dette mål over',
     },
     handout: {
       versionLabel: 'Version',
@@ -2052,7 +2473,7 @@ const SmartAoEMod = (() => {
           'Markér besværgerens token, kør `!smartaoe menu`, og vælg en besværgelsesskabelon (eller kør din egen `!smartaoe`-makro; makroen `AoEGenerator` hvisker en menu med simple former).',
           'Flyt kontroltokenen (sigtet) for at sigte; kegler og linjer går fra besværgeren hen mod den.',
           'Markér kontroltokenen og kør `!smarttrigger` (tokenhandlingen Trigger-ALL). Redningskast slås, og et resultatkort vises i chatten.',
-          'Med `--autoApply|true` gives skade og markører med det samme; ellers bruges knapperne på kortet.',
+          'Med `--autoApply|true` gives skade og markører med det samme; ellers bruges Anvend alle eller knapperne på kortet. Klik på et måls skade for at ændre den eller springe målet over, og brug Fortryd for at tage et resultat tilbage.',
           'Slet kontroltokenen (eller brug `--instant|true`) for at fjerne AoE’en.',
         ],
       },
@@ -2081,6 +2502,8 @@ const SmartAoEMod = (() => {
           'Hvisk menuen med besværgelsesskabeloner; tilføj 2014, 2024, tce eller all for en anden liste, eller macro for at lave makroen AoESpells.',
         spell: 'Lav AoE’en for én besværgelsesskabelon for den markerede token; ekstra parametre tilføjes efter.',
         set: 'Vis indstillingerne, eller ændr en (kun GM).',
+        evasion: 'Angiv, hvilke figurer, tokens eller tokenmarkører der har Evasion eller Improved Evasion (kun GM).',
+        removed: 'Vis de tokens, der er fjernet ved 0 HP, for at slette dem eller hente dem tilbage (kun GM).',
         help: 'Byg dette hjælpe-handout igen, og hvisk et link til det.',
         trigger:
           'Udløs den markerede kontroltokens AoE (eller den, hvis id er angivet) på alt inden for den. Det virker også at markere et af AoE’ens felter.',
@@ -2090,7 +2513,7 @@ const SmartAoEMod = (() => {
         remove: 'Fjern alle AoE og kontroltokens, der er knyttet til den markerede token.',
         clearCache:
           'Glem alle gemte AoE-links i spillet (tokens og tegninger bliver). Brug kun, hvis links er ødelagte.',
-        apply: 'Bruges af chatkortets anvend-knapper. Skrives normalt ikke i hånden.',
+        apply: 'Bruges af resultatkortets knapper. Skrives normalt ikke i hånden.',
       },
       params: {
         heading: 'Parametre til !smartaoe',
@@ -2137,6 +2560,11 @@ const SmartAoEMod = (() => {
             values: 'farve på gitterlinjer (alfa 00 skjuler) / omrids uden udfyldning',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'adressen på et billede i dit Roll20-bibliotek, der vises under væsnerne i stedet for felterne (kun cirkler og firkanter)',
+            def: 'intet',
+          },
           fx: { values: 'Roll20-effekt <type>-<farve> på hvert påvirket felt', def: 'ingen' },
           sounds: { values: 'navne på jukeboks-numre', def: 'ingen' },
           turnorder: { values: 'navn, værdi, formel, linked', def: 'linked' },
@@ -2148,6 +2576,11 @@ const SmartAoEMod = (() => {
             values:
               'intet redningskast (antages, når der ikke er nogen --saveFormula) / attributnavn, værdi for at udelade figurer',
             def: 'false / ingen',
+          },
+          evasion: {
+            values:
+              'dex, ref eller other: hvad din egen --saveFormula slår / true eller false: om Evasion tæller, uanset redningskastet',
+            def: 'efter redningskastet / auto',
           },
           damageFormula: { values: 'tal eller slag for hver; negativ heler; formel 2 kan bruges alene', def: 'ingen' },
           damageType: { values: 'skadetype for hver formel', def: 'ingen' },
@@ -2168,7 +2601,11 @@ const SmartAoEMod = (() => {
             values: 'markør(er) ved mislykket / vellykket redningskast (@# tilføjer et tal)',
             def: 'ingen',
           },
-          zeroHP: { values: 'markør, når den sidste bjælke når 0 / fjern tokenen ved 0', def: 'ingen / false' },
+          zeroHP: {
+            values:
+              'markør, når den sidste bjælke når 0 / flyt tokenen væk fra brættet ved 0, og bed GM slette den eller hente den tilbage',
+            def: 'ingen / false',
+          },
           casterCondition: { values: 'markør på besværgeren, eller "markør, onFail"', def: 'ingen' },
           cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
           hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
@@ -2185,7 +2622,11 @@ const SmartAoEMod = (() => {
         cube: 'Terning på 20 ft, der svæver frit',
         cone: '5e-kegle, der drejer rundt om besværgeren',
         fireball: 'Fireball: DEX-redningskast, halv skade, markør ved 0 HP',
+        extraDamage:
+          'Ekstra skade fra egenskaber, alt i ét slag: et åndevåben på 1d10 med Brutal Strike, Frenzy og Rage',
         healing: 'Heling uden redningskast',
+        sheetRoll:
+          'Brug et skadeslag fra karakterarket (kræver Mod’en Customizable Roll Listener): slå på arket, markér din token, og klik så på knappen i chatten',
       },
       grid: {
         heading: 'Gitterregler efter spilsystem',
@@ -2235,6 +2676,10 @@ const SmartAoEMod = (() => {
           [
             'Lag i Jumpgate',
             'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Kontroltokenen bliver øverst, så du altid kan flytte den.',
+          ],
+          [
+            'Langsom gentegning',
+            'Alle felter tegnes igen, hver gang kontroltokenen flyttes. Hvis det er langsomt på din computer, så tegn mindre med `--outlineOnly|true` eller `--aoeImage`. Skriv det i indstillingen Standardparametre for at bruge det overalt.',
           ],
           [
             'Fastgjorte firkanter og cirkler',
@@ -2298,6 +2743,8 @@ const SmartAoEMod = (() => {
       spells: 'Spreuksjablonen',
       spell: '{name}',
       macro: 'Macro voor spreuksjablonen',
+      evasion: 'Evasion',
+      removed: 'Tokens op 0 HP',
     },
     welcome: {
       body: '**SmartAoE {version}** is klaar. Selecteer het token van de spreukwerper en kies een spreuksjabloon, of open de Help-handout voor alle opties.',
@@ -2318,10 +2765,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Alle boeken',
       rules2014: 'Lijst 2014',
       rules2024: 'Lijst 2024',
+      applyAll: 'Alles toepassen',
+      apply: 'Toepassen',
+      undo: 'Terugdraaien',
+      undoAll: 'Alles terugdraaien',
+      delete: 'Verwijderen',
+      deleteAll: 'Alle verwijderen',
+      bringBack: 'Terughalen',
+      bringAllBack: 'Alle terughalen',
+      evasion: 'Evasion',
     },
     values: {
       on: 'Aan',
       off: 'Uit',
+      none: 'Geen',
     },
     menu: {
       body: 'Selecteer eerst het token van de spreukwerper en kies dan wat je wilt tekenen.',
@@ -2359,6 +2816,11 @@ const SmartAoEMod = (() => {
         label: 'Klaar-kaart tonen bij laden',
         desc: 'Fluister de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
+      defaultParameters: {
+        label: 'Standaardparameters',
+        hint: 'typ none om te wissen',
+        desc: 'Parameters die aan elk spreuksjabloon en elke knop van het vormenmenu worden toegevoegd, zoals --aoeLayer|map. Ze vervangen die van het sjabloon zelf; parameters die je in een opdracht typt, vervangen deze weer.',
+      },
     },
     spells: {
       intro:
@@ -2389,6 +2851,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Evasion',
+      improved: 'Improved Evasion',
+      none: 'Geen',
+      follow: 'Zelfde als personage',
+      blocked: '{name} niet beschikbaar: {condition}',
+      select: 'Selecteer een of meer tokens en voer dit opnieuw uit om hun Evasion in te stellen.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (dit token)',
+      fromCharacter: '{name}: {value} (via het personage)',
+      fromMarker: '{name}: {value} (via de markering)',
+      character: 'Alle tokens van het personage',
+      token: 'Alleen de geselecteerde tokens',
+      marker: 'Tokenmarkeringen',
+      markerNote: 'Een token met een van deze markeringen heeft Evasion zolang de markering erop staat.',
+      markerQuery: 'Naam van de tokenmarkering',
+      markerClear: '{marker} vergeten',
+      rules:
+        'Het telt voor DEX-reddingsworpen (D&D 5e) en Reflex-reddingsworpen (Pathfinder 1e) tegen een AoE die bij succes halve schade doet.',
+      noMarker: 'Er is geen tokenmarkering met de naam "{marker}" in dit spel.',
+      badCommand: 'Gebruik de knoppen op de Evasion-kaart om in te stellen wie Evasion heeft.',
+    },
+    removed: {
+      body: 'Deze tokens zijn op 0 HP gekomen. Ze liggen nu achteraan op de kaartlaag en er wordt niets verwijderd totdat jij kiest.',
+      all: 'Allemaal',
+      unnamed: 'Naamloos token',
+      none: 'Er wachten geen tokens op verwijdering.',
+      notWaiting: 'Die tokens wachten niet meer: ze zijn al verwijderd of teruggehaald.',
+      deleted: 'Verwijderd: {names}',
+      restored: 'Teruggehaald: {names}',
+    },
     messages: {
       helpLink: 'Open de Help-handout van SmartAoE',
       helpMissing: 'Kon de Help-handout niet maken; zie de API-console.',
@@ -2402,6 +2895,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name} krijgt {amount} schade',
       healed: '{name} met {amount} genezen',
       healedMax: '{name} met {amount} genezen (op maximum)',
+      undone: 'Teruggedraaid voor {name}',
+      tokenGone: '{name} staat niet meer op de kaart',
+      alreadyApplied: 'Dat is al toegepast. Gebruik eerst Terugdraaien om het opnieuw toe te passen.',
+      nothingToUndo: 'Daar valt niets meer terug te draaien.',
+      damageSet: '{name}: {amount} schade, klaar om toe te passen',
+      leftOut: '{name} wordt overgeslagen bij Alles toepassen',
       resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
       resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
       coneWidth: 'Kon de breedte van de kegel niet bepalen, dus wordt een kegel van 90° gebruikt.',
@@ -2414,6 +2913,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Alleen de GM kan dat doen.',
       badSetting: '"{value}" is geen geldige waarde voor de instelling {key}.',
       badSettingHint: 'Open Instellingen en kies een waarde uit de lijst.',
+      casterOnly: 'Alleen de GM en de speler die deze AoE heeft gemaakt, kunnen dat doen.',
+      cardGone: 'Die kaart is te oud om te gebruiken. SmartAoE bewaart de resultaten van de laatste {count} kaarten.',
+      undoFirst: 'De schade voor {name} is al toegepast. Draai die terug voordat je hem wijzigt.',
+      damageNumber:
+        '"{value}" is geen geheel getal. Typ de schade, een negatief getal om te genezen, of x om het doelwit over te slaan.',
+      defaultRolls:
+        'Standaardparameters kunnen geen inline worpen bevatten, omdat die maar één keer gegooid zouden worden. Schrijf de worp als <<8d6>> in plaats van [[8d6]].',
+      noShape: 'Dat is geen vorm. Kies er een uit het vormenmenu.',
+      imageShape: 'Alleen cirkels en vierkanten kunnen een afbeelding tonen. Laat --aoeImage weg bij andere vormen.',
+      imageSource:
+        'Roll20 kan die afbeelding niet gebruiken. --aoeImage heeft het adres nodig van een afbeelding in je Roll20-bibliotheek, dat begint met https://files.d20.io/images/.',
+      saveType: 'Onbekende waarde voor --saveType. Gebruik dex, ref of other.',
       selectToken: 'Selecteer een token of geef een token-id op om verder te gaan.',
       selectCaster: 'Selecteer het token van de spreukwerper, of geef het id op met --selectedID.',
       selectTokenToPing: 'Selecteer een token, of geef het token-id op, om het te pingen.',
@@ -2472,6 +2983,8 @@ const SmartAoEMod = (() => {
       pass: 'G',
       fail: 'M',
       unnamed: 'Doelwit_{n}',
+      editQuery: 'Schade voor {name} (x slaat het doelwit over)',
+      editTitle: 'Wijzig de schade of sla dit doelwit over',
     },
     handout: {
       versionLabel: 'Versie',
@@ -2486,7 +2999,7 @@ const SmartAoEMod = (() => {
           'Selecteer het token van de spreukwerper, voer `!smartaoe menu` uit en kies een spreuksjabloon (of voer een eigen `!smartaoe`-macro uit; de macro `AoEGenerator` fluistert een menu met eenvoudige vormen).',
           'Verplaats het besturingstoken (het vizier) om te richten; kegels en lijnen lopen van de spreukwerper ernaartoe.',
           'Selecteer het besturingstoken en voer `!smarttrigger` uit (tokenactie Trigger-ALL). De reddingsworpen worden gegooid en er verschijnt een resultatenkaart in de chat.',
-          'Met `--autoApply|true` worden schade en markeringen meteen toegepast; gebruik anders de knoppen op de kaart.',
+          'Met `--autoApply|true` worden schade en markeringen meteen toegepast; gebruik anders Alles toepassen of de knoppen op de kaart. Klik op de schade van een doelwit om die te wijzigen of het doelwit over te slaan, en gebruik Terugdraaien om een resultaat ongedaan te maken.',
           'Verwijder het besturingstoken (of gebruik `--instant|true`) om de AoE weg te halen.',
         ],
       },
@@ -2515,6 +3028,8 @@ const SmartAoEMod = (() => {
           'Fluister het menu met spreuksjablonen; voeg 2014, 2024, tce of all toe voor een andere lijst, of macro om de macro AoESpells te maken.',
         spell: 'Maak de AoE van één spreuksjabloon voor het geselecteerde token; extra parameters komen erachter.',
         set: 'Toon de instellingen, of wijzig er een (alleen GM).',
+        evasion: 'Stel in welke personages, tokens of tokenmarkeringen Evasion of Improved Evasion hebben (alleen GM).',
+        removed: 'Toon de tokens die bij 0 HP zijn weggehaald, om ze te verwijderen of terug te halen (alleen GM).',
         help: 'Bouw deze Help-handout opnieuw op en fluister een link ernaar.',
         trigger:
           'Activeer de AoE van het geselecteerde besturingstoken (of van het token waarvan het id is opgegeven) op alles wat erbinnen valt. Een van de AoE-vakken selecteren werkt ook.',
@@ -2524,7 +3039,7 @@ const SmartAoEMod = (() => {
         remove: 'Verwijder alle AoE’s en besturingstokens die aan het geselecteerde token gekoppeld zijn.',
         clearCache:
           'Vergeet alle opgeslagen AoE-koppelingen in het spel (tokens en tekeningen blijven staan). Gebruik dit alleen als koppelingen beschadigd zijn.',
-        apply: 'Wordt gebruikt door de toepasknoppen op de chatkaart. Normaal typ je dit niet zelf.',
+        apply: 'Wordt gebruikt door de knoppen op de resultatenkaart. Normaal typ je dit niet zelf.',
       },
       params: {
         heading: 'Parameters van !smartaoe',
@@ -2578,6 +3093,11 @@ const SmartAoEMod = (() => {
             values: 'kleur van de rasterlijnen (alfa 00 verbergt) / omtrek zonder vulling',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'adres van een afbeelding in je Roll20-bibliotheek, die onder de wezens wordt getoond in plaats van de vakken (alleen cirkels en vierkanten)',
+            def: 'geen',
+          },
           fx: { values: 'Roll20-effect <type>-<kleur> op elk getroffen vak', def: 'geen' },
           sounds: { values: 'namen van jukeboxnummers', def: 'geen' },
           turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
@@ -2589,6 +3109,11 @@ const SmartAoEMod = (() => {
             values:
               'geen reddingsworp (aangenomen als er geen --saveFormula is) / attribuutnaam, waarde om personages uit te sluiten',
             def: 'false / geen',
+          },
+          evasion: {
+            values:
+              'dex, ref of other: wat je eigen --saveFormula gooit / true of false: of Evasion telt, ongeacht de reddingsworp',
+            def: 'volgens de reddingsworp / auto',
           },
           damageFormula: {
             values: 'getal of worp voor elk; negatief geneest; formule 2 kan los gebruikt worden',
@@ -2613,7 +3138,8 @@ const SmartAoEMod = (() => {
             def: 'geen',
           },
           zeroHP: {
-            values: 'markering als de laatste balk 0 bereikt / het token bij 0 verwijderen',
+            values:
+              'markering als de laatste balk 0 bereikt / het token bij 0 van het bord halen en de GM vragen het te verwijderen of terug te halen',
             def: 'geen / false',
           },
           casterCondition: { values: 'markering op de spreukwerper, of "markering, onFail"', def: 'geen' },
@@ -2632,7 +3158,11 @@ const SmartAoEMod = (() => {
         cube: 'Kubus van 20 ft die vrij zweeft',
         cone: '5e-kegel die rond de spreukwerper draait',
         fireball: 'Fireball: DEX-reddingsworp, halve schade, markering bij 0 HP',
+        extraDamage:
+          'Extra schade door eigenschappen, alles in één worp: een ademwapen van 1d10 met Brutal Strike, Frenzy en Rage',
         healing: 'Genezing zonder reddingsworp',
+        sheetRoll:
+          'Een schadeworp van het personageblad gebruiken (vereist de Mod Customizable Roll Listener): gooi op het blad, selecteer je token en klik dan op de knop in de chat',
       },
       grid: {
         heading: 'Rasterregels per spelsysteem',
@@ -2685,6 +3215,10 @@ const SmartAoEMod = (() => {
           [
             'Lagen in Jumpgate',
             'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen.',
+          ],
+          [
+            'Traag hertekenen',
+            'Elk vak wordt opnieuw getekend telkens als het besturingstoken beweegt. Gaat dat traag op je computer, teken dan minder met `--outlineOnly|true` of `--aoeImage`. Wil je dat overal gebruiken, zet het dan in de instelling Standaardparameters.',
           ],
           [
             'Vastgemaakte vierkanten en cirkels',
@@ -2749,6 +3283,8 @@ const SmartAoEMod = (() => {
       spells: 'Spell Templates',
       spell: '{name}',
       macro: 'Spell Templates Macro',
+      evasion: 'Evasion',
+      removed: 'Tokens at 0 HP',
     },
     welcome: {
       body: '**SmartAoE {version}** is ready. Select a caster’s token and pick a spell template, or open the Help handout for every option.',
@@ -2769,10 +3305,20 @@ const SmartAoEMod = (() => {
       allBooks: 'All books',
       rules2014: '2014 list',
       rules2024: '2024 list',
+      applyAll: 'Apply all',
+      apply: 'Apply',
+      undo: 'Undo',
+      undoAll: 'Undo all',
+      delete: 'Delete',
+      deleteAll: 'Delete all',
+      bringBack: 'Bring back',
+      bringAllBack: 'Bring all back',
+      evasion: 'Evasion',
     },
     values: {
       on: 'On',
       off: 'Off',
+      none: 'None',
     },
     menu: {
       body: 'Select the caster’s token first, then choose what to draw.',
@@ -2810,6 +3356,11 @@ const SmartAoEMod = (() => {
         label: 'Show the ready message at load',
         desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
+      defaultParameters: {
+        label: 'Default parameters',
+        hint: 'type none to clear',
+        desc: 'Parameters added to every spell template and every button of the shapes menu, such as --aoeLayer|map. They replace the template’s own; parameters you type in a command replace them.',
+      },
     },
     spells: {
       intro:
@@ -2839,6 +3390,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Evasion',
+      improved: 'Improved Evasion',
+      none: 'None',
+      follow: 'Same as character',
+      blocked: '{name} unavailable: {condition}',
+      select: 'Select one or more tokens and run this again to set their Evasion.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (this token)',
+      fromCharacter: '{name}: {value} (its character)',
+      fromMarker: '{name}: {value} (its marker)',
+      character: 'Every token of the character',
+      token: 'Only the selected tokens',
+      marker: 'Token markers',
+      markerNote: 'A token with one of these markers has Evasion while the marker is on it.',
+      markerQuery: 'Name of the token marker',
+      markerClear: 'Forget {marker}',
+      rules:
+        'It counts for Dexterity saves (D&D 5e) and Reflex saves (Pathfinder 1e) against an AoE that does half damage on a success.',
+      noMarker: 'There is no token marker called "{marker}" in this game.',
+      badCommand: 'Use the buttons of the Evasion card to set who has Evasion.',
+    },
+    removed: {
+      body: 'These tokens reached 0 HP. They are now at the back of the map layer, and nothing is deleted until you choose.',
+      all: 'All of them',
+      unnamed: 'Unnamed token',
+      none: 'No tokens are waiting to be deleted.',
+      notWaiting: 'Those tokens are no longer waiting: they were deleted or brought back already.',
+      deleted: 'Deleted: {names}',
+      restored: 'Brought back: {names}',
+    },
     messages: {
       helpLink: 'Open the SmartAoE help handout',
       helpMissing: 'Could not create the help handout; see the API console.',
@@ -2851,6 +3433,12 @@ const SmartAoEMod = (() => {
       damageApplied: 'Applied {amount} damage to {name}',
       healed: 'Healed {name} by {amount}',
       healedMax: 'Healed {name} by {amount} (at maximum)',
+      undone: 'Undone for {name}',
+      tokenGone: '{name} is no longer on the map',
+      alreadyApplied: 'That has been applied already. Use Undo first to apply it again.',
+      nothingToUndo: 'There is nothing left to undo there.',
+      damageSet: '{name}: {amount} damage, ready to apply',
+      leftOut: '{name} is left out of Apply all',
       resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
       resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
       coneWidth: 'Unable to work out the cone width, so a 90° cone is used.',
@@ -2863,6 +3451,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Only the GM can do that.',
       badSetting: '"{value}" is not a value for the setting {key}.',
       badSettingHint: 'Open Settings and pick a value from the list.',
+      casterOnly: 'Only the GM and the player who cast this AoE can do that.',
+      cardGone: 'That card is too old to use. SmartAoE keeps the results of the last {count} cards.',
+      undoFirst: 'The damage for {name} has been applied already. Undo it before you change it.',
+      damageNumber:
+        '"{value}" is not a whole number. Type the damage, a minus number to heal, or x to leave the target out.',
+      defaultRolls:
+        'Default parameters can’t hold inline rolls, because they would be rolled only once. Write the roll as <<8d6>> instead of [[8d6]].',
+      noShape: 'That is not a shape. Pick one from the shapes menu.',
+      imageShape: 'Only circles and squares can show an image. Leave out --aoeImage for other shapes.',
+      imageSource:
+        'Roll20 can’t use that image. --aoeImage needs the address of an image in your Roll20 library, which starts with https://files.d20.io/images/.',
+      saveType: 'Unknown --saveType value. Use dex, ref or other.',
       selectToken: 'Select a token or give a token id to go on.',
       selectCaster: 'Select the caster’s token, or give its id with --selectedID.',
       selectTokenToPing: 'Select a token, or give its token id, to ping it.',
@@ -2920,6 +3520,8 @@ const SmartAoEMod = (() => {
       pass: 'P',
       fail: 'F',
       unnamed: 'Target_{n}',
+      editQuery: 'Damage for {name} (x leaves it out)',
+      editTitle: 'Change the damage, or leave this target out',
     },
     handout: {
       versionLabel: 'Version',
@@ -2934,7 +3536,7 @@ const SmartAoEMod = (() => {
           'Select the caster’s token and run `!smartaoe menu`, then pick a spell template (or run a `!smartaoe` macro of your own; the `AoEGenerator` macro whispers a menu of plain shapes).',
           'Move the control token (the reticle) to aim; cones and lines run from the caster towards it.',
           'Select the control token and run `!smarttrigger` (token action Trigger-ALL). Saves are rolled and a results card is posted.',
-          'With `--autoApply|true` damage and markers are applied at once; otherwise use the buttons on the card.',
+          'With `--autoApply|true` damage and markers are applied at once; otherwise use Apply all or the buttons on the card. Click a target’s damage to change it or leave the target out, and use Undo to take a result back.',
           'Delete the control token (or use `--instant|true`) to remove the AoE.',
         ],
       },
@@ -2963,6 +3565,8 @@ const SmartAoEMod = (() => {
           'Whisper the spell templates menu; add 2014, 2024, tce or all for another list, or macro to make the AoESpells macro.',
         spell: 'Create the AoE of one spell template for the selected token; extra parameters are added after it.',
         set: 'Show the settings, or change one (GM only).',
+        evasion: 'Set which characters, tokens or token markers have Evasion or Improved Evasion (GM only).',
+        removed: 'List the tokens removed at 0 HP, to delete them or bring them back (GM only).',
         help: 'Rebuild this help handout and whisper a link to it.',
         trigger:
           'Trigger the selected control token’s AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE squares also works.',
@@ -2972,7 +3576,7 @@ const SmartAoEMod = (() => {
         remove: 'Remove all AoEs and control tokens linked to the selected token.',
         clearCache:
           'Forget every stored AoE link in the game (tokens and drawings stay). Use only if links are corrupted.',
-        apply: 'Used by the chat card’s apply buttons. Not normally typed by hand.',
+        apply: 'Used by the buttons on the results card. Not normally typed by hand.',
       },
       params: {
         heading: '!smartaoe parameters',
@@ -3014,6 +3618,11 @@ const SmartAoEMod = (() => {
           isDrawing: { values: 'control token drawing flag / tooltip text', def: 'false / none' },
           aoeColor: { values: '#RRGGBBAA fill / #RRGGBB outline, or player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'grid-line colour (alpha 00 hides) / outline without fill', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              'address of an image in your Roll20 library, shown under the creatures instead of the squares (circles and squares only)',
+            def: 'none',
+          },
           fx: { values: 'Roll20 effect <type>-<colour> on each affected square', def: 'none' },
           sounds: { values: 'jukebox track names', def: 'none' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -3021,6 +3630,11 @@ const SmartAoEMod = (() => {
           noSave: {
             values: 'no save (assumed when there is no --saveFormula) / attrName, value to leave characters out',
             def: 'false / none',
+          },
+          evasion: {
+            values:
+              'dex, ref or other: what a --saveFormula of your own rolls / true or false: whether Evasion counts, whatever the save',
+            def: 'from the save / auto',
           },
           damageFormula: { values: 'number or roll each; negative heals; formula 2 can be used alone', def: 'none' },
           damageType: { values: 'damage type of each formula', def: 'none' },
@@ -3038,7 +3652,11 @@ const SmartAoEMod = (() => {
             def: 'cost 1',
           },
           conditions: { values: 'marker(s) on a failed / passed save (@# adds a number)', def: 'none' },
-          zeroHP: { values: 'marker when the last bar reaches 0 / remove the token at 0', def: 'none / false' },
+          zeroHP: {
+            values:
+              'marker when the last bar reaches 0 / move the token off the board at 0 and ask the GM to delete it or bring it back',
+            def: 'none / false',
+          },
           casterCondition: { values: 'marker on the caster, or "marker, onFail"', def: 'none' },
           cardText: { values: 'card title, subtitles and description (%br% = line break)', def: 'SmartAoE' },
           hideNames: { values: 'show targets as Target_1, Target_2…', def: 'false' },
@@ -3055,7 +3673,11 @@ const SmartAoEMod = (() => {
         cube: '20 ft cube that floats freely',
         cone: '5e cone that turns round the caster',
         fireball: 'Fireball: DEX save, half damage, 0 HP marker',
+        extraDamage:
+          'Extra damage from features, all in one roll: a 1d10 breath weapon with Brutal Strike, Frenzy and Rage',
         healing: 'Healing with no save',
+        sheetRoll:
+          'Use a damage roll made on the character sheet (needs the Customizable Roll Listener Mod): roll on the sheet, select your token, then click the button in chat',
       },
       grid: {
         heading: 'Grid rules by game system',
@@ -3105,6 +3727,10 @@ const SmartAoEMod = (() => {
           [
             'Jumpgate layering',
             'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. The control token stays on top, so you can always move it.',
+          ],
+          [
+            'Slow to redraw',
+            'Every square is drawn again each time the control token moves. If that is slow on your computer, draw less with `--outlineOnly|true` or `--aoeImage`. To use it everywhere, put it in the Default parameters setting.',
           ],
           [
             'Attached squares and circles',
@@ -3165,6 +3791,8 @@ const SmartAoEMod = (() => {
       spells: 'Loitsupohjat',
       spell: '{name}',
       macro: 'Loitsupohjien makro',
+      evasion: 'Väistö',
+      removed: 'Tokenit, joilla 0 HP',
     },
     welcome: {
       body: '**SmartAoE {version}** on valmis. Valitse loitsijan token ja sitten loitsupohja, tai avaa ohjemoniste, jossa ovat kaikki vaihtoehdot.',
@@ -3185,10 +3813,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Kaikki kirjat',
       rules2014: 'Lista 2014',
       rules2024: 'Lista 2024',
+      applyAll: 'Toteuta kaikki',
+      apply: 'Toteuta',
+      undo: 'Kumoa',
+      undoAll: 'Kumoa kaikki',
+      delete: 'Poista',
+      deleteAll: 'Poista kaikki',
+      bringBack: 'Palauta',
+      bringAllBack: 'Palauta kaikki',
+      evasion: 'Väistö',
     },
     values: {
       on: 'Päällä',
       off: 'Pois',
+      none: 'Ei mitään',
     },
     menu: {
       body: 'Valitse ensin loitsijan token ja valitse sitten, mitä piirretään.',
@@ -3226,6 +3864,11 @@ const SmartAoEMod = (() => {
         label: 'Näytä valmiusilmoitus latauksessa',
         desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
       },
+      defaultParameters: {
+        label: 'Oletusparametrit',
+        hint: 'tyhjennä kirjoittamalla none',
+        desc: 'Parametrit, jotka lisätään jokaiseen loitsupohjaan ja muotovalikon jokaiseen painikkeeseen, esimerkiksi --aoeLayer|map. Ne korvaavat loitsupohjan omat parametrit, mutta komentoon kirjoittamasi parametrit ohittavat ne.',
+      },
     },
     spells: {
       intro:
@@ -3254,6 +3897,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Väistö',
+      improved: 'Parannettu väistö',
+      none: 'Ei väistöä',
+      follow: 'Sama kuin hahmolla',
+      blocked: '{name} ei käytettävissä: {condition}',
+      select: 'Valitse yksi tai useampi token ja suorita tämä uudelleen asettaaksesi niiden väistön.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (tämä token)',
+      fromCharacter: '{name}: {value} (tokenin hahmo)',
+      fromMarker: '{name}: {value} (tokenin merkki)',
+      character: 'Kaikki hahmon tokenit',
+      token: 'Vain valitut tokenit',
+      marker: 'Token-merkit',
+      markerNote: 'Tokenilla, jolla on jokin näistä merkeistä, on väistö niin kauan kuin merkki on siinä.',
+      markerQuery: 'Token-merkin nimi',
+      markerClear: 'Unohda {marker}',
+      rules:
+        'Se vaikuttaa DEX-pelastusheittoihin (D&D 5e) ja Reflex-pelastusheittoihin (Pathfinder 1e), kun AoE tekee onnistuneella heitolla puolet vahingosta.',
+      noMarker: 'Tässä pelissä ei ole token-merkkiä nimeltä "{marker}".',
+      badCommand: 'Aseta Väistö-kortin painikkeilla, kenellä on väistö.',
+    },
+    removed: {
+      body: 'Nämä tokenit putosivat 0 HP:hen. Ne ovat nyt karttatason taustalla, eikä mitään poisteta ennen kuin teet valinnan.',
+      all: 'Kaikki',
+      unnamed: 'Nimetön token',
+      none: 'Yksikään token ei odota poistamista.',
+      notWaiting: 'Nuo tokenit eivät enää odota: ne on jo poistettu tai palautettu.',
+      deleted: 'Poistettu: {names}',
+      restored: 'Palautettu: {names}',
+    },
     messages: {
       helpLink: 'Avaa SmartAoE:n ohjemoniste',
       helpMissing: 'Ohjemonisteen luonti epäonnistui; katso API-konsoli.',
@@ -3265,6 +3939,12 @@ const SmartAoEMod = (() => {
       damageApplied: 'Kohteelle {name} tehtiin {amount} vahinkoa',
       healed: 'Kohdetta {name} parannettiin {amount} osumapisteen verran',
       healedMax: 'Kohdetta {name} parannettiin {amount} osumapisteen verran (maksimi saavutettu)',
+      undone: 'Kumottu: {name}',
+      tokenGone: '{name} ei ole enää kartalla',
+      alreadyApplied: 'Tuo on jo toteutettu. Jos haluat toteuttaa sen uudelleen, paina ensin Kumoa.',
+      nothingToUndo: 'Siinä ei ole enää mitään kumottavaa.',
+      damageSet: '{name}: {amount} vahinkoa, valmis toteutettavaksi',
+      leftOut: '{name} jätetään pois Toteuta kaikki -toiminnosta',
       resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
       resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
       coneWidth: 'Kartion leveyttä ei voitu laskea, joten käytetään 90° kartiota.',
@@ -3277,6 +3957,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Vain pelinjohtaja voi tehdä tuon.',
       badSetting: '"{value}" ei ole kelvollinen arvo asetukselle {key}.',
       badSettingHint: 'Avaa Asetukset ja valitse arvo listasta.',
+      casterOnly: 'Vain pelinjohtaja ja tämän AoE:n luonut pelaaja voivat tehdä tuon.',
+      cardGone: 'Tuo kortti on liian vanha käytettäväksi. SmartAoE säilyttää viimeisten {count} kortin tulokset.',
+      undoFirst: 'Kohteen {name} vahinko on jo toteutettu. Kumoa se ennen kuin muutat sitä.',
+      damageNumber:
+        '"{value}" ei ole kokonaisluku. Kirjoita vahinko, negatiivinen luku parantaaksesi tai x jättääksesi kohteen pois.',
+      defaultRolls:
+        'Oletusparametreissa ei voi olla rivinsisäisiä heittoja, koska ne heitettäisiin vain kerran. Kirjoita heitto muodossa <<8d6>> eikä [[8d6]].',
+      noShape: 'Tuo ei ole muoto. Valitse muoto muotovalikosta.',
+      imageShape: 'Vain ympyrät ja neliöt voivat näyttää kuvan. Jätä --aoeImage pois muista muodoista.',
+      imageSource:
+        'Roll20 ei voi käyttää tuota kuvaa. --aoeImage tarvitsee Roll20-kirjastossasi olevan kuvan osoitteen, jonka alku on https://files.d20.io/images/.',
+      saveType: 'Tuntematon --saveType-arvo. Käytä dex, ref tai other.',
       selectToken: 'Valitse token tai anna token-id jatkaaksesi.',
       selectCaster: 'Valitse loitsijan token tai anna sen id parametrilla --selectedID.',
       selectTokenToPing: 'Valitse token tai anna sen token-id, jotta se voidaan pingata.',
@@ -3333,6 +4025,8 @@ const SmartAoEMod = (() => {
       pass: 'O',
       fail: 'E',
       unnamed: 'Kohde_{n}',
+      editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
+      editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
     },
     handout: {
       versionLabel: 'Versio',
@@ -3347,7 +4041,7 @@ const SmartAoEMod = (() => {
           'Valitse loitsijan token ja suorita `!smartaoe menu`, valitse sitten loitsupohja (tai suorita oma `!smartaoe`-makrosi; `AoEGenerator`-makro kuiskaa valikon pelkistä muodoista).',
           'Siirrä ohjaustokenia (tähtäintä) tähdätäksesi; kartiot ja viivat kulkevat loitsijasta sitä kohti.',
           'Valitse ohjaustoken ja suorita `!smarttrigger` (token-toiminto Trigger-ALL). Pelastusheitot heitetään ja tuloskortti julkaistaan.',
-          'Kun `--autoApply|true` on käytössä, vahinko ja merkit lisätään heti; muuten käytä kortin painikkeita.',
+          'Kun `--autoApply|true` on käytössä, vahinko ja merkit lisätään heti; muuten käytä Toteuta kaikki -painiketta tai kortin muita painikkeita. Napsauta kohteen vahinkoa muuttaaksesi sitä tai jättääksesi kohteen pois, ja peru tulos Kumoa-painikkeella.',
           'Poista ohjaustoken (tai käytä `--instant|true`) poistaaksesi AoE:n.',
         ],
       },
@@ -3376,6 +4070,9 @@ const SmartAoEMod = (() => {
           'Kuiskaa loitsupohjien valikko; lisää 2014, 2024, tce tai all toista listaa varten, tai macro luodaksesi AoESpells-makron.',
         spell: 'Luo yhden loitsupohjan AoE valitulle tokenille; lisäparametrit lisätään perään.',
         set: 'Näytä asetukset tai muuta yhtä (vain pelinjohtaja).',
+        evasion:
+          'Aseta, millä hahmoilla, tokeneilla tai token-merkeillä on väistö tai parannettu väistö (vain pelinjohtaja).',
+        removed: 'Listaa 0 HP:n vuoksi siirretyt tokenit, jotta voit poistaa tai palauttaa ne (vain pelinjohtaja).',
         help: 'Rakenna tämä ohjemoniste uudelleen ja kuiskaa linkki siihen.',
         trigger:
           'Laukaise valitun ohjaustokenin AoE (tai sen, jonka id annetaan) kaikkeen sen sisällä olevaan. Myös AoE:n ruudun valitseminen toimii.',
@@ -3385,7 +4082,7 @@ const SmartAoEMod = (() => {
         remove: 'Poista kaikki valittuun tokeniin linkitetyt AoE:t ja ohjaustokenit.',
         clearCache:
           'Unohda kaikki pelin tallennetut AoE-linkit (tokenit ja piirrokset jäävät). Käytä vain, jos linkit ovat rikki.',
-        apply: 'Chat-kortin painikkeiden käyttämä komento. Sitä ei yleensä kirjoiteta käsin.',
+        apply: 'Tuloskortin painikkeiden käyttämä komento. Sitä ei yleensä kirjoiteta käsin.',
       },
       params: {
         heading: '!smartaoe-parametrit',
@@ -3422,10 +4119,7 @@ const SmartAoEMod = (() => {
             values: 'objects/token, gm tai map (map välttää Jumpgaten tasojärjestysongelman)',
             def: 'objects',
           },
-          ids: {
-            values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)',
-            def: 'valinta',
-          },
+          ids: { values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)', def: 'valinta' },
           controlTokName: { values: 'hahmo, jonka oletustokenia käytetään, tai self', def: 'AoEControlToken' },
           controlTokSize: { values: 'koko ruutuina / monipuolisen tokenin puoli', def: '1 / oletus' },
           isDrawing: { values: 'ohjaustokenin piirroslippu / työkaluvihjeen teksti', def: 'false / ei mitään' },
@@ -3433,6 +4127,11 @@ const SmartAoEMod = (() => {
           gridColor: {
             values: 'ruudukkoviivan väri (alfa 00 piilottaa) / ääriviiva ilman täyttöä',
             def: '#000000 / false',
+          },
+          aoeImage: {
+            values:
+              'Roll20-kirjastossasi olevan kuvan osoite; kuva näytetään olentojen alla ruutujen sijaan (vain ympyrät ja neliöt)',
+            def: 'ei mitään',
           },
           fx: { values: 'Roll20-efekti <tyyppi>-<väri> jokaiseen vaikutettuun ruutuun', def: 'ei mitään' },
           sounds: { values: 'jukebox-kappaleiden nimet', def: 'ei mitään' },
@@ -3445,6 +4144,11 @@ const SmartAoEMod = (() => {
             values:
               'ei pelastusheittoa (oletetaan, kun --saveFormula puuttuu) / attrName, value hahmojen poisjättämiseen',
             def: 'false / ei mitään',
+          },
+          evasion: {
+            values:
+              'dex, ref tai other: mitä oma --saveFormula heittää / true tai false: lasketaanko väistö pelastusheitosta riippumatta',
+            def: 'pelastusheitosta / auto',
           },
           damageFormula: {
             values: 'luku tai heitto kullekin; negatiivinen parantaa; kaavaa 2 voi käyttää yksinään',
@@ -3472,7 +4176,8 @@ const SmartAoEMod = (() => {
             def: 'ei mitään',
           },
           zeroHP: {
-            values: 'merkki, kun viimeinen palkki saavuttaa 0 / poista token, kun 0',
+            values:
+              'merkki, kun viimeinen palkki saavuttaa 0 / siirrä token pois pelilaudalta, kun 0, ja kysy pelinjohtajalta, poistetaanko vai palautetaanko se',
             def: 'ei mitään / false',
           },
           casterCondition: { values: 'merkki loitsijaan, tai "merkki, onFail"', def: 'ei mitään' },
@@ -3491,7 +4196,10 @@ const SmartAoEMod = (() => {
         cube: '20 ft kuutio, joka kelluu vapaasti',
         cone: '5e-kartio, joka kääntyy loitsijan ympäri',
         fireball: 'Fireball: DEX-pelastusheitto, puolet vahingosta, 0 HP -merkki',
+        extraDamage: 'Piirteiden lisävahinko yhdessä heitossa: 1d10 henkäysase sekä Raaka isku, Vimma ja Raivo',
         healing: 'Parantaminen ilman pelastusheittoa',
+        sheetRoll:
+          'Käytä hahmolomakkeella tehtyä vahinkoheittoa (vaatii Customizable Roll Listener -Modin): heitä lomakkeella, valitse tokenisi ja napsauta sitten chatin painiketta',
       },
       grid: {
         heading: 'Ruudukkosäännöt pelijärjestelmittäin',
@@ -3544,6 +4252,10 @@ const SmartAoEMod = (() => {
           [
             'Tasojärjestys Jumpgatessa',
             'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä.',
+          ],
+          [
+            'Hidas piirtäminen',
+            'Jokainen ruutu piirretään uudelleen aina, kun ohjaustoken liikkuu. Jos se on koneellasi hidasta, piirrä vähemmän parametrilla `--outlineOnly|true` tai `--aoeImage`. Jos haluat sen käyttöön kaikkialla, lisää se Oletusparametrit-asetukseen.',
           ],
           [
             'Kiinnitetyt neliöt ja ympyrät',
@@ -3607,6 +4319,8 @@ const SmartAoEMod = (() => {
       spells: 'Modèles de sorts',
       spell: '{name}',
       macro: 'Macro des modèles de sorts',
+      evasion: 'Esquive totale',
+      removed: 'Jetons à 0 PV',
     },
     welcome: {
       body: '**SmartAoE {version}** est prêt. Sélectionnez le jeton d’un lanceur de sorts et choisissez un modèle de sort, ou ouvrez le document d’aide pour voir toutes les options.',
@@ -3627,10 +4341,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Tous les livres',
       rules2014: 'Liste 2014',
       rules2024: 'Liste 2024',
+      applyAll: 'Tout appliquer',
+      apply: 'Appliquer',
+      undo: 'Annuler',
+      undoAll: 'Tout annuler',
+      delete: 'Supprimer',
+      deleteAll: 'Tout supprimer',
+      bringBack: 'Remettre',
+      bringAllBack: 'Tout remettre',
+      evasion: 'Esquive totale',
     },
     values: {
       on: 'Activé',
       off: 'Désactivé',
+      none: 'Aucun',
     },
     menu: {
       body: 'Sélectionnez d’abord le jeton du lanceur de sorts, puis choisissez quoi dessiner.',
@@ -3668,6 +4392,11 @@ const SmartAoEMod = (() => {
         label: 'Afficher le message de démarrage au chargement',
         desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque lancement du bac à sable API.',
       },
+      defaultParameters: {
+        label: 'Paramètres par défaut',
+        hint: 'tapez none pour effacer',
+        desc: 'Paramètres ajoutés à chaque modèle de sort et à chaque bouton du menu des formes, par exemple --aoeLayer|map. Ils remplacent ceux du modèle ; les paramètres que vous tapez dans une commande les remplacent.',
+      },
     },
     spells: {
       intro:
@@ -3699,6 +4428,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha',
       },
     },
+    evasion: {
+      evasion: 'Esquive totale',
+      improved: 'Esquive extraordinaire',
+      none: 'Aucune',
+      follow: 'Comme le personnage',
+      blocked: '{name} indisponible : {condition}',
+      select: 'Sélectionnez un ou plusieurs jetons et relancez cette commande pour régler leur Esquive totale.',
+      has: '{name} : {value}',
+      fromToken: '{name} : {value} (ce jeton)',
+      fromCharacter: '{name} : {value} (son personnage)',
+      fromMarker: '{name} : {value} (son marqueur)',
+      character: 'Tous les jetons du personnage',
+      token: 'Seulement les jetons sélectionnés',
+      marker: 'Marqueurs de jeton',
+      markerNote: 'Un jeton qui porte l’un de ces marqueurs a l’Esquive totale tant que le marqueur est présent.',
+      markerQuery: 'Nom du marqueur de jeton',
+      markerClear: 'Oublier {marker}',
+      rules:
+        'Elle compte pour les sauvegardes de Dextérité (D&D 5e) et de Réflexes (Pathfinder 1e) contre une zone d’effet qui inflige la moitié des dégâts en cas de réussite.',
+      noMarker: 'Il n’y a aucun marqueur de jeton appelé « {marker} » dans cette partie.',
+      badCommand: 'Utilisez les boutons de la carte Esquive totale pour choisir qui en bénéficie.',
+    },
+    removed: {
+      body: 'Ces jetons sont tombés à 0 PV. Ils sont maintenant à l’arrière du calque de la carte, et rien n’est supprimé tant que vous n’avez pas choisi.',
+      all: 'Tous',
+      unnamed: 'Jeton sans nom',
+      none: 'Aucun jeton n’attend d’être supprimé.',
+      notWaiting: 'Ces jetons ne sont plus en attente : ils ont déjà été supprimés ou remis en place.',
+      deleted: 'Supprimés : {names}',
+      restored: 'Remis en place : {names}',
+    },
     messages: {
       helpLink: 'Ouvrir le document d’aide de SmartAoE',
       helpMissing: 'Impossible de créer le document d’aide ; voir la console API.',
@@ -3712,6 +4472,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{amount} dégâts appliqués à {name}',
       healed: '{name} soigné de {amount}',
       healedMax: '{name} soigné de {amount} (au maximum)',
+      undone: 'Annulé pour {name}',
+      tokenGone: '{name} n’est plus sur la carte',
+      alreadyApplied: 'C’est déjà appliqué. Utilisez d’abord Annuler pour l’appliquer de nouveau.',
+      nothingToUndo: 'Il n’y a plus rien à annuler ici.',
+      damageSet: '{name} : {amount} dégâts, prêts à être appliqués',
+      leftOut: '{name} est exclu de Tout appliquer',
       resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
       resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
       coneWidth: 'Impossible de déterminer la largeur du cône : un cône de 90° est utilisé.',
@@ -3724,6 +4490,20 @@ const SmartAoEMod = (() => {
       gmOnly: 'Seul le MJ peut faire cela.',
       badSetting: '« {value} » n’est pas une valeur du paramètre {key}.',
       badSettingHint: 'Ouvrez les paramètres et choisissez une valeur dans la liste.',
+      casterOnly: 'Seuls le MJ et le joueur qui a lancé cette zone d’effet peuvent faire cela.',
+      cardGone:
+        'Cette carte est trop ancienne pour être utilisée. SmartAoE garde les résultats des {count} dernières cartes.',
+      undoFirst: 'Les dégâts de {name} ont déjà été appliqués. Annulez-les avant de les modifier.',
+      damageNumber:
+        '« {value} » n’est pas un nombre entier. Tapez les dégâts, un nombre négatif pour soigner, ou x pour exclure la cible.',
+      defaultRolls:
+        'Les paramètres par défaut ne peuvent pas contenir de jets en ligne, car ceux-ci ne seraient lancés qu’une seule fois. Écrivez le jet <<8d6>> au lieu de [[8d6]].',
+      noShape: 'Ce n’est pas une forme. Choisissez-en une dans le menu des formes.',
+      imageShape:
+        'Seuls les cercles et les carrés peuvent afficher une image. Omettez --aoeImage pour les autres formes.',
+      imageSource:
+        'Roll20 ne peut pas utiliser cette image. --aoeImage a besoin de l’adresse d’une image de votre bibliothèque Roll20, qui commence par https://files.d20.io/images/.',
+      saveType: 'Valeur de --saveType inconnue. Utilisez dex, ref ou other.',
       selectToken: 'Sélectionnez un jeton ou donnez un id de jeton pour continuer.',
       selectCaster: 'Sélectionnez le jeton du lanceur de sorts, ou donnez son id avec --selectedID.',
       selectTokenToPing: 'Sélectionnez un jeton, ou donnez son id, pour le signaler.',
@@ -3782,6 +4562,8 @@ const SmartAoEMod = (() => {
       pass: 'R',
       fail: 'É',
       unnamed: 'Cible_{n}',
+      editQuery: 'Dégâts pour {name} (x pour exclure la cible)',
+      editTitle: 'Modifier les dégâts ou exclure cette cible',
     },
     handout: {
       versionLabel: 'Version',
@@ -3796,7 +4578,7 @@ const SmartAoEMod = (() => {
           'Sélectionnez le jeton du lanceur de sorts et lancez `!smartaoe menu`, puis choisissez un modèle de sort (ou lancez une macro `!smartaoe` de votre cru ; la macro `AoEGenerator` chuchote un menu de formes simples).',
           'Déplacez le jeton de contrôle (le réticule) pour viser ; les cônes et les lignes partent du lanceur vers lui.',
           'Sélectionnez le jeton de contrôle et lancez `!smarttrigger` (action de jeton Trigger-ALL). Les jets de sauvegarde sont lancés et une carte de résultats est publiée.',
-          'Avec `--autoApply|true`, les dégâts et les marqueurs sont appliqués tout de suite ; sinon, utilisez les boutons de la carte.',
+          'Avec `--autoApply|true`, les dégâts et les marqueurs sont appliqués tout de suite ; sinon, utilisez Tout appliquer ou les boutons de la carte. Cliquez sur les dégâts d’une cible pour les modifier ou exclure la cible, et utilisez Annuler pour revenir sur un résultat.',
           'Supprimez le jeton de contrôle (ou utilisez `--instant|true`) pour retirer la zone d’effet.',
         ],
       },
@@ -3826,6 +4608,9 @@ const SmartAoEMod = (() => {
         spell:
           'Crée la zone d’un modèle de sort pour le jeton sélectionné ; les paramètres supplémentaires viennent après.',
         set: 'Affiche les paramètres, ou en modifie un (MJ seulement).',
+        evasion:
+          'Choisit quels personnages, jetons ou marqueurs de jeton ont l’Esquive totale ou l’Esquive extraordinaire (MJ seulement).',
+        removed: 'Liste les jetons retirés à 0 PV, pour les supprimer ou les remettre en place (MJ seulement).',
         help: 'Reconstruit ce document d’aide et chuchote un lien vers lui.',
         trigger:
           'Déclenche la zone du jeton de contrôle sélectionné (ou celle dont l’id est donné) sur tout ce qu’elle contient. Sélectionner une des cases de la zone fonctionne aussi.',
@@ -3835,7 +4620,7 @@ const SmartAoEMod = (() => {
         remove: 'Retire toutes les zones et tous les jetons de contrôle liés au jeton sélectionné.',
         clearCache:
           'Oublie tous les liens de zone enregistrés dans la partie (les jetons et les dessins restent). À n’utiliser que si les liens sont corrompus.',
-        apply: 'Utilisée par les boutons Appliquer de la carte de chat. On ne la tape normalement pas à la main.',
+        apply: 'Utilisée par les boutons de la carte de résultats. On ne la tape normalement pas à la main.',
       },
       params: {
         heading: 'Paramètres de !smartaoe',
@@ -3888,6 +4673,11 @@ const SmartAoEMod = (() => {
             values: 'couleur des lignes de grille (alpha 00 les masque) / contour sans remplissage',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'adresse d’une image de votre bibliothèque Roll20, affichée sous les créatures à la place des cases (cercles et carrés seulement)',
+            def: 'aucune',
+          },
           fx: { values: 'effet Roll20 <type>-<couleur> sur chaque case affectée', def: 'aucun' },
           sounds: { values: 'noms de pistes du juke-box', def: 'aucun' },
           turnorder: { values: 'nom, valeur, formule, linked', def: 'linked' },
@@ -3898,6 +4688,11 @@ const SmartAoEMod = (() => {
           noSave: {
             values: 'pas de sauvegarde (supposé sans --saveFormula) / nomAttribut, valeur pour exclure des personnages',
             def: 'false / aucun',
+          },
+          evasion: {
+            values:
+              'dex, ref ou other : ce que lance votre propre --saveFormula / true ou false : si l’Esquive totale compte, quelle que soit la sauvegarde',
+            def: 'selon la sauvegarde / auto',
           },
           damageFormula: {
             values: 'nombre ou jet pour chacune ; négatif soigne ; la formule 2 peut être utilisée seule',
@@ -3918,7 +4713,11 @@ const SmartAoEMod = (() => {
             def: 'coût 1',
           },
           conditions: { values: 'marqueur(s) sur une sauvegarde ratée / réussie (@# ajoute un nombre)', def: 'aucun' },
-          zeroHP: { values: 'marqueur quand la dernière barre atteint 0 / retirer le jeton à 0', def: 'aucun / false' },
+          zeroHP: {
+            values:
+              'marqueur quand la dernière barre atteint 0 / retirer le jeton du plateau à 0 et demander au MJ de le supprimer ou de le remettre',
+            def: 'aucun / false',
+          },
           casterCondition: { values: 'marqueur sur le lanceur, ou "marqueur, onFail"', def: 'aucun' },
           cardText: { values: 'titre, sous-titres et description de la carte (%br% = saut de ligne)', def: 'SmartAoE' },
           hideNames: { values: 'affiche les cibles comme Target_1, Target_2…', def: 'false' },
@@ -3935,7 +4734,11 @@ const SmartAoEMod = (() => {
         cube: 'Cube de 20 ft qui flotte librement',
         cone: 'Cône 5e qui tourne autour du lanceur',
         fireball: 'Fireball : sauvegarde de DEX, moitié des dégâts, marqueur à 0 PV',
+        extraDamage:
+          'Dégâts supplémentaires d’aptitudes, en un seul jet : un souffle à 1d10 avec Frappe brutale, Frénésie et Rage',
         healing: 'Soins sans sauvegarde',
+        sheetRoll:
+          'Utiliser un jet de dégâts fait sur la fiche de personnage (nécessite le Mod Customizable Roll Listener) : lancez les dés sur la fiche, sélectionnez votre jeton, puis cliquez sur le bouton dans le chat',
       },
       grid: {
         heading: 'Règles de grille par système de jeu',
@@ -3988,6 +4791,10 @@ const SmartAoEMod = (() => {
           [
             'Calques dans Jumpgate',
             'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer.',
+          ],
+          [
+            'Affichage lent',
+            'Toutes les cases sont redessinées à chaque déplacement du jeton de contrôle. Si c’est lent sur votre ordinateur, dessinez-en moins avec `--outlineOnly|true` ou `--aoeImage`. Pour l’utiliser partout, mettez-le dans Paramètres par défaut.',
           ],
           [
             'Carrés et cercles attachés',
@@ -4051,6 +4858,8 @@ const SmartAoEMod = (() => {
       spells: 'Zaubervorlagen',
       spell: '{name}',
       macro: 'Makro für Zaubervorlagen',
+      evasion: 'Entrinnen',
+      removed: 'Token mit 0 TP',
     },
     welcome: {
       body: '**SmartAoE {version}** ist bereit. Wähle das Token eines Zauberwirkers und eine Zaubervorlage oder öffne das Hilfe-Handout für alle Optionen.',
@@ -4071,10 +4880,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Alle Bücher',
       rules2014: 'Liste 2014',
       rules2024: 'Liste 2024',
+      applyAll: 'Alle anwenden',
+      apply: 'Anwenden',
+      undo: 'Rückgängig',
+      undoAll: 'Alle rückgängig',
+      delete: 'Löschen',
+      deleteAll: 'Alle löschen',
+      bringBack: 'Zurückholen',
+      bringAllBack: 'Alle zurückholen',
+      evasion: 'Entrinnen',
     },
     values: {
       on: 'An',
       off: 'Aus',
+      none: 'Keine',
     },
     menu: {
       body: 'Wähle zuerst das Token des Zauberwirkers und dann, was gezeichnet werden soll.',
@@ -4112,6 +4931,11 @@ const SmartAoEMod = (() => {
         label: 'Bereit-Meldung beim Laden zeigen',
         desc: 'Flüstert dem SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
+      defaultParameters: {
+        label: 'Standardparameter',
+        hint: 'zum Leeren none eingeben',
+        desc: 'Parameter, die jeder Zaubervorlage und jeder Schaltfläche des Formenmenüs hinzugefügt werden, zum Beispiel --aoeLayer|map. Sie ersetzen die Parameter der Vorlage; Parameter, die du in einem Befehl eintippst, ersetzen wiederum sie.',
+      },
     },
     spells: {
       intro:
@@ -4142,6 +4966,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Entrinnen',
+      improved: 'Verbessertes Entrinnen',
+      none: 'Keines',
+      follow: 'Wie der Charakter',
+      blocked: '{name} nicht verfügbar: {condition}',
+      select: 'Wähle ein oder mehrere Token und führe dies erneut aus, um ihr Entrinnen festzulegen.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (dieses Token)',
+      fromCharacter: '{name}: {value} (sein Charakter)',
+      fromMarker: '{name}: {value} (sein Marker)',
+      character: 'Alle Token des Charakters',
+      token: 'Nur die gewählten Token',
+      marker: 'Token-Marker',
+      markerNote: 'Ein Token mit einem dieser Marker hat Entrinnen, solange der Marker darauf liegt.',
+      markerQuery: 'Name des Token-Markers',
+      markerClear: '{marker} vergessen',
+      rules:
+        'Es gilt für Geschicklichkeitsrettungswürfe (D&D 5e) und Reflexwürfe (Pathfinder 1e) gegen einen AoE, der bei einem Erfolg halben Schaden verursacht.',
+      noMarker: 'In diesem Spiel gibt es keinen Token-Marker namens „{marker}“.',
+      badCommand: 'Lege mit den Schaltflächen der Entrinnen-Karte fest, wer Entrinnen hat.',
+    },
+    removed: {
+      body: 'Diese Token sind auf 0 TP gefallen. Sie liegen jetzt ganz hinten auf der Kartenebene, und nichts wird gelöscht, bis du dich entscheidest.',
+      all: 'Alle zusammen',
+      unnamed: 'Unbenanntes Token',
+      none: 'Es warten keine Token darauf, gelöscht zu werden.',
+      notWaiting: 'Diese Token warten nicht mehr: Sie wurden bereits gelöscht oder zurückgeholt.',
+      deleted: 'Gelöscht: {names}',
+      restored: 'Zurückgeholt: {names}',
+    },
     messages: {
       helpLink: 'SmartAoE-Hilfe-Handout öffnen',
       helpMissing: 'Das Hilfe-Handout konnte nicht erstellt werden; siehe API-Konsole.',
@@ -4155,6 +5010,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name} erleidet {amount} Schaden',
       healed: '{name} um {amount} geheilt',
       healedMax: '{name} um {amount} geheilt (Maximum erreicht)',
+      undone: 'Für {name} rückgängig gemacht',
+      tokenGone: '{name} ist nicht mehr auf der Karte',
+      alreadyApplied: 'Das wurde bereits angewendet. Nutze zuerst „Rückgängig“, um es erneut anzuwenden.',
+      nothingToUndo: 'Hier gibt es nichts mehr rückgängig zu machen.',
+      damageSet: '{name}: {amount} Schaden, bereit zum Anwenden',
+      leftOut: '{name} wird bei „Alle anwenden“ ausgelassen',
       resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
       resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
       coneWidth: 'Die Kegelbreite ließ sich nicht ermitteln, daher wird ein 90°-Kegel verwendet.',
@@ -4167,6 +5028,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Nur der SL kann das tun.',
       badSetting: '„{value}“ ist kein Wert für die Einstellung {key}.',
       badSettingHint: 'Öffne die Einstellungen und wähle einen Wert aus der Liste.',
+      casterOnly: 'Das können nur der SL und der Spieler, der diesen AoE gewirkt hat.',
+      cardGone: 'Diese Karte ist zu alt. SmartAoE speichert nur die Ergebnisse der letzten {count} Karten.',
+      undoFirst: 'Der Schaden für {name} wurde bereits angewendet. Mache ihn rückgängig, bevor du ihn änderst.',
+      damageNumber:
+        '„{value}“ ist keine ganze Zahl. Gib den Schaden ein, eine negative Zahl zum Heilen oder x, um das Ziel auszulassen.',
+      defaultRolls:
+        'Standardparameter können keine Inline-Würfe enthalten, weil diese nur einmal gewürfelt würden. Schreibe den Wurf als <<8d6>> statt [[8d6]].',
+      noShape: 'Das ist keine Form. Wähle eine aus dem Formenmenü.',
+      imageShape: 'Nur Kreise und Quadrate können ein Bild zeigen. Lass --aoeImage bei anderen Formen weg.',
+      imageSource:
+        'Roll20 kann dieses Bild nicht verwenden. --aoeImage braucht die Adresse eines Bildes aus deiner Roll20-Bibliothek, die mit https://files.d20.io/images/ beginnt.',
+      saveType: 'Unbekannter Wert für --saveType. Verwende dex, ref oder other.',
       selectToken: 'Wähle ein Token oder gib eine Token-ID an, um fortzufahren.',
       selectCaster: 'Wähle das Token des Zauberwirkers oder gib seine ID mit --selectedID an.',
       selectTokenToPing: 'Wähle ein Token oder gib seine Token-ID an, um es anzupingen.',
@@ -4225,6 +5098,8 @@ const SmartAoEMod = (() => {
       pass: 'E',
       fail: 'M',
       unnamed: 'Ziel_{n}',
+      editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
+      editTitle: 'Schaden ändern oder dieses Ziel auslassen',
     },
     handout: {
       versionLabel: 'Version',
@@ -4239,7 +5114,7 @@ const SmartAoEMod = (() => {
           'Wähle das Token des Zauberwirkers, führe `!smartaoe menu` aus und wähle eine Zaubervorlage (oder führe ein eigenes `!smartaoe`-Makro aus; das Makro `AoEGenerator` flüstert ein Menü mit einfachen Formen).',
           'Bewege das Steuer-Token (das Fadenkreuz) zum Zielen; Kegel und Linien verlaufen vom Zauberwirker aus darauf zu.',
           'Wähle das Steuer-Token und führe `!smarttrigger` aus (Token-Aktion Trigger-ALL). Die Rettungswürfe werden gewürfelt und eine Ergebniskarte erscheint im Chat.',
-          'Mit `--autoApply|true` werden Schaden und Marker sofort angewendet; sonst nutze die Schaltflächen auf der Karte.',
+          'Mit `--autoApply|true` werden Schaden und Marker sofort angewendet; sonst nutze „Alle anwenden“ oder die Schaltflächen auf der Karte. Klicke auf den Schaden eines Ziels, um ihn zu ändern oder das Ziel auszulassen, und nimm ein Ergebnis mit „Rückgängig“ zurück.',
           'Lösche das Steuer-Token (oder nutze `--instant|true`), um den AoE zu entfernen.',
         ],
       },
@@ -4268,6 +5143,9 @@ const SmartAoEMod = (() => {
           'Flüstert das Menü der Zaubervorlagen; füge 2014, 2024, tce oder all für eine andere Liste hinzu, oder macro, um das Makro AoESpells zu erstellen.',
         spell: 'Erstellt den AoE einer Zaubervorlage für das gewählte Token; zusätzliche Parameter folgen danach.',
         set: 'Zeigt die Einstellungen oder ändert eine davon (nur SL).',
+        evasion:
+          'Legt fest, welche Charaktere, Token oder Token-Marker Entrinnen oder Verbessertes Entrinnen haben (nur SL).',
+        removed: 'Listet die bei 0 TP entfernten Token auf, um sie zu löschen oder zurückzuholen (nur SL).',
         help: 'Erstellt dieses Hilfe-Handout neu und flüstert einen Link dazu.',
         trigger:
           'Löst den AoE des gewählten Steuer-Tokens (oder den mit der angegebenen ID) auf alles darin aus. Man kann auch eines der AoE-Felder wählen.',
@@ -4277,7 +5155,7 @@ const SmartAoEMod = (() => {
         remove: 'Entfernt alle AoEs und Steuer-Token, die mit dem gewählten Token verknüpft sind.',
         clearCache:
           'Vergisst jede gespeicherte AoE-Verknüpfung im Spiel (Token und Zeichnungen bleiben). Nur verwenden, wenn die Verknüpfungen beschädigt sind.',
-        apply: 'Wird von den Anwenden-Schaltflächen der Chat-Karte verwendet. Normalerweise nicht von Hand getippt.',
+        apply: 'Wird von den Schaltflächen der Ergebniskarte verwendet. Normalerweise nicht von Hand getippt.',
       },
       params: {
         heading: '!smartaoe-Parameter',
@@ -4327,6 +5205,11 @@ const SmartAoEMod = (() => {
             values: 'Farbe der Rasterlinien (Alpha 00 blendet sie aus) / Umriss ohne Füllung',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'Adresse eines Bildes aus deiner Roll20-Bibliothek, das statt der Felder unter den Kreaturen gezeigt wird (nur Kreise und Quadrate)',
+            def: 'keines',
+          },
           fx: { values: 'Roll20-Effekt <Typ>-<Farbe> auf jedem betroffenen Feld', def: 'keiner' },
           sounds: { values: 'Namen von Jukebox-Titeln', def: 'keine' },
           turnorder: { values: 'Name, Wert, Formel, linked', def: 'linked' },
@@ -4338,6 +5221,11 @@ const SmartAoEMod = (() => {
             values:
               'kein Rettungswurf (angenommen, wenn --saveFormula fehlt) / Attributname, Wert, um Charaktere auszulassen',
             def: 'false / keiner',
+          },
+          evasion: {
+            values:
+              'dex, ref oder other: was eine eigene --saveFormula würfelt / true oder false: ob Entrinnen zählt, egal bei welchem Rettungswurf',
+            def: 'aus dem Rettungswurf / auto',
           },
           damageFormula: {
             values: 'Zahl oder Wurf je Formel; negativ heilt; Formel 2 kann allein verwendet werden',
@@ -4362,7 +5250,8 @@ const SmartAoEMod = (() => {
             def: 'keine',
           },
           zeroHP: {
-            values: 'Marker, wenn die letzte Leiste 0 erreicht / Token bei 0 entfernen',
+            values:
+              'Marker, wenn die letzte Leiste 0 erreicht / Token bei 0 vom Spielfeld nehmen und den SL fragen, ob es gelöscht oder zurückgeholt werden soll',
             def: 'keiner / false',
           },
           casterCondition: { values: 'Marker auf dem Zauberwirker, oder "Marker, onFail"', def: 'keiner' },
@@ -4381,7 +5270,11 @@ const SmartAoEMod = (() => {
         cube: '20-Fuß-Würfel, der frei schwebt',
         cone: '5e-Kegel, der sich um den Zauberwirker dreht',
         fireball: 'Fireball: GES-Rettungswurf, halber Schaden, Marker bei 0 TP',
+        extraDamage:
+          'Zusätzlicher Schaden durch Merkmale, alles in einem Wurf: eine Odemwaffe mit 1d10 plus Brutaler Schlag, Raserei und Kampfrausch',
         healing: 'Heilung ohne Rettungswurf',
+        sheetRoll:
+          'Einen Schadenswurf vom Charakterbogen verwenden (benötigt den Mod Customizable Roll Listener): Würfle auf dem Bogen, wähle dein Token und klicke dann auf die Schaltfläche im Chat',
       },
       grid: {
         heading: 'Rasterregeln nach Spielsystem',
@@ -4434,6 +5327,10 @@ const SmartAoEMod = (() => {
           [
             'Ebenen in Jumpgate',
             'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst.',
+          ],
+          [
+            'Langsames Neuzeichnen',
+            'Bei jeder Bewegung des Steuer-Tokens wird jedes Feld neu gezeichnet. Wenn das auf deinem Computer langsam ist, zeichne weniger mit `--outlineOnly|true` oder `--aoeImage`. Damit es überall gilt, trage es in der Einstellung Standardparameter ein.',
           ],
           [
             'Mitgeführte Quadrate und Kreise',
@@ -4497,6 +5394,8 @@ const SmartAoEMod = (() => {
       spells: 'Πρότυπα ξορκιών',
       spell: '{name}',
       macro: 'Μακροεντολή προτύπων ξορκιών',
+      evasion: 'Αποφυγή',
+      removed: 'Πιόνια με 0 HP',
     },
     welcome: {
       body: 'Το **SmartAoE {version}** είναι έτοιμο. Επιλέξτε το πιόνι του μάγου και διαλέξτε ένα πρότυπο ξορκιού, ή ανοίξτε το φυλλάδιο Βοήθειας για όλες τις επιλογές.',
@@ -4517,10 +5416,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Όλα τα βιβλία',
       rules2014: 'Λίστα 2014',
       rules2024: 'Λίστα 2024',
+      applyAll: 'Εφαρμογή όλων',
+      apply: 'Εφαρμογή',
+      undo: 'Αναίρεση',
+      undoAll: 'Αναίρεση όλων',
+      delete: 'Διαγραφή',
+      deleteAll: 'Διαγραφή όλων',
+      bringBack: 'Επαναφορά',
+      bringAllBack: 'Επαναφορά όλων',
+      evasion: 'Αποφυγή',
     },
     values: {
       on: 'Ενεργό',
       off: 'Ανενεργό',
+      none: 'Καμία',
     },
     menu: {
       body: 'Επιλέξτε πρώτα το πιόνι του μάγου και μετά διαλέξτε τι θα σχεδιαστεί.',
@@ -4558,6 +5467,11 @@ const SmartAoEMod = (() => {
         label: 'Εμφάνιση μηνύματος ετοιμότητας στη φόρτωση',
         desc: 'Ψιθυρίζει στον GM μια σύντομη κάρτα με κουμπιά Μενού, Βοήθειας και Ρυθμίσεων κάθε φορά που ξεκινά το API sandbox.',
       },
+      defaultParameters: {
+        label: 'Προεπιλεγμένες παράμετροι',
+        hint: 'γράψτε none για καθαρισμό',
+        desc: 'Παράμετροι που προστίθενται σε κάθε πρότυπο ξορκιού και σε κάθε κουμπί του μενού σχημάτων, όπως --aoeLayer|map. Αντικαθιστούν εκείνες του ίδιου του προτύπου· οι παράμετροι που γράφετε σε μια εντολή αντικαθιστούν αυτές.',
+      },
     },
     spells: {
       intro:
@@ -4589,6 +5503,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Αποφυγή',
+      improved: 'Βελτιωμένη Αποφυγή',
+      none: 'Καμία',
+      follow: 'Όπως ο χαρακτήρας',
+      blocked: '{name} μη διαθέσιμη: {condition}',
+      select: 'Επιλέξτε ένα ή περισσότερα πιόνια και τρέξτε το ξανά για να ορίσετε την Αποφυγή τους.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (αυτό το πιόνι)',
+      fromCharacter: '{name}: {value} (από τον χαρακτήρα)',
+      fromMarker: '{name}: {value} (από το σημάδι)',
+      character: 'Όλα τα πιόνια του χαρακτήρα',
+      token: 'Μόνο τα επιλεγμένα πιόνια',
+      marker: 'Σημάδια πιονιών',
+      markerNote: 'Ένα πιόνι με κάποιο από αυτά τα σημάδια έχει Αποφυγή όσο το σημάδι βρίσκεται πάνω του.',
+      markerQuery: 'Όνομα του σημαδιού πιονιού',
+      markerClear: 'Να ξεχαστεί: {marker}',
+      rules:
+        'Ισχύει για ρίψεις σωτηρίας Επιδεξιότητας (D&D 5e) και Αντανακλαστικών (Pathfinder 1e) απέναντι σε AoE που κάνει τη μισή ζημιά σε επιτυχία.',
+      noMarker: 'Δεν υπάρχει σημάδι πιονιού με όνομα «{marker}» σε αυτό το παιχνίδι.',
+      badCommand: 'Χρησιμοποιήστε τα κουμπιά της κάρτας Αποφυγής για να ορίσετε ποιος έχει Αποφυγή.',
+    },
+    removed: {
+      body: 'Αυτά τα πιόνια έφτασαν στα 0 HP. Βρίσκονται τώρα στο πίσω μέρος της στρώσης του χάρτη και τίποτα δεν διαγράφεται μέχρι να επιλέξετε.',
+      all: 'Όλα',
+      unnamed: 'Πιόνι χωρίς όνομα',
+      none: 'Κανένα πιόνι δεν περιμένει να διαγραφεί.',
+      notWaiting: 'Αυτά τα πιόνια δεν περιμένουν πια: έχουν ήδη διαγραφεί ή επαναφερθεί.',
+      deleted: 'Διαγράφηκαν: {names}',
+      restored: 'Επαναφέρθηκαν: {names}',
+    },
     messages: {
       helpLink: 'Άνοιγμα του φυλλαδίου βοήθειας του SmartAoE',
       helpMissing: 'Δεν ήταν δυνατή η δημιουργία του φυλλαδίου βοήθειας· δείτε την κονσόλα του API.',
@@ -4602,6 +5547,12 @@ const SmartAoEMod = (() => {
       damageApplied: 'Ο/Η {name} δέχτηκε {amount} ζημιά',
       healed: 'Ο/Η {name} θεραπεύτηκε κατά {amount}',
       healedMax: 'Ο/Η {name} θεραπεύτηκε κατά {amount} (στο μέγιστο)',
+      undone: 'Έγινε αναίρεση για: {name}',
+      tokenGone: 'Δεν υπάρχει πια στον χάρτη: {name}',
+      alreadyApplied: 'Αυτό έχει ήδη εφαρμοστεί. Χρησιμοποιήστε πρώτα την Αναίρεση για να το εφαρμόσετε ξανά.',
+      nothingToUndo: 'Δεν έχει μείνει τίποτα για αναίρεση εκεί.',
+      damageSet: '{name}: {amount} ζημιά, έτοιμη για εφαρμογή',
+      leftOut: 'Ο/Η {name} εξαιρείται από την Εφαρμογή όλων',
       resourceSpentUp: '{alias}: χρησιμοποιήθηκαν {cost}. Τώρα έχουν χρησιμοποιηθεί {value} από {limit}.',
       resourceSpentDown: '{alias}: μειώθηκε κατά {cost}. Τρέχουσα τιμή = {value}',
       coneWidth: 'Δεν ήταν δυνατός ο υπολογισμός του πλάτους του κώνου, οπότε χρησιμοποιείται κώνος 90°.',
@@ -4615,6 +5566,20 @@ const SmartAoEMod = (() => {
       gmOnly: 'Μόνο ο GM μπορεί να το κάνει αυτό.',
       badSetting: 'Το «{value}» δεν είναι έγκυρη τιμή για τη ρύθμιση {key}.',
       badSettingHint: 'Ανοίξτε τις Ρυθμίσεις και διαλέξτε μια τιμή από τη λίστα.',
+      casterOnly: 'Μόνο ο GM και ο παίκτης που έκανε αυτό το AoE μπορούν να το κάνουν αυτό.',
+      cardGone:
+        'Αυτή η κάρτα είναι πολύ παλιά για χρήση. Το SmartAoE κρατά τα αποτελέσματα των τελευταίων {count} καρτών.',
+      undoFirst: 'Η ζημιά για {name} έχει ήδη εφαρμοστεί. Αναιρέστε την πριν την αλλάξετε.',
+      damageNumber:
+        'Το «{value}» δεν είναι ακέραιος αριθμός. Γράψτε τη ζημιά, έναν αρνητικό αριθμό για θεραπεία, ή x για να εξαιρεθεί ο στόχος.',
+      defaultRolls:
+        'Οι προεπιλεγμένες παράμετροι δεν μπορούν να περιέχουν ενσωματωμένες ρίψεις, γιατί θα ρίχνονταν μόνο μία φορά. Γράψτε τη ρίψη ως <<8d6>> αντί για [[8d6]].',
+      noShape: 'Αυτό δεν είναι σχήμα. Διαλέξτε ένα από το μενού σχημάτων.',
+      imageShape:
+        'Μόνο οι κύκλοι και τα τετράγωνα μπορούν να δείξουν εικόνα. Παραλείψτε το --aoeImage στα άλλα σχήματα.',
+      imageSource:
+        'Το Roll20 δεν μπορεί να χρησιμοποιήσει αυτή την εικόνα. Το --aoeImage χρειάζεται τη διεύθυνση μιας εικόνας από τη βιβλιοθήκη σας στο Roll20, που αρχίζει με https://files.d20.io/images/.',
+      saveType: 'Άγνωστη τιμή για το --saveType. Χρησιμοποιήστε dex, ref ή other.',
       selectToken: 'Επιλέξτε ένα πιόνι ή δώστε ένα id πιονιού για να συνεχίσετε.',
       selectCaster: 'Επιλέξτε το πιόνι του μάγου ή δώστε το id του με --selectedID.',
       selectTokenToPing: 'Επιλέξτε ένα πιόνι ή δώστε το id του για να το επισημάνετε (ping).',
@@ -4672,6 +5637,8 @@ const SmartAoEMod = (() => {
       pass: 'Ε',
       fail: 'Α',
       unnamed: 'Στόχος_{n}',
+      editQuery: 'Ζημιά για {name} (με x εξαιρείται)',
+      editTitle: 'Αλλάξτε τη ζημιά ή εξαιρέστε αυτόν τον στόχο',
     },
     handout: {
       versionLabel: 'Έκδοση',
@@ -4686,7 +5653,7 @@ const SmartAoEMod = (() => {
           'Επιλέξτε το πιόνι του μάγου και τρέξτε `!smartaoe menu`, μετά διαλέξτε ένα πρότυπο ξορκιού (ή τρέξτε μια δική σας μακροεντολή `!smartaoe`· η μακροεντολή `AoEGenerator` ψιθυρίζει ένα μενού με απλά σχήματα).',
           'Μετακινήστε το πιόνι ελέγχου (το στόχαστρο) για να σημαδέψετε· οι κώνοι και οι γραμμές ξεκινούν από τον μάγο και κατευθύνονται προς αυτό.',
           'Επιλέξτε το πιόνι ελέγχου και τρέξτε `!smarttrigger` (ενέργεια πιονιού Trigger-ALL). Γίνονται οι ρίψεις σωτηρίας και δημοσιεύεται κάρτα αποτελεσμάτων.',
-          'Με `--autoApply|true` η ζημιά και τα σημάδια εφαρμόζονται αμέσως· αλλιώς χρησιμοποιήστε τα κουμπιά της κάρτας.',
+          'Με `--autoApply|true` η ζημιά και τα σημάδια εφαρμόζονται αμέσως· αλλιώς χρησιμοποιήστε την Εφαρμογή όλων ή τα κουμπιά της κάρτας. Κάντε κλικ στη ζημιά ενός στόχου για να την αλλάξετε ή να εξαιρέσετε τον στόχο, και χρησιμοποιήστε την Αναίρεση για να πάρετε πίσω ένα αποτέλεσμα.',
           'Διαγράψτε το πιόνι ελέγχου (ή χρησιμοποιήστε `--instant|true`) για να αφαιρέσετε το AoE.',
         ],
       },
@@ -4715,6 +5682,8 @@ const SmartAoEMod = (() => {
           'Ψιθυρίζει το μενού προτύπων ξορκιών· προσθέστε 2014, 2024, tce ή all για άλλη λίστα, ή macro για να δημιουργηθεί η μακροεντολή AoESpells.',
         spell: 'Δημιουργεί το AoE ενός προτύπου ξορκιού για το επιλεγμένο πιόνι· οι επιπλέον παράμετροι μπαίνουν μετά.',
         set: 'Εμφανίζει τις ρυθμίσεις ή αλλάζει μία (μόνο ο GM).',
+        evasion: 'Ορίζει ποιοι χαρακτήρες, πιόνια ή σημάδια πιονιών έχουν Αποφυγή ή Βελτιωμένη Αποφυγή (μόνο ο GM).',
+        removed: 'Εμφανίζει τα πιόνια που αφαιρέθηκαν στα 0 HP, για διαγραφή ή επαναφορά τους (μόνο ο GM).',
         help: 'Ξαναφτιάχνει αυτό το φυλλάδιο βοήθειας και ψιθυρίζει έναν σύνδεσμο προς αυτό.',
         trigger:
           'Ενεργοποιεί το AoE του επιλεγμένου πιονιού ελέγχου (ή αυτού με το δοσμένο id) σε ό,τι βρίσκεται μέσα του. Λειτουργεί και η επιλογή ενός από τα τετράγωνα του AoE.',
@@ -4724,8 +5693,7 @@ const SmartAoEMod = (() => {
         remove: 'Αφαιρεί όλα τα AoE και τα πιόνια ελέγχου που συνδέονται με το επιλεγμένο πιόνι.',
         clearCache:
           'Ξεχνά κάθε αποθηκευμένη σύνδεση AoE στο παιχνίδι (τα πιόνια και τα σχέδια μένουν). Χρησιμοποιήστε το μόνο αν οι συνδέσεις έχουν αλλοιωθεί.',
-        apply:
-          'Χρησιμοποιείται από τα κουμπιά εφαρμογής της κάρτας συνομιλίας. Συνήθως δεν πληκτρολογείται με το χέρι.',
+        apply: 'Χρησιμοποιείται από τα κουμπιά της κάρτας αποτελεσμάτων. Συνήθως δεν πληκτρολογείται με το χέρι.',
       },
       params: {
         heading: 'Παράμετροι του !smartaoe',
@@ -4778,6 +5746,11 @@ const SmartAoEMod = (() => {
             values: 'χρώμα γραμμών πλέγματος (το alpha 00 τις κρύβει) / περίγραμμα χωρίς γέμισμα',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'διεύθυνση μιας εικόνας από τη βιβλιοθήκη σας στο Roll20, που εμφανίζεται κάτω από τα πλάσματα αντί για τα τετράγωνα του πλέγματος (μόνο για κύκλους και τετράγωνα)',
+            def: 'κανένα',
+          },
           fx: { values: 'εφέ Roll20 <τύπος>-<χρώμα> σε κάθε επηρεαζόμενο τετράγωνο', def: 'κανένα' },
           sounds: { values: 'ονόματα κομματιών jukebox', def: 'κανένα' },
           turnorder: { values: 'όνομα, τιμή, τύπος, linked', def: 'linked' },
@@ -4789,6 +5762,11 @@ const SmartAoEMod = (() => {
             values:
               'χωρίς ρίψη σωτηρίας (εννοείται όταν δεν υπάρχει --saveFormula) / attrName, value για να εξαιρεθούν χαρακτήρες',
             def: 'false / κανένα',
+          },
+          evasion: {
+            values:
+              'dex, ref ή other: τι ρίχνει ένα δικό σας --saveFormula / true ή false: αν μετράει η Αποφυγή, όποια κι αν είναι η ρίψη σωτηρίας',
+            def: 'από τη ρίψη σωτηρίας / auto',
           },
           damageFormula: {
             values: 'αριθμός ή ρίψη για το καθένα· το αρνητικό θεραπεύει· ο τύπος 2 μπορεί να χρησιμοποιηθεί μόνος',
@@ -4816,7 +5794,8 @@ const SmartAoEMod = (() => {
             def: 'κανένα',
           },
           zeroHP: {
-            values: 'σημάδι όταν η τελευταία μπάρα φτάσει στο 0 / αφαίρεση του πιονιού στο 0',
+            values:
+              'σημάδι όταν η τελευταία μπάρα φτάσει στο 0 / μετακίνηση του πιονιού εκτός ταμπλό στο 0 και ερώτηση στον GM αν θα διαγραφεί ή θα επανέλθει',
             def: 'κανένα / false',
           },
           casterCondition: { values: 'σημάδι στον μάγο, ή "marker, onFail"', def: 'κανένα' },
@@ -4835,7 +5814,11 @@ const SmartAoEMod = (() => {
         cube: 'Κύβος 20 ft που αιωρείται ελεύθερα',
         cone: 'Κώνος 5e που περιστρέφεται γύρω από τον μάγο',
         fireball: 'Fireball: ρίψη σωτηρίας DEX, μισή ζημιά, σημάδι στα 0 HP',
+        extraDamage:
+          'Επιπλέον ζημιά από ικανότητες, όλη σε μία ρίψη: ανάσα 1d10 με Βάναυσο Χτύπημα, Φρενίτιδα και Οργή',
         healing: 'Θεραπεία χωρίς ρίψη σωτηρίας',
+        sheetRoll:
+          'Χρήση ρίψης ζημιάς από το φύλλο χαρακτήρα (απαιτεί το Mod Customizable Roll Listener): κάντε τη ρίψη στο φύλλο, επιλέξτε το πιόνι σας και μετά πατήστε το κουμπί στη συνομιλία',
       },
       grid: {
         heading: 'Κανόνες πλέγματος ανά σύστημα παιχνιδιού',
@@ -4885,6 +5868,10 @@ const SmartAoEMod = (() => {
           [
             'Στρώσεις στο Jumpgate',
             'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Προσθέστε `--aoeLayer|map` ή ανανεώστε τον browser. Το πιόνι ελέγχου μένει πάντα από πάνω, ώστε να μπορείτε πάντα να το μετακινήσετε.',
+          ],
+          [
+            'Αργή επανασχεδίαση',
+            'Όλα τα τετράγωνα σχεδιάζονται ξανά κάθε φορά που μετακινείται το πιόνι ελέγχου. Αν αυτό είναι αργό στον υπολογιστή σας, σχεδιάστε λιγότερα με `--outlineOnly|true` ή `--aoeImage`. Για να ισχύει παντού, βάλτε το στη ρύθμιση Προεπιλεγμένες παράμετροι.',
           ],
           [
             'Προσαρτημένα τετράγωνα και κύκλοι',
@@ -4948,6 +5935,8 @@ const SmartAoEMod = (() => {
       spells: 'תבניות לחשים',
       spell: '{name}',
       macro: 'מאקרו תבניות לחשים',
+      evasion: 'התחמקות',
+      removed: 'אסימונים ב-0 HP',
     },
     welcome: {
       body: '**SmartAoE {version}** מוכן. בחרו את האסימון של מטיל הלחש ובחרו תבנית לחש, או פתחו את דף המידע של העזרה לכל האפשרויות.',
@@ -4968,10 +5957,20 @@ const SmartAoEMod = (() => {
       allBooks: 'כל הספרים',
       rules2014: 'רשימת 2014',
       rules2024: 'רשימת 2024',
+      applyAll: 'החל הכול',
+      apply: 'החל',
+      undo: 'בטל',
+      undoAll: 'בטל הכול',
+      delete: 'מחק',
+      deleteAll: 'מחק הכול',
+      bringBack: 'החזר',
+      bringAllBack: 'החזר הכול',
+      evasion: 'התחמקות',
     },
     values: {
       on: 'פועל',
       off: 'כבוי',
+      none: 'אין',
     },
     menu: {
       body: 'בחרו קודם את האסימון של מטיל הלחש, ואז בחרו מה לצייר.',
@@ -5009,6 +6008,11 @@ const SmartAoEMod = (() => {
         label: 'הצג את הודעת "מוכן" בטעינה',
         desc: 'שולח למנחה בלחישה כרטיס קצר עם כפתורי תפריט, עזרה והגדרות בכל פעם שה-API sandbox מתחיל.',
       },
+      defaultParameters: {
+        label: 'פרמטרים של ברירת מחדל',
+        hint: 'הקלידו none כדי לנקות',
+        desc: 'פרמטרים שמתווספים לכל תבנית לחש ולכל כפתור בתפריט הצורות, למשל --aoeLayer|map. הם מחליפים את הפרמטרים של התבנית עצמה; פרמטרים שתקלידו בפקודה מחליפים אותם.',
+      },
     },
     spells: {
       intro:
@@ -5037,6 +6041,36 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'התחמקות',
+      improved: 'התחמקות משופרת',
+      none: 'אין',
+      follow: 'כמו הדמות',
+      blocked: '{name} לא זמינה: {condition}',
+      select: 'בחרו אסימון אחד או יותר והריצו שוב כדי להגדיר להם התחמקות.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (האסימון הזה)',
+      fromCharacter: '{name}: {value} (לפי הדמות)',
+      fromMarker: '{name}: {value} (לפי הסמן)',
+      character: 'כל האסימונים של הדמות',
+      token: 'רק האסימונים הנבחרים',
+      marker: 'סמני אסימון',
+      markerNote: 'לאסימון עם אחד מהסמנים האלה יש התחמקות כל עוד הסמן עליו.',
+      markerQuery: 'שם סמן האסימון',
+      markerClear: 'שכח את {marker}',
+      rules: 'היא תקפה לגלגולי הצלה של זריזות (D&D 5e) ושל רפלקס (Pathfinder 1e) נגד AoE שגורם חצי נזק בהצלחה.',
+      noMarker: 'אין במשחק הזה סמן אסימון בשם "{marker}".',
+      badCommand: 'השתמשו בכפתורים שבכרטיס ההתחמקות כדי להגדיר למי יש התחמקות.',
+    },
+    removed: {
+      body: 'האסימונים האלה הגיעו ל-0 HP. הם נמצאים עכשיו בתחתית שכבת המפה, ושום דבר לא נמחק עד שתבחרו.',
+      all: 'כולם',
+      unnamed: 'אסימון ללא שם',
+      none: 'אין אסימונים שממתינים למחיקה.',
+      notWaiting: 'האסימונים האלה כבר לא ממתינים: הם כבר נמחקו או הוחזרו.',
+      deleted: 'נמחקו: {names}',
+      restored: 'הוחזרו: {names}',
+    },
     messages: {
       helpLink: 'פתחו את דף המידע של SmartAoE',
       helpMissing: 'לא ניתן היה ליצור את דף המידע של העזרה; ראו את קונסולת ה-API.',
@@ -5047,6 +6081,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name} ספג {amount} נזק',
       healed: '{name} נרפא ב-{amount}',
       healedMax: '{name} נרפא ב-{amount} (עד המקסימום)',
+      undone: 'בוטל עבור {name}',
+      tokenGone: '{name} כבר לא על המפה',
+      alreadyApplied: 'זה כבר הוחל. השתמשו קודם ב"בטל" כדי להחיל שוב.',
+      nothingToUndo: 'לא נשאר שם מה לבטל.',
+      damageSet: '{name}: {amount} נזק, מוכן להחלה',
+      leftOut: '{name} לא ייכלל ב"החל הכול"',
       resourceSpentUp: '{alias}: נוצלו {cost}. כעת נוצלו {value} מתוך {limit}.',
       resourceSpentDown: '{alias} הופחת ב-{cost}. ערך נוכחי = {value}',
       coneWidth: 'לא ניתן לחשב את רוחב החרוט, לכן נעשה שימוש בחרוט של 90°.',
@@ -5058,6 +6098,17 @@ const SmartAoEMod = (() => {
       gmOnly: 'רק המנחה יכול לעשות זאת.',
       badSetting: '"{value}" אינו ערך תקין להגדרה {key}.',
       badSettingHint: 'פתחו את ההגדרות ובחרו ערך מהרשימה.',
+      casterOnly: 'רק המנחה והשחקן שהטיל את ה-AoE הזה יכולים לעשות זאת.',
+      cardGone: 'הכרטיס הזה ישן מדי לשימוש. SmartAoE שומר את התוצאות של {count} הכרטיסים האחרונים.',
+      undoFirst: 'הנזק של {name} כבר הוחל. בטלו אותו לפני שתשנו אותו.',
+      damageNumber: '"{value}" אינו מספר שלם. הקלידו את הנזק, מספר שלילי לריפוי, או x כדי להשמיט את המטרה.',
+      defaultRolls:
+        'פרמטרים של ברירת מחדל לא יכולים להכיל גלגולים מוטבעים, כי הם יגולגלו רק פעם אחת. כתבו את הגלגול כ-<<8d6>> במקום [[8d6]].',
+      noShape: 'זו אינה צורה. בחרו אחת מתפריט הצורות.',
+      imageShape: 'רק עיגולים וריבועים יכולים להציג תמונה. השמיטו את --aoeImage בצורות אחרות.',
+      imageSource:
+        'Roll20 לא יכול להשתמש בתמונה הזו. הפרמטר --aoeImage צריך כתובת של תמונה בספרייה שלכם ב-Roll20, שמתחילה ב-https://files.d20.io/images/.',
+      saveType: 'ערך לא מוכר לפרמטר --saveType. השתמשו ב-dex, ref או other.',
       selectToken: 'בחרו אסימון או ציינו מזהה (id) של אסימון כדי להמשיך.',
       selectCaster: 'בחרו את האסימון של מטיל הלחש, או ציינו את המזהה שלו עם --selectedID.',
       selectTokenToPing: 'בחרו אסימון, או ציינו את המזהה שלו, כדי לסמן אותו (ping).',
@@ -5112,6 +6163,8 @@ const SmartAoEMod = (() => {
       pass: 'ה',
       fail: 'נ',
       unnamed: 'מטרה_{n}',
+      editQuery: 'נזק עבור {name} (x משמיט)',
+      editTitle: 'שנו את הנזק, או השמיטו את המטרה הזו',
     },
     handout: {
       versionLabel: 'גרסה',
@@ -5126,7 +6179,7 @@ const SmartAoEMod = (() => {
           'בחרו את האסימון של מטיל הלחש והריצו `!smartaoe menu`, ואז בחרו תבנית לחש (או הריצו מאקרו `!smartaoe` משלכם; המאקרו `AoEGenerator` שולח בלחישה תפריט של צורות פשוטות).',
           'הזיזו את אסימון השליטה (הכוונת) כדי לכוון; חרוטים וקווים יוצאים ממטיל הלחש לכיוונו.',
           'בחרו את אסימון השליטה והריצו `!smarttrigger` (פעולת האסימון Trigger-ALL). גלגולי ההצלה מגולגלים וכרטיס תוצאות מתפרסם.',
-          'עם `--autoApply|true` הנזק והסמנים מוחלים מיד; אחרת השתמשו בכפתורים שעל הכרטיס.',
+          'עם `--autoApply|true` הנזק והסמנים מוחלים מיד; אחרת השתמשו ב"החל הכול" או בכפתורים שעל הכרטיס. לחצו על הנזק של מטרה כדי לשנות אותו או להשמיט את המטרה, והשתמשו ב"בטל" כדי לחזור בכם מתוצאה.',
           'מחקו את אסימון השליטה (או השתמשו ב-`--instant|true`) כדי להסיר את ה-AoE.',
         ],
       },
@@ -5155,6 +6208,8 @@ const SmartAoEMod = (() => {
           'שולח בלחישה את תפריט תבניות הלחשים; הוסיפו 2014, 2024, tce או all לרשימה אחרת, או macro כדי ליצור את המאקרו AoESpells.',
         spell: 'יוצר את ה-AoE של תבנית לחש אחת עבור האסימון הנבחר; פרמטרים נוספים מתווספים אחריו.',
         set: 'מציג את ההגדרות, או משנה אחת מהן (מנחה בלבד).',
+        evasion: 'קובע לאילו דמויות, אסימונים או סמני אסימון יש התחמקות או התחמקות משופרת (מנחה בלבד).',
+        removed: 'מציג את האסימונים שהוסרו ב-0 HP, כדי למחוק אותם או להחזיר אותם (מנחה בלבד).',
         help: 'בונה מחדש את דף המידע הזה ושולח בלחישה קישור אליו.',
         trigger:
           'מפעיל את ה-AoE של אסימון השליטה הנבחר (או זה שהמזהה שלו צוין) על כל מה שבתוכו. גם בחירה של אחת ממשבצות ה-AoE עובדת.',
@@ -5163,7 +6218,7 @@ const SmartAoEMod = (() => {
         rotate: 'מעביר את נקודת המוצא של חרוט לפינה או לצלע הבאה של מטיל הלחש.',
         remove: 'מסיר את כל ה-AoE ואסימוני השליטה המקושרים לאסימון הנבחר.',
         clearCache: 'שוכח את כל קישורי ה-AoE השמורים במשחק (האסימונים והציורים נשארים). השתמשו רק אם הקישורים פגומים.',
-        apply: 'בשימוש כפתורי ההחלה של כרטיס הצ׳אט. בדרך כלל לא מוקלד ידנית.',
+        apply: 'בשימוש הכפתורים שעל כרטיס התוצאות. בדרך כלל לא מוקלד ידנית.',
       },
       params: {
         heading: 'פרמטרים של !smartaoe',
@@ -5180,7 +6235,7 @@ const SmartAoEMod = (() => {
         rows: {
           aoeType: {
             values:
-              'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; הוסיפו "\u2066, float\u2069" לריבועים ולעיגולים כדי לנתק אותם',
+              'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; הוסיפו "⁦, float⁩" לריבועים ולעיגולים כדי לנתק אותם',
             def: 'line',
           },
           radius: { values: 'מספר עם יחידות (30ft, 6u), מספר בלבד = פיקסלים, או variable', def: 'variable' },
@@ -5196,15 +6251,16 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: { values: 'objects/token, gm או map (map עוקף את בעיית השכבות של Jumpgate)', def: 'objects' },
-          ids: {
-            values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)',
-            def: 'הבחירה',
-          },
+          ids: { values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)', def: 'הבחירה' },
           controlTokName: { values: 'דמות שאסימון ברירת המחדל שלה משמש, או self', def: 'AoEControlToken' },
           controlTokSize: { values: 'גודל במשבצות / צד של אסימון רב-צדדי', def: '1 / ברירת מחדל' },
           isDrawing: { values: 'דגל ציור של אסימון השליטה / טקסט tooltip', def: 'false / אין' },
           aoeColor: { values: '#RRGGBBAA מילוי / #RRGGBB קו מתאר, או player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'צבע קווי הרשת (alpha 00 מסתיר) / קו מתאר בלי מילוי', def: '#000000 / false' },
+          aoeImage: {
+            values: 'כתובת של תמונה בספרייה שלכם ב-Roll20, שמוצגת מתחת ליצורים במקום המשבצות (עיגולים וריבועים בלבד)',
+            def: 'אין',
+          },
           fx: { values: 'אפקט Roll20 <סוג>-<צבע> על כל משבצת מושפעת', def: 'אין' },
           sounds: { values: 'שמות רצועות jukebox', def: 'אין' },
           turnorder: { values: 'שם, ערך, נוסחה, linked', def: 'linked' },
@@ -5212,6 +6268,11 @@ const SmartAoEMod = (() => {
           noSave: {
             values: 'ללא גלגול הצלה (מונח כשאין --saveFormula) / attrName, value כדי להשמיט דמויות',
             def: 'false / אין',
+          },
+          evasion: {
+            values:
+              'dex, ref או other: מה מגלגל --saveFormula משלכם / true או false: האם התחמקות נחשבת, בכל גלגול הצלה שהוא',
+            def: 'לפי גלגול ההצלה / auto',
           },
           damageFormula: { values: 'מספר או גלגול לכל אחת; שלילי מרפא; אפשר להשתמש בנוסחה 2 לבד', def: 'אין' },
           damageType: { values: 'סוג הנזק של כל נוסחה', def: 'אין' },
@@ -5228,8 +6289,11 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: משאב (למשל משבצת לחש) שמטיל הלחש מנצל. המונה יורד עד 0, או, כשיש מגבלה (מספר, max או תכונה), עולה עד אליה. משבצות לחש בגיליון 2024 (lvlN_slots_expended) עולות עד lvlN_slots_total גם בלי מגבלה',
             def: 'עלות 1',
           },
-          conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (\u2066@#\u2069 מוסיף מספר)', def: 'אין' },
-          zeroHP: { values: 'סמן כשהפס האחרון מגיע ל-0 / הסרת האסימון ב-0', def: 'אין / false' },
+          conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (⁦@#⁩ מוסיף מספר)', def: 'אין' },
+          zeroHP: {
+            values: 'סמן כשהפס האחרון מגיע ל-0 / הוצאת האסימון מהלוח ב-0 ושאלה למנחה אם למחוק או להחזיר אותו',
+            def: 'אין / false',
+          },
           casterCondition: { values: 'סמן על מטיל הלחש, או "marker, onFail"', def: 'אין' },
           cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },
           hideNames: { values: 'הצגת המטרות בשמות מטרה_1, מטרה_2…', def: 'false' },
@@ -5246,7 +6310,10 @@ const SmartAoEMod = (() => {
         cube: 'קובייה של 20 רגל שצפה בחופשיות',
         cone: 'חרוט 5e שמסתובב סביב מטיל הלחש',
         fireball: 'Fireball: גלגול הצלה של זריזות (DEX), חצי נזק, סמן 0 HP',
+        extraDamage: 'נזק נוסף מיכולות, הכול בגלגול אחד: נשק נשיפה של 1d10 עם מכה אכזרית, טירוף וזעם',
         healing: 'ריפוי ללא גלגול הצלה',
+        sheetRoll:
+          'שימוש בגלגול נזק שנעשה בגיליון הדמות (דורש את ה-Mod Customizable Roll Listener): גלגלו בגיליון, בחרו את האסימון שלכם, ואז לחצו על הכפתור בצ׳אט',
       },
       grid: {
         heading: 'כללי רשת לפי מערכת משחק',
@@ -5293,6 +6360,10 @@ const SmartAoEMod = (() => {
           [
             'שכבות ב-Jumpgate',
             'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הוסיפו `--aoeLayer|map`, או רעננו את הדפדפן. אסימון השליטה נשאר תמיד למעלה, כך שתמיד אפשר להזיז אותו.',
+          ],
+          [
+            'ציור מחדש איטי',
+            'כל המשבצות מצוירות מחדש בכל פעם שאסימון השליטה זז. אם זה איטי במחשב שלכם, ציירו פחות עם `--outlineOnly|true` או `--aoeImage`. כדי להשתמש בזה בכל מקום, הוסיפו זאת להגדרה "פרמטרים של ברירת מחדל".',
           ],
           [
             'ריבועים ועיגולים צמודים למטיל הלחש',
@@ -5353,6 +6424,8 @@ const SmartAoEMod = (() => {
       spells: 'Varázslatsablonok',
       spell: '{name}',
       macro: 'Varázslatsablon-makró',
+      evasion: 'Kitérés',
+      removed: '0 ÉP-s tokenek',
     },
     welcome: {
       body: 'A **SmartAoE {version}** kész. Jelöld ki a varázsló tokenjét, és válassz egy varázslatsablont, vagy nyisd meg a Súgó segédanyagot az összes lehetőségért.',
@@ -5373,10 +6446,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Minden könyv',
       rules2014: '2014-es lista',
       rules2024: '2024-es lista',
+      applyAll: 'Összes alkalmazása',
+      apply: 'Alkalmazás',
+      undo: 'Visszavonás',
+      undoAll: 'Összes visszavonása',
+      delete: 'Törlés',
+      deleteAll: 'Összes törlése',
+      bringBack: 'Visszahozás',
+      bringAllBack: 'Összes visszahozása',
+      evasion: 'Kitérés',
     },
     values: {
       on: 'Be',
       off: 'Ki',
+      none: 'Nincs',
     },
     menu: {
       body: 'Először jelöld ki a varázsló tokenjét, aztán válaszd ki, mit szeretnél rajzolni.',
@@ -5414,6 +6497,11 @@ const SmartAoEMod = (() => {
         label: 'A „kész” üzenet megjelenítése betöltéskor',
         desc: 'Az API sandbox minden indulásakor egy rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
+      defaultParameters: {
+        label: 'Alapértelmezett paraméterek',
+        hint: 'törléshez írd be: none',
+        desc: 'Minden varázslatsablonhoz és az alakzatmenü minden gombjához hozzáadott paraméterek, például --aoeLayer|map. Felülírják a sablon saját paramétereit; a parancsba beírt paraméterek viszont ezeket írják felül.',
+      },
     },
     spells: {
       intro:
@@ -5444,6 +6532,38 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Kitérés',
+      improved: 'Fejlett kitérés',
+      none: 'Nincs',
+      follow: 'Mint a karakteré',
+      blocked: '{name} nem használható: {condition}',
+      select: 'Jelölj ki egy vagy több tokent, és futtasd ezt újra a Kitérésük beállításához.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (ez a token)',
+      fromCharacter: '{name}: {value} (a karaktere)',
+      fromMarker: '{name}: {value} (a jelölője)',
+      character: 'A karakter minden tokenje',
+      token: 'Csak a kijelölt tokenek',
+      marker: 'Tokenjelölők',
+      markerNote:
+        'Ha egy tokenen e jelölők bármelyike rajta van, a token addig rendelkezik Kitéréssel, amíg a jelölő rajta marad.',
+      markerQuery: 'A tokenjelölő neve',
+      markerClear: '{marker} elfelejtése',
+      rules:
+        'Ügyesség-mentődobásoknál (D&D 5e) és Reflex-mentődobásoknál (Pathfinder 1e) számít, olyan AoE ellen, amely sikeres mentődobás esetén fél sebzést okoz.',
+      noMarker: 'Nincs „{marker}” nevű tokenjelölő ebben a játékban.',
+      badCommand: 'A Kitérés kártya gombjaival állítsd be, kinek van Kitérése.',
+    },
+    removed: {
+      body: 'Ezek a tokenek elérték a 0 ÉP-t. Most a térképréteg hátuljában vannak, és semmi sem törlődik, amíg nem döntesz.',
+      all: 'Mindegyik',
+      unnamed: 'Névtelen token',
+      none: 'Nincs törlésre váró token.',
+      notWaiting: 'Ezek a tokenek már nem várakoznak: korábban törölték vagy visszahozták őket.',
+      deleted: 'Törölve: {names}',
+      restored: 'Visszahozva: {names}',
+    },
     messages: {
       helpLink: 'A SmartAoE súgó segédanyag megnyitása',
       helpMissing: 'Nem sikerült létrehozni a súgó segédanyagot; lásd az API konzolt.',
@@ -5457,6 +6577,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name}: {amount} sebzés',
       healed: '{name}: {amount} gyógyulás',
       healedMax: '{name}: {amount} gyógyulás (elérte a maximumot)',
+      undone: 'Visszavonva: {name}',
+      tokenGone: '{name} már nincs a térképen',
+      alreadyApplied: 'Ez már alkalmazva van. Ha újra alkalmaznád, előbb használd a Visszavonás gombot.',
+      nothingToUndo: 'Itt már nincs mit visszavonni.',
+      damageSet: '{name}: {amount} sebzés, alkalmazásra kész',
+      leftOut: '{name} kimarad az „Összes alkalmazása” műveletből',
       resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
       resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
       coneWidth: 'Nem sikerült kiszámítani a kúp szélességét, ezért 90°-os kúpot használ.',
@@ -5469,6 +6595,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Ezt csak a KM teheti meg.',
       badSetting: '„{value}” nem érvényes érték a(z) {key} beállításhoz.',
       badSettingHint: 'Nyisd meg a Beállításokat, és válassz egy értéket a listából.',
+      casterOnly: 'Ezt csak a KM és az AoE-t létrehozó játékos teheti meg.',
+      cardGone: 'Ez a kártya már túl régi. A SmartAoE az utolsó {count} kártya eredményeit őrzi meg.',
+      undoFirst: '{name} sebzése már alkalmazva van. Vond vissza, mielőtt módosítod.',
+      damageNumber:
+        '„{value}” nem egész szám. Írd be a sebzést, gyógyításhoz egy negatív számot, vagy x-et a célpont kihagyásához.',
+      defaultRolls:
+        'Az alapértelmezett paraméterek nem tartalmazhatnak beágyazott dobást, mert azt csak egyszer dobná ki a rendszer. Írd a dobást <<8d6>> alakban [[8d6]] helyett.',
+      noShape: 'Ez nem alakzat. Válassz egyet az alakzatmenüből.',
+      imageShape: 'Csak kör és négyzet jeleníthet meg képet. Más alakzatoknál hagyd el az --aoeImage paramétert.',
+      imageSource:
+        'A Roll20 nem tudja használni ezt a képet. Az --aoeImage egy, a Roll20 könyvtáradban lévő kép címét várja, amely így kezdődik: https://files.d20.io/images/.',
+      saveType: 'Ismeretlen --saveType érték. Használd: dex, ref vagy other.',
       selectToken: 'A folytatáshoz jelölj ki egy tokent, vagy add meg egy token azonosítóját.',
       selectCaster: 'Jelöld ki a varázsló tokenjét, vagy add meg az azonosítóját a --selectedID segítségével.',
       selectTokenToPing: 'Jelölj ki egy tokent, vagy add meg az azonosítóját a pingeléshez.',
@@ -5527,6 +6665,8 @@ const SmartAoEMod = (() => {
       pass: 'S',
       fail: 'B',
       unnamed: 'Célpont_{n}',
+      editQuery: '{name} sebzése (x = kihagyás)',
+      editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
     },
     handout: {
       versionLabel: 'Verzió',
@@ -5541,7 +6681,7 @@ const SmartAoEMod = (() => {
           'Jelöld ki a varázsló tokenjét, és futtasd a `!smartaoe menu` parancsot, majd válassz egy varázslatsablont (vagy futtasd egy saját `!smartaoe` makródat; az `AoEGenerator` makró egyszerű alakzatok menüjét suttogja).',
           'Mozgasd a vezérlőtokent (a célkeresztet) a célzáshoz; a kúpok és vonalak a varázslótól a vezérlőtoken felé haladnak.',
           'Jelöld ki a vezérlőtokent, és futtasd a `!smarttrigger` parancsot (Trigger-ALL tokenművelet). A SmartAoE elvégzi a mentődobásokat, és kiír egy eredménykártyát.',
-          '`--autoApply|true` esetén a sebzés és a jelölők azonnal érvényesülnek; különben használd a kártya gombjait.',
+          '`--autoApply|true` esetén a sebzés és a jelölők azonnal érvényesülnek; különben használd az „Összes alkalmazása” gombot vagy a kártya többi gombját. Kattints egy célpont sebzésére, ha módosítanád vagy kihagynád a célpontot; egy eredményt a Visszavonás gombbal vonhatsz vissza.',
           'Töröld a vezérlőtokent (vagy használd a `--instant|true` paramétert) az AoE eltávolításához.',
         ],
       },
@@ -5570,6 +6710,9 @@ const SmartAoEMod = (() => {
           'A varázslatsablonok menü suttogása; más listához add hozzá: 2014, 2024, tce vagy all, illetve macro az AoESpells makró elkészítéséhez.',
         spell: 'Egy varázslatsablon AoE-jének létrehozása a kijelölt tokenhez; az extra paraméterek utána jönnek.',
         set: 'A beállítások megjelenítése vagy egy módosítása (csak KM).',
+        evasion:
+          'Beállítja, mely karaktereknek, tokeneknek vagy tokenjelölőknek van Kitérése vagy Fejlett kitérése (csak KM).',
+        removed: 'A 0 ÉP-nál eltávolított tokenek listája, törléshez vagy visszahozáshoz (csak KM).',
         help: 'Ennek a súgó segédanyagnak az újraépítése és egy rá mutató link suttogása.',
         trigger:
           'A kijelölt vezérlőtoken AoE-jének (vagy a megadott azonosítójúnak) kiváltása mindenre, ami benne van. Az AoE egyik mezőjének kijelölése is működik.',
@@ -5579,7 +6722,7 @@ const SmartAoEMod = (() => {
         remove: 'A kijelölt tokenhez kapcsolt összes AoE és vezérlőtoken eltávolítása.',
         clearCache:
           'A játékban tárolt összes AoE-kapcsolat elfelejtése (a tokenek és rajzok megmaradnak). Csak akkor használd, ha a kapcsolatok sérültek.',
-        apply: 'A csevegőkártya alkalmazás gombjai használják. Általában nem kézzel írjuk be.',
+        apply: 'Az eredménykártya gombjai használják. Általában nem kézzel írjuk be.',
       },
       params: {
         heading: '!smartaoe paraméterek',
@@ -5631,6 +6774,11 @@ const SmartAoEMod = (() => {
             values: 'rácsvonal színe (alpha 00 elrejti) / körvonal kitöltés nélkül',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'egy, a Roll20 könyvtáradban lévő kép címe; a kép a mezők helyett, a lények alatt jelenik meg (csak kör és négyzet)',
+            def: 'nincs',
+          },
           fx: { values: 'Roll20 effekt <típus>-<szín> minden érintett mezőn', def: 'nincs' },
           sounds: { values: 'jukebox számok nevei', def: 'nincs' },
           turnorder: { values: 'név, érték, képlet, linked', def: 'linked' },
@@ -5642,6 +6790,11 @@ const SmartAoEMod = (() => {
             values:
               'nincs mentődobás (ezt feltételezi, ha nincs --saveFormula) / attrName, value karakterek kihagyásához',
             def: 'false / nincs',
+          },
+          evasion: {
+            values:
+              'dex, ref vagy other: mit dob a saját --saveFormula képleted / true vagy false: számít-e a Kitérés, bármilyen mentődobásnál',
+            def: 'a mentődobásból / auto',
           },
           damageFormula: {
             values: 'szám vagy dobás mindegyikhez; a negatív gyógyít; a 2. képlet önmagában is használható',
@@ -5662,7 +6815,11 @@ const SmartAoEMod = (() => {
             def: 'költség 1',
           },
           conditions: { values: 'jelölő(k) sikertelen / sikeres mentődobásnál (a @# számot ad hozzá)', def: 'nincs' },
-          zeroHP: { values: 'jelölő, amikor az utolsó sáv 0-ra ér / a token eltávolítása 0-nál', def: 'nincs / false' },
+          zeroHP: {
+            values:
+              'jelölő, amikor az utolsó sáv 0-ra ér / a token levétele a tábláról 0-nál, majd a KM megkérdezése, hogy törli vagy visszahozza-e',
+            def: 'nincs / false',
+          },
           casterCondition: { values: 'jelölő a varázslón, vagy "marker, onFail"', def: 'nincs' },
           cardText: { values: 'kártyacím, alcímek és leírás (%br% = sortörés)', def: 'SmartAoE' },
           hideNames: { values: 'célpontok megjelenítése így: Target_1, Target_2…', def: 'false' },
@@ -5679,7 +6836,11 @@ const SmartAoEMod = (() => {
         cube: 'Szabadon lebegő, 20 láb élű kocka',
         cone: 'A varázsló körül forduló 5e kúp',
         fireball: 'Fireball: Ügyesség-mentődobás, fél sebzés, jelölő 0 ÉP-nál',
+        extraDamage:
+          'Képességekből származó extra sebzés, egyetlen dobásban: 1d10-es leheletfegyver Brutális csapással, Tombolással és Dühvel',
         healing: 'Gyógyítás mentődobás nélkül',
+        sheetRoll:
+          'A karakterlapon dobott sebzés használata (a Customizable Roll Listener Mod szükséges hozzá): dobj a lapon, jelöld ki a tokenedet, majd kattints a csevegőben megjelenő gombra',
       },
       grid: {
         heading: 'Rácsszabályok játékrendszerenként',
@@ -5729,6 +6890,10 @@ const SmartAoEMod = (() => {
           [
             'Jumpgate rétegezés',
             'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtoken mindig felül marad, így bármikor mozgathatod.',
+          ],
+          [
+            'Lassú újrarajzolás',
+            'A vezérlőtoken minden mozgatásakor minden mező újra kirajzolódik. Ha ez lassú a gépeden, rajzoltass kevesebbet az `--outlineOnly|true` vagy az `--aoeImage` paraméterrel. Ha mindenhol ezt szeretnéd, írd be az Alapértelmezett paraméterek beállításba.',
           ],
           [
             'Csatolt négyzetek és körök',
@@ -5792,6 +6957,8 @@ const SmartAoEMod = (() => {
       spells: 'Modelli di incantesimi',
       spell: '{name}',
       macro: 'Macro dei modelli di incantesimi',
+      evasion: 'Elusione',
+      removed: 'Token a 0 PF',
     },
     welcome: {
       body: '**SmartAoE {version}** è pronto. Seleziona il token di un incantatore e scegli un modello di incantesimo, oppure apri la dispensa di aiuto per tutte le opzioni.',
@@ -5812,10 +6979,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Tutti i manuali',
       rules2014: 'Elenco 2014',
       rules2024: 'Elenco 2024',
+      applyAll: 'Applica tutto',
+      apply: 'Applica',
+      undo: 'Annulla',
+      undoAll: 'Annulla tutto',
+      delete: 'Elimina',
+      deleteAll: 'Elimina tutti',
+      bringBack: 'Ripristina',
+      bringAllBack: 'Ripristina tutti',
+      evasion: 'Elusione',
     },
     values: {
       on: 'Attivato',
       off: 'Disattivato',
+      none: 'Nessuno',
     },
     menu: {
       body: 'Seleziona prima il token dell’incantatore, poi scegli cosa disegnare.',
@@ -5853,6 +7030,11 @@ const SmartAoEMod = (() => {
         label: 'Mostra il messaggio di avvio al caricamento',
         desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox API.',
       },
+      defaultParameters: {
+        label: 'Parametri predefiniti',
+        hint: 'scrivi none per svuotare',
+        desc: 'Parametri aggiunti a ogni modello di incantesimo e a ogni pulsante del menu delle forme, come --aoeLayer|map. Sostituiscono quelli del modello; i parametri che scrivi in un comando sostituiscono questi.',
+      },
     },
     spells: {
       intro:
@@ -5884,6 +7066,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha',
       },
     },
+    evasion: {
+      evasion: 'Elusione',
+      improved: 'Elusione migliorata',
+      none: 'Nessuna',
+      follow: 'Come il personaggio',
+      blocked: '{name} non disponibile: {condition}',
+      select: 'Seleziona uno o più token ed esegui di nuovo questo comando per impostarne l’Elusione.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (questo token)',
+      fromCharacter: '{name}: {value} (il suo personaggio)',
+      fromMarker: '{name}: {value} (il suo segnalino)',
+      character: 'Tutti i token del personaggio',
+      token: 'Solo i token selezionati',
+      marker: 'Segnalini dei token',
+      markerNote: 'Un token con uno di questi segnalini ha Elusione finché il segnalino è presente.',
+      markerQuery: 'Nome del segnalino del token',
+      markerClear: 'Dimentica {marker}',
+      rules:
+        'Conta per i tiri salvezza su Destrezza (D&D 5e) e sui Riflessi (Pathfinder 1e) contro un’area di effetto che infligge metà danni se il tiro riesce.',
+      noMarker: 'In questa partita non c’è nessun segnalino chiamato «{marker}».',
+      badCommand: 'Usa i pulsanti del riquadro Elusione per impostare chi ha Elusione.',
+    },
+    removed: {
+      body: 'Questi token sono arrivati a 0 PF. Ora sono in fondo al livello della mappa, e non viene eliminato nulla finché non scegli tu.',
+      all: 'Tutti',
+      unnamed: 'Token senza nome',
+      none: 'Nessun token in attesa di essere eliminato.',
+      notWaiting: 'Quei token non sono più in attesa: sono già stati eliminati o ripristinati.',
+      deleted: 'Eliminati: {names}',
+      restored: 'Ripristinati: {names}',
+    },
     messages: {
       helpLink: 'Apri la dispensa di aiuto di SmartAoE',
       helpMissing: 'Impossibile creare la dispensa di aiuto; vedi la console API.',
@@ -5897,6 +7110,12 @@ const SmartAoEMod = (() => {
       damageApplied: 'Applicati {amount} danni a {name}',
       healed: 'Curati {amount} punti a {name}',
       healedMax: 'Curati {amount} punti a {name} (al massimo)',
+      undone: 'Annullato per {name}',
+      tokenGone: '{name} non è più sulla mappa',
+      alreadyApplied: 'È già stato applicato. Usa prima Annulla per applicarlo di nuovo.',
+      nothingToUndo: 'Lì non c’è più nulla da annullare.',
+      damageSet: '{name}: {amount} danni, pronti da applicare',
+      leftOut: '{name} è escluso da Applica tutto',
       resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
       resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
       coneWidth: 'Impossibile calcolare l’ampiezza del cono, quindi si usa un cono di 90°.',
@@ -5909,6 +7128,19 @@ const SmartAoEMod = (() => {
       gmOnly: 'Solo il GM può farlo.',
       badSetting: '«{value}» non è un valore per l’impostazione {key}.',
       badSettingHint: 'Apri le Impostazioni e scegli un valore dall’elenco.',
+      casterOnly: 'Solo il GM e il giocatore che ha lanciato quest’area di effetto possono farlo.',
+      cardGone:
+        'Quel riquadro è troppo vecchio per essere usato. SmartAoE conserva i risultati degli ultimi {count} riquadri.',
+      undoFirst: 'I danni di {name} sono già stati applicati. Annullali prima di modificarli.',
+      damageNumber:
+        '«{value}» non è un numero intero. Scrivi i danni, un numero negativo per curare, oppure x per escludere il bersaglio.',
+      defaultRolls:
+        'I parametri predefiniti non possono contenere tiri in linea, perché verrebbero tirati una volta sola. Scrivi il tiro come <<8d6>> invece di [[8d6]].',
+      noShape: 'Quella non è una forma. Scegline una dal menu delle forme.',
+      imageShape: 'Solo cerchi e quadrati possono mostrare un’immagine. Ometti --aoeImage per le altre forme.',
+      imageSource:
+        'Roll20 non può usare quell’immagine. --aoeImage richiede l’indirizzo di un’immagine della tua libreria di Roll20, che inizia con https://files.d20.io/images/.',
+      saveType: 'Valore di --saveType sconosciuto. Usa dex, ref o other.',
       selectToken: 'Seleziona un token o indica l’id di un token per continuare.',
       selectCaster: 'Seleziona il token dell’incantatore, oppure indica il suo id con --selectedID.',
       selectTokenToPing: 'Seleziona un token, o indica il suo id, per segnalarlo.',
@@ -5969,6 +7201,8 @@ const SmartAoEMod = (() => {
       pass: 'S',
       fail: 'F',
       unnamed: 'Bersaglio_{n}',
+      editQuery: 'Danni per {name} (x per escludere il bersaglio)',
+      editTitle: 'Modifica i danni o escludi questo bersaglio',
     },
     handout: {
       versionLabel: 'Versione',
@@ -5983,7 +7217,7 @@ const SmartAoEMod = (() => {
           'Seleziona il token dell’incantatore ed esegui `!smartaoe menu`, poi scegli un modello di incantesimo (oppure esegui una tua macro `!smartaoe`; la macro `AoEGenerator` sussurra un menu di forme semplici).',
           'Sposta il token di controllo (il mirino) per mirare; coni e linee partono dall’incantatore verso di esso.',
           'Seleziona il token di controllo ed esegui `!smarttrigger` (azione del token Trigger-ALL). Vengono effettuati i tiri salvezza e pubblicato un riquadro dei risultati.',
-          'Con `--autoApply|true` danni e segnalini vengono applicati subito; altrimenti usa i pulsanti nel riquadro.',
+          'Con `--autoApply|true` danni e segnalini vengono applicati subito; altrimenti usa Applica tutto o i pulsanti nel riquadro. Fai clic sui danni di un bersaglio per modificarli o per escludere il bersaglio, e usa Annulla per tornare indietro su un risultato.',
           'Elimina il token di controllo (o usa `--instant|true`) per rimuovere l’area di effetto.',
         ],
       },
@@ -6012,6 +7246,9 @@ const SmartAoEMod = (() => {
           'Sussurra il menu dei modelli di incantesimi; aggiungi 2014, 2024, tce o all per un altro elenco, oppure macro per creare la macro AoESpells.',
         spell: 'Crea l’area di un modello di incantesimo per il token selezionato; i parametri extra vanno dopo.',
         set: 'Mostra le impostazioni, o ne cambia una (solo GM).',
+        evasion:
+          'Imposta quali personaggi, token o segnalini dei token hanno Elusione o Elusione migliorata (solo GM).',
+        removed: 'Elenca i token rimossi a 0 PF, per eliminarli o ripristinarli (solo GM).',
         help: 'Ricrea questa dispensa di aiuto e sussurra un link a essa.',
         trigger:
           'Attiva l’area del token di controllo selezionato (o quello di cui è dato l’id) su tutto ciò che contiene. Funziona anche selezionare uno dei quadretti dell’area.',
@@ -6021,7 +7258,7 @@ const SmartAoEMod = (() => {
         remove: 'Rimuove tutte le aree e i token di controllo collegati al token selezionato.',
         clearCache:
           'Dimentica tutti i collegamenti delle aree salvati nella partita (token e disegni restano). Usalo solo se i collegamenti sono danneggiati.',
-        apply: 'Usato dai pulsanti Applica del riquadro della chat. Di norma non si scrive a mano.',
+        apply: 'Usato dai pulsanti del riquadro dei risultati. Di norma non si scrive a mano.',
       },
       params: {
         heading: 'Parametri di !smartaoe',
@@ -6078,6 +7315,11 @@ const SmartAoEMod = (() => {
             values: 'colore delle linee della griglia (alfa 00 le nasconde) / contorno senza riempimento',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'indirizzo di un’immagine della tua libreria di Roll20, mostrata sotto le creature al posto dei quadretti (solo cerchi e quadrati)',
+            def: 'nessuna',
+          },
           fx: { values: 'effetto Roll20 <tipo>-<colore> su ogni quadretto colpito', def: 'nessuno' },
           sounds: { values: 'nomi delle tracce del jukebox', def: 'nessuno' },
           turnorder: { values: 'nome, valore, formula, linked', def: 'linked' },
@@ -6089,6 +7331,11 @@ const SmartAoEMod = (() => {
             values:
               'nessun tiro salvezza (presunto se manca --saveFormula) / nomeAttributo, valore per escludere personaggi',
             def: 'false / nessuno',
+          },
+          evasion: {
+            values:
+              'dex, ref o other: che cosa tira una tua --saveFormula / true o false: se Elusione conta, qualunque sia il tiro salvezza',
+            def: 'dal tiro salvezza / auto',
           },
           damageFormula: {
             values: 'numero o tiro per ciascuna; negativo cura; la formula 2 si può usare da sola',
@@ -6113,7 +7360,8 @@ const SmartAoEMod = (() => {
             def: 'nessuno',
           },
           zeroHP: {
-            values: 'segnalino quando l’ultima barra arriva a 0 / rimuovi il token a 0',
+            values:
+              'segnalino quando l’ultima barra arriva a 0 / togli il token dal tabellone a 0 e chiedi al GM di eliminarlo o ripristinarlo',
             def: 'nessuno / false',
           },
           casterCondition: { values: 'segnalino sull’incantatore, oppure "segnalino, onFail"', def: 'nessuno' },
@@ -6132,7 +7380,11 @@ const SmartAoEMod = (() => {
         cube: 'Cubo di 20 ft che fluttua liberamente',
         cone: 'Cono 5e che ruota attorno all’incantatore',
         fireball: 'Fireball: tiro salvezza su DES, metà danni, segnalino a 0 PF',
+        extraDamage:
+          'Danni extra dai privilegi, tutti in un solo tiro: un soffio da 1d10 con Colpo Brutale, Frenesia e Ira',
         healing: 'Cura senza tiro salvezza',
+        sheetRoll:
+          'Usa un tiro per i danni fatto sulla scheda del personaggio (richiede la Mod Customizable Roll Listener): tira dalla scheda, seleziona il tuo token, poi fai clic sul pulsante nella chat',
       },
       grid: {
         heading: 'Regole della griglia per sistema di gioco',
@@ -6182,6 +7434,10 @@ const SmartAoEMod = (() => {
           [
             'Livelli in Jumpgate',
             'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo.',
+          ],
+          [
+            'Ridisegno lento',
+            'Tutti i quadretti vengono ridisegnati ogni volta che il token di controllo si sposta. Se sul tuo computer è lento, disegna meno con `--outlineOnly|true` o `--aoeImage`. Per usarlo ovunque, inseriscilo nell’impostazione Parametri predefiniti.',
           ],
           [
             'Quadrati e cerchi agganciati',
@@ -6245,6 +7501,8 @@ const SmartAoEMod = (() => {
       spells: '呪文テンプレート',
       spell: '{name}',
       macro: '呪文テンプレート・マクロ',
+      evasion: '身かわし',
+      removed: 'HP 0 のトークン',
     },
     welcome: {
       body: '**SmartAoE {version}** の準備ができました。術者のトークンを選択して呪文テンプレートを選ぶか、ヘルプ・ハンドアウトですべてのオプションを確認してください。',
@@ -6265,10 +7523,20 @@ const SmartAoEMod = (() => {
       allBooks: '全書籍',
       rules2014: '2014版',
       rules2024: '2024版',
+      applyAll: 'すべて適用',
+      apply: '適用',
+      undo: '取り消す',
+      undoAll: 'すべて取り消す',
+      delete: '削除',
+      deleteAll: 'すべて削除',
+      bringBack: '戻す',
+      bringAllBack: 'すべて戻す',
+      evasion: '身かわし',
     },
     values: {
       on: 'オン',
       off: 'オフ',
+      none: 'なし',
     },
     menu: {
       body: 'まず術者のトークンを選択し、それから描くものを選んでください。',
@@ -6306,6 +7574,11 @@ const SmartAoEMod = (() => {
         label: '起動時に準備完了メッセージを表示',
         desc: 'API サンドボックスの起動時に毎回、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
+      defaultParameters: {
+        label: 'デフォルトのパラメーター',
+        hint: '消去するには none と入力',
+        desc: 'すべての呪文テンプレートと図形メニューのすべてのボタンに加えるパラメーターです（例：--aoeLayer|map）。テンプレート自体のパラメーターより優先されますが、コマンドに入力したパラメーターがあればそちらが優先されます。',
+      },
     },
     spells: {
       intro:
@@ -6336,6 +7609,37 @@ const SmartAoEMod = (() => {
         tce: 'ターシャ',
       },
     },
+    evasion: {
+      evasion: '身かわし',
+      improved: '身かわし強化',
+      none: 'なし',
+      follow: 'キャラクターと同じ',
+      blocked: '{name}使用不可：{condition}',
+      select: 'トークンを 1 つ以上選択してからもう一度実行すると、身かわしを設定できます。',
+      has: '{name}：{value}',
+      fromToken: '{name}：{value}（このトークン）',
+      fromCharacter: '{name}：{value}（キャラクターの設定）',
+      fromMarker: '{name}：{value}（マーカーによる）',
+      character: 'このキャラクターの全トークン',
+      token: '選択したトークンのみ',
+      marker: 'トークン・マーカー',
+      markerNote: 'これらのマーカーのどれかが付いているトークンは、付いている間、身かわしを持ちます。',
+      markerQuery: 'トークン・マーカーの名前',
+      markerClear: '{marker} を解除',
+      rules:
+        'セーヴ成功時にダメージが半減する AoE に対する、【敏捷力】セーヴ（D&D 5e）と反応セーヴ（Pathfinder 1e）で有効です。',
+      noMarker: 'このゲームには「{marker}」というトークン・マーカーはありません。',
+      badCommand: '誰が身かわしを持つかは、身かわしカードのボタンで設定してください。',
+    },
+    removed: {
+      body: 'これらのトークンは HP が 0 になりました。現在はマップ・レイヤーの最背面にあり、選択するまで何も削除されません。',
+      all: 'すべて',
+      unnamed: '名前のないトークン',
+      none: '削除待ちのトークンはありません。',
+      notWaiting: 'それらのトークンはもう削除待ちではありません。すでに削除されたか、戻されています。',
+      deleted: '削除しました：{names}',
+      restored: '戻しました：{names}',
+    },
     messages: {
       helpLink: 'SmartAoE ヘルプ・ハンドアウトを開く',
       helpMissing: 'ヘルプ・ハンドアウトを作成できませんでした。API コンソールを確認してください。',
@@ -6349,6 +7653,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name} に {amount} ダメージを与えました',
       healed: '{name} を {amount} 回復しました',
       healedMax: '{name} を {amount} 回復しました（最大値）',
+      undone: '{name} への適用を取り消しました',
+      tokenGone: '{name} はもうマップ上にありません',
+      alreadyApplied: 'それはすでに適用されています。もう一度適用するには、先に「取り消す」を使ってください。',
+      nothingToUndo: '取り消せるものはもうありません。',
+      damageSet: '{name}：{amount} ダメージ（適用待ち）',
+      leftOut: '{name} は「すべて適用」の対象から外れます',
       resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
       resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
       coneWidth: '円錐形の幅を求められなかったため、90°の円錐形を使います。',
@@ -6361,6 +7671,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'それができるのは GM だけです。',
       badSetting: '「{value}」は設定 {key} の値ではありません。',
       badSettingHint: '設定を開いて、一覧から値を選んでください。',
+      casterOnly: 'それができるのは、GM とこの AoE を使ったプレイヤーだけです。',
+      cardGone: 'そのカードは古すぎて使えません。SmartAoE が結果を保持するのは直近 {count} 枚のカードです。',
+      undoFirst: '{name} へのダメージはすでに適用されています。変更する前に取り消してください。',
+      damageNumber:
+        '「{value}」は整数ではありません。ダメージの数値を入力してください。回復するには負の数、対象から外すには x を入力します。',
+      defaultRolls:
+        'デフォルトのパラメーターにインライン・ロールは使えません。一度しかロールされないためです。ロールは [[8d6]] ではなく <<8d6>> と書いてください。',
+      noShape: 'それは図形ではありません。図形メニューから選んでください。',
+      imageShape: '画像を表示できるのは円と正方形だけです。他の形では --aoeImage を省いてください。',
+      imageSource:
+        'Roll20 はその画像を使えません。--aoeImage には、Roll20 ライブラリにある画像のアドレス（https://files.d20.io/images/ で始まるもの）が必要です。',
+      saveType: '不明な --saveType の値です。dex、ref または other を使ってください。',
       selectToken: '続けるには、トークンを選択するかトークン ID を指定してください。',
       selectCaster: '術者のトークンを選択するか、--selectedID でその ID を指定してください。',
       selectTokenToPing: 'ピンを打つには、トークンを選択するかそのトークン ID を指定してください。',
@@ -6420,6 +7742,8 @@ const SmartAoEMod = (() => {
       pass: '成',
       fail: '失',
       unnamed: '対象_{n}',
+      editQuery: '{name} へのダメージ（x で対象から外す）',
+      editTitle: 'ダメージを変更するか、この対象を外す',
     },
     handout: {
       versionLabel: 'バージョン',
@@ -6434,7 +7758,7 @@ const SmartAoEMod = (() => {
           '術者のトークンを選択して `!smartaoe menu` を実行し、呪文テンプレートを選びます（または自作の `!smartaoe` マクロを実行します。`AoEGenerator` マクロは基本図形のメニューをささやきます）。',
           'コントロール・トークン（照準）を動かして狙います。円錐形と直線は術者からその方向へ伸びます。',
           'コントロール・トークンを選択して `!smarttrigger`（トークン・アクション Trigger-ALL）を実行します。セーヴがロールされ、結果カードが投稿されます。',
-          '`--autoApply|true` を付けるとダメージとマーカーがすぐに適用されます。付けない場合はカードのボタンを使います。',
+          '`--autoApply|true` を付けるとダメージとマーカーがすぐに適用されます。付けない場合は「すべて適用」かカードの各ボタンを使います。対象のダメージをクリックすると、数値を変更したり対象から外したりできます。適用した結果は「取り消す」で元に戻せます。',
           'コントロール・トークンを削除する（または `--instant|true` を使う）と AoE が消えます。',
         ],
       },
@@ -6463,6 +7787,8 @@ const SmartAoEMod = (() => {
           '呪文テンプレート・メニューをささやきます。別のリストには 2014、2024、tce または all を、AoESpells マクロを作るには macro を付けます。',
         spell: '選択したトークンに 1 つの呪文テンプレートの AoE を作成します。追加のパラメーターはその後に付けます。',
         set: '設定を表示するか、1 つを変更します（GM のみ）。',
+        evasion: '身かわしや身かわし強化を持つキャラクター、トークン、トークン・マーカーを設定します（GM のみ）。',
+        removed: 'HP 0 で取り除かれたトークンを一覧表示し、削除するか戻すかを選べます（GM のみ）。',
         help: 'このヘルプ・ハンドアウトを作り直し、そのリンクをささやきます。',
         trigger:
           '選択したコントロール・トークンの AoE（または ID を指定したもの）を、範囲内のすべてに対して発動させます。AoE のマスの 1 つを選択しても動作します。',
@@ -6472,7 +7798,7 @@ const SmartAoEMod = (() => {
         remove: '選択したトークンにリンクされたすべての AoE とコントロール・トークンを削除します。',
         clearCache:
           'ゲームに保存されたすべての AoE リンクを消去します（トークンと図形は残ります）。リンクが壊れた場合にだけ使ってください。',
-        apply: 'チャット・カードの適用ボタンが使います。通常は手で入力しません。',
+        apply: '結果カードのボタンが使います。通常は手で入力しません。',
       },
       params: {
         heading: '!smartaoe のパラメーター',
@@ -6509,15 +7835,17 @@ const SmartAoEMod = (() => {
             values: 'objects/token、gm または map（map なら Jumpgate の重なり順の問題を避けられる）',
             def: 'objects',
           },
-          ids: {
-            values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）',
-            def: '選択',
-          },
+          ids: { values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）', def: '選択' },
           controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
           controlTokSize: { values: 'マス単位のサイズ／多面トークンの面', def: '1 ／ デフォルト' },
           isDrawing: { values: 'コントロール・トークンの描画フラグ／ツールチップの文', def: 'false ／ none' },
           aoeColor: { values: '#RRGGBBAA の塗り／#RRGGBB の輪郭、または player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'グリッド線の色（アルファ 00 で非表示）／塗りなしの輪郭', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              'Roll20 ライブラリにある画像のアドレス。マスの代わりにクリーチャーの下に表示される（円と正方形のみ）',
+            def: 'none',
+          },
           fx: { values: '影響を受ける各マスに Roll20 のエフェクト <type>-<colour>', def: 'none' },
           sounds: { values: 'ジュークボックスのトラック名', def: 'none' },
           turnorder: { values: '名前、値、式、linked', def: 'linked' },
@@ -6525,6 +7853,11 @@ const SmartAoEMod = (() => {
           noSave: {
             values: 'セーヴなし（--saveFormula がないときはこれとみなす）／除外するキャラクターの attrName, value',
             def: 'false ／ none',
+          },
+          evasion: {
+            values:
+              'dex、ref または other：自作の --saveFormula が何のセーヴか／true または false：セーヴの種類にかかわらず身かわしを有効にするかどうか',
+            def: 'セーヴに従う ／ auto',
           },
           damageFormula: { values: 'それぞれ数値またはロール。負の値は回復。式 2 は単独でも使える', def: 'none' },
           damageType: { values: '各式のダメージ種別', def: 'none' },
@@ -6541,7 +7874,10 @@ const SmartAoEMod = (() => {
             def: 'コスト 1',
           },
           conditions: { values: 'セーヴ失敗時／成功時のマーカー（@# で数値を付ける）', def: 'none' },
-          zeroHP: { values: '最後のバーが 0 になったときのマーカー／0 でトークンを削除', def: 'none / false' },
+          zeroHP: {
+            values: '最後のバーが 0 になったときのマーカー／0 でトークンを盤上から外し、削除するか戻すかを GM に尋ねる',
+            def: 'none / false',
+          },
           casterCondition: { values: '術者へのマーカー、または "marker, onFail"', def: 'none' },
           cardText: { values: 'カードのタイトル、サブタイトル、説明（%br% = 改行）', def: 'SmartAoE' },
           hideNames: { values: '対象を「対象_1」「対象_2」…と表示する', def: 'false' },
@@ -6558,7 +7894,11 @@ const SmartAoEMod = (() => {
         cube: '自由に浮動する20フィートの立方体',
         cone: '術者の周りを回る5eの円錐形',
         fireball: 'Fireball：【敏捷力】セーヴ、半減ダメージ、HP 0 マーカー',
+        extraDamage:
+          '特徴による追加ダメージを 1 回のロールにまとめる：1d10 のブレス攻撃に「残忍な打撃」「狂乱」「激怒」を加える',
         healing: 'セーヴなしの回復',
+        sheetRoll:
+          'キャラクターシートで振ったダメージ・ロールを使う（Customizable Roll Listener Mod が必要）：シートでロールし、自分のトークンを選択してから、チャットのボタンをクリック',
       },
       grid: {
         heading: 'ゲーム・システム別のグリッド・ルール',
@@ -6608,6 +7948,10 @@ const SmartAoEMod = (() => {
           [
             'Jumpgate の重なり順',
             'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。',
+          ],
+          [
+            '再描画が遅い',
+            'コントロール・トークンが動くたびに、すべてのマスが描き直されます。お使いのコンピューターで遅い場合は、`--outlineOnly|true` か `--aoeImage` で描く量を減らしてください。常に使うには、「デフォルトのパラメーター」の設定に入れます。',
           ],
           ['術者に固定された正方形と円', '`float` なしの半径固定の正方形と円は、1 マスの術者にしか合いません。'],
           [
@@ -6668,6 +8012,8 @@ const SmartAoEMod = (() => {
       spells: '주문 템플릿',
       spell: '{name}',
       macro: '주문 템플릿 매크로',
+      evasion: '회피',
+      removed: 'HP 0인 토큰',
     },
     welcome: {
       body: '**SmartAoE {version}** 준비되었습니다. 시전자의 토큰을 선택하고 주문 템플릿을 고르거나, 도움말 핸드아웃에서 모든 옵션을 확인하세요.',
@@ -6688,10 +8034,20 @@ const SmartAoEMod = (() => {
       allBooks: '모든 책',
       rules2014: '2014 목록',
       rules2024: '2024 목록',
+      applyAll: '모두 적용',
+      apply: '적용',
+      undo: '되돌리기',
+      undoAll: '모두 되돌리기',
+      delete: '삭제',
+      deleteAll: '모두 삭제',
+      bringBack: '복귀',
+      bringAllBack: '모두 복귀',
+      evasion: '회피',
     },
     values: {
       on: '켜짐',
       off: '꺼짐',
+      none: '없음',
     },
     menu: {
       body: '먼저 시전자의 토큰을 선택한 다음, 그릴 것을 고르세요.',
@@ -6729,6 +8085,11 @@ const SmartAoEMod = (() => {
         label: '시작 시 준비 메시지 표시',
         desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
+      defaultParameters: {
+        label: '기본 매개변수',
+        hint: '지우려면 none 입력',
+        desc: '모든 주문 템플릿과 도형 메뉴의 모든 버튼에 추가되는 매개변수입니다(예: --aoeLayer|map). 템플릿 자체의 매개변수를 대체하며, 명령에 직접 입력한 매개변수는 이 값을 대체합니다.',
+      },
     },
     spells: {
       intro:
@@ -6757,6 +8118,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: '회피',
+      improved: '상급 회피',
+      none: '없음',
+      follow: '캐릭터와 동일',
+      blocked: '{name} 사용 불가: {condition}',
+      select: '토큰을 하나 이상 선택하고 다시 실행하면 회피를 설정할 수 있습니다.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value}(이 토큰)',
+      fromCharacter: '{name}: {value}(캐릭터 설정)',
+      fromMarker: '{name}: {value}(마커)',
+      character: '이 캐릭터의 모든 토큰',
+      token: '선택한 토큰만',
+      marker: '토큰 마커',
+      markerNote: '이 마커 중 하나가 붙은 토큰은 마커가 붙어 있는 동안 회피를 가집니다.',
+      markerQuery: '토큰 마커 이름',
+      markerClear: '{marker} 해제',
+      rules:
+        '내성에 성공하면 피해가 절반이 되는 AoE에 대한 민첩 내성 굴림(D&D 5e)과 반사 내성 굴림(Pathfinder 1e)에 적용됩니다.',
+      noMarker: '이 게임에는 "{marker}"(이)라는 토큰 마커가 없습니다.',
+      badCommand: '누가 회피를 가지는지는 회피 카드의 버튼으로 설정하세요.',
+    },
+    removed: {
+      body: '이 토큰들은 HP가 0이 되었습니다. 지금은 맵 레이어 맨 뒤에 있으며, 직접 고르기 전에는 아무것도 삭제되지 않습니다.',
+      all: '전체',
+      unnamed: '이름 없는 토큰',
+      none: '삭제를 기다리는 토큰이 없습니다.',
+      notWaiting: '그 토큰들은 더 이상 대기 중이 아닙니다. 이미 삭제되었거나 복귀했습니다.',
+      deleted: '삭제함: {names}',
+      restored: '복귀함: {names}',
+    },
     messages: {
       helpLink: 'SmartAoE 도움말 핸드아웃 열기',
       helpMissing: '도움말 핸드아웃을 만들 수 없습니다. API 콘솔을 확인하세요.',
@@ -6767,6 +8159,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name}에게 피해 {amount}을(를) 적용했습니다',
       healed: '{name}을(를) {amount}만큼 치유했습니다',
       healedMax: '{name}을(를) {amount}만큼 치유했습니다(최대치)',
+      undone: '{name}에 대한 적용을 되돌렸습니다',
+      tokenGone: '{name}이(가) 더 이상 맵에 없습니다',
+      alreadyApplied: '이미 적용되었습니다. 다시 적용하려면 먼저 되돌리기를 누르세요.',
+      nothingToUndo: '더 이상 되돌릴 것이 없습니다.',
+      damageSet: '{name}: 피해 {amount}, 적용 대기 중',
+      leftOut: '{name}은(는) "모두 적용"에서 제외됩니다',
       resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
       resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
       coneWidth: '원뿔의 폭을 계산할 수 없어 90° 원뿔을 씁니다.',
@@ -6778,6 +8176,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'GM만 할 수 있습니다.',
       badSetting: '"{value}"은(는) {key} 설정의 값이 아닙니다.',
       badSettingHint: '설정을 열고 목록에서 값을 고르세요.',
+      casterOnly: 'GM과 이 AoE를 시전한 플레이어만 할 수 있습니다.',
+      cardGone: '그 카드는 너무 오래되어 쓸 수 없습니다. SmartAoE는 최근 카드 {count}개의 결과만 보관합니다.',
+      undoFirst: '{name}의 피해는 이미 적용되었습니다. 바꾸기 전에 먼저 되돌리세요.',
+      damageNumber:
+        '"{value}"은(는) 정수가 아닙니다. 피해를 입력하세요. 치유하려면 음수를, 대상을 제외하려면 x를 입력하세요.',
+      defaultRolls:
+        '기본 매개변수에는 인라인 굴림을 넣을 수 없습니다. 한 번만 굴려지기 때문입니다. 굴림을 [[8d6]] 대신 <<8d6>>로 쓰세요.',
+      noShape: '그것은 도형이 아닙니다. 도형 메뉴에서 고르세요.',
+      imageShape: '원과 정사각형만 이미지를 표시할 수 있습니다. 다른 모양에서는 --aoeImage를 빼세요.',
+      imageSource:
+        'Roll20이 그 이미지를 쓸 수 없습니다. --aoeImage에는 Roll20 라이브러리에 있는 이미지의 주소가 필요하며, 주소는 https://files.d20.io/images/ 로 시작합니다.',
+      saveType: '알 수 없는 --saveType 값입니다. dex, ref 또는 other를 쓰세요.',
       selectToken: '계속하려면 토큰을 선택하거나 토큰 ID를 지정하세요.',
       selectCaster: '시전자의 토큰을 선택하거나, --selectedID로 그 ID를 지정하세요.',
       selectTokenToPing: '핑을 찍으려면 토큰을 선택하거나 그 토큰 ID를 지정하세요.',
@@ -6833,6 +8243,8 @@ const SmartAoEMod = (() => {
       pass: '성',
       fail: '실',
       unnamed: '대상_{n}',
+      editQuery: '{name}의 피해 (x는 제외)',
+      editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
     },
     handout: {
       versionLabel: '버전',
@@ -6847,7 +8259,7 @@ const SmartAoEMod = (() => {
           '시전자의 토큰을 선택하고 `!smartaoe menu`를 실행한 다음 주문 템플릿을 고르세요(또는 직접 만든 `!smartaoe` 매크로를 실행하세요. `AoEGenerator` 매크로는 기본 도형 메뉴를 귓속말로 보냅니다).',
           '컨트롤 토큰(조준점)을 움직여 겨냥하세요. 원뿔과 직선은 시전자에서 그쪽으로 뻗습니다.',
           '컨트롤 토큰을 선택하고 `!smarttrigger`(토큰 액션 Trigger-ALL)를 실행하세요. 내성 굴림이 이루어지고 결과 카드가 올라옵니다.',
-          '`--autoApply|true`를 쓰면 피해와 마커가 바로 적용됩니다. 그렇지 않으면 카드의 버튼을 쓰세요.',
+          '`--autoApply|true`를 쓰면 피해와 마커가 바로 적용됩니다. 그렇지 않으면 "모두 적용"이나 카드의 버튼을 쓰세요. 대상의 피해를 클릭하면 값을 바꾸거나 대상을 제외할 수 있고, "되돌리기"로 결과를 취소할 수 있습니다.',
           '컨트롤 토큰을 삭제하면(또는 `--instant|true`를 쓰면) AoE가 사라집니다.',
         ],
       },
@@ -6876,6 +8288,8 @@ const SmartAoEMod = (() => {
           '주문 템플릿 메뉴를 귓속말로 보냅니다. 다른 목록은 2014, 2024, tce 또는 all을, AoESpells 매크로를 만들려면 macro를 붙이세요.',
         spell: '선택한 토큰에 주문 템플릿 하나의 AoE를 만듭니다. 추가 매개변수는 그 뒤에 붙입니다.',
         set: '설정을 보여 주거나 하나를 바꿉니다(GM 전용).',
+        evasion: '회피나 상급 회피를 가진 캐릭터, 토큰, 토큰 마커를 설정합니다(GM 전용).',
+        removed: 'HP 0에서 치워진 토큰을 나열해 삭제하거나 복귀시킵니다(GM 전용).',
         help: '이 도움말 핸드아웃을 다시 만들고 링크를 귓속말로 보냅니다.',
         trigger:
           '선택한 컨트롤 토큰의 AoE(또는 ID를 준 AoE)를 그 안의 모든 것에 발동합니다. AoE 칸 하나를 선택해도 됩니다.',
@@ -6884,7 +8298,7 @@ const SmartAoEMod = (() => {
         rotate: '원뿔의 시작점을 시전자의 다음 모서리나 면으로 옮깁니다.',
         remove: '선택한 토큰에 연결된 모든 AoE와 컨트롤 토큰을 제거합니다.',
         clearCache: '게임에 저장된 모든 AoE 연결을 잊습니다(토큰과 그림은 남습니다). 연결이 손상되었을 때만 쓰세요.',
-        apply: '채팅 카드의 적용 버튼이 씁니다. 보통 직접 입력하지 않습니다.',
+        apply: '결과 카드의 버튼이 씁니다. 보통 직접 입력하지 않습니다.',
       },
       params: {
         heading: '!smartaoe 매개변수',
@@ -6917,15 +8331,16 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: { values: 'objects/token, gm 또는 map(map은 Jumpgate 레이어 문제를 피함)', def: 'objects' },
-          ids: {
-            values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)',
-            def: '선택',
-          },
+          ids: { values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)', def: '선택' },
           controlTokName: { values: '기본 토큰을 쓸 캐릭터, 또는 self', def: 'AoEControlToken' },
           controlTokSize: { values: '칸 단위 크기 / 여러 면 토큰의 면', def: '1 / 기본' },
           isDrawing: { values: '컨트롤 토큰 그림 플래그 / 툴팁 텍스트', def: 'false / none' },
           aoeColor: { values: '#RRGGBBAA 채우기 / #RRGGBB 윤곽선, 또는 player', def: '#ff000050 / #ff0000' },
           gridColor: { values: '격자선 색(알파 00은 숨김) / 채우기 없는 윤곽선', def: '#000000 / false' },
+          aoeImage: {
+            values: 'Roll20 라이브러리에 있는 이미지의 주소. 칸 대신 크리처 아래에 표시됩니다(원과 정사각형만)',
+            def: 'none',
+          },
           fx: { values: '영향받는 각 칸에 Roll20 효과 <type>-<colour>', def: 'none' },
           sounds: { values: '주크박스 트랙 이름', def: 'none' },
           turnorder: { values: '이름, 값, 공식, linked', def: 'linked' },
@@ -6933,6 +8348,11 @@ const SmartAoEMod = (() => {
           noSave: {
             values: '내성 없음(--saveFormula가 없으면 이렇게 간주) / 캐릭터를 제외할 attrName, value',
             def: 'false / none',
+          },
+          evasion: {
+            values:
+              'dex, ref 또는 other: 직접 쓴 --saveFormula가 굴리는 내성 / true 또는 false: 내성 종류와 관계없이 회피를 적용할지 여부',
+            def: '내성에 따름 / auto',
           },
           damageFormula: { values: '각각 숫자 또는 굴림. 음수는 치유. 공식 2는 단독으로 쓸 수 있음', def: 'none' },
           damageType: { values: '각 공식의 피해 유형', def: 'none' },
@@ -6949,7 +8369,10 @@ const SmartAoEMod = (() => {
             def: '비용 1',
           },
           conditions: { values: '내성 실패 / 성공 시 마커(@#는 숫자를 붙임)', def: 'none' },
-          zeroHP: { values: '마지막 바가 0이 되면 붙일 마커 / 0에서 토큰 제거', def: 'none / false' },
+          zeroHP: {
+            values: '마지막 바가 0이 되면 붙일 마커 / 0에서 토큰을 판 밖으로 옮기고 삭제할지 복귀시킬지 GM에게 물음',
+            def: 'none / false',
+          },
           casterCondition: { values: '시전자에게 붙일 마커, 또는 "marker, onFail"', def: 'none' },
           cardText: { values: '카드 제목, 부제목, 설명(%br% = 줄 바꿈)', def: 'SmartAoE' },
           hideNames: { values: '대상을 대상_1, 대상_2…로 표시', def: 'false' },
@@ -6966,7 +8389,10 @@ const SmartAoEMod = (() => {
         cube: '자유롭게 떠 있는 20피트 정육면체',
         cone: '시전자 주위를 도는 5e 원뿔',
         fireball: 'Fireball: 민첩 내성 굴림, 절반 피해, HP 0 마커',
+        extraDamage: '특징으로 얻는 추가 피해를 한 번에 굴리기: 1d10 브레스 무기에 잔혹한 일격, 광분, 격노를 더함',
         healing: '내성 굴림 없는 치유',
+        sheetRoll:
+          '캐릭터 시트에서 굴린 피해 굴림 사용하기(Customizable Roll Listener Mod 필요): 시트에서 굴리고, 자신의 토큰을 선택한 다음 채팅의 버튼을 클릭하세요',
       },
       grid: {
         heading: '게임 시스템별 격자 규칙',
@@ -7016,6 +8442,10 @@ const SmartAoEMod = (() => {
           [
             'Jumpgate 레이어',
             'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다.',
+          ],
+          [
+            '다시 그리기가 느릴 때',
+            '컨트롤 토큰이 움직일 때마다 모든 칸을 다시 그립니다. 컴퓨터에서 느리다면 `--outlineOnly|true`나 `--aoeImage`로 그리는 양을 줄이세요. 항상 쓰려면 기본 매개변수 설정에 넣으세요.',
           ],
           ['시전자에게 고정된 정사각형과 원', '`float` 없는 고정 반경 정사각형과 원은 1칸짜리 시전자에게만 맞습니다.'],
           [
@@ -7073,6 +8503,8 @@ const SmartAoEMod = (() => {
       spells: 'Szablony czarów',
       spell: '{name}',
       macro: 'Makro szablonów czarów',
+      evasion: 'Unikanie',
+      removed: 'Żetony z 0 PW',
     },
     welcome: {
       body: '**SmartAoE {version}** jest gotowy. Zaznacz żeton czarującego i wybierz szablon czaru albo otwórz materiał pomocy, aby zobaczyć wszystkie opcje.',
@@ -7093,10 +8525,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Pełna lista',
       rules2014: 'Lista 2014',
       rules2024: 'Lista 2024',
+      applyAll: 'Zastosuj wszystko',
+      apply: 'Zastosuj',
+      undo: 'Cofnij',
+      undoAll: 'Cofnij wszystko',
+      delete: 'Usuń',
+      deleteAll: 'Usuń wszystkie',
+      bringBack: 'Przywróć',
+      bringAllBack: 'Przywróć wszystkie',
+      evasion: 'Unikanie',
     },
     values: {
       on: 'Wł.',
       off: 'Wył.',
+      none: 'Brak',
     },
     menu: {
       body: 'Najpierw zaznacz żeton czarującego, potem wybierz, co narysować.',
@@ -7134,6 +8576,11 @@ const SmartAoEMod = (() => {
         label: 'Pokazuj komunikat gotowości przy starcie',
         desc: 'Szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie piaskownicy API.',
       },
+      defaultParameters: {
+        label: 'Parametry domyślne',
+        hint: 'wpisanie none czyści parametry',
+        desc: 'Parametry dodawane do każdego szablonu czaru i każdego przycisku menu kształtów, na przykład --aoeLayer|map. Zastępują parametry samego szablonu; parametry wpisane w poleceniu zastępują je.',
+      },
     },
     spells: {
       intro:
@@ -7162,6 +8609,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Unikanie',
+      improved: 'Doskonalsze unikanie',
+      none: 'Brak',
+      follow: 'Tak jak postać',
+      blocked: '{name} niedostępne: {condition}',
+      select: 'Zaznacz co najmniej jeden żeton i uruchom to ponownie, aby ustawić Unikanie.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (ten żeton)',
+      fromCharacter: '{name}: {value} (z postaci)',
+      fromMarker: '{name}: {value} (ze znacznika)',
+      character: 'Wszystkie żetony postaci',
+      token: 'Tylko zaznaczone żetony',
+      marker: 'Znaczniki żetonów',
+      markerNote: 'Żeton z jednym z tych znaczników ma Unikanie, dopóki znacznik na nim jest.',
+      markerQuery: 'Nazwa znacznika żetonu',
+      markerClear: 'Zapomnij {marker}',
+      rules:
+        'Działa przy rzutach obronnych na Zręczność (D&D 5e) i na Refleks (Pathfinder 1e) przeciw AoE, które przy sukcesie zadaje połowę obrażeń.',
+      noMarker: 'W tej grze nie ma znacznika żetonu o nazwie „{marker}”.',
+      badCommand: 'Użyj przycisków na karcie Unikania, aby ustawić, kto ma Unikanie.',
+    },
+    removed: {
+      body: 'Te żetony spadły do 0 PW. Są teraz na samym spodzie warstwy mapy i nic nie zostanie usunięte, dopóki nie zdecydujesz.',
+      all: 'Wszystkie',
+      unnamed: 'Żeton bez nazwy',
+      none: 'Żadne żetony nie czekają na usunięcie.',
+      notWaiting: 'Te żetony już nie czekają: zostały wcześniej usunięte lub przywrócone.',
+      deleted: 'Usunięto: {names}',
+      restored: 'Przywrócono: {names}',
+    },
     messages: {
       helpLink: 'Otwórz materiał pomocy SmartAoE',
       helpMissing: 'Nie udało się utworzyć materiału pomocy; zobacz konsolę API.',
@@ -7173,6 +8651,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name}: zadano {amount} obrażeń',
       healed: '{name}: uleczono o {amount}',
       healedMax: '{name}: uleczono o {amount} (do maksimum)',
+      undone: 'Cofnięto: {name}',
+      tokenGone: '{name}: żetonu nie ma już na mapie',
+      alreadyApplied: 'To zostało już zastosowane. Aby zastosować ponownie, najpierw użyj „Cofnij”.',
+      nothingToUndo: 'Nie ma tu już nic do cofnięcia.',
+      damageSet: '{name}: obrażenia {amount}, gotowe do zastosowania',
+      leftOut: '{name}: cel pomijany przez „Zastosuj wszystko”',
       resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
       resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
       coneWidth: 'Nie udało się ustalić szerokości stożka, więc użyto stożka 90°.',
@@ -7185,6 +8669,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Tylko MG może to zrobić.',
       badSetting: '„{value}” nie jest wartością ustawienia {key}.',
       badSettingHint: 'Otwórz Ustawienia i wybierz wartość z listy.',
+      casterOnly: 'Może to zrobić tylko MG i gracz, który rzucił to AoE.',
+      cardGone: 'Ta karta jest zbyt stara, aby jej użyć. SmartAoE przechowuje wyniki ostatnich kart (limit: {count}).',
+      undoFirst: '{name}: obrażenia zostały już zastosowane. Cofnij je, zanim je zmienisz.',
+      damageNumber:
+        '„{value}” nie jest liczbą całkowitą. Wpisz obrażenia, liczbę ujemną, aby uleczyć, albo x, aby pominąć cel.',
+      defaultRolls:
+        'Parametry domyślne nie mogą zawierać rzutów w linii, bo zostałyby one wykonane tylko raz. Wpisz rzut jako <<8d6>> zamiast [[8d6]].',
+      noShape: 'To nie jest kształt. Wybierz go z menu kształtów.',
+      imageShape: 'Obraz mogą pokazywać tylko koła i kwadraty. Przy innych kształtach pomiń --aoeImage.',
+      imageSource:
+        'Roll20 nie może użyć tego obrazu. --aoeImage wymaga adresu obrazu z Twojej biblioteki Roll20, który zaczyna się od https://files.d20.io/images/.',
+      saveType: 'Nieznana wartość --saveType. Użyj dex, ref albo other.',
       selectToken: 'Zaznacz żeton albo podaj id żetonu, aby kontynuować.',
       selectCaster: 'Zaznacz żeton czarującego albo podaj jego id przez --selectedID.',
       selectTokenToPing: 'Zaznacz żeton albo podaj jego id, aby go wskazać na mapie.',
@@ -7243,6 +8739,8 @@ const SmartAoEMod = (() => {
       pass: 'Z',
       fail: 'N',
       unnamed: 'Cel_{n}',
+      editQuery: 'Obrażenia: {name} (x pomija cel)',
+      editTitle: 'Zmień obrażenia albo pomiń ten cel',
     },
     handout: {
       versionLabel: 'Wersja',
@@ -7257,7 +8755,7 @@ const SmartAoEMod = (() => {
           'Zaznacz żeton czarującego i uruchom `!smartaoe menu`, a potem wybierz szablon czaru (albo uruchom własne makro `!smartaoe`; makro `AoEGenerator` szepcze menu prostych kształtów).',
           'Przesuwaj żeton sterujący (celownik), aby celować; stożki i linie biegną od czarującego w jego stronę.',
           'Zaznacz żeton sterujący i uruchom `!smarttrigger` (akcja żetonu Trigger-ALL). Rzuty obronne zostają wykonane, a karta wyników opublikowana.',
-          'Z `--autoApply|true` obrażenia i znaczniki są nakładane od razu; w przeciwnym razie użyj przycisków na karcie.',
+          'Z `--autoApply|true` obrażenia i znaczniki są nakładane od razu; w przeciwnym razie użyj „Zastosuj wszystko” lub przycisków na karcie. Kliknij obrażenia celu, aby je zmienić lub pominąć cel, a wynik wycofasz przyciskiem „Cofnij”.',
           'Usuń żeton sterujący (albo użyj `--instant|true`), aby usunąć AoE.',
         ],
       },
@@ -7286,6 +8784,9 @@ const SmartAoEMod = (() => {
           'Szepcze menu szablonów czarów; dodaj 2014, 2024, tce albo all, aby wybrać inną listę, lub macro, aby utworzyć makro AoESpells.',
         spell: 'Tworzy AoE jednego szablonu czaru dla zaznaczonego żetonu; dodatkowe parametry dopisuje się po nim.',
         set: 'Pokazuje ustawienia albo zmienia jedno z nich (tylko MG).',
+        evasion:
+          'Ustawia, które postacie, żetony lub znaczniki żetonów mają Unikanie albo Doskonalsze unikanie (tylko MG).',
+        removed: 'Pokazuje żetony zdjęte z planszy przy 0 PW, aby je usunąć lub przywrócić (tylko MG).',
         help: 'Odtwarza ten materiał pomocy i szepcze link do niego.',
         trigger:
           'Wyzwala AoE zaznaczonego żetonu sterującego (lub tego o podanym id) na wszystkim, co jest w środku. Zaznaczenie jednego z pól AoE też działa.',
@@ -7295,7 +8796,7 @@ const SmartAoEMod = (() => {
         remove: 'Usuwa wszystkie AoE i żetony sterujące powiązane z zaznaczonym żetonem.',
         clearCache:
           'Usuwa wszystkie zapisane powiązania AoE w grze (żetony i rysunki zostają). Używaj tylko, gdy powiązania są uszkodzone.',
-        apply: 'Używane przez przyciski nakładania na karcie czatu. Zwykle nie wpisuje się tego ręcznie.',
+        apply: 'Używane przez przyciski na karcie wyników. Zwykle nie wpisuje się tego ręcznie.',
       },
       params: {
         heading: 'Parametry !smartaoe',
@@ -7338,6 +8839,11 @@ const SmartAoEMod = (() => {
           isDrawing: { values: 'flaga rysunku żetonu sterującego / tekst podpowiedzi', def: 'false / brak' },
           aoeColor: { values: '#RRGGBBAA wypełnienie / #RRGGBB obrys, albo player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'kolor linii siatki (alfa 00 ukrywa) / obrys bez wypełnienia', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              'adres obrazu z Twojej biblioteki Roll20, pokazywanego pod stworzeniami zamiast pól (tylko koła i kwadraty)',
+            def: 'brak',
+          },
           fx: { values: 'efekt Roll20 <typ>-<kolor> na każdym objętym polu', def: 'brak' },
           sounds: { values: 'nazwy utworów szafy grającej', def: 'brak' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -7349,6 +8855,11 @@ const SmartAoEMod = (() => {
             values:
               'bez rzutu obronnego (przyjmowane, gdy nie ma --saveFormula) / attrName, value, aby pominąć postacie',
             def: 'false / brak',
+          },
+          evasion: {
+            values:
+              'dex, ref albo other: jaki rzut wykonuje Twoja własna --saveFormula / true albo false: czy Unikanie działa, niezależnie od rzutu obronnego',
+            def: 'z rzutu obronnego / auto',
           },
           damageFormula: {
             values: 'liczba lub rzut dla każdej; wartość ujemna leczy; formuły 2 można użyć samodzielnie',
@@ -7369,7 +8880,11 @@ const SmartAoEMod = (() => {
             def: 'koszt 1',
           },
           conditions: { values: 'znacznik(i) przy nieudanym / udanym rzucie obronnym (@# dodaje liczbę)', def: 'brak' },
-          zeroHP: { values: 'znacznik, gdy ostatni pasek osiągnie 0 / usuń żeton przy 0', def: 'brak / false' },
+          zeroHP: {
+            values:
+              'znacznik, gdy ostatni pasek osiągnie 0 / zdejmij żeton z planszy przy 0 i zapytaj MG, czy go usunąć, czy przywrócić',
+            def: 'brak / false',
+          },
           casterCondition: { values: 'znacznik na czarującym albo „marker, onFail”', def: 'brak' },
           cardText: { values: 'tytuł, podtytuły i opis karty (%br% = nowa linia)', def: 'SmartAoE' },
           hideNames: { values: 'pokazuj cele jako Target_1, Target_2…', def: 'false' },
@@ -7386,7 +8901,11 @@ const SmartAoEMod = (() => {
         cube: 'Swobodnie pływający sześcian 20 st.',
         cone: 'Stożek 5e obracający się wokół czarującego',
         fireball: 'Fireball: rzut obronny ZRC, połowa obrażeń, znacznik 0 PW',
+        extraDamage:
+          'Dodatkowe obrażenia ze zdolności w jednym rzucie: zionięcie 1d10 z Brutalnym uderzeniem, Furią i Szałem',
         healing: 'Leczenie bez rzutu obronnego',
+        sheetRoll:
+          'Użycie rzutu na obrażenia z karty postaci (wymaga Moda Customizable Roll Listener): rzuć na karcie, zaznacz swój żeton, a potem kliknij przycisk na czacie',
       },
       grid: {
         heading: 'Zasady siatki według systemu gry',
@@ -7439,6 +8958,10 @@ const SmartAoEMod = (() => {
           [
             'Warstwy w Jumpgate',
             'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć.',
+          ],
+          [
+            'Powolne rysowanie',
+            'Wszystkie pola są rysowane od nowa przy każdym ruchu żetonu sterującego. Jeśli na Twoim komputerze trwa to długo, rysuj mniej dzięki `--outlineOnly|true` albo `--aoeImage`. Aby używać tego wszędzie, wpisz to w ustawieniu Parametry domyślne.',
           ],
           [
             'Przyczepione kwadraty i koła',
@@ -7502,6 +9025,8 @@ const SmartAoEMod = (() => {
       spells: 'Modelos de feitiço',
       spell: '{name}',
       macro: 'Macro de modelos de feitiço',
+      evasion: 'Evasão',
+      removed: 'Tokens com 0 PV',
     },
     welcome: {
       body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de feitiço, ou abra o folheto de Ajuda para ver todas as opções.',
@@ -7522,10 +9047,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Todos os livros',
       rules2014: 'Lista 2014',
       rules2024: 'Lista 2024',
+      applyAll: 'Aplicar tudo',
+      apply: 'Aplicar',
+      undo: 'Anular',
+      undoAll: 'Anular tudo',
+      delete: 'Apagar',
+      deleteAll: 'Apagar todos',
+      bringBack: 'Trazer de volta',
+      bringAllBack: 'Trazer todos de volta',
+      evasion: 'Evasão',
     },
     values: {
       on: 'Ativado',
       off: 'Desativado',
+      none: 'Nenhum',
     },
     menu: {
       body: 'Selecione primeiro o token do conjurador e depois escolha o que desenhar.',
@@ -7563,6 +9098,11 @@ const SmartAoEMod = (() => {
         label: 'Mostrar a mensagem de pronto ao carregar',
         desc: 'Sussurra ao Mestre de Jogo um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arrancar.',
       },
+      defaultParameters: {
+        label: 'Parâmetros predefinidos',
+        hint: 'escreva none para limpar',
+        desc: 'Parâmetros acrescentados a todos os modelos de feitiço e a todos os botões do menu de formas, como --aoeLayer|map. Substituem os do próprio modelo; os parâmetros que escrever num comando substituem estes.',
+      },
     },
     spells: {
       intro:
@@ -7594,6 +9134,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Evasão',
+      improved: 'Evasão Melhorada',
+      none: 'Nenhuma',
+      follow: 'Igual à da personagem',
+      blocked: '{name} indisponível: {condition}',
+      select: 'Selecione um ou mais tokens e execute isto de novo para definir a Evasão deles.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (este token)',
+      fromCharacter: '{name}: {value} (pela personagem)',
+      fromMarker: '{name}: {value} (pelo marcador)',
+      character: 'Todos os tokens da personagem',
+      token: 'Só os tokens selecionados',
+      marker: 'Marcadores de token',
+      markerNote: 'Um token com um destes marcadores tem Evasão enquanto o marcador estiver nele.',
+      markerQuery: 'Nome do marcador de token',
+      markerClear: 'Esquecer {marker}',
+      rules:
+        'Conta para testes de resistência de Destreza (D&D 5e) e de Reflexos (Pathfinder 1e) contra uma AoE que cause metade do dano em caso de sucesso.',
+      noMarker: 'Não existe nenhum marcador de token chamado "{marker}" neste jogo.',
+      badCommand: 'Use os botões do cartão de Evasão para definir quem tem Evasão.',
+    },
+    removed: {
+      body: 'Estes tokens chegaram a 0 PV. Estão agora no fundo da camada do mapa, e nada é apagado até que escolha.',
+      all: 'Todos eles',
+      unnamed: 'Token sem nome',
+      none: 'Não há tokens à espera de serem apagados.',
+      notWaiting: 'Esses tokens já não estão à espera: já foram apagados ou trazidos de volta.',
+      deleted: 'Apagados: {names}',
+      restored: 'Trazidos de volta: {names}',
+    },
     messages: {
       helpLink: 'Abrir o folheto de ajuda do SmartAoE',
       helpMissing: 'Não foi possível criar o folheto de ajuda; veja a consola da API.',
@@ -7607,6 +9178,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{amount} de dano aplicado a {name}',
       healed: '{name} curado em {amount}',
       healedMax: '{name} curado em {amount} (no máximo)',
+      undone: 'Anulado para {name}',
+      tokenGone: '{name} já não está no mapa',
+      alreadyApplied: 'Isso já foi aplicado. Use primeiro Anular para o aplicar de novo.',
+      nothingToUndo: 'Já não há nada para anular aí.',
+      damageSet: '{name}: {amount} de dano, pronto a aplicar',
+      leftOut: '{name} fica de fora de Aplicar tudo',
       resourceSpentUp: '{alias}: {cost} gasto(s). Agora {value} de {limit} gastos.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
       coneWidth: 'Não foi possível calcular a largura do cone, por isso é usado um cone de 90°.',
@@ -7619,6 +9196,19 @@ const SmartAoEMod = (() => {
       gmOnly: 'Só o Mestre de Jogo pode fazer isso.',
       badSetting: '"{value}" não é um valor válido para a definição {key}.',
       badSettingHint: 'Abra as Definições e escolha um valor da lista.',
+      casterOnly: 'Só o Mestre de Jogo e o jogador que lançou esta AoE podem fazer isso.',
+      cardGone:
+        'Esse cartão é demasiado antigo para ser usado. O SmartAoE guarda os resultados dos últimos {count} cartões.',
+      undoFirst: 'O dano de {name} já foi aplicado. Anule-o antes de o alterar.',
+      damageNumber:
+        '"{value}" não é um número inteiro. Escreva o dano, um número negativo para curar, ou x para deixar o alvo de fora.',
+      defaultRolls:
+        'Os parâmetros predefinidos não podem conter rolagens em linha, porque seriam roladas só uma vez. Escreva a rolagem como <<8d6>> em vez de [[8d6]].',
+      noShape: 'Isso não é uma forma. Escolha uma no menu de formas.',
+      imageShape: 'Só os círculos e os quadrados podem mostrar uma imagem. Não use --aoeImage noutras formas.',
+      imageSource:
+        'O Roll20 não consegue usar essa imagem. O --aoeImage precisa do endereço de uma imagem da sua biblioteca do Roll20, que começa por https://files.d20.io/images/.',
+      saveType: 'Valor de --saveType desconhecido. Use dex, ref ou other.',
       selectToken: 'Selecione um token ou indique o id de um token para continuar.',
       selectCaster: 'Selecione o token do conjurador, ou indique o id dele com --selectedID.',
       selectTokenToPing: 'Selecione um token, ou indique o id dele, para o assinalar.',
@@ -7678,6 +9268,8 @@ const SmartAoEMod = (() => {
       pass: 'S',
       fail: 'F',
       unnamed: 'Alvo_{n}',
+      editQuery: 'Dano de {name} (x deixa de fora)',
+      editTitle: 'Altere o dano ou deixe este alvo de fora',
     },
     handout: {
       versionLabel: 'Versão',
@@ -7692,7 +9284,7 @@ const SmartAoEMod = (() => {
           'Selecione o token do conjurador e execute `!smartaoe menu`, depois escolha um modelo de feitiço (ou execute uma macro `!smartaoe` sua; a macro `AoEGenerator` sussurra um menu de formas simples).',
           'Mova o token de controlo (a mira) para apontar; cones e linhas vão do conjurador em direção a ele.',
           'Selecione o token de controlo e execute `!smarttrigger` (ação de token Trigger-ALL). Os testes de resistência são rolados e é publicado um cartão de resultados.',
-          'Com `--autoApply|true` o dano e os marcadores são aplicados de imediato; caso contrário, use os botões do cartão.',
+          'Com `--autoApply|true` o dano e os marcadores são aplicados de imediato; caso contrário, use Aplicar tudo ou os botões do cartão. Clique no dano de um alvo para o alterar ou deixar o alvo de fora, e use Anular para voltar atrás num resultado.',
           'Apague o token de controlo (ou use `--instant|true`) para remover a AoE.',
         ],
       },
@@ -7721,6 +9313,9 @@ const SmartAoEMod = (() => {
           'Sussurra o menu de modelos de feitiço; acrescente 2014, 2024, tce ou all para outra lista, ou macro para criar a macro AoESpells.',
         spell: 'Cria a AoE de um modelo de feitiço para o token selecionado; os parâmetros extra vêm a seguir.',
         set: 'Mostra as definições, ou altera uma (só o Mestre de Jogo).',
+        evasion:
+          'Define que personagens, tokens ou marcadores de token têm Evasão ou Evasão Melhorada (só o Mestre de Jogo).',
+        removed: 'Lista os tokens removidos com 0 PV, para os apagar ou trazer de volta (só o Mestre de Jogo).',
         help: 'Refaz este folheto de ajuda e sussurra uma ligação para ele.',
         trigger:
           'Ativa a AoE do token de controlo selecionado (ou daquele cujo id é indicado) em tudo o que estiver dentro dela. Selecionar um dos quadrados da AoE também funciona.',
@@ -7730,7 +9325,7 @@ const SmartAoEMod = (() => {
         remove: 'Remove todas as AoE e tokens de controlo ligados ao token selecionado.',
         clearCache:
           'Esquece todas as ligações de AoE guardadas no jogo (tokens e desenhos ficam). Use só se as ligações estiverem corrompidas.',
-        apply: 'Usado pelos botões de aplicar do cartão de chat. Normalmente não é escrito à mão.',
+        apply: 'Usado pelos botões do cartão de resultados. Normalmente não é escrito à mão.',
       },
       params: {
         heading: 'Parâmetros de !smartaoe',
@@ -7782,6 +9377,11 @@ const SmartAoEMod = (() => {
             values: 'cor das linhas da grelha (alfa 00 oculta) / contorno sem preenchimento',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'endereço de uma imagem da sua biblioteca do Roll20, mostrada por baixo das criaturas em vez dos quadrados (só círculos e quadrados)',
+            def: 'nenhum',
+          },
           fx: { values: 'efeito do Roll20 <tipo>-<cor> em cada quadrado afetado', def: 'nenhum' },
           sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
           turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
@@ -7793,6 +9393,11 @@ const SmartAoEMod = (() => {
             values:
               'sem teste de resistência (assumido quando não há --saveFormula) / nomeDoAtributo, valor para deixar personagens de fora',
             def: 'false / nenhum',
+          },
+          evasion: {
+            values:
+              'dex, ref ou other: o que uma --saveFormula sua rola / true ou false: se a Evasão conta, seja qual for o teste de resistência',
+            def: 'conforme o teste / auto',
           },
           damageFormula: {
             values: 'número ou rolagem de cada uma; negativo cura; a fórmula 2 pode ser usada sozinha',
@@ -7816,7 +9421,11 @@ const SmartAoEMod = (() => {
             values: 'marcador(es) num teste de resistência falhado / bem-sucedido (@# acrescenta um número)',
             def: 'nenhum',
           },
-          zeroHP: { values: 'marcador quando a última barra chega a 0 / remover o token a 0', def: 'nenhum / false' },
+          zeroHP: {
+            values:
+              'marcador quando a última barra chega a 0 / tirar o token do tabuleiro a 0 e perguntar ao Mestre de Jogo se o quer apagar ou trazer de volta',
+            def: 'nenhum / false',
+          },
           casterCondition: { values: 'marcador no conjurador, ou "marcador, onFail"', def: 'nenhum' },
           cardText: { values: 'título, subtítulos e descrição do cartão (%br% = quebra de linha)', def: 'SmartAoE' },
           hideNames: { values: 'mostrar os alvos como Target_1, Target_2…', def: 'false' },
@@ -7833,7 +9442,11 @@ const SmartAoEMod = (() => {
         cube: 'Cubo de 20 ft que flutua livremente',
         cone: 'Cone 5e que roda à volta do conjurador',
         fireball: 'Fireball: teste de resistência de DES, metade do dano, marcador de 0 PV',
+        extraDamage:
+          'Dano extra de características, tudo numa só rolagem: um sopro de 1d10 com Golpe Brutal, Frenesim e Fúria',
         healing: 'Cura sem teste de resistência',
+        sheetRoll:
+          'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha, selecione o seu token e clique no botão no chat',
       },
       grid: {
         heading: 'Regras de grelha por sistema de jogo',
@@ -7883,6 +9496,10 @@ const SmartAoEMod = (() => {
           [
             'Camadas no Jumpgate',
             'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. O token de controlo fica sempre por cima, por isso pode sempre movê-lo.',
+          ],
+          [
+            'Lento a redesenhar',
+            'Todos os quadrados são desenhados de novo cada vez que o token de controlo se move. Se isso for lento no seu computador, desenhe menos com `--outlineOnly|true` ou `--aoeImage`. Para o usar sempre, coloque-o na definição Parâmetros predefinidos.',
           ],
           [
             'Quadrados e círculos presos',
@@ -7946,6 +9563,8 @@ const SmartAoEMod = (() => {
       spells: 'Modelos de magia',
       spell: '{name}',
       macro: 'Macro de modelos de magia',
+      evasion: 'Evasão',
+      removed: 'Tokens com 0 PV',
     },
     welcome: {
       body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de magia, ou abra o folheto de Ajuda para ver todas as opções.',
@@ -7966,10 +9585,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Todos os livros',
       rules2014: 'Lista 2014',
       rules2024: 'Lista 2024',
+      applyAll: 'Aplicar tudo',
+      apply: 'Aplicar',
+      undo: 'Desfazer',
+      undoAll: 'Desfazer tudo',
+      delete: 'Apagar',
+      deleteAll: 'Apagar todos',
+      bringBack: 'Trazer de volta',
+      bringAllBack: 'Trazer todos de volta',
+      evasion: 'Evasão',
     },
     values: {
       on: 'Ligado',
       off: 'Desligado',
+      none: 'Nenhum',
     },
     menu: {
       body: 'Selecione primeiro o token do conjurador e depois escolha o que desenhar.',
@@ -8007,6 +9636,11 @@ const SmartAoEMod = (() => {
         label: 'Mostrar a mensagem de pronto ao carregar',
         desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API iniciar.',
       },
+      defaultParameters: {
+        label: 'Parâmetros padrão',
+        hint: 'digite none para limpar',
+        desc: 'Parâmetros adicionados a todos os modelos de magia e a todos os botões do menu de formas, como --aoeLayer|map. Eles substituem os do próprio modelo; os parâmetros que você digita num comando substituem estes.',
+      },
     },
     spells: {
       intro:
@@ -8037,6 +9671,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha',
       },
     },
+    evasion: {
+      evasion: 'Evasão',
+      improved: 'Evasão Aprimorada',
+      none: 'Nenhuma',
+      follow: 'Igual à do personagem',
+      blocked: '{name} indisponível: {condition}',
+      select: 'Selecione um ou mais tokens e execute isto de novo para definir a Evasão deles.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (este token)',
+      fromCharacter: '{name}: {value} (pelo personagem)',
+      fromMarker: '{name}: {value} (pelo marcador)',
+      character: 'Todos os tokens do personagem',
+      token: 'Só os tokens selecionados',
+      marker: 'Marcadores de token',
+      markerNote: 'Um token com um destes marcadores tem Evasão enquanto o marcador estiver nele.',
+      markerQuery: 'Nome do marcador de token',
+      markerClear: 'Esquecer {marker}',
+      rules:
+        'Vale para testes de resistência de Destreza (D&D 5e) e de Reflexos (Pathfinder 1e) contra uma AoE que causa metade do dano em caso de sucesso.',
+      noMarker: 'Não há nenhum marcador de token chamado "{marker}" neste jogo.',
+      badCommand: 'Use os botões do cartão de Evasão para definir quem tem Evasão.',
+    },
+    removed: {
+      body: 'Estes tokens chegaram a 0 PV. Agora eles estão no fundo da camada do mapa, e nada é apagado até você escolher.',
+      all: 'Todos eles',
+      unnamed: 'Token sem nome',
+      none: 'Nenhum token está esperando para ser apagado.',
+      notWaiting: 'Esses tokens não estão mais esperando: já foram apagados ou trazidos de volta.',
+      deleted: 'Apagados: {names}',
+      restored: 'Trazidos de volta: {names}',
+    },
     messages: {
       helpLink: 'Abrir o folheto de ajuda do SmartAoE',
       helpMissing: 'Não foi possível criar o folheto de ajuda; veja o console da API.',
@@ -8050,6 +9715,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{amount} de dano aplicado a {name}',
       healed: '{name} curado em {amount}',
       healedMax: '{name} curado em {amount} (no máximo)',
+      undone: 'Desfeito para {name}',
+      tokenGone: '{name} não está mais no mapa',
+      alreadyApplied: 'Isso já foi aplicado. Use Desfazer primeiro para aplicar de novo.',
+      nothingToUndo: 'Não há mais nada para desfazer aí.',
+      damageSet: '{name}: {amount} de dano, pronto para aplicar',
+      leftOut: '{name} fica de fora de Aplicar tudo',
       resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
       coneWidth: 'Não foi possível calcular a largura do cone, então será usado um cone de 90°.',
@@ -8062,6 +9733,19 @@ const SmartAoEMod = (() => {
       gmOnly: 'Só o Mestre pode fazer isso.',
       badSetting: '"{value}" não é um valor válido para a configuração {key}.',
       badSettingHint: 'Abra as Configurações e escolha um valor da lista.',
+      casterOnly: 'Só o Mestre e o jogador que conjurou esta AoE podem fazer isso.',
+      cardGone:
+        'Esse cartão é antigo demais para ser usado. O SmartAoE guarda os resultados dos últimos {count} cartões.',
+      undoFirst: 'O dano de {name} já foi aplicado. Desfaça-o antes de alterá-lo.',
+      damageNumber:
+        '"{value}" não é um número inteiro. Digite o dano, um número negativo para curar, ou x para deixar o alvo de fora.',
+      defaultRolls:
+        'Os parâmetros padrão não podem conter rolagens embutidas, porque elas seriam roladas só uma vez. Escreva a rolagem como <<8d6>> em vez de [[8d6]].',
+      noShape: 'Isso não é uma forma. Escolha uma no menu de formas.',
+      imageShape: 'Só círculos e quadrados podem mostrar uma imagem. Não use --aoeImage em outras formas.',
+      imageSource:
+        'O Roll20 não consegue usar essa imagem. O --aoeImage precisa do endereço de uma imagem da sua biblioteca do Roll20, que começa com https://files.d20.io/images/.',
+      saveType: 'Valor de --saveType desconhecido. Use dex, ref ou other.',
       selectToken: 'Selecione um token ou informe o id de um token para continuar.',
       selectCaster: 'Selecione o token do conjurador, ou informe o id dele com --selectedID.',
       selectTokenToPing: 'Selecione um token, ou informe o id dele, para pingá-lo.',
@@ -8121,6 +9805,8 @@ const SmartAoEMod = (() => {
       pass: 'S',
       fail: 'F',
       unnamed: 'Alvo_{n}',
+      editQuery: 'Dano de {name} (x deixa de fora)',
+      editTitle: 'Altere o dano ou deixe este alvo de fora',
     },
     handout: {
       versionLabel: 'Versão',
@@ -8135,7 +9821,7 @@ const SmartAoEMod = (() => {
           'Selecione o token do conjurador e execute `!smartaoe menu`, depois escolha um modelo de magia (ou execute uma macro `!smartaoe` sua; a macro `AoEGenerator` sussurra um menu de formas simples).',
           'Mova o token de controle (a mira) para apontar; cones e linhas vão do conjurador em direção a ele.',
           'Selecione o token de controle e execute `!smarttrigger` (ação de token Trigger-ALL). Os testes de resistência são rolados e um cartão de resultados é publicado.',
-          'Com `--autoApply|true` o dano e os marcadores são aplicados na hora; caso contrário, use os botões do cartão.',
+          'Com `--autoApply|true` o dano e os marcadores são aplicados na hora; caso contrário, use Aplicar tudo ou os botões do cartão. Clique no dano de um alvo para alterá-lo ou deixar o alvo de fora, e use Desfazer para voltar atrás num resultado.',
           'Apague o token de controle (ou use `--instant|true`) para remover a AoE.',
         ],
       },
@@ -8164,6 +9850,9 @@ const SmartAoEMod = (() => {
           'Sussurra o menu de modelos de magia; adicione 2014, 2024, tce ou all para outra lista, ou macro para criar a macro AoESpells.',
         spell: 'Cria a AoE de um modelo de magia para o token selecionado; parâmetros extras vêm depois.',
         set: 'Mostra as configurações, ou altera uma (só o Mestre).',
+        evasion:
+          'Define quais personagens, tokens ou marcadores de token têm Evasão ou Evasão Aprimorada (só o Mestre).',
+        removed: 'Lista os tokens removidos com 0 PV, para apagá-los ou trazê-los de volta (só o Mestre).',
         help: 'Recria este folheto de ajuda e sussurra um link para ele.',
         trigger:
           'Ativa a AoE do token de controle selecionado (ou daquele cujo id foi informado) em tudo o que estiver dentro dela. Selecionar um dos quadrados da AoE também funciona.',
@@ -8173,7 +9862,7 @@ const SmartAoEMod = (() => {
         remove: 'Remove todas as AoEs e tokens de controle vinculados ao token selecionado.',
         clearCache:
           'Esquece todos os vínculos de AoE guardados no jogo (tokens e desenhos permanecem). Use só se os vínculos estiverem corrompidos.',
-        apply: 'Usado pelos botões de aplicar do cartão de chat. Normalmente não é digitado à mão.',
+        apply: 'Usado pelos botões do cartão de resultados. Normalmente não é digitado à mão.',
       },
       params: {
         heading: 'Parâmetros de !smartaoe',
@@ -8228,6 +9917,11 @@ const SmartAoEMod = (() => {
             values: 'cor das linhas da grade (alfa 00 oculta) / contorno sem preenchimento',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'endereço de uma imagem da sua biblioteca do Roll20, mostrada embaixo das criaturas no lugar dos quadrados (só círculos e quadrados)',
+            def: 'nenhum',
+          },
           fx: { values: 'efeito do Roll20 <tipo>-<cor> em cada quadrado afetado', def: 'nenhum' },
           sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
           turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
@@ -8236,6 +9930,11 @@ const SmartAoEMod = (() => {
             values:
               'sem teste (assumido quando não há --saveFormula) / nomeDoAtributo, valor para deixar personagens de fora',
             def: 'false / nenhum',
+          },
+          evasion: {
+            values:
+              'dex, ref ou other: o que um --saveFormula seu rola / true ou false: se a Evasão conta, seja qual for o teste',
+            def: 'conforme o teste / auto',
           },
           damageFormula: {
             values: 'número ou rolagem de cada um; negativo cura; a fórmula 2 pode ser usada sozinha',
@@ -8256,7 +9955,11 @@ const SmartAoEMod = (() => {
             def: 'custo 1',
           },
           conditions: { values: 'marcador(es) num teste falho / bem-sucedido (@# adiciona um número)', def: 'nenhum' },
-          zeroHP: { values: 'marcador quando a última barra chega a 0 / remover o token em 0', def: 'nenhum / false' },
+          zeroHP: {
+            values:
+              'marcador quando a última barra chega a 0 / tirar o token do tabuleiro em 0 e perguntar ao Mestre se quer apagá-lo ou trazê-lo de volta',
+            def: 'nenhum / false',
+          },
           casterCondition: { values: 'marcador no conjurador, ou "marcador, onFail"', def: 'nenhum' },
           cardText: { values: 'título, subtítulos e descrição do cartão (%br% = quebra de linha)', def: 'SmartAoE' },
           hideNames: { values: 'mostrar os alvos como Target_1, Target_2…', def: 'false' },
@@ -8273,7 +9976,11 @@ const SmartAoEMod = (() => {
         cube: 'Cubo de 20 ft que flutua livremente',
         cone: 'Cone 5e que gira em torno do conjurador',
         fireball: 'Fireball: teste de DES, metade do dano, marcador de 0 PV',
+        extraDamage:
+          'Dano extra de características, tudo numa só rolagem: um sopro de 1d10 com Golpe Brutal, Frenesi e Fúria',
         healing: 'Cura sem teste de resistência',
+        sheetRoll:
+          'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha, selecione seu token e clique no botão no chat',
       },
       grid: {
         heading: 'Regras de grade por sistema de jogo',
@@ -8323,6 +10030,10 @@ const SmartAoEMod = (() => {
           [
             'Camadas no Jumpgate',
             'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. O token de controle fica sempre por cima, então você sempre pode movê-lo.',
+          ],
+          [
+            'Lento para redesenhar',
+            'Todos os quadrados são desenhados de novo cada vez que o token de controle se move. Se isso for lento no seu computador, desenhe menos com `--outlineOnly|true` ou `--aoeImage`. Para usar isso sempre, coloque-o na configuração Parâmetros padrão.',
           ],
           [
             'Quadrados e círculos presos',
@@ -8386,6 +10097,8 @@ const SmartAoEMod = (() => {
       spells: 'Шаблоны заклинаний',
       spell: '{name}',
       macro: 'Макрос шаблонов заклинаний',
+      evasion: 'Увёртливость',
+      removed: 'Токены с 0 хитов',
     },
     welcome: {
       body: '**SmartAoE {version}** готов. Выберите токен заклинателя и шаблон заклинания или откройте раздаточный материал справки, чтобы увидеть все возможности.',
@@ -8406,10 +10119,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Все книги',
       rules2014: 'Список 2014',
       rules2024: 'Список 2024',
+      applyAll: 'Применить всё',
+      apply: 'Применить',
+      undo: 'Отменить',
+      undoAll: 'Отменить всё',
+      delete: 'Удалить',
+      deleteAll: 'Удалить все',
+      bringBack: 'Вернуть',
+      bringAllBack: 'Вернуть все',
+      evasion: 'Увёртливость',
     },
     values: {
       on: 'Вкл.',
       off: 'Выкл.',
+      none: 'Нет',
     },
     menu: {
       body: 'Сначала выберите токен заклинателя, затем решите, что нарисовать.',
@@ -8447,6 +10170,11 @@ const SmartAoEMod = (() => {
         label: 'Показывать сообщение о готовности при загрузке',
         desc: 'Шептать Мастеру короткую карточку с кнопками «Меню», «Справка» и «Настройки» при каждом запуске песочницы API.',
       },
+      defaultParameters: {
+        label: 'Параметры по умолчанию',
+        hint: 'введите none для сброса',
+        desc: 'Параметры, которые добавляются к каждому шаблону заклинания и каждой кнопке меню фигур, например --aoeLayer|map. Они заменяют параметры самого шаблона, а параметры, указанные в команде, заменяют их.',
+      },
     },
     spells: {
       intro:
@@ -8476,6 +10204,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Увёртливость',
+      improved: 'Улучшенная увёртливость',
+      none: 'Нет',
+      follow: 'Как у персонажа',
+      blocked: '{name} недоступна: {condition}',
+      select: 'Выберите один или несколько токенов и выполните это снова, чтобы настроить их Увёртливость.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (этот токен)',
+      fromCharacter: '{name}: {value} (от персонажа)',
+      fromMarker: '{name}: {value} (от маркера)',
+      character: 'Все токены персонажа',
+      token: 'Только выбранные токены',
+      marker: 'Маркеры токенов',
+      markerNote: 'Токен с одним из этих маркеров обладает Увёртливостью, пока маркер на нём.',
+      markerQuery: 'Название маркера токена',
+      markerClear: 'Забыть {marker}',
+      rules:
+        'Действует при спасбросках Ловкости (D&D 5e) и Реакции (Pathfinder 1e) против AoE, которые при успехе наносят половину урона.',
+      noMarker: 'В этой игре нет маркера токена с названием «{marker}».',
+      badCommand: 'Используйте кнопки на карточке Увёртливости, чтобы указать, у кого она есть.',
+    },
+    removed: {
+      body: 'Хиты этих токенов опустились до 0. Теперь они лежат в самом низу слоя карты, и ничего не будет удалено, пока вы не решите.',
+      all: 'Все сразу',
+      unnamed: 'Токен без имени',
+      none: 'Нет токенов, ожидающих удаления.',
+      notWaiting: 'Эти токены больше не ожидают решения: их уже удалили или вернули.',
+      deleted: 'Удалено: {names}',
+      restored: 'Возвращено: {names}',
+    },
     messages: {
       helpLink: 'Открыть раздаточный материал справки SmartAoE',
       helpMissing: 'Не удалось создать раздаточный материал справки; см. консоль API.',
@@ -8488,6 +10247,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name}: нанесено {amount} урона',
       healed: '{name}: вылечено {amount}',
       healedMax: '{name}: вылечено {amount} (до максимума)',
+      undone: 'Отменено: {name}',
+      tokenGone: '{name}: токена больше нет на карте',
+      alreadyApplied: 'Это уже применено. Чтобы применить снова, сначала нажмите «Отменить».',
+      nothingToUndo: 'Здесь больше нечего отменять.',
+      damageSet: '{name}: урон {amount}, можно применять',
+      leftOut: '{name}: цель исключена из «Применить всё»',
       resourceSpentUp: '{alias}: потрачено {cost}. Теперь использовано {value} из {limit}.',
       resourceSpentDown: '{alias} уменьшено на {cost}. Текущее значение = {value}',
       coneWidth: 'Не удалось определить ширину конуса, поэтому используется конус 90°.',
@@ -8500,6 +10265,20 @@ const SmartAoEMod = (() => {
       gmOnly: 'Это может сделать только Мастер.',
       badSetting: '«{value}» — недопустимое значение для настройки {key}.',
       badSettingHint: 'Откройте настройки и выберите значение из списка.',
+      casterOnly: 'Это могут сделать только Мастер и игрок, который создал этот AoE.',
+      cardGone:
+        'Эта карточка слишком старая, использовать её нельзя. SmartAoE хранит результаты только последних карточек (не больше {count}).',
+      undoFirst: '{name}: урон уже применён. Отмените его, прежде чем менять.',
+      damageNumber:
+        '«{value}» — не целое число. Введите урон, отрицательное число для лечения или x, чтобы исключить цель.',
+      defaultRolls:
+        'Параметры по умолчанию не могут содержать встроенные броски, потому что они были бы брошены только один раз. Пишите бросок как <<8d6>> вместо [[8d6]].',
+      noShape: 'Такой фигуры нет. Выберите фигуру в меню фигур.',
+      imageShape:
+        'Изображение можно показать только для кругов и квадратов. Для других фигур не указывайте --aoeImage.',
+      imageSource:
+        'Roll20 не может использовать это изображение. Для --aoeImage нужен адрес изображения из вашей библиотеки Roll20, который начинается с https://files.d20.io/images/.',
+      saveType: 'Неизвестное значение --saveType. Используйте dex, ref или other.',
       selectToken: 'Выберите токен или укажите id токена, чтобы продолжить.',
       selectCaster: 'Выберите токен заклинателя или укажите его id через --selectedID.',
       selectTokenToPing: 'Выберите токен или укажите его id, чтобы отметить его на карте.',
@@ -8557,6 +10336,8 @@ const SmartAoEMod = (() => {
       pass: 'У',
       fail: 'П',
       unnamed: 'Цель_{n}',
+      editQuery: 'Урон: {name} (x исключает цель)',
+      editTitle: 'Изменить урон или исключить эту цель',
     },
     handout: {
       versionLabel: 'Версия',
@@ -8571,7 +10352,7 @@ const SmartAoEMod = (() => {
           'Выберите токен заклинателя и выполните `!smartaoe menu`, затем выберите шаблон заклинания (или запустите свой макрос `!smartaoe`; макрос `AoEGenerator` шепчет меню простых фигур).',
           'Перемещайте управляющий токен (прицел), чтобы целиться; конусы и линии идут от заклинателя к нему.',
           'Выберите управляющий токен и выполните `!smarttrigger` (действие токена Trigger-ALL). SmartAoE бросает спасброски и выводит в чат карточку с результатами.',
-          'С `--autoApply|true` урон и маркеры применяются сразу; иначе используйте кнопки на карточке.',
+          'С `--autoApply|true` урон и маркеры применяются сразу; иначе используйте «Применить всё» или кнопки на карточке. Нажмите на урон цели, чтобы изменить его или исключить цель, а кнопкой «Отменить» можно отменить результат.',
           'Удалите управляющий токен (или используйте `--instant|true`), чтобы убрать AoE.',
         ],
       },
@@ -8601,6 +10382,9 @@ const SmartAoEMod = (() => {
         spell:
           'Создать AoE одного шаблона заклинания для выбранного токена; дополнительные параметры добавляются после него.',
         set: 'Показать настройки или изменить одну из них (только Мастер).',
+        evasion:
+          'Указать, у каких персонажей, токенов или маркеров токенов есть Увёртливость или Улучшенная увёртливость (только Мастер).',
+        removed: 'Показать токены, убранные при 0 хитов, чтобы удалить их или вернуть (только Мастер).',
         help: 'Пересоздать этот раздаточный материал справки и шепнуть ссылку на него.',
         trigger:
           'Активировать AoE выбранного управляющего токена (или того, чей id указан) для всего, что внутри. Можно также выбрать одну из клеток AoE.',
@@ -8610,7 +10394,7 @@ const SmartAoEMod = (() => {
         remove: 'Убрать все AoE и управляющие токены, связанные с выбранным токеном.',
         clearCache:
           'Забыть все сохранённые связи AoE в игре (токены и рисунки остаются). Используйте, только если связи повреждены.',
-        apply: 'Используется кнопками применения на карточке в чате. Обычно вручную не вводится.',
+        apply: 'Используется кнопками на карточке с результатами. Обычно вручную не вводится.',
       },
       params: {
         heading: 'Параметры !smartaoe',
@@ -8652,6 +10436,11 @@ const SmartAoEMod = (() => {
           isDrawing: { values: 'флаг рисунка управляющего токена / текст подсказки', def: 'false / нет' },
           aoeColor: { values: '#RRGGBBAA заливка / #RRGGBB контур, или player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'цвет линий сетки (альфа 00 скрывает) / контур без заливки', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              'адрес изображения из вашей библиотеки Roll20, которое показывается под существами вместо клеток (только круги и квадраты)',
+            def: 'нет',
+          },
           fx: { values: 'эффект Roll20 <тип>-<цвет> на каждой затронутой клетке', def: 'нет' },
           sounds: { values: 'названия треков музыкального автомата', def: 'нет' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -8663,6 +10452,11 @@ const SmartAoEMod = (() => {
             values:
               'без спасброска (подразумевается, если нет --saveFormula) / attrName, value, чтобы исключить персонажей',
             def: 'false / нет',
+          },
+          evasion: {
+            values:
+              'dex, ref или other: какой спасбросок делает ваша собственная --saveFormula / true или false: учитывается ли Увёртливость независимо от спасброска',
+            def: 'по спасброску / auto',
           },
           damageFormula: {
             values: 'число или бросок для каждой; отрицательное значение лечит; формулу 2 можно использовать отдельно',
@@ -8683,7 +10477,11 @@ const SmartAoEMod = (() => {
             def: 'стоимость 1',
           },
           conditions: { values: 'маркер(ы) при проваленном / успешном спасброске (@# добавляет число)', def: 'нет' },
-          zeroHP: { values: 'маркер, когда последняя полоса достигает 0 / убрать токен при 0', def: 'нет / false' },
+          zeroHP: {
+            values:
+              'маркер, когда последняя полоса достигает 0 / убрать токен с поля при 0 и спросить Мастера, удалить его или вернуть',
+            def: 'нет / false',
+          },
           casterCondition: { values: 'маркер на заклинателе или «marker, onFail»', def: 'нет' },
           cardText: { values: 'заголовок, подзаголовки и описание карточки (%br% = перенос строки)', def: 'SmartAoE' },
           hideNames: { values: 'показывать цели как Target_1, Target_2…', def: 'false' },
@@ -8700,7 +10498,11 @@ const SmartAoEMod = (() => {
         cube: 'Свободно плавающий куб 20 фт',
         cone: 'Конус 5e, поворачивающийся вокруг заклинателя',
         fireball: 'Fireball: спасбросок Ловкости, половина урона, маркер при 0 хитов',
+        extraDamage:
+          'Дополнительный урон от умений одним броском: оружие дыхания 1d10 с Жестоким ударом, Бешенством и Яростью',
         healing: 'Лечение без спасброска',
+        sheetRoll:
+          'Использовать бросок урона, сделанный на листе персонажа (нужен мод Customizable Roll Listener): сделайте бросок на листе, выберите свой токен, затем нажмите кнопку в чате',
       },
       grid: {
         heading: 'Правила сетки по игровым системам',
@@ -8753,6 +10555,10 @@ const SmartAoEMod = (() => {
           [
             'Слои в Jumpgate',
             'В Jumpgate клетки AoE могут перекрывать токены (проблема Roll20). Добавьте `--aoeLayer|map` или обновите страницу браузера. Управляющий токен всегда остаётся сверху, поэтому его всегда можно передвинуть.',
+          ],
+          [
+            'Медленная перерисовка',
+            'При каждом перемещении управляющего токена все клетки рисуются заново. Если на вашем компьютере это медленно, рисуйте меньше с помощью `--outlineOnly|true` или `--aoeImage`. Чтобы использовать это везде, укажите это в настройке «Параметры по умолчанию».',
           ],
           [
             'Прикреплённые квадраты и круги',
@@ -8816,6 +10622,8 @@ const SmartAoEMod = (() => {
       spells: 'Plantillas de conjuros',
       spell: '{name}',
       macro: 'Macro de plantillas de conjuros',
+      evasion: 'Evasión',
+      removed: 'Fichas a 0 PG',
     },
     welcome: {
       body: '**SmartAoE {version}** está listo. Selecciona la ficha de un lanzador y elige una plantilla de conjuro, o abre el documento de ayuda para ver todas las opciones.',
@@ -8836,10 +10644,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Todos los libros',
       rules2014: 'Lista 2014',
       rules2024: 'Lista 2024',
+      applyAll: 'Aplicar todo',
+      apply: 'Aplicar',
+      undo: 'Deshacer',
+      undoAll: 'Deshacer todo',
+      delete: 'Borrar',
+      deleteAll: 'Borrar todas',
+      bringBack: 'Recuperar',
+      bringAllBack: 'Recuperar todas',
+      evasion: 'Evasión',
     },
     values: {
       on: 'Activado',
       off: 'Desactivado',
+      none: 'Ninguno',
     },
     menu: {
       body: 'Selecciona primero la ficha del lanzador y luego elige qué dibujar.',
@@ -8877,6 +10695,11 @@ const SmartAoEMod = (() => {
         label: 'Mostrar el mensaje de inicio al cargar',
         desc: 'Susurra al DJ una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
       },
+      defaultParameters: {
+        label: 'Parámetros por defecto',
+        hint: 'escribe none para vaciarlo',
+        desc: 'Parámetros que se añaden a todas las plantillas de conjuros y a todos los botones del menú de formas, como --aoeLayer|map. Sustituyen a los de la plantilla; los parámetros que escribas en un comando los sustituyen a ellos.',
+      },
     },
     spells: {
       intro:
@@ -8908,6 +10731,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha',
       },
     },
+    evasion: {
+      evasion: 'Evasión',
+      improved: 'Evasión mejorada',
+      none: 'Ninguna',
+      follow: 'Igual que el personaje',
+      blocked: '{name} no disponible: {condition}',
+      select: 'Selecciona una o más fichas y vuelve a ejecutar esto para configurar su Evasión.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (esta ficha)',
+      fromCharacter: '{name}: {value} (su personaje)',
+      fromMarker: '{name}: {value} (su marcador)',
+      character: 'Todas las fichas del personaje',
+      token: 'Solo las fichas seleccionadas',
+      marker: 'Marcadores de ficha',
+      markerNote: 'Una ficha con uno de estos marcadores tiene Evasión mientras lleve el marcador.',
+      markerQuery: 'Nombre del marcador de ficha',
+      markerClear: 'Olvidar {marker}',
+      rules:
+        'Cuenta para las salvaciones de Destreza (D&D 5e) y de Reflejos (Pathfinder 1e) contra un área de efecto que hace la mitad de daño si se superan.',
+      noMarker: 'No hay ningún marcador de ficha llamado «{marker}» en esta partida.',
+      badCommand: 'Usa los botones de la tarjeta de Evasión para indicar quién tiene Evasión.',
+    },
+    removed: {
+      body: 'Estas fichas han llegado a 0 PG. Ahora están al fondo de la capa del mapa y no se borra nada hasta que tú decidas.',
+      all: 'Todas',
+      unnamed: 'Ficha sin nombre',
+      none: 'No hay fichas pendientes de borrar.',
+      notWaiting: 'Esas fichas ya no están pendientes: ya se borraron o se recuperaron.',
+      deleted: 'Borradas: {names}',
+      restored: 'Recuperadas: {names}',
+    },
     messages: {
       helpLink: 'Abrir el documento de ayuda de SmartAoE',
       helpMissing: 'No se pudo crear el documento de ayuda; consulta la consola de la API.',
@@ -8921,6 +10775,12 @@ const SmartAoEMod = (() => {
       damageApplied: 'Se ha aplicado {amount} de daño a {name}',
       healed: 'Se ha curado {amount} a {name}',
       healedMax: 'Se ha curado {amount} a {name} (al máximo)',
+      undone: 'Deshecho para {name}',
+      tokenGone: '{name} ya no está en el mapa',
+      alreadyApplied: 'Eso ya se ha aplicado. Usa primero Deshacer para aplicarlo otra vez.',
+      nothingToUndo: 'Ahí ya no queda nada que deshacer.',
+      damageSet: '{name}: {amount} de daño, listo para aplicar',
+      leftOut: '{name} queda fuera de Aplicar todo',
       resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
       resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
       coneWidth: 'No se pudo calcular la anchura del cono, así que se usa un cono de 90°.',
@@ -8933,6 +10793,19 @@ const SmartAoEMod = (() => {
       gmOnly: 'Solo el DJ puede hacer eso.',
       badSetting: '«{value}» no es un valor para el ajuste {key}.',
       badSettingHint: 'Abre Ajustes y elige un valor de la lista.',
+      casterOnly: 'Solo el DJ y el jugador que lanzó esta área de efecto pueden hacer eso.',
+      cardGone:
+        'Esa tarjeta es demasiado antigua para usarla. SmartAoE guarda los resultados de las últimas {count} tarjetas.',
+      undoFirst: 'El daño de {name} ya se ha aplicado. Deshazlo antes de cambiarlo.',
+      damageNumber:
+        '«{value}» no es un número entero. Escribe el daño, un número negativo para curar o x para dejar fuera al objetivo.',
+      defaultRolls:
+        'Los parámetros por defecto no pueden contener tiradas en línea, porque solo se tirarían una vez. Escribe la tirada como <<8d6>> en lugar de [[8d6]].',
+      noShape: 'Eso no es una forma. Elige una en el menú de formas.',
+      imageShape: 'Solo los círculos y los cuadrados pueden mostrar una imagen. Omite --aoeImage en las demás formas.',
+      imageSource:
+        'Roll20 no puede usar esa imagen. --aoeImage necesita la dirección de una imagen de tu biblioteca de Roll20, que empieza por https://files.d20.io/images/.',
+      saveType: 'Valor de --saveType desconocido. Usa dex, ref u other.',
       selectToken: 'Selecciona una ficha o indica un id de ficha para continuar.',
       selectCaster: 'Selecciona la ficha del lanzador o indica su id con --selectedID.',
       selectTokenToPing: 'Selecciona una ficha, o indica su id, para señalarla.',
@@ -8991,6 +10864,8 @@ const SmartAoEMod = (() => {
       pass: 'É',
       fail: 'F',
       unnamed: 'Objetivo_{n}',
+      editQuery: 'Daño para {name} (x para dejarlo fuera)',
+      editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
     },
     handout: {
       versionLabel: 'Versión',
@@ -9005,7 +10880,7 @@ const SmartAoEMod = (() => {
           'Selecciona la ficha del lanzador y ejecuta `!smartaoe menu`, luego elige una plantilla de conjuro (o ejecuta una macro `!smartaoe` propia; la macro `AoEGenerator` susurra un menú de formas simples).',
           'Mueve la ficha de control (la retícula) para apuntar; los conos y las líneas van desde el lanzador hacia ella.',
           'Selecciona la ficha de control y ejecuta `!smarttrigger` (acción de ficha Trigger-ALL). Se hacen las tiradas de salvación y se publica una tarjeta de resultados.',
-          'Con `--autoApply|true` el daño y los marcadores se aplican al momento; si no, usa los botones de la tarjeta.',
+          'Con `--autoApply|true` el daño y los marcadores se aplican al momento; si no, usa Aplicar todo o los botones de la tarjeta. Haz clic en el daño de un objetivo para cambiarlo o dejar fuera al objetivo, y usa Deshacer para revertir un resultado.',
           'Borra la ficha de control (o usa `--instant|true`) para quitar el área de efecto.',
         ],
       },
@@ -9036,6 +10911,9 @@ const SmartAoEMod = (() => {
         spell:
           'Crea el área de una plantilla de conjuro para la ficha seleccionada; los parámetros adicionales van detrás.',
         set: 'Muestra los ajustes o cambia uno (solo el DJ).',
+        evasion:
+          'Configura qué personajes, fichas o marcadores de ficha tienen Evasión o Evasión mejorada (solo el DJ).',
+        removed: 'Muestra las fichas retiradas a 0 PG, para borrarlas o recuperarlas (solo el DJ).',
         help: 'Reconstruye este documento de ayuda y susurra un enlace a él.',
         trigger:
           'Activa el área de la ficha de control seleccionada (o la del id indicado) sobre todo lo que haya dentro. También funciona seleccionar una de las casillas del área.',
@@ -9045,7 +10923,7 @@ const SmartAoEMod = (() => {
         remove: 'Quita todas las áreas y fichas de control vinculadas a la ficha seleccionada.',
         clearCache:
           'Olvida todos los vínculos de áreas guardados en la partida (las fichas y los dibujos se quedan). Úsalo solo si los vínculos están dañados.',
-        apply: 'Lo usan los botones Aplicar de la tarjeta del chat. Normalmente no se escribe a mano.',
+        apply: 'Lo usan los botones de la tarjeta de resultados. Normalmente no se escribe a mano.',
       },
       params: {
         heading: 'Parámetros de !smartaoe',
@@ -9097,6 +10975,11 @@ const SmartAoEMod = (() => {
             values: 'color de las líneas de cuadrícula (alfa 00 las oculta) / contorno sin relleno',
             def: '#000000 / false',
           },
+          aoeImage: {
+            values:
+              'dirección de una imagen de tu biblioteca de Roll20, que se muestra debajo de las criaturas en lugar de las casillas (solo círculos y cuadrados)',
+            def: 'ninguna',
+          },
           fx: { values: 'efecto de Roll20 <tipo>-<color> en cada casilla afectada', def: 'ninguno' },
           sounds: { values: 'nombres de pistas de la gramola', def: 'ninguno' },
           turnorder: { values: 'nombre, valor, fórmula, linked', def: 'linked' },
@@ -9108,6 +10991,11 @@ const SmartAoEMod = (() => {
             values:
               'sin salvación (se supone si no hay --saveFormula) / nombreAtributo, valor para dejar fuera personajes',
             def: 'false / ninguno',
+          },
+          evasion: {
+            values:
+              'dex, ref u other: qué tira una --saveFormula propia / true o false: si la Evasión cuenta, sea cual sea la salvación',
+            def: 'según la salvación / auto',
           },
           damageFormula: {
             values: 'número o tirada para cada una; negativo cura; la fórmula 2 puede usarse sola',
@@ -9131,7 +11019,11 @@ const SmartAoEMod = (() => {
             values: 'marcador(es) si se falla / se supera la salvación (@# añade un número)',
             def: 'ninguno',
           },
-          zeroHP: { values: 'marcador cuando la última barra llega a 0 / quitar la ficha a 0', def: 'ninguno / false' },
+          zeroHP: {
+            values:
+              'marcador cuando la última barra llega a 0 / sacar la ficha del tablero a 0 y pedir al DJ que la borre o la recupere',
+            def: 'ninguno / false',
+          },
           casterCondition: { values: 'marcador en el lanzador, o "marcador, onFail"', def: 'ninguno' },
           cardText: {
             values: 'título, subtítulos y descripción de la tarjeta (%br% = salto de línea)',
@@ -9151,7 +11043,11 @@ const SmartAoEMod = (() => {
         cube: 'Cubo de 20 pies que flota libremente',
         cone: 'Cono de 5e que gira alrededor del lanzador',
         fireball: 'Fireball: salvación de DES, mitad de daño, marcador a 0 PG',
+        extraDamage:
+          'Daño adicional de rasgos, todo en una tirada: un ataque de aliento de 1d10 con Golpe brutal, Frenesí y Furia',
         healing: 'Curación sin salvación',
+        sheetRoll:
+          'Usar una tirada de daño hecha en la hoja de personaje (requiere el Mod Customizable Roll Listener): tira en la hoja, selecciona tu ficha y haz clic en el botón del chat',
       },
       grid: {
         heading: 'Reglas de cuadrícula por sistema de juego',
@@ -9204,6 +11100,10 @@ const SmartAoEMod = (() => {
           [
             'Capas en Jumpgate',
             'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. La ficha de control se queda siempre encima, así que siempre puedes moverla.',
+          ],
+          [
+            'Redibujado lento',
+            'Todas las casillas se vuelven a dibujar cada vez que se mueve la ficha de control. Si eso va lento en tu ordenador, dibuja menos con `--outlineOnly|true` o `--aoeImage`. Para usarlo siempre, ponlo en el ajuste Parámetros por defecto.',
           ],
           [
             'Cuadrados y círculos unidos',
@@ -9267,6 +11167,8 @@ const SmartAoEMod = (() => {
       spells: 'Besvärjelsemallar',
       spell: '{name}',
       macro: 'Makro för besvärjelsemallar',
+      evasion: 'Evasion',
+      removed: 'Tokens på 0 HP',
     },
     welcome: {
       body: '**SmartAoE {version}** är redo. Markera besvärjarens token och välj en besvärjelsemall, eller öppna hjälp-handouten för alla alternativ.',
@@ -9287,10 +11189,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Alla böcker',
       rules2014: 'Lista 2014',
       rules2024: 'Lista 2024',
+      applyAll: 'Tillämpa alla',
+      apply: 'Tillämpa',
+      undo: 'Ångra',
+      undoAll: 'Ångra alla',
+      delete: 'Ta bort',
+      deleteAll: 'Ta bort alla',
+      bringBack: 'Hämta tillbaka',
+      bringAllBack: 'Hämta tillbaka alla',
+      evasion: 'Evasion',
     },
     values: {
       on: 'På',
       off: 'Av',
+      none: 'Inga',
     },
     menu: {
       body: 'Markera besvärjarens token först och välj sedan vad som ska ritas.',
@@ -9328,6 +11240,11 @@ const SmartAoEMod = (() => {
         label: 'Visa startkortet vid laddning',
         desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
+      defaultParameters: {
+        label: 'Standardparametrar',
+        hint: 'skriv none för att rensa',
+        desc: 'Parametrar som läggs till i alla besvärjelsemallar och alla knappar i formmenyn, till exempel --aoeLayer|map. De ersätter mallens egna; parametrar som du skriver i ett kommando ersätter dem.',
+      },
     },
     spells: {
       intro:
@@ -9359,6 +11276,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Evasion',
+      improved: 'Improved Evasion',
+      none: 'Ingen',
+      follow: 'Samma som rollpersonen',
+      blocked: '{name} ej tillgänglig: {condition}',
+      select: 'Markera en eller flera tokens och kör detta igen för att ange deras Evasion.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (denna token)',
+      fromCharacter: '{name}: {value} (dess rollperson)',
+      fromMarker: '{name}: {value} (dess markör)',
+      character: 'Rollpersonens alla tokens',
+      token: 'Bara de markerade tokens',
+      marker: 'Tokenmarkörer',
+      markerNote: 'En token med någon av dessa markörer har Evasion så länge markören sitter på den.',
+      markerQuery: 'Tokenmarkörens namn',
+      markerClear: 'Glöm {marker}',
+      rules:
+        'Det gäller för DEX-räddningsslag (D&D 5e) och Reflex-räddningsslag (Pathfinder 1e) mot en AoE som ger halv skada när slaget lyckas.',
+      noMarker: 'Det finns ingen tokenmarkör som heter "{marker}" i det här spelet.',
+      badCommand: 'Använd knapparna på Evasion-kortet för att ange vem som har Evasion.',
+    },
+    removed: {
+      body: 'Dessa tokens har nått 0 HP. De ligger nu längst bak på kartlagret, och inget tas bort förrän du väljer.',
+      all: 'Allihop',
+      unnamed: 'Namnlös token',
+      none: 'Inga tokens väntar på att tas bort.',
+      notWaiting: 'De tokens väntar inte längre: de har redan tagits bort eller hämtats tillbaka.',
+      deleted: 'Borttagna: {names}',
+      restored: 'Hämtade tillbaka: {names}',
+    },
     messages: {
       helpLink: 'Öppna hjälp-handouten för SmartAoE',
       helpMissing: 'Kunde inte skapa hjälp-handouten; se API-konsolen.',
@@ -9372,6 +11320,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name} tog {amount} i skada',
       healed: 'Läkte {name} med {amount}',
       healedMax: 'Läkte {name} med {amount} (på max)',
+      undone: 'Ångrat för {name}',
+      tokenGone: '{name} finns inte längre på kartan',
+      alreadyApplied: 'Det har redan tillämpats. Använd Ångra först för att tillämpa det igen.',
+      nothingToUndo: 'Det finns inget kvar att ångra där.',
+      damageSet: '{name}: {amount} i skada, redo att tillämpas',
+      leftOut: '{name} hoppas över av Tillämpa alla',
       resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
       resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
       coneWidth: 'Kunde inte räkna ut konens bredd, så en kon på 90° används.',
@@ -9384,6 +11338,19 @@ const SmartAoEMod = (() => {
       gmOnly: 'Bara SL kan göra det.',
       badSetting: '"{value}" är inte ett värde för inställningen {key}.',
       badSettingHint: 'Öppna Inställningar och välj ett värde i listan.',
+      casterOnly: 'Bara SL och spelaren som skapade denna AoE kan göra det.',
+      cardGone:
+        'Det kortet är för gammalt för att användas. SmartAoE sparar resultaten från de senaste {count} korten.',
+      undoFirst: 'Skadan för {name} har redan tillämpats. Ångra den innan du ändrar den.',
+      damageNumber:
+        '"{value}" är inte ett heltal. Skriv skadan, ett negativt tal för att läka, eller x för att hoppa över målet.',
+      defaultRolls:
+        'Standardparametrar kan inte innehålla inline-slag, eftersom de bara skulle slås en gång. Skriv slaget som <<8d6>> i stället för [[8d6]].',
+      noShape: 'Det är inte en form. Välj en i formmenyn.',
+      imageShape: 'Bara cirklar och kvadrater kan visa en bild. Utelämna --aoeImage för andra former.',
+      imageSource:
+        'Roll20 kan inte använda den bilden. --aoeImage behöver adressen till en bild i ditt Roll20-bibliotek, som börjar med https://files.d20.io/images/.',
+      saveType: 'Okänt värde för --saveType. Använd dex, ref eller other.',
       selectToken: 'Markera en token eller ange ett token-id för att fortsätta.',
       selectCaster: 'Markera besvärjarens token, eller ange dess id med --selectedID.',
       selectTokenToPing: 'Markera en token, eller ange dess token-id, för att pinga den.',
@@ -9441,6 +11408,8 @@ const SmartAoEMod = (() => {
       pass: 'L',
       fail: 'M',
       unnamed: 'Mål_{n}',
+      editQuery: 'Skada för {name} (x hoppar över målet)',
+      editTitle: 'Ändra skadan eller hoppa över målet',
     },
     handout: {
       versionLabel: 'Version',
@@ -9455,7 +11424,7 @@ const SmartAoEMod = (() => {
           'Markera besvärjarens token, kör `!smartaoe menu` och välj en besvärjelsemall (eller kör ett eget `!smartaoe`-makro; makrot `AoEGenerator` viskar en meny med enkla former).',
           'Flytta kontrolltoken (siktet) för att sikta; koner och linjer går från besvärjaren mot den.',
           'Markera kontrolltoken och kör `!smarttrigger` (tokenhandlingen Trigger-ALL). Räddningsslag slås och ett resultatkort visas i chatten.',
-          'Med `--autoApply|true` ges skada och markörer direkt; annars används knapparna på kortet.',
+          'Med `--autoApply|true` ges skada och markörer direkt; annars används Tillämpa alla eller knapparna på kortet. Klicka på ett måls skada för att ändra den eller hoppa över målet, och använd Ångra för att ta tillbaka ett resultat.',
           'Ta bort kontrolltoken (eller använd `--instant|true`) för att ta bort AoE:n.',
         ],
       },
@@ -9484,6 +11453,10 @@ const SmartAoEMod = (() => {
           'Viska menyn med besvärjelsemallar; lägg till 2014, 2024, tce eller all för en annan lista, eller macro för att skapa makrot AoESpells.',
         spell: 'Skapa AoE:n för en besvärjelsemall för den markerade token; extra parametrar läggs till efter.',
         set: 'Visa inställningarna, eller ändra en (bara SL).',
+        evasion:
+          'Ange vilka rollpersoner, tokens eller tokenmarkörer som har Evasion eller Improved Evasion (bara SL).',
+        removed:
+          'Lista de tokens som plockats bort vid 0 HP, för att ta bort dem helt eller hämta tillbaka dem (bara SL).',
         help: 'Bygg om den här hjälp-handouten och viska en länk till den.',
         trigger:
           'Utlös AoE:n för den markerade kontrolltoken (eller den vars id anges) på allt som är innanför. Det går också att markera en av AoE:ns rutor.',
@@ -9493,7 +11466,7 @@ const SmartAoEMod = (() => {
         remove: 'Ta bort alla AoE och kontrolltokens som är länkade till den markerade token.',
         clearCache:
           'Glöm alla sparade AoE-länkar i spelet (tokens och ritningar finns kvar). Använd bara om länkarna är trasiga.',
-        apply: 'Används av chattkortets knappar för att ge skada. Skrivs normalt inte för hand.',
+        apply: 'Används av resultatkortets knappar. Skrivs normalt inte för hand.',
       },
       params: {
         heading: 'Parametrar för !smartaoe',
@@ -9535,6 +11508,11 @@ const SmartAoEMod = (() => {
           isDrawing: { values: 'ritningsflagga för kontrolltoken / verktygstipstext', def: 'false / ingen' },
           aoeColor: { values: '#RRGGBBAA fyllning / #RRGGBB kontur, eller player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'rutnätslinjens färg (alfa 00 döljer) / kontur utan fyllning', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              'adressen till en bild i ditt Roll20-bibliotek, som visas under varelserna i stället för rutorna (bara cirklar och kvadrater)',
+            def: 'ingen',
+          },
           fx: { values: 'Roll20-effekt <typ>-<färg> på varje påverkad ruta', def: 'ingen' },
           sounds: { values: 'namn på jukeboxspår', def: 'inga' },
           turnorder: { values: 'namn, värde, formel, linked', def: 'linked' },
@@ -9546,6 +11524,11 @@ const SmartAoEMod = (() => {
             values:
               'inget räddningsslag (antas när --saveFormula saknas) / attributnamn, värde för att utesluta rollpersoner',
             def: 'false / ingen',
+          },
+          evasion: {
+            values:
+              'dex, ref eller other: vad en egen --saveFormula slår / true eller false: om Evasion räknas, oavsett räddningsslag',
+            def: 'från räddningsslaget / auto',
           },
           damageFormula: {
             values: 'tal eller slag för varje; negativt läker; formel 2 kan användas ensam',
@@ -9569,7 +11552,11 @@ const SmartAoEMod = (() => {
             values: 'markör(er) vid misslyckat / lyckat räddningsslag (@# lägger till ett tal)',
             def: 'ingen',
           },
-          zeroHP: { values: 'markör när sista mätaren når 0 / ta bort token vid 0', def: 'ingen / false' },
+          zeroHP: {
+            values:
+              'markör när sista mätaren når 0 / flytta token från brädet vid 0 och be SL ta bort den eller hämta tillbaka den',
+            def: 'ingen / false',
+          },
           casterCondition: { values: 'markör på besvärjaren, eller "markör, onFail"', def: 'ingen' },
           cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
           hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
@@ -9586,7 +11573,11 @@ const SmartAoEMod = (() => {
         cube: 'Kub på 20 ft som flyter fritt',
         cone: '5e-kon som vrids runt besvärjaren',
         fireball: 'Fireball: DEX-räddningsslag, halv skada, markör vid 0 HP',
+        extraDamage:
+          'Extra skada från förmågor, allt i ett slag: ett andningsvapen på 1d10 med Brutal Strike, Frenzy och Rage',
         healing: 'Läkning utan räddningsslag',
+        sheetRoll:
+          'Använd ett skadeslag från karaktärsbladet (kräver Customizable Roll Listener-Moden): slå på bladet, markera din token och klicka sedan på knappen i chatten',
       },
       grid: {
         heading: 'Rutnätsregler per spelsystem',
@@ -9636,6 +11627,10 @@ const SmartAoEMod = (() => {
           [
             'Lager i Jumpgate',
             'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Kontrolltoken ligger alltid överst, så du kan alltid flytta den.',
+          ],
+          [
+            'Långsam omritning',
+            'Varje ruta ritas om varje gång kontrolltoken flyttas. Om det går långsamt på din dator kan du rita mindre med `--outlineOnly|true` eller `--aoeImage`. Lägg det i inställningen Standardparametrar för att använda det överallt.',
           ],
           [
             'Fästa kvadrater och cirklar',
@@ -9699,6 +11694,8 @@ const SmartAoEMod = (() => {
       spells: 'Büyü Şablonları',
       spell: '{name}',
       macro: 'Büyü Şablonları Makrosu',
+      evasion: 'Sıyrılma',
+      removed: '0 HP’deki token’lar',
     },
     welcome: {
       body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım belgesini açın.',
@@ -9719,10 +11716,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Tümü',
       rules2014: '2014 listesi',
       rules2024: '2024 listesi',
+      applyAll: 'Tümünü uygula',
+      apply: 'Uygula',
+      undo: 'Geri al',
+      undoAll: 'Tümünü geri al',
+      delete: 'Sil',
+      deleteAll: 'Tümünü sil',
+      bringBack: 'Geri getir',
+      bringAllBack: 'Tümünü geri getir',
+      evasion: 'Sıyrılma',
     },
     values: {
       on: 'Açık',
       off: 'Kapalı',
+      none: 'Yok',
     },
     menu: {
       body: 'Önce büyücünün token’ını seçin, sonra ne çizeceğinizi belirleyin.',
@@ -9760,6 +11767,11 @@ const SmartAoEMod = (() => {
         label: 'Yüklemede hazır mesajını göster',
         desc: 'API sandbox her başladığında GM’e Menü, Yardım ve Ayarlar düğmeleri olan kısa bir kart fısıldar.',
       },
+      defaultParameters: {
+        label: 'Varsayılan parametreler',
+        hint: 'temizlemek için none yazın',
+        desc: 'Her büyü şablonuna ve şekiller menüsündeki her düğmeye eklenen parametreler, örneğin --aoeLayer|map. Şablonun kendi parametrelerinin yerine geçerler; bir komutta yazdığınız parametreler ise bunların yerine geçer.',
+      },
     },
     spells: {
       intro:
@@ -9789,6 +11801,38 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Sıyrılma',
+      improved: 'Gelişmiş Sıyrılma',
+      none: 'Yok',
+      follow: 'Karakterle aynı',
+      blocked: '{name} kullanılamıyor: {condition}',
+      select: 'Sıyrılma ayarlamak için bir ya da daha fazla token seçin ve bunu yeniden çalıştırın.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (bu token)',
+      fromCharacter: '{name}: {value} (karakterinden)',
+      fromMarker: '{name}: {value} (işaretçisinden)',
+      character: 'Karakterin tüm token’ları',
+      token: 'Yalnızca seçili token’lar',
+      marker: 'Token işaretçileri',
+      markerNote:
+        'Bu işaretçilerden birini taşıyan token, işaretçi üzerinde olduğu sürece Sıyrılma özelliğine sahiptir.',
+      markerQuery: 'Token işaretçisinin adı',
+      markerClear: 'Unut: {marker}',
+      rules:
+        'Başarılı kurtarmada yarım hasar veren bir AoE’ye karşı Çeviklik (D&D 5e) ve Refleks (Pathfinder 1e) kurtarma zarlarında geçerlidir.',
+      noMarker: 'Bu oyunda "{marker}" adında bir token işaretçisi yok.',
+      badCommand: 'Kimin Sıyrılma özelliğine sahip olduğunu ayarlamak için Sıyrılma kartındaki düğmeleri kullanın.',
+    },
+    removed: {
+      body: 'Bu token’lar 0 HP’ye düştü. Şimdi harita katmanının en arkasındalar ve siz seçim yapana kadar hiçbir şey silinmez.',
+      all: 'Hepsi',
+      unnamed: 'Adsız token',
+      none: 'Silinmeyi bekleyen token yok.',
+      notWaiting: 'Bu token’lar artık beklemiyor: zaten silinmiş ya da geri getirilmişler.',
+      deleted: 'Silindi: {names}',
+      restored: 'Geri getirildi: {names}',
+    },
     messages: {
       helpLink: 'SmartAoE yardım belgesini aç',
       helpMissing: 'Yardım belgesi oluşturulamadı; API konsoluna bakın.',
@@ -9802,6 +11846,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name} hedefine {amount} hasar uygulandı',
       healed: '{name}, {amount} can puanı iyileştirildi',
       healedMax: '{name}, {amount} can puanı iyileştirildi (en yüksek değerde)',
+      undone: '{name} için geri alındı',
+      tokenGone: '{name} artık haritada değil',
+      alreadyApplied: 'Bu zaten uygulandı. Yeniden uygulamak için önce Geri al düğmesini kullanın.',
+      nothingToUndo: 'Orada geri alınacak bir şey kalmadı.',
+      damageSet: '{name}: {amount} hasar, uygulanmaya hazır',
+      leftOut: '{name}, Tümünü uygula dışında bırakıldı',
       resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
       resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
       coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
@@ -9814,6 +11864,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Bunu yalnızca GM yapabilir.',
       badSetting: '"{value}", {key} ayarı için geçerli bir değer değil.',
       badSettingHint: 'Ayarlar’ı açın ve listeden bir değer seçin.',
+      casterOnly: 'Bunu yalnızca GM ve bu AoE’yi yapan oyuncu yapabilir.',
+      cardGone: 'Bu kart kullanılamayacak kadar eski. SmartAoE son {count} kartın sonuçlarını saklar.',
+      undoFirst: '{name} için hasar zaten uygulandı. Değiştirmeden önce geri alın.',
+      damageNumber:
+        '"{value}" bir tam sayı değil. Hasarı, iyileştirmek için eksi bir sayı ya da hedefi dışarıda bırakmak için x yazın.',
+      defaultRolls:
+        'Varsayılan parametreler satır içi zar içeremez, çünkü bu zarlar yalnızca bir kez atılır. Zarı [[8d6]] yerine <<8d6>> olarak yazın.',
+      noShape: 'Bu bir şekil değil. Şekiller menüsünden birini seçin.',
+      imageShape: 'Yalnızca daireler ve kareler resim gösterebilir. Diğer şekillerde --aoeImage kullanmayın.',
+      imageSource:
+        'Roll20 bu resmi kullanamıyor. --aoeImage için Roll20 kitaplığınızdaki bir resmin https://files.d20.io/images/ ile başlayan adresi gerekir.',
+      saveType: 'Bilinmeyen --saveType değeri. dex, ref ya da other kullanın.',
       selectToken: 'Devam etmek için bir token seçin ya da bir token kimliği (id) verin.',
       selectCaster: 'Büyücünün token’ını seçin ya da kimliğini --selectedID ile verin.',
       selectTokenToPing: 'Ping atmak için bir token seçin ya da token kimliğini verin.',
@@ -9871,6 +11933,8 @@ const SmartAoEMod = (() => {
       pass: 'G',
       fail: 'K',
       unnamed: 'Hedef_{n}',
+      editQuery: '{name} için hasar (x dışarıda bırakır)',
+      editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
     },
     handout: {
       versionLabel: 'Sürüm',
@@ -9885,7 +11949,7 @@ const SmartAoEMod = (() => {
           'Büyücünün token’ını seçin ve `!smartaoe menu` çalıştırın, sonra bir büyü şablonu seçin (ya da kendi `!smartaoe` makronuzu çalıştırın; `AoEGenerator` makrosu basit şekillerden oluşan bir menü fısıldar).',
           'Nişan almak için kontrol token’ını (nişangâhı) hareket ettirin; koniler ve çizgiler büyücüden ona doğru uzanır.',
           'Kontrol token’ını seçin ve `!smarttrigger` çalıştırın (Trigger-ALL token eylemi). Kurtarma zarları atılır ve bir sonuç kartı paylaşılır.',
-          '`--autoApply|true` ile hasar ve işaretçiler hemen uygulanır; aksi halde karttaki düğmeleri kullanın.',
+          '`--autoApply|true` ile hasar ve işaretçiler hemen uygulanır; aksi halde Tümünü uygula düğmesini ya da karttaki diğer düğmeleri kullanın. Değiştirmek ya da hedefi dışarıda bırakmak için hedefin hasarına tıklayın; bir sonucu geri almak için Geri al düğmesini kullanın.',
           'AoE’yi kaldırmak için kontrol token’ını silin (ya da `--instant|true` kullanın).',
         ],
       },
@@ -9914,6 +11978,9 @@ const SmartAoEMod = (() => {
           'Büyü şablonları menüsünü fısıldar; başka bir liste için 2014, 2024, tce ya da all, AoESpells makrosunu oluşturmak için macro ekleyin.',
         spell: 'Seçili token için tek bir büyü şablonunun AoE’sini oluşturur; ek parametreler ardından eklenir.',
         set: 'Ayarları gösterir ya da birini değiştirir (yalnızca GM).',
+        evasion:
+          'Hangi karakterlerin, token’ların ya da token işaretçilerinin Sıyrılma veya Gelişmiş Sıyrılma özelliğine sahip olduğunu ayarlar (yalnızca GM).',
+        removed: '0 HP’de kaldırılan token’ları silmek ya da geri getirmek üzere listeler (yalnızca GM).',
         help: 'Bu yardım belgesini yeniden oluşturur ve ona bir bağlantı fısıldar.',
         trigger:
           'Seçili kontrol token’ının (ya da kimliği verilenin) AoE’sini içindeki her şey üzerinde tetikler. AoE karelerinden birini seçmek de işe yarar.',
@@ -9923,7 +11990,7 @@ const SmartAoEMod = (() => {
         remove: 'Seçili token’a bağlı tüm AoE’leri ve kontrol token’larını kaldırır.',
         clearCache:
           'Oyunda kayıtlı tüm AoE bağlantılarını unutur (token’lar ve çizimler kalır). Yalnızca bağlantılar bozulduysa kullanın.',
-        apply: 'Sohbet kartındaki uygula düğmeleri tarafından kullanılır. Normalde elle yazılmaz.',
+        apply: 'Sonuç kartındaki düğmeler tarafından kullanılır. Normalde elle yazılmaz.',
       },
       params: {
         heading: '!smartaoe parametreleri',
@@ -9967,6 +12034,11 @@ const SmartAoEMod = (() => {
           isDrawing: { values: 'kontrol token’ı çizim bayrağı / ipucu (tooltip) metni', def: 'false / yok' },
           aoeColor: { values: '#RRGGBBAA dolgu / #RRGGBB kontur ya da player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'ızgara çizgisi rengi (alfa 00 gizler) / dolgusuz kontur', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              'Roll20 kitaplığınızdaki bir resmin adresi; karelerin yerine yaratıkların altında gösterilir (yalnızca daireler ve kareler)',
+            def: 'yok',
+          },
           fx: { values: 'etkilenen her karede Roll20 efekti <tür>-<renk>', def: 'yok' },
           sounds: { values: 'jukebox parça adları', def: 'yok' },
           turnorder: { values: 'ad, değer, formül, linked', def: 'linked' },
@@ -9978,6 +12050,11 @@ const SmartAoEMod = (() => {
             values:
               'kurtarma zarı yok (--saveFormula yoksa varsayılır) / karakterleri dışarıda bırakmak için attrName, value',
             def: 'false / yok',
+          },
+          evasion: {
+            values:
+              'dex, ref ya da other: kendi --saveFormula formülünüzün ne attığı / true ya da false: kurtarma zarı ne olursa olsun Sıyrılma’nın sayılıp sayılmayacağı',
+            def: 'kurtarma zarından / auto',
           },
           damageFormula: {
             values: 'her biri için sayı ya da zar; negatif iyileştirir; 2. formül tek başına kullanılabilir',
@@ -9998,7 +12075,11 @@ const SmartAoEMod = (() => {
             def: 'maliyet 1',
           },
           conditions: { values: 'başarısız / başarılı kurtarmada işaretçi(ler) (@# bir sayı ekler)', def: 'yok' },
-          zeroHP: { values: 'son çubuk 0’a ulaştığında işaretçi / 0’da token’ı kaldır', def: 'yok / false' },
+          zeroHP: {
+            values:
+              'son çubuk 0’a ulaştığında işaretçi / 0’da token’ı oyun alanından kaldır ve GM’e silmek mi geri getirmek mi istediğini sor',
+            def: 'yok / false',
+          },
           casterCondition: { values: 'büyücü üzerinde işaretçi ya da "işaretçi, onFail"', def: 'yok' },
           cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
           hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
@@ -10015,7 +12096,11 @@ const SmartAoEMod = (() => {
         cube: 'Serbestçe yüzen 20 ft küp',
         cone: 'Büyücünün çevresinde dönen 5e konisi',
         fireball: 'Fireball: DEX kurtarma zarı, yarım hasar, 0 HP işaretçisi',
+        extraDamage:
+          'Özelliklerden gelen ek hasar, hepsi tek zarda: Acımasız Vuruş, Çılgınlık ve Öfke ile 1d10’luk nefes silahı',
         healing: 'Kurtarma zarı olmadan iyileştirme',
+        sheetRoll:
+          'Karakter sayfasında atılan hasar zarını kullanma (Customizable Roll Listener Mod’u gerekir): sayfada zar atın, token’ınızı seçin, sonra sohbetteki düğmeye tıklayın',
       },
       grid: {
         heading: 'Oyun sistemine göre ızgara kuralları',
@@ -10065,6 +12150,10 @@ const SmartAoEMod = (() => {
           [
             'Jumpgate katmanları',
             'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz.',
+          ],
+          [
+            'Yavaş yeniden çizim',
+            'Kontrol token’ı her hareket ettiğinde tüm kareler yeniden çizilir. Bu, bilgisayarınızda yavaşsa `--outlineOnly|true` ya da `--aoeImage` ile daha az çizin. Her yerde kullanmak için bunu Varsayılan parametreler ayarına ekleyin.',
           ],
           [
             'Bağlı kareler ve daireler',
@@ -10128,6 +12217,8 @@ const SmartAoEMod = (() => {
       spells: 'Шаблони заклинань',
       spell: '{name}',
       macro: 'Макрос шаблонів заклинань',
+      evasion: 'Ухиляння',
+      removed: 'Токени з 0 ОЗ',
     },
     welcome: {
       body: '**SmartAoE {version}** готовий. Виберіть токен заклинача й шаблон заклинання або відкрийте роздатковий матеріал довідки, щоб побачити всі можливості.',
@@ -10148,10 +12239,20 @@ const SmartAoEMod = (() => {
       allBooks: 'Усі книги',
       rules2014: 'Список 2014',
       rules2024: 'Список 2024',
+      applyAll: 'Застосувати все',
+      apply: 'Застосувати',
+      undo: 'Скасувати',
+      undoAll: 'Скасувати все',
+      delete: 'Видалити',
+      deleteAll: 'Видалити всі',
+      bringBack: 'Повернути',
+      bringAllBack: 'Повернути всі',
+      evasion: 'Ухиляння',
     },
     values: {
       on: 'Увімк.',
       off: 'Вимк.',
+      none: 'Немає',
     },
     menu: {
       body: 'Спочатку виберіть токен заклинача, потім вирішіть, що намалювати.',
@@ -10189,6 +12290,11 @@ const SmartAoEMod = (() => {
         label: 'Показувати повідомлення про готовність під час завантаження',
         desc: 'Шепоче Майстрові коротку картку з кнопками «Меню», «Довідка» й «Налаштування» під час кожного запуску пісочниці API.',
       },
+      defaultParameters: {
+        label: 'Параметри за замовчуванням',
+        hint: 'введіть none для скидання',
+        desc: 'Параметри, які додаються до кожного шаблону заклинання й кожної кнопки меню фігур, наприклад --aoeLayer|map. Вони замінюють параметри самого шаблону, а параметри, вказані в команді, замінюють їх.',
+      },
     },
     spells: {
       intro:
@@ -10218,6 +12324,37 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    evasion: {
+      evasion: 'Ухиляння',
+      improved: 'Покращене ухиляння',
+      none: 'Немає',
+      follow: 'Як у персонажа',
+      blocked: '{name} недоступне: {condition}',
+      select: 'Виберіть один або кілька токенів і виконайте це знову, щоб налаштувати їхнє Ухиляння.',
+      has: '{name}: {value}',
+      fromToken: '{name}: {value} (цей токен)',
+      fromCharacter: '{name}: {value} (від персонажа)',
+      fromMarker: '{name}: {value} (від маркера)',
+      character: 'Усі токени персонажа',
+      token: 'Лише вибрані токени',
+      marker: 'Маркери токенів',
+      markerNote: 'Токен з одним із цих маркерів має Ухиляння, доки маркер на ньому.',
+      markerQuery: 'Назва маркера токена',
+      markerClear: 'Забути {marker}',
+      rules:
+        'Діє для рятівних кидків Спритності (D&D 5e) і Рефлексів (Pathfinder 1e) проти AoE, які в разі успіху завдають половину шкоди.',
+      noMarker: 'У цій грі немає маркера токена з назвою «{marker}».',
+      badCommand: 'Використовуйте кнопки на картці Ухиляння, щоб указати, хто його має.',
+    },
+    removed: {
+      body: 'ОЗ цих токенів впали до 0. Тепер вони в самому низу шару мапи, і нічого не буде видалено, доки ви не вирішите.',
+      all: 'Усі разом',
+      unnamed: 'Токен без імені',
+      none: 'Немає токенів, що очікують на видалення.',
+      notWaiting: 'Ці токени більше не очікують на рішення: їх уже видалено або повернуто.',
+      deleted: 'Видалено: {names}',
+      restored: 'Повернуто: {names}',
+    },
     messages: {
       helpLink: 'Відкрити роздатковий матеріал довідки SmartAoE',
       helpMissing: 'Не вдалося створити роздатковий матеріал довідки; див. консоль API.',
@@ -10230,6 +12367,12 @@ const SmartAoEMod = (() => {
       damageApplied: '{name}: завдано {amount} шкоди',
       healed: '{name}: вилікувано {amount}',
       healedMax: '{name}: вилікувано {amount} (до максимуму)',
+      undone: 'Скасовано: {name}',
+      tokenGone: '{name}: токена більше немає на мапі',
+      alreadyApplied: 'Це вже застосовано. Щоб застосувати знову, спершу натисніть «Скасувати».',
+      nothingToUndo: 'Тут більше нічого скасовувати.',
+      damageSet: '{name}: шкода {amount}, можна застосовувати',
+      leftOut: '{name}: ціль виключено із «Застосувати все»',
       resourceSpentUp: '{alias}: витрачено {cost}. Тепер використано {value} з {limit}.',
       resourceSpentDown: '{alias} зменшено на {cost}. Поточне значення = {value}',
       coneWidth: 'Не вдалося визначити ширину конуса, тому використано конус 90°.',
@@ -10242,6 +12385,18 @@ const SmartAoEMod = (() => {
       gmOnly: 'Це може зробити лише Майстер.',
       badSetting: '«{value}» — неприпустиме значення для налаштування {key}.',
       badSettingHint: 'Відкрийте налаштування й виберіть значення зі списку.',
+      casterOnly: 'Це можуть зробити лише Майстер і гравець, який створив це AoE.',
+      cardGone:
+        'Ця картка застара, використати її не можна. SmartAoE зберігає результати лише останніх карток (не більше {count}).',
+      undoFirst: '{name}: шкоду вже застосовано. Скасуйте її, перш ніж змінювати.',
+      damageNumber: '«{value}» — не ціле число. Введіть шкоду, від’ємне число для лікування або x, щоб виключити ціль.',
+      defaultRolls:
+        'Параметри за замовчуванням не можуть містити вбудованих кидків, бо їх було б кинуто лише один раз. Пишіть кидок як <<8d6>> замість [[8d6]].',
+      noShape: 'Такої фігури немає. Виберіть фігуру в меню фігур.',
+      imageShape: 'Зображення можна показати лише для кіл і квадратів. Для інших фігур не вказуйте --aoeImage.',
+      imageSource:
+        'Roll20 не може використати це зображення. Для --aoeImage потрібна адреса зображення з вашої бібліотеки Roll20, яка починається з https://files.d20.io/images/.',
+      saveType: 'Невідоме значення --saveType. Використовуйте dex, ref або other.',
       selectToken: 'Виберіть токен або вкажіть id токена, щоб продовжити.',
       selectCaster: 'Виберіть токен заклинача або вкажіть його id через --selectedID.',
       selectTokenToPing: 'Виберіть токен або вкажіть його id, щоб позначити його на мапі.',
@@ -10299,6 +12454,8 @@ const SmartAoEMod = (() => {
       pass: 'У',
       fail: 'П',
       unnamed: 'Ціль_{n}',
+      editQuery: 'Шкода: {name} (x виключає ціль)',
+      editTitle: 'Змінити шкоду або виключити цю ціль',
     },
     handout: {
       versionLabel: 'Версія',
@@ -10313,7 +12470,7 @@ const SmartAoEMod = (() => {
           'Виберіть токен заклинача й виконайте `!smartaoe menu`, потім виберіть шаблон заклинання (або запустіть власний макрос `!smartaoe`; макрос `AoEGenerator` шепоче меню простих фігур).',
           'Переміщуйте керувальний токен (приціл), щоб цілитися; конуси й лінії йдуть від заклинача до нього.',
           'Виберіть керувальний токен і виконайте `!smarttrigger` (дія токена Trigger-ALL). SmartAoE кидає рятівні кидки й виводить у чат картку з результатами.',
-          'З `--autoApply|true` шкода й маркери застосовуються одразу; інакше використовуйте кнопки на картці.',
+          'З `--autoApply|true` шкода й маркери застосовуються одразу; інакше використовуйте «Застосувати все» або кнопки на картці. Натисніть на шкоду цілі, щоб змінити її або виключити ціль, а кнопкою «Скасувати» можна скасувати результат.',
           'Видаліть керувальний токен (або використайте `--instant|true`), щоб прибрати AoE.',
         ],
       },
@@ -10343,6 +12500,9 @@ const SmartAoEMod = (() => {
         spell:
           'Створити AoE одного шаблону заклинання для вибраного токена; додаткові параметри додаються після нього.',
         set: 'Показати налаштування або змінити одне з них (лише Майстер).',
+        evasion:
+          'Указати, які персонажі, токени або маркери токенів мають Ухиляння чи Покращене ухиляння (лише Майстер).',
+        removed: 'Показати токени, прибрані при 0 ОЗ, щоб видалити їх або повернути (лише Майстер).',
         help: 'Перестворити цей роздатковий матеріал довідки й шепнути посилання на нього.',
         trigger:
           'Активувати AoE вибраного керувального токена (або того, чий id указано) для всього, що всередині. Можна також вибрати одну з клітинок AoE.',
@@ -10352,7 +12512,7 @@ const SmartAoEMod = (() => {
         remove: 'Прибрати всі AoE й керувальні токени, пов’язані з вибраним токеном.',
         clearCache:
           'Забути всі збережені зв’язки AoE у грі (токени й малюнки лишаються). Використовуйте, лише якщо зв’язки пошкоджено.',
-        apply: 'Використовується кнопками застосування на картці в чаті. Зазвичай уручну не вводиться.',
+        apply: 'Використовується кнопками на картці з результатами. Зазвичай уручну не вводиться.',
       },
       params: {
         heading: 'Параметри !smartaoe',
@@ -10385,10 +12545,7 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: { values: 'objects/token, gm або map (map обходить проблему шарів Jumpgate)', def: 'objects' },
-          ids: {
-            values: 'id токена заклинача / id гравця, який керує (для викликів з інших модів)',
-            def: 'виділення',
-          },
+          ids: { values: 'id токена заклинача / id гравця, який керує (для викликів з інших модів)', def: 'виділення' },
           controlTokName: {
             values: 'персонаж, чий токен за замовчуванням використовується, або self',
             def: 'AoEControlToken',
@@ -10400,6 +12557,11 @@ const SmartAoEMod = (() => {
           isDrawing: { values: 'прапорець малюнка керувального токена / текст підказки', def: 'false / немає' },
           aoeColor: { values: '#RRGGBBAA заливка / #RRGGBB контур, або player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'колір ліній сітки (альфа 00 приховує) / контур без заливки', def: '#000000 / false' },
+          aoeImage: {
+            values:
+              'адреса зображення з вашої бібліотеки Roll20, яке показується під істотами замість клітинок (лише кола й квадрати)',
+            def: 'немає',
+          },
           fx: { values: 'ефект Roll20 <тип>-<колір> на кожній ураженій клітинці', def: 'немає' },
           sounds: { values: 'назви треків музичного автомата', def: 'немає' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -10411,6 +12573,11 @@ const SmartAoEMod = (() => {
             values:
               'без рятівного кидка (мається на увазі, якщо немає --saveFormula) / attrName, value, щоб виключити персонажів',
             def: 'false / немає',
+          },
+          evasion: {
+            values:
+              'dex, ref або other: який рятівний кидок робить ваша власна --saveFormula / true або false: чи враховується Ухиляння незалежно від рятівного кидка',
+            def: 'за рятівним кидком / auto',
           },
           damageFormula: {
             values: 'число або кидок для кожної; від’ємне значення лікує; формулу 2 можна використовувати окремо',
@@ -10434,7 +12601,11 @@ const SmartAoEMod = (() => {
             values: 'маркер(и) при проваленому / успішному рятівному кидку (@# додає число)',
             def: 'немає',
           },
-          zeroHP: { values: 'маркер, коли остання смуга досягає 0 / прибрати токен при 0', def: 'немає / false' },
+          zeroHP: {
+            values:
+              'маркер, коли остання смуга досягає 0 / прибрати токен з поля при 0 і запитати Майстра, видалити його чи повернути',
+            def: 'немає / false',
+          },
           casterCondition: { values: 'маркер на заклиначі або «marker, onFail»', def: 'немає' },
           cardText: { values: 'заголовок, підзаголовки й опис картки (%br% = перенесення рядка)', def: 'SmartAoE' },
           hideNames: { values: 'показувати цілі як Target_1, Target_2…', def: 'false' },
@@ -10451,7 +12622,11 @@ const SmartAoEMod = (() => {
         cube: 'Вільно плаваючий куб 20 фт',
         cone: 'Конус 5e, що повертається навколо заклинача',
         fireball: 'Fireball: рятівний кидок Спритності, половина шкоди, маркер при 0 ОЗ',
+        extraDamage:
+          'Додаткова шкода від умінь одним кидком: зброя подиху 1d10 із Жорстоким ударом, Шаленством і Люттю',
         healing: 'Лікування без рятівного кидка',
+        sheetRoll:
+          'Використати кидок шкоди, зроблений на аркуші персонажа (потрібен мод Customizable Roll Listener): зробіть кидок на аркуші, виберіть свій токен, потім натисніть кнопку в чаті',
       },
       grid: {
         heading: 'Правила сітки за ігровими системами',
@@ -10504,6 +12679,10 @@ const SmartAoEMod = (() => {
           [
             'Шари в Jumpgate',
             'У Jumpgate клітинки AoE можуть перекривати токени (проблема Roll20). Додайте `--aoeLayer|map` або оновіть сторінку браузера. Керувальний токен завжди залишається зверху, тож його завжди можна пересунути.',
+          ],
+          [
+            'Повільне перемальовування',
+            'Під час кожного переміщення керувального токена всі клітинки малюються заново. Якщо на вашому комп’ютері це повільно, малюйте менше за допомогою `--outlineOnly|true` або `--aoeImage`. Щоб використовувати це всюди, вкажіть це в налаштуванні «Параметри за замовчуванням».',
           ],
           [
             'Прикріплені квадрати й кола',
@@ -10939,6 +13118,11 @@ const SmartAoEMod = (() => {
       const locale = normalizeLocale(toText(raw));
       return locale ? { ok: true, value: locale } : { ok: false };
     }
+    if (kind === 'parameters') {
+      const value = toText(raw);
+      if (value.toLowerCase() === 'none') return { ok: true, value: '' };
+      return value === '' || value.startsWith('--') ? { ok: true, value } : { ok: false };
+    }
     const text = toText(raw).toLowerCase();
     const found = kind.find((o) => o.toLowerCase() === text);
     return found ? { ok: true, value: found } : { ok: false };
@@ -10964,7 +13148,7 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Returns SmartAoE's state, adding the settings and notices when they are missing. The AoE links are left to
+   * Returns SmartAoE's state, adding the settings, notices and stored results when they are missing. The AoE links are left to
    * checkInstall (links.js), which owns their schema.
    *
    * @returns {object} state.SmartAoE.
@@ -10975,6 +13159,9 @@ const SmartAoEMod = (() => {
     if (!Array.isArray(s.links)) s.links = [];
     s.config = mergeConfig(s.config);
     if (!isRecord(s.notices)) s.notices = {};
+    if (!isRecord(s.results)) s.results = { next: 1, cards: [] }; //results cards, for Apply and Undo (applied.js)
+    if (!isRecord(s.removed)) s.removed = {}; //tokens removed at 0 HP and the layer each was on (removed.js)
+    if (!isRecord(s.evasion)) s.evasion = { characters: {}, tokens: {}, markers: {} }; //who has Evasion (evasion.js)
     return s;
   };
 
@@ -11279,13 +13466,14 @@ const SmartAoEMod = (() => {
   /**
    * The height, in lines, for the buttons of label/button rows (their values in the fixed-width column).
    *
-   * @param {Array<[string, object]>} rows Label text and a button from button().
+   * @param {Array<[string, object|null]>} rows Label text and a button from button().
+   * @param {number} [widthPx] Width of the button column.
    * @returns {number} Lines, at least 1.
    */
-  function rowsButtonLines(rows) {
+  function rowsButtonLines(rows, widthPx = VALUE_BUTTON_PX) {
     return buttonLines(
       rows.map(([, b]) => b),
-      VALUE_BUTTON_PX,
+      widthPx,
     );
   }
 
@@ -11345,6 +13533,9 @@ const SmartAoEMod = (() => {
     'letter-spacing:0.05em',
     'margin:8px 0 3px 0',
   ].join(';');
+
+  // A name inside a section, such as a character or a pool.
+  const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
 
   // Small print under an item or at the foot of a card.
   const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
@@ -11426,6 +13617,27 @@ const SmartAoEMod = (() => {
   }
 
   /**
+   * Builds the name of one item in a section, such as a character, with its
+   * value (a tick, or a number of points) at the right-hand edge.
+   *
+   * @param {string} text Name (escaped).
+   * @param {string} [valueHtml=''] Trusted HTML for the right-hand edge.
+   * @param {string} [afterHtml=''] Trusted HTML after the name, such as a muted tag.
+   * @returns {string} HTML string.
+   */
+  function buildItemTitle(text, valueHtml = '', afterHtml = '') {
+    if (!valueHtml) {
+      return `<div style="${ITEM_TITLE_STYLE}">${escapeHtml(text)}${afterHtml}</div>`;
+    }
+    return [
+      `<table style="width:100%;border-collapse:collapse;${ITEM_TITLE_STYLE}"><tr>`,
+      `<td style="vertical-align:middle">${escapeHtml(text)}${afterHtml}</td>`,
+      `<td style="text-align:right;white-space:nowrap;vertical-align:middle;padding-left:6px">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  /**
    * Builds a line of small print.
    *
    * @param {string} text Text (escaped).
@@ -11449,20 +13661,21 @@ const SmartAoEMod = (() => {
    * Builds rows of a label and a button, such as the settings card, as one table: every button sits in the same
    * fixed-width column at the right-hand edge with one height, and a long value wraps inside its button.
    *
-   * @param {Array<[string, object]>} rows Label text (escaped) and a button from button().
+   * @param {Array<[string, object|null]>} rows Label text (escaped) and a button from button(), or null for none.
    * @param {number} [lines] Height in lines (from cardButtonLines); worked out from these labels when left out.
+   * @param {number} [widthPx] Width of the button column.
    * @returns {string} HTML table, or an empty string when there are no rows.
    */
-  function buildButtonRows(rows, lines = 0) {
+  function buildButtonRows(rows, lines = 0, widthPx = VALUE_BUTTON_PX) {
     if (rows.length === 0) {
       return '';
     }
-    const layout = { lines: lines || rowsButtonLines(rows), width: `${VALUE_BUTTON_PX}px` };
+    const layout = { lines: lines || rowsButtonLines(rows, widthPx), width: `${widthPx}px` };
     const body = rows
       .map(
         ([label, b]) =>
-          `<tr><td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${escapeHtml(label)}</td>` +
-          `${buttonCell(b, layout)}</tr>`,
+          `<tr><td${b ? '' : ' colspan="2"'} style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${chatText(label)}</td>` +
+          `${b ? buttonCell(b, layout) : ''}</tr>`,
       )
       .join('');
     return `<table style="${BUTTON_TABLE_STYLE}">${body}</table>`;
@@ -11571,7 +13784,1101 @@ const SmartAoEMod = (() => {
   //---------------------------------------------------------------------------------------
   //---------------------------------------------------------------------------------------
 
-  // ————— DAMAGE & MARKERS —————
+  // ————— SPELL TEMPLATES —————
+  // Ready-made AoE shapes for common area spells and attacks from the D&D 5e Player's Handbooks (2014 and 2024) and
+  // Tasha's Cauldron of Everything. Only names, shapes and sizes are stored, never rules text: the GM adds the save,
+  // damage and markers for their own game with extra --parameters (see the Help handout).
+
+  /**
+   * The templates. `size` is in feet: a number, or { 2014, 2024 } when the editions differ. `lasting` marks an area
+   * that stays and affects creatures that enter it or start their turn in it (trigger it with Trigger-Target);
+   * other templates are removed once triggered. `fx` is a Roll20 effect drawn on each square.
+   */
+  const SPELL_TEMPLATES = [
+    // Cantrips and traits
+    { key: 'swordBurst', name: 'Sword Burst', books: ['tce'], shape: 'emanation', size: 5, fx: 'burst-magic' },
+    { key: 'wordOfRadiance', name: 'Word of Radiance', books: ['2024'], shape: 'emanation', size: 5, fx: 'burst-holy' },
+    {
+      key: 'breathCone',
+      name: 'Dragonborn Breath Weapon (cone)',
+      books: ['2014', '2024'],
+      shape: 'cone',
+      size: 15,
+      fx: 'burn-fire',
+    },
+    {
+      key: 'breathLine',
+      name: 'Dragonborn Breath Weapon (line)',
+      books: ['2014', '2024'],
+      shape: 'line',
+      size: 30,
+      fx: 'burn-fire',
+    },
+    // Level 1
+    { key: 'burningHands', name: 'Burning Hands', books: ['2014', '2024'], shape: 'cone', size: 15, fx: 'burn-fire' },
+    { key: 'colorSpray', name: 'Color Spray', books: ['2014', '2024'], shape: 'cone', size: 15, fx: 'burst-magic' },
+    { key: 'thunderwave', name: 'Thunderwave', books: ['2014', '2024'], shape: 'cube', size: 15, fx: 'burst-smoke' },
+    { key: 'faerieFire', name: 'Faerie Fire', books: ['2014', '2024'], shape: 'cube', size: 20, fx: 'glow-magic' },
+    {
+      key: 'entangle',
+      name: 'Entangle',
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 20,
+      fx: 'burst-slime',
+      lasting: true,
+    },
+    {
+      key: 'grease',
+      name: 'Grease',
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 10,
+      fx: 'burst-slime',
+      lasting: true,
+    },
+    {
+      key: 'fogCloud',
+      name: 'Fog Cloud',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-smoke',
+      lasting: true,
+    },
+    {
+      key: 'sleep',
+      name: 'Sleep',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: { 2014: 20, 2024: 5 },
+      fx: 'glow-charm',
+    },
+    {
+      key: 'armsOfHadar',
+      name: 'Arms of Hadar',
+      books: ['2014', '2024'],
+      shape: 'emanation',
+      size: 10,
+      fx: 'burst-death',
+    },
+    // Level 2
+    { key: 'shatter', name: 'Shatter', books: ['2014', '2024'], shape: 'sphere', size: 10, fx: 'explode-magic' },
+    {
+      key: 'darkness',
+      name: 'Darkness',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 15,
+      fx: 'burst-smoke',
+      lasting: true,
+    },
+    {
+      key: 'silence',
+      name: 'Silence',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'glow-magic',
+      lasting: true,
+    },
+    {
+      key: 'spikeGrowth',
+      name: 'Spike Growth',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-blood',
+      lasting: true,
+    },
+    { key: 'web', name: 'Web', books: ['2014', '2024'], shape: 'cube', size: 20, fx: 'burst-smoke', lasting: true },
+    {
+      key: 'cloudOfDaggers',
+      name: 'Cloud of Daggers',
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 5,
+      fx: 'burst-blood',
+      lasting: true,
+    },
+    {
+      key: 'moonbeam',
+      name: 'Moonbeam',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 5,
+      fx: 'glow-holy',
+      lasting: true,
+    },
+    {
+      key: 'gustOfWind',
+      name: 'Gust of Wind',
+      books: ['2014', '2024'],
+      shape: 'wideLine',
+      size: 60,
+      width: 10,
+      fx: 'burst-smoke',
+      lasting: true,
+    },
+    {
+      key: 'calmEmotions',
+      name: 'Calm Emotions',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'glow-charm',
+    },
+    { key: 'dragonsBreath', name: "Dragon's Breath", books: ['2024'], shape: 'cone', size: 15, fx: 'burn-fire' },
+    {
+      key: 'causticBrew',
+      name: "Tasha's Caustic Brew",
+      books: ['tce'],
+      shape: 'line',
+      size: 30,
+      fx: 'burn-acid',
+    },
+    // Level 3
+    { key: 'fireball', name: 'Fireball', books: ['2014', '2024'], shape: 'sphere', size: 20, fx: 'burst-fire' },
+    {
+      key: 'lightningBolt',
+      name: 'Lightning Bolt',
+      books: ['2014', '2024'],
+      shape: 'line',
+      size: 100,
+      fx: 'burn-holy',
+    },
+    {
+      key: 'hypnoticPattern',
+      name: 'Hypnotic Pattern',
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 30,
+      fx: 'glow-charm',
+    },
+    { key: 'fear', name: 'Fear', books: ['2014', '2024'], shape: 'cone', size: 30, fx: 'burst-death' },
+    { key: 'slow', name: 'Slow', books: ['2014', '2024'], shape: 'cube', size: 40, fx: 'glow-magic' },
+    {
+      key: 'stinkingCloud',
+      name: 'Stinking Cloud',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-slime',
+      lasting: true,
+    },
+    {
+      key: 'spiritGuardians',
+      name: 'Spirit Guardians',
+      books: ['2014', '2024'],
+      shape: 'emanation',
+      size: 15,
+      fx: 'glow-holy',
+      lasting: true,
+    },
+    {
+      key: 'sleetStorm',
+      name: 'Sleet Storm',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 40,
+      fx: 'burst-frost',
+      lasting: true,
+    },
+    {
+      key: 'hungerOfHadar',
+      name: 'Hunger of Hadar',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-death',
+      lasting: true,
+    },
+    {
+      key: 'callLightning',
+      name: 'Call Lightning',
+      books: ['2014'],
+      shape: 'sphere',
+      size: 5,
+      fx: 'burst-holy',
+      lasting: true,
+    },
+    { key: 'conjureBarrage', name: 'Conjure Barrage', books: ['2014'], shape: 'cone', size: 60, fx: 'burst-blood' },
+    {
+      key: 'spiritShroud',
+      name: 'Spirit Shroud',
+      books: ['tce'],
+      shape: 'emanation',
+      size: 10,
+      fx: 'glow-death',
+      lasting: true,
+    },
+    {
+      key: 'eldritchCannonFlame',
+      name: 'Eldritch Cannon: Flamethrower',
+      books: ['tce'],
+      shape: 'cone',
+      size: 15,
+      fx: 'burn-fire',
+    },
+    {
+      key: 'eldritchCannonDetonate',
+      name: 'Explosive Cannon: Detonate',
+      books: ['tce'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'explode-fire',
+    },
+    // Level 4
+    { key: 'iceStorm', name: 'Ice Storm', books: ['2014', '2024'], shape: 'sphere', size: 20, fx: 'burst-frost' },
+    {
+      key: 'blackTentacles',
+      name: "Evard's Black Tentacles",
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 20,
+      fx: 'burst-death',
+      lasting: true,
+    },
+    { key: 'confusion', name: 'Confusion', books: ['2014', '2024'], shape: 'sphere', size: 10, fx: 'glow-charm' },
+    { key: 'vitriolicSphere', name: 'Vitriolic Sphere', books: ['2024'], shape: 'sphere', size: 20, fx: 'burst-acid' },
+    { key: 'synapticStatic', name: 'Synaptic Static', books: ['2024'], shape: 'sphere', size: 20, fx: 'explode-magic' },
+    // Level 5
+    {
+      key: 'cloudkill',
+      name: 'Cloudkill',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-slime',
+      lasting: true,
+    },
+    { key: 'coneOfCold', name: 'Cone of Cold', books: ['2014', '2024'], shape: 'cone', size: 60, fx: 'burn-frost' },
+    {
+      key: 'insectPlague',
+      name: 'Insect Plague',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-blood',
+      lasting: true,
+    },
+    {
+      key: 'flameStrike',
+      name: 'Flame Strike',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 10,
+      fx: 'explode-fire',
+    },
+    {
+      key: 'massCureWounds',
+      name: 'Mass Cure Wounds',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 30,
+      fx: 'glow-holy',
+    },
+    {
+      key: 'destructiveWave',
+      name: 'Destructive Wave',
+      books: ['2014', '2024'],
+      shape: 'emanation',
+      size: 30,
+      fx: 'nova-holy',
+    },
+    { key: 'conjureVolley', name: 'Conjure Volley', books: ['2014'], shape: 'sphere', size: 40, fx: 'burst-blood' },
+    {
+      key: 'jallarzisStorm',
+      name: "Jallarzi's Storm of Radiance",
+      books: ['2024'],
+      shape: 'sphere',
+      size: 10,
+      fx: 'glow-holy',
+      lasting: true,
+    },
+    {
+      key: 'yolandesPresence',
+      name: "Yolande's Regal Presence",
+      books: ['2024'],
+      shape: 'emanation',
+      size: 10,
+      fx: 'glow-charm',
+      lasting: true,
+    },
+    // Level 6 and higher
+    {
+      key: 'circleOfDeath',
+      name: 'Circle of Death',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 60,
+      fx: 'burst-death',
+    },
+    { key: 'sunbeam', name: 'Sunbeam', books: ['2014', '2024'], shape: 'line', size: 60, fx: 'burn-holy' },
+    {
+      key: 'prismaticSpray',
+      name: 'Prismatic Spray',
+      books: ['2014', '2024'],
+      shape: 'cone',
+      size: 60,
+      fx: 'burst-magic',
+    },
+    {
+      key: 'incendiaryCloud',
+      name: 'Incendiary Cloud',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-fire',
+      lasting: true,
+    },
+    { key: 'sunburst', name: 'Sunburst', books: ['2014', '2024'], shape: 'sphere', size: 60, fx: 'nova-holy' },
+    {
+      key: 'earthquake',
+      name: 'Earthquake',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 100,
+      fx: 'burst-smoke',
+      lasting: true,
+    },
+    {
+      key: 'meteorSwarm',
+      name: 'Meteor Swarm',
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 40,
+      fx: 'explode-fire',
+    },
+  ];
+
+  /**
+   * Finds a template by its key (case-insensitive), or by its name with spaces and punctuation ignored.
+   *
+   * @param {string} text - Key or name.
+   * @returns {object|undefined} The template.
+   */
+  const findSpellTemplate = function (text) {
+    const plain = (s) =>
+      String(s ?? '')
+        .toLowerCase()
+        .replaceAll(/[^a-z0-9]/g, '');
+    const wanted = plain(text);
+    if (!wanted) return undefined;
+    return SPELL_TEMPLATES.find((s) => plain(s.key) === wanted || plain(s.name) === wanted);
+  };
+
+  /**
+   * The templates a rules edition offers: those in its Player's Handbook, plus Tasha's.
+   *
+   * @param {string} rules - '2014' or '2024'.
+   * @returns {object[]} Templates, in list order.
+   */
+  const spellsForRules = (rules) => SPELL_TEMPLATES.filter((s) => s.books.includes(rules) || s.books.includes('tce'));
+
+  /**
+   * A template's size in feet under a rules edition.
+   *
+   * @param {object} spell - Template.
+   * @param {string} rules - '2014' or '2024'.
+   * @returns {number} Size in feet.
+   */
+  const spellSize = (spell, rules) =>
+    typeof spell.size === 'number' ? spell.size : (spell.size[rules] ?? spell.size['2024']);
+
+  /**
+   * The grid rule for a shape: 2024 rules count a square that is at least half covered; the 2014 DMG gives that rule
+   * for circular areas only, so other 2014 shapes keep SmartAoE's default.
+   *
+   * @param {string} shape - Template shape.
+   * @param {string} rules - '2014' or '2024'.
+   * @returns {string[]} `--minGridArea` lines (none for the default).
+   */
+  const gridRuleLines = function (shape, rules) {
+    const round = shape === 'sphere' || shape === 'emanation';
+    return rules === '2024' || round ? ['--minGridArea|0.5'] : [];
+  };
+
+  /** The `!smartaoe` lines that draw each shape, before the grid rule and effect. */
+  const SHAPE_LINES = {
+    sphere: (size) => ['--aoeType|circle, float', `--radius|${size}ft`],
+    cube: (size) => ['--aoeType|square, float', `--radius|${size / 2}ft`],
+    cone: (size) => ['--aoeType|5econe', `--radius|${size}ft`, '--origin|nearest, face'],
+    line: (size) => ['--aoeType|line', `--radius|${size}ft`],
+    wideLine: (size, spell) => ['--aoeType|wall', `--width|${spell.width}ft`],
+    emanation: (size) => [
+      '--aoeType|circle, float',
+      '--controlTokName|self',
+      `--radius|${size}ft`,
+      '--forceIntersection|0',
+    ],
+  };
+
+  /**
+   * Builds the `!smartaoe` parameter lines for a template: shape, size, grid rule, effect, card title, and
+   * `--instant` for an area that does not last.
+   *
+   * @param {object} spell - Template.
+   * @param {string} rules - '2014' or '2024'.
+   * @returns {string[]} Parameter lines such as '--radius|20ft'.
+   */
+  const spellParameterLines = function (spell, rules) {
+    const size = spellSize(spell, rules);
+    return [
+      ...SHAPE_LINES[spell.shape](size, spell),
+      ...gridRuleLines(spell.shape, rules),
+      `--fx|${spell.fx}`,
+      `--title|${spell.name}`,
+      ...(spell.lasting ? [] : ['--instant|true']),
+    ];
+  };
+
+  /**
+   * Builds the full `!smartaoe {{ … }}` command for a template, with the GM's extra parameters after it (later
+   * parameters win, so an extra --radius or --fx replaces the template's).
+   *
+   * @param {object} spell - Template.
+   * @param {string} rules - '2014' or '2024'.
+   * @param {string} [extra=''] - More parameters, such as '--dc|15 --saveFormula|5eDEX'.
+   * @returns {string} The command.
+   */
+  const spellCommand = function (spell, rules, extra = '') {
+    const lines = spellParameterLines(spell, rules).map((l) => `  ${l}`);
+    const more = String(extra).trim();
+    return ['!smartaoe {{', ...lines, ...(more ? [`  ${more}`] : []), '}}'].join('\n');
+  };
+
+  // ————— HELP HANDOUT —————
+  // The GM-only Help & Reference handout, in the house style (reference: GMEyesOnly src/handouts.js and
+  // src/journals.js) and the GM's language.
+
+  /**
+   * The Help handout's name in a language, such as "SmartAoE — Help & Reference".
+   *
+   * @param {string} [lang] - Locale (default: the Language setting).
+   * @returns {string} Name.
+   */
+  const handoutName = (lang = getConfig().language) => `${scriptName} — ${t('handout.subtitle', lang)}`;
+
+  /**
+   * Finds the Help handout under its name in any language, or the English name it always had, so switching the
+   * language renames it rather than making another.
+   *
+   * @returns {object|undefined} The Roll20 handout.
+   */
+  const findHelpHandout = function () {
+    const names = new Set([HANDOUT_HELP_NAME, ...LOCALE_DEFINITIONS.map((locale) => handoutName(locale.code))]);
+    return findObjs({ _type: 'handout' }).find((h) => names.has(h.get('name')));
+  };
+
+  /** Chat commands for the help handout: [command, text key]. Keep in step with COMMAND_HANDLERS and the README. */
+  const HANDOUT_COMMANDS = [
+    [`${COMMAND} {{ --param|value … }}`, 'create'],
+    [`${COMMAND} menu`, 'menu'],
+    [`${COMMAND} spells [2014|2024|tce|all|macro]`, 'spells'],
+    [`${COMMAND} spell <name> [--param|value …]`, 'spell'],
+    [`${COMMAND} set [<setting> <value>]`, 'set'],
+    [`${COMMAND} evasion`, 'evasion'],
+    [`${COMMAND} removed`, 'removed'],
+    [`${COMMAND} help`, 'help'],
+    ['!smarttrigger [controlTokenID]', 'trigger'],
+    ['!smartquery <tokenID>', 'query'],
+    ['!smartrotateorigin cw|ccw', 'rotate'],
+    ['!smartremove', 'remove'],
+    ['!smartclearcache', 'clearCache'],
+    ['!smarthelp', 'help'],
+    ['!smartapply …', 'apply'],
+  ];
+
+  /** `!smartaoe` parameters for the help handout, grouped: group key → text key → parameter. */
+  const HANDOUT_PARAMS = {
+    shape: {
+      aoeType: '--aoeType',
+      radius: '--radius',
+      width: '--width',
+      origin: '--origin',
+      offset: '--offset',
+      forceIntersection: '--forceIntersection',
+      minArea: '--minGridArea / --minTokArea',
+      instant: '--instant',
+      affectsCaster: '--affectsCaster',
+      blockedBy: '--blockedBy',
+      aoeLayer: '--aoeLayer',
+      ids: '--selectedID / --playerID',
+    },
+    control: {
+      controlTokName: '--controlTokName',
+      controlTokSize: '--controlTokSize / --controlTokSide',
+      isDrawing: '--isDrawing / --tooltip',
+      aoeColor: '--aoeColor / --aoeOutlineColor',
+      gridColor: '--gridColor / --outlineOnly',
+      aoeImage: '--aoeImage',
+      fx: '--fx',
+      sounds: '--spawnSound / --moveSound / --triggerSound / --deleteSound',
+      turnorder: '--turnorder',
+    },
+    saves: {
+      dc: '--dc / --saveFormula',
+      noSave: '--noSave / --ignore',
+      evasion: '--saveType / --evasion',
+      damageFormula: '--damageFormula1 / --damageFormula2',
+      damageType: '--damageType1 / --damageType2',
+      damageSaveRule: '--damageSaveRule',
+      bar: '--bar / --autoApply',
+      defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
+      rules: '--resistanceRule / --vulnerableRule',
+      resource: '--resource',
+      conditions: '--conditionFail / --conditionPass',
+      zeroHP: '--zeroHPmarker / --removeAtZero',
+      casterCondition: '--casterCondition',
+    },
+    card: {
+      cardText: '--title / --leftSub / --rightSub / --desc',
+      hideNames: '--hideNames',
+      whisper: '--whisperAll / --whisperResults',
+      styling: '--titleCardBackground …',
+    },
+  };
+
+  /** Example macros for the help handout: [title key, macro text]. */
+  const HANDOUT_EXAMPLES = [
+    ['cube', '!smartaoe {{\n  --aoeType|square, float\n  --radius|10ft\n}}'],
+    ['cone', '!smartaoe {{\n  --aoeType|5econe\n  --radius|30ft\n  --minGridArea|0.25\n  --origin|nearest, face\n}}'],
+    [
+      'fireball',
+      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|20ft\n  --dc|@{selected|spell_save_dc}\n  --saveFormula|5eDEX\n  --damageFormula1|[[8d6]]\n  --damageType1|fire\n  --zeroHPmarker|dead\n  --fx|burst-fire\n}}',
+    ],
+    [
+      'extraDamage',
+      '!smartaoe {{\n  --aoeType|line\n  --radius|30ft\n  --dc|15\n  --saveFormula|5eDEX\n  --damageFormula1|[[1d10 + 1d10 + 3d6 + 3 + 1d4 + 3]]\n  --damageType1|fire\n}}',
+    ],
+    [
+      'healing',
+      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|15ft\n  --noSave|true\n  --damageFormula1|-10\n  --autoApply|true\n}}',
+    ],
+    [
+      'sheetRoll',
+      'D&D 2024:\n!crl new Thunderwave area --fields subcategory=Damage && title~Thunderwave --commands /w "${player}" [Place Thunderwave (${total} damage)](!smartaoe --aoeType|square --radius|15ft --dc|13 --saveFormula|5eCON --damageFormula1|${total} --damageType1|thunder)\n\nD&D 2014:\n!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe --aoeType|circle, float --radius|20ft --dc|${field:savedc} --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)',
+    ],
+  ];
+
+  /**
+   * Inline styles for the help handout (house layout: dark slate with light text, so it reads the same in Roll20's
+   * light and dark themes; SmartAoE's orange accent). Roll20 strips <style> blocks, so every element sets its own.
+   */
+  const HANDOUT_STYLE = {
+    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;font-size:13px;line-height:1.5;`,
+    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
+    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
+    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
+    h3: `color:${COLOR_ACCENT};margin:12px 0 4px 0;font-size:1.05em;`,
+    p: `color:${COLOR_TEXT};margin:6px 0;`,
+    li: `color:${COLOR_TEXT};margin:3px 0;`,
+    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
+    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
+    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
+    code: 'font-family:monospace;color:#ffd58a;',
+    pre: `font-family:monospace;color:#ffd58a;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};padding:6px;white-space:pre-wrap;margin:4px 0 10px 0;`,
+    link: `color:${COLOR_ACCENT};`,
+    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  };
+
+  /**
+   * Escapes text for handout HTML, including the characters Roll20 reads as attribute, ability and query syntax.
+   *
+   * @param {*} text - Value to escape.
+   * @returns {string} HTML-safe text.
+   */
+  const escapeHandoutHtml = function (text) {
+    return String(text ?? '').replaceAll(
+      /[&<>"'{}|@]/g,
+      (ch) =>
+        ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+          '{': '&#123;',
+          '}': '&#125;',
+          '|': '&#124;',
+          '@': '&#64;',
+        })[ch],
+    );
+  };
+
+  /**
+   * Builds a handout table.
+   *
+   * @param {string[]}   headings - Column headings (plain text).
+   * @param {string[][]} rows     - Cell HTML per row.
+   * @param {string} [lang]       - Locale, for the headings' direction.
+   * @returns {string} Table HTML.
+   */
+  const handoutTable = function (headings, rows, lang = getConfig().language) {
+    const S = HANDOUT_STYLE;
+    const head = headings
+      .map((h) => `<th style="${S.th}${getDirectionStyle(lang)}">${escapeHandoutHtml(h)}</th>`)
+      .join('');
+    const cell = (c) => `<td style="${S.td}">${c}</td>`;
+    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
+    return `<table style="${S.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  };
+
+  /**
+   * Wraps text as inline code in the handout.
+   *
+   * @param {string} text - Plain text.
+   * @param {string} [lang] - Locale.
+   * @returns {string} HTML.
+   */
+  const handoutCode = function (text, lang = getConfig().language) {
+    return `<span style="${HANDOUT_STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(text)}</span>`;
+  };
+
+  /**
+   * Escapes text for the handout, showing the parts in `backticks` as inline code that doesn't break across lines
+   * and **bold** as bold.
+   *
+   * @param {string} text - Plain text with optional `code` spans.
+   * @param {string} [lang] - Locale.
+   * @returns {string} HTML.
+   */
+  const handoutText = function (text, lang = getConfig().language) {
+    return String(text ?? '')
+      .split('`')
+      .map((part, i) =>
+        i % 2 === 1
+          ? `<span style="${HANDOUT_STYLE.code}white-space:nowrap;${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(part)}</span>`
+          : escapeHandoutHtml(part).replaceAll(/\*\*([^*]+)\*\*/g, '<b>$1</b>'),
+      )
+      .join('');
+  };
+
+  /**
+   * Escapes the text of a handout table's cell. In a right-to-left language, text with no Hebrew (true, #RRGGBB) stays
+   * left to right.
+   *
+   * @param {string} text - Plain text.
+   * @param {string} lang - Locale.
+   * @returns {string} HTML.
+   */
+  const cellText = (text, lang) => {
+    const html = escapeHandoutHtml(text);
+    if (hasHebrew(text) || !isRtl(lang)) return html;
+    return `<span style="${getCodeDirectionStyle(lang)}">${html}</span>`;
+  };
+
+  /**
+   * Builds the handout's header: the title and a line of small print. The Mod's icon is the handout's journal avatar,
+   * which Roll20 shows above the notes and in the Journal list, so the header does not repeat it.
+   *
+   * @param {string} title - Title text.
+   * @param {string} subtitle - Small print.
+   * @returns {string} HTML.
+   */
+  const handoutHeader = function (title, subtitle) {
+    const S = HANDOUT_STYLE;
+    return `<div style="${S.header}"><h1 style="${S.h1}">${escapeHandoutHtml(title)}</h1><p style="${S.subtitle}">${escapeHandoutHtml(subtitle)}</p></div>`;
+  };
+
+  // One width for every language button (room for a flag and "pt-BR"), after the button style so it wins.
+  const LOCALE_BUTTON_LAYOUT =
+    'display:block;width:6.4em;box-sizing:border-box;margin:1px 0;text-align:center;white-space:nowrap;';
+
+  /**
+   * Builds a flag image for a locale (Roll20 on Windows shows emoji flags as letter pairs).
+   *
+   * @param {object} locale - Locale metadata.
+   * @returns {string} HTML.
+   */
+  const buildLocaleFlag = function (locale) {
+    const codepoints = Array.from(String(locale.flag || '').trim())
+      .map((c) => c.codePointAt(0).toString(16))
+      .join('-');
+    if (!codepoints) return '';
+    const label = escapeHandoutHtml(locale.flagLabel || locale.name);
+    return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+  };
+
+  /**
+   * Builds the first cell of a Languages table row: the flag and code as a button that switches the Mod to that
+   * language. The language in use is a primary button; the others are secondary ones. Every one has the same width
+   * and border, so the column of buttons lines up whatever the code's length.
+   *
+   * @param {object} locale - Locale metadata.
+   * @param {string} current - Locale code in use.
+   * @returns {string} HTML anchor.
+   */
+  const buildLocaleButton = function (locale, current) {
+    const style = locale.code === current ? HANDOUT_STYLE.btn : HANDOUT_STYLE.btnDark;
+    //the flag and code stay left to right, or the flag's margin ends up on its far side
+    const direction = isRtl(current) ? 'direction:ltr;' : '';
+    const command = `${COMMAND} set language ${locale.code}`;
+    return `<a href="${escapeHandoutHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}${direction}">${buildLocaleFlag(locale)}${escapeHandoutHtml(locale.code)}</a>`;
+  };
+
+  const shapeInWords = (spell, rules, lang) =>
+    t(`spells.shapes.${spell.shape}`, lang, { size: spellSize(spell, rules), width: spell.width ?? '' });
+
+  /**
+   * A spell template's shape in words, such as "20-ft radius".
+   *
+   * @param {object} spell - Template.
+   * @param {string} rules - '2014' or '2024'.
+   * @param {string} lang - Locale.
+   * @returns {string} Text.
+   */
+  const spellShapeText = (spell, rules, lang) =>
+    isRtl(lang)
+      ? shapeInWords(spell, rules, lang).replaceAll(/\d{1,4} ft/g, (size) => isolate(size, lang))
+      : shapeInWords(spell, rules, lang);
+
+  /**
+   * Builds the spell templates section: how to use them, the command one template makes, and a table of every
+   * template.
+   *
+   * @param {string} lang - Locale.
+   * @param {string} rules - The spellRules setting.
+   * @returns {string} HTML.
+   */
+  const buildSpellsSection = function (lang, rules) {
+    const S = HANDOUT_STYLE;
+    const usage = (tRaw('handout.spells.usage', lang) || []).map(
+      (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`,
+    );
+    const rows = SPELL_TEMPLATES.map((spell) => {
+      const sizes = typeof spell.size === 'number' ? '' : ` (2014: ${spell.size['2014']} ft)`;
+      return [
+        cellText(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, lang),
+        escapeHandoutHtml(spellShapeText(spell, '2024', lang) + sizes),
+        escapeHandoutHtml(spell.books.map((b) => t(`spells.books.${b}`, lang)).join(', ')),
+        handoutCode(`${COMMAND} spell ${spell.key}`, lang),
+      ];
+    });
+    return (
+      `<p style="${S.p}">${handoutText(t('handout.spells.intro', lang), lang)}</p>` +
+      `<ul>${usage.join('')}</ul>` +
+      `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(spellCommand(findSpellTemplate('fireball'), rules))}</pre>` +
+      handoutTable(
+        ['colSpell', 'colShape', 'colBooks', 'colCommand'].map((k) => t(`handout.spells.${k}`, lang)),
+        rows,
+      )
+    );
+  };
+
+  /**
+   * Generates the help handout HTML.
+   *
+   * @param {string} [locale] - Locale code (default: the language setting).
+   * @returns {string} Handout notes HTML.
+   */
+  const buildHandoutHtml = function (locale = getConfig().language) {
+    const lang = getLocale(locale);
+    const S = HANDOUT_STYLE;
+    const tx = (key, vars) => t(`handout.${key}`, lang, vars);
+    const p = (key) => `<p style="${S.p}">${handoutText(tx(key), lang)}</p>`;
+    const li = (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`;
+    const list = (key, tag = 'ul') => {
+      const items = (tRaw('handout.' + key, lang) || []).map(li).join('');
+      return `<${tag}>${items}</${tag}>`;
+    };
+    const h3 = (text) => `<h3 style="${S.h3}">${escapeHandoutHtml(text)}</h3>`;
+    const section = (key, body) => `<h2 style="${S.h2}">${escapeHandoutHtml(tx(key + '.heading'))}</h2>${body}`;
+    const pairs = (key) => tRaw(`handout.${key}`, lang) || [];
+
+    const commands = handoutTable(
+      [tx('commands.colCommand'), tx('commands.colDesc')],
+      HANDOUT_COMMANDS.map(([cmd, key]) => [handoutCode(cmd, lang), handoutText(tx('commands.' + key), lang)]),
+    );
+    const params =
+      p('params.intro') +
+      Object.entries(HANDOUT_PARAMS)
+        .map(
+          ([group, rows]) =>
+            h3(tx('params.groups.' + group)) +
+            handoutTable(
+              [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
+              Object.entries(rows).map(([key, name]) => [
+                handoutCode(name, lang),
+                cellText(tx('params.rows.' + key + '.values'), lang),
+                cellText(tx('params.rows.' + key + '.def'), lang),
+              ]),
+            ),
+        )
+        .join('');
+    const examples = HANDOUT_EXAMPLES.map(
+      ([key, macro]) =>
+        h3(tx('examples.' + key)) + `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(macro)}</pre>`,
+    ).join('');
+    const grid =
+      p('grid.intro') +
+      handoutTable(
+        [tx('grid.colRules'), tx('grid.colSettings')],
+        pairs('grid.rows').map(([rules, settings]) => [handoutText(rules, lang), handoutText(settings, lang)]),
+      ) +
+      p('grid.ruling') +
+      p('grid.size') +
+      p('grid.note');
+    const tips = `<ul>${pairs('tips.rows')
+      .map(([title, text]) => `<li style="${S.li}"><b>${escapeHandoutHtml(title)}:</b> ${handoutText(text, lang)}</li>`)
+      .join('')}</ul>`;
+    const settings =
+      p('settings.intro') +
+      handoutTable(
+        [tx('settings.colKey'), tx('settings.colName'), tx('settings.colDesc')],
+        SETTINGS.map(([key]) => [
+          handoutCode(key, lang),
+          escapeHandoutHtml(t(`settings.${key}.label`, lang)),
+          escapeHandoutHtml(t(`settings.${key}.desc`, lang)),
+        ]),
+      );
+    const languages =
+      `<p style="${S.p}">${handoutText(tx('languages.body'), lang)} ${handoutText(tx('languages.switch'), lang)}</p>` +
+      handoutTable(
+        [tx('languages.colCode'), tx('languages.colName'), tx('languages.colNative')],
+        LOCALE_DEFINITIONS.map((l) => [
+          buildLocaleButton(l, lang),
+          escapeHandoutHtml(l.name),
+          escapeHandoutHtml(l.nativeName || l.name),
+        ]),
+      );
+    const { original, maintainer } = AUTHOR_LINKS;
+    const credits =
+      `<p style="${S.p}">${escapeHandoutHtml(tx('credits.original'))} <a href="${original.profile}" style="${S.link}">${escapeHandoutHtml(original.name)}</a></p>` +
+      `<p style="${S.p}">${escapeHandoutHtml(tx('credits.maintainer'))} <a href="${maintainer.profile}" style="${S.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${S.link}">GitHub</a></p>`;
+
+    const html = [
+      `<div style="${S.outer}${getDirectionStyle(lang)}">`,
+      handoutHeader(scriptName, `${tx('versionLabel')} ${version} • ${tx('subtitle')}`),
+      section('overview', p('overview.body')),
+      section('quickStart', list('quickStart.steps', 'ol')),
+      section('spells', buildSpellsSection(lang, getConfig().spellRules)),
+      section('commands', commands),
+      section('params', params),
+      section('examples', examples),
+      section('grid', grid),
+      section('integration', p('integration.body')),
+      section('tips', tips),
+      section('settings', settings),
+      section('languages', languages),
+      section('credits', credits),
+      `<div style="${S.footer}">${scriptName} ${version} • ${escapeHandoutHtml(tx('footer'))}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(html, lang);
+  };
+
+  /**
+   * Creates the GM-only help handout, or rewrites its notes when it already exists. It keeps the Mod's icon as its
+   * journal avatar. Extra handouts with the same name are left alone (only the first is updated).
+   *
+   * @returns {object|undefined} The Roll20 handout, or undefined if it could not be written.
+   */
+  const installHandout = function () {
+    try {
+      const handout =
+        findHelpHandout() ||
+        createObj('handout', {
+          name: handoutName(),
+          inplayerjournals: '',
+          controlledby: '',
+          ...(HANDOUT_ICON ? { avatar: HANDOUT_ICON } : {}),
+        });
+      if (!handout) return undefined;
+      handout.set({ name: handoutName(), inplayerjournals: '', controlledby: '' });
+      if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+        handout.set('avatar', HANDOUT_ICON);
+      }
+      handout.set('notes', buildHandoutHtml());
+      return handout;
+    } catch (err) {
+      log(`${scriptName}: could not update the help handout: ${err?.message || err}`);
+      return undefined;
+    }
+  };
+
+  /**
+   * Identifies who sent a chat command, for whispering replies back to them.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @param {string} [fallback=''] - Whisper prefix to use when the player can't be found (e.g. '/w gm').
+   * @returns {{who:(string|undefined), whisperString:string}} The player's display name and '/w "name"' prefix.
+   */
+  const getCaller = function (msg, fallback = '') {
+    const player = getObj('player', msg.playerid);
+    const who = player ? player.get('_displayname') : undefined;
+    return { who, whisperString: who === undefined ? fallback : `/w "${who}"` };
+  };
+
+  // ————— UTILITIES —————
+
+  /** A problem to tell the person who sent the command, word for word: thrown on purpose, so no stack trace is logged. */
+  class ChatError extends Error {}
+
+  /**
+   * Checks whether a value is a finite number (excludes NaN, Infinity and numeric strings).
+   *
+   * @param {*} value - Value to test.
+   * @returns {boolean} True if value is a finite number.
+   */
+  const isNumber = function isNumber(value) {
+    return typeof value === 'number' && Number.isFinite(value);
+  };
+
+  //Jukebox function taken from Kurt J.'s Scriptcards script'
+  /**
+   * Starts playing the jukebox track with the given title. Whispers an error to chat if no such track exists.
+   * Adapted from Kurt J.'s ScriptCards script.
+   *
+   * @param {string} trackname - Title of the Roll20 jukebox track.
+   * @param {string} whisperString - Whisper prefix (e.g. '/w gm') used for the error message.
+   */
+  const playJukeboxTrack = function (trackname, whisperString) {
+    const track = findObjs({ type: 'jukeboxtrack', title: trackname })[0];
+    if (track) {
+      track.set('softstop', false);
+      track.set('playing', true);
+    } else {
+      sayError(whisperString, tr('errors.jukebox', { name: trackname }));
+    }
+  };
+
+  /**
+   * Adds a custom entry to, or removes a SmartAoE entry from, the Campaign turn order and writes it back to Campaign().
+   * Added turns are inserted directly after the current turn and, when linked, tagged with a smartaoeid so they can
+   * be removed when the control token is deleted.
+   *
+   * @param {string} operation - 'add' or 'remove'; anything else is a no-op.
+   * @param {string} turnName - Custom name shown in the turn tracker (add only).
+   * @param {number|string} turnValue - Initial turn value 'pr' (add only).
+   * @param {string} turnFormula - Turn tracker formula applied each round (add only).
+   * @param {string} controlTokID - Control token id stored as smartaoeid (add) or used to find the turn to remove
+   *   (remove).
+   * @param {string} pageID - Page id stored on the turn entry (add only).
+   * @param {boolean} [linkToToken=true] - Whether to tag the added turn with smartaoeid so it is removed with the
+   *   control token.
+   */
+  const modifyTurnTracker = function (
+    operation,
+    turnName,
+    turnValue,
+    turnFormula,
+    controlTokID,
+    pageID,
+    linkToToken = true,
+  ) {
+    let turnOrder;
+    if (Campaign().get('turnorder') !== '') {
+      turnOrder = JSON.parse(Campaign().get('turnorder'));
+    } else {
+      turnOrder = [];
+    }
+
+    switch (operation) {
+      case 'add': {
+        //Add custom turn immediately after the current turn.
+        //      NOTE: we add an additional parameter "smartaoeid". This is to allow removal of the turn when the controlTok is deleted
+        //      We could have used the normal "id" parameter, but the turn tracker won't allow us to override the name if we do so. Defaulting to the name of the controlTok rather than the AoE effect name
+        let newTurn;
+        if (linkToToken) {
+          newTurn = {
+            id: '-1',
+            pr: turnValue,
+            custom: turnName,
+            _pageid: pageID,
+            formula: turnFormula,
+            smartaoeid: controlTokID,
+          };
+        } else {
+          newTurn = { id: '-1', pr: turnValue, custom: turnName, _pageid: pageID, formula: turnFormula };
+        }
+        turnOrder.splice(1, 0, newTurn);
+        Campaign().set('turnorder', JSON.stringify(turnOrder));
+        break;
+      }
+      case 'remove': {
+        const turnIndex = turnOrder.findIndex((t) => t.smartaoeid === controlTokID);
+        if (turnIndex > -1) {
+          turnOrder.splice(turnIndex, 1);
+          Campaign().set('turnorder', JSON.stringify(turnOrder));
+        }
+        break;
+      }
+    }
+  };
+
+  /**
+   * Splits text wherever a run of whitespace is followed by a flag such as `--`, dropping the whitespace and the flag.
+   * The same as `text.split(/\s+--/)`, without the regex's backtracking on long runs of spaces.
+   *
+   * @param {string} text - Text to split.
+   * @param {string} flag - Flag that starts each new part, e.g. '--' or '--args'.
+   * @returns {string[]} The parts, the first being any text before the first flag.
+   */
+  const splitBeforeFlag = function (text, flag) {
+    const parts = [];
+    let start = 0;
+    let at = text.indexOf(flag);
+    while (at !== -1) {
+      let space = at;
+      while (space > start && /\s/.test(text[space - 1])) {
+        space -= 1;
+      }
+      if (space < at) {
+        parts.push(text.slice(start, space));
+        start = at + flag.length;
+        at = text.indexOf(flag, start);
+      } else {
+        at = text.indexOf(flag, at + 1);
+      }
+    }
+    parts.push(text.slice(start));
+    return parts;
+  };
+
+  /**
+   * Replaces each `{{…}}` on one line with its contents padded by a space, as `replaceAll(/\{\{(.*?)\}\}/g, ' $1 ')`
+   * does, without the regex's backtracking.
+   *
+   * @param {string} text - Text such as a !smartaoe command.
+   * @returns {string} The text with the double braces taken away.
+   */
+  const unwrapDoubleBraces = function (text) {
+    let out = '';
+    let pos = 0;
+    let open = text.indexOf('{{');
+    while (open !== -1) {
+      const close = text.indexOf('}}', open + 2);
+      if (close === -1) {
+        break;
+      }
+      const newline = text.indexOf('\n', open + 2);
+      if (newline !== -1 && newline < close) {
+        open = text.indexOf('{{', open + 1);
+        continue;
+      }
+      out += `${text.slice(pos, open)} ${text.slice(open + 2, close)} `;
+      pos = close + 2;
+      open = text.indexOf('{{', pos);
+    }
+    return out + text.slice(pos);
+  };
+
+  /**
+   * The size of a page's grid squares, in units of 70 pixels. A page with no grid has a snapping_increment of 0; it is
+   * treated as having 70 pixel squares, because stepping across it 0 pixels at a time would never end.
+   *
+   * @param {object} page - Roll20 page.
+   * @returns {number} The snapping increment, always more than 0.
+   */
+  const gridIncrementOf = function (page) {
+    const increment = Number(page.get('snapping_increment'));
+    return increment > 0 ? increment : 1;
+  };
 
   /**
    * Deletes a graphic from the board if it still exists.
@@ -11585,6 +14892,144 @@ const SmartAoEMod = (() => {
       tok.remove();
     }
   };
+
+  // ————— TOKENS REMOVED AT 0 HP —————
+  // --removeAtZero does not delete a token: it goes to the back of the map layer, where no AoE hits it, until the GM
+  // deletes it or brings it back.
+
+  /**
+   * The layer a token was on before it was removed at 0 HP.
+   *
+   * @param {string} tokID - Token id.
+   * @returns {string|undefined} The layer, or undefined when the token is not waiting for the GM.
+   */
+  const removedLayer = (tokID) => getState().removed[tokID];
+
+  /**
+   * Stops keeping a token for the GM's decision.
+   *
+   * @param {string} tokID - Token id.
+   */
+  const forgetRemoved = function (tokID) {
+    delete getState().removed[tokID];
+  };
+
+  /**
+   * Notes that a token is being removed at 0 HP. One that is waiting already keeps the layer it first had.
+   *
+   * @param {object} tok - Roll20 graphic, still on its own layer.
+   * @returns {{layer: string}} The change to make to the token.
+   */
+  const keepRemoved = function (tok) {
+    const { removed } = getState();
+    removed[tok.id] ??= tok.get('layer');
+    return { layer: 'map' };
+  };
+
+  /**
+   * The tokens waiting for the GM. One that has gone, or that the GM moved off the map layer by hand, is forgotten.
+   *
+   * @returns {object[]} Roll20 graphics.
+   */
+  const removedTokens = function () {
+    const waiting = [];
+    Object.keys(getState().removed).forEach((id) => {
+      const tok = getObj('graphic', id);
+      if (tok?.get('layer') === 'map') {
+        waiting.push(tok);
+      } else {
+        forgetRemoved(id);
+      }
+    });
+    return waiting;
+  };
+
+  /** The Delete and Bring back buttons for some tokens. */
+  const decisionButtons = (ids, many) =>
+    buildButtonGrid(
+      [
+        buildButton(tr(many ? 'buttons.deleteAll' : 'buttons.delete'), `${COMMAND} removed delete ${ids.join(' ')}`),
+        buildSecondaryButton(
+          tr(many ? 'buttons.bringAllBack' : 'buttons.bringBack'),
+          `${COMMAND} removed restore ${ids.join(' ')}`,
+        ),
+      ],
+      2,
+    );
+
+  /**
+   * Asks the GM what to do with tokens that reached 0 HP.
+   *
+   * @param {string[]} ids - Token ids; nothing is sent when there are none.
+   */
+  const sendRemovedCard = function (ids) {
+    const tokens = ids.map((id) => getObj('graphic', id)).filter(Boolean);
+    if (tokens.length === 0) {
+      return;
+    }
+    const parts = [`<div>${chatText(tr('removed.body'))}</div>`];
+    tokens.forEach((tok) => {
+      parts.push(buildItemTitle(tok.get('name') || tr('removed.unnamed')), decisionButtons([tok.id], false));
+    });
+    if (tokens.length > 1) {
+      parts.push(
+        buildItemTitle(tr('removed.all')),
+        decisionButtons(
+          tokens.map((tok) => tok.id),
+          true,
+        ),
+      );
+    }
+    sendChat(scriptName, `/w gm ${buildCard(tr('titles.removed'), parts.join(''))}`);
+  };
+
+  /** Puts a token back on the layer it came from, above the others there. */
+  const bringBack = function (tok) {
+    const prevTok = tokenSnapshot(tok);
+    tok.set('layer', removedLayer(tok.id));
+    toFront(tok);
+    forgetRemoved(tok.id);
+    notifyObservers('tokenChange', tok, prevTok);
+  };
+
+  /**
+   * Handles `!smartaoe removed [delete|restore <token ids>]` (GM only): lists the tokens waiting, deletes some for
+   * good, or brings some back. Only tokens that SmartAoE removed can be named.
+   *
+   * @param {object} msg - Roll20 chat message.
+   */
+  const handleRemovedCommand = function (msg) {
+    const { whisperString } = getCaller(msg, '/w gm');
+    if (msg.playerid !== 'API' && !playerIsGM(msg.playerid)) {
+      sayError(whisperString, tr('errors.gmOnly'));
+      return;
+    }
+    const [, action, ...ids] = msg.content.trim().split(/\s+/).slice(1);
+    const waiting = removedTokens();
+    if (action === undefined) {
+      if (waiting.length === 0) sayLine(whisperString, tr('removed.none'));
+      sendRemovedCard(waiting.map((tok) => tok.id));
+      return;
+    }
+    const chosen = waiting.filter((tok) => ids.includes(tok.id));
+    const remove = action.toLowerCase() === 'delete';
+    if (chosen.length === 0 || (!remove && action.toLowerCase() !== 'restore')) {
+      sayError(whisperString, tr('removed.notWaiting'));
+      return;
+    }
+    const names = chosen.map((tok) => tok.get('name') || tr('removed.unnamed')).join(', ');
+    chosen.forEach((tok) => {
+      if (remove) {
+        forgetRemoved(tok.id);
+        removeToken(tok.id);
+      } else {
+        bringBack(tok);
+      }
+    });
+    sayLine(whisperString, tr(remove ? 'removed.deleted' : 'removed.restored', { names }));
+  };
+
+  // ————— DAMAGE & MARKERS —————
 
   /**
    * Takes damage from the bars in order: each bar goes no lower than 0, and only damage left over moves to the next.
@@ -11634,8 +15079,8 @@ const SmartAoEMod = (() => {
 
   /**
    * Applies damage (or healing, if negative) to a token's bar(s), cascading leftover damage or healing to the next bar;
-   * damage never goes below 0 and healing never goes above max. Adds or removes the 0 HP marker, optionally removes
-   * the token at 0 HP, and otherwise updates the bars and notifies observers.
+   * damage never goes below 0 and healing never goes above max. Adds or removes the 0 HP marker, updates the bars and
+   * notifies observers. A token removed at 0 HP goes to the back of the map layer until the GM decides (removed.js).
    *
    * @param {string} tokID - Roll20 graphic (token) ID.
    * @param {string} name - Name to show in the result message.
@@ -11685,19 +15130,20 @@ const SmartAoEMod = (() => {
       removeStatusMarkers(tokID, zeroHPmarker);
     }
 
+    //grab the previous token settings before setting new ones
+    const prevTok = tokenSnapshot(tok);
+    const changes = Object.fromEntries(newHP.map((hp, idx) => [`bar${bar[idx]}_value`, hp]));
     //newHP is an array; like the zeroHPmarker check above, test the last bar (newHP===0 was never true)
-    if (removeAtZero && newHP[bar.length - 1] === 0) {
-      removeToken(tokID);
-    } else {
-      //grab the previous token settings before setting new ones
-      const prevTok = tokenSnapshot(tok);
-      //set new tok settings
-      newHP.forEach((hp, idx) => {
-        tok.set(`bar${bar[idx]}_value`, hp);
-      });
-      //trigger tokenChange event for other api scripts
-      notifyObservers('tokenChange', tok, prevTok);
+    const remove = removeAtZero && newHP[bar.length - 1] === 0;
+    if (remove) {
+      Object.assign(changes, keepRemoved(tok));
     }
+    tok.set(changes);
+    if (remove) {
+      toBack(tok);
+    }
+    //trigger tokenChange event for other api scripts
+    notifyObservers('tokenChange', tok, prevTok);
 
     return returnString;
   };
@@ -11839,6 +15285,595 @@ const SmartAoEMod = (() => {
         break;
     }
     return retVal;
+  };
+
+  // ————— STORED RESULTS: APPLY, APPLY ALL AND UNDO —————
+  // Each results card is kept in state, with one result per target. The card's badges, Apply all, --autoApply and Undo
+  // all work from that, so a result is applied once and undoing it takes back exactly what it did.
+
+  /** How many results cards are kept. The buttons of an older one say that it is too old. */
+  const MAX_CARDS = 30;
+
+  /** Width of the Undo and Apply buttons beside a damage line. */
+  const LINE_BUTTON_PX = 84;
+
+  /**
+   * Starts the stored results of one card.
+   *
+   * @param {object} link - The AoE link.
+   * @param {string} whisperString - Whisper prefix of the public card, '' for a public one.
+   * @returns {object} The stored card, with no targets yet.
+   */
+  const newCard = function (link, whisperString) {
+    const results = getState().results;
+    const card = {
+      id: `r${results.next}`,
+      casterID: link.casterPlayerID,
+      bars: link.damageBar,
+      zeroHPmarker: link.zeroHPmarker,
+      removeAtZero: link.removeAtZero,
+      whisperString,
+      targets: [],
+    };
+    results.next += 1;
+    results.cards.push(card);
+    results.cards.splice(0, results.cards.length - MAX_CARDS);
+    return card;
+  };
+
+  /**
+   * The command that applies or undoes a card's results.
+   *
+   * @param {object} card - The stored card.
+   * @param {number|string} which - A target's number, 'all' for the public card's targets or 'gm' for the GM's.
+   * @param {boolean} [undo] - Whether to undo.
+   * @returns {string} Command.
+   */
+  const cardCommand = (card, which, undo = false) => `!smartapply ${undo ? 'undo ' : ''}${card.id} ${which}`;
+
+  /**
+   * The command behind a target's damage on the results card: it asks for another amount, or x to leave the target out
+   * of Apply all.
+   *
+   * @param {object} card - The stored card.
+   * @param {number} index - The target's number.
+   * @returns {string} Command.
+   */
+  const editCommand = function (card, index) {
+    const { name, damage } = card.targets[index];
+    const total = damage.reduce((sum, d) => sum + d, 0);
+    return `!smartapply set ${card.id} ${index} ?{${queryText(tr('card.editQuery', { name }))}|${total}}`;
+  };
+
+  /** A bar's value as a number: blank and text count as 0, as when damage is applied. */
+  const barNumber = (value) => Number.parseInt(value) || 0;
+
+  /** The values of a token that applying a result can change. */
+  const readToken = (tok, bars) => ({
+    bars: bars.map((bar) => tok.get(`bar${bar}_value`)),
+    markers: splitStatusMarkers(tok.get('statusmarkers')),
+  });
+
+  /**
+   * Applies one stored result: the pass or fail marker, then the damage. What changed is kept for Undo.
+   *
+   * @param {object} card - The stored card.
+   * @param {object} target - The target's stored result.
+   * @returns {string} What happened, for chat.
+   */
+  const applyTarget = function (card, target) {
+    const tok = getObj('graphic', target.id);
+    if (!tok) {
+      return tr('messages.tokenGone', { name: target.name });
+    }
+    const before = readToken(tok, card.bars);
+    const alreadyRemoved = removedLayer(target.id) !== undefined;
+    addStatusMarkers(target.id, target.marker);
+    const text = applyDamage(target.id, target.name, card.bars, target.damage, card.zeroHPmarker, card.removeAtZero);
+    const after = readToken(tok, card.bars);
+    target.applied = {
+      bars: card.bars.map((bar, i) => [bar, before.bars[i], after.bars[i]]),
+      added: after.markers.filter((m) => !before.markers.includes(m)),
+      taken: before.markers.filter((m) => !after.markers.includes(m)),
+      hidden: !alreadyRemoved && removedLayer(target.id) !== undefined,
+    };
+    return target.note ? `${text} (${target.note})` : text;
+  };
+
+  /**
+   * A bar's value once a change to it is taken back. Damage or healing since then is kept: only the amount this change
+   * made is reversed, never below 0 or above the bar's maximum (or the value it had, if that was higher).
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @param {Array} change - [bar, value before, value after].
+   * @returns {*} The value to set.
+   */
+  const barUndone = function (tok, [bar, before, after]) {
+    const current = tok.get(`bar${bar}_value`);
+    if (String(current) === String(after)) {
+      return before;
+    }
+    const value = barNumber(current) + barNumber(before) - barNumber(after);
+    const max = Number.parseInt(tok.get(`bar${bar}_max`)) || Infinity;
+    return Math.max(0, Math.min(value, Math.max(max, barNumber(before), barNumber(current))));
+  };
+
+  /**
+   * The markers a token should have once a result is undone: without those it added and with those it took away. A 0 HP
+   * marker from another result goes too when the token is back above 0.
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @param {object} applied - What the result changed.
+   * @param {string[]} zeroTags - 0 HP marker tags to take off, if any.
+   * @returns {string} Status markers.
+   */
+  const markersUndone = function (tok, applied, zeroTags) {
+    const drop = new Set([...applied.added.map(markerTag), ...zeroTags]);
+    const kept = splitStatusMarkers(tok.get('statusmarkers')).filter((m) => !drop.has(markerTag(m)));
+    const tags = new Set(kept.map(markerTag));
+    return [...kept, ...applied.taken.filter((m) => !tags.has(markerTag(m)))].join(',');
+  };
+
+  /**
+   * Undoes one applied result: its damage or healing, its markers, and the token's removal at 0 HP.
+   *
+   * @param {object} card - The stored card.
+   * @param {object} target - The target's stored result.
+   * @returns {string} What happened, for chat.
+   */
+  const undoTarget = function (card, target) {
+    const { applied } = target;
+    const tok = getObj('graphic', target.id);
+    if (!tok) {
+      return tr('messages.tokenGone', { name: target.name });
+    }
+    const prevTok = tokenSnapshot(tok);
+    const changes = {};
+    applied.bars.forEach((change) => {
+      if (String(change[1]) !== String(change[2])) {
+        changes[`bar${change[0]}_value`] = barUndone(tok, change);
+      }
+    });
+    const lastBar = card.bars.at(-1);
+    const lastValue = changes[`bar${lastBar}_value`] ?? tok.get(`bar${lastBar}_value`);
+    const zeroTags = barNumber(lastValue) > 0 ? splitStatusMarkers(card.zeroHPmarker).map(markerTag) : [];
+    changes.statusmarkers = markersUndone(tok, applied, zeroTags);
+    const layer = applied.hidden ? removedLayer(target.id) : undefined;
+    if (layer !== undefined) {
+      changes.layer = layer;
+      forgetRemoved(target.id);
+    }
+    tok.set(changes);
+    if (layer !== undefined) {
+      toFront(tok); //it was put at the back of the map layer
+    }
+    notifyObservers('tokenChange', tok, prevTok);
+    target.applied = null;
+    return tr('messages.undone', { name: target.name });
+  };
+
+  /**
+   * Builds the message about applied or undone results: a line for each target with a button to reverse it, and one
+   * for all of them when there are several.
+   *
+   * @param {object} card - The stored card.
+   * @param {{index: number, text: string}[]} lines - What happened to each target.
+   * @param {string} scope - 'all' or 'gm', for the button that covers them all.
+   * @param {boolean} undone - Whether the results were undone, so the buttons apply them again.
+   * @returns {string} HTML.
+   */
+  const linesCard = function (card, lines, scope, undone) {
+    const label = undone ? 'buttons.apply' : 'buttons.undo';
+    const rows = lines.map(({ index, text }) => [
+      text,
+      getObj('graphic', card.targets[index].id)
+        ? buildSecondaryButton(tr(label), cardCommand(card, index, !undone))
+        : null,
+    ]);
+    const all =
+      rows.filter(([, b]) => b).length > 1
+        ? buildButtonGrid(
+            [
+              buildSecondaryButton(
+                tr(undone ? 'buttons.applyAll' : 'buttons.undoAll'),
+                cardCommand(card, scope, !undone),
+              ),
+            ],
+            1,
+          )
+        : '';
+    return buildMessageCard(buildButtonRows(rows, 0, LINE_BUTTON_PX) + all);
+  };
+
+  /** The numbers of a card's targets on the GM's card, or on the public one. */
+  const indexesFor = (card, gm) => card.targets.map((t, i) => (t.gm === gm ? i : -1)).filter((i) => i >= 0);
+
+  /**
+   * Applies or undoes some of a card's results and says what happened, on the public card's side or the GM's.
+   *
+   * @param {object} card - The stored card.
+   * @param {number[]} indexes - Target numbers, all public or all the GM's.
+   * @param {boolean} [undo] - Whether to undo.
+   */
+  const runTargets = function (card, indexes, undo = false) {
+    const run = undo ? undoTarget : applyTarget;
+    const lines = indexes.map((index) => ({ index, text: run(card, card.targets[index]) }));
+    const { gm } = card.targets[indexes[0]];
+    const html = linesCard(card, lines, gm ? 'gm' : 'all', undo);
+    sendChat(scriptName, `${gm ? '/w gm' : card.whisperString} ${html}`.trim());
+    if (!undo) {
+      sendRemovedCard(
+        indexes
+          .map((i) => card.targets[i])
+          .filter((t) => t.applied?.hidden)
+          .map((t) => t.id),
+      );
+    }
+  };
+
+  /**
+   * Applies every result of a card at once (--autoApply), the public ones and then the GM's.
+   *
+   * @param {object} card - The stored card.
+   */
+  const applyCard = function (card) {
+    [false, true].forEach((gm) => {
+      const indexes = indexesFor(card, gm);
+      if (indexes.length > 0) runTargets(card, indexes);
+    });
+  };
+
+  /**
+   * Why a player may not use a button: the GM's results are the GM's alone, and Apply all and Undo are for the GM and
+   * the player who cast the AoE. Anyone may click a single public result, as before.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @param {object} card - The stored card.
+   * @param {{gm: boolean, single: boolean, undo: boolean}} what - What the button does.
+   * @returns {string} The reason, or '' when they may.
+   */
+  const refusal = function (msg, card, { gm, single, undo }) {
+    if (msg.playerid === 'API' || playerIsGM(msg.playerid)) return '';
+    if (gm) return tr('errors.gmOnly');
+    if ((single && !undo) || msg.playerid === card.casterID) return '';
+    return tr('errors.casterOnly');
+  };
+
+  /**
+   * Handles `!smartapply set <card> <target number> <amount|x>`: changes a target's damage before it is applied, or
+   * leaves the target out of Apply all. A minus amount heals.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @param {{cardID: string, which: string, value: string}} request - What was asked for.
+   */
+  const handleCardEdit = function (msg, { cardID, which, value }) {
+    const { whisperString } = getCaller(msg, '/w gm');
+    const card = getState().results.cards.find((c) => c.id === cardID);
+    const target = card?.targets[Number(which)];
+    if (!target) {
+      sayError(whisperString, tr('errors.cardGone', { count: MAX_CARDS }));
+      return;
+    }
+    const { name, gm } = target;
+    const leaveOut = value.toLowerCase() === 'x';
+    let problem = refusal(msg, card, { gm, single: true, undo: true });
+    if (!problem && target.applied) problem = tr('errors.undoFirst', { name });
+    if (!problem && !leaveOut && !/^-?\d+$/.test(value)) problem = tr('errors.damageNumber', { value });
+    if (problem) {
+      sayError(whisperString, problem);
+      return;
+    }
+    target.skip = leaveOut;
+    if (!leaveOut) {
+      const amount = Number.parseInt(value);
+      if (amount !== target.damage.reduce((sum, d) => sum + d, 0)) {
+        target.damage = [amount];
+        target.note = ''; //the amount is no longer Evasion's
+      }
+    }
+    const text = leaveOut
+      ? tr('messages.leftOut', { name })
+      : tr('messages.damageSet', { name, amount: target.damage.reduce((sum, d) => sum + d, 0) });
+    sayLine(gm ? '/w gm' : card.whisperString, text);
+  };
+
+  /**
+   * Handles `!smartapply [undo] <card> <target number|all|gm>`, the buttons of the results card and the damage lines.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @param {{undo: boolean, cardID: string, which: string}} request - What was asked for.
+   */
+  const handleCardButton = function (msg, { undo, cardID, which }) {
+    const { whisperString } = getCaller(msg, '/w gm');
+    const card = getState().results.cards.find((c) => c.id === cardID);
+    const single = which !== 'all' && which !== 'gm';
+    if (!card || (single && !card.targets[Number(which)])) {
+      sayError(whisperString, tr('errors.cardGone', { count: MAX_CARDS }));
+      return;
+    }
+    const gm = single ? card.targets[Number(which)].gm : which === 'gm';
+    const reason = refusal(msg, card, { gm, single, undo });
+    if (reason) {
+      sayError(whisperString, reason);
+      return;
+    }
+    const indexes = (single ? [Number(which)] : indexesFor(card, gm)).filter(
+      (i) => Boolean(card.targets[i].applied) === undo && (single || undo || !card.targets[i].skip),
+    );
+    if (indexes.length === 0) {
+      sayLine(whisperString, tr(undo ? 'messages.nothingToUndo' : 'messages.alreadyApplied'));
+      return;
+    }
+    runTargets(card, indexes, undo);
+  };
+
+  // ————— EVASION AND IMPROVED EVASION —————
+  // Which creatures have it (set by the GM for a character or a token, or shown by a token marker), when it counts, and
+  // the GM's card for setting it.
+
+  const HALF = '*0.5';
+
+  /**
+   * Conditions that stop Evasion, by save type and rules. The 2024 rogue and monk can't use it while Incapacitated,
+   * which these conditions include; the 2014 text has no such limit. A helpless Pathfinder character can't use it.
+   */
+  const BLOCKED_BY = {
+    dex2024: new Set(['incapacitated', 'paralyzed', 'petrified', 'stunned', 'unconscious']),
+    dex2014: new Set(),
+    ref: new Set(['helpless', 'paralyzed', 'petrified', 'unconscious', 'asleep', 'sleeping']),
+  };
+
+  /** Roll20's plain markers, which the game's own marker list may leave out. */
+  const PLAIN_MARKERS = ['red', 'blue', 'green', 'brown', 'purple', 'pink', 'yellow', 'dead'];
+
+  /**
+   * The Evasion a token has: its own setting first, else the better of its character's and its markers'.
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @returns {string} 'evasion', 'improved' or ''.
+   */
+  const evasionOf = function (tok) {
+    const { tokens, characters, markers } = getState().evasion;
+    const own = tokens[tok.id];
+    if (own) {
+      return own === 'none' ? '' : own;
+    }
+    const found = [
+      characters[tok.get('represents')],
+      ...splitStatusMarkers(tok.get('statusmarkers')).map((m) => markers[markerTag(m)]),
+    ].filter(Boolean);
+    return found.includes('improved') ? 'improved' : (found[0] ?? '');
+  };
+
+  /**
+   * Whether Evasion can count against an AoE: one with a Dexterity save (D&D 5e) or a Reflex save (Pathfinder 1e) that
+   * halves the damage. --evasion|true or false decides it instead.
+   *
+   * @param {object} link - The AoE link.
+   * @returns {boolean} True when it can.
+   */
+  const allowsEvasion = function (link) {
+    if (link.noSave || link.evasion === false) return false;
+    if (link.evasion === true) return true;
+    return ['dex', 'ref'].includes(link.saveType) && applyMathRule(100, link.damageSaveRule) === 50;
+  };
+
+  /**
+   * The condition that stops a token's Evasion, from the Condition Tracker Mod when it is installed.
+   *
+   * @param {string} tokID - Token id.
+   * @param {string} saveType - 'dex' or 'ref'.
+   * @returns {string} The condition's name, or ''.
+   */
+  const blockingCondition = function (tokID, saveType) {
+    const tracker = globalThis.ConditionTracker;
+    if (typeof tracker?.getConditions !== 'function') return '';
+    const names = BLOCKED_BY[saveType === 'ref' ? 'ref' : `dex${getConfig().spellRules}`];
+    try {
+      const found = tracker.getConditions(tokID).find((c) => names.has(String(c.condition).toLowerCase()));
+      return found ? String(found.condition) : '';
+    } catch (err) {
+      log(`${scriptName}: could not read Condition Tracker: ${err?.message ?? err}`);
+      return '';
+    }
+  };
+
+  /**
+   * Works out what a target takes after its save, with Evasion where it has it and can use it. A success then does
+   * nothing. A failure does half in D&D 5e, and with Improved Evasion in Pathfinder. Healing is never evaded.
+   *
+   * @param {string} tokID - Token id.
+   * @param {number[]} damages - Each type's damage after resistances.
+   * @param {boolean} success - Whether the save succeeded.
+   * @param {object} link - The AoE link.
+   * @returns {{damages: number[], note: string}} The damage taken, and what to say about Evasion ('' for nothing).
+   */
+  const damageAfterSave = function (tokID, damages, success, link) {
+    const usual = success ? damages.map((d) => applyMathRule(d, link.damageSaveRule)) : damages;
+    const tok = getObj('graphic', tokID);
+    const kind = tok && allowsEvasion(link) && damages.some((d) => d > 0) ? evasionOf(tok) : '';
+    if (!kind) {
+      return { damages: usual, note: '' };
+    }
+    const name = tr(`evasion.${kind}`);
+    const condition = blockingCondition(tokID, link.saveType);
+    if (condition) {
+      return { damages: usual, note: tr('evasion.blocked', { name, condition }) };
+    }
+    if (!success && link.saveType === 'ref' && kind !== 'improved') {
+      return { damages: usual, note: '' }; //Pathfinder's Evasion does nothing on a failed save
+    }
+    const evaded = (d) => (success ? 0 : applyMathRule(d, HALF));
+    return { damages: damages.map((d, i) => (d > 0 ? evaded(d) : usual[i])), note: name };
+  };
+
+  /**
+   * Forgets a deleted token's own setting.
+   *
+   * @param {string} tokID - Token id.
+   */
+  const forgetEvasion = function (tokID) {
+    delete getState().evasion.tokens[tokID];
+  };
+
+  /**
+   * Finds a token marker by its name or tag.
+   *
+   * @param {string} text - What the GM typed.
+   * @returns {string|undefined} The marker's tag.
+   */
+  const findMarkerTag = function (text) {
+    const wanted = markerTag(text.trim()).toLowerCase();
+    const markers = JSON.parse(Campaign().get('token_markers') || '[]');
+    const found =
+      markers.find((m) => m.tag.toLowerCase() === wanted) ?? markers.find((m) => m.name.toLowerCase() === wanted);
+    return found?.tag ?? PLAIN_MARKERS.find((m) => m === wanted);
+  };
+
+  /** A marker's name without the number Roll20 adds to its tag. */
+  const markerName = (tag) => tag.split('::')[0];
+
+  /** Says what a token has and where it comes from, such as "Goblin: Evasion (this token)". */
+  const statusLine = function (tok) {
+    const { tokens, characters } = getState().evasion;
+    const name = tok.get('name') || tr('removed.unnamed');
+    const own = tokens[tok.id];
+    if (own) return tr('evasion.fromToken', { name, value: tr(`evasion.${own}`) });
+    const kind = evasionOf(tok);
+    if (!kind) return tr('evasion.has', { name, value: tr('evasion.none') });
+    const source = characters[tok.get('represents')] === kind ? 'evasion.fromCharacter' : 'evasion.fromMarker';
+    return tr(source, { name, value: tr(`evasion.${kind}`) });
+  };
+
+  /**
+   * Whispers the Evasion card: what the selected tokens have, buttons to set it, and the markers that show it.
+   *
+   * @param {string} whisperString - Whisper prefix.
+   * @param {object[]} tokens - Tokens to set it for.
+   */
+  const sendEvasionCard = function (whisperString, tokens) {
+    const ids = tokens.map((tok) => tok.id).join(' ');
+    const set = (scope, value, label) => buildSecondaryButton(tr(label), `${COMMAND} evasion ${scope} ${value} ${ids}`);
+    const markerButton = (kind) =>
+      buildSecondaryButton(
+        tr(`evasion.${kind}`),
+        `${COMMAND} evasion marker ${kind} ?{${queryText(tr('evasion.markerQuery'))}}`,
+      );
+    const markers = Object.entries(getState().evasion.markers);
+    const character = [
+      set('character', 'evasion', 'evasion.evasion'),
+      set('character', 'improved', 'evasion.improved'),
+      set('character', 'clear', 'evasion.none'),
+    ];
+    const token = [
+      set('token', 'evasion', 'evasion.evasion'),
+      set('token', 'improved', 'evasion.improved'),
+      set('token', 'none', 'evasion.none'),
+      set('token', 'clear', 'evasion.follow'),
+    ];
+    const marker = [
+      markerButton('evasion'),
+      markerButton('improved'),
+      ...markers.map(([tag]) =>
+        buildSecondaryButton(
+          tr('evasion.markerClear', { marker: markerName(tag) }),
+          `${COMMAND} evasion marker clear ${tag}`,
+        ),
+      ),
+    ];
+    const lines = cardButtonLines([character, token, marker].map((buttons) => ({ buttons, columns: 2 })));
+    const parts = [];
+    if (tokens.length === 0) {
+      parts.push(`<div>${chatText(tr('evasion.select'))}</div>`);
+    } else {
+      parts.push(...tokens.map((tok) => `<div>${chatText(statusLine(tok))}</div>`));
+      if (tokens.some((tok) => tok.get('represents'))) {
+        parts.push(buildSectionLabel(tr('evasion.character')), buildButtonGrid(character, 2, lines));
+      }
+      parts.push(buildSectionLabel(tr('evasion.token')), buildButtonGrid(token, 2, lines));
+    }
+    parts.push(buildSectionLabel(tr('evasion.marker')), buildNote(tr('evasion.markerNote')));
+    markers.forEach(([tag, kind]) => {
+      const value = tr(`evasion.${kind}`);
+      parts.push(`<div>${chatText(tr('evasion.has', { name: markerName(tag), value }))}</div>`);
+    });
+    parts.push(buildButtonGrid(marker, 2, lines), buildNote(tr('evasion.rules')));
+    sendChat(scriptName, `${whisperString} ${buildCard(tr('titles.evasion'), parts.join(''))}`.trim(), null, {
+      noarchive: true,
+    });
+  };
+
+  /** Sets or clears one entry of a map. */
+  const assign = function (map, key, value) {
+    if (value === 'clear') {
+      delete map[key];
+    } else {
+      map[key] = value;
+    }
+  };
+
+  /** The words each command takes. */
+  const VALUES = {
+    character: ['evasion', 'improved', 'clear'],
+    token: ['evasion', 'improved', 'none', 'clear'],
+    marker: ['evasion', 'improved', 'clear'],
+  };
+
+  /**
+   * Changes who has Evasion.
+   *
+   * @param {string} scope - 'character', 'token' or 'marker'.
+   * @param {string} value - 'evasion', 'improved', 'none' or 'clear'.
+   * @param {object[]} tokens - The tokens, for a character or token.
+   * @param {string} marker - The marker typed, for a marker.
+   * @returns {string} What is wrong with the command, or ''.
+   */
+  const changeEvasion = function (scope, value, tokens, marker) {
+    if (!Object.hasOwn(VALUES, scope) || !VALUES[scope].includes(value)) {
+      return tr('evasion.badCommand');
+    }
+    const { characters, tokens: own, markers } = getState().evasion;
+    if (scope === 'marker') {
+      const tag = Object.hasOwn(markers, marker) ? marker : findMarkerTag(marker);
+      if (!tag) return tr('evasion.noMarker', { marker });
+      assign(markers, tag, value);
+    } else if (scope === 'token') {
+      tokens.forEach((tok) => assign(own, tok.id, value));
+    } else {
+      tokens
+        .map((tok) => tok.get('represents'))
+        .filter(Boolean)
+        .forEach((id) => assign(characters, id, value));
+    }
+    return '';
+  };
+
+  /**
+   * Handles `!smartaoe evasion [character|token <evasion|improved|none|clear> [token ids] | marker
+   * <evasion|improved|clear> <marker>]` (GM only): changes who has Evasion, and shows the card.
+   *
+   * @param {object} msg - Roll20 chat message.
+   */
+  const handleEvasionCommand = function (msg) {
+    const { whisperString } = getCaller(msg, '/w gm');
+    if (msg.playerid !== 'API' && !playerIsGM(msg.playerid)) {
+      sayError(whisperString, tr('errors.gmOnly'));
+      return;
+    }
+    const words = msg.content.trim().split(/\s+/).slice(2);
+    const scope = words[0]?.toLowerCase();
+    const value = words[1]?.toLowerCase();
+    const rest = words.slice(2);
+    const selected = (msg.selected || []).filter((s) => s._type === 'graphic').map((s) => s._id);
+    const tokens = (scope !== 'marker' && rest.length > 0 ? rest : selected)
+      .map((id) => getObj('graphic', id))
+      .filter(Boolean);
+    const problem = scope === undefined ? '' : changeEvasion(scope, value, tokens, rest.join(' '));
+    if (problem) {
+      sayError(whisperString, problem);
+      return;
+    }
+    sendEvasionCard(whisperString, tokens);
   };
 
   // ————— BASIC TYPES —————
@@ -12541,39 +16576,6 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Orders Roll20 path IDs by the distance of each path's centre from a point, nearest first. IDs of paths that no
-   * longer exist are dropped.
-   *
-   * @param {string[]} pathsArr - Roll20 path object IDs.
-   * @param {{x:number, y:number}} oPt - Reference point in pixels.
-   * @returns {string[]} The surviving IDs, sorted by distance.
-   */
-  const sortPathsByDistanceToOrigin = function (pathsArr, oPt) {
-    let tempPath;
-    let tempPt;
-    let dist;
-
-    //populate temp array of objects with pathIDs & dist
-    const pathDistID = [];
-    pathsArr.forEach((pathID) => {
-      tempPath = getObj('path', pathID);
-      if (!tempPath) {
-        return; //path no longer exists
-      }
-      tempPt = new pt(tempPath.get('left'), tempPath.get('top'));
-      dist = distBetweenPts(tempPt, oPt);
-      pathDistID.push({ id: pathID, dist: dist });
-    });
-
-    //sort temp array by dist
-    pathDistID.sort((a, b) => a.dist - b.dist);
-
-    //copy the sorted xy coords to a return array
-    const retArr = pathDistID.map((e) => e.id);
-    return retArr;
-  };
-
-  /**
    * Sorts points by angle around their centroid so they form a non-self-intersecting polygon (needed before
    * calcPolygonArea). Uses atan2 ascending, which is clockwise on screen because Roll20 y grows downward.
    *
@@ -13184,173 +17186,25 @@ const SmartAoEMod = (() => {
     return allPts;
   };
 
-  // ————— UTILITIES —————
-
-  /** A problem to tell the person who sent the command, word for word: thrown on purpose, so no stack trace is logged. */
-  class ChatError extends Error {}
-
-  /**
-   * Checks whether a value is a finite number (excludes NaN, Infinity and numeric strings).
-   *
-   * @param {*} value - Value to test.
-   * @returns {boolean} True if value is a finite number.
-   */
-  const isNumber = function isNumber(value) {
-    return typeof value === 'number' && Number.isFinite(value);
-  };
-
-  //Jukebox function taken from Kurt J.'s Scriptcards script'
-  /**
-   * Starts playing the jukebox track with the given title. Whispers an error to chat if no such track exists.
-   * Adapted from Kurt J.'s ScriptCards script.
-   *
-   * @param {string} trackname - Title of the Roll20 jukebox track.
-   * @param {string} whisperString - Whisper prefix (e.g. '/w gm') used for the error message.
-   */
-  const playJukeboxTrack = function (trackname, whisperString) {
-    const track = findObjs({ type: 'jukeboxtrack', title: trackname })[0];
-    if (track) {
-      track.set('softstop', false);
-      track.set('playing', true);
-    } else {
-      sayError(whisperString, tr('errors.jukebox', { name: trackname }));
-    }
-  };
-
-  /**
-   * Adds a custom entry to, or removes a SmartAoE entry from, the Campaign turn order and writes it back to Campaign().
-   * Added turns are inserted directly after the current turn and, when linked, tagged with a smartaoeid so they can
-   * be removed when the control token is deleted.
-   *
-   * @param {string} operation - 'add' or 'remove'; anything else is a no-op.
-   * @param {string} turnName - Custom name shown in the turn tracker (add only).
-   * @param {number|string} turnValue - Initial turn value 'pr' (add only).
-   * @param {string} turnFormula - Turn tracker formula applied each round (add only).
-   * @param {string} controlTokID - Control token id stored as smartaoeid (add) or used to find the turn to remove
-   *   (remove).
-   * @param {string} pageID - Page id stored on the turn entry (add only).
-   * @param {boolean} [linkToToken=true] - Whether to tag the added turn with smartaoeid so it is removed with the
-   *   control token.
-   */
-  const modifyTurnTracker = function (
-    operation,
-    turnName,
-    turnValue,
-    turnFormula,
-    controlTokID,
-    pageID,
-    linkToToken = true,
-  ) {
-    let turnOrder;
-    if (Campaign().get('turnorder') !== '') {
-      turnOrder = JSON.parse(Campaign().get('turnorder'));
-    } else {
-      turnOrder = [];
-    }
-
-    switch (operation) {
-      case 'add': {
-        //Add custom turn immediately after the current turn.
-        //      NOTE: we add an additional parameter "smartaoeid". This is to allow removal of the turn when the controlTok is deleted
-        //      We could have used the normal "id" parameter, but the turn tracker won't allow us to override the name if we do so. Defaulting to the name of the controlTok rather than the AoE effect name
-        let newTurn;
-        if (linkToToken) {
-          newTurn = {
-            id: '-1',
-            pr: turnValue,
-            custom: turnName,
-            _pageid: pageID,
-            formula: turnFormula,
-            smartaoeid: controlTokID,
-          };
-        } else {
-          newTurn = { id: '-1', pr: turnValue, custom: turnName, _pageid: pageID, formula: turnFormula };
-        }
-        turnOrder.splice(1, 0, newTurn);
-        Campaign().set('turnorder', JSON.stringify(turnOrder));
-        break;
-      }
-      case 'remove': {
-        const turnIndex = turnOrder.findIndex((t) => t.smartaoeid === controlTokID);
-        if (turnIndex > -1) {
-          turnOrder.splice(turnIndex, 1);
-          Campaign().set('turnorder', JSON.stringify(turnOrder));
-        }
-        break;
-      }
-    }
-  };
-
-  /**
-   * Splits text wherever a run of whitespace is followed by a flag such as `--`, dropping the whitespace and the flag.
-   * The same as `text.split(/\s+--/)`, without the regex's backtracking on long runs of spaces.
-   *
-   * @param {string} text - Text to split.
-   * @param {string} flag - Flag that starts each new part, e.g. '--' or '--args'.
-   * @returns {string[]} The parts, the first being any text before the first flag.
-   */
-  const splitBeforeFlag = function (text, flag) {
-    const parts = [];
-    let start = 0;
-    let at = text.indexOf(flag);
-    while (at !== -1) {
-      let space = at;
-      while (space > start && /\s/.test(text[space - 1])) {
-        space -= 1;
-      }
-      if (space < at) {
-        parts.push(text.slice(start, space));
-        start = at + flag.length;
-        at = text.indexOf(flag, start);
-      } else {
-        at = text.indexOf(flag, at + 1);
-      }
-    }
-    parts.push(text.slice(start));
-    return parts;
-  };
-
-  /**
-   * Replaces each `{{…}}` on one line with its contents padded by a space, as `replaceAll(/\{\{(.*?)\}\}/g, ' $1 ')`
-   * does, without the regex's backtracking.
-   *
-   * @param {string} text - Text such as a !smartaoe command.
-   * @returns {string} The text with the double braces taken away.
-   */
-  const unwrapDoubleBraces = function (text) {
-    let out = '';
-    let pos = 0;
-    let open = text.indexOf('{{');
-    while (open !== -1) {
-      const close = text.indexOf('}}', open + 2);
-      if (close === -1) {
-        break;
-      }
-      const newline = text.indexOf('\n', open + 2);
-      if (newline !== -1 && newline < close) {
-        open = text.indexOf('{{', open + 1);
-        continue;
-      }
-      out += `${text.slice(pos, open)} ${text.slice(open + 2, close)} `;
-      pos = close + 2;
-      open = text.indexOf('{{', pos);
-    }
-    return out + text.slice(pos);
-  };
-
-  /**
-   * The size of a page's grid squares, in units of 70 pixels. A page with no grid has a snapping_increment of 0; it is
-   * treated as having 70 pixel squares, because stepping across it 0 pixels at a time would never end.
-   *
-   * @param {object} page - Roll20 page.
-   * @returns {number} The snapping increment, always more than 0.
-   */
-  const gridIncrementOf = function (page) {
-    const increment = Number(page.get('snapping_increment'));
-    return increment > 0 ? increment : 1;
-  };
-
   // ————— AOE LINKS (STATE) —————
+
+  /**
+   * The centres of the grid squares an AoE covers, as last worked out (updateMapWithAoE). An AoE drawn by a version
+   * before 1.2.0 has none stored until it is next moved: its drawn squares are read instead.
+   *
+   * @param {object} link - The AoE link.
+   * @param {number} gridIncrement - Page snapping increment.
+   * @returns {pt[]} Centres in pixels.
+   */
+  const squaresOf = function (link, gridIncrement) {
+    if (link.squares) {
+      return link.squares.map(([x, y]) => new pt(x, y));
+    }
+    return (link.pathIDs || [])
+      .map((id) => getObj('path', id))
+      .filter((path) => path && path.get('width') <= 70 * gridIncrement) //not the AoE's outline
+      .map((path) => new pt(path.get('left'), path.get('top')));
+  };
 
   /**
    * Expands a hex colour (#rgb, #rgba, #rrggbb or #rrggbbaa) to the full 8-digit #rrggbbaa form.
@@ -13385,25 +17239,28 @@ const SmartAoEMod = (() => {
       version: schemaVersion,
       links: [],
     };
-    //the GM's settings and one-off notices are not part of the links, so they survive a reset
-    if (old.config) state[scriptName].config = old.config;
-    if (old.notices) state[scriptName].notices = old.notices;
+    //what the GM set, one-off notices and results already on cards are not part of the links, so they survive a reset
+    ['config', 'notices', 'results', 'removed', 'evasion'].forEach((key) => {
+      if (old[key]) state[scriptName][key] = old[key];
+    });
   };
 
   /**
-   * Writes recalculated path ids, origin index and bounding box back to an existing AoE link in state.
+   * Writes recalculated path ids, origin index, bounding box and covered squares back to an AoE link in state.
    *
    * @param {number} linkIndex - Index of the link in state[scriptName].links.
    * @param {string[]} pathIDs - Ids of the AoE's current Roll20 paths (copied).
    * @param {number} originIndex - Index into the link's originPts of the active origin.
    * @param {pt[]} boundingBox - Corner points [UL, UR, LR, LL] of the affected grid area.
+   * @param {number[][]} squares - Centres [x, y] of the covered grid squares, drawn or not.
    */
-  const updateAoELink = function (linkIndex, pathIDs, originIndex, boundingBox) {
+  const updateAoELink = function (linkIndex, pathIDs, originIndex, boundingBox, squares) {
     //clear old paths from memory
 
     state[scriptName].links[linkIndex].pathIDs = pathIDs.map((x) => x);
     state[scriptName].links[linkIndex].originIndex = originIndex;
     state[scriptName].links[linkIndex].boundingBox = boundingBox;
+    state[scriptName].links[linkIndex].squares = squares;
   };
 
   /** The link keys copied unchanged from the options, in the order they are stored (saved state keeps this order). */
@@ -13469,6 +17326,10 @@ const SmartAoEMod = (() => {
     'casterConditionOnFail',
     'affectsCaster',
     'blockedBy',
+    'aoeImage',
+    'saveType',
+    'evasion',
+    'casterPlayerID',
   ];
 
   /**
@@ -13501,10 +17362,9 @@ const SmartAoEMod = (() => {
   //Return object containing arrays of {[linkObj], [indices]} from state object, given tokenID or pathID based on searchType. Returns undefined if none found.
   //normally an AoEControlToken id is passed, but a potential target token_id can also be passed (fromTarget=true) to find all AoE's that overlap the target's square
   /**
-   * Finds AoE links in state. Normally matches links whose control or origin token is the given id. With fromTarget,
+   * Finds AoE links in state. Normally matches links whose control or origin token, or image, is the given id. With fromTarget,
    * treats the id as a target token and returns the links on its page whose grid squares cover at least minTokArea of
    * the token.
-   * Grid-square paths that no longer exist are skipped.
    *
    * @param {string} ID - Control/origin token id, or a target token id when fromTarget is true.
    * @param {boolean} [fromTarget=false] - Search by area overlap with the target token instead of by id.
@@ -13536,17 +17396,9 @@ const SmartAoEMod = (() => {
       state[scriptName].links.forEach((link, index) => {
         if (link.pageID === pageID) {
           let totalOverlapArea = 0;
-          (link.pathIDs || []).forEach((pid) => {
-            const path = getObj('path', pid);
-
-            //skip paths that no longer exist (deleted by hand, page copied, etc.). A stale AoE used to
-            //throw "Cannot read properties of undefined (reading 'get')" and break every Trigger-Target
-            //only check grid squares, not the outer AoE boundary path
-            if (path && path.get('width') * path.get('height') <= 4900 * pageGridIncrement) {
-              const gridSq = getCellCoords(path.get('left'), path.get('top'), path.get('width'), path.get('height'));
-              const overlapArea = calcRectangleOverlapArea(gridSq, tokCorners);
-              totalOverlapArea += overlapArea;
-            }
+          squaresOf(link, pageGridIncrement).forEach((centre) => {
+            const gridSq = getCellCoords(centre.x, centre.y, 70 * pageGridIncrement);
+            totalOverlapArea += calcRectangleOverlapArea(gridSq, tokCorners);
           });
           if (totalOverlapArea >= link.minTokArea * tokArea) {
             linkObjs.push(link);
@@ -13556,7 +17408,7 @@ const SmartAoEMod = (() => {
       });
     } else {
       state[scriptName].links.forEach((link, index) => {
-        if (link.controlTokID === ID || link.originTokID === ID) {
+        if (link.controlTokID === ID || link.originTokID === ID || link.imageTokID === ID) {
           linkObjs.push(link);
           indices.push(index);
         }
@@ -14595,7 +18447,8 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Draws the grid squares an AoE covers (cut off at walls with --blockedBy) and records their bounding box.
+   * Works out the grid squares an AoE covers (cut off at walls with --blockedBy) and records their bounding box. Hits
+   * and effects are decided from these, whether or not the squares are drawn.
    *
    * @param {object} link - The AoE link (its boundingBox is set).
    * @param {object} oTok - The origin token.
@@ -14603,9 +18456,9 @@ const SmartAoEMod = (() => {
    * @param {pt} controlPtPx - The control token's centre.
    * @param {object} wallParams - From getWallParams, for a wall.
    * @param {object} ctx - offsetX, offsetY, gridIncrement and scale.
-   * @returns {string[]} The new squares' path ids.
+   * @returns {number[][]} The squares' centres [x, y] in pixels.
    */
-  const drawSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, ctx) {
+  const coveredSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, ctx) {
     //This function returns the coords of the grid area paths (the individual squares)
     let pathLocations = getPathLocations(link, oTok, originPtPx, controlPtPx, { ...ctx, wallParams });
     //cut the AoE off at walls and closed doors (--blockedBy|walls)
@@ -14621,10 +18474,22 @@ const SmartAoEMod = (() => {
     }
     link.boundingBox = boundingBoxOf(pathLocations, ctx.gridIncrement);
 
-    const square = 70 * ctx.gridIncrement;
-    return pathLocations.xVals.map((x, p) =>
+    return pathLocations.xVals.map((x, p) => [x, pathLocations.yVals[p]]);
+  };
+
+  /**
+   * Draws the grid squares an AoE covers.
+   *
+   * @param {object} link - The AoE link.
+   * @param {number[][]} squares - The squares' centres [x, y].
+   * @param {number} gridIncrement - Page snapping increment.
+   * @returns {string[]} The new squares' path ids.
+   */
+  const drawSquares = function (link, squares, gridIncrement) {
+    const square = 70 * gridIncrement;
+    return squares.map(([left, top]) =>
       createPath({
-        pathstring: buildSquarePath(35 * ctx.gridIncrement),
+        pathstring: buildSquarePath(35 * gridIncrement),
         pageID: link.pageID,
         layer: link.aoeLayer,
         fillColor: link.aoeColor,
@@ -14632,8 +18497,8 @@ const SmartAoEMod = (() => {
         strokeWidth: 2,
         height: square,
         width: square,
-        left: x,
-        top: pathLocations.yVals[p],
+        left,
+        top,
       }).get('_id'),
     );
   };
@@ -14707,6 +18572,39 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Puts an AoE's image (--aoeImage) over its true shape, making it the first time. It goes under the creatures; on the
+   * map layer it stays above the map. If Roll20 will not use the image, the AoE goes back to drawn squares.
+   *
+   * @param {object} link - The AoE link (imageTokID is set, or aoeImage emptied).
+   * @param {object} outline - From outlineOf.
+   */
+  const placeImage = function (link, outline) {
+    const { left, top } = outline;
+    const place = { left, top, width: Math.max(outline.width, 1), height: Math.max(outline.height, 1) };
+    const old = getObj('graphic', link.imageTokID);
+    if (old) {
+      old.set(place);
+      return;
+    }
+    const image = createObj('graphic', {
+      ...place,
+      pageid: link.pageID,
+      layer: link.aoeLayer,
+      imgsrc: link.aoeImage,
+      isdrawing: true,
+    });
+    if (!image) {
+      link.aoeImage = '';
+      sayError(link.whisperString || '/w gm', tr('errors.imageSource'));
+      return;
+    }
+    link.imageTokID = image.get('_id');
+    if (link.aoeLayer !== 'map') {
+      toBack(image);
+    }
+  };
+
+  /**
    * The tokens that move an AoE: its control token and, for a wall, the one at its other end.
    *
    * @param {object} link - The AoE link.
@@ -14764,12 +18662,15 @@ const SmartAoEMod = (() => {
       //walls are pre-calculated once, for both the grid area paths and the outline path
       const wallParams =
         link.aoeType === 'wall' ? getWallParams(originPtPx, controlPtPx, link.radius, link.wallWidth) : undefined;
-      const newPaths =
-        link.outlineOnly === false ? drawSquares(link, oTok, originPtPx, controlPtPx, wallParams, ctx) : [];
-
-      //create a path with the true outline of the AoE
+      const squares = coveredSquares(link, oTok, originPtPx, controlPtPx, wallParams, ctx);
       const outline = outlineOf(link, originPtPx, controlPtPx, wallParams);
-      if (outline) {
+      if (link.aoeImage) {
+        placeImage(link, outline);
+      }
+      const newPaths = link.outlineOnly || link.aoeImage ? [] : drawSquares(link, squares, ctx.gridIncrement);
+
+      //create a path with the true outline of the AoE; with an image only if --outlineOnly asks for it
+      if (outline && (link.outlineOnly || !link.aoeImage)) {
         const path = createPath({
           ...outline,
           pageID: link.pageID,
@@ -14781,8 +18682,8 @@ const SmartAoEMod = (() => {
         newPaths.push(path.get('_id'));
       }
 
-      //Update the State object with new paths, originIndex, and bounding box array
-      updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox);
+      //Update the State object with new paths, originIndex, bounding box array and covered squares
+      updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox, squares);
     });
     raiseControlTokens(aoeLinks.links);
   }
@@ -14839,6 +18740,7 @@ const SmartAoEMod = (() => {
     state[scriptName].links = state[scriptName].links.filter((link) => !stale.includes(link));
     stale.forEach((link) => {
       deleteLinkedPaths(link.pathIDs || []);
+      removeToken(link.imageTokID);
       modifyTurnTracker('remove', '', '', '', link.controlTokID, '');
       if (link.controlTokID !== link.originTokID) {
         removeToken(link.controlTokID);
@@ -14919,6 +18821,30 @@ const SmartAoEMod = (() => {
   }
 
   /**
+   * The tokens that go when one of an AoE's tokens is deleted.
+   *
+   * @param {object} link - The AoE link.
+   * @param {string} tokID - The deleted token's id.
+   * @returns {string[]} Token ids; the deleted one may be among them.
+   */
+  const tokensToRemove = function (link, tokID) {
+    const ids = [];
+    //the control token goes with the source token, and with the AoE's image, but never a caster that is its own
+    //control token
+    if ((tokID === link.originTokID || tokID === link.imageTokID) && link.controlTokID !== link.originTokID) {
+      ids.push(link.controlTokID);
+    }
+    if (link.imageTokID) {
+      ids.push(link.imageTokID);
+    }
+    //for walls (for which we spawned *two* controlToks), delete the "origin tok" also
+    if (/wall/i.test(link.aoeType)) {
+      ids.push(link.originTokID);
+    }
+    return ids;
+  };
+
+  /**
    * Tears down every AoE linked to a token: removes any turn-tracker entry for it, deletes the linked paths,
    * splices the links out of state, removes associated control tokens (and the second token spawned for walls),
    * and plays the delete sound.
@@ -14941,15 +18867,7 @@ const SmartAoEMod = (() => {
         const stateLinkIndex = aoeLinks.indices[i];
         deleteLinkedPaths(state[scriptName].links[stateLinkIndex].pathIDs);
 
-        //If deleted token is a source token, remove all control tokens associated with that source token
-        if (tokID === aoeLinks.links[i].originTokID && tokID !== aoeLinks.links[i].controlTokID) {
-          controlToks.push(aoeLinks.links[i].controlTokID);
-        }
-
-        //for walls (for which we spawned *two* controlToks), delete the "origin tok" also
-        if (aoeLinks.links[i].aoeType.match(/wall/i)) {
-          controlToks.push(aoeLinks.links[i].originTokID);
-        }
+        controlToks.push(...tokensToRemove(aoeLinks.links[i], tokID));
 
         state[scriptName].links.splice(stateLinkIndex, 1);
       }
@@ -14971,924 +18889,8 @@ const SmartAoEMod = (() => {
    */
   const smartAoE_handleRemoveToken = function (obj) {
     deleteAoELinksAndControlToks(obj);
-  };
-
-  // ————— SPELL TEMPLATES —————
-  // Ready-made AoE shapes for common area spells and attacks from the D&D 5e Player's Handbooks (2014 and 2024) and
-  // Tasha's Cauldron of Everything. Only names, shapes and sizes are stored, never rules text: the GM adds the save,
-  // damage and markers for their own game with extra --parameters (see the Help handout).
-
-  /**
-   * The templates. `size` is in feet: a number, or { 2014, 2024 } when the editions differ. `lasting` marks an area
-   * that stays and affects creatures that enter it or start their turn in it (trigger it with Trigger-Target);
-   * other templates are removed once triggered. `fx` is a Roll20 effect drawn on each square.
-   */
-  const SPELL_TEMPLATES = [
-    // Cantrips and traits
-    { key: 'swordBurst', name: 'Sword Burst', books: ['tce'], shape: 'emanation', size: 5, fx: 'burst-magic' },
-    { key: 'wordOfRadiance', name: 'Word of Radiance', books: ['2024'], shape: 'emanation', size: 5, fx: 'burst-holy' },
-    {
-      key: 'breathCone',
-      name: 'Dragonborn Breath Weapon (cone)',
-      books: ['2014', '2024'],
-      shape: 'cone',
-      size: 15,
-      fx: 'burn-fire',
-    },
-    {
-      key: 'breathLine',
-      name: 'Dragonborn Breath Weapon (line)',
-      books: ['2014', '2024'],
-      shape: 'line',
-      size: 30,
-      fx: 'burn-fire',
-    },
-    // Level 1
-    { key: 'burningHands', name: 'Burning Hands', books: ['2014', '2024'], shape: 'cone', size: 15, fx: 'burn-fire' },
-    { key: 'colorSpray', name: 'Color Spray', books: ['2014', '2024'], shape: 'cone', size: 15, fx: 'burst-magic' },
-    { key: 'thunderwave', name: 'Thunderwave', books: ['2014', '2024'], shape: 'cube', size: 15, fx: 'burst-smoke' },
-    { key: 'faerieFire', name: 'Faerie Fire', books: ['2014', '2024'], shape: 'cube', size: 20, fx: 'glow-magic' },
-    {
-      key: 'entangle',
-      name: 'Entangle',
-      books: ['2014', '2024'],
-      shape: 'cube',
-      size: 20,
-      fx: 'burst-slime',
-      lasting: true,
-    },
-    {
-      key: 'grease',
-      name: 'Grease',
-      books: ['2014', '2024'],
-      shape: 'cube',
-      size: 10,
-      fx: 'burst-slime',
-      lasting: true,
-    },
-    {
-      key: 'fogCloud',
-      name: 'Fog Cloud',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'burst-smoke',
-      lasting: true,
-    },
-    {
-      key: 'sleep',
-      name: 'Sleep',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: { 2014: 20, 2024: 5 },
-      fx: 'glow-charm',
-    },
-    {
-      key: 'armsOfHadar',
-      name: 'Arms of Hadar',
-      books: ['2014', '2024'],
-      shape: 'emanation',
-      size: 10,
-      fx: 'burst-death',
-    },
-    // Level 2
-    { key: 'shatter', name: 'Shatter', books: ['2014', '2024'], shape: 'sphere', size: 10, fx: 'explode-magic' },
-    {
-      key: 'darkness',
-      name: 'Darkness',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 15,
-      fx: 'burst-smoke',
-      lasting: true,
-    },
-    {
-      key: 'silence',
-      name: 'Silence',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'glow-magic',
-      lasting: true,
-    },
-    {
-      key: 'spikeGrowth',
-      name: 'Spike Growth',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'burst-blood',
-      lasting: true,
-    },
-    { key: 'web', name: 'Web', books: ['2014', '2024'], shape: 'cube', size: 20, fx: 'burst-smoke', lasting: true },
-    {
-      key: 'cloudOfDaggers',
-      name: 'Cloud of Daggers',
-      books: ['2014', '2024'],
-      shape: 'cube',
-      size: 5,
-      fx: 'burst-blood',
-      lasting: true,
-    },
-    {
-      key: 'moonbeam',
-      name: 'Moonbeam',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 5,
-      fx: 'glow-holy',
-      lasting: true,
-    },
-    {
-      key: 'gustOfWind',
-      name: 'Gust of Wind',
-      books: ['2014', '2024'],
-      shape: 'wideLine',
-      size: 60,
-      width: 10,
-      fx: 'burst-smoke',
-      lasting: true,
-    },
-    {
-      key: 'calmEmotions',
-      name: 'Calm Emotions',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'glow-charm',
-    },
-    { key: 'dragonsBreath', name: "Dragon's Breath", books: ['2024'], shape: 'cone', size: 15, fx: 'burn-fire' },
-    {
-      key: 'causticBrew',
-      name: "Tasha's Caustic Brew",
-      books: ['tce'],
-      shape: 'line',
-      size: 30,
-      fx: 'burn-acid',
-    },
-    // Level 3
-    { key: 'fireball', name: 'Fireball', books: ['2014', '2024'], shape: 'sphere', size: 20, fx: 'burst-fire' },
-    {
-      key: 'lightningBolt',
-      name: 'Lightning Bolt',
-      books: ['2014', '2024'],
-      shape: 'line',
-      size: 100,
-      fx: 'burn-holy',
-    },
-    {
-      key: 'hypnoticPattern',
-      name: 'Hypnotic Pattern',
-      books: ['2014', '2024'],
-      shape: 'cube',
-      size: 30,
-      fx: 'glow-charm',
-    },
-    { key: 'fear', name: 'Fear', books: ['2014', '2024'], shape: 'cone', size: 30, fx: 'burst-death' },
-    { key: 'slow', name: 'Slow', books: ['2014', '2024'], shape: 'cube', size: 40, fx: 'glow-magic' },
-    {
-      key: 'stinkingCloud',
-      name: 'Stinking Cloud',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'burst-slime',
-      lasting: true,
-    },
-    {
-      key: 'spiritGuardians',
-      name: 'Spirit Guardians',
-      books: ['2014', '2024'],
-      shape: 'emanation',
-      size: 15,
-      fx: 'glow-holy',
-      lasting: true,
-    },
-    {
-      key: 'sleetStorm',
-      name: 'Sleet Storm',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 40,
-      fx: 'burst-frost',
-      lasting: true,
-    },
-    {
-      key: 'hungerOfHadar',
-      name: 'Hunger of Hadar',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'burst-death',
-      lasting: true,
-    },
-    {
-      key: 'callLightning',
-      name: 'Call Lightning',
-      books: ['2014'],
-      shape: 'sphere',
-      size: 5,
-      fx: 'burst-holy',
-      lasting: true,
-    },
-    { key: 'conjureBarrage', name: 'Conjure Barrage', books: ['2014'], shape: 'cone', size: 60, fx: 'burst-blood' },
-    {
-      key: 'spiritShroud',
-      name: 'Spirit Shroud',
-      books: ['tce'],
-      shape: 'emanation',
-      size: 10,
-      fx: 'glow-death',
-      lasting: true,
-    },
-    {
-      key: 'eldritchCannonFlame',
-      name: 'Eldritch Cannon: Flamethrower',
-      books: ['tce'],
-      shape: 'cone',
-      size: 15,
-      fx: 'burn-fire',
-    },
-    {
-      key: 'eldritchCannonDetonate',
-      name: 'Explosive Cannon: Detonate',
-      books: ['tce'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'explode-fire',
-    },
-    // Level 4
-    { key: 'iceStorm', name: 'Ice Storm', books: ['2014', '2024'], shape: 'sphere', size: 20, fx: 'burst-frost' },
-    {
-      key: 'blackTentacles',
-      name: "Evard's Black Tentacles",
-      books: ['2014', '2024'],
-      shape: 'cube',
-      size: 20,
-      fx: 'burst-death',
-      lasting: true,
-    },
-    { key: 'confusion', name: 'Confusion', books: ['2014', '2024'], shape: 'sphere', size: 10, fx: 'glow-charm' },
-    { key: 'vitriolicSphere', name: 'Vitriolic Sphere', books: ['2024'], shape: 'sphere', size: 20, fx: 'burst-acid' },
-    { key: 'synapticStatic', name: 'Synaptic Static', books: ['2024'], shape: 'sphere', size: 20, fx: 'explode-magic' },
-    // Level 5
-    {
-      key: 'cloudkill',
-      name: 'Cloudkill',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'burst-slime',
-      lasting: true,
-    },
-    { key: 'coneOfCold', name: 'Cone of Cold', books: ['2014', '2024'], shape: 'cone', size: 60, fx: 'burn-frost' },
-    {
-      key: 'insectPlague',
-      name: 'Insect Plague',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'burst-blood',
-      lasting: true,
-    },
-    {
-      key: 'flameStrike',
-      name: 'Flame Strike',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 10,
-      fx: 'explode-fire',
-    },
-    {
-      key: 'massCureWounds',
-      name: 'Mass Cure Wounds',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 30,
-      fx: 'glow-holy',
-    },
-    {
-      key: 'destructiveWave',
-      name: 'Destructive Wave',
-      books: ['2014', '2024'],
-      shape: 'emanation',
-      size: 30,
-      fx: 'nova-holy',
-    },
-    { key: 'conjureVolley', name: 'Conjure Volley', books: ['2014'], shape: 'sphere', size: 40, fx: 'burst-blood' },
-    {
-      key: 'jallarzisStorm',
-      name: "Jallarzi's Storm of Radiance",
-      books: ['2024'],
-      shape: 'sphere',
-      size: 10,
-      fx: 'glow-holy',
-      lasting: true,
-    },
-    {
-      key: 'yolandesPresence',
-      name: "Yolande's Regal Presence",
-      books: ['2024'],
-      shape: 'emanation',
-      size: 10,
-      fx: 'glow-charm',
-      lasting: true,
-    },
-    // Level 6 and higher
-    {
-      key: 'circleOfDeath',
-      name: 'Circle of Death',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 60,
-      fx: 'burst-death',
-    },
-    { key: 'sunbeam', name: 'Sunbeam', books: ['2014', '2024'], shape: 'line', size: 60, fx: 'burn-holy' },
-    {
-      key: 'prismaticSpray',
-      name: 'Prismatic Spray',
-      books: ['2014', '2024'],
-      shape: 'cone',
-      size: 60,
-      fx: 'burst-magic',
-    },
-    {
-      key: 'incendiaryCloud',
-      name: 'Incendiary Cloud',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 20,
-      fx: 'burst-fire',
-      lasting: true,
-    },
-    { key: 'sunburst', name: 'Sunburst', books: ['2014', '2024'], shape: 'sphere', size: 60, fx: 'nova-holy' },
-    {
-      key: 'earthquake',
-      name: 'Earthquake',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 100,
-      fx: 'burst-smoke',
-      lasting: true,
-    },
-    {
-      key: 'meteorSwarm',
-      name: 'Meteor Swarm',
-      books: ['2014', '2024'],
-      shape: 'sphere',
-      size: 40,
-      fx: 'explode-fire',
-    },
-  ];
-
-  /**
-   * Finds a template by its key (case-insensitive), or by its name with spaces and punctuation ignored.
-   *
-   * @param {string} text - Key or name.
-   * @returns {object|undefined} The template.
-   */
-  const findSpellTemplate = function (text) {
-    const plain = (s) =>
-      String(s ?? '')
-        .toLowerCase()
-        .replaceAll(/[^a-z0-9]/g, '');
-    const wanted = plain(text);
-    if (!wanted) return undefined;
-    return SPELL_TEMPLATES.find((s) => plain(s.key) === wanted || plain(s.name) === wanted);
-  };
-
-  /**
-   * The templates a rules edition offers: those in its Player's Handbook, plus Tasha's.
-   *
-   * @param {string} rules - '2014' or '2024'.
-   * @returns {object[]} Templates, in list order.
-   */
-  const spellsForRules = (rules) => SPELL_TEMPLATES.filter((s) => s.books.includes(rules) || s.books.includes('tce'));
-
-  /**
-   * A template's size in feet under a rules edition.
-   *
-   * @param {object} spell - Template.
-   * @param {string} rules - '2014' or '2024'.
-   * @returns {number} Size in feet.
-   */
-  const spellSize = (spell, rules) =>
-    typeof spell.size === 'number' ? spell.size : (spell.size[rules] ?? spell.size['2024']);
-
-  /**
-   * The grid rule for a shape: 2024 rules count a square that is at least half covered; the 2014 DMG gives that rule
-   * for circular areas only, so other 2014 shapes keep SmartAoE's default.
-   *
-   * @param {string} shape - Template shape.
-   * @param {string} rules - '2014' or '2024'.
-   * @returns {string[]} `--minGridArea` lines (none for the default).
-   */
-  const gridRuleLines = function (shape, rules) {
-    const round = shape === 'sphere' || shape === 'emanation';
-    return rules === '2024' || round ? ['--minGridArea|0.5'] : [];
-  };
-
-  /** The `!smartaoe` lines that draw each shape, before the grid rule and effect. */
-  const SHAPE_LINES = {
-    sphere: (size) => ['--aoeType|circle, float', `--radius|${size}ft`],
-    cube: (size) => ['--aoeType|square, float', `--radius|${size / 2}ft`],
-    cone: (size) => ['--aoeType|5econe', `--radius|${size}ft`, '--origin|nearest, face'],
-    line: (size) => ['--aoeType|line', `--radius|${size}ft`],
-    wideLine: (size, spell) => ['--aoeType|wall', `--width|${spell.width}ft`],
-    emanation: (size) => [
-      '--aoeType|circle, float',
-      '--controlTokName|self',
-      `--radius|${size}ft`,
-      '--forceIntersection|0',
-    ],
-  };
-
-  /**
-   * Builds the `!smartaoe` parameter lines for a template: shape, size, grid rule, effect, card title, and
-   * `--instant` for an area that does not last.
-   *
-   * @param {object} spell - Template.
-   * @param {string} rules - '2014' or '2024'.
-   * @returns {string[]} Parameter lines such as '--radius|20ft'.
-   */
-  const spellParameterLines = function (spell, rules) {
-    const size = spellSize(spell, rules);
-    return [
-      ...SHAPE_LINES[spell.shape](size, spell),
-      ...gridRuleLines(spell.shape, rules),
-      `--fx|${spell.fx}`,
-      `--title|${spell.name}`,
-      ...(spell.lasting ? [] : ['--instant|true']),
-    ];
-  };
-
-  /**
-   * Builds the full `!smartaoe {{ … }}` command for a template, with the GM's extra parameters after it (later
-   * parameters win, so an extra --radius or --fx replaces the template's).
-   *
-   * @param {object} spell - Template.
-   * @param {string} rules - '2014' or '2024'.
-   * @param {string} [extra=''] - More parameters, such as '--dc|15 --saveFormula|5eDEX'.
-   * @returns {string} The command.
-   */
-  const spellCommand = function (spell, rules, extra = '') {
-    const lines = spellParameterLines(spell, rules).map((l) => `  ${l}`);
-    const more = String(extra).trim();
-    return ['!smartaoe {{', ...lines, ...(more ? [`  ${more}`] : []), '}}'].join('\n');
-  };
-
-  // ————— HELP HANDOUT —————
-  // The GM-only Help & Reference handout, in the house style (reference: GMEyesOnly src/handouts.js and
-  // src/journals.js) and the GM's language.
-
-  /**
-   * The Help handout's name in a language, such as "SmartAoE — Help & Reference".
-   *
-   * @param {string} [lang] - Locale (default: the Language setting).
-   * @returns {string} Name.
-   */
-  const handoutName = (lang = getConfig().language) => `${scriptName} — ${t('handout.subtitle', lang)}`;
-
-  /**
-   * Finds the Help handout under its name in any language, or the English name it always had, so switching the
-   * language renames it rather than making another.
-   *
-   * @returns {object|undefined} The Roll20 handout.
-   */
-  const findHelpHandout = function () {
-    const names = new Set([HANDOUT_HELP_NAME, ...LOCALE_DEFINITIONS.map((locale) => handoutName(locale.code))]);
-    return findObjs({ _type: 'handout' }).find((h) => names.has(h.get('name')));
-  };
-
-  /** Chat commands for the help handout: [command, text key]. Keep in step with COMMAND_HANDLERS and the README. */
-  const HANDOUT_COMMANDS = [
-    [`${COMMAND} {{ --param|value … }}`, 'create'],
-    [`${COMMAND} menu`, 'menu'],
-    [`${COMMAND} spells [2014|2024|tce|all|macro]`, 'spells'],
-    [`${COMMAND} spell <name> [--param|value …]`, 'spell'],
-    [`${COMMAND} set [<setting> <value>]`, 'set'],
-    [`${COMMAND} help`, 'help'],
-    ['!smarttrigger [controlTokenID]', 'trigger'],
-    ['!smartquery <tokenID>', 'query'],
-    ['!smartrotateorigin cw|ccw', 'rotate'],
-    ['!smartremove', 'remove'],
-    ['!smartclearcache', 'clearCache'],
-    ['!smarthelp', 'help'],
-    ['!smartapply --args|…', 'apply'],
-  ];
-
-  /** `!smartaoe` parameters for the help handout, grouped: group key → text key → parameter. */
-  const HANDOUT_PARAMS = {
-    shape: {
-      aoeType: '--aoeType',
-      radius: '--radius',
-      width: '--width',
-      origin: '--origin',
-      offset: '--offset',
-      forceIntersection: '--forceIntersection',
-      minArea: '--minGridArea / --minTokArea',
-      instant: '--instant',
-      affectsCaster: '--affectsCaster',
-      blockedBy: '--blockedBy',
-      aoeLayer: '--aoeLayer',
-      ids: '--selectedID / --playerID',
-    },
-    control: {
-      controlTokName: '--controlTokName',
-      controlTokSize: '--controlTokSize / --controlTokSide',
-      isDrawing: '--isDrawing / --tooltip',
-      aoeColor: '--aoeColor / --aoeOutlineColor',
-      gridColor: '--gridColor / --outlineOnly',
-      fx: '--fx',
-      sounds: '--spawnSound / --moveSound / --triggerSound / --deleteSound',
-      turnorder: '--turnorder',
-    },
-    saves: {
-      dc: '--dc / --saveFormula',
-      noSave: '--noSave / --ignore',
-      damageFormula: '--damageFormula1 / --damageFormula2',
-      damageType: '--damageType1 / --damageType2',
-      damageSaveRule: '--damageSaveRule',
-      bar: '--bar / --autoApply',
-      defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
-      rules: '--resistanceRule / --vulnerableRule',
-      resource: '--resource',
-      conditions: '--conditionFail / --conditionPass',
-      zeroHP: '--zeroHPmarker / --removeAtZero',
-      casterCondition: '--casterCondition',
-    },
-    card: {
-      cardText: '--title / --leftSub / --rightSub / --desc',
-      hideNames: '--hideNames',
-      whisper: '--whisperAll / --whisperResults',
-      styling: '--titleCardBackground …',
-    },
-  };
-
-  /** Example macros for the help handout: [title key, macro text]. */
-  const HANDOUT_EXAMPLES = [
-    ['cube', '!smartaoe {{\n  --aoeType|square, float\n  --radius|10ft\n}}'],
-    ['cone', '!smartaoe {{\n  --aoeType|5econe\n  --radius|30ft\n  --minGridArea|0.25\n  --origin|nearest, face\n}}'],
-    [
-      'fireball',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|20ft\n  --dc|@{selected|spell_save_dc}\n  --saveFormula|5eDEX\n  --damageFormula1|[[8d6]]\n  --damageType1|fire\n  --zeroHPmarker|dead\n  --fx|burst-fire\n}}',
-    ],
-    [
-      'healing',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|15ft\n  --noSave|true\n  --damageFormula1|-10\n  --autoApply|true\n}}',
-    ],
-  ];
-
-  /**
-   * Inline styles for the help handout (house layout: dark slate with light text, so it reads the same in Roll20's
-   * light and dark themes; SmartAoE's orange accent). Roll20 strips <style> blocks, so every element sets its own.
-   */
-  const HANDOUT_STYLE = {
-    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;font-size:13px;line-height:1.5;`,
-    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
-    h3: `color:${COLOR_ACCENT};margin:12px 0 4px 0;font-size:1.05em;`,
-    p: `color:${COLOR_TEXT};margin:6px 0;`,
-    li: `color:${COLOR_TEXT};margin:3px 0;`,
-    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
-    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
-    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#ffd58a;',
-    pre: `font-family:monospace;color:#ffd58a;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};padding:6px;white-space:pre-wrap;margin:4px 0 10px 0;`,
-    link: `color:${COLOR_ACCENT};`,
-    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
-  };
-
-  /**
-   * Escapes text for handout HTML, including the characters Roll20 reads as attribute, ability and query syntax.
-   *
-   * @param {*} text - Value to escape.
-   * @returns {string} HTML-safe text.
-   */
-  const escapeHandoutHtml = function (text) {
-    return String(text ?? '').replaceAll(
-      /[&<>"'{}|@]/g,
-      (ch) =>
-        ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;',
-          '{': '&#123;',
-          '}': '&#125;',
-          '|': '&#124;',
-          '@': '&#64;',
-        })[ch],
-    );
-  };
-
-  /**
-   * Builds a handout table.
-   *
-   * @param {string[]}   headings - Column headings (plain text).
-   * @param {string[][]} rows     - Cell HTML per row.
-   * @param {string} [lang]       - Locale, for the headings' direction.
-   * @returns {string} Table HTML.
-   */
-  const handoutTable = function (headings, rows, lang = getConfig().language) {
-    const S = HANDOUT_STYLE;
-    const head = headings
-      .map((h) => `<th style="${S.th}${getDirectionStyle(lang)}">${escapeHandoutHtml(h)}</th>`)
-      .join('');
-    const cell = (c) => `<td style="${S.td}">${c}</td>`;
-    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
-    return `<table style="${S.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-  };
-
-  /**
-   * Wraps text as inline code in the handout.
-   *
-   * @param {string} text - Plain text.
-   * @param {string} [lang] - Locale.
-   * @returns {string} HTML.
-   */
-  const handoutCode = function (text, lang = getConfig().language) {
-    return `<span style="${HANDOUT_STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(text)}</span>`;
-  };
-
-  /**
-   * Escapes text for the handout, showing the parts in `backticks` as inline code that doesn't break across lines
-   * and **bold** as bold.
-   *
-   * @param {string} text - Plain text with optional `code` spans.
-   * @param {string} [lang] - Locale.
-   * @returns {string} HTML.
-   */
-  const handoutText = function (text, lang = getConfig().language) {
-    return String(text ?? '')
-      .split('`')
-      .map((part, i) =>
-        i % 2 === 1
-          ? `<span style="${HANDOUT_STYLE.code}white-space:nowrap;${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(part)}</span>`
-          : escapeHandoutHtml(part).replaceAll(/\*\*([^*]+)\*\*/g, '<b>$1</b>'),
-      )
-      .join('');
-  };
-
-  /**
-   * Escapes the text of a handout table's cell. In a right-to-left language, text with no Hebrew (true, #RRGGBB) stays
-   * left to right.
-   *
-   * @param {string} text - Plain text.
-   * @param {string} lang - Locale.
-   * @returns {string} HTML.
-   */
-  const cellText = (text, lang) => {
-    const html = escapeHandoutHtml(text);
-    if (hasHebrew(text) || !isRtl(lang)) return html;
-    return `<span style="${getCodeDirectionStyle(lang)}">${html}</span>`;
-  };
-
-  /**
-   * Builds the handout's header: the title and a line of small print. The Mod's icon is the handout's journal avatar,
-   * which Roll20 shows above the notes and in the Journal list, so the header does not repeat it.
-   *
-   * @param {string} title - Title text.
-   * @param {string} subtitle - Small print.
-   * @returns {string} HTML.
-   */
-  const handoutHeader = function (title, subtitle) {
-    const S = HANDOUT_STYLE;
-    return `<div style="${S.header}"><h1 style="${S.h1}">${escapeHandoutHtml(title)}</h1><p style="${S.subtitle}">${escapeHandoutHtml(subtitle)}</p></div>`;
-  };
-
-  // One width for every language button (room for a flag and "pt-BR"), after the button style so it wins.
-  const LOCALE_BUTTON_LAYOUT =
-    'display:block;width:6.4em;box-sizing:border-box;margin:1px 0;text-align:center;white-space:nowrap;';
-
-  /**
-   * Builds a flag image for a locale (Roll20 on Windows shows emoji flags as letter pairs).
-   *
-   * @param {object} locale - Locale metadata.
-   * @returns {string} HTML.
-   */
-  const buildLocaleFlag = function (locale) {
-    const codepoints = Array.from(String(locale.flag || '').trim())
-      .map((c) => c.codePointAt(0).toString(16))
-      .join('-');
-    if (!codepoints) return '';
-    const label = escapeHandoutHtml(locale.flagLabel || locale.name);
-    return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  };
-
-  /**
-   * Builds the first cell of a Languages table row: the flag and code as a button that switches the Mod to that
-   * language. The language in use is a primary button; the others are secondary ones. Every one has the same width
-   * and border, so the column of buttons lines up whatever the code's length.
-   *
-   * @param {object} locale - Locale metadata.
-   * @param {string} current - Locale code in use.
-   * @returns {string} HTML anchor.
-   */
-  const buildLocaleButton = function (locale, current) {
-    const style = locale.code === current ? HANDOUT_STYLE.btn : HANDOUT_STYLE.btnDark;
-    //the flag and code stay left to right, or the flag's margin ends up on its far side
-    const direction = isRtl(current) ? 'direction:ltr;' : '';
-    const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHandoutHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}${direction}">${buildLocaleFlag(locale)}${escapeHandoutHtml(locale.code)}</a>`;
-  };
-
-  const shapeInWords = (spell, rules, lang) =>
-    t(`spells.shapes.${spell.shape}`, lang, { size: spellSize(spell, rules), width: spell.width ?? '' });
-
-  /**
-   * A spell template's shape in words, such as "20-ft radius".
-   *
-   * @param {object} spell - Template.
-   * @param {string} rules - '2014' or '2024'.
-   * @param {string} lang - Locale.
-   * @returns {string} Text.
-   */
-  const spellShapeText = (spell, rules, lang) =>
-    isRtl(lang)
-      ? shapeInWords(spell, rules, lang).replaceAll(/\d{1,4} ft/g, (size) => isolate(size, lang))
-      : shapeInWords(spell, rules, lang);
-
-  /**
-   * Builds the spell templates section: how to use them, the command one template makes, and a table of every
-   * template.
-   *
-   * @param {string} lang - Locale.
-   * @param {string} rules - The spellRules setting.
-   * @returns {string} HTML.
-   */
-  const buildSpellsSection = function (lang, rules) {
-    const S = HANDOUT_STYLE;
-    const usage = (tRaw('handout.spells.usage', lang) || []).map(
-      (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`,
-    );
-    const rows = SPELL_TEMPLATES.map((spell) => {
-      const sizes = typeof spell.size === 'number' ? '' : ` (2014: ${spell.size['2014']} ft)`;
-      return [
-        cellText(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, lang),
-        escapeHandoutHtml(spellShapeText(spell, '2024', lang) + sizes),
-        escapeHandoutHtml(spell.books.map((b) => t(`spells.books.${b}`, lang)).join(', ')),
-        handoutCode(`${COMMAND} spell ${spell.key}`, lang),
-      ];
-    });
-    return (
-      `<p style="${S.p}">${handoutText(t('handout.spells.intro', lang), lang)}</p>` +
-      `<ul>${usage.join('')}</ul>` +
-      `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(spellCommand(findSpellTemplate('fireball'), rules))}</pre>` +
-      handoutTable(
-        ['colSpell', 'colShape', 'colBooks', 'colCommand'].map((k) => t(`handout.spells.${k}`, lang)),
-        rows,
-      )
-    );
-  };
-
-  /**
-   * Generates the help handout HTML.
-   *
-   * @param {string} [locale] - Locale code (default: the language setting).
-   * @returns {string} Handout notes HTML.
-   */
-  const buildHandoutHtml = function (locale = getConfig().language) {
-    const lang = getLocale(locale);
-    const S = HANDOUT_STYLE;
-    const tx = (key, vars) => t(`handout.${key}`, lang, vars);
-    const p = (key) => `<p style="${S.p}">${handoutText(tx(key), lang)}</p>`;
-    const li = (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`;
-    const list = (key, tag = 'ul') => {
-      const items = (tRaw('handout.' + key, lang) || []).map(li).join('');
-      return `<${tag}>${items}</${tag}>`;
-    };
-    const h3 = (text) => `<h3 style="${S.h3}">${escapeHandoutHtml(text)}</h3>`;
-    const section = (key, body) => `<h2 style="${S.h2}">${escapeHandoutHtml(tx(key + '.heading'))}</h2>${body}`;
-    const pairs = (key) => tRaw(`handout.${key}`, lang) || [];
-
-    const commands = handoutTable(
-      [tx('commands.colCommand'), tx('commands.colDesc')],
-      HANDOUT_COMMANDS.map(([cmd, key]) => [handoutCode(cmd, lang), handoutText(tx('commands.' + key), lang)]),
-    );
-    const params =
-      p('params.intro') +
-      Object.entries(HANDOUT_PARAMS)
-        .map(
-          ([group, rows]) =>
-            h3(tx('params.groups.' + group)) +
-            handoutTable(
-              [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
-              Object.entries(rows).map(([key, name]) => [
-                handoutCode(name, lang),
-                cellText(tx('params.rows.' + key + '.values'), lang),
-                cellText(tx('params.rows.' + key + '.def'), lang),
-              ]),
-            ),
-        )
-        .join('');
-    const examples = HANDOUT_EXAMPLES.map(
-      ([key, macro]) =>
-        h3(tx('examples.' + key)) + `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(macro)}</pre>`,
-    ).join('');
-    const grid =
-      p('grid.intro') +
-      handoutTable(
-        [tx('grid.colRules'), tx('grid.colSettings')],
-        pairs('grid.rows').map(([rules, settings]) => [handoutText(rules, lang), handoutText(settings, lang)]),
-      ) +
-      p('grid.ruling') +
-      p('grid.size') +
-      p('grid.note');
-    const tips = `<ul>${pairs('tips.rows')
-      .map(([title, text]) => `<li style="${S.li}"><b>${escapeHandoutHtml(title)}:</b> ${handoutText(text, lang)}</li>`)
-      .join('')}</ul>`;
-    const settings =
-      p('settings.intro') +
-      handoutTable(
-        [tx('settings.colKey'), tx('settings.colName'), tx('settings.colDesc')],
-        SETTINGS.map(([key]) => [
-          handoutCode(key, lang),
-          escapeHandoutHtml(t(`settings.${key}.label`, lang)),
-          escapeHandoutHtml(t(`settings.${key}.desc`, lang)),
-        ]),
-      );
-    const languages =
-      `<p style="${S.p}">${handoutText(tx('languages.body'), lang)} ${handoutText(tx('languages.switch'), lang)}</p>` +
-      handoutTable(
-        [tx('languages.colCode'), tx('languages.colName'), tx('languages.colNative')],
-        LOCALE_DEFINITIONS.map((l) => [
-          buildLocaleButton(l, lang),
-          escapeHandoutHtml(l.name),
-          escapeHandoutHtml(l.nativeName || l.name),
-        ]),
-      );
-    const { original, maintainer } = AUTHOR_LINKS;
-    const credits =
-      `<p style="${S.p}">${escapeHandoutHtml(tx('credits.original'))} <a href="${original.profile}" style="${S.link}">${escapeHandoutHtml(original.name)}</a></p>` +
-      `<p style="${S.p}">${escapeHandoutHtml(tx('credits.maintainer'))} <a href="${maintainer.profile}" style="${S.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${S.link}">GitHub</a></p>`;
-
-    const html = [
-      `<div style="${S.outer}${getDirectionStyle(lang)}">`,
-      handoutHeader(scriptName, `${tx('versionLabel')} ${version} • ${tx('subtitle')}`),
-      section('overview', p('overview.body')),
-      section('quickStart', list('quickStart.steps', 'ol')),
-      section('spells', buildSpellsSection(lang, getConfig().spellRules)),
-      section('commands', commands),
-      section('params', params),
-      section('examples', examples),
-      section('grid', grid),
-      section('integration', p('integration.body')),
-      section('tips', tips),
-      section('settings', settings),
-      section('languages', languages),
-      section('credits', credits),
-      `<div style="${S.footer}">${scriptName} ${version} • ${escapeHandoutHtml(tx('footer'))}</div>`,
-      '</div>',
-    ].join('');
-    return keepCodeLtr(html, lang);
-  };
-
-  /**
-   * Creates the GM-only help handout, or rewrites its notes when it already exists. It keeps the Mod's icon as its
-   * journal avatar. Extra handouts with the same name are left alone (only the first is updated).
-   *
-   * @returns {object|undefined} The Roll20 handout, or undefined if it could not be written.
-   */
-  const installHandout = function () {
-    try {
-      const handout =
-        findHelpHandout() ||
-        createObj('handout', {
-          name: handoutName(),
-          inplayerjournals: '',
-          controlledby: '',
-          ...(HANDOUT_ICON ? { avatar: HANDOUT_ICON } : {}),
-        });
-      if (!handout) return undefined;
-      handout.set({ name: handoutName(), inplayerjournals: '', controlledby: '' });
-      if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-        handout.set('avatar', HANDOUT_ICON);
-      }
-      handout.set('notes', buildHandoutHtml());
-      return handout;
-    } catch (err) {
-      log(`${scriptName}: could not update the help handout: ${err?.message || err}`);
-      return undefined;
-    }
-  };
-
-  /**
-   * Identifies who sent a chat command, for whispering replies back to them.
-   *
-   * @param {object} msg - Roll20 chat message.
-   * @param {string} [fallback=''] - Whisper prefix to use when the player can't be found (e.g. '/w gm').
-   * @returns {{who:(string|undefined), whisperString:string}} The player's display name and '/w "name"' prefix.
-   */
-  const getCaller = function (msg, fallback = '') {
-    const player = getObj('player', msg.playerid);
-    const who = player ? player.get('_displayname') : undefined;
-    return { who, whisperString: who === undefined ? fallback : `/w "${who}"` };
+    forgetRemoved(obj.id);
+    forgetEvasion(obj.id);
   };
 
   // ————— CHAT COMMANDS —————
@@ -15996,7 +18998,7 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Handles the chat-card button command `!smartapply
+   * Handles the buttons of results cards posted before 1.2.0, which carry the result themselves: `!smartapply
    * --args|tokenID|"name"|bars|damage|marker|zeroHPmarker|removeAtZero|gmWhisper|whisperString`.
    * Restores %apostrophe%/%backtick% escapes and %% as ::, applies the damage via applyDamage, adds the condition
    * marker, and reports the result in chat (GM whisper if gmWhisper is true). "n/a" means no marker; damage is
@@ -16005,13 +19007,12 @@ const SmartAoEMod = (() => {
    * @param {object} msg - Roll20 chat message.
    * @returns {Promise<void>}
    */
-  const handleApplyCommand = async function (msg) {
+  const applyFromArgs = function (msg) {
     //Before parsing, Un-replace any temporary special character replacements made when the button event text was created
     let args = splitBeforeFlag(msg.content.replaceAll('%apostrophe%', "'").replaceAll('%backtick%', '`'), '--args');
     if (args.length > 1) {
       args = args[1].split(/\|/);
     }
-    log(args);
     let damageMsg = '';
 
     const tokenID = args[1];
@@ -16026,6 +19027,7 @@ const SmartAoEMod = (() => {
 
     const token = getObj('graphic', tokenID);
     if (token) {
+      const wasRemoved = removedLayer(tokenID) !== undefined;
       damageMsg = applyDamage(tokenID, name, bar, damageArr, zeroHPmarker, removeAtZero);
 
       sayLine(gmWhisper ? '/w gm' : whisperString, damageMsg);
@@ -16033,8 +19035,32 @@ const SmartAoEMod = (() => {
       if (marker) {
         addStatusMarkers(tokenID, marker);
       }
+      if (!wasRemoved && removedLayer(tokenID) !== undefined) {
+        sendRemovedCard([tokenID]);
+      }
     } else {
       sayError(whisperString, tr('errors.noTokenMaybeDeleted', { id: tokenID }));
+    }
+  };
+
+  /**
+   * Handles `!smartapply`: `[undo] <card> <target number|all|gm>` and `set <card> <target number> <amount|x>` from a
+   * results card, or the longer form of an older card.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleApplyCommand = async function (msg) {
+    const m = /^!smartapply\s+(undo\s+)?(r\d+)\s+(all|gm|\d+)\s*$/i.exec(msg.content);
+    if (m) {
+      handleCardButton(msg, { undo: Boolean(m[1]), cardID: m[2].toLowerCase(), which: m[3].toLowerCase() });
+      return;
+    }
+    const edit = /^!smartapply\s+set\s+(r\d+)\s+(\d+)\s+(\S+)\s*$/i.exec(msg.content);
+    if (edit) {
+      handleCardEdit(msg, { cardID: edit[1].toLowerCase(), which: edit[2], value: edit[3] });
+    } else if (msg.content.includes('--args|')) {
+      applyFromArgs(msg);
     }
   };
 
@@ -16114,6 +19140,7 @@ const SmartAoEMod = (() => {
 
   // ————— SAVES & INLINE ROLLS —————
 
+  /** The named saves of --saveFormula. type marks the saves that Evasion can count for (evasion.js). */
   const saveList = {
     '5estr': {
       name: 'STR Save',
@@ -16122,6 +19149,7 @@ const SmartAoEMod = (() => {
     },
     '5edex': {
       name: 'DEX Save',
+      type: 'dex',
       formula:
         '[[d20 + ([[d0 + @{dexterity_save_bonus}@{pbd_safe}]]*(1-@{npc})) [PC] + (@{npc_dex_save}*@{npc}) [NPC]]]',
     },
@@ -16150,6 +19178,7 @@ const SmartAoEMod = (() => {
     },
     pf1ref: {
       name: 'REF Save',
+      type: 'ref',
       formula: '[[1d20+@{reflex}[MOD]+(@{saves_condition})[CONDITION]+@{rollmod_save}[QUERY]]]',
     },
     pf1will: {
@@ -16178,6 +19207,7 @@ const SmartAoEMod = (() => {
     },
     pfcref: {
       name: 'REF Save',
+      type: 'ref',
       formula:
         '[[1d20+@{total-Ref}[tot]+@{Ref-ability-mod}[mod]+@{Ref-trait}[trait]+@{Ref-resist}[res]+@{Ref-misc-mod}[misc]+@{saves-cond}[cond]+@{buff_Ref-total}[buff1]+@{buff_saves-total}[buff2]]]',
     },
@@ -16809,10 +19839,14 @@ const SmartAoEMod = (() => {
     outlineOnly: false,
     blockedBy: 'none', //'none', 'line' (stops at walls) or 'spread' (also flows round corners)
     aoeLayer: 'objects',
+    aoeImage: '', //an image from a Roll20 library, shown instead of the squares
     DC: 0,
     noSave: false,
     saveFormula: '',
     saveName: '',
+    saveType: '', //'dex' or 'ref' for a save that Evasion can count for, from --saveType or the named save
+    formulaType: '',
+    evasion: 'auto', //true or false (--evasion) decides whether Evasion counts, whatever the save
     damageFormula1: 'damageFormula1',
     damageFormula2: 'damageFormula2',
     rollDamage1: false,
@@ -16885,10 +19919,20 @@ const SmartAoEMod = (() => {
   /** Reads a number with an optional unit ("30ft", "6u") into a value and the unit to convert from. */
   const sizeWithUnit = (valueKey, unitKey) => (o, param) => {
     o[valueKey] = Number.parseFloat(param);
-    //if not an empty string, we will use page settings to convert radius to "u" or other map-defined units
-    const unit = param.match(/[a-z]+/gi);
-    if (unit !== null) {
-      o[unitKey] = unit[0];
+    //if not an empty string, we will use page settings to convert radius to "u" or other map-defined units. A later
+    //size with no unit replaces an earlier one's unit too
+    o[unitKey] = /[a-z]+/i.exec(param)?.[0] ?? '';
+  };
+
+  const fixedRadius = sizeWithUnit('radius', 'convertRadius');
+
+  /** Reads --radius: a size, or "variable" (the default), where the control token sets it. */
+  const readRadius = (o, param) => {
+    if (param.toLowerCase() === 'variable') {
+      o.radius = 'variable';
+      o.convertRadius = '';
+    } else {
+      fixedRadius(o, param);
     }
   };
 
@@ -17087,9 +20131,23 @@ const SmartAoEMod = (() => {
     if (Object.hasOwn(saveList, s)) {
       o.saveFormula = saveList[s].formula;
       o.saveName = saveList[s].name;
+      o.formulaType = saveList[s].type ?? '';
     } else {
       //custom formula, user-defined: "<<1d20 +a{dodge}[DODGE]>>" becomes "[[1d20+@{dodge}[DODGE]]]"
       o.saveFormula = customFormula(param);
+      o.formulaType = '';
+    }
+  };
+
+  /** Reads --saveType: what a custom --saveFormula rolls, for Evasion. */
+  const readSaveType = (o, param, ctx) => {
+    const type = /^(dex|ref)/i.exec(param);
+    if (type) {
+      o.saveType = type[1].toLowerCase();
+    } else if (/^(str|con|int|wis|cha|fort|will|none|other)/i.test(param)) {
+      o.saveType = 'other';
+    } else {
+      ctx.errors.push(tr('errors.saveType'));
     }
   };
 
@@ -17128,7 +20186,7 @@ const SmartAoEMod = (() => {
   const OPTION_READERS = {
     selectedid: text('selectedID'),
     playerid: text('playerID'),
-    radius: sizeWithUnit('radius', 'convertRadius'),
+    radius: readRadius,
     width: sizeWithUnit('wallWidth', 'convertWidth'),
     controltokname: text('controlTokName'),
     controltoksize: (o, param) => {
@@ -17188,6 +20246,11 @@ const SmartAoEMod = (() => {
       }
     },
     saveformula: readSaveFormula,
+    savetype: readSaveType,
+    evasion: (o, param) => {
+      if (isYes(param)) o.evasion = true;
+      else o.evasion = isNo(param) ? false : 'auto';
+    },
     bar: (o, param) => {
       o.damageBar = param.split(',').map((b) => Number.parseInt(b.trim()));
     },
@@ -17243,6 +20306,9 @@ const SmartAoEMod = (() => {
     blockedby: readBlockedBy,
     outlineonly: yesNo('outlineOnly'),
     aoelayer: readLayer,
+    aoeimage: (o, param) => {
+      o.aoeImage = param.toLowerCase() === 'none' ? '' : param;
+    },
     castercondition: (o, param) => {
       const c = nameList(param);
       o.casterCondition = c[0];
@@ -17714,6 +20780,23 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Checks --aoeImage: only a circle or square can show one, and Roll20 lets Mods use only images from a Roll20 library.
+   *
+   * @param {object} o - AoE options (the image's address is tidied in place).
+   * @param {string[]} errors - Problems found so far (added to).
+   */
+  const checkImage = function (o, errors) {
+    const image = /d20\.io\/images\//.test(o.aoeImage) ? getCleanImgsrc(o.aoeImage) : undefined;
+    if (!['circle', 'PFcircle', 'square'].includes(o.aoeType)) {
+      errors.push(tr('errors.imageShape'));
+    } else if (image === undefined) {
+      errors.push(tr('errors.imageSource'));
+    } else {
+      o.aoeImage = image;
+    }
+  };
+
+  /**
    * Checks the options that do not depend on the page: the offset, and whether there is a save. With no --saveFormula
    * and no --noSave, each target used to send an empty roll that Roll20 never answers, so the AoE silently did
    * nothing when triggered; it is now treated as no save (full damage to every target), like --noSave|true.
@@ -17731,6 +20814,10 @@ const SmartAoEMod = (() => {
     if (!o.noSave && o.saveFormula === '') {
       o.noSave = true;
       o.DC = 999999;
+    }
+    o.saveType = o.saveType || o.formulaType;
+    if (o.aoeImage !== '') {
+      checkImage(o, errors);
     }
   };
 
@@ -17806,6 +20893,7 @@ const SmartAoEMod = (() => {
    */
   const placeAoE = async function (origin, o, whisperString, spend) {
     const { oTok } = origin;
+    o.casterPlayerID = origin.controlledby; //who, besides the GM, may use Apply all and Undo
     const pageID = oTok.get('pageid');
     const thePage = getObj('page', pageID);
     const scale = thePage.get('scale_number');
@@ -18254,6 +21342,8 @@ const SmartAoEMod = (() => {
     ];
     const tools = gm
       ? [
+          buildSecondaryButton(tr('buttons.evasion'), `${COMMAND} evasion`),
+          removedTokens().length > 0 ? buildSecondaryButton(tr('titles.removed'), `${COMMAND} removed`) : null,
           buildSecondaryButton(tr('buttons.macro'), `${COMMAND} spells macro`),
           buildSecondaryButton(
             tr('buttons.clearCache'),
@@ -18295,6 +21385,9 @@ const SmartAoEMod = (() => {
       } else if (kind === 'locale') {
         const options = LOCALE_DEFINITIONS.map((l) => `${queryText(l.nativeName || l.name)},${l.code}`).join('|');
         control = buildSecondaryButton(value, ask(options));
+      } else if (kind === 'parameters') {
+        const question = `${label} (${tr('settings.defaultParameters.hint')})`;
+        control = buildSecondaryButton(value || tr('values.none'), `${COMMAND} set ${key} ?{${queryText(question)}}`);
       } else {
         const optionLabel = (o) => tr(`settings.${key}.options.${o}`);
         const options = kind.map((o) => `${queryText(optionLabel(o))},${o}`).join('|');
@@ -18306,6 +21399,24 @@ const SmartAoEMod = (() => {
     //one height for every button of the card
     const lines = Math.max(rowsButtonLines(rows), cardButtonLines([{ buttons: footer, columns: 2 }]));
     sayCard(whisperString, tr('titles.settings'), [buildButtonRows(rows, lines), buildButtonGrid(footer, 2, lines)]);
+  };
+
+  /**
+   * Finds what is wrong with parameters typed for the defaultParameters setting: they are read as a !smartaoe command
+   * would read them.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @param {string} value - What was typed.
+   * @param {string} whisperString - Whisper prefix.
+   * @returns {string} The problem, or ''.
+   */
+  const parametersProblem = function (msg, value, whisperString) {
+    if (msg.inlinerolls?.length > 0) {
+      return tr('errors.defaultRolls'); //the roll would be made now, once, and not for each AoE
+    }
+    const player = getObj('player', msg.playerid);
+    const args = parseArgs({ content: `${COMMAND} ${value}`, playerid: msg.playerid });
+    return readAoeOptions(args, { msg, player, whisperString }).errors.join(' ');
   };
 
   /**
@@ -18327,6 +21438,11 @@ const SmartAoEMod = (() => {
       installHandout();
     } else if (key) {
       const value = rest.join(' ');
+      const problem = key === 'defaultParameters' ? parametersProblem(msg, value, whisperString) : '';
+      if (problem) {
+        sayError(whisperString, problem);
+        return;
+      }
       if (!setConfigValue(key, value).ok) {
         sayError(whisperString, `${tr('errors.badSetting', { key, value })} ${tr('errors.badSettingHint')}`);
         return;
@@ -18429,7 +21545,7 @@ const SmartAoEMod = (() => {
 
   /**
    * Handles `!smartaoe spell <name> [--param|value …]`: creates the template's AoE for the selected token, with the
-   * extra parameters after the template's own (so they can replace them).
+   * GM's default parameters and then the extra ones after the template's own (the last of each one wins).
    *
    * @param {object} msg - Roll20 chat message.
    * @returns {Promise<void>}
@@ -18447,7 +21563,25 @@ const SmartAoEMod = (() => {
     }
     //one line: the parser only unwraps {{ }} that has no line breaks inside
     const params = spellParameterLines(spell, getConfig().spellRules).join(' ');
-    await handleCreateAoeCommand({ ...msg, content: `${COMMAND} ${params} ${extra}`.trim() });
+    const { defaultParameters } = getConfig();
+    await handleCreateAoeCommand({ ...msg, content: `${COMMAND} ${params} ${defaultParameters} ${extra}`.trim() });
+  };
+
+  /**
+   * Handles `!smartaoe shape <a !smartaoe command>`, sent by the shapes menu when there are default parameters: runs the
+   * shape's own command with them after it.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleShapeCommand = async function (msg) {
+    const { whisperString } = getCaller(msg);
+    const shape = msg.content.trim().replace(/^\S+\s+shape\s*/i, '');
+    if (!/^!smartaoe\s/i.test(shape)) {
+      sayError(whisperString, tr('errors.noShape'));
+      return;
+    }
+    await handleCreateAoeCommand({ ...msg, content: `${shape} ${getConfig().defaultParameters}`.trim() });
   };
 
   /**
@@ -18520,8 +21654,12 @@ const SmartAoEMod = (() => {
    * @returns {object} Button.
    */
   const shapeButton = function (label, ability) {
-    //"!" then a line break then %{…}: Roll20 runs the ability when the button is clicked (as the macro's [x](~…) did)
-    return buildSecondaryButton(label, '', { hrefHtml: `!&#13;&#37;{${SHAPES_CHARACTER}|${escapeHtml(ability)}}` });
+    //"!" then a line break then %{…}: Roll20 runs the ability when the button is clicked (as the macro's [x](~…) did).
+    //With default parameters the ability's command goes to `!smartaoe shape`, which adds them
+    const before = getConfig().defaultParameters ? `${COMMAND} shape ` : '!&#13;';
+    return buildSecondaryButton(label, '', {
+      hrefHtml: `${before}&#37;{${SHAPES_CHARACTER}|${escapeHtml(ability)}}`,
+    });
   };
 
   /**
@@ -18559,6 +21697,9 @@ const SmartAoEMod = (() => {
   const SUB_COMMANDS = {
     menu: sendMainMenu,
     shapes: sendShapesMenu,
+    shape: handleShapeCommand,
+    evasion: handleEvasionCommand,
+    removed: handleRemovedCommand,
     spells: handleSpellsCommand,
     spell: handleSpellCommand,
     set: handleSetCommand,
@@ -18788,6 +21929,10 @@ const SmartAoEMod = (() => {
       : { rowBackground: cardParameters.oddrowbackground, fontColor: cardParameters.oddrowfontcolor };
   };
 
+  /** The text colour of the row that nextRowColors gives next. */
+  const fontColorOf = (cardParameters) =>
+    cardCounters.rows % 2 === 1 ? cardParameters.evenrowfontcolor : cardParameters.oddrowfontcolor;
+
   /**
    * Builds the header row (Target / Roll / P/F? / Dam.) of the saving-throw table.
    * Increments the shared row counter to choose the odd/even row colours.
@@ -18817,15 +21962,19 @@ const SmartAoEMod = (() => {
    * @param {string} saveRows - Concatenated HTML save rows ('' to omit).
    * @param {string} descRow - HTML description row ('' to omit).
    * @param {object} cardParameters - Chat card style settings used to fill placeholders.
+   * @param {string} [applyAll=''] - Command of the Apply all button; '' for no button.
    * @returns {string} HTML for the table body and card closing tags.
    */
-  const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardParameters) {
+  const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardParameters, applyAll = '') {
+    const button = applyAll
+      ? `<div style="padding:4px 8px">${buildButtonGrid([buildButton(tr('buttons.applyAll'), applyAll)], 1)}</div>`
+      : '';
     let output =
       `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
       `${saveHeaderRow}` +
       `${saveRows}` +
       `${descRow}` +
-      `</table></div>`;
+      `</table>${button}</div>`;
 
     output = replaceStyleInformation(output, cardParameters);
     return output;
@@ -18834,45 +21983,25 @@ const SmartAoEMod = (() => {
   /**
    * Builds one target's row in the saving-throw table: token image (ping-pull link), name, save roll(s), a P/F badge
    * and the damage taken.
-   * Unless damage is auto-applied, the P/F badge is a button that runs !smartapply with the damage details.
+   * Unless damage is auto-applied, the P/F badge is a button that applies the target's stored result.
    * Increments the shared row counter for row colours.
    *
-   * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only and
-   *   the damage message a GM whisper), styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
+   * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only),
+   *   styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
    * @param {object} row - What happened: name (shown), success (passed its save), damage (amounts, joined with '/'),
-   *   marker (status markers to apply, '::' separators) and RVI (resist/vulnerable/immune letters).
-   * @param {object} aoeLink - The AoE: autoApply (no !smartapply link when damage was applied already), damageBar,
-   *   zeroHPmarker, removeAtZero, cardParameters and whisperResults.
-   * @param {string} whisperString - Whisper prefix passed to !smartapply.
-   * @returns {{layer:string, output:string}} The token layer and the row HTML.
+   *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), and command and edit (the
+   *   badge's and the damage's commands, '' for none).
+   * @param {object} cardParameters - Chat card style settings.
+   * @returns {string} The row HTML.
    */
-  const buildSaveRow = function (target, row, aoeLink, whisperString) {
+  const buildSaveRow = function (target, row, cardParameters) {
     const { pic: imageURL, id, layer, styled_1: saveInline1, styled_2: saveInline2, roll2x } = target;
-    const { name, success, damage: dam, RVI } = row;
-    const { autoApply, damageBar: bar, removeAtZero, cardParameters, whisperResults } = aoeLink;
-    let markerString = row.marker;
-    let zeroHPmarker = aoeLink.zeroHPmarker;
-    let damString = dam.join('/');
-    markerString = markerString.replaceAll('::', '%%');
-    zeroHPmarker = zeroHPmarker.replaceAll('::', '%%');
-    if (markerString === '') {
-      markerString = 'n/a';
-    }
-    if (zeroHPmarker === '') {
-      zeroHPmarker = 'n/a';
-    }
-    const gmWhisperDamageMsg = layer === 'gmlayer' || whisperResults ? 'true' : 'false';
-
-    const removeAtZeroMsg = removeAtZero ? 'true' : 'false';
-    const barString = bar.join(',');
-
-    //replace some problem characters before creating the !smartapply button action text. These will get un-replaced when triggered
-    const tempName = name.replaceAll("'", '%apostrophe%').replaceAll('`', '%backtick%');
-
-    const applyDamLink = autoApply
-      ? ''
-      : ` href='!smartapply --args|${id}|"${tempName}"|${barString}|${damString}|${markerString}|${zeroHPmarker}|${removeAtZeroMsg}|${gmWhisperDamageMsg}|${whisperString}'`;
-    damString = setApart(damString.replaceAll('/', ' / '));
+    const { name, success, damage, RVI, note, command, edit } = row;
+    const applyDamLink = command ? ` href='${command}'` : '';
+    const amount = setApart(damage.join(' / '));
+    const damString = edit
+      ? `<a href="${escapeHtml(edit)}" title="${escapeHtml(tr('card.editTitle'))}" style="background:transparent;border:none;padding:0;color:${fontColorOf(cardParameters)};font-weight:bold;text-decoration:underline">${amount}</a>`
+      : amount;
 
     let RVI_output = '';
     if (RVI.length > 0) {
@@ -18899,6 +22028,7 @@ const SmartAoEMod = (() => {
       `</div>` +
       `<span style="vertical-align:middle;font-weight:bolder">${setApart(name)}</span>` +
       RVI_output +
+      (note ? `<div style="font-size:0.85em">${escapeHtml(note)}</div>` : '') +
       `</td>` +
       `<td style="text-align:center">` +
       `${saveInline1}${roll2x ? saveInline2 : ''}` +
@@ -18909,7 +22039,7 @@ const SmartAoEMod = (() => {
 
     output = replaceStyleInformation(output, cardParameters);
 
-    return { layer: layer, output: output };
+    return output;
   };
 
   /**
@@ -19049,58 +22179,50 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Works out one target's result: its save, the damage of each type after resistances and the save rule, and the
-   * pass or fail marker (applied now with --autoApply, and the damage too). Damage messages are added to the public
-   * or GM list.
+   * Works out one target's result, once: its save, the damage of each type after resistances, the save rule and Evasion,
+   * and the pass or fail marker. The result is kept on the stored card, which everything that applies it works from.
    *
    * @param {object} o - The target's roll entry.
    * @param {object[]} damageRolls - The rolled damage.
    * @param {object} aoeLink - The AoE link.
-   * @param {object} out - publicDamage and gmDamage message lists, and whisperString.
-   * @returns {{row: object, failed: boolean}} The card row and whether the save failed.
+   * @param {object} card - The stored card (the result is added to it).
+   * @returns {{output: string, gm: boolean, failed: boolean}} The card row, whether it is for the GM only, and whether
+   *   the save failed.
    */
-  const resolveTarget = function (o, damageRolls, aoeLink, out) {
+  const resolveTarget = function (o, damageRolls, aoeLink, card) {
     const RVI = []; //Resistances, Vulnerabilities, Immunities
     const saveRoll = countedSaveRoll(o, RVI);
-    const damages = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1.toLowerCase(), o, aoeLink, RVI)];
+    const rolled = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1.toLowerCase(), o, aoeLink, RVI)];
     if (damageRolls.length > 1) {
-      damages.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2.toLowerCase(), o, aoeLink, RVI));
+      rolled.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2.toLowerCase(), o, aoeLink, RVI));
     }
 
     const success = saveRoll >= o.DC;
-    const thisDamage = success ? damages.map((d) => applyMathRule(d, aoeLink.damageSaveRule)) : damages;
-    const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
-    if (marker && aoeLink.autoApply) {
-      addStatusMarkers(o.id, marker);
-    }
+    const { damages, note } = damageAfterSave(o.id, rolled, success, aoeLink);
 
-    let name = o.name; //override for ApplyDamage function
+    let name = o.name;
     if (aoeLink.hideNames) {
       cardCounters.targets += 1;
       name = tr('card.unnamed', { n: cardCounters.targets });
     }
 
-    if (aoeLink.autoApply) {
-      const damMsg = applyDamage(o.id, name, aoeLink.damageBar, thisDamage, aoeLink.zeroHPmarker, aoeLink.removeAtZero);
-      if (damMsg !== '') {
-        const toGM = o.layer === 'gmlayer' || aoeLink.whisperResults;
-        (toGM ? out.gmDamage : out.publicDamage).push(damMsg);
-      }
-    }
-
-    const row = buildSaveRow(
+    const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true;
+    const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
+    card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, applied: null });
+    const index = card.targets.length - 1;
+    const command = aoeLink.autoApply ? '' : cardCommand(card, index);
+    const edit = aoeLink.autoApply ? '' : editCommand(card, index);
+    const output = buildSaveRow(
       o,
-      { name, success, damage: thisDamage, marker, RVI: RVI.join(',') },
-      aoeLink,
-      out.whisperString,
+      { name, success, damage: damages, RVI: RVI.join(','), note, command, edit },
+      aoeLink.cardParameters,
     );
-    return { row, failed: !success };
+    return { output, gm, failed: !success };
   };
 
   /**
-   * Takes the rolled saving throws, works out each target's damage (save rule plus resistances, vulnerabilities and
-   * immunities) and pass/fail markers, optionally auto-applies damage and markers, applies any caster condition, and
-   * sends the public chat card plus GM-whispered rows and damage summaries.
+   * Takes the rolled saving throws, works out and stores each target's result, applies any caster condition, sends the
+   * public results card and the GM's own for hidden targets, and with --autoApply applies the results.
    *
    * @param {object[][]} messages - sendChat callback messages for the save rolls, one per target.
    * @param {object[]} damageRolls - Formatted damage roll entries.
@@ -19109,7 +22231,7 @@ const SmartAoEMod = (() => {
    */
   const processFinalMessages = function (messages, damageRolls, tokenRolls, aoeLink) {
     const whisperString = aoeLink.whisperAll ? aoeLink.whisperString || '' : '';
-    const out = { publicDamage: [], gmDamage: [], whisperString };
+    const card = newCard(aoeLink, whisperString);
 
     attachRollResults(messages, tokenRolls);
 
@@ -19118,41 +22240,44 @@ const SmartAoEMod = (() => {
     const saveHeaderRow = buildSaveHeaderRow(aoeLink.cardParameters);
 
     //Calculate damage and status markers based on individual saving throws
-    const results = tokenRolls.map((o) => resolveTarget(o, damageRolls, aoeLink, out));
-    const saveRolls = results.map((r) => r.row);
+    const results = tokenRolls.map((o) => resolveTarget(o, damageRolls, aoeLink, card));
 
     //the caster's own marker goes on every time, or with "onFail" only when somebody failed their save
     if (aoeLink.casterCondition && (!aoeLink.casterConditionOnFail || results.some((r) => r.failed))) {
       addStatusMarkers(aoeLink.originTokID, aoeLink.casterCondition);
     }
 
-    const toGM = (r) => r.layer === 'gmlayer' || aoeLink.whisperResults;
-    const publicSaveRolls = saveRolls
-      .filter((r) => !toGM(r))
-      .map((e) => e.output)
-      .join('');
-    const gmSaveRolls = saveRolls
-      .filter(toGM)
-      .map((e) => e.output)
-      .join('');
+    const rowsFor = (gm) =>
+      results
+        .filter((r) => r.gm === gm)
+        .map((r) => r.output)
+        .join('');
+    const publicSaveRolls = rowsFor(false);
+    const gmSaveRolls = rowsFor(true);
+    const applyAll = (scope, rows) => (aoeLink.autoApply || !rows ? '' : cardCommand(card, scope));
 
     const descRow = buildDescRow(aoeLink.cardParameters.descriptiontext, aoeLink.cardParameters);
-    const publicOutput = outputNew + buildTableBody(saveHeaderRow, publicSaveRolls, descRow, aoeLink.cardParameters);
+    const publicOutput =
+      outputNew +
+      buildTableBody(saveHeaderRow, publicSaveRolls, descRow, aoeLink.cardParameters, applyAll('all', publicSaveRolls));
 
     //public output
     sendChat(scriptName, `${whisperString} ${publicOutput}`);
-    if (out.publicDamage.length > 0) {
-      sendChat(scriptName, `${whisperString} ${damageLines(out.publicDamage)}`.trim());
-    }
 
     //GM output: a card of its own, with the same title and headings
     if (gmSaveRolls) {
       const { cardParameters } = aoeLink;
-      const gmTable = buildTableBody(buildSaveHeaderRow(cardParameters), gmSaveRolls, '', cardParameters);
+      const gmTable = buildTableBody(
+        buildSaveHeaderRow(cardParameters),
+        gmSaveRolls,
+        '',
+        cardParameters,
+        applyAll('gm', gmSaveRolls),
+      );
       sendChat(scriptName, `/w gm ${buildTitle(cardParameters)}${gmTable}`);
     }
-    if (out.gmDamage.length > 0) {
-      sendChat(scriptName, `/w gm ${damageLines(out.gmDamage)}`);
+    if (aoeLink.autoApply) {
+      applyCard(card);
     }
   };
 
@@ -19209,14 +22334,6 @@ const SmartAoEMod = (() => {
       }
     }
   };
-
-  /**
-   * Builds the card with the damage and healing lines posted after a results card.
-   *
-   * @param {string[]} lines - Plain-text lines.
-   * @returns {string} HTML.
-   */
-  const damageLines = (lines) => buildMessageCard(lines.map(chatText).join('<br>'));
 
   // ————— !smarttrigger —————
 
@@ -19327,13 +22444,12 @@ const SmartAoEMod = (() => {
    * Adds up how much of each token every grid square of the AoE covers, spawning the AoE's FX on each square (a
    * single target trigger spawns it on the target instead, and a beam fires once along a line).
    *
-   * @param {object} link - The AoE link (its paths are sorted by distance to the origin).
+   * @param {object} link - The AoE link.
    * @param {object[]} toks - Tokens in range (their overlapArea is added to).
    * @param {object} ctx - pageID, gridIncrement and targetTok.
    */
   const measureOverlap = function (link, toks, ctx) {
     const originPt = link.originPts[link.originIndex];
-    link.pathIDs = sortPathsByDistanceToOrigin(link.pathIDs, originPt);
     const controlTok = getObj('graphic', link.controlTokID);
     const controlPt = new pt(controlTok.get('left'), controlTok.get('top'));
 
@@ -19345,14 +22461,15 @@ const SmartAoEMod = (() => {
       spawnFx(ctx.targetTok.get('left'), ctx.targetTok.get('top'), link.fxType, ctx.pageID);
     }
 
-    link.pathIDs.forEach((pathID) => {
-      const square = getObj('path', pathID);
-      //only the grid squares count, not the AoE's outline
-      if (!square || square.get('width') > 70 * ctx.gridIncrement) return;
+    //nearest the origin first, so the effects spread outwards
+    const squares = squaresOf(link, ctx.gridIncrement)
+      .map((centre) => ({ centre, dist: distBetweenPts(centre, originPt) }))
+      .sort((a, b) => a.dist - b.dist);
+    squares.forEach(({ centre }) => {
       if (link.fxType !== '' && !ctx.targetTok) {
-        spawnFx(square.get('left'), square.get('top'), link.fxType, ctx.pageID);
+        spawnFx(centre.x, centre.y, link.fxType, ctx.pageID);
       }
-      const squareRect = getCellCoords(square.get('left'), square.get('top'), square.get('width'));
+      const squareRect = getCellCoords(centre.x, centre.y, 70 * ctx.gridIncrement);
       toks.forEach((obj) => {
         obj.overlapArea += calcRectangleOverlapArea(squareRect, obj.corners);
       });

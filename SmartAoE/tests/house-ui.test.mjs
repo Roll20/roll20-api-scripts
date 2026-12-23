@@ -70,7 +70,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   const { api } = await game();
   const welcome = api.allChat();
   assert.match(welcome, /^\/w gm /);
-  assert.match(welcome, /SmartAoE 1\.1\.2<\/strong> is ready/);
+  assert.match(welcome, /SmartAoE 1\.2\.0<\/strong> is ready/);
   assert.match(welcome, /!smartaoe spells/);
   assert.match(welcome, /Show the ready message at load/);
   assert.equal(api.aoeState().notices.installed, true);
@@ -86,7 +86,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   third.sandbox.state = state;
   await third.ready();
   const ready = third.allChat();
-  assert.match(ready, /SmartAoE 1\.1\.2<\/strong> is ready\./);
+  assert.match(ready, /SmartAoE 1\.2\.0<\/strong> is ready\./);
   assert.match(ready, /!smartaoe set showReadyMessage off/);
   assert.match(ready, /journal\.roll20\.net\/handout\//, 'Help opens the handout');
 });
@@ -130,7 +130,10 @@ test('settings: the GM changes them, players cannot, bad values are refused', as
   await api.command('!smartaoe set showReadyMessage on');
   assert.equal(api.aoeState().config.showReadyMessage, true);
   await api.command('!smartaoe set reset');
-  assert.deepEqual({ ...api.aoeState().config }, { language: 'en-US', spellRules: '2024', showReadyMessage: false });
+  assert.deepEqual(
+    { ...api.aoeState().config },
+    { language: 'en-US', spellRules: '2024', showReadyMessage: false, defaultParameters: '' },
+  );
 });
 
 test('!smartclearcache keeps the settings; from the menu it needs YES', async () => {
@@ -266,7 +269,7 @@ test('buttons line up: the cell draws each button, one fixed width and one heigh
     assert.doesNotMatch(html, /text-overflow|ellipsis|…<\/a>/, `${command}: no label is cut short`);
     if (command === '!smartaoe set') {
       // the settings rows: every value button in one 120 px column
-      assert.equal([...html.matchAll(/width:120px"><table /g)].length, 3);
+      assert.equal([...html.matchAll(/width:120px"><table /g)].length, 4);
     }
   }
 });
@@ -484,7 +487,7 @@ test('in a right-to-left language every card and message runs from right to left
   assert.match(all, /inter-word; ?direction:ltr;text-align:left;">Each creature/);
   assert.match(all, /inter-word; ?">כל יצור/);
   // the button that applies the damage sends it without the invisible marks
-  assert.match(all, /href='!smartapply --args\|/);
+  assert.match(all, /href='!smartapply r\d+ \d+'/);
   assert.doesNotMatch(all, /href='[^']*[\u2066-\u2069\u200e]/);
   // the Help handout
   assert.match(notes, /^<div style="[^"]*direction:rtl;text-align:right;">/);
