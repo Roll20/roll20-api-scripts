@@ -9,7 +9,7 @@ SceneScore is unofficial. It is not made or supported by Roll20, Syrinscape or Y
 ## Getting started
 
 1. Add **SceneScore** from the Mod Library, or paste `SceneScore.js` into a new Mod script. On first start it whispers the GM a welcome card and makes two GM-only handouts: **SceneScore - Help** and **SceneScore - Soundboard**.
-2. For Syrinscape or YouTube, install the SceneScore for Roll20 extension, then open this game again.
+2. For Syrinscape or YouTube, install the [SceneScore for Roll20](https://midniteshadow.online/projects/roll20-mods/scenescore/) extension, then open this game again.
 3. Click the SceneScore button at the top of Roll20’s sidebar and agree to the notice.
 4. For Syrinscape, open the extension’s options and save your Syrinscape token there. Never put the token in Roll20.
 5. On the Audio tab, click Join audio to hear the sound yourself.
@@ -98,7 +98,7 @@ Importing only adds: it changes and deletes nothing. Pages, characters and Jukeb
 
 ## Privacy
 
-Your Syrinscape token stays in the browser extension and is sent only to Syrinscape. This Mod saves playlists, triggers and the players’ link in this game, and never the token.
+Your Syrinscape token stays in the browser extension and is sent only to Syrinscape. This Mod saves playlists, triggers and the players’ link in this game, and never the token. The [SceneScore for Roll20 Privacy Statement](https://midniteshadow.online/privacy/scenescore/) covers the extension.
 
 When a sound plays, Syrinscape or YouTube can see the listener’s internet address, as on their own sites. YouTube videos are covered by these terms: [YouTube Terms of Service](https://www.youtube.com/t/terms) and [Google Privacy Policy](https://policies.google.com/privacy).
 
