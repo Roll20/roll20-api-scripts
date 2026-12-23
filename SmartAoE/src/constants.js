@@ -112,16 +112,18 @@ export const DEFAULT_CONFIG = {
   language: 'en-US',
   spellRules: '2024',
   showReadyMessage: false,
+  defaultParameters: '',
 };
 
 /** Settings the GM can change on the Mod's page in the API Scripts screen (One-Click useroptions). */
-export const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage'];
+export const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage', 'defaultParameters'];
 
 /** Settings shown in the settings menu and the Help handout, in order, with their kinds. */
 export const SETTINGS = [
   ['language', 'locale'],
   ['spellRules', SPELL_RULES_OPTIONS],
   ['showReadyMessage', 'boolean'],
+  ['defaultParameters', 'parameters'],
 ];
 
 // Colour palette for chat cards and handouts. The house layout shared by MidNiteShadow7's Mods: dark slate card

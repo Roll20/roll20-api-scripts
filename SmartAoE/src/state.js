@@ -53,6 +53,11 @@ export const validateConfigValue = function (key, raw) {
     const locale = normalizeLocale(toText(raw));
     return locale ? { ok: true, value: locale } : { ok: false };
   }
+  if (kind === 'parameters') {
+    const value = toText(raw);
+    if (value.toLowerCase() === 'none') return { ok: true, value: '' };
+    return value === '' || value.startsWith('--') ? { ok: true, value } : { ok: false };
+  }
   const text = toText(raw).toLowerCase();
   const found = kind.find((o) => o.toLowerCase() === text);
   return found ? { ok: true, value: found } : { ok: false };
@@ -78,7 +83,7 @@ export const mergeConfig = function (config) {
 };
 
 /**
- * Returns SmartAoE's state, adding the settings and notices when they are missing. The AoE links are left to
+ * Returns SmartAoE's state, adding the settings, notices and stored results when they are missing. The AoE links are left to
  * checkInstall (links.js), which owns their schema.
  *
  * @returns {object} state.SmartAoE.

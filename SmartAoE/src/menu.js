@@ -21,8 +21,10 @@ import { COLOR_ACCENT, COMMAND, scriptName, SETTINGS, SPELL_RULES_OPTIONS } from
 import { handleCreateAoeCommand } from './create.js';
 import { findHelpHandout, getCaller, installHandout, spellShapeText } from './help.js';
 import { LOCALE_DEFINITIONS } from './i18n.js';
-import { resetLinks } from './links.js';
 import { handleEvasionCommand } from './evasion.js';
+import { resetLinks } from './links.js';
+import { readAoeOptions } from './options.js';
+import { parseArgs } from './parsing.js';
 import { handleRemovedCommand, removedTokens } from './removed.js';
 import { findSpellTemplate, SPELL_TEMPLATES, spellParameterLines, spellsForRules } from './spells.js';
 import { getConfig, resetConfig, setConfigValue } from './state.js';
@@ -130,6 +132,9 @@ export const sendSettingsMenu = function (msg) {
     } else if (kind === 'locale') {
       const options = LOCALE_DEFINITIONS.map((l) => `${queryText(l.nativeName || l.name)},${l.code}`).join('|');
       control = buildSecondaryButton(value, ask(options));
+    } else if (kind === 'parameters') {
+      const question = `${label} (${tr('settings.defaultParameters.hint')})`;
+      control = buildSecondaryButton(value || tr('values.none'), `${COMMAND} set ${key} ?{${queryText(question)}}`);
     } else {
       const optionLabel = (o) => tr(`settings.${key}.options.${o}`);
       const options = kind.map((o) => `${queryText(optionLabel(o))},${o}`).join('|');
@@ -141,6 +146,24 @@ export const sendSettingsMenu = function (msg) {
   //one height for every button of the card
   const lines = Math.max(rowsButtonLines(rows), cardButtonLines([{ buttons: footer, columns: 2 }]));
   sayCard(whisperString, tr('titles.settings'), [buildButtonRows(rows, lines), buildButtonGrid(footer, 2, lines)]);
+};
+
+/**
+ * Finds what is wrong with parameters typed for the defaultParameters setting: they are read as a !smartaoe command
+ * would read them.
+ *
+ * @param {object} msg - Roll20 chat message.
+ * @param {string} value - What was typed.
+ * @param {string} whisperString - Whisper prefix.
+ * @returns {string} The problem, or ''.
+ */
+const parametersProblem = function (msg, value, whisperString) {
+  if (msg.inlinerolls?.length > 0) {
+    return tr('errors.defaultRolls'); //the roll would be made now, once, and not for each AoE
+  }
+  const player = getObj('player', msg.playerid);
+  const args = parseArgs({ content: `${COMMAND} ${value}`, playerid: msg.playerid });
+  return readAoeOptions(args, { msg, player, whisperString }).errors.join(' ');
 };
 
 /**
@@ -162,6 +185,11 @@ export const handleSetCommand = function (msg) {
     installHandout();
   } else if (key) {
     const value = rest.join(' ');
+    const problem = key === 'defaultParameters' ? parametersProblem(msg, value, whisperString) : '';
+    if (problem) {
+      sayError(whisperString, problem);
+      return;
+    }
     if (!setConfigValue(key, value).ok) {
       sayError(whisperString, `${tr('errors.badSetting', { key, value })} ${tr('errors.badSettingHint')}`);
       return;
@@ -264,7 +292,7 @@ export const handleSpellsCommand = function (msg) {
 
 /**
  * Handles `!smartaoe spell <name> [--param|value …]`: creates the template's AoE for the selected token, with the
- * extra parameters after the template's own (so they can replace them).
+ * GM's default parameters and then the extra ones after the template's own (the last of each one wins).
  *
  * @param {object} msg - Roll20 chat message.
  * @returns {Promise<void>}
@@ -282,7 +310,25 @@ export const handleSpellCommand = async function (msg) {
   }
   //one line: the parser only unwraps {{ }} that has no line breaks inside
   const params = spellParameterLines(spell, getConfig().spellRules).join(' ');
-  await handleCreateAoeCommand({ ...msg, content: `${COMMAND} ${params} ${extra}`.trim() });
+  const { defaultParameters } = getConfig();
+  await handleCreateAoeCommand({ ...msg, content: `${COMMAND} ${params} ${defaultParameters} ${extra}`.trim() });
+};
+
+/**
+ * Handles `!smartaoe shape <a !smartaoe command>`, sent by the shapes menu when there are default parameters: runs the
+ * shape's own command with them after it.
+ *
+ * @param {object} msg - Roll20 chat message.
+ * @returns {Promise<void>}
+ */
+export const handleShapeCommand = async function (msg) {
+  const { whisperString } = getCaller(msg);
+  const shape = msg.content.trim().replace(/^\S+\s+shape\s*/i, '');
+  if (!/^!smartaoe\s/i.test(shape)) {
+    sayError(whisperString, tr('errors.noShape'));
+    return;
+  }
+  await handleCreateAoeCommand({ ...msg, content: `${shape} ${getConfig().defaultParameters}`.trim() });
 };
 
 /**
@@ -355,8 +401,12 @@ const SHAPE_GROUPS = [
  * @returns {object} Button.
  */
 const shapeButton = function (label, ability) {
-  //"!" then a line break then %{…}: Roll20 runs the ability when the button is clicked (as the macro's [x](~…) did)
-  return buildSecondaryButton(label, '', { hrefHtml: `!&#13;&#37;{${SHAPES_CHARACTER}|${escapeHtml(ability)}}` });
+  //"!" then a line break then %{…}: Roll20 runs the ability when the button is clicked (as the macro's [x](~…) did).
+  //With default parameters the ability's command goes to `!smartaoe shape`, which adds them
+  const before = getConfig().defaultParameters ? `${COMMAND} shape ` : '!&#13;';
+  return buildSecondaryButton(label, '', {
+    hrefHtml: `${before}&#37;{${SHAPES_CHARACTER}|${escapeHtml(ability)}}`,
+  });
 };
 
 /**
@@ -394,6 +444,7 @@ export const sendShapesMenu = function (msg) {
 export const SUB_COMMANDS = {
   menu: sendMainMenu,
   shapes: sendShapesMenu,
+  shape: handleShapeCommand,
   evasion: handleEvasionCommand,
   removed: handleRemovedCommand,
   spells: handleSpellsCommand,
