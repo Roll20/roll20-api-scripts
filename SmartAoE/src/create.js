@@ -542,6 +542,7 @@ const reportNoDefaultToken = function (name, origin) {
  */
 const placeAoE = async function (origin, o, whisperString, spend) {
   const { oTok } = origin;
+  o.casterPlayerID = origin.controlledby; //who, besides the GM, may use Apply all and Undo
   const pageID = oTok.get('pageid');
   const thePage = getObj('page', pageID);
   const scale = thePage.get('scale_number');

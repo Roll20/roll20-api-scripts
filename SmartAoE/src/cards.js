@@ -1,6 +1,6 @@
 // ————— CHAT CARD OUTPUT —————
 
-import { CHAT_ICON_STYLE } from './chat.js';
+import { buildButton, buildButtonGrid, CHAT_ICON_STYLE } from './chat.js';
 import { cardCounters, defaultParameters, HANDOUT_ICON } from './constants.js';
 import { getDirectionStyle, getLtrBlockStyle, hasHebrew, isRtl } from './i18n.js';
 import { getConfig } from './state.js';
@@ -147,6 +147,10 @@ export const nextRowColors = function (cardParameters) {
     : { rowBackground: cardParameters.oddrowbackground, fontColor: cardParameters.oddrowfontcolor };
 };
 
+/** The text colour of the row that nextRowColors gives next. */
+const fontColorOf = (cardParameters) =>
+  cardCounters.rows % 2 === 1 ? cardParameters.evenrowfontcolor : cardParameters.oddrowfontcolor;
+
 /**
  * Builds the header row (Target / Roll / P/F? / Dam.) of the saving-throw table.
  * Increments the shared row counter to choose the odd/even row colours.
@@ -176,15 +180,19 @@ export const buildSaveHeaderRow = function (cardParameters) {
  * @param {string} saveRows - Concatenated HTML save rows ('' to omit).
  * @param {string} descRow - HTML description row ('' to omit).
  * @param {object} cardParameters - Chat card style settings used to fill placeholders.
+ * @param {string} [applyAll=''] - Command of the Apply all button; '' for no button.
  * @returns {string} HTML for the table body and card closing tags.
  */
-export const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardParameters) {
+export const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardParameters, applyAll = '') {
+  const button = applyAll
+    ? `<div style="padding:4px 8px">${buildButtonGrid([buildButton(tr('buttons.applyAll'), applyAll)], 1)}</div>`
+    : '';
   let output =
     `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
     `${saveHeaderRow}` +
     `${saveRows}` +
     `${descRow}` +
-    `</table></div>`;
+    `</table>${button}</div>`;
 
   output = replaceStyleInformation(output, cardParameters);
   return output;
@@ -193,45 +201,25 @@ export const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardPa
 /**
  * Builds one target's row in the saving-throw table: token image (ping-pull link), name, save roll(s), a P/F badge
  * and the damage taken.
- * Unless damage is auto-applied, the P/F badge is a button that runs !smartapply with the damage details.
+ * Unless damage is auto-applied, the P/F badge is a button that applies the target's stored result.
  * Increments the shared row counter for row colours.
  *
- * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only and
- *   the damage message a GM whisper), styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
+ * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only),
+ *   styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
  * @param {object} row - What happened: name (shown), success (passed its save), damage (amounts, joined with '/'),
- *   marker (status markers to apply, '::' separators) and RVI (resist/vulnerable/immune letters).
- * @param {object} aoeLink - The AoE: autoApply (no !smartapply link when damage was applied already), damageBar,
- *   zeroHPmarker, removeAtZero, cardParameters and whisperResults.
- * @param {string} whisperString - Whisper prefix passed to !smartapply.
- * @returns {{layer:string, output:string}} The token layer and the row HTML.
+ *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), and command and edit (the
+ *   badge's and the damage's commands, '' for none).
+ * @param {object} cardParameters - Chat card style settings.
+ * @returns {string} The row HTML.
  */
-export const buildSaveRow = function (target, row, aoeLink, whisperString) {
+export const buildSaveRow = function (target, row, cardParameters) {
   const { pic: imageURL, id, layer, styled_1: saveInline1, styled_2: saveInline2, roll2x } = target;
-  const { name, success, damage: dam, RVI } = row;
-  const { autoApply, damageBar: bar, removeAtZero, cardParameters, whisperResults } = aoeLink;
-  let markerString = row.marker;
-  let zeroHPmarker = aoeLink.zeroHPmarker;
-  let damString = dam.join('/');
-  markerString = markerString.replaceAll('::', '%%');
-  zeroHPmarker = zeroHPmarker.replaceAll('::', '%%');
-  if (markerString === '') {
-    markerString = 'n/a';
-  }
-  if (zeroHPmarker === '') {
-    zeroHPmarker = 'n/a';
-  }
-  const gmWhisperDamageMsg = layer === 'gmlayer' || whisperResults ? 'true' : 'false';
-
-  const removeAtZeroMsg = removeAtZero ? 'true' : 'false';
-  const barString = bar.join(',');
-
-  //replace some problem characters before creating the !smartapply button action text. These will get un-replaced when triggered
-  const tempName = name.replaceAll("'", '%apostrophe%').replaceAll('`', '%backtick%');
-
-  const applyDamLink = autoApply
-    ? ''
-    : ` href='!smartapply --args|${id}|"${tempName}"|${barString}|${damString}|${markerString}|${zeroHPmarker}|${removeAtZeroMsg}|${gmWhisperDamageMsg}|${whisperString}'`;
-  damString = setApart(damString.replaceAll('/', ' / '));
+  const { name, success, damage, RVI, note, command, edit } = row;
+  const applyDamLink = command ? ` href='${command}'` : '';
+  const amount = setApart(damage.join(' / '));
+  const damString = edit
+    ? `<a href="${escapeHtml(edit)}" title="${escapeHtml(tr('card.editTitle'))}" style="background:transparent;border:none;padding:0;color:${fontColorOf(cardParameters)};font-weight:bold;text-decoration:underline">${amount}</a>`
+    : amount;
 
   let RVI_output = '';
   if (RVI.length > 0) {
@@ -258,6 +246,7 @@ export const buildSaveRow = function (target, row, aoeLink, whisperString) {
     `</div>` +
     `<span style="vertical-align:middle;font-weight:bolder">${setApart(name)}</span>` +
     RVI_output +
+    (note ? `<div style="font-size:0.85em">${escapeHtml(note)}</div>` : '') +
     `</td>` +
     `<td style="text-align:center">` +
     `${saveInline1}${roll2x ? saveInline2 : ''}` +
@@ -268,7 +257,7 @@ export const buildSaveRow = function (target, row, aoeLink, whisperString) {
 
   output = replaceStyleInformation(output, cardParameters);
 
-  return { layer: layer, output: output };
+  return output;
 };
 
 /**
