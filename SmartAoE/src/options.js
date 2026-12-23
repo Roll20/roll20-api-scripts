@@ -120,10 +120,20 @@ const customFormula = (param) =>
 /** Reads a number with an optional unit ("30ft", "6u") into a value and the unit to convert from. */
 const sizeWithUnit = (valueKey, unitKey) => (o, param) => {
   o[valueKey] = Number.parseFloat(param);
-  //if not an empty string, we will use page settings to convert radius to "u" or other map-defined units
-  const unit = param.match(/[a-z]+/gi);
-  if (unit !== null) {
-    o[unitKey] = unit[0];
+  //if not an empty string, we will use page settings to convert radius to "u" or other map-defined units. A later
+  //size with no unit replaces an earlier one's unit too
+  o[unitKey] = /[a-z]+/i.exec(param)?.[0] ?? '';
+};
+
+const fixedRadius = sizeWithUnit('radius', 'convertRadius');
+
+/** Reads --radius: a size, or "variable" (the default), where the control token sets it. */
+const readRadius = (o, param) => {
+  if (param.toLowerCase() === 'variable') {
+    o.radius = 'variable';
+    o.convertRadius = '';
+  } else {
+    fixedRadius(o, param);
   }
 };
 
@@ -363,7 +373,7 @@ const hideNames = onlyYes('hideNames');
 export const OPTION_READERS = {
   selectedid: text('selectedID'),
   playerid: text('playerID'),
-  radius: sizeWithUnit('radius', 'convertRadius'),
+  radius: readRadius,
   width: sizeWithUnit('wallWidth', 'convertWidth'),
   controltokname: text('controlTokName'),
   controltoksize: (o, param) => {
