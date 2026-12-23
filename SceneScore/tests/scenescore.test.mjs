@@ -1051,6 +1051,9 @@ test('the Help handout is made once, and again for a new language', () => {
   assert.equal(help().length, 1);
   assert.match(help()[0].get('avatar'), /jJwh2TcGS_hkkU1sTogzow/);
   const text = game.notes('SceneScore - Help');
+  for (const page of ['projects/roll20-mods/scenescore', 'privacy/scenescore']) {
+    assert.ok(text.includes(`href="https://midniteshadow.online/${page}/"`), page);
+  }
   assert.doesNotMatch(text, /undefined|handout\.\w+|\{\w+\}/);
   assert.match(text, /set language de/);
   help()[0].set('notes', 'mine');

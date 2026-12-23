@@ -29,6 +29,14 @@ const API_EXAMPLE = [
 ].join('\n');
 
 const LINKS = {
+  extension: [
+    'SceneScore for Roll20',
+    'https://midniteshadow.online/projects/roll20-mods/scenescore/',
+  ],
+  extensionPrivacy: [
+    'SceneScore for Roll20 Privacy Statement',
+    'https://midniteshadow.online/privacy/scenescore/',
+  ],
   terms: ['YouTube Terms of Service', 'https://www.youtube.com/t/terms'],
   privacy: ['Google Privacy Policy', 'https://policies.google.com/privacy'],
 };
@@ -85,6 +93,7 @@ export function buildHelpHtml() {
     handoutHeader(SCRIPT_NAME, `${SCRIPT_VERSION} • ${tr('handout.subtitle')}`),
     section('overview', p('overview.body'), p('overview.needs')),
     section('start', points('start.steps', true)),
+    `<p style="${STYLE.p}">${link(LINKS.extension)}</p>`,
     section('players', p('players.body'), points('players.points')),
     section('playlists', p('playlists.body'), points('playlists.points')),
     section('triggers', p('triggers.body'), points('triggers.points')),
@@ -93,7 +102,7 @@ export function buildHelpHtml() {
     section('transfer', points('transfer.steps', true), p('transfer.body')),
     section('trouble', points('trouble.points')),
     section('privacy', p('privacy.body'), p('privacy.youtube')),
-    `<p style="${STYLE.p}">${link(LINKS.terms)} • ${link(LINKS.privacy)}</p>`,
+    `<p style="${STYLE.p}">${link(LINKS.extensionPrivacy)} • ${link(LINKS.terms)} • ${link(LINKS.privacy)}</p>`,
     section('authors', p('authors.body'), codeBlock(API_EXAMPLE)),
     section('commands', table(columns('command', 'does'), commands)),
     section('settings', table(columns('key', 'setting', 'does'), settings)),
