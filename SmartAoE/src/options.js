@@ -48,6 +48,9 @@ export const aoeDefaults = () => ({
   noSave: false,
   saveFormula: '',
   saveName: '',
+  saveType: '', //'dex' or 'ref' for a save that Evasion can count for, from --saveType or the named save
+  formulaType: '',
+  evasion: 'auto', //true or false (--evasion) decides whether Evasion counts, whatever the save
   damageFormula1: 'damageFormula1',
   damageFormula2: 'damageFormula2',
   rollDamage1: false,
@@ -332,9 +335,23 @@ const readSaveFormula = (o, param) => {
   if (Object.hasOwn(saveList, s)) {
     o.saveFormula = saveList[s].formula;
     o.saveName = saveList[s].name;
+    o.formulaType = saveList[s].type ?? '';
   } else {
     //custom formula, user-defined: "<<1d20 +a{dodge}[DODGE]>>" becomes "[[1d20+@{dodge}[DODGE]]]"
     o.saveFormula = customFormula(param);
+    o.formulaType = '';
+  }
+};
+
+/** Reads --saveType: what a custom --saveFormula rolls, for Evasion. */
+const readSaveType = (o, param, ctx) => {
+  const type = /^(dex|ref)/i.exec(param);
+  if (type) {
+    o.saveType = type[1].toLowerCase();
+  } else if (/^(str|con|int|wis|cha|fort|will|none|other)/i.test(param)) {
+    o.saveType = 'other';
+  } else {
+    ctx.errors.push(tr('errors.saveType'));
   }
 };
 
@@ -433,6 +450,11 @@ export const OPTION_READERS = {
     }
   },
   saveformula: readSaveFormula,
+  savetype: readSaveType,
+  evasion: (o, param) => {
+    if (isYes(param)) o.evasion = true;
+    else o.evasion = isNo(param) ? false : 'auto';
+  },
   bar: (o, param) => {
     o.damageBar = param.split(',').map((b) => Number.parseInt(b.trim()));
   },

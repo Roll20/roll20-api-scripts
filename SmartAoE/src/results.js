@@ -14,6 +14,7 @@ import {
 import { cardCounters, scriptName } from './constants.js';
 import { applyCard, cardCommand, editCommand, newCard } from './applied.js';
 import { addStatusMarkers, applyMathRule } from './damage.js';
+import { damageAfterSave } from './evasion.js';
 import { pushUniqueElementToArray } from './geometry.js';
 import { attachRollResults } from './parsing.js';
 
@@ -75,7 +76,7 @@ const applyRVI = function (damage, damageType, o, aoeLink, RVI) {
 };
 
 /**
- * Works out one target's result, once: its save, the damage of each type after resistances, the save rule,
+ * Works out one target's result, once: its save, the damage of each type after resistances, the save rule and Evasion,
  * and the pass or fail marker. The result is kept on the stored card, which everything that applies it works from.
  *
  * @param {object} o - The target's roll entry.
@@ -94,8 +95,7 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
   }
 
   const success = saveRoll >= o.DC;
-  const damages = success ? rolled.map((d) => applyMathRule(d, aoeLink.damageSaveRule)) : rolled;
-  const note = '';
+  const { damages, note } = damageAfterSave(o.id, rolled, success, aoeLink);
 
   let name = o.name;
   if (aoeLink.hideNames) {

@@ -468,6 +468,7 @@ const checkOptions = function (o, errors) {
     o.noSave = true;
     o.DC = 999999;
   }
+  o.saveType = o.saveType || o.formulaType;
 };
 
 /** Shapes whose fixed radius is measured from the caster's edge rather than its centre. */

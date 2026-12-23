@@ -5,6 +5,7 @@ import { scriptName } from './constants.js';
 import { getAoELinks } from './links.js';
 import { snapToIntersection, updateMapWithAoE } from './map.js';
 import { deleteLinkedPaths } from './paths.js';
+import { forgetEvasion } from './evasion.js';
 import { forgetRemoved } from './removed.js';
 import { modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
@@ -153,4 +154,5 @@ export const deleteAoELinksAndControlToks = function (obj) {
 export const smartAoE_handleRemoveToken = function (obj) {
   deleteAoELinksAndControlToks(obj);
   forgetRemoved(obj.id);
+  forgetEvasion(obj.id);
 };

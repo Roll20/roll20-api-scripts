@@ -58,7 +58,7 @@ export const resetLinks = function () {
     links: [],
   };
   //what the GM set, one-off notices and results already on cards are not part of the links, so they survive a reset
-  ['config', 'notices', 'results', 'removed'].forEach((key) => {
+  ['config', 'notices', 'results', 'removed', 'evasion'].forEach((key) => {
     if (old[key]) state[scriptName][key] = old[key];
   });
 };
@@ -144,6 +144,8 @@ const LINK_KEYS_TAIL = [
   'casterConditionOnFail',
   'affectsCaster',
   'blockedBy',
+  'saveType',
+  'evasion',
   'casterPlayerID',
 ];
 

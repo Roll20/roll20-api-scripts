@@ -22,6 +22,7 @@ import { handleCreateAoeCommand } from './create.js';
 import { findHelpHandout, getCaller, installHandout, spellShapeText } from './help.js';
 import { LOCALE_DEFINITIONS } from './i18n.js';
 import { resetLinks } from './links.js';
+import { handleEvasionCommand } from './evasion.js';
 import { handleRemovedCommand, removedTokens } from './removed.js';
 import { findSpellTemplate, SPELL_TEMPLATES, spellParameterLines, spellsForRules } from './spells.js';
 import { getConfig, resetConfig, setConfigValue } from './state.js';
@@ -89,6 +90,7 @@ export const sendMainMenu = function (msg) {
   ];
   const tools = gm
     ? [
+        buildSecondaryButton(tr('buttons.evasion'), `${COMMAND} evasion`),
         removedTokens().length > 0 ? buildSecondaryButton(tr('titles.removed'), `${COMMAND} removed`) : null,
         buildSecondaryButton(tr('buttons.macro'), `${COMMAND} spells macro`),
         buildSecondaryButton(tr('buttons.clearCache'), `!smartclearcache ?{${queryText(tr('menu.clearConfirm'))}|NO}`),
@@ -392,6 +394,7 @@ export const sendShapesMenu = function (msg) {
 export const SUB_COMMANDS = {
   menu: sendMainMenu,
   shapes: sendShapesMenu,
+  evasion: handleEvasionCommand,
   removed: handleRemovedCommand,
   spells: handleSpellsCommand,
   spell: handleSpellCommand,

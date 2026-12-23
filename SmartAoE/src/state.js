@@ -91,6 +91,7 @@ export const getState = function () {
   if (!isRecord(s.notices)) s.notices = {};
   if (!isRecord(s.results)) s.results = { next: 1, cards: [] }; //results cards, for Apply and Undo (applied.js)
   if (!isRecord(s.removed)) s.removed = {}; //tokens removed at 0 HP and the layer each was on (removed.js)
+  if (!isRecord(s.evasion)) s.evasion = { characters: {}, tokens: {}, markers: {} }; //who has Evasion (evasion.js)
   return s;
 };
 
