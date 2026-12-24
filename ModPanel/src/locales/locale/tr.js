@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Uzantıyı kurmak',
-      stores:
-        'Uzantı yayımlandığında Chrome Web Store, Microsoft Edge Add-ons ve Firefox Add-ons bağlantıları buraya eklenecek. O zamana kadar uzantıyı paketlenmemiş olarak yükleyin:',
+      stores: 'Uzantı ücretsizdir. Tarayıcınızın mağazasından edinin:',
       steps: [
-        "Tarayıcınızın uzantılar sayfasını açın (Chrome'da chrome://extensions, Edge'de edge://extensions).",
-        'Geliştirici modunu açın.',
-        "Paketlenmemiş öğe yükle'ye tıklayın ve uzantının klasörünü seçin.",
-        'Roll20 oyununuzu açın ya da yeniden yükleyin. Panel sohbetin yanında görünür.',
+        'Tarayıcınızın bağlantısını açın ve uzantıyı kurun.',
+        'Roll20 oyununuzu açın ya da yeniden yükleyin.',
+        'Bildirimi okuyun, ardından Agree and start düğmesine tıklayın. Panel sohbetin yanında görünür.',
       ],
-      firefox:
-        'Firefox’ta about:debugging#/runtime/this-firefox adresini açın, Load Temporary Add-on (geçici eklenti yükle) düğmesine tıklayın ve uzantının klasöründeki manifest.json dosyasını seçin. Firefox kapanana kadar kalır.',
+      update: 'Mağaza uzantıyı güncel tutar.',
       mod: "Bu Mod isteğe bağlıdır: uzantı onsuz da çalışır. Test kartlarını ve bu kılavuzu edinmek ve diğer Modların kartlarını onun API'si üzerinden işaretleyebilmesi için kurun.",
     },
     using: {

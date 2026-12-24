@@ -106,16 +106,13 @@ const TRANSLATION = {
     },
     install: {
       heading: '安裝擴充功能',
-      stores:
-        '擴充功能發佈後,這裡會加上 Chrome Web Store、Microsoft Edge Add-ons 與 Firefox Add-ons 的連結。在那之前,請以未封裝方式載入:',
+      stores: '擴充功能是免費的。請從你瀏覽器的商店取得:',
       steps: [
-        '開啟瀏覽器的擴充功能頁面(Chrome 為 chrome://extensions,Edge 為 edge://extensions)。',
-        '開啟「開發人員模式」。',
-        '按一下「載入未封裝項目」,然後選擇擴充功能的資料夾。',
-        '開啟或重新載入你的 Roll20 遊戲。面板會出現在聊天旁邊。',
+        '開啟你的瀏覽器對應的連結,然後安裝擴充功能。',
+        '開啟或重新載入你的 Roll20 遊戲。',
+        '閱讀通知,然後按一下 Agree and start。面板會出現在聊天旁邊。',
       ],
-      firefox:
-        '在 Firefox 中,開啟 about:debugging#/runtime/this-firefox,按一下 Load Temporary Add-on(載入暫用附加元件),然後選擇擴充功能資料夾中的 manifest.json 檔案。它會持續到 Firefox 關閉為止。',
+      update: '商店會自動讓它保持在最新版本。',
       mod: '這個 Mod 是選用的:擴充功能不需要它也能運作。安裝後可取得測試卡片與這份指南,其他 Mod 也能透過它的 API 標記自己的卡片。',
     },
     using: {

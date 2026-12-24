@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Die uitbreiding installeer',
-      stores:
-        'Skakels na die Chrome Web Store, Microsoft Edge Add-ons en Firefox Add-ons word hier bygevoeg wanneer die uitbreiding gepubliseer is. Laai dit tot dan onverpak:',
+      stores: 'Die uitbreiding is gratis. Kry dit in jou blaaier se winkel:',
       steps: [
-        'Maak jou blaaier se uitbreidingsbladsy oop (chrome://extensions in Chrome, edge://extensions in Edge).',
-        'Skakel Developer mode aan.',
-        'Klik Load unpacked en kies die uitbreiding se vouer.',
-        'Maak jou Roll20-speletjie oop of herlaai dit. Die paneel verskyn langs die klets.',
+        'Maak die skakel vir jou blaaier oop en installeer die uitbreiding.',
+        'Maak jou Roll20-speletjie oop of herlaai dit.',
+        'Lees die kennisgewing en klik dan Agree and start. Die paneel verskyn langs die klets.',
       ],
-      firefox:
-        'In Firefox, maak about:debugging#/runtime/this-firefox oop, klik Load Temporary Add-on en kies die manifest.json-lêer in die uitbreiding se vouer. Dit hou totdat Firefox toegemaak word.',
+      update: 'Die winkel hou dit op datum.',
       mod: 'Hierdie Mod is opsioneel: die uitbreiding werk daarsonder. Installeer dit om die toetskaarte en hierdie gids te kry, en sodat ander Mods hul kaarte deur sy API kan merk.',
     },
     using: {

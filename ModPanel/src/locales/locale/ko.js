@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: '확장 프로그램 설치',
-      stores:
-        '확장 프로그램이 공개되면 Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons 링크를 여기에 추가합니다. 그때까지는 압축 해제된 상태로 로드하세요:',
+      stores: '확장 프로그램은 무료입니다. 사용하는 브라우저의 스토어에서 받으세요:',
       steps: [
-        '브라우저의 확장 프로그램 페이지를 엽니다(Chrome은 chrome://extensions, Edge는 edge://extensions).',
-        '개발자 모드를 켭니다.',
-        '압축해제된 확장 프로그램을 로드합니다를 클릭하고 확장 프로그램 폴더를 선택합니다.',
-        'Roll20 게임을 열거나 새로 고칩니다. 채팅 옆에 패널이 나타납니다.',
+        '사용하는 브라우저의 링크를 열고 확장 프로그램을 설치합니다.',
+        'Roll20 게임을 열거나 새로 고칩니다.',
+        '안내를 읽고 Agree and start를 클릭합니다. 채팅 옆에 패널이 나타납니다.',
       ],
-      firefox:
-        'Firefox에서는 about:debugging#/runtime/this-firefox를 열고 Load Temporary Add-on(임시 부가 기능 로드)을 클릭한 다음 확장 프로그램 폴더의 manifest.json 파일을 선택합니다. Firefox를 닫을 때까지 유지됩니다.',
+      update: '스토어가 최신 버전으로 유지해 줍니다.',
       mod: '이 Mod는 선택 사항으로, 확장 프로그램은 이 Mod 없이도 작동합니다. 설치하면 테스트 카드와 이 안내를 사용할 수 있고, 다른 Mod가 이 Mod의 API로 카드를 표시할 수 있습니다.',
     },
     using: {

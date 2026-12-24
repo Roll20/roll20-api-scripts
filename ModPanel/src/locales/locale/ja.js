@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: '拡張機能のインストール',
-      stores:
-        'Chrome Web Store、Microsoft Edge Add-ons、Firefox Add-ons へのリンクは、拡張機能の公開後にここへ追加されます。それまでは、パッケージ化されていない状態で読み込んでください:',
+      stores: '拡張機能は無料です。お使いのブラウザーのストアから入手できます:',
       steps: [
-        'ブラウザーの拡張機能ページを開きます(Chrome では chrome://extensions、Edge では edge://extensions)。',
-        '「デベロッパー モード」をオンにします。',
-        '「パッケージ化されていない拡張機能を読み込む」をクリックし、拡張機能のフォルダーを選びます。',
-        'Roll20 のゲームを開くか再読み込みします。チャットの横にパネルが表示されます。',
+        'お使いのブラウザーのリンクを開き、拡張機能をインストールします。',
+        'Roll20 のゲームを開くか再読み込みします。',
+        '表示される説明を読み、Agree and start をクリックします。チャットの横にパネルが表示されます。',
       ],
-      firefox:
-        'Firefox では about:debugging#/runtime/this-firefox を開き、Load Temporary Add-on(一時的なアドオンを読み込む)をクリックして、拡張機能のフォルダーにある manifest.json ファイルを選びます。Firefox を閉じるまで有効です。',
+      update: 'ストアが自動的に最新の状態に保ちます。',
       mod: 'この Mod は任意です。拡張機能はこれがなくても動きます。インストールすると、テストカードとこのガイドが使え、他の Mod がその API を通じてカードにマークを付けられるようになります。',
     },
     using: {

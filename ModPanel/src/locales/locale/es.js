@@ -108,16 +108,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Instalar la extensión',
-      stores:
-        'Los enlaces a Chrome Web Store, Microsoft Edge Add-ons y Firefox Add-ons se añadirán aquí cuando se publique la extensión. Hasta entonces, cárgala descomprimida:',
+      stores: 'La extensión es gratuita. Consíguela en la tienda de tu navegador:',
       steps: [
-        'Abre la página de extensiones de tu navegador (chrome://extensions en Chrome, edge://extensions en Edge).',
-        'Activa el Modo de desarrollador.',
-        'Haz clic en Cargar descomprimida y elige la carpeta de la extensión.',
-        'Abre o recarga tu partida de Roll20. El panel aparece junto al chat.',
+        'Abre el enlace de tu navegador e instala la extensión.',
+        'Abre o recarga tu partida de Roll20.',
+        'Lee el aviso y luego haz clic en Agree and start. El panel aparece junto al chat.',
       ],
-      firefox:
-        'En Firefox, abre about:debugging#/runtime/this-firefox, haz clic en Load Temporary Add-on (cargar complemento temporal) y elige el archivo manifest.json de la carpeta de la extensión. Dura hasta que se cierra Firefox.',
+      update: 'La tienda la mantiene actualizada.',
       mod: 'Este Mod es opcional: la extensión funciona sin él. Instálalo para tener las tarjetas de prueba y esta guía, y para que otros Mods puedan marcar sus tarjetas mediante su API.',
     },
     using: {

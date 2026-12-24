@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Instalacja rozszerzenia',
-      stores:
-        'Linki do Chrome Web Store, Microsoft Edge Add-ons i Firefox Add-ons pojawią się tutaj po opublikowaniu rozszerzenia. Do tego czasu załaduj je jako rozpakowane:',
+      stores: 'Rozszerzenie jest bezpłatne. Pobierz je ze sklepu swojej przeglądarki:',
       steps: [
-        'Otwórz stronę rozszerzeń przeglądarki (chrome://extensions w Chrome, edge://extensions w Edge).',
-        'Włącz Tryb dewelopera.',
-        'Kliknij Załaduj rozpakowane i wybierz folder rozszerzenia.',
-        'Otwórz lub przeładuj swoją grę w Roll20. Panel pojawi się obok czatu.',
+        'Otwórz link dla swojej przeglądarki i zainstaluj rozszerzenie.',
+        'Otwórz lub przeładuj swoją grę w Roll20.',
+        'Przeczytaj informację, a potem kliknij Agree and start. Panel pojawi się obok czatu.',
       ],
-      firefox:
-        'W Firefoksie otwórz about:debugging#/runtime/this-firefox, kliknij Load Temporary Add-on (wczytaj tymczasowy dodatek) i wybierz plik manifest.json z folderu rozszerzenia. Działa do zamknięcia Firefoksa.',
+      update: 'Sklep dba o jego aktualizacje.',
       mod: 'Ten Mod jest opcjonalny: rozszerzenie działa bez niego. Zainstaluj go, aby mieć karty testowe i ten przewodnik oraz aby inne Mody mogły oznaczać swoje karty przez jego API.',
     },
     using: {

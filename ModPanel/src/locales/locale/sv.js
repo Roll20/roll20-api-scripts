@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Installera tillägget',
-      stores:
-        'Länkar till Chrome Web Store, Microsoft Edge Add-ons och Firefox Add-ons läggs till här när tillägget har publicerats. Fram till dess kan du läsa in det okomprimerat:',
+      stores: 'Tillägget är gratis. Hämta det i webbläsarens butik:',
       steps: [
-        'Öppna webbläsarens tilläggssida (chrome://extensions i Chrome, edge://extensions i Edge).',
-        'Slå på Utvecklarläge.',
-        'Klicka på Läs in okomprimerat tillägg och välj tilläggets mapp.',
-        'Öppna eller ladda om ditt Roll20-spel. Panelen visas bredvid chatten.',
+        'Öppna länken för din webbläsare och installera tillägget.',
+        'Öppna eller ladda om ditt Roll20-spel.',
+        'Läs meddelandet och klicka sedan på Agree and start. Panelen visas bredvid chatten.',
       ],
-      firefox:
-        'Öppna about:debugging#/runtime/this-firefox i Firefox, klicka på Load Temporary Add-on (läs in tillfälligt tillägg) och välj filen manifest.json i tilläggets mapp. Det finns kvar tills Firefox stängs.',
+      update: 'Butiken håller det uppdaterat.',
       mod: 'Den här Mod:en är valfri: tillägget fungerar utan den. Installera den för att få testkorten och den här guiden, och för att andra Mods ska kunna markera sina kort via dess API.',
     },
     using: {

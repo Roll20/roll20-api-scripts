@@ -108,16 +108,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Instalar a extensão',
-      stores:
-        'As ligações para a Chrome Web Store, os Microsoft Edge Add-ons e os Firefox Add-ons serão adicionadas aqui quando a extensão for publicada. Até lá, carregue-a expandida:',
+      stores: 'A extensão é gratuita. Obtenha-a na loja do seu browser:',
       steps: [
-        'Abra a página de extensões do browser (chrome://extensions no Chrome, edge://extensions no Edge).',
-        'Ative o Modo de programador.',
-        'Clique em Carregar expandida e escolha a pasta da extensão.',
-        'Abra ou recarregue o seu jogo do Roll20. O painel aparece ao lado do chat.',
+        'Abra a ligação do seu browser e instale a extensão.',
+        'Abra ou recarregue o seu jogo do Roll20.',
+        'Leia o aviso e depois clique em Agree and start. O painel aparece ao lado do chat.',
       ],
-      firefox:
-        'No Firefox, abra about:debugging#/runtime/this-firefox, clique em Load Temporary Add-on (carregar extra temporário) e escolha o ficheiro manifest.json na pasta da extensão. Mantém-se até fechar o Firefox.',
+      update: 'A loja mantém-na atualizada.',
       mod: 'Este Mod é opcional: a extensão funciona sem ele. Instale-o para ter os cartões de teste e este guia, e para que outros Mods possam marcar os seus cartões através da API dele.',
     },
     using: {

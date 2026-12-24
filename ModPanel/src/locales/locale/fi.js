@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Laajennuksen asentaminen',
-      stores:
-        'Linkit Chrome Web Storeen, Microsoft Edge Add-onsiin ja Firefox Add-onsiin lisätään tähän, kun laajennus on julkaistu. Siihen asti lataa se pakkaamattomana:',
+      stores: 'Laajennus on ilmainen. Hae se selaimesi kaupasta:',
       steps: [
-        'Avaa selaimesi laajennussivu (chrome://extensions Chromessa, edge://extensions Edgessä).',
-        'Ota Kehittäjätila käyttöön.',
-        'Valitse Lataa pakkaamaton laajennus ja valitse laajennuksen kansio.',
-        'Avaa tai lataa Roll20-pelisi uudelleen. Paneeli ilmestyy chatin viereen.',
+        'Avaa selaimesi linkki ja asenna laajennus.',
+        'Avaa tai lataa Roll20-pelisi uudelleen.',
+        'Lue ilmoitus ja napsauta sitten Agree and start. Paneeli ilmestyy chatin viereen.',
       ],
-      firefox:
-        'Avaa Firefoxissa about:debugging#/runtime/this-firefox, napsauta Load Temporary Add-on (lataa tilapäinen lisäosa) ja valitse laajennuksen kansiosta tiedosto manifest.json. Se pysyy käytössä, kunnes Firefox suljetaan.',
+      update: 'Kauppa pitää sen ajan tasalla.',
       mod: 'Tämä Mod on valinnainen: laajennus toimii ilman sitä. Asenna se, niin saat testikortit ja tämän oppaan, ja muut Modit voivat merkitä korttinsa sen API:n kautta.',
     },
     using: {

@@ -5,7 +5,7 @@
  * Name: ModPanel
  * Script: ModPanel.js
  * Version: 1.0.0
- * Built: 2026-12-16T04:03:57.192Z
+ * Built: 2026-12-24T05:34:57.453Z
  */
 const ModPanelMod = (() => {
   'use strict';
@@ -52,6 +52,25 @@ const ModPanelMod = (() => {
       github: 'https://github.com/steverobertsuk',
     },
   };
+
+  // Where to get the extension: the browser, and its store's name and page (not translated).
+  const STORE_LINKS = [
+    {
+      browser: 'Chrome',
+      name: 'Chrome Web Store',
+      url: 'https://chromewebstore.google.com/detail/mod-panel-for-roll20/opkeelgblgfeianjifppgbolfennkooi',
+    },
+    {
+      browser: 'Microsoft Edge',
+      name: 'Microsoft Edge Add-ons',
+      url: 'https://microsoftedge.microsoft.com/addons/detail/mod-panel-for-roll20/elbpdnkepndneekifepkopcikbakbgpn',
+    },
+    {
+      browser: 'Firefox 140+',
+      name: 'Firefox Add-ons',
+      url: 'https://addons.mozilla.org/firefox/addon/mod-panel-for-roll20/',
+    },
+  ];
 
   // Default configuration for new installs.
   const DEFAULT_CONFIG = {
@@ -933,16 +952,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Die uitbreiding installeer',
-        stores:
-          'Skakels na die Chrome Web Store, Microsoft Edge Add-ons en Firefox Add-ons word hier bygevoeg wanneer die uitbreiding gepubliseer is. Laai dit tot dan onverpak:',
+        stores: 'Die uitbreiding is gratis. Kry dit in jou blaaier se winkel:',
         steps: [
-          'Maak jou blaaier se uitbreidingsbladsy oop (chrome://extensions in Chrome, edge://extensions in Edge).',
-          'Skakel Developer mode aan.',
-          'Klik Load unpacked en kies die uitbreiding se vouer.',
-          'Maak jou Roll20-speletjie oop of herlaai dit. Die paneel verskyn langs die klets.',
+          'Maak die skakel vir jou blaaier oop en installeer die uitbreiding.',
+          'Maak jou Roll20-speletjie oop of herlaai dit.',
+          'Lees die kennisgewing en klik dan Agree and start. Die paneel verskyn langs die klets.',
         ],
-        firefox:
-          'In Firefox, maak about:debugging#/runtime/this-firefox oop, klik Load Temporary Add-on en kies die manifest.json-lêer in die uitbreiding se vouer. Dit hou totdat Firefox toegemaak word.',
+        update: 'Die winkel hou dit op datum.',
         mod: 'Hierdie Mod is opsioneel: die uitbreiding werk daarsonder. Installeer dit om die toetskaarte en hierdie gids te kry, en sodat ander Mods hul kaarte deur sy API kan merk.',
       },
       using: {
@@ -1134,16 +1150,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Instal·lar l’extensió',
-        stores:
-          'Els enllaços a Chrome Web Store, Microsoft Edge Add-ons i Firefox Add-ons s’afegiran aquí quan es publiqui l’extensió. Fins aleshores, carrega-la desempaquetada:',
+        stores: 'L’extensió és gratuïta. Aconsegueix-la a la botiga del teu navegador:',
         steps: [
-          'Obre la pàgina d’extensions del navegador (chrome://extensions a Chrome, edge://extensions a Edge).',
-          'Activa el Mode de desenvolupador.',
-          'Fes clic a Carrega l’extensió desempaquetada i tria la carpeta de l’extensió.',
-          'Obre o torna a carregar la partida de Roll20. El panell apareix al costat del xat.',
+          'Obre l’enllaç del teu navegador i instal·la l’extensió.',
+          'Obre o torna a carregar la partida de Roll20.',
+          'Llegeix l’avís i després fes clic a Agree and start. El panell apareix al costat del xat.',
         ],
-        firefox:
-          'Al Firefox, obre about:debugging#/runtime/this-firefox, fes clic a Load Temporary Add-on (carrega un complement temporal) i tria el fitxer manifest.json de la carpeta de l’extensió. Dura fins que es tanca el Firefox.',
+        update: 'La botiga la manté actualitzada.',
         mod: 'Aquest Mod és opcional: l’extensió funciona sense ell. Instal·la’l per tenir les targetes de prova i aquesta guia, i perquè altres Mods puguin marcar les seves targetes mitjançant la seva API.',
       },
       using: {
@@ -1332,16 +1345,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: '安裝擴充功能',
-        stores:
-          '擴充功能發佈後,這裡會加上 Chrome Web Store、Microsoft Edge Add-ons 與 Firefox Add-ons 的連結。在那之前,請以未封裝方式載入:',
+        stores: '擴充功能是免費的。請從你瀏覽器的商店取得:',
         steps: [
-          '開啟瀏覽器的擴充功能頁面(Chrome 為 chrome://extensions,Edge 為 edge://extensions)。',
-          '開啟「開發人員模式」。',
-          '按一下「載入未封裝項目」,然後選擇擴充功能的資料夾。',
-          '開啟或重新載入你的 Roll20 遊戲。面板會出現在聊天旁邊。',
+          '開啟你的瀏覽器對應的連結,然後安裝擴充功能。',
+          '開啟或重新載入你的 Roll20 遊戲。',
+          '閱讀通知,然後按一下 Agree and start。面板會出現在聊天旁邊。',
         ],
-        firefox:
-          '在 Firefox 中,開啟 about:debugging#/runtime/this-firefox,按一下 Load Temporary Add-on(載入暫用附加元件),然後選擇擴充功能資料夾中的 manifest.json 檔案。它會持續到 Firefox 關閉為止。',
+        update: '商店會自動讓它保持在最新版本。',
         mod: '這個 Mod 是選用的:擴充功能不需要它也能運作。安裝後可取得測試卡片與這份指南,其他 Mod 也能透過它的 API 標記自己的卡片。',
       },
       using: {
@@ -1530,16 +1540,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Instalace rozšíření',
-        stores:
-          'Odkazy na Chrome Web Store, Microsoft Edge Add-ons a Firefox Add-ons sem přibudou, až bude rozšíření zveřejněno. Do té doby ho načti rozbalené:',
+        stores: 'Rozšíření je zdarma. Najdeš ho v obchodě svého prohlížeče:',
         steps: [
-          'Otevři stránku rozšíření v prohlížeči (chrome://extensions v Chrome, edge://extensions v Edge).',
-          'Zapni Režim pro vývojáře.',
-          'Klikni na Načíst rozbalené a vyber složku rozšíření.',
-          'Otevři nebo znovu načti svou hru v Roll20. Panel se objeví vedle chatu.',
+          'Otevři odkaz pro svůj prohlížeč a nainstaluj rozšíření.',
+          'Otevři nebo znovu načti svou hru v Roll20.',
+          'Přečti si upozornění a pak klikni na Agree and start. Panel se objeví vedle chatu.',
         ],
-        firefox:
-          'Ve Firefoxu otevři about:debugging#/runtime/this-firefox, klikni na Load Temporary Add-on (načíst dočasný doplněk) a vyber soubor manifest.json ve složce rozšíření. Vydrží do zavření Firefoxu.',
+        update: 'Obchod ho udržuje aktuální.',
         mod: 'Tento Mod je volitelný: rozšíření funguje i bez něj. Nainstaluj ho, abys měl testovací karty a tento návod a aby jiné Mody mohly své karty označovat přes jeho API.',
       },
       using: {
@@ -1729,16 +1736,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Installation af udvidelsen',
-        stores:
-          'Links til Chrome Web Store, Microsoft Edge Add-ons og Firefox Add-ons tilføjes her, når udvidelsen er udgivet. Indtil da skal du indlæse den upakket:',
+        stores: 'Udvidelsen er gratis. Hent den i din browsers butik:',
         steps: [
-          'Åbn browserens side med udvidelser (chrome://extensions i Chrome, edge://extensions i Edge).',
-          'Slå Udviklertilstand til.',
-          'Klik på Indlæs upakket, og vælg udvidelsens mappe.',
-          'Åbn eller genindlæs dit Roll20-spil. Panelet vises ved siden af chatten.',
+          'Åbn linket til din browser, og installer udvidelsen.',
+          'Åbn eller genindlæs dit Roll20-spil.',
+          'Læs meddelelsen, og klik derefter på Agree and start. Panelet vises ved siden af chatten.',
         ],
-        firefox:
-          'I Firefox skal du åbne about:debugging#/runtime/this-firefox, klikke på Load Temporary Add-on (indlæs midlertidig tilføjelse) og vælge filen manifest.json i udvidelsens mappe. Den virker, indtil Firefox lukkes.',
+        update: 'Butikken holder den opdateret.',
         mod: 'Denne Mod er valgfri: udvidelsen virker uden den. Installer den for at få testkortene og denne vejledning, og så andre Mods kan markere deres kort via dens API.',
       },
       using: {
@@ -1930,16 +1934,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'De extensie installeren',
-        stores:
-          'Links naar de Chrome Web Store, Microsoft Edge Add-ons en Firefox Add-ons komen hier zodra de extensie gepubliceerd is. Laad haar tot dan uitgepakt:',
+        stores: 'De extensie is gratis. Je vindt haar in de winkel van je browser:',
         steps: [
-          'Open de extensiepagina van je browser (chrome://extensions in Chrome, edge://extensions in Edge).',
-          'Zet de Ontwikkelaarsmodus aan.',
-          'Klik op Uitgepakte extensie laden en kies de map van de extensie.',
-          'Open of herlaad je Roll20-spel. Het paneel verschijnt naast de chat.',
+          'Open de link voor je browser en installeer de extensie.',
+          'Open of herlaad je Roll20-spel.',
+          'Lees de melding en klik daarna op Agree and start. Het paneel verschijnt naast de chat.',
         ],
-        firefox:
-          'Open in Firefox about:debugging#/runtime/this-firefox, klik op Load Temporary Add-on (tijdelijke add-on laden) en kies het bestand manifest.json in de map van de extensie. Dit blijft werken tot Firefox wordt gesloten.',
+        update: 'De winkel houdt haar up-to-date.',
         mod: 'Deze Mod is optioneel: de extensie werkt ook zonder. Installeer hem voor de testkaarten en deze handleiding, en zodat andere Mods hun kaarten via zijn API kunnen markeren.',
       },
       using: {
@@ -2131,16 +2132,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Installing the Extension',
-        stores:
-          'Links to the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons will be added here when the extension is published. Until then, load it unpacked:',
+        stores: "The extension is free. Get it from your browser's store:",
         steps: [
-          "Open your browser's extensions page (chrome://extensions in Chrome, edge://extensions in Edge).",
-          'Switch on Developer mode.',
-          "Click Load unpacked and choose the extension's folder.",
-          'Open or reload your Roll20 game. The panel appears beside the chat.',
+          'Open the link for your browser and install the extension.',
+          'Open or reload your Roll20 game.',
+          'Read the notice, then click Agree and start. The panel appears beside the chat.',
         ],
-        firefox:
-          "In Firefox, open about:debugging#/runtime/this-firefox, click Load Temporary Add-on and choose the manifest.json file in the extension's folder. It lasts until Firefox closes.",
+        update: 'The store keeps it up to date.',
         mod: 'This Mod is optional: the extension works without it. Install it to get the test cards and this guide, and so other Mods can mark their cards through its API.',
       },
       using: {
@@ -2331,16 +2329,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Laajennuksen asentaminen',
-        stores:
-          'Linkit Chrome Web Storeen, Microsoft Edge Add-onsiin ja Firefox Add-onsiin lisätään tähän, kun laajennus on julkaistu. Siihen asti lataa se pakkaamattomana:',
+        stores: 'Laajennus on ilmainen. Hae se selaimesi kaupasta:',
         steps: [
-          'Avaa selaimesi laajennussivu (chrome://extensions Chromessa, edge://extensions Edgessä).',
-          'Ota Kehittäjätila käyttöön.',
-          'Valitse Lataa pakkaamaton laajennus ja valitse laajennuksen kansio.',
-          'Avaa tai lataa Roll20-pelisi uudelleen. Paneeli ilmestyy chatin viereen.',
+          'Avaa selaimesi linkki ja asenna laajennus.',
+          'Avaa tai lataa Roll20-pelisi uudelleen.',
+          'Lue ilmoitus ja napsauta sitten Agree and start. Paneeli ilmestyy chatin viereen.',
         ],
-        firefox:
-          'Avaa Firefoxissa about:debugging#/runtime/this-firefox, napsauta Load Temporary Add-on (lataa tilapäinen lisäosa) ja valitse laajennuksen kansiosta tiedosto manifest.json. Se pysyy käytössä, kunnes Firefox suljetaan.',
+        update: 'Kauppa pitää sen ajan tasalla.',
         mod: 'Tämä Mod on valinnainen: laajennus toimii ilman sitä. Asenna se, niin saat testikortit ja tämän oppaan, ja muut Modit voivat merkitä korttinsa sen API:n kautta.',
       },
       using: {
@@ -2533,15 +2528,13 @@ const ModPanelMod = (() => {
       install: {
         heading: "Installer l'extension",
         stores:
-          "Les liens vers le Chrome Web Store, Microsoft Edge Add-ons et Firefox Add-ons seront ajoutés ici dès la publication de l'extension. D'ici là, chargez-la non empaquetée :",
+          "L'extension est gratuite. Vous la trouverez dans la boutique de votre navigateur :",
         steps: [
-          'Ouvrez la page des extensions de votre navigateur (chrome://extensions dans Chrome, edge://extensions dans Edge).',
-          'Activez le Mode développeur.',
-          "Cliquez sur Charger l'extension non empaquetée et choisissez le dossier de l'extension.",
-          'Ouvrez ou rechargez votre partie Roll20. Le panneau apparaît à côté du chat.',
+          "Ouvrez le lien correspondant à votre navigateur et installez l'extension.",
+          'Ouvrez ou rechargez votre partie Roll20.',
+          "Lisez l'avis, puis cliquez sur Agree and start. Le panneau apparaît à côté du chat.",
         ],
-        firefox:
-          'Dans Firefox, ouvrez about:debugging#/runtime/this-firefox, cliquez sur Load Temporary Add-on (charger un module temporaire) et choisissez le fichier manifest.json dans le dossier de l’extension. Elle reste active jusqu’à la fermeture de Firefox.',
+        update: 'La boutique la tient à jour.',
         mod: "Ce Mod est facultatif : l'extension fonctionne sans lui. Installez-le pour obtenir les cartes de test et ce guide, et pour que les autres Mods puissent marquer leurs cartes via son API.",
       },
       using: {
@@ -2733,16 +2726,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Die Erweiterung installieren',
-        stores:
-          'Links zum Chrome Web Store, zu Microsoft Edge Add-ons und zu Firefox Add-ons werden hier ergänzt, sobald die Erweiterung veröffentlicht ist. Bis dahin lade sie entpackt:',
+        stores: 'Die Erweiterung ist kostenlos. Du bekommst sie im Store deines Browsers:',
         steps: [
-          'Öffne die Erweiterungsseite deines Browsers (chrome://extensions in Chrome, edge://extensions in Edge).',
-          'Schalte den Entwicklermodus ein.',
-          'Klicke auf Entpackte Erweiterung laden und wähle den Ordner der Erweiterung.',
-          'Öffne oder lade dein Roll20-Spiel neu. Das Panel erscheint neben dem Chat.',
+          'Öffne den Link für deinen Browser und installiere die Erweiterung.',
+          'Öffne oder lade dein Roll20-Spiel neu.',
+          'Lies den Hinweis und klicke dann auf „Agree and start“. Das Panel erscheint neben dem Chat.',
         ],
-        firefox:
-          'Öffne in Firefox about:debugging#/runtime/this-firefox, klicke auf „Load Temporary Add-on“ (Temporäres Add-on laden) und wähle die Datei manifest.json im Ordner der Erweiterung. Sie bleibt, bis Firefox geschlossen wird.',
+        update: 'Der Store hält sie aktuell.',
         mod: 'Dieser Mod ist optional: Die Erweiterung funktioniert auch ohne ihn. Installiere ihn für die Testkarten und diese Anleitung, und damit andere Mods ihre Karten über seine API markieren können.',
       },
       using: {
@@ -2933,16 +2923,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Εγκατάσταση της επέκτασης',
-        stores:
-          'Σύνδεσμοι προς το Chrome Web Store, το Microsoft Edge Add-ons και το Firefox Add-ons θα προστεθούν εδώ όταν δημοσιευτεί η επέκταση. Μέχρι τότε, φορτώστε τη χωρίς πακετάρισμα:',
+        stores: 'Η επέκταση είναι δωρεάν. Αποκτήστε την από το κατάστημα του περιηγητή σας:',
         steps: [
-          'Ανοίξτε τη σελίδα επεκτάσεων του περιηγητή σας (chrome://extensions στο Chrome, edge://extensions στο Edge).',
-          'Ενεργοποιήστε τη Λειτουργία προγραμματιστή.',
-          'Κάντε κλικ στο Load unpacked και επιλέξτε τον φάκελο της επέκτασης.',
-          'Ανοίξτε ή φορτώστε ξανά το παιχνίδι σας στο Roll20. Το πάνελ εμφανίζεται δίπλα στη συνομιλία.',
+          'Ανοίξτε τον σύνδεσμο για τον περιηγητή σας και εγκαταστήστε την επέκταση.',
+          'Ανοίξτε ή φορτώστε ξανά το παιχνίδι σας στο Roll20.',
+          'Διαβάστε την ειδοποίηση και μετά κάντε κλικ στο Agree and start. Το πάνελ εμφανίζεται δίπλα στη συνομιλία.',
         ],
-        firefox:
-          'Στον Firefox, ανοίξτε το about:debugging#/runtime/this-firefox, κάντε κλικ στο Load Temporary Add-on (φόρτωση προσωρινού προσθέτου) και επιλέξτε το αρχείο manifest.json στον φάκελο της επέκτασης. Διαρκεί μέχρι να κλείσει ο Firefox.',
+        update: 'Το κατάστημα τη διατηρεί ενημερωμένη.',
         mod: 'Αυτό το Mod είναι προαιρετικό: η επέκταση λειτουργεί και χωρίς αυτό. Εγκαταστήστε το για τις κάρτες δοκιμής και αυτόν τον οδηγό, και για να μπορούν άλλα Mod να σημαδεύουν τις κάρτες τους μέσω του API του.',
       },
       using: {
@@ -3133,16 +3120,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'התקנת התוסף',
-        stores:
-          'קישורים ל-Chrome Web Store, ל-Microsoft Edge Add-ons ול-Firefox Add-ons יתווספו כאן כשהתוסף יפורסם. עד אז, טענו אותו כתוסף לא ארוז:',
+        stores: 'התוסף חינמי. אפשר להשיג אותו בחנות של הדפדפן שלכם:',
         steps: [
-          'פתחו את דף התוספים של הדפדפן (chrome://extensions ב-Chrome, edge://extensions ב-Edge).',
-          'הפעילו את מצב מפתח.',
-          'לחצו על Load unpacked ובחרו את התיקייה של התוסף.',
-          "פתחו או טענו מחדש את משחק ה-Roll20 שלכם. הלוח מופיע ליד הצ'אט.",
+          'פתחו את הקישור לדפדפן שלכם והתקינו את התוסף.',
+          'פתחו או טענו מחדש את משחק ה-Roll20 שלכם.',
+          "קראו את ההודעה ואז לחצו על Agree and start. הלוח מופיע ליד הצ'אט.",
         ],
-        firefox:
-          'ב-Firefox, פתחו את about:debugging#/runtime/this-firefox, לחצו על Load Temporary Add-on (טעינת תוסף זמני) ובחרו את הקובץ manifest.json בתיקייה של התוסף. הוא נשאר פעיל עד לסגירת Firefox.',
+        update: 'החנות מעדכנת אותו אוטומטית.',
         mod: 'ה-Mod הזה אופציונלי: התוסף עובד גם בלעדיו. התקינו אותו כדי לקבל את כרטיסי הבדיקה ואת המדריך הזה, וכדי ש-Mods אחרים יוכלו לסמן את הכרטיסים שלהם דרך ה-API שלו.',
       },
       using: {
@@ -3334,16 +3318,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'A bővítmény telepítése',
-        stores:
-          'A Chrome Web Store, a Microsoft Edge Add-ons és a Firefox Add-ons linkjei ide kerülnek, amint a bővítmény megjelenik. Addig töltsd be kicsomagolva:',
+        stores: 'A bővítmény ingyenes. A böngésződ áruházából szerezheted be:',
         steps: [
-          'Nyisd meg a böngésződ bővítményoldalát (chrome://extensions a Chrome-ban, edge://extensions az Edge-ben).',
-          'Kapcsold be a Fejlesztői módot.',
-          'Kattints a Kicsomagolt bővítmény betöltése gombra, és válaszd ki a bővítmény mappáját.',
-          'Nyisd meg vagy töltsd újra a Roll20 játékodat. A panel a chat mellett jelenik meg.',
+          'Nyisd meg a böngésződhöz tartozó linket, és telepítsd a bővítményt.',
+          'Nyisd meg vagy töltsd újra a Roll20 játékodat.',
+          'Olvasd el a tájékoztatót, majd kattints az Agree and start gombra. A panel a chat mellett jelenik meg.',
         ],
-        firefox:
-          'Firefoxban nyisd meg az about:debugging#/runtime/this-firefox oldalt, kattints a Load Temporary Add-on (ideiglenes kiegészítő betöltése) gombra, és válaszd ki a manifest.json fájlt a bővítmény mappájában. A Firefox bezárásáig marad meg.',
+        update: 'Az áruház naprakészen tartja.',
         mod: 'Ez a Mod nem kötelező: a bővítmény nélküle is működik. Telepítsd, ha szeretnéd a tesztkártyákat és ezt az útmutatót, és hogy más Modok az API-ján keresztül megjelölhessék a kártyáikat.',
       },
       using: {
@@ -3536,16 +3517,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: "Installare l'estensione",
-        stores:
-          "I link al Chrome Web Store, a Microsoft Edge Add-ons e a Firefox Add-ons verranno aggiunti qui quando l'estensione sarà pubblicata. Fino ad allora, caricala non pacchettizzata:",
+        stores: "L'estensione è gratuita. La trovi nello store del tuo browser:",
         steps: [
-          'Apri la pagina delle estensioni del browser (chrome://extensions in Chrome, edge://extensions in Edge).',
-          'Attiva la Modalità sviluppatore.',
-          "Fai clic su Carica estensione non pacchettizzata e scegli la cartella dell'estensione.",
-          'Apri o ricarica la tua partita Roll20. Il pannello compare accanto alla chat.',
+          "Apri il link per il tuo browser e installa l'estensione.",
+          'Apri o ricarica la tua partita Roll20.',
+          "Leggi l'avviso, poi fai clic su Agree and start. Il pannello compare accanto alla chat.",
         ],
-        firefox:
-          "In Firefox, apri about:debugging#/runtime/this-firefox, fai clic su Load Temporary Add-on (carica componente aggiuntivo temporaneo) e scegli il file manifest.json nella cartella dell'estensione. Resta attiva fino alla chiusura di Firefox.",
+        update: 'Lo store la mantiene aggiornata.',
         mod: "Questo Mod è facoltativo: l'estensione funziona anche senza. Installalo per avere le schede di prova e questa guida, e perché gli altri Mod possano marcare le loro schede tramite la sua API.",
       },
       using: {
@@ -3738,16 +3716,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: '拡張機能のインストール',
-        stores:
-          'Chrome Web Store、Microsoft Edge Add-ons、Firefox Add-ons へのリンクは、拡張機能の公開後にここへ追加されます。それまでは、パッケージ化されていない状態で読み込んでください:',
+        stores: '拡張機能は無料です。お使いのブラウザーのストアから入手できます:',
         steps: [
-          'ブラウザーの拡張機能ページを開きます(Chrome では chrome://extensions、Edge では edge://extensions)。',
-          '「デベロッパー モード」をオンにします。',
-          '「パッケージ化されていない拡張機能を読み込む」をクリックし、拡張機能のフォルダーを選びます。',
-          'Roll20 のゲームを開くか再読み込みします。チャットの横にパネルが表示されます。',
+          'お使いのブラウザーのリンクを開き、拡張機能をインストールします。',
+          'Roll20 のゲームを開くか再読み込みします。',
+          '表示される説明を読み、Agree and start をクリックします。チャットの横にパネルが表示されます。',
         ],
-        firefox:
-          'Firefox では about:debugging#/runtime/this-firefox を開き、Load Temporary Add-on(一時的なアドオンを読み込む)をクリックして、拡張機能のフォルダーにある manifest.json ファイルを選びます。Firefox を閉じるまで有効です。',
+        update: 'ストアが自動的に最新の状態に保ちます。',
         mod: 'この Mod は任意です。拡張機能はこれがなくても動きます。インストールすると、テストカードとこのガイドが使え、他の Mod がその API を通じてカードにマークを付けられるようになります。',
       },
       using: {
@@ -3938,16 +3913,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: '확장 프로그램 설치',
-        stores:
-          '확장 프로그램이 공개되면 Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons 링크를 여기에 추가합니다. 그때까지는 압축 해제된 상태로 로드하세요:',
+        stores: '확장 프로그램은 무료입니다. 사용하는 브라우저의 스토어에서 받으세요:',
         steps: [
-          '브라우저의 확장 프로그램 페이지를 엽니다(Chrome은 chrome://extensions, Edge는 edge://extensions).',
-          '개발자 모드를 켭니다.',
-          '압축해제된 확장 프로그램을 로드합니다를 클릭하고 확장 프로그램 폴더를 선택합니다.',
-          'Roll20 게임을 열거나 새로 고칩니다. 채팅 옆에 패널이 나타납니다.',
+          '사용하는 브라우저의 링크를 열고 확장 프로그램을 설치합니다.',
+          'Roll20 게임을 열거나 새로 고칩니다.',
+          '안내를 읽고 Agree and start를 클릭합니다. 채팅 옆에 패널이 나타납니다.',
         ],
-        firefox:
-          'Firefox에서는 about:debugging#/runtime/this-firefox를 열고 Load Temporary Add-on(임시 부가 기능 로드)을 클릭한 다음 확장 프로그램 폴더의 manifest.json 파일을 선택합니다. Firefox를 닫을 때까지 유지됩니다.',
+        update: '스토어가 최신 버전으로 유지해 줍니다.',
         mod: '이 Mod는 선택 사항으로, 확장 프로그램은 이 Mod 없이도 작동합니다. 설치하면 테스트 카드와 이 안내를 사용할 수 있고, 다른 Mod가 이 Mod의 API로 카드를 표시할 수 있습니다.',
       },
       using: {
@@ -4138,16 +4110,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Instalacja rozszerzenia',
-        stores:
-          'Linki do Chrome Web Store, Microsoft Edge Add-ons i Firefox Add-ons pojawią się tutaj po opublikowaniu rozszerzenia. Do tego czasu załaduj je jako rozpakowane:',
+        stores: 'Rozszerzenie jest bezpłatne. Pobierz je ze sklepu swojej przeglądarki:',
         steps: [
-          'Otwórz stronę rozszerzeń przeglądarki (chrome://extensions w Chrome, edge://extensions w Edge).',
-          'Włącz Tryb dewelopera.',
-          'Kliknij Załaduj rozpakowane i wybierz folder rozszerzenia.',
-          'Otwórz lub przeładuj swoją grę w Roll20. Panel pojawi się obok czatu.',
+          'Otwórz link dla swojej przeglądarki i zainstaluj rozszerzenie.',
+          'Otwórz lub przeładuj swoją grę w Roll20.',
+          'Przeczytaj informację, a potem kliknij Agree and start. Panel pojawi się obok czatu.',
         ],
-        firefox:
-          'W Firefoksie otwórz about:debugging#/runtime/this-firefox, kliknij Load Temporary Add-on (wczytaj tymczasowy dodatek) i wybierz plik manifest.json z folderu rozszerzenia. Działa do zamknięcia Firefoksa.',
+        update: 'Sklep dba o jego aktualizacje.',
         mod: 'Ten Mod jest opcjonalny: rozszerzenie działa bez niego. Zainstaluj go, aby mieć karty testowe i ten przewodnik oraz aby inne Mody mogły oznaczać swoje karty przez jego API.',
       },
       using: {
@@ -4337,16 +4306,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Instalar a extensão',
-        stores:
-          'As ligações para a Chrome Web Store, os Microsoft Edge Add-ons e os Firefox Add-ons serão adicionadas aqui quando a extensão for publicada. Até lá, carregue-a expandida:',
+        stores: 'A extensão é gratuita. Obtenha-a na loja do seu browser:',
         steps: [
-          'Abra a página de extensões do browser (chrome://extensions no Chrome, edge://extensions no Edge).',
-          'Ative o Modo de programador.',
-          'Clique em Carregar expandida e escolha a pasta da extensão.',
-          'Abra ou recarregue o seu jogo do Roll20. O painel aparece ao lado do chat.',
+          'Abra a ligação do seu browser e instale a extensão.',
+          'Abra ou recarregue o seu jogo do Roll20.',
+          'Leia o aviso e depois clique em Agree and start. O painel aparece ao lado do chat.',
         ],
-        firefox:
-          'No Firefox, abra about:debugging#/runtime/this-firefox, clique em Load Temporary Add-on (carregar extra temporário) e escolha o ficheiro manifest.json na pasta da extensão. Mantém-se até fechar o Firefox.',
+        update: 'A loja mantém-na atualizada.',
         mod: 'Este Mod é opcional: a extensão funciona sem ele. Instale-o para ter os cartões de teste e este guia, e para que outros Mods possam marcar os seus cartões através da API dele.',
       },
       using: {
@@ -4537,16 +4503,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Instalando a extensão',
-        stores:
-          'Os links para a Chrome Web Store, os Microsoft Edge Add-ons e os Firefox Add-ons serão adicionados aqui quando a extensão for publicada. Até lá, carregue-a sem compactação:',
+        stores: 'A extensão é gratuita. Baixe-a na loja do seu navegador:',
         steps: [
-          'Abra a página de extensões do navegador (chrome://extensions no Chrome, edge://extensions no Edge).',
-          'Ative o Modo do desenvolvedor.',
-          'Clique em Carregar sem compactação e escolha a pasta da extensão.',
-          'Abra ou recarregue seu jogo no Roll20. O painel aparece ao lado do chat.',
+          'Abra o link do seu navegador e instale a extensão.',
+          'Abra ou recarregue seu jogo no Roll20.',
+          'Leia o aviso e depois clique em Agree and start. O painel aparece ao lado do chat.',
         ],
-        firefox:
-          'No Firefox, abra about:debugging#/runtime/this-firefox, clique em Load Temporary Add-on (carregar extensão temporária) e escolha o arquivo manifest.json na pasta da extensão. Ela dura até o Firefox ser fechado.',
+        update: 'A loja a mantém atualizada.',
         mod: 'Este Mod é opcional: a extensão funciona sem ele. Instale-o para ter os cartões de teste e este guia, e para que outros Mods possam marcar seus cartões pela API dele.',
       },
       using: {
@@ -4738,16 +4701,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Установка расширения',
-        stores:
-          'Ссылки на Chrome Web Store, Microsoft Edge Add-ons и Firefox Add-ons появятся здесь после публикации расширения. А пока загрузите его как распакованное:',
+        stores: 'Расширение бесплатное. Установите его из магазина своего браузера:',
         steps: [
-          'Откройте страницу расширений браузера (chrome://extensions в Chrome, edge://extensions в Edge).',
-          'Включите Режим разработчика.',
-          'Нажмите Загрузить распакованное расширение и выберите папку расширения.',
-          'Откройте или перезагрузите свою игру Roll20. Панель появится рядом с чатом.',
+          'Откройте ссылку для своего браузера и установите расширение.',
+          'Откройте или перезагрузите свою игру Roll20.',
+          'Прочитайте уведомление и нажмите Agree and start. Панель появится рядом с чатом.',
         ],
-        firefox:
-          'В Firefox откройте about:debugging#/runtime/this-firefox, нажмите Load Temporary Add-on (загрузить временное дополнение) и выберите файл manifest.json в папке расширения. Оно работает до закрытия Firefox.',
+        update: 'Магазин обновляет его автоматически.',
         mod: 'Этот Mod необязателен: расширение работает и без него. Установите его, чтобы получить тестовые карточки и это руководство, а также чтобы другие Mod могли отмечать свои карточки через его API.',
       },
       using: {
@@ -4939,16 +4899,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Instalar la extensión',
-        stores:
-          'Los enlaces a Chrome Web Store, Microsoft Edge Add-ons y Firefox Add-ons se añadirán aquí cuando se publique la extensión. Hasta entonces, cárgala descomprimida:',
+        stores: 'La extensión es gratuita. Consíguela en la tienda de tu navegador:',
         steps: [
-          'Abre la página de extensiones de tu navegador (chrome://extensions en Chrome, edge://extensions en Edge).',
-          'Activa el Modo de desarrollador.',
-          'Haz clic en Cargar descomprimida y elige la carpeta de la extensión.',
-          'Abre o recarga tu partida de Roll20. El panel aparece junto al chat.',
+          'Abre el enlace de tu navegador e instala la extensión.',
+          'Abre o recarga tu partida de Roll20.',
+          'Lee el aviso y luego haz clic en Agree and start. El panel aparece junto al chat.',
         ],
-        firefox:
-          'En Firefox, abre about:debugging#/runtime/this-firefox, haz clic en Load Temporary Add-on (cargar complemento temporal) y elige el archivo manifest.json de la carpeta de la extensión. Dura hasta que se cierra Firefox.',
+        update: 'La tienda la mantiene actualizada.',
         mod: 'Este Mod es opcional: la extensión funciona sin él. Instálalo para tener las tarjetas de prueba y esta guía, y para que otros Mods puedan marcar sus tarjetas mediante su API.',
       },
       using: {
@@ -5140,16 +5097,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Installera tillägget',
-        stores:
-          'Länkar till Chrome Web Store, Microsoft Edge Add-ons och Firefox Add-ons läggs till här när tillägget har publicerats. Fram till dess kan du läsa in det okomprimerat:',
+        stores: 'Tillägget är gratis. Hämta det i webbläsarens butik:',
         steps: [
-          'Öppna webbläsarens tilläggssida (chrome://extensions i Chrome, edge://extensions i Edge).',
-          'Slå på Utvecklarläge.',
-          'Klicka på Läs in okomprimerat tillägg och välj tilläggets mapp.',
-          'Öppna eller ladda om ditt Roll20-spel. Panelen visas bredvid chatten.',
+          'Öppna länken för din webbläsare och installera tillägget.',
+          'Öppna eller ladda om ditt Roll20-spel.',
+          'Läs meddelandet och klicka sedan på Agree and start. Panelen visas bredvid chatten.',
         ],
-        firefox:
-          'Öppna about:debugging#/runtime/this-firefox i Firefox, klicka på Load Temporary Add-on (läs in tillfälligt tillägg) och välj filen manifest.json i tilläggets mapp. Det finns kvar tills Firefox stängs.',
+        update: 'Butiken håller det uppdaterat.',
         mod: 'Den här Mod:en är valfri: tillägget fungerar utan den. Installera den för att få testkorten och den här guiden, och för att andra Mods ska kunna markera sina kort via dess API.',
       },
       using: {
@@ -5341,16 +5295,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Uzantıyı kurmak',
-        stores:
-          'Uzantı yayımlandığında Chrome Web Store, Microsoft Edge Add-ons ve Firefox Add-ons bağlantıları buraya eklenecek. O zamana kadar uzantıyı paketlenmemiş olarak yükleyin:',
+        stores: 'Uzantı ücretsizdir. Tarayıcınızın mağazasından edinin:',
         steps: [
-          "Tarayıcınızın uzantılar sayfasını açın (Chrome'da chrome://extensions, Edge'de edge://extensions).",
-          'Geliştirici modunu açın.',
-          "Paketlenmemiş öğe yükle'ye tıklayın ve uzantının klasörünü seçin.",
-          'Roll20 oyununuzu açın ya da yeniden yükleyin. Panel sohbetin yanında görünür.',
+          'Tarayıcınızın bağlantısını açın ve uzantıyı kurun.',
+          'Roll20 oyununuzu açın ya da yeniden yükleyin.',
+          'Bildirimi okuyun, ardından Agree and start düğmesine tıklayın. Panel sohbetin yanında görünür.',
         ],
-        firefox:
-          'Firefox’ta about:debugging#/runtime/this-firefox adresini açın, Load Temporary Add-on (geçici eklenti yükle) düğmesine tıklayın ve uzantının klasöründeki manifest.json dosyasını seçin. Firefox kapanana kadar kalır.',
+        update: 'Mağaza uzantıyı güncel tutar.',
         mod: "Bu Mod isteğe bağlıdır: uzantı onsuz da çalışır. Test kartlarını ve bu kılavuzu edinmek ve diğer Modların kartlarını onun API'si üzerinden işaretleyebilmesi için kurun.",
       },
       using: {
@@ -5543,16 +5494,13 @@ const ModPanelMod = (() => {
       },
       install: {
         heading: 'Встановлення розширення',
-        stores:
-          'Посилання на Chrome Web Store, Microsoft Edge Add-ons і Firefox Add-ons зʼявляться тут після публікації розширення. А доти завантажте його як розпаковане:',
+        stores: 'Розширення безкоштовне. Встановіть його з магазину свого браузера:',
         steps: [
-          'Відкрийте сторінку розширень браузера (chrome://extensions у Chrome, edge://extensions в Edge).',
-          'Увімкніть Режим розробника.',
-          'Натисніть Завантажити розпаковане розширення й виберіть папку розширення.',
-          'Відкрийте або перезавантажте свою гру Roll20. Панель зʼявиться поруч із чатом.',
+          'Відкрийте посилання для свого браузера й встановіть розширення.',
+          'Відкрийте або перезавантажте свою гру Roll20.',
+          'Прочитайте сповіщення й натисніть Agree and start. Панель зʼявиться поруч із чатом.',
         ],
-        firefox:
-          'У Firefox відкрийте about:debugging#/runtime/this-firefox, натисніть Load Temporary Add-on (завантажити тимчасовий додаток) і виберіть файл manifest.json у папці розширення. Воно діє до закриття Firefox.',
+        update: 'Магазин оновлює його автоматично.',
         mod: 'Цей Mod необовʼязковий: розширення працює і без нього. Встановіть його, щоб отримати тестові картки й цей посібник, а також щоб інші Mod могли позначати свої картки через його API.',
       },
       using: {
@@ -6212,6 +6160,19 @@ const ModPanelMod = (() => {
   }
 
   /**
+   * Builds the list of store pages for the extension, one per browser.
+   *
+   * @returns {string} HTML.
+   */
+  function buildStoreList() {
+    const items = STORE_LINKS.map(
+      ({ browser, name, url }) =>
+        `<li style="${STYLE.li}">${browser}: <a href="${url}" style="${STYLE.link}">${name}</a></li>`
+    );
+    return `<ul>${items.join('')}</ul>`;
+  }
+
+  /**
    * Builds the Help handout.
    *
    * @param {string} locale Locale code.
@@ -6242,7 +6203,7 @@ const ModPanelMod = (() => {
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', p('overview.body') + p('overview.unchanged'))}
-    ${section('install', p('install.stores') + list(raw('install.steps'), true) + p('install.firefox') + p('install.mod'))}
+    ${section('install', p('install.stores') + buildStoreList() + list(raw('install.steps'), true) + p('install.update') + p('install.mod'))}
     ${section('using', list(raw('using.points')))}
     ${section('testing', p('testing.intro') + list(raw('testing.points')))}
     ${section('authors', p('authors.intro') + codeBlock(MARKER_EXAMPLE) + list(raw('authors.points')) + p('authors.apiIntro') + codeBlock(API_EXAMPLE) + p('authors.fallbackIntro') + codeBlock(FALLBACK_EXAMPLE))}

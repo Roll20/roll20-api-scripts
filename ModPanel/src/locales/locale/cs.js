@@ -108,16 +108,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Instalace rozšíření',
-      stores:
-        'Odkazy na Chrome Web Store, Microsoft Edge Add-ons a Firefox Add-ons sem přibudou, až bude rozšíření zveřejněno. Do té doby ho načti rozbalené:',
+      stores: 'Rozšíření je zdarma. Najdeš ho v obchodě svého prohlížeče:',
       steps: [
-        'Otevři stránku rozšíření v prohlížeči (chrome://extensions v Chrome, edge://extensions v Edge).',
-        'Zapni Režim pro vývojáře.',
-        'Klikni na Načíst rozbalené a vyber složku rozšíření.',
-        'Otevři nebo znovu načti svou hru v Roll20. Panel se objeví vedle chatu.',
+        'Otevři odkaz pro svůj prohlížeč a nainstaluj rozšíření.',
+        'Otevři nebo znovu načti svou hru v Roll20.',
+        'Přečti si upozornění a pak klikni na Agree and start. Panel se objeví vedle chatu.',
       ],
-      firefox:
-        'Ve Firefoxu otevři about:debugging#/runtime/this-firefox, klikni na Load Temporary Add-on (načíst dočasný doplněk) a vyber soubor manifest.json ve složce rozšíření. Vydrží do zavření Firefoxu.',
+      update: 'Obchod ho udržuje aktuální.',
       mod: 'Tento Mod je volitelný: rozšíření funguje i bez něj. Nainstaluj ho, abys měl testovací karty a tento návod a aby jiné Mody mohly své karty označovat přes jeho API.',
     },
     using: {

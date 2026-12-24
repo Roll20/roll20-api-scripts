@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: "Installare l'estensione",
-      stores:
-        "I link al Chrome Web Store, a Microsoft Edge Add-ons e a Firefox Add-ons verranno aggiunti qui quando l'estensione sarà pubblicata. Fino ad allora, caricala non pacchettizzata:",
+      stores: "L'estensione è gratuita. La trovi nello store del tuo browser:",
       steps: [
-        'Apri la pagina delle estensioni del browser (chrome://extensions in Chrome, edge://extensions in Edge).',
-        'Attiva la Modalità sviluppatore.',
-        "Fai clic su Carica estensione non pacchettizzata e scegli la cartella dell'estensione.",
-        'Apri o ricarica la tua partita Roll20. Il pannello compare accanto alla chat.',
+        "Apri il link per il tuo browser e installa l'estensione.",
+        'Apri o ricarica la tua partita Roll20.',
+        "Leggi l'avviso, poi fai clic su Agree and start. Il pannello compare accanto alla chat.",
       ],
-      firefox:
-        "In Firefox, apri about:debugging#/runtime/this-firefox, fai clic su Load Temporary Add-on (carica componente aggiuntivo temporaneo) e scegli il file manifest.json nella cartella dell'estensione. Resta attiva fino alla chiusura di Firefox.",
+      update: 'Lo store la mantiene aggiornata.',
       mod: "Questo Mod è facoltativo: l'estensione funziona anche senza. Installalo per avere le schede di prova e questa guida, e perché gli altri Mod possano marcare le loro schede tramite la sua API.",
     },
     using: {

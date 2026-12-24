@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Die Erweiterung installieren',
-      stores:
-        'Links zum Chrome Web Store, zu Microsoft Edge Add-ons und zu Firefox Add-ons werden hier ergänzt, sobald die Erweiterung veröffentlicht ist. Bis dahin lade sie entpackt:',
+      stores: 'Die Erweiterung ist kostenlos. Du bekommst sie im Store deines Browsers:',
       steps: [
-        'Öffne die Erweiterungsseite deines Browsers (chrome://extensions in Chrome, edge://extensions in Edge).',
-        'Schalte den Entwicklermodus ein.',
-        'Klicke auf Entpackte Erweiterung laden und wähle den Ordner der Erweiterung.',
-        'Öffne oder lade dein Roll20-Spiel neu. Das Panel erscheint neben dem Chat.',
+        'Öffne den Link für deinen Browser und installiere die Erweiterung.',
+        'Öffne oder lade dein Roll20-Spiel neu.',
+        'Lies den Hinweis und klicke dann auf „Agree and start“. Das Panel erscheint neben dem Chat.',
       ],
-      firefox:
-        'Öffne in Firefox about:debugging#/runtime/this-firefox, klicke auf „Load Temporary Add-on“ (Temporäres Add-on laden) und wähle die Datei manifest.json im Ordner der Erweiterung. Sie bleibt, bis Firefox geschlossen wird.',
+      update: 'Der Store hält sie aktuell.',
       mod: 'Dieser Mod ist optional: Die Erweiterung funktioniert auch ohne ihn. Installiere ihn für die Testkarten und diese Anleitung, und damit andere Mods ihre Karten über seine API markieren können.',
     },
     using: {

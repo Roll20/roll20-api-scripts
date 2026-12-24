@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'De extensie installeren',
-      stores:
-        'Links naar de Chrome Web Store, Microsoft Edge Add-ons en Firefox Add-ons komen hier zodra de extensie gepubliceerd is. Laad haar tot dan uitgepakt:',
+      stores: 'De extensie is gratis. Je vindt haar in de winkel van je browser:',
       steps: [
-        'Open de extensiepagina van je browser (chrome://extensions in Chrome, edge://extensions in Edge).',
-        'Zet de Ontwikkelaarsmodus aan.',
-        'Klik op Uitgepakte extensie laden en kies de map van de extensie.',
-        'Open of herlaad je Roll20-spel. Het paneel verschijnt naast de chat.',
+        'Open de link voor je browser en installeer de extensie.',
+        'Open of herlaad je Roll20-spel.',
+        'Lees de melding en klik daarna op Agree and start. Het paneel verschijnt naast de chat.',
       ],
-      firefox:
-        'Open in Firefox about:debugging#/runtime/this-firefox, klik op Load Temporary Add-on (tijdelijke add-on laden) en kies het bestand manifest.json in de map van de extensie. Dit blijft werken tot Firefox wordt gesloten.',
+      update: 'De winkel houdt haar up-to-date.',
       mod: 'Deze Mod is optioneel: de extensie werkt ook zonder. Installeer hem voor de testkaarten en deze handleiding, en zodat andere Mods hun kaarten via zijn API kunnen markeren.',
     },
     using: {

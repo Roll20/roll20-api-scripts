@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'A bővítmény telepítése',
-      stores:
-        'A Chrome Web Store, a Microsoft Edge Add-ons és a Firefox Add-ons linkjei ide kerülnek, amint a bővítmény megjelenik. Addig töltsd be kicsomagolva:',
+      stores: 'A bővítmény ingyenes. A böngésződ áruházából szerezheted be:',
       steps: [
-        'Nyisd meg a böngésződ bővítményoldalát (chrome://extensions a Chrome-ban, edge://extensions az Edge-ben).',
-        'Kapcsold be a Fejlesztői módot.',
-        'Kattints a Kicsomagolt bővítmény betöltése gombra, és válaszd ki a bővítmény mappáját.',
-        'Nyisd meg vagy töltsd újra a Roll20 játékodat. A panel a chat mellett jelenik meg.',
+        'Nyisd meg a böngésződhöz tartozó linket, és telepítsd a bővítményt.',
+        'Nyisd meg vagy töltsd újra a Roll20 játékodat.',
+        'Olvasd el a tájékoztatót, majd kattints az Agree and start gombra. A panel a chat mellett jelenik meg.',
       ],
-      firefox:
-        'Firefoxban nyisd meg az about:debugging#/runtime/this-firefox oldalt, kattints a Load Temporary Add-on (ideiglenes kiegészítő betöltése) gombra, és válaszd ki a manifest.json fájlt a bővítmény mappájában. A Firefox bezárásáig marad meg.',
+      update: 'Az áruház naprakészen tartja.',
       mod: 'Ez a Mod nem kötelező: a bővítmény nélküle is működik. Telepítsd, ha szeretnéd a tesztkártyákat és ezt az útmutatót, és hogy más Modok az API-ján keresztül megjelölhessék a kártyáikat.',
     },
     using: {

@@ -109,16 +109,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Instal·lar l’extensió',
-      stores:
-        'Els enllaços a Chrome Web Store, Microsoft Edge Add-ons i Firefox Add-ons s’afegiran aquí quan es publiqui l’extensió. Fins aleshores, carrega-la desempaquetada:',
+      stores: 'L’extensió és gratuïta. Aconsegueix-la a la botiga del teu navegador:',
       steps: [
-        'Obre la pàgina d’extensions del navegador (chrome://extensions a Chrome, edge://extensions a Edge).',
-        'Activa el Mode de desenvolupador.',
-        'Fes clic a Carrega l’extensió desempaquetada i tria la carpeta de l’extensió.',
-        'Obre o torna a carregar la partida de Roll20. El panell apareix al costat del xat.',
+        'Obre l’enllaç del teu navegador i instal·la l’extensió.',
+        'Obre o torna a carregar la partida de Roll20.',
+        'Llegeix l’avís i després fes clic a Agree and start. El panell apareix al costat del xat.',
       ],
-      firefox:
-        'Al Firefox, obre about:debugging#/runtime/this-firefox, fes clic a Load Temporary Add-on (carrega un complement temporal) i tria el fitxer manifest.json de la carpeta de l’extensió. Dura fins que es tanca el Firefox.',
+      update: 'La botiga la manté actualitzada.',
       mod: 'Aquest Mod és opcional: l’extensió funciona sense ell. Instal·la’l per tenir les targetes de prova i aquesta guia, i perquè altres Mods puguin marcar les seves targetes mitjançant la seva API.',
     },
     using: {
