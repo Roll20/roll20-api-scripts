@@ -108,16 +108,13 @@ const TRANSLATION = {
     },
     install: {
       heading: 'Installing the Extension',
-      stores:
-        'Links to the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons will be added here when the extension is published. Until then, load it unpacked:',
+      stores: "The extension is free. Get it from your browser's store:",
       steps: [
-        "Open your browser's extensions page (chrome://extensions in Chrome, edge://extensions in Edge).",
-        'Switch on Developer mode.',
-        "Click Load unpacked and choose the extension's folder.",
-        'Open or reload your Roll20 game. The panel appears beside the chat.',
+        'Open the link for your browser and install the extension.',
+        'Open or reload your Roll20 game.',
+        'Read the notice, then click Agree and start. The panel appears beside the chat.',
       ],
-      firefox:
-        "In Firefox, open about:debugging#/runtime/this-firefox, click Load Temporary Add-on and choose the manifest.json file in the extension's folder. It lasts until Firefox closes.",
+      update: 'The store keeps it up to date.',
       mod: 'This Mod is optional: the extension works without it. Install it to get the test cards and this guide, and so other Mods can mark their cards through its API.',
     },
     using: {

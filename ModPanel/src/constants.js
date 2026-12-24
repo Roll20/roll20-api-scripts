@@ -47,6 +47,25 @@ export const AUTHOR_LINKS = {
   },
 };
 
+// Where to get the extension: the browser, and its store's name and page (not translated).
+export const STORE_LINKS = [
+  {
+    browser: 'Chrome',
+    name: 'Chrome Web Store',
+    url: 'https://chromewebstore.google.com/detail/mod-panel-for-roll20/opkeelgblgfeianjifppgbolfennkooi',
+  },
+  {
+    browser: 'Microsoft Edge',
+    name: 'Microsoft Edge Add-ons',
+    url: 'https://microsoftedge.microsoft.com/addons/detail/mod-panel-for-roll20/elbpdnkepndneekifepkopcikbakbgpn',
+  },
+  {
+    browser: 'Firefox 140+',
+    name: 'Firefox Add-ons',
+    url: 'https://addons.mozilla.org/firefox/addon/mod-panel-for-roll20/',
+  },
+];
+
 // Default configuration for new installs.
 export const DEFAULT_CONFIG = {
   language: DEFAULT_LOCALE,

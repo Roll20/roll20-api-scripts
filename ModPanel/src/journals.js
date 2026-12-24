@@ -9,6 +9,7 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
   SETTINGS,
+  STORE_LINKS,
 } from './constants.js';
 import { button, buildButtonGrid } from './buttons.js';
 import { STYLE, codeBlock, handoutHeader, list, table, upsertHandout } from './handouts.js';
@@ -69,6 +70,19 @@ export function buildLocaleButton(locale, current) {
 }
 
 /**
+ * Builds the list of store pages for the extension, one per browser.
+ *
+ * @returns {string} HTML.
+ */
+function buildStoreList() {
+  const items = STORE_LINKS.map(
+    ({ browser, name, url }) =>
+      `<li style="${STYLE.li}">${browser}: <a href="${url}" style="${STYLE.link}">${name}</a></li>`
+  );
+  return `<ul>${items.join('')}</ul>`;
+}
+
+/**
  * Builds the Help handout.
  *
  * @param {string} locale Locale code.
@@ -99,7 +113,7 @@ export function buildHelpHtml(locale) {
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', p('overview.body') + p('overview.unchanged'))}
-    ${section('install', p('install.stores') + list(raw('install.steps'), true) + p('install.firefox') + p('install.mod'))}
+    ${section('install', p('install.stores') + buildStoreList() + list(raw('install.steps'), true) + p('install.update') + p('install.mod'))}
     ${section('using', list(raw('using.points')))}
     ${section('testing', p('testing.intro') + list(raw('testing.points')))}
     ${section('authors', p('authors.intro') + codeBlock(MARKER_EXAMPLE) + list(raw('authors.points')) + p('authors.apiIntro') + codeBlock(API_EXAMPLE) + p('authors.fallbackIntro') + codeBlock(FALLBACK_EXAMPLE))}

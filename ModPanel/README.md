@@ -12,14 +12,17 @@ It changes only what your browser shows. Nothing is removed from the game or its
 
 ### Installing it
 
-Links to the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons will be added when the extension is published. Until then, load it unpacked:
+The extension is free. Get it from your browser's store:
 
-1. Open your browser's extensions page (`chrome://extensions` in Chrome, `edge://extensions` in Edge).
-2. Switch on **Developer mode**.
-3. Click **Load unpacked** and choose the extension's folder.
-4. Open or reload your Roll20 game. The panel appears beside the chat.
+- Chrome: [Chrome Web Store](https://chromewebstore.google.com/detail/mod-panel-for-roll20/opkeelgblgfeianjifppgbolfennkooi)
+- Microsoft Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/mod-panel-for-roll20/elbpdnkepndneekifepkopcikbakbgpn)
+- Firefox 140 or later: [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/mod-panel-for-roll20/)
 
-In Firefox, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose the `manifest.json` file in the extension's folder. It lasts until Firefox closes.
+1. Open the link for your browser and install the extension.
+2. Open or reload your Roll20 game.
+3. Read the notice, then click **Agree and start**. The panel appears beside the chat.
+
+The store keeps it up to date.
 
 ### Using it
 

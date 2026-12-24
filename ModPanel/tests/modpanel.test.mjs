@@ -288,18 +288,25 @@ test('the Help handout is GM only and covers the extension, Mod authors and priv
   const handout = g.handout(HELP);
   assert.equal(handout.get('inplayerjournals') || '', '');
   const notes = decode(handout.get('notes'));
-  assert.match(notes, /Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons/);
-  assert.match(notes, /Load unpacked/);
+  assert.match(
+    notes,
+    /href="https:\/\/chromewebstore\.google\.com\/detail\/mod-panel-for-roll20\//
+  );
+  assert.match(notes, /href="https:\/\/microsoftedge\.microsoft\.com\/addons\/detail\/mod-panel/);
+  assert.match(
+    notes,
+    /href="https:\/\/addons\.mozilla\.org\/firefox\/addon\/mod-panel-for-roll20\//
+  );
+  assert.match(notes, /Agree and start/);
+  assert.doesNotMatch(notes, /unpacked|Developer mode|about:debugging/);
   assert.match(
     notes,
     /MODPANEL\|&lt;mod&gt;\|&lt;key&gt;\|&lt;title&gt;|MODPANEL\|<mod>\|<key>\|<title>/
   );
   assert.match(notes, /ModPanel\.tag\('mymod', 'turn-prompt', 'Turn prompt'\)/);
   assert.match(notes, /globalThis\.ModPanel\s+\? globalThis\.ModPanel\.tag\(mod, key, title\)/);
-  assert.match(notes, /about:debugging#\/runtime\/this-firefox/);
   assert.match(notes, /no more private than a whisper in chat/);
   assert.match(notes, /allowPlayerTest/);
-  assert.doesNotMatch(notes, /https?:\/\/(chrome|chromewebstore|microsoftedge|addons)/);
 });
 
 test('the Help handout switches language from its Languages table', () => {
