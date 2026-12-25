@@ -537,22 +537,6 @@ export const getConeEndPts2 = function (aoeType, oPt, coneDirection, coneWidth, 
   return [oPt, getConeEndPt(oPt, sideLength, th1), getConeEndPt(oPt, sideLength, th2)];
 };
 
-/**
- * Projects a 5e cone side end relative to a local origin at (rad, rad), for building the cone outline path inside
- * its own bounding box. Not rounded. Angle in radians, 0 = straight up, clockwise.
- *
- * @param {number} rad - Side length in pixels; also the local origin offset.
- * @param {number} theta - Bearing in radians.
- * @returns {pt} The end point in path-local pixel coordinates.
- */
-export const get5eConePathPt = function (rad, theta) {
-  const deg2rad = Math.PI / 180;
-  //change in "normal" polar coord conversion due to 0deg being straight up and positive Y being "down"
-  const x = rad + rad * Math.sin(theta);
-  const y = rad + rad * Math.cos(theta + deg2rad * 180);
-  return new pt(x, y);
-};
-
 //clockwise ordering of corner points of cell
 /**
  * Returns the corners of a rectangle centred on (i, j), in clockwise order starting at the upper-left, with the

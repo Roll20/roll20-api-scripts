@@ -6,8 +6,9 @@ import { updateAoELink } from './links.js';
 import { sayError } from './chat.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
 import {
-  build5eCone,
+  build5eConeOutline,
   buildCirclePath,
+  buildRoundConeOutline,
   buildSquarePath,
   buildWallPath,
   createPath,
@@ -181,19 +182,20 @@ const radiusOf = (link, originPtPx, controlPtPx) =>
  */
 const outlineOf = function (link, originPtPx, controlPtPx, wallParams) {
   switch (link.aoeType) {
-    case '5econe': {
-      const rad = radiusOf(link, originPtPx, controlPtPx);
-      const z = rad / (2 * Math.sin(Math.atan(0.5))) - rad;
-      const pathstring = build5eCone(rad, z, 53.14, getAngle2ControlToken(originPtPx, controlPtPx));
-      return { pathstring, height: rad * 2, width: rad * 2, left: originPtPx.x - z, top: originPtPx.y - z };
-    }
+    case '5econe':
+      return build5eConeOutline(
+        originPtPx,
+        radiusOf(link, originPtPx, controlPtPx),
+        getAngle2ControlToken(originPtPx, controlPtPx),
+      );
     case 'cone':
-    case 'PFcone': {
-      const coneDirection = getAngle2ControlToken(originPtPx, controlPtPx);
-      const rad = radiusOf(link, originPtPx, controlPtPx);
-      const pathstring = buildCirclePath(rad, link.coneWidth, coneDirection);
-      return { pathstring, height: rad * 2, width: rad * 2, left: originPtPx.x, top: originPtPx.y };
-    }
+    case 'PFcone':
+      return buildRoundConeOutline(
+        originPtPx,
+        radiusOf(link, originPtPx, controlPtPx),
+        link.coneWidth,
+        getAngle2ControlToken(originPtPx, controlPtPx),
+      );
     case 'square': {
       let rad = link.radius;
       if (link.radius === 'variable' && !link.aoeFloat) {
@@ -210,7 +212,7 @@ const outlineOf = function (link, originPtPx, controlPtPx, wallParams) {
     case 'circle':
     case 'PFcircle': {
       const rad = radiusOf(link, originPtPx, controlPtPx);
-      const pathstring = buildCirclePath(rad, 360, 0);
+      const pathstring = buildCirclePath(rad);
       return { pathstring, height: rad * 2, width: rad * 2, left: originPtPx.x, top: originPtPx.y };
     }
     case 'wall':
