@@ -70,7 +70,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   const { api } = await game();
   const welcome = api.allChat();
   assert.match(welcome, /^\/w gm /);
-  assert.match(welcome, /SmartAoE 1\.2\.0<\/strong> is ready/);
+  assert.match(welcome, /SmartAoE 1\.2\.1<\/strong> is ready/);
   assert.match(welcome, /!smartaoe spells/);
   assert.match(welcome, /Show the ready message at load/);
   assert.equal(api.aoeState().notices.installed, true);
@@ -86,7 +86,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   third.sandbox.state = state;
   await third.ready();
   const ready = third.allChat();
-  assert.match(ready, /SmartAoE 1\.2\.0<\/strong> is ready\./);
+  assert.match(ready, /SmartAoE 1\.2\.1<\/strong> is ready\./);
   assert.match(ready, /!smartaoe set showReadyMessage off/);
   assert.match(ready, /journal\.roll20\.net\/handout\//, 'Help opens the handout');
 });
