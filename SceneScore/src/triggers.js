@@ -250,10 +250,11 @@ export function matchesName(name, wanted) {
  *
  * @param {object} trigger Trigger.
  * @param {object} token Token.
+ * @param {string} [layer] The layer to judge it by, if not the one it is on now.
  * @returns {boolean} True when it is.
  */
-export function matchesToken(trigger, token) {
-  if (token.get('layer') !== 'objects' && !getConfig().hiddenTokens) {
+export function matchesToken(trigger, token, layer = token.get('layer')) {
+  if (layer !== 'objects' && !getConfig().hiddenTokens) {
     return false;
   }
   if (trigger.name) {

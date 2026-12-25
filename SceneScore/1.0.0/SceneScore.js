@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.0.0
- * Built: 2026-12-25T04:12:32.848Z
+ * Built: 2026-12-25T04:13:04.549Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -13470,10 +13470,11 @@ const SceneScoreMod = (() => {
    *
    * @param {object} trigger Trigger.
    * @param {object} token Token.
+   * @param {string} [layer] The layer to judge it by, if not the one it is on now.
    * @returns {boolean} True when it is.
    */
-  function matchesToken(trigger, token) {
-    if (token.get('layer') !== 'objects' && !getConfig().hiddenTokens) {
+  function matchesToken(trigger, token, layer = token.get('layer')) {
+    if (layer !== 'objects' && !getConfig().hiddenTokens) {
       return false;
     }
     if (trigger.name) {
@@ -14343,7 +14344,10 @@ const SceneScoreMod = (() => {
       return;
     }
     const page = token.get('pageid');
-    const about = (trigger) => matchesToken(trigger, token);
+    // DeathTracker may have moved the body to another layer already, so a hit
+    // counts if the token was in sight before it.
+    const layer = now < was ? prev.layer : undefined;
+    const about = (trigger) => matchesToken(trigger, token, layer);
     if (was > 0 && now <= 0) {
       fire('death', page, about);
     } else if (was <= 0 && now > 0) {

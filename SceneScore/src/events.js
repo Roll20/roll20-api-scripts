@@ -115,7 +115,10 @@ function checkPoints(token, prev) {
     return;
   }
   const page = token.get('pageid');
-  const about = (trigger) => matchesToken(trigger, token);
+  // DeathTracker may have moved the body to another layer already, so a hit
+  // counts if the token was in sight before it.
+  const layer = now < was ? prev.layer : undefined;
+  const about = (trigger) => matchesToken(trigger, token, layer);
   if (was > 0 && now <= 0) {
     fire('death', page, about);
   } else if (was <= 0 && now > 0) {

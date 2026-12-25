@@ -355,6 +355,36 @@ test('dropping to 0 HP plays once for a group, and not for hidden tokens', () =>
   assert.equal(plays(), 0, 'a bar being set up is not a death');
 });
 
+/** Another Mod that, like DeathTracker, moves the dead to another layer before SceneScore hears. */
+const undertaker = (layer) => `on('change:graphic', (token, prev) => {
+  if (prev.bar1_value > 0 && token.get('bar1_value') <= 0) { token.set('layer', '${layer}'); }
+});`;
+
+test('a death is heard when DeathTracker moves the body first, but not for hidden tokens', () => {
+  for (const layer of ['map', 'gmlayer']) {
+    const game = createGame({ before: undertaker(layer) });
+    game.connect();
+    game.run('set cooldown 0');
+    const bang = playlist(game, 'effect', 'Bang', ['element 7']);
+    const crunch = playlist(game, 'effect', 'Crunch', ['element 8']);
+    const thud = playlist(game, 'effect', 'Thud', ['element 9']);
+    game.run(`trigger add death ${bang} name=Goblin`);
+    game.run(`trigger add damage ${crunch} amount=5`);
+    const area = token(game, { width: 700, height: 700, layer: 'gmlayer' });
+    game.run(`trigger add leave ${thud} name=Goblin`, { selected: area });
+    const goblin = token(game, { name: 'Goblin 1', bar1_value: 7 });
+    const hidden = token(game, { name: 'Goblin 2', bar1_value: 7, layer: 'gmlayer' });
+    game.change(goblin, { left: 10 });
+    const from = game.chat.length;
+    game.change(hidden, { bar1_value: 0 });
+    assert.deepEqual(game.orders(from), [], 'it was hidden before the hit');
+    game.change(goblin, { bar1_value: 0 });
+    assert.equal(goblin.get('layer'), layer);
+    // Leaving the token layer still counts as leaving the area.
+    assert.deepEqual(game.orders(from), ['play element 7 100 once', 'play element 9 100 once']);
+  }
+});
+
 test('healing, damage and who they are about', () => {
   const { game, plays } = effectGame('revive', 'who=players');
   const hero = token(game, { represents: 'hero', bar1_value: 0 });
