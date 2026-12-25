@@ -399,6 +399,7 @@ const TRANSLATION = {
       points: [
         'Els disparadors de pàgina fan servir la pàgina que estàs mirant quan els afegeixes, no la dels jugadors.',
         'Per a una zona, posa-hi una fitxa a sobre, selecciona-la i afegeix el disparador. La fitxa pot ser a qualsevol capa.',
+        'Una zona només sona mentre els jugadors, o un jugador separat dels altres, són a la seva pàgina.',
         'Per a una porta concreta, obre-la o tanca-la primer i després tria l’opció de l’última porta.',
         'Les fitxes de la capa del DJ no fan sonar res, tret que ho activis a Configuració.',
         'El dany, la curació i els 0 PV segueixen la barra de la fitxa triada a Configuració.',

@@ -395,6 +395,7 @@ const TRANSLATION = {
       points: [
         'Wyzwalacze stron dotyczą strony, którą oglądasz przy ich dodawaniu, a nie tej, na której są gracze.',
         'Aby wyznaczyć obszar, połóż na nim żeton, zaznacz go, a potem dodaj wyzwalacz. Żeton może leżeć na dowolnej warstwie.',
+        'Obszar gra tylko wtedy, gdy na jego stronie są gracze lub gracz oddzielony od reszty.',
         'Jeśli chodzi o konkretne drzwi, najpierw je otwórz lub zamknij, a potem wybierz Ostatnie drzwi.',
         'Żetony na warstwie MG niczego nie odtwarzają, chyba że włączysz to w Ustawieniach.',
         'Obrażenia, leczenie i 0 PW są odczytywane z paska żetonu wybranego w Ustawieniach.',

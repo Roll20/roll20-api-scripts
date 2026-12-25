@@ -397,6 +397,7 @@ const TRANSLATION = {
       points: [
         'Utlösare för sidor använder den sida du tittar på när du lägger till dem, inte den som spelarna är på.',
         'För ett område lägger du en token över det, markerar den och lägger sedan till utlösaren. Den kan ligga på vilket lager som helst.',
+        'Ett område spelar bara medan spelarna, eller en spelare som har flyttats från de andra, är på dess sida.',
         'För en viss dörr öppnar eller stänger du först dörren och väljer sedan ”Senaste dörren”.',
         'Tokens på SL-lagret spelar ingenting om du inte slår på det under Inställningar.',
         'Skada, helning och 0 KP följer den tokenmätare som valts under Inställningar.',

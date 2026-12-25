@@ -401,6 +401,7 @@ const TRANSLATION = {
       points: [
         'I trigger di pagina usano la pagina che stai guardando quando li aggiungi, non quella dei giocatori.',
         'Per un’area, mettici sopra un token, selezionalo, poi aggiungi il trigger. Il token può essere su qualsiasi livello.',
+        'Un’area suona solo mentre i giocatori, o un giocatore separato dagli altri, sono sulla sua pagina.',
         'Per una porta specifica, prima aprila o chiudila, poi scegli l’opzione dell’ultima porta.',
         'I token sul livello GM non avviano nulla, a meno che tu non lo attivi nelle Impostazioni.',
         'Danni, cure e 0 PF seguono la barra del token scelta nelle Impostazioni.',

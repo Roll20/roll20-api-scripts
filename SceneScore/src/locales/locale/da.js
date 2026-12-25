@@ -398,6 +398,7 @@ const TRANSLATION = {
       points: [
         'Sidetriggere bruger den side, du ser på, når du tilføjer dem, ikke den, spillerne er på.',
         'Til et område skal du lægge et token over det, vælge tokenet og så tilføje triggeren. Tokenet kan ligge på et hvilket som helst lag.',
+        'Et område afspiller kun, mens spillerne, eller en spiller der er flyttet væk fra de andre, er på dets side.',
         'Til én bestemt dør skal du først åbne eller lukke døren og derefter vælge ”Sidste dør”.',
         'Tokens på GM-laget afspiller ikke noget, medmindre du slår det til under Indstillinger.',
         'Skade, heling og 0 HP følger den tokenbjælke, der er valgt under Indstillinger.',

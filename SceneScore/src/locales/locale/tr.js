@@ -400,6 +400,7 @@ const TRANSLATION = {
       points: [
         'Sayfa tetikleyicileri, oyuncuların bulunduğu sayfayı değil, eklediğiniz sırada baktığınız sayfayı kullanır.',
         'Bir alan için üzerine bir token koyun, o token’ı seçin, sonra tetikleyiciyi ekleyin. Token herhangi bir katmanda olabilir.',
+        'Bir alan yalnızca oyuncular ya da diğerlerinden ayrılmış bir oyuncu onun sayfasındayken çalar.',
         'Belirli bir kapı için önce o kapıyı açın ya da kapatın, sonra Son kapı seçeneğini kullanın.',
         'Ayarlar’dan açmadığınız sürece GM katmanındaki token’lar hiçbir şey çalmaz.',
         'Hasar, iyileşme ve 0 HP, Ayarlar’da seçilen token çubuğunu izler.',

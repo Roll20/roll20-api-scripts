@@ -400,6 +400,7 @@ const TRANSLATION = {
       points: [
         'Los disparadores de página usan la página que estás viendo al añadirlos, no la de los jugadores.',
         'Para una zona, pon una ficha encima, selecciónala y añade el disparador. La ficha puede estar en cualquier capa.',
+        'Una zona solo suena mientras los jugadores, o un jugador separado de los demás, están en su página.',
         'Para una puerta concreta, ábrela o ciérrala antes y después elige la opción de la última puerta.',
         'Las fichas de la capa del DJ no hacen sonar nada, salvo que lo actives en Ajustes.',
         'El daño, la curación y los 0 PG siguen la barra de la ficha elegida en Ajustes.',

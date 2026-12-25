@@ -395,6 +395,7 @@ const TRANSLATION = {
       points: [
         'Sivulaukaisimet käyttävät sivua, jota katsot lisätessäsi ne, eivät sitä, jolla pelaajat ovat.',
         'Kun haluat alueen, aseta sen päälle token, valitse se ja lisää sitten laukaisin. Token voi olla millä tasolla tahansa.',
+        'Alue soi vain, kun pelaajat tai muista erotettu pelaaja ovat sen sivulla.',
         'Kun haluat tietyn oven, avaa tai sulje se ensin ja valitse sitten Viime ovi.',
         'Pelinjohtajan tason tokenit eivät soita mitään, ellet ota sitä käyttöön Asetuksista.',
         'Vahinko, parantuminen ja 0 HP seuraavat Asetuksissa valittua tokenin palkkia.',

@@ -405,6 +405,7 @@ const TRANSLATION = {
       points: [
         'Les déclencheurs de page utilisent la page que vous regardez en les ajoutant, pas celle des joueurs.',
         'Pour une zone, posez un jeton dessus, sélectionnez ce jeton, puis ajoutez le déclencheur. Le jeton peut être sur n’importe quel calque.',
+        'Une zone ne joue que lorsque les joueurs, ou un joueur séparé des autres, sont sur sa page.',
         'Pour une porte précise, ouvrez-la ou fermez-la d’abord, puis choisissez « Dernière porte ».',
         'Les jetons du calque MJ ne lancent rien, sauf si vous l’activez dans les Paramètres.',
         'Les dégâts, les soins et les 0 PV suivent la barre de jeton choisie dans les Paramètres.',

@@ -556,6 +556,29 @@ test('areas: music while a player is inside, and an effect on leaving', () => {
   ]);
 });
 
+test('an area is quiet unless the players, or a split player, are on its page', () => {
+  const { game, market, druids } = musicGame();
+  const shrine = playlist(game, 'background', 'Shrine', ['mood 8']);
+  const area = token(game, { left: 500, top: 500, width: 200, height: 200, layer: 'gmlayer' });
+  game.run(`trigger add area ${shrine}`, { selected: area });
+  const hero = token(game, { represents: 'hero' });
+  const plays = () => game.saved.playing.scene.playlist;
+  assert.equal(plays(), market);
+  game.change(hero, { left: 500, top: 500 });
+  assert.equal(plays(), shrine);
+  game.campaign({ playerpageid: 'page2' });
+  assert.equal(plays(), druids, 'a token left behind keeps nothing playing');
+  game.campaign({ playerspecificpages: { p1: 'page1' } });
+  assert.equal(plays(), shrine);
+  game.campaign({ playerspecificpages: false });
+  assert.equal(plays(), druids);
+  game.campaign({ playerpageid: 'page1' });
+  assert.equal(plays(), shrine);
+  area.remove();
+  game.campaign({ playerspecificpages: { p1: 'page1' } });
+  assert.equal(plays(), market, 'its area has been deleted');
+});
+
 test("a creature's turn has its own music, by token, name or tracker entry", () => {
   const { game, battle } = musicGame();
   const king = token(game, { name: 'Winter King', represents: 'boss' });

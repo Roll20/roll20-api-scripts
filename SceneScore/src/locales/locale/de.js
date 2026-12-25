@@ -406,6 +406,7 @@ const TRANSLATION = {
       points: [
         'Auslöser für Seiten verwenden die Seite, die du beim Hinzufügen ansiehst, nicht die, auf der die Spieler sind.',
         'Für einen Bereich lege ein Token darüber, wähle dieses Token aus und füge dann den Auslöser hinzu. Das Token kann auf jeder Ebene liegen.',
+        'Ein Bereich spielt nur, solange die Spieler oder ein von den anderen getrennter Spieler auf seiner Seite sind.',
         'Für eine einzelne Tür öffne oder schließe zuerst diese Tür und wähle dann „Letzte Tür“.',
         'Tokens auf der SL-Ebene lösen nichts aus, außer du schaltest das in den Einstellungen ein.',
         'Schaden, Heilung und 0 TP richten sich nach dem Token-Balken, der in den Einstellungen gewählt ist.',

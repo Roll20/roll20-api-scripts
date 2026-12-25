@@ -396,6 +396,7 @@ const TRANSLATION = {
       points: [
         'Spouštěče stránek platí pro stránku, na kterou se díváš při jejich přidání, ne pro tu, na které jsou hráči.',
         'Oblast vytvoříš tak, že na ni položíš žeton, vybereš ho a pak přidáš spouštěč. Žeton může být v kterékoli vrstvě.',
+        'Oblast hraje, jen když jsou na její stránce hráči nebo hráč oddělený od ostatních.',
         'Pokud jde o jedny konkrétní dveře, nejdřív je otevři nebo zavři a pak zvol Poslední dveře.',
         'Žetony ve vrstvě PJ nic nespustí, pokud to nezapneš v Nastavení.',
         'Zranění, léčení a 0 životů se řídí ukazatelem žetonu zvoleným v Nastavení.',

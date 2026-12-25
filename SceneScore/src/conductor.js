@@ -46,6 +46,12 @@ export function splitPages() {
   return isRecord(pages) ? Object.values(pages) : [];
 }
 
+/** Whether the players, or a player moved apart from the others, are on an area's page. */
+function hasPlayersOnAreaPage(trigger) {
+  const page = getObj('graphic', trigger.area)?.get('pageid');
+  return Boolean(page) && [Campaign().get('playerpageid'), ...splitPages()].includes(page);
+}
+
 /** Whether a token's centre is inside an area token. */
 function isInside(token, area) {
   return (
@@ -88,7 +94,7 @@ const HOLDS = {
   split: (t) => splitPages().includes(t.page),
   combat: (t) => inCombat() && isOnPage(t, Campaign().get('playerpageid')),
   turn: (t) => isTurn(t) && isOnPage(t, Campaign().get('playerpageid')),
-  area: (t) => tokensInArea(t).length > 0,
+  area: (t) => hasPlayersOnAreaPage(t) && tokensInArea(t).length > 0,
 };
 
 const isOnPage = (trigger, page) => !trigger.page || trigger.page === page;

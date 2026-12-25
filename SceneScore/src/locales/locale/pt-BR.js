@@ -396,6 +396,7 @@ const TRANSLATION = {
       points: [
         'Os gatilhos de página usam a página que você está vendo ao adicioná-los, não aquela em que os jogadores estão.',
         'Para uma área, coloque um token sobre ela, selecione esse token e adicione o gatilho. O token pode estar em qualquer camada.',
+        'Uma área só toca enquanto os jogadores, ou um jogador separado dos outros, estão na página dela.',
         'Para uma porta específica, primeiro abra ou feche essa porta e depois escolha Última porta.',
         'Tokens na camada do Mestre não tocam nada, a menos que você ative isso nas Configurações.',
         'Dano, cura e 0 PV seguem a barra do token escolhida nas Configurações.',

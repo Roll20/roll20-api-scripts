@@ -401,6 +401,7 @@ const TRANSLATION = {
       points: [
         'Paginatriggers gebruiken de pagina die jij bekijkt als je ze toevoegt, niet die waar de spelers zijn.',
         'Leg voor een gebied een token eroverheen, selecteer dat token en voeg dan de trigger toe. Het token mag op elke laag staan.',
+        'Een gebied speelt alleen terwijl de spelers, of een speler die apart van de anderen is gezet, op die pagina zijn.',
         'Voor één bepaalde deur open of sluit je eerst die deur en kies je daarna “Laatste deur”.',
         'Tokens op de GM-laag laten niets spelen, tenzij je dat aanzet in Instellingen.',
         'Schade, genezing en 0 HP volgen de tokenbalk die in Instellingen is gekozen.',

@@ -403,6 +403,7 @@ const TRANSLATION = {
       points: [
         'Az oldalhoz kötött indítók azt az oldalt használják, amelyet a hozzáadásukkor nézel, nem azt, amelyen a játékosok vannak.',
         'Területhez tegyél rá egy tokent, jelöld ki, majd add hozzá az indítót. A token bármelyik rétegen lehet.',
+        'Egy terület csak akkor szól, amikor a játékosok vagy egy többiektől különválasztott játékos az oldalán van.',
         'Egy adott ajtóhoz előbb nyisd ki vagy csukd be azt az ajtót, majd válaszd az Utolsó ajtó lehetőséget.',
         'A KM réteg tokenjei semmit sem indítanak el, hacsak be nem kapcsolod ezt a Beállításokban.',
         'A sebzés, a gyógyulás és a 0 HP a Beállításokban kiválasztott tokensávot követi.',

@@ -397,6 +397,7 @@ const TRANSLATION = {
       points: [
         'Bladsytriggers gebruik die bladsy waarna jy kyk wanneer jy hulle byvoeg, nie die een waarop die spelers is nie.',
         'Vir ’n gebied, sit ’n token daaroor, kies daardie token en voeg dan die trigger by. Die token kan op enige laag wees.',
+        '’n Gebied speel net terwyl die spelers se lint, of ’n speler wat apart van die ander geskuif is, op daardie bladsy is.',
         'Vir een spesifieke deur, maak eers daardie deur oop of toe en kies dan “Laaste deur”.',
         'Tokens op die GM-laag speel niks nie, tensy jy dit in Instellings aanskakel.',
         'Skade, genesing en 0 HP volg die tokenbalk wat in Instellings gekies is.',

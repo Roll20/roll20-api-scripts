@@ -394,6 +394,7 @@ const TRANSLATION = {
       points: [
         'Page triggers use the page you are looking at when you add them, not the one the players are on.',
         'For an area, put a token over it, select that token, then add the trigger. The token can be on any layer.',
+        'An area only plays while the players’ ribbon, or a player moved apart from the others, is on its page.',
         'For one door, open or close that door first, then choose Last door.',
         'Tokens on the GM layer play nothing unless you turn that on in Settings.',
         'Damage, healing and 0 HP follow the token bar chosen in Settings.',

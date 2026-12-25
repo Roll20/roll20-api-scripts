@@ -398,6 +398,7 @@ const TRANSLATION = {
       points: [
         'Os acionadores de página usam a página que está a ver quando os adiciona, não a página onde estão os jogadores.',
         'Para uma área, ponha um token por cima, selecione-o e adicione o acionador. O token pode estar em qualquer camada.',
+        'Uma área só toca enquanto os jogadores, ou um jogador separado dos outros, estão na página dela.',
         'Para uma porta específica, abra-a ou feche-a primeiro e depois escolha «Última porta».',
         'Os tokens da camada do Mestre não fazem tocar nada, a não ser que ligue essa opção nas Definições.',
         'O dano, a cura e os 0 PV seguem a barra do token escolhida nas Definições.',

@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.0.0
- * Built: 2026-12-23T12:08:39.138Z
+ * Built: 2026-12-25T04:12:32.848Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -1319,6 +1319,7 @@ const SceneScoreMod = (() => {
         points: [
           'Bladsytriggers gebruik die bladsy waarna jy kyk wanneer jy hulle byvoeg, nie die een waarop die spelers is nie.',
           'Vir ’n gebied, sit ’n token daaroor, kies daardie token en voeg dan die trigger by. Die token kan op enige laag wees.',
+          '’n Gebied speel net terwyl die spelers se lint, of ’n speler wat apart van die ander geskuif is, op daardie bladsy is.',
           'Vir een spesifieke deur, maak eers daardie deur oop of toe en kies dan “Laaste deur”.',
           'Tokens op die GM-laag speel niks nie, tensy jy dit in Instellings aanskakel.',
           'Skade, genesing en 0 HP volg die tokenbalk wat in Instellings gekies is.',
@@ -1784,6 +1785,7 @@ const SceneScoreMod = (() => {
         points: [
           'Els disparadors de pàgina fan servir la pàgina que estàs mirant quan els afegeixes, no la dels jugadors.',
           'Per a una zona, posa-hi una fitxa a sobre, selecciona-la i afegeix el disparador. La fitxa pot ser a qualsevol capa.',
+          'Una zona només sona mentre els jugadors, o un jugador separat dels altres, són a la seva pàgina.',
           'Per a una porta concreta, obre-la o tanca-la primer i després tria l’opció de l’última porta.',
           'Les fitxes de la capa del DJ no fan sonar res, tret que ho activis a Configuració.',
           'El dany, la curació i els 0 PV segueixen la barra de la fitxa triada a Configuració.',
@@ -2245,6 +2247,7 @@ const SceneScoreMod = (() => {
         points: [
           'Spouštěče stránek platí pro stránku, na kterou se díváš při jejich přidání, ne pro tu, na které jsou hráči.',
           'Oblast vytvoříš tak, že na ni položíš žeton, vybereš ho a pak přidáš spouštěč. Žeton může být v kterékoli vrstvě.',
+          'Oblast hraje, jen když jsou na její stránce hráči nebo hráč oddělený od ostatních.',
           'Pokud jde o jedny konkrétní dveře, nejdřív je otevři nebo zavři a pak zvol Poslední dveře.',
           'Žetony ve vrstvě PJ nic nespustí, pokud to nezapneš v Nastavení.',
           'Zranění, léčení a 0 životů se řídí ukazatelem žetonu zvoleným v Nastavení.',
@@ -2709,6 +2712,7 @@ const SceneScoreMod = (() => {
         points: [
           'Sidetriggere bruger den side, du ser på, når du tilføjer dem, ikke den, spillerne er på.',
           'Til et område skal du lægge et token over det, vælge tokenet og så tilføje triggeren. Tokenet kan ligge på et hvilket som helst lag.',
+          'Et område afspiller kun, mens spillerne, eller en spiller der er flyttet væk fra de andre, er på dets side.',
           'Til én bestemt dør skal du først åbne eller lukke døren og derefter vælge ”Sidste dør”.',
           'Tokens på GM-laget afspiller ikke noget, medmindre du slår det til under Indstillinger.',
           'Skade, heling og 0 HP følger den tokenbjælke, der er valgt under Indstillinger.',
@@ -3182,6 +3186,7 @@ const SceneScoreMod = (() => {
         points: [
           'Auslöser für Seiten verwenden die Seite, die du beim Hinzufügen ansiehst, nicht die, auf der die Spieler sind.',
           'Für einen Bereich lege ein Token darüber, wähle dieses Token aus und füge dann den Auslöser hinzu. Das Token kann auf jeder Ebene liegen.',
+          'Ein Bereich spielt nur, solange die Spieler oder ein von den anderen getrennter Spieler auf seiner Seite sind.',
           'Für eine einzelne Tür öffne oder schließe zuerst diese Tür und wähle dann „Letzte Tür“.',
           'Tokens auf der SL-Ebene lösen nichts aus, außer du schaltest das in den Einstellungen ein.',
           'Schaden, Heilung und 0 TP richten sich nach dem Token-Balken, der in den Einstellungen gewählt ist.',
@@ -3650,6 +3655,7 @@ const SceneScoreMod = (() => {
         points: [
           'Τα εναύσματα σελίδας αφορούν τη σελίδα που βλέπετε όταν τα προσθέτετε, όχι εκείνη όπου βρίσκονται οι παίκτες.',
           'Για μια περιοχή, βάλτε ένα πιόνι από πάνω της, επιλέξτε το και μετά προσθέστε το έναυσμα. Το πιόνι μπορεί να είναι σε οποιοδήποτε επίπεδο.',
+          'Μια περιοχή παίζει μόνο όσο οι παίκτες, ή ένας παίκτης χωρισμένος από τους άλλους, βρίσκονται στη σελίδα της.',
           'Για μία συγκεκριμένη πόρτα, ανοίξτε την ή κλείστε την πρώτα και μετά επιλέξτε «Τελευταία πόρτα».',
           'Τα πιόνια στο επίπεδο GM δεν παίζουν τίποτα, εκτός αν το ενεργοποιήσετε στις Ρυθμίσεις.',
           'Η ζημιά, η θεραπεία και τα 0 HP ακολουθούν την μπάρα πιονιού που έχει επιλεγεί στις Ρυθμίσεις.',
@@ -4110,6 +4116,7 @@ const SceneScoreMod = (() => {
         points: [
           'Page triggers use the page you are looking at when you add them, not the one the players are on.',
           'For an area, put a token over it, select that token, then add the trigger. The token can be on any layer.',
+          'An area only plays while the players’ ribbon, or a player moved apart from the others, is on its page.',
           'For one door, open or close that door first, then choose Last door.',
           'Tokens on the GM layer play nothing unless you turn that on in Settings.',
           'Damage, healing and 0 HP follow the token bar chosen in Settings.',
@@ -4575,6 +4582,7 @@ const SceneScoreMod = (() => {
         points: [
           'Los disparadores de página usan la página que estás viendo al añadirlos, no la de los jugadores.',
           'Para una zona, pon una ficha encima, selecciónala y añade el disparador. La ficha puede estar en cualquier capa.',
+          'Una zona solo suena mientras los jugadores, o un jugador separado de los demás, están en su página.',
           'Para una puerta concreta, ábrela o ciérrala antes y después elige la opción de la última puerta.',
           'Las fichas de la capa del DJ no hacen sonar nada, salvo que lo actives en Ajustes.',
           'El daño, la curación y los 0 PG siguen la barra de la ficha elegida en Ajustes.',
@@ -5036,6 +5044,7 @@ const SceneScoreMod = (() => {
         points: [
           'Sivulaukaisimet käyttävät sivua, jota katsot lisätessäsi ne, eivät sitä, jolla pelaajat ovat.',
           'Kun haluat alueen, aseta sen päälle token, valitse se ja lisää sitten laukaisin. Token voi olla millä tasolla tahansa.',
+          'Alue soi vain, kun pelaajat tai muista erotettu pelaaja ovat sen sivulla.',
           'Kun haluat tietyn oven, avaa tai sulje se ensin ja valitse sitten Viime ovi.',
           'Pelinjohtajan tason tokenit eivät soita mitään, ellet ota sitä käyttöön Asetuksista.',
           'Vahinko, parantuminen ja 0 HP seuraavat Asetuksissa valittua tokenin palkkia.',
@@ -5508,6 +5517,7 @@ const SceneScoreMod = (() => {
         points: [
           'Les déclencheurs de page utilisent la page que vous regardez en les ajoutant, pas celle des joueurs.',
           'Pour une zone, posez un jeton dessus, sélectionnez ce jeton, puis ajoutez le déclencheur. Le jeton peut être sur n’importe quel calque.',
+          'Une zone ne joue que lorsque les joueurs, ou un joueur séparé des autres, sont sur sa page.',
           'Pour une porte précise, ouvrez-la ou fermez-la d’abord, puis choisissez « Dernière porte ».',
           'Les jetons du calque MJ ne lancent rien, sauf si vous l’activez dans les Paramètres.',
           'Les dégâts, les soins et les 0 PV suivent la barre de jeton choisie dans les Paramètres.',
@@ -5967,6 +5977,7 @@ const SceneScoreMod = (() => {
         points: [
           'טריגרים של עמוד משתמשים בעמוד שאתם צופים בו כשאתם מוסיפים אותם, לא בזה שהשחקנים נמצאים בו.',
           'כדי לסמן אזור, הניחו עליו אסימון, בחרו אותו והוסיפו את הטריגר. האסימון יכול להיות בכל שכבה.',
+          'אזור מתנגן רק כשהשחקנים, או שחקן שהופרד מהאחרים, נמצאים בעמוד שלו.',
           'כדי לבחור דלת אחת, קודם פתחו או סגרו אותה, ואז בחרו באפשרות של הדלת האחרונה.',
           'אסימונים בשכבת המנחה לא מפעילים דבר, אלא אם תפעילו זאת בהגדרות.',
           'נזק, ריפוי ו-0 נק״פ נקבעים לפי פס האסימון שנבחר בהגדרות.',
@@ -6436,6 +6447,7 @@ const SceneScoreMod = (() => {
         points: [
           'Az oldalhoz kötött indítók azt az oldalt használják, amelyet a hozzáadásukkor nézel, nem azt, amelyen a játékosok vannak.',
           'Területhez tegyél rá egy tokent, jelöld ki, majd add hozzá az indítót. A token bármelyik rétegen lehet.',
+          'Egy terület csak akkor szól, amikor a játékosok vagy egy többiektől különválasztott játékos az oldalán van.',
           'Egy adott ajtóhoz előbb nyisd ki vagy csukd be azt az ajtót, majd válaszd az Utolsó ajtó lehetőséget.',
           'A KM réteg tokenjei semmit sem indítanak el, hacsak be nem kapcsolod ezt a Beállításokban.',
           'A sebzés, a gyógyulás és a 0 HP a Beállításokban kiválasztott tokensávot követi.',
@@ -6903,6 +6915,7 @@ const SceneScoreMod = (() => {
         points: [
           'I trigger di pagina usano la pagina che stai guardando quando li aggiungi, non quella dei giocatori.',
           'Per un’area, mettici sopra un token, selezionalo, poi aggiungi il trigger. Il token può essere su qualsiasi livello.',
+          'Un’area suona solo mentre i giocatori, o un giocatore separato dagli altri, sono sulla sua pagina.',
           'Per una porta specifica, prima aprila o chiudila, poi scegli l’opzione dell’ultima porta.',
           'I token sul livello GM non avviano nulla, a meno che tu non lo attivi nelle Impostazioni.',
           'Danni, cure e 0 PF seguono la barra del token scelta nelle Impostazioni.',
@@ -7376,6 +7389,7 @@ const SceneScoreMod = (() => {
         points: [
           'ページのトリガーは、プレイヤーがいるページではなく、追加するときにあなたが見ているページを対象にします。',
           'エリアを指定するには、その上にトークンを置いて選択し、トリガーを追加します。トークンはどのレイヤーにあっても構いません。',
+          'エリアは、プレイヤーたち、またはほかの人と別に移動されたプレイヤーが、そのページにいる間だけ再生されます。',
           '特定のドアにするには、先にそのドアを開けるか閉めてから、「最後のドア」を選びます。',
           'GM レイヤーのトークンでは何も再生されません。再生したい場合は設定でオンにしてください。',
           'ダメージ、回復、HP 0 は、設定で選んだトークンのバーで判定されます。',
@@ -7841,6 +7855,7 @@ const SceneScoreMod = (() => {
         points: [
           '페이지 트리거는 플레이어가 있는 페이지가 아니라, 추가할 때 보고 있는 페이지를 씁니다.',
           '구역을 지정하려면 그 위에 토큰을 놓고 선택한 다음 트리거를 추가하세요. 토큰은 어느 레이어에 있어도 됩니다.',
+          '구역은 플레이어들이나 따로 떨어진 플레이어가 그 페이지에 있는 동안에만 재생됩니다.',
           '문 하나를 지정하려면 먼저 그 문을 열거나 닫은 다음 마지막 문을 고르세요.',
           'GM 레이어의 토큰은 설정에서 켜지 않는 한 아무것도 재생하지 않습니다.',
           '피해, 회복, HP 0은 설정에서 고른 토큰 막대를 따릅니다.',
@@ -8308,6 +8323,7 @@ const SceneScoreMod = (() => {
         points: [
           'Paginatriggers gebruiken de pagina die jij bekijkt als je ze toevoegt, niet die waar de spelers zijn.',
           'Leg voor een gebied een token eroverheen, selecteer dat token en voeg dan de trigger toe. Het token mag op elke laag staan.',
+          'Een gebied speelt alleen terwijl de spelers, of een speler die apart van de anderen is gezet, op die pagina zijn.',
           'Voor één bepaalde deur open of sluit je eerst die deur en kies je daarna “Laatste deur”.',
           'Tokens op de GM-laag laten niets spelen, tenzij je dat aanzet in Instellingen.',
           'Schade, genezing en 0 HP volgen de tokenbalk die in Instellingen is gekozen.',
@@ -8771,6 +8787,7 @@ const SceneScoreMod = (() => {
         points: [
           'Wyzwalacze stron dotyczą strony, którą oglądasz przy ich dodawaniu, a nie tej, na której są gracze.',
           'Aby wyznaczyć obszar, połóż na nim żeton, zaznacz go, a potem dodaj wyzwalacz. Żeton może leżeć na dowolnej warstwie.',
+          'Obszar gra tylko wtedy, gdy na jego stronie są gracze lub gracz oddzielony od reszty.',
           'Jeśli chodzi o konkretne drzwi, najpierw je otwórz lub zamknij, a potem wybierz Ostatnie drzwi.',
           'Żetony na warstwie MG niczego nie odtwarzają, chyba że włączysz to w Ustawieniach.',
           'Obrażenia, leczenie i 0 PW są odczytywane z paska żetonu wybranego w Ustawieniach.',
@@ -9234,6 +9251,7 @@ const SceneScoreMod = (() => {
         points: [
           'Os gatilhos de página usam a página que você está vendo ao adicioná-los, não aquela em que os jogadores estão.',
           'Para uma área, coloque um token sobre ela, selecione esse token e adicione o gatilho. O token pode estar em qualquer camada.',
+          'Uma área só toca enquanto os jogadores, ou um jogador separado dos outros, estão na página dela.',
           'Para uma porta específica, primeiro abra ou feche essa porta e depois escolha Última porta.',
           'Tokens na camada do Mestre não tocam nada, a menos que você ative isso nas Configurações.',
           'Dano, cura e 0 PV seguem a barra do token escolhida nas Configurações.',
@@ -9699,6 +9717,7 @@ const SceneScoreMod = (() => {
         points: [
           'Os acionadores de página usam a página que está a ver quando os adiciona, não a página onde estão os jogadores.',
           'Para uma área, ponha um token por cima, selecione-o e adicione o acionador. O token pode estar em qualquer camada.',
+          'Uma área só toca enquanto os jogadores, ou um jogador separado dos outros, estão na página dela.',
           'Para uma porta específica, abra-a ou feche-a primeiro e depois escolha «Última porta».',
           'Os tokens da camada do Mestre não fazem tocar nada, a não ser que ligue essa opção nas Definições.',
           'O dano, a cura e os 0 PV seguem a barra do token escolhida nas Definições.',
@@ -10161,6 +10180,7 @@ const SceneScoreMod = (() => {
         points: [
           'Триггеры страниц относятся к странице, которую вы видите при их добавлении, а не к той, где находятся игроки.',
           'Чтобы задать область, накройте её токеном, выделите его, затем добавьте триггер. Токен может быть на любом слое.',
+          'Область звучит, только пока на её странице находятся игроки или игрок, отделённый от остальных.',
           'Если нужна одна конкретная дверь, сначала откройте или закройте её, затем выберите «Последняя дверь».',
           'Токены на слое мастера ничего не включают, если не разрешить это в Настройках.',
           'Урон, лечение и 0 хитов определяются по полоске токена, выбранной в Настройках.',
@@ -10625,6 +10645,7 @@ const SceneScoreMod = (() => {
         points: [
           'Utlösare för sidor använder den sida du tittar på när du lägger till dem, inte den som spelarna är på.',
           'För ett område lägger du en token över det, markerar den och lägger sedan till utlösaren. Den kan ligga på vilket lager som helst.',
+          'Ett område spelar bara medan spelarna, eller en spelare som har flyttats från de andra, är på dess sida.',
           'För en viss dörr öppnar eller stänger du först dörren och väljer sedan ”Senaste dörren”.',
           'Tokens på SL-lagret spelar ingenting om du inte slår på det under Inställningar.',
           'Skada, helning och 0 KP följer den tokenmätare som valts under Inställningar.',
@@ -11091,6 +11112,7 @@ const SceneScoreMod = (() => {
         points: [
           'Sayfa tetikleyicileri, oyuncuların bulunduğu sayfayı değil, eklediğiniz sırada baktığınız sayfayı kullanır.',
           'Bir alan için üzerine bir token koyun, o token’ı seçin, sonra tetikleyiciyi ekleyin. Token herhangi bir katmanda olabilir.',
+          'Bir alan yalnızca oyuncular ya da diğerlerinden ayrılmış bir oyuncu onun sayfasındayken çalar.',
           'Belirli bir kapı için önce o kapıyı açın ya da kapatın, sonra Son kapı seçeneğini kullanın.',
           'Ayarlar’dan açmadığınız sürece GM katmanındaki token’lar hiçbir şey çalmaz.',
           'Hasar, iyileşme ve 0 HP, Ayarlar’da seçilen token çubuğunu izler.',
@@ -11552,6 +11574,7 @@ const SceneScoreMod = (() => {
         points: [
           'Тригери сторінок стосуються сторінки, яку ви бачите під час їх додавання, а не тієї, де перебувають гравці.',
           'Щоб задати область, накрийте її токеном, виділіть його, а потім додайте тригер. Токен може бути на будь-якому шарі.',
+          'Область звучить, лише поки на її сторінці є гравці або гравець, відокремлений від решти.',
           'Якщо потрібні одні конкретні двері, спершу відчиніть або зачиніть їх, а потім виберіть «Останні двері».',
           'Токени на шарі майстра нічого не вмикають, якщо не дозволити це в Налаштуваннях.',
           'Шкода, зцілення та 0 хітів визначаються за смужкою токена, вибраною в Налаштуваннях.',
@@ -12003,6 +12026,7 @@ const SceneScoreMod = (() => {
         points: [
           '頁面觸發器使用的是你新增它時正在看的頁面，而不是玩家所在的頁面。',
           '若要指定區域，請在上面放一個指示物並選取它，再新增觸發器。指示物可以在任何圖層上。',
+          '只有當玩家們，或與其他人分開的玩家，位於該區域所在的頁面時，區域才會播放。',
           '若要指定某一扇門，請先開啟或關閉那扇門，再選擇「上一扇門」。',
           'GM 圖層上的指示物不會觸發任何聲音，除非你在設定中開啟。',
           '傷害、治療與 0 HP 會依據設定中所選的指示物數值條。',
@@ -13974,6 +13998,12 @@ const SceneScoreMod = (() => {
     return isRecord(pages) ? Object.values(pages) : [];
   }
 
+  /** Whether the players, or a player moved apart from the others, are on an area's page. */
+  function hasPlayersOnAreaPage(trigger) {
+    const page = getObj('graphic', trigger.area)?.get('pageid');
+    return Boolean(page) && [Campaign().get('playerpageid'), ...splitPages()].includes(page);
+  }
+
   /** Whether a token's centre is inside an area token. */
   function isInside(token, area) {
     return (
@@ -14016,7 +14046,7 @@ const SceneScoreMod = (() => {
     split: (t) => splitPages().includes(t.page),
     combat: (t) => inCombat() && isOnPage(t, Campaign().get('playerpageid')),
     turn: (t) => isTurn(t) && isOnPage(t, Campaign().get('playerpageid')),
-    area: (t) => tokensInArea(t).length > 0,
+    area: (t) => hasPlayersOnAreaPage(t) && tokensInArea(t).length > 0,
   };
 
   const isOnPage = (trigger, page) => !trigger.page || trigger.page === page;
