@@ -249,6 +249,8 @@ export const buildSaveRow = function (target, row, cardParameters) {
   //The cell draws the button (house method), so every row's button fills the column with the same width and edges
   //whatever the translated word.
   const badge = badgeOf(success, nothing);
+  const secondRoll = roll2x ? saveInline2 : '';
+  const rolls = noSave ? NONE : `${saveInline1}${secondRoll}`;
   const result = `<td style="text-align:center;vertical-align:middle;background:${badge.colour};border:1px solid #4f6276;padding:0"><a style="display:block;text-align:center;font-weight:bold;color:#ffffff;background:transparent;border:none;padding:2px;text-decoration:none;cursor:pointer"${applyDamLink}>${badge.text}</a></td>`;
 
   //ping-pull for tokens on gm layer will only be visible to gm. Otherwise, all players see ping-pull
@@ -267,7 +269,7 @@ export const buildSaveRow = function (target, row, cardParameters) {
     (note ? `<div style="font-size:0.85em">${escapeHtml(note)}</div>` : '') +
     `</td>` +
     `<td style="text-align:center">` +
-    (noSave ? NONE : `${saveInline1}${roll2x ? saveInline2 : ''}`) +
+    rolls +
     `</td>` +
     `${result}` +
     `<td style="text-align:center; font-weight:bold">${damString}</td>` +
