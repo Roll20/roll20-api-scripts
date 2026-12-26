@@ -36,10 +36,30 @@ test('the wizard asks what a custom effect is and who it is about', async () => 
   assert.match(details, /--other \?\{/);
   assert.match(details, /--duration \?\{Duration\|/);
 
+  assert.match(details, /--duration \?\{Number of rounds\|10\} rounds"/, 'any number of rounds');
+  const given = await say(g, `${base} --subject __none__ --target Goblin --duration 100 rounds`);
+  assert.match(
+    given,
+    /--duration \?\{Number of rounds\|100\} rounds"/,
+    'starts from the given one'
+  );
+
   await say(g, `${base} --subject Bram --target Goblin --other Hex --duration until removed`);
   const [hex] = g.ctState().active;
   assert.equal(hex.customText, 'Hex');
   assert.equal(hex.subjectName, 'Bram');
+});
+
+test('a custom effect can last more rounds than the list offers', async () => {
+  const g = await game();
+  await say(
+    g,
+    '--source Aria --target Goblin --condition Spell --other Bless --duration 100 rounds'
+  );
+  const [bless] = g.ctState().active;
+  assert.equal(bless.duration.type, 'rounds');
+  assert.equal(bless.duration.remaining, 100);
+  assert.equal(g.turnorder().find((r) => r._ct === bless.id).pr, '100');
 });
 
 test('a command or setting can skip the question of who a custom effect is about', async () => {

@@ -62,7 +62,7 @@ import {
 } from './constants.js';
 import { defaultDuration } from './customConditions.js';
 import { handleCustom } from './customConditionsCommands.js';
-import { formatDuration, parseDuration } from './durations.js';
+import { formatDuration, parseDuration, parseRoundCount } from './durations.js';
 
 export { formatDuration } from './durations.js';
 import { applyMarker, getCampaignTokenMarkers, resolveMarkerTag } from './markers.js';
@@ -112,6 +112,7 @@ import {
   getGraphicToken,
   getPublicTokenName,
   getTokenName,
+  normalizeKey,
   queryObjects,
   toText,
 } from './utils.js';
@@ -866,7 +867,8 @@ function showDurationStep(playerId, args) {
 }
 
 /**
- * Whispers a button with native query dialogs for effect text and duration.
+ * Whispers buttons with native query dialogs for effect text and duration: one
+ * offers the usual durations in a list, the other takes any number of rounds.
  *
  * Used for Spell, Ability, and Other when description or duration is missing
  * and cannot be collected through the wizard button flow.
@@ -882,24 +884,31 @@ function showCustomTextStep(playerId, args, condition) {
   const targetId = toText(args.target);
   const targetsRaw = toText(args.targets);
   const langRaw = toText(args.lang);
-  const durationQuery = buildDurationQuery(toText(args.duration));
+  const givenDuration = toText(args.duration);
+  const givenRounds = parseRoundCount(normalizeKey(givenDuration));
+  const roundsPrompt = t('ui.dur.customPrompt', locale);
   const label = getConditionLabel(condition, locale);
   const prompt =
     condition === 'Other'
       ? t('ui.wizard.otherText', locale)
       : t('ui.wizard.effectDetails', locale, { condition: label });
-  const parts = [
-    `--source ${sourceId}`,
-    targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
-    `--condition ${condition}`,
-    ...buildEffectOptionParts(args),
-    `--other ?{${prompt}|}`,
-    `--duration ${durationQuery}`,
-  ];
-  if (langRaw) parts.push(`--lang ${langRaw}`);
-  const cmd = buildCommand(parts);
+  const command = (duration) =>
+    buildCommand([
+      `--source ${sourceId}`,
+      targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
+      `--condition ${condition}`,
+      ...buildEffectOptionParts(args),
+      `--other ?{${prompt}|}`,
+      `--duration ${duration}`,
+      ...(langRaw ? [`--lang ${langRaw}`] : []),
+    ]);
+  const enterDetails = t('ui.wizard.enterDetails', locale);
   whisper(playerId, t('ui.wizard.applyEffectTitle', locale, { condition: label }), [
-    buildButton(t('ui.wizard.enterDetails', locale), cmd),
+    buildButton(enterDetails, command(buildDurationQuery(givenDuration))),
+    buildButton(
+      `${enterDetails} (${roundsPrompt})`,
+      command(`?{${roundsPrompt}|${givenRounds || 10}} rounds`)
+    ),
   ]);
 }
 
