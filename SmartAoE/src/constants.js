@@ -2,34 +2,36 @@
 // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
 
 export const scriptName = '__SCRIPT_NAME__';
+/** The character SmartAoE makes for its control token, and the default --controlTokName. */
+export const defaultControlTokName = 'AoEControlToken';
 export const version = '__BUILD_VERSION__';
 export const schemaVersion = '0.1';
 
 export const tokenMarkerURLs = {};
 
 //Default look of the results card: the house palette (dark slate, light text, SmartAoE's orange accent), so it reads
-//the same in Roll20's light and dark themes. Every value can still be changed per AoE with --titleCardBackground etc.
+//the same in Roll20's light and dark themes, with the text of the other chat cards. Every value can still be changed
+//per AoE with --titleCardBackground etc.
 export const defaultParameters = {
-  leftmargin: '-42px',
   tableborder: '1px solid #4f6276;',
   tablebgcolor: '#19212b',
   tableborderradius: '4px;',
   tableshadow: '1px 1px 3px rgba(0,0,0,0.4);',
   title: 'SmartAoE',
-  titlecardbackground: 'linear-gradient(135deg, #33414f, #1e2733)',
+  titlecardbackground: '#1e2733',
   titlecardbottomborder: '2px solid #f4a261;',
-  titlefontface: 'Arial',
-  titlefontsize: '1.2em',
+  titlefontface: 'inherit',
+  titlefontsize: '1.05em',
   titlefontlineheight: '1.2em',
   descriptiontext: '',
   lineheight: 'normal',
   titlefontcolor: '#eef3f8',
-  subtitlefontsize: '13px',
-  subtitlefontface: 'Tahoma',
+  subtitlefontsize: '0.85em',
+  subtitlefontface: 'inherit',
   subtitlefontcolor: '#a7b5c3',
   subtitleseperator: ' &' + '#x2666; ',
-  bodyfontsize: '14px;',
-  bodyfontface: 'Helvetica',
+  bodyfontsize: 'inherit',
+  bodyfontface: 'inherit',
   oddrowbackground: '#19212b',
   evenrowbackground: '#222c38',
   oddrowfontcolor: '#e7edf3',
@@ -110,16 +112,18 @@ export const DEFAULT_CONFIG = {
   language: 'en-US',
   spellRules: '2024',
   showReadyMessage: false,
+  defaultParameters: '',
 };
 
 /** Settings the GM can change on the Mod's page in the API Scripts screen (One-Click useroptions). */
-export const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage'];
+export const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage', 'defaultParameters'];
 
 /** Settings shown in the settings menu and the Help handout, in order, with their kinds. */
 export const SETTINGS = [
   ['language', 'locale'],
   ['spellRules', SPELL_RULES_OPTIONS],
   ['showReadyMessage', 'boolean'],
+  ['defaultParameters', 'parameters'],
 ];
 
 // Colour palette for chat cards and handouts. The house layout shared by MidNiteShadow7's Mods: dark slate card
@@ -140,9 +144,5 @@ export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
 export const COLOR_ROW_ALT_BG = '#222c38';
 export const COLOR_SUCCESS = '#2f8f3a';
 export const COLOR_FAILURE = '#b3261e';
-export const COLOR_WARNING_BG = '#fef3c7';
-export const COLOR_WARNING_BORDER = '#92400e';
-export const COLOR_WARNING_TEXT = '#92400e';
-export const COLOR_ERROR_BG = '#fee2e2';
-export const COLOR_ERROR_BORDER = '#991b1b';
-export const COLOR_ERROR_TEXT = '#991b1b';
+// Error text on the dark card (COLOR_FAILURE is too dark to read there).
+export const COLOR_ERROR_ON_CARD = '#ffb4ab';

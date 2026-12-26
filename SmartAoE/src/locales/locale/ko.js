@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: '주문 템플릿',
     spell: '{name}',
     macro: '주문 템플릿 매크로',
+    evasion: '회피',
+    removed: 'HP 0인 토큰',
   },
   welcome: {
     body: '**SmartAoE {version}** 준비되었습니다. 시전자의 토큰을 선택하고 주문 템플릿을 고르거나, 도움말 핸드아웃에서 모든 옵션을 확인하세요.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: '모든 책',
     rules2014: '2014 목록',
     rules2024: '2024 목록',
+    applyAll: '모두 적용',
+    apply: '적용',
+    undo: '되돌리기',
+    undoAll: '모두 되돌리기',
+    delete: '삭제',
+    deleteAll: '모두 삭제',
+    bringBack: '복귀',
+    bringAllBack: '모두 복귀',
+    evasion: '회피',
   },
   values: {
     on: '켜짐',
     off: '꺼짐',
+    none: '없음',
   },
   menu: {
     body: '먼저 시전자의 토큰을 선택한 다음, 그릴 것을 고르세요.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: '시작 시 준비 메시지 표시',
       desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
     },
+    defaultParameters: {
+      label: '기본 매개변수',
+      hint: '지우려면 none 입력',
+      desc: '모든 주문 템플릿과 도형 메뉴의 모든 버튼에 추가되는 매개변수입니다(예: --aoeLayer|map). 템플릿 자체의 매개변수를 대체하며, 명령에 직접 입력한 매개변수는 이 값을 대체합니다.',
+    },
   },
   spells: {
     intro:
@@ -95,6 +112,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: '회피',
+    improved: '상급 회피',
+    none: '없음',
+    follow: '캐릭터와 동일',
+    blocked: '{name} 사용 불가: {condition}',
+    select: '토큰을 하나 이상 선택하고 다시 실행하면 회피를 설정할 수 있습니다.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value}(이 토큰)',
+    fromCharacter: '{name}: {value}(캐릭터 설정)',
+    fromMarker: '{name}: {value}(마커)',
+    character: '이 캐릭터의 모든 토큰',
+    token: '선택한 토큰만',
+    marker: '토큰 마커',
+    markerNote: '이 마커 중 하나가 붙은 토큰은 마커가 붙어 있는 동안 회피를 가집니다.',
+    markerQuery: '토큰 마커 이름',
+    markerClear: '{marker} 해제',
+    rules:
+      '내성에 성공하면 피해가 절반이 되는 AoE에 대한 민첩 내성 굴림(D&D 5e)과 반사 내성 굴림(Pathfinder 1e)에 적용됩니다.',
+    noMarker: '이 게임에는 "{marker}"(이)라는 토큰 마커가 없습니다.',
+    badCommand: '누가 회피를 가지는지는 회피 카드의 버튼으로 설정하세요.',
+  },
+  removed: {
+    body: '이 토큰들은 HP가 0이 되었습니다. 지금은 맵 레이어 맨 뒤에 있으며, 직접 고르기 전에는 아무것도 삭제되지 않습니다.',
+    all: '전체',
+    unnamed: '이름 없는 토큰',
+    none: '삭제를 기다리는 토큰이 없습니다.',
+    notWaiting: '그 토큰들은 더 이상 대기 중이 아닙니다. 이미 삭제되었거나 복귀했습니다.',
+    deleted: '삭제함: {names}',
+    restored: '복귀함: {names}',
+  },
   messages: {
     helpLink: 'SmartAoE 도움말 핸드아웃 열기',
     helpMissing: '도움말 핸드아웃을 만들 수 없습니다. API 콘솔을 확인하세요.',
@@ -105,6 +153,12 @@ const TRANSLATION = {
     damageApplied: '{name}에게 피해 {amount}을(를) 적용했습니다',
     healed: '{name}을(를) {amount}만큼 치유했습니다',
     healedMax: '{name}을(를) {amount}만큼 치유했습니다(최대치)',
+    undone: '{name}에 대한 적용을 되돌렸습니다',
+    tokenGone: '{name}이(가) 더 이상 맵에 없습니다',
+    alreadyApplied: '이미 적용되었습니다. 다시 적용하려면 먼저 되돌리기를 누르세요.',
+    nothingToUndo: '더 이상 되돌릴 것이 없습니다.',
+    damageSet: '{name}: 피해 {amount}, 적용 대기 중',
+    leftOut: '{name}은(는) "모두 적용"에서 제외됩니다',
     resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
     resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
     coneWidth: '원뿔의 폭을 계산할 수 없어 90° 원뿔을 씁니다.',
@@ -116,6 +170,18 @@ const TRANSLATION = {
     gmOnly: 'GM만 할 수 있습니다.',
     badSetting: '"{value}"은(는) {key} 설정의 값이 아닙니다.',
     badSettingHint: '설정을 열고 목록에서 값을 고르세요.',
+    casterOnly: 'GM과 이 AoE를 시전한 플레이어만 할 수 있습니다.',
+    cardGone: '그 카드는 너무 오래되어 쓸 수 없습니다. SmartAoE는 최근 카드 {count}개의 결과만 보관합니다.',
+    undoFirst: '{name}의 피해는 이미 적용되었습니다. 바꾸기 전에 먼저 되돌리세요.',
+    damageNumber:
+      '"{value}"은(는) 정수가 아닙니다. 피해를 입력하세요. 치유하려면 음수를, 대상을 제외하려면 x를 입력하세요.',
+    defaultRolls:
+      '기본 매개변수에는 인라인 굴림을 넣을 수 없습니다. 한 번만 굴려지기 때문입니다. 굴림을 [[8d6]] 대신 <<8d6>>로 쓰세요.',
+    noShape: '그것은 도형이 아닙니다. 도형 메뉴에서 고르세요.',
+    imageShape: '원과 정사각형만 이미지를 표시할 수 있습니다. 다른 모양에서는 --aoeImage를 빼세요.',
+    imageSource:
+      'Roll20이 그 이미지를 쓸 수 없습니다. --aoeImage에는 Roll20 라이브러리에 있는 이미지의 주소가 필요하며, 주소는 https://files.d20.io/images/ 로 시작합니다.',
+    saveType: '알 수 없는 --saveType 값입니다. dex, ref 또는 other를 쓰세요.',
     selectToken: '계속하려면 토큰을 선택하거나 토큰 ID를 지정하세요.',
     selectCaster: '시전자의 토큰을 선택하거나, --selectedID로 그 ID를 지정하세요.',
     selectTokenToPing: '핑을 찍으려면 토큰을 선택하거나 그 토큰 ID를 지정하세요.',
@@ -139,6 +205,12 @@ const TRANSLATION = {
     selfShape:
       '--controlTokName|self는 반경이 정해진 떠 있는 원이나 정사각형만 쓸 수 있습니다(예: --aoeType|circle, float와 --radius|15ft).',
     noControlCharacter: '캐릭터 "{name}"이(가) 기본 토큰과 함께 저널에 있어야 합니다.',
+    noDefaultToken: '캐릭터 "{name}"에 기본 토큰이 없어 AoE를 만들 수 없었습니다.',
+    remakeCharacter:
+      '가장 빠른 해결 방법은 그 캐릭터를 삭제하거나 이름을 바꾼 뒤 API 샌드박스를 다시 시작하는 것입니다. 그러면 SmartAoE가 토큰과 능력을 갖춘 새 캐릭터를 만듭니다.',
+    setDefaultToken:
+      '기본 토큰을 직접 설정하려면 토큰을 맵에 놓고 선택한 다음, 캐릭터를 편집해 선택한 토큰을 기본 토큰으로 설정하세요.',
+    gmToldNoToken: 'AoE를 만들 수 없었습니다. 캐릭터 "{name}"에 기본 토큰이 없습니다. 해결 방법은 GM에게 알렸습니다.',
     noControlSide: '컨트롤 토큰에 {side}번 면이 없습니다(면은 {count}개입니다).',
     noImage: '{name}의 기본 토큰 이미지를 찾을 수 없습니다. 이미지는 Roll20 라이브러리에 업로드되어 있어야 합니다.',
     unexpected: '문제가 생겼습니다: {message}',
@@ -165,6 +237,10 @@ const TRANSLATION = {
     pass: '성',
     fail: '실',
     unnamed: '대상_{n}',
+    editQuery: '{name}의 피해 (x는 제외)',
+    editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
+    nothingSet:
+      '이 AoE에는 내성이나 피해가 설정되어 있지 않아 아무것도 굴리지 않았습니다. --dc, --saveFormula, --damageFormula1(으)로 추가하세요.',
   },
   handout: {
     versionLabel: '버전',
@@ -179,7 +255,7 @@ const TRANSLATION = {
         '시전자의 토큰을 선택하고 `!smartaoe menu`를 실행한 다음 주문 템플릿을 고르세요(또는 직접 만든 `!smartaoe` 매크로를 실행하세요. `AoEGenerator` 매크로는 기본 도형 메뉴를 귓속말로 보냅니다).',
         '컨트롤 토큰(조준점)을 움직여 겨냥하세요. 원뿔과 직선은 시전자에서 그쪽으로 뻗습니다.',
         '컨트롤 토큰을 선택하고 `!smarttrigger`(토큰 액션 Trigger-ALL)를 실행하세요. 내성 굴림이 이루어지고 결과 카드가 올라옵니다.',
-        '`--autoApply|true`를 쓰면 피해와 마커가 바로 적용됩니다. 그렇지 않으면 카드의 버튼을 쓰세요.',
+        '`--autoApply|true`를 쓰면 피해와 마커가 바로 적용됩니다. 그렇지 않으면 "모두 적용"이나 카드의 버튼을 쓰세요. 대상의 피해를 클릭하면 값을 바꾸거나 대상을 제외할 수 있고, "되돌리기"로 결과를 취소할 수 있습니다.',
         '컨트롤 토큰을 삭제하면(또는 `--instant|true`를 쓰면) AoE가 사라집니다.',
       ],
     },
@@ -190,6 +266,7 @@ const TRANSLATION = {
       usage: [
         '메뉴: `!smartaoe spells`(다른 목록은 `2014`, `2024`, `tce` 또는 `all`을 붙임), 또는 `!smartaoe spells macro`로 만드는 AoESpells 매크로.',
         '주문 하나: `!smartaoe spell fireball` 뒤에 원하는 매개변수를 붙입니다. 예: `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        '아무것도 추가하지 않으면 결과 카드에는 범위 안에 있는 대상만 표시되고 굴림 대신 줄표가 나옵니다.',
         '⟳ 표시가 있는 주문은 지속되는 범위를 만듭니다. 범위에 들어오거나 범위 안에서 턴을 시작하는 크리처에게 Trigger-Target(`!smartquery`)으로 발동하세요. 나머지는 발동하면 사라집니다.',
         '정육면체와 구체는 떠 있습니다. 컨트롤 토큰을 움직여 놓으세요. 발산은 시전자와 함께 움직입니다.',
       ],
@@ -208,6 +285,8 @@ const TRANSLATION = {
         '주문 템플릿 메뉴를 귓속말로 보냅니다. 다른 목록은 2014, 2024, tce 또는 all을, AoESpells 매크로를 만들려면 macro를 붙이세요.',
       spell: '선택한 토큰에 주문 템플릿 하나의 AoE를 만듭니다. 추가 매개변수는 그 뒤에 붙입니다.',
       set: '설정을 보여 주거나 하나를 바꿉니다(GM 전용).',
+      evasion: '회피나 상급 회피를 가진 캐릭터, 토큰, 토큰 마커를 설정합니다(GM 전용).',
+      removed: 'HP 0에서 치워진 토큰을 나열해 삭제하거나 복귀시킵니다(GM 전용).',
       help: '이 도움말 핸드아웃을 다시 만들고 링크를 귓속말로 보냅니다.',
       trigger:
         '선택한 컨트롤 토큰의 AoE(또는 ID를 준 AoE)를 그 안의 모든 것에 발동합니다. AoE 칸 하나를 선택해도 됩니다.',
@@ -216,7 +295,7 @@ const TRANSLATION = {
       rotate: '원뿔의 시작점을 시전자의 다음 모서리나 면으로 옮깁니다.',
       remove: '선택한 토큰에 연결된 모든 AoE와 컨트롤 토큰을 제거합니다.',
       clearCache: '게임에 저장된 모든 AoE 연결을 잊습니다(토큰과 그림은 남습니다). 연결이 손상되었을 때만 쓰세요.',
-      apply: '채팅 카드의 적용 버튼이 씁니다. 보통 직접 입력하지 않습니다.',
+      apply: '결과 카드의 버튼이 씁니다. 보통 직접 입력하지 않습니다.',
     },
     params: {
       heading: '!smartaoe 매개변수',
@@ -249,15 +328,16 @@ const TRANSLATION = {
           def: 'none',
         },
         aoeLayer: { values: 'objects/token, gm 또는 map(map은 Jumpgate 레이어 문제를 피함)', def: 'objects' },
-        ids: {
-          values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)',
-          def: '선택',
-        },
+        ids: { values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)', def: '선택' },
         controlTokName: { values: '기본 토큰을 쓸 캐릭터, 또는 self', def: 'AoEControlToken' },
         controlTokSize: { values: '칸 단위 크기 / 여러 면 토큰의 면', def: '1 / 기본' },
         isDrawing: { values: '컨트롤 토큰 그림 플래그 / 툴팁 텍스트', def: 'false / none' },
         aoeColor: { values: '#RRGGBBAA 채우기 / #RRGGBB 윤곽선, 또는 player', def: '#ff000050 / #ff0000' },
         gridColor: { values: '격자선 색(알파 00은 숨김) / 채우기 없는 윤곽선', def: '#000000 / false' },
+        aoeImage: {
+          values: 'Roll20 라이브러리에 있는 이미지의 주소. 칸 대신 크리처 아래에 표시됩니다(원과 정사각형만)',
+          def: 'none',
+        },
         fx: { values: '영향받는 각 칸에 Roll20 효과 <type>-<colour>', def: 'none' },
         sounds: { values: '주크박스 트랙 이름', def: 'none' },
         turnorder: { values: '이름, 값, 공식, linked', def: 'linked' },
@@ -265,6 +345,11 @@ const TRANSLATION = {
         noSave: {
           values: '내성 없음(--saveFormula가 없으면 이렇게 간주) / 캐릭터를 제외할 attrName, value',
           def: 'false / none',
+        },
+        evasion: {
+          values:
+            'dex, ref 또는 other: 직접 쓴 --saveFormula가 굴리는 내성 / true 또는 false: 내성 종류와 관계없이 회피를 적용할지 여부',
+          def: '내성에 따름 / auto',
         },
         damageFormula: { values: '각각 숫자 또는 굴림. 음수는 치유. 공식 2는 단독으로 쓸 수 있음', def: 'none' },
         damageType: { values: '각 공식의 피해 유형', def: 'none' },
@@ -281,12 +366,14 @@ const TRANSLATION = {
           def: '비용 1',
         },
         conditions: { values: '내성 실패 / 성공 시 마커(@#는 숫자를 붙임)', def: 'none' },
-        zeroHP: { values: '마지막 바가 0이 되면 붙일 마커 / 0에서 토큰 제거', def: 'none / false' },
+        zeroHP: {
+          values: '마지막 바가 0이 되면 붙일 마커 / 0에서 토큰을 판 밖으로 옮기고 삭제할지 복귀시킬지 GM에게 물음',
+          def: 'none / false',
+        },
         casterCondition: { values: '시전자에게 붙일 마커, 또는 "marker, onFail"', def: 'none' },
         cardText: { values: '카드 제목, 부제목, 설명(%br% = 줄 바꿈)', def: 'SmartAoE' },
         hideNames: { values: '대상을 대상_1, 대상_2…로 표시', def: 'false' },
         whisper: { values: '카드 전체 / 결과만 귓속말로 보냄', def: 'false' },
-        chatAvatars: { values: '채팅 아바타를 껐다면 false', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -299,7 +386,10 @@ const TRANSLATION = {
       cube: '자유롭게 떠 있는 20피트 정육면체',
       cone: '시전자 주위를 도는 5e 원뿔',
       fireball: 'Fireball: 민첩 내성 굴림, 절반 피해, HP 0 마커',
+      extraDamage: '특징으로 얻는 추가 피해를 한 번에 굴리기: 1d10 브레스 무기에 잔혹한 일격, 광분, 격노를 더함',
       healing: '내성 굴림 없는 치유',
+      sheetRoll:
+        '캐릭터 시트에서 굴린 피해 굴림 사용하기(Customizable Roll Listener Mod 필요): 시트에서 굴리고, 자신의 토큰을 선택한 다음 채팅의 버튼을 클릭하세요',
     },
     grid: {
       heading: '게임 시스템별 격자 규칙',
@@ -348,7 +438,11 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate 레이어',
-          'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰을 클릭하면 대신 칸이 선택될 수 있지만 Trigger는 그대로 작동합니다.',
+          'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다.',
+        ],
+        [
+          '다시 그리기가 느릴 때',
+          '컨트롤 토큰이 움직일 때마다 모든 칸을 다시 그립니다. 컴퓨터에서 느리다면 `--outlineOnly|true`나 `--aoeImage`로 그리는 양을 줄이세요. 항상 쓰려면 기본 매개변수 설정에 넣으세요.',
         ],
         ['시전자에게 고정된 정사각형과 원', '`float` 없는 고정 반경 정사각형과 원은 1칸짜리 시전자에게만 맞습니다.'],
         [
@@ -366,6 +460,10 @@ const TRANSLATION = {
         [
           '2024(Beacon) 시트',
           'Mod Script Sandbox v1.5를 쓰세요. 내성, 피해 유형 속성, `--ignore`와 `--resource`는 2024 시트를 읽습니다. 주문 슬롯(`lvlN_slots_expended`)은 `lvlN_slots_total`까지 늘어납니다. 마법 저항은 같은 이름의 특징에서 가져옵니다.',
+        ],
+        [
+          '기본 토큰 없음',
+          '`AoEControlToken` 캐릭터에는 기본 토큰이 필요합니다. 기본 토큰이 없다는 메시지가 나오면 캐릭터를 삭제하거나 이름을 바꾸고 API 샌드박스를 다시 시작하세요. SmartAoE가 새 캐릭터를 만듭니다.',
         ],
         ['오래된 연결', 'AoE가 맵과 맞지 않게 되면(예: 페이지를 복사한 뒤) `!smartclearcache`를 실행하세요.'],
       ],

@@ -76,7 +76,7 @@ test('a $[[n]] with no roll data whispers how to fix it instead of crashing', as
     '!smartaoe {{ --title|Fireball --radius|20ft --damageFormula1|$[[0]] --damageType1|fire }}',
   );
   assert.equal(messages.length, 1);
-  assert.match(messages[0], /^\/w "Pak" <div style="background:#fee2e2[^"]*">Inline roll 1 has no result/);
+  assert.match(messages[0], /^\/w "Pak" <div style="[^"]*">.*<div style="color:#ffb4ab">Inline roll 1 has no result/);
   assert.match(messages[0], /&#91;&#91;formula&#93;&#93;/); // never a literal [[…]]: Roll20 would try to roll it
   assert.match(messages[0], /&lt;&lt;formula&gt;&gt;/);
   assert.doesNotMatch(logs.join('\n'), /reading 'total'/);

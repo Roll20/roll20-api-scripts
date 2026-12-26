@@ -6,11 +6,12 @@
 import { sayError, sayLine } from './chat.js';
 import { tr } from './text.js';
 import { scriptName } from './constants.js';
+import { handleCardButton, handleCardEdit } from './applied.js';
 import { addStatusMarkers, applyDamage } from './damage.js';
-import { deleteAoELinksAndControlToks } from './events.js';
+import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
 import { getCaller } from './help.js';
-import { getAoELinks } from './links.js';
 import { updateMapWithAoE } from './map.js';
+import { removedLayer, sendRemovedCard } from './removed.js';
 import { splitBeforeFlag } from './utils.js';
 
 /**
@@ -100,7 +101,7 @@ export const handleQueryCommand = async function (msg) {
   targetTok = getObj('graphic', targetTokID);
 
   if (targetTok) {
-    const aoeLinks = getAoELinks(targetTokID, true);
+    const aoeLinks = getLiveAoELinks(targetTokID, true);
 
     if (aoeLinks) {
       aoeLinks.links.forEach((link) => {
@@ -113,7 +114,7 @@ export const handleQueryCommand = async function (msg) {
 };
 
 /**
- * Handles the chat-card button command `!smartapply
+ * Handles the buttons of results cards posted before 1.2.0, which carry the result themselves: `!smartapply
  * --args|tokenID|"name"|bars|damage|marker|zeroHPmarker|removeAtZero|gmWhisper|whisperString`.
  * Restores %apostrophe%/%backtick% escapes and %% as ::, applies the damage via applyDamage, adds the condition
  * marker, and reports the result in chat (GM whisper if gmWhisper is true). "n/a" means no marker; damage is
@@ -122,13 +123,12 @@ export const handleQueryCommand = async function (msg) {
  * @param {object} msg - Roll20 chat message.
  * @returns {Promise<void>}
  */
-export const handleApplyCommand = async function (msg) {
+const applyFromArgs = function (msg) {
   //Before parsing, Un-replace any temporary special character replacements made when the button event text was created
   let args = splitBeforeFlag(msg.content.replaceAll('%apostrophe%', "'").replaceAll('%backtick%', '`'), '--args');
   if (args.length > 1) {
     args = args[1].split(/\|/);
   }
-  log(args);
   let damageMsg = '';
 
   const tokenID = args[1];
@@ -143,6 +143,7 @@ export const handleApplyCommand = async function (msg) {
 
   const token = getObj('graphic', tokenID);
   if (token) {
+    const wasRemoved = removedLayer(tokenID) !== undefined;
     damageMsg = applyDamage(tokenID, name, bar, damageArr, zeroHPmarker, removeAtZero);
 
     sayLine(gmWhisper ? '/w gm' : whisperString, damageMsg);
@@ -150,8 +151,32 @@ export const handleApplyCommand = async function (msg) {
     if (marker) {
       addStatusMarkers(tokenID, marker);
     }
+    if (!wasRemoved && removedLayer(tokenID) !== undefined) {
+      sendRemovedCard([tokenID]);
+    }
   } else {
     sayError(whisperString, tr('errors.noTokenMaybeDeleted', { id: tokenID }));
+  }
+};
+
+/**
+ * Handles `!smartapply`: `[undo] <card> <target number|all|gm>` and `set <card> <target number> <amount|x>` from a
+ * results card, or the longer form of an older card.
+ *
+ * @param {object} msg - Roll20 chat message.
+ * @returns {Promise<void>}
+ */
+export const handleApplyCommand = async function (msg) {
+  const m = /^!smartapply\s+(undo\s+)?(r\d+)\s+(all|gm|\d+)\s*$/i.exec(msg.content);
+  if (m) {
+    handleCardButton(msg, { undo: Boolean(m[1]), cardID: m[2].toLowerCase(), which: m[3].toLowerCase() });
+    return;
+  }
+  const edit = /^!smartapply\s+set\s+(r\d+)\s+(\d+)\s+(\S+)\s*$/i.exec(msg.content);
+  if (edit) {
+    handleCardEdit(msg, { cardID: edit[1].toLowerCase(), which: edit[2], value: edit[3] });
+  } else if (msg.content.includes('--args|')) {
+    applyFromArgs(msg);
   }
 };
 
@@ -207,7 +232,7 @@ export const handleRotateOriginCommand = async function (msg) {
   }
   //"ccw" rotates the originPt counter-clockwise; anything else clockwise
   const direction = /ccw/i.exec(cmd[1]) ? -1 : 1;
-  const aoeLinks = getAoELinks(tok.get('id'));
+  const aoeLinks = getLiveAoELinks(tok.get('id'));
   if (!aoeLinks) {
     return;
   }
@@ -222,7 +247,6 @@ export const handleRotateOriginCommand = async function (msg) {
     link.originIndex = (((link.originIndex + direction) % count) + count) % count;
 
     const oTok = getObj('graphic', link.originTokID);
-    if (!oTok) return; //the caster token was deleted
     const offsetX = link.originPts[link.originIndex].x - oTok.get('left');
     const offsetY = link.originPts[link.originIndex].y - oTok.get('top');
     //Re-draw this AoE only (it used to redraw every linked AoE with this one's offsets)

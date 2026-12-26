@@ -1,6 +1,7 @@
 /* The house UI (ready card, menu, settings, languages, Help handout) and the spell templates, run in the stub. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { replaceStyleInformation } from '../src/cards.js';
 import { createSandbox, decode } from './roll20-stub.mjs';
 
 const HELP = 'SmartAoE — Help & Reference';
@@ -69,7 +70,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   const { api } = await game();
   const welcome = api.allChat();
   assert.match(welcome, /^\/w gm /);
-  assert.match(welcome, /SmartAoE 1\.1\.0<\/strong> is ready/);
+  assert.match(welcome, /SmartAoE 1\.2\.2<\/strong> is ready/);
   assert.match(welcome, /!smartaoe spells/);
   assert.match(welcome, /Show the ready message at load/);
   assert.equal(api.aoeState().notices.installed, true);
@@ -85,7 +86,7 @@ test('first start whispers the welcome card once; later starts say nothing unles
   third.sandbox.state = state;
   await third.ready();
   const ready = third.allChat();
-  assert.match(ready, /SmartAoE 1\.1\.0<\/strong> is ready\./);
+  assert.match(ready, /SmartAoE 1\.2\.2<\/strong> is ready\./);
   assert.match(ready, /!smartaoe set showReadyMessage off/);
   assert.match(ready, /journal\.roll20\.net\/handout\//, 'Help opens the handout');
 });
@@ -129,7 +130,10 @@ test('settings: the GM changes them, players cannot, bad values are refused', as
   await api.command('!smartaoe set showReadyMessage on');
   assert.equal(api.aoeState().config.showReadyMessage, true);
   await api.command('!smartaoe set reset');
-  assert.deepEqual({ ...api.aoeState().config }, { language: 'en-US', spellRules: '2024', showReadyMessage: false });
+  assert.deepEqual(
+    { ...api.aoeState().config },
+    { language: 'en-US', spellRules: '2024', showReadyMessage: false, defaultParameters: '' },
+  );
 });
 
 test('!smartclearcache keeps the settings; from the menu it needs YES', async () => {
@@ -265,7 +269,7 @@ test('buttons line up: the cell draws each button, one fixed width and one heigh
     assert.doesNotMatch(html, /text-overflow|ellipsis|…<\/a>/, `${command}: no label is cut short`);
     if (command === '!smartaoe set') {
       // the settings rows: every value button in one 120 px column
-      assert.equal([...html.matchAll(/width:120px"><table /g)].length, 3);
+      assert.equal([...html.matchAll(/width:120px"><table /g)].length, 4);
     }
   }
 });
@@ -357,7 +361,7 @@ test('every chat message and handout sets its own background and text colour (li
   const hs = firstStyle(notes);
   if (!/background/.test(hs) || !/(^|;)\s*color:/.test(hs)) bad.push('handout');
   assert.deepEqual(bad, []);
-  assert.match(api.allChat(), /margin-left:-42px/, 'a results card was checked');
+  assert.match(api.allChat(), /<span>Dmg:<\/span>/, 'a results card was checked');
   assert.match(api.allChat(), /Applied \d+ damage to Goblin/, 'a damage line was checked');
   assert.ok(api.chat.length > 12, `enough messages were checked (${api.chat.length})`);
 });
@@ -430,12 +434,40 @@ async function everyMessage(language) {
   return { messages, notes: helpHandout(api).attrs.notes };
 }
 
+test('every message is the same card: one width, one header with the icon, no style Roll20 would drop', async () => {
+  const { messages } = await everyMessage('en-US');
+  assert.ok(messages.length > 14, `enough messages were checked (${messages.length})`);
+  for (const html of messages) {
+    const [, box, header] = /^\s*<div style="([^"]*)"><div style="([^"]*)">/.exec(html) ?? [];
+    assert.match(box ?? '', /(^|;)width:100%/, html.slice(0, 200));
+    assert.match(box, /margin:2px auto/);
+    assert.match(box, /border:1px solid #4f6276/);
+    assert.match(header, /background:#1e2733/);
+    assert.match(header, /border-bottom:2px solid #(f4a261|b3261e)/);
+    assert.match(html.slice(0, 1500), /<img src="https:\/\/files\.d20\.io\/images\/506991622\//);
+    assert.doesNotMatch(html, /;\s*;/, 'Roll20 drops the styles after two semicolons');
+    assert.doesNotMatch(html, /!\{/, 'no style placeholder is left');
+  }
+});
+
+test('semicolons and spaces at the end of a style value are dropped, however many there are', () => {
+  const styled = (value) =>
+    replaceStyleInformation('<td style="color:!{oddrowfontcolor}">', { oddrowfontcolor: value });
+  assert.equal(styled('#fff ; ;'), '<td style="color:#fff">');
+  assert.equal(styled('a;b'), '<td style="color:a;b">');
+  assert.equal(styled(' ;'), '<td style="color:">');
+  const spaces = ' '.repeat(200000);
+  const start = Date.now();
+  assert.equal(styled(`a${spaces}b;`), `<td style="color:a${spaces}b">`);
+  assert.ok(Date.now() - start < 1000, 'a long run of spaces is quick');
+});
+
 test('in a right-to-left language every card and message runs from right to left', async () => {
   const { messages, notes } = await everyMessage('he');
   assert.ok(messages.length > 14, `enough messages were checked (${messages.length})`);
   for (const html of messages) {
     const style = /^\s*<div style="([^"]*)"/.exec(html)?.[1] ?? '';
-    // last, to win over the box's own text-align; first in a results card, whose settings may end in a semicolon
+    // last, to win over the box's own text-align; first in a results card
     assert.match(style, /^direction:rtl;text-align:right;|direction:rtl;text-align:right;$/, html.slice(0, 200));
     assert.doesNotMatch(style, /;;.*direction/, html.slice(0, 200));
   }
@@ -452,10 +484,10 @@ test('in a right-to-left language every card and message runs from right to left
   assert.match(all, /\u2066\d+ \/ \d+\u2069/);
   assert.match(all, /\u2066Level 3 \(Evocation\)\u2069/);
   // an English description keeps its own direction; a Hebrew one follows the card
-  assert.match(all, /#4f6276;direction:ltr;text-align:left;">Each creature/);
-  assert.match(all, /#4f6276;">כל יצור/);
+  assert.match(all, /inter-word; ?direction:ltr;text-align:left;">Each creature/);
+  assert.match(all, /inter-word; ?">כל יצור/);
   // the button that applies the damage sends it without the invisible marks
-  assert.match(all, /href='!smartapply --args\|/);
+  assert.match(all, /href='!smartapply r\d+ \d+'/);
   assert.doesNotMatch(all, /href='[^']*[\u2066-\u2069\u200e]/);
   // the Help handout
   assert.match(notes, /^<div style="[^"]*direction:rtl;text-align:right;">/);

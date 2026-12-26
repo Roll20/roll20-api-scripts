@@ -1,17 +1,14 @@
 // ————— MAP UPDATES —————
 
-import {
-  distBetweenPts,
-  getAngle2ControlToken,
-  getClosestGridPt,
-  getNearestOriginPt,
-  getPossibleOriginPts,
-} from './geometry.js';
+import { distBetweenPts, getAngle2ControlToken, getNearestOriginPt, getPossibleOriginPts } from './geometry.js';
+import { raiseControlTokens } from './layering.js';
 import { updateAoELink } from './links.js';
+import { sayError } from './chat.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
 import {
-  build5eCone,
+  build5eConeOutline,
   buildCirclePath,
+  buildRoundConeOutline,
   buildSquarePath,
   buildWallPath,
   createPath,
@@ -19,6 +16,8 @@ import {
   getWallParams,
 } from './paths.js';
 import { pt } from './points.js';
+import { tr } from './text.js';
+import { gridIncrementOf } from './utils.js';
 import { filterLocationsByWalls, getIndexFromPtArray, getPathLocations } from './walls.js';
 
 /** Floating AoEs of these shapes are centred on the control token rather than the caster. */
@@ -47,7 +46,7 @@ const findAoEOrigin = function (link, oTok, controlPtPx, recalcNearest, ctx) {
   if (!page) {
     return originPtPx;
   }
-  ctx.gridIncrement = page.get('snapping_increment');
+  ctx.gridIncrement = gridIncrementOf(page);
   ctx.scale = page.get('scale_number');
   if (!recalcNearest) {
     //use the originPt found in state object link
@@ -104,7 +103,8 @@ const boundingBoxOf = function (locations, gridIncrement) {
 };
 
 /**
- * Draws the grid squares an AoE covers (cut off at walls with --blockedBy) and records their bounding box.
+ * Works out the grid squares an AoE covers (cut off at walls with --blockedBy) and records their bounding box. Hits
+ * and effects are decided from these, whether or not the squares are drawn.
  *
  * @param {object} link - The AoE link (its boundingBox is set).
  * @param {object} oTok - The origin token.
@@ -112,9 +112,9 @@ const boundingBoxOf = function (locations, gridIncrement) {
  * @param {pt} controlPtPx - The control token's centre.
  * @param {object} wallParams - From getWallParams, for a wall.
  * @param {object} ctx - offsetX, offsetY, gridIncrement and scale.
- * @returns {string[]} The new squares' path ids.
+ * @returns {number[][]} The squares' centres [x, y] in pixels.
  */
-const drawSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, ctx) {
+const coveredSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, ctx) {
   //This function returns the coords of the grid area paths (the individual squares)
   let pathLocations = getPathLocations(link, oTok, originPtPx, controlPtPx, { ...ctx, wallParams });
   //cut the AoE off at walls and closed doors (--blockedBy|walls)
@@ -130,10 +130,22 @@ const drawSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, c
   }
   link.boundingBox = boundingBoxOf(pathLocations, ctx.gridIncrement);
 
-  const square = 70 * ctx.gridIncrement;
-  return pathLocations.xVals.map((x, p) =>
+  return pathLocations.xVals.map((x, p) => [x, pathLocations.yVals[p]]);
+};
+
+/**
+ * Draws the grid squares an AoE covers.
+ *
+ * @param {object} link - The AoE link.
+ * @param {number[][]} squares - The squares' centres [x, y].
+ * @param {number} gridIncrement - Page snapping increment.
+ * @returns {string[]} The new squares' path ids.
+ */
+const drawSquares = function (link, squares, gridIncrement) {
+  const square = 70 * gridIncrement;
+  return squares.map(([left, top]) =>
     createPath({
-      pathstring: buildSquarePath(35 * ctx.gridIncrement),
+      pathstring: buildSquarePath(35 * gridIncrement),
       pageID: link.pageID,
       layer: link.aoeLayer,
       fillColor: link.aoeColor,
@@ -141,8 +153,8 @@ const drawSquares = function (link, oTok, originPtPx, controlPtPx, wallParams, c
       strokeWidth: 2,
       height: square,
       width: square,
-      left: x,
-      top: pathLocations.yVals[p],
+      left,
+      top,
     }).get('_id'),
   );
 };
@@ -170,19 +182,20 @@ const radiusOf = (link, originPtPx, controlPtPx) =>
  */
 const outlineOf = function (link, originPtPx, controlPtPx, wallParams) {
   switch (link.aoeType) {
-    case '5econe': {
-      const rad = radiusOf(link, originPtPx, controlPtPx);
-      const z = rad / (2 * Math.sin(Math.atan(0.5))) - rad;
-      const pathstring = build5eCone(rad, z, 53.14, getAngle2ControlToken(originPtPx, controlPtPx));
-      return { pathstring, height: rad * 2, width: rad * 2, left: originPtPx.x - z, top: originPtPx.y - z };
-    }
+    case '5econe':
+      return build5eConeOutline(
+        originPtPx,
+        radiusOf(link, originPtPx, controlPtPx),
+        getAngle2ControlToken(originPtPx, controlPtPx),
+      );
     case 'cone':
-    case 'PFcone': {
-      const coneDirection = getAngle2ControlToken(originPtPx, controlPtPx);
-      const rad = radiusOf(link, originPtPx, controlPtPx);
-      const pathstring = buildCirclePath(rad, link.coneWidth, coneDirection);
-      return { pathstring, height: rad * 2, width: rad * 2, left: originPtPx.x, top: originPtPx.y };
-    }
+    case 'PFcone':
+      return buildRoundConeOutline(
+        originPtPx,
+        radiusOf(link, originPtPx, controlPtPx),
+        link.coneWidth,
+        getAngle2ControlToken(originPtPx, controlPtPx),
+      );
     case 'square': {
       let rad = link.radius;
       if (link.radius === 'variable' && !link.aoeFloat) {
@@ -199,7 +212,7 @@ const outlineOf = function (link, originPtPx, controlPtPx, wallParams) {
     case 'circle':
     case 'PFcircle': {
       const rad = radiusOf(link, originPtPx, controlPtPx);
-      const pathstring = buildCirclePath(rad, 360, 0);
+      const pathstring = buildCirclePath(rad);
       return { pathstring, height: rad * 2, width: rad * 2, left: originPtPx.x, top: originPtPx.y };
     }
     case 'wall':
@@ -216,9 +229,43 @@ const outlineOf = function (link, originPtPx, controlPtPx, wallParams) {
 };
 
 /**
+ * Puts an AoE's image (--aoeImage) over its true shape, making it the first time. It goes under the creatures; on the
+ * map layer it stays above the map. If Roll20 will not use the image, the AoE goes back to drawn squares.
+ *
+ * @param {object} link - The AoE link (imageTokID is set, or aoeImage emptied).
+ * @param {object} outline - From outlineOf.
+ */
+const placeImage = function (link, outline) {
+  const { left, top } = outline;
+  const place = { left, top, width: Math.max(outline.width, 1), height: Math.max(outline.height, 1) };
+  const old = getObj('graphic', link.imageTokID);
+  if (old) {
+    old.set(place);
+    return;
+  }
+  const image = createObj('graphic', {
+    ...place,
+    pageid: link.pageID,
+    layer: link.aoeLayer,
+    imgsrc: link.aoeImage,
+    isdrawing: true,
+  });
+  if (!image) {
+    link.aoeImage = '';
+    sayError(link.whisperString || '/w gm', tr('errors.imageSource'));
+    return;
+  }
+  link.imageTokID = image.get('_id');
+  if (link.aoeLayer !== 'map') {
+    toBack(image);
+  }
+};
+
+/**
  * Redraws every AoE in the given link set: deletes the old grid-square and outline paths, recalculates the origin
  * point (optionally re-picking the nearest corner/face), creates new Roll20 paths for the affected cells and the true
- * outline, then saves the new path IDs, origin index and bounding box to state via updateAoELink.
+ * outline, then saves the new path IDs, origin index and bounding box to state via updateAoELink, and brings the
+ * control tokens back to the front.
  *
  * @param {{links: object[], indices: number[]}} aoeLinks - Links (and their state indices) returned by getAoELinks.
  * @param {boolean} [recalcNearest=true] - Re-compute candidate origin points and pick the nearest; false reuses the
@@ -245,12 +292,15 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
     //walls are pre-calculated once, for both the grid area paths and the outline path
     const wallParams =
       link.aoeType === 'wall' ? getWallParams(originPtPx, controlPtPx, link.radius, link.wallWidth) : undefined;
-    const newPaths =
-      link.outlineOnly === false ? drawSquares(link, oTok, originPtPx, controlPtPx, wallParams, ctx) : [];
-
-    //create a path with the true outline of the AoE
+    const squares = coveredSquares(link, oTok, originPtPx, controlPtPx, wallParams, ctx);
     const outline = outlineOf(link, originPtPx, controlPtPx, wallParams);
-    if (outline) {
+    if (link.aoeImage) {
+      placeImage(link, outline);
+    }
+    const newPaths = link.outlineOnly || link.aoeImage ? [] : drawSquares(link, squares, ctx.gridIncrement);
+
+    //create a path with the true outline of the AoE; with an image only if --outlineOnly asks for it
+    if (outline && (link.outlineOnly || !link.aoeImage)) {
       const path = createPath({
         ...outline,
         pageID: link.pageID,
@@ -262,10 +312,25 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
       newPaths.push(path.get('_id'));
     }
 
-    //Update the State object with new paths, originIndex, and bounding box array
-    updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox);
+    //Update the State object with new paths, originIndex, bounding box array and covered squares
+    updateAoELink(aoeLinks.indices[a], newPaths, link.originIndex, link.boundingBox, squares);
   });
+  raiseControlTokens(aoeLinks.links);
 }
+
+/**
+ * The grid line nearest a position along one side of the page. Halfway between two lines gives the lower one, and a
+ * position off the page gives the line at that edge.
+ *
+ * @param {number} position - Position in pixels.
+ * @param {number} pageSize - The page's width or height in pixels.
+ * @param {number} square - Size of a grid square in pixels.
+ * @returns {number} The grid line's position in pixels.
+ */
+const nearestGridLine = function (position, pageSize, square) {
+  const line = Math.ceil(position / square - 0.5);
+  return Math.min(Math.max(line, 0), Math.floor(pageSize / square)) * square;
+};
 
 /**
  * Moves a token to the nearest grid intersection on its page, then notifies observers of the change.
@@ -276,18 +341,11 @@ export async function updateMapWithAoE(aoeLinks, recalcNearest = true, offsetX =
 export const snapToIntersection = function (tok) {
   const pageID = tok.get('_pageid');
   const page = getObj('page', pageID);
-  const pageGridIncrement = page.get('snapping_increment');
-  const pageWidthPx = page.get('width') * 70;
-  const pageHeightPx = page.get('height') * 70;
-
-  const intersections = [];
-  for (let i = 0; i <= pageWidthPx * (1 / pageGridIncrement); i += 70 * pageGridIncrement) {
-    for (let j = 0; j <= pageHeightPx * (1 / pageGridIncrement); j += 70 * pageGridIncrement) {
-      intersections.push(new pt(i, j));
-    }
-  }
-  const tokPt = new pt(tok.get('left'), tok.get('top'));
-  const newPt = getClosestGridPt(tokPt, intersections, pageGridIncrement);
+  const square = 70 * gridIncrementOf(page);
+  const newPt = new pt(
+    nearestGridLine(tok.get('left'), page.get('width') * 70, square),
+    nearestGridLine(tok.get('top'), page.get('height') * 70, square),
+  );
 
   //grab the previous token settings before setting new ones
   const prevTok = tokenSnapshot(tok);

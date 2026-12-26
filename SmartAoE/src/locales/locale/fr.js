@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Modèles de sorts',
     spell: '{name}',
     macro: 'Macro des modèles de sorts',
+    evasion: 'Esquive totale',
+    removed: 'Jetons à 0 PV',
   },
   welcome: {
     body: '**SmartAoE {version}** est prêt. Sélectionnez le jeton d’un lanceur de sorts et choisissez un modèle de sort, ou ouvrez le document d’aide pour voir toutes les options.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Tous les livres',
     rules2014: 'Liste 2014',
     rules2024: 'Liste 2024',
+    applyAll: 'Tout appliquer',
+    apply: 'Appliquer',
+    undo: 'Annuler',
+    undoAll: 'Tout annuler',
+    delete: 'Supprimer',
+    deleteAll: 'Tout supprimer',
+    bringBack: 'Remettre',
+    bringAllBack: 'Tout remettre',
+    evasion: 'Esquive totale',
   },
   values: {
     on: 'Activé',
     off: 'Désactivé',
+    none: 'Aucun',
   },
   menu: {
     body: 'Sélectionnez d’abord le jeton du lanceur de sorts, puis choisissez quoi dessiner.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Afficher le message de démarrage au chargement',
       desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque lancement du bac à sable API.',
     },
+    defaultParameters: {
+      label: 'Paramètres par défaut',
+      hint: 'tapez none pour effacer',
+      desc: 'Paramètres ajoutés à chaque modèle de sort et à chaque bouton du menu des formes, par exemple --aoeLayer|map. Ils remplacent ceux du modèle ; les paramètres que vous tapez dans une commande les remplacent.',
+    },
   },
   spells: {
     intro:
@@ -98,6 +115,37 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  evasion: {
+    evasion: 'Esquive totale',
+    improved: 'Esquive extraordinaire',
+    none: 'Aucune',
+    follow: 'Comme le personnage',
+    blocked: '{name} indisponible : {condition}',
+    select: 'Sélectionnez un ou plusieurs jetons et relancez cette commande pour régler leur Esquive totale.',
+    has: '{name} : {value}',
+    fromToken: '{name} : {value} (ce jeton)',
+    fromCharacter: '{name} : {value} (son personnage)',
+    fromMarker: '{name} : {value} (son marqueur)',
+    character: 'Tous les jetons du personnage',
+    token: 'Seulement les jetons sélectionnés',
+    marker: 'Marqueurs de jeton',
+    markerNote: 'Un jeton qui porte l’un de ces marqueurs a l’Esquive totale tant que le marqueur est présent.',
+    markerQuery: 'Nom du marqueur de jeton',
+    markerClear: 'Oublier {marker}',
+    rules:
+      'Elle compte pour les sauvegardes de Dextérité (D&D 5e) et de Réflexes (Pathfinder 1e) contre une zone d’effet qui inflige la moitié des dégâts en cas de réussite.',
+    noMarker: 'Il n’y a aucun marqueur de jeton appelé « {marker} » dans cette partie.',
+    badCommand: 'Utilisez les boutons de la carte Esquive totale pour choisir qui en bénéficie.',
+  },
+  removed: {
+    body: 'Ces jetons sont tombés à 0 PV. Ils sont maintenant à l’arrière du calque de la carte, et rien n’est supprimé tant que vous n’avez pas choisi.',
+    all: 'Tous',
+    unnamed: 'Jeton sans nom',
+    none: 'Aucun jeton n’attend d’être supprimé.',
+    notWaiting: 'Ces jetons ne sont plus en attente : ils ont déjà été supprimés ou remis en place.',
+    deleted: 'Supprimés : {names}',
+    restored: 'Remis en place : {names}',
+  },
   messages: {
     helpLink: 'Ouvrir le document d’aide de SmartAoE',
     helpMissing: 'Impossible de créer le document d’aide ; voir la console API.',
@@ -111,6 +159,12 @@ const TRANSLATION = {
     damageApplied: '{amount} dégâts appliqués à {name}',
     healed: '{name} soigné de {amount}',
     healedMax: '{name} soigné de {amount} (au maximum)',
+    undone: 'Annulé pour {name}',
+    tokenGone: '{name} n’est plus sur la carte',
+    alreadyApplied: 'C’est déjà appliqué. Utilisez d’abord Annuler pour l’appliquer de nouveau.',
+    nothingToUndo: 'Il n’y a plus rien à annuler ici.',
+    damageSet: '{name} : {amount} dégâts, prêts à être appliqués',
+    leftOut: '{name} est exclu de Tout appliquer',
     resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
     resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
     coneWidth: 'Impossible de déterminer la largeur du cône : un cône de 90° est utilisé.',
@@ -123,6 +177,20 @@ const TRANSLATION = {
     gmOnly: 'Seul le MJ peut faire cela.',
     badSetting: '« {value} » n’est pas une valeur du paramètre {key}.',
     badSettingHint: 'Ouvrez les paramètres et choisissez une valeur dans la liste.',
+    casterOnly: 'Seuls le MJ et le joueur qui a lancé cette zone d’effet peuvent faire cela.',
+    cardGone:
+      'Cette carte est trop ancienne pour être utilisée. SmartAoE garde les résultats des {count} dernières cartes.',
+    undoFirst: 'Les dégâts de {name} ont déjà été appliqués. Annulez-les avant de les modifier.',
+    damageNumber:
+      '« {value} » n’est pas un nombre entier. Tapez les dégâts, un nombre négatif pour soigner, ou x pour exclure la cible.',
+    defaultRolls:
+      'Les paramètres par défaut ne peuvent pas contenir de jets en ligne, car ceux-ci ne seraient lancés qu’une seule fois. Écrivez le jet <<8d6>> au lieu de [[8d6]].',
+    noShape: 'Ce n’est pas une forme. Choisissez-en une dans le menu des formes.',
+    imageShape:
+      'Seuls les cercles et les carrés peuvent afficher une image. Omettez --aoeImage pour les autres formes.',
+    imageSource:
+      'Roll20 ne peut pas utiliser cette image. --aoeImage a besoin de l’adresse d’une image de votre bibliothèque Roll20, qui commence par https://files.d20.io/images/.',
+    saveType: 'Valeur de --saveType inconnue. Utilisez dex, ref ou other.',
     selectToken: 'Sélectionnez un jeton ou donnez un id de jeton pour continuer.',
     selectCaster: 'Sélectionnez le jeton du lanceur de sorts, ou donnez son id avec --selectedID.',
     selectTokenToPing: 'Sélectionnez un jeton, ou donnez son id, pour le signaler.',
@@ -147,6 +215,13 @@ const TRANSLATION = {
     selfShape:
       'Seuls un cercle ou un carré flottant avec un rayon fixe peuvent utiliser --controlTokName|self (par exemple --aoeType|circle, float avec --radius|15ft).',
     noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
+    noDefaultToken: 'Le personnage « {name} » n’a pas de jeton par défaut : la zone n’a pas pu être créée.',
+    remakeCharacter:
+      'Le plus rapide est de supprimer ou de renommer ce personnage, puis de relancer le bac à sable API : SmartAoE en crée un nouveau avec son jeton et ses capacités.',
+    setDefaultToken:
+      'Pour définir vous-même le jeton par défaut, placez le jeton sur la carte et sélectionnez-le, puis modifiez le personnage et choisissez le jeton sélectionné comme jeton par défaut.',
+    gmToldNoToken:
+      'La zone n’a pas pu être créée : le personnage « {name} » n’a pas de jeton par défaut. Le MJ a été informé de la marche à suivre.',
     noControlSide: 'Le jeton de contrôle n’a pas de face {side} (il en a {count}).',
     noImage:
       'Impossible de trouver l’image du jeton par défaut de {name}. L’image doit être importée dans votre bibliothèque Roll20.',
@@ -174,6 +249,10 @@ const TRANSLATION = {
     pass: 'R',
     fail: 'É',
     unnamed: 'Cible_{n}',
+    editQuery: 'Dégâts pour {name} (x pour exclure la cible)',
+    editTitle: 'Modifier les dégâts ou exclure cette cible',
+    nothingSet:
+      'Cette AoE n’a ni sauvegarde ni dégâts définis : rien n’a été lancé. Ajoutez-les avec --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Version',
@@ -188,7 +267,7 @@ const TRANSLATION = {
         'Sélectionnez le jeton du lanceur de sorts et lancez `!smartaoe menu`, puis choisissez un modèle de sort (ou lancez une macro `!smartaoe` de votre cru ; la macro `AoEGenerator` chuchote un menu de formes simples).',
         'Déplacez le jeton de contrôle (le réticule) pour viser ; les cônes et les lignes partent du lanceur vers lui.',
         'Sélectionnez le jeton de contrôle et lancez `!smarttrigger` (action de jeton Trigger-ALL). Les jets de sauvegarde sont lancés et une carte de résultats est publiée.',
-        'Avec `--autoApply|true`, les dégâts et les marqueurs sont appliqués tout de suite ; sinon, utilisez les boutons de la carte.',
+        'Avec `--autoApply|true`, les dégâts et les marqueurs sont appliqués tout de suite ; sinon, utilisez Tout appliquer ou les boutons de la carte. Cliquez sur les dégâts d’une cible pour les modifier ou exclure la cible, et utilisez Annuler pour revenir sur un résultat.',
         'Supprimez le jeton de contrôle (ou utilisez `--instant|true`) pour retirer la zone d’effet.',
       ],
     },
@@ -199,6 +278,7 @@ const TRANSLATION = {
       usage: [
         'Menu : `!smartaoe spells` (ajoutez `2014`, `2024`, `tce` ou `all` pour une autre liste), ou la macro AoESpells créée par `!smartaoe spells macro`.',
         'Un sort : `!smartaoe spell fireball`, suivi de vos propres paramètres, par exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Sans rien ajouter, la carte de résultats montre seulement qui se trouve dans la zone, avec des tirets à la place des jets.',
         'Les sorts marqués ⟳ créent une zone qui dure : déclenchez-la pour une créature qui y entre ou y commence son tour avec Trigger-Target (`!smartquery`). Les autres sont retirés une fois déclenchés.',
         'Les cubes et les sphères flottent : déplacez le jeton de contrôle pour les placer. Les émanations se déplacent avec le lanceur.',
       ],
@@ -218,6 +298,9 @@ const TRANSLATION = {
       spell:
         'Crée la zone d’un modèle de sort pour le jeton sélectionné ; les paramètres supplémentaires viennent après.',
       set: 'Affiche les paramètres, ou en modifie un (MJ seulement).',
+      evasion:
+        'Choisit quels personnages, jetons ou marqueurs de jeton ont l’Esquive totale ou l’Esquive extraordinaire (MJ seulement).',
+      removed: 'Liste les jetons retirés à 0 PV, pour les supprimer ou les remettre en place (MJ seulement).',
       help: 'Reconstruit ce document d’aide et chuchote un lien vers lui.',
       trigger:
         'Déclenche la zone du jeton de contrôle sélectionné (ou celle dont l’id est donné) sur tout ce qu’elle contient. Sélectionner une des cases de la zone fonctionne aussi.',
@@ -227,7 +310,7 @@ const TRANSLATION = {
       remove: 'Retire toutes les zones et tous les jetons de contrôle liés au jeton sélectionné.',
       clearCache:
         'Oublie tous les liens de zone enregistrés dans la partie (les jetons et les dessins restent). À n’utiliser que si les liens sont corrompus.',
-      apply: 'Utilisée par les boutons Appliquer de la carte de chat. On ne la tape normalement pas à la main.',
+      apply: 'Utilisée par les boutons de la carte de résultats. On ne la tape normalement pas à la main.',
     },
     params: {
       heading: 'Paramètres de !smartaoe',
@@ -274,6 +357,11 @@ const TRANSLATION = {
           values: 'couleur des lignes de grille (alpha 00 les masque) / contour sans remplissage',
           def: '#000000 / false',
         },
+        aoeImage: {
+          values:
+            'adresse d’une image de votre bibliothèque Roll20, affichée sous les créatures à la place des cases (cercles et carrés seulement)',
+          def: 'aucune',
+        },
         fx: { values: 'effet Roll20 <type>-<couleur> sur chaque case affectée', def: 'aucun' },
         sounds: { values: 'noms de pistes du juke-box', def: 'aucun' },
         turnorder: { values: 'nom, valeur, formule, linked', def: 'linked' },
@@ -284,6 +372,11 @@ const TRANSLATION = {
         noSave: {
           values: 'pas de sauvegarde (supposé sans --saveFormula) / nomAttribut, valeur pour exclure des personnages',
           def: 'false / aucun',
+        },
+        evasion: {
+          values:
+            'dex, ref ou other : ce que lance votre propre --saveFormula / true ou false : si l’Esquive totale compte, quelle que soit la sauvegarde',
+          def: 'selon la sauvegarde / auto',
         },
         damageFormula: {
           values: 'nombre ou jet pour chacune ; négatif soigne ; la formule 2 peut être utilisée seule',
@@ -304,12 +397,15 @@ const TRANSLATION = {
           def: 'coût 1',
         },
         conditions: { values: 'marqueur(s) sur une sauvegarde ratée / réussie (@# ajoute un nombre)', def: 'aucun' },
-        zeroHP: { values: 'marqueur quand la dernière barre atteint 0 / retirer le jeton à 0', def: 'aucun / false' },
+        zeroHP: {
+          values:
+            'marqueur quand la dernière barre atteint 0 / retirer le jeton du plateau à 0 et demander au MJ de le supprimer ou de le remettre',
+          def: 'aucun / false',
+        },
         casterCondition: { values: 'marqueur sur le lanceur, ou "marqueur, onFail"', def: 'aucun' },
         cardText: { values: 'titre, sous-titres et description de la carte (%br% = saut de ligne)', def: 'SmartAoE' },
         hideNames: { values: 'affiche les cibles comme Target_1, Target_2…', def: 'false' },
         whisper: { values: 'chuchote toute la carte / seulement les résultats', def: 'false' },
-        chatAvatars: { values: 'false si les avatars du chat sont désactivés', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -322,7 +418,11 @@ const TRANSLATION = {
       cube: 'Cube de 20 ft qui flotte librement',
       cone: 'Cône 5e qui tourne autour du lanceur',
       fireball: 'Fireball : sauvegarde de DEX, moitié des dégâts, marqueur à 0 PV',
+      extraDamage:
+        'Dégâts supplémentaires d’aptitudes, en un seul jet : un souffle à 1d10 avec Frappe brutale, Frénésie et Rage',
       healing: 'Soins sans sauvegarde',
+      sheetRoll:
+        'Utiliser un jet de dégâts fait sur la fiche de personnage (nécessite le Mod Customizable Roll Listener) : lancez les dés sur la fiche, sélectionnez votre jeton, puis cliquez sur le bouton dans le chat',
     },
     grid: {
       heading: 'Règles de grille par système de jeu',
@@ -371,7 +471,11 @@ const TRANSLATION = {
       rows: [
         [
           'Calques dans Jumpgate',
-          'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Cliquer sur le jeton de contrôle peut sélectionner une case à la place ; le déclenchement fonctionne quand même.',
+          'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer.',
+        ],
+        [
+          'Affichage lent',
+          'Toutes les cases sont redessinées à chaque déplacement du jeton de contrôle. Si c’est lent sur votre ordinateur, dessinez-en moins avec `--outlineOnly|true` ou `--aoeImage`. Pour l’utiliser partout, mettez-le dans Paramètres par défaut.',
         ],
         [
           'Carrés et cercles attachés',
@@ -392,6 +496,10 @@ const TRANSLATION = {
         [
           'Fiches 2024 (Beacon)',
           'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) montent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom.',
+        ],
+        [
+          'Pas de jeton par défaut',
+          'Le personnage `AoEControlToken` a besoin d’un jeton par défaut. Si un message indique qu’il n’en a pas, supprimez ou renommez le personnage et relancez le bac à sable API : SmartAoE en crée un nouveau.',
         ],
         [
           'Liens périmés',

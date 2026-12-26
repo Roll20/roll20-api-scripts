@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Szablony czarów',
     spell: '{name}',
     macro: 'Makro szablonów czarów',
+    evasion: 'Unikanie',
+    removed: 'Żetony z 0 PW',
   },
   welcome: {
     body: '**SmartAoE {version}** jest gotowy. Zaznacz żeton czarującego i wybierz szablon czaru albo otwórz materiał pomocy, aby zobaczyć wszystkie opcje.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Pełna lista',
     rules2014: 'Lista 2014',
     rules2024: 'Lista 2024',
+    applyAll: 'Zastosuj wszystko',
+    apply: 'Zastosuj',
+    undo: 'Cofnij',
+    undoAll: 'Cofnij wszystko',
+    delete: 'Usuń',
+    deleteAll: 'Usuń wszystkie',
+    bringBack: 'Przywróć',
+    bringAllBack: 'Przywróć wszystkie',
+    evasion: 'Unikanie',
   },
   values: {
     on: 'Wł.',
     off: 'Wył.',
+    none: 'Brak',
   },
   menu: {
     body: 'Najpierw zaznacz żeton czarującego, potem wybierz, co narysować.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Pokazuj komunikat gotowości przy starcie',
       desc: 'Szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie piaskownicy API.',
     },
+    defaultParameters: {
+      label: 'Parametry domyślne',
+      hint: 'wpisanie none czyści parametry',
+      desc: 'Parametry dodawane do każdego szablonu czaru i każdego przycisku menu kształtów, na przykład --aoeLayer|map. Zastępują parametry samego szablonu; parametry wpisane w poleceniu zastępują je.',
+    },
   },
   spells: {
     intro:
@@ -95,6 +112,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Unikanie',
+    improved: 'Doskonalsze unikanie',
+    none: 'Brak',
+    follow: 'Tak jak postać',
+    blocked: '{name} niedostępne: {condition}',
+    select: 'Zaznacz co najmniej jeden żeton i uruchom to ponownie, aby ustawić Unikanie.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (ten żeton)',
+    fromCharacter: '{name}: {value} (z postaci)',
+    fromMarker: '{name}: {value} (ze znacznika)',
+    character: 'Wszystkie żetony postaci',
+    token: 'Tylko zaznaczone żetony',
+    marker: 'Znaczniki żetonów',
+    markerNote: 'Żeton z jednym z tych znaczników ma Unikanie, dopóki znacznik na nim jest.',
+    markerQuery: 'Nazwa znacznika żetonu',
+    markerClear: 'Zapomnij {marker}',
+    rules:
+      'Działa przy rzutach obronnych na Zręczność (D&D 5e) i na Refleks (Pathfinder 1e) przeciw AoE, które przy sukcesie zadaje połowę obrażeń.',
+    noMarker: 'W tej grze nie ma znacznika żetonu o nazwie „{marker}”.',
+    badCommand: 'Użyj przycisków na karcie Unikania, aby ustawić, kto ma Unikanie.',
+  },
+  removed: {
+    body: 'Te żetony spadły do 0 PW. Są teraz na samym spodzie warstwy mapy i nic nie zostanie usunięte, dopóki nie zdecydujesz.',
+    all: 'Wszystkie',
+    unnamed: 'Żeton bez nazwy',
+    none: 'Żadne żetony nie czekają na usunięcie.',
+    notWaiting: 'Te żetony już nie czekają: zostały wcześniej usunięte lub przywrócone.',
+    deleted: 'Usunięto: {names}',
+    restored: 'Przywrócono: {names}',
+  },
   messages: {
     helpLink: 'Otwórz materiał pomocy SmartAoE',
     helpMissing: 'Nie udało się utworzyć materiału pomocy; zobacz konsolę API.',
@@ -106,6 +154,12 @@ const TRANSLATION = {
     damageApplied: '{name}: zadano {amount} obrażeń',
     healed: '{name}: uleczono o {amount}',
     healedMax: '{name}: uleczono o {amount} (do maksimum)',
+    undone: 'Cofnięto: {name}',
+    tokenGone: '{name}: żetonu nie ma już na mapie',
+    alreadyApplied: 'To zostało już zastosowane. Aby zastosować ponownie, najpierw użyj „Cofnij”.',
+    nothingToUndo: 'Nie ma tu już nic do cofnięcia.',
+    damageSet: '{name}: obrażenia {amount}, gotowe do zastosowania',
+    leftOut: '{name}: cel pomijany przez „Zastosuj wszystko”',
     resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
     resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
     coneWidth: 'Nie udało się ustalić szerokości stożka, więc użyto stożka 90°.',
@@ -118,6 +172,18 @@ const TRANSLATION = {
     gmOnly: 'Tylko MG może to zrobić.',
     badSetting: '„{value}” nie jest wartością ustawienia {key}.',
     badSettingHint: 'Otwórz Ustawienia i wybierz wartość z listy.',
+    casterOnly: 'Może to zrobić tylko MG i gracz, który rzucił to AoE.',
+    cardGone: 'Ta karta jest zbyt stara, aby jej użyć. SmartAoE przechowuje wyniki ostatnich kart (limit: {count}).',
+    undoFirst: '{name}: obrażenia zostały już zastosowane. Cofnij je, zanim je zmienisz.',
+    damageNumber:
+      '„{value}” nie jest liczbą całkowitą. Wpisz obrażenia, liczbę ujemną, aby uleczyć, albo x, aby pominąć cel.',
+    defaultRolls:
+      'Parametry domyślne nie mogą zawierać rzutów w linii, bo zostałyby one wykonane tylko raz. Wpisz rzut jako <<8d6>> zamiast [[8d6]].',
+    noShape: 'To nie jest kształt. Wybierz go z menu kształtów.',
+    imageShape: 'Obraz mogą pokazywać tylko koła i kwadraty. Przy innych kształtach pomiń --aoeImage.',
+    imageSource:
+      'Roll20 nie może użyć tego obrazu. --aoeImage wymaga adresu obrazu z Twojej biblioteki Roll20, który zaczyna się od https://files.d20.io/images/.',
+    saveType: 'Nieznana wartość --saveType. Użyj dex, ref albo other.',
     selectToken: 'Zaznacz żeton albo podaj id żetonu, aby kontynuować.',
     selectCaster: 'Zaznacz żeton czarującego albo podaj jego id przez --selectedID.',
     selectTokenToPing: 'Zaznacz żeton albo podaj jego id, aby go wskazać na mapie.',
@@ -142,6 +208,12 @@ const TRANSLATION = {
     selfShape:
       'Tylko pływające koło lub kwadrat o ustalonym promieniu może używać --controlTokName|self (na przykład --aoeType|circle, float z --radius|15ft).',
     noControlCharacter: 'Postać „{name}” musi być w dzienniku i mieć domyślny żeton.',
+    noDefaultToken: 'Postać „{name}” nie ma domyślnego żetonu, więc AoE nie zostało utworzone.',
+    remakeCharacter:
+      'Najszybciej jest usunąć tę postać lub zmienić jej nazwę, a potem ponownie uruchomić piaskownicę API: SmartAoE utworzy nową postać z żetonem i zdolnościami.',
+    setDefaultToken:
+      'Aby samodzielnie ustawić domyślny żeton, umieść żeton na mapie i zaznacz go, a potem otwórz edycję postaci i ustaw zaznaczony żeton jako domyślny.',
+    gmToldNoToken: 'AoE nie zostało utworzone: postać „{name}” nie ma domyślnego żetonu. MG wie już, jak to naprawić.',
     noControlSide: 'Żeton sterujący nie ma strony {side} (ma ich {count}).',
     noImage:
       'Nie udało się znaleźć obrazu domyślnego żetonu postaci {name}. Obraz musi być przesłany do Twojej biblioteki Roll20.',
@@ -169,6 +241,10 @@ const TRANSLATION = {
     pass: 'Z',
     fail: 'N',
     unnamed: 'Cel_{n}',
+    editQuery: 'Obrażenia: {name} (x pomija cel)',
+    editTitle: 'Zmień obrażenia albo pomiń ten cel',
+    nothingSet:
+      'Ten AoE nie ma ustawionego rzutu obronnego ani obrażeń, więc nic nie rzucono. Dodaj je za pomocą --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Wersja',
@@ -183,7 +259,7 @@ const TRANSLATION = {
         'Zaznacz żeton czarującego i uruchom `!smartaoe menu`, a potem wybierz szablon czaru (albo uruchom własne makro `!smartaoe`; makro `AoEGenerator` szepcze menu prostych kształtów).',
         'Przesuwaj żeton sterujący (celownik), aby celować; stożki i linie biegną od czarującego w jego stronę.',
         'Zaznacz żeton sterujący i uruchom `!smarttrigger` (akcja żetonu Trigger-ALL). Rzuty obronne zostają wykonane, a karta wyników opublikowana.',
-        'Z `--autoApply|true` obrażenia i znaczniki są nakładane od razu; w przeciwnym razie użyj przycisków na karcie.',
+        'Z `--autoApply|true` obrażenia i znaczniki są nakładane od razu; w przeciwnym razie użyj „Zastosuj wszystko” lub przycisków na karcie. Kliknij obrażenia celu, aby je zmienić lub pominąć cel, a wynik wycofasz przyciskiem „Cofnij”.',
         'Usuń żeton sterujący (albo użyj `--instant|true`), aby usunąć AoE.',
       ],
     },
@@ -194,6 +270,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (dodaj `2014`, `2024`, `tce` albo `all`, aby wybrać inną listę) albo makro AoESpells utworzone przez `!smartaoe spells macro`.',
         'Jeden czar: `!smartaoe spell fireball`, z własnymi parametrami po nim, na przykład `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Jeśli nic nie dodasz, karta wyników pokaże tylko, kto jest w obszarze, z kreskami zamiast rzutów.',
         'Czary oznaczone ⟳ tworzą trwały obszar: wyzwalaj go dla stworzenia, które w niego wchodzi lub zaczyna w nim turę, przez Trigger-Target (`!smartquery`). Pozostałe znikają po wyzwoleniu.',
         'Sześciany i kule pływają: przesuń żeton sterujący, aby je umieścić. Emanacje poruszają się razem z czarującym.',
       ],
@@ -212,6 +289,9 @@ const TRANSLATION = {
         'Szepcze menu szablonów czarów; dodaj 2014, 2024, tce albo all, aby wybrać inną listę, lub macro, aby utworzyć makro AoESpells.',
       spell: 'Tworzy AoE jednego szablonu czaru dla zaznaczonego żetonu; dodatkowe parametry dopisuje się po nim.',
       set: 'Pokazuje ustawienia albo zmienia jedno z nich (tylko MG).',
+      evasion:
+        'Ustawia, które postacie, żetony lub znaczniki żetonów mają Unikanie albo Doskonalsze unikanie (tylko MG).',
+      removed: 'Pokazuje żetony zdjęte z planszy przy 0 PW, aby je usunąć lub przywrócić (tylko MG).',
       help: 'Odtwarza ten materiał pomocy i szepcze link do niego.',
       trigger:
         'Wyzwala AoE zaznaczonego żetonu sterującego (lub tego o podanym id) na wszystkim, co jest w środku. Zaznaczenie jednego z pól AoE też działa.',
@@ -221,7 +301,7 @@ const TRANSLATION = {
       remove: 'Usuwa wszystkie AoE i żetony sterujące powiązane z zaznaczonym żetonem.',
       clearCache:
         'Usuwa wszystkie zapisane powiązania AoE w grze (żetony i rysunki zostają). Używaj tylko, gdy powiązania są uszkodzone.',
-      apply: 'Używane przez przyciski nakładania na karcie czatu. Zwykle nie wpisuje się tego ręcznie.',
+      apply: 'Używane przez przyciski na karcie wyników. Zwykle nie wpisuje się tego ręcznie.',
     },
     params: {
       heading: 'Parametry !smartaoe',
@@ -264,6 +344,11 @@ const TRANSLATION = {
         isDrawing: { values: 'flaga rysunku żetonu sterującego / tekst podpowiedzi', def: 'false / brak' },
         aoeColor: { values: '#RRGGBBAA wypełnienie / #RRGGBB obrys, albo player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'kolor linii siatki (alfa 00 ukrywa) / obrys bez wypełnienia', def: '#000000 / false' },
+        aoeImage: {
+          values:
+            'adres obrazu z Twojej biblioteki Roll20, pokazywanego pod stworzeniami zamiast pól (tylko koła i kwadraty)',
+          def: 'brak',
+        },
         fx: { values: 'efekt Roll20 <typ>-<kolor> na każdym objętym polu', def: 'brak' },
         sounds: { values: 'nazwy utworów szafy grającej', def: 'brak' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -274,6 +359,11 @@ const TRANSLATION = {
         noSave: {
           values: 'bez rzutu obronnego (przyjmowane, gdy nie ma --saveFormula) / attrName, value, aby pominąć postacie',
           def: 'false / brak',
+        },
+        evasion: {
+          values:
+            'dex, ref albo other: jaki rzut wykonuje Twoja własna --saveFormula / true albo false: czy Unikanie działa, niezależnie od rzutu obronnego',
+          def: 'z rzutu obronnego / auto',
         },
         damageFormula: {
           values: 'liczba lub rzut dla każdej; wartość ujemna leczy; formuły 2 można użyć samodzielnie',
@@ -294,12 +384,15 @@ const TRANSLATION = {
           def: 'koszt 1',
         },
         conditions: { values: 'znacznik(i) przy nieudanym / udanym rzucie obronnym (@# dodaje liczbę)', def: 'brak' },
-        zeroHP: { values: 'znacznik, gdy ostatni pasek osiągnie 0 / usuń żeton przy 0', def: 'brak / false' },
+        zeroHP: {
+          values:
+            'znacznik, gdy ostatni pasek osiągnie 0 / zdejmij żeton z planszy przy 0 i zapytaj MG, czy go usunąć, czy przywrócić',
+          def: 'brak / false',
+        },
         casterCondition: { values: 'znacznik na czarującym albo „marker, onFail”', def: 'brak' },
         cardText: { values: 'tytuł, podtytuły i opis karty (%br% = nowa linia)', def: 'SmartAoE' },
         hideNames: { values: 'pokazuj cele jako Target_1, Target_2…', def: 'false' },
         whisper: { values: 'szepcz całą kartę / tylko wyniki', def: 'false' },
-        chatAvatars: { values: 'false, jeśli awatary na czacie są wyłączone', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -312,7 +405,11 @@ const TRANSLATION = {
       cube: 'Swobodnie pływający sześcian 20 st.',
       cone: 'Stożek 5e obracający się wokół czarującego',
       fireball: 'Fireball: rzut obronny ZRC, połowa obrażeń, znacznik 0 PW',
+      extraDamage:
+        'Dodatkowe obrażenia ze zdolności w jednym rzucie: zionięcie 1d10 z Brutalnym uderzeniem, Furią i Szałem',
       healing: 'Leczenie bez rzutu obronnego',
+      sheetRoll:
+        'Użycie rzutu na obrażenia z karty postaci (wymaga Moda Customizable Roll Listener): rzuć na karcie, zaznacz swój żeton, a potem kliknij przycisk na czacie',
     },
     grid: {
       heading: 'Zasady siatki według systemu gry',
@@ -364,7 +461,11 @@ const TRANSLATION = {
       rows: [
         [
           'Warstwy w Jumpgate',
-          'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Kliknięcie żetonu sterującego może zaznaczyć pole zamiast niego; wyzwalanie i tak działa.',
+          'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć.',
+        ],
+        [
+          'Powolne rysowanie',
+          'Wszystkie pola są rysowane od nowa przy każdym ruchu żetonu sterującego. Jeśli na Twoim komputerze trwa to długo, rysuj mniej dzięki `--outlineOnly|true` albo `--aoeImage`. Aby używać tego wszędzie, wpisz to w ustawieniu Parametry domyślne.',
         ],
         [
           'Przyczepione kwadraty i koła',
@@ -385,6 +486,10 @@ const TRANSLATION = {
         [
           'Karty 2024 (Beacon)',
           'Używaj Mod Script Sandbox v1.5. Rzuty obronne, atrybuty typów obrażeń, `--ignore` i `--resource` odczytują kartę 2024; komórki czarów (`lvlN_slots_expended`) liczą w górę do `lvlN_slots_total`. Odporność na magię pochodzi z cechy o tej nazwie.',
+        ],
+        [
+          'Brak domyślnego żetonu',
+          'Postać `AoEControlToken` musi mieć domyślny żeton. Jeśli komunikat mówi, że go nie ma, usuń tę postać lub zmień jej nazwę i ponownie uruchom piaskownicę API: SmartAoE utworzy nową.',
         ],
         [
           'Nieaktualne powiązania',

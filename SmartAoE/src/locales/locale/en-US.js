@@ -7,6 +7,8 @@ const TRANSLATION = {
     spells: 'Spell Templates',
     spell: '{name}',
     macro: 'Spell Templates Macro',
+    evasion: 'Evasion',
+    removed: 'Tokens at 0 HP',
   },
   welcome: {
     body: '**SmartAoE {version}** is ready. Select a caster’s token and pick a spell template, or open the Help handout for every option.',
@@ -27,10 +29,20 @@ const TRANSLATION = {
     allBooks: 'All books',
     rules2014: '2014 list',
     rules2024: '2024 list',
+    applyAll: 'Apply all',
+    apply: 'Apply',
+    undo: 'Undo',
+    undoAll: 'Undo all',
+    delete: 'Delete',
+    deleteAll: 'Delete all',
+    bringBack: 'Bring back',
+    bringAllBack: 'Bring all back',
+    evasion: 'Evasion',
   },
   values: {
     on: 'On',
     off: 'Off',
+    none: 'None',
   },
   menu: {
     body: 'Select the caster’s token first, then choose what to draw.',
@@ -68,6 +80,11 @@ const TRANSLATION = {
       label: 'Show the ready message at load',
       desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
     },
+    defaultParameters: {
+      label: 'Default parameters',
+      hint: 'type none to clear',
+      desc: 'Parameters added to every spell template and every button of the shapes menu, such as --aoeLayer|map. They replace the template’s own; parameters you type in a command replace them.',
+    },
   },
   spells: {
     intro:
@@ -96,6 +113,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Evasion',
+    improved: 'Improved Evasion',
+    none: 'None',
+    follow: 'Same as character',
+    blocked: '{name} unavailable: {condition}',
+    select: 'Select one or more tokens and run this again to set their Evasion.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (this token)',
+    fromCharacter: '{name}: {value} (its character)',
+    fromMarker: '{name}: {value} (its marker)',
+    character: 'Every token of the character',
+    token: 'Only the selected tokens',
+    marker: 'Token markers',
+    markerNote: 'A token with one of these markers has Evasion while the marker is on it.',
+    markerQuery: 'Name of the token marker',
+    markerClear: 'Forget {marker}',
+    rules:
+      'It counts for Dexterity saves (D&D 5e) and Reflex saves (Pathfinder 1e) against an AoE that does half damage on a success.',
+    noMarker: 'There is no token marker called "{marker}" in this game.',
+    badCommand: 'Use the buttons of the Evasion card to set who has Evasion.',
+  },
+  removed: {
+    body: 'These tokens reached 0 HP. They are now at the back of the map layer, and nothing is deleted until you choose.',
+    all: 'All of them',
+    unnamed: 'Unnamed token',
+    none: 'No tokens are waiting to be deleted.',
+    notWaiting: 'Those tokens are no longer waiting: they were deleted or brought back already.',
+    deleted: 'Deleted: {names}',
+    restored: 'Brought back: {names}',
+  },
   messages: {
     helpLink: 'Open the SmartAoE help handout',
     helpMissing: 'Could not create the help handout; see the API console.',
@@ -107,6 +155,12 @@ const TRANSLATION = {
     damageApplied: 'Applied {amount} damage to {name}',
     healed: 'Healed {name} by {amount}',
     healedMax: 'Healed {name} by {amount} (at maximum)',
+    undone: 'Undone for {name}',
+    tokenGone: '{name} is no longer on the map',
+    alreadyApplied: 'That has been applied already. Use Undo first to apply it again.',
+    nothingToUndo: 'There is nothing left to undo there.',
+    damageSet: '{name}: {amount} damage, ready to apply',
+    leftOut: '{name} is left out of Apply all',
     resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
     resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
     coneWidth: 'Unable to work out the cone width, so a 90° cone is used.',
@@ -119,6 +173,18 @@ const TRANSLATION = {
     gmOnly: 'Only the GM can do that.',
     badSetting: '"{value}" is not a value for the setting {key}.',
     badSettingHint: 'Open Settings and pick a value from the list.',
+    casterOnly: 'Only the GM and the player who cast this AoE can do that.',
+    cardGone: 'That card is too old to use. SmartAoE keeps the results of the last {count} cards.',
+    undoFirst: 'The damage for {name} has been applied already. Undo it before you change it.',
+    damageNumber:
+      '"{value}" is not a whole number. Type the damage, a minus number to heal, or x to leave the target out.',
+    defaultRolls:
+      'Default parameters can’t hold inline rolls, because they would be rolled only once. Write the roll as <<8d6>> instead of [[8d6]].',
+    noShape: 'That is not a shape. Pick one from the shapes menu.',
+    imageShape: 'Only circles and squares can show an image. Leave out --aoeImage for other shapes.',
+    imageSource:
+      'Roll20 can’t use that image. --aoeImage needs the address of an image in your Roll20 library, which starts with https://files.d20.io/images/.',
+    saveType: 'Unknown --saveType value. Use dex, ref or other.',
     selectToken: 'Select a token or give a token id to go on.',
     selectCaster: 'Select the caster’s token, or give its id with --selectedID.',
     selectTokenToPing: 'Select a token, or give its token id, to ping it.',
@@ -142,6 +208,13 @@ const TRANSLATION = {
     selfShape:
       'Only a floating circle or square with a set radius can use --controlTokName|self (for example --aoeType|circle, float with --radius|15ft).',
     noControlCharacter: 'The character "{name}" must be in the journal with a default token.',
+    noDefaultToken: 'The character "{name}" has no default token, so the AoE could not be made.',
+    remakeCharacter:
+      'The quickest fix is to delete or rename that character, then restart the API sandbox: SmartAoE makes a new one with its token and abilities.',
+    setDefaultToken:
+      'To give the character a default token yourself, put the token on the map and select it, then edit the character and set the selected token as its default token.',
+    gmToldNoToken:
+      'The AoE could not be made: the character "{name}" has no default token. The GM has been told how to fix it.',
     noControlSide: 'The control token has no side {side} (it has {count}).',
     noImage:
       'Could not find the image of the default token of {name}. The image must be uploaded to your Roll20 library.',
@@ -169,6 +242,10 @@ const TRANSLATION = {
     pass: 'P',
     fail: 'F',
     unnamed: 'Target_{n}',
+    editQuery: 'Damage for {name} (x leaves it out)',
+    editTitle: 'Change the damage, or leave this target out',
+    nothingSet:
+      'This AoE has no save or damage set, so nothing was rolled. Add them with --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Version',
@@ -183,7 +260,7 @@ const TRANSLATION = {
         'Select the caster’s token and run `!smartaoe menu`, then pick a spell template (or run a `!smartaoe` macro of your own; the `AoEGenerator` macro whispers a menu of plain shapes).',
         'Move the control token (the reticle) to aim; cones and lines run from the caster towards it.',
         'Select the control token and run `!smarttrigger` (token action Trigger-ALL). Saves are rolled and a results card is posted.',
-        'With `--autoApply|true` damage and markers are applied at once; otherwise use the buttons on the card.',
+        'With `--autoApply|true` damage and markers are applied at once; otherwise use Apply all or the buttons on the card. Click a target’s damage to change it or leave the target out, and use Undo to take a result back.',
         'Delete the control token (or use `--instant|true`) to remove the AoE.',
       ],
     },
@@ -194,6 +271,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (add `2014`, `2024`, `tce` or `all` for another list), or the AoESpells macro made by `!smartaoe spells macro`.',
         'One spell: `!smartaoe spell fireball`, with your own parameters after it, for example `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'With nothing added, the results card shows only who is inside the area, with dashes instead of rolls.',
         'Spells marked ⟳ make an area that lasts: trigger it for a creature that enters it or starts its turn in it with Trigger-Target (`!smartquery`). The others are removed once triggered.',
         'Cubes and spheres float: move the control token to place them. Emanations move with the caster.',
       ],
@@ -212,6 +290,8 @@ const TRANSLATION = {
         'Whisper the spell templates menu; add 2014, 2024, tce or all for another list, or macro to make the AoESpells macro.',
       spell: 'Create the AoE of one spell template for the selected token; extra parameters are added after it.',
       set: 'Show the settings, or change one (GM only).',
+      evasion: 'Set which characters, tokens or token markers have Evasion or Improved Evasion (GM only).',
+      removed: 'List the tokens removed at 0 HP, to delete them or bring them back (GM only).',
       help: 'Rebuild this help handout and whisper a link to it.',
       trigger:
         'Trigger the selected control token’s AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE squares also works.',
@@ -221,7 +301,7 @@ const TRANSLATION = {
       remove: 'Remove all AoEs and control tokens linked to the selected token.',
       clearCache:
         'Forget every stored AoE link in the game (tokens and drawings stay). Use only if links are corrupted.',
-      apply: 'Used by the chat card’s apply buttons. Not normally typed by hand.',
+      apply: 'Used by the buttons on the results card. Not normally typed by hand.',
     },
     params: {
       heading: '!smartaoe parameters',
@@ -263,6 +343,11 @@ const TRANSLATION = {
         isDrawing: { values: 'control token drawing flag / tooltip text', def: 'false / none' },
         aoeColor: { values: '#RRGGBBAA fill / #RRGGBB outline, or player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'grid-line colour (alpha 00 hides) / outline without fill', def: '#000000 / false' },
+        aoeImage: {
+          values:
+            'address of an image in your Roll20 library, shown under the creatures instead of the squares (circles and squares only)',
+          def: 'none',
+        },
         fx: { values: 'Roll20 effect <type>-<colour> on each affected square', def: 'none' },
         sounds: { values: 'jukebox track names', def: 'none' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -270,6 +355,11 @@ const TRANSLATION = {
         noSave: {
           values: 'no save (assumed when there is no --saveFormula) / attrName, value to leave characters out',
           def: 'false / none',
+        },
+        evasion: {
+          values:
+            'dex, ref or other: what a --saveFormula of your own rolls / true or false: whether Evasion counts, whatever the save',
+          def: 'from the save / auto',
         },
         damageFormula: { values: 'number or roll each; negative heals; formula 2 can be used alone', def: 'none' },
         damageType: { values: 'damage type of each formula', def: 'none' },
@@ -287,12 +377,15 @@ const TRANSLATION = {
           def: 'cost 1',
         },
         conditions: { values: 'marker(s) on a failed / passed save (@# adds a number)', def: 'none' },
-        zeroHP: { values: 'marker when the last bar reaches 0 / remove the token at 0', def: 'none / false' },
+        zeroHP: {
+          values:
+            'marker when the last bar reaches 0 / move the token off the board at 0 and ask the GM to delete it or bring it back',
+          def: 'none / false',
+        },
         casterCondition: { values: 'marker on the caster, or "marker, onFail"', def: 'none' },
         cardText: { values: 'card title, subtitles and description (%br% = line break)', def: 'SmartAoE' },
         hideNames: { values: 'show targets as Target_1, Target_2…', def: 'false' },
         whisper: { values: 'whisper the whole card / only the results', def: 'false' },
-        chatAvatars: { values: 'false if chat avatars are turned off', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -305,7 +398,11 @@ const TRANSLATION = {
       cube: '20 ft cube that floats freely',
       cone: '5e cone that turns round the caster',
       fireball: 'Fireball: DEX save, half damage, 0 HP marker',
+      extraDamage:
+        'Extra damage from features, all in one roll: a 1d10 breath weapon with Brutal Strike, Frenzy and Rage',
       healing: 'Healing with no save',
+      sheetRoll:
+        'Use a damage roll made on the character sheet (needs the Customizable Roll Listener Mod): roll on the sheet, select your token, then click the button in chat',
     },
     grid: {
       heading: 'Grid rules by game system',
@@ -354,7 +451,11 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate layering',
-          'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. Clicking the control token may select a square instead; Trigger still works.',
+          'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. The control token stays on top, so you can always move it.',
+        ],
+        [
+          'Slow to redraw',
+          'Every square is drawn again each time the control token moves. If that is slow on your computer, draw less with `--outlineOnly|true` or `--aoeImage`. To use it everywhere, put it in the Default parameters setting.',
         ],
         [
           'Attached squares and circles',
@@ -375,6 +476,10 @@ const TRANSLATION = {
         [
           '2024 (Beacon) sheets',
           'Use the Mod Script Sandbox v1.5. Saves, damage-type attributes, `--ignore` and `--resource` read the 2024 sheet; spell slots (`lvlN_slots_expended`) count up to `lvlN_slots_total`. Magic Resistance comes from a feature of that name.',
+        ],
+        [
+          'No default token',
+          'The `AoEControlToken` character needs a default token. If a message says it has none, delete or rename the character and restart the API sandbox: SmartAoE makes a new one.',
         ],
         ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
       ],

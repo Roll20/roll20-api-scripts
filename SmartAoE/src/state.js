@@ -53,6 +53,11 @@ export const validateConfigValue = function (key, raw) {
     const locale = normalizeLocale(toText(raw));
     return locale ? { ok: true, value: locale } : { ok: false };
   }
+  if (kind === 'parameters') {
+    const value = toText(raw);
+    if (value.toLowerCase() === 'none') return { ok: true, value: '' };
+    return value === '' || value.startsWith('--') ? { ok: true, value } : { ok: false };
+  }
   const text = toText(raw).toLowerCase();
   const found = kind.find((o) => o.toLowerCase() === text);
   return found ? { ok: true, value: found } : { ok: false };
@@ -78,7 +83,7 @@ export const mergeConfig = function (config) {
 };
 
 /**
- * Returns SmartAoE's state, adding the settings and notices when they are missing. The AoE links are left to
+ * Returns SmartAoE's state, adding the settings, notices and stored results when they are missing. The AoE links are left to
  * checkInstall (links.js), which owns their schema.
  *
  * @returns {object} state.SmartAoE.
@@ -89,6 +94,9 @@ export const getState = function () {
   if (!Array.isArray(s.links)) s.links = [];
   s.config = mergeConfig(s.config);
   if (!isRecord(s.notices)) s.notices = {};
+  if (!isRecord(s.results)) s.results = { next: 1, cards: [] }; //results cards, for Apply and Undo (applied.js)
+  if (!isRecord(s.removed)) s.removed = {}; //tokens removed at 0 HP and the layer each was on (removed.js)
+  if (!isRecord(s.evasion)) s.evasion = { characters: {}, tokens: {}, markers: {} }; //who has Evasion (evasion.js)
   return s;
 };
 

@@ -65,6 +65,8 @@ export const HANDOUT_COMMANDS = [
   [`${COMMAND} spells [2014|2024|tce|all|macro]`, 'spells'],
   [`${COMMAND} spell <name> [--param|value …]`, 'spell'],
   [`${COMMAND} set [<setting> <value>]`, 'set'],
+  [`${COMMAND} evasion`, 'evasion'],
+  [`${COMMAND} removed`, 'removed'],
   [`${COMMAND} help`, 'help'],
   ['!smarttrigger [controlTokenID]', 'trigger'],
   ['!smartquery <tokenID>', 'query'],
@@ -72,7 +74,7 @@ export const HANDOUT_COMMANDS = [
   ['!smartremove', 'remove'],
   ['!smartclearcache', 'clearCache'],
   ['!smarthelp', 'help'],
-  ['!smartapply --args|…', 'apply'],
+  ['!smartapply …', 'apply'],
 ];
 
 /** `!smartaoe` parameters for the help handout, grouped: group key → text key → parameter. */
@@ -97,6 +99,7 @@ export const HANDOUT_PARAMS = {
     isDrawing: '--isDrawing / --tooltip',
     aoeColor: '--aoeColor / --aoeOutlineColor',
     gridColor: '--gridColor / --outlineOnly',
+    aoeImage: '--aoeImage',
     fx: '--fx',
     sounds: '--spawnSound / --moveSound / --triggerSound / --deleteSound',
     turnorder: '--turnorder',
@@ -104,6 +107,7 @@ export const HANDOUT_PARAMS = {
   saves: {
     dc: '--dc / --saveFormula',
     noSave: '--noSave / --ignore',
+    evasion: '--saveType / --evasion',
     damageFormula: '--damageFormula1 / --damageFormula2',
     damageType: '--damageType1 / --damageType2',
     damageSaveRule: '--damageSaveRule',
@@ -119,7 +123,6 @@ export const HANDOUT_PARAMS = {
     cardText: '--title / --leftSub / --rightSub / --desc',
     hideNames: '--hideNames',
     whisper: '--whisperAll / --whisperResults',
-    chatAvatars: '--chatAvatarsEnabled',
     styling: '--titleCardBackground …',
   },
 };
@@ -133,8 +136,16 @@ export const HANDOUT_EXAMPLES = [
     '!smartaoe {{\n  --aoeType|circle, float\n  --radius|20ft\n  --dc|@{selected|spell_save_dc}\n  --saveFormula|5eDEX\n  --damageFormula1|[[8d6]]\n  --damageType1|fire\n  --zeroHPmarker|dead\n  --fx|burst-fire\n}}',
   ],
   [
+    'extraDamage',
+    '!smartaoe {{\n  --aoeType|line\n  --radius|30ft\n  --dc|15\n  --saveFormula|5eDEX\n  --damageFormula1|[[1d10 + 1d10 + 3d6 + 3 + 1d4 + 3]]\n  --damageType1|fire\n}}',
+  ],
+  [
     'healing',
     '!smartaoe {{\n  --aoeType|circle, float\n  --radius|15ft\n  --noSave|true\n  --damageFormula1|-10\n  --autoApply|true\n}}',
+  ],
+  [
+    'sheetRoll',
+    'D&D 2024:\n!crl new Thunderwave area --fields subcategory=Damage && title~Thunderwave --commands /w "${player}" [Place Thunderwave (${total} damage)](!smartaoe --aoeType|square --radius|15ft --dc|13 --saveFormula|5eCON --damageFormula1|${total} --damageType1|thunder)\n\nD&D 2014:\n!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe --aoeType|circle, float --radius|20ft --dc|${field:savedc} --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)',
   ],
 ];
 

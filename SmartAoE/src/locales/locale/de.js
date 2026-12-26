@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Zaubervorlagen',
     spell: '{name}',
     macro: 'Makro für Zaubervorlagen',
+    evasion: 'Entrinnen',
+    removed: 'Token mit 0 TP',
   },
   welcome: {
     body: '**SmartAoE {version}** ist bereit. Wähle das Token eines Zauberwirkers und eine Zaubervorlage oder öffne das Hilfe-Handout für alle Optionen.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Alle Bücher',
     rules2014: 'Liste 2014',
     rules2024: 'Liste 2024',
+    applyAll: 'Alle anwenden',
+    apply: 'Anwenden',
+    undo: 'Rückgängig',
+    undoAll: 'Alle rückgängig',
+    delete: 'Löschen',
+    deleteAll: 'Alle löschen',
+    bringBack: 'Zurückholen',
+    bringAllBack: 'Alle zurückholen',
+    evasion: 'Entrinnen',
   },
   values: {
     on: 'An',
     off: 'Aus',
+    none: 'Keine',
   },
   menu: {
     body: 'Wähle zuerst das Token des Zauberwirkers und dann, was gezeichnet werden soll.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Bereit-Meldung beim Laden zeigen',
       desc: 'Flüstert dem SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
     },
+    defaultParameters: {
+      label: 'Standardparameter',
+      hint: 'zum Leeren none eingeben',
+      desc: 'Parameter, die jeder Zaubervorlage und jeder Schaltfläche des Formenmenüs hinzugefügt werden, zum Beispiel --aoeLayer|map. Sie ersetzen die Parameter der Vorlage; Parameter, die du in einem Befehl eintippst, ersetzen wiederum sie.',
+    },
   },
   spells: {
     intro:
@@ -97,6 +114,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Entrinnen',
+    improved: 'Verbessertes Entrinnen',
+    none: 'Keines',
+    follow: 'Wie der Charakter',
+    blocked: '{name} nicht verfügbar: {condition}',
+    select: 'Wähle ein oder mehrere Token und führe dies erneut aus, um ihr Entrinnen festzulegen.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (dieses Token)',
+    fromCharacter: '{name}: {value} (sein Charakter)',
+    fromMarker: '{name}: {value} (sein Marker)',
+    character: 'Alle Token des Charakters',
+    token: 'Nur die gewählten Token',
+    marker: 'Token-Marker',
+    markerNote: 'Ein Token mit einem dieser Marker hat Entrinnen, solange der Marker darauf liegt.',
+    markerQuery: 'Name des Token-Markers',
+    markerClear: '{marker} vergessen',
+    rules:
+      'Es gilt für Geschicklichkeitsrettungswürfe (D&D 5e) und Reflexwürfe (Pathfinder 1e) gegen einen AoE, der bei einem Erfolg halben Schaden verursacht.',
+    noMarker: 'In diesem Spiel gibt es keinen Token-Marker namens „{marker}“.',
+    badCommand: 'Lege mit den Schaltflächen der Entrinnen-Karte fest, wer Entrinnen hat.',
+  },
+  removed: {
+    body: 'Diese Token sind auf 0 TP gefallen. Sie liegen jetzt ganz hinten auf der Kartenebene, und nichts wird gelöscht, bis du dich entscheidest.',
+    all: 'Alle zusammen',
+    unnamed: 'Unbenanntes Token',
+    none: 'Es warten keine Token darauf, gelöscht zu werden.',
+    notWaiting: 'Diese Token warten nicht mehr: Sie wurden bereits gelöscht oder zurückgeholt.',
+    deleted: 'Gelöscht: {names}',
+    restored: 'Zurückgeholt: {names}',
+  },
   messages: {
     helpLink: 'SmartAoE-Hilfe-Handout öffnen',
     helpMissing: 'Das Hilfe-Handout konnte nicht erstellt werden; siehe API-Konsole.',
@@ -109,6 +157,12 @@ const TRANSLATION = {
     damageApplied: '{name} erleidet {amount} Schaden',
     healed: '{name} um {amount} geheilt',
     healedMax: '{name} um {amount} geheilt (Maximum erreicht)',
+    undone: 'Für {name} rückgängig gemacht',
+    tokenGone: '{name} ist nicht mehr auf der Karte',
+    alreadyApplied: 'Das wurde bereits angewendet. Nutze zuerst „Rückgängig“, um es erneut anzuwenden.',
+    nothingToUndo: 'Hier gibt es nichts mehr rückgängig zu machen.',
+    damageSet: '{name}: {amount} Schaden, bereit zum Anwenden',
+    leftOut: '{name} wird bei „Alle anwenden“ ausgelassen',
     resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
     resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
     coneWidth: 'Die Kegelbreite ließ sich nicht ermitteln, daher wird ein 90°-Kegel verwendet.',
@@ -121,6 +175,18 @@ const TRANSLATION = {
     gmOnly: 'Nur der SL kann das tun.',
     badSetting: '„{value}“ ist kein Wert für die Einstellung {key}.',
     badSettingHint: 'Öffne die Einstellungen und wähle einen Wert aus der Liste.',
+    casterOnly: 'Das können nur der SL und der Spieler, der diesen AoE gewirkt hat.',
+    cardGone: 'Diese Karte ist zu alt. SmartAoE speichert nur die Ergebnisse der letzten {count} Karten.',
+    undoFirst: 'Der Schaden für {name} wurde bereits angewendet. Mache ihn rückgängig, bevor du ihn änderst.',
+    damageNumber:
+      '„{value}“ ist keine ganze Zahl. Gib den Schaden ein, eine negative Zahl zum Heilen oder x, um das Ziel auszulassen.',
+    defaultRolls:
+      'Standardparameter können keine Inline-Würfe enthalten, weil diese nur einmal gewürfelt würden. Schreibe den Wurf als <<8d6>> statt [[8d6]].',
+    noShape: 'Das ist keine Form. Wähle eine aus dem Formenmenü.',
+    imageShape: 'Nur Kreise und Quadrate können ein Bild zeigen. Lass --aoeImage bei anderen Formen weg.',
+    imageSource:
+      'Roll20 kann dieses Bild nicht verwenden. --aoeImage braucht die Adresse eines Bildes aus deiner Roll20-Bibliothek, die mit https://files.d20.io/images/ beginnt.',
+    saveType: 'Unbekannter Wert für --saveType. Verwende dex, ref oder other.',
     selectToken: 'Wähle ein Token oder gib eine Token-ID an, um fortzufahren.',
     selectCaster: 'Wähle das Token des Zauberwirkers oder gib seine ID mit --selectedID an.',
     selectTokenToPing: 'Wähle ein Token oder gib seine Token-ID an, um es anzupingen.',
@@ -145,6 +211,13 @@ const TRANSLATION = {
     selfShape:
       'Nur ein schwebender Kreis oder ein schwebendes Quadrat mit festem Radius kann --controlTokName|self verwenden (zum Beispiel --aoeType|circle, float mit --radius|15ft).',
     noControlCharacter: 'Der Charakter „{name}“ muss mit einem Standard-Token im Journal stehen.',
+    noDefaultToken: 'Der Charakter „{name}“ hat kein Standard-Token, daher konnte der AoE nicht erstellt werden.',
+    remakeCharacter:
+      'Am schnellsten geht es so: Lösche diesen Charakter oder benenne ihn um und starte dann die API-Sandbox neu. SmartAoE erstellt einen neuen mit Token und Fähigkeiten.',
+    setDefaultToken:
+      'Um dem Charakter selbst ein Standard-Token zu geben, lege das Token auf die Karte und wähle es aus. Bearbeite dann den Charakter und lege das ausgewählte Token als Standard-Token fest.',
+    gmToldNoToken:
+      'Der AoE konnte nicht erstellt werden: Der Charakter „{name}“ hat kein Standard-Token. Dem SL wurde mitgeteilt, wie sich das beheben lässt.',
     noControlSide: 'Das Steuer-Token hat keine Seite {side} (es hat {count}).',
     noImage:
       'Das Bild des Standard-Tokens von {name} wurde nicht gefunden. Das Bild muss in deine Roll20-Bibliothek hochgeladen sein.',
@@ -172,6 +245,10 @@ const TRANSLATION = {
     pass: 'E',
     fail: 'M',
     unnamed: 'Ziel_{n}',
+    editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
+    editTitle: 'Schaden ändern oder dieses Ziel auslassen',
+    nothingSet:
+      'Für diese AoE sind weder Rettungswurf noch Schaden festgelegt, daher wurde nichts gewürfelt. Mit --dc, --saveFormula, --damageFormula1 hinzufügen.',
   },
   handout: {
     versionLabel: 'Version',
@@ -186,7 +263,7 @@ const TRANSLATION = {
         'Wähle das Token des Zauberwirkers, führe `!smartaoe menu` aus und wähle eine Zaubervorlage (oder führe ein eigenes `!smartaoe`-Makro aus; das Makro `AoEGenerator` flüstert ein Menü mit einfachen Formen).',
         'Bewege das Steuer-Token (das Fadenkreuz) zum Zielen; Kegel und Linien verlaufen vom Zauberwirker aus darauf zu.',
         'Wähle das Steuer-Token und führe `!smarttrigger` aus (Token-Aktion Trigger-ALL). Die Rettungswürfe werden gewürfelt und eine Ergebniskarte erscheint im Chat.',
-        'Mit `--autoApply|true` werden Schaden und Marker sofort angewendet; sonst nutze die Schaltflächen auf der Karte.',
+        'Mit `--autoApply|true` werden Schaden und Marker sofort angewendet; sonst nutze „Alle anwenden“ oder die Schaltflächen auf der Karte. Klicke auf den Schaden eines Ziels, um ihn zu ändern oder das Ziel auszulassen, und nimm ein Ergebnis mit „Rückgängig“ zurück.',
         'Lösche das Steuer-Token (oder nutze `--instant|true`), um den AoE zu entfernen.',
       ],
     },
@@ -197,6 +274,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (füge `2014`, `2024`, `tce` oder `all` für eine andere Liste hinzu) oder das Makro AoESpells, das `!smartaoe spells macro` erstellt.',
         'Ein Zauber: `!smartaoe spell fireball`, gefolgt von deinen eigenen Parametern, zum Beispiel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Ohne Zusätze zeigt die Ergebniskarte nur, wer sich im Bereich befindet, mit Strichen statt Würfen.',
         'Mit ⟳ markierte Zauber erzeugen einen anhaltenden Bereich: Löse ihn mit Trigger-Target (`!smartquery`) für eine Kreatur aus, die ihn betritt oder ihren Zug darin beginnt. Die anderen werden nach dem Auslösen entfernt.',
         'Würfel und Kugeln schweben: Bewege das Steuer-Token, um sie zu platzieren. Ausstrahlungen bewegen sich mit dem Zauberwirker.',
       ],
@@ -215,6 +293,9 @@ const TRANSLATION = {
         'Flüstert das Menü der Zaubervorlagen; füge 2014, 2024, tce oder all für eine andere Liste hinzu, oder macro, um das Makro AoESpells zu erstellen.',
       spell: 'Erstellt den AoE einer Zaubervorlage für das gewählte Token; zusätzliche Parameter folgen danach.',
       set: 'Zeigt die Einstellungen oder ändert eine davon (nur SL).',
+      evasion:
+        'Legt fest, welche Charaktere, Token oder Token-Marker Entrinnen oder Verbessertes Entrinnen haben (nur SL).',
+      removed: 'Listet die bei 0 TP entfernten Token auf, um sie zu löschen oder zurückzuholen (nur SL).',
       help: 'Erstellt dieses Hilfe-Handout neu und flüstert einen Link dazu.',
       trigger:
         'Löst den AoE des gewählten Steuer-Tokens (oder den mit der angegebenen ID) auf alles darin aus. Man kann auch eines der AoE-Felder wählen.',
@@ -224,7 +305,7 @@ const TRANSLATION = {
       remove: 'Entfernt alle AoEs und Steuer-Token, die mit dem gewählten Token verknüpft sind.',
       clearCache:
         'Vergisst jede gespeicherte AoE-Verknüpfung im Spiel (Token und Zeichnungen bleiben). Nur verwenden, wenn die Verknüpfungen beschädigt sind.',
-      apply: 'Wird von den Anwenden-Schaltflächen der Chat-Karte verwendet. Normalerweise nicht von Hand getippt.',
+      apply: 'Wird von den Schaltflächen der Ergebniskarte verwendet. Normalerweise nicht von Hand getippt.',
     },
     params: {
       heading: '!smartaoe-Parameter',
@@ -273,6 +354,11 @@ const TRANSLATION = {
           values: 'Farbe der Rasterlinien (Alpha 00 blendet sie aus) / Umriss ohne Füllung',
           def: '#000000 / false',
         },
+        aoeImage: {
+          values:
+            'Adresse eines Bildes aus deiner Roll20-Bibliothek, das statt der Felder unter den Kreaturen gezeigt wird (nur Kreise und Quadrate)',
+          def: 'keines',
+        },
         fx: { values: 'Roll20-Effekt <Typ>-<Farbe> auf jedem betroffenen Feld', def: 'keiner' },
         sounds: { values: 'Namen von Jukebox-Titeln', def: 'keine' },
         turnorder: { values: 'Name, Wert, Formel, linked', def: 'linked' },
@@ -284,6 +370,11 @@ const TRANSLATION = {
           values:
             'kein Rettungswurf (angenommen, wenn --saveFormula fehlt) / Attributname, Wert, um Charaktere auszulassen',
           def: 'false / keiner',
+        },
+        evasion: {
+          values:
+            'dex, ref oder other: was eine eigene --saveFormula würfelt / true oder false: ob Entrinnen zählt, egal bei welchem Rettungswurf',
+          def: 'aus dem Rettungswurf / auto',
         },
         damageFormula: {
           values: 'Zahl oder Wurf je Formel; negativ heilt; Formel 2 kann allein verwendet werden',
@@ -307,12 +398,15 @@ const TRANSLATION = {
           values: 'Marker bei misslungenem / gelungenem Rettungswurf (@# fügt eine Zahl hinzu)',
           def: 'keine',
         },
-        zeroHP: { values: 'Marker, wenn die letzte Leiste 0 erreicht / Token bei 0 entfernen', def: 'keiner / false' },
+        zeroHP: {
+          values:
+            'Marker, wenn die letzte Leiste 0 erreicht / Token bei 0 vom Spielfeld nehmen und den SL fragen, ob es gelöscht oder zurückgeholt werden soll',
+          def: 'keiner / false',
+        },
         casterCondition: { values: 'Marker auf dem Zauberwirker, oder "Marker, onFail"', def: 'keiner' },
         cardText: { values: 'Kartentitel, Untertitel und Beschreibung (%br% = Zeilenumbruch)', def: 'SmartAoE' },
         hideNames: { values: 'Ziele als Ziel_1, Ziel_2… anzeigen', def: 'false' },
         whisper: { values: 'ganze Karte flüstern / nur die Ergebnisse', def: 'false' },
-        chatAvatars: { values: 'false, wenn Chat-Avatare ausgeschaltet sind', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -325,7 +419,11 @@ const TRANSLATION = {
       cube: '20-Fuß-Würfel, der frei schwebt',
       cone: '5e-Kegel, der sich um den Zauberwirker dreht',
       fireball: 'Fireball: GES-Rettungswurf, halber Schaden, Marker bei 0 TP',
+      extraDamage:
+        'Zusätzlicher Schaden durch Merkmale, alles in einem Wurf: eine Odemwaffe mit 1d10 plus Brutaler Schlag, Raserei und Kampfrausch',
       healing: 'Heilung ohne Rettungswurf',
+      sheetRoll:
+        'Einen Schadenswurf vom Charakterbogen verwenden (benötigt den Mod Customizable Roll Listener): Würfle auf dem Bogen, wähle dein Token und klicke dann auf die Schaltfläche im Chat',
     },
     grid: {
       heading: 'Rasterregeln nach Spielsystem',
@@ -377,7 +475,11 @@ const TRANSLATION = {
       rows: [
         [
           'Ebenen in Jumpgate',
-          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Ein Klick auf das Steuer-Token wählt eventuell stattdessen ein Feld aus; Trigger funktioniert trotzdem.',
+          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst.',
+        ],
+        [
+          'Langsames Neuzeichnen',
+          'Bei jeder Bewegung des Steuer-Tokens wird jedes Feld neu gezeichnet. Wenn das auf deinem Computer langsam ist, zeichne weniger mit `--outlineOnly|true` oder `--aoeImage`. Damit es überall gilt, trage es in der Einstellung Standardparameter ein.',
         ],
         [
           'Mitgeführte Quadrate und Kreise',
@@ -398,6 +500,10 @@ const TRANSLATION = {
         [
           '2024-Bögen (Beacon)',
           'Verwende die Mod Script Sandbox v1.5. Rettungswürfe, Schadensart-Attribute, `--ignore` und `--resource` lesen den 2024-Bogen; Zauberplätze (`lvlN_slots_expended`) zählen bis `lvlN_slots_total` hoch. Magieresistenz kommt von einem gleichnamigen Merkmal.',
+        ],
+        [
+          'Kein Standard-Token',
+          'Der Charakter `AoEControlToken` braucht ein Standard-Token. Wenn eine Meldung sagt, dass er keines hat, lösche ihn oder benenne ihn um und starte die API-Sandbox neu: SmartAoE erstellt einen neuen.',
         ],
         [
           'Veraltete Verknüpfungen',

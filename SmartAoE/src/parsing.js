@@ -358,7 +358,7 @@ export const processTokenRolls = async function (token, link) {
     saveName: link.saveName,
     DC: link.DC,
     //"damage": damage,
-    roll2x: roll2x,
+    roll2x: roll2x && link.noSave !== true, //nothing is rolled without a save
     formula: computedFormula,
     id: token.id,
     resistances: resistances,

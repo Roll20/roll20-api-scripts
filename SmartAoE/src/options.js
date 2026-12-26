@@ -4,7 +4,7 @@
 
 import { sayLine } from './chat.js';
 import { tr } from './text.js';
-import { defaultParameters } from './constants.js';
+import { defaultControlTokName, defaultParameters } from './constants.js';
 import { toFullColor } from './links.js';
 import { decodeInlineExpression } from './parsing.js';
 import { saveList } from './rolls.js';
@@ -31,7 +31,7 @@ export const aoeDefaults = () => ({
   minGridArea: 0.01, //from 0 to 1, minimum fraction of grid cell to be "counted" as within AoE (ignored for lines)
   minTokArea: 0.01, //from 0 to 1, minimum fraction of token area in order to be "counted" as within AoE
   fxType: '',
-  controlTokName: 'AoEControlToken',
+  controlTokName: defaultControlTokName,
   controlTokSize: 1,
   controlTokSide: -999,
   aoeColor: '#ff000050',
@@ -44,10 +44,14 @@ export const aoeDefaults = () => ({
   outlineOnly: false,
   blockedBy: 'none', //'none', 'line' (stops at walls) or 'spread' (also flows round corners)
   aoeLayer: 'objects',
+  aoeImage: '', //an image from a Roll20 library, shown instead of the squares
   DC: 0,
   noSave: false,
   saveFormula: '',
   saveName: '',
+  saveType: '', //'dex' or 'ref' for a save that Evasion can count for, from --saveType or the named save
+  formulaType: '',
+  evasion: 'auto', //true or false (--evasion) decides whether Evasion counts, whatever the save
   damageFormula1: 'damageFormula1',
   damageFormula2: 'damageFormula2',
   rollDamage1: false,
@@ -120,10 +124,20 @@ const customFormula = (param) =>
 /** Reads a number with an optional unit ("30ft", "6u") into a value and the unit to convert from. */
 const sizeWithUnit = (valueKey, unitKey) => (o, param) => {
   o[valueKey] = Number.parseFloat(param);
-  //if not an empty string, we will use page settings to convert radius to "u" or other map-defined units
-  const unit = param.match(/[a-z]+/gi);
-  if (unit !== null) {
-    o[unitKey] = unit[0];
+  //if not an empty string, we will use page settings to convert radius to "u" or other map-defined units. A later
+  //size with no unit replaces an earlier one's unit too
+  o[unitKey] = /[a-z]+/i.exec(param)?.[0] ?? '';
+};
+
+const fixedRadius = sizeWithUnit('radius', 'convertRadius');
+
+/** Reads --radius: a size, or "variable" (the default), where the control token sets it. */
+const readRadius = (o, param) => {
+  if (param.toLowerCase() === 'variable') {
+    o.radius = 'variable';
+    o.convertRadius = '';
+  } else {
+    fixedRadius(o, param);
   }
 };
 
@@ -322,9 +336,23 @@ const readSaveFormula = (o, param) => {
   if (Object.hasOwn(saveList, s)) {
     o.saveFormula = saveList[s].formula;
     o.saveName = saveList[s].name;
+    o.formulaType = saveList[s].type ?? '';
   } else {
     //custom formula, user-defined: "<<1d20 +a{dodge}[DODGE]>>" becomes "[[1d20+@{dodge}[DODGE]]]"
     o.saveFormula = customFormula(param);
+    o.formulaType = '';
+  }
+};
+
+/** Reads --saveType: what a custom --saveFormula rolls, for Evasion. */
+const readSaveType = (o, param, ctx) => {
+  const type = /^(dex|ref)/i.exec(param);
+  if (type) {
+    o.saveType = type[1].toLowerCase();
+  } else if (/^(str|con|int|wis|cha|fort|will|none|other)/i.test(param)) {
+    o.saveType = 'other';
+  } else {
+    ctx.errors.push(tr('errors.saveType'));
   }
 };
 
@@ -363,7 +391,7 @@ const hideNames = onlyYes('hideNames');
 export const OPTION_READERS = {
   selectedid: text('selectedID'),
   playerid: text('playerID'),
-  radius: sizeWithUnit('radius', 'convertRadius'),
+  radius: readRadius,
   width: sizeWithUnit('wallWidth', 'convertWidth'),
   controltokname: text('controlTokName'),
   controltoksize: (o, param) => {
@@ -423,6 +451,11 @@ export const OPTION_READERS = {
     }
   },
   saveformula: readSaveFormula,
+  savetype: readSaveType,
+  evasion: (o, param) => {
+    if (isYes(param)) o.evasion = true;
+    else o.evasion = isNo(param) ? false : 'auto';
+  },
   bar: (o, param) => {
     o.damageBar = param.split(',').map((b) => Number.parseInt(b.trim()));
   },
@@ -464,9 +497,8 @@ export const OPTION_READERS = {
   desc: describe,
   description: describe,
   ...Object.fromEntries(CARD_TEXT_OPTIONS.map((key) => [key, cardText(key)])),
-  chatavatarsenabled: (o, param) => {
-    o.cardParameters.leftmargin = isYes(param) ? '-42px' : '-12px';
-  },
+  //moved the results card for chat avatars; every card now lines up without it, so old macros may still send it
+  chatavatarsenabled: () => {},
   resource: readResource,
   spawnsound: text('spawnSound'),
   movesound: text('moveSound'),
@@ -479,6 +511,9 @@ export const OPTION_READERS = {
   blockedby: readBlockedBy,
   outlineonly: yesNo('outlineOnly'),
   aoelayer: readLayer,
+  aoeimage: (o, param) => {
+    o.aoeImage = param.toLowerCase() === 'none' ? '' : param;
+  },
   castercondition: (o, param) => {
     const c = nameList(param);
     o.casterCondition = c[0];

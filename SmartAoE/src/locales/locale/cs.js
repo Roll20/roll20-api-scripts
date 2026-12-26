@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Šablony kouzel',
     spell: '{name}',
     macro: 'Makro šablon kouzel',
+    evasion: 'Uhýbání',
+    removed: 'Žetony s 0 životy',
   },
   welcome: {
     body: '**SmartAoE {version}** je připraven. Vyber žeton sesilatele a zvol šablonu kouzla, nebo otevři podklad s nápovědou, kde najdeš všechny možnosti.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Všechny knihy',
     rules2014: 'Seznam 2014',
     rules2024: 'Seznam 2024',
+    applyAll: 'Použít vše',
+    apply: 'Použít',
+    undo: 'Vzít zpět',
+    undoAll: 'Vzít zpět vše',
+    delete: 'Smazat',
+    deleteAll: 'Smazat všechny',
+    bringBack: 'Vrátit',
+    bringAllBack: 'Vrátit všechny',
+    evasion: 'Uhýbání',
   },
   values: {
     on: 'Zap.',
     off: 'Vyp.',
+    none: 'Žádné',
   },
   menu: {
     body: 'Nejdřív vyber žeton sesilatele a pak zvol, co nakreslit.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Zobrazit zprávu o připravenosti při načtení',
       desc: 'Pošeptá PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
     },
+    defaultParameters: {
+      label: 'Výchozí parametry',
+      hint: 'vymažeš je zadáním none',
+      desc: 'Parametry přidávané ke každé šabloně kouzla a ke každému tlačítku menu tvarů, například --aoeLayer|map. Mají přednost před parametry samotné šablony; parametry, které napíšeš do příkazu, mají přednost před nimi.',
+    },
   },
   spells: {
     intro:
@@ -95,6 +112,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Uhýbání',
+    improved: 'Zdokonalené uhýbání',
+    none: 'Žádné',
+    follow: 'Stejně jako postava',
+    blocked: '{name} nedostupné: {condition}',
+    select: 'Vyber jeden nebo více žetonů a spusť to znovu, abys jim nastavil Uhýbání.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (tento žeton)',
+    fromCharacter: '{name}: {value} (podle postavy)',
+    fromMarker: '{name}: {value} (podle značky)',
+    character: 'Všechny žetony postavy',
+    token: 'Jen vybrané žetony',
+    marker: 'Značky žetonů',
+    markerNote: 'Žeton s některou z těchto značek má Uhýbání, dokud na něm značka je.',
+    markerQuery: 'Název značky žetonu',
+    markerClear: 'Zapomenout {marker}',
+    rules:
+      'Platí pro záchranné hody na Obratnost (D&D 5e) a na Reflex (Pathfinder 1e) proti AoE, které při úspěchu udělí poloviční zranění.',
+    noMarker: 'V této hře není žádná značka žetonu s názvem „{marker}“.',
+    badCommand: 'Kdo má Uhýbání, nastavíš tlačítky na kartě Uhýbání.',
+  },
+  removed: {
+    body: 'Tyto žetony klesly na 0 životů. Teď jsou úplně vespod ve vrstvě mapy a nic se nesmaže, dokud se nerozhodneš.',
+    all: 'Všechny',
+    unnamed: 'Nepojmenovaný žeton',
+    none: 'Na smazání nečekají žádné žetony.',
+    notWaiting: 'Tyto žetony už nečekají: byly dříve smazány nebo vráceny.',
+    deleted: 'Smazáno: {names}',
+    restored: 'Vráceno: {names}',
+  },
   messages: {
     helpLink: 'Otevřít podklad s nápovědou SmartAoE',
     helpMissing: 'Podklad s nápovědou se nepodařilo vytvořit; viz konzole API.',
@@ -106,6 +154,12 @@ const TRANSLATION = {
     damageApplied: '{name}: uděleno zranění {amount}',
     healed: '{name}: vyléčeno {amount}',
     healedMax: '{name}: vyléčeno {amount} (na maximum)',
+    undone: 'Vzato zpět: {name}',
+    tokenGone: '{name} už není na mapě',
+    alreadyApplied: 'To už bylo použito. Chceš-li to použít znovu, klikni nejdřív na „Vzít zpět“.',
+    nothingToUndo: 'Tady už není co vzít zpět.',
+    damageSet: '{name}: zranění {amount}, připraveno k použití',
+    leftOut: '{name}: cíl se při „Použít vše“ vynechá',
     resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
     resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
     coneWidth: 'Šířku kuželu nebylo možné zjistit, proto je použit kužel 90°.',
@@ -118,6 +172,18 @@ const TRANSLATION = {
     gmOnly: 'To může udělat jen PJ.',
     badSetting: '„{value}“ není hodnota pro nastavení {key}.',
     badSettingHint: 'Otevři Nastavení a vyber hodnotu ze seznamu.',
+    casterOnly: 'To může udělat jen PJ a hráč, který toto AoE seslal.',
+    cardGone:
+      'Tato karta je příliš stará a nelze ji použít. SmartAoE uchovává jen výsledky posledních karet (nejvýše {count}).',
+    undoFirst: '{name}: zranění už bylo použito. Než ho změníš, vezmi ho zpět.',
+    damageNumber: '„{value}“ není celé číslo. Napiš zranění, záporné číslo pro léčení, nebo x pro vynechání cíle.',
+    defaultRolls:
+      'Výchozí parametry nemohou obsahovat vložené hody, protože by se hodily jen jednou. Zapiš hod jako <<8d6>> místo [[8d6]].',
+    noShape: 'To není tvar. Vyber si z menu tvarů.',
+    imageShape: 'Obrázek mohou zobrazit jen kruhy a čtverce. U ostatních tvarů --aoeImage vynech.',
+    imageSource:
+      'Roll20 tento obrázek nemůže použít. --aoeImage potřebuje adresu obrázku z tvé knihovny Roll20, která začíná na https://files.d20.io/images/.',
+    saveType: 'Neznámá hodnota --saveType. Použij dex, ref nebo other.',
     selectToken: 'Pro pokračování vyber žeton nebo zadej id žetonu.',
     selectCaster: 'Vyber žeton sesilatele, nebo zadej jeho id pomocí --selectedID.',
     selectTokenToPing: 'Vyber žeton nebo zadej jeho id, abys ho označil na mapě.',
@@ -141,6 +207,12 @@ const TRANSLATION = {
     selfShape:
       'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
     noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
+    noDefaultToken: 'Postava „{name}“ nemá výchozí žeton, proto AoE nebylo možné vytvořit.',
+    remakeCharacter:
+      'Nejrychlejší oprava je tuto postavu smazat nebo přejmenovat a pak restartovat API sandbox: SmartAoE vytvoří novou i s žetonem a schopnostmi.',
+    setDefaultToken:
+      'Chceš-li postavě nastavit výchozí žeton ručně, umísti žeton na mapu a vyber ho, pak uprav postavu a nastav vybraný žeton jako její výchozí.',
+    gmToldNoToken: 'AoE nebylo možné vytvořit: postava „{name}“ nemá výchozí žeton. PJ dostal pokyny, jak to opravit.',
     noControlSide: 'Ovládací žeton nemá stranu {side} (má jich {count}).',
     noImage: 'Obrázek výchozího žetonu postavy {name} nebyl nalezen. Obrázek musí být nahraný do tvé knihovny Roll20.',
     unexpected: 'Něco se pokazilo: {message}',
@@ -167,6 +239,10 @@ const TRANSLATION = {
     pass: 'Ú',
     fail: 'N',
     unnamed: 'Cíl_{n}',
+    editQuery: 'Zranění: {name} (x cíl vynechá)',
+    editTitle: 'Změnit zranění nebo tento cíl vynechat',
+    nothingSet:
+      'Tato AoE nemá nastavený záchranný hod ani zranění, takže se nic neházelo. Přidejte je pomocí --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Verze',
@@ -181,7 +257,7 @@ const TRANSLATION = {
         'Vyber žeton sesilatele a spusť `!smartaoe menu`, pak zvol šablonu kouzla (nebo spusť vlastní makro `!smartaoe`; makro `AoEGenerator` pošeptá menu jednoduchých tvarů).',
         'Míř posouváním ovládacího žetonu (zaměřovače); kužely a čáry vedou od sesilatele k němu.',
         'Vyber ovládací žeton a spusť `!smarttrigger` (akce žetonu Trigger-ALL). Provedou se záchranné hody a zveřejní se karta s výsledky.',
-        'S `--autoApply|true` se zranění a značky použijí hned; jinak použij tlačítka na kartě.',
+        'S `--autoApply|true` se zranění a značky použijí hned; jinak použij „Použít vše“ nebo tlačítka na kartě. Kliknutím na zranění cíle ho změníš nebo cíl vynecháš a tlačítkem „Vzít zpět“ výsledek zrušíš.',
         'AoE odstraníš smazáním ovládacího žetonu (nebo použij `--instant|true`).',
       ],
     },
@@ -192,6 +268,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (pro jiný seznam přidej `2014`, `2024`, `tce` nebo `all`), nebo makro AoESpells vytvořené příkazem `!smartaoe spells macro`.',
         'Jedno kouzlo: `!smartaoe spell fireball`, s vlastními parametry za ním, například `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Když nic nepřidáte, karta výsledků ukáže jen to, kdo je uvnitř oblasti, s pomlčkami místo hodů.',
         'Kouzla označená ⟳ vytvářejí trvající oblast: spouštěj ji pro tvora, který do ní vstoupí nebo v ní začne tah, pomocí Trigger-Target (`!smartquery`). Ostatní po spuštění zmizí.',
         'Krychle a koule plovou: umísti je posunutím ovládacího žetonu. Emanace se pohybují se sesilatelem.',
       ],
@@ -210,6 +287,8 @@ const TRANSLATION = {
         'Pošeptá menu šablon kouzel; pro jiný seznam přidej 2014, 2024, tce nebo all, nebo macro pro vytvoření makra AoESpells.',
       spell: 'Vytvoří AoE jedné šablony kouzla pro vybraný žeton; další parametry se přidávají za ni.',
       set: 'Zobrazí nastavení nebo jedno změní (jen PJ).',
+      evasion: 'Nastaví, které postavy, žetony nebo značky žetonů mají Uhýbání nebo Zdokonalené uhýbání (jen PJ).',
+      removed: 'Vypíše žetony odstraněné při 0 životech, aby šly smazat nebo vrátit (jen PJ).',
       help: 'Znovu vytvoří tento podklad s nápovědou a pošeptá na něj odkaz.',
       trigger:
         'Spustí AoE vybraného ovládacího žetonu (nebo toho se zadaným id) na všechno uvnitř. Funguje i výběr jednoho z polí AoE.',
@@ -219,7 +298,7 @@ const TRANSLATION = {
       remove: 'Odstraní všechna AoE a ovládací žetony propojené s vybraným žetonem.',
       clearCache:
         'Zapomene všechny uložené vazby AoE ve hře (žetony a kresby zůstanou). Použij jen při poškozených vazbách.',
-      apply: 'Používají ho tlačítka pro použití na kartě v chatu. Ručně se obvykle nezadává.',
+      apply: 'Používají ho tlačítka na kartě s výsledky. Ručně se obvykle nezadává.',
     },
     params: {
       heading: 'Parametry !smartaoe',
@@ -252,15 +331,16 @@ const TRANSLATION = {
           def: 'none',
         },
         aoeLayer: { values: 'objects/token, gm nebo map (map obchází problém vrstev v Jumpgate)', def: 'objects' },
-        ids: {
-          values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)',
-          def: 'výběr',
-        },
+        ids: { values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)', def: 'výběr' },
         controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
         controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
         isDrawing: { values: 'příznak kresby ovládacího žetonu / text nápovědy', def: 'false / žádný' },
         aoeColor: { values: '#RRGGBBAA výplň / #RRGGBB obrys, nebo player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'barva čar mřížky (alfa 00 skryje) / obrys bez výplně', def: '#000000 / false' },
+        aoeImage: {
+          values: 'adresa obrázku z tvé knihovny Roll20, který se zobrazí pod tvory místo polí (jen kruhy a čtverce)',
+          def: 'žádný',
+        },
         fx: { values: 'efekt Roll20 <typ>-<barva> na každém zasaženém poli', def: 'žádný' },
         sounds: { values: 'názvy skladeb jukeboxu', def: 'žádné' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
@@ -272,6 +352,11 @@ const TRANSLATION = {
           values:
             'bez záchranného hodu (předpokládá se, když chybí --saveFormula) / attrName, value pro vynechání postav',
           def: 'false / žádný',
+        },
+        evasion: {
+          values:
+            'dex, ref nebo other: na co hází tvůj vlastní --saveFormula / true nebo false: zda se Uhýbání počítá bez ohledu na záchranný hod',
+          def: 'podle záchranného hodu / auto',
         },
         damageFormula: {
           values: 'číslo nebo hod pro každý; záporná hodnota léčí; vzorec 2 lze použít samostatně',
@@ -295,12 +380,15 @@ const TRANSLATION = {
           values: 'značka/značky při neúspěšném / úspěšném záchranném hodu (@# přidá číslo)',
           def: 'žádné',
         },
-        zeroHP: { values: 'značka, když poslední ukazatel dosáhne 0 / odstranit žeton při 0', def: 'žádná / false' },
+        zeroHP: {
+          values:
+            'značka, když poslední ukazatel dosáhne 0 / při 0 odsunout žeton z hrací plochy a zeptat se PJ, zda ho smazat, nebo vrátit',
+          def: 'žádná / false',
+        },
         casterCondition: { values: 'značka na sesilateli, nebo „marker, onFail“', def: 'žádná' },
         cardText: { values: 'nadpis, podnadpisy a popis karty (%br% = nový řádek)', def: 'SmartAoE' },
         hideNames: { values: 'zobrazit cíle jako Target_1, Target_2…', def: 'false' },
         whisper: { values: 'pošeptat celou kartu / jen výsledky', def: 'false' },
-        chatAvatars: { values: 'false, pokud jsou avatary v chatu vypnuté', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -313,7 +401,11 @@ const TRANSLATION = {
       cube: 'Volně plovoucí krychle 20 stop',
       cone: 'Kužel 5e, který se otáčí kolem sesilatele',
       fireball: 'Fireball: záchranný hod na OBR, poloviční zranění, značka 0 životů',
+      extraDamage:
+        'Zranění navíc ze schopností, vše v jednom hodu: dechová zbraň 1d10 s Brutálním úderem, Běsněním a Zuřivostí',
       healing: 'Léčení bez záchranného hodu',
+      sheetRoll:
+        'Použití hodu na zranění z deníku postavy (vyžaduje Mod Customizable Roll Listener): hoď si v deníku, vyber svůj žeton a pak klikni na tlačítko v chatu',
     },
     grid: {
       heading: 'Pravidla mřížky podle herního systému',
@@ -362,7 +454,11 @@ const TRANSLATION = {
       rows: [
         [
           'Vrstvy v Jumpgate',
-          'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Kliknutí na ovládací žeton může místo něj vybrat pole; spuštění přesto funguje.',
+          'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout.',
+        ],
+        [
+          'Pomalé překreslování',
+          'Při každém posunutí ovládacího žetonu se všechna pole kreslí znovu. Pokud je to na tvém počítači pomalé, kresli méně pomocí `--outlineOnly|true` nebo `--aoeImage`. Chceš-li to používat všude, zapiš to do nastavení Výchozí parametry.',
         ],
         [
           'Připojené čtverce a kruhy',
@@ -383,6 +479,10 @@ const TRANSLATION = {
         [
           'Deníky 2024 (Beacon)',
           'Použij Mod Script Sandbox v1.5. Záchranné hody, atributy typů zranění, `--ignore` a `--resource` čtou deník 2024; pozice kouzel (`lvlN_slots_expended`) přičítají až k `lvlN_slots_total`. Odolnost vůči magii pochází ze schopnosti toho názvu.',
+        ],
+        [
+          'Chybí výchozí žeton',
+          'Postava `AoEControlToken` potřebuje výchozí žeton. Pokud zpráva hlásí, že žádný nemá, postavu smaž nebo přejmenuj a restartuj API sandbox: SmartAoE vytvoří novou.',
         ],
         [
           'Zastaralé vazby',

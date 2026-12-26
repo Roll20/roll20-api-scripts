@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Büyü Şablonları',
     spell: '{name}',
     macro: 'Büyü Şablonları Makrosu',
+    evasion: 'Sıyrılma',
+    removed: '0 HP’deki token’lar',
   },
   welcome: {
     body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım belgesini açın.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Tümü',
     rules2014: '2014 listesi',
     rules2024: '2024 listesi',
+    applyAll: 'Tümünü uygula',
+    apply: 'Uygula',
+    undo: 'Geri al',
+    undoAll: 'Tümünü geri al',
+    delete: 'Sil',
+    deleteAll: 'Tümünü sil',
+    bringBack: 'Geri getir',
+    bringAllBack: 'Tümünü geri getir',
+    evasion: 'Sıyrılma',
   },
   values: {
     on: 'Açık',
     off: 'Kapalı',
+    none: 'Yok',
   },
   menu: {
     body: 'Önce büyücünün token’ını seçin, sonra ne çizeceğinizi belirleyin.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Yüklemede hazır mesajını göster',
       desc: 'API sandbox her başladığında GM’e Menü, Yardım ve Ayarlar düğmeleri olan kısa bir kart fısıldar.',
     },
+    defaultParameters: {
+      label: 'Varsayılan parametreler',
+      hint: 'temizlemek için none yazın',
+      desc: 'Her büyü şablonuna ve şekiller menüsündeki her düğmeye eklenen parametreler, örneğin --aoeLayer|map. Şablonun kendi parametrelerinin yerine geçerler; bir komutta yazdığınız parametreler ise bunların yerine geçer.',
+    },
   },
   spells: {
     intro:
@@ -96,6 +113,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Sıyrılma',
+    improved: 'Gelişmiş Sıyrılma',
+    none: 'Yok',
+    follow: 'Karakterle aynı',
+    blocked: '{name} kullanılamıyor: {condition}',
+    select: 'Sıyrılma ayarlamak için bir ya da daha fazla token seçin ve bunu yeniden çalıştırın.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (bu token)',
+    fromCharacter: '{name}: {value} (karakterinden)',
+    fromMarker: '{name}: {value} (işaretçisinden)',
+    character: 'Karakterin tüm token’ları',
+    token: 'Yalnızca seçili token’lar',
+    marker: 'Token işaretçileri',
+    markerNote: 'Bu işaretçilerden birini taşıyan token, işaretçi üzerinde olduğu sürece Sıyrılma özelliğine sahiptir.',
+    markerQuery: 'Token işaretçisinin adı',
+    markerClear: 'Unut: {marker}',
+    rules:
+      'Başarılı kurtarmada yarım hasar veren bir AoE’ye karşı Çeviklik (D&D 5e) ve Refleks (Pathfinder 1e) kurtarma zarlarında geçerlidir.',
+    noMarker: 'Bu oyunda "{marker}" adında bir token işaretçisi yok.',
+    badCommand: 'Kimin Sıyrılma özelliğine sahip olduğunu ayarlamak için Sıyrılma kartındaki düğmeleri kullanın.',
+  },
+  removed: {
+    body: 'Bu token’lar 0 HP’ye düştü. Şimdi harita katmanının en arkasındalar ve siz seçim yapana kadar hiçbir şey silinmez.',
+    all: 'Hepsi',
+    unnamed: 'Adsız token',
+    none: 'Silinmeyi bekleyen token yok.',
+    notWaiting: 'Bu token’lar artık beklemiyor: zaten silinmiş ya da geri getirilmişler.',
+    deleted: 'Silindi: {names}',
+    restored: 'Geri getirildi: {names}',
+  },
   messages: {
     helpLink: 'SmartAoE yardım belgesini aç',
     helpMissing: 'Yardım belgesi oluşturulamadı; API konsoluna bakın.',
@@ -109,6 +157,12 @@ const TRANSLATION = {
     damageApplied: '{name} hedefine {amount} hasar uygulandı',
     healed: '{name}, {amount} can puanı iyileştirildi',
     healedMax: '{name}, {amount} can puanı iyileştirildi (en yüksek değerde)',
+    undone: '{name} için geri alındı',
+    tokenGone: '{name} artık haritada değil',
+    alreadyApplied: 'Bu zaten uygulandı. Yeniden uygulamak için önce Geri al düğmesini kullanın.',
+    nothingToUndo: 'Orada geri alınacak bir şey kalmadı.',
+    damageSet: '{name}: {amount} hasar, uygulanmaya hazır',
+    leftOut: '{name}, Tümünü uygula dışında bırakıldı',
     resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
     resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
     coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
@@ -121,6 +175,18 @@ const TRANSLATION = {
     gmOnly: 'Bunu yalnızca GM yapabilir.',
     badSetting: '"{value}", {key} ayarı için geçerli bir değer değil.',
     badSettingHint: 'Ayarlar’ı açın ve listeden bir değer seçin.',
+    casterOnly: 'Bunu yalnızca GM ve bu AoE’yi yapan oyuncu yapabilir.',
+    cardGone: 'Bu kart kullanılamayacak kadar eski. SmartAoE son {count} kartın sonuçlarını saklar.',
+    undoFirst: '{name} için hasar zaten uygulandı. Değiştirmeden önce geri alın.',
+    damageNumber:
+      '"{value}" bir tam sayı değil. Hasarı, iyileştirmek için eksi bir sayı ya da hedefi dışarıda bırakmak için x yazın.',
+    defaultRolls:
+      'Varsayılan parametreler satır içi zar içeremez, çünkü bu zarlar yalnızca bir kez atılır. Zarı [[8d6]] yerine <<8d6>> olarak yazın.',
+    noShape: 'Bu bir şekil değil. Şekiller menüsünden birini seçin.',
+    imageShape: 'Yalnızca daireler ve kareler resim gösterebilir. Diğer şekillerde --aoeImage kullanmayın.',
+    imageSource:
+      'Roll20 bu resmi kullanamıyor. --aoeImage için Roll20 kitaplığınızdaki bir resmin https://files.d20.io/images/ ile başlayan adresi gerekir.',
+    saveType: 'Bilinmeyen --saveType değeri. dex, ref ya da other kullanın.',
     selectToken: 'Devam etmek için bir token seçin ya da bir token kimliği (id) verin.',
     selectCaster: 'Büyücünün token’ını seçin ya da kimliğini --selectedID ile verin.',
     selectTokenToPing: 'Ping atmak için bir token seçin ya da token kimliğini verin.',
@@ -144,6 +210,13 @@ const TRANSLATION = {
     selfShape:
       'Yalnızca sabit yarıçaplı yüzen bir daire ya da kare --controlTokName|self kullanabilir (örneğin --radius|15ft ile --aoeType|circle, float).',
     noControlCharacter: '"{name}" karakteri, varsayılan token’ı ile journal’da bulunmalıdır.',
+    noDefaultToken: '"{name}" karakterinin varsayılan token’ı yok, bu yüzden AoE oluşturulamadı.',
+    remakeCharacter:
+      'En hızlı çözüm, bu karakteri silmek ya da yeniden adlandırmak ve ardından API sandbox’ı yeniden başlatmaktır: SmartAoE, token’ı ve yetenekleriyle yeni bir karakter oluşturur.',
+    setDefaultToken:
+      'Varsayılan token’ı kendiniz ayarlamak için token’ı haritaya yerleştirip seçin, ardından karakteri düzenleyin ve seçili token’ı varsayılan token olarak ayarlayın.',
+    gmToldNoToken:
+      'AoE oluşturulamadı: "{name}" karakterinin varsayılan token’ı yok. Sorunun nasıl çözüleceği GM’e bildirildi.',
     noControlSide: 'Kontrol token’ının {side}. yüzü yok ({count} yüzü var).',
     noImage: '{name} varsayılan token’ının resmi bulunamadı. Resmin Roll20 kitaplığınıza yüklenmiş olması gerekir.',
     unexpected: 'Bir şeyler ters gitti: {message}',
@@ -170,6 +243,10 @@ const TRANSLATION = {
     pass: 'G',
     fail: 'K',
     unnamed: 'Hedef_{n}',
+    editQuery: '{name} için hasar (x dışarıda bırakır)',
+    editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
+    nothingSet:
+      'Bu AoE için kurtarma zarı ya da hasar ayarlanmamış, bu yüzden zar atılmadı. Şunlarla ekleyin: --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Sürüm',
@@ -184,7 +261,7 @@ const TRANSLATION = {
         'Büyücünün token’ını seçin ve `!smartaoe menu` çalıştırın, sonra bir büyü şablonu seçin (ya da kendi `!smartaoe` makronuzu çalıştırın; `AoEGenerator` makrosu basit şekillerden oluşan bir menü fısıldar).',
         'Nişan almak için kontrol token’ını (nişangâhı) hareket ettirin; koniler ve çizgiler büyücüden ona doğru uzanır.',
         'Kontrol token’ını seçin ve `!smarttrigger` çalıştırın (Trigger-ALL token eylemi). Kurtarma zarları atılır ve bir sonuç kartı paylaşılır.',
-        '`--autoApply|true` ile hasar ve işaretçiler hemen uygulanır; aksi halde karttaki düğmeleri kullanın.',
+        '`--autoApply|true` ile hasar ve işaretçiler hemen uygulanır; aksi halde Tümünü uygula düğmesini ya da karttaki diğer düğmeleri kullanın. Değiştirmek ya da hedefi dışarıda bırakmak için hedefin hasarına tıklayın; bir sonucu geri almak için Geri al düğmesini kullanın.',
         'AoE’yi kaldırmak için kontrol token’ını silin (ya da `--instant|true` kullanın).',
       ],
     },
@@ -195,6 +272,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (başka bir liste için `2014`, `2024`, `tce` ya da `all` ekleyin) ya da `!smartaoe spells macro` ile oluşturulan AoESpells makrosu.',
         'Tek büyü: `!smartaoe spell fireball`, ardından kendi parametreleriniz, örneğin `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Hiçbir şey eklenmezse sonuç kartı yalnızca alanın içinde kimlerin olduğunu, zarların yerine çizgilerle gösterir.',
         '⟳ işaretli büyüler bir süre kalan bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
         'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar büyücüyle birlikte hareket eder.',
       ],
@@ -213,6 +291,9 @@ const TRANSLATION = {
         'Büyü şablonları menüsünü fısıldar; başka bir liste için 2014, 2024, tce ya da all, AoESpells makrosunu oluşturmak için macro ekleyin.',
       spell: 'Seçili token için tek bir büyü şablonunun AoE’sini oluşturur; ek parametreler ardından eklenir.',
       set: 'Ayarları gösterir ya da birini değiştirir (yalnızca GM).',
+      evasion:
+        'Hangi karakterlerin, token’ların ya da token işaretçilerinin Sıyrılma veya Gelişmiş Sıyrılma özelliğine sahip olduğunu ayarlar (yalnızca GM).',
+      removed: '0 HP’de kaldırılan token’ları silmek ya da geri getirmek üzere listeler (yalnızca GM).',
       help: 'Bu yardım belgesini yeniden oluşturur ve ona bir bağlantı fısıldar.',
       trigger:
         'Seçili kontrol token’ının (ya da kimliği verilenin) AoE’sini içindeki her şey üzerinde tetikler. AoE karelerinden birini seçmek de işe yarar.',
@@ -222,7 +303,7 @@ const TRANSLATION = {
       remove: 'Seçili token’a bağlı tüm AoE’leri ve kontrol token’larını kaldırır.',
       clearCache:
         'Oyunda kayıtlı tüm AoE bağlantılarını unutur (token’lar ve çizimler kalır). Yalnızca bağlantılar bozulduysa kullanın.',
-      apply: 'Sohbet kartındaki uygula düğmeleri tarafından kullanılır. Normalde elle yazılmaz.',
+      apply: 'Sonuç kartındaki düğmeler tarafından kullanılır. Normalde elle yazılmaz.',
     },
     params: {
       heading: '!smartaoe parametreleri',
@@ -266,6 +347,11 @@ const TRANSLATION = {
         isDrawing: { values: 'kontrol token’ı çizim bayrağı / ipucu (tooltip) metni', def: 'false / yok' },
         aoeColor: { values: '#RRGGBBAA dolgu / #RRGGBB kontur ya da player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'ızgara çizgisi rengi (alfa 00 gizler) / dolgusuz kontur', def: '#000000 / false' },
+        aoeImage: {
+          values:
+            'Roll20 kitaplığınızdaki bir resmin adresi; karelerin yerine yaratıkların altında gösterilir (yalnızca daireler ve kareler)',
+          def: 'yok',
+        },
         fx: { values: 'etkilenen her karede Roll20 efekti <tür>-<renk>', def: 'yok' },
         sounds: { values: 'jukebox parça adları', def: 'yok' },
         turnorder: { values: 'ad, değer, formül, linked', def: 'linked' },
@@ -277,6 +363,11 @@ const TRANSLATION = {
           values:
             'kurtarma zarı yok (--saveFormula yoksa varsayılır) / karakterleri dışarıda bırakmak için attrName, value',
           def: 'false / yok',
+        },
+        evasion: {
+          values:
+            'dex, ref ya da other: kendi --saveFormula formülünüzün ne attığı / true ya da false: kurtarma zarı ne olursa olsun Sıyrılma’nın sayılıp sayılmayacağı',
+          def: 'kurtarma zarından / auto',
         },
         damageFormula: {
           values: 'her biri için sayı ya da zar; negatif iyileştirir; 2. formül tek başına kullanılabilir',
@@ -297,12 +388,15 @@ const TRANSLATION = {
           def: 'maliyet 1',
         },
         conditions: { values: 'başarısız / başarılı kurtarmada işaretçi(ler) (@# bir sayı ekler)', def: 'yok' },
-        zeroHP: { values: 'son çubuk 0’a ulaştığında işaretçi / 0’da token’ı kaldır', def: 'yok / false' },
+        zeroHP: {
+          values:
+            'son çubuk 0’a ulaştığında işaretçi / 0’da token’ı oyun alanından kaldır ve GM’e silmek mi geri getirmek mi istediğini sor',
+          def: 'yok / false',
+        },
         casterCondition: { values: 'büyücü üzerinde işaretçi ya da "işaretçi, onFail"', def: 'yok' },
         cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
         hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
         whisper: { values: 'tüm kartı / yalnızca sonuçları fısılda', def: 'false' },
-        chatAvatars: { values: 'sohbet avatarları kapalıysa false', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -315,7 +409,11 @@ const TRANSLATION = {
       cube: 'Serbestçe yüzen 20 ft küp',
       cone: 'Büyücünün çevresinde dönen 5e konisi',
       fireball: 'Fireball: DEX kurtarma zarı, yarım hasar, 0 HP işaretçisi',
+      extraDamage:
+        'Özelliklerden gelen ek hasar, hepsi tek zarda: Acımasız Vuruş, Çılgınlık ve Öfke ile 1d10’luk nefes silahı',
       healing: 'Kurtarma zarı olmadan iyileştirme',
+      sheetRoll:
+        'Karakter sayfasında atılan hasar zarını kullanma (Customizable Roll Listener Mod’u gerekir): sayfada zar atın, token’ınızı seçin, sonra sohbetteki düğmeye tıklayın',
     },
     grid: {
       heading: 'Oyun sistemine göre ızgara kuralları',
@@ -364,7 +462,11 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate katmanları',
-          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ına tıklamak onun yerine bir kare seçebilir; tetikleme yine çalışır.',
+          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz.',
+        ],
+        [
+          'Yavaş yeniden çizim',
+          'Kontrol token’ı her hareket ettiğinde tüm kareler yeniden çizilir. Bu, bilgisayarınızda yavaşsa `--outlineOnly|true` ya da `--aoeImage` ile daha az çizin. Her yerde kullanmak için bunu Varsayılan parametreler ayarına ekleyin.',
         ],
         [
           'Bağlı kareler ve daireler',
@@ -385,6 +487,10 @@ const TRANSLATION = {
         [
           '2024 (Beacon) sayfaları',
           'Mod Script Sandbox v1.5 kullanın. Kurtarma zarları, hasar türü nitelikleri, `--ignore` ve `--resource` 2024 sayfasını okur; büyü yuvaları (`lvlN_slots_expended`) `lvlN_slots_total` değerine kadar sayar. Magic Resistance bu addaki bir özellikten gelir.',
+        ],
+        [
+          'Varsayılan token yok',
+          '`AoEControlToken` karakterinin varsayılan bir token’ı olmalıdır. Bir mesaj token’ın olmadığını söylüyorsa karakteri silin ya da yeniden adlandırın ve API sandbox’ı yeniden başlatın: SmartAoE yenisini oluşturur.',
         ],
         [
           'Eskimiş bağlantılar',

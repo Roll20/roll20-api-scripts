@@ -2,16 +2,17 @@
 
 import { sayError, sayLine } from './chat.js';
 import { tr } from './text.js';
-import { scriptName } from './constants.js';
-import { addStatusMarkers, removeToken } from './damage.js';
+import { defaultControlTokName, scriptName } from './constants.js';
+import { addStatusMarkers } from './damage.js';
 import { smartAoE_handleTokenChange } from './events.js';
 import { getCaller } from './help.js';
+import { raiseControlTokens } from './layering.js';
 import { makeAoELink } from './links.js';
 import { readAoeOptions } from './options.js';
 import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
-import { pt } from './points.js';
-import { isNumber, modifyTurnTracker, playJukeboxTrack } from './utils.js';
+import { getCleanImgsrc, pt } from './points.js';
+import { gridIncrementOf, isNumber, modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
 /**
  * Converts an `--offset` value from grid squares to pixels. On a token bigger than one square the offset is
@@ -309,17 +310,15 @@ const defaultForceIntersection = function (o, gridIncrement) {
 };
 
 /**
- * Draws the first square of the AoE under the control token and sends the tokens to the back, so the AoE squares
- * drawn later sit under them.
+ * Draws the first square of the AoE. Its place under the tokens is seen to once the AoE is recorded (layering.js).
  *
  * @param {object[]} controlToks - Control token(s); a wall has two.
- * @param {object} oTok - Caster token.
  * @param {object} o - AoE options.
  * @param {string} pageID - Page id.
  * @param {number} gridIncrement - Page snapping increment.
  * @returns {object|undefined} The path, or undefined when Roll20 did not make it.
  */
-const drawFirstSquare = function (controlToks, oTok, o, pageID, gridIncrement) {
+const drawFirstSquare = function (controlToks, o, pageID, gridIncrement) {
   const square = 70 * gridIncrement;
   const path = createPath({
     pathstring: buildSquarePath(35 * gridIncrement),
@@ -336,12 +335,6 @@ const drawFirstSquare = function (controlToks, oTok, o, pageID, gridIncrement) {
   if (!path) {
     return undefined;
   }
-  controlToks.forEach((tok) => toBack(tok));
-  //a control token bigger than a square (the caster itself, or a large one) covers the caster already
-  if (controlToks[0].get('width') <= square && oTok.get('_id') !== controlToks[0].get('_id')) {
-    toBack(oTok);
-  }
-  toBack(path);
   return path;
 };
 
@@ -355,7 +348,7 @@ const drawFirstSquare = function (controlToks, oTok, o, pageID, gridIncrement) {
  */
 const createSelfAoE = async function (oTok, o, ctx) {
   const controlTok = getObj('graphic', oTok.get('_id'));
-  const path = drawFirstSquare([controlTok], oTok, o, ctx.pageID, ctx.gridIncrement);
+  const path = drawFirstSquare([controlTok], o, ctx.pageID, ctx.gridIncrement);
   if (!path) {
     sayError(ctx.whisperString, tr('errors.createFailed'));
     return false;
@@ -423,7 +416,7 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
   }
 
   const removeControlToks = () => controlToks.forEach((tok) => removeToken(tok.get('_id')));
-  const path = drawFirstSquare(controlToks, origin.oTok, o, ctx.pageID, ctx.gridIncrement);
+  const path = drawFirstSquare(controlToks, o, ctx.pageID, ctx.gridIncrement);
   if (!path) {
     removeControlToks();
     sayError(ctx.whisperString, tr('errors.createFailed'));
@@ -451,7 +444,25 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
     pageID: controlToks[0].get('_pageid'),
     whisperString: ctx.whisperString,
   });
+  raiseControlTokens(state[scriptName].links.slice(-1));
   return true;
+};
+
+/**
+ * Checks --aoeImage: only a circle or square can show one, and Roll20 lets Mods use only images from a Roll20 library.
+ *
+ * @param {object} o - AoE options (the image's address is tidied in place).
+ * @param {string[]} errors - Problems found so far (added to).
+ */
+const checkImage = function (o, errors) {
+  const image = /d20\.io\/images\//.test(o.aoeImage) ? getCleanImgsrc(o.aoeImage) : undefined;
+  if (!['circle', 'PFcircle', 'square'].includes(o.aoeType)) {
+    errors.push(tr('errors.imageShape'));
+  } else if (image === undefined) {
+    errors.push(tr('errors.imageSource'));
+  } else {
+    o.aoeImage = image;
+  }
 };
 
 /**
@@ -472,6 +483,10 @@ const checkOptions = function (o, errors) {
   if (!o.noSave && o.saveFormula === '') {
     o.noSave = true;
     o.DC = 999999;
+  }
+  o.saveType = o.saveType || o.formulaType;
+  if (o.aoeImage !== '') {
+    checkImage(o, errors);
   }
 };
 
@@ -502,6 +517,40 @@ const selfAllowed = (o) =>
   ['circle', 'PFcircle', 'square'].includes(o.aoeType) && o.aoeFloat === true && isNumber(o.radius);
 
 /**
+ * Whether a character's default token can be used. One made by hand in the journal often has none: Roll20 then gives
+ * '' or 'null'.
+ *
+ * @param {*} defaultToken - The character's default token (JSON text).
+ * @returns {boolean} True when it holds a token's settings.
+ */
+const isTokenJSON = function (defaultToken) {
+  try {
+    const token = JSON.parse(defaultToken);
+    return token !== null && typeof token === 'object';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Tells the GM how to give the control token's character a default token. A player who sent the command is told that
+ * the GM knows. SmartAoE makes only its own character again, so only that one can be deleted to fix it.
+ *
+ * @param {string} name - The character's name.
+ * @param {object} origin - The caster: who and controlledby.
+ * @returns {void}
+ */
+const reportNoDefaultToken = function (name, origin) {
+  const steps = ['errors.noDefaultToken'];
+  if (name.toLowerCase() === defaultControlTokName.toLowerCase()) steps.push('errors.remakeCharacter');
+  steps.push('errors.setDefaultToken');
+  sayError('/w gm', steps.map((key) => tr(key, { name })).join(' '));
+  if (origin.who && !playerIsGM(origin.controlledby)) {
+    sayError(`/w "${origin.who}"`, tr('errors.gmToldNoToken', { name }));
+  }
+};
+
+/**
  * Converts the AoE's sizes to pixels for the caster's page, checks where the control token goes, and creates the AoE:
  * around the caster for --controlTokName|self, otherwise with a control token spawned from the named character.
  *
@@ -513,10 +562,13 @@ const selfAllowed = (o) =>
  */
 const placeAoE = async function (origin, o, whisperString, spend) {
   const { oTok } = origin;
+  o.casterPlayerID = origin.controlledby; //who, besides the GM, may use Apply all and Undo
   const pageID = oTok.get('pageid');
   const thePage = getObj('page', pageID);
   const scale = thePage.get('scale_number');
-  const gridIncrement = thePage.get('snapping_increment');
+  //0 on a gridless map: sizes are then read from the page's scale, and nothing snaps to intersections by default
+  const snapping = Number(thePage.get('snapping_increment'));
+  const gridIncrement = gridIncrementOf(thePage);
 
   //convert user input to pixels using current grid size & origin token size
   const spawnX = oTok.get('left') + offsetToPixels(o.offsetX, oTok.get('width'), gridIncrement);
@@ -526,9 +578,9 @@ const placeAoE = async function (origin, o, whisperString, spend) {
     return false;
   }
 
-  o.radius = toPixels(o.radius, o.convertRadius, gridIncrement, scale, whisperString);
-  o.wallWidth = toPixels(o.wallWidth, o.convertWidth, gridIncrement, scale, whisperString);
-  defaultForceIntersection(o, gridIncrement);
+  o.radius = toPixels(o.radius, o.convertRadius, snapping, scale, whisperString);
+  o.wallWidth = toPixels(o.wallWidth, o.convertWidth, snapping, scale, whisperString);
+  defaultForceIntersection(o, snapping);
 
   const isSelf = o.controlTokName.toLowerCase() === 'self';
   if (isSelf && !selfAllowed(o)) {
@@ -554,6 +606,10 @@ const placeAoE = async function (origin, o, whisperString, spend) {
   const defaultToken = await new Promise((resolve) => {
     spawnObj.get('_defaulttoken', resolve);
   });
+  if (!isTokenJSON(defaultToken)) {
+    reportNoDefaultToken(spawnObj.get('name'), origin);
+    return false;
+  }
   return spawnControlAoE(defaultToken, origin, o, ctx);
 };
 

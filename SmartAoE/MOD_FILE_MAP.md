@@ -20,6 +20,7 @@ Where each part of the Mod lives in `src/`.
 | `links.js`    | AoE links in `state.SmartAoE`: making, updating, finding and resetting them |
 | `paths.js`    | Spawning control tokens and building the outline paths of each shape        |
 | `map.js`      | Redrawing an AoE's squares when its control or origin token moves           |
+| `layering.js` | Keeping the control tokens above the drawings, once Roll20 has ordered them |
 | `geometry.js` | Grid maths: which squares a circle, cone, square, line or wall covers       |
 | `walls.js`    | Dynamic lighting walls, doors and windows for `--blockedBy\|walls`          |
 | `points.js`   | The point type                                                              |
@@ -32,6 +33,9 @@ Where each part of the Mod lives in `src/`.
 | `parsing.js` | Arguments, inline rolls, sheet values, attribute replacement, each target's save roll |
 | `rolls.js`   | Save names per game system, inline roll formatting and critical detection             |
 | `damage.js`  | Applying damage to bars, status markers, math rules                                   |
+| `applied.js` | The stored results of each card: Apply, Apply all, changing the damage and Undo       |
+| `removed.js` | Tokens removed at 0 HP: Delete and Bring back                                         |
+| `evasion.js` | Evasion and Improved Evasion: who has it, when it counts, and the GM's card           |
 | `results.js` | Collecting roll results and sending the results card                                  |
 | `cards.js`   | Chat card HTML (title, rows, damage, description) and the card counters               |
 
@@ -44,7 +48,7 @@ Where each part of the Mod lives in `src/`.
 | `spells.js`    | The spell templates: names, books, shapes and sizes, and the parameters each makes |
 | `ready.js`     | The welcome card on first install and the optional ready card                      |
 | `state.js`     | `state.SmartAoE`: settings (with the One-Click page's values) and notices          |
-| `chat.js`      | House chat style: cards, lines, buttons, error boxes                               |
+| `chat.js`      | House chat style: cards, buttons, message cards                                    |
 | `text.js`      | Translated text helpers (`tr`, `rich`) and HTML escaping                           |
 | `i18n.js`      | Locale lookup with English fallback; `src/locales/` holds the 24 languages         |
 | `constants.js` | Name, version (filled in by the build), default card style, marker URLs            |

@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Spreuksjablonen',
     spell: '{name}',
     macro: 'Macro voor spreuksjablonen',
+    evasion: 'Evasion',
+    removed: 'Tokens op 0 HP',
   },
   welcome: {
     body: '**SmartAoE {version}** is klaar. Selecteer het token van de spreukwerper en kies een spreuksjabloon, of open de Help-handout voor alle opties.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Alle boeken',
     rules2014: 'Lijst 2014',
     rules2024: 'Lijst 2024',
+    applyAll: 'Alles toepassen',
+    apply: 'Toepassen',
+    undo: 'Terugdraaien',
+    undoAll: 'Alles terugdraaien',
+    delete: 'Verwijderen',
+    deleteAll: 'Alle verwijderen',
+    bringBack: 'Terughalen',
+    bringAllBack: 'Alle terughalen',
+    evasion: 'Evasion',
   },
   values: {
     on: 'Aan',
     off: 'Uit',
+    none: 'Geen',
   },
   menu: {
     body: 'Selecteer eerst het token van de spreukwerper en kies dan wat je wilt tekenen.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Klaar-kaart tonen bij laden',
       desc: 'Fluister de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
+    defaultParameters: {
+      label: 'Standaardparameters',
+      hint: 'typ none om te wissen',
+      desc: 'Parameters die aan elk spreuksjabloon en elke knop van het vormenmenu worden toegevoegd, zoals --aoeLayer|map. Ze vervangen die van het sjabloon zelf; parameters die je in een opdracht typt, vervangen deze weer.',
+    },
   },
   spells: {
     intro:
@@ -97,6 +114,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Evasion',
+    improved: 'Improved Evasion',
+    none: 'Geen',
+    follow: 'Zelfde als personage',
+    blocked: '{name} niet beschikbaar: {condition}',
+    select: 'Selecteer een of meer tokens en voer dit opnieuw uit om hun Evasion in te stellen.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (dit token)',
+    fromCharacter: '{name}: {value} (via het personage)',
+    fromMarker: '{name}: {value} (via de markering)',
+    character: 'Alle tokens van het personage',
+    token: 'Alleen de geselecteerde tokens',
+    marker: 'Tokenmarkeringen',
+    markerNote: 'Een token met een van deze markeringen heeft Evasion zolang de markering erop staat.',
+    markerQuery: 'Naam van de tokenmarkering',
+    markerClear: '{marker} vergeten',
+    rules:
+      'Het telt voor DEX-reddingsworpen (D&D 5e) en Reflex-reddingsworpen (Pathfinder 1e) tegen een AoE die bij succes halve schade doet.',
+    noMarker: 'Er is geen tokenmarkering met de naam "{marker}" in dit spel.',
+    badCommand: 'Gebruik de knoppen op de Evasion-kaart om in te stellen wie Evasion heeft.',
+  },
+  removed: {
+    body: 'Deze tokens zijn op 0 HP gekomen. Ze liggen nu achteraan op de kaartlaag en er wordt niets verwijderd totdat jij kiest.',
+    all: 'Allemaal',
+    unnamed: 'Naamloos token',
+    none: 'Er wachten geen tokens op verwijdering.',
+    notWaiting: 'Die tokens wachten niet meer: ze zijn al verwijderd of teruggehaald.',
+    deleted: 'Verwijderd: {names}',
+    restored: 'Teruggehaald: {names}',
+  },
   messages: {
     helpLink: 'Open de Help-handout van SmartAoE',
     helpMissing: 'Kon de Help-handout niet maken; zie de API-console.',
@@ -110,6 +158,12 @@ const TRANSLATION = {
     damageApplied: '{name} krijgt {amount} schade',
     healed: '{name} met {amount} genezen',
     healedMax: '{name} met {amount} genezen (op maximum)',
+    undone: 'Teruggedraaid voor {name}',
+    tokenGone: '{name} staat niet meer op de kaart',
+    alreadyApplied: 'Dat is al toegepast. Gebruik eerst Terugdraaien om het opnieuw toe te passen.',
+    nothingToUndo: 'Daar valt niets meer terug te draaien.',
+    damageSet: '{name}: {amount} schade, klaar om toe te passen',
+    leftOut: '{name} wordt overgeslagen bij Alles toepassen',
     resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
     resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
     coneWidth: 'Kon de breedte van de kegel niet bepalen, dus wordt een kegel van 90° gebruikt.',
@@ -122,6 +176,18 @@ const TRANSLATION = {
     gmOnly: 'Alleen de GM kan dat doen.',
     badSetting: '"{value}" is geen geldige waarde voor de instelling {key}.',
     badSettingHint: 'Open Instellingen en kies een waarde uit de lijst.',
+    casterOnly: 'Alleen de GM en de speler die deze AoE heeft gemaakt, kunnen dat doen.',
+    cardGone: 'Die kaart is te oud om te gebruiken. SmartAoE bewaart de resultaten van de laatste {count} kaarten.',
+    undoFirst: 'De schade voor {name} is al toegepast. Draai die terug voordat je hem wijzigt.',
+    damageNumber:
+      '"{value}" is geen geheel getal. Typ de schade, een negatief getal om te genezen, of x om het doelwit over te slaan.',
+    defaultRolls:
+      'Standaardparameters kunnen geen inline worpen bevatten, omdat die maar één keer gegooid zouden worden. Schrijf de worp als <<8d6>> in plaats van [[8d6]].',
+    noShape: 'Dat is geen vorm. Kies er een uit het vormenmenu.',
+    imageShape: 'Alleen cirkels en vierkanten kunnen een afbeelding tonen. Laat --aoeImage weg bij andere vormen.',
+    imageSource:
+      'Roll20 kan die afbeelding niet gebruiken. --aoeImage heeft het adres nodig van een afbeelding in je Roll20-bibliotheek, dat begint met https://files.d20.io/images/.',
+    saveType: 'Onbekende waarde voor --saveType. Gebruik dex, ref of other.',
     selectToken: 'Selecteer een token of geef een token-id op om verder te gaan.',
     selectCaster: 'Selecteer het token van de spreukwerper, of geef het id op met --selectedID.',
     selectTokenToPing: 'Selecteer een token, of geef het token-id op, om het te pingen.',
@@ -146,6 +212,13 @@ const TRANSLATION = {
     selfShape:
       'Alleen een zwevende cirkel of vierkant met een vaste straal kan --controlTokName|self gebruiken (bijvoorbeeld --aoeType|circle, float met --radius|15ft).',
     noControlCharacter: 'Het personage "{name}" moet met een standaardtoken in het journaal staan.',
+    noDefaultToken: 'Het personage "{name}" heeft geen standaardtoken, dus kon de AoE niet worden gemaakt.',
+    remakeCharacter:
+      'De snelste oplossing is dat personage te verwijderen of te hernoemen en daarna de API-sandbox opnieuw te starten: SmartAoE maakt dan een nieuw personage met token en vaardigheden.',
+    setDefaultToken:
+      'Wil je zelf een standaardtoken instellen, zet het token dan op de kaart en selecteer het. Bewerk daarna het personage en stel het geselecteerde token in als standaardtoken.',
+    gmToldNoToken:
+      'De AoE kon niet worden gemaakt: het personage "{name}" heeft geen standaardtoken. De GM heeft bericht gekregen hoe dit op te lossen is.',
     noControlSide: 'Het besturingstoken heeft geen kant {side} (het heeft er {count}).',
     noImage:
       'Kon de afbeelding van het standaardtoken van {name} niet vinden. De afbeelding moet naar je Roll20-bibliotheek zijn geüpload.',
@@ -173,6 +246,10 @@ const TRANSLATION = {
     pass: 'G',
     fail: 'M',
     unnamed: 'Doelwit_{n}',
+    editQuery: 'Schade voor {name} (x slaat het doelwit over)',
+    editTitle: 'Wijzig de schade of sla dit doelwit over',
+    nothingSet:
+      'Deze AoE heeft geen reddingsworp of schade, dus er is niets gegooid. Voeg ze toe met --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Versie',
@@ -187,7 +264,7 @@ const TRANSLATION = {
         'Selecteer het token van de spreukwerper, voer `!smartaoe menu` uit en kies een spreuksjabloon (of voer een eigen `!smartaoe`-macro uit; de macro `AoEGenerator` fluistert een menu met eenvoudige vormen).',
         'Verplaats het besturingstoken (het vizier) om te richten; kegels en lijnen lopen van de spreukwerper ernaartoe.',
         'Selecteer het besturingstoken en voer `!smarttrigger` uit (tokenactie Trigger-ALL). De reddingsworpen worden gegooid en er verschijnt een resultatenkaart in de chat.',
-        'Met `--autoApply|true` worden schade en markeringen meteen toegepast; gebruik anders de knoppen op de kaart.',
+        'Met `--autoApply|true` worden schade en markeringen meteen toegepast; gebruik anders Alles toepassen of de knoppen op de kaart. Klik op de schade van een doelwit om die te wijzigen of het doelwit over te slaan, en gebruik Terugdraaien om een resultaat ongedaan te maken.',
         'Verwijder het besturingstoken (of gebruik `--instant|true`) om de AoE weg te halen.',
       ],
     },
@@ -198,6 +275,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` toe voor een andere lijst), of de macro AoESpells die `!smartaoe spells macro` maakt.',
         'Eén spreuk: `!smartaoe spell fireball`, met je eigen parameters erachter, bijvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Als je niets toevoegt, toont de resultatenkaart alleen wie zich in het gebied bevindt, met streepjes in plaats van worpen.',
         'Spreuken met ⟳ maken een gebied dat blijft bestaan: activeer het voor een wezen dat het betreedt of er zijn beurt in begint met Trigger-Target (`!smartquery`). De andere worden verwijderd zodra ze geactiveerd zijn.',
         'Kubussen en bollen zweven: verplaats het besturingstoken om ze te plaatsen. Emanaties bewegen mee met de spreukwerper.',
       ],
@@ -216,6 +294,8 @@ const TRANSLATION = {
         'Fluister het menu met spreuksjablonen; voeg 2014, 2024, tce of all toe voor een andere lijst, of macro om de macro AoESpells te maken.',
       spell: 'Maak de AoE van één spreuksjabloon voor het geselecteerde token; extra parameters komen erachter.',
       set: 'Toon de instellingen, of wijzig er een (alleen GM).',
+      evasion: 'Stel in welke personages, tokens of tokenmarkeringen Evasion of Improved Evasion hebben (alleen GM).',
+      removed: 'Toon de tokens die bij 0 HP zijn weggehaald, om ze te verwijderen of terug te halen (alleen GM).',
       help: 'Bouw deze Help-handout opnieuw op en fluister een link ernaar.',
       trigger:
         'Activeer de AoE van het geselecteerde besturingstoken (of van het token waarvan het id is opgegeven) op alles wat erbinnen valt. Een van de AoE-vakken selecteren werkt ook.',
@@ -225,7 +305,7 @@ const TRANSLATION = {
       remove: 'Verwijder alle AoE’s en besturingstokens die aan het geselecteerde token gekoppeld zijn.',
       clearCache:
         'Vergeet alle opgeslagen AoE-koppelingen in het spel (tokens en tekeningen blijven staan). Gebruik dit alleen als koppelingen beschadigd zijn.',
-      apply: 'Wordt gebruikt door de toepasknoppen op de chatkaart. Normaal typ je dit niet zelf.',
+      apply: 'Wordt gebruikt door de knoppen op de resultatenkaart. Normaal typ je dit niet zelf.',
     },
     params: {
       heading: 'Parameters van !smartaoe',
@@ -276,6 +356,11 @@ const TRANSLATION = {
           values: 'kleur van de rasterlijnen (alfa 00 verbergt) / omtrek zonder vulling',
           def: '#000000 / false',
         },
+        aoeImage: {
+          values:
+            'adres van een afbeelding in je Roll20-bibliotheek, die onder de wezens wordt getoond in plaats van de vakken (alleen cirkels en vierkanten)',
+          def: 'geen',
+        },
         fx: { values: 'Roll20-effect <type>-<kleur> op elk getroffen vak', def: 'geen' },
         sounds: { values: 'namen van jukeboxnummers', def: 'geen' },
         turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
@@ -287,6 +372,11 @@ const TRANSLATION = {
           values:
             'geen reddingsworp (aangenomen als er geen --saveFormula is) / attribuutnaam, waarde om personages uit te sluiten',
           def: 'false / geen',
+        },
+        evasion: {
+          values:
+            'dex, ref of other: wat je eigen --saveFormula gooit / true of false: of Evasion telt, ongeacht de reddingsworp',
+          def: 'volgens de reddingsworp / auto',
         },
         damageFormula: {
           values: 'getal of worp voor elk; negatief geneest; formule 2 kan los gebruikt worden',
@@ -311,14 +401,14 @@ const TRANSLATION = {
           def: 'geen',
         },
         zeroHP: {
-          values: 'markering als de laatste balk 0 bereikt / het token bij 0 verwijderen',
+          values:
+            'markering als de laatste balk 0 bereikt / het token bij 0 van het bord halen en de GM vragen het te verwijderen of terug te halen',
           def: 'geen / false',
         },
         casterCondition: { values: 'markering op de spreukwerper, of "markering, onFail"', def: 'geen' },
         cardText: { values: 'titel, ondertitels en beschrijving van de kaart (%br% = regeleinde)', def: 'SmartAoE' },
         hideNames: { values: 'doelwitten tonen als Doelwit_1, Doelwit_2…', def: 'false' },
         whisper: { values: 'de hele kaart fluisteren / alleen de resultaten', def: 'false' },
-        chatAvatars: { values: 'false als chatavatars uitgeschakeld zijn', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -331,7 +421,11 @@ const TRANSLATION = {
       cube: 'Kubus van 20 ft die vrij zweeft',
       cone: '5e-kegel die rond de spreukwerper draait',
       fireball: 'Fireball: DEX-reddingsworp, halve schade, markering bij 0 HP',
+      extraDamage:
+        'Extra schade door eigenschappen, alles in één worp: een ademwapen van 1d10 met Brutal Strike, Frenzy en Rage',
       healing: 'Genezing zonder reddingsworp',
+      sheetRoll:
+        'Een schadeworp van het personageblad gebruiken (vereist de Mod Customizable Roll Listener): gooi op het blad, selecteer je token en klik dan op de knop in de chat',
     },
     grid: {
       heading: 'Rasterregels per spelsysteem',
@@ -383,7 +477,11 @@ const TRANSLATION = {
       rows: [
         [
           'Lagen in Jumpgate',
-          'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Klikken op het besturingstoken kan in plaats daarvan een vak selecteren; Trigger werkt nog steeds.',
+          'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen.',
+        ],
+        [
+          'Traag hertekenen',
+          'Elk vak wordt opnieuw getekend telkens als het besturingstoken beweegt. Gaat dat traag op je computer, teken dan minder met `--outlineOnly|true` of `--aoeImage`. Wil je dat overal gebruiken, zet het dan in de instelling Standaardparameters.',
         ],
         [
           'Vastgemaakte vierkanten en cirkels',
@@ -404,6 +502,10 @@ const TRANSLATION = {
         [
           '2024-bladen (Beacon)',
           'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spellslots (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam.',
+        ],
+        [
+          'Geen standaardtoken',
+          'Het personage `AoEControlToken` heeft een standaardtoken nodig. Meldt een bericht dat het er geen heeft, verwijder of hernoem het personage dan en start de API-sandbox opnieuw: SmartAoE maakt een nieuw personage.',
         ],
         [
           'Verouderde koppelingen',

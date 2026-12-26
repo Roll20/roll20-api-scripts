@@ -2,7 +2,7 @@
 
 import { sayError } from './chat.js';
 import { tr } from './text.js';
-import { distBetweenPts, get5eConePathPt, getAngle2ControlToken, normalizeTo360deg } from './geometry.js';
+import { distBetweenPts, getAngle2ControlToken } from './geometry.js';
 import { getCleanImgsrc, pt } from './points.js';
 
 /**
@@ -117,47 +117,61 @@ export const spawnTokenAtXY = async function ({
 };
 
 /**
- * Builds the Roll20 path JSON for a D&D 5e flat cone (a triangle from the origin), adding invisible corner points
- * so the path's bounding box stays square and centred on the origin.
+ * Builds a cone's outline: the path JSON of the closed shape, and the size and centre of the box round it. Roll20
+ * centres a path on its real box, so the size has to match the points; the path holds nothing but the shape, because
+ * Jumpgate joins the parts of a path with visible lines.
  *
- * @param {number} rad - Cone length in pixels.
- * @param {number} z - Extra radius so the cone's far corners fit (rad/(2*sin(atan(0.5))) - rad).
+ * @param {pt} originPtPx - The cone's origin on the page, in pixels.
+ * @param {number} side - Length of the cone's sides in pixels.
  * @param {number} coneWidth - Cone angle in degrees.
  * @param {number} coneDirection - Direction in degrees (0 = up, clockwise).
- * @returns {string} Path JSON string for createObj('path').
+ * @param {number} steps - Straight lines the far end is drawn with; 1 gives a flat end.
+ * @returns {{pathstring: string, height: number, width: number, left: number, top: number}} The outline.
  */
-export const build5eCone = function (rad, z, coneWidth, coneDirection) {
-  let pointsJSON = '';
+const buildConeOutline = function (originPtPx, side, coneWidth, coneDirection, steps) {
   const deg2rad = Math.PI / 180;
-  //see above for details of what "z" is
-
-  const ptOrigin = new pt(rad + z, rad + z);
-  const ptUL = new pt(0, 0);
-  const ptUR = new pt(2 * (rad + z), 0);
-  const ptLR = new pt(2 * (rad + z), 2 * (rad + z));
-  const ptLL = new pt(0, 2 * (rad + z));
-
-  //normalize rotation to 360deg and find defining angles (converted to radians)
-
-  coneDirection = normalizeTo360deg(coneDirection);
-
-  //define "cone" angles (in degrees)
-  const th1 = deg2rad * (coneDirection - coneWidth / 2); //angle of trailing cone side
-  const th2 = deg2rad * (coneDirection + coneWidth / 2); //angle of leading cone side
-
-  //a 5e cone is defined by the orgin and two pts
-  const pt1 = get5eConePathPt(rad + z, th1);
-  const pt2 = get5eConePathPt(rad + z, th2);
-
-  //start path at the origin pt, connect to pts 1&2, then back to origin
-  pointsJSON = `[["M",${ptOrigin.x},${ptOrigin.y}],["L",${pt1.x},${pt1.y}],["L",${pt2.x},${pt2.y}],["L",${ptOrigin.x},${ptOrigin.y}],`;
-  //add "phantom" single points to path corresponding to the four corners to keep the size computations correct
-  pointsJSON =
-    pointsJSON +
-    `["M",${ptUL.x},${ptUL.y}],["L",${ptUL.x},${ptUL.y}],["M",${ptUR.x},${ptUR.y}],["L",${ptUR.x},${ptUR.y}],["M",${ptLR.x},${ptLR.y}],["L",${ptLR.x},${ptLR.y}],["M",${ptLL.x},${ptLL.y}],["L",${ptLL.x},${ptLL.y}],["M",${ptUL.x},${ptUL.y}],["L",${ptUL.x},${ptUL.y}]]`;
-
-  return pointsJSON;
+  const start = coneDirection - coneWidth / 2;
+  const far = Array.from({ length: steps + 1 }, (_, i) => {
+    const theta = deg2rad * (start + (coneWidth * i) / steps);
+    return [side * Math.sin(theta), -side * Math.cos(theta)]; //0 degrees is straight up, and y grows downwards
+  });
+  const points = [[0, 0], ...far, [0, 0]];
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return {
+    pathstring: JSON.stringify(points.map(([x, y], i) => [i ? 'L' : 'M', x - minX, y - minY])),
+    height: maxY - minY,
+    width: maxX - minX,
+    left: originPtPx.x + (minX + maxX) / 2,
+    top: originPtPx.y + (minY + maxY) / 2,
+  };
 };
+
+/**
+ * The outline of a D&D 5e cone: a triangle as wide at its flat end as it is long.
+ *
+ * @param {pt} originPtPx - The cone's origin on the page, in pixels.
+ * @param {number} rad - Cone length in pixels, along its middle.
+ * @param {number} coneDirection - Direction in degrees (0 = up, clockwise).
+ * @returns {{pathstring: string, height: number, width: number, left: number, top: number}} The outline.
+ */
+export const build5eConeOutline = function (originPtPx, rad, coneDirection) {
+  const halfAngle = Math.atan(0.5);
+  return buildConeOutline(originPtPx, rad / Math.cos(halfAngle), (halfAngle * 360) / Math.PI, coneDirection, 1);
+};
+
+/**
+ * The outline of a round-ended cone.
+ *
+ * @param {pt} originPtPx - The cone's origin on the page, in pixels.
+ * @param {number} rad - Cone length in pixels.
+ * @param {number} coneWidth - Cone angle in degrees.
+ * @param {number} coneDirection - Direction in degrees (0 = up, clockwise).
+ * @returns {{pathstring: string, height: number, width: number, left: number, top: number}} The outline.
+ */
+export const buildRoundConeOutline = (originPtPx, rad, coneWidth, coneDirection) =>
+  buildConeOutline(originPtPx, rad, coneWidth, coneDirection, 50);
 
 /**
  * Converts degrees to radians.
@@ -326,84 +340,33 @@ export const buildSquarePath = function (rad) {
   return squarePointsJSON;
 };
 
-//Circle building portion of function is modified from TheAaron's "dlcircle" script
 /**
- * Builds the Roll20 path JSON for a circle (coneWidth 360) or a round-ended cone of the given angle, inside a 2*rad
- * square. Cones get invisible corner points to keep the bounding box square.
- * Circle code is adapted from TheAaron's dlcircle script.
+ * Builds the Roll20 path JSON for a circle inside a 2*rad square. Adapted from TheAaron's dlcircle script.
  *
  * @param {number} rad - Radius in pixels.
- * @param {number} coneWidth - Cone angle in degrees; 360 draws a full circle.
- * @param {number} coneDirection - Cone direction in degrees (0 = up, clockwise); ignored for circles.
  * @returns {string} Path JSON string for createObj('path').
  */
-export const buildCirclePath = function (rad, coneWidth, coneDirection) {
-  let circlePoints;
-  let steps, stepSize;
-  const deg2rad = Math.PI / 180;
+export const buildCirclePath = function (rad) {
+  const steps = Math.min(Math.max(Math.round((Math.PI * 2 * Math.sqrt((2 * rad * rad) / 2)) / 35), 4), 20);
+  const stepSize = Math.PI / (2 * steps);
 
-  steps = Math.min(Math.max(Math.round((Math.PI * 2 * Math.sqrt((2 * rad * rad) / 2)) / 35), 4), 20);
-
-  const at = (theta) => ({ x: Math.cos(theta) * rad, y: Math.sin(theta) * rad });
-
-  if (coneWidth === 360) {
-    //Build a full circle
-    stepSize = Math.PI / (2 * steps);
-
-    let acc = [[], [], [], []];
-    let th = 0;
-    _.times(steps + 1, () => {
-      const pt = at(th);
-      acc[0].push([pt.x, pt.y]);
-      acc[1].push([-pt.x, pt.y]);
-      acc[2].push([-pt.x, -pt.y]);
-      acc[3].push([pt.x, -pt.y]);
-      th += stepSize;
-    });
-    const [first, second, third, fourth] = acc;
-    second.reverse();
-    fourth.reverse();
-    acc = first.concat(second.slice(1), third.slice(1), fourth.slice(1));
-
-    //Some js wizardry from TheAaron with the array map function. I couldn't make it work without returning the outer (1st & last) square brackets
-    //So, we will take this string, strip the last "]", then append the grid points to the path
-    circlePoints = JSON.stringify(acc.map((v, i) => [i ? 'L' : 'M', rad + v[0], rad + v[1]]));
-    circlePoints = circlePoints.substring(0, circlePoints.length - 1);
-  } else {
-    //build a cone instead
-    steps = 50;
-    stepSize = deg2rad * (coneWidth / steps);
-
-    const oX = rad;
-    const oY = rad;
-    let x, y;
-    const startAngle = deg2rad * (coneDirection - coneWidth / 2);
-    const endAngle = deg2rad * (coneDirection + coneWidth / 2);
-    const ptUL = new pt(0, 0);
-    const ptUR = new pt(2 * rad, 0);
-    const ptLR = new pt(2 * rad, 2 * rad);
-    const ptLL = new pt(0, 2 * rad);
-
-    //start path at the origin pt
-    circlePoints = `[["M",${oX},${oY}],`;
-
-    //for loop takes into account cumulative floating point precision error
-    for (let th = startAngle; th < endAngle + Number.EPSILON * steps; th += stepSize) {
-      //change in "normal" polar coord conversion due to 0deg being straight up and positive Y being "down"
-      x = oX + oX * Math.sin(th);
-      y = oY + oY * Math.cos(th + deg2rad * 180);
-      circlePoints = circlePoints + `["L",${x},${y}],`;
-    }
-
-    //connect back to the origin pt
-    circlePoints = circlePoints + `["L",${oX},${oY}],`;
-    //add "phantom" single points to path corresponding to the four corners to keep the size computations correct
-    circlePoints =
-      circlePoints +
-      `["M",${ptUL.x},${ptUL.y}],["L",${ptUL.x},${ptUL.y}],["M",${ptUR.x},${ptUR.y}],["L",${ptUR.x},${ptUR.y}],["M",${ptLR.x},${ptLR.y}],["L",${ptLR.x},${ptLR.y}],["M",${ptLL.x},${ptLL.y}],["L",${ptLL.x},${ptLL.y}],["M",${ptUL.x},${ptUL.y}],["L",${ptUL.x},${ptUL.y}]`;
-  }
-
-  return circlePoints + ']';
+  //one quarter, mirrored into the other three
+  const quarters = [[], [], [], []];
+  let th = 0;
+  _.times(steps + 1, () => {
+    const x = Math.cos(th) * rad;
+    const y = Math.sin(th) * rad;
+    quarters[0].push([x, y]);
+    quarters[1].push([-x, y]);
+    quarters[2].push([-x, -y]);
+    quarters[3].push([x, -y]);
+    th += stepSize;
+  });
+  const [first, second, third, fourth] = quarters;
+  second.reverse();
+  fourth.reverse();
+  const points = first.concat(second.slice(1), third.slice(1), fourth.slice(1));
+  return JSON.stringify(points.map(([x, y], i) => [i ? 'L' : 'M', rad + x, rad + y]));
 };
 
 /**

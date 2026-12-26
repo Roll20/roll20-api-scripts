@@ -1,5 +1,6 @@
 // ————— SAVES & INLINE ROLLS —————
 
+/** The named saves of --saveFormula. type marks the saves that Evasion can count for (evasion.js). */
 export const saveList = {
   '5estr': {
     name: 'STR Save',
@@ -7,6 +8,7 @@ export const saveList = {
   },
   '5edex': {
     name: 'DEX Save',
+    type: 'dex',
     formula: '[[d20 + ([[d0 + @{dexterity_save_bonus}@{pbd_safe}]]*(1-@{npc})) [PC] + (@{npc_dex_save}*@{npc}) [NPC]]]',
   },
   '5econ': {
@@ -33,6 +35,7 @@ export const saveList = {
   },
   pf1ref: {
     name: 'REF Save',
+    type: 'ref',
     formula: '[[1d20+@{reflex}[MOD]+(@{saves_condition})[CONDITION]+@{rollmod_save}[QUERY]]]',
   },
   pf1will: {
@@ -61,6 +64,7 @@ export const saveList = {
   },
   pfcref: {
     name: 'REF Save',
+    type: 'ref',
     formula:
       '[[1d20+@{total-Ref}[tot]+@{Ref-ability-mod}[mod]+@{Ref-trait}[trait]+@{Ref-resist}[res]+@{Ref-misc-mod}[misc]+@{saves-cond}[cond]+@{buff_Ref-total}[buff1]+@{buff_saves-total}[buff2]]]',
   },

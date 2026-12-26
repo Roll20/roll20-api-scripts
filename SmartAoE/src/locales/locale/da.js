@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Besværgelsesskabeloner',
     spell: '{name}',
     macro: 'Makro til besværgelsesskabeloner',
+    evasion: 'Evasion',
+    removed: 'Tokens på 0 HP',
   },
   welcome: {
     body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpe-handoutet for alle muligheder.',
@@ -26,10 +28,20 @@ const TRANSLATION = {
     allBooks: 'Alle bøger',
     rules2014: 'Liste 2014',
     rules2024: 'Liste 2024',
+    applyAll: 'Anvend alle',
+    apply: 'Anvend',
+    undo: 'Fortryd',
+    undoAll: 'Fortryd alle',
+    delete: 'Slet',
+    deleteAll: 'Slet alle',
+    bringBack: 'Hent tilbage',
+    bringAllBack: 'Hent alle tilbage',
+    evasion: 'Evasion',
   },
   values: {
     on: 'Til',
     off: 'Fra',
+    none: 'Ingen',
   },
   menu: {
     body: 'Markér først besværgerens token, og vælg så, hvad der skal tegnes.',
@@ -67,6 +79,11 @@ const TRANSLATION = {
       label: 'Vis klar-beskeden ved start',
       desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
     },
+    defaultParameters: {
+      label: 'Standardparametre',
+      hint: 'skriv none for at rydde',
+      desc: 'Parametre, der føjes til alle besværgelsesskabeloner og alle knapper i formmenuen, for eksempel --aoeLayer|map. De erstatter skabelonens egne; parametre, du skriver i en kommando, erstatter dem.',
+    },
   },
   spells: {
     intro:
@@ -97,6 +114,37 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  evasion: {
+    evasion: 'Evasion',
+    improved: 'Improved Evasion',
+    none: 'Ingen',
+    follow: 'Samme som figuren',
+    blocked: '{name} ikke tilgængelig: {condition}',
+    select: 'Markér en eller flere tokens, og kør dette igen for at angive deres Evasion.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (denne token)',
+    fromCharacter: '{name}: {value} (dens figur)',
+    fromMarker: '{name}: {value} (dens markør)',
+    character: 'Alle figurens tokens',
+    token: 'Kun de markerede tokens',
+    marker: 'Tokenmarkører',
+    markerNote: 'En token med en af disse markører har Evasion, så længe markøren sidder på den.',
+    markerQuery: 'Navn på tokenmarkøren',
+    markerClear: 'Glem {marker}',
+    rules:
+      'Det gælder for DEX-redningskast (D&D 5e) og Reflex-redningskast (Pathfinder 1e) mod en AoE, der giver halv skade ved succes.',
+    noMarker: 'Der findes ingen tokenmarkør, der hedder "{marker}", i dette spil.',
+    badCommand: 'Brug knapperne på Evasion-kortet til at angive, hvem der har Evasion.',
+  },
+  removed: {
+    body: 'Disse tokens er nået ned på 0 HP. De ligger nu bagest på kortlaget, og intet slettes, før du vælger.',
+    all: 'Alle sammen',
+    unnamed: 'Token uden navn',
+    none: 'Ingen tokens venter på at blive slettet.',
+    notWaiting: 'De tokens venter ikke længere: de er allerede slettet eller hentet tilbage.',
+    deleted: 'Slettet: {names}',
+    restored: 'Hentet tilbage: {names}',
+  },
   messages: {
     helpLink: 'Åbn hjælpe-handoutet til SmartAoE',
     helpMissing: 'Kunne ikke oprette hjælpe-handoutet; se API-konsollen.',
@@ -109,6 +157,12 @@ const TRANSLATION = {
     damageApplied: '{name} tog {amount} skade',
     healed: 'Helede {name} med {amount}',
     healedMax: 'Helede {name} med {amount} (på maksimum)',
+    undone: 'Fortrudt for {name}',
+    tokenGone: '{name} er ikke længere på kortet',
+    alreadyApplied: 'Det er allerede anvendt. Brug først Fortryd for at anvende det igen.',
+    nothingToUndo: 'Der er ikke mere at fortryde der.',
+    damageSet: '{name}: {amount} skade, klar til at blive anvendt',
+    leftOut: '{name} springes over ved Anvend alle',
     resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
     resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
     coneWidth: 'Kunne ikke regne keglens bredde ud, så der bruges en kegle på 90°.',
@@ -121,6 +175,18 @@ const TRANSLATION = {
     gmOnly: 'Kun GM kan gøre det.',
     badSetting: '"{value}" er ikke en værdi for indstillingen {key}.',
     badSettingHint: 'Åbn Indstillinger og vælg en værdi fra listen.',
+    casterOnly: 'Kun GM og den spiller, der kastede denne AoE, kan gøre det.',
+    cardGone: 'Det kort er for gammelt til at bruge. SmartAoE gemmer resultaterne af de seneste {count} kort.',
+    undoFirst: 'Skaden for {name} er allerede anvendt. Fortryd den, før du ændrer den.',
+    damageNumber:
+      '"{value}" er ikke et helt tal. Skriv skaden, et negativt tal for at hele, eller x for at springe målet over.',
+    defaultRolls:
+      'Standardparametre kan ikke indeholde inline-slag, fordi de kun ville blive slået én gang. Skriv slaget som <<8d6>> i stedet for [[8d6]].',
+    noShape: 'Det er ikke en form. Vælg en fra formmenuen.',
+    imageShape: 'Kun cirkler og firkanter kan vise et billede. Udelad --aoeImage for andre former.',
+    imageSource:
+      'Roll20 kan ikke bruge det billede. --aoeImage skal have adressen på et billede i dit Roll20-bibliotek, som starter med https://files.d20.io/images/.',
+    saveType: 'Ukendt værdi for --saveType. Brug dex, ref eller other.',
     selectToken: 'Markér en token, eller angiv et token-id for at fortsætte.',
     selectCaster: 'Markér besværgerens token, eller angiv dens id med --selectedID.',
     selectTokenToPing: 'Markér en token, eller angiv dens token-id, for at pinge den.',
@@ -144,6 +210,13 @@ const TRANSLATION = {
     selfShape:
       'Kun en svævende cirkel eller firkant med fast radius kan bruge --controlTokName|self (for eksempel --aoeType|circle, float med --radius|15ft).',
     noControlCharacter: 'Figuren "{name}" skal være i journalen med en standardtoken.',
+    noDefaultToken: 'Figuren "{name}" har ingen standardtoken, så AoE’en kunne ikke laves.',
+    remakeCharacter:
+      'Den hurtigste løsning er at slette eller omdøbe figuren og derefter genstarte API-sandkassen: SmartAoE laver en ny med token og evner.',
+    setDefaultToken:
+      'Hvis du selv vil give figuren en standardtoken, skal du sætte tokenen på kortet og vælge den, derefter redigere figuren og angive den valgte token som standardtoken.',
+    gmToldNoToken:
+      'AoE’en kunne ikke laves: figuren "{name}" har ingen standardtoken. GM har fået besked om, hvordan det løses.',
     noControlSide: 'Kontroltokenen har ingen side {side} (den har {count}).',
     noImage:
       'Kunne ikke finde billedet til standardtokenen for {name}. Billedet skal være uploadet til dit Roll20-bibliotek.',
@@ -171,6 +244,10 @@ const TRANSLATION = {
     pass: 'B',
     fail: 'D',
     unnamed: 'Mål_{n}',
+    editQuery: 'Skade for {name} (x springer målet over)',
+    editTitle: 'Ændr skaden, eller spring dette mål over',
+    nothingSet:
+      'Denne AoE har hverken redningskast eller skade, så der blev ikke slået noget. Tilføj dem med --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Version',
@@ -185,7 +262,7 @@ const TRANSLATION = {
         'Markér besværgerens token, kør `!smartaoe menu`, og vælg en besværgelsesskabelon (eller kør din egen `!smartaoe`-makro; makroen `AoEGenerator` hvisker en menu med simple former).',
         'Flyt kontroltokenen (sigtet) for at sigte; kegler og linjer går fra besværgeren hen mod den.',
         'Markér kontroltokenen og kør `!smarttrigger` (tokenhandlingen Trigger-ALL). Redningskast slås, og et resultatkort vises i chatten.',
-        'Med `--autoApply|true` gives skade og markører med det samme; ellers bruges knapperne på kortet.',
+        'Med `--autoApply|true` gives skade og markører med det samme; ellers bruges Anvend alle eller knapperne på kortet. Klik på et måls skade for at ændre den eller springe målet over, og brug Fortryd for at tage et resultat tilbage.',
         'Slet kontroltokenen (eller brug `--instant|true`) for at fjerne AoE’en.',
       ],
     },
@@ -196,6 +273,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (tilføj `2014`, `2024`, `tce` eller `all` for en anden liste), eller makroen AoESpells, som laves af `!smartaoe spells macro`.',
         'Én besværgelse: `!smartaoe spell fireball`, med dine egne parametre efter, for eksempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Hvis intet er tilføjet, viser resultatkortet kun, hvem der er inden for området, med streger i stedet for kast.',
         'Besværgelser mærket ⟳ laver et område, der varer ved: udløs det for et væsen, der går ind i det eller starter sin tur i det, med Trigger-Target (`!smartquery`). De andre fjernes, når de er udløst.',
         'Terninger og kugler svæver: flyt kontroltokenen for at placere dem. Udstrålinger flytter sig med besværgeren.',
       ],
@@ -214,6 +292,8 @@ const TRANSLATION = {
         'Hvisk menuen med besværgelsesskabeloner; tilføj 2014, 2024, tce eller all for en anden liste, eller macro for at lave makroen AoESpells.',
       spell: 'Lav AoE’en for én besværgelsesskabelon for den markerede token; ekstra parametre tilføjes efter.',
       set: 'Vis indstillingerne, eller ændr en (kun GM).',
+      evasion: 'Angiv, hvilke figurer, tokens eller tokenmarkører der har Evasion eller Improved Evasion (kun GM).',
+      removed: 'Vis de tokens, der er fjernet ved 0 HP, for at slette dem eller hente dem tilbage (kun GM).',
       help: 'Byg dette hjælpe-handout igen, og hvisk et link til det.',
       trigger:
         'Udløs den markerede kontroltokens AoE (eller den, hvis id er angivet) på alt inden for den. Det virker også at markere et af AoE’ens felter.',
@@ -222,7 +302,7 @@ const TRANSLATION = {
       rotate: 'Flyt en kegles udgangspunkt til næste hjørne eller side af besværgeren.',
       remove: 'Fjern alle AoE og kontroltokens, der er knyttet til den markerede token.',
       clearCache: 'Glem alle gemte AoE-links i spillet (tokens og tegninger bliver). Brug kun, hvis links er ødelagte.',
-      apply: 'Bruges af chatkortets anvend-knapper. Skrives normalt ikke i hånden.',
+      apply: 'Bruges af resultatkortets knapper. Skrives normalt ikke i hånden.',
     },
     params: {
       heading: 'Parametre til !smartaoe',
@@ -269,6 +349,11 @@ const TRANSLATION = {
           values: 'farve på gitterlinjer (alfa 00 skjuler) / omrids uden udfyldning',
           def: '#000000 / false',
         },
+        aoeImage: {
+          values:
+            'adressen på et billede i dit Roll20-bibliotek, der vises under væsnerne i stedet for felterne (kun cirkler og firkanter)',
+          def: 'intet',
+        },
         fx: { values: 'Roll20-effekt <type>-<farve> på hvert påvirket felt', def: 'ingen' },
         sounds: { values: 'navne på jukeboks-numre', def: 'ingen' },
         turnorder: { values: 'navn, værdi, formel, linked', def: 'linked' },
@@ -280,6 +365,11 @@ const TRANSLATION = {
           values:
             'intet redningskast (antages, når der ikke er nogen --saveFormula) / attributnavn, værdi for at udelade figurer',
           def: 'false / ingen',
+        },
+        evasion: {
+          values:
+            'dex, ref eller other: hvad din egen --saveFormula slår / true eller false: om Evasion tæller, uanset redningskastet',
+          def: 'efter redningskastet / auto',
         },
         damageFormula: { values: 'tal eller slag for hver; negativ heler; formel 2 kan bruges alene', def: 'ingen' },
         damageType: { values: 'skadetype for hver formel', def: 'ingen' },
@@ -297,12 +387,15 @@ const TRANSLATION = {
           def: 'pris 1',
         },
         conditions: { values: 'markør(er) ved mislykket / vellykket redningskast (@# tilføjer et tal)', def: 'ingen' },
-        zeroHP: { values: 'markør, når den sidste bjælke når 0 / fjern tokenen ved 0', def: 'ingen / false' },
+        zeroHP: {
+          values:
+            'markør, når den sidste bjælke når 0 / flyt tokenen væk fra brættet ved 0, og bed GM slette den eller hente den tilbage',
+          def: 'ingen / false',
+        },
         casterCondition: { values: 'markør på besværgeren, eller "markør, onFail"', def: 'ingen' },
         cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
         hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
         whisper: { values: 'hvisk hele kortet / kun resultaterne', def: 'false' },
-        chatAvatars: { values: 'false, hvis chat-avatarer er slået fra', def: 'true' },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -315,7 +408,10 @@ const TRANSLATION = {
       cube: 'Terning på 20 ft, der svæver frit',
       cone: '5e-kegle, der drejer rundt om besværgeren',
       fireball: 'Fireball: DEX-redningskast, halv skade, markør ved 0 HP',
+      extraDamage: 'Ekstra skade fra egenskaber, alt i ét slag: et åndevåben på 1d10 med Brutal Strike, Frenzy og Rage',
       healing: 'Heling uden redningskast',
+      sheetRoll:
+        'Brug et skadeslag fra karakterarket (kræver Mod’en Customizable Roll Listener): slå på arket, markér din token, og klik så på knappen i chatten',
     },
     grid: {
       heading: 'Gitterregler efter spilsystem',
@@ -364,7 +460,11 @@ const TRANSLATION = {
       rows: [
         [
           'Lag i Jumpgate',
-          'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Et klik på kontroltokenen kan markere et felt i stedet; Trigger virker stadig.',
+          'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Kontroltokenen bliver øverst, så du altid kan flytte den.',
+        ],
+        [
+          'Langsom gentegning',
+          'Alle felter tegnes igen, hver gang kontroltokenen flyttes. Hvis det er langsomt på din computer, så tegn mindre med `--outlineOnly|true` eller `--aoeImage`. Skriv det i indstillingen Standardparametre for at bruge det overalt.',
         ],
         [
           'Fastgjorte firkanter og cirkler',
@@ -385,6 +485,10 @@ const TRANSLATION = {
         [
           '2024-ark (Beacon)',
           'Brug Mod Script Sandbox v1.5. Redningskast, skadetype-attributter, `--ignore` og `--resource` læser 2024-arket; besværgelsespladser (`lvlN_slots_expended`) tæller op til `lvlN_slots_total`. Magic Resistance kommer fra en egenskab med det navn.',
+        ],
+        [
+          'Ingen standardtoken',
+          'Figuren `AoEControlToken` skal have en standardtoken. Hvis en besked siger, at den ikke har nogen, så slet eller omdøb figuren og genstart API-sandkassen: SmartAoE laver en ny.',
         ],
         [
           'Forældede links',
