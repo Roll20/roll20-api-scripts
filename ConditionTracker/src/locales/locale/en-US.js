@@ -316,6 +316,36 @@ const TRANSLATION = {
       addReasonBtn: 'Add a reason label',
       reasonPrompt: 'Reason label (e.g. Help)',
       reasonCurrent: 'Reason: {reason}',
+      exhaustionDesc:
+        'Select the creature that gains a level of Exhaustion. It is kept as a saved effect until it recovers.',
+    },
+    custom: {
+      title: 'Custom Conditions',
+      intro: 'Your own conditions, offered in the wizards beside the built-in ones.',
+      none: 'There are none yet.',
+      added: '{name} added. Give it an emoji, a marker or a default duration, or use it as it is.',
+      saved: '{name} updated.',
+      deleted: '{name} deleted. Creatures that have it keep it until it ends.',
+      notFound: 'There is no custom condition named "{name}".',
+      exists: 'There is already a condition named "{name}".',
+      badName:
+        'A name can have up to 40 letters, numbers, spaces, hyphens, apostrophes, full stops and plus signs, and starts with a letter or number.',
+      badEmoji: 'Enter a single emoji, or leave it empty for the usual one.',
+      defaultDuration: 'Default duration',
+      askEachTime: 'Ask each time',
+      btn: {
+        add: 'Add Condition',
+        emoji: 'Change Emoji',
+        marker: 'Pick Marker',
+        duration: 'Default Duration',
+        rounds: 'Number of Rounds',
+        apply: 'Apply Condition',
+        delete: 'Delete Condition',
+      },
+      prompt: {
+        name: 'Name of the condition',
+        emoji: 'Emoji (empty for the usual one)',
+      },
     },
     preset: {
       help: {
@@ -1019,12 +1049,25 @@ const TRANSLATION = {
           'Advantage / Disadvantage only: reason label shown in the row (e.g. Help)',
         ],
         ['--used &lt;condition-id&gt;', 'Remove a single-use effect and announce it as used'],
+        ['--custom', 'List your custom conditions, with buttons to add, change and delete them'],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Add or change a custom condition. The emoji, marker and default duration are optional; none clears one',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Delete a custom condition; creatures that have it keep it until it ends',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standard Conditions ({system})',
       colCondition: 'Condition',
       none: 'No standard conditions defined for this game system. Use the Other custom effect type for free-text effects.',
+    },
+    customConditions: {
+      heading: 'Custom Conditions',
+      body: 'Add your own conditions with !condition-tracker --custom or the Custom Conditions button in the menu and the wizard. Each has a name, and can have an emoji, a status marker and a default duration; with a default duration the wizard does not ask for one. They work like the built-in ones: in every wizard, as saved effects, in triggers and in commands. They are kept when you change game system or reset the settings.',
     },
     customEffects: {
       heading: 'Custom Effect Types',
@@ -1064,6 +1107,7 @@ const TRANSLATION = {
           "Expires when the source token's next turn ends in initiative",
         ],
         ['1 / 2 / 3 / 10 rounds', 'Fixed countdown; one decrement per anchor-token turn-end'],
+        ['Number of rounds', 'Any whole number you type, such as 100; counts down in the same way'],
         [
           "Start of source's next turn",
           "Expires as soon as the source token's next turn begins (Help, Dodge, and similar effects)",

@@ -290,6 +290,35 @@ const TRANSLATION = {
       addReasonBtn: 'Grund hinzufügen',
       reasonPrompt: 'Grund (z. B. Helfen)',
       reasonCurrent: 'Grund: {reason}',
+      exhaustionDesc:
+        'Wähle die Kreatur, die eine Stufe Erschöpfung erhält. Die Erschöpfung bleibt als gespeicherter Effekt bestehen, bis die Kreatur sich erholt.',
+    },
+    custom: {
+      title: 'Eigene Zustände',
+      intro:
+        'Deine eigenen Zustände, die in den Assistenten neben den integrierten angeboten werden.',
+      none: 'Es gibt noch keine.',
+      added:
+        '{name} hinzugefügt. Lege ein Emoji, einen Marker oder eine Standarddauer fest oder verwende den Zustand so, wie er ist.',
+      saved: '{name} aktualisiert.',
+      deleted: '{name} gelöscht. Kreaturen, die den Zustand haben, behalten ihn, bis er endet.',
+      notFound: 'Es gibt keinen eigenen Zustand mit dem Namen „{name}“.',
+      exists: 'Es gibt bereits einen Zustand mit dem Namen „{name}“.',
+      badName:
+        'Ein Name darf bis zu 40 Buchstaben, Ziffern, Leerzeichen, Bindestriche, Apostrophe, Punkte und Pluszeichen enthalten und muss mit einem Buchstaben oder einer Ziffer beginnen.',
+      badEmoji: 'Gib ein einzelnes Emoji ein oder lass das Feld leer, um das übliche zu verwenden.',
+      defaultDuration: 'Standarddauer',
+      askEachTime: 'Jedes Mal fragen',
+      btn: {
+        add: 'Zustand hinzufügen',
+        emoji: 'Emoji ändern',
+        marker: 'Marker wählen',
+        duration: 'Standarddauer',
+        rounds: 'Anzahl der Runden',
+        apply: 'Zustand anwenden',
+        delete: 'Zustand löschen',
+      },
+      prompt: { name: 'Name des Zustands', emoji: 'Emoji (leer für das übliche)' },
     },
     preset: {
       help: {
@@ -1029,12 +1058,28 @@ const TRANSLATION = {
           '--used &lt;Zustands-ID&gt;',
           'Einen einmaligen Effekt entfernen und als verwendet melden',
         ],
+        [
+          '--custom',
+          'Deine eigenen Zustände auflisten, mit Schaltflächen zum Hinzufügen, Ändern und Löschen',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Einen eigenen Zustand hinzufügen oder ändern. Emoji, Marker und Standarddauer sind optional; zum Entfernen eines Werts none angeben',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Einen eigenen Zustand löschen; Kreaturen, die ihn haben, behalten ihn, bis er endet',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standardzustände ({system})',
       colCondition: 'Zustand',
       none: 'Für dieses Spielsystem sind keine Standardzustände definiert. Verwende den eigenen Effekttyp „Sonstiges“ für Effekte mit freiem Text.',
+    },
+    customConditions: {
+      heading: 'Eigene Zustände',
+      body: 'Füge eigene Zustände mit !condition-tracker --custom oder über die Schaltfläche Eigene Zustände im Menü und im Assistenten hinzu. Jeder hat einen Namen und kann ein Emoji, einen Statusmarker und eine Standarddauer haben; mit einer Standarddauer fragt der Assistent nicht nach der Dauer. Sie funktionieren wie die integrierten Zustände: in jedem Assistenten, als gespeicherte Effekte, in Auslösern und in Befehlen. Sie bleiben erhalten, wenn du das Spielsystem wechselst oder die Einstellungen zurücksetzt.',
     },
     customEffects: {
       heading: 'Eigene Effekttypen',
@@ -1082,6 +1127,10 @@ const TRANSLATION = {
         [
           '1 / 2 / 3 / 10 Runden',
           'Fester Countdown; verringert sich um eins, wenn der Zug des zugehörigen Tokens endet',
+        ],
+        [
+          'Anzahl der Runden',
+          'Jede eingegebene ganze Zahl, zum Beispiel 100; zählt auf dieselbe Weise herunter',
         ],
         [
           'Beginn des nächsten Zugs der Quelle',

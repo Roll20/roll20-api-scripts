@@ -286,6 +286,34 @@ const TRANSLATION = {
       addReasonBtn: 'Tilføj årsagsetiket',
       reasonPrompt: 'Årsagsetiket (f.eks. Hjælp)',
       reasonCurrent: 'Årsag: {reason}',
+      exhaustionDesc:
+        'Vælg det væsen, der får et niveau af udmattelse. Det bevares som en gemt effekt, indtil væsenet kommer sig.',
+    },
+    custom: {
+      title: 'Egne tilstande',
+      intro: 'Dine egne tilstande, som guiderne tilbyder ved siden af de indbyggede.',
+      none: 'Der er ingen endnu.',
+      added:
+        '{name} er tilføjet. Giv tilstanden en emoji, en markør eller en standardvarighed, eller brug den, som den er.',
+      saved: '{name} er opdateret.',
+      deleted: '{name} er slettet. Væsener, der har tilstanden, beholder den, indtil den ophører.',
+      notFound: 'Du har ingen egen tilstand med navnet »{name}«.',
+      exists: 'Der er allerede en tilstand med navnet »{name}«.',
+      badName:
+        'Et navn kan være på op til 40 tegn: bogstaver, tal, mellemrum, bindestreger, apostroffer, punktummer og plustegn og skal begynde med et bogstav eller et tal.',
+      badEmoji: 'Indtast en enkelt emoji, eller lad feltet være tomt for at bruge den sædvanlige.',
+      defaultDuration: 'Standardvarighed',
+      askEachTime: 'Spørg hver gang',
+      btn: {
+        add: 'Tilføj tilstand',
+        emoji: 'Skift emoji',
+        marker: 'Vælg markør',
+        duration: 'Standardvarighed',
+        rounds: 'Antal runder',
+        apply: 'Anvend tilstand',
+        delete: 'Slet tilstand',
+      },
+      prompt: { name: 'Tilstandens navn', emoji: 'Emoji (tom for den sædvanlige)' },
     },
     preset: {
       help: {
@@ -1001,12 +1029,25 @@ const TRANSLATION = {
           'Kun Fordel/Ulempe: årsagsetiket, der vises i rækken (f.eks. Hjælp)',
         ],
         ['--used &lt;tilstands-id&gt;', 'Fjern en engangseffekt, og meddel, at den er brugt'],
+        ['--custom', 'Vis dine egne tilstande med knapper til at tilføje, ændre og slette dem'],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Tilføj eller ret en af dine egne tilstande. Emoji, markør og standardvarighed er valgfri; ryd en af dem med none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Slet en af dine egne tilstande; væsener, der har den, beholder den, indtil den ophører',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standardtilstande ({system})',
       colCondition: 'Tilstand',
       none: 'Der er ikke defineret nogen standardtilstande for dette spilsystem. Brug effekttypen Andet til effekter i fritekst.',
+    },
+    customConditions: {
+      heading: 'Egne tilstande',
+      body: 'Tilføj dine egne tilstande med !condition-tracker --custom eller knappen Egne tilstande i menuen og guiden. Hver tilstand har et navn og eventuelt en emoji, en statusmarkør og en standardvarighed; med en standardvarighed spørger guiden ikke om varigheden. De fungerer som de indbyggede: i alle guider, som gemte effekter, i udløsere og i kommandoer. De bevares, når du skifter spilsystem eller nulstiller indstillingerne.',
     },
     customEffects: {
       heading: 'Typer af egne effekter',
@@ -1048,6 +1089,10 @@ const TRANSLATION = {
         [
           '1 / 2 / 3 / 10 runder',
           'Fast nedtælling; tæller én ned, hver gang ankertokenets tur slutter',
+        ],
+        [
+          'Antal runder',
+          'Et hvilket som helst helt tal, du skriver, f.eks. 100; tæller ned på samme måde',
         ],
         [
           'Starten af kildens næste tur',

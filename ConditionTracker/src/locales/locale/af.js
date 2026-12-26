@@ -290,6 +290,34 @@ const TRANSLATION = {
       addReasonBtn: "Voeg 'n rede by",
       reasonPrompt: 'Rede (bv. Help)',
       reasonCurrent: 'Rede: {reason}',
+      exhaustionDesc:
+        "Kies die wese wat 'n vlak van uitputting kry. Dit word as 'n gestoorde effek bewaar totdat die wese herstel.",
+    },
+    custom: {
+      title: 'Aangepaste toestande',
+      intro: 'Jou eie toestande, wat saam met die ingeboudes in die assistente aangebied word.',
+      none: 'Daar is nog geen nie.',
+      added:
+        "{name} is bygevoeg. Gee dit 'n emoji, 'n merker of 'n verstekduur, of gebruik dit net so.",
+      saved: '{name} is opgedateer.',
+      deleted: '{name} is geskrap. Wesens wat dit reeds het, behou dit totdat dit eindig.',
+      notFound: 'Daar is geen aangepaste toestand met die naam “{name}” nie.',
+      exists: "Daar is reeds 'n toestand met die naam “{name}”.",
+      badName:
+        "'n Naam kan tot 40 letters, syfers, spasies, koppeltekens, afkappingstekens, punte en plustekens bevat, en begin met 'n letter of syfer.",
+      badEmoji: "Voer 'n enkele emoji in, of laat dit leeg vir die gewone een.",
+      defaultDuration: 'Verstekduur',
+      askEachTime: 'Vra elke keer',
+      btn: {
+        add: 'Voeg toestand by',
+        emoji: 'Verander emoji',
+        marker: 'Kies merker',
+        duration: 'Verstekduur',
+        rounds: 'Aantal rondtes',
+        apply: 'Pas toestand toe',
+        delete: 'Skrap toestand',
+      },
+      prompt: { name: 'Naam van die toestand', emoji: 'Emoji (leeg vir die gewone een)' },
     },
     preset: {
       help: {
@@ -1009,12 +1037,28 @@ const TRANSLATION = {
           'Slegs Voordeel / Nadeel: rede wat in die ry gewys word (bv. Help)',
         ],
         ['--used &lt;toestand-ID&gt;', "Verwyder 'n eenmalige effek en meld dat dit gebruik is"],
+        [
+          '--custom',
+          'Lys jou aangepaste toestande, met knoppies om hulle by te voeg, te verander en te skrap',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          "Voeg 'n aangepaste toestand by of verander een. Die emoji, merker en verstekduur is opsioneel; vee een uit met none",
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          "Skrap 'n aangepaste toestand; wesens wat dit reeds het, behou dit totdat dit eindig",
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standaardtoestande ({system})',
       colCondition: 'Toestand',
       none: 'Geen standaardtoestande is vir hierdie spelstelsel gedefinieer nie. Gebruik die aangepaste effektipe Ander vir effekte met vrye teks.',
+    },
+    customConditions: {
+      heading: 'Aangepaste toestande',
+      body: "Voeg jou eie toestande by met !condition-tracker --custom of die knoppie Aangepaste toestande in die kieslys en die assistent. Elkeen het 'n naam en kan 'n emoji, 'n statusmerker en 'n verstekduur hê; met 'n verstekduur vra die assistent nie vir 'n duur nie. Hulle werk soos die ingeboudes: in elke assistent, as gestoorde effekte, in snellers en in opdragte. Hulle bly behoue wanneer jy die spelstelsel verander of die instellings terugstel.",
     },
     customEffects: {
       heading: 'Aangepaste effektipes',
@@ -1060,6 +1104,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 rondtes',
           'Vaste aftelling; verminder met een elke keer as die betrokke token se beurt eindig',
         ],
+        ['Aantal rondtes', 'Enige heelgetal wat jy intik, soos 100; tel op dieselfde manier af'],
         [
           'Begin van bron se volgende beurt',
           'Verval sodra die bron-token se volgende beurt begin (Help, Ontwyk en soortgelyke effekte)',

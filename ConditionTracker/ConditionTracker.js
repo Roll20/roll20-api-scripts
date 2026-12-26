@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Condition Tracker
  * Script: ConditionTracker.js
- * Version: 1.5.0
- * Built: 2026-12-17T12:27:42.606Z
+ * Version: 1.7.0
+ * Built: 2026-12-26T04:41:46.706Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -255,8 +255,8 @@ const ConditionTrackerMod = (() => {
   const SUPPORTED_LOCALE_LIST = SUPPORTED_LOCALES.map((code) => LOCALE_LABELS[code]).join(' / ');
 
   const SCRIPT_NAME = 'Condition Tracker';
-  const SCRIPT_VERSION = '1.5.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-17T12:27:42.606Z';
+  const SCRIPT_VERSION = '1.7.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-26T04:41:46.706Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -296,6 +296,7 @@ const ConditionTrackerMod = (() => {
   const COMMAND_HELP = `${COMMAND} --help`;
   const COMMAND_TRIGGERS = `${COMMAND} --triggers`;
   const COMMAND_PROMPT = `${COMMAND} --prompt`;
+  const COMMAND_CUSTOM = `${COMMAND} --custom`;
   const COMMAND_MULTI_TARGET = `${COMMAND} --multi-target`;
   const COMMAND_REPORT_TOKEN = `${COMMAND} --report-token`;
   const TURN_ORDER_PREFIX = `${STATE_KEY}:`;
@@ -687,6 +688,37 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: "Voeg 'n rede by",
         reasonPrompt: 'Rede (bv. Help)',
         reasonCurrent: 'Rede: {reason}',
+        exhaustionDesc:
+          "Kies die wese wat 'n vlak van uitputting kry. Dit word as 'n gestoorde effek bewaar totdat die wese herstel.",
+      },
+      custom: {
+        title: 'Aangepaste toestande',
+        intro: 'Jou eie toestande, wat saam met die ingeboudes in die assistente aangebied word.',
+        none: 'Daar is nog geen nie.',
+        added:
+          "{name} is bygevoeg. Gee dit 'n emoji, 'n merker of 'n verstekduur, of gebruik dit net so.",
+        saved: '{name} is opgedateer.',
+        deleted: '{name} is geskrap. Wesens wat dit reeds het, behou dit totdat dit eindig.',
+        notFound: 'Daar is geen aangepaste toestand met die naam “{name}” nie.',
+        exists: "Daar is reeds 'n toestand met die naam “{name}”.",
+        badName:
+          "'n Naam kan tot 40 letters, syfers, spasies, koppeltekens, afkappingstekens, punte en plustekens bevat, en begin met 'n letter of syfer.",
+        badEmoji: "Voer 'n enkele emoji in, of laat dit leeg vir die gewone een.",
+        defaultDuration: 'Verstekduur',
+        askEachTime: 'Vra elke keer',
+        btn: {
+          add: 'Voeg toestand by',
+          emoji: 'Verander emoji',
+          marker: 'Kies merker',
+          duration: 'Verstekduur',
+          rounds: 'Aantal rondtes',
+          apply: 'Pas toestand toe',
+          delete: 'Skrap toestand',
+        },
+        prompt: {
+          name: 'Naam van die toestand',
+          emoji: 'Emoji (leeg vir die gewone een)',
+        },
       },
       preset: {
         help: {
@@ -1421,12 +1453,28 @@ const ConditionTrackerMod = (() => {
             'Slegs Voordeel / Nadeel: rede wat in die ry gewys word (bv. Help)',
           ],
           ['--used &lt;toestand-ID&gt;', "Verwyder 'n eenmalige effek en meld dat dit gebruik is"],
+          [
+            '--custom',
+            'Lys jou aangepaste toestande, met knoppies om hulle by te voeg, te verander en te skrap',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            "Voeg 'n aangepaste toestand by of verander een. Die emoji, merker en verstekduur is opsioneel; vee een uit met none",
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            "Skrap 'n aangepaste toestand; wesens wat dit reeds het, behou dit totdat dit eindig",
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standaardtoestande ({system})',
         colCondition: 'Toestand',
         none: 'Geen standaardtoestande is vir hierdie spelstelsel gedefinieer nie. Gebruik die aangepaste effektipe Ander vir effekte met vrye teks.',
+      },
+      customConditions: {
+        heading: 'Aangepaste toestande',
+        body: "Voeg jou eie toestande by met !condition-tracker --custom of die knoppie Aangepaste toestande in die kieslys en die assistent. Elkeen het 'n naam en kan 'n emoji, 'n statusmerker en 'n verstekduur hê; met 'n verstekduur vra die assistent nie vir 'n duur nie. Hulle werk soos die ingeboudes: in elke assistent, as gestoorde effekte, in snellers en in opdragte. Hulle bly behoue wanneer jy die spelstelsel verander of die instellings terugstel.",
       },
       customEffects: {
         heading: 'Aangepaste effektipes',
@@ -1475,6 +1523,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 rondtes',
             'Vaste aftelling; verminder met een elke keer as die betrokke token se beurt eindig',
           ],
+          ['Aantal rondtes', 'Enige heelgetal wat jy intik, soos 100; tel op dieselfde manier af'],
           [
             'Begin van bron se volgende beurt',
             'Verval sodra die bron-token se volgende beurt begin (Help, Ontwyk en soortgelyke effekte)',
@@ -2155,6 +2204,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Afegeix un motiu',
         reasonPrompt: 'Motiu (p. ex., Ajuda)',
         reasonCurrent: 'Motiu: {reason}',
+        exhaustionDesc:
+          "Selecciona la criatura que guanya un nivell d'Esgotament. Es conserva com a efecte desat fins que la criatura es recupera.",
+      },
+      custom: {
+        title: 'Condicions personalitzades',
+        intro:
+          'Les teves pròpies condicions, que apareixen als assistents al costat de les integrades.',
+        none: "Encara no n'hi ha cap.",
+        added:
+          "S'ha afegit {name}. Assigna-li un emoji, un marcador o una durada predeterminada, o fes-la servir tal com està.",
+        saved: "S'ha actualitzat {name}.",
+        deleted: "S'ha eliminat {name}. Les criatures que la tenen la conserven fins que s'acabi.",
+        notFound: 'No hi ha cap condició personalitzada anomenada «{name}».',
+        exists: 'Ja hi ha una condició anomenada «{name}».',
+        badName:
+          'Un nom pot tenir fins a 40 lletres, números, espais, guionets, apòstrofs, punts i signes més, i ha de començar amb una lletra o un número.',
+        badEmoji: "Introdueix un sol emoji, o deixa-ho buit per fer servir l'habitual.",
+        defaultDuration: 'Durada predeterminada',
+        askEachTime: 'Pregunta cada vegada',
+        btn: {
+          add: 'Afegeix una condició',
+          emoji: "Canvia l'emoji",
+          marker: 'Tria un marcador',
+          duration: 'Durada predeterminada',
+          rounds: 'Nombre de rondes',
+          apply: 'Aplica la condició',
+          delete: 'Elimina la condició',
+        },
+        prompt: {
+          name: 'Nom de la condició',
+          emoji: "Emoji (buit per a l'habitual)",
+        },
       },
       preset: {
         help: {
@@ -2894,12 +2975,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;id-condició&gt;',
             "Elimina un efecte d'un sol ús i l'anuncia com a utilitzat",
           ],
+          [
+            '--custom',
+            'Mostra les teves condicions personalitzades, amb botons per afegir-les, canviar-les i eliminar-les',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            "Afegeix o canvia una condició personalitzada. L'emoji, el marcador i la durada predeterminada són opcionals; per esborrar-ne un, escriu none",
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            "Elimina una condició personalitzada; les criatures que la tenen la conserven fins que s'acabi",
+          ],
         ],
       },
       standardConditions: {
         heading: 'Condicions estàndard ({system})',
         colCondition: 'Condició',
         none: "No hi ha condicions estàndard definides per a aquest sistema de joc. Utilitza el tipus d'efecte personalitzat Altres per a efectes de text lliure.",
+      },
+      customConditions: {
+        heading: 'Condicions personalitzades',
+        body: "Afegeix les teves pròpies condicions amb !condition-tracker --custom o amb el botó Condicions personalitzades del menú i de l'assistent. Cadascuna té un nom i pot tenir un emoji, un marcador d'estat i una durada predeterminada; si té una durada predeterminada, l'assistent no la demana. Funcionen com les integrades: a tots els assistents, com a efectes desats, als disparadors i a les ordres. Es conserven quan canvies de sistema de joc o restableixes la configuració.",
       },
       customEffects: {
         heading: "Tipus d'efectes personalitzats",
@@ -2947,6 +3044,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondes',
             'Compte enrere fix; disminueix en un cada fi de torn de la fitxa de referència',
+          ],
+          [
+            'Nombre de rondes',
+            'Qualsevol nombre enter que escriguis, com ara 100; fa el compte enrere de la mateixa manera',
           ],
           [
             "Inici del proper torn de l'origen",
@@ -3625,6 +3726,32 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: '新增原因標籤',
         reasonPrompt: '原因標籤（例如協助）',
         reasonCurrent: '原因：{reason}',
+        exhaustionDesc: '選擇將增加一級力竭的生物。力竭會以已儲存的效果保留，直到該生物恢復為止。',
+      },
+      custom: {
+        title: '自訂狀態',
+        intro: '你自己的狀態，會在精靈中與內建狀態一起列出。',
+        none: '目前還沒有。',
+        added: '已新增「{name}」。你可以為它設定表情符號、標記或預設持續時間，也可以直接使用。',
+        saved: '已更新「{name}」。',
+        deleted: '已刪除「{name}」。已有此狀態的生物會保留它，直到結束為止。',
+        notFound: '沒有名為「{name}」的自訂狀態。',
+        exists: '已經有名為「{name}」的狀態。',
+        badName:
+          '名稱最多 40 個字元，可使用文字、數字、空格、連字號、撇號、句點和加號，且必須以文字或數字開頭。',
+        badEmoji: '請輸入單一表情符號，或留空以使用一般的表情符號。',
+        defaultDuration: '預設持續時間',
+        askEachTime: '每次詢問',
+        btn: {
+          add: '新增狀態',
+          emoji: '變更表情符號',
+          marker: '選擇標記',
+          duration: '預設持續時間',
+          rounds: '輪數',
+          apply: '套用狀態',
+          delete: '刪除狀態',
+        },
+        prompt: { name: '狀態名稱', emoji: '表情符號（留空則使用一般的）' },
       },
       preset: {
         help: {
@@ -4292,12 +4419,22 @@ const ConditionTrackerMod = (() => {
           ],
           ['--reason &lt;文字&gt;', '僅限優勢／劣勢：顯示在該列中的原因標籤（例如協助）'],
           ['--used &lt;狀態-id&gt;', '移除一次性效果並公告已使用'],
+          ['--custom', '列出你的自訂狀態，並提供新增、變更和刪除按鈕'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            '新增或變更自訂狀態。表情符號、標記和預設持續時間皆為選填；輸入 none 可清除該項設定',
+          ],
+          ['--custom delete &lt;name&gt;', '刪除自訂狀態；已有此狀態的生物會保留它，直到結束為止'],
         ],
       },
       standardConditions: {
         heading: '標準狀態（{system}）',
         colCondition: '狀態',
         none: '此遊戲系統沒有定義標準狀態。若要使用自由文字效果，請選用「其他」自訂效果類型。',
+      },
+      customConditions: {
+        heading: '自訂狀態',
+        body: '使用 !condition-tracker --custom，或選單和精靈中的「自訂狀態」按鈕，即可新增你自己的狀態。每個狀態都有名稱，也可以設定表情符號、狀態標記和預設持續時間；設定預設持續時間後，精靈就不會再詢問持續時間。它們的運作方式與內建狀態相同：可用於所有精靈、已儲存的效果、觸發器和指令。變更遊戲系統或重設設定時，它們都會保留。',
       },
       customEffects: {
         heading: '自訂效果類型',
@@ -4328,6 +4465,7 @@ const ConditionTrackerMod = (() => {
           ['目標下一回合結束時', '目標指示物在先攻中的下一回合結束時到期'],
           ['來源下一回合結束時', '來源指示物在先攻中的下一回合結束時到期'],
           ['1 / 2 / 3 / 10 輪', '固定倒數；每次錨定指示物回合結束遞減一次'],
+          ['輪數', '您輸入的任何整數，例如 100；以相同方式倒數'],
           ['來源下一回合開始時', '來源指示物的下一回合一開始即到期（協助、閃避及類似效果）'],
         ],
       },
@@ -4939,6 +5077,34 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Přidat popisek důvodu',
         reasonPrompt: 'Popisek důvodu (např. Pomoc)',
         reasonCurrent: 'Důvod: {reason}',
+        exhaustionDesc:
+          'Vyberte tvora, který získá stupeň vyčerpání. Vyčerpání zůstane jako uložený efekt, dokud se tvor nezotaví.',
+      },
+      custom: {
+        title: 'Vlastní stavy',
+        intro: 'Vaše vlastní stavy, které průvodci nabízejí vedle vestavěných.',
+        none: 'Zatím tu žádné nejsou.',
+        added:
+          'Stav {name} byl přidán. Nastavte mu emoji, značku nebo výchozí trvání, nebo ho používejte tak, jak je.',
+        saved: 'Stav {name} byl upraven.',
+        deleted: 'Stav {name} byl smazán. Tvorům, kteří ho mají, zůstane, dokud neskončí.',
+        notFound: 'Vlastní stav s názvem „{name}“ neexistuje.',
+        exists: 'Stav s názvem „{name}“ již existuje.',
+        badName:
+          'Název může mít nejvýše 40 znaků: písmena, číslice, mezery, spojovníky, apostrofy, tečky a znaménka plus. Musí začínat písmenem nebo číslicí.',
+        badEmoji: 'Zadejte jedno emoji, nebo nechte pole prázdné a použije se obvyklé.',
+        defaultDuration: 'Výchozí trvání',
+        askEachTime: 'Pokaždé se zeptat',
+        btn: {
+          add: 'Přidat stav',
+          emoji: 'Změnit emoji',
+          marker: 'Vybrat značku',
+          duration: 'Výchozí trvání',
+          rounds: 'Počet kol',
+          apply: 'Uplatnit stav',
+          delete: 'Smazat stav',
+        },
+        prompt: { name: 'Název stavu', emoji: 'Emoji (prázdné = obvyklé)' },
       },
       preset: {
         help: {
@@ -5659,12 +5825,25 @@ const ConditionTrackerMod = (() => {
             'Pouze Výhoda / Nevýhoda: popisek důvodu zobrazený v řádku (např. Pomoc)',
           ],
           ['--used &lt;ID stavu&gt;', 'Odebrat jednorázový efekt a oznámit jeho využití'],
+          ['--custom', 'Vypsat vlastní stavy s tlačítky pro jejich přidání, úpravu a smazání'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Přidat nebo upravit vlastní stav. Emoji, značka a výchozí trvání jsou nepovinné; nastavenou hodnotu zrušíte zadáním none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Smazat vlastní stav; tvorům, kteří ho mají, zůstane, dokud neskončí',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standardní stavy ({system})',
         colCondition: 'Stav',
         none: 'Pro tento herní systém nejsou definovány žádné standardní stavy. Pro efekty s volným textem použijte typ vlastního efektu Jiné.',
+      },
+      customConditions: {
+        heading: 'Vlastní stavy',
+        body: 'Vlastní stavy přidáte příkazem !condition-tracker --custom nebo tlačítkem Vlastní stavy v nabídce a v průvodci. Každý má název a může mít emoji, stavovou značku a výchozí trvání; pokud má výchozí trvání, průvodce se na trvání neptá. Fungují stejně jako vestavěné stavy: ve všech průvodcích, jako uložené efekty, ve spouštěčích i v příkazech. Zůstanou zachovány i při změně herního systému nebo obnovení výchozího nastavení.',
       },
       customEffects: {
         heading: 'Typy vlastních efektů',
@@ -5707,6 +5886,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 kol',
             'Pevný odpočet; snižuje se o jedno na konci každého tahu žetonu, na který je efekt vázán',
           ],
+          ['Počet kol', 'Libovolné celé číslo, které zadáte, například 100; odpočítává se stejně'],
           [
             'Začátek příštího tahu zdroje',
             'Vyprší, jakmile začne příští tah zdrojového žetonu (Pomoc, Úhyb a podobné efekty)',
@@ -6376,6 +6556,39 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Tilføj årsagsetiket',
         reasonPrompt: 'Årsagsetiket (f.eks. Hjælp)',
         reasonCurrent: 'Årsag: {reason}',
+        exhaustionDesc:
+          'Vælg det væsen, der får et niveau af udmattelse. Det bevares som en gemt effekt, indtil væsenet kommer sig.',
+      },
+      custom: {
+        title: 'Egne tilstande',
+        intro: 'Dine egne tilstande, som guiderne tilbyder ved siden af de indbyggede.',
+        none: 'Der er ingen endnu.',
+        added:
+          '{name} er tilføjet. Giv tilstanden en emoji, en markør eller en standardvarighed, eller brug den, som den er.',
+        saved: '{name} er opdateret.',
+        deleted:
+          '{name} er slettet. Væsener, der har tilstanden, beholder den, indtil den ophører.',
+        notFound: 'Du har ingen egen tilstand med navnet »{name}«.',
+        exists: 'Der er allerede en tilstand med navnet »{name}«.',
+        badName:
+          'Et navn kan være på op til 40 tegn: bogstaver, tal, mellemrum, bindestreger, apostroffer, punktummer og plustegn og skal begynde med et bogstav eller et tal.',
+        badEmoji:
+          'Indtast en enkelt emoji, eller lad feltet være tomt for at bruge den sædvanlige.',
+        defaultDuration: 'Standardvarighed',
+        askEachTime: 'Spørg hver gang',
+        btn: {
+          add: 'Tilføj tilstand',
+          emoji: 'Skift emoji',
+          marker: 'Vælg markør',
+          duration: 'Standardvarighed',
+          rounds: 'Antal runder',
+          apply: 'Anvend tilstand',
+          delete: 'Slet tilstand',
+        },
+        prompt: {
+          name: 'Tilstandens navn',
+          emoji: 'Emoji (tom for den sædvanlige)',
+        },
       },
       preset: {
         help: {
@@ -7094,12 +7307,25 @@ const ConditionTrackerMod = (() => {
             'Kun Fordel/Ulempe: årsagsetiket, der vises i rækken (f.eks. Hjælp)',
           ],
           ['--used &lt;tilstands-id&gt;', 'Fjern en engangseffekt, og meddel, at den er brugt'],
+          ['--custom', 'Vis dine egne tilstande med knapper til at tilføje, ændre og slette dem'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Tilføj eller ret en af dine egne tilstande. Emoji, markør og standardvarighed er valgfri; ryd en af dem med none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Slet en af dine egne tilstande; væsener, der har den, beholder den, indtil den ophører',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standardtilstande ({system})',
         colCondition: 'Tilstand',
         none: 'Der er ikke defineret nogen standardtilstande for dette spilsystem. Brug effekttypen Andet til effekter i fritekst.',
+      },
+      customConditions: {
+        heading: 'Egne tilstande',
+        body: 'Tilføj dine egne tilstande med !condition-tracker --custom eller knappen Egne tilstande i menuen og guiden. Hver tilstand har et navn og eventuelt en emoji, en statusmarkør og en standardvarighed; med en standardvarighed spørger guiden ikke om varigheden. De fungerer som de indbyggede: i alle guider, som gemte effekter, i udløsere og i kommandoer. De bevares, når du skifter spilsystem eller nulstiller indstillingerne.',
       },
       customEffects: {
         heading: 'Typer af egne effekter',
@@ -7144,6 +7370,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 runder',
             'Fast nedtælling; tæller én ned, hver gang ankertokenets tur slutter',
+          ],
+          [
+            'Antal runder',
+            'Et hvilket som helst helt tal, du skriver, f.eks. 100; tæller ned på samme måde',
           ],
           [
             'Starten af kildens næste tur',
@@ -7824,6 +8054,37 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Reden toevoegen',
         reasonPrompt: 'Reden (bijv. Hulp)',
         reasonCurrent: 'Reden: {reason}',
+        exhaustionDesc:
+          'Selecteer het wezen dat een niveau van Uitputting krijgt. Het blijft bewaard als opgeslagen effect totdat het wezen herstelt.',
+      },
+      custom: {
+        title: 'Aangepaste condities',
+        intro: 'Je eigen condities, die in de wizards naast de ingebouwde worden aangeboden.',
+        none: 'Er zijn er nog geen.',
+        added:
+          '{name} toegevoegd. Geef de conditie een emoji, een markering of een standaardduur, of gebruik haar zoals ze is.',
+        saved: '{name} bijgewerkt.',
+        deleted: '{name} verwijderd. Wezens die de conditie hebben, houden die totdat ze eindigt.',
+        notFound: 'Er is geen aangepaste conditie met de naam “{name}”.',
+        exists: 'Er is al een conditie met de naam “{name}”.',
+        badName:
+          'Een naam mag maximaal 40 letters, cijfers, spaties, koppeltekens, apostroffen, punten en plustekens bevatten en begint met een letter of cijfer.',
+        badEmoji: 'Voer één emoji in, of laat het veld leeg voor de gebruikelijke.',
+        defaultDuration: 'Standaardduur',
+        askEachTime: 'Elke keer vragen',
+        btn: {
+          add: 'Conditie toevoegen',
+          emoji: 'Emoji wijzigen',
+          marker: 'Markering kiezen',
+          duration: 'Standaardduur',
+          rounds: 'Aantal rondes',
+          apply: 'Conditie toepassen',
+          delete: 'Conditie verwijderen',
+        },
+        prompt: {
+          name: 'Naam van de conditie',
+          emoji: 'Emoji (leeg voor de gebruikelijke)',
+        },
       },
       preset: {
         help: {
@@ -8561,12 +8822,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;conditie-ID&gt;',
             'Verwijder een eenmalig effect en meld dat het is gebruikt',
           ],
+          [
+            '--custom',
+            'Toon je aangepaste condities, met knoppen om ze toe te voegen, te wijzigen en te verwijderen',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Voeg een aangepaste conditie toe of wijzig er een. De emoji, markering en standaardduur zijn optioneel; wis een waarde met none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Verwijder een aangepaste conditie; wezens die de conditie hebben, houden die totdat ze eindigt',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standaardcondities ({system})',
         colCondition: 'Conditie',
         none: 'Voor dit spelsysteem zijn geen standaardcondities gedefinieerd. Gebruik het aangepaste effecttype Overig voor effecten met vrije tekst.',
+      },
+      customConditions: {
+        heading: 'Aangepaste condities',
+        body: 'Voeg je eigen condities toe met !condition-tracker --custom of met de knop Aangepaste condities in het menu en de wizard. Elke conditie heeft een naam en kan een emoji, een statusmarkering en een standaardduur hebben; bij een standaardduur vraagt de wizard niet naar de duur. Ze werken net als de ingebouwde condities: in elke wizard, als opgeslagen effecten, in triggers en in opdrachten. Ze blijven behouden wanneer je van spelsysteem wisselt of de instellingen terugzet.',
       },
       customEffects: {
         heading: 'Aangepaste effecttypen',
@@ -8615,6 +8892,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 rondes',
             'Vaste aftelling; gaat één omlaag telkens wanneer de beurt van het bijbehorende token eindigt',
           ],
+          ['Aantal rondes', 'Elk geheel getal dat je typt, zoals 100; telt op dezelfde manier af'],
           [
             'Begin van de volgende beurt van de bron',
             'Verloopt zodra de volgende beurt van het bron-token begint (Hulp, Ontwijken en soortgelijke effecten)',
@@ -9327,6 +9605,37 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Add a reason label',
         reasonPrompt: 'Reason label (e.g. Help)',
         reasonCurrent: 'Reason: {reason}',
+        exhaustionDesc:
+          'Select the creature that gains a level of Exhaustion. It is kept as a saved effect until it recovers.',
+      },
+      custom: {
+        title: 'Custom Conditions',
+        intro: 'Your own conditions, offered in the wizards beside the built-in ones.',
+        none: 'There are none yet.',
+        added:
+          '{name} added. Give it an emoji, a marker or a default duration, or use it as it is.',
+        saved: '{name} updated.',
+        deleted: '{name} deleted. Creatures that have it keep it until it ends.',
+        notFound: 'There is no custom condition named "{name}".',
+        exists: 'There is already a condition named "{name}".',
+        badName:
+          'A name can have up to 40 letters, numbers, spaces, hyphens, apostrophes, full stops and plus signs, and starts with a letter or number.',
+        badEmoji: 'Enter a single emoji, or leave it empty for the usual one.',
+        defaultDuration: 'Default duration',
+        askEachTime: 'Ask each time',
+        btn: {
+          add: 'Add Condition',
+          emoji: 'Change Emoji',
+          marker: 'Pick Marker',
+          duration: 'Default Duration',
+          rounds: 'Number of Rounds',
+          apply: 'Apply Condition',
+          delete: 'Delete Condition',
+        },
+        prompt: {
+          name: 'Name of the condition',
+          emoji: 'Emoji (empty for the usual one)',
+        },
       },
       preset: {
         help: {
@@ -10032,12 +10341,25 @@ const ConditionTrackerMod = (() => {
             'Advantage / Disadvantage only: reason label shown in the row (e.g. Help)',
           ],
           ['--used &lt;condition-id&gt;', 'Remove a single-use effect and announce it as used'],
+          ['--custom', 'List your custom conditions, with buttons to add, change and delete them'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Add or change a custom condition. The emoji, marker and default duration are optional; none clears one',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Delete a custom condition; creatures that have it keep it until it ends',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standard Conditions ({system})',
         colCondition: 'Condition',
         none: 'No standard conditions defined for this game system. Use the Other custom effect type for free-text effects.',
+      },
+      customConditions: {
+        heading: 'Custom Conditions',
+        body: 'Add your own conditions with !condition-tracker --custom or the Custom Conditions button in the menu and the wizard. Each has a name, and can have an emoji, a status marker and a default duration; with a default duration the wizard does not ask for one. They work like the built-in ones: in every wizard, as saved effects, in triggers and in commands. They are kept when you change game system or reset the settings.',
       },
       customEffects: {
         heading: 'Custom Effect Types',
@@ -10077,6 +10399,10 @@ const ConditionTrackerMod = (() => {
             "Expires when the source token's next turn ends in initiative",
           ],
           ['1 / 2 / 3 / 10 rounds', 'Fixed countdown; one decrement per anchor-token turn-end'],
+          [
+            'Number of rounds',
+            'Any whole number you type, such as 100; counts down in the same way',
+          ],
           [
             "Start of source's next turn",
             "Expires as soon as the source token's next turn begins (Help, Dodge, and similar effects)",
@@ -10747,6 +11073,35 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Lisää syy',
         reasonPrompt: 'Syy (esim. Auttaminen)',
         reasonCurrent: 'Syy: {reason}',
+        exhaustionDesc:
+          'Valitse olento, joka saa yhden uupumuksen tason. Uupumus säilyy tallennettuna vaikutuksena, kunnes olento toipuu.',
+      },
+      custom: {
+        title: 'Mukautetut tilat',
+        intro:
+          'Omat tilasi, jotka ovat valittavissa ohjatuissa toiminnoissa sisäänrakennettujen rinnalla.',
+        none: 'Niitä ei vielä ole.',
+        added:
+          '{name} lisätty. Anna tilalle emoji, merkki tai oletuskesto, tai käytä sitä sellaisenaan.',
+        saved: '{name} päivitetty.',
+        deleted: '{name} poistettu. Olennot, joilla tila on, pitävät sen, kunnes se päättyy.',
+        notFound: 'Mukautettua tilaa nimeltä ”{name}” ei ole.',
+        exists: 'Tila nimeltä ”{name}” on jo olemassa.',
+        badName:
+          'Nimessä voi olla enintään 40 merkkiä: kirjaimia, numeroita, välilyöntejä, yhdysmerkkejä, heittomerkkejä, pisteitä ja plusmerkkejä. Sen on alettava kirjaimella tai numerolla.',
+        badEmoji: 'Anna yksi emoji tai jätä kenttä tyhjäksi, niin käytetään tavallista.',
+        defaultDuration: 'Oletuskesto',
+        askEachTime: 'Kysy joka kerta',
+        btn: {
+          add: 'Lisää tila',
+          emoji: 'Vaihda emoji',
+          marker: 'Valitse merkki',
+          duration: 'Oletuskesto',
+          rounds: 'Kierrosten määrä',
+          apply: 'Aseta tila',
+          delete: 'Poista tila',
+        },
+        prompt: { name: 'Tilan nimi', emoji: 'Emoji (tyhjä = tavallinen)' },
       },
       preset: {
         help: {
@@ -11472,12 +11827,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;tilan-tunnus&gt;',
             'Poista kertakäyttöinen vaikutus ja ilmoita se käytetyksi',
           ],
+          [
+            '--custom',
+            'Luettele mukautetut tilasi; painikkeilla voit lisätä, muuttaa ja poistaa niitä',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Lisää mukautettu tila tai muuta sitä. Emoji, merkki ja oletuskesto ovat valinnaisia; tyhjennä arvo antamalla none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Poista mukautettu tila; olennot, joilla se on, pitävät sen, kunnes se päättyy',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Vakiotilat ({system})',
         colCondition: 'Tila',
         none: 'Tälle pelijärjestelmälle ei ole määritetty vakiotiloja. Käytä mukautettua vaikutustyyppiä Muu vapaamuotoisiin vaikutuksiin.',
+      },
+      customConditions: {
+        heading: 'Mukautetut tilat',
+        body: 'Lisää omia tilojasi komennolla !condition-tracker --custom tai valikon ja ohjatun toiminnon painikkeella Mukautetut tilat. Jokaisella on nimi, ja sillä voi olla emoji, tilamerkki ja oletuskesto; jos oletuskesto on asetettu, ohjattu toiminto ei kysy kestoa. Ne toimivat kuten sisäänrakennetut tilat: kaikissa ohjatuissa toiminnoissa, tallennettuina vaikutuksina, laukaisimissa ja komennoissa. Ne säilyvät, kun vaihdat pelijärjestelmää tai palautat asetukset oletuksiin.',
       },
       customEffects: {
         heading: 'Mukautetut vaikutustyypit',
@@ -11519,6 +11890,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 kierrosta',
             'Kiinteä laskuri; vähenee yhdellä aina ankkuri-tokenin vuoron päättyessä',
+          ],
+          [
+            'Kierrosten määrä',
+            'Mikä tahansa kirjoittamasi kokonaisluku, kuten 100; laskee alaspäin samalla tavalla',
           ],
           [
             'Lähteen seuraavan vuoron alussa',
@@ -12195,6 +12570,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Ajouter une raison',
         reasonPrompt: 'Raison (par exemple Aide)',
         reasonCurrent: 'Raison : {reason}',
+        exhaustionDesc:
+          'Sélectionnez la créature qui gagne un niveau d’épuisement. Il est conservé comme effet enregistré jusqu’à ce qu’elle récupère.',
+      },
+      custom: {
+        title: 'États personnalisés',
+        intro: 'Vos propres états, proposés dans les assistants à côté des états intégrés.',
+        none: 'Il n’y en a pas encore.',
+        added:
+          '{name} : état ajouté. Donnez-lui un emoji, un marqueur ou une durée par défaut, ou utilisez-le tel quel.',
+        saved: '{name} : état mis à jour.',
+        deleted:
+          '{name} : état supprimé. Les créatures qui en sont affectées le gardent jusqu’à ce qu’il prenne fin.',
+        notFound: 'Il n’existe aucun état personnalisé nommé « {name} ».',
+        exists: 'Il existe déjà un état nommé « {name} ».',
+        badName:
+          'Un nom peut comporter jusqu’à 40 lettres, chiffres, espaces, traits d’union, apostrophes, points et signes plus, et commence par une lettre ou un chiffre.',
+        badEmoji: 'Saisissez un seul emoji, ou laissez vide pour garder l’emoji habituel.',
+        defaultDuration: 'Durée par défaut',
+        askEachTime: 'Demander à chaque fois',
+        btn: {
+          add: 'Ajouter un état',
+          emoji: 'Changer l’emoji',
+          marker: 'Choisir le marqueur',
+          duration: 'Durée par défaut',
+          rounds: 'Nombre de rounds',
+          apply: 'Appliquer l’état',
+          delete: 'Supprimer l’état',
+        },
+        prompt: {
+          name: 'Nom de l’état',
+          emoji: 'Emoji (vide pour l’emoji habituel)',
+        },
       },
       preset: {
         help: {
@@ -12935,12 +13342,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;id-condition&gt;',
             'Supprimer un effet à usage unique et l’annoncer comme utilisé',
           ],
+          [
+            '--custom',
+            'Lister vos états personnalisés, avec des boutons pour les ajouter, les modifier et les supprimer',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Ajouter ou modifier un état personnalisé. L’emoji, le marqueur et la durée par défaut sont facultatifs ; pour en effacer un, indiquez none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Supprimer un état personnalisé ; les créatures qui en sont affectées le gardent jusqu’à ce qu’il prenne fin',
+          ],
         ],
       },
       standardConditions: {
         heading: 'États standard ({system})',
         colCondition: 'État',
         none: 'Aucun état standard défini pour ce système de jeu. Utilisez le type d’effet personnalisé Autre pour les effets en texte libre.',
+      },
+      customConditions: {
+        heading: 'États personnalisés',
+        body: 'Ajoutez vos propres états avec !condition-tracker --custom ou le bouton États personnalisés du menu et de l’assistant. Chacun a un nom et peut avoir un emoji, un marqueur de statut et une durée par défaut ; avec une durée par défaut, l’assistant ne la demande pas. Ils fonctionnent comme les états intégrés : dans tous les assistants, comme effets enregistrés, dans les déclencheurs et dans les commandes. Ils sont conservés quand vous changez de système de jeu ou réinitialisez les paramètres.',
       },
       customEffects: {
         heading: 'Types d’effets personnalisés',
@@ -12988,6 +13411,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rounds',
             'Compte à rebours fixe ; diminue de un à chaque fin de tour du jeton de référence',
+          ],
+          [
+            'Nombre de rounds',
+            'Tout nombre entier que vous saisissez, par exemple 100 ; le décompte se fait de la même façon',
           ],
           [
             'Début du prochain tour de la source',
@@ -13681,6 +14108,39 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Grund hinzufügen',
         reasonPrompt: 'Grund (z. B. Helfen)',
         reasonCurrent: 'Grund: {reason}',
+        exhaustionDesc:
+          'Wähle die Kreatur, die eine Stufe Erschöpfung erhält. Die Erschöpfung bleibt als gespeicherter Effekt bestehen, bis die Kreatur sich erholt.',
+      },
+      custom: {
+        title: 'Eigene Zustände',
+        intro:
+          'Deine eigenen Zustände, die in den Assistenten neben den integrierten angeboten werden.',
+        none: 'Es gibt noch keine.',
+        added:
+          '{name} hinzugefügt. Lege ein Emoji, einen Marker oder eine Standarddauer fest oder verwende den Zustand so, wie er ist.',
+        saved: '{name} aktualisiert.',
+        deleted: '{name} gelöscht. Kreaturen, die den Zustand haben, behalten ihn, bis er endet.',
+        notFound: 'Es gibt keinen eigenen Zustand mit dem Namen „{name}“.',
+        exists: 'Es gibt bereits einen Zustand mit dem Namen „{name}“.',
+        badName:
+          'Ein Name darf bis zu 40 Buchstaben, Ziffern, Leerzeichen, Bindestriche, Apostrophe, Punkte und Pluszeichen enthalten und muss mit einem Buchstaben oder einer Ziffer beginnen.',
+        badEmoji:
+          'Gib ein einzelnes Emoji ein oder lass das Feld leer, um das übliche zu verwenden.',
+        defaultDuration: 'Standarddauer',
+        askEachTime: 'Jedes Mal fragen',
+        btn: {
+          add: 'Zustand hinzufügen',
+          emoji: 'Emoji ändern',
+          marker: 'Marker wählen',
+          duration: 'Standarddauer',
+          rounds: 'Anzahl der Runden',
+          apply: 'Zustand anwenden',
+          delete: 'Zustand löschen',
+        },
+        prompt: {
+          name: 'Name des Zustands',
+          emoji: 'Emoji (leer für das übliche)',
+        },
       },
       preset: {
         help: {
@@ -14428,12 +14888,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;Zustands-ID&gt;',
             'Einen einmaligen Effekt entfernen und als verwendet melden',
           ],
+          [
+            '--custom',
+            'Deine eigenen Zustände auflisten, mit Schaltflächen zum Hinzufügen, Ändern und Löschen',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Einen eigenen Zustand hinzufügen oder ändern. Emoji, Marker und Standarddauer sind optional; zum Entfernen eines Werts none angeben',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Einen eigenen Zustand löschen; Kreaturen, die ihn haben, behalten ihn, bis er endet',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standardzustände ({system})',
         colCondition: 'Zustand',
         none: 'Für dieses Spielsystem sind keine Standardzustände definiert. Verwende den eigenen Effekttyp „Sonstiges“ für Effekte mit freiem Text.',
+      },
+      customConditions: {
+        heading: 'Eigene Zustände',
+        body: 'Füge eigene Zustände mit !condition-tracker --custom oder über die Schaltfläche Eigene Zustände im Menü und im Assistenten hinzu. Jeder hat einen Namen und kann ein Emoji, einen Statusmarker und eine Standarddauer haben; mit einer Standarddauer fragt der Assistent nicht nach der Dauer. Sie funktionieren wie die integrierten Zustände: in jedem Assistenten, als gespeicherte Effekte, in Auslösern und in Befehlen. Sie bleiben erhalten, wenn du das Spielsystem wechselst oder die Einstellungen zurücksetzt.',
       },
       customEffects: {
         heading: 'Eigene Effekttypen',
@@ -14481,6 +14957,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 Runden',
             'Fester Countdown; verringert sich um eins, wenn der Zug des zugehörigen Tokens endet',
+          ],
+          [
+            'Anzahl der Runden',
+            'Jede eingegebene ganze Zahl, zum Beispiel 100; zählt auf dieselbe Weise herunter',
           ],
           [
             'Beginn des nächsten Zugs der Quelle',
@@ -15187,6 +15667,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Προσθήκη ετικέτας αιτίας',
         reasonPrompt: 'Ετικέτα αιτίας (π.χ. Βοήθεια)',
         reasonCurrent: 'Αιτία: {reason}',
+        exhaustionDesc:
+          'Επιλέξτε το πλάσμα που αποκτά ένα επίπεδο Εξάντλησης. Διατηρείται ως αποθηκευμένο εφέ μέχρι το πλάσμα να αναρρώσει.',
+      },
+      custom: {
+        title: 'Προσαρμοσμένες καταστάσεις',
+        intro: 'Οι δικές σας καταστάσεις, διαθέσιμες στους οδηγούς δίπλα στις ενσωματωμένες.',
+        none: 'Δεν υπάρχει ακόμη καμία.',
+        added:
+          'Η κατάσταση «{name}» προστέθηκε. Δώστε της emoji, δείκτη ή προεπιλεγμένη διάρκεια, ή χρησιμοποιήστε την όπως είναι.',
+        saved: 'Η κατάσταση «{name}» ενημερώθηκε.',
+        deleted:
+          'Η κατάσταση «{name}» διαγράφηκε. Όσα πλάσματα την έχουν τη διατηρούν μέχρι να λήξει.',
+        notFound: 'Δεν υπάρχει προσαρμοσμένη κατάσταση με όνομα «{name}».',
+        exists: 'Υπάρχει ήδη κατάσταση με όνομα «{name}».',
+        badName:
+          'Το όνομα μπορεί να έχει έως 40 χαρακτήρες: γράμματα, αριθμούς, κενά, παύλες, αποστρόφους, τελείες και σύμβολα συν. Πρέπει να αρχίζει με γράμμα ή αριθμό.',
+        badEmoji: 'Εισαγάγετε ένα μόνο emoji ή αφήστε το πεδίο κενό για το συνηθισμένο.',
+        defaultDuration: 'Προεπιλεγμένη διάρκεια',
+        askEachTime: 'Ερώτηση κάθε φορά',
+        btn: {
+          add: 'Προσθήκη κατάστασης',
+          emoji: 'Αλλαγή emoji',
+          marker: 'Επιλογή δείκτη',
+          duration: 'Προεπιλεγμένη διάρκεια',
+          rounds: 'Αριθμός γύρων',
+          apply: 'Εφαρμογή κατάστασης',
+          delete: 'Διαγραφή κατάστασης',
+        },
+        prompt: {
+          name: 'Όνομα της κατάστασης',
+          emoji: 'Emoji (κενό για το συνηθισμένο)',
+        },
       },
       preset: {
         help: {
@@ -15936,12 +16448,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;ID κατάστασης&gt;',
             'Αφαίρεση εφέ μίας χρήσης και ανακοίνωσή του ως χρησιμοποιημένου',
           ],
+          [
+            '--custom',
+            'Λίστα των προσαρμοσμένων καταστάσεών σας, με κουμπιά για προσθήκη, αλλαγή και διαγραφή',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Προσθήκη ή αλλαγή προσαρμοσμένης κατάστασης. Το emoji, ο δείκτης και η προεπιλεγμένη διάρκεια είναι προαιρετικά· για να καταργήσετε κάποιο, γράψτε none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Διαγραφή προσαρμοσμένης κατάστασης· όσα πλάσματα την έχουν τη διατηρούν μέχρι να λήξει',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Τυπικές καταστάσεις ({system})',
         colCondition: 'Κατάσταση',
         none: 'Δεν έχουν οριστεί τυπικές καταστάσεις για αυτό το σύστημα παιχνιδιού. Χρησιμοποιήστε τον τύπο εφέ «Άλλο» για εφέ ελεύθερου κειμένου.',
+      },
+      customConditions: {
+        heading: 'Προσαρμοσμένες καταστάσεις',
+        body: 'Προσθέστε δικές σας καταστάσεις με την εντολή !condition-tracker --custom ή με το κουμπί «Προσαρμοσμένες καταστάσεις» στο μενού και στον οδηγό. Καθεμία έχει όνομα και μπορεί να έχει emoji, δείκτη κατάστασης και προεπιλεγμένη διάρκεια· όταν υπάρχει προεπιλεγμένη διάρκεια, ο οδηγός δεν ρωτά για τη διάρκεια. Λειτουργούν όπως οι ενσωματωμένες: σε κάθε οδηγό, ως αποθηκευμένα εφέ, στα εναύσματα και στις εντολές. Διατηρούνται όταν αλλάζετε σύστημα παιχνιδιού ή επαναφέρετε τις ρυθμίσεις.',
       },
       customEffects: {
         heading: 'Τύποι λοιπών εφέ',
@@ -15983,6 +16511,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 γύροι',
             'Αντίστροφη μέτρηση: μείον ένα στο τέλος κάθε σειράς του πιονιού αναφοράς',
+          ],
+          [
+            'Αριθμός γύρων',
+            'Οποιοσδήποτε ακέραιος αριθμός πληκτρολογήσετε, όπως 100· μετρά αντίστροφα με τον ίδιο τρόπο',
           ],
           [
             'Έναρξη επόμενης σειράς πηγής',
@@ -16666,6 +17198,32 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'הוסף תווית סיבה',
         reasonPrompt: 'תווית סיבה (למשל עזרה)',
         reasonCurrent: 'סיבה: {reason}',
+        exhaustionDesc: 'בחר את היצור שמקבל רמת תשישות. היא נשמרת כאפקט שמור עד שהיצור מחלים.',
+      },
+      custom: {
+        title: 'מצבים מותאמים',
+        intro: 'המצבים שלך, שמוצעים באשפים לצד המצבים המובנים.',
+        none: 'עדיין אין כאלה.',
+        added: "המצב {name} נוסף. הגדר לו אימוג'י, סמן או משך ברירת מחדל, או השתמש בו כמו שהוא.",
+        saved: 'המצב {name} עודכן.',
+        deleted: 'המצב {name} נמחק. יצורים שכבר נמצאים בו יישארו בו עד שיסתיים.',
+        notFound: 'אין מצב מותאם בשם "{name}".',
+        exists: 'כבר יש מצב בשם "{name}".',
+        badName:
+          'שם יכול להכיל עד 40 תווים: אותיות, ספרות, רווחים, מקפים, גרשים, נקודות וסימני פלוס, והוא חייב להתחיל באות או בספרה.',
+        badEmoji: "הזן אימוג'י אחד, או השאר ריק כדי להשתמש ברגיל.",
+        defaultDuration: 'משך ברירת מחדל',
+        askEachTime: 'לשאול בכל פעם',
+        btn: {
+          add: 'הוסף מצב',
+          emoji: "שנה אימוג'י",
+          marker: 'בחר סמן',
+          duration: 'משך ברירת מחדל',
+          rounds: 'מספר סיבובים',
+          apply: 'החל מצב',
+          delete: 'מחק מצב',
+        },
+        prompt: { name: 'שם המצב', emoji: "אימוג'י (ריק עבור הרגיל)" },
       },
       preset: {
         help: {
@@ -17346,12 +17904,25 @@ const ConditionTrackerMod = (() => {
           ],
           ['--reason &lt;text&gt;', 'יתרון / חיסרון בלבד: תווית סיבה שמוצגת בשורה (למשל עזרה)'],
           ['--used &lt;condition-id&gt;', 'הסרת אפקט חד־פעמי והכרזה שהוא נוצל'],
+          ['--custom', 'הצגת המצבים המותאמים שלך, עם כפתורים להוספה, לשינוי ולמחיקה'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            "הוספה או שינוי של מצב מותאם. האימוג'י, הסמן ומשך ברירת המחדל הם אופציונליים; הערך none מנקה כל אחד מהם",
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'מחיקת מצב מותאם; יצורים שכבר נמצאים בו יישארו בו עד שיסתיים',
+          ],
         ],
       },
       standardConditions: {
         heading: 'מצבים רגילים ({system})',
         colCondition: 'מצב',
         none: 'לא הוגדרו מצבים רגילים עבור מערכת משחק זו. השתמש בסוג האפקט המותאם ״אחר״ עבור אפקטים בטקסט חופשי.',
+      },
+      customConditions: {
+        heading: 'מצבים מותאמים',
+        body: "הוסף מצבים משלך באמצעות !condition-tracker --custom או באמצעות הכפתור ״מצבים מותאמים״ בתפריט ובאשף. לכל מצב יש שם, ואפשר להגדיר לו גם אימוג'י, סמן מצב ומשך ברירת מחדל; כשמוגדר משך ברירת מחדל, האשף לא שואל על המשך. הם פועלים כמו המצבים המובנים: בכל האשפים, כאפקטים שמורים, בטריגרים ובפקודות. הם נשמרים גם כשמחליפים מערכת משחק או מאפסים את ההגדרות.",
       },
       customEffects: {
         heading: 'סוגי אפקטים מותאמים',
@@ -17382,6 +17953,7 @@ const ConditionTrackerMod = (() => {
           ['סוף התור הבא של היעד', 'פג בסוף התור הבא של אסימון היעד'],
           ['סוף התור הבא של המקור', 'פג בסוף התור הבא של אסימון המקור'],
           ['1 / 2 / 3 / 10 סיבובים', 'ספירה לאחור קבועה; הפחתה אחת בסוף כל תור של אסימון העוגן'],
+          ['מספר סיבובים', 'כל מספר שלם שתקלידו, למשל 100; הספירה לאחור פועלת באותו אופן'],
           [
             'תחילת התור הבא של המקור',
             'פג ברגע שהתור הבא של אסימון המקור מתחיל (עזרה, התחמקות ואפקטים דומים)',
@@ -18019,6 +18591,34 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Okcímke hozzáadása',
         reasonPrompt: 'Okcímke (pl. Segítség)',
         reasonCurrent: 'Ok: {reason}',
+        exhaustionDesc:
+          'Válassza ki azt a lényt, amely egy kimerültségi szintet kap. Ez mentett hatásként megmarad, amíg a lény fel nem épül.',
+      },
+      custom: {
+        title: 'Egyéni állapotok',
+        intro: 'Saját állapotok, amelyek a varázslókban a beépítettek mellett választhatók.',
+        none: 'Még nincs egy sem.',
+        added:
+          '{name}: állapot hozzáadva. Adjon meg hozzá emojit, jelölőt vagy alapértelmezett időtartamot, vagy használja úgy, ahogy van.',
+        saved: '{name}: állapot frissítve.',
+        deleted: '{name}: állapot törölve. Az érintett lényeken megmarad, amíg véget nem ér.',
+        notFound: 'Nincs „{name}” nevű egyéni állapot.',
+        exists: 'Már van „{name}” nevű állapot.',
+        badName:
+          'A név legfeljebb 40 karakter lehet: betűk, számok, szóközök, kötőjelek, aposztrófok, pontok és pluszjelek. Betűvel vagy számmal kell kezdődnie.',
+        badEmoji: 'Egyetlen emojit adjon meg, vagy hagyja üresen a szokásoshoz.',
+        defaultDuration: 'Alapértelmezett időtartam',
+        askEachTime: 'Kérdezzen rá mindig',
+        btn: {
+          add: 'Állapot hozzáadása',
+          emoji: 'Emoji módosítása',
+          marker: 'Jelölő kiválasztása',
+          duration: 'Alapidőtartam',
+          rounds: 'Körök száma',
+          apply: 'Állapot alkalmazása',
+          delete: 'Állapot törlése',
+        },
+        prompt: { name: 'Az állapot neve', emoji: 'Emoji (üresen a szokásos)' },
       },
       preset: {
         help: {
@@ -18757,12 +19357,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;állapotazonosító&gt;',
             'Egyszer használatos hatás eltávolítása és felhasználásának bejelentése',
           ],
+          [
+            '--custom',
+            'Az egyéni állapotok listája, gombokkal a hozzáadásukhoz, módosításukhoz és törlésükhöz',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Egyéni állapot hozzáadása vagy módosítása. Az emoji, a jelölő és az alapértelmezett időtartam nem kötelező; bármelyik törléséhez írja be: none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Egyéni állapot törlése; az érintett lényeken megmarad, amíg véget nem ér',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Alapállapotok ({system})',
         colCondition: 'Állapot',
         none: 'Ehhez a játékrendszerhez nincsenek alapállapotok meghatározva. Szabad szöveges hatásokhoz használja az Egyéb egyéni hatástípust.',
+      },
+      customConditions: {
+        heading: 'Egyéni állapotok',
+        body: 'Saját állapotokat a !condition-tracker --custom paranccsal vagy a menü és a varázsló Egyéni állapotok gombjával adhat hozzá. Mindegyiknek van neve, és lehet emojija, állapotjelölője és alapértelmezett időtartama; ha van alapértelmezett időtartama, a varázsló nem kérdez rá. Ugyanúgy működnek, mint a beépítettek: minden varázslóban, mentett hatásként, a kiváltókban és a parancsokban. Játékrendszer-váltáskor és a beállítások visszaállításakor is megmaradnak.',
       },
       customEffects: {
         heading: 'Egyéni hatástípusok',
@@ -18811,6 +19427,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 kör',
             'Rögzített visszaszámlálás; eggyel csökken annak a tokennek minden fordulója végén, amelyikhez a hatás kötődik',
           ],
+          ['Körök száma', 'Bármilyen beírt egész szám, például 100; ugyanúgy számol vissza'],
           [
             'A forrás következő fordulójának kezdete',
             'Lejár, amint a forrástoken következő fordulója elkezdődik (Segítség, Kitérés és hasonló hatások)',
@@ -19499,6 +20116,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Aggiungi un motivo',
         reasonPrompt: 'Motivo (ad es. Aiuto)',
         reasonCurrent: 'Motivo: {reason}',
+        exhaustionDesc:
+          'Seleziona la creatura che subisce un livello di indebolimento. Resta come effetto salvato finché la creatura non si ristabilisce.',
+      },
+      custom: {
+        title: 'Condizioni personalizzate',
+        intro: 'Le tue condizioni, proposte nelle procedure guidate accanto a quelle integrate.',
+        none: 'Non ce ne sono ancora.',
+        added:
+          "{name}: condizione aggiunta. Assegnale un'emoji, un indicatore o una durata predefinita, oppure usala così com'è.",
+        saved: '{name}: condizione aggiornata.',
+        deleted:
+          "{name}: condizione eliminata. Le creature che ce l'hanno la mantengono finché non termina.",
+        notFound: 'Non esiste alcuna condizione personalizzata chiamata «{name}».',
+        exists: 'Esiste già una condizione chiamata «{name}».',
+        badName:
+          'Un nome può avere fino a 40 lettere, numeri, spazi, trattini, apostrofi, punti e segni più, e inizia con una lettera o un numero.',
+        badEmoji: 'Inserisci una sola emoji, oppure lascia vuoto per usare quella abituale.',
+        defaultDuration: 'Durata predefinita',
+        askEachTime: 'Chiedi ogni volta',
+        btn: {
+          add: 'Aggiungi condizione',
+          emoji: 'Cambia emoji',
+          marker: 'Scegli indicatore',
+          duration: 'Durata predefinita',
+          rounds: 'Numero di round',
+          apply: 'Applica condizione',
+          delete: 'Elimina condizione',
+        },
+        prompt: {
+          name: 'Nome della condizione',
+          emoji: 'Emoji (vuoto per quella abituale)',
+        },
       },
       preset: {
         help: {
@@ -20246,12 +20895,28 @@ const ConditionTrackerMod = (() => {
             'Solo Vantaggio / Svantaggio: motivo mostrato nella riga (es. Aiuto)',
           ],
           ['--used &lt;id-condizione&gt;', 'Rimuovi un effetto monouso e annuncialo come usato'],
+          [
+            '--custom',
+            'Elenca le tue condizioni personalizzate, con pulsanti per aggiungerle, modificarle ed eliminarle',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            "Aggiungi o modifica una condizione personalizzata. L'emoji, l'indicatore e la durata predefinita sono facoltativi; per cancellarne uno, scrivi none",
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            "Elimina una condizione personalizzata; le creature che ce l'hanno la mantengono finché non termina",
+          ],
         ],
       },
       standardConditions: {
         heading: 'Condizioni standard ({system})',
         colCondition: 'Condizione',
         none: 'Nessuna condizione standard definita per questo sistema di gioco. Usa il tipo di effetto personalizzato Altro per gli effetti a testo libero.',
+      },
+      customConditions: {
+        heading: 'Condizioni personalizzate',
+        body: "Aggiungi le tue condizioni con !condition-tracker --custom o con il pulsante Condizioni personalizzate nel menu e nella procedura guidata. Ognuna ha un nome e può avere un'emoji, un indicatore di stato e una durata predefinita; se c'è una durata predefinita, la procedura guidata non la chiede. Funzionano come quelle integrate: in ogni procedura guidata, come effetti salvati, nei trigger e nei comandi. Restano disponibili quando cambi sistema di gioco o ripristini le impostazioni.",
       },
       customEffects: {
         heading: 'Tipi di effetti personalizzati',
@@ -20299,6 +20964,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 round',
             'Conto alla rovescia fisso; diminuisce di uno a ogni fine turno del token di riferimento',
+          ],
+          [
+            'Numero di round',
+            'Qualsiasi numero intero digitato, ad esempio 100; il conto alla rovescia funziona allo stesso modo',
           ],
           [
             'Inizio del prossimo turno della fonte',
@@ -20993,6 +21662,34 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: '理由ラベルを追加',
         reasonPrompt: '理由ラベル（例：援助）',
         reasonCurrent: '理由: {reason}',
+        exhaustionDesc:
+          '消耗のレベルが上がるクリーチャーを選択してください。回復するまで保存済み効果として保持されます。',
+      },
+      custom: {
+        title: 'カスタム状態',
+        intro: '自分で作成した状態です。ウィザードで組み込みの状態と並んで表示されます。',
+        none: 'まだありません。',
+        added:
+          '{name}を追加しました。絵文字、マーカー、デフォルトの継続時間を設定することも、このまま使うこともできます。',
+        saved: '{name}を更新しました。',
+        deleted: '{name}を削除しました。すでにこの状態のクリーチャーには、終了するまで残ります。',
+        notFound: '「{name}」という名前のカスタム状態はありません。',
+        exists: '「{name}」という名前の状態はすでにあります。',
+        badName:
+          '名前は40文字以内で、文字、数字、スペース、ハイフン、アポストロフィ、ピリオド、プラス記号を使用できます。先頭は文字か数字にしてください。',
+        badEmoji: '絵文字を1つだけ入力してください。空欄にすると通常の絵文字になります。',
+        defaultDuration: 'デフォルトの継続時間',
+        askEachTime: '毎回確認する',
+        btn: {
+          add: '状態を追加',
+          emoji: '絵文字を変更',
+          marker: 'マーカーを選択',
+          duration: 'デフォルトの継続時間',
+          rounds: 'ラウンド数',
+          apply: '状態を適用',
+          delete: '状態を削除',
+        },
+        prompt: { name: '状態の名前', emoji: '絵文字（空欄で通常の絵文字）' },
       },
       preset: {
         help: {
@@ -21705,12 +22402,25 @@ const ConditionTrackerMod = (() => {
           ],
           ['--reason &lt;テキスト&gt;', '有利 / 不利のみ：行に表示される理由ラベル（例：援助）'],
           ['--used &lt;状態ID&gt;', '1回限りの効果を削除し、使用済みとして告知'],
+          ['--custom', 'カスタム状態の一覧を、追加・変更・削除のボタン付きで表示'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'カスタム状態を追加または変更。絵文字、マーカー、デフォルトの継続時間は省略可能で、noneを指定するとその設定を解除',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'カスタム状態を削除。すでにこの状態のクリーチャーには、終了するまで残ります',
+          ],
         ],
       },
       standardConditions: {
         heading: '標準状態（{system}）',
         colCondition: '状態',
         none: 'このゲームシステムには標準状態が定義されていません。自由記述の効果には、カスタム効果タイプの「その他」を使用してください。',
+      },
+      customConditions: {
+        heading: 'カスタム状態',
+        body: '!condition-tracker --custom、またはメニューとウィザードの「カスタム状態」ボタンで、独自の状態を追加できます。それぞれに名前があり、絵文字、ステータスマーカー、デフォルトの継続時間も設定できます。デフォルトの継続時間を設定すると、ウィザードで継続時間を聞かれなくなります。すべてのウィザード、保存済み効果、トリガー、コマンドで、組み込みの状態と同じように使えます。ゲームシステムを変更しても、設定をリセットしても、削除されません。',
       },
       customEffects: {
         heading: 'カスタム効果タイプ',
@@ -21750,6 +22460,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 ラウンド',
             '固定のカウントダウン。基準となるトークンのターンが終わるたびに1減少',
           ],
+          ['ラウンド数', '100など、入力した任意の整数。同じ方法でカウントダウンします'],
           [
             'ソースの次のターン開始時',
             'ソーストークンの次のターンが始まった時点で失効（援助、回避など）',
@@ -22405,6 +23116,34 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: '이유 라벨 추가',
         reasonPrompt: '이유 라벨 (예: 돕기)',
         reasonCurrent: '이유: {reason}',
+        exhaustionDesc:
+          '탈진 단계가 올라갈 생물을 선택하세요. 회복할 때까지 저장된 효과로 유지됩니다.',
+      },
+      custom: {
+        title: '사용자 정의 상태',
+        intro: '직접 만든 상태입니다. 위저드에서 기본 제공 상태와 함께 표시됩니다.',
+        none: '아직 없습니다.',
+        added:
+          '{name} 상태를 추가했습니다. 이모지, 마커, 기본 지속 시간을 지정하거나 그대로 사용하세요.',
+        saved: '{name} 상태를 업데이트했습니다.',
+        deleted: '{name} 상태를 삭제했습니다. 이미 이 상태인 생물에게는 끝날 때까지 유지됩니다.',
+        notFound: '"{name}"(이)라는 사용자 정의 상태가 없습니다.',
+        exists: '"{name}"(이)라는 상태가 이미 있습니다.',
+        badName:
+          '이름은 최대 40자이며 글자, 숫자, 공백, 하이픈, 아포스트로피, 마침표, 더하기 기호를 쓸 수 있습니다. 이름은 글자나 숫자로 시작해야 합니다.',
+        badEmoji: '이모지를 하나만 입력하세요. 비워 두면 기본 이모지를 사용합니다.',
+        defaultDuration: '기본 지속 시간',
+        askEachTime: '매번 묻기',
+        btn: {
+          add: '상태 추가',
+          emoji: '이모지 변경',
+          marker: '마커 선택',
+          duration: '기본 지속 시간',
+          rounds: '라운드 수',
+          apply: '상태 적용',
+          delete: '상태 삭제',
+        },
+        prompt: { name: '상태 이름', emoji: '이모지 (비워 두면 기본 이모지)' },
       },
       preset: {
         help: {
@@ -23099,12 +23838,25 @@ const ConditionTrackerMod = (() => {
           ],
           ['--reason &lt;텍스트&gt;', '이점 / 불리점 전용: 행에 표시되는 이유 라벨 (예: 돕기)'],
           ['--used &lt;상태-id&gt;', '일회용 효과를 제거하고 사용되었음을 알립니다'],
+          ['--custom', '사용자 정의 상태 목록을 추가, 변경, 삭제 버튼과 함께 표시합니다'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            '사용자 정의 상태를 추가하거나 변경합니다. 이모지, 마커, 기본 지속 시간은 선택 사항이며, none을 입력하면 해당 값이 지워집니다',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            '사용자 정의 상태를 삭제합니다. 이미 이 상태인 생물에게는 끝날 때까지 유지됩니다',
+          ],
         ],
       },
       standardConditions: {
         heading: '표준 상태 ({system})',
         colCondition: '상태',
         none: '이 게임 시스템에 정의된 표준 상태가 없습니다. 자유 텍스트 효과에는 사용자 정의 효과 유형 ‘기타’를 사용하세요.',
+      },
+      customConditions: {
+        heading: '사용자 정의 상태',
+        body: '!condition-tracker --custom 명령어나 메뉴와 위저드의 ‘사용자 정의 상태’ 버튼으로 나만의 상태를 추가하세요. 각 상태에는 이름이 있으며 이모지, 상태 마커, 기본 지속 시간도 지정할 수 있습니다. 기본 지속 시간을 지정하면 위저드에서 지속 시간을 묻지 않습니다. 모든 위저드, 저장된 효과, 트리거, 명령어에서 기본 제공 상태와 똑같이 작동합니다. 게임 시스템을 바꾸거나 설정을 재설정해도 유지됩니다.',
       },
       customEffects: {
         heading: '사용자 정의 효과 유형',
@@ -23141,6 +23893,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10라운드',
             '고정 카운트다운. 기준 토큰의 턴이 종료될 때마다 1씩 감소합니다.',
           ],
+          ['라운드 수', '100처럼 직접 입력한 정수. 같은 방식으로 카운트다운합니다.'],
           [
             '근원의 다음 턴 시작 시',
             '근원 토큰의 다음 턴이 시작되자마자 만료됩니다(돕기, 회피 및 유사한 효과).',
@@ -23802,6 +24555,34 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Dodaj etykietę powodu',
         reasonPrompt: 'Etykieta powodu (np. Pomoc)',
         reasonCurrent: 'Powód: {reason}',
+        exhaustionDesc:
+          'Wybierz istotę, która otrzymuje poziom wyczerpania. Pozostanie on zapisanym efektem, dopóki istota nie wyzdrowieje.',
+      },
+      custom: {
+        title: 'Własne stany',
+        intro: 'Twoje własne stany, dostępne w kreatorach obok wbudowanych.',
+        none: 'Nie ma jeszcze żadnych.',
+        added:
+          '{name}: stan dodany. Nadaj mu emoji, znacznik lub domyślny czas trwania albo używaj go bez zmian.',
+        saved: '{name}: stan zaktualizowany.',
+        deleted: '{name}: stan usunięty. Istoty, które go mają, zachowają go, aż się zakończy.',
+        notFound: 'Nie ma własnego stanu o nazwie „{name}”.',
+        exists: 'Istnieje już stan o nazwie „{name}”.',
+        badName:
+          'Nazwa może mieć do 40 znaków: liter, cyfr, spacji, łączników, apostrofów, kropek i plusów. Musi zaczynać się od litery lub cyfry.',
+        badEmoji: 'Podaj jedno emoji albo zostaw puste pole, aby użyć zwykłego.',
+        defaultDuration: 'Domyślny czas trwania',
+        askEachTime: 'Pytaj za każdym razem',
+        btn: {
+          add: 'Dodaj stan',
+          emoji: 'Zmień emoji',
+          marker: 'Wybierz znacznik',
+          duration: 'Domyślny czas trwania',
+          rounds: 'Liczba rund',
+          apply: 'Zastosuj stan',
+          delete: 'Usuń stan',
+        },
+        prompt: { name: 'Nazwa stanu', emoji: 'Emoji (puste = zwykłe)' },
       },
       preset: {
         help: {
@@ -24531,12 +25312,28 @@ const ConditionTrackerMod = (() => {
             'Tylko Ułatwienie / Utrudnienie: etykieta powodu widoczna w wierszu (np. Pomoc)',
           ],
           ['--used &lt;condition-id&gt;', 'Usuń efekt jednorazowy i ogłoś jego wykorzystanie'],
+          [
+            '--custom',
+            'Pokaż listę własnych stanów z przyciskami do ich dodawania, zmieniania i usuwania',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Dodaj lub zmień własny stan. Emoji, znacznik i domyślny czas trwania są opcjonalne; aby usunąć jedno z nich, wpisz none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Usuń własny stan; istoty, które go mają, zachowają go, aż się zakończy',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standardowe stany ({system})',
         colCondition: 'Stan',
         none: 'Dla tego systemu gry nie zdefiniowano standardowych stanów. Do efektów z dowolnym tekstem użyj typu efektu Inne.',
+      },
+      customConditions: {
+        heading: 'Własne stany',
+        body: 'Dodawaj własne stany poleceniem !condition-tracker --custom lub przyciskiem Własne stany w menu i kreatorze. Każdy ma nazwę, a może też mieć emoji, znacznik statusu i domyślny czas trwania; jeśli go ma, kreator nie pyta o czas trwania. Działają tak jak wbudowane: w każdym kreatorze, jako zapisane efekty, w wyzwalaczach i w poleceniach. Zostają zachowane po zmianie systemu gry lub przywróceniu ustawień domyślnych.',
       },
       customEffects: {
         heading: 'Typy własnych efektów',
@@ -24581,6 +25378,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rund',
             'Stałe odliczanie; zmniejsza się o jeden na końcu każdej tury żetonu, z którym powiązano efekt',
+          ],
+          [
+            'Liczba rund',
+            'Dowolna wpisana liczba całkowita, na przykład 100; odliczanie działa tak samo',
           ],
           [
             'Początek następnej tury źródła',
@@ -25254,6 +26055,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Adicionar uma etiqueta de motivo',
         reasonPrompt: 'Etiqueta de motivo (ex.: Ajuda)',
         reasonCurrent: 'Motivo: {reason}',
+        exhaustionDesc:
+          'Selecione a criatura que ganha um nível de Exaustão. Fica como efeito guardado até a criatura recuperar.',
+      },
+      custom: {
+        title: 'Condições personalizadas',
+        intro:
+          'As suas próprias condições, disponíveis nos assistentes ao lado das incluídas no Mod.',
+        none: 'Ainda não há nenhuma.',
+        added:
+          '{name}: condição adicionada. Atribua-lhe um emoji, um marcador ou uma duração predefinida, ou utilize-a tal como está.',
+        saved: '{name}: condição atualizada.',
+        deleted: '{name}: condição eliminada. As criaturas que a têm mantêm-na até terminar.',
+        notFound: 'Não existe nenhuma condição personalizada com o nome «{name}».',
+        exists: 'Já existe uma condição com o nome «{name}».',
+        badName:
+          'Um nome pode ter até 40 letras, números, espaços, hífenes, apóstrofos, pontos e sinais de mais, e começa por uma letra ou um número.',
+        badEmoji: 'Introduza um único emoji, ou deixe vazio para utilizar o habitual.',
+        defaultDuration: 'Duração predefinida',
+        askEachTime: 'Perguntar sempre',
+        btn: {
+          add: 'Adicionar condição',
+          emoji: 'Alterar emoji',
+          marker: 'Escolher marcador',
+          duration: 'Duração predefinida',
+          rounds: 'Número de rondas',
+          apply: 'Aplicar condição',
+          delete: 'Eliminar condição',
+        },
+        prompt: {
+          name: 'Nome da condição',
+          emoji: 'Emoji (vazio para o habitual)',
+        },
       },
       preset: {
         help: {
@@ -25994,12 +26827,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;id-condição&gt;',
             'Remover um efeito de utilização única e anunciá-lo como usado',
           ],
+          [
+            '--custom',
+            'Listar as suas condições personalizadas, com botões para as adicionar, alterar e eliminar',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Adicionar ou alterar uma condição personalizada. O emoji, o marcador e a duração predefinida são opcionais; para limpar um deles, escreva none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Eliminar uma condição personalizada; as criaturas que a têm mantêm-na até terminar',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Condições padrão ({system})',
         colCondition: 'Condição',
         none: 'Nenhuma condição padrão definida para este sistema de jogo. Utilize o tipo de efeito personalizado Outro para efeitos de texto livre.',
+      },
+      customConditions: {
+        heading: 'Condições personalizadas',
+        body: 'Adicione as suas próprias condições com !condition-tracker --custom ou com o botão Condições personalizadas no menu e no assistente. Cada uma tem um nome e pode ter um emoji, um marcador de estado e uma duração predefinida; com uma duração predefinida, o assistente não a pergunta. Funcionam como as incluídas no Mod: em todos os assistentes, como efeitos guardados, nos gatilhos e nos comandos. São mantidas quando muda de sistema de jogo ou repõe as definições.',
       },
       customEffects: {
         heading: 'Tipos de efeitos personalizados',
@@ -26047,6 +26896,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondas',
             'Contagem decrescente fixa; diminui um a cada fim de turno do token âncora',
+          ],
+          [
+            'Número de rondas',
+            'Qualquer número inteiro que escreva, como 100; a contagem decrescente funciona da mesma forma',
           ],
           [
             'Início do próximo turno da origem',
@@ -26735,6 +27588,39 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Adicionar um rótulo de motivo',
         reasonPrompt: 'Rótulo do motivo (ex.: Ajuda)',
         reasonCurrent: 'Motivo: {reason}',
+        exhaustionDesc:
+          'Selecione a criatura que ganha um nível de Exaustão. Ele fica como efeito salvo até a criatura se recuperar.',
+      },
+      custom: {
+        title: 'Condições personalizadas',
+        intro:
+          'Suas próprias condições, disponíveis nos assistentes ao lado das que já vêm no Mod.',
+        none: 'Ainda não há nenhuma.',
+        added:
+          '{name}: condição adicionada. Dê a ela um emoji, um marcador ou uma duração padrão, ou use-a como está.',
+        saved: '{name}: condição atualizada.',
+        deleted:
+          '{name}: condição excluída. As criaturas que a têm continuam com ela até terminar.',
+        notFound: 'Não existe nenhuma condição personalizada chamada “{name}”.',
+        exists: 'Já existe uma condição chamada “{name}”.',
+        badName:
+          'Um nome pode ter até 40 letras, números, espaços, hifens, apóstrofos, pontos e sinais de mais, e começa com uma letra ou um número.',
+        badEmoji: 'Digite um único emoji, ou deixe vazio para usar o de sempre.',
+        defaultDuration: 'Duração padrão',
+        askEachTime: 'Perguntar sempre',
+        btn: {
+          add: 'Adicionar condição',
+          emoji: 'Alterar emoji',
+          marker: 'Escolher marcador',
+          duration: 'Duração padrão',
+          rounds: 'Número de rodadas',
+          apply: 'Aplicar condição',
+          delete: 'Excluir condição',
+        },
+        prompt: {
+          name: 'Nome da condição',
+          emoji: 'Emoji (vazio para o de sempre)',
+        },
       },
       preset: {
         help: {
@@ -27463,12 +28349,28 @@ const ConditionTrackerMod = (() => {
             'Somente Vantagem / Desvantagem: rótulo do motivo mostrado na linha (ex.: Ajuda)',
           ],
           ['--used &lt;id-condição&gt;', 'Remover um efeito de uso único e anunciá-lo como usado'],
+          [
+            '--custom',
+            'Listar suas condições personalizadas, com botões para adicionar, alterar e excluir',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Adicionar ou alterar uma condição personalizada. O emoji, o marcador e a duração padrão são opcionais; para limpar um deles, digite none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Excluir uma condição personalizada; as criaturas que a têm continuam com ela até terminar',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Condições padrão ({system})',
         colCondition: 'Condição',
         none: 'Nenhuma condição padrão definida para este sistema de jogo. Use o tipo de efeito personalizado Outro para efeitos de texto livre.',
+      },
+      customConditions: {
+        heading: 'Condições personalizadas',
+        body: 'Adicione suas próprias condições com !condition-tracker --custom ou com o botão Condições personalizadas no menu e no assistente. Cada uma tem um nome e pode ter um emoji, um marcador de status e uma duração padrão; com uma duração padrão, o assistente não pergunta qual usar. Elas funcionam como as que já vêm no Mod: em todos os assistentes, como efeitos salvos, nos gatilhos e nos comandos. Elas são mantidas quando você muda de sistema de jogo ou redefine as configurações.',
       },
       customEffects: {
         heading: 'Tipos de efeitos personalizados',
@@ -27510,6 +28412,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rodadas',
             'Contagem regressiva fixa; diminui um a cada fim de turno do token âncora',
+          ],
+          [
+            'Número de rodadas',
+            'Qualquer número inteiro que você digitar, como 100; a contagem regressiva funciona da mesma forma',
           ],
           [
             'Início do próximo turno da origem',
@@ -28198,6 +29104,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Добавить метку причины',
         reasonPrompt: 'Метка причины (например, Помощь)',
         reasonCurrent: 'Причина: {reason}',
+        exhaustionDesc:
+          'Выберите существо, которое получает уровень Истощения. Он хранится как сохранённый эффект, пока существо не оправится.',
+      },
+      custom: {
+        title: 'Свои состояния',
+        intro: 'Ваши собственные состояния: в мастерах они предлагаются рядом со встроенными.',
+        none: 'Пока ни одного нет.',
+        added:
+          'Состояние «{name}» добавлено. Задайте ему эмодзи, маркер или длительность по умолчанию либо используйте как есть.',
+        saved: 'Состояние «{name}» обновлено.',
+        deleted:
+          'Состояние «{name}» удалено. У существ, которые его уже получили, оно останется, пока не закончится.',
+        notFound: 'Своего состояния с названием «{name}» нет.',
+        exists: 'Состояние с названием «{name}» уже есть.',
+        badName:
+          'Название может содержать до 40 символов: буквы, цифры, пробелы, дефисы, апострофы, точки и знаки плюса. Начинаться оно должно с буквы или цифры.',
+        badEmoji: 'Введите один эмодзи или оставьте поле пустым, чтобы использовать обычный.',
+        defaultDuration: 'Длительность по умолчанию',
+        askEachTime: 'Спрашивать каждый раз',
+        btn: {
+          add: 'Добавить состояние',
+          emoji: 'Изменить эмодзи',
+          marker: 'Выбрать маркер',
+          duration: 'Задать длительность',
+          rounds: 'Количество раундов',
+          apply: 'Применить состояние',
+          delete: 'Удалить состояние',
+        },
+        prompt: {
+          name: 'Название состояния',
+          emoji: 'Эмодзи (пусто — обычный)',
+        },
       },
       preset: {
         help: {
@@ -28943,12 +29881,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;ID состояния&gt;',
             'Удалить одноразовый эффект и объявить его использованным',
           ],
+          [
+            '--custom',
+            'Показать список своих состояний с кнопками для добавления, изменения и удаления',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Добавить или изменить своё состояние. Эмодзи, маркер и длительность по умолчанию необязательны; чтобы убрать значение, укажите none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Удалить своё состояние; у существ, которые его уже получили, оно останется, пока не закончится',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Стандартные состояния ({system})',
         colCondition: 'Состояние',
         none: 'Для этой игровой системы не определены стандартные состояния. Для эффектов с произвольным текстом используйте тип «Другое».',
+      },
+      customConditions: {
+        heading: 'Свои состояния',
+        body: 'Добавляйте собственные состояния командой !condition-tracker --custom или кнопкой «Свои состояния» в меню и в мастере. У каждого есть название, а также могут быть эмодзи, маркер состояния и длительность по умолчанию; если она задана, мастер о длительности не спрашивает. Они работают так же, как встроенные: во всех мастерах, как сохранённые эффекты, в триггерах и в командах. При смене игровой системы и сбросе настроек они сохраняются.',
       },
       customEffects: {
         heading: 'Типы своих эффектов',
@@ -28994,6 +29948,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 раундов',
             'Обратный отсчёт: минус один в конце каждого хода опорного токена',
           ],
+          ['Количество раундов', 'Любое введённое целое число, например 100; отсчёт идёт так же'],
           [
             'Начало следующего хода источника',
             'Истекает, как только начинается следующий ход токена источника (Помощь, Уклонение и подобные эффекты)',
@@ -29670,6 +30625,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Añadir una etiqueta de motivo',
         reasonPrompt: 'Etiqueta de motivo (p. ej., Ayuda)',
         reasonCurrent: 'Motivo: {reason}',
+        exhaustionDesc:
+          'Selecciona la criatura que gana un nivel de agotamiento. Se conserva como efecto guardado hasta que se recupere.',
+      },
+      custom: {
+        title: 'Condiciones personalizadas',
+        intro: 'Tus propias condiciones, disponibles en los asistentes junto a las integradas.',
+        none: 'Todavía no hay ninguna.',
+        added:
+          '{name}: condición añadida. Asígnale un emoji, un marcador o una duración por defecto, o úsala tal cual.',
+        saved: '{name}: condición actualizada.',
+        deleted:
+          '{name}: condición borrada. Las criaturas que la tengan la conservan hasta que termine.',
+        notFound: 'No hay ninguna condición personalizada llamada «{name}».',
+        exists: 'Ya existe una condición llamada «{name}».',
+        badName:
+          'Un nombre puede tener hasta 40 letras, números, espacios, guiones, apóstrofos, puntos y signos más, y empieza por una letra o un número.',
+        badEmoji: 'Introduce un solo emoji, o déjalo vacío para usar el habitual.',
+        defaultDuration: 'Duración por defecto',
+        askEachTime: 'Preguntar cada vez',
+        btn: {
+          add: 'Añadir condición',
+          emoji: 'Cambiar emoji',
+          marker: 'Elegir marcador',
+          duration: 'Duración por defecto',
+          rounds: 'Número de rondas',
+          apply: 'Aplicar condición',
+          delete: 'Borrar condición',
+        },
+        prompt: {
+          name: 'Nombre de la condición',
+          emoji: 'Emoji (vacío para usar el habitual)',
+        },
       },
       preset: {
         help: {
@@ -30412,12 +31399,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;id-condición&gt;',
             'Eliminar un efecto de un solo uso y anunciarlo como usado',
           ],
+          [
+            '--custom',
+            'Mostrar tus condiciones personalizadas, con botones para añadirlas, cambiarlas y borrarlas',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Añadir o cambiar una condición personalizada. El emoji, el marcador y la duración por defecto son opcionales; para quitar uno, escribe none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Borrar una condición personalizada; las criaturas que la tengan la conservan hasta que termine',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Condiciones estándar ({system})',
         colCondition: 'Condición',
         none: 'No hay condiciones estándar definidas para este sistema de juego. Usa el tipo de efecto personalizado Otro para efectos de texto libre.',
+      },
+      customConditions: {
+        heading: 'Condiciones personalizadas',
+        body: 'Añade tus propias condiciones con !condition-tracker --custom o con el botón Condiciones personalizadas del menú y del asistente. Cada una tiene un nombre y puede tener un emoji, un marcador de estado y una duración por defecto; si tiene duración por defecto, el asistente no la pregunta. Funcionan como las integradas: en todos los asistentes, como efectos guardados, en los disparadores y en los comandos. Se conservan al cambiar de sistema de juego o restablecer los ajustes.',
       },
       customEffects: {
         heading: 'Tipos de efectos personalizados',
@@ -30465,6 +31468,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondas',
             'Cuenta atrás fija; se reduce en uno al final de cada turno de la ficha ancla',
+          ],
+          [
+            'Número de rondas',
+            'Cualquier número entero que escribas, como 100; la cuenta atrás funciona igual',
           ],
           [
             'Inicio del próximo turno del origen',
@@ -31157,6 +32164,38 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Lägg till en orsaksetikett',
         reasonPrompt: 'Orsaksetikett (t.ex. Hjälp)',
         reasonCurrent: 'Orsak: {reason}',
+        exhaustionDesc:
+          'Välj varelsen som får en nivå av utmattning. Den behålls som en sparad effekt tills varelsen återhämtar sig.',
+      },
+      custom: {
+        title: 'Anpassade tillstånd',
+        intro: 'Dina egna tillstånd, som erbjuds i guiderna bredvid de inbyggda.',
+        none: 'Det finns inga ännu.',
+        added:
+          '{name} har lagts till. Ge tillståndet en emoji, en markör eller en standardvaraktighet, eller använd det som det är.',
+        saved: '{name} har uppdaterats.',
+        deleted:
+          '{name} har tagits bort. Varelser som har tillståndet behåller det tills det upphör.',
+        notFound: 'Det finns inget anpassat tillstånd med namnet ”{name}”.',
+        exists: 'Det finns redan ett tillstånd med namnet ”{name}”.',
+        badName:
+          'Ett namn kan ha upp till 40 bokstäver, siffror, mellanslag, bindestreck, apostrofer, punkter och plustecken och måste börja med en bokstav eller siffra.',
+        badEmoji: 'Ange en enda emoji, eller lämna fältet tomt för den vanliga.',
+        defaultDuration: 'Standardvaraktighet',
+        askEachTime: 'Fråga varje gång',
+        btn: {
+          add: 'Lägg till tillstånd',
+          emoji: 'Byt emoji',
+          marker: 'Välj markör',
+          duration: 'Standardvaraktighet',
+          rounds: 'Antal rundor',
+          apply: 'Applicera tillstånd',
+          delete: 'Ta bort tillstånd',
+        },
+        prompt: {
+          name: 'Tillståndets namn',
+          emoji: 'Emoji (tomt för den vanliga)',
+        },
       },
       preset: {
         help: {
@@ -31885,12 +32924,28 @@ const ConditionTrackerMod = (() => {
             '--used &lt;condition-id&gt;',
             'Ta bort en engångseffekt och meddela att den har använts',
           ],
+          [
+            '--custom',
+            'Lista dina anpassade tillstånd, med knappar för att lägga till, ändra och ta bort dem',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Lägg till eller ändra ett anpassat tillstånd. Emoji, markör och standardvaraktighet är valfria; rensa ett värde med none',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Ta bort ett anpassat tillstånd; varelser som har det behåller det tills det upphör',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standardtillstånd ({system})',
         colCondition: 'Tillstånd',
         none: 'Inga standardtillstånd är definierade för detta spelsystem. Använd effekttypen Annat för effekter i fritext.',
+      },
+      customConditions: {
+        heading: 'Anpassade tillstånd',
+        body: 'Lägg till egna tillstånd med !condition-tracker --custom eller knappen Anpassade tillstånd i menyn och guiden. Varje tillstånd har ett namn och kan ha en emoji, en statusmarkör och en standardvaraktighet; med en standardvaraktighet frågar guiden inte efter varaktigheten. De fungerar som de inbyggda: i alla guider, som sparade effekter, i utlösare och i kommandon. De behålls när du byter spelsystem eller återställer inställningarna.',
       },
       customEffects: {
         heading: 'Anpassade effekttyper',
@@ -31927,6 +32982,10 @@ const ConditionTrackerMod = (() => {
           ['Slutet av målets nästa tur', 'Löper ut när måltokens nästa tur slutar i initiativet'],
           ['Slutet av källans nästa tur', 'Löper ut när källtokens nästa tur slutar i initiativet'],
           ['1 / 2 / 3 / 10 rundor', 'Fast nedräkning; ett steg varje gång ankartokens tur slutar'],
+          [
+            'Antal rundor',
+            'Valfritt heltal som du skriver in, till exempel 100; räknar ned på samma sätt',
+          ],
           [
             'Början av källans nästa tur',
             'Löper ut så snart källtokens nästa tur börjar (Hjälp, Dodge och liknande effekter)',
@@ -32608,6 +33667,37 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Neden etiketi ekle',
         reasonPrompt: 'Neden etiketi (örn. Yardım)',
         reasonCurrent: 'Neden: {reason}',
+        exhaustionDesc:
+          'Bir Bitkinlik seviyesi kazanan yaratığı seçin. Yaratık iyileşene kadar kayıtlı etki olarak tutulur.',
+      },
+      custom: {
+        title: 'Özel Durumlar',
+        intro: 'Sihirbazlarda yerleşik durumların yanında sunulan kendi durumlarınız.',
+        none: 'Henüz özel durum yok.',
+        added:
+          '{name} eklendi. Bir emoji, işaretçi veya varsayılan süre belirleyin ya da olduğu gibi kullanın.',
+        saved: '{name} güncellendi.',
+        deleted: '{name} silindi. Bu durumdaki yaratıklarda sona erene kadar kalır.',
+        notFound: '“{name}” adında bir özel durum yok.',
+        exists: '“{name}” adında bir durum zaten var.',
+        badName:
+          'Bir ad en fazla 40 harf, rakam, boşluk, tire, kesme işareti, nokta ve artı işareti içerebilir ve bir harf veya rakamla başlar.',
+        badEmoji: 'Tek bir emoji girin veya her zamanki emoji için boş bırakın.',
+        defaultDuration: 'Varsayılan Süre',
+        askEachTime: 'Her Seferinde Sor',
+        btn: {
+          add: 'Durum Ekle',
+          emoji: 'Emojiyi Değiştir',
+          marker: 'İşaretçi Seç',
+          duration: 'Varsayılan Süre',
+          rounds: 'Raunt Sayısı',
+          apply: 'Durumu Uygula',
+          delete: 'Durumu Sil',
+        },
+        prompt: {
+          name: 'Durumun adı',
+          emoji: 'Emoji (her zamanki için boş bırakın)',
+        },
       },
       preset: {
         help: {
@@ -33335,12 +34425,25 @@ const ConditionTrackerMod = (() => {
             'Yalnızca Avantaj / Dezavantaj: satırda gösterilen neden etiketi (örn. Yardım)',
           ],
           ['--used &lt;durum-kimliği&gt;', 'Tek kullanımlık etkiyi kaldır ve kullanıldığını duyur'],
+          ['--custom', 'Özel durumlarınızı ekleme, değiştirme ve silme düğmeleriyle listele'],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            'Özel durum ekle veya değiştir. Emoji, işaretçi ve varsayılan süre isteğe bağlıdır; birini temizlemek için none yazın',
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Özel bir durumu sil; bu durumdaki yaratıklarda sona erene kadar kalır',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Standart Durumlar ({system})',
         colCondition: 'Durum',
         none: 'Bu oyun sistemi için tanımlı standart durum yok. Serbest metinli etkiler için “Diğer” özel etki türünü kullanın.',
+      },
+      customConditions: {
+        heading: 'Özel Durumlar',
+        body: '!condition-tracker --custom komutuyla veya menüdeki ve sihirbazdaki Özel Durumlar düğmesiyle kendi durumlarınızı ekleyin. Her birinin bir adı vardır; ayrıca emojisi, durum işaretçisi ve varsayılan süresi olabilir. Varsayılan süresi varsa sihirbaz süre sormaz. Yerleşik durumlar gibi çalışırlar: tüm sihirbazlarda, kayıtlı etki olarak, tetikleyicilerde ve komutlarda. Oyun sistemini değiştirdiğinizde veya ayarları sıfırladığınızda korunurlar.',
       },
       customEffects: {
         heading: 'Özel Etki Türleri',
@@ -33385,6 +34488,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 raunt',
             'Sabit geri sayım; bağlı olduğu tokenın her tur sonunda bir azalır',
+          ],
+          [
+            'Raunt sayısı',
+            'Yazdığınız herhangi bir tam sayı, örneğin 100; aynı şekilde geri sayar',
           ],
           [
             'Kaynağın sonraki turunun başı',
@@ -34071,6 +35178,35 @@ const ConditionTrackerMod = (() => {
         addReasonBtn: 'Додати мітку причини',
         reasonPrompt: 'Мітка причини (наприклад, Допомога)',
         reasonCurrent: 'Причина: {reason}',
+        exhaustionDesc:
+          'Виберіть істоту, яка отримує рівень Виснаження. Він тримається як збережений ефект, доки істота не оговтається.',
+      },
+      custom: {
+        title: 'Власні стани',
+        intro: 'Ваші власні стани: у майстрах вони пропонуються поруч із вбудованими.',
+        none: 'Поки що немає жодного.',
+        added:
+          'Стан «{name}» додано. Задайте йому емодзі, маркер чи стандартну тривалість або використовуйте як є.',
+        saved: 'Стан «{name}» оновлено.',
+        deleted:
+          'Стан «{name}» видалено. В істот, які його вже отримали, він залишиться, доки не закінчиться.',
+        notFound: 'Власного стану з назвою «{name}» немає.',
+        exists: 'Стан із назвою «{name}» уже є.',
+        badName:
+          'Назва може містити до 40 символів: літери, цифри, пробіли, дефіси, апострофи, крапки та знаки плюс. Починатися вона має з літери або цифри.',
+        badEmoji: 'Введіть один емодзі або залиште поле порожнім, щоб використовувати звичайний.',
+        defaultDuration: 'Стандартна тривалість',
+        askEachTime: 'Запитувати щоразу',
+        btn: {
+          add: 'Додати стан',
+          emoji: 'Змінити емодзі',
+          marker: 'Вибрати маркер',
+          duration: 'Стандартна тривалість',
+          rounds: 'Кількість раундів',
+          apply: 'Застосувати стан',
+          delete: 'Видалити стан',
+        },
+        prompt: { name: 'Назва стану', emoji: 'Емодзі (порожньо — звичайний)' },
       },
       preset: {
         help: {
@@ -34801,12 +35937,28 @@ const ConditionTrackerMod = (() => {
             'Лише Перевага / Перешкода: мітка причини, що показується в рядку (наприклад, Допомога)',
           ],
           ['--used &lt;ID стану&gt;', 'Видалити одноразовий ефект і оголосити його використаним'],
+          [
+            '--custom',
+            'Показати список власних станів із кнопками для додавання, зміни та видалення',
+          ],
+          [
+            '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+            "Додати або змінити власний стан. Емодзі, маркер і стандартна тривалість необов'язкові; щоб прибрати значення, вкажіть none",
+          ],
+          [
+            '--custom delete &lt;name&gt;',
+            'Видалити власний стан; в істот, які його вже отримали, він залишиться, доки не закінчиться',
+          ],
         ],
       },
       standardConditions: {
         heading: 'Стандартні стани ({system})',
         colCondition: 'Стан',
         none: 'Для цієї ігрової системи не визначено стандартних станів. Для ефектів із довільним текстом використовуйте тип «Інше».',
+      },
+      customConditions: {
+        heading: 'Власні стани',
+        body: 'Додавайте власні стани командою !condition-tracker --custom або кнопкою «Власні стани» в меню та в майстрі. Кожен має назву, а також може мати емодзі, маркер стану та стандартну тривалість; якщо її задано, майстер про тривалість не запитує. Вони працюють так само, як вбудовані: в усіх майстрах, як збережені ефекти, у тригерах і в командах. Після зміни ігрової системи чи скидання налаштувань вони зберігаються.',
       },
       customEffects: {
         heading: 'Типи власних ефектів',
@@ -34849,6 +36001,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 раундів',
             'Зворотний відлік: мінус один наприкінці кожного ходу опорного токена',
           ],
+          ['Кількість раундів', 'Будь-яке введене ціле число, наприклад 100; відлік іде так само'],
           [
             'Початок наступного ходу джерела',
             'Завершується, щойно починається наступний хід токена джерела (Допомога, Ухилення та подібні ефекти)',
@@ -36667,6 +37820,7 @@ const ConditionTrackerMod = (() => {
         'Stunned',
         'Blinded',
         'Charmed',
+        'Deafened',
         'Frightened',
         'Incapacitated',
         'Invisible',
@@ -36705,6 +37859,12 @@ const ConditionTrackerMod = (() => {
       Stunned: { past: 'stunned', verb: 'stuns', icon: '[Stn]', emoji: '😵' },
       Blinded: { past: 'blinded', verb: 'blinds', icon: '[B]', emoji: '🙈' },
       Charmed: { past: 'charmed', verb: 'charms', icon: '[C]', emoji: '😍' },
+      Deafened: {
+        past: 'deafened',
+        verb: 'deafens',
+        icon: '[Df]',
+        emoji: '🙉',
+      },
       Frightened: {
         past: 'frightened',
         verb: 'frightens',
@@ -36779,6 +37939,7 @@ const ConditionTrackerMod = (() => {
       Stunned: 'pummeled',
       Blinded: 'bleeding-eye',
       Charmed: 'chained-heart',
+      Deafened: 'edge-crack',
       Frightened: 'screaming',
       Incapacitated: 'interdiction',
       Invisible: 'ninja-mask',
@@ -39702,7 +40863,8 @@ const ConditionTrackerMod = (() => {
       isRecord(existing.config) &&
       Array.isArray(existing.active) &&
       isRecord(existing.runtime) &&
-      isRecord(existing.notices)
+      isRecord(existing.notices) &&
+      Array.isArray(existing.customConditions)
     ) {
       return existing;
     }
@@ -39725,6 +40887,10 @@ const ConditionTrackerMod = (() => {
 
     if (!Array.isArray(trackerState.active)) {
       trackerState.active = [];
+    }
+
+    if (!Array.isArray(trackerState.customConditions)) {
+      trackerState.customConditions = [];
     }
 
     if (!isRecord(trackerState.runtime)) {
@@ -39790,6 +40956,22 @@ const ConditionTrackerMod = (() => {
         typeof nextConfig.exhaustionHomebrew === 'string' ? nextConfig.exhaustionHomebrew : '',
       markers: { ...defaults.markers, ...markers },
     };
+  }
+
+  /**
+   * Returns a game system's default markers, with the ones the GM gave to
+   * custom conditions, which belong to no system.
+   *
+   * @param {string} gameSystem Game system id.
+   * @returns {object} Marker of each condition.
+   */
+  function defaultMarkers(gameSystem) {
+    const { config, customConditions } = ensureState();
+    const markers = { ...getSystemProfile(gameSystem).DEFAULT_MARKERS };
+    for (const { name } of customConditions) {
+      if (Object.hasOwn(config.markers, name)) markers[name] = config.markers[name];
+    }
+    return markers;
   }
 
   /**
@@ -39879,9 +41061,7 @@ const ConditionTrackerMod = (() => {
 
     if (changed('gameSystem') && VALID_GAME_SYSTEMS.has(options.gameSystem)) {
       nextConfig.gameSystem = options.gameSystem;
-      nextConfig.markers = {
-        ...getSystemProfile(options.gameSystem).DEFAULT_MARKERS,
-      };
+      nextConfig.markers = defaultMarkers(options.gameSystem);
     }
 
     for (const key of BOOLEAN_SETTINGS) {
@@ -41333,6 +42513,117 @@ const ConditionTrackerMod = (() => {
     );
   }
 
+  // Custom conditions: the ones a GM adds to the game system's own. They are
+  // kept in state.ConditionTracker.customConditions, apart from the settings,
+  // so resetting those or changing game system does not lose them. Their
+  // markers are in config.markers, beside every other condition's.
+
+  /**
+   * @typedef {object} CustomCondition
+   * @property {string} name Name, as the GM typed it; also its canonical name.
+   * @property {string} emoji Emoji for its rows, or '' for the usual one.
+   * @property {string} duration Duration it is applied with, or '' to ask.
+   */
+
+  // Letters and digits of any script, with what names join them by. Nothing
+  // that would end a chat button, a Roll20 query or a [Trigger] header.
+  const NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’.+-]*$/u;
+  const NAME_MAX = 40;
+  const EMOJI_MAX = 8;
+
+  /**
+   * Returns the GM's custom conditions, by name.
+   *
+   * @returns {CustomCondition[]} Custom conditions.
+   */
+  function getCustomConditions() {
+    return [...ensureState().customConditions].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /**
+   * Finds a custom condition by name.
+   *
+   * @param {*} name Name, in any case.
+   * @returns {CustomCondition|null} Custom condition, or null.
+   */
+  function findCustomCondition(name) {
+    const key = normalizeKey(name);
+    return ensureState().customConditions.find((c) => normalizeKey(c.name) === key) || null;
+  }
+
+  /**
+   * Returns the names of the custom conditions to offer in a game system: all
+   * but those the system has a condition of its own for.
+   *
+   * @param {object} profile Active system profile.
+   * @returns {string[]} Names.
+   */
+  function customConditionNames(profile) {
+    const own = new Set(
+      [...profile.STANDARD_CONDITIONS, ...CANONICAL_CUSTOM_TYPES, CONDITION_EXHAUSTION].map(
+        normalizeKey
+      )
+    );
+    return getCustomConditions()
+      .map((c) => c.name)
+      .filter((name) => !own.has(normalizeKey(name)));
+  }
+
+  /**
+   * Returns the duration a condition is applied with when none is given.
+   *
+   * @param {string} condition Canonical condition.
+   * @returns {string} Duration, or ''.
+   */
+  function defaultDuration(condition) {
+    return findCustomCondition(condition)?.duration || '';
+  }
+
+  /**
+   * Whether a name can be used in commands, buttons and trigger headers.
+   *
+   * @param {string} name Name.
+   * @returns {boolean} True when it can.
+   */
+  function isUsableName(name) {
+    // A name such as "constructor" would find something in every plain object
+    return name.length <= NAME_MAX && NAME.test(name) && !name.includes('--') && !(name in {});
+  }
+
+  /**
+   * Whether a text can stand as a condition's emoji.
+   *
+   * @param {string} emoji Text.
+   * @returns {boolean} True for a short text without letters, spaces or markup.
+   */
+  function isUsableEmoji(emoji) {
+    return [...emoji].length <= EMOJI_MAX && !/[\p{L}\s<>&"'{}|[\]]/u.test(emoji);
+  }
+
+  /**
+   * Adds a custom condition.
+   *
+   * @param {CustomCondition} condition Custom condition.
+   * @returns {void}
+   */
+  function addCustomCondition(condition) {
+    ensureState().customConditions.push(condition);
+  }
+
+  /**
+   * Deletes a custom condition.
+   *
+   * @param {string} name Name.
+   * @returns {void}
+   */
+  function deleteCustomCondition(name) {
+    const trackerState = ensureState();
+    const key = normalizeKey(name);
+    trackerState.customConditions = trackerState.customConditions.filter(
+      (c) => normalizeKey(c.name) !== key
+    );
+  }
+
   /**
    * Returns the system profile for the currently configured game system.
    *
@@ -41365,7 +42656,8 @@ const ConditionTrackerMod = (() => {
 
   /**
    * Returns the canonical condition label for user input.
-   * Checks canonical custom types first, then the active system's standard conditions.
+   * Checks canonical custom types first, then the active system's standard
+   * conditions, then the GM's custom conditions.
    *
    * @param {string} value The condition label from chat.
    * @returns {string} The canonical label or an empty string.
@@ -41385,7 +42677,21 @@ const ConditionTrackerMod = (() => {
       }
     }
 
-    return '';
+    return findCustomCondition(value)?.name || '';
+  }
+
+  /**
+   * Returns the conditions the active game system offers: its own, then the
+   * GM's custom ones.
+   *
+   * @returns {{standard: string[], custom: string[]}} Canonical conditions.
+   */
+  function offeredConditions() {
+    const profile = activeProfile();
+    return {
+      standard: [...profile.STANDARD_CONDITIONS],
+      custom: customConditionNames(profile),
+    };
   }
 
   /**
@@ -41420,8 +42726,9 @@ const ConditionTrackerMod = (() => {
   /**
    * Returns the effect to name in a "{source} applies {effect} to {target}"
    * sentence, or '' for a condition with its own wording. Custom effects are
-   * named by their text. In languages other than English, so is a condition
-   * the locale has no verb for, rather than mixing in the English verb.
+   * named by their text. So is a condition there is no verb for: the GM's own,
+   * and in languages other than English one the locale has none for, rather
+   * than mixing in the English verb.
    *
    * @param {object} details Display details or condition record.
    * @param {string} locale Locale string.
@@ -41432,8 +42739,8 @@ const ConditionTrackerMod = (() => {
     if (isCustomTextCondition(condition)) return details.customText;
     const isWorded =
       isAdvantageType(condition) ||
-      getLocale(locale) === DEFAULT_LOCALE ||
-      getConditionLocalData(condition, locale);
+      getConditionLocalData(condition, locale) ||
+      (getLocale(locale) === DEFAULT_LOCALE && activeProfile().CONDITION_DATA[condition]);
     return isWorded ? '' : getConditionLabel(condition, locale);
   }
 
@@ -41458,8 +42765,8 @@ const ConditionTrackerMod = (() => {
    * @returns {string} Emoji character.
    */
   function getConditionEmoji(condition) {
-    const data = activeProfile().CONDITION_DATA[condition];
-    return data ? data.emoji : '✨';
+    const data = activeProfile().CONDITION_DATA[condition] || findCustomCondition(condition);
+    return data?.emoji || '✨';
   }
 
   /**
@@ -42026,6 +43333,679 @@ const ConditionTrackerMod = (() => {
     }
 
     return t('ui.dur.turnsRemaining', locale, { n: duration.remaining });
+  }
+
+  // Zebra rows of the handout's tables, on the house slate card.
+  const ROW_EVEN = '#222c38';
+  const ROW_ODD = '#1b232d';
+  // Command words and option names (house code colour).
+  const COLOR_CODE = '#ffd58a';
+
+  const TH = `padding:7px 10px;text-align:left;color:${COLOR_HEADER_TEXT};font-weight:bold;`;
+
+  const STYLE = {
+    outer: `font-family:Arial,sans-serif;background-color:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;line-height:1.5;`,
+    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
+    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
+    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
+    h3: `color:${COLOR_HEADER_TEXT};margin:12px 0 6px 0;font-size:1.05em;`,
+    example: `font-family:monospace;direction:ltr;unicode-bidi:embed;text-align:left;color:${COLOR_CODE};background-color:${ROW_EVEN};padding:8px 10px;border-radius:4px;margin:0 0 8px 0;`,
+    h2first: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:0 0 8px 0;font-size:1.25em;`,
+    body: `color:${COLOR_TEXT};line-height:1.6;margin-top:0;`,
+    intro: `color:${COLOR_MUTED};font-size:0.9em;margin-top:0;`,
+    table: 'width:100%;border-collapse:collapse;font-size:0.9em;margin-bottom:8px;',
+    tableSmall: 'width:100%;border-collapse:collapse;font-size:0.85em;',
+    thRow: `background-color:${COLOR_HEADER_BG};`,
+    th: TH,
+    spacer: 'padding:3px;',
+    footer: `margin-top:16px;padding-top:8px;border-top:1px solid ${COLOR_BORDER};text-align:center;color:${COLOR_MUTED};font-size:0.85em;`,
+    footerP: 'margin:0;line-height:1.8;',
+    // Same border width as btnDark, so the highlighted language button is the same size.
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  };
+
+  /**
+   * Returns the alternating row background color.
+   *
+   * @param {boolean} even Whether the row is even.
+   * @returns {string} Hex color for the row background.
+   */
+  function row(even) {
+    return even ? ROW_EVEN : ROW_ODD;
+  }
+
+  /**
+   * Builds inline text direction styles for localized handouts.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} Inline CSS direction and alignment.
+   */
+  function getDirectionStyle(locale) {
+    return isRtlLocale(locale)
+      ? 'direction:rtl;text-align:right;'
+      : 'direction:ltr;text-align:left;';
+  }
+
+  /**
+   * Returns the localized table header style.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} Inline CSS for table headers.
+   */
+  function getThStyle(locale) {
+    return isRtlLocale(locale) ? STYLE.th.replace('text-align:left', 'text-align:right') : STYLE.th;
+  }
+
+  /**
+   * Builds a two-column or three-column handout table.
+   *
+   * @param {string[]} headers Table header labels.
+   * @param {string[][]} rows Table rows.
+   * @param {string[]} [widths] Optional column widths.
+   * @param {string} locale Locale code.
+   * @returns {string} Table HTML.
+   */
+  function buildTable(headers, rows, widths, locale) {
+    const thCells = headers
+      .map((h, i) => {
+        const w = widths?.[i] ? `width:${widths[i]};` : '';
+        return `<th style="${getThStyle(locale)}${w}">${h}</th>`;
+      })
+      .join('');
+    const bodyRows = rows
+      .map((cells, ri) => {
+        const bg = row(ri % 2 === 0);
+        const tds = cells
+          .map((cell, ci) => {
+            const isFirst = ci === 0;
+            const style = isFirst
+              ? `padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};`
+              : `padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};`;
+            return `<td style="${style}">${cell}</td>`;
+          })
+          .join('');
+        return `<tr>${tds}</tr>`;
+      })
+      .join('');
+    return `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">${thCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  }
+
+  /**
+   * Builds a table of conditions: the active game system's, or the GM's own.
+   *
+   * @param {string[]} conditions Canonical conditions.
+   * @param {object} profile Active system profile.
+   * @param {string} colLabel Header label for condition columns.
+   * @param {string} locale Locale code.
+   * @returns {string} Condition table HTML.
+   */
+  function buildConditionTable(conditions, profile, colLabel, locale) {
+    if (conditions.length === 0) {
+      const bg = row(true);
+      const msg = escapeHtml(t('handout.standardConditions.none', locale));
+      return `<table style="${STYLE.tableSmall}"><tbody><tr><td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};" colspan="2">${msg}</td></tr></tbody></table>`;
+    }
+    const half = Math.ceil(conditions.length / 2);
+    const left = conditions.slice(0, half);
+    const right = conditions.slice(half);
+    const rows = left.map((lc, i) => {
+      const bg = row(i % 2 === 0);
+      const cell = (condition) =>
+        `<td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(conditionLabel(condition, profile, locale))}</td>`;
+      return `<tr>${cell(lc)}${cell(right[i])}</tr>`;
+    });
+
+    const thStyle = `${getThStyle(locale)}width:50%;`;
+    const safeLabel = escapeHtml(colLabel);
+    return `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}"><th style="${thStyle}">${safeLabel}</th><th style="${thStyle}">${safeLabel}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  }
+
+  /**
+   * Builds a condition's label for the standard conditions table: its emoji
+   * (or ✨) and its name in the locale.
+   *
+   * @param {string|undefined} condition Condition key; empty cell when missing.
+   * @param {object} profile Active system profile.
+   * @param {string} locale Locale code.
+   * @returns {string} Plain-text label.
+   */
+  function conditionLabel(condition, profile, locale) {
+    if (!condition) return '';
+    return `${getConditionEmoji(condition)} ${getConditionDisplayName(condition, profile, locale)}`;
+  }
+
+  /**
+   * Builds the default status marker mapping table for the active game system.
+   *
+   * @param {object} profile Active system profile.
+   * @param {string} colCondition Condition column label.
+   * @param {string} colMarker Marker column label.
+   * @param {string} locale Locale code.
+   * @returns {string} Marker table HTML.
+   */
+  function buildMarkersTable(profile, colCondition, colMarker, locale) {
+    const entries = Object.entries(profile.DEFAULT_MARKERS);
+    if (entries.length === 0) {
+      const bg = row(true);
+      const msg = escapeHtml(t('handout.defaultMarkers.none', locale));
+      return `<table style="${STYLE.tableSmall}"><tbody><tr><td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};" colspan="2">${msg}</td></tr></tbody></table>`;
+    }
+    const rows = entries
+      .map(([condition, marker], i) => {
+        const data = profile.CONDITION_DATA[condition];
+        const emoji = data ? data.emoji : '';
+        const bg = row(i % 2 === 0);
+        const label = getConditionDisplayName(condition, profile, locale);
+        return (
+          `<tr>` +
+          `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(emoji)} ${escapeHtml(label)}</td>` +
+          `<td style="padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};">${escapeHtml(marker)}</td>` +
+          `</tr>`
+        );
+      })
+      .join('');
+    return (
+      `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">` +
+      `<th style="${getThStyle(locale)}width:50%;">${escapeHtml(colCondition)}</th>` +
+      `<th style="${getThStyle(locale)}">${escapeHtml(colMarker)}</th>` +
+      `</tr></thead><tbody>${rows}</tbody></table>`
+    );
+  }
+
+  /**
+   * Builds the quick-start command table.
+   *
+   * @param {string} colCommand Command column label.
+   * @param {string} colDesc Description column label.
+   * @param {string[][]} rows Quick-start rows.
+   * @param {string} locale Locale code.
+   * @returns {string} Quick-start table HTML.
+   */
+  function buildQuickStartTable(colCommand, colDesc, rows, locale) {
+    const thStyle = getThStyle(locale);
+    const bodyRows = rows
+      .map(([cmd, desc], i) => {
+        const bg = row(i % 2 === 0);
+        return (
+          `<tr>` +
+          `<td style="padding:7px 10px;background-color:${bg};border-radius:4px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};white-space:nowrap;width:45%;">${cmd}</td>` +
+          `<td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};">${desc}</td>` +
+          `</tr>` +
+          `<tr><td colspan="2" style="${STYLE.spacer}"></td></tr>`
+        );
+      })
+      .join('');
+    return (
+      `<table style="${STYLE.table}"><thead><tr style="${STYLE.thRow}">` +
+      `<th style="${thStyle}width:45%;">${colCommand}</th><th style="${thStyle}">${colDesc}</th>` +
+      `</tr></thead><tbody>${bodyRows}</tbody></table>`
+    );
+  }
+
+  /**
+   * Builds the examples table for common macro patterns.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Examples section HTML.
+   */
+  function buildExamplesSection(hs, hr, locale) {
+    const rows = hr('examples.rows');
+    return `<h2 style="${STYLE.h2}">${hs('examples.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('examples.intro')}</p>
+    ${buildTable([hs('examples.colMacro'), hs('examples.colEvent')], rows, ['52%', '48%'], locale)}`;
+  }
+
+  /**
+   * Builds a Twemoji asset URL for a locale flag.
+   *
+   * @param {string} flag Unicode regional-indicator flag.
+   * @returns {string} SVG asset URL or an empty string.
+   */
+  function flagAssetUrl$1(flag) {
+    const codepoints = Array.from(String(flag || '').trim())
+      .map((character) => character.codePointAt(0).toString(16))
+      .join('-');
+    return codepoints
+      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
+      : '';
+  }
+
+  /**
+   * Builds an accessible flag image label for a locale.
+   *
+   * @param {object} locale Locale metadata.
+   * @returns {string} Trusted locale flag HTML.
+   */
+  function buildLocaleFlag(locale) {
+    const label = escapeHtml(locale.flagLabel || locale.name);
+    const url = flagAssetUrl$1(locale.flag);
+    if (!url) {
+      return '';
+    }
+    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+  }
+
+  /**
+   * Builds the first cell of a Languages-table row: the flag and code as a
+   * button that switches the Mod to that language. The language in use is a
+   * primary button; the others are secondary ones.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale code in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} --config language ${locale.code}`;
+    // Block width so every code button fills its cell and the column lines up.
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;width:6em;box-sizing:border-box;margin:0;text-align:center;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
+   * Builds the Languages table: Code (flag and code, as a switch button) |
+   * Language (English name) | Native name, in LOCALE_DEFINITIONS order.
+   *
+   * @param {string} locale Locale in use, for the headings and the highlight.
+   * @returns {string} Locale table HTML.
+   */
+  function buildLocalesTable(locale) {
+    const rows = LOCALE_DEFINITIONS.map((definition) => [
+      buildLocaleButton(definition, locale),
+      escapeHtml(definition.name),
+      escapeHtml(definition.nativeName || definition.name),
+    ]);
+    return buildTable(
+      [
+        t('handout.availableLocales.colCode', locale),
+        t('handout.availableLocales.colLanguage', locale),
+        t('handout.availableLocales.colNative', locale),
+      ],
+      rows,
+      ['22%', '39%', '39%'],
+      locale
+    );
+  }
+
+  /**
+   * Builds the command reference section.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildCommandsReferenceSection(hs, hr, locale) {
+    const rows = hr('commandsRef.rows');
+    return `<h2 style="${STYLE.h2}">${hs('commandsRef.heading')}</h2>
+    ${buildTable([hs('commandsRef.colFlag'), hs('commandsRef.colDesc')], rows, ['42%'], locale)}`;
+  }
+
+  /**
+   * Builds the custom effect type section.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildCustomEffectsSection(hs, hr, locale) {
+    const rows = hr('customEffects.rows');
+    return `<h2 style="${STYLE.h2}">${hs('customEffects.heading')}</h2>
+    ${buildTable([hs('customEffects.colType'), hs('customEffects.colNotes')], rows, ['30%'], locale)}`;
+  }
+
+  /**
+   * Builds the duration option section.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildDurationOptionsSection(hs, hr, locale) {
+    const rows = hr('durationOptions.rows');
+    return `<h2 style="${STYLE.h2}">${hs('durationOptions.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('durationOptions.intro')}</p>
+    ${buildTable([hs('durationOptions.colOption'), hs('durationOptions.colBehaviour')], rows, ['40%'], locale)}`;
+  }
+
+  /**
+   * Builds the saved effects section: visibility, scope, combat rows,
+   * Exhaustion, commands and reminders.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildSavedEffectsSection(hs, hr, locale) {
+    const h3 = (key) => `<h3 style="${STYLE.h3}">${hs(key)}</h3>`;
+    const para = (key) => `<p style="${STYLE.body}">${hs(key)}</p>`;
+    return `<h2 style="${STYLE.h2}">${hs('savedEffects.heading')}</h2>
+    ${para('savedEffects.intro')}
+    ${h3('savedEffects.visibility.heading')}
+    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.visibility.rows'), ['20%'], locale)}
+    ${h3('savedEffects.scope.heading')}
+    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.scope.rows'), ['20%'], locale)}
+    ${h3('savedEffects.combat.heading')}
+    ${para('savedEffects.combat.body')}
+    ${h3('savedEffects.exhaustion.heading')}
+    ${para('savedEffects.exhaustion.body')}
+    ${h3('savedEffects.commands.heading')}
+    <p style="${STYLE.intro}">${hs('savedEffects.commands.intro')}</p>
+    ${buildQuickStartTable(hs('quickStart.colCommand'), hs('quickStart.colDesc'), hr('savedEffects.commands.rows'), locale)}
+    ${h3('savedEffects.reminders.heading')}
+    ${para('savedEffects.reminders.body')}`;
+  }
+
+  /**
+   * Builds the triggers section: an example block, what its lines mean, the
+   * placeholders and the rules triggers follow.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildTriggersSection(hs, hr, locale) {
+    const example = hr('triggers.example.lines')
+      .map((line) => escapeHtml(line))
+      .join('<br>');
+    const columns = [hs('triggers.colLine'), hs('triggers.colMeaning')];
+    return `<h2 style="${STYLE.h2}">${hs('triggers.heading')}</h2>
+    <p style="${STYLE.body}">${hs('triggers.intro')}</p>
+    <h3 style="${STYLE.h3}">${hs('triggers.example.heading')}</h3>
+    <p style="${STYLE.example}">${example}</p>
+    ${buildTable(columns, hr('triggers.rows'), ['30%'], locale)}
+    <h3 style="${STYLE.h3}">${hs('triggers.placeholders.heading')}</h3>
+    ${buildTable(columns, hr('triggers.placeholders.rows'), ['40%'], locale)}
+    <p style="${STYLE.intro}">${hs('triggers.notes')}</p>`;
+  }
+
+  /**
+   * Builds the configuration section.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildConfigurationSection(hs, hr, locale) {
+    const rows = hr('configuration.rows');
+    const threeCol = rows
+      .map(([opt, vals, desc], i) => {
+        const bg = row(i % 2 === 0);
+        return (
+          `<tr>` +
+          `<td style="padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};">${opt}</td>` +
+          `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${vals}</td>` +
+          `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${desc}</td>` +
+          `</tr>`
+        );
+      })
+      .join('');
+    return (
+      `<h2 style="${STYLE.h2}">${hs('configuration.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('configuration.intro')}</p>
+    <table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">` +
+      `<th style="${getThStyle(locale)}width:30%;">${hs('configuration.colOption')}</th>` +
+      `<th style="${getThStyle(locale)}width:25%;">${hs('configuration.colValues')}</th>` +
+      `<th style="${getThStyle(locale)}">${hs('configuration.colDesc')}</th>` +
+      `</tr></thead><tbody>${threeCol}</tbody></table>`
+    );
+  }
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it.
+   * The Mod's icon is the handout's journal avatar, which Roll20 shows above the
+   * notes and in the Journal list, so the header does not repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Gives a handout the Mod's journal icon unless it already has it. Roll20
+   * stores the avatar as .../max.webp?<number>, so compare by the image path.
+   *
+   * @param {object} handout Roll20 handout object.
+   * @returns {void}
+   */
+  function ensureHandoutIcon(handout) {
+    if (!HANDOUT_ICON) return;
+    const avatar = String(handout.get('avatar') || '');
+    if (!avatar.includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
+  }
+
+  /**
+   * Applies all handout fields that Condition Tracker owns.
+   *
+   * @param {object} handout Roll20 handout object.
+   * @param {string} html Handout notes HTML.
+   * @returns {void}
+   */
+  function updateHandoutObject(handout, html) {
+    handout.set({
+      name: HANDOUT_NAME,
+      inplayerjournals: '',
+      controlledby: '',
+    });
+    handout.set('notes', html);
+    ensureHandoutIcon(handout);
+  }
+
+  /**
+   * Builds the supported game systems table.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} Game systems table HTML.
+   */
+  function buildGameSystemsTable(locale) {
+    const rows = GAME_SYSTEM_DEFINITIONS.map((def, i) => {
+      const bg = row(i % 2 === 0);
+      return (
+        `<tr>` +
+        `<td style="padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};">${escapeHtml(def.id)}</td>` +
+        `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(systemDisplayName(def, locale))}</td>` +
+        `</tr>`
+      );
+    }).join('');
+    return (
+      `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">` +
+      `<th style="${getThStyle(locale)}width:35%;">${escapeHtml(t('handout.gameSystems.colId', locale))}</th>` +
+      `<th style="${getThStyle(locale)}">${escapeHtml(t('handout.gameSystems.colName', locale))}</th>` +
+      `</tr></thead><tbody>${rows}</tbody></table>`
+    );
+  }
+
+  /**
+   * Generates the full help handout HTML for the given locale.
+   *
+   * @param {string} [locale] Output locale.
+   * @returns {string} HTML string.
+   */
+  function buildHandoutHtml(locale) {
+    const lang = getLocale(locale);
+    const version = SCRIPT_VERSION;
+    const directionStyle = getDirectionStyle(lang);
+    const config = getConfig();
+    const profile = getSystemProfile(config.gameSystem);
+
+    /**
+     * Looks up a handout string for the active locale, with optional interpolation vars.
+     *
+     * @param {string} key Handout translation key.
+     * @param {object} [vars] Interpolation variables.
+     * @returns {string} Translated text.
+     */
+    const hs = (key, vars) => t(`handout.${key}`, lang, vars);
+    /**
+     * Looks up raw handout data for the active locale.
+     *
+     * @param {string} key Handout translation key.
+     * @returns {*} Raw translated value.
+     */
+    const hr = (key) => tRaw(`handout.${key}`, lang);
+
+    const overview = `
+    <h2 style="${STYLE.h2first}">${hs('overview.heading')}</h2>
+    <p style="${STYLE.body}">${hs('overview.body')}</p>`;
+
+    const quickStart = `
+    <h2 style="${STYLE.h2}">${hs('quickStart.heading')}</h2>
+    ${buildQuickStartTable(hs('quickStart.colCommand'), hs('quickStart.colDesc'), hr('quickStart.rows'), lang)}`;
+
+    const examples = buildExamplesSection(hs, hr, lang);
+
+    const commandsRef = buildCommandsReferenceSection(hs, hr, lang);
+
+    const { standard, custom } = offeredConditions();
+    const standardConds = `
+    <h2 style="${STYLE.h2}">${hs('standardConditions.heading', {
+      system: systemDisplayName({ id: config.gameSystem, name: profile.SYSTEM_NAME }, lang),
+    })}</h2>
+    ${buildConditionTable(standard, profile, hs('standardConditions.colCondition'), lang)}`;
+
+    const ownTable =
+      custom.length > 0
+        ? buildConditionTable(custom, profile, hs('standardConditions.colCondition'), lang)
+        : '';
+    const customConditions = `
+    <h2 style="${STYLE.h2}">${hs('customConditions.heading')}</h2>
+    <p style="${STYLE.body}">${hs('customConditions.body')}</p>
+    ${ownTable}`;
+
+    const customEffects = buildCustomEffectsSection(hs, hr, lang);
+
+    const durationOpts = buildDurationOptionsSection(hs, hr, lang);
+
+    const savedEffects = buildSavedEffectsSection(hs, hr, lang);
+
+    const triggers = buildTriggersSection(hs, hr, lang);
+
+    const configSection = buildConfigurationSection(hs, hr, lang);
+
+    const gameSystems = `
+    <h2 style="${STYLE.h2}">${hs('gameSystems.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('gameSystems.intro')}</p>
+    ${buildGameSystemsTable(lang)}`;
+
+    const modApi = `
+    <h2 style="${STYLE.h2}">${hs('modApi.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('modApi.intro')}</p>
+    ${buildQuickStartTable(hs('modApi.colFunction'), hs('modApi.colDesc'), hr('modApi.rows'), lang)}`;
+
+    const availableLocales = `
+    <h2 style="${STYLE.h2}">${hs('availableLocales.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('availableLocales.intro')} ${hs('availableLocales.switch')}</p>
+    ${buildLocalesTable(lang)}`;
+
+    const markers = `
+    <h2 style="${STYLE.h2}">${hs('defaultMarkers.heading')}</h2>
+    ${buildMarkersTable(profile, hs('defaultMarkers.colCondition'), hs('defaultMarkers.colMarker'), lang)}`;
+
+    const footer = `
+    <div style="${STYLE.footer}">
+      <p style="${STYLE.footerP}">${SCRIPT_NAME} ${version} &nbsp;•&nbsp; ${hs('footerNote')}</p>
+    </div>`;
+
+    const html = `<div style="${STYLE.outer}${directionStyle}">
+    ${handoutHeader(SCRIPT_NAME, `${hs('versionLabel')} ${version} • ${hs('subtitle')}`)}
+    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customConditions}${customEffects}${durationOpts}${savedEffects}${triggers}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
+  </div>`;
+    return isRtlLocale(lang) ? commandsLeftToRight(html) : html;
+  }
+
+  // The start of a command or option inside a sentence, such as "--classify".
+  const COMMAND_START = /!condition-tracker|--[a-z]/g;
+  // Punctuation that ends a sentence rather than the command before it.
+  const SENTENCE_END = new Set([' ', '.', ',', ':', ')']);
+
+  /**
+   * Whether a character can be part of a command: printable ASCII, but not the
+   * angle brackets of a tag.
+   *
+   * @param {string} ch One character.
+   * @returns {boolean} True when the command goes on.
+   */
+  const isCommandChar = (ch) => ch >= ' ' && ch <= '~' && ch !== '<' && ch !== '>';
+
+  /**
+   * Puts left-to-right marks round each command in a piece of text: from
+   * "!condition-tracker" or "--" up to the next letter of another script,
+   * without the punctuation that ends the sentence.
+   *
+   * @param {string} text Text between two tags.
+   * @returns {string} The same text with the commands marked.
+   */
+  function markCommands(text) {
+    let out = '';
+    let from = 0;
+    for (const match of text.matchAll(COMMAND_START)) {
+      if (match.index < from) continue; // inside the command just marked
+      let end = match.index + match[0].length;
+      while (end < text.length && isCommandChar(text[end])) end += 1;
+      while (SENTENCE_END.has(text[end - 1])) end -= 1;
+      out += `${text.slice(from, match.index)}\u200E${text.slice(match.index, end)}\u200E`;
+      from = end;
+    }
+    return out + text.slice(from);
+  }
+
+  /**
+   * Makes commands and options inside right-to-left sentences read left to
+   * right. Otherwise the "--" of "--classify" shows at the wrong end of it.
+   *
+   * @param {string} html Handout HTML.
+   * @returns {string} The same HTML, each command between left-to-right marks
+   *   (Roll20 strips the style of a span and isolate marks).
+   */
+  function commandsLeftToRight(html) {
+    return html
+      .split(/(<[^<>]*>)/)
+      .map((part) => (part.startsWith('<') ? part : markCommands(part)))
+      .join('');
+  }
+
+  /**
+   * Creates the help handout on first run, or updates its notes on every subsequent startup.
+   * Duplicate handouts with the same name are removed.
+   *
+   * @param {string} [locale] Output locale.
+   * @returns {void}
+   */
+  function installHandout(locale) {
+    const html = buildHandoutHtml(locale);
+    const existing = queryObjects({ _type: 'handout', name: HANDOUT_NAME });
+
+    if (existing.length === 0) {
+      const handout = createObj('handout', {
+        name: HANDOUT_NAME,
+        ...(HANDOUT_ICON ? { avatar: HANDOUT_ICON } : {}),
+      });
+      updateHandoutObject(handout, html);
+      log(`${SCRIPT_NAME}: Help handout created.`);
+      return;
+    }
+
+    const [primary, ...duplicates] = existing;
+    updateHandoutObject(primary, html);
+    for (const dup of duplicates) {
+      dup.remove();
+    }
+
+    const cleanupNote = duplicates.length > 0 ? ` Removed ${duplicates.length} duplicate(s).` : '';
+    log(`${SCRIPT_NAME}: Help handout updated.${cleanupNote}`);
   }
 
   /**
@@ -42652,227 +44632,6 @@ const ConditionTrackerMod = (() => {
     return found ? toText(found.tag) || text : text;
   }
 
-  const WHISPER_PREFIX = /^\/w\s+(?:"[^"]+"|'[^']+'|\S+)\s*$/i;
-
-  /**
-   * Extracts the Condition Tracker command segment from raw chat content.
-   *
-   * Supports direct API commands and whisper-wrapped commands (for example
-   * `/w gm !condition-tracker ...`) so button clicks from whispers and macro
-   * executions still route through the parser.
-   *
-   * @param {string} content Raw chat content.
-   * @returns {string} Full command text starting with the namespace, or empty string.
-   */
-  function extractConditionTrackerCommand(content) {
-    const text = toText(content).trim();
-    if (!text) {
-      return '';
-    }
-
-    if (text.startsWith(COMMAND)) {
-      return text;
-    }
-
-    const commandIndex = text.indexOf(COMMAND);
-    if (commandIndex < 0) {
-      return '';
-    }
-
-    const prefix = text.slice(0, commandIndex).trim();
-    if (!WHISPER_PREFIX.test(prefix)) {
-      return '';
-    }
-
-    return text.slice(commandIndex).trim();
-  }
-
-  /**
-   * Parses an API chat message into command arguments.
-   *
-   * @param {string} content Raw chat content.
-   * @returns {object} Parsed command details.
-   */
-  function parseCommand(content) {
-    const command = extractConditionTrackerCommand(content);
-    const body = command ? command.slice(COMMAND.length).trim() : '';
-    const tokens = tokenize(body);
-    return collectFlags(tokens);
-  }
-
-  /**
-   * Splits command text into shell-like tokens.
-   *
-   * A quotation mark holds words together only when it starts a word and has a
-   * partner that ends one. Any other is part of the text, such as the
-   * apostrophe of "Bane's Hex" typed in answer to a wizard prompt.
-   *
-   * @param {string} text Command text without namespace.
-   * @returns {string[]} Token list.
-   */
-  function tokenize(text) {
-    const tokens = [];
-    let current = '';
-    let quoteEnd = -1;
-
-    for (let index = 0; index < text.length; index += 1) {
-      const character = text.charAt(index);
-      const quoted = quoteEnd >= 0;
-      const opens = !quoted && current === '' && isQuote(character);
-      const closingIndex = opens ? findClosingQuote(text, index) : -1;
-
-      if (closingIndex >= 0) {
-        quoteEnd = closingIndex;
-      } else if (index === quoteEnd) {
-        quoteEnd = -1;
-      } else if (!quoted && /\s/.test(character)) {
-        pushToken(tokens, current);
-        current = '';
-      } else {
-        current += character;
-      }
-    }
-
-    pushToken(tokens, current);
-    return tokens;
-  }
-
-  /**
-   * Finds the partner of an opening quotation mark. A double one is closed by
-   * the next that ends a word. Single ones must go around the whole value of a
-   * flag, since they are otherwise apostrophes ("'Tis the devils' work").
-   *
-   * @param {string} text Command text.
-   * @param {number} start Index of the opening mark.
-   * @returns {number} Index of the closing mark, or -1 when there is none.
-   */
-  function findClosingQuote(text, start) {
-    const rest = text.slice(start + 1);
-    const closing = text.charAt(start) === '"' ? /"(?=\s|$)/ : /'(?=\s*$)/;
-    const value = text.charAt(start) === '"' ? rest : rest.split(/\s--/)[0];
-    const found = value.search(closing);
-    return found < 0 ? -1 : start + 1 + found;
-  }
-
-  /**
-   * Collects flag tokens into a command argument object.
-   *
-   * @param {string[]} tokens Token list.
-   * @returns {object} Parsed flags.
-   */
-  function collectFlags(tokens) {
-    const args = { raw: tokens.slice(0) };
-    let index = 0;
-
-    while (index < tokens.length) {
-      const token = tokens[index];
-      if (!token.startsWith('--')) {
-        index += 1;
-        continue;
-      }
-
-      const key = token.slice(2);
-      const valueTokens = [];
-      index += 1;
-
-      while (index < tokens.length && !tokens[index].startsWith('--')) {
-        valueTokens.push(tokens[index]);
-        index += 1;
-      }
-
-      args[key] = valueTokens.length > 0 ? valueTokens.join(' ') : true;
-    }
-
-    return args;
-  }
-
-  /**
-   * Returns true when a character is a supported quote.
-   *
-   * @param {string} character Character to inspect.
-   * @returns {boolean} True for single or double quotes.
-   */
-  function isQuote(character) {
-    return character === '"' || character === "'";
-  }
-
-  /**
-   * Adds a non-empty token to a token list.
-   *
-   * @param {string[]} tokens Token list to mutate.
-   * @param {string} token Token candidate.
-   * @returns {void}
-   */
-  function pushToken(tokens, token) {
-    const trimmed = toText(token);
-    if (trimmed) {
-      tokens.push(trimmed);
-    }
-  }
-
-  /**
-   * One-click effect presets. Each preset pre-fills wizard arguments so the GM
-   * only picks the tokens involved. `reasonKey` is the translation key for the
-   * reason label shown in the Turn Tracker row.
-   */
-  const PRESETS = Object.freeze({
-    help: Object.freeze({
-      id: 'help',
-      labelKey: 'ui.preset.help.label',
-      reasonKey: 'ui.preset.help.reason',
-      condition: CONDITION_ADVANTAGE,
-      args: Object.freeze({
-        attacker: ATTACKER_ANY,
-        once: 'true',
-        duration: 'Start of source next turn',
-      }),
-    }),
-  });
-
-  // Reason labels of the Help preset that 1.4.0 retranslated. Conditions applied
-  // by an earlier version still carry the old word.
-  const RENAMED_REASONS = new Map([
-    ['Auttaa', 'fi'],
-    ['Довідка', 'uk'],
-    ['עֶזרָה', 'he'],
-    ['ヘルプ', 'ja'],
-    ['돕다', 'ko'],
-    ['幫助', 'zh-TW'],
-  ]);
-
-  /**
-   * Returns the present wording of a reason label, so that a condition saved
-   * with an earlier translation still matches.
-   *
-   * @param {string} reason Reason label, may be empty.
-   * @returns {string} Present label; unchanged unless it was retranslated.
-   */
-  function getPresentReason(reason) {
-    const locale = RENAMED_REASONS.get(reason);
-    return locale ? t(PRESETS.help.reasonKey, locale) : reason || '';
-  }
-
-  /**
-   * Returns a preset by id.
-   *
-   * @param {string} id Preset id (case-insensitive).
-   * @returns {object|null} Preset definition or null.
-   */
-  function getPreset(id) {
-    return PRESETS[String(id || '').toLowerCase()] || null;
-  }
-
-  /**
-   * Returns the presets usable with a game-system profile.
-   *
-   * @param {object} profile Active system profile.
-   * @returns {object[]} Preset definitions whose effect type the system supports.
-   */
-  function getPresetsForProfile(profile) {
-    const types = profile?.CUSTOM_EFFECT_TYPES || [];
-    return Object.values(PRESETS).filter((preset) => types.includes(preset.condition));
-  }
-
   // Copies of Condition Tracker's records for other Mods and for triggers.
   //
   // Active conditions are the rows of the Turn Tracker. Saved Effects are the
@@ -43215,6 +44974,7 @@ const ConditionTrackerMod = (() => {
       ...profile.STANDARD_CONDITIONS,
       ...CANONICAL_CUSTOM_TYPES,
       ...(profile.SYSTEM_ID === 'dnd5e' ? [CONDITION_EXHAUSTION] : []),
+      ...customConditionNames(profile),
     ];
     return [...new Set(list)];
   }
@@ -43718,6 +45478,555 @@ const ConditionTrackerMod = (() => {
         ])
       ),
     ]);
+  }
+
+  // The Custom Conditions cards: --custom lists, adds, changes and deletes the
+  // conditions a GM adds to the game system's own.
+
+  // The word that clears an emoji, marker or duration.
+  const NONE = 'none';
+
+  // Durations to choose from, as commands take them, and their labels.
+  const DURATION_LABELS = Object.freeze({
+    'Until removed': 'ui.dur.untilRemoved',
+    'End of target next turn': 'ui.dur.endOfTargetTurn',
+    'End of source next turn': 'ui.dur.endOfSourceTurn',
+    'Start of source next turn': 'ui.dur.startOfSourceTurn',
+    '1 round': 'ui.dur.round1',
+    '2 rounds': 'ui.dur.round2',
+    '3 rounds': 'ui.dur.round3',
+    '10 rounds': 'ui.dur.round10',
+  });
+
+  /**
+   * Handles --custom commands.
+   *
+   * @param {string} playerId GM player id.
+   * @param {object} args Parsed command arguments.
+   * @returns {void}
+   */
+  function handleCustom(playerId, args) {
+    const words = args.custom === true ? [] : toText(args.custom).split(/\s+/);
+    const [sub = '', ...rest] = words;
+    const name = rest.join(' ');
+    switch (sub.toLowerCase()) {
+      case 'add':
+        addCustom(playerId, name, args);
+        return;
+      case 'edit':
+        editCustom(playerId, name, args);
+        return;
+      case 'delete':
+        deleteCustom(playerId, name);
+        return;
+      default:
+        showCustomList(playerId);
+    }
+  }
+
+  /**
+   * Whether the game system, or the Mod itself, already has a condition of
+   * this name, in English or the language in use.
+   *
+   * @param {string} name Name.
+   * @param {string} locale Locale code.
+   * @returns {boolean} True when the name is taken.
+   */
+  function isTaken(name, locale) {
+    const key = normalizeKey(name);
+    const profile = getSystemProfile(getConfig().gameSystem);
+    return [...profile.STANDARD_CONDITIONS, ...CANONICAL_CUSTOM_TYPES, CONDITION_EXHAUSTION].some(
+      (c) => normalizeKey(c) === key || normalizeKey(getConditionLabel(c, locale)) === key
+    );
+  }
+
+  /**
+   * Reads --emoji, --duration and --marker. A bare flag, or "none", clears it.
+   *
+   * @param {object} args Parsed command arguments.
+   * @param {string} locale Locale code.
+   * @returns {{fields: object, error: string}} The ones given, and what is wrong or ''.
+   */
+  function readFields(args, locale) {
+    const fields = {};
+    for (const key of ['emoji', 'duration', 'marker']) {
+      if (args[key] === undefined) continue;
+      const text = args[key] === true ? '' : toText(args[key]);
+      fields[key] = normalizeKey(text) === NONE ? '' : text;
+    }
+    if (fields.emoji && !isUsableEmoji(fields.emoji)) {
+      return { fields, error: t('ui.custom.badEmoji', locale) };
+    }
+    if (fields.duration) {
+      const parsed = parseDuration(fields.duration, {});
+      if (!parsed.valid) return { fields, error: parsed.message };
+    }
+    if (fields.marker) {
+      fields.marker = resolveMarkerTag(fields.marker);
+    }
+    return { fields, error: '' };
+  }
+
+  /**
+   * Sets a custom condition's marker.
+   *
+   * @param {string} name Name.
+   * @param {string|undefined} marker Marker, '' for none; undefined to forget it.
+   * @returns {void}
+   */
+  function setMarker(name, marker) {
+    const config = getConfig();
+    const markers = { ...config.markers };
+    if (marker === undefined) delete markers[name];
+    else markers[name] = marker;
+    setConfig({ ...config, markers });
+  }
+
+  /**
+   * Brings what lists the conditions up to date: the Help handout, and the
+   * triggers, whose headers may name one.
+   *
+   * @param {string} locale Locale code.
+   * @returns {void}
+   */
+  function conditionsChanged(locale) {
+    installHandout(locale);
+    loadTriggers();
+  }
+
+  /**
+   * Adds a custom condition and shows its card.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} name Name.
+   * @param {object} args Parsed command arguments.
+   * @returns {void}
+   */
+  function addCustom(playerId, name, args) {
+    const locale = getConfig().language;
+    if (!isUsableName(name)) {
+      whisperWarning(playerId, t('ui.custom.badName', locale));
+      return;
+    }
+    if (isTaken(name, locale) || findCustomCondition(name)) {
+      whisperWarning(playerId, t('ui.custom.exists', locale, { name }));
+      return;
+    }
+    const { fields, error } = readFields(args, locale);
+    if (error) {
+      whisperWarning(playerId, error);
+      return;
+    }
+    addCustomCondition({
+      name,
+      emoji: fields.emoji || '',
+      duration: fields.duration || '',
+    });
+    setMarker(name, fields.marker || '');
+    conditionsChanged(locale);
+    showCustomCard(playerId, name, 'ui.custom.added');
+  }
+
+  /**
+   * Changes a custom condition when a field is given, and shows its card.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} name Name.
+   * @param {object} args Parsed command arguments.
+   * @returns {void}
+   */
+  function editCustom(playerId, name, args) {
+    const locale = getConfig().language;
+    const custom = findCustomCondition(name);
+    if (!custom) {
+      whisperWarning(playerId, t('ui.custom.notFound', locale, { name }));
+      return;
+    }
+    const { fields, error } = readFields(args, locale);
+    if (error) {
+      whisperWarning(playerId, error);
+      return;
+    }
+    const changed = Object.keys(fields).length > 0;
+    if (changed) {
+      const { marker, ...own } = fields;
+      Object.assign(custom, own);
+      if (marker !== undefined) setMarker(custom.name, marker);
+      installHandout(locale);
+    }
+    showCustomCard(playerId, custom.name, changed ? 'ui.custom.saved' : '');
+  }
+
+  /**
+   * Deletes a custom condition and shows the list. Conditions already applied
+   * keep their name and marker until they end.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} name Name.
+   * @returns {void}
+   */
+  function deleteCustom(playerId, name) {
+    const locale = getConfig().language;
+    const custom = findCustomCondition(name);
+    if (!custom) {
+      whisperWarning(playerId, t('ui.custom.notFound', locale, { name }));
+      return;
+    }
+    deleteCustomCondition(custom.name);
+    setMarker(custom.name, undefined);
+    conditionsChanged(locale);
+    showCustomList(playerId, t('ui.custom.deleted', locale, { name: custom.name }));
+  }
+
+  /**
+   * Whispers the list of custom conditions.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} [message] What was just done.
+   * @returns {void}
+   */
+  function showCustomList(playerId, message = '') {
+    const locale = getConfig().language;
+    const customs = getCustomConditions();
+    const body = message ? [message] : [];
+    body.push(t('ui.custom.intro', locale));
+    if (customs.length === 0) {
+      body.push(t('ui.custom.none', locale));
+    } else {
+      body.push(
+        htmlTable(
+          [t('ui.col.condition', locale), t('ui.col.duration', locale), ''],
+          customs.map((c) => [
+            escapeHtml(`${getConditionEmoji(c.name)} ${getConditionLabel(c.name, locale)}`),
+            escapeHtml(durationLabel(c.duration, locale)),
+            // An icon, so the button leaves the names room to stay whole
+            buildButton('✏️', `${COMMAND_CUSTOM} edit ${c.name}`),
+          ])
+        )
+      );
+    }
+    body.push(
+      buildButton(
+        t('ui.custom.btn.add', locale),
+        `${COMMAND_CUSTOM} add ?{${t('ui.custom.prompt.name', locale)}|}`
+      )
+    );
+    whisper(playerId, t('ui.custom.title', locale), body);
+  }
+
+  /**
+   * Whispers one custom condition with the buttons that change it.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} name Name.
+   * @param {string} [messageKey] Locale key of what was just done.
+   * @returns {void}
+   */
+  function showCustomCard(playerId, name, messageKey = '') {
+    const config = getConfig();
+    const locale = config.language;
+    const custom = findCustomCondition(name);
+    const edit = `${COMMAND_CUSTOM} edit ${custom.name}`;
+    const label = getConditionLabel(custom.name, locale);
+    const marker = config.markers[custom.name] || t('ui.system.noMarker', locale);
+    const body = [heading(`${getConditionEmoji(custom.name)} ${label}`)];
+    if (messageKey) {
+      body.push(t(messageKey, locale, { name: label }));
+    }
+    body.push(
+      htmlTable(
+        [t('ui.col.option', locale), t('ui.col.value', locale)],
+        [
+          [
+            escapeHtml(t('ui.col.marker', locale)),
+            `<code style="${CODE_STYLE}">${escapeHtml(marker)}</code>`,
+          ],
+          [
+            escapeHtml(t('ui.custom.defaultDuration', locale)),
+            escapeHtml(durationLabel(custom.duration, locale)),
+          ],
+        ]
+      ),
+      buildButtonGrid(
+        [
+          buildButton(
+            t('ui.custom.btn.emoji', locale),
+            `${edit} --emoji ?{${t('ui.custom.prompt.emoji', locale)}|}`
+          ),
+          buildButton(
+            t('ui.custom.btn.marker', locale),
+            `${COMMAND} --config marker-pick ${custom.name}`
+          ),
+          buildButton(
+            t('ui.custom.btn.duration', locale),
+            `${edit} --duration ${durationQuery(locale)}`
+          ),
+          buildButton(
+            t('ui.custom.btn.rounds', locale),
+            `${edit} --duration ?{${t('ui.dur.customPrompt', locale)}|5} rounds`
+          ),
+          buildButton(
+            t('ui.custom.btn.apply', locale),
+            `${COMMAND} --prompt --condition ${custom.name}`
+          ),
+          buildButton(t('ui.custom.btn.delete', locale), `${COMMAND_CUSTOM} delete ${custom.name}`),
+        ],
+        2
+      ),
+      buildSecondaryButton(t('ui.custom.title', locale), COMMAND_CUSTOM)
+    );
+    whisper(playerId, t('ui.custom.title', locale), body);
+  }
+
+  /**
+   * Builds the drop-down that asks for a default duration.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} Roll20 query.
+   */
+  function durationQuery(locale) {
+    // These characters would end an option or the query
+    const plain = (key) => t(key, locale).replaceAll(/[|,{}]/g, ' ');
+    const options = Object.entries(DURATION_LABELS).map(([value, key]) => `${plain(key)},${value}`);
+    return `?{${plain('ui.custom.defaultDuration')}|${plain('ui.custom.askEachTime')},${NONE}|${options.join('|')}}`;
+  }
+
+  /**
+   * Returns a default duration in the given language.
+   *
+   * @param {string} duration Duration, or ''.
+   * @param {string} locale Locale code.
+   * @returns {string} Label.
+   */
+  function durationLabel(duration, locale) {
+    if (!duration) return t('ui.custom.askEachTime', locale);
+    const known = Object.keys(DURATION_LABELS).find(
+      (value) => normalizeKey(value) === normalizeKey(duration)
+    );
+    if (known) return t(DURATION_LABELS[known], locale);
+    const rounds = Number.parseInt(duration, 10);
+    return rounds ? `${t('ui.col.rounds', locale)}: ${rounds}` : duration;
+  }
+
+  const WHISPER_PREFIX = /^\/w\s+(?:"[^"]+"|'[^']+'|\S+)\s*$/i;
+
+  /**
+   * Extracts the Condition Tracker command segment from raw chat content.
+   *
+   * Supports direct API commands and whisper-wrapped commands (for example
+   * `/w gm !condition-tracker ...`) so button clicks from whispers and macro
+   * executions still route through the parser.
+   *
+   * @param {string} content Raw chat content.
+   * @returns {string} Full command text starting with the namespace, or empty string.
+   */
+  function extractConditionTrackerCommand(content) {
+    const text = toText(content).trim();
+    if (!text) {
+      return '';
+    }
+
+    if (text.startsWith(COMMAND)) {
+      return text;
+    }
+
+    const commandIndex = text.indexOf(COMMAND);
+    if (commandIndex < 0) {
+      return '';
+    }
+
+    const prefix = text.slice(0, commandIndex).trim();
+    if (!WHISPER_PREFIX.test(prefix)) {
+      return '';
+    }
+
+    return text.slice(commandIndex).trim();
+  }
+
+  /**
+   * Parses an API chat message into command arguments.
+   *
+   * @param {string} content Raw chat content.
+   * @returns {object} Parsed command details.
+   */
+  function parseCommand(content) {
+    const command = extractConditionTrackerCommand(content);
+    const body = command ? command.slice(COMMAND.length).trim() : '';
+    const tokens = tokenize(body);
+    return collectFlags(tokens);
+  }
+
+  /**
+   * Splits command text into shell-like tokens.
+   *
+   * A quotation mark holds words together only when it starts a word and has a
+   * partner that ends one. Any other is part of the text, such as the
+   * apostrophe of "Bane's Hex" typed in answer to a wizard prompt.
+   *
+   * @param {string} text Command text without namespace.
+   * @returns {string[]} Token list.
+   */
+  function tokenize(text) {
+    const tokens = [];
+    let current = '';
+    let quoteEnd = -1;
+
+    for (let index = 0; index < text.length; index += 1) {
+      const character = text.charAt(index);
+      const quoted = quoteEnd >= 0;
+      const opens = !quoted && current === '' && isQuote(character);
+      const closingIndex = opens ? findClosingQuote(text, index) : -1;
+
+      if (closingIndex >= 0) {
+        quoteEnd = closingIndex;
+      } else if (index === quoteEnd) {
+        quoteEnd = -1;
+      } else if (!quoted && /\s/.test(character)) {
+        pushToken(tokens, current);
+        current = '';
+      } else {
+        current += character;
+      }
+    }
+
+    pushToken(tokens, current);
+    return tokens;
+  }
+
+  /**
+   * Finds the partner of an opening quotation mark. A double one is closed by
+   * the next that ends a word. Single ones must go around the whole value of a
+   * flag, since they are otherwise apostrophes ("'Tis the devils' work").
+   *
+   * @param {string} text Command text.
+   * @param {number} start Index of the opening mark.
+   * @returns {number} Index of the closing mark, or -1 when there is none.
+   */
+  function findClosingQuote(text, start) {
+    const rest = text.slice(start + 1);
+    const closing = text.charAt(start) === '"' ? /"(?=\s|$)/ : /'(?=\s*$)/;
+    const value = text.charAt(start) === '"' ? rest : rest.split(/\s--/)[0];
+    const found = value.search(closing);
+    return found < 0 ? -1 : start + 1 + found;
+  }
+
+  /**
+   * Collects flag tokens into a command argument object.
+   *
+   * @param {string[]} tokens Token list.
+   * @returns {object} Parsed flags.
+   */
+  function collectFlags(tokens) {
+    const args = { raw: tokens.slice(0) };
+    let index = 0;
+
+    while (index < tokens.length) {
+      const token = tokens[index];
+      if (!token.startsWith('--')) {
+        index += 1;
+        continue;
+      }
+
+      const key = token.slice(2);
+      const valueTokens = [];
+      index += 1;
+
+      while (index < tokens.length && !tokens[index].startsWith('--')) {
+        valueTokens.push(tokens[index]);
+        index += 1;
+      }
+
+      args[key] = valueTokens.length > 0 ? valueTokens.join(' ') : true;
+    }
+
+    return args;
+  }
+
+  /**
+   * Returns true when a character is a supported quote.
+   *
+   * @param {string} character Character to inspect.
+   * @returns {boolean} True for single or double quotes.
+   */
+  function isQuote(character) {
+    return character === '"' || character === "'";
+  }
+
+  /**
+   * Adds a non-empty token to a token list.
+   *
+   * @param {string[]} tokens Token list to mutate.
+   * @param {string} token Token candidate.
+   * @returns {void}
+   */
+  function pushToken(tokens, token) {
+    const trimmed = toText(token);
+    if (trimmed) {
+      tokens.push(trimmed);
+    }
+  }
+
+  /**
+   * One-click effect presets. Each preset pre-fills wizard arguments so the GM
+   * only picks the tokens involved. `reasonKey` is the translation key for the
+   * reason label shown in the Turn Tracker row.
+   */
+  const PRESETS = Object.freeze({
+    help: Object.freeze({
+      id: 'help',
+      labelKey: 'ui.preset.help.label',
+      reasonKey: 'ui.preset.help.reason',
+      condition: CONDITION_ADVANTAGE,
+      args: Object.freeze({
+        attacker: ATTACKER_ANY,
+        once: 'true',
+        duration: 'Start of source next turn',
+      }),
+    }),
+  });
+
+  // Reason labels of the Help preset that 1.4.0 retranslated. Conditions applied
+  // by an earlier version still carry the old word.
+  const RENAMED_REASONS = new Map([
+    ['Auttaa', 'fi'],
+    ['Довідка', 'uk'],
+    ['עֶזרָה', 'he'],
+    ['ヘルプ', 'ja'],
+    ['돕다', 'ko'],
+    ['幫助', 'zh-TW'],
+  ]);
+
+  /**
+   * Returns the present wording of a reason label, so that a condition saved
+   * with an earlier translation still matches.
+   *
+   * @param {string} reason Reason label, may be empty.
+   * @returns {string} Present label; unchanged unless it was retranslated.
+   */
+  function getPresentReason(reason) {
+    const locale = RENAMED_REASONS.get(reason);
+    return locale ? t(PRESETS.help.reasonKey, locale) : reason || '';
+  }
+
+  /**
+   * Returns a preset by id.
+   *
+   * @param {string} id Preset id (case-insensitive).
+   * @returns {object|null} Preset definition or null.
+   */
+  function getPreset(id) {
+    return PRESETS[String(id || '').toLowerCase()] || null;
+  }
+
+  /**
+   * Returns the presets usable with a game-system profile.
+   *
+   * @param {object} profile Active system profile.
+   * @returns {object[]} Preset definitions whose effect type the system supports.
+   */
+  function getPresetsForProfile(profile) {
+    const types = profile?.CUSTOM_EFFECT_TYPES || [];
+    return Object.values(PRESETS).filter((preset) => types.includes(preset.condition));
   }
 
   // One place where conditions start, change and end.
@@ -45323,670 +47632,6 @@ const ConditionTrackerMod = (() => {
     ]);
   }
 
-  // Zebra rows of the handout's tables, on the house slate card.
-  const ROW_EVEN = '#222c38';
-  const ROW_ODD = '#1b232d';
-  // Command words and option names (house code colour).
-  const COLOR_CODE = '#ffd58a';
-
-  const TH = `padding:7px 10px;text-align:left;color:${COLOR_HEADER_TEXT};font-weight:bold;`;
-
-  const STYLE = {
-    outer: `font-family:Arial,sans-serif;background-color:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;line-height:1.5;`,
-    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
-    h3: `color:${COLOR_HEADER_TEXT};margin:12px 0 6px 0;font-size:1.05em;`,
-    example: `font-family:monospace;direction:ltr;unicode-bidi:embed;text-align:left;color:${COLOR_CODE};background-color:${ROW_EVEN};padding:8px 10px;border-radius:4px;margin:0 0 8px 0;`,
-    h2first: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:0 0 8px 0;font-size:1.25em;`,
-    body: `color:${COLOR_TEXT};line-height:1.6;margin-top:0;`,
-    intro: `color:${COLOR_MUTED};font-size:0.9em;margin-top:0;`,
-    table: 'width:100%;border-collapse:collapse;font-size:0.9em;margin-bottom:8px;',
-    tableSmall: 'width:100%;border-collapse:collapse;font-size:0.85em;',
-    thRow: `background-color:${COLOR_HEADER_BG};`,
-    th: TH,
-    spacer: 'padding:3px;',
-    footer: `margin-top:16px;padding-top:8px;border-top:1px solid ${COLOR_BORDER};text-align:center;color:${COLOR_MUTED};font-size:0.85em;`,
-    footerP: 'margin:0;line-height:1.8;',
-    // Same border width as btnDark, so the highlighted language button is the same size.
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
-  };
-
-  /**
-   * Returns the alternating row background color.
-   *
-   * @param {boolean} even Whether the row is even.
-   * @returns {string} Hex color for the row background.
-   */
-  function row(even) {
-    return even ? ROW_EVEN : ROW_ODD;
-  }
-
-  /**
-   * Builds inline text direction styles for localized handouts.
-   *
-   * @param {string} locale Locale code.
-   * @returns {string} Inline CSS direction and alignment.
-   */
-  function getDirectionStyle(locale) {
-    return isRtlLocale(locale)
-      ? 'direction:rtl;text-align:right;'
-      : 'direction:ltr;text-align:left;';
-  }
-
-  /**
-   * Returns the localized table header style.
-   *
-   * @param {string} locale Locale code.
-   * @returns {string} Inline CSS for table headers.
-   */
-  function getThStyle(locale) {
-    return isRtlLocale(locale) ? STYLE.th.replace('text-align:left', 'text-align:right') : STYLE.th;
-  }
-
-  /**
-   * Builds a two-column or three-column handout table.
-   *
-   * @param {string[]} headers Table header labels.
-   * @param {string[][]} rows Table rows.
-   * @param {string[]} [widths] Optional column widths.
-   * @param {string} locale Locale code.
-   * @returns {string} Table HTML.
-   */
-  function buildTable(headers, rows, widths, locale) {
-    const thCells = headers
-      .map((h, i) => {
-        const w = widths?.[i] ? `width:${widths[i]};` : '';
-        return `<th style="${getThStyle(locale)}${w}">${h}</th>`;
-      })
-      .join('');
-    const bodyRows = rows
-      .map((cells, ri) => {
-        const bg = row(ri % 2 === 0);
-        const tds = cells
-          .map((cell, ci) => {
-            const isFirst = ci === 0;
-            const style = isFirst
-              ? `padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};`
-              : `padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};`;
-            return `<td style="${style}">${cell}</td>`;
-          })
-          .join('');
-        return `<tr>${tds}</tr>`;
-      })
-      .join('');
-    return `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">${thCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
-  }
-
-  /**
-   * Builds the standard conditions table for the active game system.
-   *
-   * @param {object} profile Active system profile.
-   * @param {string} colLabel Header label for condition columns.
-   * @param {string} locale Locale code.
-   * @returns {string} Condition table HTML.
-   */
-  function buildConditionTable(profile, colLabel, locale) {
-    const conditions = profile.STANDARD_CONDITIONS;
-    if (conditions.length === 0) {
-      const bg = row(true);
-      const msg = escapeHtml(t('handout.standardConditions.none', locale));
-      return `<table style="${STYLE.tableSmall}"><tbody><tr><td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};" colspan="2">${msg}</td></tr></tbody></table>`;
-    }
-    const half = Math.ceil(conditions.length / 2);
-    const left = conditions.slice(0, half);
-    const right = conditions.slice(half);
-    const rows = left.map((lc, i) => {
-      const bg = row(i % 2 === 0);
-      const cell = (condition) =>
-        `<td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(conditionLabel(condition, profile, locale))}</td>`;
-      return `<tr>${cell(lc)}${cell(right[i])}</tr>`;
-    });
-
-    const thStyle = `${getThStyle(locale)}width:50%;`;
-    const safeLabel = escapeHtml(colLabel);
-    return `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}"><th style="${thStyle}">${safeLabel}</th><th style="${thStyle}">${safeLabel}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
-  }
-
-  /**
-   * Builds a condition's label for the standard conditions table: its emoji
-   * (or ✨) and its name in the locale.
-   *
-   * @param {string|undefined} condition Condition key; empty cell when missing.
-   * @param {object} profile Active system profile.
-   * @param {string} locale Locale code.
-   * @returns {string} Plain-text label.
-   */
-  function conditionLabel(condition, profile, locale) {
-    if (!condition) return '';
-    const emoji = profile.CONDITION_DATA[condition]?.emoji || '✨';
-    return `${emoji} ${getConditionDisplayName(condition, profile, locale)}`;
-  }
-
-  /**
-   * Builds the default status marker mapping table for the active game system.
-   *
-   * @param {object} profile Active system profile.
-   * @param {string} colCondition Condition column label.
-   * @param {string} colMarker Marker column label.
-   * @param {string} locale Locale code.
-   * @returns {string} Marker table HTML.
-   */
-  function buildMarkersTable(profile, colCondition, colMarker, locale) {
-    const entries = Object.entries(profile.DEFAULT_MARKERS);
-    if (entries.length === 0) {
-      const bg = row(true);
-      const msg = escapeHtml(t('handout.defaultMarkers.none', locale));
-      return `<table style="${STYLE.tableSmall}"><tbody><tr><td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};" colspan="2">${msg}</td></tr></tbody></table>`;
-    }
-    const rows = entries
-      .map(([condition, marker], i) => {
-        const data = profile.CONDITION_DATA[condition];
-        const emoji = data ? data.emoji : '';
-        const bg = row(i % 2 === 0);
-        const label = getConditionDisplayName(condition, profile, locale);
-        return (
-          `<tr>` +
-          `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(emoji)} ${escapeHtml(label)}</td>` +
-          `<td style="padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};">${escapeHtml(marker)}</td>` +
-          `</tr>`
-        );
-      })
-      .join('');
-    return (
-      `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">` +
-      `<th style="${getThStyle(locale)}width:50%;">${escapeHtml(colCondition)}</th>` +
-      `<th style="${getThStyle(locale)}">${escapeHtml(colMarker)}</th>` +
-      `</tr></thead><tbody>${rows}</tbody></table>`
-    );
-  }
-
-  /**
-   * Builds the quick-start command table.
-   *
-   * @param {string} colCommand Command column label.
-   * @param {string} colDesc Description column label.
-   * @param {string[][]} rows Quick-start rows.
-   * @param {string} locale Locale code.
-   * @returns {string} Quick-start table HTML.
-   */
-  function buildQuickStartTable(colCommand, colDesc, rows, locale) {
-    const thStyle = getThStyle(locale);
-    const bodyRows = rows
-      .map(([cmd, desc], i) => {
-        const bg = row(i % 2 === 0);
-        return (
-          `<tr>` +
-          `<td style="padding:7px 10px;background-color:${bg};border-radius:4px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};white-space:nowrap;width:45%;">${cmd}</td>` +
-          `<td style="padding:7px 10px;color:${COLOR_TEXT};background-color:${bg};">${desc}</td>` +
-          `</tr>` +
-          `<tr><td colspan="2" style="${STYLE.spacer}"></td></tr>`
-        );
-      })
-      .join('');
-    return (
-      `<table style="${STYLE.table}"><thead><tr style="${STYLE.thRow}">` +
-      `<th style="${thStyle}width:45%;">${colCommand}</th><th style="${thStyle}">${colDesc}</th>` +
-      `</tr></thead><tbody>${bodyRows}</tbody></table>`
-    );
-  }
-
-  /**
-   * Builds the examples table for common macro patterns.
-   *
-   * @param {(key: string) => string} hs Handout string lookup.
-   * @param {(key: string) => *} hr Handout raw value lookup.
-   * @param {string} locale Locale code.
-   * @returns {string} Examples section HTML.
-   */
-  function buildExamplesSection(hs, hr, locale) {
-    const rows = hr('examples.rows');
-    return `<h2 style="${STYLE.h2}">${hs('examples.heading')}</h2>
-    <p style="${STYLE.intro}">${hs('examples.intro')}</p>
-    ${buildTable([hs('examples.colMacro'), hs('examples.colEvent')], rows, ['52%', '48%'], locale)}`;
-  }
-
-  /**
-   * Builds a Twemoji asset URL for a locale flag.
-   *
-   * @param {string} flag Unicode regional-indicator flag.
-   * @returns {string} SVG asset URL or an empty string.
-   */
-  function flagAssetUrl$1(flag) {
-    const codepoints = Array.from(String(flag || '').trim())
-      .map((character) => character.codePointAt(0).toString(16))
-      .join('-');
-    return codepoints
-      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
-      : '';
-  }
-
-  /**
-   * Builds an accessible flag image label for a locale.
-   *
-   * @param {object} locale Locale metadata.
-   * @returns {string} Trusted locale flag HTML.
-   */
-  function buildLocaleFlag(locale) {
-    const label = escapeHtml(locale.flagLabel || locale.name);
-    const url = flagAssetUrl$1(locale.flag);
-    if (!url) {
-      return '';
-    }
-    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  }
-
-  /**
-   * Builds the first cell of a Languages-table row: the flag and code as a
-   * button that switches the Mod to that language. The language in use is a
-   * primary button; the others are secondary ones.
-   *
-   * @param {object} locale Locale metadata.
-   * @param {string} current Locale code in use.
-   * @returns {string} HTML anchor.
-   */
-  function buildLocaleButton(locale, current) {
-    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
-    const command = `${COMMAND} --config language ${locale.code}`;
-    // Block width so every code button fills its cell and the column lines up.
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;width:6em;box-sizing:border-box;margin:0;text-align:center;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
-  }
-
-  /**
-   * Builds the Languages table: Code (flag and code, as a switch button) |
-   * Language (English name) | Native name, in LOCALE_DEFINITIONS order.
-   *
-   * @param {string} locale Locale in use, for the headings and the highlight.
-   * @returns {string} Locale table HTML.
-   */
-  function buildLocalesTable(locale) {
-    const rows = LOCALE_DEFINITIONS.map((definition) => [
-      buildLocaleButton(definition, locale),
-      escapeHtml(definition.name),
-      escapeHtml(definition.nativeName || definition.name),
-    ]);
-    return buildTable(
-      [
-        t('handout.availableLocales.colCode', locale),
-        t('handout.availableLocales.colLanguage', locale),
-        t('handout.availableLocales.colNative', locale),
-      ],
-      rows,
-      ['22%', '39%', '39%'],
-      locale
-    );
-  }
-
-  /**
-   * Builds the command reference section.
-   *
-   * @param {(key: string) => string} hs Handout string lookup.
-   * @param {(key: string) => *} hr Handout raw value lookup.
-   * @param {string} locale Locale code.
-   * @returns {string} Section HTML.
-   */
-  function buildCommandsReferenceSection(hs, hr, locale) {
-    const rows = hr('commandsRef.rows');
-    return `<h2 style="${STYLE.h2}">${hs('commandsRef.heading')}</h2>
-    ${buildTable([hs('commandsRef.colFlag'), hs('commandsRef.colDesc')], rows, ['42%'], locale)}`;
-  }
-
-  /**
-   * Builds the custom effect type section.
-   *
-   * @param {(key: string) => string} hs Handout string lookup.
-   * @param {(key: string) => *} hr Handout raw value lookup.
-   * @param {string} locale Locale code.
-   * @returns {string} Section HTML.
-   */
-  function buildCustomEffectsSection(hs, hr, locale) {
-    const rows = hr('customEffects.rows');
-    return `<h2 style="${STYLE.h2}">${hs('customEffects.heading')}</h2>
-    ${buildTable([hs('customEffects.colType'), hs('customEffects.colNotes')], rows, ['30%'], locale)}`;
-  }
-
-  /**
-   * Builds the duration option section.
-   *
-   * @param {(key: string) => string} hs Handout string lookup.
-   * @param {(key: string) => *} hr Handout raw value lookup.
-   * @param {string} locale Locale code.
-   * @returns {string} Section HTML.
-   */
-  function buildDurationOptionsSection(hs, hr, locale) {
-    const rows = hr('durationOptions.rows');
-    return `<h2 style="${STYLE.h2}">${hs('durationOptions.heading')}</h2>
-    <p style="${STYLE.intro}">${hs('durationOptions.intro')}</p>
-    ${buildTable([hs('durationOptions.colOption'), hs('durationOptions.colBehaviour')], rows, ['40%'], locale)}`;
-  }
-
-  /**
-   * Builds the saved effects section: visibility, scope, combat rows,
-   * Exhaustion, commands and reminders.
-   *
-   * @param {(key: string) => string} hs Handout string lookup.
-   * @param {(key: string) => *} hr Handout raw value lookup.
-   * @param {string} locale Locale code.
-   * @returns {string} Section HTML.
-   */
-  function buildSavedEffectsSection(hs, hr, locale) {
-    const h3 = (key) => `<h3 style="${STYLE.h3}">${hs(key)}</h3>`;
-    const para = (key) => `<p style="${STYLE.body}">${hs(key)}</p>`;
-    return `<h2 style="${STYLE.h2}">${hs('savedEffects.heading')}</h2>
-    ${para('savedEffects.intro')}
-    ${h3('savedEffects.visibility.heading')}
-    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.visibility.rows'), ['20%'], locale)}
-    ${h3('savedEffects.scope.heading')}
-    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.scope.rows'), ['20%'], locale)}
-    ${h3('savedEffects.combat.heading')}
-    ${para('savedEffects.combat.body')}
-    ${h3('savedEffects.exhaustion.heading')}
-    ${para('savedEffects.exhaustion.body')}
-    ${h3('savedEffects.commands.heading')}
-    <p style="${STYLE.intro}">${hs('savedEffects.commands.intro')}</p>
-    ${buildQuickStartTable(hs('quickStart.colCommand'), hs('quickStart.colDesc'), hr('savedEffects.commands.rows'), locale)}
-    ${h3('savedEffects.reminders.heading')}
-    ${para('savedEffects.reminders.body')}`;
-  }
-
-  /**
-   * Builds the triggers section: an example block, what its lines mean, the
-   * placeholders and the rules triggers follow.
-   *
-   * @param {(key: string) => string} hs Handout string lookup.
-   * @param {(key: string) => *} hr Handout raw value lookup.
-   * @param {string} locale Locale code.
-   * @returns {string} Section HTML.
-   */
-  function buildTriggersSection(hs, hr, locale) {
-    const example = hr('triggers.example.lines')
-      .map((line) => escapeHtml(line))
-      .join('<br>');
-    const columns = [hs('triggers.colLine'), hs('triggers.colMeaning')];
-    return `<h2 style="${STYLE.h2}">${hs('triggers.heading')}</h2>
-    <p style="${STYLE.body}">${hs('triggers.intro')}</p>
-    <h3 style="${STYLE.h3}">${hs('triggers.example.heading')}</h3>
-    <p style="${STYLE.example}">${example}</p>
-    ${buildTable(columns, hr('triggers.rows'), ['30%'], locale)}
-    <h3 style="${STYLE.h3}">${hs('triggers.placeholders.heading')}</h3>
-    ${buildTable(columns, hr('triggers.placeholders.rows'), ['40%'], locale)}
-    <p style="${STYLE.intro}">${hs('triggers.notes')}</p>`;
-  }
-
-  /**
-   * Builds the configuration section.
-   *
-   * @param {(key: string) => string} hs Handout string lookup.
-   * @param {(key: string) => *} hr Handout raw value lookup.
-   * @param {string} locale Locale code.
-   * @returns {string} Section HTML.
-   */
-  function buildConfigurationSection(hs, hr, locale) {
-    const rows = hr('configuration.rows');
-    const threeCol = rows
-      .map(([opt, vals, desc], i) => {
-        const bg = row(i % 2 === 0);
-        return (
-          `<tr>` +
-          `<td style="padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};">${opt}</td>` +
-          `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${vals}</td>` +
-          `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${desc}</td>` +
-          `</tr>`
-        );
-      })
-      .join('');
-    return (
-      `<h2 style="${STYLE.h2}">${hs('configuration.heading')}</h2>
-    <p style="${STYLE.intro}">${hs('configuration.intro')}</p>
-    <table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">` +
-      `<th style="${getThStyle(locale)}width:30%;">${hs('configuration.colOption')}</th>` +
-      `<th style="${getThStyle(locale)}width:25%;">${hs('configuration.colValues')}</th>` +
-      `<th style="${getThStyle(locale)}">${hs('configuration.colDesc')}</th>` +
-      `</tr></thead><tbody>${threeCol}</tbody></table>`
-    );
-  }
-
-  /**
-   * Builds a handout's header: the title and a line of small print under it.
-   * The Mod's icon is the handout's journal avatar, which Roll20 shows above the
-   * notes and in the Journal list, so the header does not repeat it.
-   *
-   * @param {string} title Title text.
-   * @param {string} subtitle Small print.
-   * @returns {string} HTML.
-   */
-  function handoutHeader(title, subtitle) {
-    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
-  }
-
-  /**
-   * Gives a handout the Mod's journal icon unless it already has it. Roll20
-   * stores the avatar as .../max.webp?<number>, so compare by the image path.
-   *
-   * @param {object} handout Roll20 handout object.
-   * @returns {void}
-   */
-  function ensureHandoutIcon(handout) {
-    if (!HANDOUT_ICON) return;
-    const avatar = String(handout.get('avatar') || '');
-    if (!avatar.includes(HANDOUT_ICON_PATH)) {
-      handout.set('avatar', HANDOUT_ICON);
-    }
-  }
-
-  /**
-   * Applies all handout fields that Condition Tracker owns.
-   *
-   * @param {object} handout Roll20 handout object.
-   * @param {string} html Handout notes HTML.
-   * @returns {void}
-   */
-  function updateHandoutObject(handout, html) {
-    handout.set({
-      name: HANDOUT_NAME,
-      inplayerjournals: '',
-      controlledby: '',
-    });
-    handout.set('notes', html);
-    ensureHandoutIcon(handout);
-  }
-
-  /**
-   * Builds the supported game systems table.
-   *
-   * @param {string} locale Locale code.
-   * @returns {string} Game systems table HTML.
-   */
-  function buildGameSystemsTable(locale) {
-    const rows = GAME_SYSTEM_DEFINITIONS.map((def, i) => {
-      const bg = row(i % 2 === 0);
-      return (
-        `<tr>` +
-        `<td style="padding:6px 10px;font-family:monospace;direction:ltr;unicode-bidi:embed;color:${COLOR_CODE};background-color:${bg};">${escapeHtml(def.id)}</td>` +
-        `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(systemDisplayName(def, locale))}</td>` +
-        `</tr>`
-      );
-    }).join('');
-    return (
-      `<table style="${STYLE.tableSmall}"><thead><tr style="${STYLE.thRow}">` +
-      `<th style="${getThStyle(locale)}width:35%;">${escapeHtml(t('handout.gameSystems.colId', locale))}</th>` +
-      `<th style="${getThStyle(locale)}">${escapeHtml(t('handout.gameSystems.colName', locale))}</th>` +
-      `</tr></thead><tbody>${rows}</tbody></table>`
-    );
-  }
-
-  /**
-   * Generates the full help handout HTML for the given locale.
-   *
-   * @param {string} [locale] Output locale.
-   * @returns {string} HTML string.
-   */
-  function buildHandoutHtml(locale) {
-    const lang = getLocale(locale);
-    const version = SCRIPT_VERSION;
-    const directionStyle = getDirectionStyle(lang);
-    const config = getConfig();
-    const profile = getSystemProfile(config.gameSystem);
-
-    /**
-     * Looks up a handout string for the active locale, with optional interpolation vars.
-     *
-     * @param {string} key Handout translation key.
-     * @param {object} [vars] Interpolation variables.
-     * @returns {string} Translated text.
-     */
-    const hs = (key, vars) => t(`handout.${key}`, lang, vars);
-    /**
-     * Looks up raw handout data for the active locale.
-     *
-     * @param {string} key Handout translation key.
-     * @returns {*} Raw translated value.
-     */
-    const hr = (key) => tRaw(`handout.${key}`, lang);
-
-    const overview = `
-    <h2 style="${STYLE.h2first}">${hs('overview.heading')}</h2>
-    <p style="${STYLE.body}">${hs('overview.body')}</p>`;
-
-    const quickStart = `
-    <h2 style="${STYLE.h2}">${hs('quickStart.heading')}</h2>
-    ${buildQuickStartTable(hs('quickStart.colCommand'), hs('quickStart.colDesc'), hr('quickStart.rows'), lang)}`;
-
-    const examples = buildExamplesSection(hs, hr, lang);
-
-    const commandsRef = buildCommandsReferenceSection(hs, hr, lang);
-
-    const standardConds = `
-    <h2 style="${STYLE.h2}">${hs('standardConditions.heading', {
-      system: systemDisplayName({ id: config.gameSystem, name: profile.SYSTEM_NAME }, lang),
-    })}</h2>
-    ${buildConditionTable(profile, hs('standardConditions.colCondition'), lang)}`;
-
-    const customEffects = buildCustomEffectsSection(hs, hr, lang);
-
-    const durationOpts = buildDurationOptionsSection(hs, hr, lang);
-
-    const savedEffects = buildSavedEffectsSection(hs, hr, lang);
-
-    const triggers = buildTriggersSection(hs, hr, lang);
-
-    const configSection = buildConfigurationSection(hs, hr, lang);
-
-    const gameSystems = `
-    <h2 style="${STYLE.h2}">${hs('gameSystems.heading')}</h2>
-    <p style="${STYLE.intro}">${hs('gameSystems.intro')}</p>
-    ${buildGameSystemsTable(lang)}`;
-
-    const modApi = `
-    <h2 style="${STYLE.h2}">${hs('modApi.heading')}</h2>
-    <p style="${STYLE.intro}">${hs('modApi.intro')}</p>
-    ${buildQuickStartTable(hs('modApi.colFunction'), hs('modApi.colDesc'), hr('modApi.rows'), lang)}`;
-
-    const availableLocales = `
-    <h2 style="${STYLE.h2}">${hs('availableLocales.heading')}</h2>
-    <p style="${STYLE.intro}">${hs('availableLocales.intro')} ${hs('availableLocales.switch')}</p>
-    ${buildLocalesTable(lang)}`;
-
-    const markers = `
-    <h2 style="${STYLE.h2}">${hs('defaultMarkers.heading')}</h2>
-    ${buildMarkersTable(profile, hs('defaultMarkers.colCondition'), hs('defaultMarkers.colMarker'), lang)}`;
-
-    const footer = `
-    <div style="${STYLE.footer}">
-      <p style="${STYLE.footerP}">${SCRIPT_NAME} ${version} &nbsp;•&nbsp; ${hs('footerNote')}</p>
-    </div>`;
-
-    const html = `<div style="${STYLE.outer}${directionStyle}">
-    ${handoutHeader(SCRIPT_NAME, `${hs('versionLabel')} ${version} • ${hs('subtitle')}`)}
-    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${savedEffects}${triggers}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
-  </div>`;
-    return isRtlLocale(lang) ? commandsLeftToRight(html) : html;
-  }
-
-  // The start of a command or option inside a sentence, such as "--classify".
-  const COMMAND_START = /!condition-tracker|--[a-z]/g;
-  // Punctuation that ends a sentence rather than the command before it.
-  const SENTENCE_END = new Set([' ', '.', ',', ':', ')']);
-
-  /**
-   * Whether a character can be part of a command: printable ASCII, but not the
-   * angle brackets of a tag.
-   *
-   * @param {string} ch One character.
-   * @returns {boolean} True when the command goes on.
-   */
-  const isCommandChar = (ch) => ch >= ' ' && ch <= '~' && ch !== '<' && ch !== '>';
-
-  /**
-   * Puts left-to-right marks round each command in a piece of text: from
-   * "!condition-tracker" or "--" up to the next letter of another script,
-   * without the punctuation that ends the sentence.
-   *
-   * @param {string} text Text between two tags.
-   * @returns {string} The same text with the commands marked.
-   */
-  function markCommands(text) {
-    let out = '';
-    let from = 0;
-    for (const match of text.matchAll(COMMAND_START)) {
-      if (match.index < from) continue; // inside the command just marked
-      let end = match.index + match[0].length;
-      while (end < text.length && isCommandChar(text[end])) end += 1;
-      while (SENTENCE_END.has(text[end - 1])) end -= 1;
-      out += `${text.slice(from, match.index)}\u200E${text.slice(match.index, end)}\u200E`;
-      from = end;
-    }
-    return out + text.slice(from);
-  }
-
-  /**
-   * Makes commands and options inside right-to-left sentences read left to
-   * right. Otherwise the "--" of "--classify" shows at the wrong end of it.
-   *
-   * @param {string} html Handout HTML.
-   * @returns {string} The same HTML, each command between left-to-right marks
-   *   (Roll20 strips the style of a span and isolate marks).
-   */
-  function commandsLeftToRight(html) {
-    return html
-      .split(/(<[^<>]*>)/)
-      .map((part) => (part.startsWith('<') ? part : markCommands(part)))
-      .join('');
-  }
-
-  /**
-   * Creates the help handout on first run, or updates its notes on every subsequent startup.
-   * Duplicate handouts with the same name are removed.
-   *
-   * @param {string} [locale] Output locale.
-   * @returns {void}
-   */
-  function installHandout(locale) {
-    const html = buildHandoutHtml(locale);
-    const existing = queryObjects({ _type: 'handout', name: HANDOUT_NAME });
-
-    if (existing.length === 0) {
-      const handout = createObj('handout', {
-        name: HANDOUT_NAME,
-        ...(HANDOUT_ICON ? { avatar: HANDOUT_ICON } : {}),
-      });
-      updateHandoutObject(handout, html);
-      log(`${SCRIPT_NAME}: Help handout created.`);
-      return;
-    }
-
-    const [primary, ...duplicates] = existing;
-    updateHandoutObject(primary, html);
-    for (const dup of duplicates) {
-      dup.remove();
-    }
-
-    const cleanupNote = duplicates.length > 0 ? ` Removed ${duplicates.length} duplicate(s).` : '';
-    log(`${SCRIPT_NAME}: Help handout updated.${cleanupNote}`);
-  }
-
   const MACRO_DEFINITIONS = [
     { name: MACRO_NAME, body: DEFAULT_MACRO_BODY },
     { name: MACRO_NAME_MULTI_TARGET, body: DEFAULT_MULTI_TARGET_MACRO_BODY },
@@ -46700,18 +48345,21 @@ const ConditionTrackerMod = (() => {
     const config = getConfig();
     const profile = getSystemProfile(config.gameSystem);
 
-    const standardButtons = profile.STANDARD_CONDITIONS.map((c) =>
+    const { standard, custom } = offeredConditions();
+
+    const standardButtons = standard.map((c) =>
       buildButton(
         getConditionLabel(c, locale),
         buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
       )
     );
 
-    const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions()].map((c) =>
-      buildButton(
-        getConditionLabel(c, locale),
-        buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
-      )
+    const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions(), ...custom].map(
+      (c) =>
+        buildButton(
+          getConditionLabel(c, locale),
+          buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
+        )
     );
 
     const tableRows = buildTwoColumnRows$1(standardButtons, customButtons);
@@ -48182,6 +49830,24 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Splits "<condition> <text>" after the condition, whose name may be more
+   * than one word ("Mortally Wounded").
+   *
+   * @param {string[]} words Words.
+   * @returns {{condition: string, text: string}} Condition, and the words after it.
+   */
+  function splitCondition(words) {
+    for (let n = words.length; n > 1; n -= 1) {
+      const known = resolveHeader(words.slice(0, n).join(' '));
+      if (known?.condition && !known.text) {
+        return { condition: known.condition, text: words.slice(n).join(' ') };
+      }
+    }
+    const [condition = '', ...rest] = words;
+    return { condition, text: rest.join(' ') };
+  }
+
+  /**
    * Offers the conditions a new trigger can be for, or adds one.
    *
    * @param {string} playerId GM player id.
@@ -48190,12 +49856,11 @@ const ConditionTrackerMod = (() => {
    */
   function newTrigger(playerId, rest) {
     const locale = getConfig().language;
-    const [condition = '', ...words] = rest;
+    const { condition, text } = splitCondition(rest);
     if (!condition) {
       showNewTriggerStep(playerId, locale);
       return;
     }
-    const text = words.join(' ');
     const header =
       condition === '*'
         ? '*'
@@ -48220,7 +49885,8 @@ const ConditionTrackerMod = (() => {
   function showNewTriggerStep(playerId, locale) {
     const profile = getSystemProfile(getConfig().gameSystem);
     const extra = profile.SYSTEM_ID === 'dnd5e' ? [CONDITION_EXHAUSTION] : [];
-    const conditions = [...profile.STANDARD_CONDITIONS, ...profile.CUSTOM_EFFECT_TYPES, ...extra];
+    const { standard, custom } = offeredConditions();
+    const conditions = [...standard, ...profile.CUSTOM_EFFECT_TYPES, ...extra, ...custom];
     const textQuery = `?{${t('ui.triggers.prompt.text', locale)}|}`;
     const buttons = conditions.map((condition) =>
       buildButton(
@@ -49245,22 +50911,29 @@ const ConditionTrackerMod = (() => {
    * @param {object[]} [options.extraButtons] Extra buttons shown above the token list.
    * @param {string|null} [options.sourceShortcutLabel] Label for the target step's
    *   "same token as source" button; null hides the button.
+   * @param {string[]} [options.only] Ids of the only tokens to offer; all when empty.
+   * @param {(id: string) => string} [options.command] Command of a token's
+   *   button; the next wizard step by default.
    * @returns {void}
    */
   function showTokenStep(playerId, title, args, slot, description, options = {}) {
     const locale = getConfig().language;
-    const tokens = getPageTokens();
+    const only = options.only || [];
+    const tokens =
+      only.length > 0
+        ? only.map((id) => tokenToPromptEntry(getGraphicToken(id))).filter(Boolean)
+        : getPageTokens();
     if (tokens.length === 0) {
       whisper(playerId, title, t('ui.wizard.noTokens', locale));
       return;
     }
 
-    const playerButtons = tokens
-      .filter((tok) => tok.isPlayer)
-      .map((tok) => buildTokenChoiceButton(tok, args, slot));
-    const npcButtons = tokens
-      .filter((tok) => !tok.isPlayer)
-      .map((tok) => buildTokenChoiceButton(tok, args, slot));
+    const choice = (tok) =>
+      options.command
+        ? buildButton(tok.name, options.command(tok.id))
+        : buildTokenChoiceButton(tok, args, slot);
+    const playerButtons = tokens.filter((tok) => tok.isPlayer).map(choice);
+    const npcButtons = tokens.filter((tok) => !tok.isPlayer).map(choice);
     const tableRows = buildTwoColumnRows(playerButtons, npcButtons);
 
     const body = [];
@@ -49357,12 +51030,14 @@ const ConditionTrackerMod = (() => {
     const profile = getSystemProfile(config.gameSystem);
     const base = buildWizardBase(args);
 
-    const standardButtons = profile.STANDARD_CONDITIONS.map((c) =>
+    const { standard, custom } = offeredConditions();
+
+    const standardButtons = standard.map((c) =>
       buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
     );
 
-    const customButtons = profile.CUSTOM_EFFECT_TYPES.map((c) =>
-      buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
+    const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions(), ...custom].map(
+      (c) => buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
     );
 
     const tableRows = buildTwoColumnRows(standardButtons, customButtons);
@@ -49384,8 +51059,42 @@ const ConditionTrackerMod = (() => {
     body.push(
       htmlTable([t('ui.col.conditions', locale), t('ui.col.customEffects', locale)], tableRows)
     );
+    if (freshStart) {
+      body.push(buildSecondaryButton(t('ui.custom.title', locale), COMMAND_CUSTOM));
+    }
 
     whisper(playerId, t('ui.wizard.selectCondition', locale), body);
+  }
+
+  /**
+   * Whispers the creatures that can gain a level of Exhaustion. It is a saved
+   * effect, so it needs neither a source nor a duration.
+   *
+   * @param {string} playerId GM player id.
+   * @param {object} args Current wizard args; tokens already chosen are the
+   *   only ones offered.
+   * @returns {void}
+   */
+  function showExhaustionStep(playerId, args) {
+    const locale = getConfig().language;
+    const chosen = ['target', 'targets', 'selected-ids']
+      .flatMap((key) => toText(args[key]).split(','))
+      .filter(Boolean)
+      .map((ref) => resolveWizardTokenArg(ref, 'target'))
+      .filter((result) => result.valid)
+      .map((result) => result.value);
+    showTokenStep(
+      playerId,
+      t('ui.wizard.selectTarget', locale),
+      args,
+      'target',
+      t('ui.wizard.exhaustionDesc', locale),
+      {
+        sourceShortcutLabel: null,
+        only: chosen,
+        command: (id) => `${COMMAND_SAVED} add --token ${id} --condition ${CONDITION_EXHAUSTION}`,
+      }
+    );
   }
 
   /**
@@ -49442,7 +51151,8 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
-   * Whispers a button with native query dialogs for effect text and duration.
+   * Whispers buttons with native query dialogs for effect text and duration: one
+   * offers the usual durations in a list, the other takes any number of rounds.
    *
    * Used for Spell, Ability, and Other when description or duration is missing
    * and cannot be collected through the wizard button flow.
@@ -49458,24 +51168,31 @@ const ConditionTrackerMod = (() => {
     const targetId = toText(args.target);
     const targetsRaw = toText(args.targets);
     const langRaw = toText(args.lang);
-    const durationQuery = buildDurationQuery(toText(args.duration));
+    const givenDuration = toText(args.duration);
+    const givenRounds = parseRoundCount(normalizeKey(givenDuration));
+    const roundsPrompt = t('ui.dur.customPrompt', locale);
     const label = getConditionLabel(condition, locale);
     const prompt =
       condition === 'Other'
         ? t('ui.wizard.otherText', locale)
         : t('ui.wizard.effectDetails', locale, { condition: label });
-    const parts = [
-      `--source ${sourceId}`,
-      targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
-      `--condition ${condition}`,
-      ...buildEffectOptionParts(args),
-      `--other ?{${prompt}|}`,
-      `--duration ${durationQuery}`,
-    ];
-    if (langRaw) parts.push(`--lang ${langRaw}`);
-    const cmd = buildCommand(parts);
+    const command = (duration) =>
+      buildCommand([
+        `--source ${sourceId}`,
+        targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
+        `--condition ${condition}`,
+        ...buildEffectOptionParts(args),
+        `--other ?{${prompt}|}`,
+        `--duration ${duration}`,
+        ...(langRaw ? [`--lang ${langRaw}`] : []),
+      ]);
+    const enterDetails = t('ui.wizard.enterDetails', locale);
     whisper(playerId, t('ui.wizard.applyEffectTitle', locale, { condition: label }), [
-      buildButton(t('ui.wizard.enterDetails', locale), cmd),
+      buildButton(enterDetails, command(buildDurationQuery(givenDuration))),
+      buildButton(
+        `${enterDetails} (${roundsPrompt})`,
+        command(`?{${roundsPrompt}|${givenRounds || 10}} rounds`)
+      ),
     ]);
   }
 
@@ -49570,8 +51287,14 @@ const ConditionTrackerMod = (() => {
    */
   function showPromptUi(playerId, args) {
     const conditionRaw = toText(args.condition);
+    if (levelledConditions().some((c) => c.toLowerCase() === conditionRaw.toLowerCase())) {
+      showExhaustionStep(playerId, args);
+      return;
+    }
+
     const canonical = conditionRaw ? getCanonicalCondition(conditionRaw) : '';
-    const resolved = resolvePromptWizardArgs(args, canonical);
+    const duration = toText(args.duration) || defaultDuration(canonical);
+    const resolved = resolvePromptWizardArgs(duration ? { ...args, duration } : args, canonical);
     if (!resolved.valid) {
       whisperWarning(playerId, resolved.message);
       return;
@@ -49950,6 +51673,7 @@ const ConditionTrackerMod = (() => {
   const PRIMARY_ROUTES = [
     [given('multi-target'), (msg) => handleMultiTargetTrigger(msg)],
     [given('preset'), (msg, args) => handlePreset(msg.playerid, args)],
+    [given('custom'), (msg, args) => handleCustom(msg.playerid, args)],
     [given('prompt'), (msg, args) => showPromptUi(msg.playerid, args)],
     [filled('used'), (msg, args) => handleUsed(msg.playerid, args.used)],
     [filled('menu'), (msg, args) => showMenu(msg.playerid, args.menu)],
@@ -50051,7 +51775,8 @@ const ConditionTrackerMod = (() => {
     const locale = config.language;
     // Empty unless --lang names a language the Mod has
     const extraLocale = normalizeLocale(toText(args.lang));
-    const durationResult = parseDuration(args.duration, {
+    const duration = toText(args.duration) || defaultDuration(validation.condition);
+    const durationResult = parseDuration(duration, {
       sourceTokenId: validation.sourceToken.id,
       targetTokenId: validation.targetToken.id,
       currentTurnTokenId: getCurrentTurnTokenId(),
@@ -50735,6 +52460,7 @@ const ConditionTrackerMod = (() => {
    */
   function resetConfig(playerId) {
     const defaultConfig = createDefaultConfig();
+    defaultConfig.markers = defaultMarkers(defaultConfig.gameSystem);
     setConfig(defaultConfig);
     installHandout(defaultConfig.language);
     whisper(
@@ -50798,12 +52524,12 @@ const ConditionTrackerMod = (() => {
     }
 
     const config = getConfig();
-    const profile = getSystemProfile(result.value);
+    const markers = defaultMarkers(result.value);
     applyConfigUpdate(
       playerId,
       (cfg) => {
         cfg.gameSystem = result.value;
-        cfg.markers = { ...profile.DEFAULT_MARKERS };
+        cfg.markers = markers;
       },
       t('ui.msg.gameSystemSet', config.language, { system: result.value })
     );
@@ -51061,6 +52787,7 @@ const ConditionTrackerMod = (() => {
           [code(cmdReportToken), buildButton(t('ui.btn.reportToken', locale), cmdReportToken)],
           [code(cmdSaved), buildButton(t('ui.btn.savedEffects', locale), cmdSaved)],
           [code(cmdSavedSync), buildButton(t('ui.btn.syncSaved', locale), cmdSavedSync)],
+          [code(COMMAND_CUSTOM), buildButton(t('ui.custom.title', locale), COMMAND_CUSTOM)],
           [code(cmdTriggers), buildButton(t('ui.btn.editTriggers', locale), cmdTriggers)],
           [code(cmdRemoveMenu), buildButton(t('ui.btn.openRemovalList', locale), cmdRemoveMenu)],
           [code(cmdConfig), buildButton(t('ui.btn.showConfig', locale), cmdConfig)],
@@ -51144,7 +52871,8 @@ const ConditionTrackerMod = (() => {
     const config = getConfig();
     const locale = config.language;
     const profile = getSystemProfile(config.gameSystem);
-    const allConditions = [...profile.STANDARD_CONDITIONS, ...profile.CUSTOM_EFFECT_TYPES];
+    const { standard, custom } = offeredConditions();
+    const allConditions = [...standard, ...profile.CUSTOM_EFFECT_TYPES, ...custom];
     const markerRows = allConditions.map((condition) => [
       escapeHtml(getConditionDisplayName(condition, profile, locale)),
       code(config.markers[condition] || t('ui.system.noMarker', locale)),

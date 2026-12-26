@@ -25,6 +25,7 @@ import {
   SUPPORTED_LOCALES,
   TRIGGERS_HANDOUT_NAME,
 } from './constants.js';
+import { customConditionNames } from './customConditions.js';
 import { formatDuration } from './durations.js';
 import { t, tRaw } from './i18n.js';
 import { characterOf } from './records.js';
@@ -157,6 +158,7 @@ function triggerConditions() {
     ...profile.STANDARD_CONDITIONS,
     ...CANONICAL_CUSTOM_TYPES,
     ...(profile.SYSTEM_ID === 'dnd5e' ? [CONDITION_EXHAUSTION] : []),
+    ...customConditionNames(profile),
   ];
   return [...new Set(list)];
 }

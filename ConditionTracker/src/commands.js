@@ -14,6 +14,7 @@ import {
   buildButton,
   buildButtonGrid,
   buildRemoveButton,
+  buildSecondaryButton,
   heading,
   htmlTable,
   rawHtml,
@@ -32,6 +33,7 @@ import {
   isAdvantageType,
   isCustomEffectType,
   isCustomTextCondition,
+  offeredConditions,
 } from './conditions.js';
 import {
   ATTACKER_ANY,
@@ -39,10 +41,12 @@ import {
   COLOR_BUTTON_BG,
   COMMAND,
   COMMAND_CLASSIFY,
+  COMMAND_CUSTOM,
   COMMAND_REPORT_TOKEN,
   COMMAND_SAVED,
   COMMAND_TRIGGERS,
   CONDITION_DISADVANTAGE,
+  CONDITION_EXHAUSTION,
   DURATION_OPTIONS,
   DURATION_UNTIL_REMOVED,
   HANDOUT_NAME,
@@ -56,7 +60,9 @@ import {
   SCRIPT_VERSION,
   VALID_EXHAUSTION_RULES,
 } from './constants.js';
-import { formatDuration, parseDuration } from './durations.js';
+import { defaultDuration } from './customConditions.js';
+import { handleCustom } from './customConditionsCommands.js';
+import { formatDuration, parseDuration, parseRoundCount } from './durations.js';
 
 export { formatDuration } from './durations.js';
 import { applyMarker, getCampaignTokenMarkers, resolveMarkerTag } from './markers.js';
@@ -68,6 +74,7 @@ import {
   addActiveCondition,
   clearActorTokenOverride,
   createDefaultConfig,
+  defaultMarkers,
   ensureState,
   findActiveCondition,
   getActiveBySource,
@@ -85,7 +92,7 @@ import { installHandout } from './handout.js';
 import { LOCALE_DEFINITIONS, normalizeLocale, t, tRaw } from './i18n.js';
 import { getGmVisibleTo, installMacro } from './macros.js';
 import { getSavedEffectsForToken } from './savedEffects.js';
-import { handleSaved } from './savedEffectsCommands.js';
+import { handleSaved, levelledConditions } from './savedEffectsCommands.js';
 import { handleTrigger, handleTriggerLine, showTriggers } from './triggersCommands.js';
 import { syncSavedEffects } from './savedSync.js';
 import { findTriggerHandout } from './triggers.js';
@@ -105,6 +112,7 @@ import {
   getGraphicToken,
   getPublicTokenName,
   getTokenName,
+  normalizeKey,
   queryObjects,
   toText,
 } from './utils.js';
@@ -619,22 +627,29 @@ function buildTwoColumnRows(leftButtons, rightButtons) {
  * @param {object[]} [options.extraButtons] Extra buttons shown above the token list.
  * @param {string|null} [options.sourceShortcutLabel] Label for the target step's
  *   "same token as source" button; null hides the button.
+ * @param {string[]} [options.only] Ids of the only tokens to offer; all when empty.
+ * @param {(id: string) => string} [options.command] Command of a token's
+ *   button; the next wizard step by default.
  * @returns {void}
  */
 function showTokenStep(playerId, title, args, slot, description, options = {}) {
   const locale = getConfig().language;
-  const tokens = getPageTokens();
+  const only = options.only || [];
+  const tokens =
+    only.length > 0
+      ? only.map((id) => tokenToPromptEntry(getGraphicToken(id))).filter(Boolean)
+      : getPageTokens();
   if (tokens.length === 0) {
     whisper(playerId, title, t('ui.wizard.noTokens', locale));
     return;
   }
 
-  const playerButtons = tokens
-    .filter((tok) => tok.isPlayer)
-    .map((tok) => buildTokenChoiceButton(tok, args, slot));
-  const npcButtons = tokens
-    .filter((tok) => !tok.isPlayer)
-    .map((tok) => buildTokenChoiceButton(tok, args, slot));
+  const choice = (tok) =>
+    options.command
+      ? buildButton(tok.name, options.command(tok.id))
+      : buildTokenChoiceButton(tok, args, slot);
+  const playerButtons = tokens.filter((tok) => tok.isPlayer).map(choice);
+  const npcButtons = tokens.filter((tok) => !tok.isPlayer).map(choice);
   const tableRows = buildTwoColumnRows(playerButtons, npcButtons);
 
   const body = [];
@@ -731,12 +746,14 @@ function showConditionStep(playerId, args) {
   const profile = getSystemProfile(config.gameSystem);
   const base = buildWizardBase(args);
 
-  const standardButtons = profile.STANDARD_CONDITIONS.map((c) =>
+  const { standard, custom } = offeredConditions();
+
+  const standardButtons = standard.map((c) =>
     buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
   );
 
-  const customButtons = profile.CUSTOM_EFFECT_TYPES.map((c) =>
-    buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
+  const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions(), ...custom].map(
+    (c) => buildButton(getConditionDisplayName(c, profile, locale), `${base} --condition ${c}`)
   );
 
   const tableRows = buildTwoColumnRows(standardButtons, customButtons);
@@ -758,8 +775,42 @@ function showConditionStep(playerId, args) {
   body.push(
     htmlTable([t('ui.col.conditions', locale), t('ui.col.customEffects', locale)], tableRows)
   );
+  if (freshStart) {
+    body.push(buildSecondaryButton(t('ui.custom.title', locale), COMMAND_CUSTOM));
+  }
 
   whisper(playerId, t('ui.wizard.selectCondition', locale), body);
+}
+
+/**
+ * Whispers the creatures that can gain a level of Exhaustion. It is a saved
+ * effect, so it needs neither a source nor a duration.
+ *
+ * @param {string} playerId GM player id.
+ * @param {object} args Current wizard args; tokens already chosen are the
+ *   only ones offered.
+ * @returns {void}
+ */
+function showExhaustionStep(playerId, args) {
+  const locale = getConfig().language;
+  const chosen = ['target', 'targets', 'selected-ids']
+    .flatMap((key) => toText(args[key]).split(','))
+    .filter(Boolean)
+    .map((ref) => resolveWizardTokenArg(ref, 'target'))
+    .filter((result) => result.valid)
+    .map((result) => result.value);
+  showTokenStep(
+    playerId,
+    t('ui.wizard.selectTarget', locale),
+    args,
+    'target',
+    t('ui.wizard.exhaustionDesc', locale),
+    {
+      sourceShortcutLabel: null,
+      only: chosen,
+      command: (id) => `${COMMAND_SAVED} add --token ${id} --condition ${CONDITION_EXHAUSTION}`,
+    }
+  );
 }
 
 /**
@@ -816,7 +867,8 @@ function showDurationStep(playerId, args) {
 }
 
 /**
- * Whispers a button with native query dialogs for effect text and duration.
+ * Whispers buttons with native query dialogs for effect text and duration: one
+ * offers the usual durations in a list, the other takes any number of rounds.
  *
  * Used for Spell, Ability, and Other when description or duration is missing
  * and cannot be collected through the wizard button flow.
@@ -832,24 +884,31 @@ function showCustomTextStep(playerId, args, condition) {
   const targetId = toText(args.target);
   const targetsRaw = toText(args.targets);
   const langRaw = toText(args.lang);
-  const durationQuery = buildDurationQuery(toText(args.duration));
+  const givenDuration = toText(args.duration);
+  const givenRounds = parseRoundCount(normalizeKey(givenDuration));
+  const roundsPrompt = t('ui.dur.customPrompt', locale);
   const label = getConditionLabel(condition, locale);
   const prompt =
     condition === 'Other'
       ? t('ui.wizard.otherText', locale)
       : t('ui.wizard.effectDetails', locale, { condition: label });
-  const parts = [
-    `--source ${sourceId}`,
-    targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
-    `--condition ${condition}`,
-    ...buildEffectOptionParts(args),
-    `--other ?{${prompt}|}`,
-    `--duration ${durationQuery}`,
-  ];
-  if (langRaw) parts.push(`--lang ${langRaw}`);
-  const cmd = buildCommand(parts);
+  const command = (duration) =>
+    buildCommand([
+      `--source ${sourceId}`,
+      targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
+      `--condition ${condition}`,
+      ...buildEffectOptionParts(args),
+      `--other ?{${prompt}|}`,
+      `--duration ${duration}`,
+      ...(langRaw ? [`--lang ${langRaw}`] : []),
+    ]);
+  const enterDetails = t('ui.wizard.enterDetails', locale);
   whisper(playerId, t('ui.wizard.applyEffectTitle', locale, { condition: label }), [
-    buildButton(t('ui.wizard.enterDetails', locale), cmd),
+    buildButton(enterDetails, command(buildDurationQuery(givenDuration))),
+    buildButton(
+      `${enterDetails} (${roundsPrompt})`,
+      command(`?{${roundsPrompt}|${givenRounds || 10}} rounds`)
+    ),
   ]);
 }
 
@@ -944,8 +1003,14 @@ function showUsageStep(playerId, args) {
  */
 export function showPromptUi(playerId, args) {
   const conditionRaw = toText(args.condition);
+  if (levelledConditions().some((c) => c.toLowerCase() === conditionRaw.toLowerCase())) {
+    showExhaustionStep(playerId, args);
+    return;
+  }
+
   const canonical = conditionRaw ? getCanonicalCondition(conditionRaw) : '';
-  const resolved = resolvePromptWizardArgs(args, canonical);
+  const duration = toText(args.duration) || defaultDuration(canonical);
+  const resolved = resolvePromptWizardArgs(duration ? { ...args, duration } : args, canonical);
   if (!resolved.valid) {
     whisperWarning(playerId, resolved.message);
     return;
@@ -1322,6 +1387,7 @@ const filled = (flag) => (args) => Boolean(args[flag]);
 const PRIMARY_ROUTES = [
   [given('multi-target'), (msg) => handleMultiTargetTrigger(msg)],
   [given('preset'), (msg, args) => handlePreset(msg.playerid, args)],
+  [given('custom'), (msg, args) => handleCustom(msg.playerid, args)],
   [given('prompt'), (msg, args) => showPromptUi(msg.playerid, args)],
   [filled('used'), (msg, args) => handleUsed(msg.playerid, args.used)],
   [filled('menu'), (msg, args) => showMenu(msg.playerid, args.menu)],
@@ -1423,7 +1489,8 @@ function prepareApply(playerId, args) {
   const locale = config.language;
   // Empty unless --lang names a language the Mod has
   const extraLocale = normalizeLocale(toText(args.lang));
-  const durationResult = parseDuration(args.duration, {
+  const duration = toText(args.duration) || defaultDuration(validation.condition);
+  const durationResult = parseDuration(duration, {
     sourceTokenId: validation.sourceToken.id,
     targetTokenId: validation.targetToken.id,
     currentTurnTokenId: getCurrentTurnTokenId(),
@@ -2103,6 +2170,7 @@ export function updateExhaustionConfig(playerId, option, value) {
  */
 export function resetConfig(playerId) {
   const defaultConfig = createDefaultConfig();
+  defaultConfig.markers = defaultMarkers(defaultConfig.gameSystem);
   setConfig(defaultConfig);
   installHandout(defaultConfig.language);
   whisper(
@@ -2166,12 +2234,12 @@ export function updateGameSystemConfig(playerId, value) {
   }
 
   const config = getConfig();
-  const profile = getSystemProfile(result.value);
+  const markers = defaultMarkers(result.value);
   applyConfigUpdate(
     playerId,
     (cfg) => {
       cfg.gameSystem = result.value;
-      cfg.markers = { ...profile.DEFAULT_MARKERS };
+      cfg.markers = markers;
     },
     t('ui.msg.gameSystemSet', config.language, { system: result.value })
   );
@@ -2427,6 +2495,7 @@ export function showMenu(playerId, menu) {
         [code(cmdReportToken), buildButton(t('ui.btn.reportToken', locale), cmdReportToken)],
         [code(cmdSaved), buildButton(t('ui.btn.savedEffects', locale), cmdSaved)],
         [code(cmdSavedSync), buildButton(t('ui.btn.syncSaved', locale), cmdSavedSync)],
+        [code(COMMAND_CUSTOM), buildButton(t('ui.custom.title', locale), COMMAND_CUSTOM)],
         [code(cmdTriggers), buildButton(t('ui.btn.editTriggers', locale), cmdTriggers)],
         [code(cmdRemoveMenu), buildButton(t('ui.btn.openRemovalList', locale), cmdRemoveMenu)],
         [code(cmdConfig), buildButton(t('ui.btn.showConfig', locale), cmdConfig)],
@@ -2510,7 +2579,8 @@ export function showConfig(playerId) {
   const config = getConfig();
   const locale = config.language;
   const profile = getSystemProfile(config.gameSystem);
-  const allConditions = [...profile.STANDARD_CONDITIONS, ...profile.CUSTOM_EFFECT_TYPES];
+  const { standard, custom } = offeredConditions();
+  const allConditions = [...standard, ...profile.CUSTOM_EFFECT_TYPES, ...custom];
   const markerRows = allConditions.map((condition) => [
     escapeHtml(getConditionDisplayName(condition, profile, locale)),
     code(config.markers[condition] || t('ui.system.noMarker', locale)),

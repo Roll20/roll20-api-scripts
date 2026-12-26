@@ -284,6 +284,35 @@ const TRANSLATION = {
       addReasonBtn: 'Afegeix un motiu',
       reasonPrompt: 'Motiu (p. ex., Ajuda)',
       reasonCurrent: 'Motiu: {reason}',
+      exhaustionDesc:
+        "Selecciona la criatura que guanya un nivell d'Esgotament. Es conserva com a efecte desat fins que la criatura es recupera.",
+    },
+    custom: {
+      title: 'Condicions personalitzades',
+      intro:
+        'Les teves pròpies condicions, que apareixen als assistents al costat de les integrades.',
+      none: "Encara no n'hi ha cap.",
+      added:
+        "S'ha afegit {name}. Assigna-li un emoji, un marcador o una durada predeterminada, o fes-la servir tal com està.",
+      saved: "S'ha actualitzat {name}.",
+      deleted: "S'ha eliminat {name}. Les criatures que la tenen la conserven fins que s'acabi.",
+      notFound: 'No hi ha cap condició personalitzada anomenada «{name}».',
+      exists: 'Ja hi ha una condició anomenada «{name}».',
+      badName:
+        'Un nom pot tenir fins a 40 lletres, números, espais, guionets, apòstrofs, punts i signes més, i ha de començar amb una lletra o un número.',
+      badEmoji: "Introdueix un sol emoji, o deixa-ho buit per fer servir l'habitual.",
+      defaultDuration: 'Durada predeterminada',
+      askEachTime: 'Pregunta cada vegada',
+      btn: {
+        add: 'Afegeix una condició',
+        emoji: "Canvia l'emoji",
+        marker: 'Tria un marcador',
+        duration: 'Durada predeterminada',
+        rounds: 'Nombre de rondes',
+        apply: 'Aplica la condició',
+        delete: 'Elimina la condició',
+      },
+      prompt: { name: 'Nom de la condició', emoji: "Emoji (buit per a l'habitual)" },
     },
     preset: {
       help: {
@@ -1018,12 +1047,28 @@ const TRANSLATION = {
           'Només Avantatge / Desavantatge: motiu que es mostra a la fila (p. ex., Ajuda)',
         ],
         ['--used &lt;id-condició&gt;', "Elimina un efecte d'un sol ús i l'anuncia com a utilitzat"],
+        [
+          '--custom',
+          'Mostra les teves condicions personalitzades, amb botons per afegir-les, canviar-les i eliminar-les',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          "Afegeix o canvia una condició personalitzada. L'emoji, el marcador i la durada predeterminada són opcionals; per esborrar-ne un, escriu none",
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          "Elimina una condició personalitzada; les criatures que la tenen la conserven fins que s'acabi",
+        ],
       ],
     },
     standardConditions: {
       heading: 'Condicions estàndard ({system})',
       colCondition: 'Condició',
       none: "No hi ha condicions estàndard definides per a aquest sistema de joc. Utilitza el tipus d'efecte personalitzat Altres per a efectes de text lliure.",
+    },
+    customConditions: {
+      heading: 'Condicions personalitzades',
+      body: "Afegeix les teves pròpies condicions amb !condition-tracker --custom o amb el botó Condicions personalitzades del menú i de l'assistent. Cadascuna té un nom i pot tenir un emoji, un marcador d'estat i una durada predeterminada; si té una durada predeterminada, l'assistent no la demana. Funcionen com les integrades: a tots els assistents, com a efectes desats, als disparadors i a les ordres. Es conserven quan canvies de sistema de joc o restableixes la configuració.",
     },
     customEffects: {
       heading: "Tipus d'efectes personalitzats",
@@ -1071,6 +1116,10 @@ const TRANSLATION = {
         [
           '1 / 2 / 3 / 10 rondes',
           'Compte enrere fix; disminueix en un cada fi de torn de la fitxa de referència',
+        ],
+        [
+          'Nombre de rondes',
+          'Qualsevol nombre enter que escriguis, com ara 100; fa el compte enrere de la mateixa manera',
         ],
         [
           "Inici del proper torn de l'origen",

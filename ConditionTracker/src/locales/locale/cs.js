@@ -286,6 +286,34 @@ const TRANSLATION = {
       addReasonBtn: 'Přidat popisek důvodu',
       reasonPrompt: 'Popisek důvodu (např. Pomoc)',
       reasonCurrent: 'Důvod: {reason}',
+      exhaustionDesc:
+        'Vyberte tvora, který získá stupeň vyčerpání. Vyčerpání zůstane jako uložený efekt, dokud se tvor nezotaví.',
+    },
+    custom: {
+      title: 'Vlastní stavy',
+      intro: 'Vaše vlastní stavy, které průvodci nabízejí vedle vestavěných.',
+      none: 'Zatím tu žádné nejsou.',
+      added:
+        'Stav {name} byl přidán. Nastavte mu emoji, značku nebo výchozí trvání, nebo ho používejte tak, jak je.',
+      saved: 'Stav {name} byl upraven.',
+      deleted: 'Stav {name} byl smazán. Tvorům, kteří ho mají, zůstane, dokud neskončí.',
+      notFound: 'Vlastní stav s názvem „{name}“ neexistuje.',
+      exists: 'Stav s názvem „{name}“ již existuje.',
+      badName:
+        'Název může mít nejvýše 40 znaků: písmena, číslice, mezery, spojovníky, apostrofy, tečky a znaménka plus. Musí začínat písmenem nebo číslicí.',
+      badEmoji: 'Zadejte jedno emoji, nebo nechte pole prázdné a použije se obvyklé.',
+      defaultDuration: 'Výchozí trvání',
+      askEachTime: 'Pokaždé se zeptat',
+      btn: {
+        add: 'Přidat stav',
+        emoji: 'Změnit emoji',
+        marker: 'Vybrat značku',
+        duration: 'Výchozí trvání',
+        rounds: 'Počet kol',
+        apply: 'Uplatnit stav',
+        delete: 'Smazat stav',
+      },
+      prompt: { name: 'Název stavu', emoji: 'Emoji (prázdné = obvyklé)' },
     },
     preset: {
       help: {
@@ -995,12 +1023,25 @@ const TRANSLATION = {
           'Pouze Výhoda / Nevýhoda: popisek důvodu zobrazený v řádku (např. Pomoc)',
         ],
         ['--used &lt;ID stavu&gt;', 'Odebrat jednorázový efekt a oznámit jeho využití'],
+        ['--custom', 'Vypsat vlastní stavy s tlačítky pro jejich přidání, úpravu a smazání'],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Přidat nebo upravit vlastní stav. Emoji, značka a výchozí trvání jsou nepovinné; nastavenou hodnotu zrušíte zadáním none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Smazat vlastní stav; tvorům, kteří ho mají, zůstane, dokud neskončí',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standardní stavy ({system})',
       colCondition: 'Stav',
       none: 'Pro tento herní systém nejsou definovány žádné standardní stavy. Pro efekty s volným textem použijte typ vlastního efektu Jiné.',
+    },
+    customConditions: {
+      heading: 'Vlastní stavy',
+      body: 'Vlastní stavy přidáte příkazem !condition-tracker --custom nebo tlačítkem Vlastní stavy v nabídce a v průvodci. Každý má název a může mít emoji, stavovou značku a výchozí trvání; pokud má výchozí trvání, průvodce se na trvání neptá. Fungují stejně jako vestavěné stavy: ve všech průvodcích, jako uložené efekty, ve spouštěčích i v příkazech. Zůstanou zachovány i při změně herního systému nebo obnovení výchozího nastavení.',
     },
     customEffects: {
       heading: 'Typy vlastních efektů',
@@ -1040,6 +1081,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 kol',
           'Pevný odpočet; snižuje se o jedno na konci každého tahu žetonu, na který je efekt vázán',
         ],
+        ['Počet kol', 'Libovolné celé číslo, které zadáte, například 100; odpočítává se stejně'],
         [
           'Začátek příštího tahu zdroje',
           'Vyprší, jakmile začne příští tah zdrojového žetonu (Pomoc, Úhyb a podobné efekty)',

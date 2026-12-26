@@ -285,6 +285,34 @@ const TRANSLATION = {
       addReasonBtn: 'Adicionar um rótulo de motivo',
       reasonPrompt: 'Rótulo do motivo (ex.: Ajuda)',
       reasonCurrent: 'Motivo: {reason}',
+      exhaustionDesc:
+        'Selecione a criatura que ganha um nível de Exaustão. Ele fica como efeito salvo até a criatura se recuperar.',
+    },
+    custom: {
+      title: 'Condições personalizadas',
+      intro: 'Suas próprias condições, disponíveis nos assistentes ao lado das que já vêm no Mod.',
+      none: 'Ainda não há nenhuma.',
+      added:
+        '{name}: condição adicionada. Dê a ela um emoji, um marcador ou uma duração padrão, ou use-a como está.',
+      saved: '{name}: condição atualizada.',
+      deleted: '{name}: condição excluída. As criaturas que a têm continuam com ela até terminar.',
+      notFound: 'Não existe nenhuma condição personalizada chamada “{name}”.',
+      exists: 'Já existe uma condição chamada “{name}”.',
+      badName:
+        'Um nome pode ter até 40 letras, números, espaços, hifens, apóstrofos, pontos e sinais de mais, e começa com uma letra ou um número.',
+      badEmoji: 'Digite um único emoji, ou deixe vazio para usar o de sempre.',
+      defaultDuration: 'Duração padrão',
+      askEachTime: 'Perguntar sempre',
+      btn: {
+        add: 'Adicionar condição',
+        emoji: 'Alterar emoji',
+        marker: 'Escolher marcador',
+        duration: 'Duração padrão',
+        rounds: 'Número de rodadas',
+        apply: 'Aplicar condição',
+        delete: 'Excluir condição',
+      },
+      prompt: { name: 'Nome da condição', emoji: 'Emoji (vazio para o de sempre)' },
     },
     preset: {
       help: {
@@ -1012,12 +1040,28 @@ const TRANSLATION = {
           'Somente Vantagem / Desvantagem: rótulo do motivo mostrado na linha (ex.: Ajuda)',
         ],
         ['--used &lt;id-condição&gt;', 'Remover um efeito de uso único e anunciá-lo como usado'],
+        [
+          '--custom',
+          'Listar suas condições personalizadas, com botões para adicionar, alterar e excluir',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Adicionar ou alterar uma condição personalizada. O emoji, o marcador e a duração padrão são opcionais; para limpar um deles, digite none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Excluir uma condição personalizada; as criaturas que a têm continuam com ela até terminar',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Condições padrão ({system})',
       colCondition: 'Condição',
       none: 'Nenhuma condição padrão definida para este sistema de jogo. Use o tipo de efeito personalizado Outro para efeitos de texto livre.',
+    },
+    customConditions: {
+      heading: 'Condições personalizadas',
+      body: 'Adicione suas próprias condições com !condition-tracker --custom ou com o botão Condições personalizadas no menu e no assistente. Cada uma tem um nome e pode ter um emoji, um marcador de status e uma duração padrão; com uma duração padrão, o assistente não pergunta qual usar. Elas funcionam como as que já vêm no Mod: em todos os assistentes, como efeitos salvos, nos gatilhos e nos comandos. Elas são mantidas quando você muda de sistema de jogo ou redefine as configurações.',
     },
     customEffects: {
       heading: 'Tipos de efeitos personalizados',
@@ -1059,6 +1103,10 @@ const TRANSLATION = {
         [
           '1 / 2 / 3 / 10 rodadas',
           'Contagem regressiva fixa; diminui um a cada fim de turno do token âncora',
+        ],
+        [
+          'Número de rodadas',
+          'Qualquer número inteiro que você digitar, como 100; a contagem regressiva funciona da mesma forma',
         ],
         [
           'Início do próximo turno da origem',

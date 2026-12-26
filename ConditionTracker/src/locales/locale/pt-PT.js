@@ -285,6 +285,35 @@ const TRANSLATION = {
       addReasonBtn: 'Adicionar uma etiqueta de motivo',
       reasonPrompt: 'Etiqueta de motivo (ex.: Ajuda)',
       reasonCurrent: 'Motivo: {reason}',
+      exhaustionDesc:
+        'Selecione a criatura que ganha um nível de Exaustão. Fica como efeito guardado até a criatura recuperar.',
+    },
+    custom: {
+      title: 'Condições personalizadas',
+      intro:
+        'As suas próprias condições, disponíveis nos assistentes ao lado das incluídas no Mod.',
+      none: 'Ainda não há nenhuma.',
+      added:
+        '{name}: condição adicionada. Atribua-lhe um emoji, um marcador ou uma duração predefinida, ou utilize-a tal como está.',
+      saved: '{name}: condição atualizada.',
+      deleted: '{name}: condição eliminada. As criaturas que a têm mantêm-na até terminar.',
+      notFound: 'Não existe nenhuma condição personalizada com o nome «{name}».',
+      exists: 'Já existe uma condição com o nome «{name}».',
+      badName:
+        'Um nome pode ter até 40 letras, números, espaços, hífenes, apóstrofos, pontos e sinais de mais, e começa por uma letra ou um número.',
+      badEmoji: 'Introduza um único emoji, ou deixe vazio para utilizar o habitual.',
+      defaultDuration: 'Duração predefinida',
+      askEachTime: 'Perguntar sempre',
+      btn: {
+        add: 'Adicionar condição',
+        emoji: 'Alterar emoji',
+        marker: 'Escolher marcador',
+        duration: 'Duração predefinida',
+        rounds: 'Número de rondas',
+        apply: 'Aplicar condição',
+        delete: 'Eliminar condição',
+      },
+      prompt: { name: 'Nome da condição', emoji: 'Emoji (vazio para o habitual)' },
     },
     preset: {
       help: {
@@ -1022,12 +1051,28 @@ const TRANSLATION = {
           '--used &lt;id-condição&gt;',
           'Remover um efeito de utilização única e anunciá-lo como usado',
         ],
+        [
+          '--custom',
+          'Listar as suas condições personalizadas, com botões para as adicionar, alterar e eliminar',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Adicionar ou alterar uma condição personalizada. O emoji, o marcador e a duração predefinida são opcionais; para limpar um deles, escreva none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Eliminar uma condição personalizada; as criaturas que a têm mantêm-na até terminar',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Condições padrão ({system})',
       colCondition: 'Condição',
       none: 'Nenhuma condição padrão definida para este sistema de jogo. Utilize o tipo de efeito personalizado Outro para efeitos de texto livre.',
+    },
+    customConditions: {
+      heading: 'Condições personalizadas',
+      body: 'Adicione as suas próprias condições com !condition-tracker --custom ou com o botão Condições personalizadas no menu e no assistente. Cada uma tem um nome e pode ter um emoji, um marcador de estado e uma duração predefinida; com uma duração predefinida, o assistente não a pergunta. Funcionam como as incluídas no Mod: em todos os assistentes, como efeitos guardados, nos gatilhos e nos comandos. São mantidas quando muda de sistema de jogo ou repõe as definições.',
     },
     customEffects: {
       heading: 'Tipos de efeitos personalizados',
@@ -1075,6 +1120,10 @@ const TRANSLATION = {
         [
           '1 / 2 / 3 / 10 rondas',
           'Contagem decrescente fixa; diminui um a cada fim de turno do token âncora',
+        ],
+        [
+          'Número de rondas',
+          'Qualquer número inteiro que escreva, como 100; a contagem decrescente funciona da mesma forma',
         ],
         [
           'Início do próximo turno da origem',

@@ -13,6 +13,7 @@
 - Multi-target wizard (`--multi-target`): select tokens on the board before running the macro to apply a condition to all of them at once.
 - Token report (`--report-token`): select one or more tokens and receive a GM-only summary of conditions applied to and by each token.
 - Saved effects (`--saved`): manage persistent long-term effects (curses, diseases, poisons, exhaustion, hidden debuffs) with public, masked, and GM-only visibility. An effect stays on the character or on one token, comes into the Turn Tracker with its creature in combat, and can keep its marker on outside combat.
+- Custom conditions (`--custom`): add your own conditions, each with an emoji, a status marker and a default duration, beside the built-in ones.
 - Exhaustion in D&D 5e: one levelled saved effect per creature, with the 2024, 2014 or your own homebrew rules for each level.
 - Triggers (`--triggers`): chat commands for other Mods, sent when a condition or saved effect starts, changes or ends. Tick Bless on a character sheet with ChatSetAttr, tint a token with TokenMod, or play a sound. They are kept in a GM-only handout and added with a wizard.
 - Adds custom Turn Tracker rows directly beneath the affected target token when possible.
@@ -67,6 +68,10 @@ All commands are GM-only except `--help`.
 - `!condition-tracker --source <token_ref> --target <token_ref> --condition <condition> --other <text> --duration <duration>`
 - `!condition-tracker --source <token_ref> --target <token_ref> --condition Advantage|Disadvantage --attacker any --once true|false --reason <text> --duration <duration>`
 - `!condition-tracker --preset help`
+- `!condition-tracker --custom`
+- `!condition-tracker --custom add <name> --emoji <emoji> --marker <marker> --duration <duration>`
+- `!condition-tracker --custom edit <name> --emoji <emoji> --marker <marker> --duration <duration>`
+- `!condition-tracker --custom delete <name>`
 - `!condition-tracker --lang <locale>`
 - `!condition-tracker --remove <condition_id>`
 - `!condition-tracker --used <condition_id>`
@@ -102,13 +107,15 @@ All commands are GM-only except `--help`.
 
 `!condition-tracker --prompt` opens a step-by-step chat wizard. Each step whispers clickable buttons to the GM — no extra click-to-load step.
 
-1. **Condition** — buttons for every standard condition plus Spell, Ability, Advantage, Disadvantage, and Other. Available presets (such as **Help**) are listed above the table.
+1. **Condition** — buttons for every standard condition plus Spell, Ability, Advantage, Disadvantage, and Other, Exhaustion in D&D 5e, and your [custom conditions](#custom-conditions). Available presets (such as **Help**) are listed above the table.
 2. **Subject** — for Spell, Ability, and Other only: all named tokens on the active page plus a **None** button.
 3. **Source token** — all named tokens on the active page shown as buttons.
 4. **Target token** — same named token list.
-5. **Duration** — standard duration options as buttons; clicking one applies the condition immediately.
+5. **Duration** — standard duration options as buttons; clicking one applies the condition immediately. **Custom** asks for any number of rounds.
 
-For **Spell**, **Ability**, and **Other** conditions, a button is shown that opens native Roll20 query dialogs to collect the effect description and duration.
+For **Spell**, **Ability**, and **Other** conditions, two buttons open native Roll20 query dialogs to collect the effect description and duration. **Enter effect details** offers the usual durations in a list; **Enter effect details (Number of rounds)** lets you type any number of rounds, such as 100.
+
+**Exhaustion** asks only which creature gains it, and adds a level as a [saved effect](#saved-effects).
 
 **Advantage** and **Disadvantage** use their own prompts:
 
@@ -229,7 +236,7 @@ Giant Crab is no longer affected by Booming Blade.
 
 ## Conditions
 
-Standard conditions: Grappled, Restrained, Prone, Poisoned, Stunned, Blinded, Charmed, Frightened, Incapacitated, Invisible, Paralyzed, Petrified, and Unconscious.
+Standard conditions: Grappled, Restrained, Prone, Poisoned, Stunned, Blinded, Charmed, Deafened, Frightened, Incapacitated, Invisible, Paralyzed, Petrified, and Unconscious.
 
 Custom effect types: **Spell**, **Ability**, **Advantage**, **Disadvantage**, and **Other**.
 
@@ -238,6 +245,24 @@ Custom effect types: **Spell**, **Ability**, **Advantage**, **Disadvantage**, an
 - With `--attacker any` they apply to whoever attacks `--target`: `--source` is the creature granting it, and the row and marker go on the target.
 - `--reason <text>` adds a label such as `Help`. `--once true` marks it as used up by the next attack; remove it with the **Mark as Used** button or `--used <condition_id>`.
 - **Other** is the catch-all for homebrew conditions, environmental effects, and anything that does not fit a predefined type.
+
+### Custom Conditions
+
+If you use a condition often and it is not in the list, add it: run `!condition-tracker --custom`, or click **Custom Conditions** in the menu or at the end of the wizard, then **Add Condition**. Its card has buttons for the rest, all optional:
+
+- **Change Emoji** — shown in its rows; ✨ when there is none.
+- **Pick Marker** — the status marker it puts on a token; none until you choose one.
+- **Default Duration** and **Number of Rounds** — applied without the wizard asking. A `--duration` in the command still wins. **Ask each time** clears it.
+
+The same in one command:
+
+```text
+!condition-tracker --custom add Hunter's Mark --emoji 🏹 --marker archery-target --duration 10 rounds
+```
+
+`--custom edit <name>` changes only the options you give it, and `none` clears one. A name can have up to 40 letters, numbers, spaces, hyphens, apostrophes, full stops and plus signs.
+
+Custom conditions work like the built-in ones: in every wizard, as saved effects, as `[Hunter's Mark]` in the Triggers handout, and as `--condition Hunter's Mark` in commands and macros. They belong to the game rather than to a game system, so they are kept when you change `gameSystem` or use `--config reset`. Where a game system has a condition of the same name, its own is used. Deleting a custom condition leaves the creatures that have it alone until it ends.
 
 ## Configuration
 
@@ -274,7 +299,7 @@ Use `!condition-tracker --config reset` to restore all configurable settings and
 
 If the requested name is already in use, the macro is created with an incremental suffix: `Name`, `Name (2)`, `Name (3)`, and so on. The confirmation whisper shows the final resolved name and a **Run Macro Now** button to execute the action immediately without reopening Collections.
 
-Changing `gameSystem` also resets all token marker mappings to the new system's defaults. Active conditions are preserved.
+Changing `gameSystem` also resets all token marker mappings to the new system's defaults. Active conditions are preserved, and so are your custom conditions and their markers.
 
 Changing `language` updates both chat output and the generated help handout immediately.
 
@@ -468,6 +493,7 @@ Default marker mappings:
 - Poisoned: `chemical-bolt`
 - Stunned: `pummeled`
 - Blinded: `bleeding-eye`
+- Deafened: `edge-crack`
 - Charmed: `chained-heart`
 - Frightened: `screaming`
 - Incapacitated: `interdiction`
@@ -492,7 +518,7 @@ Supported durations:
 - `2 rounds`
 - `3 rounds`
 - `10 rounds`
-- Other positive numeric round counts such as `5 rounds`
+- Any other whole number of rounds, such as `5 rounds` or `100 rounds`
 
 Durations are updated when the Turn Tracker advances from one token to another. Round counts are anchored to the target token's turn. `Start of source's next turn` expires as soon as the source token reaches the top of the Turn Tracker again.
 

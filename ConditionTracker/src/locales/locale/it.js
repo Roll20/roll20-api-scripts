@@ -287,6 +287,35 @@ const TRANSLATION = {
       addReasonBtn: 'Aggiungi un motivo',
       reasonPrompt: 'Motivo (ad es. Aiuto)',
       reasonCurrent: 'Motivo: {reason}',
+      exhaustionDesc:
+        'Seleziona la creatura che subisce un livello di indebolimento. Resta come effetto salvato finché la creatura non si ristabilisce.',
+    },
+    custom: {
+      title: 'Condizioni personalizzate',
+      intro: 'Le tue condizioni, proposte nelle procedure guidate accanto a quelle integrate.',
+      none: 'Non ce ne sono ancora.',
+      added:
+        "{name}: condizione aggiunta. Assegnale un'emoji, un indicatore o una durata predefinita, oppure usala così com'è.",
+      saved: '{name}: condizione aggiornata.',
+      deleted:
+        "{name}: condizione eliminata. Le creature che ce l'hanno la mantengono finché non termina.",
+      notFound: 'Non esiste alcuna condizione personalizzata chiamata «{name}».',
+      exists: 'Esiste già una condizione chiamata «{name}».',
+      badName:
+        'Un nome può avere fino a 40 lettere, numeri, spazi, trattini, apostrofi, punti e segni più, e inizia con una lettera o un numero.',
+      badEmoji: 'Inserisci una sola emoji, oppure lascia vuoto per usare quella abituale.',
+      defaultDuration: 'Durata predefinita',
+      askEachTime: 'Chiedi ogni volta',
+      btn: {
+        add: 'Aggiungi condizione',
+        emoji: 'Cambia emoji',
+        marker: 'Scegli indicatore',
+        duration: 'Durata predefinita',
+        rounds: 'Numero di round',
+        apply: 'Applica condizione',
+        delete: 'Elimina condizione',
+      },
+      prompt: { name: 'Nome della condizione', emoji: 'Emoji (vuoto per quella abituale)' },
     },
     preset: {
       help: {
@@ -1030,12 +1059,28 @@ const TRANSLATION = {
           'Solo Vantaggio / Svantaggio: motivo mostrato nella riga (es. Aiuto)',
         ],
         ['--used &lt;id-condizione&gt;', 'Rimuovi un effetto monouso e annuncialo come usato'],
+        [
+          '--custom',
+          'Elenca le tue condizioni personalizzate, con pulsanti per aggiungerle, modificarle ed eliminarle',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          "Aggiungi o modifica una condizione personalizzata. L'emoji, l'indicatore e la durata predefinita sono facoltativi; per cancellarne uno, scrivi none",
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          "Elimina una condizione personalizzata; le creature che ce l'hanno la mantengono finché non termina",
+        ],
       ],
     },
     standardConditions: {
       heading: 'Condizioni standard ({system})',
       colCondition: 'Condizione',
       none: 'Nessuna condizione standard definita per questo sistema di gioco. Usa il tipo di effetto personalizzato Altro per gli effetti a testo libero.',
+    },
+    customConditions: {
+      heading: 'Condizioni personalizzate',
+      body: "Aggiungi le tue condizioni con !condition-tracker --custom o con il pulsante Condizioni personalizzate nel menu e nella procedura guidata. Ognuna ha un nome e può avere un'emoji, un indicatore di stato e una durata predefinita; se c'è una durata predefinita, la procedura guidata non la chiede. Funzionano come quelle integrate: in ogni procedura guidata, come effetti salvati, nei trigger e nei comandi. Restano disponibili quando cambi sistema di gioco o ripristini le impostazioni.",
     },
     customEffects: {
       heading: 'Tipi di effetti personalizzati',
@@ -1083,6 +1128,10 @@ const TRANSLATION = {
         [
           '1 / 2 / 3 / 10 round',
           'Conto alla rovescia fisso; diminuisce di uno a ogni fine turno del token di riferimento',
+        ],
+        [
+          'Numero di round',
+          'Qualsiasi numero intero digitato, ad esempio 100; il conto alla rovescia funziona allo stesso modo',
         ],
         [
           'Inizio del prossimo turno della fonte',

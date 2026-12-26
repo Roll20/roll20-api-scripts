@@ -12,6 +12,7 @@ export const dnd5eProfile = Object.freeze({
       'Stunned',
       'Blinded',
       'Charmed',
+      'Deafened',
       'Frightened',
       'Incapacitated',
       'Invisible',
@@ -29,6 +30,7 @@ export const dnd5eProfile = Object.freeze({
     Stunned: { past: 'stunned', verb: 'stuns', icon: '[Stn]', emoji: '😵' },
     Blinded: { past: 'blinded', verb: 'blinds', icon: '[B]', emoji: '🙈' },
     Charmed: { past: 'charmed', verb: 'charms', icon: '[C]', emoji: '😍' },
+    Deafened: { past: 'deafened', verb: 'deafens', icon: '[Df]', emoji: '🙉' },
     Frightened: { past: 'frightened', verb: 'frightens', icon: '[F]', emoji: '😱' },
     Incapacitated: { past: 'incapacitated', verb: 'incapacitates', icon: '[I]', emoji: '🚫' },
     Invisible: {
@@ -78,6 +80,7 @@ export const dnd5eProfile = Object.freeze({
     Stunned: 'pummeled',
     Blinded: 'bleeding-eye',
     Charmed: 'chained-heart',
+    Deafened: 'edge-crack',
     Frightened: 'screaming',
     Incapacitated: 'interdiction',
     Invisible: 'ninja-mask',

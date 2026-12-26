@@ -286,6 +286,35 @@ const TRANSLATION = {
       addReasonBtn: 'Lägg till en orsaksetikett',
       reasonPrompt: 'Orsaksetikett (t.ex. Hjälp)',
       reasonCurrent: 'Orsak: {reason}',
+      exhaustionDesc:
+        'Välj varelsen som får en nivå av utmattning. Den behålls som en sparad effekt tills varelsen återhämtar sig.',
+    },
+    custom: {
+      title: 'Anpassade tillstånd',
+      intro: 'Dina egna tillstånd, som erbjuds i guiderna bredvid de inbyggda.',
+      none: 'Det finns inga ännu.',
+      added:
+        '{name} har lagts till. Ge tillståndet en emoji, en markör eller en standardvaraktighet, eller använd det som det är.',
+      saved: '{name} har uppdaterats.',
+      deleted:
+        '{name} har tagits bort. Varelser som har tillståndet behåller det tills det upphör.',
+      notFound: 'Det finns inget anpassat tillstånd med namnet ”{name}”.',
+      exists: 'Det finns redan ett tillstånd med namnet ”{name}”.',
+      badName:
+        'Ett namn kan ha upp till 40 bokstäver, siffror, mellanslag, bindestreck, apostrofer, punkter och plustecken och måste börja med en bokstav eller siffra.',
+      badEmoji: 'Ange en enda emoji, eller lämna fältet tomt för den vanliga.',
+      defaultDuration: 'Standardvaraktighet',
+      askEachTime: 'Fråga varje gång',
+      btn: {
+        add: 'Lägg till tillstånd',
+        emoji: 'Byt emoji',
+        marker: 'Välj markör',
+        duration: 'Standardvaraktighet',
+        rounds: 'Antal rundor',
+        apply: 'Applicera tillstånd',
+        delete: 'Ta bort tillstånd',
+      },
+      prompt: { name: 'Tillståndets namn', emoji: 'Emoji (tomt för den vanliga)' },
     },
     preset: {
       help: {
@@ -1005,12 +1034,28 @@ const TRANSLATION = {
           'Endast Fördel/Nackdel: orsaksetikett som visas på raden (t.ex. Hjälp)',
         ],
         ['--used &lt;condition-id&gt;', 'Ta bort en engångseffekt och meddela att den har använts'],
+        [
+          '--custom',
+          'Lista dina anpassade tillstånd, med knappar för att lägga till, ändra och ta bort dem',
+        ],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Lägg till eller ändra ett anpassat tillstånd. Emoji, markör och standardvaraktighet är valfria; rensa ett värde med none',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Ta bort ett anpassat tillstånd; varelser som har det behåller det tills det upphör',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standardtillstånd ({system})',
       colCondition: 'Tillstånd',
       none: 'Inga standardtillstånd är definierade för detta spelsystem. Använd effekttypen Annat för effekter i fritext.',
+    },
+    customConditions: {
+      heading: 'Anpassade tillstånd',
+      body: 'Lägg till egna tillstånd med !condition-tracker --custom eller knappen Anpassade tillstånd i menyn och guiden. Varje tillstånd har ett namn och kan ha en emoji, en statusmarkör och en standardvaraktighet; med en standardvaraktighet frågar guiden inte efter varaktigheten. De fungerar som de inbyggda: i alla guider, som sparade effekter, i utlösare och i kommandon. De behålls när du byter spelsystem eller återställer inställningarna.',
     },
     customEffects: {
       heading: 'Anpassade effekttyper',
@@ -1047,6 +1092,10 @@ const TRANSLATION = {
         ['Slutet av målets nästa tur', 'Löper ut när måltokens nästa tur slutar i initiativet'],
         ['Slutet av källans nästa tur', 'Löper ut när källtokens nästa tur slutar i initiativet'],
         ['1 / 2 / 3 / 10 rundor', 'Fast nedräkning; ett steg varje gång ankartokens tur slutar'],
+        [
+          'Antal rundor',
+          'Valfritt heltal som du skriver in, till exempel 100; räknar ned på samma sätt',
+        ],
         [
           'Början av källans nästa tur',
           'Löper ut så snart källtokens nästa tur börjar (Hjälp, Dodge och liknande effekter)',

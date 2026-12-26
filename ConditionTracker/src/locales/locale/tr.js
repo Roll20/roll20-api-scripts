@@ -290,6 +290,34 @@ const TRANSLATION = {
       addReasonBtn: 'Neden etiketi ekle',
       reasonPrompt: 'Neden etiketi (örn. Yardım)',
       reasonCurrent: 'Neden: {reason}',
+      exhaustionDesc:
+        'Bir Bitkinlik seviyesi kazanan yaratığı seçin. Yaratık iyileşene kadar kayıtlı etki olarak tutulur.',
+    },
+    custom: {
+      title: 'Özel Durumlar',
+      intro: 'Sihirbazlarda yerleşik durumların yanında sunulan kendi durumlarınız.',
+      none: 'Henüz özel durum yok.',
+      added:
+        '{name} eklendi. Bir emoji, işaretçi veya varsayılan süre belirleyin ya da olduğu gibi kullanın.',
+      saved: '{name} güncellendi.',
+      deleted: '{name} silindi. Bu durumdaki yaratıklarda sona erene kadar kalır.',
+      notFound: '“{name}” adında bir özel durum yok.',
+      exists: '“{name}” adında bir durum zaten var.',
+      badName:
+        'Bir ad en fazla 40 harf, rakam, boşluk, tire, kesme işareti, nokta ve artı işareti içerebilir ve bir harf veya rakamla başlar.',
+      badEmoji: 'Tek bir emoji girin veya her zamanki emoji için boş bırakın.',
+      defaultDuration: 'Varsayılan Süre',
+      askEachTime: 'Her Seferinde Sor',
+      btn: {
+        add: 'Durum Ekle',
+        emoji: 'Emojiyi Değiştir',
+        marker: 'İşaretçi Seç',
+        duration: 'Varsayılan Süre',
+        rounds: 'Raunt Sayısı',
+        apply: 'Durumu Uygula',
+        delete: 'Durumu Sil',
+      },
+      prompt: { name: 'Durumun adı', emoji: 'Emoji (her zamanki için boş bırakın)' },
     },
     preset: {
       help: {
@@ -1010,12 +1038,25 @@ const TRANSLATION = {
           'Yalnızca Avantaj / Dezavantaj: satırda gösterilen neden etiketi (örn. Yardım)',
         ],
         ['--used &lt;durum-kimliği&gt;', 'Tek kullanımlık etkiyi kaldır ve kullanıldığını duyur'],
+        ['--custom', 'Özel durumlarınızı ekleme, değiştirme ve silme düğmeleriyle listele'],
+        [
+          '--custom add|edit &lt;name&gt; --emoji &lt;emoji&gt; --marker &lt;marker&gt; --duration &lt;value&gt;',
+          'Özel durum ekle veya değiştir. Emoji, işaretçi ve varsayılan süre isteğe bağlıdır; birini temizlemek için none yazın',
+        ],
+        [
+          '--custom delete &lt;name&gt;',
+          'Özel bir durumu sil; bu durumdaki yaratıklarda sona erene kadar kalır',
+        ],
       ],
     },
     standardConditions: {
       heading: 'Standart Durumlar ({system})',
       colCondition: 'Durum',
       none: 'Bu oyun sistemi için tanımlı standart durum yok. Serbest metinli etkiler için “Diğer” özel etki türünü kullanın.',
+    },
+    customConditions: {
+      heading: 'Özel Durumlar',
+      body: '!condition-tracker --custom komutuyla veya menüdeki ve sihirbazdaki Özel Durumlar düğmesiyle kendi durumlarınızı ekleyin. Her birinin bir adı vardır; ayrıca emojisi, durum işaretçisi ve varsayılan süresi olabilir. Varsayılan süresi varsa sihirbaz süre sormaz. Yerleşik durumlar gibi çalışırlar: tüm sihirbazlarda, kayıtlı etki olarak, tetikleyicilerde ve komutlarda. Oyun sistemini değiştirdiğinizde veya ayarları sıfırladığınızda korunurlar.',
     },
     customEffects: {
       heading: 'Özel Etki Türleri',
@@ -1061,6 +1102,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 raunt',
           'Sabit geri sayım; bağlı olduğu tokenın her tur sonunda bir azalır',
         ],
+        ['Raunt sayısı', 'Yazdığınız herhangi bir tam sayı, örneğin 100; aynı şekilde geri sayar'],
         [
           'Kaynağın sonraki turunun başı',
           'Kaynak tokenın bir sonraki turu başlar başlamaz sona erer (Yardım, Kaçınma ve benzeri etkiler)',

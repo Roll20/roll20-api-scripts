@@ -1,4 +1,4 @@
-import { getConditionDisplayName } from './conditions.js';
+import { getConditionDisplayName, getConditionEmoji, offeredConditions } from './conditions.js';
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
@@ -120,15 +120,15 @@ function buildTable(headers, rows, widths, locale) {
 }
 
 /**
- * Builds the standard conditions table for the active game system.
+ * Builds a table of conditions: the active game system's, or the GM's own.
  *
+ * @param {string[]} conditions Canonical conditions.
  * @param {object} profile Active system profile.
  * @param {string} colLabel Header label for condition columns.
  * @param {string} locale Locale code.
  * @returns {string} Condition table HTML.
  */
-function buildConditionTable(profile, colLabel, locale) {
-  const conditions = profile.STANDARD_CONDITIONS;
+function buildConditionTable(conditions, profile, colLabel, locale) {
   if (conditions.length === 0) {
     const bg = row(true);
     const msg = escapeHtml(t('handout.standardConditions.none', locale));
@@ -160,8 +160,7 @@ function buildConditionTable(profile, colLabel, locale) {
  */
 function conditionLabel(condition, profile, locale) {
   if (!condition) return '';
-  const emoji = profile.CONDITION_DATA[condition]?.emoji || '✨';
-  return `${emoji} ${getConditionDisplayName(condition, profile, locale)}`;
+  return `${getConditionEmoji(condition)} ${getConditionDisplayName(condition, profile, locale)}`;
 }
 
 /**
@@ -557,11 +556,21 @@ function buildHandoutHtml(locale) {
 
   const commandsRef = buildCommandsReferenceSection(hs, hr, lang);
 
+  const { standard, custom } = offeredConditions();
   const standardConds = `
     <h2 style="${STYLE.h2}">${hs('standardConditions.heading', {
       system: systemDisplayName({ id: config.gameSystem, name: profile.SYSTEM_NAME }, lang),
     })}</h2>
-    ${buildConditionTable(profile, hs('standardConditions.colCondition'), lang)}`;
+    ${buildConditionTable(standard, profile, hs('standardConditions.colCondition'), lang)}`;
+
+  const ownTable =
+    custom.length > 0
+      ? buildConditionTable(custom, profile, hs('standardConditions.colCondition'), lang)
+      : '';
+  const customConditions = `
+    <h2 style="${STYLE.h2}">${hs('customConditions.heading')}</h2>
+    <p style="${STYLE.body}">${hs('customConditions.body')}</p>
+    ${ownTable}`;
 
   const customEffects = buildCustomEffectsSection(hs, hr, lang);
 
@@ -599,7 +608,7 @@ function buildHandoutHtml(locale) {
 
   const html = `<div style="${STYLE.outer}${directionStyle}">
     ${handoutHeader(SCRIPT_NAME, `${hs('versionLabel')} ${version} • ${hs('subtitle')}`)}
-    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${savedEffects}${triggers}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
+    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customConditions}${customEffects}${durationOpts}${savedEffects}${triggers}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
   </div>`;
   return isRtlLocale(lang) ? commandsLeftToRight(html) : html;
 }
