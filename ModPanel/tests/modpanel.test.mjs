@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createSandbox, decode } from './roll20-stub.mjs';
 import { button, buildButtonGrid, buildButtonRows, buttonLines } from '../src/buttons.js';
+import { HANDOUT_ICON, HANDOUT_ICON_PATH } from '../src/constants.js';
 import { cleanId, cleanTitle, tag } from '../src/marker.js';
 
 const HELP = 'ModPanel - Help';
@@ -451,4 +452,22 @@ test('the Help handout is rebuilt when deleted, and journal rebuild remakes it',
   again.ready();
   assert.ok(again.handout(HELP));
   assert.equal(g.logs.filter((l) => /error|fail/i.test(l)).length, 0, g.logs.join('\n'));
+});
+
+test('the icon is in card headers and is the Help handout journal icon', () => {
+  const g = game();
+  assert.equal(g.handout(HELP).get('avatar'), HANDOUT_ICON);
+  g.command('!modpanel');
+  assert.ok(g.chat.at(-1).text.includes(`<img src="${HANDOUT_ICON}"`));
+  // Roll20 stores the avatar under another size and a number: still this icon.
+  const stored = `https://files.d20.io${HANDOUT_ICON_PATH}max.webp?123`;
+  g.handout(HELP).set('avatar', stored);
+  g.command('!modpanel journal rebuild');
+  assert.equal(g.handout(HELP).get('avatar'), stored);
+  // A handout with no icon gets it when the Mod next starts.
+  g.handout(HELP).set('avatar', '');
+  const again = createSandbox({ state: g.sandbox.state });
+  again.sandbox.createObj('handout', { name: HELP, avatar: '' });
+  again.ready();
+  assert.equal(again.handout(HELP).get('avatar'), HANDOUT_ICON);
 });

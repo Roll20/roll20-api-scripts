@@ -33,8 +33,8 @@ export const STYLE = {
 
 /**
  * Builds a handout's header: the title (escaped) and a line of small print
- * under it (escaped). The Mod's icon, when it has one, is the handout's
- * journal avatar, so the header does not repeat it.
+ * under it (escaped). The Mod's icon is the handout's journal avatar, so the
+ * header does not repeat it.
  *
  * @param {string} title Title text.
  * @param {string} subtitle Small print.
@@ -88,15 +88,11 @@ export function codeBlock(code) {
 
 /**
  * Gives the Help handout the journal icon, so a handout made before the icon
- * (or by an older version) gets it at start-up. Skipped while the Mod has no
- * icon.
+ * (or by an older version) gets it at start-up.
  *
  * @returns {number} How many handouts were changed.
  */
 export function ensureHandoutIcons() {
-  if (!HANDOUT_ICON) {
-    return 0;
-  }
   let changed = 0;
   for (const handout of findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })) {
     if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
@@ -116,8 +112,7 @@ export function ensureHandoutIcons() {
  */
 export function upsertHandout(name, html) {
   const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
-  const handout =
-    primary || createObj('handout', HANDOUT_ICON ? { name, avatar: HANDOUT_ICON } : { name });
+  const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
   if (!handout) {
     return null;
   }
@@ -127,7 +122,7 @@ export function upsertHandout(name, html) {
   if (handout.get('controlledby')) {
     handout.set('controlledby', '');
   }
-  if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+  if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
     handout.set('avatar', HANDOUT_ICON);
   }
   handout.set('notes', html);

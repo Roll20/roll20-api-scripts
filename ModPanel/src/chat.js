@@ -97,7 +97,7 @@ export function whisperTarget(playerId) {
  * @returns {string} HTML string.
  */
 export function buildCard(title, body, markerHtml = '') {
-  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
+  const icon = `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`;
   return [
     `<div style="${CHAT_CARD_STYLE}">`,
     markerHtml,

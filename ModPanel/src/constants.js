@@ -33,11 +33,11 @@ export const STATUS_MAX = 50;
 
 // Handouts.
 export const HANDOUT_HELP_NAME = 'ModPanel - Help';
-// Journal icon (the handouts' avatar). None yet: left empty, the code skips it.
-export const HANDOUT_ICON_PATH = '';
-export const HANDOUT_ICON = HANDOUT_ICON_PATH
-  ? `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`
-  : '';
+// The Mod's icon: in every card's header, and the Help handout's avatar (its
+// journal icon). Roll20 keeps an avatar as `.../max.webp?<number>`, so an icon
+// is matched on its image path. Only the webp files exist (thumb.png is a 404).
+export const HANDOUT_ICON_PATH = '/images/511287114/smF3xTozXhYdOuFTBe7zcA/';
+export const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
 
 export const AUTHOR_LINKS = {
   maintainer: {
