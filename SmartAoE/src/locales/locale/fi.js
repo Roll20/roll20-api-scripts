@@ -242,6 +242,8 @@ const TRANSLATION = {
     unnamed: 'Kohde_{n}',
     editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
     editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
+    nothingSet:
+      'Tälle AoE:lle ei ole asetettu pelastusheittoa eikä vahinkoa, joten mitään ei heitetty. Lisää ne: --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Versio',
@@ -267,6 +269,7 @@ const TRANSLATION = {
       usage: [
         'Valikko: `!smartaoe spells` (lisää `2014`, `2024`, `tce` tai `all` toista listaa varten), tai AoESpells-makro, jonka `!smartaoe spells macro` luo.',
         'Yksi loitsu: `!smartaoe spell fireball`, omat parametrit perään, esimerkiksi `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Jos mitään ei lisätä, tuloskortti näyttää vain, ketkä ovat alueella, ja heittojen tilalla on viivat.',
         '⟳-merkityt loitsut luovat kestävän alueen: laukaise se olennolle, joka tulee alueelle tai aloittaa vuoronsa siellä, Trigger-Target-toiminnolla (`!smartquery`). Muut poistetaan, kun ne on laukaistu.',
         'Kuutiot ja pallot kelluvat: siirrä ohjaustokenia sijoittaaksesi ne. Säteilyt liikkuvat loitsijan mukana.',
       ],

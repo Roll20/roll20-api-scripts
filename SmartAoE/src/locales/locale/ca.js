@@ -253,6 +253,8 @@ const TRANSLATION = {
     unnamed: 'Objectiu_{n}',
     editQuery: 'Dany per a {name} (x per deixar-lo fora)',
     editTitle: 'Canvia el dany o deixa fora aquest objectiu',
+    nothingSet:
+      'Aquesta AoE no té cap salvació ni dany definits, així que no s’ha tirat res. Afegiu-los amb --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Versió',
@@ -278,6 +280,7 @@ const TRANSLATION = {
       usage: [
         'Menú: `!smartaoe spells` (afegeix `2014`, `2024`, `tce` o `all` per a una altra llista), o la macro AoESpells creada amb `!smartaoe spells macro`.',
         'Un encanteri: `!smartaoe spell fireball`, amb els teus paràmetres al darrere, per exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Si no hi afegiu res, la targeta de resultats només mostra qui és dins de l’àrea, amb guions en lloc de tirades.',
         'Els encanteris marcats amb ⟳ creen una àrea que perdura: activa-la per a una criatura que hi entri o hi comenci el torn amb Trigger-Target (`!smartquery`). Els altres es treuen un cop activats.',
         'Els cubs i les esferes floten: mou la fitxa de control per col·locar-los. Les emanacions es mouen amb el llançador.',
       ],

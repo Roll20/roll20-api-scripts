@@ -247,6 +247,8 @@ const TRANSLATION = {
     unnamed: 'Teiken_{n}',
     editQuery: 'Skade vir {name} (x laat die teiken uit)',
     editTitle: 'Verander die skade of laat hierdie teiken uit',
+    nothingSet:
+      'Hierdie AoE het geen reddingsgooi of skade nie, so niks is gegooi nie. Voeg dit by met --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Weergawe',
@@ -272,6 +274,7 @@ const TRANSLATION = {
       usage: [
         "Kieslys: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` by vir 'n ander lys), of die AoESpells-makro wat deur `!smartaoe spells macro` gemaak word.",
         'Een towerspreuk: `!smartaoe spell fireball`, met jou eie parameters daarna, byvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'As niks bygevoeg is nie, wys die uitslagkaart net wie binne die gebied is, met strepies in plaas van gooie.',
         "Towerspreuke gemerk ⟳ maak 'n area wat aanhou: aktiveer dit vir 'n wese wat dit binnegaan of sy beurt daarin begin met Trigger-Target (`!smartquery`). Die ander word verwyder sodra hulle geaktiveer is.",
         'Kubusse en sfere sweef: skuif die beheertoken om hulle te plaas. Uitstralings beweeg saam met die towenaar.',
       ],

@@ -246,6 +246,8 @@ const TRANSLATION = {
     unnamed: 'Mål_{n}',
     editQuery: 'Skade for {name} (x springer målet over)',
     editTitle: 'Ændr skaden, eller spring dette mål over',
+    nothingSet:
+      'Denne AoE har hverken redningskast eller skade, så der blev ikke slået noget. Tilføj dem med --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Version',
@@ -271,6 +273,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (tilføj `2014`, `2024`, `tce` eller `all` for en anden liste), eller makroen AoESpells, som laves af `!smartaoe spells macro`.',
         'Én besværgelse: `!smartaoe spell fireball`, med dine egne parametre efter, for eksempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Hvis intet er tilføjet, viser resultatkortet kun, hvem der er inden for området, med streger i stedet for kast.',
         'Besværgelser mærket ⟳ laver et område, der varer ved: udløs det for et væsen, der går ind i det eller starter sin tur i det, med Trigger-Target (`!smartquery`). De andre fjernes, når de er udløst.',
         'Terninger og kugler svæver: flyt kontroltokenen for at placere dem. Udstrålinger flytter sig med besværgeren.',
       ],

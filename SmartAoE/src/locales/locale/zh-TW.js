@@ -233,6 +233,7 @@ const TRANSLATION = {
     unnamed: '目標_{n}',
     editQuery: '{name} 受到的傷害（輸入 x 則略過）',
     editTitle: '變更傷害，或略過此目標',
+    nothingSet: '此 AoE 未設定豁免或傷害，因此沒有擲骰。請用 --dc, --saveFormula, --damageFormula1 加入。',
   },
   handout: {
     versionLabel: '版本',
@@ -258,6 +259,7 @@ const TRANSLATION = {
       usage: [
         '選單：`!smartaoe spells`（加上 `2014`、`2024`、`tce` 或 `all` 可切換清單），或由 `!smartaoe spells macro` 建立的 AoESpells 巨集。',
         '單一法術：`!smartaoe spell fireball`，後面接你自己的參數，例如 `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+        '若未加入任何參數，結果卡只會顯示誰在範圍內，並以破折號取代擲骰。',
         '標有 ⟳ 的法術會產生持續的區域：當生物進入或在其中開始回合時，用 Trigger-Target（`!smartquery`）對它觸發。其他法術觸發後即移除。',
         '立方體與球體為浮動：移動控制指示物來放置。散發會隨施法者移動。',
       ],

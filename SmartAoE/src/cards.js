@@ -198,6 +198,23 @@ export const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardPa
   return output;
 };
 
+/** Shown where nothing was rolled or set, in place of a 0. */
+const NONE = '\u2014';
+
+/**
+ * The text and colour of a target's P/F badge.
+ *
+ * @param {boolean} success - Whether the target passed its save.
+ * @param {boolean} nothing - Whether the AoE has no save, damage or marker.
+ * @returns {{text: string, colour: string}} HTML text and background colour.
+ */
+const badgeOf = function (success, nothing) {
+  if (nothing) return { text: NONE, colour: '#4f6276' };
+  return success
+    ? { text: escapeHtml(tr('card.pass')), colour: '#3FB315' }
+    : { text: escapeHtml(tr('card.fail')), colour: '#b50e0c' };
+};
+
 /**
  * Builds one target's row in the saving-throw table: token image (ping-pull link), name, save roll(s), a P/F badge
  * and the damage taken.
@@ -207,16 +224,16 @@ export const buildTableBody = function (saveHeaderRow, saveRows, descRow, cardPa
  * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only),
  *   styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
  * @param {object} row - What happened: name (shown), success (passed its save), damage (amounts, joined with '/'),
- *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), and command and edit (the
- *   badge's and the damage's commands, '' for none).
+ *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), command and edit (the badge's
+ *   and the damage's commands, '' for none), noSave (no save was rolled) and nothing (no damage or marker either).
  * @param {object} cardParameters - Chat card style settings.
  * @returns {string} The row HTML.
  */
 export const buildSaveRow = function (target, row, cardParameters) {
   const { pic: imageURL, id, layer, styled_1: saveInline1, styled_2: saveInline2, roll2x } = target;
-  const { name, success, damage, RVI, note, command, edit } = row;
+  const { name, success, damage, RVI, note, command, edit, noSave, nothing } = row;
   const applyDamLink = command ? ` href='${command}'` : '';
-  const amount = setApart(damage.join(' / '));
+  const amount = nothing ? NONE : setApart(damage.join(' / '));
   const damString = edit
     ? `<a href="${escapeHtml(edit)}" title="${escapeHtml(tr('card.editTitle'))}" style="background:transparent;border:none;padding:0;color:${fontColorOf(cardParameters)};font-weight:bold;text-decoration:underline">${amount}</a>`
     : amount;
@@ -228,10 +245,11 @@ export const buildSaveRow = function (target, row, cardParameters) {
 
   const { rowBackground, fontColor } = nextRowColors(cardParameters);
 
-  //P/F badge: green "P" for a pass, red "F" for a fail; a button for !smartapply unless damage was auto-applied.
+  //P/F badge: green "P" for a pass, red "F" for a fail, a grey dash when the AoE does nothing by itself; a button for !smartapply unless damage was auto-applied.
   //The cell draws the button (house method), so every row's button fills the column with the same width and edges
   //whatever the translated word.
-  const result = `<td style="text-align:center;vertical-align:middle;background:${success ? '#3FB315' : '#b50e0c'};border:1px solid #4f6276;padding:0"><a style="display:block;text-align:center;font-weight:bold;color:#ffffff;background:transparent;border:none;padding:2px;text-decoration:none;cursor:pointer"${applyDamLink}>${escapeHtml(tr(success ? 'card.pass' : 'card.fail'))}</a></td>`;
+  const badge = badgeOf(success, nothing);
+  const result = `<td style="text-align:center;vertical-align:middle;background:${badge.colour};border:1px solid #4f6276;padding:0"><a style="display:block;text-align:center;font-weight:bold;color:#ffffff;background:transparent;border:none;padding:2px;text-decoration:none;cursor:pointer"${applyDamLink}>${badge.text}</a></td>`;
 
   //ping-pull for tokens on gm layer will only be visible to gm. Otherwise, all players see ping-pull
   const pingCmd = layer === 'gmlayer' ? '!smartpinggm' : '!smartpingall';
@@ -249,7 +267,7 @@ export const buildSaveRow = function (target, row, cardParameters) {
     (note ? `<div style="font-size:0.85em">${escapeHtml(note)}</div>` : '') +
     `</td>` +
     `<td style="text-align:center">` +
-    `${saveInline1}${roll2x ? saveInline2 : ''}` +
+    (noSave ? NONE : `${saveInline1}${roll2x ? saveInline2 : ''}`) +
     `</td>` +
     `${result}` +
     `<td style="text-align:center; font-weight:bold">${damString}</td>` +

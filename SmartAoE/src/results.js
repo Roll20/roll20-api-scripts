@@ -2,7 +2,7 @@
 //this was modified from Jakob's group-check api script
 
 import { sayError } from './chat.js';
-import { tr } from './text.js';
+import { escapeHtml, tr } from './text.js';
 import {
   buildDamageRows,
   buildDescRow,
@@ -76,6 +76,15 @@ const applyRVI = function (damage, damageType, o, aoeLink, RVI) {
 };
 
 /**
+ * Whether an AoE has no save and no damage, such as a spell template or plain shape with nothing added to it.
+ *
+ * @param {object} link - The AoE link.
+ * @returns {boolean} True when there is nothing to roll.
+ */
+const rollsNothing = (link) =>
+  link.noSave === true && !link.rollDamage1 && !link.rollDamage2 && !link.damageBase1 && !link.damageBase2;
+
+/**
  * Works out one target's result, once: its save, the damage of each type after resistances, the save rule and Evasion,
  * and the pass or fail marker. The result is kept on the stored card, which everything that applies it works from.
  *
@@ -111,7 +120,17 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
   const edit = aoeLink.autoApply ? '' : editCommand(card, index);
   const output = buildSaveRow(
     o,
-    { name, success, damage: damages, RVI: RVI.join(','), note, command, edit },
+    {
+      name,
+      success,
+      damage: damages,
+      RVI: RVI.join(','),
+      note,
+      command,
+      edit,
+      noSave: aoeLink.noSave === true,
+      nothing: rollsNothing(aoeLink) && !marker,
+    },
     aoeLink.cardParameters,
   );
   return { output, gm, failed: !success };
@@ -153,7 +172,11 @@ export const processFinalMessages = function (messages, damageRolls, tokenRolls,
   const gmSaveRolls = rowsFor(true);
   const applyAll = (scope, rows) => (aoeLink.autoApply || !rows ? '' : cardCommand(card, scope));
 
-  const descRow = buildDescRow(aoeLink.cardParameters.descriptiontext, aoeLink.cardParameters);
+  const notes = [
+    aoeLink.cardParameters.descriptiontext,
+    rollsNothing(aoeLink) ? escapeHtml(tr('card.nothingSet')) : '',
+  ];
+  const descRow = buildDescRow(notes.filter(Boolean).join('<br>'), aoeLink.cardParameters);
   const publicOutput =
     outputNew +
     buildTableBody(saveHeaderRow, publicSaveRolls, descRow, aoeLink.cardParameters, applyAll('all', publicSaveRolls));

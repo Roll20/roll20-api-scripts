@@ -247,6 +247,8 @@ const TRANSLATION = {
     unnamed: 'Mål_{n}',
     editQuery: 'Skada för {name} (x hoppar över målet)',
     editTitle: 'Ändra skadan eller hoppa över målet',
+    nothingSet:
+      'Denna AoE har varken räddningsslag eller skada, så inget slogs. Lägg till dem med --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Version',
@@ -272,6 +274,7 @@ const TRANSLATION = {
       usage: [
         'Meny: `!smartaoe spells` (lägg till `2014`, `2024`, `tce` eller `all` för en annan lista), eller makrot AoESpells som skapas av `!smartaoe spells macro`.',
         'En besvärjelse: `!smartaoe spell fireball`, med egna parametrar efter, till exempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Om inget läggs till visar resultatkortet bara vilka som är inom området, med streck i stället för slag.',
         'Besvärjelser märkta ⟳ skapar ett område som ligger kvar: utlös det för en varelse som går in i det eller börjar sin tur i det med Trigger-Target (`!smartquery`). De andra tas bort när de har utlösts.',
         'Kuber och sfärer flyter: flytta kontrolltoken för att placera dem. Utstrålningar följer med besvärjaren.',
       ],

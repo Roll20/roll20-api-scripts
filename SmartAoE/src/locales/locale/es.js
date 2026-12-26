@@ -250,6 +250,8 @@ const TRANSLATION = {
     unnamed: 'Objetivo_{n}',
     editQuery: 'Daño para {name} (x para dejarlo fuera)',
     editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
+    nothingSet:
+      'Esta AoE no tiene salvación ni daño definidos, así que no se ha tirado nada. Añádelos con --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Versión',
@@ -275,6 +277,7 @@ const TRANSLATION = {
       usage: [
         'Menú: `!smartaoe spells` (añade `2014`, `2024`, `tce` o `all` para otra lista), o la macro AoESpells que crea `!smartaoe spells macro`.',
         'Un conjuro: `!smartaoe spell fireball`, con tus propios parámetros detrás, por ejemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Si no se añade nada, la tarjeta de resultados solo muestra quién está dentro del área, con guiones en lugar de tiradas.',
         'Los conjuros marcados con ⟳ crean un área que dura: actívala para una criatura que entre en ella o empiece su turno dentro con Trigger-Target (`!smartquery`). Los demás se quitan al activarse.',
         'Los cubos y las esferas flotan: mueve la ficha de control para colocarlos. Las emanaciones se mueven con el lanzador.',
       ],

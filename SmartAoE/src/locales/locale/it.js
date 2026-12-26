@@ -250,6 +250,8 @@ const TRANSLATION = {
     unnamed: 'Bersaglio_{n}',
     editQuery: 'Danni per {name} (x per escludere il bersaglio)',
     editTitle: 'Modifica i danni o escludi questo bersaglio',
+    nothingSet:
+      'Questa AoE non ha né tiro salvezza né danni impostati, quindi non è stato tirato nulla. Aggiungili con --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Versione',
@@ -275,6 +277,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (aggiungi `2014`, `2024`, `tce` o `all` per un altro elenco), oppure la macro AoESpells creata da `!smartaoe spells macro`.',
         'Un incantesimo: `!smartaoe spell fireball`, seguito dai tuoi parametri, per esempio `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Senza aggiungere nulla, la scheda dei risultati mostra solo chi si trova nell’area, con trattini al posto dei tiri.',
         'Gli incantesimi segnati con ⟳ creano un’area che dura: attivala per una creatura che vi entra o vi inizia il turno con Trigger-Target (`!smartquery`). Gli altri vengono rimossi una volta attivati.',
         'Cubi e sfere fluttuano: sposta il token di controllo per posizionarli. Le emanazioni si spostano con l’incantatore.',
       ],

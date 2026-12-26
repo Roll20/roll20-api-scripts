@@ -249,6 +249,8 @@ const TRANSLATION = {
     unnamed: 'Célpont_{n}',
     editQuery: '{name} sebzése (x = kihagyás)',
     editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
+    nothingSet:
+      'Ehhez az AoE-hez nincs mentődobás vagy sebzés beállítva, ezért nem történt dobás. Hozzáadás: --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Verzió',
@@ -274,6 +276,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (más listához írd hozzá: `2014`, `2024`, `tce` vagy `all`), vagy a `!smartaoe spells macro` által készített AoESpells makró.',
         'Egy varázslat: `!smartaoe spell fireball`, utána a saját paramétereiddel, például `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Ha semmit sem ad hozzá, az eredménykártya csak azt mutatja, ki van a területen belül, dobások helyett gondolatjelekkel.',
         'A ⟳ jelű varázslatok tartós területet hoznak létre: váltsd ki egy lényre, amely belép vagy ott kezdi a körét, a Trigger-Target segítségével (`!smartquery`). A többi kiváltás után eltűnik.',
         'A kockák és gömbök lebegnek: a vezérlőtoken mozgatásával helyezd el őket. A kisugárzások (emanations) a varázslóval együtt mozognak.',
       ],

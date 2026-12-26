@@ -247,6 +247,8 @@ const TRANSLATION = {
     unnamed: 'Ziel_{n}',
     editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
     editTitle: 'Schaden ändern oder dieses Ziel auslassen',
+    nothingSet:
+      'Für diese AoE sind weder Rettungswurf noch Schaden festgelegt, daher wurde nichts gewürfelt. Mit --dc, --saveFormula, --damageFormula1 hinzufügen.',
   },
   handout: {
     versionLabel: 'Version',
@@ -272,6 +274,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (füge `2014`, `2024`, `tce` oder `all` für eine andere Liste hinzu) oder das Makro AoESpells, das `!smartaoe spells macro` erstellt.',
         'Ein Zauber: `!smartaoe spell fireball`, gefolgt von deinen eigenen Parametern, zum Beispiel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Ohne Zusätze zeigt die Ergebniskarte nur, wer sich im Bereich befindet, mit Strichen statt Würfen.',
         'Mit ⟳ markierte Zauber erzeugen einen anhaltenden Bereich: Löse ihn mit Trigger-Target (`!smartquery`) für eine Kreatur aus, die ihn betritt oder ihren Zug darin beginnt. Die anderen werden nach dem Auslösen entfernt.',
         'Würfel und Kugeln schweben: Bewege das Steuer-Token, um sie zu platzieren. Ausstrahlungen bewegen sich mit dem Zauberwirker.',
       ],

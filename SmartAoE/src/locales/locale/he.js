@@ -236,6 +236,8 @@ const TRANSLATION = {
     unnamed: 'מטרה_{n}',
     editQuery: 'נזק עבור {name} (x משמיט)',
     editTitle: 'שנו את הנזק, או השמיטו את המטרה הזו',
+    nothingSet:
+      'ל-AoE הזה לא הוגדרו גלגול הצלה או נזק, ולכן לא גולגל דבר. הוסיפו אותם עם --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'גרסה',
@@ -261,6 +263,7 @@ const TRANSLATION = {
       usage: [
         'תפריט: `!smartaoe spells` (הוסיפו `2014`, `2024`, `tce` או `all` לרשימה אחרת), או המאקרו AoESpells שנוצר על ידי `!smartaoe spells macro`.',
         'לחש אחד: `!smartaoe spell fireball`, עם הפרמטרים שלכם אחריו, למשל `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'אם לא מוסיפים דבר, כרטיס התוצאות מראה רק מי נמצא בתוך האזור, עם קווים במקום גלגולים.',
         'לחשים המסומנים ב-⟳ יוצרים אזור שנמשך: הפעילו אותו על יצור שנכנס אליו או מתחיל בו את תורו בעזרת Trigger-Target (`!smartquery`). האחרים מוסרים לאחר ההפעלה.',
         'קוביות וכדורים צפים: הזיזו את אסימון השליטה כדי למקם אותם. הקרנות (emanations) זזות יחד עם מטיל הלחש.',
       ],

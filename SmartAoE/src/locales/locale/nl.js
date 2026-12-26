@@ -248,6 +248,8 @@ const TRANSLATION = {
     unnamed: 'Doelwit_{n}',
     editQuery: 'Schade voor {name} (x slaat het doelwit over)',
     editTitle: 'Wijzig de schade of sla dit doelwit over',
+    nothingSet:
+      'Deze AoE heeft geen reddingsworp of schade, dus er is niets gegooid. Voeg ze toe met --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Versie',
@@ -273,6 +275,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` toe voor een andere lijst), of de macro AoESpells die `!smartaoe spells macro` maakt.',
         'Eén spreuk: `!smartaoe spell fireball`, met je eigen parameters erachter, bijvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Als je niets toevoegt, toont de resultatenkaart alleen wie zich in het gebied bevindt, met streepjes in plaats van worpen.',
         'Spreuken met ⟳ maken een gebied dat blijft bestaan: activeer het voor een wezen dat het betreedt of er zijn beurt in begint met Trigger-Target (`!smartquery`). De andere worden verwijderd zodra ze geactiveerd zijn.',
         'Kubussen en bollen zweven: verplaats het besturingstoken om ze te plaatsen. Emanaties bewegen mee met de spreukwerper.',
       ],

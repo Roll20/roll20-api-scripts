@@ -239,6 +239,8 @@ const TRANSLATION = {
     unnamed: '대상_{n}',
     editQuery: '{name}의 피해 (x는 제외)',
     editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
+    nothingSet:
+      '이 AoE에는 내성이나 피해가 설정되어 있지 않아 아무것도 굴리지 않았습니다. --dc, --saveFormula, --damageFormula1(으)로 추가하세요.',
   },
   handout: {
     versionLabel: '버전',
@@ -264,6 +266,7 @@ const TRANSLATION = {
       usage: [
         '메뉴: `!smartaoe spells`(다른 목록은 `2014`, `2024`, `tce` 또는 `all`을 붙임), 또는 `!smartaoe spells macro`로 만드는 AoESpells 매크로.',
         '주문 하나: `!smartaoe spell fireball` 뒤에 원하는 매개변수를 붙입니다. 예: `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        '아무것도 추가하지 않으면 결과 카드에는 범위 안에 있는 대상만 표시되고 굴림 대신 줄표가 나옵니다.',
         '⟳ 표시가 있는 주문은 지속되는 범위를 만듭니다. 범위에 들어오거나 범위 안에서 턴을 시작하는 크리처에게 Trigger-Target(`!smartquery`)으로 발동하세요. 나머지는 발동하면 사라집니다.',
         '정육면체와 구체는 떠 있습니다. 컨트롤 토큰을 움직여 놓으세요. 발산은 시전자와 함께 움직입니다.',
       ],

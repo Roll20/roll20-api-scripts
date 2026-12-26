@@ -244,6 +244,8 @@ const TRANSLATION = {
     unnamed: 'Target_{n}',
     editQuery: 'Damage for {name} (x leaves it out)',
     editTitle: 'Change the damage, or leave this target out',
+    nothingSet:
+      'This AoE has no save or damage set, so nothing was rolled. Add them with --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Version',
@@ -269,6 +271,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (add `2014`, `2024`, `tce` or `all` for another list), or the AoESpells macro made by `!smartaoe spells macro`.',
         'One spell: `!smartaoe spell fireball`, with your own parameters after it, for example `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'With nothing added, the results card shows only who is inside the area, with dashes instead of rolls.',
         'Spells marked ⟳ make an area that lasts: trigger it for a creature that enters it or starts its turn in it with Trigger-Target (`!smartquery`). The others are removed once triggered.',
         'Cubes and spheres float: move the control token to place them. Emanations move with the caster.',
       ],

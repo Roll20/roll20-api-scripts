@@ -245,6 +245,8 @@ const TRANSLATION = {
     unnamed: 'Hedef_{n}',
     editQuery: '{name} için hasar (x dışarıda bırakır)',
     editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
+    nothingSet:
+      'Bu AoE için kurtarma zarı ya da hasar ayarlanmamış, bu yüzden zar atılmadı. Şunlarla ekleyin: --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Sürüm',
@@ -270,6 +272,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (başka bir liste için `2014`, `2024`, `tce` ya da `all` ekleyin) ya da `!smartaoe spells macro` ile oluşturulan AoESpells makrosu.',
         'Tek büyü: `!smartaoe spell fireball`, ardından kendi parametreleriniz, örneğin `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Hiçbir şey eklenmezse sonuç kartı yalnızca alanın içinde kimlerin olduğunu, zarların yerine çizgilerle gösterir.',
         '⟳ işaretli büyüler bir süre kalan bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
         'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar büyücüyle birlikte hareket eder.',
       ],

@@ -248,6 +248,8 @@ const TRANSLATION = {
     unnamed: '対象_{n}',
     editQuery: '{name} へのダメージ（x で対象から外す）',
     editTitle: 'ダメージを変更するか、この対象を外す',
+    nothingSet:
+      'このAoEにはセーヴもダメージも設定されていないため、何もロールされませんでした。--dc, --saveFormula, --damageFormula1 で追加してください。',
   },
   handout: {
     versionLabel: 'バージョン',
@@ -273,6 +275,7 @@ const TRANSLATION = {
       usage: [
         'メニュー：`!smartaoe spells`（別のリストには `2014`、`2024`、`tce` または `all` を付けます）、または `!smartaoe spells macro` で作られる AoESpells マクロ。',
         '1 つの呪文：`!smartaoe spell fireball` の後に自分のパラメーターを付けます。例：`!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+        '何も追加しない場合、結果カードには範囲内にいる対象だけが表示され、ロールの代わりにダッシュが入ります。',
         '⟳ の付いた呪文は持続する範囲を作ります。範囲に入ったクリーチャーや範囲内でターンを開始したクリーチャーに対して、Trigger-Target（`!smartquery`）で発動させてください。それ以外は発動すると消えます。',
         '立方体と球形は浮動します。コントロール・トークンを動かして配置してください。放射は術者と一緒に動きます。',
       ],
