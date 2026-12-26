@@ -29,6 +29,7 @@ A playlist is a small set of sounds. It can mix Syrinscape moods and elements, J
 
 - Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.
 - Each sound has its own volume, and can loop or play once. The whole playlist has a volume too.
+- Volume in the menu sets how loud Syrinscape, the Jukebox and YouTube each are for everyone. The Jukebox volume covers only tracks that SceneScore plays.
 - A delay makes a sound start some seconds after the rest of its playlist, such as thunder after lightning.
 - A playlist can play all its sounds, or one at random.
 - Syrinscape repeats moods, music and SFX by itself until they are stopped, so Play once does nothing for those.
@@ -107,30 +108,30 @@ When a sound plays, Syrinscape or YouTube can see the listener’s internet addr
 
 Only the GM can use these.
 
-| Command                                                                  | What it does                                                                     |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `!scenescore`                                                            | Open the menu.                                                                   |
-| `!scenescore play\|stop <playlist>`                                      | Play or stop a playlist, by its name or ID.                                      |
-| `!scenescore auto`                                                       | Give the music back to the triggers.                                             |
-| `!scenescore stopall`                                                    | Stop everything.                                                                 |
-| `!scenescore pause\|resume`                                              | Pause or resume the triggers.                                                    |
-| `!scenescore volume <0 to 150, or +10>`                                  | Set Syrinscape’s volume for everyone, or change it by an amount.                 |
-| `!scenescore playlists`                                                  | List the playlists.                                                              |
-| `!scenescore new background\|effect <name>`                              | Make a playlist of background music or effects.                                  |
-| `!scenescore add <playlist ID> mood\|element <Syrinscape ID> [name]`     | Add a Syrinscape mood or element to a playlist.                                  |
-| `!scenescore add <playlist ID> jukebox <track title>`                    | Add a Jukebox track to a playlist.                                               |
-| `!scenescore add <playlist ID> youtube <link> [name]`                    | Add a YouTube video or playlist to a playlist.                                   |
-| `!scenescore sound <playlist ID> <sound ID> volume\|loop\|delay <value>` | Change one sound of a playlist. A delay is in seconds.                           |
-| `!scenescore triggers`                                                   | List the triggers, or add one.                                                   |
-| `!scenescore board`                                                      | Choose the buttons of the Soundboard handout.                                    |
-| `!scenescore press <playlist ID> [sound ID]`                             | Play a playlist or one of its sounds, or stop it. For macros and the soundboard. |
-| `!scenescore export`                                                     | Put the playlists, triggers and soundboard in a handout, for another game.       |
-| `!scenescore import`                                                     | Add what another game exported.                                                  |
-| `!scenescore handouts`                                                   | Write the Help and Soundboard handouts again.                                    |
-| `!scenescore link <players’ link>\|off`                                  | Save the players’ Syrinscape link and send it to them, or remove it.             |
-| `!scenescore status`                                                     | Show whether the extension is connected.                                         |
-| `!scenescore set [<setting> <value>]`                                    | Open the settings, or change one.                                                |
-| `!scenescore help`                                                       | Show this command list.                                                          |
+| Command                                                                  | What it does                                                                                                                                 |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `!scenescore`                                                            | Open the menu.                                                                                                                               |
+| `!scenescore play\|stop <playlist>`                                      | Play or stop a playlist, by its name or ID.                                                                                                  |
+| `!scenescore auto`                                                       | Give the music back to the triggers.                                                                                                         |
+| `!scenescore stopall`                                                    | Stop everything.                                                                                                                             |
+| `!scenescore pause\|resume`                                              | Pause or resume the triggers.                                                                                                                |
+| `!scenescore volume [jukebox\|youtube] <0 to 150, or +10>`               | Set how loud Syrinscape, the Jukebox or YouTube is for everyone, or change it by an amount. With nothing after it, it opens the Volume card. |
+| `!scenescore playlists`                                                  | List the playlists.                                                                                                                          |
+| `!scenescore new background\|effect <name>`                              | Make a playlist of background music or effects.                                                                                              |
+| `!scenescore add <playlist ID> mood\|element <Syrinscape ID> [name]`     | Add a Syrinscape mood or element to a playlist.                                                                                              |
+| `!scenescore add <playlist ID> jukebox <track title>`                    | Add a Jukebox track to a playlist.                                                                                                           |
+| `!scenescore add <playlist ID> youtube <link> [name]`                    | Add a YouTube video or playlist to a playlist.                                                                                               |
+| `!scenescore sound <playlist ID> <sound ID> volume\|loop\|delay <value>` | Change one sound of a playlist. A delay is in seconds.                                                                                       |
+| `!scenescore triggers`                                                   | List the triggers, or add one.                                                                                                               |
+| `!scenescore board`                                                      | Choose the buttons of the Soundboard handout.                                                                                                |
+| `!scenescore press <playlist ID> [sound ID]`                             | Play a playlist or one of its sounds, or stop it. For macros and the soundboard.                                                             |
+| `!scenescore export`                                                     | Put the playlists, triggers and soundboard in a handout, for another game.                                                                   |
+| `!scenescore import`                                                     | Add what another game exported.                                                                                                              |
+| `!scenescore handouts`                                                   | Write the Help and Soundboard handouts again.                                                                                                |
+| `!scenescore link <players’ link>\|off`                                  | Save the players’ Syrinscape link and send it to them, or remove it.                                                                         |
+| `!scenescore status`                                                     | Show whether the extension is connected.                                                                                                     |
+| `!scenescore set [<setting> <value>]`                                    | Open the settings, or change one.                                                                                                            |
+| `!scenescore help`                                                       | Show this command list.                                                                                                                      |
 
 ## Settings
 
