@@ -36,7 +36,8 @@ const TRANSLATION = {
     plainFirst:
       'Sussurro simples A, sem marcador. A extensão passa-o para o painel como cartão de um Mod, a não ser que "{sender}" esteja na sua lista de remetentes que nunca passam.',
     plainSecond: 'Sussurro simples B, do mesmo remetente, por isso o Roll20 omite o nome.',
-    publicBody: 'Uma mensagem pública, enviada a todos sem marcador. A extensão nunca a move.',
+    publicBody:
+      'Uma mensagem pública, enviada a todos sem marcador. Fica no chat, a menos que assinale "Include public messages from Mods" nas definições (⚙) da extensão.',
   },
   buttons: {
     menu: 'Menu',
@@ -102,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Versão',
     overview: {
       heading: 'O que é',
-      body: 'O Mod Panel for Roll20 é uma extensão de browser que tira os cartões dos Mods (menus, pedidos, assistentes e cartões de estado) do chat e os coloca num painel lateral, deixando o chat para os jogadores. Passam para lá os cartões que um Mod marca para ela, os cartões sussurrados por qualquer Mod e os cartões dos remetentes que indicar; as mensagens públicas e tudo o resto ficam no chat.',
+      body: 'O Mod Panel for Roll20 é uma extensão de browser que tira os cartões dos Mods (menus, pedidos, assistentes e cartões de estado) do chat e os coloca num painel lateral, deixando o chat para os jogadores. Passam para lá os cartões que um Mod marca para ela, os cartões sussurrados por qualquer Mod e os cartões dos remetentes que indicar; as mensagens públicas e tudo o resto ficam no chat. Uma definição permite mover também as mensagens públicas dos Mods.',
       unchanged:
         'Altera apenas o que o seu próprio browser mostra. Nada é removido do jogo nem do arquivo do chat. Sem a extensão, ou com ela desligada, o chat mostra todos os cartões exatamente como antes, por isso uma mesa pode juntar jogadores que a usam com jogadores que não a usam.',
     },
@@ -127,7 +128,7 @@ const TRANSLATION = {
         'A lista pendente no topo mostra os cartões de todos os Mods, ou só dos Mods que assinalar.',
         'Os botões do painel funcionam como no chat: um clique executa o comando do Mod em seu nome.',
         '× num cartão dispensa-o; × no título de um Mod limpa esse Mod. – recolhe a janela flutuante para a barra de título; « recolhe o painel lateral esquerdo para uma faixa estreita. Os cartões novos são contados enquanto está recolhido.',
-        '"Move cards from any Mod", nas definições (⚙), está ligado de início: todos os cartões que um Mod sussurra passam para o painel, mesmo de Mods que não marcam os seus cartões. Por baixo, indique os remetentes cujos cartões devem passar sempre e os remetentes cujos cartões nunca devem passar.',
+        '"Move cards from any Mod", nas definições (⚙), está ligado de início: todos os cartões que um Mod sussurra passam para o painel, mesmo de Mods que não marcam os seus cartões. Por baixo, indique os remetentes cujos cartões devem passar sempre e os remetentes cujos cartões nunca devem passar. Assinale "Include public messages from Mods" para mover também os cartões que os Mods enviam a todos.',
         'Desmarque "Move Mod cards out of chat" para devolver todos os cartões ao chat de uma só vez, por exemplo se o suporte do Roll20 lhe pedir para desligar as extensões.',
         'Depois de recarregar, o painel reconstrói-se a partir do histórico do chat. Os cartões enviados com noarchive não estão nesse histórico, por isso desaparecem, tal como desaparecem do chat.',
       ],
@@ -141,7 +142,7 @@ const TRANSLATION = {
         'Estado: um cartão com chave que Atualizar substitui no mesmo lugar.',
         'Nota: as notas não têm chave, por isso acumulam-se.',
         'Sussurros simples: dois sussurros sem marcador de um segundo remetente, para experimentar a opção de qualquer Mod e as listas de remetentes.',
-        'Mensagem pública: enviada a todos, por isso fica sempre no chat.',
+        'Mensagem pública: enviada a todos. Fica no chat, a menos que assinale "Include public messages from Mods" nas definições (⚙) da extensão.',
       ],
     },
     authors: {

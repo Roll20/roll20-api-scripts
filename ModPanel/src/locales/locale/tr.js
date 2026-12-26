@@ -37,7 +37,7 @@ const TRANSLATION = {
       'İşaretsiz düz fısıltı A. Uzantı bunu bir Moddan gelen kart olarak taşır; ancak "{sender}" uzantının hiç taşınmayacak göndericiler listesindeyse taşımaz.',
     plainSecond: 'Aynı göndericiden düz fısıltı B, bu yüzden Roll20 adı göstermez.',
     publicBody:
-      'İşaretsiz olarak herkese gönderilen herkese açık bir mesaj. Uzantı onu asla taşımaz.',
+      'İşaretsiz olarak herkese gönderilen herkese açık bir mesaj. Uzantının ayarlarında (⚙) "Include public messages from Mods" seçeneğini işaretlemediğiniz sürece sohbette kalır.',
   },
   buttons: {
     menu: 'Menü',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Sürüm',
     overview: {
       heading: 'Nedir',
-      body: 'Mod Panel for Roll20, Mod kartlarını (menüler, sorular, sihirbazlar ve durum kartları) sohbetten çıkarıp bir yan panele taşıyan bir tarayıcı uzantısıdır; böylece sohbet oyunculara kalır. Bir Modun onun için işaretlediği kartları, herhangi bir Modun fısıldadığı kartları ve listelediğiniz göndericilerden gelen kartları taşır; herkese açık mesajlar ve geri kalan her şey sohbette kalır.',
+      body: 'Mod Panel for Roll20, Mod kartlarını (menüler, sorular, sihirbazlar ve durum kartları) sohbetten çıkarıp bir yan panele taşıyan bir tarayıcı uzantısıdır; böylece sohbet oyunculara kalır. Bir Modun onun için işaretlediği kartları, herhangi bir Modun fısıldadığı kartları ve listelediğiniz göndericilerden gelen kartları taşır; herkese açık mesajlar ve geri kalan her şey sohbette kalır. Bir ayarla Modların herkese açık mesajları da taşınabilir.',
       unchanged:
         'Yalnızca kendi tarayıcınızın gösterdiklerini değiştirir. Oyundan ya da sohbet arşivinden hiçbir şey silinmez. Uzantı yokken ya da kapalıyken sohbet her kartı tam eskisi gibi gösterir; bu yüzden aynı masada uzantıyı kullanan ve kullanmayan oyuncular bir arada oynayabilir.',
     },
@@ -128,7 +128,7 @@ const TRANSLATION = {
         'Üstteki açılır liste tüm Modların ya da yalnızca işaretlediğiniz Modların kartlarını gösterir.',
         'Paneldeki düğmeler sohbetteki gibi çalışır: bir tıklama Mod komutunu sizin adınıza çalıştırır.',
         'Bir karttaki × onu kapatır; bir Mod başlığındaki × o Modu temizler. – kayan pencereyi başlık çubuğuna daraltır; « sol yan paneli dar bir şeride daraltır. Daraltılmışken yeni kartlar sayılır.',
-        'Ayarlardaki (⚙) "Move cards from any Mod" başlangıçta açıktır: bir Modun fısıldadığı her kart, kartlarını işaretlemeyen Modlardan gelse bile panele taşınır. Onun altında, kartları her zaman taşınacak göndericileri ve kartları hiçbir zaman taşınmayacak göndericileri listeleyin.',
+        'Ayarlardaki (⚙) "Move cards from any Mod" başlangıçta açıktır: bir Modun fısıldadığı her kart, kartlarını işaretlemeyen Modlardan gelse bile panele taşınır. Onun altında, kartları her zaman taşınacak göndericileri ve kartları hiçbir zaman taşınmayacak göndericileri listeleyin. Modların herkese gönderdiği kartları da taşımak için "Include public messages from Mods" seçeneğini işaretleyin.',
         'Tüm kartları bir kerede sohbete geri koymak için "Move Mod cards out of chat" işaretini kaldırın; örneğin Roll20 desteği uzantıları kapatmanızı isterse.',
         'Yeniden yüklemeden sonra panel kendini sohbet geçmişinden yeniden oluşturur. noarchive ile gönderilen kartlar bu geçmişte yoktur, bu yüzden sohbetten olduğu gibi panelden de kaybolurlar.',
       ],
@@ -142,7 +142,7 @@ const TRANSLATION = {
         "Durum: Yenile'nin yerinde değiştirdiği, anahtarlı bir kart.",
         'Not: notların anahtarı yoktur, bu yüzden üst üste eklenir.',
         'Düz fısıltılar: herhangi bir Mod ayarını ve gönderen listelerini denemek için ikinci bir göndericiden iki işaretsiz fısıltı.',
-        'Herkese açık mesaj: herkese gönderilir, bu yüzden her zaman sohbette kalır.',
+        'Herkese açık mesaj: herkese gönderilir. Uzantının ayarlarında (⚙) "Include public messages from Mods" seçeneğini işaretlemediğiniz sürece sohbette kalır.',
       ],
     },
     authors: {

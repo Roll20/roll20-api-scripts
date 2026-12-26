@@ -36,7 +36,8 @@ const TRANSLATION = {
     plainFirst:
       'Sussurro simples A, sem marcador. A extensão o move como um cartão de um Mod, a menos que "{sender}" esteja na lista de remetentes que ela nunca deve mover.',
     plainSecond: 'Sussurro simples B, do mesmo remetente, então o Roll20 omite o nome.',
-    publicBody: 'Uma mensagem pública, enviada a todos sem marcador. A extensão nunca a move.',
+    publicBody:
+      'Uma mensagem pública, enviada a todos sem marcador. Ela fica no chat, a menos que você marque "Include public messages from Mods" nas configurações (⚙) da extensão.',
   },
   buttons: {
     menu: 'Menu',
@@ -102,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Versão',
     overview: {
       heading: 'O que é',
-      body: 'Mod Panel for Roll20 é uma extensão de navegador que leva os cartões de Mods (menus, perguntas, assistentes e cartões de status) do chat para um painel lateral, deixando o chat para os jogadores. Ela move os cartões que um Mod marca para ela, os cartões sussurrados por qualquer Mod e os cartões de remetentes que você listar; mensagens públicas e todo o resto ficam no chat.',
+      body: 'Mod Panel for Roll20 é uma extensão de navegador que leva os cartões de Mods (menus, perguntas, assistentes e cartões de status) do chat para um painel lateral, deixando o chat para os jogadores. Ela move os cartões que um Mod marca para ela, os cartões sussurrados por qualquer Mod e os cartões de remetentes que você listar; mensagens públicas e todo o resto ficam no chat. Uma configuração permite mover também as mensagens públicas dos Mods.',
       unchanged:
         'Ela muda apenas o que o seu próprio navegador mostra. Nada é removido do jogo nem do arquivo do chat. Sem a extensão, ou com ela desligada, o chat mostra todos os cartões exatamente como antes, então uma mesa pode misturar jogadores que a usam com jogadores que não a usam.',
     },
@@ -127,7 +128,7 @@ const TRANSLATION = {
         'O menu suspenso no topo mostra os cartões de todos os Mods, ou só dos Mods que você marcar.',
         'Os botões no painel funcionam como no chat: um clique executa o comando do Mod como você.',
         '× em um cartão o descarta; × no título de um Mod limpa aquele Mod. – recolhe a janela flutuante para a barra de título; « recolhe o painel lateral esquerdo para uma faixa estreita. Os cartões novos são contados enquanto ele está recolhido.',
-        '"Move cards from any Mod", nas configurações (⚙), vem ativado de início: todo cartão que um Mod sussurra vai para o painel, mesmo de Mods que não marcam seus cartões. Abaixo dele, liste os remetentes cujos cartões devem sempre ser movidos e os remetentes cujos cartões nunca devem ser movidos.',
+        '"Move cards from any Mod", nas configurações (⚙), vem ativado de início: todo cartão que um Mod sussurra vai para o painel, mesmo de Mods que não marcam seus cartões. Abaixo dele, liste os remetentes cujos cartões devem sempre ser movidos e os remetentes cujos cartões nunca devem ser movidos. Marque "Include public messages from Mods" para mover também os cartões que os Mods enviam a todos.',
         'Desmarque "Move Mod cards out of chat" para devolver todos os cartões ao chat de uma vez, por exemplo se o suporte do Roll20 pedir para você desativar as extensões.',
         'Depois de recarregar, o painel se reconstrói a partir do histórico do chat. Cartões enviados com noarchive não estão nesse histórico, então somem, assim como somem do chat.',
       ],
@@ -141,7 +142,7 @@ const TRANSLATION = {
         'Status: um cartão com chave que Atualizar substitui no lugar.',
         'Nota: notas não têm chave, então se acumulam.',
         'Sussurros simples: dois sussurros sem marcador de um segundo remetente, para testar a opção de qualquer Mod e as listas de remetentes.',
-        'Mensagem pública: enviada a todos, então sempre fica no chat.',
+        'Mensagem pública: enviada a todos. Ela fica no chat, a menos que você marque "Include public messages from Mods" nas configurações (⚙) da extensão.',
       ],
     },
     authors: {

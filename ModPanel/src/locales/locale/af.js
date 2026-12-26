@@ -37,7 +37,7 @@ const TRANSLATION = {
       'Gewone fluister A, sonder merker. Die uitbreiding skuif dit as ’n kaart van ’n Mod, tensy “{sender}” in sy lys van senders is wat nooit geskuif moet word nie.',
     plainSecond: 'Gewone fluister B, van dieselfde sender, so Roll20 laat die naam weg.',
     publicBody:
-      '’n Openbare boodskap, sonder merker aan almal gestuur. Die uitbreiding skuif dit nooit nie.',
+      '’n Openbare boodskap, sonder merker aan almal gestuur. Dit bly in die klets, tensy jy Include public messages from Mods in die uitbreiding se instellings (⚙) merk.',
   },
   buttons: {
     menu: 'Kieslys',
@@ -103,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Weergawe',
     overview: {
       heading: 'Wat dit is',
-      body: 'Mod Panel for Roll20 is ’n blaaieruitbreiding wat Mod-kaarte (kieslyste, vrae, assistente en statuskaarte) uit die klets na ’n sypaneel skuif, sodat die klets vir die spelers oorbly. Dit skuif kaarte wat ’n Mod daarvoor merk, kaarte wat enige Mod fluister, en kaarte van senders wat jy lys; openbare boodskappe en alles anders bly in die klets.',
+      body: 'Mod Panel for Roll20 is ’n blaaieruitbreiding wat Mod-kaarte (kieslyste, vrae, assistente en statuskaarte) uit die klets na ’n sypaneel skuif, sodat die klets vir die spelers oorbly. Dit skuif kaarte wat ’n Mod daarvoor merk, kaarte wat enige Mod fluister, en kaarte van senders wat jy lys; openbare boodskappe en alles anders bly in die klets. ’n Instelling kan Mods se openbare boodskappe ook skuif.',
       unchanged:
         'Dit verander net wat jou eie blaaier wys. Niks word uit die speletjie of sy kletsargief verwyder nie. Sonder die uitbreiding, of as dit afgeskakel is, wys die klets elke kaart presies soos voorheen, so by een tafel kan spelers wat dit gebruik en spelers wat dit nie gebruik nie, saam speel.',
     },
@@ -128,7 +128,7 @@ const TRANSLATION = {
         'Die aftreklys boaan wys kaarte van elke Mod, of net van die Mods wat jy merk.',
         'Knoppies in die paneel werk soos in die klets: ’n klik voer die Mod-opdrag as jy uit.',
         '× op ’n kaart maak dit weg; × op ’n Mod-opskrif maak daardie Mod skoon. – vou die swewende venster in tot sy titelbalk; « vou die linkersypaneel in tot ’n smal strook. Nuwe kaarte word getel terwyl dit ingevou is.',
-        'Move cards from any Mod in die instellings (⚙) is aanvanklik aan: elke kaart wat ’n Mod fluister, skuif na die paneel, selfs van Mods wat nie hul kaarte merk nie. Lys daaronder senders wie se kaarte altyd moet skuif, en senders wie se kaarte nooit moet skuif nie.',
+        'Move cards from any Mod in die instellings (⚙) is aanvanklik aan: elke kaart wat ’n Mod fluister, skuif na die paneel, selfs van Mods wat nie hul kaarte merk nie. Lys daaronder senders wie se kaarte altyd moet skuif, en senders wie se kaarte nooit moet skuif nie. Merk Include public messages from Mods om ook die kaarte te skuif wat Mods aan almal stuur.',
         'Ontmerk Move Mod cards out of chat om elke kaart tegelyk terug in die klets te sit, byvoorbeeld as Roll20-ondersteuning jou vra om uitbreidings af te skakel.',
         'Ná ’n herlaai bou die paneel homself weer op uit die kletsgeskiedenis. Kaarte wat met noarchive gestuur is, is nie in daardie geskiedenis nie, so hulle is weg, net soos uit die klets.',
       ],
@@ -142,7 +142,7 @@ const TRANSLATION = {
         'Status: ’n kaart met ’n sleutel wat Verfris ter plaatse vervang.',
         'Nota: notas het geen sleutel nie, so hulle stapel op.',
         'Gewone fluisters: twee ongemerkte fluisters van ’n tweede sender, om die enige-Mod-instelling en die senderlyste te probeer.',
-        'Openbare boodskap: aan almal gestuur, so dit bly altyd in die klets.',
+        'Openbare boodskap: aan almal gestuur. Dit bly in die klets, tensy jy Include public messages from Mods in die uitbreiding se instellings (⚙) merk.',
       ],
     },
     authors: {
