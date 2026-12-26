@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'Eksport SceneScore',
     import: 'Import SceneScore',
+    volume: 'Głośność',
   },
   welcome: {
     body: '**SceneScore {version}** jest zainstalowany. Utwórz playlistę, a potem dodaj wyzwalacz, który ją odtworzy. Utwory z Jukeboxa grają od razu. Syrinscape i YouTube wymagają rozszerzenia przeglądarki SceneScore for Roll20.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'W tle gra tylko jedna playlista naraz i milknie, gdy kończy się jej wyzwalacz. Efekty grają równocześnie z muzyką.',
     add: '**Dodaj dźwięk**',
     whole: '**Cała playlista**',
+  },
+  volumes: {
+    body: 'Jak głośno gra każde źródło dla wszystkich. Jukebox obejmuje tylko utwory odtwarzane przez SceneScore.',
   },
   sources: {
     mood: 'Nastrój Syrinscape',
@@ -272,7 +276,8 @@ const TRANSLATION = {
     auto: 'Oddaje muzykę z powrotem wyzwalaczom.',
     stopall: 'Zatrzymuje wszystko.',
     pause: 'Wstrzymuje lub wznawia wyzwalacze.',
-    volume: 'Ustawia głośność Syrinscape dla wszystkich albo zmienia ją o podaną wartość.',
+    volume:
+      'Ustawia głośność Syrinscape, Jukeboxa lub YouTube dla wszystkich albo zmienia ją o podaną wartość. Bez dodatkowych parametrów otwiera kartę Głośność.',
     playlists: 'Pokazuje listę playlist.',
     new: 'Tworzy playlistę z muzyką w tle lub efektami.',
     addSyrinscape: 'Dodaje do playlisty nastrój lub element Syrinscape.',
@@ -383,6 +388,7 @@ const TRANSLATION = {
       points: [
         'W tle gra tylko jedna playlista naraz i milknie, gdy kończy się jej wyzwalacz. Efekty grają równocześnie z muzyką.',
         'Każdy dźwięk ma własną głośność i może grać w pętli lub raz. Cała playlista też ma swoją głośność.',
+        'Przycisk Głośność w menu ustawia dla wszystkich głośność Syrinscape, Jukeboxa i YouTube, każdego z osobna. Głośność Jukeboxa dotyczy tylko utworów odtwarzanych przez SceneScore.',
         'Opóźnienie sprawia, że dźwięk zaczyna się kilka sekund po reszcie playlisty, jak grzmot po błyskawicy.',
         'Playlista może odtwarzać wszystkie swoje dźwięki albo jeden losowy.',
         'Syrinscape sam powtarza nastroje, muzykę i SFX, dopóki się ich nie zatrzyma, więc opcja Raz nic dla nich nie zmienia.',

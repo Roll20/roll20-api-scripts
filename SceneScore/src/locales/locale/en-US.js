@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'SceneScore Export',
     import: 'SceneScore Import',
+    volume: 'Volume',
   },
   welcome: {
     body: '**SceneScore {version}** is installed. Make a playlist, then add a trigger that plays it. Jukebox tracks play straight away. Syrinscape and YouTube need the SceneScore for Roll20 browser extension.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.',
     add: '**Add a sound**',
     whole: '**Whole playlist**',
+  },
+  volumes: {
+    body: 'How loud each source is for everyone. Jukebox covers only tracks that SceneScore plays.',
   },
   sources: {
     mood: 'Syrinscape mood',
@@ -271,7 +275,8 @@ const TRANSLATION = {
     auto: 'Give the music back to the triggers.',
     stopall: 'Stop everything.',
     pause: 'Pause or resume the triggers.',
-    volume: 'Set Syrinscape’s volume for everyone, or change it by an amount.',
+    volume:
+      'Set how loud Syrinscape, the Jukebox or YouTube is for everyone, or change it by an amount. With nothing after it, it opens the Volume card.',
     playlists: 'List the playlists.',
     new: 'Make a playlist of background music or effects.',
     addSyrinscape: 'Add a Syrinscape mood or element to a playlist.',
@@ -382,6 +387,7 @@ const TRANSLATION = {
       points: [
         'Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.',
         'Each sound has its own volume, and can loop or play once. The whole playlist has a volume too.',
+        'Volume in the menu sets how loud Syrinscape, the Jukebox and YouTube each are for everyone. The Jukebox volume covers only tracks that SceneScore plays.',
         'A delay makes a sound start some seconds after the rest of its playlist, such as thunder after lightning.',
         'A playlist can play all its sounds, or one at random.',
         'Syrinscape repeats moods, music and SFX by itself until they are stopped, so Play once does nothing for those.',

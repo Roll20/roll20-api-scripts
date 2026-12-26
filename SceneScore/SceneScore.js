@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.0.0
- * Built: 2026-12-25T04:13:04.549Z
+ * Built: 2026-12-26T03:37:15.487Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -116,6 +116,13 @@ const SceneScoreMod = (() => {
     ['showReadyMessage', 'boolean'],
   ];
 
+  // How loud each source is for everyone: where it is saved, and the most it can be.
+  const OVERALL = {
+    syrinscape: { key: 'volume', max: 150 },
+    jukebox: { key: 'jukeboxVolume', max: 100 },
+    youtube: { key: 'youtubeVolume', max: 100 },
+  };
+
   // Commands listed by `help`, with their help keys.
   const HELP_COMMANDS = [
     ['', 'menu'],
@@ -123,7 +130,7 @@ const SceneScoreMod = (() => {
     ['auto', 'auto'],
     ['stopall', 'stopall'],
     ['pause|resume', 'pause'],
-    ['volume <0 to 150, or +10>', 'volume'],
+    ['volume [jukebox|youtube] <0 to 150, or +10>', 'volume'],
     ['playlists', 'playlists'],
     ['new background|effect <name>', 'new'],
     ['add <playlist ID> mood|element <Syrinscape ID> [name]', 'addSyrinscape'],
@@ -931,6 +938,7 @@ const SceneScoreMod = (() => {
       board: 'Klankbord',
       export: 'SceneScore-uitvoer',
       import: 'SceneScore-invoer',
+      volume: 'Volume',
     },
     welcome: {
       body: '**SceneScore {version}** is geïnstalleer. Maak ’n speellys en voeg dan ’n trigger by wat dit speel. Jukebox-snitte speel dadelik. Vir Syrinscape en YouTube het jy die blaaieruitbreiding SceneScore for Roll20 nodig.',
@@ -957,6 +965,9 @@ const SceneScoreMod = (() => {
         'Net een speellys met agtergrondmusiek speel op ’n slag, en dit stop wanneer sy trigger eindig. Effekte speel bo-oor.',
       add: '**Voeg ’n klank by**',
       whole: '**Hele speellys**',
+    },
+    volumes: {
+      body: 'Hoe hard elke bron vir almal speel. Jukebox geld net vir snitte wat SceneScore speel.',
     },
     sources: {
       mood: 'Syrinscape-stemming',
@@ -1193,7 +1204,8 @@ const SceneScoreMod = (() => {
       auto: 'Gee die musiek terug aan die triggers.',
       stopall: 'Stop alles.',
       pause: 'Onderbreek of hervat die triggers.',
-      volume: 'Stel Syrinscape se volume vir almal, of maak dit ’n bietjie harder of sagter.',
+      volume:
+        'Stel hoe hard Syrinscape, die Jukebox of YouTube vir almal speel, of verander dit met ’n hoeveelheid. Met niks daarna nie, maak dit die Volume-kaart oop.',
       playlists: 'Wys die speellyste.',
       new: 'Maak ’n speellys van agtergrondmusiek of effekte.',
       addSyrinscape: 'Voeg ’n stemming of element van Syrinscape by ’n speellys.',
@@ -1307,6 +1319,7 @@ const SceneScoreMod = (() => {
         points: [
           'Net een speellys met agtergrondmusiek speel op ’n slag, en dit stop wanneer sy trigger eindig. Effekte speel bo-oor.',
           'Elke klank het sy eie volume en kan herhaal of een keer speel. Die hele speellys het ook ’n volume.',
+          '“Volume” in die kieslys stel hoe hard Syrinscape, die Jukebox en YouTube elk vir almal speel. Die Jukebox-volume geld net vir snitte wat SceneScore speel.',
           '’n Vertraging laat ’n klank ’n paar sekondes ná die res van sy speellys begin, soos donderweer ná weerlig.',
           '’n Speellys kan al sy klanke speel, of een lukraak.',
           'Syrinscape herhaal stemmings, musiek en SFX vanself totdat hulle gestop word, so “Een keer” doen niks vir hulle nie.',
@@ -1397,6 +1410,7 @@ const SceneScoreMod = (() => {
       board: 'Botonera',
       export: 'Exportació de SceneScore',
       import: 'Importació a SceneScore',
+      volume: 'Volum',
     },
     welcome: {
       body: '**SceneScore {version}** està instal·lat. Crea una playlist i afegeix un disparador que la posi. Les pistes del Jukebox sonen sense res més. Syrinscape i YouTube necessiten l’extensió de navegador SceneScore for Roll20.',
@@ -1422,6 +1436,9 @@ const SceneScoreMod = (() => {
         'La música de fons posa una sola playlist alhora i s’atura quan s’acaba el seu disparador. Els efectes sonen per sobre.',
       add: '**Afegeix un so**',
       whole: '**Tota la playlist**',
+    },
+    volumes: {
+      body: 'El volum de cada font per a tothom. El del Jukebox només afecta les pistes que posa SceneScore.',
     },
     sources: {
       mood: 'Ambient de Syrinscape',
@@ -1659,7 +1676,8 @@ const SceneScoreMod = (() => {
       auto: 'Torna la música als disparadors.',
       stopall: 'Ho atura tot.',
       pause: 'Pausa o reprèn els disparadors.',
-      volume: 'Ajusta el volum de Syrinscape per a tothom, o l’apuja o l’abaixa una quantitat.',
+      volume:
+        'Ajusta el volum de Syrinscape, del Jukebox o de YouTube per a tothom, o l’apuja o l’abaixa una quantitat. Sense res al darrere, obre la targeta Volum.',
       playlists: 'Mostra la llista de playlists.',
       new: 'Crea una playlist de música de fons o d’efectes.',
       addSyrinscape: 'Afegeix un ambient o un element de Syrinscape a una playlist.',
@@ -1773,6 +1791,7 @@ const SceneScoreMod = (() => {
         points: [
           'La música de fons posa una sola playlist alhora i s’atura quan s’acaba el seu disparador. Els efectes sonen per sobre.',
           'Cada so té el seu propi volum i pot sonar en bucle o un cop. La playlist sencera també té volum.',
+          '«Volum», al menú, ajusta per separat el volum de Syrinscape, del Jukebox i de YouTube per a tothom. El volum del Jukebox només afecta les pistes que posa SceneScore.',
           'Un retard fa que un so comenci uns segons després de la resta de la playlist, com el tro després del llamp.',
           'En una playlist poden sonar tots els sons, o un a l’atzar.',
           'Syrinscape repeteix pel seu compte els ambients, la música i els SFX fins que s’aturen, així que «Un cop» no els afecta.',
@@ -1863,6 +1882,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'Export SceneScore',
       import: 'Import SceneScore',
+      volume: 'Hlasitost',
     },
     welcome: {
       body: '**SceneScore {version}** je nainstalován. Vytvoř playlist a pak přidej spouštěč, který ho přehraje. Skladby z Jukeboxu hrají hned. Syrinscape a YouTube potřebují rozšíření prohlížeče SceneScore for Roll20.',
@@ -1888,6 +1908,9 @@ const SceneScoreMod = (() => {
         'Na pozadí hraje vždy jen jeden playlist a skončí, když skončí jeho spouštěč. Efekty hrají současně s hudbou.',
       add: '**Přidat zvuk**',
       whole: '**Celý playlist**',
+    },
+    volumes: {
+      body: 'Jak hlasitě hraje každý zdroj pro všechny. Jukebox zahrnuje jen skladby, které přehrává SceneScore.',
     },
     sources: {
       mood: 'Atmosféra Syrinscape',
@@ -2124,7 +2147,8 @@ const SceneScoreMod = (() => {
       auto: 'Vrátí řízení hudby spouštěčům.',
       stopall: 'Zastaví všechno.',
       pause: 'Pozastaví nebo obnoví spouštěče.',
-      volume: 'Nastaví hlasitost Syrinscape pro všechny, nebo ji o něco změní.',
+      volume:
+        'Nastaví hlasitost Syrinscape, Jukeboxu nebo YouTube pro všechny, nebo ji o něco změní. Bez dalších údajů otevře kartu Hlasitost.',
       playlists: 'Vypíše playlisty.',
       new: 'Vytvoří playlist s hudbou na pozadí nebo efekty.',
       addSyrinscape: 'Přidá do playlistu atmosféru nebo prvek ze Syrinscape.',
@@ -2235,6 +2259,7 @@ const SceneScoreMod = (() => {
         points: [
           'Na pozadí hraje vždy jen jeden playlist a skončí, když skončí jeho spouštěč. Efekty hrají současně s hudbou.',
           'Každý zvuk má vlastní hlasitost a může hrát ve smyčce, nebo jednou. Hlasitost má i celý playlist.',
+          'Tlačítko Hlasitost v nabídce nastavuje, jak hlasitě hraje Syrinscape, Jukebox a YouTube pro všechny, každý zvlášť. Hlasitost Jukeboxu platí jen pro skladby, které přehrává SceneScore.',
           'Se zpožděním začne zvuk až pár sekund po zbytku playlistu, třeba hrom po blesku.',
           'Playlist může přehrát všechny své zvuky, nebo jeden náhodný.',
           'Syrinscape sám opakuje atmosféry, hudbu a SFX, dokud je někdo nezastaví, takže volba Jednou na ně nemá vliv.',
@@ -2325,6 +2350,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'SceneScore-eksport',
       import: 'SceneScore-import',
+      volume: 'Lydstyrke',
     },
     welcome: {
       body: '**SceneScore {version}** er installeret. Lav en playliste, og tilføj så en trigger, der afspiller den. Jukebox-numre spiller med det samme. Til Syrinscape og YouTube skal du bruge browserudvidelsen SceneScore for Roll20.',
@@ -2350,6 +2376,9 @@ const SceneScoreMod = (() => {
         'Der spilles kun én playliste med baggrundsmusik ad gangen, og den stopper, når dens trigger slutter. Effekter afspilles oven i.',
       add: '**Tilføj en lyd**',
       whole: '**Hele playlisten**',
+    },
+    volumes: {
+      body: 'Hvor højt hver kilde spiller for alle. Jukebox gælder kun numre, som SceneScore afspiller.',
     },
     sources: {
       mood: 'Syrinscape-stemning',
@@ -2587,7 +2616,8 @@ const SceneScoreMod = (() => {
       auto: 'Overlad musikken til triggerne igen.',
       stopall: 'Stop alt.',
       pause: 'Sæt triggerne på pause, eller genoptag dem.',
-      volume: 'Indstil lydstyrken i Syrinscape for alle, eller skru et stykke op eller ned.',
+      volume:
+        'Indstil, hvor højt Syrinscape, Jukebox eller YouTube spiller for alle, eller skru et stykke op eller ned. Uden noget efter åbner kommandoen kortet ”Lydstyrke”.',
       playlists: 'Vis playlisterne.',
       new: 'Lav en playliste med baggrundsmusik eller effekter.',
       addSyrinscape: 'Føj en stemning eller et element fra Syrinscape til en playliste.',
@@ -2700,6 +2730,7 @@ const SceneScoreMod = (() => {
         points: [
           'Der spilles kun én playliste med baggrundsmusik ad gangen, og den stopper, når dens trigger slutter. Effekter afspilles oven i.',
           'Hver lyd har sin egen lydstyrke og kan gentages eller afspilles én gang. Hele playlisten har også en lydstyrke.',
+          '”Lydstyrke” i menuen bestemmer, hvor højt Syrinscape, Jukebox og YouTube hver især spiller for alle. Lydstyrken for Jukebox gælder kun numre, som SceneScore afspiller.',
           'En forsinkelse får en lyd til at starte nogle sekunder efter resten af playlisten, for eksempel torden efter et lyn.',
           'En playliste kan afspille alle sine lyde eller en tilfældig.',
           'Syrinscape gentager selv stemninger, musik og SFX, indtil de stoppes, så ”Én gang” gør ingen forskel for dem.',
@@ -2790,6 +2821,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'SceneScore-Export',
       import: 'SceneScore-Import',
+      volume: 'Lautstärke',
     },
     welcome: {
       body: '**SceneScore {version}** ist installiert. Erstelle eine Playlist und füge dann einen Auslöser hinzu, der sie abspielt. Jukebox-Titel laufen sofort. Für Syrinscape und YouTube brauchst du die Browsererweiterung SceneScore for Roll20.',
@@ -2816,6 +2848,9 @@ const SceneScoreMod = (() => {
         'Bei Hintergrundmusik läuft immer nur eine Playlist, und sie stoppt, wenn ihr Auslöser endet. Effekte laufen zusätzlich darüber.',
       add: '**Sound hinzufügen**',
       whole: '**Ganze Playlist**',
+    },
+    volumes: {
+      body: 'Wie laut jede Quelle für alle ist. Jukebox gilt nur für Titel, die SceneScore abspielt.',
     },
     sources: {
       mood: 'Syrinscape-Stimmung',
@@ -3055,7 +3090,8 @@ const SceneScoreMod = (() => {
       auto: 'Die Musik wieder den Auslösern überlassen.',
       stopall: 'Alles stoppen.',
       pause: 'Die Auslöser pausieren oder fortsetzen.',
-      volume: 'Die Lautstärke von Syrinscape für alle festlegen oder um einen Wert ändern.',
+      volume:
+        'Die Lautstärke von Syrinscape, der Jukebox oder YouTube für alle festlegen oder um einen Wert ändern. Ohne weitere Angabe öffnet der Befehl die Karte „Lautstärke“.',
       playlists: 'Die Playlists auflisten.',
       new: 'Eine Playlist für Hintergrundmusik oder Effekte erstellen.',
       addSyrinscape: 'Eine Stimmung oder ein Element von Syrinscape zu einer Playlist hinzufügen.',
@@ -3174,6 +3210,7 @@ const SceneScoreMod = (() => {
         points: [
           'Bei Hintergrundmusik läuft immer nur eine Playlist, und sie stoppt, wenn ihr Auslöser endet. Effekte laufen zusätzlich darüber.',
           'Jeder Sound hat seine eigene Lautstärke und kann in Schleife oder einmal laufen. Auch die ganze Playlist hat eine Lautstärke.',
+          'Mit „Lautstärke“ im Menü legst du fest, wie laut Syrinscape, die Jukebox und YouTube jeweils für alle sind. Die Jukebox-Lautstärke gilt nur für Titel, die SceneScore abspielt.',
           'Mit einer Verzögerung startet ein Sound einige Sekunden nach dem Rest seiner Playlist, zum Beispiel der Donner nach dem Blitz.',
           'Eine Playlist kann alle ihre Sounds abspielen oder einen zufälligen.',
           'Syrinscape wiederholt Stimmungen, Musik und SFX von selbst, bis sie gestoppt werden. „Einmal“ bewirkt bei ihnen daher nichts.',
@@ -3264,6 +3301,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'Εξαγωγή SceneScore',
       import: 'Εισαγωγή SceneScore',
+      volume: 'Ένταση',
     },
     welcome: {
       body: 'Το **SceneScore {version}** εγκαταστάθηκε. Φτιάξτε μια playlist και μετά προσθέστε ένα έναυσμα που την παίζει. Τα κομμάτια του Jukebox παίζουν αμέσως. Το Syrinscape και το YouTube χρειάζονται την επέκταση προγράμματος περιήγησης SceneScore for Roll20.',
@@ -3289,6 +3327,9 @@ const SceneScoreMod = (() => {
         'Ως μουσική υπόκρουση παίζει μία playlist τη φορά και σταματά όταν τελειώσει το έναυσμά της. Τα εφέ ακούγονται πάνω από τη μουσική.',
       add: '**Προσθήκη ήχου**',
       whole: '**Ολόκληρη η playlist**',
+    },
+    volumes: {
+      body: 'Πόσο δυνατά ακούγεται κάθε πηγή για όλους. Το Jukebox αφορά μόνο τα κομμάτια που παίζει το SceneScore.',
     },
     sources: {
       mood: 'Ατμόσφαιρα Syrinscape',
@@ -3526,7 +3567,8 @@ const SceneScoreMod = (() => {
       auto: 'Επιστροφή της μουσικής στα εναύσματα.',
       stopall: 'Διακοπή των πάντων.',
       pause: 'Παύση ή συνέχεια των εναυσμάτων.',
-      volume: 'Ορισμός της έντασης του Syrinscape για όλους ή αυξομείωσή της.',
+      volume:
+        'Ορισμός της έντασης του Syrinscape, του Jukebox ή του YouTube για όλους ή αυξομείωσή της. Χωρίς τίποτα άλλο, η εντολή ανοίγει την κάρτα «Ένταση».',
       playlists: 'Λίστα με τις playlist.',
       new: 'Δημιουργία playlist με μουσική υπόκρουση ή εφέ.',
       addSyrinscape: 'Προσθήκη ατμόσφαιρας ή στοιχείου του Syrinscape σε playlist.',
@@ -3643,6 +3685,7 @@ const SceneScoreMod = (() => {
         points: [
           'Ως μουσική υπόκρουση παίζει μία playlist τη φορά και σταματά όταν τελειώσει το έναυσμά της. Τα εφέ ακούγονται πάνω από τη μουσική.',
           'Κάθε ήχος έχει τη δική του ένταση και μπορεί να παίζει σε επανάληψη ή μία φορά. Ένταση έχει και ολόκληρη η playlist.',
+          'Το κουμπί «Ένταση» στο μενού ορίζει πόσο δυνατά ακούγεται για όλους καθένα από τα Syrinscape, Jukebox και YouTube. Η ένταση του Jukebox αφορά μόνο τα κομμάτια που παίζει το SceneScore.',
           'Με την καθυστέρηση, ένας ήχος ξεκινά μερικά δευτερόλεπτα μετά την υπόλοιπη playlist, όπως η βροντή μετά την αστραπή.',
           'Μια playlist μπορεί να παίζει όλους τους ήχους της ή έναν τυχαίο.',
           'Το Syrinscape επαναλαμβάνει μόνο του τις ατμόσφαιρες, τη μουσική και τα SFX μέχρι να τα σταματήσετε, οπότε η επιλογή «Μία φορά» δεν τα επηρεάζει.',
@@ -3733,6 +3776,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'SceneScore Export',
       import: 'SceneScore Import',
+      volume: 'Volume',
     },
     welcome: {
       body: '**SceneScore {version}** is installed. Make a playlist, then add a trigger that plays it. Jukebox tracks play straight away. Syrinscape and YouTube need the SceneScore for Roll20 browser extension.',
@@ -3758,6 +3802,9 @@ const SceneScoreMod = (() => {
         'Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.',
       add: '**Add a sound**',
       whole: '**Whole playlist**',
+    },
+    volumes: {
+      body: 'How loud each source is for everyone. Jukebox covers only tracks that SceneScore plays.',
     },
     sources: {
       mood: 'Syrinscape mood',
@@ -3993,7 +4040,8 @@ const SceneScoreMod = (() => {
       auto: 'Give the music back to the triggers.',
       stopall: 'Stop everything.',
       pause: 'Pause or resume the triggers.',
-      volume: 'Set Syrinscape’s volume for everyone, or change it by an amount.',
+      volume:
+        'Set how loud Syrinscape, the Jukebox or YouTube is for everyone, or change it by an amount. With nothing after it, it opens the Volume card.',
       playlists: 'List the playlists.',
       new: 'Make a playlist of background music or effects.',
       addSyrinscape: 'Add a Syrinscape mood or element to a playlist.',
@@ -4104,6 +4152,7 @@ const SceneScoreMod = (() => {
         points: [
           'Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.',
           'Each sound has its own volume, and can loop or play once. The whole playlist has a volume too.',
+          'Volume in the menu sets how loud Syrinscape, the Jukebox and YouTube each are for everyone. The Jukebox volume covers only tracks that SceneScore plays.',
           'A delay makes a sound start some seconds after the rest of its playlist, such as thunder after lightning.',
           'A playlist can play all its sounds, or one at random.',
           'Syrinscape repeats moods, music and SFX by itself until they are stopped, so Play once does nothing for those.',
@@ -4194,6 +4243,7 @@ const SceneScoreMod = (() => {
       board: 'Botonera',
       export: 'Exportación de SceneScore',
       import: 'Importación a SceneScore',
+      volume: 'Volumen',
     },
     welcome: {
       body: '**SceneScore {version}** está instalado. Crea una playlist y añade un disparador que la ponga. Las pistas del Jukebox suenan sin nada más. Syrinscape y YouTube necesitan la extensión de navegador SceneScore for Roll20.',
@@ -4220,6 +4270,9 @@ const SceneScoreMod = (() => {
         'La música de fondo pone una sola playlist a la vez y se para cuando termina su disparador. Los efectos suenan por encima.',
       add: '**Añadir un sonido**',
       whole: '**Toda la playlist**',
+    },
+    volumes: {
+      body: 'El volumen de cada fuente para todos. El del Jukebox solo afecta a las pistas que pone SceneScore.',
     },
     sources: {
       mood: 'Ambiente de Syrinscape',
@@ -4457,7 +4510,8 @@ const SceneScoreMod = (() => {
       auto: 'Devuelve la música a los disparadores.',
       stopall: 'Lo para todo.',
       pause: 'Pausa o reanuda los disparadores.',
-      volume: 'Ajusta el volumen de Syrinscape para todos, o lo sube o baja una cantidad.',
+      volume:
+        'Ajusta el volumen de Syrinscape, del Jukebox o de YouTube para todos, o lo sube o baja una cantidad. Sin nada detrás, abre la tarjeta Volumen.',
       playlists: 'Muestra la lista de playlists.',
       new: 'Crea una playlist de música de fondo o de efectos.',
       addSyrinscape: 'Añade un ambiente o un elemento de Syrinscape a una playlist.',
@@ -4570,6 +4624,7 @@ const SceneScoreMod = (() => {
         points: [
           'La música de fondo pone una sola playlist a la vez y se para cuando termina su disparador. Los efectos suenan por encima.',
           'Cada sonido tiene su propio volumen y puede sonar en bucle o una vez. La playlist entera también tiene volumen.',
+          '«Volumen», en el menú, ajusta por separado el volumen de Syrinscape, del Jukebox y de YouTube para todos. El volumen del Jukebox solo afecta a las pistas que pone SceneScore.',
           'Un retardo hace que un sonido empiece unos segundos después que el resto de su playlist, como el trueno tras el relámpago.',
           'En una playlist pueden sonar todos los sonidos o uno al azar.',
           'Syrinscape repite por su cuenta los ambientes, la música y los SFX hasta que se paran, así que «Una vez» no les afecta.',
@@ -4660,6 +4715,7 @@ const SceneScoreMod = (() => {
       board: 'Äänitaulu',
       export: 'SceneScore-vienti',
       import: 'SceneScore-tuonti',
+      volume: 'Voimakkuus',
     },
     welcome: {
       body: '**SceneScore {version}** on asennettu. Tee soittolista ja lisää sitten laukaisin, joka soittaa sen. Jukebox-kappaleet toimivat heti. Syrinscape ja YouTube vaativat SceneScore for Roll20 -selainlaajennuksen.',
@@ -4685,6 +4741,9 @@ const SceneScoreMod = (() => {
         'Taustamusiikkina soi yksi soittolista kerrallaan, ja se loppuu, kun sen laukaisin päättyy. Tehosteet soivat sen päällä.',
       add: '**Lisää ääni**',
       whole: '**Koko soittolista**',
+    },
+    volumes: {
+      body: 'Kuinka kovaa kukin lähde soi kaikille. Jukeboxin voimakkuus koskee vain kappaleita, jotka SceneScore soittaa.',
     },
     sources: {
       mood: 'Syrinscape-tunnelma',
@@ -4921,7 +4980,8 @@ const SceneScoreMod = (() => {
       auto: 'Anna musiikki takaisin laukaisimille.',
       stopall: 'Pysäytä kaikki.',
       pause: 'Keskeytä laukaisimet tai jatka niitä.',
-      volume: 'Aseta Syrinscapen voimakkuus kaikille tai muuta sitä tietyn verran.',
+      volume:
+        'Aseta Syrinscapen, Jukeboxin tai YouTuben voimakkuus kaikille tai muuta sitä tietyn verran. Pelkkä komento avaa Voimakkuus-kortin.',
       playlists: 'Luettele soittolistat.',
       new: 'Tee soittolista taustamusiikille tai tehosteille.',
       addSyrinscape: 'Lisää Syrinscape-tunnelma tai -elementti soittolistalle.',
@@ -5032,6 +5092,7 @@ const SceneScoreMod = (() => {
         points: [
           'Taustamusiikkina soi yksi soittolista kerrallaan, ja se loppuu, kun sen laukaisin päättyy. Tehosteet soivat sen päällä.',
           'Jokaisella äänellä on oma voimakkuutensa, ja se voi soida jatkuvasti tai kerran. Myös koko soittolistalla on voimakkuus.',
+          'Valikon Voimakkuus-painikkeella säädät erikseen, kuinka kovaa Syrinscape, Jukebox ja YouTube soivat kaikille. Jukeboxin voimakkuus koskee vain kappaleita, jotka SceneScore soittaa.',
           'Viive saa äänen alkamaan muutaman sekunnin muun soittolistan jälkeen, kuten ukkosen jyrinä salaman jälkeen.',
           'Soittolista voi soittaa kaikki äänensä tai yhden satunnaisen.',
           'Syrinscape toistaa tunnelmia, musiikkia ja SFX-ääniä itsestään, kunnes ne pysäytetään, joten kerran soittaminen ei vaikuta niihin.',
@@ -5122,6 +5183,7 @@ const SceneScoreMod = (() => {
       board: 'Boîte à sons',
       export: 'Export de SceneScore',
       import: 'Import dans SceneScore',
+      volume: 'Volume',
     },
     welcome: {
       body: '**SceneScore {version}** est installé. Créez une playlist, puis ajoutez un déclencheur qui la lance. Les pistes du Jukebox fonctionnent tout de suite. Syrinscape et YouTube nécessitent l’extension de navigateur SceneScore for Roll20.',
@@ -5149,6 +5211,9 @@ const SceneScoreMod = (() => {
         'La musique de fond joue une seule playlist à la fois et s’arrête quand son déclencheur prend fin. Les effets se superposent à elle.',
       add: '**Ajouter un son**',
       whole: '**Toute la playlist**',
+    },
+    volumes: {
+      body: 'Le volume de chaque source pour tout le monde. Celui du Jukebox ne concerne que les pistes lancées par SceneScore.',
     },
     sources: {
       mood: 'Ambiance Syrinscape',
@@ -5387,7 +5452,8 @@ const SceneScoreMod = (() => {
       auto: 'Rendre la musique aux déclencheurs.',
       stopall: 'Tout arrêter.',
       pause: 'Suspendre ou reprendre les déclencheurs.',
-      volume: 'Régler le volume de Syrinscape pour tout le monde, ou le monter ou le baisser.',
+      volume:
+        'Régler le volume de Syrinscape, du Jukebox ou de YouTube pour tout le monde, ou le monter ou le baisser. Sans rien après, la commande ouvre la carte Volume.',
       playlists: 'Afficher la liste des playlists.',
       new: 'Créer une playlist de musique de fond ou d’effets.',
       addSyrinscape: 'Ajouter une ambiance ou un élément Syrinscape à une playlist.',
@@ -5505,6 +5571,7 @@ const SceneScoreMod = (() => {
         points: [
           'La musique de fond joue une seule playlist à la fois et s’arrête quand son déclencheur prend fin. Les effets se superposent à elle.',
           'Chaque son a son propre volume et peut être joué en boucle ou une seule fois. La playlist entière a aussi un volume.',
+          '« Volume », dans le menu, règle séparément le volume de Syrinscape, du Jukebox et de YouTube pour tout le monde. Le volume du Jukebox ne concerne que les pistes lancées par SceneScore.',
           'Un délai fait commencer un son quelques secondes après le reste de sa playlist, comme le tonnerre après l’éclair.',
           'Une playlist peut jouer tous ses sons, ou un seul au hasard.',
           'Syrinscape répète de lui-même les ambiances, la musique et les SFX jusqu’à ce qu’on les arrête : « Une fois » est donc sans effet sur eux.',
@@ -5595,6 +5662,7 @@ const SceneScoreMod = (() => {
       board: 'לוח צלילים',
       export: 'ייצוא SceneScore',
       import: 'ייבוא SceneScore',
+      volume: 'עוצמה',
     },
     welcome: {
       body: '**SceneScore {version}** הותקן. צרו רשימת השמעה, ואז הוסיפו טריגר שמנגן אותה. רצועות Jukebox מתנגנות מיד. בשביל Syrinscape ו-YouTube צריך את תוסף הדפדפן SceneScore for Roll20.',
@@ -5620,6 +5688,9 @@ const SceneScoreMod = (() => {
         'מוזיקת רקע מנגנת רשימת השמעה אחת בכל פעם ונעצרת כשהטריגר שלה מסתיים. אפקטים מתנגנים מעליה.',
       add: '**הוספת צליל**',
       whole: '**כל רשימת ההשמעה**',
+    },
+    volumes: {
+      body: 'העוצמה של כל מקור לכולם. העוצמה של Jukebox חלה רק על רצועות ש-SceneScore מנגן.',
     },
     sources: {
       mood: 'אווירה של Syrinscape',
@@ -5854,7 +5925,8 @@ const SceneScoreMod = (() => {
       auto: 'החזרת השליטה במוזיקה לטריגרים.',
       stopall: 'עצירת הכול.',
       pause: 'השהיית הטריגרים או המשך שלהם.',
-      volume: 'קביעת העוצמה של Syrinscape לכולם, או שינוי שלה בכמות מסוימת.',
+      volume:
+        'קביעת העוצמה של Syrinscape, של Jukebox או של YouTube לכולם, או שינוי שלה בכמות מסוימת. הפקודה לבדה פותחת את הכרטיס "עוצמה".',
       playlists: 'הצגת רשימות ההשמעה.',
       new: 'יצירת רשימת השמעה של מוזיקת רקע או אפקטים.',
       addSyrinscape: 'הוספת אווירה או אלמנט של Syrinscape לרשימת השמעה.',
@@ -5965,6 +6037,7 @@ const SceneScoreMod = (() => {
         points: [
           'מוזיקת רקע מנגנת רשימת השמעה אחת בכל פעם ונעצרת כשהטריגר שלה מסתיים. אפקטים מתנגנים מעליה.',
           'לכל צליל יש עוצמה משלו, והוא יכול להתנגן בלולאה או פעם אחת. גם לרשימת ההשמעה כולה יש עוצמה.',
+          'הכפתור "עוצמה" בתפריט קובע בנפרד את העוצמה של Syrinscape, של Jukebox ושל YouTube לכולם. העוצמה של Jukebox חלה רק על רצועות ש-SceneScore מנגן.',
           'השהיה גורמת לצליל להתחיל כמה שניות אחרי שאר הרשימה, למשל רעם אחרי ברק.',
           'רשימת השמעה יכולה לנגן את כל הצלילים שלה, או אחד אקראי.',
           'Syrinscape חוזר מעצמו על אווירות, מוזיקה ו-SFX עד שעוצרים אותם, ולכן פעם אחת לא משפיע עליהם.',
@@ -6055,6 +6128,7 @@ const SceneScoreMod = (() => {
       board: 'Hangtábla',
       export: 'SceneScore exportálás',
       import: 'SceneScore importálás',
+      volume: 'Hangerő',
     },
     welcome: {
       body: 'A **SceneScore {version}** telepítve. Készíts egy lejátszási listát, majd adj hozzá egy indítót, amely lejátssza. A Jukebox számai azonnal működnek. A Syrinscape és a YouTube használatához a SceneScore for Roll20 böngészőbővítmény is kell.',
@@ -6082,6 +6156,9 @@ const SceneScoreMod = (() => {
         'Háttérzeneként egyszerre egy lejátszási lista szól, és leáll, amikor az indítója véget ér. Az effektek a zene fölött szólnak.',
       add: '**Hang hozzáadása**',
       whole: '**Teljes lejátszási lista**',
+    },
+    volumes: {
+      body: 'Az egyes források hangereje mindenkinél. A Jukebox hangereje csak a SceneScore által lejátszott számokra vonatkozik.',
     },
     sources: {
       mood: 'Syrinscape-hangulat',
@@ -6319,7 +6396,8 @@ const SceneScoreMod = (() => {
       auto: 'A zene visszaadása az indítóknak.',
       stopall: 'Minden leállítása.',
       pause: 'Az indítók szüneteltetése vagy folytatása.',
-      volume: 'A Syrinscape hangerejének beállítása mindenkinél, vagy módosítása adott értékkel.',
+      volume:
+        'A Syrinscape, a Jukebox vagy a YouTube hangerejének beállítása mindenkinél, vagy módosítása adott értékkel. Ha semmit sem írsz utána, a parancs a Hangerő kártyát nyitja meg.',
       playlists: 'A lejátszási listák felsorolása.',
       new: 'Háttérzenéből vagy effektekből álló lejátszási lista készítése.',
       addSyrinscape: 'Syrinscape-hangulat vagy -elem hozzáadása egy lejátszási listához.',
@@ -6435,6 +6513,7 @@ const SceneScoreMod = (() => {
         points: [
           'Háttérzeneként egyszerre egy lejátszási lista szól, és leáll, amikor az indítója véget ér. Az effektek a zene fölött szólnak.',
           'Minden hangnak saját hangereje van, és szólhat ismétlődve vagy egyszer. A teljes lejátszási listának is van hangereje.',
+          'A menü Hangerő gombjával külön-külön beállíthatod, milyen hangosan szóljon mindenkinél a Syrinscape, a Jukebox és a YouTube. A Jukebox hangereje csak a SceneScore által lejátszott számokra vonatkozik.',
           'A késleltetéssel egy hang néhány másodperccel a lejátszási lista többi része után indul, mint a mennydörgés a villám után.',
           'Egy lejátszási lista lejátszhatja az összes hangját, vagy egyet véletlenszerűen.',
           'A Syrinscape magától ismétli a hangulatokat, a zenét és az SFX-eket, amíg le nem állítod őket, ezért ezeknél az egyszeri lejátszásnak nincs hatása.',
@@ -6525,6 +6604,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'Esportazione da SceneScore',
       import: 'Importazione in SceneScore',
+      volume: 'Volume',
     },
     welcome: {
       body: '**SceneScore {version}** è installato. Crea una playlist, poi aggiungi un trigger che la avvii. Le tracce del Jukebox funzionano subito. Per Syrinscape e YouTube serve l’estensione per browser SceneScore for Roll20.',
@@ -6551,6 +6631,9 @@ const SceneScoreMod = (() => {
         'La musica di sottofondo riproduce una playlist alla volta e si ferma quando finisce il suo trigger. Gli effetti si sovrappongono alla musica.',
       add: '**Aggiungi un suono**',
       whole: '**Tutta la playlist**',
+    },
+    volumes: {
+      body: 'Il volume di ogni sorgente per tutti. Quello del Jukebox riguarda solo le tracce avviate da SceneScore.',
     },
     sources: {
       mood: 'Atmosfera di Syrinscape',
@@ -6788,7 +6871,8 @@ const SceneScoreMod = (() => {
       auto: 'Restituisci la musica ai trigger.',
       stopall: 'Ferma tutto.',
       pause: 'Metti in pausa o riprendi i trigger.',
-      volume: 'Imposta il volume di Syrinscape per tutti, oppure alzalo o abbassalo.',
+      volume:
+        'Imposta il volume di Syrinscape, del Jukebox o di YouTube per tutti, oppure alzalo o abbassalo. Senza altro dopo, il comando apre la scheda Volume.',
       playlists: 'Mostra l’elenco delle playlist.',
       new: 'Crea una playlist di musica di sottofondo o di effetti.',
       addSyrinscape: 'Aggiungi un’atmosfera o un elemento di Syrinscape a una playlist.',
@@ -6903,6 +6987,7 @@ const SceneScoreMod = (() => {
         points: [
           'La musica di sottofondo riproduce una playlist alla volta e si ferma quando finisce il suo trigger. Gli effetti si sovrappongono alla musica.',
           'Ogni suono ha il proprio volume e può andare in loop o partire una volta sola. Anche l’intera playlist ha un volume.',
+          '«Volume», nel menu, imposta separatamente il volume di Syrinscape, del Jukebox e di YouTube per tutti. Il volume del Jukebox riguarda solo le tracce avviate da SceneScore.',
           'Un ritardo fa partire un suono qualche secondo dopo il resto della playlist, come il tuono dopo il fulmine.',
           'Una playlist può riprodurre tutti i suoi suoni, o uno a caso.',
           'Syrinscape ripete da solo atmosfere, musica e SFX finché non vengono fermati, quindi «Una volta» non ha effetto su di essi.',
@@ -6993,6 +7078,7 @@ const SceneScoreMod = (() => {
       board: 'サウンドボード',
       export: 'SceneScore のエクスポート',
       import: 'SceneScore のインポート',
+      volume: '音量',
     },
     welcome: {
       body: '**SceneScore {version}** をインストールしました。プレイリストを作り、それを再生するトリガーを追加してください。Jukebox のトラックはすぐに再生できます。Syrinscape と YouTube には、ブラウザー拡張機能 SceneScore for Roll20 が必要です。',
@@ -7018,6 +7104,9 @@ const SceneScoreMod = (() => {
         'BGM は一度に 1 つのプレイリストだけが流れ、トリガーが終わると止まります。効果音は BGM に重ねて再生されます。',
       add: '**サウンドを追加**',
       whole: '**プレイリスト全体**',
+    },
+    volumes: {
+      body: '全員に聞こえる音量を、音源ごとに設定します。Jukebox の音量は、SceneScore が再生するトラックだけに適用されます。',
     },
     sources: {
       mood: 'Syrinscape のムード',
@@ -7256,7 +7345,8 @@ const SceneScoreMod = (() => {
       auto: '音楽をトリガーに任せる状態に戻します。',
       stopall: 'すべて停止します。',
       pause: 'トリガーを一時停止または再開します。',
-      volume: '全員に聞こえる Syrinscape の音量を設定するか、指定した分だけ上げ下げします。',
+      volume:
+        '全員に聞こえる Syrinscape、Jukebox、YouTube の音量を設定するか、指定した分だけ上げ下げします。コマンドだけを入力すると、「音量」カードを開きます。',
       playlists: 'プレイリストの一覧を表示します。',
       new: 'BGM または効果音のプレイリストを作ります。',
       addSyrinscape: 'Syrinscape のムードまたはエレメントをプレイリストに追加します。',
@@ -7377,6 +7467,7 @@ const SceneScoreMod = (() => {
         points: [
           'BGM は一度に 1 つのプレイリストだけが流れ、トリガーが終わると止まります。効果音は BGM に重ねて再生されます。',
           'サウンドごとに音量があり、ループするか 1 回だけ再生するかを選べます。プレイリスト全体の音量もあります。',
+          'メニューの「音量」では、全員に聞こえる Syrinscape、Jukebox、YouTube の音量をそれぞれ設定できます。Jukebox の音量は、SceneScore が再生するトラックだけに適用されます。',
           '遅延を使うと、稲妻の後の雷鳴のように、プレイリストのほかの音より数秒遅れてサウンドを始められます。',
           'プレイリストは、すべてのサウンドを再生することも、ランダムに 1 つだけ再生することもできます。',
           'Syrinscape のムード、音楽、SFX は、停止するまで自動で繰り返されます。そのため「1 回だけ」にしても効果はありません。',
@@ -7467,6 +7558,7 @@ const SceneScoreMod = (() => {
       board: '사운드보드',
       export: 'SceneScore 내보내기',
       import: 'SceneScore 가져오기',
+      volume: '음량',
     },
     welcome: {
       body: '**SceneScore {version}**이(가) 설치되었습니다. 재생목록을 만든 다음, 그 목록을 재생할 트리거를 추가하세요. Jukebox 트랙은 바로 재생됩니다. Syrinscape와 YouTube를 쓰려면 SceneScore for Roll20 브라우저 확장 프로그램이 필요합니다.',
@@ -7492,6 +7584,9 @@ const SceneScoreMod = (() => {
         '배경 음악은 한 번에 재생목록 하나만 재생되며, 트리거가 끝나면 멈춥니다. 효과음은 그 위에 겹쳐서 재생됩니다.',
       add: '**사운드 추가**',
       whole: '**재생목록 전체**',
+    },
+    volumes: {
+      body: '모두에게 들리는 소스별 음량입니다. Jukebox 음량은 SceneScore가 재생하는 트랙에만 적용됩니다.',
     },
     sources: {
       mood: 'Syrinscape 무드',
@@ -7728,7 +7823,8 @@ const SceneScoreMod = (() => {
       auto: '음악을 다시 트리거에 맡깁니다.',
       stopall: '모두 정지합니다.',
       pause: '트리거를 일시 정지하거나 재개합니다.',
-      volume: '모두에게 들리는 Syrinscape 음량을 정하거나 일정량만큼 조절합니다.',
+      volume:
+        '모두에게 들리는 Syrinscape, Jukebox, YouTube의 음량을 정하거나 일정량만큼 조절합니다. 명령어만 입력하면 음량 카드를 엽니다.',
       playlists: '재생목록을 모두 보여 줍니다.',
       new: '배경 음악이나 효과음 재생목록을 만듭니다.',
       addSyrinscape: 'Syrinscape 무드나 엘리먼트를 재생목록에 추가합니다.',
@@ -7843,6 +7939,7 @@ const SceneScoreMod = (() => {
         points: [
           '배경 음악은 한 번에 재생목록 하나만 재생되며, 트리거가 끝나면 멈춥니다. 효과음은 그 위에 겹쳐서 재생됩니다.',
           '사운드마다 음량이 따로 있고, 반복하거나 한 번만 재생할 수 있습니다. 재생목록 전체의 음량도 있습니다.',
+          '메뉴의 음량에서 모두에게 들리는 Syrinscape, Jukebox, YouTube의 음량을 각각 정할 수 있습니다. Jukebox 음량은 SceneScore가 재생하는 트랙에만 적용됩니다.',
           '지연을 쓰면 번개 뒤의 천둥처럼 사운드가 재생목록의 나머지보다 몇 초 늦게 시작됩니다.',
           '재생목록은 모든 사운드를 재생하거나 무작위로 하나만 재생할 수 있습니다.',
           'Syrinscape는 무드, 음악, SFX를 정지할 때까지 알아서 반복하므로, 한 번으로 설정해도 효과가 없습니다.',
@@ -7933,6 +8030,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'SceneScore-export',
       import: 'SceneScore-import',
+      volume: 'Volume',
     },
     welcome: {
       body: '**SceneScore {version}** is geïnstalleerd. Maak een playlist en voeg daarna een trigger toe die hem afspeelt. Jukebox-nummers spelen meteen. Voor Syrinscape en YouTube heb je de browserextensie SceneScore for Roll20 nodig.',
@@ -7959,6 +8057,9 @@ const SceneScoreMod = (() => {
         'Van achtergrondmuziek speelt er één playlist tegelijk, en die stopt als de trigger eindigt. Effecten klinken eroverheen.',
       add: '**Geluid toevoegen**',
       whole: '**Hele playlist**',
+    },
+    volumes: {
+      body: 'Hoe hard elke bron voor iedereen klinkt. Jukebox geldt alleen voor nummers die SceneScore afspeelt.',
     },
     sources: {
       mood: 'Syrinscape-sfeer',
@@ -8196,7 +8297,7 @@ const SceneScoreMod = (() => {
       stopall: 'Stop alles.',
       pause: 'Pauzeer of hervat de triggers.',
       volume:
-        'Stel het volume van Syrinscape voor iedereen in, of zet het een stukje hoger of lager.',
+        'Stel in hoe hard Syrinscape, de Jukebox of YouTube voor iedereen klinkt, of zet het volume een stukje hoger of lager. Zonder iets erachter opent het de kaart Volume.',
       playlists: 'Toon de playlists.',
       new: 'Maak een playlist met achtergrondmuziek of effecten.',
       addSyrinscape: 'Voeg een sfeer of element van Syrinscape toe aan een playlist.',
@@ -8311,6 +8412,7 @@ const SceneScoreMod = (() => {
         points: [
           'Van achtergrondmuziek speelt er één playlist tegelijk, en die stopt als de trigger eindigt. Effecten klinken eroverheen.',
           'Elk geluid heeft een eigen volume en kan herhalen of één keer spelen. De hele playlist heeft ook een volume.',
+          'Met “Volume” in het menu stel je in hoe hard Syrinscape, de Jukebox en YouTube elk voor iedereen klinken. Het Jukebox-volume geldt alleen voor nummers die SceneScore afspeelt.',
           'Met een vertraging start een geluid enkele seconden na de rest van de playlist, zoals donder na bliksem.',
           'Een playlist kan alle geluiden afspelen, of er willekeurig één.',
           'Syrinscape herhaalt sferen, muziek en SFX vanzelf tot ze worden gestopt, dus “Eén keer” heeft daarbij geen effect.',
@@ -8401,6 +8503,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'Eksport SceneScore',
       import: 'Import SceneScore',
+      volume: 'Głośność',
     },
     welcome: {
       body: '**SceneScore {version}** jest zainstalowany. Utwórz playlistę, a potem dodaj wyzwalacz, który ją odtworzy. Utwory z Jukeboxa grają od razu. Syrinscape i YouTube wymagają rozszerzenia przeglądarki SceneScore for Roll20.',
@@ -8426,6 +8529,9 @@ const SceneScoreMod = (() => {
         'W tle gra tylko jedna playlista naraz i milknie, gdy kończy się jej wyzwalacz. Efekty grają równocześnie z muzyką.',
       add: '**Dodaj dźwięk**',
       whole: '**Cała playlista**',
+    },
+    volumes: {
+      body: 'Jak głośno gra każde źródło dla wszystkich. Jukebox obejmuje tylko utwory odtwarzane przez SceneScore.',
     },
     sources: {
       mood: 'Nastrój Syrinscape',
@@ -8662,7 +8768,8 @@ const SceneScoreMod = (() => {
       auto: 'Oddaje muzykę z powrotem wyzwalaczom.',
       stopall: 'Zatrzymuje wszystko.',
       pause: 'Wstrzymuje lub wznawia wyzwalacze.',
-      volume: 'Ustawia głośność Syrinscape dla wszystkich albo zmienia ją o podaną wartość.',
+      volume:
+        'Ustawia głośność Syrinscape, Jukeboxa lub YouTube dla wszystkich albo zmienia ją o podaną wartość. Bez dodatkowych parametrów otwiera kartę Głośność.',
       playlists: 'Pokazuje listę playlist.',
       new: 'Tworzy playlistę z muzyką w tle lub efektami.',
       addSyrinscape: 'Dodaje do playlisty nastrój lub element Syrinscape.',
@@ -8775,6 +8882,7 @@ const SceneScoreMod = (() => {
         points: [
           'W tle gra tylko jedna playlista naraz i milknie, gdy kończy się jej wyzwalacz. Efekty grają równocześnie z muzyką.',
           'Każdy dźwięk ma własną głośność i może grać w pętli lub raz. Cała playlista też ma swoją głośność.',
+          'Przycisk Głośność w menu ustawia dla wszystkich głośność Syrinscape, Jukeboxa i YouTube, każdego z osobna. Głośność Jukeboxa dotyczy tylko utworów odtwarzanych przez SceneScore.',
           'Opóźnienie sprawia, że dźwięk zaczyna się kilka sekund po reszcie playlisty, jak grzmot po błyskawicy.',
           'Playlista może odtwarzać wszystkie swoje dźwięki albo jeden losowy.',
           'Syrinscape sam powtarza nastroje, muzykę i SFX, dopóki się ich nie zatrzyma, więc opcja Raz nic dla nich nie zmienia.',
@@ -8865,6 +8973,7 @@ const SceneScoreMod = (() => {
       board: 'Painel de sons',
       export: 'Exportação do SceneScore',
       import: 'Importação do SceneScore',
+      volume: 'Volume',
     },
     welcome: {
       body: 'O **SceneScore {version}** está instalado. Crie uma playlist e depois adicione um gatilho que a toque. As faixas do Jukebox já funcionam de imediato. Syrinscape e YouTube precisam da extensão de navegador SceneScore for Roll20.',
@@ -8890,6 +8999,9 @@ const SceneScoreMod = (() => {
         'A música de fundo toca uma playlist por vez e para quando o gatilho dela termina. Os efeitos tocam por cima.',
       add: '**Adicionar um som**',
       whole: '**Playlist inteira**',
+    },
+    volumes: {
+      body: 'O volume de cada fonte para todos. O do Jukebox só afeta as faixas que o SceneScore toca.',
     },
     sources: {
       mood: 'Clima do Syrinscape',
@@ -9127,7 +9239,8 @@ const SceneScoreMod = (() => {
       auto: 'Devolve a música aos gatilhos.',
       stopall: 'Para tudo.',
       pause: 'Pausa ou retoma os gatilhos.',
-      volume: 'Define o volume do Syrinscape para todos ou o aumenta ou diminui.',
+      volume:
+        'Define o volume do Syrinscape, do Jukebox ou do YouTube para todos ou o aumenta ou diminui. Sem nada depois, abre o cartão Volume.',
       playlists: 'Lista as playlists.',
       new: 'Cria uma playlist de música de fundo ou de efeitos.',
       addSyrinscape: 'Adiciona um clima ou elemento do Syrinscape a uma playlist.',
@@ -9239,6 +9352,7 @@ const SceneScoreMod = (() => {
         points: [
           'A música de fundo toca uma playlist por vez e para quando o gatilho dela termina. Os efeitos tocam por cima.',
           'Cada som tem seu próprio volume e pode se repetir ou tocar uma vez. A playlist inteira também tem um volume.',
+          'Volume, no menu, define separadamente o volume do Syrinscape, do Jukebox e do YouTube para todos. O volume do Jukebox só afeta as faixas que o SceneScore toca.',
           'Um atraso faz um som começar alguns segundos depois do resto da playlist, como o trovão depois do relâmpago.',
           'Uma playlist pode tocar todos os seus sons ou um ao acaso.',
           'O Syrinscape repete climas, músicas e SFX por conta própria até serem parados, então tocar uma vez não tem efeito neles.',
@@ -9329,6 +9443,7 @@ const SceneScoreMod = (() => {
       board: 'Mesa de sons',
       export: 'Exportação do SceneScore',
       import: 'Importação para o SceneScore',
+      volume: 'Volume',
     },
     welcome: {
       body: 'O **SceneScore {version}** está instalado. Crie uma playlist e depois adicione um acionador que a ponha a tocar. As faixas do Jukebox tocam de imediato. O Syrinscape e o YouTube precisam da extensão de browser SceneScore for Roll20.',
@@ -9355,6 +9470,9 @@ const SceneScoreMod = (() => {
         'A música de fundo toca uma playlist de cada vez e para quando o seu acionador termina. Os efeitos tocam por cima.',
       add: '**Adicionar um som**',
       whole: '**Toda a playlist**',
+    },
+    volumes: {
+      body: 'O volume de cada fonte para todos. O do Jukebox só afeta as faixas que o SceneScore toca.',
     },
     sources: {
       mood: 'Ambiente do Syrinscape',
@@ -9592,7 +9710,8 @@ const SceneScoreMod = (() => {
       auto: 'Devolve a música aos acionadores.',
       stopall: 'Para tudo.',
       pause: 'Pausa ou retoma os acionadores.',
-      volume: 'Define o volume do Syrinscape para todos, ou aumenta-o ou diminui-o.',
+      volume:
+        'Define o volume do Syrinscape, do Jukebox ou do YouTube para todos, ou aumenta-o ou diminui-o. Sem nada a seguir, abre o cartão Volume.',
       playlists: 'Mostra a lista de playlists.',
       new: 'Cria uma playlist de música de fundo ou de efeitos.',
       addSyrinscape: 'Adiciona um ambiente ou um elemento do Syrinscape a uma playlist.',
@@ -9705,6 +9824,7 @@ const SceneScoreMod = (() => {
         points: [
           'A música de fundo toca uma playlist de cada vez e para quando o seu acionador termina. Os efeitos tocam por cima.',
           'Cada som tem o seu próprio volume e pode tocar em ciclo ou uma vez. A playlist inteira também tem um volume.',
+          '«Volume», no menu, define separadamente o volume do Syrinscape, do Jukebox e do YouTube para todos. O volume do Jukebox só afeta as faixas que o SceneScore toca.',
           'Um atraso faz um som começar alguns segundos depois do resto da playlist, como o trovão depois do relâmpago.',
           'Uma playlist pode tocar todos os seus sons, ou um ao acaso.',
           'O Syrinscape repete sozinho os ambientes, a música e os SFX até serem parados, por isso «Uma vez» não tem efeito neles.',
@@ -9795,6 +9915,7 @@ const SceneScoreMod = (() => {
       board: 'Саундборд',
       export: 'Экспорт SceneScore',
       import: 'Импорт SceneScore',
+      volume: 'Громкость',
     },
     welcome: {
       body: '**SceneScore {version}** установлен. Создайте плейлист, затем добавьте триггер, который его включит. Треки Jukebox играют сразу. Для Syrinscape и YouTube нужно браузерное расширение SceneScore for Roll20.',
@@ -9820,6 +9941,9 @@ const SceneScoreMod = (() => {
         'В фоне играет только один плейлист за раз; он умолкает, когда заканчивается его триггер. Эффекты звучат поверх музыки.',
       add: '**Добавить звук**',
       whole: '**Весь плейлист**',
+    },
+    volumes: {
+      body: 'Громкость каждого источника для всех. Для Jukebox она действует только на треки, которые включает SceneScore.',
     },
     sources: {
       mood: 'Атмосфера Syrinscape',
@@ -10056,7 +10180,8 @@ const SceneScoreMod = (() => {
       auto: 'Вернуть управление музыкой триггерам.',
       stopall: 'Остановить всё.',
       pause: 'Поставить триггеры на паузу или возобновить их.',
-      volume: 'Задать громкость Syrinscape для всех или изменить её на указанную величину.',
+      volume:
+        'Задать громкость Syrinscape, Jukebox или YouTube для всех или изменить её на указанную величину. Без параметров команда открывает карточку «Громкость».',
       playlists: 'Показать список плейлистов.',
       new: 'Создать плейлист с фоновой музыкой или эффектами.',
       addSyrinscape: 'Добавить в плейлист атмосферу или элемент Syrinscape.',
@@ -10168,6 +10293,7 @@ const SceneScoreMod = (() => {
         points: [
           'В фоне играет только один плейлист за раз; он умолкает, когда заканчивается его триггер. Эффекты звучат поверх музыки.',
           'У каждого звука своя громкость, и он может играть по кругу или один раз. Громкость есть и у всего плейлиста.',
+          'Кнопка «Громкость» в меню задаёт для всех громкость Syrinscape, Jukebox и YouTube, каждого по отдельности. Громкость Jukebox действует только на треки, которые включает SceneScore.',
           'С задержкой звук начинается через несколько секунд после остального плейлиста, как гром после молнии.',
           'Плейлист может играть все свои звуки или один случайный.',
           'Syrinscape сам повторяет атмосферы, музыку и SFX, пока их не остановят, поэтому «Один раз» на них не действует.',
@@ -10258,6 +10384,7 @@ const SceneScoreMod = (() => {
       board: 'Soundboard',
       export: 'Export från SceneScore',
       import: 'Import till SceneScore',
+      volume: 'Volym',
     },
     welcome: {
       body: '**SceneScore {version}** är installerat. Skapa en spellista och lägg sedan till en utlösare som spelar den. Jukebox-spår spelas direkt. För Syrinscape och YouTube behövs webbläsartillägget SceneScore for Roll20.',
@@ -10283,6 +10410,9 @@ const SceneScoreMod = (() => {
         'Bara en spellista med bakgrundsmusik spelas i taget, och den stoppas när dess utlösare upphör. Effekter spelas ovanpå.',
       add: '**Lägg till ett ljud**',
       whole: '**Hela spellistan**',
+    },
+    volumes: {
+      body: 'Hur högt varje källa låter för alla. Jukebox gäller bara spår som SceneScore spelar.',
     },
     sources: {
       mood: 'Syrinscape-stämning',
@@ -10520,7 +10650,8 @@ const SceneScoreMod = (() => {
       auto: 'Låt utlösarna styra musiken igen.',
       stopall: 'Stoppa allt.',
       pause: 'Pausa eller återuppta utlösarna.',
-      volume: 'Ställ in volymen i Syrinscape för alla, eller höj eller sänk den en bit.',
+      volume:
+        'Ställ in hur högt Syrinscape, Jukebox eller YouTube låter för alla, eller höj eller sänk volymen en bit. Utan något efter öppnar kommandot kortet ”Volym”.',
       playlists: 'Visa spellistorna.',
       new: 'Skapa en spellista med bakgrundsmusik eller effekter.',
       addSyrinscape: 'Lägg till en stämning eller ett element från Syrinscape i en spellista.',
@@ -10633,6 +10764,7 @@ const SceneScoreMod = (() => {
         points: [
           'Bara en spellista med bakgrundsmusik spelas i taget, och den stoppas när dess utlösare upphör. Effekter spelas ovanpå.',
           'Varje ljud har sin egen volym och kan upprepas eller spelas en gång. Hela spellistan har också en volym.',
+          '”Volym” i menyn ställer in hur högt Syrinscape, Jukebox och YouTube var för sig låter för alla. Jukebox-volymen gäller bara spår som SceneScore spelar.',
           'Med en fördröjning startar ett ljud några sekunder efter resten av spellistan, till exempel åskan efter blixten.',
           'En spellista kan spela alla sina ljud, eller ett slumpat.',
           'Syrinscape upprepar själv stämningar, musik och SFX tills de stoppas, så ”En gång” har ingen verkan på dem.',
@@ -10723,6 +10855,7 @@ const SceneScoreMod = (() => {
       board: 'Ses Panosu',
       export: 'SceneScore Dışa Aktarma',
       import: 'SceneScore İçe Aktarma',
+      volume: 'Ses düzeyi',
     },
     welcome: {
       body: '**SceneScore {version}** yüklendi. Bir çalma listesi oluşturun, sonra onu çalacak bir tetikleyici ekleyin. Jukebox parçaları hemen çalışır. Syrinscape ve YouTube için SceneScore for Roll20 tarayıcı uzantısı gerekir.',
@@ -10748,6 +10881,9 @@ const SceneScoreMod = (() => {
         'Arka plan müziğinde aynı anda tek bir çalma listesi çalar ve tetikleyicisi bitince durur. Efektler müziğin üstüne çalar.',
       add: '**Ses ekle**',
       whole: '**Tüm çalma listesi**',
+    },
+    volumes: {
+      body: 'Her kaynağın herkes için ses düzeyi. Jukebox ses düzeyi yalnızca SceneScore’un çaldığı parçaları etkiler.',
     },
     sources: {
       mood: 'Syrinscape atmosferi',
@@ -10985,7 +11121,8 @@ const SceneScoreMod = (() => {
       auto: 'Müziği yeniden tetikleyicilere bırakır.',
       stopall: 'Her şeyi durdurur.',
       pause: 'Tetikleyicileri duraklatır ya da sürdürür.',
-      volume: 'Syrinscape ses düzeyini herkes için ayarlar ya da belirli bir miktar değiştirir.',
+      volume:
+        'Syrinscape, Jukebox ya da YouTube ses düzeyini herkes için ayarlar ya da belirli bir miktar değiştirir. Komut tek başına yazılırsa Ses düzeyi kartını açar.',
       playlists: 'Çalma listelerini gösterir.',
       new: 'Arka plan müziği ya da efektler için bir çalma listesi oluşturur.',
       addSyrinscape: 'Bir çalma listesine Syrinscape atmosferi ya da ögesi ekler.',
@@ -11100,6 +11237,7 @@ const SceneScoreMod = (() => {
         points: [
           'Arka plan müziğinde aynı anda tek bir çalma listesi çalar ve tetikleyicisi bitince durur. Efektler müziğin üstüne çalar.',
           'Her sesin kendi ses düzeyi vardır; döngüde ya da bir kez çalabilir. Çalma listesinin tamamının da bir ses düzeyi vardır.',
+          'Menüdeki Ses düzeyi düğmesi; Syrinscape, Jukebox ve YouTube ses düzeylerini herkes için ayrı ayrı ayarlar. Jukebox ses düzeyi yalnızca SceneScore’un çaldığı parçaları etkiler.',
           'Gecikme, bir sesi çalma listesinin geri kalanından birkaç saniye sonra başlatır; şimşekten sonra gelen gök gürültüsü gibi.',
           'Bir çalma listesi tüm seslerini ya da rastgele birini çalabilir.',
           'Syrinscape atmosferleri, müzikleri ve SFX’leri durdurulana kadar kendiliğinden tekrarlar; bu yüzden bir kez çalma seçeneği bunlarda işe yaramaz.',
@@ -11190,6 +11328,7 @@ const SceneScoreMod = (() => {
       board: 'Саундборд',
       export: 'Експорт SceneScore',
       import: 'Імпорт SceneScore',
+      volume: 'Гучність',
     },
     welcome: {
       body: '**SceneScore {version}** встановлено. Створіть плейлист, а потім додайте тригер, який його вмикатиме. Треки Jukebox грають одразу. Для Syrinscape і YouTube потрібне браузерне розширення SceneScore for Roll20.',
@@ -11215,6 +11354,9 @@ const SceneScoreMod = (() => {
         'На фоні грає лише один плейлист за раз; він стихає, коли закінчується його тригер. Ефекти звучать поверх музики.',
       add: '**Додати звук**',
       whole: '**Увесь плейлист**',
+    },
+    volumes: {
+      body: 'Гучність кожного джерела для всіх. Для Jukebox вона діє лише на треки, які вмикає SceneScore.',
     },
     sources: {
       mood: 'Атмосфера Syrinscape',
@@ -11450,7 +11592,8 @@ const SceneScoreMod = (() => {
       auto: 'Повернути керування музикою тригерам.',
       stopall: 'Зупинити все.',
       pause: 'Поставити тригери на паузу або відновити їх.',
-      volume: 'Задати гучність Syrinscape для всіх або змінити її на вказану величину.',
+      volume:
+        'Задати гучність Syrinscape, Jukebox або YouTube для всіх або змінити її на вказану величину. Без параметрів команда відкриває картку «Гучність».',
       playlists: 'Показати список плейлистів.',
       new: 'Створити плейлист із фоновою музикою або ефектами.',
       addSyrinscape: 'Додати до плейлиста атмосферу або елемент Syrinscape.',
@@ -11562,6 +11705,7 @@ const SceneScoreMod = (() => {
         points: [
           'На фоні грає лише один плейлист за раз; він стихає, коли закінчується його тригер. Ефекти звучать поверх музики.',
           'Кожен звук має власну гучність і може грати по колу або один раз. Гучність має й увесь плейлист.',
+          'Кнопка «Гучність» у меню задає для всіх гучність Syrinscape, Jukebox і YouTube, кожного окремо. Гучність Jukebox діє лише на треки, які вмикає SceneScore.',
           'Із затримкою звук починається через кілька секунд після решти плейлиста, як грім після блискавки.',
           'Плейлист може грати всі свої звуки або один випадковий.',
           'Syrinscape сам повторює атмосфери, музику та SFX, доки їх не зупинять, тому «Один раз» на них не діє.',
@@ -11652,6 +11796,7 @@ const SceneScoreMod = (() => {
       board: '音效板',
       export: 'SceneScore 匯出',
       import: 'SceneScore 匯入',
+      volume: '音量',
     },
     welcome: {
       body: '**SceneScore {version}** 已安裝。請先建立播放清單，再新增會播放它的觸發器。Jukebox 曲目可以直接播放。Syrinscape 與 YouTube 則需要 SceneScore for Roll20 瀏覽器擴充功能。',
@@ -11676,6 +11821,9 @@ const SceneScoreMod = (() => {
       kinds: '背景音樂一次只播放一個播放清單，觸發器結束時就會停止。音效會疊加在音樂上播放。',
       add: '**新增聲音**',
       whole: '**整個播放清單**',
+    },
+    volumes: {
+      body: '各個來源對所有人的音量。Jukebox 音量只影響 SceneScore 播放的曲目。',
     },
     sources: {
       mood: 'Syrinscape 氛圍',
@@ -11906,7 +12054,8 @@ const SceneScoreMod = (() => {
       auto: '將音樂交回給觸發器控制。',
       stopall: '停止所有聲音。',
       pause: '暫停或恢復觸發器。',
-      volume: '設定所有人的 Syrinscape 音量，或依指定的量調整。',
+      volume:
+        '設定所有人的 Syrinscape、Jukebox 或 YouTube 音量，或依指定的量調整。只輸入指令本身時，會開啟「音量」卡片。',
       playlists: '列出播放清單。',
       new: '建立背景音樂或音效的播放清單。',
       addSyrinscape: '將 Syrinscape 氛圍或元素加入播放清單。',
@@ -12014,6 +12163,7 @@ const SceneScoreMod = (() => {
         points: [
           '背景音樂一次只播放一個播放清單，觸發器結束時就會停止。音效會疊加在音樂上播放。',
           '每個聲音都有自己的音量，可以循環播放或只播放一次。整個播放清單也有音量。',
+          '選單中的「音量」可以分別設定所有人的 Syrinscape、Jukebox 與 YouTube 音量。Jukebox 音量只影響 SceneScore 播放的曲目。',
           '延遲會讓聲音比播放清單中的其他聲音晚幾秒開始，例如閃電之後的雷聲。',
           '播放清單可以播放其中所有聲音，或隨機播放一個。',
           'Syrinscape 會自動重複播放氛圍、音樂與 SFX，直到停止為止，因此設為「一次」對它們沒有作用。',
@@ -12544,7 +12694,10 @@ const SceneScoreMod = (() => {
       playlists: [],
       triggers: [],
       groups: [],
+      // How loud each source is for everyone. The first is Syrinscape's.
       volume: 100,
+      jukeboxVolume: 100,
+      youtubeVolume: 100,
       playing: freshPlaying(),
     };
   }
@@ -13519,9 +13672,9 @@ const SceneScoreMod = (() => {
 
   /** Gathers what is playing. */
   function buildNow() {
-    const { paused, playing, volume } = getState();
+    const { paused, playing, volume, jukeboxVolume, youtubeVolume } = getState();
     const { manual, scene, over, tube } = playing;
-    return { paused, manual, scene, over, tube, volume };
+    return { paused, manual, scene, over, tube, volume, jukeboxVolume, youtubeVolume };
   }
 
   function send() {
@@ -13566,6 +13719,13 @@ const SceneScoreMod = (() => {
   const isSyrinscape = (entry) => entry.source === 'mood' || entry.source === 'element';
   const sameSound = (a) => (b) => a.source === b.source && a.ref === b.ref;
 
+  /**
+   * How loud the Jukebox or YouTube plays a sound: its own volume, turned down by
+   * the volume for everyone. Syrinscape does this itself.
+   */
+  const levelOf = ({ source, volume }) =>
+    Math.round((volume * getState()[OVERALL[source].key]) / 100);
+
   // Syrinscape orders collected while something changes, sent as one cue.
   let batch = [];
   let tubeTimer = null;
@@ -13603,8 +13763,8 @@ const SceneScoreMod = (() => {
 
   function startTube(entry) {
     const [video, list] = entry.ref.split('/');
-    const { volume, loop, ref } = entry;
-    playing$1().tube = { ref, video, list, volume, loop, at: Date.now() };
+    const { loop, ref } = entry;
+    playing$1().tube = { ref, video, list, volume: levelOf(entry), loop, at: Date.now() };
     sendTube(
       'play',
       playing$1().tube,
@@ -13634,7 +13794,7 @@ const SceneScoreMod = (() => {
     if (tube?.ref !== entry.ref) {
       return;
     }
-    tube.volume = entry.volume;
+    tube.volume = levelOf(entry);
     tube.loop = entry.loop;
     clearTimeout(tubeTimer);
     tubeTimer = setTimeout(() => {
@@ -13652,7 +13812,7 @@ const SceneScoreMod = (() => {
       const track = getObj('jukeboxtrack', entry.ref);
       // A finished track can still say it is playing, and then would not start.
       track?.set({ playing: false, softstop: false });
-      track?.set({ playing: true, softstop: false, volume: entry.volume, loop: entry.loop });
+      track?.set({ playing: true, softstop: false, volume: levelOf(entry), loop: entry.loop });
     } else if (entry.source === 'youtube') {
       startTube(entry);
     } else {
@@ -13716,7 +13876,7 @@ const SceneScoreMod = (() => {
       return;
     }
     if (entry.source === 'jukebox') {
-      getObj('jukeboxtrack', entry.ref)?.set({ volume, loop });
+      getObj('jukeboxtrack', entry.ref)?.set({ volume: levelOf(entry), loop });
     } else if (entry.source === 'youtube') {
       changeTube(entry);
     } else if (entry.sent && isConnected()) {
@@ -13888,6 +14048,26 @@ const SceneScoreMod = (() => {
       }
     }
     flush();
+  }
+
+  /**
+   * Sets how loud the Jukebox or YouTube is for everyone, at once for what is playing.
+   *
+   * @param {string} source jukebox or youtube.
+   * @param {number} volume 0 to 100.
+   * @returns {void}
+   */
+  function setOverall(source, volume) {
+    getState()[OVERALL[source].key] = volume;
+    const { scene, over } = playing$1();
+    const live = [...scene.sounds, ...over].filter((e) => e.source === source && !e.due);
+    for (const entry of live) {
+      if (source === 'jukebox') {
+        getObj('jukeboxtrack', entry.ref)?.set({ volume: levelOf(entry) });
+      } else {
+        changeTube(entry);
+      }
+    }
   }
 
   /**
@@ -14831,6 +15011,7 @@ const SceneScoreMod = (() => {
           playing.manual ? go('auto', `${COMMAND} auto`) : null,
           go('playlists', `${COMMAND} playlists`),
           go('triggers', `${COMMAND} triggers`),
+          buildSecondaryButton(tr('titles.volume'), `${COMMAND} volume`),
           go('board', `${COMMAND} board`),
           go('link', `${COMMAND} link ${ask('link')}`),
           go('status', `${COMMAND} status`),
@@ -14839,6 +15020,37 @@ const SceneScoreMod = (() => {
         ]),
       ],
       { key: 'menu' }
+    );
+  }
+
+  /**
+   * Sends the card with how loud each source is for everyone. Syrinscape's can
+   * only be changed while the extension is connected.
+   *
+   * @returns {void}
+   */
+  function sendVolumes() {
+    const s = getState();
+    const rows = Object.entries(OVERALL)
+      .filter(([source]) => source !== 'syrinscape' || isConnected())
+      .map(([source, { key, max }]) => {
+        const levels = [150, 140, 130, 120, 110, ...PERCENTS].filter((v) => v <= max);
+        const choose = query(tr('titles.volume'), ...new Set([s[key], ...levels]));
+        const change = `${COMMAND} volume ${source} ${choose}`;
+        return {
+          label: tr(`sources.${source}`),
+          buttons: [go('percent', change, { volume: s[key] })],
+        };
+      });
+    whisper(
+      null,
+      tr('titles.volume'),
+      [
+        buildNote(tr('volumes.body')),
+        buildButtonRows(rows, { widths: [80] }),
+        buildButtonGrid([go('menu', COMMAND)], 1),
+      ],
+      { key: 'volume' }
     );
   }
 
@@ -15789,19 +16001,36 @@ const SceneScoreMod = (() => {
     }
   }
 
-  /** Sets Syrinscape's volume, or changes it by an amount: 80, +10 or -10. */
-  function doVolume([raw]) {
+  /**
+   * Sets how loud a source is for everyone, or changes it by an amount: 80, +10
+   * or -10. Without a source it is Syrinscape's; with nothing, it shows them all.
+   */
+  function doVolume(words) {
+    if (!words.length) {
+      sendVolumes();
+      return;
+    }
+    const named = toText(words[0]).toLowerCase();
+    const isNamed = Object.hasOwn(OVERALL, named);
+    const source = isNamed ? named : 'syrinscape';
+    const raw = words[Number(isNamed)];
+    const { key, max } = OVERALL[source];
     const s = getState();
-    const amount = clampNumber(raw, -150, 150);
-    const from = /^[+-]/.test(raw || '') ? s.volume : 0;
+    const amount = clampNumber(raw, -max, max);
+    const from = /^[+-]/.test(raw || '') ? s[key] : 0;
+    const volume = clampNumber(from + amount, 0, max);
     if (amount === null) {
       refuse('badValue', { value: toText(raw) });
+    } else if (source !== 'syrinscape') {
+      setOverall(source, volume);
     } else if (isConnected()) {
-      const volume = clampNumber(from + amount, 0, 150);
       s.volume = volume;
       sendCue([{ action: 'volume', type: 'global', volume }]);
     } else {
       refuse('notConnected');
+    }
+    if (isNamed) {
+      sendVolumes();
     }
   }
 

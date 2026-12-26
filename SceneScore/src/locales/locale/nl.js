@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'SceneScore-export',
     import: 'SceneScore-import',
+    volume: 'Volume',
   },
   welcome: {
     body: '**SceneScore {version}** is geïnstalleerd. Maak een playlist en voeg daarna een trigger toe die hem afspeelt. Jukebox-nummers spelen meteen. Voor Syrinscape en YouTube heb je de browserextensie SceneScore for Roll20 nodig.',
@@ -38,6 +39,9 @@ const TRANSLATION = {
       'Van achtergrondmuziek speelt er één playlist tegelijk, en die stopt als de trigger eindigt. Effecten klinken eroverheen.',
     add: '**Geluid toevoegen**',
     whole: '**Hele playlist**',
+  },
+  volumes: {
+    body: 'Hoe hard elke bron voor iedereen klinkt. Jukebox geldt alleen voor nummers die SceneScore afspeelt.',
   },
   sources: {
     mood: 'Syrinscape-sfeer',
@@ -275,7 +279,7 @@ const TRANSLATION = {
     stopall: 'Stop alles.',
     pause: 'Pauzeer of hervat de triggers.',
     volume:
-      'Stel het volume van Syrinscape voor iedereen in, of zet het een stukje hoger of lager.',
+      'Stel in hoe hard Syrinscape, de Jukebox of YouTube voor iedereen klinkt, of zet het volume een stukje hoger of lager. Zonder iets erachter opent het de kaart Volume.',
     playlists: 'Toon de playlists.',
     new: 'Maak een playlist met achtergrondmuziek of effecten.',
     addSyrinscape: 'Voeg een sfeer of element van Syrinscape toe aan een playlist.',
@@ -389,6 +393,7 @@ const TRANSLATION = {
       points: [
         'Van achtergrondmuziek speelt er één playlist tegelijk, en die stopt als de trigger eindigt. Effecten klinken eroverheen.',
         'Elk geluid heeft een eigen volume en kan herhalen of één keer spelen. De hele playlist heeft ook een volume.',
+        'Met “Volume” in het menu stel je in hoe hard Syrinscape, de Jukebox en YouTube elk voor iedereen klinken. Het Jukebox-volume geldt alleen voor nummers die SceneScore afspeelt.',
         'Met een vertraging start een geluid enkele seconden na de rest van de playlist, zoals donder na bliksem.',
         'Een playlist kan alle geluiden afspelen, of er willekeurig één.',
         'Syrinscape herhaalt sferen, muziek en SFX vanzelf tot ze worden gestopt, dus “Eén keer” heeft daarbij geen effect.',

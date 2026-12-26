@@ -34,9 +34,9 @@ function buildSetup() {
 
 /** Gathers what is playing. */
 function buildNow() {
-  const { paused, playing, volume } = getState();
+  const { paused, playing, volume, jukeboxVolume, youtubeVolume } = getState();
   const { manual, scene, over, tube } = playing;
-  return { paused, manual, scene, over, tube, volume };
+  return { paused, manual, scene, over, tube, volume, jukeboxVolume, youtubeVolume };
 }
 
 function send() {

@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Painel de sons',
     export: 'Exportação do SceneScore',
     import: 'Importação do SceneScore',
+    volume: 'Volume',
   },
   welcome: {
     body: 'O **SceneScore {version}** está instalado. Crie uma playlist e depois adicione um gatilho que a toque. As faixas do Jukebox já funcionam de imediato. Syrinscape e YouTube precisam da extensão de navegador SceneScore for Roll20.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'A música de fundo toca uma playlist por vez e para quando o gatilho dela termina. Os efeitos tocam por cima.',
     add: '**Adicionar um som**',
     whole: '**Playlist inteira**',
+  },
+  volumes: {
+    body: 'O volume de cada fonte para todos. O do Jukebox só afeta as faixas que o SceneScore toca.',
   },
   sources: {
     mood: 'Clima do Syrinscape',
@@ -274,7 +278,8 @@ const TRANSLATION = {
     auto: 'Devolve a música aos gatilhos.',
     stopall: 'Para tudo.',
     pause: 'Pausa ou retoma os gatilhos.',
-    volume: 'Define o volume do Syrinscape para todos ou o aumenta ou diminui.',
+    volume:
+      'Define o volume do Syrinscape, do Jukebox ou do YouTube para todos ou o aumenta ou diminui. Sem nada depois, abre o cartão Volume.',
     playlists: 'Lista as playlists.',
     new: 'Cria uma playlist de música de fundo ou de efeitos.',
     addSyrinscape: 'Adiciona um clima ou elemento do Syrinscape a uma playlist.',
@@ -384,6 +389,7 @@ const TRANSLATION = {
       points: [
         'A música de fundo toca uma playlist por vez e para quando o gatilho dela termina. Os efeitos tocam por cima.',
         'Cada som tem seu próprio volume e pode se repetir ou tocar uma vez. A playlist inteira também tem um volume.',
+        'Volume, no menu, define separadamente o volume do Syrinscape, do Jukebox e do YouTube para todos. O volume do Jukebox só afeta as faixas que o SceneScore toca.',
         'Um atraso faz um som começar alguns segundos depois do resto da playlist, como o trovão depois do relâmpago.',
         'Uma playlist pode tocar todos os seus sons ou um ao acaso.',
         'O Syrinscape repete climas, músicas e SFX por conta própria até serem parados, então tocar uma vez não tem efeito neles.',

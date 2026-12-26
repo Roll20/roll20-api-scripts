@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Botonera',
     export: 'Exportació de SceneScore',
     import: 'Importació a SceneScore',
+    volume: 'Volum',
   },
   welcome: {
     body: '**SceneScore {version}** està instal·lat. Crea una playlist i afegeix un disparador que la posi. Les pistes del Jukebox sonen sense res més. Syrinscape i YouTube necessiten l’extensió de navegador SceneScore for Roll20.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'La música de fons posa una sola playlist alhora i s’atura quan s’acaba el seu disparador. Els efectes sonen per sobre.',
     add: '**Afegeix un so**',
     whole: '**Tota la playlist**',
+  },
+  volumes: {
+    body: 'El volum de cada font per a tothom. El del Jukebox només afecta les pistes que posa SceneScore.',
   },
   sources: {
     mood: 'Ambient de Syrinscape',
@@ -274,7 +278,8 @@ const TRANSLATION = {
     auto: 'Torna la música als disparadors.',
     stopall: 'Ho atura tot.',
     pause: 'Pausa o reprèn els disparadors.',
-    volume: 'Ajusta el volum de Syrinscape per a tothom, o l’apuja o l’abaixa una quantitat.',
+    volume:
+      'Ajusta el volum de Syrinscape, del Jukebox o de YouTube per a tothom, o l’apuja o l’abaixa una quantitat. Sense res al darrere, obre la targeta Volum.',
     playlists: 'Mostra la llista de playlists.',
     new: 'Crea una playlist de música de fons o d’efectes.',
     addSyrinscape: 'Afegeix un ambient o un element de Syrinscape a una playlist.',
@@ -387,6 +392,7 @@ const TRANSLATION = {
       points: [
         'La música de fons posa una sola playlist alhora i s’atura quan s’acaba el seu disparador. Els efectes sonen per sobre.',
         'Cada so té el seu propi volum i pot sonar en bucle o un cop. La playlist sencera també té volum.',
+        '«Volum», al menú, ajusta per separat el volum de Syrinscape, del Jukebox i de YouTube per a tothom. El volum del Jukebox només afecta les pistes que posa SceneScore.',
         'Un retard fa que un so comenci uns segons després de la resta de la playlist, com el tro després del llamp.',
         'En una playlist poden sonar tots els sons, o un a l’atzar.',
         'Syrinscape repeteix pel seu compte els ambients, la música i els SFX fins que s’aturen, així que «Un cop» no els afecta.',

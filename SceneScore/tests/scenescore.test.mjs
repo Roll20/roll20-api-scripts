@@ -898,6 +898,72 @@ test('Syrinscape’s volume can be set, or changed by an amount', () => {
   );
 });
 
+test('the Jukebox’s volume for everyone turns down what plays, now and later', () => {
+  const game = createGame();
+  const rain = game.add('jukeboxtrack', { title: 'Rain', playing: false });
+  const wind = game.add('jukeboxtrack', { title: 'Wind', playing: false });
+  const own = game.add('jukeboxtrack', { title: 'Own', playing: true, volume: 70 });
+  const storm = playlist(game, 'background', 'Storm', ['jukebox Rain']);
+  playlist(game, 'effect', 'Gust', ['jukebox Wind']);
+  game.run('play storm');
+  game.run('volume jukebox 50');
+  assert.equal(rain.attrs.volume, 50);
+  game.run(`playlist ${storm} volume 60`);
+  assert.equal(rain.attrs.volume, 30);
+  assert.equal(game.saved.playing.scene.sounds[0].volume, 60, 'its own volume is kept');
+  game.run('play gust');
+  assert.equal(wind.attrs.volume, 50);
+  game.run('volume JUKEBOX +20');
+  assert.deepEqual([rain.attrs.volume, wind.attrs.volume], [42, 70]);
+  game.run('volume jukebox 900');
+  assert.deepEqual([rain.attrs.volume, wind.attrs.volume], [60, 100]);
+  assert.equal(own.attrs.volume, 70, 'a track played by hand is left alone');
+  game.run('volume jukebox loud');
+  assert.match(game.said(), /loud.*cannot be used/);
+  assert.equal(game.saved.jukeboxVolume, 100);
+});
+
+test('YouTube’s volume for everyone reaches the video, once, and later joiners', () => {
+  const game = createGame();
+  const id = playlist(game, 'background', 'Film', [`youtube ${VIDEO}`]);
+  game.run('play film');
+  game.run(`playlist ${id} volume 80`);
+  let from = game.chat.length;
+  [90, 70, 50].forEach((v) => game.run(`volume youtube ${v}`));
+  game.wait(2000);
+  assert.deepEqual(
+    game.tubes(from).map((t) => [t[3], t[7]]),
+    [['volume', '40']]
+  );
+  from = game.chat.length;
+  game.run('ext link', { playerid: 'p1' });
+  assert.equal(game.tubes(from)[0][7], '40');
+  game.run('stop film');
+  from = game.chat.length;
+  game.run('play film');
+  assert.equal(game.tubes(from)[0][7], '40', 'the next video starts at it');
+});
+
+test('the Volume card shows each source, and the panel is told', () => {
+  const game = createGame();
+  let from = game.chat.length;
+  game.run('volume');
+  assert.match(game.said(from), /volume jukebox \?\{/);
+  assert.doesNotMatch(game.said(from), /volume syrinscape/, 'not without the extension');
+  game.run('volume youtube 0');
+  game.connect();
+  from = game.chat.length;
+  game.run('volume syrinscape 120');
+  assert.deepEqual(game.orders(from), ['volume global 120']);
+  assert.match(game.said(from), /volume syrinscape \?\{/);
+  from = game.chat.length;
+  game.run('ext do volume jukebox 35');
+  assert.doesNotMatch(game.said(from), /MODPANEL/, 'the panel gets no card');
+  game.wait(500);
+  const { volume, jukeboxVolume, youtubeVolume } = game.panel('now');
+  assert.deepEqual([volume, jukeboxVolume, youtubeVolume], [120, 35, 0]);
+});
+
 test('a long playlist is shown a part at a time', () => {
   const game = createGame();
   const sounds = Array.from({ length: 20 }, (_, i) => `element ${i + 1} Sound-${i + 1}.`);
@@ -1142,8 +1208,8 @@ test('every language has every text, and shows on the cards and handouts', () =>
     assert.equal(game.saved.config.language, code);
     assert.ok(!/Getting started|What it does/.test(game.notes('SceneScore - Help')), code);
     const from = game.chat.length;
-    ['', 'help', 'playlists', 'playlist storm', 'board', 'trigger new', 'export'].forEach((c) =>
-      game.run(c)
+    ['', 'help', 'volume', 'playlists', 'playlist storm', 'board', 'trigger new', 'export'].forEach(
+      (c) => game.run(c)
     );
     const said = game.said(from).replaceAll(/style="[^"]*"/g, '');
     assert.doesNotMatch(said, /undefined|(?<!\?)\{\w+\}|Play one at random|Back to triggers/, code);
@@ -1207,7 +1273,16 @@ test('every card is sent, with every word in place', () => {
   game.run('board new Town');
   const { id: group } = game.saved.groups[0];
   game.run(`board ${group} add ${market} all`);
-  const commands = ['', 'help', 'status', 'set', 'playlists', 'triggers', `playlist ${market}`];
+  const commands = [
+    '',
+    'help',
+    'volume',
+    'status',
+    'set',
+    'playlists',
+    'triggers',
+    `playlist ${market}`,
+  ];
   commands.push('board', `board ${group}`, `board ${group} from ${market}`, 'export', 'import');
   commands.push('trigger new', `trigger new any ${market}`, 'trigger new death', `macro ${market}`);
   const { triggers } = game.saved;

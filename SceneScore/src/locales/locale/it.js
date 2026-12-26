@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'Esportazione da SceneScore',
     import: 'Importazione in SceneScore',
+    volume: 'Volume',
   },
   welcome: {
     body: '**SceneScore {version}** è installato. Crea una playlist, poi aggiungi un trigger che la avvii. Le tracce del Jukebox funzionano subito. Per Syrinscape e YouTube serve l’estensione per browser SceneScore for Roll20.',
@@ -38,6 +39,9 @@ const TRANSLATION = {
       'La musica di sottofondo riproduce una playlist alla volta e si ferma quando finisce il suo trigger. Gli effetti si sovrappongono alla musica.',
     add: '**Aggiungi un suono**',
     whole: '**Tutta la playlist**',
+  },
+  volumes: {
+    body: 'Il volume di ogni sorgente per tutti. Quello del Jukebox riguarda solo le tracce avviate da SceneScore.',
   },
   sources: {
     mood: 'Atmosfera di Syrinscape',
@@ -275,7 +279,8 @@ const TRANSLATION = {
     auto: 'Restituisci la musica ai trigger.',
     stopall: 'Ferma tutto.',
     pause: 'Metti in pausa o riprendi i trigger.',
-    volume: 'Imposta il volume di Syrinscape per tutti, oppure alzalo o abbassalo.',
+    volume:
+      'Imposta il volume di Syrinscape, del Jukebox o di YouTube per tutti, oppure alzalo o abbassalo. Senza altro dopo, il comando apre la scheda Volume.',
     playlists: 'Mostra l’elenco delle playlist.',
     new: 'Crea una playlist di musica di sottofondo o di effetti.',
     addSyrinscape: 'Aggiungi un’atmosfera o un elemento di Syrinscape a una playlist.',
@@ -389,6 +394,7 @@ const TRANSLATION = {
       points: [
         'La musica di sottofondo riproduce una playlist alla volta e si ferma quando finisce il suo trigger. Gli effetti si sovrappongono alla musica.',
         'Ogni suono ha il proprio volume e può andare in loop o partire una volta sola. Anche l’intera playlist ha un volume.',
+        '«Volume», nel menu, imposta separatamente il volume di Syrinscape, del Jukebox e di YouTube per tutti. Il volume del Jukebox riguarda solo le tracce avviate da SceneScore.',
         'Un ritardo fa partire un suono qualche secondo dopo il resto della playlist, come il tuono dopo il fulmine.',
         'Una playlist può riprodurre tutti i suoi suoni, o uno a caso.',
         'Syrinscape ripete da solo atmosfere, musica e SFX finché non vengono fermati, quindi «Una volta» non ha effetto su di essi.',

@@ -84,7 +84,10 @@ function freshState() {
     playlists: [],
     triggers: [],
     groups: [],
+    // How loud each source is for everyone. The first is Syrinscape's.
     volume: 100,
+    jukeboxVolume: 100,
+    youtubeVolume: 100,
     playing: freshPlaying(),
   };
 }

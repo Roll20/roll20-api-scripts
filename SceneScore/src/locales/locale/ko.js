@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: '사운드보드',
     export: 'SceneScore 내보내기',
     import: 'SceneScore 가져오기',
+    volume: '음량',
   },
   welcome: {
     body: '**SceneScore {version}**이(가) 설치되었습니다. 재생목록을 만든 다음, 그 목록을 재생할 트리거를 추가하세요. Jukebox 트랙은 바로 재생됩니다. Syrinscape와 YouTube를 쓰려면 SceneScore for Roll20 브라우저 확장 프로그램이 필요합니다.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       '배경 음악은 한 번에 재생목록 하나만 재생되며, 트리거가 끝나면 멈춥니다. 효과음은 그 위에 겹쳐서 재생됩니다.',
     add: '**사운드 추가**',
     whole: '**재생목록 전체**',
+  },
+  volumes: {
+    body: '모두에게 들리는 소스별 음량입니다. Jukebox 음량은 SceneScore가 재생하는 트랙에만 적용됩니다.',
   },
   sources: {
     mood: 'Syrinscape 무드',
@@ -272,7 +276,8 @@ const TRANSLATION = {
     auto: '음악을 다시 트리거에 맡깁니다.',
     stopall: '모두 정지합니다.',
     pause: '트리거를 일시 정지하거나 재개합니다.',
-    volume: '모두에게 들리는 Syrinscape 음량을 정하거나 일정량만큼 조절합니다.',
+    volume:
+      '모두에게 들리는 Syrinscape, Jukebox, YouTube의 음량을 정하거나 일정량만큼 조절합니다. 명령어만 입력하면 음량 카드를 엽니다.',
     playlists: '재생목록을 모두 보여 줍니다.',
     new: '배경 음악이나 효과음 재생목록을 만듭니다.',
     addSyrinscape: 'Syrinscape 무드나 엘리먼트를 재생목록에 추가합니다.',
@@ -386,6 +391,7 @@ const TRANSLATION = {
       points: [
         '배경 음악은 한 번에 재생목록 하나만 재생되며, 트리거가 끝나면 멈춥니다. 효과음은 그 위에 겹쳐서 재생됩니다.',
         '사운드마다 음량이 따로 있고, 반복하거나 한 번만 재생할 수 있습니다. 재생목록 전체의 음량도 있습니다.',
+        '메뉴의 음량에서 모두에게 들리는 Syrinscape, Jukebox, YouTube의 음량을 각각 정할 수 있습니다. Jukebox 음량은 SceneScore가 재생하는 트랙에만 적용됩니다.',
         '지연을 쓰면 번개 뒤의 천둥처럼 사운드가 재생목록의 나머지보다 몇 초 늦게 시작됩니다.',
         '재생목록은 모든 사운드를 재생하거나 무작위로 하나만 재생할 수 있습니다.',
         'Syrinscape는 무드, 음악, SFX를 정지할 때까지 알아서 반복하므로, 한 번으로 설정해도 효과가 없습니다.',

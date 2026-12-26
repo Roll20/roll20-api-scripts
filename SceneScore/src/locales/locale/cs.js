@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'Export SceneScore',
     import: 'Import SceneScore',
+    volume: 'Hlasitost',
   },
   welcome: {
     body: '**SceneScore {version}** je nainstalován. Vytvoř playlist a pak přidej spouštěč, který ho přehraje. Skladby z Jukeboxu hrají hned. Syrinscape a YouTube potřebují rozšíření prohlížeče SceneScore for Roll20.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'Na pozadí hraje vždy jen jeden playlist a skončí, když skončí jeho spouštěč. Efekty hrají současně s hudbou.',
     add: '**Přidat zvuk**',
     whole: '**Celý playlist**',
+  },
+  volumes: {
+    body: 'Jak hlasitě hraje každý zdroj pro všechny. Jukebox zahrnuje jen skladby, které přehrává SceneScore.',
   },
   sources: {
     mood: 'Atmosféra Syrinscape',
@@ -273,7 +277,8 @@ const TRANSLATION = {
     auto: 'Vrátí řízení hudby spouštěčům.',
     stopall: 'Zastaví všechno.',
     pause: 'Pozastaví nebo obnoví spouštěče.',
-    volume: 'Nastaví hlasitost Syrinscape pro všechny, nebo ji o něco změní.',
+    volume:
+      'Nastaví hlasitost Syrinscape, Jukeboxu nebo YouTube pro všechny, nebo ji o něco změní. Bez dalších údajů otevře kartu Hlasitost.',
     playlists: 'Vypíše playlisty.',
     new: 'Vytvoří playlist s hudbou na pozadí nebo efekty.',
     addSyrinscape: 'Přidá do playlistu atmosféru nebo prvek ze Syrinscape.',
@@ -384,6 +389,7 @@ const TRANSLATION = {
       points: [
         'Na pozadí hraje vždy jen jeden playlist a skončí, když skončí jeho spouštěč. Efekty hrají současně s hudbou.',
         'Každý zvuk má vlastní hlasitost a může hrát ve smyčce, nebo jednou. Hlasitost má i celý playlist.',
+        'Tlačítko Hlasitost v nabídce nastavuje, jak hlasitě hraje Syrinscape, Jukebox a YouTube pro všechny, každý zvlášť. Hlasitost Jukeboxu platí jen pro skladby, které přehrává SceneScore.',
         'Se zpožděním začne zvuk až pár sekund po zbytku playlistu, třeba hrom po blesku.',
         'Playlist může přehrát všechny své zvuky, nebo jeden náhodný.',
         'Syrinscape sám opakuje atmosféry, hudbu a SFX, dokud je někdo nezastaví, takže volba Jednou na ně nemá vliv.',

@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Äänitaulu',
     export: 'SceneScore-vienti',
     import: 'SceneScore-tuonti',
+    volume: 'Voimakkuus',
   },
   welcome: {
     body: '**SceneScore {version}** on asennettu. Tee soittolista ja lisää sitten laukaisin, joka soittaa sen. Jukebox-kappaleet toimivat heti. Syrinscape ja YouTube vaativat SceneScore for Roll20 -selainlaajennuksen.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'Taustamusiikkina soi yksi soittolista kerrallaan, ja se loppuu, kun sen laukaisin päättyy. Tehosteet soivat sen päällä.',
     add: '**Lisää ääni**',
     whole: '**Koko soittolista**',
+  },
+  volumes: {
+    body: 'Kuinka kovaa kukin lähde soi kaikille. Jukeboxin voimakkuus koskee vain kappaleita, jotka SceneScore soittaa.',
   },
   sources: {
     mood: 'Syrinscape-tunnelma',
@@ -273,7 +277,8 @@ const TRANSLATION = {
     auto: 'Anna musiikki takaisin laukaisimille.',
     stopall: 'Pysäytä kaikki.',
     pause: 'Keskeytä laukaisimet tai jatka niitä.',
-    volume: 'Aseta Syrinscapen voimakkuus kaikille tai muuta sitä tietyn verran.',
+    volume:
+      'Aseta Syrinscapen, Jukeboxin tai YouTuben voimakkuus kaikille tai muuta sitä tietyn verran. Pelkkä komento avaa Voimakkuus-kortin.',
     playlists: 'Luettele soittolistat.',
     new: 'Tee soittolista taustamusiikille tai tehosteille.',
     addSyrinscape: 'Lisää Syrinscape-tunnelma tai -elementti soittolistalle.',
@@ -383,6 +388,7 @@ const TRANSLATION = {
       points: [
         'Taustamusiikkina soi yksi soittolista kerrallaan, ja se loppuu, kun sen laukaisin päättyy. Tehosteet soivat sen päällä.',
         'Jokaisella äänellä on oma voimakkuutensa, ja se voi soida jatkuvasti tai kerran. Myös koko soittolistalla on voimakkuus.',
+        'Valikon Voimakkuus-painikkeella säädät erikseen, kuinka kovaa Syrinscape, Jukebox ja YouTube soivat kaikille. Jukeboxin voimakkuus koskee vain kappaleita, jotka SceneScore soittaa.',
         'Viive saa äänen alkamaan muutaman sekunnin muun soittolistan jälkeen, kuten ukkosen jyrinä salaman jälkeen.',
         'Soittolista voi soittaa kaikki äänensä tai yhden satunnaisen.',
         'Syrinscape toistaa tunnelmia, musiikkia ja SFX-ääniä itsestään, kunnes ne pysäytetään, joten kerran soittaminen ei vaikuta niihin.',

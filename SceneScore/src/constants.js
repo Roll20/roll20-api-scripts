@@ -106,6 +106,13 @@ export const SETTINGS = [
   ['showReadyMessage', 'boolean'],
 ];
 
+// How loud each source is for everyone: where it is saved, and the most it can be.
+export const OVERALL = {
+  syrinscape: { key: 'volume', max: 150 },
+  jukebox: { key: 'jukeboxVolume', max: 100 },
+  youtube: { key: 'youtubeVolume', max: 100 },
+};
+
 // Commands listed by `help`, with their help keys.
 export const HELP_COMMANDS = [
   ['', 'menu'],
@@ -113,7 +120,7 @@ export const HELP_COMMANDS = [
   ['auto', 'auto'],
   ['stopall', 'stopall'],
   ['pause|resume', 'pause'],
-  ['volume <0 to 150, or +10>', 'volume'],
+  ['volume [jukebox|youtube] <0 to 150, or +10>', 'volume'],
   ['playlists', 'playlists'],
   ['new background|effect <name>', 'new'],
   ['add <playlist ID> mood|element <Syrinscape ID> [name]', 'addSyrinscape'],

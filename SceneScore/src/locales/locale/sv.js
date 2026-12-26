@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'Export från SceneScore',
     import: 'Import till SceneScore',
+    volume: 'Volym',
   },
   welcome: {
     body: '**SceneScore {version}** är installerat. Skapa en spellista och lägg sedan till en utlösare som spelar den. Jukebox-spår spelas direkt. För Syrinscape och YouTube behövs webbläsartillägget SceneScore for Roll20.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'Bara en spellista med bakgrundsmusik spelas i taget, och den stoppas när dess utlösare upphör. Effekter spelas ovanpå.',
     add: '**Lägg till ett ljud**',
     whole: '**Hela spellistan**',
+  },
+  volumes: {
+    body: 'Hur högt varje källa låter för alla. Jukebox gäller bara spår som SceneScore spelar.',
   },
   sources: {
     mood: 'Syrinscape-stämning',
@@ -273,7 +277,8 @@ const TRANSLATION = {
     auto: 'Låt utlösarna styra musiken igen.',
     stopall: 'Stoppa allt.',
     pause: 'Pausa eller återuppta utlösarna.',
-    volume: 'Ställ in volymen i Syrinscape för alla, eller höj eller sänk den en bit.',
+    volume:
+      'Ställ in hur högt Syrinscape, Jukebox eller YouTube låter för alla, eller höj eller sänk volymen en bit. Utan något efter öppnar kommandot kortet ”Volym”.',
     playlists: 'Visa spellistorna.',
     new: 'Skapa en spellista med bakgrundsmusik eller effekter.',
     addSyrinscape: 'Lägg till en stämning eller ett element från Syrinscape i en spellista.',
@@ -385,6 +390,7 @@ const TRANSLATION = {
       points: [
         'Bara en spellista med bakgrundsmusik spelas i taget, och den stoppas när dess utlösare upphör. Effekter spelas ovanpå.',
         'Varje ljud har sin egen volym och kan upprepas eller spelas en gång. Hela spellistan har också en volym.',
+        '”Volym” i menyn ställer in hur högt Syrinscape, Jukebox och YouTube var för sig låter för alla. Jukebox-volymen gäller bara spår som SceneScore spelar.',
         'Med en fördröjning startar ett ljud några sekunder efter resten av spellistan, till exempel åskan efter blixten.',
         'En spellista kan spela alla sina ljud, eller ett slumpat.',
         'Syrinscape upprepar själv stämningar, musik och SFX tills de stoppas, så ”En gång” har ingen verkan på dem.',

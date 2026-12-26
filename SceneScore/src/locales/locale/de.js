@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'SceneScore-Export',
     import: 'SceneScore-Import',
+    volume: 'Lautstärke',
   },
   welcome: {
     body: '**SceneScore {version}** ist installiert. Erstelle eine Playlist und füge dann einen Auslöser hinzu, der sie abspielt. Jukebox-Titel laufen sofort. Für Syrinscape und YouTube brauchst du die Browsererweiterung SceneScore for Roll20.',
@@ -38,6 +39,9 @@ const TRANSLATION = {
       'Bei Hintergrundmusik läuft immer nur eine Playlist, und sie stoppt, wenn ihr Auslöser endet. Effekte laufen zusätzlich darüber.',
     add: '**Sound hinzufügen**',
     whole: '**Ganze Playlist**',
+  },
+  volumes: {
+    body: 'Wie laut jede Quelle für alle ist. Jukebox gilt nur für Titel, die SceneScore abspielt.',
   },
   sources: {
     mood: 'Syrinscape-Stimmung',
@@ -276,7 +280,8 @@ const TRANSLATION = {
     auto: 'Die Musik wieder den Auslösern überlassen.',
     stopall: 'Alles stoppen.',
     pause: 'Die Auslöser pausieren oder fortsetzen.',
-    volume: 'Die Lautstärke von Syrinscape für alle festlegen oder um einen Wert ändern.',
+    volume:
+      'Die Lautstärke von Syrinscape, der Jukebox oder YouTube für alle festlegen oder um einen Wert ändern. Ohne weitere Angabe öffnet der Befehl die Karte „Lautstärke“.',
     playlists: 'Die Playlists auflisten.',
     new: 'Eine Playlist für Hintergrundmusik oder Effekte erstellen.',
     addSyrinscape: 'Eine Stimmung oder ein Element von Syrinscape zu einer Playlist hinzufügen.',
@@ -394,6 +399,7 @@ const TRANSLATION = {
       points: [
         'Bei Hintergrundmusik läuft immer nur eine Playlist, und sie stoppt, wenn ihr Auslöser endet. Effekte laufen zusätzlich darüber.',
         'Jeder Sound hat seine eigene Lautstärke und kann in Schleife oder einmal laufen. Auch die ganze Playlist hat eine Lautstärke.',
+        'Mit „Lautstärke“ im Menü legst du fest, wie laut Syrinscape, die Jukebox und YouTube jeweils für alle sind. Die Jukebox-Lautstärke gilt nur für Titel, die SceneScore abspielt.',
         'Mit einer Verzögerung startet ein Sound einige Sekunden nach dem Rest seiner Playlist, zum Beispiel der Donner nach dem Blitz.',
         'Eine Playlist kann alle ihre Sounds abspielen oder einen zufälligen.',
         'Syrinscape wiederholt Stimmungen, Musik und SFX von selbst, bis sie gestoppt werden. „Einmal“ bewirkt bei ihnen daher nichts.',

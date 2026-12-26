@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Soundboard',
     export: 'SceneScore-eksport',
     import: 'SceneScore-import',
+    volume: 'Lydstyrke',
   },
   welcome: {
     body: '**SceneScore {version}** er installeret. Lav en playliste, og tilføj så en trigger, der afspiller den. Jukebox-numre spiller med det samme. Til Syrinscape og YouTube skal du bruge browserudvidelsen SceneScore for Roll20.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'Der spilles kun én playliste med baggrundsmusik ad gangen, og den stopper, når dens trigger slutter. Effekter afspilles oven i.',
     add: '**Tilføj en lyd**',
     whole: '**Hele playlisten**',
+  },
+  volumes: {
+    body: 'Hvor højt hver kilde spiller for alle. Jukebox gælder kun numre, som SceneScore afspiller.',
   },
   sources: {
     mood: 'Syrinscape-stemning',
@@ -274,7 +278,8 @@ const TRANSLATION = {
     auto: 'Overlad musikken til triggerne igen.',
     stopall: 'Stop alt.',
     pause: 'Sæt triggerne på pause, eller genoptag dem.',
-    volume: 'Indstil lydstyrken i Syrinscape for alle, eller skru et stykke op eller ned.',
+    volume:
+      'Indstil, hvor højt Syrinscape, Jukebox eller YouTube spiller for alle, eller skru et stykke op eller ned. Uden noget efter åbner kommandoen kortet ”Lydstyrke”.',
     playlists: 'Vis playlisterne.',
     new: 'Lav en playliste med baggrundsmusik eller effekter.',
     addSyrinscape: 'Føj en stemning eller et element fra Syrinscape til en playliste.',
@@ -386,6 +391,7 @@ const TRANSLATION = {
       points: [
         'Der spilles kun én playliste med baggrundsmusik ad gangen, og den stopper, når dens trigger slutter. Effekter afspilles oven i.',
         'Hver lyd har sin egen lydstyrke og kan gentages eller afspilles én gang. Hele playlisten har også en lydstyrke.',
+        '”Lydstyrke” i menuen bestemmer, hvor højt Syrinscape, Jukebox og YouTube hver især spiller for alle. Lydstyrken for Jukebox gælder kun numre, som SceneScore afspiller.',
         'En forsinkelse får en lyd til at starte nogle sekunder efter resten af playlisten, for eksempel torden efter et lyn.',
         'En playliste kan afspille alle sine lyde eller en tilfældig.',
         'Syrinscape gentager selv stemninger, musik og SFX, indtil de stoppes, så ”Én gang” gør ingen forskel for dem.',

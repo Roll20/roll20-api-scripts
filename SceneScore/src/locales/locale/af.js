@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Klankbord',
     export: 'SceneScore-uitvoer',
     import: 'SceneScore-invoer',
+    volume: 'Volume',
   },
   welcome: {
     body: '**SceneScore {version}** is geïnstalleer. Maak ’n speellys en voeg dan ’n trigger by wat dit speel. Jukebox-snitte speel dadelik. Vir Syrinscape en YouTube het jy die blaaieruitbreiding SceneScore for Roll20 nodig.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'Net een speellys met agtergrondmusiek speel op ’n slag, en dit stop wanneer sy trigger eindig. Effekte speel bo-oor.',
     add: '**Voeg ’n klank by**',
     whole: '**Hele speellys**',
+  },
+  volumes: {
+    body: 'Hoe hard elke bron vir almal speel. Jukebox geld net vir snitte wat SceneScore speel.',
   },
   sources: {
     mood: 'Syrinscape-stemming',
@@ -272,7 +276,8 @@ const TRANSLATION = {
     auto: 'Gee die musiek terug aan die triggers.',
     stopall: 'Stop alles.',
     pause: 'Onderbreek of hervat die triggers.',
-    volume: 'Stel Syrinscape se volume vir almal, of maak dit ’n bietjie harder of sagter.',
+    volume:
+      'Stel hoe hard Syrinscape, die Jukebox of YouTube vir almal speel, of verander dit met ’n hoeveelheid. Met niks daarna nie, maak dit die Volume-kaart oop.',
     playlists: 'Wys die speellyste.',
     new: 'Maak ’n speellys van agtergrondmusiek of effekte.',
     addSyrinscape: 'Voeg ’n stemming of element van Syrinscape by ’n speellys.',
@@ -385,6 +390,7 @@ const TRANSLATION = {
       points: [
         'Net een speellys met agtergrondmusiek speel op ’n slag, en dit stop wanneer sy trigger eindig. Effekte speel bo-oor.',
         'Elke klank het sy eie volume en kan herhaal of een keer speel. Die hele speellys het ook ’n volume.',
+        '“Volume” in die kieslys stel hoe hard Syrinscape, die Jukebox en YouTube elk vir almal speel. Die Jukebox-volume geld net vir snitte wat SceneScore speel.',
         '’n Vertraging laat ’n klank ’n paar sekondes ná die res van sy speellys begin, soos donderweer ná weerlig.',
         '’n Speellys kan al sy klanke speel, of een lukraak.',
         'Syrinscape herhaal stemmings, musiek en SFX vanself totdat hulle gestop word, so “Een keer” doen niks vir hulle nie.',

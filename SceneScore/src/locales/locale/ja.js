@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'サウンドボード',
     export: 'SceneScore のエクスポート',
     import: 'SceneScore のインポート',
+    volume: '音量',
   },
   welcome: {
     body: '**SceneScore {version}** をインストールしました。プレイリストを作り、それを再生するトリガーを追加してください。Jukebox のトラックはすぐに再生できます。Syrinscape と YouTube には、ブラウザー拡張機能 SceneScore for Roll20 が必要です。',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'BGM は一度に 1 つのプレイリストだけが流れ、トリガーが終わると止まります。効果音は BGM に重ねて再生されます。',
     add: '**サウンドを追加**',
     whole: '**プレイリスト全体**',
+  },
+  volumes: {
+    body: '全員に聞こえる音量を、音源ごとに設定します。Jukebox の音量は、SceneScore が再生するトラックだけに適用されます。',
   },
   sources: {
     mood: 'Syrinscape のムード',
@@ -275,7 +279,8 @@ const TRANSLATION = {
     auto: '音楽をトリガーに任せる状態に戻します。',
     stopall: 'すべて停止します。',
     pause: 'トリガーを一時停止または再開します。',
-    volume: '全員に聞こえる Syrinscape の音量を設定するか、指定した分だけ上げ下げします。',
+    volume:
+      '全員に聞こえる Syrinscape、Jukebox、YouTube の音量を設定するか、指定した分だけ上げ下げします。コマンドだけを入力すると、「音量」カードを開きます。',
     playlists: 'プレイリストの一覧を表示します。',
     new: 'BGM または効果音のプレイリストを作ります。',
     addSyrinscape: 'Syrinscape のムードまたはエレメントをプレイリストに追加します。',
@@ -394,6 +399,7 @@ const TRANSLATION = {
       points: [
         'BGM は一度に 1 つのプレイリストだけが流れ、トリガーが終わると止まります。効果音は BGM に重ねて再生されます。',
         'サウンドごとに音量があり、ループするか 1 回だけ再生するかを選べます。プレイリスト全体の音量もあります。',
+        'メニューの「音量」では、全員に聞こえる Syrinscape、Jukebox、YouTube の音量をそれぞれ設定できます。Jukebox の音量は、SceneScore が再生するトラックだけに適用されます。',
         '遅延を使うと、稲妻の後の雷鳴のように、プレイリストのほかの音より数秒遅れてサウンドを始められます。',
         'プレイリストは、すべてのサウンドを再生することも、ランダムに 1 つだけ再生することもできます。',
         'Syrinscape のムード、音楽、SFX は、停止するまで自動で繰り返されます。そのため「1 回だけ」にしても効果はありません。',

@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Ses Panosu',
     export: 'SceneScore Dışa Aktarma',
     import: 'SceneScore İçe Aktarma',
+    volume: 'Ses düzeyi',
   },
   welcome: {
     body: '**SceneScore {version}** yüklendi. Bir çalma listesi oluşturun, sonra onu çalacak bir tetikleyici ekleyin. Jukebox parçaları hemen çalışır. Syrinscape ve YouTube için SceneScore for Roll20 tarayıcı uzantısı gerekir.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'Arka plan müziğinde aynı anda tek bir çalma listesi çalar ve tetikleyicisi bitince durur. Efektler müziğin üstüne çalar.',
     add: '**Ses ekle**',
     whole: '**Tüm çalma listesi**',
+  },
+  volumes: {
+    body: 'Her kaynağın herkes için ses düzeyi. Jukebox ses düzeyi yalnızca SceneScore’un çaldığı parçaları etkiler.',
   },
   sources: {
     mood: 'Syrinscape atmosferi',
@@ -273,7 +277,8 @@ const TRANSLATION = {
     auto: 'Müziği yeniden tetikleyicilere bırakır.',
     stopall: 'Her şeyi durdurur.',
     pause: 'Tetikleyicileri duraklatır ya da sürdürür.',
-    volume: 'Syrinscape ses düzeyini herkes için ayarlar ya da belirli bir miktar değiştirir.',
+    volume:
+      'Syrinscape, Jukebox ya da YouTube ses düzeyini herkes için ayarlar ya da belirli bir miktar değiştirir. Komut tek başına yazılırsa Ses düzeyi kartını açar.',
     playlists: 'Çalma listelerini gösterir.',
     new: 'Arka plan müziği ya da efektler için bir çalma listesi oluşturur.',
     addSyrinscape: 'Bir çalma listesine Syrinscape atmosferi ya da ögesi ekler.',
@@ -388,6 +393,7 @@ const TRANSLATION = {
       points: [
         'Arka plan müziğinde aynı anda tek bir çalma listesi çalar ve tetikleyicisi bitince durur. Efektler müziğin üstüne çalar.',
         'Her sesin kendi ses düzeyi vardır; döngüde ya da bir kez çalabilir. Çalma listesinin tamamının da bir ses düzeyi vardır.',
+        'Menüdeki Ses düzeyi düğmesi; Syrinscape, Jukebox ve YouTube ses düzeylerini herkes için ayrı ayrı ayarlar. Jukebox ses düzeyi yalnızca SceneScore’un çaldığı parçaları etkiler.',
         'Gecikme, bir sesi çalma listesinin geri kalanından birkaç saniye sonra başlatır; şimşekten sonra gelen gök gürültüsü gibi.',
         'Bir çalma listesi tüm seslerini ya da rastgele birini çalabilir.',
         'Syrinscape atmosferleri, müzikleri ve SFX’leri durdurulana kadar kendiliğinden tekrarlar; bu yüzden bir kez çalma seçeneği bunlarda işe yaramaz.',

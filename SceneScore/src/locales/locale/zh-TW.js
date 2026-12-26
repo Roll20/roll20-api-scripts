@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: '音效板',
     export: 'SceneScore 匯出',
     import: 'SceneScore 匯入',
+    volume: '音量',
   },
   welcome: {
     body: '**SceneScore {version}** 已安裝。請先建立播放清單，再新增會播放它的觸發器。Jukebox 曲目可以直接播放。Syrinscape 與 YouTube 則需要 SceneScore for Roll20 瀏覽器擴充功能。',
@@ -36,6 +37,9 @@ const TRANSLATION = {
     kinds: '背景音樂一次只播放一個播放清單，觸發器結束時就會停止。音效會疊加在音樂上播放。',
     add: '**新增聲音**',
     whole: '**整個播放清單**',
+  },
+  volumes: {
+    body: '各個來源對所有人的音量。Jukebox 音量只影響 SceneScore 播放的曲目。',
   },
   sources: {
     mood: 'Syrinscape 氛圍',
@@ -266,7 +270,8 @@ const TRANSLATION = {
     auto: '將音樂交回給觸發器控制。',
     stopall: '停止所有聲音。',
     pause: '暫停或恢復觸發器。',
-    volume: '設定所有人的 Syrinscape 音量，或依指定的量調整。',
+    volume:
+      '設定所有人的 Syrinscape、Jukebox 或 YouTube 音量，或依指定的量調整。只輸入指令本身時，會開啟「音量」卡片。',
     playlists: '列出播放清單。',
     new: '建立背景音樂或音效的播放清單。',
     addSyrinscape: '將 Syrinscape 氛圍或元素加入播放清單。',
@@ -373,6 +378,7 @@ const TRANSLATION = {
       points: [
         '背景音樂一次只播放一個播放清單，觸發器結束時就會停止。音效會疊加在音樂上播放。',
         '每個聲音都有自己的音量，可以循環播放或只播放一次。整個播放清單也有音量。',
+        '選單中的「音量」可以分別設定所有人的 Syrinscape、Jukebox 與 YouTube 音量。Jukebox 音量只影響 SceneScore 播放的曲目。',
         '延遲會讓聲音比播放清單中的其他聲音晚幾秒開始，例如閃電之後的雷聲。',
         '播放清單可以播放其中所有聲音，或隨機播放一個。',
         'Syrinscape 會自動重複播放氛圍、音樂與 SFX，直到停止為止，因此設為「一次」對它們沒有作用。',

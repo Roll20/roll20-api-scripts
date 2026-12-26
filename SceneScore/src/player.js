@@ -6,7 +6,7 @@
 // extension is connected wait until it is (sent: false). A sound with a delay
 // is in the list from the start, with the time it is due.
 
-import { MAX_OVER, STALE_VIDEO_MS } from './constants.js';
+import { MAX_OVER, OVERALL, STALE_VIDEO_MS } from './constants.js';
 import { schedulePanel } from './panel.js';
 import { findPlaylist } from './playlists.js';
 import { isConnected, sendCue, sendTube } from './signals.js';
@@ -20,6 +20,13 @@ const TUBE_VOLUME_DELAY_MS = 1200;
 const playing = () => getState().playing;
 const isSyrinscape = (entry) => entry.source === 'mood' || entry.source === 'element';
 const sameSound = (a) => (b) => a.source === b.source && a.ref === b.ref;
+
+/**
+ * How loud the Jukebox or YouTube plays a sound: its own volume, turned down by
+ * the volume for everyone. Syrinscape does this itself.
+ */
+const levelOf = ({ source, volume }) =>
+  Math.round((volume * getState()[OVERALL[source].key]) / 100);
 
 // Syrinscape orders collected while something changes, sent as one cue.
 let batch = [];
@@ -58,8 +65,8 @@ function tubeLink(entry) {
 
 function startTube(entry) {
   const [video, list] = entry.ref.split('/');
-  const { volume, loop, ref } = entry;
-  playing().tube = { ref, video, list, volume, loop, at: Date.now() };
+  const { loop, ref } = entry;
+  playing().tube = { ref, video, list, volume: levelOf(entry), loop, at: Date.now() };
   sendTube(
     'play',
     playing().tube,
@@ -89,7 +96,7 @@ function changeTube(entry) {
   if (tube?.ref !== entry.ref) {
     return;
   }
-  tube.volume = entry.volume;
+  tube.volume = levelOf(entry);
   tube.loop = entry.loop;
   clearTimeout(tubeTimer);
   tubeTimer = setTimeout(() => {
@@ -107,7 +114,7 @@ function startSound(entry) {
     const track = getObj('jukeboxtrack', entry.ref);
     // A finished track can still say it is playing, and then would not start.
     track?.set({ playing: false, softstop: false });
-    track?.set({ playing: true, softstop: false, volume: entry.volume, loop: entry.loop });
+    track?.set({ playing: true, softstop: false, volume: levelOf(entry), loop: entry.loop });
   } else if (entry.source === 'youtube') {
     startTube(entry);
   } else {
@@ -171,7 +178,7 @@ function adjustSound(entry, { volume, loop }) {
     return;
   }
   if (entry.source === 'jukebox') {
-    getObj('jukeboxtrack', entry.ref)?.set({ volume, loop });
+    getObj('jukeboxtrack', entry.ref)?.set({ volume: levelOf(entry), loop });
   } else if (entry.source === 'youtube') {
     changeTube(entry);
   } else if (entry.sent && isConnected()) {
@@ -343,6 +350,26 @@ export function applyLevels(playlist) {
     }
   }
   flush();
+}
+
+/**
+ * Sets how loud the Jukebox or YouTube is for everyone, at once for what is playing.
+ *
+ * @param {string} source jukebox or youtube.
+ * @param {number} volume 0 to 100.
+ * @returns {void}
+ */
+export function setOverall(source, volume) {
+  getState()[OVERALL[source].key] = volume;
+  const { scene, over } = playing();
+  const live = [...scene.sounds, ...over].filter((e) => e.source === source && !e.due);
+  for (const entry of live) {
+    if (source === 'jukebox') {
+      getObj('jukeboxtrack', entry.ref)?.set({ volume: levelOf(entry) });
+    } else {
+      changeTube(entry);
+    }
+  }
 }
 
 /**

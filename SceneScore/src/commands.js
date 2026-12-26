@@ -1,7 +1,7 @@
 // The !scenescore command, for the GM's typing, buttons and extension.
 
 import { whisper, whisperError, whisperTarget, withoutCards } from './chat.js';
-import { API_PLAYER_ID, COMMAND, MAX_NAME, SOURCES, TRIGGERS } from './constants.js';
+import { API_PLAYER_ID, COMMAND, MAX_NAME, OVERALL, SOURCES, TRIGGERS } from './constants.js';
 import { updateHelp } from './help.js';
 import {
   extensionConnected,
@@ -30,9 +30,10 @@ import {
   sendStatus,
   sendTrigger,
   sendTriggers,
+  sendVolumes,
 } from './menu.js';
 import { schedulePanel } from './panel.js';
-import { applyLevels, forget, playSound, stopWhere } from './player.js';
+import { applyLevels, forget, playSound, setOverall, stopWhere } from './player.js';
 import {
   addSound,
   changePlaylist,
@@ -111,19 +112,36 @@ function doStop(words) {
   }
 }
 
-/** Sets Syrinscape's volume, or changes it by an amount: 80, +10 or -10. */
-function doVolume([raw]) {
+/**
+ * Sets how loud a source is for everyone, or changes it by an amount: 80, +10
+ * or -10. Without a source it is Syrinscape's; with nothing, it shows them all.
+ */
+function doVolume(words) {
+  if (!words.length) {
+    sendVolumes();
+    return;
+  }
+  const named = toText(words[0]).toLowerCase();
+  const isNamed = Object.hasOwn(OVERALL, named);
+  const source = isNamed ? named : 'syrinscape';
+  const raw = words[Number(isNamed)];
+  const { key, max } = OVERALL[source];
   const s = getState();
-  const amount = clampNumber(raw, -150, 150);
-  const from = /^[+-]/.test(raw || '') ? s.volume : 0;
+  const amount = clampNumber(raw, -max, max);
+  const from = /^[+-]/.test(raw || '') ? s[key] : 0;
+  const volume = clampNumber(from + amount, 0, max);
   if (amount === null) {
     refuse('badValue', { value: toText(raw) });
+  } else if (source !== 'syrinscape') {
+    setOverall(source, volume);
   } else if (isConnected()) {
-    const volume = clampNumber(from + amount, 0, 150);
     s.volume = volume;
     sendCue([{ action: 'volume', type: 'global', volume }]);
   } else {
     refuse('notConnected');
+  }
+  if (isNamed) {
+    sendVolumes();
   }
 }
 

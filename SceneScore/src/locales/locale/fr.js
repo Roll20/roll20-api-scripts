@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Boîte à sons',
     export: 'Export de SceneScore',
     import: 'Import dans SceneScore',
+    volume: 'Volume',
   },
   welcome: {
     body: '**SceneScore {version}** est installé. Créez une playlist, puis ajoutez un déclencheur qui la lance. Les pistes du Jukebox fonctionnent tout de suite. Syrinscape et YouTube nécessitent l’extension de navigateur SceneScore for Roll20.',
@@ -38,6 +39,9 @@ const TRANSLATION = {
       'La musique de fond joue une seule playlist à la fois et s’arrête quand son déclencheur prend fin. Les effets se superposent à elle.',
     add: '**Ajouter un son**',
     whole: '**Toute la playlist**',
+  },
+  volumes: {
+    body: 'Le volume de chaque source pour tout le monde. Celui du Jukebox ne concerne que les pistes lancées par SceneScore.',
   },
   sources: {
     mood: 'Ambiance Syrinscape',
@@ -276,7 +280,8 @@ const TRANSLATION = {
     auto: 'Rendre la musique aux déclencheurs.',
     stopall: 'Tout arrêter.',
     pause: 'Suspendre ou reprendre les déclencheurs.',
-    volume: 'Régler le volume de Syrinscape pour tout le monde, ou le monter ou le baisser.',
+    volume:
+      'Régler le volume de Syrinscape, du Jukebox ou de YouTube pour tout le monde, ou le monter ou le baisser. Sans rien après, la commande ouvre la carte Volume.',
     playlists: 'Afficher la liste des playlists.',
     new: 'Créer une playlist de musique de fond ou d’effets.',
     addSyrinscape: 'Ajouter une ambiance ou un élément Syrinscape à une playlist.',
@@ -393,6 +398,7 @@ const TRANSLATION = {
       points: [
         'La musique de fond joue une seule playlist à la fois et s’arrête quand son déclencheur prend fin. Les effets se superposent à elle.',
         'Chaque son a son propre volume et peut être joué en boucle ou une seule fois. La playlist entière a aussi un volume.',
+        '« Volume », dans le menu, règle séparément le volume de Syrinscape, du Jukebox et de YouTube pour tout le monde. Le volume du Jukebox ne concerne que les pistes lancées par SceneScore.',
         'Un délai fait commencer un son quelques secondes après le reste de sa playlist, comme le tonnerre après l’éclair.',
         'Une playlist peut jouer tous ses sons, ou un seul au hasard.',
         'Syrinscape répète de lui-même les ambiances, la musique et les SFX jusqu’à ce qu’on les arrête : « Une fois » est donc sans effet sur eux.',

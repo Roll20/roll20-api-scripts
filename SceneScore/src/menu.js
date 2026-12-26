@@ -13,6 +13,7 @@ import {
   COMMAND,
   HANDOUT_HELP_NAME,
   HELP_COMMANDS,
+  OVERALL,
   SCRIPT_VERSION,
   SETTINGS,
   SOUNDS_PER_CARD,
@@ -98,6 +99,7 @@ export function sendMainMenu() {
         playing.manual ? go('auto', `${COMMAND} auto`) : null,
         go('playlists', `${COMMAND} playlists`),
         go('triggers', `${COMMAND} triggers`),
+        buildSecondaryButton(tr('titles.volume'), `${COMMAND} volume`),
         go('board', `${COMMAND} board`),
         go('link', `${COMMAND} link ${ask('link')}`),
         go('status', `${COMMAND} status`),
@@ -106,6 +108,37 @@ export function sendMainMenu() {
       ]),
     ],
     { key: 'menu' }
+  );
+}
+
+/**
+ * Sends the card with how loud each source is for everyone. Syrinscape's can
+ * only be changed while the extension is connected.
+ *
+ * @returns {void}
+ */
+export function sendVolumes() {
+  const s = getState();
+  const rows = Object.entries(OVERALL)
+    .filter(([source]) => source !== 'syrinscape' || isConnected())
+    .map(([source, { key, max }]) => {
+      const levels = [150, 140, 130, 120, 110, ...PERCENTS].filter((v) => v <= max);
+      const choose = query(tr('titles.volume'), ...new Set([s[key], ...levels]));
+      const change = `${COMMAND} volume ${source} ${choose}`;
+      return {
+        label: tr(`sources.${source}`),
+        buttons: [go('percent', change, { volume: s[key] })],
+      };
+    });
+  whisper(
+    null,
+    tr('titles.volume'),
+    [
+      buildNote(tr('volumes.body')),
+      buildButtonRows(rows, { widths: [80] }),
+      buildButtonGrid([go('menu', COMMAND)], 1),
+    ],
+    { key: 'volume' }
   );
 }
 

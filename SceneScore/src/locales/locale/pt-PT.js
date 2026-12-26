@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Mesa de sons',
     export: 'Exportação do SceneScore',
     import: 'Importação para o SceneScore',
+    volume: 'Volume',
   },
   welcome: {
     body: 'O **SceneScore {version}** está instalado. Crie uma playlist e depois adicione um acionador que a ponha a tocar. As faixas do Jukebox tocam de imediato. O Syrinscape e o YouTube precisam da extensão de browser SceneScore for Roll20.',
@@ -37,6 +38,9 @@ const TRANSLATION = {
       'A música de fundo toca uma playlist de cada vez e para quando o seu acionador termina. Os efeitos tocam por cima.',
     add: '**Adicionar um som**',
     whole: '**Toda a playlist**',
+  },
+  volumes: {
+    body: 'O volume de cada fonte para todos. O do Jukebox só afeta as faixas que o SceneScore toca.',
   },
   sources: {
     mood: 'Ambiente do Syrinscape',
@@ -274,7 +278,8 @@ const TRANSLATION = {
     auto: 'Devolve a música aos acionadores.',
     stopall: 'Para tudo.',
     pause: 'Pausa ou retoma os acionadores.',
-    volume: 'Define o volume do Syrinscape para todos, ou aumenta-o ou diminui-o.',
+    volume:
+      'Define o volume do Syrinscape, do Jukebox ou do YouTube para todos, ou aumenta-o ou diminui-o. Sem nada a seguir, abre o cartão Volume.',
     playlists: 'Mostra a lista de playlists.',
     new: 'Cria uma playlist de música de fundo ou de efeitos.',
     addSyrinscape: 'Adiciona um ambiente ou um elemento do Syrinscape a uma playlist.',
@@ -386,6 +391,7 @@ const TRANSLATION = {
       points: [
         'A música de fundo toca uma playlist de cada vez e para quando o seu acionador termina. Os efeitos tocam por cima.',
         'Cada som tem o seu próprio volume e pode tocar em ciclo ou uma vez. A playlist inteira também tem um volume.',
+        '«Volume», no menu, define separadamente o volume do Syrinscape, do Jukebox e do YouTube para todos. O volume do Jukebox só afeta as faixas que o SceneScore toca.',
         'Um atraso faz um som começar alguns segundos depois do resto da playlist, como o trovão depois do relâmpago.',
         'Uma playlist pode tocar todos os seus sons, ou um ao acaso.',
         'O Syrinscape repete sozinho os ambientes, a música e os SFX até serem parados, por isso «Uma vez» não tem efeito neles.',

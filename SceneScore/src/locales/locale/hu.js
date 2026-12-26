@@ -12,6 +12,7 @@ const TRANSLATION = {
     board: 'Hangtábla',
     export: 'SceneScore exportálás',
     import: 'SceneScore importálás',
+    volume: 'Hangerő',
   },
   welcome: {
     body: 'A **SceneScore {version}** telepítve. Készíts egy lejátszási listát, majd adj hozzá egy indítót, amely lejátssza. A Jukebox számai azonnal működnek. A Syrinscape és a YouTube használatához a SceneScore for Roll20 böngészőbővítmény is kell.',
@@ -38,6 +39,9 @@ const TRANSLATION = {
       'Háttérzeneként egyszerre egy lejátszási lista szól, és leáll, amikor az indítója véget ér. Az effektek a zene fölött szólnak.',
     add: '**Hang hozzáadása**',
     whole: '**Teljes lejátszási lista**',
+  },
+  volumes: {
+    body: 'Az egyes források hangereje mindenkinél. A Jukebox hangereje csak a SceneScore által lejátszott számokra vonatkozik.',
   },
   sources: {
     mood: 'Syrinscape-hangulat',
@@ -275,7 +279,8 @@ const TRANSLATION = {
     auto: 'A zene visszaadása az indítóknak.',
     stopall: 'Minden leállítása.',
     pause: 'Az indítók szüneteltetése vagy folytatása.',
-    volume: 'A Syrinscape hangerejének beállítása mindenkinél, vagy módosítása adott értékkel.',
+    volume:
+      'A Syrinscape, a Jukebox vagy a YouTube hangerejének beállítása mindenkinél, vagy módosítása adott értékkel. Ha semmit sem írsz utána, a parancs a Hangerő kártyát nyitja meg.',
     playlists: 'A lejátszási listák felsorolása.',
     new: 'Háttérzenéből vagy effektekből álló lejátszási lista készítése.',
     addSyrinscape: 'Syrinscape-hangulat vagy -elem hozzáadása egy lejátszási listához.',
@@ -391,6 +396,7 @@ const TRANSLATION = {
       points: [
         'Háttérzeneként egyszerre egy lejátszási lista szól, és leáll, amikor az indítója véget ér. Az effektek a zene fölött szólnak.',
         'Minden hangnak saját hangereje van, és szólhat ismétlődve vagy egyszer. A teljes lejátszási listának is van hangereje.',
+        'A menü Hangerő gombjával külön-külön beállíthatod, milyen hangosan szóljon mindenkinél a Syrinscape, a Jukebox és a YouTube. A Jukebox hangereje csak a SceneScore által lejátszott számokra vonatkozik.',
         'A késleltetéssel egy hang néhány másodperccel a lejátszási lista többi része után indul, mint a mennydörgés a villám után.',
         'Egy lejátszási lista lejátszhatja az összes hangját, vagy egyet véletlenszerűen.',
         'A Syrinscape magától ismétli a hangulatokat, a zenét és az SFX-eket, amíg le nem állítod őket, ezért ezeknél az egyszeri lejátszásnak nincs hatása.',
