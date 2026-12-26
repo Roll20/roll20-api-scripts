@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Condition Tracker
  * Script: ConditionTracker.js
- * Version: 1.6.0
- * Built: 2026-12-22T12:13:14.875Z
+ * Version: 1.7.0
+ * Built: 2026-12-26T04:41:46.706Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -255,8 +255,8 @@ const ConditionTrackerMod = (() => {
   const SUPPORTED_LOCALE_LIST = SUPPORTED_LOCALES.map((code) => LOCALE_LABELS[code]).join(' / ');
 
   const SCRIPT_NAME = 'Condition Tracker';
-  const SCRIPT_VERSION = '1.6.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-22T12:13:14.875Z';
+  const SCRIPT_VERSION = '1.7.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-26T04:41:46.706Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -1523,6 +1523,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 rondtes',
             'Vaste aftelling; verminder met een elke keer as die betrokke token se beurt eindig',
           ],
+          ['Aantal rondtes', 'Enige heelgetal wat jy intik, soos 100; tel op dieselfde manier af'],
           [
             'Begin van bron se volgende beurt',
             'Verval sodra die bron-token se volgende beurt begin (Help, Ontwyk en soortgelyke effekte)',
@@ -3045,6 +3046,10 @@ const ConditionTrackerMod = (() => {
             'Compte enrere fix; disminueix en un cada fi de torn de la fitxa de referència',
           ],
           [
+            'Nombre de rondes',
+            'Qualsevol nombre enter que escriguis, com ara 100; fa el compte enrere de la mateixa manera',
+          ],
+          [
             "Inici del proper torn de l'origen",
             "Expira tan bon punt comença el proper torn de la fitxa d'origen (Ajuda, Esquiva i efectes similars)",
           ],
@@ -4460,6 +4465,7 @@ const ConditionTrackerMod = (() => {
           ['目標下一回合結束時', '目標指示物在先攻中的下一回合結束時到期'],
           ['來源下一回合結束時', '來源指示物在先攻中的下一回合結束時到期'],
           ['1 / 2 / 3 / 10 輪', '固定倒數；每次錨定指示物回合結束遞減一次'],
+          ['輪數', '您輸入的任何整數，例如 100；以相同方式倒數'],
           ['來源下一回合開始時', '來源指示物的下一回合一開始即到期（協助、閃避及類似效果）'],
         ],
       },
@@ -5880,6 +5886,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 kol',
             'Pevný odpočet; snižuje se o jedno na konci každého tahu žetonu, na který je efekt vázán',
           ],
+          ['Počet kol', 'Libovolné celé číslo, které zadáte, například 100; odpočítává se stejně'],
           [
             'Začátek příštího tahu zdroje',
             'Vyprší, jakmile začne příští tah zdrojového žetonu (Pomoc, Úhyb a podobné efekty)',
@@ -7363,6 +7370,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 runder',
             'Fast nedtælling; tæller én ned, hver gang ankertokenets tur slutter',
+          ],
+          [
+            'Antal runder',
+            'Et hvilket som helst helt tal, du skriver, f.eks. 100; tæller ned på samme måde',
           ],
           [
             'Starten af kildens næste tur',
@@ -8881,6 +8892,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 rondes',
             'Vaste aftelling; gaat één omlaag telkens wanneer de beurt van het bijbehorende token eindigt',
           ],
+          ['Aantal rondes', 'Elk geheel getal dat je typt, zoals 100; telt op dezelfde manier af'],
           [
             'Begin van de volgende beurt van de bron',
             'Verloopt zodra de volgende beurt van het bron-token begint (Hulp, Ontwijken en soortgelijke effecten)',
@@ -10388,6 +10400,10 @@ const ConditionTrackerMod = (() => {
           ],
           ['1 / 2 / 3 / 10 rounds', 'Fixed countdown; one decrement per anchor-token turn-end'],
           [
+            'Number of rounds',
+            'Any whole number you type, such as 100; counts down in the same way',
+          ],
+          [
             "Start of source's next turn",
             "Expires as soon as the source token's next turn begins (Help, Dodge, and similar effects)",
           ],
@@ -11874,6 +11890,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 kierrosta',
             'Kiinteä laskuri; vähenee yhdellä aina ankkuri-tokenin vuoron päättyessä',
+          ],
+          [
+            'Kierrosten määrä',
+            'Mikä tahansa kirjoittamasi kokonaisluku, kuten 100; laskee alaspäin samalla tavalla',
           ],
           [
             'Lähteen seuraavan vuoron alussa',
@@ -13391,6 +13411,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rounds',
             'Compte à rebours fixe ; diminue de un à chaque fin de tour du jeton de référence',
+          ],
+          [
+            'Nombre de rounds',
+            'Tout nombre entier que vous saisissez, par exemple 100 ; le décompte se fait de la même façon',
           ],
           [
             'Début du prochain tour de la source',
@@ -14933,6 +14957,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 Runden',
             'Fester Countdown; verringert sich um eins, wenn der Zug des zugehörigen Tokens endet',
+          ],
+          [
+            'Anzahl der Runden',
+            'Jede eingegebene ganze Zahl, zum Beispiel 100; zählt auf dieselbe Weise herunter',
           ],
           [
             'Beginn des nächsten Zugs der Quelle',
@@ -16485,6 +16513,10 @@ const ConditionTrackerMod = (() => {
             'Αντίστροφη μέτρηση: μείον ένα στο τέλος κάθε σειράς του πιονιού αναφοράς',
           ],
           [
+            'Αριθμός γύρων',
+            'Οποιοσδήποτε ακέραιος αριθμός πληκτρολογήσετε, όπως 100· μετρά αντίστροφα με τον ίδιο τρόπο',
+          ],
+          [
             'Έναρξη επόμενης σειράς πηγής',
             'Λήγει μόλις ξεκινήσει η επόμενη σειρά του πιονιού πηγής (Βοήθεια, Αποφυγή και παρόμοια εφέ)',
           ],
@@ -17921,6 +17953,7 @@ const ConditionTrackerMod = (() => {
           ['סוף התור הבא של היעד', 'פג בסוף התור הבא של אסימון היעד'],
           ['סוף התור הבא של המקור', 'פג בסוף התור הבא של אסימון המקור'],
           ['1 / 2 / 3 / 10 סיבובים', 'ספירה לאחור קבועה; הפחתה אחת בסוף כל תור של אסימון העוגן'],
+          ['מספר סיבובים', 'כל מספר שלם שתקלידו, למשל 100; הספירה לאחור פועלת באותו אופן'],
           [
             'תחילת התור הבא של המקור',
             'פג ברגע שהתור הבא של אסימון המקור מתחיל (עזרה, התחמקות ואפקטים דומים)',
@@ -19394,6 +19427,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 kör',
             'Rögzített visszaszámlálás; eggyel csökken annak a tokennek minden fordulója végén, amelyikhez a hatás kötődik',
           ],
+          ['Körök száma', 'Bármilyen beírt egész szám, például 100; ugyanúgy számol vissza'],
           [
             'A forrás következő fordulójának kezdete',
             'Lejár, amint a forrástoken következő fordulója elkezdődik (Segítség, Kitérés és hasonló hatások)',
@@ -20932,6 +20966,10 @@ const ConditionTrackerMod = (() => {
             'Conto alla rovescia fisso; diminuisce di uno a ogni fine turno del token di riferimento',
           ],
           [
+            'Numero di round',
+            'Qualsiasi numero intero digitato, ad esempio 100; il conto alla rovescia funziona allo stesso modo',
+          ],
+          [
             'Inizio del prossimo turno della fonte',
             'Scade non appena inizia il prossimo turno del token fonte (Aiuto, Schivata ed effetti simili)',
           ],
@@ -22422,6 +22460,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 ラウンド',
             '固定のカウントダウン。基準となるトークンのターンが終わるたびに1減少',
           ],
+          ['ラウンド数', '100など、入力した任意の整数。同じ方法でカウントダウンします'],
           [
             'ソースの次のターン開始時',
             'ソーストークンの次のターンが始まった時点で失効（援助、回避など）',
@@ -23854,6 +23893,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10라운드',
             '고정 카운트다운. 기준 토큰의 턴이 종료될 때마다 1씩 감소합니다.',
           ],
+          ['라운드 수', '100처럼 직접 입력한 정수. 같은 방식으로 카운트다운합니다.'],
           [
             '근원의 다음 턴 시작 시',
             '근원 토큰의 다음 턴이 시작되자마자 만료됩니다(돕기, 회피 및 유사한 효과).',
@@ -25338,6 +25378,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rund',
             'Stałe odliczanie; zmniejsza się o jeden na końcu każdej tury żetonu, z którym powiązano efekt',
+          ],
+          [
+            'Liczba rund',
+            'Dowolna wpisana liczba całkowita, na przykład 100; odliczanie działa tak samo',
           ],
           [
             'Początek następnej tury źródła',
@@ -26854,6 +26898,10 @@ const ConditionTrackerMod = (() => {
             'Contagem decrescente fixa; diminui um a cada fim de turno do token âncora',
           ],
           [
+            'Número de rondas',
+            'Qualquer número inteiro que escreva, como 100; a contagem decrescente funciona da mesma forma',
+          ],
+          [
             'Início do próximo turno da origem',
             'Expira assim que o próximo turno do token de origem começa (Ajuda, Esquiva e efeitos semelhantes)',
           ],
@@ -28364,6 +28412,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rodadas',
             'Contagem regressiva fixa; diminui um a cada fim de turno do token âncora',
+          ],
+          [
+            'Número de rodadas',
+            'Qualquer número inteiro que você digitar, como 100; a contagem regressiva funciona da mesma forma',
           ],
           [
             'Início do próximo turno da origem',
@@ -29896,6 +29948,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 раундов',
             'Обратный отсчёт: минус один в конце каждого хода опорного токена',
           ],
+          ['Количество раундов', 'Любое введённое целое число, например 100; отсчёт идёт так же'],
           [
             'Начало следующего хода источника',
             'Истекает, как только начинается следующий ход токена источника (Помощь, Уклонение и подобные эффекты)',
@@ -31417,6 +31470,10 @@ const ConditionTrackerMod = (() => {
             'Cuenta atrás fija; se reduce en uno al final de cada turno de la ficha ancla',
           ],
           [
+            'Número de rondas',
+            'Cualquier número entero que escribas, como 100; la cuenta atrás funciona igual',
+          ],
+          [
             'Inicio del próximo turno del origen',
             'Expira en cuanto comienza el próximo turno de la ficha de origen (Ayuda, Esquiva y efectos similares)',
           ],
@@ -32926,6 +32983,10 @@ const ConditionTrackerMod = (() => {
           ['Slutet av källans nästa tur', 'Löper ut när källtokens nästa tur slutar i initiativet'],
           ['1 / 2 / 3 / 10 rundor', 'Fast nedräkning; ett steg varje gång ankartokens tur slutar'],
           [
+            'Antal rundor',
+            'Valfritt heltal som du skriver in, till exempel 100; räknar ned på samma sätt',
+          ],
+          [
             'Början av källans nästa tur',
             'Löper ut så snart källtokens nästa tur börjar (Hjälp, Dodge och liknande effekter)',
           ],
@@ -34427,6 +34488,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 raunt',
             'Sabit geri sayım; bağlı olduğu tokenın her tur sonunda bir azalır',
+          ],
+          [
+            'Raunt sayısı',
+            'Yazdığınız herhangi bir tam sayı, örneğin 100; aynı şekilde geri sayar',
           ],
           [
             'Kaynağın sonraki turunun başı',
@@ -35936,6 +36001,7 @@ const ConditionTrackerMod = (() => {
             '1 / 2 / 3 / 10 раундів',
             'Зворотний відлік: мінус один наприкінці кожного ходу опорного токена',
           ],
+          ['Кількість раундів', 'Будь-яке введене ціле число, наприклад 100; відлік іде так само'],
           [
             'Початок наступного ходу джерела',
             'Завершується, щойно починається наступний хід токена джерела (Допомога, Ухилення та подібні ефекти)',
@@ -51085,7 +51151,8 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
-   * Whispers a button with native query dialogs for effect text and duration.
+   * Whispers buttons with native query dialogs for effect text and duration: one
+   * offers the usual durations in a list, the other takes any number of rounds.
    *
    * Used for Spell, Ability, and Other when description or duration is missing
    * and cannot be collected through the wizard button flow.
@@ -51101,24 +51168,31 @@ const ConditionTrackerMod = (() => {
     const targetId = toText(args.target);
     const targetsRaw = toText(args.targets);
     const langRaw = toText(args.lang);
-    const durationQuery = buildDurationQuery(toText(args.duration));
+    const givenDuration = toText(args.duration);
+    const givenRounds = parseRoundCount(normalizeKey(givenDuration));
+    const roundsPrompt = t('ui.dur.customPrompt', locale);
     const label = getConditionLabel(condition, locale);
     const prompt =
       condition === 'Other'
         ? t('ui.wizard.otherText', locale)
         : t('ui.wizard.effectDetails', locale, { condition: label });
-    const parts = [
-      `--source ${sourceId}`,
-      targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
-      `--condition ${condition}`,
-      ...buildEffectOptionParts(args),
-      `--other ?{${prompt}|}`,
-      `--duration ${durationQuery}`,
-    ];
-    if (langRaw) parts.push(`--lang ${langRaw}`);
-    const cmd = buildCommand(parts);
+    const command = (duration) =>
+      buildCommand([
+        `--source ${sourceId}`,
+        targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
+        `--condition ${condition}`,
+        ...buildEffectOptionParts(args),
+        `--other ?{${prompt}|}`,
+        `--duration ${duration}`,
+        ...(langRaw ? [`--lang ${langRaw}`] : []),
+      ]);
+    const enterDetails = t('ui.wizard.enterDetails', locale);
     whisper(playerId, t('ui.wizard.applyEffectTitle', locale, { condition: label }), [
-      buildButton(t('ui.wizard.enterDetails', locale), cmd),
+      buildButton(enterDetails, command(buildDurationQuery(givenDuration))),
+      buildButton(
+        `${enterDetails} (${roundsPrompt})`,
+        command(`?{${roundsPrompt}|${givenRounds || 10}} rounds`)
+      ),
     ]);
   }
 
