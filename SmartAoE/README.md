@@ -45,6 +45,7 @@ Spell templates are ready-made shapes for common area spells and attacks from th
 - Select the caster's token and run `!smartaoe spells` (or click **Spell templates** in `!smartaoe menu`) for a menu of the spells in the **Spell rules** setting's book, with Tasha's. `!smartaoe spells 2014`, `2024`, `tce` or `all` shows another list.
 - `!smartaoe spells macro` makes an **AoESpells** macro for you, shown as a token action, that opens the menu.
 - `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire` draws one with your own parameters. Names are matched without spaces or case, so `!smartaoe spell cone of cold` works too.
+- With nothing added, the results card shows only who is inside the area, with dashes instead of rolls. The same goes for the plain shapes of `!smartaoe shapes`.
 - With **Spell rules** set to 2024, every template uses `--minGridArea|0.5` (a square counts when half of it is covered); with 2014 only spheres do, as in the 2014 _Dungeon Master's Guide_. Sizes that changed between the books, such as _Sleep_, follow the setting.
 - Areas marked ⟳ last: their control token stays after a trigger so you can use Trigger-Target (`!smartquery`) for a creature that enters the area or starts its turn there. Others use `--instant|true` and are removed once triggered; add `--instant|false` to keep one.
 - Spheres and cubes float (move the control token to place them). Emanations, such as _Spirit Guardians_, move with the caster.
@@ -500,7 +501,7 @@ SmartAoE works on gridded pages only. These summaries are a guide; check your ru
 
 ## Jumpgate
 
-SmartAoE's saves, damage and markers work in Jumpgate games. Roll20 puts every new drawing on top, so the AoE squares can cover the **tokens inside the AoE** and make them hard to select ([forum report](https://app.roll20.net/forum/post/12193888/script-smartaoe-anyone-using-it-in-a-jumpgate-campaign-successfully)). The **control token** is brought back to the top each time the AoE is drawn, so you can always pick it up and move it.
+SmartAoE's saves, damage and markers work in Jumpgate games. Roll20 puts every new drawing on top, so the AoE squares can cover the **tokens inside the AoE** and make them hard to select ([forum report](https://app.roll20.net/forum/post/12193888/script-smartaoe-anyone-using-it-in-a-jumpgate-campaign-successfully)). The **control token** is brought back to the top each time the AoE is drawn, so you can always pick it up and move it. Jumpgate needs about half a second after a draw before that can be done.
 
 If the squares are in the way of other tokens:
 
@@ -540,7 +541,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 ## Development
 
 - The code follows conventions such as: `'use strict'`, section headers, a JSDoc block on every function, one handler per chat command (see `COMMAND_HANDLERS`), and Prettier formatting with the bundled `.prettierrc`.
-- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.2.1/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
+- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.2.2/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
 - Run through [TESTING.md](TESTING.md) in a live game before a release.
 
 ---

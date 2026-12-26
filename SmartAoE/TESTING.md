@@ -17,9 +17,9 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
 ## Install and handout
 
 1. Restart the sandbox.
-   - Expected: The console logs `SmartAoE v1.2.1 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
+   - Expected: The console logs `SmartAoE v1.2.2 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
 2. Open the Journal.
-   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.2.1, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
+   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.2.2, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
 3. Run `!smarthelp`.
    - Expected: A whisper with a link that opens the handout; no second handout is created.
 4. On a fresh game, the first start whispers the GM a welcome card; a second restart says nothing. Run `!smartaoe set showReadyMessage on` and restart: a ready card with Menu, Help, Settings and Hide at load. Check both cards in Roll20's light and dark themes.
@@ -49,7 +49,7 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
    - Expected: A control token (reticle) appears; moving it draws the red squares of a 10 ft circle.
    - Before moving it, run `!smarttrigger <controlTokenID>`. Expected: A whisper to move the control token first (before 1.0.1: "Cannot read properties of undefined (reading 'x')").
 2. Select the control token and run `!smarttrigger` (or the Trigger-ALL token action).
-   - Expected: A results card listing the creatures inside.
+   - Expected: A results card listing the creatures inside. For a spell template with nothing added, the roll, P/F and damage are dashes and a line says how to add a save and damage (before 1.2.2: 0, F and 0).
 3. In Jumpgate, click one of the red squares (not the reticle) to select it, then run `!smarttrigger`.
    - Expected: The AoE still triggers (no "Cannot read properties of undefined" error).
 4. Run `!smarttrigger <controlTokenID>` with nothing selected, then `!smarttrigger <controlTokenID> nosuchtoken`.
@@ -59,7 +59,7 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
 6. Set the page to 18.5 x 12.5 squares, then make a `5econe` and move its control token.
    - Expected: The covered squares line up with the map's grid (before 1.1.2 they were half a square off).
 7. Drag a control token by its centre several times without reselecting anything, then draw a second AoE that overlaps it and move that one too.
-   - Expected: Each drag picks up the control token, never a square; both control tokens stay above both AoEs' squares.
+   - Expected: Each drag picks up the control token, never a square; both control tokens stay above both AoEs' squares. In Jumpgate wait a second after each draw; the very first drag of a new AoE picks up the control token too (before 1.2.2 it picked up the first square).
 8. Trigger an AoE with `--autoApply|true` on a normal token and one on the GM layer, then run `!smartaoe spell nonsense`.
    - Expected: The results, the GM's results, the damage and the error are all cards of the same width with the icon in the header; the error has a red line and light red text. Check them in Roll20's light and dark themes.
 9. Run `!smarttrigger` with nothing selected.

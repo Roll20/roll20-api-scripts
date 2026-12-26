@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.2.2] - 2026-12-26
+
+### Fixed
+
+- **The control token really is on top of the squares in Jumpgate.** 1.1.2 brought it to the front straight after drawing, but Jumpgate puts new drawings in the page's order a moment later, above the control token, and leaves the last one out of the order, which shows it on top of everything. So the first drag of a new AoE often picked up its square instead of the control token. SmartAoE now looks at the page's order again until the control tokens of all AoEs on the page are on top. This takes about half a second after a draw.
+- The first square of a new AoE, and an `--aoeImage`, go under the caster in Jumpgate as they were meant to.
+- **No more made-up zeros on the results card.** An AoE with no save showed a save roll of 0. It now shows a dash. An AoE with no save, damage or marker, such as a spell template or a plain shape with nothing added, shows dashes for the save and damage too, with a line that says how to add them. You can still click the damage to type an amount.
+
 ## [1.2.1] - 2026-12-25
 
 ### Fixed

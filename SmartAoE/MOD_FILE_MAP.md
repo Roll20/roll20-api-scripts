@@ -20,6 +20,7 @@ Where each part of the Mod lives in `src/`.
 | `links.js`    | AoE links in `state.SmartAoE`: making, updating, finding and resetting them |
 | `paths.js`    | Spawning control tokens and building the outline paths of each shape        |
 | `map.js`      | Redrawing an AoE's squares when its control or origin token moves           |
+| `layering.js` | Keeping the control tokens above the drawings, once Roll20 has ordered them |
 | `geometry.js` | Grid maths: which squares a circle, cone, square, line or wall covers       |
 | `walls.js`    | Dynamic lighting walls, doors and windows for `--blockedBy\|walls`          |
 | `points.js`   | The point type                                                              |
