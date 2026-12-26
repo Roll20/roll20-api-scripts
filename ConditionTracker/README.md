@@ -111,9 +111,9 @@ All commands are GM-only except `--help`.
 2. **Subject** — for Spell, Ability, and Other only: all named tokens on the active page plus a **None** button.
 3. **Source token** — all named tokens on the active page shown as buttons.
 4. **Target token** — same named token list.
-5. **Duration** — standard duration options as buttons; clicking one applies the condition immediately.
+5. **Duration** — standard duration options as buttons; clicking one applies the condition immediately. **Custom** asks for any number of rounds.
 
-For **Spell**, **Ability**, and **Other** conditions, a button is shown that opens native Roll20 query dialogs to collect the effect description and duration.
+For **Spell**, **Ability**, and **Other** conditions, two buttons open native Roll20 query dialogs to collect the effect description and duration. **Enter effect details** offers the usual durations in a list; **Enter effect details (Number of rounds)** lets you type any number of rounds, such as 100.
 
 **Exhaustion** asks only which creature gains it, and adds a level as a [saved effect](#saved-effects).
 
@@ -518,7 +518,7 @@ Supported durations:
 - `2 rounds`
 - `3 rounds`
 - `10 rounds`
-- Other positive numeric round counts such as `5 rounds`
+- Any other whole number of rounds, such as `5 rounds` or `100 rounds`
 
 Durations are updated when the Turn Tracker advances from one token to another. Round counts are anchored to the target token's turn. `Start of source's next turn` expires as soon as the source token reaches the top of the Turn Tracker again.
 

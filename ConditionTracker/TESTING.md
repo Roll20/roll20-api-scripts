@@ -107,7 +107,9 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
    - Apply `Start of source's next turn`. Expected: Condition expires as soon as the source's next tracked turn begins.
 3. Apply `2 rounds`.
    - Expected: Condition expires after two target turn endings.
-4. Change Turn Tracker values without advancing the first token.
+4. In the wizard choose **Spell**, then a source and target, and click **Enter effect details (Number of rounds)**. Type a description and `100`.
+   - Expected: The effect is applied and its row shows 100 rounds (101 if it is the target's turn).
+5. Change Turn Tracker values without advancing the first token.
    - Expected: Duration does not over-trigger.
 
 ## HP Cleanup

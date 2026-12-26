@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - Unreleased
+
+### Added
+
+- **Any number of rounds for spells, abilities and other effects.** The wizard's last step has a second button, **Enter effect details (Number of rounds)**, that lets you type how many rounds the effect lasts, such as 100. Before, the list stopped at 10 rounds.
+- The Help handout's Duration Options mention typed round counts, in all 23 languages too.
+
 ## [1.6.0] - 2026-12-22
 
 Condition Tracker can now hold your own conditions beside the built-in ones, and D&D 5e gets the two that were missing from its wizard: Deafened and Exhaustion.
