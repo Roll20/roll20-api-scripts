@@ -1091,6 +1091,10 @@ const TRANSLATION = {
           'Fast nedtælling; tæller én ned, hver gang ankertokenets tur slutter',
         ],
         [
+          'Antal runder',
+          'Et hvilket som helst helt tal, du skriver, f.eks. 100; tæller ned på samme måde',
+        ],
+        [
           'Starten af kildens næste tur',
           'Udløber, så snart kildetokenets næste tur begynder (Hjælp, Dodge og lignende effekter)',
         ],

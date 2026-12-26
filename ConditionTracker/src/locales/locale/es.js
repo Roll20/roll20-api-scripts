@@ -1127,6 +1127,10 @@ const TRANSLATION = {
           'Cuenta atrás fija; se reduce en uno al final de cada turno de la ficha ancla',
         ],
         [
+          'Número de rondas',
+          'Cualquier número entero que escribas, como 100; la cuenta atrás funciona igual',
+        ],
+        [
           'Inicio del próximo turno del origen',
           'Expira en cuanto comienza el próximo turno de la ficha de origen (Ayuda, Esquiva y efectos similares)',
         ],

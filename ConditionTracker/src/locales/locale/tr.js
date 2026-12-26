@@ -1102,6 +1102,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 raunt',
           'Sabit geri sayım; bağlı olduğu tokenın her tur sonunda bir azalır',
         ],
+        ['Raunt sayısı', 'Yazdığınız herhangi bir tam sayı, örneğin 100; aynı şekilde geri sayar'],
         [
           'Kaynağın sonraki turunun başı',
           'Kaynak tokenın bir sonraki turu başlar başlamaz sona erer (Yardım, Kaçınma ve benzeri etkiler)',

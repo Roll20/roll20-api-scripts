@@ -1121,6 +1121,10 @@ const TRANSLATION = {
           'Compte à rebours fixe ; diminue de un à chaque fin de tour du jeton de référence',
         ],
         [
+          'Nombre de rounds',
+          'Tout nombre entier que vous saisissez, par exemple 100 ; le décompte se fait de la même façon',
+        ],
+        [
           'Début du prochain tour de la source',
           'Expire dès le début du prochain tour du jeton source (Aide, Esquive et effets similaires)',
         ],

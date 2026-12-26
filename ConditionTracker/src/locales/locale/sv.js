@@ -1093,6 +1093,10 @@ const TRANSLATION = {
         ['Slutet av källans nästa tur', 'Löper ut när källtokens nästa tur slutar i initiativet'],
         ['1 / 2 / 3 / 10 rundor', 'Fast nedräkning; ett steg varje gång ankartokens tur slutar'],
         [
+          'Antal rundor',
+          'Valfritt heltal som du skriver in, till exempel 100; räknar ned på samma sätt',
+        ],
+        [
           'Början av källans nästa tur',
           'Löper ut så snart källtokens nästa tur börjar (Hjälp, Dodge och liknande effekter)',
         ],

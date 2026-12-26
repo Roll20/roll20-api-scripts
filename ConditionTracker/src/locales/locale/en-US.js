@@ -1107,6 +1107,7 @@ const TRANSLATION = {
           "Expires when the source token's next turn ends in initiative",
         ],
         ['1 / 2 / 3 / 10 rounds', 'Fixed countdown; one decrement per anchor-token turn-end'],
+        ['Number of rounds', 'Any whole number you type, such as 100; counts down in the same way'],
         [
           "Start of source's next turn",
           "Expires as soon as the source token's next turn begins (Help, Dodge, and similar effects)",

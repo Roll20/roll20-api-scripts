@@ -1104,6 +1104,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 rondtes',
           'Vaste aftelling; verminder met een elke keer as die betrokke token se beurt eindig',
         ],
+        ['Aantal rondtes', 'Enige heelgetal wat jy intik, soos 100; tel op dieselfde manier af'],
         [
           'Begin van bron se volgende beurt',
           'Verval sodra die bron-token se volgende beurt begin (Help, Ontwyk en soortgelyke effekte)',

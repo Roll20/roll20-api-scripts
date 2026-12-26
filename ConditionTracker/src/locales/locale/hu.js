@@ -1119,6 +1119,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 kör',
           'Rögzített visszaszámlálás; eggyel csökken annak a tokennek minden fordulója végén, amelyikhez a hatás kötődik',
         ],
+        ['Körök száma', 'Bármilyen beírt egész szám, például 100; ugyanúgy számol vissza'],
         [
           'A forrás következő fordulójának kezdete',
           'Lejár, amint a forrástoken következő fordulója elkezdődik (Segítség, Kitérés és hasonló hatások)',

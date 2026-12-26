@@ -1122,6 +1122,10 @@ const TRANSLATION = {
           'Contagem decrescente fixa; diminui um a cada fim de turno do token âncora',
         ],
         [
+          'Número de rondas',
+          'Qualquer número inteiro que escreva, como 100; a contagem decrescente funciona da mesma forma',
+        ],
+        [
           'Início do próximo turno da origem',
           'Expira assim que o próximo turno do token de origem começa (Ajuda, Esquiva e efeitos semelhantes)',
         ],

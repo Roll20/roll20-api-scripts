@@ -1105,6 +1105,10 @@ const TRANSLATION = {
           'Stałe odliczanie; zmniejsza się o jeden na końcu każdej tury żetonu, z którym powiązano efekt',
         ],
         [
+          'Liczba rund',
+          'Dowolna wpisana liczba całkowita, na przykład 100; odliczanie działa tak samo',
+        ],
+        [
           'Początek następnej tury źródła',
           'Wygasa wraz z rozpoczęciem następnej tury żetonu źródła (Pomoc, Unik i podobne efekty)',
         ],

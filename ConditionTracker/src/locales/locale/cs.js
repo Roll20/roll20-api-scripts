@@ -1081,6 +1081,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 kol',
           'Pevný odpočet; snižuje se o jedno na konci každého tahu žetonu, na který je efekt vázán',
         ],
+        ['Počet kol', 'Libovolné celé číslo, které zadáte, například 100; odpočítává se stejně'],
         [
           'Začátek příštího tahu zdroje',
           'Vyprší, jakmile začne příští tah zdrojového žetonu (Pomoc, Úhyb a podobné efekty)',

@@ -1130,6 +1130,10 @@ const TRANSLATION = {
           'Conto alla rovescia fisso; diminuisce di uno a ogni fine turno del token di riferimento',
         ],
         [
+          'Numero di round',
+          'Qualsiasi numero intero digitato, ad esempio 100; il conto alla rovescia funziona allo stesso modo',
+        ],
+        [
           'Inizio del prossimo turno della fonte',
           'Scade non appena inizia il prossimo turno del token fonte (Aiuto, Schivata ed effetti simili)',
         ],

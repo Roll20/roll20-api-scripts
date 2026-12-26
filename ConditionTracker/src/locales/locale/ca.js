@@ -1118,6 +1118,10 @@ const TRANSLATION = {
           'Compte enrere fix; disminueix en un cada fi de torn de la fitxa de referència',
         ],
         [
+          'Nombre de rondes',
+          'Qualsevol nombre enter que escriguis, com ara 100; fa el compte enrere de la mateixa manera',
+        ],
+        [
           "Inici del proper torn de l'origen",
           "Expira tan bon punt comença el proper torn de la fitxa d'origen (Ajuda, Esquiva i efectes similars)",
         ],

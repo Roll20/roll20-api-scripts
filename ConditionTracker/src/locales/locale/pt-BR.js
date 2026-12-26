@@ -1105,6 +1105,10 @@ const TRANSLATION = {
           'Contagem regressiva fixa; diminui um a cada fim de turno do token âncora',
         ],
         [
+          'Número de rodadas',
+          'Qualquer número inteiro que você digitar, como 100; a contagem regressiva funciona da mesma forma',
+        ],
+        [
           'Início do próximo turno da origem',
           'Expira assim que o próximo turno do token de origem começa (Ajuda, Esquiva e efeitos semelhantes)',
         ],

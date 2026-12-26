@@ -1129,6 +1129,10 @@ const TRANSLATION = {
           'Fester Countdown; verringert sich um eins, wenn der Zug des zugehörigen Tokens endet',
         ],
         [
+          'Anzahl der Runden',
+          'Jede eingegebene ganze Zahl, zum Beispiel 100; zählt auf dieselbe Weise herunter',
+        ],
+        [
           'Beginn des nächsten Zugs der Quelle',
           'Läuft ab, sobald der nächste Zug des Quell-Tokens beginnt (Helfen, Ausweichen und ähnliche Effekte)',
         ],

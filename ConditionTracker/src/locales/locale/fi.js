@@ -1106,6 +1106,10 @@ const TRANSLATION = {
           'Kiinteä laskuri; vähenee yhdellä aina ankkuri-tokenin vuoron päättyessä',
         ],
         [
+          'Kierrosten määrä',
+          'Mikä tahansa kirjoittamasi kokonaisluku, kuten 100; laskee alaspäin samalla tavalla',
+        ],
+        [
           'Lähteen seuraavan vuoron alussa',
           'Päättyy heti, kun lähde-tokenin seuraava vuoro alkaa (Auttaminen, Dodge ja vastaavat vaikutukset)',
         ],

@@ -1119,6 +1119,7 @@ const TRANSLATION = {
           '1 / 2 / 3 / 10 rondes',
           'Vaste aftelling; gaat één omlaag telkens wanneer de beurt van het bijbehorende token eindigt',
         ],
+        ['Aantal rondes', 'Elk geheel getal dat je typt, zoals 100; telt op dezelfde manier af'],
         [
           'Begin van de volgende beurt van de bron',
           'Verloopt zodra de volgende beurt van het bron-token begint (Hulp, Ontwijken en soortgelijke effecten)',
