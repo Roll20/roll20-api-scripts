@@ -177,7 +177,8 @@ export function sendPlain(playerId) {
 }
 
 /**
- * Sends a public message with no marker: the extension never moves it.
+ * Sends a public message with no marker: the extension moves it only when set to
+ * include Mods' public messages.
  *
  * @returns {void}
  */

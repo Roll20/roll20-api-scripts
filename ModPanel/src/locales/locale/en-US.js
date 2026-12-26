@@ -36,7 +36,8 @@ const TRANSLATION = {
     plainFirst:
       'Plain whisper A, with no marker. The extension moves it as a card from a Mod, unless "{sender}" is in its list of senders never to move.',
     plainSecond: 'Plain whisper B, from the same sender, so Roll20 leaves out the name.',
-    publicBody: 'A public message, sent to everyone with no marker. The extension never moves it.',
+    publicBody:
+      "A public message, sent to everyone with no marker. It stays in chat, unless you tick Include public messages from Mods in the extension's settings (⚙).",
   },
   buttons: {
     menu: 'Menu',
@@ -102,7 +103,7 @@ const TRANSLATION = {
     versionLabel: 'Version',
     overview: {
       heading: 'What It Is',
-      body: 'Mod Panel for Roll20 is a browser extension that moves Mod cards (menus, prompts, wizards and status cards) out of the chat into a side panel, so the chat is left for the players. It moves cards a Mod marks for it, cards whispered by any Mod, and cards from senders you list; public messages and everything else stay in chat.',
+      body: "Mod Panel for Roll20 is a browser extension that moves Mod cards (menus, prompts, wizards and status cards) out of the chat into a side panel, so the chat is left for the players. It moves cards a Mod marks for it, cards whispered by any Mod, and cards from senders you list; public messages and everything else stay in chat. A setting can move Mods' public messages too.",
       unchanged:
         'It changes only what your own browser shows. Nothing is removed from the game or its chat archive. Without the extension, or with it switched off, the chat shows every card exactly as before, so a table can mix players who use it with players who do not.',
     },
@@ -127,7 +128,7 @@ const TRANSLATION = {
         'The drop-down at the top shows cards from every Mod, or only from the Mods you tick.',
         'Buttons in the panel work as they do in chat: a click runs the Mod command as you.',
         '× on a card dismisses it; × on a Mod heading clears that Mod. – collapses the floating window to its title bar; « collapses the left side panel to a narrow strip. New cards are counted while it is collapsed.',
-        'Move cards from any Mod, in the settings (⚙), is on at first: every card a Mod whispers moves to the panel, even from Mods that do not mark their cards. Below it, list senders whose cards should always move, and senders whose cards should never move.',
+        'Move cards from any Mod, in the settings (⚙), is on at first: every card a Mod whispers moves to the panel, even from Mods that do not mark their cards. Below it, list senders whose cards should always move, and senders whose cards should never move. Tick Include public messages from Mods to move the cards Mods send to everyone too.',
         'Untick Move Mod cards out of chat to put every card back into chat at once, for example if Roll20 support asks you to switch extensions off.',
         'After a reload, the panel rebuilds from the chat history. Cards sent with noarchive are not in that history, so they are gone, as they are from chat.',
       ],
@@ -141,7 +142,7 @@ const TRANSLATION = {
         'Status: a card with a key that Refresh replaces in place.',
         'Note: notes have no key, so they stack.',
         'Plain whispers: two unmarked whispers from a second sender, for trying the any-Mod setting and the sender lists.',
-        'Public message: sent to everyone, so it always stays in chat.',
+        "Public message: sent to everyone. It stays in chat, unless you tick Include public messages from Mods in the extension's settings (⚙).",
       ],
     },
     authors: {

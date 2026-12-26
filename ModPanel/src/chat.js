@@ -128,8 +128,8 @@ export function whisper(playerId, title, content, panel = {}) {
 }
 
 /**
- * Sends a styled card to everyone. It has no marker: public messages always
- * stay in chat.
+ * Sends a styled card to everyone. It has no marker, so it stays in chat
+ * unless the extension is set to include Mods' public messages.
  *
  * @param {string} title Card header text.
  * @param {string} body HTML body content.

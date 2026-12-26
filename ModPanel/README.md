@@ -6,7 +6,7 @@ ModPanel gives you test cards to try the extension, a Help handout that explains
 
 ## The Extension
 
-Mod Panel for Roll20 watches the chat in your own browser. Cards that a Mod marks for it, cards whispered by any Mod, and cards from senders you list in its settings leave the chat and appear in its panel. Public messages and everything else stay in chat.
+Mod Panel for Roll20 watches the chat in your own browser. Cards that a Mod marks for it, cards whispered by any Mod, and cards from senders you list in its settings leave the chat and appear in its panel. Public messages and everything else stay in chat. A setting can move Mods' public messages too.
 
 It changes only what your browser shows. Nothing is removed from the game or its chat archive. Without the extension, or with it switched off, the chat shows every card exactly as before, so a table can mix players who use it with players who do not.
 
@@ -33,7 +33,7 @@ The store keeps it up to date.
 - The drop-down at the top shows cards from every Mod, or only from the Mods you tick.
 - Buttons in the panel work as they do in chat: a click runs the Mod command as you.
 - `×` on a card dismisses it; `×` on a Mod heading clears that Mod. `–` collapses the floating window to its title bar; `«` collapses the left side panel to a narrow strip. New cards are counted while it is collapsed.
-- **Move cards from any Mod**, in the settings (⚙), is on at first: every card a Mod whispers moves to the panel, even from Mods that do not mark their cards. Below it, list senders whose cards should always move, and senders whose cards should never move.
+- **Move cards from any Mod**, in the settings (⚙), is on at first: every card a Mod whispers moves to the panel, even from Mods that do not mark their cards. Below it, list senders whose cards should always move, and senders whose cards should never move. Tick **Include public messages from Mods** to move the cards Mods send to everyone too.
 - Untick **Move Mod cards out of chat** to put every card back into chat at once, for example if Roll20 support asks you to switch extensions off.
 - After a reload, the panel rebuilds from the chat history. Cards sent with `noarchive` are not in that history, so they are gone, as they are from chat.
 
@@ -53,7 +53,7 @@ The store keeps it up to date.
 | Status         | A card with the key `status`: **Refresh** replaces it in place.                                                                                      |
 | Note           | Notes have no key, so they stack.                                                                                                                    |
 | Plain whispers | Two unmarked whispers from a second sender, **ModPanel Test Sender**, kept in the chat archive: for trying the any-Mod setting and the sender lists. |
-| Public message | Sent to everyone with no marker. The extension never moves it.                                                                                       |
+| Public message | Sent to everyone with no marker. It stays in chat, unless you tick **Include public messages from Mods** in the extension's settings (⚙).            |
 
 ModPanel's own cards (menu, settings, help, ready card and notices) are marked too, with the mod id `modpanel`, so its menu and settings replace themselves in the panel.
 
