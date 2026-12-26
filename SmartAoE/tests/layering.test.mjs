@@ -86,3 +86,80 @@ test('a caster that is its own control token is on top too', async () => {
   await api.move(caster, 665, 665);
   assertOnTop(caster.id, 'after a move');
 });
+
+// ————— JUMPGATE'S LATE ORDER —————
+
+/** A Jumpgate game with one AoE of the given shape, before Roll20 has put its drawings in the page's order. */
+async function jumpgateWith(params) {
+  const api = createSandbox({ jumpgate: true });
+  const caster = api.character('Dragon', { left: 385, top: 385 }).token;
+  await api.ready();
+  await api.advance(5000);
+  await api.command(`!smartaoe {{ ${params} }}`, [caster]);
+  const link = () => api.aoeState().links[0];
+  const at = (id) => api.stack.indexOf(id);
+  const highestDrawing = () => Math.max(...link().pathIDs.map(at));
+  return { api, caster, link, at, highestDrawing };
+}
+
+for (const params of [
+  '--aoeType|5econe --radius|15ft',
+  '--aoeType|circle, float --radius|10ft',
+  '--aoeType|circle, float --radius|10ft --outlineOnly|true',
+  '--aoeType|wall --radius|30ft --width|5ft',
+  '--aoeType|5econe --radius|15ft --aoeLayer|map',
+]) {
+  test(`Jumpgate: the control token ends on top of late drawings: ${params}`, async () => {
+    const { api, caster, link, at, highestDrawing } = await jumpgateWith(params);
+    const { controlTokID } = link();
+    await api.advance(350);
+    assert.ok(at(controlTokID) < highestDrawing(), 'Roll20 has put the first square on top');
+    await api.advance(5000);
+    assert.ok(at(controlTokID) > highestDrawing(), 'when made');
+    if (!params.includes('map')) assert.ok(at(caster.id) > highestDrawing(), 'the first square is under the caster');
+    if (params.includes('map'))
+      assert.equal(api.order.filter(([end]) => end === 'back').length, 0, 'not under the map');
+
+    for (const [left, top] of [
+      [665, 385],
+      [665, 525],
+    ]) {
+      await api.move(api.objects.get(controlTokID), left, top);
+      await api.advance(350);
+      assert.ok(at(controlTokID) < highestDrawing(), 'Roll20 has put the new drawings on top');
+      await api.advance(5000);
+      assert.ok(at(controlTokID) > highestDrawing(), `after a move to ${left},${top}`);
+      const order = api.objects.get('page1').get('_zorder').split(',');
+      assert.ok(
+        link().pathIDs.every((id) => order.includes(id)),
+        'no drawing is left out of the order',
+      );
+    }
+    assert.equal(api.waiting(), 0, 'it stops looking');
+  });
+}
+
+test('Jumpgate: a move during the wait, and an AoE deleted during it, are handled', async () => {
+  const { api, link, at, highestDrawing } = await jumpgateWith('--aoeType|circle, float --radius|10ft');
+  const tok = api.objects.get(link().controlTokID);
+  await api.move(tok, 665, 385);
+  await api.advance(400);
+  await api.move(tok, 665, 525);
+  await api.advance(5000);
+  assert.ok(at(tok.id) > highestDrawing());
+  await api.move(tok, 385, 595);
+  tok.remove();
+  await api.advance(5000);
+  assert.equal(api.waiting(), 0);
+  assert.equal(api.ofType('path').length, 0);
+});
+
+test('Jumpgate: an --aoeImage goes under the caster', async () => {
+  const image = 'https://files.d20.io/images/1/abc/thumb.png?1';
+  const { api, caster, link, at } = await jumpgateWith(`--aoeType|circle, float --radius|10ft --aoeImage|${image}`);
+  await api.move(api.objects.get(link().controlTokID), 665, 385);
+  await api.advance(5000);
+  assert.ok(link().imageTokID, 'the image was made');
+  assert.ok(at(link().imageTokID) < at(caster.id));
+  assert.ok(at(link().controlTokID) > at(caster.id));
+});

@@ -97,9 +97,14 @@ export function rollExpression(expr, next) {
  * @param {object} [options.state] Initial persistent state.
  * @param {number} [options.seed] Dice seed.
  * @param {Function} [options.setup] Called with the API before the bundle loads.
+ * With jumpgate, the page gives its order (_zorder) and new objects join it late, as measured in Roll20 on 2026-12-26:
+ * after 50 ms, and at 300 ms the order is written again with the new objects last, which loses any toFront or toBack
+ * made meanwhile; the last new object is left out of the order, which shows it above everything. Timers then run only
+ * when advance(ms) is called.
+ *
  * @returns {object} Sandbox controls.
  */
-export function createSandbox({ state = {}, seed = 1, setup } = {}) {
+export function createSandbox({ state = {}, seed = 1, setup, jumpgate = false } = {}) {
   let nextId = 1;
   const objects = new Map();
   const handlers = new Map();
@@ -122,7 +127,45 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
     return Math.min(sides, Math.max(1, v));
   };
 
+  //jumpgate: the clock, its timers, and the objects made since the order was last written
+  let now = 0;
+  let timers = [];
+  let nextTimer = 1;
+  let fresh;
+  const later = (fn, ms = 0) => {
+    timers.push({ id: nextTimer, at: now + ms, fn });
+    return nextTimer++;
+  };
+  const advance = async (ms) => {
+    const end = now + ms;
+    for (;;) {
+      const next = timers.filter((t) => t.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0];
+      if (!next) break;
+      timers = timers.filter((t) => t !== next);
+      now = next.at;
+      next.fn();
+      await settle();
+    }
+    now = end;
+  };
+  const joinLate = (id) => {
+    if (!fresh) {
+      fresh = { before: [...stack], ids: [] };
+      later(() => {
+        const alive = (list) => list.filter((one) => objects.has(one));
+        const made = alive(fresh.ids);
+        unlisted = made.pop();
+        stack.splice(0, stack.length, ...alive(fresh.before), ...made, ...(unlisted ? [unlisted] : []));
+        fresh = undefined;
+      }, 300);
+    }
+    fresh.ids.push(id);
+  };
+  let unlisted;
+  const zorder = () => stack.filter((id) => id !== unlisted && !fresh?.ids.includes(id)).join(',');
+
   const restack = (id, end) => {
+    if (id === unlisted) unlisted = undefined;
     const at = stack.indexOf(id);
     if (at >= 0) stack.splice(at, 1);
     if (end === 'front') stack.push(id);
@@ -148,6 +191,9 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
       }
       if (key === 'id') {
         return this.attrs._id;
+      }
+      if (key === '_zorder' && jumpgate) {
+        return zorder();
       }
       const bare = key.replace(/^_/, '');
       if (bare in this.attrs) {
@@ -219,6 +265,7 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
       }
       const obj = new Obj(type, fixed);
       objects.set(obj.id, obj);
+      if (jumpgate && ['path', 'graphic'].includes(type)) joinLate(obj.id);
       return obj;
     },
     sendChat: (who, text, callback) => {
@@ -264,8 +311,9 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
     libInline: {
       getRollData: (msg) => (msg.inlinerolls || []).map((r) => ({ total: r.results.total, expression: r.expression })),
     },
-    setTimeout,
-    clearTimeout,
+    //a timer still waiting does not keep the test run going
+    setTimeout: jumpgate ? later : (fn, ms) => setTimeout(fn, ms).unref(),
+    clearTimeout: jumpgate ? (id) => (timers = timers.filter((t) => t.id !== id)) : clearTimeout,
     setInterval: () => 0,
     clearInterval: () => {},
     console,
@@ -291,6 +339,9 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
     fx,
     order,
     stack,
+    advance,
+    /** How many timers are waiting (jumpgate). */
+    waiting: () => timers.length,
     dice,
     campaign,
     sheets,

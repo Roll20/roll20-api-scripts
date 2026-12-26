@@ -6,6 +6,7 @@ import { defaultControlTokName, scriptName } from './constants.js';
 import { addStatusMarkers } from './damage.js';
 import { smartAoE_handleTokenChange } from './events.js';
 import { getCaller } from './help.js';
+import { raiseControlTokens } from './layering.js';
 import { makeAoELink } from './links.js';
 import { readAoeOptions } from './options.js';
 import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
@@ -309,8 +310,7 @@ const defaultForceIntersection = function (o, gridIncrement) {
 };
 
 /**
- * Draws the first square of the AoE under the tokens, and brings the control token(s) to the front so that they can
- * be picked up.
+ * Draws the first square of the AoE. Its place under the tokens is seen to once the AoE is recorded (layering.js).
  *
  * @param {object[]} controlToks - Control token(s); a wall has two.
  * @param {object} o - AoE options.
@@ -335,8 +335,6 @@ const drawFirstSquare = function (controlToks, o, pageID, gridIncrement) {
   if (!path) {
     return undefined;
   }
-  toBack(path);
-  controlToks.forEach((tok) => toFront(tok));
   return path;
 };
 
@@ -446,6 +444,7 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
     pageID: controlToks[0].get('_pageid'),
     whisperString: ctx.whisperString,
   });
+  raiseControlTokens(state[scriptName].links.slice(-1));
   return true;
 };
 

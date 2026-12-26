@@ -1,7 +1,7 @@
 // ————— MAP UPDATES —————
 
-import { scriptName } from './constants.js';
 import { distBetweenPts, getAngle2ControlToken, getNearestOriginPt, getPossibleOriginPts } from './geometry.js';
+import { raiseControlTokens } from './layering.js';
 import { updateAoELink } from './links.js';
 import { sayError } from './chat.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
@@ -259,33 +259,6 @@ const placeImage = function (link, outline) {
   if (link.aoeLayer !== 'map') {
     toBack(image);
   }
-};
-
-/**
- * The tokens that move an AoE: its control token and, for a wall, the one at its other end.
- *
- * @param {object} link - The AoE link.
- * @returns {string[]} The tokens' ids.
- */
-const controlTokensOf = (link) =>
-  link.aoeType === 'wall' ? [link.originTokID, link.controlTokID] : [link.controlTokID];
-
-/**
- * Brings the control tokens of the AoEs on the redrawn AoEs' pages to the front. Roll20 puts new drawings on top, so
- * the squares would otherwise cover the control tokens (another AoE's too) and be picked up instead of them.
- *
- * @param {object[]} redrawn - The links that were just redrawn; their tokens end up highest.
- * @returns {void}
- */
-const raiseControlTokens = function (redrawn) {
-  const pages = new Set(redrawn.map((link) => link.pageID));
-  const others = state[scriptName].links.filter((link) => pages.has(link.pageID) && !redrawn.includes(link));
-  const last = new Set(redrawn.flatMap(controlTokensOf));
-  const first = new Set(others.flatMap(controlTokensOf).filter((id) => !last.has(id)));
-  [...first, ...last].forEach((id) => {
-    const tok = getObj('graphic', id);
-    if (tok) toFront(tok);
-  });
 };
 
 /**
