@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: SmartAoE
  * Script: SmartAoE.js
- * Version: 1.2.1
- * Built: 2026-12-25T17:57:28.755Z
+ * Version: 1.2.2
+ * Built: 2026-12-26T02:00:01.053Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17,7 +17,7 @@ const SmartAoEMod = (() => {
   const scriptName = 'SmartAoE';
   /** The character SmartAoE makes for its control token, and the default --controlTokName. */
   const defaultControlTokName = 'AoEControlToken';
-  const version = '1.2.1';
+  const version = '1.2.2';
   const schemaVersion = '0.1';
 
   const tokenMarkerURLs = {};
@@ -407,6 +407,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Teiken_{n}',
       editQuery: 'Skade vir {name} (x laat die teiken uit)',
       editTitle: 'Verander die skade of laat hierdie teiken uit',
+      nothingSet:
+        'Hierdie AoE het geen reddingsgooi of skade nie, so niks is gegooi nie. Voeg dit by met --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Weergawe',
@@ -432,6 +434,7 @@ const SmartAoEMod = (() => {
         usage: [
           "Kieslys: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` by vir 'n ander lys), of die AoESpells-makro wat deur `!smartaoe spells macro` gemaak word.",
           'Een towerspreuk: `!smartaoe spell fireball`, met jou eie parameters daarna, byvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'As niks bygevoeg is nie, wys die uitslagkaart net wie binne die gebied is, met strepies in plaas van gooie.',
           "Towerspreuke gemerk ⟳ maak 'n area wat aanhou: aktiveer dit vir 'n wese wat dit binnegaan of sy beurt daarin begin met Trigger-Target (`!smartquery`). Die ander word verwyder sodra hulle geaktiveer is.",
           'Kubusse en sfere sweef: skuif die beheertoken om hulle te plaas. Uitstralings beweeg saam met die towenaar.',
         ],
@@ -933,6 +936,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Objectiu_{n}',
       editQuery: 'Dany per a {name} (x per deixar-lo fora)',
       editTitle: 'Canvia el dany o deixa fora aquest objectiu',
+      nothingSet:
+        'Aquesta AoE no té cap salvació ni dany definits, així que no s’ha tirat res. Afegiu-los amb --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Versió',
@@ -958,6 +963,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menú: `!smartaoe spells` (afegeix `2014`, `2024`, `tce` o `all` per a una altra llista), o la macro AoESpells creada amb `!smartaoe spells macro`.',
           'Un encanteri: `!smartaoe spell fireball`, amb els teus paràmetres al darrere, per exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Si no hi afegiu res, la targeta de resultats només mostra qui és dins de l’àrea, amb guions en lloc de tirades.',
           'Els encanteris marcats amb ⟳ creen una àrea que perdura: activa-la per a una criatura que hi entri o hi comenci el torn amb Trigger-Target (`!smartquery`). Els altres es treuen un cop activats.',
           'Els cubs i les esferes floten: mou la fitxa de control per col·locar-los. Les emanacions es mouen amb el llançador.',
         ],
@@ -1456,6 +1462,7 @@ const SmartAoEMod = (() => {
       unnamed: '目標_{n}',
       editQuery: '{name} 受到的傷害（輸入 x 則略過）',
       editTitle: '變更傷害，或略過此目標',
+      nothingSet: '此 AoE 未設定豁免或傷害，因此沒有擲骰。請用 --dc, --saveFormula, --damageFormula1 加入。',
     },
     handout: {
       versionLabel: '版本',
@@ -1481,6 +1488,7 @@ const SmartAoEMod = (() => {
         usage: [
           '選單：`!smartaoe spells`（加上 `2014`、`2024`、`tce` 或 `all` 可切換清單），或由 `!smartaoe spells macro` 建立的 AoESpells 巨集。',
           '單一法術：`!smartaoe spell fireball`，後面接你自己的參數，例如 `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+          '若未加入任何參數，結果卡只會顯示誰在範圍內，並以破折號取代擲骰。',
           '標有 ⟳ 的法術會產生持續的區域：當生物進入或在其中開始回合時，用 Trigger-Target（`!smartquery`）對它觸發。其他法術觸發後即移除。',
           '立方體與球體為浮動：移動控制指示物來放置。散發會隨施法者移動。',
         ],
@@ -1941,6 +1949,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Cíl_{n}',
       editQuery: 'Zranění: {name} (x cíl vynechá)',
       editTitle: 'Změnit zranění nebo tento cíl vynechat',
+      nothingSet:
+        'Tato AoE nemá nastavený záchranný hod ani zranění, takže se nic neházelo. Přidejte je pomocí --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Verze',
@@ -1966,6 +1976,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (pro jiný seznam přidej `2014`, `2024`, `tce` nebo `all`), nebo makro AoESpells vytvořené příkazem `!smartaoe spells macro`.',
           'Jedno kouzlo: `!smartaoe spell fireball`, s vlastními parametry za ním, například `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Když nic nepřidáte, karta výsledků ukáže jen to, kdo je uvnitř oblasti, s pomlčkami místo hodů.',
           'Kouzla označená ⟳ vytvářejí trvající oblast: spouštěj ji pro tvora, který do ní vstoupí nebo v ní začne tah, pomocí Trigger-Target (`!smartquery`). Ostatní po spuštění zmizí.',
           'Krychle a koule plovou: umísti je posunutím ovládacího žetonu. Emanace se pohybují se sesilatelem.',
         ],
@@ -2459,6 +2470,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Mål_{n}',
       editQuery: 'Skade for {name} (x springer målet over)',
       editTitle: 'Ændr skaden, eller spring dette mål over',
+      nothingSet:
+        'Denne AoE har hverken redningskast eller skade, så der blev ikke slået noget. Tilføj dem med --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Version',
@@ -2484,6 +2497,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (tilføj `2014`, `2024`, `tce` eller `all` for en anden liste), eller makroen AoESpells, som laves af `!smartaoe spells macro`.',
           'Én besværgelse: `!smartaoe spell fireball`, med dine egne parametre efter, for eksempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Hvis intet er tilføjet, viser resultatkortet kun, hvem der er inden for området, med streger i stedet for kast.',
           'Besværgelser mærket ⟳ laver et område, der varer ved: udløs det for et væsen, der går ind i det eller starter sin tur i det, med Trigger-Target (`!smartquery`). De andre fjernes, når de er udløst.',
           'Terninger og kugler svæver: flyt kontroltokenen for at placere dem. Udstrålinger flytter sig med besværgeren.',
         ],
@@ -2985,6 +2999,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Doelwit_{n}',
       editQuery: 'Schade voor {name} (x slaat het doelwit over)',
       editTitle: 'Wijzig de schade of sla dit doelwit over',
+      nothingSet:
+        'Deze AoE heeft geen reddingsworp of schade, dus er is niets gegooid. Voeg ze toe met --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Versie',
@@ -3010,6 +3026,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` toe voor een andere lijst), of de macro AoESpells die `!smartaoe spells macro` maakt.',
           'Eén spreuk: `!smartaoe spell fireball`, met je eigen parameters erachter, bijvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Als je niets toevoegt, toont de resultatenkaart alleen wie zich in het gebied bevindt, met streepjes in plaats van worpen.',
           'Spreuken met ⟳ maken een gebied dat blijft bestaan: activeer het voor een wezen dat het betreedt of er zijn beurt in begint met Trigger-Target (`!smartquery`). De andere worden verwijderd zodra ze geactiveerd zijn.',
           'Kubussen en bollen zweven: verplaats het besturingstoken om ze te plaatsen. Emanaties bewegen mee met de spreukwerper.',
         ],
@@ -3522,6 +3539,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Target_{n}',
       editQuery: 'Damage for {name} (x leaves it out)',
       editTitle: 'Change the damage, or leave this target out',
+      nothingSet:
+        'This AoE has no save or damage set, so nothing was rolled. Add them with --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Version',
@@ -3547,6 +3566,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (add `2014`, `2024`, `tce` or `all` for another list), or the AoESpells macro made by `!smartaoe spells macro`.',
           'One spell: `!smartaoe spell fireball`, with your own parameters after it, for example `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'With nothing added, the results card shows only who is inside the area, with dashes instead of rolls.',
           'Spells marked ⟳ make an area that lasts: trigger it for a creature that enters it or starts its turn in it with Trigger-Target (`!smartquery`). The others are removed once triggered.',
           'Cubes and spheres float: move the control token to place them. Emanations move with the caster.',
         ],
@@ -4027,6 +4047,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Kohde_{n}',
       editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
       editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
+      nothingSet:
+        'Tälle AoE:lle ei ole asetettu pelastusheittoa eikä vahinkoa, joten mitään ei heitetty. Lisää ne: --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Versio',
@@ -4052,6 +4074,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Valikko: `!smartaoe spells` (lisää `2014`, `2024`, `tce` tai `all` toista listaa varten), tai AoESpells-makro, jonka `!smartaoe spells macro` luo.',
           'Yksi loitsu: `!smartaoe spell fireball`, omat parametrit perään, esimerkiksi `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Jos mitään ei lisätä, tuloskortti näyttää vain, ketkä ovat alueella, ja heittojen tilalla on viivat.',
           '⟳-merkityt loitsut luovat kestävän alueen: laukaise se olennolle, joka tulee alueelle tai aloittaa vuoronsa siellä, Trigger-Target-toiminnolla (`!smartquery`). Muut poistetaan, kun ne on laukaistu.',
           'Kuutiot ja pallot kelluvat: siirrä ohjaustokenia sijoittaaksesi ne. Säteilyt liikkuvat loitsijan mukana.',
         ],
@@ -4564,6 +4587,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Cible_{n}',
       editQuery: 'Dégâts pour {name} (x pour exclure la cible)',
       editTitle: 'Modifier les dégâts ou exclure cette cible',
+      nothingSet:
+        'Cette AoE n’a ni sauvegarde ni dégâts définis : rien n’a été lancé. Ajoutez-les avec --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Version',
@@ -4589,6 +4614,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu : `!smartaoe spells` (ajoutez `2014`, `2024`, `tce` ou `all` pour une autre liste), ou la macro AoESpells créée par `!smartaoe spells macro`.',
           'Un sort : `!smartaoe spell fireball`, suivi de vos propres paramètres, par exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Sans rien ajouter, la carte de résultats montre seulement qui se trouve dans la zone, avec des tirets à la place des jets.',
           'Les sorts marqués ⟳ créent une zone qui dure : déclenchez-la pour une créature qui y entre ou y commence son tour avec Trigger-Target (`!smartquery`). Les autres sont retirés une fois déclenchés.',
           'Les cubes et les sphères flottent : déplacez le jeton de contrôle pour les placer. Les émanations se déplacent avec le lanceur.',
         ],
@@ -5100,6 +5126,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Ziel_{n}',
       editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
       editTitle: 'Schaden ändern oder dieses Ziel auslassen',
+      nothingSet:
+        'Für diese AoE sind weder Rettungswurf noch Schaden festgelegt, daher wurde nichts gewürfelt. Mit --dc, --saveFormula, --damageFormula1 hinzufügen.',
     },
     handout: {
       versionLabel: 'Version',
@@ -5125,6 +5153,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menü: `!smartaoe spells` (füge `2014`, `2024`, `tce` oder `all` für eine andere Liste hinzu) oder das Makro AoESpells, das `!smartaoe spells macro` erstellt.',
           'Ein Zauber: `!smartaoe spell fireball`, gefolgt von deinen eigenen Parametern, zum Beispiel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Ohne Zusätze zeigt die Ergebniskarte nur, wer sich im Bereich befindet, mit Strichen statt Würfen.',
           'Mit ⟳ markierte Zauber erzeugen einen anhaltenden Bereich: Löse ihn mit Trigger-Target (`!smartquery`) für eine Kreatur aus, die ihn betritt oder ihren Zug darin beginnt. Die anderen werden nach dem Auslösen entfernt.',
           'Würfel und Kugeln schweben: Bewege das Steuer-Token, um sie zu platzieren. Ausstrahlungen bewegen sich mit dem Zauberwirker.',
         ],
@@ -5639,6 +5668,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Στόχος_{n}',
       editQuery: 'Ζημιά για {name} (με x εξαιρείται)',
       editTitle: 'Αλλάξτε τη ζημιά ή εξαιρέστε αυτόν τον στόχο',
+      nothingSet:
+        'Αυτή η AoE δεν έχει ρίψη σωτηρίας ούτε ζημιά, οπότε δεν έγινε καμία ρίψη. Προσθέστε τα με --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Έκδοση',
@@ -5664,6 +5695,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Μενού: `!smartaoe spells` (προσθέστε `2014`, `2024`, `tce` ή `all` για άλλη λίστα), ή η μακροεντολή AoESpells που δημιουργεί το `!smartaoe spells macro`.',
           'Ένα ξόρκι: `!smartaoe spell fireball`, με τις δικές σας παραμέτρους μετά, για παράδειγμα `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Αν δεν προσθέσετε τίποτα, η κάρτα αποτελεσμάτων δείχνει μόνο ποιος είναι μέσα στην περιοχή, με παύλες αντί για ρίψεις.',
           'Τα ξόρκια με ⟳ δημιουργούν περιοχή που διαρκεί: ενεργοποιήστε την για ένα πλάσμα που μπαίνει σε αυτήν ή ξεκινά τη σειρά του μέσα σε αυτήν με το Trigger-Target (`!smartquery`). Τα υπόλοιπα αφαιρούνται μόλις ενεργοποιηθούν.',
           'Οι κύβοι και οι σφαίρες αιωρούνται: μετακινήστε το πιόνι ελέγχου για να τους τοποθετήσετε. Οι εκπομπές (emanations) κινούνται μαζί με τον μάγο.',
         ],
@@ -6165,6 +6197,8 @@ const SmartAoEMod = (() => {
       unnamed: 'מטרה_{n}',
       editQuery: 'נזק עבור {name} (x משמיט)',
       editTitle: 'שנו את הנזק, או השמיטו את המטרה הזו',
+      nothingSet:
+        'ל-AoE הזה לא הוגדרו גלגול הצלה או נזק, ולכן לא גולגל דבר. הוסיפו אותם עם --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'גרסה',
@@ -6190,6 +6224,7 @@ const SmartAoEMod = (() => {
         usage: [
           'תפריט: `!smartaoe spells` (הוסיפו `2014`, `2024`, `tce` או `all` לרשימה אחרת), או המאקרו AoESpells שנוצר על ידי `!smartaoe spells macro`.',
           'לחש אחד: `!smartaoe spell fireball`, עם הפרמטרים שלכם אחריו, למשל `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'אם לא מוסיפים דבר, כרטיס התוצאות מראה רק מי נמצא בתוך האזור, עם קווים במקום גלגולים.',
           'לחשים המסומנים ב-⟳ יוצרים אזור שנמשך: הפעילו אותו על יצור שנכנס אליו או מתחיל בו את תורו בעזרת Trigger-Target (`!smartquery`). האחרים מוסרים לאחר ההפעלה.',
           'קוביות וכדורים צפים: הזיזו את אסימון השליטה כדי למקם אותם. הקרנות (emanations) זזות יחד עם מטיל הלחש.',
         ],
@@ -6667,6 +6702,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Célpont_{n}',
       editQuery: '{name} sebzése (x = kihagyás)',
       editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
+      nothingSet:
+        'Ehhez az AoE-hez nincs mentődobás vagy sebzés beállítva, ezért nem történt dobás. Hozzáadás: --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Verzió',
@@ -6692,6 +6729,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menü: `!smartaoe spells` (más listához írd hozzá: `2014`, `2024`, `tce` vagy `all`), vagy a `!smartaoe spells macro` által készített AoESpells makró.',
           'Egy varázslat: `!smartaoe spell fireball`, utána a saját paramétereiddel, például `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Ha semmit sem ad hozzá, az eredménykártya csak azt mutatja, ki van a területen belül, dobások helyett gondolatjelekkel.',
           'A ⟳ jelű varázslatok tartós területet hoznak létre: váltsd ki egy lényre, amely belép vagy ott kezdi a körét, a Trigger-Target segítségével (`!smartquery`). A többi kiváltás után eltűnik.',
           'A kockák és gömbök lebegnek: a vezérlőtoken mozgatásával helyezd el őket. A kisugárzások (emanations) a varázslóval együtt mozognak.',
         ],
@@ -7203,6 +7241,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Bersaglio_{n}',
       editQuery: 'Danni per {name} (x per escludere il bersaglio)',
       editTitle: 'Modifica i danni o escludi questo bersaglio',
+      nothingSet:
+        'Questa AoE non ha né tiro salvezza né danni impostati, quindi non è stato tirato nulla. Aggiungili con --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Versione',
@@ -7228,6 +7268,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (aggiungi `2014`, `2024`, `tce` o `all` per un altro elenco), oppure la macro AoESpells creata da `!smartaoe spells macro`.',
           'Un incantesimo: `!smartaoe spell fireball`, seguito dai tuoi parametri, per esempio `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Senza aggiungere nulla, la scheda dei risultati mostra solo chi si trova nell’area, con trattini al posto dei tiri.',
           'Gli incantesimi segnati con ⟳ creano un’area che dura: attivala per una creatura che vi entra o vi inizia il turno con Trigger-Target (`!smartquery`). Gli altri vengono rimossi una volta attivati.',
           'Cubi e sfere fluttuano: sposta il token di controllo per posizionarli. Le emanazioni si spostano con l’incantatore.',
         ],
@@ -7744,6 +7785,8 @@ const SmartAoEMod = (() => {
       unnamed: '対象_{n}',
       editQuery: '{name} へのダメージ（x で対象から外す）',
       editTitle: 'ダメージを変更するか、この対象を外す',
+      nothingSet:
+        'このAoEにはセーヴもダメージも設定されていないため、何もロールされませんでした。--dc, --saveFormula, --damageFormula1 で追加してください。',
     },
     handout: {
       versionLabel: 'バージョン',
@@ -7769,6 +7812,7 @@ const SmartAoEMod = (() => {
         usage: [
           'メニュー：`!smartaoe spells`（別のリストには `2014`、`2024`、`tce` または `all` を付けます）、または `!smartaoe spells macro` で作られる AoESpells マクロ。',
           '1 つの呪文：`!smartaoe spell fireball` の後に自分のパラメーターを付けます。例：`!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+          '何も追加しない場合、結果カードには範囲内にいる対象だけが表示され、ロールの代わりにダッシュが入ります。',
           '⟳ の付いた呪文は持続する範囲を作ります。範囲に入ったクリーチャーや範囲内でターンを開始したクリーチャーに対して、Trigger-Target（`!smartquery`）で発動させてください。それ以外は発動すると消えます。',
           '立方体と球形は浮動します。コントロール・トークンを動かして配置してください。放射は術者と一緒に動きます。',
         ],
@@ -8245,6 +8289,8 @@ const SmartAoEMod = (() => {
       unnamed: '대상_{n}',
       editQuery: '{name}의 피해 (x는 제외)',
       editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
+      nothingSet:
+        '이 AoE에는 내성이나 피해가 설정되어 있지 않아 아무것도 굴리지 않았습니다. --dc, --saveFormula, --damageFormula1(으)로 추가하세요.',
     },
     handout: {
       versionLabel: '버전',
@@ -8270,6 +8316,7 @@ const SmartAoEMod = (() => {
         usage: [
           '메뉴: `!smartaoe spells`(다른 목록은 `2014`, `2024`, `tce` 또는 `all`을 붙임), 또는 `!smartaoe spells macro`로 만드는 AoESpells 매크로.',
           '주문 하나: `!smartaoe spell fireball` 뒤에 원하는 매개변수를 붙입니다. 예: `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          '아무것도 추가하지 않으면 결과 카드에는 범위 안에 있는 대상만 표시되고 굴림 대신 줄표가 나옵니다.',
           '⟳ 표시가 있는 주문은 지속되는 범위를 만듭니다. 범위에 들어오거나 범위 안에서 턴을 시작하는 크리처에게 Trigger-Target(`!smartquery`)으로 발동하세요. 나머지는 발동하면 사라집니다.',
           '정육면체와 구체는 떠 있습니다. 컨트롤 토큰을 움직여 놓으세요. 발산은 시전자와 함께 움직입니다.',
         ],
@@ -8741,6 +8788,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Cel_{n}',
       editQuery: 'Obrażenia: {name} (x pomija cel)',
       editTitle: 'Zmień obrażenia albo pomiń ten cel',
+      nothingSet:
+        'Ten AoE nie ma ustawionego rzutu obronnego ani obrażeń, więc nic nie rzucono. Dodaj je za pomocą --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Wersja',
@@ -8766,6 +8815,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (dodaj `2014`, `2024`, `tce` albo `all`, aby wybrać inną listę) albo makro AoESpells utworzone przez `!smartaoe spells macro`.',
           'Jeden czar: `!smartaoe spell fireball`, z własnymi parametrami po nim, na przykład `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Jeśli nic nie dodasz, karta wyników pokaże tylko, kto jest w obszarze, z kreskami zamiast rzutów.',
           'Czary oznaczone ⟳ tworzą trwały obszar: wyzwalaj go dla stworzenia, które w niego wchodzi lub zaczyna w nim turę, przez Trigger-Target (`!smartquery`). Pozostałe znikają po wyzwoleniu.',
           'Sześciany i kule pływają: przesuń żeton sterujący, aby je umieścić. Emanacje poruszają się razem z czarującym.',
         ],
@@ -9270,6 +9320,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Alvo_{n}',
       editQuery: 'Dano de {name} (x deixa de fora)',
       editTitle: 'Altere o dano ou deixe este alvo de fora',
+      nothingSet:
+        'Esta AoE não tem teste de resistência nem dano definidos, por isso nada foi lançado. Adicione-os com --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Versão',
@@ -9295,6 +9347,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (acrescente `2014`, `2024`, `tce` ou `all` para outra lista), ou a macro AoESpells criada por `!smartaoe spells macro`.',
           'Um feitiço: `!smartaoe spell fireball`, com os seus parâmetros a seguir, por exemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Sem acrescentar nada, o cartão de resultados mostra apenas quem está dentro da área, com traços em vez de lançamentos.',
           'Os feitiços marcados com ⟳ criam uma área que perdura: ative-a para uma criatura que entre nela ou comece o turno nela com Trigger-Target (`!smartquery`). Os outros são removidos depois de ativados.',
           'Cubos e esferas flutuam: mova o token de controlo para os colocar. As emanações movem-se com o conjurador.',
         ],
@@ -9807,6 +9860,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Alvo_{n}',
       editQuery: 'Dano de {name} (x deixa de fora)',
       editTitle: 'Altere o dano ou deixe este alvo de fora',
+      nothingSet:
+        'Esta AoE não tem teste nem dano definidos, então nada foi rolado. Adicione-os com --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Versão',
@@ -9832,6 +9887,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (adicione `2014`, `2024`, `tce` ou `all` para outra lista), ou a macro AoESpells criada por `!smartaoe spells macro`.',
           'Uma magia: `!smartaoe spell fireball`, com os seus parâmetros depois, por exemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Sem acrescentar nada, o cartão de resultados mostra apenas quem está dentro da área, com traços no lugar das rolagens.',
           'Magias marcadas com ⟳ criam uma área que permanece: ative-a para uma criatura que entrar nela ou começar o turno nela com Trigger-Target (`!smartquery`). As outras são removidas depois de ativadas.',
           'Cubos e esferas flutuam: mova o token de controle para posicioná-los. Emanações se movem com o conjurador.',
         ],
@@ -10338,6 +10394,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Цель_{n}',
       editQuery: 'Урон: {name} (x исключает цель)',
       editTitle: 'Изменить урон или исключить эту цель',
+      nothingSet:
+        'Для этой AoE не заданы ни спасбросок, ни урон, поэтому ничего не бросалось. Добавьте их с помощью --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Версия',
@@ -10363,6 +10421,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Меню: `!smartaoe spells` (добавьте `2014`, `2024`, `tce` или `all` для другого списка) или макрос AoESpells, созданный командой `!smartaoe spells macro`.',
           'Одно заклинание: `!smartaoe spell fireball`, со своими параметрами после него, например `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Если ничего не добавить, карточка результатов покажет только тех, кто внутри области, с прочерками вместо бросков.',
           'Заклинания с ⟳ создают длящуюся область: активируйте её для существа, которое входит в неё или начинает в ней ход, через Trigger-Target (`!smartquery`). Остальные убираются после активации.',
           'Кубы и сферы плавают: перемещайте управляющий токен, чтобы разместить их. Эманации двигаются вместе с заклинателем.',
         ],
@@ -10866,6 +10925,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Objetivo_{n}',
       editQuery: 'Daño para {name} (x para dejarlo fuera)',
       editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
+      nothingSet:
+        'Esta AoE no tiene salvación ni daño definidos, así que no se ha tirado nada. Añádelos con --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Versión',
@@ -10891,6 +10952,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menú: `!smartaoe spells` (añade `2014`, `2024`, `tce` o `all` para otra lista), o la macro AoESpells que crea `!smartaoe spells macro`.',
           'Un conjuro: `!smartaoe spell fireball`, con tus propios parámetros detrás, por ejemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Si no se añade nada, la tarjeta de resultados solo muestra quién está dentro del área, con guiones en lugar de tiradas.',
           'Los conjuros marcados con ⟳ crean un área que dura: actívala para una criatura que entre en ella o empiece su turno dentro con Trigger-Target (`!smartquery`). Los demás se quitan al activarse.',
           'Los cubos y las esferas flotan: mueve la ficha de control para colocarlos. Las emanaciones se mueven con el lanzador.',
         ],
@@ -11410,6 +11472,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Mål_{n}',
       editQuery: 'Skada för {name} (x hoppar över målet)',
       editTitle: 'Ändra skadan eller hoppa över målet',
+      nothingSet:
+        'Denna AoE har varken räddningsslag eller skada, så inget slogs. Lägg till dem med --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Version',
@@ -11435,6 +11499,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Meny: `!smartaoe spells` (lägg till `2014`, `2024`, `tce` eller `all` för en annan lista), eller makrot AoESpells som skapas av `!smartaoe spells macro`.',
           'En besvärjelse: `!smartaoe spell fireball`, med egna parametrar efter, till exempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Om inget läggs till visar resultatkortet bara vilka som är inom området, med streck i stället för slag.',
           'Besvärjelser märkta ⟳ skapar ett område som ligger kvar: utlös det för en varelse som går in i det eller börjar sin tur i det med Trigger-Target (`!smartquery`). De andra tas bort när de har utlösts.',
           'Kuber och sfärer flyter: flytta kontrolltoken för att placera dem. Utstrålningar följer med besvärjaren.',
         ],
@@ -11935,6 +12000,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Hedef_{n}',
       editQuery: '{name} için hasar (x dışarıda bırakır)',
       editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
+      nothingSet:
+        'Bu AoE için kurtarma zarı ya da hasar ayarlanmamış, bu yüzden zar atılmadı. Şunlarla ekleyin: --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Sürüm',
@@ -11960,6 +12027,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menü: `!smartaoe spells` (başka bir liste için `2014`, `2024`, `tce` ya da `all` ekleyin) ya da `!smartaoe spells macro` ile oluşturulan AoESpells makrosu.',
           'Tek büyü: `!smartaoe spell fireball`, ardından kendi parametreleriniz, örneğin `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Hiçbir şey eklenmezse sonuç kartı yalnızca alanın içinde kimlerin olduğunu, zarların yerine çizgilerle gösterir.',
           '⟳ işaretli büyüler bir süre kalan bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
           'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar büyücüyle birlikte hareket eder.',
         ],
@@ -12456,6 +12524,8 @@ const SmartAoEMod = (() => {
       unnamed: 'Ціль_{n}',
       editQuery: 'Шкода: {name} (x виключає ціль)',
       editTitle: 'Змінити шкоду або виключити цю ціль',
+      nothingSet:
+        'Для цієї AoE не задано ні рятівного кидка, ні шкоди, тому нічого не кидалося. Додайте їх за допомогою --dc, --saveFormula, --damageFormula1.',
     },
     handout: {
       versionLabel: 'Версія',
@@ -12481,6 +12551,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Меню: `!smartaoe spells` (додайте `2014`, `2024`, `tce` або `all` для іншого списку) або макрос AoESpells, створений командою `!smartaoe spells macro`.',
           'Одне заклинання: `!smartaoe spell fireball`, із власними параметрами після нього, наприклад `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Якщо нічого не додати, картка результатів покаже лише тих, хто всередині області, з прочерками замість кидків.',
           'Заклинання з ⟳ створюють тривалу область: активуйте її для істоти, яка входить у неї або починає в ній хід, через Trigger-Target (`!smartquery`). Інші прибираються після активації.',
           'Куби й сфери плавають: переміщуйте керувальний токен, щоб розмістити їх. Еманації рухаються разом із заклиначем.',
         ],
@@ -17410,6 +17481,162 @@ const SmartAoEMod = (() => {
     }
   };
 
+  // ————— LAYERING —————
+  // Which of an AoE's drawings and tokens lies on top. In Jumpgate a new object is not in the page's order (_zorder) when
+  // createObj returns. It joins a moment later, and within about 0.3 s Roll20 writes the order again with the new
+  // objects last, so a toFront or toBack made straight after drawing is lost. The last object made is left out of the
+  // order altogether, which puts it above everything. So the order is looked at again once Roll20 has finished.
+
+  /** Time between two looks at a page's order, in milliseconds: longer than Roll20 takes to write it again. */
+  const CHECK_EVERY = 500;
+
+  /** Looks in a row that must find the order right before SmartAoE stops looking. */
+  const GOOD_LOOKS = 2;
+
+  /** The most looks after a draw, so that an order that never comes right cannot keep SmartAoE busy. */
+  const MAX_LOOKS = 8;
+
+  /** The looks under way: page id to { ids, looks, good, timer }. */
+  const watched = new Map();
+
+  /**
+   * The tokens that move an AoE: its control token and, for a wall, the one at its other end.
+   *
+   * @param {object} link - The AoE link.
+   * @returns {string[]} The tokens' ids.
+   */
+  const controlTokensOf = (link) =>
+    link.aoeType === 'wall' ? [link.originTokID, link.controlTokID] : [link.controlTokID];
+
+  /**
+   * The AoEs on a page.
+   *
+   * @param {string} pageID - Page id.
+   * @returns {object[]} Their links.
+   */
+  const linksOn = (pageID) => state[scriptName].links.filter((link) => link.pageID === pageID);
+
+  /**
+   * Brings tokens to the front, the last one highest.
+   *
+   * @param {string[]} ids - Token ids; those that are gone are left out.
+   */
+  const raise = (ids) =>
+    ids.forEach((id) => {
+      const tok = getObj('graphic', id);
+      if (tok) toFront(tok);
+    });
+
+  /**
+   * A page's order, bottom first.
+   *
+   * @param {string} pageID - Page id.
+   * @returns {string[]|undefined} Object ids, or undefined when Roll20 does not give the order.
+   */
+  const orderOf = function (pageID) {
+    const order = getObj('page', pageID)?.get('_zorder');
+    return order ? String(order).split(',') : undefined;
+  };
+
+  /**
+   * Whether an object is above another. One that is not in the order yet is above everything.
+   *
+   * @param {string[]} order - The page's order.
+   * @param {string} id - The object.
+   * @param {string} otherID - The other object.
+   * @returns {boolean} True when it is above.
+   */
+  const isAbove = (order, id, otherID) => !order.includes(id) || order.indexOf(id) > order.indexOf(otherID);
+
+  /**
+   * Puts an AoE's drawings where they belong: its image, and the first square of one that has not been moved yet, under
+   * the caster (not on the map layer, where that would be under the map), and any other drawing Roll20 left out of the
+   * order into it.
+   *
+   * @param {object} link - The AoE link.
+   * @param {string[]} order - The page's order.
+   * @returns {boolean} True when something was moved.
+   */
+  const placeDrawings = function (link, order) {
+    const isNew = !link.boundingBox?.length;
+    const place = (type, id, under) => {
+      const obj = getObj(type, id);
+      if (!obj) return false;
+      if (under && link.aoeLayer !== 'map') {
+        if (!isAbove(order, id, link.originTokID)) return false;
+        toBack(obj);
+        return true;
+      }
+      if (order.includes(id)) return false;
+      toFront(obj);
+      return true;
+    };
+    const moved = (link.pathIDs ?? []).map((id) => place('path', id, isNew));
+    if (link.imageTokID) moved.push(place('graphic', link.imageTokID, true));
+    return moved.includes(true);
+  };
+
+  /**
+   * Looks at a page's order and puts right what is wrong with it, then looks again until it stays right.
+   *
+   * @param {string} pageID - Page id.
+   */
+  const look = function (pageID) {
+    const watch = watched.get(pageID);
+    const links = linksOn(pageID);
+    const order = orderOf(pageID);
+    const linked = new Set(links.flatMap(controlTokensOf));
+    const ids = watch.ids.filter((id) => linked.has(id) && getObj('graphic', id));
+    if (ids.length === 0) {
+      watched.delete(pageID);
+      return;
+    }
+    if (!order) {
+      raise(ids);
+      watched.delete(pageID);
+      return;
+    }
+    const placed = links.map((link) => placeDrawings(link, order)).includes(true);
+    const drawings = links.flatMap((link) => link.pathIDs ?? []).filter((id) => order.includes(id));
+    const covered = ids.some((id) => drawings.some((drawing) => !isAbove(order, id, drawing)));
+    if (placed || covered) {
+      raise(ids);
+      watch.good = 0;
+    } else {
+      watch.good += 1;
+    }
+    watch.looks += 1;
+    if (watch.good >= GOOD_LOOKS || watch.looks >= MAX_LOOKS) {
+      watched.delete(pageID);
+      return;
+    }
+    watch.timer = setTimeout(() => look(pageID), CHECK_EVERY);
+  };
+
+  /**
+   * Brings the control tokens of the AoEs on the redrawn AoEs' pages to the front, at once and again once Roll20 has
+   * put the new drawings in the page's order. Otherwise the squares would cover the control tokens (another AoE's too)
+   * and be picked up instead of them.
+   *
+   * @param {object[]} redrawn - The links that were just drawn; their tokens end up highest.
+   * @returns {void}
+   */
+  const raiseControlTokens = function (redrawn) {
+    new Set(redrawn.map((link) => link.pageID)).forEach((pageID) => {
+      const last = new Set(redrawn.filter((link) => link.pageID === pageID).flatMap(controlTokensOf));
+      const first = new Set(
+        linksOn(pageID)
+          .flatMap(controlTokensOf)
+          .filter((id) => !last.has(id)),
+      );
+      const ids = [...first, ...last];
+      raise(ids);
+      clearTimeout(watched.get(pageID)?.timer);
+      const timer = setTimeout(() => look(pageID), CHECK_EVERY);
+      watched.set(pageID, { ids, looks: 0, good: 0, timer });
+    });
+  };
+
   // ————— TOKENS & PATHS —————
 
   /**
@@ -18553,33 +18780,6 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * The tokens that move an AoE: its control token and, for a wall, the one at its other end.
-   *
-   * @param {object} link - The AoE link.
-   * @returns {string[]} The tokens' ids.
-   */
-  const controlTokensOf = (link) =>
-    link.aoeType === 'wall' ? [link.originTokID, link.controlTokID] : [link.controlTokID];
-
-  /**
-   * Brings the control tokens of the AoEs on the redrawn AoEs' pages to the front. Roll20 puts new drawings on top, so
-   * the squares would otherwise cover the control tokens (another AoE's too) and be picked up instead of them.
-   *
-   * @param {object[]} redrawn - The links that were just redrawn; their tokens end up highest.
-   * @returns {void}
-   */
-  const raiseControlTokens = function (redrawn) {
-    const pages = new Set(redrawn.map((link) => link.pageID));
-    const others = state[scriptName].links.filter((link) => pages.has(link.pageID) && !redrawn.includes(link));
-    const last = new Set(redrawn.flatMap(controlTokensOf));
-    const first = new Set(others.flatMap(controlTokensOf).filter((id) => !last.has(id)));
-    [...first, ...last].forEach((id) => {
-      const tok = getObj('graphic', id);
-      if (tok) toFront(tok);
-    });
-  };
-
-  /**
    * Redraws every AoE in the given link set: deletes the old grid-square and outline paths, recalculates the origin
    * point (optionally re-picking the nearest corner/face), creates new Roll20 paths for the affected cells and the true
    * outline, then saves the new path IDs, origin index and bounding box to state via updateAoELink, and brings the
@@ -19681,7 +19881,7 @@ const SmartAoEMod = (() => {
       saveName: link.saveName,
       DC: link.DC,
       //"damage": damage,
-      roll2x: roll2x,
+      roll2x: roll2x && link.noSave !== true, //nothing is rolled without a save
       formula: computedFormula,
       id: token.id,
       resistances: resistances,
@@ -20587,8 +20787,7 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Draws the first square of the AoE under the tokens, and brings the control token(s) to the front so that they can
-   * be picked up.
+   * Draws the first square of the AoE. Its place under the tokens is seen to once the AoE is recorded (layering.js).
    *
    * @param {object[]} controlToks - Control token(s); a wall has two.
    * @param {object} o - AoE options.
@@ -20613,8 +20812,6 @@ const SmartAoEMod = (() => {
     if (!path) {
       return undefined;
     }
-    toBack(path);
-    controlToks.forEach((tok) => toFront(tok));
     return path;
   };
 
@@ -20724,6 +20921,7 @@ const SmartAoEMod = (() => {
       pageID: controlToks[0].get('_pageid'),
       whisperString: ctx.whisperString,
     });
+    raiseControlTokens(state[scriptName].links.slice(-1));
     return true;
   };
 
@@ -21928,6 +22126,23 @@ const SmartAoEMod = (() => {
     return output;
   };
 
+  /** Shown where nothing was rolled or set, in place of a 0. */
+  const NONE = '\u2014';
+
+  /**
+   * The text and colour of a target's P/F badge.
+   *
+   * @param {boolean} success - Whether the target passed its save.
+   * @param {boolean} nothing - Whether the AoE has no save, damage or marker.
+   * @returns {{text: string, colour: string}} HTML text and background colour.
+   */
+  const badgeOf = function (success, nothing) {
+    if (nothing) return { text: NONE, colour: '#4f6276' };
+    return success
+      ? { text: escapeHtml(tr('card.pass')), colour: '#3FB315' }
+      : { text: escapeHtml(tr('card.fail')), colour: '#b50e0c' };
+  };
+
   /**
    * Builds one target's row in the saving-throw table: token image (ping-pull link), name, save roll(s), a P/F badge
    * and the damage taken.
@@ -21937,16 +22152,16 @@ const SmartAoEMod = (() => {
    * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only),
    *   styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
    * @param {object} row - What happened: name (shown), success (passed its save), damage (amounts, joined with '/'),
-   *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), and command and edit (the
-   *   badge's and the damage's commands, '' for none).
+   *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), command and edit (the badge's
+   *   and the damage's commands, '' for none), noSave (no save was rolled) and nothing (no damage or marker either).
    * @param {object} cardParameters - Chat card style settings.
    * @returns {string} The row HTML.
    */
   const buildSaveRow = function (target, row, cardParameters) {
     const { pic: imageURL, id, layer, styled_1: saveInline1, styled_2: saveInline2, roll2x } = target;
-    const { name, success, damage, RVI, note, command, edit } = row;
+    const { name, success, damage, RVI, note, command, edit, noSave, nothing } = row;
     const applyDamLink = command ? ` href='${command}'` : '';
-    const amount = setApart(damage.join(' / '));
+    const amount = nothing ? NONE : setApart(damage.join(' / '));
     const damString = edit
       ? `<a href="${escapeHtml(edit)}" title="${escapeHtml(tr('card.editTitle'))}" style="background:transparent;border:none;padding:0;color:${fontColorOf(cardParameters)};font-weight:bold;text-decoration:underline">${amount}</a>`
       : amount;
@@ -21958,10 +22173,11 @@ const SmartAoEMod = (() => {
 
     const { rowBackground, fontColor } = nextRowColors(cardParameters);
 
-    //P/F badge: green "P" for a pass, red "F" for a fail; a button for !smartapply unless damage was auto-applied.
+    //P/F badge: green "P" for a pass, red "F" for a fail, a grey dash when the AoE does nothing by itself; a button for !smartapply unless damage was auto-applied.
     //The cell draws the button (house method), so every row's button fills the column with the same width and edges
     //whatever the translated word.
-    const result = `<td style="text-align:center;vertical-align:middle;background:${success ? '#3FB315' : '#b50e0c'};border:1px solid #4f6276;padding:0"><a style="display:block;text-align:center;font-weight:bold;color:#ffffff;background:transparent;border:none;padding:2px;text-decoration:none;cursor:pointer"${applyDamLink}>${escapeHtml(tr(success ? 'card.pass' : 'card.fail'))}</a></td>`;
+    const badge = badgeOf(success, nothing);
+    const result = `<td style="text-align:center;vertical-align:middle;background:${badge.colour};border:1px solid #4f6276;padding:0"><a style="display:block;text-align:center;font-weight:bold;color:#ffffff;background:transparent;border:none;padding:2px;text-decoration:none;cursor:pointer"${applyDamLink}>${badge.text}</a></td>`;
 
     //ping-pull for tokens on gm layer will only be visible to gm. Otherwise, all players see ping-pull
     const pingCmd = layer === 'gmlayer' ? '!smartpinggm' : '!smartpingall';
@@ -21979,7 +22195,7 @@ const SmartAoEMod = (() => {
       (note ? `<div style="font-size:0.85em">${escapeHtml(note)}</div>` : '') +
       `</td>` +
       `<td style="text-align:center">` +
-      `${saveInline1}${roll2x ? saveInline2 : ''}` +
+      (noSave ? NONE : `${saveInline1}${roll2x ? saveInline2 : ''}`) +
       `</td>` +
       `${result}` +
       `<td style="text-align:center; font-weight:bold">${damString}</td>` +
@@ -22127,6 +22343,15 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Whether an AoE has no save and no damage, such as a spell template or plain shape with nothing added to it.
+   *
+   * @param {object} link - The AoE link.
+   * @returns {boolean} True when there is nothing to roll.
+   */
+  const rollsNothing = (link) =>
+    link.noSave === true && !link.rollDamage1 && !link.rollDamage2 && !link.damageBase1 && !link.damageBase2;
+
+  /**
    * Works out one target's result, once: its save, the damage of each type after resistances, the save rule and Evasion,
    * and the pass or fail marker. The result is kept on the stored card, which everything that applies it works from.
    *
@@ -22162,7 +22387,17 @@ const SmartAoEMod = (() => {
     const edit = aoeLink.autoApply ? '' : editCommand(card, index);
     const output = buildSaveRow(
       o,
-      { name, success, damage: damages, RVI: RVI.join(','), note, command, edit },
+      {
+        name,
+        success,
+        damage: damages,
+        RVI: RVI.join(','),
+        note,
+        command,
+        edit,
+        noSave: aoeLink.noSave === true,
+        nothing: rollsNothing(aoeLink) && !marker,
+      },
       aoeLink.cardParameters,
     );
     return { output, gm, failed: !success };
@@ -22204,7 +22439,11 @@ const SmartAoEMod = (() => {
     const gmSaveRolls = rowsFor(true);
     const applyAll = (scope, rows) => (aoeLink.autoApply || !rows ? '' : cardCommand(card, scope));
 
-    const descRow = buildDescRow(aoeLink.cardParameters.descriptiontext, aoeLink.cardParameters);
+    const notes = [
+      aoeLink.cardParameters.descriptiontext,
+      rollsNothing(aoeLink) ? escapeHtml(tr('card.nothingSet')) : '',
+    ];
+    const descRow = buildDescRow(notes.filter(Boolean).join('<br>'), aoeLink.cardParameters);
     const publicOutput =
       outputNew +
       buildTableBody(saveHeaderRow, publicSaveRolls, descRow, aoeLink.cardParameters, applyAll('all', publicSaveRolls));
