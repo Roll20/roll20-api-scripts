@@ -409,6 +409,8 @@ export default {
       opacityDesc: 'Sotto 100 la mappa si vede attraverso l’anello.',
       lock: 'Blocco giocatori',
       lockDesc: 'Impedisce ai giocatori che controllano il token di modificare Aura 1 mentre la gestisce HealthColors.',
+      square:
+        '**Token quadrati:** i Mod non possono vedere la forma dell’immagine di un token. Imposta una volta Aura 1 su Square nelle impostazioni Roll20 del token, e Auto o Auto Border manterrà quadrato l’anello di quel token. Impostala su Circle per far tornare rotondo l’anello.',
       after:
         'Cambiare uno di questi valori aggiorna subito tutti i token. In modalità aura le modifiche manuali ad Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato (usa la forma **Keep** per gestire le forme da solo). Passare alla modalità tinta svuota Aura 1, riporta la sua forma a Circle (salvo Keep) e permette di nuovo ai giocatori di modificarla. HealthColors non tocca mai Aura 2. Passare alla modalità aura cancella la tinta impostata da HealthColors; da quel momento non tocca più la tinta del token, quindi una tinta impostata da te o da un altro Mod resta.',
     },
@@ -474,7 +476,7 @@ export default {
       items: [
         '**Visibilità dell’aura:** il raggio dell’anello è in unità di pagina dal bordo del token. Il valore predefinito 0,35 può risultare poco visibile; aumentalo (es. 3) o usa una forma Border per un anello più marcato.',
         '**Modifiche manuali:** in modalità aura, le modifiche manuali a colore, raggio o forma di Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato. Usa la forma Keep per gestire le forme da solo, oppure la modalità tinta per lasciare libera Aura 1.',
-        '**Forma Auto:** Auto usa Hex sulle pagine a griglia esagonale (verticale o orizzontale) quando il raggio è almeno una cella (es. 5 ft), altrimenti Circle. Roll20 disegna le aure esagonali e quadrate in celle intere, quindi con queste forme un raggio piccolo mostra poco o nulla.',
+        '**Forma Auto:** Auto usa Hex sulle pagine a griglia esagonale (verticale o orizzontale) quando il raggio è almeno una cella (es. 5 ft), altrimenti Circle. Roll20 disegna le aure esagonali in celle intere, quindi con Hex un raggio piccolo mostra poco o nulla.',
         '**Aggiornato dalla 2.3 o precedente:** se la forma di Aura 1 mostra Keep, il vecchio Circle predefinito è stato cambiato per non alterare le forme esistenti. Scegli Auto o un’altra forma per farla gestire a HealthColors.',
         '**Cambi di tavolozza:** cambiare tavolozza, raggio, forma, opacità o blocco giocatori aggiorna subito tutti i token.',
         '**Token non collegati:** attiva Monitora token non collegati per colorare i token non collegati a un personaggio.',

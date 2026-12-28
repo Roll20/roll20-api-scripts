@@ -402,6 +402,8 @@ export default {
       opacityDesc: 'Below 100 the map shows through the ring.',
       lock: 'Player lock',
       lockDesc: 'Stops controlling players editing Aura 1 while HealthColors manages it.',
+      square:
+        "**Square tokens:** Mods can't see the shape of a token's artwork. Set Aura 1 to Square once in the token's Roll20 settings, and Auto or Auto Border keeps that token's ring square. Set it to Circle to make the ring round again.",
       after:
         'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved (use Shape **Keep** to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. Aura 2 is never touched by HealthColors. Switching to aura mode clears the tint HealthColors had set; after that it leaves the token tint alone, so a tint set by you or another Mod stays.',
     },
@@ -467,7 +469,7 @@ export default {
       items: [
         '**Aura visibility:** the ring radius is in page units from the token edge. The default 0.35 can look subtle; raise it (e.g. 3) or use a border shape for a bolder ring.',
         '**Manual changes:** in aura mode, manual Aura 1 colour, radius or shape changes are put back when HP changes or the token is saved. Use Shape Keep to manage shapes yourself, or tint mode to keep Aura 1 free.',
-        '**Auto shape:** Auto uses Hex on hex-grid pages (vertical or horizontal) once the radius is at least one grid cell (e.g. 5 ft), and Circle otherwise. Roll20 draws hex and square auras in whole grid cells, so a small radius shows little or nothing with those shapes.',
+        '**Auto shape:** Auto uses Hex on hex-grid pages (vertical or horizontal) once the radius is at least one grid cell (e.g. 5 ft), and Circle otherwise. Roll20 draws hex auras in whole grid cells, so a small radius shows little or nothing with Hex.',
         '**Upgraded from 2.3 or earlier:** if Aura 1 Shape shows Keep, the old default Circle was switched so existing shapes were not changed. Pick Auto or another shape to let HealthColors manage it.',
         '**Palette changes:** changing the palette, radius, shape, opacity or player lock refreshes every token straight away.',
         '**One-off tokens:** turn on Track unlinked tokens to colour tokens that are not linked to a character.',

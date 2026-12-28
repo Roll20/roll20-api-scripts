@@ -410,6 +410,8 @@ export default {
       opacityDesc: 'Poniżej 100 mapa prześwituje przez pierścień.',
       lock: 'Blokada dla graczy',
       lockDesc: 'Uniemożliwia graczom kontrolującym żeton edycję Aury 1, gdy zarządza nią HealthColors.',
+      square:
+        '**Kwadratowe żetony:** Mody nie widzą kształtu obrazka żetonu. Ustaw raz Aurę 1 na Square w ustawieniach żetonu w Roll20, a Auto lub Auto Border zachowa kwadratowy pierścień tego żetonu. Ustaw ją na Circle, aby pierścień znów był okrągły.',
       after:
         'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2. Przełączenie na tryb aury usuwa zabarwienie ustawione przez HealthColors; potem nie rusza on zabarwienia żetonu, więc zabarwienie ustawione przez ciebie lub inny Mod pozostaje.',
     },
@@ -475,7 +477,7 @@ export default {
       items: [
         '**Widoczność aury:** promień pierścienia jest podany w jednostkach strony od krawędzi żetonu. Domyślne 0.35 może wyglądać skromnie; zwiększ go (np. 3) lub użyj kształtu Border, aby pierścień był wyraźniejszy.',
         '**Ręczne zmiany:** w trybie aury ręczne zmiany koloru, promienia lub kształtu Aury 1 są cofane, gdy zmieniają się PW lub żeton zostaje zapisany. Użyj kształtu Keep, aby samemu zarządzać kształtami, albo trybu zabarwienia, aby Aura 1 była wolna.',
-        '**Kształt Auto:** Auto używa Hex na stronach z siatką heksagonalną (pionową lub poziomą), gdy promień ma co najmniej jedno pole (np. 5 ft), a w przeciwnym razie Circle. Roll20 rysuje aury heksagonalne i kwadratowe w całych polach, więc przy małym promieniu te kształty pokazują niewiele lub nic.',
+        '**Kształt Auto:** Auto używa Hex na stronach z siatką heksagonalną (pionową lub poziomą), gdy promień ma co najmniej jedno pole (np. 5 ft), a w przeciwnym razie Circle. Roll20 rysuje aury heksagonalne w całych polach, więc przy małym promieniu Hex pokazuje niewiele lub nic.',
         '**Aktualizacja z 2.3 lub starszej:** jeśli kształt Aury 1 pokazuje Keep, dawny domyślny Circle został przełączony, aby istniejące kształty się nie zmieniły. Wybierz Auto lub inny kształt, aby HealthColors nim zarządzał.',
         '**Zmiany palety:** zmiana palety, promienia, kształtu, krycia lub blokady dla graczy od razu odświeża wszystkie żetony.',
         '**Pojedyncze żetony:** włącz Śledź niepowiązane żetony, aby kolorować żetony niepowiązane z postacią.',

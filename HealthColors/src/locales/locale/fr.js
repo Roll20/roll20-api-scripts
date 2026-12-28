@@ -408,6 +408,8 @@ export default {
       opacityDesc: 'En dessous de 100, la carte se voit à travers l’anneau.',
       lock: 'Verrou joueurs',
       lockDesc: 'Empêche les joueurs contrôlant le jeton de modifier Aura 1 tant que HealthColors le gère.',
+      square:
+        '**Jetons carrés :** les Mods ne peuvent pas voir la forme de l’image d’un jeton. Réglez une fois l’Aura 1 sur Square dans les paramètres Roll20 du jeton, et Auto ou Auto Border gardera carré l’anneau de ce jeton. Réglez-la sur Circle pour que l’anneau redevienne rond.',
       after:
         'Modifier l’un de ces réglages actualise immédiatement tous les jetons. En mode aura, les modifications manuelles d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré (utilisez la forme **Keep** pour gérer les formes vous-même). Passer en mode teinte efface Aura 1, remet sa forme sur Circle (sauf avec Keep) et permet de nouveau aux joueurs de la modifier. HealthColors ne touche jamais à Aura 2. Passer en mode aura efface la teinte appliquée par HealthColors ; ensuite, il ne touche plus à la teinte du jeton, et une teinte appliquée par vous ou par un autre Mod est conservée.',
     },
@@ -473,7 +475,7 @@ export default {
       items: [
         '**Visibilité de l’aura :** le rayon de l’anneau est en unités de page depuis le bord du jeton. La valeur par défaut 0,35 peut sembler discrète ; augmentez-la (p. ex. 3) ou utilisez une forme Border pour un anneau plus marqué.',
         '**Modifications manuelles :** en mode aura, les modifications manuelles de couleur, rayon ou forme d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré. Utilisez la forme Keep pour gérer les formes vous-même, ou le mode teinte pour laisser Aura 1 libre.',
-        '**Forme Auto :** Auto utilise Hex sur les pages à grille hexagonale (verticale ou horizontale) dès que le rayon atteint au moins une case (p. ex. 5 ft), et Circle sinon. Roll20 dessine les auras hexagonales et carrées en cases entières, donc un petit rayon montre peu ou rien avec ces formes.',
+        '**Forme Auto :** Auto utilise Hex sur les pages à grille hexagonale (verticale ou horizontale) dès que le rayon atteint au moins une case (p. ex. 5 ft), et Circle sinon. Roll20 dessine les auras hexagonales en cases entières, donc un petit rayon montre peu ou rien avec Hex.',
         '**Mise à jour depuis 2.3 ou antérieur :** si la forme d’Aura 1 indique Keep, l’ancien Circle par défaut a été changé pour ne pas modifier les formes existantes. Choisissez Auto ou une autre forme pour que HealthColors la gère.',
         '**Changements de palette :** modifier la palette, le rayon, la forme, l’opacité ou le verrou joueurs actualise immédiatement tous les jetons.',
         '**Jetons non liés :** activez Suivre les jetons non liés pour colorer les jetons qui ne sont pas liés à un personnage.',

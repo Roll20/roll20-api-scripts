@@ -408,6 +408,8 @@ export default {
       opacityDesc: 'Per sota de 100 el mapa es veu a través de l’anell.',
       lock: 'Bloqueig de jugadors',
       lockDesc: 'Impedeix que els jugadors que controlen la fitxa editin l’Aura 1 mentre HealthColors la gestiona.',
+      square:
+        '**Fitxes quadrades:** els Mods no poden veure la forma de la imatge d’una fitxa. Posa l’Aura 1 a Square un cop a la configuració de la fitxa a Roll20, i Auto o Auto Border mantindran quadrat l’anell d’aquella fitxa. Posa-la a Circle perquè l’anell torni a ser rodó.',
       after:
         'Canviar qualsevol d’aquestes opcions actualitza totes les fitxes immediatament. En mode aura, els canvis manuals a l’Aura 1 es desfan quan canvien els PV o es desa la fitxa (fes servir la forma **Keep** per gestionar tu les formes). Passar al mode tint esborra l’Aura 1, en torna la forma a Circle (tret de Keep) i deixa que els jugadors la tornin a editar. HealthColors no toca mai l’Aura 2. Passar al mode aura esborra el tint que havia posat HealthColors; després ja no toca el tint de la fitxa, de manera que es conserva el que hi posis tu o un altre Mod.',
     },
@@ -473,7 +475,7 @@ export default {
       items: [
         '**Visibilitat de l’aura:** el radi de l’anell és en unitats de pàgina des de la vora de la fitxa. El valor per defecte, 0,35, pot quedar discret; augmenta’l (p. ex. 3) o fes servir una forma de contorn per a un anell més marcat.',
         '**Canvis manuals:** en mode aura, els canvis manuals de color, radi o forma de l’Aura 1 es desfan quan canvien els PV o es desa la fitxa. Fes servir la forma Keep per gestionar tu les formes, o el mode tint per deixar lliure l’Aura 1.',
-        '**Forma Auto:** Auto fa servir Hex a les pàgines amb quadrícula hexagonal (vertical o horitzontal) quan el radi és com a mínim una cel·la (p. ex. 5 ft), i Circle en cas contrari. Roll20 dibuixa les aures hexagonals i quadrades en cel·les senceres, així que un radi petit mostra poc o res amb aquestes formes.',
+        '**Forma Auto:** Auto fa servir Hex a les pàgines amb quadrícula hexagonal (vertical o horitzontal) quan el radi és com a mínim una cel·la (p. ex. 5 ft), i Circle en cas contrari. Roll20 dibuixa les aures hexagonals en cel·les senceres, així que un radi petit mostra poc o res amb Hex.',
         '**Actualitzat des de la 2.3 o anterior:** si la forma de l’Aura 1 mostra Keep, l’antic Circle per defecte es va canviar perquè no es modifiquessin les formes existents. Tria Auto o una altra forma perquè HealthColors la gestioni.',
         '**Canvis de paleta:** canviar la paleta, el radi, la forma, l’opacitat o el bloqueig de jugadors actualitza totes les fitxes immediatament.',
         '**Fitxes no vinculades:** activa Segueix fitxes no vinculades per acolorir fitxes que no estan vinculades a cap personatge.',

@@ -409,6 +409,8 @@ export default {
       opacityDesc: '100 alatt a térkép átlátszik a gyűrűn.',
       lock: 'Zárolás a játékosok elől',
       lockDesc: 'Megakadályozza, hogy az irányító játékosok szerkesszék az Aura 1-et, amíg a HealthColors kezeli.',
+      square:
+        '**Négyzet alakú tokenek:** a Modok nem látják a token képének alakját. Állítsd az Aura 1-et egyszer Square értékre a token Roll20-beállításaiban, és az Auto vagy az Auto Border négyzetesen tartja annak a tokennek a gyűrűjét. Állítsd Circle értékre, hogy a gyűrű újra kerek legyen.',
       after:
         'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl. Az aura módra váltás törli a HealthColors által beállított árnyalatot; ezután nem nyúl a token árnyalatához, így az általad vagy egy másik Mod által beállított árnyalat megmarad.',
     },
@@ -474,7 +476,7 @@ export default {
       items: [
         '**Az aura láthatósága:** a gyűrű sugara oldalegységben értendő a token szélétől. Az alapértelmezett 0,35 visszafogottnak tűnhet; növeld (pl. 3-ra), vagy használj Border alakot a markánsabb gyűrűhöz.',
         '**Kézi módosítások:** aura módban az Aura 1 színének, sugarának vagy alakjának kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül. A Keep alakkal magad kezelheted az alakokat, árnyalat módban pedig az Aura 1 szabad marad.',
-        '**Auto alak:** az Auto hatszögrácsos oldalakon (függőleges vagy vízszintes) Hex alakot használ, ha a sugár legalább egy rácsmező (pl. 5 ft), egyébként Circle alakot. A Roll20 a hatszög és négyzet aurákat egész rácsmezőkben rajzolja, így kis sugárnál ezekkel az alakokkal alig vagy egyáltalán nem látszik semmi.',
+        '**Auto alak:** az Auto hatszögrácsos oldalakon (függőleges vagy vízszintes) Hex alakot használ, ha a sugár legalább egy rácsmező (pl. 5 ft), egyébként Circle alakot. A Roll20 a hatszög aurákat egész rácsmezőkben rajzolja, így kis sugárnál a Hex alakkal alig vagy egyáltalán nem látszik semmi.',
         '**Frissítés 2.3-as vagy régebbi verzióról:** ha az Aura 1 alakja Keep, a régi Circle alapértéket átállítottuk, hogy a meglévő alakok ne változzanak. Válaszd az Auto vagy egy másik alakot, hogy a HealthColors kezelje.',
         '**Palettaváltás:** a paletta, a sugár, az alak, az átlátszatlanság vagy a játékosok elől való zárolás módosítása azonnal frissít minden tokent.',
         '**Egyedi tokenek:** kapcsold be a Nem kapcsolt tokenek követése opciót, hogy a karakterhez nem kapcsolt tokenek is színeződjenek.',

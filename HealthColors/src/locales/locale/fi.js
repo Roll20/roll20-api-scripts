@@ -406,6 +406,8 @@ export default {
       opacityDesc: 'Alle 100:lla kartta näkyy renkaan läpi.',
       lock: 'Pelaajalukko',
       lockDesc: 'Estää tokenia hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
+      square:
+        '**Neliönmuotoiset tokenit:** Modit eivät näe tokenin kuvan muotoa. Aseta Aura 1 kerran muotoon Square tokenin Roll20-asetuksissa, niin Auto tai Auto Border pitää kyseisen tokenin renkaan neliönä. Aseta se muotoon Circle, niin rengas on taas pyöreä.',
       after:
         'Minkä tahansa näistä muuttaminen päivittää kaikki tokenit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai token tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een. Auratilaan vaihtaminen poistaa HealthColorsin asettaman sävytyksen. Sen jälkeen se ei koske tokenin sävytykseen, joten sinun tai toisen Modin asettama sävytys säilyy.',
     },
@@ -471,7 +473,7 @@ export default {
       items: [
         '**Auran näkyvyys:** renkaan säde on sivun yksiköissä tokenin reunasta. Oletusarvo 0.35 voi näyttää hienovaraiselta; kasvata sitä (esim. 3) tai käytä reunamuotoa näkyvämpää rengasta varten.',
         '**Käsin tehdyt muutokset:** auratilassa Aura 1:n käsin muutettu väri, säde tai muoto palautetaan, kun HP muuttuu tai token tallennetaan. Käytä muotoa Keep hallitaksesi muotoja itse tai sävytystilaa pitääksesi Aura 1:n vapaana.',
-        '**Auto-muoto:** Auto käyttää muotoa Hex kuusikulmioruudukon sivuilla (pysty- tai vaakasuuntaisilla), kun säde on vähintään yksi ruutu (esim. 5 ft), ja muuten Circle. Roll20 piirtää kuusikulmio- ja neliöaurat kokonaisina ruutuina, joten pieni säde näkyy näillä muodoilla vain vähän tai ei lainkaan.',
+        '**Auto-muoto:** Auto käyttää muotoa Hex kuusikulmioruudukon sivuilla (pysty- tai vaakasuuntaisilla), kun säde on vähintään yksi ruutu (esim. 5 ft), ja muuten Circle. Roll20 piirtää kuusikulmioaurat kokonaisina ruutuina, joten pieni säde näkyy muodolla Hex vain vähän tai ei lainkaan.',
         '**Päivitetty versiosta 2.3 tai vanhemmasta:** jos Aura 1:n muoto on Keep, vanha oletus Circle vaihdettiin, jotta olemassa olevia muotoja ei muutettu. Valitse Auto tai muu muoto, jotta HealthColors hallitsee sitä.',
         '**Paletin muutokset:** paletin, säteen, muodon, peittävyyden tai pelaajalukon muuttaminen päivittää kaikki tokenit heti.',
         '**Irralliset tokenit:** ota käyttöön Seuraa linkittämättömiä tokeneita värittääksesi tokenit, joita ei ole linkitetty hahmoon.',

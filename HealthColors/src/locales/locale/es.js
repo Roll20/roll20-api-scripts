@@ -413,6 +413,8 @@ export default {
       opacityDesc: 'Por debajo de 100 el mapa se ve a través del anillo.',
       lock: 'Bloqueo de jugadores',
       lockDesc: 'Impide que los jugadores que controlan la ficha editen el Aura 1 mientras HealthColors la gestiona.',
+      square:
+        '**Fichas cuadradas:** los Mods no pueden ver la forma de la imagen de una ficha. Pon el Aura 1 en Square una vez en los ajustes de la ficha en Roll20, y Auto o Auto Border mantendrán cuadrado el anillo de esa ficha. Ponla en Circle para que el anillo vuelva a ser redondo.',
       after:
         'Cambiar cualquiera de estos ajustes actualiza todas las fichas al instante. En modo aura, los cambios manuales del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha (usa la forma **Keep** para gestionar las formas tú mismo). Pasar al modo tinte borra el Aura 1, devuelve su forma a Circle (salvo con Keep) y permite de nuevo que los jugadores la editen. HealthColors nunca toca el Aura 2. Pasar al modo aura borra el tinte que había puesto HealthColors; después ya no toca el tinte de la ficha, así que se conserva el que pongas tú u otro Mod.',
     },
@@ -478,7 +480,7 @@ export default {
       items: [
         '**Visibilidad del aura:** el radio del anillo está en unidades de página desde el borde de la ficha. El valor predeterminado, 0,35, puede quedar discreto; súbelo (p. ej. a 3) o usa una forma de borde para un anillo más marcado.',
         '**Cambios manuales:** en modo aura, los cambios manuales de color, radio o forma del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha. Usa la forma Keep para gestionar las formas tú mismo, o el modo tinte para dejar libre el Aura 1.',
-        '**Forma Auto:** Auto usa Hex en páginas con cuadrícula hexagonal (vertical u horizontal) cuando el radio es de al menos una casilla (p. ej. 5 pies), y Circle en los demás casos. Roll20 dibuja las auras hexagonales y cuadradas en casillas enteras, así que con un radio pequeño esas formas apenas se ven o no se ven.',
+        '**Forma Auto:** Auto usa Hex en páginas con cuadrícula hexagonal (vertical u horizontal) cuando el radio es de al menos una casilla (p. ej. 5 pies), y Circle en los demás casos. Roll20 dibuja las auras hexagonales en casillas enteras, así que con un radio pequeño Hex apenas se ve o no se ve.',
         '**Actualizado desde 2.3 o anterior:** si la forma del Aura 1 muestra Keep, el antiguo valor predeterminado Circle se cambió para no alterar las formas existentes. Elige Auto u otra forma para que HealthColors la gestione.',
         '**Cambios de paleta:** cambiar la paleta, el radio, la forma, la opacidad o el bloqueo de jugadores actualiza todas las fichas al instante.',
         '**Fichas no vinculadas:** activa Seguir fichas no vinculadas para colorear fichas que no están vinculadas a un personaje.',

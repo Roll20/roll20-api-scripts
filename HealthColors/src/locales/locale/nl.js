@@ -405,6 +405,8 @@ export default {
       opacityDesc: 'Onder 100 schijnt de kaart door de ring heen.',
       lock: 'Spelervergrendeling',
       lockDesc: 'Voorkomt dat besturende spelers Aura 1 bewerken zolang HealthColors die beheert.',
+      square:
+        '**Vierkante tokens:** Mods kunnen de vorm van de afbeelding van een token niet zien. Zet Aura 1 één keer op Square in de Roll20-instellingen van de token, en Auto of Auto Border houdt de ring van die token vierkant. Zet hem op Circle om de ring weer rond te maken.',
       after:
         'Als je een van deze wijzigt, wordt elke token meteen vernieuwd. Handmatige wijzigingen aan Aura 1 in aura-modus worden teruggezet zodra de HP verandert of de token wordt opgeslagen (gebruik Vorm **Keep** om vormen zelf te beheren). Overschakelen naar tint-modus wist Aura 1, zet de vorm terug op Circle (tenzij Keep) en laat spelers hem weer bewerken. HealthColors raakt Aura 2 nooit aan. Overschakelen naar aura-modus wist de tint die HealthColors had ingesteld; daarna laat het de tint van de token met rust, zodat een tint van jou of een andere Mod blijft staan.',
     },
@@ -470,7 +472,7 @@ export default {
       items: [
         '**Zichtbaarheid van de aura:** de straal van de ring is in pagina-eenheden vanaf de rand van de token. De standaardwaarde 0,35 kan subtiel ogen; verhoog hem (bijv. 3) of gebruik een randvorm voor een opvallendere ring.',
         '**Handmatige wijzigingen:** in aura-modus worden handmatige wijzigingen aan de kleur, straal of vorm van Aura 1 teruggezet zodra de HP verandert of de token wordt opgeslagen. Gebruik Vorm Keep om vormen zelf te beheren, of tint-modus om Aura 1 vrij te houden.',
-        '**Auto-vorm:** Auto gebruikt Hex op pagina’s met een zeshoekraster (verticaal of horizontaal) zodra de straal minstens één rastervak is (bijv. 5 ft), en anders Circle. Roll20 tekent zeshoekige en vierkante aura’s in hele rastervakken, dus een kleine straal toont met die vormen weinig of niets.',
+        '**Auto-vorm:** Auto gebruikt Hex op pagina’s met een zeshoekraster (verticaal of horizontaal) zodra de straal minstens één rastervak is (bijv. 5 ft), en anders Circle. Roll20 tekent zeshoekige aura’s in hele rastervakken, dus een kleine straal toont met Hex weinig of niets.',
         '**Bijgewerkt vanaf 2.3 of ouder:** als de vorm van Aura 1 Keep toont, is de oude standaard Circle omgezet zodat bestaande vormen niet veranderden. Kies Auto of een andere vorm om HealthColors die te laten beheren.',
         '**Paletwijzigingen:** het wijzigen van palet, straal, vorm, dekking of spelervergrendeling vernieuwt meteen elke token.',
         '**Losse tokens:** zet Niet-gekoppelde tokens volgen aan om tokens te kleuren die niet aan een personage gekoppeld zijn.',
