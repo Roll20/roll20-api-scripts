@@ -359,6 +359,10 @@ const TRANSLATION = {
       code: '코드',
       language: '언어',
       native: '현지어 이름',
+      trigger: '트리거',
+      when: '재생 시점',
+      kind: '종류',
+      default: '기본값',
     },
     overview: {
       heading: '소개',
@@ -397,6 +401,8 @@ const TRANSLATION = {
         'Syrinscape는 무드, 음악, SFX를 정지할 때까지 알아서 반복하므로, 한 번으로 설정해도 효과가 없습니다.',
         'Syrinscape 무드와 YouTube 동영상은 각각 한 번에 하나만 재생할 수 있습니다.',
       ],
+      limits:
+        '한 게임에 재생목록은 최대 {playlists}개까지 만들 수 있고, 재생목록마다 사운드를 최대 {sounds}개까지 넣을 수 있습니다.',
     },
     triggers: {
       heading: '트리거',
@@ -411,6 +417,28 @@ const TRANSLATION = {
         '트리거 일시 정지는 모든 트리거를 멈춥니다. 직접 재생하는 재생목록은 그대로 쓸 수 있습니다.',
         '모두 정지를 누르면 트리거는 다음에 다시 발동할 때까지 조용히 있습니다. 트리거로 복귀를 누르면 지금 상황에 맞는 음악이 재생됩니다.',
       ],
+      lasting: '지속',
+      moment: '순간',
+      kinds:
+        '지속 트리거는 해당 상황이 이어지는 동안 배경 음악을 재생합니다. 순간 트리거는 한 번만 발동합니다.',
+      options:
+        '트리거마다 재생될 확률, 다시 재생되기까지의 대기 시간, 트리거를 적용할 페이지 하나도 정할 수 있습니다. 한 게임에 트리거는 최대 {triggers}개까지 만들 수 있고, 효과음은 1초에 최대 {effects}개까지 시작됩니다.',
+      when: {
+        page: '플레이어가 그 페이지에 있는 동안',
+        split: '일행과 따로 옮겨진 플레이어가 그 페이지에 있는 동안',
+        combat: '턴 트래커가 열려 있는 동안(모든 페이지 또는 한 페이지)',
+        turn: '선택한 크리처의 턴 동안(특정 토큰, 이름, 플레이어 또는 그 외 모두)',
+        area: '다른 토큰이 표시하는 구역 안에 토큰이 있는 동안',
+        round: '턴 트래커가 첫 번째 크리처로 돌아오거나 라운드 카운터가 올라갈 때',
+        death: '토큰의 HP가 0이 될 때',
+        revive: '토큰의 HP가 0에서 회복될 때',
+        damage: '토큰이 정해 둔 수치 이상의 HP를 한 번에 잃을 때',
+        crit: '실제로 적용되는 d20이 20일 때',
+        fumble: '실제로 적용되는 d20이 1일 때',
+        text: '공개 메시지나 굴림에 지정한 문구가 있을 때',
+        leave: '토큰이 구역을 벗어날 때',
+        door: '아무 문이나 특정 문이 열리거나 닫힐 때',
+      },
     },
     board: {
       heading: '사운드보드',
@@ -453,12 +481,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Mod 제작자용',
       body: '다른 Mod에서 이름이나 ID로 재생목록을 재생할 수 있습니다. 해당 재생목록이 없으면 각 호출은 false를 반환합니다. 단, stopAll은 아무것도 반환하지 않습니다.',
+      ready:
+        'Roll20 로딩이 끝나기 전에는 play와 stop이 false를 반환합니다. 다른 Mod에서 sendChat으로 SceneScore 명령어를 보낼 수도 있습니다.',
     },
-    commands: { heading: '명령어' },
-    settings: { heading: '설정' },
+    commands: {
+      heading: '명령어',
+      body: '이 명령어는 GM만 사용할 수 있습니다.',
+    },
+    settings: {
+      heading: '설정',
+      body: '"{language}" 설정과 "{ready}" 설정은 API Scripts 화면의 Mod 페이지에서도 바꿀 수 있습니다.',
+    },
     languages: {
       heading: '언어',
       body: '코드를 클릭하면 카드와 핸드아웃의 언어가 바뀝니다.',
+      panel: '브라우저 확장 프로그램의 패널은 영어로만 제공됩니다.',
     },
     credits: {
       heading: '제작',

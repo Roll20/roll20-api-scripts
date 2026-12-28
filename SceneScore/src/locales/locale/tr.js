@@ -361,6 +361,10 @@ const TRANSLATION = {
       code: 'Kod',
       language: 'Dil',
       native: 'Yerel adı',
+      trigger: 'Tetikleyici',
+      when: 'Ne zaman çalar',
+      kind: 'Tür',
+      default: 'Varsayılan',
     },
     overview: {
       heading: 'Genel bakış',
@@ -399,6 +403,8 @@ const TRANSLATION = {
         'Syrinscape atmosferleri, müzikleri ve SFX’leri durdurulana kadar kendiliğinden tekrarlar; bu yüzden bir kez çalma seçeneği bunlarda işe yaramaz.',
         'Aynı anda yalnızca bir Syrinscape atmosferi ve bir YouTube videosu çalabilir.',
       ],
+      limits:
+        'Bir oyunda en fazla {playlists} çalma listesi, her listede en fazla {sounds} ses olabilir.',
     },
     triggers: {
       heading: 'Tetikleyiciler',
@@ -413,6 +419,28 @@ const TRANSLATION = {
         'Tetiklemeyi duraklat hepsini durdurur. Kendi başlattığınız çalma listeleri yine çalışır.',
         'Tümünü durdur’dan sonra bir tetikleyici, yeniden devreye girene kadar sessiz kalır. Tetikleyiciye dön, oyunun o anda gerektirdiğini çalar.',
       ],
+      lasting: 'Sürekli',
+      moment: 'Anlık',
+      kinds:
+        'Sürekli bir tetikleyici, koşulu geçerli olduğu sürece arka plan müziği çalar. Anlık bir tetikleyici ise bir kez gerçekleşir.',
+      options:
+        'Her tetikleyiciye ayrıca bir çalma olasılığı, yeniden çalmadan önce bir bekleme süresi ve yalnızca geçerli olacağı bir sayfa verebilirsiniz. Bir oyunda en fazla {triggers} tetikleyici olabilir ve bir saniyede en fazla {effects} efekt başlar.',
+      when: {
+        page: 'Oyuncular sayfada olduğu sürece',
+        split: 'Diğerlerinden ayrı taşınmış bir oyuncu sayfada olduğu sürece',
+        combat: 'İnisiyatif listesi açık olduğu sürece, herhangi bir sayfada ya da tek bir sayfada',
+        turn: 'Sıra seçtiğiniz yaratıkta olduğu sürece: belirli bir token, bir ad, oyuncular ya da diğer herkes',
+        area: 'Bir token, başka bir token’ın işaretlediği alanın içinde olduğu sürece',
+        round: 'İnisiyatif listesi ilk yaratığa dönünce ya da bir tur sayacı artınca',
+        death: 'Bir token’ın can puanı 0’a düşünce',
+        revive: 'Bir token’ın can puanı 0’dan yukarı çıkınca',
+        damage: 'Bir token tek seferde en az seçtiğiniz kadar can puanı kaybedince',
+        crit: 'Geçerli sayılan d20’de 20 gelince',
+        fumble: 'Geçerli sayılan d20’de 1 gelince',
+        text: 'Herkese açık bir mesajda ya da zar atışında sözcükleriniz geçince',
+        leave: 'Bir token alandan çıkınca',
+        door: 'Herhangi bir kapı ya da belirli bir kapı açılınca veya kapanınca',
+      },
     },
     board: {
       heading: 'Ses panosu',
@@ -455,12 +483,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Mod yazarları için',
       body: 'Diğer Modlar çalma listelerini adıyla ya da kimliğiyle çalabilir. Böyle bir çalma listesi yoksa her çağrı false döndürür; hiçbir şey döndürmeyen stopAll bunun dışındadır.',
+      ready:
+        'Roll20’nin yüklenmesi bitmeden play ve stop, false döndürür. Diğer Modlar SceneScore komutlarını sendChat ile de gönderebilir.',
     },
-    commands: { heading: 'Komutlar' },
-    settings: { heading: 'Ayarlar' },
+    commands: {
+      heading: 'Komutlar',
+      body: 'Bunları yalnızca GM kullanabilir.',
+    },
+    settings: {
+      heading: 'Ayarlar',
+      body: '“{language}” ve “{ready}” ayarları, API Scripts ekranındaki Mod sayfasından da değiştirilebilir.',
+    },
     languages: {
       heading: 'Diller',
       body: 'Kartların ve belgelerin dilini değiştirmek için bir koda tıklayın.',
+      panel: 'Tarayıcı uzantısının paneli yalnızca İngilizcedir.',
     },
     credits: {
       heading: 'Emeği geçenler',

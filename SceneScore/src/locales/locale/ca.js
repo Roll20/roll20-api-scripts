@@ -360,6 +360,10 @@ const TRANSLATION = {
       code: 'Codi',
       language: 'Idioma',
       native: 'Nom natiu',
+      trigger: 'Disparador',
+      when: 'Quan sona',
+      kind: 'Tipus',
+      default: 'Valor inicial',
     },
     overview: {
       heading: 'Què és',
@@ -398,6 +402,7 @@ const TRANSLATION = {
         'Syrinscape repeteix pel seu compte els ambients, la música i els SFX fins que s’aturen, així que «Un cop» no els afecta.',
         'Només poden sonar alhora un ambient de Syrinscape i un vídeo de YouTube.',
       ],
+      limits: 'Una partida pot tenir fins a {playlists} playlists de {sounds} sons cadascuna.',
     },
     triggers: {
       heading: 'Disparadors',
@@ -412,6 +417,28 @@ const TRANSLATION = {
         '«Pausa els disparadors» els atura tots. Les playlists que posis tu continuen funcionant.',
         'Després d’«Atura-ho tot», un disparador no sona fins que torna a començar. «Torna als disparadors» posa el que demana la partida en aquell moment.',
       ],
+      lasting: 'Continu',
+      moment: 'Puntual',
+      kinds:
+        'Un disparador continu posa música de fons mentre dura la situació. Un de puntual respon a un fet que passa un sol cop.',
+      options:
+        'Cada disparador també pot tenir una probabilitat de sonar, una espera abans de tornar a sonar i una única pàgina on funcioni. Una partida pot tenir fins a {triggers} disparadors, i en un segon poden començar {effects} efectes com a màxim.',
+      when: {
+        page: 'Sona mentre els jugadors són a la pàgina',
+        split: 'Sona mentre és a la pàgina un jugador separat dels altres',
+        combat: 'Sona mentre l’ordre de torns està obert, en qualsevol pàgina o en una de concreta',
+        turn: 'Sona mentre és el torn d’una fitxa, d’un nom, dels personatges dels jugadors o de tots els altres',
+        area: 'Sona mentre una fitxa és dins de la zona que marca una altra fitxa',
+        round: 'L’ordre de torns torna a la primera criatura, o puja un comptador de rondes',
+        death: 'Els punts de vida d’una fitxa arriben a 0',
+        revive: 'Els punts de vida d’una fitxa pugen des de 0',
+        damage: 'Una fitxa perd d’un sol cop com a mínim la quantitat que triïs',
+        crit: 'Surt un 20 en un d20 que compta per a la tirada',
+        fumble: 'Surt un 1 en un d20 que compta per a la tirada',
+        text: 'Un missatge públic o una tirada conté les paraules que has triat',
+        leave: 'Una fitxa surt de la zona',
+        door: 'S’obre o es tanca qualsevol porta, o una de concreta',
+      },
     },
     board: {
       heading: 'Botonera',
@@ -454,12 +481,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Per a autors de Mods',
       body: 'Altres Mods poden posar playlists pel nom o l’ID. Cada crida retorna false quan no existeix la playlist, excepte stopAll, que no retorna res.',
+      ready:
+        'Fins que Roll20 no ha acabat de carregar, play i stop retornen false. Altres Mods també poden enviar les ordres de SceneScore amb sendChat.',
     },
-    commands: { heading: 'Ordres' },
-    settings: { heading: 'Configuració' },
+    commands: {
+      heading: 'Ordres',
+      body: 'Només el DJ pot fer servir aquestes ordres.',
+    },
+    settings: {
+      heading: 'Configuració',
+      body: '«{language}» i «{ready}» també es poden canviar a la pàgina del Mod, a la pantalla API Scripts.',
+    },
     languages: {
       heading: 'Idiomes',
       body: 'Fes clic a un codi per canviar l’idioma de les targetes i dels documents.',
+      panel: 'El panell de l’extensió de navegador només està disponible en anglès.',
     },
     credits: {
       heading: 'Crèdits',

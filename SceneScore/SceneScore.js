@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.0.0
- * Built: 2026-12-28T18:10:02.518Z
+ * Built: 2026-12-28T18:10:36.603Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -1287,6 +1287,10 @@ const SceneScoreMod = (() => {
         code: 'Kode',
         language: 'Taal',
         native: 'Eie naam',
+        trigger: 'Trigger',
+        when: 'Wanneer dit speel',
+        kind: 'Soort',
+        default: 'Verstek',
       },
       overview: {
         heading: 'Oorsig',
@@ -1325,6 +1329,7 @@ const SceneScoreMod = (() => {
           'Syrinscape herhaal stemmings, musiek en SFX vanself totdat hulle gestop word, so “Een keer” doen niks vir hulle nie.',
           'Net een stemming van Syrinscape en een YouTube-video kan op ’n slag speel.',
         ],
+        limits: '’n Speletjie kan {playlists} speellyste van {sounds} klanke elk bevat.',
       },
       triggers: {
         heading: 'Triggers',
@@ -1339,6 +1344,28 @@ const SceneScoreMod = (() => {
           '“Onderbreek triggers” stop hulle almal. Speellyste wat jy self speel, werk steeds.',
           'Ná “Stop alles” bly ’n trigger stil totdat dit weer afgaan. “Terug na triggers” speel wat nou by die speletjie pas.',
         ],
+        lasting: 'Aanhoudend',
+        moment: 'Oomblik',
+        kinds:
+          '’n Aanhoudende trigger speel agtergrondmusiek solank dit geld. ’n Oomblik gebeur een keer.',
+        options:
+          'Elke trigger kan ook ’n kans hê dat dit speel, ’n wagtyd voordat dit weer kan speel, en een bladsy waartoe dit beperk is. ’n Speletjie kan {triggers} triggers bevat, en hoogstens {effects} effekte begin binne een sekonde.',
+        when: {
+          page: 'Speel solank die spelers se lint op die bladsy is',
+          split: 'Speel solank ’n speler wat van die ander geskei is, op die bladsy is',
+          combat: 'Speel solank die Turn Tracker oop is, op enige bladsy of net een',
+          turn: 'Speel tydens die beurt van ’n token, ’n naam, spelers of almal anders',
+          area: 'Speel solank ’n token binne die gebied is wat ’n ander token merk',
+          round: 'Die Turn Tracker kom terug by die eerste wese, of ’n rondeteller gaan op',
+          death: '’n Token se trefpunte val tot 0',
+          revive: '’n Token se trefpunte styg vanaf 0',
+          damage: '’n Token verloor op een slag minstens soveel trefpunte as wat jy kies',
+          crit: '’n d20 wat tel, wys 20',
+          fumble: '’n d20 wat tel, wys 1',
+          text: '’n Openbare boodskap of rol bevat jou woorde',
+          leave: '’n Token beweeg uit die gebied',
+          door: 'Enige deur, of een spesifieke deur, gaan oop of toe',
+        },
       },
       board: {
         heading: 'Klankbord',
@@ -1381,12 +1408,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Vir Mod-outeurs',
         body: 'Ander Mods kan speellyste volgens naam of ID speel. Elke oproep gee false terug wanneer daar nie so ’n speellys is nie, behalwe stopAll, wat niks teruggee nie.',
+        ready:
+          'Voordat Roll20 gereed is, gee play en stop false terug. Ander Mods kan ook SceneScore se opdragte met sendChat stuur.',
       },
-      commands: { heading: 'Opdragte' },
-      settings: { heading: 'Instellings' },
+      commands: {
+        heading: 'Opdragte',
+        body: 'Net die GM kan hierdie opdragte gebruik.',
+      },
+      settings: {
+        heading: 'Instellings',
+        body: '“{language}” en “{ready}” kan ook op die Mod se bladsy in die API Scripts-skerm gestel word.',
+      },
       languages: {
         heading: 'Tale',
         body: 'Klik ’n kode om die taal van die kaarte en uitdeelstukke te verander.',
+        panel: 'Die blaaieruitbreiding se eie paneel is in Engels.',
       },
       credits: {
         heading: 'Erkennings',
@@ -1759,6 +1795,10 @@ const SceneScoreMod = (() => {
         code: 'Codi',
         language: 'Idioma',
         native: 'Nom natiu',
+        trigger: 'Disparador',
+        when: 'Quan sona',
+        kind: 'Tipus',
+        default: 'Valor inicial',
       },
       overview: {
         heading: 'Què és',
@@ -1797,6 +1837,7 @@ const SceneScoreMod = (() => {
           'Syrinscape repeteix pel seu compte els ambients, la música i els SFX fins que s’aturen, així que «Un cop» no els afecta.',
           'Només poden sonar alhora un ambient de Syrinscape i un vídeo de YouTube.',
         ],
+        limits: 'Una partida pot tenir fins a {playlists} playlists de {sounds} sons cadascuna.',
       },
       triggers: {
         heading: 'Disparadors',
@@ -1811,6 +1852,29 @@ const SceneScoreMod = (() => {
           '«Pausa els disparadors» els atura tots. Les playlists que posis tu continuen funcionant.',
           'Després d’«Atura-ho tot», un disparador no sona fins que torna a començar. «Torna als disparadors» posa el que demana la partida en aquell moment.',
         ],
+        lasting: 'Continu',
+        moment: 'Puntual',
+        kinds:
+          'Un disparador continu posa música de fons mentre dura la situació. Un de puntual respon a un fet que passa un sol cop.',
+        options:
+          'Cada disparador també pot tenir una probabilitat de sonar, una espera abans de tornar a sonar i una única pàgina on funcioni. Una partida pot tenir fins a {triggers} disparadors, i en un segon poden començar {effects} efectes com a màxim.',
+        when: {
+          page: 'Sona mentre els jugadors són a la pàgina',
+          split: 'Sona mentre és a la pàgina un jugador separat dels altres',
+          combat:
+            'Sona mentre l’ordre de torns està obert, en qualsevol pàgina o en una de concreta',
+          turn: 'Sona mentre és el torn d’una fitxa, d’un nom, dels personatges dels jugadors o de tots els altres',
+          area: 'Sona mentre una fitxa és dins de la zona que marca una altra fitxa',
+          round: 'L’ordre de torns torna a la primera criatura, o puja un comptador de rondes',
+          death: 'Els punts de vida d’una fitxa arriben a 0',
+          revive: 'Els punts de vida d’una fitxa pugen des de 0',
+          damage: 'Una fitxa perd d’un sol cop com a mínim la quantitat que triïs',
+          crit: 'Surt un 20 en un d20 que compta per a la tirada',
+          fumble: 'Surt un 1 en un d20 que compta per a la tirada',
+          text: 'Un missatge públic o una tirada conté les paraules que has triat',
+          leave: 'Una fitxa surt de la zona',
+          door: 'S’obre o es tanca qualsevol porta, o una de concreta',
+        },
       },
       board: {
         heading: 'Botonera',
@@ -1853,12 +1917,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Per a autors de Mods',
         body: 'Altres Mods poden posar playlists pel nom o l’ID. Cada crida retorna false quan no existeix la playlist, excepte stopAll, que no retorna res.',
+        ready:
+          'Fins que Roll20 no ha acabat de carregar, play i stop retornen false. Altres Mods també poden enviar les ordres de SceneScore amb sendChat.',
       },
-      commands: { heading: 'Ordres' },
-      settings: { heading: 'Configuració' },
+      commands: {
+        heading: 'Ordres',
+        body: 'Només el DJ pot fer servir aquestes ordres.',
+      },
+      settings: {
+        heading: 'Configuració',
+        body: '«{language}» i «{ready}» també es poden canviar a la pàgina del Mod, a la pantalla API Scripts.',
+      },
       languages: {
         heading: 'Idiomes',
         body: 'Fes clic a un codi per canviar l’idioma de les targetes i dels documents.',
+        panel: 'El panell de l’extensió de navegador només està disponible en anglès.',
       },
       credits: {
         heading: 'Crèdits',
@@ -2227,6 +2300,10 @@ const SceneScoreMod = (() => {
         code: 'Kód',
         language: 'Jazyk',
         native: 'Původní název',
+        trigger: 'Spouštěč',
+        when: 'Kdy hraje',
+        kind: 'Druh',
+        default: 'Výchozí hodnota',
       },
       overview: {
         heading: 'Co to je',
@@ -2265,6 +2342,8 @@ const SceneScoreMod = (() => {
           'Syrinscape sám opakuje atmosféry, hudbu a SFX, dokud je někdo nezastaví, takže volba Jednou na ně nemá vliv.',
           'Najednou může hrát jen jedna atmosféra ze Syrinscape a jedno video z YouTube.',
         ],
+        limits:
+          'Nejvyšší počet playlistů ve hře: {playlists}. Nejvyšší počet zvuků v jednom playlistu: {sounds}.',
       },
       triggers: {
         heading: 'Spouštěče',
@@ -2279,6 +2358,28 @@ const SceneScoreMod = (() => {
           'Tlačítko Pozastavit spouštěče je zastaví všechny. Playlisty, které pustíš ručně, fungují dál.',
           'Po kliknutí na Zastavit vše spouštěč mlčí, dokud se znovu nespustí. Tlačítko Zpět na spouštěče přehraje to, co se právě hodí k dění ve hře.',
         ],
+        lasting: 'Trvající',
+        moment: 'Okamžitý',
+        kinds:
+          'Trvající spouštěč přehrává hudbu na pozadí, dokud platí jeho podmínka. Okamžitý reaguje na jednorázovou událost.',
+        options:
+          'Každému spouštěči můžeš nastavit i šanci na přehrání, pauzu, než může hrát znovu, a jednu stránku, na kterou se omezí. Nejvyšší počet spouštěčů ve hře: {triggers}. Nejvyšší počet efektů spuštěných během jedné sekundy: {effects}.',
+        when: {
+          page: 'Hraje, dokud jsou na stránce hráči',
+          split: 'Hraje, dokud je na stránce hráč přesunutý mimo ostatní',
+          combat: 'Hraje, dokud je otevřené pořadí tahů, na kterékoli stránce nebo jen na jedné',
+          turn: 'Hraje, dokud je na tahu daný žeton, dané jméno, postavy hráčů nebo všichni ostatní',
+          area: 'Hraje, dokud je žeton v oblasti, kterou vyznačuje jiný žeton',
+          round: 'Pořadí tahů se vrátí k první bytosti nebo se zvýší počítadlo kol',
+          death: 'Životy žetonu klesnou na 0',
+          revive: 'Životy žetonu stoupnou z 0',
+          damage: 'Žeton najednou ztratí aspoň tolik životů, kolik určíš',
+          crit: 'Na d20, která se počítá, padne 20',
+          fumble: 'Na d20, která se počítá, padne 1',
+          text: 'Veřejná zpráva nebo hod obsahuje tvoje slova',
+          leave: 'Žeton opustí oblast',
+          door: 'Otevřou nebo zavřou se jakékoli dveře, nebo jedny konkrétní',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -2321,12 +2422,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Pro autory Modů',
         body: 'Jiné Mody mohou přehrávat playlisty podle názvu nebo ID. Každé volání vrátí false, když takový playlist neexistuje, kromě stopAll, které nevrací nic.',
+        ready:
+          'Dokud se Roll20 nenačte, play a stop vracejí false. Jiné Mody mohou příkazy SceneScore posílat také pomocí sendChat.',
       },
-      commands: { heading: 'Příkazy' },
-      settings: { heading: 'Nastavení' },
+      commands: {
+        heading: 'Příkazy',
+        body: 'Tyto příkazy může používat jen PJ.',
+      },
+      settings: {
+        heading: 'Nastavení',
+        body: 'Nastavení „{language}“ a „{ready}“ můžeš změnit také na stránce tohoto Modu na obrazovce API Scripts.',
+      },
       languages: {
         heading: 'Jazyky',
         body: 'Kliknutím na kód změníš jazyk karet a podkladů.',
+        panel: 'Samotný panel rozšíření prohlížeče je v angličtině.',
       },
       credits: {
         heading: 'Autoři',
@@ -2698,6 +2808,10 @@ const SceneScoreMod = (() => {
         code: 'Kode',
         language: 'Sprog',
         native: 'Eget navn',
+        trigger: 'Trigger',
+        when: 'Hvornår den afspiller',
+        kind: 'Type',
+        default: 'Standard',
       },
       overview: {
         heading: 'Overblik',
@@ -2736,6 +2850,7 @@ const SceneScoreMod = (() => {
           'Syrinscape gentager selv stemninger, musik og SFX, indtil de stoppes, så ”Én gang” gør ingen forskel for dem.',
           'Der kan kun afspilles én stemning fra Syrinscape og én YouTube-video ad gangen.',
         ],
+        limits: 'Et spil kan have {playlists} playlister med {sounds} lyde i hver.',
       },
       triggers: {
         heading: 'Triggere',
@@ -2750,6 +2865,28 @@ const SceneScoreMod = (() => {
           '”Sæt triggere på pause” stopper dem alle. Playlister, du selv afspiller, virker stadig.',
           'Efter ”Stop alt” er en trigger stille, indtil den udløses igen. ”Tilbage til triggere” afspiller det, der passer til spillet lige nu.',
         ],
+        lasting: 'Vedvarende',
+        moment: 'Øjeblik',
+        kinds:
+          'En vedvarende trigger afspiller baggrundsmusik, så længe den gælder. Et øjeblik sker én gang.',
+        options:
+          'Hver trigger kan også have en chance for afspilning, en ventetid, før den kan afspille igen, og én side, den er begrænset til. Et spil kan have {triggers} triggere, og højst {effects} effekter starter inden for ét sekund.',
+        when: {
+          page: 'Afspiller, så længe spillerne er på siden',
+          split: 'Afspiller, så længe en spiller, der er skilt fra de andre, er på siden',
+          combat: 'Afspiller, så længe Turn Tracker er åben, på alle sider eller kun én',
+          turn: 'Afspiller, så længe det er et tokens, et navns, spillernes eller alle andres tur',
+          area: 'Afspiller, så længe et token er i det område, som et andet token markerer',
+          round: 'Turn Tracker når tilbage til det første væsen, eller en rundetæller går op',
+          death: 'Et tokens hit points falder til 0',
+          revive: 'Et tokens hit points stiger fra 0',
+          damage: 'Et token mister på én gang mindst det antal hit points, du vælger',
+          crit: 'En d20, der tæller, viser 20',
+          fumble: 'En d20, der tæller, viser 1',
+          text: 'En offentlig besked eller et offentligt slag indeholder dine ord',
+          leave: 'Et token flytter ud af området',
+          door: 'En vilkårlig dør, eller én bestemt dør, åbnes eller lukkes',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -2792,12 +2929,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Til Mod-udviklere',
         body: 'Andre Mods kan afspille playlister ud fra navn eller ID. Hvert kald returnerer false, når playlisten ikke findes, undtagen stopAll, som ikke returnerer noget.',
+        ready:
+          'Indtil Roll20 er klar, returnerer play og stop false. Andre Mods kan også sende SceneScores kommandoer med sendChat.',
       },
-      commands: { heading: 'Kommandoer' },
-      settings: { heading: 'Indstillinger' },
+      commands: {
+        heading: 'Kommandoer',
+        body: 'Kun GM’en kan bruge disse kommandoer.',
+      },
+      settings: {
+        heading: 'Indstillinger',
+        body: '”{language}” og ”{ready}” kan også indstilles på Mod-siden på skærmen API Scripts.',
+      },
       languages: {
         heading: 'Sprog',
         body: 'Klik på en kode for at ændre sproget på kort og handouts.',
+        panel: 'Browserudvidelsens eget panel er på engelsk.',
       },
       credits: {
         heading: 'Medvirkende',
@@ -3178,6 +3324,10 @@ const SceneScoreMod = (() => {
         code: 'Code',
         language: 'Sprache',
         native: 'Eigenbezeichnung',
+        trigger: 'Auslöser',
+        when: 'Wann er spielt',
+        kind: 'Art',
+        default: 'Standard',
       },
       overview: {
         heading: 'Überblick',
@@ -3216,6 +3366,7 @@ const SceneScoreMod = (() => {
           'Syrinscape wiederholt Stimmungen, Musik und SFX von selbst, bis sie gestoppt werden. „Einmal“ bewirkt bei ihnen daher nichts.',
           'Es können immer nur eine Stimmung von Syrinscape und ein Video von YouTube gleichzeitig laufen.',
         ],
+        limits: 'Ein Spiel kann {playlists} Playlists mit je {sounds} Sounds enthalten.',
       },
       triggers: {
         heading: 'Auslöser',
@@ -3230,6 +3381,29 @@ const SceneScoreMod = (() => {
           '„Auslöser pausieren“ hält alle an. Playlists, die du selbst startest, laufen trotzdem.',
           'Nach „Alles stoppen“ bleibt ein Auslöser still, bis er das nächste Mal ausgelöst wird. „Zurück zu Auslösern“ spielt, was im Spiel gerade passt.',
         ],
+        lasting: 'Anhaltend',
+        moment: 'Moment',
+        kinds:
+          'Ein anhaltender Auslöser spielt Hintergrundmusik, solange er gilt. Ein Moment passiert einmal.',
+        options:
+          'Jeder Auslöser kann außerdem eine Chance haben, dass er spielt, eine Wartezeit, bis er wieder spielen kann, und eine Seite, auf die er beschränkt ist. Ein Spiel kann {triggers} Auslöser enthalten, und innerhalb einer Sekunde starten höchstens {effects} Effekte.',
+        when: {
+          page: 'Spielt, solange die Spieler auf der Seite sind',
+          split: 'Spielt, solange ein von den anderen getrennter Spieler auf der Seite ist',
+          combat: 'Spielt, solange der Turn Tracker offen ist, auf jeder Seite oder nur auf einer',
+          turn: 'Spielt, solange ein Token, ein Name, die Spieler oder alle anderen am Zug sind',
+          area: 'Spielt, solange ein Token in dem Bereich ist, den ein anderes Token markiert',
+          round: 'Der Turn Tracker ist wieder bei der ersten Kreatur, oder ein Rundenzähler steigt',
+          death: 'Die Trefferpunkte eines Tokens fallen auf 0',
+          revive: 'Die Trefferpunkte eines Tokens steigen von 0 aus wieder',
+          damage:
+            'Ein Token verliert auf einmal mindestens so viele Trefferpunkte, wie du festlegst',
+          crit: 'Ein d20, der zählt, zeigt 20',
+          fumble: 'Ein d20, der zählt, zeigt 1',
+          text: 'Eine öffentliche Nachricht oder ein öffentlicher Wurf enthält deine Wörter',
+          leave: 'Ein Token verlässt den Bereich',
+          door: 'Eine beliebige oder eine bestimmte Tür geht auf oder zu',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -3272,12 +3446,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Für Mod-Autoren',
         body: 'Andere Mods können Playlists über Name oder ID abspielen. Jeder Aufruf gibt false zurück, wenn es die Playlist nicht gibt, außer stopAll, das nichts zurückgibt.',
+        ready:
+          'Solange Roll20 noch nicht bereit ist, geben play und stop false zurück. Andere Mods können die Befehle von SceneScore auch mit sendChat senden.',
       },
-      commands: { heading: 'Befehle' },
-      settings: { heading: 'Einstellungen' },
+      commands: {
+        heading: 'Befehle',
+        body: 'Nur die SL kann diese Befehle verwenden.',
+      },
+      settings: {
+        heading: 'Einstellungen',
+        body: '„{language}“ und „{ready}“ lassen sich auch auf der Seite des Mods im Bereich API Scripts einstellen.',
+      },
       languages: {
         heading: 'Sprachen',
         body: 'Klicke auf einen Code, um die Sprache der Karten und Handouts zu ändern.',
+        panel: 'Das Panel der Browsererweiterung selbst ist auf Englisch.',
       },
       credits: {
         heading: 'Mitwirkende',
@@ -3653,6 +3836,10 @@ const SceneScoreMod = (() => {
         code: 'Κωδικός',
         language: 'Γλώσσα',
         native: 'Τοπική ονομασία',
+        trigger: 'Έναυσμα',
+        when: 'Πότε παίζει',
+        kind: 'Είδος',
+        default: 'Αρχική τιμή',
       },
       overview: {
         heading: 'Τι είναι',
@@ -3691,6 +3878,8 @@ const SceneScoreMod = (() => {
           'Το Syrinscape επαναλαμβάνει μόνο του τις ατμόσφαιρες, τη μουσική και τα SFX μέχρι να τα σταματήσετε, οπότε η επιλογή «Μία φορά» δεν τα επηρεάζει.',
           'Μόνο μία ατμόσφαιρα του Syrinscape και ένα βίντεο του YouTube μπορούν να παίζουν ταυτόχρονα.',
         ],
+        limits:
+          'Ένα παιχνίδι μπορεί να έχει έως {playlists} playlist, με έως {sounds} ήχους η καθεμία.',
       },
       triggers: {
         heading: 'Εναύσματα',
@@ -3705,6 +3894,28 @@ const SceneScoreMod = (() => {
           'Το «Παύση εναυσμάτων» τα σταματά όλα. Οι playlist που βάζετε εσείς παίζουν κανονικά.',
           'Μετά το «Διακοπή όλων», ένα έναυσμα μένει σιωπηλό μέχρι να ξεκινήσει ξανά. Το «Πίσω στα εναύσματα» παίζει ό,τι ταιριάζει σε αυτό που συμβαίνει τώρα στο παιχνίδι.',
         ],
+        lasting: 'Διαρκές',
+        moment: 'Στιγμιαίο',
+        kinds:
+          'Ένα διαρκές έναυσμα παίζει μουσική υπόκρουση για όσο ισχύει. Ένα στιγμιαίο συμβαίνει μία φορά.',
+        options:
+          'Κάθε έναυσμα μπορεί επίσης να έχει πιθανότητα να παίξει, αναμονή μέχρι να μπορεί να ξαναπαίξει και μία σελίδα στην οποία περιορίζεται. Ένα παιχνίδι μπορεί να έχει έως {triggers} εναύσματα, και σε ένα δευτερόλεπτο ξεκινούν το πολύ {effects} εφέ.',
+        when: {
+          page: 'Όσο οι παίκτες βρίσκονται στη σελίδα',
+          split: 'Όσο βρίσκεται στη σελίδα ένας παίκτης που μεταφέρθηκε χωριστά από τους άλλους',
+          combat: 'Όσο είναι ανοιχτή η σειρά πρωτοβουλίας, σε κάθε σελίδα ή μόνο σε μία',
+          turn: 'Όσο είναι η σειρά του πλάσματος που επιλέξατε: ένα πιόνι, ένα όνομα, οι παίκτες ή όλοι οι υπόλοιποι',
+          area: 'Όσο ένα πιόνι βρίσκεται μέσα στην περιοχή που ορίζει ένα άλλο πιόνι',
+          round: 'Η σειρά πρωτοβουλίας επιστρέφει στο πρώτο πλάσμα ή ανεβαίνει ένας μετρητής γύρων',
+          death: 'Τα HP ενός πιονιού πέφτουν στα 0',
+          revive: 'Τα HP ενός πιονιού ανεβαίνουν από τα 0',
+          damage: 'Ένα πιόνι χάνει με τη μία τουλάχιστον όσα HP ορίσατε',
+          crit: 'Ένα d20 που μετράει φέρνει 20',
+          fumble: 'Ένα d20 που μετράει φέρνει 1',
+          text: 'Ένα δημόσιο μήνυμα ή μια ζαριά περιέχει τις λέξεις σας',
+          leave: 'Ένα πιόνι φεύγει από την περιοχή',
+          door: 'Ανοίγει ή κλείνει οποιαδήποτε πόρτα ή μία συγκεκριμένη',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -3747,12 +3958,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Για δημιουργούς Mod',
         body: 'Άλλα Mod μπορούν να παίζουν playlist με το όνομα ή το ID τους. Κάθε κλήση επιστρέφει false όταν δεν υπάρχει τέτοια playlist, εκτός από τη stopAll, που δεν επιστρέφει τίποτα.',
+        ready:
+          'Μέχρι να ολοκληρωθεί η φόρτωση του Roll20, οι play και stop επιστρέφουν false. Άλλα Mod μπορούν επίσης να στέλνουν τις εντολές του SceneScore με τη sendChat.',
       },
-      commands: { heading: 'Εντολές' },
-      settings: { heading: 'Ρυθμίσεις' },
+      commands: {
+        heading: 'Εντολές',
+        body: 'Μόνο ο GM μπορεί να τις χρησιμοποιεί.',
+      },
+      settings: {
+        heading: 'Ρυθμίσεις',
+        body: 'Οι ρυθμίσεις «{language}» και «{ready}» αλλάζουν και από τη σελίδα του Mod στην οθόνη API Scripts.',
+      },
       languages: {
         heading: 'Γλώσσες',
         body: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε τη γλώσσα στις κάρτες και τα φυλλάδια.',
+        panel: 'Το πάνελ της επέκτασης είναι μόνο στα αγγλικά.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -4120,6 +4340,10 @@ const SceneScoreMod = (() => {
         code: 'Code',
         language: 'Language',
         native: 'Native name',
+        trigger: 'Trigger',
+        when: 'When it plays',
+        kind: 'Kind',
+        default: 'Default',
       },
       overview: {
         heading: 'Overview',
@@ -4158,6 +4382,7 @@ const SceneScoreMod = (() => {
           'Syrinscape repeats moods, music and SFX by itself until they are stopped, so Play once does nothing for those.',
           'Only one Syrinscape mood and one YouTube video can play at a time.',
         ],
+        limits: 'A game can hold {playlists} playlists of {sounds} sounds each.',
       },
       triggers: {
         heading: 'Triggers',
@@ -4172,6 +4397,28 @@ const SceneScoreMod = (() => {
           'Pause triggers stops them all. Playlists you play yourself still work.',
           'After Stop all, a trigger stays quiet until it next starts. Back to triggers plays what the game calls for now.',
         ],
+        lasting: 'Lasting',
+        moment: 'Moment',
+        kinds:
+          'A lasting trigger plays background music for as long as it holds. A moment happens once.',
+        options:
+          'Each trigger can also have a chance of playing, a wait before it can play again, and one page it is limited to. A game can hold {triggers} triggers, and at most {effects} effects start in one second.',
+        when: {
+          page: 'Plays while the players’ ribbon is on the page',
+          split: 'Plays while a player moved apart from the others is on the page',
+          combat: 'Plays while the turn tracker is open, on any page or one page',
+          turn: 'Plays while it is the turn of a token, a name, players or everyone else',
+          area: 'Plays while a token is inside the area that another token marks',
+          round: 'The turn tracker comes back to the first creature, or a round counter goes up',
+          death: 'A token’s hit points reach 0',
+          revive: 'A token’s hit points rise from 0',
+          damage: 'A token loses at least the amount you choose in one go',
+          crit: 'A d20 that counts shows 20',
+          fumble: 'A d20 that counts shows 1',
+          text: 'A public message or roll holds your words',
+          leave: 'A token moves out of the area',
+          door: 'Any door, or one door, opens or closes',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -4214,12 +4461,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'For Mod authors',
         body: 'Other Mods can play playlists by name or ID. Each call returns false when there is no such playlist, except stopAll, which returns nothing.',
+        ready:
+          'Before Roll20 is ready, play and stop return false. Other Mods can also send SceneScore’s commands with sendChat.',
       },
-      commands: { heading: 'Commands' },
-      settings: { heading: 'Settings' },
+      commands: {
+        heading: 'Commands',
+        body: 'Only the GM can use these.',
+      },
+      settings: {
+        heading: 'Settings',
+        body: '{language} and {ready} can also be set on the Mod’s page in the API Scripts screen.',
+      },
       languages: {
         heading: 'Languages',
         body: 'Click a code to change the language of the cards and handouts.',
+        panel: 'The browser extension’s own panel is in English.',
       },
       credits: {
         heading: 'Credits',
@@ -4592,6 +4848,10 @@ const SceneScoreMod = (() => {
         code: 'Código',
         language: 'Idioma',
         native: 'Nombre nativo',
+        trigger: 'Disparador',
+        when: 'Cuándo suena',
+        kind: 'Tipo',
+        default: 'Valor inicial',
       },
       overview: {
         heading: 'Qué es',
@@ -4630,6 +4890,7 @@ const SceneScoreMod = (() => {
           'Syrinscape repite por su cuenta los ambientes, la música y los SFX hasta que se paran, así que «Una vez» no les afecta.',
           'Solo pueden sonar a la vez un ambiente de Syrinscape y un vídeo de YouTube.',
         ],
+        limits: 'Una partida puede tener hasta {playlists} playlists de {sounds} sonidos cada una.',
       },
       triggers: {
         heading: 'Disparadores',
@@ -4644,6 +4905,29 @@ const SceneScoreMod = (() => {
           '«Pausar disparadores» los detiene todos. Las playlists que pongas tú siguen funcionando.',
           'Después de «Parar todo», un disparador no suena hasta que vuelva a empezar. «Volver a los disparadores» pone lo que pide la partida en ese momento.',
         ],
+        lasting: 'Continuo',
+        moment: 'Puntual',
+        kinds:
+          'Un disparador continuo pone música de fondo mientras dura la situación. Uno puntual responde a algo que ocurre una sola vez.',
+        options:
+          'Cada disparador también puede tener una probabilidad de sonar, una espera antes de volver a sonar y una única página en la que funcione. Una partida puede tener hasta {triggers} disparadores, y en un segundo pueden empezar {effects} efectos como máximo.',
+        when: {
+          page: 'Suena mientras los jugadores están en la página',
+          split: 'Suena mientras está en la página un jugador separado de los demás',
+          combat:
+            'Suena mientras el orden de turnos está abierto, en cualquier página o en una concreta',
+          turn: 'Suena mientras es el turno de una ficha, de un nombre, de los personajes de los jugadores o de todos los demás',
+          area: 'Suena mientras una ficha está dentro de la zona que marca otra ficha',
+          round: 'El orden de turnos vuelve a la primera criatura, o sube un contador de asaltos',
+          death: 'Los puntos de golpe de una ficha llegan a 0',
+          revive: 'Los puntos de golpe de una ficha suben desde 0',
+          damage: 'Una ficha pierde de una sola vez al menos la cantidad que elijas',
+          crit: 'Sale un 20 en un d20 que cuenta para la tirada',
+          fumble: 'Sale un 1 en un d20 que cuenta para la tirada',
+          text: 'Un mensaje público o una tirada contiene las palabras que has elegido',
+          leave: 'Una ficha sale de la zona',
+          door: 'Se abre o se cierra cualquier puerta, o una concreta',
+        },
       },
       board: {
         heading: 'Botonera',
@@ -4686,12 +4970,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Para autores de Mods',
         body: 'Otros Mods pueden poner playlists por nombre o ID. Cada llamada devuelve false cuando no existe esa playlist, excepto stopAll, que no devuelve nada.',
+        ready:
+          'Hasta que Roll20 termina de cargar, play y stop devuelven false. Otros Mods también pueden enviar los comandos de SceneScore con sendChat.',
       },
-      commands: { heading: 'Comandos' },
-      settings: { heading: 'Ajustes' },
+      commands: {
+        heading: 'Comandos',
+        body: 'Solo el DJ puede usar estos comandos.',
+      },
+      settings: {
+        heading: 'Ajustes',
+        body: '«{language}» y «{ready}» también se pueden cambiar en la página del Mod, en la pantalla API Scripts.',
+      },
       languages: {
         heading: 'Idiomas',
         body: 'Haz clic en un código para cambiar el idioma de las tarjetas y los documentos.',
+        panel: 'El panel de la extensión de navegador solo está disponible en inglés.',
       },
       credits: {
         heading: 'Créditos',
@@ -5060,6 +5353,10 @@ const SceneScoreMod = (() => {
         code: 'Koodi',
         language: 'Kieli',
         native: 'Oma nimi',
+        trigger: 'Laukaisin',
+        when: 'Milloin se soi',
+        kind: 'Tyyppi',
+        default: 'Oletus',
       },
       overview: {
         heading: 'Yleiskatsaus',
@@ -5098,6 +5395,8 @@ const SceneScoreMod = (() => {
           'Syrinscape toistaa tunnelmia, musiikkia ja SFX-ääniä itsestään, kunnes ne pysäytetään, joten kerran soittaminen ei vaikuta niihin.',
           'Vain yksi Syrinscape-tunnelma ja yksi YouTube-video voi soida kerrallaan.',
         ],
+        limits:
+          'Pelissä voi olla enintään {playlists} soittolistaa ja kullakin niistä enintään {sounds} ääntä.',
       },
       triggers: {
         heading: 'Laukaisimet',
@@ -5112,6 +5411,28 @@ const SceneScoreMod = (() => {
           'Keskeytä laukaisimet pysäyttää ne kaikki. Itse soittamasi soittolistat toimivat silti.',
           'Kun olet valinnut Pysäytä kaikki, laukaisin on hiljaa, kunnes se käynnistyy seuraavan kerran. Takaisin laukaisimiin soittaa sen, mitä pelin tilanne juuri nyt vaatii.',
         ],
+        lasting: 'Jatkuva',
+        moment: 'Hetkellinen',
+        kinds:
+          'Jatkuva laukaisin soittaa taustamusiikkia niin kauan kuin sen ehto täyttyy. Hetkellinen reagoi yksittäiseen tapahtumaan.',
+        options:
+          'Jokaiselle laukaisimelle voi asettaa myös soittamisen mahdollisuuden, tauon ennen kuin se voi soida uudelleen ja yhden sivun, johon se rajataan. Pelissä voi olla enintään {triggers} laukaisinta, ja yhden sekunnin aikana käynnistyy enintään {effects} tehostetta.',
+        when: {
+          page: 'Soi niin kauan kuin pelaajat ovat sivulla',
+          split: 'Soi niin kauan kuin sivulla on muista erilleen siirretty pelaaja',
+          combat: 'Soi niin kauan kuin vuorolista on auki, millä tahansa sivulla tai vain yhdellä',
+          turn: 'Soi niin kauan kuin on tietyn tokenin, tietyn nimisen olennon, pelaajien hahmojen tai kaikkien muiden vuoro',
+          area: 'Soi niin kauan kuin token on alueella, jonka toinen token merkitsee',
+          round: 'Vuorolista palaa ensimmäiseen olentoon tai kierroslaskuri kasvaa',
+          death: 'Tokenin osumapisteet putoavat nollaan',
+          revive: 'Tokenin osumapisteet nousevat nollasta',
+          damage: 'Token menettää yhdellä kertaa vähintään valitsemasi määrän osumapisteitä',
+          crit: 'Heitossa huomioitava d20 näyttää lukua 20',
+          fumble: 'Heitossa huomioitava d20 näyttää lukua 1',
+          text: 'Julkisessa viestissä tai heitossa on valitsemasi sanat',
+          leave: 'Token poistuu alueelta',
+          door: 'Mikä tahansa ovi tai tietty ovi avautuu tai sulkeutuu',
+        },
       },
       board: {
         heading: 'Äänitaulu',
@@ -5154,12 +5475,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Mod-tekijöille',
         body: 'Muut Modit voivat soittaa soittolistoja nimen tai ID:n perusteella. Jokainen kutsu palauttaa arvon false, jos soittolistaa ei ole. Poikkeus on stopAll, joka ei palauta mitään.',
+        ready:
+          'Ennen kuin Roll20 on latautunut, play ja stop palauttavat arvon false. Muut Modit voivat lähettää SceneScore-komentoja myös sendChat-kutsulla.',
       },
-      commands: { heading: 'Komennot' },
-      settings: { heading: 'Asetukset' },
+      commands: {
+        heading: 'Komennot',
+        body: 'Vain pelinjohtaja voi käyttää näitä.',
+      },
+      settings: {
+        heading: 'Asetukset',
+        body: 'Asetukset ”{language}” ja ”{ready}” voi muuttaa myös Modin sivulla API Scripts -näkymässä.',
+      },
       languages: {
         heading: 'Kielet',
         body: 'Vaihda korttien ja monisteiden kieli napsauttamalla koodia.',
+        panel: 'Selainlaajennuksen oma paneeli on englanninkielinen.',
       },
       credits: {
         heading: 'Tekijät',
@@ -5539,6 +5869,10 @@ const SceneScoreMod = (() => {
         code: 'Code',
         language: 'Langue',
         native: 'Nom d’origine',
+        trigger: 'Déclencheur',
+        when: 'Quand il se lance',
+        kind: 'Type',
+        default: 'Par défaut',
       },
       overview: {
         heading: 'Présentation',
@@ -5577,6 +5911,7 @@ const SceneScoreMod = (() => {
           'Syrinscape répète de lui-même les ambiances, la musique et les SFX jusqu’à ce qu’on les arrête : « Une fois » est donc sans effet sur eux.',
           'Une seule ambiance Syrinscape et une seule vidéo YouTube peuvent être jouées à la fois.',
         ],
+        limits: 'Une partie peut contenir jusqu’à {playlists} playlists de {sounds} sons chacune.',
       },
       triggers: {
         heading: 'Déclencheurs',
@@ -5591,6 +5926,30 @@ const SceneScoreMod = (() => {
           '« Suspendre les déclencheurs » les arrête tous. Les playlists que vous lancez vous-même fonctionnent toujours.',
           'Après « Tout arrêter », un déclencheur reste muet jusqu’à sa prochaine activation. « Retour aux déclencheurs » joue ce que la partie demande en ce moment.',
         ],
+        lasting: 'Continu',
+        moment: 'Ponctuel',
+        kinds:
+          'Un déclencheur continu joue une musique de fond tant que la situation dure. Un déclencheur ponctuel réagit à un événement qui ne se produit qu’une fois.',
+        options:
+          'Chaque déclencheur peut aussi avoir une chance de se lancer, une attente avant de pouvoir se relancer et une seule page où il fonctionne. Une partie peut contenir jusqu’à {triggers} déclencheurs, et {effects} effets au maximum peuvent commencer en une seconde.',
+        when: {
+          page: 'Joue tant que les joueurs sont sur la page',
+          split: 'Joue tant qu’un joueur séparé des autres est sur la page',
+          combat:
+            'Joue tant que le suivi des tours est ouvert, sur n’importe quelle page ou sur une seule',
+          turn: 'Joue pendant le tour d’un jeton, d’un nom, des personnages des joueurs ou de tous les autres',
+          area: 'Joue tant qu’un jeton se trouve dans la zone marquée par un autre jeton',
+          round:
+            'Le suivi des tours revient à la première créature, ou un compteur de rounds augmente',
+          death: 'Les points de vie d’un jeton tombent à 0',
+          revive: 'Les points de vie d’un jeton remontent de 0',
+          damage: 'Un jeton perd en une seule fois au moins le nombre de points de vie choisi',
+          crit: 'Un d20 pris en compte dans le jet donne 20',
+          fumble: 'Un d20 pris en compte dans le jet donne 1',
+          text: 'Un message public ou un jet contient les mots choisis',
+          leave: 'Un jeton quitte la zone',
+          door: 'N’importe quelle porte, ou une porte précise, s’ouvre ou se ferme',
+        },
       },
       board: {
         heading: 'Boîte à sons',
@@ -5633,12 +5992,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Pour les auteurs de Mods',
         body: 'Les autres Mods peuvent lancer des playlists par nom ou par ID. Chaque appel renvoie false si la playlist n’existe pas, sauf stopAll, qui ne renvoie rien.',
+        ready:
+          'Tant que Roll20 n’a pas fini de charger, play et stop renvoient false. Les autres Mods peuvent aussi envoyer les commandes de SceneScore avec sendChat.',
       },
-      commands: { heading: 'Commandes' },
-      settings: { heading: 'Paramètres' },
+      commands: {
+        heading: 'Commandes',
+        body: 'Seul le MJ peut utiliser ces commandes.',
+      },
+      settings: {
+        heading: 'Paramètres',
+        body: '« {language} » et « {ready} » peuvent aussi se régler sur la page du Mod, dans l’écran API Scripts.',
+      },
       languages: {
         heading: 'Langues',
         body: 'Cliquez sur un code pour changer la langue des cartes et des documents.',
+        panel: 'Le panneau de l’extension de navigateur est uniquement en anglais.',
       },
       credits: {
         heading: 'Crédits',
@@ -6005,6 +6373,10 @@ const SceneScoreMod = (() => {
         code: 'קוד',
         language: 'שפה',
         native: 'שם מקורי',
+        trigger: 'טריגר',
+        when: 'מתי הוא מתנגן',
+        kind: 'סוג',
+        default: 'ברירת מחדל',
       },
       overview: {
         heading: 'סקירה',
@@ -6043,6 +6415,7 @@ const SceneScoreMod = (() => {
           'Syrinscape חוזר מעצמו על אווירות, מוזיקה ו-SFX עד שעוצרים אותם, ולכן פעם אחת לא משפיע עליהם.',
           'רק אווירה אחת של Syrinscape וסרטון YouTube אחד יכולים להתנגן בכל פעם.',
         ],
+        limits: 'משחק יכול להכיל עד {playlists} רשימות השמעה, ובכל אחת עד {sounds} צלילים.',
       },
       triggers: {
         heading: 'טריגרים',
@@ -6057,6 +6430,27 @@ const SceneScoreMod = (() => {
           'השהה טריגרים עוצר את כולם. רשימות השמעה שתפעילו בעצמכם עדיין יעבדו.',
           'אחרי עצור הכול, טריגר נשאר שקט עד לפעם הבאה שהוא מתחיל. חזרה לטריגרים מנגן את מה שמתאים למצב המשחק עכשיו.',
         ],
+        lasting: 'מתמשך',
+        moment: 'רגעי',
+        kinds: 'טריגר מתמשך מנגן מוזיקת רקע כל עוד המצב שהפעיל אותו נמשך. טריגר רגעי קורה פעם אחת.',
+        options:
+          'לכל טריגר אפשר גם לקבוע סיכוי להתנגן, המתנה לפני שיוכל לנגן שוב ועמוד אחד שרק בו הוא פועל. משחק יכול להכיל עד {triggers} טריגרים, ולכל היותר {effects} אפקטים מתחילים בשנייה אחת.',
+        when: {
+          page: 'כל עוד השחקנים נמצאים בעמוד',
+          split: 'כל עוד נמצא בעמוד שחקן שהופרד מהאחרים',
+          combat: 'כל עוד מעקב התורות פתוח, בכל עמוד או בעמוד אחד',
+          turn: 'כל עוד נמשך התור של היצור שבחרתם: אסימון אחד, שם, השחקנים או כל השאר',
+          area: 'כל עוד אסימון נמצא בתוך האזור שאסימון אחר מסמן',
+          round: 'מעקב התורות חוזר ליצור הראשון, או שהמונה של הסיבובים עולה',
+          death: 'נקודות הפגיעה של אסימון יורדות ל-0',
+          revive: 'נקודות הפגיעה של אסימון עולות מ-0',
+          damage: 'אסימון מאבד במכה אחת לפחות את כמות נקודות הפגיעה שבחרתם',
+          crit: 'ב-d20 שקובע יוצא 20',
+          fumble: 'ב-d20 שקובע יוצא 1',
+          text: 'הודעה ציבורית או הטלה מכילה את המילים שלכם',
+          leave: 'אסימון יוצא מהאזור',
+          door: 'דלת כלשהי, או דלת מסוימת, נפתחת או נסגרת',
+        },
       },
       board: {
         heading: 'לוח צלילים',
@@ -6099,12 +6493,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'למחברי Mods',
         body: 'Mods אחרים יכולים לנגן רשימות השמעה לפי שם או מזהה. כל קריאה מחזירה false כשאין רשימת השמעה כזו, חוץ מ-stopAll, שלא מחזירה דבר.',
+        ready:
+          'לפני ש-Roll20 מסיים להיטען, play ו-stop מחזירות false. Mods אחרים יכולים גם לשלוח את הפקודות של SceneScore באמצעות sendChat.',
       },
-      commands: { heading: 'פקודות' },
-      settings: { heading: 'הגדרות' },
+      commands: {
+        heading: 'פקודות',
+        body: 'רק המנחה יכול להשתמש בהן.',
+      },
+      settings: {
+        heading: 'הגדרות',
+        body: 'את ההגדרות "{language}" ו-"{ready}" אפשר לשנות גם בעמוד של ה-Mod במסך API Scripts.',
+      },
       languages: {
         heading: 'שפות',
         body: 'לחצו על קוד כדי לשנות את השפה של הכרטיסים ושל דפי המידע.',
+        panel: 'הלוח של תוסף הדפדפן זמין רק באנגלית.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -6481,6 +6884,10 @@ const SceneScoreMod = (() => {
         code: 'Kód',
         language: 'Nyelv',
         native: 'Saját név',
+        trigger: 'Indító',
+        when: 'Mikor szól',
+        kind: 'Fajta',
+        default: 'Alapérték',
       },
       overview: {
         heading: 'Áttekintés',
@@ -6519,6 +6926,8 @@ const SceneScoreMod = (() => {
           'A Syrinscape magától ismétli a hangulatokat, a zenét és az SFX-eket, amíg le nem állítod őket, ezért ezeknél az egyszeri lejátszásnak nincs hatása.',
           'Egyszerre csak egy Syrinscape-hangulat és egy YouTube-videó szólhat.',
         ],
+        limits:
+          'Egy játékban legfeljebb {playlists} lejátszási lista lehet, listánként legfeljebb {sounds} hanggal.',
       },
       triggers: {
         heading: 'Indítók',
@@ -6533,6 +6942,30 @@ const SceneScoreMod = (() => {
           'Az Indítók szünete mindet megállítja. Az általad elindított lejátszási listák továbbra is szólnak.',
           'A Mindent leállít után egy indító csendben marad, amíg legközelebb működésbe nem lép. A Vissza az indítókra azt játssza le, amit a játék éppen kíván.',
         ],
+        lasting: 'Tartós',
+        moment: 'Pillanatnyi',
+        kinds:
+          'A tartós indító addig játszik háttérzenét, amíg a feltétele fennáll. A pillanatnyi egy egyszeri eseményre szólal meg.',
+        options:
+          'Minden indítónak megadhatod a lejátszás esélyét, a szünetet, mielőtt újra szólhat, és egy oldalt, amelyre korlátozódik. Egy játékban legfeljebb {triggers} indító lehet, és egy másodperc alatt legfeljebb {effects} effekt indul el.',
+        when: {
+          page: 'Addig szól, amíg a játékosok az oldalon vannak',
+          split:
+            'Addig szól, amíg az oldalon van egy olyan játékos, akit a többiektől külön helyeztél át',
+          combat:
+            'Addig szól, amíg a körkövető nyitva van, bármelyik oldalon vagy csak egy adott oldalon',
+          turn: 'Addig szól, amíg egy adott token, egy adott nevű lény, a játékosok karakterei vagy mindenki más köre tart',
+          area: 'Addig szól, amíg egy token a másik token által jelölt területen van',
+          round: 'A körkövető visszaér az első lényhez, vagy nő egy körszámláló értéke',
+          death: 'Egy token életerőpontjai 0-ra csökkennek',
+          revive: 'Egy token életerőpontjai 0-ról emelkednek',
+          damage: 'Egy token egyszerre legalább annyi életerőpontot veszít, amennyit megadsz',
+          crit: 'Egy beszámító d20 20-at mutat',
+          fumble: 'Egy beszámító d20 1-et mutat',
+          text: 'Egy nyilvános üzenetben vagy dobásban szerepelnek a megadott szavak',
+          leave: 'Egy token elhagyja a területet',
+          door: 'Bármelyik ajtó vagy egy adott ajtó kinyílik vagy becsukódik',
+        },
       },
       board: {
         heading: 'Hangtábla',
@@ -6575,12 +7008,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Mod-szerzőknek',
         body: 'Más Modok név vagy azonosító alapján játszhatnak le lejátszási listákat. Minden hívás false értéket ad vissza, ha nincs ilyen lejátszási lista, kivéve a stopAll hívást, amely semmit sem ad vissza.',
+        ready:
+          'Amíg a Roll20 nem töltődött be, a play és a stop false értéket ad vissza. Más Modok a sendChat használatával is küldhetnek SceneScore parancsokat.',
       },
-      commands: { heading: 'Parancsok' },
-      settings: { heading: 'Beállítások' },
+      commands: {
+        heading: 'Parancsok',
+        body: 'Ezeket csak a KM használhatja.',
+      },
+      settings: {
+        heading: 'Beállítások',
+        body: 'A(z) „{language}” és a(z) „{ready}” beállítás a Mod oldalán, az API Scripts képernyőn is megadható.',
+      },
       languages: {
         heading: 'Nyelvek',
         body: 'Kattints egy kódra a kártyák és a segédanyagok nyelvének módosításához.',
+        panel: 'A böngészőbővítmény saját panelje angol nyelvű.',
       },
       credits: {
         heading: 'Készítők',
@@ -6955,6 +7397,10 @@ const SceneScoreMod = (() => {
         code: 'Codice',
         language: 'Lingua',
         native: 'Nome nativo',
+        trigger: 'Trigger',
+        when: 'Quando parte',
+        kind: 'Tipo',
+        default: 'Predefinito',
       },
       overview: {
         heading: 'Che cos’è',
@@ -6993,6 +7439,7 @@ const SceneScoreMod = (() => {
           'Syrinscape ripete da solo atmosfere, musica e SFX finché non vengono fermati, quindi «Una volta» non ha effetto su di essi.',
           'Si possono riprodurre una sola atmosfera di Syrinscape e un solo video di YouTube alla volta.',
         ],
+        limits: 'Una partita può contenere fino a {playlists} playlist di {sounds} suoni ciascuna.',
       },
       triggers: {
         heading: 'Trigger',
@@ -7007,6 +7454,28 @@ const SceneScoreMod = (() => {
           '«Metti in pausa i trigger» li ferma tutti. Le playlist che avvii tu funzionano comunque.',
           'Dopo «Ferma tutto», un trigger resta in silenzio finché non scatta di nuovo. «Torna ai trigger» riproduce ciò che la partita richiede in quel momento.',
         ],
+        lasting: 'Continuo',
+        moment: 'Istantaneo',
+        kinds:
+          'Un trigger continuo riproduce musica di sottofondo finché dura la situazione. Uno istantaneo risponde a qualcosa che succede una volta sola.',
+        options:
+          'Ogni trigger può anche avere una probabilità di partire, un’attesa prima di poter ripartire e una sola pagina in cui funziona. Una partita può contenere fino a {triggers} trigger, e in un secondo possono partire al massimo {effects} effetti.',
+        when: {
+          page: 'Suona finché i giocatori sono sulla pagina',
+          split: 'Suona finché sulla pagina c’è un giocatore separato dagli altri',
+          combat: 'Suona finché l’ordine dei turni è aperto, su qualsiasi pagina o su una sola',
+          turn: 'Suona durante il turno di un token, di un nome, dei personaggi dei giocatori o di tutti gli altri',
+          area: 'Suona finché un token è dentro l’area segnata da un altro token',
+          round: 'L’ordine dei turni torna alla prima creatura, o un contatore dei round aumenta',
+          death: 'I punti ferita di un token scendono a 0',
+          revive: 'I punti ferita di un token risalgono da 0',
+          damage: 'Un token perde in un colpo solo almeno la quantità che scegli',
+          crit: 'Un d20 valido per il tiro fa 20',
+          fumble: 'Un d20 valido per il tiro fa 1',
+          text: 'Un messaggio pubblico o un tiro contiene le parole che hai scelto',
+          leave: 'Un token lascia l’area',
+          door: 'Si apre o si chiude una porta qualsiasi, o una specifica',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -7049,12 +7518,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Per gli autori di Mod',
         body: 'Gli altri Mod possono avviare le playlist per nome o ID. Ogni chiamata restituisce false quando la playlist non esiste, tranne stopAll, che non restituisce nulla.',
+        ready:
+          'Finché Roll20 non ha finito di caricarsi, play e stop restituiscono false. Gli altri Mod possono anche inviare i comandi di SceneScore con sendChat.',
       },
-      commands: { heading: 'Comandi' },
-      settings: { heading: 'Impostazioni' },
+      commands: {
+        heading: 'Comandi',
+        body: 'Solo il GM può usare questi comandi.',
+      },
+      settings: {
+        heading: 'Impostazioni',
+        body: '«{language}» e «{ready}» si possono impostare anche nella pagina del Mod, nella schermata API Scripts.',
+      },
       languages: {
         heading: 'Lingue',
         body: 'Fai clic su un codice per cambiare la lingua delle schede e delle dispense.',
+        panel: 'Il pannello dell’estensione per browser è solo in inglese.',
       },
       credits: {
         heading: 'Riconoscimenti',
@@ -7435,6 +7913,10 @@ const SceneScoreMod = (() => {
         code: 'コード',
         language: '言語',
         native: '現地語名',
+        trigger: 'トリガー',
+        when: '再生されるとき',
+        kind: '種類',
+        default: '初期設定',
       },
       overview: {
         heading: '概要',
@@ -7473,6 +7955,8 @@ const SceneScoreMod = (() => {
           'Syrinscape のムード、音楽、SFX は、停止するまで自動で繰り返されます。そのため「1 回だけ」にしても効果はありません。',
           '一度に再生できるのは、Syrinscape のムード 1 つと YouTube の動画 1 つだけです。',
         ],
+        limits:
+          '1 つのゲームに作れるプレイリストは {playlists} 個まで、1 つのプレイリストに入れられるサウンドは {sounds} 個までです。',
       },
       triggers: {
         heading: 'トリガー',
@@ -7487,6 +7971,28 @@ const SceneScoreMod = (() => {
           '「トリガー停止」は、すべてのトリガーを一時停止します。自分で再生するプレイリストは使えます。',
           '「すべて停止」の後、トリガーは次にきっかけが起きるまで鳴りません。「トリガーに戻す」を使うと、今の状況に合ったものが再生されます。',
         ],
+        lasting: '継続',
+        moment: '単発',
+        kinds:
+          '継続トリガーは、その状況が続いている間 BGM を流します。単発トリガーは、その瞬間に一度だけ反応します。',
+        options:
+          'トリガーごとに、再生される確率、再び再生できるまでの間隔、対象にする 1 つのページも設定できます。1 つのゲームに作れるトリガーは {triggers} 個まで、1 秒間に再生を始められる効果音は {effects} 個までです。',
+        when: {
+          page: 'プレイヤーがそのページにいる間',
+          split: 'ほかの仲間と別のページに移されたプレイヤーがそこにいる間',
+          combat: 'ターントラッカーが開いている間（すべてのページ、または 1 つのページ）',
+          turn: '選んだクリーチャーのターンの間（特定のトークン、名前、プレイヤー、それ以外）',
+          area: '別のトークンが示すエリアの中にトークンがいる間',
+          round: 'ターントラッカーが最初のクリーチャーに戻るか、ラウンドカウンターが増えたとき',
+          death: 'トークンのヒットポイントが 0 になったとき',
+          revive: 'トークンのヒットポイントが 0 から回復したとき',
+          damage: 'トークンが、指定した値以上のヒットポイントを一度に失ったとき',
+          crit: '判定に使われる d20 の出目が 20 のとき',
+          fumble: '判定に使われる d20 の出目が 1 のとき',
+          text: '公開チャットやロールに、指定した言葉が含まれているとき',
+          leave: 'トークンがエリアを出たとき',
+          door: 'いずれかのドア、または特定のドアが開閉したとき',
+        },
       },
       board: {
         heading: 'サウンドボード',
@@ -7529,12 +8035,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Mod 作者向け',
         body: 'ほかの Mod から、名前または ID でプレイリストを再生できます。該当するプレイリストがない場合、各呼び出しは false を返します。ただし stopAll は何も返しません。',
+        ready:
+          'Roll20 の読み込みが終わるまで、play と stop は false を返します。ほかの Mod から sendChat で SceneScore のコマンドを送ることもできます。',
       },
-      commands: { heading: 'コマンド' },
-      settings: { heading: '設定' },
+      commands: {
+        heading: 'コマンド',
+        body: 'これらのコマンドは GM だけが使えます。',
+      },
+      settings: {
+        heading: '設定',
+        body: '「{language}」と「{ready}」は、API Scripts 画面にあるこの Mod のページでも設定できます。',
+      },
       languages: {
         heading: '言語',
         body: 'コードをクリックすると、カードとハンドアウトの言語が変わります。',
+        panel: 'ブラウザー拡張機能のパネルは英語のみです。',
       },
       credits: {
         heading: 'クレジット',
@@ -7907,6 +8422,10 @@ const SceneScoreMod = (() => {
         code: '코드',
         language: '언어',
         native: '현지어 이름',
+        trigger: '트리거',
+        when: '재생 시점',
+        kind: '종류',
+        default: '기본값',
       },
       overview: {
         heading: '소개',
@@ -7945,6 +8464,8 @@ const SceneScoreMod = (() => {
           'Syrinscape는 무드, 음악, SFX를 정지할 때까지 알아서 반복하므로, 한 번으로 설정해도 효과가 없습니다.',
           'Syrinscape 무드와 YouTube 동영상은 각각 한 번에 하나만 재생할 수 있습니다.',
         ],
+        limits:
+          '한 게임에 재생목록은 최대 {playlists}개까지 만들 수 있고, 재생목록마다 사운드를 최대 {sounds}개까지 넣을 수 있습니다.',
       },
       triggers: {
         heading: '트리거',
@@ -7959,6 +8480,28 @@ const SceneScoreMod = (() => {
           '트리거 일시 정지는 모든 트리거를 멈춥니다. 직접 재생하는 재생목록은 그대로 쓸 수 있습니다.',
           '모두 정지를 누르면 트리거는 다음에 다시 발동할 때까지 조용히 있습니다. 트리거로 복귀를 누르면 지금 상황에 맞는 음악이 재생됩니다.',
         ],
+        lasting: '지속',
+        moment: '순간',
+        kinds:
+          '지속 트리거는 해당 상황이 이어지는 동안 배경 음악을 재생합니다. 순간 트리거는 한 번만 발동합니다.',
+        options:
+          '트리거마다 재생될 확률, 다시 재생되기까지의 대기 시간, 트리거를 적용할 페이지 하나도 정할 수 있습니다. 한 게임에 트리거는 최대 {triggers}개까지 만들 수 있고, 효과음은 1초에 최대 {effects}개까지 시작됩니다.',
+        when: {
+          page: '플레이어가 그 페이지에 있는 동안',
+          split: '일행과 따로 옮겨진 플레이어가 그 페이지에 있는 동안',
+          combat: '턴 트래커가 열려 있는 동안(모든 페이지 또는 한 페이지)',
+          turn: '선택한 크리처의 턴 동안(특정 토큰, 이름, 플레이어 또는 그 외 모두)',
+          area: '다른 토큰이 표시하는 구역 안에 토큰이 있는 동안',
+          round: '턴 트래커가 첫 번째 크리처로 돌아오거나 라운드 카운터가 올라갈 때',
+          death: '토큰의 HP가 0이 될 때',
+          revive: '토큰의 HP가 0에서 회복될 때',
+          damage: '토큰이 정해 둔 수치 이상의 HP를 한 번에 잃을 때',
+          crit: '실제로 적용되는 d20이 20일 때',
+          fumble: '실제로 적용되는 d20이 1일 때',
+          text: '공개 메시지나 굴림에 지정한 문구가 있을 때',
+          leave: '토큰이 구역을 벗어날 때',
+          door: '아무 문이나 특정 문이 열리거나 닫힐 때',
+        },
       },
       board: {
         heading: '사운드보드',
@@ -8001,12 +8544,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Mod 제작자용',
         body: '다른 Mod에서 이름이나 ID로 재생목록을 재생할 수 있습니다. 해당 재생목록이 없으면 각 호출은 false를 반환합니다. 단, stopAll은 아무것도 반환하지 않습니다.',
+        ready:
+          'Roll20 로딩이 끝나기 전에는 play와 stop이 false를 반환합니다. 다른 Mod에서 sendChat으로 SceneScore 명령어를 보낼 수도 있습니다.',
       },
-      commands: { heading: '명령어' },
-      settings: { heading: '설정' },
+      commands: {
+        heading: '명령어',
+        body: '이 명령어는 GM만 사용할 수 있습니다.',
+      },
+      settings: {
+        heading: '설정',
+        body: '"{language}" 설정과 "{ready}" 설정은 API Scripts 화면의 Mod 페이지에서도 바꿀 수 있습니다.',
+      },
       languages: {
         heading: '언어',
         body: '코드를 클릭하면 카드와 핸드아웃의 언어가 바뀝니다.',
+        panel: '브라우저 확장 프로그램의 패널은 영어로만 제공됩니다.',
       },
       credits: {
         heading: '제작',
@@ -8380,6 +8932,10 @@ const SceneScoreMod = (() => {
         code: 'Code',
         language: 'Taal',
         native: 'Eigen naam',
+        trigger: 'Trigger',
+        when: 'Wanneer hij speelt',
+        kind: 'Soort',
+        default: 'Standaard',
       },
       overview: {
         heading: 'Overzicht',
@@ -8418,6 +8974,7 @@ const SceneScoreMod = (() => {
           'Syrinscape herhaalt sferen, muziek en SFX vanzelf tot ze worden gestopt, dus “Eén keer” heeft daarbij geen effect.',
           'Er kunnen maar één sfeer van Syrinscape en één video van YouTube tegelijk spelen.',
         ],
+        limits: 'Een spel kan {playlists} playlists van elk {sounds} geluiden bevatten.',
       },
       triggers: {
         heading: 'Triggers',
@@ -8432,6 +8989,28 @@ const SceneScoreMod = (() => {
           '“Triggers pauzeren” zet ze allemaal stil. Playlists die je zelf afspeelt, werken nog wel.',
           'Na “Alles stoppen” blijft een trigger stil tot hij opnieuw afgaat. “Terug naar triggers” speelt wat er nu bij het spel past.',
         ],
+        lasting: 'Doorlopend',
+        moment: 'Moment',
+        kinds:
+          'Een doorlopende trigger speelt achtergrondmuziek zolang hij geldt. Een moment gebeurt één keer.',
+        options:
+          'Elke trigger kan ook een kans op afspelen hebben, een wachttijd voordat hij weer kan spelen, en één pagina waartoe hij beperkt is. Een spel kan {triggers} triggers bevatten, en er starten maximaal {effects} effecten binnen één seconde.',
+        when: {
+          page: 'Speelt zolang de spelers op de pagina zijn',
+          split: 'Speelt zolang een speler die van de anderen is gescheiden op de pagina is',
+          combat: 'Speelt zolang de Turn Tracker open is, op elke pagina of op één pagina',
+          turn: 'Speelt tijdens de beurt van een token, een naam, spelers of alle anderen',
+          area: 'Speelt zolang een token in het gebied is dat een ander token markeert',
+          round: 'De Turn Tracker komt weer bij het eerste wezen, of een rondeteller loopt op',
+          death: 'De hitpoints van een token zakken naar 0',
+          revive: 'De hitpoints van een token stijgen vanaf 0',
+          damage: 'Een token verliest in één keer minstens het aantal hitpoints dat je kiest',
+          crit: 'Een d20 die telt, toont 20',
+          fumble: 'Een d20 die telt, toont 1',
+          text: 'Een openbaar bericht of een openbare worp bevat jouw woorden',
+          leave: 'Een token gaat het gebied uit',
+          door: 'Een willekeurige deur, of één bepaalde deur, gaat open of dicht',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -8474,12 +9053,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Voor Mod-auteurs',
         body: 'Andere Mods kunnen playlists afspelen op naam of ID. Elke aanroep geeft false terug als de playlist niet bestaat, behalve stopAll, dat niets teruggeeft.',
+        ready:
+          'Zolang Roll20 nog niet klaar is, geven play en stop false terug. Andere Mods kunnen de commando’s van SceneScore ook met sendChat versturen.',
       },
-      commands: { heading: 'Commando’s' },
-      settings: { heading: 'Instellingen' },
+      commands: {
+        heading: 'Commando’s',
+        body: 'Alleen de GM kan deze commando’s gebruiken.',
+      },
+      settings: {
+        heading: 'Instellingen',
+        body: '“{language}” en “{ready}” kun je ook instellen op de pagina van de Mod in het scherm API Scripts.',
+      },
       languages: {
         heading: 'Talen',
         body: 'Klik op een code om de taal van de kaarten en handouts te wijzigen.',
+        panel: 'Het paneel van de browserextensie zelf is in het Engels.',
       },
       credits: {
         heading: 'Credits',
@@ -8850,6 +9438,10 @@ const SceneScoreMod = (() => {
         code: 'Kod',
         language: 'Język',
         native: 'Nazwa rodzima',
+        trigger: 'Wyzwalacz',
+        when: 'Kiedy gra',
+        kind: 'Rodzaj',
+        default: 'Domyślnie',
       },
       overview: {
         heading: 'Co to jest',
@@ -8888,6 +9480,8 @@ const SceneScoreMod = (() => {
           'Syrinscape sam powtarza nastroje, muzykę i SFX, dopóki się ich nie zatrzyma, więc opcja Raz nic dla nich nie zmienia.',
           'Naraz może grać tylko jeden nastrój Syrinscape i jeden film z YouTube.',
         ],
+        limits:
+          'Maksymalna liczba playlist w grze: {playlists}. Maksymalna liczba dźwięków na jednej playliście: {sounds}.',
       },
       triggers: {
         heading: 'Wyzwalacze',
@@ -8902,6 +9496,29 @@ const SceneScoreMod = (() => {
           'Przycisk Wstrzymaj wyzwalacze zatrzymuje je wszystkie. Playlisty puszczane ręcznie nadal działają.',
           'Po kliknięciu Zatrzymaj wszystko wyzwalacz milczy, dopóki nie uruchomi się ponownie. Przycisk Wróć do wyzwalaczy odtwarza to, co pasuje do obecnej sytuacji w grze.',
         ],
+        lasting: 'Ciągły',
+        moment: 'Moment',
+        kinds:
+          'Ciągły wyzwalacz odtwarza muzykę w tle, dopóki trwa jego warunek. Moment to jednorazowe zdarzenie.',
+        options:
+          'Każdy wyzwalacz może też mieć szansę na odtworzenie, przerwę, zanim zadziała ponownie, i jedną stronę, do której jest ograniczony. Maksymalna liczba wyzwalaczy w grze: {triggers}. Maksymalna liczba efektów uruchamianych w ciągu jednej sekundy: {effects}.',
+        when: {
+          page: 'Gra, dopóki na stronie są gracze',
+          split: 'Gra, dopóki na stronie jest gracz przeniesiony osobno',
+          combat:
+            'Gra, dopóki lista inicjatywy jest otwarta, na dowolnej stronie lub tylko na jednej',
+          turn: 'Gra, dopóki trwa tura żetonu, istoty o danej nazwie, postaci graczy lub wszystkich pozostałych',
+          area: 'Gra, dopóki żeton jest w obszarze wyznaczonym przez inny żeton',
+          round: 'Lista inicjatywy wraca do pierwszej istoty albo rośnie licznik rund',
+          death: 'Punkty wytrzymałości żetonu spadają do 0',
+          revive: 'Punkty wytrzymałości żetonu rosną z 0',
+          damage: 'Żeton traci za jednym razem co najmniej tyle PW, ile ustawisz',
+          crit: 'Na d20, która się liczy, wypada 20',
+          fumble: 'Na d20, która się liczy, wypada 1',
+          text: 'Publiczna wiadomość lub rzut zawiera Twoje słowa',
+          leave: 'Żeton opuszcza obszar',
+          door: 'Otwierają się lub zamykają dowolne albo konkretne drzwi',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -8944,12 +9561,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Dla autorów Modów',
         body: 'Inne Mody mogą odtwarzać playlisty po nazwie lub ID. Każde wywołanie zwraca false, gdy nie ma takiej playlisty, z wyjątkiem stopAll, które nic nie zwraca.',
+        ready:
+          'Dopóki Roll20 się nie załaduje, play i stop zwracają false. Inne Mody mogą też wysyłać polecenia SceneScore przez sendChat.',
       },
-      commands: { heading: 'Polecenia' },
-      settings: { heading: 'Ustawienia' },
+      commands: {
+        heading: 'Polecenia',
+        body: 'Tych poleceń może używać tylko MG.',
+      },
+      settings: {
+        heading: 'Ustawienia',
+        body: 'Ustawienia „{language}” i „{ready}” można też zmienić na stronie tego Moda na ekranie API Scripts.',
+      },
       languages: {
         heading: 'Języki',
         body: 'Kliknij kod, aby zmienić język kart i materiałów.',
+        panel: 'Sam panel rozszerzenia przeglądarki jest po angielsku.',
       },
       credits: {
         heading: 'Autorzy',
@@ -9320,6 +9946,10 @@ const SceneScoreMod = (() => {
         code: 'Código',
         language: 'Idioma',
         native: 'Nome nativo',
+        trigger: 'Gatilho',
+        when: 'Quando toca',
+        kind: 'Tipo',
+        default: 'Padrão',
       },
       overview: {
         heading: 'Visão geral',
@@ -9358,6 +9988,7 @@ const SceneScoreMod = (() => {
           'O Syrinscape repete climas, músicas e SFX por conta própria até serem parados, então tocar uma vez não tem efeito neles.',
           'Só um clima do Syrinscape e um vídeo do YouTube podem tocar por vez.',
         ],
+        limits: 'Um jogo pode ter até {playlists} playlists de {sounds} sons cada.',
       },
       triggers: {
         heading: 'Gatilhos',
@@ -9372,6 +10003,28 @@ const SceneScoreMod = (() => {
           'Pausar gatilhos interrompe todos eles. As playlists que você mesmo toca continuam funcionando.',
           'Depois de Parar tudo, um gatilho fica em silêncio até ser acionado de novo. Voltar aos gatilhos toca o que o jogo pede no momento.',
         ],
+        lasting: 'Contínuo',
+        moment: 'Pontual',
+        kinds:
+          'Um gatilho contínuo toca música de fundo enquanto a situação durar. Um gatilho pontual responde a algo que acontece uma única vez.',
+        options:
+          'Cada gatilho também pode ter uma chance de tocar, uma espera até poder tocar de novo e uma única página em que funciona. Um jogo pode ter até {triggers} gatilhos, e no máximo {effects} efeitos podem começar em um segundo.',
+        when: {
+          page: 'Toca enquanto os jogadores estão na página',
+          split: 'Toca enquanto um jogador separado dos outros está na página',
+          combat: 'Toca enquanto a ordem de turnos está aberta, em qualquer página ou em uma só',
+          turn: 'Toca enquanto é o turno de um token, de um nome, dos personagens dos jogadores ou de todos os demais',
+          area: 'Toca enquanto um token está dentro da área marcada por outro token',
+          round: 'A ordem de turnos volta à primeira criatura, ou um contador de rodadas aumenta',
+          death: 'Os pontos de vida de um token chegam a 0',
+          revive: 'Os pontos de vida de um token sobem a partir de 0',
+          damage: 'Um token perde de uma só vez pelo menos a quantidade que você escolher',
+          crit: 'Um d20 que vale para a rolagem dá 20',
+          fumble: 'Um d20 que vale para a rolagem dá 1',
+          text: 'Uma mensagem pública ou rolagem contém as palavras que você escolheu',
+          leave: 'Um token sai da área',
+          door: 'Qualquer porta, ou uma porta específica, abre ou fecha',
+        },
       },
       board: {
         heading: 'Painel de sons',
@@ -9414,12 +10067,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Para autores de Mods',
         body: 'Outros Mods podem tocar playlists pelo nome ou ID. Cada chamada retorna false quando a playlist não existe, exceto stopAll, que não retorna nada.',
+        ready:
+          'Enquanto o Roll20 não terminar de carregar, play e stop retornam false. Outros Mods também podem enviar os comandos do SceneScore com sendChat.',
       },
-      commands: { heading: 'Comandos' },
-      settings: { heading: 'Configurações' },
+      commands: {
+        heading: 'Comandos',
+        body: 'Só o Mestre pode usar estes comandos.',
+      },
+      settings: {
+        heading: 'Configurações',
+        body: '“{language}” e “{ready}” também podem ser definidos na página do Mod, na tela API Scripts.',
+      },
       languages: {
         heading: 'Idiomas',
         body: 'Clique em um código para mudar o idioma dos cartões e folhetos.',
+        panel: 'O painel da extensão de navegador só está disponível em inglês.',
       },
       credits: {
         heading: 'Créditos',
@@ -9792,6 +10454,10 @@ const SceneScoreMod = (() => {
         code: 'Código',
         language: 'Idioma',
         native: 'Nome nativo',
+        trigger: 'Acionador',
+        when: 'Quando toca',
+        kind: 'Tipo',
+        default: 'Predefinição',
       },
       overview: {
         heading: 'O que é',
@@ -9830,6 +10496,7 @@ const SceneScoreMod = (() => {
           'O Syrinscape repete sozinho os ambientes, a música e os SFX até serem parados, por isso «Uma vez» não tem efeito neles.',
           'Só podem tocar um ambiente do Syrinscape e um vídeo do YouTube de cada vez.',
         ],
+        limits: 'Um jogo pode ter até {playlists} playlists de {sounds} sons cada uma.',
       },
       triggers: {
         heading: 'Acionadores',
@@ -9844,6 +10511,28 @@ const SceneScoreMod = (() => {
           '«Pausar acionadores» para-os a todos. As playlists que puser a tocar continuam a funcionar.',
           'Depois de «Parar tudo», um acionador fica em silêncio até voltar a disparar. «Voltar aos acionadores» toca o que o jogo pede nesse momento.',
         ],
+        lasting: 'Contínuo',
+        moment: 'Pontual',
+        kinds:
+          'Um acionador contínuo toca música de fundo enquanto a situação durar. Um acionador pontual responde a algo que acontece uma só vez.',
+        options:
+          'Cada acionador também pode ter uma probabilidade de tocar, uma espera até poder tocar de novo e uma única página onde funciona. Um jogo pode ter até {triggers} acionadores e, num segundo, podem começar, no máximo, {effects} efeitos.',
+        when: {
+          page: 'Toca enquanto os jogadores estão na página',
+          split: 'Toca enquanto está na página um jogador separado dos outros',
+          combat: 'Toca enquanto a ordem de turnos está aberta, em qualquer página ou só numa',
+          turn: 'Toca enquanto é o turno de um token, de um nome, das personagens dos jogadores ou de todos os outros',
+          area: 'Toca enquanto um token está dentro da área marcada por outro token',
+          round: 'A ordem de turnos volta à primeira criatura, ou um contador de rondas aumenta',
+          death: 'Os pontos de vida de um token chegam a 0',
+          revive: 'Os pontos de vida de um token sobem a partir de 0',
+          damage: 'Um token perde de uma só vez, pelo menos, a quantidade que escolher',
+          crit: 'Sai 20 num d20 que conta para o lançamento',
+          fumble: 'Sai 1 num d20 que conta para o lançamento',
+          text: 'Uma mensagem pública ou um lançamento contém as palavras que escolheu',
+          leave: 'Um token sai da área',
+          door: 'Qualquer porta, ou uma porta específica, abre ou fecha',
+        },
       },
       board: {
         heading: 'Mesa de sons',
@@ -9886,12 +10575,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Para autores de Mods',
         body: 'Outros Mods podem tocar playlists pelo nome ou ID. Cada chamada devolve false quando a playlist não existe, exceto stopAll, que não devolve nada.',
+        ready:
+          'Enquanto o Roll20 não acabar de carregar, play e stop devolvem false. Outros Mods também podem enviar os comandos do SceneScore com sendChat.',
       },
-      commands: { heading: 'Comandos' },
-      settings: { heading: 'Definições' },
+      commands: {
+        heading: 'Comandos',
+        body: 'Só o Mestre pode utilizar estes comandos.',
+      },
+      settings: {
+        heading: 'Definições',
+        body: '«{language}» e «{ready}» também podem ser definidos na página do Mod, no ecrã API Scripts.',
+      },
       languages: {
         heading: 'Idiomas',
         body: 'Clique num código para mudar o idioma dos cartões e dos folhetos.',
+        panel: 'O painel da extensão de browser só está disponível em inglês.',
       },
       credits: {
         heading: 'Créditos',
@@ -10261,6 +10959,10 @@ const SceneScoreMod = (() => {
         code: 'Код',
         language: 'Язык',
         native: 'Самоназвание',
+        trigger: 'Триггер',
+        when: 'Когда играет',
+        kind: 'Тип',
+        default: 'По умолчанию',
       },
       overview: {
         heading: 'Что это',
@@ -10299,6 +11001,8 @@ const SceneScoreMod = (() => {
           'Syrinscape сам повторяет атмосферы, музыку и SFX, пока их не остановят, поэтому «Один раз» на них не действует.',
           'Одновременно могут играть только одна атмосфера Syrinscape и одно видео YouTube.',
         ],
+        limits:
+          'Максимум плейлистов в игре: {playlists}. Максимум звуков в одном плейлисте: {sounds}.',
       },
       triggers: {
         heading: 'Триггеры',
@@ -10313,6 +11017,28 @@ const SceneScoreMod = (() => {
           '«Пауза триггеров» останавливает их все. Плейлисты, которые вы включаете сами, по-прежнему работают.',
           'После «Остановить всё» триггер молчит, пока не сработает снова. «Назад к триггерам» включает то, что подходит к текущему моменту игры.',
         ],
+        lasting: 'Длительный',
+        moment: 'Мгновенный',
+        kinds:
+          'Длительный триггер играет фоновую музыку, пока выполняется его условие. Мгновенный срабатывает на разовое событие.',
+        options:
+          'Каждому триггеру можно также задать шанс срабатывания, перерыв перед повторным срабатыванием и одну страницу, которой он ограничен. Максимум триггеров в игре: {triggers}. Максимум эффектов, запускаемых за одну секунду: {effects}.',
+        when: {
+          page: 'Играет, пока на странице находятся игроки',
+          split: 'Играет, пока на странице есть игрок, перемещённый отдельно от остальных',
+          combat: 'Играет, пока открыт трекер ходов, на любой странице или только на одной',
+          turn: 'Играет, пока ходит выбранный токен, существо с заданным именем, персонажи игроков или все остальные',
+          area: 'Играет, пока токен находится в области, которую обозначает другой токен',
+          round: 'Трекер ходов возвращается к первому существу, или растёт счётчик раундов',
+          death: 'Хиты токена падают до 0',
+          revive: 'Хиты токена поднимаются с 0',
+          damage: 'Токен теряет за один раз не меньше хитов, чем вы указали',
+          crit: 'На d20, который идёт в зачёт, выпадает 20',
+          fumble: 'На d20, который идёт в зачёт, выпадает 1',
+          text: 'В открытом сообщении или броске есть ваши слова',
+          leave: 'Токен покидает область',
+          door: 'Открывается или закрывается любая дверь или одна конкретная',
+        },
       },
       board: {
         heading: 'Саундборд',
@@ -10355,12 +11081,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Для авторов Mod',
         body: 'Другие Mod могут включать плейлисты по названию или ID. Каждый вызов возвращает false, если такого плейлиста нет, кроме stopAll, который ничего не возвращает.',
+        ready:
+          'Пока Roll20 не загрузится, play и stop возвращают false. Другие Mod могут также отправлять команды SceneScore через sendChat.',
       },
-      commands: { heading: 'Команды' },
-      settings: { heading: 'Настройки' },
+      commands: {
+        heading: 'Команды',
+        body: 'Эти команды может использовать только мастер.',
+      },
+      settings: {
+        heading: 'Настройки',
+        body: 'Настройки «{language}» и «{ready}» можно также изменить на странице этого Mod на экране API Scripts.',
+      },
       languages: {
         heading: 'Языки',
         body: 'Нажмите код, чтобы сменить язык карточек и раздаточных материалов.',
+        panel: 'Сама панель браузерного расширения доступна только на английском.',
       },
       credits: {
         heading: 'Авторы',
@@ -10732,6 +11467,10 @@ const SceneScoreMod = (() => {
         code: 'Kod',
         language: 'Språk',
         native: 'Eget namn',
+        trigger: 'Utlösare',
+        when: 'När den spelar',
+        kind: 'Typ',
+        default: 'Standard',
       },
       overview: {
         heading: 'Översikt',
@@ -10770,6 +11509,7 @@ const SceneScoreMod = (() => {
           'Syrinscape upprepar själv stämningar, musik och SFX tills de stoppas, så ”En gång” har ingen verkan på dem.',
           'Bara en stämning från Syrinscape och en YouTube-video kan spelas i taget.',
         ],
+        limits: 'Ett spel kan ha {playlists} spellistor med {sounds} ljud i varje.',
       },
       triggers: {
         heading: 'Utlösare',
@@ -10784,6 +11524,28 @@ const SceneScoreMod = (() => {
           '”Pausa utlösare” stoppar alla. Spellistor som du spelar själv fungerar fortfarande.',
           'Efter ”Stoppa allt” är en utlösare tyst tills den utlöses igen. ”Tillbaka till utlösare” spelar det som passar i spelet just nu.',
         ],
+        lasting: 'Varaktig',
+        moment: 'Ögonblick',
+        kinds:
+          'En varaktig utlösare spelar bakgrundsmusik så länge den gäller. Ett ögonblick händer en gång.',
+        options:
+          'Varje utlösare kan också ha en chans att spela, en väntetid innan den kan spela igen och en sida som den är begränsad till. Ett spel kan ha {triggers} utlösare, och högst {effects} effekter startar inom en sekund.',
+        when: {
+          page: 'Spelar så länge spelarna är på sidan',
+          split: 'Spelar så länge en spelare som skilts från de andra är på sidan',
+          combat: 'Spelar så länge Turn Tracker är öppen, på alla sidor eller bara en',
+          turn: 'Spelar så länge det är en tokens, ett namns, spelarnas eller alla andras tur',
+          area: 'Spelar så länge en token är i området som en annan token visar',
+          round: 'Turn Tracker kommer tillbaka till den första varelsen, eller en rundräknare ökar',
+          death: 'En tokens kroppspoäng faller till 0',
+          revive: 'En tokens kroppspoäng stiger från 0',
+          damage: 'En token förlorar på en gång minst så många kroppspoäng som du väljer',
+          crit: 'En d20 som räknas visar 20',
+          fumble: 'En d20 som räknas visar 1',
+          text: 'Ett offentligt meddelande eller slag innehåller dina ord',
+          leave: 'En token flyttas ut ur området',
+          door: 'Vilken dörr som helst, eller en viss dörr, öppnas eller stängs',
+        },
       },
       board: {
         heading: 'Soundboard',
@@ -10826,12 +11588,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'För Mod-utvecklare',
         body: 'Andra Mods kan spela spellistor via namn eller ID. Varje anrop returnerar false när spellistan inte finns, utom stopAll, som inte returnerar något.',
+        ready:
+          'Innan Roll20 är redo returnerar play och stop false. Andra Mods kan också skicka SceneScores kommandon med sendChat.',
       },
-      commands: { heading: 'Kommandon' },
-      settings: { heading: 'Inställningar' },
+      commands: {
+        heading: 'Kommandon',
+        body: 'Bara spelledaren kan använda de här kommandona.',
+      },
+      settings: {
+        heading: 'Inställningar',
+        body: '”{language}” och ”{ready}” kan också ställas in på Mod:ens sida på skärmen API Scripts.',
+      },
       languages: {
         heading: 'Språk',
         body: 'Klicka på en kod för att ändra språket på korten och handoutsen.',
+        panel: 'Webbläsartilläggets egen panel är på engelska.',
       },
       credits: {
         heading: 'Medverkande',
@@ -11205,6 +11976,10 @@ const SceneScoreMod = (() => {
         code: 'Kod',
         language: 'Dil',
         native: 'Yerel adı',
+        trigger: 'Tetikleyici',
+        when: 'Ne zaman çalar',
+        kind: 'Tür',
+        default: 'Varsayılan',
       },
       overview: {
         heading: 'Genel bakış',
@@ -11243,6 +12018,8 @@ const SceneScoreMod = (() => {
           'Syrinscape atmosferleri, müzikleri ve SFX’leri durdurulana kadar kendiliğinden tekrarlar; bu yüzden bir kez çalma seçeneği bunlarda işe yaramaz.',
           'Aynı anda yalnızca bir Syrinscape atmosferi ve bir YouTube videosu çalabilir.',
         ],
+        limits:
+          'Bir oyunda en fazla {playlists} çalma listesi, her listede en fazla {sounds} ses olabilir.',
       },
       triggers: {
         heading: 'Tetikleyiciler',
@@ -11257,6 +12034,29 @@ const SceneScoreMod = (() => {
           'Tetiklemeyi duraklat hepsini durdurur. Kendi başlattığınız çalma listeleri yine çalışır.',
           'Tümünü durdur’dan sonra bir tetikleyici, yeniden devreye girene kadar sessiz kalır. Tetikleyiciye dön, oyunun o anda gerektirdiğini çalar.',
         ],
+        lasting: 'Sürekli',
+        moment: 'Anlık',
+        kinds:
+          'Sürekli bir tetikleyici, koşulu geçerli olduğu sürece arka plan müziği çalar. Anlık bir tetikleyici ise bir kez gerçekleşir.',
+        options:
+          'Her tetikleyiciye ayrıca bir çalma olasılığı, yeniden çalmadan önce bir bekleme süresi ve yalnızca geçerli olacağı bir sayfa verebilirsiniz. Bir oyunda en fazla {triggers} tetikleyici olabilir ve bir saniyede en fazla {effects} efekt başlar.',
+        when: {
+          page: 'Oyuncular sayfada olduğu sürece',
+          split: 'Diğerlerinden ayrı taşınmış bir oyuncu sayfada olduğu sürece',
+          combat:
+            'İnisiyatif listesi açık olduğu sürece, herhangi bir sayfada ya da tek bir sayfada',
+          turn: 'Sıra seçtiğiniz yaratıkta olduğu sürece: belirli bir token, bir ad, oyuncular ya da diğer herkes',
+          area: 'Bir token, başka bir token’ın işaretlediği alanın içinde olduğu sürece',
+          round: 'İnisiyatif listesi ilk yaratığa dönünce ya da bir tur sayacı artınca',
+          death: 'Bir token’ın can puanı 0’a düşünce',
+          revive: 'Bir token’ın can puanı 0’dan yukarı çıkınca',
+          damage: 'Bir token tek seferde en az seçtiğiniz kadar can puanı kaybedince',
+          crit: 'Geçerli sayılan d20’de 20 gelince',
+          fumble: 'Geçerli sayılan d20’de 1 gelince',
+          text: 'Herkese açık bir mesajda ya da zar atışında sözcükleriniz geçince',
+          leave: 'Bir token alandan çıkınca',
+          door: 'Herhangi bir kapı ya da belirli bir kapı açılınca veya kapanınca',
+        },
       },
       board: {
         heading: 'Ses panosu',
@@ -11299,12 +12099,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Mod yazarları için',
         body: 'Diğer Modlar çalma listelerini adıyla ya da kimliğiyle çalabilir. Böyle bir çalma listesi yoksa her çağrı false döndürür; hiçbir şey döndürmeyen stopAll bunun dışındadır.',
+        ready:
+          'Roll20’nin yüklenmesi bitmeden play ve stop, false döndürür. Diğer Modlar SceneScore komutlarını sendChat ile de gönderebilir.',
       },
-      commands: { heading: 'Komutlar' },
-      settings: { heading: 'Ayarlar' },
+      commands: {
+        heading: 'Komutlar',
+        body: 'Bunları yalnızca GM kullanabilir.',
+      },
+      settings: {
+        heading: 'Ayarlar',
+        body: '“{language}” ve “{ready}” ayarları, API Scripts ekranındaki Mod sayfasından da değiştirilebilir.',
+      },
       languages: {
         heading: 'Diller',
         body: 'Kartların ve belgelerin dilini değiştirmek için bir koda tıklayın.',
+        panel: 'Tarayıcı uzantısının paneli yalnızca İngilizcedir.',
       },
       credits: {
         heading: 'Emeği geçenler',
@@ -11673,6 +12482,10 @@ const SceneScoreMod = (() => {
         code: 'Код',
         language: 'Мова',
         native: 'Самоназва',
+        trigger: 'Тригер',
+        when: 'Коли грає',
+        kind: 'Тип',
+        default: 'Типово',
       },
       overview: {
         heading: 'Що це',
@@ -11711,6 +12524,8 @@ const SceneScoreMod = (() => {
           'Syrinscape сам повторює атмосфери, музику та SFX, доки їх не зупинять, тому «Один раз» на них не діє.',
           'Водночас можуть грати лише одна атмосфера Syrinscape й одне відео YouTube.',
         ],
+        limits:
+          'Максимум плейлистів у грі: {playlists}. Максимум звуків в одному плейлисті: {sounds}.',
       },
       triggers: {
         heading: 'Тригери',
@@ -11725,6 +12540,28 @@ const SceneScoreMod = (() => {
           '«Пауза тригерів» зупиняє їх усі. Плейлисти, які ви вмикаєте самі, і далі працюють.',
           'Після «Зупинити все» тригер мовчить, доки не спрацює знову. «Назад до тригерів» вмикає те, що пасує до поточного моменту гри.',
         ],
+        lasting: 'Тривалий',
+        moment: 'Миттєвий',
+        kinds:
+          'Тривалий тригер грає фонову музику, доки виконується його умова. Миттєвий спрацьовує на разову подію.',
+        options:
+          'Кожному тригеру можна також задати шанс спрацювання, перерву перед повторним спрацюванням і одну сторінку, якою він обмежений. Максимум тригерів у грі: {triggers}. Максимум ефектів, що запускаються за одну секунду: {effects}.',
+        when: {
+          page: 'Грає, доки на сторінці перебувають гравці',
+          split: 'Грає, доки на сторінці є гравець, переміщений окремо від решти',
+          combat: 'Грає, доки відкрито трекер ходів, на будь-якій сторінці або лише на одній',
+          turn: 'Грає, доки ходить вибраний токен, істота із заданим ім’ям, персонажі гравців або всі інші',
+          area: 'Грає, доки токен перебуває в області, яку позначає інший токен',
+          round: 'Трекер ходів повертається до першої істоти, або зростає лічильник раундів',
+          death: 'Хіти токена падають до 0',
+          revive: 'Хіти токена піднімаються з 0',
+          damage: 'Токен втрачає за один раз не менше хітів, ніж ви вказали',
+          crit: 'На d20, який зараховується, випадає 20',
+          fumble: 'На d20, який зараховується, випадає 1',
+          text: 'У відкритому повідомленні або кидку є ваші слова',
+          leave: 'Токен залишає область',
+          door: 'Відчиняються або зачиняються будь-які двері або одні конкретні',
+        },
       },
       board: {
         heading: 'Саундборд',
@@ -11767,12 +12604,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: 'Для авторів Mod',
         body: 'Інші Mod можуть вмикати плейлисти за назвою або ID. Кожен виклик повертає false, якщо такого плейлиста немає, крім stopAll, який нічого не повертає.',
+        ready:
+          'Доки Roll20 не завантажиться, play і stop повертають false. Інші Mod можуть також надсилати команди SceneScore через sendChat.',
       },
-      commands: { heading: 'Команди' },
-      settings: { heading: 'Налаштування' },
+      commands: {
+        heading: 'Команди',
+        body: 'Ці команди може використовувати лише майстер.',
+      },
+      settings: {
+        heading: 'Налаштування',
+        body: 'Налаштування «{language}» і «{ready}» можна також змінити на сторінці цього Mod на екрані API Scripts.',
+      },
       languages: {
         heading: 'Мови',
         body: 'Натисніть код, щоб змінити мову карток і роздаткових матеріалів.',
+        panel: 'Сама панель браузерного розширення доступна лише англійською.',
       },
       credits: {
         heading: 'Автори',
@@ -12131,6 +12977,10 @@ const SceneScoreMod = (() => {
         code: '代碼',
         language: '語言',
         native: '原文名稱',
+        trigger: '觸發器',
+        when: '播放時機',
+        kind: '種類',
+        default: '預設值',
       },
       overview: {
         heading: '簡介',
@@ -12169,6 +13019,8 @@ const SceneScoreMod = (() => {
           'Syrinscape 會自動重複播放氛圍、音樂與 SFX，直到停止為止，因此設為「一次」對它們沒有作用。',
           '一次只能播放一個 Syrinscape 氛圍和一部 YouTube 影片。',
         ],
+        limits:
+          '一個遊戲最多可以有 {playlists} 個播放清單，每個播放清單最多可以有 {sounds} 個聲音。',
       },
       triggers: {
         heading: '觸發器',
@@ -12183,6 +13035,27 @@ const SceneScoreMod = (() => {
           '「暫停觸發器」會停下所有觸發器。你自己播放的播放清單仍可使用。',
           '按下「全部停止」後，觸發器會保持安靜，直到下次觸發。「回到觸發器」會播放符合目前遊戲情況的內容。',
         ],
+        lasting: '持續',
+        moment: '單次',
+        kinds: '持續觸發器會在情況持續期間播放背景音樂。單次觸發器則只在事件發生時觸發一次。',
+        options:
+          '每個觸發器還可以設定播放機率、再次播放前的間隔，以及僅限於某一個頁面。一個遊戲最多可以有 {triggers} 個觸發器，每秒最多開始播放 {effects} 個音效。',
+        when: {
+          page: '玩家位於該頁面期間',
+          split: '有與隊伍分開的玩家位於該頁面期間',
+          combat: '先攻表開啟期間，可為任何頁面或單一頁面',
+          turn: '所選生物的回合期間：指定的指示物、名稱、玩家或其他所有人',
+          area: '有指示物位於另一個指示物所標示的區域內期間',
+          round: '先攻表回到第一個生物，或輪數計數器增加時',
+          death: '指示物的生命值降至 0 時',
+          revive: '指示物的生命值從 0 恢復時',
+          damage: '指示物單次失去的生命值達到你設定的數值時',
+          crit: '實際採用的 d20 擲出 20 時',
+          fumble: '實際採用的 d20 擲出 1 時',
+          text: '公開訊息或擲骰包含你指定的文字時',
+          leave: '指示物離開區域時',
+          door: '任何門或指定的門開啟或關閉時',
+        },
       },
       board: {
         heading: '音效板',
@@ -12225,12 +13098,21 @@ const SceneScoreMod = (() => {
       authors: {
         heading: '給 Mod 作者',
         body: '其他 Mod 可以依名稱或 ID 播放播放清單。沒有該播放清單時，每個呼叫都會傳回 false，但 stopAll 除外，它不會傳回任何值。',
+        ready:
+          '在 Roll20 載入完成之前，play 與 stop 會傳回 false。其他 Mod 也可以用 sendChat 傳送 SceneScore 的指令。',
       },
-      commands: { heading: '指令' },
-      settings: { heading: '設定' },
+      commands: {
+        heading: '指令',
+        body: '只有 GM 可以使用這些指令。',
+      },
+      settings: {
+        heading: '設定',
+        body: '「{language}」與「{ready}」也可以在 API Scripts 畫面中這個 Mod 的頁面上設定。',
+      },
       languages: {
         heading: '語言',
         body: '按一下代碼即可變更卡片與講義的語言。',
+        panel: '瀏覽器擴充功能的面板只有英文版。',
       },
       credits: {
         heading: '製作人員',
@@ -12844,7 +13726,7 @@ const SceneScoreMod = (() => {
     "SceneScore.stop('Battle');",
     'SceneScore.stopAll();',
     'SceneScore.list(); // [{ id, name, kind }]',
-    'SceneScore.isReady(); // true, false',
+    "SceneScore.isReady(); // whether the GM's extension is connected",
   ].join('\n');
 
   const LINKS = {
@@ -12876,8 +13758,8 @@ const SceneScoreMod = (() => {
     return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([code], 1, LOCALE_BUTTON_PX)}</div>`;
   }
 
-  const h = (key) => escapeHtml(tr(`handout.${key}`));
-  const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
+  const h = (key, vars) => escapeHtml(tr(`handout.${key}`, vars));
+  const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
   const link = ([text, href]) => `<a href="${href}" style="${STYLE.link}">${text}</a>`;
   const code = (text) =>
     `<span style="${STYLE.code}white-space:normal;direction:ltr;unicode-bidi:embed">${escapeHtml(text)}</span>`;
@@ -12885,6 +13767,15 @@ const SceneScoreMod = (() => {
     [`<h2 style="${STYLE.h2}">`, h(`${key}.heading`), '</h2>', ...body].join('');
   const points = (key, ordered) => list(trRaw(`handout.${key}`), ordered);
   const columns = (...keys) => keys.map((key) => tr(`handout.columns.${key}`));
+
+  /** Shows a setting's default: On or Off, or the value itself. */
+  function showDefault(key) {
+    const value = DEFAULT_CONFIG[key];
+    if (typeof value === 'boolean') {
+      return tr(value ? 'values.on' : 'values.off');
+    }
+    return String(value);
+  }
 
   /**
    * Builds the Help handout in the GM's language.
@@ -12899,7 +13790,13 @@ const SceneScoreMod = (() => {
     const settings = SETTINGS.map(([key]) => [
       code(key),
       escapeHtml(tr(`settings.${key}.label`)),
+      escapeHtml(showDefault(key)),
       escapeHtml(tr(`settings.${key}.desc`)),
+    ]);
+    const triggers = TRIGGERS.map((type) => [
+      escapeHtml(tr(`triggerKinds.${type}`)),
+      h(`triggers.when.${type}`),
+      h(`triggers.${LASTING_TRIGGERS.includes(type) ? 'lasting' : 'moment'}`),
     ]);
     const locales = LOCALE_DEFINITIONS.map((l) => [
       buildLocaleButton(l),
@@ -12914,20 +13811,40 @@ const SceneScoreMod = (() => {
       section('start', points('start.steps', true)),
       `<p style="${STYLE.p}">${link(LINKS.extension)}</p>`,
       section('players', p('players.body'), points('players.points')),
-      section('playlists', p('playlists.body'), points('playlists.points')),
-      section('triggers', p('triggers.body'), points('triggers.points')),
+      section(
+        'playlists',
+        p('playlists.body'),
+        points('playlists.points'),
+        p('playlists.limits', { playlists: MAX_PLAYLISTS, sounds: MAX_SOUNDS })
+      ),
+      section(
+        'triggers',
+        p('triggers.body'),
+        table(columns('trigger', 'when', 'kind'), triggers),
+        p('triggers.kinds'),
+        points('triggers.points'),
+        p('triggers.options', { triggers: MAX_TRIGGERS, effects: MAX_EFFECTS_PER_SECOND })
+      ),
       section('board', p('board.body')),
       section('panel', points('panel.points')),
       section('transfer', points('transfer.steps', true), p('transfer.body')),
       section('trouble', points('trouble.points')),
       section('privacy', p('privacy.body'), p('privacy.youtube')),
       `<p style="${STYLE.p}">${link(LINKS.extensionPrivacy)} • ${link(LINKS.terms)} • ${link(LINKS.privacy)}</p>`,
-      section('authors', p('authors.body'), codeBlock(API_EXAMPLE)),
-      section('commands', table(columns('command', 'does'), commands)),
-      section('settings', table(columns('key', 'setting', 'does'), settings)),
+      section('authors', p('authors.body'), codeBlock(API_EXAMPLE), p('authors.ready')),
+      section('commands', p('commands.body'), table(columns('command', 'does'), commands)),
+      section(
+        'settings',
+        table(columns('key', 'setting', 'default', 'does'), settings),
+        p('settings.body', {
+          language: tr('settings.language.label'),
+          ready: tr('settings.showReadyMessage.label'),
+        })
+      ),
       section(
         'languages',
         p('languages.body'),
+        p('languages.panel'),
         table(columns('code', 'language', 'native'), locales)
       ),
       section(

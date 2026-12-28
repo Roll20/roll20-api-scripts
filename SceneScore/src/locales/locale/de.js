@@ -367,6 +367,10 @@ const TRANSLATION = {
       code: 'Code',
       language: 'Sprache',
       native: 'Eigenbezeichnung',
+      trigger: 'Auslöser',
+      when: 'Wann er spielt',
+      kind: 'Art',
+      default: 'Standard',
     },
     overview: {
       heading: 'Überblick',
@@ -405,6 +409,7 @@ const TRANSLATION = {
         'Syrinscape wiederholt Stimmungen, Musik und SFX von selbst, bis sie gestoppt werden. „Einmal“ bewirkt bei ihnen daher nichts.',
         'Es können immer nur eine Stimmung von Syrinscape und ein Video von YouTube gleichzeitig laufen.',
       ],
+      limits: 'Ein Spiel kann {playlists} Playlists mit je {sounds} Sounds enthalten.',
     },
     triggers: {
       heading: 'Auslöser',
@@ -419,6 +424,28 @@ const TRANSLATION = {
         '„Auslöser pausieren“ hält alle an. Playlists, die du selbst startest, laufen trotzdem.',
         'Nach „Alles stoppen“ bleibt ein Auslöser still, bis er das nächste Mal ausgelöst wird. „Zurück zu Auslösern“ spielt, was im Spiel gerade passt.',
       ],
+      lasting: 'Anhaltend',
+      moment: 'Moment',
+      kinds:
+        'Ein anhaltender Auslöser spielt Hintergrundmusik, solange er gilt. Ein Moment passiert einmal.',
+      options:
+        'Jeder Auslöser kann außerdem eine Chance haben, dass er spielt, eine Wartezeit, bis er wieder spielen kann, und eine Seite, auf die er beschränkt ist. Ein Spiel kann {triggers} Auslöser enthalten, und innerhalb einer Sekunde starten höchstens {effects} Effekte.',
+      when: {
+        page: 'Spielt, solange die Spieler auf der Seite sind',
+        split: 'Spielt, solange ein von den anderen getrennter Spieler auf der Seite ist',
+        combat: 'Spielt, solange der Turn Tracker offen ist, auf jeder Seite oder nur auf einer',
+        turn: 'Spielt, solange ein Token, ein Name, die Spieler oder alle anderen am Zug sind',
+        area: 'Spielt, solange ein Token in dem Bereich ist, den ein anderes Token markiert',
+        round: 'Der Turn Tracker ist wieder bei der ersten Kreatur, oder ein Rundenzähler steigt',
+        death: 'Die Trefferpunkte eines Tokens fallen auf 0',
+        revive: 'Die Trefferpunkte eines Tokens steigen von 0 aus wieder',
+        damage: 'Ein Token verliert auf einmal mindestens so viele Trefferpunkte, wie du festlegst',
+        crit: 'Ein d20, der zählt, zeigt 20',
+        fumble: 'Ein d20, der zählt, zeigt 1',
+        text: 'Eine öffentliche Nachricht oder ein öffentlicher Wurf enthält deine Wörter',
+        leave: 'Ein Token verlässt den Bereich',
+        door: 'Eine beliebige oder eine bestimmte Tür geht auf oder zu',
+      },
     },
     board: {
       heading: 'Soundboard',
@@ -461,12 +488,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Für Mod-Autoren',
       body: 'Andere Mods können Playlists über Name oder ID abspielen. Jeder Aufruf gibt false zurück, wenn es die Playlist nicht gibt, außer stopAll, das nichts zurückgibt.',
+      ready:
+        'Solange Roll20 noch nicht bereit ist, geben play und stop false zurück. Andere Mods können die Befehle von SceneScore auch mit sendChat senden.',
     },
-    commands: { heading: 'Befehle' },
-    settings: { heading: 'Einstellungen' },
+    commands: {
+      heading: 'Befehle',
+      body: 'Nur die SL kann diese Befehle verwenden.',
+    },
+    settings: {
+      heading: 'Einstellungen',
+      body: '„{language}“ und „{ready}“ lassen sich auch auf der Seite des Mods im Bereich API Scripts einstellen.',
+    },
     languages: {
       heading: 'Sprachen',
       body: 'Klicke auf einen Code, um die Sprache der Karten und Handouts zu ändern.',
+      panel: 'Das Panel der Browsererweiterung selbst ist auf Englisch.',
     },
     credits: {
       heading: 'Mitwirkende',

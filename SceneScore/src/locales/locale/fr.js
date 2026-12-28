@@ -366,6 +366,10 @@ const TRANSLATION = {
       code: 'Code',
       language: 'Langue',
       native: 'Nom d’origine',
+      trigger: 'Déclencheur',
+      when: 'Quand il se lance',
+      kind: 'Type',
+      default: 'Par défaut',
     },
     overview: {
       heading: 'Présentation',
@@ -404,6 +408,7 @@ const TRANSLATION = {
         'Syrinscape répète de lui-même les ambiances, la musique et les SFX jusqu’à ce qu’on les arrête : « Une fois » est donc sans effet sur eux.',
         'Une seule ambiance Syrinscape et une seule vidéo YouTube peuvent être jouées à la fois.',
       ],
+      limits: 'Une partie peut contenir jusqu’à {playlists} playlists de {sounds} sons chacune.',
     },
     triggers: {
       heading: 'Déclencheurs',
@@ -418,6 +423,30 @@ const TRANSLATION = {
         '« Suspendre les déclencheurs » les arrête tous. Les playlists que vous lancez vous-même fonctionnent toujours.',
         'Après « Tout arrêter », un déclencheur reste muet jusqu’à sa prochaine activation. « Retour aux déclencheurs » joue ce que la partie demande en ce moment.',
       ],
+      lasting: 'Continu',
+      moment: 'Ponctuel',
+      kinds:
+        'Un déclencheur continu joue une musique de fond tant que la situation dure. Un déclencheur ponctuel réagit à un événement qui ne se produit qu’une fois.',
+      options:
+        'Chaque déclencheur peut aussi avoir une chance de se lancer, une attente avant de pouvoir se relancer et une seule page où il fonctionne. Une partie peut contenir jusqu’à {triggers} déclencheurs, et {effects} effets au maximum peuvent commencer en une seconde.',
+      when: {
+        page: 'Joue tant que les joueurs sont sur la page',
+        split: 'Joue tant qu’un joueur séparé des autres est sur la page',
+        combat:
+          'Joue tant que le suivi des tours est ouvert, sur n’importe quelle page ou sur une seule',
+        turn: 'Joue pendant le tour d’un jeton, d’un nom, des personnages des joueurs ou de tous les autres',
+        area: 'Joue tant qu’un jeton se trouve dans la zone marquée par un autre jeton',
+        round:
+          'Le suivi des tours revient à la première créature, ou un compteur de rounds augmente',
+        death: 'Les points de vie d’un jeton tombent à 0',
+        revive: 'Les points de vie d’un jeton remontent de 0',
+        damage: 'Un jeton perd en une seule fois au moins le nombre de points de vie choisi',
+        crit: 'Un d20 pris en compte dans le jet donne 20',
+        fumble: 'Un d20 pris en compte dans le jet donne 1',
+        text: 'Un message public ou un jet contient les mots choisis',
+        leave: 'Un jeton quitte la zone',
+        door: 'N’importe quelle porte, ou une porte précise, s’ouvre ou se ferme',
+      },
     },
     board: {
       heading: 'Boîte à sons',
@@ -460,12 +489,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Pour les auteurs de Mods',
       body: 'Les autres Mods peuvent lancer des playlists par nom ou par ID. Chaque appel renvoie false si la playlist n’existe pas, sauf stopAll, qui ne renvoie rien.',
+      ready:
+        'Tant que Roll20 n’a pas fini de charger, play et stop renvoient false. Les autres Mods peuvent aussi envoyer les commandes de SceneScore avec sendChat.',
     },
-    commands: { heading: 'Commandes' },
-    settings: { heading: 'Paramètres' },
+    commands: {
+      heading: 'Commandes',
+      body: 'Seul le MJ peut utiliser ces commandes.',
+    },
+    settings: {
+      heading: 'Paramètres',
+      body: '« {language} » et « {ready} » peuvent aussi se régler sur la page du Mod, dans l’écran API Scripts.',
+    },
     languages: {
       heading: 'Langues',
       body: 'Cliquez sur un code pour changer la langue des cartes et des documents.',
+      panel: 'Le panneau de l’extension de navigateur est uniquement en anglais.',
     },
     credits: {
       heading: 'Crédits',

@@ -359,6 +359,10 @@ const TRANSLATION = {
       code: 'Kode',
       language: 'Sprog',
       native: 'Eget navn',
+      trigger: 'Trigger',
+      when: 'Hvornår den afspiller',
+      kind: 'Type',
+      default: 'Standard',
     },
     overview: {
       heading: 'Overblik',
@@ -397,6 +401,7 @@ const TRANSLATION = {
         'Syrinscape gentager selv stemninger, musik og SFX, indtil de stoppes, så ”Én gang” gør ingen forskel for dem.',
         'Der kan kun afspilles én stemning fra Syrinscape og én YouTube-video ad gangen.',
       ],
+      limits: 'Et spil kan have {playlists} playlister med {sounds} lyde i hver.',
     },
     triggers: {
       heading: 'Triggere',
@@ -411,6 +416,28 @@ const TRANSLATION = {
         '”Sæt triggere på pause” stopper dem alle. Playlister, du selv afspiller, virker stadig.',
         'Efter ”Stop alt” er en trigger stille, indtil den udløses igen. ”Tilbage til triggere” afspiller det, der passer til spillet lige nu.',
       ],
+      lasting: 'Vedvarende',
+      moment: 'Øjeblik',
+      kinds:
+        'En vedvarende trigger afspiller baggrundsmusik, så længe den gælder. Et øjeblik sker én gang.',
+      options:
+        'Hver trigger kan også have en chance for afspilning, en ventetid, før den kan afspille igen, og én side, den er begrænset til. Et spil kan have {triggers} triggere, og højst {effects} effekter starter inden for ét sekund.',
+      when: {
+        page: 'Afspiller, så længe spillerne er på siden',
+        split: 'Afspiller, så længe en spiller, der er skilt fra de andre, er på siden',
+        combat: 'Afspiller, så længe Turn Tracker er åben, på alle sider eller kun én',
+        turn: 'Afspiller, så længe det er et tokens, et navns, spillernes eller alle andres tur',
+        area: 'Afspiller, så længe et token er i det område, som et andet token markerer',
+        round: 'Turn Tracker når tilbage til det første væsen, eller en rundetæller går op',
+        death: 'Et tokens hit points falder til 0',
+        revive: 'Et tokens hit points stiger fra 0',
+        damage: 'Et token mister på én gang mindst det antal hit points, du vælger',
+        crit: 'En d20, der tæller, viser 20',
+        fumble: 'En d20, der tæller, viser 1',
+        text: 'En offentlig besked eller et offentligt slag indeholder dine ord',
+        leave: 'Et token flytter ud af området',
+        door: 'En vilkårlig dør, eller én bestemt dør, åbnes eller lukkes',
+      },
     },
     board: {
       heading: 'Soundboard',
@@ -453,12 +480,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Til Mod-udviklere',
       body: 'Andre Mods kan afspille playlister ud fra navn eller ID. Hvert kald returnerer false, når playlisten ikke findes, undtagen stopAll, som ikke returnerer noget.',
+      ready:
+        'Indtil Roll20 er klar, returnerer play og stop false. Andre Mods kan også sende SceneScores kommandoer med sendChat.',
     },
-    commands: { heading: 'Kommandoer' },
-    settings: { heading: 'Indstillinger' },
+    commands: {
+      heading: 'Kommandoer',
+      body: 'Kun GM’en kan bruge disse kommandoer.',
+    },
+    settings: {
+      heading: 'Indstillinger',
+      body: '”{language}” og ”{ready}” kan også indstilles på Mod-siden på skærmen API Scripts.',
+    },
     languages: {
       heading: 'Sprog',
       body: 'Klik på en kode for at ændre sproget på kort og handouts.',
+      panel: 'Browserudvidelsens eget panel er på engelsk.',
     },
     credits: {
       heading: 'Medvirkende',

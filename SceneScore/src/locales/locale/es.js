@@ -361,6 +361,10 @@ const TRANSLATION = {
       code: 'Código',
       language: 'Idioma',
       native: 'Nombre nativo',
+      trigger: 'Disparador',
+      when: 'Cuándo suena',
+      kind: 'Tipo',
+      default: 'Valor inicial',
     },
     overview: {
       heading: 'Qué es',
@@ -399,6 +403,7 @@ const TRANSLATION = {
         'Syrinscape repite por su cuenta los ambientes, la música y los SFX hasta que se paran, así que «Una vez» no les afecta.',
         'Solo pueden sonar a la vez un ambiente de Syrinscape y un vídeo de YouTube.',
       ],
+      limits: 'Una partida puede tener hasta {playlists} playlists de {sounds} sonidos cada una.',
     },
     triggers: {
       heading: 'Disparadores',
@@ -413,6 +418,29 @@ const TRANSLATION = {
         '«Pausar disparadores» los detiene todos. Las playlists que pongas tú siguen funcionando.',
         'Después de «Parar todo», un disparador no suena hasta que vuelva a empezar. «Volver a los disparadores» pone lo que pide la partida en ese momento.',
       ],
+      lasting: 'Continuo',
+      moment: 'Puntual',
+      kinds:
+        'Un disparador continuo pone música de fondo mientras dura la situación. Uno puntual responde a algo que ocurre una sola vez.',
+      options:
+        'Cada disparador también puede tener una probabilidad de sonar, una espera antes de volver a sonar y una única página en la que funcione. Una partida puede tener hasta {triggers} disparadores, y en un segundo pueden empezar {effects} efectos como máximo.',
+      when: {
+        page: 'Suena mientras los jugadores están en la página',
+        split: 'Suena mientras está en la página un jugador separado de los demás',
+        combat:
+          'Suena mientras el orden de turnos está abierto, en cualquier página o en una concreta',
+        turn: 'Suena mientras es el turno de una ficha, de un nombre, de los personajes de los jugadores o de todos los demás',
+        area: 'Suena mientras una ficha está dentro de la zona que marca otra ficha',
+        round: 'El orden de turnos vuelve a la primera criatura, o sube un contador de asaltos',
+        death: 'Los puntos de golpe de una ficha llegan a 0',
+        revive: 'Los puntos de golpe de una ficha suben desde 0',
+        damage: 'Una ficha pierde de una sola vez al menos la cantidad que elijas',
+        crit: 'Sale un 20 en un d20 que cuenta para la tirada',
+        fumble: 'Sale un 1 en un d20 que cuenta para la tirada',
+        text: 'Un mensaje público o una tirada contiene las palabras que has elegido',
+        leave: 'Una ficha sale de la zona',
+        door: 'Se abre o se cierra cualquier puerta, o una concreta',
+      },
     },
     board: {
       heading: 'Botonera',
@@ -455,12 +483,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Para autores de Mods',
       body: 'Otros Mods pueden poner playlists por nombre o ID. Cada llamada devuelve false cuando no existe esa playlist, excepto stopAll, que no devuelve nada.',
+      ready:
+        'Hasta que Roll20 termina de cargar, play y stop devuelven false. Otros Mods también pueden enviar los comandos de SceneScore con sendChat.',
     },
-    commands: { heading: 'Comandos' },
-    settings: { heading: 'Ajustes' },
+    commands: {
+      heading: 'Comandos',
+      body: 'Solo el DJ puede usar estos comandos.',
+    },
+    settings: {
+      heading: 'Ajustes',
+      body: '«{language}» y «{ready}» también se pueden cambiar en la página del Mod, en la pantalla API Scripts.',
+    },
     languages: {
       heading: 'Idiomas',
       body: 'Haz clic en un código para cambiar el idioma de las tarjetas y los documentos.',
+      panel: 'El panel de la extensión de navegador solo está disponible en inglés.',
     },
     credits: {
       heading: 'Créditos',

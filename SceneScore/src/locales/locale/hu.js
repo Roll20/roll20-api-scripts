@@ -364,6 +364,10 @@ const TRANSLATION = {
       code: 'Kód',
       language: 'Nyelv',
       native: 'Saját név',
+      trigger: 'Indító',
+      when: 'Mikor szól',
+      kind: 'Fajta',
+      default: 'Alapérték',
     },
     overview: {
       heading: 'Áttekintés',
@@ -402,6 +406,8 @@ const TRANSLATION = {
         'A Syrinscape magától ismétli a hangulatokat, a zenét és az SFX-eket, amíg le nem állítod őket, ezért ezeknél az egyszeri lejátszásnak nincs hatása.',
         'Egyszerre csak egy Syrinscape-hangulat és egy YouTube-videó szólhat.',
       ],
+      limits:
+        'Egy játékban legfeljebb {playlists} lejátszási lista lehet, listánként legfeljebb {sounds} hanggal.',
     },
     triggers: {
       heading: 'Indítók',
@@ -416,6 +422,30 @@ const TRANSLATION = {
         'Az Indítók szünete mindet megállítja. Az általad elindított lejátszási listák továbbra is szólnak.',
         'A Mindent leállít után egy indító csendben marad, amíg legközelebb működésbe nem lép. A Vissza az indítókra azt játssza le, amit a játék éppen kíván.',
       ],
+      lasting: 'Tartós',
+      moment: 'Pillanatnyi',
+      kinds:
+        'A tartós indító addig játszik háttérzenét, amíg a feltétele fennáll. A pillanatnyi egy egyszeri eseményre szólal meg.',
+      options:
+        'Minden indítónak megadhatod a lejátszás esélyét, a szünetet, mielőtt újra szólhat, és egy oldalt, amelyre korlátozódik. Egy játékban legfeljebb {triggers} indító lehet, és egy másodperc alatt legfeljebb {effects} effekt indul el.',
+      when: {
+        page: 'Addig szól, amíg a játékosok az oldalon vannak',
+        split:
+          'Addig szól, amíg az oldalon van egy olyan játékos, akit a többiektől külön helyeztél át',
+        combat:
+          'Addig szól, amíg a körkövető nyitva van, bármelyik oldalon vagy csak egy adott oldalon',
+        turn: 'Addig szól, amíg egy adott token, egy adott nevű lény, a játékosok karakterei vagy mindenki más köre tart',
+        area: 'Addig szól, amíg egy token a másik token által jelölt területen van',
+        round: 'A körkövető visszaér az első lényhez, vagy nő egy körszámláló értéke',
+        death: 'Egy token életerőpontjai 0-ra csökkennek',
+        revive: 'Egy token életerőpontjai 0-ról emelkednek',
+        damage: 'Egy token egyszerre legalább annyi életerőpontot veszít, amennyit megadsz',
+        crit: 'Egy beszámító d20 20-at mutat',
+        fumble: 'Egy beszámító d20 1-et mutat',
+        text: 'Egy nyilvános üzenetben vagy dobásban szerepelnek a megadott szavak',
+        leave: 'Egy token elhagyja a területet',
+        door: 'Bármelyik ajtó vagy egy adott ajtó kinyílik vagy becsukódik',
+      },
     },
     board: {
       heading: 'Hangtábla',
@@ -458,12 +488,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Mod-szerzőknek',
       body: 'Más Modok név vagy azonosító alapján játszhatnak le lejátszási listákat. Minden hívás false értéket ad vissza, ha nincs ilyen lejátszási lista, kivéve a stopAll hívást, amely semmit sem ad vissza.',
+      ready:
+        'Amíg a Roll20 nem töltődött be, a play és a stop false értéket ad vissza. Más Modok a sendChat használatával is küldhetnek SceneScore parancsokat.',
     },
-    commands: { heading: 'Parancsok' },
-    settings: { heading: 'Beállítások' },
+    commands: {
+      heading: 'Parancsok',
+      body: 'Ezeket csak a KM használhatja.',
+    },
+    settings: {
+      heading: 'Beállítások',
+      body: 'A(z) „{language}” és a(z) „{ready}” beállítás a Mod oldalán, az API Scripts képernyőn is megadható.',
+    },
     languages: {
       heading: 'Nyelvek',
       body: 'Kattints egy kódra a kártyák és a segédanyagok nyelvének módosításához.',
+      panel: 'A böngészőbővítmény saját panelje angol nyelvű.',
     },
     credits: {
       heading: 'Készítők',

@@ -358,6 +358,10 @@ const TRANSLATION = {
       code: 'Kod',
       language: 'Språk',
       native: 'Eget namn',
+      trigger: 'Utlösare',
+      when: 'När den spelar',
+      kind: 'Typ',
+      default: 'Standard',
     },
     overview: {
       heading: 'Översikt',
@@ -396,6 +400,7 @@ const TRANSLATION = {
         'Syrinscape upprepar själv stämningar, musik och SFX tills de stoppas, så ”En gång” har ingen verkan på dem.',
         'Bara en stämning från Syrinscape och en YouTube-video kan spelas i taget.',
       ],
+      limits: 'Ett spel kan ha {playlists} spellistor med {sounds} ljud i varje.',
     },
     triggers: {
       heading: 'Utlösare',
@@ -410,6 +415,28 @@ const TRANSLATION = {
         '”Pausa utlösare” stoppar alla. Spellistor som du spelar själv fungerar fortfarande.',
         'Efter ”Stoppa allt” är en utlösare tyst tills den utlöses igen. ”Tillbaka till utlösare” spelar det som passar i spelet just nu.',
       ],
+      lasting: 'Varaktig',
+      moment: 'Ögonblick',
+      kinds:
+        'En varaktig utlösare spelar bakgrundsmusik så länge den gäller. Ett ögonblick händer en gång.',
+      options:
+        'Varje utlösare kan också ha en chans att spela, en väntetid innan den kan spela igen och en sida som den är begränsad till. Ett spel kan ha {triggers} utlösare, och högst {effects} effekter startar inom en sekund.',
+      when: {
+        page: 'Spelar så länge spelarna är på sidan',
+        split: 'Spelar så länge en spelare som skilts från de andra är på sidan',
+        combat: 'Spelar så länge Turn Tracker är öppen, på alla sidor eller bara en',
+        turn: 'Spelar så länge det är en tokens, ett namns, spelarnas eller alla andras tur',
+        area: 'Spelar så länge en token är i området som en annan token visar',
+        round: 'Turn Tracker kommer tillbaka till den första varelsen, eller en rundräknare ökar',
+        death: 'En tokens kroppspoäng faller till 0',
+        revive: 'En tokens kroppspoäng stiger från 0',
+        damage: 'En token förlorar på en gång minst så många kroppspoäng som du väljer',
+        crit: 'En d20 som räknas visar 20',
+        fumble: 'En d20 som räknas visar 1',
+        text: 'Ett offentligt meddelande eller slag innehåller dina ord',
+        leave: 'En token flyttas ut ur området',
+        door: 'Vilken dörr som helst, eller en viss dörr, öppnas eller stängs',
+      },
     },
     board: {
       heading: 'Soundboard',
@@ -452,12 +479,21 @@ const TRANSLATION = {
     authors: {
       heading: 'För Mod-utvecklare',
       body: 'Andra Mods kan spela spellistor via namn eller ID. Varje anrop returnerar false när spellistan inte finns, utom stopAll, som inte returnerar något.',
+      ready:
+        'Innan Roll20 är redo returnerar play och stop false. Andra Mods kan också skicka SceneScores kommandon med sendChat.',
     },
-    commands: { heading: 'Kommandon' },
-    settings: { heading: 'Inställningar' },
+    commands: {
+      heading: 'Kommandon',
+      body: 'Bara spelledaren kan använda de här kommandona.',
+    },
+    settings: {
+      heading: 'Inställningar',
+      body: '”{language}” och ”{ready}” kan också ställas in på Mod:ens sida på skärmen API Scripts.',
+    },
     languages: {
       heading: 'Språk',
       body: 'Klicka på en kod för att ändra språket på korten och handoutsen.',
+      panel: 'Webbläsartilläggets egen panel är på engelska.',
     },
     credits: {
       heading: 'Medverkande',

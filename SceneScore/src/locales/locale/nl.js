@@ -361,6 +361,10 @@ const TRANSLATION = {
       code: 'Code',
       language: 'Taal',
       native: 'Eigen naam',
+      trigger: 'Trigger',
+      when: 'Wanneer hij speelt',
+      kind: 'Soort',
+      default: 'Standaard',
     },
     overview: {
       heading: 'Overzicht',
@@ -399,6 +403,7 @@ const TRANSLATION = {
         'Syrinscape herhaalt sferen, muziek en SFX vanzelf tot ze worden gestopt, dus “Eén keer” heeft daarbij geen effect.',
         'Er kunnen maar één sfeer van Syrinscape en één video van YouTube tegelijk spelen.',
       ],
+      limits: 'Een spel kan {playlists} playlists van elk {sounds} geluiden bevatten.',
     },
     triggers: {
       heading: 'Triggers',
@@ -413,6 +418,28 @@ const TRANSLATION = {
         '“Triggers pauzeren” zet ze allemaal stil. Playlists die je zelf afspeelt, werken nog wel.',
         'Na “Alles stoppen” blijft een trigger stil tot hij opnieuw afgaat. “Terug naar triggers” speelt wat er nu bij het spel past.',
       ],
+      lasting: 'Doorlopend',
+      moment: 'Moment',
+      kinds:
+        'Een doorlopende trigger speelt achtergrondmuziek zolang hij geldt. Een moment gebeurt één keer.',
+      options:
+        'Elke trigger kan ook een kans op afspelen hebben, een wachttijd voordat hij weer kan spelen, en één pagina waartoe hij beperkt is. Een spel kan {triggers} triggers bevatten, en er starten maximaal {effects} effecten binnen één seconde.',
+      when: {
+        page: 'Speelt zolang de spelers op de pagina zijn',
+        split: 'Speelt zolang een speler die van de anderen is gescheiden op de pagina is',
+        combat: 'Speelt zolang de Turn Tracker open is, op elke pagina of op één pagina',
+        turn: 'Speelt tijdens de beurt van een token, een naam, spelers of alle anderen',
+        area: 'Speelt zolang een token in het gebied is dat een ander token markeert',
+        round: 'De Turn Tracker komt weer bij het eerste wezen, of een rondeteller loopt op',
+        death: 'De hitpoints van een token zakken naar 0',
+        revive: 'De hitpoints van een token stijgen vanaf 0',
+        damage: 'Een token verliest in één keer minstens het aantal hitpoints dat je kiest',
+        crit: 'Een d20 die telt, toont 20',
+        fumble: 'Een d20 die telt, toont 1',
+        text: 'Een openbaar bericht of een openbare worp bevat jouw woorden',
+        leave: 'Een token gaat het gebied uit',
+        door: 'Een willekeurige deur, of één bepaalde deur, gaat open of dicht',
+      },
     },
     board: {
       heading: 'Soundboard',
@@ -455,12 +482,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Voor Mod-auteurs',
       body: 'Andere Mods kunnen playlists afspelen op naam of ID. Elke aanroep geeft false terug als de playlist niet bestaat, behalve stopAll, dat niets teruggeeft.',
+      ready:
+        'Zolang Roll20 nog niet klaar is, geven play en stop false terug. Andere Mods kunnen de commando’s van SceneScore ook met sendChat versturen.',
     },
-    commands: { heading: 'Commando’s' },
-    settings: { heading: 'Instellingen' },
+    commands: {
+      heading: 'Commando’s',
+      body: 'Alleen de GM kan deze commando’s gebruiken.',
+    },
+    settings: {
+      heading: 'Instellingen',
+      body: '“{language}” en “{ready}” kun je ook instellen op de pagina van de Mod in het scherm API Scripts.',
+    },
     languages: {
       heading: 'Talen',
       body: 'Klik op een code om de taal van de kaarten en handouts te wijzigen.',
+      panel: 'Het paneel van de browserextensie zelf is in het Engels.',
     },
     credits: {
       heading: 'Credits',

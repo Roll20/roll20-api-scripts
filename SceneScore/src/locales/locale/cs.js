@@ -357,6 +357,10 @@ const TRANSLATION = {
       code: 'Kód',
       language: 'Jazyk',
       native: 'Původní název',
+      trigger: 'Spouštěč',
+      when: 'Kdy hraje',
+      kind: 'Druh',
+      default: 'Výchozí hodnota',
     },
     overview: {
       heading: 'Co to je',
@@ -395,6 +399,8 @@ const TRANSLATION = {
         'Syrinscape sám opakuje atmosféry, hudbu a SFX, dokud je někdo nezastaví, takže volba Jednou na ně nemá vliv.',
         'Najednou může hrát jen jedna atmosféra ze Syrinscape a jedno video z YouTube.',
       ],
+      limits:
+        'Nejvyšší počet playlistů ve hře: {playlists}. Nejvyšší počet zvuků v jednom playlistu: {sounds}.',
     },
     triggers: {
       heading: 'Spouštěče',
@@ -409,6 +415,28 @@ const TRANSLATION = {
         'Tlačítko Pozastavit spouštěče je zastaví všechny. Playlisty, které pustíš ručně, fungují dál.',
         'Po kliknutí na Zastavit vše spouštěč mlčí, dokud se znovu nespustí. Tlačítko Zpět na spouštěče přehraje to, co se právě hodí k dění ve hře.',
       ],
+      lasting: 'Trvající',
+      moment: 'Okamžitý',
+      kinds:
+        'Trvající spouštěč přehrává hudbu na pozadí, dokud platí jeho podmínka. Okamžitý reaguje na jednorázovou událost.',
+      options:
+        'Každému spouštěči můžeš nastavit i šanci na přehrání, pauzu, než může hrát znovu, a jednu stránku, na kterou se omezí. Nejvyšší počet spouštěčů ve hře: {triggers}. Nejvyšší počet efektů spuštěných během jedné sekundy: {effects}.',
+      when: {
+        page: 'Hraje, dokud jsou na stránce hráči',
+        split: 'Hraje, dokud je na stránce hráč přesunutý mimo ostatní',
+        combat: 'Hraje, dokud je otevřené pořadí tahů, na kterékoli stránce nebo jen na jedné',
+        turn: 'Hraje, dokud je na tahu daný žeton, dané jméno, postavy hráčů nebo všichni ostatní',
+        area: 'Hraje, dokud je žeton v oblasti, kterou vyznačuje jiný žeton',
+        round: 'Pořadí tahů se vrátí k první bytosti nebo se zvýší počítadlo kol',
+        death: 'Životy žetonu klesnou na 0',
+        revive: 'Životy žetonu stoupnou z 0',
+        damage: 'Žeton najednou ztratí aspoň tolik životů, kolik určíš',
+        crit: 'Na d20, která se počítá, padne 20',
+        fumble: 'Na d20, která se počítá, padne 1',
+        text: 'Veřejná zpráva nebo hod obsahuje tvoje slova',
+        leave: 'Žeton opustí oblast',
+        door: 'Otevřou nebo zavřou se jakékoli dveře, nebo jedny konkrétní',
+      },
     },
     board: {
       heading: 'Soundboard',
@@ -451,12 +479,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Pro autory Modů',
       body: 'Jiné Mody mohou přehrávat playlisty podle názvu nebo ID. Každé volání vrátí false, když takový playlist neexistuje, kromě stopAll, které nevrací nic.',
+      ready:
+        'Dokud se Roll20 nenačte, play a stop vracejí false. Jiné Mody mohou příkazy SceneScore posílat také pomocí sendChat.',
     },
-    commands: { heading: 'Příkazy' },
-    settings: { heading: 'Nastavení' },
+    commands: {
+      heading: 'Příkazy',
+      body: 'Tyto příkazy může používat jen PJ.',
+    },
+    settings: {
+      heading: 'Nastavení',
+      body: 'Nastavení „{language}“ a „{ready}“ můžeš změnit také na stránce tohoto Modu na obrazovce API Scripts.',
+    },
     languages: {
       heading: 'Jazyky',
       body: 'Kliknutím na kód změníš jazyk karet a podkladů.',
+      panel: 'Samotný panel rozšíření prohlížeče je v angličtině.',
     },
     credits: {
       heading: 'Autoři',

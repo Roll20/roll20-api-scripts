@@ -356,6 +356,10 @@ const TRANSLATION = {
       code: 'Kod',
       language: 'Język',
       native: 'Nazwa rodzima',
+      trigger: 'Wyzwalacz',
+      when: 'Kiedy gra',
+      kind: 'Rodzaj',
+      default: 'Domyślnie',
     },
     overview: {
       heading: 'Co to jest',
@@ -394,6 +398,8 @@ const TRANSLATION = {
         'Syrinscape sam powtarza nastroje, muzykę i SFX, dopóki się ich nie zatrzyma, więc opcja Raz nic dla nich nie zmienia.',
         'Naraz może grać tylko jeden nastrój Syrinscape i jeden film z YouTube.',
       ],
+      limits:
+        'Maksymalna liczba playlist w grze: {playlists}. Maksymalna liczba dźwięków na jednej playliście: {sounds}.',
     },
     triggers: {
       heading: 'Wyzwalacze',
@@ -408,6 +414,29 @@ const TRANSLATION = {
         'Przycisk Wstrzymaj wyzwalacze zatrzymuje je wszystkie. Playlisty puszczane ręcznie nadal działają.',
         'Po kliknięciu Zatrzymaj wszystko wyzwalacz milczy, dopóki nie uruchomi się ponownie. Przycisk Wróć do wyzwalaczy odtwarza to, co pasuje do obecnej sytuacji w grze.',
       ],
+      lasting: 'Ciągły',
+      moment: 'Moment',
+      kinds:
+        'Ciągły wyzwalacz odtwarza muzykę w tle, dopóki trwa jego warunek. Moment to jednorazowe zdarzenie.',
+      options:
+        'Każdy wyzwalacz może też mieć szansę na odtworzenie, przerwę, zanim zadziała ponownie, i jedną stronę, do której jest ograniczony. Maksymalna liczba wyzwalaczy w grze: {triggers}. Maksymalna liczba efektów uruchamianych w ciągu jednej sekundy: {effects}.',
+      when: {
+        page: 'Gra, dopóki na stronie są gracze',
+        split: 'Gra, dopóki na stronie jest gracz przeniesiony osobno',
+        combat:
+          'Gra, dopóki lista inicjatywy jest otwarta, na dowolnej stronie lub tylko na jednej',
+        turn: 'Gra, dopóki trwa tura żetonu, istoty o danej nazwie, postaci graczy lub wszystkich pozostałych',
+        area: 'Gra, dopóki żeton jest w obszarze wyznaczonym przez inny żeton',
+        round: 'Lista inicjatywy wraca do pierwszej istoty albo rośnie licznik rund',
+        death: 'Punkty wytrzymałości żetonu spadają do 0',
+        revive: 'Punkty wytrzymałości żetonu rosną z 0',
+        damage: 'Żeton traci za jednym razem co najmniej tyle PW, ile ustawisz',
+        crit: 'Na d20, która się liczy, wypada 20',
+        fumble: 'Na d20, która się liczy, wypada 1',
+        text: 'Publiczna wiadomość lub rzut zawiera Twoje słowa',
+        leave: 'Żeton opuszcza obszar',
+        door: 'Otwierają się lub zamykają dowolne albo konkretne drzwi',
+      },
     },
     board: {
       heading: 'Soundboard',
@@ -450,12 +479,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Dla autorów Modów',
       body: 'Inne Mody mogą odtwarzać playlisty po nazwie lub ID. Każde wywołanie zwraca false, gdy nie ma takiej playlisty, z wyjątkiem stopAll, które nic nie zwraca.',
+      ready:
+        'Dopóki Roll20 się nie załaduje, play i stop zwracają false. Inne Mody mogą też wysyłać polecenia SceneScore przez sendChat.',
     },
-    commands: { heading: 'Polecenia' },
-    settings: { heading: 'Ustawienia' },
+    commands: {
+      heading: 'Polecenia',
+      body: 'Tych poleceń może używać tylko MG.',
+    },
+    settings: {
+      heading: 'Ustawienia',
+      body: 'Ustawienia „{language}” i „{ready}” można też zmienić na stronie tego Moda na ekranie API Scripts.',
+    },
     languages: {
       heading: 'Języki',
       body: 'Kliknij kod, aby zmienić język kart i materiałów.',
+      panel: 'Sam panel rozszerzenia przeglądarki jest po angielsku.',
     },
     credits: {
       heading: 'Autorzy',

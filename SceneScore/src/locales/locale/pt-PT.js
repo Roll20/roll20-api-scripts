@@ -359,6 +359,10 @@ const TRANSLATION = {
       code: 'Código',
       language: 'Idioma',
       native: 'Nome nativo',
+      trigger: 'Acionador',
+      when: 'Quando toca',
+      kind: 'Tipo',
+      default: 'Predefinição',
     },
     overview: {
       heading: 'O que é',
@@ -397,6 +401,7 @@ const TRANSLATION = {
         'O Syrinscape repete sozinho os ambientes, a música e os SFX até serem parados, por isso «Uma vez» não tem efeito neles.',
         'Só podem tocar um ambiente do Syrinscape e um vídeo do YouTube de cada vez.',
       ],
+      limits: 'Um jogo pode ter até {playlists} playlists de {sounds} sons cada uma.',
     },
     triggers: {
       heading: 'Acionadores',
@@ -411,6 +416,28 @@ const TRANSLATION = {
         '«Pausar acionadores» para-os a todos. As playlists que puser a tocar continuam a funcionar.',
         'Depois de «Parar tudo», um acionador fica em silêncio até voltar a disparar. «Voltar aos acionadores» toca o que o jogo pede nesse momento.',
       ],
+      lasting: 'Contínuo',
+      moment: 'Pontual',
+      kinds:
+        'Um acionador contínuo toca música de fundo enquanto a situação durar. Um acionador pontual responde a algo que acontece uma só vez.',
+      options:
+        'Cada acionador também pode ter uma probabilidade de tocar, uma espera até poder tocar de novo e uma única página onde funciona. Um jogo pode ter até {triggers} acionadores e, num segundo, podem começar, no máximo, {effects} efeitos.',
+      when: {
+        page: 'Toca enquanto os jogadores estão na página',
+        split: 'Toca enquanto está na página um jogador separado dos outros',
+        combat: 'Toca enquanto a ordem de turnos está aberta, em qualquer página ou só numa',
+        turn: 'Toca enquanto é o turno de um token, de um nome, das personagens dos jogadores ou de todos os outros',
+        area: 'Toca enquanto um token está dentro da área marcada por outro token',
+        round: 'A ordem de turnos volta à primeira criatura, ou um contador de rondas aumenta',
+        death: 'Os pontos de vida de um token chegam a 0',
+        revive: 'Os pontos de vida de um token sobem a partir de 0',
+        damage: 'Um token perde de uma só vez, pelo menos, a quantidade que escolher',
+        crit: 'Sai 20 num d20 que conta para o lançamento',
+        fumble: 'Sai 1 num d20 que conta para o lançamento',
+        text: 'Uma mensagem pública ou um lançamento contém as palavras que escolheu',
+        leave: 'Um token sai da área',
+        door: 'Qualquer porta, ou uma porta específica, abre ou fecha',
+      },
     },
     board: {
       heading: 'Mesa de sons',
@@ -453,12 +480,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Para autores de Mods',
       body: 'Outros Mods podem tocar playlists pelo nome ou ID. Cada chamada devolve false quando a playlist não existe, exceto stopAll, que não devolve nada.',
+      ready:
+        'Enquanto o Roll20 não acabar de carregar, play e stop devolvem false. Outros Mods também podem enviar os comandos do SceneScore com sendChat.',
     },
-    commands: { heading: 'Comandos' },
-    settings: { heading: 'Definições' },
+    commands: {
+      heading: 'Comandos',
+      body: 'Só o Mestre pode utilizar estes comandos.',
+    },
+    settings: {
+      heading: 'Definições',
+      body: '«{language}» e «{ready}» também podem ser definidos na página do Mod, no ecrã API Scripts.',
+    },
     languages: {
       heading: 'Idiomas',
       body: 'Clique num código para mudar o idioma dos cartões e dos folhetos.',
+      panel: 'O painel da extensão de browser só está disponível em inglês.',
     },
     credits: {
       heading: 'Créditos',

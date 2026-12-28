@@ -346,6 +346,10 @@ const TRANSLATION = {
       code: '代碼',
       language: '語言',
       native: '原文名稱',
+      trigger: '觸發器',
+      when: '播放時機',
+      kind: '種類',
+      default: '預設值',
     },
     overview: {
       heading: '簡介',
@@ -384,6 +388,7 @@ const TRANSLATION = {
         'Syrinscape 會自動重複播放氛圍、音樂與 SFX，直到停止為止，因此設為「一次」對它們沒有作用。',
         '一次只能播放一個 Syrinscape 氛圍和一部 YouTube 影片。',
       ],
+      limits: '一個遊戲最多可以有 {playlists} 個播放清單，每個播放清單最多可以有 {sounds} 個聲音。',
     },
     triggers: {
       heading: '觸發器',
@@ -398,6 +403,27 @@ const TRANSLATION = {
         '「暫停觸發器」會停下所有觸發器。你自己播放的播放清單仍可使用。',
         '按下「全部停止」後，觸發器會保持安靜，直到下次觸發。「回到觸發器」會播放符合目前遊戲情況的內容。',
       ],
+      lasting: '持續',
+      moment: '單次',
+      kinds: '持續觸發器會在情況持續期間播放背景音樂。單次觸發器則只在事件發生時觸發一次。',
+      options:
+        '每個觸發器還可以設定播放機率、再次播放前的間隔，以及僅限於某一個頁面。一個遊戲最多可以有 {triggers} 個觸發器，每秒最多開始播放 {effects} 個音效。',
+      when: {
+        page: '玩家位於該頁面期間',
+        split: '有與隊伍分開的玩家位於該頁面期間',
+        combat: '先攻表開啟期間，可為任何頁面或單一頁面',
+        turn: '所選生物的回合期間：指定的指示物、名稱、玩家或其他所有人',
+        area: '有指示物位於另一個指示物所標示的區域內期間',
+        round: '先攻表回到第一個生物，或輪數計數器增加時',
+        death: '指示物的生命值降至 0 時',
+        revive: '指示物的生命值從 0 恢復時',
+        damage: '指示物單次失去的生命值達到你設定的數值時',
+        crit: '實際採用的 d20 擲出 20 時',
+        fumble: '實際採用的 d20 擲出 1 時',
+        text: '公開訊息或擲骰包含你指定的文字時',
+        leave: '指示物離開區域時',
+        door: '任何門或指定的門開啟或關閉時',
+      },
     },
     board: {
       heading: '音效板',
@@ -440,12 +466,21 @@ const TRANSLATION = {
     authors: {
       heading: '給 Mod 作者',
       body: '其他 Mod 可以依名稱或 ID 播放播放清單。沒有該播放清單時，每個呼叫都會傳回 false，但 stopAll 除外，它不會傳回任何值。',
+      ready:
+        '在 Roll20 載入完成之前，play 與 stop 會傳回 false。其他 Mod 也可以用 sendChat 傳送 SceneScore 的指令。',
     },
-    commands: { heading: '指令' },
-    settings: { heading: '設定' },
+    commands: {
+      heading: '指令',
+      body: '只有 GM 可以使用這些指令。',
+    },
+    settings: {
+      heading: '設定',
+      body: '「{language}」與「{ready}」也可以在 API Scripts 畫面中這個 Mod 的頁面上設定。',
+    },
     languages: {
       heading: '語言',
       body: '按一下代碼即可變更卡片與講義的語言。',
+      panel: '瀏覽器擴充功能的面板只有英文版。',
     },
     credits: {
       heading: '製作人員',

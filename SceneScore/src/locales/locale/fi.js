@@ -356,6 +356,10 @@ const TRANSLATION = {
       code: 'Koodi',
       language: 'Kieli',
       native: 'Oma nimi',
+      trigger: 'Laukaisin',
+      when: 'Milloin se soi',
+      kind: 'Tyyppi',
+      default: 'Oletus',
     },
     overview: {
       heading: 'Yleiskatsaus',
@@ -394,6 +398,8 @@ const TRANSLATION = {
         'Syrinscape toistaa tunnelmia, musiikkia ja SFX-ääniä itsestään, kunnes ne pysäytetään, joten kerran soittaminen ei vaikuta niihin.',
         'Vain yksi Syrinscape-tunnelma ja yksi YouTube-video voi soida kerrallaan.',
       ],
+      limits:
+        'Pelissä voi olla enintään {playlists} soittolistaa ja kullakin niistä enintään {sounds} ääntä.',
     },
     triggers: {
       heading: 'Laukaisimet',
@@ -408,6 +414,28 @@ const TRANSLATION = {
         'Keskeytä laukaisimet pysäyttää ne kaikki. Itse soittamasi soittolistat toimivat silti.',
         'Kun olet valinnut Pysäytä kaikki, laukaisin on hiljaa, kunnes se käynnistyy seuraavan kerran. Takaisin laukaisimiin soittaa sen, mitä pelin tilanne juuri nyt vaatii.',
       ],
+      lasting: 'Jatkuva',
+      moment: 'Hetkellinen',
+      kinds:
+        'Jatkuva laukaisin soittaa taustamusiikkia niin kauan kuin sen ehto täyttyy. Hetkellinen reagoi yksittäiseen tapahtumaan.',
+      options:
+        'Jokaiselle laukaisimelle voi asettaa myös soittamisen mahdollisuuden, tauon ennen kuin se voi soida uudelleen ja yhden sivun, johon se rajataan. Pelissä voi olla enintään {triggers} laukaisinta, ja yhden sekunnin aikana käynnistyy enintään {effects} tehostetta.',
+      when: {
+        page: 'Soi niin kauan kuin pelaajat ovat sivulla',
+        split: 'Soi niin kauan kuin sivulla on muista erilleen siirretty pelaaja',
+        combat: 'Soi niin kauan kuin vuorolista on auki, millä tahansa sivulla tai vain yhdellä',
+        turn: 'Soi niin kauan kuin on tietyn tokenin, tietyn nimisen olennon, pelaajien hahmojen tai kaikkien muiden vuoro',
+        area: 'Soi niin kauan kuin token on alueella, jonka toinen token merkitsee',
+        round: 'Vuorolista palaa ensimmäiseen olentoon tai kierroslaskuri kasvaa',
+        death: 'Tokenin osumapisteet putoavat nollaan',
+        revive: 'Tokenin osumapisteet nousevat nollasta',
+        damage: 'Token menettää yhdellä kertaa vähintään valitsemasi määrän osumapisteitä',
+        crit: 'Heitossa huomioitava d20 näyttää lukua 20',
+        fumble: 'Heitossa huomioitava d20 näyttää lukua 1',
+        text: 'Julkisessa viestissä tai heitossa on valitsemasi sanat',
+        leave: 'Token poistuu alueelta',
+        door: 'Mikä tahansa ovi tai tietty ovi avautuu tai sulkeutuu',
+      },
     },
     board: {
       heading: 'Äänitaulu',
@@ -450,12 +478,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Mod-tekijöille',
       body: 'Muut Modit voivat soittaa soittolistoja nimen tai ID:n perusteella. Jokainen kutsu palauttaa arvon false, jos soittolistaa ei ole. Poikkeus on stopAll, joka ei palauta mitään.',
+      ready:
+        'Ennen kuin Roll20 on latautunut, play ja stop palauttavat arvon false. Muut Modit voivat lähettää SceneScore-komentoja myös sendChat-kutsulla.',
     },
-    commands: { heading: 'Komennot' },
-    settings: { heading: 'Asetukset' },
+    commands: {
+      heading: 'Komennot',
+      body: 'Vain pelinjohtaja voi käyttää näitä.',
+    },
+    settings: {
+      heading: 'Asetukset',
+      body: 'Asetukset ”{language}” ja ”{ready}” voi muuttaa myös Modin sivulla API Scripts -näkymässä.',
+    },
     languages: {
       heading: 'Kielet',
       body: 'Vaihda korttien ja monisteiden kieli napsauttamalla koodia.',
+      panel: 'Selainlaajennuksen oma paneeli on englanninkielinen.',
     },
     credits: {
       heading: 'Tekijät',

@@ -355,6 +355,10 @@ const TRANSLATION = {
       code: 'Code',
       language: 'Language',
       native: 'Native name',
+      trigger: 'Trigger',
+      when: 'When it plays',
+      kind: 'Kind',
+      default: 'Default',
     },
     overview: {
       heading: 'Overview',
@@ -393,6 +397,7 @@ const TRANSLATION = {
         'Syrinscape repeats moods, music and SFX by itself until they are stopped, so Play once does nothing for those.',
         'Only one Syrinscape mood and one YouTube video can play at a time.',
       ],
+      limits: 'A game can hold {playlists} playlists of {sounds} sounds each.',
     },
     triggers: {
       heading: 'Triggers',
@@ -407,6 +412,28 @@ const TRANSLATION = {
         'Pause triggers stops them all. Playlists you play yourself still work.',
         'After Stop all, a trigger stays quiet until it next starts. Back to triggers plays what the game calls for now.',
       ],
+      lasting: 'Lasting',
+      moment: 'Moment',
+      kinds:
+        'A lasting trigger plays background music for as long as it holds. A moment happens once.',
+      options:
+        'Each trigger can also have a chance of playing, a wait before it can play again, and one page it is limited to. A game can hold {triggers} triggers, and at most {effects} effects start in one second.',
+      when: {
+        page: 'Plays while the players’ ribbon is on the page',
+        split: 'Plays while a player moved apart from the others is on the page',
+        combat: 'Plays while the turn tracker is open, on any page or one page',
+        turn: 'Plays while it is the turn of a token, a name, players or everyone else',
+        area: 'Plays while a token is inside the area that another token marks',
+        round: 'The turn tracker comes back to the first creature, or a round counter goes up',
+        death: 'A token’s hit points reach 0',
+        revive: 'A token’s hit points rise from 0',
+        damage: 'A token loses at least the amount you choose in one go',
+        crit: 'A d20 that counts shows 20',
+        fumble: 'A d20 that counts shows 1',
+        text: 'A public message or roll holds your words',
+        leave: 'A token moves out of the area',
+        door: 'Any door, or one door, opens or closes',
+      },
     },
     board: {
       heading: 'Soundboard',
@@ -449,12 +476,21 @@ const TRANSLATION = {
     authors: {
       heading: 'For Mod authors',
       body: 'Other Mods can play playlists by name or ID. Each call returns false when there is no such playlist, except stopAll, which returns nothing.',
+      ready:
+        'Before Roll20 is ready, play and stop return false. Other Mods can also send SceneScore’s commands with sendChat.',
     },
-    commands: { heading: 'Commands' },
-    settings: { heading: 'Settings' },
+    commands: {
+      heading: 'Commands',
+      body: 'Only the GM can use these.',
+    },
+    settings: {
+      heading: 'Settings',
+      body: '{language} and {ready} can also be set on the Mod’s page in the API Scripts screen.',
+    },
     languages: {
       heading: 'Languages',
       body: 'Click a code to change the language of the cards and handouts.',
+      panel: 'The browser extension’s own panel is in English.',
     },
     credits: {
       heading: 'Credits',

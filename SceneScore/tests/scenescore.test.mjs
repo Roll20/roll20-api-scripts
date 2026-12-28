@@ -1,6 +1,7 @@
 // Drives the built Mod in a stand-in for the Roll20 sandbox.
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
 import { createGame } from './roll20-stub.mjs';
 
@@ -1193,6 +1194,39 @@ test('the Help handout is made once, and again for a new language', () => {
   assert.equal(again.sandbox.findObjs({ _type: 'handout', name: 'SceneScore - Help' }).length, 1);
   game.run('set language klingon');
   assert.equal(game.saved.config.language, 'en-US');
+});
+
+test("the Help handout has the README's triggers, limits and defaults", () => {
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const help = createGame()
+    .notes('SceneScore - Help')
+    .replaceAll(/<[^>]+>/g, '|');
+  const cells = (heading) =>
+    readme
+      .split(`\n## ${heading}\n`)[1]
+      .split('\n## ')[0]
+      .split('\n')
+      .filter((l) => l.startsWith('| ') && !l.startsWith('| --'))
+      .map((l) =>
+        l
+          .split('|')
+          .map((c) => c.replaceAll('`', '').trim())
+          .filter(Boolean)
+      );
+  const [, ...triggers] = cells('Triggers');
+  assert.equal(triggers.length, 14);
+  for (const row of triggers) {
+    assert.ok(help.includes(row.join('||')), row[0]);
+  }
+  const [, ...settings] = cells('Settings');
+  assert.equal(settings.length, 5);
+  for (const [label, key, usual, text] of settings) {
+    assert.match(help, new RegExp(`\\|${key}\\|+${label}\\|\\|${usual}\\|\\|`), key);
+    assert.ok(help.includes(text), text);
+  }
+  for (const limit of readme.match(/A game can hold [^.]+\./g)) {
+    assert.ok(help.includes(limit), limit);
+  }
 });
 
 test('small print and links in chat have a colour that reads on the dark cards', () => {

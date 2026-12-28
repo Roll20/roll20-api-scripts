@@ -358,6 +358,10 @@ const TRANSLATION = {
       code: 'Kode',
       language: 'Taal',
       native: 'Eie naam',
+      trigger: 'Trigger',
+      when: 'Wanneer dit speel',
+      kind: 'Soort',
+      default: 'Verstek',
     },
     overview: {
       heading: 'Oorsig',
@@ -396,6 +400,7 @@ const TRANSLATION = {
         'Syrinscape herhaal stemmings, musiek en SFX vanself totdat hulle gestop word, so “Een keer” doen niks vir hulle nie.',
         'Net een stemming van Syrinscape en een YouTube-video kan op ’n slag speel.',
       ],
+      limits: '’n Speletjie kan {playlists} speellyste van {sounds} klanke elk bevat.',
     },
     triggers: {
       heading: 'Triggers',
@@ -410,6 +415,28 @@ const TRANSLATION = {
         '“Onderbreek triggers” stop hulle almal. Speellyste wat jy self speel, werk steeds.',
         'Ná “Stop alles” bly ’n trigger stil totdat dit weer afgaan. “Terug na triggers” speel wat nou by die speletjie pas.',
       ],
+      lasting: 'Aanhoudend',
+      moment: 'Oomblik',
+      kinds:
+        '’n Aanhoudende trigger speel agtergrondmusiek solank dit geld. ’n Oomblik gebeur een keer.',
+      options:
+        'Elke trigger kan ook ’n kans hê dat dit speel, ’n wagtyd voordat dit weer kan speel, en een bladsy waartoe dit beperk is. ’n Speletjie kan {triggers} triggers bevat, en hoogstens {effects} effekte begin binne een sekonde.',
+      when: {
+        page: 'Speel solank die spelers se lint op die bladsy is',
+        split: 'Speel solank ’n speler wat van die ander geskei is, op die bladsy is',
+        combat: 'Speel solank die Turn Tracker oop is, op enige bladsy of net een',
+        turn: 'Speel tydens die beurt van ’n token, ’n naam, spelers of almal anders',
+        area: 'Speel solank ’n token binne die gebied is wat ’n ander token merk',
+        round: 'Die Turn Tracker kom terug by die eerste wese, of ’n rondeteller gaan op',
+        death: '’n Token se trefpunte val tot 0',
+        revive: '’n Token se trefpunte styg vanaf 0',
+        damage: '’n Token verloor op een slag minstens soveel trefpunte as wat jy kies',
+        crit: '’n d20 wat tel, wys 20',
+        fumble: '’n d20 wat tel, wys 1',
+        text: '’n Openbare boodskap of rol bevat jou woorde',
+        leave: '’n Token beweeg uit die gebied',
+        door: 'Enige deur, of een spesifieke deur, gaan oop of toe',
+      },
     },
     board: {
       heading: 'Klankbord',
@@ -452,12 +479,21 @@ const TRANSLATION = {
     authors: {
       heading: 'Vir Mod-outeurs',
       body: 'Ander Mods kan speellyste volgens naam of ID speel. Elke oproep gee false terug wanneer daar nie so ’n speellys is nie, behalwe stopAll, wat niks teruggee nie.',
+      ready:
+        'Voordat Roll20 gereed is, gee play en stop false terug. Ander Mods kan ook SceneScore se opdragte met sendChat stuur.',
     },
-    commands: { heading: 'Opdragte' },
-    settings: { heading: 'Instellings' },
+    commands: {
+      heading: 'Opdragte',
+      body: 'Net die GM kan hierdie opdragte gebruik.',
+    },
+    settings: {
+      heading: 'Instellings',
+      body: '“{language}” en “{ready}” kan ook op die Mod se bladsy in die API Scripts-skerm gestel word.',
+    },
     languages: {
       heading: 'Tale',
       body: 'Klik ’n kode om die taal van die kaarte en uitdeelstukke te verander.',
+      panel: 'Die blaaieruitbreiding se eie paneel is in Engels.',
     },
     credits: {
       heading: 'Erkennings',

@@ -4,11 +4,18 @@ import { button, buildButtonGrid } from './buttons.js';
 import {
   AUTHOR_LINKS,
   COMMAND,
+  DEFAULT_CONFIG,
   HANDOUT_HELP_NAME,
   HELP_COMMANDS,
+  LASTING_TRIGGERS,
+  MAX_EFFECTS_PER_SECOND,
+  MAX_PLAYLISTS,
+  MAX_SOUNDS,
+  MAX_TRIGGERS,
   SCRIPT_NAME,
   SCRIPT_VERSION,
   SETTINGS,
+  TRIGGERS,
 } from './constants.js';
 import { codeBlock, handoutHeader, list, STYLE, table, upsertHandout } from './handouts.js';
 import { getDirectionStyle, LOCALE_DEFINITIONS } from './i18n.js';
@@ -25,7 +32,7 @@ const API_EXAMPLE = [
   "SceneScore.stop('Battle');",
   'SceneScore.stopAll();',
   'SceneScore.list(); // [{ id, name, kind }]',
-  'SceneScore.isReady(); // true, false',
+  "SceneScore.isReady(); // whether the GM's extension is connected",
 ].join('\n');
 
 const LINKS = {
@@ -57,8 +64,8 @@ function buildLocaleButton(locale) {
   return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([code], 1, LOCALE_BUTTON_PX)}</div>`;
 }
 
-const h = (key) => escapeHtml(tr(`handout.${key}`));
-const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
+const h = (key, vars) => escapeHtml(tr(`handout.${key}`, vars));
+const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
 const link = ([text, href]) => `<a href="${href}" style="${STYLE.link}">${text}</a>`;
 const code = (text) =>
   `<span style="${STYLE.code}white-space:normal;direction:ltr;unicode-bidi:embed">${escapeHtml(text)}</span>`;
@@ -66,6 +73,15 @@ const section = (key, ...body) =>
   [`<h2 style="${STYLE.h2}">`, h(`${key}.heading`), '</h2>', ...body].join('');
 const points = (key, ordered) => list(trRaw(`handout.${key}`), ordered);
 const columns = (...keys) => keys.map((key) => tr(`handout.columns.${key}`));
+
+/** Shows a setting's default: On or Off, or the value itself. */
+function showDefault(key) {
+  const value = DEFAULT_CONFIG[key];
+  if (typeof value === 'boolean') {
+    return tr(value ? 'values.on' : 'values.off');
+  }
+  return String(value);
+}
 
 /**
  * Builds the Help handout in the GM's language.
@@ -80,7 +96,13 @@ export function buildHelpHtml() {
   const settings = SETTINGS.map(([key]) => [
     code(key),
     escapeHtml(tr(`settings.${key}.label`)),
+    escapeHtml(showDefault(key)),
     escapeHtml(tr(`settings.${key}.desc`)),
+  ]);
+  const triggers = TRIGGERS.map((type) => [
+    escapeHtml(tr(`triggerKinds.${type}`)),
+    h(`triggers.when.${type}`),
+    h(`triggers.${LASTING_TRIGGERS.includes(type) ? 'lasting' : 'moment'}`),
   ]);
   const locales = LOCALE_DEFINITIONS.map((l) => [
     buildLocaleButton(l),
@@ -95,20 +117,40 @@ export function buildHelpHtml() {
     section('start', points('start.steps', true)),
     `<p style="${STYLE.p}">${link(LINKS.extension)}</p>`,
     section('players', p('players.body'), points('players.points')),
-    section('playlists', p('playlists.body'), points('playlists.points')),
-    section('triggers', p('triggers.body'), points('triggers.points')),
+    section(
+      'playlists',
+      p('playlists.body'),
+      points('playlists.points'),
+      p('playlists.limits', { playlists: MAX_PLAYLISTS, sounds: MAX_SOUNDS })
+    ),
+    section(
+      'triggers',
+      p('triggers.body'),
+      table(columns('trigger', 'when', 'kind'), triggers),
+      p('triggers.kinds'),
+      points('triggers.points'),
+      p('triggers.options', { triggers: MAX_TRIGGERS, effects: MAX_EFFECTS_PER_SECOND })
+    ),
     section('board', p('board.body')),
     section('panel', points('panel.points')),
     section('transfer', points('transfer.steps', true), p('transfer.body')),
     section('trouble', points('trouble.points')),
     section('privacy', p('privacy.body'), p('privacy.youtube')),
     `<p style="${STYLE.p}">${link(LINKS.extensionPrivacy)} • ${link(LINKS.terms)} • ${link(LINKS.privacy)}</p>`,
-    section('authors', p('authors.body'), codeBlock(API_EXAMPLE)),
-    section('commands', table(columns('command', 'does'), commands)),
-    section('settings', table(columns('key', 'setting', 'does'), settings)),
+    section('authors', p('authors.body'), codeBlock(API_EXAMPLE), p('authors.ready')),
+    section('commands', p('commands.body'), table(columns('command', 'does'), commands)),
+    section(
+      'settings',
+      table(columns('key', 'setting', 'default', 'does'), settings),
+      p('settings.body', {
+        language: tr('settings.language.label'),
+        ready: tr('settings.showReadyMessage.label'),
+      })
+    ),
     section(
       'languages',
       p('languages.body'),
+      p('languages.panel'),
       table(columns('code', 'language', 'native'), locales)
     ),
     section(
