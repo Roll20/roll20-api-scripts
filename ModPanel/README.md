@@ -4,6 +4,12 @@ The companion Mod to **Mod Panel for Roll20**, a browser extension that moves Mo
 
 ModPanel gives you test cards to try the extension, a Help handout that explains it, and an API that other Mods use to mark their cards for the panel. The extension works without this Mod, and the Mod's cards read normally in chat without the extension.
 
+## How-To Video
+
+[![Mod Panel for Roll20 how-to video](https://img.youtube.com/vi/q_uaD0IYRG0/hqdefault.jpg)](https://youtu.be/q_uaD0IYRG0)
+
+[Watch the Mod Panel for Roll20 how-to video on YouTube](https://youtu.be/q_uaD0IYRG0) (6:31). It covers the extension 1.1.0 and this Mod.
+
 ## The Extension
 
 Mod Panel for Roll20 watches the chat in your own browser. Cards that a Mod marks for it, cards whispered by any Mod, and cards from senders you list in its settings leave the chat and appear in its panel. Public messages and everything else stay in chat. A setting can move Mods' public messages too.
