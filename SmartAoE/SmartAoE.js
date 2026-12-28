@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: SmartAoE
  * Script: SmartAoE.js
- * Version: 1.2.2
- * Built: 2026-12-26T03:12:26.802Z
+ * Version: 1.3.0
+ * Built: 2026-12-28T09:43:42.067Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17,7 +17,7 @@ const SmartAoEMod = (() => {
   const scriptName = 'SmartAoE';
   /** The character SmartAoE makes for its control token, and the default --controlTokName. */
   const defaultControlTokName = 'AoEControlToken';
-  const version = '1.2.2';
+  const version = '1.3.0';
   const schemaVersion = '0.1';
 
   const tokenMarkerURLs = {};
@@ -120,22 +120,57 @@ const SmartAoEMod = (() => {
   /** Which edition's spell sizes and grid rule the spell templates use. */
   const SPELL_RULES_OPTIONS = ['2024', '2014'];
 
+  /**
+   * The control token's colours (--controlTokColor and the setting): each is a reticle image in MidNiteShadow7's Roll20
+   * library, but red, the original one. "default" keeps the default token's own image.
+   */
+  const RETICLES = {
+    red: 'https://files.d20.io/images/219939338/Q-RiO5B4NhyaPGwc1YMz9w/thumb.png',
+    blue: 'https://files.d20.io/images/511557435/_MCIE-JSbeM2jLqDDQ7ZDg/thumb.png',
+    cyan: 'https://files.d20.io/images/511557449/NsOSXke_48CXHMZsS3qAug/thumb.png',
+    green: 'https://files.d20.io/images/511557461/0-JxtUoy3bsOkAgRyAPR1Q/thumb.png',
+    yellow: 'https://files.d20.io/images/511557480/PiBtee0e1vUiekgkF8-dbg/thumb.png',
+    orange: 'https://files.d20.io/images/511557484/c6BGmeVaXStJzDOjt4cGDw/thumb.png',
+    purple: 'https://files.d20.io/images/511557487/xP1tKSOdxFCtSsb_QEn8tw/thumb.png',
+    pink: 'https://files.d20.io/images/511557494/ZjmPPmyx3aFG4NM8AtnAbw/thumb.png',
+    white: 'https://files.d20.io/images/511557502/mlgED54cyVPWnga0uF4WUw/thumb.png',
+    black: 'https://files.d20.io/images/511557510/Vl54Yd2tI5hhNw1sLJKP9Q/thumb.png',
+  };
+  const CONTROL_TOKEN_COLORS = ['default', ...Object.keys(RETICLES)];
+
+  /**
+   * The layers the AoE layer setting offers. "auto" is the map layer in Jumpgate, where squares on the token layer would
+   * cover the creatures, and the token layer in Legacy games.
+   */
+  const AOE_LAYERS = ['auto', 'map', 'tokens', 'foreground'];
+
   /** Default settings for new installs (stored at state.SmartAoE.config). */
   const DEFAULT_CONFIG = {
     language: 'en-US',
     spellRules: '2024',
     showReadyMessage: false,
+    controlTokColor: 'default',
+    aoeLayer: 'auto',
     defaultParameters: '',
   };
 
   /** Settings the GM can change on the Mod's page in the API Scripts screen (One-Click useroptions). */
-  const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage', 'defaultParameters'];
+  const USEROPTION_KEYS = [
+    'language',
+    'spellRules',
+    'showReadyMessage',
+    'controlTokColor',
+    'aoeLayer',
+    'defaultParameters',
+  ];
 
   /** Settings shown in the settings menu and the Help handout, in order, with their kinds. */
   const SETTINGS = [
     ['language', 'locale'],
     ['spellRules', SPELL_RULES_OPTIONS],
     ['showReadyMessage', 'boolean'],
+    ['controlTokColor', CONTROL_TOKEN_COLORS],
+    ['aoeLayer', AOE_LAYERS],
     ['defaultParameters', 'parameters'],
   ];
 
@@ -239,6 +274,33 @@ const SmartAoEMod = (() => {
         label: 'Wys die gereed-boodskap by laai',
         desc: "Fluister die GM elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
       },
+      controlTokColor: {
+        label: 'Kleur van beheertoken',
+        desc: 'Kleur van SmartAoE se eie beheertoken (die visier), sodat dit teen jou kaarte en areas uitstaan. Verstek behou die AoEControlToken-karakter se eie beeld.',
+        options: {
+          default: 'Verstek',
+          red: 'Rooi',
+          blue: 'Blou',
+          cyan: 'Siaan',
+          green: 'Groen',
+          yellow: 'Geel',
+          orange: 'Oranje',
+          purple: 'Pers',
+          pink: 'Pienk',
+          white: 'Wit',
+          black: 'Swart',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE-laag',
+        desc: 'Laag waarop die areas geteken word. Outomaties is die kaartlaag in Jumpgate-speletjies, sodat die blokkies nie tokens bedek nie, en die tokenlaag in Legacy-speletjies. Voorgrond (net Jumpgate) is bo die tokens. Roll20 verdof dit vir enigeen met hul eie token daaronder.',
+        options: {
+          auto: 'Outomaties',
+          map: 'Kaart',
+          tokens: 'Tokens',
+          foreground: 'Voorgrond',
+        },
+      },
       defaultParameters: {
         label: 'Verstekparameters',
         hint: 'tik none om dit skoon te maak',
@@ -306,6 +368,7 @@ const SmartAoEMod = (() => {
       restored: 'Teruggebring: {names}',
     },
     messages: {
+      noForeground: 'Net Jumpgate-speletjies het ’n voorgrondlaag, so AoE’s word eerder op die kaartlaag geteken.',
       helpLink: 'Maak die hulp-uitdeelstuk van SmartAoE oop',
       helpMissing: 'Kon nie die hulp-uitdeelstuk skep nie; sien die API-konsole.',
       cacheCleared:
@@ -368,8 +431,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Nie genoeg {alias} nie! Huidige {alias} = {current}, koste = {cost}',
       createFailed: 'Roll20 kon nie die AoE-tekening maak nie, dus is die AoE nie gemaak nie.',
       offMap: 'Die gegewe --offset sou die beheertoken van die kaart af sit.',
+      size: 'Skryf --size as die volle breedte van ’n sirkel of vierkant, byvoorbeeld --size|5ft. Gebruik --radius vir ander vorms.',
       selfShape:
         "Net 'n swewende sirkel of vierkant met 'n vaste radius kan --controlTokName|self gebruik (byvoorbeeld --aoeType|circle, float met --radius|15ft).",
+      controlTokColor: '--controlTokColor benodig een van hierdie kleure: {colours}.',
       noControlCharacter: 'Die karakter "{name}" moet in die joernaal wees met \'n verstek-token.',
       noDefaultToken: 'Die karakter "{name}" het nie \'n verstek-token nie, dus kon die AoE nie gemaak word nie.',
       remakeCharacter:
@@ -390,7 +455,7 @@ const SmartAoEMod = (() => {
       turnValue: "Die waarde van --turnorder is nie 'n getal nie, dus word 0 gebruik.",
       turnFormula: "Die formule van --turnorder is nie 'n getal nie, dus word dit uitgelaat.",
       blockedBy: 'Onbekende --blockedBy-waarde. Gebruik walls, "walls, spread" of none.',
-      layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm of map.',
+      layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm, map of foreground.',
       ignore: 'Skryf --ignore as --ignore|attributeName,value.',
       unknownParameter: 'Onbekende parameter: --{name}.',
       inlineRoll:
@@ -407,6 +472,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Teiken_{n}',
       editQuery: 'Skade vir {name} (x laat die teiken uit)',
       editTitle: 'Verander die skade of laat hierdie teiken uit',
+      resistance: 'weerstand',
+      vulnerability: 'kwesbaarheid',
+      immunity: 'immuniteit',
+      savePassed: 'reddingsgooi geslaag',
       nothingSet:
         'Hierdie AoE het geen reddingsgooi of skade nie, so niks is gegooi nie. Voeg dit by met --dc, --saveFormula, --damageFormula1.',
     },
@@ -485,6 +554,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'getal met eenhede (30ft, 6u), kaal getal = pieksels, of variable', def: 'variable' },
+          size: {
+            values:
+              'volle breedte van ’n sirkel of vierkant (5ft is een blokkie van 5 ft); --radius is die helfte van die breedte',
+            def: 'geen',
+          },
           width: { values: 'muurdikte (net wall)', def: '1 blokkie' },
           origin: { values: 'center, nearest, of "nearest, face"', def: 'center' },
           offset: { values: 'x, y-verskuiwing van die oorsprong vanaf die towenaar, in roosterblokkies', def: '0, 0' },
@@ -496,10 +570,18 @@ const SmartAoEMod = (() => {
             values: 'walls (stop by mure en toe deure), "walls, spread" (vloei ook om hoeke) of none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm of map (map vermy die Jumpgate-laagprobleem)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map of foreground (map vermy die Jumpgate-laagprobleem)',
+            def: 'volgens die instelling',
+          },
           ids: { values: 'towenaar se token-id / beherende speler se id (vir roepe vanaf ander Mods)', def: 'keuse' },
           controlTokName: { values: 'karakter wie se verstek-token gebruik word, of self', def: 'AoEControlToken' },
           controlTokSize: { values: "grootte in blokkies / kant van 'n veelkantige token", def: '1 / verstek' },
+          controlTokColor: {
+            values:
+              'kleur van die AoEControlToken-visier: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'volgens die instelling',
+          },
           isDrawing: { values: 'tekenvlag van die beheertoken / wenkteks', def: 'false / geen' },
           aoeColor: { values: '#RRGGBBAA vulling / #RRGGBB buitelyn, of player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'roosterlynkleur (alfa 00 versteek) / buitelyn sonder vulling', def: '#000000 / false' },
@@ -565,6 +647,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Voorbeelde',
+        oneTarget: 'Een teiken, soos Inflict Wounds: ’n area van een blokkie',
         cube: '20 ft kubus wat vrylik sweef',
         cone: '5e-keël wat om die towenaar draai',
         fireball: 'Fireball: DEX-reddingsgooi, halwe skade, 0 HP-merker',
@@ -620,8 +703,12 @@ const SmartAoEMod = (() => {
         heading: 'Wenke en bekende beperkings',
         rows: [
           [
+            'Verminderde skade',
+            'Beweeg die muis oor ’n teiken se skade op die resultaatkaart om te sien wat dit verander het, bv. “32 vuur → 16 (weerstand) → 8 (reddingsgooi geslaag)”.',
+          ],
+          [
             'Lae in Jumpgate',
-            "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif.",
+            "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voer `!smartaoe set aoeLayer auto` uit, of voeg `--aoeLayer|map` by. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif. As ’n area op “Voorgrond” nie wys nie, is die speletjie in Legacy oop, wat nie daardie laag kan teken nie: kies “Kaart”.",
           ],
           [
             'Stadige hertekening',
@@ -762,6 +849,33 @@ const SmartAoEMod = (() => {
         label: 'Mostra el missatge d’inici en carregar',
         desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
       },
+      controlTokColor: {
+        label: 'Color de la fitxa de control',
+        desc: 'Color de la fitxa de control pròpia de SmartAoE (la mira), perquè destaqui sobre els mapes i les àrees. «Per defecte» manté la imatge del personatge AoEControlToken.',
+        options: {
+          default: 'Per defecte',
+          red: 'Vermell',
+          blue: 'Blau',
+          cyan: 'Cian',
+          green: 'Verd',
+          yellow: 'Groc',
+          orange: 'Taronja',
+          purple: 'Lila',
+          pink: 'Rosa',
+          white: 'Blanc',
+          black: 'Negre',
+        },
+      },
+      aoeLayer: {
+        label: 'Capa de l’AoE',
+        desc: 'Capa on es dibuixen les àrees. Automàtica és la capa del mapa a les partides de Jumpgate, perquè les caselles no tapin les fitxes, i la capa de fitxes a les partides Legacy. Primer pla (només Jumpgate) queda per sobre de les fitxes. Roll20 l’atenua per a qui hi tingui una fitxa pròpia a sota.',
+        options: {
+          auto: 'Automàtica',
+          map: 'Mapa',
+          tokens: 'Fitxes',
+          foreground: 'Primer pla',
+        },
+      },
       defaultParameters: {
         label: 'Paràmetres per defecte',
         hint: 'escriu none per buidar-ho',
@@ -830,6 +944,8 @@ const SmartAoEMod = (() => {
       restored: 'Recuperades: {names}',
     },
     messages: {
+      noForeground:
+        'Només les partides de Jumpgate tenen capa de primer pla, així que les AoE es dibuixen a la capa del mapa.',
       helpLink: 'Obre el document d’ajuda de SmartAoE',
       helpMissing: 'No s’ha pogut crear el document d’ajuda; mira la consola de l’API.',
       cacheCleared:
@@ -897,8 +1013,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'No hi ha prou {alias}! {alias} actual = {current}, cost = {cost}',
       createFailed: 'Roll20 no ha pogut crear el dibuix de l’AoE, així que no s’ha creat l’AoE.',
       offMap: 'El --offset indicat deixaria la fitxa de control fora del mapa.',
+      size: 'Escriu --size com l’amplada total d’un cercle o quadrat, per exemple --size|5ft. Per a altres formes, fes servir --radius.',
       selfShape:
         'Només un cercle o quadrat flotant amb un radi fix pot fer servir --controlTokName|self (per exemple --aoeType|circle, float amb --radius|15ft).',
+      controlTokColor: '--controlTokColor necessita un d’aquests colors: {colours}.',
       noControlCharacter: 'El personatge "{name}" ha de ser al diari amb una fitxa per defecte.',
       noDefaultToken: 'El personatge "{name}" no té cap fitxa per defecte, així que no s’ha pogut crear l’AoE.',
       remakeCharacter:
@@ -919,7 +1037,7 @@ const SmartAoEMod = (() => {
       turnValue: 'El valor de --turnorder no és un nombre, així que es fa servir 0.',
       turnFormula: 'La fórmula de --turnorder no és un nombre, així que es deixa de banda.',
       blockedBy: 'Valor de --blockedBy desconegut. Fes servir walls, "walls, spread" o none.',
-      layer: 'Valor de --aoeLayer desconegut. Fes servir objects, token, gm o map.',
+      layer: 'Valor de --aoeLayer desconegut. Fes servir objects, token, gm, map o foreground.',
       ignore: 'Escriu --ignore com --ignore|nomAtribut,valor.',
       unknownParameter: 'Paràmetre desconegut: --{name}.',
       inlineRoll:
@@ -936,6 +1054,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Objectiu_{n}',
       editQuery: 'Dany per a {name} (x per deixar-lo fora)',
       editTitle: 'Canvia el dany o deixa fora aquest objectiu',
+      resistance: 'resistència',
+      vulnerability: 'vulnerabilitat',
+      immunity: 'immunitat',
+      savePassed: 'salvació superada',
       nothingSet:
         'Aquesta AoE no té cap salvació ni dany definits, així que no s’ha tirat res. Afegiu-los amb --dc, --saveFormula, --damageFormula1.',
     },
@@ -1017,6 +1139,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'nombre amb unitats (30ft, 6u), nombre sol = píxels, o variable', def: 'variable' },
+          size: {
+            values:
+              'amplada total d’un cercle o quadrat (5ft és una casella de 5 ft); --radius és la meitat de l’amplada',
+            def: 'cap',
+          },
           width: { values: 'gruix del mur (només wall)', def: '1 casella' },
           origin: { values: 'center, nearest, o "nearest, face"', def: 'center' },
           offset: {
@@ -1031,7 +1158,10 @@ const SmartAoEMod = (() => {
             values: 'walls (s’atura als murs i portes tancades), "walls, spread" (també gira les cantonades) o none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm o map (map evita el problema de capes de Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map o foreground (map evita el problema de capes de Jumpgate)',
+            def: 'segons la configuració',
+          },
           ids: {
             values: 'id de la fitxa del llançador / id del jugador que el controla (per a crides d’altres Mods)',
             def: 'selecció',
@@ -1041,6 +1171,11 @@ const SmartAoEMod = (() => {
             def: 'AoEControlToken',
           },
           controlTokSize: { values: 'mida en caselles / cara d’una fitxa de diverses cares', def: '1 / per defecte' },
+          controlTokColor: {
+            values:
+              'color de la mira d’AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'segons la configuració',
+          },
           isDrawing: { values: 'indicador de dibuix de la fitxa de control / text de l’indicació', def: 'false / cap' },
           aoeColor: { values: '#RRGGBBAA farciment / #RRGGBB contorn, o player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -1109,6 +1244,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Exemples',
+        oneTarget: 'Un sol objectiu, com Inflict Wounds: una àrea d’una casella',
         cube: 'Cub de 20 ft que flota lliurement',
         cone: 'Con 5e que gira al voltant del llançador',
         fireball: 'Fireball: salvació de DES, meitat de dany, marcador de 0 PV',
@@ -1166,8 +1302,12 @@ const SmartAoEMod = (() => {
         heading: 'Consells i limitacions conegudes',
         rows: [
           [
+            'Dany reduït',
+            'Passa el ratolí per sobre del dany d’un objectiu a la targeta de resultats per veure què l’ha canviat, p. ex. «32 foc → 16 (resistència) → 8 (salvació superada)».',
+          ],
+          [
             'Capes a Jumpgate',
-            'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. La fitxa de control es queda sempre a sobre, de manera que sempre la pots moure.',
+            'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Executa `!smartaoe set aoeLayer auto`, o afegeix `--aoeLayer|map`. La fitxa de control es queda sempre a sobre, de manera que sempre la pots moure. Si una àrea a «Primer pla» no es veu, la partida està oberta en Legacy, que no pot dibuixar aquesta capa: tria «Mapa».',
           ],
           [
             'Redibuix lent',
@@ -1308,6 +1448,33 @@ const SmartAoEMod = (() => {
         label: '載入時顯示就緒訊息',
         desc: '每次 API 沙盒啟動時，以密語傳給 GM 一張附有選單、說明與設定按鈕的簡短卡片。',
       },
+      controlTokColor: {
+        label: '控制指示物顏色',
+        desc: 'SmartAoE 自有控制指示物（準星）的顏色，讓它在地圖與範圍上更醒目。「預設」會保留角色 AoEControlToken 的圖像。',
+        options: {
+          default: '預設',
+          red: '紅',
+          blue: '藍',
+          cyan: '青',
+          green: '綠',
+          yellow: '黃',
+          orange: '橙',
+          purple: '紫',
+          pink: '粉紅',
+          white: '白',
+          black: '黑',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE 圖層',
+        desc: '繪製範圍的圖層。「自動」在 Jumpgate 遊戲中是地圖圖層，格子就不會蓋住指示物；在 Legacy 遊戲中是指示物圖層。「前景」（僅限 Jumpgate）位於指示物上方。若下方有自己的指示物，Roll20 會為該玩家將其淡化。',
+        options: {
+          auto: '自動',
+          map: '地圖',
+          tokens: '指示物',
+          foreground: '前景',
+        },
+      },
       defaultParameters: {
         label: '預設參數',
         hint: '輸入 none 可清除',
@@ -1371,6 +1538,7 @@ const SmartAoEMod = (() => {
       restored: '已放回：{names}',
     },
     messages: {
+      noForeground: '只有 Jumpgate 遊戲才有前景圖層，因此 AoE 改為繪製在地圖圖層上。',
       helpLink: '開啟 SmartAoE 說明講義',
       helpMissing: '無法建立說明講義，請查看 API 主控台。',
       cacheCleared: 'SmartAoE 快取已清除，所有 AoE 的連結都已解除。仍在地圖上的 AoE 必須手動刪除。',
@@ -1425,8 +1593,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: '{alias} 不足！目前 {alias} = {current}，消耗 = {cost}',
       createFailed: 'Roll20 無法建立 AoE 圖形，因此未建立 AoE。',
       offMap: '所給的 --offset 會讓控制指示物跑到地圖外。',
+      size: '--size 請填圓形或正方形的完整寬度，例如 --size|5ft。其他形狀請用 --radius。',
       selfShape:
         '只有半徑固定的浮動圓形或正方形能使用 --controlTokName|self（例如 --aoeType|circle, float 搭配 --radius|15ft）。',
+      controlTokColor: '--controlTokColor 需要以下其中一種顏色：{colours}。',
       noControlCharacter: '角色「{name}」必須在日誌中，且具有預設指示物。',
       noDefaultToken: '角色「{name}」沒有預設指示物，因此無法建立 AoE。',
       remakeCharacter:
@@ -1445,7 +1615,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder 的數值不是數字，因此使用 0。',
       turnFormula: '--turnorder 的公式不是數字，因此省略。',
       blockedBy: '未知的 --blockedBy 值。請使用 walls、"walls, spread" 或 none。',
-      layer: '未知的 --aoeLayer 值。請使用 objects、token、gm 或 map。',
+      layer: '未知的 --aoeLayer 值。請使用 objects、token、gm、map 或 foreground。',
       ignore: '請將 --ignore 寫成 --ignore|attributeName,value。',
       unknownParameter: '未知的參數：--{name}。',
       inlineRoll:
@@ -1462,6 +1632,10 @@ const SmartAoEMod = (() => {
       unnamed: '目標_{n}',
       editQuery: '{name} 受到的傷害（輸入 x 則略過）',
       editTitle: '變更傷害，或略過此目標',
+      resistance: '抗性',
+      vulnerability: '易傷',
+      immunity: '免疫',
+      savePassed: '豁免成功',
       nothingSet: '此 AoE 未設定豁免或傷害，因此沒有擲骰。請用 --dc, --saveFormula, --damageFormula1 加入。',
     },
     handout: {
@@ -1536,6 +1710,7 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: '帶單位的數字（30ft、6u）、無單位數字 = 像素，或 variable', def: 'variable' },
+          size: { values: '圓形或正方形的完整寬度（5ft 為一個 5 呎方格）；--radius 為寬度的一半', def: 'none' },
           width: { values: '牆的厚度（僅 wall）', def: '1 格' },
           origin: { values: 'center、nearest，或 "nearest, face"', def: 'center' },
           offset: { values: '起點相對施法者的 x, y 偏移（以格為單位）', def: '0, 0' },
@@ -1544,10 +1719,15 @@ const SmartAoEMod = (() => {
           instant: { values: '觸發後刪除控制指示物', def: 'false' },
           affectsCaster: { values: '施法者也可能受影響', def: 'false' },
           blockedBy: { values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none', def: 'none' },
-          aoeLayer: { values: 'objects/token、gm 或 map（map 可避開 Jumpgate 的圖層問題）', def: 'objects' },
+          aoeLayer: { values: 'objects/token、gm、map 或 foreground（map 可避開 Jumpgate 的圖層問題）', def: '依設定' },
           ids: { values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）', def: '目前選取' },
           controlTokName: { values: '使用其預設指示物的角色，或 self', def: 'AoEControlToken' },
           controlTokSize: { values: '以格為單位的大小／多面指示物的面', def: '1／預設' },
+          controlTokColor: {
+            values:
+              'AoEControlToken 準星的顏色：default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: '依設定',
+          },
           isDrawing: { values: '控制指示物的繪圖旗標／提示文字', def: 'false／none' },
           aoeColor: { values: '#RRGGBBAA 填色／#RRGGBB 外框，或 player', def: '#ff000050 / #ff0000' },
           gridColor: { values: '格線顏色（alpha 00 為隱藏）／無填色的外框', def: '#000000 / false' },
@@ -1600,6 +1780,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: '範例',
+        oneTarget: '單一目標，例如 Inflict Wounds：一格大小的範圍',
         cube: '可自由浮動的 20 呎立方體',
         cone: '繞施法者轉動的 5e 錐形',
         fireball: 'Fireball：敏捷豁免、傷害減半、0 HP 標記',
@@ -1648,8 +1829,12 @@ const SmartAoEMod = (() => {
         heading: '提示與已知限制',
         rows: [
           [
+            '傷害減少',
+            '將游標移到結果卡片上目標的傷害數字，即可查看是什麼改變了它，例如「32 火焰 → 16 (抗性) → 8 (豁免成功)」。',
+          ],
+          [
             'Jumpgate 圖層',
-            '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。控制指示物會保持在最上層，因此隨時都能移動它。',
+            '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請執行 `!smartaoe set aoeLayer auto`，或加上 `--aoeLayer|map`。控制指示物會保持在最上層，因此隨時都能移動它。如果設為「前景」的範圍沒有顯示，表示遊戲是以無法繪製該圖層的 Legacy 開啟：請選擇「地圖」。',
           ],
           [
             '重繪緩慢',
@@ -1784,6 +1969,33 @@ const SmartAoEMod = (() => {
         label: 'Zobrazit zprávu o připravenosti při načtení',
         desc: 'Pošeptá PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
       },
+      controlTokColor: {
+        label: 'Barva ovládacího žetonu',
+        desc: 'Barva vlastního ovládacího žetonu SmartAoE (zaměřovače), aby byl vidět na mapách a oblastech. Výchozí ponechá obrázek postavy AoEControlToken.',
+        options: {
+          default: 'Výchozí',
+          red: 'Červená',
+          blue: 'Modrá',
+          cyan: 'Azurová',
+          green: 'Zelená',
+          yellow: 'Žlutá',
+          orange: 'Oranžová',
+          purple: 'Fialová',
+          pink: 'Růžová',
+          white: 'Bílá',
+          black: 'Černá',
+        },
+      },
+      aoeLayer: {
+        label: 'Vrstva AoE',
+        desc: 'Vrstva, na kterou se oblasti kreslí. Automaticky znamená vrstvu mapy ve hrách Jumpgate, aby pole nezakrývala žetony, a vrstvu žetonů ve hrách Legacy. Popředí (jen Jumpgate) je nad žetony. Roll20 ji zprůhlední každému, kdo pod ní má vlastní žeton.',
+        options: {
+          auto: 'Automaticky',
+          map: 'Mapa',
+          tokens: 'Žetony',
+          foreground: 'Popředí',
+        },
+      },
       defaultParameters: {
         label: 'Výchozí parametry',
         hint: 'vymažeš je zadáním none',
@@ -1850,6 +2062,7 @@ const SmartAoEMod = (() => {
       restored: 'Vráceno: {names}',
     },
     messages: {
+      noForeground: 'Vrstvu popředí mají jen hry Jumpgate, proto se AoE kreslí na vrstvu mapy.',
       helpLink: 'Otevřít podklad s nápovědou SmartAoE',
       helpMissing: 'Podklad s nápovědou se nepodařilo vytvořit; viz konzole API.',
       cacheCleared:
@@ -1910,8 +2123,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Nedostatek {alias}! Současně {alias} = {current}, cena = {cost}',
       createFailed: 'Roll20 nemohl vytvořit kresbu AoE, proto AoE nebylo vytvořeno.',
       offMap: 'Zadaný --offset by umístil ovládací žeton mimo mapu.',
+      size: 'Zapiš --size jako celou šířku kruhu nebo čtverce, například --size|5ft. Pro jiné tvary použij --radius.',
       selfShape:
         'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
+      controlTokColor: '--controlTokColor potřebuje jednu z těchto barev: {colours}.',
       noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
       noDefaultToken: 'Postava „{name}“ nemá výchozí žeton, proto AoE nebylo možné vytvořit.',
       remakeCharacter:
@@ -1932,7 +2147,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Hodnota --turnorder není číslo, proto je použita 0.',
       turnFormula: 'Vzorec --turnorder není číslo, proto je vynechán.',
       blockedBy: 'Neznámá hodnota --blockedBy. Použij walls, „walls, spread“ nebo none.',
-      layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm nebo map.',
+      layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm, map nebo foreground.',
       ignore: 'Zapiš --ignore jako --ignore|attributeName,value.',
       unknownParameter: 'Neznámý parametr: --{name}.',
       inlineRoll:
@@ -1949,6 +2164,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Cíl_{n}',
       editQuery: 'Zranění: {name} (x cíl vynechá)',
       editTitle: 'Změnit zranění nebo tento cíl vynechat',
+      resistance: 'odolnost',
+      vulnerability: 'zranitelnost',
+      immunity: 'imunita',
+      savePassed: 'úspěšný záchranný hod',
       nothingSet:
         'Tato AoE nemá nastavený záchranný hod ani zranění, takže se nic neházelo. Přidejte je pomocí --dc, --saveFormula, --damageFormula1.',
     },
@@ -2027,6 +2246,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'číslo s jednotkami (30ft, 6u), samotné číslo = pixely, nebo variable', def: 'variable' },
+          size: {
+            values: 'celá šířka kruhu nebo čtverce (5ft je jedno pole o 5 stopách); --radius je polovina šířky',
+            def: 'žádný',
+          },
           width: { values: 'tloušťka zdi (jen wall)', def: '1 pole' },
           origin: { values: 'center, nearest nebo „nearest, face“', def: 'center' },
           offset: { values: 'posun x, y počátku od sesilatele v polích mřížky', def: '0, 0' },
@@ -2038,10 +2261,18 @@ const SmartAoEMod = (() => {
             values: 'walls (zastaví se o zdi a zavřené dveře), „walls, spread“ (navíc obtéká rohy) nebo none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm nebo map (map obchází problém vrstev v Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map nebo foreground (map obchází problém vrstev v Jumpgate)',
+            def: 'podle nastavení',
+          },
           ids: { values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)', def: 'výběr' },
           controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
           controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
+          controlTokColor: {
+            values:
+              'barva zaměřovače AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'podle nastavení',
+          },
           isDrawing: { values: 'příznak kresby ovládacího žetonu / text nápovědy', def: 'false / žádný' },
           aoeColor: { values: '#RRGGBBAA výplň / #RRGGBB obrys, nebo player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'barva čar mřížky (alfa 00 skryje) / obrys bez výplně', def: '#000000 / false' },
@@ -2106,6 +2337,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Příklady',
+        oneTarget: 'Jeden cíl, například Inflict Wounds: oblast o jednom poli',
         cube: 'Volně plovoucí krychle 20 stop',
         cone: 'Kužel 5e, který se otáčí kolem sesilatele',
         fireball: 'Fireball: záchranný hod na OBR, poloviční zranění, značka 0 životů',
@@ -2161,8 +2393,12 @@ const SmartAoEMod = (() => {
         heading: 'Tipy a známá omezení',
         rows: [
           [
+            'Snížené zranění',
+            'Najeď myší na zranění cíle na kartě výsledků a uvidíš, co ho změnilo, např. „32 oheň → 16 (odolnost) → 8 (úspěšný záchranný hod)“.',
+          ],
+          [
             'Vrstvy v Jumpgate',
-            'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout.',
+            'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Spusť `!smartaoe set aoeLayer auto`, nebo přidej `--aoeLayer|map`. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout. Pokud se oblast s volbou „Popředí“ nezobrazí, hra je otevřená v Legacy, které tuto vrstvu neumí vykreslit: zvol „Mapa“.',
           ],
           [
             'Pomalé překreslování',
@@ -2303,6 +2539,33 @@ const SmartAoEMod = (() => {
         label: 'Vis klar-beskeden ved start',
         desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
+      controlTokColor: {
+        label: 'Kontroltokenens farve',
+        desc: 'Farven på SmartAoE’s egen kontroltoken (sigtekornet), så den kan ses på dine kort og områder. Standard beholder figuren AoEControlTokens eget billede.',
+        options: {
+          default: 'Standard',
+          red: 'Rød',
+          blue: 'Blå',
+          cyan: 'Cyan',
+          green: 'Grøn',
+          yellow: 'Gul',
+          orange: 'Orange',
+          purple: 'Lilla',
+          pink: 'Lyserød',
+          white: 'Hvid',
+          black: 'Sort',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE-lag',
+        desc: 'Laget, områderne tegnes på. Automatisk er kortlaget i Jumpgate-spil, så felterne ikke dækker tokens, og tokenlaget i Legacy-spil. Forgrund (kun Jumpgate) ligger over tokens. Roll20 gør det svagere for alle, der har deres eget token under det.',
+        options: {
+          auto: 'Automatisk',
+          map: 'Kort',
+          tokens: 'Tokens',
+          foreground: 'Forgrund',
+        },
+      },
       defaultParameters: {
         label: 'Standardparametre',
         hint: 'skriv none for at rydde',
@@ -2370,6 +2633,7 @@ const SmartAoEMod = (() => {
       restored: 'Hentet tilbage: {names}',
     },
     messages: {
+      noForeground: 'Kun Jumpgate-spil har et forgrundslag, så AoE’er tegnes på kortlaget i stedet.',
       helpLink: 'Åbn hjælpe-handoutet til SmartAoE',
       helpMissing: 'Kunne ikke oprette hjælpe-handoutet; se API-konsollen.',
       cacheCleared:
@@ -2431,8 +2695,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Ikke nok {alias}! Nuværende {alias} = {current}, pris = {cost}',
       createFailed: 'Roll20 kunne ikke lave AoE-tegningen, så AoE’en blev ikke lavet.',
       offMap: 'Den angivne --offset ville placere kontroltokenen uden for kortet.',
+      size: 'Skriv --size som hele bredden af en cirkel eller firkant, for eksempel --size|5ft. Brug --radius til andre former.',
       selfShape:
         'Kun en svævende cirkel eller firkant med fast radius kan bruge --controlTokName|self (for eksempel --aoeType|circle, float med --radius|15ft).',
+      controlTokColor: '--controlTokColor skal have en af disse farver: {colours}.',
       noControlCharacter: 'Figuren "{name}" skal være i journalen med en standardtoken.',
       noDefaultToken: 'Figuren "{name}" har ingen standardtoken, så AoE’en kunne ikke laves.',
       remakeCharacter:
@@ -2453,7 +2719,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Værdien for --turnorder er ikke et tal, så 0 bruges.',
       turnFormula: 'Formlen for --turnorder er ikke et tal, så den udelades.',
       blockedBy: 'Ukendt værdi for --blockedBy. Brug walls, "walls, spread" eller none.',
-      layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm eller map.',
+      layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm, map eller foreground.',
       ignore: 'Skriv --ignore som --ignore|attributnavn,værdi.',
       unknownParameter: 'Ukendt parameter: --{name}.',
       inlineRoll:
@@ -2470,6 +2736,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Mål_{n}',
       editQuery: 'Skade for {name} (x springer målet over)',
       editTitle: 'Ændr skaden, eller spring dette mål over',
+      resistance: 'modstand',
+      vulnerability: 'sårbarhed',
+      immunity: 'immunitet',
+      savePassed: 'redningskast klaret',
       nothingSet:
         'Denne AoE har hverken redningskast eller skade, så der blev ikke slået noget. Tilføj dem med --dc, --saveFormula, --damageFormula1.',
     },
@@ -2549,6 +2819,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'tal med enhed (30ft, 6u), tal uden enhed = pixels, eller variable', def: 'variable' },
+          size: {
+            values:
+              'hele bredden af en cirkel eller firkant (5ft er ét felt på 5 ft); --radius er halvdelen af bredden',
+            def: 'intet',
+          },
           width: { values: 'væggens tykkelse (kun wall)', def: '1 felt' },
           origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
           offset: { values: 'x, y-forskydning af udgangspunktet fra besværgeren, i felter', def: '0, 0' },
@@ -2561,13 +2836,21 @@ const SmartAoEMod = (() => {
               'walls (stopper ved vægge og lukkede døre), "walls, spread" (flyder også rundt om hjørner) eller none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm eller map (map undgår lagproblemet i Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map eller foreground (map undgår lagproblemet i Jumpgate)',
+            def: 'fra indstillingen',
+          },
           ids: {
             values: 'besværgerens token-id / den styrende spillers id (til kald fra andre Mods)',
             def: 'markeringen',
           },
           controlTokName: { values: 'figur, hvis standardtoken bruges, eller self', def: 'AoEControlToken' },
           controlTokSize: { values: 'størrelse i felter / side af en token med flere sider', def: '1 / standard' },
+          controlTokColor: {
+            values:
+              'farve på sigtekornet AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'fra indstillingen',
+          },
           isDrawing: { values: 'tegneflag for kontroltokenen / værktøjstip-tekst', def: 'false / ingen' },
           aoeColor: { values: '#RRGGBBAA udfyldning / #RRGGBB omrids, eller player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -2633,6 +2916,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Eksempler',
+        oneTarget: 'Ét mål, for eksempel Inflict Wounds: et område på ét felt',
         cube: 'Terning på 20 ft, der svæver frit',
         cone: '5e-kegle, der drejer rundt om besværgeren',
         fireball: 'Fireball: DEX-redningskast, halv skade, markør ved 0 HP',
@@ -2688,8 +2972,12 @@ const SmartAoEMod = (() => {
         heading: 'Tips og kendte begrænsninger',
         rows: [
           [
+            'Nedsat skade',
+            'Hold musen over et måls skade på resultatkortet for at se, hvad der ændrede den, f.eks. »32 ild → 16 (modstand) → 8 (redningskast klaret)«.',
+          ],
+          [
             'Lag i Jumpgate',
-            'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Kontroltokenen bliver øverst, så du altid kan flytte den.',
+            'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Kør `!smartaoe set aoeLayer auto`, eller tilføj `--aoeLayer|map`. Kontroltokenen bliver øverst, så du altid kan flytte den. Hvis et område på “Forgrund” ikke vises, er spillet åbnet i Legacy, som ikke kan tegne det lag: vælg “Kort”.',
           ],
           [
             'Langsom gentegning',
@@ -2830,6 +3118,33 @@ const SmartAoEMod = (() => {
         label: 'Klaar-kaart tonen bij laden',
         desc: 'Fluister de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
+      controlTokColor: {
+        label: 'Kleur van besturingstoken',
+        desc: 'Kleur van het eigen besturingstoken van SmartAoE (het richtkruis), zodat het opvalt op je kaarten en gebieden. Standaard houdt de afbeelding van het personage AoEControlToken.',
+        options: {
+          default: 'Standaard',
+          red: 'Rood',
+          blue: 'Blauw',
+          cyan: 'Cyaan',
+          green: 'Groen',
+          yellow: 'Geel',
+          orange: 'Oranje',
+          purple: 'Paars',
+          pink: 'Roze',
+          white: 'Wit',
+          black: 'Zwart',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE-laag',
+        desc: 'Laag waarop de gebieden worden getekend. Automatisch is de kaartlaag in Jumpgate-spellen, zodat de vakken geen tokens bedekken, en de tokenlaag in Legacy-spellen. Voorgrond (alleen Jumpgate) ligt boven de tokens. Roll20 vervaagt hem voor iedereen met een eigen token eronder.',
+        options: {
+          auto: 'Automatisch',
+          map: 'Kaart',
+          tokens: 'Tokens',
+          foreground: 'Voorgrond',
+        },
+      },
       defaultParameters: {
         label: 'Standaardparameters',
         hint: 'typ none om te wissen',
@@ -2897,6 +3212,7 @@ const SmartAoEMod = (() => {
       restored: 'Teruggehaald: {names}',
     },
     messages: {
+      noForeground: 'Alleen Jumpgate-spellen hebben een voorgrondlaag, dus AoE’s worden op de kaartlaag getekend.',
       helpLink: 'Open de Help-handout van SmartAoE',
       helpMissing: 'Kon de Help-handout niet maken; zie de API-console.',
       cacheCleared:
@@ -2960,8 +3276,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Niet genoeg {alias}! Huidige {alias} = {current}, kosten = {cost}',
       createFailed: 'Roll20 kon de AoE-tekening niet maken, dus is de AoE niet gemaakt.',
       offMap: 'Met de opgegeven --offset zou het besturingstoken buiten de kaart komen.',
+      size: 'Schrijf --size als de volledige breedte van een cirkel of vierkant, bijvoorbeeld --size|5ft. Gebruik --radius voor andere vormen.',
       selfShape:
         'Alleen een zwevende cirkel of vierkant met een vaste straal kan --controlTokName|self gebruiken (bijvoorbeeld --aoeType|circle, float met --radius|15ft).',
+      controlTokColor: '--controlTokColor heeft een van deze kleuren nodig: {colours}.',
       noControlCharacter: 'Het personage "{name}" moet met een standaardtoken in het journaal staan.',
       noDefaultToken: 'Het personage "{name}" heeft geen standaardtoken, dus kon de AoE niet worden gemaakt.',
       remakeCharacter:
@@ -2982,7 +3300,7 @@ const SmartAoEMod = (() => {
       turnValue: 'De waarde van --turnorder is geen getal, dus wordt 0 gebruikt.',
       turnFormula: 'De formule van --turnorder is geen getal, dus wordt die weggelaten.',
       blockedBy: 'Onbekende waarde voor --blockedBy. Gebruik walls, "walls, spread" of none.',
-      layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm of map.',
+      layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm, map of foreground.',
       ignore: 'Schrijf --ignore als --ignore|attribuutnaam,waarde.',
       unknownParameter: 'Onbekende parameter: --{name}.',
       inlineRoll:
@@ -2999,6 +3317,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Doelwit_{n}',
       editQuery: 'Schade voor {name} (x slaat het doelwit over)',
       editTitle: 'Wijzig de schade of sla dit doelwit over',
+      resistance: 'weerstand',
+      vulnerability: 'kwetsbaarheid',
+      immunity: 'immuniteit',
+      savePassed: 'reddingsworp gelukt',
       nothingSet:
         'Deze AoE heeft geen reddingsworp of schade, dus er is niets gegooid. Voeg ze toe met --dc, --saveFormula, --damageFormula1.',
     },
@@ -3077,6 +3399,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'getal met eenheid (30ft, 6u), kaal getal = pixels, of variable', def: 'variable' },
+          size: {
+            values:
+              'volledige breedte van een cirkel of vierkant (5ft is één vak van 5 ft); --radius is de helft van de breedte',
+            def: 'geen',
+          },
           width: { values: 'dikte van de muur (alleen wall)', def: '1 vak' },
           origin: { values: 'center, nearest, of "nearest, face"', def: 'center' },
           offset: {
@@ -3091,7 +3418,10 @@ const SmartAoEMod = (() => {
             values: 'walls (stopt bij muren en gesloten deuren), "walls, spread" (stroomt ook om hoeken) of none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm of map (map omzeilt het laagprobleem van Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map of foreground (map omzeilt het laagprobleem van Jumpgate)',
+            def: 'volgens de instelling',
+          },
           ids: {
             values: 'token-id van de spreukwerper / id van de bedienende speler (voor aanroepen vanuit andere Mods)',
             def: 'selectie',
@@ -3103,6 +3433,11 @@ const SmartAoEMod = (() => {
           controlTokSize: {
             values: 'grootte in vakken / kant van een token met meerdere kanten',
             def: '1 / standaard',
+          },
+          controlTokColor: {
+            values:
+              'kleur van het richtkruis van AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'volgens de instelling',
           },
           isDrawing: { values: 'tekeningvlag van het besturingstoken / tooltiptekst', def: 'false / geen' },
           aoeColor: { values: '#RRGGBBAA vulling / #RRGGBB omtrek, of player', def: '#ff000050 / #ff0000' },
@@ -3172,6 +3507,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Voorbeelden',
+        oneTarget: 'Eén doelwit, zoals Inflict Wounds: een gebied van één vak',
         cube: 'Kubus van 20 ft die vrij zweeft',
         cone: '5e-kegel die rond de spreukwerper draait',
         fireball: 'Fireball: DEX-reddingsworp, halve schade, markering bij 0 HP',
@@ -3230,8 +3566,12 @@ const SmartAoEMod = (() => {
         heading: 'Tips en bekende beperkingen',
         rows: [
           [
+            'Verminderde schade',
+            'Houd de muis boven de schade van een doelwit op de resultatenkaart om te zien wat die heeft veranderd, bijv. ‘32 vuur → 16 (weerstand) → 8 (reddingsworp gelukt)’.',
+          ],
+          [
             'Lagen in Jumpgate',
-            'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen.',
+            'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voer `!smartaoe set aoeLayer auto` uit, of voeg `--aoeLayer|map` toe. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen. Als een gebied op “Voorgrond” niet zichtbaar is, is het spel geopend in Legacy, dat die laag niet kan tekenen: kies “Kaart”.',
           ],
           [
             'Traag hertekenen',
@@ -3373,6 +3713,33 @@ const SmartAoEMod = (() => {
         label: 'Show the ready message at load',
         desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
+      controlTokColor: {
+        label: 'Control token colour',
+        desc: 'Colour of SmartAoE’s own control token (the reticle), so it shows up against your maps and areas. Default keeps the AoEControlToken character’s own image.',
+        options: {
+          default: 'Default',
+          red: 'Red',
+          blue: 'Blue',
+          cyan: 'Cyan',
+          green: 'Green',
+          yellow: 'Yellow',
+          orange: 'Orange',
+          purple: 'Purple',
+          pink: 'Pink',
+          white: 'White',
+          black: 'Black',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE layer',
+        desc: 'Layer the areas are drawn on. Automatic is the map layer in Jumpgate games, so the squares don’t cover tokens, and the token layer in Legacy games. Foreground (Jumpgate only) is above the tokens. Roll20 fades it for anyone with their own token under it.',
+        options: {
+          auto: 'Automatic',
+          map: 'Map',
+          tokens: 'Tokens',
+          foreground: 'Foreground',
+        },
+      },
       defaultParameters: {
         label: 'Default parameters',
         hint: 'type none to clear',
@@ -3439,6 +3806,7 @@ const SmartAoEMod = (() => {
       restored: 'Brought back: {names}',
     },
     messages: {
+      noForeground: 'Only Jumpgate games have a Foreground layer, so AoEs are drawn on the map layer instead.',
       helpLink: 'Open the SmartAoE help handout',
       helpMissing: 'Could not create the help handout; see the API console.',
       cacheCleared:
@@ -3500,8 +3868,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Not enough {alias}! Current {alias} = {current}, cost = {cost}',
       createFailed: 'Roll20 could not make the AoE drawing, so the AoE was not made.',
       offMap: 'The --offset given would put the control token off the map.',
+      size: 'Write --size as the full width of a circle or square, for example --size|5ft. Use --radius for other shapes.',
       selfShape:
         'Only a floating circle or square with a set radius can use --controlTokName|self (for example --aoeType|circle, float with --radius|15ft).',
+      controlTokColor: '--controlTokColor needs one of these colours: {colours}.',
       noControlCharacter: 'The character "{name}" must be in the journal with a default token.',
       noDefaultToken: 'The character "{name}" has no default token, so the AoE could not be made.',
       remakeCharacter:
@@ -3522,7 +3892,7 @@ const SmartAoEMod = (() => {
       turnValue: 'The --turnorder value is not a number, so 0 is used.',
       turnFormula: 'The --turnorder formula is not a number, so it is left out.',
       blockedBy: 'Unknown --blockedBy value. Use walls, "walls, spread" or none.',
-      layer: 'Unknown --aoeLayer value. Use objects, token, gm or map.',
+      layer: 'Unknown --aoeLayer value. Use objects, token, gm, map or foreground.',
       ignore: 'Write --ignore as --ignore|attributeName,value.',
       unknownParameter: 'Unknown parameter: --{name}.',
       inlineRoll:
@@ -3539,6 +3909,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Target_{n}',
       editQuery: 'Damage for {name} (x leaves it out)',
       editTitle: 'Change the damage, or leave this target out',
+      resistance: 'resistance',
+      vulnerability: 'vulnerability',
+      immunity: 'immunity',
+      savePassed: 'save passed',
       nothingSet:
         'This AoE has no save or damage set, so nothing was rolled. Add them with --dc, --saveFormula, --damageFormula1.',
     },
@@ -3617,6 +3991,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'number with units (30ft, 6u), bare number = pixels, or variable', def: 'variable' },
+          size: {
+            values: 'full width of a circle or square (5ft is one 5 ft square); --radius is half the width',
+            def: 'none',
+          },
           width: { values: 'wall thickness (wall only)', def: '1 square' },
           origin: { values: 'center, nearest, or "nearest, face"', def: 'center' },
           offset: { values: 'x, y offset of the origin from the caster, in grid squares', def: '0, 0' },
@@ -3628,13 +4006,21 @@ const SmartAoEMod = (() => {
             values: 'walls (stop at walls and closed doors), "walls, spread" (also flow round corners) or none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm or map (map avoids the Jumpgate layering issue)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map or foreground (map avoids the Jumpgate layering issue)',
+            def: 'from the setting',
+          },
           ids: {
             values: 'caster token id / controlling player id (for calls from other Mods)',
             def: 'selection',
           },
           controlTokName: { values: 'character whose default token is used, or self', def: 'AoEControlToken' },
           controlTokSize: { values: 'size in squares / side of a multi-sided token', def: '1 / default' },
+          controlTokColor: {
+            values:
+              'colour of the AoEControlToken reticle: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'from the setting',
+          },
           isDrawing: { values: 'control token drawing flag / tooltip text', def: 'false / none' },
           aoeColor: { values: '#RRGGBBAA fill / #RRGGBB outline, or player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'grid-line colour (alpha 00 hides) / outline without fill', def: '#000000 / false' },
@@ -3690,6 +4076,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Examples',
+        oneTarget: 'One target, such as Inflict Wounds: an area of one square',
         cube: '20 ft cube that floats freely',
         cone: '5e cone that turns round the caster',
         fireball: 'Fireball: DEX save, half damage, 0 HP marker',
@@ -3745,8 +4132,12 @@ const SmartAoEMod = (() => {
         heading: 'Tips and known limitations',
         rows: [
           [
+            'Reduced damage',
+            'Hover over a target’s damage on the results card to see what changed it, e.g. “32 fire → 16 (resistance) → 8 (save passed)”.',
+          ],
+          [
             'Jumpgate layering',
-            'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. The control token stays on top, so you can always move it.',
+            'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Run `!smartaoe set aoeLayer auto`, or add `--aoeLayer|map`. The control token stays on top, so you can always move it. If an area on “Foreground” doesn’t show, the game is open in Legacy, which can’t draw that layer: choose “Map”.',
           ],
           [
             'Slow to redraw',
@@ -3884,6 +4275,33 @@ const SmartAoEMod = (() => {
         label: 'Näytä valmiusilmoitus latauksessa',
         desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
       },
+      controlTokColor: {
+        label: 'Ohjaustokenin väri',
+        desc: 'SmartAoE:n oman ohjaustokenin (tähtäimen) väri, jotta se erottuu kartoista ja alueista. Oletus säilyttää AoEControlToken-hahmon oman kuvan.',
+        options: {
+          default: 'Oletus',
+          red: 'Punainen',
+          blue: 'Sininen',
+          cyan: 'Syaani',
+          green: 'Vihreä',
+          yellow: 'Keltainen',
+          orange: 'Oranssi',
+          purple: 'Violetti',
+          pink: 'Pinkki',
+          white: 'Valkoinen',
+          black: 'Musta',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE-taso',
+        desc: 'Taso, jolle alueet piirretään. Automaattinen on Jumpgate-peleissä karttataso, jotta ruudut eivät peitä tokeneita, ja Legacy-peleissä tokentaso. Etuala (vain Jumpgate) on tokenien yläpuolella. Roll20 himmentää sen niille, joilla on oma token sen alla.',
+        options: {
+          auto: 'Automaattinen',
+          map: 'Kartta',
+          tokens: 'Tokenit',
+          foreground: 'Etuala',
+        },
+      },
       defaultParameters: {
         label: 'Oletusparametrit',
         hint: 'tyhjennä kirjoittamalla none',
@@ -3949,6 +4367,7 @@ const SmartAoEMod = (() => {
       restored: 'Palautettu: {names}',
     },
     messages: {
+      noForeground: 'Vain Jumpgate-peleissä on etualan taso, joten AoE:t piirretään karttatasolle.',
       helpLink: 'Avaa SmartAoE:n ohjemoniste',
       helpMissing: 'Ohjemonisteen luonti epäonnistui; katso API-konsoli.',
       cacheCleared:
@@ -4009,8 +4428,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Ei tarpeeksi: {alias}! Nykyinen {alias} = {current}, hinta = {cost}',
       createFailed: 'Roll20 ei voinut luoda AoE-piirrosta, joten AoE:ta ei luotu.',
       offMap: 'Annettu --offset siirtäisi ohjaustokenin kartan ulkopuolelle.',
+      size: 'Kirjoita --size ympyrän tai neliön koko leveytenä, esimerkiksi --size|5ft. Käytä muille muodoille parametria --radius.',
       selfShape:
         'Vain kelluva ympyrä tai neliö, jolla on kiinteä säde, voi käyttää parametria --controlTokName|self (esimerkiksi --aoeType|circle, float ja --radius|15ft).',
+      controlTokColor: '--controlTokColor tarvitsee jonkin näistä väreistä: {colours}.',
       noControlCharacter: 'Hahmon "{name}" on oltava journalissa oletustokenin kanssa.',
       noDefaultToken: 'Hahmolla "{name}" ei ole oletustokenia, joten AoE:ta ei voitu luoda.',
       remakeCharacter:
@@ -4030,7 +4451,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Parametrin --turnorder arvo ei ole luku, joten käytetään arvoa 0.',
       turnFormula: 'Parametrin --turnorder kaava ei ole luku, joten se jätetään pois.',
       blockedBy: 'Tuntematon --blockedBy-arvo. Käytä walls, "walls, spread" tai none.',
-      layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm tai map.',
+      layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm, map tai foreground.',
       ignore: 'Kirjoita --ignore muodossa --ignore|attributeName,value.',
       unknownParameter: 'Tuntematon parametri: --{name}.',
       inlineRoll:
@@ -4047,6 +4468,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Kohde_{n}',
       editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
       editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
+      resistance: 'vastustuskyky',
+      vulnerability: 'haavoittuvuus',
+      immunity: 'immuniteetti',
+      savePassed: 'pelastusheitto onnistui',
       nothingSet:
         'Tälle AoE:lle ei ole asetettu pelastusheittoa eikä vahinkoa, joten mitään ei heitetty. Lisää ne: --dc, --saveFormula, --damageFormula1.',
     },
@@ -4126,6 +4551,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'luku yksikön kanssa (30ft, 6u), pelkkä luku = pikseleitä, tai variable', def: 'variable' },
+          size: {
+            values: 'ympyrän tai neliön koko leveys (5ft on yksi 5 ft:n ruutu); --radius on puolet leveydestä',
+            def: 'ei mitään',
+          },
           width: { values: 'seinän paksuus (vain wall)', def: '1 ruutu' },
           origin: { values: 'center, nearest tai "nearest, face"', def: 'center' },
           offset: { values: 'lähtöpisteen x, y -siirtymä loitsijasta ruutuina', def: '0, 0' },
@@ -4139,12 +4568,17 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token, gm tai map (map välttää Jumpgaten tasojärjestysongelman)',
-            def: 'objects',
+            values: 'objects/token, gm, map tai foreground (map välttää Jumpgaten tasojärjestysongelman)',
+            def: 'asetuksesta',
           },
           ids: { values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)', def: 'valinta' },
           controlTokName: { values: 'hahmo, jonka oletustokenia käytetään, tai self', def: 'AoEControlToken' },
           controlTokSize: { values: 'koko ruutuina / monipuolisen tokenin puoli', def: '1 / oletus' },
+          controlTokColor: {
+            values:
+              'AoEControlToken-tähtäimen väri: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'asetuksesta',
+          },
           isDrawing: { values: 'ohjaustokenin piirroslippu / työkaluvihjeen teksti', def: 'false / ei mitään' },
           aoeColor: { values: '#RRGGBBAA täyttö / #RRGGBB ääriviiva, tai player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -4216,6 +4650,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Esimerkit',
+        oneTarget: 'Yksi kohde, kuten Inflict Wounds: yhden ruudun alue',
         cube: '20 ft kuutio, joka kelluu vapaasti',
         cone: '5e-kartio, joka kääntyy loitsijan ympäri',
         fireball: 'Fireball: DEX-pelastusheitto, puolet vahingosta, 0 HP -merkki',
@@ -4273,8 +4708,12 @@ const SmartAoEMod = (() => {
         heading: 'Vinkit ja tunnetut rajoitukset',
         rows: [
           [
+            'Pienentynyt vahinko',
+            'Vie hiiri tuloskortissa kohteen vahingon päälle, niin näet, mikä sitä muutti, esim. ”32 tuli → 16 (vastustuskyky) → 8 (pelastusheitto onnistui)”.',
+          ],
+          [
             'Tasojärjestys Jumpgatessa',
-            'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä.',
+            'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Suorita `!smartaoe set aoeLayer auto` tai lisää `--aoeLayer|map`. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä. Jos alue ei näy valinnalla ”Etuala”, peli on auki Legacyssa, joka ei osaa piirtää sitä tasoa: valitse ”Kartta”.',
           ],
           [
             'Hidas piirtäminen',
@@ -4415,6 +4854,33 @@ const SmartAoEMod = (() => {
         label: 'Afficher le message de démarrage au chargement',
         desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque lancement du bac à sable API.',
       },
+      controlTokColor: {
+        label: 'Couleur du jeton de contrôle',
+        desc: 'Couleur du jeton de contrôle de SmartAoE (le réticule), pour qu’il ressorte sur vos cartes et vos zones. « Par défaut » garde l’image du personnage AoEControlToken.',
+        options: {
+          default: 'Par défaut',
+          red: 'Rouge',
+          blue: 'Bleu',
+          cyan: 'Cyan',
+          green: 'Vert',
+          yellow: 'Jaune',
+          orange: 'Orange',
+          purple: 'Violet',
+          pink: 'Rose',
+          white: 'Blanc',
+          black: 'Noir',
+        },
+      },
+      aoeLayer: {
+        label: 'Calque de la zone',
+        desc: 'Calque sur lequel les zones sont dessinées. Automatique correspond au calque de la carte dans les parties Jumpgate, pour que les cases ne couvrent pas les jetons, et au calque des jetons dans les parties Legacy. Premier plan (Jumpgate seulement) est au-dessus des jetons. Roll20 l’estompe pour quiconque a son propre jeton en dessous.',
+        options: {
+          auto: 'Automatique',
+          map: 'Carte',
+          tokens: 'Jetons',
+          foreground: 'Premier plan',
+        },
+      },
       defaultParameters: {
         label: 'Paramètres par défaut',
         hint: 'tapez none pour effacer',
@@ -4483,6 +4949,8 @@ const SmartAoEMod = (() => {
       restored: 'Remis en place : {names}',
     },
     messages: {
+      noForeground:
+        'Seules les parties Jumpgate ont un calque de premier plan : les zones sont donc dessinées sur le calque de la carte.',
       helpLink: 'Ouvrir le document d’aide de SmartAoE',
       helpMissing: 'Impossible de créer le document d’aide ; voir la console API.',
       cacheCleared:
@@ -4548,8 +5016,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Pas assez de {alias} ! {alias} actuel = {current}, coût = {cost}',
       createFailed: 'Roll20 n’a pas pu créer le dessin de la zone : la zone n’a pas été créée.',
       offMap: 'Le --offset donné placerait le jeton de contrôle hors de la carte.',
+      size: 'Écrivez --size comme la largeur totale d’un cercle ou d’un carré, par exemple --size|5ft. Pour les autres formes, utilisez --radius.',
       selfShape:
         'Seuls un cercle ou un carré flottant avec un rayon fixe peuvent utiliser --controlTokName|self (par exemple --aoeType|circle, float avec --radius|15ft).',
+      controlTokColor: '--controlTokColor attend l’une de ces couleurs : {colours}.',
       noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
       noDefaultToken: 'Le personnage « {name} » n’a pas de jeton par défaut : la zone n’a pas pu être créée.',
       remakeCharacter:
@@ -4570,7 +5040,7 @@ const SmartAoEMod = (() => {
       turnValue: 'La valeur de --turnorder n’est pas un nombre : 0 est utilisé.',
       turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
       blockedBy: 'Valeur de --blockedBy inconnue. Utilisez walls, "walls, spread" ou none.',
-      layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm ou map.',
+      layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm, map ou foreground.',
       ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
       unknownParameter: 'Paramètre inconnu : --{name}.',
       inlineRoll:
@@ -4587,6 +5057,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Cible_{n}',
       editQuery: 'Dégâts pour {name} (x pour exclure la cible)',
       editTitle: 'Modifier les dégâts ou exclure cette cible',
+      resistance: 'résistance',
+      vulnerability: 'vulnérabilité',
+      immunity: 'immunité',
+      savePassed: 'sauvegarde réussie',
       nothingSet:
         'Cette AoE n’a ni sauvegarde ni dégâts définis : rien n’a été lancé. Ajoutez-les avec --dc, --saveFormula, --damageFormula1.',
     },
@@ -4668,6 +5142,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'nombre avec unités (30ft, 6u), nombre seul = pixels, ou variable', def: 'variable' },
+          size: {
+            values:
+              'largeur totale d’un cercle ou d’un carré (5ft correspond à une case de 5 ft) ; --radius est la moitié de la largeur',
+            def: 'aucune',
+          },
           width: { values: 'épaisseur du mur (wall seulement)', def: '1 case' },
           origin: { values: 'center, nearest, ou "nearest, face"', def: 'center' },
           offset: { values: 'décalage x, y de l’origine par rapport au lanceur, en cases', def: '0, 0' },
@@ -4681,8 +5160,8 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token, gm ou map (map évite le problème de calques de Jumpgate)',
-            def: 'objects',
+            values: 'objects/token, gm, map ou foreground (map évite le problème de calques de Jumpgate)',
+            def: 'selon le réglage',
           },
           ids: {
             values: 'id du jeton du lanceur / id du joueur qui contrôle (pour les appels depuis d’autres Mods)',
@@ -4693,6 +5172,11 @@ const SmartAoEMod = (() => {
             def: 'AoEControlToken',
           },
           controlTokSize: { values: 'taille en cases / face d’un jeton à plusieurs faces', def: '1 / par défaut' },
+          controlTokColor: {
+            values:
+              'couleur du réticule d’AoEControlToken : default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'selon le réglage',
+          },
           isDrawing: { values: 'indicateur de dessin du jeton de contrôle / texte d’infobulle', def: 'false / aucun' },
           aoeColor: { values: 'remplissage #RRGGBBAA / contour #RRGGBB, ou player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -4757,6 +5241,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Exemples',
+        oneTarget: 'Une seule cible, comme Inflict Wounds : une zone d’une case',
         cube: 'Cube de 20 ft qui flotte librement',
         cone: 'Cône 5e qui tourne autour du lanceur',
         fireball: 'Fireball : sauvegarde de DEX, moitié des dégâts, marqueur à 0 PV',
@@ -4815,8 +5300,12 @@ const SmartAoEMod = (() => {
         heading: 'Conseils et limites connues',
         rows: [
           [
+            'Dégâts réduits',
+            'Passez la souris sur les dégâts d’une cible sur la carte de résultats pour voir ce qui les a modifiés, par ex. « 32 feu → 16 (résistance) → 8 (sauvegarde réussie) ».',
+          ],
+          [
             'Calques dans Jumpgate',
-            'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer.',
+            'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Lancez `!smartaoe set aoeLayer auto`, ou ajoutez `--aoeLayer|map`. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer. Si une zone sur « Premier plan » ne s’affiche pas, la partie est ouverte en Legacy, qui ne peut pas dessiner ce calque : choisissez « Carte ».',
           ],
           [
             'Affichage lent',
@@ -4957,6 +5446,33 @@ const SmartAoEMod = (() => {
         label: 'Bereit-Meldung beim Laden zeigen',
         desc: 'Flüstert dem SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
+      controlTokColor: {
+        label: 'Farbe des Steuer-Tokens',
+        desc: 'Farbe des eigenen Steuer-Tokens von SmartAoE (das Fadenkreuz), damit es sich von Karten und Bereichen abhebt. Standard behält das Bild des Charakters AoEControlToken.',
+        options: {
+          default: 'Standard',
+          red: 'Rot',
+          blue: 'Blau',
+          cyan: 'Cyan',
+          green: 'Grün',
+          yellow: 'Gelb',
+          orange: 'Orange',
+          purple: 'Lila',
+          pink: 'Rosa',
+          white: 'Weiß',
+          black: 'Schwarz',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE-Ebene',
+        desc: 'Ebene, auf der die Bereiche gezeichnet werden. Automatisch ist in Jumpgate-Spielen die Kartenebene, damit die Felder keine Token verdecken, und in Legacy-Spielen die Token-Ebene. Vordergrund (nur Jumpgate) liegt über den Token. Roll20 blendet sie für alle ab, die ein eigenes Token darunter haben.',
+        options: {
+          auto: 'Automatisch',
+          map: 'Karte',
+          tokens: 'Token',
+          foreground: 'Vordergrund',
+        },
+      },
       defaultParameters: {
         label: 'Standardparameter',
         hint: 'zum Leeren none eingeben',
@@ -5024,6 +5540,8 @@ const SmartAoEMod = (() => {
       restored: 'Zurückgeholt: {names}',
     },
     messages: {
+      noForeground:
+        'Nur Jumpgate-Spiele haben eine Vordergrundebene, daher werden AoEs stattdessen auf der Kartenebene gezeichnet.',
       helpLink: 'SmartAoE-Hilfe-Handout öffnen',
       helpMissing: 'Das Hilfe-Handout konnte nicht erstellt werden; siehe API-Konsole.',
       cacheCleared:
@@ -5087,8 +5605,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Nicht genug {alias}! Aktuell {alias} = {current}, Kosten = {cost}',
       createFailed: 'Roll20 konnte die AoE-Zeichnung nicht erstellen, daher wurde der AoE nicht erstellt.',
       offMap: 'Mit dem angegebenen --offset läge das Steuer-Token außerhalb der Karte.',
+      size: 'Gib --size als volle Breite eines Kreises oder Quadrats an, zum Beispiel --size|5ft. Nutze für andere Formen --radius.',
       selfShape:
         'Nur ein schwebender Kreis oder ein schwebendes Quadrat mit festem Radius kann --controlTokName|self verwenden (zum Beispiel --aoeType|circle, float mit --radius|15ft).',
+      controlTokColor: '--controlTokColor braucht eine dieser Farben: {colours}.',
       noControlCharacter: 'Der Charakter „{name}“ muss mit einem Standard-Token im Journal stehen.',
       noDefaultToken: 'Der Charakter „{name}“ hat kein Standard-Token, daher konnte der AoE nicht erstellt werden.',
       remakeCharacter:
@@ -5109,7 +5629,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Der Wert für --turnorder ist keine Zahl, daher wird 0 verwendet.',
       turnFormula: 'Die Formel für --turnorder ist keine Zahl, daher wird sie weggelassen.',
       blockedBy: 'Unbekannter Wert für --blockedBy. Verwende walls, "walls, spread" oder none.',
-      layer: 'Unbekannter Wert für --aoeLayer. Verwende objects, token, gm oder map.',
+      layer: 'Unbekannter Wert für --aoeLayer. Verwende objects, token, gm, map oder foreground.',
       ignore: 'Schreibe --ignore als --ignore|Attributname,Wert.',
       unknownParameter: 'Unbekannter Parameter: --{name}.',
       inlineRoll:
@@ -5126,6 +5646,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Ziel_{n}',
       editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
       editTitle: 'Schaden ändern oder dieses Ziel auslassen',
+      resistance: 'Resistenz',
+      vulnerability: 'Anfälligkeit',
+      immunity: 'Immunität',
+      savePassed: 'Rettungswurf geschafft',
       nothingSet:
         'Für diese AoE sind weder Rettungswurf noch Schaden festgelegt, daher wurde nichts gewürfelt. Mit --dc, --saveFormula, --damageFormula1 hinzufügen.',
     },
@@ -5206,6 +5730,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'Zahl mit Einheit (30ft, 6u), reine Zahl = Pixel, oder variable', def: 'variable' },
+          size: {
+            values:
+              'volle Breite eines Kreises oder Quadrats (5ft ist ein Feld von 5 Fuß); --radius ist die halbe Breite',
+            def: 'keines',
+          },
           width: { values: 'Wanddicke (nur wall)', def: '1 Feld' },
           origin: { values: 'center, nearest oder "nearest, face"', def: 'center' },
           offset: { values: 'x-, y-Versatz des Ursprungs vom Zauberwirker, in Rasterfeldern', def: '0, 0' },
@@ -5218,7 +5747,10 @@ const SmartAoEMod = (() => {
               'walls (stoppt an Wänden und geschlossenen Türen), "walls, spread" (fließt auch um Ecken) oder none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm oder map (map umgeht das Ebenenproblem in Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map oder foreground (map umgeht das Ebenenproblem in Jumpgate)',
+            def: 'aus der Einstellung',
+          },
           ids: {
             values: 'Token-ID des Zauberwirkers / ID des steuernden Spielers (für Aufrufe aus anderen Mods)',
             def: 'Auswahl',
@@ -5228,6 +5760,11 @@ const SmartAoEMod = (() => {
             def: 'AoEControlToken',
           },
           controlTokSize: { values: 'Größe in Feldern / Seite eines mehrseitigen Tokens', def: '1 / Standard' },
+          controlTokColor: {
+            values:
+              'Farbe des Fadenkreuzes von AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'aus der Einstellung',
+          },
           isDrawing: { values: 'Zeichnungs-Flag des Steuer-Tokens / Tooltip-Text', def: 'false / keiner' },
           aoeColor: { values: '#RRGGBBAA Füllung / #RRGGBB Umriss, oder player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -5296,6 +5833,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Beispiele',
+        oneTarget: 'Ein einzelnes Ziel, etwa Inflict Wounds: ein Bereich von einem Feld',
         cube: '20-Fuß-Würfel, der frei schwebt',
         cone: '5e-Kegel, der sich um den Zauberwirker dreht',
         fireball: 'Fireball: GES-Rettungswurf, halber Schaden, Marker bei 0 TP',
@@ -5354,8 +5892,12 @@ const SmartAoEMod = (() => {
         heading: 'Tipps und bekannte Einschränkungen',
         rows: [
           [
+            'Verringerter Schaden',
+            'Fahre mit der Maus über den Schaden eines Ziels auf der Ergebniskarte, um zu sehen, was ihn geändert hat, z. B. „32 Feuer → 16 (Resistenz) → 8 (Rettungswurf geschafft)“.',
+          ],
+          [
             'Ebenen in Jumpgate',
-            'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst.',
+            'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Führe `!smartaoe set aoeLayer auto` aus oder füge `--aoeLayer|map` hinzu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst. Wenn ein Bereich auf „Vordergrund“ nicht zu sehen ist, läuft das Spiel in Legacy, das diese Ebene nicht zeichnen kann: Wähle „Karte“.',
           ],
           [
             'Langsames Neuzeichnen',
@@ -5496,6 +6038,33 @@ const SmartAoEMod = (() => {
         label: 'Εμφάνιση μηνύματος ετοιμότητας στη φόρτωση',
         desc: 'Ψιθυρίζει στον GM μια σύντομη κάρτα με κουμπιά Μενού, Βοήθειας και Ρυθμίσεων κάθε φορά που ξεκινά το API sandbox.',
       },
+      controlTokColor: {
+        label: 'Χρώμα πιονιού ελέγχου',
+        desc: 'Το χρώμα του πιονιού ελέγχου του SmartAoE (του στόχαστρου), ώστε να ξεχωρίζει στους χάρτες και τις περιοχές. Η προεπιλογή κρατά την εικόνα του χαρακτήρα AoEControlToken.',
+        options: {
+          default: 'Προεπιλογή',
+          red: 'Κόκκινο',
+          blue: 'Μπλε',
+          cyan: 'Κυανό',
+          green: 'Πράσινο',
+          yellow: 'Κίτρινο',
+          orange: 'Πορτοκαλί',
+          purple: 'Μοβ',
+          pink: 'Ροζ',
+          white: 'Λευκό',
+          black: 'Μαύρο',
+        },
+      },
+      aoeLayer: {
+        label: 'Στρώση AoE',
+        desc: 'Η στρώση όπου σχεδιάζονται οι περιοχές. Το Αυτόματα είναι η στρώση χάρτη στα παιχνίδια Jumpgate, ώστε τα τετράγωνα να μην καλύπτουν τα πιόνια, και η στρώση πιονιών στα παιχνίδια Legacy. Το Προσκήνιο (μόνο στο Jumpgate) είναι πάνω από τα πιόνια. Το Roll20 το ξεθωριάζει για όποιον έχει δικό του πιόνι από κάτω.',
+        options: {
+          auto: 'Αυτόματα',
+          map: 'Χάρτης',
+          tokens: 'Πιόνια',
+          foreground: 'Προσκήνιο',
+        },
+      },
       defaultParameters: {
         label: 'Προεπιλεγμένες παράμετροι',
         hint: 'γράψτε none για καθαρισμό',
@@ -5564,6 +6133,7 @@ const SmartAoEMod = (() => {
       restored: 'Επαναφέρθηκαν: {names}',
     },
     messages: {
+      noForeground: 'Μόνο τα παιχνίδια Jumpgate έχουν στρώση προσκηνίου, οπότε τα AoE σχεδιάζονται στη στρώση χάρτη.',
       helpLink: 'Άνοιγμα του φυλλαδίου βοήθειας του SmartAoE',
       helpMissing: 'Δεν ήταν δυνατή η δημιουργία του φυλλαδίου βοήθειας· δείτε την κονσόλα του API.',
       cacheCleared:
@@ -5629,8 +6199,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Δεν αρκεί το {alias}! Τρέχον {alias} = {current}, κόστος = {cost}',
       createFailed: 'Το Roll20 δεν μπόρεσε να δημιουργήσει το σχέδιο του AoE, οπότε το AoE δεν δημιουργήθηκε.',
       offMap: 'Το --offset που δόθηκε θα έβγαζε το πιόνι ελέγχου έξω από τον χάρτη.',
+      size: 'Γράψτε το --size ως το πλήρες πλάτος ενός κύκλου ή τετραγώνου, για παράδειγμα --size|5ft. Για άλλα σχήματα χρησιμοποιήστε το --radius.',
       selfShape:
         'Μόνο ένας αιωρούμενος κύκλος ή τετράγωνο με ορισμένη ακτίνα μπορεί να χρησιμοποιήσει το --controlTokName|self (για παράδειγμα --aoeType|circle, float με --radius|15ft).',
+      controlTokColor: 'Το --controlTokColor χρειάζεται ένα από αυτά τα χρώματα: {colours}.',
       noControlCharacter: 'Ο χαρακτήρας «{name}» πρέπει να υπάρχει στο journal με προεπιλεγμένο πιόνι.',
       noDefaultToken: 'Ο χαρακτήρας «{name}» δεν έχει προεπιλεγμένο πιόνι, οπότε το AoE δεν μπόρεσε να δημιουργηθεί.',
       remakeCharacter:
@@ -5651,7 +6223,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Η τιμή του --turnorder δεν είναι αριθμός, οπότε χρησιμοποιείται το 0.',
       turnFormula: 'Ο τύπος του --turnorder δεν είναι αριθμός, οπότε παραλείπεται.',
       blockedBy: 'Άγνωστη τιμή για το --blockedBy. Χρησιμοποιήστε walls, "walls, spread" ή none.',
-      layer: 'Άγνωστη τιμή για το --aoeLayer. Χρησιμοποιήστε objects, token, gm ή map.',
+      layer: 'Άγνωστη τιμή για το --aoeLayer. Χρησιμοποιήστε objects, token, gm, map ή foreground.',
       ignore: 'Γράψτε το --ignore ως --ignore|attributeName,value.',
       unknownParameter: 'Άγνωστη παράμετρος: --{name}.',
       inlineRoll:
@@ -5668,6 +6240,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Στόχος_{n}',
       editQuery: 'Ζημιά για {name} (με x εξαιρείται)',
       editTitle: 'Αλλάξτε τη ζημιά ή εξαιρέστε αυτόν τον στόχο',
+      resistance: 'αντίσταση',
+      vulnerability: 'ευπάθεια',
+      immunity: 'ανοσία',
+      savePassed: 'επιτυχής ρίψη σωτηρίας',
       nothingSet:
         'Αυτή η AoE δεν έχει ρίψη σωτηρίας ούτε ζημιά, οπότε δεν έγινε καμία ρίψη. Προσθέστε τα με --dc, --saveFormula, --damageFormula1.',
     },
@@ -5747,6 +6323,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'αριθμός με μονάδες (30ft, 6u), σκέτος αριθμός = pixel, ή variable', def: 'variable' },
+          size: {
+            values:
+              'πλήρες πλάτος κύκλου ή τετραγώνου (5ft είναι ένα τετράγωνο 5 ft του πλέγματος)· το --radius είναι το μισό πλάτος',
+            def: 'κανένα',
+          },
           width: { values: 'πάχος τοίχου (μόνο για wall)', def: '1 τετράγωνο' },
           origin: { values: 'center, nearest, ή "nearest, face"', def: 'center' },
           offset: { values: 'μετατόπιση x, y της αφετηρίας από τον μάγο, σε τετράγωνα πλέγματος', def: '0, 0' },
@@ -5760,8 +6341,8 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token, gm ή map (το map αποφεύγει το πρόβλημα στρώσεων του Jumpgate)',
-            def: 'objects',
+            values: 'objects/token, gm, map ή foreground (το map αποφεύγει το πρόβλημα στρώσεων του Jumpgate)',
+            def: 'από τη ρύθμιση',
           },
           ids: {
             values: 'id του πιονιού του μάγου / id του παίκτη που ελέγχει (για κλήσεις από άλλα Mods)',
@@ -5772,6 +6353,11 @@ const SmartAoEMod = (() => {
             def: 'AoEControlToken',
           },
           controlTokSize: { values: 'μέγεθος σε τετράγωνα / πλευρά πιονιού πολλών πλευρών', def: '1 / προεπιλογή' },
+          controlTokColor: {
+            values:
+              'χρώμα του στόχαστρου AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'από τη ρύθμιση',
+          },
           isDrawing: { values: 'σημαία σχεδίου του πιονιού ελέγχου / κείμενο tooltip', def: 'false / κανένα' },
           aoeColor: { values: '#RRGGBBAA γέμισμα / #RRGGBB περίγραμμα, ή player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -5843,6 +6429,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Παραδείγματα',
+        oneTarget: 'Ένας στόχος, όπως το Inflict Wounds: περιοχή ενός τετραγώνου',
         cube: 'Κύβος 20 ft που αιωρείται ελεύθερα',
         cone: 'Κώνος 5e που περιστρέφεται γύρω από τον μάγο',
         fireball: 'Fireball: ρίψη σωτηρίας DEX, μισή ζημιά, σημάδι στα 0 HP',
@@ -5898,8 +6485,12 @@ const SmartAoEMod = (() => {
         heading: 'Συμβουλές και γνωστοί περιορισμοί',
         rows: [
           [
+            'Μειωμένη ζημιά',
+            'Περάστε το ποντίκι πάνω από τη ζημιά ενός στόχου στην κάρτα αποτελεσμάτων για να δείτε τι την άλλαξε, π.χ. «32 φωτιά → 16 (αντίσταση) → 8 (επιτυχής ρίψη σωτηρίας)».',
+          ],
+          [
             'Στρώσεις στο Jumpgate',
-            'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Προσθέστε `--aoeLayer|map` ή ανανεώστε τον browser. Το πιόνι ελέγχου μένει πάντα από πάνω, ώστε να μπορείτε πάντα να το μετακινήσετε.',
+            'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Εκτελέστε `!smartaoe set aoeLayer auto` ή προσθέστε `--aoeLayer|map`. Το πιόνι ελέγχου μένει πάντα από πάνω, ώστε να μπορείτε πάντα να το μετακινήσετε. Αν μια περιοχή στο «Προσκήνιο» δεν φαίνεται, το παιχνίδι είναι ανοιχτό σε Legacy, που δεν μπορεί να σχεδιάσει αυτή τη στρώση: επιλέξτε «Χάρτης».',
           ],
           [
             'Αργή επανασχεδίαση',
@@ -6040,6 +6631,33 @@ const SmartAoEMod = (() => {
         label: 'הצג את הודעת "מוכן" בטעינה',
         desc: 'שולח למנחה בלחישה כרטיס קצר עם כפתורי תפריט, עזרה והגדרות בכל פעם שה-API sandbox מתחיל.',
       },
+      controlTokColor: {
+        label: 'צבע אסימון השליטה',
+        desc: 'הצבע של אסימון השליטה של SmartAoE (הכוונת), כדי שיבלוט על המפות והאזורים. ברירת המחדל שומרת על התמונה של הדמות AoEControlToken.',
+        options: {
+          default: 'ברירת מחדל',
+          red: 'אדום',
+          blue: 'כחול',
+          cyan: 'ציאן',
+          green: 'ירוק',
+          yellow: 'צהוב',
+          orange: 'כתום',
+          purple: 'סגול',
+          pink: 'ורוד',
+          white: 'לבן',
+          black: 'שחור',
+        },
+      },
+      aoeLayer: {
+        label: 'שכבת AoE',
+        desc: 'השכבה שעליה מצוירים האזורים. אוטומטי הוא שכבת המפה במשחקי Jumpgate, כדי שהמשבצות לא יכסו אסימונים, ושכבת האסימונים במשחקי Legacy. חזית (רק ב-Jumpgate) נמצאת מעל האסימונים. Roll20 מעמעם אותה למי שיש לו אסימון משלו מתחתיה.',
+        options: {
+          auto: 'אוטומטי',
+          map: 'מפה',
+          tokens: 'אסימונים',
+          foreground: 'חזית',
+        },
+      },
       defaultParameters: {
         label: 'פרמטרים של ברירת מחדל',
         hint: 'הקלידו none כדי לנקות',
@@ -6104,6 +6722,7 @@ const SmartAoEMod = (() => {
       restored: 'הוחזרו: {names}',
     },
     messages: {
+      noForeground: 'רק במשחקי Jumpgate יש שכבת חזית, לכן אזורי ה-AoE מצוירים על שכבת המפה.',
       helpLink: 'פתחו את דף המידע של SmartAoE',
       helpMissing: 'לא ניתן היה ליצור את דף המידע של העזרה; ראו את קונסולת ה-API.',
       cacheCleared: 'המטמון של SmartAoE נוקה וכל ה-AoE נותקו. AoE שעדיין נמצאים על המפה יש למחוק ידנית.',
@@ -6160,8 +6779,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'אין מספיק {alias}! {alias} נוכחי = {current}, עלות = {cost}',
       createFailed: 'Roll20 לא הצליח ליצור את ציור ה-AoE, לכן ה-AoE לא נוצר.',
       offMap: 'הפרמטר --offset שצוין היה מוציא את אסימון השליטה מחוץ למפה.',
+      size: 'כתבו את --size כרוחב המלא של עיגול או ריבוע, למשל --size|5ft. לצורות אחרות השתמשו בפרמטר --radius.',
       selfShape:
         'רק עיגול או ריבוע צף עם רדיוס קבוע יכולים להשתמש בפרמטר --controlTokName|self (למשל --aoeType|circle, float עם --radius|15ft).',
+      controlTokColor: 'הפרמטר --controlTokColor צריך אחד מהצבעים האלה: {colours}.',
       noControlCharacter: 'הדמות "{name}" חייבת להיות ביומן (journal) עם אסימון ברירת מחדל.',
       noDefaultToken: 'לדמות "{name}" אין אסימון ברירת מחדל, לכן לא ניתן היה ליצור את ה-AoE.',
       remakeCharacter:
@@ -6180,7 +6801,7 @@ const SmartAoEMod = (() => {
       turnValue: 'הערך של --turnorder אינו מספר, לכן נעשה שימוש ב-0.',
       turnFormula: 'הנוסחה של --turnorder אינה מספר, לכן היא הושמטה.',
       blockedBy: 'ערך לא מוכר לפרמטר --blockedBy. השתמשו ב-walls, "walls, spread" או none.',
-      layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm או map.',
+      layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm, map או foreground.',
       ignore: 'כתבו את --ignore בצורה --ignore|attributeName,value.',
       unknownParameter: 'פרמטר לא מוכר: --{name}.',
       inlineRoll:
@@ -6197,6 +6818,10 @@ const SmartAoEMod = (() => {
       unnamed: 'מטרה_{n}',
       editQuery: 'נזק עבור {name} (x משמיט)',
       editTitle: 'שנו את הנזק, או השמיטו את המטרה הזו',
+      resistance: 'עמידות',
+      vulnerability: 'פגיעות',
+      immunity: 'חסינות',
+      savePassed: 'הצלה הצליחה',
       nothingSet:
         'ל-AoE הזה לא הוגדרו גלגול הצלה או נזק, ולכן לא גולגל דבר. הוסיפו אותם עם --dc, --saveFormula, --damageFormula1.',
     },
@@ -6274,6 +6899,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'מספר עם יחידות (30ft, 6u), מספר בלבד = פיקסלים, או variable', def: 'variable' },
+          size: {
+            values: 'הרוחב המלא של עיגול או ריבוע (5ft הוא משבצת אחת של 5 רגל); --radius הוא חצי מהרוחב',
+            def: 'אין',
+          },
           width: { values: 'עובי הקיר (wall בלבד)', def: 'משבצת 1' },
           origin: { values: 'center, nearest, או "nearest, face"', def: 'center' },
           offset: { values: 'היסט x, y של נקודת המוצא ממטיל הלחש, במשבצות', def: '0, 0' },
@@ -6285,10 +6914,18 @@ const SmartAoEMod = (() => {
             values: 'walls (נעצר בקירות ובדלתות סגורות), "walls, spread" (גם זורם מסביב לפינות) או none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm או map (map עוקף את בעיית השכבות של Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map או foreground (map עוקף את בעיית השכבות של Jumpgate)',
+            def: 'לפי ההגדרה',
+          },
           ids: { values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)', def: 'הבחירה' },
           controlTokName: { values: 'דמות שאסימון ברירת המחדל שלה משמש, או self', def: 'AoEControlToken' },
           controlTokSize: { values: 'גודל במשבצות / צד של אסימון רב-צדדי', def: '1 / ברירת מחדל' },
+          controlTokColor: {
+            values:
+              'צבע הכוונת של AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'לפי ההגדרה',
+          },
           isDrawing: { values: 'דגל ציור של אסימון השליטה / טקסט tooltip', def: 'false / אין' },
           aoeColor: { values: '#RRGGBBAA מילוי / #RRGGBB קו מתאר, או player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'צבע קווי הרשת (alpha 00 מסתיר) / קו מתאר בלי מילוי', def: '#000000 / false' },
@@ -6342,6 +6979,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'דוגמאות',
+        oneTarget: 'מטרה אחת, למשל Inflict Wounds: אזור של משבצת אחת',
         cube: 'קובייה של 20 רגל שצפה בחופשיות',
         cone: 'חרוט 5e שמסתובב סביב מטיל הלחש',
         fireball: 'Fireball: גלגול הצלה של זריזות (DEX), חצי נזק, סמן 0 HP',
@@ -6393,8 +7031,12 @@ const SmartAoEMod = (() => {
         heading: 'טיפים ומגבלות ידועות',
         rows: [
           [
+            'נזק מופחת',
+            'העבירו את העכבר מעל הנזק של מטרה בכרטיס התוצאות כדי לראות מה שינה אותו, למשל "32 אש ← 16 (עמידות) ← 8 (הצלה הצליחה)".',
+          ],
+          [
             'שכבות ב-Jumpgate',
-            'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הוסיפו `--aoeLayer|map`, או רעננו את הדפדפן. אסימון השליטה נשאר תמיד למעלה, כך שתמיד אפשר להזיז אותו.',
+            'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הריצו `!smartaoe set aoeLayer auto`, או הוסיפו `--aoeLayer|map`. אסימון השליטה נשאר תמיד למעלה, כך שתמיד אפשר להזיז אותו. אם אזור במצב „חזית” אינו מוצג, המשחק פתוח ב-Legacy, שאינו יכול לצייר את השכבה הזאת: בחרו „מפה”.',
           ],
           [
             'ציור מחדש איטי',
@@ -6532,6 +7174,33 @@ const SmartAoEMod = (() => {
         label: 'A „kész” üzenet megjelenítése betöltéskor',
         desc: 'Az API sandbox minden indulásakor egy rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
+      controlTokColor: {
+        label: 'A vezérlőtoken színe',
+        desc: 'A SmartAoE saját vezérlőtokenjének (a célkeresztnek) a színe, hogy jól látsszon a térképeken és a területeken. Az alapértelmezett megtartja az AoEControlToken karakter képét.',
+        options: {
+          default: 'Alapértelmezett',
+          red: 'Piros',
+          blue: 'Kék',
+          cyan: 'Cián',
+          green: 'Zöld',
+          yellow: 'Sárga',
+          orange: 'Narancs',
+          purple: 'Lila',
+          pink: 'Rózsaszín',
+          white: 'Fehér',
+          black: 'Fekete',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE rétege',
+        desc: 'A réteg, amelyre a területek kerülnek. Az Automatikus Jumpgate játékokban a térképréteg, hogy a mezők ne takarják el a tokeneket, Legacy játékokban pedig a tokenréteg. Az Előtér (csak Jumpgate) a tokenek fölött van. A Roll20 elhalványítja annak, akinek saját tokenje van alatta.',
+        options: {
+          auto: 'Automatikus',
+          map: 'Térkép',
+          tokens: 'Tokenek',
+          foreground: 'Előtér',
+        },
+      },
       defaultParameters: {
         label: 'Alapértelmezett paraméterek',
         hint: 'törléshez írd be: none',
@@ -6600,6 +7269,7 @@ const SmartAoEMod = (() => {
       restored: 'Visszahozva: {names}',
     },
     messages: {
+      noForeground: 'Csak a Jumpgate játékoknak van előtérrétegük, ezért az AoE-k a térképrétegre kerülnek.',
       helpLink: 'A SmartAoE súgó segédanyag megnyitása',
       helpMissing: 'Nem sikerült létrehozni a súgó segédanyagot; lásd az API konzolt.',
       cacheCleared:
@@ -6663,8 +7333,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Nincs elég {alias}! Jelenlegi {alias} = {current}, költség = {cost}',
       createFailed: 'A Roll20 nem tudta létrehozni az AoE rajzát, ezért az AoE nem jött létre.',
       offMap: 'A megadott --offset a térképen kívülre tenné a vezérlőtokent.',
+      size: 'A --size értéke egy kör vagy négyzet teljes szélessége legyen, például --size|5ft. Más alakzatokhoz használd a --radius paramétert.',
       selfShape:
         'Csak rögzített sugarú lebegő kör vagy négyzet használhatja a --controlTokName|self beállítást (például --aoeType|circle, float és --radius|15ft).',
+      controlTokColor: 'A --controlTokColor értéke ezek egyike legyen: {colours}.',
       noControlCharacter: 'A(z) „{name}” karakternek alapértelmezett tokennel a journalban kell lennie.',
       noDefaultToken: 'A(z) „{name}” karakternek nincs alapértelmezett tokenje, ezért az AoE nem jött létre.',
       remakeCharacter:
@@ -6685,7 +7357,7 @@ const SmartAoEMod = (() => {
       turnValue: 'A --turnorder értéke nem szám, ezért 0-t használ.',
       turnFormula: 'A --turnorder képlete nem szám, ezért kimarad.',
       blockedBy: 'Ismeretlen --blockedBy érték. Használd: walls, "walls, spread" vagy none.',
-      layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm vagy map.',
+      layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm, map vagy foreground.',
       ignore: 'A --ignore formája: --ignore|attributeName,value.',
       unknownParameter: 'Ismeretlen paraméter: --{name}.',
       inlineRoll:
@@ -6702,6 +7374,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Célpont_{n}',
       editQuery: '{name} sebzése (x = kihagyás)',
       editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
+      resistance: 'ellenállás',
+      vulnerability: 'sebezhetőség',
+      immunity: 'immunitás',
+      savePassed: 'sikeres mentődobás',
       nothingSet:
         'Ehhez az AoE-hez nincs mentődobás vagy sebzés beállítva, ezért nem történt dobás. Hozzáadás: --dc, --saveFormula, --damageFormula1.',
     },
@@ -6782,6 +7458,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'szám mértékegységgel (30ft, 6u), puszta szám = pixel, vagy variable', def: 'variable' },
+          size: {
+            values: 'kör vagy négyzet teljes szélessége (az 5ft egy 5 lábas mező); a --radius a szélesség fele',
+            def: 'nincs',
+          },
           width: { values: 'falvastagság (csak wall)', def: '1 mező' },
           origin: { values: 'center, nearest vagy "nearest, face"', def: 'center' },
           offset: { values: 'a kiindulópont x, y eltolása a varázslótól, rácsmezőkben', def: '0, 0' },
@@ -6794,8 +7474,8 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token, gm vagy map (a map elkerüli a Jumpgate rétegezési hibáját)',
-            def: 'objects',
+            values: 'objects/token, gm, map vagy foreground (a map elkerüli a Jumpgate rétegezési hibáját)',
+            def: 'a beállítás szerint',
           },
           ids: {
             values: 'varázsló tokenazonosítója / irányító játékos azonosítója (más Modok hívásaihoz)',
@@ -6806,6 +7486,11 @@ const SmartAoEMod = (() => {
             def: 'AoEControlToken',
           },
           controlTokSize: { values: 'méret mezőkben / többoldalú token oldala', def: '1 / alapértelmezett' },
+          controlTokColor: {
+            values:
+              'az AoEControlToken célkeresztjének színe: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'a beállítás szerint',
+          },
           isDrawing: { values: 'vezérlőtoken rajz jelzője / tooltip szöveg', def: 'false / nincs' },
           aoeColor: { values: '#RRGGBBAA kitöltés / #RRGGBB körvonal, vagy player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -6871,6 +7556,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Példák',
+        oneTarget: 'Egyetlen célpont, például Inflict Wounds: egymezős terület',
         cube: 'Szabadon lebegő, 20 láb élű kocka',
         cone: 'A varázsló körül forduló 5e kúp',
         fireball: 'Fireball: Ügyesség-mentődobás, fél sebzés, jelölő 0 ÉP-nál',
@@ -6926,8 +7612,12 @@ const SmartAoEMod = (() => {
         heading: 'Tippek és ismert korlátok',
         rows: [
           [
+            'Csökkentett sebzés',
+            'Vidd az egeret egy célpont sebzése fölé az eredménykártyán, és látod, mi változtatta meg, pl. „32 tűz → 16 (ellenállás) → 8 (sikeres mentődobás)”.',
+          ],
+          [
             'Jumpgate rétegezés',
-            'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtoken mindig felül marad, így bármikor mozgathatod.',
+            'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Futtasd ezt: `!smartaoe set aoeLayer auto`, vagy add hozzá a `--aoeLayer|map` paramétert. A vezérlőtoken mindig felül marad, így bármikor mozgathatod. Ha egy terület „Előtér” beállítással nem látszik, a játék Legacy módban van megnyitva, amely nem tudja kirajzolni ezt a réteget: válaszd ezt: „Térkép”.',
           ],
           [
             'Lassú újrarajzolás',
@@ -7068,6 +7758,33 @@ const SmartAoEMod = (() => {
         label: 'Mostra il messaggio di avvio al caricamento',
         desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox API.',
       },
+      controlTokColor: {
+        label: 'Colore del token di controllo',
+        desc: 'Colore del token di controllo di SmartAoE (il mirino), perché risalti su mappe e aree. «Predefinito» mantiene l’immagine del personaggio AoEControlToken.',
+        options: {
+          default: 'Predefinito',
+          red: 'Rosso',
+          blue: 'Blu',
+          cyan: 'Ciano',
+          green: 'Verde',
+          yellow: 'Giallo',
+          orange: 'Arancione',
+          purple: 'Viola',
+          pink: 'Rosa',
+          white: 'Bianco',
+          black: 'Nero',
+        },
+      },
+      aoeLayer: {
+        label: 'Livello dell’area',
+        desc: 'Livello su cui vengono disegnate le aree. Automatico è il livello mappa nelle partite Jumpgate, così i quadretti non coprono i token, e il livello dei token nelle partite Legacy. Primo piano (solo Jumpgate) è sopra i token. Roll20 lo attenua per chi ha un proprio token sotto.',
+        options: {
+          auto: 'Automatico',
+          map: 'Mappa',
+          tokens: 'Token',
+          foreground: 'Primo piano',
+        },
+      },
       defaultParameters: {
         label: 'Parametri predefiniti',
         hint: 'scrivi none per svuotare',
@@ -7136,6 +7853,8 @@ const SmartAoEMod = (() => {
       restored: 'Ripristinati: {names}',
     },
     messages: {
+      noForeground:
+        'Solo le partite Jumpgate hanno un livello in primo piano, quindi le aree vengono disegnate sul livello mappa.',
       helpLink: 'Apri la dispensa di aiuto di SmartAoE',
       helpMissing: 'Impossibile creare la dispensa di aiuto; vedi la console API.',
       cacheCleared:
@@ -7202,8 +7921,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: '{alias} insufficiente! {alias} attuale = {current}, costo = {cost}',
       createFailed: 'Roll20 non è riuscito a creare il disegno dell’area, quindi l’area non è stata creata.',
       offMap: 'Il --offset indicato porterebbe il token di controllo fuori dalla mappa.',
+      size: 'Scrivi --size come larghezza totale di un cerchio o di un quadrato, per esempio --size|5ft. Per le altre forme usa --radius.',
       selfShape:
         'Solo un cerchio o un quadrato fluttuante con un raggio fisso può usare --controlTokName|self (per esempio --aoeType|circle, float con --radius|15ft).',
+      controlTokColor: '--controlTokColor richiede uno di questi colori: {colours}.',
       noControlCharacter: 'Il personaggio «{name}» deve essere nel diario con un token predefinito.',
       noDefaultToken: 'Il personaggio «{name}» non ha un token predefinito, quindi l’area non è stata creata.',
       remakeCharacter:
@@ -7224,7 +7945,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Il valore di --turnorder non è un numero, quindi si usa 0.',
       turnFormula: 'La formula di --turnorder non è un numero, quindi viene omessa.',
       blockedBy: 'Valore di --blockedBy sconosciuto. Usa walls, "walls, spread" o none.',
-      layer: 'Valore di --aoeLayer sconosciuto. Usa objects, token, gm o map.',
+      layer: 'Valore di --aoeLayer sconosciuto. Usa objects, token, gm, map o foreground.',
       ignore: 'Scrivi --ignore come --ignore|nomeAttributo,valore.',
       unknownParameter: 'Parametro sconosciuto: --{name}.',
       inlineRoll:
@@ -7241,6 +7962,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Bersaglio_{n}',
       editQuery: 'Danni per {name} (x per escludere il bersaglio)',
       editTitle: 'Modifica i danni o escludi questo bersaglio',
+      resistance: 'resistenza',
+      vulnerability: 'vulnerabilità',
+      immunity: 'immunità',
+      savePassed: 'tiro salvezza riuscito',
       nothingSet:
         'Questa AoE non ha né tiro salvezza né danni impostati, quindi non è stato tirato nulla. Aggiungili con --dc, --saveFormula, --damageFormula1.',
     },
@@ -7320,6 +8045,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'numero con unità (30ft, 6u), numero semplice = pixel, oppure variable', def: 'variable' },
+          size: {
+            values:
+              'larghezza totale di un cerchio o di un quadrato (5ft è un quadretto da 5 ft); --radius è metà della larghezza',
+            def: 'nessuna',
+          },
           width: { values: 'spessore del muro (solo wall)', def: '1 quadretto' },
           origin: { values: 'center, nearest, oppure "nearest, face"', def: 'center' },
           offset: { values: 'spostamento x, y dell’origine rispetto all’incantatore, in quadretti', def: '0, 0' },
@@ -7332,8 +8062,8 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token, gm o map (map evita il problema dei livelli di Jumpgate)',
-            def: 'objects',
+            values: 'objects/token, gm, map o foreground (map evita il problema dei livelli di Jumpgate)',
+            def: 'dall’impostazione',
           },
           ids: {
             values: 'id del token dell’incantatore / id del giocatore che controlla (per chiamate da altre Mod)',
@@ -7346,6 +8076,11 @@ const SmartAoEMod = (() => {
           controlTokSize: {
             values: 'dimensione in quadretti / faccia di un token a più facce',
             def: '1 / predefinita',
+          },
+          controlTokColor: {
+            values:
+              'colore del mirino di AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'dall’impostazione',
           },
           isDrawing: {
             values: 'flag di disegno del token di controllo / testo del suggerimento',
@@ -7418,6 +8153,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Esempi',
+        oneTarget: 'Un solo bersaglio, come Inflict Wounds: un’area di un quadretto',
         cube: 'Cubo di 20 ft che fluttua liberamente',
         cone: 'Cono 5e che ruota attorno all’incantatore',
         fireball: 'Fireball: tiro salvezza su DES, metà danni, segnalino a 0 PF',
@@ -7473,8 +8209,12 @@ const SmartAoEMod = (() => {
         heading: 'Consigli e limiti noti',
         rows: [
           [
+            'Danni ridotti',
+            'Passa il mouse sui danni di un bersaglio nel riquadro dei risultati per vedere che cosa li ha cambiati, ad es. «32 fuoco → 16 (resistenza) → 8 (tiro salvezza riuscito)».',
+          ],
+          [
             'Livelli in Jumpgate',
-            'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo.',
+            'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Esegui `!smartaoe set aoeLayer auto` o aggiungi `--aoeLayer|map`. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo. Se un’area su «Primo piano» non si vede, la partita è aperta in Legacy, che non può disegnare quel livello: scegli «Mappa».',
           ],
           [
             'Ridisegno lento',
@@ -7615,6 +8355,33 @@ const SmartAoEMod = (() => {
         label: '起動時に準備完了メッセージを表示',
         desc: 'API サンドボックスの起動時に毎回、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
+      controlTokColor: {
+        label: 'コントロール・トークンの色',
+        desc: 'SmartAoE のコントロール・トークン（照準）の色です。マップや範囲の上でも見やすくなります。「デフォルト」ではキャラクター AoEControlToken の画像をそのまま使います。',
+        options: {
+          default: 'デフォルト',
+          red: '赤',
+          blue: '青',
+          cyan: 'シアン',
+          green: '緑',
+          yellow: '黄',
+          orange: 'オレンジ',
+          purple: '紫',
+          pink: 'ピンク',
+          white: '白',
+          black: '黒',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE のレイヤー',
+        desc: '範囲を描くレイヤーです。「自動」は、Jumpgate のゲームではマスがトークンを覆わないようにマップ・レイヤー、Legacy のゲームではトークン・レイヤーになります。「前景」（Jumpgate のみ）はトークンの上に描きます。自分のトークンがその下にある人には、Roll20 が薄く表示します。',
+        options: {
+          auto: '自動',
+          map: 'マップ',
+          tokens: 'トークン',
+          foreground: '前景',
+        },
+      },
       defaultParameters: {
         label: 'デフォルトのパラメーター',
         hint: '消去するには none と入力',
@@ -7682,6 +8449,7 @@ const SmartAoEMod = (() => {
       restored: '戻しました：{names}',
     },
     messages: {
+      noForeground: '前景レイヤーがあるのは Jumpgate のゲームだけなので、AoE は代わりにマップ・レイヤーに描かれます。',
       helpLink: 'SmartAoE ヘルプ・ハンドアウトを開く',
       helpMissing: 'ヘルプ・ハンドアウトを作成できませんでした。API コンソールを確認してください。',
       cacheCleared:
@@ -7746,8 +8514,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: '{alias} が足りません！ 現在の {alias} = {current}、コスト = {cost}',
       createFailed: 'Roll20 が AoE の図形を作成できなかったため、AoE は作成されませんでした。',
       offMap: '指定された --offset ではコントロール・トークンがマップの外に出てしまいます。',
+      size: '--size には円か正方形の全幅を書いてください（例：--size|5ft）。その他の形には --radius を使います。',
       selfShape:
         '--controlTokName|self を使えるのは、半径が決まった浮動する円か正方形だけです（例：--aoeType|circle, float と --radius|15ft）。',
+      controlTokColor: '--controlTokColor には次の色のどれかを指定してください：{colours}。',
       noControlCharacter: 'キャラクター「{name}」がデフォルト・トークン付きでジャーナルにある必要があります。',
       noDefaultToken: 'キャラクター「{name}」にデフォルト・トークンがないため、AoE を作成できませんでした。',
       remakeCharacter:
@@ -7768,7 +8538,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder の値が数値ではないため、0 を使います。',
       turnFormula: '--turnorder の式が数値ではないため、省略します。',
       blockedBy: '不明な --blockedBy の値です。walls、"walls, spread" または none を使ってください。',
-      layer: '不明な --aoeLayer の値です。objects、token、gm または map を使ってください。',
+      layer: '不明な --aoeLayer の値です。objects、token、gm、map または foreground を使ってください。',
       ignore: '--ignore は --ignore|attributeName,value の形で書いてください。',
       unknownParameter: '不明なパラメーター：--{name}。',
       inlineRoll:
@@ -7785,6 +8555,10 @@ const SmartAoEMod = (() => {
       unnamed: '対象_{n}',
       editQuery: '{name} へのダメージ（x で対象から外す）',
       editTitle: 'ダメージを変更するか、この対象を外す',
+      resistance: '抵抗',
+      vulnerability: '脆弱性',
+      immunity: '完全耐性',
+      savePassed: 'セーヴ成功',
       nothingSet:
         'このAoEにはセーヴもダメージも設定されていないため、何もロールされませんでした。--dc, --saveFormula, --damageFormula1 で追加してください。',
     },
@@ -7864,6 +8638,7 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: '単位付きの数値（30ft、6u）、単位なしの数値 = ピクセル、または variable', def: 'variable' },
+          size: { values: '円か正方形の全幅（5ft は5フィートのマス1つ分）。--radius は幅の半分です', def: 'none' },
           width: { values: '壁の厚さ（wall のみ）', def: '1 マス' },
           origin: { values: 'center、nearest、または "nearest, face"', def: 'center' },
           offset: { values: '術者からの起点の x, y オフセット（グリッドのマス単位）', def: '0, 0' },
@@ -7876,12 +8651,17 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token、gm または map（map なら Jumpgate の重なり順の問題を避けられる）',
-            def: 'objects',
+            values: 'objects/token、gm、map または foreground（map なら Jumpgate の重なり順の問題を避けられる）',
+            def: '設定に従う',
           },
           ids: { values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）', def: '選択' },
           controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
           controlTokSize: { values: 'マス単位のサイズ／多面トークンの面', def: '1 ／ デフォルト' },
+          controlTokColor: {
+            values:
+              'AoEControlToken の照準の色：default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: '設定に従う',
+          },
           isDrawing: { values: 'コントロール・トークンの描画フラグ／ツールチップの文', def: 'false ／ none' },
           aoeColor: { values: '#RRGGBBAA の塗り／#RRGGBB の輪郭、または player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'グリッド線の色（アルファ 00 で非表示）／塗りなしの輪郭', def: '#000000 / false' },
@@ -7935,6 +8715,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: '例',
+        oneTarget: 'Inflict Wounds のような単体対象：1マスの範囲',
         cube: '自由に浮動する20フィートの立方体',
         cone: '術者の周りを回る5eの円錐形',
         fireball: 'Fireball：【敏捷力】セーヴ、半減ダメージ、HP 0 マーカー',
@@ -7990,8 +8771,12 @@ const SmartAoEMod = (() => {
         heading: 'ヒントと既知の制限',
         rows: [
           [
+            'ダメージの軽減',
+            '結果カードで対象のダメージにマウスを重ねると、何によって変わったかが表示されます。例：「32 火 → 16 (抵抗) → 8 (セーヴ成功)」',
+          ],
+          [
             'Jumpgate の重なり順',
-            'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。',
+            'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`!smartaoe set aoeLayer auto` を実行するか、`--aoeLayer|map` を付けてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。「前景」の範囲が表示されない場合、ゲームはそのレイヤーを描けない Legacy で開かれています。「マップ」を選んでください。',
           ],
           [
             '再描画が遅い',
@@ -8129,6 +8914,33 @@ const SmartAoEMod = (() => {
         label: '시작 시 준비 메시지 표시',
         desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
+      controlTokColor: {
+        label: '컨트롤 토큰 색',
+        desc: 'SmartAoE의 컨트롤 토큰(조준점) 색입니다. 지도와 범위 위에서 잘 보이게 합니다. "기본"은 AoEControlToken 캐릭터의 이미지를 그대로 씁니다.',
+        options: {
+          default: '기본',
+          red: '빨강',
+          blue: '파랑',
+          cyan: '청록',
+          green: '초록',
+          yellow: '노랑',
+          orange: '주황',
+          purple: '보라',
+          pink: '분홍',
+          white: '하양',
+          black: '검정',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE 레이어',
+        desc: '범위를 그리는 레이어입니다. 자동은 Jumpgate 게임에서는 칸이 토큰을 가리지 않도록 맵 레이어, Legacy 게임에서는 토큰 레이어입니다. 전경(Jumpgate 전용)은 토큰 위에 그려집니다. 자신의 토큰이 그 아래에 있는 사람에게는 Roll20이 흐리게 표시합니다.',
+        options: {
+          auto: '자동',
+          map: '맵',
+          tokens: '토큰',
+          foreground: '전경',
+        },
+      },
       defaultParameters: {
         label: '기본 매개변수',
         hint: '지우려면 none 입력',
@@ -8194,6 +9006,7 @@ const SmartAoEMod = (() => {
       restored: '복귀함: {names}',
     },
     messages: {
+      noForeground: '전경 레이어는 Jumpgate 게임에만 있으므로 AoE를 대신 맵 레이어에 그립니다.',
       helpLink: 'SmartAoE 도움말 핸드아웃 열기',
       helpMissing: '도움말 핸드아웃을 만들 수 없습니다. API 콘솔을 확인하세요.',
       cacheCleared: 'SmartAoE 캐시를 지우고 모든 AoE의 연결을 해제했습니다. 맵에 남아 있는 AoE는 직접 삭제해야 합니다.',
@@ -8252,8 +9065,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: '{alias}이(가) 부족합니다! 현재 {alias} = {current}, 비용 = {cost}',
       createFailed: 'Roll20이 AoE 그림을 만들 수 없어 AoE를 만들지 않았습니다.',
       offMap: '지정한 --offset으로는 컨트롤 토큰이 맵 밖으로 나갑니다.',
+      size: '--size에는 원이나 정사각형의 전체 너비를 쓰세요(예: --size|5ft). 다른 모양에는 --radius를 쓰세요.',
       selfShape:
         '--controlTokName|self는 반경이 정해진 떠 있는 원이나 정사각형만 쓸 수 있습니다(예: --aoeType|circle, float와 --radius|15ft).',
+      controlTokColor: '--controlTokColor에는 다음 색 중 하나가 필요합니다: {colours}.',
       noControlCharacter: '캐릭터 "{name}"이(가) 기본 토큰과 함께 저널에 있어야 합니다.',
       noDefaultToken: '캐릭터 "{name}"에 기본 토큰이 없어 AoE를 만들 수 없었습니다.',
       remakeCharacter:
@@ -8272,7 +9087,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder 값이 숫자가 아니므로 0을 씁니다.',
       turnFormula: '--turnorder 공식이 숫자가 아니므로 생략합니다.',
       blockedBy: '알 수 없는 --blockedBy 값입니다. walls, "walls, spread" 또는 none을 쓰세요.',
-      layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm 또는 map을 쓰세요.',
+      layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm, map 또는 foreground를 쓰세요.',
       ignore: '--ignore는 --ignore|attributeName,value 형식으로 쓰세요.',
       unknownParameter: '알 수 없는 매개변수: --{name}.',
       inlineRoll:
@@ -8289,6 +9104,10 @@ const SmartAoEMod = (() => {
       unnamed: '대상_{n}',
       editQuery: '{name}의 피해 (x는 제외)',
       editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
+      resistance: '저항',
+      vulnerability: '취약성',
+      immunity: '면역',
+      savePassed: '내성 성공',
       nothingSet:
         '이 AoE에는 내성이나 피해가 설정되어 있지 않아 아무것도 굴리지 않았습니다. --dc, --saveFormula, --damageFormula1(으)로 추가하세요.',
     },
@@ -8366,6 +9185,7 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: '단위가 있는 숫자(30ft, 6u), 단위 없는 숫자 = 픽셀, 또는 variable', def: 'variable' },
+          size: { values: '원이나 정사각형의 전체 너비(5ft는 5피트 칸 하나), --radius는 너비의 절반', def: 'none' },
           width: { values: '벽 두께(wall 전용)', def: '1칸' },
           origin: { values: 'center, nearest, 또는 "nearest, face"', def: 'center' },
           offset: { values: '시전자로부터 시작점의 x, y 오프셋(격자 칸 단위)', def: '0, 0' },
@@ -8377,10 +9197,18 @@ const SmartAoEMod = (() => {
             values: 'walls(벽과 닫힌 문에서 멈춤), "walls, spread"(모퉁이를 돌아 퍼지기도 함) 또는 none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm 또는 map(map은 Jumpgate 레이어 문제를 피함)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map 또는 foreground(map은 Jumpgate 레이어 문제를 피함)',
+            def: '설정에 따름',
+          },
           ids: { values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)', def: '선택' },
           controlTokName: { values: '기본 토큰을 쓸 캐릭터, 또는 self', def: 'AoEControlToken' },
           controlTokSize: { values: '칸 단위 크기 / 여러 면 토큰의 면', def: '1 / 기본' },
+          controlTokColor: {
+            values:
+              'AoEControlToken 조준점의 색: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: '설정에 따름',
+          },
           isDrawing: { values: '컨트롤 토큰 그림 플래그 / 툴팁 텍스트', def: 'false / none' },
           aoeColor: { values: '#RRGGBBAA 채우기 / #RRGGBB 윤곽선, 또는 player', def: '#ff000050 / #ff0000' },
           gridColor: { values: '격자선 색(알파 00은 숨김) / 채우기 없는 윤곽선', def: '#000000 / false' },
@@ -8433,6 +9261,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: '예시',
+        oneTarget: 'Inflict Wounds처럼 대상이 하나일 때: 한 칸짜리 범위',
         cube: '자유롭게 떠 있는 20피트 정육면체',
         cone: '시전자 주위를 도는 5e 원뿔',
         fireball: 'Fireball: 민첩 내성 굴림, 절반 피해, HP 0 마커',
@@ -8487,8 +9316,12 @@ const SmartAoEMod = (() => {
         heading: '팁과 알려진 제한',
         rows: [
           [
+            '줄어든 피해',
+            '결과 카드에서 대상의 피해 위에 마우스를 올리면 무엇이 피해를 바꾸었는지 보입니다. 예: "32 화염 → 16 (저항) → 8 (내성 성공)"',
+          ],
+          [
             'Jumpgate 레이어',
-            'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다.',
+            'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `!smartaoe set aoeLayer auto`를 실행하거나 `--aoeLayer|map`을 붙이세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다. ‘전경’에 그린 범위가 보이지 않으면 게임이 그 레이어를 그릴 수 없는 Legacy로 열려 있는 것입니다. ‘맵’을(를) 선택하세요.',
           ],
           [
             '다시 그리기가 느릴 때',
@@ -8623,6 +9456,33 @@ const SmartAoEMod = (() => {
         label: 'Pokazuj komunikat gotowości przy starcie',
         desc: 'Szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie piaskownicy API.',
       },
+      controlTokColor: {
+        label: 'Kolor żetonu sterującego',
+        desc: 'Kolor własnego żetonu sterującego SmartAoE (celownika), aby był widoczny na mapach i obszarach. „Domyślny” zachowuje obraz postaci AoEControlToken.',
+        options: {
+          default: 'Domyślny',
+          red: 'Czerwony',
+          blue: 'Niebieski',
+          cyan: 'Cyjan',
+          green: 'Zielony',
+          yellow: 'Żółty',
+          orange: 'Pomarańczowy',
+          purple: 'Fioletowy',
+          pink: 'Różowy',
+          white: 'Biały',
+          black: 'Czarny',
+        },
+      },
+      aoeLayer: {
+        label: 'Warstwa AoE',
+        desc: 'Warstwa, na której rysowane są obszary. Automatyczna to warstwa mapy w grach Jumpgate, żeby pola nie zasłaniały żetonów, i warstwa żetonów w grach Legacy. Pierwszy plan (tylko Jumpgate) jest nad żetonami. Roll20 przygasza go każdemu, kto ma pod nim własny żeton.',
+        options: {
+          auto: 'Automatyczna',
+          map: 'Mapa',
+          tokens: 'Żetony',
+          foreground: 'Pierwszy plan',
+        },
+      },
       defaultParameters: {
         label: 'Parametry domyślne',
         hint: 'wpisanie none czyści parametry',
@@ -8688,6 +9548,7 @@ const SmartAoEMod = (() => {
       restored: 'Przywrócono: {names}',
     },
     messages: {
+      noForeground: 'Warstwę pierwszego planu mają tylko gry Jumpgate, więc AoE są rysowane na warstwie mapy.',
       helpLink: 'Otwórz materiał pomocy SmartAoE',
       helpMissing: 'Nie udało się utworzyć materiału pomocy; zobacz konsolę API.',
       cacheCleared:
@@ -8749,8 +9610,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Za mało {alias}! Obecnie {alias} = {current}, koszt = {cost}',
       createFailed: 'Roll20 nie mógł utworzyć rysunku AoE, więc AoE nie zostało utworzone.',
       offMap: 'Podany --offset umieściłby żeton sterujący poza mapą.',
+      size: 'Podaj --size jako pełną szerokość koła lub kwadratu, na przykład --size|5ft. Do innych kształtów użyj --radius.',
       selfShape:
         'Tylko pływające koło lub kwadrat o ustalonym promieniu może używać --controlTokName|self (na przykład --aoeType|circle, float z --radius|15ft).',
+      controlTokColor: '--controlTokColor wymaga jednego z tych kolorów: {colours}.',
       noControlCharacter: 'Postać „{name}” musi być w dzienniku i mieć domyślny żeton.',
       noDefaultToken: 'Postać „{name}” nie ma domyślnego żetonu, więc AoE nie zostało utworzone.',
       remakeCharacter:
@@ -8771,7 +9634,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Wartość --turnorder nie jest liczbą, więc użyto 0.',
       turnFormula: 'Formuła --turnorder nie jest liczbą, więc została pominięta.',
       blockedBy: 'Nieznana wartość --blockedBy. Użyj walls, „walls, spread” albo none.',
-      layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm albo map.',
+      layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm, map albo foreground.',
       ignore: 'Wpisz --ignore jako --ignore|attributeName,value.',
       unknownParameter: 'Nieznany parametr: --{name}.',
       inlineRoll:
@@ -8788,6 +9651,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Cel_{n}',
       editQuery: 'Obrażenia: {name} (x pomija cel)',
       editTitle: 'Zmień obrażenia albo pomiń ten cel',
+      resistance: 'odporność',
+      vulnerability: 'podatność',
+      immunity: 'niewrażliwość',
+      savePassed: 'udany rzut obronny',
       nothingSet:
         'Ten AoE nie ma ustawionego rzutu obronnego ani obrażeń, więc nic nie rzucono. Dodaj je za pomocą --dc, --saveFormula, --damageFormula1.',
     },
@@ -8867,6 +9734,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'liczba z jednostkami (30ft, 6u), sama liczba = piksele, albo variable', def: 'variable' },
+          size: {
+            values: 'pełna szerokość koła lub kwadratu (5ft to jedno pole 5 st.); --radius to połowa szerokości',
+            def: 'brak',
+          },
           width: { values: 'grubość ściany (tylko wall)', def: '1 pole' },
           origin: { values: 'center, nearest albo „nearest, face”', def: 'center' },
           offset: { values: 'przesunięcie x, y punktu początkowego od czarującego, w polach siatki', def: '0, 0' },
@@ -8879,13 +9750,21 @@ const SmartAoEMod = (() => {
               'walls (zatrzymuje się na ścianach i zamkniętych drzwiach), „walls, spread” (też opływa narożniki) albo none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm albo map (map omija problem warstw w Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map albo foreground (map omija problem warstw w Jumpgate)',
+            def: 'z ustawienia',
+          },
           ids: {
             values: 'id żetonu czarującego / id sterującego gracza (dla wywołań z innych Modów)',
             def: 'zaznaczenie',
           },
           controlTokName: { values: 'postać, której domyślny żeton jest używany, albo self', def: 'AoEControlToken' },
           controlTokSize: { values: 'rozmiar w polach / strona żetonu wielostronnego', def: '1 / domyślna' },
+          controlTokColor: {
+            values:
+              'kolor celownika AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'z ustawienia',
+          },
           isDrawing: { values: 'flaga rysunku żetonu sterującego / tekst podpowiedzi', def: 'false / brak' },
           aoeColor: { values: '#RRGGBBAA wypełnienie / #RRGGBB obrys, albo player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'kolor linii siatki (alfa 00 ukrywa) / obrys bez wypełnienia', def: '#000000 / false' },
@@ -8948,6 +9827,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Przykłady',
+        oneTarget: 'Jeden cel, na przykład Inflict Wounds: obszar jednego pola',
         cube: 'Swobodnie pływający sześcian 20 st.',
         cone: 'Stożek 5e obracający się wokół czarującego',
         fireball: 'Fireball: rzut obronny ZRC, połowa obrażeń, znacznik 0 PW',
@@ -9006,8 +9886,12 @@ const SmartAoEMod = (() => {
         heading: 'Wskazówki i znane ograniczenia',
         rows: [
           [
+            'Zmniejszone obrażenia',
+            'Najedź myszą na obrażenia celu na karcie wyników, aby zobaczyć, co je zmieniło, np. „32 ogień → 16 (odporność) → 8 (udany rzut obronny)”.',
+          ],
+          [
             'Warstwy w Jumpgate',
-            'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć.',
+            'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Uruchom `!smartaoe set aoeLayer auto` albo dodaj `--aoeLayer|map`. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć. Jeśli obszar przy ustawieniu „Pierwszy plan” się nie pokazuje, gra jest otwarta w Legacy, które nie potrafi narysować tej warstwy: wybierz „Mapa”.',
           ],
           [
             'Powolne rysowanie',
@@ -9148,6 +10032,33 @@ const SmartAoEMod = (() => {
         label: 'Mostrar a mensagem de pronto ao carregar',
         desc: 'Sussurra ao Mestre de Jogo um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arrancar.',
       },
+      controlTokColor: {
+        label: 'Cor do token de controlo',
+        desc: 'Cor do token de controlo do SmartAoE (a mira), para que se destaque nos mapas e áreas. “Predefinido” mantém a imagem da personagem AoEControlToken.',
+        options: {
+          default: 'Predefinido',
+          red: 'Vermelho',
+          blue: 'Azul',
+          cyan: 'Ciano',
+          green: 'Verde',
+          yellow: 'Amarelo',
+          orange: 'Laranja',
+          purple: 'Roxo',
+          pink: 'Rosa',
+          white: 'Branco',
+          black: 'Preto',
+        },
+      },
+      aoeLayer: {
+        label: 'Camada da AoE',
+        desc: 'Camada em que as áreas são desenhadas. Automática é a camada do mapa nos jogos Jumpgate, para que os quadrados não tapem os tokens, e a camada de tokens nos jogos Legacy. Primeiro plano (só no Jumpgate) fica por cima dos tokens. O Roll20 esbate-o para quem tem um token próprio por baixo.',
+        options: {
+          auto: 'Automática',
+          map: 'Mapa',
+          tokens: 'Tokens',
+          foreground: 'Primeiro plano',
+        },
+      },
       defaultParameters: {
         label: 'Parâmetros predefinidos',
         hint: 'escreva none para limpar',
@@ -9216,6 +10127,8 @@ const SmartAoEMod = (() => {
       restored: 'Trazidos de volta: {names}',
     },
     messages: {
+      noForeground:
+        'Só os jogos Jumpgate têm camada de primeiro plano, por isso as AoE são desenhadas na camada do mapa.',
       helpLink: 'Abrir o folheto de ajuda do SmartAoE',
       helpMissing: 'Não foi possível criar o folheto de ajuda; veja a consola da API.',
       cacheCleared:
@@ -9281,8 +10194,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
       createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, por isso a AoE não foi criada.',
       offMap: 'O --offset indicado poria o token de controlo fora do mapa.',
+      size: 'Escreva --size como a largura total de um círculo ou quadrado, por exemplo --size|5ft. Para outras formas, use --radius.',
       selfShape:
         'Só um círculo ou quadrado flutuante com raio definido pode usar --controlTokName|self (por exemplo --aoeType|circle, float com --radius|15ft).',
+      controlTokColor: '--controlTokColor precisa de uma destas cores: {colours}.',
       noControlCharacter: 'A personagem "{name}" tem de estar no diário com um token predefinido.',
       noDefaultToken: 'A personagem "{name}" não tem um token predefinido, por isso não foi possível criar a AoE.',
       remakeCharacter:
@@ -9303,7 +10218,7 @@ const SmartAoEMod = (() => {
       turnValue: 'O valor de --turnorder não é um número, por isso é usado 0.',
       turnFormula: 'A fórmula de --turnorder não é um número, por isso é deixada de fora.',
       blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
-      layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm ou map.',
+      layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
       ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
       unknownParameter: 'Parâmetro desconhecido: --{name}.',
       inlineRoll:
@@ -9320,6 +10235,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Alvo_{n}',
       editQuery: 'Dano de {name} (x deixa de fora)',
       editTitle: 'Altere o dano ou deixe este alvo de fora',
+      resistance: 'resistência',
+      vulnerability: 'vulnerabilidade',
+      immunity: 'imunidade',
+      savePassed: 'teste bem-sucedido',
       nothingSet:
         'Esta AoE não tem teste de resistência nem dano definidos, por isso nada foi lançado. Adicione-os com --dc, --saveFormula, --damageFormula1.',
     },
@@ -9403,6 +10322,11 @@ const SmartAoEMod = (() => {
             values: 'número com unidades (30ft, 6u), número sem unidades = píxeis, ou variable',
             def: 'variable',
           },
+          size: {
+            values:
+              'largura total de um círculo ou quadrado (5ft é um quadrado de 5 ft da grelha); --radius é metade da largura',
+            def: 'nenhum',
+          },
           width: { values: 'espessura da parede (só wall)', def: '1 quadrado' },
           origin: { values: 'center, nearest, ou "nearest, face"', def: 'center' },
           offset: { values: 'desvio x, y da origem em relação ao conjurador, em quadrados da grelha', def: '0, 0' },
@@ -9415,8 +10339,8 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token, gm ou map (map evita o problema de camadas do Jumpgate)',
-            def: 'objects',
+            values: 'objects/token, gm, map ou foreground (map evita o problema de camadas do Jumpgate)',
+            def: 'conforme a definição',
           },
           ids: {
             values: 'id do token do conjurador / id do jogador que controla (para chamadas de outros Mods)',
@@ -9424,6 +10348,11 @@ const SmartAoEMod = (() => {
           },
           controlTokName: { values: 'personagem cujo token predefinido é usado, ou self', def: 'AoEControlToken' },
           controlTokSize: { values: 'tamanho em quadrados / lado de um token de vários lados', def: '1 / predefinido' },
+          controlTokColor: {
+            values:
+              'cor da mira do AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'conforme a definição',
+          },
           isDrawing: { values: 'indicador de desenho do token de controlo / texto da dica', def: 'false / nenhum' },
           aoeColor: { values: '#RRGGBBAA preenchimento / #RRGGBB contorno, ou player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -9492,6 +10421,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Exemplos',
+        oneTarget: 'Um único alvo, como Inflict Wounds: uma área de um quadrado',
         cube: 'Cubo de 20 ft que flutua livremente',
         cone: 'Cone 5e que roda à volta do conjurador',
         fireball: 'Fireball: teste de resistência de DES, metade do dano, marcador de 0 PV',
@@ -9547,8 +10477,12 @@ const SmartAoEMod = (() => {
         heading: 'Dicas e limitações conhecidas',
         rows: [
           [
+            'Dano reduzido',
+            'Passe o rato sobre o dano de um alvo no cartão de resultados para ver o que o alterou, por exemplo «32 fogo → 16 (resistência) → 8 (teste bem-sucedido)».',
+          ],
+          [
             'Camadas no Jumpgate',
-            'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. O token de controlo fica sempre por cima, por isso pode sempre movê-lo.',
+            'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Execute `!smartaoe set aoeLayer auto` ou acrescente `--aoeLayer|map`. O token de controlo fica sempre por cima, por isso pode sempre movê-lo. Se uma área em «Primeiro plano» não aparecer, o jogo está aberto no Legacy, que não consegue desenhar essa camada: escolha «Mapa».',
           ],
           [
             'Lento a redesenhar',
@@ -9689,6 +10623,33 @@ const SmartAoEMod = (() => {
         label: 'Mostrar a mensagem de pronto ao carregar',
         desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API iniciar.',
       },
+      controlTokColor: {
+        label: 'Cor do token de controle',
+        desc: 'Cor do token de controle do SmartAoE (a mira), para que se destaque nos mapas e áreas. “Padrão” mantém a imagem do personagem AoEControlToken.',
+        options: {
+          default: 'Padrão',
+          red: 'Vermelho',
+          blue: 'Azul',
+          cyan: 'Ciano',
+          green: 'Verde',
+          yellow: 'Amarelo',
+          orange: 'Laranja',
+          purple: 'Roxo',
+          pink: 'Rosa',
+          white: 'Branco',
+          black: 'Preto',
+        },
+      },
+      aoeLayer: {
+        label: 'Camada da AoE',
+        desc: 'Camada em que as áreas são desenhadas. Automática é a camada do mapa nos jogos Jumpgate, para que os quadrados não cubram os tokens, e a camada de tokens nos jogos Legacy. Primeiro plano (só no Jumpgate) fica acima dos tokens. O Roll20 o esmaece para quem tem um token próprio embaixo.',
+        options: {
+          auto: 'Automática',
+          map: 'Mapa',
+          tokens: 'Tokens',
+          foreground: 'Primeiro plano',
+        },
+      },
       defaultParameters: {
         label: 'Parâmetros padrão',
         hint: 'digite none para limpar',
@@ -9756,6 +10717,7 @@ const SmartAoEMod = (() => {
       restored: 'Trazidos de volta: {names}',
     },
     messages: {
+      noForeground: 'Só os jogos Jumpgate têm camada de primeiro plano, então as AoE são desenhadas na camada do mapa.',
       helpLink: 'Abrir o folheto de ajuda do SmartAoE',
       helpMissing: 'Não foi possível criar o folheto de ajuda; veja o console da API.',
       cacheCleared:
@@ -9821,8 +10783,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
       createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, então a AoE não foi criada.',
       offMap: 'O --offset informado colocaria o token de controle fora do mapa.',
+      size: 'Escreva --size como a largura total de um círculo ou quadrado, por exemplo --size|5ft. Para outras formas, use --radius.',
       selfShape:
         'Só um círculo ou quadrado flutuante com raio definido pode usar --controlTokName|self (por exemplo --aoeType|circle, float com --radius|15ft).',
+      controlTokColor: '--controlTokColor precisa de uma destas cores: {colours}.',
       noControlCharacter: 'O personagem "{name}" precisa estar no diário com um token padrão.',
       noDefaultToken: 'O personagem "{name}" não tem um token padrão, por isso não foi possível criar a AoE.',
       remakeCharacter:
@@ -9843,7 +10807,7 @@ const SmartAoEMod = (() => {
       turnValue: 'O valor de --turnorder não é um número, então será usado 0.',
       turnFormula: 'A fórmula de --turnorder não é um número, então foi deixada de fora.',
       blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
-      layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm ou map.',
+      layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
       ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
       unknownParameter: 'Parâmetro desconhecido: --{name}.',
       inlineRoll:
@@ -9860,6 +10824,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Alvo_{n}',
       editQuery: 'Dano de {name} (x deixa de fora)',
       editTitle: 'Altere o dano ou deixe este alvo de fora',
+      resistance: 'resistência',
+      vulnerability: 'vulnerabilidade',
+      immunity: 'imunidade',
+      savePassed: 'teste bem-sucedido',
       nothingSet:
         'Esta AoE não tem teste nem dano definidos, então nada foi rolado. Adicione-os com --dc, --saveFormula, --damageFormula1.',
     },
@@ -9943,6 +10911,11 @@ const SmartAoEMod = (() => {
             values: 'número com unidades (30ft, 6u), número sem unidade = pixels, ou variable',
             def: 'variable',
           },
+          size: {
+            values:
+              'largura total de um círculo ou quadrado (5ft é um quadrado de 5 ft da grade); --radius é metade da largura',
+            def: 'nenhum',
+          },
           width: { values: 'espessura da parede (só wall)', def: '1 quadrado' },
           origin: { values: 'center, nearest, ou "nearest, face"', def: 'center' },
           offset: {
@@ -9958,8 +10931,8 @@ const SmartAoEMod = (() => {
             def: 'none',
           },
           aoeLayer: {
-            values: 'objects/token, gm ou map (map evita o problema de camadas do Jumpgate)',
-            def: 'objects',
+            values: 'objects/token, gm, map ou foreground (map evita o problema de camadas do Jumpgate)',
+            def: 'conforme a configuração',
           },
           ids: {
             values: 'id do token do conjurador / id do jogador que controla (para chamadas de outros Mods)',
@@ -9967,6 +10940,11 @@ const SmartAoEMod = (() => {
           },
           controlTokName: { values: 'personagem cujo token padrão é usado, ou self', def: 'AoEControlToken' },
           controlTokSize: { values: 'tamanho em quadrados / lado de um token de vários lados', def: '1 / padrão' },
+          controlTokColor: {
+            values:
+              'cor da mira do AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'conforme a configuração',
+          },
           isDrawing: { values: 'flag de desenho do token de controle / texto da dica', def: 'false / nenhum' },
           aoeColor: { values: '#RRGGBBAA preenchimento / #RRGGBB contorno, ou player', def: '#ff000050 / #ff0000' },
           gridColor: {
@@ -10029,6 +11007,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Exemplos',
+        oneTarget: 'Um único alvo, como Inflict Wounds: uma área de um quadrado',
         cube: 'Cubo de 20 ft que flutua livremente',
         cone: 'Cone 5e que gira em torno do conjurador',
         fireball: 'Fireball: teste de DES, metade do dano, marcador de 0 PV',
@@ -10084,8 +11063,12 @@ const SmartAoEMod = (() => {
         heading: 'Dicas e limitações conhecidas',
         rows: [
           [
+            'Dano reduzido',
+            'Passe o mouse sobre o dano de um alvo no cartão de resultados para ver o que o alterou, por exemplo “32 fogo → 16 (resistência) → 8 (teste bem-sucedido)”.',
+          ],
+          [
             'Camadas no Jumpgate',
-            'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. O token de controle fica sempre por cima, então você sempre pode movê-lo.',
+            'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Execute `!smartaoe set aoeLayer auto` ou adicione `--aoeLayer|map`. O token de controle fica sempre por cima, então você sempre pode movê-lo. Se uma área em “Primeiro plano” não aparecer, o jogo está aberto no Legacy, que não consegue desenhar essa camada: escolha “Mapa”.',
           ],
           [
             'Lento para redesenhar',
@@ -10226,6 +11209,33 @@ const SmartAoEMod = (() => {
         label: 'Показывать сообщение о готовности при загрузке',
         desc: 'Шептать Мастеру короткую карточку с кнопками «Меню», «Справка» и «Настройки» при каждом запуске песочницы API.',
       },
+      controlTokColor: {
+        label: 'Цвет управляющего токена',
+        desc: 'Цвет собственного управляющего токена SmartAoE (прицела), чтобы он выделялся на картах и областях. «По умолчанию» оставляет изображение персонажа AoEControlToken.',
+        options: {
+          default: 'По умолчанию',
+          red: 'Красный',
+          blue: 'Синий',
+          cyan: 'Голубой',
+          green: 'Зелёный',
+          yellow: 'Жёлтый',
+          orange: 'Оранжевый',
+          purple: 'Фиолетовый',
+          pink: 'Розовый',
+          white: 'Белый',
+          black: 'Чёрный',
+        },
+      },
+      aoeLayer: {
+        label: 'Слой AoE',
+        desc: 'Слой, на котором рисуются области. «Автоматически» — это слой карты в играх Jumpgate, чтобы клетки не закрывали токены, и слой токенов в играх Legacy. «Передний план» (только Jumpgate) находится над токенами. Roll20 делает его бледнее для тех, чей токен находится под ним.',
+        options: {
+          auto: 'Автоматически',
+          map: 'Карта',
+          tokens: 'Токены',
+          foreground: 'Передний план',
+        },
+      },
       defaultParameters: {
         label: 'Параметры по умолчанию',
         hint: 'введите none для сброса',
@@ -10292,6 +11302,7 @@ const SmartAoEMod = (() => {
       restored: 'Возвращено: {names}',
     },
     messages: {
+      noForeground: 'Слой переднего плана есть только в играх Jumpgate, поэтому AoE рисуются на слое карты.',
       helpLink: 'Открыть раздаточный материал справки SmartAoE',
       helpMissing: 'Не удалось создать раздаточный материал справки; см. консоль API.',
       cacheCleared: 'Кэш SmartAoE очищен, все AoE отвязаны. AoE, оставшиеся на карте, нужно удалить вручную.',
@@ -10355,8 +11366,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Недостаточно {alias}! Текущее {alias} = {current}, стоимость = {cost}',
       createFailed: 'Roll20 не смог создать рисунок AoE, поэтому AoE не создан.',
       offMap: 'Указанный --offset вывел бы управляющий токен за пределы карты.',
+      size: 'Укажите в --size полную ширину круга или квадрата, например --size|5ft. Для других форм используйте --radius.',
       selfShape:
         'Только плавающий круг или квадрат с заданным радиусом может использовать --controlTokName|self (например, --aoeType|circle, float с --radius|15ft).',
+      controlTokColor: 'Для --controlTokColor нужен один из этих цветов: {colours}.',
       noControlCharacter: 'Персонаж «{name}» должен быть в журнале и иметь токен по умолчанию.',
       noDefaultToken: 'У персонажа «{name}» нет токена по умолчанию, поэтому создать AoE не удалось.',
       remakeCharacter:
@@ -10377,7 +11390,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Значение --turnorder — не число, поэтому используется 0.',
       turnFormula: 'Формула --turnorder — не число, поэтому она пропущена.',
       blockedBy: 'Неизвестное значение --blockedBy. Используйте walls, «walls, spread» или none.',
-      layer: 'Неизвестное значение --aoeLayer. Используйте objects, token, gm или map.',
+      layer: 'Неизвестное значение --aoeLayer. Используйте objects, token, gm, map или foreground.',
       ignore: 'Пишите --ignore как --ignore|attributeName,value.',
       unknownParameter: 'Неизвестный параметр: --{name}.',
       inlineRoll:
@@ -10394,6 +11407,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Цель_{n}',
       editQuery: 'Урон: {name} (x исключает цель)',
       editTitle: 'Изменить урон или исключить эту цель',
+      resistance: 'сопротивление',
+      vulnerability: 'уязвимость',
+      immunity: 'иммунитет',
+      savePassed: 'спасбросок успешен',
       nothingSet:
         'Для этой AoE не заданы ни спасбросок, ни урон, поэтому ничего не бросалось. Добавьте их с помощью --dc, --saveFormula, --damageFormula1.',
     },
@@ -10474,6 +11491,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'число с единицами (30ft, 6u), просто число = пиксели, или variable', def: 'variable' },
+          size: {
+            values: 'полная ширина круга или квадрата (5ft — одна клетка в 5 фт); --radius — половина ширины',
+            def: 'нет',
+          },
           width: { values: 'толщина стены (только wall)', def: '1 клетка' },
           origin: { values: 'center, nearest или «nearest, face»', def: 'center' },
           offset: { values: 'смещение x, y исходной точки от заклинателя, в клетках сетки', def: '0, 0' },
@@ -10485,13 +11506,21 @@ const SmartAoEMod = (() => {
             values: 'walls (останавливается у стен и закрытых дверей), «walls, spread» (ещё и огибает углы) или none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm или map (map обходит проблему слоёв Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map или foreground (map обходит проблему слоёв Jumpgate)',
+            def: 'из настройки',
+          },
           ids: {
             values: 'id токена заклинателя / id управляющего игрока (для вызовов из других модов)',
             def: 'выделение',
           },
           controlTokName: { values: 'персонаж, чей токен по умолчанию используется, или self', def: 'AoEControlToken' },
           controlTokSize: { values: 'размер в клетках / сторона многостороннего токена', def: '1 / по умолчанию' },
+          controlTokColor: {
+            values:
+              'цвет прицела AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'из настройки',
+          },
           isDrawing: { values: 'флаг рисунка управляющего токена / текст подсказки', def: 'false / нет' },
           aoeColor: { values: '#RRGGBBAA заливка / #RRGGBB контур, или player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'цвет линий сетки (альфа 00 скрывает) / контур без заливки', def: '#000000 / false' },
@@ -10554,6 +11583,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Примеры',
+        oneTarget: 'Одна цель, например Inflict Wounds: область в одну клетку',
         cube: 'Свободно плавающий куб 20 фт',
         cone: 'Конус 5e, поворачивающийся вокруг заклинателя',
         fireball: 'Fireball: спасбросок Ловкости, половина урона, маркер при 0 хитов',
@@ -10612,8 +11642,12 @@ const SmartAoEMod = (() => {
         heading: 'Советы и известные ограничения',
         rows: [
           [
+            'Сниженный урон',
+            'Наведите курсор на урон цели на карточке результатов, чтобы увидеть, что его изменило, например «32 огонь → 16 (сопротивление) → 8 (спасбросок успешен)».',
+          ],
+          [
             'Слои в Jumpgate',
-            'В Jumpgate клетки AoE могут перекрывать токены (проблема Roll20). Добавьте `--aoeLayer|map` или обновите страницу браузера. Управляющий токен всегда остаётся сверху, поэтому его всегда можно передвинуть.',
+            'В Jumpgate клетки AoE могут перекрывать токены (проблема Roll20). Выполните `!smartaoe set aoeLayer auto` или добавьте `--aoeLayer|map`. Управляющий токен всегда остаётся сверху, поэтому его всегда можно передвинуть. Если область при значении «Передний план» не видна, игра открыта в Legacy, где этот слой не рисуется: выберите «Карта».',
           ],
           [
             'Медленная перерисовка',
@@ -10754,6 +11788,33 @@ const SmartAoEMod = (() => {
         label: 'Mostrar el mensaje de inicio al cargar',
         desc: 'Susurra al DJ una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
       },
+      controlTokColor: {
+        label: 'Color de la ficha de control',
+        desc: 'Color de la ficha de control propia de SmartAoE (la mira), para que destaque sobre tus mapas y áreas. «Por defecto» mantiene la imagen del personaje AoEControlToken.',
+        options: {
+          default: 'Por defecto',
+          red: 'Rojo',
+          blue: 'Azul',
+          cyan: 'Cian',
+          green: 'Verde',
+          yellow: 'Amarillo',
+          orange: 'Naranja',
+          purple: 'Morado',
+          pink: 'Rosa',
+          white: 'Blanco',
+          black: 'Negro',
+        },
+      },
+      aoeLayer: {
+        label: 'Capa del área',
+        desc: 'Capa en la que se dibujan las áreas. Automática es la capa del mapa en las partidas de Jumpgate, para que las casillas no tapen las fichas, y la capa de fichas en las partidas Legacy. Primer plano (solo Jumpgate) queda por encima de las fichas. Roll20 la atenúa para quien tenga una ficha propia debajo.',
+        options: {
+          auto: 'Automática',
+          map: 'Mapa',
+          tokens: 'Fichas',
+          foreground: 'Primer plano',
+        },
+      },
       defaultParameters: {
         label: 'Parámetros por defecto',
         hint: 'escribe none para vaciarlo',
@@ -10822,6 +11883,8 @@ const SmartAoEMod = (() => {
       restored: 'Recuperadas: {names}',
     },
     messages: {
+      noForeground:
+        'Solo las partidas de Jumpgate tienen capa de primer plano, así que las áreas se dibujan en la capa del mapa.',
       helpLink: 'Abrir el documento de ayuda de SmartAoE',
       helpMissing: 'No se pudo crear el documento de ayuda; consulta la consola de la API.',
       cacheCleared:
@@ -10886,8 +11949,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: '¡No hay suficiente {alias}! {alias} actual = {current}, coste = {cost}',
       createFailed: 'Roll20 no pudo crear el dibujo del área, así que no se creó el área.',
       offMap: 'El --offset indicado dejaría la ficha de control fuera del mapa.',
+      size: 'Escribe --size como el ancho total de un círculo o cuadrado, por ejemplo --size|5ft. Para otras formas, usa --radius.',
       selfShape:
         'Solo un círculo o un cuadrado flotante con un radio fijo puede usar --controlTokName|self (por ejemplo --aoeType|circle, float con --radius|15ft).',
+      controlTokColor: '--controlTokColor necesita uno de estos colores: {colours}.',
       noControlCharacter: 'El personaje «{name}» debe estar en el diario con una ficha por defecto.',
       noDefaultToken: 'El personaje «{name}» no tiene ficha por defecto, así que no se pudo crear el área.',
       remakeCharacter:
@@ -10908,7 +11973,7 @@ const SmartAoEMod = (() => {
       turnValue: 'El valor de --turnorder no es un número, así que se usa 0.',
       turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
       blockedBy: 'Valor de --blockedBy desconocido. Usa walls, "walls, spread" o none.',
-      layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm o map.',
+      layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm, map o foreground.',
       ignore: 'Escribe --ignore como --ignore|nombreAtributo,valor.',
       unknownParameter: 'Parámetro desconocido: --{name}.',
       inlineRoll:
@@ -10925,6 +11990,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Objetivo_{n}',
       editQuery: 'Daño para {name} (x para dejarlo fuera)',
       editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
+      resistance: 'resistencia',
+      vulnerability: 'vulnerabilidad',
+      immunity: 'inmunidad',
+      savePassed: 'salvación superada',
       nothingSet:
         'Esta AoE no tiene salvación ni daño definidos, así que no se ha tirado nada. Añádelos con --dc, --saveFormula, --damageFormula1.',
     },
@@ -11007,6 +12076,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'número con unidades (30ft, 6u), número solo = píxeles, o variable', def: 'variable' },
+          size: {
+            values:
+              'ancho total de un círculo o cuadrado (5ft es una casilla de 5 pies); --radius es la mitad del ancho',
+            def: 'ninguna',
+          },
           width: { values: 'grosor del muro (solo wall)', def: '1 casilla' },
           origin: { values: 'center, nearest o "nearest, face"', def: 'center' },
           offset: { values: 'desplazamiento x, y del origen respecto al lanzador, en casillas', def: '0, 0' },
@@ -11021,13 +12095,21 @@ const SmartAoEMod = (() => {
             values: 'walls (se detiene en muros y puertas cerradas), "walls, spread" (además rodea esquinas) o none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm o map (map evita el problema de capas de Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map o foreground (map evita el problema de capas de Jumpgate)',
+            def: 'según el ajuste',
+          },
           ids: {
             values: 'id de la ficha del lanzador / id del jugador que controla (para llamadas desde otros Mods)',
             def: 'selección',
           },
           controlTokName: { values: 'personaje cuya ficha por defecto se usa, o self', def: 'AoEControlToken' },
           controlTokSize: { values: 'tamaño en casillas / cara de una ficha de varias caras', def: '1 / por defecto' },
+          controlTokColor: {
+            values:
+              'color de la mira de AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'según el ajuste',
+          },
           isDrawing: {
             values: 'indicador de dibujo de la ficha de control / texto de ayuda emergente',
             def: 'false / ninguno',
@@ -11102,6 +12184,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Ejemplos',
+        oneTarget: 'Un solo objetivo, como Inflict Wounds: un área de una casilla',
         cube: 'Cubo de 20 pies que flota libremente',
         cone: 'Cono de 5e que gira alrededor del lanzador',
         fireball: 'Fireball: salvación de DES, mitad de daño, marcador a 0 PG',
@@ -11160,8 +12243,12 @@ const SmartAoEMod = (() => {
         heading: 'Consejos y limitaciones conocidas',
         rows: [
           [
+            'Daño reducido',
+            'Pasa el ratón por encima del daño de un objetivo en la tarjeta de resultados para ver qué lo ha cambiado, p. ej. «32 fuego → 16 (resistencia) → 8 (salvación superada)».',
+          ],
+          [
             'Capas en Jumpgate',
-            'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. La ficha de control se queda siempre encima, así que siempre puedes moverla.',
+            'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Ejecuta `!smartaoe set aoeLayer auto` o añade `--aoeLayer|map`. La ficha de control se queda siempre encima, así que siempre puedes moverla. Si un área en «Primer plano» no se ve, la partida está abierta en Legacy, que no puede dibujar esa capa: elige «Mapa».',
           ],
           [
             'Redibujado lento',
@@ -11302,6 +12389,33 @@ const SmartAoEMod = (() => {
         label: 'Visa startkortet vid laddning',
         desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
+      controlTokColor: {
+        label: 'Kontrolltokens färg',
+        desc: 'Färgen på SmartAoE:s egen kontrolltoken (hårkorset), så att den syns mot kartor och områden. Standard behåller bilden från rollpersonen AoEControlToken.',
+        options: {
+          default: 'Standard',
+          red: 'Röd',
+          blue: 'Blå',
+          cyan: 'Cyan',
+          green: 'Grön',
+          yellow: 'Gul',
+          orange: 'Orange',
+          purple: 'Lila',
+          pink: 'Rosa',
+          white: 'Vit',
+          black: 'Svart',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE-lager',
+        desc: 'Lagret som områdena ritas på. Automatiskt är kartlagret i Jumpgate-spel, så att rutorna inte täcker tokens, och tokenlagret i Legacy-spel. Förgrund (bara Jumpgate) ligger ovanför tokens. Roll20 tonar ner det för den som har en egen token under det.',
+        options: {
+          auto: 'Automatiskt',
+          map: 'Karta',
+          tokens: 'Tokens',
+          foreground: 'Förgrund',
+        },
+      },
       defaultParameters: {
         label: 'Standardparametrar',
         hint: 'skriv none för att rensa',
@@ -11370,6 +12484,7 @@ const SmartAoEMod = (() => {
       restored: 'Hämtade tillbaka: {names}',
     },
     messages: {
+      noForeground: 'Bara Jumpgate-spel har ett förgrundslager, så AoE ritas på kartlagret i stället.',
       helpLink: 'Öppna hjälp-handouten för SmartAoE',
       helpMissing: 'Kunde inte skapa hjälp-handouten; se API-konsolen.',
       cacheCleared:
@@ -11433,8 +12548,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Inte tillräckligt med {alias}! Nuvarande {alias} = {current}, kostnad = {cost}',
       createFailed: 'Roll20 kunde inte skapa AoE-ritningen, så AoE:n skapades inte.',
       offMap: 'Angiven --offset skulle placera kontrolltoken utanför kartan.',
+      size: 'Skriv --size som hela bredden på en cirkel eller kvadrat, till exempel --size|5ft. Använd --radius för andra former.',
       selfShape:
         'Bara en flytande cirkel eller kvadrat med fast radie kan använda --controlTokName|self (till exempel --aoeType|circle, float med --radius|15ft).',
+      controlTokColor: '--controlTokColor behöver en av de här färgerna: {colours}.',
       noControlCharacter: 'Rollpersonen "{name}" måste finnas i journalen med en standardtoken.',
       noDefaultToken: 'Rollpersonen "{name}" har ingen standardtoken, så AoE:n kunde inte skapas.',
       remakeCharacter:
@@ -11455,7 +12572,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Värdet för --turnorder är inte ett tal, så 0 används.',
       turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
       blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
-      layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm eller map.',
+      layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm, map eller foreground.',
       ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
       unknownParameter: 'Okänd parameter: --{name}.',
       inlineRoll:
@@ -11472,6 +12589,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Mål_{n}',
       editQuery: 'Skada för {name} (x hoppar över målet)',
       editTitle: 'Ändra skadan eller hoppa över målet',
+      resistance: 'motstånd',
+      vulnerability: 'sårbarhet',
+      immunity: 'immunitet',
+      savePassed: 'räddningsslag lyckades',
       nothingSet:
         'Denna AoE har varken räddningsslag eller skada, så inget slogs. Lägg till dem med --dc, --saveFormula, --damageFormula1.',
     },
@@ -11552,6 +12673,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'tal med enhet (30ft, 6u), tal utan enhet = pixlar, eller variable', def: 'variable' },
+          size: {
+            values: 'hela bredden på en cirkel eller kvadrat (5ft är en ruta på 5 ft); --radius är halva bredden',
+            def: 'ingen',
+          },
           width: { values: 'väggens tjocklek (bara wall)', def: '1 ruta' },
           origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
           offset: { values: 'x, y-förskjutning av utgångspunkten från besvärjaren, i rutor', def: '0, 0' },
@@ -11563,13 +12688,21 @@ const SmartAoEMod = (() => {
             values: 'walls (stannar vid väggar och stängda dörrar), "walls, spread" (flyter även runt hörn) eller none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm eller map (map undviker lagerproblemet i Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map eller foreground (map undviker lagerproblemet i Jumpgate)',
+            def: 'från inställningen',
+          },
           ids: {
             values: 'besvärjarens token-id / kontrollerande spelares id (för anrop från andra Mods)',
             def: 'markering',
           },
           controlTokName: { values: 'rollperson vars standardtoken används, eller self', def: 'AoEControlToken' },
           controlTokSize: { values: 'storlek i rutor / sida av en token med flera sidor', def: '1 / standard' },
+          controlTokColor: {
+            values:
+              'färg på hårkorset AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'från inställningen',
+          },
           isDrawing: { values: 'ritningsflagga för kontrolltoken / verktygstipstext', def: 'false / ingen' },
           aoeColor: { values: '#RRGGBBAA fyllning / #RRGGBB kontur, eller player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'rutnätslinjens färg (alfa 00 döljer) / kontur utan fyllning', def: '#000000 / false' },
@@ -11635,6 +12768,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Exempel',
+        oneTarget: 'Ett enda mål, till exempel Inflict Wounds: ett område på en ruta',
         cube: 'Kub på 20 ft som flyter fritt',
         cone: '5e-kon som vrids runt besvärjaren',
         fireball: 'Fireball: DEX-räddningsslag, halv skada, markör vid 0 HP',
@@ -11690,8 +12824,12 @@ const SmartAoEMod = (() => {
         heading: 'Tips och kända begränsningar',
         rows: [
           [
+            'Minskad skada',
+            'Håll muspekaren över ett måls skada på resultatkortet för att se vad som ändrade den, t.ex. ”32 eld → 16 (motstånd) → 8 (räddningsslag lyckades)”.',
+          ],
+          [
             'Lager i Jumpgate',
-            'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Kontrolltoken ligger alltid överst, så du kan alltid flytta den.',
+            'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Kör `!smartaoe set aoeLayer auto`, eller lägg till `--aoeLayer|map`. Kontrolltoken ligger alltid överst, så du kan alltid flytta den. Om ett område på ”Förgrund” inte syns är spelet öppet i Legacy, som inte kan rita det lagret: välj ”Karta”.',
           ],
           [
             'Långsam omritning',
@@ -11832,6 +12970,33 @@ const SmartAoEMod = (() => {
         label: 'Yüklemede hazır mesajını göster',
         desc: 'API sandbox her başladığında GM’e Menü, Yardım ve Ayarlar düğmeleri olan kısa bir kart fısıldar.',
       },
+      controlTokColor: {
+        label: 'Kontrol token’ı rengi',
+        desc: 'SmartAoE’nin kendi kontrol token’ının (nişangâh) rengi; haritalar ve alanlar üzerinde belli olmasını sağlar. Varsayılan, AoEControlToken karakterinin kendi görselini korur.',
+        options: {
+          default: 'Varsayılan',
+          red: 'Kırmızı',
+          blue: 'Mavi',
+          cyan: 'Camgöbeği',
+          green: 'Yeşil',
+          yellow: 'Sarı',
+          orange: 'Turuncu',
+          purple: 'Mor',
+          pink: 'Pembe',
+          white: 'Beyaz',
+          black: 'Siyah',
+        },
+      },
+      aoeLayer: {
+        label: 'AoE katmanı',
+        desc: 'Alanların çizildiği katman. Otomatik, Jumpgate oyunlarında kareler token’ları örtmesin diye harita katmanıdır, Legacy oyunlarında ise token katmanıdır. Ön plan (yalnızca Jumpgate) token’ların üstündedir. Roll20, altında kendi token’ı olan herkes için onu soluklaştırır.',
+        options: {
+          auto: 'Otomatik',
+          map: 'Harita',
+          tokens: 'Token’lar',
+          foreground: 'Ön plan',
+        },
+      },
       defaultParameters: {
         label: 'Varsayılan parametreler',
         hint: 'temizlemek için none yazın',
@@ -11899,6 +13064,7 @@ const SmartAoEMod = (() => {
       restored: 'Geri getirildi: {names}',
     },
     messages: {
+      noForeground: 'Ön plan katmanı yalnızca Jumpgate oyunlarında vardır, bu yüzden AoE’ler harita katmanına çizilir.',
       helpLink: 'SmartAoE yardım belgesini aç',
       helpMissing: 'Yardım belgesi oluşturulamadı; API konsoluna bakın.',
       cacheCleared:
@@ -11962,8 +13128,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Yeterli {alias} yok! Güncel {alias} = {current}, maliyet = {cost}',
       createFailed: 'Roll20 AoE çizimini oluşturamadı, bu yüzden AoE oluşturulmadı.',
       offMap: 'Verilen --offset, kontrol token’ını haritanın dışına çıkarır.',
+      size: '--size değerini bir dairenin ya da karenin tam genişliği olarak yazın, örneğin --size|5ft. Diğer şekiller için --radius kullanın.',
       selfShape:
         'Yalnızca sabit yarıçaplı yüzen bir daire ya da kare --controlTokName|self kullanabilir (örneğin --radius|15ft ile --aoeType|circle, float).',
+      controlTokColor: '--controlTokColor şu renklerden birini ister: {colours}.',
       noControlCharacter: '"{name}" karakteri, varsayılan token’ı ile journal’da bulunmalıdır.',
       noDefaultToken: '"{name}" karakterinin varsayılan token’ı yok, bu yüzden AoE oluşturulamadı.',
       remakeCharacter:
@@ -11983,7 +13151,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder değeri bir sayı değil, bu yüzden 0 kullanılıyor.',
       turnFormula: '--turnorder formülü bir sayı değil, bu yüzden dışarıda bırakılıyor.',
       blockedBy: 'Bilinmeyen --blockedBy değeri. walls, "walls, spread" ya da none kullanın.',
-      layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm ya da map kullanın.',
+      layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm, map ya da foreground kullanın.',
       ignore: '--ignore değerini --ignore|attributeName,value olarak yazın.',
       unknownParameter: 'Bilinmeyen parametre: --{name}.',
       inlineRoll:
@@ -12000,6 +13168,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Hedef_{n}',
       editQuery: '{name} için hasar (x dışarıda bırakır)',
       editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
+      resistance: 'direnç',
+      vulnerability: 'zayıflık',
+      immunity: 'bağışıklık',
+      savePassed: 'kurtarma başarılı',
       nothingSet:
         'Bu AoE için kurtarma zarı ya da hasar ayarlanmamış, bu yüzden zar atılmadı. Şunlarla ekleyin: --dc, --saveFormula, --damageFormula1.',
     },
@@ -12080,6 +13252,11 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'birimli sayı (30ft, 6u), yalın sayı = piksel ya da variable', def: 'variable' },
+          size: {
+            values:
+              'bir dairenin ya da karenin tam genişliği (5ft, 5 ft’lik bir ızgara karesidir); --radius genişliğin yarısıdır',
+            def: 'yok',
+          },
           width: { values: 'duvar kalınlığı (yalnızca wall)', def: '1 kare' },
           origin: { values: 'center, nearest ya da "nearest, face"', def: 'center' },
           offset: { values: 'başlangıç noktasının büyücüden x, y kayması, ızgara karesi cinsinden', def: '0, 0' },
@@ -12092,13 +13269,21 @@ const SmartAoEMod = (() => {
               'walls (duvarlarda ve kapalı kapılarda durur), "walls, spread" (köşelerin etrafından da dolanır) ya da none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm ya da map (map, Jumpgate katman sorununu önler)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map ya da foreground (map, Jumpgate katman sorununu önler)',
+            def: 'ayara göre',
+          },
           ids: {
             values: 'büyücü token kimliği / kontrol eden oyuncu kimliği (başka Mod’lardan çağrılar için)',
             def: 'seçim',
           },
           controlTokName: { values: 'varsayılan token’ı kullanılan karakter ya da self', def: 'AoEControlToken' },
           controlTokSize: { values: 'kare cinsinden boyut / çok yüzlü token’ın yüzü', def: '1 / varsayılan' },
+          controlTokColor: {
+            values:
+              'AoEControlToken nişangâhının rengi: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'ayara göre',
+          },
           isDrawing: { values: 'kontrol token’ı çizim bayrağı / ipucu (tooltip) metni', def: 'false / yok' },
           aoeColor: { values: '#RRGGBBAA dolgu / #RRGGBB kontur ya da player', def: '#ff000050 / #ff0000' },
           gridColor: { values: 'ızgara çizgisi rengi (alfa 00 gizler) / dolgusuz kontur', def: '#000000 / false' },
@@ -12161,6 +13346,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Örnekler',
+        oneTarget: 'Inflict Wounds gibi tek hedef: bir karelik alan',
         cube: 'Serbestçe yüzen 20 ft küp',
         cone: 'Büyücünün çevresinde dönen 5e konisi',
         fireball: 'Fireball: DEX kurtarma zarı, yarım hasar, 0 HP işaretçisi',
@@ -12216,8 +13402,12 @@ const SmartAoEMod = (() => {
         heading: 'İpuçları ve bilinen sınırlamalar',
         rows: [
           [
+            'Azalan hasar',
+            'Neyin değiştirdiğini görmek için sonuç kartında bir hedefin hasarının üzerine gelin, ör. “32 ateş → 16 (direnç) → 8 (kurtarma başarılı)”.',
+          ],
+          [
             'Jumpgate katmanları',
-            'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz.',
+            'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `!smartaoe set aoeLayer auto` komutunu çalıştırın ya da `--aoeLayer|map` ekleyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz. “Ön plan” seçiliyken alan görünmüyorsa oyun, bu katmanı çizemeyen Legacy’de açıktır: “Harita” seçin.',
           ],
           [
             'Yavaş yeniden çizim',
@@ -12358,6 +13548,33 @@ const SmartAoEMod = (() => {
         label: 'Показувати повідомлення про готовність під час завантаження',
         desc: 'Шепоче Майстрові коротку картку з кнопками «Меню», «Довідка» й «Налаштування» під час кожного запуску пісочниці API.',
       },
+      controlTokColor: {
+        label: 'Колір керувального токена',
+        desc: 'Колір власного керувального токена SmartAoE (прицілу), щоб він виділявся на картах і областях. «За замовчуванням» залишає зображення персонажа AoEControlToken.',
+        options: {
+          default: 'За замовчуванням',
+          red: 'Червоний',
+          blue: 'Синій',
+          cyan: 'Блакитний',
+          green: 'Зелений',
+          yellow: 'Жовтий',
+          orange: 'Помаранчевий',
+          purple: 'Фіолетовий',
+          pink: 'Рожевий',
+          white: 'Білий',
+          black: 'Чорний',
+        },
+      },
+      aoeLayer: {
+        label: 'Шар AoE',
+        desc: 'Шар, на якому малюються області. «Автоматично» — це шар карти в іграх Jumpgate, щоб клітинки не закривали токени, і шар токенів в іграх Legacy. «Передній план» (лише Jumpgate) розташований над токенами. Roll20 робить його блідішим для тих, чий токен розташований під ним.',
+        options: {
+          auto: 'Автоматично',
+          map: 'Карта',
+          tokens: 'Токени',
+          foreground: 'Передній план',
+        },
+      },
       defaultParameters: {
         label: 'Параметри за замовчуванням',
         hint: 'введіть none для скидання',
@@ -12424,6 +13641,7 @@ const SmartAoEMod = (() => {
       restored: 'Повернуто: {names}',
     },
     messages: {
+      noForeground: 'Шар переднього плану є лише в іграх Jumpgate, тому AoE малюються на шарі карти.',
       helpLink: 'Відкрити роздатковий матеріал довідки SmartAoE',
       helpMissing: 'Не вдалося створити роздатковий матеріал довідки; див. консоль API.',
       cacheCleared: 'Кеш SmartAoE очищено, усі AoE відв’язано. AoE, що лишилися на мапі, треба видалити вручну.',
@@ -12485,8 +13703,10 @@ const SmartAoEMod = (() => {
       notEnoughDown: 'Недостатньо {alias}! Поточне {alias} = {current}, вартість = {cost}',
       createFailed: 'Roll20 не зміг створити малюнок AoE, тому AoE не створено.',
       offMap: 'Вказаний --offset вивів би керувальний токен за межі мапи.',
+      size: 'Укажіть у --size повну ширину кола або квадрата, наприклад --size|5ft. Для інших форм використовуйте --radius.',
       selfShape:
         'Лише плаваюче коло або квадрат із заданим радіусом може використовувати --controlTokName|self (наприклад, --aoeType|circle, float з --radius|15ft).',
+      controlTokColor: 'Для --controlTokColor потрібен один із цих кольорів: {colours}.',
       noControlCharacter: 'Персонаж «{name}» має бути в журналі й мати токен за замовчуванням.',
       noDefaultToken: 'Персонаж «{name}» не має токена за замовчуванням, тому створити AoE не вдалося.',
       remakeCharacter:
@@ -12507,7 +13727,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Значення --turnorder — не число, тому використано 0.',
       turnFormula: 'Формула --turnorder — не число, тому її пропущено.',
       blockedBy: 'Невідоме значення --blockedBy. Використовуйте walls, «walls, spread» або none.',
-      layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm або map.',
+      layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm, map або foreground.',
       ignore: 'Пишіть --ignore як --ignore|attributeName,value.',
       unknownParameter: 'Невідомий параметр: --{name}.',
       inlineRoll:
@@ -12524,6 +13744,10 @@ const SmartAoEMod = (() => {
       unnamed: 'Ціль_{n}',
       editQuery: 'Шкода: {name} (x виключає ціль)',
       editTitle: 'Змінити шкоду або виключити цю ціль',
+      resistance: 'опір',
+      vulnerability: 'вразливість',
+      immunity: 'імунітет',
+      savePassed: 'рятівний кидок успішний',
       nothingSet:
         'Для цієї AoE не задано ні рятівного кидка, ні шкоди, тому нічого не кидалося. Додайте їх за допомогою --dc, --saveFormula, --damageFormula1.',
     },
@@ -12604,6 +13828,10 @@ const SmartAoEMod = (() => {
             def: 'line',
           },
           radius: { values: 'число з одиницями (30ft, 6u), просто число = пікселі, або variable', def: 'variable' },
+          size: {
+            values: 'повна ширина кола або квадрата (5ft — одна клітинка в 5 фт); --radius — половина ширини',
+            def: 'немає',
+          },
           width: { values: 'товщина стіни (лише wall)', def: '1 клітинка' },
           origin: { values: 'center, nearest або «nearest, face»', def: 'center' },
           offset: { values: 'зсув x, y вихідної точки від заклинача, у клітинках сітки', def: '0, 0' },
@@ -12615,7 +13843,10 @@ const SmartAoEMod = (() => {
             values: 'walls (зупиняється біля стін і зачинених дверей), «walls, spread» (ще й огинає кути) або none',
             def: 'none',
           },
-          aoeLayer: { values: 'objects/token, gm або map (map обходить проблему шарів Jumpgate)', def: 'objects' },
+          aoeLayer: {
+            values: 'objects/token, gm, map або foreground (map обходить проблему шарів Jumpgate)',
+            def: 'з налаштування',
+          },
           ids: { values: 'id токена заклинача / id гравця, який керує (для викликів з інших модів)', def: 'виділення' },
           controlTokName: {
             values: 'персонаж, чий токен за замовчуванням використовується, або self',
@@ -12624,6 +13855,11 @@ const SmartAoEMod = (() => {
           controlTokSize: {
             values: 'розмір у клітинках / сторона багатостороннього токена',
             def: '1 / за замовчуванням',
+          },
+          controlTokColor: {
+            values:
+              'колір прицілу AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+            def: 'з налаштування',
           },
           isDrawing: { values: 'прапорець малюнка керувального токена / текст підказки', def: 'false / немає' },
           aoeColor: { values: '#RRGGBBAA заливка / #RRGGBB контур, або player', def: '#ff000050 / #ff0000' },
@@ -12690,6 +13926,7 @@ const SmartAoEMod = (() => {
       },
       examples: {
         heading: 'Приклади',
+        oneTarget: 'Одна ціль, наприклад Inflict Wounds: область в одну клітинку',
         cube: 'Вільно плаваючий куб 20 фт',
         cone: 'Конус 5e, що повертається навколо заклинача',
         fireball: 'Fireball: рятівний кидок Спритності, половина шкоди, маркер при 0 ОЗ',
@@ -12748,8 +13985,12 @@ const SmartAoEMod = (() => {
         heading: 'Поради й відомі обмеження',
         rows: [
           [
+            'Зменшена шкода',
+            'Наведіть курсор на шкоду цілі на картці результатів, щоб побачити, що її змінило, наприклад «32 вогонь → 16 (опір) → 8 (рятівний кидок успішний)».',
+          ],
+          [
             'Шари в Jumpgate',
-            'У Jumpgate клітинки AoE можуть перекривати токени (проблема Roll20). Додайте `--aoeLayer|map` або оновіть сторінку браузера. Керувальний токен завжди залишається зверху, тож його завжди можна пересунути.',
+            'У Jumpgate клітинки AoE можуть перекривати токени (проблема Roll20). Виконайте `!smartaoe set aoeLayer auto` або додайте `--aoeLayer|map`. Керувальний токен завжди залишається зверху, тож його завжди можна пересунути. Якщо область зі значенням «Передній план» не видно, гру відкрито в Legacy, де цей шар не малюється: виберіть «Карта».',
           ],
           [
             'Повільне перемальовування',
@@ -14366,6 +15607,7 @@ const SmartAoEMod = (() => {
     shape: {
       aoeType: '--aoeType',
       radius: '--radius',
+      size: '--size',
       width: '--width',
       origin: '--origin',
       offset: '--offset',
@@ -14380,6 +15622,7 @@ const SmartAoEMod = (() => {
     control: {
       controlTokName: '--controlTokName',
       controlTokSize: '--controlTokSize / --controlTokSide',
+      controlTokColor: '--controlTokColor',
       isDrawing: '--isDrawing / --tooltip',
       aoeColor: '--aoeColor / --aoeOutlineColor',
       gridColor: '--gridColor / --outlineOnly',
@@ -14413,6 +15656,10 @@ const SmartAoEMod = (() => {
 
   /** Example macros for the help handout: [title key, macro text]. */
   const HANDOUT_EXAMPLES = [
+    [
+      'oneTarget',
+      '!smartaoe {{\n  --title|Inflict Wounds\n  --aoeType|square, float\n  --size|5ft\n  --dc|@{selected|spell_save_dc}\n  --saveFormula|5eCON\n  --damageFormula1|[[2d10]]\n  --damageType1|necrotic\n  --instant|true\n}}',
+    ],
     ['cube', '!smartaoe {{\n  --aoeType|square, float\n  --radius|10ft\n}}'],
     ['cone', '!smartaoe {{\n  --aoeType|5econe\n  --radius|30ft\n  --minGridArea|0.25\n  --origin|nearest, face\n}}'],
     [
@@ -15757,25 +17004,31 @@ const SmartAoEMod = (() => {
    * @param {number[]} damages - Each type's damage after resistances.
    * @param {boolean} success - Whether the save succeeded.
    * @param {object} link - The AoE link.
-   * @returns {{damages: number[], note: string}} The damage taken, and what to say about Evasion ('' for nothing).
+   * @returns {{damages: number[], note: string, reasons: string[]}} The damage taken, what to say about Evasion ('' for
+   *   nothing), and the text key of what decided each type's damage ('' for a failed save, which changes nothing).
    */
   const damageAfterSave = function (tokID, damages, success, link) {
     const usual = success ? damages.map((d) => applyMathRule(d, link.damageSaveRule)) : damages;
+    const usualReasons = damages.map(() => (success ? 'card.savePassed' : ''));
     const tok = getObj('graphic', tokID);
     const kind = tok && allowsEvasion(link) && damages.some((d) => d > 0) ? evasionOf(tok) : '';
     if (!kind) {
-      return { damages: usual, note: '' };
+      return { damages: usual, note: '', reasons: usualReasons };
     }
     const name = tr(`evasion.${kind}`);
     const condition = blockingCondition(tokID, link.saveType);
     if (condition) {
-      return { damages: usual, note: tr('evasion.blocked', { name, condition }) };
+      return { damages: usual, note: tr('evasion.blocked', { name, condition }), reasons: usualReasons };
     }
     if (!success && link.saveType === 'ref' && kind !== 'improved') {
-      return { damages: usual, note: '' }; //Pathfinder's Evasion does nothing on a failed save
+      return { damages: usual, note: '', reasons: usualReasons }; //Pathfinder's Evasion does nothing on a failed save
     }
     const evaded = (d) => (success ? 0 : applyMathRule(d, HALF));
-    return { damages: damages.map((d, i) => (d > 0 ? evaded(d) : usual[i])), note: name };
+    return {
+      damages: damages.map((d, i) => (d > 0 ? evaded(d) : usual[i])),
+      note: name,
+      reasons: damages.map((d, i) => (d > 0 ? `evasion.${kind}` : usualReasons[i])),
+    };
   };
 
   /**
@@ -17326,6 +18579,7 @@ const SmartAoEMod = (() => {
     'aoeFloat',
     'instant',
     'forceIntersection',
+    'centreOnSquare',
     'aoeColor',
     'aoeOutlineColor',
     'gridColor',
@@ -17496,6 +18750,44 @@ const SmartAoEMod = (() => {
   /** The most looks after a draw, so that an order that never comes right cannot keep SmartAoE busy. */
   const MAX_LOOKS = 8;
 
+  /** Whether the GM has been told, since the sandbox started, that this game has no foreground layer. */
+  let toldNoForeground = false;
+
+  /**
+   * Whether the game runs on Jumpgate, as far as Roll20 tells a Mod. A game can say so and still be open in the Legacy
+   * client, which does not show the foreground layer; nothing tells a Mod that, so the help and README do.
+   *
+   * @returns {boolean} True for Jumpgate.
+   */
+  const isJumpgate = () => Campaign().get('_release') === 'jumpgate';
+
+  /**
+   * The Roll20 layer to draw an AoE on: the one --aoeLayer asked for, or the AoE layer setting's. Only Jumpgate has a
+   * foreground layer; elsewhere the map layer is used and the GM is told, once.
+   *
+   * @param {string} [asked] - Roll20 layer from --aoeLayer.
+   * @returns {string} Roll20 layer.
+   */
+  const chooseLayer = function (asked) {
+    const automatic = isJumpgate() ? 'map' : 'objects';
+    const fromSetting = { auto: automatic, map: 'map', tokens: 'objects', foreground: 'foreground' };
+    const layer = asked ?? fromSetting[getConfig().aoeLayer];
+    if (layer !== 'foreground' || isJumpgate()) return layer;
+    if (!toldNoForeground) {
+      toldNoForeground = true;
+      sayLine('/w gm', tr('messages.noForeground'));
+    }
+    return 'map';
+  };
+
+  /**
+   * Whether an AoE's drawings share a layer with creatures, so that they can cover them.
+   *
+   * @param {object} link - The AoE link.
+   * @returns {boolean} False on the map layer, below the creatures, and the foreground layer, above them.
+   */
+  const isAmongTokens = (link) => link.aoeLayer !== 'map' && link.aoeLayer !== 'foreground';
+
   /** The looks under way: page id to { ids, looks, good, timer }. */
   const watched = new Map();
 
@@ -17550,8 +18842,8 @@ const SmartAoEMod = (() => {
 
   /**
    * Puts an AoE's drawings where they belong: its image, and the first square of one that has not been moved yet, under
-   * the caster (not on the map layer, where that would be under the map), and any other drawing Roll20 left out of the
-   * order into it.
+   * the caster (not on the map or foreground layer, where that would be under the art there), and any other drawing
+   * Roll20 left out of the order into it.
    *
    * @param {object} link - The AoE link.
    * @param {string[]} order - The page's order.
@@ -17562,7 +18854,7 @@ const SmartAoEMod = (() => {
     const place = (type, id, under) => {
       const obj = getObj(type, id);
       if (!obj) return false;
-      if (under && link.aoeLayer !== 'map') {
+      if (under && isAmongTokens(link)) {
         if (!isAbove(order, id, link.originTokID)) return false;
         toBack(obj);
         return true;
@@ -17686,6 +18978,7 @@ const SmartAoEMod = (() => {
    * @param {boolean} spawn.isDrawing - Whether the token is marked as a drawing.
    * @param {number|string} spawn.currentSideNew - 1-based side to show, a non-number for a random side, or -999 to
    *   leave unchanged.
+   * @param {string} [spawn.image] - Image to use in place of the default token's own.
    * @param {string} spawn.tooltip - Tooltip text; '' for none.
    * @param {number} [spawn.numSpawns=1] - Number of tokens to create (1 or 2).
    * @returns {Promise<object[]|undefined>} The created Roll20 graphic (token) objects, or undefined on error.
@@ -17700,6 +18993,7 @@ const SmartAoEMod = (() => {
     controlledby,
     isDrawing,
     currentSideNew,
+    image,
     tooltip,
     numSpawns = 1,
   }) {
@@ -17726,7 +19020,7 @@ const SmartAoEMod = (() => {
         baseObj.show_tooltip = true;
       }
 
-      baseObj.imgsrc = getCleanImgsrc(baseObj.imgsrc); //ensure that we're using the thumb.png
+      baseObj.imgsrc = getCleanImgsrc(image ?? baseObj.imgsrc); //ensure that we're using the thumb.png
 
       //image must exist in personal Roll20 image library
       if (baseObj.imgsrc === undefined) {
@@ -18774,7 +20068,7 @@ const SmartAoEMod = (() => {
       return;
     }
     link.imageTokID = image.get('_id');
-    if (link.aoeLayer !== 'map') {
+    if (isAmongTokens(link)) {
       toBack(image);
     }
   };
@@ -18851,18 +20145,35 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Moves a token to the nearest grid intersection on its page, then notifies observers of the change.
-   * Used for floating AoEs whose control token must sit on grid lines (forceIntersection).
+   * The centre of the grid square a position is in, along one side of the page. A position off the page gives the
+   * square at that edge.
+   *
+   * @param {number} position - Position in pixels.
+   * @param {number} pageSize - The page's width or height in pixels.
+   * @param {number} square - Size of a grid square in pixels.
+   * @returns {number} The square's centre in pixels.
+   */
+  const centreOfSquare = function (position, pageSize, square) {
+    const index = Math.min(Math.floor(position / square), Math.floor(pageSize / square) - 1);
+    return (Math.max(index, 0) + 0.5) * square;
+  };
+
+  /**
+   * Moves a token to the nearest grid intersection on its page, or to the centre of the square it is in, then notifies
+   * observers of the change. Used for floating AoEs whose control token must sit on grid lines (forceIntersection) or
+   * in the middle of a square (centreOnSquare).
    *
    * @param {object} tok - Roll20 graphic (token) to snap; its left/top are updated.
+   * @param {boolean} toCentre - True for the centre of its square, false for an intersection.
    */
-  const snapToIntersection = function (tok) {
+  const snapToGrid = function (tok, toCentre) {
     const pageID = tok.get('_pageid');
     const page = getObj('page', pageID);
     const square = 70 * gridIncrementOf(page);
+    const snap = toCentre ? centreOfSquare : nearestGridLine;
     const newPt = new pt(
-      nearestGridLine(tok.get('left'), page.get('width') * 70, square),
-      nearestGridLine(tok.get('top'), page.get('height') * 70, square),
+      snap(tok.get('left'), page.get('width') * 70, square),
+      snap(tok.get('top'), page.get('height') * 70, square),
     );
 
     //grab the previous token settings before setting new ones
@@ -18942,19 +20253,19 @@ const SmartAoEMod = (() => {
     const tokID = obj.get('id');
     const aoeLinks = getLiveAoELinks(tokID);
 
-    //potentially force the AoEControlToken to snap to grid intersection for floating AoE squares
+    //potentially force the AoEControlToken to snap to a grid intersection or square centre for floating AoEs
     let tempLinks = [];
     if (aoeLinks) {
       tempLinks = aoeLinks.links.filter((link) => {
         return (
-          link.forceIntersection &&
+          (link.forceIntersection || link.centreOnSquare) &&
           (link.controlTokID === tokID || (link.originTokID === tokID && obj.get('name') === 'AoEControlToken'))
         );
       });
     }
 
     if (tempLinks.length > 0) {
-      snapToIntersection(obj);
+      snapToGrid(obj, !tempLinks[0].forceIntersection);
     }
 
     if (aoeLinks && obj) {
@@ -19964,6 +21275,7 @@ const SmartAoEMod = (() => {
     selectedID: undefined,
     playerID: undefined, //which player called the script. Will determine who gets whispered results
     radius: 'variable', //maximum radius, in pixels
+    sized: false, //the radius came from --size, so it is half the full width
     wallWidth: 70,
     originType: 'center', //"nearest" corner/face, "center"
     aoeType: 'line',
@@ -19977,6 +21289,7 @@ const SmartAoEMod = (() => {
     controlTokName: defaultControlTokName,
     controlTokSize: 1,
     controlTokSide: -999,
+    controlTokColor: undefined, //undefined for the setting's colour
     aoeColor: '#ff000050',
     aoeOutlineColor: '#ff0000',
     gridColor: '#000000',
@@ -19986,7 +21299,7 @@ const SmartAoEMod = (() => {
     ignoreVal: '',
     outlineOnly: false,
     blockedBy: 'none', //'none', 'line' (stops at walls) or 'spread' (also flows round corners)
-    aoeLayer: 'objects',
+    aoeLayer: undefined, //undefined for the setting's layer
     aoeImage: '', //an image from a Roll20 library, shown instead of the squares
     DC: 0,
     noSave: false,
@@ -20076,12 +21389,20 @@ const SmartAoEMod = (() => {
 
   /** Reads --radius: a size, or "variable" (the default), where the control token sets it. */
   const readRadius = (o, param) => {
+    o.sized = false;
     if (param.toLowerCase() === 'variable') {
       o.radius = 'variable';
       o.convertRadius = '';
     } else {
       fixedRadius(o, param);
     }
+  };
+
+  /** Reads --size: the full width of a circle or square, kept as its radius (half of it). */
+  const readSize = (o, param) => {
+    fixedRadius(o, param);
+    o.radius /= 2;
+    o.sized = true;
   };
 
   /** Sets an option to the text as given. */
@@ -20260,7 +21581,7 @@ const SmartAoEMod = (() => {
     }
   };
 
-  /** Reads --aoeLayer: the objects, GM or map layer. */
+  /** Reads --aoeLayer: the objects, GM, map or foreground layer. */
   const readLayer = (o, param, ctx) => {
     if (/obj|tok/i.test(param)) {
       o.aoeLayer = 'objects';
@@ -20268,6 +21589,8 @@ const SmartAoEMod = (() => {
       o.aoeLayer = 'gmlayer';
     } else if (/map/i.test(param)) {
       o.aoeLayer = 'map';
+    } else if (/fore/i.test(param)) {
+      o.aoeLayer = 'foreground';
     } else {
       ctx.errors.push(tr('errors.layer'));
     }
@@ -20335,12 +21658,19 @@ const SmartAoEMod = (() => {
     selectedid: text('selectedID'),
     playerid: text('playerID'),
     radius: readRadius,
+    size: readSize,
     width: sizeWithUnit('wallWidth', 'convertWidth'),
     controltokname: text('controlTokName'),
     controltoksize: (o, param) => {
       o.controlTokSize = Number.parseFloat(param);
     },
     controltokside: text('controlTokSide'),
+    controltokcolor: (o, param, ctx) => {
+      o.controlTokColor = param.toLowerCase();
+      if (!CONTROL_TOKEN_COLORS.includes(o.controlTokColor)) {
+        ctx.errors.push(tr('errors.controlTokColor', { colours: CONTROL_TOKEN_COLORS.join(', ') }));
+      }
+    },
     aoetype: readAoeType,
     origin: text('originType'),
     offset: (o, param) => {
@@ -20758,9 +22088,32 @@ const SmartAoEMod = (() => {
     return (value * 70) / scale;
   };
 
+  /** Whether an --aoeType is a circle or a square, the shapes that can float, show an image or have a --size. */
+  const isCircleOrSquare = (aoeType) => ['circle', 'PFcircle', 'square'].includes(aoeType);
+
+  /** How many grid squares wide a circle or square is, to the nearest one. On a gridless map there are none. */
+  const squaresWide = (o, gridIncrement) =>
+    gridIncrement === 0 ? 0 : Math.round((o.radius * 2) / (70 * gridIncrement));
+
   /**
-   * Decides --forceIntersection when the command did not: an even-width wall, and a floating circle or square bigger
-   * than one square, snap their control tokens to grid intersections.
+   * Whether a floating circle or square is centred on a grid intersection: one with a --size when it is an even number
+   * of squares wide, and one with a --radius when it is bigger than one square.
+   *
+   * @param {object} o - AoE options, with the radius in pixels.
+   * @param {number} gridIncrement - Page snapping increment (0 on a gridless map).
+   * @returns {boolean} True when its control token goes on an intersection.
+   */
+  const isCentredOnIntersection = function (o, gridIncrement) {
+    if (!o.sized) {
+      return o.radius > 35 / gridIncrement;
+    }
+    const squares = squaresWide(o, gridIncrement);
+    return squares > 0 && squares % 2 === 0;
+  };
+
+  /**
+   * Decides --forceIntersection when the command did not: an even-width wall, and some floating circles and squares
+   * (isCentredOnIntersection), snap their control tokens to grid intersections.
    *
    * @param {object} o - AoE options (changed in place).
    * @param {number} gridIncrement - Page snapping increment.
@@ -20776,11 +22129,7 @@ const SmartAoEMod = (() => {
       if (o.forceIntersection) {
         o.isDrawing = true;
       }
-    } else if (
-      o.aoeFloat === true &&
-      ['circle', 'PFcircle', 'square'].includes(o.aoeType) &&
-      o.radius > 35 / gridIncrement
-    ) {
+    } else if (o.aoeFloat === true && isCircleOrSquare(o.aoeType) && isCentredOnIntersection(o, gridIncrement)) {
       o.forceIntersection = true;
       o.isDrawing = true;
     }
@@ -20853,6 +22202,18 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * The reticle image for the AoE's colour: --controlTokColor, or the setting's. Only SmartAoE's own control token has
+   * colours; another character's token keeps its own look.
+   *
+   * @param {object} o - AoE options.
+   * @returns {string|undefined} Image address, or undefined to keep the default token's image.
+   */
+  const reticleFor = (o) =>
+    o.controlTokName.toLowerCase() === defaultControlTokName.toLowerCase()
+      ? RETICLES[o.controlTokColor ?? getConfig().controlTokColor]
+      : undefined;
+
+  /**
    * Spawns the control token(s) from the --controlTokName character's default token, draws the first square and
    * records the AoE in state. A wall gets two control tokens, the second being its origin.
    *
@@ -20885,6 +22246,7 @@ const SmartAoEMod = (() => {
       controlledby: origin.controlledby,
       isDrawing: o.isDrawing,
       currentSideNew: o.controlTokSide,
+      image: reticleFor(o),
       tooltip: o.tooltip,
       numSpawns,
     });
@@ -20933,7 +22295,7 @@ const SmartAoEMod = (() => {
    */
   const checkImage = function (o, errors) {
     const image = /d20\.io\/images\//.test(o.aoeImage) ? getCleanImgsrc(o.aoeImage) : undefined;
-    if (!['circle', 'PFcircle', 'square'].includes(o.aoeType)) {
+    if (!isCircleOrSquare(o.aoeType)) {
       errors.push(tr('errors.imageShape'));
     } else if (image === undefined) {
       errors.push(tr('errors.imageSource'));
@@ -20960,6 +22322,9 @@ const SmartAoEMod = (() => {
     if (!o.noSave && o.saveFormula === '') {
       o.noSave = true;
       o.DC = 999999;
+    }
+    if (o.sized && !(isCircleOrSquare(o.aoeType) && o.radius > 0)) {
+      errors.push(tr('errors.size'));
     }
     o.saveType = o.saveType || o.formulaType;
     if (o.aoeImage !== '') {
@@ -20990,8 +22355,7 @@ const SmartAoEMod = (() => {
    * @param {object} o - AoE options.
    * @returns {boolean} True when the AoE may use the caster as its control token.
    */
-  const selfAllowed = (o) =>
-    ['circle', 'PFcircle', 'square'].includes(o.aoeType) && o.aoeFloat === true && isNumber(o.radius);
+  const selfAllowed = (o) => isCircleOrSquare(o.aoeType) && o.aoeFloat === true && isNumber(o.radius);
 
   /**
    * Whether a character's default token can be used. One made by hand in the journal often has none: Roll20 then gives
@@ -21057,16 +22421,24 @@ const SmartAoEMod = (() => {
 
     o.radius = toPixels(o.radius, o.convertRadius, snapping, scale, whisperString);
     o.wallWidth = toPixels(o.wallWidth, o.convertWidth, snapping, scale, whisperString);
-    defaultForceIntersection(o, snapping);
-
     const isSelf = o.controlTokName.toLowerCase() === 'self';
+    //the caster is never moved to fit a --size
+    if (!(o.sized && isSelf)) {
+      defaultForceIntersection(o, snapping);
+      //an odd --size covers whole squares only from the centre of one, wherever its control token is dropped
+      if (o.sized && o.aoeFloat === true && o.forceIntersection !== true && squaresWide(o, snapping) % 2 === 1) {
+        o.centreOnSquare = true;
+      }
+    }
+
     if (isSelf && !selfAllowed(o)) {
       sayError(whisperString, tr('errors.selfShape'));
       return false;
     }
 
-    //a fixed radius is measured from the caster's edge, so a caster bigger than a square makes the AoE bigger
-    if (o.radius !== 'variable' && (o.aoeFloat !== true || isSelf) && FROM_CASTER_EDGE.has(o.aoeType)) {
+    //a fixed radius is measured from the caster's edge, so a caster bigger than a square makes the AoE bigger; a --size
+    //is the full width already
+    if (o.radius !== 'variable' && !o.sized && (o.aoeFloat !== true || isSelf) && FROM_CASTER_EDGE.has(o.aoeType)) {
       o.radius = o.radius + oTok.get('width') / 2;
     }
     o.controlTokSize = o.controlTokSize * 70 * gridIncrement;
@@ -21115,6 +22487,8 @@ const SmartAoEMod = (() => {
       sayError(whisperString, errors.join(' '));
       return;
     }
+
+    o.aoeLayer = chooseLayer(o.aoeLayer);
 
     //the resource is checked first but spent only once the AoE is drawn, so one that cannot be made costs nothing
     const resource = resourceFor(oTok, o, whisperString);
@@ -22144,6 +23518,24 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Builds a target's damage: a link that changes it, or plain text once it is applied. Hovering over it says what
+   * changed the damage rolled.
+   *
+   * @param {string} amount - The damage (HTML).
+   * @param {string} why - What changed the damage, or '' for nothing.
+   * @param {string} edit - The command that changes it, or '' for none.
+   * @param {string} color - The row's text colour.
+   * @returns {string} HTML.
+   */
+  const damageHtml = function (amount, why, edit, color) {
+    if (edit) {
+      const title = [why, tr('card.editTitle')].filter(Boolean).join(' | ');
+      return `<a href="${escapeHtml(edit)}" title="${escapeHtml(title)}" style="background:transparent;border:none;padding:0;color:${color};font-weight:bold;text-decoration:underline">${amount}</a>`;
+    }
+    return why ? `<span class="showtip tipsy" title="${escapeHtml(why)}" style="cursor:help">${amount}</span>` : amount;
+  };
+
+  /**
    * Builds one target's row in the saving-throw table: token image (ping-pull link), name, save roll(s), a P/F badge
    * and the damage taken.
    * Unless damage is auto-applied, the P/F badge is a button that applies the target's stored result.
@@ -22152,19 +23544,17 @@ const SmartAoEMod = (() => {
    * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only),
    *   styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
    * @param {object} row - What happened: name (shown), success (passed its save), damage (amounts, joined with '/'),
-   *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), command and edit (the badge's
-   *   and the damage's commands, '' for none), noSave (no save was rolled) and nothing (no damage or marker either).
+   *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), why (what changed the damage,
+   *   shown on hover, '' for nothing), command and edit (the badge's and the damage's commands, '' for none), noSave (no save was rolled) and nothing (no damage or marker either).
    * @param {object} cardParameters - Chat card style settings.
    * @returns {string} The row HTML.
    */
   const buildSaveRow = function (target, row, cardParameters) {
     const { pic: imageURL, id, layer, styled_1: saveInline1, styled_2: saveInline2, roll2x } = target;
-    const { name, success, damage, RVI, note, command, edit, noSave, nothing } = row;
+    const { name, success, damage, RVI, note, why, command, edit, noSave, nothing } = row;
     const applyDamLink = command ? ` href='${command}'` : '';
     const amount = nothing ? NONE : setApart(damage.join(' / '));
-    const damString = edit
-      ? `<a href="${escapeHtml(edit)}" title="${escapeHtml(tr('card.editTitle'))}" style="background:transparent;border:none;padding:0;color:${fontColorOf(cardParameters)};font-weight:bold;text-decoration:underline">${amount}</a>`
-      : amount;
+    const damString = damageHtml(amount, why, edit, fontColorOf(cardParameters));
 
     let RVI_output = '';
     if (RVI.length > 0) {
@@ -22284,6 +23674,53 @@ const SmartAoEMod = (() => {
     return outputLine;
   };
 
+  // ————— WHY A TARGET TAKES LESS OR MORE DAMAGE —————
+  // The hover text of a target's damage on the results card: what was rolled, and each thing that changed it.
+
+  /**
+   * One damage type of a target: what was rolled, and what each rule made of it, in the order they were applied.
+   *
+   * @typedef {object} DamagePart
+   * @property {number} rolled - The damage rolled.
+   * @property {string} type - The damage type as the caster wrote it, or '' for none.
+   * @property {Array<{amount: number, reason: string}>} steps - The damage after each rule, and the rule's text key.
+   */
+
+  /**
+   * The steps that changed the damage: a resistance to damage that is 0 already explains nothing.
+   *
+   * @param {DamagePart} part - One damage type.
+   * @returns {Array<{amount: number, reason: string}>} The steps to show.
+   */
+  const changesOf = ({ rolled, steps }) =>
+    steps.filter((step, i) => step.amount !== (i === 0 ? rolled : steps[i - 1].amount));
+
+  /**
+   * Explains a target's damage, such as "32 fire → 16 (resistance) → 8 (save passed)". Two damage types are explained
+   * one after the other.
+   *
+   * @param {DamagePart[]} parts - The damage types of the target.
+   * @returns {string} Plain text, or '' when the target takes exactly what was rolled.
+   */
+  const explainDamage = function (parts) {
+    if (parts.every(({ rolled, steps }) => (steps.at(-1)?.amount ?? rolled) === rolled)) {
+      return '';
+    }
+    const rtl = isRtl(getConfig().language);
+    const arrow = rtl ? ' ← ' : ' → ';
+    const text = parts
+      .filter((part) => part.rolled !== 0 || changesOf(part).length > 0)
+      .map((part) =>
+        [
+          `${setApart(part.rolled)} ${setApart(part.type)}`.trim(),
+          ...changesOf(part).map(({ amount, reason }) => `${setApart(amount)} (${tr(reason)})`),
+        ].join(arrow),
+      )
+      .join('; ');
+    //the hover box itself runs left to right, whatever the language of the card
+    return rtl ? `\u2067${text}\u2069` : text;
+  };
+
   // ————— RESULTS OUTPUT —————
   //this was modified from Jakob's group-check api script
 
@@ -22313,36 +23750,41 @@ const SmartAoEMod = (() => {
     return saveRoll;
   };
 
-  /** The target lists checked for a damage type, the letter shown on the card, and the rule that applies. */
+  /** The target lists checked for a damage type, the letter and the word shown on the card, and the rule that applies. */
   const RVI_RULES = [
-    ['vulnerabilities', 'V', 'vulnerableRule'],
-    ['resistances', 'R', 'resistanceRule'],
-    ['immunities', 'I', 'immunityRule'],
+    ['vulnerabilities', 'V', 'vulnerableRule', 'card.vulnerability'],
+    ['resistances', 'R', 'resistanceRule', 'card.resistance'],
+    ['immunities', 'I', 'immunityRule', 'card.immunity'],
   ];
 
   /**
    * Applies the target's vulnerability, resistance and immunity (in that order) to one damage type.
    *
    * @param {number} damage - The damage rolled.
-   * @param {string} damageType - The damage type (lower case), or '' for none.
+   * @param {string} type - The damage type, or '' for none.
    * @param {object} o - The target's roll entry.
    * @param {object} aoeLink - The AoE link (its rules).
    * @param {string[]} RVI - Letters for the card (added to).
-   * @returns {number} The damage after the rules.
+   * @returns {import('./explain.js').DamagePart} The damage rolled, and after each rule.
    */
-  const applyRVI = function (damage, damageType, o, aoeLink, RVI) {
-    if (damageType === '') {
-      return damage;
+  const applyRVI = function (damage, type, o, aoeLink, RVI) {
+    const part = { rolled: damage, type, steps: [] };
+    if (type === '') {
+      return part;
     }
-    let result = damage;
-    RVI_RULES.forEach(([list, letter, rule]) => {
-      if (o[list].includes(damageType)) {
-        result = applyMathRule(result, aoeLink[rule]);
+    let amount = damage;
+    RVI_RULES.forEach(([list, letter, rule, reason]) => {
+      if (o[list].includes(type.toLowerCase())) {
+        amount = applyMathRule(amount, aoeLink[rule]);
+        part.steps.push({ amount, reason });
         pushUniqueElementToArray(RVI, letter);
       }
     });
-    return result;
+    return part;
   };
+
+  /** What is left of one damage type after the rules applied so far. */
+  const amountOf = (part) => part.steps.at(-1)?.amount ?? part.rolled;
 
   /**
    * Whether an AoE has no save and no damage, such as a spell template or plain shape with nothing added to it.
@@ -22367,13 +23809,16 @@ const SmartAoEMod = (() => {
   const resolveTarget = function (o, damageRolls, aoeLink, card) {
     const RVI = []; //Resistances, Vulnerabilities, Immunities
     const saveRoll = countedSaveRoll(o, RVI);
-    const rolled = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1.toLowerCase(), o, aoeLink, RVI)];
+    const parts = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1, o, aoeLink, RVI)];
     if (damageRolls.length > 1) {
-      rolled.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2.toLowerCase(), o, aoeLink, RVI));
+      parts.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2, o, aoeLink, RVI));
     }
 
     const success = saveRoll >= o.DC;
-    const { damages, note } = damageAfterSave(o.id, rolled, success, aoeLink);
+    const { damages, note, reasons } = damageAfterSave(o.id, parts.map(amountOf), success, aoeLink);
+    parts.forEach((part, i) => {
+      if (reasons[i]) part.steps.push({ amount: damages[i], reason: reasons[i] });
+    });
 
     let name = o.name;
     if (aoeLink.hideNames) {
@@ -22395,6 +23840,7 @@ const SmartAoEMod = (() => {
         damage: damages,
         RVI: RVI.join(','),
         note,
+        why: explainDamage(parts),
         command,
         edit,
         noSave: aoeLink.noSave === true,
