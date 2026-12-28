@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.3.0] - Unreleased
+
+### Added
+
+- **See why a target took less damage.** Hover over a target's damage on the results card to see what was rolled and each thing that changed it, in order, such as "32 fire → 16 (resistance) → 8 (save passed)". It covers vulnerability, resistance, immunity, the save and Evasion, explains each damage type, and works with `--autoApply` too.
+- **`--size`: the full width of a circle or square.** `--aoeType|square, float --size|5ft` is an area of one square, for spells with a single target such as Inflict Wounds. `--radius` is half the width, so `--radius|5ft` makes a 10 ft square; the README and the Help handout now say so. An odd number of squares is centred on a square, and an even number on a grid intersection.
+- **Choose the control token's colour.** The red control token was hard to see over red areas. The new **Control token colour** setting changes it for every AoE in the game, and `--controlTokColor` changes it for one: red, blue, cyan, green, yellow, orange, purple, pink, white or black. The new colours have solid rings and a pale edge, so they stand out on dark maps too. Nothing changes until you pick a colour.
+- **AoE layer: creatures inside an area are easy to click in Jumpgate.** The new **AoE layer** setting chooses where every AoE is drawn: Automatic, Map, Tokens or Foreground. `--aoeLayer` still chooses for one AoE, and now takes `foreground` too, which draws the area above the tokens (Jumpgate only).
+
+### Changed
+
+- **In Jumpgate games, AoEs are now drawn on the map layer** (the AoE layer setting's Automatic). On the token layer the squares lay over the creatures, tinted them and were picked up instead of them. To go back, set **AoE layer** to Tokens. Legacy games still use the token layer, and an AoE already on the map stays where it is.
+
 ## [1.2.2] - 2026-12-26
 
 ### Fixed

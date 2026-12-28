@@ -17,9 +17,9 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
 ## Install and handout
 
 1. Restart the sandbox.
-   - Expected: The console logs `SmartAoE v1.2.2 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
+   - Expected: The console logs `SmartAoE v1.3.0 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
 2. Open the Journal.
-   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.2.2, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
+   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.3.0, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
 3. Run `!smarthelp`.
    - Expected: A whisper with a link that opens the handout; no second handout is created.
 4. On a fresh game, the first start whispers the GM a welcome card; a second restart says nothing. Run `!smartaoe set showReadyMessage on` and restart: a ready card with Menu, Help, Settings and Hide at load. Check both cards in Roll20's light and dark themes.
@@ -137,6 +137,38 @@ Use a game with the D&D 2024 sheet on Mod Script Sandbox v1.5: a PC caster with 
    - Expected: A whisper says that only the GM and the caster can.
 4. Select an NPC, run `!smartaoe evasion` and click **Evasion** under "Only the selected tokens". Trigger an AoE with `--saveFormula|5eDEX`, once with `--dc|-50` and once with `--dc|99`.
    - Expected: No damage, then half damage, with "Evasion" under the name.
+
+5. Give an NPC resistance to fire. Trigger an AoE with `--damageFormula1|32 --damageType1|fire --saveFormula|5eDEX --dc|-50`, and hover over its damage on the card. Repeat with `--autoApply|true`, and with `--dc|99` on a creature with no resistance.
+   - Expected: "32 fire → 16 (resistance) → 8 (save passed)", followed by the text about changing the damage; with `--autoApply` the explanation alone. The creature that takes all 32 has no explanation.
+
+## One square and --size
+
+1. Draw `--aoeType|square, float` with `--size|5ft`, `--size|10ft` and `--size|15ft` in turn, and move each control token.
+   - Expected: 1, 4 and 9 squares. The 5 ft and 15 ft areas centre on a square, the 10 ft area on a grid intersection.
+2. Draw a cone with `--size|15ft`.
+   - Expected: A message says that --size is for circles and squares.
+
+## Control token colour
+
+1. Run `!smartaoe set`, click the **Control token colour** button and pick cyan. Draw an AoE from the shapes menu and one with `!smartaoe`.
+   - Expected: Both control tokens are cyan and easy to see over the red squares.
+2. Draw one with `--controlTokColor|yellow`, then one with `--controlTokColor|mauve`.
+   - Expected: The first is yellow. The second is not drawn, and a message lists the colours.
+3. Set the colour back to Default.
+   - Expected: The next control token is the original red one.
+
+## AoE layer
+
+1. In a Jumpgate game with **AoE layer** on Automatic, draw a 30 ft square over a creature and click the creature.
+   - Expected: The creature is selected and keeps its colours. The squares show above the map image, for the GM and for players.
+2. Set **AoE layer** to Tokens and draw it again.
+   - Expected: The squares lie over the creature.
+3. Set it to Foreground and draw it again. Click the creature, then the control token.
+   - Expected: The squares lie over both, and both can be selected. Roll20 fades the outline and the squares over tokens the viewer controls.
+4. In a Legacy game, draw one on Automatic, then set Foreground and draw two more.
+   - Expected: The first is on the token layer. The others are on the map layer, and the GM is told once that only Jumpgate games have a Foreground layer.
+   - Some games (Mod Test Lab is one) report `_release: jumpgate` but load the Legacy client: `JUMPGATE_ENABLED` is false in the browser console and there is no FORE button. A Mod can't tell, so Foreground areas are drawn but can't be seen.
+5. Set it back to Automatic.
 
 ## Image, outline and default parameters
 

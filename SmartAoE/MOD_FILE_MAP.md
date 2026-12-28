@@ -15,15 +15,15 @@ Where each part of the Mod lives in `src/`.
 
 ## Drawing AoEs
 
-| File          | What it does                                                                |
-| ------------- | --------------------------------------------------------------------------- |
-| `links.js`    | AoE links in `state.SmartAoE`: making, updating, finding and resetting them |
-| `paths.js`    | Spawning control tokens and building the outline paths of each shape        |
-| `map.js`      | Redrawing an AoE's squares when its control or origin token moves           |
-| `layering.js` | Keeping the control tokens above the drawings, once Roll20 has ordered them |
-| `geometry.js` | Grid maths: which squares a circle, cone, square, line or wall covers       |
-| `walls.js`    | Dynamic lighting walls, doors and windows for `--blockedBy\|walls`          |
-| `points.js`   | The point type                                                              |
+| File          | What it does                                                                      |
+| ------------- | --------------------------------------------------------------------------------- |
+| `links.js`    | AoE links in `state.SmartAoE`: making, updating, finding and resetting them       |
+| `paths.js`    | Spawning control tokens and building the outline paths of each shape              |
+| `map.js`      | Redrawing an AoE's squares when its control or origin token moves                 |
+| `layering.js` | Which layer an AoE is drawn on, and keeping the control tokens above the drawings |
+| `geometry.js` | Grid maths: which squares a circle, cone, square, line or wall covers             |
+| `walls.js`    | Dynamic lighting walls, doors and windows for `--blockedBy\|walls`                |
+| `points.js`   | The point type                                                                    |
 
 ## Rolls, Damage and Output
 
@@ -36,6 +36,7 @@ Where each part of the Mod lives in `src/`.
 | `applied.js` | The stored results of each card: Apply, Apply all, changing the damage and Undo       |
 | `removed.js` | Tokens removed at 0 HP: Delete and Bring back                                         |
 | `evasion.js` | Evasion and Improved Evasion: who has it, when it counts, and the GM's card           |
+| `explain.js` | The hover text that says what changed a target's damage                               |
 | `results.js` | Collecting roll results and sending the results card                                  |
 | `cards.js`   | Chat card HTML (title, rows, damage, description) and the card counters               |
 

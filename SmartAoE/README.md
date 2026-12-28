@@ -34,7 +34,7 @@ Full original documentation: [Roll20 wiki – SmartAoE](https://wiki.roll20.net/
    - a GM-only **SmartAoE — Help & Reference** handout in the Journal (its name is in your language; rebuilt on every start; `!smarthelp` rebuilds it and whispers a link).
 3. SmartAoE whispers the GM a welcome card the first time it starts. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
 
-To use your own control token image, edit the `AoEControlToken` character's default token, or create another character and pass its name with `--controlTokName`.
+If the red control token is hard to see over your maps or areas, pick another colour with the **Control token colour** setting (`!smartaoe set controlTokColor cyan`), or for one AoE with `--controlTokColor|cyan`. To use your own control token image, edit the `AoEControlToken` character's default token, or create another character and pass its name with `--controlTokName`.
 
 ---
 
@@ -129,14 +129,23 @@ Fireball as a template is the same as:
 
 ## Settings
 
-| Setting                        | Default | What it does                                                                                         |
-| :----------------------------- | :------ | :--------------------------------------------------------------------------------------------------- |
-| Language                       | en-US   | Menus, messages, chat cards and the Help handout (24 languages)                                      |
-| Spell rules                    | 2024    | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule |
-| Show the ready message at load | Off     | A short GM card with Menu, Help and Settings at each start                                           |
-| Default parameters             | None    | Parameters added to every spell template and shape button                                            |
+| Setting                        | Default   | What it does                                                                                         |
+| :----------------------------- | :-------- | :--------------------------------------------------------------------------------------------------- |
+| Language                       | en-US     | Menus, messages, chat cards and the Help handout (24 languages)                                      |
+| Spell rules                    | 2024      | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule |
+| Show the ready message at load | Off       | A short GM card with Menu, Help and Settings at each start                                           |
+| Control token colour           | Default   | Colour of SmartAoE's own control token (the reticle), for every AoE                                  |
+| AoE layer                      | Automatic | Layer that AoEs are drawn on: Automatic, Map, Tokens or Foreground (see below)                       |
+| Default parameters             | None      | Parameters added to every spell template and shape button                                            |
 
 Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set <setting> <value>`, or on the Mod's page in the API Scripts screen. Only the GM can change them.
+
+**AoE layer** is where the squares, outline or image of every AoE are drawn (`!smartaoe set aoeLayer auto`, `map`, `tokens` or `foreground`). `--aoeLayer` chooses for one AoE.
+
+- **Automatic**: the map layer in Jumpgate games, and the token layer in Legacy games.
+- **Map**: below the creatures, so they keep their colours and are easy to click. Large creatures hide the squares under them, and map-layer art placed later can cover the area.
+- **Tokens**: over the creatures in Jumpgate, where the squares are often picked up instead of them.
+- **Foreground**: above the creatures, in Jumpgate games only. Creatures and the control token are tinted by its colour. Roll20 fades squares, outlines and images there for whoever controls a token under them, so the area looks paler around their own tokens and the control token. In a Legacy game the map layer is used instead. Some games tell Mods they are Jumpgate while they are open in Legacy, and there a Foreground area can't be seen: choose Map.
 
 **Default parameters** are added to every spell template and to every button of the shapes menu, for example `--aoeLayer|map --aoeColor|player`. They replace a template's own parameters, and parameters you type after a template's name replace them. A `!smartaoe` command typed in full, or in a macro of your own, is left as it is. Set them from the settings card, with `!smartaoe set defaultParameters --aoeLayer|map` (`none` clears them), or on the Mod's page. They can't hold inline rolls: write a roll as `<<8d6>>`.
 
@@ -188,6 +197,7 @@ Results for tokens on the GM layer are always whispered to the GM.
 ### Applying, changing and undoing results
 
 - **Apply all** applies every result on the card that has not been applied yet. Hidden targets are on the GM's own card, with their own button.
+- **See why the damage is lower or higher:** hover over a target's damage on the card. It shows what was rolled and each thing that changed it, in order, such as "32 fire → 16 (resistance) → 8 (save passed)". It covers vulnerability, resistance, immunity, the save and Evasion. A target that takes exactly what was rolled has no explanation.
 - **Change the damage:** click a target's damage on the card and type another amount (a minus number heals), or `x` to leave the target out of Apply all. Do this before you apply it.
 - **Undo:** every damage message has an Undo button for each target, and **Undo all** when there are several. Undo puts back the hit points in each bar, the markers, and a token removed at 0 HP. Damage or healing the target took afterwards is kept. It works with `--autoApply` too. A `--casterCondition` marker or a spent `--resource` is not undone.
 - **Who can click:** the GM and the player who cast the AoE can use Apply all, Undo and change the damage. As before, anyone can click the button of a single visible target. Only the GM can use the buttons for hidden targets.
@@ -246,6 +256,7 @@ Parameters are case-insensitive. Boolean options accept `true`/`yes`/`1` (and `f
 | :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------- |
 | `--aoeType`           | `line`, `square`, `circle`, `PFcircle`, `wall`, `cone[, angle]`, `PFcone`, `5econe`. Add `, float` to squares and circles to detach them from the caster.                                                                                                                                         | `line`                                       |
 | `--radius`            | Number with units (`30ft`, `6u`), a bare number for pixels, or `variable` (no fixed size: the AoE reaches to wherever the control token is).                                                                                                                                                      | `variable`                                   |
+| `--size`              | Full width of a circle or square, with units: `5ft` is one square on a 5 ft grid, and so is `1u`. `--radius` is half the width, so `--radius\|5ft` makes a 10 ft square. An odd number of squares is centred on a square, an even number on a grid intersection.                                  | None                                         |
 | `--width`             | Wall thickness, in units or pixels (`wall` only).                                                                                                                                                                                                                                                 | 1 square                                     |
 | `--origin`            | `center`, `nearest` (closest corner) or `nearest, face` (corners and sides).                                                                                                                                                                                                                      | `center`                                     |
 | `--offset`            | `x, y` offset of the AoE origin from the caster, in grid squares (used for effects that start away from the caster, e.g. a wall).                                                                                                                                                                 | `0, 0`                                       |
@@ -255,19 +266,20 @@ Parameters are case-insensitive. Boolean options accept `true`/`yes`/`1` (and `f
 | `--instant`           | Delete the control token as soon as the AoE is triggered.                                                                                                                                                                                                                                         | `false`                                      |
 | `--affectsCaster`     | Let the caster's own token be affected.                                                                                                                                                                                                                                                           | `false`                                      |
 | `--blockedBy`         | `walls`: squares that no straight line from the point of origin can reach past a dynamic lighting wall, or a closed door or window, are left out (open doors and windows let the AoE through). `walls, spread`: the AoE also flows round corners, as far as its reach. `none`: walls are ignored. | `none`                                       |
-| `--aoeLayer`          | Layer to draw on: `objects`/`token`, `gm` or `map`.                                                                                                                                                                                                                                               | `objects`                                    |
+| `--aoeLayer`          | Layer to draw on: `objects`/`token`, `gm`, `map` or `foreground` (Jumpgate only).                                                                                                                                                                                                                 | The **AoE layer** setting                    |
 | `--selectedID`        | Token or character id of the caster, when nothing is selected (e.g. called from another script).                                                                                                                                                                                                  | Selected token                               |
 | `--playerID`          | Player who may control the control token (for calls from other scripts).                                                                                                                                                                                                                          | Calling player                               |
 
 ### Control token
 
-| Parameter          | Values                                                                                   | Default           |
-| :----------------- | :--------------------------------------------------------------------------------------- | :---------------- |
-| `--controlTokName` | Character whose default token is used, or `self` to use the caster as the control token. | `AoEControlToken` |
-| `--controlTokSize` | Control token size in squares.                                                           | `1`               |
-| `--controlTokSide` | Side number for a multi-sided (rollable table) token.                                    | Default side      |
-| `--isDrawing`      | Set the control token's _is drawing_ flag (also set by `--forceIntersection`).           | `false`           |
-| `--tooltip`        | Tooltip text for the control token.                                                      | None              |
+| Parameter           | Values                                                                                                                                                                                                        | Default                              |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------- |
+| `--controlTokName`  | Character whose default token is used, or `self` to use the caster as the control token.                                                                                                                      | `AoEControlToken`                    |
+| `--controlTokSize`  | Control token size in squares.                                                                                                                                                                                | `1`                                  |
+| `--controlTokSide`  | Side number for a multi-sided (rollable table) token.                                                                                                                                                         | Default side                         |
+| `--controlTokColor` | Colour of SmartAoE's own control token: `default`, `red`, `blue`, `cyan`, `green`, `yellow`, `orange`, `purple`, `pink`, `white`, `black`. Another character's token (`--controlTokName`) keeps its own look. | The **Control token colour** setting |
+| `--isDrawing`       | Set the control token's _is drawing_ flag (also set by `--forceIntersection`).                                                                                                                                | `false`                              |
+| `--tooltip`         | Tooltip text for the control token.                                                                                                                                                                           | None                                 |
 
 ### Appearance and sound
 
@@ -347,6 +359,21 @@ Default Roll20 markers are referenced by name (`dead`, `skull`, `red`). Custom t
 ---
 
 ## Examples
+
+A spell with one target, such as Inflict Wounds, Toll the Dead or Poison Spray: an area of one square. Move the control token onto the target, then trigger it.
+
+```text
+!smartaoe {{
+  --title|Inflict Wounds
+  --aoeType|square, float
+  --size|5ft
+  --dc|@{selected|spell_save_dc}
+  --saveFormula|5eCON
+  --damageFormula1|[[2d10]]
+  --damageType1|necrotic
+  --instant|true
+}}
+```
 
 20 ft cube that floats freely:
 
@@ -501,11 +528,11 @@ SmartAoE works on gridded pages only. These summaries are a guide; check your ru
 
 ## Jumpgate
 
-SmartAoE's saves, damage and markers work in Jumpgate games. Roll20 puts every new drawing on top, so the AoE squares can cover the **tokens inside the AoE** and make them hard to select ([forum report](https://app.roll20.net/forum/post/12193888/script-smartaoe-anyone-using-it-in-a-jumpgate-campaign-successfully)). The **control token** is brought back to the top each time the AoE is drawn, so you can always pick it up and move it. Jumpgate needs about half a second after a draw before that can be done.
+SmartAoE's saves, damage and markers work in Jumpgate games. Roll20 puts every new drawing on top, so squares on the token layer cover the **tokens inside the AoE** and make them hard to select ([forum report](https://app.roll20.net/forum/post/12193888/script-smartaoe-anyone-using-it-in-a-jumpgate-campaign-successfully)). From 1.3.0 AoEs are drawn on the **map layer** in Jumpgate games, below the tokens, unless the [AoE layer](#settings) setting or `--aoeLayer` says otherwise. The **control token** is on the token layer, and is brought to the top each time the AoE is drawn, so you can always pick it up and move it. Jumpgate needs about half a second after a draw before that can be done.
 
-If the squares are in the way of other tokens:
+If the squares are in the way of tokens:
 
-- **Draw the AoE on the map layer:** add `--aoeLayer|map` to your `!smartaoe` macros. The squares then sit below all tokens. Players confirmed this works for circles and lines ([forum thread](https://app.roll20.net/forum/post/12349884/smartaoe-controltoken-spawns-behind-its-colored-squares)). In a legacy (non-Jumpgate) game, test it first: the AoE may end up behind the map image.
+- **Check the layer:** set **AoE layer** to Automatic or Map, and look for `--aoeLayer|objects` in your macro. In a Legacy game try Map first: the AoE may end up behind the map image.
 - **Send them back by hand:** select the squares and use _To Back_, after the AoE is placed.
 - **Triggering:** `!smarttrigger` (and the **Trigger-ALL** token action) also accepts a selected square, and triggers that square's AoE.
 
@@ -541,7 +568,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 ## Development
 
 - The code follows conventions such as: `'use strict'`, section headers, a JSDoc block on every function, one handler per chat command (see `COMMAND_HANDLERS`), and Prettier formatting with the bundled `.prettierrc`.
-- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.2.2/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
+- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.3.0/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
 - Run through [TESTING.md](TESTING.md) in a live game before a release.
 
 ---
