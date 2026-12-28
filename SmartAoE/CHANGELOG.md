@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
-## [1.3.0] - Unreleased
+## [1.3.0] - 2026-12-28
 
 ### Added
 
