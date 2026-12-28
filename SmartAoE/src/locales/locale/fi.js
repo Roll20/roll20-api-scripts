@@ -242,6 +242,10 @@ const TRANSLATION = {
     unnamed: 'Kohde_{n}',
     editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
     editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
+    resistance: 'vastustuskyky',
+    vulnerability: 'haavoittuvuus',
+    immunity: 'immuniteetti',
+    savePassed: 'pelastusheitto onnistui',
     nothingSet:
       'Tälle AoE:lle ei ole asetettu pelastusheittoa eikä vahinkoa, joten mitään ei heitetty. Lisää ne: --dc, --saveFormula, --damageFormula1.',
   },
@@ -461,6 +465,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Vinkit ja tunnetut rajoitukset',
       rows: [
+        [
+          'Pienentynyt vahinko',
+          'Vie hiiri tuloskortissa kohteen vahingon päälle, niin näet, mikä sitä muutti, esim. ”32 tuli → 16 (vastustuskyky) → 8 (pelastusheitto onnistui)”.',
+        ],
         [
           'Tasojärjestys Jumpgatessa',
           'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä.',

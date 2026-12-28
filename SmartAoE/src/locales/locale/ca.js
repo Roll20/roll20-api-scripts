@@ -253,6 +253,10 @@ const TRANSLATION = {
     unnamed: 'Objectiu_{n}',
     editQuery: 'Dany per a {name} (x per deixar-lo fora)',
     editTitle: 'Canvia el dany o deixa fora aquest objectiu',
+    resistance: 'resistència',
+    vulnerability: 'vulnerabilitat',
+    immunity: 'immunitat',
+    savePassed: 'salvació superada',
     nothingSet:
       'Aquesta AoE no té cap salvació ni dany definits, així que no s’ha tirat res. Afegiu-los amb --dc, --saveFormula, --damageFormula1.',
   },
@@ -480,6 +484,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Consells i limitacions conegudes',
       rows: [
+        [
+          'Dany reduït',
+          'Passa el ratolí per sobre del dany d’un objectiu a la targeta de resultats per veure què l’ha canviat, p. ex. «32 foc → 16 (resistència) → 8 (salvació superada)».',
+        ],
         [
           'Capes a Jumpgate',
           'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. La fitxa de control es queda sempre a sobre, de manera que sempre la pots moure.',

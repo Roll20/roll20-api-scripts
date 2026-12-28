@@ -248,6 +248,10 @@ const TRANSLATION = {
     unnamed: '対象_{n}',
     editQuery: '{name} へのダメージ（x で対象から外す）',
     editTitle: 'ダメージを変更するか、この対象を外す',
+    resistance: '抵抗',
+    vulnerability: '脆弱性',
+    immunity: '完全耐性',
+    savePassed: 'セーヴ成功',
     nothingSet:
       'このAoEにはセーヴもダメージも設定されていないため、何もロールされませんでした。--dc, --saveFormula, --damageFormula1 で追加してください。',
   },
@@ -451,6 +455,10 @@ const TRANSLATION = {
     tips: {
       heading: 'ヒントと既知の制限',
       rows: [
+        [
+          'ダメージの軽減',
+          '結果カードで対象のダメージにマウスを重ねると、何によって変わったかが表示されます。例：「32 火 → 16 (抵抗) → 8 (セーヴ成功)」',
+        ],
         [
           'Jumpgate の重なり順',
           'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。',

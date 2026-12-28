@@ -73,7 +73,8 @@ test('the card and the damage message name the Evasion used', async () => {
   const { token, run, cast } = await table();
   await run('!smartaoe evasion token improved', [token]);
   const { chat } = await cast(`${DEX} ${PASS}`);
-  assert.equal([...chat.matchAll(/Improved Evasion/g)].length, 2);
+  //under the name, in the damage's hover text and in the damage message
+  assert.equal([...chat.matchAll(/Improved Evasion/g)].length, 3);
   assert.doesNotMatch((await cast(`--saveFormula|5eCON ${PASS}`)).chat, /Evasion/);
 });
 

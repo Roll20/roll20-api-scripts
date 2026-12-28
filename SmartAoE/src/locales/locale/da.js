@@ -246,6 +246,10 @@ const TRANSLATION = {
     unnamed: 'Mål_{n}',
     editQuery: 'Skade for {name} (x springer målet over)',
     editTitle: 'Ændr skaden, eller spring dette mål over',
+    resistance: 'modstand',
+    vulnerability: 'sårbarhed',
+    immunity: 'immunitet',
+    savePassed: 'redningskast klaret',
     nothingSet:
       'Denne AoE har hverken redningskast eller skade, så der blev ikke slået noget. Tilføj dem med --dc, --saveFormula, --damageFormula1.',
   },
@@ -458,6 +462,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Tips og kendte begrænsninger',
       rows: [
+        [
+          'Nedsat skade',
+          'Hold musen over et måls skade på resultatkortet for at se, hvad der ændrede den, f.eks. »32 ild → 16 (modstand) → 8 (redningskast klaret)«.',
+        ],
         [
           'Lag i Jumpgate',
           'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Kontroltokenen bliver øverst, så du altid kan flytte den.',

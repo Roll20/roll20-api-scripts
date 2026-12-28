@@ -233,6 +233,10 @@ const TRANSLATION = {
     unnamed: '目標_{n}',
     editQuery: '{name} 受到的傷害（輸入 x 則略過）',
     editTitle: '變更傷害，或略過此目標',
+    resistance: '抗性',
+    vulnerability: '易傷',
+    immunity: '免疫',
+    savePassed: '豁免成功',
     nothingSet: '此 AoE 未設定豁免或傷害，因此沒有擲骰。請用 --dc, --saveFormula, --damageFormula1 加入。',
   },
   handout: {
@@ -415,6 +419,10 @@ const TRANSLATION = {
     tips: {
       heading: '提示與已知限制',
       rows: [
+        [
+          '傷害減少',
+          '將游標移到結果卡片上目標的傷害數字，即可查看是什麼改變了它，例如「32 火焰 → 16 (抗性) → 8 (豁免成功)」。',
+        ],
         [
           'Jumpgate 圖層',
           '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。控制指示物會保持在最上層，因此隨時都能移動它。',

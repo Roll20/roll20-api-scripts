@@ -249,6 +249,10 @@ const TRANSLATION = {
     unnamed: 'Célpont_{n}',
     editQuery: '{name} sebzése (x = kihagyás)',
     editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
+    resistance: 'ellenállás',
+    vulnerability: 'sebezhetőség',
+    immunity: 'immunitás',
+    savePassed: 'sikeres mentődobás',
     nothingSet:
       'Ehhez az AoE-hez nincs mentődobás vagy sebzés beállítva, ezért nem történt dobás. Hozzáadás: --dc, --saveFormula, --damageFormula1.',
   },
@@ -466,6 +470,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Tippek és ismert korlátok',
       rows: [
+        [
+          'Csökkentett sebzés',
+          'Vidd az egeret egy célpont sebzése fölé az eredménykártyán, és látod, mi változtatta meg, pl. „32 tűz → 16 (ellenállás) → 8 (sikeres mentődobás)”.',
+        ],
         [
           'Jumpgate rétegezés',
           'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtoken mindig felül marad, így bármikor mozgathatod.',

@@ -251,6 +251,10 @@ const TRANSLATION = {
     unnamed: 'Cible_{n}',
     editQuery: 'Dégâts pour {name} (x pour exclure la cible)',
     editTitle: 'Modifier les dégâts ou exclure cette cible',
+    resistance: 'résistance',
+    vulnerability: 'vulnérabilité',
+    immunity: 'immunité',
+    savePassed: 'sauvegarde réussie',
     nothingSet:
       'Cette AoE n’a ni sauvegarde ni dégâts définis : rien n’a été lancé. Ajoutez-les avec --dc, --saveFormula, --damageFormula1.',
   },
@@ -469,6 +473,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Conseils et limites connues',
       rows: [
+        [
+          'Dégâts réduits',
+          'Passez la souris sur les dégâts d’une cible sur la carte de résultats pour voir ce qui les a modifiés, par ex. « 32 feu → 16 (résistance) → 8 (sauvegarde réussie) ».',
+        ],
         [
           'Calques dans Jumpgate',
           'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer.',

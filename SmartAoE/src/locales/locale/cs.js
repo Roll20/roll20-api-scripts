@@ -241,6 +241,10 @@ const TRANSLATION = {
     unnamed: 'Cíl_{n}',
     editQuery: 'Zranění: {name} (x cíl vynechá)',
     editTitle: 'Změnit zranění nebo tento cíl vynechat',
+    resistance: 'odolnost',
+    vulnerability: 'zranitelnost',
+    immunity: 'imunita',
+    savePassed: 'úspěšný záchranný hod',
     nothingSet:
       'Tato AoE nemá nastavený záchranný hod ani zranění, takže se nic neházelo. Přidejte je pomocí --dc, --saveFormula, --damageFormula1.',
   },
@@ -452,6 +456,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Tipy a známá omezení',
       rows: [
+        [
+          'Snížené zranění',
+          'Najeď myší na zranění cíle na kartě výsledků a uvidíš, co ho změnilo, např. „32 oheň → 16 (odolnost) → 8 (úspěšný záchranný hod)“.',
+        ],
         [
           'Vrstvy v Jumpgate',
           'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout.',

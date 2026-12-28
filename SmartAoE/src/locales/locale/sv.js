@@ -247,6 +247,10 @@ const TRANSLATION = {
     unnamed: 'Mål_{n}',
     editQuery: 'Skada för {name} (x hoppar över målet)',
     editTitle: 'Ändra skadan eller hoppa över målet',
+    resistance: 'motstånd',
+    vulnerability: 'sårbarhet',
+    immunity: 'immunitet',
+    savePassed: 'räddningsslag lyckades',
     nothingSet:
       'Denna AoE har varken räddningsslag eller skada, så inget slogs. Lägg till dem med --dc, --saveFormula, --damageFormula1.',
   },
@@ -463,6 +467,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Tips och kända begränsningar',
       rows: [
+        [
+          'Minskad skada',
+          'Håll muspekaren över ett måls skada på resultatkortet för att se vad som ändrade den, t.ex. ”32 eld → 16 (motstånd) → 8 (räddningsslag lyckades)”.',
+        ],
         [
           'Lager i Jumpgate',
           'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Kontrolltoken ligger alltid överst, så du kan alltid flytta den.',

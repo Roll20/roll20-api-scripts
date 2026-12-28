@@ -239,6 +239,10 @@ const TRANSLATION = {
     unnamed: '대상_{n}',
     editQuery: '{name}의 피해 (x는 제외)',
     editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
+    resistance: '저항',
+    vulnerability: '취약성',
+    immunity: '면역',
+    savePassed: '내성 성공',
     nothingSet:
       '이 AoE에는 내성이나 피해가 설정되어 있지 않아 아무것도 굴리지 않았습니다. --dc, --saveFormula, --damageFormula1(으)로 추가하세요.',
   },
@@ -436,6 +440,10 @@ const TRANSLATION = {
     tips: {
       heading: '팁과 알려진 제한',
       rows: [
+        [
+          '줄어든 피해',
+          '결과 카드에서 대상의 피해 위에 마우스를 올리면 무엇이 피해를 바꾸었는지 보입니다. 예: "32 화염 → 16 (저항) → 8 (내성 성공)"',
+        ],
         [
           'Jumpgate 레이어',
           'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다.',

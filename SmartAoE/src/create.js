@@ -580,8 +580,6 @@ const placeAoE = async function (origin, o, whisperString, spend) {
 
   o.radius = toPixels(o.radius, o.convertRadius, snapping, scale, whisperString);
   o.wallWidth = toPixels(o.wallWidth, o.convertWidth, snapping, scale, whisperString);
-  defaultForceIntersection(o, snapping);
-
   const isSelf = o.controlTokName.toLowerCase() === 'self';
   if (isSelf && !selfAllowed(o)) {
     sayError(whisperString, tr('errors.selfShape'));

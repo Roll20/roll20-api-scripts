@@ -248,6 +248,10 @@ const TRANSLATION = {
     unnamed: 'Doelwit_{n}',
     editQuery: 'Schade voor {name} (x slaat het doelwit over)',
     editTitle: 'Wijzig de schade of sla dit doelwit over',
+    resistance: 'weerstand',
+    vulnerability: 'kwetsbaarheid',
+    immunity: 'immuniteit',
+    savePassed: 'reddingsworp gelukt',
     nothingSet:
       'Deze AoE heeft geen reddingsworp of schade, dus er is niets gegooid. Voeg ze toe met --dc, --saveFormula, --damageFormula1.',
   },
@@ -475,6 +479,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Tips en bekende beperkingen',
       rows: [
+        [
+          'Verminderde schade',
+          'Houd de muis boven de schade van een doelwit op de resultatenkaart om te zien wat die heeft veranderd, bijv. ‘32 vuur → 16 (weerstand) → 8 (reddingsworp gelukt)’.',
+        ],
         [
           'Lagen in Jumpgate',
           'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen.',

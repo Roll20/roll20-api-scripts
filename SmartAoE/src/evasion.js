@@ -93,25 +93,31 @@ const blockingCondition = function (tokID, saveType) {
  * @param {number[]} damages - Each type's damage after resistances.
  * @param {boolean} success - Whether the save succeeded.
  * @param {object} link - The AoE link.
- * @returns {{damages: number[], note: string}} The damage taken, and what to say about Evasion ('' for nothing).
+ * @returns {{damages: number[], note: string, reasons: string[]}} The damage taken, what to say about Evasion ('' for
+ *   nothing), and the text key of what decided each type's damage ('' for a failed save, which changes nothing).
  */
 export const damageAfterSave = function (tokID, damages, success, link) {
   const usual = success ? damages.map((d) => applyMathRule(d, link.damageSaveRule)) : damages;
+  const usualReasons = damages.map(() => (success ? 'card.savePassed' : ''));
   const tok = getObj('graphic', tokID);
   const kind = tok && allowsEvasion(link) && damages.some((d) => d > 0) ? evasionOf(tok) : '';
   if (!kind) {
-    return { damages: usual, note: '' };
+    return { damages: usual, note: '', reasons: usualReasons };
   }
   const name = tr(`evasion.${kind}`);
   const condition = blockingCondition(tokID, link.saveType);
   if (condition) {
-    return { damages: usual, note: tr('evasion.blocked', { name, condition }) };
+    return { damages: usual, note: tr('evasion.blocked', { name, condition }), reasons: usualReasons };
   }
   if (!success && link.saveType === 'ref' && kind !== 'improved') {
-    return { damages: usual, note: '' }; //Pathfinder's Evasion does nothing on a failed save
+    return { damages: usual, note: '', reasons: usualReasons }; //Pathfinder's Evasion does nothing on a failed save
   }
   const evaded = (d) => (success ? 0 : applyMathRule(d, HALF));
-  return { damages: damages.map((d, i) => (d > 0 ? evaded(d) : usual[i])), note: name };
+  return {
+    damages: damages.map((d, i) => (d > 0 ? evaded(d) : usual[i])),
+    note: name,
+    reasons: damages.map((d, i) => (d > 0 ? `evasion.${kind}` : usualReasons[i])),
+  };
 };
 
 /**

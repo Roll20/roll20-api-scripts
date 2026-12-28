@@ -244,6 +244,10 @@ const TRANSLATION = {
     unnamed: 'Target_{n}',
     editQuery: 'Damage for {name} (x leaves it out)',
     editTitle: 'Change the damage, or leave this target out',
+    resistance: 'resistance',
+    vulnerability: 'vulnerability',
+    immunity: 'immunity',
+    savePassed: 'save passed',
     nothingSet:
       'This AoE has no save or damage set, so nothing was rolled. Add them with --dc, --saveFormula, --damageFormula1.',
   },
@@ -449,6 +453,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Tips and known limitations',
       rows: [
+        [
+          'Reduced damage',
+          'Hover over a target’s damage on the results card to see what changed it, e.g. “32 fire → 16 (resistance) → 8 (save passed)”.',
+        ],
         [
           'Jumpgate layering',
           'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. The control token stays on top, so you can always move it.',

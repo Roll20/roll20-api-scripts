@@ -243,6 +243,10 @@ const TRANSLATION = {
     unnamed: 'Cel_{n}',
     editQuery: 'Obrażenia: {name} (x pomija cel)',
     editTitle: 'Zmień obrażenia albo pomiń ten cel',
+    resistance: 'odporność',
+    vulnerability: 'podatność',
+    immunity: 'niewrażliwość',
+    savePassed: 'udany rzut obronny',
     nothingSet:
       'Ten AoE nie ma ustawionego rzutu obronnego ani obrażeń, więc nic nie rzucono. Dodaj je za pomocą --dc, --saveFormula, --damageFormula1.',
   },
@@ -459,6 +463,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Wskazówki i znane ograniczenia',
       rows: [
+        [
+          'Zmniejszone obrażenia',
+          'Najedź myszą na obrażenia celu na karcie wyników, aby zobaczyć, co je zmieniło, np. „32 ogień → 16 (odporność) → 8 (udany rzut obronny)”.',
+        ],
         [
           'Warstwy w Jumpgate',
           'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć.',

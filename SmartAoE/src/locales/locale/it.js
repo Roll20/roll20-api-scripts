@@ -250,6 +250,10 @@ const TRANSLATION = {
     unnamed: 'Bersaglio_{n}',
     editQuery: 'Danni per {name} (x per escludere il bersaglio)',
     editTitle: 'Modifica i danni o escludi questo bersaglio',
+    resistance: 'resistenza',
+    vulnerability: 'vulnerabilità',
+    immunity: 'immunità',
+    savePassed: 'tiro salvezza riuscito',
     nothingSet:
       'Questa AoE non ha né tiro salvezza né danni impostati, quindi non è stato tirato nulla. Aggiungili con --dc, --saveFormula, --damageFormula1.',
   },
@@ -474,6 +478,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Consigli e limiti noti',
       rows: [
+        [
+          'Danni ridotti',
+          'Passa il mouse sui danni di un bersaglio nel riquadro dei risultati per vedere che cosa li ha cambiati, ad es. «32 fuoco → 16 (resistenza) → 8 (tiro salvezza riuscito)».',
+        ],
         [
           'Livelli in Jumpgate',
           'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo.',

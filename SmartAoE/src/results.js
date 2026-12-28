@@ -15,6 +15,7 @@ import { cardCounters, scriptName } from './constants.js';
 import { applyCard, cardCommand, editCommand, newCard } from './applied.js';
 import { addStatusMarkers, applyMathRule } from './damage.js';
 import { damageAfterSave } from './evasion.js';
+import { explainDamage } from './explain.js';
 import { pushUniqueElementToArray } from './geometry.js';
 import { attachRollResults } from './parsing.js';
 
@@ -44,36 +45,41 @@ const countedSaveRoll = function (o, RVI) {
   return saveRoll;
 };
 
-/** The target lists checked for a damage type, the letter shown on the card, and the rule that applies. */
+/** The target lists checked for a damage type, the letter and the word shown on the card, and the rule that applies. */
 const RVI_RULES = [
-  ['vulnerabilities', 'V', 'vulnerableRule'],
-  ['resistances', 'R', 'resistanceRule'],
-  ['immunities', 'I', 'immunityRule'],
+  ['vulnerabilities', 'V', 'vulnerableRule', 'card.vulnerability'],
+  ['resistances', 'R', 'resistanceRule', 'card.resistance'],
+  ['immunities', 'I', 'immunityRule', 'card.immunity'],
 ];
 
 /**
  * Applies the target's vulnerability, resistance and immunity (in that order) to one damage type.
  *
  * @param {number} damage - The damage rolled.
- * @param {string} damageType - The damage type (lower case), or '' for none.
+ * @param {string} type - The damage type, or '' for none.
  * @param {object} o - The target's roll entry.
  * @param {object} aoeLink - The AoE link (its rules).
  * @param {string[]} RVI - Letters for the card (added to).
- * @returns {number} The damage after the rules.
+ * @returns {import('./explain.js').DamagePart} The damage rolled, and after each rule.
  */
-const applyRVI = function (damage, damageType, o, aoeLink, RVI) {
-  if (damageType === '') {
-    return damage;
+const applyRVI = function (damage, type, o, aoeLink, RVI) {
+  const part = { rolled: damage, type, steps: [] };
+  if (type === '') {
+    return part;
   }
-  let result = damage;
-  RVI_RULES.forEach(([list, letter, rule]) => {
-    if (o[list].includes(damageType)) {
-      result = applyMathRule(result, aoeLink[rule]);
+  let amount = damage;
+  RVI_RULES.forEach(([list, letter, rule, reason]) => {
+    if (o[list].includes(type.toLowerCase())) {
+      amount = applyMathRule(amount, aoeLink[rule]);
+      part.steps.push({ amount, reason });
       pushUniqueElementToArray(RVI, letter);
     }
   });
-  return result;
+  return part;
 };
+
+/** What is left of one damage type after the rules applied so far. */
+const amountOf = (part) => part.steps.at(-1)?.amount ?? part.rolled;
 
 /**
  * Whether an AoE has no save and no damage, such as a spell template or plain shape with nothing added to it.
@@ -98,13 +104,16 @@ const rollsNothing = (link) =>
 const resolveTarget = function (o, damageRolls, aoeLink, card) {
   const RVI = []; //Resistances, Vulnerabilities, Immunities
   const saveRoll = countedSaveRoll(o, RVI);
-  const rolled = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1.toLowerCase(), o, aoeLink, RVI)];
+  const parts = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1, o, aoeLink, RVI)];
   if (damageRolls.length > 1) {
-    rolled.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2.toLowerCase(), o, aoeLink, RVI));
+    parts.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2, o, aoeLink, RVI));
   }
 
   const success = saveRoll >= o.DC;
-  const { damages, note } = damageAfterSave(o.id, rolled, success, aoeLink);
+  const { damages, note, reasons } = damageAfterSave(o.id, parts.map(amountOf), success, aoeLink);
+  parts.forEach((part, i) => {
+    if (reasons[i]) part.steps.push({ amount: damages[i], reason: reasons[i] });
+  });
 
   let name = o.name;
   if (aoeLink.hideNames) {
@@ -126,6 +135,7 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
       damage: damages,
       RVI: RVI.join(','),
       note,
+      why: explainDamage(parts),
       command,
       edit,
       noSave: aoeLink.noSave === true,

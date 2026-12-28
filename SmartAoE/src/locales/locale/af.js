@@ -247,6 +247,10 @@ const TRANSLATION = {
     unnamed: 'Teiken_{n}',
     editQuery: 'Skade vir {name} (x laat die teiken uit)',
     editTitle: 'Verander die skade of laat hierdie teiken uit',
+    resistance: 'weerstand',
+    vulnerability: 'kwesbaarheid',
+    immunity: 'immuniteit',
+    savePassed: 'reddingsgooi geslaag',
     nothingSet:
       'Hierdie AoE het geen reddingsgooi of skade nie, so niks is gegooi nie. Voeg dit by met --dc, --saveFormula, --damageFormula1.',
   },
@@ -450,6 +454,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Wenke en bekende beperkings',
       rows: [
+        [
+          'Verminderde skade',
+          'Beweeg die muis oor ’n teiken se skade op die resultaatkaart om te sien wat dit verander het, bv. “32 vuur → 16 (weerstand) → 8 (reddingsgooi geslaag)”.',
+        ],
         [
           'Lae in Jumpgate',
           "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif.",

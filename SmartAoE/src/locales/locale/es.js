@@ -250,6 +250,10 @@ const TRANSLATION = {
     unnamed: 'Objetivo_{n}',
     editQuery: 'Daño para {name} (x para dejarlo fuera)',
     editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
+    resistance: 'resistencia',
+    vulnerability: 'vulnerabilidad',
+    immunity: 'inmunidad',
+    savePassed: 'salvación superada',
     nothingSet:
       'Esta AoE no tiene salvación ni daño definidos, así que no se ha tirado nada. Añádelos con --dc, --saveFormula, --damageFormula1.',
   },
@@ -476,6 +480,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Consejos y limitaciones conocidas',
       rows: [
+        [
+          'Daño reducido',
+          'Pasa el ratón por encima del daño de un objetivo en la tarjeta de resultados para ver qué lo ha cambiado, p. ej. «32 fuego → 16 (resistencia) → 8 (salvación superada)».',
+        ],
         [
           'Capas en Jumpgate',
           'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. La ficha de control se queda siempre encima, así que siempre puedes moverla.',

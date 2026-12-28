@@ -216,6 +216,24 @@ const badgeOf = function (success, nothing) {
 };
 
 /**
+ * Builds a target's damage: a link that changes it, or plain text once it is applied. Hovering over it says what
+ * changed the damage rolled.
+ *
+ * @param {string} amount - The damage (HTML).
+ * @param {string} why - What changed the damage, or '' for nothing.
+ * @param {string} edit - The command that changes it, or '' for none.
+ * @param {string} color - The row's text colour.
+ * @returns {string} HTML.
+ */
+const damageHtml = function (amount, why, edit, color) {
+  if (edit) {
+    const title = [why, tr('card.editTitle')].filter(Boolean).join(' | ');
+    return `<a href="${escapeHtml(edit)}" title="${escapeHtml(title)}" style="background:transparent;border:none;padding:0;color:${color};font-weight:bold;text-decoration:underline">${amount}</a>`;
+  }
+  return why ? `<span class="showtip tipsy" title="${escapeHtml(why)}" style="cursor:help">${amount}</span>` : amount;
+};
+
+/**
  * Builds one target's row in the saving-throw table: token image (ping-pull link), name, save roll(s), a P/F badge
  * and the damage taken.
  * Unless damage is auto-applied, the P/F badge is a button that applies the target's stored result.
@@ -224,19 +242,17 @@ const badgeOf = function (success, nothing) {
  * @param {object} target - The target, from processTokenRolls: pic, id, layer ('gmlayer' makes the ping GM-only),
  *   styled_1 and styled_2 (save roll HTML) and roll2x (show the second roll).
  * @param {object} row - What happened: name (shown), success (passed its save), damage (amounts, joined with '/'),
- *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), command and edit (the badge's
- *   and the damage's commands, '' for none), noSave (no save was rolled) and nothing (no damage or marker either).
+ *   RVI (resist/vulnerable/immune letters), note (what Evasion did, '' for nothing), why (what changed the damage,
+ *   shown on hover, '' for nothing), command and edit (the badge's and the damage's commands, '' for none), noSave (no save was rolled) and nothing (no damage or marker either).
  * @param {object} cardParameters - Chat card style settings.
  * @returns {string} The row HTML.
  */
 export const buildSaveRow = function (target, row, cardParameters) {
   const { pic: imageURL, id, layer, styled_1: saveInline1, styled_2: saveInline2, roll2x } = target;
-  const { name, success, damage, RVI, note, command, edit, noSave, nothing } = row;
+  const { name, success, damage, RVI, note, why, command, edit, noSave, nothing } = row;
   const applyDamLink = command ? ` href='${command}'` : '';
   const amount = nothing ? NONE : setApart(damage.join(' / '));
-  const damString = edit
-    ? `<a href="${escapeHtml(edit)}" title="${escapeHtml(tr('card.editTitle'))}" style="background:transparent;border:none;padding:0;color:${fontColorOf(cardParameters)};font-weight:bold;text-decoration:underline">${amount}</a>`
-    : amount;
+  const damString = damageHtml(amount, why, edit, fontColorOf(cardParameters));
 
   let RVI_output = '';
   if (RVI.length > 0) {

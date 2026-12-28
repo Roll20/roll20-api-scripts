@@ -245,6 +245,10 @@ const TRANSLATION = {
     unnamed: 'Hedef_{n}',
     editQuery: '{name} için hasar (x dışarıda bırakır)',
     editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
+    resistance: 'direnç',
+    vulnerability: 'zayıflık',
+    immunity: 'bağışıklık',
+    savePassed: 'kurtarma başarılı',
     nothingSet:
       'Bu AoE için kurtarma zarı ya da hasar ayarlanmamış, bu yüzden zar atılmadı. Şunlarla ekleyin: --dc, --saveFormula, --damageFormula1.',
   },
@@ -460,6 +464,10 @@ const TRANSLATION = {
     tips: {
       heading: 'İpuçları ve bilinen sınırlamalar',
       rows: [
+        [
+          'Azalan hasar',
+          'Neyin değiştirdiğini görmek için sonuç kartında bir hedefin hasarının üzerine gelin, ör. “32 ateş → 16 (direnç) → 8 (kurtarma başarılı)”.',
+        ],
         [
           'Jumpgate katmanları',
           'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz.',

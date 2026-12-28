@@ -249,6 +249,10 @@ const TRANSLATION = {
     unnamed: 'Alvo_{n}',
     editQuery: 'Dano de {name} (x deixa de fora)',
     editTitle: 'Altere o dano ou deixe este alvo de fora',
+    resistance: 'resistência',
+    vulnerability: 'vulnerabilidade',
+    immunity: 'imunidade',
+    savePassed: 'teste bem-sucedido',
     nothingSet:
       'Esta AoE não tem teste nem dano definidos, então nada foi rolado. Adicione-os com --dc, --saveFormula, --damageFormula1.',
   },
@@ -462,6 +466,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Dicas e limitações conhecidas',
       rows: [
+        [
+          'Dano reduzido',
+          'Passe o mouse sobre o dano de um alvo no cartão de resultados para ver o que o alterou, por exemplo “32 fogo → 16 (resistência) → 8 (teste bem-sucedido)”.',
+        ],
         [
           'Camadas no Jumpgate',
           'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. O token de controle fica sempre por cima, então você sempre pode movê-lo.',

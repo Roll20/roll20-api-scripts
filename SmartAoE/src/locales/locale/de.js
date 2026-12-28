@@ -247,6 +247,10 @@ const TRANSLATION = {
     unnamed: 'Ziel_{n}',
     editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
     editTitle: 'Schaden ändern oder dieses Ziel auslassen',
+    resistance: 'Resistenz',
+    vulnerability: 'Anfälligkeit',
+    immunity: 'Immunität',
+    savePassed: 'Rettungswurf geschafft',
     nothingSet:
       'Für diese AoE sind weder Rettungswurf noch Schaden festgelegt, daher wurde nichts gewürfelt. Mit --dc, --saveFormula, --damageFormula1 hinzufügen.',
   },
@@ -473,6 +477,10 @@ const TRANSLATION = {
     tips: {
       heading: 'Tipps und bekannte Einschränkungen',
       rows: [
+        [
+          'Verringerter Schaden',
+          'Fahre mit der Maus über den Schaden eines Ziels auf der Ergebniskarte, um zu sehen, was ihn geändert hat, z. B. „32 Feuer → 16 (Resistenz) → 8 (Rettungswurf geschafft)“.',
+        ],
         [
           'Ebenen in Jumpgate',
           'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst.',
