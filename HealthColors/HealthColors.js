@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
- * Version: 2.6.1
- * Built: 2026-12-23T17:20:00.306Z
+ * Version: 2.6.2
+ * Built: 2026-12-28T05:29:40.368Z
  */
 const HealthColorsMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
-  const VERSION = '2.6.1';
-  const UPDATED = '2026-12-23T17:20:00.306Z';
+  const VERSION = '2.6.2';
+  const UPDATED = '2026-12-28T05:29:40.368Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -477,6 +477,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Onder 100 wys die kaart deur die ring.',
         lock: 'Spelerslot',
         lockDesc: 'Keer dat beherende spelers Aura 1 wysig terwyl HealthColors dit bestuur.',
+        square:
+          '**Vierkantige tokens:** Mods kan nie die vorm van ’n token se prent sien nie. Stel Aura 1 een keer op Square in die token se Roll20-instellings, en Auto of Auto Border hou daardie token se ring vierkantig. Stel dit op Circle om die ring weer rond te maak.',
         after:
           'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie. Wanneer jy na aura-modus oorskakel, word die tint wat HealthColors gestel het, verwyder; daarna laat dit die token se tint met rus, sodat ’n tint wat jy of ’n ander Mod stel, bly.',
       },
@@ -542,7 +544,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Aura-sigbaarheid:** die ringradius is in bladsy-eenhede vanaf die token se rand. Die verstekwaarde 0,35 kan subtiel lyk; verhoog dit (bv. 3) of gebruik ’n randvorm vir ’n sterker ring.',
           '**Handmatige veranderinge:** in aura-modus word handmatige Aura 1-kleur-, radius- of vormveranderinge teruggesit wanneer HP verander of die token gestoor word. Gebruik Vorm Keep om self vorms te bestuur, of tint-modus om Aura 1 vry te hou.',
-          '**Auto-vorm:** Auto gebruik Hex op heksrooster-bladsye (vertikaal of horisontaal) sodra die radius minstens een roostersel is (bv. 5 ft), en anders Circle. Roll20 teken heks- en vierkantaura’s in hele roosterselle, so ’n klein radius wys min of niks met daardie vorms.',
+          '**Auto-vorm:** Auto gebruik Hex op heksrooster-bladsye (vertikaal of horisontaal) sodra die radius minstens een roostersel is (bv. 5 ft), en anders Circle. Roll20 teken heksaura’s in hele roosterselle, so ’n klein radius wys min of niks met Hex.',
           '**Opgegradeer van 2.3 of vroeër:** as Aura 1-vorm Keep wys, is die ou verstek Circle oorgeskakel sodat bestaande vorms nie verander word nie. Kies Auto of ’n ander vorm om HealthColors dit te laat bestuur.',
           '**Paletveranderinge:** as jy die palet, radius, vorm, ondeursigtigheid of spelerslot verander, word elke token dadelik verfris.',
           '**Eenmalige tokens:** skakel Volg ongekoppelde tokens aan om tokens te kleur wat nie aan ’n karakter gekoppel is nie.',
@@ -1004,6 +1006,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Per sota de 100 el mapa es veu a través de l’anell.',
         lock: 'Bloqueig de jugadors',
         lockDesc: 'Impedeix que els jugadors que controlen la fitxa editin l’Aura 1 mentre HealthColors la gestiona.',
+        square:
+          '**Fitxes quadrades:** els Mods no poden veure la forma de la imatge d’una fitxa. Posa l’Aura 1 a Square un cop a la configuració de la fitxa a Roll20, i Auto o Auto Border mantindran quadrat l’anell d’aquella fitxa. Posa-la a Circle perquè l’anell torni a ser rodó.',
         after:
           'Canviar qualsevol d’aquestes opcions actualitza totes les fitxes immediatament. En mode aura, els canvis manuals a l’Aura 1 es desfan quan canvien els PV o es desa la fitxa (fes servir la forma **Keep** per gestionar tu les formes). Passar al mode tint esborra l’Aura 1, en torna la forma a Circle (tret de Keep) i deixa que els jugadors la tornin a editar. HealthColors no toca mai l’Aura 2. Passar al mode aura esborra el tint que havia posat HealthColors; després ja no toca el tint de la fitxa, de manera que es conserva el que hi posis tu o un altre Mod.',
       },
@@ -1069,7 +1073,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Visibilitat de l’aura:** el radi de l’anell és en unitats de pàgina des de la vora de la fitxa. El valor per defecte, 0,35, pot quedar discret; augmenta’l (p. ex. 3) o fes servir una forma de contorn per a un anell més marcat.',
           '**Canvis manuals:** en mode aura, els canvis manuals de color, radi o forma de l’Aura 1 es desfan quan canvien els PV o es desa la fitxa. Fes servir la forma Keep per gestionar tu les formes, o el mode tint per deixar lliure l’Aura 1.',
-          '**Forma Auto:** Auto fa servir Hex a les pàgines amb quadrícula hexagonal (vertical o horitzontal) quan el radi és com a mínim una cel·la (p. ex. 5 ft), i Circle en cas contrari. Roll20 dibuixa les aures hexagonals i quadrades en cel·les senceres, així que un radi petit mostra poc o res amb aquestes formes.',
+          '**Forma Auto:** Auto fa servir Hex a les pàgines amb quadrícula hexagonal (vertical o horitzontal) quan el radi és com a mínim una cel·la (p. ex. 5 ft), i Circle en cas contrari. Roll20 dibuixa les aures hexagonals en cel·les senceres, així que un radi petit mostra poc o res amb Hex.',
           '**Actualitzat des de la 2.3 o anterior:** si la forma de l’Aura 1 mostra Keep, l’antic Circle per defecte es va canviar perquè no es modifiquessin les formes existents. Tria Auto o una altra forma perquè HealthColors la gestioni.',
           '**Canvis de paleta:** canviar la paleta, el radi, la forma, l’opacitat o el bloqueig de jugadors actualitza totes les fitxes immediatament.',
           '**Fitxes no vinculades:** activa Segueix fitxes no vinculades per acolorir fitxes que no estan vinculades a cap personatge.',
@@ -1517,6 +1521,8 @@ const HealthColorsMod = (() => {
         opacityDesc: '低於 100 時，地圖會透過光環顯示出來。',
         lock: '玩家鎖定',
         lockDesc: '在 HealthColors 管理光環 1 期間，禁止控制指示物的玩家編輯它。',
+        square:
+          '**方形指示物：** Mod 無法得知指示物圖片的形狀。在指示物的 Roll20 設定中將光環 1 設為 Square 一次，Auto 或 Auto Border 就會讓該指示物的光環保持方形。設為 Circle 即可恢復圓形。',
         after:
           '變更其中任何一項都會立即重新整理所有指示物。在光環模式下，手動對光環 1 的變更會在 HP 變化或指示物儲存時被還原（使用形狀 **Keep** 可自行管理形狀）。切換到染色模式會清除光環 1、將其形狀恢復為 Circle（Keep 除外），並讓玩家可以再次編輯。HealthColors 從不更動光環 2。切換到光環模式會清除 HealthColors 設定的染色；之後它不會更動指示物的染色，因此你或其他 Mod 設定的染色會保留。',
       },
@@ -1581,7 +1587,7 @@ const HealthColorsMod = (() => {
         items: [
           '**光環可見度：** 光環半徑以頁面單位從指示物邊緣起算。預設 0.35 可能不太明顯；可以調高（例如 3）或改用外框形狀，讓光環更醒目。',
           '**手動變更：** 在光環模式下，手動變更光環 1 的顏色、半徑或形狀，會在 HP 變化或指示物儲存時被還原。使用形狀 Keep 可自行管理形狀，或改用染色模式讓光環 1 可自由使用。',
-          '**Auto 形狀：** 在六角網格頁面（直向或橫向）上，當半徑至少一格（例如 5 ft）時 Auto 使用 Hex，否則使用 Circle。Roll20 以整格繪製六角與方形光環，因此半徑太小時這些形狀幾乎看不到。',
+          '**Auto 形狀：** 在六角網格頁面（直向或橫向）上，當半徑至少一格（例如 5 ft）時 Auto 使用 Hex，否則使用 Circle。Roll20 以整格繪製六角光環，因此半徑太小時 Hex 幾乎看不到。',
           '**從 2.3 或更早版本升級：** 若光環 1 形狀顯示 Keep，是因為舊的預設值 Circle 已被切換，以免更動既有形狀。選擇 Auto 或其他形狀即可交由 HealthColors 管理。',
           '**色盤變更：** 變更色盤、半徑、形狀、不透明度或玩家鎖定，都會立即重新整理所有指示物。',
           '**未連結的指示物：** 開啟「追蹤未連結的指示物」，即可為未連結到角色的指示物上色。',
@@ -2039,6 +2045,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Pod 100 prosvítá mapa prstencem.',
         lock: 'Zámek pro hráče',
         lockDesc: 'Zabrání ovládajícím hráčům upravovat Auru 1, dokud ji spravuje HealthColors.',
+        square:
+          '**Čtvercové žetony:** Mody nevidí tvar obrázku žetonu. Nastav Auru 1 jednou na Square v nastavení žetonu v Roll20 a Auto nebo Auto Border nechá prstenec toho žetonu čtvercový. Nastavením na Circle bude prstenec zase kulatý.',
         after:
           'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění. Přepnutí do režimu aury odstraní tónování, které nastavil HealthColors; potom už tónování žetonu nechává být, takže tónování od tebe nebo jiného Modu zůstane.',
       },
@@ -2104,7 +2112,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Viditelnost aury:** poloměr prstence je v jednotkách stránky od okraje žetonu. Výchozí 0.35 může působit nenápadně; zvyš ho (např. 3) nebo použij obrysový tvar pro výraznější prstenec.',
           '**Ruční změny:** v režimu aury se ruční změny barvy, poloměru nebo tvaru Aury 1 vrátí, když se změní HP nebo se žeton uloží. S tvarem Keep spravuješ tvary sám, nebo použij režim tónování, aby Aura 1 zůstala volná.',
-          '**Tvar Auto:** Auto používá Hex na stránkách s šestiúhelníkovou mřížkou (svislou i vodorovnou), jakmile je poloměr aspoň jedno pole mřížky (např. 5 ft), jinak Circle. Roll20 kreslí šestiúhelníkové a čtvercové aury po celých polích, takže malý poloměr s těmito tvary ukáže málo nebo nic.',
+          '**Tvar Auto:** Auto používá Hex na stránkách s šestiúhelníkovou mřížkou (svislou i vodorovnou), jakmile je poloměr aspoň jedno pole mřížky (např. 5 ft), jinak Circle. Roll20 kreslí šestiúhelníkové aury po celých polích, takže malý poloměr s tvarem Hex ukáže málo nebo nic.',
           '**Upgrade z 2.3 nebo starší:** pokud tvar Aury 1 ukazuje Keep, starý výchozí Circle byl přepnut, aby se existující tvary nezměnily. Vyber Auto nebo jiný tvar, ať je spravuje HealthColors.',
           '**Změny palety:** změna palety, poloměru, tvaru, neprůhlednosti nebo zámku pro hráče hned obnoví všechny žetony.',
           '**Jednorázové žetony:** zapni Sledovat nepropojené žetony, chceš-li barvit žetony, které nejsou propojené s postavou.',
@@ -2559,6 +2567,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Under 100 kan kortet ses gennem ringen.',
         lock: 'Spillerlås',
         lockDesc: 'Forhindrer styrende spillere i at redigere Aura 1, mens HealthColors styrer den.',
+        square:
+          '**Firkantede tokens:** Mods kan ikke se formen på et tokens billede. Sæt Aura 1 til Square én gang i tokenets Roll20-indstillinger, så holder Auto eller Auto Border det tokens ring firkantet. Sæt den til Circle for at gøre ringen rund igen.',
         after:
           'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2. Et skift til aura-tilstand fjerner den farvetone, HealthColors havde sat; derefter røres tokenets farvetone ikke, så en farvetone sat af dig eller en anden Mod bliver.',
       },
@@ -2624,7 +2634,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Auraens synlighed:** ringens radius er i sideenheder fra tokenets kant. Standardværdien 0,35 kan se diskret ud; hæv den (f.eks. 3), eller brug en omridsform for en kraftigere ring.',
           '**Manuelle ændringer:** i aura-tilstand sættes manuelle ændringer af Aura 1’s farve, radius eller form tilbage, når HP ændrer sig, eller tokenet gemmes. Brug Form Keep for selv at styre formerne, eller farvetone-tilstand for at holde Aura 1 fri.',
-          '**Auto-form:** Auto bruger Hex på sider med sekskantgitter (lodret eller vandret), når radius er mindst én gittercelle (f.eks. 5 ft), og ellers Circle. Roll20 tegner sekskant- og firkantauraer i hele gitterceller, så en lille radius viser lidt eller intet med de former.',
+          '**Auto-form:** Auto bruger Hex på sider med sekskantgitter (lodret eller vandret), når radius er mindst én gittercelle (f.eks. 5 ft), og ellers Circle. Roll20 tegner sekskantauraer i hele gitterceller, så en lille radius viser lidt eller intet med Hex.',
           '**Opgraderet fra 2.3 eller ældre:** hvis Aura 1-formen viser Keep, blev den gamle standard Circle skiftet, så eksisterende former ikke blev ændret. Vælg Auto eller en anden form for at lade HealthColors styre den.',
           '**Paletændringer:** ændring af palet, radius, form, uigennemsigtighed eller spillerlås opdaterer alle tokens med det samme.',
           '**Enkeltstående tokens:** slå Spor ikke-tilknyttede tokens til for at farve tokens, der ikke er tilknyttet en karakter.',
@@ -3081,6 +3091,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Onder 100 schijnt de kaart door de ring heen.',
         lock: 'Spelervergrendeling',
         lockDesc: 'Voorkomt dat besturende spelers Aura 1 bewerken zolang HealthColors die beheert.',
+        square:
+          '**Vierkante tokens:** Mods kunnen de vorm van de afbeelding van een token niet zien. Zet Aura 1 één keer op Square in de Roll20-instellingen van de token, en Auto of Auto Border houdt de ring van die token vierkant. Zet hem op Circle om de ring weer rond te maken.',
         after:
           'Als je een van deze wijzigt, wordt elke token meteen vernieuwd. Handmatige wijzigingen aan Aura 1 in aura-modus worden teruggezet zodra de HP verandert of de token wordt opgeslagen (gebruik Vorm **Keep** om vormen zelf te beheren). Overschakelen naar tint-modus wist Aura 1, zet de vorm terug op Circle (tenzij Keep) en laat spelers hem weer bewerken. HealthColors raakt Aura 2 nooit aan. Overschakelen naar aura-modus wist de tint die HealthColors had ingesteld; daarna laat het de tint van de token met rust, zodat een tint van jou of een andere Mod blijft staan.',
       },
@@ -3146,7 +3158,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Zichtbaarheid van de aura:** de straal van de ring is in pagina-eenheden vanaf de rand van de token. De standaardwaarde 0,35 kan subtiel ogen; verhoog hem (bijv. 3) of gebruik een randvorm voor een opvallendere ring.',
           '**Handmatige wijzigingen:** in aura-modus worden handmatige wijzigingen aan de kleur, straal of vorm van Aura 1 teruggezet zodra de HP verandert of de token wordt opgeslagen. Gebruik Vorm Keep om vormen zelf te beheren, of tint-modus om Aura 1 vrij te houden.',
-          '**Auto-vorm:** Auto gebruikt Hex op pagina’s met een zeshoekraster (verticaal of horizontaal) zodra de straal minstens één rastervak is (bijv. 5 ft), en anders Circle. Roll20 tekent zeshoekige en vierkante aura’s in hele rastervakken, dus een kleine straal toont met die vormen weinig of niets.',
+          '**Auto-vorm:** Auto gebruikt Hex op pagina’s met een zeshoekraster (verticaal of horizontaal) zodra de straal minstens één rastervak is (bijv. 5 ft), en anders Circle. Roll20 tekent zeshoekige aura’s in hele rastervakken, dus een kleine straal toont met Hex weinig of niets.',
           '**Bijgewerkt vanaf 2.3 of ouder:** als de vorm van Aura 1 Keep toont, is de oude standaard Circle omgezet zodat bestaande vormen niet veranderden. Kies Auto of een andere vorm om HealthColors die te laten beheren.',
           '**Paletwijzigingen:** het wijzigen van palet, straal, vorm, dekking of spelervergrendeling vernieuwt meteen elke token.',
           '**Losse tokens:** zet Niet-gekoppelde tokens volgen aan om tokens te kleuren die niet aan een personage gekoppeld zijn.',
@@ -3601,6 +3613,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Below 100 the map shows through the ring.',
         lock: 'Player lock',
         lockDesc: 'Stops controlling players editing Aura 1 while HealthColors manages it.',
+        square:
+          "**Square tokens:** Mods can't see the shape of a token's artwork. Set Aura 1 to Square once in the token's Roll20 settings, and Auto or Auto Border keeps that token's ring square. Set it to Circle to make the ring round again.",
         after:
           'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved (use Shape **Keep** to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. Aura 2 is never touched by HealthColors. Switching to aura mode clears the tint HealthColors had set; after that it leaves the token tint alone, so a tint set by you or another Mod stays.',
       },
@@ -3666,7 +3680,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Aura visibility:** the ring radius is in page units from the token edge. The default 0.35 can look subtle; raise it (e.g. 3) or use a border shape for a bolder ring.',
           '**Manual changes:** in aura mode, manual Aura 1 colour, radius or shape changes are put back when HP changes or the token is saved. Use Shape Keep to manage shapes yourself, or tint mode to keep Aura 1 free.',
-          '**Auto shape:** Auto uses Hex on hex-grid pages (vertical or horizontal) once the radius is at least one grid cell (e.g. 5 ft), and Circle otherwise. Roll20 draws hex and square auras in whole grid cells, so a small radius shows little or nothing with those shapes.',
+          '**Auto shape:** Auto uses Hex on hex-grid pages (vertical or horizontal) once the radius is at least one grid cell (e.g. 5 ft), and Circle otherwise. Roll20 draws hex auras in whole grid cells, so a small radius shows little or nothing with Hex.',
           '**Upgraded from 2.3 or earlier:** if Aura 1 Shape shows Keep, the old default Circle was switched so existing shapes were not changed. Pick Auto or another shape to let HealthColors manage it.',
           '**Palette changes:** changing the palette, radius, shape, opacity or player lock refreshes every token straight away.',
           '**One-off tokens:** turn on Track unlinked tokens to colour tokens that are not linked to a character.',
@@ -4124,6 +4138,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Alle 100:lla kartta näkyy renkaan läpi.',
         lock: 'Pelaajalukko',
         lockDesc: 'Estää tokenia hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
+        square:
+          '**Neliönmuotoiset tokenit:** Modit eivät näe tokenin kuvan muotoa. Aseta Aura 1 kerran muotoon Square tokenin Roll20-asetuksissa, niin Auto tai Auto Border pitää kyseisen tokenin renkaan neliönä. Aseta se muotoon Circle, niin rengas on taas pyöreä.',
         after:
           'Minkä tahansa näistä muuttaminen päivittää kaikki tokenit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai token tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een. Auratilaan vaihtaminen poistaa HealthColorsin asettaman sävytyksen. Sen jälkeen se ei koske tokenin sävytykseen, joten sinun tai toisen Modin asettama sävytys säilyy.',
       },
@@ -4189,7 +4205,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Auran näkyvyys:** renkaan säde on sivun yksiköissä tokenin reunasta. Oletusarvo 0.35 voi näyttää hienovaraiselta; kasvata sitä (esim. 3) tai käytä reunamuotoa näkyvämpää rengasta varten.',
           '**Käsin tehdyt muutokset:** auratilassa Aura 1:n käsin muutettu väri, säde tai muoto palautetaan, kun HP muuttuu tai token tallennetaan. Käytä muotoa Keep hallitaksesi muotoja itse tai sävytystilaa pitääksesi Aura 1:n vapaana.',
-          '**Auto-muoto:** Auto käyttää muotoa Hex kuusikulmioruudukon sivuilla (pysty- tai vaakasuuntaisilla), kun säde on vähintään yksi ruutu (esim. 5 ft), ja muuten Circle. Roll20 piirtää kuusikulmio- ja neliöaurat kokonaisina ruutuina, joten pieni säde näkyy näillä muodoilla vain vähän tai ei lainkaan.',
+          '**Auto-muoto:** Auto käyttää muotoa Hex kuusikulmioruudukon sivuilla (pysty- tai vaakasuuntaisilla), kun säde on vähintään yksi ruutu (esim. 5 ft), ja muuten Circle. Roll20 piirtää kuusikulmioaurat kokonaisina ruutuina, joten pieni säde näkyy muodolla Hex vain vähän tai ei lainkaan.',
           '**Päivitetty versiosta 2.3 tai vanhemmasta:** jos Aura 1:n muoto on Keep, vanha oletus Circle vaihdettiin, jotta olemassa olevia muotoja ei muutettu. Valitse Auto tai muu muoto, jotta HealthColors hallitsee sitä.',
           '**Paletin muutokset:** paletin, säteen, muodon, peittävyyden tai pelaajalukon muuttaminen päivittää kaikki tokenit heti.',
           '**Irralliset tokenit:** ota käyttöön Seuraa linkittämättömiä tokeneita värittääksesi tokenit, joita ei ole linkitetty hahmoon.',
@@ -4650,6 +4666,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'En dessous de 100, la carte se voit à travers l’anneau.',
         lock: 'Verrou joueurs',
         lockDesc: 'Empêche les joueurs contrôlant le jeton de modifier Aura 1 tant que HealthColors le gère.',
+        square:
+          '**Jetons carrés :** les Mods ne peuvent pas voir la forme de l’image d’un jeton. Réglez une fois l’Aura 1 sur Square dans les paramètres Roll20 du jeton, et Auto ou Auto Border gardera carré l’anneau de ce jeton. Réglez-la sur Circle pour que l’anneau redevienne rond.',
         after:
           'Modifier l’un de ces réglages actualise immédiatement tous les jetons. En mode aura, les modifications manuelles d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré (utilisez la forme **Keep** pour gérer les formes vous-même). Passer en mode teinte efface Aura 1, remet sa forme sur Circle (sauf avec Keep) et permet de nouveau aux joueurs de la modifier. HealthColors ne touche jamais à Aura 2. Passer en mode aura efface la teinte appliquée par HealthColors ; ensuite, il ne touche plus à la teinte du jeton, et une teinte appliquée par vous ou par un autre Mod est conservée.',
       },
@@ -4715,7 +4733,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Visibilité de l’aura :** le rayon de l’anneau est en unités de page depuis le bord du jeton. La valeur par défaut 0,35 peut sembler discrète ; augmentez-la (p. ex. 3) ou utilisez une forme Border pour un anneau plus marqué.',
           '**Modifications manuelles :** en mode aura, les modifications manuelles de couleur, rayon ou forme d’Aura 1 sont annulées quand les PV changent ou que le jeton est enregistré. Utilisez la forme Keep pour gérer les formes vous-même, ou le mode teinte pour laisser Aura 1 libre.',
-          '**Forme Auto :** Auto utilise Hex sur les pages à grille hexagonale (verticale ou horizontale) dès que le rayon atteint au moins une case (p. ex. 5 ft), et Circle sinon. Roll20 dessine les auras hexagonales et carrées en cases entières, donc un petit rayon montre peu ou rien avec ces formes.',
+          '**Forme Auto :** Auto utilise Hex sur les pages à grille hexagonale (verticale ou horizontale) dès que le rayon atteint au moins une case (p. ex. 5 ft), et Circle sinon. Roll20 dessine les auras hexagonales en cases entières, donc un petit rayon montre peu ou rien avec Hex.',
           '**Mise à jour depuis 2.3 ou antérieur :** si la forme d’Aura 1 indique Keep, l’ancien Circle par défaut a été changé pour ne pas modifier les formes existantes. Choisissez Auto ou une autre forme pour que HealthColors la gère.',
           '**Changements de palette :** modifier la palette, le rayon, la forme, l’opacité ou le verrou joueurs actualise immédiatement tous les jetons.',
           '**Jetons non liés :** activez Suivre les jetons non liés pour colorer les jetons qui ne sont pas liés à un personnage.',
@@ -5178,6 +5196,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Unter 100 scheint die Karte durch den Ring.',
         lock: 'Spielersperre',
         lockDesc: 'Hindert steuernde Spieler daran, Aura 1 zu bearbeiten, solange HealthColors sie verwaltet.',
+        square:
+          '**Quadratische Token:** Mods können die Form des Token-Bildes nicht sehen. Aura 1 einmal in den Roll20-Einstellungen des Tokens auf Square stellen, dann lassen Auto und Auto Border den Ring dieses Tokens quadratisch. Mit Circle wird der Ring wieder rund.',
         after:
           'Jede Änderung hieran aktualisiert sofort alle Tokens. Manuelle Änderungen an Aura 1 im Aura-Modus werden zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird (mit der Form **Keep** lassen sich Formen selbst verwalten). Der Wechsel in den Tönungsmodus leert Aura 1, setzt ihre Form auf Circle zurück (außer bei Keep) und erlaubt Spielern wieder, sie zu bearbeiten. Aura 2 wird von HealthColors nie angetastet. Der Wechsel in den Aura-Modus entfernt die von HealthColors gesetzte Tönung; danach lässt es die Tönung des Tokens in Ruhe, sodass eine von Hand oder von einem anderen Mod gesetzte Tönung bleibt.',
       },
@@ -5243,7 +5263,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Sichtbarkeit der Aura:** Der Ringradius wird in Seiteneinheiten ab dem Token-Rand gemessen. Der Standardwert 0,35 kann dezent wirken; ihn erhöhen (z. B. 3) oder eine Border-Form für einen kräftigeren Ring verwenden.',
           '**Manuelle Änderungen:** Im Aura-Modus werden manuelle Änderungen an Farbe, Radius oder Form von Aura 1 zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird. Mit der Form Keep lassen sich Formen selbst verwalten, im Tönungsmodus bleibt Aura 1 frei.',
-          '**Auto-Form:** Auto nutzt auf Seiten mit Hexraster (vertikal oder horizontal) Hex, sobald der Radius mindestens ein Rasterfeld beträgt (z. B. 5 ft), sonst Circle. Roll20 zeichnet Hex- und Quadrat-Auren in ganzen Rasterfeldern, daher zeigt ein kleiner Radius mit diesen Formen wenig oder nichts.',
+          '**Auto-Form:** Auto nutzt auf Seiten mit Hexraster (vertikal oder horizontal) Hex, sobald der Radius mindestens ein Rasterfeld beträgt (z. B. 5 ft), sonst Circle. Roll20 zeichnet Hex-Auren in ganzen Rasterfeldern, daher zeigt ein kleiner Radius mit Hex wenig oder nichts.',
           '**Upgrade von 2.3 oder älter:** Zeigt die Aura-1-Form Keep, wurde der alte Standard Circle umgestellt, damit bestehende Formen unverändert bleiben. Auto oder eine andere Form wählen, damit HealthColors sie verwaltet.',
           '**Palettenwechsel:** Eine Änderung von Palette, Radius, Form, Deckkraft oder Spielersperre aktualisiert sofort alle Tokens.',
           '**Einzelne Tokens:** Unverknüpfte Tokens verfolgen einschalten, um Tokens ohne verknüpften Charakter zu färben.',
@@ -5706,6 +5726,8 @@ const HealthColorsMod = (() => {
         lock: 'Κλείδωμα παικτών',
         lockDesc:
           'Εμποδίζει τους παίκτες που ελέγχουν το πιόνι να επεξεργαστούν το Aura 1 όσο το διαχειρίζεται το HealthColors.',
+        square:
+          '**Τετράγωνα πιόνια:** τα Mods δεν βλέπουν το σχήμα της εικόνας ενός πιονιού. Ορίστε μία φορά το Aura 1 σε Square στις ρυθμίσεις του πιονιού στο Roll20 και το Auto ή το Auto Border θα κρατά τετράγωνο τον δακτύλιο αυτού του πιονιού. Ορίστε το σε Circle για να γίνει ξανά στρογγυλός.',
         after:
           'Η αλλαγή οποιουδήποτε από αυτά ανανεώνει αμέσως όλα τα πιόνια. Οι χειροκίνητες αλλαγές στο Aura 1 σε λειτουργία αύρας αναιρούνται όταν αλλάζουν τα HP ή αποθηκεύεται το πιόνι (χρησιμοποιήστε το σχήμα **Keep** για να διαχειρίζεστε τα σχήματα μόνοι σας). Η μετάβαση σε λειτουργία απόχρωσης καθαρίζει το Aura 1, επαναφέρει το σχήμα του σε Circle (εκτός αν είναι Keep) και επιτρέπει ξανά στους παίκτες να το επεξεργαστούν. Το HealthColors δεν αγγίζει ποτέ το Aura 2. Η μετάβαση σε λειτουργία αύρας καθαρίζει την απόχρωση που είχε ορίσει το HealthColors. Από εκεί και πέρα δεν αγγίζει την απόχρωση του πιονιού, οπότε μια απόχρωση που ορίζετε εσείς ή άλλο Mod παραμένει.',
       },
@@ -5772,7 +5794,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Ορατότητα αύρας:** η ακτίνα του δακτυλίου είναι σε μονάδες σελίδας από την άκρη του πιονιού. Η προεπιλογή 0,35 μπορεί να φαίνεται διακριτική· αυξήστε την (π.χ. 3) ή χρησιμοποιήστε σχήμα Border για πιο έντονο δακτύλιο.',
           '**Χειροκίνητες αλλαγές:** σε λειτουργία αύρας, οι χειροκίνητες αλλαγές χρώματος, ακτίνας ή σχήματος του Aura 1 αναιρούνται όταν αλλάζουν τα HP ή αποθηκεύεται το πιόνι. Χρησιμοποιήστε το σχήμα Keep για να διαχειρίζεστε τα σχήματα μόνοι σας ή τη λειτουργία απόχρωσης για να μένει ελεύθερο το Aura 1.',
-          '**Σχήμα Auto:** το Auto χρησιμοποιεί Hex σε σελίδες με εξαγωνικό πλέγμα (κατακόρυφο ή οριζόντιο) όταν η ακτίνα είναι τουλάχιστον ένα κελί (π.χ. 5 ft) και Circle διαφορετικά. Το Roll20 σχεδιάζει εξαγωνικές και τετράγωνες αύρες σε ολόκληρα κελιά, οπότε μια μικρή ακτίνα δείχνει λίγα ή τίποτα με αυτά τα σχήματα.',
+          '**Σχήμα Auto:** το Auto χρησιμοποιεί Hex σε σελίδες με εξαγωνικό πλέγμα (κατακόρυφο ή οριζόντιο) όταν η ακτίνα είναι τουλάχιστον ένα κελί (π.χ. 5 ft) και Circle διαφορετικά. Το Roll20 σχεδιάζει εξαγωνικές αύρες σε ολόκληρα κελιά, οπότε μια μικρή ακτίνα δείχνει λίγα ή τίποτα με το Hex.',
           '**Αναβάθμιση από 2.3 ή παλαιότερη:** αν το σχήμα του Aura 1 δείχνει Keep, η παλιά προεπιλογή Circle άλλαξε ώστε να μην τροποποιηθούν τα υπάρχοντα σχήματα. Επιλέξτε Auto ή άλλο σχήμα για να το διαχειρίζεται το HealthColors.',
           '**Αλλαγές παλέτας:** η αλλαγή παλέτας, ακτίνας, σχήματος, αδιαφάνειας ή κλειδώματος παικτών ανανεώνει αμέσως όλα τα πιόνια.',
           '**Μεμονωμένα πιόνια:** ενεργοποιήστε την Παρακολούθηση μη συνδεδεμένων πιονιών για να χρωματίζονται πιόνια που δεν είναι συνδεδεμένα με χαρακτήρα.',
@@ -6225,6 +6247,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'מתחת ל-100 המפה נראית דרך הטבעת.',
         lock: 'נעילת שחקנים',
         lockDesc: 'מונעת משחקנים השולטים באסימון לערוך את Aura 1 כל עוד HealthColors מנהל אותה.',
+        square:
+          '**אסימונים מרובעים:** Mods לא יכולים לראות את צורת התמונה של אסימון. הגדירו את Aura 1 פעם אחת ל-Square בהגדרות האסימון ב-Roll20, ו-Auto או Auto Border ישאירו את הטבעת של אותו אסימון מרובעת. הגדירו ל-Circle כדי שהטבעת תחזור להיות עגולה.',
         after:
           'שינוי של כל אחת מההגדרות האלה מרענן מיד את כל האסימונים. שינויים ידניים ב-Aura 1 במצב הילה מוחזרים כשה-HP משתנה או כשהאסימון נשמר (צורת **Keep** מאפשרת לנהל צורות בעצמכם). מעבר למצב גוון מנקה את Aura 1, מחזיר את צורתה ל-Circle (אלא אם Keep) ומאפשר שוב לשחקנים לערוך אותה. HealthColors לעולם לא נוגע ב-Aura 2. מעבר למצב הילה מנקה את הגוון ש-HealthColors קבע; לאחר מכן הוא לא נוגע בגוון האסימון, ולכן גוון שקבעתם אתם או Mod אחר נשאר.',
       },
@@ -6290,7 +6314,7 @@ const HealthColorsMod = (() => {
         items: [
           '**נראות ההילה:** רדיוס הטבעת נמדד ביחידות דף מקצה האסימון. ברירת המחדל 0.35 עשויה להיראות עדינה; אפשר להגדיל אותה (למשל 3) או להשתמש בצורת Border לטבעת בולטת יותר.',
           '**שינויים ידניים:** במצב הילה, שינויים ידניים בצבע, ברדיוס או בצורה של Aura 1 מוחזרים כשה-HP משתנה או כשהאסימון נשמר. צורת Keep מאפשרת לנהל צורות בעצמכם, ומצב גוון משאיר את Aura 1 פנויה.',
-          '**צורת Auto:** Auto משתמשת ב-Hex בדפים עם רשת משושים (אנכית או אופקית) כשהרדיוס הוא לפחות משבצת אחת (למשל 5 ft), וב-Circle בכל מקרה אחר. Roll20 מצייר הילות משושה וריבוע במשבצות שלמות, ולכן רדיוס קטן מציג מעט או כלום בצורות האלה.',
+          '**צורת Auto:** Auto משתמשת ב-Hex בדפים עם רשת משושים (אנכית או אופקית) כשהרדיוס הוא לפחות משבצת אחת (למשל 5 ft), וב-Circle בכל מקרה אחר. Roll20 מצייר הילות משושה במשבצות שלמות, ולכן רדיוס קטן מציג מעט או כלום עם Hex.',
           '**שדרוג מגרסה 2.3 ומטה:** אם צורת Aura 1 מציגה Keep, ברירת המחדל הישנה Circle הוחלפה כדי שצורות קיימות לא ישתנו. בחרו Auto או צורה אחרת כדי ש-HealthColors ינהל אותה.',
           '**שינויי פלטה:** שינוי הפלטה, הרדיוס, הצורה, האטימות או נעילת השחקנים מרענן מיד את כל האסימונים.',
           '**אסימונים בודדים:** הפעילו מעקב אחר אסימונים לא מקושרים כדי לצבוע אסימונים שאינם מקושרים לדמות.',
@@ -6752,6 +6776,8 @@ const HealthColorsMod = (() => {
         opacityDesc: '100 alatt a térkép átlátszik a gyűrűn.',
         lock: 'Zárolás a játékosok elől',
         lockDesc: 'Megakadályozza, hogy az irányító játékosok szerkesszék az Aura 1-et, amíg a HealthColors kezeli.',
+        square:
+          '**Négyzet alakú tokenek:** a Modok nem látják a token képének alakját. Állítsd az Aura 1-et egyszer Square értékre a token Roll20-beállításaiban, és az Auto vagy az Auto Border négyzetesen tartja annak a tokennek a gyűrűjét. Állítsd Circle értékre, hogy a gyűrű újra kerek legyen.',
         after:
           'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl. Az aura módra váltás törli a HealthColors által beállított árnyalatot; ezután nem nyúl a token árnyalatához, így az általad vagy egy másik Mod által beállított árnyalat megmarad.',
       },
@@ -6817,7 +6843,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Az aura láthatósága:** a gyűrű sugara oldalegységben értendő a token szélétől. Az alapértelmezett 0,35 visszafogottnak tűnhet; növeld (pl. 3-ra), vagy használj Border alakot a markánsabb gyűrűhöz.',
           '**Kézi módosítások:** aura módban az Aura 1 színének, sugarának vagy alakjának kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül. A Keep alakkal magad kezelheted az alakokat, árnyalat módban pedig az Aura 1 szabad marad.',
-          '**Auto alak:** az Auto hatszögrácsos oldalakon (függőleges vagy vízszintes) Hex alakot használ, ha a sugár legalább egy rácsmező (pl. 5 ft), egyébként Circle alakot. A Roll20 a hatszög és négyzet aurákat egész rácsmezőkben rajzolja, így kis sugárnál ezekkel az alakokkal alig vagy egyáltalán nem látszik semmi.',
+          '**Auto alak:** az Auto hatszögrácsos oldalakon (függőleges vagy vízszintes) Hex alakot használ, ha a sugár legalább egy rácsmező (pl. 5 ft), egyébként Circle alakot. A Roll20 a hatszög aurákat egész rácsmezőkben rajzolja, így kis sugárnál a Hex alakkal alig vagy egyáltalán nem látszik semmi.',
           '**Frissítés 2.3-as vagy régebbi verzióról:** ha az Aura 1 alakja Keep, a régi Circle alapértéket átállítottuk, hogy a meglévő alakok ne változzanak. Válaszd az Auto vagy egy másik alakot, hogy a HealthColors kezelje.',
           '**Palettaváltás:** a paletta, a sugár, az alak, az átlátszatlanság vagy a játékosok elől való zárolás módosítása azonnal frissít minden tokent.',
           '**Egyedi tokenek:** kapcsold be a Nem kapcsolt tokenek követése opciót, hogy a karakterhez nem kapcsolt tokenek is színeződjenek.',
@@ -7279,6 +7305,8 @@ const HealthColorsMod = (() => {
         lock: 'Blocco giocatori',
         lockDesc:
           'Impedisce ai giocatori che controllano il token di modificare Aura 1 mentre la gestisce HealthColors.',
+        square:
+          '**Token quadrati:** i Mod non possono vedere la forma dell’immagine di un token. Imposta una volta Aura 1 su Square nelle impostazioni Roll20 del token, e Auto o Auto Border manterrà quadrato l’anello di quel token. Impostala su Circle per far tornare rotondo l’anello.',
         after:
           'Cambiare uno di questi valori aggiorna subito tutti i token. In modalità aura le modifiche manuali ad Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato (usa la forma **Keep** per gestire le forme da solo). Passare alla modalità tinta svuota Aura 1, riporta la sua forma a Circle (salvo Keep) e permette di nuovo ai giocatori di modificarla. HealthColors non tocca mai Aura 2. Passare alla modalità aura cancella la tinta impostata da HealthColors; da quel momento non tocca più la tinta del token, quindi una tinta impostata da te o da un altro Mod resta.',
       },
@@ -7344,7 +7372,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Visibilità dell’aura:** il raggio dell’anello è in unità di pagina dal bordo del token. Il valore predefinito 0,35 può risultare poco visibile; aumentalo (es. 3) o usa una forma Border per un anello più marcato.',
           '**Modifiche manuali:** in modalità aura, le modifiche manuali a colore, raggio o forma di Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato. Usa la forma Keep per gestire le forme da solo, oppure la modalità tinta per lasciare libera Aura 1.',
-          '**Forma Auto:** Auto usa Hex sulle pagine a griglia esagonale (verticale o orizzontale) quando il raggio è almeno una cella (es. 5 ft), altrimenti Circle. Roll20 disegna le aure esagonali e quadrate in celle intere, quindi con queste forme un raggio piccolo mostra poco o nulla.',
+          '**Forma Auto:** Auto usa Hex sulle pagine a griglia esagonale (verticale o orizzontale) quando il raggio è almeno una cella (es. 5 ft), altrimenti Circle. Roll20 disegna le aure esagonali in celle intere, quindi con Hex un raggio piccolo mostra poco o nulla.',
           '**Aggiornato dalla 2.3 o precedente:** se la forma di Aura 1 mostra Keep, il vecchio Circle predefinito è stato cambiato per non alterare le forme esistenti. Scegli Auto o un’altra forma per farla gestire a HealthColors.',
           '**Cambi di tavolozza:** cambiare tavolozza, raggio, forma, opacità o blocco giocatori aggiorna subito tutti i token.',
           '**Token non collegati:** attiva Monitora token non collegati per colorare i token non collegati a un personaggio.',
@@ -7800,6 +7828,8 @@ const HealthColorsMod = (() => {
         opacityDesc: '100 未満ではリング越しにマップが透けて見えます。',
         lock: 'プレイヤーロック',
         lockDesc: 'HealthColors が管理している間、操作権を持つプレイヤーによるオーラ1の編集を禁止します。',
+        square:
+          '**四角いトークン:** Mod はトークン画像の形を認識できません。Roll20 のトークン設定でオーラ1を一度 Square にすると、Auto と Auto Border はそのトークンのリングを四角のまま保ちます。Circle にすると、リングは丸に戻ります。',
         after:
           'これらを変更すると、すべてのトークンがすぐに更新されます。オーラモードでオーラ1を手動で変更しても、HP が変わるかトークンが保存されると元に戻ります (形を自分で管理するには形を **Keep** にします)。色合いモードに切り替えるとオーラ1が消去され、形が Circle に戻り (Keep を除く)、プレイヤーが再び編集できるようになります。オーラ2には HealthColors は一切触れません。オーラモードに切り替えると、HealthColors が設定した色合いが消去されます。その後はトークンの色合いに触れないため、自分や他の Mod が設定した色合いはそのまま残ります。',
       },
@@ -7865,7 +7895,7 @@ const HealthColorsMod = (() => {
         items: [
           '**オーラの見え方:** リングの半径はトークンの縁からのページ単位です。既定の 0.35 は控えめに見えることがあります。値を上げる (例: 3) か、Border の形を使うとリングがはっきりします。',
           '**手動の変更:** オーラモードでは、オーラ1の色・半径・形を手動で変えても、HP が変わるかトークンが保存されると元に戻ります。形を自分で管理するには Keep を、オーラ1を自由に使うには色合いモードを使ってください。',
-          '**Auto の形:** Auto は、六角グリッド (縦または横) のページで半径が1マス (例: 5 ft) 以上なら Hex を、それ以外は Circle を使います。Roll20 は六角形と四角形のオーラをマス単位で描くため、半径が小さいとこれらの形ではほとんど何も表示されません。',
+          '**Auto の形:** Auto は、六角グリッド (縦または横) のページで半径が1マス (例: 5 ft) 以上なら Hex を、それ以外は Circle を使います。Roll20 は六角形のオーラをマス単位で描くため、半径が小さいと Hex ではほとんど何も表示されません。',
           '**2.3 以前からのアップグレード:** オーラ1の形が Keep になっている場合、既存の形を変えないよう旧既定値の Circle から切り替えられています。HealthColors に管理させるには Auto などの形を選んでください。',
           '**パレットの変更:** パレット、半径、形、不透明度、プレイヤーロックを変えると、すべてのトークンがすぐに更新されます。',
           '**リンクなしのトークン:** キャラクターにリンクされていないトークンを色付けするには、「リンクなしトークンを追跡」をオンにしてください。',
@@ -8319,6 +8349,8 @@ const HealthColorsMod = (() => {
         opacityDesc: '100 미만이면 링 너머로 지도가 비쳐 보입니다.',
         lock: '플레이어 잠금',
         lockDesc: 'HealthColors가 관리하는 동안 토큰을 조종하는 플레이어가 오라 1을 편집하지 못하게 합니다.',
+        square:
+          '**사각형 토큰:** Mod는 토큰 이미지의 모양을 알 수 없습니다. Roll20의 토큰 설정에서 오라 1을 한 번 Square로 설정하면 Auto와 Auto Border가 그 토큰의 링을 사각형으로 유지합니다. Circle로 설정하면 링이 다시 둥글어집니다.',
         after:
           '이 값 중 하나를 바꾸면 모든 토큰을 바로 새로 고칩니다. 오라 모드에서 오라 1을 직접 바꾸면 HP가 바뀌거나 토큰이 저장될 때 원래대로 돌아갑니다 (모양을 직접 관리하려면 모양을 **Keep**으로 하세요). 색조 모드로 전환하면 오라 1이 지워지고, 모양이 Circle로 돌아가며 (Keep 제외), 플레이어가 다시 편집할 수 있습니다. HealthColors는 오라 2를 절대 건드리지 않습니다. 오라 모드로 전환하면 HealthColors가 설정한 색조가 지워집니다. 그 뒤로는 토큰의 색조를 건드리지 않으므로 직접 설정하거나 다른 Mod가 설정한 색조는 그대로 남습니다.',
       },
@@ -8384,7 +8416,7 @@ const HealthColorsMod = (() => {
         items: [
           '**오라가 잘 안 보일 때:** 링 반경은 토큰 가장자리부터의 페이지 단위입니다. 기본값 0.35는 눈에 잘 띄지 않을 수 있으니, 값을 올리거나 (예: 3) Border 모양을 써서 링을 더 뚜렷하게 하세요.',
           '**직접 변경:** 오라 모드에서 오라 1의 색, 반경, 모양을 직접 바꾸면 HP가 바뀌거나 토큰이 저장될 때 원래대로 돌아갑니다. 모양을 직접 관리하려면 Keep을, 오라 1을 자유롭게 쓰려면 색조 모드를 쓰세요.',
-          '**Auto 모양:** Auto는 육각 격자(세로 또는 가로) 페이지에서 반경이 한 칸(예: 5 ft) 이상이면 Hex를, 그렇지 않으면 Circle을 씁니다. Roll20은 육각형과 사각형 오라를 칸 단위로 그리므로, 반경이 작으면 이 모양으로는 거의 또는 전혀 보이지 않습니다.',
+          '**Auto 모양:** Auto는 육각 격자(세로 또는 가로) 페이지에서 반경이 한 칸(예: 5 ft) 이상이면 Hex를, 그렇지 않으면 Circle을 씁니다. Roll20은 육각형 오라를 칸 단위로 그리므로, 반경이 작으면 Hex로는 거의 또는 전혀 보이지 않습니다.',
           '**2.3 이하에서 업그레이드:** 오라 1 모양이 Keep으로 되어 있다면, 기존 모양이 바뀌지 않도록 예전 기본값 Circle에서 바뀐 것입니다. HealthColors가 관리하게 하려면 Auto나 다른 모양을 고르세요.',
           '**팔레트 변경:** 팔레트, 반경, 모양, 불투명도, 플레이어 잠금을 바꾸면 모든 토큰을 바로 새로 고칩니다.',
           '**연결 안 된 토큰:** 캐릭터에 연결되지 않은 토큰을 색칠하려면 "연결 안 된 토큰 추적"을 켜세요.',
@@ -8846,6 +8878,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Poniżej 100 mapa prześwituje przez pierścień.',
         lock: 'Blokada dla graczy',
         lockDesc: 'Uniemożliwia graczom kontrolującym żeton edycję Aury 1, gdy zarządza nią HealthColors.',
+        square:
+          '**Kwadratowe żetony:** Mody nie widzą kształtu obrazka żetonu. Ustaw raz Aurę 1 na Square w ustawieniach żetonu w Roll20, a Auto lub Auto Border zachowa kwadratowy pierścień tego żetonu. Ustaw ją na Circle, aby pierścień znów był okrągły.',
         after:
           'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2. Przełączenie na tryb aury usuwa zabarwienie ustawione przez HealthColors; potem nie rusza on zabarwienia żetonu, więc zabarwienie ustawione przez ciebie lub inny Mod pozostaje.',
       },
@@ -8911,7 +8945,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Widoczność aury:** promień pierścienia jest podany w jednostkach strony od krawędzi żetonu. Domyślne 0.35 może wyglądać skromnie; zwiększ go (np. 3) lub użyj kształtu Border, aby pierścień był wyraźniejszy.',
           '**Ręczne zmiany:** w trybie aury ręczne zmiany koloru, promienia lub kształtu Aury 1 są cofane, gdy zmieniają się PW lub żeton zostaje zapisany. Użyj kształtu Keep, aby samemu zarządzać kształtami, albo trybu zabarwienia, aby Aura 1 była wolna.',
-          '**Kształt Auto:** Auto używa Hex na stronach z siatką heksagonalną (pionową lub poziomą), gdy promień ma co najmniej jedno pole (np. 5 ft), a w przeciwnym razie Circle. Roll20 rysuje aury heksagonalne i kwadratowe w całych polach, więc przy małym promieniu te kształty pokazują niewiele lub nic.',
+          '**Kształt Auto:** Auto używa Hex na stronach z siatką heksagonalną (pionową lub poziomą), gdy promień ma co najmniej jedno pole (np. 5 ft), a w przeciwnym razie Circle. Roll20 rysuje aury heksagonalne w całych polach, więc przy małym promieniu Hex pokazuje niewiele lub nic.',
           '**Aktualizacja z 2.3 lub starszej:** jeśli kształt Aury 1 pokazuje Keep, dawny domyślny Circle został przełączony, aby istniejące kształty się nie zmieniły. Wybierz Auto lub inny kształt, aby HealthColors nim zarządzał.',
           '**Zmiany palety:** zmiana palety, promienia, kształtu, krycia lub blokady dla graczy od razu odświeża wszystkie żetony.',
           '**Pojedyncze żetony:** włącz Śledź niepowiązane żetony, aby kolorować żetony niepowiązane z postacią.',
@@ -9373,6 +9407,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Abaixo de 100, o mapa vê-se através do anel.',
         lock: 'Bloqueio de jogadores',
         lockDesc: 'Impede que os jogadores que controlam o token editem a Aura 1 enquanto o HealthColors a gere.',
+        square:
+          '**Tokens quadrados:** os Mods não conseguem ver a forma da imagem de um token. Defina a Aura 1 como Square uma vez nas definições do token no Roll20, e Auto ou Auto Border manterá quadrado o anel desse token. Defina-a como Circle para o anel voltar a ser redondo.',
         after:
           'Alterar qualquer um destes atualiza logo todos os tokens. No modo aura, as alterações manuais à Aura 1 são revertidas quando os PV mudam ou o token é guardado (use a forma **Keep** para gerir as formas manualmente). Mudar para o modo tonalidade limpa a Aura 1, repõe a sua forma em Circle (exceto com Keep) e volta a deixar os jogadores editá-la. O HealthColors nunca mexe na Aura 2. Mudar para o modo aura limpa a tonalidade que o HealthColors tinha aplicado; depois disso, não mexe na tonalidade do token, pelo que uma tonalidade aplicada por si ou por outro Mod se mantém.',
       },
@@ -9438,7 +9474,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Visibilidade da aura:** o raio do anel é em unidades da página a partir da borda do token. O valor predefinido 0.35 pode parecer discreto; aumente-o (p. ex. 3) ou use uma forma Border para um anel mais marcado.',
           '**Alterações manuais:** no modo aura, as alterações manuais à cor, ao raio ou à forma da Aura 1 são revertidas quando os PV mudam ou o token é guardado. Use a forma Keep para gerir as formas manualmente, ou o modo tonalidade para deixar a Aura 1 livre.',
-          '**Forma Auto:** Auto usa Hex em páginas com grelha hexagonal (vertical ou horizontal) quando o raio é pelo menos uma célula (p. ex. 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais e quadradas em células inteiras, por isso um raio pequeno mostra pouco ou nada com essas formas.',
+          '**Forma Auto:** Auto usa Hex em páginas com grelha hexagonal (vertical ou horizontal) quando o raio é pelo menos uma célula (p. ex. 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais em células inteiras, por isso um raio pequeno mostra pouco ou nada com Hex.',
           '**Atualizado a partir da 2.3 ou anterior:** se a forma da Aura 1 mostrar Keep, o antigo Circle predefinido foi trocado para que as formas existentes não mudassem. Escolha Auto ou outra forma para o HealthColors a gerir.',
           '**Mudanças de paleta:** alterar a paleta, o raio, a forma, a opacidade ou o bloqueio de jogadores atualiza logo todos os tokens.',
           '**Tokens avulsos:** ative Acompanhar tokens não ligados para colorir tokens não ligados a uma personagem.',
@@ -9898,6 +9934,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Abaixo de 100, o mapa aparece através do anel.',
         lock: 'Bloqueio de jogadores',
         lockDesc: 'Impede que os jogadores que controlam o token editem a Aura 1 enquanto o HealthColors a controla.',
+        square:
+          '**Tokens quadrados:** os Mods não conseguem ver a forma da imagem de um token. Defina a Aura 1 como Square uma vez nas configurações do token no Roll20, e Auto ou Auto Border manterá quadrado o anel desse token. Defina como Circle para o anel voltar a ser redondo.',
         after:
           'Alterar qualquer um destes atualiza todos os tokens na hora. No modo aura, mudanças manuais na Aura 1 são desfeitas quando os PV mudam ou o token é salvo (use a forma **Keep** para controlar as formas você mesmo). Mudar para o modo tonalidade limpa a Aura 1, volta a forma dela para Circle (a menos que seja Keep) e deixa os jogadores editá-la de novo. O HealthColors nunca mexe na Aura 2. Mudar para o modo aura limpa a tonalidade que o HealthColors tinha aplicado; depois disso ele não mexe na tonalidade do token, então uma tonalidade aplicada por você ou por outro Mod permanece.',
       },
@@ -9963,7 +10001,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Visibilidade da aura:** o raio do anel é em unidades da página a partir da borda do token. O padrão 0.35 pode parecer discreto; aumente (ex.: 3) ou use uma forma Border para um anel mais forte.',
           '**Mudanças manuais:** no modo aura, mudanças manuais na cor, no raio ou na forma da Aura 1 são desfeitas quando os PV mudam ou o token é salvo. Use a forma Keep para controlar as formas você mesmo, ou o modo tonalidade para deixar a Aura 1 livre.',
-          '**Forma Auto:** Auto usa Hex em páginas com grade hexagonal (vertical ou horizontal) quando o raio tem pelo menos uma célula (ex.: 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais e quadradas em células inteiras, então um raio pequeno mostra pouco ou nada com essas formas.',
+          '**Forma Auto:** Auto usa Hex em páginas com grade hexagonal (vertical ou horizontal) quando o raio tem pelo menos uma célula (ex.: 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais em células inteiras, então um raio pequeno mostra pouco ou nada com Hex.',
           '**Atualizado da 2.3 ou anterior:** se a forma da Aura 1 mostrar Keep, o antigo padrão Circle foi trocado para que as formas existentes não mudassem. Escolha Auto ou outra forma para o HealthColors controlá-la.',
           '**Mudanças de paleta:** mudar a paleta, o raio, a forma, a opacidade ou o bloqueio de jogadores atualiza todos os tokens na hora.',
           '**Tokens avulsos:** ative Acompanhar tokens não vinculados para colorir tokens que não estão vinculados a um personagem.',
@@ -10424,6 +10462,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Ниже 100 карта просвечивает сквозь кольцо.',
         lock: 'Блокировка для игроков',
         lockDesc: 'Не даёт управляющим игрокам менять Ауру 1, пока ею управляет HealthColors.',
+        square:
+          '**Квадратные токены:** моды не видят форму изображения токена. Один раз задайте Ауре 1 форму Square в настройках токена в Roll20, и Auto или Auto Border сохранит кольцо этого токена квадратным. Задайте Circle, чтобы кольцо снова стало круглым.',
         after:
           'Изменение любой из этих настроек сразу обновляет все токены. Ручные изменения Ауры 1 в режиме ауры отменяются при изменении HP или сохранении токена (выберите форму **Keep**, чтобы управлять формами самостоятельно). Переход в режим оттенка очищает Ауру 1, возвращает ей форму Circle (если не выбрано Keep) и снова разрешает игрокам её менять. Ауру 2 HealthColors никогда не трогает. Переход в режим ауры убирает оттенок, заданный HealthColors; после этого он не трогает оттенок токена, поэтому оттенок, заданный вами или другим Mod, сохраняется.',
       },
@@ -10489,7 +10529,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Видимость ауры:** радиус кольца задаётся в единицах страницы от края токена. Значение по умолчанию 0.35 может быть малозаметным; увеличьте его (например, до 3) или выберите контурную форму для более яркого кольца.',
           '**Ручные изменения:** в режиме ауры ручные изменения цвета, радиуса или формы Ауры 1 отменяются при изменении HP или сохранении токена. Выберите форму Keep, чтобы управлять формами самостоятельно, или режим оттенка, чтобы оставить Ауру 1 свободной.',
-          '**Форма Auto:** Auto использует Hex на страницах с шестиугольной сеткой (вертикальной или горизонтальной), когда радиус не меньше одной клетки (например, 5 футов), и Circle в остальных случаях. Roll20 рисует шестиугольные и квадратные ауры целыми клетками, поэтому при малом радиусе эти формы почти или совсем не видны.',
+          '**Форма Auto:** Auto использует Hex на страницах с шестиугольной сеткой (вертикальной или горизонтальной), когда радиус не меньше одной клетки (например, 5 футов), и Circle в остальных случаях. Roll20 рисует шестиугольные ауры целыми клетками, поэтому при малом радиусе форма Hex почти или совсем не видна.',
           '**Обновление с 2.3 или более ранней версии:** если форма Ауры 1 показывает Keep, старое значение Circle по умолчанию было заменено, чтобы не менять существующие формы. Выберите Auto или другую форму, чтобы ею управлял HealthColors.',
           '**Смена палитры:** изменение палитры, радиуса, формы, непрозрачности или блокировки для игроков сразу обновляет все токены.',
           '**Разовые токены:** включите «Отслеживать несвязанные токены», чтобы окрашивать токены, не связанные с персонажем.',
@@ -10954,6 +10994,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Por debajo de 100 el mapa se ve a través del anillo.',
         lock: 'Bloqueo de jugadores',
         lockDesc: 'Impide que los jugadores que controlan la ficha editen el Aura 1 mientras HealthColors la gestiona.',
+        square:
+          '**Fichas cuadradas:** los Mods no pueden ver la forma de la imagen de una ficha. Pon el Aura 1 en Square una vez en los ajustes de la ficha en Roll20, y Auto o Auto Border mantendrán cuadrado el anillo de esa ficha. Ponla en Circle para que el anillo vuelva a ser redondo.',
         after:
           'Cambiar cualquiera de estos ajustes actualiza todas las fichas al instante. En modo aura, los cambios manuales del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha (usa la forma **Keep** para gestionar las formas tú mismo). Pasar al modo tinte borra el Aura 1, devuelve su forma a Circle (salvo con Keep) y permite de nuevo que los jugadores la editen. HealthColors nunca toca el Aura 2. Pasar al modo aura borra el tinte que había puesto HealthColors; después ya no toca el tinte de la ficha, así que se conserva el que pongas tú u otro Mod.',
       },
@@ -11019,7 +11061,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Visibilidad del aura:** el radio del anillo está en unidades de página desde el borde de la ficha. El valor predeterminado, 0,35, puede quedar discreto; súbelo (p. ej. a 3) o usa una forma de borde para un anillo más marcado.',
           '**Cambios manuales:** en modo aura, los cambios manuales de color, radio o forma del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha. Usa la forma Keep para gestionar las formas tú mismo, o el modo tinte para dejar libre el Aura 1.',
-          '**Forma Auto:** Auto usa Hex en páginas con cuadrícula hexagonal (vertical u horizontal) cuando el radio es de al menos una casilla (p. ej. 5 pies), y Circle en los demás casos. Roll20 dibuja las auras hexagonales y cuadradas en casillas enteras, así que con un radio pequeño esas formas apenas se ven o no se ven.',
+          '**Forma Auto:** Auto usa Hex en páginas con cuadrícula hexagonal (vertical u horizontal) cuando el radio es de al menos una casilla (p. ej. 5 pies), y Circle en los demás casos. Roll20 dibuja las auras hexagonales en casillas enteras, así que con un radio pequeño Hex apenas se ve o no se ve.',
           '**Actualizado desde 2.3 o anterior:** si la forma del Aura 1 muestra Keep, el antiguo valor predeterminado Circle se cambió para no alterar las formas existentes. Elige Auto u otra forma para que HealthColors la gestione.',
           '**Cambios de paleta:** cambiar la paleta, el radio, la forma, la opacidad o el bloqueo de jugadores actualiza todas las fichas al instante.',
           '**Fichas no vinculadas:** activa Seguir fichas no vinculadas para colorear fichas que no están vinculadas a un personaje.',
@@ -11476,6 +11518,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Under 100 syns kartan genom ringen.',
         lock: 'Spelarlås',
         lockDesc: 'Hindrar kontrollerande spelare att redigera Aura 1 medan HealthColors sköter den.',
+        square:
+          '**Fyrkantiga tokens:** Mods kan inte se formen på en tokens bild. Ställ in Aura 1 på Square en gång i tokens Roll20-inställningar, så håller Auto eller Auto Border den tokens ring fyrkantig. Ställ in den på Circle för att göra ringen rund igen.',
         after:
           'Ändrar du någon av dessa uppdateras alla tokens direkt. Manuella ändringar av Aura 1 i auraläge återställs när HP ändras eller token sparas (använd formen **Keep** för att sköta formerna själv). Byte till toningsläge rensar Aura 1, sätter tillbaka formen till Circle (om inte Keep) och låter spelarna redigera den igen. HealthColors rör aldrig Aura 2. Byte till auraläge tar bort toningen som HealthColors hade satt; därefter låter det tokens toning vara, så en toning från dig eller en annan Mod blir kvar.',
       },
@@ -11541,7 +11585,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Aurans synlighet:** ringens radie anges i sidenheter från tokenkanten. Standardvärdet 0.35 kan se diskret ut; höj det (t.ex. till 3) eller använd en konturform för en tydligare ring.',
           '**Manuella ändringar:** i auraläge återställs manuella ändringar av färg, radie eller form på Aura 1 när HP ändras eller token sparas. Använd formen Keep för att sköta formerna själv, eller toningsläget för att lämna Aura 1 fri.',
-          '**Formen Auto:** Auto använder Hex på sidor med hexrutnät (vertikalt eller horisontellt) när radien är minst en ruta (t.ex. 5 fot), och Circle i övrigt. Roll20 ritar hex- och kvadratiska auror i hela rutor, så en liten radie syns knappt eller inte alls med de formerna.',
+          '**Formen Auto:** Auto använder Hex på sidor med hexrutnät (vertikalt eller horisontellt) när radien är minst en ruta (t.ex. 5 fot), och Circle i övrigt. Roll20 ritar hexauror i hela rutor, så en liten radie syns knappt eller inte alls med Hex.',
           '**Uppgraderat från 2.3 eller tidigare:** om formen för Aura 1 visar Keep har den gamla standardformen Circle bytts så att befintliga former inte ändrades. Välj Auto eller en annan form så att HealthColors sköter den.',
           '**Palettbyten:** ändrar du palett, radie, form, opacitet eller spelarlås uppdateras alla tokens direkt.',
           '**Fristående tokens:** slå på Spåra olänkade tokens för att färga tokens som inte är länkade till en rollperson.',
@@ -12002,6 +12046,8 @@ const HealthColorsMod = (() => {
         opacityDesc: "100'ün altında harita halkanın içinden görünür.",
         lock: 'Oyuncu kilidi',
         lockDesc: "HealthColors yönetirken kontrol eden oyuncuların Aura 1'i düzenlemesini engeller.",
+        square:
+          "**Kare token'lar:** Mod'lar bir token görselinin şeklini göremez. Token'ın Roll20 ayarlarında Aura 1'i bir kez Square yapın; Auto veya Auto Border o token'ın halkasını kare tutar. Halkayı yeniden yuvarlak yapmak için Circle seçin.",
         after:
           "Bunlardan herhangi birini değiştirmek tüm token'ları hemen yeniler. Aura modunda Aura 1'e elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır (şekilleri kendiniz yönetmek için **Keep** şeklini kullanın). Renk tonu moduna geçmek Aura 1'i temizler, şeklini Circle'a döndürür (Keep değilse) ve oyuncuların yeniden düzenlemesine izin verir. HealthColors Aura 2'ye asla dokunmaz. Aura moduna geçmek HealthColors'ın ayarladığı renk tonunu temizler; bundan sonra token'ın renk tonuna dokunmaz, böylece sizin veya başka bir Mod'un ayarladığı renk tonu kalır.",
       },
@@ -12067,7 +12113,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Aura görünürlüğü:** halka yarıçapı token kenarından itibaren sayfa birimiyle ölçülür. Varsayılan 0,35 belli belirsiz görünebilir; artırın (ör. 3) veya daha belirgin bir halka için çerçeve şekli kullanın.',
           "**Elle değişiklikler:** aura modunda Aura 1'in rengine, yarıçapına veya şekline elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır. Şekilleri kendiniz yönetmek için Keep şeklini, Aura 1'i serbest bırakmak için renk tonu modunu kullanın.",
-          '**Auto şekli:** Auto, yarıçap en az bir ızgara hücresi (ör. 5 ft) olduğunda altıgen ızgaralı sayfalarda (dikey veya yatay) Hex, aksi halde Circle kullanır. Roll20 altıgen ve kare auraları tam ızgara hücreleriyle çizer, bu yüzden küçük bir yarıçap bu şekillerde çok az görünür veya hiç görünmez.',
+          '**Auto şekli:** Auto, yarıçap en az bir ızgara hücresi (ör. 5 ft) olduğunda altıgen ızgaralı sayfalarda (dikey veya yatay) Hex, aksi halde Circle kullanır. Roll20 altıgen auraları tam ızgara hücreleriyle çizer, bu yüzden küçük bir yarıçap Hex ile çok az görünür veya hiç görünmez.',
           "**2.3 veya önceki sürümden yükseltme:** Aura 1 şekli Keep gösteriyorsa, mevcut şekiller değişmesin diye eski varsayılan Circle değiştirilmiştir. HealthColors'ın yönetmesi için Auto veya başka bir şekil seçin.",
           "**Palet değişiklikleri:** paleti, yarıçapı, şekli, opaklığı veya oyuncu kilidini değiştirmek tüm token'ları hemen yeniler.",
           "**Tekil token'lar:** bir karaktere bağlı olmayan token'ları renklendirmek için Bağlantısız token'ları takip et seçeneğini açın.",
@@ -12527,6 +12573,8 @@ const HealthColorsMod = (() => {
         opacityDesc: 'Нижче 100 мапу видно крізь кільце.',
         lock: 'Блокування для гравців',
         lockDesc: 'Не дає гравцям-власникам змінювати Ауру 1, поки нею керує HealthColors.',
+        square:
+          '**Квадратні токени:** моди не бачать форму зображення токена. Один раз задайте Аурі 1 форму Square у налаштуваннях токена в Roll20, і Auto або Auto Border збереже кільце цього токена квадратним. Задайте Circle, щоб кільце знову стало круглим.',
         after:
           'Зміна будь-якого з цих налаштувань одразу оновлює всі токени. Ручні зміни Аури 1 у режимі аури скасовуються, коли змінюються HP або токен зберігається (виберіть форму **Keep**, щоб керувати формами самостійно). Перехід у режим відтінку очищає Ауру 1, повертає їй форму Circle (якщо не вибрано Keep) і знову дозволяє гравцям її змінювати. Аури 2 HealthColors ніколи не торкається. Перехід у режим аури прибирає відтінок, який задав HealthColors; після цього він не чіпає відтінок токена, тож відтінок, заданий вами або іншим Mod, залишається.',
       },
@@ -12592,7 +12640,7 @@ const HealthColorsMod = (() => {
         items: [
           '**Видимість аури:** радіус кільця задається в одиницях сторінки від краю токена. Типове значення 0.35 може бути малопомітним; збільште його (наприклад, до 3) або виберіть контурну форму для виразнішого кільця.',
           '**Ручні зміни:** у режимі аури ручні зміни кольору, радіуса чи форми Аури 1 скасовуються, коли змінюються HP або токен зберігається. Виберіть форму Keep, щоб керувати формами самостійно, або режим відтінку, щоб залишити Ауру 1 вільною.',
-          '**Форма Auto:** Auto використовує Hex на сторінках із шестикутною сіткою (вертикальною чи горизонтальною), коли радіус не менший за одну клітинку (наприклад, 5 футів), і Circle в інших випадках. Roll20 малює шестикутні й квадратні аури цілими клітинками, тому за малого радіуса ці форми майже або зовсім не видно.',
+          '**Форма Auto:** Auto використовує Hex на сторінках із шестикутною сіткою (вертикальною чи горизонтальною), коли радіус не менший за одну клітинку (наприклад, 5 футів), і Circle в інших випадках. Roll20 малює шестикутні аури цілими клітинками, тому за малого радіуса форму Hex майже або зовсім не видно.',
           '**Оновлення з 2.3 або ранішої версії:** якщо форма Аури 1 показує Keep, старе типове значення Circle було замінено, щоб не змінювати наявні форми. Виберіть Auto або іншу форму, щоб нею керував HealthColors.',
           '**Зміна палітри:** зміна палітри, радіуса, форми, непрозорості чи блокування для гравців одразу оновлює всі токени.',
           "**Разові токени:** увімкніть «Відстежувати непов'язані токени», щоб забарвлювати токени, не пов'язані з персонажем.",
@@ -15429,6 +15477,7 @@ const HealthColorsMod = (() => {
           row('lock', '!aura lock'),
         ],
       ) +
+      para(rich('handout.shapes.square')) +
       para(rich('handout.shapes.after'))
     );
   }
@@ -15938,8 +15987,9 @@ const HealthColorsMod = (() => {
     'Hex Border': 'hexborder',
   });
   /**
-   * HealthColors-only Aura 1 choices: Auto picks hex on hex-grid pages and circle otherwise
-   * (Auto Border uses the outline versions); Keep never touches the token's shape.
+   * HealthColors-only Aura 1 choices: Auto keeps a token the GM set to Square square, and
+   * otherwise picks hex on hex-grid pages and circle elsewhere (Auto Border uses the outline
+   * versions); Keep never touches the token's shape.
    */
   const AURA1_SPECIAL_SHAPES = Object.freeze(['Auto', 'Auto Border', 'Keep']);
   /** Roll-query option list for the Aura 1 shape prompt. */
@@ -15966,8 +16016,30 @@ const HealthColorsMod = (() => {
     return labels.find((label) => squash(label) === wanted) || fallback;
   }
   /**
+   * Returns true for the two settings that choose a shape for each token.
+   *
+   * @param {string} label - Shape label.
+   * @returns {boolean} Whether it is Auto or Auto Border.
+   */
+  function isAutoShape(label) {
+    return label === 'Auto' || label === 'Auto Border';
+  }
+  /**
+   * Returns true when a token's own Aura 1 shape is Square or Square Border. Roll20 tells Mods
+   * nothing about the shape of a token's artwork, so this is how a GM marks a square token for Auto.
+   *
+   * @param {object} obj - Roll20 token graphic object.
+   * @returns {boolean} Whether the token has a square Aura 1.
+   */
+  function hasSquareAura1(obj) {
+    const shape = String(obj.get('aura1_options') || '').toLowerCase();
+    if (shape) return shape.startsWith('square');
+    return obj.get('aura1_square') === true;
+  }
+  /**
    * Resolves the configured Aura 1 shape for a token into a Roll20 `aura1_options` value.
-   * Auto / Auto Border look at the token's page grid (`hex` or `hexr` → hex shapes). Roll20 draws
+   * Auto / Auto Border keep a token with a square Aura 1 square (see hasSquareAura1). For the
+   * others they look at the token's page grid (`hex` or `hexr` → hex shapes). Roll20 draws
    * hex auras in whole grid cells, so a radius under one cell (e.g. the default 0.35) would show
    * almost nothing; Auto then uses the circle shapes instead.
    *
@@ -15977,13 +16049,15 @@ const HealthColorsMod = (() => {
   function resolveAura1Shape(obj) {
     const label = normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape);
     if (label === 'Keep') return null;
-    if (label === 'Auto' || label === 'Auto Border') {
+    if (isAutoShape(label)) {
+      const border = label === 'Auto Border' ? 'border' : '';
+      if (hasSquareAura1(obj)) return `square${border}`;
       const page = getObj('page', obj.get('_pageid'));
       const gridType = String(page?.get('grid_type') || '').toLowerCase();
       const cellUnits = (Number(page?.get('scale_number')) || 5) * (Number(page?.get('snapping_increment')) || 1);
       const fillsACell = Number(state.HealthColors.AuraSize) >= cellUnits;
       const base = gridType.startsWith('hex') && fillsACell ? 'hex' : 'circle';
-      return label === 'Auto Border' ? `${base}border` : base;
+      return `${base}${border}`;
     }
     return AURA_SHAPES[label] || 'circle';
   }
@@ -16060,14 +16134,15 @@ const HealthColorsMod = (() => {
   }
   /**
    * Hands Aura 1 back to the GM when the script stops managing it (switching to tint mode):
-   * clears the ring, restores Roll20's default circle shape (unless Shape is Keep) and lets
-   * controlling players edit it again.
+   * clears the ring, restores Roll20's default circle shape and lets controlling players edit it
+   * again. The shape stays when Shape is Keep, and on a token the GM set to Square for Auto.
    *
    * @param {object} obj - Roll20 token graphic object.
    */
   function releaseAura1(obj) {
     const changes = { aura1_color: 'transparent', aura1_radius: 0, playersedit_aura1: true };
-    if (normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape) !== 'Keep') {
+    const label = normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape);
+    if (label !== 'Keep' && !(isAutoShape(label) && hasSquareAura1(obj))) {
       changes.aura1_options = 'circle';
     }
     obj.set(changes);
@@ -16110,6 +16185,22 @@ const HealthColorsMod = (() => {
       setTimeout(drainQueue, 0);
     };
     drainQueue();
+  }
+  /**
+   * Makes every token's Aura 1 round again when the Shape setting goes from Square or Square
+   * Border to Auto or Auto Border. HealthColors made those tokens square itself, and Auto would
+   * otherwise take each of them for a token the GM set to Square. Call it before repainting.
+   *
+   * @param {string} from - The Shape setting before the change.
+   */
+  function clearOwnSquares(from) {
+    const s = state.HealthColors;
+    if (!String(from).startsWith('Square') || !isAutoShape(s.Aura1Shape)) return;
+    // In tint mode, or while HealthColors is off, the shape is the GM's.
+    if (s.auraTint || s.auraColorOn !== true) return;
+    findObjs({ type: 'graphic', subtype: 'token', layer: 'objects' })
+      .filter(hasSquareAura1)
+      .forEach((token) => token.set('aura1_options', 'circle'));
   }
   /**
    * Forces a re-evaluation of every token on the objects layer,
@@ -16263,6 +16354,8 @@ const HealthColorsMod = (() => {
     );
     gmWhisper(`${buildLine(rich('oneClick.applied'))}${lines.join('<br>')}`, tr('oneClick.title'));
     if (changed.some(({ key, to }) => key === 'deathSavesOn' && to === false)) clearAllDeathSaveMarkers();
+    const shape = changed.find(({ key }) => key === 'Aura1Shape');
+    if (shape) clearOwnSquares(shape.from);
     if (changed.some(({ key }) => key === 'auraTint')) {
       modeSwitch(s.auraTint);
     } else {
@@ -18119,7 +18212,9 @@ const HealthColorsMod = (() => {
     }
     if (SHAPES[option]) {
       // Join the remaining words so two-word shapes ("Circle Border") work from chat.
-      s[SHAPES[option]] = normalizeShape(parts.slice(2).join(' '), s[SHAPES[option]], option === 'A1SHAPE');
+      const from = s[SHAPES[option]];
+      s[SHAPES[option]] = normalizeShape(parts.slice(2).join(' '), from, option === 'A1SHAPE');
+      if (option === 'A1SHAPE') clearOwnSquares(from);
       return true;
     }
     if (option === 'OPACITY') {
@@ -18222,6 +18317,7 @@ const HealthColorsMod = (() => {
         delete state.HealthColors;
         gmLine(rich('commands.stateReset'));
         checkInstall();
+        clearOwnSquares(s.Aura1Shape);
         return { handled: true, earlyReturn: false };
       },
       'RESET-FX': () => {
@@ -18230,7 +18326,9 @@ const HealthColorsMod = (() => {
         return { handled: true, earlyReturn: false };
       },
       'RESET-ALL': () => {
+        const from = s.Aura1Shape;
         runResetAllFlow();
+        clearOwnSquares(from);
         return { handled: true, earlyReturn: false };
       },
       FORCEALL: () => {
@@ -18329,7 +18427,9 @@ const HealthColorsMod = (() => {
       refuseValue(key, raw);
       return false;
     }
+    const from = s[key];
     s[key] = value;
+    if (key === 'Aura1Shape') clearOwnSquares(from);
     if (key === 'language') {
       gmLine(rich('commands.languageSet', { language: LOCALE_LABELS[currentLocale()] || currentLocale() }));
     } else {
