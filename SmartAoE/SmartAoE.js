@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: SmartAoE
  * Script: SmartAoE.js
- * Version: 1.4.0
- * Built: 2026-12-28T17:20:16.559Z
+ * Version: 1.4.1
+ * Built: 2026-12-28T20:05:33.424Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17,7 +17,7 @@ const SmartAoEMod = (() => {
   const scriptName = 'SmartAoE';
   /** The character SmartAoE makes for its control token, and the default --controlTokName. */
   const defaultControlTokName = 'AoEControlToken';
-  const version = '1.4.0';
+  const version = '1.4.1';
   const schemaVersion = '0.1';
 
   const tokenMarkerURLs = {};
@@ -390,6 +390,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
       resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
       coneWidth: "Kon nie die keël se breedte uitwerk nie, dus word 'n 90°-keël gebruik.",
+      coneFloat:
+        "'n Keël begin by die towenaar en kan nie sweef nie, dus word 'n 90°-keël gebruik. Vir 'n D&D 5e-keël, gebruik --aoeType|5econe.",
       playerColour: 'Kon nie die speler se kleur vir {key} gebruik nie, dus word die verstekkleur gebruik.',
       gridlessUnits:
         'Eenhede "u" op \'n kaart sonder rooster: die radius word in pieksels uitgewerk en sal waarskynlik baie kleiner as verwag wees.',
@@ -978,6 +980,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
       resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
       coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
+      coneFloat:
+        'Un con comença al llançador i no pot ser flotant, així que es fa servir un con de 90°. Per a un con de D&D 5e, fes servir --aoeType|5econe.',
       playerColour:
         'No s’ha pogut fer servir el color del jugador per a {key}, així que es fa servir el color per defecte.',
       gridlessUnits:
@@ -1578,6 +1582,7 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
       resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
       coneWidth: '無法算出錐形的寬度，因此使用 90° 錐形。',
+      coneFloat: '錐形從施法者開始，不能浮動，因此使用 90° 錐形。D&D 5e 錐形請用 --aoeType|5econe。',
       playerColour: '無法為 {key} 使用玩家顏色，因此使用預設顏色。',
       gridlessUnits: '在無格子的地圖上使用單位「u」：半徑會以像素計算，可能比預期小得多。',
       moveFirst: '觸發前，請先移動 AoE 的控制指示物來繪製區域。',
@@ -2116,6 +2121,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
       resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
       coneWidth: 'Šířku kuželu nebylo možné zjistit, proto je použit kužel 90°.',
+      coneFloat:
+        'Kužel začíná u sesilatele a nemůže být plovoucí, proto je použit kužel 90°. Pro kužel D&D 5e použij --aoeType|5econe.',
       playerColour: 'Barvu hráče pro {key} nebylo možné použít, proto je použita výchozí barva.',
       gridlessUnits:
         'Jednotky „u“ na mapě bez mřížky: poloměr se počítá v pixelech a nejspíš bude mnohem menší, než čekáš.',
@@ -2698,6 +2705,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
       resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
       coneWidth: 'Kunne ikke regne keglens bredde ud, så der bruges en kegle på 90°.',
+      coneFloat:
+        'En kegle starter ved besværgeren og kan ikke svæve, så der bruges en kegle på 90°. Brug --aoeType|5econe til en D&D 5e-kegle.',
       playerColour: 'Kunne ikke bruge spillerens farve til {key}, så standardfarven bruges.',
       gridlessUnits:
         'Enheden "u" på et kort uden gitter: radius regnes ud i pixels og bliver sandsynligvis meget mindre end ventet.',
@@ -3288,6 +3297,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
       resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
       coneWidth: 'Kon de breedte van de kegel niet bepalen, dus wordt een kegel van 90° gebruikt.',
+      coneFloat:
+        'Een kegel begint bij de spreukwerper en kan niet zweven, dus wordt een kegel van 90° gebruikt. Gebruik --aoeType|5econe voor een D&D 5e-kegel.',
       playerColour: 'Kon de spelerskleur niet gebruiken voor {key}, dus wordt de standaardkleur gebruikt.',
       gridlessUnits:
         'Eenheden "u" op een kaart zonder raster: de straal wordt in pixels berekend en is waarschijnlijk veel kleiner dan verwacht.',
@@ -3892,6 +3903,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
       resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
       coneWidth: 'Unable to work out the cone width, so a 90° cone is used.',
+      coneFloat:
+        'A cone starts at the caster and can’t float, so a 90° cone is used. For a D&D 5e cone, use --aoeType|5econe.',
       playerColour: 'Could not use the player colour for {key}, so the default colour is used.',
       gridlessUnits:
         'Units "u" on a gridless map: the radius is worked out in pixels and will probably be much smaller than expected.',
@@ -4465,6 +4478,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
       resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
       coneWidth: 'Kartion leveyttä ei voitu laskea, joten käytetään 90° kartiota.',
+      coneFloat:
+        'Kartio alkaa loitsijasta eikä voi kellua, joten käytetään 90° kartiota. D&D 5e -kartioon käytä parametria --aoeType|5econe.',
       playerColour: 'Pelaajan väriä ei voitu käyttää kohteelle {key}, joten käytetään oletusväriä.',
       gridlessUnits:
         'Yksikkö "u" kartalla ilman ruudukkoa: säde lasketaan pikseleinä ja on luultavasti paljon odotettua pienempi.',
@@ -5060,6 +5075,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
       resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
       coneWidth: 'Impossible de déterminer la largeur du cône : un cône de 90° est utilisé.',
+      coneFloat:
+        'Un cône part du lanceur et ne peut pas être flottant : un cône de 90° est utilisé. Pour un cône D&D 5e, utilisez --aoeType|5econe.',
       playerColour: 'Impossible d’utiliser la couleur du joueur pour {key} : la couleur par défaut est utilisée.',
       gridlessUnits:
         'Unités « u » sur une carte sans grille : le rayon est calculé en pixels et sera sans doute bien plus petit que prévu.',
@@ -5661,6 +5678,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
       resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
       coneWidth: 'Die Kegelbreite ließ sich nicht ermitteln, daher wird ein 90°-Kegel verwendet.',
+      coneFloat:
+        'Ein Kegel beginnt beim Zauberwirker und kann nicht schweben, daher wird ein 90°-Kegel verwendet. Für einen D&D-5e-Kegel nimm --aoeType|5econe.',
       playerColour: 'Die Spielerfarbe für {key} konnte nicht verwendet werden, daher wird die Standardfarbe verwendet.',
       gridlessUnits:
         'Einheiten „u“ auf einer Karte ohne Raster: Der Radius wird in Pixeln berechnet und ist vermutlich viel kleiner als erwartet.',
@@ -6264,6 +6283,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: χρησιμοποιήθηκαν {cost}. Τώρα έχουν χρησιμοποιηθεί {value} από {limit}.',
       resourceSpentDown: '{alias}: μειώθηκε κατά {cost}. Τρέχουσα τιμή = {value}',
       coneWidth: 'Δεν ήταν δυνατός ο υπολογισμός του πλάτους του κώνου, οπότε χρησιμοποιείται κώνος 90°.',
+      coneFloat:
+        'Ένας κώνος ξεκινά από τον μάγο και δεν μπορεί να είναι αιωρούμενος, οπότε χρησιμοποιείται κώνος 90°. Για κώνο D&D 5e, χρησιμοποιήστε --aoeType|5econe.',
       playerColour:
         'Δεν ήταν δυνατή η χρήση του χρώματος του παίκτη για το {key}, οπότε χρησιμοποιείται το προεπιλεγμένο χρώμα.',
       gridlessUnits:
@@ -6860,6 +6881,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: נוצלו {cost}. כעת נוצלו {value} מתוך {limit}.',
       resourceSpentDown: '{alias} הופחת ב-{cost}. ערך נוכחי = {value}',
       coneWidth: 'לא ניתן לחשב את רוחב החרוט, לכן נעשה שימוש בחרוט של 90°.',
+      coneFloat:
+        'חרוט מתחיל אצל מטיל הלחש ואינו יכול להיות צף, לכן נעשה שימוש בחרוט של 90°. לחרוט של D&D 5e השתמשו בפרמטר --aoeType|5econe.',
       playerColour: 'לא ניתן להשתמש בצבע השחקן עבור {key}, לכן נעשה שימוש בצבע ברירת המחדל.',
       gridlessUnits: 'יחידות "u" במפה ללא רשת: הרדיוס מחושב בפיקסלים וכנראה יהיה קטן בהרבה מהצפוי.',
       moveFirst: 'הזיזו את אסימון השליטה של ה-AoE כדי לצייר את האזור לפני שמפעילים אותו.',
@@ -7423,6 +7446,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
       resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
       coneWidth: 'Nem sikerült kiszámítani a kúp szélességét, ezért 90°-os kúpot használ.',
+      coneFloat:
+        'A kúp a varázslónál kezdődik, és nem lebeghet, ezért 90°-os kúpot használ. D&D 5e kúphoz használd ezt: --aoeType|5econe.',
       playerColour: 'Nem sikerült a játékos színét használni ({key}), ezért az alapértelmezett szín marad.',
       gridlessUnits:
         '„u” egység rács nélküli térképen: a sugár pixelben számolódik, és valószínűleg jóval kisebb lesz a vártnál.',
@@ -8018,6 +8043,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
       resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
       coneWidth: 'Impossibile calcolare l’ampiezza del cono, quindi si usa un cono di 90°.',
+      coneFloat:
+        'Un cono parte dall’incantatore e non può essere fluttuante, quindi si usa un cono di 90°. Per un cono di D&D 5e, usa --aoeType|5econe.',
       playerColour: 'Impossibile usare il colore del giocatore per {key}, quindi si usa il colore predefinito.',
       gridlessUnits:
         'Unità «u» su una mappa senza griglia: il raggio viene calcolato in pixel e sarà probabilmente molto più piccolo del previsto.',
@@ -8624,6 +8651,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
       resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
       coneWidth: '円錐形の幅を求められなかったため、90°の円錐形を使います。',
+      coneFloat:
+        '円錐形は術者から始まり、浮動にはできないため、90°の円錐形を使います。D&D 5e の円錐形には --aoeType|5econe を使ってください。',
       playerColour: '{key} にプレイヤーの色を使えなかったため、デフォルトの色を使います。',
       gridlessUnits:
         'グリッドのないマップで単位「u」が使われています。半径はピクセルで計算されるため、予想よりかなり小さくなるでしょう。',
@@ -9192,6 +9221,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
       resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
       coneWidth: '원뿔의 폭을 계산할 수 없어 90° 원뿔을 씁니다.',
+      coneFloat:
+        '원뿔은 시전자에게서 시작하며 떠 있을 수 없으므로 90° 원뿔을 씁니다. D&D 5e 원뿔에는 --aoeType|5econe를 쓰세요.',
       playerColour: '{key}에 플레이어 색을 쓸 수 없어 기본 색을 씁니다.',
       gridlessUnits: '격자가 없는 맵에서 단위 "u"가 쓰였습니다. 반경은 픽셀로 계산되므로 예상보다 훨씬 작을 것입니다.',
       moveFirst: '발동하기 전에 AoE의 컨트롤 토큰을 움직여 범위를 그리세요.',
@@ -9748,6 +9779,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
       resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
       coneWidth: 'Nie udało się ustalić szerokości stożka, więc użyto stożka 90°.',
+      coneFloat:
+        'Stożek zaczyna się przy czarującym i nie może być pływający, więc użyto stożka 90°. Dla stożka D&D 5e użyj --aoeType|5econe.',
       playerColour: 'Nie udało się użyć koloru gracza dla {key}, więc użyto koloru domyślnego.',
       gridlessUnits:
         'Jednostki „u” na mapie bez siatki: promień jest liczony w pikselach i zapewne będzie dużo mniejszy, niż się spodziewasz.',
@@ -10340,6 +10373,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} gasto(s). Agora {value} de {limit} gastos.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
       coneWidth: 'Não foi possível calcular a largura do cone, por isso é usado um cone de 90°.',
+      coneFloat:
+        'Um cone começa no conjurador e não pode ser flutuante, por isso é usado um cone de 90°. Para um cone de D&D 5e, use --aoeType|5econe.',
       playerColour: 'Não foi possível usar a cor do jogador para {key}, por isso é usada a cor predefinida.',
       gridlessUnits:
         'Unidades "u" num mapa sem grelha: o raio é calculado em píxeis e será provavelmente muito menor do que o esperado.',
@@ -10939,6 +10974,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
       coneWidth: 'Não foi possível calcular a largura do cone, então será usado um cone de 90°.',
+      coneFloat:
+        'Um cone começa no conjurador e não pode ser flutuante, então será usado um cone de 90°. Para um cone de D&D 5e, use --aoeType|5econe.',
       playerColour: 'Não foi possível usar a cor do jogador para {key}, então será usada a cor padrão.',
       gridlessUnits:
         'Unidades "u" num mapa sem grade: o raio é calculado em pixels e provavelmente ficará bem menor que o esperado.',
@@ -11536,6 +11573,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: потрачено {cost}. Теперь использовано {value} из {limit}.',
       resourceSpentDown: '{alias} уменьшено на {cost}. Текущее значение = {value}',
       coneWidth: 'Не удалось определить ширину конуса, поэтому используется конус 90°.',
+      coneFloat:
+        'Конус начинается от заклинателя и не может быть плавающим, поэтому используется конус 90°. Для конуса D&D 5e используйте --aoeType|5econe.',
       playerColour: 'Не удалось использовать цвет игрока для {key}, поэтому используется цвет по умолчанию.',
       gridlessUnits:
         'Единицы «u» на карте без сетки: радиус считается в пикселях и, скорее всего, будет намного меньше ожидаемого.',
@@ -12129,6 +12168,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
       resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
       coneWidth: 'No se pudo calcular la anchura del cono, así que se usa un cono de 90°.',
+      coneFloat:
+        'Un cono empieza en el lanzador y no puede ser flotante, así que se usa un cono de 90°. Para un cono de D&D 5e, usa --aoeType|5econe.',
       playerColour: 'No se pudo usar el color del jugador para {key}, así que se usa el color por defecto.',
       gridlessUnits:
         'Unidades «u» en un mapa sin cuadrícula: el radio se calcula en píxeles y probablemente será mucho menor de lo esperado.',
@@ -12739,6 +12780,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
       resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
       coneWidth: 'Kunde inte räkna ut konens bredd, så en kon på 90° används.',
+      coneFloat:
+        'En kon börjar vid besvärjaren och kan inte vara flytande, så en kon på 90° används. Använd --aoeType|5econe för en D&D 5e-kon.',
       playerColour: 'Kunde inte använda spelarens färg för {key}, så standardfärgen används.',
       gridlessUnits:
         'Enheten "u" på en karta utan rutnät: radien räknas ut i pixlar och blir troligen mycket mindre än väntat.',
@@ -13329,6 +13372,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
       resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
       coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
+      coneFloat:
+        'Bir koni büyücüden başlar ve yüzen olamaz, bu yüzden 90° koni kullanılıyor. D&D 5e konisi için --aoeType|5econe kullanın.',
       playerColour: '{key} için oyuncu rengi kullanılamadı, bu yüzden varsayılan renk kullanılıyor.',
       gridlessUnits:
         'Izgarasız haritada "u" birimi: yarıçap piksel olarak hesaplanır ve büyük olasılıkla beklenenden çok daha küçük olur.',
@@ -13915,6 +13960,8 @@ const SmartAoEMod = (() => {
       resourceSpentUp: '{alias}: витрачено {cost}. Тепер використано {value} з {limit}.',
       resourceSpentDown: '{alias} зменшено на {cost}. Поточне значення = {value}',
       coneWidth: 'Не вдалося визначити ширину конуса, тому використано конус 90°.',
+      coneFloat:
+        'Конус починається від заклинача й не може бути плаваючим, тому використано конус 90°. Для конуса D&D 5e використовуйте --aoeType|5econe.',
       playerColour: 'Не вдалося використати колір гравця для {key}, тому використано колір за замовчуванням.',
       gridlessUnits:
         'Одиниці «u» на мапі без сітки: радіус рахується в пікселях і, найпевніше, буде значно меншим, ніж очікувалося.',
@@ -21736,9 +21783,14 @@ const SmartAoEMod = (() => {
       o.coneWidth = 90;
     } else {
       o.aoeType = 'cone';
-      const tempType = param.split(',').map((layer) => layer.trim());
-      //a plain "cone" is a 90deg cone; only a width that is given but unreadable is worth a warning
-      o.coneWidth = tempType.length > 1 && tempType[1] !== '' ? Number.parseFloat(tempType[1]) : 90;
+      const parts = param.split(',').map((part) => part.trim());
+      const tempType = parts.filter((part) => part.toLowerCase() !== 'float');
+      //a plain "cone" is a 90deg cone; only a "float" or a width that is given but unreadable is worth a warning
+      const widthGiven = tempType.length > 1 && tempType[1] !== '';
+      o.coneWidth = widthGiven ? Number.parseFloat(tempType[1]) : 90;
+      if (!widthGiven && tempType.length < parts.length) {
+        sayLine(ctx.whisperString, tr('messages.coneFloat'));
+      }
       if (!isNumber(o.coneWidth)) {
         sayLine(ctx.whisperString, tr('messages.coneWidth'));
         o.coneWidth = 90;
