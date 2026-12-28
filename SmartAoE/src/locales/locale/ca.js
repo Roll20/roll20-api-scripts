@@ -575,6 +575,10 @@ const TRANSLATION = {
           'Vincles obsolets',
           'Si les AoE deixen de coincidir amb el mapa (p. ex. després de copiar pàgines), executa `!smartclearcache`.',
         ],
+        [
+          'Imatges als botons del xat',
+          'Roll20 elimina l’enllaç d’un botó del xat que tingui `://` a l’ordre, i en fer-hi clic no passa res. Omet `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

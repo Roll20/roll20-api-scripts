@@ -559,6 +559,10 @@ const TRANSLATION = {
           'Vínculos desatualizados',
           'Se as AoEs deixarem de corresponder ao mapa (por exemplo depois de copiar páginas), execute `!smartclearcache`.',
         ],
+        [
+          'Imagens em botões do chat',
+          'O Roll20 remove o link de um botão do chat que tenha `://` no comando, então clicar nele não faz nada. Omita `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

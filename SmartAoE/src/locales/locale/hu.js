@@ -559,6 +559,10 @@ const TRANSLATION = {
           'Elavult kapcsolatok',
           'Ha az AoE-k már nem egyeznek a térképpel (pl. oldalak másolása után), futtasd a `!smartclearcache` parancsot.',
         ],
+        [
+          'Képek a csevegőgombokban',
+          'A Roll20 eltávolítja a hivatkozást az olyan csevegőgombról, amelynek parancsában `://` van, így a kattintás semmit sem tesz. Hagyd el a `https://` részt: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

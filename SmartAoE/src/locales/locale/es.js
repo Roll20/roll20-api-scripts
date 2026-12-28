@@ -570,6 +570,10 @@ const TRANSLATION = {
           'Vínculos obsoletos',
           'Si las áreas dejan de coincidir con el mapa (p. ej. tras copiar páginas), ejecuta `!smartclearcache`.',
         ],
+        [
+          'Imágenes en botones del chat',
+          'Roll20 quita el enlace de un botón del chat que tenga `://` en su comando, así que al pulsarlo no pasa nada. Omite `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

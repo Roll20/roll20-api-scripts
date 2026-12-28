@@ -570,6 +570,10 @@ const TRANSLATION = {
           'Collegamenti obsoleti',
           'Se le aree non corrispondono più alla mappa (ad es. dopo aver copiato delle pagine), esegui `!smartclearcache`.',
         ],
+        [
+          'Immagini nei pulsanti della chat',
+          'Roll20 elimina il link di un pulsante della chat che ha `://` nel comando, quindi un clic non fa nulla. Ometti `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

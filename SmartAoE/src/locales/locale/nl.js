@@ -570,6 +570,10 @@ const TRANSLATION = {
           'Verouderde koppelingen',
           'Als AoE’s niet meer met de kaart overeenkomen (bijv. na het kopiëren van pagina’s), voer dan `!smartclearcache` uit.',
         ],
+        [
+          'Afbeeldingen in chatknoppen',
+          'Roll20 verwijdert de link van een chatknop met `://` in de opdracht, waardoor klikken niets doet. Laat `https://` weg: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

@@ -554,6 +554,10 @@ const TRANSLATION = {
           'Eskimiş bağlantılar',
           'AoE’ler haritayla artık eşleşmiyorsa (örn. sayfalar kopyalandıktan sonra) `!smartclearcache` çalıştırın.',
         ],
+        [
+          'Sohbet düğmelerinde resimler',
+          'Roll20, komutunda `://` bulunan sohbet düğmesinin bağlantısını kaldırır; tıklamak hiçbir şey yapmaz. `https://` kısmını yazmayın: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

@@ -551,6 +551,10 @@ const TRANSLATION = {
           'Forældede links',
           'Hvis AoE holder op med at passe til kortet (f.eks. efter kopiering af sider), så kør `!smartclearcache`.',
         ],
+        [
+          'Billeder i chatknapper',
+          'Roll20 fjerner linket fra en chatknap, der har `://` i sin kommando, så der sker intet, når man klikker. Udelad `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

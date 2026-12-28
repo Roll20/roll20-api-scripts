@@ -542,6 +542,10 @@ const TRANSLATION = {
           'The `AoEControlToken` character needs a default token. If a message says it has none, delete or rename the character and restart the API sandbox: SmartAoE makes a new one.',
         ],
         ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
+        [
+          'Pictures in chat buttons',
+          'Roll20 drops the link of a chat button that has `://` in its command, so clicking it does nothing. Leave out the `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

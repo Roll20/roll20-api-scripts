@@ -545,6 +545,10 @@ const TRANSLATION = {
           'Zastaralé vazby',
           'Pokud AoE přestanou odpovídat mapě (např. po kopírování stránek), spusť `!smartclearcache`.',
         ],
+        [
+          'Obrázky v tlačítkách chatu',
+          'Roll20 odstraní odkaz tlačítka v chatu, které má v příkazu `://`, takže kliknutí nic neudělá. Vynechte `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

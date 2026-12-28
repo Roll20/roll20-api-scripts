@@ -554,6 +554,10 @@ const TRANSLATION = {
           'Vanhentuneet linkit',
           'Jos AoE:t lakkaavat vastaamasta karttaa (esim. sivujen kopioinnin jälkeen), suorita `!smartclearcache`.',
         ],
+        [
+          'Kuvat chatin painikkeissa',
+          'Roll20 poistaa linkin chatin painikkeesta, jonka komennossa on `://`, joten napsautus ei tee mitään. Jätä `https://` pois: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

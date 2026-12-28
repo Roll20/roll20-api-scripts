@@ -569,6 +569,10 @@ const TRANSLATION = {
           'Veraltete Verknüpfungen',
           'Wenn AoEs nicht mehr zur Karte passen (z. B. nach dem Kopieren von Seiten), führe `!smartclearcache` aus.',
         ],
+        [
+          'Bilder in Chat-Schaltflächen',
+          'Roll20 entfernt den Link einer Chat-Schaltfläche, deren Befehl `://` enthält; ein Klick bewirkt dann nichts. Lass `https://` weg: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

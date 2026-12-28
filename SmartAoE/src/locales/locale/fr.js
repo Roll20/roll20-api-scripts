@@ -564,6 +564,10 @@ const TRANSLATION = {
           'Liens périmés',
           'Si les zones ne correspondent plus à la carte (par ex. après avoir copié des pages), lancez `!smartclearcache`.',
         ],
+        [
+          'Images dans les boutons du chat',
+          'Roll20 supprime le lien d’un bouton du chat dont la commande contient `://` : cliquer dessus ne fait rien. Omettez `https://` : `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

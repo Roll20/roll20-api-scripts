@@ -556,6 +556,10 @@ const TRANSLATION = {
           'Inaktuella länkar',
           'Om AoE slutar stämma med kartan (t.ex. efter att sidor har kopierats), kör `!smartclearcache`.',
         ],
+        [
+          'Bilder i chattknappar',
+          'Roll20 tar bort länken från en chattknapp som har `://` i sitt kommando, så ett klick gör ingenting. Utelämna `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

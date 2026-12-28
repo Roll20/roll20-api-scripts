@@ -499,6 +499,10 @@ const TRANSLATION = {
           '`AoEControlToken` 角色需要預設指示物。若有訊息指出它沒有預設指示物，請刪除或重新命名該角色，並重新啟動 API 沙盒：SmartAoE 會建立新的角色。',
         ],
         ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
+        [
+          '聊天按鈕中的圖片',
+          '聊天按鈕的指令若含有 `://`，Roll20 會移除按鈕的連結，點擊後不會有任何反應。請省略 `https://`：`--aoeImage|files.d20.io/images/…`。',
+        ],
       ],
     },
     settings: {

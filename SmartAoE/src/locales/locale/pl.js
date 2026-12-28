@@ -552,6 +552,10 @@ const TRANSLATION = {
           'Nieaktualne powiązania',
           'Jeśli AoE przestały pasować do mapy (np. po skopiowaniu stron), uruchom `!smartclearcache`.',
         ],
+        [
+          'Obrazy w przyciskach czatu',
+          'Roll20 usuwa odnośnik z przycisku czatu, który ma w poleceniu `://`, więc kliknięcie nic nie robi. Pomiń `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

@@ -548,6 +548,10 @@ const TRANSLATION = {
           'Verouderde skakels',
           "As AoE's nie meer by die kaart pas nie (bv. ná die kopieer van bladsye), voer `!smartclearcache` uit.",
         ],
+        [
+          'Prente in kletsknoppies',
+          "Roll20 verwyder die skakel van 'n kletsknoppie met `://` in sy opdrag, sodat niks gebeur as jy daarop klik nie. Laat die `https://` weg: `--aoeImage|files.d20.io/images/…`.",
+        ],
       ],
     },
     settings: {

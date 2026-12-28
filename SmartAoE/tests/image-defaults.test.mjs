@@ -27,6 +27,13 @@ async function game() {
   return { api, caster, goblin, run, link, get, move };
 }
 
+test('--aoeImage takes an address without https://, which a chat button cannot hold', async () => {
+  const { run, link, get, move } = await game();
+  await run(`!smartaoe --aoeType|circle, float --radius|20ft --aoeImage|${URL.replace('https://', '')}`);
+  await move();
+  assert.equal(get(link().imageTokID).get('imgsrc'), THUMB);
+});
+
 test('--aoeImage puts one image over the area in place of the squares, and it still hits', async () => {
   const { api, goblin, run, link, get, move } = await game();
   await run(`!smartaoe --aoeType|circle, float --radius|20ft --aoeImage|${URL} --damageFormula1|10 --autoApply|1`);
