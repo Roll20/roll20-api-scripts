@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Dates for 1.2.0 to 1.6.1 are the dates of the commits that added each version to the Roll20 Mod repository.
 
+## [2.6.2] - Unreleased
+
+### Fixed
+
+- **Auto** and **Auto Border** keep the ring square on square tokens. Mods can't see the shape of a token's artwork, so set Aura 1 to Square once in the token's Roll20 settings. Before, Auto changed it back to Circle. Tokens you haven't set to Square look the same as before.
+- The README and Help handout no longer say that Square needs a bigger radius. It draws a thin ring at the default 0.35, like Circle.
+
 ## [2.6.1] - 2026-12-23
 
 ### Changed
