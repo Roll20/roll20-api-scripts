@@ -151,7 +151,7 @@ export const HANDOUT_EXAMPLES = [
   ],
   [
     'sheetRoll',
-    'D&D 2024:\n!crl new Thunderwave area --fields subcategory=Damage && title~Thunderwave --commands /w "${player}" [Place Thunderwave (${total} damage)](!smartaoe --aoeType|square --radius|15ft --dc|13 --saveFormula|5eCON --damageFormula1|${total} --damageType1|thunder)\n\nD&D 2014:\n!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe --aoeType|circle, float --radius|20ft --dc|${field:savedc} --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)',
+    'D&D 2024, CRL 2.3.0+:\n!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)\n\nD&D 2014, CRL 2.3.0+:\n!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)\n\nCRL 2.0.0+:\n!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|&#64;{${character}|character_id} --dc|&#64;{${character}|spell_save_dc} --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)',
   ],
 ];
 

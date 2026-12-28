@@ -228,6 +228,12 @@ const TRANSLATION = {
     apiNeedsIds: 'Als een andere Mod SmartAoE aanroept, moet die zowel --selectedID als --playerID meegeven.',
     noOrigin:
       'Kon de spreukwerper niet vinden via --selectedID. Als er een personage-id is meegegeven, controleer dan op welke pagina het spelerslint staat.',
+    manyTokens:
+      '{name}: er staan {count} tokens op de pagina. Selecteer het token dat de spreuk werpt en probeer het opnieuw.',
+    saveDC:
+      '--dc is leeg, 0 of geen getal, dus de reddingsworp kan niet worden gegooid. Schrijf een getal, of de naam van een waarde op het blad van de spreukwerper, zoals --dc|spell_save_dc.',
+    saveDCSheet:
+      'Kon geen DC voor de reddingsworp lezen voor {caster}: "{name}" ontbreekt, is leeg of is 0 op het personageblad. Kies een spreukwerper met die waarde, of schrijf de DC als getal.',
     resourceMissing: 'Hulpbron "{name}" is niet gevonden.',
     resourceNotNumber: 'De huidige waarde van {name} is geen getal ({value}).',
     resourceLimit: 'De limiet voor {alias} ("{limit}") is niet gevonden of is geen getal{shown}.',
@@ -412,7 +418,8 @@ const TRANSLATION = {
         sounds: { values: 'namen van jukeboxnummers', def: 'geen' },
         turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
         dc: {
-          values: 'DC van de reddingsworp / 5eSTR…5eCHA of een formule (<<…>> en a{…} gooien per doelwit)',
+          values:
+            'DC van de reddingsworp, of een waarde op het blad van de spreukwerper zoals spell_save_dc / 5eSTR…5eCHA of een formule (<<…>> en a{…} gooien per doelwit)',
           def: '0 / geen',
         },
         noSave: {
@@ -473,7 +480,7 @@ const TRANSLATION = {
         'Extra schade door eigenschappen, alles in één worp: een ademwapen van 1d10 met Brutal Strike, Frenzy en Rage',
       healing: 'Genezing zonder reddingsworp',
       sheetRoll:
-        'Een schadeworp van het personageblad gebruiken (vereist de Mod Customizable Roll Listener): gooi op het blad, selecteer je token en klik dan op de knop in de chat',
+        'Een schadeworp van het personageblad gebruiken (vereist de Mod Customizable Roll Listener): gooi op het blad en klik dan op de knop in de chat. Als meerdere tokens bij hetzelfde personage horen, selecteer dan eerst de spreukwerper',
     },
     grid: {
       heading: 'Rasterregels per spelsysteem',

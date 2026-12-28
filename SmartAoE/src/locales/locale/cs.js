@@ -223,6 +223,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Když SmartAoE volá jiný Mod, musí předat --selectedID i --playerID.',
     noOrigin:
       'Sesilatele z --selectedID se nepodařilo najít. Pokud bylo předáno id postavy, zkontroluj, na které stránce je pruh hráčů.',
+    manyTokens: '{name}: počet žetonů na stránce je {count}. Vyber ten, který sesílá, a zkus to znovu.',
+    saveDC:
+      '--dc je prázdné, 0 nebo to není číslo, takže záchranný hod nelze hodit. Napiš číslo nebo název hodnoty z deníku sesilatele, např. --dc|spell_save_dc.',
+    saveDCSheet:
+      '{caster}: SO záchranného hodu se nepodařilo načíst. Hodnota „{name}“ v deníku postavy chybí, je prázdná nebo 0. Vyber sesilatele, který tuto hodnotu má, nebo zadej SO jako číslo.',
     resourceMissing: 'Zdroj „{name}“ nebyl nalezen.',
     resourceNotNumber: 'Současná hodnota {name} není číslo ({value}).',
     resourceLimit: 'Limit pro {alias} („{limit}“) nebyl nalezen nebo není číslo{shown}.',
@@ -391,7 +396,8 @@ const TRANSLATION = {
         sounds: { values: 'názvy skladeb jukeboxu', def: 'žádné' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
         dc: {
-          values: 'SO záchranného hodu / 5eSTR…5eCHA nebo vzorec (<<…>> a a{…} se hází pro každý cíl)',
+          values:
+            'SO záchranného hodu nebo hodnota z deníku sesilatele, např. spell_save_dc / 5eSTR…5eCHA nebo vzorec (<<…>> a a{…} se hází pro každý cíl)',
           def: '0 / žádný',
         },
         noSave: {
@@ -452,7 +458,7 @@ const TRANSLATION = {
         'Zranění navíc ze schopností, vše v jednom hodu: dechová zbraň 1d10 s Brutálním úderem, Běsněním a Zuřivostí',
       healing: 'Léčení bez záchranného hodu',
       sheetRoll:
-        'Použití hodu na zranění z deníku postavy (vyžaduje Mod Customizable Roll Listener): hoď si v deníku, vyber svůj žeton a pak klikni na tlačítko v chatu',
+        'Použití hodu na zranění z deníku postavy (vyžaduje Mod Customizable Roll Listener): hoď si v deníku a pak klikni na tlačítko v chatu. Pokud stejnou postavu sdílí více žetonů, nejdřív vyber sesilatele',
     },
     grid: {
       heading: 'Pravidla mřížky podle herního systému',

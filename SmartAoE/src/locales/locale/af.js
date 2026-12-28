@@ -227,6 +227,12 @@ const TRANSLATION = {
     apiNeedsIds: "Wanneer SmartAoE deur 'n ander Mod geroep word, moet dit beide --selectedID en --playerID deurgee.",
     noOrigin:
       "Kon nie die towenaar vanaf --selectedID vind nie. As 'n karakter-id deurgegee is, kyk op watter bladsy die spelerlint is.",
+    manyTokens:
+      '{name}: daar is {count} tokens op die bladsy. Kies die een wat die towerspreuk uitvoer en probeer dan weer.',
+    saveDC:
+      "--dc is leeg, 0 of nie 'n getal nie, dus kan die reddingsgooi nie gegooi word nie. Skryf 'n getal, of die naam van 'n waarde op die towenaar se blad, soos --dc|spell_save_dc.",
+    saveDCSheet:
+      "Kon nie 'n reddingsgooi-DC vir {caster} lees nie: \"{name}\" ontbreek, is leeg of is 0 op sy karakterblad. Kies 'n towenaar met daardie waarde, of skryf die DC as 'n getal.",
     resourceMissing: 'Hulpbron "{name}" is nie gevind nie.',
     resourceNotNumber: "Die huidige waarde van {name} is nie 'n getal nie ({value}).",
     resourceLimit: 'Die limiet vir {alias} ("{limit}") is nie gevind nie of is nie \'n getal nie{shown}.',
@@ -398,7 +404,11 @@ const TRANSLATION = {
         fx: { values: 'Roll20-effek <tipe>-<kleur> op elke geraakte blokkie', def: 'geen' },
         sounds: { values: 'jukeboks-snitname', def: 'geen' },
         turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
-        dc: { values: "reddingsgooi-DC / 5eSTR…5eCHA of 'n formule (<<…>> en a{…} gooi per teiken)", def: '0 / geen' },
+        dc: {
+          values:
+            "reddingsgooi-DC, of 'n waarde op die towenaar se blad soos spell_save_dc / 5eSTR…5eCHA of 'n formule (<<…>> en a{…} gooi per teiken)",
+          def: '0 / geen',
+        },
         noSave: {
           values:
             'geen reddingsgooi nie (aanvaar as daar geen --saveFormula is nie) / attrName, value om karakters uit te laat',
@@ -451,7 +461,7 @@ const TRANSLATION = {
         "Ekstra skade van vermoëns, alles in een gooi: 'n asemwapen van 1d10 met Brutal Strike, Frenzy en Rage",
       healing: 'Genesing sonder reddingsgooi',
       sheetRoll:
-        "Gebruik 'n skadegooi wat op die karakterblad gemaak is (benodig die Customizable Roll Listener-Mod): gooi op die blad, kies jou token en klik dan die knoppie in die klets",
+        "Gebruik 'n skadegooi wat op die karakterblad gemaak is (benodig die Customizable Roll Listener-Mod): gooi op die blad en klik dan die knoppie in die klets. As verskeie tokens dieselfde karakter deel, kies eers die towenaar",
     },
     grid: {
       heading: 'Roosterreëls per speelstelsel',

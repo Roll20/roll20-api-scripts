@@ -231,6 +231,12 @@ const TRANSLATION = {
     apiNeedsIds: 'Quando SmartAoE viene chiamato da un’altra Mod, questa deve passare sia --selectedID sia --playerID.',
     noOrigin:
       'Impossibile trovare l’incantatore da --selectedID. Se è stato passato l’id di un personaggio, controlla su quale pagina si trova il nastro dei giocatori.',
+    manyTokens:
+      'Ci sono {count} token di {name} sulla pagina. Seleziona quello che sta lanciando l’incantesimo, poi riprova.',
+    saveDC:
+      '--dc è vuoto, 0 o non è un numero, quindi il tiro salvezza non può essere tirato. Scrivi un numero, oppure il nome di un valore sulla scheda dell’incantatore, per esempio --dc|spell_save_dc.',
+    saveDCSheet:
+      'Impossibile leggere la CD del tiro salvezza per {caster}: «{name}» manca, è vuoto o è 0 sulla sua scheda del personaggio. Scegli un incantatore che abbia quel valore, oppure scrivi la CD come numero.',
     resourceMissing: 'Risorsa «{name}» non trovata.',
     resourceNotNumber: 'Il valore attuale di {name} non è un numero ({value}).',
     resourceLimit: 'Il limite per {alias} («{limit}») non è stato trovato o non è un numero{shown}.',
@@ -415,7 +421,8 @@ const TRANSLATION = {
         sounds: { values: 'nomi delle tracce del jukebox', def: 'nessuno' },
         turnorder: { values: 'nome, valore, formula, linked', def: 'linked' },
         dc: {
-          values: 'CD del tiro salvezza / 5eSTR…5eCHA o una formula (<<…>> e a{…} tirano per bersaglio)',
+          values:
+            'CD del tiro salvezza, o un valore sulla scheda dell’incantatore come spell_save_dc / 5eSTR…5eCHA o una formula (<<…>> e a{…} tirano per bersaglio)',
           def: '0 / nessuno',
         },
         noSave: {
@@ -476,7 +483,7 @@ const TRANSLATION = {
         'Danni extra dai privilegi, tutti in un solo tiro: un soffio da 1d10 con Colpo Brutale, Frenesia e Ira',
       healing: 'Cura senza tiro salvezza',
       sheetRoll:
-        'Usa un tiro per i danni fatto sulla scheda del personaggio (richiede la Mod Customizable Roll Listener): tira dalla scheda, seleziona il tuo token, poi fai clic sul pulsante nella chat',
+        'Usa un tiro per i danni fatto sulla scheda del personaggio (richiede la Mod Customizable Roll Listener): tira dalla scheda, poi fai clic sul pulsante nella chat. Se più token condividono il personaggio, seleziona prima l’incantatore',
     },
     grid: {
       heading: 'Regole della griglia per sistema di gioco',

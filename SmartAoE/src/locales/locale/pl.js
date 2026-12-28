@@ -224,6 +224,11 @@ const TRANSLATION = {
       'Gdy SmartAoE jest wywoływany przez inny Mod, musi on przekazać zarówno --selectedID, jak i --playerID.',
     noOrigin:
       'Nie udało się znaleźć czarującego z --selectedID. Jeśli przekazano id postaci, sprawdź, na której stronie jest wstęga graczy.',
+    manyTokens: '{name}: liczba żetonów na stronie to {count}. Zaznacz żeton, który rzuca czar, i spróbuj ponownie.',
+    saveDC:
+      '--dc jest puste, równe 0 albo nie jest liczbą, więc nie można wykonać rzutu obronnego. Wpisz liczbę albo nazwę wartości z karty postaci czarującego, na przykład --dc|spell_save_dc.',
+    saveDCSheet:
+      '{caster}: nie udało się odczytać ST rzutu obronnego. Na karcie postaci brakuje wartości „{name}”, jest ona pusta albo równa 0. Wybierz czarującego, który ma tę wartość, albo wpisz ST jako liczbę.',
     resourceMissing: 'Nie znaleziono zasobu „{name}”.',
     resourceNotNumber: 'Obecna wartość {name} nie jest liczbą ({value}).',
     resourceLimit: 'Nie znaleziono limitu dla {alias} („{limit}”) albo nie jest on liczbą{shown}.',
@@ -399,7 +404,8 @@ const TRANSLATION = {
         sounds: { values: 'nazwy utworów szafy grającej', def: 'brak' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
         dc: {
-          values: 'ST rzutu obronnego / 5eSTR…5eCHA albo formuła (<<…>> i a{…} rzucane dla każdego celu)',
+          values:
+            'ST rzutu obronnego albo wartość z karty postaci czarującego, np. spell_save_dc / 5eSTR…5eCHA albo formuła (<<…>> i a{…} rzucane dla każdego celu)',
           def: '0 / brak',
         },
         noSave: {
@@ -456,7 +462,7 @@ const TRANSLATION = {
         'Dodatkowe obrażenia ze zdolności w jednym rzucie: zionięcie 1d10 z Brutalnym uderzeniem, Furią i Szałem',
       healing: 'Leczenie bez rzutu obronnego',
       sheetRoll:
-        'Użycie rzutu na obrażenia z karty postaci (wymaga Moda Customizable Roll Listener): rzuć na karcie, zaznacz swój żeton, a potem kliknij przycisk na czacie',
+        'Użycie rzutu na obrażenia z karty postaci (wymaga Moda Customizable Roll Listener): rzuć na karcie, a potem kliknij przycisk na czacie. Jeśli kilka żetonów ma tę samą postać, najpierw zaznacz żeton czarującego',
     },
     grid: {
       heading: 'Zasady siatki według systemu gry',

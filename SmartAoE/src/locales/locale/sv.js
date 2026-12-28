@@ -227,6 +227,11 @@ const TRANSLATION = {
     apiNeedsIds: 'När SmartAoE anropas av en annan Mod måste den skicka både --selectedID och --playerID.',
     noOrigin:
       'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
+    manyTokens: 'Det finns {count} tokens för {name} på sidan. Markera den som kastar besvärjelsen och försök igen.',
+    saveDC:
+      '--dc är tomt, 0 eller inte ett tal, så räddningsslaget kan inte slås. Skriv ett tal, eller namnet på ett värde på besvärjarens blad, till exempel --dc|spell_save_dc.',
+    saveDCSheet:
+      'Kunde inte läsa räddningsslagets DC för {caster}: "{name}" saknas, är tomt eller 0 på karaktärsbladet. Välj en besvärjare som har värdet, eller skriv DC som ett tal.',
     resourceMissing: 'Resursen "{name}" hittades inte.',
     resourceNotNumber: 'Det nuvarande värdet för {name} är inte ett tal ({value}).',
     resourceLimit: 'Gränsen för {alias} ("{limit}") hittades inte eller är inte ett tal{shown}.',
@@ -402,7 +407,8 @@ const TRANSLATION = {
         sounds: { values: 'namn på jukeboxspår', def: 'inga' },
         turnorder: { values: 'namn, värde, formel, linked', def: 'linked' },
         dc: {
-          values: 'räddningsslagets DC / 5eSTR…5eCHA eller en formel (<<…>> och a{…} slås per mål)',
+          values:
+            'räddningsslagets DC, eller ett värde på besvärjarens blad som spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> och a{…} slås per mål)',
           def: '0 / ingen',
         },
         noSave: {
@@ -463,7 +469,7 @@ const TRANSLATION = {
         'Extra skada från förmågor, allt i ett slag: ett andningsvapen på 1d10 med Brutal Strike, Frenzy och Rage',
       healing: 'Läkning utan räddningsslag',
       sheetRoll:
-        'Använd ett skadeslag från karaktärsbladet (kräver Customizable Roll Listener-Moden): slå på bladet, markera din token och klicka sedan på knappen i chatten',
+        'Använd ett skadeslag från karaktärsbladet (kräver Customizable Roll Listener-Moden): slå på bladet och klicka sedan på knappen i chatten. Om flera tokens delar rollpersonen, markera besvärjaren först',
     },
     grid: {
       heading: 'Rutnätsregler per spelsystem',

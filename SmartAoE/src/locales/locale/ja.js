@@ -228,6 +228,12 @@ const TRANSLATION = {
     apiNeedsIds: '他の Mod から SmartAoE を呼び出すときは、--selectedID と --playerID の両方を渡す必要があります。',
     noOrigin:
       '--selectedID から術者が見つかりませんでした。キャラクター ID を渡した場合は、プレイヤー・リボンがどのページにあるか確認してください。',
+    manyTokens:
+      'ページ上に {name} のトークンが {count} 個あります。呪文を発動するトークンを選択してから、もう一度試してください。',
+    saveDC:
+      '--dc が空欄か 0、または数値ではないため、セーヴをロールできません。数値か、術者のシートにある値の名前を書いてください（例：--dc|spell_save_dc）。',
+    saveDCSheet:
+      '{caster} のセーヴ DC を読み取れませんでした。キャラクターシートに「{name}」がないか、空欄または 0 になっています。その値を持つ術者を選ぶか、DC を数値で書いてください。',
     resourceMissing: 'リソース「{name}」が見つかりませんでした。',
     resourceNotNumber: '{name} の現在の値が数値ではありません（{value}）。',
     resourceLimit: '{alias} の上限（「{limit}」）が見つからないか、数値ではありません{shown}。',
@@ -395,7 +401,11 @@ const TRANSLATION = {
         fx: { values: '影響を受ける各マスに Roll20 のエフェクト <type>-<colour>', def: 'none' },
         sounds: { values: 'ジュークボックスのトラック名', def: 'none' },
         turnorder: { values: '名前、値、式、linked', def: 'linked' },
-        dc: { values: 'セーヴ DC ／ 5eSTR…5eCHA または式（<<…>> と a{…} は対象ごとにロール）', def: '0 ／ none' },
+        dc: {
+          values:
+            'セーヴ DC、または spell_save_dc など術者のシートにある値 ／ 5eSTR…5eCHA または式（<<…>> と a{…} は対象ごとにロール）',
+          def: '0 ／ none',
+        },
         noSave: {
           values: 'セーヴなし（--saveFormula がないときはこれとみなす）／除外するキャラクターの attrName, value',
           def: 'false ／ none',
@@ -445,7 +455,7 @@ const TRANSLATION = {
         '特徴による追加ダメージを 1 回のロールにまとめる：1d10 のブレス攻撃に「残忍な打撃」「狂乱」「激怒」を加える',
       healing: 'セーヴなしの回復',
       sheetRoll:
-        'キャラクターシートで振ったダメージ・ロールを使う（Customizable Roll Listener Mod が必要）：シートでロールし、自分のトークンを選択してから、チャットのボタンをクリック',
+        'キャラクターシートで振ったダメージ・ロールを使う（Customizable Roll Listener Mod が必要）：シートでロールしてから、チャットのボタンをクリック。複数のトークンが同じキャラクターを共有している場合は、先に術者を選択',
     },
     grid: {
       heading: 'ゲーム・システム別のグリッド・ルール',

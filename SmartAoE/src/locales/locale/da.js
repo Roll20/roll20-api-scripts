@@ -226,6 +226,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Når SmartAoE kaldes af en anden Mod, skal den sende både --selectedID og --playerID.',
     noOrigin:
       'Kunne ikke finde besværgeren ud fra --selectedID. Hvis der blev sendt et figur-id, så tjek, hvilken side spillerbåndet er på.',
+    manyTokens: '{name}: der er {count} tokens på siden. Markér den, der kaster besværgelsen, og prøv igen.',
+    saveDC:
+      '--dc er tom, 0 eller ikke et tal, så redningskastet kan ikke slås. Skriv et tal eller navnet på en værdi på besværgerens ark, f.eks. --dc|spell_save_dc.',
+    saveDCSheet:
+      'Kunne ikke læse redningskastets DC for {caster}: "{name}" mangler, er tom eller er 0 på dens karakterark. Vælg en besværger med den værdi, eller skriv DC som et tal.',
     resourceMissing: 'Ressourcen "{name}" blev ikke fundet.',
     resourceNotNumber: 'Den nuværende værdi af {name} er ikke et tal ({value}).',
     resourceLimit: 'Grænsen for {alias} ("{limit}") blev ikke fundet eller er ikke et tal{shown}.',
@@ -404,7 +409,8 @@ const TRANSLATION = {
         sounds: { values: 'navne på jukeboks-numre', def: 'ingen' },
         turnorder: { values: 'navn, værdi, formel, linked', def: 'linked' },
         dc: {
-          values: 'redningskastets DC / 5eSTR…5eCHA eller en formel (<<…>> og a{…} slås pr. mål)',
+          values:
+            'redningskastets DC, eller en værdi på besværgerens ark, f.eks. spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> og a{…} slås pr. mål)',
           def: '0 / ingen',
         },
         noSave: {
@@ -458,7 +464,7 @@ const TRANSLATION = {
       extraDamage: 'Ekstra skade fra egenskaber, alt i ét slag: et åndevåben på 1d10 med Brutal Strike, Frenzy og Rage',
       healing: 'Heling uden redningskast',
       sheetRoll:
-        'Brug et skadeslag fra karakterarket (kræver Mod’en Customizable Roll Listener): slå på arket, markér din token, og klik så på knappen i chatten',
+        'Brug et skadeslag fra karakterarket (kræver Mod’en Customizable Roll Listener): slå på arket, og klik så på knappen i chatten. Hvis flere tokens deler figuren, så markér besværgeren først',
     },
     grid: {
       heading: 'Gitterregler efter spilsystem',

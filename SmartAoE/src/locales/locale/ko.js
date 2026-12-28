@@ -221,6 +221,11 @@ const TRANSLATION = {
     apiNeedsIds: '다른 Mod가 SmartAoE를 호출할 때는 --selectedID와 --playerID를 모두 넘겨야 합니다.',
     noOrigin:
       '--selectedID에서 시전자를 찾을 수 없습니다. 캐릭터 ID를 넘겼다면 플레이어 리본이 어느 페이지에 있는지 확인하세요.',
+    manyTokens: '페이지에 {name}의 토큰이 {count}개 있습니다. 시전하는 토큰을 선택한 다음 다시 시도하세요.',
+    saveDC:
+      '--dc가 비어 있거나 0이거나 숫자가 아니어서 내성을 굴릴 수 없습니다. 숫자를 쓰거나, 시전자의 시트에 있는 값의 이름을 쓰세요(예: --dc|spell_save_dc).',
+    saveDCSheet:
+      '{caster}의 내성 DC를 읽을 수 없습니다. 캐릭터 시트에 "{name}" 값이 없거나, 비어 있거나, 0입니다. 그 값이 있는 시전자를 고르거나 DC를 숫자로 쓰세요.',
     resourceMissing: '자원 "{name}"을(를) 찾을 수 없습니다.',
     resourceNotNumber: '{name}의 현재 값이 숫자가 아닙니다({value}).',
     resourceLimit: '{alias}의 한도("{limit}")를 찾을 수 없거나 숫자가 아닙니다{shown}.',
@@ -384,7 +389,11 @@ const TRANSLATION = {
         fx: { values: '영향받는 각 칸에 Roll20 효과 <type>-<colour>', def: 'none' },
         sounds: { values: '주크박스 트랙 이름', def: 'none' },
         turnorder: { values: '이름, 값, 공식, linked', def: 'linked' },
-        dc: { values: '내성 DC / 5eSTR…5eCHA 또는 공식(<<…>>와 a{…}는 대상마다 굴림)', def: '0 / none' },
+        dc: {
+          values:
+            '내성 DC, 또는 spell_save_dc 같은 시전자 시트의 값 / 5eSTR…5eCHA 또는 공식(<<…>>와 a{…}는 대상마다 굴림)',
+          def: '0 / none',
+        },
         noSave: {
           values: '내성 없음(--saveFormula가 없으면 이렇게 간주) / 캐릭터를 제외할 attrName, value',
           def: 'false / none',
@@ -433,7 +442,7 @@ const TRANSLATION = {
       extraDamage: '특징으로 얻는 추가 피해를 한 번에 굴리기: 1d10 브레스 무기에 잔혹한 일격, 광분, 격노를 더함',
       healing: '내성 굴림 없는 치유',
       sheetRoll:
-        '캐릭터 시트에서 굴린 피해 굴림 사용하기(Customizable Roll Listener Mod 필요): 시트에서 굴리고, 자신의 토큰을 선택한 다음 채팅의 버튼을 클릭하세요',
+        '캐릭터 시트에서 굴린 피해 굴림 사용하기(Customizable Roll Listener Mod 필요): 시트에서 굴린 다음 채팅의 버튼을 클릭하세요. 여러 토큰이 같은 캐릭터를 공유하면 먼저 시전자를 선택하세요',
     },
     grid: {
       heading: '게임 시스템별 격자 규칙',

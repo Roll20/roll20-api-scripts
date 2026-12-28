@@ -9,7 +9,7 @@ import { getCaller } from './help.js';
 import { chooseLayer, raiseControlTokens } from './layering.js';
 import { makeAoELink } from './links.js';
 import { readAoeOptions } from './options.js';
-import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
+import { getCharacterFromName, getSheetValue, parseArgs, readCharacterValue, sheetValueToString } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
 import { getCleanImgsrc, pt } from './points.js';
 import { getConfig } from './state.js';
@@ -28,6 +28,112 @@ export const offsetToPixels = function (offset, size, gridIncrement) {
   const px = offset * 70 * gridIncrement;
   if (size <= 70 * gridIncrement || offset === 0) return px;
   return offset > 0 ? px + size / 2 : px - size / 2;
+};
+
+/**
+ * The pages to look for a caster on, best first: the GM's own page, or the page the player was sent to, then the
+ * page with the player ribbon.
+ *
+ * @param {string} playerID - Who cast the AoE.
+ * @returns {string[]} Page ids.
+ */
+const casterPages = function (playerID) {
+  const own = playerIsGM(playerID)
+    ? getObj('player', playerID)?.get('_lastpage')
+    : Campaign().get('playerspecificpages')?.[playerID];
+  return [...new Set([own, Campaign().get('playerpageid')].filter(Boolean))];
+};
+
+/**
+ * Finds the token of a character given with --selectedID. A selected token of that character always wins, so one of
+ * several tokens that share a character can be picked. Several with none selected is an error, not a guess.
+ *
+ * @param {string} charID - Character id.
+ * @param {object} msg - Roll20 chat message (for the selection).
+ * @param {string} playerID - Who cast the AoE.
+ * @returns {{oTok: (object|undefined), error: (string|undefined)}} The token, or why there is none.
+ */
+const findCharacterToken = function (charID, msg, playerID) {
+  const chosen = (msg.selected || [])
+    .filter((s) => s._type === 'graphic')
+    .map((s) => getObj('graphic', s._id))
+    .find((tok) => tok?.get('represents') === charID);
+  if (chosen) {
+    return { oTok: chosen };
+  }
+  const seesHidden = playerIsGM(playerID);
+  for (const pageID of casterPages(playerID)) {
+    const tokens = findObjs({ _pageid: pageID, _type: 'graphic', represents: charID }).filter(
+      (tok) => seesHidden || tok.get('layer') !== 'gmlayer',
+    );
+    if (tokens.length > 1) {
+      const name = getObj('character', charID)?.get('name') ?? '';
+      return { error: tr('errors.manyTokens', { name, count: tokens.length }) };
+    }
+    if (tokens.length === 1) {
+      return { oTok: tokens[0] };
+    }
+  }
+  return { error: tr('errors.noOrigin') };
+};
+
+/**
+ * Finds the caster given with --selectedID, which can be a token or a character id. Says why when there is none.
+ *
+ * @param {string} id - Token or character id.
+ * @param {object} msg - Roll20 chat message (for the selection).
+ * @param {string} playerID - Who cast the AoE.
+ * @param {string} whisperString - Who to tell, from getCaller.
+ * @returns {object|undefined} The caster's token, or undefined.
+ */
+const findCaster = function (id, msg, playerID, whisperString) {
+  const token = getObj('graphic', id);
+  if (token) {
+    return token;
+  }
+  const { oTok, error } = findCharacterToken(id, msg, playerID);
+  if (!oTok) {
+    sayError(whisperString, error);
+  }
+  return oTok;
+};
+
+/**
+ * Reads a save DC from the caster's sheet. The live sheet is read before any attribute, which can be a leftover from
+ * another sheet.
+ *
+ * @param {object} oTok - The caster's token.
+ * @param {string} name - Name of the value, such as spell_save_dc.
+ * @returns {Promise<number>} The DC, or NaN when there is none.
+ */
+const sheetDC = async function (oTok, name) {
+  const charID = oTok.get('represents');
+  if (!charID) return Number.NaN;
+  const live = await getSheetValue(charID, name);
+  const raw = live ? sheetValueToString(live.value) : (await readCharacterValue(charID, name))?.raw;
+  return Number.parseInt(raw);
+};
+
+/**
+ * Settles the save DC of an AoE. --dc may name a value on the caster's sheet. A DC that is blank, not a number or 0 is
+ * refused when a save is rolled: every target would fail, or every target would pass, without anybody asking for it.
+ *
+ * @param {object} o - AoE options (DC, dcAttr, dcGiven, noSave); DC is filled in.
+ * @param {object} oTok - The caster's token.
+ * @returns {Promise<string|undefined>} What is wrong with the DC, or undefined when it can be used.
+ */
+const readSaveDC = async function (o, oTok) {
+  if (o.noSave || !o.dcGiven) {
+    //no save is rolled, so whatever --dc says does not matter
+    if (Number.isNaN(o.DC)) o.DC = 0;
+    return undefined;
+  }
+  if (o.dcAttr) {
+    o.DC = await sheetDC(oTok, o.dcAttr);
+    return o.DC > 0 ? undefined : tr('errors.saveDCSheet', { name: o.dcAttr, caster: oTok.get('name') });
+  }
+  //a typed DC below 0 is a way to have every target pass
+  return o.DC ? undefined : tr('errors.saveDC');
 };
 
 /**
@@ -60,22 +166,15 @@ const findOrigin = function (msg, o, caller) {
     if (o.getOutlineColor) {
       o.aoeOutlineColor = p.get('color');
     }
-    return { oTok: getObj('graphic', o.selectedID), who: p.get('_displayname'), controlledby: o.playerID };
+    const caster = findCaster(o.selectedID, msg, o.playerID, '');
+    return caster && { oTok: caster, who: p.get('_displayname'), controlledby: o.playerID };
   }
 
   //SmartAoE WAS CALLED DIRECTLY BY A PLAYER VIA CHAT. Get values from msg *IF* they weren't explicitly passed
-  let oTok = getObj('graphic', o.selectedID === undefined ? selectedToken._id : o.selectedID);
   //controlledby decides who can move the control token
   const controlledby = o.playerID === undefined ? msg.playerid : o.playerID;
-  if (oTok === undefined) {
-    //may have passed the character_id instead of token_id. Attempt to get oTok from the player page
-    oTok = findObjs({ _pageid: Campaign().get('playerpageid'), _type: 'graphic', represents: o.selectedID })[0];
-    if (oTok === undefined) {
-      sayError('', tr('errors.noOrigin'));
-      return undefined;
-    }
-  }
-  return { oTok, who, controlledby };
+  const oTok = findCaster(o.selectedID ?? selectedToken._id, msg, controlledby, whisperString);
+  return oTok && { oTok, who, controlledby };
 };
 
 /**
@@ -678,6 +777,12 @@ export const handleCreateAoeCommand = async function (msg) {
   checkOptions(o, errors);
   if (errors.length > 0) {
     sayError(whisperString, errors.join(' '));
+    return;
+  }
+
+  const badDC = await readSaveDC(o, oTok);
+  if (badDC) {
+    sayError(whisperString, badDC);
     return;
   }
 

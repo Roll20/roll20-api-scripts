@@ -228,6 +228,12 @@ const TRANSLATION = {
     apiNeedsIds: 'Wenn ein anderer Mod SmartAoE aufruft, muss er sowohl --selectedID als auch --playerID übergeben.',
     noOrigin:
       'Der Zauberwirker konnte über --selectedID nicht gefunden werden. Wenn eine Charakter-ID übergeben wurde, prüfe, auf welcher Seite das Spielerband liegt.',
+    manyTokens:
+      '{name}: Auf der Seite gibt es {count} Token. Wähle das Token, das den Zauber wirkt, und versuche es dann erneut.',
+    saveDC:
+      '--dc ist leer, 0 oder keine Zahl, daher kann der Rettungswurf nicht gewürfelt werden. Gib eine Zahl an oder den Namen eines Werts auf dem Bogen des Zauberwirkers, zum Beispiel --dc|spell_save_dc.',
+    saveDCSheet:
+      'Für {caster} konnte kein Rettungswurf-SG gelesen werden: „{name}“ fehlt, ist leer oder ist 0 auf dem Charakterbogen. Wähle einen Zauberwirker mit diesem Wert oder gib den SG als Zahl an.',
     resourceMissing: 'Die Ressource „{name}“ wurde nicht gefunden.',
     resourceNotNumber: 'Der aktuelle Wert von {name} ist keine Zahl ({value}).',
     resourceLimit: 'Das Limit für {alias} („{limit}“) wurde nicht gefunden oder ist keine Zahl{shown}.',
@@ -411,7 +417,8 @@ const TRANSLATION = {
         sounds: { values: 'Namen von Jukebox-Titeln', def: 'keine' },
         turnorder: { values: 'Name, Wert, Formel, linked', def: 'linked' },
         dc: {
-          values: 'Rettungswurf-SG / 5eSTR…5eCHA oder eine Formel (<<…>> und a{…} würfeln pro Ziel)',
+          values:
+            'Rettungswurf-SG oder ein Wert auf dem Bogen des Zauberwirkers wie spell_save_dc / 5eSTR…5eCHA oder eine Formel (<<…>> und a{…} würfeln pro Ziel)',
           def: '0 / keine',
         },
         noSave: {
@@ -472,7 +479,7 @@ const TRANSLATION = {
         'Zusätzlicher Schaden durch Merkmale, alles in einem Wurf: eine Odemwaffe mit 1d10 plus Brutaler Schlag, Raserei und Kampfrausch',
       healing: 'Heilung ohne Rettungswurf',
       sheetRoll:
-        'Einen Schadenswurf vom Charakterbogen verwenden (benötigt den Mod Customizable Roll Listener): Würfle auf dem Bogen, wähle dein Token und klicke dann auf die Schaltfläche im Chat',
+        'Einen Schadenswurf vom Charakterbogen verwenden (benötigt den Mod Customizable Roll Listener): Würfle auf dem Bogen und klicke dann auf die Schaltfläche im Chat. Wenn mehrere Token zum selben Charakter gehören, wähle zuerst den Zauberwirker',
     },
     grid: {
       heading: 'Rasterregeln nach Spielsystem',

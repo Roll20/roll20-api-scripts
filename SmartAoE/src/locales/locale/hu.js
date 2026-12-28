@@ -229,6 +229,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Ha egy másik Mod hívja a SmartAoE-t, át kell adnia a --selectedID és a --playerID értékét is.',
     noOrigin:
       'A --selectedID alapján nem található a varázsló. Ha karakterazonosítót adtál át, ellenőrizd, melyik oldalon van a játékosszalag.',
+    manyTokens: '{name}: {count} token van az oldalon. Jelöld ki azt, amelyik varázsol, majd próbáld újra.',
+    saveDC:
+      'A --dc üres, 0 vagy nem szám, ezért a mentődobás nem dobható ki. Írj be egy számot, vagy a varázsló lapján lévő egyik érték nevét, például --dc|spell_save_dc.',
+    saveDCSheet:
+      'Nem sikerült beolvasni a mentődobás DC-t ({caster}): a(z) „{name}” érték hiányzik, üres vagy 0 a karakterlapján. Válassz olyan varázslót, akinek megvan ez az értéke, vagy számként add meg a DC-t.',
     resourceMissing: 'A(z) „{name}” erőforrás nem található.',
     resourceNotNumber: 'A(z) {name} jelenlegi értéke nem szám ({value}).',
     resourceLimit: 'A(z) {alias} korlátja („{limit}”) nem található, vagy nem szám{shown}.',
@@ -407,7 +412,11 @@ const TRANSLATION = {
         fx: { values: 'Roll20 effekt <típus>-<szín> minden érintett mezőn', def: 'nincs' },
         sounds: { values: 'jukebox számok nevei', def: 'nincs' },
         turnorder: { values: 'név, érték, képlet, linked', def: 'linked' },
-        dc: { values: 'mentődobás DC / 5eSTR…5eCHA vagy képlet (a <<…>> és a{…} célpontonként dob)', def: '0 / nincs' },
+        dc: {
+          values:
+            'mentődobás DC, vagy a varázsló lapján lévő érték, pl. spell_save_dc / 5eSTR…5eCHA vagy képlet (a <<…>> és a{…} célpontonként dob)',
+          def: '0 / nincs',
+        },
         noSave: {
           values:
             'nincs mentődobás (ezt feltételezi, ha nincs --saveFormula) / attrName, value karakterek kihagyásához',
@@ -463,7 +472,7 @@ const TRANSLATION = {
         'Képességekből származó extra sebzés, egyetlen dobásban: 1d10-es leheletfegyver Brutális csapással, Tombolással és Dühvel',
       healing: 'Gyógyítás mentődobás nélkül',
       sheetRoll:
-        'A karakterlapon dobott sebzés használata (a Customizable Roll Listener Mod szükséges hozzá): dobj a lapon, jelöld ki a tokenedet, majd kattints a csevegőben megjelenő gombra',
+        'A karakterlapon dobott sebzés használata (a Customizable Roll Listener Mod szükséges hozzá): dobj a lapon, majd kattints a csevegőben megjelenő gombra. Ha több token tartozik ugyanahhoz a karakterhez, előbb jelöld ki a varázslót',
     },
     grid: {
       heading: 'Rácsszabályok játékrendszerenként',

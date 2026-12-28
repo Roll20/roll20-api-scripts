@@ -234,6 +234,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Quan un altre Mod crida SmartAoE, ha de passar tant --selectedID com --playerID.',
     noOrigin:
       'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
+    manyTokens: '{name}: hi ha {count} fitxes a la pàgina. Selecciona la que llança l’encanteri i torna-ho a provar.',
+    saveDC:
+      '--dc és buit, 0 o no és un nombre, així que no es pot tirar la salvació. Escriu un nombre, o el nom d’un valor del full del llançador, com ara --dc|spell_save_dc.',
+    saveDCSheet:
+      'No s’ha pogut llegir la CD de la salvació per a {caster}: "{name}" no existeix, és buit o és 0 al seu full de personatge. Tria un llançador que tingui aquest valor, o escriu la CD com a nombre.',
     resourceMissing: 'No s’ha trobat el recurs "{name}".',
     resourceNotNumber: 'El valor actual de {name} no és un nombre ({value}).',
     resourceLimit: 'No s’ha trobat el límit de {alias} ("{limit}") o no és un nombre{shown}.',
@@ -419,7 +424,8 @@ const TRANSLATION = {
         sounds: { values: 'noms de pistes de la jukebox', def: 'cap' },
         turnorder: { values: 'nom, valor, fórmula, linked', def: 'linked' },
         dc: {
-          values: 'CD de la salvació / 5eSTR…5eCHA o una fórmula (<<…>> i a{…} es tiren per objectiu)',
+          values:
+            'CD de la salvació, o un valor del full del llançador com ara spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> i a{…} es tiren per objectiu)',
           def: '0 / cap',
         },
         noSave: {
@@ -479,7 +485,7 @@ const TRANSLATION = {
       extraDamage: 'Dany extra d’aptituds, tot en una tirada: un atac d’alè d’1d10 amb Cop brutal, Frenesí i Fúria',
       healing: 'Curació sense salvació',
       sheetRoll:
-        'Fes servir una tirada de dany feta al full de personatge (cal el Mod Customizable Roll Listener): tira des del full, selecciona la teva fitxa i fes clic al botó del xat',
+        'Fes servir una tirada de dany feta al full de personatge (cal el Mod Customizable Roll Listener): tira des del full i fes clic al botó del xat. Si diverses fitxes comparteixen el personatge, selecciona primer el llançador',
     },
     grid: {
       heading: 'Regles de quadrícula per sistema de joc',

@@ -401,7 +401,10 @@ const hideNames = onlyYes('hideNames');
 
 /** How each lower-cased --option is read. */
 export const OPTION_READERS = {
-  selectedid: text('selectedID'),
+  selectedid: (o, param) => {
+    //blank, as when another Mod had no id to fill in: the selected token is used
+    o.selectedID = param.trim() || undefined;
+  },
   playerid: text('playerID'),
   radius: readRadius,
   size: readSize,
@@ -462,6 +465,9 @@ export const OPTION_READERS = {
   },
   dc: (o, param) => {
     o.DC = Number.parseInt(param);
+    //not a number: the name of a value on the caster's sheet, looked up once the caster is known (readSaveDC)
+    o.dcAttr = Number.isNaN(o.DC) ? param.trim() : undefined;
+    o.dcGiven = true;
   },
   nosave: (o, param) => {
     if (isYes(param)) {

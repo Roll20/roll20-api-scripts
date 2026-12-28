@@ -216,6 +216,11 @@ const TRANSLATION = {
     noTokenMaybeDeleted: '沒有 ID 為 {id} 的指示物。它可能已被刪除，或 ID 有誤。',
     apiNeedsIds: '其他 Mod 呼叫 SmartAoE 時，必須同時傳入 --selectedID 與 --playerID。',
     noOrigin: '無法從 --selectedID 找到施法者。如果傳入的是角色 ID，請檢查玩家緞帶位於哪一頁。',
+    manyTokens: '{name}：頁面上有 {count} 個指示物。請選取要施法的那一個，然後再試一次。',
+    saveDC:
+      '--dc 為空白、0 或不是數字，因此無法擲豁免。請輸入數字，或施法者角色卡上某個數值的名稱，例如 --dc|spell_save_dc。',
+    saveDCSheet:
+      '無法讀取 {caster} 的豁免 DC：其角色卡上的「{name}」不存在、為空白或為 0。請選擇具有該數值的施法者，或直接以數字填寫 DC。',
     resourceMissing: '找不到資源「{name}」。',
     resourceNotNumber: '{name} 的目前數值不是數字（{value}）。',
     resourceLimit: '找不到 {alias} 的上限（「{limit}」），或它不是數字{shown}。',
@@ -366,7 +371,11 @@ const TRANSLATION = {
         fx: { values: '在每個受影響的格子上播放 Roll20 特效 <type>-<colour>', def: 'none' },
         sounds: { values: '點唱機曲目名稱', def: 'none' },
         turnorder: { values: '名稱、數值、公式、linked', def: 'linked' },
-        dc: { values: '豁免 DC／5eSTR…5eCHA 或公式（<<…>> 與 a{…} 會對每個目標各擲一次）', def: '0／none' },
+        dc: {
+          values:
+            '豁免 DC，或施法者角色卡上的數值（例如 spell_save_dc）／5eSTR…5eCHA 或公式（<<…>> 與 a{…} 會對每個目標各擲一次）',
+          def: '0／none',
+        },
         noSave: {
           values: '無豁免（沒有 --saveFormula 時即視為如此）／用於排除角色的 attrName, value',
           def: 'false／none',
@@ -415,7 +424,7 @@ const TRANSLATION = {
       extraDamage: '將特性的額外傷害合在一次擲骰中：1d10 的吐息武器加上殘暴打擊、狂亂與狂暴',
       healing: '無豁免的治療',
       sheetRoll:
-        '使用在角色卡上擲出的傷害骰（需要 Customizable Roll Listener Mod）：在角色卡上擲骰，選取你的指示物，然後點選聊天中的按鈕',
+        '使用在角色卡上擲出的傷害骰（需要 Customizable Roll Listener Mod）：在角色卡上擲骰，然後點選聊天中的按鈕。若有多個指示物共用該角色，請先選取施法者',
     },
     grid: {
       heading: '各遊戲系統的格子規則',

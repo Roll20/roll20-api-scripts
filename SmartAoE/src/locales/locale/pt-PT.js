@@ -231,6 +231,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Quando o SmartAoE é chamado por outro Mod, tem de receber --selectedID e --playerID.',
     noOrigin:
       'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de uma personagem, verifique em que página está a fita dos jogadores.',
+    manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está a conjurar e tente novamente.',
+    saveDC:
+      '--dc está vazio, é 0 ou não é um número, por isso não é possível rolar o teste de resistência. Escreva um número, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
+    saveDCSheet:
+      'Não foi possível ler a CD do teste de resistência de {caster}: "{name}" não existe, está vazio ou é 0 na ficha de personagem. Escolha um conjurador com esse valor, ou escreva a CD como um número.',
     resourceMissing: 'O recurso "{name}" não foi encontrado.',
     resourceNotNumber: 'O valor atual de {name} não é um número ({value}).',
     resourceLimit: 'O limite de {alias} ("{limit}") não foi encontrado ou não é um número{shown}.',
@@ -414,7 +419,8 @@ const TRANSLATION = {
         sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
         turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
         dc: {
-          values: 'CD do teste de resistência / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
+          values:
+            'CD do teste de resistência, ou um valor da ficha do conjurador, como spell_save_dc / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
           def: '0 / nenhum',
         },
         noSave: {
@@ -475,7 +481,7 @@ const TRANSLATION = {
         'Dano extra de características, tudo numa só rolagem: um sopro de 1d10 com Golpe Brutal, Frenesim e Fúria',
       healing: 'Cura sem teste de resistência',
       sheetRoll:
-        'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha, selecione o seu token e clique no botão no chat',
+        'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha e clique no botão no chat. Se vários tokens partilharem a personagem, selecione primeiro o conjurador',
     },
     grid: {
       heading: 'Regras de grelha por sistema de jogo',

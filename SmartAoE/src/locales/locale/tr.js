@@ -226,6 +226,11 @@ const TRANSLATION = {
     apiNeedsIds: 'SmartAoE başka bir Mod tarafından çağrıldığında hem --selectedID hem de --playerID verilmelidir.',
     noOrigin:
       '--selectedID ile büyücü bulunamadı. Bir karakter kimliği verildiyse oyuncu şeridinin hangi sayfada olduğunu kontrol edin.',
+    manyTokens: '{name}: sayfada {count} token var. Büyüyü yapanı seçin, sonra yeniden deneyin.',
+    saveDC:
+      '--dc boş, 0 ya da sayı değil, bu yüzden kurtarma zarı atılamıyor. Bir sayı ya da büyücünün karakter sayfasındaki bir değerin adını yazın, örneğin --dc|spell_save_dc.',
+    saveDCSheet:
+      '{caster} için kurtarma DC’si okunamadı: "{name}" karakter sayfasında yok, boş ya da 0. Bu değere sahip bir büyücü seçin ya da DC’yi sayı olarak yazın.',
     resourceMissing: '"{name}" kaynağı bulunamadı.',
     resourceNotNumber: '{name} için güncel değer bir sayı değil ({value}).',
     resourceLimit: '{alias} için sınır ("{limit}") bulunamadı ya da bir sayı değil{shown}.',
@@ -403,7 +408,8 @@ const TRANSLATION = {
         sounds: { values: 'jukebox parça adları', def: 'yok' },
         turnorder: { values: 'ad, değer, formül, linked', def: 'linked' },
         dc: {
-          values: 'kurtarma DC’si / 5eSTR…5eCHA ya da formül (<<…>> ve a{…} her hedef için atılır)',
+          values:
+            'kurtarma DC’si ya da büyücünün karakter sayfasındaki spell_save_dc gibi bir değer / 5eSTR…5eCHA ya da formül (<<…>> ve a{…} her hedef için atılır)',
           def: '0 / yok',
         },
         noSave: {
@@ -461,7 +467,7 @@ const TRANSLATION = {
         'Özelliklerden gelen ek hasar, hepsi tek zarda: Acımasız Vuruş, Çılgınlık ve Öfke ile 1d10’luk nefes silahı',
       healing: 'Kurtarma zarı olmadan iyileştirme',
       sheetRoll:
-        'Karakter sayfasında atılan hasar zarını kullanma (Customizable Roll Listener Mod’u gerekir): sayfada zar atın, token’ınızı seçin, sonra sohbetteki düğmeye tıklayın',
+        'Karakter sayfasında atılan hasar zarını kullanma (Customizable Roll Listener Mod’u gerekir): sayfada zar atın, sonra sohbetteki düğmeye tıklayın. Birden fazla token aynı karaktere bağlıysa önce büyücüyü seçin',
     },
     grid: {
       heading: 'Oyun sistemine göre ızgara kuralları',

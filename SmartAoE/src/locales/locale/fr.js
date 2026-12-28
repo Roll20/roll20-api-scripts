@@ -232,6 +232,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Quand SmartAoE est appelé par un autre Mod, celui-ci doit passer --selectedID et --playerID.',
     noOrigin:
       'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
+    manyTokens: '{name} : il y a {count} jetons sur la page. Sélectionnez celui qui lance le sort, puis réessayez.',
+    saveDC:
+      '--dc est vide, égal à 0 ou n’est pas un nombre : impossible de lancer la sauvegarde. Écrivez un nombre, ou le nom d’une valeur de la fiche du lanceur, comme --dc|spell_save_dc.',
+    saveDCSheet:
+      'Impossible de lire un DD de sauvegarde pour {caster} : « {name} » est absent, vide ou égal à 0 sur sa fiche de personnage. Choisissez un lanceur qui a cette valeur, ou écrivez le DD sous forme de nombre.',
     resourceMissing: 'La ressource « {name} » est introuvable.',
     resourceNotNumber: 'La valeur actuelle de {name} n’est pas un nombre ({value}).',
     resourceLimit: 'La limite de {alias} (« {limit} ») est introuvable ou n’est pas un nombre{shown}.',
@@ -414,7 +419,8 @@ const TRANSLATION = {
         sounds: { values: 'noms de pistes du juke-box', def: 'aucun' },
         turnorder: { values: 'nom, valeur, formule, linked', def: 'linked' },
         dc: {
-          values: 'DD de sauvegarde / 5eSTR…5eCHA ou une formule (<<…>> et a{…} lancent par cible)',
+          values:
+            'DD de sauvegarde, ou une valeur de la fiche du lanceur comme spell_save_dc / 5eSTR…5eCHA ou une formule (<<…>> et a{…} lancent par cible)',
           def: '0 / aucun',
         },
         noSave: {
@@ -471,7 +477,7 @@ const TRANSLATION = {
         'Dégâts supplémentaires d’aptitudes, en un seul jet : un souffle à 1d10 avec Frappe brutale, Frénésie et Rage',
       healing: 'Soins sans sauvegarde',
       sheetRoll:
-        'Utiliser un jet de dégâts fait sur la fiche de personnage (nécessite le Mod Customizable Roll Listener) : lancez les dés sur la fiche, sélectionnez votre jeton, puis cliquez sur le bouton dans le chat',
+        'Utiliser un jet de dégâts fait sur la fiche de personnage (nécessite le Mod Customizable Roll Listener) : lancez les dés sur la fiche, puis cliquez sur le bouton dans le chat. Si plusieurs jetons partagent le personnage, sélectionnez d’abord le lanceur',
     },
     grid: {
       heading: 'Règles de grille par système de jeu',

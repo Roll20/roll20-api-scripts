@@ -231,6 +231,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Cuando otro Mod llama a SmartAoE, debe pasar --selectedID y --playerID.',
     noOrigin:
       'No se encontró al lanzador a partir de --selectedID. Si se pasó un id de personaje, comprueba en qué página está la cinta de jugadores.',
+    manyTokens: 'Hay {count} fichas de {name} en la página. Selecciona la que lanza y vuelve a intentarlo.',
+    saveDC:
+      '--dc está vacío, es 0 o no es un número, así que no se puede tirar la salvación. Escribe un número o el nombre de un valor de la hoja del lanzador, por ejemplo --dc|spell_save_dc.',
+    saveDCSheet:
+      'No se pudo leer la CD de salvación de {caster}: «{name}» no existe, está vacío o es 0 en su hoja de personaje. Elige un lanzador que tenga ese valor o escribe la CD como número.',
     resourceMissing: 'No se encontró el recurso «{name}».',
     resourceNotNumber: 'El valor actual de {name} no es un número ({value}).',
     resourceLimit: 'No se encontró el límite de {alias} («{limit}») o no es un número{shown}.',
@@ -413,7 +418,8 @@ const TRANSLATION = {
         sounds: { values: 'nombres de pistas de la gramola', def: 'ninguno' },
         turnorder: { values: 'nombre, valor, fórmula, linked', def: 'linked' },
         dc: {
-          values: 'CD de la salvación / 5eSTR…5eCHA o una fórmula (<<…>> y a{…} tiran por objetivo)',
+          values:
+            'CD de la salvación, o un valor de la hoja del lanzador como spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> y a{…} tiran por objetivo)',
           def: '0 / ninguna',
         },
         noSave: {
@@ -474,7 +480,7 @@ const TRANSLATION = {
         'Daño adicional de rasgos, todo en una tirada: un ataque de aliento de 1d10 con Golpe brutal, Frenesí y Furia',
       healing: 'Curación sin salvación',
       sheetRoll:
-        'Usar una tirada de daño hecha en la hoja de personaje (requiere el Mod Customizable Roll Listener): tira en la hoja, selecciona tu ficha y haz clic en el botón del chat',
+        'Usar una tirada de daño hecha en la hoja de personaje (requiere el Mod Customizable Roll Listener): tira en la hoja y haz clic en el botón del chat. Si varias fichas comparten el personaje, selecciona antes la del lanzador',
     },
     grid: {
       heading: 'Reglas de cuadrícula por sistema de juego',

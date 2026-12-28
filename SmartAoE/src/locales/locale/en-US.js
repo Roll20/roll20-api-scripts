@@ -224,6 +224,11 @@ const TRANSLATION = {
     apiNeedsIds: 'When SmartAoE is called by another Mod, it must pass both --selectedID and --playerID.',
     noOrigin:
       'Could not find the caster from --selectedID. If a character id was passed, check which page the player ribbon is on.',
+    manyTokens: 'There are {count} tokens of {name} on the page. Select the one that is casting, then try again.',
+    saveDC:
+      '--dc is blank, 0 or not a number, so the save can’t be rolled. Write a number, or the name of a value on the caster’s sheet, such as --dc|spell_save_dc.',
+    saveDCSheet:
+      'Could not read a save DC for {caster}: "{name}" is missing, blank or 0 on its character sheet. Pick a caster with that value, or write the DC as a number.',
     resourceMissing: 'Resource "{name}" was not found.',
     resourceNotNumber: 'The current value of {name} is not a number ({value}).',
     resourceLimit: 'The limit for {alias} ("{limit}") was not found or is not a number{shown}.',
@@ -397,7 +402,11 @@ const TRANSLATION = {
         fx: { values: 'Roll20 effect <type>-<colour> on each affected square', def: 'none' },
         sounds: { values: 'jukebox track names', def: 'none' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
-        dc: { values: 'save DC / 5eSTR…5eCHA or a formula (<<…>> and a{…} roll per target)', def: '0 / none' },
+        dc: {
+          values:
+            'save DC, or a value on the caster’s sheet such as spell_save_dc / 5eSTR…5eCHA or a formula (<<…>> and a{…} roll per target)',
+          def: '0 / none',
+        },
         noSave: {
           values: 'no save (assumed when there is no --saveFormula) / attrName, value to leave characters out',
           def: 'false / none',
@@ -449,7 +458,7 @@ const TRANSLATION = {
         'Extra damage from features, all in one roll: a 1d10 breath weapon with Brutal Strike, Frenzy and Rage',
       healing: 'Healing with no save',
       sheetRoll:
-        'Use a damage roll made on the character sheet (needs the Customizable Roll Listener Mod): roll on the sheet, select your token, then click the button in chat',
+        'Use a damage roll made on the character sheet (needs the Customizable Roll Listener Mod): roll on the sheet, then click the button in chat. If several tokens share the character, select the caster first',
     },
     grid: {
       heading: 'Grid rules by game system',

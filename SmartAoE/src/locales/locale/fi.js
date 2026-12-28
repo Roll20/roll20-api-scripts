@@ -223,6 +223,11 @@ const TRANSLATION = {
     apiNeedsIds: 'Kun toinen Mod kutsuu SmartAoE:ta, sen on välitettävä sekä --selectedID että --playerID.',
     noOrigin:
       'Loitsijaa ei löytynyt parametrista --selectedID. Jos välitettiin hahmon id, tarkista, millä sivulla pelaajanauha on.',
+    manyTokens: '{name}: sivulla on {count} tokenia. Valitse niistä se, joka loitsii, ja yritä sitten uudelleen.',
+    saveDC:
+      '--dc on tyhjä, 0 tai ei ole luku, joten pelastusheittoa ei voi heittää. Kirjoita luku tai loitsijan hahmolomakkeella olevan arvon nimi, esimerkiksi --dc|spell_save_dc.',
+    saveDCSheet:
+      'Pelastusheiton DC:tä ei voitu lukea tokenille {caster}: "{name}" puuttuu, on tyhjä tai on 0 hahmolomakkeella. Valitse loitsija, jolla on tämä arvo, tai kirjoita DC lukuna.',
     resourceMissing: 'Resurssia "{name}" ei löytynyt.',
     resourceNotNumber: 'Kohteen {name} nykyinen arvo ei ole luku ({value}).',
     resourceLimit: 'Resurssin {alias} rajaa ("{limit}") ei löytynyt tai se ei ole luku{shown}.',
@@ -398,7 +403,8 @@ const TRANSLATION = {
         sounds: { values: 'jukebox-kappaleiden nimet', def: 'ei mitään' },
         turnorder: { values: 'nimi, arvo, kaava, linked', def: 'linked' },
         dc: {
-          values: 'pelastusheiton DC / 5eSTR…5eCHA tai kaava (<<…>> ja a{…} heitetään kohdekohtaisesti)',
+          values:
+            'pelastusheiton DC tai loitsijan hahmolomakkeen arvo, kuten spell_save_dc / 5eSTR…5eCHA tai kaava (<<…>> ja a{…} heitetään kohdekohtaisesti)',
           def: '0 / ei mitään',
         },
         noSave: {
@@ -458,7 +464,7 @@ const TRANSLATION = {
       extraDamage: 'Piirteiden lisävahinko yhdessä heitossa: 1d10 henkäysase sekä Raaka isku, Vimma ja Raivo',
       healing: 'Parantaminen ilman pelastusheittoa',
       sheetRoll:
-        'Käytä hahmolomakkeella tehtyä vahinkoheittoa (vaatii Customizable Roll Listener -Modin): heitä lomakkeella, valitse tokenisi ja napsauta sitten chatin painiketta',
+        'Käytä hahmolomakkeella tehtyä vahinkoheittoa (vaatii Customizable Roll Listener -Modin): heitä lomakkeella ja napsauta sitten chatin painiketta. Jos usealla tokenilla on sama hahmo, valitse ensin loitsija',
     },
     grid: {
       heading: 'Ruudukkosäännöt pelijärjestelmittäin',
