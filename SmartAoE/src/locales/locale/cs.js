@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Černá',
       },
     },
+    aoeLayer: {
+      label: 'Vrstva AoE',
+      desc: 'Vrstva, na kterou se oblasti kreslí. Automaticky znamená vrstvu mapy ve hrách Jumpgate, aby pole nezakrývala žetony, a vrstvu žetonů ve hrách Legacy. Popředí (jen Jumpgate) je nad žetony. Roll20 ji zprůhlední každému, kdo pod ní má vlastní žeton.',
+      options: {
+        auto: 'Automaticky',
+        map: 'Mapa',
+        tokens: 'Žetony',
+        foreground: 'Popředí',
+      },
+    },
     defaultParameters: {
       label: 'Výchozí parametry',
       hint: 'vymažeš je zadáním none',
@@ -161,6 +171,7 @@ const TRANSLATION = {
     restored: 'Vráceno: {names}',
   },
   messages: {
+    noForeground: 'Vrstvu popředí mají jen hry Jumpgate, proto se AoE kreslí na vrstvu mapy.',
     helpLink: 'Otevřít podklad s nápovědou SmartAoE',
     helpMissing: 'Podklad s nápovědou se nepodařilo vytvořit; viz konzole API.',
     cacheCleared:
@@ -243,7 +254,7 @@ const TRANSLATION = {
     turnValue: 'Hodnota --turnorder není číslo, proto je použita 0.',
     turnFormula: 'Vzorec --turnorder není číslo, proto je vynechán.',
     blockedBy: 'Neznámá hodnota --blockedBy. Použij walls, „walls, spread“ nebo none.',
-    layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm nebo map.',
+    layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm, map nebo foreground.',
     ignore: 'Zapiš --ignore jako --ignore|attributeName,value.',
     unknownParameter: 'Neznámý parametr: --{name}.',
     inlineRoll:
@@ -357,7 +368,10 @@ const TRANSLATION = {
           values: 'walls (zastaví se o zdi a zavřené dveře), „walls, spread“ (navíc obtéká rohy) nebo none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm nebo map (map obchází problém vrstev v Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map nebo foreground (map obchází problém vrstev v Jumpgate)',
+          def: 'podle nastavení',
+        },
         ids: { values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)', def: 'výběr' },
         controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
         controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
@@ -491,7 +505,7 @@ const TRANSLATION = {
         ],
         [
           'Vrstvy v Jumpgate',
-          'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout.',
+          'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Spusť `!smartaoe set aoeLayer auto`, nebo přidej `--aoeLayer|map`. Ovládací žeton zůstává navrchu, takže s ním můžeš vždy pohnout. Pokud se oblast s volbou „Popředí“ nezobrazí, hra je otevřená v Legacy, které tuto vrstvu neumí vykreslit: zvol „Mapa“.',
         ],
         [
           'Pomalé překreslování',

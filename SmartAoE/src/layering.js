@@ -4,7 +4,10 @@
 // objects last, so a toFront or toBack made straight after drawing is lost. The last object made is left out of the
 // order altogether, which puts it above everything. So the order is looked at again once Roll20 has finished.
 
+import { sayLine } from './chat.js';
 import { scriptName } from './constants.js';
+import { getConfig } from './state.js';
+import { tr } from './text.js';
 
 /** Time between two looks at a page's order, in milliseconds: longer than Roll20 takes to write it again. */
 export const CHECK_EVERY = 500;
@@ -14,6 +17,44 @@ const GOOD_LOOKS = 2;
 
 /** The most looks after a draw, so that an order that never comes right cannot keep SmartAoE busy. */
 const MAX_LOOKS = 8;
+
+/** Whether the GM has been told, since the sandbox started, that this game has no foreground layer. */
+let toldNoForeground = false;
+
+/**
+ * Whether the game runs on Jumpgate, as far as Roll20 tells a Mod. A game can say so and still be open in the Legacy
+ * client, which does not show the foreground layer; nothing tells a Mod that, so the help and README do.
+ *
+ * @returns {boolean} True for Jumpgate.
+ */
+const isJumpgate = () => Campaign().get('_release') === 'jumpgate';
+
+/**
+ * The Roll20 layer to draw an AoE on: the one --aoeLayer asked for, or the AoE layer setting's. Only Jumpgate has a
+ * foreground layer; elsewhere the map layer is used and the GM is told, once.
+ *
+ * @param {string} [asked] - Roll20 layer from --aoeLayer.
+ * @returns {string} Roll20 layer.
+ */
+export const chooseLayer = function (asked) {
+  const automatic = isJumpgate() ? 'map' : 'objects';
+  const fromSetting = { auto: automatic, map: 'map', tokens: 'objects', foreground: 'foreground' };
+  const layer = asked ?? fromSetting[getConfig().aoeLayer];
+  if (layer !== 'foreground' || isJumpgate()) return layer;
+  if (!toldNoForeground) {
+    toldNoForeground = true;
+    sayLine('/w gm', tr('messages.noForeground'));
+  }
+  return 'map';
+};
+
+/**
+ * Whether an AoE's drawings share a layer with creatures, so that they can cover them.
+ *
+ * @param {object} link - The AoE link.
+ * @returns {boolean} False on the map layer, below the creatures, and the foreground layer, above them.
+ */
+export const isAmongTokens = (link) => link.aoeLayer !== 'map' && link.aoeLayer !== 'foreground';
 
 /** The looks under way: page id to { ids, looks, good, timer }. */
 const watched = new Map();
@@ -69,8 +110,8 @@ const isAbove = (order, id, otherID) => !order.includes(id) || order.indexOf(id)
 
 /**
  * Puts an AoE's drawings where they belong: its image, and the first square of one that has not been moved yet, under
- * the caster (not on the map layer, where that would be under the map), and any other drawing Roll20 left out of the
- * order into it.
+ * the caster (not on the map or foreground layer, where that would be under the art there), and any other drawing
+ * Roll20 left out of the order into it.
  *
  * @param {object} link - The AoE link.
  * @param {string[]} order - The page's order.
@@ -81,7 +122,7 @@ const placeDrawings = function (link, order) {
   const place = (type, id, under) => {
     const obj = getObj(type, id);
     if (!obj) return false;
-    if (under && link.aoeLayer !== 'map') {
+    if (under && isAmongTokens(link)) {
       if (!isAbove(order, id, link.originTokID)) return false;
       toBack(obj);
       return true;

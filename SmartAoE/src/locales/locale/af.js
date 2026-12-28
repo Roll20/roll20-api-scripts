@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Swart',
       },
     },
+    aoeLayer: {
+      label: 'AoE-laag',
+      desc: 'Laag waarop die areas geteken word. Outomaties is die kaartlaag in Jumpgate-speletjies, sodat die blokkies nie tokens bedek nie, en die tokenlaag in Legacy-speletjies. Voorgrond (net Jumpgate) is bo die tokens. Roll20 verdof dit vir enigeen met hul eie token daaronder.',
+      options: {
+        auto: 'Outomaties',
+        map: 'Kaart',
+        tokens: 'Tokens',
+        foreground: 'Voorgrond',
+      },
+    },
     defaultParameters: {
       label: 'Verstekparameters',
       hint: 'tik none om dit skoon te maak',
@@ -163,6 +173,7 @@ const TRANSLATION = {
     restored: 'Teruggebring: {names}',
   },
   messages: {
+    noForeground: 'Net Jumpgate-speletjies het ’n voorgrondlaag, so AoE’s word eerder op die kaartlaag geteken.',
     helpLink: 'Maak die hulp-uitdeelstuk van SmartAoE oop',
     helpMissing: 'Kon nie die hulp-uitdeelstuk skep nie; sien die API-konsole.',
     cacheCleared:
@@ -249,7 +260,7 @@ const TRANSLATION = {
     turnValue: "Die waarde van --turnorder is nie 'n getal nie, dus word 0 gebruik.",
     turnFormula: "Die formule van --turnorder is nie 'n getal nie, dus word dit uitgelaat.",
     blockedBy: 'Onbekende --blockedBy-waarde. Gebruik walls, "walls, spread" of none.',
-    layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm of map.',
+    layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm, map of foreground.',
     ignore: 'Skryf --ignore as --ignore|attributeName,value.',
     unknownParameter: 'Onbekende parameter: --{name}.',
     inlineRoll:
@@ -364,7 +375,10 @@ const TRANSLATION = {
           values: 'walls (stop by mure en toe deure), "walls, spread" (vloei ook om hoeke) of none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm of map (map vermy die Jumpgate-laagprobleem)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map of foreground (map vermy die Jumpgate-laagprobleem)',
+          def: 'volgens die instelling',
+        },
         ids: { values: 'towenaar se token-id / beherende speler se id (vir roepe vanaf ander Mods)', def: 'keuse' },
         controlTokName: { values: 'karakter wie se verstek-token gebruik word, of self', def: 'AoEControlToken' },
         controlTokSize: { values: "grootte in blokkies / kant van 'n veelkantige token", def: '1 / verstek' },
@@ -490,7 +504,7 @@ const TRANSLATION = {
         ],
         [
           'Lae in Jumpgate',
-          "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif.",
+          "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voer `!smartaoe set aoeLayer auto` uit, of voeg `--aoeLayer|map` by. Die beheertoken bly bo-op, sodat jy dit altyd kan skuif. As ’n area op “Voorgrond” nie wys nie, is die speletjie in Legacy oop, wat nie daardie laag kan teken nie: kies “Kaart”.",
         ],
         [
           'Stadige hertekening',

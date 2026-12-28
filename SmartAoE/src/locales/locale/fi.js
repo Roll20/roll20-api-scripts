@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Musta',
       },
     },
+    aoeLayer: {
+      label: 'AoE-taso',
+      desc: 'Taso, jolle alueet piirretään. Automaattinen on Jumpgate-peleissä karttataso, jotta ruudut eivät peitä tokeneita, ja Legacy-peleissä tokentaso. Etuala (vain Jumpgate) on tokenien yläpuolella. Roll20 himmentää sen niille, joilla on oma token sen alla.',
+      options: {
+        auto: 'Automaattinen',
+        map: 'Kartta',
+        tokens: 'Tokenit',
+        foreground: 'Etuala',
+      },
+    },
     defaultParameters: {
       label: 'Oletusparametrit',
       hint: 'tyhjennä kirjoittamalla none',
@@ -161,6 +171,7 @@ const TRANSLATION = {
     restored: 'Palautettu: {names}',
   },
   messages: {
+    noForeground: 'Vain Jumpgate-peleissä on etualan taso, joten AoE:t piirretään karttatasolle.',
     helpLink: 'Avaa SmartAoE:n ohjemoniste',
     helpMissing: 'Ohjemonisteen luonti epäonnistui; katso API-konsoli.',
     cacheCleared:
@@ -244,7 +255,7 @@ const TRANSLATION = {
     turnValue: 'Parametrin --turnorder arvo ei ole luku, joten käytetään arvoa 0.',
     turnFormula: 'Parametrin --turnorder kaava ei ole luku, joten se jätetään pois.',
     blockedBy: 'Tuntematon --blockedBy-arvo. Käytä walls, "walls, spread" tai none.',
-    layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm tai map.',
+    layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm, map tai foreground.',
     ignore: 'Kirjoita --ignore muodossa --ignore|attributeName,value.',
     unknownParameter: 'Tuntematon parametri: --{name}.',
     inlineRoll:
@@ -360,7 +371,10 @@ const TRANSLATION = {
             'walls (pysähtyy seiniin ja suljettuihin oviin), "walls, spread" (virtaa myös kulmien ympäri) tai none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm tai map (map välttää Jumpgaten tasojärjestysongelman)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map tai foreground (map välttää Jumpgaten tasojärjestysongelman)',
+          def: 'asetuksesta',
+        },
         ids: { values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)', def: 'valinta' },
         controlTokName: { values: 'hahmo, jonka oletustokenia käytetään, tai self', def: 'AoEControlToken' },
         controlTokSize: { values: 'koko ruutuina / monipuolisen tokenin puoli', def: '1 / oletus' },
@@ -500,7 +514,7 @@ const TRANSLATION = {
         ],
         [
           'Tasojärjestys Jumpgatessa',
-          'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä.',
+          'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Suorita `!smartaoe set aoeLayer auto` tai lisää `--aoeLayer|map`. Ohjaustoken pysyy päällimmäisenä, joten voit aina siirtää sitä. Jos alue ei näy valinnalla ”Etuala”, peli on auki Legacyssa, joka ei osaa piirtää sitä tasoa: valitse ”Kartta”.',
         ],
         [
           'Hidas piirtäminen',

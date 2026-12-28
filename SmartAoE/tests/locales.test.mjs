@@ -35,17 +35,17 @@ const KEPT = new Set(
 
 // Words spelled the same in English and in a language, allowed there when a text is only those words.
 const SAME_WORDS = {
-  af: 'Parameter Evasion Improved', //no official rules translation: feature names stay in English (also da, nl, sv)
+  af: 'Parameter Tokens Evasion Improved', //no official rules translation: feature names stay in English (also da, nl, sv)
   cs: 'Menu',
-  da: 'Menu Version Parameter Evasion Improved Cyan Orange',
+  da: 'Menu Version Parameter Tokens Evasion Improved Cyan Orange',
   de: 'Version Parameter Name Code Cyan Orange',
   fr: 'Menu Version Description Code Cyan Orange',
   it: 'Menu',
-  nl: 'Menu Help Parameter Code Credits Evasion Improved',
+  nl: 'Menu Help Parameter Tokens Code Credits Evasion Improved',
   pl: 'Menu',
-  'pt-BR': 'Menu',
-  'pt-PT': 'Menu',
-  sv: 'Version Parameter Evasion Improved Cyan Orange',
+  'pt-BR': 'Menu Tokens',
+  'pt-PT': 'Menu Tokens',
+  sv: 'Version Parameter Tokens Evasion Improved Cyan Orange',
 };
 
 // Keys whose English text may be kept as it is: it is a name, a typed word, a number or a book's own title.

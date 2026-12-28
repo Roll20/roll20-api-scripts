@@ -45,7 +45,7 @@ export const aoeDefaults = () => ({
   ignoreVal: '',
   outlineOnly: false,
   blockedBy: 'none', //'none', 'line' (stops at walls) or 'spread' (also flows round corners)
-  aoeLayer: 'objects',
+  aoeLayer: undefined, //undefined for the setting's layer
   aoeImage: '', //an image from a Roll20 library, shown instead of the squares
   DC: 0,
   noSave: false,
@@ -327,7 +327,7 @@ const readBlockedBy = (o, param, ctx) => {
   }
 };
 
-/** Reads --aoeLayer: the objects, GM or map layer. */
+/** Reads --aoeLayer: the objects, GM, map or foreground layer. */
 const readLayer = (o, param, ctx) => {
   if (/obj|tok/i.test(param)) {
     o.aoeLayer = 'objects';
@@ -335,6 +335,8 @@ const readLayer = (o, param, ctx) => {
     o.aoeLayer = 'gmlayer';
   } else if (/map/i.test(param)) {
     o.aoeLayer = 'map';
+  } else if (/fore/i.test(param)) {
+    o.aoeLayer = 'foreground';
   } else {
     ctx.errors.push(tr('errors.layer'));
   }

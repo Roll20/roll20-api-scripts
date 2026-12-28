@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Preto',
       },
     },
+    aoeLayer: {
+      label: 'Camada da AoE',
+      desc: 'Camada em que as áreas são desenhadas. Automática é a camada do mapa nos jogos Jumpgate, para que os quadrados não tapem os tokens, e a camada de tokens nos jogos Legacy. Primeiro plano (só no Jumpgate) fica por cima dos tokens. O Roll20 esbate-o para quem tem um token próprio por baixo.',
+      options: {
+        auto: 'Automática',
+        map: 'Mapa',
+        tokens: 'Tokens',
+        foreground: 'Primeiro plano',
+      },
+    },
     defaultParameters: {
       label: 'Parâmetros predefinidos',
       hint: 'escreva none para limpar',
@@ -164,6 +174,8 @@ const TRANSLATION = {
     restored: 'Trazidos de volta: {names}',
   },
   messages: {
+    noForeground:
+      'Só os jogos Jumpgate têm camada de primeiro plano, por isso as AoE são desenhadas na camada do mapa.',
     helpLink: 'Abrir o folheto de ajuda do SmartAoE',
     helpMissing: 'Não foi possível criar o folheto de ajuda; veja a consola da API.',
     cacheCleared:
@@ -252,7 +264,7 @@ const TRANSLATION = {
     turnValue: 'O valor de --turnorder não é um número, por isso é usado 0.',
     turnFormula: 'A fórmula de --turnorder não é um número, por isso é deixada de fora.',
     blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
-    layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm ou map.',
+    layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
     ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
     unknownParameter: 'Parâmetro desconhecido: --{name}.',
     inlineRoll:
@@ -372,7 +384,10 @@ const TRANSLATION = {
           values: 'walls (para em paredes e portas fechadas), "walls, spread" (também contorna esquinas) ou none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm ou map (map evita o problema de camadas do Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map ou foreground (map evita o problema de camadas do Jumpgate)',
+          def: 'conforme a definição',
+        },
         ids: {
           values: 'id do token do conjurador / id do jogador que controla (para chamadas de outros Mods)',
           def: 'seleção',
@@ -513,7 +528,7 @@ const TRANSLATION = {
         ],
         [
           'Camadas no Jumpgate',
-          'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. O token de controlo fica sempre por cima, por isso pode sempre movê-lo.',
+          'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Execute `!smartaoe set aoeLayer auto` ou acrescente `--aoeLayer|map`. O token de controlo fica sempre por cima, por isso pode sempre movê-lo. Se uma área em «Primeiro plano» não aparecer, o jogo está aberto no Legacy, que não consegue desenhar essa camada: escolha «Mapa».',
         ],
         [
           'Lento a redesenhar',

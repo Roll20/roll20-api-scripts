@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Negro',
       },
     },
+    aoeLayer: {
+      label: 'Capa del área',
+      desc: 'Capa en la que se dibujan las áreas. Automática es la capa del mapa en las partidas de Jumpgate, para que las casillas no tapen las fichas, y la capa de fichas en las partidas Legacy. Primer plano (solo Jumpgate) queda por encima de las fichas. Roll20 la atenúa para quien tenga una ficha propia debajo.',
+      options: {
+        auto: 'Automática',
+        map: 'Mapa',
+        tokens: 'Fichas',
+        foreground: 'Primer plano',
+      },
+    },
     defaultParameters: {
       label: 'Parámetros por defecto',
       hint: 'escribe none para vaciarlo',
@@ -164,6 +174,8 @@ const TRANSLATION = {
     restored: 'Recuperadas: {names}',
   },
   messages: {
+    noForeground:
+      'Solo las partidas de Jumpgate tienen capa de primer plano, así que las áreas se dibujan en la capa del mapa.',
     helpLink: 'Abrir el documento de ayuda de SmartAoE',
     helpMissing: 'No se pudo crear el documento de ayuda; consulta la consola de la API.',
     cacheCleared:
@@ -252,7 +264,7 @@ const TRANSLATION = {
     turnValue: 'El valor de --turnorder no es un número, así que se usa 0.',
     turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
     blockedBy: 'Valor de --blockedBy desconocido. Usa walls, "walls, spread" o none.',
-    layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm o map.',
+    layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm, map o foreground.',
     ignore: 'Escribe --ignore como --ignore|nombreAtributo,valor.',
     unknownParameter: 'Parámetro desconocido: --{name}.',
     inlineRoll:
@@ -368,7 +380,10 @@ const TRANSLATION = {
           values: 'walls (se detiene en muros y puertas cerradas), "walls, spread" (además rodea esquinas) o none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm o map (map evita el problema de capas de Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map o foreground (map evita el problema de capas de Jumpgate)',
+          def: 'según el ajuste',
+        },
         ids: {
           values: 'id de la ficha del lanzador / id del jugador que controla (para llamadas desde otros Mods)',
           def: 'selección',
@@ -515,7 +530,7 @@ const TRANSLATION = {
         ],
         [
           'Capas en Jumpgate',
-          'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. La ficha de control se queda siempre encima, así que siempre puedes moverla.',
+          'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Ejecuta `!smartaoe set aoeLayer auto` o añade `--aoeLayer|map`. La ficha de control se queda siempre encima, así que siempre puedes moverla. Si un área en «Primer plano» no se ve, la partida está abierta en Legacy, que no puede dibujar esa capa: elige «Mapa».',
         ],
         [
           'Redibujado lento',

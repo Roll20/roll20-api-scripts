@@ -323,6 +323,7 @@ export function createSandbox({ state = {}, seed = 1, setup, jumpgate = false } 
   const campaign = new Obj('campaign', {
     _id: 'root',
     playerpageid: 'page1',
+    ...(jumpgate && { _release: 'jumpgate' }),
     turnorder: '[]',
     token_markers: JSON.stringify([
       { tag: 'dead', name: 'dead', url: 'https://example.test/dead.png' },

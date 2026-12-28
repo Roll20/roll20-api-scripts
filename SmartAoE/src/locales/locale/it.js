@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Nero',
       },
     },
+    aoeLayer: {
+      label: 'Livello dell’area',
+      desc: 'Livello su cui vengono disegnate le aree. Automatico è il livello mappa nelle partite Jumpgate, così i quadretti non coprono i token, e il livello dei token nelle partite Legacy. Primo piano (solo Jumpgate) è sopra i token. Roll20 lo attenua per chi ha un proprio token sotto.',
+      options: {
+        auto: 'Automatico',
+        map: 'Mappa',
+        tokens: 'Token',
+        foreground: 'Primo piano',
+      },
+    },
     defaultParameters: {
       label: 'Parametri predefiniti',
       hint: 'scrivi none per svuotare',
@@ -163,6 +173,8 @@ const TRANSLATION = {
     restored: 'Ripristinati: {names}',
   },
   messages: {
+    noForeground:
+      'Solo le partite Jumpgate hanno un livello in primo piano, quindi le aree vengono disegnate sul livello mappa.',
     helpLink: 'Apri la dispensa di aiuto di SmartAoE',
     helpMissing: 'Impossibile creare la dispensa di aiuto; vedi la console API.',
     cacheCleared:
@@ -252,7 +264,7 @@ const TRANSLATION = {
     turnValue: 'Il valore di --turnorder non è un numero, quindi si usa 0.',
     turnFormula: 'La formula di --turnorder non è un numero, quindi viene omessa.',
     blockedBy: 'Valore di --blockedBy sconosciuto. Usa walls, "walls, spread" o none.',
-    layer: 'Valore di --aoeLayer sconosciuto. Usa objects, token, gm o map.',
+    layer: 'Valore di --aoeLayer sconosciuto. Usa objects, token, gm, map o foreground.',
     ignore: 'Scrivi --ignore come --ignore|nomeAttributo,valore.',
     unknownParameter: 'Parametro sconosciuto: --{name}.',
     inlineRoll:
@@ -367,7 +379,10 @@ const TRANSLATION = {
           values: 'walls (si ferma a muri e porte chiuse), "walls, spread" (aggira anche gli angoli) o none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm o map (map evita il problema dei livelli di Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map o foreground (map evita il problema dei livelli di Jumpgate)',
+          def: 'dall’impostazione',
+        },
         ids: {
           values: 'id del token dell’incantatore / id del giocatore che controlla (per chiamate da altre Mod)',
           def: 'selezione',
@@ -514,7 +529,7 @@ const TRANSLATION = {
         ],
         [
           'Livelli in Jumpgate',
-          'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo.',
+          'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Esegui `!smartaoe set aoeLayer auto` o aggiungi `--aoeLayer|map`. Il token di controllo resta sempre in primo piano, così puoi sempre spostarlo. Se un’area su «Primo piano» non si vede, la partita è aperta in Legacy, che non può disegnare quel livello: scegli «Mappa».',
         ],
         [
           'Ridisegno lento',

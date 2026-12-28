@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Siyah',
       },
     },
+    aoeLayer: {
+      label: 'AoE katmanı',
+      desc: 'Alanların çizildiği katman. Otomatik, Jumpgate oyunlarında kareler token’ları örtmesin diye harita katmanıdır, Legacy oyunlarında ise token katmanıdır. Ön plan (yalnızca Jumpgate) token’ların üstündedir. Roll20, altında kendi token’ı olan herkes için onu soluklaştırır.',
+      options: {
+        auto: 'Otomatik',
+        map: 'Harita',
+        tokens: 'Token’lar',
+        foreground: 'Ön plan',
+      },
+    },
     defaultParameters: {
       label: 'Varsayılan parametreler',
       hint: 'temizlemek için none yazın',
@@ -162,6 +172,7 @@ const TRANSLATION = {
     restored: 'Geri getirildi: {names}',
   },
   messages: {
+    noForeground: 'Ön plan katmanı yalnızca Jumpgate oyunlarında vardır, bu yüzden AoE’ler harita katmanına çizilir.',
     helpLink: 'SmartAoE yardım belgesini aç',
     helpMissing: 'Yardım belgesi oluşturulamadı; API konsoluna bakın.',
     cacheCleared:
@@ -247,7 +258,7 @@ const TRANSLATION = {
     turnValue: '--turnorder değeri bir sayı değil, bu yüzden 0 kullanılıyor.',
     turnFormula: '--turnorder formülü bir sayı değil, bu yüzden dışarıda bırakılıyor.',
     blockedBy: 'Bilinmeyen --blockedBy değeri. walls, "walls, spread" ya da none kullanın.',
-    layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm ya da map kullanın.',
+    layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm, map ya da foreground kullanın.',
     ignore: '--ignore değerini --ignore|attributeName,value olarak yazın.',
     unknownParameter: 'Bilinmeyen parametre: --{name}.',
     inlineRoll:
@@ -365,7 +376,10 @@ const TRANSLATION = {
             'walls (duvarlarda ve kapalı kapılarda durur), "walls, spread" (köşelerin etrafından da dolanır) ya da none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm ya da map (map, Jumpgate katman sorununu önler)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map ya da foreground (map, Jumpgate katman sorununu önler)',
+          def: 'ayara göre',
+        },
         ids: {
           values: 'büyücü token kimliği / kontrol eden oyuncu kimliği (başka Mod’lardan çağrılar için)',
           def: 'seçim',
@@ -500,7 +514,7 @@ const TRANSLATION = {
         ],
         [
           'Jumpgate katmanları',
-          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz.',
+          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `!smartaoe set aoeLayer auto` komutunu çalıştırın ya da `--aoeLayer|map` ekleyin. Kontrol token’ı hep en üstte kalır, böylece onu her zaman taşıyabilirsiniz. “Ön plan” seçiliyken alan görünmüyorsa oyun, bu katmanı çizemeyen Legacy’de açıktır: “Harita” seçin.',
         ],
         [
           'Yavaş yeniden çizim',

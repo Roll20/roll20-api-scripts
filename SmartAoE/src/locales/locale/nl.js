@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Zwart',
       },
     },
+    aoeLayer: {
+      label: 'AoE-laag',
+      desc: 'Laag waarop de gebieden worden getekend. Automatisch is de kaartlaag in Jumpgate-spellen, zodat de vakken geen tokens bedekken, en de tokenlaag in Legacy-spellen. Voorgrond (alleen Jumpgate) ligt boven de tokens. Roll20 vervaagt hem voor iedereen met een eigen token eronder.',
+      options: {
+        auto: 'Automatisch',
+        map: 'Kaart',
+        tokens: 'Tokens',
+        foreground: 'Voorgrond',
+      },
+    },
     defaultParameters: {
       label: 'Standaardparameters',
       hint: 'typ none om te wissen',
@@ -163,6 +173,7 @@ const TRANSLATION = {
     restored: 'Teruggehaald: {names}',
   },
   messages: {
+    noForeground: 'Alleen Jumpgate-spellen hebben een voorgrondlaag, dus AoE’s worden op de kaartlaag getekend.',
     helpLink: 'Open de Help-handout van SmartAoE',
     helpMissing: 'Kon de Help-handout niet maken; zie de API-console.',
     cacheCleared:
@@ -250,7 +261,7 @@ const TRANSLATION = {
     turnValue: 'De waarde van --turnorder is geen getal, dus wordt 0 gebruikt.',
     turnFormula: 'De formule van --turnorder is geen getal, dus wordt die weggelaten.',
     blockedBy: 'Onbekende waarde voor --blockedBy. Gebruik walls, "walls, spread" of none.',
-    layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm of map.',
+    layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm, map of foreground.',
     ignore: 'Schrijf --ignore als --ignore|attribuutnaam,waarde.',
     unknownParameter: 'Onbekende parameter: --{name}.',
     inlineRoll:
@@ -368,7 +379,10 @@ const TRANSLATION = {
           values: 'walls (stopt bij muren en gesloten deuren), "walls, spread" (stroomt ook om hoeken) of none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm of map (map omzeilt het laagprobleem van Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map of foreground (map omzeilt het laagprobleem van Jumpgate)',
+          def: 'volgens de instelling',
+        },
         ids: {
           values: 'token-id van de spreukwerper / id van de bedienende speler (voor aanroepen vanuit andere Mods)',
           def: 'selectie',
@@ -515,7 +529,7 @@ const TRANSLATION = {
         ],
         [
           'Lagen in Jumpgate',
-          'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voeg `--aoeLayer|map` toe, of vernieuw de browser. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen.',
+          'In Jumpgate kunnen de AoE-vakken tokens bedekken (een Roll20-probleem). Voer `!smartaoe set aoeLayer auto` uit, of voeg `--aoeLayer|map` toe. Het besturingstoken blijft bovenop liggen, zodat je het altijd kunt verplaatsen. Als een gebied op “Voorgrond” niet zichtbaar is, is het spel geopend in Legacy, dat die laag niet kan tekenen: kies “Kaart”.',
         ],
         [
           'Traag hertekenen',

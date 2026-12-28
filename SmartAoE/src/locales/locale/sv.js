@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Svart',
       },
     },
+    aoeLayer: {
+      label: 'AoE-lager',
+      desc: 'Lagret som områdena ritas på. Automatiskt är kartlagret i Jumpgate-spel, så att rutorna inte täcker tokens, och tokenlagret i Legacy-spel. Förgrund (bara Jumpgate) ligger ovanför tokens. Roll20 tonar ner det för den som har en egen token under det.',
+      options: {
+        auto: 'Automatiskt',
+        map: 'Karta',
+        tokens: 'Tokens',
+        foreground: 'Förgrund',
+      },
+    },
     defaultParameters: {
       label: 'Standardparametrar',
       hint: 'skriv none för att rensa',
@@ -163,6 +173,7 @@ const TRANSLATION = {
     restored: 'Hämtade tillbaka: {names}',
   },
   messages: {
+    noForeground: 'Bara Jumpgate-spel har ett förgrundslager, så AoE ritas på kartlagret i stället.',
     helpLink: 'Öppna hjälp-handouten för SmartAoE',
     helpMissing: 'Kunde inte skapa hjälp-handouten; se API-konsolen.',
     cacheCleared:
@@ -249,7 +260,7 @@ const TRANSLATION = {
     turnValue: 'Värdet för --turnorder är inte ett tal, så 0 används.',
     turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
     blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
-    layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm eller map.',
+    layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm, map eller foreground.',
     ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
     unknownParameter: 'Okänd parameter: --{name}.',
     inlineRoll:
@@ -364,7 +375,10 @@ const TRANSLATION = {
           values: 'walls (stannar vid väggar och stängda dörrar), "walls, spread" (flyter även runt hörn) eller none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm eller map (map undviker lagerproblemet i Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map eller foreground (map undviker lagerproblemet i Jumpgate)',
+          def: 'från inställningen',
+        },
         ids: {
           values: 'besvärjarens token-id / kontrollerande spelares id (för anrop från andra Mods)',
           def: 'markering',
@@ -502,7 +516,7 @@ const TRANSLATION = {
         ],
         [
           'Lager i Jumpgate',
-          'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Kontrolltoken ligger alltid överst, så du kan alltid flytta den.',
+          'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Kör `!smartaoe set aoeLayer auto`, eller lägg till `--aoeLayer|map`. Kontrolltoken ligger alltid överst, så du kan alltid flytta den. Om ett område på ”Förgrund” inte syns är spelet öppet i Legacy, som inte kan rita det lagret: välj ”Karta”.',
         ],
         [
           'Långsam omritning',

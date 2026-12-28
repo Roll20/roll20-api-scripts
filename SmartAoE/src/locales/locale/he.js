@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'שחור',
       },
     },
+    aoeLayer: {
+      label: 'שכבת AoE',
+      desc: 'השכבה שעליה מצוירים האזורים. אוטומטי הוא שכבת המפה במשחקי Jumpgate, כדי שהמשבצות לא יכסו אסימונים, ושכבת האסימונים במשחקי Legacy. חזית (רק ב-Jumpgate) נמצאת מעל האסימונים. Roll20 מעמעם אותה למי שיש לו אסימון משלו מתחתיה.',
+      options: {
+        auto: 'אוטומטי',
+        map: 'מפה',
+        tokens: 'אסימונים',
+        foreground: 'חזית',
+      },
+    },
     defaultParameters: {
       label: 'פרמטרים של ברירת מחדל',
       hint: 'הקלידו none כדי לנקות',
@@ -160,6 +170,7 @@ const TRANSLATION = {
     restored: 'הוחזרו: {names}',
   },
   messages: {
+    noForeground: 'רק במשחקי Jumpgate יש שכבת חזית, לכן אזורי ה-AoE מצוירים על שכבת המפה.',
     helpLink: 'פתחו את דף המידע של SmartAoE',
     helpMissing: 'לא ניתן היה ליצור את דף המידע של העזרה; ראו את קונסולת ה-API.',
     cacheCleared: 'המטמון של SmartAoE נוקה וכל ה-AoE נותקו. AoE שעדיין נמצאים על המפה יש למחוק ידנית.',
@@ -238,7 +249,7 @@ const TRANSLATION = {
     turnValue: 'הערך של --turnorder אינו מספר, לכן נעשה שימוש ב-0.',
     turnFormula: 'הנוסחה של --turnorder אינה מספר, לכן היא הושמטה.',
     blockedBy: 'ערך לא מוכר לפרמטר --blockedBy. השתמשו ב-walls, "walls, spread" או none.',
-    layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm או map.',
+    layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm, map או foreground.',
     ignore: 'כתבו את --ignore בצורה --ignore|attributeName,value.',
     unknownParameter: 'פרמטר לא מוכר: --{name}.',
     inlineRoll:
@@ -351,7 +362,10 @@ const TRANSLATION = {
           values: 'walls (נעצר בקירות ובדלתות סגורות), "walls, spread" (גם זורם מסביב לפינות) או none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm או map (map עוקף את בעיית השכבות של Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map או foreground (map עוקף את בעיית השכבות של Jumpgate)',
+          def: 'לפי ההגדרה',
+        },
         ids: { values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)', def: 'הבחירה' },
         controlTokName: { values: 'דמות שאסימון ברירת המחדל שלה משמש, או self', def: 'AoEControlToken' },
         controlTokSize: { values: 'גודל במשבצות / צד של אסימון רב-צדדי', def: '1 / ברירת מחדל' },
@@ -470,7 +484,7 @@ const TRANSLATION = {
         ],
         [
           'שכבות ב-Jumpgate',
-          'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הוסיפו `--aoeLayer|map`, או רעננו את הדפדפן. אסימון השליטה נשאר תמיד למעלה, כך שתמיד אפשר להזיז אותו.',
+          'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הריצו `!smartaoe set aoeLayer auto`, או הוסיפו `--aoeLayer|map`. אסימון השליטה נשאר תמיד למעלה, כך שתמיד אפשר להזיז אותו. אם אזור במצב „חזית” אינו מוצג, המשחק פתוח ב-Legacy, שאינו יכול לצייר את השכבה הזאת: בחרו „מפה”.',
         ],
         [
           'ציור מחדש איטי',

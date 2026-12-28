@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Чорний',
       },
     },
+    aoeLayer: {
+      label: 'Шар AoE',
+      desc: 'Шар, на якому малюються області. «Автоматично» — це шар карти в іграх Jumpgate, щоб клітинки не закривали токени, і шар токенів в іграх Legacy. «Передній план» (лише Jumpgate) розташований над токенами. Roll20 робить його блідішим для тих, чий токен розташований під ним.',
+      options: {
+        auto: 'Автоматично',
+        map: 'Карта',
+        tokens: 'Токени',
+        foreground: 'Передній план',
+      },
+    },
     defaultParameters: {
       label: 'Параметри за замовчуванням',
       hint: 'введіть none для скидання',
@@ -162,6 +172,7 @@ const TRANSLATION = {
     restored: 'Повернуто: {names}',
   },
   messages: {
+    noForeground: 'Шар переднього плану є лише в іграх Jumpgate, тому AoE малюються на шарі карти.',
     helpLink: 'Відкрити роздатковий матеріал довідки SmartAoE',
     helpMissing: 'Не вдалося створити роздатковий матеріал довідки; див. консоль API.',
     cacheCleared: 'Кеш SmartAoE очищено, усі AoE відв’язано. AoE, що лишилися на мапі, треба видалити вручну.',
@@ -247,7 +258,7 @@ const TRANSLATION = {
     turnValue: 'Значення --turnorder — не число, тому використано 0.',
     turnFormula: 'Формула --turnorder — не число, тому її пропущено.',
     blockedBy: 'Невідоме значення --blockedBy. Використовуйте walls, «walls, spread» або none.',
-    layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm або map.',
+    layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm, map або foreground.',
     ignore: 'Пишіть --ignore як --ignore|attributeName,value.',
     unknownParameter: 'Невідомий параметр: --{name}.',
     inlineRoll:
@@ -362,7 +373,10 @@ const TRANSLATION = {
           values: 'walls (зупиняється біля стін і зачинених дверей), «walls, spread» (ще й огинає кути) або none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm або map (map обходить проблему шарів Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map або foreground (map обходить проблему шарів Jumpgate)',
+          def: 'з налаштування',
+        },
         ids: { values: 'id токена заклинача / id гравця, який керує (для викликів з інших модів)', def: 'виділення' },
         controlTokName: {
           values: 'персонаж, чий токен за замовчуванням використовується, або self',
@@ -502,7 +516,7 @@ const TRANSLATION = {
         ],
         [
           'Шари в Jumpgate',
-          'У Jumpgate клітинки AoE можуть перекривати токени (проблема Roll20). Додайте `--aoeLayer|map` або оновіть сторінку браузера. Керувальний токен завжди залишається зверху, тож його завжди можна пересунути.',
+          'У Jumpgate клітинки AoE можуть перекривати токени (проблема Roll20). Виконайте `!smartaoe set aoeLayer auto` або додайте `--aoeLayer|map`. Керувальний токен завжди залишається зверху, тож його завжди можна пересунути. Якщо область зі значенням «Передній план» не видно, гру відкрито в Legacy, де цей шар не малюється: виберіть «Карта».',
         ],
         [
           'Повільне перемальовування',

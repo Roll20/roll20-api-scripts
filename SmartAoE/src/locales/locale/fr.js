@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Noir',
       },
     },
+    aoeLayer: {
+      label: 'Calque de la zone',
+      desc: 'Calque sur lequel les zones sont dessinées. Automatique correspond au calque de la carte dans les parties Jumpgate, pour que les cases ne couvrent pas les jetons, et au calque des jetons dans les parties Legacy. Premier plan (Jumpgate seulement) est au-dessus des jetons. Roll20 l’estompe pour quiconque a son propre jeton en dessous.',
+      options: {
+        auto: 'Automatique',
+        map: 'Carte',
+        tokens: 'Jetons',
+        foreground: 'Premier plan',
+      },
+    },
     defaultParameters: {
       label: 'Paramètres par défaut',
       hint: 'tapez none pour effacer',
@@ -164,6 +174,8 @@ const TRANSLATION = {
     restored: 'Remis en place : {names}',
   },
   messages: {
+    noForeground:
+      'Seules les parties Jumpgate ont un calque de premier plan : les zones sont donc dessinées sur le calque de la carte.',
     helpLink: 'Ouvrir le document d’aide de SmartAoE',
     helpMissing: 'Impossible de créer le document d’aide ; voir la console API.',
     cacheCleared:
@@ -253,7 +265,7 @@ const TRANSLATION = {
     turnValue: 'La valeur de --turnorder n’est pas un nombre : 0 est utilisé.',
     turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
     blockedBy: 'Valeur de --blockedBy inconnue. Utilisez walls, "walls, spread" ou none.',
-    layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm ou map.',
+    layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm, map ou foreground.',
     ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
     unknownParameter: 'Paramètre inconnu : --{name}.',
     inlineRoll:
@@ -372,7 +384,10 @@ const TRANSLATION = {
             'walls (s’arrête aux murs et aux portes fermées), "walls, spread" (contourne aussi les angles) ou none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm ou map (map évite le problème de calques de Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map ou foreground (map évite le problème de calques de Jumpgate)',
+          def: 'selon le réglage',
+        },
         ids: {
           values: 'id du jeton du lanceur / id du joueur qui contrôle (pour les appels depuis d’autres Mods)',
           def: 'sélection',
@@ -509,7 +524,7 @@ const TRANSLATION = {
         ],
         [
           'Calques dans Jumpgate',
-          'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer.',
+          'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Lancez `!smartaoe set aoeLayer auto`, ou ajoutez `--aoeLayer|map`. Le jeton de contrôle reste au-dessus : vous pouvez toujours le déplacer. Si une zone sur « Premier plan » ne s’affiche pas, la partie est ouverte en Legacy, qui ne peut pas dessiner ce calque : choisissez « Carte ».',
         ],
         [
           'Affichage lent',

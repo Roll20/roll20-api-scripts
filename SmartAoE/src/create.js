@@ -6,7 +6,7 @@ import { defaultControlTokName, RETICLES, scriptName } from './constants.js';
 import { addStatusMarkers } from './damage.js';
 import { smartAoE_handleTokenChange } from './events.js';
 import { getCaller } from './help.js';
-import { raiseControlTokens } from './layering.js';
+import { chooseLayer, raiseControlTokens } from './layering.js';
 import { makeAoELink } from './links.js';
 import { readAoeOptions } from './options.js';
 import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
@@ -680,6 +680,8 @@ export const handleCreateAoeCommand = async function (msg) {
     sayError(whisperString, errors.join(' '));
     return;
   }
+
+  o.aoeLayer = chooseLayer(o.aoeLayer);
 
   //the resource is checked first but spent only once the AoE is drawn, so one that cannot be made costs nothing
   const resource = resourceFor(oTok, o, whisperString);

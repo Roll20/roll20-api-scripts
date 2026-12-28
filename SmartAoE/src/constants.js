@@ -125,12 +125,19 @@ export const RETICLES = {
 };
 export const CONTROL_TOKEN_COLORS = ['default', ...Object.keys(RETICLES)];
 
+/**
+ * The layers the AoE layer setting offers. "auto" is the map layer in Jumpgate, where squares on the token layer would
+ * cover the creatures, and the token layer in Legacy games.
+ */
+export const AOE_LAYERS = ['auto', 'map', 'tokens', 'foreground'];
+
 /** Default settings for new installs (stored at state.SmartAoE.config). */
 export const DEFAULT_CONFIG = {
   language: 'en-US',
   spellRules: '2024',
   showReadyMessage: false,
   controlTokColor: 'default',
+  aoeLayer: 'auto',
   defaultParameters: '',
 };
 
@@ -140,6 +147,7 @@ export const USEROPTION_KEYS = [
   'spellRules',
   'showReadyMessage',
   'controlTokColor',
+  'aoeLayer',
   'defaultParameters',
 ];
 
@@ -149,6 +157,7 @@ export const SETTINGS = [
   ['spellRules', SPELL_RULES_OPTIONS],
   ['showReadyMessage', 'boolean'],
   ['controlTokColor', CONTROL_TOKEN_COLORS],
+  ['aoeLayer', AOE_LAYERS],
   ['defaultParameters', 'parameters'],
 ];
 

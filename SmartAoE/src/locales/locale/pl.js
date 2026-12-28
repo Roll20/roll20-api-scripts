@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Czarny',
       },
     },
+    aoeLayer: {
+      label: 'Warstwa AoE',
+      desc: 'Warstwa, na której rysowane są obszary. Automatyczna to warstwa mapy w grach Jumpgate, żeby pola nie zasłaniały żetonów, i warstwa żetonów w grach Legacy. Pierwszy plan (tylko Jumpgate) jest nad żetonami. Roll20 przygasza go każdemu, kto ma pod nim własny żeton.',
+      options: {
+        auto: 'Automatyczna',
+        map: 'Mapa',
+        tokens: 'Żetony',
+        foreground: 'Pierwszy plan',
+      },
+    },
     defaultParameters: {
       label: 'Parametry domyślne',
       hint: 'wpisanie none czyści parametry',
@@ -161,6 +171,7 @@ const TRANSLATION = {
     restored: 'Przywrócono: {names}',
   },
   messages: {
+    noForeground: 'Warstwę pierwszego planu mają tylko gry Jumpgate, więc AoE są rysowane na warstwie mapy.',
     helpLink: 'Otwórz materiał pomocy SmartAoE',
     helpMissing: 'Nie udało się utworzyć materiału pomocy; zobacz konsolę API.',
     cacheCleared:
@@ -245,7 +256,7 @@ const TRANSLATION = {
     turnValue: 'Wartość --turnorder nie jest liczbą, więc użyto 0.',
     turnFormula: 'Formuła --turnorder nie jest liczbą, więc została pominięta.',
     blockedBy: 'Nieznana wartość --blockedBy. Użyj walls, „walls, spread” albo none.',
-    layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm albo map.',
+    layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm, map albo foreground.',
     ignore: 'Wpisz --ignore jako --ignore|attributeName,value.',
     unknownParameter: 'Nieznany parametr: --{name}.',
     inlineRoll:
@@ -361,7 +372,10 @@ const TRANSLATION = {
             'walls (zatrzymuje się na ścianach i zamkniętych drzwiach), „walls, spread” (też opływa narożniki) albo none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm albo map (map omija problem warstw w Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map albo foreground (map omija problem warstw w Jumpgate)',
+          def: 'z ustawienia',
+        },
         ids: {
           values: 'id żetonu czarującego / id sterującego gracza (dla wywołań z innych Modów)',
           def: 'zaznaczenie',
@@ -498,7 +512,7 @@ const TRANSLATION = {
         ],
         [
           'Warstwy w Jumpgate',
-          'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Dodaj `--aoeLayer|map` albo odśwież przeglądarkę. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć.',
+          'W Jumpgate pola AoE mogą zasłaniać żetony (problem Roll20). Uruchom `!smartaoe set aoeLayer auto` albo dodaj `--aoeLayer|map`. Żeton sterujący pozostaje na wierzchu, więc zawsze możesz go przesunąć. Jeśli obszar przy ustawieniu „Pierwszy plan” się nie pokazuje, gra jest otwarta w Legacy, które nie potrafi narysować tej warstwy: wybierz „Mapa”.',
         ],
         [
           'Powolne rysowanie',

@@ -103,10 +103,10 @@ async function jumpgateWith(params) {
 }
 
 for (const params of [
-  '--aoeType|5econe --radius|15ft',
-  '--aoeType|circle, float --radius|10ft',
-  '--aoeType|circle, float --radius|10ft --outlineOnly|true',
-  '--aoeType|wall --radius|30ft --width|5ft',
+  '--aoeType|5econe --radius|15ft --aoeLayer|objects',
+  '--aoeType|circle, float --radius|10ft --aoeLayer|objects',
+  '--aoeType|circle, float --radius|10ft --outlineOnly|true --aoeLayer|objects',
+  '--aoeType|wall --radius|30ft --width|5ft --aoeLayer|objects',
   '--aoeType|5econe --radius|15ft --aoeLayer|map',
 ]) {
   test(`Jumpgate: the control token ends on top of late drawings: ${params}`, async () => {
@@ -156,7 +156,9 @@ test('Jumpgate: a move during the wait, and an AoE deleted during it, are handle
 
 test('Jumpgate: an --aoeImage goes under the caster', async () => {
   const image = 'https://files.d20.io/images/1/abc/thumb.png?1';
-  const { api, caster, link, at } = await jumpgateWith(`--aoeType|circle, float --radius|10ft --aoeImage|${image}`);
+  const { api, caster, link, at } = await jumpgateWith(
+    `--aoeType|circle, float --radius|10ft --aoeImage|${image} --aoeLayer|objects`,
+  );
   await api.move(api.objects.get(link().controlTokID), 665, 385);
   await api.advance(5000);
   assert.ok(link().imageTokID, 'the image was made');

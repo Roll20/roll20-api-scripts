@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: '黑',
       },
     },
+    aoeLayer: {
+      label: 'AoE 圖層',
+      desc: '繪製範圍的圖層。「自動」在 Jumpgate 遊戲中是地圖圖層，格子就不會蓋住指示物；在 Legacy 遊戲中是指示物圖層。「前景」（僅限 Jumpgate）位於指示物上方。若下方有自己的指示物，Roll20 會為該玩家將其淡化。',
+      options: {
+        auto: '自動',
+        map: '地圖',
+        tokens: '指示物',
+        foreground: '前景',
+      },
+    },
     defaultParameters: {
       label: '預設參數',
       hint: '輸入 none 可清除',
@@ -159,6 +169,7 @@ const TRANSLATION = {
     restored: '已放回：{names}',
   },
   messages: {
+    noForeground: '只有 Jumpgate 遊戲才有前景圖層，因此 AoE 改為繪製在地圖圖層上。',
     helpLink: '開啟 SmartAoE 說明講義',
     helpMissing: '無法建立說明講義，請查看 API 主控台。',
     cacheCleared: 'SmartAoE 快取已清除，所有 AoE 的連結都已解除。仍在地圖上的 AoE 必須手動刪除。',
@@ -235,7 +246,7 @@ const TRANSLATION = {
     turnValue: '--turnorder 的數值不是數字，因此使用 0。',
     turnFormula: '--turnorder 的公式不是數字，因此省略。',
     blockedBy: '未知的 --blockedBy 值。請使用 walls、"walls, spread" 或 none。',
-    layer: '未知的 --aoeLayer 值。請使用 objects、token、gm 或 map。',
+    layer: '未知的 --aoeLayer 值。請使用 objects、token、gm、map 或 foreground。',
     ignore: '請將 --ignore 寫成 --ignore|attributeName,value。',
     unknownParameter: '未知的參數：--{name}。',
     inlineRoll:
@@ -339,7 +350,7 @@ const TRANSLATION = {
         instant: { values: '觸發後刪除控制指示物', def: 'false' },
         affectsCaster: { values: '施法者也可能受影響', def: 'false' },
         blockedBy: { values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none', def: 'none' },
-        aoeLayer: { values: 'objects/token、gm 或 map（map 可避開 Jumpgate 的圖層問題）', def: 'objects' },
+        aoeLayer: { values: 'objects/token、gm、map 或 foreground（map 可避開 Jumpgate 的圖層問題）', def: '依設定' },
         ids: { values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）', def: '目前選取' },
         controlTokName: { values: '使用其預設指示物的角色，或 self', def: 'AoEControlToken' },
         controlTokSize: { values: '以格為單位的大小／多面指示物的面', def: '1／預設' },
@@ -451,7 +462,7 @@ const TRANSLATION = {
         ],
         [
           'Jumpgate 圖層',
-          '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。控制指示物會保持在最上層，因此隨時都能移動它。',
+          '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請執行 `!smartaoe set aoeLayer auto`，或加上 `--aoeLayer|map`。控制指示物會保持在最上層，因此隨時都能移動它。如果設為「前景」的範圍沒有顯示，表示遊戲是以無法繪製該圖層的 Legacy 開啟：請選擇「地圖」。',
         ],
         [
           '重繪緩慢',

@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Fekete',
       },
     },
+    aoeLayer: {
+      label: 'AoE rétege',
+      desc: 'A réteg, amelyre a területek kerülnek. Az Automatikus Jumpgate játékokban a térképréteg, hogy a mezők ne takarják el a tokeneket, Legacy játékokban pedig a tokenréteg. Az Előtér (csak Jumpgate) a tokenek fölött van. A Roll20 elhalványítja annak, akinek saját tokenje van alatta.',
+      options: {
+        auto: 'Automatikus',
+        map: 'Térkép',
+        tokens: 'Tokenek',
+        foreground: 'Előtér',
+      },
+    },
     defaultParameters: {
       label: 'Alapértelmezett paraméterek',
       hint: 'törléshez írd be: none',
@@ -164,6 +174,7 @@ const TRANSLATION = {
     restored: 'Visszahozva: {names}',
   },
   messages: {
+    noForeground: 'Csak a Jumpgate játékoknak van előtérrétegük, ezért az AoE-k a térképrétegre kerülnek.',
     helpLink: 'A SmartAoE súgó segédanyag megnyitása',
     helpMissing: 'Nem sikerült létrehozni a súgó segédanyagot; lásd az API konzolt.',
     cacheCleared:
@@ -251,7 +262,7 @@ const TRANSLATION = {
     turnValue: 'A --turnorder értéke nem szám, ezért 0-t használ.',
     turnFormula: 'A --turnorder képlete nem szám, ezért kimarad.',
     blockedBy: 'Ismeretlen --blockedBy érték. Használd: walls, "walls, spread" vagy none.',
-    layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm vagy map.',
+    layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm, map vagy foreground.',
     ignore: 'A --ignore formája: --ignore|attributeName,value.',
     unknownParameter: 'Ismeretlen paraméter: --{name}.',
     inlineRoll:
@@ -368,8 +379,8 @@ const TRANSLATION = {
           def: 'none',
         },
         aoeLayer: {
-          values: 'objects/token, gm vagy map (a map elkerüli a Jumpgate rétegezési hibáját)',
-          def: 'objects',
+          values: 'objects/token, gm, map vagy foreground (a map elkerüli a Jumpgate rétegezési hibáját)',
+          def: 'a beállítás szerint',
         },
         ids: {
           values: 'varázsló tokenazonosítója / irányító játékos azonosítója (más Modok hívásaihoz)',
@@ -505,7 +516,7 @@ const TRANSLATION = {
         ],
         [
           'Jumpgate rétegezés',
-          'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtoken mindig felül marad, így bármikor mozgathatod.',
+          'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Futtasd ezt: `!smartaoe set aoeLayer auto`, vagy add hozzá a `--aoeLayer|map` paramétert. A vezérlőtoken mindig felül marad, így bármikor mozgathatod. Ha egy terület „Előtér” beállítással nem látszik, a játék Legacy módban van megnyitva, amely nem tudja kirajzolni ezt a réteget: válaszd ezt: „Térkép”.',
         ],
         [
           'Lassú újrarajzolás',

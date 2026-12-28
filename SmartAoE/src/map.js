@@ -1,7 +1,7 @@
 // ————— MAP UPDATES —————
 
 import { distBetweenPts, getAngle2ControlToken, getNearestOriginPt, getPossibleOriginPts } from './geometry.js';
-import { raiseControlTokens } from './layering.js';
+import { isAmongTokens, raiseControlTokens } from './layering.js';
 import { updateAoELink } from './links.js';
 import { sayError } from './chat.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
@@ -256,7 +256,7 @@ const placeImage = function (link, outline) {
     return;
   }
   link.imageTokID = image.get('_id');
-  if (link.aoeLayer !== 'map') {
+  if (isAmongTokens(link)) {
     toBack(image);
   }
 };

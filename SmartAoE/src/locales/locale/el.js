@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Μαύρο',
       },
     },
+    aoeLayer: {
+      label: 'Στρώση AoE',
+      desc: 'Η στρώση όπου σχεδιάζονται οι περιοχές. Το Αυτόματα είναι η στρώση χάρτη στα παιχνίδια Jumpgate, ώστε τα τετράγωνα να μην καλύπτουν τα πιόνια, και η στρώση πιονιών στα παιχνίδια Legacy. Το Προσκήνιο (μόνο στο Jumpgate) είναι πάνω από τα πιόνια. Το Roll20 το ξεθωριάζει για όποιον έχει δικό του πιόνι από κάτω.',
+      options: {
+        auto: 'Αυτόματα',
+        map: 'Χάρτης',
+        tokens: 'Πιόνια',
+        foreground: 'Προσκήνιο',
+      },
+    },
     defaultParameters: {
       label: 'Προεπιλεγμένες παράμετροι',
       hint: 'γράψτε none για καθαρισμό',
@@ -162,6 +172,7 @@ const TRANSLATION = {
     restored: 'Επαναφέρθηκαν: {names}',
   },
   messages: {
+    noForeground: 'Μόνο τα παιχνίδια Jumpgate έχουν στρώση προσκηνίου, οπότε τα AoE σχεδιάζονται στη στρώση χάρτη.',
     helpLink: 'Άνοιγμα του φυλλαδίου βοήθειας του SmartAoE',
     helpMissing: 'Δεν ήταν δυνατή η δημιουργία του φυλλαδίου βοήθειας· δείτε την κονσόλα του API.',
     cacheCleared:
@@ -250,7 +261,7 @@ const TRANSLATION = {
     turnValue: 'Η τιμή του --turnorder δεν είναι αριθμός, οπότε χρησιμοποιείται το 0.',
     turnFormula: 'Ο τύπος του --turnorder δεν είναι αριθμός, οπότε παραλείπεται.',
     blockedBy: 'Άγνωστη τιμή για το --blockedBy. Χρησιμοποιήστε walls, "walls, spread" ή none.',
-    layer: 'Άγνωστη τιμή για το --aoeLayer. Χρησιμοποιήστε objects, token, gm ή map.',
+    layer: 'Άγνωστη τιμή για το --aoeLayer. Χρησιμοποιήστε objects, token, gm, map ή foreground.',
     ignore: 'Γράψτε το --ignore ως --ignore|attributeName,value.',
     unknownParameter: 'Άγνωστη παράμετρος: --{name}.',
     inlineRoll:
@@ -368,8 +379,8 @@ const TRANSLATION = {
           def: 'none',
         },
         aoeLayer: {
-          values: 'objects/token, gm ή map (το map αποφεύγει το πρόβλημα στρώσεων του Jumpgate)',
-          def: 'objects',
+          values: 'objects/token, gm, map ή foreground (το map αποφεύγει το πρόβλημα στρώσεων του Jumpgate)',
+          def: 'από τη ρύθμιση',
         },
         ids: {
           values: 'id του πιονιού του μάγου / id του παίκτη που ελέγχει (για κλήσεις από άλλα Mods)',
@@ -516,7 +527,7 @@ const TRANSLATION = {
         ],
         [
           'Στρώσεις στο Jumpgate',
-          'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Προσθέστε `--aoeLayer|map` ή ανανεώστε τον browser. Το πιόνι ελέγχου μένει πάντα από πάνω, ώστε να μπορείτε πάντα να το μετακινήσετε.',
+          'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Εκτελέστε `!smartaoe set aoeLayer auto` ή προσθέστε `--aoeLayer|map`. Το πιόνι ελέγχου μένει πάντα από πάνω, ώστε να μπορείτε πάντα να το μετακινήσετε. Αν μια περιοχή στο «Προσκήνιο» δεν φαίνεται, το παιχνίδι είναι ανοιχτό σε Legacy, που δεν μπορεί να σχεδιάσει αυτή τη στρώση: επιλέξτε «Χάρτης».',
         ],
         [
           'Αργή επανασχεδίαση',

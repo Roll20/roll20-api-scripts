@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: 'Schwarz',
       },
     },
+    aoeLayer: {
+      label: 'AoE-Ebene',
+      desc: 'Ebene, auf der die Bereiche gezeichnet werden. Automatisch ist in Jumpgate-Spielen die Kartenebene, damit die Felder keine Token verdecken, und in Legacy-Spielen die Token-Ebene. Vordergrund (nur Jumpgate) liegt über den Token. Roll20 blendet sie für alle ab, die ein eigenes Token darunter haben.',
+      options: {
+        auto: 'Automatisch',
+        map: 'Karte',
+        tokens: 'Token',
+        foreground: 'Vordergrund',
+      },
+    },
     defaultParameters: {
       label: 'Standardparameter',
       hint: 'zum Leeren none eingeben',
@@ -163,6 +173,8 @@ const TRANSLATION = {
     restored: 'Zurückgeholt: {names}',
   },
   messages: {
+    noForeground:
+      'Nur Jumpgate-Spiele haben eine Vordergrundebene, daher werden AoEs stattdessen auf der Kartenebene gezeichnet.',
     helpLink: 'SmartAoE-Hilfe-Handout öffnen',
     helpMissing: 'Das Hilfe-Handout konnte nicht erstellt werden; siehe API-Konsole.',
     cacheCleared:
@@ -249,7 +261,7 @@ const TRANSLATION = {
     turnValue: 'Der Wert für --turnorder ist keine Zahl, daher wird 0 verwendet.',
     turnFormula: 'Die Formel für --turnorder ist keine Zahl, daher wird sie weggelassen.',
     blockedBy: 'Unbekannter Wert für --blockedBy. Verwende walls, "walls, spread" oder none.',
-    layer: 'Unbekannter Wert für --aoeLayer. Verwende objects, token, gm oder map.',
+    layer: 'Unbekannter Wert für --aoeLayer. Verwende objects, token, gm, map oder foreground.',
     ignore: 'Schreibe --ignore als --ignore|Attributname,Wert.',
     unknownParameter: 'Unbekannter Parameter: --{name}.',
     inlineRoll:
@@ -366,7 +378,10 @@ const TRANSLATION = {
           values: 'walls (stoppt an Wänden und geschlossenen Türen), "walls, spread" (fließt auch um Ecken) oder none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm oder map (map umgeht das Ebenenproblem in Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map oder foreground (map umgeht das Ebenenproblem in Jumpgate)',
+          def: 'aus der Einstellung',
+        },
         ids: {
           values: 'Token-ID des Zauberwirkers / ID des steuernden Spielers (für Aufrufe aus anderen Mods)',
           def: 'Auswahl',
@@ -513,7 +528,7 @@ const TRANSLATION = {
         ],
         [
           'Ebenen in Jumpgate',
-          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst.',
+          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Führe `!smartaoe set aoeLayer auto` aus oder füge `--aoeLayer|map` hinzu. Das Steuer-Token bleibt immer obenauf, sodass du es jederzeit bewegen kannst. Wenn ein Bereich auf „Vordergrund“ nicht zu sehen ist, läuft das Spiel in Legacy, das diese Ebene nicht zeichnen kann: Wähle „Karte“.',
         ],
         [
           'Langsames Neuzeichnen',

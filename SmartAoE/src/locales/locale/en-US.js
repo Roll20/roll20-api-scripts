@@ -97,6 +97,16 @@ const TRANSLATION = {
         black: 'Black',
       },
     },
+    aoeLayer: {
+      label: 'AoE layer',
+      desc: 'Layer the areas are drawn on. Automatic is the map layer in Jumpgate games, so the squares don’t cover tokens, and the token layer in Legacy games. Foreground (Jumpgate only) is above the tokens. Roll20 fades it for anyone with their own token under it.',
+      options: {
+        auto: 'Automatic',
+        map: 'Map',
+        tokens: 'Tokens',
+        foreground: 'Foreground',
+      },
+    },
     defaultParameters: {
       label: 'Default parameters',
       hint: 'type none to clear',
@@ -162,6 +172,7 @@ const TRANSLATION = {
     restored: 'Brought back: {names}',
   },
   messages: {
+    noForeground: 'Only Jumpgate games have a Foreground layer, so AoEs are drawn on the map layer instead.',
     helpLink: 'Open the SmartAoE help handout',
     helpMissing: 'Could not create the help handout; see the API console.',
     cacheCleared:
@@ -246,7 +257,7 @@ const TRANSLATION = {
     turnValue: 'The --turnorder value is not a number, so 0 is used.',
     turnFormula: 'The --turnorder formula is not a number, so it is left out.',
     blockedBy: 'Unknown --blockedBy value. Use walls, "walls, spread" or none.',
-    layer: 'Unknown --aoeLayer value. Use objects, token, gm or map.',
+    layer: 'Unknown --aoeLayer value. Use objects, token, gm, map or foreground.',
     ignore: 'Write --ignore as --ignore|attributeName,value.',
     unknownParameter: 'Unknown parameter: --{name}.',
     inlineRoll:
@@ -360,7 +371,10 @@ const TRANSLATION = {
           values: 'walls (stop at walls and closed doors), "walls, spread" (also flow round corners) or none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm or map (map avoids the Jumpgate layering issue)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map or foreground (map avoids the Jumpgate layering issue)',
+          def: 'from the setting',
+        },
         ids: {
           values: 'caster token id / controlling player id (for calls from other Mods)',
           def: 'selection',
@@ -488,7 +502,7 @@ const TRANSLATION = {
         ],
         [
           'Jumpgate layering',
-          'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. The control token stays on top, so you can always move it.',
+          'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Run `!smartaoe set aoeLayer auto`, or add `--aoeLayer|map`. The control token stays on top, so you can always move it. If an area on “Foreground” doesn’t show, the game is open in Legacy, which can’t draw that layer: choose “Map”.',
         ],
         [
           'Slow to redraw',

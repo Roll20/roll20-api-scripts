@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: '검정',
       },
     },
+    aoeLayer: {
+      label: 'AoE 레이어',
+      desc: '범위를 그리는 레이어입니다. 자동은 Jumpgate 게임에서는 칸이 토큰을 가리지 않도록 맵 레이어, Legacy 게임에서는 토큰 레이어입니다. 전경(Jumpgate 전용)은 토큰 위에 그려집니다. 자신의 토큰이 그 아래에 있는 사람에게는 Roll20이 흐리게 표시합니다.',
+      options: {
+        auto: '자동',
+        map: '맵',
+        tokens: '토큰',
+        foreground: '전경',
+      },
+    },
     defaultParameters: {
       label: '기본 매개변수',
       hint: '지우려면 none 입력',
@@ -161,6 +171,7 @@ const TRANSLATION = {
     restored: '복귀함: {names}',
   },
   messages: {
+    noForeground: '전경 레이어는 Jumpgate 게임에만 있으므로 AoE를 대신 맵 레이어에 그립니다.',
     helpLink: 'SmartAoE 도움말 핸드아웃 열기',
     helpMissing: '도움말 핸드아웃을 만들 수 없습니다. API 콘솔을 확인하세요.',
     cacheCleared: 'SmartAoE 캐시를 지우고 모든 AoE의 연결을 해제했습니다. 맵에 남아 있는 AoE는 직접 삭제해야 합니다.',
@@ -241,7 +252,7 @@ const TRANSLATION = {
     turnValue: '--turnorder 값이 숫자가 아니므로 0을 씁니다.',
     turnFormula: '--turnorder 공식이 숫자가 아니므로 생략합니다.',
     blockedBy: '알 수 없는 --blockedBy 값입니다. walls, "walls, spread" 또는 none을 쓰세요.',
-    layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm 또는 map을 쓰세요.',
+    layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm, map 또는 foreground를 쓰세요.',
     ignore: '--ignore는 --ignore|attributeName,value 형식으로 쓰세요.',
     unknownParameter: '알 수 없는 매개변수: --{name}.',
     inlineRoll:
@@ -351,7 +362,10 @@ const TRANSLATION = {
           values: 'walls(벽과 닫힌 문에서 멈춤), "walls, spread"(모퉁이를 돌아 퍼지기도 함) 또는 none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm 또는 map(map은 Jumpgate 레이어 문제를 피함)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map 또는 foreground(map은 Jumpgate 레이어 문제를 피함)',
+          def: '설정에 따름',
+        },
         ids: { values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)', def: '선택' },
         controlTokName: { values: '기본 토큰을 쓸 캐릭터, 또는 self', def: 'AoEControlToken' },
         controlTokSize: { values: '칸 단위 크기 / 여러 면 토큰의 면', def: '1 / 기본' },
@@ -472,7 +486,7 @@ const TRANSLATION = {
         ],
         [
           'Jumpgate 레이어',
-          'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다.',
+          'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `!smartaoe set aoeLayer auto`를 실행하거나 `--aoeLayer|map`을 붙이세요. 컨트롤 토큰은 항상 맨 위에 있으므로 언제든지 옮길 수 있습니다. ‘전경’에 그린 범위가 보이지 않으면 게임이 그 레이어를 그릴 수 없는 Legacy로 열려 있는 것입니다. ‘맵’을(를) 선택하세요.',
         ],
         [
           '다시 그리기가 느릴 때',

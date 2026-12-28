@@ -80,6 +80,19 @@
       "description": "Colour of SmartAoE's own control token (the reticle). Default keeps the AoEControlToken character's own image."
     },
     {
+      "name": "aoeLayer",
+      "displayname": "AoE layer",
+      "type": "select",
+      "options": [
+        "auto",
+        "map",
+        "tokens",
+        "foreground"
+      ],
+      "default": "auto",
+      "description": "Layer the areas are drawn on. Auto is the map layer in Jumpgate games, so the squares don't cover tokens, and the token layer in legacy games. Foreground (Jumpgate only) is above the tokens; if areas don't show there, the game is open in Legacy, so choose map."
+    },
+    {
       "name": "defaultParameters",
       "displayname": "Default parameters",
       "type": "text",

@@ -96,6 +96,16 @@ const TRANSLATION = {
         black: '黒',
       },
     },
+    aoeLayer: {
+      label: 'AoE のレイヤー',
+      desc: '範囲を描くレイヤーです。「自動」は、Jumpgate のゲームではマスがトークンを覆わないようにマップ・レイヤー、Legacy のゲームではトークン・レイヤーになります。「前景」（Jumpgate のみ）はトークンの上に描きます。自分のトークンがその下にある人には、Roll20 が薄く表示します。',
+      options: {
+        auto: '自動',
+        map: 'マップ',
+        tokens: 'トークン',
+        foreground: '前景',
+      },
+    },
     defaultParameters: {
       label: 'デフォルトのパラメーター',
       hint: '消去するには none と入力',
@@ -162,6 +172,7 @@ const TRANSLATION = {
     restored: '戻しました：{names}',
   },
   messages: {
+    noForeground: '前景レイヤーがあるのは Jumpgate のゲームだけなので、AoE は代わりにマップ・レイヤーに描かれます。',
     helpLink: 'SmartAoE ヘルプ・ハンドアウトを開く',
     helpMissing: 'ヘルプ・ハンドアウトを作成できませんでした。API コンソールを確認してください。',
     cacheCleared:
@@ -250,7 +261,7 @@ const TRANSLATION = {
     turnValue: '--turnorder の値が数値ではないため、0 を使います。',
     turnFormula: '--turnorder の式が数値ではないため、省略します。',
     blockedBy: '不明な --blockedBy の値です。walls、"walls, spread" または none を使ってください。',
-    layer: '不明な --aoeLayer の値です。objects、token、gm または map を使ってください。',
+    layer: '不明な --aoeLayer の値です。objects、token、gm、map または foreground を使ってください。',
     ignore: '--ignore は --ignore|attributeName,value の形で書いてください。',
     unknownParameter: '不明なパラメーター：--{name}。',
     inlineRoll:
@@ -363,8 +374,8 @@ const TRANSLATION = {
           def: 'none',
         },
         aoeLayer: {
-          values: 'objects/token、gm または map（map なら Jumpgate の重なり順の問題を避けられる）',
-          def: 'objects',
+          values: 'objects/token、gm、map または foreground（map なら Jumpgate の重なり順の問題を避けられる）',
+          def: '設定に従う',
         },
         ids: { values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）', def: '選択' },
         controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
@@ -487,7 +498,7 @@ const TRANSLATION = {
         ],
         [
           'Jumpgate の重なり順',
-          'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。',
+          'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`!smartaoe set aoeLayer auto` を実行するか、`--aoeLayer|map` を付けてください。コントロール・トークンは常に一番上にあるので、いつでも動かせます。「前景」の範囲が表示されない場合、ゲームはそのレイヤーを描けない Legacy で開かれています。「マップ」を選んでください。',
         ],
         [
           '再描画が遅い',
