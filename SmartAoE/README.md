@@ -238,7 +238,7 @@ With **Condition Tracker** 1.3.0 or later installed, a condition that stops Evas
 | `!smarttrigger [controlTokenID]`                     | Trigger the selected control token's AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE's squares instead of the control token also works.                       |
 | `!smartquery <token_id>`                             | Trigger only the AoEs that overlap the given token's square, e.g. `!smartquery @{target\|Choose a Target\|token_id}` for start/end-of-turn effects.                                                |
 | `!smartrotateorigin cw\|ccw`                         | Move a cone's origin to the next corner/face of the caster, clockwise or anticlockwise.                                                                                                            |
-| `!smartremove`                                       | Remove all AoEs and control tokens linked to the selected token.                                                                                                                                   |
+| `!smartremove`                                       | Remove all AoEs linked to the selected token (or the one whose ID is given), with their control tokens. A caster's own token stays.                                                                |
 | `!smartclearcache`                                   | Clear every AoE link stored for the campaign (tokens and drawings are left in place; settings are kept). Use only if the stored links are corrupted. The menu's button asks you to type YES first. |
 | `!smarthelp`                                         | Rebuild the GM-only **SmartAoE — Help & Reference** handout and whisper a link to it.                                                                                                              |
 | `!smartapply …`                                      | Used by the buttons on the results card and the damage messages. Not normally typed by hand.                                                                                                       |
@@ -267,7 +267,7 @@ Parameters are case-insensitive. Boolean options accept `true`/`yes`/`1` (and `f
 | `--affectsCaster`     | Let the caster's own token be affected.                                                                                                                                                                                                                                                           | `false`                                      |
 | `--blockedBy`         | `walls`: squares that no straight line from the point of origin can reach past a dynamic lighting wall, or a closed door or window, are left out (open doors and windows let the AoE through). `walls, spread`: the AoE also flows round corners, as far as its reach. `none`: walls are ignored. | `none`                                       |
 | `--aoeLayer`          | Layer to draw on: `objects`/`token`, `gm`, `map` or `foreground` (Jumpgate only).                                                                                                                                                                                                                 | The **AoE layer** setting                    |
-| `--selectedID`        | Token or character id of the caster, when nothing is selected (e.g. called from another script).                                                                                                                                                                                                  | Selected token                               |
+| `--selectedID`        | Token or character ID of the caster, so nothing has to be selected. A character ID finds that character's token on your page; if there are several, select the one to use. Blank uses the selected token.                                                                                         | Selected token                               |
 | `--playerID`          | Player who may control the control token (for calls from other scripts).                                                                                                                                                                                                                          | Calling player                               |
 
 ### Control token
@@ -312,7 +312,7 @@ Roll20 only lets Mods use images from a Roll20 library. Upload the image to your
 
 | Parameter       | Values                                                                                                                                                                                                   | Default             |
 | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ |
-| `--dc`          | Save DC; a roll equal to or above it succeeds. Accepts an inline roll or attribute.                                                                                                                      | `0`                 |
+| `--dc`          | Save DC; a roll equal to or above it succeeds. A number, an inline roll, or the name of a value on the caster's sheet, such as `--dc\|spell_save_dc`. A blank or 0 is refused when a save is rolled.     | `0`                 |
 | `--saveFormula` | `5eSTR`, `5eDEX`, `5eCON`, `5eINT`, `5eWIS`, `5eCHA`, or a custom formula. For a roll per target use `<<…>>` instead of `[[…]]` and `a{…}` instead of `@{…}`, e.g. `<<1d20 + a{dexterity_save_bonus}>>`. | None                |
 | `--noSave`      | No saving throw (for healing or unavoidable effects). If neither `--saveFormula` nor `--noSave` is given, the AoE is treated as no save.                                                                 | `false`             |
 | `--saveType`    | `dex`, `ref` or `other`: what a custom `--saveFormula` rolls, for [Evasion](#evasion).                                                                                                                   | From the named save |
@@ -455,21 +455,31 @@ Healing (no save). Roll20 can't start an inline roll with a negative number, hen
 
 ### Using a damage roll from the character sheet
 
-SmartAoE rolls its own damage, but it can also use a roll made on the character sheet. The [Customizable Roll Listener](https://github.com/Roll20/roll20-api-scripts/tree/master/Customizable-Roll-Listener) Mod (version 2) can answer a damage roll with a chat button that holds the total. Make one listener per spell:
+SmartAoE rolls its own damage, but it can also use a roll made on the character sheet. The [Customizable Roll Listener](https://github.com/Roll20/roll20-api-scripts/tree/master/Customizable-Roll-Listener) Mod (CRL) can answer a damage roll with a chat button that holds the total, the caster and their save DC. Make one listener per spell, roll the spell's damage on the sheet, and click the button in chat. The caster does not have to be selected.
 
-D&D 2024 sheet (put your own save DC in place of 13, as the damage card doesn't show it):
-
-```text
-!crl new Thunderwave area --fields subcategory=Damage && title~Thunderwave --commands /w "${player}" [Place Thunderwave (${total} damage)](!smartaoe --aoeType|square --radius|15ft --dc|13 --saveFormula|5eCON --damageFormula1|${total} --damageType1|thunder)
-```
-
-D&D 2014 sheet (the save DC comes from the roll):
+D&D 2024 sheet, with CRL 2.3.0 or later:
 
 ```text
-!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe --aoeType|circle, float --radius|20ft --dc|${field:savedc} --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)
+!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)
 ```
 
-Then roll the spell's damage on the sheet, select your token and click the button in chat. Change the shape, size, save and damage type to suit the spell. If a listener doesn't answer, run `!crl inspect` and roll again to see what the sheet sent.
+D&D 2014 sheet, with CRL 2.3.0 or later:
+
+```text
+!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)
+```
+
+`${characterid}` is the ID of the character who rolled, so it finds the right caster even when two characters have the same name. `--dc|spell_save_dc` reads the save DC from that caster's sheet.
+
+- **Several tokens of one character**, such as three mages from one NPC sheet: the roll can't say which of them it was, so SmartAoE asks you to select one. Select it and click the button again.
+- **One fixed caster:** put their token or character ID in place of `${characterid}`. `/w gm @{selected|token_id}` and `/w gm @{selected|character_id}` show the IDs of the selected token.
+- **An earlier CRL 2 version** can pass the caster by name instead, on the 2024 sheet. Two characters with the same name can be mixed up, so give them different names:
+
+```text
+!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|&#64;{${character}|character_id} --dc|&#64;{${character}|spell_save_dc} --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)
+```
+
+Add `--spawnSound` for a Jukebox track, or `--aoeImage` for a picture in place of the squares. In a button, leave out the `https://` of the picture's address, as in `--aoeImage|files.d20.io/images/…`: Roll20 drops the link of any chat button that has `://` in its command, and clicking it does nothing. Change the spell, save and damage type to suit; a spell with no template needs `--aoeType` and `--radius`. If a listener doesn't answer, run `!crl inspect` and roll again to see what the sheet sent.
 
 ---
 
@@ -568,7 +578,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 ## Development
 
 - The code follows conventions such as: `'use strict'`, section headers, a JSDoc block on every function, one handler per chat command (see `COMMAND_HANDLERS`), and Prettier formatting with the bundled `.prettierrc`.
-- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.3.0/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
+- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.4.0/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
 - Run through [TESTING.md](TESTING.md) in a live game before a release.
 
 ---

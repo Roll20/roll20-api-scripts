@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- **`--dc` can name a value on the caster's sheet**, such as `--dc|spell_save_dc`. It works on the D&D 2014 and 2024 sheets, and reads the DC of the token that casts, whichever token is selected.
+- **Cast from a sheet's damage roll with nothing selected.** The README and the Help handout have new Customizable Roll Listener recipes that pass the caster by character ID, which still works when two characters share a name, or by name. Thanks to Keith Curtis for the idea.
+
+### Changed
+
+- **`--selectedID` with a character ID looks on your own page first**, not only on the page with the player ribbon. If the character has several tokens there, SmartAoE uses the selected one, or asks you to select one; it used to take the first it found. A blank `--selectedID` uses the selected token.
+- **`--aoeImage` takes an address without its `https://`**, so it can be used in a chat button. Roll20 drops the link of any button that has `://` in its command.
+- A Mod that calls SmartAoE can pass a character ID as `--selectedID` too.
+
+### Fixed
+
+- **A save DC that is blank, 0 or not a number is now refused with a message.** A blank DC made every target fail, and 0, which is what a D&D 2024 sheet gives for a creature with no spells, made every target pass.
+- **`!smartremove` removes the control token too** when you select the control token or give its ID. It used to stay on the map.
+
 ## [1.3.0] - 2026-12-28
 
 ### Added
