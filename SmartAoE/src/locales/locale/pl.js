@@ -205,6 +205,7 @@ const TRANSLATION = {
     notEnoughDown: 'Za mało {alias}! Obecnie {alias} = {current}, koszt = {cost}',
     createFailed: 'Roll20 nie mógł utworzyć rysunku AoE, więc AoE nie zostało utworzone.',
     offMap: 'Podany --offset umieściłby żeton sterujący poza mapą.',
+    size: 'Podaj --size jako pełną szerokość koła lub kwadratu, na przykład --size|5ft. Do innych kształtów użyj --radius.',
     selfShape:
       'Tylko pływające koło lub kwadrat o ustalonym promieniu może używać --controlTokName|self (na przykład --aoeType|circle, float z --radius|15ft).',
     noControlCharacter: 'Postać „{name}” musi być w dzienniku i mieć domyślny żeton.',
@@ -326,6 +327,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'liczba z jednostkami (30ft, 6u), sama liczba = piksele, albo variable', def: 'variable' },
+        size: {
+          values: 'pełna szerokość koła lub kwadratu (5ft to jedno pole 5 st.); --radius to połowa szerokości',
+          def: 'brak',
+        },
         width: { values: 'grubość ściany (tylko wall)', def: '1 pole' },
         origin: { values: 'center, nearest albo „nearest, face”', def: 'center' },
         offset: { values: 'przesunięcie x, y punktu początkowego od czarującego, w polach siatki', def: '0, 0' },
@@ -406,6 +411,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Przykłady',
+      oneTarget: 'Jeden cel, na przykład Inflict Wounds: obszar jednego pola',
       cube: 'Swobodnie pływający sześcian 20 st.',
       cone: 'Stożek 5e obracający się wokół czarującego',
       fireball: 'Fireball: rzut obronny ZRC, połowa obrażeń, znacznik 0 PW',

@@ -214,6 +214,7 @@ const TRANSLATION = {
     notEnoughDown: 'No hi ha prou {alias}! {alias} actual = {current}, cost = {cost}',
     createFailed: 'Roll20 no ha pogut crear el dibuix de l’AoE, així que no s’ha creat l’AoE.',
     offMap: 'El --offset indicat deixaria la fitxa de control fora del mapa.',
+    size: 'Escriu --size com l’amplada total d’un cercle o quadrat, per exemple --size|5ft. Per a altres formes, fes servir --radius.',
     selfShape:
       'Només un cercle o quadrat flotant amb un radi fix pot fer servir --controlTokName|self (per exemple --aoeType|circle, float amb --radius|15ft).',
     noControlCharacter: 'El personatge "{name}" ha de ser al diari amb una fitxa per defecte.',
@@ -336,6 +337,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'nombre amb unitats (30ft, 6u), nombre sol = píxels, o variable', def: 'variable' },
+        size: {
+          values:
+            'amplada total d’un cercle o quadrat (5ft és una casella de 5 ft); --radius és la meitat de l’amplada',
+          def: 'cap',
+        },
         width: { values: 'gruix del mur (només wall)', def: '1 casella' },
         origin: { values: 'center, nearest, o "nearest, face"', def: 'center' },
         offset: {
@@ -428,6 +434,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Exemples',
+      oneTarget: 'Un sol objectiu, com Inflict Wounds: una àrea d’una casella',
       cube: 'Cub de 20 ft que flota lliurement',
       cone: 'Con 5e que gira al voltant del llançador',
       fireball: 'Fireball: salvació de DES, meitat de dany, marcador de 0 PV',

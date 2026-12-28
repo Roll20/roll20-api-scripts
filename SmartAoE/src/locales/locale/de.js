@@ -208,6 +208,7 @@ const TRANSLATION = {
     notEnoughDown: 'Nicht genug {alias}! Aktuell {alias} = {current}, Kosten = {cost}',
     createFailed: 'Roll20 konnte die AoE-Zeichnung nicht erstellen, daher wurde der AoE nicht erstellt.',
     offMap: 'Mit dem angegebenen --offset läge das Steuer-Token außerhalb der Karte.',
+    size: 'Gib --size als volle Breite eines Kreises oder Quadrats an, zum Beispiel --size|5ft. Nutze für andere Formen --radius.',
     selfShape:
       'Nur ein schwebender Kreis oder ein schwebendes Quadrat mit festem Radius kann --controlTokName|self verwenden (zum Beispiel --aoeType|circle, float mit --radius|15ft).',
     noControlCharacter: 'Der Charakter „{name}“ muss mit einem Standard-Token im Journal stehen.',
@@ -331,6 +332,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'Zahl mit Einheit (30ft, 6u), reine Zahl = Pixel, oder variable', def: 'variable' },
+        size: {
+          values:
+            'volle Breite eines Kreises oder Quadrats (5ft ist ein Feld von 5 Fuß); --radius ist die halbe Breite',
+          def: 'keines',
+        },
         width: { values: 'Wanddicke (nur wall)', def: '1 Feld' },
         origin: { values: 'center, nearest oder "nearest, face"', def: 'center' },
         offset: { values: 'x-, y-Versatz des Ursprungs vom Zauberwirker, in Rasterfeldern', def: '0, 0' },
@@ -420,6 +426,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Beispiele',
+      oneTarget: 'Ein einzelnes Ziel, etwa Inflict Wounds: ein Bereich von einem Feld',
       cube: '20-Fuß-Würfel, der frei schwebt',
       cone: '5e-Kegel, der sich um den Zauberwirker dreht',
       fireball: 'Fireball: GES-Rettungswurf, halber Schaden, Marker bei 0 TP',

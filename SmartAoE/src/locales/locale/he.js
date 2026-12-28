@@ -199,6 +199,7 @@ const TRANSLATION = {
     notEnoughDown: 'אין מספיק {alias}! {alias} נוכחי = {current}, עלות = {cost}',
     createFailed: 'Roll20 לא הצליח ליצור את ציור ה-AoE, לכן ה-AoE לא נוצר.',
     offMap: 'הפרמטר --offset שצוין היה מוציא את אסימון השליטה מחוץ למפה.',
+    size: 'כתבו את --size כרוחב המלא של עיגול או ריבוע, למשל --size|5ft. לצורות אחרות השתמשו בפרמטר --radius.',
     selfShape:
       'רק עיגול או ריבוע צף עם רדיוס קבוע יכולים להשתמש בפרמטר --controlTokName|self (למשל --aoeType|circle, float עם --radius|15ft).',
     noControlCharacter: 'הדמות "{name}" חייבת להיות ביומן (journal) עם אסימון ברירת מחדל.',
@@ -317,6 +318,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'מספר עם יחידות (30ft, 6u), מספר בלבד = פיקסלים, או variable', def: 'variable' },
+        size: {
+          values: 'הרוחב המלא של עיגול או ריבוע (5ft הוא משבצת אחת של 5 רגל); --radius הוא חצי מהרוחב',
+          def: 'אין',
+        },
         width: { values: 'עובי הקיר (wall בלבד)', def: 'משבצת 1' },
         origin: { values: 'center, nearest, או "nearest, face"', def: 'center' },
         offset: { values: 'היסט x, y של נקודת המוצא ממטיל הלחש, במשבצות', def: '0, 0' },
@@ -385,6 +390,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'דוגמאות',
+      oneTarget: 'מטרה אחת, למשל Inflict Wounds: אזור של משבצת אחת',
       cube: 'קובייה של 20 רגל שצפה בחופשיות',
       cone: 'חרוט 5e שמסתובב סביב מטיל הלחש',
       fireball: 'Fireball: גלגול הצלה של זריזות (DEX), חצי נזק, סמן 0 HP',

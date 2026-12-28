@@ -210,6 +210,7 @@ const TRANSLATION = {
     notEnoughDown: 'Nincs elég {alias}! Jelenlegi {alias} = {current}, költség = {cost}',
     createFailed: 'A Roll20 nem tudta létrehozni az AoE rajzát, ezért az AoE nem jött létre.',
     offMap: 'A megadott --offset a térképen kívülre tenné a vezérlőtokent.',
+    size: 'A --size értéke egy kör vagy négyzet teljes szélessége legyen, például --size|5ft. Más alakzatokhoz használd a --radius paramétert.',
     selfShape:
       'Csak rögzített sugarú lebegő kör vagy négyzet használhatja a --controlTokName|self beállítást (például --aoeType|circle, float és --radius|15ft).',
     noControlCharacter: 'A(z) „{name}” karakternek alapértelmezett tokennel a journalban kell lennie.',
@@ -333,6 +334,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'szám mértékegységgel (30ft, 6u), puszta szám = pixel, vagy variable', def: 'variable' },
+        size: {
+          values: 'kör vagy négyzet teljes szélessége (az 5ft egy 5 lábas mező); a --radius a szélesség fele',
+          def: 'nincs',
+        },
         width: { values: 'falvastagság (csak wall)', def: '1 mező' },
         origin: { values: 'center, nearest vagy "nearest, face"', def: 'center' },
         offset: { values: 'a kiindulópont x, y eltolása a varázslótól, rácsmezőkben', def: '0, 0' },
@@ -416,6 +421,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Példák',
+      oneTarget: 'Egyetlen célpont, például Inflict Wounds: egymezős terület',
       cube: 'Szabadon lebegő, 20 láb élű kocka',
       cone: 'A varázsló körül forduló 5e kúp',
       fireball: 'Fireball: Ügyesség-mentődobás, fél sebzés, jelölő 0 ÉP-nál',

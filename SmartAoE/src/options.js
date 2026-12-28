@@ -21,6 +21,7 @@ export const aoeDefaults = () => ({
   selectedID: undefined,
   playerID: undefined, //which player called the script. Will determine who gets whispered results
   radius: 'variable', //maximum radius, in pixels
+  sized: false, //the radius came from --size, so it is half the full width
   wallWidth: 70,
   originType: 'center', //"nearest" corner/face, "center"
   aoeType: 'line',
@@ -133,12 +134,20 @@ const fixedRadius = sizeWithUnit('radius', 'convertRadius');
 
 /** Reads --radius: a size, or "variable" (the default), where the control token sets it. */
 const readRadius = (o, param) => {
+  o.sized = false;
   if (param.toLowerCase() === 'variable') {
     o.radius = 'variable';
     o.convertRadius = '';
   } else {
     fixedRadius(o, param);
   }
+};
+
+/** Reads --size: the full width of a circle or square, kept as its radius (half of it). */
+const readSize = (o, param) => {
+  fixedRadius(o, param);
+  o.radius /= 2;
+  o.sized = true;
 };
 
 /** Sets an option to the text as given. */
@@ -392,6 +401,7 @@ export const OPTION_READERS = {
   selectedid: text('selectedID'),
   playerid: text('playerID'),
   radius: readRadius,
+  size: readSize,
   width: sizeWithUnit('wallWidth', 'convertWidth'),
   controltokname: text('controlTokName'),
   controltoksize: (o, param) => {

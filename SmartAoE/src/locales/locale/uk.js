@@ -206,6 +206,7 @@ const TRANSLATION = {
     notEnoughDown: 'Недостатньо {alias}! Поточне {alias} = {current}, вартість = {cost}',
     createFailed: 'Roll20 не зміг створити малюнок AoE, тому AoE не створено.',
     offMap: 'Вказаний --offset вивів би керувальний токен за межі мапи.',
+    size: 'Укажіть у --size повну ширину кола або квадрата, наприклад --size|5ft. Для інших форм використовуйте --radius.',
     selfShape:
       'Лише плаваюче коло або квадрат із заданим радіусом може використовувати --controlTokName|self (наприклад, --aoeType|circle, float з --radius|15ft).',
     noControlCharacter: 'Персонаж «{name}» має бути в журналі й мати токен за замовчуванням.',
@@ -328,6 +329,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'число з одиницями (30ft, 6u), просто число = пікселі, або variable', def: 'variable' },
+        size: {
+          values: 'повна ширина кола або квадрата (5ft — одна клітинка в 5 фт); --radius — половина ширини',
+          def: 'немає',
+        },
         width: { values: 'товщина стіни (лише wall)', def: '1 клітинка' },
         origin: { values: 'center, nearest або «nearest, face»', def: 'center' },
         offset: { values: 'зсув x, y вихідної точки від заклинача, у клітинках сітки', def: '0, 0' },
@@ -411,6 +416,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Приклади',
+      oneTarget: 'Одна ціль, наприклад Inflict Wounds: область в одну клітинку',
       cube: 'Вільно плаваючий куб 20 фт',
       cone: 'Конус 5e, що повертається навколо заклинача',
       fireball: 'Fireball: рятівний кидок Спритності, половина шкоди, маркер при 0 ОЗ',

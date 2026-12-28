@@ -82,6 +82,7 @@ export const HANDOUT_PARAMS = {
   shape: {
     aoeType: '--aoeType',
     radius: '--radius',
+    size: '--size',
     width: '--width',
     origin: '--origin',
     offset: '--offset',
@@ -129,6 +130,10 @@ export const HANDOUT_PARAMS = {
 
 /** Example macros for the help handout: [title key, macro text]. */
 export const HANDOUT_EXAMPLES = [
+  [
+    'oneTarget',
+    '!smartaoe {{\n  --title|Inflict Wounds\n  --aoeType|square, float\n  --size|5ft\n  --dc|@{selected|spell_save_dc}\n  --saveFormula|5eCON\n  --damageFormula1|[[2d10]]\n  --damageType1|necrotic\n  --instant|true\n}}',
+  ],
   ['cube', '!smartaoe {{\n  --aoeType|square, float\n  --radius|10ft\n}}'],
   ['cone', '!smartaoe {{\n  --aoeType|5econe\n  --radius|30ft\n  --minGridArea|0.25\n  --origin|nearest, face\n}}'],
   [

@@ -196,6 +196,7 @@ const TRANSLATION = {
     notEnoughDown: '{alias} 不足！目前 {alias} = {current}，消耗 = {cost}',
     createFailed: 'Roll20 無法建立 AoE 圖形，因此未建立 AoE。',
     offMap: '所給的 --offset 會讓控制指示物跑到地圖外。',
+    size: '--size 請填圓形或正方形的完整寬度，例如 --size|5ft。其他形狀請用 --radius。',
     selfShape:
       '只有半徑固定的浮動圓形或正方形能使用 --controlTokName|self（例如 --aoeType|circle, float 搭配 --radius|15ft）。',
     noControlCharacter: '角色「{name}」必須在日誌中，且具有預設指示物。',
@@ -311,6 +312,7 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: '帶單位的數字（30ft、6u）、無單位數字 = 像素，或 variable', def: 'variable' },
+        size: { values: '圓形或正方形的完整寬度（5ft 為一個 5 呎方格）；--radius 為寬度的一半', def: 'none' },
         width: { values: '牆的厚度（僅 wall）', def: '1 格' },
         origin: { values: 'center、nearest，或 "nearest, face"', def: 'center' },
         offset: { values: '起點相對施法者的 x, y 偏移（以格為單位）', def: '0, 0' },
@@ -372,6 +374,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: '範例',
+      oneTarget: '單一目標，例如 Inflict Wounds：一格大小的範圍',
       cube: '可自由浮動的 20 呎立方體',
       cone: '繞施法者轉動的 5e 錐形',
       fireball: 'Fireball：敏捷豁免、傷害減半、0 HP 標記',

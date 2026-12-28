@@ -89,6 +89,7 @@ const LINK_KEYS_HEAD = [
   'aoeFloat',
   'instant',
   'forceIntersection',
+  'centreOnSquare',
   'aoeColor',
   'aoeOutlineColor',
   'gridColor',

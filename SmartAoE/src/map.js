@@ -333,18 +333,35 @@ const nearestGridLine = function (position, pageSize, square) {
 };
 
 /**
- * Moves a token to the nearest grid intersection on its page, then notifies observers of the change.
- * Used for floating AoEs whose control token must sit on grid lines (forceIntersection).
+ * The centre of the grid square a position is in, along one side of the page. A position off the page gives the
+ * square at that edge.
+ *
+ * @param {number} position - Position in pixels.
+ * @param {number} pageSize - The page's width or height in pixels.
+ * @param {number} square - Size of a grid square in pixels.
+ * @returns {number} The square's centre in pixels.
+ */
+const centreOfSquare = function (position, pageSize, square) {
+  const index = Math.min(Math.floor(position / square), Math.floor(pageSize / square) - 1);
+  return (Math.max(index, 0) + 0.5) * square;
+};
+
+/**
+ * Moves a token to the nearest grid intersection on its page, or to the centre of the square it is in, then notifies
+ * observers of the change. Used for floating AoEs whose control token must sit on grid lines (forceIntersection) or
+ * in the middle of a square (centreOnSquare).
  *
  * @param {object} tok - Roll20 graphic (token) to snap; its left/top are updated.
+ * @param {boolean} toCentre - True for the centre of its square, false for an intersection.
  */
-export const snapToIntersection = function (tok) {
+export const snapToGrid = function (tok, toCentre) {
   const pageID = tok.get('_pageid');
   const page = getObj('page', pageID);
   const square = 70 * gridIncrementOf(page);
+  const snap = toCentre ? centreOfSquare : nearestGridLine;
   const newPt = new pt(
-    nearestGridLine(tok.get('left'), page.get('width') * 70, square),
-    nearestGridLine(tok.get('top'), page.get('height') * 70, square),
+    snap(tok.get('left'), page.get('width') * 70, square),
+    snap(tok.get('top'), page.get('height') * 70, square),
   );
 
   //grab the previous token settings before setting new ones

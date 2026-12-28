@@ -210,6 +210,7 @@ const TRANSLATION = {
     notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
     createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, então a AoE não foi criada.',
     offMap: 'O --offset informado colocaria o token de controle fora do mapa.',
+    size: 'Escreva --size como a largura total de um círculo ou quadrado, por exemplo --size|5ft. Para outras formas, use --radius.',
     selfShape:
       'Só um círculo ou quadrado flutuante com raio definido pode usar --controlTokName|self (por exemplo --aoeType|circle, float com --radius|15ft).',
     noControlCharacter: 'O personagem "{name}" precisa estar no diário com um token padrão.',
@@ -332,6 +333,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'número com unidades (30ft, 6u), número sem unidade = pixels, ou variable', def: 'variable' },
+        size: {
+          values:
+            'largura total de um círculo ou quadrado (5ft é um quadrado de 5 ft da grade); --radius é metade da largura',
+          def: 'nenhum',
+        },
         width: { values: 'espessura da parede (só wall)', def: '1 quadrado' },
         origin: { values: 'center, nearest, ou "nearest, face"', def: 'center' },
         offset: { values: 'deslocamento x, y da origem em relação ao conjurador, em quadrados da grade', def: '0, 0' },
@@ -412,6 +418,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Exemplos',
+      oneTarget: 'Um único alvo, como Inflict Wounds: uma área de um quadrado',
       cube: 'Cubo de 20 ft que flutua livremente',
       cone: 'Cone 5e que gira em torno do conjurador',
       fireball: 'Fireball: teste de DES, metade do dano, marcador de 0 PV',

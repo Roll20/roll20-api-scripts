@@ -204,6 +204,7 @@ const TRANSLATION = {
     notEnoughDown: 'Ei tarpeeksi: {alias}! Nykyinen {alias} = {current}, hinta = {cost}',
     createFailed: 'Roll20 ei voinut luoda AoE-piirrosta, joten AoE:ta ei luotu.',
     offMap: 'Annettu --offset siirtäisi ohjaustokenin kartan ulkopuolelle.',
+    size: 'Kirjoita --size ympyrän tai neliön koko leveytenä, esimerkiksi --size|5ft. Käytä muille muodoille parametria --radius.',
     selfShape:
       'Vain kelluva ympyrä tai neliö, jolla on kiinteä säde, voi käyttää parametria --controlTokName|self (esimerkiksi --aoeType|circle, float ja --radius|15ft).',
     noControlCharacter: 'Hahmon "{name}" on oltava journalissa oletustokenin kanssa.',
@@ -325,6 +326,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'luku yksikön kanssa (30ft, 6u), pelkkä luku = pikseleitä, tai variable', def: 'variable' },
+        size: {
+          values: 'ympyrän tai neliön koko leveys (5ft on yksi 5 ft:n ruutu); --radius on puolet leveydestä',
+          def: 'ei mitään',
+        },
         width: { values: 'seinän paksuus (vain wall)', def: '1 ruutu' },
         origin: { values: 'center, nearest tai "nearest, face"', def: 'center' },
         offset: { values: 'lähtöpisteen x, y -siirtymä loitsijasta ruutuina', def: '0, 0' },
@@ -409,6 +414,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Esimerkit',
+      oneTarget: 'Yksi kohde, kuten Inflict Wounds: yhden ruudun alue',
       cube: '20 ft kuutio, joka kelluu vapaasti',
       cone: '5e-kartio, joka kääntyy loitsijan ympäri',
       fireball: 'Fireball: DEX-pelastusheitto, puolet vahingosta, 0 HP -merkki',

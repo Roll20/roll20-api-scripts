@@ -209,6 +209,7 @@ const TRANSLATION = {
     notEnoughDown: 'Δεν αρκεί το {alias}! Τρέχον {alias} = {current}, κόστος = {cost}',
     createFailed: 'Το Roll20 δεν μπόρεσε να δημιουργήσει το σχέδιο του AoE, οπότε το AoE δεν δημιουργήθηκε.',
     offMap: 'Το --offset που δόθηκε θα έβγαζε το πιόνι ελέγχου έξω από τον χάρτη.',
+    size: 'Γράψτε το --size ως το πλήρες πλάτος ενός κύκλου ή τετραγώνου, για παράδειγμα --size|5ft. Για άλλα σχήματα χρησιμοποιήστε το --radius.',
     selfShape:
       'Μόνο ένας αιωρούμενος κύκλος ή τετράγωνο με ορισμένη ακτίνα μπορεί να χρησιμοποιήσει το --controlTokName|self (για παράδειγμα --aoeType|circle, float με --radius|15ft).',
     noControlCharacter: 'Ο χαρακτήρας «{name}» πρέπει να υπάρχει στο journal με προεπιλεγμένο πιόνι.',
@@ -331,6 +332,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'αριθμός με μονάδες (30ft, 6u), σκέτος αριθμός = pixel, ή variable', def: 'variable' },
+        size: {
+          values:
+            'πλήρες πλάτος κύκλου ή τετραγώνου (5ft είναι ένα τετράγωνο 5 ft του πλέγματος)· το --radius είναι το μισό πλάτος',
+          def: 'κανένα',
+        },
         width: { values: 'πάχος τοίχου (μόνο για wall)', def: '1 τετράγωνο' },
         origin: { values: 'center, nearest, ή "nearest, face"', def: 'center' },
         offset: { values: 'μετατόπιση x, y της αφετηρίας από τον μάγο, σε τετράγωνα πλέγματος', def: '0, 0' },
@@ -427,6 +433,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Παραδείγματα',
+      oneTarget: 'Ένας στόχος, όπως το Inflict Wounds: περιοχή ενός τετραγώνου',
       cube: 'Κύβος 20 ft που αιωρείται ελεύθερα',
       cone: 'Κώνος 5e που περιστρέφεται γύρω από τον μάγο',
       fireball: 'Fireball: ρίψη σωτηρίας DEX, μισή ζημιά, σημάδι στα 0 HP',

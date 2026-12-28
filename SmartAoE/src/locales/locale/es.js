@@ -211,6 +211,7 @@ const TRANSLATION = {
     notEnoughDown: '¡No hay suficiente {alias}! {alias} actual = {current}, coste = {cost}',
     createFailed: 'Roll20 no pudo crear el dibujo del área, así que no se creó el área.',
     offMap: 'El --offset indicado dejaría la ficha de control fuera del mapa.',
+    size: 'Escribe --size como el ancho total de un círculo o cuadrado, por ejemplo --size|5ft. Para otras formas, usa --radius.',
     selfShape:
       'Solo un círculo o un cuadrado flotante con un radio fijo puede usar --controlTokName|self (por ejemplo --aoeType|circle, float con --radius|15ft).',
     noControlCharacter: 'El personaje «{name}» debe estar en el diario con una ficha por defecto.',
@@ -334,6 +335,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'número con unidades (30ft, 6u), número solo = píxeles, o variable', def: 'variable' },
+        size: {
+          values: 'ancho total de un círculo o cuadrado (5ft es una casilla de 5 pies); --radius es la mitad del ancho',
+          def: 'ninguna',
+        },
         width: { values: 'grosor del muro (solo wall)', def: '1 casilla' },
         origin: { values: 'center, nearest o "nearest, face"', def: 'center' },
         offset: { values: 'desplazamiento x, y del origen respecto al lanzador, en casillas', def: '0, 0' },
@@ -423,6 +428,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Ejemplos',
+      oneTarget: 'Un solo objetivo, como Inflict Wounds: un área de una casilla',
       cube: 'Cubo de 20 pies que flota libremente',
       cone: 'Cono de 5e que gira alrededor del lanzador',
       fireball: 'Fireball: salvación de DES, mitad de daño, marcador a 0 PG',

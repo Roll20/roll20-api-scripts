@@ -209,6 +209,7 @@ const TRANSLATION = {
     notEnoughDown: 'Niet genoeg {alias}! Huidige {alias} = {current}, kosten = {cost}',
     createFailed: 'Roll20 kon de AoE-tekening niet maken, dus is de AoE niet gemaakt.',
     offMap: 'Met de opgegeven --offset zou het besturingstoken buiten de kaart komen.',
+    size: 'Schrijf --size als de volledige breedte van een cirkel of vierkant, bijvoorbeeld --size|5ft. Gebruik --radius voor andere vormen.',
     selfShape:
       'Alleen een zwevende cirkel of vierkant met een vaste straal kan --controlTokName|self gebruiken (bijvoorbeeld --aoeType|circle, float met --radius|15ft).',
     noControlCharacter: 'Het personage "{name}" moet met een standaardtoken in het journaal staan.',
@@ -330,6 +331,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'getal met eenheid (30ft, 6u), kaal getal = pixels, of variable', def: 'variable' },
+        size: {
+          values:
+            'volledige breedte van een cirkel of vierkant (5ft is één vak van 5 ft); --radius is de helft van de breedte',
+          def: 'geen',
+        },
         width: { values: 'dikte van de muur (alleen wall)', def: '1 vak' },
         origin: { values: 'center, nearest, of "nearest, face"', def: 'center' },
         offset: {
@@ -422,6 +428,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Voorbeelden',
+      oneTarget: 'Eén doelwit, zoals Inflict Wounds: een gebied van één vak',
       cube: 'Kubus van 20 ft die vrij zweeft',
       cone: '5e-kegel die rond de spreukwerper draait',
       fireball: 'Fireball: DEX-reddingsworp, halve schade, markering bij 0 HP',

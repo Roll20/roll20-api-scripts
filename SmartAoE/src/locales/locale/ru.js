@@ -207,6 +207,7 @@ const TRANSLATION = {
     notEnoughDown: 'Недостаточно {alias}! Текущее {alias} = {current}, стоимость = {cost}',
     createFailed: 'Roll20 не смог создать рисунок AoE, поэтому AoE не создан.',
     offMap: 'Указанный --offset вывел бы управляющий токен за пределы карты.',
+    size: 'Укажите в --size полную ширину круга или квадрата, например --size|5ft. Для других форм используйте --radius.',
     selfShape:
       'Только плавающий круг или квадрат с заданным радиусом может использовать --controlTokName|self (например, --aoeType|circle, float с --radius|15ft).',
     noControlCharacter: 'Персонаж «{name}» должен быть в журнале и иметь токен по умолчанию.',
@@ -330,6 +331,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'число с единицами (30ft, 6u), просто число = пиксели, или variable', def: 'variable' },
+        size: {
+          values: 'полная ширина круга или квадрата (5ft — одна клетка в 5 фт); --radius — половина ширины',
+          def: 'нет',
+        },
         width: { values: 'толщина стены (только wall)', def: '1 клетка' },
         origin: { values: 'center, nearest или «nearest, face»', def: 'center' },
         offset: { values: 'смещение x, y исходной точки от заклинателя, в клетках сетки', def: '0, 0' },
@@ -410,6 +415,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Примеры',
+      oneTarget: 'Одна цель, например Inflict Wounds: область в одну клетку',
       cube: 'Свободно плавающий куб 20 фт',
       cone: 'Конус 5e, поворачивающийся вокруг заклинателя',
       fireball: 'Fireball: спасбросок Ловкости, половина урона, маркер при 0 хитов',

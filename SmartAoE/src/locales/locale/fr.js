@@ -212,6 +212,7 @@ const TRANSLATION = {
     notEnoughDown: 'Pas assez de {alias} ! {alias} actuel = {current}, coût = {cost}',
     createFailed: 'Roll20 n’a pas pu créer le dessin de la zone : la zone n’a pas été créée.',
     offMap: 'Le --offset donné placerait le jeton de contrôle hors de la carte.',
+    size: 'Écrivez --size comme la largeur totale d’un cercle ou d’un carré, par exemple --size|5ft. Pour les autres formes, utilisez --radius.',
     selfShape:
       'Seuls un cercle ou un carré flottant avec un rayon fixe peuvent utiliser --controlTokName|self (par exemple --aoeType|circle, float avec --radius|15ft).',
     noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
@@ -336,6 +337,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'nombre avec unités (30ft, 6u), nombre seul = pixels, ou variable', def: 'variable' },
+        size: {
+          values:
+            'largeur totale d’un cercle ou d’un carré (5ft correspond à une case de 5 ft) ; --radius est la moitié de la largeur',
+          def: 'aucune',
+        },
         width: { values: 'épaisseur du mur (wall seulement)', def: '1 case' },
         origin: { values: 'center, nearest, ou "nearest, face"', def: 'center' },
         offset: { values: 'décalage x, y de l’origine par rapport au lanceur, en cases', def: '0, 0' },
@@ -419,6 +425,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Exemples',
+      oneTarget: 'Une seule cible, comme Inflict Wounds : une zone d’une case',
       cube: 'Cube de 20 ft qui flotte librement',
       cone: 'Cône 5e qui tourne autour du lanceur',
       fireball: 'Fireball : sauvegarde de DEX, moitié des dégâts, marqueur à 0 PV',

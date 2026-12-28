@@ -281,9 +281,31 @@ const toPixels = function (value, unit, gridIncrement, scale, whisperString) {
   return (value * 70) / scale;
 };
 
+/** Whether an --aoeType is a circle or a square, the shapes that can float, show an image or have a --size. */
+const isCircleOrSquare = (aoeType) => ['circle', 'PFcircle', 'square'].includes(aoeType);
+
+/** How many grid squares wide a circle or square is, to the nearest one. On a gridless map there are none. */
+const squaresWide = (o, gridIncrement) => (gridIncrement === 0 ? 0 : Math.round((o.radius * 2) / (70 * gridIncrement)));
+
 /**
- * Decides --forceIntersection when the command did not: an even-width wall, and a floating circle or square bigger
- * than one square, snap their control tokens to grid intersections.
+ * Whether a floating circle or square is centred on a grid intersection: one with a --size when it is an even number
+ * of squares wide, and one with a --radius when it is bigger than one square.
+ *
+ * @param {object} o - AoE options, with the radius in pixels.
+ * @param {number} gridIncrement - Page snapping increment (0 on a gridless map).
+ * @returns {boolean} True when its control token goes on an intersection.
+ */
+const isCentredOnIntersection = function (o, gridIncrement) {
+  if (!o.sized) {
+    return o.radius > 35 / gridIncrement;
+  }
+  const squares = squaresWide(o, gridIncrement);
+  return squares > 0 && squares % 2 === 0;
+};
+
+/**
+ * Decides --forceIntersection when the command did not: an even-width wall, and some floating circles and squares
+ * (isCentredOnIntersection), snap their control tokens to grid intersections.
  *
  * @param {object} o - AoE options (changed in place).
  * @param {number} gridIncrement - Page snapping increment.
@@ -299,11 +321,7 @@ const defaultForceIntersection = function (o, gridIncrement) {
     if (o.forceIntersection) {
       o.isDrawing = true;
     }
-  } else if (
-    o.aoeFloat === true &&
-    ['circle', 'PFcircle', 'square'].includes(o.aoeType) &&
-    o.radius > 35 / gridIncrement
-  ) {
+  } else if (o.aoeFloat === true && isCircleOrSquare(o.aoeType) && isCentredOnIntersection(o, gridIncrement)) {
     o.forceIntersection = true;
     o.isDrawing = true;
   }
@@ -456,7 +474,7 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
  */
 const checkImage = function (o, errors) {
   const image = /d20\.io\/images\//.test(o.aoeImage) ? getCleanImgsrc(o.aoeImage) : undefined;
-  if (!['circle', 'PFcircle', 'square'].includes(o.aoeType)) {
+  if (!isCircleOrSquare(o.aoeType)) {
     errors.push(tr('errors.imageShape'));
   } else if (image === undefined) {
     errors.push(tr('errors.imageSource'));
@@ -483,6 +501,9 @@ const checkOptions = function (o, errors) {
   if (!o.noSave && o.saveFormula === '') {
     o.noSave = true;
     o.DC = 999999;
+  }
+  if (o.sized && !(isCircleOrSquare(o.aoeType) && o.radius > 0)) {
+    errors.push(tr('errors.size'));
   }
   o.saveType = o.saveType || o.formulaType;
   if (o.aoeImage !== '') {
@@ -513,8 +534,7 @@ const offPage = function (page, x, y) {
  * @param {object} o - AoE options.
  * @returns {boolean} True when the AoE may use the caster as its control token.
  */
-const selfAllowed = (o) =>
-  ['circle', 'PFcircle', 'square'].includes(o.aoeType) && o.aoeFloat === true && isNumber(o.radius);
+const selfAllowed = (o) => isCircleOrSquare(o.aoeType) && o.aoeFloat === true && isNumber(o.radius);
 
 /**
  * Whether a character's default token can be used. One made by hand in the journal often has none: Roll20 then gives
@@ -581,13 +601,23 @@ const placeAoE = async function (origin, o, whisperString, spend) {
   o.radius = toPixels(o.radius, o.convertRadius, snapping, scale, whisperString);
   o.wallWidth = toPixels(o.wallWidth, o.convertWidth, snapping, scale, whisperString);
   const isSelf = o.controlTokName.toLowerCase() === 'self';
+  //the caster is never moved to fit a --size
+  if (!(o.sized && isSelf)) {
+    defaultForceIntersection(o, snapping);
+    //an odd --size covers whole squares only from the centre of one, wherever its control token is dropped
+    if (o.sized && o.aoeFloat === true && o.forceIntersection !== true && squaresWide(o, snapping) % 2 === 1) {
+      o.centreOnSquare = true;
+    }
+  }
+
   if (isSelf && !selfAllowed(o)) {
     sayError(whisperString, tr('errors.selfShape'));
     return false;
   }
 
-  //a fixed radius is measured from the caster's edge, so a caster bigger than a square makes the AoE bigger
-  if (o.radius !== 'variable' && (o.aoeFloat !== true || isSelf) && FROM_CASTER_EDGE.has(o.aoeType)) {
+  //a fixed radius is measured from the caster's edge, so a caster bigger than a square makes the AoE bigger; a --size
+  //is the full width already
+  if (o.radius !== 'variable' && !o.sized && (o.aoeFloat !== true || isSelf) && FROM_CASTER_EDGE.has(o.aoeType)) {
     o.radius = o.radius + oTok.get('width') / 2;
   }
   o.controlTokSize = o.controlTokSize * 70 * gridIncrement;

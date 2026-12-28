@@ -202,6 +202,7 @@ const TRANSLATION = {
     notEnoughDown: '{alias}이(가) 부족합니다! 현재 {alias} = {current}, 비용 = {cost}',
     createFailed: 'Roll20이 AoE 그림을 만들 수 없어 AoE를 만들지 않았습니다.',
     offMap: '지정한 --offset으로는 컨트롤 토큰이 맵 밖으로 나갑니다.',
+    size: '--size에는 원이나 정사각형의 전체 너비를 쓰세요(예: --size|5ft). 다른 모양에는 --radius를 쓰세요.',
     selfShape:
       '--controlTokName|self는 반경이 정해진 떠 있는 원이나 정사각형만 쓸 수 있습니다(예: --aoeType|circle, float와 --radius|15ft).',
     noControlCharacter: '캐릭터 "{name}"이(가) 기본 토큰과 함께 저널에 있어야 합니다.',
@@ -320,6 +321,7 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: '단위가 있는 숫자(30ft, 6u), 단위 없는 숫자 = 픽셀, 또는 variable', def: 'variable' },
+        size: { values: '원이나 정사각형의 전체 너비(5ft는 5피트 칸 하나), --radius는 너비의 절반', def: 'none' },
         width: { values: '벽 두께(wall 전용)', def: '1칸' },
         origin: { values: 'center, nearest, 또는 "nearest, face"', def: 'center' },
         offset: { values: '시전자로부터 시작점의 x, y 오프셋(격자 칸 단위)', def: '0, 0' },
@@ -387,6 +389,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: '예시',
+      oneTarget: 'Inflict Wounds처럼 대상이 하나일 때: 한 칸짜리 범위',
       cube: '자유롭게 떠 있는 20피트 정육면체',
       cone: '시전자 주위를 도는 5e 원뿔',
       fireball: 'Fireball: 민첩 내성 굴림, 절반 피해, HP 0 마커',

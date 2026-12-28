@@ -207,6 +207,7 @@ const TRANSLATION = {
     notEnoughDown: 'Yeterli {alias} yok! Güncel {alias} = {current}, maliyet = {cost}',
     createFailed: 'Roll20 AoE çizimini oluşturamadı, bu yüzden AoE oluşturulmadı.',
     offMap: 'Verilen --offset, kontrol token’ını haritanın dışına çıkarır.',
+    size: '--size değerini bir dairenin ya da karenin tam genişliği olarak yazın, örneğin --size|5ft. Diğer şekiller için --radius kullanın.',
     selfShape:
       'Yalnızca sabit yarıçaplı yüzen bir daire ya da kare --controlTokName|self kullanabilir (örneğin --radius|15ft ile --aoeType|circle, float).',
     noControlCharacter: '"{name}" karakteri, varsayılan token’ı ile journal’da bulunmalıdır.',
@@ -329,6 +330,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'birimli sayı (30ft, 6u), yalın sayı = piksel ya da variable', def: 'variable' },
+        size: {
+          values:
+            'bir dairenin ya da karenin tam genişliği (5ft, 5 ft’lik bir ızgara karesidir); --radius genişliğin yarısıdır',
+          def: 'yok',
+        },
         width: { values: 'duvar kalınlığı (yalnızca wall)', def: '1 kare' },
         origin: { values: 'center, nearest ya da "nearest, face"', def: 'center' },
         offset: { values: 'başlangıç noktasının büyücüden x, y kayması, ızgara karesi cinsinden', def: '0, 0' },
@@ -410,6 +416,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Örnekler',
+      oneTarget: 'Inflict Wounds gibi tek hedef: bir karelik alan',
       cube: 'Serbestçe yüzen 20 ft küp',
       cone: 'Büyücünün çevresinde dönen 5e konisi',
       fireball: 'Fireball: DEX kurtarma zarı, yarım hasar, 0 HP işaretçisi',

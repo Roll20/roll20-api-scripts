@@ -208,6 +208,7 @@ const TRANSLATION = {
     notEnoughDown: 'Inte tillräckligt med {alias}! Nuvarande {alias} = {current}, kostnad = {cost}',
     createFailed: 'Roll20 kunde inte skapa AoE-ritningen, så AoE:n skapades inte.',
     offMap: 'Angiven --offset skulle placera kontrolltoken utanför kartan.',
+    size: 'Skriv --size som hela bredden på en cirkel eller kvadrat, till exempel --size|5ft. Använd --radius för andra former.',
     selfShape:
       'Bara en flytande cirkel eller kvadrat med fast radie kan använda --controlTokName|self (till exempel --aoeType|circle, float med --radius|15ft).',
     noControlCharacter: 'Rollpersonen "{name}" måste finnas i journalen med en standardtoken.',
@@ -330,6 +331,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'tal med enhet (30ft, 6u), tal utan enhet = pixlar, eller variable', def: 'variable' },
+        size: {
+          values: 'hela bredden på en cirkel eller kvadrat (5ft är en ruta på 5 ft); --radius är halva bredden',
+          def: 'ingen',
+        },
         width: { values: 'väggens tjocklek (bara wall)', def: '1 ruta' },
         origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
         offset: { values: 'x, y-förskjutning av utgångspunkten från besvärjaren, i rutor', def: '0, 0' },
@@ -413,6 +418,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Exempel',
+      oneTarget: 'Ett enda mål, till exempel Inflict Wounds: ett område på en ruta',
       cube: 'Kub på 20 ft som flyter fritt',
       cone: '5e-kon som vrids runt besvärjaren',
       fireball: 'Fireball: DEX-räddningsslag, halv skada, markör vid 0 HP',

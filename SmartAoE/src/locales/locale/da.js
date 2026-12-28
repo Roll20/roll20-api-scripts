@@ -207,6 +207,7 @@ const TRANSLATION = {
     notEnoughDown: 'Ikke nok {alias}! Nuværende {alias} = {current}, pris = {cost}',
     createFailed: 'Roll20 kunne ikke lave AoE-tegningen, så AoE’en blev ikke lavet.',
     offMap: 'Den angivne --offset ville placere kontroltokenen uden for kortet.',
+    size: 'Skriv --size som hele bredden af en cirkel eller firkant, for eksempel --size|5ft. Brug --radius til andre former.',
     selfShape:
       'Kun en svævende cirkel eller firkant med fast radius kan bruge --controlTokName|self (for eksempel --aoeType|circle, float med --radius|15ft).',
     noControlCharacter: 'Figuren "{name}" skal være i journalen med en standardtoken.',
@@ -328,6 +329,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'tal med enhed (30ft, 6u), tal uden enhed = pixels, eller variable', def: 'variable' },
+        size: {
+          values: 'hele bredden af en cirkel eller firkant (5ft er ét felt på 5 ft); --radius er halvdelen af bredden',
+          def: 'intet',
+        },
         width: { values: 'væggens tykkelse (kun wall)', def: '1 felt' },
         origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
         offset: { values: 'x, y-forskydning af udgangspunktet fra besværgeren, i felter', def: '0, 0' },
@@ -409,6 +414,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Eksempler',
+      oneTarget: 'Ét mål, for eksempel Inflict Wounds: et område på ét felt',
       cube: 'Terning på 20 ft, der svæver frit',
       cone: '5e-kegle, der drejer rundt om besværgeren',
       fireball: 'Fireball: DEX-redningskast, halv skade, markør ved 0 HP',

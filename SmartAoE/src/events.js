@@ -4,7 +4,7 @@
 import { scriptName } from './constants.js';
 import { forgetEvasion } from './evasion.js';
 import { getAoELinks } from './links.js';
-import { snapToIntersection, updateMapWithAoE } from './map.js';
+import { snapToGrid, updateMapWithAoE } from './map.js';
 import { deleteLinkedPaths } from './paths.js';
 import { forgetRemoved } from './removed.js';
 import { modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
@@ -75,19 +75,19 @@ export async function smartAoE_handleTokenChange(obj, prev) {
   const tokID = obj.get('id');
   const aoeLinks = getLiveAoELinks(tokID);
 
-  //potentially force the AoEControlToken to snap to grid intersection for floating AoE squares
+  //potentially force the AoEControlToken to snap to a grid intersection or square centre for floating AoEs
   let tempLinks = [];
   if (aoeLinks) {
     tempLinks = aoeLinks.links.filter((link) => {
       return (
-        link.forceIntersection &&
+        (link.forceIntersection || link.centreOnSquare) &&
         (link.controlTokID === tokID || (link.originTokID === tokID && obj.get('name') === 'AoEControlToken'))
       );
     });
   }
 
   if (tempLinks.length > 0) {
-    snapToIntersection(obj);
+    snapToGrid(obj, !tempLinks[0].forceIntersection);
   }
 
   if (aoeLinks && obj) {

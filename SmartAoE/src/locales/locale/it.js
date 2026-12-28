@@ -211,6 +211,7 @@ const TRANSLATION = {
     notEnoughDown: '{alias} insufficiente! {alias} attuale = {current}, costo = {cost}',
     createFailed: 'Roll20 non è riuscito a creare il disegno dell’area, quindi l’area non è stata creata.',
     offMap: 'Il --offset indicato porterebbe il token di controllo fuori dalla mappa.',
+    size: 'Scrivi --size come larghezza totale di un cerchio o di un quadrato, per esempio --size|5ft. Per le altre forme usa --radius.',
     selfShape:
       'Solo un cerchio o un quadrato fluttuante con un raggio fisso può usare --controlTokName|self (per esempio --aoeType|circle, float con --radius|15ft).',
     noControlCharacter: 'Il personaggio «{name}» deve essere nel diario con un token predefinito.',
@@ -332,6 +333,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'numero con unità (30ft, 6u), numero semplice = pixel, oppure variable', def: 'variable' },
+        size: {
+          values:
+            'larghezza totale di un cerchio o di un quadrato (5ft è un quadretto da 5 ft); --radius è metà della larghezza',
+          def: 'nessuna',
+        },
         width: { values: 'spessore del muro (solo wall)', def: '1 quadretto' },
         origin: { values: 'center, nearest, oppure "nearest, face"', def: 'center' },
         offset: { values: 'spostamento x, y dell’origine rispetto all’incantatore, in quadretti', def: '0, 0' },
@@ -424,6 +430,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Esempi',
+      oneTarget: 'Un solo bersaglio, come Inflict Wounds: un’area di un quadretto',
       cube: 'Cubo di 20 ft che fluttua liberamente',
       cone: 'Cono 5e che ruota attorno all’incantatore',
       fireball: 'Fireball: tiro salvezza su DES, metà danni, segnalino a 0 PF',

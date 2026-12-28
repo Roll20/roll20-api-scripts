@@ -209,6 +209,7 @@ const TRANSLATION = {
     notEnoughDown: '{alias} が足りません！ 現在の {alias} = {current}、コスト = {cost}',
     createFailed: 'Roll20 が AoE の図形を作成できなかったため、AoE は作成されませんでした。',
     offMap: '指定された --offset ではコントロール・トークンがマップの外に出てしまいます。',
+    size: '--size には円か正方形の全幅を書いてください（例：--size|5ft）。その他の形には --radius を使います。',
     selfShape:
       '--controlTokName|self を使えるのは、半径が決まった浮動する円か正方形だけです（例：--aoeType|circle, float と --radius|15ft）。',
     noControlCharacter: 'キャラクター「{name}」がデフォルト・トークン付きでジャーナルにある必要があります。',
@@ -331,6 +332,7 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: '単位付きの数値（30ft、6u）、単位なしの数値 = ピクセル、または variable', def: 'variable' },
+        size: { values: '円か正方形の全幅（5ft は5フィートのマス1つ分）。--radius は幅の半分です', def: 'none' },
         width: { values: '壁の厚さ（wall のみ）', def: '1 マス' },
         origin: { values: 'center、nearest、または "nearest, face"', def: 'center' },
         offset: { values: '術者からの起点の x, y オフセット（グリッドのマス単位）', def: '0, 0' },
@@ -401,6 +403,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: '例',
+      oneTarget: 'Inflict Wounds のような単体対象：1マスの範囲',
       cube: '自由に浮動する20フィートの立方体',
       cone: '術者の周りを回る5eの円錐形',
       fireball: 'Fireball：【敏捷力】セーヴ、半減ダメージ、HP 0 マーカー',

@@ -204,6 +204,7 @@ const TRANSLATION = {
     notEnoughDown: 'Nedostatek {alias}! Současně {alias} = {current}, cena = {cost}',
     createFailed: 'Roll20 nemohl vytvořit kresbu AoE, proto AoE nebylo vytvořeno.',
     offMap: 'Zadaný --offset by umístil ovládací žeton mimo mapu.',
+    size: 'Zapiš --size jako celou šířku kruhu nebo čtverce, například --size|5ft. Pro jiné tvary použij --radius.',
     selfShape:
       'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
     noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
@@ -323,6 +324,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'číslo s jednotkami (30ft, 6u), samotné číslo = pixely, nebo variable', def: 'variable' },
+        size: {
+          values: 'celá šířka kruhu nebo čtverce (5ft je jedno pole o 5 stopách); --radius je polovina šířky',
+          def: 'žádný',
+        },
         width: { values: 'tloušťka zdi (jen wall)', def: '1 pole' },
         origin: { values: 'center, nearest nebo „nearest, face“', def: 'center' },
         offset: { values: 'posun x, y počátku od sesilatele v polích mřížky', def: '0, 0' },
@@ -402,6 +407,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Příklady',
+      oneTarget: 'Jeden cíl, například Inflict Wounds: oblast o jednom poli',
       cube: 'Volně plovoucí krychle 20 stop',
       cone: 'Kužel 5e, který se otáčí kolem sesilatele',
       fireball: 'Fireball: záchranný hod na OBR, poloviční zranění, značka 0 životů',

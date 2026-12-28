@@ -208,6 +208,7 @@ const TRANSLATION = {
     notEnoughDown: 'Nie genoeg {alias} nie! Huidige {alias} = {current}, koste = {cost}',
     createFailed: 'Roll20 kon nie die AoE-tekening maak nie, dus is die AoE nie gemaak nie.',
     offMap: 'Die gegewe --offset sou die beheertoken van die kaart af sit.',
+    size: 'Skryf --size as die volle breedte van ’n sirkel of vierkant, byvoorbeeld --size|5ft. Gebruik --radius vir ander vorms.',
     selfShape:
       "Net 'n swewende sirkel of vierkant met 'n vaste radius kan --controlTokName|self gebruik (byvoorbeeld --aoeType|circle, float met --radius|15ft).",
     noControlCharacter: 'Die karakter "{name}" moet in die joernaal wees met \'n verstek-token.',
@@ -329,6 +330,11 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'getal met eenhede (30ft, 6u), kaal getal = pieksels, of variable', def: 'variable' },
+        size: {
+          values:
+            'volle breedte van ’n sirkel of vierkant (5ft is een blokkie van 5 ft); --radius is die helfte van die breedte',
+          def: 'geen',
+        },
         width: { values: 'muurdikte (net wall)', def: '1 blokkie' },
         origin: { values: 'center, nearest, of "nearest, face"', def: 'center' },
         offset: { values: 'x, y-verskuiwing van die oorsprong vanaf die towenaar, in roosterblokkies', def: '0, 0' },
@@ -400,6 +406,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Voorbeelde',
+      oneTarget: 'Een teiken, soos Inflict Wounds: ’n area van een blokkie',
       cube: '20 ft kubus wat vrylik sweef',
       cone: '5e-keël wat om die towenaar draai',
       fireball: 'Fireball: DEX-reddingsgooi, halwe skade, 0 HP-merker',

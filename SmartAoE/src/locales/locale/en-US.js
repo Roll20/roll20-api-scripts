@@ -205,6 +205,7 @@ const TRANSLATION = {
     notEnoughDown: 'Not enough {alias}! Current {alias} = {current}, cost = {cost}',
     createFailed: 'Roll20 could not make the AoE drawing, so the AoE was not made.',
     offMap: 'The --offset given would put the control token off the map.',
+    size: 'Write --size as the full width of a circle or square, for example --size|5ft. Use --radius for other shapes.',
     selfShape:
       'Only a floating circle or square with a set radius can use --controlTokName|self (for example --aoeType|circle, float with --radius|15ft).',
     noControlCharacter: 'The character "{name}" must be in the journal with a default token.',
@@ -326,6 +327,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'number with units (30ft, 6u), bare number = pixels, or variable', def: 'variable' },
+        size: {
+          values: 'full width of a circle or square (5ft is one 5 ft square); --radius is half the width',
+          def: 'none',
+        },
         width: { values: 'wall thickness (wall only)', def: '1 square' },
         origin: { values: 'center, nearest, or "nearest, face"', def: 'center' },
         offset: { values: 'x, y offset of the origin from the caster, in grid squares', def: '0, 0' },
@@ -399,6 +404,7 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Examples',
+      oneTarget: 'One target, such as Inflict Wounds: an area of one square',
       cube: '20 ft cube that floats freely',
       cone: '5e cone that turns round the caster',
       fireball: 'Fireball: DEX save, half damage, 0 HP marker',
