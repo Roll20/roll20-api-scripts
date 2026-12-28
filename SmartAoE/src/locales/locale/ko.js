@@ -190,6 +190,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
     resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
     coneWidth: '원뿔의 폭을 계산할 수 없어 90° 원뿔을 씁니다.',
+    coneFloat:
+      '원뿔은 시전자에게서 시작하며 떠 있을 수 없으므로 90° 원뿔을 씁니다. D&D 5e 원뿔에는 --aoeType|5econe를 쓰세요.',
     playerColour: '{key}에 플레이어 색을 쓸 수 없어 기본 색을 씁니다.',
     gridlessUnits: '격자가 없는 맵에서 단위 "u"가 쓰였습니다. 반경은 픽셀로 계산되므로 예상보다 훨씬 작을 것입니다.',
     moveFirst: '발동하기 전에 AoE의 컨트롤 토큰을 움직여 범위를 그리세요.',

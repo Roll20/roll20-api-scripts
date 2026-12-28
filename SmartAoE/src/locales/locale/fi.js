@@ -191,6 +191,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
     resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
     coneWidth: 'Kartion leveyttä ei voitu laskea, joten käytetään 90° kartiota.',
+    coneFloat:
+      'Kartio alkaa loitsijasta eikä voi kellua, joten käytetään 90° kartiota. D&D 5e -kartioon käytä parametria --aoeType|5econe.',
     playerColour: 'Pelaajan väriä ei voitu käyttää kohteelle {key}, joten käytetään oletusväriä.',
     gridlessUnits:
       'Yksikkö "u" kartalla ilman ruudukkoa: säde lasketaan pikseleinä ja on luultavasti paljon odotettua pienempi.',

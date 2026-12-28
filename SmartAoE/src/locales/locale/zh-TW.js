@@ -188,6 +188,7 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
     resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
     coneWidth: '無法算出錐形的寬度，因此使用 90° 錐形。',
+    coneFloat: '錐形從施法者開始，不能浮動，因此使用 90° 錐形。D&D 5e 錐形請用 --aoeType|5econe。',
     playerColour: '無法為 {key} 使用玩家顏色，因此使用預設顏色。',
     gridlessUnits: '在無格子的地圖上使用單位「u」：半徑會以像素計算，可能比預期小得多。',
     moveFirst: '觸發前，請先移動 AoE 的控制指示物來繪製區域。',

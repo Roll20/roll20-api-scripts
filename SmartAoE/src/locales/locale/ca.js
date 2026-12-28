@@ -197,6 +197,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
     resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
     coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
+    coneFloat:
+      'Un con comença al llançador i no pot ser flotant, així que es fa servir un con de 90°. Per a un con de D&D 5e, fes servir --aoeType|5econe.',
     playerColour:
       'No s’ha pogut fer servir el color del jugador per a {key}, així que es fa servir el color per defecte.',
     gridlessUnits:

@@ -191,6 +191,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
     resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
     coneWidth: 'Šířku kuželu nebylo možné zjistit, proto je použit kužel 90°.',
+    coneFloat:
+      'Kužel začíná u sesilatele a nemůže být plovoucí, proto je použit kužel 90°. Pro kužel D&D 5e použij --aoeType|5econe.',
     playerColour: 'Barvu hráče pro {key} nebylo možné použít, proto je použita výchozí barva.',
     gridlessUnits:
       'Jednotky „u“ na mapě bez mřížky: poloměr se počítá v pixelech a nejspíš bude mnohem menší, než čekáš.',

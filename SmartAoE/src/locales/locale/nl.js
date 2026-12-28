@@ -195,6 +195,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
     resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
     coneWidth: 'Kon de breedte van de kegel niet bepalen, dus wordt een kegel van 90° gebruikt.',
+    coneFloat:
+      'Een kegel begint bij de spreukwerper en kan niet zweven, dus wordt een kegel van 90° gebruikt. Gebruik --aoeType|5econe voor een D&D 5e-kegel.',
     playerColour: 'Kon de spelerskleur niet gebruiken voor {key}, dus wordt de standaardkleur gebruikt.',
     gridlessUnits:
       'Eenheden "u" op een kaart zonder raster: de straal wordt in pixels berekend en is waarschijnlijk veel kleiner dan verwacht.',

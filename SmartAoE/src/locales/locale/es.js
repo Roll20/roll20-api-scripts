@@ -197,6 +197,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
     resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
     coneWidth: 'No se pudo calcular la anchura del cono, así que se usa un cono de 90°.',
+    coneFloat:
+      'Un cono empieza en el lanzador y no puede ser flotante, así que se usa un cono de 90°. Para un cono de D&D 5e, usa --aoeType|5econe.',
     playerColour: 'No se pudo usar el color del jugador para {key}, así que se usa el color por defecto.',
     gridlessUnits:
       'Unidades «u» en un mapa sin cuadrícula: el radio se calcula en píxeles y probablemente será mucho menor de lo esperado.',

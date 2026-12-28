@@ -194,6 +194,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
     resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
     coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
+    coneFloat:
+      'Bir koni büyücüden başlar ve yüzen olamaz, bu yüzden 90° koni kullanılıyor. D&D 5e konisi için --aoeType|5econe kullanın.',
     playerColour: '{key} için oyuncu rengi kullanılamadı, bu yüzden varsayılan renk kullanılıyor.',
     gridlessUnits:
       'Izgarasız haritada "u" birimi: yarıçap piksel olarak hesaplanır ve büyük olasılıkla beklenenden çok daha küçük olur.',

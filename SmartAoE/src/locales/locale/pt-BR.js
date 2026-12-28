@@ -195,6 +195,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
     resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
     coneWidth: 'Não foi possível calcular a largura do cone, então será usado um cone de 90°.',
+    coneFloat:
+      'Um cone começa no conjurador e não pode ser flutuante, então será usado um cone de 90°. Para um cone de D&D 5e, use --aoeType|5econe.',
     playerColour: 'Não foi possível usar a cor do jogador para {key}, então será usada a cor padrão.',
     gridlessUnits:
       'Unidades "u" num mapa sem grade: o raio é calculado em pixels e provavelmente ficará bem menor que o esperado.',

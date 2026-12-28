@@ -195,6 +195,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
     resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
     coneWidth: 'Kunde inte räkna ut konens bredd, så en kon på 90° används.',
+    coneFloat:
+      'En kon börjar vid besvärjaren och kan inte vara flytande, så en kon på 90° används. Använd --aoeType|5econe för en D&D 5e-kon.',
     playerColour: 'Kunde inte använda spelarens färg för {key}, så standardfärgen används.',
     gridlessUnits:
       'Enheten "u" på en karta utan rutnät: radien räknas ut i pixlar och blir troligen mycket mindre än väntat.',

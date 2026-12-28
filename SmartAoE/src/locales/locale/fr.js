@@ -197,6 +197,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
     resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
     coneWidth: 'Impossible de déterminer la largeur du cône : un cône de 90° est utilisé.',
+    coneFloat:
+      'Un cône part du lanceur et ne peut pas être flottant : un cône de 90° est utilisé. Pour un cône D&D 5e, utilisez --aoeType|5econe.',
     playerColour: 'Impossible d’utiliser la couleur du joueur pour {key} : la couleur par défaut est utilisée.',
     gridlessUnits:
       'Unités « u » sur une carte sans grille : le rayon est calculé en pixels et sera sans doute bien plus petit que prévu.',

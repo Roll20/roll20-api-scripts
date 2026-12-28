@@ -196,6 +196,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
     resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
     coneWidth: 'Nem sikerült kiszámítani a kúp szélességét, ezért 90°-os kúpot használ.',
+    coneFloat:
+      'A kúp a varázslónál kezdődik, és nem lebeghet, ezért 90°-os kúpot használ. D&D 5e kúphoz használd ezt: --aoeType|5econe.',
     playerColour: 'Nem sikerült a játékos színét használni ({key}), ezért az alapértelmezett szín marad.',
     gridlessUnits:
       '„u” egység rács nélküli térképen: a sugár pixelben számolódik, és valószínűleg jóval kisebb lesz a vártnál.',

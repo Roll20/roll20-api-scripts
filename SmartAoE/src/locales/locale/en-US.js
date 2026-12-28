@@ -192,6 +192,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
     resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
     coneWidth: 'Unable to work out the cone width, so a 90° cone is used.',
+    coneFloat:
+      'A cone starts at the caster and can’t float, so a 90° cone is used. For a D&D 5e cone, use --aoeType|5econe.',
     playerColour: 'Could not use the player colour for {key}, so the default colour is used.',
     gridlessUnits:
       'Units "u" on a gridless map: the radius is worked out in pixels and will probably be much smaller than expected.',

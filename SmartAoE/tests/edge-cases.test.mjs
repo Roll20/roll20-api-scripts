@@ -149,6 +149,24 @@ test('a 360° cone covers as many squares whichever way it points', async () => 
   assert.equal(squares[0], squares[1]);
 });
 
+test('a cone with "float" says that cones cannot float, and an angle beside it still counts', async () => {
+  for (const [type, width, message] of [
+    ['cone, float', 90, /can’t float[\s\S]*--aoeType\|5econe/],
+    ['Cone, Float', 90, /can’t float/],
+    ['cone, float, 60', 60, null],
+    ['cone, 60, float', 60, null],
+    ['5econe, float', 53.14, null],
+    ['cone, abc', 90, /Unable to work out the cone width/],
+    ['cone', 90, null],
+  ]) {
+    const { api, run } = await game();
+    const reply = await run(`!smartaoe {{ --aoeType|${type} --radius|15ft --noSave|true --damageFormula1|1 }}`);
+    assert.equal(api.aoeState().links[0].coneWidth, width, type);
+    if (message) assert.match(reply, message, type);
+    else assert.doesNotMatch(reply, /can’t float|cone width/, type);
+  }
+});
+
 test('the AoEGenerator macro needs a GM, and a failure to make it is whispered', async () => {
   const macros = (api) => api.ofType('macro').filter((m) => m.attrs.name === 'AoEGenerator');
   const start = async (change) => {

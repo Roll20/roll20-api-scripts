@@ -191,6 +191,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
     resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
     coneWidth: 'Nie udało się ustalić szerokości stożka, więc użyto stożka 90°.',
+    coneFloat:
+      'Stożek zaczyna się przy czarującym i nie może być pływający, więc użyto stożka 90°. Dla stożka D&D 5e użyj --aoeType|5econe.',
     playerColour: 'Nie udało się użyć koloru gracza dla {key}, więc użyto koloru domyślnego.',
     gridlessUnits:
       'Jednostki „u” na mapie bez siatki: promień jest liczony w pikselach i zapewne będzie dużo mniejszy, niż się spodziewasz.',

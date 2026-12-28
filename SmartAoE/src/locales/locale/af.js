@@ -195,6 +195,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
     resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
     coneWidth: "Kon nie die keël se breedte uitwerk nie, dus word 'n 90°-keël gebruik.",
+    coneFloat:
+      "'n Keël begin by die towenaar en kan nie sweef nie, dus word 'n 90°-keël gebruik. Vir 'n D&D 5e-keël, gebruik --aoeType|5econe.",
     playerColour: 'Kon nie die speler se kleur vir {key} gebruik nie, dus word die verstekkleur gebruik.',
     gridlessUnits:
       'Eenhede "u" op \'n kaart sonder rooster: die radius word in pieksels uitgewerk en sal waarskynlik baie kleiner as verwag wees.',

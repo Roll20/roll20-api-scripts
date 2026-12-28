@@ -195,6 +195,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
     resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
     coneWidth: 'Die Kegelbreite ließ sich nicht ermitteln, daher wird ein 90°-Kegel verwendet.',
+    coneFloat:
+      'Ein Kegel beginnt beim Zauberwirker und kann nicht schweben, daher wird ein 90°-Kegel verwendet. Für einen D&D-5e-Kegel nimm --aoeType|5econe.',
     playerColour: 'Die Spielerfarbe für {key} konnte nicht verwendet werden, daher wird die Standardfarbe verwendet.',
     gridlessUnits:
       'Einheiten „u“ auf einer Karte ohne Raster: Der Radius wird in Pixeln berechnet und ist vermutlich viel kleiner als erwartet.',

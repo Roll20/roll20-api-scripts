@@ -190,9 +190,14 @@ const readConeType = (o, w, param, ctx) => {
     o.coneWidth = 90;
   } else {
     o.aoeType = 'cone';
-    const tempType = param.split(',').map((layer) => layer.trim());
-    //a plain "cone" is a 90deg cone; only a width that is given but unreadable is worth a warning
-    o.coneWidth = tempType.length > 1 && tempType[1] !== '' ? Number.parseFloat(tempType[1]) : 90;
+    const parts = param.split(',').map((part) => part.trim());
+    const tempType = parts.filter((part) => part.toLowerCase() !== 'float');
+    //a plain "cone" is a 90deg cone; only a "float" or a width that is given but unreadable is worth a warning
+    const widthGiven = tempType.length > 1 && tempType[1] !== '';
+    o.coneWidth = widthGiven ? Number.parseFloat(tempType[1]) : 90;
+    if (!widthGiven && tempType.length < parts.length) {
+      sayLine(ctx.whisperString, tr('messages.coneFloat'));
+    }
     if (!isNumber(o.coneWidth)) {
       sayLine(ctx.whisperString, tr('messages.coneWidth'));
       o.coneWidth = 90;

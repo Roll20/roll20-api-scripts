@@ -194,6 +194,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
     resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
     coneWidth: 'Kunne ikke regne keglens bredde ud, så der bruges en kegle på 90°.',
+    coneFloat:
+      'En kegle starter ved besværgeren og kan ikke svæve, så der bruges en kegle på 90°. Brug --aoeType|5econe til en D&D 5e-kegle.',
     playerColour: 'Kunne ikke bruge spillerens farve til {key}, så standardfarven bruges.',
     gridlessUnits:
       'Enheden "u" på et kort uden gitter: radius regnes ud i pixels og bliver sandsynligvis meget mindre end ventet.',

@@ -194,6 +194,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
     resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
     coneWidth: '円錐形の幅を求められなかったため、90°の円錐形を使います。',
+    coneFloat:
+      '円錐形は術者から始まり、浮動にはできないため、90°の円錐形を使います。D&D 5e の円錐形には --aoeType|5econe を使ってください。',
     playerColour: '{key} にプレイヤーの色を使えなかったため、デフォルトの色を使います。',
     gridlessUnits:
       'グリッドのないマップで単位「u」が使われています。半径はピクセルで計算されるため、予想よりかなり小さくなるでしょう。',

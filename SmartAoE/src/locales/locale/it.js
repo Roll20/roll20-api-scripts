@@ -196,6 +196,8 @@ const TRANSLATION = {
     resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
     resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
     coneWidth: 'Impossibile calcolare l’ampiezza del cono, quindi si usa un cono di 90°.',
+    coneFloat:
+      'Un cono parte dall’incantatore e non può essere fluttuante, quindi si usa un cono di 90°. Per un cono di D&D 5e, usa --aoeType|5econe.',
     playerColour: 'Impossibile usare il colore del giocatore per {key}, quindi si usa il colore predefinito.',
     gridlessUnits:
       'Unità «u» su una mappa senza griglia: il raggio viene calcolato in pixel e sarà probabilmente molto più piccolo del previsto.',
