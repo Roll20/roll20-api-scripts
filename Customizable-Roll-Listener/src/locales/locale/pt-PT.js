@@ -256,7 +256,7 @@ const TRANSLATION = {
     options:
       'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Pode usar nomes em vez de IDs.',
     placeholders:
-      'Os comandos podem utilizar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+      'Os comandos podem utilizar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
     handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
   },
   store: {
@@ -396,6 +396,8 @@ const TRANSLATION = {
       colDesc: 'Substituído por',
       who: 'O nome apresentado no chat.',
       character: 'O nome da personagem no modelo de lançamento, ou o nome apresentado no chat.',
+      characterid:
+        'O ID da personagem que fez o lançamento, para quando várias personagens têm o mesmo nome. Vazio quando a ficha indica apenas um nome e este pode corresponder a mais do que uma personagem.',
       player: 'O nome de apresentação do jogador.',
       template: 'O nome do modelo de lançamento.',
       total: 'O total do lançamento que correspondeu (ou do primeiro lançamento).',

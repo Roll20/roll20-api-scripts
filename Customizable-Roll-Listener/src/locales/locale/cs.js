@@ -254,7 +254,7 @@ const TRANSLATION = {
     options:
       'Volby: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands. Místo ID lze používat názvy.',
     placeholders:
-      'Příkazy mohou používat ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
+      'Příkazy mohou používat ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
     handouts: 'Podklad „{help}“ vše vysvětluje; podklad „{deck}“ obsahuje tlačítka.',
   },
   store: {
@@ -392,6 +392,8 @@ const TRANSLATION = {
       colDesc: 'Nahradí se',
       who: 'Jméno zobrazené v chatu.',
       character: 'Jméno postavy ze šablony hodu, nebo jméno zobrazené v chatu.',
+      characterid:
+        'ID postavy, která házela, pro případ, že má více postav stejné jméno. Prázdné, když list uvádí jen jméno a to může patřit více postavám.',
       player: 'Zobrazované jméno hráče.',
       template: 'Název šablony hodu.',
       total: 'Součet hodu, který odpovídal (nebo prvního hodu).',

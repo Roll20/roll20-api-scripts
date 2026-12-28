@@ -254,7 +254,7 @@ const TRANSLATION = {
     options:
       '옵션: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name, --commands. ID 대신 이름을 써도 됩니다.',
     placeholders:
-      '명령어에는 ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
+      '명령어에는 ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
     handouts: '"{help}" 핸드아웃에 모든 설명이 있고, "{deck}" 핸드아웃에는 버튼이 있습니다.',
   },
   store: {
@@ -391,6 +391,8 @@ const TRANSLATION = {
       colDesc: '치환되는 값',
       who: '채팅에 표시되는 이름.',
       character: '롤 템플릿의 캐릭터 이름, 또는 채팅에 표시되는 이름.',
+      characterid:
+        '굴린 캐릭터의 ID. 이름이 같은 캐릭터가 여럿일 때 씁니다. 시트가 이름만 제공하고 그 이름에 해당하는 캐릭터가 둘 이상일 수 있으면 비어 있습니다.',
       player: '플레이어의 표시 이름.',
       template: '롤 템플릿 이름.',
       total: '일치한 굴림(또는 첫 번째 굴림)의 합계.',

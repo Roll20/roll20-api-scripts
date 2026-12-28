@@ -258,7 +258,7 @@ const TRANSLATION = {
     options:
       'Параметри: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name і --commands. Замість ID можна вказувати імена.',
     placeholders:
-      'У командах можна використовувати ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} і ${field:name}.',
+      'У командах можна використовувати ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} і ${field:name}.',
     handouts: 'У роздатковому матеріалі «{help}» усе докладно пояснено, а в «{deck}» є кнопки.',
   },
   store: {
@@ -396,6 +396,8 @@ const TRANSLATION = {
       colDesc: 'Замінюється на',
       who: 'Ім’я, показане в чаті.',
       character: 'Ім’я персонажа з шаблону кидка або ім’я, показане в чаті.',
+      characterid:
+        'ID персонажа, який зробив кидок, — на випадок, коли кілька персонажів мають однакове ім’я. Порожньо, якщо аркуш передає лише ім’я і воно може належати кільком персонажам.',
       player: 'Відображуване ім’я гравця.',
       template: 'Ім’я шаблону кидка.',
       total: 'Сума кидка, що підійшов (або першого кидка).',

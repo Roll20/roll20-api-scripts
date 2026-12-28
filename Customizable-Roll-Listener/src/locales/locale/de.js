@@ -257,7 +257,7 @@ const TRANSLATION = {
     options:
       'Optionen: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name und --commands. Statt IDs können Namen verwendet werden.',
     placeholders:
-      'Befehle können ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} und ${field:name} verwenden.',
+      'Befehle können ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} und ${field:name} verwenden.',
     handouts: 'Das Handout „{help}“ erklärt alles; das Handout „{deck}“ enthält Schaltflächen.',
   },
   store: {
@@ -396,6 +396,8 @@ const TRANSLATION = {
       colDesc: 'Ersetzt durch',
       who: 'Der im Chat angezeigte Name.',
       character: 'Der Charaktername aus der Wurfvorlage oder der im Chat angezeigte Name.',
+      characterid:
+        'Die ID des Charakters, der gewürfelt hat, falls mehrere Charaktere denselben Namen haben. Leer, wenn der Bogen nur einen Namen angibt und dieser mehr als einen Charakter meinen könnte.',
       player: 'Der Anzeigename des Spielers.',
       template: 'Der Name der Wurfvorlage.',
       total: 'Die Summe des passenden Wurfs (oder des ersten Wurfs).',

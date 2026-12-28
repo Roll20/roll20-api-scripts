@@ -258,7 +258,7 @@ const TRANSLATION = {
     options:
       'Параметры: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name и --commands. Вместо ID можно указывать имена.',
     placeholders:
-      'В командах можно использовать ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} и ${field:name}.',
+      'В командах можно использовать ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} и ${field:name}.',
     handouts: 'В раздаточном материале «{help}» всё подробно объяснено, а в «{deck}» есть кнопки.',
   },
   store: {
@@ -396,6 +396,8 @@ const TRANSLATION = {
       colDesc: 'Заменяется на',
       who: 'Имя, показанное в чате.',
       character: 'Имя персонажа из шаблона броска или имя, показанное в чате.',
+      characterid:
+        'ID персонажа, сделавшего бросок, на случай если у нескольких персонажей одинаковое имя. Пусто, если лист передаёт только имя, а оно может относиться к нескольким персонажам.',
       player: 'Отображаемое имя игрока.',
       template: 'Имя шаблона броска.',
       total: 'Сумма подошедшего броска (или первого броска).',

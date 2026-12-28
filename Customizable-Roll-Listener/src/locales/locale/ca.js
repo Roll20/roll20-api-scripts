@@ -257,7 +257,7 @@ const TRANSLATION = {
     options:
       'Opcions: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Es poden fer servir noms en lloc d’ID.',
     placeholders:
-      'Les ordres poden fer servir ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+      'Les ordres poden fer servir ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
     handouts: 'El document "{help}" ho explica tot; el document "{deck}" té botons.',
   },
   store: {
@@ -397,6 +397,8 @@ const TRANSLATION = {
       colDesc: 'Se substitueix per',
       who: 'El nom que es mostra al xat.',
       character: 'El nom del personatge de la plantilla de tirada, o el nom que es mostra al xat.',
+      characterid:
+        'L’ID del personatge que ha tirat, per a quan hi ha personatges amb el mateix nom. És buit quan el full només dona un nom i podria correspondre a més d’un personatge.',
       player: 'El nom visible del jugador.',
       template: 'El nom de la plantilla de tirada.',
       total: 'El total de la tirada que ha coincidit (o de la primera tirada).',

@@ -256,7 +256,7 @@ const TRANSLATION = {
     options:
       'Valitsimet: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ja --commands. ID-tunnusten sijaan voi käyttää nimiä.',
     placeholders:
-      'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
+      'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
     handouts: 'Moniste ”{help}” selittää kaiken; monisteessa ”{deck}” on painikkeet.',
   },
   store: {
@@ -394,6 +394,8 @@ const TRANSLATION = {
       colDesc: 'Korvataan tällä',
       who: 'Chatissa näkyvä nimi.',
       character: 'Hahmon nimi heittopohjasta tai chatissa näkyvä nimi.',
+      characterid:
+        'Heittäneen hahmon ID, jos usealla hahmolla on sama nimi. Tyhjä, kun lomake antaa vain nimen ja se voi tarkoittaa useampaa kuin yhtä hahmoa.',
       player: 'Pelaajan näyttönimi.',
       template: 'Heittopohjan nimi.',
       total: 'Täsmänneen heiton (tai ensimmäisen heiton) summa.',

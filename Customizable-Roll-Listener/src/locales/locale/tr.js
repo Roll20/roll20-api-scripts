@@ -256,7 +256,7 @@ const TRANSLATION = {
     options:
       'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ve --commands. Kimlik yerine ad kullanılabilir.',
     placeholders:
-      'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
+      'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
     handouts: '"{help}" belgesi her şeyi açıklar; "{deck}" belgesinde düğmeler bulunur.',
   },
   store: {
@@ -395,6 +395,8 @@ const TRANSLATION = {
       colDesc: 'Yerine gelen',
       who: 'Sohbette görünen ad.',
       character: 'Atış şablonundaki karakter adı veya sohbette görünen ad.',
+      characterid:
+        'Atışı yapan karakterin kimliği (ID); aynı adı taşıyan karakterler olduğunda kullanılır. Karakter sayfası yalnızca bir ad veriyorsa ve bu ad birden fazla karaktere ait olabilirse boş kalır.',
       player: 'Oyuncunun görünen adı.',
       template: 'Atış şablonunun adı.',
       total: 'Eşleşen atışın (veya ilk atışın) toplamı.',

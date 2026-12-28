@@ -258,7 +258,7 @@ const TRANSLATION = {
     options:
       'Επιλογές: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name και --commands. Μπορούν να χρησιμοποιηθούν ονόματα αντί για IDs.',
     placeholders:
-      'Οι εντολές μπορούν να χρησιμοποιούν ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} και ${field:name}.',
+      'Οι εντολές μπορούν να χρησιμοποιούν ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} και ${field:name}.',
     handouts: 'Το φυλλάδιο «{help}» εξηγεί τα πάντα· το φυλλάδιο «{deck}» έχει κουμπιά.',
   },
   store: {
@@ -398,6 +398,8 @@ const TRANSLATION = {
       who: 'Το όνομα που εμφανίζεται στη συνομιλία.',
       character:
         'Το όνομα χαρακτήρα από το πρότυπο ζαριάς ή το όνομα που εμφανίζεται στη συνομιλία.',
+      characterid:
+        'Το ID του χαρακτήρα που έκανε τη ζαριά, για όταν χαρακτήρες έχουν το ίδιο όνομα. Κενό όταν το φύλλο δίνει μόνο ένα όνομα και αυτό μπορεί να αντιστοιχεί σε περισσότερους από έναν χαρακτήρες.',
       player: 'Το εμφανιζόμενο όνομα του παίκτη.',
       template: 'Το όνομα του προτύπου ζαριάς.',
       total: 'Το σύνολο της ζαριάς που ταίριαξε (ή της πρώτης ζαριάς).',

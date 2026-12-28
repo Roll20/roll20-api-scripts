@@ -256,7 +256,7 @@ const TRANSLATION = {
     options:
       'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
     placeholders:
-      'Los comandos pueden usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
+      'Los comandos pueden usar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
     handouts: 'El documento "{help}" lo explica todo; el documento "{deck}" tiene botones.',
   },
   store: {
@@ -397,6 +397,8 @@ const TRANSLATION = {
       who: 'El nombre que se muestra en el chat.',
       character:
         'El nombre del personaje de la plantilla de tirada, o el nombre que se muestra en el chat.',
+      characterid:
+        'El ID del personaje que hizo la tirada, para cuando varios personajes comparten nombre. Queda vacío si la hoja solo da un nombre y este podría corresponder a más de un personaje.',
       player: 'El nombre visible del jugador.',
       template: 'El nombre de la plantilla de tirada.',
       total: 'El total de la tirada que coincidió (o de la primera tirada).',

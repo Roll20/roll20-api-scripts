@@ -258,7 +258,7 @@ const TRANSLATION = {
     options:
       'Options : --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name et --commands. Les noms peuvent remplacer les ID.',
     placeholders:
-      'Les commandes peuvent utiliser ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
+      'Les commandes peuvent utiliser ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
     handouts: 'Le document « {help} » explique tout ; le document « {deck} » contient des boutons.',
   },
   store: {
@@ -398,6 +398,8 @@ const TRANSLATION = {
       colDesc: 'Remplacée par',
       who: 'Le nom affiché dans le chat.',
       character: 'Le nom du personnage tiré du modèle de jet, ou le nom affiché dans le chat.',
+      characterid:
+        'L’ID du personnage qui a lancé les dés, utile quand des personnages portent le même nom. Vide quand la fiche ne donne qu’un nom et que celui-ci peut désigner plusieurs personnages.',
       player: 'Le nom d’affichage du joueur.',
       template: 'Le nom du modèle de jet.',
       total: 'Le total du jet correspondant (ou du premier jet).',

@@ -239,6 +239,7 @@ export function buildHelpHtml(locale) {
   const placeholders = [
     'who',
     'character',
+    'characterid',
     'player',
     'template',
     'total',

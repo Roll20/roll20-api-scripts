@@ -256,7 +256,7 @@ const TRANSLATION = {
     options:
       'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
     placeholders:
-      'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+      'Polecenia mogą używać ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
     handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
   },
   store: {
@@ -395,6 +395,8 @@ const TRANSLATION = {
       colDesc: 'Zastępowany przez',
       who: 'Nazwa wyświetlana na czacie.',
       character: 'Nazwa postaci z szablonu rzutu lub nazwa wyświetlana na czacie.',
+      characterid:
+        'ID postaci, która wykonała rzut, na wypadek gdy kilka postaci ma tę samą nazwę. Puste, gdy karta podaje tylko nazwę, a może ona oznaczać więcej niż jedną postać.',
       player: 'Wyświetlana nazwa gracza.',
       template: 'Nazwa szablonu rzutu.',
       total: 'Suma pasującego rzutu (lub pierwszego rzutu).',

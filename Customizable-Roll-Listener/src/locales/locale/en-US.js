@@ -254,7 +254,7 @@ export default {
     options:
       'Options: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name and --commands. Names may be used instead of IDs.',
     placeholders:
-      'Commands can use ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
+      'Commands can use ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
     handouts: 'The "{help}" handout explains everything; the "{deck}" handout has buttons.',
   },
   store: {
@@ -391,6 +391,8 @@ export default {
       colDesc: 'Replaced with',
       who: 'The name shown in chat.',
       character: 'The character name from the roll template, or the name shown in chat.',
+      characterid:
+        'The ID of the character who rolled, for when characters share a name. Empty when the sheet gives only a name and it could mean more than one character.',
       player: 'The player’s display name.',
       template: 'The roll template name.',
       total: 'The total of the roll that matched (or the first roll).',

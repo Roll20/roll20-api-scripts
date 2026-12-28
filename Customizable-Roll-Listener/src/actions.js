@@ -10,6 +10,29 @@ const lastFired = new Map();
 const recentFires = new Map();
 
 /**
+ * Works out the ID of the character who rolled. D&D 2024 (Beacon) rolls and
+ * clicks on a legacy sheet carry it. A legacy sheet's macros and token actions
+ * only give a name, which counts when it can mean one character: the only one
+ * so called, or the only one the roller controls.
+ *
+ * @param {object} message Analysed message.
+ * @returns {string} Character ID, or '' when it is not certain.
+ */
+export function rollerCharacterId(message) {
+  if (message.characterId) {
+    return message.characterId;
+  }
+  const named = message.character ? findObjs({ _type: 'character', name: message.character }) : [];
+  if (named.length === 1) {
+    return named[0].id;
+  }
+  const own = named.filter((character) =>
+    toText(character.get('controlledby')).split(',').includes(message.playerId)
+  );
+  return own.length === 1 ? own[0].id : '';
+}
+
+/**
  * Builds the values placeholders are replaced with.
  *
  * @param {object} message Analysed message.
@@ -23,6 +46,10 @@ export function buildPlaceholderValues(message, verdict, listenerName) {
   return {
     who: message.who,
     character: message.character,
+    // Looked up only when a command asks for it.
+    get characterid() {
+      return rollerCharacterId(message);
+    },
     player: message.playerName,
     template: message.template,
     total: roll?.total ?? '',

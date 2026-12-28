@@ -255,7 +255,7 @@ const TRANSLATION = {
     options:
       'Opzioni: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Si possono usare i nomi al posto degli ID.',
     placeholders:
-      'I comandi possono usare ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+      'I comandi possono usare ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
     handouts: 'La dispensa "{help}" spiega tutto; la dispensa "{deck}" ha i pulsanti.',
   },
   store: {
@@ -394,6 +394,8 @@ const TRANSLATION = {
       colDesc: 'Sostituito con',
       who: 'Il nome mostrato in chat.',
       character: 'Il nome del personaggio dal template di tiro, o il nome mostrato in chat.',
+      characterid:
+        'L’ID del personaggio che ha tirato, per quando più personaggi hanno lo stesso nome. Vuoto quando la scheda fornisce solo un nome che potrebbe indicare più di un personaggio.',
       player: 'Il nome visualizzato del giocatore.',
       template: 'Il nome del template di tiro.',
       total: 'Il totale del tiro che corrisponde (o del primo tiro).',

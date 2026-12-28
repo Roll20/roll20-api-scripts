@@ -255,7 +255,7 @@ const TRANSLATION = {
     options:
       'Opciók: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands. Az azonosítók helyett nevek is használhatók.',
     placeholders:
-      'A parancsok a következőket használhatják: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
+      'A parancsok a következőket használhatják: ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
     handouts:
       'A(z) „{help}” segédanyag mindent elmagyaráz; a(z) „{deck}” segédanyagon gombok vannak.',
   },
@@ -395,6 +395,8 @@ const TRANSLATION = {
       colDesc: 'Mire cserélődik',
       who: 'A chatben megjelenő név.',
       character: 'A karakter neve a dobássablonból, vagy a chatben megjelenő név.',
+      characterid:
+        'A dobó karakter azonosítója, arra az esetre, ha több karakternek azonos a neve. Üres, ha a lap csak nevet ad meg, és az több karaktert is jelenthet.',
       player: 'A játékos megjelenített neve.',
       template: 'A dobássablon neve.',
       total: 'Az egyező dobás (vagy az első dobás) összege.',

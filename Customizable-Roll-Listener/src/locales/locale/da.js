@@ -253,7 +253,7 @@ const TRANSLATION = {
     options:
       'Valgmuligheder: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name og --commands. Navne kan bruges i stedet for ID’er.',
     placeholders:
-      'Kommandoer kan bruge ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
+      'Kommandoer kan bruge ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
     handouts: 'Handoutet "{help}" forklarer alt; handoutet "{deck}" har knapper.',
   },
   store: {
@@ -390,6 +390,8 @@ const TRANSLATION = {
       colDesc: 'Erstattes med',
       who: 'Navnet vist i chatten.',
       character: 'Figurnavnet fra slagskabelonen eller navnet vist i chatten.',
+      characterid:
+        'ID’et på den figur, der slog, til når flere figurer har samme navn. Tomt, når arket kun angiver et navn, og det kan være mere end én figur.',
       player: 'Spillerens visningsnavn.',
       template: 'Slagskabelonens navn.',
       total: 'Totalen af det slag, der matchede (eller det første slag).',

@@ -252,7 +252,7 @@ const TRANSLATION = {
     options:
       'אפשרויות: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ו--commands. ניתן להשתמש בשמות במקום במזהים.',
     placeholders:
-      'פקודות יכולות להשתמש ב-${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ו-${field:name}.',
+      'פקודות יכולות להשתמש ב-${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ו-${field:name}.',
     handouts: 'דף המידע "{help}" מסביר הכול; בדף המידע "{deck}" יש לחצנים.',
   },
   store: {
@@ -388,6 +388,8 @@ const TRANSLATION = {
       colDesc: 'מוחלף ב',
       who: "השם שמוצג בצ'אט.",
       character: "שם הדמות מתבנית ההטלה, או השם שמוצג בצ'אט.",
+      characterid:
+        'המזהה של הדמות שהטילה, למקרה שכמה דמויות חולקות שם. ריק כשהגיליון מספק רק שם והוא יכול להתאים ליותר מדמות אחת.',
       player: 'שם התצוגה של השחקן.',
       template: 'שם תבנית ההטלה.',
       total: 'הסכום של ההטלה שהתאימה (או של ההטלה הראשונה).',

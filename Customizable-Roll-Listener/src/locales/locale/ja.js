@@ -254,7 +254,7 @@ const TRANSLATION = {
     options:
       'オプション: --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name、--commands。ID の代わりに名前も使えます。',
     placeholders:
-      'コマンドでは ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
+      'コマンドでは ${who}、${character}、${characterid}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
     handouts:
       'ハンドアウト「{help}」にすべての説明があり、ハンドアウト「{deck}」にはボタンがあります。',
   },
@@ -393,6 +393,8 @@ const TRANSLATION = {
       colDesc: '置き換えられる内容',
       who: 'チャットに表示される名前。',
       character: 'ロールテンプレートのキャラクター名、またはチャットに表示される名前。',
+      characterid:
+        'ロールしたキャラクターの ID。同じ名前のキャラクターが複数いる場合に使います。シートから名前しか得られず、該当するキャラクターが複数ありうる場合は空になります。',
       player: 'プレイヤーの表示名。',
       template: 'ロールテンプレート名。',
       total: '一致したロール（または最初のロール）の合計。',

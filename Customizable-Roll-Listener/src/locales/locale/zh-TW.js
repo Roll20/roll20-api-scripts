@@ -252,7 +252,7 @@ const TRANSLATION = {
     options:
       '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。可用名稱代替 ID。',
     placeholders:
-      '指令中可使用 ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
+      '指令中可使用 ${who}、${character}、${characterid}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
     handouts: '「{help}」講義說明了一切；「{deck}」講義提供按鈕。',
   },
   store: {
@@ -388,6 +388,8 @@ const TRANSLATION = {
       colDesc: '替換為',
       who: '聊天中顯示的名稱。',
       character: '擲骰模板中的角色名稱，或聊天中顯示的名稱。',
+      characterid:
+        '擲骰角色的 ID，用於多個角色同名的情況。若角色卡只提供名稱，且該名稱可能對應多個角色，則為空白。',
       player: '玩家的顯示名稱。',
       template: '擲骰模板名稱。',
       total: '符合條件的擲骰（或第一次擲骰）的總值。',

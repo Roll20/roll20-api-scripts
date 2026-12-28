@@ -257,7 +257,7 @@ const TRANSLATION = {
     options:
       "Opsies: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Name kan in plaas van ID's gebruik word.",
     placeholders:
-      'Bevele kan ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
+      'Bevele kan ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
     handouts: 'Die uitdeelstuk "{help}" verduidelik alles; die uitdeelstuk "{deck}" het knoppies.',
   },
   store: {
@@ -395,6 +395,8 @@ const TRANSLATION = {
       colDesc: 'Vervang met',
       who: 'Die naam wat in die klets gewys word.',
       character: 'Die karakternaam uit die rolsjabloon, of die naam wat in die klets gewys word.',
+      characterid:
+        "Die ID van die karakter wat gegooi het, vir wanneer karakters dieselfde naam het. Leeg wanneer die blad net 'n naam gee en dit meer as een karakter kan wees.",
       player: 'Die speler se vertoonnaam.',
       template: 'Die rolsjabloon se naam.',
       total: 'Die totaal van die rol wat gepas het (of die eerste rol).',

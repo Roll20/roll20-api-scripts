@@ -256,7 +256,7 @@ const TRANSLATION = {
     options:
       'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. É possível usar nomes em vez de IDs.',
     placeholders:
-      'Os comandos podem usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+      'Os comandos podem usar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
     handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
   },
   store: {
@@ -396,6 +396,8 @@ const TRANSLATION = {
       colDesc: 'Substituído por',
       who: 'O nome mostrado no chat.',
       character: 'O nome do personagem no modelo de rolagem, ou o nome mostrado no chat.',
+      characterid:
+        'O ID do personagem que fez a rolagem, para quando vários personagens têm o mesmo nome. Vazio quando a ficha informa apenas um nome e ele pode corresponder a mais de um personagem.',
       player: 'O nome de exibição do jogador.',
       template: 'O nome do modelo de rolagem.',
       total: 'O total da rolagem que correspondeu (ou da primeira rolagem).',

@@ -259,7 +259,7 @@ const TRANSLATION = {
     options:
       'Opties: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Namen mogen in plaats van ID’s worden gebruikt.',
     placeholders:
-      'Commando’s kunnen ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
+      'Commando’s kunnen ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
     handouts: 'De handout "{help}" legt alles uit; de handout "{deck}" heeft knoppen.',
   },
   store: {
@@ -398,6 +398,8 @@ const TRANSLATION = {
       colDesc: 'Vervangen door',
       who: 'De naam die in de chat staat.',
       character: 'De personagenaam uit het rolsjabloon, of de naam die in de chat staat.',
+      characterid:
+        'Het ID van het personage dat gooide, voor als personages dezelfde naam hebben. Leeg als het blad alleen een naam geeft en die bij meer dan één personage kan horen.',
       player: 'De weergavenaam van de speler.',
       template: 'De naam van het rolsjabloon.',
       total: 'Het totaal van de worp die overeenkwam (of de eerste worp).',

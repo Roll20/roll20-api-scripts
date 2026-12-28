@@ -254,7 +254,7 @@ const TRANSLATION = {
     options:
       'Alternativ: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands. Namn kan användas i stället för ID.',
     placeholders:
-      'Kommandon kan använda ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} och ${field:name}.',
+      'Kommandon kan använda ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} och ${field:name}.',
     handouts: 'Handouten "{help}" förklarar allt; handouten "{deck}" har knappar.',
   },
   store: {
@@ -393,6 +393,8 @@ const TRANSLATION = {
       colDesc: 'Ersätts med',
       who: 'Namnet som visas i chatten.',
       character: 'Karaktärsnamnet från slagmallen, eller namnet som visas i chatten.',
+      characterid:
+        'ID:t för karaktären som slog, för när flera karaktärer har samma namn. Tomt när formuläret bara anger ett namn och det kan gälla mer än en karaktär.',
       player: 'Spelarens visningsnamn.',
       template: 'Slagmallens namn.',
       total: 'Summan av slaget som matchade (eller det första slaget).',
