@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from version 2.0.0; versions 1.0 and 1.1 used two-part numbers.
 
+## [2.3.0] - 2026-12-28
+
+### Added
+
+- A `${characterid}` placeholder: the ID of the character who rolled, so a command can pass the right character to another Mod when two share a name. Rolls clicked on the D&D 2014 and 2024 sheets carry the ID. A typed macro or token action on the 2014 sheet gives only a name, so it is filled in when one character has that name, or when the player who rolled controls only one of them; otherwise it is left empty.
+
+### Fixed
+
+- Rolls from the D&D 5E by Roll20 (2014) sheet are recognised as the character's, not the player's. Unless the player speaks as the character, Roll20 sends the roll under the player's name, and the sheet writes the character's name after the template, where CRL did not look. `${character}` and `--who` now use the character for every roll from that sheet, and macros and token actions also fill in `${characterid}`.
+
 ## [2.2.0] - 2026-12-13
 
 Customizable Roll Listener gets the house look shared by MidNiteShadow7's Mods (an optional ready message, language buttons in the Help handout and the Mod icon on every chat card), and checks only the d20 a D&D 5E (2014) sheet keeps.

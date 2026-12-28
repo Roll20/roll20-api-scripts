@@ -19,13 +19,13 @@ The script file keeps version 1's name, `CRL.js`, so One-Click upgrades replace 
 
 ```bash
 npm install
-npm run build -- --no-bump   # build CRL.js and 2.2.0/CRL.js without changing the version
+npm run build -- --no-bump   # build CRL.js and 2.3.0/CRL.js without changing the version
 npm test                     # run every suite against src/ and the built bundle
 npm run coverage             # run the tests and write coverage/lcov.info for SonarQube
 npm run format               # Prettier
 ```
 
-`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.2.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
+`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.3.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
 
 ## Module Responsibilities
 
@@ -108,7 +108,7 @@ Beacon sheets (D&D 2024) send `advancedroll` messages with no `inlinerolls` or `
 
 `splitCommands` sends each line separately, but joins lines while a `{{` is unclosed (joined with newlines for `!` commands, spaces otherwise). `fillPlaceholders` only replaces known `${name}` and `${field:key}` placeholders, so `{{ }}` and other mods' syntax are untouched; values have line breaks removed.
 
-`resolveSpeaker('roller')` looks up a character by the template's character name, then the speaker name, and falls back to `player|id`, then `CRL`.
+`resolveSpeaker('roller')` looks up a character by the roll's character name (a template field, or the `charname=` the 2014 sheet writes after its template), then the speaker name, and falls back to `player|id`, then `CRL`.
 
 Loop protection: messages from `playerid === 'API'` with speaker `CRL` or the script name are ignored. Every match is recorded; a listener matching more than `LOOP_LIMIT` (20) times in `LOOP_WINDOW_MS` (10 s) is switched off and the GMs are warned.
 

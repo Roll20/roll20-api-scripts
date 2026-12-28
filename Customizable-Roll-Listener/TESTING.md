@@ -41,7 +41,7 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 
 ## Setup
 
-- [ ] Install `CRL.js` and save. The API console shows `-=> Customizable Roll Listener v2.2.0 … <=-` with no errors.
+- [ ] Install `CRL.js` and save. The API console shows `-=> Customizable Roll Listener v2.3.0 … <=-` with no errors.
 - [ ] A `!crl` command sent by another Mod (for example a ScriptCards `--@crl|list`) works, and its reply is whispered to the GM.
 - [ ] On a fresh install the GM receives the welcome card (Menu, New Listener, Help, Settings); each button works.
 - [ ] Restart the sandbox: no card. Turn on **Show the ready message at load** (Settings or the One-Click checkbox) and restart: the ready card appears; **Hide at load** turns it off.
@@ -91,6 +91,7 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 - [ ] `/em waves` with `--types emote --text waves`.
 - [ ] `--speaker roller`: `/em` lines appear as the character who rolled.
 - [ ] Placeholders: `/em ${character} rolled ${total} with ${field:rname}`.
+- [ ] D&D 2014 sheet, speaking as the player: click an attack on the sheet, then roll it with `%{Name|repeating_attack_$0_attack}`. `${character}` is the character, not the player, and `${characterid}` is its ID both times.
 - [ ] `--cooldown 10` waits ten seconds between triggers. `--stop on` stops later listeners.
 - [ ] A ScriptCards or Group Check output triggers listeners with **Listen to Other Mods** on, and not with it off.
 - [ ] A listener whose commands trigger itself (`--text hello --speaker roller --commands /em hello`) is switched off with a warning.

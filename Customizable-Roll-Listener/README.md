@@ -2,7 +2,7 @@
 
 Run chat commands automatically when a matching roll or message appears in chat. Play a sound on a critical hit, roll on a fumble table on a natural 1, post a reminder when a character uses a certain attack, react to a rollable table result, and so on.
 
-- **Version:** 2.2.0
+- **Version:** 2.3.0
 - **Authors:** Scott C. (original), The Aaron (version 1.1 fixes), MidNiteShadow7 (version 2)
 - **Dependencies:** none
 - **Command:** `!crl` (GM only; other Mods such as ScriptCards can send it too, and replies go to the GM)
@@ -50,7 +50,7 @@ A listener triggers when **every** filter it has matches. Empty filters match ev
 | Text                  | `--text`      | Every piece of text (separated by `&&`) appears. Case is ignored. Roll totals, rollable table results and the message's raw content count as text (see [The Inspector](#the-inspector)). `##` stands for an inline roll.                         |
 | Excluded text         | `--exclude`   | None of these pieces of text (separated by `&&`) appears. Searched like `--text`, so `--text sword --exclude dagger` skips daggers.                                                                                                              |
 | Text mode             | `--regex`     | `on` reads the text, and the excluded text, as regular expressions.                                                                                                                                                                              |
-| Speakers / characters | `--who`       | The name shown in chat, or the character name in the roll template, is listed (comma separated).                                                                                                                                                 |
+| Speakers / characters | `--who`       | The name shown in chat, or the character name in the roll, is listed (comma separated).                                                                                                                                                          |
 | Players               | `--players`   | The sending player's display name is listed (comma separated).                                                                                                                                                                                   |
 | Template fields       | `--fields`    | Every field condition (separated by `&&`) holds: `name=value` (is), `name!=value` (is not), `name~text` (contains), `name!~text` (does not contain). See [Template Fields](#template-fields).                                                    |
 | Roll result           | `--results`   | `crit` (highest face or `cs` range), `fumble` (a 1 or `cf` range), `success` (a die meets the target written into the roll, such as `1d20>15`), `fail` (a roll with a target and no successes). See [Success and Failure](#success-and-failure). |
@@ -136,19 +136,20 @@ Leave a value empty, or use `-`, to clear it.
 
 These are replaced in a listener's commands when it triggers:
 
-| Placeholder     | Replaced with                                                   |
-| --------------- | --------------------------------------------------------------- |
-| `${who}`        | The name shown in chat.                                         |
-| `${character}`  | The character name from the roll template, or the name in chat. |
-| `${player}`     | The player's display name.                                      |
-| `${template}`   | The roll template name.                                         |
-| `${total}`      | The total of the roll that matched (or the first roll).         |
-| `${natural}`    | The natural d20 (or first die) of that roll.                    |
-| `${result}`     | `crit`, `fumble`, `success` or `fail`, when one was asked for.  |
-| `${expression}` | The roll expression, such as `1d20+5`.                          |
-| `${table}`      | Rollable table results of that roll.                            |
-| `${listener}`   | The listener's name.                                            |
-| `${field:name}` | A roll template field, such as `${field:rname}`.                |
+| Placeholder      | Replaced with                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `${who}`         | The name shown in chat.                                                                                                                                 |
+| `${character}`   | The character name given in the roll, or the name in chat.                                                                                              |
+| `${characterid}` | The ID of the character who rolled, for when characters share a name. Empty when the sheet gives only a name and it could mean more than one character. |
+| `${player}`      | The player's display name.                                                                                                                              |
+| `${template}`    | The roll template name.                                                                                                                                 |
+| `${total}`       | The total of the roll that matched (or the first roll).                                                                                                 |
+| `${natural}`     | The natural d20 (or first die) of that roll.                                                                                                            |
+| `${result}`      | `crit`, `fumble`, `success` or `fail`, when one was asked for.                                                                                          |
+| `${expression}`  | The roll expression, such as `1d20+5`.                                                                                                                  |
+| `${table}`       | Rollable table results of that roll.                                                                                                                    |
+| `${listener}`    | The listener's name.                                                                                                                                    |
+| `${field:name}`  | A roll template field, such as `${field:rname}`.                                                                                                        |
 
 ## Commands
 
@@ -215,7 +216,7 @@ Mods only see Beacon rolls in the newer (v1.5 / Experimental) Mod sandbox. Use `
 ## For Other Mods
 
 ```js
-CRL.version; // "2.2.0"
+CRL.version; // "2.3.0"
 CRL.analyse(msg); // how listeners see a chat message
 CRL.matches(msg); // names of the listeners a message would trigger
 CRL.onMatch(({ id, listener, message, verdict }) => {}); // called when a listener triggers
