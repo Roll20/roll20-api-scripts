@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Customizable Roll Listener
  * Script: CRL.js
- * Version: 2.2.0
- * Built: 2026-12-12T13:33:18.374Z
+ * Version: 2.3.0
+ * Built: 2026-12-28T18:14:53.995Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -382,6 +382,21 @@ const CustomizableRollListenerMod = (() => {
 
   // Template fields that hold the rolling character's name on common sheets.
   const CHARACTER_FIELDS = ['charname', 'character_name', 'character', 'actor'];
+
+  /**
+   * Reads the character name the D&D 5E by Roll20 (2014) sheet writes after its
+   * template fields (`… {{range=150 feet}} charname=Alice`). Chat doesn't show
+   * it, and the roll is sent under the player's name unless they speak as the
+   * character.
+   *
+   * @param {string} content Message content with a roll template.
+   * @returns {string} Name, or ''.
+   */
+  function trailingCharacterName(content) {
+    const tail = content.slice(content.lastIndexOf('}}') + 2);
+    const at = ` ${tail}`.indexOf(' charname=');
+    return at < 0 ? '' : tail.slice(at + 'charname='.length).trim();
+  }
 
   /**
    * Compares two numbers with a Roll20 comparison operator.
@@ -793,7 +808,9 @@ const CustomizableRollListenerMod = (() => {
       markUnkeptRolls(fields, rolls);
     }
     const who = stripGmSuffix(msg?.who);
-    const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
+    const characterField =
+      CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean) ||
+      (template && trailingCharacterName(content));
     let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;
 
     if (rolls.length === 0 && isRecord(msg?.rolls)) {
@@ -833,8 +850,8 @@ const CustomizableRollListenerMod = (() => {
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
-  const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T13:33:18.374Z';
+  const SCRIPT_VERSION = '2.3.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-28T18:14:53.995Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1010,6 +1027,31 @@ const CustomizableRollListenerMod = (() => {
   const recentFires = new Map();
 
   /**
+   * Works out the ID of the character who rolled. D&D 2024 (Beacon) rolls and
+   * clicks on a legacy sheet carry it. A legacy sheet's macros and token actions
+   * only give a name, which counts when it can mean one character: the only one
+   * so called, or the only one the roller controls.
+   *
+   * @param {object} message Analysed message.
+   * @returns {string} Character ID, or '' when it is not certain.
+   */
+  function rollerCharacterId(message) {
+    if (message.characterId) {
+      return message.characterId;
+    }
+    const named = message.character
+      ? findObjs({ _type: 'character', name: message.character })
+      : [];
+    if (named.length === 1) {
+      return named[0].id;
+    }
+    const own = named.filter((character) =>
+      toText(character.get('controlledby')).split(',').includes(message.playerId)
+    );
+    return own.length === 1 ? own[0].id : '';
+  }
+
+  /**
    * Builds the values placeholders are replaced with.
    *
    * @param {object} message Analysed message.
@@ -1023,6 +1065,10 @@ const CustomizableRollListenerMod = (() => {
     return {
       who: message.who,
       character: message.character,
+      // Looked up only when a command asks for it.
+      get characterid() {
+        return rollerCharacterId(message);
+      },
       player: message.playerName,
       template: message.template,
       total: roll?.total ?? '',
@@ -1433,7 +1479,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         "Opsies: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Name kan in plaas van ID's gebruik word.",
       placeholders:
-        'Bevele kan ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
+        'Bevele kan ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
       handouts:
         'Die uitdeelstuk "{help}" verduidelik alles; die uitdeelstuk "{deck}" het knoppies.',
     },
@@ -1572,6 +1618,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Vervang met',
         who: 'Die naam wat in die klets gewys word.',
         character: 'Die karakternaam uit die rolsjabloon, of die naam wat in die klets gewys word.',
+        characterid:
+          "Die ID van die karakter wat gegooi het, vir wanneer karakters dieselfde naam het. Leeg wanneer die blad net 'n naam gee en dit meer as een karakter kan wees.",
         player: 'Die speler se vertoonnaam.',
         template: 'Die rolsjabloon se naam.',
         total: 'Die totaal van die rol wat gepas het (of die eerste rol).',
@@ -1923,7 +1971,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opcions: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Es poden fer servir noms en lloc d’ID.',
       placeholders:
-        'Les ordres poden fer servir ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+        'Les ordres poden fer servir ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
       handouts: 'El document "{help}" ho explica tot; el document "{deck}" té botons.',
     },
     store: {
@@ -2064,6 +2112,8 @@ const CustomizableRollListenerMod = (() => {
         who: 'El nom que es mostra al xat.',
         character:
           'El nom del personatge de la plantilla de tirada, o el nom que es mostra al xat.',
+        characterid:
+          'L’ID del personatge que ha tirat, per a quan hi ha personatges amb el mateix nom. És buit quan el full només dona un nom i podria correspondre a més d’un personatge.',
         player: 'El nom visible del jugador.',
         template: 'El nom de la plantilla de tirada.',
         total: 'El total de la tirada que ha coincidit (o de la primera tirada).',
@@ -2410,7 +2460,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。可用名稱代替 ID。',
       placeholders:
-        '指令中可使用 ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
+        '指令中可使用 ${who}、${character}、${characterid}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
       handouts: '「{help}」講義說明了一切；「{deck}」講義提供按鈕。',
     },
     store: {
@@ -2546,6 +2596,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: '替換為',
         who: '聊天中顯示的名稱。',
         character: '擲骰模板中的角色名稱，或聊天中顯示的名稱。',
+        characterid:
+          '擲骰角色的 ID，用於多個角色同名的情況。若角色卡只提供名稱，且該名稱可能對應多個角色，則為空白。',
         player: '玩家的顯示名稱。',
         template: '擲骰模板名稱。',
         total: '符合條件的擲骰（或第一次擲骰）的總值。',
@@ -2893,7 +2945,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Volby: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands. Místo ID lze používat názvy.',
       placeholders:
-        'Příkazy mohou používat ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
+        'Příkazy mohou používat ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
       handouts: 'Podklad „{help}“ vše vysvětluje; podklad „{deck}“ obsahuje tlačítka.',
     },
     store: {
@@ -3031,6 +3083,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Nahradí se',
         who: 'Jméno zobrazené v chatu.',
         character: 'Jméno postavy ze šablony hodu, nebo jméno zobrazené v chatu.',
+        characterid:
+          'ID postavy, která házela, pro případ, že má více postav stejné jméno. Prázdné, když list uvádí jen jméno a to může patřit více postavám.',
         player: 'Zobrazované jméno hráče.',
         template: 'Název šablony hodu.',
         total: 'Součet hodu, který odpovídal (nebo prvního hodu).',
@@ -3379,7 +3433,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Valgmuligheder: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name og --commands. Navne kan bruges i stedet for ID’er.',
       placeholders:
-        'Kommandoer kan bruge ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
+        'Kommandoer kan bruge ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
       handouts: 'Handoutet "{help}" forklarer alt; handoutet "{deck}" har knapper.',
     },
     store: {
@@ -3516,6 +3570,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Erstattes med',
         who: 'Navnet vist i chatten.',
         character: 'Figurnavnet fra slagskabelonen eller navnet vist i chatten.',
+        characterid:
+          'ID’et på den figur, der slog, til når flere figurer har samme navn. Tomt, når arket kun angiver et navn, og det kan være mere end én figur.',
         player: 'Spillerens visningsnavn.',
         template: 'Slagskabelonens navn.',
         total: 'Totalen af det slag, der matchede (eller det første slag).',
@@ -3869,7 +3925,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opties: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Namen mogen in plaats van ID’s worden gebruikt.',
       placeholders:
-        'Commando’s kunnen ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
+        'Commando’s kunnen ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
       handouts: 'De handout "{help}" legt alles uit; de handout "{deck}" heeft knoppen.',
     },
     store: {
@@ -4008,6 +4064,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Vervangen door',
         who: 'De naam die in de chat staat.',
         character: 'De personagenaam uit het rolsjabloon, of de naam die in de chat staat.',
+        characterid:
+          'Het ID van het personage dat gooide, voor als personages dezelfde naam hebben. Leeg als het blad alleen een naam geeft en die bij meer dan één personage kan horen.',
         player: 'De weergavenaam van de speler.',
         template: 'De naam van het rolsjabloon.',
         total: 'Het totaal van de worp die overeenkwam (of de eerste worp).',
@@ -4357,7 +4415,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Options: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name and --commands. Names may be used instead of IDs.',
       placeholders:
-        'Commands can use ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
+        'Commands can use ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
       handouts: 'The "{help}" handout explains everything; the "{deck}" handout has buttons.',
     },
     store: {
@@ -4494,6 +4552,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Replaced with',
         who: 'The name shown in chat.',
         character: 'The character name from the roll template, or the name shown in chat.',
+        characterid:
+          'The ID of the character who rolled, for when characters share a name. Empty when the sheet gives only a name and it could mean more than one character.',
         player: 'The player’s display name.',
         template: 'The roll template name.',
         total: 'The total of the roll that matched (or the first roll).',
@@ -4844,7 +4904,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Valitsimet: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ja --commands. ID-tunnusten sijaan voi käyttää nimiä.',
       placeholders:
-        'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
+        'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
       handouts: 'Moniste ”{help}” selittää kaiken; monisteessa ”{deck}” on painikkeet.',
     },
     store: {
@@ -4982,6 +5042,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Korvataan tällä',
         who: 'Chatissa näkyvä nimi.',
         character: 'Hahmon nimi heittopohjasta tai chatissa näkyvä nimi.',
+        characterid:
+          'Heittäneen hahmon ID, jos usealla hahmolla on sama nimi. Tyhjä, kun lomake antaa vain nimen ja se voi tarkoittaa useampaa kuin yhtä hahmoa.',
         player: 'Pelaajan näyttönimi.',
         template: 'Heittopohjan nimi.',
         total: 'Täsmänneen heiton (tai ensimmäisen heiton) summa.',
@@ -5334,7 +5396,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Options : --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name et --commands. Les noms peuvent remplacer les ID.',
       placeholders:
-        'Les commandes peuvent utiliser ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
+        'Les commandes peuvent utiliser ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
       handouts:
         'Le document « {help} » explique tout ; le document « {deck} » contient des boutons.',
     },
@@ -5475,6 +5537,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Remplacée par',
         who: 'Le nom affiché dans le chat.',
         character: 'Le nom du personnage tiré du modèle de jet, ou le nom affiché dans le chat.',
+        characterid:
+          'L’ID du personnage qui a lancé les dés, utile quand des personnages portent le même nom. Vide quand la fiche ne donne qu’un nom et que celui-ci peut désigner plusieurs personnages.',
         player: 'Le nom d’affichage du joueur.',
         template: 'Le nom du modèle de jet.',
         total: 'Le total du jet correspondant (ou du premier jet).',
@@ -5826,7 +5890,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Optionen: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name und --commands. Statt IDs können Namen verwendet werden.',
       placeholders:
-        'Befehle können ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} und ${field:name} verwenden.',
+        'Befehle können ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} und ${field:name} verwenden.',
       handouts: 'Das Handout „{help}“ erklärt alles; das Handout „{deck}“ enthält Schaltflächen.',
     },
     store: {
@@ -5965,6 +6029,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Ersetzt durch',
         who: 'Der im Chat angezeigte Name.',
         character: 'Der Charaktername aus der Wurfvorlage oder der im Chat angezeigte Name.',
+        characterid:
+          'Die ID des Charakters, der gewürfelt hat, falls mehrere Charaktere denselben Namen haben. Leer, wenn der Bogen nur einen Namen angibt und dieser mehr als einen Charakter meinen könnte.',
         player: 'Der Anzeigename des Spielers.',
         template: 'Der Name der Wurfvorlage.',
         total: 'Die Summe des passenden Wurfs (oder des ersten Wurfs).',
@@ -6317,7 +6383,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Επιλογές: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name και --commands. Μπορούν να χρησιμοποιηθούν ονόματα αντί για IDs.',
       placeholders:
-        'Οι εντολές μπορούν να χρησιμοποιούν ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} και ${field:name}.',
+        'Οι εντολές μπορούν να χρησιμοποιούν ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} και ${field:name}.',
       handouts: 'Το φυλλάδιο «{help}» εξηγεί τα πάντα· το φυλλάδιο «{deck}» έχει κουμπιά.',
     },
     store: {
@@ -6457,6 +6523,8 @@ const CustomizableRollListenerMod = (() => {
         who: 'Το όνομα που εμφανίζεται στη συνομιλία.',
         character:
           'Το όνομα χαρακτήρα από το πρότυπο ζαριάς ή το όνομα που εμφανίζεται στη συνομιλία.',
+        characterid:
+          'Το ID του χαρακτήρα που έκανε τη ζαριά, για όταν χαρακτήρες έχουν το ίδιο όνομα. Κενό όταν το φύλλο δίνει μόνο ένα όνομα και αυτό μπορεί να αντιστοιχεί σε περισσότερους από έναν χαρακτήρες.',
         player: 'Το εμφανιζόμενο όνομα του παίκτη.',
         template: 'Το όνομα του προτύπου ζαριάς.',
         total: 'Το σύνολο της ζαριάς που ταίριαξε (ή της πρώτης ζαριάς).',
@@ -6803,7 +6871,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'אפשרויות: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ו--commands. ניתן להשתמש בשמות במקום במזהים.',
       placeholders:
-        'פקודות יכולות להשתמש ב-${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ו-${field:name}.',
+        'פקודות יכולות להשתמש ב-${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ו-${field:name}.',
       handouts: 'דף המידע "{help}" מסביר הכול; בדף המידע "{deck}" יש לחצנים.',
     },
     store: {
@@ -6939,6 +7007,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'מוחלף ב',
         who: "השם שמוצג בצ'אט.",
         character: "שם הדמות מתבנית ההטלה, או השם שמוצג בצ'אט.",
+        characterid:
+          'המזהה של הדמות שהטילה, למקרה שכמה דמויות חולקות שם. ריק כשהגיליון מספק רק שם והוא יכול להתאים ליותר מדמות אחת.',
         player: 'שם התצוגה של השחקן.',
         template: 'שם תבנית ההטלה.',
         total: 'הסכום של ההטלה שהתאימה (או של ההטלה הראשונה).',
@@ -7289,7 +7359,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opciók: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands. Az azonosítók helyett nevek is használhatók.',
       placeholders:
-        'A parancsok a következőket használhatják: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
+        'A parancsok a következőket használhatják: ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
       handouts:
         'A(z) „{help}” segédanyag mindent elmagyaráz; a(z) „{deck}” segédanyagon gombok vannak.',
     },
@@ -7429,6 +7499,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Mire cserélődik',
         who: 'A chatben megjelenő név.',
         character: 'A karakter neve a dobássablonból, vagy a chatben megjelenő név.',
+        characterid:
+          'A dobó karakter azonosítója, arra az esetre, ha több karakternek azonos a neve. Üres, ha a lap csak nevet ad meg, és az több karaktert is jelenthet.',
         player: 'A játékos megjelenített neve.',
         template: 'A dobássablon neve.',
         total: 'Az egyező dobás (vagy az első dobás) összege.',
@@ -7778,7 +7850,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opzioni: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Si possono usare i nomi al posto degli ID.',
       placeholders:
-        'I comandi possono usare ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+        'I comandi possono usare ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
       handouts: 'La dispensa "{help}" spiega tutto; la dispensa "{deck}" ha i pulsanti.',
     },
     store: {
@@ -7917,6 +7989,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Sostituito con',
         who: 'Il nome mostrato in chat.',
         character: 'Il nome del personaggio dal template di tiro, o il nome mostrato in chat.',
+        characterid:
+          'L’ID del personaggio che ha tirato, per quando più personaggi hanno lo stesso nome. Vuoto quando la scheda fornisce solo un nome che potrebbe indicare più di un personaggio.',
         player: 'Il nome visualizzato del giocatore.',
         template: 'Il nome del template di tiro.',
         total: 'Il totale del tiro che corrisponde (o del primo tiro).',
@@ -8265,7 +8339,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'オプション: --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name、--commands。ID の代わりに名前も使えます。',
       placeholders:
-        'コマンドでは ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
+        'コマンドでは ${who}、${character}、${characterid}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
       handouts:
         'ハンドアウト「{help}」にすべての説明があり、ハンドアウト「{deck}」にはボタンがあります。',
     },
@@ -8404,6 +8478,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: '置き換えられる内容',
         who: 'チャットに表示される名前。',
         character: 'ロールテンプレートのキャラクター名、またはチャットに表示される名前。',
+        characterid:
+          'ロールしたキャラクターの ID。同じ名前のキャラクターが複数いる場合に使います。シートから名前しか得られず、該当するキャラクターが複数ありうる場合は空になります。',
         player: 'プレイヤーの表示名。',
         template: 'ロールテンプレート名。',
         total: '一致したロール（または最初のロール）の合計。',
@@ -8752,7 +8828,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         '옵션: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name, --commands. ID 대신 이름을 써도 됩니다.',
       placeholders:
-        '명령어에는 ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
+        '명령어에는 ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
       handouts: '"{help}" 핸드아웃에 모든 설명이 있고, "{deck}" 핸드아웃에는 버튼이 있습니다.',
     },
     store: {
@@ -8889,6 +8965,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: '치환되는 값',
         who: '채팅에 표시되는 이름.',
         character: '롤 템플릿의 캐릭터 이름, 또는 채팅에 표시되는 이름.',
+        characterid:
+          '굴린 캐릭터의 ID. 이름이 같은 캐릭터가 여럿일 때 씁니다. 시트가 이름만 제공하고 그 이름에 해당하는 캐릭터가 둘 이상일 수 있으면 비어 있습니다.',
         player: '플레이어의 표시 이름.',
         template: '롤 템플릿 이름.',
         total: '일치한 굴림(또는 첫 번째 굴림)의 합계.',
@@ -9238,7 +9316,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
       placeholders:
-        'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+        'Polecenia mogą używać ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
       handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
     },
     store: {
@@ -9377,6 +9455,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Zastępowany przez',
         who: 'Nazwa wyświetlana na czacie.',
         character: 'Nazwa postaci z szablonu rzutu lub nazwa wyświetlana na czacie.',
+        characterid:
+          'ID postaci, która wykonała rzut, na wypadek gdy kilka postaci ma tę samą nazwę. Puste, gdy karta podaje tylko nazwę, a może ona oznaczać więcej niż jedną postać.',
         player: 'Wyświetlana nazwa gracza.',
         template: 'Nazwa szablonu rzutu.',
         total: 'Suma pasującego rzutu (lub pierwszego rzutu).',
@@ -9729,7 +9809,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Pode usar nomes em vez de IDs.',
       placeholders:
-        'Os comandos podem utilizar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+        'Os comandos podem utilizar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
       handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
     },
     store: {
@@ -9869,6 +9949,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Substituído por',
         who: 'O nome apresentado no chat.',
         character: 'O nome da personagem no modelo de lançamento, ou o nome apresentado no chat.',
+        characterid:
+          'O ID da personagem que fez o lançamento, para quando várias personagens têm o mesmo nome. Vazio quando a ficha indica apenas um nome e este pode corresponder a mais do que uma personagem.',
         player: 'O nome de apresentação do jogador.',
         template: 'O nome do modelo de lançamento.',
         total: 'O total do lançamento que correspondeu (ou do primeiro lançamento).',
@@ -10220,7 +10302,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. É possível usar nomes em vez de IDs.',
       placeholders:
-        'Os comandos podem usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+        'Os comandos podem usar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
       handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
     },
     store: {
@@ -10360,6 +10442,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Substituído por',
         who: 'O nome mostrado no chat.',
         character: 'O nome do personagem no modelo de rolagem, ou o nome mostrado no chat.',
+        characterid:
+          'O ID do personagem que fez a rolagem, para quando vários personagens têm o mesmo nome. Vazio quando a ficha informa apenas um nome e ele pode corresponder a mais de um personagem.',
         player: 'O nome de exibição do jogador.',
         template: 'O nome do modelo de rolagem.',
         total: 'O total da rolagem que correspondeu (ou da primeira rolagem).',
@@ -10712,7 +10796,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Параметры: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name и --commands. Вместо ID можно указывать имена.',
       placeholders:
-        'В командах можно использовать ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} и ${field:name}.',
+        'В командах можно использовать ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} и ${field:name}.',
       handouts:
         'В раздаточном материале «{help}» всё подробно объяснено, а в «{deck}» есть кнопки.',
     },
@@ -10852,6 +10936,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Заменяется на',
         who: 'Имя, показанное в чате.',
         character: 'Имя персонажа из шаблона броска или имя, показанное в чате.',
+        characterid:
+          'ID персонажа, сделавшего бросок, на случай если у нескольких персонажей одинаковое имя. Пусто, если лист передаёт только имя, а оно может относиться к нескольким персонажам.',
         player: 'Отображаемое имя игрока.',
         template: 'Имя шаблона броска.',
         total: 'Сумма подошедшего броска (или первого броска).',
@@ -11203,7 +11289,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
       placeholders:
-        'Los comandos pueden usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
+        'Los comandos pueden usar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
       handouts: 'El documento "{help}" lo explica todo; el documento "{deck}" tiene botones.',
     },
     store: {
@@ -11344,6 +11430,8 @@ const CustomizableRollListenerMod = (() => {
         who: 'El nombre que se muestra en el chat.',
         character:
           'El nombre del personaje de la plantilla de tirada, o el nombre que se muestra en el chat.',
+        characterid:
+          'El ID del personaje que hizo la tirada, para cuando varios personajes comparten nombre. Queda vacío si la hoja solo da un nombre y este podría corresponder a más de un personaje.',
         player: 'El nombre visible del jugador.',
         template: 'El nombre de la plantilla de tirada.',
         total: 'El total de la tirada que coincidió (o de la primera tirada).',
@@ -11692,7 +11780,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Alternativ: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands. Namn kan användas i stället för ID.',
       placeholders:
-        'Kommandon kan använda ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} och ${field:name}.',
+        'Kommandon kan använda ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} och ${field:name}.',
       handouts: 'Handouten "{help}" förklarar allt; handouten "{deck}" har knappar.',
     },
     store: {
@@ -11831,6 +11919,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Ersätts med',
         who: 'Namnet som visas i chatten.',
         character: 'Karaktärsnamnet från slagmallen, eller namnet som visas i chatten.',
+        characterid:
+          'ID:t för karaktären som slog, för när flera karaktärer har samma namn. Tomt när formuläret bara anger ett namn och det kan gälla mer än en karaktär.',
         player: 'Spelarens visningsnamn.',
         template: 'Slagmallens namn.',
         total: 'Summan av slaget som matchade (eller det första slaget).',
@@ -12181,7 +12271,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ve --commands. Kimlik yerine ad kullanılabilir.',
       placeholders:
-        'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
+        'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
       handouts: '"{help}" belgesi her şeyi açıklar; "{deck}" belgesinde düğmeler bulunur.',
     },
     store: {
@@ -12320,6 +12410,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Yerine gelen',
         who: 'Sohbette görünen ad.',
         character: 'Atış şablonundaki karakter adı veya sohbette görünen ad.',
+        characterid:
+          'Atışı yapan karakterin kimliği (ID); aynı adı taşıyan karakterler olduğunda kullanılır. Karakter sayfası yalnızca bir ad veriyorsa ve bu ad birden fazla karaktere ait olabilirse boş kalır.',
         player: 'Oyuncunun görünen adı.',
         template: 'Atış şablonunun adı.',
         total: 'Eşleşen atışın (veya ilk atışın) toplamı.',
@@ -12672,7 +12764,7 @@ const CustomizableRollListenerMod = (() => {
       options:
         'Параметри: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name і --commands. Замість ID можна вказувати імена.',
       placeholders:
-        'У командах можна використовувати ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} і ${field:name}.',
+        'У командах можна використовувати ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} і ${field:name}.',
       handouts: 'У роздатковому матеріалі «{help}» усе докладно пояснено, а в «{deck}» є кнопки.',
     },
     store: {
@@ -12810,6 +12902,8 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Замінюється на',
         who: 'Ім’я, показане в чаті.',
         character: 'Ім’я персонажа з шаблону кидка або ім’я, показане в чаті.',
+        characterid:
+          'ID персонажа, який зробив кидок, — на випадок, коли кілька персонажів мають однакове ім’я. Порожньо, якщо аркуш передає лише ім’я і воно може належати кільком персонажам.',
         player: 'Відображуване ім’я гравця.',
         template: 'Ім’я шаблону кидка.',
         total: 'Сума кидка, що підійшов (або першого кидка).',
@@ -14869,6 +14963,7 @@ const CustomizableRollListenerMod = (() => {
     const placeholders = [
       'who',
       'character',
+      'characterid',
       'player',
       'template',
       'total',
