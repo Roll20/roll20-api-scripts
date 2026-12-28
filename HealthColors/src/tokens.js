@@ -1,5 +1,5 @@
 import { DEFAULTS } from './defaults.js';
-import { normalizeShape, resolveAura1Shape, withAuraOpacity } from './shapes.js';
+import { hasSquareAura1, isAutoShape, normalizeShape, resolveAura1Shape, withAuraOpacity } from './shapes.js';
 
 /**
  * Clears the health indicator HealthColors draws: the tint in tint mode, Aura 1 in aura mode.
@@ -58,14 +58,15 @@ export function releaseColours(obj) {
 }
 /**
  * Hands Aura 1 back to the GM when the script stops managing it (switching to tint mode):
- * clears the ring, restores Roll20's default circle shape (unless Shape is Keep) and lets
- * controlling players edit it again.
+ * clears the ring, restores Roll20's default circle shape and lets controlling players edit it
+ * again. The shape stays when Shape is Keep, and on a token the GM set to Square for Auto.
  *
  * @param {object} obj - Roll20 token graphic object.
  */
 export function releaseAura1(obj) {
   const changes = { aura1_color: 'transparent', aura1_radius: 0, playersedit_aura1: true };
-  if (normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape) !== 'Keep') {
+  const label = normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape);
+  if (label !== 'Keep' && !(isAutoShape(label) && hasSquareAura1(obj))) {
     changes.aura1_options = 'circle';
   }
   obj.set(changes);

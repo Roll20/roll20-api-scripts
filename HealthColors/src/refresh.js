@@ -1,5 +1,6 @@
 import { gmLine, gmWhisper } from './chat.js';
 import { handleToken } from './health.js';
+import { hasSquareAura1, isAutoShape } from './shapes.js';
 import { releaseAura1, releaseColours, releaseTint } from './tokens.js';
 import { rich, tr } from './text.js';
 import { deepClone, escapeForChat } from './utils.js';
@@ -29,6 +30,22 @@ export function modeSwitch(toTint) {
     setTimeout(drainQueue, 0);
   };
   drainQueue();
+}
+/**
+ * Makes every token's Aura 1 round again when the Shape setting goes from Square or Square
+ * Border to Auto or Auto Border. HealthColors made those tokens square itself, and Auto would
+ * otherwise take each of them for a token the GM set to Square. Call it before repainting.
+ *
+ * @param {string} from - The Shape setting before the change.
+ */
+export function clearOwnSquares(from) {
+  const s = state.HealthColors;
+  if (!String(from).startsWith('Square') || !isAutoShape(s.Aura1Shape)) return;
+  // In tint mode, or while HealthColors is off, the shape is the GM's.
+  if (s.auraTint || s.auraColorOn !== true) return;
+  findObjs({ type: 'graphic', subtype: 'token', layer: 'objects' })
+    .filter(hasSquareAura1)
+    .forEach((token) => token.set('aura1_options', 'circle'));
 }
 /**
  * Forces a re-evaluation of every token on the objects layer,
