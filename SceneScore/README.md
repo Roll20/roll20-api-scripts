@@ -143,7 +143,7 @@ Only the GM can use these.
 | Tokens on the GM layer count too     | `hiddenTokens`     | Off     | Off by default, so that a sound does not give an ambush away.        |
 | Show the ready message at load       | `showReadyMessage` | Off     | A short card for the GM each time the API sandbox starts.            |
 
-**Language** and **Show the ready message at load** can also be set on the Mod's page in the API Scripts screen.
+**Language** and **Show the ready message at load** can also be set on the Mod’s page in the API Scripts screen.
 
 ## For Mod authors
 
@@ -159,11 +159,11 @@ SceneScore.isReady(); // whether the GM's extension is connected
 
 `globalThis.SceneScore` is frozen and published as soon as the script loads, with `version` and `apiVersion`. Before Roll20 is ready, `play` and `stop` return false.
 
-Other Mods can also send the commands above with `sendChat`.
+Other Mods can also send SceneScore’s commands with `sendChat`.
 
 ## Languages
 
-The cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!scenescore set language <code>`, or by clicking its code in the **SceneScore - Help** handout. The browser extension's own panel is in English.
+The cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!scenescore set language <code>`, or by clicking its code in the **SceneScore - Help** handout. The browser extension’s own panel is in English.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
