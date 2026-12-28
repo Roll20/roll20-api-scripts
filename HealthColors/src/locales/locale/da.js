@@ -337,8 +337,10 @@ export default {
       menu: 'Åbn GM’ens indstillingsmenu.',
       settings: 'Del en skrivebeskyttet kopi af indstillingerne i spillets chat.',
       handout: 'Genopbyg dette Hjælp-handout.',
-      onOff: 'Slå HealthColors til eller fra for hele spillet.',
-      forceall: 'Farv alle tokens på Objects-laget igen.',
+      onOff:
+        'Slå HealthColors til eller fra for hele spillet. Fra fjerner HealthColors’ aura eller farvetone fra alle tokens; til sætter helbredsfarverne på igen.',
+      forceall:
+        'Farv alle tokens på Objects-laget igen. Mens HealthColors er slået fra, fjernes dets farver fra dem i stedet.',
       update: 'Farv kun de valgte tokens igen.',
       reset: 'Nulstil alle indstillinger til standardværdierne.',
       resetAll: 'Gendan standardværdierne, genopbyg standardeffekterne og opdater alle tokens.',
@@ -369,7 +371,8 @@ export default {
       fx: 'Slå partikeleffekterne for helbredelse og skade til eller fra.',
       heal: 'Helbredelseseffekt: en hex-farve, en indbygget effekt (glow-holy), et brugerdefineret effektnavn eller -id, eller default.',
       hurt: 'Skadeseffekt: de samme typer som helbredelse (f.eks. explode-blood).',
-      listfx: 'Vis brugerdefinerede effekter med knapperne Helbredelse og Skade samt navnene på de indbyggede effekter.',
+      listfx:
+        'Vis brugerdefinerede effekter med knapperne Helbredelse og Skade samt navnene på de indbyggede effekter.',
       resetFx: 'Genopbyg de brugerdefinerede effekter -DefaultHeal og -DefaultHurt.',
       deadfx:
         'Jukebox-nummer/-numre, der afspilles, når et token dør (adskil med kommaer for et tilfældigt), eller None.',
@@ -400,8 +403,10 @@ export default {
       opacityDesc: 'Under 100 kan kortet ses gennem ringen.',
       lock: 'Spillerlås',
       lockDesc: 'Forhindrer styrende spillere i at redigere Aura 1, mens HealthColors styrer den.',
+      square:
+        '**Firkantede tokens:** Mods kan ikke se formen på et tokens billede. Sæt Aura 1 til Square én gang i tokenets Roll20-indstillinger, så holder Auto eller Auto Border det tokens ring firkantet. Sæt den til Circle for at gøre ringen rund igen.',
       after:
-        'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2.',
+        'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2. Et skift til aura-tilstand fjerner den farvetone, HealthColors havde sat; derefter røres tokenets farvetone ikke, så en farvetone sat af dig eller en anden Mod bliver.',
     },
     palettes: {
       heading: 'Farvepaletter',
@@ -465,7 +470,7 @@ export default {
       items: [
         '**Auraens synlighed:** ringens radius er i sideenheder fra tokenets kant. Standardværdien 0,35 kan se diskret ud; hæv den (f.eks. 3), eller brug en omridsform for en kraftigere ring.',
         '**Manuelle ændringer:** i aura-tilstand sættes manuelle ændringer af Aura 1’s farve, radius eller form tilbage, når HP ændrer sig, eller tokenet gemmes. Brug Form Keep for selv at styre formerne, eller farvetone-tilstand for at holde Aura 1 fri.',
-        '**Auto-form:** Auto bruger Hex på sider med sekskantgitter (lodret eller vandret), når radius er mindst én gittercelle (f.eks. 5 ft), og ellers Circle. Roll20 tegner sekskant- og firkantauraer i hele gitterceller, så en lille radius viser lidt eller intet med de former.',
+        '**Auto-form:** Auto bruger Hex på sider med sekskantgitter (lodret eller vandret), når radius er mindst én gittercelle (f.eks. 5 ft), og ellers Circle. Roll20 tegner sekskantauraer i hele gitterceller, så en lille radius viser lidt eller intet med Hex.',
         '**Opgraderet fra 2.3 eller ældre:** hvis Aura 1-formen viser Keep, blev den gamle standard Circle skiftet, så eksisterende former ikke blev ændret. Vælg Auto eller en anden form for at lade HealthColors styre den.',
         '**Paletændringer:** ændring af palet, radius, form, uigennemsigtighed eller spillerlås opdaterer alle tokens med det samme.',
         '**Enkeltstående tokens:** slå Spor ikke-tilknyttede tokens til for at farve tokens, der ikke er tilknyttet en karakter.',

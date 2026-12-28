@@ -340,8 +340,10 @@ export default {
       menu: 'Maak die GM-instellingsmenu oop.',
       settings: 'Plaas ’n leesalleen-kopie van die instellings in die spelklets.',
       handout: 'Herbou hierdie Hulp-uitdeelstuk.',
-      onOff: 'Skakel HealthColors aan of af vir die hele spel.',
-      forceall: 'Kleur elke token op die Objects-laag weer in.',
+      onOff:
+        'Skakel HealthColors aan of af vir die hele spel. Af haal sy aura of tint van elke token af; aan sit die gesondheidskleure terug.',
+      forceall:
+        'Kleur elke token op die Objects-laag weer in. Terwyl HealthColors af is, haal dit eerder sy kleure van hulle af.',
       update: 'Kleur net die gekose tokens weer in.',
       reset: 'Stel alle instellings terug na hul verstekwaardes.',
       resetAll: 'Herstel die verstekwaardes, herbou die verstekeffekte en verfris elke token.',
@@ -401,8 +403,10 @@ export default {
       opacityDesc: 'Onder 100 wys die kaart deur die ring.',
       lock: 'Spelerslot',
       lockDesc: 'Keer dat beherende spelers Aura 1 wysig terwyl HealthColors dit bestuur.',
+      square:
+        '**Vierkantige tokens:** Mods kan nie die vorm van ’n token se prent sien nie. Stel Aura 1 een keer op Square in die token se Roll20-instellings, en Auto of Auto Border hou daardie token se ring vierkantig. Stel dit op Circle om die ring weer rond te maak.',
       after:
-        'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie.',
+        'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie. Wanneer jy na aura-modus oorskakel, word die tint wat HealthColors gestel het, verwyder; daarna laat dit die token se tint met rus, sodat ’n tint wat jy of ’n ander Mod stel, bly.',
     },
     palettes: {
       heading: 'Kleurpalette',
@@ -466,7 +470,7 @@ export default {
       items: [
         '**Aura-sigbaarheid:** die ringradius is in bladsy-eenhede vanaf die token se rand. Die verstekwaarde 0,35 kan subtiel lyk; verhoog dit (bv. 3) of gebruik ’n randvorm vir ’n sterker ring.',
         '**Handmatige veranderinge:** in aura-modus word handmatige Aura 1-kleur-, radius- of vormveranderinge teruggesit wanneer HP verander of die token gestoor word. Gebruik Vorm Keep om self vorms te bestuur, of tint-modus om Aura 1 vry te hou.',
-        '**Auto-vorm:** Auto gebruik Hex op heksrooster-bladsye (vertikaal of horisontaal) sodra die radius minstens een roostersel is (bv. 5 ft), en anders Circle. Roll20 teken heks- en vierkantaura’s in hele roosterselle, so ’n klein radius wys min of niks met daardie vorms.',
+        '**Auto-vorm:** Auto gebruik Hex op heksrooster-bladsye (vertikaal of horisontaal) sodra die radius minstens een roostersel is (bv. 5 ft), en anders Circle. Roll20 teken heksaura’s in hele roosterselle, so ’n klein radius wys min of niks met Hex.',
         '**Opgegradeer van 2.3 of vroeër:** as Aura 1-vorm Keep wys, is die ou verstek Circle oorgeskakel sodat bestaande vorms nie verander word nie. Kies Auto of ’n ander vorm om HealthColors dit te laat bestuur.',
         '**Paletveranderinge:** as jy die palet, radius, vorm, ondeursigtigheid of spelerslot verander, word elke token dadelik verfris.',
         '**Eenmalige tokens:** skakel Volg ongekoppelde tokens aan om tokens te kleur wat nie aan ’n karakter gekoppel is nie.',

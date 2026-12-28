@@ -292,6 +292,7 @@ function shapesSection() {
         row('lock', '!aura lock'),
       ],
     ) +
+    para(rich('handout.shapes.square')) +
     para(rich('handout.shapes.after'))
   );
 }

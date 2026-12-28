@@ -67,6 +67,7 @@ This checklist validates `HealthColors.js` in a live Roll20 VTT game before rele
    - Expected: Every coloured token is refreshed and its Aura 1 takes that shape; border shapes are outlines only.
 3. Set Shape to `Auto`, then view a token on a square-grid page and one on a hex-grid page (both `Hex (V)` and `Hex (H)`).
    - Expected: Circle on the square grid. On the hex grids: Circle at the default radius `0.35`, Hex once `!aura size 5` (one cell) or more. `Auto Border` gives the matching outline shapes.
+   - Then set one token's Aura 1 shape to Square in its settings, save, and change its HP. Expected: its ring stays square under `Auto`, is a square outline under `Auto Border`, and the other tokens stay round. After `!aura a1shape square` then `!aura a1shape auto`, every token is round.
 4. Type `!aura a1shape circle-border`, then `!aura a1shape triangle`.
    - Expected: The first sets `Circle Border`; the second leaves the setting unchanged.
 5. Set Shape to `Keep`, hand-pick Square on a token, then change its HP.
@@ -86,7 +87,7 @@ This checklist validates `HealthColors.js` in a live Roll20 VTT game before rele
 ## Tint Mode
 
 1. Run `!aura tint`.
-   - Expected: Health colour moves to the token tint; Aura 1 set by HealthColors is cleared on every token, its shape returns to Circle (unless Shape is `Keep`), and players can edit Aura 1 again.
+   - Expected: Health colour moves to the token tint; Aura 1 set by HealthColors is cleared on every token, its shape returns to Circle (unless Shape is `Keep`, or `Auto` is keeping the token square), and players can edit Aura 1 again.
 2. Manually set Aura 1 on a token, then change its HP.
    - Expected: Your manual Aura 1 is left untouched; only the tint changes.
 3. Run `!aura tint` again.

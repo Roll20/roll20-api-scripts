@@ -206,8 +206,7 @@ export default {
     },
   },
   deathSaves: {
-    enabled:
-      'Integrace záchranných hodů proti smrti je zapnutá. Značky teď automaticky sledují hlídaná pole.',
+    enabled: 'Integrace záchranných hodů proti smrti je zapnutá. Značky teď automaticky sledují hlídaná pole.',
     disabled: 'Integrace záchranných hodů proti smrti je vypnutá.',
     markerMissingDying:
       'Značka umírání „{tag}“ v této hře neexistuje, takže se nezobrazí. Spusť **!aura deathsaves markers** pro správné štítky a pak **!aura deathsaves dyingmarker <tag>**.',
@@ -342,8 +341,10 @@ export default {
       menu: 'Otevře nabídku nastavení pro PJ.',
       settings: 'Zveřejní kopii nastavení jen pro čtení do herního chatu.',
       handout: 'Znovu vytvoří tento podklad s nápovědou.',
-      onOff: 'Zapne nebo vypne HealthColors pro celou hru.',
-      forceall: 'Znovu obarví všechny žetony ve vrstvě Objects (objekty).',
+      onOff:
+        'Zapne nebo vypne HealthColors pro celou hru. Vypnutí odstraní jeho auru nebo tónování ze všech žetonů, zapnutí vrátí barvy zdraví.',
+      forceall:
+        'Znovu obarví všechny žetony ve vrstvě Objects (objekty). Když je HealthColors vypnutý, místo toho z nich své barvy odstraní.',
       update: 'Znovu obarví jen vybrané žetony.',
       reset: 'Vrátí všechna nastavení na výchozí hodnoty.',
       resetAll: 'Obnoví výchozí hodnoty, znovu vytvoří výchozí efekty a obnoví všechny žetony.',
@@ -405,8 +406,10 @@ export default {
       opacityDesc: 'Pod 100 prosvítá mapa prstencem.',
       lock: 'Zámek pro hráče',
       lockDesc: 'Zabrání ovládajícím hráčům upravovat Auru 1, dokud ji spravuje HealthColors.',
+      square:
+        '**Čtvercové žetony:** Mody nevidí tvar obrázku žetonu. Nastav Auru 1 jednou na Square v nastavení žetonu v Roll20 a Auto nebo Auto Border nechá prstenec toho žetonu čtvercový. Nastavením na Circle bude prstenec zase kulatý.',
       after:
-        'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění.',
+        'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění. Přepnutí do režimu aury odstraní tónování, které nastavil HealthColors; potom už tónování žetonu nechává být, takže tónování od tebe nebo jiného Modu zůstane.',
     },
     palettes: {
       heading: 'Barevné palety',
@@ -470,7 +473,7 @@ export default {
       items: [
         '**Viditelnost aury:** poloměr prstence je v jednotkách stránky od okraje žetonu. Výchozí 0.35 může působit nenápadně; zvyš ho (např. 3) nebo použij obrysový tvar pro výraznější prstenec.',
         '**Ruční změny:** v režimu aury se ruční změny barvy, poloměru nebo tvaru Aury 1 vrátí, když se změní HP nebo se žeton uloží. S tvarem Keep spravuješ tvary sám, nebo použij režim tónování, aby Aura 1 zůstala volná.',
-        '**Tvar Auto:** Auto používá Hex na stránkách s šestiúhelníkovou mřížkou (svislou i vodorovnou), jakmile je poloměr aspoň jedno pole mřížky (např. 5 ft), jinak Circle. Roll20 kreslí šestiúhelníkové a čtvercové aury po celých polích, takže malý poloměr s těmito tvary ukáže málo nebo nic.',
+        '**Tvar Auto:** Auto používá Hex na stránkách s šestiúhelníkovou mřížkou (svislou i vodorovnou), jakmile je poloměr aspoň jedno pole mřížky (např. 5 ft), jinak Circle. Roll20 kreslí šestiúhelníkové aury po celých polích, takže malý poloměr s tvarem Hex ukáže málo nebo nic.',
         '**Upgrade z 2.3 nebo starší:** pokud tvar Aury 1 ukazuje Keep, starý výchozí Circle byl přepnut, aby se existující tvary nezměnily. Vyber Auto nebo jiný tvar, ať je spravuje HealthColors.',
         '**Změny palety:** změna palety, poloměru, tvaru, neprůhlednosti nebo zámku pro hráče hned obnoví všechny žetony.',
         '**Jednorázové žetony:** zapni Sledovat nepropojené žetony, chceš-li barvit žetony, které nejsou propojené s postavou.',

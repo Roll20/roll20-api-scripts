@@ -1,19 +1,17 @@
 import { DEFAULTS } from './defaults.js';
-import { normalizeShape, resolveAura1Shape, withAuraOpacity } from './shapes.js';
+import { hasSquareAura1, isAutoShape, normalizeShape, resolveAura1Shape, withAuraOpacity } from './shapes.js';
 
 /**
- * Hard-clears all health-indicator visual settings (aura/tint).
- * Used for dead tokens or when the script/aura is disabled for a type.
+ * Clears the health indicator HealthColors draws: the tint in tint mode, Aura 1 in aura mode.
+ * Used for dead tokens or when the script/aura is disabled for a type. The other one is left
+ * alone, so a tint set by the GM or another Mod (such as a TokenMod trigger from Condition
+ * Tracker) survives in aura mode.
  *
  * @param {object} obj - Roll20 token graphic object.
  */
 export function clearAuras(obj) {
-  const changes = { tint_color: 'transparent' };
-  if (!state.HealthColors.auraTint) {
-    changes.aura1_color = 'transparent';
-    changes.aura1_radius = 0;
-  }
-  obj.set(changes);
+  if (state.HealthColors.auraTint) obj.set({ tint_color: 'transparent' });
+  else obj.set({ aura1_color: 'transparent', aura1_radius: 0 });
 }
 /**
  * Applies a health color to a token via aura or tint depending on configuration.
@@ -32,7 +30,6 @@ export function tokenSet(obj, sizeSet, markerColor) {
     return;
   }
   const changes = {
-    tint_color: 'transparent',
     aura1_radius: sizeSet,
     aura1_color: withAuraOpacity(markerColor),
     showplayers_aura1: true,
@@ -43,15 +40,33 @@ export function tokenSet(obj, sizeSet, markerColor) {
   obj.set(changes);
 }
 /**
+ * Hands the tint back to the GM when the script stops managing it (switching to aura mode).
+ *
+ * @param {object} obj - Roll20 token graphic object.
+ */
+export function releaseTint(obj) {
+  obj.set({ tint_color: 'transparent' });
+}
+/**
+ * Takes HealthColors' colour off a token: the tint in tint mode, Aura 1 in aura mode.
+ *
+ * @param {object} obj - Roll20 token graphic object.
+ */
+export function releaseColours(obj) {
+  if (state.HealthColors.auraTint) releaseTint(obj);
+  else releaseAura1(obj);
+}
+/**
  * Hands Aura 1 back to the GM when the script stops managing it (switching to tint mode):
- * clears the ring, restores Roll20's default circle shape (unless Shape is Keep) and lets
- * controlling players edit it again.
+ * clears the ring, restores Roll20's default circle shape and lets controlling players edit it
+ * again. The shape stays when Shape is Keep, and on a token the GM set to Square for Auto.
  *
  * @param {object} obj - Roll20 token graphic object.
  */
 export function releaseAura1(obj) {
   const changes = { aura1_color: 'transparent', aura1_radius: 0, playersedit_aura1: true };
-  if (normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape) !== 'Keep') {
+  const label = normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape);
+  if (label !== 'Keep' && !(isAutoShape(label) && hasSquareAura1(obj))) {
     changes.aura1_options = 'circle';
   }
   obj.set(changes);

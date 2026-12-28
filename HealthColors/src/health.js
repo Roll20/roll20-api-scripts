@@ -256,7 +256,7 @@ export function handleToken(obj, prev = {}, update = undefined) {
   // Reconcile visual changes even when HP, size and bar linkage stayed the same.
   const indicatorKeys = state.HealthColors.auraTint
     ? ['tint_color']
-    : ['aura1_radius', 'aura1_color', 'aura1_options', 'aura1_square', 'showplayers_aura1', 'tint_color'];
+    : ['aura1_radius', 'aura1_color', 'aura1_options', 'aura1_square', 'showplayers_aura1'];
   const indicatorChanged = indicatorKeys.some(
     (key) => String(getPrevBarValue(prev, key) ?? '') !== String(obj.get(key) ?? ''),
   );

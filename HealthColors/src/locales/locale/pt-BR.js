@@ -344,8 +344,10 @@ export default {
       menu: 'Abre o menu de configurações do Mestre.',
       settings: 'Posta no chat do jogo uma cópia somente leitura das configurações.',
       handout: 'Recria este folheto de ajuda.',
-      onOff: 'Liga ou desliga o HealthColors no jogo inteiro.',
-      forceall: 'Colore de novo todos os tokens da camada Objects.',
+      onOff:
+        'Liga ou desliga o HealthColors no jogo inteiro. Desligar tira a aura ou tonalidade dele de todos os tokens; ligar traz de volta as cores de saúde.',
+      forceall:
+        'Colore de novo todos os tokens da camada Objects. Com o HealthColors desligado, tira as cores dele dos tokens em vez disso.',
       update: 'Colore de novo só os tokens selecionados.',
       reset: 'Volta todas as configurações ao padrão.',
       resetAll: 'Restaura os padrões, recria os efeitos padrão e atualiza todos os tokens.',
@@ -406,8 +408,10 @@ export default {
       opacityDesc: 'Abaixo de 100, o mapa aparece através do anel.',
       lock: 'Bloqueio de jogadores',
       lockDesc: 'Impede que os jogadores que controlam o token editem a Aura 1 enquanto o HealthColors a controla.',
+      square:
+        '**Tokens quadrados:** os Mods não conseguem ver a forma da imagem de um token. Defina a Aura 1 como Square uma vez nas configurações do token no Roll20, e Auto ou Auto Border manterá quadrado o anel desse token. Defina como Circle para o anel voltar a ser redondo.',
       after:
-        'Alterar qualquer um destes atualiza todos os tokens na hora. No modo aura, mudanças manuais na Aura 1 são desfeitas quando os PV mudam ou o token é salvo (use a forma **Keep** para controlar as formas você mesmo). Mudar para o modo tonalidade limpa a Aura 1, volta a forma dela para Circle (a menos que seja Keep) e deixa os jogadores editá-la de novo. O HealthColors nunca mexe na Aura 2.',
+        'Alterar qualquer um destes atualiza todos os tokens na hora. No modo aura, mudanças manuais na Aura 1 são desfeitas quando os PV mudam ou o token é salvo (use a forma **Keep** para controlar as formas você mesmo). Mudar para o modo tonalidade limpa a Aura 1, volta a forma dela para Circle (a menos que seja Keep) e deixa os jogadores editá-la de novo. O HealthColors nunca mexe na Aura 2. Mudar para o modo aura limpa a tonalidade que o HealthColors tinha aplicado; depois disso ele não mexe na tonalidade do token, então uma tonalidade aplicada por você ou por outro Mod permanece.',
     },
     palettes: {
       heading: 'Paletas de cores',
@@ -471,7 +475,7 @@ export default {
       items: [
         '**Visibilidade da aura:** o raio do anel é em unidades da página a partir da borda do token. O padrão 0.35 pode parecer discreto; aumente (ex.: 3) ou use uma forma Border para um anel mais forte.',
         '**Mudanças manuais:** no modo aura, mudanças manuais na cor, no raio ou na forma da Aura 1 são desfeitas quando os PV mudam ou o token é salvo. Use a forma Keep para controlar as formas você mesmo, ou o modo tonalidade para deixar a Aura 1 livre.',
-        '**Forma Auto:** Auto usa Hex em páginas com grade hexagonal (vertical ou horizontal) quando o raio tem pelo menos uma célula (ex.: 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais e quadradas em células inteiras, então um raio pequeno mostra pouco ou nada com essas formas.',
+        '**Forma Auto:** Auto usa Hex em páginas com grade hexagonal (vertical ou horizontal) quando o raio tem pelo menos uma célula (ex.: 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais em células inteiras, então um raio pequeno mostra pouco ou nada com Hex.',
         '**Atualizado da 2.3 ou anterior:** se a forma da Aura 1 mostrar Keep, o antigo padrão Circle foi trocado para que as formas existentes não mudassem. Escolha Auto ou outra forma para o HealthColors controlá-la.',
         '**Mudanças de paleta:** mudar a paleta, o raio, a forma, a opacidade ou o bloqueio de jogadores atualiza todos os tokens na hora.',
         '**Tokens avulsos:** ative Acompanhar tokens não vinculados para colorir tokens que não estão vinculados a um personagem.',

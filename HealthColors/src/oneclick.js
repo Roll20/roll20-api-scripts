@@ -16,7 +16,7 @@ import {
   normalizeYesNoOff,
   parseBooleanOption,
 } from './normalize.js';
-import { menuForceUpdate, modeSwitch } from './refresh.js';
+import { clearOwnSquares, menuForceUpdate, modeSwitch } from './refresh.js';
 import { normalizeShape } from './shapes.js';
 import { ltr, rich, tr } from './text.js';
 import { escapeForChat } from './utils.js';
@@ -125,6 +125,8 @@ export function applyOneClickOptions() {
   );
   gmWhisper(`${buildLine(rich('oneClick.applied'))}${lines.join('<br>')}`, tr('oneClick.title'));
   if (changed.some(({ key, to }) => key === 'deathSavesOn' && to === false)) clearAllDeathSaveMarkers();
+  const shape = changed.find(({ key }) => key === 'Aura1Shape');
+  if (shape) clearOwnSquares(shape.from);
   if (changed.some(({ key }) => key === 'auraTint')) {
     modeSwitch(s.auraTint);
   } else {

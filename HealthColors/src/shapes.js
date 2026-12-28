@@ -14,8 +14,9 @@ export const AURA_SHAPES = Object.freeze({
   'Hex Border': 'hexborder',
 });
 /**
- * HealthColors-only Aura 1 choices: Auto picks hex on hex-grid pages and circle otherwise
- * (Auto Border uses the outline versions); Keep never touches the token's shape.
+ * HealthColors-only Aura 1 choices: Auto keeps a token the GM set to Square square, and
+ * otherwise picks hex on hex-grid pages and circle elsewhere (Auto Border uses the outline
+ * versions); Keep never touches the token's shape.
  */
 export const AURA1_SPECIAL_SHAPES = Object.freeze(['Auto', 'Auto Border', 'Keep']);
 /** Roll-query option list for the Aura 1 shape prompt. */
@@ -42,8 +43,30 @@ export function normalizeShape(value, fallback, allowSpecial = true) {
   return labels.find((label) => squash(label) === wanted) || fallback;
 }
 /**
+ * Returns true for the two settings that choose a shape for each token.
+ *
+ * @param {string} label - Shape label.
+ * @returns {boolean} Whether it is Auto or Auto Border.
+ */
+export function isAutoShape(label) {
+  return label === 'Auto' || label === 'Auto Border';
+}
+/**
+ * Returns true when a token's own Aura 1 shape is Square or Square Border. Roll20 tells Mods
+ * nothing about the shape of a token's artwork, so this is how a GM marks a square token for Auto.
+ *
+ * @param {object} obj - Roll20 token graphic object.
+ * @returns {boolean} Whether the token has a square Aura 1.
+ */
+export function hasSquareAura1(obj) {
+  const shape = String(obj.get('aura1_options') || '').toLowerCase();
+  if (shape) return shape.startsWith('square');
+  return obj.get('aura1_square') === true;
+}
+/**
  * Resolves the configured Aura 1 shape for a token into a Roll20 `aura1_options` value.
- * Auto / Auto Border look at the token's page grid (`hex` or `hexr` → hex shapes). Roll20 draws
+ * Auto / Auto Border keep a token with a square Aura 1 square (see hasSquareAura1). For the
+ * others they look at the token's page grid (`hex` or `hexr` → hex shapes). Roll20 draws
  * hex auras in whole grid cells, so a radius under one cell (e.g. the default 0.35) would show
  * almost nothing; Auto then uses the circle shapes instead.
  *
@@ -53,13 +76,15 @@ export function normalizeShape(value, fallback, allowSpecial = true) {
 export function resolveAura1Shape(obj) {
   const label = normalizeShape(state.HealthColors.Aura1Shape, DEFAULTS.Aura1Shape);
   if (label === 'Keep') return null;
-  if (label === 'Auto' || label === 'Auto Border') {
+  if (isAutoShape(label)) {
+    const border = label === 'Auto Border' ? 'border' : '';
+    if (hasSquareAura1(obj)) return `square${border}`;
     const page = getObj('page', obj.get('_pageid'));
     const gridType = String(page?.get('grid_type') || '').toLowerCase();
     const cellUnits = (Number(page?.get('scale_number')) || 5) * (Number(page?.get('snapping_increment')) || 1);
     const fillsACell = Number(state.HealthColors.AuraSize) >= cellUnits;
     const base = gridType.startsWith('hex') && fillsACell ? 'hex' : 'circle';
-    return label === 'Auto Border' ? `${base}border` : base;
+    return `${base}${border}`;
   }
   return AURA_SHAPES[label] || 'circle';
 }

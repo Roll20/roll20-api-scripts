@@ -344,8 +344,10 @@ export default {
       menu: 'Abre o menu de definições do Mestre.',
       settings: 'Publica no chat do jogo uma cópia só de leitura das definições.',
       handout: 'Recria este folheto de ajuda.',
-      onOff: 'Liga ou desliga o HealthColors em todo o jogo.',
-      forceall: 'Volta a colorir todos os tokens da camada Objects.',
+      onOff:
+        'Liga ou desliga o HealthColors em todo o jogo. Desligar retira a sua aura ou tonalidade de todos os tokens; ligar repõe as cores de saúde.',
+      forceall:
+        'Volta a colorir todos os tokens da camada Objects. Com o HealthColors desligado, retira-lhes antes as suas cores.',
       update: 'Volta a colorir só os tokens selecionados.',
       reset: 'Repõe todas as definições nos valores predefinidos.',
       resetAll: 'Repõe as predefinições, recria os efeitos predefinidos e atualiza todos os tokens.',
@@ -407,8 +409,10 @@ export default {
       opacityDesc: 'Abaixo de 100, o mapa vê-se através do anel.',
       lock: 'Bloqueio de jogadores',
       lockDesc: 'Impede que os jogadores que controlam o token editem a Aura 1 enquanto o HealthColors a gere.',
+      square:
+        '**Tokens quadrados:** os Mods não conseguem ver a forma da imagem de um token. Defina a Aura 1 como Square uma vez nas definições do token no Roll20, e Auto ou Auto Border manterá quadrado o anel desse token. Defina-a como Circle para o anel voltar a ser redondo.',
       after:
-        'Alterar qualquer um destes atualiza logo todos os tokens. No modo aura, as alterações manuais à Aura 1 são revertidas quando os PV mudam ou o token é guardado (use a forma **Keep** para gerir as formas manualmente). Mudar para o modo tonalidade limpa a Aura 1, repõe a sua forma em Circle (exceto com Keep) e volta a deixar os jogadores editá-la. O HealthColors nunca mexe na Aura 2.',
+        'Alterar qualquer um destes atualiza logo todos os tokens. No modo aura, as alterações manuais à Aura 1 são revertidas quando os PV mudam ou o token é guardado (use a forma **Keep** para gerir as formas manualmente). Mudar para o modo tonalidade limpa a Aura 1, repõe a sua forma em Circle (exceto com Keep) e volta a deixar os jogadores editá-la. O HealthColors nunca mexe na Aura 2. Mudar para o modo aura limpa a tonalidade que o HealthColors tinha aplicado; depois disso, não mexe na tonalidade do token, pelo que uma tonalidade aplicada por si ou por outro Mod se mantém.',
     },
     palettes: {
       heading: 'Paletas de cores',
@@ -472,7 +476,7 @@ export default {
       items: [
         '**Visibilidade da aura:** o raio do anel é em unidades da página a partir da borda do token. O valor predefinido 0.35 pode parecer discreto; aumente-o (p. ex. 3) ou use uma forma Border para um anel mais marcado.',
         '**Alterações manuais:** no modo aura, as alterações manuais à cor, ao raio ou à forma da Aura 1 são revertidas quando os PV mudam ou o token é guardado. Use a forma Keep para gerir as formas manualmente, ou o modo tonalidade para deixar a Aura 1 livre.',
-        '**Forma Auto:** Auto usa Hex em páginas com grelha hexagonal (vertical ou horizontal) quando o raio é pelo menos uma célula (p. ex. 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais e quadradas em células inteiras, por isso um raio pequeno mostra pouco ou nada com essas formas.',
+        '**Forma Auto:** Auto usa Hex em páginas com grelha hexagonal (vertical ou horizontal) quando o raio é pelo menos uma célula (p. ex. 5 ft), e Circle nos outros casos. O Roll20 desenha auras hexagonais em células inteiras, por isso um raio pequeno mostra pouco ou nada com Hex.',
         '**Atualizado a partir da 2.3 ou anterior:** se a forma da Aura 1 mostrar Keep, o antigo Circle predefinido foi trocado para que as formas existentes não mudassem. Escolha Auto ou outra forma para o HealthColors a gerir.',
         '**Mudanças de paleta:** alterar a paleta, o raio, a forma, a opacidade ou o bloqueio de jogadores atualiza logo todos os tokens.',
         '**Tokens avulsos:** ative Acompanhar tokens não ligados para colorir tokens não ligados a uma personagem.',

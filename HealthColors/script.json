@@ -1,8 +1,10 @@
 {
   "name": "Aura/Tint HealthColors",
   "script": "HealthColors.js",
-  "version": "2.6.0",
+  "version": "2.6.2",
   "previousversions": [
+    "2.6.1",
+    "2.6.0",
     "2.5.0",
     "2.4.0",
     "2.3.0",
@@ -169,7 +171,7 @@
         "Hex Border"
       ],
       "default": "Auto",
-      "description": "Aura 1 health-ring shape (aura mode). Auto = hex on hex-grid pages when the radius is at least one grid cell, circle otherwise; Auto Border = outline versions; Keep = leave each token’s shape alone. Default: Auto."
+      "description": "Aura 1 health-ring shape (aura mode). Auto = square on tokens whose own Aura 1 is set to Square, hex on hex-grid pages when the radius is at least one grid cell, circle otherwise; Auto Border = outline versions; Keep = leave each token’s shape alone. Default: Auto."
     },
     {
       "name": "auraOpacity",

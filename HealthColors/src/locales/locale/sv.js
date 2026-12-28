@@ -340,8 +340,10 @@ export default {
       menu: 'Öppna SL:s inställningsmeny.',
       settings: 'Skicka en skrivskyddad kopia av inställningarna till spelchatten.',
       handout: 'Bygg om den här hjälphandouten.',
-      onOff: 'Slå på eller av HealthColors för hela spelet.',
-      forceall: 'Färga om alla tokens på objektlagret.',
+      onOff:
+        'Slå på eller av HealthColors för hela spelet. Av tar bort dess aura eller toning från alla tokens; på lägger tillbaka hälsofärgerna.',
+      forceall:
+        'Färga om alla tokens på objektlagret. När HealthColors är avslaget tar det i stället bort sina färger från dem.',
       update: 'Färga bara om de markerade tokens.',
       reset: 'Återställ alla inställningar till standard.',
       resetAll: 'Återställ standardvärdena, bygg om standardeffekterna och uppdatera alla tokens.',
@@ -402,8 +404,10 @@ export default {
       opacityDesc: 'Under 100 syns kartan genom ringen.',
       lock: 'Spelarlås',
       lockDesc: 'Hindrar kontrollerande spelare att redigera Aura 1 medan HealthColors sköter den.',
+      square:
+        '**Fyrkantiga tokens:** Mods kan inte se formen på en tokens bild. Ställ in Aura 1 på Square en gång i tokens Roll20-inställningar, så håller Auto eller Auto Border den tokens ring fyrkantig. Ställ in den på Circle för att göra ringen rund igen.',
       after:
-        'Ändrar du någon av dessa uppdateras alla tokens direkt. Manuella ändringar av Aura 1 i auraläge återställs när HP ändras eller token sparas (använd formen **Keep** för att sköta formerna själv). Byte till toningsläge rensar Aura 1, sätter tillbaka formen till Circle (om inte Keep) och låter spelarna redigera den igen. HealthColors rör aldrig Aura 2.',
+        'Ändrar du någon av dessa uppdateras alla tokens direkt. Manuella ändringar av Aura 1 i auraläge återställs när HP ändras eller token sparas (använd formen **Keep** för att sköta formerna själv). Byte till toningsläge rensar Aura 1, sätter tillbaka formen till Circle (om inte Keep) och låter spelarna redigera den igen. HealthColors rör aldrig Aura 2. Byte till auraläge tar bort toningen som HealthColors hade satt; därefter låter det tokens toning vara, så en toning från dig eller en annan Mod blir kvar.',
     },
     palettes: {
       heading: 'Färgpaletter',
@@ -467,7 +471,7 @@ export default {
       items: [
         '**Aurans synlighet:** ringens radie anges i sidenheter från tokenkanten. Standardvärdet 0.35 kan se diskret ut; höj det (t.ex. till 3) eller använd en konturform för en tydligare ring.',
         '**Manuella ändringar:** i auraläge återställs manuella ändringar av färg, radie eller form på Aura 1 när HP ändras eller token sparas. Använd formen Keep för att sköta formerna själv, eller toningsläget för att lämna Aura 1 fri.',
-        '**Formen Auto:** Auto använder Hex på sidor med hexrutnät (vertikalt eller horisontellt) när radien är minst en ruta (t.ex. 5 fot), och Circle i övrigt. Roll20 ritar hex- och kvadratiska auror i hela rutor, så en liten radie syns knappt eller inte alls med de formerna.',
+        '**Formen Auto:** Auto använder Hex på sidor med hexrutnät (vertikalt eller horisontellt) när radien är minst en ruta (t.ex. 5 fot), och Circle i övrigt. Roll20 ritar hexauror i hela rutor, så en liten radie syns knappt eller inte alls med Hex.',
         '**Uppgraderat från 2.3 eller tidigare:** om formen för Aura 1 visar Keep har den gamla standardformen Circle bytts så att befintliga former inte ändrades. Välj Auto eller en annan form så att HealthColors sköter den.',
         '**Palettbyten:** ändrar du palett, radie, form, opacitet eller spelarlås uppdateras alla tokens direkt.',
         '**Fristående tokens:** slå på Spåra olänkade tokens för att färga tokens som inte är länkade till en rollperson.',

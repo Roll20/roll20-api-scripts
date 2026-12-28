@@ -345,8 +345,10 @@ export default {
       menu: 'Das SL-Einstellungsmenü öffnen.',
       settings: 'Eine schreibgeschützte Kopie der Einstellungen im Spielchat posten.',
       handout: 'Dieses Hilfe-Handout neu erstellen.',
-      onOff: 'HealthColors für das ganze Spiel ein- oder ausschalten.',
-      forceall: 'Alle Tokens auf der Objects-Ebene neu einfärben.',
+      onOff:
+        'HealthColors für das ganze Spiel ein- oder ausschalten. Ausschalten entfernt seine Aura oder Tönung von allen Tokens, Einschalten stellt die Gesundheitsfarben wieder her.',
+      forceall:
+        'Alle Tokens auf der Objects-Ebene neu einfärben. Ist HealthColors ausgeschaltet, werden stattdessen seine Farben von ihnen entfernt.',
       update: 'Nur die ausgewählten Tokens neu einfärben.',
       reset: 'Alle Einstellungen auf die Standardwerte zurücksetzen.',
       resetAll: 'Standardwerte wiederherstellen, Standardeffekte neu erstellen und alle Tokens aktualisieren.',
@@ -408,8 +410,10 @@ export default {
       opacityDesc: 'Unter 100 scheint die Karte durch den Ring.',
       lock: 'Spielersperre',
       lockDesc: 'Hindert steuernde Spieler daran, Aura 1 zu bearbeiten, solange HealthColors sie verwaltet.',
+      square:
+        '**Quadratische Token:** Mods können die Form des Token-Bildes nicht sehen. Aura 1 einmal in den Roll20-Einstellungen des Tokens auf Square stellen, dann lassen Auto und Auto Border den Ring dieses Tokens quadratisch. Mit Circle wird der Ring wieder rund.',
       after:
-        'Jede Änderung hieran aktualisiert sofort alle Tokens. Manuelle Änderungen an Aura 1 im Aura-Modus werden zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird (mit der Form **Keep** lassen sich Formen selbst verwalten). Der Wechsel in den Tönungsmodus leert Aura 1, setzt ihre Form auf Circle zurück (außer bei Keep) und erlaubt Spielern wieder, sie zu bearbeiten. Aura 2 wird von HealthColors nie angetastet.',
+        'Jede Änderung hieran aktualisiert sofort alle Tokens. Manuelle Änderungen an Aura 1 im Aura-Modus werden zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird (mit der Form **Keep** lassen sich Formen selbst verwalten). Der Wechsel in den Tönungsmodus leert Aura 1, setzt ihre Form auf Circle zurück (außer bei Keep) und erlaubt Spielern wieder, sie zu bearbeiten. Aura 2 wird von HealthColors nie angetastet. Der Wechsel in den Aura-Modus entfernt die von HealthColors gesetzte Tönung; danach lässt es die Tönung des Tokens in Ruhe, sodass eine von Hand oder von einem anderen Mod gesetzte Tönung bleibt.',
     },
     palettes: {
       heading: 'Farbpaletten',
@@ -473,7 +477,7 @@ export default {
       items: [
         '**Sichtbarkeit der Aura:** Der Ringradius wird in Seiteneinheiten ab dem Token-Rand gemessen. Der Standardwert 0,35 kann dezent wirken; ihn erhöhen (z. B. 3) oder eine Border-Form für einen kräftigeren Ring verwenden.',
         '**Manuelle Änderungen:** Im Aura-Modus werden manuelle Änderungen an Farbe, Radius oder Form von Aura 1 zurückgesetzt, sobald sich die TP ändern oder der Token gespeichert wird. Mit der Form Keep lassen sich Formen selbst verwalten, im Tönungsmodus bleibt Aura 1 frei.',
-        '**Auto-Form:** Auto nutzt auf Seiten mit Hexraster (vertikal oder horizontal) Hex, sobald der Radius mindestens ein Rasterfeld beträgt (z. B. 5 ft), sonst Circle. Roll20 zeichnet Hex- und Quadrat-Auren in ganzen Rasterfeldern, daher zeigt ein kleiner Radius mit diesen Formen wenig oder nichts.',
+        '**Auto-Form:** Auto nutzt auf Seiten mit Hexraster (vertikal oder horizontal) Hex, sobald der Radius mindestens ein Rasterfeld beträgt (z. B. 5 ft), sonst Circle. Roll20 zeichnet Hex-Auren in ganzen Rasterfeldern, daher zeigt ein kleiner Radius mit Hex wenig oder nichts.',
         '**Upgrade von 2.3 oder älter:** Zeigt die Aura-1-Form Keep, wurde der alte Standard Circle umgestellt, damit bestehende Formen unverändert bleiben. Auto oder eine andere Form wählen, damit HealthColors sie verwaltet.',
         '**Palettenwechsel:** Eine Änderung von Palette, Radius, Form, Deckkraft oder Spielersperre aktualisiert sofort alle Tokens.',
         '**Einzelne Tokens:** Unverknüpfte Tokens verfolgen einschalten, um Tokens ohne verknüpften Charakter zu färben.',

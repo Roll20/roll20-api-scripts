@@ -25,7 +25,7 @@ import {
 } from './normalize.js';
 import { ONE_CLICK_NORMALIZERS } from './oneclick.js';
 import { setOwnerFromChat } from './owners.js';
-import { manUpdate, menuForceUpdate, modeSwitch } from './refresh.js';
+import { clearOwnSquares, manUpdate, menuForceUpdate, modeSwitch } from './refresh.js';
 import { refuseSetting } from './refusals.js';
 import { AURA1_SHAPE_CHOICES, AURA2_SHAPE_CHOICES, normalizeShape } from './shapes.js';
 import { currentLocale, rich, tr } from './text.js';
@@ -112,7 +112,9 @@ export function applyMappedAuraOption(option, parts, s) {
   }
   if (SHAPES[option]) {
     // Join the remaining words so two-word shapes ("Circle Border") work from chat.
-    s[SHAPES[option]] = normalizeShape(parts.slice(2).join(' '), s[SHAPES[option]], option === 'A1SHAPE');
+    const from = s[SHAPES[option]];
+    s[SHAPES[option]] = normalizeShape(parts.slice(2).join(' '), from, option === 'A1SHAPE');
+    if (option === 'A1SHAPE') clearOwnSquares(from);
     return true;
   }
   if (option === 'OPACITY') {
@@ -149,12 +151,15 @@ export function runAuraSpecialOption(option, parts, msg, s) {
       modeSwitch(s.auraTint);
       return { handled: true, earlyReturn: false };
     },
+    // Turning it on or off repaints every token, so none keeps a colour from before
     ON: () => {
       s.auraColorOn = true;
+      menuForceUpdate();
       return { handled: true, earlyReturn: false };
     },
     OFF: () => {
       s.auraColorOn = false;
+      menuForceUpdate();
       return { handled: true, earlyReturn: false };
     },
     BAR: () => {
@@ -212,6 +217,7 @@ export function runAuraSpecialOption(option, parts, msg, s) {
       delete state.HealthColors;
       gmLine(rich('commands.stateReset'));
       checkInstall();
+      clearOwnSquares(s.Aura1Shape);
       return { handled: true, earlyReturn: false };
     },
     'RESET-FX': () => {
@@ -220,7 +226,9 @@ export function runAuraSpecialOption(option, parts, msg, s) {
       return { handled: true, earlyReturn: false };
     },
     'RESET-ALL': () => {
+      const from = s.Aura1Shape;
       runResetAllFlow();
+      clearOwnSquares(from);
       return { handled: true, earlyReturn: false };
     },
     FORCEALL: () => {
@@ -319,7 +327,9 @@ export function setFromChat(parts, s) {
     refuseValue(key, raw);
     return false;
   }
+  const from = s[key];
   s[key] = value;
+  if (key === 'Aura1Shape') clearOwnSquares(from);
   if (key === 'language') {
     gmLine(rich('commands.languageSet', { language: LOCALE_LABELS[currentLocale()] || currentLocale() }));
   } else {

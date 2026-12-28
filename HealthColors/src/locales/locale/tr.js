@@ -344,8 +344,10 @@ export default {
       menu: 'GM ayarlar menüsünü aç.',
       settings: 'Ayarların salt okunur bir kopyasını oyun sohbetine gönder.',
       handout: 'Bu yardım belgesini yeniden oluştur.',
-      onOff: "HealthColors'ı tüm oyun için aç veya kapat.",
-      forceall: "Nesneler katmanındaki tüm token'ları yeniden renklendir.",
+      onOff:
+        "HealthColors'ı tüm oyun için aç veya kapat. Kapatmak aurasını veya renk tonunu tüm token'lardan kaldırır; açmak sağlık renklerini geri getirir.",
+      forceall:
+        "Nesneler katmanındaki tüm token'ları yeniden renklendir. HealthColors kapalıyken bunun yerine renklerini onlardan kaldırır.",
       update: "Yalnızca seçili token'ları yeniden renklendir.",
       reset: 'Tüm ayarları varsayılanlarına sıfırla.',
       resetAll: "Varsayılanları geri yükle, varsayılan efektleri yeniden oluştur ve tüm token'ları yenile.",
@@ -407,8 +409,10 @@ export default {
       opacityDesc: "100'ün altında harita halkanın içinden görünür.",
       lock: 'Oyuncu kilidi',
       lockDesc: "HealthColors yönetirken kontrol eden oyuncuların Aura 1'i düzenlemesini engeller.",
+      square:
+        "**Kare token'lar:** Mod'lar bir token görselinin şeklini göremez. Token'ın Roll20 ayarlarında Aura 1'i bir kez Square yapın; Auto veya Auto Border o token'ın halkasını kare tutar. Halkayı yeniden yuvarlak yapmak için Circle seçin.",
       after:
-        "Bunlardan herhangi birini değiştirmek tüm token'ları hemen yeniler. Aura modunda Aura 1'e elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır (şekilleri kendiniz yönetmek için **Keep** şeklini kullanın). Renk tonu moduna geçmek Aura 1'i temizler, şeklini Circle'a döndürür (Keep değilse) ve oyuncuların yeniden düzenlemesine izin verir. HealthColors Aura 2'ye asla dokunmaz.",
+        "Bunlardan herhangi birini değiştirmek tüm token'ları hemen yeniler. Aura modunda Aura 1'e elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır (şekilleri kendiniz yönetmek için **Keep** şeklini kullanın). Renk tonu moduna geçmek Aura 1'i temizler, şeklini Circle'a döndürür (Keep değilse) ve oyuncuların yeniden düzenlemesine izin verir. HealthColors Aura 2'ye asla dokunmaz. Aura moduna geçmek HealthColors'ın ayarladığı renk tonunu temizler; bundan sonra token'ın renk tonuna dokunmaz, böylece sizin veya başka bir Mod'un ayarladığı renk tonu kalır.",
     },
     palettes: {
       heading: 'Renk paletleri',
@@ -472,7 +476,7 @@ export default {
       items: [
         '**Aura görünürlüğü:** halka yarıçapı token kenarından itibaren sayfa birimiyle ölçülür. Varsayılan 0,35 belli belirsiz görünebilir; artırın (ör. 3) veya daha belirgin bir halka için çerçeve şekli kullanın.',
         "**Elle değişiklikler:** aura modunda Aura 1'in rengine, yarıçapına veya şekline elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır. Şekilleri kendiniz yönetmek için Keep şeklini, Aura 1'i serbest bırakmak için renk tonu modunu kullanın.",
-        '**Auto şekli:** Auto, yarıçap en az bir ızgara hücresi (ör. 5 ft) olduğunda altıgen ızgaralı sayfalarda (dikey veya yatay) Hex, aksi halde Circle kullanır. Roll20 altıgen ve kare auraları tam ızgara hücreleriyle çizer, bu yüzden küçük bir yarıçap bu şekillerde çok az görünür veya hiç görünmez.',
+        '**Auto şekli:** Auto, yarıçap en az bir ızgara hücresi (ör. 5 ft) olduğunda altıgen ızgaralı sayfalarda (dikey veya yatay) Hex, aksi halde Circle kullanır. Roll20 altıgen auraları tam ızgara hücreleriyle çizer, bu yüzden küçük bir yarıçap Hex ile çok az görünür veya hiç görünmez.',
         "**2.3 veya önceki sürümden yükseltme:** Aura 1 şekli Keep gösteriyorsa, mevcut şekiller değişmesin diye eski varsayılan Circle değiştirilmiştir. HealthColors'ın yönetmesi için Auto veya başka bir şekil seçin.",
         "**Palet değişiklikleri:** paleti, yarıçapı, şekli, opaklığı veya oyuncu kilidini değiştirmek tüm token'ları hemen yeniler.",
         "**Tekil token'lar:** bir karaktere bağlı olmayan token'ları renklendirmek için Bağlantısız token'ları takip et seçeneğini açın.",

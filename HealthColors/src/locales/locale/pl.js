@@ -171,7 +171,8 @@ export default {
   install: {
     creatingHurt: 'Tworzenie domyślnego efektu obrażeń (-DefaultHurt).',
     creatingHeal: 'Tworzenie domyślnego efektu leczenia (-DefaultHeal).',
-    resetAll: 'Pełny reset: przywrócono wartości domyślne, ponownie utworzono domyślne efekty i odświeżono wszystkie żetony.',
+    resetAll:
+      'Pełny reset: przywrócono wartości domyślne, ponownie utworzono domyślne efekty i odświeżono wszystkie żetony.',
   },
   oneClick: {
     title: 'Opcje One-Click',
@@ -214,7 +215,8 @@ export default {
       'Znacznik umierającego „{tag}” nie jest znacznikiem w tej grze, więc nie będzie widoczny. Uruchom **!aura deathsaves markers**, aby poznać właściwe tagi, a potem **!aura deathsaves dyingmarker <tag>**.',
     markerMissingStable:
       'Znacznik stabilnego „{tag}” nie jest znacznikiem w tej grze, więc nie będzie widoczny. Uruchom **!aura deathsaves markers**, aby poznać właściwe tagi, a potem **!aura deathsaves stablemarker <tag>**.',
-    isOff: 'Integracja rzutów obronnych przed śmiercią jest wyłączona. Najpierw włącz ją przez **!aura deathsaves on**.',
+    isOff:
+      'Integracja rzutów obronnych przed śmiercią jest wyłączona. Najpierw włącz ją przez **!aura deathsaves on**.',
     handledBy:
       'Rzutami obronnymi przed śmiercią zajmuje się {owner}, nie HealthColors. Zmień to przez **!aura owner deathsaves HealthColors**.',
     selectForSync: 'Zaznacz żetony, a potem uruchom **!aura deathsaves sync**.',
@@ -343,13 +345,16 @@ export default {
       menu: 'Otwiera menu ustawień MG.',
       settings: 'Wysyła na czat gry kopię ustawień tylko do odczytu.',
       handout: 'Tworzy od nowa ten materiał pomocy.',
-      onOff: 'Włącza lub wyłącza HealthColors w całej grze.',
-      forceall: 'Ponownie koloruje wszystkie żetony na warstwie Objects.',
+      onOff:
+        'Włącza lub wyłącza HealthColors w całej grze. Wyłączenie usuwa jego aurę lub zabarwienie ze wszystkich żetonów, a włączenie przywraca kolory zdrowia.',
+      forceall:
+        'Ponownie koloruje wszystkie żetony na warstwie Objects. Gdy HealthColors jest wyłączony, zamiast tego usuwa z nich swoje kolory.',
       update: 'Ponownie koloruje tylko zaznaczone żetony.',
       reset: 'Przywraca wszystkie ustawienia do wartości domyślnych.',
       resetAll: 'Przywraca wartości domyślne, tworzy ponownie domyślne efekty i odświeża wszystkie żetony.',
       set: 'Zmienia ustawienie, np. language lub showReadyMessage.',
-      ownerDeathSaves: 'Kto śledzi rzuty obronne przed śmiercią i nadaje znaczniki umierającego, stabilnego i martwego.',
+      ownerDeathSaves:
+        'Kto śledzi rzuty obronne przed śmiercią i nadaje znaczniki umierającego, stabilnego i martwego.',
       ownerColours: 'Kto koloruje żetony według zdrowia (aura lub zabarwienie).',
       ownerEffects: 'Kto odtwarza efekty obrażeń i leczenia.',
       bar: 'Wybiera pasek żetonu, w którym są PW. Pasek 4 wymaga ustawienia Maximum Token Bubbles/Bars na 4.',
@@ -405,8 +410,10 @@ export default {
       opacityDesc: 'Poniżej 100 mapa prześwituje przez pierścień.',
       lock: 'Blokada dla graczy',
       lockDesc: 'Uniemożliwia graczom kontrolującym żeton edycję Aury 1, gdy zarządza nią HealthColors.',
+      square:
+        '**Kwadratowe żetony:** Mody nie widzą kształtu obrazka żetonu. Ustaw raz Aurę 1 na Square w ustawieniach żetonu w Roll20, a Auto lub Auto Border zachowa kwadratowy pierścień tego żetonu. Ustaw ją na Circle, aby pierścień znów był okrągły.',
       after:
-        'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2.',
+        'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2. Przełączenie na tryb aury usuwa zabarwienie ustawione przez HealthColors; potem nie rusza on zabarwienia żetonu, więc zabarwienie ustawione przez ciebie lub inny Mod pozostaje.',
     },
     palettes: {
       heading: 'Palety kolorów',
@@ -470,7 +477,7 @@ export default {
       items: [
         '**Widoczność aury:** promień pierścienia jest podany w jednostkach strony od krawędzi żetonu. Domyślne 0.35 może wyglądać skromnie; zwiększ go (np. 3) lub użyj kształtu Border, aby pierścień był wyraźniejszy.',
         '**Ręczne zmiany:** w trybie aury ręczne zmiany koloru, promienia lub kształtu Aury 1 są cofane, gdy zmieniają się PW lub żeton zostaje zapisany. Użyj kształtu Keep, aby samemu zarządzać kształtami, albo trybu zabarwienia, aby Aura 1 była wolna.',
-        '**Kształt Auto:** Auto używa Hex na stronach z siatką heksagonalną (pionową lub poziomą), gdy promień ma co najmniej jedno pole (np. 5 ft), a w przeciwnym razie Circle. Roll20 rysuje aury heksagonalne i kwadratowe w całych polach, więc przy małym promieniu te kształty pokazują niewiele lub nic.',
+        '**Kształt Auto:** Auto używa Hex na stronach z siatką heksagonalną (pionową lub poziomą), gdy promień ma co najmniej jedno pole (np. 5 ft), a w przeciwnym razie Circle. Roll20 rysuje aury heksagonalne w całych polach, więc przy małym promieniu Hex pokazuje niewiele lub nic.',
         '**Aktualizacja z 2.3 lub starszej:** jeśli kształt Aury 1 pokazuje Keep, dawny domyślny Circle został przełączony, aby istniejące kształty się nie zmieniły. Wybierz Auto lub inny kształt, aby HealthColors nim zarządzał.',
         '**Zmiany palety:** zmiana palety, promienia, kształtu, krycia lub blokady dla graczy od razu odświeża wszystkie żetony.',
         '**Pojedyncze żetony:** włącz Śledź niepowiązane żetony, aby kolorować żetony niepowiązane z postacią.',
