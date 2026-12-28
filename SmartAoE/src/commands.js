@@ -8,7 +8,7 @@ import { tr } from './text.js';
 import { scriptName } from './constants.js';
 import { handleCardButton, handleCardEdit } from './applied.js';
 import { addStatusMarkers, applyDamage } from './damage.js';
-import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
+import { getLiveAoELinks, removeAoEsOf } from './events.js';
 import { getCaller } from './help.js';
 import { updateMapWithAoE } from './map.js';
 import { removedLayer, sendRemovedCard } from './removed.js';
@@ -73,7 +73,7 @@ export const handleRemoveCommand = async function (msg) {
     sayError(whisperString, tr('errors.noToken', { id: tokID }));
     return;
   }
-  deleteAoELinksAndControlToks(tok);
+  removeAoEsOf(tok);
 };
 
 /**

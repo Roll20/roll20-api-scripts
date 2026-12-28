@@ -144,3 +144,29 @@ test('another Mod can pass a character id, and is told when it means nothing', a
   assert.equal((await mod(g.wizard.ch.id)).link.originTokID, g.wizard.token.id);
   assert.match((await mod('-nope')).said, /Could not find the caster/);
 });
+
+// ---- !smartremove ----
+
+for (const [what, options, ids] of [
+  ['a control token', '--aoeType|circle, float --radius|10ft', (link) => link.controlTokID],
+  ['one end of a wall', '--aoeType|wall --radius|30ft', (link) => link.controlTokID],
+  ['the other end of a wall', '--aoeType|wall --radius|30ft', (link) => link.originTokID],
+]) {
+  test(`!smartremove with ${what} leaves nothing of the AoE`, async () => {
+    const g = await game();
+    const before = new Set(g.api.ofType('graphic').map((t) => t.id));
+    await g.api.command(`!smartaoe {{ ${options} }}`, [g.wizard.token]);
+    await g.api.command(`!smartremove ${ids(g.api.aoeState().links[0])}`);
+    assert.equal(g.api.aoeState().links.length, 0);
+    assert.deepEqual(new Set(g.api.ofType('graphic').map((t) => t.id)), before);
+  });
+}
+
+test('!smartremove keeps a caster that is its own control token', async () => {
+  const g = await game();
+  await g.api.command('!smartaoe {{ --aoeType|circle, float --radius|10ft --controlTokName|self }}', [g.wizard.token]);
+  assert.equal(g.api.aoeState().links.length, 1);
+  await g.api.command('!smartremove', [g.wizard.token]);
+  assert.equal(g.api.aoeState().links.length, 0);
+  assert.ok(g.api.objects.has(g.wizard.token.id));
+});

@@ -126,6 +126,35 @@ const tokensToRemove = function (link, tokID) {
 };
 
 /**
+ * Whether a token was only made for its AoE: a control token, either end of a wall, or the AoE's image. A caster that
+ * is its own control token is not.
+ *
+ * @param {string} tokID - Token id.
+ * @returns {boolean} True when the token should go with its AoE.
+ */
+const madeForAoE = (tokID) =>
+  (getAoELinks(tokID)?.links ?? []).some(
+    (link) =>
+      link.imageTokID === tokID ||
+      (link.controlTokID === tokID && link.controlTokID !== link.originTokID) ||
+      (link.originTokID === tokID && /wall/i.test(link.aoeType)),
+  );
+
+/**
+ * Removes a token's AoEs on request (!smartremove). Nobody has deleted the token itself, so it goes too when it was
+ * only made for an AoE; a caster stays.
+ *
+ * @param {object} tok - Roll20 graphic: a caster or an AoE's own token.
+ */
+export const removeAoEsOf = function (tok) {
+  const goes = madeForAoE(tok.id);
+  deleteAoELinksAndControlToks(tok);
+  if (goes) {
+    removeToken(tok.id);
+  }
+};
+
+/**
  * Tears down every AoE linked to a token: removes any turn-tracker entry for it, deletes the linked paths,
  * splices the links out of state, removes associated control tokens (and the second token spawned for walls),
  * and plays the delete sound.
