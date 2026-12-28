@@ -727,7 +727,7 @@ test('YouTube plays for everyone, with a link for players without the extension'
   assert.ok(!message.text.startsWith('/w'));
   assert.match(
     message.text,
-    /href="https:\/\/www\.youtube\.com\/watch\?v=abcdefghijk">Winter Storm</
+    /href="https:\/\/www\.youtube\.com\/watch\?v=abcdefghijk"[^>]*>Winter Storm</
   );
 
   game.wait(30000);
@@ -1193,6 +1193,23 @@ test('the Help handout is made once, and again for a new language', () => {
   assert.equal(again.sandbox.findObjs({ _type: 'handout', name: 'SceneScore - Help' }).length, 1);
   game.run('set language klingon');
   assert.equal(game.saved.config.language, 'en-US');
+});
+
+test('small print and links in chat have a colour that reads on the dark cards', () => {
+  const game = createGame();
+  const storm = playlist(game, 'effect', 'Storm', [`youtube ${VIDEO}`]);
+  const from = game.chat.length;
+  game.run(`playlist ${storm}`);
+  game.run(`play ${storm}`);
+  game.run('link https://app.syrinscape.com/00000000-0000-4000-8000-000000000000/player/');
+  const said = game.said(from);
+  assert.match(said, /<span style="color:#[0-9a-f]{6}[^>]*>\(YouTube\)/);
+  assert.doesNotMatch(said, /<small/, 'Roll20 makes <small> a dark grey');
+  const links = said.match(/<a [^>]*href="http[^>]*>/g);
+  assert.ok(links.length >= 2);
+  for (const link of links) {
+    assert.match(link, /style="color:#/, 'Roll20 gives other links its own colour');
+  }
 });
 
 test('every language has every text, and shows on the cards and handouts', () => {

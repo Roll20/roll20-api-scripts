@@ -23,7 +23,7 @@ import {
   SIGNAL_CLASS,
   SIGNAL_FORMAT,
 } from './constants.js';
-import { encodeSafely } from './utils.js';
+import { encodeSafely, escapeHtml } from './utils.js';
 
 const LINE_STYLE = [
   `border:1px solid ${COLOR_BORDER}`,
@@ -141,6 +141,18 @@ const tubeParts = (action, tube) => [
   tube?.volume ?? '',
   tube ? Math.max(0, Math.round((Date.now() - tube.at) / 1000)) : 0,
 ];
+
+/**
+ * Builds a link for a line of text in chat. It has a colour of its own, as
+ * Roll20's is hard to read on the dark background in light mode.
+ *
+ * @param {string} url Address (trusted).
+ * @param {string} text Text (escaped).
+ * @returns {string} HTML anchor.
+ */
+export function lineLink(url, text) {
+  return `<a href="${url}" style="color:${COLOR_ACCENT}">${escapeHtml(text)}</a>`;
+}
 
 /**
  * Sends a YouTube signal to everyone, with a line of text, so that players

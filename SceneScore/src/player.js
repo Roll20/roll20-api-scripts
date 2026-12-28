@@ -9,7 +9,7 @@
 import { MAX_OVER, OVERALL, STALE_VIDEO_MS } from './constants.js';
 import { schedulePanel } from './panel.js';
 import { findPlaylist } from './playlists.js';
-import { isConnected, sendCue, sendTube } from './signals.js';
+import { isConnected, lineLink, sendCue, sendTube } from './signals.js';
 import { getState } from './state.js';
 import { rich, tr } from './text.js';
 import { escapeHtml } from './utils.js';
@@ -60,7 +60,7 @@ function tubeLink(entry) {
   const [video, list] = entry.ref.split('/');
   const query = [video && `v=${video}`, list && `list=${list}`].filter(Boolean).join('&amp;');
   const url = `https://www.youtube.com/${video ? 'watch' : 'playlist'}?${query}`;
-  return `<a href="${url}">${escapeHtml(entry.name)}</a>`;
+  return lineLink(url, entry.name);
 }
 
 function startTube(entry) {

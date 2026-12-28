@@ -50,7 +50,15 @@ import {
   scheduleBoard,
   updateBoard,
 } from './soundboard.js';
-import { isConnected, sendCue, sendJoin, sendLink, sentItem, setConnected } from './signals.js';
+import {
+  isConnected,
+  lineLink,
+  sendCue,
+  sendJoin,
+  sendLink,
+  sentItem,
+  setConnected,
+} from './signals.js';
 import { getState, resetConfig, setConfigValue } from './state.js';
 import { rich, tr } from './text.js';
 import { exportAll, importAll } from './transfer.js';
@@ -436,7 +444,7 @@ function doLink([url]) {
     return;
   }
   const address = `https://app.syrinscape.com/${s.session}/player/`;
-  const open = `<a href="${address}">${escapeHtml(tr('link.open'))}</a>`;
+  const open = lineLink(address, tr('link.open'));
   sendLink(s.session, rich('link.join').replace('{open}', open));
 }
 

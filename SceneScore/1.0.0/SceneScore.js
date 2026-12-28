@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.0.0
- * Built: 2026-12-26T03:37:15.487Z
+ * Built: 2026-12-28T18:10:02.518Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -13090,6 +13090,18 @@ const SceneScoreMod = (() => {
   ];
 
   /**
+   * Builds a link for a line of text in chat. It has a colour of its own, as
+   * Roll20's is hard to read on the dark background in light mode.
+   *
+   * @param {string} url Address (trusted).
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML anchor.
+   */
+  function lineLink(url, text) {
+    return `<a href="${url}" style="color:${COLOR_ACCENT}">${escapeHtml(text)}</a>`;
+  }
+
+  /**
    * Sends a YouTube signal to everyone, with a line of text, so that players
    * without the extension see the text instead of a blank message.
    *
@@ -13758,7 +13770,7 @@ const SceneScoreMod = (() => {
     const [video, list] = entry.ref.split('/');
     const query = [video && `v=${video}`, list && `list=${list}`].filter(Boolean).join('&amp;');
     const url = `https://www.youtube.com/${video ? 'watch' : 'playlist'}?${query}`;
-    return `<a href="${url}">${escapeHtml(entry.name)}</a>`;
+    return lineLink(url, entry.name);
   }
 
   function startTube(entry) {
@@ -14946,6 +14958,8 @@ const SceneScoreMod = (() => {
   const LISTED_TRACKS = 150;
   const LISTED_LEFT = 15;
   const LONGEST_WORD = 11;
+  // Not <small>: Roll20 makes that a grey too dark for the cards.
+  const SOURCE_STYLE = `color:${COLOR_MUTED};font-size:0.85em`;
 
   const line = (html) => `<div>${html}</div>`;
   const go = (key, command, vars) => buildSecondaryButton(tr(`buttons.${key}`, vars), command);
@@ -15129,7 +15143,7 @@ const SceneScoreMod = (() => {
     );
     const isNarrow = words.every((word) => word.length <= LONGEST_WORD);
     return [
-      line(`${escapeHtml(sound.name)} <small>(${source})</small>`),
+      line(`${escapeHtml(sound.name)} <span style="${SOURCE_STYLE}">(${source})</span>`),
       buildButtonGrid(buttons, isNarrow ? 3 : 2),
     ].join('');
   }
@@ -16325,7 +16339,7 @@ const SceneScoreMod = (() => {
       return;
     }
     const address = `https://app.syrinscape.com/${s.session}/player/`;
-    const open = `<a href="${address}">${escapeHtml(tr('link.open'))}</a>`;
+    const open = lineLink(address, tr('link.open'));
     sendLink(s.session, rich('link.join').replace('{open}', open));
   }
 

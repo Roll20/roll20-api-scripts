@@ -10,6 +10,7 @@ import {
   whisper,
 } from './chat.js';
 import {
+  COLOR_MUTED,
   COMMAND,
   HANDOUT_HELP_NAME,
   HELP_COMMANDS,
@@ -34,6 +35,8 @@ const DELAYS = [0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120];
 const LISTED_TRACKS = 150;
 const LISTED_LEFT = 15;
 const LONGEST_WORD = 11;
+// Not <small>: Roll20 makes that a grey too dark for the cards.
+const SOURCE_STYLE = `color:${COLOR_MUTED};font-size:0.85em`;
 
 const line = (html) => `<div>${html}</div>`;
 const go = (key, command, vars) => buildSecondaryButton(tr(`buttons.${key}`, vars), command);
@@ -217,7 +220,7 @@ function soundRow(playlist, sound) {
   );
   const isNarrow = words.every((word) => word.length <= LONGEST_WORD);
   return [
-    line(`${escapeHtml(sound.name)} <small>(${source})</small>`),
+    line(`${escapeHtml(sound.name)} <span style="${SOURCE_STYLE}">(${source})</span>`),
     buildButtonGrid(buttons, isNarrow ? 3 : 2),
   ].join('');
 }
