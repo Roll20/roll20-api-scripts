@@ -52,6 +52,7 @@ const chooseSide = function (baseObj, currentSideNew, whisperString) {
  * @param {boolean} spawn.isDrawing - Whether the token is marked as a drawing.
  * @param {number|string} spawn.currentSideNew - 1-based side to show, a non-number for a random side, or -999 to
  *   leave unchanged.
+ * @param {string} [spawn.image] - Image to use in place of the default token's own.
  * @param {string} spawn.tooltip - Tooltip text; '' for none.
  * @param {number} [spawn.numSpawns=1] - Number of tokens to create (1 or 2).
  * @returns {Promise<object[]|undefined>} The created Roll20 graphic (token) objects, or undefined on error.
@@ -66,6 +67,7 @@ export const spawnTokenAtXY = async function ({
   controlledby,
   isDrawing,
   currentSideNew,
+  image,
   tooltip,
   numSpawns = 1,
 }) {
@@ -92,7 +94,7 @@ export const spawnTokenAtXY = async function ({
       baseObj.show_tooltip = true;
     }
 
-    baseObj.imgsrc = getCleanImgsrc(baseObj.imgsrc); //ensure that we're using the thumb.png
+    baseObj.imgsrc = getCleanImgsrc(image ?? baseObj.imgsrc); //ensure that we're using the thumb.png
 
     //image must exist in personal Roll20 image library
     if (baseObj.imgsrc === undefined) {

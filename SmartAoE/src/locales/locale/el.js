@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Εμφάνιση μηνύματος ετοιμότητας στη φόρτωση',
       desc: 'Ψιθυρίζει στον GM μια σύντομη κάρτα με κουμπιά Μενού, Βοήθειας και Ρυθμίσεων κάθε φορά που ξεκινά το API sandbox.',
     },
+    controlTokColor: {
+      label: 'Χρώμα πιονιού ελέγχου',
+      desc: 'Το χρώμα του πιονιού ελέγχου του SmartAoE (του στόχαστρου), ώστε να ξεχωρίζει στους χάρτες και τις περιοχές. Η προεπιλογή κρατά την εικόνα του χαρακτήρα AoEControlToken.',
+      options: {
+        default: 'Προεπιλογή',
+        red: 'Κόκκινο',
+        blue: 'Μπλε',
+        cyan: 'Κυανό',
+        green: 'Πράσινο',
+        yellow: 'Κίτρινο',
+        orange: 'Πορτοκαλί',
+        purple: 'Μοβ',
+        pink: 'Ροζ',
+        white: 'Λευκό',
+        black: 'Μαύρο',
+      },
+    },
     defaultParameters: {
       label: 'Προεπιλεγμένες παράμετροι',
       hint: 'γράψτε none για καθαρισμό',
@@ -212,6 +229,7 @@ const TRANSLATION = {
     size: 'Γράψτε το --size ως το πλήρες πλάτος ενός κύκλου ή τετραγώνου, για παράδειγμα --size|5ft. Για άλλα σχήματα χρησιμοποιήστε το --radius.',
     selfShape:
       'Μόνο ένας αιωρούμενος κύκλος ή τετράγωνο με ορισμένη ακτίνα μπορεί να χρησιμοποιήσει το --controlTokName|self (για παράδειγμα --aoeType|circle, float με --radius|15ft).',
+    controlTokColor: 'Το --controlTokColor χρειάζεται ένα από αυτά τα χρώματα: {colours}.',
     noControlCharacter: 'Ο χαρακτήρας «{name}» πρέπει να υπάρχει στο journal με προεπιλεγμένο πιόνι.',
     noDefaultToken: 'Ο χαρακτήρας «{name}» δεν έχει προεπιλεγμένο πιόνι, οπότε το AoE δεν μπόρεσε να δημιουργηθεί.',
     remakeCharacter:
@@ -362,6 +380,11 @@ const TRANSLATION = {
           def: 'AoEControlToken',
         },
         controlTokSize: { values: 'μέγεθος σε τετράγωνα / πλευρά πιονιού πολλών πλευρών', def: '1 / προεπιλογή' },
+        controlTokColor: {
+          values:
+            'χρώμα του στόχαστρου AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'από τη ρύθμιση',
+        },
         isDrawing: { values: 'σημαία σχεδίου του πιονιού ελέγχου / κείμενο tooltip', def: 'false / κανένα' },
         aoeColor: { values: '#RRGGBBAA γέμισμα / #RRGGBB περίγραμμα, ή player', def: '#ff000050 / #ff0000' },
         gridColor: {

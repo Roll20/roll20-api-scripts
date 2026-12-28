@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Mostra el missatge d’inici en carregar',
       desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
     },
+    controlTokColor: {
+      label: 'Color de la fitxa de control',
+      desc: 'Color de la fitxa de control pròpia de SmartAoE (la mira), perquè destaqui sobre els mapes i les àrees. «Per defecte» manté la imatge del personatge AoEControlToken.',
+      options: {
+        default: 'Per defecte',
+        red: 'Vermell',
+        blue: 'Blau',
+        cyan: 'Cian',
+        green: 'Verd',
+        yellow: 'Groc',
+        orange: 'Taronja',
+        purple: 'Lila',
+        pink: 'Rosa',
+        white: 'Blanc',
+        black: 'Negre',
+      },
+    },
     defaultParameters: {
       label: 'Paràmetres per defecte',
       hint: 'escriu none per buidar-ho',
@@ -217,6 +234,7 @@ const TRANSLATION = {
     size: 'Escriu --size com l’amplada total d’un cercle o quadrat, per exemple --size|5ft. Per a altres formes, fes servir --radius.',
     selfShape:
       'Només un cercle o quadrat flotant amb un radi fix pot fer servir --controlTokName|self (per exemple --aoeType|circle, float amb --radius|15ft).',
+    controlTokColor: '--controlTokColor necessita un d’aquests colors: {colours}.',
     noControlCharacter: 'El personatge "{name}" ha de ser al diari amb una fitxa per defecte.',
     noDefaultToken: 'El personatge "{name}" no té cap fitxa per defecte, així que no s’ha pogut crear l’AoE.',
     remakeCharacter:
@@ -366,6 +384,11 @@ const TRANSLATION = {
           def: 'AoEControlToken',
         },
         controlTokSize: { values: 'mida en caselles / cara d’una fitxa de diverses cares', def: '1 / per defecte' },
+        controlTokColor: {
+          values:
+            'color de la mira d’AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'segons la configuració',
+        },
         isDrawing: { values: 'indicador de dibuix de la fitxa de control / text de l’indicació', def: 'false / cap' },
         aoeColor: { values: '#RRGGBBAA farciment / #RRGGBB contorn, o player', def: '#ff000050 / #ff0000' },
         gridColor: {

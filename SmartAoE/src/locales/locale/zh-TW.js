@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: '載入時顯示就緒訊息',
       desc: '每次 API 沙盒啟動時，以密語傳給 GM 一張附有選單、說明與設定按鈕的簡短卡片。',
     },
+    controlTokColor: {
+      label: '控制指示物顏色',
+      desc: 'SmartAoE 自有控制指示物（準星）的顏色，讓它在地圖與範圍上更醒目。「預設」會保留角色 AoEControlToken 的圖像。',
+      options: {
+        default: '預設',
+        red: '紅',
+        blue: '藍',
+        cyan: '青',
+        green: '綠',
+        yellow: '黃',
+        orange: '橙',
+        purple: '紫',
+        pink: '粉紅',
+        white: '白',
+        black: '黑',
+      },
+    },
     defaultParameters: {
       label: '預設參數',
       hint: '輸入 none 可清除',
@@ -199,6 +216,7 @@ const TRANSLATION = {
     size: '--size 請填圓形或正方形的完整寬度，例如 --size|5ft。其他形狀請用 --radius。',
     selfShape:
       '只有半徑固定的浮動圓形或正方形能使用 --controlTokName|self（例如 --aoeType|circle, float 搭配 --radius|15ft）。',
+    controlTokColor: '--controlTokColor 需要以下其中一種顏色：{colours}。',
     noControlCharacter: '角色「{name}」必須在日誌中，且具有預設指示物。',
     noDefaultToken: '角色「{name}」沒有預設指示物，因此無法建立 AoE。',
     remakeCharacter:
@@ -325,6 +343,11 @@ const TRANSLATION = {
         ids: { values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）', def: '目前選取' },
         controlTokName: { values: '使用其預設指示物的角色，或 self', def: 'AoEControlToken' },
         controlTokSize: { values: '以格為單位的大小／多面指示物的面', def: '1／預設' },
+        controlTokColor: {
+          values:
+            'AoEControlToken 準星的顏色：default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: '依設定',
+        },
         isDrawing: { values: '控制指示物的繪圖旗標／提示文字', def: 'false／none' },
         aoeColor: { values: '#RRGGBBAA 填色／#RRGGBB 外框，或 player', def: '#ff000050 / #ff0000' },
         gridColor: { values: '格線顏色（alpha 00 為隱藏）／無填色的外框', def: '#000000 / false' },

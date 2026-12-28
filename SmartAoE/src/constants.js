@@ -107,22 +107,48 @@ export const AUTHOR_LINKS = {
 /** Which edition's spell sizes and grid rule the spell templates use. */
 export const SPELL_RULES_OPTIONS = ['2024', '2014'];
 
+/**
+ * The control token's colours (--controlTokColor and the setting): each is a reticle image in MidNiteShadow7's Roll20
+ * library, but red, the original one. "default" keeps the default token's own image.
+ */
+export const RETICLES = {
+  red: 'https://files.d20.io/images/219939338/Q-RiO5B4NhyaPGwc1YMz9w/thumb.png',
+  blue: 'https://files.d20.io/images/511557435/_MCIE-JSbeM2jLqDDQ7ZDg/thumb.png',
+  cyan: 'https://files.d20.io/images/511557449/NsOSXke_48CXHMZsS3qAug/thumb.png',
+  green: 'https://files.d20.io/images/511557461/0-JxtUoy3bsOkAgRyAPR1Q/thumb.png',
+  yellow: 'https://files.d20.io/images/511557480/PiBtee0e1vUiekgkF8-dbg/thumb.png',
+  orange: 'https://files.d20.io/images/511557484/c6BGmeVaXStJzDOjt4cGDw/thumb.png',
+  purple: 'https://files.d20.io/images/511557487/xP1tKSOdxFCtSsb_QEn8tw/thumb.png',
+  pink: 'https://files.d20.io/images/511557494/ZjmPPmyx3aFG4NM8AtnAbw/thumb.png',
+  white: 'https://files.d20.io/images/511557502/mlgED54cyVPWnga0uF4WUw/thumb.png',
+  black: 'https://files.d20.io/images/511557510/Vl54Yd2tI5hhNw1sLJKP9Q/thumb.png',
+};
+export const CONTROL_TOKEN_COLORS = ['default', ...Object.keys(RETICLES)];
+
 /** Default settings for new installs (stored at state.SmartAoE.config). */
 export const DEFAULT_CONFIG = {
   language: 'en-US',
   spellRules: '2024',
   showReadyMessage: false,
+  controlTokColor: 'default',
   defaultParameters: '',
 };
 
 /** Settings the GM can change on the Mod's page in the API Scripts screen (One-Click useroptions). */
-export const USEROPTION_KEYS = ['language', 'spellRules', 'showReadyMessage', 'defaultParameters'];
+export const USEROPTION_KEYS = [
+  'language',
+  'spellRules',
+  'showReadyMessage',
+  'controlTokColor',
+  'defaultParameters',
+];
 
 /** Settings shown in the settings menu and the Help handout, in order, with their kinds. */
 export const SETTINGS = [
   ['language', 'locale'],
   ['spellRules', SPELL_RULES_OPTIONS],
   ['showReadyMessage', 'boolean'],
+  ['controlTokColor', CONTROL_TOKEN_COLORS],
   ['defaultParameters', 'parameters'],
 ];
 

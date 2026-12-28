@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Zobrazit zprávu o připravenosti při načtení',
       desc: 'Pošeptá PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
     },
+    controlTokColor: {
+      label: 'Barva ovládacího žetonu',
+      desc: 'Barva vlastního ovládacího žetonu SmartAoE (zaměřovače), aby byl vidět na mapách a oblastech. Výchozí ponechá obrázek postavy AoEControlToken.',
+      options: {
+        default: 'Výchozí',
+        red: 'Červená',
+        blue: 'Modrá',
+        cyan: 'Azurová',
+        green: 'Zelená',
+        yellow: 'Žlutá',
+        orange: 'Oranžová',
+        purple: 'Fialová',
+        pink: 'Růžová',
+        white: 'Bílá',
+        black: 'Černá',
+      },
+    },
     defaultParameters: {
       label: 'Výchozí parametry',
       hint: 'vymažeš je zadáním none',
@@ -207,6 +224,7 @@ const TRANSLATION = {
     size: 'Zapiš --size jako celou šířku kruhu nebo čtverce, například --size|5ft. Pro jiné tvary použij --radius.',
     selfShape:
       'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
+    controlTokColor: '--controlTokColor potřebuje jednu z těchto barev: {colours}.',
     noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
     noDefaultToken: 'Postava „{name}“ nemá výchozí žeton, proto AoE nebylo možné vytvořit.',
     remakeCharacter:
@@ -343,6 +361,11 @@ const TRANSLATION = {
         ids: { values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)', def: 'výběr' },
         controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
         controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
+        controlTokColor: {
+          values:
+            'barva zaměřovače AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'podle nastavení',
+        },
         isDrawing: { values: 'příznak kresby ovládacího žetonu / text nápovědy', def: 'false / žádný' },
         aoeColor: { values: '#RRGGBBAA výplň / #RRGGBB obrys, nebo player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'barva čar mřížky (alfa 00 skryje) / obrys bez výplně', def: '#000000 / false' },

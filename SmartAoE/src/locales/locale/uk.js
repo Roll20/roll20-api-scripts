@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Показувати повідомлення про готовність під час завантаження',
       desc: 'Шепоче Майстрові коротку картку з кнопками «Меню», «Довідка» й «Налаштування» під час кожного запуску пісочниці API.',
     },
+    controlTokColor: {
+      label: 'Колір керувального токена',
+      desc: 'Колір власного керувального токена SmartAoE (прицілу), щоб він виділявся на картах і областях. «За замовчуванням» залишає зображення персонажа AoEControlToken.',
+      options: {
+        default: 'За замовчуванням',
+        red: 'Червоний',
+        blue: 'Синій',
+        cyan: 'Блакитний',
+        green: 'Зелений',
+        yellow: 'Жовтий',
+        orange: 'Помаранчевий',
+        purple: 'Фіолетовий',
+        pink: 'Рожевий',
+        white: 'Білий',
+        black: 'Чорний',
+      },
+    },
     defaultParameters: {
       label: 'Параметри за замовчуванням',
       hint: 'введіть none для скидання',
@@ -209,6 +226,7 @@ const TRANSLATION = {
     size: 'Укажіть у --size повну ширину кола або квадрата, наприклад --size|5ft. Для інших форм використовуйте --radius.',
     selfShape:
       'Лише плаваюче коло або квадрат із заданим радіусом може використовувати --controlTokName|self (наприклад, --aoeType|circle, float з --radius|15ft).',
+    controlTokColor: 'Для --controlTokColor потрібен один із цих кольорів: {colours}.',
     noControlCharacter: 'Персонаж «{name}» має бути в журналі й мати токен за замовчуванням.',
     noDefaultToken: 'Персонаж «{name}» не має токена за замовчуванням, тому створити AoE не вдалося.',
     remakeCharacter:
@@ -353,6 +371,11 @@ const TRANSLATION = {
         controlTokSize: {
           values: 'розмір у клітинках / сторона багатостороннього токена',
           def: '1 / за замовчуванням',
+        },
+        controlTokColor: {
+          values:
+            'колір прицілу AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'з налаштування',
         },
         isDrawing: { values: 'прапорець малюнка керувального токена / текст підказки', def: 'false / немає' },
         aoeColor: { values: '#RRGGBBAA заливка / #RRGGBB контур, або player', def: '#ff000050 / #ff0000' },

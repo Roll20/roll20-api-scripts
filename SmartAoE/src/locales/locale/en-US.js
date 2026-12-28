@@ -80,6 +80,23 @@ const TRANSLATION = {
       label: 'Show the ready message at load',
       desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
     },
+    controlTokColor: {
+      label: 'Control token colour',
+      desc: 'Colour of SmartAoE’s own control token (the reticle), so it shows up against your maps and areas. Default keeps the AoEControlToken character’s own image.',
+      options: {
+        default: 'Default',
+        red: 'Red',
+        blue: 'Blue',
+        cyan: 'Cyan',
+        green: 'Green',
+        yellow: 'Yellow',
+        orange: 'Orange',
+        purple: 'Purple',
+        pink: 'Pink',
+        white: 'White',
+        black: 'Black',
+      },
+    },
     defaultParameters: {
       label: 'Default parameters',
       hint: 'type none to clear',
@@ -208,6 +225,7 @@ const TRANSLATION = {
     size: 'Write --size as the full width of a circle or square, for example --size|5ft. Use --radius for other shapes.',
     selfShape:
       'Only a floating circle or square with a set radius can use --controlTokName|self (for example --aoeType|circle, float with --radius|15ft).',
+    controlTokColor: '--controlTokColor needs one of these colours: {colours}.',
     noControlCharacter: 'The character "{name}" must be in the journal with a default token.',
     noDefaultToken: 'The character "{name}" has no default token, so the AoE could not be made.',
     remakeCharacter:
@@ -349,6 +367,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'character whose default token is used, or self', def: 'AoEControlToken' },
         controlTokSize: { values: 'size in squares / side of a multi-sided token', def: '1 / default' },
+        controlTokColor: {
+          values:
+            'colour of the AoEControlToken reticle: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'from the setting',
+        },
         isDrawing: { values: 'control token drawing flag / tooltip text', def: 'false / none' },
         aoeColor: { values: '#RRGGBBAA fill / #RRGGBB outline, or player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'grid-line colour (alpha 00 hides) / outline without fill', def: '#000000 / false' },

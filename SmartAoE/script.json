@@ -60,6 +60,26 @@
       "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
     },
     {
+      "name": "controlTokColor",
+      "displayname": "Control token colour",
+      "type": "select",
+      "options": [
+        "default",
+        "red",
+        "blue",
+        "cyan",
+        "green",
+        "yellow",
+        "orange",
+        "purple",
+        "pink",
+        "white",
+        "black"
+      ],
+      "default": "default",
+      "description": "Colour of SmartAoE's own control token (the reticle). Default keeps the AoEControlToken character's own image."
+    },
+    {
       "name": "defaultParameters",
       "displayname": "Default parameters",
       "type": "text",

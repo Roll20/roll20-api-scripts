@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Wys die gereed-boodskap by laai',
       desc: "Fluister die GM elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
     },
+    controlTokColor: {
+      label: 'Kleur van beheertoken',
+      desc: 'Kleur van SmartAoE se eie beheertoken (die visier), sodat dit teen jou kaarte en areas uitstaan. Verstek behou die AoEControlToken-karakter se eie beeld.',
+      options: {
+        default: 'Verstek',
+        red: 'Rooi',
+        blue: 'Blou',
+        cyan: 'Siaan',
+        green: 'Groen',
+        yellow: 'Geel',
+        orange: 'Oranje',
+        purple: 'Pers',
+        pink: 'Pienk',
+        white: 'Wit',
+        black: 'Swart',
+      },
+    },
     defaultParameters: {
       label: 'Verstekparameters',
       hint: 'tik none om dit skoon te maak',
@@ -211,6 +228,7 @@ const TRANSLATION = {
     size: 'Skryf --size as die volle breedte van ’n sirkel of vierkant, byvoorbeeld --size|5ft. Gebruik --radius vir ander vorms.',
     selfShape:
       "Net 'n swewende sirkel of vierkant met 'n vaste radius kan --controlTokName|self gebruik (byvoorbeeld --aoeType|circle, float met --radius|15ft).",
+    controlTokColor: '--controlTokColor benodig een van hierdie kleure: {colours}.',
     noControlCharacter: 'Die karakter "{name}" moet in die joernaal wees met \'n verstek-token.',
     noDefaultToken: 'Die karakter "{name}" het nie \'n verstek-token nie, dus kon die AoE nie gemaak word nie.',
     remakeCharacter:
@@ -350,6 +368,11 @@ const TRANSLATION = {
         ids: { values: 'towenaar se token-id / beherende speler se id (vir roepe vanaf ander Mods)', def: 'keuse' },
         controlTokName: { values: 'karakter wie se verstek-token gebruik word, of self', def: 'AoEControlToken' },
         controlTokSize: { values: "grootte in blokkies / kant van 'n veelkantige token", def: '1 / verstek' },
+        controlTokColor: {
+          values:
+            'kleur van die AoEControlToken-visier: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'volgens die instelling',
+        },
         isDrawing: { values: 'tekenvlag van die beheertoken / wenkteks', def: 'false / geen' },
         aoeColor: { values: '#RRGGBBAA vulling / #RRGGBB buitelyn, of player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'roosterlynkleur (alfa 00 versteek) / buitelyn sonder vulling', def: '#000000 / false' },

@@ -97,6 +97,7 @@ export const HANDOUT_PARAMS = {
   control: {
     controlTokName: '--controlTokName',
     controlTokSize: '--controlTokSize / --controlTokSide',
+    controlTokColor: '--controlTokColor',
     isDrawing: '--isDrawing / --tooltip',
     aoeColor: '--aoeColor / --aoeOutlineColor',
     gridColor: '--gridColor / --outlineOnly',

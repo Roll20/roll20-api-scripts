@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Mostrar a mensagem de pronto ao carregar',
       desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API iniciar.',
     },
+    controlTokColor: {
+      label: 'Cor do token de controle',
+      desc: 'Cor do token de controle do SmartAoE (a mira), para que se destaque nos mapas e áreas. “Padrão” mantém a imagem do personagem AoEControlToken.',
+      options: {
+        default: 'Padrão',
+        red: 'Vermelho',
+        blue: 'Azul',
+        cyan: 'Ciano',
+        green: 'Verde',
+        yellow: 'Amarelo',
+        orange: 'Laranja',
+        purple: 'Roxo',
+        pink: 'Rosa',
+        white: 'Branco',
+        black: 'Preto',
+      },
+    },
     defaultParameters: {
       label: 'Parâmetros padrão',
       hint: 'digite none para limpar',
@@ -213,6 +230,7 @@ const TRANSLATION = {
     size: 'Escreva --size como a largura total de um círculo ou quadrado, por exemplo --size|5ft. Para outras formas, use --radius.',
     selfShape:
       'Só um círculo ou quadrado flutuante com raio definido pode usar --controlTokName|self (por exemplo --aoeType|circle, float com --radius|15ft).',
+    controlTokColor: '--controlTokColor precisa de uma destas cores: {colours}.',
     noControlCharacter: 'O personagem "{name}" precisa estar no diário com um token padrão.',
     noDefaultToken: 'O personagem "{name}" não tem um token padrão, por isso não foi possível criar a AoE.',
     remakeCharacter:
@@ -356,6 +374,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'personagem cujo token padrão é usado, ou self', def: 'AoEControlToken' },
         controlTokSize: { values: 'tamanho em quadrados / lado de um token de vários lados', def: '1 / padrão' },
+        controlTokColor: {
+          values:
+            'cor da mira do AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'conforme a configuração',
+        },
         isDrawing: { values: 'flag de desenho do token de controle / texto da dica', def: 'false / nenhum' },
         aoeColor: { values: '#RRGGBBAA preenchimento / #RRGGBB contorno, ou player', def: '#ff000050 / #ff0000' },
         gridColor: {

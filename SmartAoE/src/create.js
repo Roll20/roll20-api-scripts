@@ -2,7 +2,7 @@
 
 import { sayError, sayLine } from './chat.js';
 import { tr } from './text.js';
-import { defaultControlTokName, scriptName } from './constants.js';
+import { defaultControlTokName, RETICLES, scriptName } from './constants.js';
 import { addStatusMarkers } from './damage.js';
 import { smartAoE_handleTokenChange } from './events.js';
 import { getCaller } from './help.js';
@@ -12,6 +12,7 @@ import { readAoeOptions } from './options.js';
 import { getCharacterFromName, parseArgs, readCharacterValue } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
 import { getCleanImgsrc, pt } from './points.js';
+import { getConfig } from './state.js';
 import { gridIncrementOf, isNumber, modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
 /**
@@ -394,6 +395,18 @@ const createSelfAoE = async function (oTok, o, ctx) {
 };
 
 /**
+ * The reticle image for the AoE's colour: --controlTokColor, or the setting's. Only SmartAoE's own control token has
+ * colours; another character's token keeps its own look.
+ *
+ * @param {object} o - AoE options.
+ * @returns {string|undefined} Image address, or undefined to keep the default token's image.
+ */
+const reticleFor = (o) =>
+  o.controlTokName.toLowerCase() === defaultControlTokName.toLowerCase()
+    ? RETICLES[o.controlTokColor ?? getConfig().controlTokColor]
+    : undefined;
+
+/**
  * Spawns the control token(s) from the --controlTokName character's default token, draws the first square and
  * records the AoE in state. A wall gets two control tokens, the second being its origin.
  *
@@ -426,6 +439,7 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
     controlledby: origin.controlledby,
     isDrawing: o.isDrawing,
     currentSideNew: o.controlTokSide,
+    image: reticleFor(o),
     tooltip: o.tooltip,
     numSpawns,
   });

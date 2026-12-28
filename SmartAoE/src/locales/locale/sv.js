@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Visa startkortet vid laddning',
       desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
+    controlTokColor: {
+      label: 'Kontrolltokens färg',
+      desc: 'Färgen på SmartAoE:s egen kontrolltoken (hårkorset), så att den syns mot kartor och områden. Standard behåller bilden från rollpersonen AoEControlToken.',
+      options: {
+        default: 'Standard',
+        red: 'Röd',
+        blue: 'Blå',
+        cyan: 'Cyan',
+        green: 'Grön',
+        yellow: 'Gul',
+        orange: 'Orange',
+        purple: 'Lila',
+        pink: 'Rosa',
+        white: 'Vit',
+        black: 'Svart',
+      },
+    },
     defaultParameters: {
       label: 'Standardparametrar',
       hint: 'skriv none för att rensa',
@@ -211,6 +228,7 @@ const TRANSLATION = {
     size: 'Skriv --size som hela bredden på en cirkel eller kvadrat, till exempel --size|5ft. Använd --radius för andra former.',
     selfShape:
       'Bara en flytande cirkel eller kvadrat med fast radie kan använda --controlTokName|self (till exempel --aoeType|circle, float med --radius|15ft).',
+    controlTokColor: '--controlTokColor behöver en av de här färgerna: {colours}.',
     noControlCharacter: 'Rollpersonen "{name}" måste finnas i journalen med en standardtoken.',
     noDefaultToken: 'Rollpersonen "{name}" har ingen standardtoken, så AoE:n kunde inte skapas.',
     remakeCharacter:
@@ -353,6 +371,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'rollperson vars standardtoken används, eller self', def: 'AoEControlToken' },
         controlTokSize: { values: 'storlek i rutor / sida av en token med flera sidor', def: '1 / standard' },
+        controlTokColor: {
+          values:
+            'färg på hårkorset AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'från inställningen',
+        },
         isDrawing: { values: 'ritningsflagga för kontrolltoken / verktygstipstext', def: 'false / ingen' },
         aoeColor: { values: '#RRGGBBAA fyllning / #RRGGBB kontur, eller player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'rutnätslinjens färg (alfa 00 döljer) / kontur utan fyllning', def: '#000000 / false' },

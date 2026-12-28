@@ -37,15 +37,15 @@ const KEPT = new Set(
 const SAME_WORDS = {
   af: 'Parameter Evasion Improved', //no official rules translation: feature names stay in English (also da, nl, sv)
   cs: 'Menu',
-  da: 'Menu Version Parameter Evasion Improved',
-  de: 'Version Parameter Name Code',
-  fr: 'Menu Version Description Code',
+  da: 'Menu Version Parameter Evasion Improved Cyan Orange',
+  de: 'Version Parameter Name Code Cyan Orange',
+  fr: 'Menu Version Description Code Cyan Orange',
   it: 'Menu',
   nl: 'Menu Help Parameter Code Credits Evasion Improved',
   pl: 'Menu',
   'pt-BR': 'Menu',
   'pt-PT': 'Menu',
-  sv: 'Version Parameter Evasion Improved',
+  sv: 'Version Parameter Evasion Improved Cyan Orange',
 };
 
 // Keys whose English text may be kept as it is: it is a name, a typed word, a number or a book's own title.

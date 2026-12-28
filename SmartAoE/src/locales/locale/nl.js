@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Klaar-kaart tonen bij laden',
       desc: 'Fluister de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
+    controlTokColor: {
+      label: 'Kleur van besturingstoken',
+      desc: 'Kleur van het eigen besturingstoken van SmartAoE (het richtkruis), zodat het opvalt op je kaarten en gebieden. Standaard houdt de afbeelding van het personage AoEControlToken.',
+      options: {
+        default: 'Standaard',
+        red: 'Rood',
+        blue: 'Blauw',
+        cyan: 'Cyaan',
+        green: 'Groen',
+        yellow: 'Geel',
+        orange: 'Oranje',
+        purple: 'Paars',
+        pink: 'Roze',
+        white: 'Wit',
+        black: 'Zwart',
+      },
+    },
     defaultParameters: {
       label: 'Standaardparameters',
       hint: 'typ none om te wissen',
@@ -212,6 +229,7 @@ const TRANSLATION = {
     size: 'Schrijf --size als de volledige breedte van een cirkel of vierkant, bijvoorbeeld --size|5ft. Gebruik --radius voor andere vormen.',
     selfShape:
       'Alleen een zwevende cirkel of vierkant met een vaste straal kan --controlTokName|self gebruiken (bijvoorbeeld --aoeType|circle, float met --radius|15ft).',
+    controlTokColor: '--controlTokColor heeft een van deze kleuren nodig: {colours}.',
     noControlCharacter: 'Het personage "{name}" moet met een standaardtoken in het journaal staan.',
     noDefaultToken: 'Het personage "{name}" heeft geen standaardtoken, dus kon de AoE niet worden gemaakt.',
     remakeCharacter:
@@ -360,6 +378,11 @@ const TRANSLATION = {
           def: 'AoEControlToken',
         },
         controlTokSize: { values: 'grootte in vakken / kant van een token met meerdere kanten', def: '1 / standaard' },
+        controlTokColor: {
+          values:
+            'kleur van het richtkruis van AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'volgens de instelling',
+        },
         isDrawing: { values: 'tekeningvlag van het besturingstoken / tooltiptekst', def: 'false / geen' },
         aoeColor: { values: '#RRGGBBAA vulling / #RRGGBB omtrek, of player', def: '#ff000050 / #ff0000' },
         gridColor: {

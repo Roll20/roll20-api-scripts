@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'A „kész” üzenet megjelenítése betöltéskor',
       desc: 'Az API sandbox minden indulásakor egy rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
+    controlTokColor: {
+      label: 'A vezérlőtoken színe',
+      desc: 'A SmartAoE saját vezérlőtokenjének (a célkeresztnek) a színe, hogy jól látsszon a térképeken és a területeken. Az alapértelmezett megtartja az AoEControlToken karakter képét.',
+      options: {
+        default: 'Alapértelmezett',
+        red: 'Piros',
+        blue: 'Kék',
+        cyan: 'Cián',
+        green: 'Zöld',
+        yellow: 'Sárga',
+        orange: 'Narancs',
+        purple: 'Lila',
+        pink: 'Rózsaszín',
+        white: 'Fehér',
+        black: 'Fekete',
+      },
+    },
     defaultParameters: {
       label: 'Alapértelmezett paraméterek',
       hint: 'törléshez írd be: none',
@@ -213,6 +230,7 @@ const TRANSLATION = {
     size: 'A --size értéke egy kör vagy négyzet teljes szélessége legyen, például --size|5ft. Más alakzatokhoz használd a --radius paramétert.',
     selfShape:
       'Csak rögzített sugarú lebegő kör vagy négyzet használhatja a --controlTokName|self beállítást (például --aoeType|circle, float és --radius|15ft).',
+    controlTokColor: 'A --controlTokColor értéke ezek egyike legyen: {colours}.',
     noControlCharacter: 'A(z) „{name}” karakternek alapértelmezett tokennel a journalban kell lennie.',
     noDefaultToken: 'A(z) „{name}” karakternek nincs alapértelmezett tokenje, ezért az AoE nem jött létre.',
     remakeCharacter:
@@ -362,6 +380,11 @@ const TRANSLATION = {
           def: 'AoEControlToken',
         },
         controlTokSize: { values: 'méret mezőkben / többoldalú token oldala', def: '1 / alapértelmezett' },
+        controlTokColor: {
+          values:
+            'az AoEControlToken célkeresztjének színe: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'a beállítás szerint',
+        },
         isDrawing: { values: 'vezérlőtoken rajz jelzője / tooltip szöveg', def: 'false / nincs' },
         aoeColor: { values: '#RRGGBBAA kitöltés / #RRGGBB körvonal, vagy player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'rácsvonal színe (alpha 00 elrejti) / körvonal kitöltés nélkül', def: '#000000 / false' },

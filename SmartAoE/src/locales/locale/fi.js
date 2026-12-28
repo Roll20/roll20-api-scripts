@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Näytä valmiusilmoitus latauksessa',
       desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
     },
+    controlTokColor: {
+      label: 'Ohjaustokenin väri',
+      desc: 'SmartAoE:n oman ohjaustokenin (tähtäimen) väri, jotta se erottuu kartoista ja alueista. Oletus säilyttää AoEControlToken-hahmon oman kuvan.',
+      options: {
+        default: 'Oletus',
+        red: 'Punainen',
+        blue: 'Sininen',
+        cyan: 'Syaani',
+        green: 'Vihreä',
+        yellow: 'Keltainen',
+        orange: 'Oranssi',
+        purple: 'Violetti',
+        pink: 'Pinkki',
+        white: 'Valkoinen',
+        black: 'Musta',
+      },
+    },
     defaultParameters: {
       label: 'Oletusparametrit',
       hint: 'tyhjennä kirjoittamalla none',
@@ -207,6 +224,7 @@ const TRANSLATION = {
     size: 'Kirjoita --size ympyrän tai neliön koko leveytenä, esimerkiksi --size|5ft. Käytä muille muodoille parametria --radius.',
     selfShape:
       'Vain kelluva ympyrä tai neliö, jolla on kiinteä säde, voi käyttää parametria --controlTokName|self (esimerkiksi --aoeType|circle, float ja --radius|15ft).',
+    controlTokColor: '--controlTokColor tarvitsee jonkin näistä väreistä: {colours}.',
     noControlCharacter: 'Hahmon "{name}" on oltava journalissa oletustokenin kanssa.',
     noDefaultToken: 'Hahmolla "{name}" ei ole oletustokenia, joten AoE:ta ei voitu luoda.',
     remakeCharacter:
@@ -346,6 +364,11 @@ const TRANSLATION = {
         ids: { values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)', def: 'valinta' },
         controlTokName: { values: 'hahmo, jonka oletustokenia käytetään, tai self', def: 'AoEControlToken' },
         controlTokSize: { values: 'koko ruutuina / monipuolisen tokenin puoli', def: '1 / oletus' },
+        controlTokColor: {
+          values:
+            'AoEControlToken-tähtäimen väri: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'asetuksesta',
+        },
         isDrawing: { values: 'ohjaustokenin piirroslippu / työkaluvihjeen teksti', def: 'false / ei mitään' },
         aoeColor: { values: '#RRGGBBAA täyttö / #RRGGBB ääriviiva, tai player', def: '#ff000050 / #ff0000' },
         gridColor: {

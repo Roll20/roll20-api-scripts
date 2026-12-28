@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Mostrar el mensaje de inicio al cargar',
       desc: 'Susurra al DJ una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
     },
+    controlTokColor: {
+      label: 'Color de la ficha de control',
+      desc: 'Color de la ficha de control propia de SmartAoE (la mira), para que destaque sobre tus mapas y áreas. «Por defecto» mantiene la imagen del personaje AoEControlToken.',
+      options: {
+        default: 'Por defecto',
+        red: 'Rojo',
+        blue: 'Azul',
+        cyan: 'Cian',
+        green: 'Verde',
+        yellow: 'Amarillo',
+        orange: 'Naranja',
+        purple: 'Morado',
+        pink: 'Rosa',
+        white: 'Blanco',
+        black: 'Negro',
+      },
+    },
     defaultParameters: {
       label: 'Parámetros por defecto',
       hint: 'escribe none para vaciarlo',
@@ -214,6 +231,7 @@ const TRANSLATION = {
     size: 'Escribe --size como el ancho total de un círculo o cuadrado, por ejemplo --size|5ft. Para otras formas, usa --radius.',
     selfShape:
       'Solo un círculo o un cuadrado flotante con un radio fijo puede usar --controlTokName|self (por ejemplo --aoeType|circle, float con --radius|15ft).',
+    controlTokColor: '--controlTokColor necesita uno de estos colores: {colours}.',
     noControlCharacter: 'El personaje «{name}» debe estar en el diario con una ficha por defecto.',
     noDefaultToken: 'El personaje «{name}» no tiene ficha por defecto, así que no se pudo crear el área.',
     remakeCharacter:
@@ -357,6 +375,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'personaje cuya ficha por defecto se usa, o self', def: 'AoEControlToken' },
         controlTokSize: { values: 'tamaño en casillas / cara de una ficha de varias caras', def: '1 / por defecto' },
+        controlTokColor: {
+          values:
+            'color de la mira de AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'según el ajuste',
+        },
         isDrawing: {
           values: 'indicador de dibujo de la ficha de control / texto de ayuda emergente',
           def: 'false / ninguno',

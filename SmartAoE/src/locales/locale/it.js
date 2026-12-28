@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Mostra il messaggio di avvio al caricamento',
       desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox API.',
     },
+    controlTokColor: {
+      label: 'Colore del token di controllo',
+      desc: 'Colore del token di controllo di SmartAoE (il mirino), perché risalti su mappe e aree. «Predefinito» mantiene l’immagine del personaggio AoEControlToken.',
+      options: {
+        default: 'Predefinito',
+        red: 'Rosso',
+        blue: 'Blu',
+        cyan: 'Ciano',
+        green: 'Verde',
+        yellow: 'Giallo',
+        orange: 'Arancione',
+        purple: 'Viola',
+        pink: 'Rosa',
+        white: 'Bianco',
+        black: 'Nero',
+      },
+    },
     defaultParameters: {
       label: 'Parametri predefiniti',
       hint: 'scrivi none per svuotare',
@@ -214,6 +231,7 @@ const TRANSLATION = {
     size: 'Scrivi --size come larghezza totale di un cerchio o di un quadrato, per esempio --size|5ft. Per le altre forme usa --radius.',
     selfShape:
       'Solo un cerchio o un quadrato fluttuante con un raggio fisso può usare --controlTokName|self (per esempio --aoeType|circle, float con --radius|15ft).',
+    controlTokColor: '--controlTokColor richiede uno di questi colori: {colours}.',
     noControlCharacter: 'Il personaggio «{name}» deve essere nel diario con un token predefinito.',
     noDefaultToken: 'Il personaggio «{name}» non ha un token predefinito, quindi l’area non è stata creata.',
     remakeCharacter:
@@ -359,6 +377,11 @@ const TRANSLATION = {
           def: 'AoEControlToken',
         },
         controlTokSize: { values: 'dimensione in quadretti / faccia di un token a più facce', def: '1 / predefinita' },
+        controlTokColor: {
+          values:
+            'colore del mirino di AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'dall’impostazione',
+        },
         isDrawing: {
           values: 'flag di disegno del token di controllo / testo del suggerimento',
           def: 'false / nessuno',

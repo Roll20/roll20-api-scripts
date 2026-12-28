@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Vis klar-beskeden ved start',
       desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
     },
+    controlTokColor: {
+      label: 'Kontroltokenens farve',
+      desc: 'Farven på SmartAoE’s egen kontroltoken (sigtekornet), så den kan ses på dine kort og områder. Standard beholder figuren AoEControlTokens eget billede.',
+      options: {
+        default: 'Standard',
+        red: 'Rød',
+        blue: 'Blå',
+        cyan: 'Cyan',
+        green: 'Grøn',
+        yellow: 'Gul',
+        orange: 'Orange',
+        purple: 'Lilla',
+        pink: 'Lyserød',
+        white: 'Hvid',
+        black: 'Sort',
+      },
+    },
     defaultParameters: {
       label: 'Standardparametre',
       hint: 'skriv none for at rydde',
@@ -210,6 +227,7 @@ const TRANSLATION = {
     size: 'Skriv --size som hele bredden af en cirkel eller firkant, for eksempel --size|5ft. Brug --radius til andre former.',
     selfShape:
       'Kun en svævende cirkel eller firkant med fast radius kan bruge --controlTokName|self (for eksempel --aoeType|circle, float med --radius|15ft).',
+    controlTokColor: '--controlTokColor skal have en af disse farver: {colours}.',
     noControlCharacter: 'Figuren "{name}" skal være i journalen med en standardtoken.',
     noDefaultToken: 'Figuren "{name}" har ingen standardtoken, så AoE’en kunne ikke laves.',
     remakeCharacter:
@@ -352,6 +370,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'figur, hvis standardtoken bruges, eller self', def: 'AoEControlToken' },
         controlTokSize: { values: 'størrelse i felter / side af en token med flere sider', def: '1 / standard' },
+        controlTokColor: {
+          values:
+            'farve på sigtekornet AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'fra indstillingen',
+        },
         isDrawing: { values: 'tegneflag for kontroltokenen / værktøjstip-tekst', def: 'false / ingen' },
         aoeColor: { values: '#RRGGBBAA udfyldning / #RRGGBB omrids, eller player', def: '#ff000050 / #ff0000' },
         gridColor: {

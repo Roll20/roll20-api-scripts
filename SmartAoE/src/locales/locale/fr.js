@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Afficher le message de démarrage au chargement',
       desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque lancement du bac à sable API.',
     },
+    controlTokColor: {
+      label: 'Couleur du jeton de contrôle',
+      desc: 'Couleur du jeton de contrôle de SmartAoE (le réticule), pour qu’il ressorte sur vos cartes et vos zones. « Par défaut » garde l’image du personnage AoEControlToken.',
+      options: {
+        default: 'Par défaut',
+        red: 'Rouge',
+        blue: 'Bleu',
+        cyan: 'Cyan',
+        green: 'Vert',
+        yellow: 'Jaune',
+        orange: 'Orange',
+        purple: 'Violet',
+        pink: 'Rose',
+        white: 'Blanc',
+        black: 'Noir',
+      },
+    },
     defaultParameters: {
       label: 'Paramètres par défaut',
       hint: 'tapez none pour effacer',
@@ -215,6 +232,7 @@ const TRANSLATION = {
     size: 'Écrivez --size comme la largeur totale d’un cercle ou d’un carré, par exemple --size|5ft. Pour les autres formes, utilisez --radius.',
     selfShape:
       'Seuls un cercle ou un carré flottant avec un rayon fixe peuvent utiliser --controlTokName|self (par exemple --aoeType|circle, float avec --radius|15ft).',
+    controlTokColor: '--controlTokColor attend l’une de ces couleurs : {colours}.',
     noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
     noDefaultToken: 'Le personnage « {name} » n’a pas de jeton par défaut : la zone n’a pas pu être créée.',
     remakeCharacter:
@@ -361,6 +379,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'personnage dont le jeton par défaut est utilisé, ou self', def: 'AoEControlToken' },
         controlTokSize: { values: 'taille en cases / face d’un jeton à plusieurs faces', def: '1 / par défaut' },
+        controlTokColor: {
+          values:
+            'couleur du réticule d’AoEControlToken : default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'selon le réglage',
+        },
         isDrawing: { values: 'indicateur de dessin du jeton de contrôle / texte d’infobulle', def: 'false / aucun' },
         aoeColor: { values: 'remplissage #RRGGBBAA / contour #RRGGBB, ou player', def: '#ff000050 / #ff0000' },
         gridColor: {

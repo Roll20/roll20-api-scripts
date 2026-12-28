@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'הצג את הודעת "מוכן" בטעינה',
       desc: 'שולח למנחה בלחישה כרטיס קצר עם כפתורי תפריט, עזרה והגדרות בכל פעם שה-API sandbox מתחיל.',
     },
+    controlTokColor: {
+      label: 'צבע אסימון השליטה',
+      desc: 'הצבע של אסימון השליטה של SmartAoE (הכוונת), כדי שיבלוט על המפות והאזורים. ברירת המחדל שומרת על התמונה של הדמות AoEControlToken.',
+      options: {
+        default: 'ברירת מחדל',
+        red: 'אדום',
+        blue: 'כחול',
+        cyan: 'ציאן',
+        green: 'ירוק',
+        yellow: 'צהוב',
+        orange: 'כתום',
+        purple: 'סגול',
+        pink: 'ורוד',
+        white: 'לבן',
+        black: 'שחור',
+      },
+    },
     defaultParameters: {
       label: 'פרמטרים של ברירת מחדל',
       hint: 'הקלידו none כדי לנקות',
@@ -202,6 +219,7 @@ const TRANSLATION = {
     size: 'כתבו את --size כרוחב המלא של עיגול או ריבוע, למשל --size|5ft. לצורות אחרות השתמשו בפרמטר --radius.',
     selfShape:
       'רק עיגול או ריבוע צף עם רדיוס קבוע יכולים להשתמש בפרמטר --controlTokName|self (למשל --aoeType|circle, float עם --radius|15ft).',
+    controlTokColor: 'הפרמטר --controlTokColor צריך אחד מהצבעים האלה: {colours}.',
     noControlCharacter: 'הדמות "{name}" חייבת להיות ביומן (journal) עם אסימון ברירת מחדל.',
     noDefaultToken: 'לדמות "{name}" אין אסימון ברירת מחדל, לכן לא ניתן היה ליצור את ה-AoE.',
     remakeCharacter:
@@ -337,6 +355,11 @@ const TRANSLATION = {
         ids: { values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)', def: 'הבחירה' },
         controlTokName: { values: 'דמות שאסימון ברירת המחדל שלה משמש, או self', def: 'AoEControlToken' },
         controlTokSize: { values: 'גודל במשבצות / צד של אסימון רב-צדדי', def: '1 / ברירת מחדל' },
+        controlTokColor: {
+          values:
+            'צבע הכוונת של AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'לפי ההגדרה',
+        },
         isDrawing: { values: 'דגל ציור של אסימון השליטה / טקסט tooltip', def: 'false / אין' },
         aoeColor: { values: '#RRGGBBAA מילוי / #RRGGBB קו מתאר, או player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'צבע קווי הרשת (alpha 00 מסתיר) / קו מתאר בלי מילוי', def: '#000000 / false' },

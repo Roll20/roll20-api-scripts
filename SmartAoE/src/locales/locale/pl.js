@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Pokazuj komunikat gotowości przy starcie',
       desc: 'Szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie piaskownicy API.',
     },
+    controlTokColor: {
+      label: 'Kolor żetonu sterującego',
+      desc: 'Kolor własnego żetonu sterującego SmartAoE (celownika), aby był widoczny na mapach i obszarach. „Domyślny” zachowuje obraz postaci AoEControlToken.',
+      options: {
+        default: 'Domyślny',
+        red: 'Czerwony',
+        blue: 'Niebieski',
+        cyan: 'Cyjan',
+        green: 'Zielony',
+        yellow: 'Żółty',
+        orange: 'Pomarańczowy',
+        purple: 'Fioletowy',
+        pink: 'Różowy',
+        white: 'Biały',
+        black: 'Czarny',
+      },
+    },
     defaultParameters: {
       label: 'Parametry domyślne',
       hint: 'wpisanie none czyści parametry',
@@ -208,6 +225,7 @@ const TRANSLATION = {
     size: 'Podaj --size jako pełną szerokość koła lub kwadratu, na przykład --size|5ft. Do innych kształtów użyj --radius.',
     selfShape:
       'Tylko pływające koło lub kwadrat o ustalonym promieniu może używać --controlTokName|self (na przykład --aoeType|circle, float z --radius|15ft).',
+    controlTokColor: '--controlTokColor wymaga jednego z tych kolorów: {colours}.',
     noControlCharacter: 'Postać „{name}” musi być w dzienniku i mieć domyślny żeton.',
     noDefaultToken: 'Postać „{name}” nie ma domyślnego żetonu, więc AoE nie zostało utworzone.',
     remakeCharacter:
@@ -350,6 +368,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'postać, której domyślny żeton jest używany, albo self', def: 'AoEControlToken' },
         controlTokSize: { values: 'rozmiar w polach / strona żetonu wielostronnego', def: '1 / domyślna' },
+        controlTokColor: {
+          values:
+            'kolor celownika AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'z ustawienia',
+        },
         isDrawing: { values: 'flaga rysunku żetonu sterującego / tekst podpowiedzi', def: 'false / brak' },
         aoeColor: { values: '#RRGGBBAA wypełnienie / #RRGGBB obrys, albo player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'kolor linii siatki (alfa 00 ukrywa) / obrys bez wypełnienia', def: '#000000 / false' },

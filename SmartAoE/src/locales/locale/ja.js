@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: '起動時に準備完了メッセージを表示',
       desc: 'API サンドボックスの起動時に毎回、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
     },
+    controlTokColor: {
+      label: 'コントロール・トークンの色',
+      desc: 'SmartAoE のコントロール・トークン（照準）の色です。マップや範囲の上でも見やすくなります。「デフォルト」ではキャラクター AoEControlToken の画像をそのまま使います。',
+      options: {
+        default: 'デフォルト',
+        red: '赤',
+        blue: '青',
+        cyan: 'シアン',
+        green: '緑',
+        yellow: '黄',
+        orange: 'オレンジ',
+        purple: '紫',
+        pink: 'ピンク',
+        white: '白',
+        black: '黒',
+      },
+    },
     defaultParameters: {
       label: 'デフォルトのパラメーター',
       hint: '消去するには none と入力',
@@ -212,6 +229,7 @@ const TRANSLATION = {
     size: '--size には円か正方形の全幅を書いてください（例：--size|5ft）。その他の形には --radius を使います。',
     selfShape:
       '--controlTokName|self を使えるのは、半径が決まった浮動する円か正方形だけです（例：--aoeType|circle, float と --radius|15ft）。',
+    controlTokColor: '--controlTokColor には次の色のどれかを指定してください：{colours}。',
     noControlCharacter: 'キャラクター「{name}」がデフォルト・トークン付きでジャーナルにある必要があります。',
     noDefaultToken: 'キャラクター「{name}」にデフォルト・トークンがないため、AoE を作成できませんでした。',
     remakeCharacter:
@@ -351,6 +369,11 @@ const TRANSLATION = {
         ids: { values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）', def: '選択' },
         controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
         controlTokSize: { values: 'マス単位のサイズ／多面トークンの面', def: '1 ／ デフォルト' },
+        controlTokColor: {
+          values:
+            'AoEControlToken の照準の色：default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: '設定に従う',
+        },
         isDrawing: { values: 'コントロール・トークンの描画フラグ／ツールチップの文', def: 'false ／ none' },
         aoeColor: { values: '#RRGGBBAA の塗り／#RRGGBB の輪郭、または player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'グリッド線の色（アルファ 00 で非表示）／塗りなしの輪郭', def: '#000000 / false' },

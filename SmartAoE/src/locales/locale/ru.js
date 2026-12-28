@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Показывать сообщение о готовности при загрузке',
       desc: 'Шептать Мастеру короткую карточку с кнопками «Меню», «Справка» и «Настройки» при каждом запуске песочницы API.',
     },
+    controlTokColor: {
+      label: 'Цвет управляющего токена',
+      desc: 'Цвет собственного управляющего токена SmartAoE (прицела), чтобы он выделялся на картах и областях. «По умолчанию» оставляет изображение персонажа AoEControlToken.',
+      options: {
+        default: 'По умолчанию',
+        red: 'Красный',
+        blue: 'Синий',
+        cyan: 'Голубой',
+        green: 'Зелёный',
+        yellow: 'Жёлтый',
+        orange: 'Оранжевый',
+        purple: 'Фиолетовый',
+        pink: 'Розовый',
+        white: 'Белый',
+        black: 'Чёрный',
+      },
+    },
     defaultParameters: {
       label: 'Параметры по умолчанию',
       hint: 'введите none для сброса',
@@ -210,6 +227,7 @@ const TRANSLATION = {
     size: 'Укажите в --size полную ширину круга или квадрата, например --size|5ft. Для других форм используйте --radius.',
     selfShape:
       'Только плавающий круг или квадрат с заданным радиусом может использовать --controlTokName|self (например, --aoeType|circle, float с --radius|15ft).',
+    controlTokColor: 'Для --controlTokColor нужен один из этих цветов: {colours}.',
     noControlCharacter: 'Персонаж «{name}» должен быть в журнале и иметь токен по умолчанию.',
     noDefaultToken: 'У персонажа «{name}» нет токена по умолчанию, поэтому создать AoE не удалось.',
     remakeCharacter:
@@ -353,6 +371,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'персонаж, чей токен по умолчанию используется, или self', def: 'AoEControlToken' },
         controlTokSize: { values: 'размер в клетках / сторона многостороннего токена', def: '1 / по умолчанию' },
+        controlTokColor: {
+          values:
+            'цвет прицела AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'из настройки',
+        },
         isDrawing: { values: 'флаг рисунка управляющего токена / текст подсказки', def: 'false / нет' },
         aoeColor: { values: '#RRGGBBAA заливка / #RRGGBB контур, или player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'цвет линий сетки (альфа 00 скрывает) / контур без заливки', def: '#000000 / false' },

@@ -4,7 +4,7 @@
 
 import { sayLine } from './chat.js';
 import { tr } from './text.js';
-import { defaultControlTokName, defaultParameters } from './constants.js';
+import { CONTROL_TOKEN_COLORS, defaultControlTokName, defaultParameters } from './constants.js';
 import { toFullColor } from './links.js';
 import { decodeInlineExpression } from './parsing.js';
 import { saveList } from './rolls.js';
@@ -35,6 +35,7 @@ export const aoeDefaults = () => ({
   controlTokName: defaultControlTokName,
   controlTokSize: 1,
   controlTokSide: -999,
+  controlTokColor: undefined, //undefined for the setting's colour
   aoeColor: '#ff000050',
   aoeOutlineColor: '#ff0000',
   gridColor: '#000000',
@@ -408,6 +409,12 @@ export const OPTION_READERS = {
     o.controlTokSize = Number.parseFloat(param);
   },
   controltokside: text('controlTokSide'),
+  controltokcolor: (o, param, ctx) => {
+    o.controlTokColor = param.toLowerCase();
+    if (!CONTROL_TOKEN_COLORS.includes(o.controlTokColor)) {
+      ctx.errors.push(tr('errors.controlTokColor', { colours: CONTROL_TOKEN_COLORS.join(', ') }));
+    }
+  },
   aoetype: readAoeType,
   origin: text('originType'),
   offset: (o, param) => {

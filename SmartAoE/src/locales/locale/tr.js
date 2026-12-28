@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Yüklemede hazır mesajını göster',
       desc: 'API sandbox her başladığında GM’e Menü, Yardım ve Ayarlar düğmeleri olan kısa bir kart fısıldar.',
     },
+    controlTokColor: {
+      label: 'Kontrol token’ı rengi',
+      desc: 'SmartAoE’nin kendi kontrol token’ının (nişangâh) rengi; haritalar ve alanlar üzerinde belli olmasını sağlar. Varsayılan, AoEControlToken karakterinin kendi görselini korur.',
+      options: {
+        default: 'Varsayılan',
+        red: 'Kırmızı',
+        blue: 'Mavi',
+        cyan: 'Camgöbeği',
+        green: 'Yeşil',
+        yellow: 'Sarı',
+        orange: 'Turuncu',
+        purple: 'Mor',
+        pink: 'Pembe',
+        white: 'Beyaz',
+        black: 'Siyah',
+      },
+    },
     defaultParameters: {
       label: 'Varsayılan parametreler',
       hint: 'temizlemek için none yazın',
@@ -210,6 +227,7 @@ const TRANSLATION = {
     size: '--size değerini bir dairenin ya da karenin tam genişliği olarak yazın, örneğin --size|5ft. Diğer şekiller için --radius kullanın.',
     selfShape:
       'Yalnızca sabit yarıçaplı yüzen bir daire ya da kare --controlTokName|self kullanabilir (örneğin --radius|15ft ile --aoeType|circle, float).',
+    controlTokColor: '--controlTokColor şu renklerden birini ister: {colours}.',
     noControlCharacter: '"{name}" karakteri, varsayılan token’ı ile journal’da bulunmalıdır.',
     noDefaultToken: '"{name}" karakterinin varsayılan token’ı yok, bu yüzden AoE oluşturulamadı.',
     remakeCharacter:
@@ -354,6 +372,11 @@ const TRANSLATION = {
         },
         controlTokName: { values: 'varsayılan token’ı kullanılan karakter ya da self', def: 'AoEControlToken' },
         controlTokSize: { values: 'kare cinsinden boyut / çok yüzlü token’ın yüzü', def: '1 / varsayılan' },
+        controlTokColor: {
+          values:
+            'AoEControlToken nişangâhının rengi: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'ayara göre',
+        },
         isDrawing: { values: 'kontrol token’ı çizim bayrağı / ipucu (tooltip) metni', def: 'false / yok' },
         aoeColor: { values: '#RRGGBBAA dolgu / #RRGGBB kontur ya da player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'ızgara çizgisi rengi (alfa 00 gizler) / dolgusuz kontur', def: '#000000 / false' },

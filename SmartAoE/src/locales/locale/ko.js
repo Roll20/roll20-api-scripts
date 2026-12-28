@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: '시작 시 준비 메시지 표시',
       desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
     },
+    controlTokColor: {
+      label: '컨트롤 토큰 색',
+      desc: 'SmartAoE의 컨트롤 토큰(조준점) 색입니다. 지도와 범위 위에서 잘 보이게 합니다. "기본"은 AoEControlToken 캐릭터의 이미지를 그대로 씁니다.',
+      options: {
+        default: '기본',
+        red: '빨강',
+        blue: '파랑',
+        cyan: '청록',
+        green: '초록',
+        yellow: '노랑',
+        orange: '주황',
+        purple: '보라',
+        pink: '분홍',
+        white: '하양',
+        black: '검정',
+      },
+    },
     defaultParameters: {
       label: '기본 매개변수',
       hint: '지우려면 none 입력',
@@ -205,6 +222,7 @@ const TRANSLATION = {
     size: '--size에는 원이나 정사각형의 전체 너비를 쓰세요(예: --size|5ft). 다른 모양에는 --radius를 쓰세요.',
     selfShape:
       '--controlTokName|self는 반경이 정해진 떠 있는 원이나 정사각형만 쓸 수 있습니다(예: --aoeType|circle, float와 --radius|15ft).',
+    controlTokColor: '--controlTokColor에는 다음 색 중 하나가 필요합니다: {colours}.',
     noControlCharacter: '캐릭터 "{name}"이(가) 기본 토큰과 함께 저널에 있어야 합니다.',
     noDefaultToken: '캐릭터 "{name}"에 기본 토큰이 없어 AoE를 만들 수 없었습니다.',
     remakeCharacter:
@@ -337,6 +355,11 @@ const TRANSLATION = {
         ids: { values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)', def: '선택' },
         controlTokName: { values: '기본 토큰을 쓸 캐릭터, 또는 self', def: 'AoEControlToken' },
         controlTokSize: { values: '칸 단위 크기 / 여러 면 토큰의 면', def: '1 / 기본' },
+        controlTokColor: {
+          values:
+            'AoEControlToken 조준점의 색: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: '설정에 따름',
+        },
         isDrawing: { values: '컨트롤 토큰 그림 플래그 / 툴팁 텍스트', def: 'false / none' },
         aoeColor: { values: '#RRGGBBAA 채우기 / #RRGGBB 윤곽선, 또는 player', def: '#ff000050 / #ff0000' },
         gridColor: { values: '격자선 색(알파 00은 숨김) / 채우기 없는 윤곽선', def: '#000000 / false' },

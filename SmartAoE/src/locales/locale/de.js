@@ -79,6 +79,23 @@ const TRANSLATION = {
       label: 'Bereit-Meldung beim Laden zeigen',
       desc: 'Flüstert dem SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
     },
+    controlTokColor: {
+      label: 'Farbe des Steuer-Tokens',
+      desc: 'Farbe des eigenen Steuer-Tokens von SmartAoE (das Fadenkreuz), damit es sich von Karten und Bereichen abhebt. Standard behält das Bild des Charakters AoEControlToken.',
+      options: {
+        default: 'Standard',
+        red: 'Rot',
+        blue: 'Blau',
+        cyan: 'Cyan',
+        green: 'Grün',
+        yellow: 'Gelb',
+        orange: 'Orange',
+        purple: 'Lila',
+        pink: 'Rosa',
+        white: 'Weiß',
+        black: 'Schwarz',
+      },
+    },
     defaultParameters: {
       label: 'Standardparameter',
       hint: 'zum Leeren none eingeben',
@@ -211,6 +228,7 @@ const TRANSLATION = {
     size: 'Gib --size als volle Breite eines Kreises oder Quadrats an, zum Beispiel --size|5ft. Nutze für andere Formen --radius.',
     selfShape:
       'Nur ein schwebender Kreis oder ein schwebendes Quadrat mit festem Radius kann --controlTokName|self verwenden (zum Beispiel --aoeType|circle, float mit --radius|15ft).',
+    controlTokColor: '--controlTokColor braucht eine dieser Farben: {colours}.',
     noControlCharacter: 'Der Charakter „{name}“ muss mit einem Standard-Token im Journal stehen.',
     noDefaultToken: 'Der Charakter „{name}“ hat kein Standard-Token, daher konnte der AoE nicht erstellt werden.',
     remakeCharacter:
@@ -358,6 +376,11 @@ const TRANSLATION = {
           def: 'AoEControlToken',
         },
         controlTokSize: { values: 'Größe in Feldern / Seite eines mehrseitigen Tokens', def: '1 / Standard' },
+        controlTokColor: {
+          values:
+            'Farbe des Fadenkreuzes von AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'aus der Einstellung',
+        },
         isDrawing: { values: 'Zeichnungs-Flag des Steuer-Tokens / Tooltip-Text', def: 'false / keiner' },
         aoeColor: { values: '#RRGGBBAA Füllung / #RRGGBB Umriss, oder player', def: '#ff000050 / #ff0000' },
         gridColor: {
