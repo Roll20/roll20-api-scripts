@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: SmartAoE
  * Script: SmartAoE.js
- * Version: 1.3.0
- * Built: 2026-12-28T09:43:42.067Z
+ * Version: 1.4.0
+ * Built: 2026-12-28T17:20:16.559Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17,7 +17,7 @@ const SmartAoEMod = (() => {
   const scriptName = 'SmartAoE';
   /** The character SmartAoE makes for its control token, and the default --controlTokName. */
   const defaultControlTokName = 'AoEControlToken';
-  const version = '1.3.0';
+  const version = '1.4.0';
   const schemaVersion = '0.1';
 
   const tokenMarkerURLs = {};
@@ -422,6 +422,12 @@ const SmartAoEMod = (() => {
       apiNeedsIds: "Wanneer SmartAoE deur 'n ander Mod geroep word, moet dit beide --selectedID en --playerID deurgee.",
       noOrigin:
         "Kon nie die towenaar vanaf --selectedID vind nie. As 'n karakter-id deurgegee is, kyk op watter bladsy die spelerlint is.",
+      manyTokens:
+        '{name}: daar is {count} tokens op die bladsy. Kies die een wat die towerspreuk uitvoer en probeer dan weer.',
+      saveDC:
+        "--dc is leeg, 0 of nie 'n getal nie, dus kan die reddingsgooi nie gegooi word nie. Skryf 'n getal, of die naam van 'n waarde op die towenaar se blad, soos --dc|spell_save_dc.",
+      saveDCSheet:
+        "Kon nie 'n reddingsgooi-DC vir {caster} lees nie: \"{name}\" ontbreek, is leeg of is 0 op sy karakterblad. Kies 'n towenaar met daardie waarde, of skryf die DC as 'n getal.",
       resourceMissing: 'Hulpbron "{name}" is nie gevind nie.',
       resourceNotNumber: "Die huidige waarde van {name} is nie 'n getal nie ({value}).",
       resourceLimit: 'Die limiet vir {alias} ("{limit}") is nie gevind nie of is nie \'n getal nie{shown}.',
@@ -594,7 +600,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'jukeboks-snitname', def: 'geen' },
           turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
           dc: {
-            values: "reddingsgooi-DC / 5eSTR…5eCHA of 'n formule (<<…>> en a{…} gooi per teiken)",
+            values:
+              "reddingsgooi-DC, of 'n waarde op die towenaar se blad soos spell_save_dc / 5eSTR…5eCHA of 'n formule (<<…>> en a{…} gooi per teiken)",
             def: '0 / geen',
           },
           noSave: {
@@ -655,7 +662,7 @@ const SmartAoEMod = (() => {
           "Ekstra skade van vermoëns, alles in een gooi: 'n asemwapen van 1d10 met Brutal Strike, Frenzy en Rage",
         healing: 'Genesing sonder reddingsgooi',
         sheetRoll:
-          "Gebruik 'n skadegooi wat op die karakterblad gemaak is (benodig die Customizable Roll Listener-Mod): gooi op die blad, kies jou token en klik dan die knoppie in die klets",
+          "Gebruik 'n skadegooi wat op die karakterblad gemaak is (benodig die Customizable Roll Listener-Mod): gooi op die blad en klik dan die knoppie in die klets. As verskeie tokens dieselfde karakter deel, kies eers die towenaar",
       },
       grid: {
         heading: 'Roosterreëls per speelstelsel',
@@ -741,6 +748,10 @@ const SmartAoEMod = (() => {
           [
             'Verouderde skakels',
             "As AoE's nie meer by die kaart pas nie (bv. ná die kopieer van bladsye), voer `!smartclearcache` uit.",
+          ],
+          [
+            'Prente in kletsknoppies',
+            "Roll20 verwyder die skakel van 'n kletsknoppie met `://` in sy opdrag, sodat niks gebeur as jy daarop klik nie. Laat die `https://` weg: `--aoeImage|files.d20.io/images/…`.",
           ],
         ],
       },
@@ -1004,6 +1015,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Quan un altre Mod crida SmartAoE, ha de passar tant --selectedID com --playerID.',
       noOrigin:
         'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
+      manyTokens: '{name}: hi ha {count} fitxes a la pàgina. Selecciona la que llança l’encanteri i torna-ho a provar.',
+      saveDC:
+        '--dc és buit, 0 o no és un nombre, així que no es pot tirar la salvació. Escriu un nombre, o el nom d’un valor del full del llançador, com ara --dc|spell_save_dc.',
+      saveDCSheet:
+        'No s’ha pogut llegir la CD de la salvació per a {caster}: "{name}" no existeix, és buit o és 0 al seu full de personatge. Tria un llançador que tingui aquest valor, o escriu la CD com a nombre.',
       resourceMissing: 'No s’ha trobat el recurs "{name}".',
       resourceNotNumber: 'El valor actual de {name} no és un nombre ({value}).',
       resourceLimit: 'No s’ha trobat el límit de {alias} ("{limit}") o no és un nombre{shown}.',
@@ -1191,7 +1207,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'noms de pistes de la jukebox', def: 'cap' },
           turnorder: { values: 'nom, valor, fórmula, linked', def: 'linked' },
           dc: {
-            values: 'CD de la salvació / 5eSTR…5eCHA o una fórmula (<<…>> i a{…} es tiren per objectiu)',
+            values:
+              'CD de la salvació, o un valor del full del llançador com ara spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> i a{…} es tiren per objectiu)',
             def: '0 / cap',
           },
           noSave: {
@@ -1251,7 +1268,7 @@ const SmartAoEMod = (() => {
         extraDamage: 'Dany extra d’aptituds, tot en una tirada: un atac d’alè d’1d10 amb Cop brutal, Frenesí i Fúria',
         healing: 'Curació sense salvació',
         sheetRoll:
-          'Fes servir una tirada de dany feta al full de personatge (cal el Mod Customizable Roll Listener): tira des del full, selecciona la teva fitxa i fes clic al botó del xat',
+          'Fes servir una tirada de dany feta al full de personatge (cal el Mod Customizable Roll Listener): tira des del full i fes clic al botó del xat. Si diverses fitxes comparteixen el personatge, selecciona primer el llançador',
       },
       grid: {
         heading: 'Regles de quadrícula per sistema de joc',
@@ -1340,6 +1357,10 @@ const SmartAoEMod = (() => {
           [
             'Vincles obsolets',
             'Si les AoE deixen de coincidir amb el mapa (p. ex. després de copiar pàgines), executa `!smartclearcache`.',
+          ],
+          [
+            'Imatges als botons del xat',
+            'Roll20 elimina l’enllaç d’un botó del xat que tingui `://` a l’ordre, i en fer-hi clic no passa res. Omet `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -1585,6 +1606,11 @@ const SmartAoEMod = (() => {
       noTokenMaybeDeleted: '沒有 ID 為 {id} 的指示物。它可能已被刪除，或 ID 有誤。',
       apiNeedsIds: '其他 Mod 呼叫 SmartAoE 時，必須同時傳入 --selectedID 與 --playerID。',
       noOrigin: '無法從 --selectedID 找到施法者。如果傳入的是角色 ID，請檢查玩家緞帶位於哪一頁。',
+      manyTokens: '{name}：頁面上有 {count} 個指示物。請選取要施法的那一個，然後再試一次。',
+      saveDC:
+        '--dc 為空白、0 或不是數字，因此無法擲豁免。請輸入數字，或施法者角色卡上某個數值的名稱，例如 --dc|spell_save_dc。',
+      saveDCSheet:
+        '無法讀取 {caster} 的豁免 DC：其角色卡上的「{name}」不存在、為空白或為 0。請選擇具有該數值的施法者，或直接以數字填寫 DC。',
       resourceMissing: '找不到資源「{name}」。',
       resourceNotNumber: '{name} 的目前數值不是數字（{value}）。',
       resourceLimit: '找不到 {alias} 的上限（「{limit}」），或它不是數字{shown}。',
@@ -1738,7 +1764,11 @@ const SmartAoEMod = (() => {
           fx: { values: '在每個受影響的格子上播放 Roll20 特效 <type>-<colour>', def: 'none' },
           sounds: { values: '點唱機曲目名稱', def: 'none' },
           turnorder: { values: '名稱、數值、公式、linked', def: 'linked' },
-          dc: { values: '豁免 DC／5eSTR…5eCHA 或公式（<<…>> 與 a{…} 會對每個目標各擲一次）', def: '0／none' },
+          dc: {
+            values:
+              '豁免 DC，或施法者角色卡上的數值（例如 spell_save_dc）／5eSTR…5eCHA 或公式（<<…>> 與 a{…} 會對每個目標各擲一次）',
+            def: '0／none',
+          },
           noSave: {
             values: '無豁免（沒有 --saveFormula 時即視為如此）／用於排除角色的 attrName, value',
             def: 'false／none',
@@ -1787,7 +1817,7 @@ const SmartAoEMod = (() => {
         extraDamage: '將特性的額外傷害合在一次擲骰中：1d10 的吐息武器加上殘暴打擊、狂亂與狂暴',
         healing: '無豁免的治療',
         sheetRoll:
-          '使用在角色卡上擲出的傷害骰（需要 Customizable Roll Listener Mod）：在角色卡上擲骰，選取你的指示物，然後點選聊天中的按鈕',
+          '使用在角色卡上擲出的傷害骰（需要 Customizable Roll Listener Mod）：在角色卡上擲骰，然後點選聊天中的按鈕。若有多個指示物共用該角色，請先選取施法者',
       },
       grid: {
         heading: '各遊戲系統的格子規則',
@@ -1862,6 +1892,10 @@ const SmartAoEMod = (() => {
             '`AoEControlToken` 角色需要預設指示物。若有訊息指出它沒有預設指示物，請刪除或重新命名該角色，並重新啟動 API 沙盒：SmartAoE 會建立新的角色。',
           ],
           ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
+          [
+            '聊天按鈕中的圖片',
+            '聊天按鈕的指令若含有 `://`，Roll20 會移除按鈕的連結，點擊後不會有任何反應。請省略 `https://`：`--aoeImage|files.d20.io/images/…`。',
+          ],
         ],
       },
       settings: {
@@ -2114,6 +2148,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Když SmartAoE volá jiný Mod, musí předat --selectedID i --playerID.',
       noOrigin:
         'Sesilatele z --selectedID se nepodařilo najít. Pokud bylo předáno id postavy, zkontroluj, na které stránce je pruh hráčů.',
+      manyTokens: '{name}: počet žetonů na stránce je {count}. Vyber ten, který sesílá, a zkus to znovu.',
+      saveDC:
+        '--dc je prázdné, 0 nebo to není číslo, takže záchranný hod nelze hodit. Napiš číslo nebo název hodnoty z deníku sesilatele, např. --dc|spell_save_dc.',
+      saveDCSheet:
+        '{caster}: SO záchranného hodu se nepodařilo načíst. Hodnota „{name}“ v deníku postavy chybí, je prázdná nebo 0. Vyber sesilatele, který tuto hodnotu má, nebo zadej SO jako číslo.',
       resourceMissing: 'Zdroj „{name}“ nebyl nalezen.',
       resourceNotNumber: 'Současná hodnota {name} není číslo ({value}).',
       resourceLimit: 'Limit pro {alias} („{limit}“) nebyl nalezen nebo není číslo{shown}.',
@@ -2284,7 +2323,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'názvy skladeb jukeboxu', def: 'žádné' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
-            values: 'SO záchranného hodu / 5eSTR…5eCHA nebo vzorec (<<…>> a a{…} se hází pro každý cíl)',
+            values:
+              'SO záchranného hodu nebo hodnota z deníku sesilatele, např. spell_save_dc / 5eSTR…5eCHA nebo vzorec (<<…>> a a{…} se hází pro každý cíl)',
             def: '0 / žádný',
           },
           noSave: {
@@ -2345,7 +2385,7 @@ const SmartAoEMod = (() => {
           'Zranění navíc ze schopností, vše v jednom hodu: dechová zbraň 1d10 s Brutálním úderem, Běsněním a Zuřivostí',
         healing: 'Léčení bez záchranného hodu',
         sheetRoll:
-          'Použití hodu na zranění z deníku postavy (vyžaduje Mod Customizable Roll Listener): hoď si v deníku, vyber svůj žeton a pak klikni na tlačítko v chatu',
+          'Použití hodu na zranění z deníku postavy (vyžaduje Mod Customizable Roll Listener): hoď si v deníku a pak klikni na tlačítko v chatu. Pokud stejnou postavu sdílí více žetonů, nejdřív vyber sesilatele',
       },
       grid: {
         heading: 'Pravidla mřížky podle herního systému',
@@ -2431,6 +2471,10 @@ const SmartAoEMod = (() => {
           [
             'Zastaralé vazby',
             'Pokud AoE přestanou odpovídat mapě (např. po kopírování stránek), spusť `!smartclearcache`.',
+          ],
+          [
+            'Obrázky v tlačítkách chatu',
+            'Roll20 odstraní odkaz tlačítka v chatu, které má v příkazu `://`, takže kliknutí nic neudělá. Vynechte `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -2686,6 +2730,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Når SmartAoE kaldes af en anden Mod, skal den sende både --selectedID og --playerID.',
       noOrigin:
         'Kunne ikke finde besværgeren ud fra --selectedID. Hvis der blev sendt et figur-id, så tjek, hvilken side spillerbåndet er på.',
+      manyTokens: '{name}: der er {count} tokens på siden. Markér den, der kaster besværgelsen, og prøv igen.',
+      saveDC:
+        '--dc er tom, 0 eller ikke et tal, så redningskastet kan ikke slås. Skriv et tal eller navnet på en værdi på besværgerens ark, f.eks. --dc|spell_save_dc.',
+      saveDCSheet:
+        'Kunne ikke læse redningskastets DC for {caster}: "{name}" mangler, er tom eller er 0 på dens karakterark. Vælg en besværger med den værdi, eller skriv DC som et tal.',
       resourceMissing: 'Ressourcen "{name}" blev ikke fundet.',
       resourceNotNumber: 'Den nuværende værdi af {name} er ikke et tal ({value}).',
       resourceLimit: 'Grænsen for {alias} ("{limit}") blev ikke fundet eller er ikke et tal{shown}.',
@@ -2866,7 +2915,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'navne på jukeboks-numre', def: 'ingen' },
           turnorder: { values: 'navn, værdi, formel, linked', def: 'linked' },
           dc: {
-            values: 'redningskastets DC / 5eSTR…5eCHA eller en formel (<<…>> og a{…} slås pr. mål)',
+            values:
+              'redningskastets DC, eller en værdi på besværgerens ark, f.eks. spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> og a{…} slås pr. mål)',
             def: '0 / ingen',
           },
           noSave: {
@@ -2924,7 +2974,7 @@ const SmartAoEMod = (() => {
           'Ekstra skade fra egenskaber, alt i ét slag: et åndevåben på 1d10 med Brutal Strike, Frenzy og Rage',
         healing: 'Heling uden redningskast',
         sheetRoll:
-          'Brug et skadeslag fra karakterarket (kræver Mod’en Customizable Roll Listener): slå på arket, markér din token, og klik så på knappen i chatten',
+          'Brug et skadeslag fra karakterarket (kræver Mod’en Customizable Roll Listener): slå på arket, og klik så på knappen i chatten. Hvis flere tokens deler figuren, så markér besværgeren først',
       },
       grid: {
         heading: 'Gitterregler efter spilsystem',
@@ -3010,6 +3060,10 @@ const SmartAoEMod = (() => {
           [
             'Forældede links',
             'Hvis AoE holder op med at passe til kortet (f.eks. efter kopiering af sider), så kør `!smartclearcache`.',
+          ],
+          [
+            'Billeder i chatknapper',
+            'Roll20 fjerner linket fra en chatknap, der har `://` i sin kommando, så der sker intet, når man klikker. Udelad `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -3267,6 +3321,12 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Als een andere Mod SmartAoE aanroept, moet die zowel --selectedID als --playerID meegeven.',
       noOrigin:
         'Kon de spreukwerper niet vinden via --selectedID. Als er een personage-id is meegegeven, controleer dan op welke pagina het spelerslint staat.',
+      manyTokens:
+        '{name}: er staan {count} tokens op de pagina. Selecteer het token dat de spreuk werpt en probeer het opnieuw.',
+      saveDC:
+        '--dc is leeg, 0 of geen getal, dus de reddingsworp kan niet worden gegooid. Schrijf een getal, of de naam van een waarde op het blad van de spreukwerper, zoals --dc|spell_save_dc.',
+      saveDCSheet:
+        'Kon geen DC voor de reddingsworp lezen voor {caster}: "{name}" ontbreekt, is leeg of is 0 op het personageblad. Kies een spreukwerper met die waarde, of schrijf de DC als getal.',
       resourceMissing: 'Hulpbron "{name}" is niet gevonden.',
       resourceNotNumber: 'De huidige waarde van {name} is geen getal ({value}).',
       resourceLimit: 'De limiet voor {alias} ("{limit}") is niet gevonden of is geen getal{shown}.',
@@ -3454,7 +3514,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'namen van jukeboxnummers', def: 'geen' },
           turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
           dc: {
-            values: 'DC van de reddingsworp / 5eSTR…5eCHA of een formule (<<…>> en a{…} gooien per doelwit)',
+            values:
+              'DC van de reddingsworp, of een waarde op het blad van de spreukwerper zoals spell_save_dc / 5eSTR…5eCHA of een formule (<<…>> en a{…} gooien per doelwit)',
             def: '0 / geen',
           },
           noSave: {
@@ -3515,7 +3576,7 @@ const SmartAoEMod = (() => {
           'Extra schade door eigenschappen, alles in één worp: een ademwapen van 1d10 met Brutal Strike, Frenzy en Rage',
         healing: 'Genezing zonder reddingsworp',
         sheetRoll:
-          'Een schadeworp van het personageblad gebruiken (vereist de Mod Customizable Roll Listener): gooi op het blad, selecteer je token en klik dan op de knop in de chat',
+          'Een schadeworp van het personageblad gebruiken (vereist de Mod Customizable Roll Listener): gooi op het blad en klik dan op de knop in de chat. Als meerdere tokens bij hetzelfde personage horen, selecteer dan eerst de spreukwerper',
       },
       grid: {
         heading: 'Rasterregels per spelsysteem',
@@ -3604,6 +3665,10 @@ const SmartAoEMod = (() => {
           [
             'Verouderde koppelingen',
             'Als AoE’s niet meer met de kaart overeenkomen (bijv. na het kopiëren van pagina’s), voer dan `!smartclearcache` uit.',
+          ],
+          [
+            'Afbeeldingen in chatknoppen',
+            'Roll20 verwijdert de link van een chatknop met `://` in de opdracht, waardoor klikken niets doet. Laat `https://` weg: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -3859,6 +3924,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'When SmartAoE is called by another Mod, it must pass both --selectedID and --playerID.',
       noOrigin:
         'Could not find the caster from --selectedID. If a character id was passed, check which page the player ribbon is on.',
+      manyTokens: 'There are {count} tokens of {name} on the page. Select the one that is casting, then try again.',
+      saveDC:
+        '--dc is blank, 0 or not a number, so the save can’t be rolled. Write a number, or the name of a value on the caster’s sheet, such as --dc|spell_save_dc.',
+      saveDCSheet:
+        'Could not read a save DC for {caster}: "{name}" is missing, blank or 0 on its character sheet. Pick a caster with that value, or write the DC as a number.',
       resourceMissing: 'Resource "{name}" was not found.',
       resourceNotNumber: 'The current value of {name} is not a number ({value}).',
       resourceLimit: 'The limit for {alias} ("{limit}") was not found or is not a number{shown}.',
@@ -4032,7 +4102,11 @@ const SmartAoEMod = (() => {
           fx: { values: 'Roll20 effect <type>-<colour> on each affected square', def: 'none' },
           sounds: { values: 'jukebox track names', def: 'none' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
-          dc: { values: 'save DC / 5eSTR…5eCHA or a formula (<<…>> and a{…} roll per target)', def: '0 / none' },
+          dc: {
+            values:
+              'save DC, or a value on the caster’s sheet such as spell_save_dc / 5eSTR…5eCHA or a formula (<<…>> and a{…} roll per target)',
+            def: '0 / none',
+          },
           noSave: {
             values: 'no save (assumed when there is no --saveFormula) / attrName, value to leave characters out',
             def: 'false / none',
@@ -4084,7 +4158,7 @@ const SmartAoEMod = (() => {
           'Extra damage from features, all in one roll: a 1d10 breath weapon with Brutal Strike, Frenzy and Rage',
         healing: 'Healing with no save',
         sheetRoll:
-          'Use a damage roll made on the character sheet (needs the Customizable Roll Listener Mod): roll on the sheet, select your token, then click the button in chat',
+          'Use a damage roll made on the character sheet (needs the Customizable Roll Listener Mod): roll on the sheet, then click the button in chat. If several tokens share the character, select the caster first',
       },
       grid: {
         heading: 'Grid rules by game system',
@@ -4168,6 +4242,10 @@ const SmartAoEMod = (() => {
             'The `AoEControlToken` character needs a default token. If a message says it has none, delete or rename the character and restart the API sandbox: SmartAoE makes a new one.',
           ],
           ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
+          [
+            'Pictures in chat buttons',
+            'Roll20 drops the link of a chat button that has `://` in its command, so clicking it does nothing. Leave out the `https://`: `--aoeImage|files.d20.io/images/…`.',
+          ],
         ],
       },
       settings: {
@@ -4419,6 +4497,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Kun toinen Mod kutsuu SmartAoE:ta, sen on välitettävä sekä --selectedID että --playerID.',
       noOrigin:
         'Loitsijaa ei löytynyt parametrista --selectedID. Jos välitettiin hahmon id, tarkista, millä sivulla pelaajanauha on.',
+      manyTokens: '{name}: sivulla on {count} tokenia. Valitse niistä se, joka loitsii, ja yritä sitten uudelleen.',
+      saveDC:
+        '--dc on tyhjä, 0 tai ei ole luku, joten pelastusheittoa ei voi heittää. Kirjoita luku tai loitsijan hahmolomakkeella olevan arvon nimi, esimerkiksi --dc|spell_save_dc.',
+      saveDCSheet:
+        'Pelastusheiton DC:tä ei voitu lukea tokenille {caster}: "{name}" puuttuu, on tyhjä tai on 0 hahmolomakkeella. Valitse loitsija, jolla on tämä arvo, tai kirjoita DC lukuna.',
       resourceMissing: 'Resurssia "{name}" ei löytynyt.',
       resourceNotNumber: 'Kohteen {name} nykyinen arvo ei ole luku ({value}).',
       resourceLimit: 'Resurssin {alias} rajaa ("{limit}") ei löytynyt tai se ei ole luku{shown}.',
@@ -4594,7 +4677,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'jukebox-kappaleiden nimet', def: 'ei mitään' },
           turnorder: { values: 'nimi, arvo, kaava, linked', def: 'linked' },
           dc: {
-            values: 'pelastusheiton DC / 5eSTR…5eCHA tai kaava (<<…>> ja a{…} heitetään kohdekohtaisesti)',
+            values:
+              'pelastusheiton DC tai loitsijan hahmolomakkeen arvo, kuten spell_save_dc / 5eSTR…5eCHA tai kaava (<<…>> ja a{…} heitetään kohdekohtaisesti)',
             def: '0 / ei mitään',
           },
           noSave: {
@@ -4657,7 +4741,7 @@ const SmartAoEMod = (() => {
         extraDamage: 'Piirteiden lisävahinko yhdessä heitossa: 1d10 henkäysase sekä Raaka isku, Vimma ja Raivo',
         healing: 'Parantaminen ilman pelastusheittoa',
         sheetRoll:
-          'Käytä hahmolomakkeella tehtyä vahinkoheittoa (vaatii Customizable Roll Listener -Modin): heitä lomakkeella, valitse tokenisi ja napsauta sitten chatin painiketta',
+          'Käytä hahmolomakkeella tehtyä vahinkoheittoa (vaatii Customizable Roll Listener -Modin): heitä lomakkeella ja napsauta sitten chatin painiketta. Jos usealla tokenilla on sama hahmo, valitse ensin loitsija',
       },
       grid: {
         heading: 'Ruudukkosäännöt pelijärjestelmittäin',
@@ -4746,6 +4830,10 @@ const SmartAoEMod = (() => {
           [
             'Vanhentuneet linkit',
             'Jos AoE:t lakkaavat vastaamasta karttaa (esim. sivujen kopioinnin jälkeen), suorita `!smartclearcache`.',
+          ],
+          [
+            'Kuvat chatin painikkeissa',
+            'Roll20 poistaa linkin chatin painikkeesta, jonka komennossa on `://`, joten napsautus ei tee mitään. Jätä `https://` pois: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -5007,6 +5095,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Quand SmartAoE est appelé par un autre Mod, celui-ci doit passer --selectedID et --playerID.',
       noOrigin:
         'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
+      manyTokens: '{name} : il y a {count} jetons sur la page. Sélectionnez celui qui lance le sort, puis réessayez.',
+      saveDC:
+        '--dc est vide, égal à 0 ou n’est pas un nombre : impossible de lancer la sauvegarde. Écrivez un nombre, ou le nom d’une valeur de la fiche du lanceur, comme --dc|spell_save_dc.',
+      saveDCSheet:
+        'Impossible de lire un DD de sauvegarde pour {caster} : « {name} » est absent, vide ou égal à 0 sur sa fiche de personnage. Choisissez un lanceur qui a cette valeur, ou écrivez le DD sous forme de nombre.',
       resourceMissing: 'La ressource « {name} » est introuvable.',
       resourceNotNumber: 'La valeur actuelle de {name} n’est pas un nombre ({value}).',
       resourceLimit: 'La limite de {alias} (« {limit} ») est introuvable ou n’est pas un nombre{shown}.',
@@ -5192,7 +5285,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'noms de pistes du juke-box', def: 'aucun' },
           turnorder: { values: 'nom, valeur, formule, linked', def: 'linked' },
           dc: {
-            values: 'DD de sauvegarde / 5eSTR…5eCHA ou une formule (<<…>> et a{…} lancent par cible)',
+            values:
+              'DD de sauvegarde, ou une valeur de la fiche du lanceur comme spell_save_dc / 5eSTR…5eCHA ou une formule (<<…>> et a{…} lancent par cible)',
             def: '0 / aucun',
           },
           noSave: {
@@ -5249,7 +5343,7 @@ const SmartAoEMod = (() => {
           'Dégâts supplémentaires d’aptitudes, en un seul jet : un souffle à 1d10 avec Frappe brutale, Frénésie et Rage',
         healing: 'Soins sans sauvegarde',
         sheetRoll:
-          'Utiliser un jet de dégâts fait sur la fiche de personnage (nécessite le Mod Customizable Roll Listener) : lancez les dés sur la fiche, sélectionnez votre jeton, puis cliquez sur le bouton dans le chat',
+          'Utiliser un jet de dégâts fait sur la fiche de personnage (nécessite le Mod Customizable Roll Listener) : lancez les dés sur la fiche, puis cliquez sur le bouton dans le chat. Si plusieurs jetons partagent le personnage, sélectionnez d’abord le lanceur',
       },
       grid: {
         heading: 'Règles de grille par système de jeu',
@@ -5338,6 +5432,10 @@ const SmartAoEMod = (() => {
           [
             'Liens périmés',
             'Si les zones ne correspondent plus à la carte (par ex. après avoir copié des pages), lancez `!smartclearcache`.',
+          ],
+          [
+            'Images dans les boutons du chat',
+            'Roll20 supprime le lien d’un bouton du chat dont la commande contient `://` : cliquer dessus ne fait rien. Omettez `https://` : `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -5596,6 +5694,12 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Wenn ein anderer Mod SmartAoE aufruft, muss er sowohl --selectedID als auch --playerID übergeben.',
       noOrigin:
         'Der Zauberwirker konnte über --selectedID nicht gefunden werden. Wenn eine Charakter-ID übergeben wurde, prüfe, auf welcher Seite das Spielerband liegt.',
+      manyTokens:
+        '{name}: Auf der Seite gibt es {count} Token. Wähle das Token, das den Zauber wirkt, und versuche es dann erneut.',
+      saveDC:
+        '--dc ist leer, 0 oder keine Zahl, daher kann der Rettungswurf nicht gewürfelt werden. Gib eine Zahl an oder den Namen eines Werts auf dem Bogen des Zauberwirkers, zum Beispiel --dc|spell_save_dc.',
+      saveDCSheet:
+        'Für {caster} konnte kein Rettungswurf-SG gelesen werden: „{name}“ fehlt, ist leer oder ist 0 auf dem Charakterbogen. Wähle einen Zauberwirker mit diesem Wert oder gib den SG als Zahl an.',
       resourceMissing: 'Die Ressource „{name}“ wurde nicht gefunden.',
       resourceNotNumber: 'Der aktuelle Wert von {name} ist keine Zahl ({value}).',
       resourceLimit: 'Das Limit für {alias} („{limit}“) wurde nicht gefunden oder ist keine Zahl{shown}.',
@@ -5780,7 +5884,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'Namen von Jukebox-Titeln', def: 'keine' },
           turnorder: { values: 'Name, Wert, Formel, linked', def: 'linked' },
           dc: {
-            values: 'Rettungswurf-SG / 5eSTR…5eCHA oder eine Formel (<<…>> und a{…} würfeln pro Ziel)',
+            values:
+              'Rettungswurf-SG oder ein Wert auf dem Bogen des Zauberwirkers wie spell_save_dc / 5eSTR…5eCHA oder eine Formel (<<…>> und a{…} würfeln pro Ziel)',
             def: '0 / keine',
           },
           noSave: {
@@ -5841,7 +5946,7 @@ const SmartAoEMod = (() => {
           'Zusätzlicher Schaden durch Merkmale, alles in einem Wurf: eine Odemwaffe mit 1d10 plus Brutaler Schlag, Raserei und Kampfrausch',
         healing: 'Heilung ohne Rettungswurf',
         sheetRoll:
-          'Einen Schadenswurf vom Charakterbogen verwenden (benötigt den Mod Customizable Roll Listener): Würfle auf dem Bogen, wähle dein Token und klicke dann auf die Schaltfläche im Chat',
+          'Einen Schadenswurf vom Charakterbogen verwenden (benötigt den Mod Customizable Roll Listener): Würfle auf dem Bogen und klicke dann auf die Schaltfläche im Chat. Wenn mehrere Token zum selben Charakter gehören, wähle zuerst den Zauberwirker',
       },
       grid: {
         heading: 'Rasterregeln nach Spielsystem',
@@ -5930,6 +6035,10 @@ const SmartAoEMod = (() => {
           [
             'Veraltete Verknüpfungen',
             'Wenn AoEs nicht mehr zur Karte passen (z. B. nach dem Kopieren von Seiten), führe `!smartclearcache` aus.',
+          ],
+          [
+            'Bilder in Chat-Schaltflächen',
+            'Roll20 entfernt den Link einer Chat-Schaltfläche, deren Befehl `://` enthält; ein Klick bewirkt dann nichts. Lass `https://` weg: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -6190,6 +6299,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Όταν το SmartAoE καλείται από άλλο Mod, πρέπει να δίνονται και το --selectedID και το --playerID.',
       noOrigin:
         'Δεν βρέθηκε ο μάγος από το --selectedID. Αν δόθηκε id χαρακτήρα, ελέγξτε σε ποια σελίδα βρίσκεται η κορδέλα των παικτών.',
+      manyTokens: '{name}: υπάρχουν {count} πιόνια στη σελίδα. Επιλέξτε αυτό που κάνει το ξόρκι και δοκιμάστε ξανά.',
+      saveDC:
+        'Το --dc είναι κενό, 0 ή δεν είναι αριθμός, οπότε δεν μπορεί να γίνει η ρίψη σωτηρίας. Γράψτε έναν αριθμό ή το όνομα μιας τιμής από το φύλλο του μάγου, π.χ. --dc|spell_save_dc.',
+      saveDCSheet:
+        'Δεν ήταν δυνατή η ανάγνωση DC ρίψης σωτηρίας για {caster}: το «{name}» λείπει, είναι κενό ή είναι 0 στο φύλλο χαρακτήρα. Επιλέξτε έναν μάγο που έχει αυτή την τιμή ή γράψτε το DC ως αριθμό.',
       resourceMissing: 'Ο πόρος «{name}» δεν βρέθηκε.',
       resourceNotNumber: 'Η τρέχουσα τιμή του {name} δεν είναι αριθμός ({value}).',
       resourceLimit: 'Το όριο για το {alias} («{limit}») δεν βρέθηκε ή δεν είναι αριθμός{shown}.',
@@ -6373,7 +6487,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'ονόματα κομματιών jukebox', def: 'κανένα' },
           turnorder: { values: 'όνομα, τιμή, τύπος, linked', def: 'linked' },
           dc: {
-            values: 'DC ρίψης σωτηρίας / 5eSTR…5eCHA ή τύπος (τα <<…>> και a{…} ρίχνονται ανά στόχο)',
+            values:
+              'DC ρίψης σωτηρίας, ή μια τιμή από το φύλλο του μάγου όπως spell_save_dc / 5eSTR…5eCHA ή τύπος (τα <<…>> και a{…} ρίχνονται ανά στόχο)',
             def: '0 / κανένα',
           },
           noSave: {
@@ -6437,7 +6552,7 @@ const SmartAoEMod = (() => {
           'Επιπλέον ζημιά από ικανότητες, όλη σε μία ρίψη: ανάσα 1d10 με Βάναυσο Χτύπημα, Φρενίτιδα και Οργή',
         healing: 'Θεραπεία χωρίς ρίψη σωτηρίας',
         sheetRoll:
-          'Χρήση ρίψης ζημιάς από το φύλλο χαρακτήρα (απαιτεί το Mod Customizable Roll Listener): κάντε τη ρίψη στο φύλλο, επιλέξτε το πιόνι σας και μετά πατήστε το κουμπί στη συνομιλία',
+          'Χρήση ρίψης ζημιάς από το φύλλο χαρακτήρα (απαιτεί το Mod Customizable Roll Listener): κάντε τη ρίψη στο φύλλο και μετά πατήστε το κουμπί στη συνομιλία. Αν πολλά πιόνια έχουν τον ίδιο χαρακτήρα, επιλέξτε πρώτα τον μάγο',
       },
       grid: {
         heading: 'Κανόνες πλέγματος ανά σύστημα παιχνιδιού',
@@ -6523,6 +6638,10 @@ const SmartAoEMod = (() => {
           [
             'Παλιές συνδέσεις',
             'Αν τα AoE δεν ταιριάζουν πια με τον χάρτη (π.χ. μετά από αντιγραφή σελίδων), τρέξτε `!smartclearcache`.',
+          ],
+          [
+            'Εικόνες σε κουμπιά συνομιλίας',
+            'Το Roll20 αφαιρεί τον σύνδεσμο ενός κουμπιού συνομιλίας που έχει `://` στην εντολή του, οπότε το κλικ δεν κάνει τίποτα. Παραλείψτε το `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -6770,6 +6889,11 @@ const SmartAoEMod = (() => {
       noTokenMaybeDeleted: 'אין אסימון עם המזהה {id}. ייתכן שהוא נמחק, או שהמזהה שגוי.',
       apiNeedsIds: 'כאשר Mod אחר קורא ל-SmartAoE, עליו להעביר גם --selectedID וגם --playerID.',
       noOrigin: 'לא נמצא מטיל הלחש לפי --selectedID. אם הועבר מזהה של דמות, בדקו באיזה עמוד נמצא סרט השחקנים.',
+      manyTokens: '{name}: יש {count} אסימונים בעמוד. בחרו את האסימון שמטיל את הלחש ונסו שוב.',
+      saveDC:
+        'הפרמטר --dc ריק, 0 או אינו מספר, לכן לא ניתן לגלגל את ההצלה. כתבו מספר, או שם של ערך בגיליון של מטיל הלחש, למשל --dc|spell_save_dc.',
+      saveDCSheet:
+        'לא ניתן היה לקרוא DC של גלגול הצלה עבור {caster}: הערך "{name}" חסר, ריק או 0 בגיליון הדמות שלו. בחרו מטיל לחש שיש לו הערך הזה, או כתבו את ה-DC כמספר.',
       resourceMissing: 'המשאב "{name}" לא נמצא.',
       resourceNotNumber: 'הערך הנוכחי של {name} אינו מספר ({value}).',
       resourceLimit: 'המגבלה עבור {alias} ("{limit}") לא נמצאה או שאינה מספר{shown}.',
@@ -6936,7 +7060,11 @@ const SmartAoEMod = (() => {
           fx: { values: 'אפקט Roll20 <סוג>-<צבע> על כל משבצת מושפעת', def: 'אין' },
           sounds: { values: 'שמות רצועות jukebox', def: 'אין' },
           turnorder: { values: 'שם, ערך, נוסחה, linked', def: 'linked' },
-          dc: { values: 'DC של גלגול ההצלה / 5eSTR…5eCHA או נוסחה (<<…>> ו-a{…} מגולגלים לכל מטרה)', def: '0 / אין' },
+          dc: {
+            values:
+              'DC של גלגול ההצלה, או ערך בגיליון של מטיל הלחש כגון spell_save_dc / 5eSTR…5eCHA או נוסחה (<<…>> ו-a{…} מגולגלים לכל מטרה)',
+            def: '0 / אין',
+          },
           noSave: {
             values: 'ללא גלגול הצלה (מונח כשאין --saveFormula) / attrName, value כדי להשמיט דמויות',
             def: 'false / אין',
@@ -6986,7 +7114,7 @@ const SmartAoEMod = (() => {
         extraDamage: 'נזק נוסף מיכולות, הכול בגלגול אחד: נשק נשיפה של 1d10 עם מכה אכזרית, טירוף וזעם',
         healing: 'ריפוי ללא גלגול הצלה',
         sheetRoll:
-          'שימוש בגלגול נזק שנעשה בגיליון הדמות (דורש את ה-Mod Customizable Roll Listener): גלגלו בגיליון, בחרו את האסימון שלכם, ואז לחצו על הכפתור בצ׳אט',
+          'שימוש בגלגול נזק שנעשה בגיליון הדמות (דורש את ה-Mod Customizable Roll Listener): גלגלו בגיליון, ואז לחצו על הכפתור בצ׳אט. אם כמה אסימונים חולקים את הדמות, בחרו קודם את מטיל הלחש',
       },
       grid: {
         heading: 'כללי רשת לפי מערכת משחק',
@@ -7067,6 +7195,10 @@ const SmartAoEMod = (() => {
             'הדמות `AoEControlToken` צריכה אסימון ברירת מחדל. אם מופיעה הודעה שאין לה, מחקו את הדמות או שנו את שמה והפעילו מחדש את ה-API sandbox: SmartAoE ייצור דמות חדשה.',
           ],
           ['קישורים ישנים', 'אם ה-AoE כבר לא תואמים את המפה (למשל אחרי העתקת עמודים), הריצו `!smartclearcache`.'],
+          [
+            'תמונות בכפתורי צ׳אט',
+            'Roll20 מסיר את הקישור מכפתור צ׳אט שיש `://` בפקודה שלו, ולכן לחיצה עליו לא עושה דבר. יש להשמיט את `https://`: `--aoeImage|files.d20.io/images/…`.',
+          ],
         ],
       },
       settings: {
@@ -7324,6 +7456,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Ha egy másik Mod hívja a SmartAoE-t, át kell adnia a --selectedID és a --playerID értékét is.',
       noOrigin:
         'A --selectedID alapján nem található a varázsló. Ha karakterazonosítót adtál át, ellenőrizd, melyik oldalon van a játékosszalag.',
+      manyTokens: '{name}: {count} token van az oldalon. Jelöld ki azt, amelyik varázsol, majd próbáld újra.',
+      saveDC:
+        'A --dc üres, 0 vagy nem szám, ezért a mentődobás nem dobható ki. Írj be egy számot, vagy a varázsló lapján lévő egyik érték nevét, például --dc|spell_save_dc.',
+      saveDCSheet:
+        'Nem sikerült beolvasni a mentődobás DC-t ({caster}): a(z) „{name}” érték hiányzik, üres vagy 0 a karakterlapján. Válassz olyan varázslót, akinek megvan ez az értéke, vagy számként add meg a DC-t.',
       resourceMissing: 'A(z) „{name}” erőforrás nem található.',
       resourceNotNumber: 'A(z) {name} jelenlegi értéke nem szám ({value}).',
       resourceLimit: 'A(z) {alias} korlátja („{limit}”) nem található, vagy nem szám{shown}.',
@@ -7506,7 +7643,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'jukebox számok nevei', def: 'nincs' },
           turnorder: { values: 'név, érték, képlet, linked', def: 'linked' },
           dc: {
-            values: 'mentődobás DC / 5eSTR…5eCHA vagy képlet (a <<…>> és a{…} célpontonként dob)',
+            values:
+              'mentődobás DC, vagy a varázsló lapján lévő érték, pl. spell_save_dc / 5eSTR…5eCHA vagy képlet (a <<…>> és a{…} célpontonként dob)',
             def: '0 / nincs',
           },
           noSave: {
@@ -7564,7 +7702,7 @@ const SmartAoEMod = (() => {
           'Képességekből származó extra sebzés, egyetlen dobásban: 1d10-es leheletfegyver Brutális csapással, Tombolással és Dühvel',
         healing: 'Gyógyítás mentődobás nélkül',
         sheetRoll:
-          'A karakterlapon dobott sebzés használata (a Customizable Roll Listener Mod szükséges hozzá): dobj a lapon, jelöld ki a tokenedet, majd kattints a csevegőben megjelenő gombra',
+          'A karakterlapon dobott sebzés használata (a Customizable Roll Listener Mod szükséges hozzá): dobj a lapon, majd kattints a csevegőben megjelenő gombra. Ha több token tartozik ugyanahhoz a karakterhez, előbb jelöld ki a varázslót',
       },
       grid: {
         heading: 'Rácsszabályok játékrendszerenként',
@@ -7650,6 +7788,10 @@ const SmartAoEMod = (() => {
           [
             'Elavult kapcsolatok',
             'Ha az AoE-k már nem egyeznek a térképpel (pl. oldalak másolása után), futtasd a `!smartclearcache` parancsot.',
+          ],
+          [
+            'Képek a csevegőgombokban',
+            'A Roll20 eltávolítja a hivatkozást az olyan csevegőgombról, amelynek parancsában `://` van, így a kattintás semmit sem tesz. Hagyd el a `https://` részt: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -7912,6 +8054,12 @@ const SmartAoEMod = (() => {
         'Quando SmartAoE viene chiamato da un’altra Mod, questa deve passare sia --selectedID sia --playerID.',
       noOrigin:
         'Impossibile trovare l’incantatore da --selectedID. Se è stato passato l’id di un personaggio, controlla su quale pagina si trova il nastro dei giocatori.',
+      manyTokens:
+        'Ci sono {count} token di {name} sulla pagina. Seleziona quello che sta lanciando l’incantesimo, poi riprova.',
+      saveDC:
+        '--dc è vuoto, 0 o non è un numero, quindi il tiro salvezza non può essere tirato. Scrivi un numero, oppure il nome di un valore sulla scheda dell’incantatore, per esempio --dc|spell_save_dc.',
+      saveDCSheet:
+        'Impossibile leggere la CD del tiro salvezza per {caster}: «{name}» manca, è vuoto o è 0 sulla sua scheda del personaggio. Scegli un incantatore che abbia quel valore, oppure scrivi la CD come numero.',
       resourceMissing: 'Risorsa «{name}» non trovata.',
       resourceNotNumber: 'Il valore attuale di {name} non è un numero ({value}).',
       resourceLimit: 'Il limite per {alias} («{limit}») non è stato trovato o non è un numero{shown}.',
@@ -8100,7 +8248,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'nomi delle tracce del jukebox', def: 'nessuno' },
           turnorder: { values: 'nome, valore, formula, linked', def: 'linked' },
           dc: {
-            values: 'CD del tiro salvezza / 5eSTR…5eCHA o una formula (<<…>> e a{…} tirano per bersaglio)',
+            values:
+              'CD del tiro salvezza, o un valore sulla scheda dell’incantatore come spell_save_dc / 5eSTR…5eCHA o una formula (<<…>> e a{…} tirano per bersaglio)',
             def: '0 / nessuno',
           },
           noSave: {
@@ -8161,7 +8310,7 @@ const SmartAoEMod = (() => {
           'Danni extra dai privilegi, tutti in un solo tiro: un soffio da 1d10 con Colpo Brutale, Frenesia e Ira',
         healing: 'Cura senza tiro salvezza',
         sheetRoll:
-          'Usa un tiro per i danni fatto sulla scheda del personaggio (richiede la Mod Customizable Roll Listener): tira dalla scheda, seleziona il tuo token, poi fai clic sul pulsante nella chat',
+          'Usa un tiro per i danni fatto sulla scheda del personaggio (richiede la Mod Customizable Roll Listener): tira dalla scheda, poi fai clic sul pulsante nella chat. Se più token condividono il personaggio, seleziona prima l’incantatore',
       },
       grid: {
         heading: 'Regole della griglia per sistema di gioco',
@@ -8247,6 +8396,10 @@ const SmartAoEMod = (() => {
           [
             'Collegamenti obsoleti',
             'Se le aree non corrispondono più alla mappa (ad es. dopo aver copiato delle pagine), esegui `!smartclearcache`.',
+          ],
+          [
+            'Immagini nei pulsanti della chat',
+            'Roll20 elimina il link di un pulsante della chat che ha `://` nel comando, quindi un clic non fa nulla. Ometti `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -8505,6 +8658,12 @@ const SmartAoEMod = (() => {
       apiNeedsIds: '他の Mod から SmartAoE を呼び出すときは、--selectedID と --playerID の両方を渡す必要があります。',
       noOrigin:
         '--selectedID から術者が見つかりませんでした。キャラクター ID を渡した場合は、プレイヤー・リボンがどのページにあるか確認してください。',
+      manyTokens:
+        'ページ上に {name} のトークンが {count} 個あります。呪文を発動するトークンを選択してから、もう一度試してください。',
+      saveDC:
+        '--dc が空欄か 0、または数値ではないため、セーヴをロールできません。数値か、術者のシートにある値の名前を書いてください（例：--dc|spell_save_dc）。',
+      saveDCSheet:
+        '{caster} のセーヴ DC を読み取れませんでした。キャラクターシートに「{name}」がないか、空欄または 0 になっています。その値を持つ術者を選ぶか、DC を数値で書いてください。',
       resourceMissing: 'リソース「{name}」が見つかりませんでした。',
       resourceNotNumber: '{name} の現在の値が数値ではありません（{value}）。',
       resourceLimit: '{alias} の上限（「{limit}」）が見つからないか、数値ではありません{shown}。',
@@ -8673,7 +8832,11 @@ const SmartAoEMod = (() => {
           fx: { values: '影響を受ける各マスに Roll20 のエフェクト <type>-<colour>', def: 'none' },
           sounds: { values: 'ジュークボックスのトラック名', def: 'none' },
           turnorder: { values: '名前、値、式、linked', def: 'linked' },
-          dc: { values: 'セーヴ DC ／ 5eSTR…5eCHA または式（<<…>> と a{…} は対象ごとにロール）', def: '0 ／ none' },
+          dc: {
+            values:
+              'セーヴ DC、または spell_save_dc など術者のシートにある値 ／ 5eSTR…5eCHA または式（<<…>> と a{…} は対象ごとにロール）',
+            def: '0 ／ none',
+          },
           noSave: {
             values: 'セーヴなし（--saveFormula がないときはこれとみなす）／除外するキャラクターの attrName, value',
             def: 'false ／ none',
@@ -8723,7 +8886,7 @@ const SmartAoEMod = (() => {
           '特徴による追加ダメージを 1 回のロールにまとめる：1d10 のブレス攻撃に「残忍な打撃」「狂乱」「激怒」を加える',
         healing: 'セーヴなしの回復',
         sheetRoll:
-          'キャラクターシートで振ったダメージ・ロールを使う（Customizable Roll Listener Mod が必要）：シートでロールし、自分のトークンを選択してから、チャットのボタンをクリック',
+          'キャラクターシートで振ったダメージ・ロールを使う（Customizable Roll Listener Mod が必要）：シートでロールしてから、チャットのボタンをクリック。複数のトークンが同じキャラクターを共有している場合は、先に術者を選択',
       },
       grid: {
         heading: 'ゲーム・システム別のグリッド・ルール',
@@ -8806,6 +8969,10 @@ const SmartAoEMod = (() => {
           [
             '古いリンク',
             'AoE がマップと合わなくなったら（例：ページをコピーした後）、`!smartclearcache` を実行してください。',
+          ],
+          [
+            'チャットボタンでの画像',
+            'コマンドに `://` を含むチャットボタンは Roll20 がリンクを取り除くため、クリックしても何も起こりません。`https://` を省いてください：`--aoeImage|files.d20.io/images/…`。',
           ],
         ],
       },
@@ -9056,6 +9223,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: '다른 Mod가 SmartAoE를 호출할 때는 --selectedID와 --playerID를 모두 넘겨야 합니다.',
       noOrigin:
         '--selectedID에서 시전자를 찾을 수 없습니다. 캐릭터 ID를 넘겼다면 플레이어 리본이 어느 페이지에 있는지 확인하세요.',
+      manyTokens: '페이지에 {name}의 토큰이 {count}개 있습니다. 시전하는 토큰을 선택한 다음 다시 시도하세요.',
+      saveDC:
+        '--dc가 비어 있거나 0이거나 숫자가 아니어서 내성을 굴릴 수 없습니다. 숫자를 쓰거나, 시전자의 시트에 있는 값의 이름을 쓰세요(예: --dc|spell_save_dc).',
+      saveDCSheet:
+        '{caster}의 내성 DC를 읽을 수 없습니다. 캐릭터 시트에 "{name}" 값이 없거나, 비어 있거나, 0입니다. 그 값이 있는 시전자를 고르거나 DC를 숫자로 쓰세요.',
       resourceMissing: '자원 "{name}"을(를) 찾을 수 없습니다.',
       resourceNotNumber: '{name}의 현재 값이 숫자가 아닙니다({value}).',
       resourceLimit: '{alias}의 한도("{limit}")를 찾을 수 없거나 숫자가 아닙니다{shown}.',
@@ -9219,7 +9391,11 @@ const SmartAoEMod = (() => {
           fx: { values: '영향받는 각 칸에 Roll20 효과 <type>-<colour>', def: 'none' },
           sounds: { values: '주크박스 트랙 이름', def: 'none' },
           turnorder: { values: '이름, 값, 공식, linked', def: 'linked' },
-          dc: { values: '내성 DC / 5eSTR…5eCHA 또는 공식(<<…>>와 a{…}는 대상마다 굴림)', def: '0 / none' },
+          dc: {
+            values:
+              '내성 DC, 또는 spell_save_dc 같은 시전자 시트의 값 / 5eSTR…5eCHA 또는 공식(<<…>>와 a{…}는 대상마다 굴림)',
+            def: '0 / none',
+          },
           noSave: {
             values: '내성 없음(--saveFormula가 없으면 이렇게 간주) / 캐릭터를 제외할 attrName, value',
             def: 'false / none',
@@ -9268,7 +9444,7 @@ const SmartAoEMod = (() => {
         extraDamage: '특징으로 얻는 추가 피해를 한 번에 굴리기: 1d10 브레스 무기에 잔혹한 일격, 광분, 격노를 더함',
         healing: '내성 굴림 없는 치유',
         sheetRoll:
-          '캐릭터 시트에서 굴린 피해 굴림 사용하기(Customizable Roll Listener Mod 필요): 시트에서 굴리고, 자신의 토큰을 선택한 다음 채팅의 버튼을 클릭하세요',
+          '캐릭터 시트에서 굴린 피해 굴림 사용하기(Customizable Roll Listener Mod 필요): 시트에서 굴린 다음 채팅의 버튼을 클릭하세요. 여러 토큰이 같은 캐릭터를 공유하면 먼저 시전자를 선택하세요',
       },
       grid: {
         heading: '게임 시스템별 격자 규칙',
@@ -9349,6 +9525,10 @@ const SmartAoEMod = (() => {
             '`AoEControlToken` 캐릭터에는 기본 토큰이 필요합니다. 기본 토큰이 없다는 메시지가 나오면 캐릭터를 삭제하거나 이름을 바꾸고 API 샌드박스를 다시 시작하세요. SmartAoE가 새 캐릭터를 만듭니다.',
           ],
           ['오래된 연결', 'AoE가 맵과 맞지 않게 되면(예: 페이지를 복사한 뒤) `!smartclearcache`를 실행하세요.'],
+          [
+            '채팅 버튼의 이미지',
+            '명령어에 `://`가 들어 있는 채팅 버튼은 Roll20이 링크를 제거하므로 클릭해도 아무 일도 일어나지 않습니다. `https://`를 빼고 쓰세요: `--aoeImage|files.d20.io/images/…`.',
+          ],
         ],
       },
       settings: {
@@ -9601,6 +9781,11 @@ const SmartAoEMod = (() => {
         'Gdy SmartAoE jest wywoływany przez inny Mod, musi on przekazać zarówno --selectedID, jak i --playerID.',
       noOrigin:
         'Nie udało się znaleźć czarującego z --selectedID. Jeśli przekazano id postaci, sprawdź, na której stronie jest wstęga graczy.',
+      manyTokens: '{name}: liczba żetonów na stronie to {count}. Zaznacz żeton, który rzuca czar, i spróbuj ponownie.',
+      saveDC:
+        '--dc jest puste, równe 0 albo nie jest liczbą, więc nie można wykonać rzutu obronnego. Wpisz liczbę albo nazwę wartości z karty postaci czarującego, na przykład --dc|spell_save_dc.',
+      saveDCSheet:
+        '{caster}: nie udało się odczytać ST rzutu obronnego. Na karcie postaci brakuje wartości „{name}”, jest ona pusta albo równa 0. Wybierz czarującego, który ma tę wartość, albo wpisz ST jako liczbę.',
       resourceMissing: 'Nie znaleziono zasobu „{name}”.',
       resourceNotNumber: 'Obecna wartość {name} nie jest liczbą ({value}).',
       resourceLimit: 'Nie znaleziono limitu dla {alias} („{limit}”) albo nie jest on liczbą{shown}.',
@@ -9777,7 +9962,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'nazwy utworów szafy grającej', def: 'brak' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
-            values: 'ST rzutu obronnego / 5eSTR…5eCHA albo formuła (<<…>> i a{…} rzucane dla każdego celu)',
+            values:
+              'ST rzutu obronnego albo wartość z karty postaci czarującego, np. spell_save_dc / 5eSTR…5eCHA albo formuła (<<…>> i a{…} rzucane dla każdego celu)',
             def: '0 / brak',
           },
           noSave: {
@@ -9835,7 +10021,7 @@ const SmartAoEMod = (() => {
           'Dodatkowe obrażenia ze zdolności w jednym rzucie: zionięcie 1d10 z Brutalnym uderzeniem, Furią i Szałem',
         healing: 'Leczenie bez rzutu obronnego',
         sheetRoll:
-          'Użycie rzutu na obrażenia z karty postaci (wymaga Moda Customizable Roll Listener): rzuć na karcie, zaznacz swój żeton, a potem kliknij przycisk na czacie',
+          'Użycie rzutu na obrażenia z karty postaci (wymaga Moda Customizable Roll Listener): rzuć na karcie, a potem kliknij przycisk na czacie. Jeśli kilka żetonów ma tę samą postać, najpierw zaznacz żeton czarującego',
       },
       grid: {
         heading: 'Zasady siatki według systemu gry',
@@ -9924,6 +10110,10 @@ const SmartAoEMod = (() => {
           [
             'Nieaktualne powiązania',
             'Jeśli AoE przestały pasować do mapy (np. po skopiowaniu stron), uruchom `!smartclearcache`.',
+          ],
+          [
+            'Obrazy w przyciskach czatu',
+            'Roll20 usuwa odnośnik z przycisku czatu, który ma w poleceniu `://`, więc kliknięcie nic nie robi. Pomiń `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -10185,6 +10375,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Quando o SmartAoE é chamado por outro Mod, tem de receber --selectedID e --playerID.',
       noOrigin:
         'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de uma personagem, verifique em que página está a fita dos jogadores.',
+      manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está a conjurar e tente novamente.',
+      saveDC:
+        '--dc está vazio, é 0 ou não é um número, por isso não é possível rolar o teste de resistência. Escreva um número, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
+      saveDCSheet:
+        'Não foi possível ler a CD do teste de resistência de {caster}: "{name}" não existe, está vazio ou é 0 na ficha de personagem. Escolha um conjurador com esse valor, ou escreva a CD como um número.',
       resourceMissing: 'O recurso "{name}" não foi encontrado.',
       resourceNotNumber: 'O valor atual de {name} não é um número ({value}).',
       resourceLimit: 'O limite de {alias} ("{limit}") não foi encontrado ou não é um número{shown}.',
@@ -10368,7 +10563,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
           turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
           dc: {
-            values: 'CD do teste de resistência / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
+            values:
+              'CD do teste de resistência, ou um valor da ficha do conjurador, como spell_save_dc / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
             def: '0 / nenhum',
           },
           noSave: {
@@ -10429,7 +10625,7 @@ const SmartAoEMod = (() => {
           'Dano extra de características, tudo numa só rolagem: um sopro de 1d10 com Golpe Brutal, Frenesim e Fúria',
         healing: 'Cura sem teste de resistência',
         sheetRoll:
-          'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha, selecione o seu token e clique no botão no chat',
+          'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha e clique no botão no chat. Se vários tokens partilharem a personagem, selecione primeiro o conjurador',
       },
       grid: {
         heading: 'Regras de grelha por sistema de jogo',
@@ -10515,6 +10711,10 @@ const SmartAoEMod = (() => {
           [
             'Ligações desatualizadas',
             'Se as AoE deixarem de corresponder ao mapa (por exemplo depois de copiar páginas), execute `!smartclearcache`.',
+          ],
+          [
+            'Imagens em botões do chat',
+            'O Roll20 remove a ligação de um botão do chat que tenha `://` no comando, pelo que clicar nele não faz nada. Omita `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -10774,6 +10974,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Quando o SmartAoE é chamado por outro Mod, ele precisa passar --selectedID e --playerID.',
       noOrigin:
         'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de um personagem, verifique em qual página está a faixa dos jogadores.',
+      manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está conjurando e tente de novo.',
+      saveDC:
+        '--dc está vazio, é 0 ou não é um número, então não é possível rolar o teste de resistência. Escreva um número, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
+      saveDCSheet:
+        'Não foi possível ler a CD do teste de resistência de {caster}: "{name}" não existe, está vazio ou é 0 na ficha de personagem. Escolha um conjurador que tenha esse valor, ou escreva a CD como um número.',
       resourceMissing: 'O recurso "{name}" não foi encontrado.',
       resourceNotNumber: 'O valor atual de {name} não é um número ({value}).',
       resourceLimit: 'O limite de {alias} ("{limit}") não foi encontrado ou não é um número{shown}.',
@@ -10959,7 +11164,11 @@ const SmartAoEMod = (() => {
           fx: { values: 'efeito do Roll20 <tipo>-<cor> em cada quadrado afetado', def: 'nenhum' },
           sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
           turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
-          dc: { values: 'CD do teste / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)', def: '0 / nenhum' },
+          dc: {
+            values:
+              'CD do teste, ou um valor da ficha do conjurador, como spell_save_dc / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
+            def: '0 / nenhum',
+          },
           noSave: {
             values:
               'sem teste (assumido quando não há --saveFormula) / nomeDoAtributo, valor para deixar personagens de fora',
@@ -11015,7 +11224,7 @@ const SmartAoEMod = (() => {
           'Dano extra de características, tudo numa só rolagem: um sopro de 1d10 com Golpe Brutal, Frenesi e Fúria',
         healing: 'Cura sem teste de resistência',
         sheetRoll:
-          'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha, selecione seu token e clique no botão no chat',
+          'Usar uma rolagem de dano feita na ficha de personagem (requer o Mod Customizable Roll Listener): role na ficha e clique no botão no chat. Se vários tokens compartilharem o personagem, selecione primeiro o conjurador',
       },
       grid: {
         heading: 'Regras de grade por sistema de jogo',
@@ -11101,6 +11310,10 @@ const SmartAoEMod = (() => {
           [
             'Vínculos desatualizados',
             'Se as AoEs deixarem de corresponder ao mapa (por exemplo depois de copiar páginas), execute `!smartclearcache`.',
+          ],
+          [
+            'Imagens em botões do chat',
+            'O Roll20 remove o link de um botão do chat que tenha `://` no comando, então clicar nele não faz nada. Omita `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -11357,6 +11570,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Когда SmartAoE вызывается другим модом, тот должен передать и --selectedID, и --playerID.',
       noOrigin:
         'Не удалось найти заклинателя по --selectedID. Если передан id персонажа, проверьте, на какой странице находится лента игроков.',
+      manyTokens: '{name}: токенов на странице — {count}. Выберите тот, который творит заклинание, и попробуйте снова.',
+      saveDC:
+        'Значение --dc пустое, равно 0 или не является числом, поэтому спасбросок сделать нельзя. Укажите число или название значения с листа заклинателя, например --dc|spell_save_dc.',
+      saveDCSheet:
+        '{caster}: не удалось прочитать СЛ спасброска. Значение «{name}» на листе персонажа отсутствует, пустое или равно 0. Выберите заклинателя, у которого оно есть, или укажите СЛ числом.',
       resourceMissing: 'Ресурс «{name}» не найден.',
       resourceNotNumber: 'Текущее значение {name} — не число ({value}).',
       resourceLimit: 'Предел для {alias} («{limit}») не найден или не является числом{shown}.',
@@ -11533,7 +11751,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'названия треков музыкального автомата', def: 'нет' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
-            values: 'СЛ спасброска / 5eSTR…5eCHA или формула (<<…>> и a{…} бросаются для каждой цели)',
+            values:
+              'СЛ спасброска или значение с листа заклинателя, например spell_save_dc / 5eSTR…5eCHA или формула (<<…>> и a{…} бросаются для каждой цели)',
             def: '0 / нет',
           },
           noSave: {
@@ -11591,7 +11810,7 @@ const SmartAoEMod = (() => {
           'Дополнительный урон от умений одним броском: оружие дыхания 1d10 с Жестоким ударом, Бешенством и Яростью',
         healing: 'Лечение без спасброска',
         sheetRoll:
-          'Использовать бросок урона, сделанный на листе персонажа (нужен мод Customizable Roll Listener): сделайте бросок на листе, выберите свой токен, затем нажмите кнопку в чате',
+          'Использовать бросок урона, сделанный на листе персонажа (нужен мод Customizable Roll Listener): сделайте бросок на листе, затем нажмите кнопку в чате. Если у нескольких токенов один и тот же персонаж, сначала выберите токен заклинателя',
       },
       grid: {
         heading: 'Правила сетки по игровым системам',
@@ -11680,6 +11899,10 @@ const SmartAoEMod = (() => {
           [
             'Устаревшие связи',
             'Если AoE перестали соответствовать карте (например, после копирования страниц), выполните `!smartclearcache`.',
+          ],
+          [
+            'Изображения в кнопках чата',
+            'Roll20 убирает ссылку из кнопки чата, в команде которой есть `://`, и нажатие ничего не делает. Не пишите `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -11940,6 +12163,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Cuando otro Mod llama a SmartAoE, debe pasar --selectedID y --playerID.',
       noOrigin:
         'No se encontró al lanzador a partir de --selectedID. Si se pasó un id de personaje, comprueba en qué página está la cinta de jugadores.',
+      manyTokens: 'Hay {count} fichas de {name} en la página. Selecciona la que lanza y vuelve a intentarlo.',
+      saveDC:
+        '--dc está vacío, es 0 o no es un número, así que no se puede tirar la salvación. Escribe un número o el nombre de un valor de la hoja del lanzador, por ejemplo --dc|spell_save_dc.',
+      saveDCSheet:
+        'No se pudo leer la CD de salvación de {caster}: «{name}» no existe, está vacío o es 0 en su hoja de personaje. Elige un lanzador que tenga ese valor o escribe la CD como número.',
       resourceMissing: 'No se encontró el recurso «{name}».',
       resourceNotNumber: 'El valor actual de {name} no es un número ({value}).',
       resourceLimit: 'No se encontró el límite de {alias} («{limit}») o no es un número{shown}.',
@@ -12128,7 +12356,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'nombres de pistas de la gramola', def: 'ninguno' },
           turnorder: { values: 'nombre, valor, fórmula, linked', def: 'linked' },
           dc: {
-            values: 'CD de la salvación / 5eSTR…5eCHA o una fórmula (<<…>> y a{…} tiran por objetivo)',
+            values:
+              'CD de la salvación, o un valor de la hoja del lanzador como spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> y a{…} tiran por objetivo)',
             def: '0 / ninguna',
           },
           noSave: {
@@ -12192,7 +12421,7 @@ const SmartAoEMod = (() => {
           'Daño adicional de rasgos, todo en una tirada: un ataque de aliento de 1d10 con Golpe brutal, Frenesí y Furia',
         healing: 'Curación sin salvación',
         sheetRoll:
-          'Usar una tirada de daño hecha en la hoja de personaje (requiere el Mod Customizable Roll Listener): tira en la hoja, selecciona tu ficha y haz clic en el botón del chat',
+          'Usar una tirada de daño hecha en la hoja de personaje (requiere el Mod Customizable Roll Listener): tira en la hoja y haz clic en el botón del chat. Si varias fichas comparten el personaje, selecciona antes la del lanzador',
       },
       grid: {
         heading: 'Reglas de cuadrícula por sistema de juego',
@@ -12281,6 +12510,10 @@ const SmartAoEMod = (() => {
           [
             'Vínculos obsoletos',
             'Si las áreas dejan de coincidir con el mapa (p. ej. tras copiar páginas), ejecuta `!smartclearcache`.',
+          ],
+          [
+            'Imágenes en botones del chat',
+            'Roll20 quita el enlace de un botón del chat que tenga `://` en su comando, así que al pulsarlo no pasa nada. Omite `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -12539,6 +12772,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'När SmartAoE anropas av en annan Mod måste den skicka både --selectedID och --playerID.',
       noOrigin:
         'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
+      manyTokens: 'Det finns {count} tokens för {name} på sidan. Markera den som kastar besvärjelsen och försök igen.',
+      saveDC:
+        '--dc är tomt, 0 eller inte ett tal, så räddningsslaget kan inte slås. Skriv ett tal, eller namnet på ett värde på besvärjarens blad, till exempel --dc|spell_save_dc.',
+      saveDCSheet:
+        'Kunde inte läsa räddningsslagets DC för {caster}: "{name}" saknas, är tomt eller 0 på karaktärsbladet. Välj en besvärjare som har värdet, eller skriv DC som ett tal.',
       resourceMissing: 'Resursen "{name}" hittades inte.',
       resourceNotNumber: 'Det nuvarande värdet för {name} är inte ett tal ({value}).',
       resourceLimit: 'Gränsen för {alias} ("{limit}") hittades inte eller är inte ett tal{shown}.',
@@ -12715,7 +12953,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'namn på jukeboxspår', def: 'inga' },
           turnorder: { values: 'namn, värde, formel, linked', def: 'linked' },
           dc: {
-            values: 'räddningsslagets DC / 5eSTR…5eCHA eller en formel (<<…>> och a{…} slås per mål)',
+            values:
+              'räddningsslagets DC, eller ett värde på besvärjarens blad som spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> och a{…} slås per mål)',
             def: '0 / ingen',
           },
           noSave: {
@@ -12776,7 +13015,7 @@ const SmartAoEMod = (() => {
           'Extra skada från förmågor, allt i ett slag: ett andningsvapen på 1d10 med Brutal Strike, Frenzy och Rage',
         healing: 'Läkning utan räddningsslag',
         sheetRoll:
-          'Använd ett skadeslag från karaktärsbladet (kräver Customizable Roll Listener-Moden): slå på bladet, markera din token och klicka sedan på knappen i chatten',
+          'Använd ett skadeslag från karaktärsbladet (kräver Customizable Roll Listener-Moden): slå på bladet och klicka sedan på knappen i chatten. Om flera tokens delar rollpersonen, markera besvärjaren först',
       },
       grid: {
         heading: 'Rutnätsregler per spelsystem',
@@ -12862,6 +13101,10 @@ const SmartAoEMod = (() => {
           [
             'Inaktuella länkar',
             'Om AoE slutar stämma med kartan (t.ex. efter att sidor har kopierats), kör `!smartclearcache`.',
+          ],
+          [
+            'Bilder i chattknappar',
+            'Roll20 tar bort länken från en chattknapp som har `://` i sitt kommando, så ett klick gör ingenting. Utelämna `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -13119,6 +13362,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'SmartAoE başka bir Mod tarafından çağrıldığında hem --selectedID hem de --playerID verilmelidir.',
       noOrigin:
         '--selectedID ile büyücü bulunamadı. Bir karakter kimliği verildiyse oyuncu şeridinin hangi sayfada olduğunu kontrol edin.',
+      manyTokens: '{name}: sayfada {count} token var. Büyüyü yapanı seçin, sonra yeniden deneyin.',
+      saveDC:
+        '--dc boş, 0 ya da sayı değil, bu yüzden kurtarma zarı atılamıyor. Bir sayı ya da büyücünün karakter sayfasındaki bir değerin adını yazın, örneğin --dc|spell_save_dc.',
+      saveDCSheet:
+        '{caster} için kurtarma DC’si okunamadı: "{name}" karakter sayfasında yok, boş ya da 0. Bu değere sahip bir büyücü seçin ya da DC’yi sayı olarak yazın.',
       resourceMissing: '"{name}" kaynağı bulunamadı.',
       resourceNotNumber: '{name} için güncel değer bir sayı değil ({value}).',
       resourceLimit: '{alias} için sınır ("{limit}") bulunamadı ya da bir sayı değil{shown}.',
@@ -13296,7 +13544,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'jukebox parça adları', def: 'yok' },
           turnorder: { values: 'ad, değer, formül, linked', def: 'linked' },
           dc: {
-            values: 'kurtarma DC’si / 5eSTR…5eCHA ya da formül (<<…>> ve a{…} her hedef için atılır)',
+            values:
+              'kurtarma DC’si ya da büyücünün karakter sayfasındaki spell_save_dc gibi bir değer / 5eSTR…5eCHA ya da formül (<<…>> ve a{…} her hedef için atılır)',
             def: '0 / yok',
           },
           noSave: {
@@ -13354,7 +13603,7 @@ const SmartAoEMod = (() => {
           'Özelliklerden gelen ek hasar, hepsi tek zarda: Acımasız Vuruş, Çılgınlık ve Öfke ile 1d10’luk nefes silahı',
         healing: 'Kurtarma zarı olmadan iyileştirme',
         sheetRoll:
-          'Karakter sayfasında atılan hasar zarını kullanma (Customizable Roll Listener Mod’u gerekir): sayfada zar atın, token’ınızı seçin, sonra sohbetteki düğmeye tıklayın',
+          'Karakter sayfasında atılan hasar zarını kullanma (Customizable Roll Listener Mod’u gerekir): sayfada zar atın, sonra sohbetteki düğmeye tıklayın. Birden fazla token aynı karaktere bağlıysa önce büyücüyü seçin',
       },
       grid: {
         heading: 'Oyun sistemine göre ızgara kuralları',
@@ -13440,6 +13689,10 @@ const SmartAoEMod = (() => {
           [
             'Eskimiş bağlantılar',
             'AoE’ler haritayla artık eşleşmiyorsa (örn. sayfalar kopyalandıktan sonra) `!smartclearcache` çalıştırın.',
+          ],
+          [
+            'Sohbet düğmelerinde resimler',
+            'Roll20, komutunda `://` bulunan sohbet düğmesinin bağlantısını kaldırır; tıklamak hiçbir şey yapmaz. `https://` kısmını yazmayın: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -13694,6 +13947,11 @@ const SmartAoEMod = (() => {
       apiNeedsIds: 'Коли SmartAoE викликає інший мод, той має передати і --selectedID, і --playerID.',
       noOrigin:
         'Не вдалося знайти заклинача за --selectedID. Якщо передано id персонажа, перевірте, на якій сторінці стрічка гравців.',
+      manyTokens: '{name}: токенів на сторінці — {count}. Виберіть той, що накладає заклинання, і спробуйте ще раз.',
+      saveDC:
+        'Значення --dc порожнє, дорівнює 0 або не є числом, тому рятівний кидок зробити неможливо. Введіть число або назву значення з аркуша заклинача, наприклад --dc|spell_save_dc.',
+      saveDCSheet:
+        'Не вдалося прочитати КС рятівного кидка для {caster}: значення «{name}» на аркуші персонажа відсутнє, порожнє або дорівнює 0. Виберіть заклинача, який має це значення, або введіть КС числом.',
       resourceMissing: 'Ресурс «{name}» не знайдено.',
       resourceNotNumber: 'Поточне значення {name} — не число ({value}).',
       resourceLimit: 'Межу для {alias} («{limit}») не знайдено або вона не є числом{shown}.',
@@ -13873,7 +14131,8 @@ const SmartAoEMod = (() => {
           sounds: { values: 'назви треків музичного автомата', def: 'немає' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
-            values: 'КС рятівного кидка / 5eSTR…5eCHA або формула (<<…>> і a{…} кидаються для кожної цілі)',
+            values:
+              'КС рятівного кидка або значення з аркуша заклинача, як-от spell_save_dc / 5eSTR…5eCHA або формула (<<…>> і a{…} кидаються для кожної цілі)',
             def: '0 / немає',
           },
           noSave: {
@@ -13934,7 +14193,7 @@ const SmartAoEMod = (() => {
           'Додаткова шкода від умінь одним кидком: зброя подиху 1d10 із Жорстоким ударом, Шаленством і Люттю',
         healing: 'Лікування без рятівного кидка',
         sheetRoll:
-          'Використати кидок шкоди, зроблений на аркуші персонажа (потрібен мод Customizable Roll Listener): зробіть кидок на аркуші, виберіть свій токен, потім натисніть кнопку в чаті',
+          'Використати кидок шкоди, зроблений на аркуші персонажа (потрібен мод Customizable Roll Listener): зробіть кидок на аркуші, потім натисніть кнопку в чаті. Якщо кілька токенів мають спільного персонажа, спершу виберіть заклинача',
       },
       grid: {
         heading: 'Правила сітки за ігровими системами',
@@ -14023,6 +14282,10 @@ const SmartAoEMod = (() => {
           [
             'Застарілі зв’язки',
             'Якщо AoE перестали відповідати мапі (наприклад, після копіювання сторінок), виконайте `!smartclearcache`.',
+          ],
+          [
+            'Зображення в кнопках чату',
+            'Roll20 прибирає посилання з кнопки чату, у команді якої є `://`, і натискання нічого не робить. Не пишіть `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -15676,7 +15939,7 @@ const SmartAoEMod = (() => {
     ],
     [
       'sheetRoll',
-      'D&D 2024:\n!crl new Thunderwave area --fields subcategory=Damage && title~Thunderwave --commands /w "${player}" [Place Thunderwave (${total} damage)](!smartaoe --aoeType|square --radius|15ft --dc|13 --saveFormula|5eCON --damageFormula1|${total} --damageType1|thunder)\n\nD&D 2014:\n!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe --aoeType|circle, float --radius|20ft --dc|${field:savedc} --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)',
+      'D&D 2024, CRL 2.3.0+:\n!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)\n\nD&D 2014, CRL 2.3.0+:\n!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)\n\nCRL 2.0.0+:\n!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|&#64;{${character}|character_id} --dc|&#64;{${character}|spell_save_dc} --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)',
     ],
   ];
 
@@ -20304,6 +20567,35 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Whether a token was only made for its AoE: a control token, either end of a wall, or the AoE's image. A caster that
+   * is its own control token is not.
+   *
+   * @param {string} tokID - Token id.
+   * @returns {boolean} True when the token should go with its AoE.
+   */
+  const madeForAoE = (tokID) =>
+    (getAoELinks(tokID)?.links ?? []).some(
+      (link) =>
+        link.imageTokID === tokID ||
+        (link.controlTokID === tokID && link.controlTokID !== link.originTokID) ||
+        (link.originTokID === tokID && /wall/i.test(link.aoeType)),
+    );
+
+  /**
+   * Removes a token's AoEs on request (!smartremove). Nobody has deleted the token itself, so it goes too when it was
+   * only made for an AoE; a caster stays.
+   *
+   * @param {object} tok - Roll20 graphic: a caster or an AoE's own token.
+   */
+  const removeAoEsOf = function (tok) {
+    const goes = madeForAoE(tok.id);
+    deleteAoELinksAndControlToks(tok);
+    if (goes) {
+      removeToken(tok.id);
+    }
+  };
+
+  /**
    * Tears down every AoE linked to a token: removes any turn-tracker entry for it, deletes the linked paths,
    * splices the links out of state, removes associated control tokens (and the second token spawned for walls),
    * and plays the delete sound.
@@ -20416,7 +20708,7 @@ const SmartAoEMod = (() => {
       sayError(whisperString, tr('errors.noToken', { id: tokID }));
       return;
     }
-    deleteAoELinksAndControlToks(tok);
+    removeAoEsOf(tok);
   };
 
   /**
@@ -21655,7 +21947,10 @@ const SmartAoEMod = (() => {
 
   /** How each lower-cased --option is read. */
   const OPTION_READERS = {
-    selectedid: text('selectedID'),
+    selectedid: (o, param) => {
+      //blank, as when another Mod had no id to fill in: the selected token is used
+      o.selectedID = param.trim() || undefined;
+    },
     playerid: text('playerID'),
     radius: readRadius,
     size: readSize,
@@ -21716,6 +22011,9 @@ const SmartAoEMod = (() => {
     },
     dc: (o, param) => {
       o.DC = Number.parseInt(param);
+      //not a number: the name of a value on the caster's sheet, looked up once the caster is known (readSaveDC)
+      o.dcAttr = Number.isNaN(o.DC) ? param.trim() : undefined;
+      o.dcGiven = true;
     },
     nosave: (o, param) => {
       if (isYes(param)) {
@@ -21837,6 +22135,112 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * The pages to look for a caster on, best first: the GM's own page, or the page the player was sent to, then the
+   * page with the player ribbon.
+   *
+   * @param {string} playerID - Who cast the AoE.
+   * @returns {string[]} Page ids.
+   */
+  const casterPages = function (playerID) {
+    const own = playerIsGM(playerID)
+      ? getObj('player', playerID)?.get('_lastpage')
+      : Campaign().get('playerspecificpages')?.[playerID];
+    return [...new Set([own, Campaign().get('playerpageid')].filter(Boolean))];
+  };
+
+  /**
+   * Finds the token of a character given with --selectedID. A selected token of that character always wins, so one of
+   * several tokens that share a character can be picked. Several with none selected is an error, not a guess.
+   *
+   * @param {string} charID - Character id.
+   * @param {object} msg - Roll20 chat message (for the selection).
+   * @param {string} playerID - Who cast the AoE.
+   * @returns {{oTok: (object|undefined), error: (string|undefined)}} The token, or why there is none.
+   */
+  const findCharacterToken = function (charID, msg, playerID) {
+    const chosen = (msg.selected || [])
+      .filter((s) => s._type === 'graphic')
+      .map((s) => getObj('graphic', s._id))
+      .find((tok) => tok?.get('represents') === charID);
+    if (chosen) {
+      return { oTok: chosen };
+    }
+    const seesHidden = playerIsGM(playerID);
+    for (const pageID of casterPages(playerID)) {
+      const tokens = findObjs({ _pageid: pageID, _type: 'graphic', represents: charID }).filter(
+        (tok) => seesHidden || tok.get('layer') !== 'gmlayer',
+      );
+      if (tokens.length > 1) {
+        const name = getObj('character', charID)?.get('name') ?? '';
+        return { error: tr('errors.manyTokens', { name, count: tokens.length }) };
+      }
+      if (tokens.length === 1) {
+        return { oTok: tokens[0] };
+      }
+    }
+    return { error: tr('errors.noOrigin') };
+  };
+
+  /**
+   * Finds the caster given with --selectedID, which can be a token or a character id. Says why when there is none.
+   *
+   * @param {string} id - Token or character id.
+   * @param {object} msg - Roll20 chat message (for the selection).
+   * @param {string} playerID - Who cast the AoE.
+   * @param {string} whisperString - Who to tell, from getCaller.
+   * @returns {object|undefined} The caster's token, or undefined.
+   */
+  const findCaster = function (id, msg, playerID, whisperString) {
+    const token = getObj('graphic', id);
+    if (token) {
+      return token;
+    }
+    const { oTok, error } = findCharacterToken(id, msg, playerID);
+    if (!oTok) {
+      sayError(whisperString, error);
+    }
+    return oTok;
+  };
+
+  /**
+   * Reads a save DC from the caster's sheet. The live sheet is read before any attribute, which can be a leftover from
+   * another sheet.
+   *
+   * @param {object} oTok - The caster's token.
+   * @param {string} name - Name of the value, such as spell_save_dc.
+   * @returns {Promise<number>} The DC, or NaN when there is none.
+   */
+  const sheetDC = async function (oTok, name) {
+    const charID = oTok.get('represents');
+    if (!charID) return Number.NaN;
+    const live = await getSheetValue(charID, name);
+    const raw = live ? sheetValueToString(live.value) : (await readCharacterValue(charID, name))?.raw;
+    return Number.parseInt(raw);
+  };
+
+  /**
+   * Settles the save DC of an AoE. --dc may name a value on the caster's sheet. A DC that is blank, not a number or 0 is
+   * refused when a save is rolled: every target would fail, or every target would pass, without anybody asking for it.
+   *
+   * @param {object} o - AoE options (DC, dcAttr, dcGiven, noSave); DC is filled in.
+   * @param {object} oTok - The caster's token.
+   * @returns {Promise<string|undefined>} What is wrong with the DC, or undefined when it can be used.
+   */
+  const readSaveDC = async function (o, oTok) {
+    if (o.noSave || !o.dcGiven) {
+      //no save is rolled, so whatever --dc says does not matter
+      if (Number.isNaN(o.DC)) o.DC = 0;
+      return undefined;
+    }
+    if (o.dcAttr) {
+      o.DC = await sheetDC(oTok, o.dcAttr);
+      return o.DC > 0 ? undefined : tr('errors.saveDCSheet', { name: o.dcAttr, caster: oTok.get('name') });
+    }
+    //a typed DC below 0 is a way to have every target pass
+    return o.DC ? undefined : tr('errors.saveDC');
+  };
+
+  /**
    * Finds the caster (origin) token and who controls the AoE: from the selection or --selectedID when a player sends
    * the command, or from --selectedID and --playerID when another Mod does. Whispers the reason when it cannot.
    *
@@ -21866,22 +22270,15 @@ const SmartAoEMod = (() => {
       if (o.getOutlineColor) {
         o.aoeOutlineColor = p.get('color');
       }
-      return { oTok: getObj('graphic', o.selectedID), who: p.get('_displayname'), controlledby: o.playerID };
+      const caster = findCaster(o.selectedID, msg, o.playerID, '');
+      return caster && { oTok: caster, who: p.get('_displayname'), controlledby: o.playerID };
     }
 
     //SmartAoE WAS CALLED DIRECTLY BY A PLAYER VIA CHAT. Get values from msg *IF* they weren't explicitly passed
-    let oTok = getObj('graphic', o.selectedID === undefined ? selectedToken._id : o.selectedID);
     //controlledby decides who can move the control token
     const controlledby = o.playerID === undefined ? msg.playerid : o.playerID;
-    if (oTok === undefined) {
-      //may have passed the character_id instead of token_id. Attempt to get oTok from the player page
-      oTok = findObjs({ _pageid: Campaign().get('playerpageid'), _type: 'graphic', represents: o.selectedID })[0];
-      if (oTok === undefined) {
-        sayError('', tr('errors.noOrigin'));
-        return undefined;
-      }
-    }
-    return { oTok, who, controlledby };
+    const oTok = findCaster(o.selectedID ?? selectedToken._id, msg, controlledby, whisperString);
+    return oTok && { oTok, who, controlledby };
   };
 
   /**
@@ -22294,7 +22691,9 @@ const SmartAoEMod = (() => {
    * @param {string[]} errors - Problems found so far (added to).
    */
   const checkImage = function (o, errors) {
-    const image = /d20\.io\/images\//.test(o.aoeImage) ? getCleanImgsrc(o.aoeImage) : undefined;
+    //Roll20 drops the link of a chat button that has :// in its command, so an address may come without its https://
+    const address = /^\w+:\/\//.test(o.aoeImage) ? o.aoeImage : 'https://' + o.aoeImage;
+    const image = /d20\.io\/images\//.test(address) ? getCleanImgsrc(address) : undefined;
     if (!isCircleOrSquare(o.aoeType)) {
       errors.push(tr('errors.imageShape'));
     } else if (image === undefined) {
@@ -22485,6 +22884,12 @@ const SmartAoEMod = (() => {
     checkOptions(o, errors);
     if (errors.length > 0) {
       sayError(whisperString, errors.join(' '));
+      return;
+    }
+
+    const badDC = await readSaveDC(o, oTok);
+    if (badDC) {
+      sayError(whisperString, badDC);
       return;
     }
 
