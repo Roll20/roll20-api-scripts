@@ -6,6 +6,12 @@ Roll20 Jukebox tracks need only this Mod. Syrinscape and YouTube also need the S
 
 SceneScore is unofficial. It is not made or supported by Roll20, Syrinscape or YouTube.
 
+## How-to video
+
+[![SceneScore how-to video](https://img.youtube.com/vi/RZ2sVxhoYJg/hqdefault.jpg)](https://youtu.be/RZ2sVxhoYJg)
+
+[Watch the SceneScore how-to video on YouTube](https://youtu.be/RZ2sVxhoYJg) (10:58). It shows Mod version 1.0.0 with version 1.1.0 of the extension.
+
 ## Getting started
 
 1. Add **SceneScore** from the Mod Library, or paste `SceneScore.js` into a new Mod script. On first start it whispers the GM a welcome card and makes two GM-only handouts: **SceneScore - Help** and **SceneScore - Soundboard**.
