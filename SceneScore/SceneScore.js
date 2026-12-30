@@ -4,15 +4,15 @@
  * ------------------------------------------------
  * Name: SceneScore
  * Script: SceneScore.js
- * Version: 1.0.0
- * Built: 2026-12-28T18:10:36.603Z
+ * Version: 1.1.0
+ * Built: 2026-12-30T19:14:27.860Z
  */
 const SceneScoreMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SceneScore';
-  const SCRIPT_VERSION = '1.0.0';
+  const SCRIPT_VERSION = '1.1.0';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -45,13 +45,17 @@ const SceneScoreMod = (() => {
   const HANDOUT_IMPORT_NAME = 'SceneScore - Import';
 
   // Limits that keep the saved data and the chat cards a sensible size.
-  const MAX_PLAYLISTS = 100;
+  const MAX_PLAYLISTS = 250;
   const MAX_SOUNDS = 40;
-  const MAX_TRIGGERS = 200;
+  // Sounds in all the playlists together, as they fill the saved data and what the panel is sent.
+  const MAX_SOUNDS_IN_ALL = 2000;
+  const MAX_TRIGGERS = 500;
   const MAX_NAME = 60;
   const MAX_DELAY = 600;
   // Sounds on one chat card, and the soundboard's own groups.
   const SOUNDS_PER_CARD = 8;
+  // Playlists or triggers on one chat card.
+  const ROWS_PER_CARD = 50;
   const MAX_GROUPS = 30;
   const MAX_GROUP_BUTTONS = 60;
   const MAX_TRACKS_SENT = 300;
@@ -1264,6 +1268,8 @@ const SceneScoreMod = (() => {
         'Net een YouTube-item kan op ’n slag speel, so ’n speellys wat alles speel, kan net een bevat.',
       tooManyPlaylists: '’n Speletjie kan hoogstens {max} speellyste bevat.',
       tooManySounds: '’n Speellys kan hoogstens {max} klanke bevat.',
+      tooManySoundsInAll:
+        'Die speellyste in ’n speletjie kan altesaam hoogstens {max} klanke bevat.',
       tooManyTriggers: '’n Speletjie kan hoogstens {max} triggers bevat.',
       tooManyGroups: 'Die klankbord kan hoogstens {max} groepe bevat.',
       tooManyButtons: '’n Klankbordgroep kan hoogstens {max} knoppies bevat.',
@@ -1773,6 +1779,8 @@ const SceneScoreMod = (() => {
         'Només pot sonar un element de YouTube alhora, així que una playlist en què sona tot només en pot tenir un.',
       tooManyPlaylists: 'Una partida pot tenir {max} playlists com a màxim.',
       tooManySounds: 'Una playlist pot tenir {max} sons com a màxim.',
+      tooManySoundsInAll:
+        'Les playlists d’una partida poden tenir {max} sons en total com a màxim.',
       tooManyTriggers: 'Una partida pot tenir {max} disparadors com a màxim.',
       tooManyGroups: 'La botonera pot tenir {max} grups com a màxim.',
       tooManyButtons: 'Un grup de la botonera pot tenir {max} botons com a màxim.',
@@ -2278,6 +2286,7 @@ const SceneScoreMod = (() => {
         'Z YouTube může najednou hrát jen jedna položka, takže playlist, který hraje všechno, může mít jen jednu.',
       tooManyPlaylists: 'Nejvyšší počet playlistů ve hře: {max}.',
       tooManySounds: 'Nejvyšší počet zvuků v playlistu: {max}.',
+      tooManySoundsInAll: 'Nejvyšší celkový počet zvuků ve všech playlistech ve hře: {max}.',
       tooManyTriggers: 'Nejvyšší počet spouštěčů ve hře: {max}.',
       tooManyGroups: 'Nejvyšší počet skupin v soundboardu: {max}.',
       tooManyButtons: 'Nejvyšší počet tlačítek ve skupině soundboardu: {max}.',
@@ -2786,6 +2795,7 @@ const SceneScoreMod = (() => {
         'Der kan kun afspilles ét element fra YouTube ad gangen, så en playliste, der afspiller alt, kan kun indeholde ét.',
       tooManyPlaylists: 'Et spil kan højst have {max} playlister.',
       tooManySounds: 'En playliste kan højst have {max} lyde.',
+      tooManySoundsInAll: 'Playlisterne i et spil kan højst have {max} lyde i alt.',
       tooManyTriggers: 'Et spil kan højst have {max} triggere.',
       tooManyGroups: 'Soundboardet kan højst have {max} grupper.',
       tooManyButtons: 'En soundboard-gruppe kan højst have {max} knapper.',
@@ -3299,6 +3309,8 @@ const SceneScoreMod = (() => {
         'Von YouTube kann immer nur ein Eintrag laufen, daher kann eine Playlist, die alles abspielt, nur einen enthalten.',
       tooManyPlaylists: 'Ein Spiel kann höchstens {max} Playlists enthalten.',
       tooManySounds: 'Eine Playlist kann höchstens {max} Sounds enthalten.',
+      tooManySoundsInAll:
+        'Die Playlists eines Spiels können zusammen höchstens {max} Sounds enthalten.',
       tooManyTriggers: 'Ein Spiel kann höchstens {max} Auslöser enthalten.',
       tooManyGroups: 'Das Soundboard kann höchstens {max} Gruppen enthalten.',
       tooManyButtons: 'Eine Soundboard-Gruppe kann höchstens {max} Schaltflächen enthalten.',
@@ -3812,6 +3824,8 @@ const SceneScoreMod = (() => {
         'Μόνο ένας ήχος από το YouTube μπορεί να παίζει τη φορά, οπότε μια playlist που παίζει όλους τους ήχους της μπορεί να έχει μόνο έναν.',
       tooManyPlaylists: 'Μέγιστος αριθμός playlist ανά παιχνίδι: {max}.',
       tooManySounds: 'Μέγιστος αριθμός ήχων ανά playlist: {max}.',
+      tooManySoundsInAll:
+        'Μέγιστος συνολικός αριθμός ήχων σε όλες τις playlist ενός παιχνιδιού: {max}.',
       tooManyTriggers: 'Μέγιστος αριθμός εναυσμάτων ανά παιχνίδι: {max}.',
       tooManyGroups: 'Μέγιστος αριθμός ομάδων στο soundboard: {max}.',
       tooManyButtons: 'Μέγιστος αριθμός κουμπιών ανά ομάδα του soundboard: {max}.',
@@ -4318,6 +4332,7 @@ const SceneScoreMod = (() => {
         'Only one YouTube item can play at a time, so a playlist that plays everything can hold only one.',
       tooManyPlaylists: 'A game can hold {max} playlists at most.',
       tooManySounds: 'A playlist can hold {max} sounds at most.',
+      tooManySoundsInAll: 'The playlists in a game can hold {max} sounds in total.',
       tooManyTriggers: 'A game can hold {max} triggers at most.',
       tooManyGroups: 'The soundboard can hold {max} groups at most.',
       tooManyButtons: 'A soundboard group can hold {max} buttons at most.',
@@ -4826,6 +4841,8 @@ const SceneScoreMod = (() => {
         'Solo puede sonar un elemento de YouTube a la vez, así que una playlist en la que suena todo solo puede tener uno.',
       tooManyPlaylists: 'Una partida puede tener {max} playlists como máximo.',
       tooManySounds: 'Una playlist puede tener {max} sonidos como máximo.',
+      tooManySoundsInAll:
+        'Las playlists de una partida pueden tener {max} sonidos en total como máximo.',
       tooManyTriggers: 'Una partida puede tener {max} disparadores como máximo.',
       tooManyGroups: 'La botonera puede tener {max} grupos como máximo.',
       tooManyButtons: 'Un grupo de la botonera puede tener {max} botones como máximo.',
@@ -5331,6 +5348,7 @@ const SceneScoreMod = (() => {
         'Vain yksi YouTube-kohde voi soida kerrallaan, joten kaiken soittavalla soittolistalla voi olla vain yksi.',
       tooManyPlaylists: 'Pelissä voi olla enintään {max} soittolistaa.',
       tooManySounds: 'Soittolistalla voi olla enintään {max} ääntä.',
+      tooManySoundsInAll: 'Pelin soittolistoilla voi olla yhteensä enintään {max} ääntä.',
       tooManyTriggers: 'Pelissä voi olla enintään {max} laukaisinta.',
       tooManyGroups: 'Äänitaulussa voi olla enintään {max} ryhmää.',
       tooManyButtons: 'Äänitaulun ryhmässä voi olla enintään {max} painiketta.',
@@ -5844,6 +5862,8 @@ const SceneScoreMod = (() => {
         'Un seul élément YouTube peut être joué à la fois : une playlist qui joue tous ses sons ne peut donc en contenir qu’un.',
       tooManyPlaylists: 'Une partie peut contenir {max} playlists au maximum.',
       tooManySounds: 'Une playlist peut contenir {max} sons au maximum.',
+      tooManySoundsInAll:
+        'Les playlists d’une partie peuvent contenir {max} sons au total au maximum.',
       tooManyTriggers: 'Une partie peut contenir {max} déclencheurs au maximum.',
       tooManyGroups: 'La boîte à sons peut contenir {max} groupes au maximum.',
       tooManyButtons: 'Un groupe de la boîte à sons peut contenir {max} boutons au maximum.',
@@ -6351,6 +6371,7 @@ const SceneScoreMod = (() => {
         'רק פריט YouTube אחד יכול להתנגן בכל פעם, ולכן רשימת השמעה שמנגנת הכול יכולה להכיל רק אחד.',
       tooManyPlaylists: 'משחק יכול להכיל לכל היותר {max} רשימות השמעה.',
       tooManySounds: 'רשימת השמעה יכולה להכיל לכל היותר {max} צלילים.',
+      tooManySoundsInAll: 'כל רשימות ההשמעה במשחק יכולות להכיל יחד לכל היותר {max} צלילים.',
       tooManyTriggers: 'משחק יכול להכיל לכל היותר {max} טריגרים.',
       tooManyGroups: 'לוח הצלילים יכול להכיל לכל היותר {max} קבוצות.',
       tooManyButtons: 'קבוצה בלוח הצלילים יכולה להכיל לכל היותר {max} כפתורים.',
@@ -6861,6 +6882,7 @@ const SceneScoreMod = (() => {
         'Egyszerre csak egy YouTube-elem szólhat, ezért a mindent lejátszó listán csak egy lehet.',
       tooManyPlaylists: 'Egy játékban legfeljebb {max} lejátszási lista lehet.',
       tooManySounds: 'Egy lejátszási listán legfeljebb {max} hang lehet.',
+      tooManySoundsInAll: 'Egy játék lejátszási listáin összesen legfeljebb {max} hang lehet.',
       tooManyTriggers: 'Egy játékban legfeljebb {max} indító lehet.',
       tooManyGroups: 'A hangtáblán legfeljebb {max} csoport lehet.',
       tooManyButtons: 'A hangtábla egy csoportjában legfeljebb {max} gomb lehet.',
@@ -7374,6 +7396,8 @@ const SceneScoreMod = (() => {
         'Si può riprodurre un solo contenuto di YouTube alla volta, quindi una playlist che riproduce tutto può contenerne solo uno.',
       tooManyPlaylists: 'Una partita può contenere al massimo {max} playlist.',
       tooManySounds: 'Una playlist può contenere al massimo {max} suoni.',
+      tooManySoundsInAll:
+        'Le playlist di una partita possono contenere al massimo {max} suoni in totale.',
       tooManyTriggers: 'Una partita può contenere al massimo {max} trigger.',
       tooManyGroups: 'La soundboard può contenere al massimo {max} gruppi.',
       tooManyButtons: 'Un gruppo della soundboard può contenere al massimo {max} pulsanti.',
@@ -7888,6 +7912,8 @@ const SceneScoreMod = (() => {
         '一度に再生できる YouTube の項目は 1 つなので、すべて再生するプレイリストには 1 つしか入れられません。',
       tooManyPlaylists: '1 つのゲームに作れるプレイリストは {max} 個までです。',
       tooManySounds: '1 つのプレイリストに入れられるサウンドは {max} 個までです。',
+      tooManySoundsInAll:
+        '1 つのゲームのすべてのプレイリストに入れられるサウンドは、合計 {max} 個までです。',
       tooManyTriggers: '1 つのゲームに作れるトリガーは {max} 個までです。',
       tooManyGroups: 'サウンドボードに作れるグループは {max} 個までです。',
       tooManyButtons: 'サウンドボードの 1 グループに置けるボタンは {max} 個までです。',
@@ -8399,6 +8425,8 @@ const SceneScoreMod = (() => {
         'YouTube 항목은 한 번에 하나만 재생되므로, 모두 재생하는 재생목록에는 하나만 넣을 수 있습니다.',
       tooManyPlaylists: '한 게임에 재생목록은 최대 {max}개까지 만들 수 있습니다.',
       tooManySounds: '한 재생목록에 사운드는 최대 {max}개까지 넣을 수 있습니다.',
+      tooManySoundsInAll:
+        '한 게임의 모든 재생목록에 넣을 수 있는 사운드는 모두 합쳐 최대 {max}개입니다.',
       tooManyTriggers: '한 게임에 트리거는 최대 {max}개까지 만들 수 있습니다.',
       tooManyGroups: '사운드보드에 그룹은 최대 {max}개까지 만들 수 있습니다.',
       tooManyButtons: '사운드보드 그룹 하나에 버튼은 최대 {max}개까지 넣을 수 있습니다.',
@@ -8909,6 +8937,7 @@ const SceneScoreMod = (() => {
         'Er kan maar één item van YouTube tegelijk spelen, dus een playlist die alles afspeelt, kan er maar één bevatten.',
       tooManyPlaylists: 'Een spel kan maximaal {max} playlists bevatten.',
       tooManySounds: 'Een playlist kan maximaal {max} geluiden bevatten.',
+      tooManySoundsInAll: 'De playlists in een spel kunnen samen maximaal {max} geluiden bevatten.',
       tooManyTriggers: 'Een spel kan maximaal {max} triggers bevatten.',
       tooManyGroups: 'Het soundboard kan maximaal {max} groepen bevatten.',
       tooManyButtons: 'Een soundboardgroep kan maximaal {max} knoppen bevatten.',
@@ -9415,6 +9444,8 @@ const SceneScoreMod = (() => {
         'Naraz może grać tylko jedna pozycja z YouTube, więc playlista, która gra wszystko, może mieć tylko jedną.',
       tooManyPlaylists: 'Maksymalna liczba playlist w grze: {max}.',
       tooManySounds: 'Maksymalna liczba dźwięków na playliście: {max}.',
+      tooManySoundsInAll:
+        'Maksymalna łączna liczba dźwięków na wszystkich playlistach w grze: {max}.',
       tooManyTriggers: 'Maksymalna liczba wyzwalaczy w grze: {max}.',
       tooManyGroups: 'Maksymalna liczba grup w soundboardzie: {max}.',
       tooManyButtons: 'Maksymalna liczba przycisków w grupie soundboardu: {max}.',
@@ -9924,6 +9955,7 @@ const SceneScoreMod = (() => {
         'Só um item do YouTube pode tocar por vez, então uma playlist que toca tudo só pode ter um.',
       tooManyPlaylists: 'Um jogo pode ter no máximo {max} playlists.',
       tooManySounds: 'Uma playlist pode ter no máximo {max} sons.',
+      tooManySoundsInAll: 'As playlists de um jogo podem ter no máximo {max} sons no total.',
       tooManyTriggers: 'Um jogo pode ter no máximo {max} gatilhos.',
       tooManyGroups: 'O painel de sons pode ter no máximo {max} grupos.',
       tooManyButtons: 'Um grupo do painel de sons pode ter no máximo {max} botões.',
@@ -10432,6 +10464,7 @@ const SceneScoreMod = (() => {
         'Só pode tocar um item do YouTube de cada vez, por isso uma playlist que toca tudo só pode ter um.',
       tooManyPlaylists: 'Um jogo pode ter, no máximo, {max} playlists.',
       tooManySounds: 'Uma playlist pode ter, no máximo, {max} sons.',
+      tooManySoundsInAll: 'As playlists de um jogo podem ter, no máximo, {max} sons no total.',
       tooManyTriggers: 'Um jogo pode ter, no máximo, {max} acionadores.',
       tooManyGroups: 'A mesa de sons pode ter, no máximo, {max} grupos.',
       tooManyButtons: 'Um grupo da mesa de sons pode ter, no máximo, {max} botões.',
@@ -10936,6 +10969,7 @@ const SceneScoreMod = (() => {
         'Одновременно может играть только одна запись YouTube, поэтому в плейлисте, где играют все звуки, может быть лишь одна.',
       tooManyPlaylists: 'Максимум плейлистов в игре: {max}.',
       tooManySounds: 'Максимум звуков в плейлисте: {max}.',
+      tooManySoundsInAll: 'Максимум звуков во всех плейлистах игры вместе: {max}.',
       tooManyTriggers: 'Максимум триггеров в игре: {max}.',
       tooManyGroups: 'Максимум групп в саундборде: {max}.',
       tooManyButtons: 'Максимум кнопок в группе саундборда: {max}.',
@@ -11445,6 +11479,7 @@ const SceneScoreMod = (() => {
         'Bara ett klipp från YouTube kan spelas i taget, så en spellista som spelar allt kan bara innehålla ett.',
       tooManyPlaylists: 'Ett spel kan ha högst {max} spellistor.',
       tooManySounds: 'En spellista kan ha högst {max} ljud.',
+      tooManySoundsInAll: 'Spellistorna i ett spel kan ha högst {max} ljud totalt.',
       tooManyTriggers: 'Ett spel kan ha högst {max} utlösare.',
       tooManyGroups: 'Soundboarden kan ha högst {max} grupper.',
       tooManyButtons: 'En soundboardgrupp kan ha högst {max} knappar.',
@@ -11954,6 +11989,7 @@ const SceneScoreMod = (() => {
         'Aynı anda yalnızca bir YouTube içeriği çalabilir, bu yüzden her şeyi çalan bir çalma listesinde yalnızca bir tane olabilir.',
       tooManyPlaylists: 'Bir oyunda en fazla {max} çalma listesi olabilir.',
       tooManySounds: 'Bir çalma listesinde en fazla {max} ses olabilir.',
+      tooManySoundsInAll: 'Bir oyundaki tüm çalma listelerinde toplam en fazla {max} ses olabilir.',
       tooManyTriggers: 'Bir oyunda en fazla {max} tetikleyici olabilir.',
       tooManyGroups: 'Ses panosunda en fazla {max} grup olabilir.',
       tooManyButtons: 'Bir ses panosu grubunda en fazla {max} düğme olabilir.',
@@ -12459,6 +12495,7 @@ const SceneScoreMod = (() => {
         'Водночас може грати лише один запис YouTube, тому в плейлисті, де грають усі звуки, може бути тільки один.',
       tooManyPlaylists: 'Максимум плейлистів у грі: {max}.',
       tooManySounds: 'Максимум звуків у плейлисті: {max}.',
+      tooManySoundsInAll: 'Максимум звуків у всіх плейлистах гри разом: {max}.',
       tooManyTriggers: 'Максимум тригерів у грі: {max}.',
       tooManyGroups: 'Максимум груп у саундборді: {max}.',
       tooManyButtons: 'Максимум кнопок у групі саундборда: {max}.',
@@ -12955,6 +12992,7 @@ const SceneScoreMod = (() => {
       oneYoutube: '一次只能播放一個 YouTube 項目，因此播放全部聲音的播放清單只能放一個。',
       tooManyPlaylists: '一個遊戲最多可以有 {max} 個播放清單。',
       tooManySounds: '一個播放清單最多可以有 {max} 個聲音。',
+      tooManySoundsInAll: '一個遊戲的所有播放清單合計最多可以有 {max} 個聲音。',
       tooManyTriggers: '一個遊戲最多可以有 {max} 個觸發器。',
       tooManyGroups: '音效板最多可以有 {max} 個群組。',
       tooManyButtons: '一個音效板群組最多可以有 {max} 個按鈕。',
@@ -13815,7 +13853,8 @@ const SceneScoreMod = (() => {
         'playlists',
         p('playlists.body'),
         points('playlists.points'),
-        p('playlists.limits', { playlists: MAX_PLAYLISTS, sounds: MAX_SOUNDS })
+        p('playlists.limits', { playlists: MAX_PLAYLISTS, sounds: MAX_SOUNDS }),
+        `<p style="${STYLE.p}">${escapeHtml(tr('errors.tooManySoundsInAll', { max: MAX_SOUNDS_IN_ALL }))}</p>`
       ),
       section(
         'triggers',
@@ -14137,6 +14176,9 @@ const SceneScoreMod = (() => {
     name: (raw) => cleanName(raw, MAX_NAME) || null,
   };
 
+  /** Counts the sounds in all the playlists. */
+  const countSounds = () => getState().playlists.reduce((sum, p) => sum + p.sounds.length, 0);
+
   /** Whether a playlist that plays everything would play two of a source at once. */
   const hasTwo = (playlist, source) =>
     playlist.sounds.filter((s) => s.source === source).length > 1;
@@ -14253,6 +14295,9 @@ const SceneScoreMod = (() => {
     }
     if (playlist.sounds.length >= MAX_SOUNDS) {
       return fail$2('tooManySounds', { max: MAX_SOUNDS });
+    }
+    if (countSounds() >= MAX_SOUNDS_IN_ALL) {
+      return fail$2('tooManySoundsInAll', { max: MAX_SOUNDS_IN_ALL });
     }
     const read = readSound(source, words);
     if (!read.ok) {
@@ -15995,15 +16040,29 @@ const SceneScoreMod = (() => {
       ? go('stop', `${COMMAND} stop ${playlist.id}`)
       : run('play', `${COMMAND} play ${playlist.id}`);
 
+  /** The part of a long list to show, and the buttons to its other parts. */
+  function takePart(list, from, command) {
+    const last = Math.max(0, list.length - 1);
+    const first = Math.floor(Math.min(Math.max(0, from), last) / ROWS_PER_CARD) * ROWS_PER_CARD;
+    return {
+      shown: list.slice(first, first + ROWS_PER_CARD),
+      pages:
+        list.length > ROWS_PER_CARD ? buildPages(list.length, first, command, ROWS_PER_CARD) : '',
+    };
+  }
+
   /**
    * Sends the list of playlists.
    *
+   * @param {number} [from] The place in the list of a playlist to show, as a long list has several cards.
    * @returns {void}
    */
-  function sendPlaylists() {
+  function sendPlaylists(from = 0) {
     const { playlists } = getState();
+    const inOrder = KINDS.flatMap((kind) => playlists.filter((p) => p.kind === kind));
+    const { shown, pages } = takePart(inOrder, from, `${COMMAND} playlists`);
     const rows = (kind) =>
-      playlists
+      shown
         .filter((p) => p.kind === kind)
         .map((p) => ({
           label: p.name,
@@ -16022,6 +16081,7 @@ const SceneScoreMod = (() => {
         playlists.length ? '' : line(escapeHtml(tr('playlists.none'))),
         group('background'),
         group('effect'),
+        pages,
         buildNote(tr('playlists.kinds')),
         buildButtonGrid([
           run('newBackground', `${COMMAND} new background ${ask('name')}`),
@@ -16079,13 +16139,13 @@ const SceneScoreMod = (() => {
   }
 
   /** Buttons to the other parts of a list too long for one card. */
-  function buildPages(count, from, command) {
-    const pages = Array.from({ length: Math.ceil(count / SOUNDS_PER_CARD) }, (_, i) => i);
-    const here = Math.floor(from / SOUNDS_PER_CARD);
+  function buildPages(count, from, command, size = SOUNDS_PER_CARD) {
+    const pages = Array.from({ length: Math.ceil(count / size) }, (_, i) => i);
+    const here = Math.floor(from / size);
     return buildButtonGrid(
       pages.map((page) => {
-        const first = page * SOUNDS_PER_CARD;
-        const label = `${first + 1}–${Math.min(count, first + SOUNDS_PER_CARD)}`;
+        const first = page * size;
+        const label = `${first + 1}–${Math.min(count, first + size)}`;
         return (page === here ? buildButton : buildSecondaryButton)(label, `${command} ${first}`);
       }),
       3
@@ -16147,11 +16207,13 @@ const SceneScoreMod = (() => {
   /**
    * Sends the list of triggers.
    *
+   * @param {number} [from] The place in the list of a trigger to show, as a long list has several cards.
    * @returns {void}
    */
-  function sendTriggers() {
+  function sendTriggers(from = 0) {
     const { triggers, playlists } = getState();
-    const rows = triggers.map((t) => ({
+    const { shown, pages } = takePart(triggers, from, `${COMMAND} triggers`);
+    const rows = shown.map((t) => ({
       label: `${describeTrigger(t)} → ${findPlaylist(t.playlist)?.name || ''}`,
       buttons: [
         go(t.on ? 'on' : 'off', `${COMMAND} trigger ${t.id} on ${t.on ? 'off' : 'on'} list`),
@@ -16165,6 +16227,7 @@ const SceneScoreMod = (() => {
         rows.length
           ? buildButtonRows(rows, { widths: [45, 45] })
           : line(escapeHtml(tr('triggers.none'))),
+        pages,
         playlists.length ? '' : buildNote(tr('triggers.needPlaylist')),
         buildButtonGrid([
           playlists.length ? run('addTrigger', `${COMMAND} trigger new`) : null,
@@ -17205,12 +17268,17 @@ const SceneScoreMod = (() => {
       doPlay([playlist?.id]);
     } else if (field === 'delete') {
       stopWhere((e) => e.loop && e.playlist === trigger.playlist, true);
+      const place = getState().triggers.indexOf(trigger);
       deleteTrigger(trigger);
       refresh();
-      sendTriggers();
+      sendTriggers(place);
     } else if (!field || check(changeTrigger(trigger, field, value, context))) {
       refresh();
-      (then === 'list' ? sendTriggers : sendTrigger)(trigger);
+      if (then === 'list') {
+        sendTriggers(getState().triggers.indexOf(trigger));
+      } else {
+        sendTrigger(trigger);
+      }
     }
   }
 
@@ -17316,8 +17384,8 @@ const SceneScoreMod = (() => {
     menu: sendMainMenu,
     help: sendHelp,
     status: sendStatus,
-    playlists: sendPlaylists,
-    triggers: sendTriggers,
+    playlists: ([from]) => sendPlaylists(clampNumber(from, 0, MAX_PLAYLISTS) || 0),
+    triggers: ([from]) => sendTriggers(clampNumber(from, 0, MAX_TRIGGERS) || 0),
     play: doPlay,
     stop: doStop,
     auto: () => playAutomatically(),

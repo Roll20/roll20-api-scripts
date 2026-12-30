@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - Unreleased
+
+### Changed
+
+- **Room for bigger games**: a game can now hold 250 playlists (it was 100) and 500 triggers (it was 200).
+- The playlists in a game can hold 2000 sounds in total, so that a big game still saves and loads well. A game that already has more keeps them all.
+- A long list of playlists or triggers is shown 50 at a time in chat, with buttons for the rest.
+
 ## [1.0.0] - 2026-12-26
 
 First release: music and sounds from what happens in the game.

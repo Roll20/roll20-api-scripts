@@ -1,6 +1,6 @@
 {
   "name": "scenescore-roll20",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Roll20 Mod that plays Syrinscape, Jukebox and YouTube playlists from game triggers, with the SceneScore for Roll20 browser extension.",
   "private": true,
   "type": "module",
