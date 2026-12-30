@@ -336,6 +336,8 @@ const TRANSLATION = {
       'YouTube 항목은 한 번에 하나만 재생되므로, 모두 재생하는 재생목록에는 하나만 넣을 수 있습니다.',
     tooManyPlaylists: '한 게임에 재생목록은 최대 {max}개까지 만들 수 있습니다.',
     tooManySounds: '한 재생목록에 사운드는 최대 {max}개까지 넣을 수 있습니다.',
+    tooManySoundsInAll:
+      '한 게임의 모든 재생목록에 넣을 수 있는 사운드는 모두 합쳐 최대 {max}개입니다.',
     tooManyTriggers: '한 게임에 트리거는 최대 {max}개까지 만들 수 있습니다.',
     tooManyGroups: '사운드보드에 그룹은 최대 {max}개까지 만들 수 있습니다.',
     tooManyButtons: '사운드보드 그룹 하나에 버튼은 최대 {max}개까지 넣을 수 있습니다.',

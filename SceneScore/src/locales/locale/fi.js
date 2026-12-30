@@ -334,6 +334,7 @@ const TRANSLATION = {
       'Vain yksi YouTube-kohde voi soida kerrallaan, joten kaiken soittavalla soittolistalla voi olla vain yksi.',
     tooManyPlaylists: 'Pelissä voi olla enintään {max} soittolistaa.',
     tooManySounds: 'Soittolistalla voi olla enintään {max} ääntä.',
+    tooManySoundsInAll: 'Pelin soittolistoilla voi olla yhteensä enintään {max} ääntä.',
     tooManyTriggers: 'Pelissä voi olla enintään {max} laukaisinta.',
     tooManyGroups: 'Äänitaulussa voi olla enintään {max} ryhmää.',
     tooManyButtons: 'Äänitaulun ryhmässä voi olla enintään {max} painiketta.',

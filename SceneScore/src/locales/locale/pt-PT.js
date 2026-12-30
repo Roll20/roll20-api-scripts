@@ -337,6 +337,7 @@ const TRANSLATION = {
       'Só pode tocar um item do YouTube de cada vez, por isso uma playlist que toca tudo só pode ter um.',
     tooManyPlaylists: 'Um jogo pode ter, no máximo, {max} playlists.',
     tooManySounds: 'Uma playlist pode ter, no máximo, {max} sons.',
+    tooManySoundsInAll: 'As playlists de um jogo podem ter, no máximo, {max} sons no total.',
     tooManyTriggers: 'Um jogo pode ter, no máximo, {max} acionadores.',
     tooManyGroups: 'A mesa de sons pode ter, no máximo, {max} grupos.',
     tooManyButtons: 'Um grupo da mesa de sons pode ter, no máximo, {max} botões.',

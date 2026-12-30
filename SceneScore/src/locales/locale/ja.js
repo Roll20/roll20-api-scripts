@@ -343,6 +343,8 @@ const TRANSLATION = {
       '一度に再生できる YouTube の項目は 1 つなので、すべて再生するプレイリストには 1 つしか入れられません。',
     tooManyPlaylists: '1 つのゲームに作れるプレイリストは {max} 個までです。',
     tooManySounds: '1 つのプレイリストに入れられるサウンドは {max} 個までです。',
+    tooManySoundsInAll:
+      '1 つのゲームのすべてのプレイリストに入れられるサウンドは、合計 {max} 個までです。',
     tooManyTriggers: '1 つのゲームに作れるトリガーは {max} 個までです。',
     tooManyGroups: 'サウンドボードに作れるグループは {max} 個までです。',
     tooManyButtons: 'サウンドボードの 1 グループに置けるボタンは {max} 個までです。',

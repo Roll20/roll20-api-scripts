@@ -342,6 +342,8 @@ const TRANSLATION = {
       'Von YouTube kann immer nur ein Eintrag laufen, daher kann eine Playlist, die alles abspielt, nur einen enthalten.',
     tooManyPlaylists: 'Ein Spiel kann höchstens {max} Playlists enthalten.',
     tooManySounds: 'Eine Playlist kann höchstens {max} Sounds enthalten.',
+    tooManySoundsInAll:
+      'Die Playlists eines Spiels können zusammen höchstens {max} Sounds enthalten.',
     tooManyTriggers: 'Ein Spiel kann höchstens {max} Auslöser enthalten.',
     tooManyGroups: 'Das Soundboard kann höchstens {max} Gruppen enthalten.',
     tooManyButtons: 'Eine Soundboard-Gruppe kann höchstens {max} Schaltflächen enthalten.',

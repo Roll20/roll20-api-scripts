@@ -340,6 +340,8 @@ const TRANSLATION = {
       'Si può riprodurre un solo contenuto di YouTube alla volta, quindi una playlist che riproduce tutto può contenerne solo uno.',
     tooManyPlaylists: 'Una partita può contenere al massimo {max} playlist.',
     tooManySounds: 'Una playlist può contenere al massimo {max} suoni.',
+    tooManySoundsInAll:
+      'Le playlist di una partita possono contenere al massimo {max} suoni in totale.',
     tooManyTriggers: 'Una partita può contenere al massimo {max} trigger.',
     tooManyGroups: 'La soundboard può contenere al massimo {max} gruppi.',
     tooManyButtons: 'Un gruppo della soundboard può contenere al massimo {max} pulsanti.',

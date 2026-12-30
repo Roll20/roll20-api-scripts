@@ -337,6 +337,7 @@ const TRANSLATION = {
       'Der kan kun afspilles ét element fra YouTube ad gangen, så en playliste, der afspiller alt, kan kun indeholde ét.',
     tooManyPlaylists: 'Et spil kan højst have {max} playlister.',
     tooManySounds: 'En playliste kan højst have {max} lyde.',
+    tooManySoundsInAll: 'Playlisterne i et spil kan højst have {max} lyde i alt.',
     tooManyTriggers: 'Et spil kan højst have {max} triggere.',
     tooManyGroups: 'Soundboardet kan højst have {max} grupper.',
     tooManyButtons: 'En soundboard-gruppe kan højst have {max} knapper.',

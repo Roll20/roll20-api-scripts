@@ -11,6 +11,7 @@ import {
   MAX_EFFECTS_PER_SECOND,
   MAX_PLAYLISTS,
   MAX_SOUNDS,
+  MAX_SOUNDS_IN_ALL,
   MAX_TRIGGERS,
   SCRIPT_NAME,
   SCRIPT_VERSION,
@@ -121,7 +122,8 @@ export function buildHelpHtml() {
       'playlists',
       p('playlists.body'),
       points('playlists.points'),
-      p('playlists.limits', { playlists: MAX_PLAYLISTS, sounds: MAX_SOUNDS })
+      p('playlists.limits', { playlists: MAX_PLAYLISTS, sounds: MAX_SOUNDS }),
+      `<p style="${STYLE.p}">${escapeHtml(tr('errors.tooManySoundsInAll', { max: MAX_SOUNDS_IN_ALL }))}</p>`
     ),
     section(
       'triggers',

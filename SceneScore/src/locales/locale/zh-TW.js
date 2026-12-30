@@ -324,6 +324,7 @@ const TRANSLATION = {
     oneYoutube: '一次只能播放一個 YouTube 項目，因此播放全部聲音的播放清單只能放一個。',
     tooManyPlaylists: '一個遊戲最多可以有 {max} 個播放清單。',
     tooManySounds: '一個播放清單最多可以有 {max} 個聲音。',
+    tooManySoundsInAll: '一個遊戲的所有播放清單合計最多可以有 {max} 個聲音。',
     tooManyTriggers: '一個遊戲最多可以有 {max} 個觸發器。',
     tooManyGroups: '音效板最多可以有 {max} 個群組。',
     tooManyButtons: '一個音效板群組最多可以有 {max} 個按鈕。',

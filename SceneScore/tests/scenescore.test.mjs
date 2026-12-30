@@ -1171,6 +1171,57 @@ test('a damaged or hostile import is refused without harm', () => {
   assert.doesNotMatch(said, /\[\[|<script/);
 });
 
+test('a big game keeps to its limits, and still fits what the extension reads', () => {
+  const game = createGame();
+  game.connect();
+  game.run('import');
+  const [inbox] = game.sandbox.findObjs({ _type: 'handout', name: 'SceneScore - Import' });
+  const sounds = Array.from({ length: 8 }, (_, i) => ({
+    source: 'element',
+    ref: String(100000 + i),
+    name: `Distant thunder and rain ${i}`,
+    volume: 100,
+  }));
+  const data = {
+    playlists: Array.from({ length: 251 }, (_, i) => ({
+      name: `The Northern Pass by night ${i}`,
+      kind: 'effect',
+      volume: 100,
+      sounds,
+    })),
+    triggers: Array.from({ length: 501 }, (_, i) => ({
+      type: 'text',
+      on: true,
+      playlist: i % 250,
+      text: `chat words ${i}`,
+    })),
+  };
+  inbox.set('notes', `SCENESCORE-EXPORT|1|${encodeURIComponent(JSON.stringify(data))}|END`);
+  const from = game.chat.length;
+  game.run('import');
+  const { playlists, triggers } = game.saved;
+  assert.equal(playlists.length, 250);
+  assert.equal(triggers.length, 500);
+  assert.equal(
+    playlists.reduce((sum, p) => sum + p.sounds.length, 0),
+    2000
+  );
+  const refused = (command) => {
+    const before = game.chat.length;
+    game.run(command);
+    return game.said(before);
+  };
+  assert.match(refused('new effect One more'), /250 playlists at most/);
+  assert.match(refused(`trigger add text ${playlists[0].id} text=more`), /500 triggers at most/);
+  assert.match(refused(`add ${playlists[0].id} element 7`), /2000 sounds in total/);
+  game.run(`playlist ${playlists[249].id} delete yes`);
+  assert.doesNotMatch(refused(`add ${playlists[0].id} element 7`), /in total/);
+  game.wait(1000);
+  const longest = Math.max(...game.chat.slice(from).map((m) => m.text.length));
+  assert.ok(longest > 100_000, 'the panel was sent the whole setup');
+  assert.ok(longest < 2_000_000, `${longest} characters`);
+});
+
 // ------------------------------------------------------------------ help and languages
 
 test('the Help handout is made once, and again for a new language', () => {

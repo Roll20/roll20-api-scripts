@@ -336,6 +336,7 @@ const TRANSLATION = {
       'Bara ett klipp från YouTube kan spelas i taget, så en spellista som spelar allt kan bara innehålla ett.',
     tooManyPlaylists: 'Ett spel kan ha högst {max} spellistor.',
     tooManySounds: 'En spellista kan ha högst {max} ljud.',
+    tooManySoundsInAll: 'Spellistorna i ett spel kan ha högst {max} ljud totalt.',
     tooManyTriggers: 'Ett spel kan ha högst {max} utlösare.',
     tooManyGroups: 'Soundboarden kan ha högst {max} grupper.',
     tooManyButtons: 'En soundboardgrupp kan ha högst {max} knappar.',

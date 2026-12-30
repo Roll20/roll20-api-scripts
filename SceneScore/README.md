@@ -41,7 +41,7 @@ A playlist is a small set of sounds. It can mix Syrinscape moods and elements, J
 - Syrinscape repeats moods, music and SFX by itself until they are stopped, so Play once does nothing for those.
 - Only one Syrinscape mood and one YouTube video can play at a time.
 
-A game can hold 100 playlists of 40 sounds each.
+A game can hold 250 playlists of 40 sounds each. The playlists in a game can hold 2000 sounds in total.
 
 ## Triggers
 
@@ -75,7 +75,7 @@ A **lasting** trigger plays background music for as long as it holds. A **moment
 - Pause triggers stops them all. Playlists you play yourself still work.
 - After Stop all, a trigger stays quiet until it next starts. Back to triggers plays what the game calls for now.
 
-Each trigger can also have a chance of playing, a wait before it can play again, and one page it is limited to. A game can hold 200 triggers, and at most 6 effects start in one second.
+Each trigger can also have a chance of playing, a wait before it can play again, and one page it is limited to. A game can hold 500 triggers, and at most 6 effects start in one second.
 
 ## Soundboard
 

@@ -34,9 +34,11 @@ export const HANDOUT_EXPORT_NAME = 'SceneScore - Export';
 export const HANDOUT_IMPORT_NAME = 'SceneScore - Import';
 
 // Limits that keep the saved data and the chat cards a sensible size.
-export const MAX_PLAYLISTS = 100;
+export const MAX_PLAYLISTS = 250;
 export const MAX_SOUNDS = 40;
-export const MAX_TRIGGERS = 200;
+// Sounds in all the playlists together, as they fill the saved data and what the panel is sent.
+export const MAX_SOUNDS_IN_ALL = 2000;
+export const MAX_TRIGGERS = 500;
 export const MAX_NAME = 60;
 export const MAX_DELAY = 600;
 // Sounds on one chat card, and the soundboard's own groups.

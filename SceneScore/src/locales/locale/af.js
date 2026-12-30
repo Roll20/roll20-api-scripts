@@ -335,6 +335,7 @@ const TRANSLATION = {
       'Net een YouTube-item kan op ’n slag speel, so ’n speellys wat alles speel, kan net een bevat.',
     tooManyPlaylists: '’n Speletjie kan hoogstens {max} speellyste bevat.',
     tooManySounds: '’n Speellys kan hoogstens {max} klanke bevat.',
+    tooManySoundsInAll: 'Die speellyste in ’n speletjie kan altesaam hoogstens {max} klanke bevat.',
     tooManyTriggers: '’n Speletjie kan hoogstens {max} triggers bevat.',
     tooManyGroups: 'Die klankbord kan hoogstens {max} groepe bevat.',
     tooManyButtons: '’n Klankbordgroep kan hoogstens {max} knoppies bevat.',

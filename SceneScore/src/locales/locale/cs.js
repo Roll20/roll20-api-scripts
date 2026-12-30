@@ -335,6 +335,7 @@ const TRANSLATION = {
       'Z YouTube může najednou hrát jen jedna položka, takže playlist, který hraje všechno, může mít jen jednu.',
     tooManyPlaylists: 'Nejvyšší počet playlistů ve hře: {max}.',
     tooManySounds: 'Nejvyšší počet zvuků v playlistu: {max}.',
+    tooManySoundsInAll: 'Nejvyšší celkový počet zvuků ve všech playlistech ve hře: {max}.',
     tooManyTriggers: 'Nejvyšší počet spouštěčů ve hře: {max}.',
     tooManyGroups: 'Nejvyšší počet skupin v soundboardu: {max}.',
     tooManyButtons: 'Nejvyšší počet tlačítek ve skupině soundboardu: {max}.',

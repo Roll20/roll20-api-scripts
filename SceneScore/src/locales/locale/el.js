@@ -340,6 +340,8 @@ const TRANSLATION = {
       'Μόνο ένας ήχος από το YouTube μπορεί να παίζει τη φορά, οπότε μια playlist που παίζει όλους τους ήχους της μπορεί να έχει μόνο έναν.',
     tooManyPlaylists: 'Μέγιστος αριθμός playlist ανά παιχνίδι: {max}.',
     tooManySounds: 'Μέγιστος αριθμός ήχων ανά playlist: {max}.',
+    tooManySoundsInAll:
+      'Μέγιστος συνολικός αριθμός ήχων σε όλες τις playlist ενός παιχνιδιού: {max}.',
     tooManyTriggers: 'Μέγιστος αριθμός εναυσμάτων ανά παιχνίδι: {max}.',
     tooManyGroups: 'Μέγιστος αριθμός ομάδων στο soundboard: {max}.',
     tooManyButtons: 'Μέγιστος αριθμός κουμπιών ανά ομάδα του soundboard: {max}.',

@@ -341,6 +341,7 @@ const TRANSLATION = {
       'Egyszerre csak egy YouTube-elem szólhat, ezért a mindent lejátszó listán csak egy lehet.',
     tooManyPlaylists: 'Egy játékban legfeljebb {max} lejátszási lista lehet.',
     tooManySounds: 'Egy lejátszási listán legfeljebb {max} hang lehet.',
+    tooManySoundsInAll: 'Egy játék lejátszási listáin összesen legfeljebb {max} hang lehet.',
     tooManyTriggers: 'Egy játékban legfeljebb {max} indító lehet.',
     tooManyGroups: 'A hangtáblán legfeljebb {max} csoport lehet.',
     tooManyButtons: 'A hangtábla egy csoportjában legfeljebb {max} gomb lehet.',

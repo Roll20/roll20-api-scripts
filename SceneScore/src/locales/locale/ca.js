@@ -338,6 +338,7 @@ const TRANSLATION = {
       'Només pot sonar un element de YouTube alhora, així que una playlist en què sona tot només en pot tenir un.',
     tooManyPlaylists: 'Una partida pot tenir {max} playlists com a màxim.',
     tooManySounds: 'Una playlist pot tenir {max} sons com a màxim.',
+    tooManySoundsInAll: 'Les playlists d’una partida poden tenir {max} sons en total com a màxim.',
     tooManyTriggers: 'Una partida pot tenir {max} disparadors com a màxim.',
     tooManyGroups: 'La botonera pot tenir {max} grups com a màxim.',
     tooManyButtons: 'Un grup de la botonera pot tenir {max} botons com a màxim.',

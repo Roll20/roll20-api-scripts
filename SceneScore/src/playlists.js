@@ -7,6 +7,7 @@ import {
   MAX_NAME,
   MAX_PLAYLISTS,
   MAX_SOUNDS,
+  MAX_SOUNDS_IN_ALL,
   PICKS,
   SOURCES,
 } from './constants.js';
@@ -78,6 +79,9 @@ const PLAYLIST_FIELDS = {
   pick: (raw) => (PICKS.includes(toText(raw)) ? toText(raw) : null),
   name: (raw) => cleanName(raw, MAX_NAME) || null,
 };
+
+/** Counts the sounds in all the playlists. */
+const countSounds = () => getState().playlists.reduce((sum, p) => sum + p.sounds.length, 0);
 
 /** Whether a playlist that plays everything would play two of a source at once. */
 const hasTwo = (playlist, source) => playlist.sounds.filter((s) => s.source === source).length > 1;
@@ -194,6 +198,9 @@ export function addSound(playlist, source, words) {
   }
   if (playlist.sounds.length >= MAX_SOUNDS) {
     return fail('tooManySounds', { max: MAX_SOUNDS });
+  }
+  if (countSounds() >= MAX_SOUNDS_IN_ALL) {
+    return fail('tooManySoundsInAll', { max: MAX_SOUNDS_IN_ALL });
   }
   const read = readSound(source, words);
   if (!read.ok) {

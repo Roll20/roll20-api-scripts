@@ -334,6 +334,8 @@ const TRANSLATION = {
       'Naraz może grać tylko jedna pozycja z YouTube, więc playlista, która gra wszystko, może mieć tylko jedną.',
     tooManyPlaylists: 'Maksymalna liczba playlist w grze: {max}.',
     tooManySounds: 'Maksymalna liczba dźwięków na playliście: {max}.',
+    tooManySoundsInAll:
+      'Maksymalna łączna liczba dźwięków na wszystkich playlistach w grze: {max}.',
     tooManyTriggers: 'Maksymalna liczba wyzwalaczy w grze: {max}.',
     tooManyGroups: 'Maksymalna liczba grup w soundboardzie: {max}.',
     tooManyButtons: 'Maksymalna liczba przycisków w grupie soundboardu: {max}.',

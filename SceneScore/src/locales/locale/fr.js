@@ -342,6 +342,8 @@ const TRANSLATION = {
       'Un seul élément YouTube peut être joué à la fois : une playlist qui joue tous ses sons ne peut donc en contenir qu’un.',
     tooManyPlaylists: 'Une partie peut contenir {max} playlists au maximum.',
     tooManySounds: 'Une playlist peut contenir {max} sons au maximum.',
+    tooManySoundsInAll:
+      'Les playlists d’une partie peuvent contenir {max} sons au total au maximum.',
     tooManyTriggers: 'Une partie peut contenir {max} déclencheurs au maximum.',
     tooManyGroups: 'La boîte à sons peut contenir {max} groupes au maximum.',
     tooManyButtons: 'Un groupe de la boîte à sons peut contenir {max} boutons au maximum.',

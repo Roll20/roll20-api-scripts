@@ -339,6 +339,7 @@ const TRANSLATION = {
       'Aynı anda yalnızca bir YouTube içeriği çalabilir, bu yüzden her şeyi çalan bir çalma listesinde yalnızca bir tane olabilir.',
     tooManyPlaylists: 'Bir oyunda en fazla {max} çalma listesi olabilir.',
     tooManySounds: 'Bir çalma listesinde en fazla {max} ses olabilir.',
+    tooManySoundsInAll: 'Bir oyundaki tüm çalma listelerinde toplam en fazla {max} ses olabilir.',
     tooManyTriggers: 'Bir oyunda en fazla {max} tetikleyici olabilir.',
     tooManyGroups: 'Ses panosunda en fazla {max} grup olabilir.',
     tooManyButtons: 'Bir ses panosu grubunda en fazla {max} düğme olabilir.',

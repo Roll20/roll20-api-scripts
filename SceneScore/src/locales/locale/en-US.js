@@ -333,6 +333,7 @@ const TRANSLATION = {
       'Only one YouTube item can play at a time, so a playlist that plays everything can hold only one.',
     tooManyPlaylists: 'A game can hold {max} playlists at most.',
     tooManySounds: 'A playlist can hold {max} sounds at most.',
+    tooManySoundsInAll: 'The playlists in a game can hold {max} sounds in total.',
     tooManyTriggers: 'A game can hold {max} triggers at most.',
     tooManyGroups: 'The soundboard can hold {max} groups at most.',
     tooManyButtons: 'A soundboard group can hold {max} buttons at most.',

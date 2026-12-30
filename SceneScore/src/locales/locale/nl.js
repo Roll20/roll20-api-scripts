@@ -339,6 +339,7 @@ const TRANSLATION = {
       'Er kan maar één item van YouTube tegelijk spelen, dus een playlist die alles afspeelt, kan er maar één bevatten.',
     tooManyPlaylists: 'Een spel kan maximaal {max} playlists bevatten.',
     tooManySounds: 'Een playlist kan maximaal {max} geluiden bevatten.',
+    tooManySoundsInAll: 'De playlists in een spel kunnen samen maximaal {max} geluiden bevatten.',
     tooManyTriggers: 'Een spel kan maximaal {max} triggers bevatten.',
     tooManyGroups: 'Het soundboard kan maximaal {max} groepen bevatten.',
     tooManyButtons: 'Een soundboardgroep kan maximaal {max} knoppen bevatten.',
