@@ -983,6 +983,30 @@ test('a long playlist is shown a part at a time', () => {
   assert.match(game.said(from), /Horn[^]*Sound-16\./);
 });
 
+test('long lists of playlists and triggers are shown a part at a time', () => {
+  const game = createGame();
+  const names = Array.from({ length: 60 }, (_, i) => `List-${i + 1}.`);
+  names.forEach((name, i) => playlist(game, i < 55 ? 'effect' : 'background', name));
+  const { playlists, triggers } = game.saved;
+  playlists.forEach((p, i) => game.run(`trigger add text ${p.id} text=words-${i + 1}.`));
+  const say = (command) => {
+    const from = game.chat.length;
+    game.run(command);
+    return game.said(from);
+  };
+  // Backgrounds come first, so the first card has all five of them.
+  assert.match(say('playlists'), /List-60\.[^]*List-45\.[^]*51–60/);
+  assert.doesNotMatch(say('playlists'), /List-46\./);
+  assert.match(say('playlists 50'), /List-46\.[^]*List-55\./);
+  assert.match(say('playlists 9999'), /List-55\./, 'a place past the end shows the last part');
+  assert.match(say('playlists junk'), /List-60\./);
+  assert.match(say('triggers'), /words-50\.[^]*51–60/);
+  assert.doesNotMatch(say('triggers'), /words-51\./);
+  // Turning one off, or deleting it, stays on its part of the list.
+  assert.match(say(`trigger ${triggers[54].id} on off list`), /words-60\./);
+  assert.match(say(`trigger ${triggers[59].id} delete`), /words-59\./);
+});
+
 // ------------------------------------------------------------------ soundboard
 
 test('the soundboard shows every playlist, then the GM’s own groups', () => {

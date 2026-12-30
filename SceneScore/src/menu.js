@@ -14,7 +14,9 @@ import {
   COMMAND,
   HANDOUT_HELP_NAME,
   HELP_COMMANDS,
+  KINDS,
   OVERALL,
+  ROWS_PER_CARD,
   SCRIPT_VERSION,
   SETTINGS,
   SOUNDS_PER_CARD,
@@ -155,15 +157,29 @@ const playButton = (playlist) =>
     ? go('stop', `${COMMAND} stop ${playlist.id}`)
     : run('play', `${COMMAND} play ${playlist.id}`);
 
+/** The part of a long list to show, and the buttons to its other parts. */
+function takePart(list, from, command) {
+  const last = Math.max(0, list.length - 1);
+  const first = Math.floor(Math.min(Math.max(0, from), last) / ROWS_PER_CARD) * ROWS_PER_CARD;
+  return {
+    shown: list.slice(first, first + ROWS_PER_CARD),
+    pages:
+      list.length > ROWS_PER_CARD ? buildPages(list.length, first, command, ROWS_PER_CARD) : '',
+  };
+}
+
 /**
  * Sends the list of playlists.
  *
+ * @param {number} [from] The place in the list of a playlist to show, as a long list has several cards.
  * @returns {void}
  */
-export function sendPlaylists() {
+export function sendPlaylists(from = 0) {
   const { playlists } = getState();
+  const inOrder = KINDS.flatMap((kind) => playlists.filter((p) => p.kind === kind));
+  const { shown, pages } = takePart(inOrder, from, `${COMMAND} playlists`);
   const rows = (kind) =>
-    playlists
+    shown
       .filter((p) => p.kind === kind)
       .map((p) => ({
         label: p.name,
@@ -182,6 +198,7 @@ export function sendPlaylists() {
       playlists.length ? '' : line(escapeHtml(tr('playlists.none'))),
       group('background'),
       group('effect'),
+      pages,
       buildNote(tr('playlists.kinds')),
       buildButtonGrid([
         run('newBackground', `${COMMAND} new background ${ask('name')}`),
@@ -239,13 +256,13 @@ function trackButton(playlist) {
 }
 
 /** Buttons to the other parts of a list too long for one card. */
-function buildPages(count, from, command) {
-  const pages = Array.from({ length: Math.ceil(count / SOUNDS_PER_CARD) }, (_, i) => i);
-  const here = Math.floor(from / SOUNDS_PER_CARD);
+function buildPages(count, from, command, size = SOUNDS_PER_CARD) {
+  const pages = Array.from({ length: Math.ceil(count / size) }, (_, i) => i);
+  const here = Math.floor(from / size);
   return buildButtonGrid(
     pages.map((page) => {
-      const first = page * SOUNDS_PER_CARD;
-      const label = `${first + 1}–${Math.min(count, first + SOUNDS_PER_CARD)}`;
+      const first = page * size;
+      const label = `${first + 1}–${Math.min(count, first + size)}`;
       return (page === here ? buildButton : buildSecondaryButton)(label, `${command} ${first}`);
     }),
     3
@@ -307,11 +324,13 @@ export function sendPlaylist(playlist, from = 0) {
 /**
  * Sends the list of triggers.
  *
+ * @param {number} [from] The place in the list of a trigger to show, as a long list has several cards.
  * @returns {void}
  */
-export function sendTriggers() {
+export function sendTriggers(from = 0) {
   const { triggers, playlists } = getState();
-  const rows = triggers.map((t) => ({
+  const { shown, pages } = takePart(triggers, from, `${COMMAND} triggers`);
+  const rows = shown.map((t) => ({
     label: `${describeTrigger(t)} → ${findPlaylist(t.playlist)?.name || ''}`,
     buttons: [
       go(t.on ? 'on' : 'off', `${COMMAND} trigger ${t.id} on ${t.on ? 'off' : 'on'} list`),
@@ -325,6 +344,7 @@ export function sendTriggers() {
       rows.length
         ? buildButtonRows(rows, { widths: [45, 45] })
         : line(escapeHtml(tr('triggers.none'))),
+      pages,
       playlists.length ? '' : buildNote(tr('triggers.needPlaylist')),
       buildButtonGrid([
         playlists.length ? run('addTrigger', `${COMMAND} trigger new`) : null,

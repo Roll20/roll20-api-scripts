@@ -1,7 +1,16 @@
 // The !scenescore command, for the GM's typing, buttons and extension.
 
 import { whisper, whisperError, whisperTarget, withoutCards } from './chat.js';
-import { API_PLAYER_ID, COMMAND, MAX_NAME, OVERALL, SOURCES, TRIGGERS } from './constants.js';
+import {
+  API_PLAYER_ID,
+  COMMAND,
+  MAX_NAME,
+  MAX_PLAYLISTS,
+  MAX_TRIGGERS,
+  OVERALL,
+  SOURCES,
+  TRIGGERS,
+} from './constants.js';
 import { updateHelp } from './help.js';
 import {
   extensionConnected,
@@ -393,12 +402,17 @@ function doTrigger([first, ...rest], msg) {
     doPlay([playlist?.id]);
   } else if (field === 'delete') {
     stopWhere((e) => e.loop && e.playlist === trigger.playlist, true);
+    const place = getState().triggers.indexOf(trigger);
     deleteTrigger(trigger);
     refresh();
-    sendTriggers();
+    sendTriggers(place);
   } else if (!field || check(changeTrigger(trigger, field, value, context))) {
     refresh();
-    (then === 'list' ? sendTriggers : sendTrigger)(trigger);
+    if (then === 'list') {
+      sendTriggers(getState().triggers.indexOf(trigger));
+    } else {
+      sendTrigger(trigger);
+    }
   }
 }
 
@@ -504,8 +518,8 @@ const COMMANDS = {
   menu: sendMainMenu,
   help: sendHelp,
   status: sendStatus,
-  playlists: sendPlaylists,
-  triggers: sendTriggers,
+  playlists: ([from]) => sendPlaylists(clampNumber(from, 0, MAX_PLAYLISTS) || 0),
+  triggers: ([from]) => sendTriggers(clampNumber(from, 0, MAX_TRIGGERS) || 0),
   play: doPlay,
   stop: doStop,
   auto: () => playAutomatically(),

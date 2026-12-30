@@ -43,6 +43,8 @@ export const MAX_NAME = 60;
 export const MAX_DELAY = 600;
 // Sounds on one chat card, and the soundboard's own groups.
 export const SOUNDS_PER_CARD = 8;
+// Playlists or triggers on one chat card.
+export const ROWS_PER_CARD = 50;
 export const MAX_GROUPS = 30;
 export const MAX_GROUP_BUTTONS = 60;
 export const MAX_OVER = 30;
