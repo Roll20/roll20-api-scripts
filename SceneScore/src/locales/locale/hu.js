@@ -51,6 +51,12 @@ const TRANSLATION = {
     global: 'Syrinscape hangereje',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Zene',
+    ambience: 'Hangulat',
+    effects: 'Effektek',
+    voice: 'Beszéd',
+  },
   names: {
     video: 'YouTube-videó',
     list: 'YouTube lejátszási lista',
@@ -204,6 +210,7 @@ const TRANSLATION = {
     left: 'Kimaradt, mert ebben a játékban nincs meg az oldal, a karakter vagy a szám:',
   },
   ask: {
+    channel: 'Csatorna',
     name: 'Név',
     nameOptional: 'Név (nem kötelező)',
     volume: 'Hangerő, 0 és 100 között',
@@ -401,6 +408,7 @@ const TRANSLATION = {
       points: [
         'Háttérzeneként egyszerre egy lejátszási lista szól, és leáll, amikor az indítója véget ér. Az effektek a zene fölött szólnak.',
         'Minden hangnak saját hangereje van, és szólhat ismétlődve vagy egyszer. A teljes lejátszási listának is van hangereje.',
+        'Minden hangnak van csatornája: Zene, Hangulat, Effektek vagy Beszéd. A SceneScore bővítményben minden hallgató beállíthatja, milyen hangosan szóljon nála az egyes csatornák hangja.',
         'A menü Hangerő gombjával külön-külön beállíthatod, milyen hangosan szóljon mindenkinél a Syrinscape, a Jukebox és a YouTube. A Jukebox hangereje csak a SceneScore által lejátszott számokra vonatkozik.',
         'A késleltetéssel egy hang néhány másodperccel a lejátszási lista többi része után indul, mint a mennydörgés a villám után.',
         'Egy lejátszási lista lejátszhatja az összes hangját, vagy egyet véletlenszerűen.',

@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscape-volym',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Musik',
+    ambience: 'Atmosfär',
+    effects: 'Effekter',
+    voice: 'Röst',
+  },
   names: {
     video: 'YouTube-video',
     list: 'YouTube-spellista',
@@ -203,6 +209,7 @@ const TRANSLATION = {
     left: 'Utelämnat, eftersom sidan, rollpersonen eller spåret inte finns i det här spelet:',
   },
   ask: {
+    channel: 'Kanal',
     name: 'Namn',
     nameOptional: 'Namn (valfritt)',
     volume: 'Volym, 0 till 100',
@@ -395,6 +402,7 @@ const TRANSLATION = {
       points: [
         'Bara en spellista med bakgrundsmusik spelas i taget, och den stoppas när dess utlösare upphör. Effekter spelas ovanpå.',
         'Varje ljud har sin egen volym och kan upprepas eller spelas en gång. Hela spellistan har också en volym.',
+        'Varje ljud har en kanal: Musik, Atmosfär, Effekter eller Röst. I SceneScore-tillägget kan varje lyssnare ställa in hur högt varje kanal låter för just den personen.',
         '”Volym” i menyn ställer in hur högt Syrinscape, Jukebox och YouTube var för sig låter för alla. Jukebox-volymen gäller bara spår som SceneScore spelar.',
         'Med en fördröjning startar ett ljud några sekunder efter resten av spellistan, till exempel åskan efter blixten.',
         'En spellista kan spela alla sina ljud, eller ett slumpat.',

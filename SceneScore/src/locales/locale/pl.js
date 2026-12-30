@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Głośność Syrinscape',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Muzyka',
+    ambience: 'Otoczenie',
+    effects: 'Efekty',
+    voice: 'Głos',
+  },
   names: {
     video: 'Film z YouTube',
     list: 'Playlista z YouTube',
@@ -202,6 +208,7 @@ const TRANSLATION = {
     left: 'Pominięte, bo w tej grze nie ma takiej strony, postaci lub utworu:',
   },
   ask: {
+    channel: 'Kanał',
     name: 'Nazwa',
     nameOptional: 'Nazwa (opcjonalnie)',
     volume: 'Głośność, od 0 do 100',
@@ -394,6 +401,7 @@ const TRANSLATION = {
       points: [
         'W tle gra tylko jedna playlista naraz i milknie, gdy kończy się jej wyzwalacz. Efekty grają równocześnie z muzyką.',
         'Każdy dźwięk ma własną głośność i może grać w pętli lub raz. Cała playlista też ma swoją głośność.',
+        'Każdy dźwięk ma kanał: Muzyka, Otoczenie, Efekty lub Głos. W rozszerzeniu SceneScore każdy słuchacz może ustawić głośność każdego kanału tylko dla siebie.',
         'Przycisk Głośność w menu ustawia dla wszystkich głośność Syrinscape, Jukeboxa i YouTube, każdego z osobna. Głośność Jukeboxa dotyczy tylko utworów odtwarzanych przez SceneScore.',
         'Opóźnienie sprawia, że dźwięk zaczyna się kilka sekund po reszcie playlisty, jak grzmot po błyskawicy.',
         'Playlista może odtwarzać wszystkie swoje dźwięki albo jeden losowy.',

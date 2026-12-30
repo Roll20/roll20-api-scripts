@@ -59,6 +59,8 @@ export const STALE_VIDEO_MS = 6 * 60 * 60 * 1000;
 export const KINDS = ['background', 'effect'];
 // Whether a playlist plays all its sounds or one, picked at random.
 export const PICKS = ['all', 'one'];
+// What each listener has a volume for, in the extension.
+export const CHANNELS = ['music', 'ambience', 'effects', 'voice'];
 export const SOURCES = ['mood', 'element', 'jukebox', 'youtube'];
 
 // What decides the background music, highest first. When one ends, the next
@@ -130,7 +132,7 @@ export const HELP_COMMANDS = [
   ['add <playlist ID> mood|element <Syrinscape ID> [name]', 'addSyrinscape'],
   ['add <playlist ID> jukebox <track title>', 'addJukebox'],
   ['add <playlist ID> youtube <link> [name]', 'addYoutube'],
-  ['sound <playlist ID> <sound ID> volume|loop|delay <value>', 'sound'],
+  ['sound <playlist ID> <sound ID> volume|loop|delay|channel <value>', 'sound'],
   ['triggers', 'triggers'],
   ['board', 'board'],
   ['press <playlist ID> [sound ID]', 'press'],

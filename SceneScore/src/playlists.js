@@ -2,6 +2,7 @@
 // once or Loop. They are data only; player.js plays them.
 
 import {
+  CHANNELS,
   KINDS,
   MAX_DELAY,
   MAX_NAME,
@@ -234,6 +235,7 @@ const SOUND_FIELDS = {
   volume: (raw) => clampNumber(raw, 0, 100),
   loop: (raw) => parseBoolean(raw),
   delay: (raw) => clampNumber(raw, 0, MAX_DELAY),
+  channel: (raw) => (CHANNELS.includes(toText(raw)) ? toText(raw) : null),
   name: (raw) => cleanName(raw, MAX_NAME) || null,
 };
 
@@ -241,7 +243,7 @@ const SOUND_FIELDS = {
  * Changes one part of a sound.
  *
  * @param {object} sound Sound.
- * @param {string} field volume, loop, delay (seconds) or name.
+ * @param {string} field volume, loop, delay (seconds), channel or name.
  * @param {*} raw New value.
  * @returns {{ok: boolean, error?: string, vars?: object}} Result.
  */

@@ -49,6 +49,12 @@ const TRANSLATION = {
     global: 'Syrinscape 音量',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: '音樂',
+    ambience: '環境音',
+    effects: '音效',
+    voice: '語音',
+  },
   names: {
     video: 'YouTube 影片',
     list: 'YouTube 播放清單',
@@ -197,6 +203,7 @@ const TRANSLATION = {
     left: '因這個遊戲沒有對應的頁面、角色或曲目而未納入：',
   },
   ask: {
+    channel: '頻道',
     name: '名稱',
     nameOptional: '名稱（選填）',
     volume: '音量，0 到 100',
@@ -383,6 +390,7 @@ const TRANSLATION = {
       points: [
         '背景音樂一次只播放一個播放清單，觸發器結束時就會停止。音效會疊加在音樂上播放。',
         '每個聲音都有自己的音量，可以循環播放或只播放一次。整個播放清單也有音量。',
+        '每個聲音都有一個頻道：音樂、環境音、音效或語音。在 SceneScore 擴充功能中，每位聽眾都可以設定自己聽到的各頻道音量。',
         '選單中的「音量」可以分別設定所有人的 Syrinscape、Jukebox 與 YouTube 音量。Jukebox 音量只影響 SceneScore 播放的曲目。',
         '延遲會讓聲音比播放清單中的其他聲音晚幾秒開始，例如閃電之後的雷聲。',
         '播放清單可以播放其中所有聲音，或隨機播放一個。',

@@ -51,6 +51,12 @@ const TRANSLATION = {
     global: 'Volume de Syrinscape',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Musique',
+    ambience: 'Ambiance',
+    effects: 'Effets',
+    voice: 'Voix',
+  },
   names: {
     video: 'Vidéo YouTube',
     list: 'Playlist YouTube',
@@ -205,6 +211,7 @@ const TRANSLATION = {
     left: 'Laissés de côté, car cette partie n’a pas la page, le personnage ou la piste :',
   },
   ask: {
+    channel: 'Canal',
     name: 'Nom',
     nameOptional: 'Nom (facultatif)',
     volume: 'Volume, de 0 à 100',
@@ -404,6 +411,7 @@ const TRANSLATION = {
       points: [
         'La musique de fond joue une seule playlist à la fois et s’arrête quand son déclencheur prend fin. Les effets se superposent à elle.',
         'Chaque son a son propre volume et peut être joué en boucle ou une seule fois. La playlist entière a aussi un volume.',
+        'Chaque son a un canal : Musique, Ambiance, Effets ou Voix. Dans l’extension SceneScore, chaque auditeur peut régler le volume de chaque canal pour lui seul.',
         '« Volume », dans le menu, règle séparément le volume de Syrinscape, du Jukebox et de YouTube pour tout le monde. Le volume du Jukebox ne concerne que les pistes lancées par SceneScore.',
         'Un délai fait commencer un son quelques secondes après le reste de sa playlist, comme le tonnerre après l’éclair.',
         'Une playlist peut jouer tous ses sons, ou un seul au hasard.',

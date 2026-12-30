@@ -60,6 +60,7 @@ function gather() {
         volume: s.volume,
         loop: s.loop,
         delay: s.delay || 0,
+        channel: s.channel,
       })),
     })),
     triggers: triggers
@@ -199,7 +200,9 @@ function importPlaylist(raw, report) {
       report.left.push(`${playlist.name}: ${cleanName(s.name || s.ref, MAX_NAME)}`);
       return undefined;
     }
-    ['name', 'volume', 'loop', 'delay'].forEach((key) => changeSound(result.sound, key, s[key]));
+    ['name', 'volume', 'loop', 'delay', 'channel'].forEach((key) =>
+      changeSound(result.sound, key, s[key])
+    );
     return result.sound;
   });
   return { playlist, sounds: added };

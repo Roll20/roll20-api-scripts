@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscape の音量',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: '音楽',
+    ambience: '環境音',
+    effects: '効果音',
+    voice: '音声',
+  },
   names: {
     video: 'YouTube の動画',
     list: 'YouTube のプレイリスト',
@@ -204,6 +210,7 @@ const TRANSLATION = {
     left: 'ページ、キャラクター、またはトラックがこのゲームにないため、追加しなかったもの：',
   },
   ask: {
+    channel: 'チャンネル',
     name: '名前',
     nameOptional: '名前（省略可）',
     volume: '音量（0〜100）',
@@ -405,6 +412,7 @@ const TRANSLATION = {
       points: [
         'BGM は一度に 1 つのプレイリストだけが流れ、トリガーが終わると止まります。効果音は BGM に重ねて再生されます。',
         'サウンドごとに音量があり、ループするか 1 回だけ再生するかを選べます。プレイリスト全体の音量もあります。',
+        'サウンドごとにチャンネル（音楽、環境音、効果音、音声）があります。SceneScore 拡張機能では、聞く人それぞれが、自分に聞こえる各チャンネルの音量を設定できます。',
         'メニューの「音量」では、全員に聞こえる Syrinscape、Jukebox、YouTube の音量をそれぞれ設定できます。Jukebox の音量は、SceneScore が再生するトラックだけに適用されます。',
         '遅延を使うと、稲妻の後の雷鳴のように、プレイリストのほかの音より数秒遅れてサウンドを始められます。',
         'プレイリストは、すべてのサウンドを再生することも、ランダムに 1 つだけ再生することもできます。',

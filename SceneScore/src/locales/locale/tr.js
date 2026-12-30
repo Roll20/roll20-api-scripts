@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscape ses düzeyi',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Müzik',
+    ambience: 'Ortam',
+    effects: 'Efektler',
+    voice: 'Konuşma',
+  },
   names: {
     video: 'YouTube videosu',
     list: 'YouTube çalma listesi',
@@ -203,6 +209,7 @@ const TRANSLATION = {
     left: 'Bu oyunda ilgili sayfa, karakter ya da parça olmadığı için dışarıda bırakılanlar:',
   },
   ask: {
+    channel: 'Kanal',
     name: 'Ad',
     nameOptional: 'Ad (isteğe bağlı)',
     volume: 'Ses düzeyi, 0 ile 100 arası',
@@ -398,6 +405,7 @@ const TRANSLATION = {
       points: [
         'Arka plan müziğinde aynı anda tek bir çalma listesi çalar ve tetikleyicisi bitince durur. Efektler müziğin üstüne çalar.',
         'Her sesin kendi ses düzeyi vardır; döngüde ya da bir kez çalabilir. Çalma listesinin tamamının da bir ses düzeyi vardır.',
+        'Her sesin bir kanalı vardır: Müzik, Ortam, Efektler veya Konuşma. SceneScore uzantısında her dinleyici, her kanalın ses düzeyini yalnızca kendisi için ayarlayabilir.',
         'Menüdeki Ses düzeyi düğmesi; Syrinscape, Jukebox ve YouTube ses düzeylerini herkes için ayrı ayrı ayarlar. Jukebox ses düzeyi yalnızca SceneScore’un çaldığı parçaları etkiler.',
         'Gecikme, bir sesi çalma listesinin geri kalanından birkaç saniye sonra başlatır; şimşekten sonra gelen gök gürültüsü gibi.',
         'Bir çalma listesi tüm seslerini ya da rastgele birini çalabilir.',

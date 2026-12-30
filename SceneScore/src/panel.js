@@ -1,6 +1,7 @@
 // Keeps the extension's panel up to date with the playlists, the triggers and
 // what is playing.
 
+import { scheduleChannels } from './channels.js';
 import { MAX_TRACKS_SENT, SCRIPT_VERSION } from './constants.js';
 import { isConnected, sendPanelData } from './signals.js';
 import { getState } from './state.js';
@@ -61,6 +62,7 @@ function send() {
  */
 export function schedulePanel(everything = false) {
   sentSetup = everything ? '' : sentSetup;
+  scheduleChannels();
   if (!timer && isConnected()) {
     timer = setTimeout(send, DELAY_MS);
   }

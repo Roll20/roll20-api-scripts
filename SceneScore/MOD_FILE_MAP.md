@@ -15,6 +15,7 @@
 | `src/conductor.js`                               | Decides which playlist plays.                                                             |
 | `src/player.js`                                  | Starts, delays and stops sounds, and keeps the list of what is playing.                   |
 | `src/signals.js`                                 | The hidden messages to the extension.                                                     |
+| `src/channels.js`                                | The channel of each sound, and telling the extensions about them.                         |
 | `src/panel.js`                                   | Sends the extension’s panel its data.                                                     |
 | `src/soundboard.js`                              | The Soundboard handout and its groups.                                                    |
 | `src/transfer.js`                                | Export and import.                                                                        |

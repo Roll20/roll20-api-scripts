@@ -9,7 +9,9 @@ import {
   buildSecondaryButton,
   whisper,
 } from './chat.js';
+import { channelOf } from './channels.js';
 import {
+  CHANNELS,
   COLOR_MUTED,
   COMMAND,
   HANDOUT_HELP_NAME,
@@ -219,6 +221,10 @@ function soundRow(playlist, sound) {
   );
   const command = `${COMMAND} sound ${playlist.id} ${sound.id}`;
   const source = escapeHtml(tr(`sources.${sound.source}`));
+  const channel = channelOf(playlist, sound);
+  const choices = [...new Set([channel, ...CHANNELS])].map(
+    (c) => `${queryText(tr(`channels.${c}`))},${c}`
+  );
   const buttons = [
     live ? go('stop', `${command} stop`) : run('play', `${command} play`),
     go('percent', `${command} volume ${askFrom('volume', PERCENTS, sound.volume)}`, {
@@ -228,13 +234,19 @@ function soundRow(playlist, sound) {
     go('delay', `${command} delay ${askFrom('delay', DELAYS, sound.delay || 0)}`, {
       delay: sound.delay || 0,
     }),
+    buildSecondaryButton(
+      tr(`channels.${channel}`),
+      `${command} channel ${query(tr('ask.channel'), ...choices)}`
+    ),
     go('rename', `${command} name ${ask('name', queryText(sound.name))}`),
     go('remove', `${command} remove`),
   ];
   // A long word, such as Перейменувати, would break in a third of the card.
-  const words = ['play', 'stop', 'loops', 'once', 'rename', 'remove'].flatMap((key) =>
-    tr(`buttons.${key}`).split(/\s/)
-  );
+  const labels = [
+    ...['play', 'stop', 'loops', 'once', 'rename', 'remove'].map((key) => tr(`buttons.${key}`)),
+    ...CHANNELS.map((c) => tr(`channels.${c}`)),
+  ];
+  const words = labels.flatMap((label) => label.split(/\s/));
   const isNarrow = words.every((word) => word.length <= LONGEST_WORD);
   return [
     line(`${escapeHtml(sound.name)} <span style="${SOURCE_STYLE}">(${source})</span>`),

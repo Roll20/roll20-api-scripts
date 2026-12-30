@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscape 음량',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: '음악',
+    ambience: '환경음',
+    effects: '효과음',
+    voice: '음성',
+  },
   names: {
     video: 'YouTube 동영상',
     list: 'YouTube 재생목록',
@@ -202,6 +208,7 @@ const TRANSLATION = {
     left: '이 게임에 해당 페이지, 캐릭터 또는 트랙이 없어 제외한 항목:',
   },
   ask: {
+    channel: '채널',
     name: '이름',
     nameOptional: '이름(선택 사항)',
     volume: '음량, 0~100',
@@ -397,6 +404,7 @@ const TRANSLATION = {
       points: [
         '배경 음악은 한 번에 재생목록 하나만 재생되며, 트리거가 끝나면 멈춥니다. 효과음은 그 위에 겹쳐서 재생됩니다.',
         '사운드마다 음량이 따로 있고, 반복하거나 한 번만 재생할 수 있습니다. 재생목록 전체의 음량도 있습니다.',
+        '사운드마다 채널이 있습니다: 음악, 환경음, 효과음, 음성. SceneScore 확장 프로그램에서 듣는 사람마다 자신에게 들리는 각 채널의 음량을 정할 수 있습니다.',
         '메뉴의 음량에서 모두에게 들리는 Syrinscape, Jukebox, YouTube의 음량을 각각 정할 수 있습니다. Jukebox 음량은 SceneScore가 재생하는 트랙에만 적용됩니다.',
         '지연을 쓰면 번개 뒤의 천둥처럼 사운드가 재생목록의 나머지보다 몇 초 늦게 시작됩니다.',
         '재생목록은 모든 사운드를 재생하거나 무작위로 하나만 재생할 수 있습니다.',

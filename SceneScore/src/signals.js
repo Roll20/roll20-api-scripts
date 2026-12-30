@@ -9,6 +9,10 @@
 // To everyone's extension:
 //   SCENESCORETUBE|1|<run>|<number>|<action>|<video>|<list>|<loop>|<volume>|<seconds>
 //   SCENESCORELINK|1|<session>
+// To each extension that asked, as whispers:
+//   SCENESCORECHANNELS|1|<run>|<all or some>|<encoded JSON>
+//     The sounds of each channel: {"music":["m12","e34"],"voice":["j-Nabc"]}. The
+//     letter is the source: mood, element, jukebox or youtube.
 //
 // <run> is new each time the sandbox starts, so the extension can tell a
 // restart from a replay. The extension answers with !scenescore ext …
@@ -126,6 +130,19 @@ export function sentItem(number, index) {
 export function sendPanelData(part, data) {
   const text = encodeSafely(JSON.stringify(data));
   whisperSignal('gm', ['SCENESCORESTATE', SIGNAL_FORMAT, runtime.run, part, text]);
+}
+
+/**
+ * Sends an extension the channels of sounds.
+ *
+ * @param {string} target Whisper target.
+ * @param {string} part all, or some when it only adds to what was sent before.
+ * @param {object} channels The sounds of each channel.
+ * @returns {void}
+ */
+export function sendChannels(target, part, channels) {
+  const text = encodeSafely(JSON.stringify(channels));
+  whisperSignal(target, ['SCENESCORECHANNELS', SIGNAL_FORMAT, runtime.run, part, text]);
 }
 
 /** Lays out a YouTube signal. Sends how long it has run, as clocks differ. */

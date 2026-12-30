@@ -84,6 +84,8 @@ function freshState() {
     playlists: [],
     triggers: [],
     groups: [],
+    // The players whose extensions asked for the sounds' channels.
+    listeners: [],
     // How loud each source is for everyone. The first is Syrinscape's.
     volume: 100,
     jukeboxVolume: 100,

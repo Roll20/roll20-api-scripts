@@ -51,6 +51,12 @@ const TRANSLATION = {
     global: 'Syrinscape-Lautstärke',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Musik',
+    ambience: 'Atmosphäre',
+    effects: 'Effekte',
+    voice: 'Stimme',
+  },
   names: {
     video: 'YouTube-Video',
     list: 'YouTube-Playlist',
@@ -205,6 +211,7 @@ const TRANSLATION = {
     left: 'Ausgelassen, weil es die Seite, den Charakter oder den Titel in diesem Spiel nicht gibt:',
   },
   ask: {
+    channel: 'Kanal',
     name: 'Name',
     nameOptional: 'Name (optional)',
     volume: 'Lautstärke, 0 bis 100',
@@ -405,6 +412,7 @@ const TRANSLATION = {
       points: [
         'Bei Hintergrundmusik läuft immer nur eine Playlist, und sie stoppt, wenn ihr Auslöser endet. Effekte laufen zusätzlich darüber.',
         'Jeder Sound hat seine eigene Lautstärke und kann in Schleife oder einmal laufen. Auch die ganze Playlist hat eine Lautstärke.',
+        'Jeder Sound hat einen Kanal: Musik, Atmosphäre, Effekte oder Stimme. In der SceneScore-Erweiterung kann jede Person einstellen, wie laut jeder Kanal für sie selbst ist.',
         'Mit „Lautstärke“ im Menü legst du fest, wie laut Syrinscape, die Jukebox und YouTube jeweils für alle sind. Die Jukebox-Lautstärke gilt nur für Titel, die SceneScore abspielt.',
         'Mit einer Verzögerung startet ein Sound einige Sekunden nach dem Rest seiner Playlist, zum Beispiel der Donner nach dem Blitz.',
         'Eine Playlist kann alle ihre Sounds abspielen oder einen zufälligen.',

@@ -1007,6 +1007,93 @@ test('long lists of playlists and triggers are shown a part at a time', () => {
   assert.match(say(`trigger ${triggers[59].id} delete`), /words-59\./);
 });
 
+// ------------------------------------------------------------------ channels
+
+test('each sound has a channel, which its playlist decides until the GM does', () => {
+  const game = createGame();
+  const music = playlist(game, 'background', 'Inn', ['mood 1', 'element 2']);
+  const storm = playlist(game, 'effect', 'Storm', ['element 3']);
+  const say = (command) => {
+    const from = game.chat.length;
+    game.run(command);
+    return game.said(from);
+  };
+  game.run('ext channels', { playerid: 'p1' });
+  same(game.channels().at(-1), ['"Ada"', 'all', { music: ['m1', 'e2'], effects: ['e3'] }]);
+  const [, fire] = game.saved.playlists[0].sounds;
+  assert.match(say(`sound ${music} ${fire.id} channel ambience`), />Ambience</);
+  assert.match(say(`sound ${music} ${fire.id} channel loud`), /cannot be used/);
+  game.wait(400);
+  same(game.channels().at(-1), ['"Ada"', 'some', { ambience: ['e2'] }]);
+  // The GM's choice stays when the playlist becomes effects. The rest follow it.
+  game.run(`playlist ${music} kind effect`);
+  game.wait(400);
+  same(game.channels().at(-1), ['"Ada"', 'some', { effects: ['m1'] }]);
+  const from = game.chat.length;
+  game.run(`playlist ${storm} volume 50`);
+  game.wait(400);
+  same(game.channels(from), [], 'nothing is sent when no channel has changed');
+});
+
+test('a sound in two playlists follows the channel of the one that played last', () => {
+  const game = createGame();
+  game.connect();
+  game.run('ext channels', { playerid: 'p1' });
+  const talk = playlist(game, 'effect', 'Talk', ['element 7']);
+  const other = playlist(game, 'effect', 'Other', ['element 7']);
+  game.run(`sound ${talk} ${game.saved.playlists[0].sounds[0].id} channel voice`);
+  game.wait(400);
+  same(game.channels().at(-1)[2], { effects: ['e7'] });
+  game.run(`play ${talk}`);
+  game.wait(400);
+  same(game.channels().at(-1)[2], { voice: ['e7'] });
+  game.run(`play ${other}`);
+  game.wait(400);
+  same(game.channels().at(-1)[2], { effects: ['e7'] });
+});
+
+test('only those who asked and are still here are told the channels, also after a restart', () => {
+  const game = createGame();
+  playlist(game, 'background', 'Inn', ['mood 1']);
+  game.wait(400);
+  same(game.channels(), []);
+  game.run('ext channels', { playerid: 'nobody' });
+  game.run('ext channels');
+  game.run('ext channels', { playerid: 'p1' });
+  same(
+    game.channels().map(([who]) => who),
+    ['gm', '"Ada"']
+  );
+  same(game.restart().channels(), [
+    ['gm', 'all', { music: ['m1'] }],
+    ['"Ada"', 'all', { music: ['m1'] }],
+  ]);
+  game.objects.get('p1').set('online', false);
+  same(
+    game
+      .restart()
+      .channels()
+      .map(([who]) => who),
+    ['gm']
+  );
+});
+
+test('a channel moves to another game with its sound', () => {
+  const game = createGame();
+  const talk = playlist(game, 'effect', 'Talk', ['element 7', 'element 8']);
+  game.run(`sound ${talk} ${game.saved.playlists[0].sounds[0].id} channel voice`);
+  game.run('export');
+  const other = createGame();
+  other.run('import');
+  const [inbox] = other.sandbox.findObjs({ _type: 'handout', name: 'SceneScore - Import' });
+  inbox.set('notes', game.notes('SceneScore - Export'));
+  other.run('import');
+  same(
+    other.saved.playlists[0].sounds.map((s) => s.channel ?? 'usual'),
+    ['voice', 'usual']
+  );
+});
+
 // ------------------------------------------------------------------ soundboard
 
 test('the soundboard shows every playlist, then the GM’s own groups', () => {

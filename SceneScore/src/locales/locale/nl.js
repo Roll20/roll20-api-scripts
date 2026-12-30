@@ -51,6 +51,12 @@ const TRANSLATION = {
     global: 'Syrinscape-volume',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Muziek',
+    ambience: 'Sfeer',
+    effects: 'Effecten',
+    voice: 'Stem',
+  },
   names: {
     video: 'YouTube-video',
     list: 'YouTube-playlist',
@@ -204,6 +210,7 @@ const TRANSLATION = {
     left: 'Weggelaten, omdat dit spel de pagina, het personage of het nummer niet heeft:',
   },
   ask: {
+    channel: 'Kanaal',
     name: 'Naam',
     nameOptional: 'Naam (optioneel)',
     volume: 'Volume, 0 tot 100',
@@ -398,6 +405,7 @@ const TRANSLATION = {
       points: [
         'Van achtergrondmuziek speelt er één playlist tegelijk, en die stopt als de trigger eindigt. Effecten klinken eroverheen.',
         'Elk geluid heeft een eigen volume en kan herhalen of één keer spelen. De hele playlist heeft ook een volume.',
+        'Elk geluid heeft een kanaal: Muziek, Sfeer, Effecten of Stem. In de SceneScore-extensie kan elke luisteraar instellen hoe hard elk kanaal voor diegene zelf klinkt.',
         'Met “Volume” in het menu stel je in hoe hard Syrinscape, de Jukebox en YouTube elk voor iedereen klinken. Het Jukebox-volume geldt alleen voor nummers die SceneScore afspeelt.',
         'Met een vertraging start een geluid enkele seconden na de rest van de playlist, zoals donder na bliksem.',
         'Een playlist kan alle geluiden afspelen, of er willekeurig één.',

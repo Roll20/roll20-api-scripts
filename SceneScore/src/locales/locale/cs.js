@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Hlasitost Syrinscape',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Hudba',
+    ambience: 'Atmosféra',
+    effects: 'Efekty',
+    voice: 'Hlas',
+  },
   names: {
     video: 'Video z YouTube',
     list: 'Playlist z YouTube',
@@ -203,6 +209,7 @@ const TRANSLATION = {
     left: 'Vynecháno, protože v této hře chybí daná stránka, postava nebo skladba:',
   },
   ask: {
+    channel: 'Kanál',
     name: 'Název',
     nameOptional: 'Název (nepovinný)',
     volume: 'Hlasitost, 0 až 100',
@@ -394,6 +401,7 @@ const TRANSLATION = {
       points: [
         'Na pozadí hraje vždy jen jeden playlist a skončí, když skončí jeho spouštěč. Efekty hrají současně s hudbou.',
         'Každý zvuk má vlastní hlasitost a může hrát ve smyčce, nebo jednou. Hlasitost má i celý playlist.',
+        'Každý zvuk má kanál: Hudba, Atmosféra, Efekty nebo Hlas. V rozšíření SceneScore si každý posluchač může nastavit hlasitost každého kanálu jen pro sebe.',
         'Tlačítko Hlasitost v nabídce nastavuje, jak hlasitě hraje Syrinscape, Jukebox a YouTube pro všechny, každý zvlášť. Hlasitost Jukeboxu platí jen pro skladby, které přehrává SceneScore.',
         'Se zpožděním začne zvuk až pár sekund po zbytku playlistu, třeba hrom po blesku.',
         'Playlist může přehrát všechny své zvuky, nebo jeden náhodný.',

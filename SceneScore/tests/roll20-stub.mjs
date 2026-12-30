@@ -229,6 +229,12 @@ export function createGame({
         .at(-1);
       return found && JSON.parse(decodeURIComponent(found[1]));
     },
+    /** The channels sent since a point: who to, which part, and the sounds of each. */
+    channels: (from = 0) =>
+      chat.slice(from).flatMap(({ text }) => {
+        const found = /^\/w ("[^"]*"|gm) .*SCENESCORECHANNELS\|1\|\w+\|(\w+)\|([^<]*)</.exec(text);
+        return found ? [[found[1], found[2], JSON.parse(decodeURIComponent(found[3]))]] : [];
+      }),
     /** Titles of the Jukebox tracks that are playing. */
     jukebox: () =>
       [...objects.values()]
@@ -259,8 +265,14 @@ export function createGame({
     });
     add('page', { _id: 'page1', name: 'Market' });
     add('page', { _id: 'page2', name: 'Druid Site' });
-    add('player', { _id: 'gm1', displayname: 'The GM', gm: true, _lastpage: 'page1' });
-    add('player', { _id: 'p1', displayname: 'Ada' });
+    add('player', {
+      _id: 'gm1',
+      displayname: 'The GM',
+      gm: true,
+      _lastpage: 'page1',
+      online: true,
+    });
+    add('player', { _id: 'p1', displayname: 'Ada', online: true });
     add('character', { _id: 'hero', name: 'Hero', controlledby: 'p1' });
     add('character', { _id: 'boss', name: 'Winter King', controlledby: '' });
   }

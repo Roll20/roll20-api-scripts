@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscape volume',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Music',
+    ambience: 'Ambience',
+    effects: 'Effects',
+    voice: 'Voice',
+  },
   names: {
     video: 'YouTube video',
     list: 'YouTube playlist',
@@ -201,6 +207,7 @@ const TRANSLATION = {
     left: 'Left out, as this game does not have the page, character or track:',
   },
   ask: {
+    channel: 'Channel',
     name: 'Name',
     nameOptional: 'Name (optional)',
     volume: 'Volume, 0 to 100',
@@ -392,6 +399,7 @@ const TRANSLATION = {
       points: [
         'Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.',
         'Each sound has its own volume, and can loop or play once. The whole playlist has a volume too.',
+        'Each sound has a channel: Music, Ambience, Effects or Voice. In the SceneScore extension, each listener can set how loud each channel is for them.',
         'Volume in the menu sets how loud Syrinscape, the Jukebox and YouTube each are for everyone. The Jukebox volume covers only tracks that SceneScore plays.',
         'A delay makes a sound start some seconds after the rest of its playlist, such as thunder after lightning.',
         'A playlist can play all its sounds, or one at random.',

@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscape-volume',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Musiek',
+    ambience: 'Atmosfeer',
+    effects: 'Effekte',
+    voice: 'Stem',
+  },
   names: {
     video: 'YouTube-video',
     list: 'YouTube-speellys',
@@ -202,6 +208,7 @@ const TRANSLATION = {
     left: 'Uitgelaat omdat hierdie speletjie nie die bladsy, karakter of snit het nie:',
   },
   ask: {
+    channel: 'Kanaal',
     name: 'Naam',
     nameOptional: 'Naam (opsioneel)',
     volume: 'Volume, 0 tot 100',
@@ -395,6 +402,7 @@ const TRANSLATION = {
       points: [
         'Net een speellys met agtergrondmusiek speel op ’n slag, en dit stop wanneer sy trigger eindig. Effekte speel bo-oor.',
         'Elke klank het sy eie volume en kan herhaal of een keer speel. Die hele speellys het ook ’n volume.',
+        'Elke klank het ’n kanaal: Musiek, Atmosfeer, Effekte of Stem. In die SceneScore-uitbreiding kan elke luisteraar stel hoe hard elke kanaal vir hulself speel.',
         '“Volume” in die kieslys stel hoe hard Syrinscape, die Jukebox en YouTube elk vir almal speel. Die Jukebox-volume geld net vir snitte wat SceneScore speel.',
         '’n Vertraging laat ’n klank ’n paar sekondes ná die res van sy speellys begin, soos donderweer ná weerlig.',
         '’n Speellys kan al sy klanke speel, of een lukraak.',

@@ -2,6 +2,7 @@
 // happens in the game. The SceneScore for Roll20 browser extension plays
 // Syrinscape and YouTube; this Mod decides what to play, and when.
 
+import { recallListeners } from './channels.js';
 import { whisperError } from './chat.js';
 import { API_VERSION, COMMAND, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { handleCommand } from './commands.js';
@@ -89,6 +90,7 @@ function start() {
   const { notices } = getState();
   applyGlobalConfig();
   startRun();
+  recallListeners();
   startConductor();
   startEvents();
   on('chat:message', onChat);

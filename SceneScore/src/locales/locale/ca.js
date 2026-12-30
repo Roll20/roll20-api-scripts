@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Volum de Syrinscape',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Música',
+    ambience: 'Ambient',
+    effects: 'Efectes',
+    voice: 'Veu',
+  },
   names: {
     video: 'Vídeo de YouTube',
     list: 'Playlist de YouTube',
@@ -203,6 +209,7 @@ const TRANSLATION = {
     left: 'Omesos perquè aquesta partida no té la pàgina, el personatge o la pista:',
   },
   ask: {
+    channel: 'Canal',
     name: 'Nom',
     nameOptional: 'Nom (opcional)',
     volume: 'Volum, de 0 a 100',
@@ -397,6 +404,7 @@ const TRANSLATION = {
       points: [
         'La música de fons posa una sola playlist alhora i s’atura quan s’acaba el seu disparador. Els efectes sonen per sobre.',
         'Cada so té el seu propi volum i pot sonar en bucle o un cop. La playlist sencera també té volum.',
+        'Cada so té un canal: Música, Ambient, Efectes o Veu. A l’extensió SceneScore, cada oient pot ajustar el volum de cada canal només per a si mateix.',
         '«Volum», al menú, ajusta per separat el volum de Syrinscape, del Jukebox i de YouTube per a tothom. El volum del Jukebox només afecta les pistes que posa SceneScore.',
         'Un retard fa que un so comenci uns segons després de la resta de la playlist, com el tro després del llamp.',
         'En una playlist poden sonar tots els sons, o un a l’atzar.',

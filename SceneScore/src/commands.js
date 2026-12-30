@@ -1,5 +1,6 @@
 // The !scenescore command, for the GM's typing, buttons and extension.
 
+import { addListener } from './channels.js';
 import { whisper, whisperError, whisperTarget, withoutCards } from './chat.js';
 import {
   API_PLAYER_ID,
@@ -573,8 +574,12 @@ export function handleCommand(msg) {
   const words = toText(msg.content).split(/\s+/).slice(1);
   const fromExtension = words[0] === 'ext';
   if (fromExtension && words[1] === 'link') {
-    // The one thing players may ask for.
+    // Players may ask for this, and for the channels below.
     onJoin(msg.playerid);
+    return;
+  }
+  if (fromExtension && words[1] === 'channels') {
+    addListener(msg.playerid);
     return;
   }
   if (!isGmOrMod(msg.playerid, API_PLAYER_ID)) {

@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscapen voimakkuus',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Musiikki',
+    ambience: 'Tunnelma',
+    effects: 'Tehosteet',
+    voice: 'Puhe',
+  },
   names: {
     video: 'YouTube-video',
     list: 'YouTube-soittolista',
@@ -203,6 +209,7 @@ const TRANSLATION = {
     left: 'Jätetty pois, koska tässä pelissä ei ole kyseistä sivua, hahmoa tai kappaletta:',
   },
   ask: {
+    channel: 'Kanava',
     name: 'Nimi',
     nameOptional: 'Nimi (valinnainen)',
     volume: 'Voimakkuus, 0–100',
@@ -393,6 +400,7 @@ const TRANSLATION = {
       points: [
         'Taustamusiikkina soi yksi soittolista kerrallaan, ja se loppuu, kun sen laukaisin päättyy. Tehosteet soivat sen päällä.',
         'Jokaisella äänellä on oma voimakkuutensa, ja se voi soida jatkuvasti tai kerran. Myös koko soittolistalla on voimakkuus.',
+        'Jokaisella äänellä on kanava: Musiikki, Tunnelma, Tehosteet tai Puhe. SceneScore-laajennuksessa jokainen kuuntelija voi säätää, kuinka kovaa kukin kanava soi hänelle itselleen.',
         'Valikon Voimakkuus-painikkeella säädät erikseen, kuinka kovaa Syrinscape, Jukebox ja YouTube soivat kaikille. Jukeboxin voimakkuus koskee vain kappaleita, jotka SceneScore soittaa.',
         'Viive saa äänen alkamaan muutaman sekunnin muun soittolistan jälkeen, kuten ukkosen jyrinä salaman jälkeen.',
         'Soittolista voi soittaa kaikki äänensä tai yhden satunnaisen.',

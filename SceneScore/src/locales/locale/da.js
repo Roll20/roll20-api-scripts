@@ -50,6 +50,12 @@ const TRANSLATION = {
     global: 'Syrinscape-lydstyrke',
     syrinscape: 'Syrinscape',
   },
+  channels: {
+    music: 'Musik',
+    ambience: 'Stemning',
+    effects: 'Effekter',
+    voice: 'Stemme',
+  },
   names: {
     video: 'YouTube-video',
     list: 'YouTube-playliste',
@@ -204,6 +210,7 @@ const TRANSLATION = {
     left: 'Udeladt, fordi dette spil ikke har siden, karakteren eller nummeret:',
   },
   ask: {
+    channel: 'Kanal',
     name: 'Navn',
     nameOptional: 'Navn (valgfrit)',
     volume: 'Lydstyrke, 0 til 100',
@@ -396,6 +403,7 @@ const TRANSLATION = {
       points: [
         'Der spilles kun én playliste med baggrundsmusik ad gangen, og den stopper, når dens trigger slutter. Effekter afspilles oven i.',
         'Hver lyd har sin egen lydstyrke og kan gentages eller afspilles én gang. Hele playlisten har også en lydstyrke.',
+        'Hver lyd har en kanal: Musik, Stemning, Effekter eller Stemme. I SceneScore-udvidelsen kan hver lytter indstille, hvor høj hver kanal er for dem selv.',
         '”Lydstyrke” i menuen bestemmer, hvor højt Syrinscape, Jukebox og YouTube hver især spiller for alle. Lydstyrken for Jukebox gælder kun numre, som SceneScore afspiller.',
         'En forsinkelse får en lyd til at starte nogle sekunder efter resten af playlisten, for eksempel torden efter et lyn.',
         'En playliste kan afspille alle sine lyde eller en tilfældig.',
