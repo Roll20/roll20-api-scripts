@@ -4,15 +4,15 @@
  * ------------------------------------------------
  * Name: SceneScore
  * Script: SceneScore.js
- * Version: 1.1.0
- * Built: 2026-12-30T19:14:27.860Z
+ * Version: 1.2.0
+ * Built: 2026-12-30T21:14:41.587Z
  */
 const SceneScoreMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SceneScore';
-  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_VERSION = '1.2.0';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -69,6 +69,8 @@ const SceneScoreMod = (() => {
   const KINDS = ['background', 'effect'];
   // Whether a playlist plays all its sounds or one, picked at random.
   const PICKS = ['all', 'one'];
+  // What each listener has a volume for, in the extension.
+  const CHANNELS = ['music', 'ambience', 'effects', 'voice'];
   const SOURCES = ['mood', 'element', 'jukebox', 'youtube'];
 
   // What decides the background music, highest first. When one ends, the next
@@ -140,7 +142,7 @@ const SceneScoreMod = (() => {
     ['add <playlist ID> mood|element <Syrinscape ID> [name]', 'addSyrinscape'],
     ['add <playlist ID> jukebox <track title>', 'addJukebox'],
     ['add <playlist ID> youtube <link> [name]', 'addYoutube'],
-    ['sound <playlist ID> <sound ID> volume|loop|delay <value>', 'sound'],
+    ['sound <playlist ID> <sound ID> volume|loop|delay|channel <value>', 'sound'],
     ['triggers', 'triggers'],
     ['board', 'board'],
     ['press <playlist ID> [sound ID]', 'press'],
@@ -813,119 +815,216 @@ const SceneScoreMod = (() => {
     ].join('');
   }
 
-  // Shared look and saving for SceneScore's handouts.
+  // The hidden messages between the Mod and the SceneScore browser extension.
+  //
+  // To the GM's extension, as whispers that are not archived:
+  //   SCENESCORE|1|<run>|<number>|<sent>|<item>;<item>…
+  //     One cue. Each item is action,type,id,volume,loop. The actions are play,
+  //     stop, volume, loop, stopall and ready. IDs only, never an address.
+  //   SCENESCORESTATE|1|<run>|<part>|<encoded JSON>
+  //     What the extension's panel shows.
+  // To everyone's extension:
+  //   SCENESCORETUBE|1|<run>|<number>|<action>|<video>|<list>|<loop>|<volume>|<seconds>
+  //   SCENESCORELINK|1|<session>
+  // To each extension that asked, as whispers:
+  //   SCENESCORECHANNELS|1|<run>|<all or some>|<encoded JSON>
+  //     The sounds of each channel: {"music":["m12","e34"],"voice":["j-Nabc"]}. The
+  //     letter is the source: mood, element, jukebox or youtube.
+  //
+  // <run> is new each time the sandbox starts, so the extension can tell a
+  // restart from a replay. The extension answers with !scenescore ext …
 
-  const STYLE = {
-    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
-    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
-    p: `color:${COLOR_TEXT};margin:6px 0;`,
-    li: `color:${COLOR_TEXT};margin:3px 0;`,
-    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
-    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
-    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
-    pre: `font-family:monospace;font-size:0.88em;color:#ffd58a;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-left:3px solid ${COLOR_ACCENT};border-radius:3px;padding:6px 8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;`,
-    link: `color:${COLOR_ACCENT};`,
-    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  };
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+  ].join(';');
 
-  /**
-   * Builds a handout's header: the title (escaped) and a line of small print
-   * under it (escaped). The Mod's icon, when it has one, is the handout's
-   * journal avatar, so the header does not repeat it.
-   *
-   * @param {string} title Title text.
-   * @param {string} subtitle Small print.
-   * @returns {string} HTML.
-   */
-  function handoutHeader(title, subtitle) {
-    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  const runtime = { run: '', cues: 0, tubes: 0, connected: false, version: '', sent: new Map() };
+
+  /** Starts a new run. Call once, when the sandbox is ready. */
+  function startRun() {
+    runtime.run = `${Date.now().toString(36)}${randomInteger(1679615).toString(36)}`;
   }
 
   /**
-   * Builds a table.
+   * Whether the GM's extension is connected.
    *
-   * @param {string[]} headings Column headings (escaped).
-   * @param {string[][]} rows Row cells (trusted HTML).
-   * @returns {string} HTML.
+   * @returns {boolean} True once it has said hello.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map(
-        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+  function isConnected() {
+    return runtime.connected;
+  }
+
+  /**
+   * Notes that the extension has connected or gone.
+   *
+   * @param {boolean} connected Connected.
+   * @param {string} [version] The extension's version.
+   * @returns {void}
+   */
+  function setConnected(connected, version = '') {
+    runtime.connected = connected;
+    runtime.version = version;
+  }
+
+  /**
+   * Returns the connected extension's version.
+   *
+   * @returns {string} Version, or an empty string.
+   */
+  function extensionVersion() {
+    return runtime.version;
+  }
+
+  /** Wraps a signal so that the extension's stylesheet hides its message. */
+  const hidden = (text) => `<span class="${SIGNAL_CLASS}" style="display:none">${text}</span>`;
+
+  /** Whispers a signal to a target, without archiving it. */
+  const whisperSignal = (target, parts) =>
+    sendChat(SCRIPT_NAME, `/w ${target} ${hidden(parts.join('|'))}`, null, { noarchive: true });
+
+  /**
+   * Sends one cue to the GM's extension.
+   *
+   * @param {Array<{action: string, type?: string, ref?: string, volume?: number, loop?: boolean}>} items What to do, in order.
+   * @returns {number} The cue's number.
+   */
+  function sendCue(items) {
+    runtime.cues += 1;
+    const number = runtime.cues;
+    runtime.sent.set(number, items);
+    runtime.sent.delete(number - MAX_SENT_CUES);
+    const text = items
+      .map((i) =>
+        [
+          i.action,
+          i.type || '',
+          i.ref || '',
+          i.volume ?? '',
+          i.loop === undefined ? '' : Number(i.loop),
+        ].join(',')
       )
-      .join('');
-    return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      .join(';');
+    whisperSignal('gm', ['SCENESCORE', SIGNAL_FORMAT, runtime.run, number, Date.now(), text]);
+    return number;
   }
 
   /**
-   * Builds a list from a translated array.
+   * Returns one item of a cue the extension is reporting on.
    *
-   * @param {*} items Strings.
-   * @param {boolean} [ordered] Numbered list.
-   * @returns {string} HTML.
+   * @param {number} number Cue number.
+   * @param {number} index Item, from 0.
+   * @returns {object|undefined} Item.
    */
-  function list(items, ordered = false) {
-    const tag = ordered ? 'ol' : 'ul';
-    const lis = (Array.isArray(items) ? items : [])
-      .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
-      .join('');
-    return `<${tag}>${lis}</${tag}>`;
+  function sentItem(number, index) {
+    return runtime.sent.get(number)?.[index];
   }
 
   /**
-   * Builds a block of code (escaped).
+   * Sends the panel's data. It is percent-encoded, so nothing in a name can be
+   * read by Roll20 as a roll, a link or HTML.
    *
-   * @param {string} code Code text.
-   * @returns {string} HTML.
+   * @param {string} part setup or now.
+   * @param {object} data Data.
+   * @returns {void}
    */
-  function codeBlock(code) {
-    return `<div style="${STYLE.pre}">${escapeHtml(code)}</div>`;
+  function sendPanelData(part, data) {
+    const text = encodeSafely(JSON.stringify(data));
+    whisperSignal('gm', ['SCENESCORESTATE', SIGNAL_FORMAT, runtime.run, part, text]);
   }
 
   /**
-   * Creates or updates a GM-only handout. Others with the same name are left alone:
-   * the GM may have brought one from another game.
+   * Sends an extension the channels of sounds.
    *
-   * @param {string} name Handout name.
-   * @param {string} html Notes HTML.
-   * @returns {object|null} The handout.
+   * @param {string} target Whisper target.
+   * @param {string} part all, or some when it only adds to what was sent before.
+   * @param {object} channels The sounds of each channel.
+   * @returns {void}
    */
-  function upsertHandout(name, html) {
-    const [primary] = findObjs({ _type: 'handout', name });
-    const handout =
-      primary || createObj('handout', HANDOUT_ICON ? { name, avatar: HANDOUT_ICON } : { name });
-    if (!handout) {
-      return null;
-    }
-    if (handout.get('inplayerjournals')) {
-      handout.set('inplayerjournals', '');
-    }
-    if (handout.get('controlledby')) {
-      handout.set('controlledby', '');
-    }
-    if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-      handout.set('avatar', HANDOUT_ICON);
-    }
-    handout.set('notes', html);
-    return handout;
+  function sendChannels(target, part, channels) {
+    const text = encodeSafely(JSON.stringify(channels));
+    whisperSignal(target, ['SCENESCORECHANNELS', SIGNAL_FORMAT, runtime.run, part, text]);
   }
 
+  /** Lays out a YouTube signal. Sends how long it has run, as clocks differ. */
+  const tubeParts = (action, tube) => [
+    'SCENESCORETUBE',
+    SIGNAL_FORMAT,
+    runtime.run,
+    runtime.tubes,
+    action,
+    tube?.video || '',
+    tube?.list || '',
+    Number(Boolean(tube?.loop)),
+    tube?.volume ?? '',
+    tube ? Math.max(0, Math.round((Date.now() - tube.at) / 1000)) : 0,
+  ];
+
   /**
-   * Returns a handout's link for chat.
+   * Builds a link for a line of text in chat. It has a colour of its own, as
+   * Roll20's is hard to read on the dark background in light mode.
    *
-   * @param {object} handout Roll20 handout.
-   * @param {string} label Text.
+   * @param {string} url Address (trusted).
+   * @param {string} text Text (escaped).
    * @returns {string} HTML anchor.
    */
-  function journalLink(handout, label) {
-    return handout
-      ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="${STYLE.link}">${escapeHtml(label)}</a>`
-      : escapeHtml(label);
+  function lineLink(url, text) {
+    return `<a href="${url}" style="color:${COLOR_ACCENT}">${escapeHtml(text)}</a>`;
+  }
+
+  /**
+   * Sends a YouTube signal to everyone, with a line of text, so that players
+   * without the extension see the text instead of a blank message.
+   *
+   * @param {string} action play, stop or volume.
+   * @param {object|null} tube What is playing.
+   * @param {string} html The line of text (trusted HTML).
+   * @returns {void}
+   */
+  function sendTube(action, tube, html) {
+    runtime.tubes += 1;
+    sendChat(
+      SCRIPT_NAME,
+      `<div style="${LINE_STYLE}">${html}</div><span style="display:none">${tubeParts(action, tube).join('|')}</span>`,
+      null,
+      { noarchive: true }
+    );
+  }
+
+  /**
+   * Whispers a player's extension what is needed to join: the YouTube item
+   * playing, and the session to listen to. It is answered even when there is
+   * neither, so that the player's panel knows the Mod is there.
+   *
+   * @param {string} target Whisper target.
+   * @param {object|null} tube YouTube item playing.
+   * @param {string} session Syrinscape session, or an empty string.
+   * @returns {void}
+   */
+  function sendJoin(target, tube, session) {
+    if (tube) {
+      whisperSignal(target, tubeParts('play', tube));
+    }
+    whisperSignal(target, ['SCENESCORELINK', SIGNAL_FORMAT, session]);
+  }
+
+  /**
+   * Sends everyone the way to listen. It is archived, so players can find it
+   * later.
+   *
+   * @param {string} session Syrinscape session.
+   * @param {string} html What to do (trusted HTML).
+   * @returns {void}
+   */
+  function sendLink(session, html) {
+    sendChat(
+      SCRIPT_NAME,
+      `<div style="${LINE_STYLE}">${html}</div><span style="display:none">SCENESCORELINK|${SIGNAL_FORMAT}|${session}</span>`
+    );
   }
 
   const TRANSLATION$n = {
@@ -980,6 +1079,12 @@ const SceneScoreMod = (() => {
       youtube: 'YouTube',
       global: 'Syrinscape-volume',
       syrinscape: 'Syrinscape',
+    },
+    channels: {
+      music: 'Musiek',
+      ambience: 'Atmosfeer',
+      effects: 'Effekte',
+      voice: 'Stem',
     },
     names: {
       video: 'YouTube-video',
@@ -1134,6 +1239,7 @@ const SceneScoreMod = (() => {
       left: 'Uitgelaat omdat hierdie speletjie nie die bladsy, karakter of snit het nie:',
     },
     ask: {
+      channel: 'Kanaal',
       name: 'Naam',
       nameOptional: 'Naam (opsioneel)',
       volume: 'Volume, 0 tot 100',
@@ -1329,6 +1435,7 @@ const SceneScoreMod = (() => {
         points: [
           'Net een speellys met agtergrondmusiek speel op ’n slag, en dit stop wanneer sy trigger eindig. Effekte speel bo-oor.',
           'Elke klank het sy eie volume en kan herhaal of een keer speel. Die hele speellys het ook ’n volume.',
+          'Elke klank het ’n kanaal: Musiek, Atmosfeer, Effekte of Stem. In die SceneScore-uitbreiding kan elke luisteraar stel hoe hard elke kanaal vir hulself speel.',
           '“Volume” in die kieslys stel hoe hard Syrinscape, die Jukebox en YouTube elk vir almal speel. Die Jukebox-volume geld net vir snitte wat SceneScore speel.',
           '’n Vertraging laat ’n klank ’n paar sekondes ná die res van sy speellys begin, soos donderweer ná weerlig.',
           '’n Speellys kan al sy klanke speel, of een lukraak.',
@@ -1490,6 +1597,12 @@ const SceneScoreMod = (() => {
       global: 'Volum de Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Música',
+      ambience: 'Ambient',
+      effects: 'Efectes',
+      voice: 'Veu',
+    },
     names: {
       video: 'Vídeo de YouTube',
       list: 'Playlist de YouTube',
@@ -1643,6 +1756,7 @@ const SceneScoreMod = (() => {
       left: 'Omesos perquè aquesta partida no té la pàgina, el personatge o la pista:',
     },
     ask: {
+      channel: 'Canal',
       name: 'Nom',
       nameOptional: 'Nom (opcional)',
       volume: 'Volum, de 0 a 100',
@@ -1839,6 +1953,7 @@ const SceneScoreMod = (() => {
         points: [
           'La música de fons posa una sola playlist alhora i s’atura quan s’acaba el seu disparador. Els efectes sonen per sobre.',
           'Cada so té el seu propi volum i pot sonar en bucle o un cop. La playlist sencera també té volum.',
+          'Cada so té un canal: Música, Ambient, Efectes o Veu. A l’extensió SceneScore, cada oient pot ajustar el volum de cada canal només per a si mateix.',
           '«Volum», al menú, ajusta per separat el volum de Syrinscape, del Jukebox i de YouTube per a tothom. El volum del Jukebox només afecta les pistes que posa SceneScore.',
           'Un retard fa que un so comenci uns segons després de la resta de la playlist, com el tro després del llamp.',
           'En una playlist poden sonar tots els sons, o un a l’atzar.',
@@ -2001,6 +2116,12 @@ const SceneScoreMod = (() => {
       global: 'Hlasitost Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Hudba',
+      ambience: 'Atmosféra',
+      effects: 'Efekty',
+      voice: 'Hlas',
+    },
     names: {
       video: 'Video z YouTube',
       list: 'Playlist z YouTube',
@@ -2154,6 +2275,7 @@ const SceneScoreMod = (() => {
       left: 'Vynecháno, protože v této hře chybí daná stránka, postava nebo skladba:',
     },
     ask: {
+      channel: 'Kanál',
       name: 'Název',
       nameOptional: 'Název (nepovinný)',
       volume: 'Hlasitost, 0 až 100',
@@ -2345,6 +2467,7 @@ const SceneScoreMod = (() => {
         points: [
           'Na pozadí hraje vždy jen jeden playlist a skončí, když skončí jeho spouštěč. Efekty hrají současně s hudbou.',
           'Každý zvuk má vlastní hlasitost a může hrát ve smyčce, nebo jednou. Hlasitost má i celý playlist.',
+          'Každý zvuk má kanál: Hudba, Atmosféra, Efekty nebo Hlas. V rozšíření SceneScore si každý posluchač může nastavit hlasitost každého kanálu jen pro sebe.',
           'Tlačítko Hlasitost v nabídce nastavuje, jak hlasitě hraje Syrinscape, Jukebox a YouTube pro všechny, každý zvlášť. Hlasitost Jukeboxu platí jen pro skladby, které přehrává SceneScore.',
           'Se zpožděním začne zvuk až pár sekund po zbytku playlistu, třeba hrom po blesku.',
           'Playlist může přehrát všechny své zvuky, nebo jeden náhodný.',
@@ -2507,6 +2630,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape-lydstyrke',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Musik',
+      ambience: 'Stemning',
+      effects: 'Effekter',
+      voice: 'Stemme',
+    },
     names: {
       video: 'YouTube-video',
       list: 'YouTube-playliste',
@@ -2661,6 +2790,7 @@ const SceneScoreMod = (() => {
       left: 'Udeladt, fordi dette spil ikke har siden, karakteren eller nummeret:',
     },
     ask: {
+      channel: 'Kanal',
       name: 'Navn',
       nameOptional: 'Navn (valgfrit)',
       volume: 'Lydstyrke, 0 til 100',
@@ -2854,6 +2984,7 @@ const SceneScoreMod = (() => {
         points: [
           'Der spilles kun én playliste med baggrundsmusik ad gangen, og den stopper, når dens trigger slutter. Effekter afspilles oven i.',
           'Hver lyd har sin egen lydstyrke og kan gentages eller afspilles én gang. Hele playlisten har også en lydstyrke.',
+          'Hver lyd har en kanal: Musik, Stemning, Effekter eller Stemme. I SceneScore-udvidelsen kan hver lytter indstille, hvor høj hver kanal er for dem selv.',
           '”Lydstyrke” i menuen bestemmer, hvor højt Syrinscape, Jukebox og YouTube hver især spiller for alle. Lydstyrken for Jukebox gælder kun numre, som SceneScore afspiller.',
           'En forsinkelse får en lyd til at starte nogle sekunder efter resten af playlisten, for eksempel torden efter et lyn.',
           'En playliste kan afspille alle sine lyde eller en tilfældig.',
@@ -3016,6 +3147,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape-Lautstärke',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Musik',
+      ambience: 'Atmosphäre',
+      effects: 'Effekte',
+      voice: 'Stimme',
+    },
     names: {
       video: 'YouTube-Video',
       list: 'YouTube-Playlist',
@@ -3171,6 +3308,7 @@ const SceneScoreMod = (() => {
       left: 'Ausgelassen, weil es die Seite, den Charakter oder den Titel in diesem Spiel nicht gibt:',
     },
     ask: {
+      channel: 'Kanal',
       name: 'Name',
       nameOptional: 'Name (optional)',
       volume: 'Lautstärke, 0 bis 100',
@@ -3372,6 +3510,7 @@ const SceneScoreMod = (() => {
         points: [
           'Bei Hintergrundmusik läuft immer nur eine Playlist, und sie stoppt, wenn ihr Auslöser endet. Effekte laufen zusätzlich darüber.',
           'Jeder Sound hat seine eigene Lautstärke und kann in Schleife oder einmal laufen. Auch die ganze Playlist hat eine Lautstärke.',
+          'Jeder Sound hat einen Kanal: Musik, Atmosphäre, Effekte oder Stimme. In der SceneScore-Erweiterung kann jede Person einstellen, wie laut jeder Kanal für sie selbst ist.',
           'Mit „Lautstärke“ im Menü legst du fest, wie laut Syrinscape, die Jukebox und YouTube jeweils für alle sind. Die Jukebox-Lautstärke gilt nur für Titel, die SceneScore abspielt.',
           'Mit einer Verzögerung startet ein Sound einige Sekunden nach dem Rest seiner Playlist, zum Beispiel der Donner nach dem Blitz.',
           'Eine Playlist kann alle ihre Sounds abspielen oder einen zufälligen.',
@@ -3534,6 +3673,12 @@ const SceneScoreMod = (() => {
       global: 'Ένταση Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Μουσική',
+      ambience: 'Ατμόσφαιρα',
+      effects: 'Εφέ',
+      voice: 'Φωνή',
+    },
     names: {
       video: 'Βίντεο YouTube',
       list: 'Playlist YouTube',
@@ -3688,6 +3833,7 @@ const SceneScoreMod = (() => {
       left: 'Παραλείφθηκαν, επειδή αυτό το παιχνίδι δεν έχει τη σελίδα, τον χαρακτήρα ή το κομμάτι:',
     },
     ask: {
+      channel: 'Κανάλι',
       name: 'Όνομα',
       nameOptional: 'Όνομα (προαιρετικό)',
       volume: 'Ένταση, 0 έως 100',
@@ -3886,6 +4032,7 @@ const SceneScoreMod = (() => {
         points: [
           'Ως μουσική υπόκρουση παίζει μία playlist τη φορά και σταματά όταν τελειώσει το έναυσμά της. Τα εφέ ακούγονται πάνω από τη μουσική.',
           'Κάθε ήχος έχει τη δική του ένταση και μπορεί να παίζει σε επανάληψη ή μία φορά. Ένταση έχει και ολόκληρη η playlist.',
+          'Κάθε ήχος έχει ένα κανάλι: Μουσική, Ατμόσφαιρα, Εφέ ή Φωνή. Στην επέκταση SceneScore, κάθε ακροατής μπορεί να ορίσει πόσο δυνατά ακούει ο ίδιος κάθε κανάλι.',
           'Το κουμπί «Ένταση» στο μενού ορίζει πόσο δυνατά ακούγεται για όλους καθένα από τα Syrinscape, Jukebox και YouTube. Η ένταση του Jukebox αφορά μόνο τα κομμάτια που παίζει το SceneScore.',
           'Με την καθυστέρηση, ένας ήχος ξεκινά μερικά δευτερόλεπτα μετά την υπόλοιπη playlist, όπως η βροντή μετά την αστραπή.',
           'Μια playlist μπορεί να παίζει όλους τους ήχους της ή έναν τυχαίο.',
@@ -4048,6 +4195,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape volume',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Music',
+      ambience: 'Ambience',
+      effects: 'Effects',
+      voice: 'Voice',
+    },
     names: {
       video: 'YouTube video',
       list: 'YouTube playlist',
@@ -4200,6 +4353,7 @@ const SceneScoreMod = (() => {
       left: 'Left out, as this game does not have the page, character or track:',
     },
     ask: {
+      channel: 'Channel',
       name: 'Name',
       nameOptional: 'Name (optional)',
       volume: 'Volume, 0 to 100',
@@ -4391,6 +4545,7 @@ const SceneScoreMod = (() => {
         points: [
           'Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.',
           'Each sound has its own volume, and can loop or play once. The whole playlist has a volume too.',
+          'Each sound has a channel: Music, Ambience, Effects or Voice. In the SceneScore extension, each listener can set how loud each channel is for them.',
           'Volume in the menu sets how loud Syrinscape, the Jukebox and YouTube each are for everyone. The Jukebox volume covers only tracks that SceneScore plays.',
           'A delay makes a sound start some seconds after the rest of its playlist, such as thunder after lightning.',
           'A playlist can play all its sounds, or one at random.',
@@ -4553,6 +4708,12 @@ const SceneScoreMod = (() => {
       global: 'Volumen de Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Música',
+      ambience: 'Ambiente',
+      effects: 'Efectos',
+      voice: 'Voz',
+    },
     names: {
       video: 'Vídeo de YouTube',
       list: 'Playlist de YouTube',
@@ -4706,6 +4867,7 @@ const SceneScoreMod = (() => {
       left: 'Omitidos porque esta partida no tiene la página, el personaje o la pista:',
     },
     ask: {
+      channel: 'Canal',
       name: 'Nombre',
       nameOptional: 'Nombre (opcional)',
       volume: 'Volumen, de 0 a 100',
@@ -4901,6 +5063,7 @@ const SceneScoreMod = (() => {
         points: [
           'La música de fondo pone una sola playlist a la vez y se para cuando termina su disparador. Los efectos suenan por encima.',
           'Cada sonido tiene su propio volumen y puede sonar en bucle o una vez. La playlist entera también tiene volumen.',
+          'Cada sonido tiene un canal: Música, Ambiente, Efectos o Voz. En la extensión SceneScore, cada oyente puede ajustar el volumen de cada canal solo para sí.',
           '«Volumen», en el menú, ajusta por separado el volumen de Syrinscape, del Jukebox y de YouTube para todos. El volumen del Jukebox solo afecta a las pistas que pone SceneScore.',
           'Un retardo hace que un sonido empiece unos segundos después que el resto de su playlist, como el trueno tras el relámpago.',
           'En una playlist pueden sonar todos los sonidos o uno al azar.',
@@ -5063,6 +5226,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscapen voimakkuus',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Musiikki',
+      ambience: 'Tunnelma',
+      effects: 'Tehosteet',
+      voice: 'Puhe',
+    },
     names: {
       video: 'YouTube-video',
       list: 'YouTube-soittolista',
@@ -5216,6 +5385,7 @@ const SceneScoreMod = (() => {
       left: 'Jätetty pois, koska tässä pelissä ei ole kyseistä sivua, hahmoa tai kappaletta:',
     },
     ask: {
+      channel: 'Kanava',
       name: 'Nimi',
       nameOptional: 'Nimi (valinnainen)',
       volume: 'Voimakkuus, 0–100',
@@ -5407,6 +5577,7 @@ const SceneScoreMod = (() => {
         points: [
           'Taustamusiikkina soi yksi soittolista kerrallaan, ja se loppuu, kun sen laukaisin päättyy. Tehosteet soivat sen päällä.',
           'Jokaisella äänellä on oma voimakkuutensa, ja se voi soida jatkuvasti tai kerran. Myös koko soittolistalla on voimakkuus.',
+          'Jokaisella äänellä on kanava: Musiikki, Tunnelma, Tehosteet tai Puhe. SceneScore-laajennuksessa jokainen kuuntelija voi säätää, kuinka kovaa kukin kanava soi hänelle itselleen.',
           'Valikon Voimakkuus-painikkeella säädät erikseen, kuinka kovaa Syrinscape, Jukebox ja YouTube soivat kaikille. Jukeboxin voimakkuus koskee vain kappaleita, jotka SceneScore soittaa.',
           'Viive saa äänen alkamaan muutaman sekunnin muun soittolistan jälkeen, kuten ukkosen jyrinä salaman jälkeen.',
           'Soittolista voi soittaa kaikki äänensä tai yhden satunnaisen.',
@@ -5571,6 +5742,12 @@ const SceneScoreMod = (() => {
       global: 'Volume de Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Musique',
+      ambience: 'Ambiance',
+      effects: 'Effets',
+      voice: 'Voix',
+    },
     names: {
       video: 'Vidéo YouTube',
       list: 'Playlist YouTube',
@@ -5725,6 +5902,7 @@ const SceneScoreMod = (() => {
       left: 'Laissés de côté, car cette partie n’a pas la page, le personnage ou la piste :',
     },
     ask: {
+      channel: 'Canal',
       name: 'Nom',
       nameOptional: 'Nom (facultatif)',
       volume: 'Volume, de 0 à 100',
@@ -5925,6 +6103,7 @@ const SceneScoreMod = (() => {
         points: [
           'La musique de fond joue une seule playlist à la fois et s’arrête quand son déclencheur prend fin. Les effets se superposent à elle.',
           'Chaque son a son propre volume et peut être joué en boucle ou une seule fois. La playlist entière a aussi un volume.',
+          'Chaque son a un canal : Musique, Ambiance, Effets ou Voix. Dans l’extension SceneScore, chaque auditeur peut régler le volume de chaque canal pour lui seul.',
           '« Volume », dans le menu, règle séparément le volume de Syrinscape, du Jukebox et de YouTube pour tout le monde. Le volume du Jukebox ne concerne que les pistes lancées par SceneScore.',
           'Un délai fait commencer un son quelques secondes après le reste de sa playlist, comme le tonnerre après l’éclair.',
           'Une playlist peut jouer tous ses sons, ou un seul au hasard.',
@@ -6088,6 +6267,12 @@ const SceneScoreMod = (() => {
       global: 'עוצמת Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'מוזיקה',
+      ambience: 'אווירה',
+      effects: 'אפקטים',
+      voice: 'קול',
+    },
     names: {
       video: 'סרטון YouTube',
       list: 'רשימת השמעה של YouTube',
@@ -6240,6 +6425,7 @@ const SceneScoreMod = (() => {
       left: 'לא נכללו, כי העמוד, הדמות או הרצועה לא קיימים במשחק הזה:',
     },
     ask: {
+      channel: 'ערוץ',
       name: 'שם',
       nameOptional: 'שם (לא חובה)',
       volume: 'עוצמה, 0 עד 100',
@@ -6430,6 +6616,7 @@ const SceneScoreMod = (() => {
         points: [
           'מוזיקת רקע מנגנת רשימת השמעה אחת בכל פעם ונעצרת כשהטריגר שלה מסתיים. אפקטים מתנגנים מעליה.',
           'לכל צליל יש עוצמה משלו, והוא יכול להתנגן בלולאה או פעם אחת. גם לרשימת ההשמעה כולה יש עוצמה.',
+          'לכל צליל יש ערוץ: מוזיקה, אווירה, אפקטים או קול. בתוסף SceneScore, כל מאזין יכול לקבוע את העוצמה של כל ערוץ לעצמו בלבד.',
           'הכפתור "עוצמה" בתפריט קובע בנפרד את העוצמה של Syrinscape, של Jukebox ושל YouTube לכולם. העוצמה של Jukebox חלה רק על רצועות ש-SceneScore מנגן.',
           'השהיה גורמת לצליל להתחיל כמה שניות אחרי שאר הרשימה, למשל רעם אחרי ברק.',
           'רשימת השמעה יכולה לנגן את כל הצלילים שלה, או אחד אקראי.',
@@ -6592,6 +6779,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape hangereje',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Zene',
+      ambience: 'Hangulat',
+      effects: 'Effektek',
+      voice: 'Beszéd',
+    },
     names: {
       video: 'YouTube-videó',
       list: 'YouTube lejátszási lista',
@@ -6745,6 +6938,7 @@ const SceneScoreMod = (() => {
       left: 'Kimaradt, mert ebben a játékban nincs meg az oldal, a karakter vagy a szám:',
     },
     ask: {
+      channel: 'Csatorna',
       name: 'Név',
       nameOptional: 'Név (nem kötelező)',
       volume: 'Hangerő, 0 és 100 között',
@@ -6942,6 +7136,7 @@ const SceneScoreMod = (() => {
         points: [
           'Háttérzeneként egyszerre egy lejátszási lista szól, és leáll, amikor az indítója véget ér. Az effektek a zene fölött szólnak.',
           'Minden hangnak saját hangereje van, és szólhat ismétlődve vagy egyszer. A teljes lejátszási listának is van hangereje.',
+          'Minden hangnak van csatornája: Zene, Hangulat, Effektek vagy Beszéd. A SceneScore bővítményben minden hallgató beállíthatja, milyen hangosan szóljon nála az egyes csatornák hangja.',
           'A menü Hangerő gombjával külön-külön beállíthatod, milyen hangosan szóljon mindenkinél a Syrinscape, a Jukebox és a YouTube. A Jukebox hangereje csak a SceneScore által lejátszott számokra vonatkozik.',
           'A késleltetéssel egy hang néhány másodperccel a lejátszási lista többi része után indul, mint a mennydörgés a villám után.',
           'Egy lejátszási lista lejátszhatja az összes hangját, vagy egyet véletlenszerűen.',
@@ -7107,6 +7302,12 @@ const SceneScoreMod = (() => {
       global: 'Volume di Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Musica',
+      ambience: 'Atmosfera',
+      effects: 'Effetti',
+      voice: 'Voce',
+    },
     names: {
       video: 'Video di YouTube',
       list: 'Playlist di YouTube',
@@ -7260,6 +7461,7 @@ const SceneScoreMod = (() => {
       left: 'Esclusi perché questa partita non ha la pagina, il personaggio o la traccia:',
     },
     ask: {
+      channel: 'Canale',
       name: 'Nome',
       nameOptional: 'Nome (facoltativo)',
       volume: 'Volume, da 0 a 100',
@@ -7457,6 +7659,7 @@ const SceneScoreMod = (() => {
         points: [
           'La musica di sottofondo riproduce una playlist alla volta e si ferma quando finisce il suo trigger. Gli effetti si sovrappongono alla musica.',
           'Ogni suono ha il proprio volume e può andare in loop o partire una volta sola. Anche l’intera playlist ha un volume.',
+          'Ogni suono ha un canale: Musica, Atmosfera, Effetti o Voce. Nell’estensione SceneScore, ogni ascoltatore può regolare il volume di ciascun canale solo per sé.',
           '«Volume», nel menu, imposta separatamente il volume di Syrinscape, del Jukebox e di YouTube per tutti. Il volume del Jukebox riguarda solo le tracce avviate da SceneScore.',
           'Un ritardo fa partire un suono qualche secondo dopo il resto della playlist, come il tuono dopo il fulmine.',
           'Una playlist può riprodurre tutti i suoi suoni, o uno a caso.',
@@ -7618,6 +7821,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape の音量',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: '音楽',
+      ambience: '環境音',
+      effects: '効果音',
+      voice: '音声',
+    },
     names: {
       video: 'YouTube の動画',
       list: 'YouTube のプレイリスト',
@@ -7772,6 +7981,7 @@ const SceneScoreMod = (() => {
       left: 'ページ、キャラクター、またはトラックがこのゲームにないため、追加しなかったもの：',
     },
     ask: {
+      channel: 'チャンネル',
       name: '名前',
       nameOptional: '名前（省略可）',
       volume: '音量（0〜100）',
@@ -7975,6 +8185,7 @@ const SceneScoreMod = (() => {
         points: [
           'BGM は一度に 1 つのプレイリストだけが流れ、トリガーが終わると止まります。効果音は BGM に重ねて再生されます。',
           'サウンドごとに音量があり、ループするか 1 回だけ再生するかを選べます。プレイリスト全体の音量もあります。',
+          'サウンドごとにチャンネル（音楽、環境音、効果音、音声）があります。SceneScore 拡張機能では、聞く人それぞれが、自分に聞こえる各チャンネルの音量を設定できます。',
           'メニューの「音量」では、全員に聞こえる Syrinscape、Jukebox、YouTube の音量をそれぞれ設定できます。Jukebox の音量は、SceneScore が再生するトラックだけに適用されます。',
           '遅延を使うと、稲妻の後の雷鳴のように、プレイリストのほかの音より数秒遅れてサウンドを始められます。',
           'プレイリストは、すべてのサウンドを再生することも、ランダムに 1 つだけ再生することもできます。',
@@ -8137,6 +8348,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape 음량',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: '음악',
+      ambience: '환경음',
+      effects: '효과음',
+      voice: '음성',
+    },
     names: {
       video: 'YouTube 동영상',
       list: 'YouTube 재생목록',
@@ -8290,6 +8507,7 @@ const SceneScoreMod = (() => {
       left: '이 게임에 해당 페이지, 캐릭터 또는 트랙이 없어 제외한 항목:',
     },
     ask: {
+      channel: '채널',
       name: '이름',
       nameOptional: '이름(선택 사항)',
       volume: '음량, 0~100',
@@ -8486,6 +8704,7 @@ const SceneScoreMod = (() => {
         points: [
           '배경 음악은 한 번에 재생목록 하나만 재생되며, 트리거가 끝나면 멈춥니다. 효과음은 그 위에 겹쳐서 재생됩니다.',
           '사운드마다 음량이 따로 있고, 반복하거나 한 번만 재생할 수 있습니다. 재생목록 전체의 음량도 있습니다.',
+          '사운드마다 채널이 있습니다: 음악, 환경음, 효과음, 음성. SceneScore 확장 프로그램에서 듣는 사람마다 자신에게 들리는 각 채널의 음량을 정할 수 있습니다.',
           '메뉴의 음량에서 모두에게 들리는 Syrinscape, Jukebox, YouTube의 음량을 각각 정할 수 있습니다. Jukebox 음량은 SceneScore가 재생하는 트랙에만 적용됩니다.',
           '지연을 쓰면 번개 뒤의 천둥처럼 사운드가 재생목록의 나머지보다 몇 초 늦게 시작됩니다.',
           '재생목록은 모든 사운드를 재생하거나 무작위로 하나만 재생할 수 있습니다.',
@@ -8649,6 +8868,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape-volume',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Muziek',
+      ambience: 'Sfeer',
+      effects: 'Effecten',
+      voice: 'Stem',
+    },
     names: {
       video: 'YouTube-video',
       list: 'YouTube-playlist',
@@ -8802,6 +9027,7 @@ const SceneScoreMod = (() => {
       left: 'Weggelaten, omdat dit spel de pagina, het personage of het nummer niet heeft:',
     },
     ask: {
+      channel: 'Kanaal',
       name: 'Naam',
       nameOptional: 'Naam (optioneel)',
       volume: 'Volume, 0 tot 100',
@@ -8997,6 +9223,7 @@ const SceneScoreMod = (() => {
         points: [
           'Van achtergrondmuziek speelt er één playlist tegelijk, en die stopt als de trigger eindigt. Effecten klinken eroverheen.',
           'Elk geluid heeft een eigen volume en kan herhalen of één keer spelen. De hele playlist heeft ook een volume.',
+          'Elk geluid heeft een kanaal: Muziek, Sfeer, Effecten of Stem. In de SceneScore-extensie kan elke luisteraar instellen hoe hard elk kanaal voor diegene zelf klinkt.',
           'Met “Volume” in het menu stel je in hoe hard Syrinscape, de Jukebox en YouTube elk voor iedereen klinken. Het Jukebox-volume geldt alleen voor nummers die SceneScore afspeelt.',
           'Met een vertraging start een geluid enkele seconden na de rest van de playlist, zoals donder na bliksem.',
           'Een playlist kan alle geluiden afspelen, of er willekeurig één.',
@@ -9158,6 +9385,12 @@ const SceneScoreMod = (() => {
       global: 'Głośność Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Muzyka',
+      ambience: 'Otoczenie',
+      effects: 'Efekty',
+      voice: 'Głos',
+    },
     names: {
       video: 'Film z YouTube',
       list: 'Playlista z YouTube',
@@ -9311,6 +9544,7 @@ const SceneScoreMod = (() => {
       left: 'Pominięte, bo w tej grze nie ma takiej strony, postaci lub utworu:',
     },
     ask: {
+      channel: 'Kanał',
       name: 'Nazwa',
       nameOptional: 'Nazwa (opcjonalnie)',
       volume: 'Głośność, od 0 do 100',
@@ -9505,6 +9739,7 @@ const SceneScoreMod = (() => {
         points: [
           'W tle gra tylko jedna playlista naraz i milknie, gdy kończy się jej wyzwalacz. Efekty grają równocześnie z muzyką.',
           'Każdy dźwięk ma własną głośność i może grać w pętli lub raz. Cała playlista też ma swoją głośność.',
+          'Każdy dźwięk ma kanał: Muzyka, Otoczenie, Efekty lub Głos. W rozszerzeniu SceneScore każdy słuchacz może ustawić głośność każdego kanału tylko dla siebie.',
           'Przycisk Głośność w menu ustawia dla wszystkich głośność Syrinscape, Jukeboxa i YouTube, każdego z osobna. Głośność Jukeboxa dotyczy tylko utworów odtwarzanych przez SceneScore.',
           'Opóźnienie sprawia, że dźwięk zaczyna się kilka sekund po reszcie playlisty, jak grzmot po błyskawicy.',
           'Playlista może odtwarzać wszystkie swoje dźwięki albo jeden losowy.',
@@ -9668,6 +9903,12 @@ const SceneScoreMod = (() => {
       global: 'Volume do Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Música',
+      ambience: 'Ambiente',
+      effects: 'Efeitos',
+      voice: 'Voz',
+    },
     names: {
       video: 'Vídeo do YouTube',
       list: 'Playlist do YouTube',
@@ -9821,6 +10062,7 @@ const SceneScoreMod = (() => {
       left: 'Deixados de fora, pois este jogo não tem a página, o personagem ou a faixa:',
     },
     ask: {
+      channel: 'Canal',
       name: 'Nome',
       nameOptional: 'Nome (opcional)',
       volume: 'Volume, de 0 a 100',
@@ -10014,6 +10256,7 @@ const SceneScoreMod = (() => {
         points: [
           'A música de fundo toca uma playlist por vez e para quando o gatilho dela termina. Os efeitos tocam por cima.',
           'Cada som tem seu próprio volume e pode se repetir ou tocar uma vez. A playlist inteira também tem um volume.',
+          'Cada som tem um canal: Música, Ambiente, Efeitos ou Voz. Na extensão SceneScore, cada ouvinte pode definir o volume de cada canal só para si.',
           'Volume, no menu, define separadamente o volume do Syrinscape, do Jukebox e do YouTube para todos. O volume do Jukebox só afeta as faixas que o SceneScore toca.',
           'Um atraso faz um som começar alguns segundos depois do resto da playlist, como o trovão depois do relâmpago.',
           'Uma playlist pode tocar todos os seus sons ou um ao acaso.',
@@ -10176,6 +10419,12 @@ const SceneScoreMod = (() => {
       global: 'Volume do Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Música',
+      ambience: 'Ambiente',
+      effects: 'Efeitos',
+      voice: 'Voz',
+    },
     names: {
       video: 'Vídeo do YouTube',
       list: 'Playlist do YouTube',
@@ -10329,6 +10578,7 @@ const SceneScoreMod = (() => {
       left: 'Deixados de fora, porque este jogo não tem a página, a personagem ou a faixa:',
     },
     ask: {
+      channel: 'Canal',
       name: 'Nome',
       nameOptional: 'Nome (opcional)',
       volume: 'Volume, de 0 a 100',
@@ -10523,6 +10773,7 @@ const SceneScoreMod = (() => {
         points: [
           'A música de fundo toca uma playlist de cada vez e para quando o seu acionador termina. Os efeitos tocam por cima.',
           'Cada som tem o seu próprio volume e pode tocar em ciclo ou uma vez. A playlist inteira também tem um volume.',
+          'Cada som tem um canal: Música, Ambiente, Efeitos ou Voz. Na extensão SceneScore, cada ouvinte pode definir o volume de cada canal só para si.',
           '«Volume», no menu, define separadamente o volume do Syrinscape, do Jukebox e do YouTube para todos. O volume do Jukebox só afeta as faixas que o SceneScore toca.',
           'Um atraso faz um som começar alguns segundos depois do resto da playlist, como o trovão depois do relâmpago.',
           'Uma playlist pode tocar todos os seus sons, ou um ao acaso.',
@@ -10684,6 +10935,12 @@ const SceneScoreMod = (() => {
       global: 'Громкость Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Музыка',
+      ambience: 'Окружение',
+      effects: 'Эффекты',
+      voice: 'Голос',
+    },
     names: {
       video: 'Видео YouTube',
       list: 'Плейлист YouTube',
@@ -10837,6 +11094,7 @@ const SceneScoreMod = (() => {
       left: 'Пропущено, потому что в этой игре нет такой страницы, персонажа или трека:',
     },
     ask: {
+      channel: 'Канал',
       name: 'Название',
       nameOptional: 'Название (необязательно)',
       volume: 'Громкость, от 0 до 100',
@@ -11029,6 +11287,7 @@ const SceneScoreMod = (() => {
         points: [
           'В фоне играет только один плейлист за раз; он умолкает, когда заканчивается его триггер. Эффекты звучат поверх музыки.',
           'У каждого звука своя громкость, и он может играть по кругу или один раз. Громкость есть и у всего плейлиста.',
+          'У каждого звука есть канал: Музыка, Окружение, Эффекты или Голос. В расширении SceneScore каждый слушатель может настроить громкость каждого канала только для себя.',
           'Кнопка «Громкость» в меню задаёт для всех громкость Syrinscape, Jukebox и YouTube, каждого по отдельности. Громкость Jukebox действует только на треки, которые включает SceneScore.',
           'С задержкой звук начинается через несколько секунд после остального плейлиста, как гром после молнии.',
           'Плейлист может играть все свои звуки или один случайный.',
@@ -11191,6 +11450,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape-volym',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Musik',
+      ambience: 'Atmosfär',
+      effects: 'Effekter',
+      voice: 'Röst',
+    },
     names: {
       video: 'YouTube-video',
       list: 'YouTube-spellista',
@@ -11345,6 +11610,7 @@ const SceneScoreMod = (() => {
       left: 'Utelämnat, eftersom sidan, rollpersonen eller spåret inte finns i det här spelet:',
     },
     ask: {
+      channel: 'Kanal',
       name: 'Namn',
       nameOptional: 'Namn (valfritt)',
       volume: 'Volym, 0 till 100',
@@ -11538,6 +11804,7 @@ const SceneScoreMod = (() => {
         points: [
           'Bara en spellista med bakgrundsmusik spelas i taget, och den stoppas när dess utlösare upphör. Effekter spelas ovanpå.',
           'Varje ljud har sin egen volym och kan upprepas eller spelas en gång. Hela spellistan har också en volym.',
+          'Varje ljud har en kanal: Musik, Atmosfär, Effekter eller Röst. I SceneScore-tillägget kan varje lyssnare ställa in hur högt varje kanal låter för just den personen.',
           '”Volym” i menyn ställer in hur högt Syrinscape, Jukebox och YouTube var för sig låter för alla. Jukebox-volymen gäller bara spår som SceneScore spelar.',
           'Med en fördröjning startar ett ljud några sekunder efter resten av spellistan, till exempel åskan efter blixten.',
           'En spellista kan spela alla sina ljud, eller ett slumpat.',
@@ -11699,6 +11966,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape ses düzeyi',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Müzik',
+      ambience: 'Ortam',
+      effects: 'Efektler',
+      voice: 'Konuşma',
+    },
     names: {
       video: 'YouTube videosu',
       list: 'YouTube çalma listesi',
@@ -11852,6 +12125,7 @@ const SceneScoreMod = (() => {
       left: 'Bu oyunda ilgili sayfa, karakter ya da parça olmadığı için dışarıda bırakılanlar:',
     },
     ask: {
+      channel: 'Kanal',
       name: 'Ad',
       nameOptional: 'Ad (isteğe bağlı)',
       volume: 'Ses düzeyi, 0 ile 100 arası',
@@ -12048,6 +12322,7 @@ const SceneScoreMod = (() => {
         points: [
           'Arka plan müziğinde aynı anda tek bir çalma listesi çalar ve tetikleyicisi bitince durur. Efektler müziğin üstüne çalar.',
           'Her sesin kendi ses düzeyi vardır; döngüde ya da bir kez çalabilir. Çalma listesinin tamamının da bir ses düzeyi vardır.',
+          'Her sesin bir kanalı vardır: Müzik, Ortam, Efektler veya Konuşma. SceneScore uzantısında her dinleyici, her kanalın ses düzeyini yalnızca kendisi için ayarlayabilir.',
           'Menüdeki Ses düzeyi düğmesi; Syrinscape, Jukebox ve YouTube ses düzeylerini herkes için ayrı ayrı ayarlar. Jukebox ses düzeyi yalnızca SceneScore’un çaldığı parçaları etkiler.',
           'Gecikme, bir sesi çalma listesinin geri kalanından birkaç saniye sonra başlatır; şimşekten sonra gelen gök gürültüsü gibi.',
           'Bir çalma listesi tüm seslerini ya da rastgele birini çalabilir.',
@@ -12211,6 +12486,12 @@ const SceneScoreMod = (() => {
       global: 'Гучність Syrinscape',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: 'Музика',
+      ambience: 'Оточення',
+      effects: 'Ефекти',
+      voice: 'Голос',
+    },
     names: {
       video: 'Відео YouTube',
       list: 'Плейлист YouTube',
@@ -12363,6 +12644,7 @@ const SceneScoreMod = (() => {
       left: 'Пропущено, бо в цій грі немає такої сторінки, персонажа або треку:',
     },
     ask: {
+      channel: 'Канал',
       name: 'Назва',
       nameOptional: 'Назва (необов’язково)',
       volume: 'Гучність, від 0 до 100',
@@ -12555,6 +12837,7 @@ const SceneScoreMod = (() => {
         points: [
           'На фоні грає лише один плейлист за раз; він стихає, коли закінчується його тригер. Ефекти звучать поверх музики.',
           'Кожен звук має власну гучність і може грати по колу або один раз. Гучність має й увесь плейлист.',
+          'Кожен звук має канал: Музика, Оточення, Ефекти або Голос. У розширенні SceneScore кожен слухач може налаштувати гучність кожного каналу лише для себе.',
           'Кнопка «Гучність» у меню задає для всіх гучність Syrinscape, Jukebox і YouTube, кожного окремо. Гучність Jukebox діє лише на треки, які вмикає SceneScore.',
           'Із затримкою звук починається через кілька секунд після решти плейлиста, як грім після блискавки.',
           'Плейлист може грати всі свої звуки або один випадковий.',
@@ -12716,6 +12999,12 @@ const SceneScoreMod = (() => {
       global: 'Syrinscape 音量',
       syrinscape: 'Syrinscape',
     },
+    channels: {
+      music: '音樂',
+      ambience: '環境音',
+      effects: '音效',
+      voice: '語音',
+    },
     names: {
       video: 'YouTube 影片',
       list: 'YouTube 播放清單',
@@ -12864,6 +13153,7 @@ const SceneScoreMod = (() => {
       left: '因這個遊戲沒有對應的頁面、角色或曲目而未納入：',
     },
     ask: {
+      channel: '頻道',
       name: '名稱',
       nameOptional: '名稱（選填）',
       volume: '音量，0 到 100',
@@ -13051,6 +13341,7 @@ const SceneScoreMod = (() => {
         points: [
           '背景音樂一次只播放一個播放清單，觸發器結束時就會停止。音效會疊加在音樂上播放。',
           '每個聲音都有自己的音量，可以循環播放或只播放一次。整個播放清單也有音量。',
+          '每個聲音都有一個頻道：音樂、環境音、音效或語音。在 SceneScore 擴充功能中，每位聽眾都可以設定自己聽到的各頻道音量。',
           '選單中的「音量」可以分別設定所有人的 Syrinscape、Jukebox 與 YouTube 音量。Jukebox 音量只影響 SceneScore 播放的曲目。',
           '延遲會讓聲音比播放清單中的其他聲音晚幾秒開始，例如閃電之後的雷聲。',
           '播放清單可以播放其中所有聲音，或隨機播放一個。',
@@ -13614,6 +13905,8 @@ const SceneScoreMod = (() => {
       playlists: [],
       triggers: [],
       groups: [],
+      // The players whose extensions asked for the sounds' channels.
+      listeners: [],
       // How loud each source is for everyone. The first is Syrinscape's.
       volume: 100,
       jukeboxVolume: 100,
@@ -13713,6 +14006,232 @@ const SceneScoreMod = (() => {
       }
     }
     s.notices.useroptions = applied;
+  }
+
+  // Channels: music, ambience, effects and voice. Each sound has one, and each
+  // listener's extension has a volume for each, which changes only what they hear.
+  //
+  // The extensions need to know the channel of every sound. Each one that asks is
+  // sent the whole list once, then only what changes. They are told in whispers,
+  // as a hidden message to everyone would be a blank line for players without the
+  // extension.
+
+  // Changes that come together are sent together.
+  const DELAY_MS$2 = 300;
+  const LETTERS = { mood: 'm', element: 'e', jukebox: 'j', youtube: 'y' };
+  let timer$2 = null;
+  let sent = new Map();
+
+  /**
+   * Returns a sound's channel: the GM's choice, or the usual one for its playlist.
+   *
+   * @param {object} playlist Playlist.
+   * @param {object} sound Sound.
+   * @returns {string} music, ambience, effects or voice.
+   */
+  function channelOf(playlist, sound) {
+    return sound.channel || (playlist.kind === 'background' ? 'music' : 'effects');
+  }
+
+  /** Maps every sound to its channel. One in two playlists follows the one that played last. */
+  function buildMap() {
+    const { playlists, playing } = getState();
+    const map = new Map();
+    const add = (playlist, sound) =>
+      map.set(`${LETTERS[sound.source]}${sound.ref}`, channelOf(playlist, sound));
+    playlists.forEach((playlist) => playlist.sounds.forEach((sound) => add(playlist, sound)));
+    for (const entry of [...playing.scene.sounds, ...playing.over].filter((e) => !e.due)) {
+      const playlist = playlists.find((p) => p.id === entry.playlist);
+      const sound = playlist?.sounds.find((s) => s.id === entry.sound);
+      if (sound) {
+        add(playlist, sound);
+      }
+    }
+    return map;
+  }
+
+  /** Lists the sounds of a map by channel. */
+  const byChannel = (map) =>
+    Object.fromEntries(
+      CHANNELS.map((channel) => [
+        channel,
+        [...map].filter(([, its]) => its === channel).map(([key]) => key),
+      ]).filter(([, keys]) => keys.length)
+    );
+
+  /** The whisper targets of those who asked and are still in the game. */
+  function targets() {
+    const s = getState();
+    s.listeners = s.listeners.filter((id) => getObj('player', id)?.get('online'));
+    return new Set(s.listeners.map(whisperTarget));
+  }
+
+  function sendChanges() {
+    timer$2 = null;
+    const map = buildMap();
+    const changed = new Map([...map].filter(([key, channel]) => sent.get(key) !== channel));
+    sent = map;
+    if (changed.size) {
+      targets().forEach((target) => sendChannels(target, 'some', byChannel(changed)));
+    }
+  }
+
+  /**
+   * Tells the extensions about changed channels, shortly.
+   *
+   * @returns {void}
+   */
+  function scheduleChannels() {
+    if (!timer$2 && getState().listeners.length) {
+      timer$2 = setTimeout(sendChanges, DELAY_MS$2);
+    }
+  }
+
+  /**
+   * Sends one listener's extension every sound's channel, and the changes from now on.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @returns {void}
+   */
+  function addListener(playerId) {
+    const { listeners } = getState();
+    if (!getObj('player', playerId)) {
+      return;
+    }
+    if (!listeners.includes(playerId)) {
+      listeners.push(playerId);
+    }
+    // Anything new since the last change goes to the others first.
+    if (listeners.length > 1) {
+      sendChanges();
+    }
+    sent = buildMap();
+    sendChannels(whisperTarget(playerId), 'all', byChannel(sent));
+  }
+
+  /**
+   * Sends everyone who was listening the whole list again, after the sandbox restarts.
+   *
+   * @returns {void}
+   */
+  function recallListeners() {
+    sent = buildMap();
+    targets().forEach((target) => sendChannels(target, 'all', byChannel(sent)));
+  }
+
+  // Shared look and saving for SceneScore's handouts.
+
+  const STYLE = {
+    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
+    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
+    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
+    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
+    p: `color:${COLOR_TEXT};margin:6px 0;`,
+    li: `color:${COLOR_TEXT};margin:3px 0;`,
+    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
+    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
+    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
+    code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
+    pre: `font-family:monospace;font-size:0.88em;color:#ffd58a;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-left:3px solid ${COLOR_ACCENT};border-radius:3px;padding:6px 8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;`,
+    link: `color:${COLOR_ACCENT};`,
+    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
+  };
+
+  /**
+   * Builds a handout's header: the title (escaped) and a line of small print
+   * under it (escaped). The Mod's icon, when it has one, is the handout's
+   * journal avatar, so the header does not repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds a table.
+   *
+   * @param {string[]} headings Column headings (escaped).
+   * @param {string[][]} rows Row cells (trusted HTML).
+   * @returns {string} HTML.
+   */
+  function table(headings, rows) {
+    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+    const body = rows
+      .map(
+        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+      )
+      .join('');
+    return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a list from a translated array.
+   *
+   * @param {*} items Strings.
+   * @param {boolean} [ordered] Numbered list.
+   * @returns {string} HTML.
+   */
+  function list(items, ordered = false) {
+    const tag = ordered ? 'ol' : 'ul';
+    const lis = (Array.isArray(items) ? items : [])
+      .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
+      .join('');
+    return `<${tag}>${lis}</${tag}>`;
+  }
+
+  /**
+   * Builds a block of code (escaped).
+   *
+   * @param {string} code Code text.
+   * @returns {string} HTML.
+   */
+  function codeBlock(code) {
+    return `<div style="${STYLE.pre}">${escapeHtml(code)}</div>`;
+  }
+
+  /**
+   * Creates or updates a GM-only handout. Others with the same name are left alone:
+   * the GM may have brought one from another game.
+   *
+   * @param {string} name Handout name.
+   * @param {string} html Notes HTML.
+   * @returns {object|null} The handout.
+   */
+  function upsertHandout(name, html) {
+    const [primary] = findObjs({ _type: 'handout', name });
+    const handout =
+      primary || createObj('handout', HANDOUT_ICON ? { name, avatar: HANDOUT_ICON } : { name });
+    if (!handout) {
+      return null;
+    }
+    if (handout.get('inplayerjournals')) {
+      handout.set('inplayerjournals', '');
+    }
+    if (handout.get('controlledby')) {
+      handout.set('controlledby', '');
+    }
+    if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
+    handout.set('notes', html);
+    return handout;
+  }
+
+  /**
+   * Returns a handout's link for chat.
+   *
+   * @param {object} handout Roll20 handout.
+   * @param {string} label Text.
+   * @returns {string} HTML anchor.
+   */
+  function journalLink(handout, label) {
+    return handout
+      ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="${STYLE.link}">${escapeHtml(label)}</a>`
+      : escapeHtml(label);
   }
 
   // Translated text in the GM's chosen language.
@@ -13911,201 +14430,6 @@ const SceneScoreMod = (() => {
     }
     notices.help = wanted;
     return upsertHandout(HANDOUT_HELP_NAME, buildHelpHtml());
-  }
-
-  // The hidden messages between the Mod and the SceneScore browser extension.
-  //
-  // To the GM's extension, as whispers that are not archived:
-  //   SCENESCORE|1|<run>|<number>|<sent>|<item>;<item>…
-  //     One cue. Each item is action,type,id,volume,loop. The actions are play,
-  //     stop, volume, loop, stopall and ready. IDs only, never an address.
-  //   SCENESCORESTATE|1|<run>|<part>|<encoded JSON>
-  //     What the extension's panel shows.
-  // To everyone's extension:
-  //   SCENESCORETUBE|1|<run>|<number>|<action>|<video>|<list>|<loop>|<volume>|<seconds>
-  //   SCENESCORELINK|1|<session>
-  //
-  // <run> is new each time the sandbox starts, so the extension can tell a
-  // restart from a replay. The extension answers with !scenescore ext …
-
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-  ].join(';');
-
-  const runtime = { run: '', cues: 0, tubes: 0, connected: false, version: '', sent: new Map() };
-
-  /** Starts a new run. Call once, when the sandbox is ready. */
-  function startRun() {
-    runtime.run = `${Date.now().toString(36)}${randomInteger(1679615).toString(36)}`;
-  }
-
-  /**
-   * Whether the GM's extension is connected.
-   *
-   * @returns {boolean} True once it has said hello.
-   */
-  function isConnected() {
-    return runtime.connected;
-  }
-
-  /**
-   * Notes that the extension has connected or gone.
-   *
-   * @param {boolean} connected Connected.
-   * @param {string} [version] The extension's version.
-   * @returns {void}
-   */
-  function setConnected(connected, version = '') {
-    runtime.connected = connected;
-    runtime.version = version;
-  }
-
-  /**
-   * Returns the connected extension's version.
-   *
-   * @returns {string} Version, or an empty string.
-   */
-  function extensionVersion() {
-    return runtime.version;
-  }
-
-  /** Wraps a signal so that the extension's stylesheet hides its message. */
-  const hidden = (text) => `<span class="${SIGNAL_CLASS}" style="display:none">${text}</span>`;
-
-  /** Whispers a signal to a target, without archiving it. */
-  const whisperSignal = (target, parts) =>
-    sendChat(SCRIPT_NAME, `/w ${target} ${hidden(parts.join('|'))}`, null, { noarchive: true });
-
-  /**
-   * Sends one cue to the GM's extension.
-   *
-   * @param {Array<{action: string, type?: string, ref?: string, volume?: number, loop?: boolean}>} items What to do, in order.
-   * @returns {number} The cue's number.
-   */
-  function sendCue(items) {
-    runtime.cues += 1;
-    const number = runtime.cues;
-    runtime.sent.set(number, items);
-    runtime.sent.delete(number - MAX_SENT_CUES);
-    const text = items
-      .map((i) =>
-        [
-          i.action,
-          i.type || '',
-          i.ref || '',
-          i.volume ?? '',
-          i.loop === undefined ? '' : Number(i.loop),
-        ].join(',')
-      )
-      .join(';');
-    whisperSignal('gm', ['SCENESCORE', SIGNAL_FORMAT, runtime.run, number, Date.now(), text]);
-    return number;
-  }
-
-  /**
-   * Returns one item of a cue the extension is reporting on.
-   *
-   * @param {number} number Cue number.
-   * @param {number} index Item, from 0.
-   * @returns {object|undefined} Item.
-   */
-  function sentItem(number, index) {
-    return runtime.sent.get(number)?.[index];
-  }
-
-  /**
-   * Sends the panel's data. It is percent-encoded, so nothing in a name can be
-   * read by Roll20 as a roll, a link or HTML.
-   *
-   * @param {string} part setup or now.
-   * @param {object} data Data.
-   * @returns {void}
-   */
-  function sendPanelData(part, data) {
-    const text = encodeSafely(JSON.stringify(data));
-    whisperSignal('gm', ['SCENESCORESTATE', SIGNAL_FORMAT, runtime.run, part, text]);
-  }
-
-  /** Lays out a YouTube signal. Sends how long it has run, as clocks differ. */
-  const tubeParts = (action, tube) => [
-    'SCENESCORETUBE',
-    SIGNAL_FORMAT,
-    runtime.run,
-    runtime.tubes,
-    action,
-    tube?.video || '',
-    tube?.list || '',
-    Number(Boolean(tube?.loop)),
-    tube?.volume ?? '',
-    tube ? Math.max(0, Math.round((Date.now() - tube.at) / 1000)) : 0,
-  ];
-
-  /**
-   * Builds a link for a line of text in chat. It has a colour of its own, as
-   * Roll20's is hard to read on the dark background in light mode.
-   *
-   * @param {string} url Address (trusted).
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML anchor.
-   */
-  function lineLink(url, text) {
-    return `<a href="${url}" style="color:${COLOR_ACCENT}">${escapeHtml(text)}</a>`;
-  }
-
-  /**
-   * Sends a YouTube signal to everyone, with a line of text, so that players
-   * without the extension see the text instead of a blank message.
-   *
-   * @param {string} action play, stop or volume.
-   * @param {object|null} tube What is playing.
-   * @param {string} html The line of text (trusted HTML).
-   * @returns {void}
-   */
-  function sendTube(action, tube, html) {
-    runtime.tubes += 1;
-    sendChat(
-      SCRIPT_NAME,
-      `<div style="${LINE_STYLE}">${html}</div><span style="display:none">${tubeParts(action, tube).join('|')}</span>`,
-      null,
-      { noarchive: true }
-    );
-  }
-
-  /**
-   * Whispers a player's extension what is needed to join: the YouTube item
-   * playing, and the session to listen to. It is answered even when there is
-   * neither, so that the player's panel knows the Mod is there.
-   *
-   * @param {string} target Whisper target.
-   * @param {object|null} tube YouTube item playing.
-   * @param {string} session Syrinscape session, or an empty string.
-   * @returns {void}
-   */
-  function sendJoin(target, tube, session) {
-    if (tube) {
-      whisperSignal(target, tubeParts('play', tube));
-    }
-    whisperSignal(target, ['SCENESCORELINK', SIGNAL_FORMAT, session]);
-  }
-
-  /**
-   * Sends everyone the way to listen. It is archived, so players can find it
-   * later.
-   *
-   * @param {string} session Syrinscape session.
-   * @param {string} html What to do (trusted HTML).
-   * @returns {void}
-   */
-  function sendLink(session, html) {
-    sendChat(
-      SCRIPT_NAME,
-      `<div style="${LINE_STYLE}">${html}</div><span style="display:none">SCENESCORELINK|${SIGNAL_FORMAT}|${session}</span>`
-    );
   }
 
   // Playlists: small named sets of sounds, each with its own volume and Play
@@ -14331,6 +14655,7 @@ const SceneScoreMod = (() => {
     volume: (raw) => clampNumber(raw, 0, 100),
     loop: (raw) => parseBoolean(raw),
     delay: (raw) => clampNumber(raw, 0, MAX_DELAY),
+    channel: (raw) => (CHANNELS.includes(toText(raw)) ? toText(raw) : null),
     name: (raw) => cleanName(raw, MAX_NAME) || null,
   };
 
@@ -14338,7 +14663,7 @@ const SceneScoreMod = (() => {
    * Changes one part of a sound.
    *
    * @param {object} sound Sound.
-   * @param {string} field volume, loop, delay (seconds) or name.
+   * @param {string} field volume, loop, delay (seconds), channel or name.
    * @param {*} raw New value.
    * @returns {{ok: boolean, error?: string, vars?: object}} Result.
    */
@@ -14673,6 +14998,7 @@ const SceneScoreMod = (() => {
    */
   function schedulePanel(everything = false) {
     sentSetup = everything ? '' : sentSetup;
+    scheduleChannels();
     if (!timer$1 && isConnected()) {
       timer$1 = setTimeout(send, DELAY_MS$1);
     }
@@ -16102,6 +16428,10 @@ const SceneScoreMod = (() => {
     );
     const command = `${COMMAND} sound ${playlist.id} ${sound.id}`;
     const source = escapeHtml(tr(`sources.${sound.source}`));
+    const channel = channelOf(playlist, sound);
+    const choices = [...new Set([channel, ...CHANNELS])].map(
+      (c) => `${queryText(tr(`channels.${c}`))},${c}`
+    );
     const buttons = [
       live ? go('stop', `${command} stop`) : run('play', `${command} play`),
       go('percent', `${command} volume ${askFrom('volume', PERCENTS, sound.volume)}`, {
@@ -16111,13 +16441,19 @@ const SceneScoreMod = (() => {
       go('delay', `${command} delay ${askFrom('delay', DELAYS, sound.delay || 0)}`, {
         delay: sound.delay || 0,
       }),
+      buildSecondaryButton(
+        tr(`channels.${channel}`),
+        `${command} channel ${query(tr('ask.channel'), ...choices)}`
+      ),
       go('rename', `${command} name ${ask('name', queryText(sound.name))}`),
       go('remove', `${command} remove`),
     ];
     // A long word, such as Перейменувати, would break in a third of the card.
-    const words = ['play', 'stop', 'loops', 'once', 'rename', 'remove'].flatMap((key) =>
-      tr(`buttons.${key}`).split(/\s/)
-    );
+    const labels = [
+      ...['play', 'stop', 'loops', 'once', 'rename', 'remove'].map((key) => tr(`buttons.${key}`)),
+      ...CHANNELS.map((c) => tr(`channels.${c}`)),
+    ];
+    const words = labels.flatMap((label) => label.split(/\s/));
     const isNarrow = words.every((word) => word.length <= LONGEST_WORD);
     return [
       line(`${escapeHtml(sound.name)} <span style="${SOURCE_STYLE}">(${source})</span>`),
@@ -16686,6 +17022,7 @@ const SceneScoreMod = (() => {
           volume: s.volume,
           loop: s.loop,
           delay: s.delay || 0,
+          channel: s.channel,
         })),
       })),
       triggers: triggers
@@ -16825,7 +17162,9 @@ const SceneScoreMod = (() => {
         report.left.push(`${playlist.name}: ${cleanName(s.name || s.ref, MAX_NAME)}`);
         return undefined;
       }
-      ['name', 'volume', 'loop', 'delay'].forEach((key) => changeSound(result.sound, key, s[key]));
+      ['name', 'volume', 'loop', 'delay', 'channel'].forEach((key) =>
+        changeSound(result.sound, key, s[key])
+      );
       return result.sound;
     });
     return { playlist, sounds: added };
@@ -17439,8 +17778,12 @@ const SceneScoreMod = (() => {
     const words = toText(msg.content).split(/\s+/).slice(1);
     const fromExtension = words[0] === 'ext';
     if (fromExtension && words[1] === 'link') {
-      // The one thing players may ask for.
+      // Players may ask for this, and for the channels below.
       onJoin(msg.playerid);
+      return;
+    }
+    if (fromExtension && words[1] === 'channels') {
+      addListener(msg.playerid);
       return;
     }
     if (!isGmOrMod(msg.playerid, API_PLAYER_ID)) {
@@ -17582,6 +17925,7 @@ const SceneScoreMod = (() => {
     const { notices } = getState();
     applyGlobalConfig();
     startRun();
+    recallListeners();
     startConductor();
     startEvents();
     on('chat:message', onChat);

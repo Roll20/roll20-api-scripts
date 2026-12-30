@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - Unreleased
+
+### Added
+
+- **Channels**: each sound is on the Music, Ambience, Effects or Voice channel, which the GM can change on the playlist's card. Sounds in background playlists start on Music, and sounds in effect playlists on Effects. With version 1.2.0 of the extension, each listener can set how loud each channel is for them.
+
 ## [1.1.0] - Unreleased
 
 ### Changed
