@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.5.0
- * Built: 2026-12-31T18:15:16.472Z
+ * Built: 2026-12-31T19:44:07.874Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -19414,7 +19414,8 @@ const SmartAoEMod = (() => {
       sayError(whisperString, tr('errors.cardGone', { count: MAX_CARDS }));
       return;
     }
-    const gm = single ? card.targets[Number(which)].gm : which === 'gm';
+    //when every result is the GM's, as with --whisperAll|gm, "all" means those
+    const gm = single ? card.targets[Number(which)].gm : which === 'gm' || card.targets.every((t) => t.gm);
     const reason = refusal(msg, card, { gm, single, undo });
     if (reason) {
       sayError(whisperString, reason);

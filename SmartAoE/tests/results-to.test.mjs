@@ -66,6 +66,28 @@ test('--whisperAll|gm sends one card to the GM, with every target on it', async 
   assert.ok(isGm(await run('!smartapply set r1 0 2')));
 });
 
+test('a player who types a command for a card the GM alone has is told so, not that it was applied', async () => {
+  const { cast, run, goblins } = await table();
+  await cast(burst(`${FAIL} --whisperAll|gm`));
+  const hp = () => goblins.map((g) => Number(g.get('bar1_value')));
+  const all = ['!smartapply r1 all', '!smartapply undo r1 all'];
+  const gmOnly = [...all, '!smartapply r1 gm', '!smartapply r1 0', '!smartapply undo r1 0', '!smartapply set r1 0 2'];
+  for (const who of ['p1', 'p2']) {
+    for (const command of gmOnly) {
+      assert.match(await run(command, who), /Only the GM can do that/, `${who}: ${command}`);
+    }
+  }
+  assert.deepEqual(hp(), [7, 7]);
+
+  //for the GM, "all" is every target of such a card
+  assert.ok(isGm(await run(all[0])));
+  assert.deepEqual(hp(), [3, 3]);
+  assert.match(await run(all[0]), /applied already/);
+  assert.match(await run(all[0], 'p1'), /Only the GM can do that/);
+  await run(all[1]);
+  assert.deepEqual(hp(), [7, 7]);
+});
+
 test('with --autoApply and no targets everything still goes to the GM alone', async () => {
   const { cast } = await table();
   const applied = await cast(burst(`${FAIL} --whisperAll|gm --autoApply|true`));

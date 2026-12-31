@@ -419,7 +419,8 @@ export const handleCardButton = function (msg, { undo, cardID, which }) {
     sayError(whisperString, tr('errors.cardGone', { count: MAX_CARDS }));
     return;
   }
-  const gm = single ? card.targets[Number(which)].gm : which === 'gm';
+  //when every result is the GM's, as with --whisperAll|gm, "all" means those
+  const gm = single ? card.targets[Number(which)].gm : which === 'gm' || card.targets.every((t) => t.gm);
   const reason = refusal(msg, card, { gm, single, undo });
   if (reason) {
     sayError(whisperString, reason);
