@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Recupera',
     bringAllBack: 'Recupera-les totes',
     evasion: 'Evasió',
+    giveBackSlot: 'Torna l’espai',
+    giveBack: 'Torna',
   },
   values: {
     on: 'Activat',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Regles de 2014',
         2024: 'Regles de 2024',
       },
+    },
+    spellSlots: {
+      label: 'Espais d’encanteri',
+      desc: 'Pregunta quin espai d’encanteri s’ha de gastar quan es tria un encanteri del menú de plantilles, i el marca al full del llançador (fulls de D&D 5e). «Cap espai» no gasta res. Una ordre escrita només gasta un espai amb --slot.',
     },
     showReadyMessage: {
       label: 'Mostra el missatge d’inici en carregar',
@@ -151,6 +157,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Espai d’encanteri per a {name}',
+    level: 'Nivell {level}',
+    slots: 'Espais de nivell {level}',
+    none: 'Cap espai',
+  },
   evasion: {
     evasion: 'Evasió',
     improved: 'Evasió millorada',
@@ -205,6 +217,9 @@ const TRANSLATION = {
     leftOut: '{name} queda fora d’Aplica-ho tot',
     resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
     resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
+    notTriggered: '{alias}: {cost} gastat en una àrea que s’ha eliminat abans d’activar-la.',
+    gaveBack: '{alias}: {cost} tornat.',
+    nothingToGiveBack: '{alias}: no hi ha res a tornar, perquè ja no n’hi ha cap de gastat.',
     coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
     coneFloat:
       'Un con comença al llançador i no pot ser flotant, així que es fa servir un con de 90°. Per a un con de D&D 5e, fes servir --aoeType|5econe.',
@@ -257,6 +272,11 @@ const TRANSLATION = {
     resourceLimit: 'No s’ha trobat el límit de {alias} ("{limit}") o no és un nombre{shown}.',
     resourceWrite:
       'No s’ha pogut actualitzar {alias} ("{name}") al full de personatge, així que no s’ha creat l’AoE. Pot ser que el full de personatge no deixi que els Mods el canviïn.',
+    giveBackWrite: 'No s’ha pogut tornar {alias} ("{name}"). Potser el full no deixa que els Mods ho canviïn.',
+    giveBackGone: 'No hi ha res a tornar: ja s’ha tornat, o el missatge és massa antic.',
+    slotLevel: 'Escriu de --slot|{level} a --slot|9 per a {name}, --slot|ask perquè t’ho pregunti, o --slot|none.',
+    slotNotUsed: '{name} no fa servir cap espai d’encanteri aquí. Per a qualsevol altre cost, fes servir --resource.',
+    slotGone: 'Aquesta pregunta és massa antiga, o la seva àrea ja s’ha col·locat. Torna a triar l’encanteri.',
     notEnoughUp: 'No hi ha prou {alias}! {alias} gastat = {current} de {limit}, cost = {cost}',
     notEnoughDown: 'No hi ha prou {alias}! {alias} actual = {current}, cost = {cost}',
     createFailed: 'Roll20 no ha pogut crear el dibuix de l’AoE, així que no s’ha creat l’AoE.',
@@ -334,6 +354,7 @@ const TRANSLATION = {
       usage: [
         'Menú: `!smartaoe spells` (afegeix `2014`, `2024`, `tce` o `all` per a una altra llista), o la macro AoESpells creada amb `!smartaoe spells macro`.',
         'Un encanteri: `!smartaoe spell fireball`, amb els teus paràmetres al darrere, per exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Espais d’encanteri: afegeix `--slot|3` per gastar un espai d’aquell nivell del full del llançador, o `--slot|ask` perquè t’ho pregunti. Activa l’opció Espais d’encanteri perquè ho pregunti cada encanteri del menú. Els trucs, els trets de classe i Dragon’s Breath no ho pregunten mai. Els espais de Pact Magic del full del 2024 no es poden gastar amb `--slot` ni `--resource`: el full no dona als Mods cap nom per a ells.',
         'Si no hi afegiu res, la targeta de resultats només mostra qui és dins de l’àrea, amb guions en lloc de tirades.',
         'Els encanteris marcats amb ⟳ creen una àrea que perdura: activa-la per a una criatura que hi entri o hi comenci el torn amb Trigger-Target (`!smartquery`). Els altres es treuen un cop activats.',
         'Els cubs i les esferes floten: mou la fitxa de control per col·locar-los. Les emanacions es mouen amb el llançador.',
@@ -477,6 +498,11 @@ const TRANSLATION = {
           values:
             'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai d’encanteri) que gasta el llançador. Baixa fins a 0 o, amb un límit (un nombre, max o un atribut), puja fins a aquest límit. Els espais d’encanteri del full de personatge 2024 (lvlN_slots_expended) pugen fins a lvlN_slots_total sense límit',
           def: 'cost 1',
+        },
+        slot: {
+          values:
+            'només amb !smartaoe spell: el nivell de l’espai d’encanteri que es gasta (3), ask perquè t’ho pregunti, o none. Si l’àrea s’elimina abans d’activar-la, se t’ofereix tornar l’espai',
+          def: 'cap',
         },
         globalDamage: {
           values:

@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: '戻す',
     bringAllBack: 'すべて戻す',
     evasion: '身かわし',
+    giveBackSlot: 'スロットを戻す',
+    giveBack: '戻す',
   },
   values: {
     on: 'オン',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014 ルール',
         2024: '2024 ルール',
       },
+    },
+    spellSlots: {
+      label: '呪文スロット',
+      desc: '呪文テンプレートのメニューで呪文を選んだとき、どの呪文スロットを使うかを尋ね、術者のシートに反映します（D&D 5e のシート）。「スロットなし」は何も消費しません。入力したコマンドは --slot を付けたときだけスロットを消費します。',
     },
     showReadyMessage: {
       label: '起動時に準備完了メッセージを表示',
@@ -149,6 +155,12 @@ const TRANSLATION = {
       tce: 'ターシャ',
     },
   },
+  slots: {
+    question: '{name} の呪文スロット',
+    level: 'レベル {level}',
+    slots: 'レベル {level} スロット',
+    none: 'スロットなし',
+  },
   evasion: {
     evasion: '身かわし',
     improved: '身かわし強化',
@@ -202,6 +214,9 @@ const TRANSLATION = {
     leftOut: '{name} は「すべて適用」の対象から外れます',
     resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
     resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
+    notTriggered: '{alias}：発動前に削除された範囲に {cost} を使っています。',
+    gaveBack: '{alias}：{cost} を戻しました。',
+    nothingToGiveBack: '{alias}：使用済みのものがもうないため、戻すものはありません。',
     coneWidth: '円錐形の幅を求められなかったため、90°の円錐形を使います。',
     coneFloat:
       '円錐形は術者から始まり、浮動にはできないため、90°の円錐形を使います。D&D 5e の円錐形には --aoeType|5econe を使ってください。',
@@ -252,6 +267,12 @@ const TRANSLATION = {
     resourceLimit: '{alias} の上限（「{limit}」）が見つからないか、数値ではありません{shown}。',
     resourceWrite:
       'シートの {alias}（「{name}」）を更新できなかったため、AoE は作成されませんでした。シートが Mod による変更を許可していない可能性があります。',
+    giveBackWrite: '{alias}（"{name}"）を戻せませんでした。シートが Mod による変更を許可していない可能性があります。',
+    giveBackGone: '戻すものはありません。すでに戻したか、メッセージが古すぎます。',
+    slotLevel:
+      '{name} には --slot|{level} から --slot|9、尋ねてほしいときは --slot|ask、または --slot|none と書いてください。',
+    slotNotUsed: '{name} はここでは呪文スロットを使いません。ほかの消費には --resource を使ってください。',
+    slotGone: 'その質問は古すぎるか、範囲がすでに配置されています。もう一度呪文を選んでください。',
     notEnoughUp: '{alias} が足りません！ {alias} 使用済み = {limit} 中 {current}、コスト = {cost}',
     notEnoughDown: '{alias} が足りません！ 現在の {alias} = {current}、コスト = {cost}',
     createFailed: 'Roll20 が AoE の図形を作成できなかったため、AoE は作成されませんでした。',
@@ -329,6 +350,7 @@ const TRANSLATION = {
       usage: [
         'メニュー：`!smartaoe spells`（別のリストには `2014`、`2024`、`tce` または `all` を付けます）、または `!smartaoe spells macro` で作られる AoESpells マクロ。',
         '1 つの呪文：`!smartaoe spell fireball` の後に自分のパラメーターを付けます。例：`!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+        '呪文スロット：`--slot|3` を付けると術者のシートからそのレベルのスロットを消費し、`--slot|ask` を付けると尋ねられます。「呪文スロット」の設定をオンにすると、メニューのすべての呪文で尋ねられます。初級呪文、クラス特徴、Dragon’s Breath では尋ねられません。2024年版シートの Pact Magic のスロットは `--slot` でも `--resource` でも消費できません。シートが Mod にその名前を提供していないためです。',
         '何も追加しない場合、結果カードには範囲内にいる対象だけが表示され、ロールの代わりにダッシュが入ります。',
         '⟳ の付いた呪文は持続する範囲を作ります。範囲に入ったクリーチャーや範囲内でターンを開始したクリーチャーに対して、Trigger-Target（`!smartquery`）で発動させてください。それ以外は発動すると消えます。',
         '立方体と球形は浮動します。コントロール・トークンを動かして配置してください。放射は術者と一緒に動きます。',
@@ -449,6 +471,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit：術者が消費するリソース（例：呪文スロット）。0 まで減っていくか、上限（数値、max または属性）があればそこまで増えていきます。2024 シートの呪文スロット（lvlN_slots_expended）は上限なしで lvlN_slots_total まで増えます',
           def: 'コスト 1',
+        },
+        slot: {
+          values:
+            '!smartaoe spell でのみ使用：消費する呪文スロットのレベル（3）、尋ねてほしいときは ask、または none。範囲が発動前に削除されると、スロットを戻すか提案されます',
+          def: 'none',
         },
         globalDamage: {
           values:

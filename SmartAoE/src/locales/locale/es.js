@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Recuperar',
     bringAllBack: 'Recuperar todas',
     evasion: 'Evasión',
+    giveBackSlot: 'Devolver espacio',
+    giveBack: 'Devolver',
   },
   values: {
     on: 'Activado',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Reglas de 2014',
         2024: 'Reglas de 2024',
       },
+    },
+    spellSlots: {
+      label: 'Espacios de conjuro',
+      desc: 'Pregunta qué espacio de conjuro gastar al elegir un conjuro en el menú de plantillas y lo marca en la hoja del lanzador (hojas de D&D 5e). «Sin espacio» no gasta nada. Una orden escrita solo gasta un espacio con --slot.',
     },
     showReadyMessage: {
       label: 'Mostrar el mensaje de inicio al cargar',
@@ -151,6 +157,12 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  slots: {
+    question: 'Espacio de conjuro para {name}',
+    level: 'Nivel {level}',
+    slots: 'Espacios de nivel {level}',
+    none: 'Sin espacio',
+  },
   evasion: {
     evasion: 'Evasión',
     improved: 'Evasión mejorada',
@@ -205,6 +217,9 @@ const TRANSLATION = {
     leftOut: '{name} queda fuera de Aplicar todo',
     resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
     resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
+    notTriggered: '{alias}: {cost} gastado en un área que se eliminó antes de activarse.',
+    gaveBack: '{alias}: {cost} devuelto.',
+    nothingToGiveBack: '{alias}: no hay nada que devolver, porque ya no hay ninguno gastado.',
     coneWidth: 'No se pudo calcular la anchura del cono, así que se usa un cono de 90°.',
     coneFloat:
       'Un cono empieza en el lanzador y no puede ser flotante, así que se usa un cono de 90°. Para un cono de D&D 5e, usa --aoeType|5econe.',
@@ -254,6 +269,11 @@ const TRANSLATION = {
     resourceLimit: 'No se encontró el límite de {alias} («{limit}») o no es un número{shown}.',
     resourceWrite:
       'No se pudo actualizar {alias} («{name}») en la hoja, así que no se creó el área. Puede que la hoja no permita que los Mods lo cambien.',
+    giveBackWrite: 'No se pudo devolver {alias} ("{name}"). Puede que la hoja no deje que los Mods lo cambien.',
+    giveBackGone: 'No hay nada que devolver: ya se devolvió, o el mensaje es demasiado antiguo.',
+    slotLevel: 'Escribe de --slot|{level} a --slot|9 para {name}, --slot|ask para que te pregunte, o --slot|none.',
+    slotNotUsed: '{name} no usa un espacio de conjuro aquí. Para cualquier otro coste, usa --resource.',
+    slotGone: 'Esa pregunta es demasiado antigua, o su área ya se ha colocado. Elige el conjuro otra vez.',
     notEnoughUp: '¡No hay suficiente {alias}! {alias} gastado = {current} de {limit}, coste = {cost}',
     notEnoughDown: '¡No hay suficiente {alias}! {alias} actual = {current}, coste = {cost}',
     createFailed: 'Roll20 no pudo crear el dibujo del área, así que no se creó el área.',
@@ -331,6 +351,7 @@ const TRANSLATION = {
       usage: [
         'Menú: `!smartaoe spells` (añade `2014`, `2024`, `tce` o `all` para otra lista), o la macro AoESpells que crea `!smartaoe spells macro`.',
         'Un conjuro: `!smartaoe spell fireball`, con tus propios parámetros detrás, por ejemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Espacios de conjuro: añade `--slot|3` para gastar un espacio de ese nivel de la hoja del lanzador, o `--slot|ask` para que te pregunte. Activa el ajuste Espacios de conjuro para que pregunte cada conjuro del menú. Los trucos, los rasgos de clase y Dragon’s Breath nunca preguntan. Los espacios de Pact Magic de la hoja de 2024 no se pueden gastar con `--slot` ni con `--resource`: la hoja no da a los Mods ningún nombre para ellos.',
         'Si no se añade nada, la tarjeta de resultados solo muestra quién está dentro del área, con guiones en lugar de tiradas.',
         'Los conjuros marcados con ⟳ crean un área que dura: actívala para una criatura que entre en ella o empiece su turno dentro con Trigger-Target (`!smartquery`). Los demás se quitan al activarse.',
         'Los cubos y las esferas flotan: mueve la ficha de control para colocarlos. Las emanaciones se mueven con el lanzador.',
@@ -468,6 +489,11 @@ const TRANSLATION = {
           values:
             'nombreAtributo, coste, alias, límite: un recurso (p. ej. un espacio de conjuro) que gasta el lanzador. Baja hasta 0 o, con un límite (un número, max o un atributo), sube hasta ese límite. Los espacios de conjuro de la hoja de 2024 (lvlN_slots_expended) suben hasta lvlN_slots_total sin límite',
           def: 'coste 1',
+        },
+        slot: {
+          values:
+            'solo con !smartaoe spell: el nivel del espacio de conjuro que se gasta (3), ask para que te pregunte, o none. Si el área se elimina antes de activarse, se te ofrece devolver el espacio',
+          def: 'ninguno',
         },
         globalDamage: {
           values:

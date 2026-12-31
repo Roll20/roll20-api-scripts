@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Trazer de volta',
     bringAllBack: 'Trazer todos de volta',
     evasion: 'Evasão',
+    giveBackSlot: 'Devolver o espaço',
+    giveBack: 'Devolver',
   },
   values: {
     on: 'Ativado',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Regras de 2014',
         2024: 'Regras de 2024',
       },
+    },
+    spellSlots: {
+      label: 'Espaços de feitiço',
+      desc: 'Pergunta que espaço de feitiço gastar quando se escolhe um feitiço no menu de modelos, e assinala-o na ficha do conjurador (fichas de D&D 5e). “Sem espaço” não gasta nada. Um comando escrito só gasta um espaço com --slot.',
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de pronto ao carregar',
@@ -151,6 +157,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Espaço de feitiço para {name}',
+    level: 'Nível {level}',
+    slots: 'Espaços de nível {level}',
+    none: 'Sem espaço',
+  },
   evasion: {
     evasion: 'Evasão',
     improved: 'Evasão Melhorada',
@@ -205,6 +217,9 @@ const TRANSLATION = {
     leftOut: '{name} fica de fora de Aplicar tudo',
     resourceSpentUp: '{alias}: {cost} gasto(s). Agora {value} de {limit} gastos.',
     resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
+    notTriggered: '{alias}: {cost} gasto numa área removida antes de ser acionada.',
+    gaveBack: '{alias}: {cost} devolvido.',
+    nothingToGiveBack: '{alias}: nada a devolver, porque já não há nenhum gasto.',
     coneWidth: 'Não foi possível calcular a largura do cone, por isso é usado um cone de 90°.',
     coneFloat:
       'Um cone começa no conjurador e não pode ser flutuante, por isso é usado um cone de 90°. Para um cone de D&D 5e, use --aoeType|5econe.',
@@ -254,6 +269,11 @@ const TRANSLATION = {
     resourceLimit: 'O limite de {alias} ("{limit}") não foi encontrado ou não é um número{shown}.',
     resourceWrite:
       'Não foi possível atualizar {alias} ("{name}") na ficha, por isso a AoE não foi criada. A ficha pode não deixar os Mods alterá-lo.',
+    giveBackWrite: 'Não foi possível devolver {alias} ("{name}"). A ficha pode não deixar os Mods alterá-lo.',
+    giveBackGone: 'Não há nada a devolver: já foi devolvido, ou a mensagem é demasiado antiga.',
+    slotLevel: 'Escreva de --slot|{level} a --slot|9 para {name}, --slot|ask para lhe ser perguntado, ou --slot|none.',
+    slotNotUsed: '{name} não usa um espaço de feitiço aqui. Para qualquer outro custo, use --resource.',
+    slotGone: 'Essa pergunta é demasiado antiga, ou a sua área já foi colocada. Escolha o feitiço outra vez.',
     notEnoughUp: '{alias} insuficiente! {alias} gasto = {current} de {limit}, custo = {cost}',
     notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
     createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, por isso a AoE não foi criada.',
@@ -331,6 +351,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (acrescente `2014`, `2024`, `tce` ou `all` para outra lista), ou a macro AoESpells criada por `!smartaoe spells macro`.',
         'Um feitiço: `!smartaoe spell fireball`, com os seus parâmetros a seguir, por exemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Espaços de feitiço: acrescente `--slot|3` para gastar um espaço desse nível da ficha do conjurador, ou `--slot|ask` para lhe ser perguntado. Ligue a definição Espaços de feitiço para que cada feitiço do menu pergunte. Os truques, as características de classe e Dragon’s Breath nunca perguntam. Os espaços de Pact Magic da ficha de 2024 não podem ser gastos com `--slot` nem com `--resource`: a ficha não dá aos Mods um nome para eles.',
         'Sem acrescentar nada, o cartão de resultados mostra apenas quem está dentro da área, com traços em vez de lançamentos.',
         'Os feitiços marcados com ⟳ criam uma área que perdura: ative-a para uma criatura que entre nela ou comece o turno nela com Trigger-Target (`!smartquery`). Os outros são removidos depois de ativados.',
         'Cubos e esferas flutuam: mova o token de controlo para os colocar. As emanações movem-se com o conjurador.',
@@ -469,6 +490,11 @@ const TRANSLATION = {
           values:
             'nomeDoAtributo, custo, alcunha, limite: um recurso (por exemplo um espaço de feitiço) que o conjurador gasta. Conta para baixo até 0 ou, com um limite (um número, max ou um atributo), conta para cima até ele. Os espaços de feitiço da ficha 2024 (lvlN_slots_expended) contam até lvlN_slots_total sem limite',
           def: 'custo 1',
+        },
+        slot: {
+          values:
+            'só com !smartaoe spell: o nível do espaço de feitiço a gastar (3), ask para lhe ser perguntado, ou none. Se a área for removida antes de ser acionada, é-lhe proposta a devolução do espaço',
+          def: 'nenhum',
         },
         globalDamage: {
           values:

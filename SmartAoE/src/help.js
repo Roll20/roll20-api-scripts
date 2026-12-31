@@ -118,6 +118,7 @@ export const HANDOUT_PARAMS = {
     defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
     rules: '--resistanceRule / --vulnerableRule',
     resource: '--resource',
+    slot: '--slot',
     globalDamage: '--globalDamage',
     conditions: '--conditionFail / --conditionPass',
     zeroHP: '--zeroHPmarker / --removeAtZero',

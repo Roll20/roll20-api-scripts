@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Vrátit',
     bringAllBack: 'Vrátit všechny',
     evasion: 'Uhýbání',
+    giveBackSlot: 'Vrátit pozici',
+    giveBack: 'Vrátit',
   },
   values: {
     on: 'Zap.',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Pravidla 2014',
         2024: 'Pravidla 2024',
       },
+    },
+    spellSlots: {
+      label: 'Pozice kouzel',
+      desc: 'Zeptat se, kterou pozici kouzla utratit, když se kouzlo vybere z nabídky šablon, a odškrtnout ji v deníku sesilatele (deníky D&D 5e). „Bez pozice“ neutratí nic. Napsaný příkaz utratí pozici jen s --slot.',
     },
     showReadyMessage: {
       label: 'Zobrazit zprávu o připravenosti při načtení',
@@ -148,6 +154,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Pozice kouzla pro {name}',
+    level: 'Úroveň {level}',
+    slots: 'Pozice {level}. úrovně',
+    none: 'Bez pozice',
+  },
   evasion: {
     evasion: 'Uhýbání',
     improved: 'Zdokonalené uhýbání',
@@ -199,6 +211,9 @@ const TRANSLATION = {
     leftOut: '{name}: cíl se při „Použít vše“ vynechá',
     resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
     resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
+    notTriggered: '{alias}: {cost} použito na oblast, která byla odstraněna před spuštěním.',
+    gaveBack: '{alias}: {cost} vráceno.',
+    nothingToGiveBack: '{alias}: není co vrátit, protože už žádná není použitá.',
     coneWidth: 'Šířku kuželu nebylo možné zjistit, proto je použit kužel 90°.',
     coneFloat:
       'Kužel začíná u sesilatele a nemůže být plovoucí, proto je použit kužel 90°. Pro kužel D&D 5e použij --aoeType|5econe.',
@@ -246,6 +261,11 @@ const TRANSLATION = {
     resourceLimit: 'Limit pro {alias} („{limit}“) nebyl nalezen nebo není číslo{shown}.',
     resourceWrite:
       '{alias} („{name}“) se na deníku postavy nepodařilo aktualizovat, proto AoE nebylo vytvořeno. Deník možná Modům změnu nedovolí.',
+    giveBackWrite: 'Nepodařilo se vrátit {alias} ("{name}"). Deník možná nedovoluje Modům změnu.',
+    giveBackGone: 'Není co vrátit: už to bylo vráceno, nebo je zpráva příliš stará.',
+    slotLevel: 'Pro {name} napiš --slot|{level} až --slot|9, --slot|ask pro dotaz, nebo --slot|none.',
+    slotNotUsed: '{name} zde nepoužívá pozici kouzla. Pro cokoli jiného, co stojí, použij --resource.',
+    slotGone: 'Ta otázka je příliš stará, nebo už její oblast byla umístěna. Vyber kouzlo znovu.',
     notEnoughUp: 'Nedostatek {alias}! Použito {alias} = {current} z {limit}, cena = {cost}',
     notEnoughDown: 'Nedostatek {alias}! Současně {alias} = {current}, cena = {cost}',
     createFailed: 'Roll20 nemohl vytvořit kresbu AoE, proto AoE nebylo vytvořeno.',
@@ -321,6 +341,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (pro jiný seznam přidej `2014`, `2024`, `tce` nebo `all`), nebo makro AoESpells vytvořené příkazem `!smartaoe spells macro`.',
         'Jedno kouzlo: `!smartaoe spell fireball`, s vlastními parametry za ním, například `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Pozice kouzel: přidej `--slot|3` a utratí se pozice této úrovně z deníku sesilatele, nebo `--slot|ask` pro dotaz. Zapni nastavení Pozice kouzel, aby se ptalo každé kouzlo v nabídce. Triky, schopnosti povolání a Dragon’s Breath se neptají nikdy. Pozice Pact Magic v deníku 2024 nejde utratit pomocí `--slot` ani `--resource`: deník pro ně Modům nedává žádný název.',
         'Když nic nepřidáte, karta výsledků ukáže jen to, kdo je uvnitř oblasti, s pomlčkami místo hodů.',
         'Kouzla označená ⟳ vytvářejí trvající oblast: spouštěj ji pro tvora, který do ní vstoupí nebo v ní začne tah, pomocí Trigger-Target (`!smartquery`). Ostatní po spuštění zmizí.',
         'Krychle a koule plovou: umísti je posunutím ovládacího žetonu. Emanace se pohybují se sesilatelem.',
@@ -445,6 +466,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit: zdroj (např. pozice kouzla), který sesilatel utrácí. Odpočítává se k 0, nebo s limitem (číslo, max nebo atribut) přičítá až k němu. Pozice kouzel deníku 2024 (lvlN_slots_expended) přičítají až k lvlN_slots_total bez limitu',
           def: 'cena 1',
+        },
+        slot: {
+          values:
+            'jen s !smartaoe spell: úroveň pozice kouzla, která se utratí (3), ask pro dotaz, nebo none. Když se oblast odstraní před spuštěním, nabídne se ti vrácení pozice',
+          def: 'žádné',
         },
         globalDamage: {
           values:

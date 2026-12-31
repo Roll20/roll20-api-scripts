@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Przywróć',
     bringAllBack: 'Przywróć wszystkie',
     evasion: 'Unikanie',
+    giveBackSlot: 'Zwróć komórkę',
+    giveBack: 'Zwróć',
   },
   values: {
     on: 'Wł.',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Zasady 2014',
         2024: 'Zasady 2024',
       },
+    },
+    spellSlots: {
+      label: 'Komórki czarów',
+      desc: 'Pytaj, którą komórkę czaru zużyć, gdy czar jest wybierany z menu szablonów, i odznacz ją na karcie czarującego (karty D&D 5e). „Bez komórki” nie zużywa niczego. Wpisane polecenie zużywa komórkę tylko z --slot.',
     },
     showReadyMessage: {
       label: 'Pokazuj komunikat gotowości przy starcie',
@@ -148,6 +154,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Komórka czaru dla: {name}',
+    level: 'Krąg {level}',
+    slots: 'Komórki kręgu {level}',
+    none: 'Bez komórki',
+  },
   evasion: {
     evasion: 'Unikanie',
     improved: 'Doskonalsze unikanie',
@@ -199,6 +211,9 @@ const TRANSLATION = {
     leftOut: '{name}: cel pomijany przez „Zastosuj wszystko”',
     resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
     resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
+    notTriggered: '{alias}: zużyto {cost} na obszar usunięty przed wyzwoleniem.',
+    gaveBack: '{alias}: zwrócono {cost}.',
+    nothingToGiveBack: '{alias}: nie ma czego zwracać, bo nic już nie jest zużyte.',
     coneWidth: 'Nie udało się ustalić szerokości stożka, więc użyto stożka 90°.',
     coneFloat:
       'Stożek zaczyna się przy czarującym i nie może być pływający, więc użyto stożka 90°. Dla stożka D&D 5e użyj --aoeType|5econe.',
@@ -247,6 +262,11 @@ const TRANSLATION = {
     resourceLimit: 'Nie znaleziono limitu dla {alias} („{limit}”) albo nie jest on liczbą{shown}.',
     resourceWrite:
       'Nie udało się zaktualizować {alias} („{name}”) na karcie postaci, więc AoE nie zostało utworzone. Karta może nie pozwalać Modom tego zmieniać.',
+    giveBackWrite: 'Nie udało się zwrócić: {alias} ("{name}"). Karta może nie pozwalać Modom na zmianę.',
+    giveBackGone: 'Nie ma czego zwracać: już zwrócono albo wiadomość jest zbyt stara.',
+    slotLevel: 'Dla {name} wpisz od --slot|{level} do --slot|9, --slot|ask, aby otrzymać pytanie, albo --slot|none.',
+    slotNotUsed: '{name} nie zużywa tu komórki czaru. Do każdego innego kosztu użyj --resource.',
+    slotGone: 'To pytanie jest zbyt stare albo jego obszar już umieszczono. Wybierz czar ponownie.',
     notEnoughUp: 'Za mało {alias}! Zużyto {alias} = {current} z {limit}, koszt = {cost}',
     notEnoughDown: 'Za mało {alias}! Obecnie {alias} = {current}, koszt = {cost}',
     createFailed: 'Roll20 nie mógł utworzyć rysunku AoE, więc AoE nie zostało utworzone.',
@@ -323,6 +343,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (dodaj `2014`, `2024`, `tce` albo `all`, aby wybrać inną listę) albo makro AoESpells utworzone przez `!smartaoe spells macro`.',
         'Jeden czar: `!smartaoe spell fireball`, z własnymi parametrami po nim, na przykład `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Komórki czarów: dodaj `--slot|3`, aby zużyć komórkę tego kręgu z karty czarującego, albo `--slot|ask`, aby otrzymać pytanie. Włącz ustawienie Komórki czarów, aby pytał każdy czar z menu. Sztuczki, zdolności klasowe i Dragon’s Breath nigdy nie pytają. Komórek Pact Magic z karty 2024 nie można zużyć przez `--slot` ani `--resource`: karta nie podaje Modom ich nazwy.',
         'Jeśli nic nie dodasz, karta wyników pokaże tylko, kto jest w obszarze, z kreskami zamiast rzutów.',
         'Czary oznaczone ⟳ tworzą trwały obszar: wyzwalaj go dla stworzenia, które w niego wchodzi lub zaczyna w nim turę, przez Trigger-Target (`!smartquery`). Pozostałe znikają po wyzwoleniu.',
         'Sześciany i kule pływają: przesuń żeton sterujący, aby je umieścić. Emanacje poruszają się razem z czarującym.',
@@ -453,6 +474,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit: zasób (np. komórka czarów), który wydaje czarujący. Odlicza w dół do 0 albo, z limitem (liczba, max lub atrybut), w górę do niego. Komórki czarów z karty 2024 (lvlN_slots_expended) liczą w górę do lvlN_slots_total bez limitu',
           def: 'koszt 1',
+        },
+        slot: {
+          values:
+            'tylko z !smartaoe spell: krąg komórki czaru do zużycia (3), ask, aby otrzymać pytanie, albo none. Jeśli obszar zostanie usunięty przed wyzwoleniem, pojawi się propozycja zwrotu komórki',
+          def: 'brak',
         },
         globalDamage: {
           values:

@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Visszahozás',
     bringAllBack: 'Összes visszahozása',
     evasion: 'Kitérés',
+    giveBackSlot: 'Hely visszaadása',
+    giveBack: 'Visszaadás',
   },
   values: {
     on: 'Be',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014-es szabályok',
         2024: '2024-es szabályok',
       },
+    },
+    spellSlots: {
+      label: 'Varázslathelyek',
+      desc: 'Megkérdezi, melyik varázslathelyet költse el, amikor a sablonmenüből választasz varázslatot, és lehúzza a varázsló lapjáról (D&D 5e lapok). A „Nincs hely” semmit sem költ. A beírt parancs csak --slot esetén költ helyet.',
     },
     showReadyMessage: {
       label: 'A „kész” üzenet megjelenítése betöltéskor',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Varázslathely: {name}',
+    level: '{level}. szint',
+    slots: '{level}. szintű helyek',
+    none: 'Nincs hely',
+  },
   evasion: {
     evasion: 'Kitérés',
     improved: 'Fejlett kitérés',
@@ -204,6 +216,9 @@ const TRANSLATION = {
     leftOut: '{name} kimarad az „Összes alkalmazása” műveletből',
     resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
     resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
+    notTriggered: '{alias}: {cost} elköltve egy területre, amelyet kiváltás előtt eltávolítottak.',
+    gaveBack: '{alias}: {cost} visszaadva.',
+    nothingToGiveBack: '{alias}: nincs mit visszaadni, mert már egy sincs elköltve.',
     coneWidth: 'Nem sikerült kiszámítani a kúp szélességét, ezért 90°-os kúpot használ.',
     coneFloat:
       'A kúp a varázslónál kezdődik, és nem lebeghet, ezért 90°-os kúpot használ. D&D 5e kúphoz használd ezt: --aoeType|5econe.',
@@ -252,6 +267,12 @@ const TRANSLATION = {
     resourceLimit: 'A(z) {alias} korlátja („{limit}”) nem található, vagy nem szám{shown}.',
     resourceWrite:
       'Nem sikerült frissíteni a(z) {alias} („{name}”) értékét a lapon, ezért az AoE nem jött létre. Lehet, hogy a lap nem engedi, hogy Modok módosítsák.',
+    giveBackWrite: 'Nem sikerült visszaadni: {alias} ("{name}"). Lehet, hogy a lap nem engedi a Modoknak a módosítást.',
+    giveBackGone: 'Nincs mit visszaadni: már vissza lett adva, vagy túl régi az üzenet.',
+    slotLevel:
+      'A(z) {name} varázslathoz írj --slot|{level} és --slot|9 közötti értéket, --slot|ask-ot a kérdéshez, vagy --slot|none-t.',
+    slotNotUsed: 'A(z) {name} itt nem használ varázslathelyet. Minden más költséghez használd a --resource paramétert.',
+    slotGone: 'Ez a kérdés túl régi, vagy a területe már le lett helyezve. Válaszd ki újra a varázslatot.',
     notEnoughUp: 'Nincs elég {alias}! Felhasznált {alias} = {current} / {limit}, költség = {cost}',
     notEnoughDown: 'Nincs elég {alias}! Jelenlegi {alias} = {current}, költség = {cost}',
     createFailed: 'A Roll20 nem tudta létrehozni az AoE rajzát, ezért az AoE nem jött létre.',
@@ -329,6 +350,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (más listához írd hozzá: `2014`, `2024`, `tce` vagy `all`), vagy a `!smartaoe spells macro` által készített AoESpells makró.',
         'Egy varázslat: `!smartaoe spell fireball`, utána a saját paramétereiddel, például `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Varázslathelyek: a `--slot|3` egy ilyen szintű helyet költ el a varázsló lapjáról, a `--slot|ask` pedig megkérdez. Kapcsold be a Varázslathelyek beállítást, hogy a menü minden varázslata kérdezzen. A cantripek, a kasztképességek és a Dragon’s Breath sosem kérdeznek. A 2024-es lap Pact Magic helyei nem költhetők el sem a `--slot`, sem a `--resource` paraméterrel: a lap nem ad nekik nevet a Modok számára.',
         'Ha semmit sem ad hozzá, az eredménykártya csak azt mutatja, ki van a területen belül, dobások helyett gondolatjelekkel.',
         'A ⟳ jelű varázslatok tartós területet hoznak létre: váltsd ki egy lényre, amely belép vagy ott kezdi a körét, a Trigger-Target segítségével (`!smartquery`). A többi kiváltás után eltűnik.',
         'A kockák és gömbök lebegnek: a vezérlőtoken mozgatásával helyezd el őket. A kisugárzások (emanations) a varázslóval együtt mozognak.',
@@ -464,6 +486,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit: a varázsló által elköltött erőforrás (pl. varázslathely). 0-ig számol lefelé, vagy korláttal (szám, max vagy attribútum) felfelé addig. A 2024-es lap varázslathelyei (lvlN_slots_expended) korlát nélkül is lvlN_slots_total-ig számolnak felfelé',
           def: 'költség 1',
+        },
+        slot: {
+          values:
+            'csak a !smartaoe spell paranccsal: az elköltendő varázslathely szintje (3), ask a kérdéshez, vagy none. Ha a területet kiváltás előtt eltávolítják, felajánlja a hely visszaadását',
+          def: 'nincs',
         },
         globalDamage: {
           values:

@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Remettre',
     bringAllBack: 'Tout remettre',
     evasion: 'Esquive totale',
+    giveBackSlot: 'Rendre l’emplacement',
+    giveBack: 'Rendre',
   },
   values: {
     on: 'Activé',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Règles 2014',
         2024: 'Règles 2024',
       },
+    },
+    spellSlots: {
+      label: 'Emplacements de sorts',
+      desc: 'Demande quel emplacement de sort dépenser quand un sort est choisi dans le menu des modèles, et le coche sur la fiche du lanceur (fiches D&D 5e). « Aucun emplacement » ne dépense rien. Une commande tapée ne dépense un emplacement qu’avec --slot.',
     },
     showReadyMessage: {
       label: 'Afficher le message de démarrage au chargement',
@@ -151,6 +157,12 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  slots: {
+    question: 'Emplacement de sort pour {name}',
+    level: 'Niveau {level}',
+    slots: 'Emplacements de niveau {level}',
+    none: 'Aucun emplacement',
+  },
   evasion: {
     evasion: 'Esquive totale',
     improved: 'Esquive extraordinaire',
@@ -205,6 +217,9 @@ const TRANSLATION = {
     leftOut: '{name} est exclu de Tout appliquer',
     resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
     resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
+    notTriggered: '{alias} : {cost} dépensé pour une zone retirée avant d’être déclenchée.',
+    gaveBack: '{alias} : {cost} rendu.',
+    nothingToGiveBack: '{alias} : rien à rendre, car plus aucun n’est dépensé.',
     coneWidth: 'Impossible de déterminer la largeur du cône : un cône de 90° est utilisé.',
     coneFloat:
       'Un cône part du lanceur et ne peut pas être flottant : un cône de 90° est utilisé. Pour un cône D&D 5e, utilisez --aoeType|5econe.',
@@ -255,6 +270,11 @@ const TRANSLATION = {
     resourceLimit: 'La limite de {alias} (« {limit} ») est introuvable ou n’est pas un nombre{shown}.',
     resourceWrite:
       'Impossible de mettre à jour {alias} (« {name} ») sur la fiche : la zone n’a pas été créée. La fiche ne laisse peut-être pas les Mods la modifier.',
+    giveBackWrite: 'Impossible de rendre {alias} ("{name}"). La fiche ne laisse peut-être pas les Mods le modifier.',
+    giveBackGone: 'Il n’y a rien à rendre : c’est déjà fait, ou le message est trop ancien.',
+    slotLevel: 'Écrivez --slot|{level} à --slot|9 pour {name}, --slot|ask pour qu’on vous demande, ou --slot|none.',
+    slotNotUsed: '{name} n’utilise pas d’emplacement de sort ici. Pour tout autre coût, utilisez --resource.',
+    slotGone: 'Cette question est trop ancienne, ou sa zone a déjà été placée. Choisissez à nouveau le sort.',
     notEnoughUp: 'Pas assez de {alias} ! {alias} utilisé = {current} sur {limit}, coût = {cost}',
     notEnoughDown: 'Pas assez de {alias} ! {alias} actuel = {current}, coût = {cost}',
     createFailed: 'Roll20 n’a pas pu créer le dessin de la zone : la zone n’a pas été créée.',
@@ -332,6 +352,7 @@ const TRANSLATION = {
       usage: [
         'Menu : `!smartaoe spells` (ajoutez `2014`, `2024`, `tce` ou `all` pour une autre liste), ou la macro AoESpells créée par `!smartaoe spells macro`.',
         'Un sort : `!smartaoe spell fireball`, suivi de vos propres paramètres, par exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Emplacements de sorts : ajoutez `--slot|3` pour dépenser un emplacement de ce niveau sur la fiche du lanceur, ou `--slot|ask` pour qu’on vous demande. Activez le réglage Emplacements de sorts pour que chaque sort du menu le demande. Les tours de magie, les aptitudes de classe et Dragon’s Breath ne demandent jamais. Les emplacements de Pact Magic de la fiche 2024 ne peuvent pas être dépensés avec `--slot` ni `--resource` : la fiche ne donne aux Mods aucun nom pour eux.',
         'Sans rien ajouter, la carte de résultats montre seulement qui se trouve dans la zone, avec des tirets à la place des jets.',
         'Les sorts marqués ⟳ créent une zone qui dure : déclenchez-la pour une créature qui y entre ou y commence son tour avec Trigger-Target (`!smartquery`). Les autres sont retirés une fois déclenchés.',
         'Les cubes et les sphères flottent : déplacez le jeton de contrôle pour les placer. Les émanations se déplacent avec le lanceur.',
@@ -468,6 +489,11 @@ const TRANSLATION = {
           values:
             'nomAttribut, coût, alias, limite : une ressource (par ex. un emplacement de sort) que le lanceur dépense. Elle descend jusqu’à 0 ou, avec une limite (un nombre, max ou un attribut), monte jusqu’à cette limite. Les emplacements de sorts de la fiche 2024 (lvlN_slots_expended) montent jusqu’à lvlN_slots_total sans limite',
           def: 'coût 1',
+        },
+        slot: {
+          values:
+            'seulement avec !smartaoe spell : le niveau de l’emplacement de sort à dépenser (3), ask pour qu’on vous demande, ou none. Si la zone est retirée avant d’être déclenchée, on vous propose de rendre l’emplacement',
+          def: 'aucun',
         },
         globalDamage: {
           values:

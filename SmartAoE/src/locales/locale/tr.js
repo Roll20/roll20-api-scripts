@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Geri getir',
     bringAllBack: 'Tümünü geri getir',
     evasion: 'Sıyrılma',
+    giveBackSlot: 'Yuvayı geri ver',
+    giveBack: 'Geri ver',
   },
   values: {
     on: 'Açık',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014 kuralları',
         2024: '2024 kuralları',
       },
+    },
+    spellSlots: {
+      label: 'Büyü yuvaları',
+      desc: 'Şablon menüsünden bir büyü seçildiğinde hangi büyü yuvasının harcanacağını sorar ve bunu büyücünün sayfasında işaretler (D&D 5e sayfaları). “Yuva yok” hiçbir şey harcamaz. Yazılan bir komut yalnızca --slot ile yuva harcar.',
     },
     showReadyMessage: {
       label: 'Yüklemede hazır mesajını göster',
@@ -149,6 +155,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: '{name} için büyü yuvası',
+    level: 'Seviye {level}',
+    slots: 'Seviye {level} yuvaları',
+    none: 'Yuva yok',
+  },
   evasion: {
     evasion: 'Sıyrılma',
     improved: 'Gelişmiş Sıyrılma',
@@ -202,6 +214,9 @@ const TRANSLATION = {
     leftOut: '{name}, Tümünü uygula dışında bırakıldı',
     resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
     resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
+    notTriggered: '{alias}: tetiklenmeden kaldırılan bir alan için {cost} harcandı.',
+    gaveBack: '{alias}: {cost} geri verildi.',
+    nothingToGiveBack: '{alias}: geri verilecek bir şey yok, çünkü artık harcanmış olan yok.',
     coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
     coneFloat:
       'Bir koni büyücüden başlar ve yüzen olamaz, bu yüzden 90° koni kullanılıyor. D&D 5e konisi için --aoeType|5econe kullanın.',
@@ -249,6 +264,11 @@ const TRANSLATION = {
     resourceLimit: '{alias} için sınır ("{limit}") bulunamadı ya da bir sayı değil{shown}.',
     resourceWrite:
       'Karakter sayfasındaki {alias} ("{name}") güncellenemedi, bu yüzden AoE oluşturulmadı. Sayfa, Mod’ların bunu değiştirmesine izin vermiyor olabilir.',
+    giveBackWrite: '{alias} ("{name}") geri verilemedi. Sayfa, Mod’ların bunu değiştirmesine izin vermiyor olabilir.',
+    giveBackGone: 'Geri verilecek bir şey yok: zaten geri verildi ya da mesaj çok eski.',
+    slotLevel: '{name} için --slot|{level} ile --slot|9 arasını, sorulması için --slot|ask ya da --slot|none yazın.',
+    slotNotUsed: '{name} burada büyü yuvası kullanmaz. Başka bir bedel için --resource kullanın.',
+    slotGone: 'Bu soru çok eski ya da alanı zaten yerleştirildi. Büyüyü yeniden seçin.',
     notEnoughUp: 'Yeterli {alias} yok! Kullanılan {alias} = {limit} içinden {current}, maliyet = {cost}',
     notEnoughDown: 'Yeterli {alias} yok! Güncel {alias} = {current}, maliyet = {cost}',
     createFailed: 'Roll20 AoE çizimini oluşturamadı, bu yüzden AoE oluşturulmadı.',
@@ -325,6 +345,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (başka bir liste için `2014`, `2024`, `tce` ya da `all` ekleyin) ya da `!smartaoe spells macro` ile oluşturulan AoESpells makrosu.',
         'Tek büyü: `!smartaoe spell fireball`, ardından kendi parametreleriniz, örneğin `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Büyü yuvaları: büyücünün sayfasından o seviyede bir yuva harcamak için `--slot|3`, sorulması için `--slot|ask` ekleyin. Menüdeki her büyünün sorması için Büyü yuvaları ayarını açın. Cantrip’ler, sınıf özellikleri ve Dragon’s Breath hiç sormaz. 2024 sayfasındaki Pact Magic yuvaları `--slot` veya `--resource` ile harcanamaz: sayfa Mod’lara bunlar için bir ad vermez.',
         'Hiçbir şey eklenmezse sonuç kartı yalnızca alanın içinde kimlerin olduğunu, zarların yerine çizgilerle gösterir.',
         '⟳ işaretli büyüler bir süre kalan bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
         'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar büyücüyle birlikte hareket eder.',
@@ -459,6 +480,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit: büyücünün harcadığı bir kaynak (örn. büyü yuvası). 0’a doğru geri sayar ya da bir sınırla (sayı, max ya da nitelik) ona kadar ileri sayar. 2024 sayfasının büyü yuvaları (lvlN_slots_expended) sınır olmadan lvlN_slots_total’a kadar ileri sayar',
           def: 'maliyet 1',
+        },
+        slot: {
+          values:
+            'yalnızca !smartaoe spell ile: harcanacak büyü yuvasının seviyesi (3), sorulması için ask ya da none. Alan tetiklenmeden kaldırılırsa yuvanın geri verilmesi önerilir',
+          def: 'yok',
         },
         globalDamage: {
           values:

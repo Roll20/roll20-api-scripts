@@ -52,6 +52,14 @@
       "description": "Which Player's Handbook the spell templates follow: the list, sizes that changed and the grid rule."
     },
     {
+      "name": "spellSlots",
+      "displayname": "Spell slots",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Ask which spell slot to spend when a spell is picked from the spell templates menu, and mark it off the caster's sheet (D&D 5e sheets)."
+    },
+    {
       "name": "showReadyMessage",
       "displayname": "Show the ready message at load",
       "type": "checkbox",

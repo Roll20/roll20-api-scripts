@@ -38,6 +38,8 @@ const TRANSLATION = {
     bringBack: 'Bring back',
     bringAllBack: 'Bring all back',
     evasion: 'Evasion',
+    giveBackSlot: 'Give back the slot',
+    giveBack: 'Give back',
   },
   values: {
     on: 'On',
@@ -75,6 +77,10 @@ const TRANSLATION = {
         2014: '2014 rules',
         2024: '2024 rules',
       },
+    },
+    spellSlots: {
+      label: 'Spell slots',
+      desc: 'Ask which spell slot to spend when a spell is picked from the spell templates menu, and mark it off the caster’s sheet (D&D 5e sheets). “No slot” spends nothing. A typed command spends a slot only with --slot.',
     },
     showReadyMessage: {
       label: 'Show the ready message at load',
@@ -149,6 +155,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Spell slot for {name}',
+    level: 'Level {level}',
+    slots: 'Level {level} slots',
+    none: 'No slot',
+  },
   evasion: {
     evasion: 'Evasion',
     improved: 'Improved Evasion',
@@ -200,6 +212,9 @@ const TRANSLATION = {
     leftOut: '{name} is left out of Apply all',
     resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
     resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
+    notTriggered: '{alias}: {cost} used for an area that was removed before it was triggered.',
+    gaveBack: '{alias}: {cost} given back.',
+    nothingToGiveBack: '{alias}: nothing to give back, because none is used any more.',
     coneWidth: 'Unable to work out the cone width, so a 90° cone is used.',
     coneFloat:
       'A cone starts at the caster and can’t float, so a 90° cone is used. For a D&D 5e cone, use --aoeType|5econe.',
@@ -247,6 +262,11 @@ const TRANSLATION = {
     resourceLimit: 'The limit for {alias} ("{limit}") was not found or is not a number{shown}.',
     resourceWrite:
       'Could not update {alias} ("{name}") on the sheet, so the AoE was not made. The sheet may not let Mods change it.',
+    giveBackWrite: 'Could not give back {alias} ("{name}"). The sheet may not let Mods change it.',
+    giveBackGone: 'There is nothing to give back: it was given back already, or the message is too old.',
+    slotLevel: 'Write --slot|{level} to --slot|9 for {name}, --slot|ask to be asked, or --slot|none.',
+    slotNotUsed: '{name} doesn’t use a spell slot here. For anything else it costs, use --resource.',
+    slotGone: 'That question is too old, or its area has been placed already. Pick the spell again.',
     notEnoughUp: 'Not enough {alias}! {alias} used = {current} of {limit}, cost = {cost}',
     notEnoughDown: 'Not enough {alias}! Current {alias} = {current}, cost = {cost}',
     createFailed: 'Roll20 could not make the AoE drawing, so the AoE was not made.',
@@ -324,6 +344,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (add `2014`, `2024`, `tce` or `all` for another list), or the AoESpells macro made by `!smartaoe spells macro`.',
         'One spell: `!smartaoe spell fireball`, with your own parameters after it, for example `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Spell slots: add `--slot|3` to spend a slot of that level from the caster’s sheet, or `--slot|ask` to be asked. Turn on the Spell slots setting to be asked by every spell in the menu. Cantrips, class features and Dragon’s Breath never ask. Pact Magic slots on the 2024 sheet can’t be spent with `--slot` or `--resource`: the sheet gives Mods no name for them.',
         'With nothing added, the results card shows only who is inside the area, with dashes instead of rolls.',
         'Spells marked ⟳ make an area that lasts: trigger it for a creature that enters it or starts its turn in it with Trigger-Target (`!smartquery`). The others are removed once triggered.',
         'Cubes and spheres float: move the control token to place them. Emanations move with the caster.',
@@ -456,6 +477,11 @@ const TRANSLATION = {
           values:
             'true: add the Global Damage Modifiers ticked on the caster’s D&D 5e (2014) sheet, such as Rage, each with its own damage type. Healing is left as it is. The 2024 sheet doesn’t have them',
           def: 'false',
+        },
+        slot: {
+          values:
+            'only with !smartaoe spell: the level of the spell slot to spend (3), ask to be asked, or none. If the area is removed before it is triggered, you are offered the slot back',
+          def: 'none',
         },
         conditions: { values: 'marker(s) on a failed / passed save (@# adds a number)', def: 'none' },
         zeroHP: {

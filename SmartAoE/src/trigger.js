@@ -225,6 +225,7 @@ const triggerLink = async function (link, candidates, ctx) {
     whisperNotice(ctx.whisperString, tr('messages.moveFirst'));
     return false;
   }
+  delete link.spent; //the spell has been cast, so its cost is not offered back
   const toks = await tokensInRange(candidates, link);
   measureOverlap(link, toks, ctx);
   const ownRolls = damageRollsFor(link);

@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'החזר',
     bringAllBack: 'החזר הכול',
     evasion: 'התחמקות',
+    giveBackSlot: 'החזרת המשבצת',
+    giveBack: 'החזרה',
   },
   values: {
     on: 'פועל',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'כללי 2014',
         2024: 'כללי 2024',
       },
+    },
+    spellSlots: {
+      label: 'משבצות לחש',
+      desc: 'לשאול איזו משבצת לחש לנצל כשבוחרים לחש מתפריט התבניות, ולסמן אותה בגיליון של מטיל הלחש (גיליונות D&D 5e). ״ללא משבצת״ לא מנצל דבר. פקודה מוקלדת מנצלת משבצת רק עם --slot.',
     },
     showReadyMessage: {
       label: 'הצג את הודעת "מוכן" בטעינה',
@@ -148,6 +154,7 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: { question: 'משבצת לחש עבור {name}', level: 'דרגה {level}', slots: 'משבצות דרגה {level}', none: 'ללא משבצת' },
   evasion: {
     evasion: 'התחמקות',
     improved: 'התחמקות משופרת',
@@ -197,6 +204,9 @@ const TRANSLATION = {
     leftOut: '{name} לא ייכלל ב"החל הכול"',
     resourceSpentUp: '{alias}: נוצלו {cost}. כעת נוצלו {value} מתוך {limit}.',
     resourceSpentDown: '{alias} הופחת ב-{cost}. ערך נוכחי = {value}',
+    notTriggered: '{alias}: {cost} נוצלו לאזור שהוסר לפני שהופעל.',
+    gaveBack: '{alias}: {cost} הוחזרו.',
+    nothingToGiveBack: '{alias}: אין מה להחזיר, כי כבר אין ניצול.',
     coneWidth: 'לא ניתן לחשב את רוחב החרוט, לכן נעשה שימוש בחרוט של 90°.',
     coneFloat:
       'חרוט מתחיל אצל מטיל הלחש ואינו יכול להיות צף, לכן נעשה שימוש בחרוט של 90°. לחרוט של D&D 5e השתמשו בפרמטר --aoeType|5econe.',
@@ -241,6 +251,11 @@ const TRANSLATION = {
     resourceLimit: 'המגבלה עבור {alias} ("{limit}") לא נמצאה או שאינה מספר{shown}.',
     resourceWrite:
       'לא ניתן לעדכן את {alias} ("{name}") בגיליון, לכן ה-AoE לא נוצר. ייתכן שהגיליון אינו מאפשר ל-Mods לשנות אותו.',
+    giveBackWrite: 'לא ניתן להחזיר את {alias} ("{name}"). ייתכן שהגיליון לא מאפשר ל-Mods לשנות אותו.',
+    giveBackGone: 'אין מה להחזיר: זה כבר הוחזר, או שההודעה ישנה מדי.',
+    slotLevel: 'כתבו --slot|{level} עד --slot|9 עבור {name}, --slot|ask כדי להישאל, או --slot|none.',
+    slotNotUsed: '{name} לא משתמש כאן במשבצת לחש. לכל עלות אחרת השתמשו בפרמטר --resource.',
+    slotGone: 'השאלה הזאת ישנה מדי, או שהאזור שלה כבר הוצב. בחרו שוב את הלחש.',
     notEnoughUp: 'אין מספיק {alias}! {alias} שנוצלו = {current} מתוך {limit}, עלות = {cost}',
     notEnoughDown: 'אין מספיק {alias}! {alias} נוכחי = {current}, עלות = {cost}',
     createFailed: 'Roll20 לא הצליח ליצור את ציור ה-AoE, לכן ה-AoE לא נוצר.',
@@ -316,6 +331,7 @@ const TRANSLATION = {
       usage: [
         'תפריט: `!smartaoe spells` (הוסיפו `2014`, `2024`, `tce` או `all` לרשימה אחרת), או המאקרו AoESpells שנוצר על ידי `!smartaoe spells macro`.',
         'לחש אחד: `!smartaoe spell fireball`, עם הפרמטרים שלכם אחריו, למשל `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'משבצות לחש: הוסיפו `--slot|3` כדי לנצל משבצת בדרגה הזאת מהגיליון של מטיל הלחש, או `--slot|ask` כדי להישאל. הפעילו את ההגדרה משבצות לחש כדי שכל לחש בתפריט ישאל. קסמים בסיסיים, תכונות מקצוע ו-Dragon’s Breath אף פעם לא שואלים. אי אפשר לנצל משבצות Pact Magic בגיליון 2024 עם `--slot` או `--resource`: הגיליון לא נותן ל-Mods שם עבורן.',
         'אם לא מוסיפים דבר, כרטיס התוצאות מראה רק מי נמצא בתוך האזור, עם קווים במקום גלגולים.',
         'לחשים המסומנים ב-⟳ יוצרים אזור שנמשך: הפעילו אותו על יצור שנכנס אליו או מתחיל בו את תורו בעזרת Trigger-Target (`!smartquery`). האחרים מוסרים לאחר ההפעלה.',
         'קוביות וכדורים צפים: הזיזו את אסימון השליטה כדי למקם אותם. הקרנות (emanations) זזות יחד עם מטיל הלחש.',
@@ -438,6 +454,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit: משאב (למשל משבצת לחש) שמטיל הלחש מנצל. המונה יורד עד 0, או, כשיש מגבלה (מספר, max או תכונה), עולה עד אליה. משבצות לחש בגיליון 2024 (lvlN_slots_expended) עולות עד lvlN_slots_total גם בלי מגבלה',
           def: 'עלות 1',
+        },
+        slot: {
+          values:
+            'רק עם !smartaoe spell: דרגת משבצת הלחש לניצול (3), ask כדי להישאל, או none. אם האזור מוסר לפני שהופעל, תוצע לכם החזרת המשבצת',
+          def: 'אין',
         },
         globalDamage: {
           values:

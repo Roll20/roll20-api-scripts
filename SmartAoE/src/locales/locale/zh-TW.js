@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: '放回',
     bringAllBack: '全部放回',
     evasion: '反射閃避',
+    giveBackSlot: '歸還法術位',
+    giveBack: '歸還',
   },
   values: {
     on: '開',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014 規則',
         2024: '2024 規則',
       },
+    },
+    spellSlots: {
+      label: '法術位',
+      desc: '從法術範本選單選擇法術時，詢問要消耗哪個法術位，並在施法者的角色卡上標記（D&D 5e 角色卡）。「不用法術位」不會消耗任何東西。輸入的指令只有加上 --slot 才會消耗法術位。',
     },
     showReadyMessage: {
       label: '載入時顯示就緒訊息',
@@ -147,6 +153,7 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: { question: '{name} 的法術位', level: '{level} 環', slots: '{level} 環法術位', none: '不用法術位' },
   evasion: {
     evasion: '反射閃避',
     improved: '精通反射閃避',
@@ -196,6 +203,9 @@ const TRANSLATION = {
     leftOut: '「全部套用」將略過 {name}',
     resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
     resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
+    notTriggered: '{alias}：已消耗 {cost}，但該範圍在觸發前就被移除。',
+    gaveBack: '{alias}：已歸還 {cost}。',
+    nothingToGiveBack: '{alias}：目前沒有已消耗的，因此無可歸還。',
     coneWidth: '無法算出錐形的寬度，因此使用 90° 錐形。',
     coneFloat: '錐形從施法者開始，不能浮動，因此使用 90° 錐形。D&D 5e 錐形請用 --aoeType|5econe。',
     playerColour: '無法為 {key} 使用玩家顏色，因此使用預設顏色。',
@@ -237,6 +247,11 @@ const TRANSLATION = {
     resourceNotNumber: '{name} 的目前數值不是數字（{value}）。',
     resourceLimit: '找不到 {alias} 的上限（「{limit}」），或它不是數字{shown}。',
     resourceWrite: '無法更新角色卡上的 {alias}（「{name}」），因此未建立 AoE。該角色卡可能不允許 Mod 修改它。',
+    giveBackWrite: '無法歸還 {alias}（"{name}"）。角色卡可能不允許 Mod 變更它。',
+    giveBackGone: '沒有可歸還的：已經歸還過，或訊息太舊。',
+    slotLevel: '{name} 請寫 --slot|{level} 到 --slot|9、要詢問時寫 --slot|ask，或寫 --slot|none。',
+    slotNotUsed: '{name} 在此不使用法術位。其他消耗請使用 --resource。',
+    slotGone: '這個問題太舊，或其範圍已經放置。請重新選擇法術。',
     notEnoughUp: '{alias} 不足！已使用 {alias} = {current}／{limit}，消耗 = {cost}',
     notEnoughDown: '{alias} 不足！目前 {alias} = {current}，消耗 = {cost}',
     createFailed: 'Roll20 無法建立 AoE 圖形，因此未建立 AoE。',
@@ -311,6 +326,7 @@ const TRANSLATION = {
       usage: [
         '選單：`!smartaoe spells`（加上 `2014`、`2024`、`tce` 或 `all` 可切換清單），或由 `!smartaoe spells macro` 建立的 AoESpells 巨集。',
         '單一法術：`!smartaoe spell fireball`，後面接你自己的參數，例如 `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+        '法術位：加上 `--slot|3` 會從施法者的角色卡消耗該環級的法術位，加上 `--slot|ask` 則會詢問。開啟「法術位」設定後，選單中的每個法術都會詢問。戲法、職業特性和 Dragon’s Breath 不會詢問。2024 角色卡的 Pact Magic 法術位無法用 `--slot` 或 `--resource` 消耗：角色卡沒有提供 Mod 可用的名稱。',
         '若未加入任何參數，結果卡只會顯示誰在範圍內，並以破折號取代擲骰。',
         '標有 ⟳ 的法術會產生持續的區域：當生物進入或在其中開始回合時，用 Trigger-Target（`!smartquery`）對它觸發。其他法術觸發後即移除。',
         '立方體與球體為浮動：移動控制指示物來放置。散發會隨施法者移動。',
@@ -415,6 +431,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit：施法者消耗的資源（例如法術位）。它會遞減到 0，或在有上限（數字、max 或屬性）時遞增到上限。2024 角色卡的法術位（lvlN_slots_expended）不需上限即會遞增到 lvlN_slots_total',
           def: '消耗 1',
+        },
+        slot: {
+          values:
+            '只能搭配 !smartaoe spell：要消耗的法術位環級（3）、ask 表示詢問，或 none。若範圍在觸發前被移除，會詢問你是否歸還法術位',
+          def: 'none',
         },
         globalDamage: {
           values:

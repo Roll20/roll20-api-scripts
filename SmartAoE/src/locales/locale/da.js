@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Hent tilbage',
     bringAllBack: 'Hent alle tilbage',
     evasion: 'Evasion',
+    giveBackSlot: 'Giv pladsen tilbage',
+    giveBack: 'Giv tilbage',
   },
   values: {
     on: 'Til',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014-regler',
         2024: '2024-regler',
       },
+    },
+    spellSlots: {
+      label: 'Besværgelsespladser',
+      desc: 'Spørg, hvilken besværgelsesplads der skal bruges, når en besværgelse vælges i skabelonmenuen, og streg den af på besværgerens ark (D&D 5e-ark). “Ingen plads” bruger intet. En skrevet kommando bruger kun en plads med --slot.',
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved start',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Besværgelsesplads til {name}',
+    level: 'Niveau {level}',
+    slots: 'Niveau {level}-pladser',
+    none: 'Ingen plads',
+  },
   evasion: {
     evasion: 'Evasion',
     improved: 'Improved Evasion',
@@ -202,6 +214,9 @@ const TRANSLATION = {
     leftOut: '{name} springes over ved Anvend alle',
     resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
     resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
+    notTriggered: '{alias}: {cost} brugt på et område, der blev fjernet, før det blev udløst.',
+    gaveBack: '{alias}: {cost} givet tilbage.',
+    nothingToGiveBack: '{alias}: intet at give tilbage, for der er ikke længere brugt nogen.',
     coneWidth: 'Kunne ikke regne keglens bredde ud, så der bruges en kegle på 90°.',
     coneFloat:
       'En kegle starter ved besværgeren og kan ikke svæve, så der bruges en kegle på 90°. Brug --aoeType|5econe til en D&D 5e-kegle.',
@@ -249,6 +264,11 @@ const TRANSLATION = {
     resourceLimit: 'Grænsen for {alias} ("{limit}") blev ikke fundet eller er ikke et tal{shown}.',
     resourceWrite:
       'Kunne ikke opdatere {alias} ("{name}") på arket, så AoE’en blev ikke lavet. Arket tillader måske ikke, at Mods ændrer det.',
+    giveBackWrite: 'Kunne ikke give {alias} ("{name}") tilbage. Arket lader måske ikke Mods ændre det.',
+    giveBackGone: 'Der er intet at give tilbage: det er allerede givet tilbage, eller beskeden er for gammel.',
+    slotLevel: 'Skriv --slot|{level} til --slot|9 for {name}, --slot|ask for at blive spurgt, eller --slot|none.',
+    slotNotUsed: '{name} bruger ikke en besværgelsesplads her. Brug --resource til alt andet, den koster.',
+    slotGone: 'Det spørgsmål er for gammelt, eller området er allerede placeret. Vælg besværgelsen igen.',
     notEnoughUp: 'Ikke nok {alias}! {alias} brugt = {current} af {limit}, pris = {cost}',
     notEnoughDown: 'Ikke nok {alias}! Nuværende {alias} = {current}, pris = {cost}',
     createFailed: 'Roll20 kunne ikke lave AoE-tegningen, så AoE’en blev ikke lavet.',
@@ -326,6 +346,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (tilføj `2014`, `2024`, `tce` eller `all` for en anden liste), eller makroen AoESpells, som laves af `!smartaoe spells macro`.',
         'Én besværgelse: `!smartaoe spell fireball`, med dine egne parametre efter, for eksempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Besværgelsespladser: tilføj `--slot|3` for at bruge en plads af det niveau fra besværgerens ark, eller `--slot|ask` for at blive spurgt. Slå indstillingen Besværgelsespladser til, så hver besværgelse i menuen spørger. Cantrips, klasseevner og Dragon’s Breath spørger aldrig. Pact Magic-pladser på 2024-arket kan ikke bruges med `--slot` eller `--resource`: arket giver ikke Mods noget navn for dem.',
         'Hvis intet er tilføjet, viser resultatkortet kun, hvem der er inden for området, med streger i stedet for kast.',
         'Besværgelser mærket ⟳ laver et område, der varer ved: udløs det for et væsen, der går ind i det eller starter sin tur i det, med Trigger-Target (`!smartquery`). De andre fjernes, når de er udløst.',
         'Terninger og kugler svæver: flyt kontroltokenen for at placere dem. Udstrålinger flytter sig med besværgeren.',
@@ -459,6 +480,11 @@ const TRANSLATION = {
           values:
             'attributnavn, pris, alias, grænse: en ressource (f.eks. en besværgelsesplads), som besværgeren bruger. Den tæller ned til 0, eller med en grænse (et tal, max eller en attribut) tæller den op til den. Besværgelsespladser på 2024-arket (lvlN_slots_expended) tæller op til lvlN_slots_total uden en grænse',
           def: 'pris 1',
+        },
+        slot: {
+          values:
+            'kun med !smartaoe spell: niveauet på den besværgelsesplads, der bruges (3), ask for at blive spurgt, eller none. Fjernes området, før det udløses, får du tilbudt pladsen tilbage',
+          def: 'intet',
         },
         globalDamage: {
           values:

@@ -138,6 +138,7 @@ export const RESULTS_TO = ['everyone', 'caster', 'gm'];
 export const DEFAULT_CONFIG = {
   language: 'en-US',
   spellRules: '2024',
+  spellSlots: false,
   showReadyMessage: false,
   controlTokColor: 'default',
   aoeLayer: 'auto',
@@ -149,6 +150,7 @@ export const DEFAULT_CONFIG = {
 export const USEROPTION_KEYS = [
   'language',
   'spellRules',
+  'spellSlots',
   'showReadyMessage',
   'controlTokColor',
   'aoeLayer',
@@ -160,6 +162,7 @@ export const USEROPTION_KEYS = [
 export const SETTINGS = [
   ['language', 'locale'],
   ['spellRules', SPELL_RULES_OPTIONS],
+  ['spellSlots', 'boolean'],
   ['showReadyMessage', 'boolean'],
   ['controlTokColor', CONTROL_TOKEN_COLORS],
   ['aoeLayer', AOE_LAYERS],

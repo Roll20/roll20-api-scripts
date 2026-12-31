@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Hämta tillbaka',
     bringAllBack: 'Hämta tillbaka alla',
     evasion: 'Evasion',
+    giveBackSlot: 'Ge tillbaka platsen',
+    giveBack: 'Ge tillbaka',
   },
   values: {
     on: 'På',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014 års regler',
         2024: '2024 års regler',
       },
+    },
+    spellSlots: {
+      label: 'Besvärjelseplatser',
+      desc: 'Fråga vilken besvärjelseplats som ska förbrukas när en besvärjelse väljs i mallmenyn, och bocka av den på besvärjarens blad (D&D 5e-blad). ”Ingen plats” förbrukar inget. Ett skrivet kommando förbrukar bara en plats med --slot.',
     },
     showReadyMessage: {
       label: 'Visa startkortet vid laddning',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Besvärjelseplats för {name}',
+    level: 'Nivå {level}',
+    slots: 'Platser på nivå {level}',
+    none: 'Ingen plats',
+  },
   evasion: {
     evasion: 'Evasion',
     improved: 'Improved Evasion',
@@ -203,6 +215,9 @@ const TRANSLATION = {
     leftOut: '{name} hoppas över av Tillämpa alla',
     resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
     resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
+    notTriggered: '{alias}: {cost} använt för ett område som togs bort innan det utlöstes.',
+    gaveBack: '{alias}: {cost} återlämnat.',
+    nothingToGiveBack: '{alias}: inget att ge tillbaka, eftersom inget längre är använt.',
     coneWidth: 'Kunde inte räkna ut konens bredd, så en kon på 90° används.',
     coneFloat:
       'En kon börjar vid besvärjaren och kan inte vara flytande, så en kon på 90° används. Använd --aoeType|5econe för en D&D 5e-kon.',
@@ -250,6 +265,11 @@ const TRANSLATION = {
     resourceLimit: 'Gränsen för {alias} ("{limit}") hittades inte eller är inte ett tal{shown}.',
     resourceWrite:
       'Kunde inte uppdatera {alias} ("{name}") på bladet, så AoE:n skapades inte. Bladet kanske inte låter Mods ändra det.',
+    giveBackWrite: 'Kunde inte ge tillbaka {alias} ("{name}"). Bladet kanske inte låter Mods ändra det.',
+    giveBackGone: 'Det finns inget att ge tillbaka: det är redan återlämnat, eller så är meddelandet för gammalt.',
+    slotLevel: 'Skriv --slot|{level} till --slot|9 för {name}, --slot|ask för att bli tillfrågad, eller --slot|none.',
+    slotNotUsed: '{name} använder ingen besvärjelseplats här. Använd --resource för annat som den kostar.',
+    slotGone: 'Den frågan är för gammal, eller så har området redan placerats. Välj besvärjelsen igen.',
     notEnoughUp: 'Inte tillräckligt med {alias}! {alias} använt = {current} av {limit}, kostnad = {cost}',
     notEnoughDown: 'Inte tillräckligt med {alias}! Nuvarande {alias} = {current}, kostnad = {cost}',
     createFailed: 'Roll20 kunde inte skapa AoE-ritningen, så AoE:n skapades inte.',
@@ -327,6 +347,7 @@ const TRANSLATION = {
       usage: [
         'Meny: `!smartaoe spells` (lägg till `2014`, `2024`, `tce` eller `all` för en annan lista), eller makrot AoESpells som skapas av `!smartaoe spells macro`.',
         'En besvärjelse: `!smartaoe spell fireball`, med egna parametrar efter, till exempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Besvärjelseplatser: lägg till `--slot|3` för att förbruka en plats på den nivån från besvärjarens blad, eller `--slot|ask` för att bli tillfrågad. Slå på inställningen Besvärjelseplatser så frågar varje besvärjelse i menyn. Cantrips, klassförmågor och Dragon’s Breath frågar aldrig. Pact Magic-platser på 2024-bladet kan inte förbrukas med `--slot` eller `--resource`: bladet ger inte Mods något namn för dem.',
         'Om inget läggs till visar resultatkortet bara vilka som är inom området, med streck i stället för slag.',
         'Besvärjelser märkta ⟳ skapar ett område som ligger kvar: utlös det för en varelse som går in i det eller börjar sin tur i det med Trigger-Target (`!smartquery`). De andra tas bort när de har utlösts.',
         'Kuber och sfärer flyter: flytta kontrolltoken för att placera dem. Utstrålningar följer med besvärjaren.',
@@ -457,6 +478,11 @@ const TRANSLATION = {
           values:
             'attributnamn, kostnad, alias, gräns: en resurs (t.ex. en besvärjelseplats) som besvärjaren förbrukar. Den räknar ner till 0, eller med en gräns (ett tal, max eller ett attribut) räknar upp till den. Besvärjelseplatser på 2024-bladet (lvlN_slots_expended) räknar upp till lvlN_slots_total utan gräns',
           def: 'kostnad 1',
+        },
+        slot: {
+          values:
+            'bara med !smartaoe spell: nivån på besvärjelseplatsen som förbrukas (3), ask för att bli tillfrågad, eller none. Om området tas bort innan det utlöses erbjuds du platsen tillbaka',
+          def: 'ingen',
         },
         globalDamage: {
           values:

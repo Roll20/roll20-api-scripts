@@ -7,6 +7,7 @@ import { getAoELinks } from './links.js';
 import { snapToGrid, updateMapWithAoE } from './map.js';
 import { deleteLinkedPaths } from './paths.js';
 import { forgetRemoved } from './removed.js';
+import { offerGiveBack } from './resource.js';
 import { modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
 /**
@@ -31,6 +32,7 @@ const removeStaleLinks = function (stale) {
       removeToken(link.originTokID);
     }
   });
+  offerGiveBack(stale);
   log(`${scriptName}: removed ${stale.length} AoE(s) whose control or origin token no longer exists.`);
 };
 
@@ -184,6 +186,7 @@ export const deleteAoELinksAndControlToks = function (obj) {
     controlToks.forEach((id) => {
       removeToken(id);
     });
+    offerGiveBack(aoeLinks.links);
     const trackName = aoeLinks.links[0].deleteSound;
     if (trackName !== '') {
       const whisperString = aoeLinks.links[0].whisperString || '';

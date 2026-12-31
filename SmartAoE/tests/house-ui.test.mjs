@@ -135,6 +135,7 @@ test('settings: the GM changes them, players cannot, bad values are refused', as
     {
       language: 'en-US',
       spellRules: '2024',
+      spellSlots: false,
       showReadyMessage: false,
       controlTokColor: 'default',
       aoeLayer: 'auto',
@@ -277,7 +278,7 @@ test('buttons line up: the cell draws each button, one fixed width and one heigh
     assert.doesNotMatch(html, /text-overflow|ellipsis|…<\/a>/, `${command}: no label is cut short`);
     if (command === '!smartaoe set') {
       // the settings rows: every value button in one 120 px column
-      assert.equal([...html.matchAll(/width:120px"><table /g)].length, 7);
+      assert.equal([...html.matchAll(/width:120px"><table /g)].length, 8);
     }
   }
 });

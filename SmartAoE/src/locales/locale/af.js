@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Bring terug',
     bringAllBack: 'Bring almal terug',
     evasion: 'Evasion',
+    giveBackSlot: 'Gee gleuf terug',
+    giveBack: 'Gee terug',
   },
   values: {
     on: 'Aan',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014-reëls',
         2024: '2024-reëls',
       },
+    },
+    spellSlots: {
+      label: 'Towerspreukgleuwe',
+      desc: 'Vra watter towerspreukgleuf om te bestee wanneer ’n towerspreuk uit die sjabloonkieslys gekies word, en merk dit op die towenaar se blad af (D&D 5e-blaaie). “Geen gleuf” bestee niks. ’n Getikte opdrag bestee net ’n gleuf met --slot.',
     },
     showReadyMessage: {
       label: 'Wys die gereed-boodskap by laai',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Towerspreukgleuf vir {name}',
+    level: 'Vlak {level}',
+    slots: 'Vlak {level}-gleuwe',
+    none: 'Geen gleuf',
+  },
   evasion: {
     evasion: 'Evasion',
     improved: 'Improved Evasion',
@@ -203,6 +215,9 @@ const TRANSLATION = {
     leftOut: '{name} word by Dien alles toe uitgelaat',
     resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
     resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
+    notTriggered: '{alias}: {cost} gebruik vir ’n area wat verwyder is voordat dit geaktiveer is.',
+    gaveBack: '{alias}: {cost} teruggegee.',
+    nothingToGiveBack: '{alias}: niks om terug te gee nie, want niks is meer gebruik nie.',
     coneWidth: "Kon nie die keël se breedte uitwerk nie, dus word 'n 90°-keël gebruik.",
     coneFloat:
       "'n Keël begin by die towenaar en kan nie sweef nie, dus word 'n 90°-keël gebruik. Vir 'n D&D 5e-keël, gebruik --aoeType|5econe.",
@@ -251,6 +266,11 @@ const TRANSLATION = {
     resourceLimit: 'Die limiet vir {alias} ("{limit}") is nie gevind nie of is nie \'n getal nie{shown}.',
     resourceWrite:
       'Kon nie {alias} ("{name}") op die blad bywerk nie, dus is die AoE nie gemaak nie. Die blad laat Mods dalk nie toe om dit te verander nie.',
+    giveBackWrite: 'Kon nie {alias} ("{name}") teruggee nie. Die blad laat dalk nie toe dat Mods dit verander nie.',
+    giveBackGone: 'Daar is niks om terug te gee nie: dit is reeds teruggegee, of die boodskap is te oud.',
+    slotLevel: 'Skryf --slot|{level} tot --slot|9 vir {name}, --slot|ask om gevra te word, of --slot|none.',
+    slotNotUsed: '{name} gebruik nie hier ’n towerspreukgleuf nie. Gebruik --resource vir enigiets anders wat dit kos.',
+    slotGone: 'Daardie vraag is te oud, of die area is reeds geplaas. Kies die towerspreuk weer.',
     notEnoughUp: 'Nie genoeg {alias} nie! {alias} gebruik = {current} van {limit}, koste = {cost}',
     notEnoughDown: 'Nie genoeg {alias} nie! Huidige {alias} = {current}, koste = {cost}',
     createFailed: 'Roll20 kon nie die AoE-tekening maak nie, dus is die AoE nie gemaak nie.',
@@ -328,6 +348,7 @@ const TRANSLATION = {
       usage: [
         "Kieslys: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` by vir 'n ander lys), of die AoESpells-makro wat deur `!smartaoe spells macro` gemaak word.",
         'Een towerspreuk: `!smartaoe spell fireball`, met jou eie parameters daarna, byvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Towerspreukgleuwe: voeg `--slot|3` by om ’n gleuf van daardie vlak van die towenaar se blad te bestee, of `--slot|ask` om gevra te word. Skakel die instelling Towerspreukgleuwe aan sodat elke towerspreuk in die kieslys vra. Cantrips, klaskenmerke en Dragon’s Breath vra nooit. Pact Magic-gleuwe op die 2024-blad kan nie met `--slot` of `--resource` bestee word nie: die blad gee Mods geen naam daarvoor nie.',
         'As niks bygevoeg is nie, wys die uitslagkaart net wie binne die gebied is, met strepies in plaas van gooie.',
         "Towerspreuke gemerk ⟳ maak 'n area wat aanhou: aktiveer dit vir 'n wese wat dit binnegaan of sy beurt daarin begin met Trigger-Target (`!smartquery`). Die ander word verwyder sodra hulle geaktiveer is.",
         'Kubusse en sfere sweef: skuif die beheertoken om hulle te plaas. Uitstralings beweeg saam met die towenaar.',
@@ -455,6 +476,11 @@ const TRANSLATION = {
           values:
             "attrName, cost, alias, limit: 'n hulpbron (bv. 'n towerspreukgleuf) wat die towenaar bestee. Dit tel af na 0, of met 'n limiet ('n getal, max of 'n eienskap) tel dit op tot daar. Towerspreukgleuwe op die 2024-blad (lvlN_slots_expended) tel op tot lvlN_slots_total sonder 'n limiet",
           def: 'koste 1',
+        },
+        slot: {
+          values:
+            'net met !smartaoe spell: die vlak van die towerspreukgleuf om te bestee (3), ask om gevra te word, of none. As die area verwyder word voordat dit geaktiveer is, word die gleuf vir jou terug aangebied',
+          def: 'geen',
         },
         globalDamage: {
           values:

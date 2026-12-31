@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Palauta',
     bringAllBack: 'Palauta kaikki',
     evasion: 'Väistö',
+    giveBackSlot: 'Palauta paikka',
+    giveBack: 'Palauta',
   },
   values: {
     on: 'Päällä',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014-säännöt',
         2024: '2024-säännöt',
       },
+    },
+    spellSlots: {
+      label: 'Loitsupaikat',
+      desc: 'Kysy, mikä loitsupaikka käytetään, kun loitsu valitaan mallivalikosta, ja merkitse se käytetyksi loitsijan lomakkeeseen (D&D 5e -lomakkeet). ”Ei paikkaa” ei käytä mitään. Kirjoitettu komento käyttää paikan vain valinnalla --slot.',
     },
     showReadyMessage: {
       label: 'Näytä valmiusilmoitus latauksessa',
@@ -148,6 +154,7 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: { question: 'Loitsupaikka: {name}', level: 'Taso {level}', slots: 'Tason {level} paikat', none: 'Ei paikkaa' },
   evasion: {
     evasion: 'Väistö',
     improved: 'Parannettu väistö',
@@ -199,6 +206,9 @@ const TRANSLATION = {
     leftOut: '{name} jätetään pois Toteuta kaikki -toiminnosta',
     resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
     resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
+    notTriggered: '{alias}: {cost} käytetty alueeseen, joka poistettiin ennen laukaisua.',
+    gaveBack: '{alias}: {cost} palautettu.',
+    nothingToGiveBack: '{alias}: ei palautettavaa, koska yhtään ei ole enää käytetty.',
     coneWidth: 'Kartion leveyttä ei voitu laskea, joten käytetään 90° kartiota.',
     coneFloat:
       'Kartio alkaa loitsijasta eikä voi kellua, joten käytetään 90° kartiota. D&D 5e -kartioon käytä parametria --aoeType|5econe.',
@@ -246,6 +256,12 @@ const TRANSLATION = {
     resourceLimit: 'Resurssin {alias} rajaa ("{limit}") ei löytynyt tai se ei ole luku{shown}.',
     resourceWrite:
       'Resurssia {alias} ("{name}") ei voitu päivittää hahmolomakkeelle, joten AoE:ta ei luotu. Lomake ei ehkä salli Modien muuttaa sitä.',
+    giveBackWrite: 'Palautus ei onnistunut: {alias} ("{name}"). Lomake ei ehkä anna Modien muuttaa sitä.',
+    giveBackGone: 'Ei palautettavaa: se on jo palautettu, tai viesti on liian vanha.',
+    slotLevel:
+      'Kirjoita loitsulle {name} --slot|{level} – --slot|9, --slot|ask, jos haluat että kysytään, tai --slot|none.',
+    slotNotUsed: '{name} ei käytä loitsupaikkaa tässä. Käytä muuhun hintaan valintaa --resource.',
+    slotGone: 'Kysymys on liian vanha, tai sen alue on jo asetettu. Valitse loitsu uudelleen.',
     notEnoughUp: 'Ei tarpeeksi: {alias}! {alias} käytetty = {current}/{limit}, hinta = {cost}',
     notEnoughDown: 'Ei tarpeeksi: {alias}! Nykyinen {alias} = {current}, hinta = {cost}',
     createFailed: 'Roll20 ei voinut luoda AoE-piirrosta, joten AoE:ta ei luotu.',
@@ -322,6 +338,7 @@ const TRANSLATION = {
       usage: [
         'Valikko: `!smartaoe spells` (lisää `2014`, `2024`, `tce` tai `all` toista listaa varten), tai AoESpells-makro, jonka `!smartaoe spells macro` luo.',
         'Yksi loitsu: `!smartaoe spell fireball`, omat parametrit perään, esimerkiksi `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Loitsupaikat: lisää `--slot|3`, niin loitsijan lomakkeesta käytetään sen tason paikka, tai `--slot|ask`, niin sinulta kysytään. Ota käyttöön asetus Loitsupaikat, niin jokainen valikon loitsu kysyy. Cantripit, luokkapiirteet ja Dragon’s Breath eivät kysy koskaan. Vuoden 2024 lomakkeen Pact Magic -paikkoja ei voi käyttää parametreilla `--slot` tai `--resource`: lomake ei anna Modeille niille nimeä.',
         'Jos mitään ei lisätä, tuloskortti näyttää vain, ketkä ovat alueella, ja heittojen tilalla on viivat.',
         '⟳-merkityt loitsut luovat kestävän alueen: laukaise se olennolle, joka tulee alueelle tai aloittaa vuoronsa siellä, Trigger-Target-toiminnolla (`!smartquery`). Muut poistetaan, kun ne on laukaistu.',
         'Kuutiot ja pallot kelluvat: siirrä ohjaustokenia sijoittaaksesi ne. Säteilyt liikkuvat loitsijan mukana.',
@@ -454,6 +471,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit: resurssi (esim. loitsupaikka), jonka loitsija käyttää. Se laskee alas nollaan, tai rajan kanssa (luku, max tai attribuutti) laskee ylös siihen asti. 2024-lomakkeen loitsupaikat (lvlN_slots_expended) laskevat ylös arvoon lvlN_slots_total ilman rajaa',
           def: 'hinta 1',
+        },
+        slot: {
+          values:
+            'vain komennolla !smartaoe spell: käytettävän loitsupaikan taso (3), ask, jos haluat että kysytään, tai none. Jos alue poistetaan ennen laukaisua, paikkaa tarjotaan takaisin',
+          def: 'ei mitään',
         },
         globalDamage: {
           values:

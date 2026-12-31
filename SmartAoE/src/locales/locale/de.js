@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Zurückholen',
     bringAllBack: 'Alle zurückholen',
     evasion: 'Entrinnen',
+    giveBackSlot: 'Platz zurückgeben',
+    giveBack: 'Zurückgeben',
   },
   values: {
     on: 'An',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Regeln 2014',
         2024: 'Regeln 2024',
       },
+    },
+    spellSlots: {
+      label: 'Zauberplätze',
+      desc: 'Fragt, welcher Zauberplatz verbraucht wird, wenn ein Zauber aus dem Vorlagenmenü gewählt wird, und streicht ihn auf dem Bogen des Zauberwirkers ab (D&D-5e-Bögen). „Kein Platz“ verbraucht nichts. Ein getippter Befehl verbraucht nur mit --slot einen Platz.',
     },
     showReadyMessage: {
       label: 'Bereit-Meldung beim Laden zeigen',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Zauberplatz für {name}',
+    level: 'Grad {level}',
+    slots: 'Zauberplätze Grad {level}',
+    none: 'Kein Platz',
+  },
   evasion: {
     evasion: 'Entrinnen',
     improved: 'Verbessertes Entrinnen',
@@ -203,6 +215,9 @@ const TRANSLATION = {
     leftOut: '{name} wird bei „Alle anwenden“ ausgelassen',
     resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
     resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
+    notTriggered: '{alias}: {cost} verbraucht für einen Bereich, der vor dem Auslösen entfernt wurde.',
+    gaveBack: '{alias}: {cost} zurückgegeben.',
+    nothingToGiveBack: '{alias}: nichts zurückzugeben, da nichts mehr verbraucht ist.',
     coneWidth: 'Die Kegelbreite ließ sich nicht ermitteln, daher wird ein 90°-Kegel verwendet.',
     coneFloat:
       'Ein Kegel beginnt beim Zauberwirker und kann nicht schweben, daher wird ein 90°-Kegel verwendet. Für einen D&D-5e-Kegel nimm --aoeType|5econe.',
@@ -252,6 +267,12 @@ const TRANSLATION = {
     resourceLimit: 'Das Limit für {alias} („{limit}“) wurde nicht gefunden oder ist keine Zahl{shown}.',
     resourceWrite:
       '{alias} („{name}“) konnte auf dem Bogen nicht aktualisiert werden, daher wurde der AoE nicht erstellt. Vielleicht lässt der Bogen keine Änderungen durch Mods zu.',
+    giveBackWrite:
+      '{alias} ("{name}") konnte nicht zurückgegeben werden. Vielleicht lässt der Bogen keine Änderung durch Mods zu.',
+    giveBackGone: 'Es gibt nichts zurückzugeben: Es wurde schon zurückgegeben, oder die Nachricht ist zu alt.',
+    slotLevel: 'Schreibe für {name} --slot|{level} bis --slot|9, --slot|ask, um gefragt zu werden, oder --slot|none.',
+    slotNotUsed: '{name} verbraucht hier keinen Zauberplatz. Nutze --resource für alles andere, was es kostet.',
+    slotGone: 'Diese Frage ist zu alt, oder ihr Bereich wurde schon platziert. Wähle den Zauber noch einmal.',
     notEnoughUp: 'Nicht genug {alias}! {alias} verbraucht = {current} von {limit}, Kosten = {cost}',
     notEnoughDown: 'Nicht genug {alias}! Aktuell {alias} = {current}, Kosten = {cost}',
     createFailed: 'Roll20 konnte die AoE-Zeichnung nicht erstellen, daher wurde der AoE nicht erstellt.',
@@ -329,6 +350,7 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (füge `2014`, `2024`, `tce` oder `all` für eine andere Liste hinzu) oder das Makro AoESpells, das `!smartaoe spells macro` erstellt.',
         'Ein Zauber: `!smartaoe spell fireball`, gefolgt von deinen eigenen Parametern, zum Beispiel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Zauberplätze: Füge `--slot|3` hinzu, um einen Platz dieses Grades vom Bogen des Zauberwirkers zu verbrauchen, oder `--slot|ask`, um gefragt zu werden. Mit der Einstellung Zauberplätze fragt jeder Zauber im Menü. Zaubertricks, Klassenmerkmale und Dragon’s Breath fragen nie. Pact-Magic-Plätze des 2024-Bogens lassen sich weder mit `--slot` noch mit `--resource` verbrauchen: Der Bogen gibt Mods keinen Namen dafür.',
         'Ohne Zusätze zeigt die Ergebniskarte nur, wer sich im Bereich befindet, mit Strichen statt Würfen.',
         'Mit ⟳ markierte Zauber erzeugen einen anhaltenden Bereich: Löse ihn mit Trigger-Target (`!smartquery`) für eine Kreatur aus, die ihn betritt oder ihren Zug darin beginnt. Die anderen werden nach dem Auslösen entfernt.',
         'Würfel und Kugeln schweben: Bewege das Steuer-Token, um sie zu platzieren. Ausstrahlungen bewegen sich mit dem Zauberwirker.',
@@ -467,6 +489,11 @@ const TRANSLATION = {
           values:
             'Attributname, Kosten, Alias, Limit: eine Ressource (z. B. ein Zauberplatz), die der Zauberwirker verbraucht. Sie zählt bis 0 herunter oder mit einem Limit (eine Zahl, max oder ein Attribut) bis dorthin hoch. Zauberplätze des 2024-Bogens (lvlN_slots_expended) zählen ohne Limit bis lvlN_slots_total hoch',
           def: 'Kosten 1',
+        },
+        slot: {
+          values:
+            'nur mit !smartaoe spell: der Grad des Zauberplatzes, der verbraucht wird (3), ask, um gefragt zu werden, oder none. Wird der Bereich vor dem Auslösen entfernt, wird dir der Platz zurück angeboten',
+          def: 'keine',
         },
         globalDamage: {
           values:

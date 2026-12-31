@@ -12,6 +12,7 @@ import { readAoeOptions } from './options.js';
 import { getCharacterFromName, getSheetValue, parseArgs, readCharacterValue, sheetValueToString } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
 import { getCleanImgsrc, pt } from './points.js';
+import { resourceFor } from './resource.js';
 import { getConfig } from './state.js';
 import { gridIncrementOf, isNumber, modifyTurnTracker, playJukeboxTrack, removeToken } from './utils.js';
 
@@ -182,185 +183,6 @@ const findOrigin = function (msg, o, caller) {
 };
 
 /**
- * The --resourceLimit to use. 2024 (Beacon) spell slots count the slots used, so lvlN_slots_expended with no limit
- * uses the sheet's slot total.
- *
- * @param {string} charID - Caster's character id.
- * @param {object} resource - The resource as readCharacterValue found it.
- * @param {object} o - AoE options (resourceName, resourceLimit).
- * @returns {Promise<string>} The limit as written, '' for none.
- */
-const defaultResourceLimit = async function (charID, resource, o) {
-  //2014 sheets keep lvlN_slots_expended as a legacy attribute holding the slots left, so they still count down
-  const slotMatch = resource.sheetName && /^lvl(\d)_slots_expended$/i.exec(o.resourceName);
-  if (o.resourceLimit === '' && slotMatch) {
-    const slotTotalName = `lvl${slotMatch[1]}_slots_total`;
-    if (await readCharacterValue(charID, slotTotalName)) return slotTotalName;
-  }
-  return o.resourceLimit;
-};
-
-/**
- * Reads the limit of a resource that counts up: a number, "max" (the resource's own max) or another attribute.
- *
- * @param {string} charID - Caster's character id.
- * @param {object} resource - The resource as readCharacterValue found it.
- * @param {object} o - AoE options (resourceName, resourceLimit, resourceAlias).
- * @param {Function} whisperResource - Whispers the caller.
- * @returns {Promise<{ok: boolean, limit: (number|undefined)}>} ok is false when the limit cannot be read.
- */
-const readResourceLimit = async function (charID, resource, o, whisperResource) {
-  const resourceLimit = await defaultResourceLimit(charID, resource, o);
-  if (resourceLimit === '') {
-    return { ok: true, limit: undefined };
-  }
-  let rawLimit = resourceLimit;
-  if (!isNumber(Number(resourceLimit))) {
-    const ownName = resource.attr ? resource.attr.get('name') : resource.sheetName;
-    const limitValue =
-      resourceLimit.toLowerCase() === 'max'
-        ? await readCharacterValue(charID, ownName, 'max')
-        : await readCharacterValue(charID, resourceLimit);
-    rawLimit = limitValue ? limitValue.raw : undefined;
-  }
-  const limit = Number.parseFloat(rawLimit);
-  if (!isNumber(limit)) {
-    const shown = rawLimit ? ` (${rawLimit})` : '';
-    whisperResource(tr('errors.resourceLimit', { alias: o.resourceAlias, limit: resourceLimit, shown }), true);
-    return { ok: false, limit: undefined };
-  }
-  return { ok: true, limit };
-};
-
-/**
- * Writes a resource's new value: to the legacy attribute, or to the sheet item on Beacon sheets.
- *
- * @param {string} charID - Caster's character id.
- * @param {object} resource - The resource as readCharacterValue found it.
- * @param {number} newVal - The new value.
- * @param {object} o - AoE options (resourceName, resourceAlias).
- * @param {Function} whisperResource - Whispers the caller.
- * @returns {Promise<boolean>} False when the sheet would not take it.
- */
-const writeResource = async function (charID, resource, newVal, o, whisperResource) {
-  if (resource.attr) {
-    resource.attr.set('current', newVal);
-    return true;
-  }
-  try {
-    await setSheetItem(charID, resource.sheetName, newVal, 'current', { allowThrow: true });
-    return true;
-  } catch (err) {
-    whisperResource(tr('errors.resourceWrite', { alias: o.resourceAlias, name: o.resourceName }), true);
-    log(`${scriptName}: setSheetItem failed for ${o.resourceName}: ${err?.message ? err.message : err}`);
-    return false;
-  }
-};
-
-/**
- * Works out what the caster's --resource (a spell slot, ki and so on) costs, counting down to 0 or, with a limit,
- * up to it. Spends nothing. Whispers the reason when there is not enough.
- *
- * @param {object} oTok - Caster token.
- * @param {object} o - AoE options.
- * @param {Function} whisperResource - Whispers the caller.
- * @returns {Promise<object|undefined>} charID, resource, newVal and the spent message; empty when there is nothing to
- *   spend, undefined when the AoE must not be made.
- */
-const priceResource = async function (oTok, o, whisperResource) {
-  if (o.resourceName === '') {
-    return {};
-  }
-  const oChar = getObj('character', oTok.get('represents'));
-  if (!oChar) {
-    return {};
-  }
-  const charID = oChar.get('_id');
-  //legacy attribute object, or a sheet item on Beacon sheets (e.g. D&D 2024)
-  const resource = await readCharacterValue(charID, o.resourceName);
-  if (!resource) {
-    whisperResource(tr('errors.resourceMissing', { name: o.resourceName }), true);
-    return undefined;
-  }
-  const current = Number.parseFloat(resource.raw);
-  if (!isNumber(current)) {
-    whisperResource(tr('errors.resourceNotNumber', { name: o.resourceName, value: resource.raw }), true);
-    return undefined;
-  }
-  const { ok, limit } = await readResourceLimit(charID, resource, o, whisperResource);
-  if (!ok) {
-    return undefined;
-  }
-
-  const alias = o.resourceAlias;
-  const countsUp = limit !== undefined;
-  const newVal = countsUp ? current + o.resourceCost : current - o.resourceCost;
-  if (countsUp && newVal > limit) {
-    whisperResource(tr('errors.notEnoughUp', { alias, current, limit, cost: o.resourceCost }), true);
-    return undefined;
-  }
-  if (!countsUp && newVal < 0) {
-    whisperResource(tr('errors.notEnoughDown', { alias, current, cost: o.resourceCost }), true);
-    return undefined;
-  }
-  const spent = countsUp
-    ? tr('messages.resourceSpentUp', { alias, cost: o.resourceCost, value: newVal, limit })
-    : tr('messages.resourceSpentDown', { alias, cost: o.resourceCost, value: newVal });
-  return { charID, resource, newVal, spent };
-};
-
-/** The spend that is running or waiting for each character's resource, so two spends never overlap. */
-const resourceQueues = new Map();
-
-/**
- * Runs a resource's look-and-spend once every earlier one for the same resource has finished, so two AoEs cast at
- * the same moment cannot both take the last use: the second sees what the first left.
- *
- * @param {string} key - Character id and resource name.
- * @param {Function} run - Resolves to the spend's result.
- * @returns {Promise<boolean>} What run resolved to.
- */
-const queueResource = function (key, run) {
-  const result = (resourceQueues.get(key) ?? Promise.resolve()).then(run);
-  const settled = result.catch(() => false);
-  resourceQueues.set(key, settled);
-  settled.then(() => {
-    if (resourceQueues.get(key) === settled) resourceQueues.delete(key);
-  });
-  return result;
-};
-
-/**
- * Makes the resource functions for one AoE.
- *
- * @param {object} oTok - Caster token.
- * @param {object} o - AoE options.
- * @param {string} whisperString - Whisper prefix for the caller.
- * @returns {{check: Function, spend: Function}} Both resolve to false when the AoE must not be made (the reason is
- *   whispered). check spends nothing; spend looks at the value again, in case it has changed since, and waits for
- *   any other spend of the same resource to finish first.
- */
-const resourceFor = function (oTok, o, whisperString) {
-  const whisperResource = (msgText, isError = false) => (isError ? sayError : sayLine)(whisperString, msgText);
-  const price = () => priceResource(oTok, o, whisperResource);
-  return {
-    check: async () => (await price()) !== undefined,
-    spend: () =>
-      queueResource(`${oTok.get('represents')}|${o.resourceName.toLowerCase()}`, async () => {
-        const cost = await price();
-        if (cost?.resource === undefined) {
-          return cost !== undefined; //nothing to spend, or not enough
-        }
-        if (!(await writeResource(cost.charID, cost.resource, cost.newVal, o, whisperResource))) {
-          return false;
-        }
-        whisperResource(cost.spent);
-        return true;
-      }),
-  };
-};
-
-/**
  * Converts a radius or wall width written with a unit ("6u", "30ft") into pixels using the page's grid and scale.
  *
  * @param {number} value - The number as written.
@@ -475,7 +297,8 @@ const createSelfAoE = async function (oTok, o, ctx) {
     sayError(ctx.whisperString, tr('errors.createFailed'));
     return false;
   }
-  if (!(await ctx.spend())) {
+  const paid = await ctx.spend();
+  if (!paid) {
     path.remove();
     return false;
   }
@@ -485,6 +308,7 @@ const createSelfAoE = async function (oTok, o, ctx) {
   }
   makeAoELink({
     ...o,
+    spent: paid.spent,
     controlTokID: controlTok.get('_id'),
     originPt: new pt(oTok.get('left'), oTok.get('top')),
     originTokID: oTok.get('_id'),
@@ -557,7 +381,8 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
     sayError(ctx.whisperString, tr('errors.createFailed'));
     return false;
   }
-  if (!(await ctx.spend())) {
+  const paid = await ctx.spend();
+  if (!paid) {
     path.remove();
     removeControlToks();
     return false;
@@ -572,6 +397,7 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
   const originTok = controlToks.length > 1 ? controlToks[1] : origin.oTok;
   makeAoELink({
     ...o,
+    spent: paid.spent,
     controlTokID: controlToks[0].get('_id'),
     originPt: new pt(originTok.get('left'), originTok.get('top')),
     originTokID: originTok.get('_id'),
@@ -697,7 +523,7 @@ const reportNoDefaultToken = function (name, origin) {
  * @param {object} origin - The caster: oTok, who and controlledby.
  * @param {object} o - AoE options (sizes are converted in place).
  * @param {string} whisperString - Whisper prefix for the caller.
- * @param {Function} spend - Pays for the AoE once it is drawn; resolves to false when that cannot be done.
+ * @param {Function} spend - Pays for the AoE once it is drawn; resolves to undefined when that cannot be done.
  * @returns {Promise<boolean>} False when the AoE was not made (the reason is whispered).
  */
 const placeAoE = async function (origin, o, whisperString, spend) {
@@ -768,7 +594,7 @@ const placeAoE = async function (origin, o, whisperString, spend) {
  * the resource and stores the link in state. Also applies a caster condition and plays the spawn sound.
  *
  * @param {object} msg - Roll20 chat message.
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>} Whether the AoE was made; the caller has been told why not.
  */
 export const handleCreateAoeCommand = async function (msg) {
   const caller = getCaller(msg);
@@ -778,7 +604,7 @@ export const handleCreateAoeCommand = async function (msg) {
 
   const origin = findOrigin(msg, o, caller);
   if (!origin) {
-    return;
+    return false;
   }
   const { oTok } = origin;
   if (msg.playerid === 'API') {
@@ -787,7 +613,7 @@ export const handleCreateAoeCommand = async function (msg) {
   checkOptions(o, errors);
   if (errors.length > 0) {
     sayError(whisperString, errors.join(' '));
-    return;
+    return false;
   }
 
   const badDC = await readSaveDC(o, oTok);
@@ -811,4 +637,5 @@ export const handleCreateAoeCommand = async function (msg) {
   if (o.spawnSound !== '') {
     playJukeboxTrack(o.spawnSound, whisperString);
   }
+  return true;
 };

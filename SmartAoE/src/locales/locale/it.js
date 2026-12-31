@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Ripristina',
     bringAllBack: 'Ripristina tutti',
     evasion: 'Elusione',
+    giveBackSlot: 'Restituisci lo slot',
+    giveBack: 'Restituisci',
   },
   values: {
     on: 'Attivato',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Regole 2014',
         2024: 'Regole 2024',
       },
+    },
+    spellSlots: {
+      label: 'Slot incantesimo',
+      desc: 'Chiede quale slot incantesimo spendere quando si sceglie un incantesimo dal menu dei modelli, e lo segna sulla scheda dell’incantatore (schede D&D 5e). “Nessuno slot” non spende nulla. Un comando digitato spende uno slot solo con --slot.',
     },
     showReadyMessage: {
       label: 'Mostra il messaggio di avvio al caricamento',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  slots: {
+    question: 'Slot incantesimo per {name}',
+    level: 'Livello {level}',
+    slots: 'Slot di livello {level}',
+    none: 'Nessuno slot',
+  },
   evasion: {
     evasion: 'Elusione',
     improved: 'Elusione migliorata',
@@ -204,6 +216,9 @@ const TRANSLATION = {
     leftOut: '{name} è escluso da Applica tutto',
     resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
     resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
+    notTriggered: '{alias}: {cost} usato per un’area rimossa prima di essere attivata.',
+    gaveBack: '{alias}: {cost} restituito.',
+    nothingToGiveBack: '{alias}: niente da restituire, perché non ce n’è più nessuno usato.',
     coneWidth: 'Impossibile calcolare l’ampiezza del cono, quindi si usa un cono di 90°.',
     coneFloat:
       'Un cono parte dall’incantatore e non può essere fluttuante, quindi si usa un cono di 90°. Per un cono di D&D 5e, usa --aoeType|5econe.',
@@ -255,6 +270,11 @@ const TRANSLATION = {
     resourceLimit: 'Il limite per {alias} («{limit}») non è stato trovato o non è un numero{shown}.',
     resourceWrite:
       'Impossibile aggiornare {alias} («{name}») sulla scheda, quindi l’area non è stata creata. Forse la scheda non permette alle Mod di modificarlo.',
+    giveBackWrite: 'Impossibile restituire {alias} ("{name}"). Forse la scheda non permette alle Mod di modificarlo.',
+    giveBackGone: 'Non c’è niente da restituire: è già stato restituito, o il messaggio è troppo vecchio.',
+    slotLevel: 'Scrivi da --slot|{level} a --slot|9 per {name}, --slot|ask per farti chiedere, o --slot|none.',
+    slotNotUsed: '{name} non usa uno slot incantesimo qui. Per qualsiasi altro costo, usa --resource.',
+    slotGone: 'Quella domanda è troppo vecchia, o la sua area è già stata piazzata. Scegli di nuovo l’incantesimo.',
     notEnoughUp: '{alias} insufficiente! {alias} usato = {current} di {limit}, costo = {cost}',
     notEnoughDown: '{alias} insufficiente! {alias} attuale = {current}, costo = {cost}',
     createFailed: 'Roll20 non è riuscito a creare il disegno dell’area, quindi l’area non è stata creata.',
@@ -332,6 +352,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (aggiungi `2014`, `2024`, `tce` o `all` per un altro elenco), oppure la macro AoESpells creata da `!smartaoe spells macro`.',
         'Un incantesimo: `!smartaoe spell fireball`, seguito dai tuoi parametri, per esempio `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Slot incantesimo: aggiungi `--slot|3` per spendere uno slot di quel livello dalla scheda dell’incantatore, o `--slot|ask` per farti chiedere. Attiva l’impostazione Slot incantesimo perché lo chieda ogni incantesimo del menu. I trucchetti, i privilegi di classe e Dragon’s Breath non chiedono mai. Gli slot di Pact Magic della scheda 2024 non si possono spendere con `--slot` né con `--resource`: la scheda non dà ai Mod un nome per questi slot.',
         'Senza aggiungere nulla, la scheda dei risultati mostra solo chi si trova nell’area, con trattini al posto dei tiri.',
         'Gli incantesimi segnati con ⟳ creano un’area che dura: attivala per una creatura che vi entra o vi inizia il turno con Trigger-Target (`!smartquery`). Gli altri vengono rimossi una volta attivati.',
         'Cubi e sfere fluttuano: sposta il token di controllo per posizionarli. Le emanazioni si spostano con l’incantatore.',
@@ -471,6 +492,11 @@ const TRANSLATION = {
           values:
             'nomeAttributo, costo, alias, limite: una risorsa (ad es. uno slot incantesimo) che l’incantatore spende. Scende fino a 0 oppure, con un limite (un numero, max o un attributo), sale fino a quel limite. Gli slot incantesimo della scheda 2024 (lvlN_slots_expended) salgono fino a lvlN_slots_total senza limite',
           def: 'costo 1',
+        },
+        slot: {
+          values:
+            'solo con !smartaoe spell: il livello dello slot incantesimo da spendere (3), ask per farti chiedere, o none. Se l’area viene rimossa prima di essere attivata, ti viene proposto di riavere lo slot',
+          def: 'nessuno',
         },
         globalDamage: {
           values:

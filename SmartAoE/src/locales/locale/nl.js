@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Terughalen',
     bringAllBack: 'Alle terughalen',
     evasion: 'Evasion',
+    giveBackSlot: 'Geef slot terug',
+    giveBack: 'Geef terug',
   },
   values: {
     on: 'Aan',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Regels van 2014',
         2024: 'Regels van 2024',
       },
+    },
+    spellSlots: {
+      label: 'Spellslots',
+      desc: 'Vraag welke spellslot wordt gebruikt als een spreuk uit het sjablonenmenu wordt gekozen, en streep die af op het blad van de spreukwerper (D&D 5e-bladen). “Geen slot” gebruikt niets. Een getypte opdracht gebruikt alleen een slot met --slot.',
     },
     showReadyMessage: {
       label: 'Klaar-kaart tonen bij laden',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: {
+    question: 'Spellslot voor {name}',
+    level: 'Niveau {level}',
+    slots: 'Slots van niveau {level}',
+    none: 'Geen slot',
+  },
   evasion: {
     evasion: 'Evasion',
     improved: 'Improved Evasion',
@@ -203,6 +215,9 @@ const TRANSLATION = {
     leftOut: '{name} wordt overgeslagen bij Alles toepassen',
     resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
     resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
+    notTriggered: '{alias}: {cost} gebruikt voor een gebied dat is verwijderd voordat het werd geactiveerd.',
+    gaveBack: '{alias}: {cost} teruggegeven.',
+    nothingToGiveBack: '{alias}: niets om terug te geven, want er is er geen meer gebruikt.',
     coneWidth: 'Kon de breedte van de kegel niet bepalen, dus wordt een kegel van 90° gebruikt.',
     coneFloat:
       'Een kegel begint bij de spreukwerper en kan niet zweven, dus wordt een kegel van 90° gebruikt. Gebruik --aoeType|5econe voor een D&D 5e-kegel.',
@@ -252,6 +267,11 @@ const TRANSLATION = {
     resourceLimit: 'De limiet voor {alias} ("{limit}") is niet gevonden of is geen getal{shown}.',
     resourceWrite:
       'Kon {alias} ("{name}") op het blad niet bijwerken, dus is de AoE niet gemaakt. Misschien laat het blad Mods dit niet wijzigen.',
+    giveBackWrite: 'Kon {alias} ("{name}") niet teruggeven. Misschien laat het blad Mods dit niet wijzigen.',
+    giveBackGone: 'Er is niets om terug te geven: het is al teruggegeven, of het bericht is te oud.',
+    slotLevel: 'Schrijf --slot|{level} tot --slot|9 voor {name}, --slot|ask om gevraagd te worden, of --slot|none.',
+    slotNotUsed: '{name} gebruikt hier geen spellslot. Gebruik --resource voor iets anders dat het kost.',
+    slotGone: 'Die vraag is te oud, of het gebied is al geplaatst. Kies de spreuk opnieuw.',
     notEnoughUp: 'Niet genoeg {alias}! {alias} gebruikt = {current} van {limit}, kosten = {cost}',
     notEnoughDown: 'Niet genoeg {alias}! Huidige {alias} = {current}, kosten = {cost}',
     createFailed: 'Roll20 kon de AoE-tekening niet maken, dus is de AoE niet gemaakt.',
@@ -329,6 +349,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` toe voor een andere lijst), of de macro AoESpells die `!smartaoe spells macro` maakt.',
         'Eén spreuk: `!smartaoe spell fireball`, met je eigen parameters erachter, bijvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Spellslots: voeg `--slot|3` toe om een slot van dat niveau van het blad van de spreukwerper te gebruiken, of `--slot|ask` om gevraagd te worden. Zet de instelling Spellslots aan om elke spreuk in het menu te laten vragen. Cantrips, klasse-eigenschappen en Dragon’s Breath vragen nooit. Pact Magic-slots op het 2024-blad kunnen niet met `--slot` of `--resource` worden gebruikt: het blad geeft Mods er geen naam voor.',
         'Als je niets toevoegt, toont de resultatenkaart alleen wie zich in het gebied bevindt, met streepjes in plaats van worpen.',
         'Spreuken met ⟳ maken een gebied dat blijft bestaan: activeer het voor een wezen dat het betreedt of er zijn beurt in begint met Trigger-Target (`!smartquery`). De andere worden verwijderd zodra ze geactiveerd zijn.',
         'Kubussen en bollen zweven: verplaats het besturingstoken om ze te plaatsen. Emanaties bewegen mee met de spreukwerper.',
@@ -468,6 +489,11 @@ const TRANSLATION = {
           values:
             'attribuutnaam, kosten, alias, limiet: een hulpbron (bijv. een spellslot) die de spreukwerper gebruikt. Telt af naar 0 of, met een limiet (een getal, max of een attribuut), op tot die limiet. Spellslots op het 2024-blad (lvlN_slots_expended) tellen zonder limiet op tot lvlN_slots_total',
           def: 'kosten 1',
+        },
+        slot: {
+          values:
+            'alleen met !smartaoe spell: het niveau van de spellslot die wordt gebruikt (3), ask om gevraagd te worden, of none. Wordt het gebied verwijderd voordat het is geactiveerd, dan krijg je de slot terug aangeboden',
+          def: 'geen',
         },
         globalDamage: {
           values:

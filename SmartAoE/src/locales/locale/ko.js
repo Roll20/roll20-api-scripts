@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: '복귀',
     bringAllBack: '모두 복귀',
     evasion: '회피',
+    giveBackSlot: '슬롯 돌려받기',
+    giveBack: '돌려받기',
   },
   values: {
     on: '켜짐',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: '2014 규칙',
         2024: '2024 규칙',
       },
+    },
+    spellSlots: {
+      label: '주문 슬롯',
+      desc: '주문 템플릿 메뉴에서 주문을 고르면 어떤 주문 슬롯을 쓸지 묻고 시전자의 시트에 표시합니다(D&D 5e 시트). “슬롯 없음”은 아무것도 쓰지 않습니다. 직접 입력한 명령은 --slot이 있을 때만 슬롯을 씁니다.',
     },
     showReadyMessage: {
       label: '시작 시 준비 메시지 표시',
@@ -148,6 +154,7 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: { question: '{name}의 주문 슬롯', level: '{level}레벨', slots: '{level}레벨 슬롯', none: '슬롯 없음' },
   evasion: {
     evasion: '회피',
     improved: '상급 회피',
@@ -198,6 +205,9 @@ const TRANSLATION = {
     leftOut: '{name}은(는) "모두 적용"에서 제외됩니다',
     resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
     resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
+    notTriggered: '{alias}: 발동 전에 제거된 범위에 {cost}을(를) 썼습니다.',
+    gaveBack: '{alias}: {cost}을(를) 돌려받았습니다.',
+    nothingToGiveBack: '{alias}: 이제 쓴 것이 없으므로 돌려받을 것이 없습니다.',
     coneWidth: '원뿔의 폭을 계산할 수 없어 90° 원뿔을 씁니다.',
     coneFloat:
       '원뿔은 시전자에게서 시작하며 떠 있을 수 없으므로 90° 원뿔을 씁니다. D&D 5e 원뿔에는 --aoeType|5econe를 쓰세요.',
@@ -244,6 +254,11 @@ const TRANSLATION = {
     resourceLimit: '{alias}의 한도("{limit}")를 찾을 수 없거나 숫자가 아닙니다{shown}.',
     resourceWrite:
       '시트의 {alias}("{name}")을(를) 업데이트할 수 없어 AoE를 만들지 않았습니다. 시트가 Mod의 변경을 허용하지 않을 수 있습니다.',
+    giveBackWrite: '{alias}("{name}")을(를) 돌려줄 수 없습니다. 시트가 Mod의 변경을 허용하지 않을 수 있습니다.',
+    giveBackGone: '돌려받을 것이 없습니다. 이미 돌려받았거나 메시지가 너무 오래되었습니다.',
+    slotLevel: '{name}에는 --slot|{level}부터 --slot|9까지, 물어보게 하려면 --slot|ask, 또는 --slot|none을 쓰세요.',
+    slotNotUsed: '{name}은(는) 여기서 주문 슬롯을 쓰지 않습니다. 다른 비용에는 --resource를 쓰세요.',
+    slotGone: '그 질문은 너무 오래되었거나 범위가 이미 놓였습니다. 주문을 다시 고르세요.',
     notEnoughUp: '{alias}이(가) 부족합니다! {alias} 사용 = {limit} 중 {current}, 비용 = {cost}',
     notEnoughDown: '{alias}이(가) 부족합니다! 현재 {alias} = {current}, 비용 = {cost}',
     createFailed: 'Roll20이 AoE 그림을 만들 수 없어 AoE를 만들지 않았습니다.',
@@ -319,6 +334,7 @@ const TRANSLATION = {
       usage: [
         '메뉴: `!smartaoe spells`(다른 목록은 `2014`, `2024`, `tce` 또는 `all`을 붙임), 또는 `!smartaoe spells macro`로 만드는 AoESpells 매크로.',
         '주문 하나: `!smartaoe spell fireball` 뒤에 원하는 매개변수를 붙입니다. 예: `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        '주문 슬롯: `--slot|3`을 붙이면 시전자의 시트에서 그 레벨의 슬롯을 쓰고, `--slot|ask`를 붙이면 물어봅니다. 주문 슬롯 설정을 켜면 메뉴의 모든 주문이 물어봅니다. 소마법, 클래스 특성, Dragon’s Breath는 묻지 않습니다. 2024 시트의 Pact Magic 슬롯은 `--slot`이나 `--resource`로 쓸 수 없습니다. 시트가 Mod에 그 이름을 제공하지 않기 때문입니다.',
         '아무것도 추가하지 않으면 결과 카드에는 범위 안에 있는 대상만 표시되고 굴림 대신 줄표가 나옵니다.',
         '⟳ 표시가 있는 주문은 지속되는 범위를 만듭니다. 범위에 들어오거나 범위 안에서 턴을 시작하는 크리처에게 Trigger-Target(`!smartquery`)으로 발동하세요. 나머지는 발동하면 사라집니다.',
         '정육면체와 구체는 떠 있습니다. 컨트롤 토큰을 움직여 놓으세요. 발산은 시전자와 함께 움직입니다.',
@@ -437,6 +453,11 @@ const TRANSLATION = {
           values:
             'attrName, cost, alias, limit: 시전자가 쓰는 자원(예: 주문 슬롯). 0까지 줄어들거나, 한도(숫자, max 또는 속성)가 있으면 그 한도까지 늘어납니다. 2024 시트의 주문 슬롯(lvlN_slots_expended)은 한도 없이 lvlN_slots_total까지 늘어납니다',
           def: '비용 1',
+        },
+        slot: {
+          values:
+            '!smartaoe spell에서만: 쓸 주문 슬롯의 레벨(3), 물어보게 하려면 ask, 또는 none. 범위가 발동 전에 제거되면 슬롯을 돌려받을지 묻습니다',
+          def: 'none',
         },
         globalDamage: {
           values:

@@ -37,6 +37,8 @@ const TRANSLATION = {
     bringBack: 'Trazer de volta',
     bringAllBack: 'Trazer todos de volta',
     evasion: 'Evasão',
+    giveBackSlot: 'Devolver o espaço',
+    giveBack: 'Devolver',
   },
   values: {
     on: 'Ligado',
@@ -74,6 +76,10 @@ const TRANSLATION = {
         2014: 'Regras de 2014',
         2024: 'Regras de 2024',
       },
+    },
+    spellSlots: {
+      label: 'Espaços de magia',
+      desc: 'Pergunta qual espaço de magia gastar quando uma magia é escolhida no menu de modelos, e o marca na ficha do conjurador (fichas de D&D 5e). “Sem espaço” não gasta nada. Um comando digitado só gasta um espaço com --slot.',
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de pronto ao carregar',
@@ -150,6 +156,12 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  slots: {
+    question: 'Espaço de magia para {name}',
+    level: 'Nível {level}',
+    slots: 'Espaços de nível {level}',
+    none: 'Sem espaço',
+  },
   evasion: {
     evasion: 'Evasão',
     improved: 'Evasão Aprimorada',
@@ -203,6 +215,9 @@ const TRANSLATION = {
     leftOut: '{name} fica de fora de Aplicar tudo',
     resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
     resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
+    notTriggered: '{alias}: {cost} usado em uma área removida antes de ser ativada.',
+    gaveBack: '{alias}: {cost} devolvido.',
+    nothingToGiveBack: '{alias}: nada a devolver, porque nenhum está mais usado.',
     coneWidth: 'Não foi possível calcular a largura do cone, então será usado um cone de 90°.',
     coneFloat:
       'Um cone começa no conjurador e não pode ser flutuante, então será usado um cone de 90°. Para um cone de D&D 5e, use --aoeType|5econe.',
@@ -252,6 +267,11 @@ const TRANSLATION = {
     resourceLimit: 'O limite de {alias} ("{limit}") não foi encontrado ou não é um número{shown}.',
     resourceWrite:
       'Não foi possível atualizar {alias} ("{name}") na ficha, então a AoE não foi criada. Talvez a ficha não permita que Mods a alterem.',
+    giveBackWrite: 'Não foi possível devolver {alias} ("{name}"). Talvez a ficha não deixe os Mods alterarem isso.',
+    giveBackGone: 'Não há nada a devolver: já foi devolvido, ou a mensagem é antiga demais.',
+    slotLevel: 'Escreva de --slot|{level} a --slot|9 para {name}, --slot|ask para ser perguntado, ou --slot|none.',
+    slotNotUsed: '{name} não usa um espaço de magia aqui. Para qualquer outro custo, use --resource.',
+    slotGone: 'Essa pergunta é antiga demais, ou a área dela já foi colocada. Escolha a magia de novo.',
     notEnoughUp: '{alias} insuficiente! {alias} usado = {current} de {limit}, custo = {cost}',
     notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
     createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, então a AoE não foi criada.',
@@ -329,6 +349,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (adicione `2014`, `2024`, `tce` ou `all` para outra lista), ou a macro AoESpells criada por `!smartaoe spells macro`.',
         'Uma magia: `!smartaoe spell fireball`, com os seus parâmetros depois, por exemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Espaços de magia: adicione `--slot|3` para gastar um espaço desse nível da ficha do conjurador, ou `--slot|ask` para ser perguntado. Ligue a configuração Espaços de magia para que cada magia do menu pergunte. Truques, características de classe e Dragon’s Breath nunca perguntam. Os espaços de Pact Magic da ficha de 2024 não podem ser gastos com `--slot` nem `--resource`: a ficha não dá aos Mods um nome para eles.',
         'Sem acrescentar nada, o cartão de resultados mostra apenas quem está dentro da área, com traços no lugar das rolagens.',
         'Magias marcadas com ⟳ criam uma área que permanece: ative-a para uma criatura que entrar nela ou começar o turno nela com Trigger-Target (`!smartquery`). As outras são removidas depois de ativadas.',
         'Cubos e esferas flutuam: mova o token de controle para posicioná-los. Emanações se movem com o conjurador.',
@@ -462,6 +483,11 @@ const TRANSLATION = {
           values:
             'nomeDoAtributo, custo, apelido, limite: um recurso (por exemplo um espaço de magia) que o conjurador gasta. Ele conta para baixo até 0 ou, com um limite (um número, max ou um atributo), conta para cima até ele. Espaços de magia da ficha 2024 (lvlN_slots_expended) contam até lvlN_slots_total sem limite',
           def: 'custo 1',
+        },
+        slot: {
+          values:
+            'só com !smartaoe spell: o nível do espaço de magia a gastar (3), ask para ser perguntado, ou none. Se a área for removida antes de ser ativada, a devolução do espaço é oferecida',
+          def: 'nenhum',
         },
         globalDamage: {
           values:

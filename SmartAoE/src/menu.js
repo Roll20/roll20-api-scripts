@@ -26,6 +26,8 @@ import { resetLinks } from './links.js';
 import { readAoeOptions } from './options.js';
 import { parseArgs } from './parsing.js';
 import { handleRemovedCommand, removedTokens } from './removed.js';
+import { handleGiveBackCommand } from './resource.js';
+import { askForSlot, closeAsk, findAsk, readSlot, reopenAsk, slotQuestion } from './slots.js';
 import { findSpellTemplate, SPELL_TEMPLATES, spellParameterLines, spellsForRules } from './spells.js';
 import { getConfig, resetConfig, setConfigValue } from './state.js';
 import { escapeHtml, queryText, tr } from './text.js';
@@ -200,14 +202,16 @@ export const handleSetCommand = function (msg) {
 };
 
 /**
- * Builds one spell template's button for the menu: its name (⟳ when it lasts) and its shape as the tooltip.
+ * Builds one spell template's button for the menu: its name (⟳ when it lasts) and its shape as the tooltip. With the
+ * Spell slots setting on, clicking it asks which slot to spend.
  *
  * @param {object} spell - Template.
  * @param {string} rules - '2014' or '2024'.
  * @returns {object} Button.
  */
 const spellButton = function (spell, rules) {
-  return buildSecondaryButton(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, `${COMMAND} spell ${spell.key}`, {
+  const slot = spell.level !== undefined && getConfig().spellSlots ? ` ${slotQuestion(spell)}` : '';
+  return buildSecondaryButton(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, `${COMMAND} spell ${spell.key}${slot}`, {
     title: spellShapeText(spell, rules, getConfig().language),
   });
 };
@@ -292,10 +296,11 @@ export const handleSpellsCommand = function (msg) {
 
 /**
  * Handles `!smartaoe spell <name> [--param|value …]`: creates the template's AoE for the selected token, with the
- * GM's default parameters and then the extra ones after the template's own (the last of each one wins).
+ * GM's default parameters and then the extra ones after the template's own (the last of each one wins). --slot spends a
+ * spell slot, or asks which one (slots.js).
  *
  * @param {object} msg - Roll20 chat message.
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>} Whether the AoE was made.
  */
 export const handleSpellCommand = async function (msg) {
   const { whisperString } = getCaller(msg);
@@ -306,12 +311,48 @@ export const handleSpellCommand = async function (msg) {
   const spell = findSpellTemplate(name);
   if (!spell) {
     sayError(whisperString, tr('spells.unknown', { name }));
-    return;
+    return false;
+  }
+  const slot = readSlot(extra, spell);
+  if (slot.error) {
+    sayError(whisperString || '/w gm', slot.error);
+    return false;
+  }
+  if (slot.ask) {
+    //another Mod names the player it casts for
+    const playerID = msg.playerid === 'API' ? /--playerid\s*\|\s*([^\s|]+)/i.exec(extra)?.[1] : msg.playerid;
+    askForSlot(msg, spell, getCaller({ playerid: playerID }, '/w gm').whisperString, playerID);
+    return false;
   }
   //one line: the parser only unwraps {{ }} that has no line breaks inside
   const params = spellParameterLines(spell, getConfig().spellRules).join(' ');
   const { defaultParameters } = getConfig();
-  await handleCreateAoeCommand({ ...msg, content: `${COMMAND} ${params} ${defaultParameters} ${extra}`.trim() });
+  const content = `${COMMAND} ${params} ${defaultParameters} ${slot.params}`.trim();
+  return handleCreateAoeCommand({ ...msg, content });
+};
+
+/**
+ * Handles `!smartaoe slot <question> <level|none>`, the buttons of the card that asks which slot to use: runs the
+ * command that asked, with the answer. A question can be answered until its AoE is made.
+ *
+ * @param {object} msg - Roll20 chat message.
+ * @returns {Promise<void>}
+ */
+export const handleSlotCommand = async function (msg) {
+  const { whisperString } = getCaller(msg, '/w gm');
+  const [, id, answer] = commandWords(msg);
+  const ask = findAsk(id);
+  if (!ask) {
+    sayError(whisperString, tr('errors.slotGone'));
+    return;
+  }
+  if (!fromGM(msg) && msg.playerid !== ask.playerID) {
+    sayError(whisperString, tr('errors.casterOnly'));
+    return;
+  }
+  closeAsk(id); //before anything is waited for, so a second click can't place another
+  const content = `${ask.msg.content.trimEnd()} --slot|${answer}`;
+  if (!(await handleSpellCommand({ ...ask.msg, content }))) reopenAsk(id, ask);
 };
 
 /**
@@ -449,6 +490,8 @@ export const SUB_COMMANDS = {
   removed: handleRemovedCommand,
   spells: handleSpellsCommand,
   spell: handleSpellCommand,
+  slot: handleSlotCommand,
+  giveback: handleGiveBackCommand,
   set: handleSetCommand,
   settings: handleSetCommand,
   help: handleHelpCommand,
