@@ -65,6 +65,7 @@ export const aoeDefaults = () => ({
   damageBase2: 0,
   damageType1: '',
   damageType2: '',
+  globalDamage: undefined, //true once --globalDamage asks for the sheet's own modifiers
   moreDamage: undefined, //formulas 3 and up by number, once one is given: { 3: { roll, formula, base, type } }
   damageBar: [1],
   conditionFail: '',
@@ -556,6 +557,7 @@ export const OPTION_READERS = {
   damagetype1: text('damageType1'),
   damagetype2: text('damageType2'),
   ...MORE_DAMAGE_READERS,
+  globaldamage: onlyYes('globalDamage'),
   conditionfail: (o, param) => {
     o.conditionFail = markerList(param);
   },

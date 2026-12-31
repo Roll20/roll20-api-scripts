@@ -457,6 +457,11 @@ const TRANSLATION = {
             'nomAttribut, coût, alias, limite : une ressource (par ex. un emplacement de sort) que le lanceur dépense. Elle descend jusqu’à 0 ou, avec une limite (un nombre, max ou un attribut), monte jusqu’à cette limite. Les emplacements de sorts de la fiche 2024 (lvlN_slots_expended) montent jusqu’à lvlN_slots_total sans limite',
           def: 'coût 1',
         },
+        globalDamage: {
+          values:
+            'true : ajoute les Global Damage Modifiers cochés sur la fiche D&D 5e (2014) du lanceur, comme Rage, chacun avec son type de dégâts. Les soins ne changent pas. La fiche 2024 n’en a pas',
+          def: 'false',
+        },
         conditions: { values: 'marqueur(s) sur une sauvegarde ratée / réussie (@# ajoute un nombre)', def: 'aucun' },
         zeroHP: {
           values:

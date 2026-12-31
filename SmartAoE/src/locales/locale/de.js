@@ -456,6 +456,11 @@ const TRANSLATION = {
             'Attributname, Kosten, Alias, Limit: eine Ressource (z. B. ein Zauberplatz), die der Zauberwirker verbraucht. Sie zählt bis 0 herunter oder mit einem Limit (eine Zahl, max oder ein Attribut) bis dorthin hoch. Zauberplätze des 2024-Bogens (lvlN_slots_expended) zählen ohne Limit bis lvlN_slots_total hoch',
           def: 'Kosten 1',
         },
+        globalDamage: {
+          values:
+            'true: rechnet die Global Damage Modifiers hinzu, die auf dem D&D-5e-Bogen (2014) des Zauberwirkers angehakt sind, z. B. Rage, jeder mit eigener Schadensart. Heilung bleibt, wie sie ist. Der 2024-Bogen hat sie nicht',
+          def: 'false',
+        },
         conditions: {
           values: 'Marker bei misslungenem / gelungenem Rettungswurf (@# fügt eine Zahl hinzu)',
           def: 'keine',

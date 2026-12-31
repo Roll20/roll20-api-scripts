@@ -404,6 +404,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit：施法者消耗的資源（例如法術位）。它會遞減到 0，或在有上限（數字、max 或屬性）時遞增到上限。2024 角色卡的法術位（lvlN_slots_expended）不需上限即會遞增到 lvlN_slots_total',
           def: '消耗 1',
         },
+        globalDamage: {
+          values:
+            'true：加上施法者 D&D 5e（2014）角色卡上勾選的 Global Damage Modifiers，例如 Rage，各自使用自己的傷害類型。治療不受影響。2024 角色卡沒有這項功能',
+          def: 'false',
+        },
         conditions: { values: '豁免失敗／成功時的標記（@# 會加上數字）', def: 'none' },
         zeroHP: {
           values: '最後一條歸 0 時的標記／歸 0 時將指示物移出場外，並詢問 GM 要刪除還是放回',

@@ -444,6 +444,11 @@ const TRANSLATION = {
             "attrName, cost, alias, limit: 'n hulpbron (bv. 'n towerspreukgleuf) wat die towenaar bestee. Dit tel af na 0, of met 'n limiet ('n getal, max of 'n eienskap) tel dit op tot daar. Towerspreukgleuwe op die 2024-blad (lvlN_slots_expended) tel op tot lvlN_slots_total sonder 'n limiet",
           def: 'koste 1',
         },
+        globalDamage: {
+          values:
+            'true: tel die Global Damage Modifiers by wat op die towenaar se D&D 5e (2014)-blad gemerk is, soos Rage, elk met sy eie skadetipe. Genesing bly soos dit is. Die 2024-blad het dit nie',
+          def: 'false',
+        },
         conditions: { values: "merker(s) by 'n gedruipte / geslaagde reddingsgooi (@# voeg 'n getal by)", def: 'geen' },
         zeroHP: {
           values:

@@ -460,6 +460,11 @@ const TRANSLATION = {
             'nomeAttributo, costo, alias, limite: una risorsa (ad es. uno slot incantesimo) che l’incantatore spende. Scende fino a 0 oppure, con un limite (un numero, max o un attributo), sale fino a quel limite. Gli slot incantesimo della scheda 2024 (lvlN_slots_expended) salgono fino a lvlN_slots_total senza limite',
           def: 'costo 1',
         },
+        globalDamage: {
+          values:
+            'true: aggiunge i Global Damage Modifiers spuntati sulla scheda D&D 5e (2014) dell’incantatore, come Rage, ognuno con il suo tipo di danno. Le cure non cambiano. La scheda 2024 non li ha',
+          def: 'false',
+        },
         conditions: {
           values: 'segnalino/i su tiro salvezza fallito / riuscito (@# aggiunge un numero)',
           def: 'nessuno',

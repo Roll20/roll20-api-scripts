@@ -448,6 +448,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: büyücünün harcadığı bir kaynak (örn. büyü yuvası). 0’a doğru geri sayar ya da bir sınırla (sayı, max ya da nitelik) ona kadar ileri sayar. 2024 sayfasının büyü yuvaları (lvlN_slots_expended) sınır olmadan lvlN_slots_total’a kadar ileri sayar',
           def: 'maliyet 1',
         },
+        globalDamage: {
+          values:
+            'true: büyücünün D&D 5e (2014) sayfasında işaretli Global Damage Modifiers değerlerini, örneğin Rage, her birini kendi hasar türüyle ekler. İyileştirme değişmez. 2024 sayfasında bunlar yoktur',
+          def: 'false',
+        },
         conditions: { values: 'başarısız / başarılı kurtarmada işaretçi(ler) (@# bir sayı ekler)', def: 'yok' },
         zeroHP: {
           values:

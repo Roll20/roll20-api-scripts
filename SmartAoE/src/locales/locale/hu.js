@@ -453,6 +453,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: a varázsló által elköltött erőforrás (pl. varázslathely). 0-ig számol lefelé, vagy korláttal (szám, max vagy attribútum) felfelé addig. A 2024-es lap varázslathelyei (lvlN_slots_expended) korlát nélkül is lvlN_slots_total-ig számolnak felfelé',
           def: 'költség 1',
         },
+        globalDamage: {
+          values:
+            'true: hozzáadja a varázsló D&D 5e (2014) lapján bejelölt Global Damage Modifiers értékeket, például a Rage-et, mindet a saját sebzéstípusával. A gyógyítás nem változik. A 2024-es lapon nincsenek ilyenek',
+          def: 'false',
+        },
         conditions: { values: 'jelölő(k) sikertelen / sikeres mentődobásnál (a @# számot ad hozzá)', def: 'nincs' },
         zeroHP: {
           values:

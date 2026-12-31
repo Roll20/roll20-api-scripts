@@ -440,6 +440,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: a resource (e.g. a spell slot) the caster spends. It counts down to 0, or with a limit (a number, max or an attribute) counts up to it. 2024-sheet spell slots (lvlN_slots_expended) count up to lvlN_slots_total without a limit',
           def: 'cost 1',
         },
+        globalDamage: {
+          values:
+            'true: add the Global Damage Modifiers ticked on the caster’s D&D 5e (2014) sheet, such as Rage, each with its own damage type. Healing is left as it is. The 2024 sheet doesn’t have them',
+          def: 'false',
+        },
         conditions: { values: 'marker(s) on a failed / passed save (@# adds a number)', def: 'none' },
         zeroHP: {
           values:

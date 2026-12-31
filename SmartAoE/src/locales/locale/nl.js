@@ -457,6 +457,11 @@ const TRANSLATION = {
             'attribuutnaam, kosten, alias, limiet: een hulpbron (bijv. een spellslot) die de spreukwerper gebruikt. Telt af naar 0 of, met een limiet (een getal, max of een attribuut), op tot die limiet. Spellslots op het 2024-blad (lvlN_slots_expended) tellen zonder limiet op tot lvlN_slots_total',
           def: 'kosten 1',
         },
+        globalDamage: {
+          values:
+            'true: tel de Global Damage Modifiers op die zijn aangevinkt op het D&D 5e-blad (2014) van de spreukwerper, zoals Rage, elk met een eigen schadetype. Genezing blijft gelijk. Het 2024-blad heeft ze niet',
+          def: 'false',
+        },
         conditions: {
           values: 'markering(en) bij een mislukte / geslaagde reddingsworp (@# voegt een getal toe)',
           def: 'geen',

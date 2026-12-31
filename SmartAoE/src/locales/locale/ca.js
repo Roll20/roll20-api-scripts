@@ -466,6 +466,11 @@ const TRANSLATION = {
             'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai d’encanteri) que gasta el llançador. Baixa fins a 0 o, amb un límit (un nombre, max o un atribut), puja fins a aquest límit. Els espais d’encanteri del full de personatge 2024 (lvlN_slots_expended) pugen fins a lvlN_slots_total sense límit',
           def: 'cost 1',
         },
+        globalDamage: {
+          values:
+            'true: afegeix els Global Damage Modifiers marcats al full de D&D 5e (2014) del llançador, com ara Rage, cadascun amb el seu tipus de dany. La curació no canvia. El full de 2024 no en té',
+          def: 'false',
+        },
         conditions: { values: 'marcador(s) en una salvació fallada / superada (@# afegeix un nombre)', def: 'cap' },
         zeroHP: {
           values:

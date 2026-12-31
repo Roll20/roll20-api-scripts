@@ -434,6 +434,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: zdroj (např. pozice kouzla), který sesilatel utrácí. Odpočítává se k 0, nebo s limitem (číslo, max nebo atribut) přičítá až k němu. Pozice kouzel deníku 2024 (lvlN_slots_expended) přičítají až k lvlN_slots_total bez limitu',
           def: 'cena 1',
         },
+        globalDamage: {
+          values:
+            'true: přičte Global Damage Modifiers zaškrtnuté v deníku D&D 5e (2014) sesilatele, například Rage, každý s vlastním typem zranění. Léčení se nemění. Deník 2024 je nemá',
+          def: 'false',
+        },
         conditions: {
           values: 'značka/značky při neúspěšném / úspěšném záchranném hodu (@# přidá číslo)',
           def: 'žádné',

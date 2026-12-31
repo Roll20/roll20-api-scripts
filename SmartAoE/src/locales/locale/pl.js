@@ -442,6 +442,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: zasób (np. komórka czarów), który wydaje czarujący. Odlicza w dół do 0 albo, z limitem (liczba, max lub atrybut), w górę do niego. Komórki czarów z karty 2024 (lvlN_slots_expended) liczą w górę do lvlN_slots_total bez limitu',
           def: 'koszt 1',
         },
+        globalDamage: {
+          values:
+            'true: dodaje Global Damage Modifiers zaznaczone na karcie D&D 5e (2014) czarującego, np. Rage, każdy z własnym typem obrażeń. Leczenie się nie zmienia. Karta 2024 ich nie ma',
+          def: 'false',
+        },
         conditions: { values: 'znacznik(i) przy nieudanym / udanym rzucie obronnym (@# dodaje liczbę)', def: 'brak' },
         zeroHP: {
           values:

@@ -426,6 +426,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: 시전자가 쓰는 자원(예: 주문 슬롯). 0까지 줄어들거나, 한도(숫자, max 또는 속성)가 있으면 그 한도까지 늘어납니다. 2024 시트의 주문 슬롯(lvlN_slots_expended)은 한도 없이 lvlN_slots_total까지 늘어납니다',
           def: '비용 1',
         },
+        globalDamage: {
+          values:
+            'true: 시전자의 D&D 5e(2014) 시트에 체크된 Global Damage Modifiers(예: Rage)를 각각의 피해 유형으로 더합니다. 치유는 그대로입니다. 2024 시트에는 없습니다',
+          def: 'false',
+        },
         conditions: { values: '내성 실패 / 성공 시 마커(@#는 숫자를 붙임)', def: 'none' },
         zeroHP: {
           values: '마지막 바가 0이 되면 붙일 마커 / 0에서 토큰을 판 밖으로 옮기고 삭제할지 복귀시킬지 GM에게 물음',

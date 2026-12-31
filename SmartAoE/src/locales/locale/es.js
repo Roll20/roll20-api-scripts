@@ -457,6 +457,11 @@ const TRANSLATION = {
             'nombreAtributo, coste, alias, límite: un recurso (p. ej. un espacio de conjuro) que gasta el lanzador. Baja hasta 0 o, con un límite (un número, max o un atributo), sube hasta ese límite. Los espacios de conjuro de la hoja de 2024 (lvlN_slots_expended) suben hasta lvlN_slots_total sin límite',
           def: 'coste 1',
         },
+        globalDamage: {
+          values:
+            'true: añade los Global Damage Modifiers marcados en la hoja de D&D 5e (2014) del lanzador, como Rage, cada uno con su tipo de daño. La curación no cambia. La hoja de 2024 no los tiene',
+          def: 'false',
+        },
         conditions: {
           values: 'marcador(es) si se falla / se supera la salvación (@# añade un número)',
           def: 'ninguno',

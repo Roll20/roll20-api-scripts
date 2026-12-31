@@ -150,6 +150,7 @@ const LINK_KEYS_TAIL = [
   'evasion',
   'casterPlayerID',
   'moreDamage',
+  'globalDamage',
 ];
 
 /**

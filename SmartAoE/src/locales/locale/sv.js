@@ -446,6 +446,11 @@ const TRANSLATION = {
             'attributnamn, kostnad, alias, gräns: en resurs (t.ex. en besvärjelseplats) som besvärjaren förbrukar. Den räknar ner till 0, eller med en gräns (ett tal, max eller ett attribut) räknar upp till den. Besvärjelseplatser på 2024-bladet (lvlN_slots_expended) räknar upp till lvlN_slots_total utan gräns',
           def: 'kostnad 1',
         },
+        globalDamage: {
+          values:
+            'true: lägg till de Global Damage Modifiers som är ikryssade på besvärjarens D&D 5e-blad (2014), till exempel Rage, var och en med sin egen skadetyp. Läkning ändras inte. 2024-bladet har dem inte',
+          def: 'false',
+        },
         conditions: {
           values: 'markör(er) vid misslyckat / lyckat räddningsslag (@# lägger till ett tal)',
           def: 'ingen',

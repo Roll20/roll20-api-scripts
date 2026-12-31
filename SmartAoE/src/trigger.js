@@ -1,5 +1,6 @@
 // ————— !smarttrigger —————
 
+import { activeDamageModifiers } from './modifiers.js';
 import { sayError } from './chat.js';
 import { tr } from './text.js';
 import { baseDamageFormula } from './cards.js';
@@ -173,6 +174,23 @@ const damageRollsFor = function (link) {
 };
 
 /**
+ * The damage the caster's sheet adds to an AoE with --globalDamage: none for healing, or when the AoE does no damage.
+ * One without a type of its own has the type of the first formula.
+ *
+ * @param {object} link - The AoE link.
+ * @param {{formula: string, type: string}[]} rolls - The AoE's own damage.
+ * @returns {Promise<{formula: string, type: string}[]>} The rolls to add.
+ */
+const sheetDamageFor = async function (link, rolls) {
+  const [{ formula, type }] = rolls;
+  const heals = link.rollDamage1 ? /^\[\[\s*-/.test(formula) : link.damageBase1 < 0;
+  const harmless = !link.rollDamage1 && !link.damageBase1 && rolls.length === 1;
+  if (!link.globalDamage || heals || harmless) return [];
+  const added = await activeDamageModifiers(getObj('graphic', link.originTokID)?.get('represents'));
+  return added.map((roll) => ({ ...roll, type: roll.type || type }));
+};
+
+/**
  * Rolls the save for every token the AoE covers by at least --minTokArea, sorted so GM-layer tokens come last (so
  * a hidden target's number gives nothing away when --hideNames is used).
  *
@@ -209,7 +227,8 @@ const triggerLink = async function (link, candidates, ctx) {
   }
   const toks = await tokensInRange(candidates, link);
   measureOverlap(link, toks, ctx);
-  const damageRolls = damageRollsFor(link);
+  const ownRolls = damageRollsFor(link);
+  const damageRolls = [...ownRolls, ...(await sheetDamageFor(link, ownRolls))];
   const tokenRolls = await rollTargets(toks, link);
 
   Promise.all(damageRolls.map((o) => new Promise((resolve) => sendChat('', `${o.formula}`, resolve))))

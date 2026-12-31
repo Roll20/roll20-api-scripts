@@ -448,6 +448,11 @@ const TRANSLATION = {
             'attributnavn, pris, alias, grænse: en ressource (f.eks. en besværgelsesplads), som besværgeren bruger. Den tæller ned til 0, eller med en grænse (et tal, max eller en attribut) tæller den op til den. Besværgelsespladser på 2024-arket (lvlN_slots_expended) tæller op til lvlN_slots_total uden en grænse',
           def: 'pris 1',
         },
+        globalDamage: {
+          values:
+            'true: læg de Global Damage Modifiers til, der er krydset af på besværgerens D&D 5e-ark (2014), f.eks. Rage, hver med sin egen skadetype. Helbredelse ændres ikke. 2024-arket har dem ikke',
+          def: 'false',
+        },
         conditions: { values: 'markør(er) ved mislykket / vellykket redningskast (@# tilføjer et tal)', def: 'ingen' },
         zeroHP: {
           values:

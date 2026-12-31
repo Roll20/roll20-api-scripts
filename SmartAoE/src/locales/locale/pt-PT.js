@@ -458,6 +458,11 @@ const TRANSLATION = {
             'nomeDoAtributo, custo, alcunha, limite: um recurso (por exemplo um espaço de feitiço) que o conjurador gasta. Conta para baixo até 0 ou, com um limite (um número, max ou um atributo), conta para cima até ele. Os espaços de feitiço da ficha 2024 (lvlN_slots_expended) contam até lvlN_slots_total sem limite',
           def: 'custo 1',
         },
+        globalDamage: {
+          values:
+            'true: soma os Global Damage Modifiers assinalados na ficha de D&D 5e (2014) do conjurador, como Rage, cada um com o seu tipo de dano. A cura não muda. A ficha de 2024 não os tem',
+          def: 'false',
+        },
         conditions: {
           values: 'marcador(es) num teste de resistência falhado / bem-sucedido (@# acrescenta um número)',
           def: 'nenhum',

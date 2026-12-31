@@ -73,7 +73,7 @@ function seeded(seed) {
  */
 export function rollExpression(expr, next) {
   const rolls = [];
-  const clean = expr.replaceAll(/\[[^\]]*\]/g, '');
+  const clean = expr.replaceAll(/\[[^\]]*\]/g, '').replaceAll(/(d\d+)(?:c[sf]\d+)+/gi, '$1');
   const arithmetic = clean.replaceAll(/(\d*)d(\d+)/gi, (whole, count, sides) => {
     const n = count === '' ? 1 : Number(count);
     const values = Array.from({ length: n }, () => next(Number(sides)));
@@ -226,7 +226,8 @@ export function createSandbox({ state = {}, seed = 1, setup, jumpgate = false } 
 
   const rollInline = (text) => {
     const inlinerolls = [];
-    const content = text.replaceAll(/\[\[(.+?)\]\]/g, (whole, expr) => {
+    //as in Roll20, a label may come last: [[1d20+5[bonus]]]
+    const content = text.replaceAll(/\[\[(.+?)\]\](?!\])/g, (whole, expr) => {
       inlinerolls.push({
         expression: expr,
         results: rollExpression(expr, nextDie),

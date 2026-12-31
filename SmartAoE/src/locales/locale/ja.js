@@ -438,6 +438,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit：術者が消費するリソース（例：呪文スロット）。0 まで減っていくか、上限（数値、max または属性）があればそこまで増えていきます。2024 シートの呪文スロット（lvlN_slots_expended）は上限なしで lvlN_slots_total まで増えます',
           def: 'コスト 1',
         },
+        globalDamage: {
+          values:
+            'true：術者の D&D 5e（2014）シートでチェックされた Global Damage Modifiers（Rage など）を、それぞれのダメージ種別で加えます。回復は変わりません。2024 シートにはこの機能がありません',
+          def: 'false',
+        },
         conditions: { values: 'セーヴ失敗時／成功時のマーカー（@# で数値を付ける）', def: 'none' },
         zeroHP: {
           values: '最後のバーが 0 になったときのマーカー／0 でトークンを盤上から外し、削除するか戻すかを GM に尋ねる',

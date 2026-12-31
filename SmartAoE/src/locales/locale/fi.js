@@ -443,6 +443,11 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: resurssi (esim. loitsupaikka), jonka loitsija käyttää. Se laskee alas nollaan, tai rajan kanssa (luku, max tai attribuutti) laskee ylös siihen asti. 2024-lomakkeen loitsupaikat (lvlN_slots_expended) laskevat ylös arvoon lvlN_slots_total ilman rajaa',
           def: 'hinta 1',
         },
+        globalDamage: {
+          values:
+            'true: lisää loitsijan D&D 5e (2014) -lomakkeella rastitetut Global Damage Modifiers -lisät, kuten Rage, kukin omalla vahinkotyypillään. Parannus ei muutu. 2024-lomakkeessa niitä ei ole',
+          def: 'false',
+        },
         conditions: {
           values: 'merkki tai merkit epäonnistuneella / onnistuneella pelastusheitolla (@# lisää numeron)',
           def: 'ei mitään',
