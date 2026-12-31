@@ -17,9 +17,9 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
 ## Install and handout
 
 1. Restart the sandbox.
-   - Expected: The console logs `SmartAoE v1.4.1 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
+   - Expected: The console logs `SmartAoE v1.5.0 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
 2. Open the Journal.
-   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.4.1, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
+   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.5.0, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
 3. Run `!smarthelp`.
    - Expected: A whisper with a link that opens the handout; no second handout is created.
 4. On a fresh game, the first start whispers the GM a welcome card; a second restart says nothing. Run `!smartaoe set showReadyMessage on` and restart: a ready card with Menu, Help, Settings and Hide at load. Check both cards in Roll20's light and dark themes.
@@ -85,20 +85,26 @@ Use `--affectsCaster|true --autoApply|true --instant|true --noSave|true` on an A
    - Expected: The card shows two damage columns (10 and 6) and 16 damage is applied.
 2. `--damageFormula2|5 --damageType2|cold` (no formula 1)
    - Expected: The card shows "Dmg:5cold" and 5 damage is applied.
-3. `--damageFormula1|[[ {2d6,3d6}kh1 ]]` and `--damageFormula1|[[8d6>4]]`
+3. `--damageFormula1|8 --damageType1|slashing --damageFormula2|6 --damageType2|fire --damageFormula3|10 --damageType3|cold --damageFormula4|4 --damageType4|poison` on an NPC with resistance to cold and immunity to poison
+   - Expected: Two rows of two damage rolls, and 8 / 6 / 5 / 0 for the NPC. Hovering over the damage names the resistance and the immunity. In Hebrew the amounts still read left to right.
+4. `--damageFormula1|[[ {2d6,3d6}kh1 ]]` and `--damageFormula1|[[8d6>4]]`
    - Expected: The rolls are evaluated as written (no `&#123;` or broken totals).
-4. `--damageFormula1|-30`
+5. `--damageFormula1|-30`
    - Expected: "Healed … by 30".
-5. `--damageFormula1|-500`
+6. `--damageFormula1|-500`
    - Expected: HP stops at max and the message ends "(@Max)".
-6. `--saveFormula|<<1d20>> --dc|1 --damageFormula1|[[2*10]] --conditionPass|blue` (no `--noSave`)
+7. `--saveFormula|<<1d20>> --dc|1 --damageFormula1|[[2*10]] --conditionPass|blue` (no `--noSave`)
    - Expected: Pass, 10 damage (half), and the `blue` marker is added with no stray commas in the token's markers.
-7. `--saveFormula|5eDEX --dc|15 --damageFormula1|[[2*10]]`
+8. `--saveFormula|5eDEX --dc|15 --damageFormula1|[[2*10]]`
    - Expected: A save is rolled and includes the character's DEX save bonus (2014 and 2024 sheets).
-8. `--noSave|false --saveFormula|<<1d20>> --dc|10 --damageFormula1|10`
+9. `--noSave|false --saveFormula|<<1d20>> --dc|10 --damageFormula1|10`
    - Expected: A normal save is rolled (before 1.0.0, `--noSave|false` broke the save formula).
-9. `--damageFormula1|[[2d6]]` with **no** `--saveFormula` and **no** `--noSave`
-   - Expected: The card is posted and the full damage is applied, as with `--noSave|true` (before 1.0.0 the trigger silently did nothing).
+10. `--damageFormula1|[[2d6]]` with **no** `--saveFormula` and **no** `--noSave`
+    - Expected: The card is posted and the full damage is applied, as with `--noSave|true` (before 1.0.0 the trigger silently did nothing).
+11. `--saveFormula|5eDEX --dc|13+4 --damageFormula1|10`, then the same with `--dc|13*2`
+    - Expected: The first uses DC 17 (before 1.5.0, 13). The second is refused with a message, and no AoE is placed.
+12. On a Pathfinder sheet, or with `reflex`, `saves_condition` and `rollmod_save` attributes on two characters: `--saveFormula|pf1REF --dc|15 --damageFormula1|10`
+    - Expected: Each target rolls its own d20 and adds its own Reflex bonus.
 
 ## D&D 2024 (Beacon) sheet
 
@@ -205,15 +211,64 @@ On a page with dynamic lighting walls, draw two rooms side by side, divided by a
 6. Run an AoE without `--blockedBy`.
    - Expected: Walls are ignored, as before.
 
+## Who sees the results
+
+1. As a player, cast and trigger an AoE with `--whisperAll|gm`.
+   - Expected: The player sees no card. The GM gets one card with every target. Apply, Undo and changed damage are whispered to the GM.
+2. Remove `--whisperAll`, set **Results go to** to The GM only, and repeat with a typed command, a spell template and a shape.
+   - Expected: The same each time. With The caster's player, the card is whispered to that player; with Everyone it is public.
+
+## Several buttons for one effect
+
+1. With CRL 2.4.0, make a listener that whispers the same SmartAoE button, with `--once|${rollid}`, to `"${player}"` and to `gm`. Roll as a player. Click the player's button, then the GM's.
+   - Expected: One AoE. The GM is told that the button is no longer available. The next roll's buttons work.
+2. Repeat with `--hide on`, and click the GM's button first.
+   - Expected: One AoE. The player is told.
+
+## Spell slots
+
+Do this as a player, on a D&D 2014 character and on a 2024 one.
+
+1. Run `!smartaoe spell fireball --slot|3`.
+   - Expected: One level 3 slot is marked off the sheet, and a whisper says so.
+2. Run `!smartaoe spell fireball --slot|ask`, and choose Level 4. Click the same button again.
+   - Expected: One level 4 slot is spent and one AoE is made. The second click is told that the question is too old.
+3. Delete the control token before you trigger the AoE, then click **Give back the slot** twice.
+   - Expected: The slot comes back once.
+4. As the GM, turn on **Spell slots**. As the player, open `!smartaoe spells` and click Fireball, then Sword Burst (list `all`).
+   - Expected: Fireball asks for a level from 3 to 9 or No slot. Sword Burst doesn't ask.
+5. Trigger an AoE that spent a slot, then remove it.
+   - Expected: No offer to give the slot back.
+
+## Damage through TokenMod
+
+Install TokenMod, ScriptCards and HealthColors. Set `listen_to_tokenmod` to `1` on the `ScriptCards_Triggers` character, and give it a `change:graphic` ability that prints the token's old and new bar 1 and bar 4 values.
+
+1. Turn on **Damage through TokenMod**. Trigger an AoE with `--bar|4,1` over two creatures, one with temporary HP in bar 4, and click **Apply all**.
+   - Expected: The trigger's card appears once for each creature, with the right old and new values. HealthColors plays its effect once.
+2. Click **Undo all**.
+   - Expected: The bars and markers go back, and the trigger runs once more for each creature.
+3. Repeat with a player clicking the buttons, with a creature whose bar 1 is linked to its sheet, and with `--removeAtZero|true`.
+   - Expected: The same.
+4. Disable TokenMod and apply damage.
+   - Expected: The damage is applied, and the GM is told once that TokenMod isn't installed.
+
+## Global damage modifiers
+
+1. On a D&D 2014 character add two Global Damage Modifiers with different damage types and tick one. Trigger an AoE with `--damageFormula1|[[1d10]] --globalDamage|true`.
+   - Expected: The card shows two damage rolls: the AoE's own and the ticked modifier. Untick it and trigger again: only the first.
+
 ## Calls from other scripts
 
 1. From a ScriptCards or other script, call `!smartaoe` with `--selectedID|<id> --playerID|<id> --aoeColor|#00ff0050`.
    - Expected: The AoE uses the colour passed (before 1.0.0 the player's colour always replaced it).
-2. With HealthColors installed, damage a token through SmartAoE.
+2. Repeat with `--playerID|` left blank.
+   - Expected: No AoE. Only the GM is told that no player has that ID.
+3. With HealthColors installed, damage a token through SmartAoE.
    - Expected: HealthColors re-colours the token straight away (`SmartAoE.ObserveTokenChange`), and `SmartAoE.ZeroHPMarkers()` lists the 0 HP markers used.
-3. With SelectManager installed and the PC selected, run `!forselected smartaoe {{ --aoeType|circle, float --radius|20ft --damageFormula1|[[8d6]] }}`.
+4. With SelectManager installed and the PC selected, run `!forselected smartaoe {{ --aoeType|circle, float --radius|20ft --damageFormula1|[[8d6]] }}`.
    - Expected: A whisper says inline roll 1 has no result and suggests `<<…>>`; no "reading 'total'" error (before 1.0.3 it crashed).
-4. Repeat with `--damageFormula1|<<8d6>>`, then trigger the AoE over the NPC.
+5. Repeat with `--damageFormula1|<<8d6>>`, then trigger the AoE over the NPC.
    - Expected: The AoE is drawn and the card shows 8d6 damage.
 
 ## Error reporting

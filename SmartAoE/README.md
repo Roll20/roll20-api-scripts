@@ -13,12 +13,13 @@ Full original documentation: [Roll20 wiki – SmartAoE](https://wiki.roll20.net/
 - **Consistent coverage rules**: a grid square counts when at least `--minGridArea` of it is covered, and a token counts when at least `--minTokArea` of it is inside the AoE. See [Grid rules by game system](#grid-rules-by-game-system) for D&D 2014 and 2024, Pathfinder and other systems.
 - **Walls**: with `--blockedBy|walls` an AoE stops at dynamic lighting walls and closed doors and windows, so a fireball no longer reaches the next room; `--blockedBy|walls, spread` also lets it flow round corners.
 - **Interactive placement**: move the control token to aim; cones can rotate their origin around the caster's corners and faces.
-- **Saves and damage**: per-target saving throws (5e shorthands built in), two damage formulas with damage types, a rule for successful saves (half damage by default) and resistance/vulnerability/immunity checks. 5e Magic Resistance is detected and the save is rolled with advantage. Works with both the 2014 and the 2024 (Beacon) D&D sheets.
+- **Saves and damage**: per-target saving throws (5e shorthands built in), up to ten damage formulas with damage types, a rule for successful saves (half damage by default) and resistance/vulnerability/immunity checks. 5e Magic Resistance is detected and the save is rolled with advantage. Works with both the 2014 and the 2024 (Beacon) D&D sheets.
 - **Markers**: status markers for passed saves, failed saves, 0 HP and the caster.
 - **Apply now or later**: apply damage and markers automatically, all at once from **Apply all**, or target by target. Change a target's damage first, and **Undo** it afterwards. See [Applying, changing and undoing results](#applying-changing-and-undoing-results).
 - **Evasion and Improved Evasion**: set who has it once, and saves take it into account. See [Evasion](#evasion).
 - **Your own image**: show a fireball picture instead of coloured squares. See [Your own image](#your-own-image).
 - **Extras**: particle FX on affected squares, jukebox sounds, turn-order entries, tooltips, resource (spell slot) costs, whisper options and a fully styleable results card.
+- **Spell slots**: a spell template can ask which slot to use and mark it off the D&D sheet, with a button to give it back if the area was never triggered. See [Spell slots](#spell-slots).
 - **Menu, settings and 24 languages**: `!smartaoe menu`, a settings card, and menus, messages, cards and the Help handout in your language. See [Settings](#settings) and [Languages](#languages).
 - **Other scripts**: exposes `SmartAoE.ObserveTokenChange` so scripts such as HealthColors can react to the token changes SmartAoE makes.
 
@@ -125,18 +126,34 @@ Fireball as a template is the same as:
 | Earthquake ⟳                    | 100-ft radius             | PHB 2014, PHB 2024 | `!smartaoe spell earthquake`             |
 | Meteor Swarm                    | 40-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell meteorSwarm`            |
 
+### Spell slots
+
+A spell template can mark a spell slot off the caster's D&D 5e sheet, 2014 or 2024. The slot is spent when the area is placed.
+
+- `!smartaoe spell fireball --slot|3` spends a level 3 slot. If there is none left, nothing is drawn and you are told.
+- `!smartaoe spell fireball --slot|ask` whispers a card with a button for each level the spell can be cast at, and **No slot**.
+- Turn on the **Spell slots** setting (`!smartaoe set spellSlots on`) and every spell in the spell templates menu asks when you click it. A typed command still spends a slot only with `--slot` or `--resource`.
+- Cantrips and class or species features (_Sword Burst_, _Word of Radiance_, the Dragonborn breath weapons and the Eldritch Cannons) don't use a slot, so they never ask. _Dragon's Breath_ doesn't either: it is cast on a creature that then breathes several times for one slot.
+- **Giving it back:** if the area is removed before it was triggered, the caster is whispered a **Give back the slot** button. It works once. Nothing is given back without a click, because a lasting area such as _Darkness_ is removed when its spell ends too. Whatever `--resource` spent is offered back in the same way. Undo on the results card doesn't give a slot back.
+- SmartAoE doesn't see spells cast from the sheet. If the sheet has marked the slot already, choose **No slot**.
+- **Pact Magic, 2014 sheet:** the sheet doesn't add a Warlock's slots itself and has no separate name for them. If you've added them to its ordinary spell slots, `--slot` spends them. If you keep count in its Class Resource, use `--resource|class_resource`.
+- **Pact Magic, 2024 sheet:** neither `--slot` nor `--resource` can spend these slots, because the sheet gives Mods no name for them. Mark them off on the sheet.
+
 ---
 
 ## Settings
 
-| Setting                        | Default   | What it does                                                                                         |
-| :----------------------------- | :-------- | :--------------------------------------------------------------------------------------------------- |
-| Language                       | en-US     | Menus, messages, chat cards and the Help handout (24 languages)                                      |
-| Spell rules                    | 2024      | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule |
-| Show the ready message at load | Off       | A short GM card with Menu, Help and Settings at each start                                           |
-| Control token colour           | Default   | Colour of SmartAoE's own control token (the reticle), for every AoE                                  |
-| AoE layer                      | Automatic | Layer that AoEs are drawn on: Automatic, Map, Tokens or Foreground (see below)                       |
-| Default parameters             | None      | Parameters added to every spell template and shape button                                            |
+| Setting                        | Default   | What it does                                                                                                              |
+| :----------------------------- | :-------- | :------------------------------------------------------------------------------------------------------------------------ |
+| Language                       | en-US     | Menus, messages, chat cards and the Help handout (24 languages)                                                           |
+| Spell rules                    | 2024      | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule                      |
+| Spell slots                    | Off       | Every spell in the spell templates menu asks which spell slot to spend (see [Spell slots](#spell-slots))                  |
+| Show the ready message at load | Off       | A short GM card with Menu, Help and Settings at each start                                                                |
+| Control token colour           | Default   | Colour of SmartAoE's own control token (the reticle), for every AoE                                                       |
+| AoE layer                      | Automatic | Layer that AoEs are drawn on: Automatic, Map, Tokens or Foreground (see below)                                            |
+| Results go to                  | Everyone  | Who sees the results: Everyone, The caster's player or The GM only (see below)                                            |
+| Damage through TokenMod        | Off       | Applies damage, healing and markers with a `!token-mod` command (see [Damage through TokenMod](#damage-through-tokenmod)) |
+| Default parameters             | None      | Parameters added to every spell template and shape button                                                                 |
 
 Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set <setting> <value>`, or on the Mod's page in the API Scripts screen. Only the GM can change them.
 
@@ -146,6 +163,14 @@ Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set
 - **Map**: below the creatures, so they keep their colours and are easy to click. Large creatures hide the squares under them, and map-layer art placed later can cover the area.
 - **Tokens**: over the creatures in Jumpgate, where the squares are often picked up instead of them.
 - **Foreground**: above the creatures, in Jumpgate games only. Creatures and the control token are tinted by its colour. Roll20 fades squares, outlines and images there for whoever controls a token under them, so the area looks paler around their own tokens and the control token. In a Legacy game the map layer is used instead. Some games tell Mods they are Jumpgate while they are open in Legacy, and there a Foreground area can't be seen: choose Map.
+
+**Results go to** is who sees the results card and its damage, Apply and Undo messages (`!smartaoe set resultsTo everyone`, `caster` or `gm`). It covers every AoE, commands typed in full included. `--whisperAll` chooses for one AoE.
+
+- **Everyone**: the card is public.
+- **The caster's player**: whispered to the player who cast the AoE.
+- **The GM only**: one card with every target, for the GM alone. Players see nothing when they trigger an AoE and can't use the card's buttons, so tell them that you have the results. The AoE itself stays visible on the map, and so does any damage the GM applies to a token's bars that players can see.
+
+Whichever you choose, tokens on the GM layer are only ever shown to the GM.
 
 **Default parameters** are added to every spell template and to every button of the shapes menu, for example `--aoeLayer|map --aoeColor|player`. They replace a template's own parameters, and parameters you type after a template's name replace them. A `!smartaoe` command typed in full, or in a macro of your own, is left as it is. Set them from the settings card, with `!smartaoe set defaultParameters --aoeLayer|map` (`none` clears them), or on the Mod's page. They can't hold inline rolls: write a roll as `<<8d6>>`.
 
@@ -269,6 +294,7 @@ Parameters are case-insensitive. Boolean options accept `true`/`yes`/`1` (and `f
 | `--aoeLayer`          | Layer to draw on: `objects`/`token`, `gm`, `map` or `foreground` (Jumpgate only).                                                                                                                                                                                                                 | The **AoE layer** setting                    |
 | `--selectedID`        | Token or character ID of the caster, so nothing has to be selected. A character ID finds that character's token on your page; if there are several, select the one to use. Blank uses the selected token.                                                                                         | Selected token                               |
 | `--playerID`          | Player who may control the control token (for calls from other scripts).                                                                                                                                                                                                                          | Calling player                               |
+| `--once`              | An ID that only one AoE can be made with. When several buttons offer the same effect, give them the same ID: the first click places it, and later ones are told that the button is no longer available. CRL's `${rollid}` is one for each roll. A failed try doesn't use it up.                   | None                                         |
 
 ### Control token
 
@@ -310,27 +336,53 @@ Roll20 only lets Mods use images from a Roll20 library. Upload the image to your
 
 ### Saves
 
-| Parameter       | Values                                                                                                                                                                                                   | Default             |
-| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ |
-| `--dc`          | Save DC; a roll equal to or above it succeeds. A number, an inline roll, or the name of a value on the caster's sheet, such as `--dc\|spell_save_dc`. A blank or 0 is refused when a save is rolled.     | `0`                 |
-| `--saveFormula` | `5eSTR`, `5eDEX`, `5eCON`, `5eINT`, `5eWIS`, `5eCHA`, or a custom formula. For a roll per target use `<<…>>` instead of `[[…]]` and `a{…}` instead of `@{…}`, e.g. `<<1d20 + a{dexterity_save_bonus}>>`. | None                |
-| `--noSave`      | No saving throw (for healing or unavoidable effects). If neither `--saveFormula` nor `--noSave` is given, the AoE is treated as no save.                                                                 | `false`             |
-| `--saveType`    | `dex`, `ref` or `other`: what a custom `--saveFormula` rolls, for [Evasion](#evasion).                                                                                                                   | From the named save |
-| `--evasion`     | `true` or `false` decides whether Evasion counts for this AoE, whatever the save.                                                                                                                        | Automatic           |
-| `--ignore`      | `attrName, value` — characters whose attribute has that value are left out of the results.                                                                                                               | None                |
+| Parameter       | Values                                                                                                                                                                                                                                                                                                                             | Default             |
+| :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ |
+| `--dc`          | Save DC; a roll equal to or above it succeeds. A number, a sum such as `13+4`, an inline roll, or the name of a value on the caster's sheet, such as `--dc\|spell_save_dc`. A sum is what `--dc\|13+@{selected\|intelligence_mod}` sends. A blank or 0, or anything else that isn't a plain sum, is refused when a save is rolled. | `0`                 |
+| `--saveFormula` | A [named save](#named-saves) such as `5eDEX` or `pf1REF`, or a formula of your own. Write it with `<<…>>` instead of `[[…]]` and `a{…}` instead of `@{…}`, e.g. `<<1d20 + a{dexterity_save_bonus}>>`, to [roll for each target](#named-saves).                                                                                     | None                |
+| `--noSave`      | No saving throw (for healing or unavoidable effects). If neither `--saveFormula` nor `--noSave` is given, the AoE is treated as no save.                                                                                                                                                                                           | `false`             |
+| `--saveType`    | `dex`, `ref` or `other`: what a custom `--saveFormula` rolls, for [Evasion](#evasion).                                                                                                                                                                                                                                             | From the named save |
+| `--evasion`     | `true` or `false` decides whether Evasion counts for this AoE, whatever the save.                                                                                                                                                                                                                                                  | Automatic           |
+| `--ignore`      | `attrName, value` — characters whose attribute has that value are left out of the results.                                                                                                                                                                                                                                         | None                |
+
+#### Named saves
+
+`--saveFormula` knows the saves of these sheets. Each target rolls its own save, with the bonus from its own sheet. Upper or lower case doesn't matter.
+
+| Sheet                                | Names                                                |
+| :----------------------------------- | :--------------------------------------------------- |
+| D&D 5e (2014 and 2024)               | `5eSTR`, `5eDEX`, `5eCON`, `5eINT`, `5eWIS`, `5eCHA` |
+| Pathfinder by Roll20 (first edition) | `pf1FORT`, `pf1REF`, `pf1WILL`                       |
+| Pathfinder Community (first edition) | `pfcFORT`, `pfcREF`, `pfcWILL`                       |
+| Pathfinder Second Edition by Roll20  | `pf2FORT`, `pf2REF`, `pf2WILL`                       |
+
+For any other sheet or save, write a formula with `<<…>>` and `a{…}`, such as `<<1d20 + a{reflex}>>`.
+
+**Don't use `[[…]]` in `--saveFormula`.** Roll20 rolls it once, before SmartAoE sees it, so every target gets the same result. `@{selected|…}` is filled in then too, so it is the caster's bonus and not the target's.
 
 ### Damage and healing
 
 | Parameter                                            | Values                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Default                                                    |
 | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
-| `--damageFormula1`, `--damageFormula2`               | A number, an inline roll (rolled once for all targets) or `<<…>>` (rolled per target). Each formula can be a number or a roll independently; formula 2 can be used on its own. Negative damage heals (a plain negative number such as `-5` is fine).                                                                                                                                                                                                                                                                                         | None                                                       |
-| `--damageType1`, `--damageType2`                     | Damage type of each formula, checked against resistances etc.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | None                                                       |
+| `--damageFormula1` to `--damageFormula10`            | A number, an inline roll (rolled once for all targets) or `<<…>>` (rolled per target). Up to ten formulas, each a number or a roll independently; any of them can be used on its own. Negative damage heals (a plain negative number such as `-5` is fine).                                                                                                                                                                                                                                                                                  | None                                                       |
+| `--damageType1` to `--damageType10`                  | Damage type of each formula, checked against resistances etc.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | None                                                       |
 | `--damageSaveRule`                                   | Operation applied to damage on a successful save.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `*0.5`                                                     |
 | `--bar`                                              | Bar(s) to change, e.g. `1` or `3,1` (temporary HP in bar 3 first, then bar 1). Damage left over on one bar carries to the next; healing fills each bar to its max before moving on.                                                                                                                                                                                                                                                                                                                                                          | `1`                                                        |
 | `--autoApply`                                        | Apply damage and markers immediately instead of from the chat buttons.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `false`                                                    |
 | `--resistAttr`, `--vulnerableAttr`, `--immunityAttr` | Attribute(s) listing the target's resistances, vulnerabilities and immunities. AoEs count as magical, so damage types only resisted "from nonmagical attacks" (2014 stat blocks) are ignored.                                                                                                                                                                                                                                                                                                                                                | `npc_resistances`, `npc_vulnerabilities`, `npc_immunities` |
 | `--resistanceRule`, `--vulnerableRule`               | Operation applied for a resistance / vulnerability. Immunity always applies `*0`.                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `*0.5`, `*2`                                               |
 | `--resource`                                         | `attrName, cost, alias, limit` — spend a resource (e.g. a spell slot) of the caster; the AoE is blocked if there is not enough. Without a limit the value counts **down** (slots left, as on the 2014 sheet). With a limit it counts **up** (slots used) and may not pass the limit: a number, `max` (the resource's own max) or another attribute, e.g. `lvl3_slots_expended, 1, Level 3 slots, lvl3_slots_total` on the 2024 sheet. 2024-sheet spell slots (`lvlN_slots_expended`) use `lvlN_slots_total` as the limit when none is given. | Cost `1`                                                   |
+| `--slot`                                             | Only with `!smartaoe spell <name>`: the level of the spell slot to spend (`3`), `ask` to be asked, or `none`. See [Spell slots](#spell-slots).                                                                                                                                                                                                                                                                                                                                                                                               | none                                                       |
+| `--globalDamage`                                     | `true` adds the **Global Damage Modifiers** ticked on the caster's D&D 5e (2014) sheet, such as Rage. See [Active features](#active-features-on-the-2014-sheet).                                                                                                                                                                                                                                                                                                                                                                             | false                                                      |
+
+#### Active features on the 2014 sheet
+
+With `--globalDamage|true` an AoE adds the damage of every **Global Damage Modifier** that is ticked on the caster's D&D 5e (2014) sheet, as the sheet does for its own attacks and spells. Add Rage, Brutal Strike or Frenzy there once, and tick it while it is active.
+
+- Each modifier is a damage roll of its own, checked against the target's resistances with its own damage type. One without a type has the type of `--damageFormula1`.
+- The sheet is read when the AoE is triggered. Critical damage is not used.
+- Healing, and an AoE without damage, stay as they are.
+- The 2024 sheet has no such list that SmartAoE can read, so nothing is added there. Put the extra dice in a damage formula instead, or [use a damage roll from the sheet](#using-a-damage-roll-from-the-character-sheet).
 
 ### Markers
 
@@ -351,8 +403,8 @@ Default Roll20 markers are referenced by name (`dead`, `skull`, `red`). Custom t
 | `--title`, `--leftSub`, `--rightSub` | Card title and subtitles.                                                                                                                                                                                                                                                                                                                                                                                       | `SmartAoE`   |
 | `--desc`                             | Description at the bottom; `%br%` makes a line break.                                                                                                                                                                                                                                                                                                                                                           | None         |
 | `--hideNames`                        | Show targets as `Target_1`, `Target_2`…                                                                                                                                                                                                                                                                                                                                                                         | `false`      |
-| `--whisperAll`                       | Whisper the whole card (to the player who cast it).                                                                                                                                                                                                                                                                                                                                                             | `false`      |
-| `--whisperResults`                   | Whisper only the save and damage results.                                                                                                                                                                                                                                                                                                                                                                       | `false`      |
+| `--whisperAll`                       | Who gets the results card and its messages: `gm` (the GM only), `true` or `caster` (the player who cast it), `false` or `everyone`. See [Settings](#settings).                                                                                                                                                                                                                                                  | The setting  |
+| `--whisperResults`                   | Whisper only the save and damage results, to the GM. The card with the damage rolled stays where it was.                                                                                                                                                                                                                                                                                                        | `false`      |
 | `--chatAvatarsEnabled`               | No longer needed: every card lines up whether chat avatars are on or off. Old macros that send it still work.                                                                                                                                                                                                                                                                                                   |              |
 | Styling                              | `--titleCardBackground`, `--titleFontFace`, `--titleFontColor`, `--titleFontSize`, `--titleFontLineHeight`, `--titleCardBottomBorder`, `--subtitleFontFace`, `--subtitleFontColor`, `--subtitleFontSize`, `--bodyFontFace`, `--bodyFontSize`, `--tableBGColor`, `--tableBorder`, `--tableBorderRadius`, `--tableShadow`, `--evenRowBackground`, `--oddRowBackground`, `--evenRowFontColor`, `--oddRowFontColor` | See the wiki |
 
@@ -479,7 +531,27 @@ D&D 2014 sheet, with CRL 2.3.0 or later:
 !crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|&#64;{${character}|character_id} --dc|&#64;{${character}|spell_save_dc} --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)
 ```
 
-Add `--spawnSound` for a Jukebox track, or `--aoeImage` for a picture in place of the squares. In a button, leave out the `https://` of the picture's address, as in `--aoeImage|files.d20.io/images/…`: Roll20 drops the link of any chat button that has `://` in its command, and clicking it does nothing. Change the spell, save and damage type to suit; a spell with no template needs `--aoeType` and `--radius`. If a listener doesn't answer, run `!crl inspect` and roll again to see what the sheet sent.
+When the player and the GM each get the button, both work, so two clicks place two AoEs. With CRL 2.4.0 or later, add `--once|${rollid}` to both and only the first click places it. Whoever clicks later is told that the button is no longer available:
+
+```text
+!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball](!smartaoe spell fireball --selectedID|${characterid} --once|${rollid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire) \\ /w gm [Place Fireball](!smartaoe spell fireball --selectedID|${characterid} --once|${rollid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)
+```
+
+The button stays used after its AoE is removed or undone; make the roll again for a new one. SmartAoE remembers the last 200.
+
+To keep the damage from the players, use CRL 2.4.0 or later:
+
+- Take the total out of the button's label, and add `--hide on` before `--commands` so that nobody can read it in the button's command.
+- Add `--playerID|${playerid}` after `--selectedID|${characterid}`. CRL sends a hidden command itself, so SmartAoE needs to be told who cast it.
+- Set **Results go to** to The GM only, or add `--whisperAll|gm`.
+
+```text
+!crl new Fireball area --fields title=Fireball Damage --hide on --commands /w "${player}" [Place Fireball](!smartaoe spell fireball --selectedID|${characterid} --playerID|${playerid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire --whisperAll|gm)
+```
+
+The sheet's own damage roll is separate: whisper it to the GM from the sheet if the players shouldn't see it.
+
+Add `--spawnSound` for a Jukebox track, or `--aoeImage` for a picture in place of the squares. Roll20 drops the link of a chat button when a colon comes before any `/`, `?` or `#` in its command, and clicking it does nothing. If a button with a picture does nothing, leave out the `https://` of the picture's address, as in `--aoeImage|files.d20.io/images/…`. Change the spell, save and damage type to suit; a spell with no template needs `--aoeType` and `--radius`. If a listener doesn't answer, run `!crl inspect` and roll again to see what the sheet sent.
 
 ---
 
@@ -506,6 +578,17 @@ const smartAoeZeroHpTags = typeof SmartAoE !== 'undefined' && SmartAoE.ZeroHPMar
 ```
 
 **HealthColors** (2.4.0+) uses both: the observer hook to re-colour tokens, and `ZeroHPMarkers()` to leave the 0 HP marker to SmartAoE instead of adding its own.
+
+### Damage through TokenMod
+
+Roll20 doesn't tell Mods about changes that another Mod makes to a token, so a Mod has to listen to SmartAoE to know about its damage. Some only listen to TokenMod, such as ScriptCards with its `change:graphic` triggers. Turn on **Damage through TokenMod** (`!smartaoe set useTokenMod on`) and SmartAoE applies its results with a `!token-mod` command. It is off by default.
+
+- Each damaged token gets one command with all its changes: every bar in `--bar`, the markers, and the move to the map layer at 0 HP. A trigger runs once for each token, with the old and new values of the bars.
+- It covers Apply, Apply all, `--autoApply`, changed damage, healing and Undo. A `--casterCondition` marker is still set by SmartAoE.
+- Mods that listen to both, such as HealthColors, hear of each change once.
+- **ScriptCards** needs the attribute `listen_to_tokenmod` set to `1` on its `ScriptCards_Triggers` character.
+- If TokenMod isn't installed or doesn't answer within three seconds, SmartAoE applies the damage itself and tells the GM.
+- If a token changes more than ten times in a minute, a trigger may be setting itself off, for example by casting another AoE. SmartAoE then changes that token without TokenMod, which ends the loop, and tells the GM.
 
 ---
 
@@ -578,7 +661,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 ## Development
 
 - The code follows conventions such as: `'use strict'`, section headers, a JSDoc block on every function, one handler per chat command (see `COMMAND_HANDLERS`), and Prettier formatting with the bundled `.prettierrc`.
-- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.4.1/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
+- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.5.0/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
 - Run through [TESTING.md](TESTING.md) in a live game before a release.
 
 ---

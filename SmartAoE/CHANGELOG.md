@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.5.0] - 2026-12-29
+
+### Added
+
+- **Up to ten damage formulas in one AoE.** `--damageFormula3` to `--damageFormula10`, each with its own `--damageType3` to `--damageType10`, work like the first two. Every type meets the target's own resistances, vulnerabilities and immunities, and the results card shows two rolls to a row. Commands with one or two formulas work as before.
+- **Spell templates can spend a spell slot.** `!smartaoe spell fireball --slot|3` marks a level 3 slot off the caster's D&D 2014 or 2024 sheet, and `--slot|ask` asks which level. With the new **Spell slots** setting on (`!smartaoe set spellSlots on`), every spell in the menu asks, with **No slot** as a choice. Cantrips, features and _Dragon's Breath_ never ask. The setting is off unless you change it.
+- **Give back the slot.** When an area is removed before it was triggered, the caster is whispered a button that gives back its spell slot, or whatever its `--resource` spent. It works once, and nothing is given back without a click.
+- **A "Damage through TokenMod" setting** (`!smartaoe set useTokenMod on`) applies damage, healing and markers with a `!token-mod` command, so that Mods which only listen to TokenMod see them, such as a ScriptCards `change:graphic` trigger. Each token gets one command, and a trigger that sets itself off is stopped. It is off unless you change it. Thanks to Simon G. for the idea.
+- **`--globalDamage`** adds the Global Damage Modifiers ticked on the caster's D&D 5e (2014) sheet, such as Rage, each with its own damage type. The 2024 sheet has no such list that SmartAoE can read. Thanks to spolebitski for the idea.
+- **The results card can go to the GM alone.** `--whisperAll|gm` sends the GM one card with every target, and all its damage, Apply and Undo messages go to the GM too. Players see none of it and can't use its buttons. It works in the Default parameters setting. Thanks to Keith Curtis for the idea.
+- **A "Results go to" setting** (`!smartaoe set resultsTo gm`, or on the Mod's page) chooses who sees results: everyone, the caster's player or the GM only. It covers every AoE, commands typed in full included, unless the AoE has its own `--whisperAll`. It is Everyone unless you change it.
+- **`--once`** lets only the first of several buttons place an AoE. Give the buttons the same ID, such as CRL 2.4.0's `--once|${rollid}`: whoever clicks later is told that the button is no longer available. A try that fails doesn't use the button up.
+
+### Changed
+
+- `--whisperAll` takes `gm`, `caster` and `everyone` as well as true and false, and refuses any other word. It used to take one for false, so `--whisperAll|gm` showed the card to everyone.
+- An AoE that another Mod makes for a player (`--playerID`) whispers its messages to that player instead of posting them to everyone.
+- A `--resource` with a cost of 0 spends nothing and says nothing. It used to whisper that 0 was used.
+- An error while the results are rolled goes to whoever would have had the results.
+
+### Fixed
+
+- Another Mod's call with a `--playerID` that is blank or not a player's no longer posts "Cannot read properties of undefined" to everyone. The GM is whispered what is wrong, and so is the message about a missing `--selectedID` or `--playerID`.
+- **`--dc` adds up a sum.** `--dc|13+@{selected|intelligence_mod}` sends `13+4`, which was read as 13 without a word; it is now 17. Anything else that only starts with a number, such as `13*2`, is refused with a message instead of being cut short. Thanks to Jason H. for the report.
+- The README and the Help handout list the Pathfinder named saves, such as `pf1REF`, and the sheet each is for. They also say that `[[…]]` in `--saveFormula` is rolled once, so every target gets the same result.
+- The README and the Help handout explain the lost link of a chat button correctly. Roll20 drops the link when a colon comes before any `/`, `?` or `#` in the command, not whenever the command has `://`.
+
 ## [1.4.1] - 2026-12-28
 
 ### Changed
