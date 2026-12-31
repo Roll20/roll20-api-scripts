@@ -249,6 +249,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Když SmartAoE volá jiný Mod, musí předat --selectedID i --playerID.',
     apiNoPlayer:
       'AoE nebylo vytvořeno: žádný hráč nemá id „{id}“, které jiný Mod předal jako --playerID. {sample} z CRL je prázdné, když hod provedl Mod, a ne hráč.',
+    alreadyPlaced: 'Toto tlačítko už není dostupné: AoE z tohoto hodu už bylo umístěno.',
+    once: '--once potřebuje id, které je pro každý hod nové, například {sample} z CRL 2.4.0 nebo novějšího.',
     noOrigin:
       'Sesilatele z --selectedID se nepodařilo najít. Pokud bylo předáno id postavy, zkontroluj, na které stránce je pruh hráčů.',
     manyTokens: '{name}: počet žetonů na stránce je {count}. Vyber ten, který sesílá, a zkus to znovu.',
@@ -413,6 +415,11 @@ const TRANSLATION = {
           def: 'podle nastavení',
         },
         ids: { values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)', def: 'výběr' },
+        once: {
+          values:
+            'id, se kterým lze vytvořit jen jedno AoE, takže když stejný efekt nabízí více tlačítek, umístí ho jen první kliknutí; CRL dává každému hodu nové',
+          def: 'žádné',
+        },
         controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
         controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
         controlTokColor: {

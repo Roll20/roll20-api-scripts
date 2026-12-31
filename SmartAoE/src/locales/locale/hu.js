@@ -255,6 +255,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Ha egy másik Mod hívja a SmartAoE-t, át kell adnia a --selectedID és a --playerID értékét is.',
     apiNoPlayer:
       'Az AoE nem jött létre: egyik játékosnak sincs „{id}” azonosítója, amelyet egy másik Mod a --playerID értékeként adott meg. A CRL {sample} helyőrzője üres, ha a dobást egy Mod végezte, nem pedig egy játékos.',
+    alreadyPlaced: 'Ez a gomb már nem használható: az ehhez a dobáshoz tartozó AoE-t már elhelyezték.',
+    once: 'A --once paraméterhez olyan azonosító kell, amely minden dobásnál új, például a CRL 2.4.0 vagy újabb verziójának {sample} helyőrzője.',
     noOrigin:
       'A --selectedID alapján nem található a varázsló. Ha karakterazonosítót adtál át, ellenőrizd, melyik oldalon van a játékosszalag.',
     manyTokens: '{name}: {count} token van az oldalon. Jelöld ki azt, amelyik varázsol, majd próbáld újra.',
@@ -426,6 +428,11 @@ const TRANSLATION = {
         ids: {
           values: 'varázsló tokenazonosítója / irányító játékos azonosítója (más Modok hívásaihoz)',
           def: 'kijelölés',
+        },
+        once: {
+          values:
+            'olyan azonosító, amellyel csak egy AoE hozható létre, így ha több gomb kínálja ugyanazt az effektet, csak az első kattintás helyezi el; a CRL minden dobáshoz ad egyet',
+          def: 'nincs',
         },
         controlTokName: {
           values: 'karakter, akinek alapértelmezett tokenje használatos, vagy self',

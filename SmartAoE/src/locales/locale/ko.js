@@ -242,6 +242,8 @@ const TRANSLATION = {
     apiNeedsIds: '다른 Mod가 SmartAoE를 호출할 때는 --selectedID와 --playerID를 모두 넘겨야 합니다.',
     apiNoPlayer:
       'AoE를 만들지 않았습니다. 다른 Mod가 --playerID로 넘긴 ID "{id}"인 플레이어가 없습니다. 플레이어가 아니라 Mod가 굴렸으면 CRL의 {sample} 값은 비어 있습니다.',
+    alreadyPlaced: '이 버튼은 더 이상 사용할 수 없습니다. 이 굴림의 AoE가 이미 배치되었습니다.',
+    once: '--once에는 CRL 2.4.0 이상의 {sample}처럼 굴림마다 새로 바뀌는 ID가 필요합니다.',
     noOrigin:
       '--selectedID에서 시전자를 찾을 수 없습니다. 캐릭터 ID를 넘겼다면 플레이어 리본이 어느 페이지에 있는지 확인하세요.',
     manyTokens: '페이지에 {name}의 토큰이 {count}개 있습니다. 시전하는 토큰을 선택한 다음 다시 시도하세요.',
@@ -402,6 +404,11 @@ const TRANSLATION = {
           def: '설정에 따름',
         },
         ids: { values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)', def: '선택' },
+        once: {
+          values:
+            'AoE를 하나만 만들 수 있는 ID. 여러 버튼이 같은 효과를 제공할 때 첫 번째 클릭만 효과를 배치합니다. CRL은 굴림마다 ID를 하나씩 제공합니다',
+          def: 'none',
+        },
         controlTokName: { values: '기본 토큰을 쓸 캐릭터, 또는 self', def: 'AoEControlToken' },
         controlTokSize: { values: '칸 단위 크기 / 여러 면 토큰의 면', def: '1 / 기본' },
         controlTokColor: {

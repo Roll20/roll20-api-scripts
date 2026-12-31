@@ -252,6 +252,8 @@ const TRANSLATION = {
     apiNeedsIds: 'SmartAoE başka bir Mod tarafından çağrıldığında hem --selectedID hem de --playerID verilmelidir.',
     apiNoPlayer:
       'AoE oluşturulmadı: başka bir Mod’un --playerID olarak verdiği "{id}" kimliğine sahip bir oyuncu yok. Atışı bir oyuncu değil de bir Mod yaptıysa CRL’nin {sample} değeri boş olur.',
+    alreadyPlaced: 'Bu düğme artık kullanılamıyor: bu atışın AoE’si zaten yerleştirildi.',
+    once: '--once için her atışta yeni olan bir kimlik (id) gerekir, örneğin CRL 2.4.0 veya sonraki sürümlerdeki {sample}.',
     noOrigin:
       '--selectedID ile büyücü bulunamadı. Bir karakter kimliği verildiyse oyuncu şeridinin hangi sayfada olduğunu kontrol edin.',
     manyTokens: '{name}: sayfada {count} token var. Büyüyü yapanı seçin, sonra yeniden deneyin.',
@@ -423,6 +425,11 @@ const TRANSLATION = {
         ids: {
           values: 'büyücü token kimliği / kontrol eden oyuncu kimliği (başka Mod’lardan çağrılar için)',
           def: 'seçim',
+        },
+        once: {
+          values:
+            'yalnızca tek bir AoE oluşturmak için kullanılabilen bir kimlik (id); böylece birkaç düğme aynı efekti sunduğunda efekti yalnızca ilk tıklama yerleştirir; CRL her atış için bir tane verir',
+          def: 'yok',
         },
         controlTokName: { values: 'varsayılan token’ı kullanılan karakter ya da self', def: 'AoEControlToken' },
         controlTokSize: { values: 'kare cinsinden boyut / çok yüzlü token’ın yüzü', def: '1 / varsayılan' },

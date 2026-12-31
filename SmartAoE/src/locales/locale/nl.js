@@ -254,6 +254,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Als een andere Mod SmartAoE aanroept, moet die zowel --selectedID als --playerID meegeven.',
     apiNoPlayer:
       'De AoE is niet gemaakt: geen enkele speler heeft het id "{id}" dat een andere Mod als --playerID meegaf. {sample} van CRL is leeg als de worp door een Mod is gedaan en niet door een speler.',
+    alreadyPlaced: 'Deze knop is niet meer beschikbaar: de AoE van deze worp is al geplaatst.',
+    once: '--once heeft een id nodig dat voor elke worp nieuw is, zoals {sample} van CRL 2.4.0 of nieuwer.',
     noOrigin:
       'Kon de spreukwerper niet vinden via --selectedID. Als er een personage-id is meegegeven, controleer dan op welke pagina het spelerslint staat.',
     manyTokens:
@@ -427,6 +429,11 @@ const TRANSLATION = {
         ids: {
           values: 'token-id van de spreukwerper / id van de bedienende speler (voor aanroepen vanuit andere Mods)',
           def: 'selectie',
+        },
+        once: {
+          values:
+            'een id waarmee maar één AoE kan worden gemaakt, zodat alleen de eerste klik het effect plaatst als meerdere knoppen hetzelfde effect aanbieden; CRL geeft er een voor elke worp',
+          def: 'geen',
         },
         controlTokName: {
           values: 'personage van wie het standaardtoken wordt gebruikt, of self',

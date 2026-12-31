@@ -250,6 +250,8 @@ const TRANSLATION = {
     apiNeedsIds: 'When SmartAoE is called by another Mod, it must pass both --selectedID and --playerID.',
     apiNoPlayer:
       'The AoE was not made: no player has the id "{id}" that another Mod gave as --playerID. CRL’s {sample} is empty when the roll was made by a Mod and not by a player.',
+    alreadyPlaced: 'This button is no longer available: the AoE from this roll has already been placed.',
+    once: '--once needs an id that is new for each roll, such as {sample} from CRL 2.4.0 or later.',
     noOrigin:
       'Could not find the caster from --selectedID. If a character id was passed, check which page the player ribbon is on.',
     manyTokens: 'There are {count} tokens of {name} on the page. Select the one that is casting, then try again.',
@@ -418,6 +420,11 @@ const TRANSLATION = {
         ids: {
           values: 'caster token id / controlling player id (for calls from other Mods)',
           def: 'selection',
+        },
+        once: {
+          values:
+            'an id that only one AoE can be made with, so when several buttons offer the same effect only the first click places it; CRL gives one for each roll',
+          def: 'none',
         },
         controlTokName: { values: 'character whose default token is used, or self', def: 'AoEControlToken' },
         controlTokSize: { values: 'size in squares / side of a multi-sided token', def: '1 / default' },

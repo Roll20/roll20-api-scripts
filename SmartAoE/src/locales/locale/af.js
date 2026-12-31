@@ -253,6 +253,8 @@ const TRANSLATION = {
     apiNeedsIds: "Wanneer SmartAoE deur 'n ander Mod geroep word, moet dit beide --selectedID en --playerID deurgee.",
     apiNoPlayer:
       "Die AoE is nie gemaak nie: geen speler het die id \"{id}\" wat 'n ander Mod as --playerID gegee het nie. CRL se {sample} is leeg wanneer die gooi deur 'n Mod gemaak is en nie deur 'n speler nie.",
+    alreadyPlaced: 'Hierdie knoppie is nie meer beskikbaar nie: die AoE van hierdie gooi is reeds geplaas.',
+    once: "--once het 'n id nodig wat vir elke gooi nuut is, soos {sample} van CRL 2.4.0 of later.",
     noOrigin:
       "Kon nie die towenaar vanaf --selectedID vind nie. As 'n karakter-id deurgegee is, kyk op watter bladsy die spelerlint is.",
     manyTokens:
@@ -421,6 +423,11 @@ const TRANSLATION = {
           def: 'volgens die instelling',
         },
         ids: { values: 'towenaar se token-id / beherende speler se id (vir roepe vanaf ander Mods)', def: 'keuse' },
+        once: {
+          values:
+            '’n id waarmee net een AoE gemaak kan word, sodat net die eerste klik die effek plaas wanneer verskeie knoppies dieselfde effek aanbied; CRL gee een vir elke gooi',
+          def: 'geen',
+        },
         controlTokName: { values: 'karakter wie se verstek-token gebruik word, of self', def: 'AoEControlToken' },
         controlTokSize: { values: "grootte in blokkies / kant van 'n veelkantige token", def: '1 / verstek' },
         controlTokColor: {

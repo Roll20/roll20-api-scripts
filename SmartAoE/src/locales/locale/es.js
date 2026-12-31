@@ -257,6 +257,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Cuando otro Mod llama a SmartAoE, debe pasar --selectedID y --playerID.',
     apiNoPlayer:
       'No se creó el área: ningún jugador tiene el id «{id}» que otro Mod indicó como --playerID. El {sample} de CRL está vacío cuando la tirada la hizo un Mod y no un jugador.',
+    alreadyPlaced: 'Este botón ya no está disponible: el área de esta tirada ya se ha colocado.',
+    once: '--once necesita un id que sea nuevo en cada tirada, como {sample} de CRL 2.4.0 o posterior.',
     noOrigin:
       'No se encontró al lanzador a partir de --selectedID. Si se pasó un id de personaje, comprueba en qué página está la cinta de jugadores.',
     manyTokens: 'Hay {count} fichas de {name} en la página. Selecciona la que lanza y vuelve a intentarlo.',
@@ -427,6 +429,11 @@ const TRANSLATION = {
         ids: {
           values: 'id de la ficha del lanzador / id del jugador que controla (para llamadas desde otros Mods)',
           def: 'selección',
+        },
+        once: {
+          values:
+            'un id con el que solo se puede crear un área, de modo que, cuando varios botones ofrecen el mismo efecto, solo el primer clic lo coloca; CRL da uno para cada tirada',
+          def: 'ninguno',
         },
         controlTokName: { values: 'personaje cuya ficha por defecto se usa, o self', def: 'AoEControlToken' },
         controlTokSize: { values: 'tamaño en casillas / cara de una ficha de varias caras', def: '1 / por defecto' },

@@ -8,6 +8,7 @@ import { smartAoE_handleTokenChange } from './events.js';
 import { getCaller } from './help.js';
 import { chooseLayer, raiseControlTokens } from './layering.js';
 import { makeAoELink } from './links.js';
+import { claimOnce, releaseOnce } from './once.js';
 import { readAoeOptions } from './options.js';
 import { getCharacterFromName, getSheetValue, parseArgs, readCharacterValue, sheetValueToString } from './parsing.js';
 import { buildSquarePath, createPath, spawnTokenAtXY } from './paths.js';
@@ -588,6 +589,28 @@ const placeAoE = async function (origin, o, whisperString, spend) {
 };
 
 /**
+ * Reads the save DC, checks the resource, then places the AoE and pays for it.
+ *
+ * @param {object} origin - The caster, from findOrigin.
+ * @param {object} o - AoE options.
+ * @param {string} whisperString - Whisper prefix for the caller.
+ * @returns {Promise<boolean>} Whether the AoE was made; the caller has been told why not.
+ */
+const makeAoE = async function (origin, o, whisperString) {
+  const badDC = await readSaveDC(o, origin.oTok);
+  if (badDC) {
+    sayError(whisperString, badDC);
+    return false;
+  }
+
+  o.aoeLayer = chooseLayer(o.aoeLayer);
+
+  //the resource is checked first but spent only once the AoE is drawn, so one that cannot be made costs nothing
+  const resource = resourceFor(origin.oTok, o, whisperString);
+  return (await resource.check()) && (await placeAoE(origin, o, whisperString, resource.spend));
+};
+
+/**
  * Handles `!smartaoe {{ --param|value ... }}`. Reads the AoE definition, finds the caster token (selected or via
  * --selectedID/--playerID when called by another script), and checks any resource. It then spawns the control token(s)
  * from the controlTokName character's default token (or uses the caster for "self"), draws the first square, spends
@@ -616,19 +639,18 @@ export const handleCreateAoeCommand = async function (msg) {
     return false;
   }
 
-  const badDC = await readSaveDC(o, oTok);
-  if (badDC) {
-    sayError(whisperString, badDC);
-    return;
+  //claimed before anything is waited for, so two clicks at the same moment can't both place it
+  if (!claimOnce(o.once)) {
+    sayError(whisperString, tr('errors.alreadyPlaced'));
+    return false;
   }
-
-  o.aoeLayer = chooseLayer(o.aoeLayer);
-
-  //the resource is checked first but spent only once the AoE is drawn, so one that cannot be made costs nothing
-  const resource = resourceFor(oTok, o, whisperString);
-  if (!(await resource.check()) || !(await placeAoE(origin, o, whisperString, resource.spend))) {
-    return;
+  let made = false;
+  try {
+    made = await makeAoE(origin, o, whisperString);
+  } finally {
+    if (!made) releaseOnce(o.once); //the button still works after a failed try
   }
+  if (!made) return false;
 
   if (o.casterCondition && !o.casterConditionOnFail) {
     addStatusMarkers(oTok.get('_id'), o.casterCondition);

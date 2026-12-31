@@ -255,6 +255,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Quando o SmartAoE é chamado por outro Mod, ele precisa passar --selectedID e --playerID.',
     apiNoPlayer:
       'A AoE não foi criada: nenhum jogador tem o id "{id}" que outro Mod informou como --playerID. O {sample} do CRL fica vazio quando a rolagem foi feita por um Mod e não por um jogador.',
+    alreadyPlaced: 'Este botão não está mais disponível: a AoE desta rolagem já foi colocada.',
+    once: '--once precisa de um id que seja novo a cada rolagem, como {sample} do CRL 2.4.0 ou posterior.',
     noOrigin:
       'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de um personagem, verifique em qual página está a faixa dos jogadores.',
     manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está conjurando e tente de novo.',
@@ -425,6 +427,11 @@ const TRANSLATION = {
         ids: {
           values: 'id do token do conjurador / id do jogador que controla (para chamadas de outros Mods)',
           def: 'seleção',
+        },
+        once: {
+          values:
+            'um id com o qual só uma AoE pode ser criada; assim, quando vários botões oferecem o mesmo efeito, só o primeiro clique o coloca; o CRL fornece um para cada rolagem',
+          def: 'nenhum',
         },
         controlTokName: { values: 'personagem cujo token padrão é usado, ou self', def: 'AoEControlToken' },
         controlTokSize: { values: 'tamanho em quadrados / lado de um token de vários lados', def: '1 / padrão' },

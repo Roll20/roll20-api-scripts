@@ -258,6 +258,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Quand SmartAoE est appelé par un autre Mod, celui-ci doit passer --selectedID et --playerID.',
     apiNoPlayer:
       'La zone n’a pas été créée : aucun joueur n’a l’id « {id} » qu’un autre Mod a donné comme --playerID. Le {sample} de CRL est vide quand le jet a été fait par un Mod et non par un joueur.',
+    alreadyPlaced: 'Ce bouton n’est plus disponible : la zone de ce jet a déjà été placée.',
+    once: '--once a besoin d’un id nouveau à chaque jet, comme {sample} de CRL 2.4.0 ou version ultérieure.',
     noOrigin:
       'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
     manyTokens: '{name} : il y a {count} jetons sur la page. Sélectionnez celui qui lance le sort, puis réessayez.',
@@ -431,6 +433,11 @@ const TRANSLATION = {
         ids: {
           values: 'id du jeton du lanceur / id du joueur qui contrôle (pour les appels depuis d’autres Mods)',
           def: 'sélection',
+        },
+        once: {
+          values:
+            'id avec lequel une seule zone peut être créée : quand plusieurs boutons proposent le même effet, seul le premier clic le place ; CRL en donne un pour chaque jet',
+          def: 'aucun',
         },
         controlTokName: { values: 'personnage dont le jeton par défaut est utilisé, ou self', def: 'AoEControlToken' },
         controlTokSize: { values: 'taille en cases / face d’un jeton à plusieurs faces', def: '1 / par défaut' },

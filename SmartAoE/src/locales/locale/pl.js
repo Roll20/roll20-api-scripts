@@ -250,6 +250,8 @@ const TRANSLATION = {
       'Gdy SmartAoE jest wywoływany przez inny Mod, musi on przekazać zarówno --selectedID, jak i --playerID.',
     apiNoPlayer:
       'AoE nie zostało utworzone: żaden gracz nie ma id „{id}”, które inny Mod podał jako --playerID. {sample} z CRL jest puste, gdy rzut wykonał Mod, a nie gracz.',
+    alreadyPlaced: 'Ten przycisk nie jest już dostępny: AoE z tego rzutu zostało już umieszczone.',
+    once: '--once wymaga id, które jest nowe dla każdego rzutu, na przykład {sample} z CRL 2.4.0 lub nowszego.',
     noOrigin:
       'Nie udało się znaleźć czarującego z --selectedID. Jeśli przekazano id postaci, sprawdź, na której stronie jest wstęga graczy.',
     manyTokens: '{name}: liczba żetonów na stronie to {count}. Zaznacz żeton, który rzuca czar, i spróbuj ponownie.',
@@ -419,6 +421,11 @@ const TRANSLATION = {
         ids: {
           values: 'id żetonu czarującego / id sterującego gracza (dla wywołań z innych Modów)',
           def: 'zaznaczenie',
+        },
+        once: {
+          values:
+            'id, z którym można utworzyć tylko jedno AoE, więc gdy kilka przycisków oferuje ten sam efekt, umieszcza go tylko pierwsze kliknięcie; CRL podaje nowe dla każdego rzutu',
+          def: 'brak',
         },
         controlTokName: { values: 'postać, której domyślny żeton jest używany, albo self', def: 'AoEControlToken' },
         controlTokSize: { values: 'rozmiar w polach / strona żetonu wielostronnego', def: '1 / domyślna' },

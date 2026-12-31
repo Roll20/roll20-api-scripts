@@ -260,6 +260,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Quan un altre Mod crida SmartAoE, ha de passar tant --selectedID com --playerID.',
     apiNoPlayer:
       'No s’ha creat l’AoE: cap jugador té l’id "{id}" que un altre Mod ha passat com a --playerID. El {sample} de CRL és buit quan la tirada l’ha fet un Mod i no un jugador.',
+    alreadyPlaced: 'Aquest botó ja no està disponible: l’AoE d’aquesta tirada ja s’ha col·locat.',
+    once: '--once necessita un id que sigui nou a cada tirada, com ara {sample} de CRL 2.4.0 o posterior.',
     noOrigin:
       'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
     manyTokens: '{name}: hi ha {count} fitxes a la pàgina. Selecciona la que llança l’encanteri i torna-ho a provar.',
@@ -433,6 +435,11 @@ const TRANSLATION = {
         ids: {
           values: 'id de la fitxa del llançador / id del jugador que el controla (per a crides d’altres Mods)',
           def: 'selecció',
+        },
+        once: {
+          values:
+            'un id amb el qual només es pot crear una AoE, de manera que, quan diversos botons ofereixen el mateix efecte, només el primer clic el col·loca; CRL en dona un per a cada tirada',
+          def: 'cap',
         },
         controlTokName: {
           values: 'personatge del qual es fa servir la fitxa per defecte, o self',

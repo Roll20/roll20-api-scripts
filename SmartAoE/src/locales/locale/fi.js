@@ -244,6 +244,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Kun toinen Mod kutsuu SmartAoE:ta, sen on välitettävä sekä --selectedID että --playerID.',
     apiNoPlayer:
       'AoE:ta ei luotu: yhdelläkään pelaajalla ei ole id:tä "{id}", jonka toinen Mod antoi parametrina --playerID. CRL:n {sample} on tyhjä, kun heiton teki Mod eikä pelaaja.',
+    alreadyPlaced: 'Tämä painike ei ole enää käytettävissä: tämän heiton AoE on jo sijoitettu.',
+    once: '--once tarvitsee id:n, joka on uusi jokaiselle heitolle, kuten {sample} CRL:n versiosta 2.4.0 tai uudemmasta.',
     noOrigin:
       'Loitsijaa ei löytynyt parametrista --selectedID. Jos välitettiin hahmon id, tarkista, millä sivulla pelaajanauha on.',
     manyTokens: '{name}: sivulla on {count} tokenia. Valitse niistä se, joka loitsii, ja yritä sitten uudelleen.',
@@ -412,6 +414,11 @@ const TRANSLATION = {
           def: 'asetuksesta',
         },
         ids: { values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)', def: 'valinta' },
+        once: {
+          values:
+            'id, jolla voidaan luoda vain yksi AoE, joten kun useat painikkeet tarjoavat samaa efektiä, vain ensimmäinen napsautus sijoittaa sen; CRL antaa jokaiselle heitolle oman',
+          def: 'ei mitään',
+        },
         controlTokName: { values: 'hahmo, jonka oletustokenia käytetään, tai self', def: 'AoEControlToken' },
         controlTokSize: { values: 'koko ruutuina / monipuolisen tokenin puoli', def: '1 / oletus' },
         controlTokColor: {

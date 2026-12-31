@@ -240,6 +240,8 @@ const TRANSLATION = {
     apiNeedsIds: 'כאשר Mod אחר קורא ל-SmartAoE, עליו להעביר גם --selectedID וגם --playerID.',
     apiNoPlayer:
       'ה-AoE לא נוצר: אין שחקן עם המזהה "{id}" ש-Mod אחר העביר בתור --playerID. הערך {sample} של CRL ריק כאשר Mod ביצע את הגלגול ולא שחקן.',
+    alreadyPlaced: 'הכפתור הזה כבר לא זמין: ה-AoE מהגלגול הזה כבר הוצב.',
+    once: 'הפרמטר --once צריך מזהה חדש לכל גלגול, כמו {sample} מ-CRL בגרסה 2.4.0 ומעלה.',
     noOrigin: 'לא נמצא מטיל הלחש לפי --selectedID. אם הועבר מזהה של דמות, בדקו באיזה עמוד נמצא סרט השחקנים.',
     manyTokens: '{name}: יש {count} אסימונים בעמוד. בחרו את האסימון שמטיל את הלחש ונסו שוב.',
     saveDC:
@@ -402,6 +404,11 @@ const TRANSLATION = {
           def: 'לפי ההגדרה',
         },
         ids: { values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)', def: 'הבחירה' },
+        once: {
+          values:
+            'מזהה שאפשר ליצור איתו רק AoE אחד, כך שכאשר כמה כפתורים מציעים את אותו אפקט, רק הלחיצה הראשונה מציבה אותו; CRL נותן מזהה לכל גלגול',
+          def: 'אין',
+        },
         controlTokName: { values: 'דמות שאסימון ברירת המחדל שלה משמש, או self', def: 'AoEControlToken' },
         controlTokSize: { values: 'גודל במשבצות / צד של אסימון רב-צדדי', def: '1 / ברירת מחדל' },
         controlTokColor: {

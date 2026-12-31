@@ -254,6 +254,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Wenn ein anderer Mod SmartAoE aufruft, muss er sowohl --selectedID als auch --playerID übergeben.',
     apiNoPlayer:
       'Der AoE wurde nicht erstellt: Kein Spieler hat die ID „{id}“, die ein anderer Mod als --playerID übergeben hat. {sample} von CRL ist leer, wenn der Wurf von einem Mod und nicht von einem Spieler stammt.',
+    alreadyPlaced: 'Diese Schaltfläche ist nicht mehr verfügbar: Der AoE aus diesem Wurf wurde bereits platziert.',
+    once: '--once braucht eine ID, die für jeden Wurf neu ist, etwa {sample} aus CRL 2.4.0 oder neuer.',
     noOrigin:
       'Der Zauberwirker konnte über --selectedID nicht gefunden werden. Wenn eine Charakter-ID übergeben wurde, prüfe, auf welcher Seite das Spielerband liegt.',
     manyTokens:
@@ -427,6 +429,11 @@ const TRANSLATION = {
         ids: {
           values: 'Token-ID des Zauberwirkers / ID des steuernden Spielers (für Aufrufe aus anderen Mods)',
           def: 'Auswahl',
+        },
+        once: {
+          values:
+            'eine ID, mit der nur ein AoE erstellt werden kann; bieten mehrere Schaltflächen denselben Effekt an, platziert ihn also nur der erste Klick; CRL liefert für jeden Wurf eine',
+          def: 'keine',
         },
         controlTokName: {
           values: 'Charakter, dessen Standard-Token verwendet wird, oder self',

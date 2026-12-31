@@ -22,6 +22,7 @@ export const aoeDefaults = () => ({
   whisperAll: undefined, //undefined for the setting's; true whispers the caster, 'gm' the GM alone
   whisperResults: false,
   selectedID: undefined,
+  once: '', //an id only one AoE can be made with
   playerID: undefined, //which player called the script. Will determine who gets whispered results
   radius: 'variable', //maximum radius, in pixels
   sized: false, //the radius came from --size, so it is half the full width
@@ -219,6 +220,22 @@ const readWhisperAll = function (o, param, { errors }) {
     o.whisperAll = WHISPER_ALL[word];
   } else {
     errors.push(tr('errors.whisperAll'));
+  }
+};
+
+/**
+ * Reads --once. A blank id, or a placeholder an older CRL left as it was, would let through every click or only the
+ * first one ever, so both are errors.
+ *
+ * @param {object} o - Options being built.
+ * @param {string} param - The option text.
+ * @param {object} ctx - Includes errors (added to).
+ */
+const readOnce = function (o, param, { errors }) {
+  if (param === '' || param.includes('${')) {
+    errors.push(tr('errors.once', { sample: '${rollid}' }));
+  } else {
+    o.once = param;
   }
 };
 
@@ -494,6 +511,7 @@ export const OPTION_READERS = {
     o.selectedID = param.trim() || undefined;
   },
   playerid: text('playerID'),
+  once: readOnce,
   radius: readRadius,
   size: readSize,
   width: sizeWithUnit('wallWidth', 'convertWidth'),

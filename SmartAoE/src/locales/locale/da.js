@@ -252,6 +252,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Når SmartAoE kaldes af en anden Mod, skal den sende både --selectedID og --playerID.',
     apiNoPlayer:
       'AoE’en blev ikke lavet: Ingen spiller har det id "{id}", som en anden Mod angav som --playerID. CRL’s {sample} er tom, når slaget blev lavet af en Mod og ikke af en spiller.',
+    alreadyPlaced: 'Denne knap er ikke længere tilgængelig: AoE’en fra dette slag er allerede placeret.',
+    once: '--once kræver et id, der er nyt for hvert slag, f.eks. {sample} fra CRL 2.4.0 eller nyere.',
     noOrigin:
       'Kunne ikke finde besværgeren ud fra --selectedID. Hvis der blev sendt et figur-id, så tjek, hvilken side spillerbåndet er på.',
     manyTokens: '{name}: der er {count} tokens på siden. Markér den, der kaster besværgelsen, og prøv igen.',
@@ -421,6 +423,11 @@ const TRANSLATION = {
         ids: {
           values: 'besværgerens token-id / den styrende spillers id (til kald fra andre Mods)',
           def: 'markeringen',
+        },
+        once: {
+          values:
+            'et id, som kun én AoE kan laves med, så kun det første klik placerer effekten, når flere knapper tilbyder den samme; CRL giver ét for hvert slag',
+          def: 'intet',
         },
         controlTokName: { values: 'figur, hvis standardtoken bruges, eller self', def: 'AoEControlToken' },
         controlTokSize: { values: 'størrelse i felter / side af en token med flere sider', def: '1 / standard' },

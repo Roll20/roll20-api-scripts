@@ -253,6 +253,8 @@ const TRANSLATION = {
     apiNeedsIds: 'När SmartAoE anropas av en annan Mod måste den skicka både --selectedID och --playerID.',
     apiNoPlayer:
       'AoE:n skapades inte: ingen spelare har det id "{id}" som en annan Mod angav som --playerID. CRL:s {sample} är tom när slaget gjordes av en Mod och inte av en spelare.',
+    alreadyPlaced: 'Den här knappen är inte längre tillgänglig: AoE:n från det här slaget har redan placerats.',
+    once: '--once behöver ett id som är nytt för varje slag, till exempel {sample} från CRL 2.4.0 eller senare.',
     noOrigin:
       'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
     manyTokens: 'Det finns {count} tokens för {name} på sidan. Markera den som kastar besvärjelsen och försök igen.',
@@ -422,6 +424,11 @@ const TRANSLATION = {
         ids: {
           values: 'besvärjarens token-id / kontrollerande spelares id (för anrop från andra Mods)',
           def: 'markering',
+        },
+        once: {
+          values:
+            'ett id som bara en AoE kan skapas med, så att bara det första klicket placerar effekten när flera knappar erbjuder samma effekt; CRL ger ett för varje slag',
+          def: 'ingen',
         },
         controlTokName: { values: 'rollperson vars standardtoken används, eller self', def: 'AoEControlToken' },
         controlTokSize: { values: 'storlek i rutor / sida av en token med flera sidor', def: '1 / standard' },

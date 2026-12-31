@@ -62,6 +62,58 @@ test('another Mod that gives no real player is refused, and only the GM is told'
   assert.equal(links(g).length, 0);
 });
 
+// ---- --once ----
+
+const ONCE = `${BURST} --once|abc123`;
+
+test('--once: the first click places the AoE, and whoever clicks later is told', async () => {
+  const g = await game({ caster: { controlledby: 'p1' } });
+  await aoe(g, ONCE, 'p1');
+  assert.equal(links(g).length, 1);
+  assert.match(await aoe(g, ONCE), /^\/w "[^"]+" .*no longer available/s);
+  const hidden = await aoe(g, `${ONCE} --selectedID|${g.caster.id} --playerID|p1`, 'API', []);
+  assert.match(hidden, /^\/w "[^"]+" .*no longer available/s);
+  assert.equal(links(g).length, 1);
+  await aoe(g, `${BURST} --once|next`);
+  await aoe(g, BURST);
+  await aoe(g, BURST);
+  assert.equal(links(g).length, 4, 'another id, and none at all, are not held back');
+});
+
+test('--once: two clicks at the same moment place one AoE', async () => {
+  const g = await game();
+  await Promise.all([aoe(g, ONCE), aoe(g, ONCE)]);
+  assert.equal(links(g).length, 1);
+});
+
+test('--once: a try that fails does not use the button up', async () => {
+  const g = await game();
+  assert.match(await aoe(g, `${ONCE} --dc|no_such_value --saveFormula|5eDEX`), /save DC|--dc/);
+  assert.match(await aoe(g, `${ONCE} --offset|-500, 0`), /off the map/);
+  assert.equal(links(g).length, 0);
+  await aoe(g, ONCE);
+  assert.equal(links(g).length, 1);
+});
+
+test('--once: an id that is blank or was never filled in is refused', async () => {
+  const g = await game();
+  for (const id of ['', '${rollid}']) {
+    assert.match(await aoe(g, `${BURST} --once|${id}`), /--once needs an id that is new for each roll/);
+  }
+  assert.equal(links(g).length, 0);
+});
+
+test('--once: works after a spell template and a restart, and forgets the oldest ids', async () => {
+  const g = await game();
+  await g.api.command('!smartaoe spell fireball --once|abc123', [g.caster]);
+  assert.deepEqual([...g.api.aoeState().once], ['abc123']);
+  g.api.aoeState().once = Array.from({ length: 200 }, (_, i) => `id${i}`);
+  await aoe(g, ONCE);
+  assert.equal(g.api.aoeState().once.length, 200);
+  assert.ok(!g.api.aoeState().once.includes('id0'));
+  assert.match(await aoe(g, ONCE), /no longer available/);
+});
+
 test('--selectedID takes a character’s id, and finds its token on the players’ page', async () => {
   const g = await game();
   await aoe(g, `${BURST} --selectedID|${g.ch.id}`, 'gm1', []);

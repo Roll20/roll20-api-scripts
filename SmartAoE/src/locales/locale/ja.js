@@ -254,6 +254,8 @@ const TRANSLATION = {
     apiNeedsIds: '他の Mod から SmartAoE を呼び出すときは、--selectedID と --playerID の両方を渡す必要があります。',
     apiNoPlayer:
       'AoE は作成されませんでした。別の Mod が --playerID で渡した ID「{id}」のプレイヤーはいません。プレイヤーではなく Mod がロールした場合、CRL の {sample} は空になります。',
+    alreadyPlaced: 'このボタンはもう使えません。このロールの AoE はすでに配置されています。',
+    once: '--once には、CRL 2.4.0 以降の {sample} のように、ロールごとに新しくなる ID が必要です。',
     noOrigin:
       '--selectedID から術者が見つかりませんでした。キャラクター ID を渡した場合は、プレイヤー・リボンがどのページにあるか確認してください。',
     manyTokens:
@@ -420,6 +422,11 @@ const TRANSLATION = {
           def: '設定に従う',
         },
         ids: { values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）', def: '選択' },
+        once: {
+          values:
+            '1つの AoE しか作成できない ID。複数のボタンが同じ効果を出す場合、最初のクリックだけが配置します。CRL はロールごとに ID を1つ発行します',
+          def: 'none',
+        },
         controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
         controlTokSize: { values: 'マス単位のサイズ／多面トークンの面', def: '1 ／ デフォルト' },
         controlTokColor: {

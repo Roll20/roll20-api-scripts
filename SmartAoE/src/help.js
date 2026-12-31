@@ -93,6 +93,7 @@ export const HANDOUT_PARAMS = {
     blockedBy: '--blockedBy',
     aoeLayer: '--aoeLayer',
     ids: '--selectedID / --playerID',
+    once: '--once',
   },
   control: {
     controlTokName: '--controlTokName',

@@ -257,6 +257,8 @@ const TRANSLATION = {
     apiNeedsIds: 'Quando SmartAoE viene chiamato da un’altra Mod, questa deve passare sia --selectedID sia --playerID.',
     apiNoPlayer:
       'L’area non è stata creata: nessun giocatore ha l’id «{id}» che un’altra Mod ha indicato come --playerID. Il {sample} di CRL è vuoto quando il tiro è stato fatto da una Mod e non da un giocatore.',
+    alreadyPlaced: 'Questo pulsante non è più disponibile: l’area di questo tiro è già stata piazzata.',
+    once: '--once richiede un id che sia nuovo a ogni tiro, per esempio {sample} di CRL 2.4.0 o successivo.',
     noOrigin:
       'Impossibile trovare l’incantatore da --selectedID. Se è stato passato l’id di un personaggio, controlla su quale pagina si trova il nastro dei giocatori.',
     manyTokens:
@@ -427,6 +429,11 @@ const TRANSLATION = {
         ids: {
           values: 'id del token dell’incantatore / id del giocatore che controlla (per chiamate da altre Mod)',
           def: 'selezione',
+        },
+        once: {
+          values:
+            'un id con cui si può creare una sola area, così quando più pulsanti offrono lo stesso effetto solo il primo clic lo piazza; CRL ne fornisce uno per ogni tiro',
+          def: 'nessuno',
         },
         controlTokName: {
           values: 'personaggio di cui si usa il token predefinito, oppure self',
