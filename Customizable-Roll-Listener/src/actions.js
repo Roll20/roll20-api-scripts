@@ -2,6 +2,7 @@
 // to send them as, applies cooldowns and stops runaway loops.
 
 import { CRL_SPEAKER, LOOP_LIMIT, LOOP_WINDOW_MS } from './constants.js';
+import { renderMessage } from './buttons.js';
 import { fillPlaceholders } from './placeholders.js';
 import { toText } from './utils.js';
 
@@ -165,12 +166,13 @@ export function resetFires(id) {
  * @param {string} commands Commands from the listener's ability.
  * @param {string} speaker sendChat speaker.
  * @param {object} values Placeholder values.
+ * @param {{style: string, hide: boolean}} [buttons] How to draw buttons (see renderMessage).
  * @returns {number} Number of messages sent.
  */
-export function runCommands(commands, speaker, values) {
+export function runCommands(commands, speaker, values, buttons) {
   const messages = splitCommands(commands);
   for (const text of messages) {
-    sendChat(speaker, fillPlaceholders(text, values));
+    sendChat(speaker, renderMessage(text, values, buttons));
   }
   return messages.length;
 }

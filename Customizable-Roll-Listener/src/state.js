@@ -4,9 +4,12 @@
 // being copied (Roll20 does not copy the state object).
 
 import {
+  BUTTON_OPTIONS,
   CHECKBOX_USEROPTIONS,
   DEFAULT_CONFIG,
   DEFAULT_LISTENER,
+  LISTENER_BUTTON_OPTIONS,
+  LISTENER_HIDE_OPTIONS,
   LISTENER_SPEAKER_OPTIONS,
   MAX_COOLDOWN_SECONDS,
   MAX_LIST_ITEMS,
@@ -113,6 +116,7 @@ export function setConfigValue(key, raw) {
       return true;
     }
     case 'enabled':
+    case 'hideButtonCommands':
     case 'listenToMods':
     case 'showReadyMessage': {
       const value = parseBoolean(raw);
@@ -128,6 +132,14 @@ export function setConfigValue(key, raw) {
         return false;
       }
       config.speaker = value;
+      return true;
+    }
+    case 'buttonStyle': {
+      const value = toText(raw).toLowerCase();
+      if (!BUTTON_OPTIONS.includes(value)) {
+        return false;
+      }
+      config.buttonStyle = value;
       return true;
     }
     default:
@@ -239,6 +251,8 @@ export function normaliseListener(raw) {
     cooldown: Number.isFinite(cooldown) ? Math.min(MAX_COOLDOWN_SECONDS, Math.max(0, cooldown)) : 0,
     stop: src.stop === true,
     speaker: LISTENER_SPEAKER_OPTIONS.includes(src.speaker) ? src.speaker : 'default',
+    buttons: LISTENER_BUTTON_OPTIONS.includes(src.buttons) ? src.buttons : 'default',
+    hide: LISTENER_HIDE_OPTIONS.includes(src.hide) ? src.hide : 'default',
   };
 }
 

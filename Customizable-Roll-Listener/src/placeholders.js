@@ -9,10 +9,11 @@ import { toText } from './utils.js';
  *
  * @param {string} command Command text.
  * @param {object} values Placeholder values.
+ * @param {Function} [encode] Applied to each value, such as an HTML escape.
  * @returns {string} Command with values filled in.
  */
-export function fillPlaceholders(command, values) {
-  const clean = (value) => toText(value).replaceAll(/[\r\n]+/g, ' ');
+export function fillPlaceholders(command, values, encode = String) {
+  const clean = (value) => encode(toText(value).replaceAll(/[\r\n]+/g, ' '));
   return String(command).replaceAll(/\$\{(\w+)(?::([^}]*))?\}/g, (match, name, arg) => {
     const key = name.toLowerCase();
     if (key === 'field') {

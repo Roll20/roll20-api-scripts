@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'באילו קוביות הבדיקות מתחשבות',
     cooldown: 'שניות המתנה לפני הפעלה חוזרת - 0 ללא המתנה',
     speaker: 'שליחת הפקודות בשם',
+    buttons: 'סגנון הלחצנים',
+    hide: 'הסתרת פקודות הלחצנים מהשחקנים',
   },
   choices: {
     critOrFumble: 'קריטי או כישלון חרוץ',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'ברירת המחדל',
       crl: 'CRL',
       roller: 'המטיל',
+    },
+    buttons: {
+      roll20: 'Roll20 (ורוד)',
+      crl: 'CRL (כהה)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'זמן המתנה',
     stop: 'עצירה אחרי מאזין זה',
     speaker: 'שליחה בשם',
+    buttons: 'סגנון הלחצנים',
+    hide: 'הסתרת פקודות הלחצנים',
     commands: 'פקודות',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'שליחת הפקודות בשם',
       desc: 'בשם מי נשלחות פקודות המאזינים, אלא אם מאזין קובע אחרת: CRL, או הדמות (או השחקן) שההודעה שלה הפעילה אותו.',
+    },
+    buttonStyle: {
+      label: 'סגנון הלחצנים',
+      desc: 'איך נראים לחצני [label](!command) בפקודות המאזינים, אלא אם מאזין קובע אחרת: הוורוד של Roll20, או הסגנון הכהה של CRL.',
+    },
+    hideButtonCommands: {
+      label: 'הסתרת פקודות הלחצנים',
+      desc: 'מסתיר מהשחקנים את הפקודה שמאחורי הלחצן, כולל סכום הנזק אם הוא מופיע בה. לחישות למנחה לא משתנות.',
     },
     listenToMods: {
       label: 'האזנה למודים אחרים',
@@ -206,6 +222,9 @@ const TRANSLATION = {
     badDice: 'הערך "{value}" אינו תקין עבור --dice.',
     badCooldown: 'הערך "{value}" אינו תקין עבור --cooldown.',
     badSpeaker: 'הערך "{value}" אינו תקין עבור --speaker.',
+    badButtons: 'הערך "{value}" אינו תקין עבור --buttons.',
+    badHide: 'הערך "{value}" אינו תקין עבור --hide.',
+    buttonGone: 'הלחצן הזה ישן מדי ואי אפשר להשתמש בו.',
     noStore: 'לא ניתן היה ליצור את דמות האחסון.',
     badSetting: 'הגדרה לא מוכרת "{key}".',
     badSettingValue: 'הערך "{value}" אינו תקין עבור {key}.',
@@ -214,7 +233,7 @@ const TRANSLATION = {
     gmOnly: 'בקשו מהמנחה שלכם להגדיר עבורכם מאזינים.',
     unknownCommand: 'הקלידו !crl help כדי לראות את כל הפקודות.',
     badOption:
-      'האפשרויות הן --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ו--commands.',
+      'האפשרויות הן --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ו--commands.',
     notFound: 'הקלידו !crl כדי לראות את רשימת המאזינים.',
     nameInvalid:
       'עד {max} תווים, בלי התווים האלה: | { } [ ] \\ @ % # ? ~ או "--", ובלי "-" בהתחלה.',
@@ -227,6 +246,9 @@ const TRANSLATION = {
     badDice: 'השתמשו ב-auto, any, או בגודל קובייה כגון 20 או d20.',
     badCooldown: 'השתמשו במספר שלם של שניות בין 0 ל-3600.',
     badSpeaker: 'השתמשו ב-default, crl או roller.',
+    badButtons: 'השתמשו ב-default, roll20 או crl.',
+    badHide: 'השתמשו ב-default, on או off.',
+    buttonGone: 'CRL שומר רק את {count} הלחצנים המוסתרים האחרונים. הטילו שוב כדי לקבל לחצן חדש.',
     badSetting: 'ההגדרות הן: {keys}.',
     noStore: 'בדקו אם יש שגיאות במסוף ה-API, ואז הפעילו מחדש את ארגז החול.',
   },
@@ -250,7 +272,7 @@ const TRANSLATION = {
     help: 'הצגת הרשימה הזו.',
     optionsTitle: 'אפשרויות',
     options:
-      'אפשרויות: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ו--commands. ניתן להשתמש בשמות במקום במזהים.',
+      'אפשרויות: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ו--commands. ניתן להשתמש בשמות במקום במזהים.',
     placeholders:
       'פקודות יכולות להשתמש ב-${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ו-${field:name}.',
     handouts: 'דף המידע "{help}" מסביר הכול; בדף המידע "{deck}" יש לחצנים.',
@@ -377,6 +399,8 @@ const TRANSLATION = {
       cooldown: 'שניות עד שהמאזין יכול להיות מופעל שוב.',
       stop: 'on כדי להפסיק לבדוק את המאזינים הבאים אחרי שמאזין זה הופעל.',
       speaker: 'default, crl או roller.',
+      buttons: 'איך נראים לחצני [label](!command): default, roll20 (ורוד) או crl (כהה).',
+      hide: 'on כדי להסתיר מהשחקנים את הפקודות שמאחורי הלחצנים, off כדי להשאיר אותן, או default.',
       enabled: 'on או off.',
       name: 'משנה את שם המאזין.',
       commands: 'הפקודות להרצה. הפרידו שורות ב-\\\\.',
@@ -406,6 +430,8 @@ const TRANSLATION = {
         "כל שורה נשלחת כהודעת צ'אט נפרדת, חוץ מבלוק {{ … }} שמתפרס על כמה שורות (תבנית הטלה או סקריפט ScriptCards), שנשמר יחד.",
         'הפקודות נשלחות בשם CRL, או בשם הדמות שהטילה, לפי הגדרת המאזין או ההגדרות הכלליות. מודים אחרים רואים פקודות ש-CRL שולח כאילו הגיעו מה-API.',
         'פקודות יכולות להשתמש בהטלות מוטבעות, בתבניות הטלה, ב-@{Character|attribute} וב-%{Character|ability}. הפניות לאסימון הנבחר (@{selected|…}) ושאילתות (?{…}) לא עובדות, כי אין את מי לשאול.',
+        'לחצנים נכתבים כך: [label](!command). ההגדרה "סגנון הלחצנים" קובעת אם הם יופיעו בוורוד של Roll20 או בסגנון הכהה של CRL.',
+        'ההגדרה "הסתרת פקודות הלחצנים" מונעת מהשחקנים לקרוא מה הלחצן עושה: הלחצן מכיל רק קוד, ו-CRL שומר את הפקודה. התווית עדיין מוצגת, לכן אל תכתבו בה ${total} אם הסכום צריך להישאר סודי. ההטלה של הגיליון עצמו לא משתנה. שאילתות, @{selected|…} ו-@{target|…} בפקודה עדיין עובדות כשכותבים &#64; במקום @.',
         'המאזינים נבדקים לפי הסדר. מאזין שמוגדרת בו עצירה אחרי מאזין זה מונע ממאזינים מאוחרים יותר להיות מופעלים מאותה הודעה.',
         'זמן המתנה מונע ממאזין להיות מופעל שוב במשך מספר השניות הזה.',
         'CRL מתעלם מההודעות של עצמו. אם מאזין בכל זאת מופעל יותר מ-20 פעמים ב-10 שניות, הוא מכובה והמנחה מקבל הודעה.',

@@ -358,6 +358,29 @@ function hintApiCommands(id, listener, message) {
 }
 
 /**
+ * Sends a listener's commands, with its own options or the settings.
+ *
+ * @param {string} id Listener ID.
+ * @param {object} listener Listener rules.
+ * @param {object} message Analysed message.
+ * @param {object} verdict Match verdict.
+ * @returns {number} Number of messages sent.
+ */
+function sendCommands(id, listener, message, verdict) {
+  const config = getConfig();
+  const pick = (value, setting) => (value === 'default' ? setting : value);
+  return runCommands(
+    getCommands(id),
+    resolveSpeaker(pick(listener.speaker, config.speaker), message),
+    buildPlaceholderValues(message, verdict, listener.name),
+    {
+      style: pick(listener.buttons, config.buttonStyle),
+      hide: pick(listener.hide, config.hideButtonCommands ? 'on' : 'off') === 'on',
+    }
+  );
+}
+
+/**
  * Runs a matched listener's commands and tells the observers, unless it
  * keeps triggering itself, in which case it is switched off.
  *
@@ -373,13 +396,7 @@ function fireListener(id, listener, message, verdict, now) {
     stopLoop(id, listener);
     return false;
   }
-  const config = getConfig();
-  const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
-  runCommands(
-    getCommands(id),
-    resolveSpeaker(mode, message),
-    buildPlaceholderValues(message, verdict, listener.name)
-  );
+  sendCommands(id, listener, message, verdict);
   for (const fn of observers) {
     try {
       fn({ id, listener: { ...listener }, message, verdict });
@@ -423,15 +440,6 @@ export function testListener(id, listener, playerId) {
       },
     ],
   };
-  const config = getConfig();
-  const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
-  return runCommands(
-    getCommands(id),
-    resolveSpeaker(mode, sample),
-    buildPlaceholderValues(
-      sample,
-      { roll: sample.rolls[0], result: listener.results[0] || '' },
-      listener.name
-    )
-  );
+  const verdict = { roll: sample.rolls[0], result: listener.results[0] || '' };
+  return sendCommands(id, listener, sample, verdict);
 }

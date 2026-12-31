@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Watter dobbelstene die toetse nagaan',
     cooldown: 'Sekondes om te wag voordat dit weer afgaan - 0 vir geen',
     speaker: 'Stuur bevele as',
+    buttons: 'Knoppiestyl',
+    hide: 'Versteek knoppiebevele vir spelers',
   },
   choices: {
     critOrFumble: 'Kritiek of flater',
@@ -82,6 +84,7 @@ const TRANSLATION = {
       crl: 'CRL',
       roller: 'Die gooier',
     },
+    buttons: { roll20: 'Roll20 (pienk)', crl: 'CRL (donker)' },
   },
   results: {
     crit: 'Kritiek',
@@ -106,6 +109,8 @@ const TRANSLATION = {
     cooldown: 'Afkoeltyd',
     stop: 'Stop ná hierdie een',
     speaker: 'Stuur as',
+    buttons: 'Knoppiestyl',
+    hide: 'Versteek knoppiebevele',
     commands: 'Bevele',
   },
   settings: {
@@ -116,6 +121,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Stuur bevele as',
       desc: "As wie luisteraarbevele gestuur word, tensy 'n luisteraar anders sê: CRL, of die karakter (of speler) wie se boodskap dit laat afgaan het.",
+    },
+    buttonStyle: {
+      label: 'Knoppiestyl',
+      desc: "Hoe [label](!command)-knoppies in luisteraarbevele lyk, tensy 'n luisteraar anders sê: Roll20 se eie pienk, of CRL se donker styl.",
+    },
+    hideButtonCommands: {
+      label: 'Versteek knoppiebevele',
+      desc: "Hou die bevel agter 'n knoppie, en enige skadetotaal daarin, buite sig van die spelers. Fluisterboodskappe aan die GM word nie verander nie.",
     },
     listenToMods: {
       label: 'Luister na ander mods',
@@ -209,6 +222,9 @@ const TRANSLATION = {
     badDice: 'Die waarde "{value}" is nie geldig vir --dice nie.',
     badCooldown: 'Die waarde "{value}" is nie geldig vir --cooldown nie.',
     badSpeaker: 'Die waarde "{value}" is nie geldig vir --speaker nie.',
+    badButtons: 'Die waarde "{value}" is nie geldig vir --buttons nie.',
+    badHide: 'Die waarde "{value}" is nie geldig vir --hide nie.',
+    buttonGone: 'Hierdie knoppie is te oud om te gebruik.',
     noStore: 'Die stoorkarakter kon nie geskep word nie.',
     badSetting: 'Onbekende instelling "{key}".',
     badSettingValue: 'Die waarde "{value}" is nie geldig vir {key} nie.',
@@ -217,7 +233,7 @@ const TRANSLATION = {
     gmOnly: 'Vra jou GM om luisteraars vir jou op te stel.',
     unknownCommand: 'Tik !crl help om elke bevel te sien.',
     badOption:
-      'Opsies is --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands.',
+      'Opsies is --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands.',
     notFound: 'Tik !crl om die lys luisteraars te sien.',
     nameInvalid:
       'Gebruik hoogstens {max} karakters, sonder hierdie: | { } [ ] \\ @ % # ? ~ of "--", en moenie met "-" begin nie.',
@@ -230,6 +246,9 @@ const TRANSLATION = {
     badDice: "Gebruik auto, any, of 'n dobbelsteengrootte soos 20 of d20.",
     badCooldown: "Gebruik 'n heelgetal sekondes van 0 tot 3600.",
     badSpeaker: 'Gebruik default, crl of roller.',
+    badButtons: 'Gebruik default, roll20 of crl.',
+    badHide: 'Gebruik default, on of off.',
+    buttonGone: "CRL hou die laaste {count} versteekte knoppies. Gooi weer vir 'n nuwe een.",
     badSetting: 'Instellings is: {keys}.',
     noStore: 'Kyk in die API-konsole vir foute en herbegin dan die sandbox.',
   },
@@ -255,7 +274,7 @@ const TRANSLATION = {
     help: 'Wys hierdie lys.',
     optionsTitle: 'Opsies',
     options:
-      "Opsies: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Name kan in plaas van ID's gebruik word.",
+      "Opsies: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands. Name kan in plaas van ID's gebruik word.",
     placeholders:
       'Bevele kan ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
     handouts: 'Die uitdeelstuk "{help}" verduidelik alles; die uitdeelstuk "{deck}" het knoppies.',
@@ -384,6 +403,8 @@ const TRANSLATION = {
       cooldown: 'Sekondes voordat die luisteraar weer kan afgaan.',
       stop: 'on om op te hou om latere luisteraars na te gaan sodra hierdie een afgaan.',
       speaker: 'default, crl of roller.',
+      buttons: 'Hoe [label](!command)-knoppies lyk: default, roll20 (pienk) of crl (donker).',
+      hide: 'on om die bevele agter knoppies vir spelers te versteek, off om hulle te los, of default.',
       enabled: 'on of off.',
       name: 'Hernoem die luisteraar.',
       commands: 'Die bevele om uit te voer. Skei reëls met \\\\.',
@@ -413,6 +434,8 @@ const TRANSLATION = {
         "Elke reël word as sy eie kletsboodskap gestuur, behalwe dat 'n {{ … }}-blok oor verskeie reëls ('n rolsjabloon of ScriptCards-skrip) bymekaar gehou word.",
         'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
         'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
+        'Knoppies word as [label](!command) geskryf. Knoppiestyl wys hulle in Roll20 se pienk of in CRL se donker styl.',
+        "Versteek knoppiebevele keer dat spelers lees wat 'n knoppie doen: die knoppie dra net 'n kode en CRL hou die bevel. Die byskrif wys steeds, so laat ${total} daaruit om die totaal geheim te hou. Die blad se eie rol word nie verander nie. Navrae, @{selected|…} en @{target|…} in die bevel werk steeds wanneer hulle met &#64; in plaas van @ geskryf word.",
         "Luisteraars word in volgorde nagegaan. 'n Luisteraar wat op Stop ná hierdie een gestel is, keer dat latere luisteraars op dieselfde boodskap afgaan.",
         "'n Afkoeltyd keer dat 'n luisteraar vir soveel sekondes weer afgaan.",
         "CRL ignoreer sy eie boodskappe. As 'n luisteraar steeds meer as 20 keer in 10 sekondes afgaan, word dit afgeskakel en die GM word ingelig.",

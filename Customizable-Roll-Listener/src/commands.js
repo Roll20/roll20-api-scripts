@@ -1,6 +1,7 @@
 // Chat commands (!crl ...), the chat menus, and the version 1 command syntax.
 
 import { resetFires } from './actions.js';
+import { pressButton } from './buttons.js';
 import {
   buildButton,
   buildCode,
@@ -19,6 +20,7 @@ import {
 } from './chat.js';
 import {
   API_PLAYER_ID,
+  BUTTON_OPTIONS,
   COLOR_MUTED,
   COLOR_FAILURE,
   COLOR_SUCCESS,
@@ -26,7 +28,10 @@ import {
   DEFAULT_LISTENER,
   HANDOUT_DECK_NAME,
   HANDOUT_HELP_NAME,
+  LISTENER_BUTTON_OPTIONS,
+  LISTENER_HIDE_OPTIONS,
   LISTENER_SPEAKER_OPTIONS,
+  MAX_HIDDEN_BUTTONS,
   MAX_NAME_LENGTH,
   MAX_TEXT_TERMS,
   MESSAGE_TYPES,
@@ -83,6 +88,10 @@ const OPTION_KEYS = {
   speaker: 'speaker',
   as: 'speaker',
   sendas: 'speaker',
+  button: 'buttons',
+  buttons: 'buttons',
+  hide: 'hide',
+  hidden: 'hide',
   player: 'players',
   players: 'players',
   field: 'fields',
@@ -118,6 +127,8 @@ const LISTENER_ROWS = [
   'cooldown',
   'stop',
   'speaker',
+  'buttons',
+  'hide',
 ];
 
 // Typed as a value, these clear a list or comparison.
@@ -604,24 +615,31 @@ function applyCooldown(next, options, problem) {
 }
 
 /**
- * Applies --speaker.
+ * Applies an option that takes one of a few words: --speaker, --buttons or --hide.
  *
  * @param {object} next Listener copy (changed).
  * @param {object} options Typed options.
  * @param {Function} problem Records a problem (key, vars).
+ * @param {{key: string, choices: string[], error: string}} option Field, its values and the error for others.
  * @returns {void}
  */
-function applySpeaker(next, options, problem) {
-  if (!('speaker' in options)) {
+function applyChoice(next, options, problem, { key, choices, error }) {
+  if (!(key in options)) {
     return;
   }
-  const value = toText(options.speaker).toLowerCase();
-  if (LISTENER_SPEAKER_OPTIONS.includes(value)) {
-    next.speaker = value;
+  const value = toText(options[key]).toLowerCase();
+  if (choices.includes(value)) {
+    next[key] = value;
   } else {
-    problem('badSpeaker', { value: options.speaker });
+    problem(error, { value: options[key] });
   }
 }
+
+const CHOICE_OPTIONS = [
+  { key: 'speaker', choices: LISTENER_SPEAKER_OPTIONS, error: 'badSpeaker' },
+  { key: 'buttons', choices: LISTENER_BUTTON_OPTIONS, error: 'badButtons' },
+  { key: 'hide', choices: LISTENER_HIDE_OPTIONS, error: 'badHide' },
+];
 
 // Every option, in the order applyOptions applies and reports them.
 const OPTION_STEPS = [
@@ -641,7 +659,9 @@ const OPTION_STEPS = [
   applyCooldown,
   (next, options, problem) => applySwitch(next, options, problem, 'stop'),
   (next, options, problem) => applySwitch(next, options, problem, 'enabled'),
-  applySpeaker,
+  ...CHOICE_OPTIONS.map(
+    (option) => (next, options, problem) => applyChoice(next, options, problem, option)
+  ),
 ];
 
 /**
@@ -723,6 +743,9 @@ const FIELD_FORMATS = {
   dice: formatDice,
   cooldown: (value) => (value > 0 ? tr('values.seconds', { seconds: value }) : tr('values.off')),
   speaker: (value) => tr(`values.speaker.${value}`),
+  buttons: (value) =>
+    tr(value === 'default' ? 'values.speaker.default' : `values.buttons.${value}`),
+  hide: (value) => tr(value === 'default' ? 'values.speaker.default' : `values.${value}`),
 };
 
 /**
@@ -775,6 +798,18 @@ function changeCommand(id, listener, key) {
         choiceQuery(
           'speaker',
           LISTENER_SPEAKER_OPTIONS.map((value) => [tr(`values.speaker.${value}`), value])
+        )
+      );
+    case 'buttons':
+    case 'hide':
+      return edit(
+        key,
+        choiceQuery(
+          key,
+          (key === 'hide' ? LISTENER_HIDE_OPTIONS : LISTENER_BUTTON_OPTIONS).map((value) => [
+            FIELD_FORMATS[key](value),
+            value,
+          ])
         )
       );
     default:
@@ -921,6 +956,19 @@ function showConfig(playerId) {
         'speaker',
         SPEAKER_OPTIONS.map((value) => [tr(`values.speaker.${value}`), value])
       )}`
+    ),
+    row(
+      'buttonStyle',
+      tr(`values.buttons.${config.buttonStyle}`),
+      `${COMMAND} config buttonStyle ${choiceQuery(
+        'buttons',
+        BUTTON_OPTIONS.map((value) => [tr(`values.buttons.${value}`), value])
+      )}`
+    ),
+    row(
+      'hideButtonCommands',
+      tr(config.hideButtonCommands ? 'values.on' : 'values.off'),
+      `${COMMAND} config hideButtonCommands ${config.hideButtonCommands ? 'off' : 'on'}`
     ),
     row(
       'listenToMods',
@@ -1443,6 +1491,15 @@ export function handleCommand(msg) {
   const content = toText(msg.content);
   if (!/^!crl(?:\s|$)/i.test(content)) {
     return false;
+  }
+  // Hidden buttons are for whoever was sent one, players included.
+  const press = /^!crl\s+press(?:\s+|$)/i.exec(content);
+  if (press) {
+    const text = restoreCommandText({ ...msg, content }).slice(press[0].length);
+    if (!pressButton(text)) {
+      fail(msg.playerid, 'buttonGone', { count: MAX_HIDDEN_BUTTONS });
+    }
+    return true;
   }
   // Commands sent by other Mods (ScriptCards, macros run by the API) come from
   // the player "API". Replies to them go to the GM.

@@ -62,6 +62,8 @@ export default {
     dice: 'Which dice the checks look at',
     cooldown: 'Seconds to wait before triggering again - 0 for none',
     speaker: 'Send commands as',
+    buttons: 'Button style',
+    hide: 'Hide button commands from players',
   },
 
   choices: {
@@ -82,6 +84,10 @@ export default {
       default: 'Default setting',
       crl: 'CRL',
       roller: 'The roller',
+    },
+    buttons: {
+      roll20: 'Roll20 (pink)',
+      crl: 'CRL (dark)',
     },
   },
   results: {
@@ -107,6 +113,8 @@ export default {
     cooldown: 'Cooldown',
     stop: 'Stop after this one',
     speaker: 'Send as',
+    buttons: 'Button style',
+    hide: 'Hide button commands',
     commands: 'Commands',
   },
   settings: {
@@ -117,6 +125,14 @@ export default {
     speaker: {
       label: 'Send commands as',
       desc: 'Who listener commands are sent as, unless a listener says otherwise: CRL, or the character (or player) whose message triggered it.',
+    },
+    buttonStyle: {
+      label: 'Button style',
+      desc: 'How [label](!command) buttons in listener commands look, unless a listener says otherwise: Roll20’s own pink, or CRL’s dark style.',
+    },
+    hideButtonCommands: {
+      label: 'Hide button commands',
+      desc: 'Keeps the command behind a button, and any damage total in it, out of the players’ sight. Whispers to the GM are not changed.',
     },
     listenToMods: {
       label: 'Listen to other mods',
@@ -208,6 +224,9 @@ export default {
     badDice: 'The value "{value}" is not valid for --dice.',
     badCooldown: 'The value "{value}" is not valid for --cooldown.',
     badSpeaker: 'The value "{value}" is not valid for --speaker.',
+    badButtons: 'The value "{value}" is not valid for --buttons.',
+    badHide: 'The value "{value}" is not valid for --hide.',
+    buttonGone: 'This button is too old to use.',
     noStore: 'The store character could not be created.',
     badSetting: 'Unknown setting "{key}".',
     badSettingValue: 'The value "{value}" is not valid for {key}.',
@@ -216,7 +235,7 @@ export default {
     gmOnly: 'Ask your GM to set up listeners for you.',
     unknownCommand: 'Type !crl help to see every command.',
     badOption:
-      'Options are --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name and --commands.',
+      'Options are --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name and --commands.',
     notFound: 'Type !crl to see the list of listeners.',
     nameInvalid:
       'Use up to {max} characters, without these: | { } [ ] \\ @ % # ? ~ or "--", and do not start with "-".',
@@ -229,6 +248,9 @@ export default {
     badDice: 'Use auto, any, or a die size such as 20 or d20.',
     badCooldown: 'Use a whole number of seconds from 0 to 3600.',
     badSpeaker: 'Use default, crl or roller.',
+    badButtons: 'Use default, roll20 or crl.',
+    badHide: 'Use default, on or off.',
+    buttonGone: 'CRL keeps the last {count} hidden buttons. Make the roll again for a new one.',
     badSetting: 'Settings are: {keys}.',
     noStore: 'Check the API console for errors, then restart the sandbox.',
   },
@@ -252,7 +274,7 @@ export default {
     help: 'Show this list.',
     optionsTitle: 'Options',
     options:
-      'Options: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name and --commands. Names may be used instead of IDs.',
+      'Options: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name and --commands. Names may be used instead of IDs.',
     placeholders:
       'Commands can use ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
     handouts: 'The "{help}" handout explains everything; the "{deck}" handout has buttons.',
@@ -380,6 +402,8 @@ export default {
       cooldown: 'Seconds before the listener can trigger again.',
       stop: 'on to stop checking later listeners once this one triggers.',
       speaker: 'default, crl or roller.',
+      buttons: 'How [label](!command) buttons look: default, roll20 (pink) or crl (dark).',
+      hide: 'on to hide the commands behind buttons from players, off to leave them, or default.',
       enabled: 'on or off.',
       name: 'Renames the listener.',
       commands: 'The commands to run. Separate lines with \\\\.',
@@ -410,6 +434,8 @@ export default {
         'Each line is sent as its own chat message, except that a {{ … }} block spread over several lines (a roll template or ScriptCards script) is kept together.',
         'Commands are sent as CRL, or as the character who rolled, as set per listener or in the settings. Other mods see commands sent by CRL as coming from the API.',
         'Commands can use inline rolls, roll templates, @{Character|attribute} and %{Character|ability}. Selected-token references (@{selected|…}) and queries (?{…}) do not work, because there is no one to ask.',
+        'Buttons are written [label](!command). Button style draws them in Roll20’s pink or in CRL’s dark style.',
+        'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @.',
         'Listeners are checked in order. A listener set to Stop after this one stops later listeners from triggering on the same message.',
         'A cooldown stops a listener triggering again for that many seconds.',
         'CRL ignores its own messages. If a listener still triggers more than 20 times in 10 seconds, it is switched off and the GM is told.',

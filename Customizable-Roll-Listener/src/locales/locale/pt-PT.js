@@ -63,6 +63,8 @@ const TRANSLATION = {
     dice: 'Que dados as verificações consideram',
     cooldown: 'Segundos de espera antes de voltar a ser acionado - 0 para nenhum',
     speaker: 'Enviar comandos como',
+    buttons: 'Estilo dos botões',
+    hide: 'Ocultar aos jogadores os comandos dos botões',
   },
   choices: {
     critOrFumble: 'Crítico ou falha crítica',
@@ -82,6 +84,10 @@ const TRANSLATION = {
       default: 'Definição predefinida',
       crl: 'CRL',
       roller: 'Quem lançou',
+    },
+    buttons: {
+      roll20: 'Roll20 (rosa)',
+      crl: 'CRL (escuro)',
     },
   },
   results: {
@@ -107,6 +113,8 @@ const TRANSLATION = {
     cooldown: 'Tempo de espera',
     stop: 'Parar após este',
     speaker: 'Enviar como',
+    buttons: 'Estilo dos botões',
+    hide: 'Ocultar os comandos dos botões',
     commands: 'Comandos',
   },
   settings: {
@@ -117,6 +125,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Enviar comandos como',
       desc: 'Como são enviados os comandos dos ouvintes, salvo indicação em contrário do ouvinte: como CRL, ou como a personagem (ou jogador) cuja mensagem o acionou.',
+    },
+    buttonStyle: {
+      label: 'Estilo dos botões',
+      desc: 'O aspeto dos botões [label](!command) nos comandos dos ouvintes, salvo indicação em contrário do ouvinte: o rosa do próprio Roll20 ou o estilo escuro do CRL.',
+    },
+    hideButtonCommands: {
+      label: 'Ocultar os comandos dos botões',
+      desc: 'Oculta aos jogadores o comando de um botão e qualquer total de dano que este contenha. Os sussurros ao Mestre não mudam.',
     },
     listenToMods: {
       label: 'Ouvir outros mods',
@@ -209,6 +225,9 @@ const TRANSLATION = {
     badDice: 'O valor "{value}" não é válido para --dice.',
     badCooldown: 'O valor "{value}" não é válido para --cooldown.',
     badSpeaker: 'O valor "{value}" não é válido para --speaker.',
+    badButtons: 'O valor "{value}" não é válido para --buttons.',
+    badHide: 'O valor "{value}" não é válido para --hide.',
+    buttonGone: 'Este botão é demasiado antigo para ser utilizado.',
     noStore: 'Não foi possível criar a personagem de armazenamento.',
     badSetting: 'Definição desconhecida "{key}".',
     badSettingValue: 'O valor "{value}" não é válido para {key}.',
@@ -217,7 +236,7 @@ const TRANSLATION = {
     gmOnly: 'Peça ao seu Mestre que configure ouvintes por si.',
     unknownCommand: 'Escreva !crl help para ver todos os comandos.',
     badOption:
-      'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
+      'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands.',
     notFound: 'Escreva !crl para ver a lista de ouvintes.',
     nameInvalid:
       'Utilize até {max} caracteres, sem estes: | { } [ ] \\ @ % # ? ~ nem "--", e não comece por "-".',
@@ -230,6 +249,10 @@ const TRANSLATION = {
     badDice: 'Utilize auto, any ou um tamanho de dado como 20 ou d20.',
     badCooldown: 'Utilize um número inteiro de segundos entre 0 e 3600.',
     badSpeaker: 'Utilize default, crl ou roller.',
+    badButtons: 'Utilize default, roll20 ou crl.',
+    badHide: 'Utilize default, on ou off.',
+    buttonGone:
+      'O CRL guarda os últimos {count} botões ocultos. Repita o lançamento para obter um novo.',
     badSetting: 'As definições são: {keys}.',
     noStore: 'Verifique se há erros na consola da API e reinicie a sandbox.',
   },
@@ -254,7 +277,7 @@ const TRANSLATION = {
     help: 'Mostra esta lista.',
     optionsTitle: 'Opções',
     options:
-      'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Pode usar nomes em vez de IDs.',
+      'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands. Pode usar nomes em vez de IDs.',
     placeholders:
       'Os comandos podem utilizar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
     handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
@@ -385,6 +408,8 @@ const TRANSLATION = {
       cooldown: 'Segundos até o ouvinte poder voltar a ser acionado.',
       stop: 'on para deixar de verificar os ouvintes seguintes quando este for acionado.',
       speaker: 'default, crl ou roller.',
+      buttons: 'O aspeto dos botões [label](!command): default, roll20 (rosa) ou crl (escuro).',
+      hide: 'on para ocultar aos jogadores os comandos dos botões, off para os deixar visíveis, ou default.',
       enabled: 'on ou off.',
       name: 'Muda o nome do ouvinte.',
       commands: 'Os comandos a executar. Separe as linhas com \\\\.',
@@ -415,6 +440,8 @@ const TRANSLATION = {
         'Cada linha é enviada como uma mensagem de chat separada, exceto um bloco {{ … }} distribuído por várias linhas (um modelo de lançamento ou um script do ScriptCards), que é mantido junto.',
         'Os comandos são enviados como CRL, ou como a personagem que lançou, conforme definido em cada ouvinte ou nas definições. Os outros mods veem os comandos enviados pelo CRL como vindos da API.',
         'Os comandos podem usar lançamentos em linha, modelos de lançamento, @{Character|attribute} e %{Character|ability}. As referências ao token selecionado (@{selected|…}) e as consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
+        'Os botões escrevem-se [label](!command). Estilo dos botões mostra-os no rosa do Roll20 ou no estilo escuro do CRL.',
+        'Ocultar os comandos dos botões impede os jogadores de lerem o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, por isso não inclua nele ${total} se quiser manter o total em segredo. O lançamento da própria ficha não muda. As consultas, @{selected|…} e @{target|…} continuam a funcionar no comando se forem escritos com &#64; em vez de @.',
         'Os ouvintes são verificados por ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
         'O tempo de espera impede que um ouvinte volte a ser acionado durante esse número de segundos.',
         'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o Mestre é avisado.',

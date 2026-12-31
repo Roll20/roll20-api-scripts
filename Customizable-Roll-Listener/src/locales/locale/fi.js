@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Mitä noppia tarkistukset katsovat',
     cooldown: 'Odotusaika sekunteina ennen uutta laukeamista - 0 = ei odotusta',
     speaker: 'Lähetä komennot nimellä',
+    buttons: 'Painikkeiden tyyli',
+    hide: 'Piilota painikkeiden komennot pelaajilta',
   },
   choices: {
     critOrFumble: 'Kriittinen tai kömmähdys',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'Oletusasetus',
       crl: 'CRL',
       roller: 'Heittäjä',
+    },
+    buttons: {
+      roll20: 'Roll20 (pinkki)',
+      crl: 'CRL (tumma)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'Odotusaika',
     stop: 'Lopeta tämän jälkeen',
     speaker: 'Lähetä nimellä',
+    buttons: 'Painikkeiden tyyli',
+    hide: 'Piilota painikkeiden komennot',
     commands: 'Komennot',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Lähetä komennot nimellä',
       desc: 'Kenen nimissä kuuntelijoiden komennot lähetetään, ellei kuuntelija toisin määrää: CRL tai hahmo (tai pelaaja), jonka viesti laukaisi sen.',
+    },
+    buttonStyle: {
+      label: 'Painikkeiden tyyli',
+      desc: 'Miltä kuuntelijoiden komentojen [label](!command)-painikkeet näyttävät, ellei kuuntelija toisin määrää: Roll20:n oma pinkki tai CRL:n tumma tyyli.',
+    },
+    hideButtonCommands: {
+      label: 'Piilota painikkeiden komennot',
+      desc: 'Pitää painikkeen takana olevan komennon ja siinä mahdollisesti olevan vahinkosumman poissa pelaajien näkyvistä. Kuiskaukset pelinjohtajalle eivät muutu.',
     },
     listenToMods: {
       label: 'Kuuntele muita modeja',
@@ -208,6 +224,9 @@ const TRANSLATION = {
     badDice: 'Arvo ”{value}” ei kelpaa valitsimelle --dice.',
     badCooldown: 'Arvo ”{value}” ei kelpaa valitsimelle --cooldown.',
     badSpeaker: 'Arvo ”{value}” ei kelpaa valitsimelle --speaker.',
+    badButtons: 'Arvo ”{value}” ei kelpaa valitsimelle --buttons.',
+    badHide: 'Arvo ”{value}” ei kelpaa valitsimelle --hide.',
+    buttonGone: 'Tämä painike on liian vanha käytettäväksi.',
     noStore: 'Tallennushahmoa ei voitu luoda.',
     badSetting: 'Tuntematon asetus ”{key}”.',
     badSettingValue: 'Arvo ”{value}” ei kelpaa asetukselle {key}.',
@@ -216,7 +235,7 @@ const TRANSLATION = {
     gmOnly: 'Pyydä pelinjohtajaa määrittämään kuuntelijat puolestasi.',
     unknownCommand: 'Kirjoita !crl help nähdäksesi kaikki komennot.',
     badOption:
-      'Valitsimet ovat --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ja --commands.',
+      'Valitsimet ovat --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ja --commands.',
     notFound: 'Kirjoita !crl nähdäksesi kuuntelijoiden luettelon.',
     nameInvalid:
       'Käytä enintään {max} merkkiä ilman näitä: | { } [ ] \\ @ % # ? ~ tai "--", äläkä aloita merkillä "-".',
@@ -229,6 +248,10 @@ const TRANSLATION = {
     badDice: 'Käytä auto, any tai nopan kokoa kuten 20 tai d20.',
     badCooldown: 'Käytä kokonaislukua sekunteina välillä 0–3600.',
     badSpeaker: 'Käytä default, crl tai roller.',
+    badButtons: 'Käytä default, roll20 tai crl.',
+    badHide: 'Käytä default, on tai off.',
+    buttonGone:
+      'CRL säilyttää vain viimeisimmät piilotetut painikkeet (enintään {count}). Tee heitto uudelleen, niin saat uuden painikkeen.',
     badSetting: 'Asetukset ovat: {keys}.',
     noStore: 'Tarkista virheet API-konsolista ja käynnistä sitten hiekkalaatikko uudelleen.',
   },
@@ -254,7 +277,7 @@ const TRANSLATION = {
     help: 'Näytä tämä luettelo.',
     optionsTitle: 'Valitsimet',
     options:
-      'Valitsimet: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ja --commands. ID-tunnusten sijaan voi käyttää nimiä.',
+      'Valitsimet: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ja --commands. ID-tunnusten sijaan voi käyttää nimiä.',
     placeholders:
       'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
     handouts: 'Moniste ”{help}” selittää kaiken; monisteessa ”{deck}” on painikkeet.',
@@ -383,6 +406,9 @@ const TRANSLATION = {
       cooldown: 'Sekunnit ennen kuin kuuntelija voi laueta uudelleen.',
       stop: 'on lopettaa myöhempien kuuntelijoiden tarkistamisen, kun tämä laukeaa.',
       speaker: 'default, crl tai roller.',
+      buttons:
+        'Miltä [label](!command)-painikkeet näyttävät: default, roll20 (pinkki) tai crl (tumma).',
+      hide: 'on piilottaa painikkeiden takana olevat komennot pelaajilta, off jättää ne ennalleen; myös default käy.',
       enabled: 'on tai off.',
       name: 'Nimeää kuuntelijan uudelleen.',
       commands: 'Suoritettavat komennot. Erota rivit merkeillä \\\\.',
@@ -413,6 +439,8 @@ const TRANSLATION = {
         'Jokainen rivi lähetetään omana chat-viestinään, paitsi että usealle riville jakautuva {{ … }}-lohko (heittopohja tai ScriptCards-skripti) pidetään yhdessä.',
         'Komennot lähetetään CRL:n tai heittäneen hahmon nimissä kuuntelijan tai asetusten mukaan. Muut modit näkevät CRL:n lähettämät komennot API:sta tulevina.',
         'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun tokenin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska ei ole ketään, jolta kysyä.',
+        'Painikkeet kirjoitetaan muodossa [label](!command). Painikkeiden tyyli määrää, piirretäänkö ne Roll20:n pinkillä vai CRL:n tummalla tyylillä.',
+        'Piilota painikkeiden komennot estää pelaajia lukemasta, mitä painike tekee: painikkeessa on vain koodi, ja CRL säilyttää komennon. Painikkeen teksti näkyy silti, joten jätä ${total} pois siitä, jos summan pitää pysyä salassa. Lomakkeen oma heitto ei muutu. Komennon kyselyt, @{selected|…} ja @{target|…} toimivat edelleen, kun merkin @ tilalle kirjoitetaan &#64;.',
         'Kuuntelijat tarkistetaan järjestyksessä. Kuuntelija, jossa on Lopeta tämän jälkeen, estää myöhempiä kuuntelijoita laukeamasta samasta viestistä.',
         'Odotusaika estää kuuntelijaa laukeamasta uudelleen niin moneen sekuntiin.',
         'CRL ohittaa omat viestinsä. Jos kuuntelija silti laukeaa yli 20 kertaa 10 sekunnissa, se kytketään pois päältä ja pelinjohtajalle ilmoitetaan.',

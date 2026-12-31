@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Welche Würfel geprüft werden',
     cooldown: 'Sekunden bis zum erneuten Auslösen – 0 für keine',
     speaker: 'Befehle senden als',
+    buttons: 'Schaltflächenstil',
+    hide: 'Schaltflächenbefehle vor Spielern verbergen',
   },
   choices: {
     critOrFumble: 'Kritisch oder Patzer',
@@ -82,6 +84,7 @@ const TRANSLATION = {
       crl: 'CRL',
       roller: 'Der Würfelnde',
     },
+    buttons: { roll20: 'Roll20 (rosa)', crl: 'CRL (dunkel)' },
   },
   results: {
     crit: 'Kritisch',
@@ -106,6 +109,8 @@ const TRANSLATION = {
     cooldown: 'Abklingzeit',
     stop: 'Danach anhalten',
     speaker: 'Senden als',
+    buttons: 'Schaltflächenstil',
+    hide: 'Schaltflächenbefehle verbergen',
     commands: 'Befehle',
   },
   settings: {
@@ -116,6 +121,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Befehle senden als',
       desc: 'Als wer die Befehle der Listener gesendet werden, sofern ein Listener nichts anderes festlegt: CRL oder der Charakter (bzw. Spieler), dessen Nachricht ihn ausgelöst hat.',
+    },
+    buttonStyle: {
+      label: 'Schaltflächenstil',
+      desc: 'Wie [label](!command)-Schaltflächen in Listener-Befehlen aussehen, sofern ein Listener nichts anderes festlegt: im Rosa von Roll20 oder im dunklen Stil von CRL.',
+    },
+    hideButtonCommands: {
+      label: 'Schaltflächenbefehle verbergen',
+      desc: 'Hält den Befehl einer Schaltfläche und eine darin enthaltene Schadenssumme vor den Spielern verborgen. Geflüsterte Nachrichten an die SL bleiben unverändert.',
     },
     listenToMods: {
       label: 'Auf andere Mods hören',
@@ -208,6 +221,9 @@ const TRANSLATION = {
     badDice: 'Der Wert „{value}“ ist für --dice nicht gültig.',
     badCooldown: 'Der Wert „{value}“ ist für --cooldown nicht gültig.',
     badSpeaker: 'Der Wert „{value}“ ist für --speaker nicht gültig.',
+    badButtons: 'Der Wert „{value}“ ist für --buttons nicht gültig.',
+    badHide: 'Der Wert „{value}“ ist für --hide nicht gültig.',
+    buttonGone: 'Diese Schaltfläche ist zu alt und kann nicht mehr verwendet werden.',
     noStore: 'Der Speicher-Charakter konnte nicht erstellt werden.',
     badSetting: 'Unbekannte Einstellung „{key}“.',
     badSettingValue: 'Der Wert „{value}“ ist für {key} nicht gültig.',
@@ -216,7 +232,7 @@ const TRANSLATION = {
     gmOnly: 'Bitte deine SL, Listener für dich einzurichten.',
     unknownCommand: 'Gib !crl help ein, um alle Befehle zu sehen.',
     badOption:
-      'Optionen sind --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name und --commands.',
+      'Optionen sind --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name und --commands.',
     notFound: 'Gib !crl ein, um die Liste der Listener zu sehen.',
     nameInvalid:
       'Verwende bis zu {max} Zeichen, ohne diese: | { } [ ] \\ @ % # ? ~ oder „--“, und beginne nicht mit „-“.',
@@ -230,6 +246,10 @@ const TRANSLATION = {
     badDice: 'Verwende auto, any oder eine Würfelgröße wie 20 oder d20.',
     badCooldown: 'Verwende eine ganze Zahl an Sekunden von 0 bis 3600.',
     badSpeaker: 'Verwende default, crl oder roller.',
+    badButtons: 'Verwende default, roll20 oder crl.',
+    badHide: 'Verwende default, on oder off.',
+    buttonGone:
+      'CRL speichert die letzten {count} verborgenen Schaltflächen. Würfle noch einmal, um eine neue zu erhalten.',
     badSetting: 'Einstellungen sind: {keys}.',
     noStore: 'Prüfe die API-Konsole auf Fehler und starte dann die Sandbox neu.',
   },
@@ -255,7 +275,7 @@ const TRANSLATION = {
     help: 'Zeigt diese Liste.',
     optionsTitle: 'Optionen',
     options:
-      'Optionen: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name und --commands. Statt IDs können Namen verwendet werden.',
+      'Optionen: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name und --commands. Statt IDs können Namen verwendet werden.',
     placeholders:
       'Befehle können ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} und ${field:name} verwenden.',
     handouts: 'Das Handout „{help}“ erklärt alles; das Handout „{deck}“ enthält Schaltflächen.',
@@ -385,6 +405,9 @@ const TRANSLATION = {
       cooldown: 'Sekunden, bevor der Listener erneut auslösen kann.',
       stop: 'on, um spätere Listener nicht mehr zu prüfen, sobald dieser auslöst.',
       speaker: 'default, crl oder roller.',
+      buttons:
+        'Wie [label](!command)-Schaltflächen aussehen: default, roll20 (rosa) oder crl (dunkel).',
+      hide: 'on, um die Befehle hinter Schaltflächen vor Spielern zu verbergen, off, um sie unverändert zu lassen, oder default.',
       enabled: 'on oder off.',
       name: 'Benennt den Listener um.',
       commands: 'Die auszuführenden Befehle. Zeilen mit \\\\ trennen.',
@@ -415,6 +438,8 @@ const TRANSLATION = {
         'Jede Zeile wird als eigene Chatnachricht gesendet; nur ein {{ … }}-Block über mehrere Zeilen (eine Wurfvorlage oder ein ScriptCards-Skript) bleibt zusammen.',
         'Befehle werden als CRL oder als der würfelnde Charakter gesendet, je nach Listener oder Einstellungen. Andere Mods sehen von CRL gesendete Befehle als von der API kommend.',
         'Befehle können Inline-Würfe, Wurfvorlagen, @{Character|attribute} und %{Character|ability} verwenden. Verweise auf ausgewählte Token (@{selected|…}) und Abfragen (?{…}) funktionieren nicht, da niemand gefragt werden kann.',
+        'Schaltflächen schreibst du als [label](!command). Schaltflächenstil zeichnet sie im Rosa von Roll20 oder im dunklen Stil von CRL.',
+        'Schaltflächenbefehle verbergen verhindert, dass Spieler lesen, was eine Schaltfläche tut: Die Schaltfläche enthält nur einen Code und CRL behält den Befehl. Die Beschriftung bleibt sichtbar, also lass ${total} dort weg, um die Summe geheim zu halten. Der Wurf des Bogens selbst bleibt unverändert. Abfragen, @{selected|…} und @{target|…} im Befehl funktionieren weiterhin, wenn du sie mit &#64; statt @ schreibst.',
         'Listener werden der Reihe nach geprüft. Ein Listener mit Danach anhalten verhindert, dass spätere Listener bei derselben Nachricht auslösen.',
         'Eine Abklingzeit verhindert, dass ein Listener für so viele Sekunden erneut auslöst.',
         'CRL ignoriert seine eigenen Nachrichten. Löst ein Listener trotzdem mehr als 20-mal in 10 Sekunden aus, wird er ausgeschaltet und die SL informiert.',

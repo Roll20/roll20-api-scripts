@@ -228,6 +228,8 @@ export function buildHelpHtml(locale) {
     ['--cooldown', 'cooldown'],
     ['--stop', 'stop'],
     ['--speaker', 'speaker'],
+    ['--buttons', 'buttons'],
+    ['--hide', 'hide'],
     ['--enabled', 'enabled'],
     ['--name', 'name'],
     ['--commands', 'commands'],

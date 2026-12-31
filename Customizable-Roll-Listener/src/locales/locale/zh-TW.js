@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: '檢查要看哪些骰子',
     cooldown: '再次觸發前要等待的秒數 - 0 表示不等待',
     speaker: '指令發送身分',
+    buttons: '按鈕樣式',
+    hide: '對玩家隱藏按鈕指令',
   },
 
   choices: {
@@ -82,6 +84,10 @@ const TRANSLATION = {
       default: '預設設定',
       crl: 'CRL',
       roller: '擲骰者',
+    },
+    buttons: {
+      roll20: 'Roll20（粉紅）',
+      crl: 'CRL（深色）',
     },
   },
   results: {
@@ -107,6 +113,8 @@ const TRANSLATION = {
     cooldown: '冷卻時間',
     stop: '觸發後停止',
     speaker: '發送身分',
+    buttons: '按鈕樣式',
+    hide: '隱藏按鈕指令',
     commands: '指令',
   },
   settings: {
@@ -117,6 +125,14 @@ const TRANSLATION = {
     speaker: {
       label: '指令發送身分',
       desc: '監聽器指令以誰的身分發送（除非監聽器另有設定）：CRL，或觸發它的訊息所屬的角色（或玩家）。',
+    },
+    buttonStyle: {
+      label: '按鈕樣式',
+      desc: '監聽器指令中 [label](!command) 按鈕的外觀（除非監聽器另有設定）：Roll20 原本的粉紅色，或 CRL 的深色樣式。',
+    },
+    hideButtonCommands: {
+      label: '隱藏按鈕指令',
+      desc: '不讓玩家看到按鈕背後的指令，以及其中的傷害總值。給 GM 的密語不受影響。',
     },
     listenToMods: {
       label: '監聽其他模組',
@@ -207,6 +223,9 @@ const TRANSLATION = {
     badDice: '值「{value}」不適用於 --dice。',
     badCooldown: '值「{value}」不適用於 --cooldown。',
     badSpeaker: '值「{value}」不適用於 --speaker。',
+    badButtons: '值「{value}」不適用於 --buttons。',
+    badHide: '值「{value}」不適用於 --hide。',
+    buttonGone: '這個按鈕太舊，已無法使用。',
     noStore: '無法建立儲存角色。',
     badSetting: '未知的設定「{key}」。',
     badSettingValue: '值「{value}」不適用於 {key}。',
@@ -215,7 +234,7 @@ const TRANSLATION = {
     gmOnly: '請 GM 幫你設定監聽器。',
     unknownCommand: '輸入 !crl help 查看所有指令。',
     badOption:
-      '可用選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。',
+      '可用選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name 和 --commands。',
     notFound: '輸入 !crl 查看監聽器列表。',
     nameInvalid:
       '最多使用 {max} 個字元，不可包含以下字元：| { } [ ] \\ @ % # ? ~ 或 "--"，且不可以 "-" 開頭。',
@@ -228,6 +247,9 @@ const TRANSLATION = {
     badDice: '請使用 auto、any，或骰子面數（例如 20 或 d20）。',
     badCooldown: '請使用 0 到 3600 之間的整數秒數。',
     badSpeaker: '請使用 default、crl 或 roller。',
+    badButtons: '請使用 default、roll20 或 crl。',
+    badHide: '請使用 default、on 或 off。',
+    buttonGone: 'CRL 只保留最近 {count} 個隱藏按鈕。請重新擲骰以取得新按鈕。',
     badSetting: '可用設定：{keys}。',
     noStore: '請檢查 API 主控台中的錯誤，然後重新啟動沙盒。',
   },
@@ -250,7 +272,7 @@ const TRANSLATION = {
     help: '顯示此列表。',
     optionsTitle: '選項',
     options:
-      '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。可用名稱代替 ID。',
+      '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name 和 --commands。可用名稱代替 ID。',
     placeholders:
       '指令中可使用 ${who}、${character}、${characterid}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
     handouts: '「{help}」講義說明了一切；「{deck}」講義提供按鈕。',
@@ -377,6 +399,8 @@ const TRANSLATION = {
       cooldown: '監聽器可再次觸發前的秒數。',
       stop: 'on 表示此監聽器觸發後，不再檢查後面的監聽器。',
       speaker: 'default、crl 或 roller。',
+      buttons: '[label](!command) 按鈕的外觀：default、roll20（粉紅）或 crl（深色）。',
+      hide: 'on 表示對玩家隱藏按鈕背後的指令，off 表示維持原樣，也可用 default。',
       enabled: 'on 或 off。',
       name: '重新命名監聽器。',
       commands: '要執行的指令。用 \\\\ 分隔各行。',
@@ -406,6 +430,8 @@ const TRANSLATION = {
         '每一行都會作為獨立的聊天訊息發送，但跨越多行的 {{ … }} 區塊（擲骰模板或 ScriptCards 腳本）會保持在一起。',
         '指令會以 CRL 或擲骰角色的身分發送，依各監聽器或設定而定。其他模組會將 CRL 發送的指令視為來自 API。',
         '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。所選指示物的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
+        '按鈕寫成 [label](!command)。「按鈕樣式」可選擇 Roll20 的粉紅色或 CRL 的深色樣式。',
+        '「隱藏按鈕指令」讓玩家無法得知按鈕的作用：按鈕只帶有一組代碼，指令由 CRL 保管。按鈕文字仍會顯示，因此若要對總值保密，請勿在其中使用 ${total}。角色卡本身的擲骰不受影響。指令中的詢問、@{selected|…} 和 @{target|…} 只要以 &#64; 代替 @，仍可使用。',
         '監聽器依順序檢查。設定了「觸發後停止」的監聽器會阻止後面的監聽器對同一則訊息觸發。',
         '冷卻時間會讓監聽器在該秒數內不再觸發。',
         'CRL 會忽略自己的訊息。若某個監聽器仍在 10 秒內觸發超過 20 次，它會被關閉並通知 GM。',

@@ -64,6 +64,8 @@ const TRANSLATION = {
     dice: 'Quins daus miren les comprovacions',
     cooldown: 'Segons d’espera abans de tornar a activar-se - 0 per a cap',
     speaker: 'Envia les ordres com a',
+    buttons: 'Estil dels botons',
+    hide: 'Amaga als jugadors les ordres dels botons',
   },
   choices: {
     critOrFumble: 'Crític o pifia',
@@ -83,6 +85,10 @@ const TRANSLATION = {
       default: 'Configuració per defecte',
       crl: 'CRL',
       roller: 'Qui tira',
+    },
+    buttons: {
+      roll20: 'Roll20 (rosa)',
+      crl: 'CRL (fosc)',
     },
   },
   results: {
@@ -108,6 +114,8 @@ const TRANSLATION = {
     cooldown: 'Temps de recàrrega',
     stop: 'Atura’t després d’aquest',
     speaker: 'Envia com a',
+    buttons: 'Estil dels botons',
+    hide: 'Amaga les ordres dels botons',
     commands: 'Ordres',
   },
   settings: {
@@ -118,6 +126,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Envia les ordres com a',
       desc: 'Com s’envien les ordres dels oients, llevat que un oient indiqui el contrari: com a CRL, o com el personatge (o jugador) el missatge del qual l’ha activat.',
+    },
+    buttonStyle: {
+      label: 'Estil dels botons',
+      desc: 'Aspecte dels botons [label](!command) a les ordres dels oients, llevat que un oient indiqui el contrari: el rosa propi de Roll20 o l’estil fosc de CRL.',
+    },
+    hideButtonCommands: {
+      label: 'Amaga les ordres dels botons',
+      desc: 'Amaga als jugadors l’ordre d’un botó i qualsevol total de dany que contingui. Els xiuxiueigs al DJ no canvien.',
     },
     listenToMods: {
       label: 'Escolta altres mods',
@@ -209,6 +225,9 @@ const TRANSLATION = {
     badDice: 'El valor "{value}" no és vàlid per a --dice.',
     badCooldown: 'El valor "{value}" no és vàlid per a --cooldown.',
     badSpeaker: 'El valor "{value}" no és vàlid per a --speaker.',
+    badButtons: 'El valor "{value}" no és vàlid per a --buttons.',
+    badHide: 'El valor "{value}" no és vàlid per a --hide.',
+    buttonGone: 'Aquest botó és massa antic per fer-lo servir.',
     noStore: 'No s’ha pogut crear el personatge magatzem.',
     badSetting: 'Paràmetre desconegut "{key}".',
     badSettingValue: 'El valor "{value}" no és vàlid per a {key}.',
@@ -217,7 +236,7 @@ const TRANSLATION = {
     gmOnly: 'Demana al teu DJ que et configuri els oients.',
     unknownCommand: 'Escriu !crl help per veure totes les ordres.',
     badOption:
-      'Les opcions són --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands.',
+      'Les opcions són --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands.',
     notFound: 'Escriu !crl per veure la llista d’oients.',
     nameInvalid:
       'Fes servir fins a {max} caràcters, sense aquests: | { } [ ] \\ @ % # ? ~ o "--", i no comencis amb "-".',
@@ -231,6 +250,10 @@ const TRANSLATION = {
     badDice: 'Fes servir auto, any o una mida de dau com ara 20 o d20.',
     badCooldown: 'Fes servir un nombre enter de segons de 0 a 3600.',
     badSpeaker: 'Fes servir default, crl o roller.',
+    badButtons: 'Fes servir default, roll20 o crl.',
+    badHide: 'Fes servir default, on o off.',
+    buttonGone:
+      'CRL desa els últims {count} botons amagats. Torna a fer la tirada per obtenir-ne un de nou.',
     badSetting: 'Els paràmetres són: {keys}.',
     noStore: 'Revisa si hi ha errors a la consola de l’API i després reinicia el sandbox.',
   },
@@ -255,7 +278,7 @@ const TRANSLATION = {
     help: 'Mostra aquesta llista.',
     optionsTitle: 'Opcions',
     options:
-      'Opcions: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Es poden fer servir noms en lloc d’ID.',
+      'Opcions: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands. Es poden fer servir noms en lloc d’ID.',
     placeholders:
       'Les ordres poden fer servir ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
     handouts: 'El document "{help}" ho explica tot; el document "{deck}" té botons.',
@@ -386,6 +409,8 @@ const TRANSLATION = {
       cooldown: 'Segons abans que l’oient es pugui tornar a activar.',
       stop: 'on per deixar de comprovar els oients posteriors un cop aquest s’activa.',
       speaker: 'default, crl o roller.',
+      buttons: 'Aspecte dels botons [label](!command): default, roll20 (rosa) o crl (fosc).',
+      hide: 'on per amagar als jugadors les ordres dels botons, off per deixar-les a la vista, o default.',
       enabled: 'on o off.',
       name: 'Canvia el nom de l’oient.',
       commands: 'Les ordres a executar. Separa les línies amb \\\\.',
@@ -416,6 +441,8 @@ const TRANSLATION = {
         'Cada línia s’envia com un missatge de xat independent, excepte que un bloc {{ … }} repartit en diverses línies (una plantilla de tirada o un script de ScriptCards) es manté junt.',
         'Les ordres s’envien com a CRL, o com el personatge que ha tirat, segons el que s’hagi definit per a cada oient o a la configuració. Els altres mods veuen les ordres enviades per CRL com si vinguessin de l’API.',
         'Les ordres poden fer servir tirades en línia, plantilles de tirada, @{Character|attribute} i %{Character|ability}. Les referències a fitxes seleccionades (@{selected|…}) i les consultes (?{…}) no funcionen, perquè no hi ha ningú a qui preguntar.',
+        'Els botons s’escriuen [label](!command). Estil dels botons els mostra amb el rosa de Roll20 o amb l’estil fosc de CRL.',
+        'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @.',
         'Els oients es comproven en ordre. Un oient amb Atura’t després d’aquest activat impedeix que els oients posteriors s’activin amb el mateix missatge.',
         'Un temps de recàrrega impedeix que un oient es torni a activar durant aquests segons.',
         'CRL ignora els seus propis missatges. Si un oient encara s’activa més de 20 vegades en 10 segons, es desactiva i s’avisa el DJ.',

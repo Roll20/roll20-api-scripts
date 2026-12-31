@@ -118,6 +118,7 @@ export function createSandbox({ state = {}, globalconfig = {}, echo = false, set
       }
     },
     playerIsGM: (id) => objects.get(id)?.attrs.gm === true,
+    randomInteger: (max) => 1 + Math.floor(Math.random() * max),
     setTimeout: (fn) => timers.push(fn),
     Date: class extends Date {
       static now() {

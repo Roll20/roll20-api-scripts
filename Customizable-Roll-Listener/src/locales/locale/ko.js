@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: '확인할 주사위',
     cooldown: '다시 발동하기까지 기다릴 시간(초) - 없으면 0',
     speaker: '명령어 발신자',
+    buttons: '버튼 스타일',
+    hide: '플레이어에게 버튼 명령어 숨기기',
   },
   choices: {
     critOrFumble: '치명타 또는 펌블',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: '기본 설정',
       crl: 'CRL',
       roller: '굴린 사람',
+    },
+    buttons: {
+      roll20: 'Roll20 (분홍)',
+      crl: 'CRL (어두운색)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: '쿨다운',
     stop: '여기서 확인 중단',
     speaker: '발신자',
+    buttons: '버튼 스타일',
+    hide: '버튼 명령어 숨기기',
     commands: '명령어',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: '명령어 발신자',
       desc: '리스너에서 따로 지정하지 않았을 때 리스너 명령어를 누구 이름으로 보낼지 정합니다. CRL 또는 리스너를 발동시킨 메시지의 캐릭터(또는 플레이어).',
+    },
+    buttonStyle: {
+      label: '버튼 스타일',
+      desc: '리스너에서 따로 지정하지 않았을 때 리스너 명령어의 [label](!command) 버튼을 어떤 모양으로 표시할지 정합니다. Roll20 고유의 분홍색 또는 CRL의 어두운 스타일.',
+    },
+    hideButtonCommands: {
+      label: '버튼 명령어 숨기기',
+      desc: '버튼에 담긴 명령어와 그 안의 피해 합계를 플레이어가 볼 수 없게 합니다. GM에게 보내는 귓속말은 바뀌지 않습니다.',
     },
     listenToMods: {
       label: '다른 모드에 반응',
@@ -207,6 +223,9 @@ const TRANSLATION = {
     badDice: '"{value}"은(는) --dice에 사용할 수 없는 값입니다.',
     badCooldown: '"{value}"은(는) --cooldown에 사용할 수 없는 값입니다.',
     badSpeaker: '"{value}"은(는) --speaker에 사용할 수 없는 값입니다.',
+    badButtons: '"{value}"은(는) --buttons에 사용할 수 없는 값입니다.',
+    badHide: '"{value}"은(는) --hide에 사용할 수 없는 값입니다.',
+    buttonGone: '이 버튼은 너무 오래되어 사용할 수 없습니다.',
     noStore: '저장용 캐릭터를 만들 수 없습니다.',
     badSetting: '알 수 없는 설정 "{key}"입니다.',
     badSettingValue: '"{value}"은(는) {key}에 사용할 수 없는 값입니다.',
@@ -215,7 +234,7 @@ const TRANSLATION = {
     gmOnly: 'GM에게 리스너 설정을 요청하세요.',
     unknownCommand: '모든 명령어를 보려면 !crl help를 입력하세요.',
     badOption:
-      '옵션은 --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name, --commands입니다.',
+      '옵션은 --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name, --commands입니다.',
     notFound: '!crl을 입력하면 리스너 목록을 볼 수 있습니다.',
     nameInvalid:
       '최대 {max}자까지 쓸 수 있으며, | { } [ ] \\ @ % # ? ~ 와 "--"는 쓸 수 없고 "-"로 시작할 수 없습니다.',
@@ -228,6 +247,10 @@ const TRANSLATION = {
     badDice: 'auto, any, 또는 20이나 d20 같은 주사위 종류를 사용하세요.',
     badCooldown: '0에서 3600 사이의 정수(초)를 사용하세요.',
     badSpeaker: 'default, crl, roller 중 하나를 사용하세요.',
+    badButtons: 'default, roll20, crl 중 하나를 사용하세요.',
+    badHide: 'default, on, off 중 하나를 사용하세요.',
+    buttonGone:
+      'CRL은 숨긴 버튼을 최근 {count}개까지만 보관합니다. 다시 굴리면 새 버튼이 나옵니다.',
     badSetting: '설정 항목: {keys}.',
     noStore: 'API 콘솔에서 오류를 확인한 뒤 샌드박스를 다시 시작하세요.',
   },
@@ -252,7 +275,7 @@ const TRANSLATION = {
     help: '이 목록을 표시합니다.',
     optionsTitle: '옵션',
     options:
-      '옵션: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name, --commands. ID 대신 이름을 써도 됩니다.',
+      '옵션: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name, --commands. ID 대신 이름을 써도 됩니다.',
     placeholders:
       '명령어에는 ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
     handouts: '"{help}" 핸드아웃에 모든 설명이 있고, "{deck}" 핸드아웃에는 버튼이 있습니다.',
@@ -380,6 +403,8 @@ const TRANSLATION = {
       cooldown: '리스너가 다시 발동할 수 있을 때까지의 시간(초).',
       stop: 'on이면 이 리스너가 발동한 뒤 이후 리스너를 확인하지 않습니다.',
       speaker: 'default, crl 또는 roller.',
+      buttons: '[label](!command) 버튼의 모양: default, roll20(분홍) 또는 crl(어두운색).',
+      hide: 'on이면 버튼의 명령어를 플레이어에게 숨기고, off면 그대로 둡니다. default도 쓸 수 있습니다.',
       enabled: 'on 또는 off.',
       name: '리스너 이름을 바꿉니다.',
       commands: '실행할 명령어. 줄은 \\\\로 구분합니다.',
@@ -409,6 +434,8 @@ const TRANSLATION = {
         '각 줄은 별도의 채팅 메시지로 보내집니다. 단, 여러 줄에 걸친 {{ … }} 블록(롤 템플릿이나 ScriptCards 스크립트)은 하나로 묶어 보냅니다.',
         '명령어는 리스너별 설정이나 전역 설정에 따라 CRL 또는 굴린 캐릭터 이름으로 보내집니다. 다른 모드에는 CRL이 보낸 명령어가 API에서 온 것으로 보입니다.',
         '명령어에는 인라인 굴림, 롤 템플릿, @{Character|attribute}, %{Character|ability}를 쓸 수 있습니다. 선택한 토큰 참조(@{selected|…})와 질의(?{…})는 답할 사람이 없으므로 작동하지 않습니다.',
+        '버튼은 [label](!command) 형식으로 씁니다. 버튼 스타일에서 Roll20의 분홍색과 CRL의 어두운 스타일 중 하나를 고릅니다.',
+        '버튼 명령어 숨기기를 켜면 플레이어가 버튼의 동작을 읽을 수 없습니다. 버튼에는 코드만 들어가고 명령어는 CRL이 보관합니다. 라벨은 그대로 보이므로 합계를 비밀로 하려면 라벨에 ${total}을 넣지 마세요. 시트 자체의 굴림은 바뀌지 않습니다. 명령어 속 질의, @{selected|…}, @{target|…}는 @ 대신 &#64;로 쓰면 그대로 작동합니다.',
         '리스너는 순서대로 확인합니다. 여기서 확인 중단이 설정된 리스너가 발동하면 같은 메시지로 이후 리스너는 발동하지 않습니다.',
         '쿨다운이 있으면 리스너는 그 시간(초) 동안 다시 발동하지 않습니다.',
         'CRL은 자신의 메시지를 무시합니다. 그래도 리스너가 10초 안에 20번 넘게 발동하면 그 리스너를 끄고 GM에게 알립니다.',

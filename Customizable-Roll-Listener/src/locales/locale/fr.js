@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Quels dés les vérifications examinent',
     cooldown: 'Secondes d’attente avant un nouveau déclenchement - 0 pour aucune',
     speaker: 'Envoyer les commandes en tant que',
+    buttons: 'Style des boutons',
+    hide: 'Masquer les commandes des boutons aux joueurs',
   },
   choices: {
     critOrFumble: 'Critique ou échec critique',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'Réglage par défaut',
       crl: 'CRL',
       roller: 'Le lanceur',
+    },
+    buttons: {
+      roll20: 'Roll20 (rose)',
+      crl: 'CRL (sombre)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'Délai de réactivation',
     stop: 'S’arrêter après celui-ci',
     speaker: 'Envoyer en tant que',
+    buttons: 'Style des boutons',
+    hide: 'Masquer les commandes des boutons',
     commands: 'Commandes',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Envoyer les commandes en tant que',
       desc: 'Au nom de qui les commandes des écouteurs sont envoyées, sauf indication contraire d’un écouteur : CRL, ou le personnage (ou joueur) dont le message l’a déclenché.',
+    },
+    buttonStyle: {
+      label: 'Style des boutons',
+      desc: 'Apparence des boutons [label](!command) dans les commandes des écouteurs, sauf indication contraire d’un écouteur : le rose de Roll20 ou le style sombre de CRL.',
+    },
+    hideButtonCommands: {
+      label: 'Masquer les commandes des boutons',
+      desc: 'Cache aux joueurs la commande d’un bouton, et tout total de dégâts qu’elle contient. Les messages chuchotés au MJ ne changent pas.',
     },
     listenToMods: {
       label: 'Écouter les autres mods',
@@ -209,6 +225,9 @@ const TRANSLATION = {
     badDice: 'La valeur « {value} » n’est pas valide pour --dice.',
     badCooldown: 'La valeur « {value} » n’est pas valide pour --cooldown.',
     badSpeaker: 'La valeur « {value} » n’est pas valide pour --speaker.',
+    badButtons: 'La valeur « {value} » n’est pas valide pour --buttons.',
+    badHide: 'La valeur « {value} » n’est pas valide pour --hide.',
+    buttonGone: 'Ce bouton est trop ancien pour être utilisé.',
     noStore: 'Le personnage de stockage n’a pas pu être créé.',
     badSetting: 'Paramètre inconnu « {key} ».',
     badSettingValue: 'La valeur « {value} » n’est pas valide pour {key}.',
@@ -217,7 +236,7 @@ const TRANSLATION = {
     gmOnly: 'Demandez à votre MJ de configurer les écouteurs pour vous.',
     unknownCommand: 'Tapez !crl help pour voir toutes les commandes.',
     badOption:
-      'Les options sont --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name et --commands.',
+      'Les options sont --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name et --commands.',
     notFound: 'Tapez !crl pour voir la liste des écouteurs.',
     nameInvalid:
       'Utilisez au plus {max} caractères, sans ceux-ci : | { } [ ] \\ @ % # ? ~ ni "--", et ne commencez pas par "-".',
@@ -231,6 +250,10 @@ const TRANSLATION = {
     badDice: 'Utilisez auto, any, ou une taille de dé comme 20 ou d20.',
     badCooldown: 'Utilisez un nombre entier de secondes entre 0 et 3600.',
     badSpeaker: 'Utilisez default, crl ou roller.',
+    badButtons: 'Utilisez default, roll20 ou crl.',
+    badHide: 'Utilisez default, on ou off.',
+    buttonGone:
+      'CRL garde les {count} derniers boutons masqués. Refaites le jet pour en obtenir un nouveau.',
     badSetting: 'Les paramètres sont : {keys}.',
     noStore: 'Vérifiez les erreurs dans la console API, puis redémarrez le bac à sable de l’API.',
   },
@@ -256,7 +279,7 @@ const TRANSLATION = {
     help: 'Affiche cette liste.',
     optionsTitle: 'Options',
     options:
-      'Options : --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name et --commands. Les noms peuvent remplacer les ID.',
+      'Options : --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name et --commands. Les noms peuvent remplacer les ID.',
     placeholders:
       'Les commandes peuvent utiliser ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
     handouts: 'Le document « {help} » explique tout ; le document « {deck} » contient des boutons.',
@@ -387,6 +410,8 @@ const TRANSLATION = {
       cooldown: 'Secondes avant que l’écouteur puisse se redéclencher.',
       stop: 'on pour ne plus vérifier les écouteurs suivants une fois celui-ci déclenché.',
       speaker: 'default, crl ou roller.',
+      buttons: 'Apparence des boutons [label](!command) : default, roll20 (rose) ou crl (sombre).',
+      hide: 'on pour cacher aux joueurs les commandes des boutons, off pour les laisser visibles, ou default.',
       enabled: 'on ou off.',
       name: 'Renomme l’écouteur.',
       commands: 'Les commandes à exécuter. Séparez les lignes par \\\\.',
@@ -417,6 +442,8 @@ const TRANSLATION = {
         'Chaque ligne est envoyée comme un message de chat distinct, sauf qu’un bloc {{ … }} réparti sur plusieurs lignes (un modèle de jet ou un script ScriptCards) reste groupé.',
         'Les commandes sont envoyées au nom de CRL, ou du personnage qui a lancé, selon le réglage de l’écouteur ou des paramètres. Les autres mods voient les commandes envoyées par CRL comme provenant de l’API.',
         'Les commandes peuvent utiliser des jets en ligne, des modèles de jet, @{Character|attribute} et %{Character|ability}. Les références au jeton sélectionné (@{selected|…}) et les requêtes (?{…}) ne fonctionnent pas, car personne n’est là pour répondre.',
+        'Les boutons s’écrivent [label](!command). Style des boutons les affiche dans le rose de Roll20 ou dans le style sombre de CRL.',
+        'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @.',
         'Les écouteurs sont vérifiés dans l’ordre. Un écouteur réglé sur S’arrêter après celui-ci empêche les écouteurs suivants de se déclencher sur le même message.',
         'Un délai de réactivation empêche un écouteur de se redéclencher pendant ce nombre de secondes.',
         'CRL ignore ses propres messages. Si un écouteur se déclenche malgré tout plus de 20 fois en 10 secondes, il est désactivé et le MJ est prévenu.',
