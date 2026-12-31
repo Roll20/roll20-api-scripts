@@ -131,6 +131,9 @@ export const CONTROL_TOKEN_COLORS = ['default', ...Object.keys(RETICLES)];
  */
 export const AOE_LAYERS = ['auto', 'map', 'tokens', 'foreground'];
 
+/** Who can see the results card: the resultsTo setting, for an AoE without its own --whisperAll. */
+export const RESULTS_TO = ['everyone', 'caster', 'gm'];
+
 /** Default settings for new installs (stored at state.SmartAoE.config). */
 export const DEFAULT_CONFIG = {
   language: 'en-US',
@@ -138,6 +141,7 @@ export const DEFAULT_CONFIG = {
   showReadyMessage: false,
   controlTokColor: 'default',
   aoeLayer: 'auto',
+  resultsTo: 'everyone',
   defaultParameters: '',
 };
 
@@ -148,6 +152,7 @@ export const USEROPTION_KEYS = [
   'showReadyMessage',
   'controlTokColor',
   'aoeLayer',
+  'resultsTo',
   'defaultParameters',
 ];
 
@@ -158,6 +163,7 @@ export const SETTINGS = [
   ['showReadyMessage', 'boolean'],
   ['controlTokColor', CONTROL_TOKEN_COLORS],
   ['aoeLayer', AOE_LAYERS],
+  ['resultsTo', RESULTS_TO],
   ['defaultParameters', 'parameters'],
 ];
 

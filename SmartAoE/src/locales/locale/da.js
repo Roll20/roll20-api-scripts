@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Forgrund',
       },
     },
+    resultsTo: {
+      label: 'Resultater sendes til',
+      desc: 'Hvem der ser resultatkortet med redningskast, skade og Anvend-knapper. Vælg »Kun GM« for at holde det hele skjult for spillerne; de kan heller ikke bruge knapperne. --whisperAll vælger for en enkelt AoE.',
+      options: {
+        everyone: 'Alle',
+        caster: 'Besværgerens spiller',
+        gm: 'Kun GM',
+      },
+    },
     defaultParameters: {
       label: 'Standardparametre',
       hint: 'skriv none for at rydde',
@@ -268,6 +277,7 @@ const TRANSLATION = {
     turnValue: 'Værdien for --turnorder er ikke et tal, så 0 bruges.',
     turnFormula: 'Formlen for --turnorder er ikke et tal, så den udelades.',
     blockedBy: 'Ukendt værdi for --blockedBy. Brug walls, "walls, spread" eller none.',
+    whisperAll: 'Ukendt værdi for --whisperAll. Brug gm, caster eller everyone.',
     layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm, map eller foreground.',
     ignore: 'Skriv --ignore som --ignore|attributnavn,værdi.',
     unknownParameter: 'Ukendt parameter: --{name}.',
@@ -464,7 +474,11 @@ const TRANSLATION = {
         casterCondition: { values: 'markør på besværgeren, eller "markør, onFail"', def: 'ingen' },
         cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
         hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
-        whisper: { values: 'hvisk hele kortet / kun resultaterne', def: 'false' },
+        whisper: {
+          values:
+            'hvem der får hele kortet: gm (kun GM), true eller caster (besværgerens spiller), false eller everyone / true hvisker kun resultaterne til GM',
+          def: 'fra indstillingen / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

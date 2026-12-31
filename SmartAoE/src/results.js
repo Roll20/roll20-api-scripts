@@ -18,6 +18,7 @@ import { damageAfterSave } from './evasion.js';
 import { explainDamage } from './explain.js';
 import { pushUniqueElementToArray } from './geometry.js';
 import { attachRollResults } from './parsing.js';
+import { getConfig } from './state.js';
 
 //roll results arrive as arrays (one entry per inline roll in the line). Turn them into numbers before doing maths:
 //"[5] + 2" used to give "52", and a line with two rolls compared as NaN
@@ -78,6 +79,22 @@ const applyRVI = function (damage, type, o, aoeLink, RVI) {
   return part;
 };
 
+/**
+ * Who gets an AoE's results: its own --whisperAll, or else the setting.
+ *
+ * @param {object} link - The AoE link.
+ * @returns {{gmOnly: boolean, whisperString: string}} Whether they are the GM's alone, and the whisper prefix of the
+ *   results card, '' for a public one.
+ */
+const resultsAudience = function ({ whisperAll, whisperString }) {
+  const { resultsTo } = getConfig();
+  if (whisperAll === 'gm' || (whisperAll === undefined && resultsTo === 'gm')) {
+    return { gmOnly: true, whisperString: '/w gm' };
+  }
+  const caster = whisperAll ?? resultsTo === 'caster';
+  return { gmOnly: false, whisperString: caster ? whisperString || '' : '' };
+};
+
 /** What is left of one damage type after the rules applied so far. */
 const amountOf = (part) => part.steps.at(-1)?.amount ?? part.rolled;
 
@@ -123,7 +140,7 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
     name = tr('card.unnamed', { n: cardCounters.targets });
   }
 
-  const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true;
+  const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true || resultsAudience(aoeLink).gmOnly;
   const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
   card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, applied: null });
   const index = card.targets.length - 1;
@@ -150,7 +167,7 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
 
 /**
  * Takes the rolled saving throws, works out and stores each target's result, applies any caster condition, sends the
- * public results card and the GM's own for hidden targets, and with --autoApply applies the results.
+ * public results card and the GM's own for hidden targets (or one card for the GM alone), and with --autoApply applies the results.
  *
  * @param {object[][]} messages - sendChat callback messages for the save rolls, one per target.
  * @param {object[]} damageRolls - Formatted damage roll entries.
@@ -158,7 +175,7 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
  * @param {object} aoeLink - AoE link from state.
  */
 export const processFinalMessages = function (messages, damageRolls, tokenRolls, aoeLink) {
-  const whisperString = aoeLink.whisperAll ? aoeLink.whisperString || '' : '';
+  const { gmOnly, whisperString } = resultsAudience(aoeLink);
   const card = newCard(aoeLink, whisperString);
 
   attachRollResults(messages, tokenRolls);
@@ -180,8 +197,9 @@ export const processFinalMessages = function (messages, damageRolls, tokenRolls,
       .filter((r) => r.gm === gm)
       .map((r) => r.output)
       .join('');
-  const publicSaveRolls = rowsFor(false);
-  const gmSaveRolls = rowsFor(true);
+  //results for the GM alone are all on the main card, which is whispered
+  const publicSaveRolls = rowsFor(gmOnly);
+  const gmSaveRolls = gmOnly ? '' : rowsFor(true);
   const applyAll = (scope, rows) => (aoeLink.autoApply || !rows ? '' : cardCommand(card, scope));
 
   const notes = [
@@ -191,7 +209,13 @@ export const processFinalMessages = function (messages, damageRolls, tokenRolls,
   const descRow = buildDescRow(notes.filter(Boolean).join('<br>'), aoeLink.cardParameters);
   const publicOutput =
     outputNew +
-    buildTableBody(saveHeaderRow, publicSaveRolls, descRow, aoeLink.cardParameters, applyAll('all', publicSaveRolls));
+    buildTableBody(
+      saveHeaderRow,
+      publicSaveRolls,
+      descRow,
+      aoeLink.cardParameters,
+      applyAll(gmOnly ? 'gm' : 'all', publicSaveRolls),
+    );
 
   //public output
   sendChat(scriptName, `${whisperString} ${publicOutput}`);
@@ -214,12 +238,13 @@ export const processFinalMessages = function (messages, damageRolls, tokenRolls,
 };
 
 /**
- * Posts a public chat message reporting an error that happened while processing rolls.
+ * Reports an error that happened while processing rolls, to whoever would have had the results.
  *
  * @param {*} err - Error or message from the failed roll promise.
+ * @param {object} aoeLink - The AoE link.
  */
-export const sendErrorMessage = function (err) {
-  sayError('', tr('errors.rollsFailed', { message: err?.message ?? err }));
+export const sendErrorMessage = function (err, aoeLink) {
+  sayError(resultsAudience(aoeLink).whisperString, tr('errors.rollsFailed', { message: err?.message ?? err }));
 };
 
 /**
@@ -234,7 +259,6 @@ export const sendErrorMessage = function (err) {
 export const processMessagesMaster = function (messages, damageRolls, tokenRolls, aoeLink) {
   //takes all the rolls that were processed thru the Roll20 die roller for all tokens and formats them.
   //   then, we will format the final chat output
-  let whisperString = '';
   attachRollResults(messages, damageRolls);
 
   if (tokenRolls.length > 0) {
@@ -248,7 +272,7 @@ export const processMessagesMaster = function (messages, damageRolls, tokenRolls
       ),
     )
       .then(async (messages) => processFinalMessages(messages, damageRolls, tokenRolls, aoeLink))
-      .catch((err) => sendErrorMessage(err));
+      .catch((err) => sendErrorMessage(err, aoeLink));
   } else {
     let output = buildTitle(aoeLink.cardParameters);
     const damageOutput = buildDamageRows(damageRolls, aoeLink);
@@ -259,10 +283,7 @@ export const processMessagesMaster = function (messages, damageRolls, tokenRolls
       const descRow = buildDescRow(aoeLink.cardParameters.descriptiontext, aoeLink.cardParameters);
       output = output + buildTableBody('', '', descRow, aoeLink.cardParameters);
 
-      if (aoeLink.whisperAll) {
-        whisperString = aoeLink.whisperString;
-      }
-      sendChat(scriptName, `${whisperString} ${output}`);
+      sendChat(scriptName, `${resultsAudience(aoeLink).whisperString} ${output}`);
     }
   }
 };

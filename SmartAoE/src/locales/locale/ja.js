@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: '前景',
       },
     },
+    resultsTo: {
+      label: '結果の送信先',
+      desc: 'セーヴ、ダメージ、「適用」ボタンの載った結果カードを誰に見せるかです。「GM のみ」を選ぶと、プレイヤーには何も見えず、カードのボタンも使えません。AoE ごとに変えるには --whisperAll を使います。',
+      options: {
+        everyone: '全員',
+        caster: '術者のプレイヤー',
+        gm: 'GM のみ',
+      },
+    },
     defaultParameters: {
       label: 'デフォルトのパラメーター',
       hint: '消去するには none と入力',
@@ -271,6 +280,7 @@ const TRANSLATION = {
     turnValue: '--turnorder の値が数値ではないため、0 を使います。',
     turnFormula: '--turnorder の式が数値ではないため、省略します。',
     blockedBy: '不明な --blockedBy の値です。walls、"walls, spread" または none を使ってください。',
+    whisperAll: '不明な --whisperAll の値です。gm、caster または everyone を使ってください。',
     layer: '不明な --aoeLayer の値です。objects、token、gm、map または foreground を使ってください。',
     ignore: '--ignore は --ignore|attributeName,value の形で書いてください。',
     unknownParameter: '不明なパラメーター：--{name}。',
@@ -453,7 +463,11 @@ const TRANSLATION = {
         casterCondition: { values: '術者へのマーカー、または "marker, onFail"', def: 'none' },
         cardText: { values: 'カードのタイトル、サブタイトル、説明（%br% = 改行）', def: 'SmartAoE' },
         hideNames: { values: '対象を「対象_1」「対象_2」…と表示する', def: 'false' },
-        whisper: { values: 'カード全体／結果だけをささやく', def: 'false' },
+        whisper: {
+          values:
+            'カード全体を受け取る人：gm（GM のみ）、true または caster（術者のプレイヤー）、false または everyone／true で結果だけを GM にささやく',
+          def: '設定に従う / false',
+        },
         styling: {
           values:
             '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',

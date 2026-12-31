@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Pierwszy plan',
       },
     },
+    resultsTo: {
+      label: 'Kto widzi wyniki',
+      desc: 'Kto widzi kartę wyników z rzutami obronnymi, obrażeniami i przyciskami Zastosuj. Wybierz „Tylko MG”, aby ukryć to wszystko przed graczami; nie będą też mogli używać jej przycisków. --whisperAll ustala to dla jednego AoE.',
+      options: {
+        everyone: 'Wszyscy',
+        caster: 'Gracz czarującego',
+        gm: 'Tylko MG',
+      },
+    },
     defaultParameters: {
       label: 'Parametry domyślne',
       hint: 'wpisanie none czyści parametry',
@@ -265,6 +274,7 @@ const TRANSLATION = {
     turnValue: 'Wartość --turnorder nie jest liczbą, więc użyto 0.',
     turnFormula: 'Formuła --turnorder nie jest liczbą, więc została pominięta.',
     blockedBy: 'Nieznana wartość --blockedBy. Użyj walls, „walls, spread” albo none.',
+    whisperAll: 'Nieznana wartość --whisperAll. Użyj gm, caster albo everyone.',
     layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm, map albo foreground.',
     ignore: 'Wpisz --ignore jako --ignore|attributeName,value.',
     unknownParameter: 'Nieznany parametr: --{name}.',
@@ -458,7 +468,11 @@ const TRANSLATION = {
         casterCondition: { values: 'znacznik na czarującym albo „marker, onFail”', def: 'brak' },
         cardText: { values: 'tytuł, podtytuły i opis karty (%br% = nowa linia)', def: 'SmartAoE' },
         hideNames: { values: 'pokazuj cele jako Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'szepcz całą kartę / tylko wyniki', def: 'false' },
+        whisper: {
+          values:
+            'kto dostaje całą kartę: gm (tylko MG), true albo caster (gracz czarującego), false albo everyone / true szepcze MG tylko wyniki',
+          def: 'z ustawienia / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

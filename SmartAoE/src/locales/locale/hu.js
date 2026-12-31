@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Előtér',
       },
     },
+    resultsTo: {
+      label: 'Ki látja az eredményeket',
+      desc: 'Ki látja az eredménykártyát a mentődobásokkal, a sebzéssel és az Alkalmazás gombokkal. Válaszd a „Csak a KM” lehetőséget, ha mindezt el akarod rejteni a játékosok elől; a gombjait sem használhatják. A --whisperAll egyetlen AoE-re adja meg.',
+      options: {
+        everyone: 'Mindenki',
+        caster: 'A varázsló játékosa',
+        gm: 'Csak a KM',
+      },
+    },
     defaultParameters: {
       label: 'Alapértelmezett paraméterek',
       hint: 'törléshez írd be: none',
@@ -271,6 +280,7 @@ const TRANSLATION = {
     turnValue: 'A --turnorder értéke nem szám, ezért 0-t használ.',
     turnFormula: 'A --turnorder képlete nem szám, ezért kimarad.',
     blockedBy: 'Ismeretlen --blockedBy érték. Használd: walls, "walls, spread" vagy none.',
+    whisperAll: 'Ismeretlen --whisperAll érték. Használd: gm, caster vagy everyone.',
     layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm, map vagy foreground.',
     ignore: 'A --ignore formája: --ignore|attributeName,value.',
     unknownParameter: 'Ismeretlen paraméter: --{name}.',
@@ -469,7 +479,11 @@ const TRANSLATION = {
         casterCondition: { values: 'jelölő a varázslón, vagy "marker, onFail"', def: 'nincs' },
         cardText: { values: 'kártyacím, alcímek és leírás (%br% = sortörés)', def: 'SmartAoE' },
         hideNames: { values: 'célpontok megjelenítése így: Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'az egész kártya / csak az eredmények suttogása', def: 'false' },
+        whisper: {
+          values:
+            'ki kapja az egész kártyát: gm (csak a KM), true vagy caster (a varázsló játékosa), false vagy everyone / a true csak az eredményeket suttogja a KM-nek',
+          def: 'a beállítás szerint / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

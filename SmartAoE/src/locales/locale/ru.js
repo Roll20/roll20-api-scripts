@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Передний план',
       },
     },
+    resultsTo: {
+      label: 'Кто видит результаты',
+      desc: 'Кто видит карточку с результатами: спасброски, урон и кнопки «Применить». Выберите «Только Мастер», чтобы скрыть всё это от игроков; пользоваться её кнопками они тоже не смогут. --whisperAll задаёт это для одного AoE.',
+      options: {
+        everyone: 'Все',
+        caster: 'Игрок заклинателя',
+        gm: 'Только Мастер',
+      },
+    },
     defaultParameters: {
       label: 'Параметры по умолчанию',
       hint: 'введите none для сброса',
@@ -268,6 +277,7 @@ const TRANSLATION = {
     turnValue: 'Значение --turnorder — не число, поэтому используется 0.',
     turnFormula: 'Формула --turnorder — не число, поэтому она пропущена.',
     blockedBy: 'Неизвестное значение --blockedBy. Используйте walls, «walls, spread» или none.',
+    whisperAll: 'Неизвестное значение --whisperAll. Используйте gm, caster или everyone.',
     layer: 'Неизвестное значение --aoeLayer. Используйте objects, token, gm, map или foreground.',
     ignore: 'Пишите --ignore как --ignore|attributeName,value.',
     unknownParameter: 'Неизвестный параметр: --{name}.',
@@ -462,7 +472,11 @@ const TRANSLATION = {
         casterCondition: { values: 'маркер на заклинателе или «marker, onFail»', def: 'нет' },
         cardText: { values: 'заголовок, подзаголовки и описание карточки (%br% = перенос строки)', def: 'SmartAoE' },
         hideNames: { values: 'показывать цели как Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'шептать всю карточку / только результаты', def: 'false' },
+        whisper: {
+          values:
+            'кто получает всю карточку: gm (только Мастер), true или caster (игрок заклинателя), false или everyone / true шепчет Мастеру только результаты',
+          def: 'из настройки / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

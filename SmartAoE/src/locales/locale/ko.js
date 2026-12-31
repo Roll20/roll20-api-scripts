@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: '전경',
       },
     },
+    resultsTo: {
+      label: '결과를 볼 사람',
+      desc: '내성 굴림, 피해, "적용" 버튼이 담긴 결과 카드를 누가 볼지 정합니다. "GM만"을 고르면 플레이어에게는 아무것도 보이지 않으며, 카드의 버튼도 쓸 수 없습니다. AoE 하나만 다르게 하려면 --whisperAll을 쓰세요.',
+      options: {
+        everyone: '모두',
+        caster: '시전자의 플레이어',
+        gm: 'GM만',
+      },
+    },
     defaultParameters: {
       label: '기본 매개변수',
       hint: '지우려면 none 입력',
@@ -261,6 +270,7 @@ const TRANSLATION = {
     turnValue: '--turnorder 값이 숫자가 아니므로 0을 씁니다.',
     turnFormula: '--turnorder 공식이 숫자가 아니므로 생략합니다.',
     blockedBy: '알 수 없는 --blockedBy 값입니다. walls, "walls, spread" 또는 none을 쓰세요.',
+    whisperAll: '알 수 없는 --whisperAll 값입니다. gm, caster 또는 everyone을 쓰세요.',
     layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm, map 또는 foreground를 쓰세요.',
     ignore: '--ignore는 --ignore|attributeName,value 형식으로 쓰세요.',
     unknownParameter: '알 수 없는 매개변수: --{name}.',
@@ -441,7 +451,11 @@ const TRANSLATION = {
         casterCondition: { values: '시전자에게 붙일 마커, 또는 "marker, onFail"', def: 'none' },
         cardText: { values: '카드 제목, 부제목, 설명(%br% = 줄 바꿈)', def: 'SmartAoE' },
         hideNames: { values: '대상을 대상_1, 대상_2…로 표시', def: 'false' },
-        whisper: { values: '카드 전체 / 결과만 귓속말로 보냄', def: 'false' },
+        whisper: {
+          values:
+            '카드 전체를 받을 사람: gm(GM만), true 또는 caster(시전자의 플레이어), false 또는 everyone / true면 결과만 GM에게 귓속말로 보냄',
+          def: '설정에 따름 / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

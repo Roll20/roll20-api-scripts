@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'חזית',
       },
     },
+    resultsTo: {
+      label: 'מי רואה את התוצאות',
+      desc: 'מי רואה את כרטיס התוצאות, עם גלגולי ההצלה, הנזק וכפתורי "החל". בחרו "המנחה בלבד" כדי להסתיר את הכול מהשחקנים; הם גם לא יוכלו להשתמש בכפתורים שלו. --whisperAll קובע זאת ל-AoE יחיד.',
+      options: {
+        everyone: 'כולם',
+        caster: 'השחקן של מטיל הלחש',
+        gm: 'המנחה בלבד',
+      },
+    },
     defaultParameters: {
       label: 'פרמטרים של ברירת מחדל',
       hint: 'הקלידו none כדי לנקות',
@@ -258,6 +267,7 @@ const TRANSLATION = {
     turnValue: 'הערך של --turnorder אינו מספר, לכן נעשה שימוש ב-0.',
     turnFormula: 'הנוסחה של --turnorder אינה מספר, לכן היא הושמטה.',
     blockedBy: 'ערך לא מוכר לפרמטר --blockedBy. השתמשו ב-walls, "walls, spread" או none.',
+    whisperAll: 'ערך לא מוכר לפרמטר --whisperAll. השתמשו ב-gm, caster או everyone.',
     layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm, map או foreground.',
     ignore: 'כתבו את --ignore בצורה --ignore|attributeName,value.',
     unknownParameter: 'פרמטר לא מוכר: --{name}.',
@@ -442,7 +452,11 @@ const TRANSLATION = {
         casterCondition: { values: 'סמן על מטיל הלחש, או "marker, onFail"', def: 'אין' },
         cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },
         hideNames: { values: 'הצגת המטרות בשמות מטרה_1, מטרה_2…', def: 'false' },
-        whisper: { values: 'לחישת הכרטיס כולו / רק התוצאות', def: 'false' },
+        whisper: {
+          values:
+            'מי מקבל את הכרטיס כולו: gm (המנחה בלבד), true או caster (השחקן של מטיל הלחש), false או everyone / true לוחש למנחה רק את התוצאות',
+          def: 'לפי ההגדרה / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

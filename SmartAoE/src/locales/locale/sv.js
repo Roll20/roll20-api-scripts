@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Förgrund',
       },
     },
+    resultsTo: {
+      label: 'Resultat går till',
+      desc: 'Vem som ser resultatkortet med räddningsslag, skada och Tillämpa-knappar. Välj ”Bara SL” för att hålla allt dolt för spelarna; de kan inte heller använda knapparna. --whisperAll väljer för en enskild AoE.',
+      options: {
+        everyone: 'Alla',
+        caster: 'Besvärjarens spelare',
+        gm: 'Bara SL',
+      },
+    },
     defaultParameters: {
       label: 'Standardparametrar',
       hint: 'skriv none för att rensa',
@@ -269,6 +278,7 @@ const TRANSLATION = {
     turnValue: 'Värdet för --turnorder är inte ett tal, så 0 används.',
     turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
     blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
+    whisperAll: 'Okänt värde för --whisperAll. Använd gm, caster eller everyone.',
     layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm, map eller foreground.',
     ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
     unknownParameter: 'Okänd parameter: --{name}.',
@@ -465,7 +475,11 @@ const TRANSLATION = {
         casterCondition: { values: 'markör på besvärjaren, eller "markör, onFail"', def: 'ingen' },
         cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
         hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
-        whisper: { values: 'viska hela kortet / bara resultaten', def: 'false' },
+        whisper: {
+          values:
+            'vem som får hela kortet: gm (bara SL), true eller caster (besvärjarens spelare), false eller everyone / true viskar bara resultaten till SL',
+          def: 'från inställningen / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

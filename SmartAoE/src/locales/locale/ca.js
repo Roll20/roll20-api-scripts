@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Primer pla',
       },
     },
+    resultsTo: {
+      label: 'Destinataris dels resultats',
+      desc: 'Qui veu la targeta de resultats, amb les salvacions, el dany i els botons Aplica. Tria «Només el DJ» per amagar-la del tot als jugadors; tampoc no en podran fer servir els botons. --whisperAll ho tria per a una sola AoE.',
+      options: {
+        everyone: 'Tothom',
+        caster: 'El jugador del llançador',
+        gm: 'Només el DJ',
+      },
+    },
     defaultParameters: {
       label: 'Paràmetres per defecte',
       hint: 'escriu none per buidar-ho',
@@ -276,6 +285,7 @@ const TRANSLATION = {
     turnValue: 'El valor de --turnorder no és un nombre, així que es fa servir 0.',
     turnFormula: 'La fórmula de --turnorder no és un nombre, així que es deixa de banda.',
     blockedBy: 'Valor de --blockedBy desconegut. Fes servir walls, "walls, spread" o none.',
+    whisperAll: 'Valor de --whisperAll desconegut. Fes servir gm, caster o everyone.',
     layer: 'Valor de --aoeLayer desconegut. Fes servir objects, token, gm, map o foreground.',
     ignore: 'Escriu --ignore com --ignore|nomAtribut,valor.',
     unknownParameter: 'Paràmetre desconegut: --{name}.',
@@ -482,7 +492,11 @@ const TRANSLATION = {
         casterCondition: { values: 'marcador al llançador, o "marcador, onFail"', def: 'cap' },
         cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
         hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'xiuxiueja tota la targeta / només els resultats', def: 'false' },
+        whisper: {
+          values:
+            'qui rep tota la targeta: gm (només el DJ), true o caster (el jugador del llançador), false o everyone / true xiuxiueja només els resultats al DJ',
+          def: 'segons la configuració / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

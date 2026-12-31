@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Voorgrond',
       },
     },
+    resultsTo: {
+      label: 'Resultaten gaan naar',
+      desc: 'Wie de resultatenkaart ziet, met de reddingsworpen, de schade en de knoppen Toepassen. Kies ‘Alleen de GM’ om alles voor de spelers verborgen te houden; zij kunnen de knoppen dan ook niet gebruiken. --whisperAll kiest voor één AoE.',
+      options: {
+        everyone: 'Iedereen',
+        caster: 'De speler van de spreukwerper',
+        gm: 'Alleen de GM',
+      },
+    },
     defaultParameters: {
       label: 'Standaardparameters',
       hint: 'typ none om te wissen',
@@ -271,6 +280,7 @@ const TRANSLATION = {
     turnValue: 'De waarde van --turnorder is geen getal, dus wordt 0 gebruikt.',
     turnFormula: 'De formule van --turnorder is geen getal, dus wordt die weggelaten.',
     blockedBy: 'Onbekende waarde voor --blockedBy. Gebruik walls, "walls, spread" of none.',
+    whisperAll: 'Onbekende waarde voor --whisperAll. Gebruik gm, caster of everyone.',
     layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm, map of foreground.',
     ignore: 'Schrijf --ignore als --ignore|attribuutnaam,waarde.',
     unknownParameter: 'Onbekende parameter: --{name}.',
@@ -476,7 +486,11 @@ const TRANSLATION = {
         casterCondition: { values: 'markering op de spreukwerper, of "markering, onFail"', def: 'geen' },
         cardText: { values: 'titel, ondertitels en beschrijving van de kaart (%br% = regeleinde)', def: 'SmartAoE' },
         hideNames: { values: 'doelwitten tonen als Doelwit_1, Doelwit_2…', def: 'false' },
-        whisper: { values: 'de hele kaart fluisteren / alleen de resultaten', def: 'false' },
+        whisper: {
+          values:
+            'wie de hele kaart krijgt: gm (alleen de GM), true of caster (de speler van de spreukwerper), false of everyone / true fluistert alleen de resultaten naar de GM',
+          def: 'volgens de instelling / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

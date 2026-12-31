@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Передній план',
       },
     },
+    resultsTo: {
+      label: 'Хто бачить результати',
+      desc: 'Хто бачить картку з результатами: рятівні кидки, шкоду й кнопки «Застосувати». Виберіть «Лише Майстер», щоб приховати все це від гравців; користуватися її кнопками вони теж не зможуть. --whisperAll задає це для одного AoE.',
+      options: {
+        everyone: 'Усі',
+        caster: 'Гравець заклинача',
+        gm: 'Лише Майстер',
+      },
+    },
     defaultParameters: {
       label: 'Параметри за замовчуванням',
       hint: 'введіть none для скидання',
@@ -267,6 +276,7 @@ const TRANSLATION = {
     turnValue: 'Значення --turnorder — не число, тому використано 0.',
     turnFormula: 'Формула --turnorder — не число, тому її пропущено.',
     blockedBy: 'Невідоме значення --blockedBy. Використовуйте walls, «walls, spread» або none.',
+    whisperAll: 'Невідоме значення --whisperAll. Використовуйте gm, caster або everyone.',
     layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm, map або foreground.',
     ignore: 'Пишіть --ignore як --ignore|attributeName,value.',
     unknownParameter: 'Невідомий параметр: --{name}.',
@@ -463,7 +473,11 @@ const TRANSLATION = {
         casterCondition: { values: 'маркер на заклиначі або «marker, onFail»', def: 'немає' },
         cardText: { values: 'заголовок, підзаголовки й опис картки (%br% = перенесення рядка)', def: 'SmartAoE' },
         hideNames: { values: 'показувати цілі як Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'шепотіти всю картку / лише результати', def: 'false' },
+        whisper: {
+          values:
+            'хто отримує всю картку: gm (лише Майстер), true або caster (гравець заклинача), false або everyone / true шепоче Майстру лише результати',
+          def: 'з налаштування / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

@@ -143,8 +143,9 @@ const GLOSSARY = {
 // A text in every language that names each word.
 const NAMES = { token: 'errors.selectTokenToRotate', handout: 'messages.helpMissing', gm: 'errors.gmOnly' };
 
-/** A text without its typed words. */
-const untyped = (text) => text.replaceAll(/`[^`]*`|--\w+(\|\S*)?|objects\/?,? ?token, gm/g, ' ');
+/** A text without its typed words, or the name of the Mod TokenMod. */
+const untyped = (text) =>
+  text.replaceAll(/`[^`]*`|TokenMod|!token-mod|--\w+(\|\S*)?|objects\/?,? ?token, gm|\bgm(?=, caster| ?[(（])/g, ' ');
 
 test('every language has a glossary entry', () => {
   assert.deepEqual(Object.keys(GLOSSARY).sort(), [...codes].sort());

@@ -107,6 +107,15 @@ const TRANSLATION = {
         foreground: 'Foreground',
       },
     },
+    resultsTo: {
+      label: 'Results go to',
+      desc: 'Who sees the results card, with its saves, damage and Apply buttons. Choose “The GM only” to keep all of it from the players; they can’t use its buttons either. --whisperAll chooses for one AoE.',
+      options: {
+        everyone: 'Everyone',
+        caster: 'The caster’s player',
+        gm: 'The GM only',
+      },
+    },
     defaultParameters: {
       label: 'Default parameters',
       hint: 'type none to clear',
@@ -266,6 +275,7 @@ const TRANSLATION = {
     turnValue: 'The --turnorder value is not a number, so 0 is used.',
     turnFormula: 'The --turnorder formula is not a number, so it is left out.',
     blockedBy: 'Unknown --blockedBy value. Use walls, "walls, spread" or none.',
+    whisperAll: 'Unknown --whisperAll value. Use gm, caster or everyone.',
     layer: 'Unknown --aoeLayer value. Use objects, token, gm, map or foreground.',
     ignore: 'Write --ignore as --ignore|attributeName,value.',
     unknownParameter: 'Unknown parameter: --{name}.',
@@ -456,7 +466,11 @@ const TRANSLATION = {
         casterCondition: { values: 'marker on the caster, or "marker, onFail"', def: 'none' },
         cardText: { values: 'card title, subtitles and description (%br% = line break)', def: 'SmartAoE' },
         hideNames: { values: 'show targets as Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'whisper the whole card / only the results', def: 'false' },
+        whisper: {
+          values:
+            'who gets the whole card: gm (the GM only), true or caster (the caster’s player), false or everyone / true whispers only the results to the GM',
+          def: 'from the setting / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

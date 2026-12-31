@@ -19,7 +19,7 @@ export const MAX_DAMAGE_FORMULAS = 10;
  * @returns {object} Default options; cardParameters is a fresh copy of the default chat card style.
  */
 export const aoeDefaults = () => ({
-  whisperAll: false,
+  whisperAll: undefined, //undefined for the setting's; true whispers the caster, 'gm' the GM alone
   whisperResults: false,
   selectedID: undefined,
   playerID: undefined, //which player called the script. Will determine who gets whispered results
@@ -198,6 +198,28 @@ const onlyYes = (key) => (o, param) => {
 /** Sets an option to whether the text means yes. */
 const yesNo = (key) => (o, param) => {
   o[key] = isYes(param);
+};
+
+/** What --whisperAll can say, besides yes and no. */
+const WHISPER_ALL = { gm: 'gm', caster: true, on: true, everyone: false, off: false };
+
+/**
+ * Reads --whisperAll: who gets the results card. A word it does not know is an error, as taking it for no would show
+ * everyone what was meant to be hidden.
+ *
+ * @param {object} o - Options being built.
+ * @param {string} param - The option text.
+ * @param {object} ctx - Includes errors (added to).
+ */
+const readWhisperAll = function (o, param, { errors }) {
+  const word = param.toLowerCase();
+  if (isYes(word) || isNo(word)) {
+    o.whisperAll = isYes(word);
+  } else if (Object.hasOwn(WHISPER_ALL, word)) {
+    o.whisperAll = WHISPER_ALL[word];
+  } else {
+    errors.push(tr('errors.whisperAll'));
+  }
 };
 
 /**
@@ -598,7 +620,7 @@ export const OPTION_READERS = {
   movesound: text('moveSound'),
   triggersound: text('triggerSound'),
   deletesound: text('deleteSound'),
-  whisperall: yesNo('whisperAll'),
+  whisperall: readWhisperAll,
   whisperresults: yesNo('whisperResults'),
   turnorder: readTurnOrder,
   tooltip: text('tooltip'),

@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Ön plan',
       },
     },
+    resultsTo: {
+      label: 'Sonuçları kim görür',
+      desc: 'Kurtarma zarlarını, hasarı ve Uygula düğmelerini içeren sonuç kartını kimin göreceği. Bunların hepsini oyunculardan gizlemek için "Yalnızca GM" seçeneğini seçin; oyuncular kartın düğmelerini de kullanamaz. --whisperAll bunu tek bir AoE için belirler.',
+      options: {
+        everyone: 'Herkes',
+        caster: 'Büyücünün oyuncusu',
+        gm: 'Yalnızca GM',
+      },
+    },
     defaultParameters: {
       label: 'Varsayılan parametreler',
       hint: 'temizlemek için none yazın',
@@ -267,6 +276,7 @@ const TRANSLATION = {
     turnValue: '--turnorder değeri bir sayı değil, bu yüzden 0 kullanılıyor.',
     turnFormula: '--turnorder formülü bir sayı değil, bu yüzden dışarıda bırakılıyor.',
     blockedBy: 'Bilinmeyen --blockedBy değeri. walls, "walls, spread" ya da none kullanın.',
+    whisperAll: 'Bilinmeyen --whisperAll değeri. gm, caster ya da everyone kullanın.',
     layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm, map ya da foreground kullanın.',
     ignore: '--ignore değerini --ignore|attributeName,value olarak yazın.',
     unknownParameter: 'Bilinmeyen parametre: --{name}.',
@@ -464,7 +474,11 @@ const TRANSLATION = {
         casterCondition: { values: 'büyücü üzerinde işaretçi ya da "işaretçi, onFail"', def: 'yok' },
         cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
         hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
-        whisper: { values: 'tüm kartı / yalnızca sonuçları fısılda', def: 'false' },
+        whisper: {
+          values:
+            'kartın tamamını kim alır: gm (yalnızca GM), true ya da caster (büyücünün oyuncusu), false ya da everyone / true yalnızca sonuçları GM’e fısıldar',
+          def: 'ayara göre / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

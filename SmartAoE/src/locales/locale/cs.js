@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Popředí',
       },
     },
+    resultsTo: {
+      label: 'Komu se zobrazí výsledky',
+      desc: 'Kdo uvidí kartu s výsledky, tedy záchranné hody, zranění a tlačítka Použít. Volba „Jen PJ“ to všechno před hráči skryje; nemohou pak používat ani její tlačítka. --whisperAll to určí pro jedno AoE.',
+      options: {
+        everyone: 'Všichni',
+        caster: 'Hráč sesilatele',
+        gm: 'Jen PJ',
+      },
+    },
     defaultParameters: {
       label: 'Výchozí parametry',
       hint: 'vymažeš je zadáním none',
@@ -263,6 +272,7 @@ const TRANSLATION = {
     turnValue: 'Hodnota --turnorder není číslo, proto je použita 0.',
     turnFormula: 'Vzorec --turnorder není číslo, proto je vynechán.',
     blockedBy: 'Neznámá hodnota --blockedBy. Použij walls, „walls, spread“ nebo none.',
+    whisperAll: 'Neznámá hodnota --whisperAll. Použij gm, caster nebo everyone.',
     layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm, map nebo foreground.',
     ignore: 'Zapiš --ignore jako --ignore|attributeName,value.',
     unknownParameter: 'Neznámý parametr: --{name}.',
@@ -453,7 +463,11 @@ const TRANSLATION = {
         casterCondition: { values: 'značka na sesilateli, nebo „marker, onFail“', def: 'žádná' },
         cardText: { values: 'nadpis, podnadpisy a popis karty (%br% = nový řádek)', def: 'SmartAoE' },
         hideNames: { values: 'zobrazit cíle jako Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'pošeptat celou kartu / jen výsledky', def: 'false' },
+        whisper: {
+          values:
+            'kdo dostane celou kartu: gm (jen PJ), true nebo caster (hráč sesilatele), false nebo everyone / true pošeptá PJ jen výsledky',
+          def: 'podle nastavení / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

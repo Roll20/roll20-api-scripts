@@ -93,6 +93,18 @@
       "description": "Layer the areas are drawn on. Auto is the map layer in Jumpgate games, so the squares don't cover tokens, and the token layer in legacy games. Foreground (Jumpgate only) is above the tokens; if areas don't show there, the game is open in Legacy, so choose map."
     },
     {
+      "name": "resultsTo",
+      "displayname": "Results go to",
+      "type": "select",
+      "options": [
+        "everyone",
+        "caster",
+        "gm"
+      ],
+      "default": "everyone",
+      "description": "Who sees the results card, with its saves, damage and Apply buttons: everyone, the caster's player or the GM only. --whisperAll chooses for one AoE."
+    },
+    {
       "name": "defaultParameters",
       "displayname": "Default parameters",
       "type": "text",

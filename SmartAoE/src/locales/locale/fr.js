@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Premier plan',
       },
     },
+    resultsTo: {
+      label: 'Destinataires des résultats',
+      desc: 'Qui voit la carte de résultats, avec ses sauvegardes, ses dégâts et ses boutons Appliquer. Choisissez « Le MJ seulement » pour tout cacher aux joueurs ; ils ne peuvent pas non plus utiliser ses boutons. --whisperAll permet de choisir pour une seule zone.',
+      options: {
+        everyone: 'Tout le monde',
+        caster: 'Le joueur du lanceur',
+        gm: 'Le MJ seulement',
+      },
+    },
     defaultParameters: {
       label: 'Paramètres par défaut',
       hint: 'tapez none pour effacer',
@@ -274,6 +283,7 @@ const TRANSLATION = {
     turnValue: 'La valeur de --turnorder n’est pas un nombre : 0 est utilisé.',
     turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
     blockedBy: 'Valeur de --blockedBy inconnue. Utilisez walls, "walls, spread" ou none.',
+    whisperAll: 'Valeur de --whisperAll inconnue. Utilisez gm, caster ou everyone.',
     layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm, map ou foreground.',
     ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
     unknownParameter: 'Paramètre inconnu : --{name}.',
@@ -473,7 +483,11 @@ const TRANSLATION = {
         casterCondition: { values: 'marqueur sur le lanceur, ou "marqueur, onFail"', def: 'aucun' },
         cardText: { values: 'titre, sous-titres et description de la carte (%br% = saut de ligne)', def: 'SmartAoE' },
         hideNames: { values: 'affiche les cibles comme Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'chuchote toute la carte / seulement les résultats', def: 'false' },
+        whisper: {
+          values:
+            'qui reçoit toute la carte : gm (le MJ seulement), true ou caster (le joueur du lanceur), false ou everyone / true chuchote seulement les résultats au MJ',
+          def: 'selon le paramètre / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

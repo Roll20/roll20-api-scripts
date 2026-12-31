@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: '前景',
       },
     },
+    resultsTo: {
+      label: '結果顯示給',
+      desc: '誰能看到結果卡片，包括其中的豁免、傷害與「套用」按鈕。選擇「僅 GM」可讓玩家完全看不到，也無法使用卡片上的按鈕。若只想改變單一 AoE，請使用 --whisperAll。',
+      options: {
+        everyone: '所有人',
+        caster: '施法者的玩家',
+        gm: '僅 GM',
+      },
+    },
     defaultParameters: {
       label: '預設參數',
       hint: '輸入 none 可清除',
@@ -254,6 +263,7 @@ const TRANSLATION = {
     turnValue: '--turnorder 的數值不是數字，因此使用 0。',
     turnFormula: '--turnorder 的公式不是數字，因此省略。',
     blockedBy: '未知的 --blockedBy 值。請使用 walls、"walls, spread" 或 none。',
+    whisperAll: '未知的 --whisperAll 值。請使用 gm、caster 或 everyone。',
     layer: '未知的 --aoeLayer 值。請使用 objects、token、gm、map 或 foreground。',
     ignore: '請將 --ignore 寫成 --ignore|attributeName,value。',
     unknownParameter: '未知的參數：--{name}。',
@@ -419,7 +429,11 @@ const TRANSLATION = {
         casterCondition: { values: '施法者身上的標記，或 "marker, onFail"', def: 'none' },
         cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
         hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
-        whisper: { values: '以密語傳送整張卡片／僅結果', def: 'false' },
+        whisper: {
+          values:
+            '誰會收到整張卡片：gm（僅 GM）、true 或 caster（施法者的玩家）、false 或 everyone／true 表示只將結果密語給 GM',
+          def: '依設定 / false',
+        },
         styling: {
           values:
             '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',

@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Voorgrond',
       },
     },
+    resultsTo: {
+      label: 'Resultate gaan na',
+      desc: 'Wie die resultatekaart sien, met sy reddingsgooie, skade en Dien toe-knoppies. Kies “Net die GM” om alles daarvan vir die spelers weg te steek; hulle kan ook nie die knoppies gebruik nie. --whisperAll kies vir een AoE.',
+      options: {
+        everyone: 'Almal',
+        caster: 'Die towenaar se speler',
+        gm: 'Net die GM',
+      },
+    },
     defaultParameters: {
       label: 'Verstekparameters',
       hint: 'tik none om dit skoon te maak',
@@ -270,6 +279,7 @@ const TRANSLATION = {
     turnValue: "Die waarde van --turnorder is nie 'n getal nie, dus word 0 gebruik.",
     turnFormula: "Die formule van --turnorder is nie 'n getal nie, dus word dit uitgelaat.",
     blockedBy: 'Onbekende --blockedBy-waarde. Gebruik walls, "walls, spread" of none.',
+    whisperAll: 'Onbekende --whisperAll-waarde. Gebruik gm, caster of everyone.',
     layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm, map of foreground.',
     ignore: 'Skryf --ignore as --ignore|attributeName,value.',
     unknownParameter: 'Onbekende parameter: --{name}.',
@@ -460,7 +470,11 @@ const TRANSLATION = {
         casterCondition: { values: 'merker op die towenaar, of "merker, onFail"', def: 'geen' },
         cardText: { values: 'kaarttitel, subtitels en beskrywing (%br% = reëlbreuk)', def: 'SmartAoE' },
         hideNames: { values: 'wys teikens as Teiken_1, Teiken_2…', def: 'false' },
-        whisper: { values: 'fluister die hele kaart / net die resultate', def: 'false' },
+        whisper: {
+          values:
+            'wie die hele kaart kry: gm (net die GM), true of caster (die towenaar se speler), false of everyone / true fluister net die resultate vir die GM',
+          def: 'volgens die instelling / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

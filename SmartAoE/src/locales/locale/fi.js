@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Etuala',
       },
     },
+    resultsTo: {
+      label: 'Tulosten näkyvyys',
+      desc: 'Kuka näkee tuloskortin pelastusheittoineen, vahinkoineen ja Toteuta-painikkeineen. Valitse "Vain pelinjohtaja", niin pelaajat eivät näe siitä mitään eivätkä voi käyttää sen painikkeita. --whisperAll valitsee yhdelle AoE:lle.',
+      options: {
+        everyone: 'Kaikki',
+        caster: 'Loitsijan pelaaja',
+        gm: 'Vain pelinjohtaja',
+      },
+    },
     defaultParameters: {
       label: 'Oletusparametrit',
       hint: 'tyhjennä kirjoittamalla none',
@@ -264,6 +273,7 @@ const TRANSLATION = {
     turnValue: 'Parametrin --turnorder arvo ei ole luku, joten käytetään arvoa 0.',
     turnFormula: 'Parametrin --turnorder kaava ei ole luku, joten se jätetään pois.',
     blockedBy: 'Tuntematon --blockedBy-arvo. Käytä walls, "walls, spread" tai none.',
+    whisperAll: 'Tuntematon --whisperAll-arvo. Käytä gm, caster tai everyone.',
     layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm, map tai foreground.',
     ignore: 'Kirjoita --ignore muodossa --ignore|attributeName,value.',
     unknownParameter: 'Tuntematon parametri: --{name}.',
@@ -462,7 +472,11 @@ const TRANSLATION = {
         casterCondition: { values: 'merkki loitsijaan, tai "merkki, onFail"', def: 'ei mitään' },
         cardText: { values: 'kortin otsikko, alaotsikot ja kuvaus (%br% = rivinvaihto)', def: 'SmartAoE' },
         hideNames: { values: 'näytä kohteet muodossa Kohde_1, Kohde_2…', def: 'false' },
-        whisper: { values: 'kuiskaa koko kortti / vain tulokset', def: 'false' },
+        whisper: {
+          values:
+            'kuka saa koko kortin: gm (vain pelinjohtaja), true tai caster (loitsijan pelaaja), false tai everyone / true kuiskaa vain tulokset pelinjohtajalle',
+          def: 'asetuksesta / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

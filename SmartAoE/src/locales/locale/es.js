@@ -106,6 +106,15 @@ const TRANSLATION = {
         foreground: 'Primer plano',
       },
     },
+    resultsTo: {
+      label: 'Destino de los resultados',
+      desc: 'Quién ve la tarjeta de resultados, con sus salvaciones, su daño y sus botones Aplicar. Elige «Solo el DJ» para ocultársela por completo a los jugadores; tampoco podrán usar sus botones. --whisperAll lo elige para una sola área.',
+      options: {
+        everyone: 'Todos',
+        caster: 'El jugador del lanzador',
+        gm: 'Solo el DJ',
+      },
+    },
     defaultParameters: {
       label: 'Parámetros por defecto',
       hint: 'escribe none para vaciarlo',
@@ -273,6 +282,7 @@ const TRANSLATION = {
     turnValue: 'El valor de --turnorder no es un número, así que se usa 0.',
     turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
     blockedBy: 'Valor de --blockedBy desconocido. Usa walls, "walls, spread" o none.',
+    whisperAll: 'Valor de --whisperAll desconocido. Usa gm, caster o everyone.',
     layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm, map o foreground.',
     ignore: 'Escribe --ignore como --ignore|nombreAtributo,valor.',
     unknownParameter: 'Parámetro desconocido: --{name}.',
@@ -476,7 +486,11 @@ const TRANSLATION = {
         casterCondition: { values: 'marcador en el lanzador, o "marcador, onFail"', def: 'ninguno' },
         cardText: { values: 'título, subtítulos y descripción de la tarjeta (%br% = salto de línea)', def: 'SmartAoE' },
         hideNames: { values: 'muestra los objetivos como Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'susurra toda la tarjeta / solo los resultados', def: 'false' },
+        whisper: {
+          values:
+            'quién recibe toda la tarjeta: gm (solo el DJ), true o caster (el jugador del lanzador), false o everyone / true susurra solo los resultados al DJ',
+          def: 'según el ajuste / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',

@@ -233,7 +233,7 @@ const triggerLink = async function (link, candidates, ctx) {
 
   Promise.all(damageRolls.map((o) => new Promise((resolve) => sendChat('', `${o.formula}`, resolve))))
     .then(async (messages) => processMessagesMaster(messages, damageRolls, tokenRolls, link))
-    .catch((err) => sendErrorMessage(err));
+    .catch((err) => sendErrorMessage(err, link));
   return true;
 };
 
