@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'GM のみ',
       },
     },
+    useTokenMod: {
+      label: 'TokenMod でダメージ適用',
+      desc: 'ダメージ、回復、マーカーを !token-mod コマンドで適用し、TokenMod だけを監視する Mod（ScriptCards の change:graphic トリガーなど）にも伝わるようにします。TokenMod の Mod が必要です。不要ならオフのままにしてください。',
+    },
     defaultParameters: {
       label: 'デフォルトのパラメーター',
       hint: '消去するには none と入力',
@@ -275,6 +279,12 @@ const TRANSLATION = {
       '{name} には --slot|{level} から --slot|9、尋ねてほしいときは --slot|ask、または --slot|none と書いてください。',
     slotNotUsed: '{name} はここでは呪文スロットを使いません。ほかの消費には --resource を使ってください。',
     slotGone: 'その質問は古すぎるか、範囲がすでに配置されています。もう一度呪文を選んでください。',
+    noTokenMod:
+      '「TokenMod でダメージ適用」はオンですが、TokenMod がインストールされていないため、SmartAoE が直接ダメージを適用します。TokenMod をインストールするか、この設定をオフにしてください。',
+    tokenModSilent:
+      'TokenMod から応答がなかったため、SmartAoE が直接ダメージを適用しました。TokenMod が動いているか確認するか、「TokenMod でダメージ適用」をオフにしてください。',
+    tokenModLoop:
+      '{name} が 1 分間に 10 回を超えて変更されました。トリガーが自分自身を起動している可能性があります。止めるため、SmartAoE は最後の変更を TokenMod を使わずに適用しました。',
     notEnoughUp: '{alias} が足りません！ {alias} 使用済み = {limit} 中 {current}、コスト = {cost}',
     notEnoughDown: '{alias} が足りません！ 現在の {alias} = {current}、コスト = {cost}',
     createFailed: 'Roll20 が AoE の図形を作成できなかったため、AoE は作成されませんでした。',
@@ -561,7 +571,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: '他の Mod',
-      body: 'Mod は `SmartAoE.ObserveTokenChange(fn)` で SmartAoE によるトークンの変更に反応でき、`SmartAoE.ZeroHPMarkers()` で SmartAoE が使った HP 0 マーカーのタグを読めます。HealthColors は両方を使います。',
+      body: 'Mod は `SmartAoE.ObserveTokenChange(fn)` で SmartAoE によるトークンの変更に反応でき、`SmartAoE.ZeroHPMarkers()` で SmartAoE が使った HP 0 マーカーのタグを読めます。HealthColors は両方を使います。TokenMod だけを監視する Mod には、「TokenMod でダメージ適用」の設定をオンにしてください。ScriptCards のトリガーには、キャラクター `ScriptCards_Triggers` の属性 `listen_to_tokenmod` を `1` にすることも必要です。',
     },
     tips: {
       heading: 'ヒントと既知の制限',

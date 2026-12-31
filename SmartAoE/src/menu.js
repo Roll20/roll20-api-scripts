@@ -31,6 +31,7 @@ import { askForSlot, closeAsk, findAsk, readSlot, reopenAsk, slotQuestion } from
 import { findSpellTemplate, SPELL_TEMPLATES, spellParameterLines, spellsForRules } from './spells.js';
 import { getConfig, resetConfig, setConfigValue } from './state.js';
 import { escapeHtml, queryText, tr } from './text.js';
+import { hasTokenMod } from './tokenmod.js';
 
 /** Name of the GM macro that opens the spell templates menu. */
 export const SPELL_MACRO_NAME = 'AoESpells';
@@ -197,6 +198,9 @@ export const handleSetCommand = function (msg) {
       return;
     }
     if (key === 'language' || key === 'spellRules') installHandout();
+    if (key === 'useTokenMod' && getConfig().useTokenMod && !hasTokenMod()) {
+      sayError(whisperString, tr('errors.noTokenMod'));
+    }
   }
   sendSettingsMenu(msg);
 };

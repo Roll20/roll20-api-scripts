@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Yalnızca GM',
       },
     },
+    useTokenMod: {
+      label: 'TokenMod ile hasar',
+      desc: 'Hasarı, iyileştirmeyi ve işaretçileri bir !token-mod komutuyla uygular; böylece yalnızca TokenMod’u dinleyen Mod’lar da görür, örneğin ScriptCards’ın change:graphic tetikleyicisi. TokenMod Mod’unu gerektirir. Gerekmiyorsa kapalı bırakın.',
+    },
     defaultParameters: {
       label: 'Varsayılan parametreler',
       hint: 'temizlemek için none yazın',
@@ -271,6 +275,12 @@ const TRANSLATION = {
     slotLevel: '{name} için --slot|{level} ile --slot|9 arasını, sorulması için --slot|ask ya da --slot|none yazın.',
     slotNotUsed: '{name} burada büyü yuvası kullanmaz. Başka bir bedel için --resource kullanın.',
     slotGone: 'Bu soru çok eski ya da alanı zaten yerleştirildi. Büyüyü yeniden seçin.',
+    noTokenMod:
+      '“TokenMod ile hasar” açık ama TokenMod yüklü değil, bu yüzden SmartAoE hasarı kendisi uyguluyor. TokenMod’u yükleyin ya da ayarı kapatın.',
+    tokenModSilent:
+      'TokenMod yanıt vermedi, bu yüzden SmartAoE hasarı kendisi uyguladı. TokenMod’un çalıştığını denetleyin ya da “TokenMod ile hasar” ayarını kapatın.',
+    tokenModLoop:
+      '{name} bir dakikada 10’dan fazla değişti; bir tetikleyici kendini tetikliyor olabilir. SmartAoE bunu durdurmak için son değişikliği TokenMod olmadan uyguladı.',
     notEnoughUp: 'Yeterli {alias} yok! Kullanılan {alias} = {limit} içinden {current}, maliyet = {cost}',
     notEnoughDown: 'Yeterli {alias} yok! Güncel {alias} = {current}, maliyet = {cost}',
     createFailed: 'Roll20 AoE çizimini oluşturamadı, bu yüzden AoE oluşturulmadı.',
@@ -571,7 +581,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Diğer Mod’lar',
-      body: 'Mod’lar, SmartAoE’nin token değişikliklerine `SmartAoE.ObserveTokenChange(fn)` ile tepki verebilir ve kullandığı 0 HP işaretçi etiketlerini `SmartAoE.ZeroHPMarkers()` ile okuyabilir. HealthColors ikisini de kullanır.',
+      body: 'Mod’lar, SmartAoE’nin token değişikliklerine `SmartAoE.ObserveTokenChange(fn)` ile tepki verebilir ve kullandığı 0 HP işaretçi etiketlerini `SmartAoE.ZeroHPMarkers()` ile okuyabilir. HealthColors ikisini de kullanır. Yalnızca TokenMod’u dinleyen Mod’lar için TokenMod ile hasar ayarını açın. ScriptCards tetikleyicileri için `ScriptCards_Triggers` karakterindeki `listen_to_tokenmod` niteliğinin de `1` olması gerekir.',
     },
     tips: {
       heading: 'İpuçları ve bilinen sınırlamalar',

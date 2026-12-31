@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'GM만',
       },
     },
+    useTokenMod: {
+      label: 'TokenMod로 피해 적용',
+      desc: '피해, 치유, 마커를 !token-mod 명령으로 적용하여 TokenMod만 듣는 Mod(예: ScriptCards의 change:graphic 트리거)도 알 수 있게 합니다. TokenMod Mod가 필요합니다. 필요 없으면 꺼 두세요.',
+    },
     defaultParameters: {
       label: '기본 매개변수',
       hint: '지우려면 none 입력',
@@ -261,6 +265,12 @@ const TRANSLATION = {
     slotLevel: '{name}에는 --slot|{level}부터 --slot|9까지, 물어보게 하려면 --slot|ask, 또는 --slot|none을 쓰세요.',
     slotNotUsed: '{name}은(는) 여기서 주문 슬롯을 쓰지 않습니다. 다른 비용에는 --resource를 쓰세요.',
     slotGone: '그 질문은 너무 오래되었거나 범위가 이미 놓였습니다. 주문을 다시 고르세요.',
+    noTokenMod:
+      '“TokenMod로 피해 적용”이 켜져 있지만 TokenMod가 설치되어 있지 않아 SmartAoE가 직접 피해를 적용합니다. TokenMod를 설치하거나 설정을 끄세요.',
+    tokenModSilent:
+      'TokenMod가 응답하지 않아 SmartAoE가 직접 피해를 적용했습니다. TokenMod가 실행 중인지 확인하거나 “TokenMod로 피해 적용”을 끄세요.',
+    tokenModLoop:
+      '{name}이(가) 1분에 10번 넘게 바뀌었습니다. 트리거가 스스로를 발동시키는 것일 수 있습니다. 이를 멈추려고 SmartAoE가 마지막 변경을 TokenMod 없이 적용했습니다.',
     notEnoughUp: '{alias}이(가) 부족합니다! {alias} 사용 = {limit} 중 {current}, 비용 = {cost}',
     notEnoughDown: '{alias}이(가) 부족합니다! 현재 {alias} = {current}, 비용 = {cost}',
     createFailed: 'Roll20이 AoE 그림을 만들 수 없어 AoE를 만들지 않았습니다.',
@@ -542,7 +552,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: '다른 Mod',
-      body: 'Mod는 `SmartAoE.ObserveTokenChange(fn)`으로 SmartAoE의 토큰 변경에 반응할 수 있고, `SmartAoE.ZeroHPMarkers()`로 SmartAoE가 쓴 HP 0 마커 태그를 읽을 수 있습니다. HealthColors는 둘 다 씁니다.',
+      body: 'Mod는 `SmartAoE.ObserveTokenChange(fn)`으로 SmartAoE의 토큰 변경에 반응할 수 있고, `SmartAoE.ZeroHPMarkers()`로 SmartAoE가 쓴 HP 0 마커 태그를 읽을 수 있습니다. HealthColors는 둘 다 씁니다. TokenMod만 듣는 Mod에는 TokenMod로 피해 적용 설정을 켜세요. ScriptCards 트리거에는 캐릭터 `ScriptCards_Triggers`의 속성 `listen_to_tokenmod`도 `1`이어야 합니다.',
     },
     tips: {
       heading: '팁과 알려진 제한',

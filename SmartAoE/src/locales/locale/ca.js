@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Només el DJ',
       },
     },
+    useTokenMod: {
+      label: 'Dany amb TokenMod',
+      desc: 'Aplica el dany, la curació i els marcadors amb una ordre !token-mod, perquè els vegin els Mods que només escolten TokenMod, com ara un activador change:graphic de ScriptCards. Necessita el Mod TokenMod. Deixa-ho desactivat si no et cal.',
+    },
     defaultParameters: {
       label: 'Paràmetres per defecte',
       hint: 'escriu none per buidar-ho',
@@ -279,6 +283,12 @@ const TRANSLATION = {
     slotLevel: 'Escriu de --slot|{level} a --slot|9 per a {name}, --slot|ask perquè t’ho pregunti, o --slot|none.',
     slotNotUsed: '{name} no fa servir cap espai d’encanteri aquí. Per a qualsevol altre cost, fes servir --resource.',
     slotGone: 'Aquesta pregunta és massa antiga, o la seva àrea ja s’ha col·locat. Torna a triar l’encanteri.',
+    noTokenMod:
+      '«Dany amb TokenMod» està activat, però TokenMod no està instal·lat, així que SmartAoE aplica el dany directament. Instal·la TokenMod o desactiva l’opció.',
+    tokenModSilent:
+      'TokenMod no ha respost, així que SmartAoE ha aplicat el dany directament. Comprova que TokenMod funcioni, o desactiva «Dany amb TokenMod».',
+    tokenModLoop:
+      '{name} ha canviat més de 10 vegades en un minut; potser un activador s’activa a si mateix. SmartAoE ha aplicat l’últim canvi sense TokenMod per aturar-ho.',
     notEnoughUp: 'No hi ha prou {alias}! {alias} gastat = {current} de {limit}, cost = {cost}',
     notEnoughDown: 'No hi ha prou {alias}! {alias} actual = {current}, cost = {cost}',
     createFailed: 'Roll20 no ha pogut crear el dibuix de l’AoE, així que no s’ha creat l’AoE.',
@@ -591,7 +601,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Altres Mods',
-      body: 'Els Mods poden reaccionar als canvis de fitxes de SmartAoE amb `SmartAoE.ObserveTokenChange(fn)`, i llegir les etiquetes de marcador de 0 PV que ha fet servir amb `SmartAoE.ZeroHPMarkers()`. HealthColors fa servir totes dues coses.',
+      body: 'Els Mods poden reaccionar als canvis de fitxes de SmartAoE amb `SmartAoE.ObserveTokenChange(fn)`, i llegir les etiquetes de marcador de 0 PV que ha fet servir amb `SmartAoE.ZeroHPMarkers()`. HealthColors fa servir totes dues coses. Per als Mods que només escolten TokenMod, activa l’opció Dany amb TokenMod. Els activadors de ScriptCards també necessiten l’atribut `listen_to_tokenmod` amb el valor `1` al personatge `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Consells i limitacions conegudes',

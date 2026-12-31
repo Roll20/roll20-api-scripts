@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Solo el DJ',
       },
     },
+    useTokenMod: {
+      label: 'Daño con TokenMod',
+      desc: 'Aplica el daño, la curación y los marcadores con una orden !token-mod, para que los vean los Mods que solo escuchan a TokenMod, como un activador change:graphic de ScriptCards. Necesita el Mod TokenMod. Déjalo desactivado si no lo necesitas.',
+    },
     defaultParameters: {
       label: 'Parámetros por defecto',
       hint: 'escribe none para vaciarlo',
@@ -276,6 +280,12 @@ const TRANSLATION = {
     slotLevel: 'Escribe de --slot|{level} a --slot|9 para {name}, --slot|ask para que te pregunte, o --slot|none.',
     slotNotUsed: '{name} no usa un espacio de conjuro aquí. Para cualquier otro coste, usa --resource.',
     slotGone: 'Esa pregunta es demasiado antigua, o su área ya se ha colocado. Elige el conjuro otra vez.',
+    noTokenMod:
+      '«Daño con TokenMod» está activado, pero TokenMod no está instalado, así que SmartAoE aplica el daño directamente. Instala TokenMod o desactiva el ajuste.',
+    tokenModSilent:
+      'TokenMod no respondió, así que SmartAoE aplicó el daño directamente. Comprueba que TokenMod funcione o desactiva «Daño con TokenMod».',
+    tokenModLoop:
+      '{name} cambió más de 10 veces en un minuto, así que puede que un activador se active a sí mismo. SmartAoE aplicó el último cambio sin TokenMod para detenerlo.',
     notEnoughUp: '¡No hay suficiente {alias}! {alias} gastado = {current} de {limit}, coste = {cost}',
     notEnoughDown: '¡No hay suficiente {alias}! {alias} actual = {current}, coste = {cost}',
     createFailed: 'Roll20 no pudo crear el dibujo del área, así que no se creó el área.',
@@ -586,7 +596,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Otros Mods',
-      body: 'Los Mods pueden reaccionar a los cambios de fichas de SmartAoE con `SmartAoE.ObserveTokenChange(fn)` y leer las etiquetas de marcadores de 0 PG que ha usado con `SmartAoE.ZeroHPMarkers()`. HealthColors usa ambos.',
+      body: 'Los Mods pueden reaccionar a los cambios de fichas de SmartAoE con `SmartAoE.ObserveTokenChange(fn)` y leer las etiquetas de marcadores de 0 PG que ha usado con `SmartAoE.ZeroHPMarkers()`. HealthColors usa ambos. Para los Mods que solo escuchan a TokenMod, activa el ajuste Daño con TokenMod. Los activadores de ScriptCards también necesitan el atributo `listen_to_tokenmod` con el valor `1` en el personaje `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Consejos y limitaciones conocidas',

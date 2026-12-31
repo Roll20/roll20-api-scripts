@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Μόνο ο GM',
       },
     },
+    useTokenMod: {
+      label: 'Ζημιά μέσω TokenMod',
+      desc: 'Εφαρμόζει ζημιά, θεραπεία και σημάδια με εντολή !token-mod, ώστε να τα βλέπουν τα Mods που ακούν μόνο το TokenMod, όπως ένα έναυσμα change:graphic του ScriptCards. Χρειάζεται το Mod TokenMod. Αφήστε το κλειστό αν δεν το χρειάζεστε.',
+    },
     defaultParameters: {
       label: 'Προεπιλεγμένες παράμετροι',
       hint: 'γράψτε none για καθαρισμό',
@@ -273,6 +277,12 @@ const TRANSLATION = {
     slotLevel: 'Γράψτε --slot|{level} έως --slot|9 για {name}, --slot|ask για να ερωτηθείτε ή --slot|none.',
     slotNotUsed: 'Το {name} δεν χρησιμοποιεί θέση ξορκιού εδώ. Για οτιδήποτε άλλο κοστίζει, χρησιμοποιήστε --resource.',
     slotGone: 'Αυτή η ερώτηση είναι πολύ παλιά ή η περιοχή της έχει ήδη τοποθετηθεί. Επιλέξτε ξανά το ξόρκι.',
+    noTokenMod:
+      'Το «Ζημιά μέσω TokenMod» είναι ανοιχτό, αλλά το TokenMod δεν είναι εγκατεστημένο, οπότε το SmartAoE εφαρμόζει μόνο του τη ζημιά. Εγκαταστήστε το TokenMod ή κλείστε τη ρύθμιση.',
+    tokenModSilent:
+      'Το TokenMod δεν απάντησε, οπότε το SmartAoE εφάρμοσε μόνο του τη ζημιά. Ελέγξτε ότι το TokenMod λειτουργεί ή κλείστε το «Ζημιά μέσω TokenMod».',
+    tokenModLoop:
+      'Το {name} άλλαξε πάνω από 10 φορές σε ένα λεπτό, άρα ίσως ένα έναυσμα ενεργοποιεί τον εαυτό του. Το SmartAoE εφάρμοσε την τελευταία αλλαγή χωρίς το TokenMod για να το σταματήσει.',
     notEnoughUp: 'Δεν αρκεί το {alias}! {alias} σε χρήση = {current} από {limit}, κόστος = {cost}',
     notEnoughDown: 'Δεν αρκεί το {alias}! Τρέχον {alias} = {current}, κόστος = {cost}',
     createFailed: 'Το Roll20 δεν μπόρεσε να δημιουργήσει το σχέδιο του AoE, οπότε το AoE δεν δημιουργήθηκε.',
@@ -584,7 +594,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Άλλα Mods',
-      body: 'Τα Mods μπορούν να αντιδρούν στις αλλαγές πιονιών του SmartAoE με `SmartAoE.ObserveTokenChange(fn)` και να διαβάζουν τις ετικέτες σημαδιών 0 HP που έχει χρησιμοποιήσει με `SmartAoE.ZeroHPMarkers()`. Το HealthColors χρησιμοποιεί και τα δύο.',
+      body: 'Τα Mods μπορούν να αντιδρούν στις αλλαγές πιονιών του SmartAoE με `SmartAoE.ObserveTokenChange(fn)` και να διαβάζουν τις ετικέτες σημαδιών 0 HP που έχει χρησιμοποιήσει με `SmartAoE.ZeroHPMarkers()`. Το HealthColors χρησιμοποιεί και τα δύο. Για Mods που ακούν μόνο το TokenMod, ανοίξτε τη ρύθμιση Ζημιά μέσω TokenMod. Τα εναύσματα του ScriptCards χρειάζονται επίσης το χαρακτηριστικό `listen_to_tokenmod` με τιμή `1` στον χαρακτήρα `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Συμβουλές και γνωστοί περιορισμοί',

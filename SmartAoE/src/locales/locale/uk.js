@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Лише Майстер',
       },
     },
+    useTokenMod: {
+      label: 'Шкода через TokenMod',
+      desc: 'Застосовувати шкоду, лікування й маркери командою !token-mod, щоб їх бачили моди, які слухають лише TokenMod, наприклад тригер change:graphic у ScriptCards. Потрібен мод TokenMod. Не вмикайте, якщо це не потрібно.',
+    },
     defaultParameters: {
       label: 'Параметри за замовчуванням',
       hint: 'введіть none для скидання',
@@ -270,6 +274,12 @@ const TRANSLATION = {
     slotLevel: 'Для {name} напишіть від --slot|{level} до --slot|9, --slot|ask, щоб вас запитали, або --slot|none.',
     slotNotUsed: '{name} не витрачає тут комірку заклинань. Для будь-якої іншої ціни використовуйте --resource.',
     slotGone: 'Це питання застаре, або його область уже розміщено. Виберіть заклинання ще раз.',
+    noTokenMod:
+      '«Шкода через TokenMod» увімкнено, але TokenMod не встановлено, тому SmartAoE застосовує шкоду сам. Встановіть TokenMod або вимкніть налаштування.',
+    tokenModSilent:
+      'TokenMod не відповів, тому SmartAoE застосував шкоду сам. Перевірте, чи працює TokenMod, або вимкніть «Шкода через TokenMod».',
+    tokenModLoop:
+      '{name}: понад 10 змін за хвилину, можливо, тригер запускає сам себе. Щоб зупинити це, SmartAoE застосував останню зміну без TokenMod.',
     notEnoughUp: 'Недостатньо {alias}! {alias} використано = {current} з {limit}, вартість = {cost}',
     notEnoughDown: 'Недостатньо {alias}! Поточне {alias} = {current}, вартість = {cost}',
     createFailed: 'Roll20 не зміг створити малюнок AoE, тому AoE не створено.',
@@ -572,7 +582,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Інші моди',
-      body: 'Моди можуть реагувати на зміни токенів SmartAoE через `SmartAoE.ObserveTokenChange(fn)` і читати використані ним теги маркера 0 ОЗ через `SmartAoE.ZeroHPMarkers()`. HealthColors використовує обидва.',
+      body: 'Моди можуть реагувати на зміни токенів SmartAoE через `SmartAoE.ObserveTokenChange(fn)` і читати використані ним теги маркера 0 ОЗ через `SmartAoE.ZeroHPMarkers()`. HealthColors використовує обидва. Для модів, які слухають лише TokenMod, увімкніть налаштування Шкода через TokenMod. Тригерам ScriptCards потрібен також атрибут `listen_to_tokenmod` зі значенням `1` у персонажа `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Поради й відомі обмеження',

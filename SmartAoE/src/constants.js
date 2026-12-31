@@ -143,6 +143,7 @@ export const DEFAULT_CONFIG = {
   controlTokColor: 'default',
   aoeLayer: 'auto',
   resultsTo: 'everyone',
+  useTokenMod: false,
   defaultParameters: '',
 };
 
@@ -155,6 +156,7 @@ export const USEROPTION_KEYS = [
   'controlTokColor',
   'aoeLayer',
   'resultsTo',
+  'useTokenMod',
   'defaultParameters',
 ];
 
@@ -167,6 +169,7 @@ export const SETTINGS = [
   ['controlTokColor', CONTROL_TOKEN_COLORS],
   ['aoeLayer', AOE_LAYERS],
   ['resultsTo', RESULTS_TO],
+  ['useTokenMod', 'boolean'],
   ['defaultParameters', 'parameters'],
 ];
 

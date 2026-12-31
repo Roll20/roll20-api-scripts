@@ -113,6 +113,14 @@
       "description": "Who sees the results card, with its saves, damage and Apply buttons: everyone, the caster's player or the GM only. --whisperAll chooses for one AoE."
     },
     {
+      "name": "useTokenMod",
+      "displayname": "Damage through TokenMod",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Apply damage, healing and markers with a !token-mod command, so Mods that only listen to TokenMod see them, such as ScriptCards triggers. Needs the TokenMod Mod."
+    },
+    {
       "name": "defaultParameters",
       "displayname": "Default parameters",
       "type": "text",

@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Csak a KM',
       },
     },
+    useTokenMod: {
+      label: 'Sebzés TokenModdal',
+      desc: 'A sebzést, gyógyítást és jelölőket !token-mod paranccsal alkalmazza, hogy a csak a TokenModra figyelő Modok is lássák, például a ScriptCards change:graphic eseményindítója. A TokenMod Mod kell hozzá. Hagyd kikapcsolva, ha nincs rá szükséged.',
+    },
     defaultParameters: {
       label: 'Alapértelmezett paraméterek',
       hint: 'törléshez írd be: none',
@@ -275,6 +279,12 @@ const TRANSLATION = {
       'A(z) {name} varázslathoz írj --slot|{level} és --slot|9 közötti értéket, --slot|ask-ot a kérdéshez, vagy --slot|none-t.',
     slotNotUsed: 'A(z) {name} itt nem használ varázslathelyet. Minden más költséghez használd a --resource paramétert.',
     slotGone: 'Ez a kérdés túl régi, vagy a területe már le lett helyezve. Válaszd ki újra a varázslatot.',
+    noTokenMod:
+      'A „Sebzés TokenModdal” be van kapcsolva, de a TokenMod nincs telepítve, ezért a SmartAoE maga alkalmazza a sebzést. Telepítsd a TokenModot, vagy kapcsold ki a beállítást.',
+    tokenModSilent:
+      'A TokenMod nem válaszolt, ezért a SmartAoE maga alkalmazta a sebzést. Ellenőrizd, hogy fut-e a TokenMod, vagy kapcsold ki a „Sebzés TokenModdal” beállítást.',
+    tokenModLoop:
+      '{name} egy percen belül több mint 10-szer változott, ezért lehet, hogy egy eseményindító önmagát indítja el. A SmartAoE az utolsó változást TokenMod nélkül alkalmazta, hogy leállítsa.',
     notEnoughUp: 'Nincs elég {alias}! Felhasznált {alias} = {current} / {limit}, költség = {cost}',
     notEnoughDown: 'Nincs elég {alias}! Jelenlegi {alias} = {current}, költség = {cost}',
     createFailed: 'A Roll20 nem tudta létrehozni az AoE rajzát, ezért az AoE nem jött létre.',
@@ -577,7 +587,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Más Modok',
-      body: 'A Modok reagálhatnak a SmartAoE tokenváltozásaira a `SmartAoE.ObserveTokenChange(fn)` segítségével, és kiolvashatják az általa használt 0 ÉP-jelölők címkéit a `SmartAoE.ZeroHPMarkers()` segítségével. A HealthColors mindkettőt használja.',
+      body: 'A Modok reagálhatnak a SmartAoE tokenváltozásaira a `SmartAoE.ObserveTokenChange(fn)` segítségével, és kiolvashatják az általa használt 0 ÉP-jelölők címkéit a `SmartAoE.ZeroHPMarkers()` segítségével. A HealthColors mindkettőt használja. A csak a TokenModra figyelő Modokhoz kapcsold be a Sebzés TokenModdal beállítást. A ScriptCards eseményindítóihoz a `listen_to_tokenmod` attribútum is kell `1` értékkel a `ScriptCards_Triggers` karakteren.',
     },
     tips: {
       heading: 'Tippek és ismert korlátok',

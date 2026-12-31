@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'המנחה בלבד',
       },
     },
+    useTokenMod: {
+      label: 'נזק דרך TokenMod',
+      desc: 'להחיל נזק, ריפוי וסמנים בפקודת !token-mod, כדי ש-Mods שמאזינים רק ל-TokenMod יראו אותם, כמו טריגר change:graphic של ScriptCards. דורש את ה-Mod TokenMod. השאירו כבוי אם אין בזה צורך.',
+    },
     defaultParameters: {
       label: 'פרמטרים של ברירת מחדל',
       hint: 'הקלידו none כדי לנקות',
@@ -258,6 +262,12 @@ const TRANSLATION = {
     slotLevel: 'כתבו --slot|{level} עד --slot|9 עבור {name}, --slot|ask כדי להישאל, או --slot|none.',
     slotNotUsed: '{name} לא משתמש כאן במשבצת לחש. לכל עלות אחרת השתמשו בפרמטר --resource.',
     slotGone: 'השאלה הזאת ישנה מדי, או שהאזור שלה כבר הוצב. בחרו שוב את הלחש.',
+    noTokenMod:
+      '״נזק דרך TokenMod״ פועל, אבל TokenMod לא מותקן, ולכן SmartAoE מחיל את הנזק בעצמו. התקינו את TokenMod או כבו את ההגדרה.',
+    tokenModSilent:
+      'TokenMod לא ענה, ולכן SmartAoE החיל את הנזק בעצמו. בדקו ש-TokenMod פועל, או כבו את ״נזק דרך TokenMod״.',
+    tokenModLoop:
+      '{name} השתנה יותר מ-10 פעמים בדקה, וייתכן שטריגר מפעיל את עצמו. SmartAoE החיל את השינוי האחרון בלי TokenMod כדי לעצור זאת.',
     notEnoughUp: 'אין מספיק {alias}! {alias} שנוצלו = {current} מתוך {limit}, עלות = {cost}',
     notEnoughDown: 'אין מספיק {alias}! {alias} נוכחי = {current}, עלות = {cost}',
     createFailed: 'Roll20 לא הצליח ליצור את ציור ה-AoE, לכן ה-AoE לא נוצר.',
@@ -540,7 +550,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Mods אחרים',
-      body: 'Mods יכולים להגיב לשינויי האסימונים של SmartAoE עם `SmartAoE.ObserveTokenChange(fn)`, ולקרוא את תגי סמני ה-0 HP שהוא השתמש בהם עם `SmartAoE.ZeroHPMarkers()`. HealthColors משתמש בשניהם.',
+      body: 'Mods יכולים להגיב לשינויי האסימונים של SmartAoE עם `SmartAoE.ObserveTokenChange(fn)`, ולקרוא את תגי סמני ה-0 HP שהוא השתמש בהם עם `SmartAoE.ZeroHPMarkers()`. HealthColors משתמש בשניהם. עבור Mods שמאזינים רק ל-TokenMod, הפעילו את ההגדרה נזק דרך TokenMod. טריגרים של ScriptCards צריכים גם את התכונה `listen_to_tokenmod` בערך `1` בדמות `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'טיפים ומגבלות ידועות',

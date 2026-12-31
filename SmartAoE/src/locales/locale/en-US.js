@@ -122,6 +122,10 @@ const TRANSLATION = {
         gm: 'The GM only',
       },
     },
+    useTokenMod: {
+      label: 'Damage through TokenMod',
+      desc: 'Apply damage, healing and markers with a !token-mod command, so Mods that only listen to TokenMod see them, such as a ScriptCards change:graphic trigger. Needs the TokenMod Mod. Leave it off if you don’t need it.',
+    },
     defaultParameters: {
       label: 'Default parameters',
       hint: 'type none to clear',
@@ -267,6 +271,12 @@ const TRANSLATION = {
     giveBackWrite: 'Could not give back {alias} ("{name}"). The sheet may not let Mods change it.',
     giveBackGone: 'There is nothing to give back: it was given back already, or the message is too old.',
     slotLevel: 'Write --slot|{level} to --slot|9 for {name}, --slot|ask to be asked, or --slot|none.',
+    noTokenMod:
+      '“Damage through TokenMod” is on, but TokenMod isn’t installed, so SmartAoE applies damage itself. Install TokenMod, or turn the setting off.',
+    tokenModSilent:
+      'TokenMod didn’t answer, so SmartAoE applied the damage itself. Check that TokenMod is running, or turn off “Damage through TokenMod”.',
+    tokenModLoop:
+      '{name} changed more than 10 times in a minute, so a trigger may be setting itself off. SmartAoE applied the last change without TokenMod to stop it.',
     slotNotUsed: '{name} doesn’t use a spell slot here. For anything else it costs, use --resource.',
     slotGone: 'That question is too old, or its area has been placed already. Pick the spell again.',
     notEnoughUp: 'Not enough {alias}! {alias} used = {current} of {limit}, cost = {cost}',
@@ -563,7 +573,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Other Mods',
-      body: 'Mods can react to SmartAoE’s token changes with `SmartAoE.ObserveTokenChange(fn)`, and read the 0 HP marker tags it has used with `SmartAoE.ZeroHPMarkers()`. HealthColors uses both.',
+      body: 'Mods can react to SmartAoE’s token changes with `SmartAoE.ObserveTokenChange(fn)`, and read the 0 HP marker tags it has used with `SmartAoE.ZeroHPMarkers()`. HealthColors uses both. For Mods that only listen to TokenMod, turn on the Damage through TokenMod setting. ScriptCards triggers also need the attribute `listen_to_tokenmod` set to `1` on the `ScriptCards_Triggers` character.',
     },
     tips: {
       heading: 'Tips and known limitations',

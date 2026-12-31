@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Только Мастер',
       },
     },
+    useTokenMod: {
+      label: 'Урон через TokenMod',
+      desc: 'Применять урон, лечение и маркеры командой !token-mod, чтобы их видели моды, которые слушают только TokenMod, например триггер change:graphic в ScriptCards. Нужен мод TokenMod. Не включайте, если это не требуется.',
+    },
     defaultParameters: {
       label: 'Параметры по умолчанию',
       hint: 'введите none для сброса',
@@ -271,6 +275,12 @@ const TRANSLATION = {
     slotLevel: 'Для {name} напишите от --slot|{level} до --slot|9, --slot|ask, чтобы вас спросили, или --slot|none.',
     slotNotUsed: '{name} не тратит здесь ячейку заклинаний. Для любой другой цены используйте --resource.',
     slotGone: 'Этот вопрос слишком старый, или область уже размещена. Выберите заклинание ещё раз.',
+    noTokenMod:
+      '«Урон через TokenMod» включён, но TokenMod не установлен, поэтому SmartAoE применяет урон сам. Установите TokenMod или выключите настройку.',
+    tokenModSilent:
+      'TokenMod не ответил, поэтому SmartAoE применил урон сам. Проверьте, что TokenMod работает, или выключите «Урон через TokenMod».',
+    tokenModLoop:
+      '{name}: больше 10 изменений за минуту, возможно, триггер запускает сам себя. Чтобы остановить это, SmartAoE применил последнее изменение без TokenMod.',
     notEnoughUp: 'Недостаточно {alias}! {alias} использовано = {current} из {limit}, стоимость = {cost}',
     notEnoughDown: 'Недостаточно {alias}! Текущее {alias} = {current}, стоимость = {cost}',
     createFailed: 'Roll20 не смог создать рисунок AoE, поэтому AoE не создан.',
@@ -569,7 +579,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Другие моды',
-      body: 'Моды могут реагировать на изменения токенов SmartAoE через `SmartAoE.ObserveTokenChange(fn)` и читать использованные им теги маркера «0 хитов» через `SmartAoE.ZeroHPMarkers()`. HealthColors использует оба.',
+      body: 'Моды могут реагировать на изменения токенов SmartAoE через `SmartAoE.ObserveTokenChange(fn)` и читать использованные им теги маркера «0 хитов» через `SmartAoE.ZeroHPMarkers()`. HealthColors использует оба. Для модов, которые слушают только TokenMod, включите настройку Урон через TokenMod. Триггерам ScriptCards нужен также атрибут `listen_to_tokenmod` со значением `1` у персонажа `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Советы и известные ограничения',

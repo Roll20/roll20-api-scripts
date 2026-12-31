@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Le MJ seulement',
       },
     },
+    useTokenMod: {
+      label: 'Dégâts via TokenMod',
+      desc: 'Applique les dégâts, les soins et les marqueurs avec une commande !token-mod, pour que les Mods qui n’écoutent que TokenMod les voient, comme un déclencheur change:graphic de ScriptCards. Nécessite le Mod TokenMod. Laissez désactivé si vous n’en avez pas besoin.',
+    },
     defaultParameters: {
       label: 'Paramètres par défaut',
       hint: 'tapez none pour effacer',
@@ -277,6 +281,12 @@ const TRANSLATION = {
     slotLevel: 'Écrivez --slot|{level} à --slot|9 pour {name}, --slot|ask pour qu’on vous demande, ou --slot|none.',
     slotNotUsed: '{name} n’utilise pas d’emplacement de sort ici. Pour tout autre coût, utilisez --resource.',
     slotGone: 'Cette question est trop ancienne, ou sa zone a déjà été placée. Choisissez à nouveau le sort.',
+    noTokenMod:
+      '« Dégâts via TokenMod » est activé, mais TokenMod n’est pas installé, donc SmartAoE applique lui-même les dégâts. Installez TokenMod ou désactivez le réglage.',
+    tokenModSilent:
+      'TokenMod n’a pas répondu, donc SmartAoE a appliqué lui-même les dégâts. Vérifiez que TokenMod fonctionne, ou désactivez « Dégâts via TokenMod ».',
+    tokenModLoop:
+      '{name} a changé plus de 10 fois en une minute ; un déclencheur se déclenche peut-être lui-même. SmartAoE a appliqué le dernier changement sans TokenMod pour l’arrêter.',
     notEnoughUp: 'Pas assez de {alias} ! {alias} utilisé = {current} sur {limit}, coût = {cost}',
     notEnoughDown: 'Pas assez de {alias} ! {alias} actuel = {current}, coût = {cost}',
     createFailed: 'Roll20 n’a pas pu créer le dessin de la zone : la zone n’a pas été créée.',
@@ -580,7 +590,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Autres Mods',
-      body: 'Les Mods peuvent réagir aux changements de jetons faits par SmartAoE avec `SmartAoE.ObserveTokenChange(fn)`, et lire les marqueurs de 0 PV qu’il a utilisés avec `SmartAoE.ZeroHPMarkers()`. HealthColors utilise les deux.',
+      body: 'Les Mods peuvent réagir aux changements de jetons faits par SmartAoE avec `SmartAoE.ObserveTokenChange(fn)`, et lire les marqueurs de 0 PV qu’il a utilisés avec `SmartAoE.ZeroHPMarkers()`. HealthColors utilise les deux. Pour les Mods qui n’écoutent que TokenMod, activez le réglage Dégâts via TokenMod. Les déclencheurs de ScriptCards ont aussi besoin de l’attribut `listen_to_tokenmod` à `1` sur le personnage `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Conseils et limites connues',

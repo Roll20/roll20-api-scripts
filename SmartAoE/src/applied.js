@@ -4,12 +4,22 @@
 
 import { buildButtonGrid, buildButtonRows, buildMessageCard, buildSecondaryButton, sayError, sayLine } from './chat.js';
 import { scriptName } from './constants.js';
-import { addStatusMarkers, applyDamage, markerTag, splitStatusMarkers } from './damage.js';
+import {
+  addStatusMarkers,
+  applyDamage,
+  markerTag,
+  planDamage,
+  rememberZeroHPMarkers,
+  splitStatusMarkers,
+  withMarkers,
+  withoutMarkers,
+} from './damage.js';
 import { getCaller } from './help.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
-import { forgetRemoved, removedLayer, sendRemovedCard } from './removed.js';
+import { forgetRemoved, keepRemoved, removedLayer, sendRemovedCard } from './removed.js';
 import { getState } from './state.js';
 import { queryText, tr } from './text.js';
+import { changeThroughTokenMod, inTurn, usesTokenMod } from './tokenmod.js';
 
 /** How many results cards are kept. The buttons of an older one say that it is too old. */
 export const MAX_CARDS = 30;
@@ -101,6 +111,47 @@ const applyTarget = function (card, target) {
 };
 
 /**
+ * Applies one stored result as applyTarget does, but as one change made by TokenMod (tokenmod.js), so that whoever
+ * listens to TokenMod hears of the damage and the markers together, once.
+ *
+ * @param {object} card - The stored card.
+ * @param {object} target - The target's stored result.
+ * @returns {Promise<string>} What happened, for chat.
+ */
+const applyThroughTokenMod = async function (card, target) {
+  const tok = getObj('graphic', target.id);
+  if (!tok) {
+    return tr('messages.tokenGone', { name: target.name });
+  }
+  rememberZeroHPMarkers(card.zeroHPmarker); //before the marker is added, so observers can recognise it
+  const before = readToken(tok, card.bars);
+  const { newHP, text } = planDamage(tok, target.name, card.bars, target.damage);
+  const lastHP = newHP[card.bars.length - 1];
+  let markers = withMarkers(before.markers, target.marker);
+  if (lastHP === 0) markers = withMarkers(markers, card.zeroHPmarker);
+  else if (lastHP > 0) markers = withoutMarkers(markers, card.zeroHPmarker);
+  //a bar that is blank or text counts as 0, and is left as it is when nothing changes
+  const after = card.bars.map((bar, i) =>
+    newHP[i] === undefined || newHP[i] === barNumber(before.bars[i]) ? before.bars[i] : newHP[i],
+  );
+  const changes = Object.fromEntries(card.bars.map((bar, i) => [`bar${bar}_value`, after[i]]));
+  if (markers.length !== before.markers.length || markers.some((m) => !before.markers.includes(m))) {
+    changes.statusmarkers = markers.join(',');
+  }
+  const remove = card.removeAtZero && lastHP === 0;
+  const hidden = remove && removedLayer(target.id) === undefined;
+  if (remove) Object.assign(changes, keepRemoved(tok));
+  target.applied = { bars: card.bars.map((bar, i) => [bar, before.bars[i], after[i]]), added: [], taken: [], hidden };
+  await changeThroughTokenMod(tok, changes);
+  if (remove) toBack(tok);
+  //read again: a Mod that heard of the change may have added a marker of its own, which Undo takes off too
+  const now = splitStatusMarkers(tok.get('statusmarkers'));
+  target.applied.added = now.filter((m) => !before.markers.includes(m));
+  target.applied.taken = before.markers.filter((m) => !now.includes(m));
+  return target.note ? `${text} (${target.note})` : text;
+};
+
+/**
  * A bar's value once a change to it is taken back. Damage or healing since then is kept: only the amount this change
  * made is reversed, never below 0 or above the bar's maximum (or the value it had, if that was higher).
  *
@@ -135,19 +186,15 @@ const markersUndone = function (tok, applied, zeroTags) {
 };
 
 /**
- * Undoes one applied result: its damage or healing, its markers, and the token's removal at 0 HP.
+ * What to change to undo one applied result: its damage or healing, its markers, and the token's removal at 0 HP.
  *
  * @param {object} card - The stored card.
- * @param {object} target - The target's stored result.
- * @returns {string} What happened, for chat.
+ * @param {object} target - The target's stored result, applied.
+ * @param {object} tok - Its token.
+ * @returns {object} Properties and their new values.
  */
-const undoTarget = function (card, target) {
+const undoChanges = function (card, target, tok) {
   const { applied } = target;
-  const tok = getObj('graphic', target.id);
-  if (!tok) {
-    return tr('messages.tokenGone', { name: target.name });
-  }
-  const prevTok = tokenSnapshot(tok);
   const changes = {};
   applied.bars.forEach((change) => {
     if (String(change[1]) !== String(change[2])) {
@@ -163,12 +210,48 @@ const undoTarget = function (card, target) {
     changes.layer = layer;
     forgetRemoved(target.id);
   }
+  return changes;
+};
+
+/**
+ * Undoes one applied result.
+ *
+ * @param {object} card - The stored card.
+ * @param {object} target - The target's stored result.
+ * @returns {string} What happened, for chat.
+ */
+const undoTarget = function (card, target) {
+  const tok = getObj('graphic', target.id);
+  if (!tok) {
+    return tr('messages.tokenGone', { name: target.name });
+  }
+  const prevTok = tokenSnapshot(tok);
+  const changes = undoChanges(card, target, tok);
   tok.set(changes);
-  if (layer !== undefined) {
+  if (changes.layer !== undefined) {
     toFront(tok); //it was put at the back of the map layer
   }
   notifyObservers('tokenChange', tok, prevTok);
   target.applied = null;
+  return tr('messages.undone', { name: target.name });
+};
+
+/**
+ * Undoes one applied result as undoTarget does, through TokenMod.
+ *
+ * @param {object} card - The stored card.
+ * @param {object} target - The target's stored result.
+ * @returns {Promise<string>} What happened, for chat.
+ */
+const undoThroughTokenMod = async function (card, target) {
+  const tok = getObj('graphic', target.id);
+  if (!tok) {
+    return tr('messages.tokenGone', { name: target.name });
+  }
+  const changes = undoChanges(card, target, tok);
+  target.applied = null;
+  await changeThroughTokenMod(tok, changes);
+  if (changes.layer !== undefined) toFront(tok);
   return tr('messages.undone', { name: target.name });
 };
 
@@ -209,26 +292,51 @@ const linesCard = function (card, lines, scope, undone) {
 const indexesFor = (card, gm) => card.targets.map((t, i) => (t.gm === gm ? i : -1)).filter((i) => i >= 0);
 
 /**
- * Applies or undoes some of a card's results and says what happened, on the public card's side or the GM's.
+ * Says what happened to some of a card's results, on the public card's side or the GM's, and asks the GM about the
+ * tokens removed at 0 HP.
+ *
+ * @param {object} card - The stored card.
+ * @param {{index: number, text: string}[]} lines - What happened to each target, all public or all the GM's.
+ * @param {boolean} undo - Whether they were undone.
+ */
+const reportTargets = function (card, lines, undo) {
+  const { gm } = card.targets[lines[0].index];
+  const html = linesCard(card, lines, gm ? 'gm' : 'all', undo);
+  sendChat(scriptName, `${gm ? '/w gm' : card.whisperString} ${html}`.trim());
+  if (!undo) {
+    sendRemovedCard(
+      lines
+        .map(({ index }) => card.targets[index])
+        .filter((t) => t.applied?.hidden)
+        .map((t) => t.id),
+    );
+  }
+};
+
+/**
+ * Applies or undoes some of a card's results and says what happened. Through TokenMod this takes a moment, so it is
+ * done in turn, and a result that an earlier click has dealt with by then is passed over.
  *
  * @param {object} card - The stored card.
  * @param {number[]} indexes - Target numbers, all public or all the GM's.
  * @param {boolean} [undo] - Whether to undo.
  */
 const runTargets = function (card, indexes, undo = false) {
-  const run = undo ? undoTarget : applyTarget;
-  const lines = indexes.map((index) => ({ index, text: run(card, card.targets[index]) }));
-  const { gm } = card.targets[indexes[0]];
-  const html = linesCard(card, lines, gm ? 'gm' : 'all', undo);
-  sendChat(scriptName, `${gm ? '/w gm' : card.whisperString} ${html}`.trim());
-  if (!undo) {
-    sendRemovedCard(
-      indexes
-        .map((i) => card.targets[i])
-        .filter((t) => t.applied?.hidden)
-        .map((t) => t.id),
-    );
+  if (!usesTokenMod()) {
+    const run = undo ? undoTarget : applyTarget;
+    const lines = indexes.map((index) => ({ index, text: run(card, card.targets[index]) }));
+    reportTargets(card, lines, undo);
+    return;
   }
+  inTurn(async () => {
+    const run = undo ? undoThroughTokenMod : applyThroughTokenMod;
+    const lines = [];
+    for (const index of indexes) {
+      const target = card.targets[index];
+      if (Boolean(target.applied) === undo) lines.push({ index, text: await run(card, target) });
+    }
+    if (lines.length > 0) reportTargets(card, lines, undo);
+  });
 };
 
 /**

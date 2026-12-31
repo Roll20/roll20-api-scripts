@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Só o Mestre',
       },
     },
+    useTokenMod: {
+      label: 'Dano pelo TokenMod',
+      desc: 'Aplica dano, cura e marcadores com um comando !token-mod, para que os Mods que só escutam o TokenMod os vejam, como um gatilho change:graphic do ScriptCards. Precisa do Mod TokenMod. Deixe desligado se não precisar.',
+    },
     defaultParameters: {
       label: 'Parâmetros padrão',
       hint: 'digite none para limpar',
@@ -274,6 +278,12 @@ const TRANSLATION = {
     slotLevel: 'Escreva de --slot|{level} a --slot|9 para {name}, --slot|ask para ser perguntado, ou --slot|none.',
     slotNotUsed: '{name} não usa um espaço de magia aqui. Para qualquer outro custo, use --resource.',
     slotGone: 'Essa pergunta é antiga demais, ou a área dela já foi colocada. Escolha a magia de novo.',
+    noTokenMod:
+      '“Dano pelo TokenMod” está ligado, mas o TokenMod não está instalado, então o SmartAoE aplica o dano por conta própria. Instale o TokenMod ou desligue a configuração.',
+    tokenModSilent:
+      'O TokenMod não respondeu, então o SmartAoE aplicou o dano por conta própria. Verifique se o TokenMod está funcionando ou desligue “Dano pelo TokenMod”.',
+    tokenModLoop:
+      '{name} mudou mais de 10 vezes em um minuto, então um gatilho pode estar disparando a si mesmo. O SmartAoE aplicou a última mudança sem o TokenMod para interromper isso.',
     notEnoughUp: '{alias} insuficiente! {alias} usado = {current} de {limit}, custo = {cost}',
     notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
     createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, então a AoE não foi criada.',
@@ -574,7 +584,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Outros Mods',
-      body: 'Mods podem reagir às alterações de token do SmartAoE com `SmartAoE.ObserveTokenChange(fn)` e ler as tags de marcador de 0 PV que ele usou com `SmartAoE.ZeroHPMarkers()`. O HealthColors usa os dois.',
+      body: 'Mods podem reagir às alterações de token do SmartAoE com `SmartAoE.ObserveTokenChange(fn)` e ler as tags de marcador de 0 PV que ele usou com `SmartAoE.ZeroHPMarkers()`. O HealthColors usa os dois. Para Mods que só escutam o TokenMod, ligue a configuração Dano pelo TokenMod. Os gatilhos do ScriptCards também precisam do atributo `listen_to_tokenmod` com o valor `1` no personagem `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Dicas e limitações conhecidas',

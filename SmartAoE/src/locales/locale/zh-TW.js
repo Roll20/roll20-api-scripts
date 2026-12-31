@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: '僅 GM',
       },
     },
+    useTokenMod: {
+      label: '透過 TokenMod 造成傷害',
+      desc: '以 !token-mod 指令套用傷害、治療和標記，讓只監聽 TokenMod 的 Mod 也能得知，例如 ScriptCards 的 change:graphic 觸發器。需要 TokenMod 這個 Mod。不需要時請保持關閉。',
+    },
     defaultParameters: {
       label: '預設參數',
       hint: '輸入 none 可清除',
@@ -254,6 +258,12 @@ const TRANSLATION = {
     slotLevel: '{name} 請寫 --slot|{level} 到 --slot|9、要詢問時寫 --slot|ask，或寫 --slot|none。',
     slotNotUsed: '{name} 在此不使用法術位。其他消耗請使用 --resource。',
     slotGone: '這個問題太舊，或其範圍已經放置。請重新選擇法術。',
+    noTokenMod:
+      '「透過 TokenMod 造成傷害」已開啟，但未安裝 TokenMod，因此由 SmartAoE 自行套用傷害。請安裝 TokenMod 或關閉此設定。',
+    tokenModSilent:
+      'TokenMod 沒有回應，因此由 SmartAoE 自行套用傷害。請確認 TokenMod 正在執行，或關閉「透過 TokenMod 造成傷害」。',
+    tokenModLoop:
+      '{name} 在一分鐘內變更超過 10 次，可能有觸發器在觸發自己。為了停止它，SmartAoE 不經 TokenMod 套用了最後一次變更。',
     notEnoughUp: '{alias} 不足！已使用 {alias} = {current}／{limit}，消耗 = {cost}',
     notEnoughDown: '{alias} 不足！目前 {alias} = {current}，消耗 = {cost}',
     createFailed: 'Roll20 無法建立 AoE 圖形，因此未建立 AoE。',
@@ -514,7 +524,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: '其他 Mod',
-      body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的指示物變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。',
+      body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的指示物變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。對於只監聽 TokenMod 的 Mod，請開啟「透過 TokenMod 造成傷害」設定。ScriptCards 觸發器還需要在角色 `ScriptCards_Triggers` 上將屬性 `listen_to_tokenmod` 設為 `1`。',
     },
     tips: {
       heading: '提示與已知限制',

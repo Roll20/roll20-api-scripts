@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Nur der SL',
       },
     },
+    useTokenMod: {
+      label: 'Schaden über TokenMod',
+      desc: 'Wendet Schaden, Heilung und Marker mit einem !token-mod-Befehl an, damit Mods sie sehen, die nur auf TokenMod hören, etwa ein change:graphic-Auslöser von ScriptCards. Benötigt den Mod TokenMod. Lass es aus, wenn du es nicht brauchst.',
+    },
     defaultParameters: {
       label: 'Standardparameter',
       hint: 'zum Leeren none eingeben',
@@ -275,6 +279,12 @@ const TRANSLATION = {
     slotLevel: 'Schreibe für {name} --slot|{level} bis --slot|9, --slot|ask, um gefragt zu werden, oder --slot|none.',
     slotNotUsed: '{name} verbraucht hier keinen Zauberplatz. Nutze --resource für alles andere, was es kostet.',
     slotGone: 'Diese Frage ist zu alt, oder ihr Bereich wurde schon platziert. Wähle den Zauber noch einmal.',
+    noTokenMod:
+      '„Schaden über TokenMod“ ist an, aber TokenMod ist nicht installiert, daher wendet SmartAoE den Schaden selbst an. Installiere TokenMod oder schalte die Einstellung aus.',
+    tokenModSilent:
+      'TokenMod hat nicht geantwortet, daher hat SmartAoE den Schaden selbst angewendet. Prüfe, ob TokenMod läuft, oder schalte „Schaden über TokenMod“ aus.',
+    tokenModLoop:
+      '{name} hat sich mehr als 10-mal in einer Minute geändert; vielleicht löst sich ein Auslöser selbst aus. SmartAoE hat die letzte Änderung ohne TokenMod angewendet, um das zu stoppen.',
     notEnoughUp: 'Nicht genug {alias}! {alias} verbraucht = {current} von {limit}, Kosten = {cost}',
     notEnoughDown: 'Nicht genug {alias}! Aktuell {alias} = {current}, Kosten = {cost}',
     createFailed: 'Roll20 konnte die AoE-Zeichnung nicht erstellen, daher wurde der AoE nicht erstellt.',
@@ -586,7 +596,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Andere Mods',
-      body: 'Mods können mit `SmartAoE.ObserveTokenChange(fn)` auf Token-Änderungen durch SmartAoE reagieren und mit `SmartAoE.ZeroHPMarkers()` die verwendeten 0-TP-Marker auslesen. HealthColors nutzt beides.',
+      body: 'Mods können mit `SmartAoE.ObserveTokenChange(fn)` auf Token-Änderungen durch SmartAoE reagieren und mit `SmartAoE.ZeroHPMarkers()` die verwendeten 0-TP-Marker auslesen. HealthColors nutzt beides. Für Mods, die nur auf TokenMod hören, schalte die Einstellung Schaden über TokenMod ein. Auslöser von ScriptCards brauchen außerdem das Attribut `listen_to_tokenmod` mit dem Wert `1` beim Charakter `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Tipps und bekannte Einschränkungen',

@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Kun GM',
       },
     },
+    useTokenMod: {
+      label: 'Skade gennem TokenMod',
+      desc: 'Giv skade, helbredelse og markører med en !token-mod-kommando, så Mods, der kun lytter til TokenMod, ser dem, f.eks. en change:graphic-udløser i ScriptCards. Kræver Mod’en TokenMod. Lad den være slået fra, hvis du ikke har brug for den.',
+    },
     defaultParameters: {
       label: 'Standardparametre',
       hint: 'skriv none for at rydde',
@@ -271,6 +275,12 @@ const TRANSLATION = {
     slotLevel: 'Skriv --slot|{level} til --slot|9 for {name}, --slot|ask for at blive spurgt, eller --slot|none.',
     slotNotUsed: '{name} bruger ikke en besværgelsesplads her. Brug --resource til alt andet, den koster.',
     slotGone: 'Det spørgsmål er for gammelt, eller området er allerede placeret. Vælg besværgelsen igen.',
+    noTokenMod:
+      '“Skade gennem TokenMod” er slået til, men TokenMod er ikke installeret, så SmartAoE giver selv skaden. Installer TokenMod, eller slå indstillingen fra.',
+    tokenModSilent:
+      'TokenMod svarede ikke, så SmartAoE gav selv skaden. Tjek, at TokenMod kører, eller slå “Skade gennem TokenMod” fra.',
+    tokenModLoop:
+      '{name} ændrede sig mere end 10 gange på et minut, så en udløser udløser måske sig selv. SmartAoE lavede den sidste ændring uden TokenMod for at stoppe det.',
     notEnoughUp: 'Ikke nok {alias}! {alias} brugt = {current} af {limit}, pris = {cost}',
     notEnoughDown: 'Ikke nok {alias}! Nuværende {alias} = {current}, pris = {cost}',
     createFailed: 'Roll20 kunne ikke lave AoE-tegningen, så AoE’en blev ikke lavet.',
@@ -570,7 +580,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Andre Mods',
-      body: 'Mods kan reagere på SmartAoEs tokenændringer med `SmartAoE.ObserveTokenChange(fn)`, og læse de 0 HP-markører, den har brugt, med `SmartAoE.ZeroHPMarkers()`. HealthColors bruger begge.',
+      body: 'Mods kan reagere på SmartAoEs tokenændringer med `SmartAoE.ObserveTokenChange(fn)`, og læse de 0 HP-markører, den har brugt, med `SmartAoE.ZeroHPMarkers()`. HealthColors bruger begge. Til Mods, der kun lytter til TokenMod: slå indstillingen Skade gennem TokenMod til. Udløsere i ScriptCards kræver også attributten `listen_to_tokenmod` med værdien `1` på karakteren `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Tips og kendte begrænsninger',

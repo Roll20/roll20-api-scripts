@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Vain pelinjohtaja',
       },
     },
+    useTokenMod: {
+      label: 'Vahinko TokenModin kautta',
+      desc: 'Tee vahinko, parannus ja merkit !token-mod-komennolla, jotta vain TokenModia kuuntelevat Modit näkevät ne, kuten ScriptCardsin change:graphic-laukaisin. Vaatii TokenMod-Modin. Jätä pois päältä, jos et tarvitse sitä.',
+    },
     defaultParameters: {
       label: 'Oletusparametrit',
       hint: 'tyhjennä kirjoittamalla none',
@@ -264,6 +268,12 @@ const TRANSLATION = {
       'Kirjoita loitsulle {name} --slot|{level} – --slot|9, --slot|ask, jos haluat että kysytään, tai --slot|none.',
     slotNotUsed: '{name} ei käytä loitsupaikkaa tässä. Käytä muuhun hintaan valintaa --resource.',
     slotGone: 'Kysymys on liian vanha, tai sen alue on jo asetettu. Valitse loitsu uudelleen.',
+    noTokenMod:
+      '”Vahinko TokenModin kautta” on päällä, mutta TokenModia ei ole asennettu, joten SmartAoE tekee vahingon itse. Asenna TokenMod tai poista asetus käytöstä.',
+    tokenModSilent:
+      'TokenMod ei vastannut, joten SmartAoE teki vahingon itse. Tarkista, että TokenMod on käynnissä, tai poista käytöstä ”Vahinko TokenModin kautta”.',
+    tokenModLoop:
+      '{name} muuttui yli 10 kertaa minuutissa, joten laukaisin saattaa laukaista itsensä. SmartAoE teki viimeisen muutoksen ilman TokenModia pysäyttääkseen sen.',
     notEnoughUp: 'Ei tarpeeksi: {alias}! {alias} käytetty = {current}/{limit}, hinta = {cost}',
     notEnoughDown: 'Ei tarpeeksi: {alias}! Nykyinen {alias} = {current}, hinta = {cost}',
     createFailed: 'Roll20 ei voinut luoda AoE-piirrosta, joten AoE:ta ei luotu.',
@@ -567,7 +577,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Muut Modit',
-      body: 'Modit voivat reagoida SmartAoE:n token-muutoksiin funktiolla `SmartAoE.ObserveTokenChange(fn)` ja lukea sen käyttämät 0 HP -merkkitunnisteet funktiolla `SmartAoE.ZeroHPMarkers()`. HealthColors käyttää molempia.',
+      body: 'Modit voivat reagoida SmartAoE:n token-muutoksiin funktiolla `SmartAoE.ObserveTokenChange(fn)` ja lukea sen käyttämät 0 HP -merkkitunnisteet funktiolla `SmartAoE.ZeroHPMarkers()`. HealthColors käyttää molempia. Jos Modi kuuntelee vain TokenModia, ota käyttöön asetus Vahinko TokenModin kautta. ScriptCardsin laukaisimet tarvitsevat myös attribuutin `listen_to_tokenmod` arvolla `1` hahmolle `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Vinkit ja tunnetut rajoitukset',

@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Tylko MG',
       },
     },
+    useTokenMod: {
+      label: 'Obrażenia przez TokenMod',
+      desc: 'Zadawaj obrażenia, lecz i ustawiaj znaczniki poleceniem !token-mod, aby widziały je Mody, które słuchają tylko TokenMod, np. wyzwalacz change:graphic w ScriptCards. Wymaga Moda TokenMod. Zostaw wyłączone, jeśli tego nie potrzebujesz.',
+    },
     defaultParameters: {
       label: 'Parametry domyślne',
       hint: 'wpisanie none czyści parametry',
@@ -269,6 +273,12 @@ const TRANSLATION = {
     slotLevel: 'Dla {name} wpisz od --slot|{level} do --slot|9, --slot|ask, aby otrzymać pytanie, albo --slot|none.',
     slotNotUsed: '{name} nie zużywa tu komórki czaru. Do każdego innego kosztu użyj --resource.',
     slotGone: 'To pytanie jest zbyt stare albo jego obszar już umieszczono. Wybierz czar ponownie.',
+    noTokenMod:
+      '„Obrażenia przez TokenMod” są włączone, ale TokenMod nie jest zainstalowany, więc SmartAoE sam zadaje obrażenia. Zainstaluj TokenMod albo wyłącz ustawienie.',
+    tokenModSilent:
+      'TokenMod nie odpowiedział, więc SmartAoE sam zadał obrażenia. Sprawdź, czy TokenMod działa, albo wyłącz „Obrażenia przez TokenMod”.',
+    tokenModLoop:
+      '{name}: ponad 10 zmian w ciągu minuty, więc wyzwalacz może uruchamiać sam siebie. SmartAoE wprowadził ostatnią zmianę bez TokenMod, aby to zatrzymać.',
     notEnoughUp: 'Za mało {alias}! Zużyto {alias} = {current} z {limit}, koszt = {cost}',
     notEnoughDown: 'Za mało {alias}! Obecnie {alias} = {current}, koszt = {cost}',
     createFailed: 'Roll20 nie mógł utworzyć rysunku AoE, więc AoE nie zostało utworzone.',
@@ -568,7 +578,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Inne Mody',
-      body: 'Mody mogą reagować na zmiany żetonów przez SmartAoE za pomocą `SmartAoE.ObserveTokenChange(fn)` i odczytywać użyte przez niego tagi znacznika 0 PW za pomocą `SmartAoE.ZeroHPMarkers()`. HealthColors korzysta z obu.',
+      body: 'Mody mogą reagować na zmiany żetonów przez SmartAoE za pomocą `SmartAoE.ObserveTokenChange(fn)` i odczytywać użyte przez niego tagi znacznika 0 PW za pomocą `SmartAoE.ZeroHPMarkers()`. HealthColors korzysta z obu. Dla Modów, które słuchają tylko TokenMod, włącz ustawienie Obrażenia przez TokenMod. Wyzwalacze ScriptCards wymagają też atrybutu `listen_to_tokenmod` o wartości `1` u postaci `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Wskazówki i znane ograniczenia',

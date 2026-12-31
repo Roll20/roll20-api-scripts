@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Solo il GM',
       },
     },
+    useTokenMod: {
+      label: 'Danni tramite TokenMod',
+      desc: 'Applica danni, cure e segnalini con un comando !token-mod, così li vedono le Mod che ascoltano solo TokenMod, come un trigger change:graphic di ScriptCards. Richiede la Mod TokenMod. Lascialo disattivato se non ti serve.',
+    },
     defaultParameters: {
       label: 'Parametri predefiniti',
       hint: 'scrivi none per svuotare',
@@ -277,6 +281,12 @@ const TRANSLATION = {
     slotLevel: 'Scrivi da --slot|{level} a --slot|9 per {name}, --slot|ask per farti chiedere, o --slot|none.',
     slotNotUsed: '{name} non usa uno slot incantesimo qui. Per qualsiasi altro costo, usa --resource.',
     slotGone: 'Quella domanda è troppo vecchia, o la sua area è già stata piazzata. Scegli di nuovo l’incantesimo.',
+    noTokenMod:
+      '“Danni tramite TokenMod” è attivo, ma TokenMod non è installata, quindi SmartAoE applica i danni da sé. Installa TokenMod o disattiva l’impostazione.',
+    tokenModSilent:
+      'TokenMod non ha risposto, quindi SmartAoE ha applicato i danni da sé. Controlla che TokenMod sia in funzione, o disattiva “Danni tramite TokenMod”.',
+    tokenModLoop:
+      '{name} è cambiato più di 10 volte in un minuto, quindi forse un trigger attiva sé stesso. SmartAoE ha applicato l’ultima modifica senza TokenMod per fermarlo.',
     notEnoughUp: '{alias} insufficiente! {alias} usato = {current} di {limit}, costo = {cost}',
     notEnoughDown: '{alias} insufficiente! {alias} attuale = {current}, costo = {cost}',
     createFailed: 'Roll20 non è riuscito a creare il disegno dell’area, quindi l’area non è stata creata.',
@@ -586,7 +596,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Altre Mod',
-      body: 'Le Mod possono reagire alle modifiche ai token fatte da SmartAoE con `SmartAoE.ObserveTokenChange(fn)` e leggere i segnalini di 0 PF che ha usato con `SmartAoE.ZeroHPMarkers()`. HealthColors li usa entrambi.',
+      body: 'Le Mod possono reagire alle modifiche ai token fatte da SmartAoE con `SmartAoE.ObserveTokenChange(fn)` e leggere i segnalini di 0 PF che ha usato con `SmartAoE.ZeroHPMarkers()`. HealthColors li usa entrambi. Per le Mod che ascoltano solo TokenMod, attiva l’impostazione Danni tramite TokenMod. I trigger di ScriptCards hanno bisogno anche dell’attributo `listen_to_tokenmod` a `1` sul personaggio `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Consigli e limiti noti',

@@ -121,6 +121,10 @@ const TRANSLATION = {
         gm: 'Jen PJ',
       },
     },
+    useTokenMod: {
+      label: 'Zranění přes TokenMod',
+      desc: 'Použít zranění, léčení a značky příkazem !token-mod, aby je viděly Mody, které poslouchají jen TokenMod, například spouštěč change:graphic ve ScriptCards. Vyžaduje Mod TokenMod. Pokud to nepotřebuješ, nech vypnuté.',
+    },
     defaultParameters: {
       label: 'Výchozí parametry',
       hint: 'vymažeš je zadáním none',
@@ -268,6 +272,12 @@ const TRANSLATION = {
     slotLevel: 'Pro {name} napiš --slot|{level} až --slot|9, --slot|ask pro dotaz, nebo --slot|none.',
     slotNotUsed: '{name} zde nepoužívá pozici kouzla. Pro cokoli jiného, co stojí, použij --resource.',
     slotGone: 'Ta otázka je příliš stará, nebo už její oblast byla umístěna. Vyber kouzlo znovu.',
+    noTokenMod:
+      '„Zranění přes TokenMod“ je zapnuté, ale TokenMod není nainstalovaný, takže zranění použije přímo SmartAoE. Nainstaluj TokenMod, nebo nastavení vypni.',
+    tokenModSilent:
+      'TokenMod neodpověděl, takže zranění použil přímo SmartAoE. Zkontroluj, že TokenMod běží, nebo vypni „Zranění přes TokenMod“.',
+    tokenModLoop:
+      '{name} se za minutu změnil více než 10krát, takže spouštěč možná spouští sám sebe. SmartAoE použil poslední změnu bez TokenModu, aby to zastavil.',
     notEnoughUp: 'Nedostatek {alias}! Použito {alias} = {current} z {limit}, cena = {cost}',
     notEnoughDown: 'Nedostatek {alias}! Současně {alias} = {current}, cena = {cost}',
     createFailed: 'Roll20 nemohl vytvořit kresbu AoE, proto AoE nebylo vytvořeno.',
@@ -560,7 +570,7 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Jiné Mody',
-      body: 'Mody mohou reagovat na změny žetonů provedené SmartAoE pomocí `SmartAoE.ObserveTokenChange(fn)` a číst jím použité tagy značky 0 životů pomocí `SmartAoE.ZeroHPMarkers()`. HealthColors používá obojí.',
+      body: 'Mody mohou reagovat na změny žetonů provedené SmartAoE pomocí `SmartAoE.ObserveTokenChange(fn)` a číst jím použité tagy značky 0 životů pomocí `SmartAoE.ZeroHPMarkers()`. HealthColors používá obojí. Pro Mody, které poslouchají jen TokenMod, zapni nastavení Zranění přes TokenMod. Spouštěče ScriptCards potřebují také atribut `listen_to_tokenmod` s hodnotou `1` u postavy `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Tipy a známá omezení',
