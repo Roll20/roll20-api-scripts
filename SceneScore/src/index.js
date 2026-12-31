@@ -2,7 +2,7 @@
 // happens in the game. The SceneScore for Roll20 browser extension plays
 // Syrinscape and YouTube; this Mod decides what to play, and when.
 
-import { recallListeners } from './channels.js';
+import { recallListeners, scheduleChannels } from './channels.js';
 import { whisperError } from './chat.js';
 import { API_VERSION, COMMAND, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { handleCommand } from './commands.js';
@@ -16,6 +16,8 @@ import { updateBoard } from './soundboard.js';
 import { applyGlobalConfig, getState } from './state.js';
 import { tr } from './text.js';
 import { toText } from './utils.js';
+
+const PARLEY = '!parley';
 
 let started = false;
 
@@ -34,6 +36,9 @@ function onChat(msg) {
     const content = toText(msg.content);
     if (content === COMMAND || content.startsWith(`${COMMAND} `)) {
       handleCommand(msg);
+    } else if (content.startsWith(PARLEY)) {
+      // Its voices may have changed: there is no event for that.
+      scheduleChannels();
     }
   } catch (err) {
     log(`${SCRIPT_NAME}: ${err?.stack || err}`);
@@ -91,6 +96,8 @@ function start() {
   applyGlobalConfig();
   startRun();
   recallListeners();
+  // The Parley Mod may start after this one, and only then knows its voices.
+  scheduleChannels();
   startConductor();
   startEvents();
   on('chat:message', onChat);

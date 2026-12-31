@@ -36,6 +36,7 @@ A playlist is a small set of sounds. It can mix Syrinscape moods and elements, J
 - Background music plays one playlist at a time and stops when its trigger ends. Effects play over the top.
 - Each sound has its own volume, and can loop or play once. The whole playlist has a volume too.
 - Each sound has a channel: Music, Ambience, Effects or Voice. In the SceneScore extension, each listener can set how loud each channel is for them.
+- Voices from the Parley Mod are on the Voice channel by themselves, unless you choose another for the sound.
 - Volume in the menu sets how loud Syrinscape, the Jukebox and YouTube each are for everyone. The Jukebox volume covers only tracks that SceneScore plays.
 - A delay makes a sound start some seconds after the rest of its playlist, such as thunder after lightning.
 - A playlist can play all its sounds, or one at random.

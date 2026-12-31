@@ -1078,6 +1078,57 @@ test('only those who asked and are still here are told the channels, also after 
   );
 });
 
+test('the voices of the Parley Mod are on the voice channel', () => {
+  // Parley starts after SceneScore, and lists nothing until then.
+  const ids = [];
+  const game = createGame({ globals: { Parley: { voices: () => ids } } });
+  const track = game.add('jukeboxtrack', { title: 'in-clive-03-yes' });
+  game.run('ext channels', { playerid: 'p1' });
+  same(game.channels().at(-1), ['"Ada"', 'all', {}]);
+  ids.push('-Nvo1', track.id);
+  game.talk({ type: 'api', content: '!parley send 1', playerid: 'gm1' });
+  game.wait(400);
+  same(game.channels().at(-1), ['"Ada"', 'some', { voice: ['j-Nvo1', `j${track.id}`] }]);
+  // In a playlist it is still a voice, until the GM chooses another channel.
+  const list = playlist(game, 'effect', 'Clips', [`jukebox ${track.id}`]);
+  const from = game.chat.length;
+  game.wait(400);
+  same(game.channels(from), []);
+  game.run(`sound ${list} ${game.saved.playlists[0].sounds[0].id} channel effects`);
+  game.wait(400);
+  same(game.channels().at(-1), ['"Ada"', 'some', { effects: [`j${track.id}`] }]);
+  // A long list is sent in parts, which together hold everything.
+  for (let i = 0; i < 450; i += 1) {
+    ids.push(`-Nmany${i}`);
+  }
+  game.wait(400);
+  const before = game.chat.length;
+  game.run('ext channels', { playerid: 'p1' });
+  const parts = game
+    .channels(before)
+    .filter(([who]) => who === '"Ada"')
+    .slice(-3);
+  same(
+    parts.map(([, part]) => part),
+    ['all', 'some', 'some']
+  );
+  assert.equal(parts.flatMap(([, , sounds]) => sounds.voice || []).length, 451);
+});
+
+test('a Parley Mod that fails, or has no list, changes nothing', () => {
+  const broken = {
+    voices: () => {
+      throw new Error('no');
+    },
+  };
+  for (const Parley of [broken, {}]) {
+    const game = createGame({ globals: { Parley } });
+    playlist(game, 'background', 'Inn', ['mood 1']);
+    game.run('ext channels', { playerid: 'p1' });
+    same(game.channels().at(-1), ['"Ada"', 'all', { music: ['m1'] }]);
+  }
+});
+
 test('a channel moves to another game with its sound', () => {
   const game = createGame();
   const talk = playlist(game, 'effect', 'Talk', ['element 7', 'element 8']);

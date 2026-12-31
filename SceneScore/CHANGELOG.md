@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 ### Added
 
 - **Channels**: each sound is on the Music, Ambience, Effects or Voice channel, which the GM can change on the playlist's card. Sounds in background playlists start on Music, and sounds in effect playlists on Effects. With version 1.2.0 of the extension, each listener can set how loud each channel is for them.
+- Every voice recording of the Parley Mod is on the Voice channel, also when it is in no playlist. This needs a version of Parley that lists its voices. A channel the GM chooses for the sound still comes first.
 
 ## [1.1.0] - Unreleased
 
