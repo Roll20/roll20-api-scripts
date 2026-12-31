@@ -41,7 +41,7 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 
 ## Setup
 
-- [ ] Install `CRL.js` and save. The API console shows `-=> Customizable Roll Listener v2.3.0 … <=-` with no errors.
+- [ ] Install `CRL.js` and save. The API console shows `-=> Customizable Roll Listener v2.4.0 … <=-` with no errors.
 - [ ] A `!crl` command sent by another Mod (for example a ScriptCards `--@crl|list`) works, and its reply is whispered to the GM.
 - [ ] On a fresh install the GM receives the welcome card (Menu, New Listener, Help, Settings); each button works.
 - [ ] Restart the sandbox: no card. Turn on **Show the ready message at load** (Settings or the One-Click checkbox) and restart: the ready card appears; **Hide at load** turns it off.
@@ -92,6 +92,10 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 - [ ] `--speaker roller`: `/em` lines appear as the character who rolled.
 - [ ] Placeholders: `/em ${character} rolled ${total} with ${field:rname}`.
 - [ ] D&D 2014 sheet, speaking as the player: click an attack on the sheet, then roll it with `%{Name|repeating_attack_$0_attack}`. `${character}` is the character, not the player, and `${characterid}` is its ID both times.
+- [ ] A listener with `[Go](!crl help)`: pink by default, dark with `--buttons crl`, readable in light and dark themes, in a plain whisper and in a `{{…}}` roll template field.
+- [ ] With `--hide on`, the button's link is `!crl press` and a code, for a player and for the GM. Clicking it runs the command; so does clicking after a sandbox restart. A `&#63;{query}` in the command is asked, and its answer used.
+- [ ] As the GM, set off a listener that whispers the same button to `"${player}"` and to `gm`: one whisper arrives. As a player: the player and the GM get one each.
+- [ ] `${rollid}` is the same in every command of one trigger and new for the next. With SmartAoE 1.5.0 and `--once|${rollid}` in the player's and the GM's button, only the first click places the AoE, and the other person is told.
 - [ ] `--cooldown 10` waits ten seconds between triggers. `--stop on` stops later listeners.
 - [ ] A ScriptCards or Group Check output triggers listeners with **Listen to Other Mods** on, and not with it off.
 - [ ] A listener whose commands trigger itself (`--text hello --speaker roller --commands /em hello`) is switched off with a warning.

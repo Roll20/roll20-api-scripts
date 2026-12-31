@@ -2,7 +2,7 @@
 
 Run chat commands automatically when a matching roll or message appears in chat. Play a sound on a critical hit, roll on a fumble table on a natural 1, post a reminder when a character uses a certain attack, react to a rollable table result, and so on.
 
-- **Version:** 2.3.0
+- **Version:** 2.4.0
 - **Authors:** Scott C. (original), The Aaron (version 1.1 fixes), MidNiteShadow7 (version 2)
 - **Dependencies:** none
 - **Command:** `!crl` (GM only; other Mods such as ScriptCards can send it too, and replies go to the GM)
@@ -121,14 +121,16 @@ More about roll templates:
 
 ## Other Options
 
-| Option       | Meaning                                                                     |
-| ------------ | --------------------------------------------------------------------------- |
-| `--cooldown` | Seconds before the listener can trigger again.                              |
-| `--stop`     | `on` stops later listeners from triggering on the same message.             |
-| `--speaker`  | Send commands as `crl`, as the `roller`, or use the `default` setting.      |
-| `--enabled`  | `on` or `off`.                                                              |
-| `--name`     | Rename the listener.                                                        |
-| `--commands` | The commands to run, with lines separated by `\\`. Must be the last option. |
+| Option       | Meaning                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| `--cooldown` | Seconds before the listener can trigger again.                                                                 |
+| `--stop`     | `on` stops later listeners from triggering on the same message.                                                |
+| `--speaker`  | Send commands as `crl`, as the `roller`, or use the `default` setting.                                         |
+| `--buttons`  | How buttons look: `default`, `roll20` (pink) or `crl` (dark). See [Buttons in Commands](#buttons-in-commands). |
+| `--hide`     | `on` hides button commands from players, `off` leaves them, `default` uses the setting.                        |
+| `--enabled`  | `on` or `off`.                                                                                                 |
+| `--name`     | Rename the listener.                                                                                           |
+| `--commands` | The commands to run, with lines separated by `\\`. Must be the last option.                                    |
 
 Leave a value empty, or use `-`, to clear it.
 
@@ -142,6 +144,8 @@ These are replaced in a listener's commands when it triggers:
 | `${character}`   | The character name given in the roll, or the name in chat.                                                                                              |
 | `${characterid}` | The ID of the character who rolled, for when characters share a name. Empty when the sheet gives only a name and it could mean more than one character. |
 | `${player}`      | The player's display name.                                                                                                                              |
+| `${playerid}`    | The ID of the player who rolled. Empty when another Mod made the roll.                                                                                  |
+| `${rollid}`      | A code that is new each time the listener triggers, and the same in all of its commands.                                                                |
 | `${template}`    | The roll template name.                                                                                                                                 |
 | `${total}`       | The total of the roll that matched (or the first roll).                                                                                                 |
 | `${natural}`     | The natural d20 (or first die) of that roll.                                                                                                            |
@@ -150,6 +154,29 @@ These are replaced in a listener's commands when it triggers:
 | `${table}`       | Rollable table results of that roll.                                                                                                                    |
 | `${listener}`    | The listener's name.                                                                                                                                    |
 | `${field:name}`  | A roll template field, such as `${field:rname}`.                                                                                                        |
+
+## Buttons in Commands
+
+A listener can answer a roll with a chat button, written `[label](!command)`:
+
+```
+!crl new Fireball --fields title=Fireball Damage --buttons crl --commands /w "${player}" [Place Fireball](!smartaoe spell fireball --damageFormula1|${total})
+```
+
+**Button style** chooses how these buttons look: Roll20's own pink, or CRL's dark style. Set it for every listener with `!crl config buttonStyle crl`, or for one with `--buttons`.
+
+**Hide button commands** decides whether players can read what a button does. A player who looks closely at a button can find its command, with any damage total in it. With `!crl config hideButtonCommands on`, or `--hide on` for one listener, the button carries only a code and CRL keeps the command.
+
+- The label still shows. Leave `${total}` out of it to keep the total secret.
+- The sheet's own roll is not changed. If players should not see it, whisper that roll to the GM from the sheet.
+- Whispers that start `/w gm` keep their commands.
+- CRL sends a hidden command itself, so other Mods see it as coming from the API, not from the player. For SmartAoE, add `--selectedID|${characterid} --playerID|${playerid}`.
+- Queries and `@{selected|…}` or `@{target|…}` still work when they are written with `&#64;` in place of `@` and `&#63;` in place of `?`. They stay in the button, because Roll20 has to ask them when it is clicked.
+- CRL keeps the last 200 hidden buttons. An older one says that it is too old.
+
+When the player and the GM each get a button, both work. SmartAoE 1.5.0 and later can accept only the first click: add `--once|${rollid}` to both buttons, and whoever clicks later is told that the button is no longer available.
+
+When the player who rolled is a GM, a whisper to `"${player}"` is left out if the listener also whispers `gm` the same text or the same buttons, so the GM gets it once.
 
 ## Commands
 
@@ -172,13 +199,15 @@ These are replaced in a listener's commands when it triggers:
 
 ## Settings
 
-| Setting            | One-Click option               | Meaning                                                                                                                       |
-| ------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`          | —                              | Listening on or off.                                                                                                          |
-| `speaker`          | Send Commands As               | Send commands as `crl` (as version 1 did) or as the `roller`.                                                                 |
-| `listenToMods`     | Listen to Other Mods           | Whether chat sent by other mods can trigger listeners. CRL never reacts to its own chat.                                      |
-| `language`         | Language                       | Language for menus, messages and handouts.                                                                                    |
-| `showReadyMessage` | Show the ready message at load | Off by default. When on, a short GM card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. |
+| Setting              | One-Click option               | Meaning                                                                                                                       |
+| -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`            | —                              | Listening on or off.                                                                                                          |
+| `speaker`            | Send Commands As               | Send commands as `crl` (as version 1 did) or as the `roller`.                                                                 |
+| `buttonStyle`        | Button Style                   | How [buttons in commands](#buttons-in-commands) look: `roll20` (pink) or `crl` (dark).                                        |
+| `hideButtonCommands` | Hide button commands           | Off by default. Hides the commands behind buttons from players.                                                               |
+| `listenToMods`       | Listen to Other Mods           | Whether chat sent by other mods can trigger listeners. CRL never reacts to its own chat.                                      |
+| `language`           | Language                       | Language for menus, messages and handouts.                                                                                    |
+| `showReadyMessage`   | Show the ready message at load | Off by default. When on, a short GM card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. |
 
 When CRL is first installed it whispers the GM a welcome card. After that it says nothing at start-up unless **Show the ready message at load** is on (`!crl config showReadyMessage on`, or the One-Click checkbox); the ready card's **Hide at load** button turns it off again. Start-up notices, such as listeners restored from the store character, are always whispered.
 
@@ -216,7 +245,7 @@ Mods only see Beacon rolls in the newer (v1.5 / Experimental) Mod sandbox. Use `
 ## For Other Mods
 
 ```js
-CRL.version; // "2.3.0"
+CRL.version; // "2.4.0"
 CRL.analyse(msg); // how listeners see a chat message
 CRL.matches(msg); // names of the listeners a message would trigger
 CRL.onMatch(({ id, listener, message, verdict }) => {}); // called when a listener triggers

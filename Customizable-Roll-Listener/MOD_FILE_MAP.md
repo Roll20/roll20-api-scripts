@@ -59,14 +59,16 @@ A quick reference for where to find each feature in the source.
 
 ## Running Commands
 
-| Task                        | File             | Key function                  |
-| --------------------------- | ---------------- | ----------------------------- |
-| Placeholder values          | `src/actions.js` | `buildPlaceholderValues`      |
-| Replace placeholders        | `src/actions.js` | `fillPlaceholders`            |
-| Split into chat messages    | `src/actions.js` | `splitCommands`               |
-| Who commands are sent as    | `src/actions.js` | `resolveSpeaker`              |
-| Cooldown and firing history | `src/actions.js` | `isCoolingDown`, `recordFire` |
-| Send                        | `src/actions.js` | `runCommands`                 |
+| Task                          | File                  | Key function                   |
+| ----------------------------- | --------------------- | ------------------------------ |
+| Placeholder values            | `src/actions.js`      | `buildPlaceholderValues`       |
+| Replace placeholders          | `src/placeholders.js` | `fillPlaceholders`             |
+| Draw and hide buttons         | `src/buttons.js`      | `renderMessage`, `pressButton` |
+| Whispers a GM would get twice | `src/actions.js`      | `repeatedWhispers`             |
+| Split into chat messages      | `src/actions.js`      | `splitCommands`                |
+| Who commands are sent as      | `src/actions.js`      | `resolveSpeaker`               |
+| Cooldown and firing history   | `src/actions.js`      | `isCoolingDown`, `recordFire`  |
+| Send                          | `src/actions.js`      | `runCommands`                  |
 
 ## State & Storage
 

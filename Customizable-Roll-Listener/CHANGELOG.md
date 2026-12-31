@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from version 2.0.0; versions 1.0 and 1.1 used two-part numbers.
 
+## [2.4.0] - 2026-12-29
+
+### Added
+
+- **Button style** (`!crl config buttonStyle crl`, or `--buttons crl` for one listener) draws the `[label](!command)` buttons in listener commands in CRL's dark style. Roll20's pink stays the default. Thanks to Keith Curtis for the idea.
+- **Hide button commands** (`!crl config hideButtonCommands on`, or `--hide on` for one listener) lets the GM keep the command behind a button, and any damage total in it, out of the players' sight. The button carries only a code, and CRL keeps the command. Whispers to `gm` are not changed.
+- A `${playerid}` placeholder: the ID of the player who rolled.
+- A `${rollid}` placeholder: a code that is new each time the listener triggers. SmartAoE 1.5.0 uses it (`--once|${rollid}`) to let only the first of several buttons place an effect.
+
+### Fixed
+
+- A GM who rolls no longer gets the same button twice from a listener that whispers it to `${player}` and to `gm`. The whisper to the player is left out when the one to `gm` says the same or has the same buttons.
+
 ## [2.3.0] - 2026-12-28
 
 ### Added
