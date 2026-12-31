@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: SmartAoE
  * Script: SmartAoE.js
- * Version: 1.4.1
- * Built: 2026-12-28T20:05:33.424Z
+ * Version: 1.5.0
+ * Built: 2026-12-31T18:15:16.472Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17,7 +17,7 @@ const SmartAoEMod = (() => {
   const scriptName = 'SmartAoE';
   /** The character SmartAoE makes for its control token, and the default --controlTokName. */
   const defaultControlTokName = 'AoEControlToken';
-  const version = '1.4.1';
+  const version = '1.5.0';
   const schemaVersion = '0.1';
 
   const tokenMarkerURLs = {};
@@ -144,13 +144,19 @@ const SmartAoEMod = (() => {
    */
   const AOE_LAYERS = ['auto', 'map', 'tokens', 'foreground'];
 
+  /** Who can see the results card: the resultsTo setting, for an AoE without its own --whisperAll. */
+  const RESULTS_TO = ['everyone', 'caster', 'gm'];
+
   /** Default settings for new installs (stored at state.SmartAoE.config). */
   const DEFAULT_CONFIG = {
     language: 'en-US',
     spellRules: '2024',
+    spellSlots: false,
     showReadyMessage: false,
     controlTokColor: 'default',
     aoeLayer: 'auto',
+    resultsTo: 'everyone',
+    useTokenMod: false,
     defaultParameters: '',
   };
 
@@ -158,9 +164,12 @@ const SmartAoEMod = (() => {
   const USEROPTION_KEYS = [
     'language',
     'spellRules',
+    'spellSlots',
     'showReadyMessage',
     'controlTokColor',
     'aoeLayer',
+    'resultsTo',
+    'useTokenMod',
     'defaultParameters',
   ];
 
@@ -168,9 +177,12 @@ const SmartAoEMod = (() => {
   const SETTINGS = [
     ['language', 'locale'],
     ['spellRules', SPELL_RULES_OPTIONS],
+    ['spellSlots', 'boolean'],
     ['showReadyMessage', 'boolean'],
     ['controlTokColor', CONTROL_TOKEN_COLORS],
     ['aoeLayer', AOE_LAYERS],
+    ['resultsTo', RESULTS_TO],
+    ['useTokenMod', 'boolean'],
     ['defaultParameters', 'parameters'],
   ];
 
@@ -232,6 +244,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Bring terug',
       bringAllBack: 'Bring almal terug',
       evasion: 'Evasion',
+      giveBackSlot: 'Gee gleuf terug',
+      giveBack: 'Gee terug',
     },
     values: {
       on: 'Aan',
@@ -270,6 +284,10 @@ const SmartAoEMod = (() => {
           2024: '2024-reëls',
         },
       },
+      spellSlots: {
+        label: 'Towerspreukgleuwe',
+        desc: 'Vra watter towerspreukgleuf om te bestee wanneer ’n towerspreuk uit die sjabloonkieslys gekies word, en merk dit op die towenaar se blad af (D&D 5e-blaaie). “Geen gleuf” bestee niks. ’n Getikte opdrag bestee net ’n gleuf met --slot.',
+      },
       showReadyMessage: {
         label: 'Wys die gereed-boodskap by laai',
         desc: "Fluister die GM elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
@@ -300,6 +318,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokens',
           foreground: 'Voorgrond',
         },
+      },
+      resultsTo: {
+        label: 'Resultate gaan na',
+        desc: 'Wie die resultatekaart sien, met sy reddingsgooie, skade en Dien toe-knoppies. Kies “Net die GM” om alles daarvan vir die spelers weg te steek; hulle kan ook nie die knoppies gebruik nie. --whisperAll kies vir een AoE.',
+        options: {
+          everyone: 'Almal',
+          caster: 'Die towenaar se speler',
+          gm: 'Net die GM',
+        },
+      },
+      useTokenMod: {
+        label: 'Skade deur TokenMod',
+        desc: 'Pas skade, genesing en merkers met ’n !token-mod-opdrag toe, sodat Mods wat net na TokenMod luister dit sien, soos ’n ScriptCards change:graphic-sneller. Benodig die TokenMod-Mod. Laat dit af as jy dit nie nodig het nie.',
       },
       defaultParameters: {
         label: 'Verstekparameters',
@@ -335,6 +366,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Towerspreukgleuf vir {name}',
+      level: 'Vlak {level}',
+      slots: 'Vlak {level}-gleuwe',
+      none: 'Geen gleuf',
     },
     evasion: {
       evasion: 'Evasion',
@@ -389,6 +426,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} word by Dien alles toe uitgelaat',
       resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
       resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
+      notTriggered: '{alias}: {cost} gebruik vir ’n area wat verwyder is voordat dit geaktiveer is.',
+      gaveBack: '{alias}: {cost} teruggegee.',
+      nothingToGiveBack: '{alias}: niks om terug te gee nie, want niks is meer gebruik nie.',
       coneWidth: "Kon nie die keël se breedte uitwerk nie, dus word 'n 90°-keël gebruik.",
       coneFloat:
         "'n Keël begin by die towenaar en kan nie sweef nie, dus word 'n 90°-keël gebruik. Vir 'n D&D 5e-keël, gebruik --aoeType|5econe.",
@@ -422,12 +462,16 @@ const SmartAoEMod = (() => {
       noToken: 'Daar is geen token met die id {id} nie.',
       noTokenMaybeDeleted: 'Daar is geen token met die id {id} nie. Dit is dalk uitgevee, of die id is verkeerd.',
       apiNeedsIds: "Wanneer SmartAoE deur 'n ander Mod geroep word, moet dit beide --selectedID en --playerID deurgee.",
+      apiNoPlayer:
+        "Die AoE is nie gemaak nie: geen speler het die id \"{id}\" wat 'n ander Mod as --playerID gegee het nie. CRL se {sample} is leeg wanneer die gooi deur 'n Mod gemaak is en nie deur 'n speler nie.",
+      alreadyPlaced: 'Hierdie knoppie is nie meer beskikbaar nie: die AoE van hierdie gooi is reeds geplaas.',
+      once: "--once het 'n id nodig wat vir elke gooi nuut is, soos {sample} van CRL 2.4.0 of later.",
       noOrigin:
         "Kon nie die towenaar vanaf --selectedID vind nie. As 'n karakter-id deurgegee is, kyk op watter bladsy die spelerlint is.",
       manyTokens:
         '{name}: daar is {count} tokens op die bladsy. Kies die een wat die towerspreuk uitvoer en probeer dan weer.',
       saveDC:
-        "--dc is leeg, 0 of nie 'n getal nie, dus kan die reddingsgooi nie gegooi word nie. Skryf 'n getal, of die naam van 'n waarde op die towenaar se blad, soos --dc|spell_save_dc.",
+        "--dc is leeg, 0 of nie 'n getal nie, dus kan die reddingsgooi nie gegooi word nie. Skryf 'n getal, 'n som soos 13+4, of die naam van 'n waarde op die towenaar se blad, soos --dc|spell_save_dc.",
       saveDCSheet:
         "Kon nie 'n reddingsgooi-DC vir {caster} lees nie: \"{name}\" ontbreek, is leeg of is 0 op sy karakterblad. Kies 'n towenaar met daardie waarde, of skryf die DC as 'n getal.",
       resourceMissing: 'Hulpbron "{name}" is nie gevind nie.',
@@ -435,6 +479,18 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Die limiet vir {alias} ("{limit}") is nie gevind nie of is nie \'n getal nie{shown}.',
       resourceWrite:
         'Kon nie {alias} ("{name}") op die blad bywerk nie, dus is die AoE nie gemaak nie. Die blad laat Mods dalk nie toe om dit te verander nie.',
+      giveBackWrite: 'Kon nie {alias} ("{name}") teruggee nie. Die blad laat dalk nie toe dat Mods dit verander nie.',
+      giveBackGone: 'Daar is niks om terug te gee nie: dit is reeds teruggegee, of die boodskap is te oud.',
+      slotLevel: 'Skryf --slot|{level} tot --slot|9 vir {name}, --slot|ask om gevra te word, of --slot|none.',
+      slotNotUsed:
+        '{name} gebruik nie hier ’n towerspreukgleuf nie. Gebruik --resource vir enigiets anders wat dit kos.',
+      slotGone: 'Daardie vraag is te oud, of die area is reeds geplaas. Kies die towerspreuk weer.',
+      noTokenMod:
+        '“Skade deur TokenMod” is aan, maar TokenMod is nie geïnstalleer nie, dus pas SmartAoE self die skade toe. Installeer TokenMod, of skakel die instelling af.',
+      tokenModSilent:
+        'TokenMod het nie geantwoord nie, dus het SmartAoE self die skade toegepas. Kyk of TokenMod loop, of skakel “Skade deur TokenMod” af.',
+      tokenModLoop:
+        '{name} het meer as 10 keer in ’n minuut verander, so ’n sneller aktiveer homself dalk. SmartAoE het die laaste verandering sonder TokenMod toegepas om dit te stop.',
       notEnoughUp: 'Nie genoeg {alias} nie! {alias} gebruik = {current} van {limit}, koste = {cost}',
       notEnoughDown: 'Nie genoeg {alias} nie! Huidige {alias} = {current}, koste = {cost}',
       createFailed: 'Roll20 kon nie die AoE-tekening maak nie, dus is die AoE nie gemaak nie.',
@@ -463,6 +519,7 @@ const SmartAoEMod = (() => {
       turnValue: "Die waarde van --turnorder is nie 'n getal nie, dus word 0 gebruik.",
       turnFormula: "Die formule van --turnorder is nie 'n getal nie, dus word dit uitgelaat.",
       blockedBy: 'Onbekende --blockedBy-waarde. Gebruik walls, "walls, spread" of none.',
+      whisperAll: 'Onbekende --whisperAll-waarde. Gebruik gm, caster of everyone.',
       layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm, map of foreground.',
       ignore: 'Skryf --ignore as --ignore|attributeName,value.',
       unknownParameter: 'Onbekende parameter: --{name}.',
@@ -511,6 +568,7 @@ const SmartAoEMod = (() => {
         usage: [
           "Kieslys: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` by vir 'n ander lys), of die AoESpells-makro wat deur `!smartaoe spells macro` gemaak word.",
           'Een towerspreuk: `!smartaoe spell fireball`, met jou eie parameters daarna, byvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Towerspreukgleuwe: voeg `--slot|3` by om ’n gleuf van daardie vlak van die towenaar se blad te bestee, of `--slot|ask` om gevra te word. Skakel die instelling Towerspreukgleuwe aan sodat elke towerspreuk in die kieslys vra. Cantrips, klaskenmerke en Dragon’s Breath vra nooit. Pact Magic-gleuwe op die 2024-blad kan nie met `--slot` of `--resource` bestee word nie: die blad gee Mods geen naam daarvoor nie.',
           'As niks bygevoeg is nie, wys die uitslagkaart net wie binne die gebied is, met strepies in plaas van gooie.',
           "Towerspreuke gemerk ⟳ maak 'n area wat aanhou: aktiveer dit vir 'n wese wat dit binnegaan of sy beurt daarin begin met Trigger-Target (`!smartquery`). Die ander word verwyder sodra hulle geaktiveer is.",
           'Kubusse en sfere sweef: skuif die beheertoken om hulle te plaas. Uitstralings beweeg saam met die towenaar.',
@@ -583,6 +641,11 @@ const SmartAoEMod = (() => {
             def: 'volgens die instelling',
           },
           ids: { values: 'towenaar se token-id / beherende speler se id (vir roepe vanaf ander Mods)', def: 'keuse' },
+          once: {
+            values:
+              '’n id waarmee net een AoE gemaak kan word, sodat net die eerste klik die effek plaas wanneer verskeie knoppies dieselfde effek aanbied; CRL gee een vir elke gooi',
+            def: 'geen',
+          },
           controlTokName: { values: 'karakter wie se verstek-token gebruik word, of self', def: 'AoEControlToken' },
           controlTokSize: { values: "grootte in blokkies / kant van 'n veelkantige token", def: '1 / verstek' },
           controlTokColor: {
@@ -603,8 +666,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
           dc: {
             values:
-              "reddingsgooi-DC, of 'n waarde op die towenaar se blad soos spell_save_dc / 5eSTR…5eCHA of 'n formule (<<…>> en a{…} gooi per teiken)",
-            def: '0 / geen',
+              "reddingsgooi-DC: 'n getal, 'n som soos 13+4, of 'n waarde op die towenaar se blad soos spell_save_dc",
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              "'n reddingsgooi op naam: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20-blad); pfcFORT, pfcREF, pfcWILL (Pathfinder Community-blad); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20-blad). Of 'n formule van jou eie: <<…>> en a{…} gooi per teiken, maar [[…]] word net een keer gegooi, so elke teiken kry dieselfde uitslag",
+            def: 'geen',
           },
           noSave: {
             values:
@@ -617,7 +685,7 @@ const SmartAoEMod = (() => {
             def: 'volgens die reddingsgooi / auto',
           },
           damageFormula: {
-            values: 'getal of gooi elk; negatief genees; formule 2 kan alleen gebruik word',
+            values: 'getal of gooi elk, tot 10 formules; negatief genees; enige een kan alleen gebruik word',
             def: 'geen',
           },
           damageType: { values: 'skadetipe van elke formule', def: 'geen' },
@@ -634,6 +702,16 @@ const SmartAoEMod = (() => {
               "attrName, cost, alias, limit: 'n hulpbron (bv. 'n towerspreukgleuf) wat die towenaar bestee. Dit tel af na 0, of met 'n limiet ('n getal, max of 'n eienskap) tel dit op tot daar. Towerspreukgleuwe op die 2024-blad (lvlN_slots_expended) tel op tot lvlN_slots_total sonder 'n limiet",
             def: 'koste 1',
           },
+          slot: {
+            values:
+              'net met !smartaoe spell: die vlak van die towerspreukgleuf om te bestee (3), ask om gevra te word, of none. As die area verwyder word voordat dit geaktiveer is, word die gleuf vir jou terug aangebied',
+            def: 'geen',
+          },
+          globalDamage: {
+            values:
+              'true: tel die Global Damage Modifiers by wat op die towenaar se D&D 5e (2014)-blad gemerk is, soos Rage, elk met sy eie skadetipe. Genesing bly soos dit is. Die 2024-blad het dit nie',
+            def: 'false',
+          },
           conditions: {
             values: "merker(s) by 'n gedruipte / geslaagde reddingsgooi (@# voeg 'n getal by)",
             def: 'geen',
@@ -646,7 +724,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'merker op die towenaar, of "merker, onFail"', def: 'geen' },
           cardText: { values: 'kaarttitel, subtitels en beskrywing (%br% = reëlbreuk)', def: 'SmartAoE' },
           hideNames: { values: 'wys teikens as Teiken_1, Teiken_2…', def: 'false' },
-          whisper: { values: 'fluister die hele kaart / net die resultate', def: 'false' },
+          whisper: {
+            values:
+              'wie die hele kaart kry: gm (net die GM), true of caster (die towenaar se speler), false of everyone / true fluister net die resultate vir die GM',
+            def: 'volgens die instelling / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -706,7 +788,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Ander Mods',
-        body: 'Mods kan op SmartAoE se tokenveranderinge reageer met `SmartAoE.ObserveTokenChange(fn)`, en die 0 HP-merkers wat dit gebruik het, lees met `SmartAoE.ZeroHPMarkers()`. HealthColors gebruik albei.',
+        body: 'Mods kan op SmartAoE se tokenveranderinge reageer met `SmartAoE.ObserveTokenChange(fn)`, en die 0 HP-merkers wat dit gebruik het, lees met `SmartAoE.ZeroHPMarkers()`. HealthColors gebruik albei. Vir Mods wat net na TokenMod luister, skakel die instelling Skade deur TokenMod aan. ScriptCards-snellers benodig ook die eienskap `listen_to_tokenmod` met waarde `1` op die karakter `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Wenke en bekende beperkings',
@@ -753,7 +835,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Prente in kletsknoppies',
-            "Roll20 verwyder die skakel van 'n kletsknoppie met `://` in sy opdrag, sodat niks gebeur as jy daarop klik nie. Laat die `https://` weg: `--aoeImage|files.d20.io/images/…`.",
+            "Roll20 verwyder die skakel van 'n kletsknoppie wanneer daar 'n dubbelpunt voor enige `/`, `?` of `#` in sy opdrag staan, sodat niks gebeur as jy daarop klik nie. As 'n knoppie met 'n prent niks doen nie, laat die `https://` weg: `--aoeImage|files.d20.io/images/…`.",
           ],
         ],
       },
@@ -820,6 +902,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Recupera',
       bringAllBack: 'Recupera-les totes',
       evasion: 'Evasió',
+      giveBackSlot: 'Torna l’espai',
+      giveBack: 'Torna',
     },
     values: {
       on: 'Activat',
@@ -858,6 +942,10 @@ const SmartAoEMod = (() => {
           2024: 'Regles de 2024',
         },
       },
+      spellSlots: {
+        label: 'Espais d’encanteri',
+        desc: 'Pregunta quin espai d’encanteri s’ha de gastar quan es tria un encanteri del menú de plantilles, i el marca al full del llançador (fulls de D&D 5e). «Cap espai» no gasta res. Una ordre escrita només gasta un espai amb --slot.',
+      },
       showReadyMessage: {
         label: 'Mostra el missatge d’inici en carregar',
         desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
@@ -888,6 +976,19 @@ const SmartAoEMod = (() => {
           tokens: 'Fitxes',
           foreground: 'Primer pla',
         },
+      },
+      resultsTo: {
+        label: 'Destinataris dels resultats',
+        desc: 'Qui veu la targeta de resultats, amb les salvacions, el dany i els botons Aplica. Tria «Només el DJ» per amagar-la del tot als jugadors; tampoc no en podran fer servir els botons. --whisperAll ho tria per a una sola AoE.',
+        options: {
+          everyone: 'Tothom',
+          caster: 'El jugador del llançador',
+          gm: 'Només el DJ',
+        },
+      },
+      useTokenMod: {
+        label: 'Dany amb TokenMod',
+        desc: 'Aplica el dany, la curació i els marcadors amb una ordre !token-mod, perquè els vegin els Mods que només escolten TokenMod, com ara un activador change:graphic de ScriptCards. Necessita el Mod TokenMod. Deixa-ho desactivat si no et cal.',
       },
       defaultParameters: {
         label: 'Paràmetres per defecte',
@@ -924,6 +1025,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Espai d’encanteri per a {name}',
+      level: 'Nivell {level}',
+      slots: 'Espais de nivell {level}',
+      none: 'Cap espai',
     },
     evasion: {
       evasion: 'Evasió',
@@ -979,6 +1086,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} queda fora d’Aplica-ho tot',
       resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
       resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
+      notTriggered: '{alias}: {cost} gastat en una àrea que s’ha eliminat abans d’activar-la.',
+      gaveBack: '{alias}: {cost} tornat.',
+      nothingToGiveBack: '{alias}: no hi ha res a tornar, perquè ja no n’hi ha cap de gastat.',
       coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
       coneFloat:
         'Un con comença al llançador i no pot ser flotant, així que es fa servir un con de 90°. Per a un con de D&D 5e, fes servir --aoeType|5econe.',
@@ -1017,11 +1127,15 @@ const SmartAoEMod = (() => {
       noToken: 'No hi ha cap fitxa amb l’id {id}.',
       noTokenMaybeDeleted: 'No hi ha cap fitxa amb l’id {id}. Potser s’ha esborrat, o l’id és incorrecte.',
       apiNeedsIds: 'Quan un altre Mod crida SmartAoE, ha de passar tant --selectedID com --playerID.',
+      apiNoPlayer:
+        'No s’ha creat l’AoE: cap jugador té l’id "{id}" que un altre Mod ha passat com a --playerID. El {sample} de CRL és buit quan la tirada l’ha fet un Mod i no un jugador.',
+      alreadyPlaced: 'Aquest botó ja no està disponible: l’AoE d’aquesta tirada ja s’ha col·locat.',
+      once: '--once necessita un id que sigui nou a cada tirada, com ara {sample} de CRL 2.4.0 o posterior.',
       noOrigin:
         'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
       manyTokens: '{name}: hi ha {count} fitxes a la pàgina. Selecciona la que llança l’encanteri i torna-ho a provar.',
       saveDC:
-        '--dc és buit, 0 o no és un nombre, així que no es pot tirar la salvació. Escriu un nombre, o el nom d’un valor del full del llançador, com ara --dc|spell_save_dc.',
+        '--dc és buit, 0 o no és un nombre, així que no es pot tirar la salvació. Escriu un nombre, una suma com ara 13+4, o el nom d’un valor del full del llançador, com ara --dc|spell_save_dc.',
       saveDCSheet:
         'No s’ha pogut llegir la CD de la salvació per a {caster}: "{name}" no existeix, és buit o és 0 al seu full de personatge. Tria un llançador que tingui aquest valor, o escriu la CD com a nombre.',
       resourceMissing: 'No s’ha trobat el recurs "{name}".',
@@ -1029,6 +1143,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'No s’ha trobat el límit de {alias} ("{limit}") o no és un nombre{shown}.',
       resourceWrite:
         'No s’ha pogut actualitzar {alias} ("{name}") al full de personatge, així que no s’ha creat l’AoE. Pot ser que el full de personatge no deixi que els Mods el canviïn.',
+      giveBackWrite: 'No s’ha pogut tornar {alias} ("{name}"). Potser el full no deixa que els Mods ho canviïn.',
+      giveBackGone: 'No hi ha res a tornar: ja s’ha tornat, o el missatge és massa antic.',
+      slotLevel: 'Escriu de --slot|{level} a --slot|9 per a {name}, --slot|ask perquè t’ho pregunti, o --slot|none.',
+      slotNotUsed: '{name} no fa servir cap espai d’encanteri aquí. Per a qualsevol altre cost, fes servir --resource.',
+      slotGone: 'Aquesta pregunta és massa antiga, o la seva àrea ja s’ha col·locat. Torna a triar l’encanteri.',
+      noTokenMod:
+        '«Dany amb TokenMod» està activat, però TokenMod no està instal·lat, així que SmartAoE aplica el dany directament. Instal·la TokenMod o desactiva l’opció.',
+      tokenModSilent:
+        'TokenMod no ha respost, així que SmartAoE ha aplicat el dany directament. Comprova que TokenMod funcioni, o desactiva «Dany amb TokenMod».',
+      tokenModLoop:
+        '{name} ha canviat més de 10 vegades en un minut; potser un activador s’activa a si mateix. SmartAoE ha aplicat l’últim canvi sense TokenMod per aturar-ho.',
       notEnoughUp: 'No hi ha prou {alias}! {alias} gastat = {current} de {limit}, cost = {cost}',
       notEnoughDown: 'No hi ha prou {alias}! {alias} actual = {current}, cost = {cost}',
       createFailed: 'Roll20 no ha pogut crear el dibuix de l’AoE, així que no s’ha creat l’AoE.',
@@ -1057,6 +1182,7 @@ const SmartAoEMod = (() => {
       turnValue: 'El valor de --turnorder no és un nombre, així que es fa servir 0.',
       turnFormula: 'La fórmula de --turnorder no és un nombre, així que es deixa de banda.',
       blockedBy: 'Valor de --blockedBy desconegut. Fes servir walls, "walls, spread" o none.',
+      whisperAll: 'Valor de --whisperAll desconegut. Fes servir gm, caster o everyone.',
       layer: 'Valor de --aoeLayer desconegut. Fes servir objects, token, gm, map o foreground.',
       ignore: 'Escriu --ignore com --ignore|nomAtribut,valor.',
       unknownParameter: 'Paràmetre desconegut: --{name}.',
@@ -1105,6 +1231,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menú: `!smartaoe spells` (afegeix `2014`, `2024`, `tce` o `all` per a una altra llista), o la macro AoESpells creada amb `!smartaoe spells macro`.',
           'Un encanteri: `!smartaoe spell fireball`, amb els teus paràmetres al darrere, per exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Espais d’encanteri: afegeix `--slot|3` per gastar un espai d’aquell nivell del full del llançador, o `--slot|ask` perquè t’ho pregunti. Activa l’opció Espais d’encanteri perquè ho pregunti cada encanteri del menú. Els trucs, els trets de classe i Dragon’s Breath no ho pregunten mai. Els espais de Pact Magic del full del 2024 no es poden gastar amb `--slot` ni `--resource`: el full no dona als Mods cap nom per a ells.',
           'Si no hi afegiu res, la targeta de resultats només mostra qui és dins de l’àrea, amb guions en lloc de tirades.',
           'Els encanteris marcats amb ⟳ creen una àrea que perdura: activa-la per a una criatura que hi entri o hi comenci el torn amb Trigger-Target (`!smartquery`). Els altres es treuen un cop activats.',
           'Els cubs i les esferes floten: mou la fitxa de control per col·locar-los. Les emanacions es mouen amb el llançador.',
@@ -1186,6 +1313,11 @@ const SmartAoEMod = (() => {
             values: 'id de la fitxa del llançador / id del jugador que el controla (per a crides d’altres Mods)',
             def: 'selecció',
           },
+          once: {
+            values:
+              'un id amb el qual només es pot crear una AoE, de manera que, quan diversos botons ofereixen el mateix efecte, només el primer clic el col·loca; CRL en dona un per a cada tirada',
+            def: 'cap',
+          },
           controlTokName: {
             values: 'personatge del qual es fa servir la fitxa per defecte, o self',
             def: 'AoEControlToken',
@@ -1212,8 +1344,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'nom, valor, fórmula, linked', def: 'linked' },
           dc: {
             values:
-              'CD de la salvació, o un valor del full del llançador com ara spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> i a{…} es tiren per objectiu)',
-            def: '0 / cap',
+              'CD de la salvació: un nombre, una suma com ara 13+4, o un valor del full del llançador com ara spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'una salvació amb nom: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (full Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (full Pathfinder Community); pf2FORT, pf2REF, pf2WILL (full Pathfinder Second Edition by Roll20). O una fórmula teva: <<…>> i a{…} es tiren per a cada objectiu, però [[…]] es tira una sola vegada, de manera que tots els objectius tenen el mateix resultat',
+            def: 'cap',
           },
           noSave: {
             values:
@@ -1226,7 +1363,7 @@ const SmartAoEMod = (() => {
             def: 'segons la salvació / auto',
           },
           damageFormula: {
-            values: 'nombre o tirada de cadascuna; negatiu cura; la fórmula 2 es pot fer servir sola',
+            values: 'nombre o tirada de cadascuna, fins a 10 fórmules; negatiu cura; qualsevol es pot fer servir sola',
             def: 'cap',
           },
           damageType: { values: 'tipus de dany de cada fórmula', def: 'cap' },
@@ -1246,6 +1383,16 @@ const SmartAoEMod = (() => {
               'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai d’encanteri) que gasta el llançador. Baixa fins a 0 o, amb un límit (un nombre, max o un atribut), puja fins a aquest límit. Els espais d’encanteri del full de personatge 2024 (lvlN_slots_expended) pugen fins a lvlN_slots_total sense límit',
             def: 'cost 1',
           },
+          slot: {
+            values:
+              'només amb !smartaoe spell: el nivell de l’espai d’encanteri que es gasta (3), ask perquè t’ho pregunti, o none. Si l’àrea s’elimina abans d’activar-la, se t’ofereix tornar l’espai',
+            def: 'cap',
+          },
+          globalDamage: {
+            values:
+              'true: afegeix els Global Damage Modifiers marcats al full de D&D 5e (2014) del llançador, com ara Rage, cadascun amb el seu tipus de dany. La curació no canvia. El full de 2024 no en té',
+            def: 'false',
+          },
           conditions: { values: 'marcador(s) en una salvació fallada / superada (@# afegeix un nombre)', def: 'cap' },
           zeroHP: {
             values:
@@ -1255,7 +1402,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'marcador al llançador, o "marcador, onFail"', def: 'cap' },
           cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
           hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'xiuxiueja tota la targeta / només els resultats', def: 'false' },
+          whisper: {
+            values:
+              'qui rep tota la targeta: gm (només el DJ), true o caster (el jugador del llançador), false o everyone / true xiuxiueja només els resultats al DJ',
+            def: 'segons la configuració / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -1317,7 +1468,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Altres Mods',
-        body: 'Els Mods poden reaccionar als canvis de fitxes de SmartAoE amb `SmartAoE.ObserveTokenChange(fn)`, i llegir les etiquetes de marcador de 0 PV que ha fet servir amb `SmartAoE.ZeroHPMarkers()`. HealthColors fa servir totes dues coses.',
+        body: 'Els Mods poden reaccionar als canvis de fitxes de SmartAoE amb `SmartAoE.ObserveTokenChange(fn)`, i llegir les etiquetes de marcador de 0 PV que ha fet servir amb `SmartAoE.ZeroHPMarkers()`. HealthColors fa servir totes dues coses. Per als Mods que només escolten TokenMod, activa l’opció Dany amb TokenMod. Els activadors de ScriptCards també necessiten l’atribut `listen_to_tokenmod` amb el valor `1` al personatge `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Consells i limitacions conegudes',
@@ -1364,7 +1515,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Imatges als botons del xat',
-            'Roll20 elimina l’enllaç d’un botó del xat que tingui `://` a l’ordre, i en fer-hi clic no passa res. Omet `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 elimina l’enllaç d’un botó del xat quan a l’ordre hi ha dos punts abans de qualsevol `/`, `?` o `#`, i en fer-hi clic no passa res. Si un botó amb una imatge no fa res, omet `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -1431,6 +1582,8 @@ const SmartAoEMod = (() => {
       bringBack: '放回',
       bringAllBack: '全部放回',
       evasion: '反射閃避',
+      giveBackSlot: '歸還法術位',
+      giveBack: '歸還',
     },
     values: {
       on: '開',
@@ -1469,6 +1622,10 @@ const SmartAoEMod = (() => {
           2024: '2024 規則',
         },
       },
+      spellSlots: {
+        label: '法術位',
+        desc: '從法術範本選單選擇法術時，詢問要消耗哪個法術位，並在施法者的角色卡上標記（D&D 5e 角色卡）。「不用法術位」不會消耗任何東西。輸入的指令只有加上 --slot 才會消耗法術位。',
+      },
       showReadyMessage: {
         label: '載入時顯示就緒訊息',
         desc: '每次 API 沙盒啟動時，以密語傳給 GM 一張附有選單、說明與設定按鈕的簡短卡片。',
@@ -1499,6 +1656,19 @@ const SmartAoEMod = (() => {
           tokens: '指示物',
           foreground: '前景',
         },
+      },
+      resultsTo: {
+        label: '結果顯示給',
+        desc: '誰能看到結果卡片，包括其中的豁免、傷害與「套用」按鈕。選擇「僅 GM」可讓玩家完全看不到，也無法使用卡片上的按鈕。若只想改變單一 AoE，請使用 --whisperAll。',
+        options: {
+          everyone: '所有人',
+          caster: '施法者的玩家',
+          gm: '僅 GM',
+        },
+      },
+      useTokenMod: {
+        label: '透過 TokenMod 造成傷害',
+        desc: '以 !token-mod 指令套用傷害、治療和標記，讓只監聽 TokenMod 的 Mod 也能得知，例如 ScriptCards 的 change:graphic 觸發器。需要 TokenMod 這個 Mod。不需要時請保持關閉。',
       },
       defaultParameters: {
         label: '預設參數',
@@ -1532,6 +1702,7 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    slots: { question: '{name} 的法術位', level: '{level} 環', slots: '{level} 環法術位', none: '不用法術位' },
     evasion: {
       evasion: '反射閃避',
       improved: '精通反射閃避',
@@ -1581,6 +1752,9 @@ const SmartAoEMod = (() => {
       leftOut: '「全部套用」將略過 {name}',
       resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
       resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
+      notTriggered: '{alias}：已消耗 {cost}，但該範圍在觸發前就被移除。',
+      gaveBack: '{alias}：已歸還 {cost}。',
+      nothingToGiveBack: '{alias}：目前沒有已消耗的，因此無可歸還。',
       coneWidth: '無法算出錐形的寬度，因此使用 90° 錐形。',
       coneFloat: '錐形從施法者開始，不能浮動，因此使用 90° 錐形。D&D 5e 錐形請用 --aoeType|5econe。',
       playerColour: '無法為 {key} 使用玩家顏色，因此使用預設顏色。',
@@ -1610,16 +1784,31 @@ const SmartAoEMod = (() => {
       noToken: '沒有 ID 為 {id} 的指示物。',
       noTokenMaybeDeleted: '沒有 ID 為 {id} 的指示物。它可能已被刪除，或 ID 有誤。',
       apiNeedsIds: '其他 Mod 呼叫 SmartAoE 時，必須同時傳入 --selectedID 與 --playerID。',
+      apiNoPlayer:
+        '未建立 AoE：沒有玩家的 ID 是其他 Mod 以 --playerID 傳入的「{id}」。若擲骰的是 Mod 而不是玩家，CRL 的 {sample} 會是空白。',
+      alreadyPlaced: '此按鈕已無法使用：這次擲骰的 AoE 已經放置。',
+      once: '--once 需要每次擲骰都不同的 ID，例如 CRL 2.4.0 或更新版本的 {sample}。',
       noOrigin: '無法從 --selectedID 找到施法者。如果傳入的是角色 ID，請檢查玩家緞帶位於哪一頁。',
       manyTokens: '{name}：頁面上有 {count} 個指示物。請選取要施法的那一個，然後再試一次。',
       saveDC:
-        '--dc 為空白、0 或不是數字，因此無法擲豁免。請輸入數字，或施法者角色卡上某個數值的名稱，例如 --dc|spell_save_dc。',
+        '--dc 為空白、0 或不是數字，因此無法擲豁免。請輸入數字、13+4 這樣的加法算式，或施法者角色卡上某個數值的名稱，例如 --dc|spell_save_dc。',
       saveDCSheet:
         '無法讀取 {caster} 的豁免 DC：其角色卡上的「{name}」不存在、為空白或為 0。請選擇具有該數值的施法者，或直接以數字填寫 DC。',
       resourceMissing: '找不到資源「{name}」。',
       resourceNotNumber: '{name} 的目前數值不是數字（{value}）。',
       resourceLimit: '找不到 {alias} 的上限（「{limit}」），或它不是數字{shown}。',
       resourceWrite: '無法更新角色卡上的 {alias}（「{name}」），因此未建立 AoE。該角色卡可能不允許 Mod 修改它。',
+      giveBackWrite: '無法歸還 {alias}（"{name}"）。角色卡可能不允許 Mod 變更它。',
+      giveBackGone: '沒有可歸還的：已經歸還過，或訊息太舊。',
+      slotLevel: '{name} 請寫 --slot|{level} 到 --slot|9、要詢問時寫 --slot|ask，或寫 --slot|none。',
+      slotNotUsed: '{name} 在此不使用法術位。其他消耗請使用 --resource。',
+      slotGone: '這個問題太舊，或其範圍已經放置。請重新選擇法術。',
+      noTokenMod:
+        '「透過 TokenMod 造成傷害」已開啟，但未安裝 TokenMod，因此由 SmartAoE 自行套用傷害。請安裝 TokenMod 或關閉此設定。',
+      tokenModSilent:
+        'TokenMod 沒有回應，因此由 SmartAoE 自行套用傷害。請確認 TokenMod 正在執行，或關閉「透過 TokenMod 造成傷害」。',
+      tokenModLoop:
+        '{name} 在一分鐘內變更超過 10 次，可能有觸發器在觸發自己。為了停止它，SmartAoE 不經 TokenMod 套用了最後一次變更。',
       notEnoughUp: '{alias} 不足！已使用 {alias} = {current}／{limit}，消耗 = {cost}',
       notEnoughDown: '{alias} 不足！目前 {alias} = {current}，消耗 = {cost}',
       createFailed: 'Roll20 無法建立 AoE 圖形，因此未建立 AoE。',
@@ -1646,6 +1835,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder 的數值不是數字，因此使用 0。',
       turnFormula: '--turnorder 的公式不是數字，因此省略。',
       blockedBy: '未知的 --blockedBy 值。請使用 walls、"walls, spread" 或 none。',
+      whisperAll: '未知的 --whisperAll 值。請使用 gm、caster 或 everyone。',
       layer: '未知的 --aoeLayer 值。請使用 objects、token、gm、map 或 foreground。',
       ignore: '請將 --ignore 寫成 --ignore|attributeName,value。',
       unknownParameter: '未知的參數：--{name}。',
@@ -1693,6 +1883,7 @@ const SmartAoEMod = (() => {
         usage: [
           '選單：`!smartaoe spells`（加上 `2014`、`2024`、`tce` 或 `all` 可切換清單），或由 `!smartaoe spells macro` 建立的 AoESpells 巨集。',
           '單一法術：`!smartaoe spell fireball`，後面接你自己的參數，例如 `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+          '法術位：加上 `--slot|3` 會從施法者的角色卡消耗該環級的法術位，加上 `--slot|ask` 則會詢問。開啟「法術位」設定後，選單中的每個法術都會詢問。戲法、職業特性和 Dragon’s Breath 不會詢問。2024 角色卡的 Pact Magic 法術位無法用 `--slot` 或 `--resource` 消耗：角色卡沒有提供 Mod 可用的名稱。',
           '若未加入任何參數，結果卡只會顯示誰在範圍內，並以破折號取代擲骰。',
           '標有 ⟳ 的法術會產生持續的區域：當生物進入或在其中開始回合時，用 Trigger-Target（`!smartquery`）對它觸發。其他法術觸發後即移除。',
           '立方體與球體為浮動：移動控制指示物來放置。散發會隨施法者移動。',
@@ -1752,6 +1943,11 @@ const SmartAoEMod = (() => {
           blockedBy: { values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none', def: 'none' },
           aoeLayer: { values: 'objects/token、gm、map 或 foreground（map 可避開 Jumpgate 的圖層問題）', def: '依設定' },
           ids: { values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）', def: '目前選取' },
+          once: {
+            values:
+              '只能用來建立一個 AoE 的 ID，因此當多個按鈕提供相同效果時，只有第一次點擊會放置效果；CRL 會為每次擲骰提供一個',
+            def: 'none',
+          },
           controlTokName: { values: '使用其預設指示物的角色，或 self', def: 'AoEControlToken' },
           controlTokSize: { values: '以格為單位的大小／多面指示物的面', def: '1／預設' },
           controlTokColor: {
@@ -1770,9 +1966,13 @@ const SmartAoEMod = (() => {
           sounds: { values: '點唱機曲目名稱', def: 'none' },
           turnorder: { values: '名稱、數值、公式、linked', def: 'linked' },
           dc: {
+            values: '豁免 DC：數字、13+4 這樣的加法算式，或施法者角色卡上的數值（例如 spell_save_dc）',
+            def: '0',
+          },
+          saveFormula: {
             values:
-              '豁免 DC，或施法者角色卡上的數值（例如 spell_save_dc）／5eSTR…5eCHA 或公式（<<…>> 與 a{…} 會對每個目標各擲一次）',
-            def: '0／none',
+              '具名豁免：5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA（D&D 5e）；pf1FORT, pf1REF, pf1WILL（Pathfinder by Roll20 角色卡）；pfcFORT, pfcREF, pfcWILL（Pathfinder Community 角色卡）；pf2FORT, pf2REF, pf2WILL（Pathfinder Second Edition by Roll20 角色卡）。或自訂公式：<<…>> 與 a{…} 會對每個目標各擲一次，但 [[…]] 總共只擲一次，因此所有目標都會得到相同的結果',
+            def: 'none',
           },
           noSave: {
             values: '無豁免（沒有 --saveFormula 時即視為如此）／用於排除角色的 attrName, value',
@@ -1783,7 +1983,7 @@ const SmartAoEMod = (() => {
               'dex、ref 或 other：你自訂的 --saveFormula 擲的是哪種豁免／true 或 false：無論何種豁免，反射閃避是否生效',
             def: '依豁免而定／auto',
           },
-          damageFormula: { values: '每項為數字或擲骰；負數為治療；公式 2 可單獨使用', def: 'none' },
+          damageFormula: { values: '每項為數字或擲骰，最多 10 個公式；負數為治療；每個公式都可單獨使用', def: 'none' },
           damageType: { values: '每個公式的傷害類型', def: 'none' },
           damageSaveRule: { values: '豁免成功時的運算', def: '*0.5' },
           bar: { values: '要變更的條（例如 3,1）／不經聊天按鈕直接套用', def: '1 / false' },
@@ -1797,6 +1997,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit：施法者消耗的資源（例如法術位）。它會遞減到 0，或在有上限（數字、max 或屬性）時遞增到上限。2024 角色卡的法術位（lvlN_slots_expended）不需上限即會遞增到 lvlN_slots_total',
             def: '消耗 1',
           },
+          slot: {
+            values:
+              '只能搭配 !smartaoe spell：要消耗的法術位環級（3）、ask 表示詢問，或 none。若範圍在觸發前被移除，會詢問你是否歸還法術位',
+            def: 'none',
+          },
+          globalDamage: {
+            values:
+              'true：加上施法者 D&D 5e（2014）角色卡上勾選的 Global Damage Modifiers，例如 Rage，各自使用自己的傷害類型。治療不受影響。2024 角色卡沒有這項功能',
+            def: 'false',
+          },
           conditions: { values: '豁免失敗／成功時的標記（@# 會加上數字）', def: 'none' },
           zeroHP: {
             values: '最後一條歸 0 時的標記／歸 0 時將指示物移出場外，並詢問 GM 要刪除還是放回',
@@ -1805,7 +2015,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: '施法者身上的標記，或 "marker, onFail"', def: 'none' },
           cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
           hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
-          whisper: { values: '以密語傳送整張卡片／僅結果', def: 'false' },
+          whisper: {
+            values:
+              '誰會收到整張卡片：gm（僅 GM）、true 或 caster（施法者的玩家）、false 或 everyone／true 表示只將結果密語給 GM',
+            def: '依設定 / false',
+          },
           styling: {
             values:
               '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',
@@ -1858,7 +2072,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: '其他 Mod',
-        body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的指示物變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。',
+        body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的指示物變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。對於只監聽 TokenMod 的 Mod，請開啟「透過 TokenMod 造成傷害」設定。ScriptCards 觸發器還需要在角色 `ScriptCards_Triggers` 上將屬性 `listen_to_tokenmod` 設為 `1`。',
       },
       tips: {
         heading: '提示與已知限制',
@@ -1899,7 +2113,7 @@ const SmartAoEMod = (() => {
           ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
           [
             '聊天按鈕中的圖片',
-            '聊天按鈕的指令若含有 `://`，Roll20 會移除按鈕的連結，點擊後不會有任何反應。請省略 `https://`：`--aoeImage|files.d20.io/images/…`。',
+            '聊天按鈕的指令中，若冒號出現在任何 `/`、`?` 或 `#` 之前，Roll20 會移除按鈕的連結，點擊後不會有任何反應。若含有圖片的按鈕沒有反應，請省略 `https://`：`--aoeImage|files.d20.io/images/…`。',
           ],
         ],
       },
@@ -1966,6 +2180,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Vrátit',
       bringAllBack: 'Vrátit všechny',
       evasion: 'Uhýbání',
+      giveBackSlot: 'Vrátit pozici',
+      giveBack: 'Vrátit',
     },
     values: {
       on: 'Zap.',
@@ -2004,6 +2220,10 @@ const SmartAoEMod = (() => {
           2024: 'Pravidla 2024',
         },
       },
+      spellSlots: {
+        label: 'Pozice kouzel',
+        desc: 'Zeptat se, kterou pozici kouzla utratit, když se kouzlo vybere z nabídky šablon, a odškrtnout ji v deníku sesilatele (deníky D&D 5e). „Bez pozice“ neutratí nic. Napsaný příkaz utratí pozici jen s --slot.',
+      },
       showReadyMessage: {
         label: 'Zobrazit zprávu o připravenosti při načtení',
         desc: 'Pošeptá PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
@@ -2034,6 +2254,19 @@ const SmartAoEMod = (() => {
           tokens: 'Žetony',
           foreground: 'Popředí',
         },
+      },
+      resultsTo: {
+        label: 'Komu se zobrazí výsledky',
+        desc: 'Kdo uvidí kartu s výsledky, tedy záchranné hody, zranění a tlačítka Použít. Volba „Jen PJ“ to všechno před hráči skryje; nemohou pak používat ani její tlačítka. --whisperAll to určí pro jedno AoE.',
+        options: {
+          everyone: 'Všichni',
+          caster: 'Hráč sesilatele',
+          gm: 'Jen PJ',
+        },
+      },
+      useTokenMod: {
+        label: 'Zranění přes TokenMod',
+        desc: 'Použít zranění, léčení a značky příkazem !token-mod, aby je viděly Mody, které poslouchají jen TokenMod, například spouštěč change:graphic ve ScriptCards. Vyžaduje Mod TokenMod. Pokud to nepotřebuješ, nech vypnuté.',
       },
       defaultParameters: {
         label: 'Výchozí parametry',
@@ -2068,6 +2301,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Pozice kouzla pro {name}',
+      level: 'Úroveň {level}',
+      slots: 'Pozice {level}. úrovně',
+      none: 'Bez pozice',
     },
     evasion: {
       evasion: 'Uhýbání',
@@ -2120,6 +2359,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name}: cíl se při „Použít vše“ vynechá',
       resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
       resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
+      notTriggered: '{alias}: {cost} použito na oblast, která byla odstraněna před spuštěním.',
+      gaveBack: '{alias}: {cost} vráceno.',
+      nothingToGiveBack: '{alias}: není co vrátit, protože už žádná není použitá.',
       coneWidth: 'Šířku kuželu nebylo možné zjistit, proto je použit kužel 90°.',
       coneFloat:
         'Kužel začíná u sesilatele a nemůže být plovoucí, proto je použit kužel 90°. Pro kužel D&D 5e použij --aoeType|5econe.',
@@ -2153,11 +2395,15 @@ const SmartAoEMod = (() => {
       noToken: 'Žeton s id {id} neexistuje.',
       noTokenMaybeDeleted: 'Žeton s id {id} neexistuje. Možná byl smazán, nebo je id špatně.',
       apiNeedsIds: 'Když SmartAoE volá jiný Mod, musí předat --selectedID i --playerID.',
+      apiNoPlayer:
+        'AoE nebylo vytvořeno: žádný hráč nemá id „{id}“, které jiný Mod předal jako --playerID. {sample} z CRL je prázdné, když hod provedl Mod, a ne hráč.',
+      alreadyPlaced: 'Toto tlačítko už není dostupné: AoE z tohoto hodu už bylo umístěno.',
+      once: '--once potřebuje id, které je pro každý hod nové, například {sample} z CRL 2.4.0 nebo novějšího.',
       noOrigin:
         'Sesilatele z --selectedID se nepodařilo najít. Pokud bylo předáno id postavy, zkontroluj, na které stránce je pruh hráčů.',
       manyTokens: '{name}: počet žetonů na stránce je {count}. Vyber ten, který sesílá, a zkus to znovu.',
       saveDC:
-        '--dc je prázdné, 0 nebo to není číslo, takže záchranný hod nelze hodit. Napiš číslo nebo název hodnoty z deníku sesilatele, např. --dc|spell_save_dc.',
+        '--dc je prázdné, 0 nebo to není číslo, takže záchranný hod nelze hodit. Napiš číslo, součet jako 13+4 nebo název hodnoty z deníku sesilatele, např. --dc|spell_save_dc.',
       saveDCSheet:
         '{caster}: SO záchranného hodu se nepodařilo načíst. Hodnota „{name}“ v deníku postavy chybí, je prázdná nebo 0. Vyber sesilatele, který tuto hodnotu má, nebo zadej SO jako číslo.',
       resourceMissing: 'Zdroj „{name}“ nebyl nalezen.',
@@ -2165,6 +2411,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Limit pro {alias} („{limit}“) nebyl nalezen nebo není číslo{shown}.',
       resourceWrite:
         '{alias} („{name}“) se na deníku postavy nepodařilo aktualizovat, proto AoE nebylo vytvořeno. Deník možná Modům změnu nedovolí.',
+      giveBackWrite: 'Nepodařilo se vrátit {alias} ("{name}"). Deník možná nedovoluje Modům změnu.',
+      giveBackGone: 'Není co vrátit: už to bylo vráceno, nebo je zpráva příliš stará.',
+      slotLevel: 'Pro {name} napiš --slot|{level} až --slot|9, --slot|ask pro dotaz, nebo --slot|none.',
+      slotNotUsed: '{name} zde nepoužívá pozici kouzla. Pro cokoli jiného, co stojí, použij --resource.',
+      slotGone: 'Ta otázka je příliš stará, nebo už její oblast byla umístěna. Vyber kouzlo znovu.',
+      noTokenMod:
+        '„Zranění přes TokenMod“ je zapnuté, ale TokenMod není nainstalovaný, takže zranění použije přímo SmartAoE. Nainstaluj TokenMod, nebo nastavení vypni.',
+      tokenModSilent:
+        'TokenMod neodpověděl, takže zranění použil přímo SmartAoE. Zkontroluj, že TokenMod běží, nebo vypni „Zranění přes TokenMod“.',
+      tokenModLoop:
+        '{name} se za minutu změnil více než 10krát, takže spouštěč možná spouští sám sebe. SmartAoE použil poslední změnu bez TokenModu, aby to zastavil.',
       notEnoughUp: 'Nedostatek {alias}! Použito {alias} = {current} z {limit}, cena = {cost}',
       notEnoughDown: 'Nedostatek {alias}! Současně {alias} = {current}, cena = {cost}',
       createFailed: 'Roll20 nemohl vytvořit kresbu AoE, proto AoE nebylo vytvořeno.',
@@ -2193,6 +2450,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Hodnota --turnorder není číslo, proto je použita 0.',
       turnFormula: 'Vzorec --turnorder není číslo, proto je vynechán.',
       blockedBy: 'Neznámá hodnota --blockedBy. Použij walls, „walls, spread“ nebo none.',
+      whisperAll: 'Neznámá hodnota --whisperAll. Použij gm, caster nebo everyone.',
       layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm, map nebo foreground.',
       ignore: 'Zapiš --ignore jako --ignore|attributeName,value.',
       unknownParameter: 'Neznámý parametr: --{name}.',
@@ -2241,6 +2499,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (pro jiný seznam přidej `2014`, `2024`, `tce` nebo `all`), nebo makro AoESpells vytvořené příkazem `!smartaoe spells macro`.',
           'Jedno kouzlo: `!smartaoe spell fireball`, s vlastními parametry za ním, například `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Pozice kouzel: přidej `--slot|3` a utratí se pozice této úrovně z deníku sesilatele, nebo `--slot|ask` pro dotaz. Zapni nastavení Pozice kouzel, aby se ptalo každé kouzlo v nabídce. Triky, schopnosti povolání a Dragon’s Breath se neptají nikdy. Pozice Pact Magic v deníku 2024 nejde utratit pomocí `--slot` ani `--resource`: deník pro ně Modům nedává žádný název.',
           'Když nic nepřidáte, karta výsledků ukáže jen to, kdo je uvnitř oblasti, s pomlčkami místo hodů.',
           'Kouzla označená ⟳ vytvářejí trvající oblast: spouštěj ji pro tvora, který do ní vstoupí nebo v ní začne tah, pomocí Trigger-Target (`!smartquery`). Ostatní po spuštění zmizí.',
           'Krychle a koule plovou: umísti je posunutím ovládacího žetonu. Emanace se pohybují se sesilatelem.',
@@ -2312,6 +2571,11 @@ const SmartAoEMod = (() => {
             def: 'podle nastavení',
           },
           ids: { values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)', def: 'výběr' },
+          once: {
+            values:
+              'id, se kterým lze vytvořit jen jedno AoE, takže když stejný efekt nabízí více tlačítek, umístí ho jen první kliknutí; CRL dává každému hodu nové',
+            def: 'žádné',
+          },
           controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
           controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
           controlTokColor: {
@@ -2331,8 +2595,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
             values:
-              'SO záchranného hodu nebo hodnota z deníku sesilatele, např. spell_save_dc / 5eSTR…5eCHA nebo vzorec (<<…>> a a{…} se hází pro každý cíl)',
-            def: '0 / žádný',
+              'SO záchranného hodu: číslo, součet jako 13+4 nebo hodnota z deníku sesilatele, např. spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'pojmenovaný záchranný hod: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (deník Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (deník Pathfinder Community); pf2FORT, pf2REF, pf2WILL (deník Pathfinder Second Edition by Roll20). Nebo vlastní vzorec: <<…>> a a{…} se hází pro každý cíl zvlášť, ale [[…]] se hodí jen jednou, takže všechny cíle dostanou stejný výsledek',
+            def: 'žádný',
           },
           noSave: {
             values:
@@ -2345,7 +2614,7 @@ const SmartAoEMod = (() => {
             def: 'podle záchranného hodu / auto',
           },
           damageFormula: {
-            values: 'číslo nebo hod pro každý; záporná hodnota léčí; vzorec 2 lze použít samostatně',
+            values: 'číslo nebo hod pro každý, až 10 vzorců; záporná hodnota léčí; každý lze použít samostatně',
             def: 'žádný',
           },
           damageType: { values: 'typ zranění každého vzorce', def: 'žádný' },
@@ -2362,6 +2631,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: zdroj (např. pozice kouzla), který sesilatel utrácí. Odpočítává se k 0, nebo s limitem (číslo, max nebo atribut) přičítá až k němu. Pozice kouzel deníku 2024 (lvlN_slots_expended) přičítají až k lvlN_slots_total bez limitu',
             def: 'cena 1',
           },
+          slot: {
+            values:
+              'jen s !smartaoe spell: úroveň pozice kouzla, která se utratí (3), ask pro dotaz, nebo none. Když se oblast odstraní před spuštěním, nabídne se ti vrácení pozice',
+            def: 'žádné',
+          },
+          globalDamage: {
+            values:
+              'true: přičte Global Damage Modifiers zaškrtnuté v deníku D&D 5e (2014) sesilatele, například Rage, každý s vlastním typem zranění. Léčení se nemění. Deník 2024 je nemá',
+            def: 'false',
+          },
           conditions: {
             values: 'značka/značky při neúspěšném / úspěšném záchranném hodu (@# přidá číslo)',
             def: 'žádné',
@@ -2374,7 +2653,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'značka na sesilateli, nebo „marker, onFail“', def: 'žádná' },
           cardText: { values: 'nadpis, podnadpisy a popis karty (%br% = nový řádek)', def: 'SmartAoE' },
           hideNames: { values: 'zobrazit cíle jako Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'pošeptat celou kartu / jen výsledky', def: 'false' },
+          whisper: {
+            values:
+              'kdo dostane celou kartu: gm (jen PJ), true nebo caster (hráč sesilatele), false nebo everyone / true pošeptá PJ jen výsledky',
+            def: 'podle nastavení / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -2434,7 +2717,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Jiné Mody',
-        body: 'Mody mohou reagovat na změny žetonů provedené SmartAoE pomocí `SmartAoE.ObserveTokenChange(fn)` a číst jím použité tagy značky 0 životů pomocí `SmartAoE.ZeroHPMarkers()`. HealthColors používá obojí.',
+        body: 'Mody mohou reagovat na změny žetonů provedené SmartAoE pomocí `SmartAoE.ObserveTokenChange(fn)` a číst jím použité tagy značky 0 životů pomocí `SmartAoE.ZeroHPMarkers()`. HealthColors používá obojí. Pro Mody, které poslouchají jen TokenMod, zapni nastavení Zranění přes TokenMod. Spouštěče ScriptCards potřebují také atribut `listen_to_tokenmod` s hodnotou `1` u postavy `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Tipy a známá omezení',
@@ -2481,7 +2764,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Obrázky v tlačítkách chatu',
-            'Roll20 odstraní odkaz tlačítka v chatu, které má v příkazu `://`, takže kliknutí nic neudělá. Vynechte `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 odstraní odkaz tlačítka v chatu, když je v jeho příkazu dvojtečka dřív než jakékoli `/`, `?` nebo `#`, takže kliknutí nic neudělá. Pokud tlačítko s obrázkem nic nedělá, vynech `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -2548,6 +2831,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Hent tilbage',
       bringAllBack: 'Hent alle tilbage',
       evasion: 'Evasion',
+      giveBackSlot: 'Giv pladsen tilbage',
+      giveBack: 'Giv tilbage',
     },
     values: {
       on: 'Til',
@@ -2586,6 +2871,10 @@ const SmartAoEMod = (() => {
           2024: '2024-regler',
         },
       },
+      spellSlots: {
+        label: 'Besværgelsespladser',
+        desc: 'Spørg, hvilken besværgelsesplads der skal bruges, når en besværgelse vælges i skabelonmenuen, og streg den af på besværgerens ark (D&D 5e-ark). “Ingen plads” bruger intet. En skrevet kommando bruger kun en plads med --slot.',
+      },
       showReadyMessage: {
         label: 'Vis klar-beskeden ved start',
         desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
@@ -2616,6 +2905,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokens',
           foreground: 'Forgrund',
         },
+      },
+      resultsTo: {
+        label: 'Resultater sendes til',
+        desc: 'Hvem der ser resultatkortet med redningskast, skade og Anvend-knapper. Vælg »Kun GM« for at holde det hele skjult for spillerne; de kan heller ikke bruge knapperne. --whisperAll vælger for en enkelt AoE.',
+        options: {
+          everyone: 'Alle',
+          caster: 'Besværgerens spiller',
+          gm: 'Kun GM',
+        },
+      },
+      useTokenMod: {
+        label: 'Skade gennem TokenMod',
+        desc: 'Giv skade, helbredelse og markører med en !token-mod-kommando, så Mods, der kun lytter til TokenMod, ser dem, f.eks. en change:graphic-udløser i ScriptCards. Kræver Mod’en TokenMod. Lad den være slået fra, hvis du ikke har brug for den.',
       },
       defaultParameters: {
         label: 'Standardparametre',
@@ -2651,6 +2953,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Besværgelsesplads til {name}',
+      level: 'Niveau {level}',
+      slots: 'Niveau {level}-pladser',
+      none: 'Ingen plads',
     },
     evasion: {
       evasion: 'Evasion',
@@ -2704,6 +3012,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} springes over ved Anvend alle',
       resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
       resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
+      notTriggered: '{alias}: {cost} brugt på et område, der blev fjernet, før det blev udløst.',
+      gaveBack: '{alias}: {cost} givet tilbage.',
+      nothingToGiveBack: '{alias}: intet at give tilbage, for der er ikke længere brugt nogen.',
       coneWidth: 'Kunne ikke regne keglens bredde ud, så der bruges en kegle på 90°.',
       coneFloat:
         'En kegle starter ved besværgeren og kan ikke svæve, så der bruges en kegle på 90°. Brug --aoeType|5econe til en D&D 5e-kegle.',
@@ -2737,11 +3048,15 @@ const SmartAoEMod = (() => {
       noToken: 'Der findes ingen token med id {id}.',
       noTokenMaybeDeleted: 'Der findes ingen token med id {id}. Den kan være slettet, eller id’et er forkert.',
       apiNeedsIds: 'Når SmartAoE kaldes af en anden Mod, skal den sende både --selectedID og --playerID.',
+      apiNoPlayer:
+        'AoE’en blev ikke lavet: Ingen spiller har det id "{id}", som en anden Mod angav som --playerID. CRL’s {sample} er tom, når slaget blev lavet af en Mod og ikke af en spiller.',
+      alreadyPlaced: 'Denne knap er ikke længere tilgængelig: AoE’en fra dette slag er allerede placeret.',
+      once: '--once kræver et id, der er nyt for hvert slag, f.eks. {sample} fra CRL 2.4.0 eller nyere.',
       noOrigin:
         'Kunne ikke finde besværgeren ud fra --selectedID. Hvis der blev sendt et figur-id, så tjek, hvilken side spillerbåndet er på.',
       manyTokens: '{name}: der er {count} tokens på siden. Markér den, der kaster besværgelsen, og prøv igen.',
       saveDC:
-        '--dc er tom, 0 eller ikke et tal, så redningskastet kan ikke slås. Skriv et tal eller navnet på en værdi på besværgerens ark, f.eks. --dc|spell_save_dc.',
+        '--dc er tom, 0 eller ikke et tal, så redningskastet kan ikke slås. Skriv et tal, et regnestykke som 13+4 eller navnet på en værdi på besværgerens ark, f.eks. --dc|spell_save_dc.',
       saveDCSheet:
         'Kunne ikke læse redningskastets DC for {caster}: "{name}" mangler, er tom eller er 0 på dens karakterark. Vælg en besværger med den værdi, eller skriv DC som et tal.',
       resourceMissing: 'Ressourcen "{name}" blev ikke fundet.',
@@ -2749,6 +3064,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Grænsen for {alias} ("{limit}") blev ikke fundet eller er ikke et tal{shown}.',
       resourceWrite:
         'Kunne ikke opdatere {alias} ("{name}") på arket, så AoE’en blev ikke lavet. Arket tillader måske ikke, at Mods ændrer det.',
+      giveBackWrite: 'Kunne ikke give {alias} ("{name}") tilbage. Arket lader måske ikke Mods ændre det.',
+      giveBackGone: 'Der er intet at give tilbage: det er allerede givet tilbage, eller beskeden er for gammel.',
+      slotLevel: 'Skriv --slot|{level} til --slot|9 for {name}, --slot|ask for at blive spurgt, eller --slot|none.',
+      slotNotUsed: '{name} bruger ikke en besværgelsesplads her. Brug --resource til alt andet, den koster.',
+      slotGone: 'Det spørgsmål er for gammelt, eller området er allerede placeret. Vælg besværgelsen igen.',
+      noTokenMod:
+        '“Skade gennem TokenMod” er slået til, men TokenMod er ikke installeret, så SmartAoE giver selv skaden. Installer TokenMod, eller slå indstillingen fra.',
+      tokenModSilent:
+        'TokenMod svarede ikke, så SmartAoE gav selv skaden. Tjek, at TokenMod kører, eller slå “Skade gennem TokenMod” fra.',
+      tokenModLoop:
+        '{name} ændrede sig mere end 10 gange på et minut, så en udløser udløser måske sig selv. SmartAoE lavede den sidste ændring uden TokenMod for at stoppe det.',
       notEnoughUp: 'Ikke nok {alias}! {alias} brugt = {current} af {limit}, pris = {cost}',
       notEnoughDown: 'Ikke nok {alias}! Nuværende {alias} = {current}, pris = {cost}',
       createFailed: 'Roll20 kunne ikke lave AoE-tegningen, så AoE’en blev ikke lavet.',
@@ -2777,6 +3103,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Værdien for --turnorder er ikke et tal, så 0 bruges.',
       turnFormula: 'Formlen for --turnorder er ikke et tal, så den udelades.',
       blockedBy: 'Ukendt værdi for --blockedBy. Brug walls, "walls, spread" eller none.',
+      whisperAll: 'Ukendt værdi for --whisperAll. Brug gm, caster eller everyone.',
       layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm, map eller foreground.',
       ignore: 'Skriv --ignore som --ignore|attributnavn,værdi.',
       unknownParameter: 'Ukendt parameter: --{name}.',
@@ -2825,6 +3152,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (tilføj `2014`, `2024`, `tce` eller `all` for en anden liste), eller makroen AoESpells, som laves af `!smartaoe spells macro`.',
           'Én besværgelse: `!smartaoe spell fireball`, med dine egne parametre efter, for eksempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Besværgelsespladser: tilføj `--slot|3` for at bruge en plads af det niveau fra besværgerens ark, eller `--slot|ask` for at blive spurgt. Slå indstillingen Besværgelsespladser til, så hver besværgelse i menuen spørger. Cantrips, klasseevner og Dragon’s Breath spørger aldrig. Pact Magic-pladser på 2024-arket kan ikke bruges med `--slot` eller `--resource`: arket giver ikke Mods noget navn for dem.',
           'Hvis intet er tilføjet, viser resultatkortet kun, hvem der er inden for området, med streger i stedet for kast.',
           'Besværgelser mærket ⟳ laver et område, der varer ved: udløs det for et væsen, der går ind i det eller starter sin tur i det, med Trigger-Target (`!smartquery`). De andre fjernes, når de er udløst.',
           'Terninger og kugler svæver: flyt kontroltokenen for at placere dem. Udstrålinger flytter sig med besværgeren.',
@@ -2902,6 +3230,11 @@ const SmartAoEMod = (() => {
             values: 'besværgerens token-id / den styrende spillers id (til kald fra andre Mods)',
             def: 'markeringen',
           },
+          once: {
+            values:
+              'et id, som kun én AoE kan laves med, så kun det første klik placerer effekten, når flere knapper tilbyder den samme; CRL giver ét for hvert slag',
+            def: 'intet',
+          },
           controlTokName: { values: 'figur, hvis standardtoken bruges, eller self', def: 'AoEControlToken' },
           controlTokSize: { values: 'størrelse i felter / side af en token med flere sider', def: '1 / standard' },
           controlTokColor: {
@@ -2925,8 +3258,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'navn, værdi, formel, linked', def: 'linked' },
           dc: {
             values:
-              'redningskastets DC, eller en værdi på besværgerens ark, f.eks. spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> og a{…} slås pr. mål)',
-            def: '0 / ingen',
+              'redningskastets DC: et tal, et regnestykke som 13+4 eller en værdi på besværgerens ark, f.eks. spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'et navngivet redningskast: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (arket Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (arket Pathfinder Community); pf2FORT, pf2REF, pf2WILL (arket Pathfinder Second Edition by Roll20). Eller din egen formel: <<…>> og a{…} slås pr. mål, men [[…]] slås kun én gang, så alle mål får samme resultat',
+            def: 'ingen',
           },
           noSave: {
             values:
@@ -2938,7 +3276,10 @@ const SmartAoEMod = (() => {
               'dex, ref eller other: hvad din egen --saveFormula slår / true eller false: om Evasion tæller, uanset redningskastet',
             def: 'efter redningskastet / auto',
           },
-          damageFormula: { values: 'tal eller slag for hver; negativ heler; formel 2 kan bruges alene', def: 'ingen' },
+          damageFormula: {
+            values: 'tal eller slag for hver, op til 10 formler; negativ heler; hver af dem kan bruges alene',
+            def: 'ingen',
+          },
           damageType: { values: 'skadetype for hver formel', def: 'ingen' },
           damageSaveRule: { values: 'operation ved et vellykket redningskast', def: '*0.5' },
           bar: { values: 'bjælke(r) der skal ændres, f.eks. 3,1 / anvend uden chatknapperne', def: '1 / false' },
@@ -2953,6 +3294,16 @@ const SmartAoEMod = (() => {
               'attributnavn, pris, alias, grænse: en ressource (f.eks. en besværgelsesplads), som besværgeren bruger. Den tæller ned til 0, eller med en grænse (et tal, max eller en attribut) tæller den op til den. Besværgelsespladser på 2024-arket (lvlN_slots_expended) tæller op til lvlN_slots_total uden en grænse',
             def: 'pris 1',
           },
+          slot: {
+            values:
+              'kun med !smartaoe spell: niveauet på den besværgelsesplads, der bruges (3), ask for at blive spurgt, eller none. Fjernes området, før det udløses, får du tilbudt pladsen tilbage',
+            def: 'intet',
+          },
+          globalDamage: {
+            values:
+              'true: læg de Global Damage Modifiers til, der er krydset af på besværgerens D&D 5e-ark (2014), f.eks. Rage, hver med sin egen skadetype. Helbredelse ændres ikke. 2024-arket har dem ikke',
+            def: 'false',
+          },
           conditions: {
             values: 'markør(er) ved mislykket / vellykket redningskast (@# tilføjer et tal)',
             def: 'ingen',
@@ -2965,7 +3316,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'markør på besværgeren, eller "markør, onFail"', def: 'ingen' },
           cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
           hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
-          whisper: { values: 'hvisk hele kortet / kun resultaterne', def: 'false' },
+          whisper: {
+            values:
+              'hvem der får hele kortet: gm (kun GM), true eller caster (besværgerens spiller), false eller everyone / true hvisker kun resultaterne til GM',
+            def: 'fra indstillingen / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -3025,7 +3380,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Andre Mods',
-        body: 'Mods kan reagere på SmartAoEs tokenændringer med `SmartAoE.ObserveTokenChange(fn)`, og læse de 0 HP-markører, den har brugt, med `SmartAoE.ZeroHPMarkers()`. HealthColors bruger begge.',
+        body: 'Mods kan reagere på SmartAoEs tokenændringer med `SmartAoE.ObserveTokenChange(fn)`, og læse de 0 HP-markører, den har brugt, med `SmartAoE.ZeroHPMarkers()`. HealthColors bruger begge. Til Mods, der kun lytter til TokenMod: slå indstillingen Skade gennem TokenMod til. Udløsere i ScriptCards kræver også attributten `listen_to_tokenmod` med værdien `1` på karakteren `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Tips og kendte begrænsninger',
@@ -3072,7 +3427,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Billeder i chatknapper',
-            'Roll20 fjerner linket fra en chatknap, der har `://` i sin kommando, så der sker intet, når man klikker. Udelad `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 fjerner linket fra en chatknap, når der står et kolon før det første `/`, `?` eller `#` i dens kommando, så der sker intet, når man klikker. Hvis en knap med et billede ikke gør noget, så udelad `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -3139,6 +3494,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Terughalen',
       bringAllBack: 'Alle terughalen',
       evasion: 'Evasion',
+      giveBackSlot: 'Geef slot terug',
+      giveBack: 'Geef terug',
     },
     values: {
       on: 'Aan',
@@ -3177,6 +3534,10 @@ const SmartAoEMod = (() => {
           2024: 'Regels van 2024',
         },
       },
+      spellSlots: {
+        label: 'Spellslots',
+        desc: 'Vraag welke spellslot wordt gebruikt als een spreuk uit het sjablonenmenu wordt gekozen, en streep die af op het blad van de spreukwerper (D&D 5e-bladen). “Geen slot” gebruikt niets. Een getypte opdracht gebruikt alleen een slot met --slot.',
+      },
       showReadyMessage: {
         label: 'Klaar-kaart tonen bij laden',
         desc: 'Fluister de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
@@ -3207,6 +3568,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokens',
           foreground: 'Voorgrond',
         },
+      },
+      resultsTo: {
+        label: 'Resultaten gaan naar',
+        desc: 'Wie de resultatenkaart ziet, met de reddingsworpen, de schade en de knoppen Toepassen. Kies ‘Alleen de GM’ om alles voor de spelers verborgen te houden; zij kunnen de knoppen dan ook niet gebruiken. --whisperAll kiest voor één AoE.',
+        options: {
+          everyone: 'Iedereen',
+          caster: 'De speler van de spreukwerper',
+          gm: 'Alleen de GM',
+        },
+      },
+      useTokenMod: {
+        label: 'Schade via TokenMod',
+        desc: 'Pas schade, genezing en markeringen toe met een !token-mod-opdracht, zodat Mods die alleen naar TokenMod luisteren ze zien, zoals een change:graphic-trigger van ScriptCards. Vereist de Mod TokenMod. Laat het uit als je het niet nodig hebt.',
       },
       defaultParameters: {
         label: 'Standaardparameters',
@@ -3242,6 +3616,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Spellslot voor {name}',
+      level: 'Niveau {level}',
+      slots: 'Slots van niveau {level}',
+      none: 'Geen slot',
     },
     evasion: {
       evasion: 'Evasion',
@@ -3296,6 +3676,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} wordt overgeslagen bij Alles toepassen',
       resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
       resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
+      notTriggered: '{alias}: {cost} gebruikt voor een gebied dat is verwijderd voordat het werd geactiveerd.',
+      gaveBack: '{alias}: {cost} teruggegeven.',
+      nothingToGiveBack: '{alias}: niets om terug te geven, want er is er geen meer gebruikt.',
       coneWidth: 'Kon de breedte van de kegel niet bepalen, dus wordt een kegel van 90° gebruikt.',
       coneFloat:
         'Een kegel begint bij de spreukwerper en kan niet zweven, dus wordt een kegel van 90° gebruikt. Gebruik --aoeType|5econe voor een D&D 5e-kegel.',
@@ -3330,12 +3713,16 @@ const SmartAoEMod = (() => {
       noToken: 'Er is geen token met het id {id}.',
       noTokenMaybeDeleted: 'Er is geen token met het id {id}. Misschien is het verwijderd, of het id klopt niet.',
       apiNeedsIds: 'Als een andere Mod SmartAoE aanroept, moet die zowel --selectedID als --playerID meegeven.',
+      apiNoPlayer:
+        'De AoE is niet gemaakt: geen enkele speler heeft het id "{id}" dat een andere Mod als --playerID meegaf. {sample} van CRL is leeg als de worp door een Mod is gedaan en niet door een speler.',
+      alreadyPlaced: 'Deze knop is niet meer beschikbaar: de AoE van deze worp is al geplaatst.',
+      once: '--once heeft een id nodig dat voor elke worp nieuw is, zoals {sample} van CRL 2.4.0 of nieuwer.',
       noOrigin:
         'Kon de spreukwerper niet vinden via --selectedID. Als er een personage-id is meegegeven, controleer dan op welke pagina het spelerslint staat.',
       manyTokens:
         '{name}: er staan {count} tokens op de pagina. Selecteer het token dat de spreuk werpt en probeer het opnieuw.',
       saveDC:
-        '--dc is leeg, 0 of geen getal, dus de reddingsworp kan niet worden gegooid. Schrijf een getal, of de naam van een waarde op het blad van de spreukwerper, zoals --dc|spell_save_dc.',
+        '--dc is leeg, 0 of geen getal, dus de reddingsworp kan niet worden gegooid. Schrijf een getal, een som zoals 13+4, of de naam van een waarde op het blad van de spreukwerper, zoals --dc|spell_save_dc.',
       saveDCSheet:
         'Kon geen DC voor de reddingsworp lezen voor {caster}: "{name}" ontbreekt, is leeg of is 0 op het personageblad. Kies een spreukwerper met die waarde, of schrijf de DC als getal.',
       resourceMissing: 'Hulpbron "{name}" is niet gevonden.',
@@ -3343,6 +3730,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'De limiet voor {alias} ("{limit}") is niet gevonden of is geen getal{shown}.',
       resourceWrite:
         'Kon {alias} ("{name}") op het blad niet bijwerken, dus is de AoE niet gemaakt. Misschien laat het blad Mods dit niet wijzigen.',
+      giveBackWrite: 'Kon {alias} ("{name}") niet teruggeven. Misschien laat het blad Mods dit niet wijzigen.',
+      giveBackGone: 'Er is niets om terug te geven: het is al teruggegeven, of het bericht is te oud.',
+      slotLevel: 'Schrijf --slot|{level} tot --slot|9 voor {name}, --slot|ask om gevraagd te worden, of --slot|none.',
+      slotNotUsed: '{name} gebruikt hier geen spellslot. Gebruik --resource voor iets anders dat het kost.',
+      slotGone: 'Die vraag is te oud, of het gebied is al geplaatst. Kies de spreuk opnieuw.',
+      noTokenMod:
+        '“Schade via TokenMod” staat aan, maar TokenMod is niet geïnstalleerd, dus SmartAoE past de schade zelf toe. Installeer TokenMod of zet de instelling uit.',
+      tokenModSilent:
+        'TokenMod antwoordde niet, dus SmartAoE heeft de schade zelf toegepast. Controleer of TokenMod draait, of zet “Schade via TokenMod” uit.',
+      tokenModLoop:
+        '{name} veranderde meer dan 10 keer in een minuut, dus misschien activeert een trigger zichzelf. SmartAoE heeft de laatste wijziging zonder TokenMod toegepast om dat te stoppen.',
       notEnoughUp: 'Niet genoeg {alias}! {alias} gebruikt = {current} van {limit}, kosten = {cost}',
       notEnoughDown: 'Niet genoeg {alias}! Huidige {alias} = {current}, kosten = {cost}',
       createFailed: 'Roll20 kon de AoE-tekening niet maken, dus is de AoE niet gemaakt.',
@@ -3371,6 +3769,7 @@ const SmartAoEMod = (() => {
       turnValue: 'De waarde van --turnorder is geen getal, dus wordt 0 gebruikt.',
       turnFormula: 'De formule van --turnorder is geen getal, dus wordt die weggelaten.',
       blockedBy: 'Onbekende waarde voor --blockedBy. Gebruik walls, "walls, spread" of none.',
+      whisperAll: 'Onbekende waarde voor --whisperAll. Gebruik gm, caster of everyone.',
       layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm, map of foreground.',
       ignore: 'Schrijf --ignore als --ignore|attribuutnaam,waarde.',
       unknownParameter: 'Onbekende parameter: --{name}.',
@@ -3419,6 +3818,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` toe voor een andere lijst), of de macro AoESpells die `!smartaoe spells macro` maakt.',
           'Eén spreuk: `!smartaoe spell fireball`, met je eigen parameters erachter, bijvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Spellslots: voeg `--slot|3` toe om een slot van dat niveau van het blad van de spreukwerper te gebruiken, of `--slot|ask` om gevraagd te worden. Zet de instelling Spellslots aan om elke spreuk in het menu te laten vragen. Cantrips, klasse-eigenschappen en Dragon’s Breath vragen nooit. Pact Magic-slots op het 2024-blad kunnen niet met `--slot` of `--resource` worden gebruikt: het blad geeft Mods er geen naam voor.',
           'Als je niets toevoegt, toont de resultatenkaart alleen wie zich in het gebied bevindt, met streepjes in plaats van worpen.',
           'Spreuken met ⟳ maken een gebied dat blijft bestaan: activeer het voor een wezen dat het betreedt of er zijn beurt in begint met Trigger-Target (`!smartquery`). De andere worden verwijderd zodra ze geactiveerd zijn.',
           'Kubussen en bollen zweven: verplaats het besturingstoken om ze te plaatsen. Emanaties bewegen mee met de spreukwerper.',
@@ -3497,6 +3897,11 @@ const SmartAoEMod = (() => {
             values: 'token-id van de spreukwerper / id van de bedienende speler (voor aanroepen vanuit andere Mods)',
             def: 'selectie',
           },
+          once: {
+            values:
+              'een id waarmee maar één AoE kan worden gemaakt, zodat alleen de eerste klik het effect plaatst als meerdere knoppen hetzelfde effect aanbieden; CRL geeft er een voor elke worp',
+            def: 'geen',
+          },
           controlTokName: {
             values: 'personage van wie het standaardtoken wordt gebruikt, of self',
             def: 'AoEControlToken',
@@ -3526,8 +3931,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
           dc: {
             values:
-              'DC van de reddingsworp, of een waarde op het blad van de spreukwerper zoals spell_save_dc / 5eSTR…5eCHA of een formule (<<…>> en a{…} gooien per doelwit)',
-            def: '0 / geen',
+              'DC van de reddingsworp: een getal, een som zoals 13+4, of een waarde op het blad van de spreukwerper zoals spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'een reddingsworp op naam: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (blad Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (blad Pathfinder Community); pf2FORT, pf2REF, pf2WILL (blad Pathfinder Second Edition by Roll20). Of een eigen formule: <<…>> en a{…} gooien per doelwit, maar [[…]] wordt maar één keer gegooid, dus elk doelwit krijgt hetzelfde resultaat',
+            def: 'geen',
           },
           noSave: {
             values:
@@ -3540,7 +3950,7 @@ const SmartAoEMod = (() => {
             def: 'volgens de reddingsworp / auto',
           },
           damageFormula: {
-            values: 'getal of worp voor elk; negatief geneest; formule 2 kan los gebruikt worden',
+            values: 'getal of worp voor elk, tot 10 formules; negatief geneest; elke formule kan los gebruikt worden',
             def: 'geen',
           },
           damageType: { values: 'schadetype van elke formule', def: 'geen' },
@@ -3557,6 +3967,16 @@ const SmartAoEMod = (() => {
               'attribuutnaam, kosten, alias, limiet: een hulpbron (bijv. een spellslot) die de spreukwerper gebruikt. Telt af naar 0 of, met een limiet (een getal, max of een attribuut), op tot die limiet. Spellslots op het 2024-blad (lvlN_slots_expended) tellen zonder limiet op tot lvlN_slots_total',
             def: 'kosten 1',
           },
+          slot: {
+            values:
+              'alleen met !smartaoe spell: het niveau van de spellslot die wordt gebruikt (3), ask om gevraagd te worden, of none. Wordt het gebied verwijderd voordat het is geactiveerd, dan krijg je de slot terug aangeboden',
+            def: 'geen',
+          },
+          globalDamage: {
+            values:
+              'true: tel de Global Damage Modifiers op die zijn aangevinkt op het D&D 5e-blad (2014) van de spreukwerper, zoals Rage, elk met een eigen schadetype. Genezing blijft gelijk. Het 2024-blad heeft ze niet',
+            def: 'false',
+          },
           conditions: {
             values: 'markering(en) bij een mislukte / geslaagde reddingsworp (@# voegt een getal toe)',
             def: 'geen',
@@ -3569,7 +3989,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'markering op de spreukwerper, of "markering, onFail"', def: 'geen' },
           cardText: { values: 'titel, ondertitels en beschrijving van de kaart (%br% = regeleinde)', def: 'SmartAoE' },
           hideNames: { values: 'doelwitten tonen als Doelwit_1, Doelwit_2…', def: 'false' },
-          whisper: { values: 'de hele kaart fluisteren / alleen de resultaten', def: 'false' },
+          whisper: {
+            values:
+              'wie de hele kaart krijgt: gm (alleen de GM), true of caster (de speler van de spreukwerper), false of everyone / true fluistert alleen de resultaten naar de GM',
+            def: 'volgens de instelling / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -3632,7 +4056,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Andere Mods',
-        body: 'Mods kunnen reageren op tokenwijzigingen van SmartAoE met `SmartAoE.ObserveTokenChange(fn)` en de tags van de 0 HP-markeringen die het heeft gebruikt lezen met `SmartAoE.ZeroHPMarkers()`. HealthColors gebruikt ze allebei.',
+        body: 'Mods kunnen reageren op tokenwijzigingen van SmartAoE met `SmartAoE.ObserveTokenChange(fn)` en de tags van de 0 HP-markeringen die het heeft gebruikt lezen met `SmartAoE.ZeroHPMarkers()`. HealthColors gebruikt ze allebei. Zet voor Mods die alleen naar TokenMod luisteren de instelling Schade via TokenMod aan. Triggers van ScriptCards hebben ook het attribuut `listen_to_tokenmod` met waarde `1` nodig op het personage `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Tips en bekende beperkingen',
@@ -3679,7 +4103,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Afbeeldingen in chatknoppen',
-            'Roll20 verwijdert de link van een chatknop met `://` in de opdracht, waardoor klikken niets doet. Laat `https://` weg: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 verwijdert de link van een chatknop als er in de opdracht een dubbele punt vóór de eerste `/`, `?` of `#` staat, waardoor klikken niets doet. Doet een knop met een afbeelding niets, laat dan `https://` weg: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -3747,6 +4171,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Bring back',
       bringAllBack: 'Bring all back',
       evasion: 'Evasion',
+      giveBackSlot: 'Give back the slot',
+      giveBack: 'Give back',
     },
     values: {
       on: 'On',
@@ -3785,6 +4211,10 @@ const SmartAoEMod = (() => {
           2024: '2024 rules',
         },
       },
+      spellSlots: {
+        label: 'Spell slots',
+        desc: 'Ask which spell slot to spend when a spell is picked from the spell templates menu, and mark it off the caster’s sheet (D&D 5e sheets). “No slot” spends nothing. A typed command spends a slot only with --slot.',
+      },
       showReadyMessage: {
         label: 'Show the ready message at load',
         desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
@@ -3815,6 +4245,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokens',
           foreground: 'Foreground',
         },
+      },
+      resultsTo: {
+        label: 'Results go to',
+        desc: 'Who sees the results card, with its saves, damage and Apply buttons. Choose “The GM only” to keep all of it from the players; they can’t use its buttons either. --whisperAll chooses for one AoE.',
+        options: {
+          everyone: 'Everyone',
+          caster: 'The caster’s player',
+          gm: 'The GM only',
+        },
+      },
+      useTokenMod: {
+        label: 'Damage through TokenMod',
+        desc: 'Apply damage, healing and markers with a !token-mod command, so Mods that only listen to TokenMod see them, such as a ScriptCards change:graphic trigger. Needs the TokenMod Mod. Leave it off if you don’t need it.',
       },
       defaultParameters: {
         label: 'Default parameters',
@@ -3849,6 +4292,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Spell slot for {name}',
+      level: 'Level {level}',
+      slots: 'Level {level} slots',
+      none: 'No slot',
     },
     evasion: {
       evasion: 'Evasion',
@@ -3902,6 +4351,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} is left out of Apply all',
       resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
       resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
+      notTriggered: '{alias}: {cost} used for an area that was removed before it was triggered.',
+      gaveBack: '{alias}: {cost} given back.',
+      nothingToGiveBack: '{alias}: nothing to give back, because none is used any more.',
       coneWidth: 'Unable to work out the cone width, so a 90° cone is used.',
       coneFloat:
         'A cone starts at the caster and can’t float, so a 90° cone is used. For a D&D 5e cone, use --aoeType|5econe.',
@@ -3935,11 +4387,15 @@ const SmartAoEMod = (() => {
       noToken: 'There is no token with the id {id}.',
       noTokenMaybeDeleted: 'There is no token with the id {id}. It may have been deleted, or the id is wrong.',
       apiNeedsIds: 'When SmartAoE is called by another Mod, it must pass both --selectedID and --playerID.',
+      apiNoPlayer:
+        'The AoE was not made: no player has the id "{id}" that another Mod gave as --playerID. CRL’s {sample} is empty when the roll was made by a Mod and not by a player.',
+      alreadyPlaced: 'This button is no longer available: the AoE from this roll has already been placed.',
+      once: '--once needs an id that is new for each roll, such as {sample} from CRL 2.4.0 or later.',
       noOrigin:
         'Could not find the caster from --selectedID. If a character id was passed, check which page the player ribbon is on.',
       manyTokens: 'There are {count} tokens of {name} on the page. Select the one that is casting, then try again.',
       saveDC:
-        '--dc is blank, 0 or not a number, so the save can’t be rolled. Write a number, or the name of a value on the caster’s sheet, such as --dc|spell_save_dc.',
+        '--dc is blank, 0 or not a number, so the save can’t be rolled. Write a number, a sum such as 13+4, or the name of a value on the caster’s sheet, such as --dc|spell_save_dc.',
       saveDCSheet:
         'Could not read a save DC for {caster}: "{name}" is missing, blank or 0 on its character sheet. Pick a caster with that value, or write the DC as a number.',
       resourceMissing: 'Resource "{name}" was not found.',
@@ -3947,6 +4403,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'The limit for {alias} ("{limit}") was not found or is not a number{shown}.',
       resourceWrite:
         'Could not update {alias} ("{name}") on the sheet, so the AoE was not made. The sheet may not let Mods change it.',
+      giveBackWrite: 'Could not give back {alias} ("{name}"). The sheet may not let Mods change it.',
+      giveBackGone: 'There is nothing to give back: it was given back already, or the message is too old.',
+      slotLevel: 'Write --slot|{level} to --slot|9 for {name}, --slot|ask to be asked, or --slot|none.',
+      noTokenMod:
+        '“Damage through TokenMod” is on, but TokenMod isn’t installed, so SmartAoE applies damage itself. Install TokenMod, or turn the setting off.',
+      tokenModSilent:
+        'TokenMod didn’t answer, so SmartAoE applied the damage itself. Check that TokenMod is running, or turn off “Damage through TokenMod”.',
+      tokenModLoop:
+        '{name} changed more than 10 times in a minute, so a trigger may be setting itself off. SmartAoE applied the last change without TokenMod to stop it.',
+      slotNotUsed: '{name} doesn’t use a spell slot here. For anything else it costs, use --resource.',
+      slotGone: 'That question is too old, or its area has been placed already. Pick the spell again.',
       notEnoughUp: 'Not enough {alias}! {alias} used = {current} of {limit}, cost = {cost}',
       notEnoughDown: 'Not enough {alias}! Current {alias} = {current}, cost = {cost}',
       createFailed: 'Roll20 could not make the AoE drawing, so the AoE was not made.',
@@ -3975,6 +4442,7 @@ const SmartAoEMod = (() => {
       turnValue: 'The --turnorder value is not a number, so 0 is used.',
       turnFormula: 'The --turnorder formula is not a number, so it is left out.',
       blockedBy: 'Unknown --blockedBy value. Use walls, "walls, spread" or none.',
+      whisperAll: 'Unknown --whisperAll value. Use gm, caster or everyone.',
       layer: 'Unknown --aoeLayer value. Use objects, token, gm, map or foreground.',
       ignore: 'Write --ignore as --ignore|attributeName,value.',
       unknownParameter: 'Unknown parameter: --{name}.',
@@ -4023,6 +4491,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (add `2014`, `2024`, `tce` or `all` for another list), or the AoESpells macro made by `!smartaoe spells macro`.',
           'One spell: `!smartaoe spell fireball`, with your own parameters after it, for example `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Spell slots: add `--slot|3` to spend a slot of that level from the caster’s sheet, or `--slot|ask` to be asked. Turn on the Spell slots setting to be asked by every spell in the menu. Cantrips, class features and Dragon’s Breath never ask. Pact Magic slots on the 2024 sheet can’t be spent with `--slot` or `--resource`: the sheet gives Mods no name for them.',
           'With nothing added, the results card shows only who is inside the area, with dashes instead of rolls.',
           'Spells marked ⟳ make an area that lasts: trigger it for a creature that enters it or starts its turn in it with Trigger-Target (`!smartquery`). The others are removed once triggered.',
           'Cubes and spheres float: move the control token to place them. Emanations move with the caster.',
@@ -4097,6 +4566,11 @@ const SmartAoEMod = (() => {
             values: 'caster token id / controlling player id (for calls from other Mods)',
             def: 'selection',
           },
+          once: {
+            values:
+              'an id that only one AoE can be made with, so when several buttons offer the same effect only the first click places it; CRL gives one for each roll',
+            def: 'none',
+          },
           controlTokName: { values: 'character whose default token is used, or self', def: 'AoEControlToken' },
           controlTokSize: { values: 'size in squares / side of a multi-sided token', def: '1 / default' },
           controlTokColor: {
@@ -4116,9 +4590,13 @@ const SmartAoEMod = (() => {
           sounds: { values: 'jukebox track names', def: 'none' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
+            values: 'save DC: a number, a sum such as 13+4, or a value on the caster’s sheet such as spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
             values:
-              'save DC, or a value on the caster’s sheet such as spell_save_dc / 5eSTR…5eCHA or a formula (<<…>> and a{…} roll per target)',
-            def: '0 / none',
+              'a named save: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20 sheet); pfcFORT, pfcREF, pfcWILL (Pathfinder Community sheet); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20 sheet). Or a formula of your own: <<…>> and a{…} roll for each target, but [[…]] is rolled once, so every target gets the same result',
+            def: 'none',
           },
           noSave: {
             values: 'no save (assumed when there is no --saveFormula) / attrName, value to leave characters out',
@@ -4129,7 +4607,10 @@ const SmartAoEMod = (() => {
               'dex, ref or other: what a --saveFormula of your own rolls / true or false: whether Evasion counts, whatever the save',
             def: 'from the save / auto',
           },
-          damageFormula: { values: 'number or roll each; negative heals; formula 2 can be used alone', def: 'none' },
+          damageFormula: {
+            values: 'number or roll each, up to 10 formulas; negative heals; any of them can be used alone',
+            def: 'none',
+          },
           damageType: { values: 'damage type of each formula', def: 'none' },
           damageSaveRule: { values: 'operation on a successful save', def: '*0.5' },
           bar: { values: 'bar(s) to change, e.g. 3,1 / apply without the chat buttons', def: '1 / false' },
@@ -4144,6 +4625,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: a resource (e.g. a spell slot) the caster spends. It counts down to 0, or with a limit (a number, max or an attribute) counts up to it. 2024-sheet spell slots (lvlN_slots_expended) count up to lvlN_slots_total without a limit',
             def: 'cost 1',
           },
+          globalDamage: {
+            values:
+              'true: add the Global Damage Modifiers ticked on the caster’s D&D 5e (2014) sheet, such as Rage, each with its own damage type. Healing is left as it is. The 2024 sheet doesn’t have them',
+            def: 'false',
+          },
+          slot: {
+            values:
+              'only with !smartaoe spell: the level of the spell slot to spend (3), ask to be asked, or none. If the area is removed before it is triggered, you are offered the slot back',
+            def: 'none',
+          },
           conditions: { values: 'marker(s) on a failed / passed save (@# adds a number)', def: 'none' },
           zeroHP: {
             values:
@@ -4153,7 +4644,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'marker on the caster, or "marker, onFail"', def: 'none' },
           cardText: { values: 'card title, subtitles and description (%br% = line break)', def: 'SmartAoE' },
           hideNames: { values: 'show targets as Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'whisper the whole card / only the results', def: 'false' },
+          whisper: {
+            values:
+              'who gets the whole card: gm (the GM only), true or caster (the caster’s player), false or everyone / true whispers only the results to the GM',
+            def: 'from the setting / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -4213,7 +4708,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Other Mods',
-        body: 'Mods can react to SmartAoE’s token changes with `SmartAoE.ObserveTokenChange(fn)`, and read the 0 HP marker tags it has used with `SmartAoE.ZeroHPMarkers()`. HealthColors uses both.',
+        body: 'Mods can react to SmartAoE’s token changes with `SmartAoE.ObserveTokenChange(fn)`, and read the 0 HP marker tags it has used with `SmartAoE.ZeroHPMarkers()`. HealthColors uses both. For Mods that only listen to TokenMod, turn on the Damage through TokenMod setting. ScriptCards triggers also need the attribute `listen_to_tokenmod` set to `1` on the `ScriptCards_Triggers` character.',
       },
       tips: {
         heading: 'Tips and known limitations',
@@ -4257,7 +4752,7 @@ const SmartAoEMod = (() => {
           ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
           [
             'Pictures in chat buttons',
-            'Roll20 drops the link of a chat button that has `://` in its command, so clicking it does nothing. Leave out the `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 drops the link of a chat button when a colon comes before any `/`, `?` or `#` in its command, so clicking it does nothing. If a button with a picture does nothing, leave out the `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -4324,6 +4819,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Palauta',
       bringAllBack: 'Palauta kaikki',
       evasion: 'Väistö',
+      giveBackSlot: 'Palauta paikka',
+      giveBack: 'Palauta',
     },
     values: {
       on: 'Päällä',
@@ -4362,6 +4859,10 @@ const SmartAoEMod = (() => {
           2024: '2024-säännöt',
         },
       },
+      spellSlots: {
+        label: 'Loitsupaikat',
+        desc: 'Kysy, mikä loitsupaikka käytetään, kun loitsu valitaan mallivalikosta, ja merkitse se käytetyksi loitsijan lomakkeeseen (D&D 5e -lomakkeet). ”Ei paikkaa” ei käytä mitään. Kirjoitettu komento käyttää paikan vain valinnalla --slot.',
+      },
       showReadyMessage: {
         label: 'Näytä valmiusilmoitus latauksessa',
         desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
@@ -4392,6 +4893,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokenit',
           foreground: 'Etuala',
         },
+      },
+      resultsTo: {
+        label: 'Tulosten näkyvyys',
+        desc: 'Kuka näkee tuloskortin pelastusheittoineen, vahinkoineen ja Toteuta-painikkeineen. Valitse "Vain pelinjohtaja", niin pelaajat eivät näe siitä mitään eivätkä voi käyttää sen painikkeita. --whisperAll valitsee yhdelle AoE:lle.',
+        options: {
+          everyone: 'Kaikki',
+          caster: 'Loitsijan pelaaja',
+          gm: 'Vain pelinjohtaja',
+        },
+      },
+      useTokenMod: {
+        label: 'Vahinko TokenModin kautta',
+        desc: 'Tee vahinko, parannus ja merkit !token-mod-komennolla, jotta vain TokenModia kuuntelevat Modit näkevät ne, kuten ScriptCardsin change:graphic-laukaisin. Vaatii TokenMod-Modin. Jätä pois päältä, jos et tarvitse sitä.',
       },
       defaultParameters: {
         label: 'Oletusparametrit',
@@ -4425,6 +4939,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Loitsupaikka: {name}',
+      level: 'Taso {level}',
+      slots: 'Tason {level} paikat',
+      none: 'Ei paikkaa',
     },
     evasion: {
       evasion: 'Väistö',
@@ -4477,6 +4997,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} jätetään pois Toteuta kaikki -toiminnosta',
       resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
       resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
+      notTriggered: '{alias}: {cost} käytetty alueeseen, joka poistettiin ennen laukaisua.',
+      gaveBack: '{alias}: {cost} palautettu.',
+      nothingToGiveBack: '{alias}: ei palautettavaa, koska yhtään ei ole enää käytetty.',
       coneWidth: 'Kartion leveyttä ei voitu laskea, joten käytetään 90° kartiota.',
       coneFloat:
         'Kartio alkaa loitsijasta eikä voi kellua, joten käytetään 90° kartiota. D&D 5e -kartioon käytä parametria --aoeType|5econe.',
@@ -4510,11 +5033,15 @@ const SmartAoEMod = (() => {
       noToken: 'Tokenia, jonka id on {id}, ei ole.',
       noTokenMaybeDeleted: 'Tokenia, jonka id on {id}, ei ole. Se on ehkä poistettu, tai id on väärä.',
       apiNeedsIds: 'Kun toinen Mod kutsuu SmartAoE:ta, sen on välitettävä sekä --selectedID että --playerID.',
+      apiNoPlayer:
+        'AoE:ta ei luotu: yhdelläkään pelaajalla ei ole id:tä "{id}", jonka toinen Mod antoi parametrina --playerID. CRL:n {sample} on tyhjä, kun heiton teki Mod eikä pelaaja.',
+      alreadyPlaced: 'Tämä painike ei ole enää käytettävissä: tämän heiton AoE on jo sijoitettu.',
+      once: '--once tarvitsee id:n, joka on uusi jokaiselle heitolle, kuten {sample} CRL:n versiosta 2.4.0 tai uudemmasta.',
       noOrigin:
         'Loitsijaa ei löytynyt parametrista --selectedID. Jos välitettiin hahmon id, tarkista, millä sivulla pelaajanauha on.',
       manyTokens: '{name}: sivulla on {count} tokenia. Valitse niistä se, joka loitsii, ja yritä sitten uudelleen.',
       saveDC:
-        '--dc on tyhjä, 0 tai ei ole luku, joten pelastusheittoa ei voi heittää. Kirjoita luku tai loitsijan hahmolomakkeella olevan arvon nimi, esimerkiksi --dc|spell_save_dc.',
+        '--dc on tyhjä, 0 tai ei ole luku, joten pelastusheittoa ei voi heittää. Kirjoita luku, laskutoimitus kuten 13+4 tai loitsijan hahmolomakkeella olevan arvon nimi, esimerkiksi --dc|spell_save_dc.',
       saveDCSheet:
         'Pelastusheiton DC:tä ei voitu lukea tokenille {caster}: "{name}" puuttuu, on tyhjä tai on 0 hahmolomakkeella. Valitse loitsija, jolla on tämä arvo, tai kirjoita DC lukuna.',
       resourceMissing: 'Resurssia "{name}" ei löytynyt.',
@@ -4522,6 +5049,18 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Resurssin {alias} rajaa ("{limit}") ei löytynyt tai se ei ole luku{shown}.',
       resourceWrite:
         'Resurssia {alias} ("{name}") ei voitu päivittää hahmolomakkeelle, joten AoE:ta ei luotu. Lomake ei ehkä salli Modien muuttaa sitä.',
+      giveBackWrite: 'Palautus ei onnistunut: {alias} ("{name}"). Lomake ei ehkä anna Modien muuttaa sitä.',
+      giveBackGone: 'Ei palautettavaa: se on jo palautettu, tai viesti on liian vanha.',
+      slotLevel:
+        'Kirjoita loitsulle {name} --slot|{level} – --slot|9, --slot|ask, jos haluat että kysytään, tai --slot|none.',
+      slotNotUsed: '{name} ei käytä loitsupaikkaa tässä. Käytä muuhun hintaan valintaa --resource.',
+      slotGone: 'Kysymys on liian vanha, tai sen alue on jo asetettu. Valitse loitsu uudelleen.',
+      noTokenMod:
+        '”Vahinko TokenModin kautta” on päällä, mutta TokenModia ei ole asennettu, joten SmartAoE tekee vahingon itse. Asenna TokenMod tai poista asetus käytöstä.',
+      tokenModSilent:
+        'TokenMod ei vastannut, joten SmartAoE teki vahingon itse. Tarkista, että TokenMod on käynnissä, tai poista käytöstä ”Vahinko TokenModin kautta”.',
+      tokenModLoop:
+        '{name} muuttui yli 10 kertaa minuutissa, joten laukaisin saattaa laukaista itsensä. SmartAoE teki viimeisen muutoksen ilman TokenModia pysäyttääkseen sen.',
       notEnoughUp: 'Ei tarpeeksi: {alias}! {alias} käytetty = {current}/{limit}, hinta = {cost}',
       notEnoughDown: 'Ei tarpeeksi: {alias}! Nykyinen {alias} = {current}, hinta = {cost}',
       createFailed: 'Roll20 ei voinut luoda AoE-piirrosta, joten AoE:ta ei luotu.',
@@ -4549,6 +5088,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Parametrin --turnorder arvo ei ole luku, joten käytetään arvoa 0.',
       turnFormula: 'Parametrin --turnorder kaava ei ole luku, joten se jätetään pois.',
       blockedBy: 'Tuntematon --blockedBy-arvo. Käytä walls, "walls, spread" tai none.',
+      whisperAll: 'Tuntematon --whisperAll-arvo. Käytä gm, caster tai everyone.',
       layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm, map tai foreground.',
       ignore: 'Kirjoita --ignore muodossa --ignore|attributeName,value.',
       unknownParameter: 'Tuntematon parametri: --{name}.',
@@ -4597,6 +5137,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Valikko: `!smartaoe spells` (lisää `2014`, `2024`, `tce` tai `all` toista listaa varten), tai AoESpells-makro, jonka `!smartaoe spells macro` luo.',
           'Yksi loitsu: `!smartaoe spell fireball`, omat parametrit perään, esimerkiksi `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Loitsupaikat: lisää `--slot|3`, niin loitsijan lomakkeesta käytetään sen tason paikka, tai `--slot|ask`, niin sinulta kysytään. Ota käyttöön asetus Loitsupaikat, niin jokainen valikon loitsu kysyy. Cantripit, luokkapiirteet ja Dragon’s Breath eivät kysy koskaan. Vuoden 2024 lomakkeen Pact Magic -paikkoja ei voi käyttää parametreilla `--slot` tai `--resource`: lomake ei anna Modeille niille nimeä.',
           'Jos mitään ei lisätä, tuloskortti näyttää vain, ketkä ovat alueella, ja heittojen tilalla on viivat.',
           '⟳-merkityt loitsut luovat kestävän alueen: laukaise se olennolle, joka tulee alueelle tai aloittaa vuoronsa siellä, Trigger-Target-toiminnolla (`!smartquery`). Muut poistetaan, kun ne on laukaistu.',
           'Kuutiot ja pallot kelluvat: siirrä ohjaustokenia sijoittaaksesi ne. Säteilyt liikkuvat loitsijan mukana.',
@@ -4670,6 +5211,11 @@ const SmartAoEMod = (() => {
             def: 'asetuksesta',
           },
           ids: { values: 'loitsijan token-id / ohjaavan pelaajan id (kutsuihin muista Modeista)', def: 'valinta' },
+          once: {
+            values:
+              'id, jolla voidaan luoda vain yksi AoE, joten kun useat painikkeet tarjoavat samaa efektiä, vain ensimmäinen napsautus sijoittaa sen; CRL antaa jokaiselle heitolle oman',
+            def: 'ei mitään',
+          },
           controlTokName: { values: 'hahmo, jonka oletustokenia käytetään, tai self', def: 'AoEControlToken' },
           controlTokSize: { values: 'koko ruutuina / monipuolisen tokenin puoli', def: '1 / oletus' },
           controlTokColor: {
@@ -4693,8 +5239,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'nimi, arvo, kaava, linked', def: 'linked' },
           dc: {
             values:
-              'pelastusheiton DC tai loitsijan hahmolomakkeen arvo, kuten spell_save_dc / 5eSTR…5eCHA tai kaava (<<…>> ja a{…} heitetään kohdekohtaisesti)',
-            def: '0 / ei mitään',
+              'pelastusheiton DC: luku, laskutoimitus kuten 13+4 tai loitsijan hahmolomakkeen arvo, kuten spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'nimetty pelastusheitto: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (hahmolomake Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (hahmolomake Pathfinder Community); pf2FORT, pf2REF, pf2WILL (hahmolomake Pathfinder Second Edition by Roll20). Tai oma kaava: <<…>> ja a{…} heitetään kohdekohtaisesti, mutta [[…]] heitetään vain kerran, joten jokainen kohde saa saman tuloksen',
+            def: 'ei mitään',
           },
           noSave: {
             values:
@@ -4707,7 +5258,8 @@ const SmartAoEMod = (() => {
             def: 'pelastusheitosta / auto',
           },
           damageFormula: {
-            values: 'luku tai heitto kullekin; negatiivinen parantaa; kaavaa 2 voi käyttää yksinään',
+            values:
+              'luku tai heitto kullekin, enintään 10 kaavaa; negatiivinen parantaa; mitä tahansa voi käyttää yksinään',
             def: 'ei mitään',
           },
           damageType: { values: 'kunkin kaavan vahinkotyyppi', def: 'ei mitään' },
@@ -4727,6 +5279,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: resurssi (esim. loitsupaikka), jonka loitsija käyttää. Se laskee alas nollaan, tai rajan kanssa (luku, max tai attribuutti) laskee ylös siihen asti. 2024-lomakkeen loitsupaikat (lvlN_slots_expended) laskevat ylös arvoon lvlN_slots_total ilman rajaa',
             def: 'hinta 1',
           },
+          slot: {
+            values:
+              'vain komennolla !smartaoe spell: käytettävän loitsupaikan taso (3), ask, jos haluat että kysytään, tai none. Jos alue poistetaan ennen laukaisua, paikkaa tarjotaan takaisin',
+            def: 'ei mitään',
+          },
+          globalDamage: {
+            values:
+              'true: lisää loitsijan D&D 5e (2014) -lomakkeella rastitetut Global Damage Modifiers -lisät, kuten Rage, kukin omalla vahinkotyypillään. Parannus ei muutu. 2024-lomakkeessa niitä ei ole',
+            def: 'false',
+          },
           conditions: {
             values: 'merkki tai merkit epäonnistuneella / onnistuneella pelastusheitolla (@# lisää numeron)',
             def: 'ei mitään',
@@ -4739,7 +5301,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'merkki loitsijaan, tai "merkki, onFail"', def: 'ei mitään' },
           cardText: { values: 'kortin otsikko, alaotsikot ja kuvaus (%br% = rivinvaihto)', def: 'SmartAoE' },
           hideNames: { values: 'näytä kohteet muodossa Kohde_1, Kohde_2…', def: 'false' },
-          whisper: { values: 'kuiskaa koko kortti / vain tulokset', def: 'false' },
+          whisper: {
+            values:
+              'kuka saa koko kortin: gm (vain pelinjohtaja), true tai caster (loitsijan pelaaja), false tai everyone / true kuiskaa vain tulokset pelinjohtajalle',
+            def: 'asetuksesta / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -4801,7 +5367,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Muut Modit',
-        body: 'Modit voivat reagoida SmartAoE:n token-muutoksiin funktiolla `SmartAoE.ObserveTokenChange(fn)` ja lukea sen käyttämät 0 HP -merkkitunnisteet funktiolla `SmartAoE.ZeroHPMarkers()`. HealthColors käyttää molempia.',
+        body: 'Modit voivat reagoida SmartAoE:n token-muutoksiin funktiolla `SmartAoE.ObserveTokenChange(fn)` ja lukea sen käyttämät 0 HP -merkkitunnisteet funktiolla `SmartAoE.ZeroHPMarkers()`. HealthColors käyttää molempia. Jos Modi kuuntelee vain TokenModia, ota käyttöön asetus Vahinko TokenModin kautta. ScriptCardsin laukaisimet tarvitsevat myös attribuutin `listen_to_tokenmod` arvolla `1` hahmolle `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Vinkit ja tunnetut rajoitukset',
@@ -4848,7 +5414,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Kuvat chatin painikkeissa',
-            'Roll20 poistaa linkin chatin painikkeesta, jonka komennossa on `://`, joten napsautus ei tee mitään. Jätä `https://` pois: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 poistaa linkin chatin painikkeesta, jos sen komennossa kaksoispiste tulee ennen kaikkia merkkejä `/`, `?` ja `#`, joten napsautus ei tee mitään. Jos kuvallinen painike ei tee mitään, jätä `https://` pois: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -4915,6 +5481,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Remettre',
       bringAllBack: 'Tout remettre',
       evasion: 'Esquive totale',
+      giveBackSlot: 'Rendre l’emplacement',
+      giveBack: 'Rendre',
     },
     values: {
       on: 'Activé',
@@ -4953,6 +5521,10 @@ const SmartAoEMod = (() => {
           2024: 'Règles 2024',
         },
       },
+      spellSlots: {
+        label: 'Emplacements de sorts',
+        desc: 'Demande quel emplacement de sort dépenser quand un sort est choisi dans le menu des modèles, et le coche sur la fiche du lanceur (fiches D&D 5e). « Aucun emplacement » ne dépense rien. Une commande tapée ne dépense un emplacement qu’avec --slot.',
+      },
       showReadyMessage: {
         label: 'Afficher le message de démarrage au chargement',
         desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque lancement du bac à sable API.',
@@ -4983,6 +5555,19 @@ const SmartAoEMod = (() => {
           tokens: 'Jetons',
           foreground: 'Premier plan',
         },
+      },
+      resultsTo: {
+        label: 'Destinataires des résultats',
+        desc: 'Qui voit la carte de résultats, avec ses sauvegardes, ses dégâts et ses boutons Appliquer. Choisissez « Le MJ seulement » pour tout cacher aux joueurs ; ils ne peuvent pas non plus utiliser ses boutons. --whisperAll permet de choisir pour une seule zone.',
+        options: {
+          everyone: 'Tout le monde',
+          caster: 'Le joueur du lanceur',
+          gm: 'Le MJ seulement',
+        },
+      },
+      useTokenMod: {
+        label: 'Dégâts via TokenMod',
+        desc: 'Applique les dégâts, les soins et les marqueurs avec une commande !token-mod, pour que les Mods qui n’écoutent que TokenMod les voient, comme un déclencheur change:graphic de ScriptCards. Nécessite le Mod TokenMod. Laissez désactivé si vous n’en avez pas besoin.',
       },
       defaultParameters: {
         label: 'Paramètres par défaut',
@@ -5019,6 +5604,12 @@ const SmartAoEMod = (() => {
         2024: 'MdJ 2024',
         tce: 'Tasha',
       },
+    },
+    slots: {
+      question: 'Emplacement de sort pour {name}',
+      level: 'Niveau {level}',
+      slots: 'Emplacements de niveau {level}',
+      none: 'Aucun emplacement',
     },
     evasion: {
       evasion: 'Esquive totale',
@@ -5074,6 +5665,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} est exclu de Tout appliquer',
       resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
       resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
+      notTriggered: '{alias} : {cost} dépensé pour une zone retirée avant d’être déclenchée.',
+      gaveBack: '{alias} : {cost} rendu.',
+      nothingToGiveBack: '{alias} : rien à rendre, car plus aucun n’est dépensé.',
       coneWidth: 'Impossible de déterminer la largeur du cône : un cône de 90° est utilisé.',
       coneFloat:
         'Un cône part du lanceur et ne peut pas être flottant : un cône de 90° est utilisé. Pour un cône D&D 5e, utilisez --aoeType|5econe.',
@@ -5110,11 +5704,15 @@ const SmartAoEMod = (() => {
       noToken: 'Il n’y a aucun jeton avec l’id {id}.',
       noTokenMaybeDeleted: 'Il n’y a aucun jeton avec l’id {id}. Il a peut-être été supprimé, ou l’id est erroné.',
       apiNeedsIds: 'Quand SmartAoE est appelé par un autre Mod, celui-ci doit passer --selectedID et --playerID.',
+      apiNoPlayer:
+        'La zone n’a pas été créée : aucun joueur n’a l’id « {id} » qu’un autre Mod a donné comme --playerID. Le {sample} de CRL est vide quand le jet a été fait par un Mod et non par un joueur.',
+      alreadyPlaced: 'Ce bouton n’est plus disponible : la zone de ce jet a déjà été placée.',
+      once: '--once a besoin d’un id nouveau à chaque jet, comme {sample} de CRL 2.4.0 ou version ultérieure.',
       noOrigin:
         'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
       manyTokens: '{name} : il y a {count} jetons sur la page. Sélectionnez celui qui lance le sort, puis réessayez.',
       saveDC:
-        '--dc est vide, égal à 0 ou n’est pas un nombre : impossible de lancer la sauvegarde. Écrivez un nombre, ou le nom d’une valeur de la fiche du lanceur, comme --dc|spell_save_dc.',
+        '--dc est vide, égal à 0 ou n’est pas un nombre : impossible de lancer la sauvegarde. Écrivez un nombre, une somme comme 13+4, ou le nom d’une valeur de la fiche du lanceur, comme --dc|spell_save_dc.',
       saveDCSheet:
         'Impossible de lire un DD de sauvegarde pour {caster} : « {name} » est absent, vide ou égal à 0 sur sa fiche de personnage. Choisissez un lanceur qui a cette valeur, ou écrivez le DD sous forme de nombre.',
       resourceMissing: 'La ressource « {name} » est introuvable.',
@@ -5122,6 +5720,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'La limite de {alias} (« {limit} ») est introuvable ou n’est pas un nombre{shown}.',
       resourceWrite:
         'Impossible de mettre à jour {alias} (« {name} ») sur la fiche : la zone n’a pas été créée. La fiche ne laisse peut-être pas les Mods la modifier.',
+      giveBackWrite: 'Impossible de rendre {alias} ("{name}"). La fiche ne laisse peut-être pas les Mods le modifier.',
+      giveBackGone: 'Il n’y a rien à rendre : c’est déjà fait, ou le message est trop ancien.',
+      slotLevel: 'Écrivez --slot|{level} à --slot|9 pour {name}, --slot|ask pour qu’on vous demande, ou --slot|none.',
+      slotNotUsed: '{name} n’utilise pas d’emplacement de sort ici. Pour tout autre coût, utilisez --resource.',
+      slotGone: 'Cette question est trop ancienne, ou sa zone a déjà été placée. Choisissez à nouveau le sort.',
+      noTokenMod:
+        '« Dégâts via TokenMod » est activé, mais TokenMod n’est pas installé, donc SmartAoE applique lui-même les dégâts. Installez TokenMod ou désactivez le réglage.',
+      tokenModSilent:
+        'TokenMod n’a pas répondu, donc SmartAoE a appliqué lui-même les dégâts. Vérifiez que TokenMod fonctionne, ou désactivez « Dégâts via TokenMod ».',
+      tokenModLoop:
+        '{name} a changé plus de 10 fois en une minute ; un déclencheur se déclenche peut-être lui-même. SmartAoE a appliqué le dernier changement sans TokenMod pour l’arrêter.',
       notEnoughUp: 'Pas assez de {alias} ! {alias} utilisé = {current} sur {limit}, coût = {cost}',
       notEnoughDown: 'Pas assez de {alias} ! {alias} actuel = {current}, coût = {cost}',
       createFailed: 'Roll20 n’a pas pu créer le dessin de la zone : la zone n’a pas été créée.',
@@ -5150,6 +5759,7 @@ const SmartAoEMod = (() => {
       turnValue: 'La valeur de --turnorder n’est pas un nombre : 0 est utilisé.',
       turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
       blockedBy: 'Valeur de --blockedBy inconnue. Utilisez walls, "walls, spread" ou none.',
+      whisperAll: 'Valeur de --whisperAll inconnue. Utilisez gm, caster ou everyone.',
       layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm, map ou foreground.',
       ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
       unknownParameter: 'Paramètre inconnu : --{name}.',
@@ -5198,6 +5808,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu : `!smartaoe spells` (ajoutez `2014`, `2024`, `tce` ou `all` pour une autre liste), ou la macro AoESpells créée par `!smartaoe spells macro`.',
           'Un sort : `!smartaoe spell fireball`, suivi de vos propres paramètres, par exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Emplacements de sorts : ajoutez `--slot|3` pour dépenser un emplacement de ce niveau sur la fiche du lanceur, ou `--slot|ask` pour qu’on vous demande. Activez le réglage Emplacements de sorts pour que chaque sort du menu le demande. Les tours de magie, les aptitudes de classe et Dragon’s Breath ne demandent jamais. Les emplacements de Pact Magic de la fiche 2024 ne peuvent pas être dépensés avec `--slot` ni `--resource` : la fiche ne donne aux Mods aucun nom pour eux.',
           'Sans rien ajouter, la carte de résultats montre seulement qui se trouve dans la zone, avec des tirets à la place des jets.',
           'Les sorts marqués ⟳ créent une zone qui dure : déclenchez-la pour une créature qui y entre ou y commence son tour avec Trigger-Target (`!smartquery`). Les autres sont retirés une fois déclenchés.',
           'Les cubes et les sphères flottent : déplacez le jeton de contrôle pour les placer. Les émanations se déplacent avec le lanceur.',
@@ -5277,6 +5888,11 @@ const SmartAoEMod = (() => {
             values: 'id du jeton du lanceur / id du joueur qui contrôle (pour les appels depuis d’autres Mods)',
             def: 'sélection',
           },
+          once: {
+            values:
+              'id avec lequel une seule zone peut être créée : quand plusieurs boutons proposent le même effet, seul le premier clic le place ; CRL en donne un pour chaque jet',
+            def: 'aucun',
+          },
           controlTokName: {
             values: 'personnage dont le jeton par défaut est utilisé, ou self',
             def: 'AoEControlToken',
@@ -5303,8 +5919,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'nom, valeur, formule, linked', def: 'linked' },
           dc: {
             values:
-              'DD de sauvegarde, ou une valeur de la fiche du lanceur comme spell_save_dc / 5eSTR…5eCHA ou une formule (<<…>> et a{…} lancent par cible)',
-            def: '0 / aucun',
+              'DD de sauvegarde : un nombre, une somme comme 13+4, ou une valeur de la fiche du lanceur comme spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'une sauvegarde prédéfinie : 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e) ; pf1FORT, pf1REF, pf1WILL (fiche Pathfinder by Roll20) ; pfcFORT, pfcREF, pfcWILL (fiche Pathfinder Community) ; pf2FORT, pf2REF, pf2WILL (fiche Pathfinder Second Edition by Roll20). Ou votre propre formule : <<…>> et a{…} sont lancés pour chaque cible, mais [[…]] n’est lancé qu’une seule fois, donc toutes les cibles ont le même résultat',
+            def: 'aucun',
           },
           noSave: {
             values: 'pas de sauvegarde (supposé sans --saveFormula) / nomAttribut, valeur pour exclure des personnages',
@@ -5316,7 +5937,8 @@ const SmartAoEMod = (() => {
             def: 'selon la sauvegarde / auto',
           },
           damageFormula: {
-            values: 'nombre ou jet pour chacune ; négatif soigne ; la formule 2 peut être utilisée seule',
+            values:
+              'nombre ou jet pour chacune, jusqu’à 10 formules ; négatif soigne ; chacune peut être utilisée seule',
             def: 'aucun',
           },
           damageType: { values: 'type de dégâts de chaque formule', def: 'aucun' },
@@ -5333,6 +5955,16 @@ const SmartAoEMod = (() => {
               'nomAttribut, coût, alias, limite : une ressource (par ex. un emplacement de sort) que le lanceur dépense. Elle descend jusqu’à 0 ou, avec une limite (un nombre, max ou un attribut), monte jusqu’à cette limite. Les emplacements de sorts de la fiche 2024 (lvlN_slots_expended) montent jusqu’à lvlN_slots_total sans limite',
             def: 'coût 1',
           },
+          slot: {
+            values:
+              'seulement avec !smartaoe spell : le niveau de l’emplacement de sort à dépenser (3), ask pour qu’on vous demande, ou none. Si la zone est retirée avant d’être déclenchée, on vous propose de rendre l’emplacement',
+            def: 'aucun',
+          },
+          globalDamage: {
+            values:
+              'true : ajoute les Global Damage Modifiers cochés sur la fiche D&D 5e (2014) du lanceur, comme Rage, chacun avec son type de dégâts. Les soins ne changent pas. La fiche 2024 n’en a pas',
+            def: 'false',
+          },
           conditions: { values: 'marqueur(s) sur une sauvegarde ratée / réussie (@# ajoute un nombre)', def: 'aucun' },
           zeroHP: {
             values:
@@ -5342,7 +5974,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'marqueur sur le lanceur, ou "marqueur, onFail"', def: 'aucun' },
           cardText: { values: 'titre, sous-titres et description de la carte (%br% = saut de ligne)', def: 'SmartAoE' },
           hideNames: { values: 'affiche les cibles comme Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'chuchote toute la carte / seulement les résultats', def: 'false' },
+          whisper: {
+            values:
+              'qui reçoit toute la carte : gm (le MJ seulement), true ou caster (le joueur du lanceur), false ou everyone / true chuchote seulement les résultats au MJ',
+            def: 'selon le paramètre / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -5405,7 +6041,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Autres Mods',
-        body: 'Les Mods peuvent réagir aux changements de jetons faits par SmartAoE avec `SmartAoE.ObserveTokenChange(fn)`, et lire les marqueurs de 0 PV qu’il a utilisés avec `SmartAoE.ZeroHPMarkers()`. HealthColors utilise les deux.',
+        body: 'Les Mods peuvent réagir aux changements de jetons faits par SmartAoE avec `SmartAoE.ObserveTokenChange(fn)`, et lire les marqueurs de 0 PV qu’il a utilisés avec `SmartAoE.ZeroHPMarkers()`. HealthColors utilise les deux. Pour les Mods qui n’écoutent que TokenMod, activez le réglage Dégâts via TokenMod. Les déclencheurs de ScriptCards ont aussi besoin de l’attribut `listen_to_tokenmod` à `1` sur le personnage `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Conseils et limites connues',
@@ -5452,7 +6088,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Images dans les boutons du chat',
-            'Roll20 supprime le lien d’un bouton du chat dont la commande contient `://` : cliquer dessus ne fait rien. Omettez `https://` : `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 supprime le lien d’un bouton du chat quand un deux-points précède tout `/`, `?` ou `#` dans sa commande : cliquer dessus ne fait rien. Si un bouton avec une image ne fait rien, omettez `https://` : `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -5519,6 +6155,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Zurückholen',
       bringAllBack: 'Alle zurückholen',
       evasion: 'Entrinnen',
+      giveBackSlot: 'Platz zurückgeben',
+      giveBack: 'Zurückgeben',
     },
     values: {
       on: 'An',
@@ -5557,6 +6195,10 @@ const SmartAoEMod = (() => {
           2024: 'Regeln 2024',
         },
       },
+      spellSlots: {
+        label: 'Zauberplätze',
+        desc: 'Fragt, welcher Zauberplatz verbraucht wird, wenn ein Zauber aus dem Vorlagenmenü gewählt wird, und streicht ihn auf dem Bogen des Zauberwirkers ab (D&D-5e-Bögen). „Kein Platz“ verbraucht nichts. Ein getippter Befehl verbraucht nur mit --slot einen Platz.',
+      },
       showReadyMessage: {
         label: 'Bereit-Meldung beim Laden zeigen',
         desc: 'Flüstert dem SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
@@ -5587,6 +6229,19 @@ const SmartAoEMod = (() => {
           tokens: 'Token',
           foreground: 'Vordergrund',
         },
+      },
+      resultsTo: {
+        label: 'Ergebnisse gehen an',
+        desc: 'Wer die Ergebniskarte mit Rettungswürfen, Schaden und den Schaltflächen „Anwenden“ sieht. Wähle „Nur der SL“, um alles davon vor den Spielern zu verbergen; sie können dann auch die Schaltflächen nicht benutzen. --whisperAll legt es für einen einzelnen AoE fest.',
+        options: {
+          everyone: 'Alle',
+          caster: 'Der Spieler des Zauberwirkers',
+          gm: 'Nur der SL',
+        },
+      },
+      useTokenMod: {
+        label: 'Schaden über TokenMod',
+        desc: 'Wendet Schaden, Heilung und Marker mit einem !token-mod-Befehl an, damit Mods sie sehen, die nur auf TokenMod hören, etwa ein change:graphic-Auslöser von ScriptCards. Benötigt den Mod TokenMod. Lass es aus, wenn du es nicht brauchst.',
       },
       defaultParameters: {
         label: 'Standardparameter',
@@ -5622,6 +6277,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Zauberplatz für {name}',
+      level: 'Grad {level}',
+      slots: 'Zauberplätze Grad {level}',
+      none: 'Kein Platz',
     },
     evasion: {
       evasion: 'Entrinnen',
@@ -5677,6 +6338,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} wird bei „Alle anwenden“ ausgelassen',
       resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
       resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
+      notTriggered: '{alias}: {cost} verbraucht für einen Bereich, der vor dem Auslösen entfernt wurde.',
+      gaveBack: '{alias}: {cost} zurückgegeben.',
+      nothingToGiveBack: '{alias}: nichts zurückzugeben, da nichts mehr verbraucht ist.',
       coneWidth: 'Die Kegelbreite ließ sich nicht ermitteln, daher wird ein 90°-Kegel verwendet.',
       coneFloat:
         'Ein Kegel beginnt beim Zauberwirker und kann nicht schweben, daher wird ein 90°-Kegel verwendet. Für einen D&D-5e-Kegel nimm --aoeType|5econe.',
@@ -5711,12 +6375,16 @@ const SmartAoEMod = (() => {
       noToken: 'Es gibt kein Token mit der ID {id}.',
       noTokenMaybeDeleted: 'Es gibt kein Token mit der ID {id}. Vielleicht wurde es gelöscht oder die ID ist falsch.',
       apiNeedsIds: 'Wenn ein anderer Mod SmartAoE aufruft, muss er sowohl --selectedID als auch --playerID übergeben.',
+      apiNoPlayer:
+        'Der AoE wurde nicht erstellt: Kein Spieler hat die ID „{id}“, die ein anderer Mod als --playerID übergeben hat. {sample} von CRL ist leer, wenn der Wurf von einem Mod und nicht von einem Spieler stammt.',
+      alreadyPlaced: 'Diese Schaltfläche ist nicht mehr verfügbar: Der AoE aus diesem Wurf wurde bereits platziert.',
+      once: '--once braucht eine ID, die für jeden Wurf neu ist, etwa {sample} aus CRL 2.4.0 oder neuer.',
       noOrigin:
         'Der Zauberwirker konnte über --selectedID nicht gefunden werden. Wenn eine Charakter-ID übergeben wurde, prüfe, auf welcher Seite das Spielerband liegt.',
       manyTokens:
         '{name}: Auf der Seite gibt es {count} Token. Wähle das Token, das den Zauber wirkt, und versuche es dann erneut.',
       saveDC:
-        '--dc ist leer, 0 oder keine Zahl, daher kann der Rettungswurf nicht gewürfelt werden. Gib eine Zahl an oder den Namen eines Werts auf dem Bogen des Zauberwirkers, zum Beispiel --dc|spell_save_dc.',
+        '--dc ist leer, 0 oder keine Zahl, daher kann der Rettungswurf nicht gewürfelt werden. Gib eine Zahl an, eine Rechnung wie 13+4 oder den Namen eines Werts auf dem Bogen des Zauberwirkers, zum Beispiel --dc|spell_save_dc.',
       saveDCSheet:
         'Für {caster} konnte kein Rettungswurf-SG gelesen werden: „{name}“ fehlt, ist leer oder ist 0 auf dem Charakterbogen. Wähle einen Zauberwirker mit diesem Wert oder gib den SG als Zahl an.',
       resourceMissing: 'Die Ressource „{name}“ wurde nicht gefunden.',
@@ -5724,6 +6392,18 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Das Limit für {alias} („{limit}“) wurde nicht gefunden oder ist keine Zahl{shown}.',
       resourceWrite:
         '{alias} („{name}“) konnte auf dem Bogen nicht aktualisiert werden, daher wurde der AoE nicht erstellt. Vielleicht lässt der Bogen keine Änderungen durch Mods zu.',
+      giveBackWrite:
+        '{alias} ("{name}") konnte nicht zurückgegeben werden. Vielleicht lässt der Bogen keine Änderung durch Mods zu.',
+      giveBackGone: 'Es gibt nichts zurückzugeben: Es wurde schon zurückgegeben, oder die Nachricht ist zu alt.',
+      slotLevel: 'Schreibe für {name} --slot|{level} bis --slot|9, --slot|ask, um gefragt zu werden, oder --slot|none.',
+      slotNotUsed: '{name} verbraucht hier keinen Zauberplatz. Nutze --resource für alles andere, was es kostet.',
+      slotGone: 'Diese Frage ist zu alt, oder ihr Bereich wurde schon platziert. Wähle den Zauber noch einmal.',
+      noTokenMod:
+        '„Schaden über TokenMod“ ist an, aber TokenMod ist nicht installiert, daher wendet SmartAoE den Schaden selbst an. Installiere TokenMod oder schalte die Einstellung aus.',
+      tokenModSilent:
+        'TokenMod hat nicht geantwortet, daher hat SmartAoE den Schaden selbst angewendet. Prüfe, ob TokenMod läuft, oder schalte „Schaden über TokenMod“ aus.',
+      tokenModLoop:
+        '{name} hat sich mehr als 10-mal in einer Minute geändert; vielleicht löst sich ein Auslöser selbst aus. SmartAoE hat die letzte Änderung ohne TokenMod angewendet, um das zu stoppen.',
       notEnoughUp: 'Nicht genug {alias}! {alias} verbraucht = {current} von {limit}, Kosten = {cost}',
       notEnoughDown: 'Nicht genug {alias}! Aktuell {alias} = {current}, Kosten = {cost}',
       createFailed: 'Roll20 konnte die AoE-Zeichnung nicht erstellen, daher wurde der AoE nicht erstellt.',
@@ -5752,6 +6432,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Der Wert für --turnorder ist keine Zahl, daher wird 0 verwendet.',
       turnFormula: 'Die Formel für --turnorder ist keine Zahl, daher wird sie weggelassen.',
       blockedBy: 'Unbekannter Wert für --blockedBy. Verwende walls, "walls, spread" oder none.',
+      whisperAll: 'Unbekannter Wert für --whisperAll. Verwende gm, caster oder everyone.',
       layer: 'Unbekannter Wert für --aoeLayer. Verwende objects, token, gm, map oder foreground.',
       ignore: 'Schreibe --ignore als --ignore|Attributname,Wert.',
       unknownParameter: 'Unbekannter Parameter: --{name}.',
@@ -5800,6 +6481,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menü: `!smartaoe spells` (füge `2014`, `2024`, `tce` oder `all` für eine andere Liste hinzu) oder das Makro AoESpells, das `!smartaoe spells macro` erstellt.',
           'Ein Zauber: `!smartaoe spell fireball`, gefolgt von deinen eigenen Parametern, zum Beispiel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Zauberplätze: Füge `--slot|3` hinzu, um einen Platz dieses Grades vom Bogen des Zauberwirkers zu verbrauchen, oder `--slot|ask`, um gefragt zu werden. Mit der Einstellung Zauberplätze fragt jeder Zauber im Menü. Zaubertricks, Klassenmerkmale und Dragon’s Breath fragen nie. Pact-Magic-Plätze des 2024-Bogens lassen sich weder mit `--slot` noch mit `--resource` verbrauchen: Der Bogen gibt Mods keinen Namen dafür.',
           'Ohne Zusätze zeigt die Ergebniskarte nur, wer sich im Bereich befindet, mit Strichen statt Würfen.',
           'Mit ⟳ markierte Zauber erzeugen einen anhaltenden Bereich: Löse ihn mit Trigger-Target (`!smartquery`) für eine Kreatur aus, die ihn betritt oder ihren Zug darin beginnt. Die anderen werden nach dem Auslösen entfernt.',
           'Würfel und Kugeln schweben: Bewege das Steuer-Token, um sie zu platzieren. Ausstrahlungen bewegen sich mit dem Zauberwirker.',
@@ -5878,6 +6560,11 @@ const SmartAoEMod = (() => {
             values: 'Token-ID des Zauberwirkers / ID des steuernden Spielers (für Aufrufe aus anderen Mods)',
             def: 'Auswahl',
           },
+          once: {
+            values:
+              'eine ID, mit der nur ein AoE erstellt werden kann; bieten mehrere Schaltflächen denselben Effekt an, platziert ihn also nur der erste Klick; CRL liefert für jeden Wurf eine',
+            def: 'keine',
+          },
           controlTokName: {
             values: 'Charakter, dessen Standard-Token verwendet wird, oder self',
             def: 'AoEControlToken',
@@ -5904,8 +6591,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'Name, Wert, Formel, linked', def: 'linked' },
           dc: {
             values:
-              'Rettungswurf-SG oder ein Wert auf dem Bogen des Zauberwirkers wie spell_save_dc / 5eSTR…5eCHA oder eine Formel (<<…>> und a{…} würfeln pro Ziel)',
-            def: '0 / keine',
+              'Rettungswurf-SG: eine Zahl, eine Rechnung wie 13+4 oder ein Wert auf dem Bogen des Zauberwirkers wie spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'ein Rettungswurf nach Namen: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Bogen „Pathfinder by Roll20“); pfcFORT, pfcREF, pfcWILL (Bogen „Pathfinder Community“); pf2FORT, pf2REF, pf2WILL (Bogen „Pathfinder Second Edition by Roll20“). Oder eine eigene Formel: <<…>> und a{…} würfeln pro Ziel, [[…]] wird dagegen nur einmal gewürfelt, sodass jedes Ziel dasselbe Ergebnis bekommt',
+            def: 'keine',
           },
           noSave: {
             values:
@@ -5918,7 +6610,7 @@ const SmartAoEMod = (() => {
             def: 'aus dem Rettungswurf / auto',
           },
           damageFormula: {
-            values: 'Zahl oder Wurf je Formel; negativ heilt; Formel 2 kann allein verwendet werden',
+            values: 'Zahl oder Wurf je Formel, bis zu 10 Formeln; negativ heilt; jede kann allein verwendet werden',
             def: 'keine',
           },
           damageType: { values: 'Schadensart jeder Formel', def: 'keine' },
@@ -5935,6 +6627,16 @@ const SmartAoEMod = (() => {
               'Attributname, Kosten, Alias, Limit: eine Ressource (z. B. ein Zauberplatz), die der Zauberwirker verbraucht. Sie zählt bis 0 herunter oder mit einem Limit (eine Zahl, max oder ein Attribut) bis dorthin hoch. Zauberplätze des 2024-Bogens (lvlN_slots_expended) zählen ohne Limit bis lvlN_slots_total hoch',
             def: 'Kosten 1',
           },
+          slot: {
+            values:
+              'nur mit !smartaoe spell: der Grad des Zauberplatzes, der verbraucht wird (3), ask, um gefragt zu werden, oder none. Wird der Bereich vor dem Auslösen entfernt, wird dir der Platz zurück angeboten',
+            def: 'keine',
+          },
+          globalDamage: {
+            values:
+              'true: rechnet die Global Damage Modifiers hinzu, die auf dem D&D-5e-Bogen (2014) des Zauberwirkers angehakt sind, z. B. Rage, jeder mit eigener Schadensart. Heilung bleibt, wie sie ist. Der 2024-Bogen hat sie nicht',
+            def: 'false',
+          },
           conditions: {
             values: 'Marker bei misslungenem / gelungenem Rettungswurf (@# fügt eine Zahl hinzu)',
             def: 'keine',
@@ -5947,7 +6649,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'Marker auf dem Zauberwirker, oder "Marker, onFail"', def: 'keiner' },
           cardText: { values: 'Kartentitel, Untertitel und Beschreibung (%br% = Zeilenumbruch)', def: 'SmartAoE' },
           hideNames: { values: 'Ziele als Ziel_1, Ziel_2… anzeigen', def: 'false' },
-          whisper: { values: 'ganze Karte flüstern / nur die Ergebnisse', def: 'false' },
+          whisper: {
+            values:
+              'wer die ganze Karte erhält: gm (nur der SL), true oder caster (der Spieler des Zauberwirkers), false oder everyone / true flüstert nur die Ergebnisse an den SL',
+            def: 'aus der Einstellung / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -6010,7 +6716,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Andere Mods',
-        body: 'Mods können mit `SmartAoE.ObserveTokenChange(fn)` auf Token-Änderungen durch SmartAoE reagieren und mit `SmartAoE.ZeroHPMarkers()` die verwendeten 0-TP-Marker auslesen. HealthColors nutzt beides.',
+        body: 'Mods können mit `SmartAoE.ObserveTokenChange(fn)` auf Token-Änderungen durch SmartAoE reagieren und mit `SmartAoE.ZeroHPMarkers()` die verwendeten 0-TP-Marker auslesen. HealthColors nutzt beides. Für Mods, die nur auf TokenMod hören, schalte die Einstellung Schaden über TokenMod ein. Auslöser von ScriptCards brauchen außerdem das Attribut `listen_to_tokenmod` mit dem Wert `1` beim Charakter `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Tipps und bekannte Einschränkungen',
@@ -6057,7 +6763,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Bilder in Chat-Schaltflächen',
-            'Roll20 entfernt den Link einer Chat-Schaltfläche, deren Befehl `://` enthält; ein Klick bewirkt dann nichts. Lass `https://` weg: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 entfernt den Link einer Chat-Schaltfläche, wenn in ihrem Befehl ein Doppelpunkt vor dem ersten `/`, `?` oder `#` steht; ein Klick bewirkt dann nichts. Wenn eine Schaltfläche mit Bild nichts tut, lass `https://` weg: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -6124,6 +6830,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Επαναφορά',
       bringAllBack: 'Επαναφορά όλων',
       evasion: 'Αποφυγή',
+      giveBackSlot: 'Επιστροφή θέσης',
+      giveBack: 'Επιστροφή',
     },
     values: {
       on: 'Ενεργό',
@@ -6162,6 +6870,10 @@ const SmartAoEMod = (() => {
           2024: 'Κανόνες 2024',
         },
       },
+      spellSlots: {
+        label: 'Θέσεις ξορκιών',
+        desc: 'Ρωτά ποια θέση ξορκιού θα ξοδευτεί όταν επιλέγεται ξόρκι από το μενού προτύπων και τη σημειώνει στο φύλλο του μάγου (φύλλα D&D 5e). Το «Καμία θέση» δεν ξοδεύει τίποτα. Μια πληκτρολογημένη εντολή ξοδεύει θέση μόνο με --slot.',
+      },
       showReadyMessage: {
         label: 'Εμφάνιση μηνύματος ετοιμότητας στη φόρτωση',
         desc: 'Ψιθυρίζει στον GM μια σύντομη κάρτα με κουμπιά Μενού, Βοήθειας και Ρυθμίσεων κάθε φορά που ξεκινά το API sandbox.',
@@ -6192,6 +6904,19 @@ const SmartAoEMod = (() => {
           tokens: 'Πιόνια',
           foreground: 'Προσκήνιο',
         },
+      },
+      resultsTo: {
+        label: 'Ποιος βλέπει τα αποτελέσματα',
+        desc: 'Ποιος βλέπει την κάρτα αποτελεσμάτων, με τις ρίψεις σωτηρίας, τη ζημιά και τα κουμπιά Εφαρμογή. Επιλέξτε «Μόνο ο GM» για να μη βλέπουν τίποτα από αυτά οι παίκτες· δεν θα μπορούν ούτε να χρησιμοποιήσουν τα κουμπιά της. Το --whisperAll το ορίζει για ένα AoE.',
+        options: {
+          everyone: 'Όλοι',
+          caster: 'Ο παίκτης του μάγου',
+          gm: 'Μόνο ο GM',
+        },
+      },
+      useTokenMod: {
+        label: 'Ζημιά μέσω TokenMod',
+        desc: 'Εφαρμόζει ζημιά, θεραπεία και σημάδια με εντολή !token-mod, ώστε να τα βλέπουν τα Mods που ακούν μόνο το TokenMod, όπως ένα έναυσμα change:graphic του ScriptCards. Χρειάζεται το Mod TokenMod. Αφήστε το κλειστό αν δεν το χρειάζεστε.',
       },
       defaultParameters: {
         label: 'Προεπιλεγμένες παράμετροι',
@@ -6228,6 +6953,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Θέση ξορκιού για {name}',
+      level: 'Επίπεδο {level}',
+      slots: 'Θέσεις επιπέδου {level}',
+      none: 'Καμία θέση',
     },
     evasion: {
       evasion: 'Αποφυγή',
@@ -6282,6 +7013,9 @@ const SmartAoEMod = (() => {
       leftOut: 'Ο/Η {name} εξαιρείται από την Εφαρμογή όλων',
       resourceSpentUp: '{alias}: χρησιμοποιήθηκαν {cost}. Τώρα έχουν χρησιμοποιηθεί {value} από {limit}.',
       resourceSpentDown: '{alias}: μειώθηκε κατά {cost}. Τρέχουσα τιμή = {value}',
+      notTriggered: '{alias}: ξοδεύτηκε {cost} για περιοχή που αφαιρέθηκε πριν ενεργοποιηθεί.',
+      gaveBack: '{alias}: επιστράφηκε {cost}.',
+      nothingToGiveBack: '{alias}: δεν υπάρχει κάτι να επιστραφεί, γιατί δεν είναι πια ξοδεμένο τίποτα.',
       coneWidth: 'Δεν ήταν δυνατός ο υπολογισμός του πλάτους του κώνου, οπότε χρησιμοποιείται κώνος 90°.',
       coneFloat:
         'Ένας κώνος ξεκινά από τον μάγο και δεν μπορεί να είναι αιωρούμενος, οπότε χρησιμοποιείται κώνος 90°. Για κώνο D&D 5e, χρησιμοποιήστε --aoeType|5econe.',
@@ -6318,11 +7052,15 @@ const SmartAoEMod = (() => {
       noToken: 'Δεν υπάρχει πιόνι με id {id}.',
       noTokenMaybeDeleted: 'Δεν υπάρχει πιόνι με id {id}. Ίσως έχει διαγραφεί ή το id είναι λάθος.',
       apiNeedsIds: 'Όταν το SmartAoE καλείται από άλλο Mod, πρέπει να δίνονται και το --selectedID και το --playerID.',
+      apiNoPlayer:
+        'Το AoE δεν δημιουργήθηκε: κανένας παίκτης δεν έχει το id «{id}» που έδωσε άλλο Mod ως --playerID. Το {sample} του CRL είναι κενό όταν τη ρίψη την έκανε Mod και όχι παίκτης.',
+      alreadyPlaced: 'Αυτό το κουμπί δεν είναι πλέον διαθέσιμο: το AoE από αυτή τη ρίψη έχει ήδη τοποθετηθεί.',
+      once: 'Το --once χρειάζεται ένα id που είναι νέο για κάθε ρίψη, όπως το {sample} από το CRL 2.4.0 ή νεότερο.',
       noOrigin:
         'Δεν βρέθηκε ο μάγος από το --selectedID. Αν δόθηκε id χαρακτήρα, ελέγξτε σε ποια σελίδα βρίσκεται η κορδέλα των παικτών.',
       manyTokens: '{name}: υπάρχουν {count} πιόνια στη σελίδα. Επιλέξτε αυτό που κάνει το ξόρκι και δοκιμάστε ξανά.',
       saveDC:
-        'Το --dc είναι κενό, 0 ή δεν είναι αριθμός, οπότε δεν μπορεί να γίνει η ρίψη σωτηρίας. Γράψτε έναν αριθμό ή το όνομα μιας τιμής από το φύλλο του μάγου, π.χ. --dc|spell_save_dc.',
+        'Το --dc είναι κενό, 0 ή δεν είναι αριθμός, οπότε δεν μπορεί να γίνει η ρίψη σωτηρίας. Γράψτε έναν αριθμό, ένα άθροισμα όπως 13+4 ή το όνομα μιας τιμής από το φύλλο του μάγου, π.χ. --dc|spell_save_dc.',
       saveDCSheet:
         'Δεν ήταν δυνατή η ανάγνωση DC ρίψης σωτηρίας για {caster}: το «{name}» λείπει, είναι κενό ή είναι 0 στο φύλλο χαρακτήρα. Επιλέξτε έναν μάγο που έχει αυτή την τιμή ή γράψτε το DC ως αριθμό.',
       resourceMissing: 'Ο πόρος «{name}» δεν βρέθηκε.',
@@ -6330,6 +7068,19 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Το όριο για το {alias} («{limit}») δεν βρέθηκε ή δεν είναι αριθμός{shown}.',
       resourceWrite:
         'Δεν ήταν δυνατή η ενημέρωση του {alias} («{name}») στο φύλλο, οπότε το AoE δεν δημιουργήθηκε. Ίσως το φύλλο δεν επιτρέπει σε Mods να το αλλάξουν.',
+      giveBackWrite:
+        'Δεν ήταν δυνατή η επιστροφή: {alias} ("{name}"). Ίσως το φύλλο δεν αφήνει τα Mods να το αλλάξουν.',
+      giveBackGone: 'Δεν υπάρχει κάτι να επιστραφεί: έχει ήδη επιστραφεί ή το μήνυμα είναι πολύ παλιό.',
+      slotLevel: 'Γράψτε --slot|{level} έως --slot|9 για {name}, --slot|ask για να ερωτηθείτε ή --slot|none.',
+      slotNotUsed:
+        'Το {name} δεν χρησιμοποιεί θέση ξορκιού εδώ. Για οτιδήποτε άλλο κοστίζει, χρησιμοποιήστε --resource.',
+      slotGone: 'Αυτή η ερώτηση είναι πολύ παλιά ή η περιοχή της έχει ήδη τοποθετηθεί. Επιλέξτε ξανά το ξόρκι.',
+      noTokenMod:
+        'Το «Ζημιά μέσω TokenMod» είναι ανοιχτό, αλλά το TokenMod δεν είναι εγκατεστημένο, οπότε το SmartAoE εφαρμόζει μόνο του τη ζημιά. Εγκαταστήστε το TokenMod ή κλείστε τη ρύθμιση.',
+      tokenModSilent:
+        'Το TokenMod δεν απάντησε, οπότε το SmartAoE εφάρμοσε μόνο του τη ζημιά. Ελέγξτε ότι το TokenMod λειτουργεί ή κλείστε το «Ζημιά μέσω TokenMod».',
+      tokenModLoop:
+        'Το {name} άλλαξε πάνω από 10 φορές σε ένα λεπτό, άρα ίσως ένα έναυσμα ενεργοποιεί τον εαυτό του. Το SmartAoE εφάρμοσε την τελευταία αλλαγή χωρίς το TokenMod για να το σταματήσει.',
       notEnoughUp: 'Δεν αρκεί το {alias}! {alias} σε χρήση = {current} από {limit}, κόστος = {cost}',
       notEnoughDown: 'Δεν αρκεί το {alias}! Τρέχον {alias} = {current}, κόστος = {cost}',
       createFailed: 'Το Roll20 δεν μπόρεσε να δημιουργήσει το σχέδιο του AoE, οπότε το AoE δεν δημιουργήθηκε.',
@@ -6358,6 +7109,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Η τιμή του --turnorder δεν είναι αριθμός, οπότε χρησιμοποιείται το 0.',
       turnFormula: 'Ο τύπος του --turnorder δεν είναι αριθμός, οπότε παραλείπεται.',
       blockedBy: 'Άγνωστη τιμή για το --blockedBy. Χρησιμοποιήστε walls, "walls, spread" ή none.',
+      whisperAll: 'Άγνωστη τιμή για το --whisperAll. Χρησιμοποιήστε gm, caster ή everyone.',
       layer: 'Άγνωστη τιμή για το --aoeLayer. Χρησιμοποιήστε objects, token, gm, map ή foreground.',
       ignore: 'Γράψτε το --ignore ως --ignore|attributeName,value.',
       unknownParameter: 'Άγνωστη παράμετρος: --{name}.',
@@ -6406,6 +7158,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Μενού: `!smartaoe spells` (προσθέστε `2014`, `2024`, `tce` ή `all` για άλλη λίστα), ή η μακροεντολή AoESpells που δημιουργεί το `!smartaoe spells macro`.',
           'Ένα ξόρκι: `!smartaoe spell fireball`, με τις δικές σας παραμέτρους μετά, για παράδειγμα `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Θέσεις ξορκιών: προσθέστε `--slot|3` για να ξοδευτεί θέση αυτού του επιπέδου από το φύλλο του μάγου ή `--slot|ask` για να ερωτηθείτε. Ανοίξτε τη ρύθμιση Θέσεις ξορκιών για να ρωτά κάθε ξόρκι του μενού. Τα cantrips, τα χαρακτηριστικά κλάσης και το Dragon’s Breath δεν ρωτούν ποτέ. Οι θέσεις Pact Magic στο φύλλο 2024 δεν μπορούν να ξοδευτούν με `--slot` ή `--resource`: το φύλλο δεν δίνει στα Mods όνομα για αυτές.',
           'Αν δεν προσθέσετε τίποτα, η κάρτα αποτελεσμάτων δείχνει μόνο ποιος είναι μέσα στην περιοχή, με παύλες αντί για ρίψεις.',
           'Τα ξόρκια με ⟳ δημιουργούν περιοχή που διαρκεί: ενεργοποιήστε την για ένα πλάσμα που μπαίνει σε αυτήν ή ξεκινά τη σειρά του μέσα σε αυτήν με το Trigger-Target (`!smartquery`). Τα υπόλοιπα αφαιρούνται μόλις ενεργοποιηθούν.',
           'Οι κύβοι και οι σφαίρες αιωρούνται: μετακινήστε το πιόνι ελέγχου για να τους τοποθετήσετε. Οι εκπομπές (emanations) κινούνται μαζί με τον μάγο.',
@@ -6483,6 +7236,11 @@ const SmartAoEMod = (() => {
             values: 'id του πιονιού του μάγου / id του παίκτη που ελέγχει (για κλήσεις από άλλα Mods)',
             def: 'επιλογή',
           },
+          once: {
+            values:
+              'ένα id με το οποίο μπορεί να δημιουργηθεί μόνο ένα AoE, ώστε όταν πολλά κουμπιά προσφέρουν το ίδιο εφέ να το τοποθετεί μόνο το πρώτο κλικ· το CRL δίνει ένα για κάθε ρίψη',
+            def: 'κανένα',
+          },
           controlTokName: {
             values: 'χαρακτήρας του οποίου χρησιμοποιείται το προεπιλεγμένο πιόνι, ή self',
             def: 'AoEControlToken',
@@ -6509,8 +7267,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'όνομα, τιμή, τύπος, linked', def: 'linked' },
           dc: {
             values:
-              'DC ρίψης σωτηρίας, ή μια τιμή από το φύλλο του μάγου όπως spell_save_dc / 5eSTR…5eCHA ή τύπος (τα <<…>> και a{…} ρίχνονται ανά στόχο)',
-            def: '0 / κανένα',
+              'DC ρίψης σωτηρίας: ένας αριθμός, ένα άθροισμα όπως 13+4 ή μια τιμή από το φύλλο του μάγου όπως spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'μια έτοιμη ρίψη σωτηρίας: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e)· pf1FORT, pf1REF, pf1WILL (φύλλο Pathfinder by Roll20)· pfcFORT, pfcREF, pfcWILL (φύλλο Pathfinder Community)· pf2FORT, pf2REF, pf2WILL (φύλλο Pathfinder Second Edition by Roll20). Ή δικός σας τύπος: τα <<…>> και a{…} ρίχνονται χωριστά για κάθε στόχο, αλλά το [[…]] ρίχνεται μόνο μία φορά, οπότε όλοι οι στόχοι έχουν το ίδιο αποτέλεσμα',
+            def: 'κανένα',
           },
           noSave: {
             values:
@@ -6523,7 +7286,8 @@ const SmartAoEMod = (() => {
             def: 'από τη ρίψη σωτηρίας / auto',
           },
           damageFormula: {
-            values: 'αριθμός ή ρίψη για το καθένα· το αρνητικό θεραπεύει· ο τύπος 2 μπορεί να χρησιμοποιηθεί μόνος',
+            values:
+              'αριθμός ή ρίψη για το καθένα, έως 10 τύποι· το αρνητικό θεραπεύει· καθένας μπορεί να χρησιμοποιηθεί μόνος',
             def: 'κανένα',
           },
           damageType: { values: 'τύπος ζημιάς κάθε τύπου', def: 'κανένα' },
@@ -6543,6 +7307,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: ένας πόρος (π.χ. θέση ξορκιού) που ξοδεύει ο μάγος. Μετράει αντίστροφα ως το 0, ή με όριο (αριθμό, max ή χαρακτηριστικό) μετράει προς τα πάνω ως αυτό. Οι θέσεις ξορκιών του φύλλου 2024 (lvlN_slots_expended) μετράνε ως το lvlN_slots_total χωρίς όριο',
             def: 'κόστος 1',
           },
+          slot: {
+            values:
+              'μόνο με !smartaoe spell: το επίπεδο της θέσης ξορκιού που ξοδεύεται (3), ask για να ερωτηθείτε ή none. Αν η περιοχή αφαιρεθεί πριν ενεργοποιηθεί, σας προσφέρεται πίσω η θέση',
+            def: 'κανένα',
+          },
+          globalDamage: {
+            values:
+              'true: προσθέτει τα Global Damage Modifiers που είναι τσεκαρισμένα στο φύλλο D&D 5e (2014) του μάγου, όπως το Rage, το καθένα με τον δικό του τύπο ζημιάς. Η θεραπεία δεν αλλάζει. Το φύλλο 2024 δεν τα έχει',
+            def: 'false',
+          },
           conditions: {
             values: 'σημάδι(-α) σε αποτυχημένη / επιτυχημένη ρίψη σωτηρίας (το @# προσθέτει αριθμό)',
             def: 'κανένα',
@@ -6555,7 +7329,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'σημάδι στον μάγο, ή "marker, onFail"', def: 'κανένα' },
           cardText: { values: 'τίτλος κάρτας, υπότιτλοι και περιγραφή (%br% = αλλαγή γραμμής)', def: 'SmartAoE' },
           hideNames: { values: 'εμφάνιση στόχων ως Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'ψίθυρος ολόκληρης της κάρτας / μόνο των αποτελεσμάτων', def: 'false' },
+          whisper: {
+            values:
+              'ποιος παίρνει ολόκληρη την κάρτα: gm (μόνο ο GM), true ή caster (ο παίκτης του μάγου), false ή everyone / το true ψιθυρίζει στον GM μόνο τα αποτελέσματα',
+            def: 'από τη ρύθμιση / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -6615,7 +7393,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Άλλα Mods',
-        body: 'Τα Mods μπορούν να αντιδρούν στις αλλαγές πιονιών του SmartAoE με `SmartAoE.ObserveTokenChange(fn)` και να διαβάζουν τις ετικέτες σημαδιών 0 HP που έχει χρησιμοποιήσει με `SmartAoE.ZeroHPMarkers()`. Το HealthColors χρησιμοποιεί και τα δύο.',
+        body: 'Τα Mods μπορούν να αντιδρούν στις αλλαγές πιονιών του SmartAoE με `SmartAoE.ObserveTokenChange(fn)` και να διαβάζουν τις ετικέτες σημαδιών 0 HP που έχει χρησιμοποιήσει με `SmartAoE.ZeroHPMarkers()`. Το HealthColors χρησιμοποιεί και τα δύο. Για Mods που ακούν μόνο το TokenMod, ανοίξτε τη ρύθμιση Ζημιά μέσω TokenMod. Τα εναύσματα του ScriptCards χρειάζονται επίσης το χαρακτηριστικό `listen_to_tokenmod` με τιμή `1` στον χαρακτήρα `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Συμβουλές και γνωστοί περιορισμοί',
@@ -6662,7 +7440,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Εικόνες σε κουμπιά συνομιλίας',
-            'Το Roll20 αφαιρεί τον σύνδεσμο ενός κουμπιού συνομιλίας που έχει `://` στην εντολή του, οπότε το κλικ δεν κάνει τίποτα. Παραλείψτε το `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Το Roll20 αφαιρεί τον σύνδεσμο ενός κουμπιού συνομιλίας όταν στην εντολή του υπάρχει άνω και κάτω τελεία πριν από οποιοδήποτε `/`, `?` ή `#`, οπότε το κλικ δεν κάνει τίποτα. Αν ένα κουμπί με εικόνα δεν κάνει τίποτα, παραλείψτε το `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -6729,6 +7507,8 @@ const SmartAoEMod = (() => {
       bringBack: 'החזר',
       bringAllBack: 'החזר הכול',
       evasion: 'התחמקות',
+      giveBackSlot: 'החזרת המשבצת',
+      giveBack: 'החזרה',
     },
     values: {
       on: 'פועל',
@@ -6767,6 +7547,10 @@ const SmartAoEMod = (() => {
           2024: 'כללי 2024',
         },
       },
+      spellSlots: {
+        label: 'משבצות לחש',
+        desc: 'לשאול איזו משבצת לחש לנצל כשבוחרים לחש מתפריט התבניות, ולסמן אותה בגיליון של מטיל הלחש (גיליונות D&D 5e). ״ללא משבצת״ לא מנצל דבר. פקודה מוקלדת מנצלת משבצת רק עם --slot.',
+      },
       showReadyMessage: {
         label: 'הצג את הודעת "מוכן" בטעינה',
         desc: 'שולח למנחה בלחישה כרטיס קצר עם כפתורי תפריט, עזרה והגדרות בכל פעם שה-API sandbox מתחיל.',
@@ -6797,6 +7581,19 @@ const SmartAoEMod = (() => {
           tokens: 'אסימונים',
           foreground: 'חזית',
         },
+      },
+      resultsTo: {
+        label: 'מי רואה את התוצאות',
+        desc: 'מי רואה את כרטיס התוצאות, עם גלגולי ההצלה, הנזק וכפתורי "החל". בחרו "המנחה בלבד" כדי להסתיר את הכול מהשחקנים; הם גם לא יוכלו להשתמש בכפתורים שלו. --whisperAll קובע זאת ל-AoE יחיד.',
+        options: {
+          everyone: 'כולם',
+          caster: 'השחקן של מטיל הלחש',
+          gm: 'המנחה בלבד',
+        },
+      },
+      useTokenMod: {
+        label: 'נזק דרך TokenMod',
+        desc: 'להחיל נזק, ריפוי וסמנים בפקודת !token-mod, כדי ש-Mods שמאזינים רק ל-TokenMod יראו אותם, כמו טריגר change:graphic של ScriptCards. דורש את ה-Mod TokenMod. השאירו כבוי אם אין בזה צורך.',
       },
       defaultParameters: {
         label: 'פרמטרים של ברירת מחדל',
@@ -6830,6 +7627,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'משבצת לחש עבור {name}',
+      level: 'דרגה {level}',
+      slots: 'משבצות דרגה {level}',
+      none: 'ללא משבצת',
     },
     evasion: {
       evasion: 'התחמקות',
@@ -6880,6 +7683,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} לא ייכלל ב"החל הכול"',
       resourceSpentUp: '{alias}: נוצלו {cost}. כעת נוצלו {value} מתוך {limit}.',
       resourceSpentDown: '{alias} הופחת ב-{cost}. ערך נוכחי = {value}',
+      notTriggered: '{alias}: {cost} נוצלו לאזור שהוסר לפני שהופעל.',
+      gaveBack: '{alias}: {cost} הוחזרו.',
+      nothingToGiveBack: '{alias}: אין מה להחזיר, כי כבר אין ניצול.',
       coneWidth: 'לא ניתן לחשב את רוחב החרוט, לכן נעשה שימוש בחרוט של 90°.',
       coneFloat:
         'חרוט מתחיל אצל מטיל הלחש ואינו יכול להיות צף, לכן נעשה שימוש בחרוט של 90°. לחרוט של D&D 5e השתמשו בפרמטר --aoeType|5econe.',
@@ -6911,10 +7717,14 @@ const SmartAoEMod = (() => {
       noToken: 'אין אסימון עם המזהה {id}.',
       noTokenMaybeDeleted: 'אין אסימון עם המזהה {id}. ייתכן שהוא נמחק, או שהמזהה שגוי.',
       apiNeedsIds: 'כאשר Mod אחר קורא ל-SmartAoE, עליו להעביר גם --selectedID וגם --playerID.',
+      apiNoPlayer:
+        'ה-AoE לא נוצר: אין שחקן עם המזהה "{id}" ש-Mod אחר העביר בתור --playerID. הערך {sample} של CRL ריק כאשר Mod ביצע את הגלגול ולא שחקן.',
+      alreadyPlaced: 'הכפתור הזה כבר לא זמין: ה-AoE מהגלגול הזה כבר הוצב.',
+      once: 'הפרמטר --once צריך מזהה חדש לכל גלגול, כמו {sample} מ-CRL בגרסה 2.4.0 ומעלה.',
       noOrigin: 'לא נמצא מטיל הלחש לפי --selectedID. אם הועבר מזהה של דמות, בדקו באיזה עמוד נמצא סרט השחקנים.',
       manyTokens: '{name}: יש {count} אסימונים בעמוד. בחרו את האסימון שמטיל את הלחש ונסו שוב.',
       saveDC:
-        'הפרמטר --dc ריק, 0 או אינו מספר, לכן לא ניתן לגלגל את ההצלה. כתבו מספר, או שם של ערך בגיליון של מטיל הלחש, למשל --dc|spell_save_dc.',
+        'הפרמטר --dc ריק, 0 או אינו מספר, לכן לא ניתן לגלגל את ההצלה. כתבו מספר, סכום כגון 13+4, או שם של ערך בגיליון של מטיל הלחש, למשל --dc|spell_save_dc.',
       saveDCSheet:
         'לא ניתן היה לקרוא DC של גלגול הצלה עבור {caster}: הערך "{name}" חסר, ריק או 0 בגיליון הדמות שלו. בחרו מטיל לחש שיש לו הערך הזה, או כתבו את ה-DC כמספר.',
       resourceMissing: 'המשאב "{name}" לא נמצא.',
@@ -6922,6 +7732,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'המגבלה עבור {alias} ("{limit}") לא נמצאה או שאינה מספר{shown}.',
       resourceWrite:
         'לא ניתן לעדכן את {alias} ("{name}") בגיליון, לכן ה-AoE לא נוצר. ייתכן שהגיליון אינו מאפשר ל-Mods לשנות אותו.',
+      giveBackWrite: 'לא ניתן להחזיר את {alias} ("{name}"). ייתכן שהגיליון לא מאפשר ל-Mods לשנות אותו.',
+      giveBackGone: 'אין מה להחזיר: זה כבר הוחזר, או שההודעה ישנה מדי.',
+      slotLevel: 'כתבו --slot|{level} עד --slot|9 עבור {name}, --slot|ask כדי להישאל, או --slot|none.',
+      slotNotUsed: '{name} לא משתמש כאן במשבצת לחש. לכל עלות אחרת השתמשו בפרמטר --resource.',
+      slotGone: 'השאלה הזאת ישנה מדי, או שהאזור שלה כבר הוצב. בחרו שוב את הלחש.',
+      noTokenMod:
+        '״נזק דרך TokenMod״ פועל, אבל TokenMod לא מותקן, ולכן SmartAoE מחיל את הנזק בעצמו. התקינו את TokenMod או כבו את ההגדרה.',
+      tokenModSilent:
+        'TokenMod לא ענה, ולכן SmartAoE החיל את הנזק בעצמו. בדקו ש-TokenMod פועל, או כבו את ״נזק דרך TokenMod״.',
+      tokenModLoop:
+        '{name} השתנה יותר מ-10 פעמים בדקה, וייתכן שטריגר מפעיל את עצמו. SmartAoE החיל את השינוי האחרון בלי TokenMod כדי לעצור זאת.',
       notEnoughUp: 'אין מספיק {alias}! {alias} שנוצלו = {current} מתוך {limit}, עלות = {cost}',
       notEnoughDown: 'אין מספיק {alias}! {alias} נוכחי = {current}, עלות = {cost}',
       createFailed: 'Roll20 לא הצליח ליצור את ציור ה-AoE, לכן ה-AoE לא נוצר.',
@@ -6948,6 +7769,7 @@ const SmartAoEMod = (() => {
       turnValue: 'הערך של --turnorder אינו מספר, לכן נעשה שימוש ב-0.',
       turnFormula: 'הנוסחה של --turnorder אינה מספר, לכן היא הושמטה.',
       blockedBy: 'ערך לא מוכר לפרמטר --blockedBy. השתמשו ב-walls, "walls, spread" או none.',
+      whisperAll: 'ערך לא מוכר לפרמטר --whisperAll. השתמשו ב-gm, caster או everyone.',
       layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm, map או foreground.',
       ignore: 'כתבו את --ignore בצורה --ignore|attributeName,value.',
       unknownParameter: 'פרמטר לא מוכר: --{name}.',
@@ -6996,6 +7818,7 @@ const SmartAoEMod = (() => {
         usage: [
           'תפריט: `!smartaoe spells` (הוסיפו `2014`, `2024`, `tce` או `all` לרשימה אחרת), או המאקרו AoESpells שנוצר על ידי `!smartaoe spells macro`.',
           'לחש אחד: `!smartaoe spell fireball`, עם הפרמטרים שלכם אחריו, למשל `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'משבצות לחש: הוסיפו `--slot|3` כדי לנצל משבצת בדרגה הזאת מהגיליון של מטיל הלחש, או `--slot|ask` כדי להישאל. הפעילו את ההגדרה משבצות לחש כדי שכל לחש בתפריט ישאל. קסמים בסיסיים, תכונות מקצוע ו-Dragon’s Breath אף פעם לא שואלים. אי אפשר לנצל משבצות Pact Magic בגיליון 2024 עם `--slot` או `--resource`: הגיליון לא נותן ל-Mods שם עבורן.',
           'אם לא מוסיפים דבר, כרטיס התוצאות מראה רק מי נמצא בתוך האזור, עם קווים במקום גלגולים.',
           'לחשים המסומנים ב-⟳ יוצרים אזור שנמשך: הפעילו אותו על יצור שנכנס אליו או מתחיל בו את תורו בעזרת Trigger-Target (`!smartquery`). האחרים מוסרים לאחר ההפעלה.',
           'קוביות וכדורים צפים: הזיזו את אסימון השליטה כדי למקם אותם. הקרנות (emanations) זזות יחד עם מטיל הלחש.',
@@ -7066,6 +7889,11 @@ const SmartAoEMod = (() => {
             def: 'לפי ההגדרה',
           },
           ids: { values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)', def: 'הבחירה' },
+          once: {
+            values:
+              'מזהה שאפשר ליצור איתו רק AoE אחד, כך שכאשר כמה כפתורים מציעים את אותו אפקט, רק הלחיצה הראשונה מציבה אותו; CRL נותן מזהה לכל גלגול',
+            def: 'אין',
+          },
           controlTokName: { values: 'דמות שאסימון ברירת המחדל שלה משמש, או self', def: 'AoEControlToken' },
           controlTokSize: { values: 'גודל במשבצות / צד של אסימון רב-צדדי', def: '1 / ברירת מחדל' },
           controlTokColor: {
@@ -7084,9 +7912,13 @@ const SmartAoEMod = (() => {
           sounds: { values: 'שמות רצועות jukebox', def: 'אין' },
           turnorder: { values: 'שם, ערך, נוסחה, linked', def: 'linked' },
           dc: {
+            values: 'DC של גלגול ההצלה: מספר, סכום כגון 13+4, או ערך בגיליון של מטיל הלחש כגון spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
             values:
-              'DC של גלגול ההצלה, או ערך בגיליון של מטיל הלחש כגון spell_save_dc / 5eSTR…5eCHA או נוסחה (<<…>> ו-a{…} מגולגלים לכל מטרה)',
-            def: '0 / אין',
+              'גלגול הצלה מוכן לפי שם: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (גיליון Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (גיליון Pathfinder Community); pf2FORT, pf2REF, pf2WILL (גיליון Pathfinder Second Edition by Roll20). או נוסחה משלכם: <<…>> ו-a{…} מגולגלים בנפרד לכל מטרה, אבל [[…]] מגולגל פעם אחת בלבד, ולכן כל המטרות מקבלות אותה תוצאה',
+            def: 'אין',
           },
           noSave: {
             values: 'ללא גלגול הצלה (מונח כשאין --saveFormula) / attrName, value כדי להשמיט דמויות',
@@ -7097,7 +7929,10 @@ const SmartAoEMod = (() => {
               'dex, ref או other: מה מגלגל --saveFormula משלכם / true או false: האם התחמקות נחשבת, בכל גלגול הצלה שהוא',
             def: 'לפי גלגול ההצלה / auto',
           },
-          damageFormula: { values: 'מספר או גלגול לכל אחת; שלילי מרפא; אפשר להשתמש בנוסחה 2 לבד', def: 'אין' },
+          damageFormula: {
+            values: 'מספר או גלגול לכל אחת, עד 10 נוסחאות; שלילי מרפא; אפשר להשתמש בכל אחת לבד',
+            def: 'אין',
+          },
           damageType: { values: 'סוג הנזק של כל נוסחה', def: 'אין' },
           damageSaveRule: { values: 'הפעולה על הנזק בגלגול הצלה מוצלח', def: '*0.5' },
           bar: { values: 'הפס/ים לשינוי, למשל 3,1 / החלה בלי כפתורי הצ׳אט', def: '1 / false' },
@@ -7112,6 +7947,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: משאב (למשל משבצת לחש) שמטיל הלחש מנצל. המונה יורד עד 0, או, כשיש מגבלה (מספר, max או תכונה), עולה עד אליה. משבצות לחש בגיליון 2024 (lvlN_slots_expended) עולות עד lvlN_slots_total גם בלי מגבלה',
             def: 'עלות 1',
           },
+          slot: {
+            values:
+              'רק עם !smartaoe spell: דרגת משבצת הלחש לניצול (3), ask כדי להישאל, או none. אם האזור מוסר לפני שהופעל, תוצע לכם החזרת המשבצת',
+            def: 'אין',
+          },
+          globalDamage: {
+            values:
+              'true: מוסיף את ה-Global Damage Modifiers שמסומנים בגיליון D&D 5e (2014) של מטיל הלחש, כמו Rage, כל אחד עם סוג הנזק שלו. ריפוי לא משתנה. בגיליון 2024 הם לא קיימים',
+            def: 'false',
+          },
           conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (⁦@#⁩ מוסיף מספר)', def: 'אין' },
           zeroHP: {
             values: 'סמן כשהפס האחרון מגיע ל-0 / הוצאת האסימון מהלוח ב-0 ושאלה למנחה אם למחוק או להחזיר אותו',
@@ -7120,7 +7965,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'סמן על מטיל הלחש, או "marker, onFail"', def: 'אין' },
           cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },
           hideNames: { values: 'הצגת המטרות בשמות מטרה_1, מטרה_2…', def: 'false' },
-          whisper: { values: 'לחישת הכרטיס כולו / רק התוצאות', def: 'false' },
+          whisper: {
+            values:
+              'מי מקבל את הכרטיס כולו: gm (המנחה בלבד), true או caster (השחקן של מטיל הלחש), false או everyone / true לוחש למנחה רק את התוצאות',
+            def: 'לפי ההגדרה / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -7176,7 +8025,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Mods אחרים',
-        body: 'Mods יכולים להגיב לשינויי האסימונים של SmartAoE עם `SmartAoE.ObserveTokenChange(fn)`, ולקרוא את תגי סמני ה-0 HP שהוא השתמש בהם עם `SmartAoE.ZeroHPMarkers()`. HealthColors משתמש בשניהם.',
+        body: 'Mods יכולים להגיב לשינויי האסימונים של SmartAoE עם `SmartAoE.ObserveTokenChange(fn)`, ולקרוא את תגי סמני ה-0 HP שהוא השתמש בהם עם `SmartAoE.ZeroHPMarkers()`. HealthColors משתמש בשניהם. עבור Mods שמאזינים רק ל-TokenMod, הפעילו את ההגדרה נזק דרך TokenMod. טריגרים של ScriptCards צריכים גם את התכונה `listen_to_tokenmod` בערך `1` בדמות `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'טיפים ומגבלות ידועות',
@@ -7220,7 +8069,7 @@ const SmartAoEMod = (() => {
           ['קישורים ישנים', 'אם ה-AoE כבר לא תואמים את המפה (למשל אחרי העתקת עמודים), הריצו `!smartclearcache`.'],
           [
             'תמונות בכפתורי צ׳אט',
-            'Roll20 מסיר את הקישור מכפתור צ׳אט שיש `://` בפקודה שלו, ולכן לחיצה עליו לא עושה דבר. יש להשמיט את `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 מסיר את הקישור מכפתור צ׳אט כשיש בפקודה שלו נקודתיים לפני כל `/`, `?` או `#`, ולכן לחיצה עליו לא עושה דבר. אם כפתור עם תמונה לא עושה דבר, השמיטו את `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -7287,6 +8136,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Visszahozás',
       bringAllBack: 'Összes visszahozása',
       evasion: 'Kitérés',
+      giveBackSlot: 'Hely visszaadása',
+      giveBack: 'Visszaadás',
     },
     values: {
       on: 'Be',
@@ -7325,6 +8176,10 @@ const SmartAoEMod = (() => {
           2024: '2024-es szabályok',
         },
       },
+      spellSlots: {
+        label: 'Varázslathelyek',
+        desc: 'Megkérdezi, melyik varázslathelyet költse el, amikor a sablonmenüből választasz varázslatot, és lehúzza a varázsló lapjáról (D&D 5e lapok). A „Nincs hely” semmit sem költ. A beírt parancs csak --slot esetén költ helyet.',
+      },
       showReadyMessage: {
         label: 'A „kész” üzenet megjelenítése betöltéskor',
         desc: 'Az API sandbox minden indulásakor egy rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
@@ -7355,6 +8210,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokenek',
           foreground: 'Előtér',
         },
+      },
+      resultsTo: {
+        label: 'Ki látja az eredményeket',
+        desc: 'Ki látja az eredménykártyát a mentődobásokkal, a sebzéssel és az Alkalmazás gombokkal. Válaszd a „Csak a KM” lehetőséget, ha mindezt el akarod rejteni a játékosok elől; a gombjait sem használhatják. A --whisperAll egyetlen AoE-re adja meg.',
+        options: {
+          everyone: 'Mindenki',
+          caster: 'A varázsló játékosa',
+          gm: 'Csak a KM',
+        },
+      },
+      useTokenMod: {
+        label: 'Sebzés TokenModdal',
+        desc: 'A sebzést, gyógyítást és jelölőket !token-mod paranccsal alkalmazza, hogy a csak a TokenModra figyelő Modok is lássák, például a ScriptCards change:graphic eseményindítója. A TokenMod Mod kell hozzá. Hagyd kikapcsolva, ha nincs rá szükséged.',
       },
       defaultParameters: {
         label: 'Alapértelmezett paraméterek',
@@ -7390,6 +8258,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Varázslathely: {name}',
+      level: '{level}. szint',
+      slots: '{level}. szintű helyek',
+      none: 'Nincs hely',
     },
     evasion: {
       evasion: 'Kitérés',
@@ -7445,6 +8319,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} kimarad az „Összes alkalmazása” műveletből',
       resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
       resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
+      notTriggered: '{alias}: {cost} elköltve egy területre, amelyet kiváltás előtt eltávolítottak.',
+      gaveBack: '{alias}: {cost} visszaadva.',
+      nothingToGiveBack: '{alias}: nincs mit visszaadni, mert már egy sincs elköltve.',
       coneWidth: 'Nem sikerült kiszámítani a kúp szélességét, ezért 90°-os kúpot használ.',
       coneFloat:
         'A kúp a varázslónál kezdődik, és nem lebeghet, ezért 90°-os kúpot használ. D&D 5e kúphoz használd ezt: --aoeType|5econe.',
@@ -7479,11 +8356,15 @@ const SmartAoEMod = (() => {
       noToken: 'Nincs token ezzel az azonosítóval: {id}.',
       noTokenMaybeDeleted: 'Nincs token ezzel az azonosítóval: {id}. Lehet, hogy törölték, vagy hibás az azonosító.',
       apiNeedsIds: 'Ha egy másik Mod hívja a SmartAoE-t, át kell adnia a --selectedID és a --playerID értékét is.',
+      apiNoPlayer:
+        'Az AoE nem jött létre: egyik játékosnak sincs „{id}” azonosítója, amelyet egy másik Mod a --playerID értékeként adott meg. A CRL {sample} helyőrzője üres, ha a dobást egy Mod végezte, nem pedig egy játékos.',
+      alreadyPlaced: 'Ez a gomb már nem használható: az ehhez a dobáshoz tartozó AoE-t már elhelyezték.',
+      once: 'A --once paraméterhez olyan azonosító kell, amely minden dobásnál új, például a CRL 2.4.0 vagy újabb verziójának {sample} helyőrzője.',
       noOrigin:
         'A --selectedID alapján nem található a varázsló. Ha karakterazonosítót adtál át, ellenőrizd, melyik oldalon van a játékosszalag.',
       manyTokens: '{name}: {count} token van az oldalon. Jelöld ki azt, amelyik varázsol, majd próbáld újra.',
       saveDC:
-        'A --dc üres, 0 vagy nem szám, ezért a mentődobás nem dobható ki. Írj be egy számot, vagy a varázsló lapján lévő egyik érték nevét, például --dc|spell_save_dc.',
+        'A --dc üres, 0 vagy nem szám, ezért a mentődobás nem dobható ki. Írj be egy számot, egy összeadást, például 13+4, vagy a varázsló lapján lévő egyik érték nevét, például --dc|spell_save_dc.',
       saveDCSheet:
         'Nem sikerült beolvasni a mentődobás DC-t ({caster}): a(z) „{name}” érték hiányzik, üres vagy 0 a karakterlapján. Válassz olyan varázslót, akinek megvan ez az értéke, vagy számként add meg a DC-t.',
       resourceMissing: 'A(z) „{name}” erőforrás nem található.',
@@ -7491,6 +8372,20 @@ const SmartAoEMod = (() => {
       resourceLimit: 'A(z) {alias} korlátja („{limit}”) nem található, vagy nem szám{shown}.',
       resourceWrite:
         'Nem sikerült frissíteni a(z) {alias} („{name}”) értékét a lapon, ezért az AoE nem jött létre. Lehet, hogy a lap nem engedi, hogy Modok módosítsák.',
+      giveBackWrite:
+        'Nem sikerült visszaadni: {alias} ("{name}"). Lehet, hogy a lap nem engedi a Modoknak a módosítást.',
+      giveBackGone: 'Nincs mit visszaadni: már vissza lett adva, vagy túl régi az üzenet.',
+      slotLevel:
+        'A(z) {name} varázslathoz írj --slot|{level} és --slot|9 közötti értéket, --slot|ask-ot a kérdéshez, vagy --slot|none-t.',
+      slotNotUsed:
+        'A(z) {name} itt nem használ varázslathelyet. Minden más költséghez használd a --resource paramétert.',
+      slotGone: 'Ez a kérdés túl régi, vagy a területe már le lett helyezve. Válaszd ki újra a varázslatot.',
+      noTokenMod:
+        'A „Sebzés TokenModdal” be van kapcsolva, de a TokenMod nincs telepítve, ezért a SmartAoE maga alkalmazza a sebzést. Telepítsd a TokenModot, vagy kapcsold ki a beállítást.',
+      tokenModSilent:
+        'A TokenMod nem válaszolt, ezért a SmartAoE maga alkalmazta a sebzést. Ellenőrizd, hogy fut-e a TokenMod, vagy kapcsold ki a „Sebzés TokenModdal” beállítást.',
+      tokenModLoop:
+        '{name} egy percen belül több mint 10-szer változott, ezért lehet, hogy egy eseményindító önmagát indítja el. A SmartAoE az utolsó változást TokenMod nélkül alkalmazta, hogy leállítsa.',
       notEnoughUp: 'Nincs elég {alias}! Felhasznált {alias} = {current} / {limit}, költség = {cost}',
       notEnoughDown: 'Nincs elég {alias}! Jelenlegi {alias} = {current}, költség = {cost}',
       createFailed: 'A Roll20 nem tudta létrehozni az AoE rajzát, ezért az AoE nem jött létre.',
@@ -7519,6 +8414,7 @@ const SmartAoEMod = (() => {
       turnValue: 'A --turnorder értéke nem szám, ezért 0-t használ.',
       turnFormula: 'A --turnorder képlete nem szám, ezért kimarad.',
       blockedBy: 'Ismeretlen --blockedBy érték. Használd: walls, "walls, spread" vagy none.',
+      whisperAll: 'Ismeretlen --whisperAll érték. Használd: gm, caster vagy everyone.',
       layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm, map vagy foreground.',
       ignore: 'A --ignore formája: --ignore|attributeName,value.',
       unknownParameter: 'Ismeretlen paraméter: --{name}.',
@@ -7567,6 +8463,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menü: `!smartaoe spells` (más listához írd hozzá: `2014`, `2024`, `tce` vagy `all`), vagy a `!smartaoe spells macro` által készített AoESpells makró.',
           'Egy varázslat: `!smartaoe spell fireball`, utána a saját paramétereiddel, például `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Varázslathelyek: a `--slot|3` egy ilyen szintű helyet költ el a varázsló lapjáról, a `--slot|ask` pedig megkérdez. Kapcsold be a Varázslathelyek beállítást, hogy a menü minden varázslata kérdezzen. A cantripek, a kasztképességek és a Dragon’s Breath sosem kérdeznek. A 2024-es lap Pact Magic helyei nem költhetők el sem a `--slot`, sem a `--resource` paraméterrel: a lap nem ad nekik nevet a Modok számára.',
           'Ha semmit sem ad hozzá, az eredménykártya csak azt mutatja, ki van a területen belül, dobások helyett gondolatjelekkel.',
           'A ⟳ jelű varázslatok tartós területet hoznak létre: váltsd ki egy lényre, amely belép vagy ott kezdi a körét, a Trigger-Target segítségével (`!smartquery`). A többi kiváltás után eltűnik.',
           'A kockák és gömbök lebegnek: a vezérlőtoken mozgatásával helyezd el őket. A kisugárzások (emanations) a varázslóval együtt mozognak.',
@@ -7643,6 +8540,11 @@ const SmartAoEMod = (() => {
             values: 'varázsló tokenazonosítója / irányító játékos azonosítója (más Modok hívásaihoz)',
             def: 'kijelölés',
           },
+          once: {
+            values:
+              'olyan azonosító, amellyel csak egy AoE hozható létre, így ha több gomb kínálja ugyanazt az effektet, csak az első kattintás helyezi el; a CRL minden dobáshoz ad egyet',
+            def: 'nincs',
+          },
           controlTokName: {
             values: 'karakter, akinek alapértelmezett tokenje használatos, vagy self',
             def: 'AoEControlToken',
@@ -7669,8 +8571,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'név, érték, képlet, linked', def: 'linked' },
           dc: {
             values:
-              'mentődobás DC, vagy a varázsló lapján lévő érték, pl. spell_save_dc / 5eSTR…5eCHA vagy képlet (a <<…>> és a{…} célpontonként dob)',
-            def: '0 / nincs',
+              'mentődobás DC: egy szám, egy összeadás, pl. 13+4, vagy a varázsló lapján lévő érték, pl. spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'egy mentődobás neve: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20 lap); pfcFORT, pfcREF, pfcWILL (Pathfinder Community lap); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20 lap). Vagy saját képlet: a <<…>> és a{…} célpontonként dob, a [[…]] viszont csak egyszer, így minden célpont ugyanazt az eredményt kapja',
+            def: 'nincs',
           },
           noSave: {
             values:
@@ -7683,7 +8590,8 @@ const SmartAoEMod = (() => {
             def: 'a mentődobásból / auto',
           },
           damageFormula: {
-            values: 'szám vagy dobás mindegyikhez; a negatív gyógyít; a 2. képlet önmagában is használható',
+            values:
+              'szám vagy dobás mindegyikhez, legfeljebb 10 képlet; a negatív gyógyít; bármelyik önmagában is használható',
             def: 'nincs',
           },
           damageType: { values: 'az egyes képletek sebzéstípusa', def: 'nincs' },
@@ -7700,6 +8608,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: a varázsló által elköltött erőforrás (pl. varázslathely). 0-ig számol lefelé, vagy korláttal (szám, max vagy attribútum) felfelé addig. A 2024-es lap varázslathelyei (lvlN_slots_expended) korlát nélkül is lvlN_slots_total-ig számolnak felfelé',
             def: 'költség 1',
           },
+          slot: {
+            values:
+              'csak a !smartaoe spell paranccsal: az elköltendő varázslathely szintje (3), ask a kérdéshez, vagy none. Ha a területet kiváltás előtt eltávolítják, felajánlja a hely visszaadását',
+            def: 'nincs',
+          },
+          globalDamage: {
+            values:
+              'true: hozzáadja a varázsló D&D 5e (2014) lapján bejelölt Global Damage Modifiers értékeket, például a Rage-et, mindet a saját sebzéstípusával. A gyógyítás nem változik. A 2024-es lapon nincsenek ilyenek',
+            def: 'false',
+          },
           conditions: { values: 'jelölő(k) sikertelen / sikeres mentődobásnál (a @# számot ad hozzá)', def: 'nincs' },
           zeroHP: {
             values:
@@ -7709,7 +8627,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'jelölő a varázslón, vagy "marker, onFail"', def: 'nincs' },
           cardText: { values: 'kártyacím, alcímek és leírás (%br% = sortörés)', def: 'SmartAoE' },
           hideNames: { values: 'célpontok megjelenítése így: Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'az egész kártya / csak az eredmények suttogása', def: 'false' },
+          whisper: {
+            values:
+              'ki kapja az egész kártyát: gm (csak a KM), true vagy caster (a varázsló játékosa), false vagy everyone / a true csak az eredményeket suttogja a KM-nek',
+            def: 'a beállítás szerint / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -7769,7 +8691,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Más Modok',
-        body: 'A Modok reagálhatnak a SmartAoE tokenváltozásaira a `SmartAoE.ObserveTokenChange(fn)` segítségével, és kiolvashatják az általa használt 0 ÉP-jelölők címkéit a `SmartAoE.ZeroHPMarkers()` segítségével. A HealthColors mindkettőt használja.',
+        body: 'A Modok reagálhatnak a SmartAoE tokenváltozásaira a `SmartAoE.ObserveTokenChange(fn)` segítségével, és kiolvashatják az általa használt 0 ÉP-jelölők címkéit a `SmartAoE.ZeroHPMarkers()` segítségével. A HealthColors mindkettőt használja. A csak a TokenModra figyelő Modokhoz kapcsold be a Sebzés TokenModdal beállítást. A ScriptCards eseményindítóihoz a `listen_to_tokenmod` attribútum is kell `1` értékkel a `ScriptCards_Triggers` karakteren.',
       },
       tips: {
         heading: 'Tippek és ismert korlátok',
@@ -7816,7 +8738,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Képek a csevegőgombokban',
-            'A Roll20 eltávolítja a hivatkozást az olyan csevegőgombról, amelynek parancsában `://` van, így a kattintás semmit sem tesz. Hagyd el a `https://` részt: `--aoeImage|files.d20.io/images/…`.',
+            'A Roll20 eltávolítja a hivatkozást a csevegőgombról, ha a parancsában kettőspont áll bármilyen `/`, `?` vagy `#` előtt, így a kattintás semmit sem tesz. Ha egy képes gomb nem csinál semmit, hagyd el a `https://` részt: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -7883,6 +8805,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Ripristina',
       bringAllBack: 'Ripristina tutti',
       evasion: 'Elusione',
+      giveBackSlot: 'Restituisci lo slot',
+      giveBack: 'Restituisci',
     },
     values: {
       on: 'Attivato',
@@ -7921,6 +8845,10 @@ const SmartAoEMod = (() => {
           2024: 'Regole 2024',
         },
       },
+      spellSlots: {
+        label: 'Slot incantesimo',
+        desc: 'Chiede quale slot incantesimo spendere quando si sceglie un incantesimo dal menu dei modelli, e lo segna sulla scheda dell’incantatore (schede D&D 5e). “Nessuno slot” non spende nulla. Un comando digitato spende uno slot solo con --slot.',
+      },
       showReadyMessage: {
         label: 'Mostra il messaggio di avvio al caricamento',
         desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox API.',
@@ -7951,6 +8879,19 @@ const SmartAoEMod = (() => {
           tokens: 'Token',
           foreground: 'Primo piano',
         },
+      },
+      resultsTo: {
+        label: 'Destinatari dei risultati',
+        desc: 'Chi vede il riquadro dei risultati, con i tiri salvezza, i danni e i pulsanti Applica. Scegli «Solo il GM» per nasconderlo del tutto ai giocatori; non potranno nemmeno usarne i pulsanti. --whisperAll lo sceglie per una singola area.',
+        options: {
+          everyone: 'Tutti',
+          caster: 'Il giocatore dell’incantatore',
+          gm: 'Solo il GM',
+        },
+      },
+      useTokenMod: {
+        label: 'Danni tramite TokenMod',
+        desc: 'Applica danni, cure e segnalini con un comando !token-mod, così li vedono le Mod che ascoltano solo TokenMod, come un trigger change:graphic di ScriptCards. Richiede la Mod TokenMod. Lascialo disattivato se non ti serve.',
       },
       defaultParameters: {
         label: 'Parametri predefiniti',
@@ -7987,6 +8928,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha',
       },
+    },
+    slots: {
+      question: 'Slot incantesimo per {name}',
+      level: 'Livello {level}',
+      slots: 'Slot di livello {level}',
+      none: 'Nessuno slot',
     },
     evasion: {
       evasion: 'Elusione',
@@ -8042,6 +8989,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} è escluso da Applica tutto',
       resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
       resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
+      notTriggered: '{alias}: {cost} usato per un’area rimossa prima di essere attivata.',
+      gaveBack: '{alias}: {cost} restituito.',
+      nothingToGiveBack: '{alias}: niente da restituire, perché non ce n’è più nessuno usato.',
       coneWidth: 'Impossibile calcolare l’ampiezza del cono, quindi si usa un cono di 90°.',
       coneFloat:
         'Un cono parte dall’incantatore e non può essere fluttuante, quindi si usa un cono di 90°. Per un cono di D&D 5e, usa --aoeType|5econe.',
@@ -8079,12 +9029,16 @@ const SmartAoEMod = (() => {
       noTokenMaybeDeleted: 'Non c’è nessun token con l’id {id}. Forse è stato eliminato, oppure l’id è sbagliato.',
       apiNeedsIds:
         'Quando SmartAoE viene chiamato da un’altra Mod, questa deve passare sia --selectedID sia --playerID.',
+      apiNoPlayer:
+        'L’area non è stata creata: nessun giocatore ha l’id «{id}» che un’altra Mod ha indicato come --playerID. Il {sample} di CRL è vuoto quando il tiro è stato fatto da una Mod e non da un giocatore.',
+      alreadyPlaced: 'Questo pulsante non è più disponibile: l’area di questo tiro è già stata piazzata.',
+      once: '--once richiede un id che sia nuovo a ogni tiro, per esempio {sample} di CRL 2.4.0 o successivo.',
       noOrigin:
         'Impossibile trovare l’incantatore da --selectedID. Se è stato passato l’id di un personaggio, controlla su quale pagina si trova il nastro dei giocatori.',
       manyTokens:
         'Ci sono {count} token di {name} sulla pagina. Seleziona quello che sta lanciando l’incantesimo, poi riprova.',
       saveDC:
-        '--dc è vuoto, 0 o non è un numero, quindi il tiro salvezza non può essere tirato. Scrivi un numero, oppure il nome di un valore sulla scheda dell’incantatore, per esempio --dc|spell_save_dc.',
+        '--dc è vuoto, 0 o non è un numero, quindi il tiro salvezza non può essere tirato. Scrivi un numero, una somma come 13+4, oppure il nome di un valore sulla scheda dell’incantatore, per esempio --dc|spell_save_dc.',
       saveDCSheet:
         'Impossibile leggere la CD del tiro salvezza per {caster}: «{name}» manca, è vuoto o è 0 sulla sua scheda del personaggio. Scegli un incantatore che abbia quel valore, oppure scrivi la CD come numero.',
       resourceMissing: 'Risorsa «{name}» non trovata.',
@@ -8092,6 +9046,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Il limite per {alias} («{limit}») non è stato trovato o non è un numero{shown}.',
       resourceWrite:
         'Impossibile aggiornare {alias} («{name}») sulla scheda, quindi l’area non è stata creata. Forse la scheda non permette alle Mod di modificarlo.',
+      giveBackWrite: 'Impossibile restituire {alias} ("{name}"). Forse la scheda non permette alle Mod di modificarlo.',
+      giveBackGone: 'Non c’è niente da restituire: è già stato restituito, o il messaggio è troppo vecchio.',
+      slotLevel: 'Scrivi da --slot|{level} a --slot|9 per {name}, --slot|ask per farti chiedere, o --slot|none.',
+      slotNotUsed: '{name} non usa uno slot incantesimo qui. Per qualsiasi altro costo, usa --resource.',
+      slotGone: 'Quella domanda è troppo vecchia, o la sua area è già stata piazzata. Scegli di nuovo l’incantesimo.',
+      noTokenMod:
+        '“Danni tramite TokenMod” è attivo, ma TokenMod non è installata, quindi SmartAoE applica i danni da sé. Installa TokenMod o disattiva l’impostazione.',
+      tokenModSilent:
+        'TokenMod non ha risposto, quindi SmartAoE ha applicato i danni da sé. Controlla che TokenMod sia in funzione, o disattiva “Danni tramite TokenMod”.',
+      tokenModLoop:
+        '{name} è cambiato più di 10 volte in un minuto, quindi forse un trigger attiva sé stesso. SmartAoE ha applicato l’ultima modifica senza TokenMod per fermarlo.',
       notEnoughUp: '{alias} insufficiente! {alias} usato = {current} di {limit}, costo = {cost}',
       notEnoughDown: '{alias} insufficiente! {alias} attuale = {current}, costo = {cost}',
       createFailed: 'Roll20 non è riuscito a creare il disegno dell’area, quindi l’area non è stata creata.',
@@ -8120,6 +9085,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Il valore di --turnorder non è un numero, quindi si usa 0.',
       turnFormula: 'La formula di --turnorder non è un numero, quindi viene omessa.',
       blockedBy: 'Valore di --blockedBy sconosciuto. Usa walls, "walls, spread" o none.',
+      whisperAll: 'Valore di --whisperAll sconosciuto. Usa gm, caster o everyone.',
       layer: 'Valore di --aoeLayer sconosciuto. Usa objects, token, gm, map o foreground.',
       ignore: 'Scrivi --ignore come --ignore|nomeAttributo,valore.',
       unknownParameter: 'Parametro sconosciuto: --{name}.',
@@ -8168,6 +9134,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (aggiungi `2014`, `2024`, `tce` o `all` per un altro elenco), oppure la macro AoESpells creata da `!smartaoe spells macro`.',
           'Un incantesimo: `!smartaoe spell fireball`, seguito dai tuoi parametri, per esempio `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Slot incantesimo: aggiungi `--slot|3` per spendere uno slot di quel livello dalla scheda dell’incantatore, o `--slot|ask` per farti chiedere. Attiva l’impostazione Slot incantesimo perché lo chieda ogni incantesimo del menu. I trucchetti, i privilegi di classe e Dragon’s Breath non chiedono mai. Gli slot di Pact Magic della scheda 2024 non si possono spendere con `--slot` né con `--resource`: la scheda non dà ai Mod un nome per questi slot.',
           'Senza aggiungere nulla, la scheda dei risultati mostra solo chi si trova nell’area, con trattini al posto dei tiri.',
           'Gli incantesimi segnati con ⟳ creano un’area che dura: attivala per una creatura che vi entra o vi inizia il turno con Trigger-Target (`!smartquery`). Gli altri vengono rimossi una volta attivati.',
           'Cubi e sfere fluttuano: sposta il token di controllo per posizionarli. Le emanazioni si spostano con l’incantatore.',
@@ -8244,6 +9211,11 @@ const SmartAoEMod = (() => {
             values: 'id del token dell’incantatore / id del giocatore che controlla (per chiamate da altre Mod)',
             def: 'selezione',
           },
+          once: {
+            values:
+              'un id con cui si può creare una sola area, così quando più pulsanti offrono lo stesso effetto solo il primo clic lo piazza; CRL ne fornisce uno per ogni tiro',
+            def: 'nessuno',
+          },
           controlTokName: {
             values: 'personaggio di cui si usa il token predefinito, oppure self',
             def: 'AoEControlToken',
@@ -8276,8 +9248,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'nome, valore, formula, linked', def: 'linked' },
           dc: {
             values:
-              'CD del tiro salvezza, o un valore sulla scheda dell’incantatore come spell_save_dc / 5eSTR…5eCHA o una formula (<<…>> e a{…} tirano per bersaglio)',
-            def: '0 / nessuno',
+              'CD del tiro salvezza: un numero, una somma come 13+4, o un valore sulla scheda dell’incantatore come spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'un tiro salvezza predefinito: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (scheda Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (scheda Pathfinder Community); pf2FORT, pf2REF, pf2WILL (scheda Pathfinder Second Edition by Roll20). O una formula tua: <<…>> e a{…} si tirano per ogni bersaglio, ma [[…]] si tira una volta sola, quindi tutti i bersagli ottengono lo stesso risultato',
+            def: 'nessuno',
           },
           noSave: {
             values:
@@ -8290,7 +9267,7 @@ const SmartAoEMod = (() => {
             def: 'dal tiro salvezza / auto',
           },
           damageFormula: {
-            values: 'numero o tiro per ciascuna; negativo cura; la formula 2 si può usare da sola',
+            values: 'numero o tiro per ciascuna, fino a 10 formule; negativo cura; ognuna si può usare da sola',
             def: 'nessuno',
           },
           damageType: { values: 'tipo di danno di ogni formula', def: 'nessuno' },
@@ -8307,6 +9284,16 @@ const SmartAoEMod = (() => {
               'nomeAttributo, costo, alias, limite: una risorsa (ad es. uno slot incantesimo) che l’incantatore spende. Scende fino a 0 oppure, con un limite (un numero, max o un attributo), sale fino a quel limite. Gli slot incantesimo della scheda 2024 (lvlN_slots_expended) salgono fino a lvlN_slots_total senza limite',
             def: 'costo 1',
           },
+          slot: {
+            values:
+              'solo con !smartaoe spell: il livello dello slot incantesimo da spendere (3), ask per farti chiedere, o none. Se l’area viene rimossa prima di essere attivata, ti viene proposto di riavere lo slot',
+            def: 'nessuno',
+          },
+          globalDamage: {
+            values:
+              'true: aggiunge i Global Damage Modifiers spuntati sulla scheda D&D 5e (2014) dell’incantatore, come Rage, ognuno con il suo tipo di danno. Le cure non cambiano. La scheda 2024 non li ha',
+            def: 'false',
+          },
           conditions: {
             values: 'segnalino/i su tiro salvezza fallito / riuscito (@# aggiunge un numero)',
             def: 'nessuno',
@@ -8319,7 +9306,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'segnalino sull’incantatore, oppure "segnalino, onFail"', def: 'nessuno' },
           cardText: { values: 'titolo, sottotitoli e descrizione del riquadro (%br% = a capo)', def: 'SmartAoE' },
           hideNames: { values: 'mostra i bersagli come Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'sussurra l’intero riquadro / solo i risultati', def: 'false' },
+          whisper: {
+            values:
+              'chi riceve l’intero riquadro: gm (solo il GM), true o caster (il giocatore dell’incantatore), false o everyone / true sussurra solo i risultati al GM',
+            def: 'dall’impostazione / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -8379,7 +9370,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Altre Mod',
-        body: 'Le Mod possono reagire alle modifiche ai token fatte da SmartAoE con `SmartAoE.ObserveTokenChange(fn)` e leggere i segnalini di 0 PF che ha usato con `SmartAoE.ZeroHPMarkers()`. HealthColors li usa entrambi.',
+        body: 'Le Mod possono reagire alle modifiche ai token fatte da SmartAoE con `SmartAoE.ObserveTokenChange(fn)` e leggere i segnalini di 0 PF che ha usato con `SmartAoE.ZeroHPMarkers()`. HealthColors li usa entrambi. Per le Mod che ascoltano solo TokenMod, attiva l’impostazione Danni tramite TokenMod. I trigger di ScriptCards hanno bisogno anche dell’attributo `listen_to_tokenmod` a `1` sul personaggio `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Consigli e limiti noti',
@@ -8426,7 +9417,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Immagini nei pulsanti della chat',
-            'Roll20 elimina il link di un pulsante della chat che ha `://` nel comando, quindi un clic non fa nulla. Ometti `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 elimina il link di un pulsante della chat quando nel comando compaiono i due punti prima di qualsiasi `/`, `?` o `#`, quindi un clic non fa nulla. Se un pulsante con un’immagine non fa nulla, ometti `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -8493,6 +9484,8 @@ const SmartAoEMod = (() => {
       bringBack: '戻す',
       bringAllBack: 'すべて戻す',
       evasion: '身かわし',
+      giveBackSlot: 'スロットを戻す',
+      giveBack: '戻す',
     },
     values: {
       on: 'オン',
@@ -8531,6 +9524,10 @@ const SmartAoEMod = (() => {
           2024: '2024 ルール',
         },
       },
+      spellSlots: {
+        label: '呪文スロット',
+        desc: '呪文テンプレートのメニューで呪文を選んだとき、どの呪文スロットを使うかを尋ね、術者のシートに反映します（D&D 5e のシート）。「スロットなし」は何も消費しません。入力したコマンドは --slot を付けたときだけスロットを消費します。',
+      },
       showReadyMessage: {
         label: '起動時に準備完了メッセージを表示',
         desc: 'API サンドボックスの起動時に毎回、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
@@ -8561,6 +9558,19 @@ const SmartAoEMod = (() => {
           tokens: 'トークン',
           foreground: '前景',
         },
+      },
+      resultsTo: {
+        label: '結果の送信先',
+        desc: 'セーヴ、ダメージ、「適用」ボタンの載った結果カードを誰に見せるかです。「GM のみ」を選ぶと、プレイヤーには何も見えず、カードのボタンも使えません。AoE ごとに変えるには --whisperAll を使います。',
+        options: {
+          everyone: '全員',
+          caster: '術者のプレイヤー',
+          gm: 'GM のみ',
+        },
+      },
+      useTokenMod: {
+        label: 'TokenMod でダメージ適用',
+        desc: 'ダメージ、回復、マーカーを !token-mod コマンドで適用し、TokenMod だけを監視する Mod（ScriptCards の change:graphic トリガーなど）にも伝わるようにします。TokenMod の Mod が必要です。不要ならオフのままにしてください。',
       },
       defaultParameters: {
         label: 'デフォルトのパラメーター',
@@ -8596,6 +9606,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'ターシャ',
       },
+    },
+    slots: {
+      question: '{name} の呪文スロット',
+      level: 'レベル {level}',
+      slots: 'レベル {level} スロット',
+      none: 'スロットなし',
     },
     evasion: {
       evasion: '身かわし',
@@ -8650,6 +9666,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} は「すべて適用」の対象から外れます',
       resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
       resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
+      notTriggered: '{alias}：発動前に削除された範囲に {cost} を使っています。',
+      gaveBack: '{alias}：{cost} を戻しました。',
+      nothingToGiveBack: '{alias}：使用済みのものがもうないため、戻すものはありません。',
       coneWidth: '円錐形の幅を求められなかったため、90°の円錐形を使います。',
       coneFloat:
         '円錐形は術者から始まり、浮動にはできないため、90°の円錐形を使います。D&D 5e の円錐形には --aoeType|5econe を使ってください。',
@@ -8685,12 +9704,16 @@ const SmartAoEMod = (() => {
       noToken: 'ID {id} のトークンはありません。',
       noTokenMaybeDeleted: 'ID {id} のトークンはありません。削除されたか、ID が間違っている可能性があります。',
       apiNeedsIds: '他の Mod から SmartAoE を呼び出すときは、--selectedID と --playerID の両方を渡す必要があります。',
+      apiNoPlayer:
+        'AoE は作成されませんでした。別の Mod が --playerID で渡した ID「{id}」のプレイヤーはいません。プレイヤーではなく Mod がロールした場合、CRL の {sample} は空になります。',
+      alreadyPlaced: 'このボタンはもう使えません。このロールの AoE はすでに配置されています。',
+      once: '--once には、CRL 2.4.0 以降の {sample} のように、ロールごとに新しくなる ID が必要です。',
       noOrigin:
         '--selectedID から術者が見つかりませんでした。キャラクター ID を渡した場合は、プレイヤー・リボンがどのページにあるか確認してください。',
       manyTokens:
         'ページ上に {name} のトークンが {count} 個あります。呪文を発動するトークンを選択してから、もう一度試してください。',
       saveDC:
-        '--dc が空欄か 0、または数値ではないため、セーヴをロールできません。数値か、術者のシートにある値の名前を書いてください（例：--dc|spell_save_dc）。',
+        '--dc が空欄か 0、または数値ではないため、セーヴをロールできません。数値、13+4 のような足し算、または術者のシートにある値の名前を書いてください（例：--dc|spell_save_dc）。',
       saveDCSheet:
         '{caster} のセーヴ DC を読み取れませんでした。キャラクターシートに「{name}」がないか、空欄または 0 になっています。その値を持つ術者を選ぶか、DC を数値で書いてください。',
       resourceMissing: 'リソース「{name}」が見つかりませんでした。',
@@ -8698,6 +9721,18 @@ const SmartAoEMod = (() => {
       resourceLimit: '{alias} の上限（「{limit}」）が見つからないか、数値ではありません{shown}。',
       resourceWrite:
         'シートの {alias}（「{name}」）を更新できなかったため、AoE は作成されませんでした。シートが Mod による変更を許可していない可能性があります。',
+      giveBackWrite: '{alias}（"{name}"）を戻せませんでした。シートが Mod による変更を許可していない可能性があります。',
+      giveBackGone: '戻すものはありません。すでに戻したか、メッセージが古すぎます。',
+      slotLevel:
+        '{name} には --slot|{level} から --slot|9、尋ねてほしいときは --slot|ask、または --slot|none と書いてください。',
+      slotNotUsed: '{name} はここでは呪文スロットを使いません。ほかの消費には --resource を使ってください。',
+      slotGone: 'その質問は古すぎるか、範囲がすでに配置されています。もう一度呪文を選んでください。',
+      noTokenMod:
+        '「TokenMod でダメージ適用」はオンですが、TokenMod がインストールされていないため、SmartAoE が直接ダメージを適用します。TokenMod をインストールするか、この設定をオフにしてください。',
+      tokenModSilent:
+        'TokenMod から応答がなかったため、SmartAoE が直接ダメージを適用しました。TokenMod が動いているか確認するか、「TokenMod でダメージ適用」をオフにしてください。',
+      tokenModLoop:
+        '{name} が 1 分間に 10 回を超えて変更されました。トリガーが自分自身を起動している可能性があります。止めるため、SmartAoE は最後の変更を TokenMod を使わずに適用しました。',
       notEnoughUp: '{alias} が足りません！ {alias} 使用済み = {limit} 中 {current}、コスト = {cost}',
       notEnoughDown: '{alias} が足りません！ 現在の {alias} = {current}、コスト = {cost}',
       createFailed: 'Roll20 が AoE の図形を作成できなかったため、AoE は作成されませんでした。',
@@ -8726,6 +9761,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder の値が数値ではないため、0 を使います。',
       turnFormula: '--turnorder の式が数値ではないため、省略します。',
       blockedBy: '不明な --blockedBy の値です。walls、"walls, spread" または none を使ってください。',
+      whisperAll: '不明な --whisperAll の値です。gm、caster または everyone を使ってください。',
       layer: '不明な --aoeLayer の値です。objects、token、gm、map または foreground を使ってください。',
       ignore: '--ignore は --ignore|attributeName,value の形で書いてください。',
       unknownParameter: '不明なパラメーター：--{name}。',
@@ -8774,6 +9810,7 @@ const SmartAoEMod = (() => {
         usage: [
           'メニュー：`!smartaoe spells`（別のリストには `2014`、`2024`、`tce` または `all` を付けます）、または `!smartaoe spells macro` で作られる AoESpells マクロ。',
           '1 つの呪文：`!smartaoe spell fireball` の後に自分のパラメーターを付けます。例：`!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+          '呪文スロット：`--slot|3` を付けると術者のシートからそのレベルのスロットを消費し、`--slot|ask` を付けると尋ねられます。「呪文スロット」の設定をオンにすると、メニューのすべての呪文で尋ねられます。初級呪文、クラス特徴、Dragon’s Breath では尋ねられません。2024年版シートの Pact Magic のスロットは `--slot` でも `--resource` でも消費できません。シートが Mod にその名前を提供していないためです。',
           '何も追加しない場合、結果カードには範囲内にいる対象だけが表示され、ロールの代わりにダッシュが入ります。',
           '⟳ の付いた呪文は持続する範囲を作ります。範囲に入ったクリーチャーや範囲内でターンを開始したクリーチャーに対して、Trigger-Target（`!smartquery`）で発動させてください。それ以外は発動すると消えます。',
           '立方体と球形は浮動します。コントロール・トークンを動かして配置してください。放射は術者と一緒に動きます。',
@@ -8843,6 +9880,11 @@ const SmartAoEMod = (() => {
             def: '設定に従う',
           },
           ids: { values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）', def: '選択' },
+          once: {
+            values:
+              '1つの AoE しか作成できない ID。複数のボタンが同じ効果を出す場合、最初のクリックだけが配置します。CRL はロールごとに ID を1つ発行します',
+            def: 'none',
+          },
           controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
           controlTokSize: { values: 'マス単位のサイズ／多面トークンの面', def: '1 ／ デフォルト' },
           controlTokColor: {
@@ -8862,9 +9904,13 @@ const SmartAoEMod = (() => {
           sounds: { values: 'ジュークボックスのトラック名', def: 'none' },
           turnorder: { values: '名前、値、式、linked', def: 'linked' },
           dc: {
+            values: 'セーヴ DC：数値、13+4 のような足し算、または spell_save_dc など術者のシートにある値',
+            def: '0',
+          },
+          saveFormula: {
             values:
-              'セーヴ DC、または spell_save_dc など術者のシートにある値 ／ 5eSTR…5eCHA または式（<<…>> と a{…} は対象ごとにロール）',
-            def: '0 ／ none',
+              '名前付きのセーヴ：5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA（D&D 5e）、pf1FORT, pf1REF, pf1WILL（Pathfinder by Roll20 シート）、pfcFORT, pfcREF, pfcWILL（Pathfinder Community シート）、pf2FORT, pf2REF, pf2WILL（Pathfinder Second Edition by Roll20 シート）。または自作の式：<<…>> と a{…} は対象ごとにロールしますが、[[…]] は一度しかロールしないため、すべての対象が同じ結果になります',
+            def: 'none',
           },
           noSave: {
             values: 'セーヴなし（--saveFormula がないときはこれとみなす）／除外するキャラクターの attrName, value',
@@ -8875,7 +9921,10 @@ const SmartAoEMod = (() => {
               'dex、ref または other：自作の --saveFormula が何のセーヴか／true または false：セーヴの種類にかかわらず身かわしを有効にするかどうか',
             def: 'セーヴに従う ／ auto',
           },
-          damageFormula: { values: 'それぞれ数値またはロール。負の値は回復。式 2 は単独でも使える', def: 'none' },
+          damageFormula: {
+            values: 'それぞれ数値またはロール、式は 10 個まで。負の値は回復。どの式も単独で使える',
+            def: 'none',
+          },
           damageType: { values: '各式のダメージ種別', def: 'none' },
           damageSaveRule: { values: 'セーヴ成功時の演算', def: '*0.5' },
           bar: { values: '変更するバー（例：3,1）／チャットのボタンなしで適用', def: '1 / false' },
@@ -8889,6 +9938,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit：術者が消費するリソース（例：呪文スロット）。0 まで減っていくか、上限（数値、max または属性）があればそこまで増えていきます。2024 シートの呪文スロット（lvlN_slots_expended）は上限なしで lvlN_slots_total まで増えます',
             def: 'コスト 1',
           },
+          slot: {
+            values:
+              '!smartaoe spell でのみ使用：消費する呪文スロットのレベル（3）、尋ねてほしいときは ask、または none。範囲が発動前に削除されると、スロットを戻すか提案されます',
+            def: 'none',
+          },
+          globalDamage: {
+            values:
+              'true：術者の D&D 5e（2014）シートでチェックされた Global Damage Modifiers（Rage など）を、それぞれのダメージ種別で加えます。回復は変わりません。2024 シートにはこの機能がありません',
+            def: 'false',
+          },
           conditions: { values: 'セーヴ失敗時／成功時のマーカー（@# で数値を付ける）', def: 'none' },
           zeroHP: {
             values: '最後のバーが 0 になったときのマーカー／0 でトークンを盤上から外し、削除するか戻すかを GM に尋ねる',
@@ -8897,7 +9956,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: '術者へのマーカー、または "marker, onFail"', def: 'none' },
           cardText: { values: 'カードのタイトル、サブタイトル、説明（%br% = 改行）', def: 'SmartAoE' },
           hideNames: { values: '対象を「対象_1」「対象_2」…と表示する', def: 'false' },
-          whisper: { values: 'カード全体／結果だけをささやく', def: 'false' },
+          whisper: {
+            values:
+              'カード全体を受け取る人：gm（GM のみ）、true または caster（術者のプレイヤー）、false または everyone／true で結果だけを GM にささやく',
+            def: '設定に従う / false',
+          },
           styling: {
             values:
               '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',
@@ -8957,7 +10020,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: '他の Mod',
-        body: 'Mod は `SmartAoE.ObserveTokenChange(fn)` で SmartAoE によるトークンの変更に反応でき、`SmartAoE.ZeroHPMarkers()` で SmartAoE が使った HP 0 マーカーのタグを読めます。HealthColors は両方を使います。',
+        body: 'Mod は `SmartAoE.ObserveTokenChange(fn)` で SmartAoE によるトークンの変更に反応でき、`SmartAoE.ZeroHPMarkers()` で SmartAoE が使った HP 0 マーカーのタグを読めます。HealthColors は両方を使います。TokenMod だけを監視する Mod には、「TokenMod でダメージ適用」の設定をオンにしてください。ScriptCards のトリガーには、キャラクター `ScriptCards_Triggers` の属性 `listen_to_tokenmod` を `1` にすることも必要です。',
       },
       tips: {
         heading: 'ヒントと既知の制限',
@@ -9001,7 +10064,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'チャットボタンでの画像',
-            'コマンドに `://` を含むチャットボタンは Roll20 がリンクを取り除くため、クリックしても何も起こりません。`https://` を省いてください：`--aoeImage|files.d20.io/images/…`。',
+            'コマンドの中で `/`、`?`、`#` のどれよりも前にコロンがあると、Roll20 がチャットボタンのリンクを取り除くため、クリックしても何も起こりません。画像を使ったボタンが反応しない場合は、`https://` を省いてください：`--aoeImage|files.d20.io/images/…`。',
           ],
         ],
       },
@@ -9068,6 +10131,8 @@ const SmartAoEMod = (() => {
       bringBack: '복귀',
       bringAllBack: '모두 복귀',
       evasion: '회피',
+      giveBackSlot: '슬롯 돌려받기',
+      giveBack: '돌려받기',
     },
     values: {
       on: '켜짐',
@@ -9106,6 +10171,10 @@ const SmartAoEMod = (() => {
           2024: '2024 규칙',
         },
       },
+      spellSlots: {
+        label: '주문 슬롯',
+        desc: '주문 템플릿 메뉴에서 주문을 고르면 어떤 주문 슬롯을 쓸지 묻고 시전자의 시트에 표시합니다(D&D 5e 시트). “슬롯 없음”은 아무것도 쓰지 않습니다. 직접 입력한 명령은 --slot이 있을 때만 슬롯을 씁니다.',
+      },
       showReadyMessage: {
         label: '시작 시 준비 메시지 표시',
         desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
@@ -9136,6 +10205,19 @@ const SmartAoEMod = (() => {
           tokens: '토큰',
           foreground: '전경',
         },
+      },
+      resultsTo: {
+        label: '결과를 볼 사람',
+        desc: '내성 굴림, 피해, "적용" 버튼이 담긴 결과 카드를 누가 볼지 정합니다. "GM만"을 고르면 플레이어에게는 아무것도 보이지 않으며, 카드의 버튼도 쓸 수 없습니다. AoE 하나만 다르게 하려면 --whisperAll을 쓰세요.',
+        options: {
+          everyone: '모두',
+          caster: '시전자의 플레이어',
+          gm: 'GM만',
+        },
+      },
+      useTokenMod: {
+        label: 'TokenMod로 피해 적용',
+        desc: '피해, 치유, 마커를 !token-mod 명령으로 적용하여 TokenMod만 듣는 Mod(예: ScriptCards의 change:graphic 트리거)도 알 수 있게 합니다. TokenMod Mod가 필요합니다. 필요 없으면 꺼 두세요.',
       },
       defaultParameters: {
         label: '기본 매개변수',
@@ -9170,6 +10252,7 @@ const SmartAoEMod = (() => {
         tce: 'Tasha’s',
       },
     },
+    slots: { question: '{name}의 주문 슬롯', level: '{level}레벨', slots: '{level}레벨 슬롯', none: '슬롯 없음' },
     evasion: {
       evasion: '회피',
       improved: '상급 회피',
@@ -9220,6 +10303,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name}은(는) "모두 적용"에서 제외됩니다',
       resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
       resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
+      notTriggered: '{alias}: 발동 전에 제거된 범위에 {cost}을(를) 썼습니다.',
+      gaveBack: '{alias}: {cost}을(를) 돌려받았습니다.',
+      nothingToGiveBack: '{alias}: 이제 쓴 것이 없으므로 돌려받을 것이 없습니다.',
       coneWidth: '원뿔의 폭을 계산할 수 없어 90° 원뿔을 씁니다.',
       coneFloat:
         '원뿔은 시전자에게서 시작하며 떠 있을 수 없으므로 90° 원뿔을 씁니다. D&D 5e 원뿔에는 --aoeType|5econe를 쓰세요.',
@@ -9252,11 +10338,15 @@ const SmartAoEMod = (() => {
       noToken: 'ID가 {id}인 토큰이 없습니다.',
       noTokenMaybeDeleted: 'ID가 {id}인 토큰이 없습니다. 삭제되었거나 ID가 틀렸을 수 있습니다.',
       apiNeedsIds: '다른 Mod가 SmartAoE를 호출할 때는 --selectedID와 --playerID를 모두 넘겨야 합니다.',
+      apiNoPlayer:
+        'AoE를 만들지 않았습니다. 다른 Mod가 --playerID로 넘긴 ID "{id}"인 플레이어가 없습니다. 플레이어가 아니라 Mod가 굴렸으면 CRL의 {sample} 값은 비어 있습니다.',
+      alreadyPlaced: '이 버튼은 더 이상 사용할 수 없습니다. 이 굴림의 AoE가 이미 배치되었습니다.',
+      once: '--once에는 CRL 2.4.0 이상의 {sample}처럼 굴림마다 새로 바뀌는 ID가 필요합니다.',
       noOrigin:
         '--selectedID에서 시전자를 찾을 수 없습니다. 캐릭터 ID를 넘겼다면 플레이어 리본이 어느 페이지에 있는지 확인하세요.',
       manyTokens: '페이지에 {name}의 토큰이 {count}개 있습니다. 시전하는 토큰을 선택한 다음 다시 시도하세요.',
       saveDC:
-        '--dc가 비어 있거나 0이거나 숫자가 아니어서 내성을 굴릴 수 없습니다. 숫자를 쓰거나, 시전자의 시트에 있는 값의 이름을 쓰세요(예: --dc|spell_save_dc).',
+        '--dc가 비어 있거나 0이거나 숫자가 아니어서 내성을 굴릴 수 없습니다. 숫자나 13+4 같은 덧셈식을 쓰거나, 시전자의 시트에 있는 값의 이름을 쓰세요(예: --dc|spell_save_dc).',
       saveDCSheet:
         '{caster}의 내성 DC를 읽을 수 없습니다. 캐릭터 시트에 "{name}" 값이 없거나, 비어 있거나, 0입니다. 그 값이 있는 시전자를 고르거나 DC를 숫자로 쓰세요.',
       resourceMissing: '자원 "{name}"을(를) 찾을 수 없습니다.',
@@ -9264,6 +10354,17 @@ const SmartAoEMod = (() => {
       resourceLimit: '{alias}의 한도("{limit}")를 찾을 수 없거나 숫자가 아닙니다{shown}.',
       resourceWrite:
         '시트의 {alias}("{name}")을(를) 업데이트할 수 없어 AoE를 만들지 않았습니다. 시트가 Mod의 변경을 허용하지 않을 수 있습니다.',
+      giveBackWrite: '{alias}("{name}")을(를) 돌려줄 수 없습니다. 시트가 Mod의 변경을 허용하지 않을 수 있습니다.',
+      giveBackGone: '돌려받을 것이 없습니다. 이미 돌려받았거나 메시지가 너무 오래되었습니다.',
+      slotLevel: '{name}에는 --slot|{level}부터 --slot|9까지, 물어보게 하려면 --slot|ask, 또는 --slot|none을 쓰세요.',
+      slotNotUsed: '{name}은(는) 여기서 주문 슬롯을 쓰지 않습니다. 다른 비용에는 --resource를 쓰세요.',
+      slotGone: '그 질문은 너무 오래되었거나 범위가 이미 놓였습니다. 주문을 다시 고르세요.',
+      noTokenMod:
+        '“TokenMod로 피해 적용”이 켜져 있지만 TokenMod가 설치되어 있지 않아 SmartAoE가 직접 피해를 적용합니다. TokenMod를 설치하거나 설정을 끄세요.',
+      tokenModSilent:
+        'TokenMod가 응답하지 않아 SmartAoE가 직접 피해를 적용했습니다. TokenMod가 실행 중인지 확인하거나 “TokenMod로 피해 적용”을 끄세요.',
+      tokenModLoop:
+        '{name}이(가) 1분에 10번 넘게 바뀌었습니다. 트리거가 스스로를 발동시키는 것일 수 있습니다. 이를 멈추려고 SmartAoE가 마지막 변경을 TokenMod 없이 적용했습니다.',
       notEnoughUp: '{alias}이(가) 부족합니다! {alias} 사용 = {limit} 중 {current}, 비용 = {cost}',
       notEnoughDown: '{alias}이(가) 부족합니다! 현재 {alias} = {current}, 비용 = {cost}',
       createFailed: 'Roll20이 AoE 그림을 만들 수 없어 AoE를 만들지 않았습니다.',
@@ -9290,6 +10391,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder 값이 숫자가 아니므로 0을 씁니다.',
       turnFormula: '--turnorder 공식이 숫자가 아니므로 생략합니다.',
       blockedBy: '알 수 없는 --blockedBy 값입니다. walls, "walls, spread" 또는 none을 쓰세요.',
+      whisperAll: '알 수 없는 --whisperAll 값입니다. gm, caster 또는 everyone을 쓰세요.',
       layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm, map 또는 foreground를 쓰세요.',
       ignore: '--ignore는 --ignore|attributeName,value 형식으로 쓰세요.',
       unknownParameter: '알 수 없는 매개변수: --{name}.',
@@ -9338,6 +10440,7 @@ const SmartAoEMod = (() => {
         usage: [
           '메뉴: `!smartaoe spells`(다른 목록은 `2014`, `2024`, `tce` 또는 `all`을 붙임), 또는 `!smartaoe spells macro`로 만드는 AoESpells 매크로.',
           '주문 하나: `!smartaoe spell fireball` 뒤에 원하는 매개변수를 붙입니다. 예: `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          '주문 슬롯: `--slot|3`을 붙이면 시전자의 시트에서 그 레벨의 슬롯을 쓰고, `--slot|ask`를 붙이면 물어봅니다. 주문 슬롯 설정을 켜면 메뉴의 모든 주문이 물어봅니다. 소마법, 클래스 특성, Dragon’s Breath는 묻지 않습니다. 2024 시트의 Pact Magic 슬롯은 `--slot`이나 `--resource`로 쓸 수 없습니다. 시트가 Mod에 그 이름을 제공하지 않기 때문입니다.',
           '아무것도 추가하지 않으면 결과 카드에는 범위 안에 있는 대상만 표시되고 굴림 대신 줄표가 나옵니다.',
           '⟳ 표시가 있는 주문은 지속되는 범위를 만듭니다. 범위에 들어오거나 범위 안에서 턴을 시작하는 크리처에게 Trigger-Target(`!smartquery`)으로 발동하세요. 나머지는 발동하면 사라집니다.',
           '정육면체와 구체는 떠 있습니다. 컨트롤 토큰을 움직여 놓으세요. 발산은 시전자와 함께 움직입니다.',
@@ -9405,6 +10508,11 @@ const SmartAoEMod = (() => {
             def: '설정에 따름',
           },
           ids: { values: '시전자 토큰 ID / 조종하는 플레이어 ID(다른 Mod에서 호출할 때)', def: '선택' },
+          once: {
+            values:
+              'AoE를 하나만 만들 수 있는 ID. 여러 버튼이 같은 효과를 제공할 때 첫 번째 클릭만 효과를 배치합니다. CRL은 굴림마다 ID를 하나씩 제공합니다',
+            def: 'none',
+          },
           controlTokName: { values: '기본 토큰을 쓸 캐릭터, 또는 self', def: 'AoEControlToken' },
           controlTokSize: { values: '칸 단위 크기 / 여러 면 토큰의 면', def: '1 / 기본' },
           controlTokColor: {
@@ -9423,9 +10531,13 @@ const SmartAoEMod = (() => {
           sounds: { values: '주크박스 트랙 이름', def: 'none' },
           turnorder: { values: '이름, 값, 공식, linked', def: 'linked' },
           dc: {
+            values: '내성 DC: 숫자, 13+4 같은 덧셈식, 또는 spell_save_dc 같은 시전자 시트의 값',
+            def: '0',
+          },
+          saveFormula: {
             values:
-              '내성 DC, 또는 spell_save_dc 같은 시전자 시트의 값 / 5eSTR…5eCHA 또는 공식(<<…>>와 a{…}는 대상마다 굴림)',
-            def: '0 / none',
+              '이름이 정해진 내성: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA(D&D 5e); pf1FORT, pf1REF, pf1WILL(Pathfinder by Roll20 시트); pfcFORT, pfcREF, pfcWILL(Pathfinder Community 시트); pf2FORT, pf2REF, pf2WILL(Pathfinder Second Edition by Roll20 시트). 또는 직접 만든 공식: <<…>>와 a{…}는 대상마다 따로 굴리지만, [[…]]는 한 번만 굴리므로 모든 대상이 똑같은 결과를 받음',
+            def: 'none',
           },
           noSave: {
             values: '내성 없음(--saveFormula가 없으면 이렇게 간주) / 캐릭터를 제외할 attrName, value',
@@ -9436,7 +10548,10 @@ const SmartAoEMod = (() => {
               'dex, ref 또는 other: 직접 쓴 --saveFormula가 굴리는 내성 / true 또는 false: 내성 종류와 관계없이 회피를 적용할지 여부',
             def: '내성에 따름 / auto',
           },
-          damageFormula: { values: '각각 숫자 또는 굴림. 음수는 치유. 공식 2는 단독으로 쓸 수 있음', def: 'none' },
+          damageFormula: {
+            values: '각각 숫자 또는 굴림, 공식은 10개까지. 음수는 치유. 어느 공식이든 단독으로 쓸 수 있음',
+            def: 'none',
+          },
           damageType: { values: '각 공식의 피해 유형', def: 'none' },
           damageSaveRule: { values: '내성에 성공했을 때의 연산', def: '*0.5' },
           bar: { values: '바꿀 바(예: 3,1) / 채팅 버튼 없이 적용', def: '1 / false' },
@@ -9450,6 +10565,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: 시전자가 쓰는 자원(예: 주문 슬롯). 0까지 줄어들거나, 한도(숫자, max 또는 속성)가 있으면 그 한도까지 늘어납니다. 2024 시트의 주문 슬롯(lvlN_slots_expended)은 한도 없이 lvlN_slots_total까지 늘어납니다',
             def: '비용 1',
           },
+          slot: {
+            values:
+              '!smartaoe spell에서만: 쓸 주문 슬롯의 레벨(3), 물어보게 하려면 ask, 또는 none. 범위가 발동 전에 제거되면 슬롯을 돌려받을지 묻습니다',
+            def: 'none',
+          },
+          globalDamage: {
+            values:
+              'true: 시전자의 D&D 5e(2014) 시트에 체크된 Global Damage Modifiers(예: Rage)를 각각의 피해 유형으로 더합니다. 치유는 그대로입니다. 2024 시트에는 없습니다',
+            def: 'false',
+          },
           conditions: { values: '내성 실패 / 성공 시 마커(@#는 숫자를 붙임)', def: 'none' },
           zeroHP: {
             values: '마지막 바가 0이 되면 붙일 마커 / 0에서 토큰을 판 밖으로 옮기고 삭제할지 복귀시킬지 GM에게 물음',
@@ -9458,7 +10583,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: '시전자에게 붙일 마커, 또는 "marker, onFail"', def: 'none' },
           cardText: { values: '카드 제목, 부제목, 설명(%br% = 줄 바꿈)', def: 'SmartAoE' },
           hideNames: { values: '대상을 대상_1, 대상_2…로 표시', def: 'false' },
-          whisper: { values: '카드 전체 / 결과만 귓속말로 보냄', def: 'false' },
+          whisper: {
+            values:
+              '카드 전체를 받을 사람: gm(GM만), true 또는 caster(시전자의 플레이어), false 또는 everyone / true면 결과만 GM에게 귓속말로 보냄',
+            def: '설정에 따름 / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -9517,7 +10646,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: '다른 Mod',
-        body: 'Mod는 `SmartAoE.ObserveTokenChange(fn)`으로 SmartAoE의 토큰 변경에 반응할 수 있고, `SmartAoE.ZeroHPMarkers()`로 SmartAoE가 쓴 HP 0 마커 태그를 읽을 수 있습니다. HealthColors는 둘 다 씁니다.',
+        body: 'Mod는 `SmartAoE.ObserveTokenChange(fn)`으로 SmartAoE의 토큰 변경에 반응할 수 있고, `SmartAoE.ZeroHPMarkers()`로 SmartAoE가 쓴 HP 0 마커 태그를 읽을 수 있습니다. HealthColors는 둘 다 씁니다. TokenMod만 듣는 Mod에는 TokenMod로 피해 적용 설정을 켜세요. ScriptCards 트리거에는 캐릭터 `ScriptCards_Triggers`의 속성 `listen_to_tokenmod`도 `1`이어야 합니다.',
       },
       tips: {
         heading: '팁과 알려진 제한',
@@ -9558,7 +10687,7 @@ const SmartAoEMod = (() => {
           ['오래된 연결', 'AoE가 맵과 맞지 않게 되면(예: 페이지를 복사한 뒤) `!smartclearcache`를 실행하세요.'],
           [
             '채팅 버튼의 이미지',
-            '명령어에 `://`가 들어 있는 채팅 버튼은 Roll20이 링크를 제거하므로 클릭해도 아무 일도 일어나지 않습니다. `https://`를 빼고 쓰세요: `--aoeImage|files.d20.io/images/…`.',
+            '채팅 버튼의 명령어에서 `/`, `?`, `#`보다 콜론이 먼저 나오면 Roll20이 링크를 제거하므로 클릭해도 아무 일도 일어나지 않습니다. 이미지가 들어간 버튼이 작동하지 않으면 `https://`를 빼고 쓰세요: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -9625,6 +10754,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Przywróć',
       bringAllBack: 'Przywróć wszystkie',
       evasion: 'Unikanie',
+      giveBackSlot: 'Zwróć komórkę',
+      giveBack: 'Zwróć',
     },
     values: {
       on: 'Wł.',
@@ -9663,6 +10794,10 @@ const SmartAoEMod = (() => {
           2024: 'Zasady 2024',
         },
       },
+      spellSlots: {
+        label: 'Komórki czarów',
+        desc: 'Pytaj, którą komórkę czaru zużyć, gdy czar jest wybierany z menu szablonów, i odznacz ją na karcie czarującego (karty D&D 5e). „Bez komórki” nie zużywa niczego. Wpisane polecenie zużywa komórkę tylko z --slot.',
+      },
       showReadyMessage: {
         label: 'Pokazuj komunikat gotowości przy starcie',
         desc: 'Szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie piaskownicy API.',
@@ -9693,6 +10828,19 @@ const SmartAoEMod = (() => {
           tokens: 'Żetony',
           foreground: 'Pierwszy plan',
         },
+      },
+      resultsTo: {
+        label: 'Kto widzi wyniki',
+        desc: 'Kto widzi kartę wyników z rzutami obronnymi, obrażeniami i przyciskami Zastosuj. Wybierz „Tylko MG”, aby ukryć to wszystko przed graczami; nie będą też mogli używać jej przycisków. --whisperAll ustala to dla jednego AoE.',
+        options: {
+          everyone: 'Wszyscy',
+          caster: 'Gracz czarującego',
+          gm: 'Tylko MG',
+        },
+      },
+      useTokenMod: {
+        label: 'Obrażenia przez TokenMod',
+        desc: 'Zadawaj obrażenia, lecz i ustawiaj znaczniki poleceniem !token-mod, aby widziały je Mody, które słuchają tylko TokenMod, np. wyzwalacz change:graphic w ScriptCards. Wymaga Moda TokenMod. Zostaw wyłączone, jeśli tego nie potrzebujesz.',
       },
       defaultParameters: {
         label: 'Parametry domyślne',
@@ -9726,6 +10874,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Komórka czaru dla: {name}',
+      level: 'Krąg {level}',
+      slots: 'Komórki kręgu {level}',
+      none: 'Bez komórki',
     },
     evasion: {
       evasion: 'Unikanie',
@@ -9778,6 +10932,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name}: cel pomijany przez „Zastosuj wszystko”',
       resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
       resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
+      notTriggered: '{alias}: zużyto {cost} na obszar usunięty przed wyzwoleniem.',
+      gaveBack: '{alias}: zwrócono {cost}.',
+      nothingToGiveBack: '{alias}: nie ma czego zwracać, bo nic już nie jest zużyte.',
       coneWidth: 'Nie udało się ustalić szerokości stożka, więc użyto stożka 90°.',
       coneFloat:
         'Stożek zaczyna się przy czarującym i nie może być pływający, więc użyto stożka 90°. Dla stożka D&D 5e użyj --aoeType|5econe.',
@@ -9812,11 +10969,15 @@ const SmartAoEMod = (() => {
       noTokenMaybeDeleted: 'Nie ma żetonu o id {id}. Mógł zostać usunięty albo id jest błędne.',
       apiNeedsIds:
         'Gdy SmartAoE jest wywoływany przez inny Mod, musi on przekazać zarówno --selectedID, jak i --playerID.',
+      apiNoPlayer:
+        'AoE nie zostało utworzone: żaden gracz nie ma id „{id}”, które inny Mod podał jako --playerID. {sample} z CRL jest puste, gdy rzut wykonał Mod, a nie gracz.',
+      alreadyPlaced: 'Ten przycisk nie jest już dostępny: AoE z tego rzutu zostało już umieszczone.',
+      once: '--once wymaga id, które jest nowe dla każdego rzutu, na przykład {sample} z CRL 2.4.0 lub nowszego.',
       noOrigin:
         'Nie udało się znaleźć czarującego z --selectedID. Jeśli przekazano id postaci, sprawdź, na której stronie jest wstęga graczy.',
       manyTokens: '{name}: liczba żetonów na stronie to {count}. Zaznacz żeton, który rzuca czar, i spróbuj ponownie.',
       saveDC:
-        '--dc jest puste, równe 0 albo nie jest liczbą, więc nie można wykonać rzutu obronnego. Wpisz liczbę albo nazwę wartości z karty postaci czarującego, na przykład --dc|spell_save_dc.',
+        '--dc jest puste, równe 0 albo nie jest liczbą, więc nie można wykonać rzutu obronnego. Wpisz liczbę, sumę taką jak 13+4 albo nazwę wartości z karty postaci czarującego, na przykład --dc|spell_save_dc.',
       saveDCSheet:
         '{caster}: nie udało się odczytać ST rzutu obronnego. Na karcie postaci brakuje wartości „{name}”, jest ona pusta albo równa 0. Wybierz czarującego, który ma tę wartość, albo wpisz ST jako liczbę.',
       resourceMissing: 'Nie znaleziono zasobu „{name}”.',
@@ -9824,6 +10985,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Nie znaleziono limitu dla {alias} („{limit}”) albo nie jest on liczbą{shown}.',
       resourceWrite:
         'Nie udało się zaktualizować {alias} („{name}”) na karcie postaci, więc AoE nie zostało utworzone. Karta może nie pozwalać Modom tego zmieniać.',
+      giveBackWrite: 'Nie udało się zwrócić: {alias} ("{name}"). Karta może nie pozwalać Modom na zmianę.',
+      giveBackGone: 'Nie ma czego zwracać: już zwrócono albo wiadomość jest zbyt stara.',
+      slotLevel: 'Dla {name} wpisz od --slot|{level} do --slot|9, --slot|ask, aby otrzymać pytanie, albo --slot|none.',
+      slotNotUsed: '{name} nie zużywa tu komórki czaru. Do każdego innego kosztu użyj --resource.',
+      slotGone: 'To pytanie jest zbyt stare albo jego obszar już umieszczono. Wybierz czar ponownie.',
+      noTokenMod:
+        '„Obrażenia przez TokenMod” są włączone, ale TokenMod nie jest zainstalowany, więc SmartAoE sam zadaje obrażenia. Zainstaluj TokenMod albo wyłącz ustawienie.',
+      tokenModSilent:
+        'TokenMod nie odpowiedział, więc SmartAoE sam zadał obrażenia. Sprawdź, czy TokenMod działa, albo wyłącz „Obrażenia przez TokenMod”.',
+      tokenModLoop:
+        '{name}: ponad 10 zmian w ciągu minuty, więc wyzwalacz może uruchamiać sam siebie. SmartAoE wprowadził ostatnią zmianę bez TokenMod, aby to zatrzymać.',
       notEnoughUp: 'Za mało {alias}! Zużyto {alias} = {current} z {limit}, koszt = {cost}',
       notEnoughDown: 'Za mało {alias}! Obecnie {alias} = {current}, koszt = {cost}',
       createFailed: 'Roll20 nie mógł utworzyć rysunku AoE, więc AoE nie zostało utworzone.',
@@ -9852,6 +11024,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Wartość --turnorder nie jest liczbą, więc użyto 0.',
       turnFormula: 'Formuła --turnorder nie jest liczbą, więc została pominięta.',
       blockedBy: 'Nieznana wartość --blockedBy. Użyj walls, „walls, spread” albo none.',
+      whisperAll: 'Nieznana wartość --whisperAll. Użyj gm, caster albo everyone.',
       layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm, map albo foreground.',
       ignore: 'Wpisz --ignore jako --ignore|attributeName,value.',
       unknownParameter: 'Nieznany parametr: --{name}.',
@@ -9900,6 +11073,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (dodaj `2014`, `2024`, `tce` albo `all`, aby wybrać inną listę) albo makro AoESpells utworzone przez `!smartaoe spells macro`.',
           'Jeden czar: `!smartaoe spell fireball`, z własnymi parametrami po nim, na przykład `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Komórki czarów: dodaj `--slot|3`, aby zużyć komórkę tego kręgu z karty czarującego, albo `--slot|ask`, aby otrzymać pytanie. Włącz ustawienie Komórki czarów, aby pytał każdy czar z menu. Sztuczki, zdolności klasowe i Dragon’s Breath nigdy nie pytają. Komórek Pact Magic z karty 2024 nie można zużyć przez `--slot` ani `--resource`: karta nie podaje Modom ich nazwy.',
           'Jeśli nic nie dodasz, karta wyników pokaże tylko, kto jest w obszarze, z kreskami zamiast rzutów.',
           'Czary oznaczone ⟳ tworzą trwały obszar: wyzwalaj go dla stworzenia, które w niego wchodzi lub zaczyna w nim turę, przez Trigger-Target (`!smartquery`). Pozostałe znikają po wyzwoleniu.',
           'Sześciany i kule pływają: przesuń żeton sterujący, aby je umieścić. Emanacje poruszają się razem z czarującym.',
@@ -9976,6 +11150,11 @@ const SmartAoEMod = (() => {
             values: 'id żetonu czarującego / id sterującego gracza (dla wywołań z innych Modów)',
             def: 'zaznaczenie',
           },
+          once: {
+            values:
+              'id, z którym można utworzyć tylko jedno AoE, więc gdy kilka przycisków oferuje ten sam efekt, umieszcza go tylko pierwsze kliknięcie; CRL podaje nowe dla każdego rzutu',
+            def: 'brak',
+          },
           controlTokName: { values: 'postać, której domyślny żeton jest używany, albo self', def: 'AoEControlToken' },
           controlTokSize: { values: 'rozmiar w polach / strona żetonu wielostronnego', def: '1 / domyślna' },
           controlTokColor: {
@@ -9996,8 +11175,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
             values:
-              'ST rzutu obronnego albo wartość z karty postaci czarującego, np. spell_save_dc / 5eSTR…5eCHA albo formuła (<<…>> i a{…} rzucane dla każdego celu)',
-            def: '0 / brak',
+              'ST rzutu obronnego: liczba, suma taka jak 13+4 albo wartość z karty postaci czarującego, np. spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'nazwany rzut obronny: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (karta Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (karta Pathfinder Community); pf2FORT, pf2REF, pf2WILL (karta Pathfinder Second Edition by Roll20). Albo własna formuła: <<…>> i a{…} są rzucane osobno dla każdego celu, ale [[…]] jest rzucane tylko raz, więc wszystkie cele dostają ten sam wynik',
+            def: 'brak',
           },
           noSave: {
             values:
@@ -10010,7 +11194,7 @@ const SmartAoEMod = (() => {
             def: 'z rzutu obronnego / auto',
           },
           damageFormula: {
-            values: 'liczba lub rzut dla każdej; wartość ujemna leczy; formuły 2 można użyć samodzielnie',
+            values: 'liczba lub rzut dla każdej, do 10 formuł; wartość ujemna leczy; każdej można użyć samodzielnie',
             def: 'brak',
           },
           damageType: { values: 'typ obrażeń każdej formuły', def: 'brak' },
@@ -10027,6 +11211,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: zasób (np. komórka czarów), który wydaje czarujący. Odlicza w dół do 0 albo, z limitem (liczba, max lub atrybut), w górę do niego. Komórki czarów z karty 2024 (lvlN_slots_expended) liczą w górę do lvlN_slots_total bez limitu',
             def: 'koszt 1',
           },
+          slot: {
+            values:
+              'tylko z !smartaoe spell: krąg komórki czaru do zużycia (3), ask, aby otrzymać pytanie, albo none. Jeśli obszar zostanie usunięty przed wyzwoleniem, pojawi się propozycja zwrotu komórki',
+            def: 'brak',
+          },
+          globalDamage: {
+            values:
+              'true: dodaje Global Damage Modifiers zaznaczone na karcie D&D 5e (2014) czarującego, np. Rage, każdy z własnym typem obrażeń. Leczenie się nie zmienia. Karta 2024 ich nie ma',
+            def: 'false',
+          },
           conditions: { values: 'znacznik(i) przy nieudanym / udanym rzucie obronnym (@# dodaje liczbę)', def: 'brak' },
           zeroHP: {
             values:
@@ -10036,7 +11230,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'znacznik na czarującym albo „marker, onFail”', def: 'brak' },
           cardText: { values: 'tytuł, podtytuły i opis karty (%br% = nowa linia)', def: 'SmartAoE' },
           hideNames: { values: 'pokazuj cele jako Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'szepcz całą kartę / tylko wyniki', def: 'false' },
+          whisper: {
+            values:
+              'kto dostaje całą kartę: gm (tylko MG), true albo caster (gracz czarującego), false albo everyone / true szepcze MG tylko wyniki',
+            def: 'z ustawienia / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -10099,7 +11297,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Inne Mody',
-        body: 'Mody mogą reagować na zmiany żetonów przez SmartAoE za pomocą `SmartAoE.ObserveTokenChange(fn)` i odczytywać użyte przez niego tagi znacznika 0 PW za pomocą `SmartAoE.ZeroHPMarkers()`. HealthColors korzysta z obu.',
+        body: 'Mody mogą reagować na zmiany żetonów przez SmartAoE za pomocą `SmartAoE.ObserveTokenChange(fn)` i odczytywać użyte przez niego tagi znacznika 0 PW za pomocą `SmartAoE.ZeroHPMarkers()`. HealthColors korzysta z obu. Dla Modów, które słuchają tylko TokenMod, włącz ustawienie Obrażenia przez TokenMod. Wyzwalacze ScriptCards wymagają też atrybutu `listen_to_tokenmod` o wartości `1` u postaci `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Wskazówki i znane ograniczenia',
@@ -10146,7 +11344,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Obrazy w przyciskach czatu',
-            'Roll20 usuwa odnośnik z przycisku czatu, który ma w poleceniu `://`, więc kliknięcie nic nie robi. Pomiń `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 usuwa odnośnik z przycisku czatu, gdy w jego poleceniu dwukropek występuje przed jakimkolwiek `/`, `?` lub `#`, więc kliknięcie nic nie robi. Jeśli przycisk z obrazem nic nie robi, pomiń `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -10213,6 +11411,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Trazer de volta',
       bringAllBack: 'Trazer todos de volta',
       evasion: 'Evasão',
+      giveBackSlot: 'Devolver o espaço',
+      giveBack: 'Devolver',
     },
     values: {
       on: 'Ativado',
@@ -10251,6 +11451,10 @@ const SmartAoEMod = (() => {
           2024: 'Regras de 2024',
         },
       },
+      spellSlots: {
+        label: 'Espaços de feitiço',
+        desc: 'Pergunta que espaço de feitiço gastar quando se escolhe um feitiço no menu de modelos, e assinala-o na ficha do conjurador (fichas de D&D 5e). “Sem espaço” não gasta nada. Um comando escrito só gasta um espaço com --slot.',
+      },
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
         desc: 'Sussurra ao Mestre de Jogo um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arrancar.',
@@ -10281,6 +11485,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokens',
           foreground: 'Primeiro plano',
         },
+      },
+      resultsTo: {
+        label: 'Destinatários dos resultados',
+        desc: 'Quem vê o cartão de resultados, com os testes de resistência, o dano e os botões Aplicar. Escolha “Só o Mestre de Jogo” para o ocultar por completo aos jogadores; também não poderão usar os botões. --whisperAll escolhe para uma única AoE.',
+        options: {
+          everyone: 'Todos',
+          caster: 'O jogador do conjurador',
+          gm: 'Só o Mestre de Jogo',
+        },
+      },
+      useTokenMod: {
+        label: 'Dano pelo TokenMod',
+        desc: 'Aplica dano, cura e marcadores com um comando !token-mod, para que os Mods que só escutam o TokenMod os vejam, como um acionador change:graphic do ScriptCards. Precisa do Mod TokenMod. Deixe desligado se não precisar.',
       },
       defaultParameters: {
         label: 'Parâmetros predefinidos',
@@ -10317,6 +11534,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Espaço de feitiço para {name}',
+      level: 'Nível {level}',
+      slots: 'Espaços de nível {level}',
+      none: 'Sem espaço',
     },
     evasion: {
       evasion: 'Evasão',
@@ -10372,6 +11595,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} fica de fora de Aplicar tudo',
       resourceSpentUp: '{alias}: {cost} gasto(s). Agora {value} de {limit} gastos.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
+      notTriggered: '{alias}: {cost} gasto numa área removida antes de ser acionada.',
+      gaveBack: '{alias}: {cost} devolvido.',
+      nothingToGiveBack: '{alias}: nada a devolver, porque já não há nenhum gasto.',
       coneWidth: 'Não foi possível calcular a largura do cone, por isso é usado um cone de 90°.',
       coneFloat:
         'Um cone começa no conjurador e não pode ser flutuante, por isso é usado um cone de 90°. Para um cone de D&D 5e, use --aoeType|5econe.',
@@ -10408,11 +11634,15 @@ const SmartAoEMod = (() => {
       noToken: 'Não existe nenhum token com o id {id}.',
       noTokenMaybeDeleted: 'Não existe nenhum token com o id {id}. Pode ter sido apagado, ou o id está errado.',
       apiNeedsIds: 'Quando o SmartAoE é chamado por outro Mod, tem de receber --selectedID e --playerID.',
+      apiNoPlayer:
+        'A AoE não foi criada: nenhum jogador tem o id "{id}" que outro Mod indicou como --playerID. O {sample} do CRL fica vazio quando a rolagem foi feita por um Mod e não por um jogador.',
+      alreadyPlaced: 'Este botão já não está disponível: a AoE desta rolagem já foi colocada.',
+      once: '--once precisa de um id que seja novo em cada rolagem, como {sample} do CRL 2.4.0 ou posterior.',
       noOrigin:
         'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de uma personagem, verifique em que página está a fita dos jogadores.',
       manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está a conjurar e tente novamente.',
       saveDC:
-        '--dc está vazio, é 0 ou não é um número, por isso não é possível rolar o teste de resistência. Escreva um número, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
+        '--dc está vazio, é 0 ou não é um número, por isso não é possível rolar o teste de resistência. Escreva um número, uma soma como 13+4, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
       saveDCSheet:
         'Não foi possível ler a CD do teste de resistência de {caster}: "{name}" não existe, está vazio ou é 0 na ficha de personagem. Escolha um conjurador com esse valor, ou escreva a CD como um número.',
       resourceMissing: 'O recurso "{name}" não foi encontrado.',
@@ -10420,6 +11650,18 @@ const SmartAoEMod = (() => {
       resourceLimit: 'O limite de {alias} ("{limit}") não foi encontrado ou não é um número{shown}.',
       resourceWrite:
         'Não foi possível atualizar {alias} ("{name}") na ficha, por isso a AoE não foi criada. A ficha pode não deixar os Mods alterá-lo.',
+      giveBackWrite: 'Não foi possível devolver {alias} ("{name}"). A ficha pode não deixar os Mods alterá-lo.',
+      giveBackGone: 'Não há nada a devolver: já foi devolvido, ou a mensagem é demasiado antiga.',
+      slotLevel:
+        'Escreva de --slot|{level} a --slot|9 para {name}, --slot|ask para lhe ser perguntado, ou --slot|none.',
+      slotNotUsed: '{name} não usa um espaço de feitiço aqui. Para qualquer outro custo, use --resource.',
+      slotGone: 'Essa pergunta é demasiado antiga, ou a sua área já foi colocada. Escolha o feitiço outra vez.',
+      noTokenMod:
+        '“Dano pelo TokenMod” está ligado, mas o TokenMod não está instalado, por isso o SmartAoE aplica ele próprio o dano. Instale o TokenMod ou desligue a definição.',
+      tokenModSilent:
+        'O TokenMod não respondeu, por isso o SmartAoE aplicou ele próprio o dano. Verifique se o TokenMod está a funcionar ou desligue “Dano pelo TokenMod”.',
+      tokenModLoop:
+        '{name} mudou mais de 10 vezes num minuto, por isso um acionador pode estar a acionar-se a si próprio. O SmartAoE aplicou a última alteração sem o TokenMod para o parar.',
       notEnoughUp: '{alias} insuficiente! {alias} gasto = {current} de {limit}, custo = {cost}',
       notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
       createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, por isso a AoE não foi criada.',
@@ -10448,6 +11690,7 @@ const SmartAoEMod = (() => {
       turnValue: 'O valor de --turnorder não é um número, por isso é usado 0.',
       turnFormula: 'A fórmula de --turnorder não é um número, por isso é deixada de fora.',
       blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
+      whisperAll: 'Valor de --whisperAll desconhecido. Use gm, caster ou everyone.',
       layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
       ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
       unknownParameter: 'Parâmetro desconhecido: --{name}.',
@@ -10496,6 +11739,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (acrescente `2014`, `2024`, `tce` ou `all` para outra lista), ou a macro AoESpells criada por `!smartaoe spells macro`.',
           'Um feitiço: `!smartaoe spell fireball`, com os seus parâmetros a seguir, por exemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Espaços de feitiço: acrescente `--slot|3` para gastar um espaço desse nível da ficha do conjurador, ou `--slot|ask` para lhe ser perguntado. Ligue a definição Espaços de feitiço para que cada feitiço do menu pergunte. Os truques, as características de classe e Dragon’s Breath nunca perguntam. Os espaços de Pact Magic da ficha de 2024 não podem ser gastos com `--slot` nem com `--resource`: a ficha não dá aos Mods um nome para eles.',
           'Sem acrescentar nada, o cartão de resultados mostra apenas quem está dentro da área, com traços em vez de lançamentos.',
           'Os feitiços marcados com ⟳ criam uma área que perdura: ative-a para uma criatura que entre nela ou comece o turno nela com Trigger-Target (`!smartquery`). Os outros são removidos depois de ativados.',
           'Cubos e esferas flutuam: mova o token de controlo para os colocar. As emanações movem-se com o conjurador.',
@@ -10576,6 +11820,11 @@ const SmartAoEMod = (() => {
             values: 'id do token do conjurador / id do jogador que controla (para chamadas de outros Mods)',
             def: 'seleção',
           },
+          once: {
+            values:
+              'um id com o qual só se pode criar uma AoE; assim, quando vários botões oferecem o mesmo efeito, só o primeiro clique o coloca; o CRL fornece um para cada rolagem',
+            def: 'nenhum',
+          },
           controlTokName: { values: 'personagem cujo token predefinido é usado, ou self', def: 'AoEControlToken' },
           controlTokSize: { values: 'tamanho em quadrados / lado de um token de vários lados', def: '1 / predefinido' },
           controlTokColor: {
@@ -10599,8 +11848,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
           dc: {
             values:
-              'CD do teste de resistência, ou um valor da ficha do conjurador, como spell_save_dc / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
-            def: '0 / nenhum',
+              'CD do teste de resistência: um número, uma soma como 13+4, ou um valor da ficha do conjurador, como spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'um teste de resistência predefinido: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (ficha Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (ficha Pathfinder Community); pf2FORT, pf2REF, pf2WILL (ficha Pathfinder Second Edition by Roll20). Ou uma fórmula sua: <<…>> e a{…} são rolados para cada alvo, mas [[…]] é rolado uma única vez, por isso todos os alvos ficam com o mesmo resultado',
+            def: 'nenhum',
           },
           noSave: {
             values:
@@ -10613,7 +11867,8 @@ const SmartAoEMod = (() => {
             def: 'conforme o teste / auto',
           },
           damageFormula: {
-            values: 'número ou rolagem de cada uma; negativo cura; a fórmula 2 pode ser usada sozinha',
+            values:
+              'número ou rolagem de cada uma, até 10 fórmulas; negativo cura; qualquer uma pode ser usada sozinha',
             def: 'nenhum',
           },
           damageType: { values: 'tipo de dano de cada fórmula', def: 'nenhum' },
@@ -10630,6 +11885,16 @@ const SmartAoEMod = (() => {
               'nomeDoAtributo, custo, alcunha, limite: um recurso (por exemplo um espaço de feitiço) que o conjurador gasta. Conta para baixo até 0 ou, com um limite (um número, max ou um atributo), conta para cima até ele. Os espaços de feitiço da ficha 2024 (lvlN_slots_expended) contam até lvlN_slots_total sem limite',
             def: 'custo 1',
           },
+          slot: {
+            values:
+              'só com !smartaoe spell: o nível do espaço de feitiço a gastar (3), ask para lhe ser perguntado, ou none. Se a área for removida antes de ser acionada, é-lhe proposta a devolução do espaço',
+            def: 'nenhum',
+          },
+          globalDamage: {
+            values:
+              'true: soma os Global Damage Modifiers assinalados na ficha de D&D 5e (2014) do conjurador, como Rage, cada um com o seu tipo de dano. A cura não muda. A ficha de 2024 não os tem',
+            def: 'false',
+          },
           conditions: {
             values: 'marcador(es) num teste de resistência falhado / bem-sucedido (@# acrescenta um número)',
             def: 'nenhum',
@@ -10642,7 +11907,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'marcador no conjurador, ou "marcador, onFail"', def: 'nenhum' },
           cardText: { values: 'título, subtítulos e descrição do cartão (%br% = quebra de linha)', def: 'SmartAoE' },
           hideNames: { values: 'mostrar os alvos como Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'sussurrar o cartão inteiro / só os resultados', def: 'false' },
+          whisper: {
+            values:
+              'quem recebe o cartão inteiro: gm (só o Mestre de Jogo), true ou caster (o jogador do conjurador), false ou everyone / true sussurra só os resultados ao Mestre de Jogo',
+            def: 'conforme a definição / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -10702,7 +11971,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Outros Mods',
-        body: 'Os Mods podem reagir às alterações de tokens do SmartAoE com `SmartAoE.ObserveTokenChange(fn)` e ler as etiquetas de marcador de 0 PV que ele usou com `SmartAoE.ZeroHPMarkers()`. O HealthColors usa ambos.',
+        body: 'Os Mods podem reagir às alterações de tokens do SmartAoE com `SmartAoE.ObserveTokenChange(fn)` e ler as etiquetas de marcador de 0 PV que ele usou com `SmartAoE.ZeroHPMarkers()`. O HealthColors usa ambos. Para os Mods que só escutam o TokenMod, ligue a definição Dano pelo TokenMod. Os acionadores do ScriptCards também precisam do atributo `listen_to_tokenmod` com o valor `1` na personagem `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Dicas e limitações conhecidas',
@@ -10749,7 +12018,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Imagens em botões do chat',
-            'O Roll20 remove a ligação de um botão do chat que tenha `://` no comando, pelo que clicar nele não faz nada. Omita `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'O Roll20 remove a ligação de um botão do chat quando há dois pontos antes de qualquer `/`, `?` ou `#` no comando, pelo que clicar nele não faz nada. Se um botão com uma imagem não fizer nada, omita `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -10816,6 +12085,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Trazer de volta',
       bringAllBack: 'Trazer todos de volta',
       evasion: 'Evasão',
+      giveBackSlot: 'Devolver o espaço',
+      giveBack: 'Devolver',
     },
     values: {
       on: 'Ligado',
@@ -10854,6 +12125,10 @@ const SmartAoEMod = (() => {
           2024: 'Regras de 2024',
         },
       },
+      spellSlots: {
+        label: 'Espaços de magia',
+        desc: 'Pergunta qual espaço de magia gastar quando uma magia é escolhida no menu de modelos, e o marca na ficha do conjurador (fichas de D&D 5e). “Sem espaço” não gasta nada. Um comando digitado só gasta um espaço com --slot.',
+      },
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
         desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API iniciar.',
@@ -10884,6 +12159,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokens',
           foreground: 'Primeiro plano',
         },
+      },
+      resultsTo: {
+        label: 'Destinatários dos resultados',
+        desc: 'Quem vê o cartão de resultados, com os testes de resistência, o dano e os botões Aplicar. Escolha “Só o Mestre” para ocultá-lo por completo dos jogadores; eles também não poderão usar os botões. --whisperAll escolhe para uma única AoE.',
+        options: {
+          everyone: 'Todos',
+          caster: 'O jogador do conjurador',
+          gm: 'Só o Mestre',
+        },
+      },
+      useTokenMod: {
+        label: 'Dano pelo TokenMod',
+        desc: 'Aplica dano, cura e marcadores com um comando !token-mod, para que os Mods que só escutam o TokenMod os vejam, como um gatilho change:graphic do ScriptCards. Precisa do Mod TokenMod. Deixe desligado se não precisar.',
       },
       defaultParameters: {
         label: 'Parâmetros padrão',
@@ -10919,6 +12207,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha',
       },
+    },
+    slots: {
+      question: 'Espaço de magia para {name}',
+      level: 'Nível {level}',
+      slots: 'Espaços de nível {level}',
+      none: 'Sem espaço',
     },
     evasion: {
       evasion: 'Evasão',
@@ -10973,6 +12267,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} fica de fora de Aplicar tudo',
       resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
+      notTriggered: '{alias}: {cost} usado em uma área removida antes de ser ativada.',
+      gaveBack: '{alias}: {cost} devolvido.',
+      nothingToGiveBack: '{alias}: nada a devolver, porque nenhum está mais usado.',
       coneWidth: 'Não foi possível calcular a largura do cone, então será usado um cone de 90°.',
       coneFloat:
         'Um cone começa no conjurador e não pode ser flutuante, então será usado um cone de 90°. Para um cone de D&D 5e, use --aoeType|5econe.',
@@ -11009,11 +12306,15 @@ const SmartAoEMod = (() => {
       noToken: 'Não há nenhum token com o id {id}.',
       noTokenMaybeDeleted: 'Não há nenhum token com o id {id}. Ele pode ter sido apagado, ou o id está errado.',
       apiNeedsIds: 'Quando o SmartAoE é chamado por outro Mod, ele precisa passar --selectedID e --playerID.',
+      apiNoPlayer:
+        'A AoE não foi criada: nenhum jogador tem o id "{id}" que outro Mod informou como --playerID. O {sample} do CRL fica vazio quando a rolagem foi feita por um Mod e não por um jogador.',
+      alreadyPlaced: 'Este botão não está mais disponível: a AoE desta rolagem já foi colocada.',
+      once: '--once precisa de um id que seja novo a cada rolagem, como {sample} do CRL 2.4.0 ou posterior.',
       noOrigin:
         'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de um personagem, verifique em qual página está a faixa dos jogadores.',
       manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está conjurando e tente de novo.',
       saveDC:
-        '--dc está vazio, é 0 ou não é um número, então não é possível rolar o teste de resistência. Escreva um número, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
+        '--dc está vazio, é 0 ou não é um número, então não é possível rolar o teste de resistência. Escreva um número, uma soma como 13+4, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
       saveDCSheet:
         'Não foi possível ler a CD do teste de resistência de {caster}: "{name}" não existe, está vazio ou é 0 na ficha de personagem. Escolha um conjurador que tenha esse valor, ou escreva a CD como um número.',
       resourceMissing: 'O recurso "{name}" não foi encontrado.',
@@ -11021,6 +12322,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'O limite de {alias} ("{limit}") não foi encontrado ou não é um número{shown}.',
       resourceWrite:
         'Não foi possível atualizar {alias} ("{name}") na ficha, então a AoE não foi criada. Talvez a ficha não permita que Mods a alterem.',
+      giveBackWrite: 'Não foi possível devolver {alias} ("{name}"). Talvez a ficha não deixe os Mods alterarem isso.',
+      giveBackGone: 'Não há nada a devolver: já foi devolvido, ou a mensagem é antiga demais.',
+      slotLevel: 'Escreva de --slot|{level} a --slot|9 para {name}, --slot|ask para ser perguntado, ou --slot|none.',
+      slotNotUsed: '{name} não usa um espaço de magia aqui. Para qualquer outro custo, use --resource.',
+      slotGone: 'Essa pergunta é antiga demais, ou a área dela já foi colocada. Escolha a magia de novo.',
+      noTokenMod:
+        '“Dano pelo TokenMod” está ligado, mas o TokenMod não está instalado, então o SmartAoE aplica o dano por conta própria. Instale o TokenMod ou desligue a configuração.',
+      tokenModSilent:
+        'O TokenMod não respondeu, então o SmartAoE aplicou o dano por conta própria. Verifique se o TokenMod está funcionando ou desligue “Dano pelo TokenMod”.',
+      tokenModLoop:
+        '{name} mudou mais de 10 vezes em um minuto, então um gatilho pode estar disparando a si mesmo. O SmartAoE aplicou a última mudança sem o TokenMod para interromper isso.',
       notEnoughUp: '{alias} insuficiente! {alias} usado = {current} de {limit}, custo = {cost}',
       notEnoughDown: '{alias} insuficiente! {alias} atual = {current}, custo = {cost}',
       createFailed: 'O Roll20 não conseguiu criar o desenho da AoE, então a AoE não foi criada.',
@@ -11049,6 +12361,7 @@ const SmartAoEMod = (() => {
       turnValue: 'O valor de --turnorder não é um número, então será usado 0.',
       turnFormula: 'A fórmula de --turnorder não é um número, então foi deixada de fora.',
       blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
+      whisperAll: 'Valor de --whisperAll desconhecido. Use gm, caster ou everyone.',
       layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
       ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
       unknownParameter: 'Parâmetro desconhecido: --{name}.',
@@ -11097,6 +12410,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menu: `!smartaoe spells` (adicione `2014`, `2024`, `tce` ou `all` para outra lista), ou a macro AoESpells criada por `!smartaoe spells macro`.',
           'Uma magia: `!smartaoe spell fireball`, com os seus parâmetros depois, por exemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Espaços de magia: adicione `--slot|3` para gastar um espaço desse nível da ficha do conjurador, ou `--slot|ask` para ser perguntado. Ligue a configuração Espaços de magia para que cada magia do menu pergunte. Truques, características de classe e Dragon’s Breath nunca perguntam. Os espaços de Pact Magic da ficha de 2024 não podem ser gastos com `--slot` nem `--resource`: a ficha não dá aos Mods um nome para eles.',
           'Sem acrescentar nada, o cartão de resultados mostra apenas quem está dentro da área, com traços no lugar das rolagens.',
           'Magias marcadas com ⟳ criam uma área que permanece: ative-a para uma criatura que entrar nela ou começar o turno nela com Trigger-Target (`!smartquery`). As outras são removidas depois de ativadas.',
           'Cubos e esferas flutuam: mova o token de controle para posicioná-los. Emanações se movem com o conjurador.',
@@ -11180,6 +12494,11 @@ const SmartAoEMod = (() => {
             values: 'id do token do conjurador / id do jogador que controla (para chamadas de outros Mods)',
             def: 'seleção',
           },
+          once: {
+            values:
+              'um id com o qual só uma AoE pode ser criada; assim, quando vários botões oferecem o mesmo efeito, só o primeiro clique o coloca; o CRL fornece um para cada rolagem',
+            def: 'nenhum',
+          },
           controlTokName: { values: 'personagem cujo token padrão é usado, ou self', def: 'AoEControlToken' },
           controlTokSize: { values: 'tamanho em quadrados / lado de um token de vários lados', def: '1 / padrão' },
           controlTokColor: {
@@ -11203,8 +12522,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
           dc: {
             values:
-              'CD do teste, ou um valor da ficha do conjurador, como spell_save_dc / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
-            def: '0 / nenhum',
+              'CD do teste: um número, uma soma como 13+4, ou um valor da ficha do conjurador, como spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'um teste predefinido: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (ficha Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (ficha Pathfinder Community); pf2FORT, pf2REF, pf2WILL (ficha Pathfinder Second Edition by Roll20). Ou uma fórmula sua: <<…>> e a{…} são rolados para cada alvo, mas [[…]] é rolado uma única vez, então todos os alvos ficam com o mesmo resultado',
+            def: 'nenhum',
           },
           noSave: {
             values:
@@ -11217,7 +12541,7 @@ const SmartAoEMod = (() => {
             def: 'conforme o teste / auto',
           },
           damageFormula: {
-            values: 'número ou rolagem de cada um; negativo cura; a fórmula 2 pode ser usada sozinha',
+            values: 'número ou rolagem de cada um, até 10 fórmulas; negativo cura; qualquer uma pode ser usada sozinha',
             def: 'nenhum',
           },
           damageType: { values: 'tipo de dano de cada fórmula', def: 'nenhum' },
@@ -11234,6 +12558,16 @@ const SmartAoEMod = (() => {
               'nomeDoAtributo, custo, apelido, limite: um recurso (por exemplo um espaço de magia) que o conjurador gasta. Ele conta para baixo até 0 ou, com um limite (um número, max ou um atributo), conta para cima até ele. Espaços de magia da ficha 2024 (lvlN_slots_expended) contam até lvlN_slots_total sem limite',
             def: 'custo 1',
           },
+          slot: {
+            values:
+              'só com !smartaoe spell: o nível do espaço de magia a gastar (3), ask para ser perguntado, ou none. Se a área for removida antes de ser ativada, a devolução do espaço é oferecida',
+            def: 'nenhum',
+          },
+          globalDamage: {
+            values:
+              'true: soma os Global Damage Modifiers marcados na ficha de D&D 5e (2014) do conjurador, como Rage, cada um com seu tipo de dano. A cura não muda. A ficha de 2024 não os tem',
+            def: 'false',
+          },
           conditions: { values: 'marcador(es) num teste falho / bem-sucedido (@# adiciona um número)', def: 'nenhum' },
           zeroHP: {
             values:
@@ -11243,7 +12577,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'marcador no conjurador, ou "marcador, onFail"', def: 'nenhum' },
           cardText: { values: 'título, subtítulos e descrição do cartão (%br% = quebra de linha)', def: 'SmartAoE' },
           hideNames: { values: 'mostrar os alvos como Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'sussurrar o cartão inteiro / só os resultados', def: 'false' },
+          whisper: {
+            values:
+              'quem recebe o cartão inteiro: gm (só o Mestre), true ou caster (o jogador do conjurador), false ou everyone / true sussurra só os resultados ao Mestre',
+            def: 'conforme a configuração / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -11303,7 +12641,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Outros Mods',
-        body: 'Mods podem reagir às alterações de token do SmartAoE com `SmartAoE.ObserveTokenChange(fn)` e ler as tags de marcador de 0 PV que ele usou com `SmartAoE.ZeroHPMarkers()`. O HealthColors usa os dois.',
+        body: 'Mods podem reagir às alterações de token do SmartAoE com `SmartAoE.ObserveTokenChange(fn)` e ler as tags de marcador de 0 PV que ele usou com `SmartAoE.ZeroHPMarkers()`. O HealthColors usa os dois. Para Mods que só escutam o TokenMod, ligue a configuração Dano pelo TokenMod. Os gatilhos do ScriptCards também precisam do atributo `listen_to_tokenmod` com o valor `1` no personagem `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Dicas e limitações conhecidas',
@@ -11350,7 +12688,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Imagens em botões do chat',
-            'O Roll20 remove o link de um botão do chat que tenha `://` no comando, então clicar nele não faz nada. Omita `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'O Roll20 remove o link de um botão do chat quando há dois-pontos antes de qualquer `/`, `?` ou `#` no comando, então clicar nele não faz nada. Se um botão com uma imagem não fizer nada, omita `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -11417,6 +12755,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Вернуть',
       bringAllBack: 'Вернуть все',
       evasion: 'Увёртливость',
+      giveBackSlot: 'Вернуть ячейку',
+      giveBack: 'Вернуть',
     },
     values: {
       on: 'Вкл.',
@@ -11455,6 +12795,10 @@ const SmartAoEMod = (() => {
           2024: 'Правила 2024',
         },
       },
+      spellSlots: {
+        label: 'Ячейки заклинаний',
+        desc: 'Спрашивать, какую ячейку заклинаний потратить, когда заклинание выбирают в меню шаблонов, и отмечать её на листе заклинателя (листы D&D 5e). «Без ячейки» ничего не тратит. Введённая команда тратит ячейку только с --slot.',
+      },
       showReadyMessage: {
         label: 'Показывать сообщение о готовности при загрузке',
         desc: 'Шептать Мастеру короткую карточку с кнопками «Меню», «Справка» и «Настройки» при каждом запуске песочницы API.',
@@ -11485,6 +12829,19 @@ const SmartAoEMod = (() => {
           tokens: 'Токены',
           foreground: 'Передний план',
         },
+      },
+      resultsTo: {
+        label: 'Кто видит результаты',
+        desc: 'Кто видит карточку с результатами: спасброски, урон и кнопки «Применить». Выберите «Только Мастер», чтобы скрыть всё это от игроков; пользоваться её кнопками они тоже не смогут. --whisperAll задаёт это для одного AoE.',
+        options: {
+          everyone: 'Все',
+          caster: 'Игрок заклинателя',
+          gm: 'Только Мастер',
+        },
+      },
+      useTokenMod: {
+        label: 'Урон через TokenMod',
+        desc: 'Применять урон, лечение и маркеры командой !token-mod, чтобы их видели моды, которые слушают только TokenMod, например триггер change:graphic в ScriptCards. Нужен мод TokenMod. Не включайте, если это не требуется.',
       },
       defaultParameters: {
         label: 'Параметры по умолчанию',
@@ -11519,6 +12876,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Ячейка заклинания для {name}',
+      level: 'Уровень {level}',
+      slots: 'Ячейки {level}-го уровня',
+      none: 'Без ячейки',
     },
     evasion: {
       evasion: 'Увёртливость',
@@ -11572,6 +12935,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name}: цель исключена из «Применить всё»',
       resourceSpentUp: '{alias}: потрачено {cost}. Теперь использовано {value} из {limit}.',
       resourceSpentDown: '{alias} уменьшено на {cost}. Текущее значение = {value}',
+      notTriggered: '{alias}: потрачено {cost} на область, которую убрали до срабатывания.',
+      gaveBack: '{alias}: возвращено {cost}.',
+      nothingToGiveBack: '{alias}: возвращать нечего, потраченных больше нет.',
       coneWidth: 'Не удалось определить ширину конуса, поэтому используется конус 90°.',
       coneFloat:
         'Конус начинается от заклинателя и не может быть плавающим, поэтому используется конус 90°. Для конуса D&D 5e используйте --aoeType|5econe.',
@@ -11607,11 +12973,15 @@ const SmartAoEMod = (() => {
       noToken: 'Токена с id {id} нет.',
       noTokenMaybeDeleted: 'Токена с id {id} нет. Возможно, он удалён или id неверен.',
       apiNeedsIds: 'Когда SmartAoE вызывается другим модом, тот должен передать и --selectedID, и --playerID.',
+      apiNoPlayer:
+        'AoE не создан: нет игрока с id «{id}», который другой мод передал как --playerID. {sample} из CRL остаётся пустым, если бросок сделал мод, а не игрок.',
+      alreadyPlaced: 'Эта кнопка больше недоступна: AoE от этого броска уже размещён.',
+      once: 'Для --once нужен id, новый для каждого броска, например {sample} из CRL 2.4.0 или новее.',
       noOrigin:
         'Не удалось найти заклинателя по --selectedID. Если передан id персонажа, проверьте, на какой странице находится лента игроков.',
       manyTokens: '{name}: токенов на странице — {count}. Выберите тот, который творит заклинание, и попробуйте снова.',
       saveDC:
-        'Значение --dc пустое, равно 0 или не является числом, поэтому спасбросок сделать нельзя. Укажите число или название значения с листа заклинателя, например --dc|spell_save_dc.',
+        'Значение --dc пустое, равно 0 или не является числом, поэтому спасбросок сделать нельзя. Укажите число, сумму вида 13+4 или название значения с листа заклинателя, например --dc|spell_save_dc.',
       saveDCSheet:
         '{caster}: не удалось прочитать СЛ спасброска. Значение «{name}» на листе персонажа отсутствует, пустое или равно 0. Выберите заклинателя, у которого оно есть, или укажите СЛ числом.',
       resourceMissing: 'Ресурс «{name}» не найден.',
@@ -11619,6 +12989,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Предел для {alias} («{limit}») не найден или не является числом{shown}.',
       resourceWrite:
         'Не удалось обновить {alias} («{name}») на листе, поэтому AoE не создан. Возможно, лист не позволяет модам менять это значение.',
+      giveBackWrite: 'Не удалось вернуть: {alias} ("{name}"). Возможно, лист не позволяет модам менять это значение.',
+      giveBackGone: 'Возвращать нечего: уже возвращено, или сообщение слишком старое.',
+      slotLevel: 'Для {name} напишите от --slot|{level} до --slot|9, --slot|ask, чтобы вас спросили, или --slot|none.',
+      slotNotUsed: '{name} не тратит здесь ячейку заклинаний. Для любой другой цены используйте --resource.',
+      slotGone: 'Этот вопрос слишком старый, или область уже размещена. Выберите заклинание ещё раз.',
+      noTokenMod:
+        '«Урон через TokenMod» включён, но TokenMod не установлен, поэтому SmartAoE применяет урон сам. Установите TokenMod или выключите настройку.',
+      tokenModSilent:
+        'TokenMod не ответил, поэтому SmartAoE применил урон сам. Проверьте, что TokenMod работает, или выключите «Урон через TokenMod».',
+      tokenModLoop:
+        '{name}: больше 10 изменений за минуту, возможно, триггер запускает сам себя. Чтобы остановить это, SmartAoE применил последнее изменение без TokenMod.',
       notEnoughUp: 'Недостаточно {alias}! {alias} использовано = {current} из {limit}, стоимость = {cost}',
       notEnoughDown: 'Недостаточно {alias}! Текущее {alias} = {current}, стоимость = {cost}',
       createFailed: 'Roll20 не смог создать рисунок AoE, поэтому AoE не создан.',
@@ -11647,6 +13028,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Значение --turnorder — не число, поэтому используется 0.',
       turnFormula: 'Формула --turnorder — не число, поэтому она пропущена.',
       blockedBy: 'Неизвестное значение --blockedBy. Используйте walls, «walls, spread» или none.',
+      whisperAll: 'Неизвестное значение --whisperAll. Используйте gm, caster или everyone.',
       layer: 'Неизвестное значение --aoeLayer. Используйте objects, token, gm, map или foreground.',
       ignore: 'Пишите --ignore как --ignore|attributeName,value.',
       unknownParameter: 'Неизвестный параметр: --{name}.',
@@ -11695,6 +13077,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Меню: `!smartaoe spells` (добавьте `2014`, `2024`, `tce` или `all` для другого списка) или макрос AoESpells, созданный командой `!smartaoe spells macro`.',
           'Одно заклинание: `!smartaoe spell fireball`, со своими параметрами после него, например `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Ячейки заклинаний: добавьте `--slot|3`, чтобы потратить ячейку этого уровня с листа заклинателя, или `--slot|ask`, чтобы вас спросили. Включите настройку Ячейки заклинаний, чтобы спрашивало каждое заклинание в меню. Заговоры, классовые умения и Dragon’s Breath никогда не спрашивают. Ячейки Pact Magic на листе 2024 нельзя потратить ни через `--slot`, ни через `--resource`: лист не даёт модам имени для них.',
           'Если ничего не добавить, карточка результатов покажет только тех, кто внутри области, с прочерками вместо бросков.',
           'Заклинания с ⟳ создают длящуюся область: активируйте её для существа, которое входит в неё или начинает в ней ход, через Trigger-Target (`!smartquery`). Остальные убираются после активации.',
           'Кубы и сферы плавают: перемещайте управляющий токен, чтобы разместить их. Эманации двигаются вместе с заклинателем.',
@@ -11771,6 +13154,11 @@ const SmartAoEMod = (() => {
             values: 'id токена заклинателя / id управляющего игрока (для вызовов из других модов)',
             def: 'выделение',
           },
+          once: {
+            values:
+              'id, с которым можно создать только один AoE: если несколько кнопок предлагают один и тот же эффект, его разместит только первое нажатие; CRL выдаёт новый id для каждого броска',
+            def: 'нет',
+          },
           controlTokName: { values: 'персонаж, чей токен по умолчанию используется, или self', def: 'AoEControlToken' },
           controlTokSize: { values: 'размер в клетках / сторона многостороннего токена', def: '1 / по умолчанию' },
           controlTokColor: {
@@ -11790,9 +13178,13 @@ const SmartAoEMod = (() => {
           sounds: { values: 'названия треков музыкального автомата', def: 'нет' },
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
+            values: 'СЛ спасброска: число, сумма вида 13+4 или значение с листа заклинателя, например spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
             values:
-              'СЛ спасброска или значение с листа заклинателя, например spell_save_dc / 5eSTR…5eCHA или формула (<<…>> и a{…} бросаются для каждой цели)',
-            def: '0 / нет',
+              'именованный спасбросок: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (лист Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (лист Pathfinder Community); pf2FORT, pf2REF, pf2WILL (лист Pathfinder Second Edition by Roll20). Или своя формула: <<…>> и a{…} бросаются для каждой цели отдельно, а [[…]] бросается только один раз, поэтому у всех целей будет один и тот же результат',
+            def: 'нет',
           },
           noSave: {
             values:
@@ -11805,7 +13197,8 @@ const SmartAoEMod = (() => {
             def: 'по спасброску / auto',
           },
           damageFormula: {
-            values: 'число или бросок для каждой; отрицательное значение лечит; формулу 2 можно использовать отдельно',
+            values:
+              'число или бросок для каждой, до 10 формул; отрицательное значение лечит; любую можно использовать отдельно',
             def: 'нет',
           },
           damageType: { values: 'тип урона каждой формулы', def: 'нет' },
@@ -11822,6 +13215,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: ресурс (например, ячейка заклинаний), который тратит заклинатель. Он уменьшается до 0 или, с пределом (число, max или атрибут), растёт до него. Ячейки заклинаний листа 2024 (lvlN_slots_expended) растут до lvlN_slots_total без предела',
             def: 'стоимость 1',
           },
+          slot: {
+            values:
+              'только с !smartaoe spell: уровень ячейки заклинаний, которую потратить (3), ask, чтобы вас спросили, или none. Если область убрали до срабатывания, вам предложат вернуть ячейку',
+            def: 'нет',
+          },
+          globalDamage: {
+            values:
+              'true: добавляет Global Damage Modifiers, отмеченные на листе D&D 5e (2014) заклинателя, например Rage, каждый со своим типом урона. Лечение не меняется. На листе 2024 их нет',
+            def: 'false',
+          },
           conditions: { values: 'маркер(ы) при проваленном / успешном спасброске (@# добавляет число)', def: 'нет' },
           zeroHP: {
             values:
@@ -11831,7 +13234,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'маркер на заклинателе или «marker, onFail»', def: 'нет' },
           cardText: { values: 'заголовок, подзаголовки и описание карточки (%br% = перенос строки)', def: 'SmartAoE' },
           hideNames: { values: 'показывать цели как Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'шептать всю карточку / только результаты', def: 'false' },
+          whisper: {
+            values:
+              'кто получает всю карточку: gm (только Мастер), true или caster (игрок заклинателя), false или everyone / true шепчет Мастеру только результаты',
+            def: 'из настройки / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -11894,7 +13301,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Другие моды',
-        body: 'Моды могут реагировать на изменения токенов SmartAoE через `SmartAoE.ObserveTokenChange(fn)` и читать использованные им теги маркера «0 хитов» через `SmartAoE.ZeroHPMarkers()`. HealthColors использует оба.',
+        body: 'Моды могут реагировать на изменения токенов SmartAoE через `SmartAoE.ObserveTokenChange(fn)` и читать использованные им теги маркера «0 хитов» через `SmartAoE.ZeroHPMarkers()`. HealthColors использует оба. Для модов, которые слушают только TokenMod, включите настройку Урон через TokenMod. Триггерам ScriptCards нужен также атрибут `listen_to_tokenmod` со значением `1` у персонажа `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Советы и известные ограничения',
@@ -11941,7 +13348,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Изображения в кнопках чата',
-            'Roll20 убирает ссылку из кнопки чата, в команде которой есть `://`, и нажатие ничего не делает. Не пишите `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 убирает ссылку из кнопки чата, если в её команде двоеточие стоит раньше любого `/`, `?` или `#`, и нажатие ничего не делает. Если кнопка с изображением не работает, не пишите `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -12008,6 +13415,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Recuperar',
       bringAllBack: 'Recuperar todas',
       evasion: 'Evasión',
+      giveBackSlot: 'Devolver espacio',
+      giveBack: 'Devolver',
     },
     values: {
       on: 'Activado',
@@ -12046,6 +13455,10 @@ const SmartAoEMod = (() => {
           2024: 'Reglas de 2024',
         },
       },
+      spellSlots: {
+        label: 'Espacios de conjuro',
+        desc: 'Pregunta qué espacio de conjuro gastar al elegir un conjuro en el menú de plantillas y lo marca en la hoja del lanzador (hojas de D&D 5e). «Sin espacio» no gasta nada. Una orden escrita solo gasta un espacio con --slot.',
+      },
       showReadyMessage: {
         label: 'Mostrar el mensaje de inicio al cargar',
         desc: 'Susurra al DJ una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
@@ -12076,6 +13489,19 @@ const SmartAoEMod = (() => {
           tokens: 'Fichas',
           foreground: 'Primer plano',
         },
+      },
+      resultsTo: {
+        label: 'Destino de los resultados',
+        desc: 'Quién ve la tarjeta de resultados, con sus salvaciones, su daño y sus botones Aplicar. Elige «Solo el DJ» para ocultársela por completo a los jugadores; tampoco podrán usar sus botones. --whisperAll lo elige para una sola área.',
+        options: {
+          everyone: 'Todos',
+          caster: 'El jugador del lanzador',
+          gm: 'Solo el DJ',
+        },
+      },
+      useTokenMod: {
+        label: 'Daño con TokenMod',
+        desc: 'Aplica el daño, la curación y los marcadores con una orden !token-mod, para que los vean los Mods que solo escuchan a TokenMod, como un activador change:graphic de ScriptCards. Necesita el Mod TokenMod. Déjalo desactivado si no lo necesitas.',
       },
       defaultParameters: {
         label: 'Parámetros por defecto',
@@ -12112,6 +13538,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha',
       },
+    },
+    slots: {
+      question: 'Espacio de conjuro para {name}',
+      level: 'Nivel {level}',
+      slots: 'Espacios de nivel {level}',
+      none: 'Sin espacio',
     },
     evasion: {
       evasion: 'Evasión',
@@ -12167,6 +13599,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} queda fuera de Aplicar todo',
       resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
       resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
+      notTriggered: '{alias}: {cost} gastado en un área que se eliminó antes de activarse.',
+      gaveBack: '{alias}: {cost} devuelto.',
+      nothingToGiveBack: '{alias}: no hay nada que devolver, porque ya no hay ninguno gastado.',
       coneWidth: 'No se pudo calcular la anchura del cono, así que se usa un cono de 90°.',
       coneFloat:
         'Un cono empieza en el lanzador y no puede ser flotante, así que se usa un cono de 90°. Para un cono de D&D 5e, usa --aoeType|5econe.',
@@ -12202,11 +13637,15 @@ const SmartAoEMod = (() => {
       noToken: 'No hay ninguna ficha con el id {id}.',
       noTokenMaybeDeleted: 'No hay ninguna ficha con el id {id}. Puede que se haya borrado o que el id esté mal.',
       apiNeedsIds: 'Cuando otro Mod llama a SmartAoE, debe pasar --selectedID y --playerID.',
+      apiNoPlayer:
+        'No se creó el área: ningún jugador tiene el id «{id}» que otro Mod indicó como --playerID. El {sample} de CRL está vacío cuando la tirada la hizo un Mod y no un jugador.',
+      alreadyPlaced: 'Este botón ya no está disponible: el área de esta tirada ya se ha colocado.',
+      once: '--once necesita un id que sea nuevo en cada tirada, como {sample} de CRL 2.4.0 o posterior.',
       noOrigin:
         'No se encontró al lanzador a partir de --selectedID. Si se pasó un id de personaje, comprueba en qué página está la cinta de jugadores.',
       manyTokens: 'Hay {count} fichas de {name} en la página. Selecciona la que lanza y vuelve a intentarlo.',
       saveDC:
-        '--dc está vacío, es 0 o no es un número, así que no se puede tirar la salvación. Escribe un número o el nombre de un valor de la hoja del lanzador, por ejemplo --dc|spell_save_dc.',
+        '--dc está vacío, es 0 o no es un número, así que no se puede tirar la salvación. Escribe un número, una suma como 13+4 o el nombre de un valor de la hoja del lanzador, por ejemplo --dc|spell_save_dc.',
       saveDCSheet:
         'No se pudo leer la CD de salvación de {caster}: «{name}» no existe, está vacío o es 0 en su hoja de personaje. Elige un lanzador que tenga ese valor o escribe la CD como número.',
       resourceMissing: 'No se encontró el recurso «{name}».',
@@ -12214,6 +13653,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'No se encontró el límite de {alias} («{limit}») o no es un número{shown}.',
       resourceWrite:
         'No se pudo actualizar {alias} («{name}») en la hoja, así que no se creó el área. Puede que la hoja no permita que los Mods lo cambien.',
+      giveBackWrite: 'No se pudo devolver {alias} ("{name}"). Puede que la hoja no deje que los Mods lo cambien.',
+      giveBackGone: 'No hay nada que devolver: ya se devolvió, o el mensaje es demasiado antiguo.',
+      slotLevel: 'Escribe de --slot|{level} a --slot|9 para {name}, --slot|ask para que te pregunte, o --slot|none.',
+      slotNotUsed: '{name} no usa un espacio de conjuro aquí. Para cualquier otro coste, usa --resource.',
+      slotGone: 'Esa pregunta es demasiado antigua, o su área ya se ha colocado. Elige el conjuro otra vez.',
+      noTokenMod:
+        '«Daño con TokenMod» está activado, pero TokenMod no está instalado, así que SmartAoE aplica el daño directamente. Instala TokenMod o desactiva el ajuste.',
+      tokenModSilent:
+        'TokenMod no respondió, así que SmartAoE aplicó el daño directamente. Comprueba que TokenMod funcione o desactiva «Daño con TokenMod».',
+      tokenModLoop:
+        '{name} cambió más de 10 veces en un minuto, así que puede que un activador se active a sí mismo. SmartAoE aplicó el último cambio sin TokenMod para detenerlo.',
       notEnoughUp: '¡No hay suficiente {alias}! {alias} gastado = {current} de {limit}, coste = {cost}',
       notEnoughDown: '¡No hay suficiente {alias}! {alias} actual = {current}, coste = {cost}',
       createFailed: 'Roll20 no pudo crear el dibujo del área, así que no se creó el área.',
@@ -12242,6 +13692,7 @@ const SmartAoEMod = (() => {
       turnValue: 'El valor de --turnorder no es un número, así que se usa 0.',
       turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
       blockedBy: 'Valor de --blockedBy desconocido. Usa walls, "walls, spread" o none.',
+      whisperAll: 'Valor de --whisperAll desconocido. Usa gm, caster o everyone.',
       layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm, map o foreground.',
       ignore: 'Escribe --ignore como --ignore|nombreAtributo,valor.',
       unknownParameter: 'Parámetro desconocido: --{name}.',
@@ -12290,6 +13741,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menú: `!smartaoe spells` (añade `2014`, `2024`, `tce` o `all` para otra lista), o la macro AoESpells que crea `!smartaoe spells macro`.',
           'Un conjuro: `!smartaoe spell fireball`, con tus propios parámetros detrás, por ejemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Espacios de conjuro: añade `--slot|3` para gastar un espacio de ese nivel de la hoja del lanzador, o `--slot|ask` para que te pregunte. Activa el ajuste Espacios de conjuro para que pregunte cada conjuro del menú. Los trucos, los rasgos de clase y Dragon’s Breath nunca preguntan. Los espacios de Pact Magic de la hoja de 2024 no se pueden gastar con `--slot` ni con `--resource`: la hoja no da a los Mods ningún nombre para ellos.',
           'Si no se añade nada, la tarjeta de resultados solo muestra quién está dentro del área, con guiones en lugar de tiradas.',
           'Los conjuros marcados con ⟳ crean un área que dura: actívala para una criatura que entre en ella o empiece su turno dentro con Trigger-Target (`!smartquery`). Los demás se quitan al activarse.',
           'Los cubos y las esferas flotan: mueve la ficha de control para colocarlos. Las emanaciones se mueven con el lanzador.',
@@ -12372,6 +13824,11 @@ const SmartAoEMod = (() => {
             values: 'id de la ficha del lanzador / id del jugador que controla (para llamadas desde otros Mods)',
             def: 'selección',
           },
+          once: {
+            values:
+              'un id con el que solo se puede crear un área, de modo que, cuando varios botones ofrecen el mismo efecto, solo el primer clic lo coloca; CRL da uno para cada tirada',
+            def: 'ninguno',
+          },
           controlTokName: { values: 'personaje cuya ficha por defecto se usa, o self', def: 'AoEControlToken' },
           controlTokSize: { values: 'tamaño en casillas / cara de una ficha de varias caras', def: '1 / por defecto' },
           controlTokColor: {
@@ -12398,8 +13855,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'nombre, valor, fórmula, linked', def: 'linked' },
           dc: {
             values:
-              'CD de la salvación, o un valor de la hoja del lanzador como spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> y a{…} tiran por objetivo)',
-            def: '0 / ninguna',
+              'CD de la salvación: un número, una suma como 13+4 o un valor de la hoja del lanzador como spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'una salvación con nombre: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (hoja Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (hoja Pathfinder Community); pf2FORT, pf2REF, pf2WILL (hoja Pathfinder Second Edition by Roll20). O una fórmula propia: <<…>> y a{…} se tiran para cada objetivo, pero [[…]] se tira una sola vez, así que todos los objetivos obtienen el mismo resultado',
+            def: 'ninguna',
           },
           noSave: {
             values:
@@ -12412,7 +13874,7 @@ const SmartAoEMod = (() => {
             def: 'según la salvación / auto',
           },
           damageFormula: {
-            values: 'número o tirada para cada una; negativo cura; la fórmula 2 puede usarse sola',
+            values: 'número o tirada para cada una, hasta 10 fórmulas; negativo cura; cualquiera puede usarse sola',
             def: 'ninguna',
           },
           damageType: { values: 'tipo de daño de cada fórmula', def: 'ninguno' },
@@ -12429,6 +13891,16 @@ const SmartAoEMod = (() => {
               'nombreAtributo, coste, alias, límite: un recurso (p. ej. un espacio de conjuro) que gasta el lanzador. Baja hasta 0 o, con un límite (un número, max o un atributo), sube hasta ese límite. Los espacios de conjuro de la hoja de 2024 (lvlN_slots_expended) suben hasta lvlN_slots_total sin límite',
             def: 'coste 1',
           },
+          slot: {
+            values:
+              'solo con !smartaoe spell: el nivel del espacio de conjuro que se gasta (3), ask para que te pregunte, o none. Si el área se elimina antes de activarse, se te ofrece devolver el espacio',
+            def: 'ninguno',
+          },
+          globalDamage: {
+            values:
+              'true: añade los Global Damage Modifiers marcados en la hoja de D&D 5e (2014) del lanzador, como Rage, cada uno con su tipo de daño. La curación no cambia. La hoja de 2024 no los tiene',
+            def: 'false',
+          },
           conditions: {
             values: 'marcador(es) si se falla / se supera la salvación (@# añade un número)',
             def: 'ninguno',
@@ -12444,7 +13916,11 @@ const SmartAoEMod = (() => {
             def: 'SmartAoE',
           },
           hideNames: { values: 'muestra los objetivos como Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'susurra toda la tarjeta / solo los resultados', def: 'false' },
+          whisper: {
+            values:
+              'quién recibe toda la tarjeta: gm (solo el DJ), true o caster (el jugador del lanzador), false o everyone / true susurra solo los resultados al DJ',
+            def: 'según el ajuste / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -12507,7 +13983,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Otros Mods',
-        body: 'Los Mods pueden reaccionar a los cambios de fichas de SmartAoE con `SmartAoE.ObserveTokenChange(fn)` y leer las etiquetas de marcadores de 0 PG que ha usado con `SmartAoE.ZeroHPMarkers()`. HealthColors usa ambos.',
+        body: 'Los Mods pueden reaccionar a los cambios de fichas de SmartAoE con `SmartAoE.ObserveTokenChange(fn)` y leer las etiquetas de marcadores de 0 PG que ha usado con `SmartAoE.ZeroHPMarkers()`. HealthColors usa ambos. Para los Mods que solo escuchan a TokenMod, activa el ajuste Daño con TokenMod. Los activadores de ScriptCards también necesitan el atributo `listen_to_tokenmod` con el valor `1` en el personaje `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Consejos y limitaciones conocidas',
@@ -12554,7 +14030,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Imágenes en botones del chat',
-            'Roll20 quita el enlace de un botón del chat que tenga `://` en su comando, así que al pulsarlo no pasa nada. Omite `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 quita el enlace de un botón del chat cuando en su comando aparecen dos puntos antes de cualquier `/`, `?` o `#`, así que al pulsarlo no pasa nada. Si un botón con una imagen no hace nada, omite `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -12621,6 +14097,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Hämta tillbaka',
       bringAllBack: 'Hämta tillbaka alla',
       evasion: 'Evasion',
+      giveBackSlot: 'Ge tillbaka platsen',
+      giveBack: 'Ge tillbaka',
     },
     values: {
       on: 'På',
@@ -12659,6 +14137,10 @@ const SmartAoEMod = (() => {
           2024: '2024 års regler',
         },
       },
+      spellSlots: {
+        label: 'Besvärjelseplatser',
+        desc: 'Fråga vilken besvärjelseplats som ska förbrukas när en besvärjelse väljs i mallmenyn, och bocka av den på besvärjarens blad (D&D 5e-blad). ”Ingen plats” förbrukar inget. Ett skrivet kommando förbrukar bara en plats med --slot.',
+      },
       showReadyMessage: {
         label: 'Visa startkortet vid laddning',
         desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
@@ -12689,6 +14171,19 @@ const SmartAoEMod = (() => {
           tokens: 'Tokens',
           foreground: 'Förgrund',
         },
+      },
+      resultsTo: {
+        label: 'Resultat går till',
+        desc: 'Vem som ser resultatkortet med räddningsslag, skada och Tillämpa-knappar. Välj ”Bara SL” för att hålla allt dolt för spelarna; de kan inte heller använda knapparna. --whisperAll väljer för en enskild AoE.',
+        options: {
+          everyone: 'Alla',
+          caster: 'Besvärjarens spelare',
+          gm: 'Bara SL',
+        },
+      },
+      useTokenMod: {
+        label: 'Skada via TokenMod',
+        desc: 'Ge skada, läkning och markörer med ett !token-mod-kommando, så att Mods som bara lyssnar på TokenMod ser dem, till exempel en change:graphic-utlösare i ScriptCards. Kräver Modden TokenMod. Låt det vara av om du inte behöver det.',
       },
       defaultParameters: {
         label: 'Standardparametrar',
@@ -12725,6 +14220,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Besvärjelseplats för {name}',
+      level: 'Nivå {level}',
+      slots: 'Platser på nivå {level}',
+      none: 'Ingen plats',
     },
     evasion: {
       evasion: 'Evasion',
@@ -12779,6 +14280,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name} hoppas över av Tillämpa alla',
       resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
       resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
+      notTriggered: '{alias}: {cost} använt för ett område som togs bort innan det utlöstes.',
+      gaveBack: '{alias}: {cost} återlämnat.',
+      nothingToGiveBack: '{alias}: inget att ge tillbaka, eftersom inget längre är använt.',
       coneWidth: 'Kunde inte räkna ut konens bredd, så en kon på 90° används.',
       coneFloat:
         'En kon börjar vid besvärjaren och kan inte vara flytande, så en kon på 90° används. Använd --aoeType|5econe för en D&D 5e-kon.',
@@ -12813,11 +14317,15 @@ const SmartAoEMod = (() => {
       noToken: 'Det finns ingen token med id {id}.',
       noTokenMaybeDeleted: 'Det finns ingen token med id {id}. Den kan ha tagits bort, eller så är id:t fel.',
       apiNeedsIds: 'När SmartAoE anropas av en annan Mod måste den skicka både --selectedID och --playerID.',
+      apiNoPlayer:
+        'AoE:n skapades inte: ingen spelare har det id "{id}" som en annan Mod angav som --playerID. CRL:s {sample} är tom när slaget gjordes av en Mod och inte av en spelare.',
+      alreadyPlaced: 'Den här knappen är inte längre tillgänglig: AoE:n från det här slaget har redan placerats.',
+      once: '--once behöver ett id som är nytt för varje slag, till exempel {sample} från CRL 2.4.0 eller senare.',
       noOrigin:
         'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
       manyTokens: 'Det finns {count} tokens för {name} på sidan. Markera den som kastar besvärjelsen och försök igen.',
       saveDC:
-        '--dc är tomt, 0 eller inte ett tal, så räddningsslaget kan inte slås. Skriv ett tal, eller namnet på ett värde på besvärjarens blad, till exempel --dc|spell_save_dc.',
+        '--dc är tomt, 0 eller inte ett tal, så räddningsslaget kan inte slås. Skriv ett tal, en uträkning som 13+4, eller namnet på ett värde på besvärjarens blad, till exempel --dc|spell_save_dc.',
       saveDCSheet:
         'Kunde inte läsa räddningsslagets DC för {caster}: "{name}" saknas, är tomt eller 0 på karaktärsbladet. Välj en besvärjare som har värdet, eller skriv DC som ett tal.',
       resourceMissing: 'Resursen "{name}" hittades inte.',
@@ -12825,6 +14333,17 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Gränsen för {alias} ("{limit}") hittades inte eller är inte ett tal{shown}.',
       resourceWrite:
         'Kunde inte uppdatera {alias} ("{name}") på bladet, så AoE:n skapades inte. Bladet kanske inte låter Mods ändra det.',
+      giveBackWrite: 'Kunde inte ge tillbaka {alias} ("{name}"). Bladet kanske inte låter Mods ändra det.',
+      giveBackGone: 'Det finns inget att ge tillbaka: det är redan återlämnat, eller så är meddelandet för gammalt.',
+      slotLevel: 'Skriv --slot|{level} till --slot|9 för {name}, --slot|ask för att bli tillfrågad, eller --slot|none.',
+      slotNotUsed: '{name} använder ingen besvärjelseplats här. Använd --resource för annat som den kostar.',
+      slotGone: 'Den frågan är för gammal, eller så har området redan placerats. Välj besvärjelsen igen.',
+      noTokenMod:
+        '”Skada via TokenMod” är på, men TokenMod är inte installerat, så SmartAoE ger skadan själv. Installera TokenMod eller stäng av inställningen.',
+      tokenModSilent:
+        'TokenMod svarade inte, så SmartAoE gav skadan själv. Kontrollera att TokenMod körs, eller stäng av ”Skada via TokenMod”.',
+      tokenModLoop:
+        '{name} ändrades mer än 10 gånger på en minut, så en utlösare kanske utlöser sig själv. SmartAoE gjorde den sista ändringen utan TokenMod för att stoppa det.',
       notEnoughUp: 'Inte tillräckligt med {alias}! {alias} använt = {current} av {limit}, kostnad = {cost}',
       notEnoughDown: 'Inte tillräckligt med {alias}! Nuvarande {alias} = {current}, kostnad = {cost}',
       createFailed: 'Roll20 kunde inte skapa AoE-ritningen, så AoE:n skapades inte.',
@@ -12853,6 +14372,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Värdet för --turnorder är inte ett tal, så 0 används.',
       turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
       blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
+      whisperAll: 'Okänt värde för --whisperAll. Använd gm, caster eller everyone.',
       layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm, map eller foreground.',
       ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
       unknownParameter: 'Okänd parameter: --{name}.',
@@ -12901,6 +14421,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Meny: `!smartaoe spells` (lägg till `2014`, `2024`, `tce` eller `all` för en annan lista), eller makrot AoESpells som skapas av `!smartaoe spells macro`.',
           'En besvärjelse: `!smartaoe spell fireball`, med egna parametrar efter, till exempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Besvärjelseplatser: lägg till `--slot|3` för att förbruka en plats på den nivån från besvärjarens blad, eller `--slot|ask` för att bli tillfrågad. Slå på inställningen Besvärjelseplatser så frågar varje besvärjelse i menyn. Cantrips, klassförmågor och Dragon’s Breath frågar aldrig. Pact Magic-platser på 2024-bladet kan inte förbrukas med `--slot` eller `--resource`: bladet ger inte Mods något namn för dem.',
           'Om inget läggs till visar resultatkortet bara vilka som är inom området, med streck i stället för slag.',
           'Besvärjelser märkta ⟳ skapar ett område som ligger kvar: utlös det för en varelse som går in i det eller börjar sin tur i det med Trigger-Target (`!smartquery`). De andra tas bort när de har utlösts.',
           'Kuber och sfärer flyter: flytta kontrolltoken för att placera dem. Utstrålningar följer med besvärjaren.',
@@ -12977,6 +14498,11 @@ const SmartAoEMod = (() => {
             values: 'besvärjarens token-id / kontrollerande spelares id (för anrop från andra Mods)',
             def: 'markering',
           },
+          once: {
+            values:
+              'ett id som bara en AoE kan skapas med, så att bara det första klicket placerar effekten när flera knappar erbjuder samma effekt; CRL ger ett för varje slag',
+            def: 'ingen',
+          },
           controlTokName: { values: 'rollperson vars standardtoken används, eller self', def: 'AoEControlToken' },
           controlTokSize: { values: 'storlek i rutor / sida av en token med flera sidor', def: '1 / standard' },
           controlTokColor: {
@@ -12997,8 +14523,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'namn, värde, formel, linked', def: 'linked' },
           dc: {
             values:
-              'räddningsslagets DC, eller ett värde på besvärjarens blad som spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> och a{…} slås per mål)',
-            def: '0 / ingen',
+              'räddningsslagets DC: ett tal, en uträkning som 13+4, eller ett värde på besvärjarens blad som spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'ett namngivet räddningsslag: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (bladet Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (bladet Pathfinder Community); pf2FORT, pf2REF, pf2WILL (bladet Pathfinder Second Edition by Roll20). Eller en egen formel: <<…>> och a{…} slås per mål, men [[…]] slås bara en gång, så alla mål får samma resultat',
+            def: 'ingen',
           },
           noSave: {
             values:
@@ -13011,7 +14542,7 @@ const SmartAoEMod = (() => {
             def: 'från räddningsslaget / auto',
           },
           damageFormula: {
-            values: 'tal eller slag för varje; negativt läker; formel 2 kan användas ensam',
+            values: 'tal eller slag för varje, upp till 10 formler; negativt läker; var och en kan användas ensam',
             def: 'ingen',
           },
           damageType: { values: 'skadetyp för varje formel', def: 'ingen' },
@@ -13028,6 +14559,16 @@ const SmartAoEMod = (() => {
               'attributnamn, kostnad, alias, gräns: en resurs (t.ex. en besvärjelseplats) som besvärjaren förbrukar. Den räknar ner till 0, eller med en gräns (ett tal, max eller ett attribut) räknar upp till den. Besvärjelseplatser på 2024-bladet (lvlN_slots_expended) räknar upp till lvlN_slots_total utan gräns',
             def: 'kostnad 1',
           },
+          slot: {
+            values:
+              'bara med !smartaoe spell: nivån på besvärjelseplatsen som förbrukas (3), ask för att bli tillfrågad, eller none. Om området tas bort innan det utlöses erbjuds du platsen tillbaka',
+            def: 'ingen',
+          },
+          globalDamage: {
+            values:
+              'true: lägg till de Global Damage Modifiers som är ikryssade på besvärjarens D&D 5e-blad (2014), till exempel Rage, var och en med sin egen skadetyp. Läkning ändras inte. 2024-bladet har dem inte',
+            def: 'false',
+          },
           conditions: {
             values: 'markör(er) vid misslyckat / lyckat räddningsslag (@# lägger till ett tal)',
             def: 'ingen',
@@ -13040,7 +14581,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'markör på besvärjaren, eller "markör, onFail"', def: 'ingen' },
           cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
           hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
-          whisper: { values: 'viska hela kortet / bara resultaten', def: 'false' },
+          whisper: {
+            values:
+              'vem som får hela kortet: gm (bara SL), true eller caster (besvärjarens spelare), false eller everyone / true viskar bara resultaten till SL',
+            def: 'från inställningen / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -13100,7 +14645,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Andra Mods',
-        body: 'Mods kan reagera på SmartAoEs tokenändringar med `SmartAoE.ObserveTokenChange(fn)`, och läsa de 0 HP-markörer den har använt med `SmartAoE.ZeroHPMarkers()`. HealthColors använder båda.',
+        body: 'Mods kan reagera på SmartAoEs tokenändringar med `SmartAoE.ObserveTokenChange(fn)`, och läsa de 0 HP-markörer den har använt med `SmartAoE.ZeroHPMarkers()`. HealthColors använder båda. För Mods som bara lyssnar på TokenMod, slå på inställningen Skada via TokenMod. Utlösare i ScriptCards behöver också attributet `listen_to_tokenmod` med värdet `1` på karaktären `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Tips och kända begränsningar',
@@ -13147,7 +14692,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Bilder i chattknappar',
-            'Roll20 tar bort länken från en chattknapp som har `://` i sitt kommando, så ett klick gör ingenting. Utelämna `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 tar bort länken från en chattknapp när ett kolon står före det första `/`, `?` eller `#` i dess kommando, så ett klick gör ingenting. Om en knapp med en bild inte gör något, utelämna `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -13214,6 +14759,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Geri getir',
       bringAllBack: 'Tümünü geri getir',
       evasion: 'Sıyrılma',
+      giveBackSlot: 'Yuvayı geri ver',
+      giveBack: 'Geri ver',
     },
     values: {
       on: 'Açık',
@@ -13252,6 +14799,10 @@ const SmartAoEMod = (() => {
           2024: '2024 kuralları',
         },
       },
+      spellSlots: {
+        label: 'Büyü yuvaları',
+        desc: 'Şablon menüsünden bir büyü seçildiğinde hangi büyü yuvasının harcanacağını sorar ve bunu büyücünün sayfasında işaretler (D&D 5e sayfaları). “Yuva yok” hiçbir şey harcamaz. Yazılan bir komut yalnızca --slot ile yuva harcar.',
+      },
       showReadyMessage: {
         label: 'Yüklemede hazır mesajını göster',
         desc: 'API sandbox her başladığında GM’e Menü, Yardım ve Ayarlar düğmeleri olan kısa bir kart fısıldar.',
@@ -13282,6 +14833,19 @@ const SmartAoEMod = (() => {
           tokens: 'Token’lar',
           foreground: 'Ön plan',
         },
+      },
+      resultsTo: {
+        label: 'Sonuçları kim görür',
+        desc: 'Kurtarma zarlarını, hasarı ve Uygula düğmelerini içeren sonuç kartını kimin göreceği. Bunların hepsini oyunculardan gizlemek için "Yalnızca GM" seçeneğini seçin; oyuncular kartın düğmelerini de kullanamaz. --whisperAll bunu tek bir AoE için belirler.',
+        options: {
+          everyone: 'Herkes',
+          caster: 'Büyücünün oyuncusu',
+          gm: 'Yalnızca GM',
+        },
+      },
+      useTokenMod: {
+        label: 'TokenMod ile hasar',
+        desc: 'Hasarı, iyileştirmeyi ve işaretçileri bir !token-mod komutuyla uygular; böylece yalnızca TokenMod’u dinleyen Mod’lar da görür, örneğin ScriptCards’ın change:graphic tetikleyicisi. TokenMod Mod’unu gerektirir. Gerekmiyorsa kapalı bırakın.',
       },
       defaultParameters: {
         label: 'Varsayılan parametreler',
@@ -13316,6 +14880,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: '{name} için büyü yuvası',
+      level: 'Seviye {level}',
+      slots: 'Seviye {level} yuvaları',
+      none: 'Yuva yok',
     },
     evasion: {
       evasion: 'Sıyrılma',
@@ -13371,6 +14941,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name}, Tümünü uygula dışında bırakıldı',
       resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
       resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
+      notTriggered: '{alias}: tetiklenmeden kaldırılan bir alan için {cost} harcandı.',
+      gaveBack: '{alias}: {cost} geri verildi.',
+      nothingToGiveBack: '{alias}: geri verilecek bir şey yok, çünkü artık harcanmış olan yok.',
       coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
       coneFloat:
         'Bir koni büyücüden başlar ve yüzen olamaz, bu yüzden 90° koni kullanılıyor. D&D 5e konisi için --aoeType|5econe kullanın.',
@@ -13405,11 +14978,15 @@ const SmartAoEMod = (() => {
       noToken: '{id} kimlikli bir token yok.',
       noTokenMaybeDeleted: '{id} kimlikli bir token yok. Silinmiş olabilir ya da kimlik yanlış olabilir.',
       apiNeedsIds: 'SmartAoE başka bir Mod tarafından çağrıldığında hem --selectedID hem de --playerID verilmelidir.',
+      apiNoPlayer:
+        'AoE oluşturulmadı: başka bir Mod’un --playerID olarak verdiği "{id}" kimliğine sahip bir oyuncu yok. Atışı bir oyuncu değil de bir Mod yaptıysa CRL’nin {sample} değeri boş olur.',
+      alreadyPlaced: 'Bu düğme artık kullanılamıyor: bu atışın AoE’si zaten yerleştirildi.',
+      once: '--once için her atışta yeni olan bir kimlik (id) gerekir, örneğin CRL 2.4.0 veya sonraki sürümlerdeki {sample}.',
       noOrigin:
         '--selectedID ile büyücü bulunamadı. Bir karakter kimliği verildiyse oyuncu şeridinin hangi sayfada olduğunu kontrol edin.',
       manyTokens: '{name}: sayfada {count} token var. Büyüyü yapanı seçin, sonra yeniden deneyin.',
       saveDC:
-        '--dc boş, 0 ya da sayı değil, bu yüzden kurtarma zarı atılamıyor. Bir sayı ya da büyücünün karakter sayfasındaki bir değerin adını yazın, örneğin --dc|spell_save_dc.',
+        '--dc boş, 0 ya da sayı değil, bu yüzden kurtarma zarı atılamıyor. Bir sayı, 13+4 gibi bir toplama işlemi ya da büyücünün karakter sayfasındaki bir değerin adını yazın, örneğin --dc|spell_save_dc.',
       saveDCSheet:
         '{caster} için kurtarma DC’si okunamadı: "{name}" karakter sayfasında yok, boş ya da 0. Bu değere sahip bir büyücü seçin ya da DC’yi sayı olarak yazın.',
       resourceMissing: '"{name}" kaynağı bulunamadı.',
@@ -13417,6 +14994,17 @@ const SmartAoEMod = (() => {
       resourceLimit: '{alias} için sınır ("{limit}") bulunamadı ya da bir sayı değil{shown}.',
       resourceWrite:
         'Karakter sayfasındaki {alias} ("{name}") güncellenemedi, bu yüzden AoE oluşturulmadı. Sayfa, Mod’ların bunu değiştirmesine izin vermiyor olabilir.',
+      giveBackWrite: '{alias} ("{name}") geri verilemedi. Sayfa, Mod’ların bunu değiştirmesine izin vermiyor olabilir.',
+      giveBackGone: 'Geri verilecek bir şey yok: zaten geri verildi ya da mesaj çok eski.',
+      slotLevel: '{name} için --slot|{level} ile --slot|9 arasını, sorulması için --slot|ask ya da --slot|none yazın.',
+      slotNotUsed: '{name} burada büyü yuvası kullanmaz. Başka bir bedel için --resource kullanın.',
+      slotGone: 'Bu soru çok eski ya da alanı zaten yerleştirildi. Büyüyü yeniden seçin.',
+      noTokenMod:
+        '“TokenMod ile hasar” açık ama TokenMod yüklü değil, bu yüzden SmartAoE hasarı kendisi uyguluyor. TokenMod’u yükleyin ya da ayarı kapatın.',
+      tokenModSilent:
+        'TokenMod yanıt vermedi, bu yüzden SmartAoE hasarı kendisi uyguladı. TokenMod’un çalıştığını denetleyin ya da “TokenMod ile hasar” ayarını kapatın.',
+      tokenModLoop:
+        '{name} bir dakikada 10’dan fazla değişti; bir tetikleyici kendini tetikliyor olabilir. SmartAoE bunu durdurmak için son değişikliği TokenMod olmadan uyguladı.',
       notEnoughUp: 'Yeterli {alias} yok! Kullanılan {alias} = {limit} içinden {current}, maliyet = {cost}',
       notEnoughDown: 'Yeterli {alias} yok! Güncel {alias} = {current}, maliyet = {cost}',
       createFailed: 'Roll20 AoE çizimini oluşturamadı, bu yüzden AoE oluşturulmadı.',
@@ -13444,6 +15032,7 @@ const SmartAoEMod = (() => {
       turnValue: '--turnorder değeri bir sayı değil, bu yüzden 0 kullanılıyor.',
       turnFormula: '--turnorder formülü bir sayı değil, bu yüzden dışarıda bırakılıyor.',
       blockedBy: 'Bilinmeyen --blockedBy değeri. walls, "walls, spread" ya da none kullanın.',
+      whisperAll: 'Bilinmeyen --whisperAll değeri. gm, caster ya da everyone kullanın.',
       layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm, map ya da foreground kullanın.',
       ignore: '--ignore değerini --ignore|attributeName,value olarak yazın.',
       unknownParameter: 'Bilinmeyen parametre: --{name}.',
@@ -13492,6 +15081,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Menü: `!smartaoe spells` (başka bir liste için `2014`, `2024`, `tce` ya da `all` ekleyin) ya da `!smartaoe spells macro` ile oluşturulan AoESpells makrosu.',
           'Tek büyü: `!smartaoe spell fireball`, ardından kendi parametreleriniz, örneğin `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Büyü yuvaları: büyücünün sayfasından o seviyede bir yuva harcamak için `--slot|3`, sorulması için `--slot|ask` ekleyin. Menüdeki her büyünün sorması için Büyü yuvaları ayarını açın. Cantrip’ler, sınıf özellikleri ve Dragon’s Breath hiç sormaz. 2024 sayfasındaki Pact Magic yuvaları `--slot` veya `--resource` ile harcanamaz: sayfa Mod’lara bunlar için bir ad vermez.',
           'Hiçbir şey eklenmezse sonuç kartı yalnızca alanın içinde kimlerin olduğunu, zarların yerine çizgilerle gösterir.',
           '⟳ işaretli büyüler bir süre kalan bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
           'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar büyücüyle birlikte hareket eder.',
@@ -13570,6 +15160,11 @@ const SmartAoEMod = (() => {
             values: 'büyücü token kimliği / kontrol eden oyuncu kimliği (başka Mod’lardan çağrılar için)',
             def: 'seçim',
           },
+          once: {
+            values:
+              'yalnızca tek bir AoE oluşturmak için kullanılabilen bir kimlik (id); böylece birkaç düğme aynı efekti sunduğunda efekti yalnızca ilk tıklama yerleştirir; CRL her atış için bir tane verir',
+            def: 'yok',
+          },
           controlTokName: { values: 'varsayılan token’ı kullanılan karakter ya da self', def: 'AoEControlToken' },
           controlTokSize: { values: 'kare cinsinden boyut / çok yüzlü token’ın yüzü', def: '1 / varsayılan' },
           controlTokColor: {
@@ -13590,8 +15185,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'ad, değer, formül, linked', def: 'linked' },
           dc: {
             values:
-              'kurtarma DC’si ya da büyücünün karakter sayfasındaki spell_save_dc gibi bir değer / 5eSTR…5eCHA ya da formül (<<…>> ve a{…} her hedef için atılır)',
-            def: '0 / yok',
+              'kurtarma DC’si: bir sayı, 13+4 gibi bir toplama işlemi ya da büyücünün karakter sayfasındaki spell_save_dc gibi bir değer',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'adıyla bir kurtarma zarı: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20 karakter sayfası); pfcFORT, pfcREF, pfcWILL (Pathfinder Community karakter sayfası); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20 karakter sayfası). Ya da kendi formülünüz: <<…>> ve a{…} her hedef için ayrı atılır, ama [[…]] yalnızca bir kez atılır, bu yüzden bütün hedefler aynı sonucu alır',
+            def: 'yok',
           },
           noSave: {
             values:
@@ -13604,7 +15204,8 @@ const SmartAoEMod = (() => {
             def: 'kurtarma zarından / auto',
           },
           damageFormula: {
-            values: 'her biri için sayı ya da zar; negatif iyileştirir; 2. formül tek başına kullanılabilir',
+            values:
+              'her biri için sayı ya da zar, en çok 10 formül; negatif iyileştirir; her biri tek başına kullanılabilir',
             def: 'yok',
           },
           damageType: { values: 'her formülün hasar türü', def: 'yok' },
@@ -13621,6 +15222,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: büyücünün harcadığı bir kaynak (örn. büyü yuvası). 0’a doğru geri sayar ya da bir sınırla (sayı, max ya da nitelik) ona kadar ileri sayar. 2024 sayfasının büyü yuvaları (lvlN_slots_expended) sınır olmadan lvlN_slots_total’a kadar ileri sayar',
             def: 'maliyet 1',
           },
+          slot: {
+            values:
+              'yalnızca !smartaoe spell ile: harcanacak büyü yuvasının seviyesi (3), sorulması için ask ya da none. Alan tetiklenmeden kaldırılırsa yuvanın geri verilmesi önerilir',
+            def: 'yok',
+          },
+          globalDamage: {
+            values:
+              'true: büyücünün D&D 5e (2014) sayfasında işaretli Global Damage Modifiers değerlerini, örneğin Rage, her birini kendi hasar türüyle ekler. İyileştirme değişmez. 2024 sayfasında bunlar yoktur',
+            def: 'false',
+          },
           conditions: { values: 'başarısız / başarılı kurtarmada işaretçi(ler) (@# bir sayı ekler)', def: 'yok' },
           zeroHP: {
             values:
@@ -13630,7 +15241,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'büyücü üzerinde işaretçi ya da "işaretçi, onFail"', def: 'yok' },
           cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
           hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
-          whisper: { values: 'tüm kartı / yalnızca sonuçları fısılda', def: 'false' },
+          whisper: {
+            values:
+              'kartın tamamını kim alır: gm (yalnızca GM), true ya da caster (büyücünün oyuncusu), false ya da everyone / true yalnızca sonuçları GM’e fısıldar',
+            def: 'ayara göre / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -13690,7 +15305,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Diğer Mod’lar',
-        body: 'Mod’lar, SmartAoE’nin token değişikliklerine `SmartAoE.ObserveTokenChange(fn)` ile tepki verebilir ve kullandığı 0 HP işaretçi etiketlerini `SmartAoE.ZeroHPMarkers()` ile okuyabilir. HealthColors ikisini de kullanır.',
+        body: 'Mod’lar, SmartAoE’nin token değişikliklerine `SmartAoE.ObserveTokenChange(fn)` ile tepki verebilir ve kullandığı 0 HP işaretçi etiketlerini `SmartAoE.ZeroHPMarkers()` ile okuyabilir. HealthColors ikisini de kullanır. Yalnızca TokenMod’u dinleyen Mod’lar için TokenMod ile hasar ayarını açın. ScriptCards tetikleyicileri için `ScriptCards_Triggers` karakterindeki `listen_to_tokenmod` niteliğinin de `1` olması gerekir.',
       },
       tips: {
         heading: 'İpuçları ve bilinen sınırlamalar',
@@ -13737,7 +15352,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Sohbet düğmelerinde resimler',
-            'Roll20, komutunda `://` bulunan sohbet düğmesinin bağlantısını kaldırır; tıklamak hiçbir şey yapmaz. `https://` kısmını yazmayın: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20, komutunda `/`, `?` ya da `#` karakterlerinin hepsinden önce iki nokta gelen sohbet düğmesinin bağlantısını kaldırır; tıklamak hiçbir şey yapmaz. Resimli bir düğme çalışmıyorsa `https://` kısmını yazmayın: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -13804,6 +15419,8 @@ const SmartAoEMod = (() => {
       bringBack: 'Повернути',
       bringAllBack: 'Повернути всі',
       evasion: 'Ухиляння',
+      giveBackSlot: 'Повернути комірку',
+      giveBack: 'Повернути',
     },
     values: {
       on: 'Увімк.',
@@ -13842,6 +15459,10 @@ const SmartAoEMod = (() => {
           2024: 'Правила 2024',
         },
       },
+      spellSlots: {
+        label: 'Комірки заклинань',
+        desc: 'Питати, яку комірку заклинань витратити, коли заклинання вибирають у меню шаблонів, і позначати її на аркуші заклинача (аркуші D&D 5e). «Без комірки» нічого не витрачає. Введена команда витрачає комірку лише з --slot.',
+      },
       showReadyMessage: {
         label: 'Показувати повідомлення про готовність під час завантаження',
         desc: 'Шепоче Майстрові коротку картку з кнопками «Меню», «Довідка» й «Налаштування» під час кожного запуску пісочниці API.',
@@ -13872,6 +15493,19 @@ const SmartAoEMod = (() => {
           tokens: 'Токени',
           foreground: 'Передній план',
         },
+      },
+      resultsTo: {
+        label: 'Хто бачить результати',
+        desc: 'Хто бачить картку з результатами: рятівні кидки, шкоду й кнопки «Застосувати». Виберіть «Лише Майстер», щоб приховати все це від гравців; користуватися її кнопками вони теж не зможуть. --whisperAll задає це для одного AoE.',
+        options: {
+          everyone: 'Усі',
+          caster: 'Гравець заклинача',
+          gm: 'Лише Майстер',
+        },
+      },
+      useTokenMod: {
+        label: 'Шкода через TokenMod',
+        desc: 'Застосовувати шкоду, лікування й маркери командою !token-mod, щоб їх бачили моди, які слухають лише TokenMod, наприклад тригер change:graphic у ScriptCards. Потрібен мод TokenMod. Не вмикайте, якщо це не потрібно.',
       },
       defaultParameters: {
         label: 'Параметри за замовчуванням',
@@ -13906,6 +15540,12 @@ const SmartAoEMod = (() => {
         2024: 'PHB 2024',
         tce: 'Tasha’s',
       },
+    },
+    slots: {
+      question: 'Комірка заклинання для {name}',
+      level: 'Рівень {level}',
+      slots: 'Комірки {level}-го рівня',
+      none: 'Без комірки',
     },
     evasion: {
       evasion: 'Ухиляння',
@@ -13959,6 +15599,9 @@ const SmartAoEMod = (() => {
       leftOut: '{name}: ціль виключено із «Застосувати все»',
       resourceSpentUp: '{alias}: витрачено {cost}. Тепер використано {value} з {limit}.',
       resourceSpentDown: '{alias} зменшено на {cost}. Поточне значення = {value}',
+      notTriggered: '{alias}: витрачено {cost} на область, яку прибрали до спрацювання.',
+      gaveBack: '{alias}: повернено {cost}.',
+      nothingToGiveBack: '{alias}: повертати нічого, витрачених більше немає.',
       coneWidth: 'Не вдалося визначити ширину конуса, тому використано конус 90°.',
       coneFloat:
         'Конус починається від заклинача й не може бути плаваючим, тому використано конус 90°. Для конуса D&D 5e використовуйте --aoeType|5econe.',
@@ -13992,11 +15635,15 @@ const SmartAoEMod = (() => {
       noToken: 'Токена з id {id} немає.',
       noTokenMaybeDeleted: 'Токена з id {id} немає. Можливо, його видалено або id неправильний.',
       apiNeedsIds: 'Коли SmartAoE викликає інший мод, той має передати і --selectedID, і --playerID.',
+      apiNoPlayer:
+        'AoE не створено: немає гравця з id «{id}», який інший мод передав як --playerID. {sample} із CRL порожній, якщо кидок зробив мод, а не гравець.',
+      alreadyPlaced: 'Ця кнопка більше недоступна: AoE від цього кидка вже розміщено.',
+      once: 'Для --once потрібен id, новий для кожного кидка, наприклад {sample} із CRL 2.4.0 або новішої версії.',
       noOrigin:
         'Не вдалося знайти заклинача за --selectedID. Якщо передано id персонажа, перевірте, на якій сторінці стрічка гравців.',
       manyTokens: '{name}: токенів на сторінці — {count}. Виберіть той, що накладає заклинання, і спробуйте ще раз.',
       saveDC:
-        'Значення --dc порожнє, дорівнює 0 або не є числом, тому рятівний кидок зробити неможливо. Введіть число або назву значення з аркуша заклинача, наприклад --dc|spell_save_dc.',
+        'Значення --dc порожнє, дорівнює 0 або не є числом, тому рятівний кидок зробити неможливо. Введіть число, суму на зразок 13+4 або назву значення з аркуша заклинача, наприклад --dc|spell_save_dc.',
       saveDCSheet:
         'Не вдалося прочитати КС рятівного кидка для {caster}: значення «{name}» на аркуші персонажа відсутнє, порожнє або дорівнює 0. Виберіть заклинача, який має це значення, або введіть КС числом.',
       resourceMissing: 'Ресурс «{name}» не знайдено.',
@@ -14004,6 +15651,18 @@ const SmartAoEMod = (() => {
       resourceLimit: 'Межу для {alias} («{limit}») не знайдено або вона не є числом{shown}.',
       resourceWrite:
         'Не вдалося оновити {alias} («{name}») на аркуші, тому AoE не створено. Можливо, аркуш не дозволяє модам змінювати це значення.',
+      giveBackWrite:
+        'Не вдалося повернути: {alias} ("{name}"). Можливо, аркуш не дозволяє модам змінювати це значення.',
+      giveBackGone: 'Повертати нічого: уже повернено, або повідомлення застаре.',
+      slotLevel: 'Для {name} напишіть від --slot|{level} до --slot|9, --slot|ask, щоб вас запитали, або --slot|none.',
+      slotNotUsed: '{name} не витрачає тут комірку заклинань. Для будь-якої іншої ціни використовуйте --resource.',
+      slotGone: 'Це питання застаре, або його область уже розміщено. Виберіть заклинання ще раз.',
+      noTokenMod:
+        '«Шкода через TokenMod» увімкнено, але TokenMod не встановлено, тому SmartAoE застосовує шкоду сам. Встановіть TokenMod або вимкніть налаштування.',
+      tokenModSilent:
+        'TokenMod не відповів, тому SmartAoE застосував шкоду сам. Перевірте, чи працює TokenMod, або вимкніть «Шкода через TokenMod».',
+      tokenModLoop:
+        '{name}: понад 10 змін за хвилину, можливо, тригер запускає сам себе. Щоб зупинити це, SmartAoE застосував останню зміну без TokenMod.',
       notEnoughUp: 'Недостатньо {alias}! {alias} використано = {current} з {limit}, вартість = {cost}',
       notEnoughDown: 'Недостатньо {alias}! Поточне {alias} = {current}, вартість = {cost}',
       createFailed: 'Roll20 не зміг створити малюнок AoE, тому AoE не створено.',
@@ -14032,6 +15691,7 @@ const SmartAoEMod = (() => {
       turnValue: 'Значення --turnorder — не число, тому використано 0.',
       turnFormula: 'Формула --turnorder — не число, тому її пропущено.',
       blockedBy: 'Невідоме значення --blockedBy. Використовуйте walls, «walls, spread» або none.',
+      whisperAll: 'Невідоме значення --whisperAll. Використовуйте gm, caster або everyone.',
       layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm, map або foreground.',
       ignore: 'Пишіть --ignore як --ignore|attributeName,value.',
       unknownParameter: 'Невідомий параметр: --{name}.',
@@ -14080,6 +15740,7 @@ const SmartAoEMod = (() => {
         usage: [
           'Меню: `!smartaoe spells` (додайте `2014`, `2024`, `tce` або `all` для іншого списку) або макрос AoESpells, створений командою `!smartaoe spells macro`.',
           'Одне заклинання: `!smartaoe spell fireball`, із власними параметрами після нього, наприклад `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+          'Комірки заклинань: додайте `--slot|3`, щоб витратити комірку цього рівня з аркуша заклинача, або `--slot|ask`, щоб вас запитали. Увімкніть налаштування Комірки заклинань, щоб питало кожне заклинання в меню. Замовляння, класові вміння та Dragon’s Breath ніколи не питають. Комірки Pact Magic на аркуші 2024 не можна витратити ні через `--slot`, ні через `--resource`: аркуш не дає модам назви для них.',
           'Якщо нічого не додати, картка результатів покаже лише тих, хто всередині області, з прочерками замість кидків.',
           'Заклинання з ⟳ створюють тривалу область: активуйте її для істоти, яка входить у неї або починає в ній хід, через Trigger-Target (`!smartquery`). Інші прибираються після активації.',
           'Куби й сфери плавають: переміщуйте керувальний токен, щоб розмістити їх. Еманації рухаються разом із заклиначем.',
@@ -14153,6 +15814,11 @@ const SmartAoEMod = (() => {
             def: 'з налаштування',
           },
           ids: { values: 'id токена заклинача / id гравця, який керує (для викликів з інших модів)', def: 'виділення' },
+          once: {
+            values:
+              'id, з яким можна створити лише одну AoE: якщо кілька кнопок пропонують той самий ефект, його розмістить лише перше натискання; CRL видає новий id для кожного кидка',
+            def: 'немає',
+          },
           controlTokName: {
             values: 'персонаж, чий токен за замовчуванням використовується, або self',
             def: 'AoEControlToken',
@@ -14179,8 +15845,13 @@ const SmartAoEMod = (() => {
           turnorder: { values: 'name, value, formula, linked', def: 'linked' },
           dc: {
             values:
-              'КС рятівного кидка або значення з аркуша заклинача, як-от spell_save_dc / 5eSTR…5eCHA або формула (<<…>> і a{…} кидаються для кожної цілі)',
-            def: '0 / немає',
+              'КС рятівного кидка: число, сума на зразок 13+4 або значення з аркуша заклинача, як-от spell_save_dc',
+            def: '0',
+          },
+          saveFormula: {
+            values:
+              'іменований рятівний кидок: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (аркуш Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (аркуш Pathfinder Community); pf2FORT, pf2REF, pf2WILL (аркуш Pathfinder Second Edition by Roll20). Або власна формула: <<…>> і a{…} кидаються для кожної цілі окремо, а [[…]] кидається лише один раз, тому всі цілі отримують однаковий результат',
+            def: 'немає',
           },
           noSave: {
             values:
@@ -14193,7 +15864,8 @@ const SmartAoEMod = (() => {
             def: 'за рятівним кидком / auto',
           },
           damageFormula: {
-            values: 'число або кидок для кожної; від’ємне значення лікує; формулу 2 можна використовувати окремо',
+            values:
+              'число або кидок для кожної, до 10 формул; від’ємне значення лікує; будь-яку можна використовувати окремо',
             def: 'немає',
           },
           damageType: { values: 'тип шкоди кожної формули', def: 'немає' },
@@ -14210,6 +15882,16 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: ресурс (наприклад, комірка заклинань), який витрачає заклинач. Він зменшується до 0 або, з межею (число, max чи атрибут), зростає до неї. Комірки заклинань аркуша 2024 (lvlN_slots_expended) зростають до lvlN_slots_total без межі',
             def: 'вартість 1',
           },
+          slot: {
+            values:
+              'лише з !smartaoe spell: рівень комірки заклинань, яку витратити (3), ask, щоб вас запитали, або none. Якщо область прибрали до спрацювання, вам запропонують повернути комірку',
+            def: 'немає',
+          },
+          globalDamage: {
+            values:
+              'true: додає Global Damage Modifiers, позначені на аркуші D&D 5e (2014) заклинача, наприклад Rage, кожен зі своїм типом шкоди. Лікування не змінюється. На аркуші 2024 їх немає',
+            def: 'false',
+          },
           conditions: {
             values: 'маркер(и) при проваленому / успішному рятівному кидку (@# додає число)',
             def: 'немає',
@@ -14222,7 +15904,11 @@ const SmartAoEMod = (() => {
           casterCondition: { values: 'маркер на заклиначі або «marker, onFail»', def: 'немає' },
           cardText: { values: 'заголовок, підзаголовки й опис картки (%br% = перенесення рядка)', def: 'SmartAoE' },
           hideNames: { values: 'показувати цілі як Target_1, Target_2…', def: 'false' },
-          whisper: { values: 'шепотіти всю картку / лише результати', def: 'false' },
+          whisper: {
+            values:
+              'хто отримує всю картку: gm (лише Майстер), true або caster (гравець заклинача), false або everyone / true шепоче Майстру лише результати',
+            def: 'з налаштування / false',
+          },
           styling: {
             values:
               '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -14285,7 +15971,7 @@ const SmartAoEMod = (() => {
       },
       integration: {
         heading: 'Інші моди',
-        body: 'Моди можуть реагувати на зміни токенів SmartAoE через `SmartAoE.ObserveTokenChange(fn)` і читати використані ним теги маркера 0 ОЗ через `SmartAoE.ZeroHPMarkers()`. HealthColors використовує обидва.',
+        body: 'Моди можуть реагувати на зміни токенів SmartAoE через `SmartAoE.ObserveTokenChange(fn)` і читати використані ним теги маркера 0 ОЗ через `SmartAoE.ZeroHPMarkers()`. HealthColors використовує обидва. Для модів, які слухають лише TokenMod, увімкніть налаштування Шкода через TokenMod. Тригерам ScriptCards потрібен також атрибут `listen_to_tokenmod` зі значенням `1` у персонажа `ScriptCards_Triggers`.',
       },
       tips: {
         heading: 'Поради й відомі обмеження',
@@ -14332,7 +16018,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Зображення в кнопках чату',
-            'Roll20 прибирає посилання з кнопки чату, у команді якої є `://`, і натискання нічого не робить. Не пишіть `https://`: `--aoeImage|files.d20.io/images/…`.',
+            'Roll20 прибирає посилання з кнопки чату, якщо в її команді двокрапка стоїть раніше за будь-який `/`, `?` або `#`, і натискання нічого не робить. Якщо кнопка із зображенням не працює, не пишіть `https://`: `--aoeImage|files.d20.io/images/…`.',
           ],
         ],
       },
@@ -14784,6 +16470,7 @@ const SmartAoEMod = (() => {
     if (!isRecord(s.results)) s.results = { next: 1, cards: [] }; //results cards, for Apply and Undo (applied.js)
     if (!isRecord(s.removed)) s.removed = {}; //tokens removed at 0 HP and the layer each was on (removed.js)
     if (!isRecord(s.evasion)) s.evasion = { characters: {}, tokens: {}, markers: {} }; //who has Evasion (evasion.js)
+    if (!Array.isArray(s.once)) s.once = []; //--once ids already used (once.js)
     return s;
   };
 
@@ -15415,6 +17102,8 @@ const SmartAoEMod = (() => {
    * The templates. `size` is in feet: a number, or { 2014, 2024 } when the editions differ. `lasting` marks an area
    * that stays and affects creatures that enter it or start their turn in it (trigger it with Trigger-Target);
    * other templates are removed once triggered. `fx` is a Roll20 effect drawn on each square.
+   * `level` is the spell's own level, for the spell slot it uses. Cantrips and features have none, and neither has
+   * Dragon's Breath: the creature that breathes is often not the caster, and it breathes many times for one slot.
    */
   const SPELL_TEMPLATES = [
     // Cantrips and traits
@@ -15437,13 +17126,46 @@ const SmartAoEMod = (() => {
       fx: 'burn-fire',
     },
     // Level 1
-    { key: 'burningHands', name: 'Burning Hands', books: ['2014', '2024'], shape: 'cone', size: 15, fx: 'burn-fire' },
-    { key: 'colorSpray', name: 'Color Spray', books: ['2014', '2024'], shape: 'cone', size: 15, fx: 'burst-magic' },
-    { key: 'thunderwave', name: 'Thunderwave', books: ['2014', '2024'], shape: 'cube', size: 15, fx: 'burst-smoke' },
-    { key: 'faerieFire', name: 'Faerie Fire', books: ['2014', '2024'], shape: 'cube', size: 20, fx: 'glow-magic' },
+    {
+      key: 'burningHands',
+      name: 'Burning Hands',
+      level: 1,
+      books: ['2014', '2024'],
+      shape: 'cone',
+      size: 15,
+      fx: 'burn-fire',
+    },
+    {
+      key: 'colorSpray',
+      name: 'Color Spray',
+      level: 1,
+      books: ['2014', '2024'],
+      shape: 'cone',
+      size: 15,
+      fx: 'burst-magic',
+    },
+    {
+      key: 'thunderwave',
+      name: 'Thunderwave',
+      level: 1,
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 15,
+      fx: 'burst-smoke',
+    },
+    {
+      key: 'faerieFire',
+      name: 'Faerie Fire',
+      level: 1,
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 20,
+      fx: 'glow-magic',
+    },
     {
       key: 'entangle',
       name: 'Entangle',
+      level: 1,
       books: ['2014', '2024'],
       shape: 'cube',
       size: 20,
@@ -15453,6 +17175,7 @@ const SmartAoEMod = (() => {
     {
       key: 'grease',
       name: 'Grease',
+      level: 1,
       books: ['2014', '2024'],
       shape: 'cube',
       size: 10,
@@ -15462,6 +17185,7 @@ const SmartAoEMod = (() => {
     {
       key: 'fogCloud',
       name: 'Fog Cloud',
+      level: 1,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
@@ -15471,6 +17195,7 @@ const SmartAoEMod = (() => {
     {
       key: 'sleep',
       name: 'Sleep',
+      level: 1,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: { 2014: 20, 2024: 5 },
@@ -15479,16 +17204,26 @@ const SmartAoEMod = (() => {
     {
       key: 'armsOfHadar',
       name: 'Arms of Hadar',
+      level: 1,
       books: ['2014', '2024'],
       shape: 'emanation',
       size: 10,
       fx: 'burst-death',
     },
     // Level 2
-    { key: 'shatter', name: 'Shatter', books: ['2014', '2024'], shape: 'sphere', size: 10, fx: 'explode-magic' },
+    {
+      key: 'shatter',
+      name: 'Shatter',
+      level: 2,
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 10,
+      fx: 'explode-magic',
+    },
     {
       key: 'darkness',
       name: 'Darkness',
+      level: 2,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 15,
@@ -15498,6 +17233,7 @@ const SmartAoEMod = (() => {
     {
       key: 'silence',
       name: 'Silence',
+      level: 2,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
@@ -15507,16 +17243,27 @@ const SmartAoEMod = (() => {
     {
       key: 'spikeGrowth',
       name: 'Spike Growth',
+      level: 2,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
       fx: 'burst-blood',
       lasting: true,
     },
-    { key: 'web', name: 'Web', books: ['2014', '2024'], shape: 'cube', size: 20, fx: 'burst-smoke', lasting: true },
+    {
+      key: 'web',
+      name: 'Web',
+      level: 2,
+      books: ['2014', '2024'],
+      shape: 'cube',
+      size: 20,
+      fx: 'burst-smoke',
+      lasting: true,
+    },
     {
       key: 'cloudOfDaggers',
       name: 'Cloud of Daggers',
+      level: 2,
       books: ['2014', '2024'],
       shape: 'cube',
       size: 5,
@@ -15526,6 +17273,7 @@ const SmartAoEMod = (() => {
     {
       key: 'moonbeam',
       name: 'Moonbeam',
+      level: 2,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 5,
@@ -15535,6 +17283,7 @@ const SmartAoEMod = (() => {
     {
       key: 'gustOfWind',
       name: 'Gust of Wind',
+      level: 2,
       books: ['2014', '2024'],
       shape: 'wideLine',
       size: 60,
@@ -15545,6 +17294,7 @@ const SmartAoEMod = (() => {
     {
       key: 'calmEmotions',
       name: 'Calm Emotions',
+      level: 2,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
@@ -15554,16 +17304,26 @@ const SmartAoEMod = (() => {
     {
       key: 'causticBrew',
       name: "Tasha's Caustic Brew",
+      level: 1,
       books: ['tce'],
       shape: 'line',
       size: 30,
       fx: 'burn-acid',
     },
     // Level 3
-    { key: 'fireball', name: 'Fireball', books: ['2014', '2024'], shape: 'sphere', size: 20, fx: 'burst-fire' },
+    {
+      key: 'fireball',
+      name: 'Fireball',
+      level: 3,
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-fire',
+    },
     {
       key: 'lightningBolt',
       name: 'Lightning Bolt',
+      level: 3,
       books: ['2014', '2024'],
       shape: 'line',
       size: 100,
@@ -15572,16 +17332,18 @@ const SmartAoEMod = (() => {
     {
       key: 'hypnoticPattern',
       name: 'Hypnotic Pattern',
+      level: 3,
       books: ['2014', '2024'],
       shape: 'cube',
       size: 30,
       fx: 'glow-charm',
     },
-    { key: 'fear', name: 'Fear', books: ['2014', '2024'], shape: 'cone', size: 30, fx: 'burst-death' },
-    { key: 'slow', name: 'Slow', books: ['2014', '2024'], shape: 'cube', size: 40, fx: 'glow-magic' },
+    { key: 'fear', name: 'Fear', level: 3, books: ['2014', '2024'], shape: 'cone', size: 30, fx: 'burst-death' },
+    { key: 'slow', name: 'Slow', level: 3, books: ['2014', '2024'], shape: 'cube', size: 40, fx: 'glow-magic' },
     {
       key: 'stinkingCloud',
       name: 'Stinking Cloud',
+      level: 3,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
@@ -15591,6 +17353,7 @@ const SmartAoEMod = (() => {
     {
       key: 'spiritGuardians',
       name: 'Spirit Guardians',
+      level: 3,
       books: ['2014', '2024'],
       shape: 'emanation',
       size: 15,
@@ -15600,6 +17363,7 @@ const SmartAoEMod = (() => {
     {
       key: 'sleetStorm',
       name: 'Sleet Storm',
+      level: 3,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 40,
@@ -15609,6 +17373,7 @@ const SmartAoEMod = (() => {
     {
       key: 'hungerOfHadar',
       name: 'Hunger of Hadar',
+      level: 3,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
@@ -15618,16 +17383,26 @@ const SmartAoEMod = (() => {
     {
       key: 'callLightning',
       name: 'Call Lightning',
+      level: 3,
       books: ['2014'],
       shape: 'sphere',
       size: 5,
       fx: 'burst-holy',
       lasting: true,
     },
-    { key: 'conjureBarrage', name: 'Conjure Barrage', books: ['2014'], shape: 'cone', size: 60, fx: 'burst-blood' },
+    {
+      key: 'conjureBarrage',
+      name: 'Conjure Barrage',
+      level: 3,
+      books: ['2014'],
+      shape: 'cone',
+      size: 60,
+      fx: 'burst-blood',
+    },
     {
       key: 'spiritShroud',
       name: 'Spirit Shroud',
+      level: 3,
       books: ['tce'],
       shape: 'emanation',
       size: 10,
@@ -15651,33 +17426,76 @@ const SmartAoEMod = (() => {
       fx: 'explode-fire',
     },
     // Level 4
-    { key: 'iceStorm', name: 'Ice Storm', books: ['2014', '2024'], shape: 'sphere', size: 20, fx: 'burst-frost' },
+    {
+      key: 'iceStorm',
+      name: 'Ice Storm',
+      level: 4,
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-frost',
+    },
     {
       key: 'blackTentacles',
       name: "Evard's Black Tentacles",
+      level: 4,
       books: ['2014', '2024'],
       shape: 'cube',
       size: 20,
       fx: 'burst-death',
       lasting: true,
     },
-    { key: 'confusion', name: 'Confusion', books: ['2014', '2024'], shape: 'sphere', size: 10, fx: 'glow-charm' },
-    { key: 'vitriolicSphere', name: 'Vitriolic Sphere', books: ['2024'], shape: 'sphere', size: 20, fx: 'burst-acid' },
-    { key: 'synapticStatic', name: 'Synaptic Static', books: ['2024'], shape: 'sphere', size: 20, fx: 'explode-magic' },
+    {
+      key: 'confusion',
+      name: 'Confusion',
+      level: 4,
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 10,
+      fx: 'glow-charm',
+    },
+    {
+      key: 'vitriolicSphere',
+      name: 'Vitriolic Sphere',
+      level: 4,
+      books: ['2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'burst-acid',
+    },
+    {
+      key: 'synapticStatic',
+      name: 'Synaptic Static',
+      level: 5,
+      books: ['2024'],
+      shape: 'sphere',
+      size: 20,
+      fx: 'explode-magic',
+    },
     // Level 5
     {
       key: 'cloudkill',
       name: 'Cloudkill',
+      level: 5,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
       fx: 'burst-slime',
       lasting: true,
     },
-    { key: 'coneOfCold', name: 'Cone of Cold', books: ['2014', '2024'], shape: 'cone', size: 60, fx: 'burn-frost' },
+    {
+      key: 'coneOfCold',
+      name: 'Cone of Cold',
+      level: 5,
+      books: ['2014', '2024'],
+      shape: 'cone',
+      size: 60,
+      fx: 'burn-frost',
+    },
     {
       key: 'insectPlague',
       name: 'Insect Plague',
+      level: 5,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
@@ -15687,6 +17505,7 @@ const SmartAoEMod = (() => {
     {
       key: 'flameStrike',
       name: 'Flame Strike',
+      level: 5,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 10,
@@ -15695,6 +17514,7 @@ const SmartAoEMod = (() => {
     {
       key: 'massCureWounds',
       name: 'Mass Cure Wounds',
+      level: 5,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 30,
@@ -15703,15 +17523,25 @@ const SmartAoEMod = (() => {
     {
       key: 'destructiveWave',
       name: 'Destructive Wave',
+      level: 5,
       books: ['2014', '2024'],
       shape: 'emanation',
       size: 30,
       fx: 'nova-holy',
     },
-    { key: 'conjureVolley', name: 'Conjure Volley', books: ['2014'], shape: 'sphere', size: 40, fx: 'burst-blood' },
+    {
+      key: 'conjureVolley',
+      name: 'Conjure Volley',
+      level: 5,
+      books: ['2014'],
+      shape: 'sphere',
+      size: 40,
+      fx: 'burst-blood',
+    },
     {
       key: 'jallarzisStorm',
       name: "Jallarzi's Storm of Radiance",
+      level: 5,
       books: ['2024'],
       shape: 'sphere',
       size: 10,
@@ -15721,6 +17551,7 @@ const SmartAoEMod = (() => {
     {
       key: 'yolandesPresence',
       name: "Yolande's Regal Presence",
+      level: 5,
       books: ['2024'],
       shape: 'emanation',
       size: 10,
@@ -15731,15 +17562,17 @@ const SmartAoEMod = (() => {
     {
       key: 'circleOfDeath',
       name: 'Circle of Death',
+      level: 6,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 60,
       fx: 'burst-death',
     },
-    { key: 'sunbeam', name: 'Sunbeam', books: ['2014', '2024'], shape: 'line', size: 60, fx: 'burn-holy' },
+    { key: 'sunbeam', name: 'Sunbeam', level: 6, books: ['2014', '2024'], shape: 'line', size: 60, fx: 'burn-holy' },
     {
       key: 'prismaticSpray',
       name: 'Prismatic Spray',
+      level: 7,
       books: ['2014', '2024'],
       shape: 'cone',
       size: 60,
@@ -15748,16 +17581,26 @@ const SmartAoEMod = (() => {
     {
       key: 'incendiaryCloud',
       name: 'Incendiary Cloud',
+      level: 8,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 20,
       fx: 'burst-fire',
       lasting: true,
     },
-    { key: 'sunburst', name: 'Sunburst', books: ['2014', '2024'], shape: 'sphere', size: 60, fx: 'nova-holy' },
+    {
+      key: 'sunburst',
+      name: 'Sunburst',
+      level: 8,
+      books: ['2014', '2024'],
+      shape: 'sphere',
+      size: 60,
+      fx: 'nova-holy',
+    },
     {
       key: 'earthquake',
       name: 'Earthquake',
+      level: 8,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 100,
@@ -15767,6 +17610,7 @@ const SmartAoEMod = (() => {
     {
       key: 'meteorSwarm',
       name: 'Meteor Swarm',
+      level: 9,
       books: ['2014', '2024'],
       shape: 'sphere',
       size: 40,
@@ -15928,6 +17772,7 @@ const SmartAoEMod = (() => {
       blockedBy: '--blockedBy',
       aoeLayer: '--aoeLayer',
       ids: '--selectedID / --playerID',
+      once: '--once',
     },
     control: {
       controlTokName: '--controlTokName',
@@ -15942,16 +17787,19 @@ const SmartAoEMod = (() => {
       turnorder: '--turnorder',
     },
     saves: {
-      dc: '--dc / --saveFormula',
+      dc: '--dc',
+      saveFormula: '--saveFormula',
       noSave: '--noSave / --ignore',
       evasion: '--saveType / --evasion',
-      damageFormula: '--damageFormula1 / --damageFormula2',
-      damageType: '--damageType1 / --damageType2',
+      damageFormula: '--damageFormula1 … --damageFormula10',
+      damageType: '--damageType1 … --damageType10',
       damageSaveRule: '--damageSaveRule',
       bar: '--bar / --autoApply',
       defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
       rules: '--resistanceRule / --vulnerableRule',
       resource: '--resource',
+      slot: '--slot',
+      globalDamage: '--globalDamage',
       conditions: '--conditionFail / --conditionPass',
       zeroHP: '--zeroHPmarker / --removeAtZero',
       casterCondition: '--casterCondition',
@@ -16706,6 +18554,32 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Works out what damage (or healing, if negative) does to a token's bars. Changes nothing.
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @param {string} name - Name to show in the result message.
+   * @param {Array<number|string>} bar - Bar numbers to apply to, in order.
+   * @param {Array<number|string>} damageArr - Damage amounts to add together (negative heals).
+   * @returns {{newHP: number[], text: string}} The new values of the bars that change, in order, and what to say.
+   */
+  const planDamage = function (tok, name, bar, damageArr) {
+    //Damage will apply to the bars in order, cascading down if more damage remains.
+    const currentHP = bar.length > 0 ? bar.map((b) => Number.parseInt(tok.get(`bar${b}_value`)) || 0) : [0];
+    const maxHP = bar.length > 0 ? bar.map((b) => Number.parseInt(tok.get(`bar${b}_max`)) || 99999) : [0];
+    const damage = damageArr.map((e) => Number.parseInt(e)).reduce((a, b) => a + b, 0);
+    if (damage >= 0) {
+      return {
+        newHP: damageBars(currentHP, damage, bar.length),
+        text: tr('messages.damageApplied', { amount: damage, name }),
+      };
+    }
+    const { newHP, amountHealed } = healBars(currentHP, maxHP, Math.abs(damage));
+    //newHP and maxHP are arrays, so compare bar by bar (newHP===maxHP was never true)
+    const atMax = newHP.every((hp, idx) => hp >= maxHP[idx]);
+    return { newHP, text: tr(atMax ? 'messages.healedMax' : 'messages.healed', { name, amount: amountHealed }) };
+  };
+
+  /**
    * Applies damage (or healing, if negative) to a token's bar(s), cascading leftover damage or healing to the next bar;
    * damage never goes below 0 and healing never goes above max. Adds or removes the 0 HP marker, updates the bars and
    * notifies observers. A token removed at 0 HP goes to the back of the map layer until the GM decides (removed.js).
@@ -16720,37 +18594,9 @@ const SmartAoEMod = (() => {
    * @returns {string} Summary such as "Applied 12 damage to Goblin" or "Healed Goblin by 5".
    */
   const applyDamage = function (tokID, name, bar, damageArr, zeroHPmarker, removeAtZero = false) {
-    let returnString;
     rememberZeroHPMarkers(zeroHPmarker); //before the marker is added, so observers can recognise it
     const tok = getObj('graphic', tokID);
-    const currentHP = [];
-    const maxHP = [];
-    let newHP;
-
-    //Multiple bar values may be present. bar is an array of 1 to 3 elements. Damage will apply to them in order, cascading down if more damage remains.
-    if (bar.length > 0) {
-      bar.forEach((b) => {
-        currentHP.push(Number.parseInt(tok.get(`bar${b}_value`)) || 0);
-        maxHP.push(Number.parseInt(tok.get(`bar${b}_max`)) || 99999);
-      });
-    } else {
-      currentHP.push(0);
-      maxHP.push(0);
-    }
-
-    const damage = damageArr.map((e) => Number.parseInt(e)).reduce((a, b) => a + b, 0);
-
-    if (damage >= 0) {
-      newHP = damageBars(currentHP, damage, bar.length);
-      returnString = tr('messages.damageApplied', { amount: damage, name });
-    } else {
-      const healed = healBars(currentHP, maxHP, Math.abs(damage));
-      newHP = healed.newHP;
-      //newHP and maxHP are arrays, so compare bar by bar (newHP===maxHP was never true)
-      const atMax = newHP.every((hp, idx) => hp >= maxHP[idx]);
-      const amount = healed.amountHealed;
-      returnString = tr(atMax ? 'messages.healedMax' : 'messages.healed', { name, amount });
-    }
+    const { newHP, text } = planDamage(tok, name, bar, damageArr);
 
     if (zeroHPmarker && newHP[bar.length - 1] === 0) {
       addStatusMarkers(tokID, zeroHPmarker);
@@ -16773,7 +18619,7 @@ const SmartAoEMod = (() => {
     //trigger tokenChange event for other api scripts
     notifyObservers('tokenChange', tok, prevTok);
 
-    return returnString;
+    return text;
   };
 
   //0 HP marker tags (--zeroHPmarker) used this session. Kept after an AoE is deleted (e.g. --instant AoEs are
@@ -16815,6 +18661,34 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * A list of markers with others added. Whole tags are compared, ignoring any @number badge, so that none is there twice.
+   *
+   * @param {string[]} markers - Marker entries.
+   * @param {string} markerString - Comma-separated markers to add.
+   * @returns {string[]} The new list.
+   */
+  const withMarkers = function (markers, markerString) {
+    const tags = new Set(markers.map(markerTag));
+    //Filtering avoids the skipped entries of splicing inside forEach, and substring matches such as "red" in "red@2".
+    const added = splitStatusMarkers(markerString).filter(
+      (m, idx, arr) => !tags.has(markerTag(m)) && arr.findIndex((x) => markerTag(x) === markerTag(m)) === idx,
+    );
+    return [...markers, ...added];
+  };
+
+  /**
+   * A list of markers without some. Whole tags are compared, so "red@2" is removed by "red".
+   *
+   * @param {string[]} markers - Marker entries.
+   * @param {string} markerString - Comma-separated markers to take off.
+   * @returns {string[]} The new list.
+   */
+  const withoutMarkers = function (markers, markerString) {
+    const tags = new Set(splitStatusMarkers(markerString).map(markerTag));
+    return markers.filter((m) => !tags.has(markerTag(m)));
+  };
+
+  /**
    * Adds status markers to a token, skipping any whose tag is already present (badges ignored) and duplicates within
    * the input. Notifies observers only if the markers actually changed.
    *
@@ -16831,21 +18705,15 @@ const SmartAoEMod = (() => {
       return;
     }
     const currentMarkers = splitStatusMarkers(tok.get('statusmarkers'));
-    const currentTags = new Set(currentMarkers.map(markerTag));
-
-    //we don't want to duplicate statusmarkers, so compare whole marker tags (ignoring any @number badge).
-    //Filtering avoids the skipped entries of splicing inside forEach, and substring matches such as "red" in "red@2".
-    const newMarkers = splitStatusMarkers(markerString).filter((m, idx, arr) => {
-      return !currentTags.has(markerTag(m)) && arr.findIndex((x) => markerTag(x) === markerTag(m)) === idx;
-    });
-    if (newMarkers.length === 0) {
+    const markers = withMarkers(currentMarkers, markerString);
+    if (markers.length === currentMarkers.length) {
       return;
     }
 
     //grab the previous token settings before setting new ones
     const prevTok = tokenSnapshot(tok);
     //set new tok settings (no stray leading/trailing commas)
-    tok.set('statusmarkers', currentMarkers.concat(newMarkers).join(','));
+    tok.set('statusmarkers', markers.join(','));
     //trigger tokenChange event for other api scripts
     notifyObservers('tokenChange', tok, prevTok);
   };
@@ -16867,9 +18735,7 @@ const SmartAoEMod = (() => {
     }
     const allMarkers = splitStatusMarkers(tok.get('statusmarkers'));
 
-    //compare whole marker tags so "red@2" is removed by "red", and spaces after commas are ignored
-    const tagsToRemove = new Set(splitStatusMarkers(markerString).map(markerTag));
-    const currentMarkers = allMarkers.filter((m) => !tagsToRemove.has(markerTag(m)));
+    const currentMarkers = withoutMarkers(allMarkers, markerString);
     if (currentMarkers.length === allMarkers.length) {
       return;
     }
@@ -16913,6 +18779,237 @@ const SmartAoEMod = (() => {
         break;
     }
     return retVal;
+  };
+
+  // ————— CHANGING TOKENS THROUGH TOKENMOD —————
+  // With the useTokenMod setting on, damage, healing and markers go to a token as one !token-mod command, so that Mods
+  // which only listen to TokenMod, such as ScriptCards' triggers, see them. A Mod that listens to both hears of each
+  // change once: from TokenMod here, and from SmartAoE's own observers only when TokenMod did not make the change.
+
+  /** How long TokenMod has to make a change before SmartAoE makes it itself, in milliseconds. */
+  const ANSWER_WITHIN = 3000;
+
+  /** The same, once it has failed to answer. */
+  const ANSWER_AGAIN = 500;
+
+  /** Changes to one token within LOOP_WINDOW that look like a trigger setting itself off. */
+  const LOOP_LIMIT = 10;
+  const LOOP_WINDOW = 60000;
+
+  /** How often, and how many times, to look for a linked bar that has not caught up with its attribute. */
+  const SETTLE_EVERY = 50;
+  const SETTLE_LOOKS = 10;
+
+  /** Token id to the function that says TokenMod has changed it. */
+  const waiting = new Map();
+
+  /** Token id to the times of its latest changes. */
+  const recent = new Map();
+
+  /** Whether SmartAoE listens to TokenMod yet, whether it has stopped answering, and the problems the GM was told of. */
+  let listening = false;
+  let silent = false;
+  const told = new Set();
+
+  /** Whether TokenMod is installed, in a version that says when it changes a token. */
+  const hasTokenMod = () => typeof TokenMod !== 'undefined' && typeof TokenMod?.ObserveTokenChange === 'function';
+
+  /**
+   * Tells the GM about a problem, once until the sandbox restarts.
+   *
+   * @param {string} key - Text key.
+   * @param {object} [vars] - Placeholder values.
+   * @param {string} [about] - What the problem is about, when it can happen to several things.
+   */
+  const tellOnce = function (key, vars, about = '') {
+    if (told.has(key + about)) return;
+    told.add(key + about);
+    sayError('/w gm', tr(key, vars));
+  };
+
+  /**
+   * Whether results are to go through TokenMod. The GM is told when the setting is on without TokenMod.
+   *
+   * @returns {boolean} True when they are.
+   */
+  const usesTokenMod = function () {
+    if (!getConfig().useTokenMod) return false;
+    if (hasTokenMod()) return true;
+    tellOnce('errors.noTokenMod');
+    return false;
+  };
+
+  /** Listens to TokenMod, for its answer to each command. */
+  const listen = function () {
+    if (listening) return;
+    listening = true;
+    TokenMod.ObserveTokenChange((tok) => {
+      silent = false;
+      waiting.get(tok.id)?.();
+    });
+  };
+
+  /** The latest change of all: each one waits for those before it, so it starts from the values they left. */
+  let last = Promise.resolve();
+
+  /**
+   * Runs a task once every earlier one has finished. TokenMod answers a moment after it is asked, so two results applied
+   * at the same time would otherwise both start from the same HP, and one would be lost.
+   *
+   * @param {Function} task - Resolves when it is done.
+   * @returns {Promise<void>} Resolves when the task is done.
+   */
+  const inTurn = function (task) {
+    last = last.then(task).catch((err) => log(`${scriptName}: ${err?.message || err}`));
+    return last;
+  };
+
+  /** The marker changes that turn one list of markers into another: tags to take off and markers to put on. */
+  const markerChanges = function (now, wanted) {
+    const nowTags = new Set(now.map(markerTag));
+    const wantedTags = new Set(wanted.map(markerTag));
+    return {
+      off: now.map(markerTag).filter((tag) => !wantedTags.has(tag)),
+      on: wanted.filter((marker) => !nowTags.has(markerTag(marker))),
+    };
+  };
+
+  /**
+   * The !token-mod command for some changes to a token. "=" keeps a minus value from being read as "take away". A marker
+   * whose name has a space in it would be read as another one, so it is left for settle.
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @param {object} changes - Properties and their new values.
+   * @returns {string|undefined} Command, or undefined when there is nothing TokenMod can do.
+   */
+  const commandFor = function (tok, changes) {
+    const parts = Object.entries(changes).map(([key, value]) => {
+      if (key === 'statusmarkers') {
+        const { off, on } = markerChanges(splitStatusMarkers(tok.get(key)), splitStatusMarkers(value));
+        const markers = [...off.map((tag) => `-${tag}`), ...on.map((marker) => marker.replace(/@(\d+)$/, ':$1'))];
+        const readable = markers.filter((part) => /^[^\s|'"]+$/.test(part));
+        return readable.length > 0 ? [key, ...readable].join('|') : '';
+      }
+      if (key === 'layer') return `${key}|${value}`;
+      if (value === '') return `${key}|`;
+      return /^-?\d+(\.\d+)?$/.test(value) ? `${key}|=${value}` : `${key}|'${value}'`;
+    });
+    const set = parts.filter(Boolean);
+    if (set.length === 0) return undefined;
+    //whoever clicked, the change is SmartAoE's, so it is made as a GM: TokenMod only lets a GM name tokens
+    const gm = findObjs({ _type: 'player' }).find((p) => playerIsGM(p.id));
+    const as = gm ? ` --api-as ${gm.id}` : '';
+    return `!token-mod${as} --ignore-selected --ids ${tok.id} --set ${set.join(' ')}`;
+  };
+
+  /** Whether a token has been changed so often in the last minute that a trigger must be setting itself off. */
+  const isLooping = function (tokID) {
+    const now = Date.now();
+    const times = (recent.get(tokID) ?? []).filter((time) => now - time < LOOP_WINDOW);
+    times.push(now);
+    recent.set(tokID, times);
+    return times.length > LOOP_LIMIT;
+  };
+
+  /** Makes the changes without TokenMod, and tells the Mods that listen to SmartAoE. */
+  const changeDirectly = function (tok, changes) {
+    const prevTok = tokenSnapshot(tok);
+    tok.set(changes);
+    notifyObservers('tokenChange', tok, prevTok);
+  };
+
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /**
+   * What TokenMod left undone, looked at in the moment it says it has changed the token: whatever changes after that is
+   * another Mod's work, such as a trigger that moves damage to another bar, and is not to be put back.
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @param {object} changes - What was asked for.
+   * @param {object} before - The same properties before the command.
+   * @returns {{bars: string[], off: string[], on: string[], layer: string}} Bars that still have their old value, tags of
+   *   markers that are still there, markers that are not, and the layer if the token is not on it.
+   */
+  const leftUndone = function (tok, changes, before) {
+    const { statusmarkers, layer, ...bars } = changes;
+    const tags = new Set(splitStatusMarkers(tok.get('statusmarkers')).map(markerTag));
+    const { off, on } =
+      statusmarkers === undefined
+        ? { off: [], on: [] }
+        : markerChanges(splitStatusMarkers(before.statusmarkers), splitStatusMarkers(statusmarkers));
+    return {
+      bars: Object.keys(bars).filter((key) => tok.get(key) === before[key]),
+      off: off.filter((tag) => tags.has(tag)),
+      on: on.filter((marker) => !tags.has(markerTag(marker))),
+      layer: tok.get('layer') === layer ? undefined : layer,
+    };
+  };
+
+  /**
+   * Puts right what TokenMod left undone. It passes over a marker whose name it can't read, such as one with a space, and
+   * can't read a bar's text with a quote in it. A linked bar only takes a moment to follow its attribute.
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @param {object} changes - What was asked for.
+   * @param {object} before - The same properties before the command.
+   * @param {object} undone - What leftUndone found.
+   */
+  const settle = async function (tok, changes, before, { bars, off, on, layer }) {
+    if (off.length + on.length > 0) {
+      const kept = splitStatusMarkers(tok.get('statusmarkers')).filter((marker) => !off.includes(markerTag(marker)));
+      tok.set('statusmarkers', [...kept, ...on].join(','));
+    }
+    if (layer !== undefined) tok.set('layer', layer);
+    const behind = () => bars.filter((key) => tok.get(key) === before[key]);
+    for (let look = 0; look < SETTLE_LOOKS && behind().length > 0; look++) {
+      await pause(SETTLE_EVERY);
+    }
+    behind().forEach((key) => tok.set(key, changes[key]));
+  };
+
+  /**
+   * Changes a token with one !token-mod command, and waits until TokenMod has done it. What is the same already is left
+   * out; with nothing left, no command is sent. SmartAoE makes the change itself when TokenMod doesn't answer, or when
+   * a trigger seems to be setting itself off: triggers don't see that change, so the loop ends.
+   *
+   * @param {object} tok - Roll20 graphic.
+   * @param {object} wanted - Properties and their new values.
+   * @returns {Promise<void>} Resolves once the token has changed.
+   */
+  const changeThroughTokenMod = async function (tok, wanted) {
+    const changes = Object.fromEntries(
+      Object.entries(wanted).filter(([key, value]) => String(tok.get(key) ?? '') !== String(value)),
+    );
+    if (Object.keys(changes).length === 0) return;
+    const command = commandFor(tok, changes);
+    if (!command) {
+      changeDirectly(tok, changes);
+      return;
+    }
+    if (isLooping(tok.id)) {
+      tellOnce('errors.tokenModLoop', { name: tok.get('name') }, tok.id);
+      changeDirectly(tok, changes);
+      return;
+    }
+    listen();
+    const before = Object.fromEntries(Object.keys(changes).map((key) => [key, tok.get(key)]));
+    const undone = await new Promise((resolve) => {
+      const timer = setTimeout(resolve, silent ? ANSWER_AGAIN : ANSWER_WITHIN);
+      waiting.set(tok.id, () => {
+        clearTimeout(timer);
+        resolve(leftUndone(tok, changes, before));
+      });
+      sendChat(scriptName, command);
+    });
+    waiting.delete(tok.id);
+    if (!getObj('graphic', tok.id)) return;
+    if (undone) {
+      await settle(tok, changes, before, undone);
+      return;
+    }
+    silent = true;
+    tellOnce('errors.tokenModSilent');
+    changeDirectly(tok, changes);
   };
 
   // ————— STORED RESULTS: APPLY, APPLY ALL AND UNDO —————
@@ -17009,6 +19106,47 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Applies one stored result as applyTarget does, but as one change made by TokenMod (tokenmod.js), so that whoever
+   * listens to TokenMod hears of the damage and the markers together, once.
+   *
+   * @param {object} card - The stored card.
+   * @param {object} target - The target's stored result.
+   * @returns {Promise<string>} What happened, for chat.
+   */
+  const applyThroughTokenMod = async function (card, target) {
+    const tok = getObj('graphic', target.id);
+    if (!tok) {
+      return tr('messages.tokenGone', { name: target.name });
+    }
+    rememberZeroHPMarkers(card.zeroHPmarker); //before the marker is added, so observers can recognise it
+    const before = readToken(tok, card.bars);
+    const { newHP, text } = planDamage(tok, target.name, card.bars, target.damage);
+    const lastHP = newHP[card.bars.length - 1];
+    let markers = withMarkers(before.markers, target.marker);
+    if (lastHP === 0) markers = withMarkers(markers, card.zeroHPmarker);
+    else if (lastHP > 0) markers = withoutMarkers(markers, card.zeroHPmarker);
+    //a bar that is blank or text counts as 0, and is left as it is when nothing changes
+    const after = card.bars.map((bar, i) =>
+      newHP[i] === undefined || newHP[i] === barNumber(before.bars[i]) ? before.bars[i] : newHP[i],
+    );
+    const changes = Object.fromEntries(card.bars.map((bar, i) => [`bar${bar}_value`, after[i]]));
+    if (markers.length !== before.markers.length || markers.some((m) => !before.markers.includes(m))) {
+      changes.statusmarkers = markers.join(',');
+    }
+    const remove = card.removeAtZero && lastHP === 0;
+    const hidden = remove && removedLayer(target.id) === undefined;
+    if (remove) Object.assign(changes, keepRemoved(tok));
+    target.applied = { bars: card.bars.map((bar, i) => [bar, before.bars[i], after[i]]), added: [], taken: [], hidden };
+    await changeThroughTokenMod(tok, changes);
+    if (remove) toBack(tok);
+    //read again: a Mod that heard of the change may have added a marker of its own, which Undo takes off too
+    const now = splitStatusMarkers(tok.get('statusmarkers'));
+    target.applied.added = now.filter((m) => !before.markers.includes(m));
+    target.applied.taken = before.markers.filter((m) => !now.includes(m));
+    return target.note ? `${text} (${target.note})` : text;
+  };
+
+  /**
    * A bar's value once a change to it is taken back. Damage or healing since then is kept: only the amount this change
    * made is reversed, never below 0 or above the bar's maximum (or the value it had, if that was higher).
    *
@@ -17043,19 +19181,15 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Undoes one applied result: its damage or healing, its markers, and the token's removal at 0 HP.
+   * What to change to undo one applied result: its damage or healing, its markers, and the token's removal at 0 HP.
    *
    * @param {object} card - The stored card.
-   * @param {object} target - The target's stored result.
-   * @returns {string} What happened, for chat.
+   * @param {object} target - The target's stored result, applied.
+   * @param {object} tok - Its token.
+   * @returns {object} Properties and their new values.
    */
-  const undoTarget = function (card, target) {
+  const undoChanges = function (card, target, tok) {
     const { applied } = target;
-    const tok = getObj('graphic', target.id);
-    if (!tok) {
-      return tr('messages.tokenGone', { name: target.name });
-    }
-    const prevTok = tokenSnapshot(tok);
     const changes = {};
     applied.bars.forEach((change) => {
       if (String(change[1]) !== String(change[2])) {
@@ -17071,12 +19205,48 @@ const SmartAoEMod = (() => {
       changes.layer = layer;
       forgetRemoved(target.id);
     }
+    return changes;
+  };
+
+  /**
+   * Undoes one applied result.
+   *
+   * @param {object} card - The stored card.
+   * @param {object} target - The target's stored result.
+   * @returns {string} What happened, for chat.
+   */
+  const undoTarget = function (card, target) {
+    const tok = getObj('graphic', target.id);
+    if (!tok) {
+      return tr('messages.tokenGone', { name: target.name });
+    }
+    const prevTok = tokenSnapshot(tok);
+    const changes = undoChanges(card, target, tok);
     tok.set(changes);
-    if (layer !== undefined) {
+    if (changes.layer !== undefined) {
       toFront(tok); //it was put at the back of the map layer
     }
     notifyObservers('tokenChange', tok, prevTok);
     target.applied = null;
+    return tr('messages.undone', { name: target.name });
+  };
+
+  /**
+   * Undoes one applied result as undoTarget does, through TokenMod.
+   *
+   * @param {object} card - The stored card.
+   * @param {object} target - The target's stored result.
+   * @returns {Promise<string>} What happened, for chat.
+   */
+  const undoThroughTokenMod = async function (card, target) {
+    const tok = getObj('graphic', target.id);
+    if (!tok) {
+      return tr('messages.tokenGone', { name: target.name });
+    }
+    const changes = undoChanges(card, target, tok);
+    target.applied = null;
+    await changeThroughTokenMod(tok, changes);
+    if (changes.layer !== undefined) toFront(tok);
     return tr('messages.undone', { name: target.name });
   };
 
@@ -17117,26 +19287,51 @@ const SmartAoEMod = (() => {
   const indexesFor = (card, gm) => card.targets.map((t, i) => (t.gm === gm ? i : -1)).filter((i) => i >= 0);
 
   /**
-   * Applies or undoes some of a card's results and says what happened, on the public card's side or the GM's.
+   * Says what happened to some of a card's results, on the public card's side or the GM's, and asks the GM about the
+   * tokens removed at 0 HP.
+   *
+   * @param {object} card - The stored card.
+   * @param {{index: number, text: string}[]} lines - What happened to each target, all public or all the GM's.
+   * @param {boolean} undo - Whether they were undone.
+   */
+  const reportTargets = function (card, lines, undo) {
+    const { gm } = card.targets[lines[0].index];
+    const html = linesCard(card, lines, gm ? 'gm' : 'all', undo);
+    sendChat(scriptName, `${gm ? '/w gm' : card.whisperString} ${html}`.trim());
+    if (!undo) {
+      sendRemovedCard(
+        lines
+          .map(({ index }) => card.targets[index])
+          .filter((t) => t.applied?.hidden)
+          .map((t) => t.id),
+      );
+    }
+  };
+
+  /**
+   * Applies or undoes some of a card's results and says what happened. Through TokenMod this takes a moment, so it is
+   * done in turn, and a result that an earlier click has dealt with by then is passed over.
    *
    * @param {object} card - The stored card.
    * @param {number[]} indexes - Target numbers, all public or all the GM's.
    * @param {boolean} [undo] - Whether to undo.
    */
   const runTargets = function (card, indexes, undo = false) {
-    const run = undo ? undoTarget : applyTarget;
-    const lines = indexes.map((index) => ({ index, text: run(card, card.targets[index]) }));
-    const { gm } = card.targets[indexes[0]];
-    const html = linesCard(card, lines, gm ? 'gm' : 'all', undo);
-    sendChat(scriptName, `${gm ? '/w gm' : card.whisperString} ${html}`.trim());
-    if (!undo) {
-      sendRemovedCard(
-        indexes
-          .map((i) => card.targets[i])
-          .filter((t) => t.applied?.hidden)
-          .map((t) => t.id),
-      );
+    if (!usesTokenMod()) {
+      const run = undo ? undoTarget : applyTarget;
+      const lines = indexes.map((index) => ({ index, text: run(card, card.targets[index]) }));
+      reportTargets(card, lines, undo);
+      return;
     }
+    inTurn(async () => {
+      const run = undo ? undoThroughTokenMod : applyThroughTokenMod;
+      const lines = [];
+      for (const index of indexes) {
+        const target = card.targets[index];
+        if (Boolean(target.applied) === undo) lines.push({ index, text: await run(card, target) });
+      }
+      if (lines.length > 0) reportTargets(card, lines, undo);
+    });
   };
 
   /**
@@ -18857,8 +21052,8 @@ const SmartAoEMod = (() => {
       version: schemaVersion,
       links: [],
     };
-    //what the GM set, one-off notices and results already on cards are not part of the links, so they survive a reset
-    ['config', 'notices', 'results', 'removed', 'evasion'].forEach((key) => {
+    //what the GM set, one-off notices, results on cards and offers in chat are not part of the links, so they survive
+    ['config', 'notices', 'results', 'removed', 'evasion', 'giveBack'].forEach((key) => {
       if (old[key]) state[scriptName][key] = old[key];
     });
   };
@@ -18949,6 +21144,9 @@ const SmartAoEMod = (() => {
     'saveType',
     'evasion',
     'casterPlayerID',
+    'moreDamage',
+    'spent',
+    'globalDamage',
   ];
 
   /**
@@ -20494,448 +22692,6 @@ const SmartAoEMod = (() => {
     notifyObservers('tokenChange', tok, prevTok);
   };
 
-  // ————— EVENT HANDLERS —————
-  //Move DL path to remain under source token
-
-  /**
-   * Removes AoEs that lost a token without SmartAoE being told, such as a control token deleted while the API sandbox
-   * was stopped. What is left of each goes, as it would have when the token was deleted: its drawing, turn and
-   * remaining control tokens.
-   *
-   * @param {object[]} stale - Links whose control or origin token no longer exists.
-   */
-  const removeStaleLinks = function (stale) {
-    //out of state first, so that removing a control token below does not find its link again
-    state[scriptName].links = state[scriptName].links.filter((link) => !stale.includes(link));
-    stale.forEach((link) => {
-      deleteLinkedPaths(link.pathIDs || []);
-      removeToken(link.imageTokID);
-      modifyTurnTracker('remove', '', '', '', link.controlTokID, '');
-      if (link.controlTokID !== link.originTokID) {
-        removeToken(link.controlTokID);
-      }
-      //a wall's origin is a second control token, not the caster
-      if (link.aoeType === 'wall') {
-        removeToken(link.originTokID);
-      }
-    });
-    log(`${scriptName}: removed ${stale.length} AoE(s) whose control or origin token no longer exists.`);
-  };
-
-  /**
-   * As getAoELinks, but only gives AoEs that still have both their tokens, and removes any found that do not.
-   *
-   * @param {string} ID - Control/origin token id, or a target token id when fromTarget is true.
-   * @param {boolean} [fromTarget=false] - Search by area overlap with the target token instead of by id.
-   * @returns {{links:object[], indices:number[]}|undefined} As getAoELinks.
-   */
-  const getLiveAoELinks = function (ID, fromTarget = false) {
-    const found = getAoELinks(ID, fromTarget);
-    const stale = (found?.links ?? []).filter(
-      (link) => !getObj('graphic', link.controlTokID) || !getObj('graphic', link.originTokID),
-    );
-    if (stale.length === 0) {
-      return found;
-    }
-    removeStaleLinks(stale);
-    return getAoELinks(ID, fromTarget);
-  };
-
-  /**
-   * 'change:graphic' handler. When a token linked to an AoE is moved, optionally snaps it to a grid intersection,
-   * plays the move sound and redraws the linked AoE(s) via updateMapWithAoE. Ignores changes that do not alter
-   * left/top.
-   *
-   * @param {object} obj - Roll20 graphic (token) after the change.
-   * @param {object} prev - Previous attribute values of the graphic (plain object).
-   * @returns {Promise<void>}
-   */
-  async function smartAoE_handleTokenChange(obj, prev) {
-    let whisperString;
-    //find all paths linked to token, returns an array of aoeLinks objects or undefined
-    //aoeLinks object looks like {links:[{aoeType, originTokID, controlTokID, pathIDs[], pageID}], indices:[]}
-
-    //only trigger when token is moved
-    if (obj.get('left') === prev.left && obj.get('top') === prev.top) {
-      return;
-    }
-
-    const tokID = obj.get('id');
-    const aoeLinks = getLiveAoELinks(tokID);
-
-    //potentially force the AoEControlToken to snap to a grid intersection or square centre for floating AoEs
-    let tempLinks = [];
-    if (aoeLinks) {
-      tempLinks = aoeLinks.links.filter((link) => {
-        return (
-          (link.forceIntersection || link.centreOnSquare) &&
-          (link.controlTokID === tokID || (link.originTokID === tokID && obj.get('name') === 'AoEControlToken'))
-        );
-      });
-    }
-
-    if (tempLinks.length > 0) {
-      snapToGrid(obj, !tempLinks[0].forceIntersection);
-    }
-
-    if (aoeLinks && obj) {
-      //optional sound fx during move
-      const trackName = aoeLinks.links[0].moveSound;
-      if (trackName !== '') {
-        whisperString = aoeLinks.links[0].whisperString || '';
-        playJukeboxTrack(trackName, whisperString);
-      }
-      updateMapWithAoE(aoeLinks);
-    }
-  }
-
-  /**
-   * The tokens that go when one of an AoE's tokens is deleted.
-   *
-   * @param {object} link - The AoE link.
-   * @param {string} tokID - The deleted token's id.
-   * @returns {string[]} Token ids; the deleted one may be among them.
-   */
-  const tokensToRemove = function (link, tokID) {
-    const ids = [];
-    //the control token goes with the source token, and with the AoE's image, but never a caster that is its own
-    //control token
-    if ((tokID === link.originTokID || tokID === link.imageTokID) && link.controlTokID !== link.originTokID) {
-      ids.push(link.controlTokID);
-    }
-    if (link.imageTokID) {
-      ids.push(link.imageTokID);
-    }
-    //for walls (for which we spawned *two* controlToks), delete the "origin tok" also
-    if (/wall/i.test(link.aoeType)) {
-      ids.push(link.originTokID);
-    }
-    return ids;
-  };
-
-  /**
-   * Whether a token was only made for its AoE: a control token, either end of a wall, or the AoE's image. A caster that
-   * is its own control token is not.
-   *
-   * @param {string} tokID - Token id.
-   * @returns {boolean} True when the token should go with its AoE.
-   */
-  const madeForAoE = (tokID) =>
-    (getAoELinks(tokID)?.links ?? []).some(
-      (link) =>
-        link.imageTokID === tokID ||
-        (link.controlTokID === tokID && link.controlTokID !== link.originTokID) ||
-        (link.originTokID === tokID && /wall/i.test(link.aoeType)),
-    );
-
-  /**
-   * Removes a token's AoEs on request (!smartremove). Nobody has deleted the token itself, so it goes too when it was
-   * only made for an AoE; a caster stays.
-   *
-   * @param {object} tok - Roll20 graphic: a caster or an AoE's own token.
-   */
-  const removeAoEsOf = function (tok) {
-    const goes = madeForAoE(tok.id);
-    deleteAoELinksAndControlToks(tok);
-    if (goes) {
-      removeToken(tok.id);
-    }
-  };
-
-  /**
-   * Tears down every AoE linked to a token: removes any turn-tracker entry for it, deletes the linked paths,
-   * splices the links out of state, removes associated control tokens (and the second token spawned for walls),
-   * and plays the delete sound.
-   *
-   * @param {object} obj - Roll20 graphic (token) being removed; may be an origin or control token.
-   */
-  const deleteAoELinksAndControlToks = function (obj) {
-    const controlToks = [];
-    const tokID = obj['id'];
-
-    //Possibly remove a value from the turn tracker
-    modifyTurnTracker('remove', '', '', '', tokID, '');
-
-    const aoeLinks = getAoELinks(obj.get('id'));
-
-    if (aoeLinks) {
-      //aoeLinks.indices.forEach((index) => {
-      for (let i = aoeLinks.indices.length - 1; i > -1; i--) {
-        //delete the linked paths and clear the the associated links arrays from the state object
-        const stateLinkIndex = aoeLinks.indices[i];
-        deleteLinkedPaths(state[scriptName].links[stateLinkIndex].pathIDs);
-
-        controlToks.push(...tokensToRemove(aoeLinks.links[i], tokID));
-
-        state[scriptName].links.splice(stateLinkIndex, 1);
-      }
-      controlToks.forEach((id) => {
-        removeToken(id);
-      });
-      const trackName = aoeLinks.links[0].deleteSound;
-      if (trackName !== '') {
-        const whisperString = aoeLinks.links[0].whisperString || '';
-        playJukeboxTrack(trackName, whisperString);
-      }
-    }
-  };
-
-  /**
-   * 'destroy:graphic' handler. Cleans up any AoE links, paths and control tokens tied to the deleted token.
-   *
-   * @param {object} obj - Roll20 graphic (token) that was destroyed.
-   */
-  const smartAoE_handleRemoveToken = function (obj) {
-    deleteAoELinksAndControlToks(obj);
-    forgetRemoved(obj.id);
-    forgetEvasion(obj.id);
-  };
-
-  // ————— CHAT COMMANDS —————
-  //Finds the token to trigger from the chat selection. In Jumpgate the AoE squares can sit on top of the
-  //control token, so clicking it may select one of the squares instead: map a selected AoE square back to
-  //its link's control token. Returns undefined when nothing usable is selected.
-
-  /**
-   * Picks the token to trigger from the chat selection. If an AoE grid square (path) is selected instead, as can
-   * happen in Jumpgate where squares sit over the control token, it maps the path back to its link's control token.
-   *
-   * @param {object[]} selected - msg.selected entries ({_type, _id}).
-   * @returns {object|undefined} Roll20 graphic to trigger, or undefined if nothing usable is selected.
-   */
-  const findTriggerToken = function (selected) {
-    if (!selected || selected.length === 0) {
-      return undefined;
-    }
-    for (const sel of selected) {
-      if (sel._type === 'graphic') {
-        const g = getObj('graphic', sel._id);
-        if (g) {
-          return g;
-        }
-      } else if (sel._type === 'path') {
-        const link = state[scriptName].links.find((l) => (l.pathIDs || []).includes(sel._id));
-        if (link) {
-          const ctl = getObj('graphic', link.controlTokID);
-          if (ctl) {
-            return ctl;
-          }
-        }
-      }
-    }
-    return undefined;
-  };
-
-  /**
-   * Handles `!smartremove [tokenID]`. Deletes the AoE links, paths and control tokens for the given token, or the
-   * first selected token if no ID is passed; whispers an error if neither is available.
-   *
-   * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
-   */
-  const handleRemoveCommand = async function (msg) {
-    let tok;
-
-    const { whisperString } = getCaller(msg);
-    let tokID;
-
-    const args = msg.content.split(/\s+/);
-
-    if (args.length > 1) {
-      tokID = args[1];
-    } else if (msg.selected) {
-      tokID = msg.selected[0]._id;
-    } else {
-      sayError(whisperString, tr('errors.selectToken'));
-      return;
-    }
-
-    tok = getObj('graphic', tokID);
-    if (!tok) {
-      sayError(whisperString, tr('errors.noToken', { id: tokID }));
-      return;
-    }
-    removeAoEsOf(tok);
-  };
-
-  /**
-   * Handles `!smartquery [targetTokenID]`. Finds every AoE that covers the target token (or the first selected
-   * token) and sends `!smarttrigger controlTokenID targetTokenID` for each one, so the target alone is resolved.
-   *
-   * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
-   */
-  const handleQueryCommand = async function (msg) {
-    const { whisperString } = getCaller(msg);
-    let targetTok;
-    let targetTokID;
-
-    const args = msg.content.split(/\s+/);
-
-    if (args.length > 1) {
-      targetTokID = args[1];
-    } else if (msg.selected && msg.selected.length > 0) {
-      targetTokID = msg.selected[0]._id;
-    } else {
-      sayError(whisperString, tr('errors.selectToken'));
-      return;
-    }
-    targetTok = getObj('graphic', targetTokID);
-
-    if (targetTok) {
-      const aoeLinks = getLiveAoELinks(targetTokID, true);
-
-      if (aoeLinks) {
-        aoeLinks.links.forEach((link) => {
-          sendChat('', `!smarttrigger ${link.controlTokID} ${targetTok.get('_id')}`);
-        });
-      }
-    } else {
-      sayError(whisperString, tr('errors.noToken', { id: targetTokID }));
-    }
-  };
-
-  /**
-   * Handles the buttons of results cards posted before 1.2.0, which carry the result themselves: `!smartapply
-   * --args|tokenID|"name"|bars|damage|marker|zeroHPmarker|removeAtZero|gmWhisper|whisperString`.
-   * Restores %apostrophe%/%backtick% escapes and %% as ::, applies the damage via applyDamage, adds the condition
-   * marker, and reports the result in chat (GM whisper if gmWhisper is true). "n/a" means no marker; damage is
-   * "/"-separated.
-   *
-   * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
-   */
-  const applyFromArgs = function (msg) {
-    //Before parsing, Un-replace any temporary special character replacements made when the button event text was created
-    let args = splitBeforeFlag(msg.content.replaceAll('%apostrophe%', "'").replaceAll('%backtick%', '`'), '--args');
-    if (args.length > 1) {
-      args = args[1].split(/\|/);
-    }
-    let damageMsg = '';
-
-    const tokenID = args[1];
-    const name = args[2];
-    const bar = args[3].split(',').map((b) => b.trim());
-    const damageArr = args[4].split('/').map((e) => Number.parseInt(e));
-    const marker = args[5].replaceAll('%%', '::').replace('n/a', '') || ''; //not all commands will include status marker(s)
-    const zeroHPmarker = args[6].replaceAll('%%', '::').replace('n/a', '') || ''; //not all commands will include seroHPmarker(s)
-    const removeAtZero = args[7].includes('true');
-    const gmWhisper = args[8].includes('true');
-    const whisperString = args[9];
-
-    const token = getObj('graphic', tokenID);
-    if (token) {
-      const wasRemoved = removedLayer(tokenID) !== undefined;
-      damageMsg = applyDamage(tokenID, name, bar, damageArr, zeroHPmarker, removeAtZero);
-
-      sayLine(gmWhisper ? '/w gm' : whisperString, damageMsg);
-
-      if (marker) {
-        addStatusMarkers(tokenID, marker);
-      }
-      if (!wasRemoved && removedLayer(tokenID) !== undefined) {
-        sendRemovedCard([tokenID]);
-      }
-    } else {
-      sayError(whisperString, tr('errors.noTokenMaybeDeleted', { id: tokenID }));
-    }
-  };
-
-  /**
-   * Handles `!smartapply`: `[undo] <card> <target number|all|gm>` and `set <card> <target number> <amount|x>` from a
-   * results card, or the longer form of an older card.
-   *
-   * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
-   */
-  const handleApplyCommand = async function (msg) {
-    const m = /^!smartapply\s+(undo\s+)?(r\d+)\s+(all|gm|\d+)\s*$/i.exec(msg.content);
-    if (m) {
-      handleCardButton(msg, { undo: Boolean(m[1]), cardID: m[2].toLowerCase(), which: m[3].toLowerCase() });
-      return;
-    }
-    const edit = /^!smartapply\s+set\s+(r\d+)\s+(\d+)\s+(\S+)\s*$/i.exec(msg.content);
-    if (edit) {
-      handleCardEdit(msg, { cardID: edit[1].toLowerCase(), which: edit[2], value: edit[3] });
-    } else if (msg.content.includes('--args|')) {
-      applyFromArgs(msg);
-    }
-  };
-
-  /**
-   * Handles `!smartpinggm tokenID` and `!smartpingall tokenID`. Pings the token's location and moves the view there,
-   * for all players (pingall) or only the caller (pinggm).
-   *
-   * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
-   */
-  const handlePingCommand = async function (msg) {
-    const { whisperString } = getCaller(msg);
-
-    const args = msg.content.split(/\s+/);
-    //the chat card buttons pass the token id; typed by hand, the selected token is pinged
-    const tokenID = args[1] || msg.selected?.[0]?._id;
-    if (tokenID === undefined) {
-      sayError(whisperString, tr('errors.selectTokenToPing'));
-      return;
-    }
-
-    const token = getObj('graphic', tokenID);
-    if (token) {
-      const page = getObj('page', token.get('_pageid'));
-      if (msg.content.includes('smartpingall')) {
-        sendPing(token.get('left'), token.get('top'), page.get('_id'), msg.playerid, true);
-      } else {
-        sendPing(token.get('left'), token.get('top'), page.get('_id'), msg.playerid, true, msg.playerid);
-      }
-    } else {
-      sayError(whisperString, tr('errors.noTokenMaybeDeleted', { id: tokenID }));
-    }
-  };
-
-  /**
-   * Handles `!smartrotateorigin cw|ccw` with a token selected. Moves each linked non-floating AoE (or wall) to the
-   * next or previous candidate origin point and redraws it. "ccw" rotates counter-clockwise; anything else rotates
-   * clockwise.
-   *
-   * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
-   */
-  const handleRotateOriginCommand = async function (msg) {
-    const { whisperString } = getCaller(msg);
-    const cmd = msg.content.split(/\s+/);
-    if (cmd.length <= 1) {
-      return;
-    }
-    const tok = msg.selected?.[0] ? getObj('graphic', msg.selected[0]._id) : undefined;
-    if (!tok) {
-      sayError(whisperString, tr('errors.selectTokenToRotate'));
-      return;
-    }
-    //"ccw" rotates the originPt counter-clockwise; anything else clockwise
-    const direction = /ccw/i.exec(cmd[1]) ? -1 : 1;
-    const aoeLinks = getLiveAoELinks(tok.get('id'));
-    if (!aoeLinks) {
-      return;
-    }
-    //for each link associated with selected token (could be originTok or controlTok)
-    aoeLinks.links.forEach((link, a) => {
-      //if floating AoE, rotating the origin point has no meaning (unless it is a wall, lol)
-      if (link.aoeFloat !== false && !/wall/i.exec(link.aoeType)) {
-        return;
-      }
-      //find new index (recycle through array of potential originPts)
-      const count = link.originPts.length;
-      link.originIndex = (((link.originIndex + direction) % count) + count) % count;
-
-      const oTok = getObj('graphic', link.originTokID);
-      const offsetX = link.originPts[link.originIndex].x - oTok.get('left');
-      const offsetY = link.originPts[link.originIndex].y - oTok.get('top');
-      //Re-draw this AoE only (it used to redraw every linked AoE with this one's offsets)
-      updateMapWithAoE({ links: [link], indices: [aoeLinks.indices[a]] }, false, offsetX, offsetY);
-    });
-  };
-
   // ————— SAVES & INLINE ROLLS —————
 
   /** The named saves of --saveFormula. type marks the saves that Evasion can count for (evasion.js). */
@@ -21599,9 +23355,791 @@ const SmartAoEMod = (() => {
 
   //this was modified from Jakob's group-check api script
 
+  // ————— RESOURCES (SPELL SLOTS, KI AND SO ON) —————
+  // What an AoE costs its caster (--resource, or --slot on a spell template): paid once the AoE is drawn, and offered
+  // back when the AoE goes before it was triggered.
+
+  /** The name D&D 5e sheets give the spell slots of a level. */
+  const SLOT_NAME = /^lvl(\d)_slots_expended$/i;
+
+  /** How many offers to give something back are kept; the oldest are forgotten. */
+  const MAX_GIVE_BACK = 30;
+
+  /**
+   * The --resourceLimit to use. 2024 (Beacon) spell slots count the slots used, so lvlN_slots_expended with no limit
+   * uses the sheet's slot total.
+   *
+   * @param {string} charID - Caster's character id.
+   * @param {object} resource - The resource as readCharacterValue found it.
+   * @param {object} o - AoE options (resourceName, resourceLimit).
+   * @returns {Promise<string>} The limit as written, '' for none.
+   */
+  const defaultResourceLimit = async function (charID, resource, o) {
+    //2014 sheets keep lvlN_slots_expended as a legacy attribute holding the slots left, so they still count down
+    const slotMatch = resource.sheetName && SLOT_NAME.exec(o.resourceName);
+    if (o.resourceLimit === '' && slotMatch) {
+      const slotTotalName = `lvl${slotMatch[1]}_slots_total`;
+      if (await readCharacterValue(charID, slotTotalName)) return slotTotalName;
+    }
+    return o.resourceLimit;
+  };
+
+  /**
+   * Reads the limit of a resource that counts up: a number, "max" (the resource's own max) or another attribute.
+   *
+   * @param {string} charID - Caster's character id.
+   * @param {object} resource - The resource as readCharacterValue found it.
+   * @param {object} o - AoE options (resourceName, resourceLimit, resourceAlias).
+   * @param {Function} whisperResource - Whispers the caller.
+   * @returns {Promise<{ok: boolean, limit: (number|undefined)}>} ok is false when the limit cannot be read.
+   */
+  const readResourceLimit = async function (charID, resource, o, whisperResource) {
+    const resourceLimit = await defaultResourceLimit(charID, resource, o);
+    if (resourceLimit === '') {
+      return { ok: true, limit: undefined };
+    }
+    let rawLimit = resourceLimit;
+    if (!isNumber(Number(resourceLimit))) {
+      const ownName = resource.attr ? resource.attr.get('name') : resource.sheetName;
+      const limitValue =
+        resourceLimit.toLowerCase() === 'max'
+          ? await readCharacterValue(charID, ownName, 'max')
+          : await readCharacterValue(charID, resourceLimit);
+      rawLimit = limitValue ? limitValue.raw : undefined;
+    }
+    const limit = Number.parseFloat(rawLimit);
+    if (!isNumber(limit)) {
+      const shown = rawLimit ? ` (${rawLimit})` : '';
+      whisperResource(tr('errors.resourceLimit', { alias: o.resourceAlias, limit: resourceLimit, shown }), true);
+      return { ok: false, limit: undefined };
+    }
+    return { ok: true, limit };
+  };
+
+  /**
+   * Writes a resource's new value: to the legacy attribute, or to the sheet item on Beacon sheets.
+   *
+   * @param {string} charID - Caster's character id.
+   * @param {object} resource - The resource as readCharacterValue found it.
+   * @param {number} newVal - The new value.
+   * @param {object} o - AoE options (resourceName, resourceAlias).
+   * @param {Function} whisperResource - Whispers the caller.
+   * @param {string} [errorKey] - Text for a sheet that would not take it.
+   * @returns {Promise<boolean>} False when the sheet would not take it.
+   */
+  const writeResource = async function (
+    charID,
+    resource,
+    newVal,
+    o,
+    whisperResource,
+    errorKey = 'errors.resourceWrite',
+  ) {
+    if (resource.attr) {
+      resource.attr.set('current', newVal);
+      return true;
+    }
+    try {
+      await setSheetItem(charID, resource.sheetName, newVal, 'current', { allowThrow: true });
+      return true;
+    } catch (err) {
+      whisperResource(tr(errorKey, { alias: o.resourceAlias, name: o.resourceName }), true);
+      log(`${scriptName}: setSheetItem failed for ${o.resourceName}: ${err?.message ? err.message : err}`);
+      return false;
+    }
+  };
+
+  /**
+   * Works out what the caster's --resource (a spell slot, ki and so on) costs, counting down to 0 or, with a limit,
+   * up to it. Spends nothing. Whispers the reason when there is not enough.
+   *
+   * @param {object} oTok - Caster token.
+   * @param {object} o - AoE options.
+   * @param {Function} whisperResource - Whispers the caller.
+   * @returns {Promise<object|undefined>} charID, resource, newVal, countsUp and the spent message; empty when there is
+   *   nothing to spend, undefined when the AoE must not be made.
+   */
+  const priceResource = async function (oTok, o, whisperResource) {
+    //a cost of 0, such as "no slot" in a macro's question, spends nothing and says nothing
+    if (o.resourceName === '' || o.resourceCost === 0) {
+      return {};
+    }
+    const oChar = getObj('character', oTok.get('represents'));
+    if (!oChar) {
+      return {};
+    }
+    const charID = oChar.get('_id');
+    //legacy attribute object, or a sheet item on Beacon sheets (e.g. D&D 2024)
+    const resource = await readCharacterValue(charID, o.resourceName);
+    if (!resource) {
+      whisperResource(tr('errors.resourceMissing', { name: o.resourceName }), true);
+      return undefined;
+    }
+    const current = Number.parseFloat(resource.raw);
+    if (!isNumber(current)) {
+      whisperResource(tr('errors.resourceNotNumber', { name: o.resourceName, value: resource.raw }), true);
+      return undefined;
+    }
+    const { ok, limit } = await readResourceLimit(charID, resource, o, whisperResource);
+    if (!ok) {
+      return undefined;
+    }
+
+    const alias = o.resourceAlias;
+    const countsUp = limit !== undefined;
+    const newVal = countsUp ? current + o.resourceCost : current - o.resourceCost;
+    if (countsUp && newVal > limit) {
+      whisperResource(tr('errors.notEnoughUp', { alias, current, limit, cost: o.resourceCost }), true);
+      return undefined;
+    }
+    if (!countsUp && newVal < 0) {
+      whisperResource(tr('errors.notEnoughDown', { alias, current, cost: o.resourceCost }), true);
+      return undefined;
+    }
+    const spent = countsUp
+      ? tr('messages.resourceSpentUp', { alias, cost: o.resourceCost, value: newVal, limit })
+      : tr('messages.resourceSpentDown', { alias, cost: o.resourceCost, value: newVal });
+    return { charID, resource, newVal, countsUp, spent };
+  };
+
+  /** The spend that is running or waiting for each character's resource, so two spends never overlap. */
+  const resourceQueues = new Map();
+
+  /**
+   * Runs a resource's look-and-spend once every earlier one for the same resource has finished, so two AoEs cast at
+   * the same moment cannot both take the last use: the second sees what the first left.
+   *
+   * @param {string} key - Character id and resource name.
+   * @param {Function} run - Resolves to the spend's result.
+   * @returns {Promise<*>} What run resolved to.
+   */
+  const queueResource = function (key, run) {
+    const result = (resourceQueues.get(key) ?? Promise.resolve()).then(run);
+    const settled = result.catch(() => false);
+    resourceQueues.set(key, settled);
+    settled.then(() => {
+      if (resourceQueues.get(key) === settled) resourceQueues.delete(key);
+    });
+    return result;
+  };
+
+  /**
+   * Makes the resource functions for one AoE.
+   *
+   * @param {object} oTok - Caster token.
+   * @param {object} o - AoE options.
+   * @param {string} whisperString - Whisper prefix for the caller.
+   * @returns {{check: Function, spend: Function}} check resolves to false, and spend to undefined, when the AoE must not
+   *   be made (the reason is whispered). check spends nothing; spend looks at the value again, in case it has changed
+   *   since, and waits for any other spend of the same resource to finish first. It resolves to { spent }: what was
+   *   spent, for giving it back, or undefined when nothing was.
+   */
+  const resourceFor = function (oTok, o, whisperString) {
+    const whisperResource = (msgText, isError = false) => (isError ? sayError : sayLine)(whisperString, msgText);
+    const price = () => priceResource(oTok, o, whisperResource);
+    return {
+      check: async () => (await price()) !== undefined,
+      spend: () =>
+        queueResource(`${oTok.get('represents')}|${o.resourceName.toLowerCase()}`, async () => {
+          const cost = await price();
+          if (cost?.resource === undefined) {
+            return cost && {}; //nothing to spend, or not enough
+          }
+          const { charID, resource, newVal, countsUp } = cost;
+          if (!(await writeResource(charID, resource, newVal, o, whisperResource))) {
+            return undefined;
+          }
+          whisperResource(cost.spent);
+          return {
+            spent: { charID, name: o.resourceName, cost: o.resourceCost, alias: o.resourceAlias, countsUp },
+          };
+        }),
+    };
+  };
+
+  /**
+   * Whispers the caster an offer to give back what an AoE cost, for each AoE that is going before it was triggered. It is
+   * not done without asking: an area that lasts, such as Darkness, is removed this way when its spell ends too.
+   *
+   * @param {object[]} links - The AoE links being removed.
+   */
+  const offerGiveBack = function (links) {
+    links
+      .filter((link) => link.spent)
+      .forEach((link) => {
+        const s = getState();
+        s.giveBack ??= { next: 1, offers: [] };
+        const { giveBack } = s;
+        const { alias, cost, name } = link.spent;
+        const id = `g${giveBack.next}`;
+        giveBack.next += 1;
+        giveBack.offers.push({ ...link.spent, id, playerID: link.casterPlayerID });
+        giveBack.offers.splice(0, giveBack.offers.length - MAX_GIVE_BACK);
+        const label = tr(SLOT_NAME.test(name) ? 'buttons.giveBackSlot' : 'buttons.giveBack');
+        const html = buildMessageCard(
+          `<div>${chatText(tr('messages.notTriggered', { alias, cost }))}</div>` +
+            buildButtonGrid([buildButton(label, `${COMMAND} giveback ${id}`)], 1),
+        );
+        sendChat(scriptName, `${link.whisperString || '/w gm'} ${html}`, null, { noarchive: true });
+      });
+  };
+
+  /**
+   * The most a resource that counts down can hold: its own max, or for spell slots the sheet's total.
+   *
+   * @param {object} offer - What was spent (charID, name).
+   * @param {object} resource - The resource as readCharacterValue found it.
+   * @returns {Promise<number>} The most, or Infinity when the sheet does not say.
+   */
+  const mostOf = async function ({ charID, name }, resource) {
+    const max = resource.attr ? Number.parseFloat(resource.attr.get('max')) : Number.NaN;
+    if (max > 0) return max;
+    const slot = SLOT_NAME.exec(name);
+    const total = slot ? Number.parseFloat((await readCharacterValue(charID, `lvl${slot[1]}_slots_total`))?.raw) : 0;
+    return total > 0 ? total : Infinity;
+  };
+
+  /**
+   * Gives back what an AoE cost. A rest since then may have given it back already, so a resource never goes past where
+   * it started.
+   *
+   * @param {object} offer - What was spent.
+   * @param {string} whisperString - Whisper prefix for the caller.
+   * @returns {Promise<boolean>} False when the sheet would not take it.
+   */
+  const giveBack = async function (offer, whisperString) {
+    const { charID, name, cost, alias, countsUp } = offer;
+    const resource = await readCharacterValue(charID, name);
+    const current = Number.parseFloat(resource?.raw);
+    if (!isNumber(current)) {
+      sayError(whisperString, tr('errors.resourceMissing', { name }));
+      return false;
+    }
+    const newVal = countsUp
+      ? Math.max(Math.min(current, 0), current - cost)
+      : Math.min(current + cost, Math.max(current, await mostOf(offer, resource)));
+    if (newVal === current) {
+      sayLine(whisperString, tr('messages.nothingToGiveBack', { alias }));
+      return true;
+    }
+    const say = (text) => sayError(whisperString, text);
+    const names = { resourceName: name, resourceAlias: alias };
+    if (!(await writeResource(charID, resource, newVal, names, say, 'errors.giveBackWrite'))) {
+      return false;
+    }
+    sayLine(whisperString, tr('messages.gaveBack', { alias, cost: Math.abs(newVal - current) }));
+    return true;
+  };
+
+  /**
+   * Handles `!smartaoe giveback <offer>`, the button of an AoE that went before it was triggered. It works once.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleGiveBackCommand = async function (msg) {
+    const { whisperString } = getCaller(msg, '/w gm');
+    const id = msg.content.trim().split(/\s+/)[2];
+    const offers = getState().giveBack?.offers ?? [];
+    const offer = offers.find((one) => one.id === id);
+    if (!offer) {
+      sayError(whisperString, tr('errors.giveBackGone'));
+      return;
+    }
+    if (msg.playerid !== 'API' && !playerIsGM(msg.playerid) && msg.playerid !== offer.playerID) {
+      sayError(whisperString, tr('errors.casterOnly'));
+      return;
+    }
+    //taken off the list before anything is waited for, so a second click finds nothing
+    offers.splice(offers.indexOf(offer), 1);
+    const done = await queueResource(`${offer.charID}|${offer.name.toLowerCase()}`, () =>
+      giveBack(offer, whisperString),
+    );
+    if (!done) offers.push(offer); //the button still works after a failed try
+  };
+
+  // ————— EVENT HANDLERS —————
+  //Move DL path to remain under source token
+
+  /**
+   * Removes AoEs that lost a token without SmartAoE being told, such as a control token deleted while the API sandbox
+   * was stopped. What is left of each goes, as it would have when the token was deleted: its drawing, turn and
+   * remaining control tokens.
+   *
+   * @param {object[]} stale - Links whose control or origin token no longer exists.
+   */
+  const removeStaleLinks = function (stale) {
+    //out of state first, so that removing a control token below does not find its link again
+    state[scriptName].links = state[scriptName].links.filter((link) => !stale.includes(link));
+    stale.forEach((link) => {
+      deleteLinkedPaths(link.pathIDs || []);
+      removeToken(link.imageTokID);
+      modifyTurnTracker('remove', '', '', '', link.controlTokID, '');
+      if (link.controlTokID !== link.originTokID) {
+        removeToken(link.controlTokID);
+      }
+      //a wall's origin is a second control token, not the caster
+      if (link.aoeType === 'wall') {
+        removeToken(link.originTokID);
+      }
+    });
+    offerGiveBack(stale);
+    log(`${scriptName}: removed ${stale.length} AoE(s) whose control or origin token no longer exists.`);
+  };
+
+  /**
+   * As getAoELinks, but only gives AoEs that still have both their tokens, and removes any found that do not.
+   *
+   * @param {string} ID - Control/origin token id, or a target token id when fromTarget is true.
+   * @param {boolean} [fromTarget=false] - Search by area overlap with the target token instead of by id.
+   * @returns {{links:object[], indices:number[]}|undefined} As getAoELinks.
+   */
+  const getLiveAoELinks = function (ID, fromTarget = false) {
+    const found = getAoELinks(ID, fromTarget);
+    const stale = (found?.links ?? []).filter(
+      (link) => !getObj('graphic', link.controlTokID) || !getObj('graphic', link.originTokID),
+    );
+    if (stale.length === 0) {
+      return found;
+    }
+    removeStaleLinks(stale);
+    return getAoELinks(ID, fromTarget);
+  };
+
+  /**
+   * 'change:graphic' handler. When a token linked to an AoE is moved, optionally snaps it to a grid intersection,
+   * plays the move sound and redraws the linked AoE(s) via updateMapWithAoE. Ignores changes that do not alter
+   * left/top.
+   *
+   * @param {object} obj - Roll20 graphic (token) after the change.
+   * @param {object} prev - Previous attribute values of the graphic (plain object).
+   * @returns {Promise<void>}
+   */
+  async function smartAoE_handleTokenChange(obj, prev) {
+    let whisperString;
+    //find all paths linked to token, returns an array of aoeLinks objects or undefined
+    //aoeLinks object looks like {links:[{aoeType, originTokID, controlTokID, pathIDs[], pageID}], indices:[]}
+
+    //only trigger when token is moved
+    if (obj.get('left') === prev.left && obj.get('top') === prev.top) {
+      return;
+    }
+
+    const tokID = obj.get('id');
+    const aoeLinks = getLiveAoELinks(tokID);
+
+    //potentially force the AoEControlToken to snap to a grid intersection or square centre for floating AoEs
+    let tempLinks = [];
+    if (aoeLinks) {
+      tempLinks = aoeLinks.links.filter((link) => {
+        return (
+          (link.forceIntersection || link.centreOnSquare) &&
+          (link.controlTokID === tokID || (link.originTokID === tokID && obj.get('name') === 'AoEControlToken'))
+        );
+      });
+    }
+
+    if (tempLinks.length > 0) {
+      snapToGrid(obj, !tempLinks[0].forceIntersection);
+    }
+
+    if (aoeLinks && obj) {
+      //optional sound fx during move
+      const trackName = aoeLinks.links[0].moveSound;
+      if (trackName !== '') {
+        whisperString = aoeLinks.links[0].whisperString || '';
+        playJukeboxTrack(trackName, whisperString);
+      }
+      updateMapWithAoE(aoeLinks);
+    }
+  }
+
+  /**
+   * The tokens that go when one of an AoE's tokens is deleted.
+   *
+   * @param {object} link - The AoE link.
+   * @param {string} tokID - The deleted token's id.
+   * @returns {string[]} Token ids; the deleted one may be among them.
+   */
+  const tokensToRemove = function (link, tokID) {
+    const ids = [];
+    //the control token goes with the source token, and with the AoE's image, but never a caster that is its own
+    //control token
+    if ((tokID === link.originTokID || tokID === link.imageTokID) && link.controlTokID !== link.originTokID) {
+      ids.push(link.controlTokID);
+    }
+    if (link.imageTokID) {
+      ids.push(link.imageTokID);
+    }
+    //for walls (for which we spawned *two* controlToks), delete the "origin tok" also
+    if (/wall/i.test(link.aoeType)) {
+      ids.push(link.originTokID);
+    }
+    return ids;
+  };
+
+  /**
+   * Whether a token was only made for its AoE: a control token, either end of a wall, or the AoE's image. A caster that
+   * is its own control token is not.
+   *
+   * @param {string} tokID - Token id.
+   * @returns {boolean} True when the token should go with its AoE.
+   */
+  const madeForAoE = (tokID) =>
+    (getAoELinks(tokID)?.links ?? []).some(
+      (link) =>
+        link.imageTokID === tokID ||
+        (link.controlTokID === tokID && link.controlTokID !== link.originTokID) ||
+        (link.originTokID === tokID && /wall/i.test(link.aoeType)),
+    );
+
+  /**
+   * Removes a token's AoEs on request (!smartremove). Nobody has deleted the token itself, so it goes too when it was
+   * only made for an AoE; a caster stays.
+   *
+   * @param {object} tok - Roll20 graphic: a caster or an AoE's own token.
+   */
+  const removeAoEsOf = function (tok) {
+    const goes = madeForAoE(tok.id);
+    deleteAoELinksAndControlToks(tok);
+    if (goes) {
+      removeToken(tok.id);
+    }
+  };
+
+  /**
+   * Tears down every AoE linked to a token: removes any turn-tracker entry for it, deletes the linked paths,
+   * splices the links out of state, removes associated control tokens (and the second token spawned for walls),
+   * and plays the delete sound.
+   *
+   * @param {object} obj - Roll20 graphic (token) being removed; may be an origin or control token.
+   */
+  const deleteAoELinksAndControlToks = function (obj) {
+    const controlToks = [];
+    const tokID = obj['id'];
+
+    //Possibly remove a value from the turn tracker
+    modifyTurnTracker('remove', '', '', '', tokID, '');
+
+    const aoeLinks = getAoELinks(obj.get('id'));
+
+    if (aoeLinks) {
+      //aoeLinks.indices.forEach((index) => {
+      for (let i = aoeLinks.indices.length - 1; i > -1; i--) {
+        //delete the linked paths and clear the the associated links arrays from the state object
+        const stateLinkIndex = aoeLinks.indices[i];
+        deleteLinkedPaths(state[scriptName].links[stateLinkIndex].pathIDs);
+
+        controlToks.push(...tokensToRemove(aoeLinks.links[i], tokID));
+
+        state[scriptName].links.splice(stateLinkIndex, 1);
+      }
+      controlToks.forEach((id) => {
+        removeToken(id);
+      });
+      offerGiveBack(aoeLinks.links);
+      const trackName = aoeLinks.links[0].deleteSound;
+      if (trackName !== '') {
+        const whisperString = aoeLinks.links[0].whisperString || '';
+        playJukeboxTrack(trackName, whisperString);
+      }
+    }
+  };
+
+  /**
+   * 'destroy:graphic' handler. Cleans up any AoE links, paths and control tokens tied to the deleted token.
+   *
+   * @param {object} obj - Roll20 graphic (token) that was destroyed.
+   */
+  const smartAoE_handleRemoveToken = function (obj) {
+    deleteAoELinksAndControlToks(obj);
+    forgetRemoved(obj.id);
+    forgetEvasion(obj.id);
+  };
+
+  // ————— CHAT COMMANDS —————
+  //Finds the token to trigger from the chat selection. In Jumpgate the AoE squares can sit on top of the
+  //control token, so clicking it may select one of the squares instead: map a selected AoE square back to
+  //its link's control token. Returns undefined when nothing usable is selected.
+
+  /**
+   * Picks the token to trigger from the chat selection. If an AoE grid square (path) is selected instead, as can
+   * happen in Jumpgate where squares sit over the control token, it maps the path back to its link's control token.
+   *
+   * @param {object[]} selected - msg.selected entries ({_type, _id}).
+   * @returns {object|undefined} Roll20 graphic to trigger, or undefined if nothing usable is selected.
+   */
+  const findTriggerToken = function (selected) {
+    if (!selected || selected.length === 0) {
+      return undefined;
+    }
+    for (const sel of selected) {
+      if (sel._type === 'graphic') {
+        const g = getObj('graphic', sel._id);
+        if (g) {
+          return g;
+        }
+      } else if (sel._type === 'path') {
+        const link = state[scriptName].links.find((l) => (l.pathIDs || []).includes(sel._id));
+        if (link) {
+          const ctl = getObj('graphic', link.controlTokID);
+          if (ctl) {
+            return ctl;
+          }
+        }
+      }
+    }
+    return undefined;
+  };
+
+  /**
+   * Handles `!smartremove [tokenID]`. Deletes the AoE links, paths and control tokens for the given token, or the
+   * first selected token if no ID is passed; whispers an error if neither is available.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleRemoveCommand = async function (msg) {
+    let tok;
+
+    const { whisperString } = getCaller(msg);
+    let tokID;
+
+    const args = msg.content.split(/\s+/);
+
+    if (args.length > 1) {
+      tokID = args[1];
+    } else if (msg.selected) {
+      tokID = msg.selected[0]._id;
+    } else {
+      sayError(whisperString, tr('errors.selectToken'));
+      return;
+    }
+
+    tok = getObj('graphic', tokID);
+    if (!tok) {
+      sayError(whisperString, tr('errors.noToken', { id: tokID }));
+      return;
+    }
+    removeAoEsOf(tok);
+  };
+
+  /**
+   * Handles `!smartquery [targetTokenID]`. Finds every AoE that covers the target token (or the first selected
+   * token) and sends `!smarttrigger controlTokenID targetTokenID` for each one, so the target alone is resolved.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleQueryCommand = async function (msg) {
+    const { whisperString } = getCaller(msg);
+    let targetTok;
+    let targetTokID;
+
+    const args = msg.content.split(/\s+/);
+
+    if (args.length > 1) {
+      targetTokID = args[1];
+    } else if (msg.selected && msg.selected.length > 0) {
+      targetTokID = msg.selected[0]._id;
+    } else {
+      sayError(whisperString, tr('errors.selectToken'));
+      return;
+    }
+    targetTok = getObj('graphic', targetTokID);
+
+    if (targetTok) {
+      const aoeLinks = getLiveAoELinks(targetTokID, true);
+
+      if (aoeLinks) {
+        aoeLinks.links.forEach((link) => {
+          sendChat('', `!smarttrigger ${link.controlTokID} ${targetTok.get('_id')}`);
+        });
+      }
+    } else {
+      sayError(whisperString, tr('errors.noToken', { id: targetTokID }));
+    }
+  };
+
+  /**
+   * Handles the buttons of results cards posted before 1.2.0, which carry the result themselves: `!smartapply
+   * --args|tokenID|"name"|bars|damage|marker|zeroHPmarker|removeAtZero|gmWhisper|whisperString`.
+   * Restores %apostrophe%/%backtick% escapes and %% as ::, applies the damage via applyDamage, adds the condition
+   * marker, and reports the result in chat (GM whisper if gmWhisper is true). "n/a" means no marker; damage is
+   * "/"-separated.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const applyFromArgs = function (msg) {
+    //Before parsing, Un-replace any temporary special character replacements made when the button event text was created
+    let args = splitBeforeFlag(msg.content.replaceAll('%apostrophe%', "'").replaceAll('%backtick%', '`'), '--args');
+    if (args.length > 1) {
+      args = args[1].split(/\|/);
+    }
+    let damageMsg = '';
+
+    const tokenID = args[1];
+    const name = args[2];
+    const bar = args[3].split(',').map((b) => b.trim());
+    const damageArr = args[4].split('/').map((e) => Number.parseInt(e));
+    const marker = args[5].replaceAll('%%', '::').replace('n/a', '') || ''; //not all commands will include status marker(s)
+    const zeroHPmarker = args[6].replaceAll('%%', '::').replace('n/a', '') || ''; //not all commands will include seroHPmarker(s)
+    const removeAtZero = args[7].includes('true');
+    const gmWhisper = args[8].includes('true');
+    const whisperString = args[9];
+
+    const token = getObj('graphic', tokenID);
+    if (token) {
+      const wasRemoved = removedLayer(tokenID) !== undefined;
+      damageMsg = applyDamage(tokenID, name, bar, damageArr, zeroHPmarker, removeAtZero);
+
+      sayLine(gmWhisper ? '/w gm' : whisperString, damageMsg);
+
+      if (marker) {
+        addStatusMarkers(tokenID, marker);
+      }
+      if (!wasRemoved && removedLayer(tokenID) !== undefined) {
+        sendRemovedCard([tokenID]);
+      }
+    } else {
+      sayError(whisperString, tr('errors.noTokenMaybeDeleted', { id: tokenID }));
+    }
+  };
+
+  /**
+   * Handles `!smartapply`: `[undo] <card> <target number|all|gm>` and `set <card> <target number> <amount|x>` from a
+   * results card, or the longer form of an older card.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleApplyCommand = async function (msg) {
+    const m = /^!smartapply\s+(undo\s+)?(r\d+)\s+(all|gm|\d+)\s*$/i.exec(msg.content);
+    if (m) {
+      handleCardButton(msg, { undo: Boolean(m[1]), cardID: m[2].toLowerCase(), which: m[3].toLowerCase() });
+      return;
+    }
+    const edit = /^!smartapply\s+set\s+(r\d+)\s+(\d+)\s+(\S+)\s*$/i.exec(msg.content);
+    if (edit) {
+      handleCardEdit(msg, { cardID: edit[1].toLowerCase(), which: edit[2], value: edit[3] });
+    } else if (msg.content.includes('--args|')) {
+      applyFromArgs(msg);
+    }
+  };
+
+  /**
+   * Handles `!smartpinggm tokenID` and `!smartpingall tokenID`. Pings the token's location and moves the view there,
+   * for all players (pingall) or only the caller (pinggm).
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handlePingCommand = async function (msg) {
+    const { whisperString } = getCaller(msg);
+
+    const args = msg.content.split(/\s+/);
+    //the chat card buttons pass the token id; typed by hand, the selected token is pinged
+    const tokenID = args[1] || msg.selected?.[0]?._id;
+    if (tokenID === undefined) {
+      sayError(whisperString, tr('errors.selectTokenToPing'));
+      return;
+    }
+
+    const token = getObj('graphic', tokenID);
+    if (token) {
+      const page = getObj('page', token.get('_pageid'));
+      if (msg.content.includes('smartpingall')) {
+        sendPing(token.get('left'), token.get('top'), page.get('_id'), msg.playerid, true);
+      } else {
+        sendPing(token.get('left'), token.get('top'), page.get('_id'), msg.playerid, true, msg.playerid);
+      }
+    } else {
+      sayError(whisperString, tr('errors.noTokenMaybeDeleted', { id: tokenID }));
+    }
+  };
+
+  /**
+   * Handles `!smartrotateorigin cw|ccw` with a token selected. Moves each linked non-floating AoE (or wall) to the
+   * next or previous candidate origin point and redraws it. "ccw" rotates counter-clockwise; anything else rotates
+   * clockwise.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleRotateOriginCommand = async function (msg) {
+    const { whisperString } = getCaller(msg);
+    const cmd = msg.content.split(/\s+/);
+    if (cmd.length <= 1) {
+      return;
+    }
+    const tok = msg.selected?.[0] ? getObj('graphic', msg.selected[0]._id) : undefined;
+    if (!tok) {
+      sayError(whisperString, tr('errors.selectTokenToRotate'));
+      return;
+    }
+    //"ccw" rotates the originPt counter-clockwise; anything else clockwise
+    const direction = /ccw/i.exec(cmd[1]) ? -1 : 1;
+    const aoeLinks = getLiveAoELinks(tok.get('id'));
+    if (!aoeLinks) {
+      return;
+    }
+    //for each link associated with selected token (could be originTok or controlTok)
+    aoeLinks.links.forEach((link, a) => {
+      //if floating AoE, rotating the origin point has no meaning (unless it is a wall, lol)
+      if (link.aoeFloat !== false && !/wall/i.exec(link.aoeType)) {
+        return;
+      }
+      //find new index (recycle through array of potential originPts)
+      const count = link.originPts.length;
+      link.originIndex = (((link.originIndex + direction) % count) + count) % count;
+
+      const oTok = getObj('graphic', link.originTokID);
+      const offsetX = link.originPts[link.originIndex].x - oTok.get('left');
+      const offsetY = link.originPts[link.originIndex].y - oTok.get('top');
+      //Re-draw this AoE only (it used to redraw every linked AoE with this one's offsets)
+      updateMapWithAoE({ links: [link], indices: [aoeLinks.indices[a]] }, false, offsetX, offsetY);
+    });
+  };
+
+  // ————— ONE AOE FOR EACH --once ID —————
+  // Several chat buttons can offer the same effect, such as one for the player who rolled and one for the GM. The ids
+  // already used are kept in state.SmartAoE.once, so that the first click places it and later ones are refused.
+
+  /** How many used ids are kept; the oldest are forgotten. */
+  const MAX_ONCE = 200;
+
+  /**
+   * Takes an id for the AoE about to be made.
+   *
+   * @param {string} id - The --once id, '' for an AoE without one.
+   * @returns {boolean} False when an AoE was already made with it.
+   */
+  const claimOnce = function (id) {
+    if (!id) return true;
+    const { once } = getState();
+    if (once.includes(id)) return false;
+    once.push(id);
+    once.splice(0, once.length - MAX_ONCE);
+    return true;
+  };
+
+  /**
+   * Gives an id back when its AoE was not made after all.
+   *
+   * @param {string} id - The --once id.
+   */
+  const releaseOnce = function (id) {
+    const s = getState();
+    s.once = s.once.filter((used) => used !== id);
+  };
+
   // ————— !smartaoe OPTIONS —————
   // Every --option of !smartaoe, its default, and how its value is read. The table replaces one long switch: each
   // entry gets the options object being built, the option's text and the context of the command.
+
+  /** How many damage formulas an AoE can have: --damageFormula1 to --damageFormula10. */
+  const MAX_DAMAGE_FORMULAS = 10;
 
   /**
    * The options of a new AoE before any --option is read.
@@ -21609,9 +24147,10 @@ const SmartAoEMod = (() => {
    * @returns {object} Default options; cardParameters is a fresh copy of the default chat card style.
    */
   const aoeDefaults = () => ({
-    whisperAll: false,
+    whisperAll: undefined, //undefined for the setting's; true whispers the caster, 'gm' the GM alone
     whisperResults: false,
     selectedID: undefined,
+    once: '', //an id only one AoE can be made with
     playerID: undefined, //which player called the script. Will determine who gets whispered results
     radius: 'variable', //maximum radius, in pixels
     sized: false, //the radius came from --size, so it is half the full width
@@ -21655,6 +24194,8 @@ const SmartAoEMod = (() => {
     damageBase2: 0,
     damageType1: '',
     damageType2: '',
+    globalDamage: undefined, //true once --globalDamage asks for the sheet's own modifiers
+    moreDamage: undefined, //formulas 3 and up by number, once one is given: { 3: { roll, formula, base, type } }
     damageBar: [1],
     conditionFail: '',
     conditionPass: '',
@@ -21716,6 +24257,28 @@ const SmartAoEMod = (() => {
   const customFormula = (param) =>
     param.replaceAll('<<', '[[').replaceAll('>>', ']]').replaceAll('a{', '@{').replaceAll(/\s+/g, '');
 
+  /** A whole number, or numbers added and taken away. A term may have a sign of its own, as in 13+-1. */
+  const SUM = /^[+-]?\d+(?:[+-]{1,2}\d+)*$/;
+
+  /**
+   * Reads a number or a simple sum. A macro such as 13+@{selected|intelligence_mod} arrives as 13+4, or as 13+-1.
+   *
+   * @param {string} param - What was typed.
+   * @returns {number} The total, or NaN when it is neither.
+   */
+  const readSum = (param) => {
+    //a space beside a sign goes; one between two numbers stays, which makes it no sum
+    const sum = param
+      .split(/([+-])/)
+      .map((part) => part.trim())
+      .join('');
+    if (!SUM.test(sum)) return Number.NaN;
+    return [...sum.matchAll(/([+-]{0,2})(\d+)/g)].reduce(
+      (total, [, signs, digits]) => total + (signs.split('-').length % 2 ? 1 : -1) * digits,
+      0,
+    );
+  };
+
   /** Reads a number with an optional unit ("30ft", "6u") into a value and the unit to convert from. */
   const sizeWithUnit = (valueKey, unitKey) => (o, param) => {
     o[valueKey] = Number.parseFloat(param);
@@ -21764,6 +24327,44 @@ const SmartAoEMod = (() => {
   /** Sets an option to whether the text means yes. */
   const yesNo = (key) => (o, param) => {
     o[key] = isYes(param);
+  };
+
+  /** What --whisperAll can say, besides yes and no. */
+  const WHISPER_ALL = { gm: 'gm', caster: true, on: true, everyone: false, off: false };
+
+  /**
+   * Reads --whisperAll: who gets the results card. A word it does not know is an error, as taking it for no would show
+   * everyone what was meant to be hidden.
+   *
+   * @param {object} o - Options being built.
+   * @param {string} param - The option text.
+   * @param {object} ctx - Includes errors (added to).
+   */
+  const readWhisperAll = function (o, param, { errors }) {
+    const word = param.toLowerCase();
+    if (isYes(word) || isNo(word)) {
+      o.whisperAll = isYes(word);
+    } else if (Object.hasOwn(WHISPER_ALL, word)) {
+      o.whisperAll = WHISPER_ALL[word];
+    } else {
+      errors.push(tr('errors.whisperAll'));
+    }
+  };
+
+  /**
+   * Reads --once. A blank id, or a placeholder an older CRL left as it was, would let through every click or only the
+   * first one ever, so both are errors.
+   *
+   * @param {object} o - Options being built.
+   * @param {string} param - The option text.
+   * @param {object} ctx - Includes errors (added to).
+   */
+  const readOnce = function (o, param, { errors }) {
+    if (param === '' || param.includes('${')) {
+      errors.push(tr('errors.once', { sample: '${rollid}' }));
+    } else {
+      o.once = param;
+    }
   };
 
   /**
@@ -21854,24 +24455,58 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Reads --damageFormula1 or 2: a <<formula>> for SmartAoE to roll, an inline roll, or a fixed number.
+   * Reads what a --damageFormula says: a <<formula>> for SmartAoE to roll, an inline roll, or a fixed number.
+   *
+   * @param {string} param - The option text.
+   * @param {object} ctx - Includes inlines, the inline rolls in the text.
+   * @returns {{formula: string}|{base: number}} The formula to roll, or the number.
+   */
+  const readDamage = function (param, ctx) {
+    if (param.includes('<<')) {
+      //custom formula, user-defined: "<<(8+?{Cast at what level?|3,0|4,1})d6>>" becomes something like "[[(8+1)d6]]"
+      return { formula: customFormula(param) };
+    }
+    if (ctx.inlines[0] === undefined) {
+      return { base: Number.parseInt(param) };
+    }
+    return { formula: `[[${decodeInlineExpression(ctx.inlines[0].expression)}]]` };
+  };
+
+  /**
+   * Makes the reader of --damageFormula1 or 2.
    *
    * @param {number} n - 1 or 2.
    * @returns {Function} The option reader.
    */
   const damageFormula = (n) => (o, param, ctx) => {
-    const d = param.toLowerCase();
-    if (d.includes('<<')) {
-      //custom formula, user-defined: "<<(8+?{Cast at what level?|3,0|4,1})d6>>" becomes something like "[[(8+1)d6]]"
-      o[`damageFormula${n}`] = customFormula(param);
-      o[`rollDamage${n}`] = true;
-    } else if (ctx.inlines[0] === undefined) {
-      o[`damageBase${n}`] = Number.parseInt(d);
+    const { formula, base } = readDamage(param, ctx);
+    if (formula === undefined) {
+      o[`damageBase${n}`] = base;
     } else {
-      o[`damageFormula${n}`] = `[[${decodeInlineExpression(ctx.inlines[0].expression)}]]`;
+      o[`damageFormula${n}`] = formula;
       o[`rollDamage${n}`] = true;
     }
   };
+
+  /** Changes one of the formulas from the third on, starting it when it is new. */
+  const setMoreDamage = function (o, n, changes) {
+    const blank = { roll: false, formula: '', base: 0, type: '' };
+    o.moreDamage = { ...o.moreDamage, [n]: { ...blank, ...o.moreDamage?.[n], ...changes } };
+  };
+
+  /** The readers of --damageFormula3 and --damageType3, and so on up to MAX_DAMAGE_FORMULAS. */
+  const MORE_DAMAGE_READERS = Object.fromEntries(
+    Array.from({ length: MAX_DAMAGE_FORMULAS - 2 }, (_unused, i) => i + 3).flatMap((n) => [
+      [
+        `damageformula${n}`,
+        (o, param, ctx) => {
+          const { formula, base } = readDamage(param, ctx);
+          setMoreDamage(o, n, formula === undefined ? { roll: false, base } : { roll: true, formula });
+        },
+      ],
+      [`damagetype${n}`, (o, param) => setMoreDamage(o, n, { type: param })],
+    ]),
+  );
 
   /** Reads --resource|attrName, cost, alias, limit. */
   const readResource = (o, param, ctx) => {
@@ -22004,6 +24639,7 @@ const SmartAoEMod = (() => {
       o.selectedID = param.trim() || undefined;
     },
     playerid: text('playerID'),
+    once: readOnce,
     radius: readRadius,
     size: readSize,
     width: sizeWithUnit('wallWidth', 'convertWidth'),
@@ -22062,9 +24698,10 @@ const SmartAoEMod = (() => {
       o.ignoreVal = ig[1];
     },
     dc: (o, param) => {
-      o.DC = Number.parseInt(param);
-      //not a number: the name of a value on the caster's sheet, looked up once the caster is known (readSaveDC)
-      o.dcAttr = Number.isNaN(o.DC) ? param.trim() : undefined;
+      o.DC = readSum(param);
+      //a word: the name of a value on the caster's sheet, looked up once the caster is known (readSaveDC). Anything else
+      //that is not a number or a sum, such as 13*2, is refused there
+      o.dcAttr = Number.isNaN(o.DC) && !/^[+-]?\d/.test(param.trim()) ? param.trim() : undefined;
       o.dcGiven = true;
     },
     nosave: (o, param) => {
@@ -22087,6 +24724,8 @@ const SmartAoEMod = (() => {
     damageformula2: damageFormula(2),
     damagetype1: text('damageType1'),
     damagetype2: text('damageType2'),
+    ...MORE_DAMAGE_READERS,
+    globaldamage: onlyYes('globalDamage'),
     conditionfail: (o, param) => {
       o.conditionFail = markerList(param);
     },
@@ -22127,7 +24766,7 @@ const SmartAoEMod = (() => {
     movesound: text('moveSound'),
     triggersound: text('triggerSound'),
     deletesound: text('deleteSound'),
-    whisperall: yesNo('whisperAll'),
+    whisperall: readWhisperAll,
     whisperresults: yesNo('whisperResults'),
     turnorder: readTurnOrder,
     tooltip: text('tooltip'),
@@ -22312,10 +24951,14 @@ const SmartAoEMod = (() => {
     if ('API' === msg.playerid) {
       //SmartAoE WAS CALLED BY ANOTHER API SCRIPT
       if (o.playerID === undefined || o.selectedID === undefined) {
-        sayError('', tr('errors.apiNeedsIds'));
+        sayError('/w gm', tr('errors.apiNeedsIds'));
         return undefined;
       }
       const p = getObj('player', o.playerID);
+      if (!p) {
+        sayError('/w gm', tr('errors.apiNoPlayer', { id: o.playerID, sample: '${playerid}' }));
+        return undefined;
+      }
       if (o.getFillColor) {
         o.aoeColor = p.get('color') + '50';
       }
@@ -22331,185 +24974,6 @@ const SmartAoEMod = (() => {
     const controlledby = o.playerID === undefined ? msg.playerid : o.playerID;
     const oTok = findCaster(o.selectedID ?? selectedToken._id, msg, controlledby, whisperString);
     return oTok && { oTok, who, controlledby };
-  };
-
-  /**
-   * The --resourceLimit to use. 2024 (Beacon) spell slots count the slots used, so lvlN_slots_expended with no limit
-   * uses the sheet's slot total.
-   *
-   * @param {string} charID - Caster's character id.
-   * @param {object} resource - The resource as readCharacterValue found it.
-   * @param {object} o - AoE options (resourceName, resourceLimit).
-   * @returns {Promise<string>} The limit as written, '' for none.
-   */
-  const defaultResourceLimit = async function (charID, resource, o) {
-    //2014 sheets keep lvlN_slots_expended as a legacy attribute holding the slots left, so they still count down
-    const slotMatch = resource.sheetName && /^lvl(\d)_slots_expended$/i.exec(o.resourceName);
-    if (o.resourceLimit === '' && slotMatch) {
-      const slotTotalName = `lvl${slotMatch[1]}_slots_total`;
-      if (await readCharacterValue(charID, slotTotalName)) return slotTotalName;
-    }
-    return o.resourceLimit;
-  };
-
-  /**
-   * Reads the limit of a resource that counts up: a number, "max" (the resource's own max) or another attribute.
-   *
-   * @param {string} charID - Caster's character id.
-   * @param {object} resource - The resource as readCharacterValue found it.
-   * @param {object} o - AoE options (resourceName, resourceLimit, resourceAlias).
-   * @param {Function} whisperResource - Whispers the caller.
-   * @returns {Promise<{ok: boolean, limit: (number|undefined)}>} ok is false when the limit cannot be read.
-   */
-  const readResourceLimit = async function (charID, resource, o, whisperResource) {
-    const resourceLimit = await defaultResourceLimit(charID, resource, o);
-    if (resourceLimit === '') {
-      return { ok: true, limit: undefined };
-    }
-    let rawLimit = resourceLimit;
-    if (!isNumber(Number(resourceLimit))) {
-      const ownName = resource.attr ? resource.attr.get('name') : resource.sheetName;
-      const limitValue =
-        resourceLimit.toLowerCase() === 'max'
-          ? await readCharacterValue(charID, ownName, 'max')
-          : await readCharacterValue(charID, resourceLimit);
-      rawLimit = limitValue ? limitValue.raw : undefined;
-    }
-    const limit = Number.parseFloat(rawLimit);
-    if (!isNumber(limit)) {
-      const shown = rawLimit ? ` (${rawLimit})` : '';
-      whisperResource(tr('errors.resourceLimit', { alias: o.resourceAlias, limit: resourceLimit, shown }), true);
-      return { ok: false, limit: undefined };
-    }
-    return { ok: true, limit };
-  };
-
-  /**
-   * Writes a resource's new value: to the legacy attribute, or to the sheet item on Beacon sheets.
-   *
-   * @param {string} charID - Caster's character id.
-   * @param {object} resource - The resource as readCharacterValue found it.
-   * @param {number} newVal - The new value.
-   * @param {object} o - AoE options (resourceName, resourceAlias).
-   * @param {Function} whisperResource - Whispers the caller.
-   * @returns {Promise<boolean>} False when the sheet would not take it.
-   */
-  const writeResource = async function (charID, resource, newVal, o, whisperResource) {
-    if (resource.attr) {
-      resource.attr.set('current', newVal);
-      return true;
-    }
-    try {
-      await setSheetItem(charID, resource.sheetName, newVal, 'current', { allowThrow: true });
-      return true;
-    } catch (err) {
-      whisperResource(tr('errors.resourceWrite', { alias: o.resourceAlias, name: o.resourceName }), true);
-      log(`${scriptName}: setSheetItem failed for ${o.resourceName}: ${err?.message ? err.message : err}`);
-      return false;
-    }
-  };
-
-  /**
-   * Works out what the caster's --resource (a spell slot, ki and so on) costs, counting down to 0 or, with a limit,
-   * up to it. Spends nothing. Whispers the reason when there is not enough.
-   *
-   * @param {object} oTok - Caster token.
-   * @param {object} o - AoE options.
-   * @param {Function} whisperResource - Whispers the caller.
-   * @returns {Promise<object|undefined>} charID, resource, newVal and the spent message; empty when there is nothing to
-   *   spend, undefined when the AoE must not be made.
-   */
-  const priceResource = async function (oTok, o, whisperResource) {
-    if (o.resourceName === '') {
-      return {};
-    }
-    const oChar = getObj('character', oTok.get('represents'));
-    if (!oChar) {
-      return {};
-    }
-    const charID = oChar.get('_id');
-    //legacy attribute object, or a sheet item on Beacon sheets (e.g. D&D 2024)
-    const resource = await readCharacterValue(charID, o.resourceName);
-    if (!resource) {
-      whisperResource(tr('errors.resourceMissing', { name: o.resourceName }), true);
-      return undefined;
-    }
-    const current = Number.parseFloat(resource.raw);
-    if (!isNumber(current)) {
-      whisperResource(tr('errors.resourceNotNumber', { name: o.resourceName, value: resource.raw }), true);
-      return undefined;
-    }
-    const { ok, limit } = await readResourceLimit(charID, resource, o, whisperResource);
-    if (!ok) {
-      return undefined;
-    }
-
-    const alias = o.resourceAlias;
-    const countsUp = limit !== undefined;
-    const newVal = countsUp ? current + o.resourceCost : current - o.resourceCost;
-    if (countsUp && newVal > limit) {
-      whisperResource(tr('errors.notEnoughUp', { alias, current, limit, cost: o.resourceCost }), true);
-      return undefined;
-    }
-    if (!countsUp && newVal < 0) {
-      whisperResource(tr('errors.notEnoughDown', { alias, current, cost: o.resourceCost }), true);
-      return undefined;
-    }
-    const spent = countsUp
-      ? tr('messages.resourceSpentUp', { alias, cost: o.resourceCost, value: newVal, limit })
-      : tr('messages.resourceSpentDown', { alias, cost: o.resourceCost, value: newVal });
-    return { charID, resource, newVal, spent };
-  };
-
-  /** The spend that is running or waiting for each character's resource, so two spends never overlap. */
-  const resourceQueues = new Map();
-
-  /**
-   * Runs a resource's look-and-spend once every earlier one for the same resource has finished, so two AoEs cast at
-   * the same moment cannot both take the last use: the second sees what the first left.
-   *
-   * @param {string} key - Character id and resource name.
-   * @param {Function} run - Resolves to the spend's result.
-   * @returns {Promise<boolean>} What run resolved to.
-   */
-  const queueResource = function (key, run) {
-    const result = (resourceQueues.get(key) ?? Promise.resolve()).then(run);
-    const settled = result.catch(() => false);
-    resourceQueues.set(key, settled);
-    settled.then(() => {
-      if (resourceQueues.get(key) === settled) resourceQueues.delete(key);
-    });
-    return result;
-  };
-
-  /**
-   * Makes the resource functions for one AoE.
-   *
-   * @param {object} oTok - Caster token.
-   * @param {object} o - AoE options.
-   * @param {string} whisperString - Whisper prefix for the caller.
-   * @returns {{check: Function, spend: Function}} Both resolve to false when the AoE must not be made (the reason is
-   *   whispered). check spends nothing; spend looks at the value again, in case it has changed since, and waits for
-   *   any other spend of the same resource to finish first.
-   */
-  const resourceFor = function (oTok, o, whisperString) {
-    const whisperResource = (msgText, isError = false) => (isError ? sayError : sayLine)(whisperString, msgText);
-    const price = () => priceResource(oTok, o, whisperResource);
-    return {
-      check: async () => (await price()) !== undefined,
-      spend: () =>
-        queueResource(`${oTok.get('represents')}|${o.resourceName.toLowerCase()}`, async () => {
-          const cost = await price();
-          if (cost?.resource === undefined) {
-            return cost !== undefined; //nothing to spend, or not enough
-          }
-          if (!(await writeResource(cost.charID, cost.resource, cost.newVal, o, whisperResource))) {
-            return false;
-          }
-          whisperResource(cost.spent);
-          return true;
-        }),
-    };
   };
 
   /**
@@ -22628,7 +25092,8 @@ const SmartAoEMod = (() => {
       sayError(ctx.whisperString, tr('errors.createFailed'));
       return false;
     }
-    if (!(await ctx.spend())) {
+    const paid = await ctx.spend();
+    if (!paid) {
       path.remove();
       return false;
     }
@@ -22638,6 +25103,7 @@ const SmartAoEMod = (() => {
     }
     makeAoELink({
       ...o,
+      spent: paid.spent,
       controlTokID: controlTok.get('_id'),
       originPt: new pt(oTok.get('left'), oTok.get('top')),
       originTokID: oTok.get('_id'),
@@ -22710,7 +25176,8 @@ const SmartAoEMod = (() => {
       sayError(ctx.whisperString, tr('errors.createFailed'));
       return false;
     }
-    if (!(await ctx.spend())) {
+    const paid = await ctx.spend();
+    if (!paid) {
       path.remove();
       removeControlToks();
       return false;
@@ -22725,6 +25192,7 @@ const SmartAoEMod = (() => {
     const originTok = controlToks.length > 1 ? controlToks[1] : origin.oTok;
     makeAoELink({
       ...o,
+      spent: paid.spent,
       controlTokID: controlToks[0].get('_id'),
       originPt: new pt(originTok.get('left'), originTok.get('top')),
       originTokID: originTok.get('_id'),
@@ -22743,7 +25211,8 @@ const SmartAoEMod = (() => {
    * @param {string[]} errors - Problems found so far (added to).
    */
   const checkImage = function (o, errors) {
-    //Roll20 drops the link of a chat button that has :// in its command, so an address may come without its https://
+    //Roll20 drops the link of a chat button whose command has a colon before any / ? or #, so an address may come
+    //without its https://
     const address = /^\w+:\/\//.test(o.aoeImage) ? o.aoeImage : 'https://' + o.aoeImage;
     const image = /d20\.io\/images\//.test(address) ? getCleanImgsrc(address) : undefined;
     if (!isCircleOrSquare(o.aoeType)) {
@@ -22849,7 +25318,7 @@ const SmartAoEMod = (() => {
    * @param {object} origin - The caster: oTok, who and controlledby.
    * @param {object} o - AoE options (sizes are converted in place).
    * @param {string} whisperString - Whisper prefix for the caller.
-   * @param {Function} spend - Pays for the AoE once it is drawn; resolves to false when that cannot be done.
+   * @param {Function} spend - Pays for the AoE once it is drawn; resolves to undefined when that cannot be done.
    * @returns {Promise<boolean>} False when the AoE was not made (the reason is whispered).
    */
   const placeAoE = async function (origin, o, whisperString, spend) {
@@ -22914,44 +25383,68 @@ const SmartAoEMod = (() => {
   };
 
   /**
+   * Reads the save DC, checks the resource, then places the AoE and pays for it.
+   *
+   * @param {object} origin - The caster, from findOrigin.
+   * @param {object} o - AoE options.
+   * @param {string} whisperString - Whisper prefix for the caller.
+   * @returns {Promise<boolean>} Whether the AoE was made; the caller has been told why not.
+   */
+  const makeAoE = async function (origin, o, whisperString) {
+    const badDC = await readSaveDC(o, origin.oTok);
+    if (badDC) {
+      sayError(whisperString, badDC);
+      return false;
+    }
+
+    o.aoeLayer = chooseLayer(o.aoeLayer);
+
+    //the resource is checked first but spent only once the AoE is drawn, so one that cannot be made costs nothing
+    const resource = resourceFor(origin.oTok, o, whisperString);
+    return (await resource.check()) && (await placeAoE(origin, o, whisperString, resource.spend));
+  };
+
+  /**
    * Handles `!smartaoe {{ --param|value ... }}`. Reads the AoE definition, finds the caster token (selected or via
    * --selectedID/--playerID when called by another script), and checks any resource. It then spawns the control token(s)
    * from the controlTokName character's default token (or uses the caster for "self"), draws the first square, spends
    * the resource and stores the link in state. Also applies a caster condition and plays the spawn sound.
    *
    * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
+   * @returns {Promise<boolean>} Whether the AoE was made; the caller has been told why not.
    */
   const handleCreateAoeCommand = async function (msg) {
     const caller = getCaller(msg);
-    const { whisperString } = caller;
+    let { whisperString } = caller;
     const player = getObj('player', msg.playerid); //for --aoeColor|player
     const { options: o, errors } = readAoeOptions(parseArgs(msg), { msg, player, whisperString });
 
     const origin = findOrigin(msg, o, caller);
     if (!origin) {
-      return;
+      return false;
     }
     const { oTok } = origin;
+    if (msg.playerid === 'API') {
+      whisperString = `/w "${origin.who}"`; //the player it was sent for, not everyone
+    }
     checkOptions(o, errors);
     if (errors.length > 0) {
       sayError(whisperString, errors.join(' '));
-      return;
+      return false;
     }
 
-    const badDC = await readSaveDC(o, oTok);
-    if (badDC) {
-      sayError(whisperString, badDC);
-      return;
+    //claimed before anything is waited for, so two clicks at the same moment can't both place it
+    if (!claimOnce(o.once)) {
+      sayError(whisperString, tr('errors.alreadyPlaced'));
+      return false;
     }
-
-    o.aoeLayer = chooseLayer(o.aoeLayer);
-
-    //the resource is checked first but spent only once the AoE is drawn, so one that cannot be made costs nothing
-    const resource = resourceFor(oTok, o, whisperString);
-    if (!(await resource.check()) || !(await placeAoE(origin, o, whisperString, resource.spend))) {
-      return;
+    let made = false;
+    try {
+      made = await makeAoE(origin, o, whisperString);
+    } finally {
+      if (!made) releaseOnce(o.once); //the button still works after a failed try
     }
+    if (!made) return false;
 
     if (o.casterCondition && !o.casterConditionOnFail) {
       addStatusMarkers(oTok.get('_id'), o.casterCondition);
@@ -22960,6 +25453,7 @@ const SmartAoEMod = (() => {
     if (o.spawnSound !== '') {
       playJukeboxTrack(o.spawnSound, whisperString);
     }
+    return true;
   };
 
   // ————— INSTALL —————
@@ -23253,6 +25747,109 @@ const SmartAoEMod = (() => {
     }
   }
 
+  // ————— SPELL SLOTS FOR SPELL TEMPLATES (--slot) —————
+  // `!smartaoe spell <name> --slot|3` spends a spell slot as --resource|lvl3_slots_expended does, and --slot|ask asks
+  // which one. Only the spell templates know a spell's level, so --slot is read here and not with the other options.
+
+  /** The highest level of spell slot. */
+  const MAX_LEVEL = 9;
+
+  /** How many unanswered questions are kept; the oldest are forgotten. */
+  const MAX_ASKS = 30;
+
+  /** The answers that spend no slot. */
+  const NO_SLOT = new Set(['none', 'no', '0']);
+
+  /** The slot levels a spell can be cast with. */
+  const levelsOf = (spell) => Array.from({ length: MAX_LEVEL + 1 - spell.level }, (_, i) => spell.level + i);
+
+  /**
+   * The --slot parameter of a spell's button, asking which slot to use when the button is clicked.
+   *
+   * @param {object} spell - Template with a level.
+   * @returns {string} The parameter.
+   */
+  const slotQuestion = function (spell) {
+    const levels = levelsOf(spell).map((level) => `${queryText(tr('slots.level', { level }))},${level}`);
+    return `--slot|?{${queryText(tr('slots.question', { name: spell.name }))}|${[
+      ...levels,
+      `${queryText(tr('slots.none'))},none`,
+    ].join('|')}}`;
+  };
+
+  /**
+   * Reads --slot from a spell template's extra parameters and puts the --resource it stands for in its place. The last
+   * --slot counts, as with every other parameter.
+   *
+   * @param {string} extra - The parameters typed after the spell's name.
+   * @param {object} spell - Template.
+   * @returns {{params: string, ask: boolean, error: string}} The parameters without --slot, whether to ask which slot,
+   *   and what is wrong with it.
+   */
+  const readSlot = function (extra, spell) {
+    let slot;
+    const parts = extra
+      .replaceAll('<br/>\n', ' ')
+      .split(/\s(?=--)/)
+      .filter((part) => {
+        const [option, value = ''] = part.split('|');
+        if (option.trim().toLowerCase() !== '--slot') return true;
+        slot = value.trim().toLowerCase();
+        return false;
+      });
+    const answer = (more) => ({ params: parts.join(' '), ask: false, error: '', ...more });
+    if (slot === undefined || NO_SLOT.has(slot)) return answer();
+    if (slot === 'ask') return answer({ ask: spell.level !== undefined });
+    if (spell.level === undefined) return answer({ error: tr('errors.slotNotUsed', { name: spell.name }) });
+    const level = Number(slot);
+    if (!levelsOf(spell).includes(level)) {
+      return answer({ error: tr('errors.slotLevel', { name: spell.name, level: spell.level }) });
+    }
+    parts.push(`--resource|lvl${level}_slots_expended,1,${tr('slots.slots', { level })}`);
+    return answer();
+  };
+
+  /** The questions waiting for an answer: id to the command that asked. They are forgotten when the sandbox restarts. */
+  const asks = new Map();
+  let nextAsk = 1;
+
+  /**
+   * Asks which slot to use, for a command with --slot|ask, in a card with a button for each.
+   *
+   * @param {object} msg - The command, whose own rolls and selection are kept for the answer.
+   * @param {object} spell - Template with a level.
+   * @param {string} whisperString - Who to ask.
+   * @param {string} [playerID] - The player who may answer, besides the GM.
+   */
+  const askForSlot = function (msg, spell, whisperString, playerID) {
+    //the time makes an id from before a restart different from one after it
+    const id = `${Date.now().toString(36)}-${nextAsk}`;
+    nextAsk += 1;
+    asks.set(id, { msg, playerID });
+    if (asks.size > MAX_ASKS) asks.delete(asks.keys().next().value);
+    const command = (answer) => `${COMMAND} slot ${id} ${answer}`;
+    const buttons = [
+      ...levelsOf(spell).map((level) => buildButton(tr('slots.level', { level }), command(level))),
+      buildSecondaryButton(tr('slots.none'), command('none')),
+    ];
+    const body = `<div>${chatText(tr('slots.question', { name: spell.name }))}</div>${buildButtonGrid(buttons, 3)}`;
+    sendChat(scriptName, `${whisperString} ${buildCard(spell.name, body)}`, null, { noarchive: true });
+  };
+
+  /**
+   * Finds a question that is still waiting.
+   *
+   * @param {string} id - The question's id.
+   * @returns {{msg: object, playerID: string}|undefined} The question.
+   */
+  const findAsk = (id) => asks.get(id);
+
+  /** Stops a question from being answered again. */
+  const closeAsk = (id) => asks.delete(id);
+
+  /** Lets a question be answered again, when its AoE was not made after all. */
+  const reopenAsk = (id, ask) => asks.set(id, ask);
+
   // ————— MENU, SETTINGS, SPELL TEMPLATES AND HELP COMMANDS —————
   // `!smartaoe menu | spells | spell | set | help` (and `!smarthelp`). A `!smartaoe` with --parameters still creates
   // an AoE (create.js).
@@ -23425,19 +26022,24 @@ const SmartAoEMod = (() => {
         return;
       }
       if (key === 'language' || key === 'spellRules') installHandout();
+      if (key === 'useTokenMod' && getConfig().useTokenMod && !hasTokenMod()) {
+        sayError(whisperString, tr('errors.noTokenMod'));
+      }
     }
     sendSettingsMenu(msg);
   };
 
   /**
-   * Builds one spell template's button for the menu: its name (⟳ when it lasts) and its shape as the tooltip.
+   * Builds one spell template's button for the menu: its name (⟳ when it lasts) and its shape as the tooltip. With the
+   * Spell slots setting on, clicking it asks which slot to spend.
    *
    * @param {object} spell - Template.
    * @param {string} rules - '2014' or '2024'.
    * @returns {object} Button.
    */
   const spellButton = function (spell, rules) {
-    return buildSecondaryButton(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, `${COMMAND} spell ${spell.key}`, {
+    const slot = spell.level !== undefined && getConfig().spellSlots ? ` ${slotQuestion(spell)}` : '';
+    return buildSecondaryButton(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, `${COMMAND} spell ${spell.key}${slot}`, {
       title: spellShapeText(spell, rules, getConfig().language),
     });
   };
@@ -23522,10 +26124,11 @@ const SmartAoEMod = (() => {
 
   /**
    * Handles `!smartaoe spell <name> [--param|value …]`: creates the template's AoE for the selected token, with the
-   * GM's default parameters and then the extra ones after the template's own (the last of each one wins).
+   * GM's default parameters and then the extra ones after the template's own (the last of each one wins). --slot spends a
+   * spell slot, or asks which one (slots.js).
    *
    * @param {object} msg - Roll20 chat message.
-   * @returns {Promise<void>}
+   * @returns {Promise<boolean>} Whether the AoE was made.
    */
   const handleSpellCommand = async function (msg) {
     const { whisperString } = getCaller(msg);
@@ -23536,12 +26139,48 @@ const SmartAoEMod = (() => {
     const spell = findSpellTemplate(name);
     if (!spell) {
       sayError(whisperString, tr('spells.unknown', { name }));
-      return;
+      return false;
+    }
+    const slot = readSlot(extra, spell);
+    if (slot.error) {
+      sayError(whisperString || '/w gm', slot.error);
+      return false;
+    }
+    if (slot.ask) {
+      //another Mod names the player it casts for
+      const playerID = msg.playerid === 'API' ? /--playerid\s*\|\s*([^\s|]+)/i.exec(extra)?.[1] : msg.playerid;
+      askForSlot(msg, spell, getCaller({ playerid: playerID }, '/w gm').whisperString, playerID);
+      return false;
     }
     //one line: the parser only unwraps {{ }} that has no line breaks inside
     const params = spellParameterLines(spell, getConfig().spellRules).join(' ');
     const { defaultParameters } = getConfig();
-    await handleCreateAoeCommand({ ...msg, content: `${COMMAND} ${params} ${defaultParameters} ${extra}`.trim() });
+    const content = `${COMMAND} ${params} ${defaultParameters} ${slot.params}`.trim();
+    return handleCreateAoeCommand({ ...msg, content });
+  };
+
+  /**
+   * Handles `!smartaoe slot <question> <level|none>`, the buttons of the card that asks which slot to use: runs the
+   * command that asked, with the answer. A question can be answered until its AoE is made.
+   *
+   * @param {object} msg - Roll20 chat message.
+   * @returns {Promise<void>}
+   */
+  const handleSlotCommand = async function (msg) {
+    const { whisperString } = getCaller(msg, '/w gm');
+    const [, id, answer] = commandWords(msg);
+    const ask = findAsk(id);
+    if (!ask) {
+      sayError(whisperString, tr('errors.slotGone'));
+      return;
+    }
+    if (!fromGM(msg) && msg.playerid !== ask.playerID) {
+      sayError(whisperString, tr('errors.casterOnly'));
+      return;
+    }
+    closeAsk(id); //before anything is waited for, so a second click can't place another
+    const content = `${ask.msg.content.trimEnd()} --slot|${answer}`;
+    if (!(await handleSpellCommand({ ...ask.msg, content }))) reopenAsk(id, ask);
   };
 
   /**
@@ -23679,6 +26318,8 @@ const SmartAoEMod = (() => {
     removed: handleRemovedCommand,
     spells: handleSpellsCommand,
     spell: handleSpellCommand,
+    slot: handleSlotCommand,
+    giveback: handleGiveBackCommand,
     set: handleSetCommand,
     settings: handleSetCommand,
     help: handleHelpCommand,
@@ -23763,6 +26404,37 @@ const SmartAoEMod = (() => {
     return sent;
   };
 
+  // ————— GLOBAL DAMAGE MODIFIERS OF THE D&D 5E (2014) SHEET (--globalDamage) —————
+  // A player ticks features such as Rage or Hex under Global Damage Modifiers on this sheet, and the sheet adds the ticked
+  // ones to its attacks and spells. The 2024 sheet has nothing like it that a Mod is known to be able to read.
+
+  /** One field of a modifier: repeating_damagemod_<row id>_global_damage_<field>. A row id can have a _ in it. */
+  const ROW_FIELD = /^repeating_damagemod_(.+)_global_damage_(active_flag|damage|type)$/i;
+
+  /**
+   * The damage of the global damage modifiers ticked on a character's sheet.
+   *
+   * @param {string|undefined} charID - Roll20 character ID.
+   * @returns {Promise<{formula: string, type: string}[]>} One roll for each; type is blank when the sheet gives none.
+   */
+  const activeDamageModifiers = async function (charID) {
+    if (!charID) return [];
+    const rows = {};
+    findObjs({ _type: 'attribute', _characterid: charID }).forEach((attr) => {
+      const [, row, field] = ROW_FIELD.exec(attr.get('name')) ?? [];
+      if (!row) return;
+      rows[row] ??= {};
+      rows[row][field.toLowerCase()] = String(attr.get('current') ?? '').trim();
+    });
+    const active = Object.values(rows).filter((row) => row.active_flag === '1' && row.damage);
+    return Promise.all(
+      active.map(async ({ damage, type = '' }) => ({
+        formula: `[[${await replaceAttributes(damage, charID)}]]`,
+        type,
+      })),
+    );
+  };
+
   // ————— CHAT CARD OUTPUT —————
 
   /**
@@ -23839,58 +26511,45 @@ const SmartAoEMod = (() => {
    * Builds the damage section of the chat card from the rolled damage results. Every roll with a non-zero result is
    * shown, so damage 2 still appears when damage 1 is absent.
    *
-   * @param {object[]} damageRolls - Damage roll results, each with styled_1 (inline-roll HTML) and result_1 (array of
-   *   totals).
-   * @param {object} aoeLink - AoE link object from state; supplies damageType1/damageType2 and cardParameters.
+   * @param {object[]} damageRolls - Damage roll results, each with styled_1 (inline-roll HTML), result_1 (array of
+   *   totals) and type (the damage type).
+   * @param {object} aoeLink - AoE link object from state; supplies cardParameters.
    * @returns {string} HTML for the damage row, or '' when there is no damage to show.
    */
   const buildDamageRows = function (damageRolls, aoeLink) {
-    const shown = damageRolls
-      .map((r, idx) => {
-        return {
-          styled: r.styled_1,
-          type: idx === 0 ? aoeLink.damageType1 : aoeLink.damageType2,
-          value: r.result_1 ? r.result_1[0] : 0,
-        };
-      })
-      .filter((r) => r.value);
-    if (shown.length === 0) {
-      return '';
-    }
-    const second = shown[1] || { styled: '', type: '' };
-    return buildDamageRow(aoeLink.cardParameters, shown[0].styled, shown[0].type, second.styled, second.type);
+    const shown = damageRolls.filter((r) => r.result_1?.[0]).map((r) => ({ styled: r.styled_1, type: r.type }));
+    return shown.length === 0 ? '' : buildDamageTable(aoeLink.cardParameters, shown);
   };
 
+  /** How many damage rolls the card has room for side by side. */
+  const DAMAGE_COLUMNS = 2;
+
   /**
-   * Builds a one-row HTML table showing one or two damage rolls with their damage types.
+   * Builds the HTML table of the damage rolls with their damage types, two to a row. One left over takes a whole row.
    *
    * @param {object} cardParameters - Chat card style settings used to fill placeholders.
-   * @param {string} damRoll1 - Inline-roll HTML for the first damage roll.
-   * @param {string} damType1 - Damage type label for the first roll.
-   * @param {string} [damRoll2=''] - Inline-roll HTML for the second damage roll; omitted from the row when empty.
-   * @param {string} [damType2=''] - Damage type label for the second roll.
-   * @returns {string} HTML table for the damage row.
+   * @param {{styled: string, type: string}[]} rolls - Inline-roll HTML and damage type of each roll.
+   * @returns {string} HTML table.
    */
-  const buildDamageRow = function (cardParameters, damRoll1, damType1, damRoll2 = '', damType2 = '') {
-    const damageCell = (roll, type) =>
-      `<td style="padding:3px;vertical-align:middle;text-align:center;font-weight:bold;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
+  const buildDamageTable = function (cardParameters, rolls) {
+    const damageCell = ({ styled, type }, span) =>
+      `<td${span} style="padding:3px;vertical-align:middle;text-align:center;font-weight:bold;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
       `<span>${escapeHtml(tr('card.dmg'))}</span>` +
-      ` ${roll} ` +
+      ` ${styled} ` +
       `<span>${setApart(type)}</span>` +
       `</td>`;
 
-    let rowData = damageCell(damRoll1, damType1);
-    if (damRoll2 !== '') {
-      rowData = rowData + damageCell(damRoll2, damType2);
+    const rows = [];
+    for (let i = 0; i < rolls.length; i += DAMAGE_COLUMNS) {
+      const row = rolls.slice(i, i + DAMAGE_COLUMNS);
+      const span = i > 0 && row.length < DAMAGE_COLUMNS ? ` colspan="${DAMAGE_COLUMNS}"` : '';
+      const cells = row.map((roll) => damageCell(roll, span)).join('');
+      rows.push(`<tr style="background: !{tablebgcolor}; text-align:center">${cells}</tr>`);
     }
-
-    let output =
+    const output =
       `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface};border-bottom:1px solid #4f6276">` +
-      `<tr style="background: !{tablebgcolor}; text-align:center">${rowData}</tr>` +
-      `</table>`;
-
-    output = replaceStyleInformation(output, cardParameters);
-    return output;
+      `${rows.join('')}</table>`;
+    return replaceStyleInformation(output, cardParameters);
   };
 
   /**
@@ -24240,6 +26899,22 @@ const SmartAoEMod = (() => {
     return part;
   };
 
+  /**
+   * Who gets an AoE's results: its own --whisperAll, or else the setting.
+   *
+   * @param {object} link - The AoE link.
+   * @returns {{gmOnly: boolean, whisperString: string}} Whether they are the GM's alone, and the whisper prefix of the
+   *   results card, '' for a public one.
+   */
+  const resultsAudience = function ({ whisperAll, whisperString }) {
+    const { resultsTo } = getConfig();
+    if (whisperAll === 'gm' || (whisperAll === undefined && resultsTo === 'gm')) {
+      return { gmOnly: true, whisperString: '/w gm' };
+    }
+    const caster = whisperAll ?? resultsTo === 'caster';
+    return { gmOnly: false, whisperString: caster ? whisperString || '' : '' };
+  };
+
   /** What is left of one damage type after the rules applied so far. */
   const amountOf = (part) => part.steps.at(-1)?.amount ?? part.rolled;
 
@@ -24250,7 +26925,12 @@ const SmartAoEMod = (() => {
    * @returns {boolean} True when there is nothing to roll.
    */
   const rollsNothing = (link) =>
-    link.noSave === true && !link.rollDamage1 && !link.rollDamage2 && !link.damageBase1 && !link.damageBase2;
+    link.noSave === true &&
+    !link.rollDamage1 &&
+    !link.rollDamage2 &&
+    !link.damageBase1 &&
+    !link.damageBase2 &&
+    !Object.values(link.moreDamage ?? {}).some(({ roll, base }) => roll || base);
 
   /**
    * Works out one target's result, once: its save, the damage of each type after resistances, the save rule and Evasion,
@@ -24266,10 +26946,7 @@ const SmartAoEMod = (() => {
   const resolveTarget = function (o, damageRolls, aoeLink, card) {
     const RVI = []; //Resistances, Vulnerabilities, Immunities
     const saveRoll = countedSaveRoll(o, RVI);
-    const parts = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1, o, aoeLink, RVI)];
-    if (damageRolls.length > 1) {
-      parts.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2, o, aoeLink, RVI));
-    }
+    const parts = damageRolls.map((roll) => applyRVI(lineTotal(roll.result_1), roll.type, o, aoeLink, RVI));
 
     const success = saveRoll >= o.DC;
     const { damages, note, reasons } = damageAfterSave(o.id, parts.map(amountOf), success, aoeLink);
@@ -24283,7 +26960,7 @@ const SmartAoEMod = (() => {
       name = tr('card.unnamed', { n: cardCounters.targets });
     }
 
-    const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true;
+    const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true || resultsAudience(aoeLink).gmOnly;
     const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
     card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, applied: null });
     const index = card.targets.length - 1;
@@ -24310,7 +26987,7 @@ const SmartAoEMod = (() => {
 
   /**
    * Takes the rolled saving throws, works out and stores each target's result, applies any caster condition, sends the
-   * public results card and the GM's own for hidden targets, and with --autoApply applies the results.
+   * public results card and the GM's own for hidden targets (or one card for the GM alone), and with --autoApply applies the results.
    *
    * @param {object[][]} messages - sendChat callback messages for the save rolls, one per target.
    * @param {object[]} damageRolls - Formatted damage roll entries.
@@ -24318,7 +26995,7 @@ const SmartAoEMod = (() => {
    * @param {object} aoeLink - AoE link from state.
    */
   const processFinalMessages = function (messages, damageRolls, tokenRolls, aoeLink) {
-    const whisperString = aoeLink.whisperAll ? aoeLink.whisperString || '' : '';
+    const { gmOnly, whisperString } = resultsAudience(aoeLink);
     const card = newCard(aoeLink, whisperString);
 
     attachRollResults(messages, tokenRolls);
@@ -24340,8 +27017,9 @@ const SmartAoEMod = (() => {
         .filter((r) => r.gm === gm)
         .map((r) => r.output)
         .join('');
-    const publicSaveRolls = rowsFor(false);
-    const gmSaveRolls = rowsFor(true);
+    //results for the GM alone are all on the main card, which is whispered
+    const publicSaveRolls = rowsFor(gmOnly);
+    const gmSaveRolls = gmOnly ? '' : rowsFor(true);
     const applyAll = (scope, rows) => (aoeLink.autoApply || !rows ? '' : cardCommand(card, scope));
 
     const notes = [
@@ -24351,7 +27029,13 @@ const SmartAoEMod = (() => {
     const descRow = buildDescRow(notes.filter(Boolean).join('<br>'), aoeLink.cardParameters);
     const publicOutput =
       outputNew +
-      buildTableBody(saveHeaderRow, publicSaveRolls, descRow, aoeLink.cardParameters, applyAll('all', publicSaveRolls));
+      buildTableBody(
+        saveHeaderRow,
+        publicSaveRolls,
+        descRow,
+        aoeLink.cardParameters,
+        applyAll(gmOnly ? 'gm' : 'all', publicSaveRolls),
+      );
 
     //public output
     sendChat(scriptName, `${whisperString} ${publicOutput}`);
@@ -24374,12 +27058,13 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Posts a public chat message reporting an error that happened while processing rolls.
+   * Reports an error that happened while processing rolls, to whoever would have had the results.
    *
    * @param {*} err - Error or message from the failed roll promise.
+   * @param {object} aoeLink - The AoE link.
    */
-  const sendErrorMessage = function (err) {
-    sayError('', tr('errors.rollsFailed', { message: err?.message ?? err }));
+  const sendErrorMessage = function (err, aoeLink) {
+    sayError(resultsAudience(aoeLink).whisperString, tr('errors.rollsFailed', { message: err?.message ?? err }));
   };
 
   /**
@@ -24387,14 +27072,13 @@ const SmartAoEMod = (() => {
    * if there are no targets, sends the damage-only chat card. Mutates damageRolls.
    *
    * @param {object[][]} messages - sendChat callback messages for the damage rolls.
-   * @param {object[]} damageRolls - Damage roll entries ({formula}) to populate.
+   * @param {object[]} damageRolls - Damage roll entries ({formula, type}) to populate.
    * @param {object[]} tokenRolls - Target entries from processTokenRolls.
    * @param {object} aoeLink - AoE link from state (card parameters, whisper settings, etc.).
    */
   const processMessagesMaster = function (messages, damageRolls, tokenRolls, aoeLink) {
     //takes all the rolls that were processed thru the Roll20 die roller for all tokens and formats them.
     //   then, we will format the final chat output
-    let whisperString = '';
     attachRollResults(messages, damageRolls);
 
     if (tokenRolls.length > 0) {
@@ -24408,7 +27092,7 @@ const SmartAoEMod = (() => {
         ),
       )
         .then(async (messages) => processFinalMessages(messages, damageRolls, tokenRolls, aoeLink))
-        .catch((err) => sendErrorMessage(err));
+        .catch((err) => sendErrorMessage(err, aoeLink));
     } else {
       let output = buildTitle(aoeLink.cardParameters);
       const damageOutput = buildDamageRows(damageRolls, aoeLink);
@@ -24419,10 +27103,7 @@ const SmartAoEMod = (() => {
         const descRow = buildDescRow(aoeLink.cardParameters.descriptiontext, aoeLink.cardParameters);
         output = output + buildTableBody('', '', descRow, aoeLink.cardParameters);
 
-        if (aoeLink.whisperAll) {
-          whisperString = aoeLink.whisperString;
-        }
-        sendChat(scriptName, `${whisperString} ${output}`);
+        sendChat(scriptName, `${resultsAudience(aoeLink).whisperString} ${output}`);
       }
     }
   };
@@ -24569,20 +27250,39 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * The damage rolls for an AoE: formula 1 always, formula 2 when it is a roll or a number other than 0. Each may be
-   * a roll or a plain number, independently (formula 2 used to be dropped unless both were rolls).
+   * The damage rolls for an AoE: formula 1 always, and each later one when it is a roll or a number other than 0. Each
+   * may be a roll or a plain number, independently, and keeps its own damage type.
    *
    * @param {object} link - The AoE link.
-   * @returns {{formula: string}[]} The rolls to send.
+   * @returns {{formula: string, type: string}[]} The rolls to send.
    */
   const damageRollsFor = function (link) {
-    const damageRolls = [{ formula: link.rollDamage1 ? link.damageFormula1 : baseDamageFormula(link.damageBase1) }];
-    if (link.rollDamage2) {
-      damageRolls.push({ formula: link.damageFormula2 });
-    } else if (Number.isFinite(link.damageBase2) && link.damageBase2 !== 0) {
-      damageRolls.push({ formula: baseDamageFormula(link.damageBase2) });
-    }
-    return damageRolls;
+    const first = link.rollDamage1 ? link.damageFormula1 : baseDamageFormula(link.damageBase1);
+    const later = [
+      { roll: link.rollDamage2, formula: link.damageFormula2, base: link.damageBase2, type: link.damageType2 },
+      ...Object.values(link.moreDamage ?? {}), //formulas 3 and up, in order; none in an AoE from before 1.5.0
+    ].filter(({ roll, base }) => roll || (Number.isFinite(base) && base !== 0));
+    return [
+      { formula: first, type: link.damageType1 },
+      ...later.map(({ roll, formula, base, type }) => ({ formula: roll ? formula : baseDamageFormula(base), type })),
+    ];
+  };
+
+  /**
+   * The damage the caster's sheet adds to an AoE with --globalDamage: none for healing, or when the AoE does no damage.
+   * One without a type of its own has the type of the first formula.
+   *
+   * @param {object} link - The AoE link.
+   * @param {{formula: string, type: string}[]} rolls - The AoE's own damage.
+   * @returns {Promise<{formula: string, type: string}[]>} The rolls to add.
+   */
+  const sheetDamageFor = async function (link, rolls) {
+    const [{ formula, type }] = rolls;
+    const heals = link.rollDamage1 ? /^\[\[\s*-/.test(formula) : link.damageBase1 < 0;
+    const harmless = !link.rollDamage1 && !link.damageBase1 && rolls.length === 1;
+    if (!link.globalDamage || heals || harmless) return [];
+    const added = await activeDamageModifiers(getObj('graphic', link.originTokID)?.get('represents'));
+    return added.map((roll) => ({ ...roll, type: roll.type || type }));
   };
 
   /**
@@ -24620,14 +27320,16 @@ const SmartAoEMod = (() => {
       whisperNotice(ctx.whisperString, tr('messages.moveFirst'));
       return false;
     }
+    delete link.spent; //the spell has been cast, so its cost is not offered back
     const toks = await tokensInRange(candidates, link);
     measureOverlap(link, toks, ctx);
-    const damageRolls = damageRollsFor(link);
+    const ownRolls = damageRollsFor(link);
+    const damageRolls = [...ownRolls, ...(await sheetDamageFor(link, ownRolls))];
     const tokenRolls = await rollTargets(toks, link);
 
     Promise.all(damageRolls.map((o) => new Promise((resolve) => sendChat('', `${o.formula}`, resolve))))
       .then(async (messages) => processMessagesMaster(messages, damageRolls, tokenRolls, link))
-      .catch((err) => sendErrorMessage(err));
+      .catch((err) => sendErrorMessage(err, link));
     return true;
   };
 

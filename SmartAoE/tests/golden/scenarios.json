@@ -149,7 +149,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0186 path 35,175 70x70 #0e04dd007075",
    "-id0187 path 35,245 70x70 #0e04dd007075",
@@ -213,9 +213,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -266,8 +269,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238] #06552830444d card#df3e78ca4491"
+    "circle -id0004 -id0092 [-id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238] #8dc8b0673773 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -428,7 +432,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0394 path -175,105 70x70 #0e04dd007075",
    "-id0395 path -175,175 70x70 #0e04dd007075",
@@ -596,9 +600,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -671,8 +678,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492 -id0493 -id0494 -id0495 -id0496 -id0497 -id0498 -id0499 -id0500 -id0501 -id0502 -id0503 -id0504 -id0505 -id0506 -id0507 -id0508 -id0509 -id0510 -id0511 -id0512 -id0513 -id0514 -id0515 -id0516 -id0517 -id0518 -id0519 -id0520 -id0521 -id0522 -id0523 -id0524 -id0525 -id0526 -id0527 -id0528 -id0529 -id0530 -id0531 -id0532 -id0533 -id0534 -id0535 -id0536 -id0537 -id0538 -id0539 -id0540 -id0541 -id0542 -id0543 -id0544 -id0545 -id0546 -id0547 -id0548 -id0549 -id0550] #eee9748b3712 card#df3e78ca4491"
+    "circle -id0004 -id0092 [-id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492 -id0493 -id0494 -id0495 -id0496 -id0497 -id0498 -id0499 -id0500 -id0501 -id0502 -id0503 -id0504 -id0505 -id0506 -id0507 -id0508 -id0509 -id0510 -id0511 -id0512 -id0513 -id0514 -id0515 -id0516 -id0517 -id0518 -id0519 -id0520 -id0521 -id0522 -id0523 -id0524 -id0525 -id0526 -id0527 -id0528 -id0529 -id0530 -id0531 -id0532 -id0533 -id0534 -id0535 -id0536 -id0537 -id0538 -id0539 -id0540 -id0541 -id0542 -id0543 -id0544 -id0545 -id0546 -id0547 -id0548 -id0549 -id0550] #4854cda5ddbd card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -833,7 +841,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0186 path 35,175 70x70 #0e04dd007075",
    "-id0187 path 35,245 70x70 #0e04dd007075",
@@ -897,9 +905,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -950,8 +961,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238] #06552830444d card#df3e78ca4491"
+    "circle -id0004 -id0092 [-id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238] #8dc8b0673773 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -1112,7 +1124,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -1160,9 +1172,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -1224,8 +1239,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #5e7d160f83a8 card#df3e78ca4491"
+    "circle -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #349d0769cd90 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -1386,7 +1402,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0360 path 105,175 70x70 #0e04dd007075",
    "-id0361 path 105,245 70x70 #0e04dd007075",
@@ -1530,9 +1546,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -1605,8 +1624,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0360 -id0361 -id0362 -id0363 -id0364 -id0365 -id0366 -id0367 -id0368 -id0369 -id0370 -id0371 -id0372 -id0373 -id0374 -id0375 -id0376 -id0377 -id0378 -id0379 -id0380 -id0381 -id0382 -id0383 -id0384 -id0385 -id0386 -id0387 -id0388 -id0389 -id0390 -id0391 -id0392 -id0393 -id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492] #894b5e445d31 card#df3e78ca4491"
+    "circle -id0004 -id0092 [-id0360 -id0361 -id0362 -id0363 -id0364 -id0365 -id0366 -id0367 -id0368 -id0369 -id0370 -id0371 -id0372 -id0373 -id0374 -id0375 -id0376 -id0377 -id0378 -id0379 -id0380 -id0381 -id0382 -id0383 -id0384 -id0385 -id0386 -id0387 -id0388 -id0389 -id0390 -id0391 -id0392 -id0393 -id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492] #841e7ff2fcd8 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -1767,7 +1787,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -1815,9 +1835,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -1879,8 +1902,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #5e7d160f83a8 card#df3e78ca4491"
+    "circle -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #349d0769cd90 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -2041,7 +2065,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0170 path 35,245 70x70 #0e04dd007075",
    "-id0171 path 35,315 70x70 #0e04dd007075",
@@ -2097,9 +2121,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -2150,8 +2177,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcircle -id0004 -id0092 [-id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214] #b8a887e788df card#df3e78ca4491"
+    "PFcircle -id0004 -id0092 [-id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214] #2ec5a5fd292f card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -2312,7 +2340,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0338 path -175,245 70x70 #0e04dd007075",
    "-id0339 path -175,315 70x70 #0e04dd007075",
@@ -2456,9 +2484,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -2531,8 +2562,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcircle -id0004 -id0092 [-id0338 -id0339 -id0340 -id0341 -id0342 -id0343 -id0344 -id0345 -id0346 -id0347 -id0348 -id0349 -id0350 -id0351 -id0352 -id0353 -id0354 -id0355 -id0356 -id0357 -id0358 -id0359 -id0360 -id0361 -id0362 -id0363 -id0364 -id0365 -id0366 -id0367 -id0368 -id0369 -id0370 -id0371 -id0372 -id0373 -id0374 -id0375 -id0376 -id0377 -id0378 -id0379 -id0380 -id0381 -id0382 -id0383 -id0384 -id0385 -id0386 -id0387 -id0388 -id0389 -id0390 -id0391 -id0392 -id0393 -id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470] #48e8c40b4ed0 card#df3e78ca4491"
+    "PFcircle -id0004 -id0092 [-id0338 -id0339 -id0340 -id0341 -id0342 -id0343 -id0344 -id0345 -id0346 -id0347 -id0348 -id0349 -id0350 -id0351 -id0352 -id0353 -id0354 -id0355 -id0356 -id0357 -id0358 -id0359 -id0360 -id0361 -id0362 -id0363 -id0364 -id0365 -id0366 -id0367 -id0368 -id0369 -id0370 -id0371 -id0372 -id0373 -id0374 -id0375 -id0376 -id0377 -id0378 -id0379 -id0380 -id0381 -id0382 -id0383 -id0384 -id0385 -id0386 -id0387 -id0388 -id0389 -id0390 -id0391 -id0392 -id0393 -id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470] #967ea918bdb6 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -2693,7 +2725,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0170 path 35,245 70x70 #0e04dd007075",
    "-id0171 path 35,315 70x70 #0e04dd007075",
@@ -2749,9 +2781,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -2802,8 +2837,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcircle -id0004 -id0092 [-id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214] #b8a887e788df card#df3e78ca4491"
+    "PFcircle -id0004 -id0092 [-id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214] #2ec5a5fd292f card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -2964,7 +3000,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0144 path 315,385 70x70 #0e04dd007075",
    "-id0145 path 315,455 70x70 #0e04dd007075",
@@ -3000,9 +3036,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -3064,8 +3103,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcircle -id0004 -id0092 [-id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168] #26b5faedd982 card#df3e78ca4491"
+    "PFcircle -id0004 -id0092 [-id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168] #09ce0cea0516 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -3226,7 +3266,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0288 path 105,385 70x70 #0e04dd007075",
    "-id0289 path 105,455 70x70 #0e04dd007075",
@@ -3334,9 +3374,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -3409,8 +3452,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcircle -id0004 -id0092 [-id0288 -id0289 -id0290 -id0291 -id0292 -id0293 -id0294 -id0295 -id0296 -id0297 -id0298 -id0299 -id0300 -id0301 -id0302 -id0303 -id0304 -id0305 -id0306 -id0307 -id0308 -id0309 -id0310 -id0311 -id0312 -id0313 -id0314 -id0315 -id0316 -id0317 -id0318 -id0319 -id0320 -id0321 -id0322 -id0323 -id0324 -id0325 -id0326 -id0327 -id0328 -id0329 -id0330 -id0331 -id0332 -id0333 -id0334 -id0335 -id0336 -id0337 -id0338 -id0339 -id0340 -id0341 -id0342 -id0343 -id0344 -id0345 -id0346 -id0347 -id0348 -id0349 -id0350 -id0351 -id0352 -id0353 -id0354 -id0355 -id0356 -id0357 -id0358 -id0359 -id0360 -id0361 -id0362 -id0363 -id0364 -id0365 -id0366 -id0367 -id0368 -id0369 -id0370 -id0371 -id0372 -id0373 -id0374 -id0375 -id0376 -id0377 -id0378 -id0379 -id0380 -id0381 -id0382 -id0383 -id0384] #edc80655f9b5 card#df3e78ca4491"
+    "PFcircle -id0004 -id0092 [-id0288 -id0289 -id0290 -id0291 -id0292 -id0293 -id0294 -id0295 -id0296 -id0297 -id0298 -id0299 -id0300 -id0301 -id0302 -id0303 -id0304 -id0305 -id0306 -id0307 -id0308 -id0309 -id0310 -id0311 -id0312 -id0313 -id0314 -id0315 -id0316 -id0317 -id0318 -id0319 -id0320 -id0321 -id0322 -id0323 -id0324 -id0325 -id0326 -id0327 -id0328 -id0329 -id0330 -id0331 -id0332 -id0333 -id0334 -id0335 -id0336 -id0337 -id0338 -id0339 -id0340 -id0341 -id0342 -id0343 -id0344 -id0345 -id0346 -id0347 -id0348 -id0349 -id0350 -id0351 -id0352 -id0353 -id0354 -id0355 -id0356 -id0357 -id0358 -id0359 -id0360 -id0361 -id0362 -id0363 -id0364 -id0365 -id0366 -id0367 -id0368 -id0369 -id0370 -id0371 -id0372 -id0373 -id0374 -id0375 -id0376 -id0377 -id0378 -id0379 -id0380 -id0381 -id0382 -id0383 -id0384] #718e8c172f85 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -3571,7 +3615,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0144 path 315,385 70x70 #0e04dd007075",
    "-id0145 path 315,455 70x70 #0e04dd007075",
@@ -3607,9 +3651,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -3671,8 +3718,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcircle -id0004 -id0092 [-id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168] #26b5faedd982 card#df3e78ca4491"
+    "PFcircle -id0004 -id0092 [-id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168] #09ce0cea0516 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -3833,7 +3881,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0194 path 35,35 70x70 #0e04dd007075",
    "-id0195 path 35,105 70x70 #0e04dd007075",
@@ -3909,9 +3957,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -3962,8 +4013,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0004 -id0092 [-id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244 -id0245 -id0246 -id0247 -id0248 -id0249 -id0250 -id0251 -id0252 -id0253 -id0254 -id0255 -id0256 -id0257 -id0258] #056980754778 card#df3e78ca4491"
+    "square -id0004 -id0092 [-id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244 -id0245 -id0246 -id0247 -id0248 -id0249 -id0250 -id0251 -id0252 -id0253 -id0254 -id0255 -id0256 -id0257 -id0258] #1e517e5a9c83 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -4124,7 +4176,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0434 path -175,-175 70x70 #0e04dd007075",
    "-id0435 path -175,-105 70x70 #0e04dd007075",
@@ -4332,9 +4384,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -4407,8 +4462,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0004 -id0092 [-id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492 -id0493 -id0494 -id0495 -id0496 -id0497 -id0498 -id0499 -id0500 -id0501 -id0502 -id0503 -id0504 -id0505 -id0506 -id0507 -id0508 -id0509 -id0510 -id0511 -id0512 -id0513 -id0514 -id0515 -id0516 -id0517 -id0518 -id0519 -id0520 -id0521 -id0522 -id0523 -id0524 -id0525 -id0526 -id0527 -id0528 -id0529 -id0530 -id0531 -id0532 -id0533 -id0534 -id0535 -id0536 -id0537 -id0538 -id0539 -id0540 -id0541 -id0542 -id0543 -id0544 -id0545 -id0546 -id0547 -id0548 -id0549 -id0550 -id0551 -id0552 -id0553 -id0554 -id0555 -id0556 -id0557 -id0558 -id0559 -id0560 -id0561 -id0562 -id0563 -id0564 -id0565 -id0566 -id0567 -id0568 -id0569 -id0570 -id0571 -id0572 -id0573 -id0574 -id0575 -id0576 -id0577 -id0578 -id0579 -id0580 -id0581 -id0582 -id0583 -id0584 -id0585 -id0586 -id0587 -id0588 -id0589 -id0590 -id0591 -id0592 -id0593 -id0594 -id0595 -id0596 -id0597 -id0598 -id0599 -id0600 -id0601 -id0602 -id0603 -id0604 -id0605 -id0606 -id0607 -id0608 -id0609 -id0610 -id0611 -id0612 -id0613 -id0614 -id0615 -id0616 -id0617 -id0618 -id0619 -id0620 -id0621 -id0622 -id0623 -id0624 -id0625 -id0626 -id0627 -id0628 -id0629 -id0630] #cc47d162da34 card#df3e78ca4491"
+    "square -id0004 -id0092 [-id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492 -id0493 -id0494 -id0495 -id0496 -id0497 -id0498 -id0499 -id0500 -id0501 -id0502 -id0503 -id0504 -id0505 -id0506 -id0507 -id0508 -id0509 -id0510 -id0511 -id0512 -id0513 -id0514 -id0515 -id0516 -id0517 -id0518 -id0519 -id0520 -id0521 -id0522 -id0523 -id0524 -id0525 -id0526 -id0527 -id0528 -id0529 -id0530 -id0531 -id0532 -id0533 -id0534 -id0535 -id0536 -id0537 -id0538 -id0539 -id0540 -id0541 -id0542 -id0543 -id0544 -id0545 -id0546 -id0547 -id0548 -id0549 -id0550 -id0551 -id0552 -id0553 -id0554 -id0555 -id0556 -id0557 -id0558 -id0559 -id0560 -id0561 -id0562 -id0563 -id0564 -id0565 -id0566 -id0567 -id0568 -id0569 -id0570 -id0571 -id0572 -id0573 -id0574 -id0575 -id0576 -id0577 -id0578 -id0579 -id0580 -id0581 -id0582 -id0583 -id0584 -id0585 -id0586 -id0587 -id0588 -id0589 -id0590 -id0591 -id0592 -id0593 -id0594 -id0595 -id0596 -id0597 -id0598 -id0599 -id0600 -id0601 -id0602 -id0603 -id0604 -id0605 -id0606 -id0607 -id0608 -id0609 -id0610 -id0611 -id0612 -id0613 -id0614 -id0615 -id0616 -id0617 -id0618 -id0619 -id0620 -id0621 -id0622 -id0623 -id0624 -id0625 -id0626 -id0627 -id0628 -id0629 -id0630] #523827ca64bc card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -4569,7 +4625,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0194 path 35,35 70x70 #0e04dd007075",
    "-id0195 path 35,105 70x70 #0e04dd007075",
@@ -4645,9 +4701,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -4698,8 +4757,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0004 -id0092 [-id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244 -id0245 -id0246 -id0247 -id0248 -id0249 -id0250 -id0251 -id0252 -id0253 -id0254 -id0255 -id0256 -id0257 -id0258] #056980754778 card#df3e78ca4491"
+    "square -id0004 -id0092 [-id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235 -id0236 -id0237 -id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244 -id0245 -id0246 -id0247 -id0248 -id0249 -id0250 -id0251 -id0252 -id0253 -id0254 -id0255 -id0256 -id0257 -id0258] #1e517e5a9c83 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -4860,7 +4920,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -4908,9 +4968,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -4972,8 +5035,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #5e7d160f83a8 card#df3e78ca4491"
+    "square -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #349d0769cd90 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -5134,7 +5198,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0384 path 105,35 70x70 #0e04dd007075",
    "-id0385 path 105,105 70x70 #0e04dd007075",
@@ -5290,9 +5354,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -5365,8 +5432,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0004 -id0092 [-id0384 -id0385 -id0386 -id0387 -id0388 -id0389 -id0390 -id0391 -id0392 -id0393 -id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492 -id0493 -id0494 -id0495 -id0496 -id0497 -id0498 -id0499 -id0500 -id0501 -id0502 -id0503 -id0504 -id0505 -id0506 -id0507 -id0508 -id0509 -id0510 -id0511 -id0512 -id0513 -id0514 -id0515 -id0516 -id0517 -id0518 -id0519 -id0520 -id0521 -id0522 -id0523 -id0524 -id0525 -id0526 -id0527 -id0528] #46cb85e60695 card#df3e78ca4491"
+    "square -id0004 -id0092 [-id0384 -id0385 -id0386 -id0387 -id0388 -id0389 -id0390 -id0391 -id0392 -id0393 -id0394 -id0395 -id0396 -id0397 -id0398 -id0399 -id0400 -id0401 -id0402 -id0403 -id0404 -id0405 -id0406 -id0407 -id0408 -id0409 -id0410 -id0411 -id0412 -id0413 -id0414 -id0415 -id0416 -id0417 -id0418 -id0419 -id0420 -id0421 -id0422 -id0423 -id0424 -id0425 -id0426 -id0427 -id0428 -id0429 -id0430 -id0431 -id0432 -id0433 -id0434 -id0435 -id0436 -id0437 -id0438 -id0439 -id0440 -id0441 -id0442 -id0443 -id0444 -id0445 -id0446 -id0447 -id0448 -id0449 -id0450 -id0451 -id0452 -id0453 -id0454 -id0455 -id0456 -id0457 -id0458 -id0459 -id0460 -id0461 -id0462 -id0463 -id0464 -id0465 -id0466 -id0467 -id0468 -id0469 -id0470 -id0471 -id0472 -id0473 -id0474 -id0475 -id0476 -id0477 -id0478 -id0479 -id0480 -id0481 -id0482 -id0483 -id0484 -id0485 -id0486 -id0487 -id0488 -id0489 -id0490 -id0491 -id0492 -id0493 -id0494 -id0495 -id0496 -id0497 -id0498 -id0499 -id0500 -id0501 -id0502 -id0503 -id0504 -id0505 -id0506 -id0507 -id0508 -id0509 -id0510 -id0511 -id0512 -id0513 -id0514 -id0515 -id0516 -id0517 -id0518 -id0519 -id0520 -id0521 -id0522 -id0523 -id0524 -id0525 -id0526 -id0527 -id0528] #43ad6cd180c9 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -5527,7 +5595,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 490,420 70x70 #6ea1711b2eee",
    "-id0168 path 315,245 70x70 #0e04dd007075",
    "-id0169 path 315,315 70x70 #0e04dd007075",
@@ -5575,9 +5643,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -5639,8 +5710,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #5e7d160f83a8 card#df3e78ca4491"
+    "square -id0004 -id0092 [-id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204] #349d0769cd90 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -5799,7 +5871,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0122 path 315,315 70x70 #0e04dd007075",
    "-id0123 path 315,385 70x70 #0e04dd007075",
@@ -5820,9 +5892,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -5838,8 +5913,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #0e80eb043919 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #f2374ef4c319 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -6000,7 +6076,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0179 path 315,315 70x70 #0e04dd007075",
    "-id0180 path 315,385 70x70 #0e04dd007075",
@@ -6046,9 +6122,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -6110,8 +6189,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213] #913bb49b1541 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213] #3e91d2e27b66 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -6270,7 +6350,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0122 path 315,315 70x70 #0e04dd007075",
    "-id0123 path 315,385 70x70 #0e04dd007075",
@@ -6291,9 +6371,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -6309,8 +6392,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #0e80eb043919 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #f2374ef4c319 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -6469,7 +6553,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0117 path 315,315 70x70 #0e04dd007075",
    "-id0118 path 315,385 70x70 #0e04dd007075",
@@ -6489,9 +6573,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -6507,8 +6594,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125] #4005cc422506 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125] #e3bf9ba5180c card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -6669,7 +6757,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0157 path 315,315 70x70 #0e04dd007075",
    "-id0158 path 315,385 70x70 #0e04dd007075",
@@ -6712,9 +6800,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -6776,8 +6867,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188] #5da78ed131c5 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188] #5156ac99755d card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -6936,7 +7028,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0117 path 315,315 70x70 #0e04dd007075",
    "-id0118 path 315,385 70x70 #0e04dd007075",
@@ -6956,9 +7048,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -6974,8 +7069,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125] #4005cc422506 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125] #e3bf9ba5180c card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -7134,7 +7230,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0110 path 315,315 70x70 #0e04dd007075",
    "-id0111 path 385,315 70x70 #0e04dd007075",
@@ -7152,9 +7248,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -7170,8 +7269,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116] #1323e5497384 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116] #338d77d1dc93 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -7332,7 +7432,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0134 path 315,315 70x70 #0e04dd007075",
    "-id0135 path 385,315 70x70 #0e04dd007075",
@@ -7361,9 +7461,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -7425,8 +7528,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151] #c266504b589d card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151] #00416bbcce24 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -7585,7 +7689,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0110 path 315,315 70x70 #0e04dd007075",
    "-id0111 path 385,315 70x70 #0e04dd007075",
@@ -7603,9 +7707,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -7621,8 +7728,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116] #1323e5497384 card#df3e78ca4491"
+    "cone -id0004 -id0092 [-id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116] #338d77d1dc93 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -7781,7 +7889,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0116 path 315,315 70x70 #0e04dd007075",
    "-id0117 path 315,385 70x70 #0e04dd007075",
@@ -7799,9 +7907,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -7817,8 +7928,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcone -id0004 -id0092 [-id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122] #1720f4545be1 card#df3e78ca4491"
+    "PFcone -id0004 -id0092 [-id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122] #740dcd89c201 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -7979,7 +8091,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0161 path 315,315 70x70 #0e04dd007075",
    "-id0162 path 315,385 70x70 #0e04dd007075",
@@ -8016,9 +8128,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -8069,8 +8184,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcone -id0004 -id0092 [-id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186] #5fe7d9d12ffe card#df3e78ca4491"
+    "PFcone -id0004 -id0092 [-id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186] #2032422ebf14 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -8229,7 +8345,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0116 path 315,315 70x70 #0e04dd007075",
    "-id0117 path 315,385 70x70 #0e04dd007075",
@@ -8247,9 +8363,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -8265,8 +8384,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "PFcone -id0004 -id0092 [-id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122] #1720f4545be1 card#df3e78ca4491"
+    "PFcone -id0004 -id0092 [-id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122] #740dcd89c201 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -8427,7 +8547,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0118 path 315,315 70x70 #0e04dd007075",
    "-id0119 path 315,385 70x70 #0e04dd007075",
@@ -8448,9 +8568,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -8490,8 +8613,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "5econe -id0004 -id0092 [-id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127] #025dbd75b625 card#df3e78ca4491"
+    "5econe -id0004 -id0092 [-id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127] #72974168ccca card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -8652,7 +8776,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0154 path 315,315 70x70 #0e04dd007075",
    "-id0155 path 315,385 70x70 #0e04dd007075",
@@ -8691,9 +8815,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -8755,8 +8882,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "5econe -id0004 -id0092 [-id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181] #47f9fe220b14 card#df3e78ca4491"
+    "5econe -id0004 -id0092 [-id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181] #409b642d5394 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -8917,7 +9045,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0118 path 315,315 70x70 #0e04dd007075",
    "-id0119 path 315,385 70x70 #0e04dd007075",
@@ -8938,9 +9066,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -8980,8 +9111,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "5econe -id0004 -id0092 [-id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127] #025dbd75b625 card#df3e78ca4491"
+    "5econe -id0004 -id0092 [-id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127] #72974168ccca card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -9140,7 +9272,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0102 path 245,245 70x70 #0e04dd007075",
    "-id0103 path 315,315 70x70 #0e04dd007075",
@@ -9156,9 +9288,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -9174,8 +9309,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "line -id0004 -id0092 [-id0102 -id0103 -id0104 -id0105 -id0106] #b5f93972a45e card#df3e78ca4491"
+    "line -id0004 -id0092 [-id0102 -id0103 -id0104 -id0105 -id0106] #0eef6866f803 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -9336,7 +9472,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0107 path 245,245 70x70 #0e04dd007075",
    "-id0108 path 315,315 70x70 #0e04dd007075",
@@ -9354,9 +9490,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -9396,8 +9535,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "line -id0004 -id0092 [-id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #0a2501c2ffe4 card#df3e78ca4491"
+    "line -id0004 -id0092 [-id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #840083a5b2d0 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -9556,7 +9696,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0102 path 245,245 70x70 #0e04dd007075",
    "-id0103 path 315,315 70x70 #0e04dd007075",
@@ -9572,9 +9712,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -9590,8 +9733,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "line -id0004 -id0092 [-id0102 -id0103 -id0104 -id0105 -id0106] #b5f93972a45e card#df3e78ca4491"
+    "line -id0004 -id0092 [-id0102 -id0103 -id0104 -id0105 -id0106] #0eef6866f803 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -9759,7 +9903,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0104 path 245,315 70x70 #0e04dd007075",
@@ -9781,9 +9925,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -9823,8 +9970,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "wall -id0093 -id0092 [-id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #6fed65e7d06d card#df3e78ca4491"
+    "wall -id0093 -id0092 [-id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #4b3f3f98e2f4 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -9992,7 +10140,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0112 path 105,175 70x70 #0e04dd007075",
@@ -10020,9 +10168,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -10062,8 +10213,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "wall -id0093 -id0092 [-id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127] #06f22107925b card#df3e78ca4491"
+    "wall -id0093 -id0092 [-id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127] #4a9a8f0e72ee card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -10231,7 +10383,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 graphic \"AoEControlToken\" 498,401 70x70 #93dc9973c634",
    "-id0104 path 245,315 70x70 #0e04dd007075",
@@ -10253,9 +10405,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -10295,8 +10450,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "wall -id0093 -id0092 [-id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #6fed65e7d06d card#df3e78ca4491"
+    "wall -id0093 -id0092 [-id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #4b3f3f98e2f4 card#df3e78ca4491"
    ]
   },
   "sheets": {
@@ -10434,7 +10590,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0094 path 315,175 70x70 #0e04dd007075",
    "-id0095 path 315,245 70x70 #0e04dd007075",
@@ -10506,9 +10662,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -10625,8 +10784,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154] #61437ca57f09 card#52f8cab1deae"
+    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154] #5fac2f5a6a22 card#52f8cab1deae"
    ]
   },
   "sheets": {
@@ -10775,7 +10935,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0094 path 315,175 70x70 #0e04dd007075",
    "-id0095 path 315,245 70x70 #0e04dd007075",
@@ -10847,9 +11007,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -10977,8 +11140,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154] #54e60a026f7c card#52f8cab1deae"
+    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154] #81237593e560 card#52f8cab1deae"
    ]
   },
   "sheets": {
@@ -11130,7 +11294,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0094 path 175,105 70x70 #0e04dd007075",
    "-id0095 path 175,175 70x70 #0e04dd007075",
@@ -11274,9 +11438,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -11407,8 +11574,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226] #2036d910090d card#24cd992da0ec"
+    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226] #4b5045066adf card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -11578,7 +11746,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 525,455 70x70 #93dc9973c634",
    "-id0094 path 315,315 70x70 #0e04dd007075",
    "-id0095 path 315,385 70x70 #0e04dd007075",
@@ -11626,9 +11794,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -11713,9 +11884,10 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111] #99424fdada89 card#a63ded4fad98",
-    "cone -id0004 -id0112 [-id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #99424fdada89 card#373c823f4ad6"
+    "cone -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111] #2fe91a4aa5c3 card#a63ded4fad98",
+    "cone -id0004 -id0112 [-id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #2fe91a4aa5c3 card#373c823f4ad6"
    ]
   },
   "sheets": {
@@ -11853,7 +12025,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 420,280 70x70 #6ea1711b2eee",
    "-id0094 path 175,105 70x70 #0e04dd007075",
    "-id0095 path 175,175 70x70 #0e04dd007075",
@@ -11925,9 +12097,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -12066,8 +12241,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154] #0d6c8e30f917 card#5c21f1fa8313"
+    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154] #fe54f988bc8e card#5c21f1fa8313"
    ]
   },
   "sheets": {
@@ -12246,7 +12422,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 595,315 70x70 #93dc9973c634",
    "-id0094 path 315,315 70x70 #0e04dd007075",
    "-id0095 path 385,245 70x70 #0e04dd007075",
@@ -12297,9 +12473,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -12395,6 +12574,7 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
     "cone -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133] #1480b1e56e39 card#d9c8686baa8a"
    ]
@@ -12533,7 +12713,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 525,315 70x70 #93dc9973c634",
    "-id0094 path 175,175 70x70 #0e04dd007075",
    "-id0095 path 175,245 70x70 #0e04dd007075",
@@ -12570,9 +12750,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -12612,8 +12795,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119] #3bfd90bec092 card#0103dd187be6"
+    "square -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119] #9e4afd844fc6 card#0103dd187be6"
    ]
   },
   "sheets": {
@@ -12791,7 +12975,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 560,420 70x70 #6ea1711b2eee",
    "-id0094 path 105,245 70x70 #0e04dd007075",
    "-id0095 path 105,315 70x70 #0e04dd007075",
@@ -12864,9 +13048,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -12940,9 +13127,10 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #92bb09a93227 card#24cd992da0ec",
-    "cone -id0031 -id0132 [-id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156] #72728bd2db25 card#24cd992da0ec"
+    "circle -id0004 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131] #cd2070c8a464 card#24cd992da0ec",
+    "cone -id0031 -id0132 [-id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156] #3e01dfa7421a card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -13142,7 +13330,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 735,245 70x70 #93dc9973c634",
    "-id0094 path 455,385 70x70 #0e04dd007075",
    "-id0095 path 455,455 70x70 #0e04dd007075",
@@ -13365,9 +13553,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -13383,10 +13574,11 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0031 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163] #9c30814bb632 card#24cd992da0ec",
-    "circle -id0031 -id0164 [-id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235] #9c30814bb632 card#24cd992da0ec",
-    "circle -id0031 -id0236 [-id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244 -id0245 -id0246 -id0247 -id0248 -id0249 -id0250 -id0251 -id0252 -id0253 -id0254 -id0255 -id0256 -id0257 -id0258 -id0259 -id0260 -id0261 -id0262 -id0263 -id0264 -id0265 -id0266 -id0267 -id0268 -id0269 -id0270 -id0271 -id0272 -id0273 -id0274 -id0275 -id0276 -id0277 -id0278 -id0279 -id0280 -id0281 -id0282 -id0283 -id0284 -id0285 -id0286 -id0287 -id0288 -id0289 -id0290 -id0291 -id0292 -id0293 -id0294 -id0295 -id0296 -id0297 -id0298 -id0299 -id0300 -id0301 -id0302 -id0303 -id0304 -id0305 -id0306 -id0307] #9c30814bb632 card#24cd992da0ec"
+    "circle -id0031 -id0092 [-id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163] #b7d569f6d3a2 card#24cd992da0ec",
+    "circle -id0031 -id0164 [-id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232 -id0233 -id0234 -id0235] #b7d569f6d3a2 card#24cd992da0ec",
+    "circle -id0031 -id0236 [-id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244 -id0245 -id0246 -id0247 -id0248 -id0249 -id0250 -id0251 -id0252 -id0253 -id0254 -id0255 -id0256 -id0257 -id0258 -id0259 -id0260 -id0261 -id0262 -id0263 -id0264 -id0265 -id0266 -id0267 -id0268 -id0269 -id0270 -id0271 -id0272 -id0273 -id0274 -id0275 -id0276 -id0277 -id0278 -id0279 -id0280 -id0281 -id0282 -id0283 -id0284 -id0285 -id0286 -id0287 -id0288 -id0289 -id0290 -id0291 -id0292 -id0293 -id0294 -id0295 -id0296 -id0297 -id0298 -id0299 -id0300 -id0301 -id0302 -id0303 -id0304 -id0305 -id0306 -id0307] #b7d569f6d3a2 card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -13763,7 +13955,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 jukeboxtrack #aa47d53e11d0",
    "-id0093 jukeboxtrack #f2a358c7b48e",
    "-id0094 graphic \"AoEControlToken\" 490,350 140x140 #06c6dcc992f2",
@@ -13784,9 +13976,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -13860,9 +14055,10 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0094 [-id0096] #07774c2ebe41 card#24cd992da0ec",
-    "line -id0004 -id0097 [-id0099 -id0100 -id0101 -id0102 -id0103 -id0104] #0dc052d45ffc card#24cd992da0ec"
+    "circle -id0004 -id0094 [-id0096] #dd331428371f card#24cd992da0ec",
+    "line -id0004 -id0097 [-id0099 -id0100 -id0101 -id0102 -id0103 -id0104] #473ef20d3176 card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -14012,7 +14208,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0093 path 245,35 70x70 #0e04dd007075",
    "-id0094 path 245,105 70x70 #0e04dd007075",
    "-id0095 path 245,175 70x70 #0e04dd007075",
@@ -14057,9 +14253,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -14075,9 +14274,10 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0025 -id0025 [-id0093 -id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125] #54a31c621a93 card#24cd992da0ec",
-    "circle -id0004 -id0126 [-id0127] #bbef95199b6d card#24cd992da0ec"
+    "circle -id0025 -id0025 [-id0093 -id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125] #7096520f4fa2 card#24cd992da0ec",
+    "circle -id0004 -id0126 [-id0127] #b892eb689eeb card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -14212,7 +14412,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0093 path 245,-35 70x70 #0e04dd007075",
    "-id0094 path 245,35 70x70 #0e04dd007075",
    "-id0095 path 245,105 70x70 #0e04dd007075",
@@ -14259,9 +14459,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -14277,8 +14480,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "square -id0025 -id0025 [-id0093 -id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129] #3dc07aa70a58 card#24cd992da0ec"
+    "square -id0025 -id0025 [-id0093 -id0094 -id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129] #e255b8073178 card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -14485,7 +14689,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 pathv2 #de049a8d5748",
    "-id0093 graphic \"AoEControlToken\" 350,280 70x70 #6ea1711b2eee",
    "-id0095 path 35,105 70x70 #0e04dd007075",
@@ -14645,9 +14849,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -14663,10 +14870,11 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0093 [-id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162] #c0c839b412e7 card#24cd992da0ec",
-    "circle -id0004 -id0163 [-id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232] #866a2bcf6ded card#24cd992da0ec",
-    "cone -id0004 -id0233 [-id0235 -id0236 -id0237 -id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244] #a8e55f19994c card#24cd992da0ec"
+    "circle -id0004 -id0093 [-id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162] #4a4b43ed15af card#24cd992da0ec",
+    "circle -id0004 -id0163 [-id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227 -id0228 -id0229 -id0230 -id0231 -id0232] #2e83fab24e20 card#24cd992da0ec",
+    "cone -id0004 -id0233 [-id0235 -id0236 -id0237 -id0238 -id0239 -id0240 -id0241 -id0242 -id0243 -id0244] #577ee72c6667 card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -14864,7 +15072,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 attribute \"ki\" #dd84b5213cb9",
    "-id0093 graphic \"AoEControlToken\" 490,280 70x70 #6ea1711b2eee",
    "-id0095 path 385,175 70x70 #0e04dd007075",
@@ -14911,9 +15119,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -15020,9 +15231,10 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0093 [-id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111] #2348cac83ad6 card#24cd992da0ec",
-    "circle -id0004 -id0112 [-id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130] #6433ad133bfa card#24cd992da0ec"
+    "circle -id0004 -id0093 [-id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111] #9171390d5e78 card#24cd992da0ec",
+    "circle -id0004 -id0112 [-id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130] #7845a1cd9324 card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -15179,7 +15391,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 attribute \"type\" #14dd1207a91e",
    "-id0093 graphic \"AoEControlToken\" 560,350 70x70 #6ea1711b2eee",
    "-id0095 path 175,105 70x70 #0e04dd007075",
@@ -15324,9 +15536,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -15437,8 +15652,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "circle -id0004 -id0093 [-id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227] #999453d1ceee card#24cd992da0ec"
+    "circle -id0004 -id0093 [-id0095 -id0096 -id0097 -id0098 -id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113 -id0114 -id0115 -id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123 -id0124 -id0125 -id0126 -id0127 -id0128 -id0129 -id0130 -id0131 -id0132 -id0133 -id0134 -id0135 -id0136 -id0137 -id0138 -id0139 -id0140 -id0141 -id0142 -id0143 -id0144 -id0145 -id0146 -id0147 -id0148 -id0149 -id0150 -id0151 -id0152 -id0153 -id0154 -id0155 -id0156 -id0157 -id0158 -id0159 -id0160 -id0161 -id0162 -id0163 -id0164 -id0165 -id0166 -id0167 -id0168 -id0169 -id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178 -id0179 -id0180 -id0181 -id0182 -id0183 -id0184 -id0185 -id0186 -id0187 -id0188 -id0189 -id0190 -id0191 -id0192 -id0193 -id0194 -id0195 -id0196 -id0197 -id0198 -id0199 -id0200 -id0201 -id0202 -id0203 -id0204 -id0205 -id0206 -id0207 -id0208 -id0209 -id0210 -id0211 -id0212 -id0213 -id0214 -id0215 -id0216 -id0217 -id0218 -id0219 -id0220 -id0221 -id0222 -id0223 -id0224 -id0225 -id0226 -id0227] #1e37d873e5ed card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -15626,7 +15842,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 525,455 70x70 #93dc9973c634",
    "-id0170 path 455,385 70x70 #0e04dd007075",
    "-id0171 path 455,455 70x70 #0e04dd007075",
@@ -15646,9 +15862,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -15664,8 +15883,9 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "cone -id0004 -id0092 [-id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178] #64d7ec85b565 card#24cd992da0ec"
+    "cone -id0004 -id0092 [-id0170 -id0171 -id0172 -id0173 -id0174 -id0175 -id0176 -id0177 -id0178] #b7384d962bc2 card#24cd992da0ec"
    ]
   },
   "sheets": {
@@ -15913,7 +16133,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "gm1 player #b8fe657a045f",
    "p1 player #d4eb21b6f603",
    "page1 page \"Battle\" #1ba72136eb73"
@@ -15923,9 +16143,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -15988,6 +16211,7 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": []
   },
   "sheets": {
@@ -16152,7 +16376,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "gm1 player #b8fe657a045f",
    "p1 player #d4eb21b6f603",
    "page1 page \"Battle\" #1ba72136eb73"
@@ -16162,9 +16386,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -16180,6 +16407,7 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": []
   },
   "sheets": {
@@ -16453,7 +16681,7 @@
    "-id0088 ability \"60ft-Cone\" #ea8990e70228",
    "-id0089 ability \"Variable-Cone\" #66e95763ce47",
    "-id0090 macro \"AoEGenerator\" #6a5442ce5997",
-   "-id0091 handout \"SmartAoE — Help & Reference\" #2d29db8d7ad9",
+   "-id0091 handout \"SmartAoE — Help & Reference\" #35dc66df4f1c",
    "-id0092 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
    "-id0093 path 315,315 70x70 #0e04dd007075",
    "-id0094 graphic \"AoEControlToken\" 315,315 70x70 #93dc9973c634",
@@ -16493,9 +16721,12 @@
    "config": {
     "language": "en-US",
     "spellRules": "2024",
+    "spellSlots": false,
     "showReadyMessage": false,
     "controlTokColor": "default",
     "aoeLayer": "auto",
+    "resultsTo": "everyone",
+    "useTokenMod": false,
     "defaultParameters": ""
    },
    "notices": {
@@ -16557,11 +16788,12 @@
     "tokens": {},
     "markers": {}
    },
+   "once": [],
    "links": [
-    "line -id0004 -id0092 [-id0093] #c3e8ce57fb68 card#24cd992da0ec",
-    "cone -id0004 -id0094 [-id0095] #22226920be58 card#24cd992da0ec",
-    "wall -id0097 -id0096 [-id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #586a90ac97ba card#24cd992da0ec",
-    "line -id0004 -id0114 [-id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123] #b5067b335235 card#24cd992da0ec"
+    "line -id0004 -id0092 [-id0093] #c45f840ccf17 card#24cd992da0ec",
+    "cone -id0004 -id0094 [-id0095] #70dd6858e00b card#24cd992da0ec",
+    "wall -id0097 -id0096 [-id0099 -id0100 -id0101 -id0102 -id0103 -id0104 -id0105 -id0106 -id0107 -id0108 -id0109 -id0110 -id0111 -id0112 -id0113] #9186ec9b182d card#24cd992da0ec",
+    "line -id0004 -id0114 [-id0116 -id0117 -id0118 -id0119 -id0120 -id0121 -id0122 -id0123] #439760b876bc card#24cd992da0ec"
    ]
   },
   "sheets": {
