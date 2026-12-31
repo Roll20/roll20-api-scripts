@@ -223,6 +223,8 @@ const TRANSLATION = {
     noToken: 'Žeton s id {id} neexistuje.',
     noTokenMaybeDeleted: 'Žeton s id {id} neexistuje. Možná byl smazán, nebo je id špatně.',
     apiNeedsIds: 'Když SmartAoE volá jiný Mod, musí předat --selectedID i --playerID.',
+    apiNoPlayer:
+      'AoE nebylo vytvořeno: žádný hráč nemá id „{id}“, které jiný Mod předal jako --playerID. {sample} z CRL je prázdné, když hod provedl Mod, a ne hráč.',
     noOrigin:
       'Sesilatele z --selectedID se nepodařilo najít. Pokud bylo předáno id postavy, zkontroluj, na které stránce je pruh hráčů.',
     manyTokens: '{name}: počet žetonů na stránce je {count}. Vyber ten, který sesílá, a zkus to znovu.',

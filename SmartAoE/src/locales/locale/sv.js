@@ -227,6 +227,8 @@ const TRANSLATION = {
     noToken: 'Det finns ingen token med id {id}.',
     noTokenMaybeDeleted: 'Det finns ingen token med id {id}. Den kan ha tagits bort, eller så är id:t fel.',
     apiNeedsIds: 'När SmartAoE anropas av en annan Mod måste den skicka både --selectedID och --playerID.',
+    apiNoPlayer:
+      'AoE:n skapades inte: ingen spelare har det id "{id}" som en annan Mod angav som --playerID. CRL:s {sample} är tom när slaget gjordes av en Mod och inte av en spelare.',
     noOrigin:
       'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
     manyTokens: 'Det finns {count} tokens för {name} på sidan. Markera den som kastar besvärjelsen och försök igen.',

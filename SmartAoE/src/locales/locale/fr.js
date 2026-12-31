@@ -232,6 +232,8 @@ const TRANSLATION = {
     noToken: 'Il n’y a aucun jeton avec l’id {id}.',
     noTokenMaybeDeleted: 'Il n’y a aucun jeton avec l’id {id}. Il a peut-être été supprimé, ou l’id est erroné.',
     apiNeedsIds: 'Quand SmartAoE est appelé par un autre Mod, celui-ci doit passer --selectedID et --playerID.',
+    apiNoPlayer:
+      'La zone n’a pas été créée : aucun joueur n’a l’id « {id} » qu’un autre Mod a donné comme --playerID. Le {sample} de CRL est vide quand le jet a été fait par un Mod et non par un joueur.',
     noOrigin:
       'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
     manyTokens: '{name} : il y a {count} jetons sur la page. Sélectionnez celui qui lance le sort, puis réessayez.',

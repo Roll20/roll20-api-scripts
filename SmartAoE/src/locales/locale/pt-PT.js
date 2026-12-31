@@ -231,6 +231,8 @@ const TRANSLATION = {
     noToken: 'Não existe nenhum token com o id {id}.',
     noTokenMaybeDeleted: 'Não existe nenhum token com o id {id}. Pode ter sido apagado, ou o id está errado.',
     apiNeedsIds: 'Quando o SmartAoE é chamado por outro Mod, tem de receber --selectedID e --playerID.',
+    apiNoPlayer:
+      'A AoE não foi criada: nenhum jogador tem o id "{id}" que outro Mod indicou como --playerID. O {sample} do CRL fica vazio quando a rolagem foi feita por um Mod e não por um jogador.',
     noOrigin:
       'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de uma personagem, verifique em que página está a fita dos jogadores.',
     manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está a conjurar e tente novamente.',

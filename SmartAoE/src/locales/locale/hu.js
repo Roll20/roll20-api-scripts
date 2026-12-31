@@ -229,6 +229,8 @@ const TRANSLATION = {
     noToken: 'Nincs token ezzel az azonosítóval: {id}.',
     noTokenMaybeDeleted: 'Nincs token ezzel az azonosítóval: {id}. Lehet, hogy törölték, vagy hibás az azonosító.',
     apiNeedsIds: 'Ha egy másik Mod hívja a SmartAoE-t, át kell adnia a --selectedID és a --playerID értékét is.',
+    apiNoPlayer:
+      'Az AoE nem jött létre: egyik játékosnak sincs „{id}” azonosítója, amelyet egy másik Mod a --playerID értékeként adott meg. A CRL {sample} helyőrzője üres, ha a dobást egy Mod végezte, nem pedig egy játékos.',
     noOrigin:
       'A --selectedID alapján nem található a varázsló. Ha karakterazonosítót adtál át, ellenőrizd, melyik oldalon van a játékosszalag.',
     manyTokens: '{name}: {count} token van az oldalon. Jelöld ki azt, amelyik varázsol, majd próbáld újra.',

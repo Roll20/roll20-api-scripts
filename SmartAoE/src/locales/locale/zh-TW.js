@@ -216,6 +216,8 @@ const TRANSLATION = {
     noToken: '沒有 ID 為 {id} 的指示物。',
     noTokenMaybeDeleted: '沒有 ID 為 {id} 的指示物。它可能已被刪除，或 ID 有誤。',
     apiNeedsIds: '其他 Mod 呼叫 SmartAoE 時，必須同時傳入 --selectedID 與 --playerID。',
+    apiNoPlayer:
+      '未建立 AoE：沒有玩家的 ID 是其他 Mod 以 --playerID 傳入的「{id}」。若擲骰的是 Mod 而不是玩家，CRL 的 {sample} 會是空白。',
     noOrigin: '無法從 --selectedID 找到施法者。如果傳入的是角色 ID，請檢查玩家緞帶位於哪一頁。',
     manyTokens: '{name}：頁面上有 {count} 個指示物。請選取要施法的那一個，然後再試一次。',
     saveDC:

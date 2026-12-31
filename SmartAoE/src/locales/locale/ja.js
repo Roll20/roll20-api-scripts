@@ -228,6 +228,8 @@ const TRANSLATION = {
     noToken: 'ID {id} のトークンはありません。',
     noTokenMaybeDeleted: 'ID {id} のトークンはありません。削除されたか、ID が間違っている可能性があります。',
     apiNeedsIds: '他の Mod から SmartAoE を呼び出すときは、--selectedID と --playerID の両方を渡す必要があります。',
+    apiNoPlayer:
+      'AoE は作成されませんでした。別の Mod が --playerID で渡した ID「{id}」のプレイヤーはいません。プレイヤーではなく Mod がロールした場合、CRL の {sample} は空になります。',
     noOrigin:
       '--selectedID から術者が見つかりませんでした。キャラクター ID を渡した場合は、プレイヤー・リボンがどのページにあるか確認してください。',
     manyTokens:

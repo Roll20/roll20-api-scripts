@@ -228,6 +228,8 @@ const TRANSLATION = {
     noToken: 'Er is geen token met het id {id}.',
     noTokenMaybeDeleted: 'Er is geen token met het id {id}. Misschien is het verwijderd, of het id klopt niet.',
     apiNeedsIds: 'Als een andere Mod SmartAoE aanroept, moet die zowel --selectedID als --playerID meegeven.',
+    apiNoPlayer:
+      'De AoE is niet gemaakt: geen enkele speler heeft het id "{id}" dat een andere Mod als --playerID meegaf. {sample} van CRL is leeg als de worp door een Mod is gedaan en niet door een speler.',
     noOrigin:
       'Kon de spreukwerper niet vinden via --selectedID. Als er een personage-id is meegegeven, controleer dan op welke pagina het spelerslint staat.',
     manyTokens:

@@ -156,10 +156,14 @@ const findOrigin = function (msg, o, caller) {
   if ('API' === msg.playerid) {
     //SmartAoE WAS CALLED BY ANOTHER API SCRIPT
     if (o.playerID === undefined || o.selectedID === undefined) {
-      sayError('', tr('errors.apiNeedsIds'));
+      sayError('/w gm', tr('errors.apiNeedsIds'));
       return undefined;
     }
     const p = getObj('player', o.playerID);
+    if (!p) {
+      sayError('/w gm', tr('errors.apiNoPlayer', { id: o.playerID, sample: '${playerid}' }));
+      return undefined;
+    }
     if (o.getFillColor) {
       o.aoeColor = p.get('color') + '50';
     }
@@ -768,7 +772,7 @@ const placeAoE = async function (origin, o, whisperString, spend) {
  */
 export const handleCreateAoeCommand = async function (msg) {
   const caller = getCaller(msg);
-  const { whisperString } = caller;
+  let { whisperString } = caller;
   const player = getObj('player', msg.playerid); //for --aoeColor|player
   const { options: o, errors } = readAoeOptions(parseArgs(msg), { msg, player, whisperString });
 
@@ -777,6 +781,9 @@ export const handleCreateAoeCommand = async function (msg) {
     return;
   }
   const { oTok } = origin;
+  if (msg.playerid === 'API') {
+    whisperString = `/w "${origin.who}"`; //the player it was sent for, not everyone
+  }
   checkOptions(o, errors);
   if (errors.length > 0) {
     sayError(whisperString, errors.join(' '));

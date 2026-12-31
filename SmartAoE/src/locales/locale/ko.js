@@ -221,6 +221,8 @@ const TRANSLATION = {
     noToken: 'ID가 {id}인 토큰이 없습니다.',
     noTokenMaybeDeleted: 'ID가 {id}인 토큰이 없습니다. 삭제되었거나 ID가 틀렸을 수 있습니다.',
     apiNeedsIds: '다른 Mod가 SmartAoE를 호출할 때는 --selectedID와 --playerID를 모두 넘겨야 합니다.',
+    apiNoPlayer:
+      'AoE를 만들지 않았습니다. 다른 Mod가 --playerID로 넘긴 ID "{id}"인 플레이어가 없습니다. 플레이어가 아니라 Mod가 굴렸으면 CRL의 {sample} 값은 비어 있습니다.',
     noOrigin:
       '--selectedID에서 시전자를 찾을 수 없습니다. 캐릭터 ID를 넘겼다면 플레이어 리본이 어느 페이지에 있는지 확인하세요.',
     manyTokens: '페이지에 {name}의 토큰이 {count}개 있습니다. 시전하는 토큰을 선택한 다음 다시 시도하세요.',

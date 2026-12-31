@@ -223,6 +223,8 @@ const TRANSLATION = {
     noToken: 'Tokenia, jonka id on {id}, ei ole.',
     noTokenMaybeDeleted: 'Tokenia, jonka id on {id}, ei ole. Se on ehkä poistettu, tai id on väärä.',
     apiNeedsIds: 'Kun toinen Mod kutsuu SmartAoE:ta, sen on välitettävä sekä --selectedID että --playerID.',
+    apiNoPlayer:
+      'AoE:ta ei luotu: yhdelläkään pelaajalla ei ole id:tä "{id}", jonka toinen Mod antoi parametrina --playerID. CRL:n {sample} on tyhjä, kun heiton teki Mod eikä pelaaja.',
     noOrigin:
       'Loitsijaa ei löytynyt parametrista --selectedID. Jos välitettiin hahmon id, tarkista, millä sivulla pelaajanauha on.',
     manyTokens: '{name}: sivulla on {count} tokenia. Valitse niistä se, joka loitsii, ja yritä sitten uudelleen.',

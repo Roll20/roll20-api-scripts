@@ -224,6 +224,8 @@ const TRANSLATION = {
     noToken: 'There is no token with the id {id}.',
     noTokenMaybeDeleted: 'There is no token with the id {id}. It may have been deleted, or the id is wrong.',
     apiNeedsIds: 'When SmartAoE is called by another Mod, it must pass both --selectedID and --playerID.',
+    apiNoPlayer:
+      'The AoE was not made: no player has the id "{id}" that another Mod gave as --playerID. CRL’s {sample} is empty when the roll was made by a Mod and not by a player.',
     noOrigin:
       'Could not find the caster from --selectedID. If a character id was passed, check which page the player ribbon is on.',
     manyTokens: 'There are {count} tokens of {name} on the page. Select the one that is casting, then try again.',

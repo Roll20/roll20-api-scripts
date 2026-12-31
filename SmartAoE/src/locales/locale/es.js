@@ -231,6 +231,8 @@ const TRANSLATION = {
     noToken: 'No hay ninguna ficha con el id {id}.',
     noTokenMaybeDeleted: 'No hay ninguna ficha con el id {id}. Puede que se haya borrado o que el id esté mal.',
     apiNeedsIds: 'Cuando otro Mod llama a SmartAoE, debe pasar --selectedID y --playerID.',
+    apiNoPlayer:
+      'No se creó el área: ningún jugador tiene el id «{id}» que otro Mod indicó como --playerID. El {sample} de CRL está vacío cuando la tirada la hizo un Mod y no un jugador.',
     noOrigin:
       'No se encontró al lanzador a partir de --selectedID. Si se pasó un id de personaje, comprueba en qué página está la cinta de jugadores.',
     manyTokens: 'Hay {count} fichas de {name} en la página. Selecciona la que lanza y vuelve a intentarlo.',

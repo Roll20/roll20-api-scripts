@@ -226,6 +226,8 @@ const TRANSLATION = {
     noToken: 'Der findes ingen token med id {id}.',
     noTokenMaybeDeleted: 'Der findes ingen token med id {id}. Den kan være slettet, eller id’et er forkert.',
     apiNeedsIds: 'Når SmartAoE kaldes af en anden Mod, skal den sende både --selectedID og --playerID.',
+    apiNoPlayer:
+      'AoE’en blev ikke lavet: Ingen spiller har det id "{id}", som en anden Mod angav som --playerID. CRL’s {sample} er tom, når slaget blev lavet af en Mod og ikke af en spiller.',
     noOrigin:
       'Kunne ikke finde besværgeren ud fra --selectedID. Hvis der blev sendt et figur-id, så tjek, hvilken side spillerbåndet er på.',
     manyTokens: '{name}: der er {count} tokens på siden. Markér den, der kaster besværgelsen, og prøv igen.',

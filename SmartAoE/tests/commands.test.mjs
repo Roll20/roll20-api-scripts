@@ -49,6 +49,19 @@ test('another Mod that leaves out the ids is told they are needed', async () => 
   assert.equal(links(g).length, 0);
 });
 
+test('another Mod that gives no real player is refused, and only the GM is told', async () => {
+  const g = await game();
+  for (const id of ['', 'nobody']) {
+    const said = await aoe(g, `${BURST} --selectedID|${g.caster.id} --playerID|${id}`, 'API', []);
+    assert.ok(said.startsWith('/w gm '), said.slice(0, 60));
+    assert.match(said, /no player has the id/);
+    assert.ok(said.includes(`(${id})`) || said.includes(`&quot;${id}&quot;`) || said.includes(`"${id}"`), said);
+    assert.doesNotMatch(said, /undefined/);
+  }
+  assert.match(await aoe(g, BURST, 'API', [g.caster]), /^\/w gm .*must pass both/s);
+  assert.equal(links(g).length, 0);
+});
+
 test('--selectedID takes a character’s id, and finds its token on the players’ page', async () => {
   const g = await game();
   await aoe(g, `${BURST} --selectedID|${g.ch.id}`, 'gm1', []);

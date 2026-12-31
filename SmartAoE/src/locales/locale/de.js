@@ -228,6 +228,8 @@ const TRANSLATION = {
     noToken: 'Es gibt kein Token mit der ID {id}.',
     noTokenMaybeDeleted: 'Es gibt kein Token mit der ID {id}. Vielleicht wurde es gelöscht oder die ID ist falsch.',
     apiNeedsIds: 'Wenn ein anderer Mod SmartAoE aufruft, muss er sowohl --selectedID als auch --playerID übergeben.',
+    apiNoPlayer:
+      'Der AoE wurde nicht erstellt: Kein Spieler hat die ID „{id}“, die ein anderer Mod als --playerID übergeben hat. {sample} von CRL ist leer, wenn der Wurf von einem Mod und nicht von einem Spieler stammt.',
     noOrigin:
       'Der Zauberwirker konnte über --selectedID nicht gefunden werden. Wenn eine Charakter-ID übergeben wurde, prüfe, auf welcher Seite das Spielerband liegt.',
     manyTokens:

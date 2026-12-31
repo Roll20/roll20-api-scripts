@@ -234,6 +234,8 @@ const TRANSLATION = {
     noToken: 'No hi ha cap fitxa amb l’id {id}.',
     noTokenMaybeDeleted: 'No hi ha cap fitxa amb l’id {id}. Potser s’ha esborrat, o l’id és incorrecte.',
     apiNeedsIds: 'Quan un altre Mod crida SmartAoE, ha de passar tant --selectedID com --playerID.',
+    apiNoPlayer:
+      'No s’ha creat l’AoE: cap jugador té l’id "{id}" que un altre Mod ha passat com a --playerID. El {sample} de CRL és buit quan la tirada l’ha fet un Mod i no un jugador.',
     noOrigin:
       'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
     manyTokens: '{name}: hi ha {count} fitxes a la pàgina. Selecciona la que llança l’encanteri i torna-ho a provar.',

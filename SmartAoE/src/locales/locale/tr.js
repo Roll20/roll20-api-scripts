@@ -226,6 +226,8 @@ const TRANSLATION = {
     noToken: '{id} kimlikli bir token yok.',
     noTokenMaybeDeleted: '{id} kimlikli bir token yok. Silinmiş olabilir ya da kimlik yanlış olabilir.',
     apiNeedsIds: 'SmartAoE başka bir Mod tarafından çağrıldığında hem --selectedID hem de --playerID verilmelidir.',
+    apiNoPlayer:
+      'AoE oluşturulmadı: başka bir Mod’un --playerID olarak verdiği "{id}" kimliğine sahip bir oyuncu yok. Atışı bir oyuncu değil de bir Mod yaptıysa CRL’nin {sample} değeri boş olur.',
     noOrigin:
       '--selectedID ile büyücü bulunamadı. Bir karakter kimliği verildiyse oyuncu şeridinin hangi sayfada olduğunu kontrol edin.',
     manyTokens: '{name}: sayfada {count} token var. Büyüyü yapanı seçin, sonra yeniden deneyin.',

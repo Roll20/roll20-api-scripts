@@ -227,6 +227,8 @@ const TRANSLATION = {
     noToken: 'Daar is geen token met die id {id} nie.',
     noTokenMaybeDeleted: 'Daar is geen token met die id {id} nie. Dit is dalk uitgevee, of die id is verkeerd.',
     apiNeedsIds: "Wanneer SmartAoE deur 'n ander Mod geroep word, moet dit beide --selectedID en --playerID deurgee.",
+    apiNoPlayer:
+      "Die AoE is nie gemaak nie: geen speler het die id \"{id}\" wat 'n ander Mod as --playerID gegee het nie. CRL se {sample} is leeg wanneer die gooi deur 'n Mod gemaak is en nie deur 'n speler nie.",
     noOrigin:
       "Kon nie die towenaar vanaf --selectedID vind nie. As 'n karakter-id deurgegee is, kyk op watter bladsy die spelerlint is.",
     manyTokens:

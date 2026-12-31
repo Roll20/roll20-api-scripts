@@ -231,6 +231,8 @@ const TRANSLATION = {
     noToken: 'Non c’è nessun token con l’id {id}.',
     noTokenMaybeDeleted: 'Non c’è nessun token con l’id {id}. Forse è stato eliminato, oppure l’id è sbagliato.',
     apiNeedsIds: 'Quando SmartAoE viene chiamato da un’altra Mod, questa deve passare sia --selectedID sia --playerID.',
+    apiNoPlayer:
+      'L’area non è stata creata: nessun giocatore ha l’id «{id}» che un’altra Mod ha indicato come --playerID. Il {sample} di CRL è vuoto quando il tiro è stato fatto da una Mod e non da un giocatore.',
     noOrigin:
       'Impossibile trovare l’incantatore da --selectedID. Se è stato passato l’id di un personaggio, controlla su quale pagina si trova il nastro dei giocatori.',
     manyTokens:

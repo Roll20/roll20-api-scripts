@@ -224,6 +224,8 @@ const TRANSLATION = {
     noTokenMaybeDeleted: 'Nie ma żetonu o id {id}. Mógł zostać usunięty albo id jest błędne.',
     apiNeedsIds:
       'Gdy SmartAoE jest wywoływany przez inny Mod, musi on przekazać zarówno --selectedID, jak i --playerID.',
+    apiNoPlayer:
+      'AoE nie zostało utworzone: żaden gracz nie ma id „{id}”, które inny Mod podał jako --playerID. {sample} z CRL jest puste, gdy rzut wykonał Mod, a nie gracz.',
     noOrigin:
       'Nie udało się znaleźć czarującego z --selectedID. Jeśli przekazano id postaci, sprawdź, na której stronie jest wstęga graczy.',
     manyTokens: '{name}: liczba żetonów na stronie to {count}. Zaznacz żeton, który rzuca czar, i spróbuj ponownie.',

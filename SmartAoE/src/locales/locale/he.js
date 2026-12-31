@@ -219,6 +219,8 @@ const TRANSLATION = {
     noToken: 'אין אסימון עם המזהה {id}.',
     noTokenMaybeDeleted: 'אין אסימון עם המזהה {id}. ייתכן שהוא נמחק, או שהמזהה שגוי.',
     apiNeedsIds: 'כאשר Mod אחר קורא ל-SmartAoE, עליו להעביר גם --selectedID וגם --playerID.',
+    apiNoPlayer:
+      'ה-AoE לא נוצר: אין שחקן עם המזהה "{id}" ש-Mod אחר העביר בתור --playerID. הערך {sample} של CRL ריק כאשר Mod ביצע את הגלגול ולא שחקן.',
     noOrigin: 'לא נמצא מטיל הלחש לפי --selectedID. אם הועבר מזהה של דמות, בדקו באיזה עמוד נמצא סרט השחקנים.',
     manyTokens: '{name}: יש {count} אסימונים בעמוד. בחרו את האסימון שמטיל את הלחש ונסו שוב.',
     saveDC:
