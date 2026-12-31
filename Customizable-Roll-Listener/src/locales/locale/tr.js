@@ -279,7 +279,7 @@ const TRANSLATION = {
     options:
       'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ve --commands. Kimlik yerine ad kullanılabilir.',
     placeholders:
-      'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
+      'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
     handouts: '"{help}" belgesi her şeyi açıklar; "{deck}" belgesinde düğmeler bulunur.',
   },
   store: {
@@ -423,6 +423,9 @@ const TRANSLATION = {
       characterid:
         'Atışı yapan karakterin kimliği (ID); aynı adı taşıyan karakterler olduğunda kullanılır. Karakter sayfası yalnızca bir ad veriyorsa ve bu ad birden fazla karaktere ait olabilirse boş kalır.',
       player: 'Oyuncunun görünen adı.',
+      playerid: 'Atışı yapan oyuncunun kimliği (ID). Atışı başka bir mod yaptıysa boş kalır.',
+      rollid:
+        'Dinleyici her tetiklendiğinde yenilenen ve dinleyicinin tüm komutlarında aynı olan bir kod. SmartAoE bunu yalnızca ilk tıklamayı kabul etmek için kullanır.',
       template: 'Atış şablonunun adı.',
       total: 'Eşleşen atışın (veya ilk atışın) toplamı.',
       natural: "O atışın doğal d20'si (veya ilk zarı).",
@@ -441,6 +444,8 @@ const TRANSLATION = {
         'Komutlarda satır içi atışlar, atış şablonları, @{Character|attribute} ve %{Character|ability} kullanılabilir. Seçili token başvuruları (@{selected|…}) ve sorgular (?{…}) çalışmaz, çünkü soracak kimse yoktur.',
         "Düğmeler [label](!command) biçiminde yazılır. Düğme stili, bunların Roll20'nin pembesiyle mi yoksa CRL'nin koyu stiliyle mi çizileceğini belirler.",
         'Düğme komutlarını gizle seçeneği, oyuncuların bir düğmenin ne yaptığını okumasını engeller: düğmede yalnızca bir kod bulunur, komutu CRL saklar. Etiket yine görünür; toplamı gizli tutmak için etikette ${total} kullanmayın. Karakter sayfasının kendi atışı değişmez. Komuttaki sorgular, @{selected|…} ve @{target|…}, @ yerine &#64; yazıldığında çalışmaya devam eder.',
+        "Gizli komutu CRL kendisi gönderir; bu yüzden diğer modlar onu oyuncudan değil, API'den gelmiş gibi görür. SmartAoE için --selectedID|${characterid} --playerID|${playerid} ekleyin.",
+        'Oyuncu ve GM birer düğme aldığında ikisi de çalışır. SmartAoE 1.5.0 veya sonraki sürümler için ikisine de --once|${rollid} ekleyin: efekti ilk tıklama yerleştirir, daha sonra tıklayana ise düğmenin artık kullanılamadığı bildirilir.',
         'Dinleyiciler sırayla kontrol edilir. Bundan sonra dur seçeneği açık olan bir dinleyici, sonraki dinleyicilerin aynı mesajda tetiklenmesini engeller.',
         'Bekleme süresi, dinleyicinin o kadar saniye boyunca yeniden tetiklenmesini engeller.',
         "CRL kendi mesajlarını yok sayar. Bir dinleyici yine de 10 saniyede 20'den fazla tetiklenirse kapatılır ve GM bilgilendirilir.",

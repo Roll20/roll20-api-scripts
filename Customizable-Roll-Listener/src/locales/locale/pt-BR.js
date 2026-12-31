@@ -279,7 +279,7 @@ const TRANSLATION = {
     options:
       'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands. É possível usar nomes em vez de IDs.',
     placeholders:
-      'Os comandos podem usar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+      'Os comandos podem usar ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
     handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
   },
   store: {
@@ -424,6 +424,10 @@ const TRANSLATION = {
       characterid:
         'O ID do personagem que fez a rolagem, para quando vários personagens têm o mesmo nome. Vazio quando a ficha informa apenas um nome e ele pode corresponder a mais de um personagem.',
       player: 'O nome de exibição do jogador.',
+      playerid:
+        'O ID do jogador que fez a rolagem. Vazio quando a rolagem foi feita por outro mod.',
+      rollid:
+        'Um código que é novo cada vez que o ouvinte é acionado, e o mesmo em todos os comandos dele. O SmartAoE o usa para aceitar só o primeiro clique.',
       template: 'O nome do modelo de rolagem.',
       total: 'O total da rolagem que correspondeu (ou da primeira rolagem).',
       natural: 'O d20 natural (ou o primeiro dado) dessa rolagem.',
@@ -442,6 +446,8 @@ const TRANSLATION = {
         'Os comandos podem usar rolagens em linha, modelos de rolagem, @{Character|attribute} e %{Character|ability}. Referências ao token selecionado (@{selected|…}) e consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
         'Os botões são escritos como [label](!command). Estilo dos botões os mostra no rosa do Roll20 ou no estilo escuro do CRL.',
         'Ocultar os comandos dos botões impede que os jogadores leiam o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, então não inclua ${total} nele se quiser manter o total em segredo. A rolagem da própria ficha não muda. Consultas, @{selected|…} e @{target|…} continuam funcionando no comando se forem escritos com &#64; no lugar de @.',
+        'O próprio CRL envia um comando oculto, então outros mods o veem como vindo da API e não do jogador. Para o SmartAoE, adicione --selectedID|${characterid} --playerID|${playerid}.',
+        'Quando o jogador e o Mestre recebem um botão cada um, os dois funcionam. Para o SmartAoE 1.5.0 ou posterior, adicione --once|${rollid} aos dois: o primeiro clique coloca o efeito, e quem clicar depois é avisado de que o botão não está mais disponível.',
         'Os ouvintes são verificados em ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
         'A recarga impede que um ouvinte seja acionado de novo durante esse número de segundos.',
         'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o Mestre é avisado.',

@@ -278,7 +278,7 @@ const TRANSLATION = {
     options:
       'Opciók: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name és --commands. Az azonosítók helyett nevek is használhatók.',
     placeholders:
-      'A parancsok a következőket használhatják: ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
+      'A parancsok a következőket használhatják: ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
     handouts:
       'A(z) „{help}” segédanyag mindent elmagyaráz; a(z) „{deck}” segédanyagon gombok vannak.',
   },
@@ -423,6 +423,9 @@ const TRANSLATION = {
       characterid:
         'A dobó karakter azonosítója, arra az esetre, ha több karakternek azonos a neve. Üres, ha a lap csak nevet ad meg, és az több karaktert is jelenthet.',
       player: 'A játékos megjelenített neve.',
+      playerid: 'A dobó játékos azonosítója. Üres, ha a dobást egy másik mod végezte.',
+      rollid:
+        'Egy kód, amely a figyelő minden aktiválódásakor új, és a figyelő összes parancsában azonos. A SmartAoE ennek segítségével csak az első kattintást fogadja el.',
       template: 'A dobássablon neve.',
       total: 'Az egyező dobás (vagy az első dobás) összege.',
       natural: 'Annak a dobásnak a natúr d20-a (vagy első kockája).',
@@ -441,6 +444,8 @@ const TRANSLATION = {
         'A parancsokban használhatók beágyazott dobások, dobássablonok, @{Character|attribute} és %{Character|ability}. A kijelölt tokenre mutató hivatkozások (@{selected|…}) és a lekérdezések (?{…}) nem működnek, mert nincs kitől kérdezni.',
         'A gombok formája [label](!command). A Gombok stílusa beállítás a Roll20 rózsaszínjével vagy a CRL sötét stílusával jeleníti meg őket.',
         'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64; szerepel.',
+        'A rejtett parancsot maga a CRL küldi el, ezért más modok az API-tól érkezőnek látják, nem a játékostól. A SmartAoE használatához adja hozzá ezt: --selectedID|${characterid} --playerID|${playerid}.',
+        'Ha a játékos és a KM is kap egy-egy gombot, mindkettő működik. A SmartAoE 1.5.0 vagy újabb verziójához adja hozzá mindkettőhöz ezt: --once|${rollid}. Az első kattintás elhelyezi az effektet, aki pedig később kattint, értesítést kap, hogy a gomb már nem használható.',
         'A figyelők ellenőrzése sorrendben történik. A Megállás ez után beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
         'A várakozási idő alatt a figyelő ennyi másodpercig nem aktiválódhat újra.',
         'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a KM-et.',

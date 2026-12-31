@@ -278,7 +278,7 @@ const TRANSLATION = {
     options:
       'Opzioni: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands. Si possono usare i nomi al posto degli ID.',
     placeholders:
-      'I comandi possono usare ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+      'I comandi possono usare ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
     handouts: 'La dispensa "{help}" spiega tutto; la dispensa "{deck}" ha i pulsanti.',
   },
   store: {
@@ -422,6 +422,10 @@ const TRANSLATION = {
       characterid:
         'L’ID del personaggio che ha tirato, per quando più personaggi hanno lo stesso nome. Vuoto quando la scheda fornisce solo un nome che potrebbe indicare più di un personaggio.',
       player: 'Il nome visualizzato del giocatore.',
+      playerid:
+        "L'ID del giocatore che ha tirato. Vuoto quando il tiro è stato fatto da un altro mod.",
+      rollid:
+        'Un codice nuovo ogni volta che il listener si attiva, e uguale in tutti i suoi comandi. SmartAoE lo usa per accettare solo il primo clic.',
       template: 'Il nome del template di tiro.',
       total: 'Il totale del tiro che corrisponde (o del primo tiro).',
       natural: 'Il d20 naturale (o il primo dado) di quel tiro.',
@@ -440,6 +444,8 @@ const TRANSLATION = {
         "I comandi possono usare tiri inline, template di tiro, @{Character|attribute} e %{Character|ability}. I riferimenti al token selezionato (@{selected|…}) e le richieste (?{…}) non funzionano, perché non c'è nessuno a cui chiedere.",
         'I pulsanti si scrivono [label](!command). Stile dei pulsanti li mostra nel rosa di Roll20 o nello stile scuro di CRL.',
         "Nascondi i comandi dei pulsanti impedisce ai giocatori di leggere cosa fa un pulsante: il pulsante contiene solo un codice e CRL conserva il comando. L'etichetta resta visibile, quindi non metterci ${total} se vuoi tenere segreto il totale. Il tiro della scheda stessa non cambia. Le richieste, @{selected|…} e @{target|…} nel comando funzionano ancora se scritti con &#64; al posto di @.",
+        "CRL invia da sé i comandi nascosti, quindi gli altri mod li vedono come provenienti dall'API e non dal giocatore. Per SmartAoE, aggiungi --selectedID|${characterid} --playerID|${playerid}.",
+        "Quando il giocatore e il GM ricevono un pulsante ciascuno, funzionano entrambi. Per SmartAoE 1.5.0 o successivo, aggiungi --once|${rollid} a entrambi: il primo clic piazza l'effetto, e chi fa clic dopo viene avvisato che il pulsante non è più disponibile.",
         'I listener vengono controllati in ordine. Un listener con Fermati dopo questo impedisce ai listener successivi di attivarsi sullo stesso messaggio.',
         'Il tempo di ricarica impedisce a un listener di riattivarsi per quel numero di secondi.',
         'CRL ignora i propri messaggi. Se un listener si attiva comunque più di 20 volte in 10 secondi, viene disattivato e il GM viene avvisato.',

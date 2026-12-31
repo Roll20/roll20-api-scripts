@@ -272,7 +272,7 @@ const TRANSLATION = {
     options:
       'Valgmuligheder: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name og --commands. Navne kan bruges i stedet for ID’er.',
     placeholders:
-      'Kommandoer kan bruge ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
+      'Kommandoer kan bruge ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
     handouts: 'Handoutet "{help}" forklarer alt; handoutet "{deck}" har knapper.',
   },
   store: {
@@ -415,6 +415,9 @@ const TRANSLATION = {
       characterid:
         'ID’et på den figur, der slog, til når flere figurer har samme navn. Tomt, når arket kun angiver et navn, og det kan være mere end én figur.',
       player: 'Spillerens visningsnavn.',
+      playerid: 'ID’et på den spiller, der slog. Tomt, når en anden Mod lavede slaget.',
+      rollid:
+        'En kode, der er ny, hver gang lytteren udløses, og den samme i alle dens kommandoer. SmartAoE bruger den til kun at acceptere det første klik.',
       template: 'Slagskabelonens navn.',
       total: 'Totalen af det slag, der matchede (eller det første slag).',
       natural: 'Den naturlige d20 (eller første terning) i det slag.',
@@ -433,6 +436,8 @@ const TRANSLATION = {
         'Kommandoer kan bruge inline-slag, slagskabeloner, @{Character|attribute} og %{Character|ability}. Referencer til valgt token (@{selected|…}) og forespørgsler (?{…}) virker ikke, fordi der ikke er nogen at spørge.',
         'Knapper skrives som [label](!command). Knapstil tegner dem i Roll20’s lyserøde eller i CRL’s mørke stil.',
         'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @.',
+        'CRL sender selv en skjult kommando, så andre Mods ser den, som om den kommer fra API’et og ikke fra spilleren. Til SmartAoE skal du tilføje --selectedID|${characterid} --playerID|${playerid}.',
+        'Når spilleren og GM’en hver får en knap, virker begge. Til SmartAoE 1.5.0 eller nyere skal du tilføje --once|${rollid} til begge: Det første klik placerer effekten, og den, der klikker senere, får besked om, at knappen ikke længere er tilgængelig.',
         'Lyttere tjekkes i rækkefølge. En lytter med Stop efter denne forhindrer senere lyttere i at blive udløst af den samme besked.',
         'En ventetid forhindrer en lytter i at blive udløst igen i så mange sekunder.',
         'CRL ignorerer sine egne beskeder. Hvis en lytter alligevel udløses mere end 20 gange på 10 sekunder, slås den fra, og GM’en får besked.',

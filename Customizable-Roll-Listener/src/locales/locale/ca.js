@@ -280,7 +280,7 @@ const TRANSLATION = {
     options:
       'Opcions: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands. Es poden fer servir noms en lloc d’ID.',
     placeholders:
-      'Les ordres poden fer servir ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+      'Les ordres poden fer servir ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
     handouts: 'El document "{help}" ho explica tot; el document "{deck}" té botons.',
   },
   store: {
@@ -425,6 +425,9 @@ const TRANSLATION = {
       characterid:
         'L’ID del personatge que ha tirat, per a quan hi ha personatges amb el mateix nom. És buit quan el full només dona un nom i podria correspondre a més d’un personatge.',
       player: 'El nom visible del jugador.',
+      playerid: 'L’ID del jugador que ha tirat. És buit quan la tirada l’ha fet un altre mod.',
+      rollid:
+        'Un codi que és nou cada vegada que s’activa l’oient, i el mateix a totes les seves ordres. SmartAoE el fa servir per acceptar només el primer clic.',
       template: 'El nom de la plantilla de tirada.',
       total: 'El total de la tirada que ha coincidit (o de la primera tirada).',
       natural: 'El d20 natural (o el primer dau) d’aquella tirada.',
@@ -443,6 +446,8 @@ const TRANSLATION = {
         'Les ordres poden fer servir tirades en línia, plantilles de tirada, @{Character|attribute} i %{Character|ability}. Les referències a fitxes seleccionades (@{selected|…}) i les consultes (?{…}) no funcionen, perquè no hi ha ningú a qui preguntar.',
         'Els botons s’escriuen [label](!command). Estil dels botons els mostra amb el rosa de Roll20 o amb l’estil fosc de CRL.',
         'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @.',
+        'CRL envia ell mateix les ordres amagades, així que els altres mods les veuen com si vinguessin de l’API i no del jugador. Per a SmartAoE, afegeix-hi --selectedID|${characterid} --playerID|${playerid}.',
+        'Quan el jugador i el DJ reben un botó cadascun, tots dos funcionen. Per a SmartAoE 1.5.0 o posterior, afegeix --once|${rollid} a tots dos: el primer clic col·loca l’efecte, i a qui faci clic més tard se li diu que el botó ja no està disponible.',
         'Els oients es comproven en ordre. Un oient amb Atura’t després d’aquest activat impedeix que els oients posteriors s’activin amb el mateix missatge.',
         'Un temps de recàrrega impedeix que un oient es torni a activar durant aquests segons.',
         'CRL ignora els seus propis missatges. Si un oient encara s’activa més de 20 vegades en 10 segons, es desactiva i s’avisa el DJ.',

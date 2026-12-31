@@ -1,10 +1,10 @@
 // Runs a matched listener's commands: fills in placeholders, works out who
 // to send them as, applies cooldowns and stops runaway loops.
 
-import { CRL_SPEAKER, LOOP_LIMIT, LOOP_WINDOW_MS } from './constants.js';
+import { API_PLAYER_ID, CRL_SPEAKER, LOOP_LIMIT, LOOP_WINDOW_MS } from './constants.js';
 import { renderMessage } from './buttons.js';
 import { fillPlaceholders } from './placeholders.js';
-import { toText } from './utils.js';
+import { newCode, toText } from './utils.js';
 
 // Last time each listener fired, and its recent firing times for loop protection.
 const lastFired = new Map();
@@ -52,6 +52,9 @@ export function buildPlaceholderValues(message, verdict, listenerName) {
       return rollerCharacterId(message);
     },
     player: message.playerName,
+    // The same in every command of one trigger, so another Mod can tell its buttons belong together.
+    rollid: newCode(),
+    playerid: message.playerId === API_PLAYER_ID ? '' : message.playerId,
     template: message.template,
     total: roll?.total ?? '',
     natural: natural?.value ?? '',

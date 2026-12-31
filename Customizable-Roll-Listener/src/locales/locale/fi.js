@@ -279,7 +279,7 @@ const TRANSLATION = {
     options:
       'Valitsimet: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ja --commands. ID-tunnusten sijaan voi käyttää nimiä.',
     placeholders:
-      'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
+      'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
     handouts: 'Moniste ”{help}” selittää kaiken; monisteessa ”{deck}” on painikkeet.',
   },
   store: {
@@ -423,6 +423,9 @@ const TRANSLATION = {
       characterid:
         'Heittäneen hahmon ID, jos usealla hahmolla on sama nimi. Tyhjä, kun lomake antaa vain nimen ja se voi tarkoittaa useampaa kuin yhtä hahmoa.',
       player: 'Pelaajan näyttönimi.',
+      playerid: 'Heittäneen pelaajan ID. Tyhjä, kun heiton teki toinen modi.',
+      rollid:
+        'Koodi, joka on uusi aina kuuntelijan lauetessa ja sama kaikissa sen komennoissa. SmartAoE hyväksyy sen avulla vain ensimmäisen napsautuksen.',
       template: 'Heittopohjan nimi.',
       total: 'Täsmänneen heiton (tai ensimmäisen heiton) summa.',
       natural: 'Kyseisen heiton luonnollinen d20 (tai ensimmäinen noppa).',
@@ -441,6 +444,8 @@ const TRANSLATION = {
         'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun tokenin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska ei ole ketään, jolta kysyä.',
         'Painikkeet kirjoitetaan muodossa [label](!command). Painikkeiden tyyli määrää, piirretäänkö ne Roll20:n pinkillä vai CRL:n tummalla tyylillä.',
         'Piilota painikkeiden komennot estää pelaajia lukemasta, mitä painike tekee: painikkeessa on vain koodi, ja CRL säilyttää komennon. Painikkeen teksti näkyy silti, joten jätä ${total} pois siitä, jos summan pitää pysyä salassa. Lomakkeen oma heitto ei muutu. Komennon kyselyt, @{selected|…} ja @{target|…} toimivat edelleen, kun merkin @ tilalle kirjoitetaan &#64;.',
+        'CRL lähettää piilotetun komennon itse, joten muut modit näkevät sen tulevan API:sta eikä pelaajalta. Lisää SmartAoE:ta varten --selectedID|${characterid} --playerID|${playerid}.',
+        'Kun pelaaja ja pelinjohtaja saavat kumpikin painikkeen, molemmat toimivat. Lisää SmartAoE 1.5.0:aa tai uudempaa varten molempiin --once|${rollid}: ensimmäinen napsautus sijoittaa efektin, ja myöhemmin napsauttavalle kerrotaan, ettei painike ole enää käytettävissä.',
         'Kuuntelijat tarkistetaan järjestyksessä. Kuuntelija, jossa on Lopeta tämän jälkeen, estää myöhempiä kuuntelijoita laukeamasta samasta viestistä.',
         'Odotusaika estää kuuntelijaa laukeamasta uudelleen niin moneen sekuntiin.',
         'CRL ohittaa omat viestinsä. Jos kuuntelija silti laukeaa yli 20 kertaa 10 sekunnissa, se kytketään pois päältä ja pelinjohtajalle ilmoitetaan.',

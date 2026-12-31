@@ -276,7 +276,7 @@ const TRANSLATION = {
     options:
       'Volby: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name a --commands. Místo ID lze používat názvy.',
     placeholders:
-      'Příkazy mohou používat ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
+      'Příkazy mohou používat ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
     handouts: 'Podklad „{help}“ vše vysvětluje; podklad „{deck}“ obsahuje tlačítka.',
   },
   store: {
@@ -420,6 +420,9 @@ const TRANSLATION = {
       characterid:
         'ID postavy, která házela, pro případ, že má více postav stejné jméno. Prázdné, když list uvádí jen jméno a to může patřit více postavám.',
       player: 'Zobrazované jméno hráče.',
+      playerid: 'ID hráče, který házel. Prázdné, když hod provedl jiný mod.',
+      rollid:
+        'Kód, který je při každém spuštění posluchače nový a ve všech jeho příkazech stejný. SmartAoE podle něj přijme jen první kliknutí.',
       template: 'Název šablony hodu.',
       total: 'Součet hodu, který odpovídal (nebo prvního hodu).',
       natural: 'Přirozená d20 (nebo první kostka) tohoto hodu.',
@@ -437,6 +440,8 @@ const TRANSLATION = {
         'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
         'Tlačítka se zapisují jako [label](!command). Styl tlačítek je vykreslí růžově jako v Roll20, nebo v tmavém stylu CRL.',
         'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64;.',
+        'Skrytý příkaz odesílá samo CRL, takže ho jiné mody vidí, jako by přišel z API, a ne od hráče. Pro SmartAoE přidejte --selectedID|${characterid} --playerID|${playerid}.',
+        'Když hráč i PJ dostanou každý své tlačítko, fungují obě. Pro SmartAoE 1.5.0 nebo novější přidejte k oběma --once|${rollid}: první kliknutí efekt umístí a kdo klikne později, dostane zprávu, že tlačítko už není dostupné.',
         'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
         'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
         'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',

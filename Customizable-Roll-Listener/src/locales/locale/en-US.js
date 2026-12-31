@@ -276,7 +276,7 @@ export default {
     options:
       'Options: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name and --commands. Names may be used instead of IDs.',
     placeholders:
-      'Commands can use ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
+      'Commands can use ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
     handouts: 'The "{help}" handout explains everything; the "{deck}" handout has buttons.',
   },
   store: {
@@ -418,6 +418,9 @@ export default {
       characterid:
         'The ID of the character who rolled, for when characters share a name. Empty when the sheet gives only a name and it could mean more than one character.',
       player: 'The player’s display name.',
+      playerid: 'The ID of the player who rolled. Empty when another Mod made the roll.',
+      rollid:
+        'A code that is new each time the listener triggers, and the same in all of its commands. SmartAoE uses it to accept only the first click.',
       template: 'The roll template name.',
       total: 'The total of the roll that matched (or the first roll).',
       natural: 'The natural d20 (or first die) of that roll.',
@@ -436,6 +439,8 @@ export default {
         'Commands can use inline rolls, roll templates, @{Character|attribute} and %{Character|ability}. Selected-token references (@{selected|…}) and queries (?{…}) do not work, because there is no one to ask.',
         'Buttons are written [label](!command). Button style draws them in Roll20’s pink or in CRL’s dark style.',
         'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @.',
+        'CRL sends a hidden command itself, so other Mods see it as coming from the API and not from the player. For SmartAoE, add --selectedID|${characterid} --playerID|${playerid}.',
+        'When the player and the GM each get a button, both work. For SmartAoE 1.5.0 or later, add --once|${rollid} to both: the first click places the effect, and a later one is told that the button is no longer available.',
         'Listeners are checked in order. A listener set to Stop after this one stops later listeners from triggering on the same message.',
         'A cooldown stops a listener triggering again for that many seconds.',
         'CRL ignores its own messages. If a listener still triggers more than 20 times in 10 seconds, it is switched off and the GM is told.',

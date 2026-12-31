@@ -276,7 +276,7 @@ const TRANSLATION = {
     options:
       "Opsies: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands. Name kan in plaas van ID's gebruik word.",
     placeholders:
-      'Bevele kan ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
+      'Bevele kan ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
     handouts: 'Die uitdeelstuk "{help}" verduidelik alles; die uitdeelstuk "{deck}" het knoppies.',
   },
   store: {
@@ -419,6 +419,10 @@ const TRANSLATION = {
       characterid:
         "Die ID van die karakter wat gegooi het, vir wanneer karakters dieselfde naam het. Leeg wanneer die blad net 'n naam gee en dit meer as een karakter kan wees.",
       player: 'Die speler se vertoonnaam.',
+      playerid:
+        "Die ID van die speler wat gegooi het. Leeg wanneer 'n ander Mod die rol gemaak het.",
+      rollid:
+        "'n Kode wat nuut is elke keer dat die luisteraar afgaan, en dieselfde in al sy bevele. SmartAoE gebruik dit om net die eerste klik te aanvaar.",
       template: 'Die rolsjabloon se naam.',
       total: 'Die totaal van die rol wat gepas het (of die eerste rol).',
       natural: 'Die natuurlike d20 (of eerste dobbelsteen) van daardie rol.',
@@ -436,6 +440,8 @@ const TRANSLATION = {
         'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
         'Knoppies word as [label](!command) geskryf. Knoppiestyl wys hulle in Roll20 se pienk of in CRL se donker styl.',
         "Versteek knoppiebevele keer dat spelers lees wat 'n knoppie doen: die knoppie dra net 'n kode en CRL hou die bevel. Die byskrif wys steeds, so laat ${total} daaruit om die totaal geheim te hou. Die blad se eie rol word nie verander nie. Navrae, @{selected|…} en @{target|…} in die bevel werk steeds wanneer hulle met &#64; in plaas van @ geskryf word.",
+        "CRL stuur self 'n versteekte bevel, so ander Mods sien dit asof dit van die API kom en nie van die speler nie. Vir SmartAoE, voeg --selectedID|${characterid} --playerID|${playerid} by.",
+        "Wanneer die speler en die GM elk 'n knoppie kry, werk albei. Vir SmartAoE 1.5.0 of later, voeg --once|${rollid} by albei knoppies se bevele: die eerste klik plaas die effek, en wie later klik, word ingelig dat die knoppie nie meer beskikbaar is nie.",
         "Luisteraars word in volgorde nagegaan. 'n Luisteraar wat op Stop ná hierdie een gestel is, keer dat latere luisteraars op dieselfde boodskap afgaan.",
         "'n Afkoeltyd keer dat 'n luisteraar vir soveel sekondes weer afgaan.",
         "CRL ignoreer sy eie boodskappe. As 'n luisteraar steeds meer as 20 keer in 10 sekondes afgaan, word dit afgeskakel en die GM word ingelig.",

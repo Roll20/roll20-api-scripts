@@ -277,7 +277,7 @@ const TRANSLATION = {
     options:
       'オプション: --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name、--commands。ID の代わりに名前も使えます。',
     placeholders:
-      'コマンドでは ${who}、${character}、${characterid}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
+      'コマンドでは ${who}、${character}、${characterid}、${player}、${playerid}、${rollid}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
     handouts:
       'ハンドアウト「{help}」にすべての説明があり、ハンドアウト「{deck}」にはボタンがあります。',
   },
@@ -422,6 +422,9 @@ const TRANSLATION = {
       characterid:
         'ロールしたキャラクターの ID。同じ名前のキャラクターが複数いる場合に使います。シートから名前しか得られず、該当するキャラクターが複数ありうる場合は空になります。',
       player: 'プレイヤーの表示名。',
+      playerid: 'ロールしたプレイヤーの ID。他の Mod がロールした場合は空になります。',
+      rollid:
+        'リスナーが発動するたびに新しくなるコード。同じ発動のコマンドではすべて同じになります。SmartAoE はこれを使って最初のクリックだけを受け付けます。',
       template: 'ロールテンプレート名。',
       total: '一致したロール（または最初のロール）の合計。',
       natural: 'そのロールの d20（または最初のダイス）の出目。',
@@ -440,6 +443,8 @@ const TRANSLATION = {
         'コマンドではインラインロール、ロールテンプレート、@{Character|attribute}、%{Character|ability} を使えます。選択中のトークンの参照（@{selected|…}）とクエリ（?{…}）は、入力する人がいないため使えません。',
         'ボタンは [label](!command) と書きます。「ボタンのスタイル」で、Roll20 のピンクか CRL のダークスタイルかを選べます。',
         '「ボタンのコマンドを隠す」をオンにすると、プレイヤーはボタンの動作を読み取れなくなります。ボタンに入るのはコードだけで、コマンドは CRL が保持します。ラベルは表示されたままなので、合計を秘密にするにはラベルに ${total} を入れないでください。シート自体のロールは変わりません。コマンド内のクエリ、@{selected|…}、@{target|…} は、@ の代わりに &#64; と書けば引き続き使えます。',
+        '隠したコマンドは CRL 自身が送信するため、他の Mod からはプレイヤーではなく API からのものに見えます。SmartAoE の場合は --selectedID|${characterid} --playerID|${playerid} を付けてください。',
+        'プレイヤーと GM がそれぞれボタンを受け取った場合、どちらのボタンも機能します。SmartAoE 1.5.0 以降では、両方に --once|${rollid} を付けてください。最初のクリックで効果が配置され、後からクリックした人にはボタンがもう使えないことが伝えられます。',
         'リスナーは順番にチェックされます。「ここで打ち止め」を設定したリスナーが発動すると、同じメッセージで以降のリスナーは発動しません。',
         'クールダウンを設定すると、リスナーはその秒数のあいだ再発動しません。',
         'CRL は自分のメッセージを無視します。それでもリスナーが 10 秒間に 20 回を超えて発動した場合は、そのリスナーをオフにして GM に通知します。',

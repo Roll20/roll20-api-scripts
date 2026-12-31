@@ -143,6 +143,28 @@ test('hidden buttons survive a restart; the oldest are forgotten and say so', ()
   assert.match(api.lastChat(), /too old/);
 });
 
+test('${playerid} is the player who rolled, and empty for a Mod', () => {
+  const { roll } = game('id=${playerid}.');
+  assert.deepEqual(roll(), ['id=p1.']);
+  assert.deepEqual(roll({ playerid: 'API' }), ['id=.']);
+});
+
+test('${rollid} is one code for each trigger, in every command and in hidden buttons', () => {
+  const { api, roll } = game('/w "${player}" [Go](!do ${rollid}) \\\\ /w gm [Go](!do ${rollid})', {
+    options: '--hide on',
+  });
+  const once = () => {
+    const [mine, gms] = roll();
+    api.command(command(mine), 'p1');
+    assert.equal(api.lastChat(), command(gms));
+    return command(gms);
+  };
+  const first = once();
+  assert.match(first, /^!do \w{10}$/);
+  api.advance(60_000);
+  assert.notEqual(once(), first);
+});
+
 test('the listener card and the settings card change both options', () => {
   const { api } = game(PLACE);
   api.command('!crl show Boom');

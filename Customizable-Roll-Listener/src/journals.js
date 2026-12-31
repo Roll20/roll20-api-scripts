@@ -243,6 +243,8 @@ export function buildHelpHtml(locale) {
     'character',
     'characterid',
     'player',
+    'playerid',
+    'rollid',
     'template',
     'total',
     'natural',

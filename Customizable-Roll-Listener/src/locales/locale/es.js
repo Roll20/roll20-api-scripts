@@ -279,7 +279,7 @@ const TRANSLATION = {
     options:
       'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
     placeholders:
-      'Los comandos pueden usar ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
+      'Los comandos pueden usar ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
     handouts: 'El documento "{help}" lo explica todo; el documento "{deck}" tiene botones.',
   },
   store: {
@@ -425,6 +425,9 @@ const TRANSLATION = {
       characterid:
         'El ID del personaje que hizo la tirada, para cuando varios personajes comparten nombre. Queda vacío si la hoja solo da un nombre y este podría corresponder a más de un personaje.',
       player: 'El nombre visible del jugador.',
+      playerid: 'El ID del jugador que hizo la tirada. Queda vacío si la tirada la hizo otro mod.',
+      rollid:
+        'Un código que es nuevo cada vez que se activa el oyente, y el mismo en todos sus comandos. SmartAoE lo usa para aceptar solo el primer clic.',
       template: 'El nombre de la plantilla de tirada.',
       total: 'El total de la tirada que coincidió (o de la primera tirada).',
       natural: 'El d20 natural (o el primer dado) de esa tirada.',
@@ -443,6 +446,8 @@ const TRANSLATION = {
         'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias a la ficha seleccionada (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
         'Los botones se escriben [label](!command). Estilo de los botones los muestra en el rosa de Roll20 o en el estilo oscuro de CRL.',
         'Ocultar los comandos de los botones impide que los jugadores lean lo que hace un botón: el botón solo lleva un código y CRL guarda el comando. La etiqueta se sigue viendo, así que no pongas ${total} en ella si quieres mantener el total en secreto. La tirada de la propia hoja no cambia. Las consultas, @{selected|…} y @{target|…} siguen funcionando en el comando si se escriben con &#64; en lugar de @.',
+        'CRL envía por sí mismo los comandos ocultos, así que otros mods los ven como procedentes de la API y no del jugador. Para SmartAoE, añade --selectedID|${characterid} --playerID|${playerid}.',
+        'Cuando el jugador y el DJ reciben un botón cada uno, ambos funcionan. Para SmartAoE 1.5.0 o posterior, añade --once|${rollid} a los dos: el primer clic coloca el efecto, y a quien haga clic después se le avisa de que el botón ya no está disponible.',
         'Los oyentes se comprueban en orden. Un oyente con Detenerse tras este impide que los oyentes siguientes se activen con el mismo mensaje.',
         'El enfriamiento impide que un oyente vuelva a activarse durante esos segundos.',
         'CRL ignora sus propios mensajes. Si aun así un oyente se activa más de 20 veces en 10 segundos, se desactiva y se avisa al DJ.',

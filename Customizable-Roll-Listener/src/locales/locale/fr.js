@@ -281,7 +281,7 @@ const TRANSLATION = {
     options:
       'Options : --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name et --commands. Les noms peuvent remplacer les ID.',
     placeholders:
-      'Les commandes peuvent utiliser ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
+      'Les commandes peuvent utiliser ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
     handouts: 'Le document « {help} » explique tout ; le document « {deck} » contient des boutons.',
   },
   store: {
@@ -426,6 +426,9 @@ const TRANSLATION = {
       characterid:
         'L’ID du personnage qui a lancé les dés, utile quand des personnages portent le même nom. Vide quand la fiche ne donne qu’un nom et que celui-ci peut désigner plusieurs personnages.',
       player: 'Le nom d’affichage du joueur.',
+      playerid: 'L’ID du joueur qui a lancé les dés. Vide quand un autre mod a fait le jet.',
+      rollid:
+        'Un code nouveau à chaque déclenchement de l’écouteur, et identique dans toutes ses commandes. SmartAoE l’utilise pour n’accepter que le premier clic.',
       template: 'Le nom du modèle de jet.',
       total: 'Le total du jet correspondant (ou du premier jet).',
       natural: 'Le d20 naturel (ou premier dé) de ce jet.',
@@ -444,6 +447,8 @@ const TRANSLATION = {
         'Les commandes peuvent utiliser des jets en ligne, des modèles de jet, @{Character|attribute} et %{Character|ability}. Les références au jeton sélectionné (@{selected|…}) et les requêtes (?{…}) ne fonctionnent pas, car personne n’est là pour répondre.',
         'Les boutons s’écrivent [label](!command). Style des boutons les affiche dans le rose de Roll20 ou dans le style sombre de CRL.',
         'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @.',
+        'CRL envoie lui-même une commande masquée : les autres mods la voient donc comme venant de l’API et non du joueur. Pour SmartAoE, ajoutez --selectedID|${characterid} --playerID|${playerid}.',
+        'Quand le joueur et le MJ reçoivent chacun un bouton, les deux fonctionnent. Pour SmartAoE 1.5.0 ou version ultérieure, ajoutez --once|${rollid} aux deux : le premier clic place l’effet, et toute personne qui clique ensuite est prévenue que le bouton n’est plus disponible.',
         'Les écouteurs sont vérifiés dans l’ordre. Un écouteur réglé sur S’arrêter après celui-ci empêche les écouteurs suivants de se déclencher sur le même message.',
         'Un délai de réactivation empêche un écouteur de se redéclencher pendant ce nombre de secondes.',
         'CRL ignore ses propres messages. Si un écouteur se déclenche malgré tout plus de 20 fois en 10 secondes, il est désactivé et le MJ est prévenu.',

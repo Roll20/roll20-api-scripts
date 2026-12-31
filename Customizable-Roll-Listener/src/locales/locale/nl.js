@@ -278,7 +278,7 @@ const TRANSLATION = {
     options:
       'Opties: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands. Namen mogen in plaats van ID’s worden gebruikt.',
     placeholders:
-      'Commando’s kunnen ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
+      'Commando’s kunnen ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
     handouts: 'De handout "{help}" legt alles uit; de handout "{deck}" heeft knoppen.',
   },
   store: {
@@ -422,6 +422,9 @@ const TRANSLATION = {
       characterid:
         'Het ID van het personage dat gooide, voor als personages dezelfde naam hebben. Leeg als het blad alleen een naam geeft en die bij meer dan één personage kan horen.',
       player: 'De weergavenaam van de speler.',
+      playerid: 'Het ID van de speler die gooide. Leeg als een andere Mod de worp deed.',
+      rollid:
+        'Een code die nieuw is telkens als de luisteraar activeert, en gelijk in al zijn commando’s. SmartAoE gebruikt die om alleen de eerste klik te accepteren.',
       template: 'De naam van het rolsjabloon.',
       total: 'Het totaal van de worp die overeenkwam (of de eerste worp).',
       natural: 'De natuurlijke d20 (of eerste dobbelsteen) van die worp.',
@@ -440,6 +443,8 @@ const TRANSLATION = {
         'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand aan wie het gevraagd kan worden.',
         'Knoppen schrijf je als [label](!command). Knopstijl tekent ze in het roze van Roll20 of in de donkere stijl van CRL.',
         'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ schrijft.',
+        'CRL verstuurt een verborgen commando zelf, dus andere Mods zien het als afkomstig van de API en niet van de speler. Voeg voor SmartAoE --selectedID|${characterid} --playerID|${playerid} toe.',
+        'Als de speler en de GM elk een knop krijgen, werken ze allebei. Voeg voor SmartAoE 1.5.0 of nieuwer --once|${rollid} aan beide toe: de eerste klik plaatst het effect, en wie later klikt, krijgt te horen dat de knop niet meer beschikbaar is.',
         'Luisteraars worden op volgorde gecontroleerd. Een luisteraar met Hierna stoppen voorkomt dat latere luisteraars op hetzelfde bericht activeren.',
         'Een afkoeltijd voorkomt dat een luisteraar gedurende dat aantal seconden opnieuw activeert.',
         'CRL negeert zijn eigen berichten. Als een luisteraar toch meer dan 20 keer in 10 seconden activeert, wordt hij uitgeschakeld en krijgt de GM een melding.',

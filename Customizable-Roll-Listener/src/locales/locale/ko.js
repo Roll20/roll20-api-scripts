@@ -277,7 +277,7 @@ const TRANSLATION = {
     options:
       '옵션: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name, --commands. ID 대신 이름을 써도 됩니다.',
     placeholders:
-      '명령어에는 ${who}, ${character}, ${characterid}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
+      '명령어에는 ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
     handouts: '"{help}" 핸드아웃에 모든 설명이 있고, "{deck}" 핸드아웃에는 버튼이 있습니다.',
   },
   store: {
@@ -419,6 +419,9 @@ const TRANSLATION = {
       characterid:
         '굴린 캐릭터의 ID. 이름이 같은 캐릭터가 여럿일 때 씁니다. 시트가 이름만 제공하고 그 이름에 해당하는 캐릭터가 둘 이상일 수 있으면 비어 있습니다.',
       player: '플레이어의 표시 이름.',
+      playerid: '굴린 플레이어의 ID. 다른 모드가 굴렸으면 비어 있습니다.',
+      rollid:
+        '리스너가 발동할 때마다 새로 바뀌고, 그 리스너의 모든 명령어에서 같은 코드. SmartAoE는 이 코드로 첫 번째 클릭만 받아들입니다.',
       template: '롤 템플릿 이름.',
       total: '일치한 굴림(또는 첫 번째 굴림)의 합계.',
       natural: '그 굴림의 d20(또는 첫 번째 주사위) 눈.',
@@ -436,6 +439,8 @@ const TRANSLATION = {
         '명령어에는 인라인 굴림, 롤 템플릿, @{Character|attribute}, %{Character|ability}를 쓸 수 있습니다. 선택한 토큰 참조(@{selected|…})와 질의(?{…})는 답할 사람이 없으므로 작동하지 않습니다.',
         '버튼은 [label](!command) 형식으로 씁니다. 버튼 스타일에서 Roll20의 분홍색과 CRL의 어두운 스타일 중 하나를 고릅니다.',
         '버튼 명령어 숨기기를 켜면 플레이어가 버튼의 동작을 읽을 수 없습니다. 버튼에는 코드만 들어가고 명령어는 CRL이 보관합니다. 라벨은 그대로 보이므로 합계를 비밀로 하려면 라벨에 ${total}을 넣지 마세요. 시트 자체의 굴림은 바뀌지 않습니다. 명령어 속 질의, @{selected|…}, @{target|…}는 @ 대신 &#64;로 쓰면 그대로 작동합니다.',
+        '숨긴 명령어는 CRL이 직접 보내므로 다른 모드에는 플레이어가 아니라 API에서 온 것으로 보입니다. SmartAoE에는 --selectedID|${characterid} --playerID|${playerid} 를 덧붙이세요.',
+        '플레이어와 GM이 각각 버튼을 받으면 두 버튼 모두 작동합니다. SmartAoE 1.5.0 이상에서는 두 버튼 모두에 --once|${rollid} 를 덧붙이세요. 첫 번째 클릭이 효과를 배치하고, 나중에 클릭한 사람에게는 버튼을 더 이상 사용할 수 없다고 알립니다.',
         '리스너는 순서대로 확인합니다. 여기서 확인 중단이 설정된 리스너가 발동하면 같은 메시지로 이후 리스너는 발동하지 않습니다.',
         '쿨다운이 있으면 리스너는 그 시간(초) 동안 다시 발동하지 않습니다.',
         'CRL은 자신의 메시지를 무시합니다. 그래도 리스너가 10초 안에 20번 넘게 발동하면 그 리스너를 끄고 GM에게 알립니다.',

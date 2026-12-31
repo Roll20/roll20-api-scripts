@@ -274,7 +274,7 @@ const TRANSLATION = {
     options:
       '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name 和 --commands。可用名稱代替 ID。',
     placeholders:
-      '指令中可使用 ${who}、${character}、${characterid}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
+      '指令中可使用 ${who}、${character}、${characterid}、${player}、${playerid}、${rollid}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
     handouts: '「{help}」講義說明了一切；「{deck}」講義提供按鈕。',
   },
   store: {
@@ -415,6 +415,9 @@ const TRANSLATION = {
       characterid:
         '擲骰角色的 ID，用於多個角色同名的情況。若角色卡只提供名稱，且該名稱可能對應多個角色，則為空白。',
       player: '玩家的顯示名稱。',
+      playerid: '擲骰玩家的 ID。若由其他模組擲骰，則為空白。',
+      rollid:
+        '監聽器每次觸發時都會產生的新代碼，在該次觸發的所有指令中都相同。SmartAoE 用它來確保只接受第一次點擊。',
       template: '擲骰模板名稱。',
       total: '符合條件的擲骰（或第一次擲骰）的總值。',
       natural: '該次擲骰的原始 d20（或第一顆骰子）。',
@@ -432,6 +435,8 @@ const TRANSLATION = {
         '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。所選指示物的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
         '按鈕寫成 [label](!command)。「按鈕樣式」可選擇 Roll20 的粉紅色或 CRL 的深色樣式。',
         '「隱藏按鈕指令」讓玩家無法得知按鈕的作用：按鈕只帶有一組代碼，指令由 CRL 保管。按鈕文字仍會顯示，因此若要對總值保密，請勿在其中使用 ${total}。角色卡本身的擲骰不受影響。指令中的詢問、@{selected|…} 和 @{target|…} 只要以 &#64; 代替 @，仍可使用。',
+        '隱藏的指令由 CRL 自行發送，因此其他模組會視為來自 API，而非來自玩家。使用 SmartAoE 時，請加上 --selectedID|${characterid} --playerID|${playerid}。',
+        '若玩家和 GM 各收到一個按鈕，兩個按鈕都有效。使用 SmartAoE 1.5.0 或更新版本時，請在兩者都加上 --once|${rollid}：第一次點擊會放置效果，之後點擊的人會收到按鈕已無法使用的通知。',
         '監聽器依順序檢查。設定了「觸發後停止」的監聽器會阻止後面的監聽器對同一則訊息觸發。',
         '冷卻時間會讓監聽器在該秒數內不再觸發。',
         'CRL 會忽略自己的訊息。若某個監聽器仍在 10 秒內觸發超過 20 次，它會被關閉並通知 GM。',
