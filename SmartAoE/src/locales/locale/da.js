@@ -430,7 +430,10 @@ const TRANSLATION = {
             'dex, ref eller other: hvad din egen --saveFormula slår / true eller false: om Evasion tæller, uanset redningskastet',
           def: 'efter redningskastet / auto',
         },
-        damageFormula: { values: 'tal eller slag for hver; negativ heler; formel 2 kan bruges alene', def: 'ingen' },
+        damageFormula: {
+          values: 'tal eller slag for hver, op til 10 formler; negativ heler; hver af dem kan bruges alene',
+          def: 'ingen',
+        },
         damageType: { values: 'skadetype for hver formel', def: 'ingen' },
         damageSaveRule: { values: 'operation ved et vellykket redningskast', def: '*0.5' },
         bar: { values: 'bjælke(r) der skal ændres, f.eks. 3,1 / anvend uden chatknapperne', def: '1 / false' },

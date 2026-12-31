@@ -440,7 +440,7 @@ const TRANSLATION = {
           def: 'selon la sauvegarde / auto',
         },
         damageFormula: {
-          values: 'nombre ou jet pour chacune ; négatif soigne ; la formule 2 peut être utilisée seule',
+          values: 'nombre ou jet pour chacune, jusqu’à 10 formules ; négatif soigne ; chacune peut être utilisée seule',
           def: 'aucun',
         },
         damageType: { values: 'type de dégâts de chaque formule', def: 'aucun' },

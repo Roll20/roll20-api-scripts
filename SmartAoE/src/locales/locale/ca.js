@@ -446,7 +446,7 @@ const TRANSLATION = {
           def: 'segons la salvació / auto',
         },
         damageFormula: {
-          values: 'nombre o tirada de cadascuna; negatiu cura; la fórmula 2 es pot fer servir sola',
+          values: 'nombre o tirada de cadascuna, fins a 10 fórmules; negatiu cura; qualsevol es pot fer servir sola',
           def: 'cap',
         },
         damageType: { values: 'tipus de dany de cada fórmula', def: 'cap' },

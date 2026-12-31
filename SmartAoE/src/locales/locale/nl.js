@@ -440,7 +440,7 @@ const TRANSLATION = {
           def: 'volgens de reddingsworp / auto',
         },
         damageFormula: {
-          values: 'getal of worp voor elk; negatief geneest; formule 2 kan los gebruikt worden',
+          values: 'getal of worp voor elk, tot 10 formules; negatief geneest; elke formule kan los gebruikt worden',
           def: 'geen',
         },
         damageType: { values: 'schadetype van elke formule', def: 'geen' },

@@ -80,58 +80,45 @@ export const baseDamageFormula = function (base) {
  * Builds the damage section of the chat card from the rolled damage results. Every roll with a non-zero result is
  * shown, so damage 2 still appears when damage 1 is absent.
  *
- * @param {object[]} damageRolls - Damage roll results, each with styled_1 (inline-roll HTML) and result_1 (array of
- *   totals).
- * @param {object} aoeLink - AoE link object from state; supplies damageType1/damageType2 and cardParameters.
+ * @param {object[]} damageRolls - Damage roll results, each with styled_1 (inline-roll HTML), result_1 (array of
+ *   totals) and type (the damage type).
+ * @param {object} aoeLink - AoE link object from state; supplies cardParameters.
  * @returns {string} HTML for the damage row, or '' when there is no damage to show.
  */
 export const buildDamageRows = function (damageRolls, aoeLink) {
-  const shown = damageRolls
-    .map((r, idx) => {
-      return {
-        styled: r.styled_1,
-        type: idx === 0 ? aoeLink.damageType1 : aoeLink.damageType2,
-        value: r.result_1 ? r.result_1[0] : 0,
-      };
-    })
-    .filter((r) => r.value);
-  if (shown.length === 0) {
-    return '';
-  }
-  const second = shown[1] || { styled: '', type: '' };
-  return buildDamageRow(aoeLink.cardParameters, shown[0].styled, shown[0].type, second.styled, second.type);
+  const shown = damageRolls.filter((r) => r.result_1?.[0]).map((r) => ({ styled: r.styled_1, type: r.type }));
+  return shown.length === 0 ? '' : buildDamageTable(aoeLink.cardParameters, shown);
 };
 
+/** How many damage rolls the card has room for side by side. */
+const DAMAGE_COLUMNS = 2;
+
 /**
- * Builds a one-row HTML table showing one or two damage rolls with their damage types.
+ * Builds the HTML table of the damage rolls with their damage types, two to a row. One left over takes a whole row.
  *
  * @param {object} cardParameters - Chat card style settings used to fill placeholders.
- * @param {string} damRoll1 - Inline-roll HTML for the first damage roll.
- * @param {string} damType1 - Damage type label for the first roll.
- * @param {string} [damRoll2=''] - Inline-roll HTML for the second damage roll; omitted from the row when empty.
- * @param {string} [damType2=''] - Damage type label for the second roll.
- * @returns {string} HTML table for the damage row.
+ * @param {{styled: string, type: string}[]} rolls - Inline-roll HTML and damage type of each roll.
+ * @returns {string} HTML table.
  */
-export const buildDamageRow = function (cardParameters, damRoll1, damType1, damRoll2 = '', damType2 = '') {
-  const damageCell = (roll, type) =>
-    `<td style="padding:3px;vertical-align:middle;text-align:center;font-weight:bold;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
+const buildDamageTable = function (cardParameters, rolls) {
+  const damageCell = ({ styled, type }, span) =>
+    `<td${span} style="padding:3px;vertical-align:middle;text-align:center;font-weight:bold;font-size:!{bodyfontsize};font-family:!{bodyfontface}">` +
     `<span>${escapeHtml(tr('card.dmg'))}</span>` +
-    ` ${roll} ` +
+    ` ${styled} ` +
     `<span>${setApart(type)}</span>` +
     `</td>`;
 
-  let rowData = damageCell(damRoll1, damType1);
-  if (damRoll2 !== '') {
-    rowData = rowData + damageCell(damRoll2, damType2);
+  const rows = [];
+  for (let i = 0; i < rolls.length; i += DAMAGE_COLUMNS) {
+    const row = rolls.slice(i, i + DAMAGE_COLUMNS);
+    const span = i > 0 && row.length < DAMAGE_COLUMNS ? ` colspan="${DAMAGE_COLUMNS}"` : '';
+    const cells = row.map((roll) => damageCell(roll, span)).join('');
+    rows.push(`<tr style="background: !{tablebgcolor}; text-align:center">${cells}</tr>`);
   }
-
-  let output =
+  const output =
     `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:!{bodyfontsize};font-family:!{bodyfontface};border-bottom:1px solid #4f6276">` +
-    `<tr style="background: !{tablebgcolor}; text-align:center">${rowData}</tr>` +
-    `</table>`;
-
-  output = replaceStyleInformation(output, cardParameters);
-  return output;
+    `${rows.join('')}</table>`;
+  return replaceStyleInformation(output, cardParameters);
 };
 
 /**

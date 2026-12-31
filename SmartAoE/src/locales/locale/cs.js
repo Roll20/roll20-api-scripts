@@ -417,7 +417,7 @@ const TRANSLATION = {
           def: 'podle záchranného hodu / auto',
         },
         damageFormula: {
-          values: 'číslo nebo hod pro každý; záporná hodnota léčí; vzorec 2 lze použít samostatně',
+          values: 'číslo nebo hod pro každý, až 10 vzorců; záporná hodnota léčí; každý lze použít samostatně',
           def: 'žádný',
         },
         damageType: { values: 'typ zranění každého vzorce', def: 'žádný' },

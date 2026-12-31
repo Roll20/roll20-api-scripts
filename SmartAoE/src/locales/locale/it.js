@@ -443,7 +443,7 @@ const TRANSLATION = {
           def: 'dal tiro salvezza / auto',
         },
         damageFormula: {
-          values: 'numero o tiro per ciascuna; negativo cura; la formula 2 si può usare da sola',
+          values: 'numero o tiro per ciascuna, fino a 10 formule; negativo cura; ognuna si può usare da sola',
           def: 'nessuno',
         },
         damageType: { values: 'tipo di danno di ogni formula', def: 'nessuno' },

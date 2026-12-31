@@ -409,7 +409,10 @@ const TRANSLATION = {
             'dex, ref 또는 other: 직접 쓴 --saveFormula가 굴리는 내성 / true 또는 false: 내성 종류와 관계없이 회피를 적용할지 여부',
           def: '내성에 따름 / auto',
         },
-        damageFormula: { values: '각각 숫자 또는 굴림. 음수는 치유. 공식 2는 단독으로 쓸 수 있음', def: 'none' },
+        damageFormula: {
+          values: '각각 숫자 또는 굴림, 공식은 10개까지. 음수는 치유. 어느 공식이든 단독으로 쓸 수 있음',
+          def: 'none',
+        },
         damageType: { values: '각 공식의 피해 유형', def: 'none' },
         damageSaveRule: { values: '내성에 성공했을 때의 연산', def: '*0.5' },
         bar: { values: '바꿀 바(예: 3,1) / 채팅 버튼 없이 적용', def: '1 / false' },

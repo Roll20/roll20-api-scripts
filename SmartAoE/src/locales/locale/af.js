@@ -426,7 +426,10 @@ const TRANSLATION = {
             'dex, ref of other: wat jou eie --saveFormula gooi / true of false: of Evasion tel, ongeag die reddingsgooi',
           def: 'volgens die reddingsgooi / auto',
         },
-        damageFormula: { values: 'getal of gooi elk; negatief genees; formule 2 kan alleen gebruik word', def: 'geen' },
+        damageFormula: {
+          values: 'getal of gooi elk, tot 10 formules; negatief genees; enige een kan alleen gebruik word',
+          def: 'geen',
+        },
         damageType: { values: 'skadetipe van elke formule', def: 'geen' },
         damageSaveRule: { values: "bewerking by 'n geslaagde reddingsgooi", def: '*0.5' },
         bar: { values: 'balk(e) om te verander, bv. 3,1 / dien toe sonder die kletsknoppies', def: '1 / false' },

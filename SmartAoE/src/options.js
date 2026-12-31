@@ -10,6 +10,9 @@ import { decodeInlineExpression } from './parsing.js';
 import { saveList } from './rolls.js';
 import { ChatError, isNumber } from './utils.js';
 
+/** How many damage formulas an AoE can have: --damageFormula1 to --damageFormula10. */
+export const MAX_DAMAGE_FORMULAS = 10;
+
 /**
  * The options of a new AoE before any --option is read.
  *
@@ -62,6 +65,7 @@ export const aoeDefaults = () => ({
   damageBase2: 0,
   damageType1: '',
   damageType2: '',
+  moreDamage: undefined, //formulas 3 and up by number, once one is given: { 3: { roll, formula, base, type } }
   damageBar: [1],
   conditionFail: '',
   conditionPass: '',
@@ -283,24 +287,58 @@ const playerColour = (key, laterFlag) => (o, param, ctx) => {
 };
 
 /**
- * Reads --damageFormula1 or 2: a <<formula>> for SmartAoE to roll, an inline roll, or a fixed number.
+ * Reads what a --damageFormula says: a <<formula>> for SmartAoE to roll, an inline roll, or a fixed number.
+ *
+ * @param {string} param - The option text.
+ * @param {object} ctx - Includes inlines, the inline rolls in the text.
+ * @returns {{formula: string}|{base: number}} The formula to roll, or the number.
+ */
+const readDamage = function (param, ctx) {
+  if (param.includes('<<')) {
+    //custom formula, user-defined: "<<(8+?{Cast at what level?|3,0|4,1})d6>>" becomes something like "[[(8+1)d6]]"
+    return { formula: customFormula(param) };
+  }
+  if (ctx.inlines[0] === undefined) {
+    return { base: Number.parseInt(param) };
+  }
+  return { formula: `[[${decodeInlineExpression(ctx.inlines[0].expression)}]]` };
+};
+
+/**
+ * Makes the reader of --damageFormula1 or 2.
  *
  * @param {number} n - 1 or 2.
  * @returns {Function} The option reader.
  */
 const damageFormula = (n) => (o, param, ctx) => {
-  const d = param.toLowerCase();
-  if (d.includes('<<')) {
-    //custom formula, user-defined: "<<(8+?{Cast at what level?|3,0|4,1})d6>>" becomes something like "[[(8+1)d6]]"
-    o[`damageFormula${n}`] = customFormula(param);
-    o[`rollDamage${n}`] = true;
-  } else if (ctx.inlines[0] === undefined) {
-    o[`damageBase${n}`] = Number.parseInt(d);
+  const { formula, base } = readDamage(param, ctx);
+  if (formula === undefined) {
+    o[`damageBase${n}`] = base;
   } else {
-    o[`damageFormula${n}`] = `[[${decodeInlineExpression(ctx.inlines[0].expression)}]]`;
+    o[`damageFormula${n}`] = formula;
     o[`rollDamage${n}`] = true;
   }
 };
+
+/** Changes one of the formulas from the third on, starting it when it is new. */
+const setMoreDamage = function (o, n, changes) {
+  const blank = { roll: false, formula: '', base: 0, type: '' };
+  o.moreDamage = { ...o.moreDamage, [n]: { ...blank, ...o.moreDamage?.[n], ...changes } };
+};
+
+/** The readers of --damageFormula3 and --damageType3, and so on up to MAX_DAMAGE_FORMULAS. */
+const MORE_DAMAGE_READERS = Object.fromEntries(
+  Array.from({ length: MAX_DAMAGE_FORMULAS - 2 }, (_unused, i) => i + 3).flatMap((n) => [
+    [
+      `damageformula${n}`,
+      (o, param, ctx) => {
+        const { formula, base } = readDamage(param, ctx);
+        setMoreDamage(o, n, formula === undefined ? { roll: false, base } : { roll: true, formula });
+      },
+    ],
+    [`damagetype${n}`, (o, param) => setMoreDamage(o, n, { type: param })],
+  ]),
+);
 
 /** Reads --resource|attrName, cost, alias, limit. */
 const readResource = (o, param, ctx) => {
@@ -517,6 +555,7 @@ export const OPTION_READERS = {
   damageformula2: damageFormula(2),
   damagetype1: text('damageType1'),
   damagetype2: text('damageType2'),
+  ...MORE_DAMAGE_READERS,
   conditionfail: (o, param) => {
     o.conditionFail = markerList(param);
   },

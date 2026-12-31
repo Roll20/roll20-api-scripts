@@ -422,7 +422,10 @@ const TRANSLATION = {
             'dex, ref or other: what a --saveFormula of your own rolls / true or false: whether Evasion counts, whatever the save',
           def: 'from the save / auto',
         },
-        damageFormula: { values: 'number or roll each; negative heals; formula 2 can be used alone', def: 'none' },
+        damageFormula: {
+          values: 'number or roll each, up to 10 formulas; negative heals; any of them can be used alone',
+          def: 'none',
+        },
         damageType: { values: 'damage type of each formula', def: 'none' },
         damageSaveRule: { values: 'operation on a successful save', def: '*0.5' },
         bar: { values: 'bar(s) to change, e.g. 3,1 / apply without the chat buttons', def: '1 / false' },

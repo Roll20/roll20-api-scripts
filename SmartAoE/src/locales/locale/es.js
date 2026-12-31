@@ -440,7 +440,7 @@ const TRANSLATION = {
           def: 'según la salvación / auto',
         },
         damageFormula: {
-          values: 'número o tirada para cada una; negativo cura; la fórmula 2 puede usarse sola',
+          values: 'número o tirada para cada una, hasta 10 fórmulas; negativo cura; cualquiera puede usarse sola',
           def: 'ninguna',
         },
         damageType: { values: 'tipo de daño de cada fórmula', def: 'ninguno' },

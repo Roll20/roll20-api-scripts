@@ -149,6 +149,7 @@ const LINK_KEYS_TAIL = [
   'saveType',
   'evasion',
   'casterPlayerID',
+  'moreDamage',
 ];
 
 /**

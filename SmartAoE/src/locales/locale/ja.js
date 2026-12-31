@@ -421,7 +421,10 @@ const TRANSLATION = {
             'dex、ref または other：自作の --saveFormula が何のセーヴか／true または false：セーヴの種類にかかわらず身かわしを有効にするかどうか',
           def: 'セーヴに従う ／ auto',
         },
-        damageFormula: { values: 'それぞれ数値またはロール。負の値は回復。式 2 は単独でも使える', def: 'none' },
+        damageFormula: {
+          values: 'それぞれ数値またはロール、式は 10 個まで。負の値は回復。どの式も単独で使える',
+          def: 'none',
+        },
         damageType: { values: '各式のダメージ種別', def: 'none' },
         damageSaveRule: { values: 'セーヴ成功時の演算', def: '*0.5' },
         bar: { values: '変更するバー（例：3,1）／チャットのボタンなしで適用', def: '1 / false' },

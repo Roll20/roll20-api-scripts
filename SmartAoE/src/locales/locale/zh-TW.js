@@ -390,7 +390,7 @@ const TRANSLATION = {
             'dex、ref 或 other：你自訂的 --saveFormula 擲的是哪種豁免／true 或 false：無論何種豁免，反射閃避是否生效',
           def: '依豁免而定／auto',
         },
-        damageFormula: { values: '每項為數字或擲骰；負數為治療；公式 2 可單獨使用', def: 'none' },
+        damageFormula: { values: '每項為數字或擲骰，最多 10 個公式；負數為治療；每個公式都可單獨使用', def: 'none' },
         damageType: { values: '每個公式的傷害類型', def: 'none' },
         damageSaveRule: { values: '豁免成功時的運算', def: '*0.5' },
         bar: { values: '要變更的條（例如 3,1）／不經聊天按鈕直接套用', def: '1 / false' },

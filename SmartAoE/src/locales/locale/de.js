@@ -439,7 +439,7 @@ const TRANSLATION = {
           def: 'aus dem Rettungswurf / auto',
         },
         damageFormula: {
-          values: 'Zahl oder Wurf je Formel; negativ heilt; Formel 2 kann allein verwendet werden',
+          values: 'Zahl oder Wurf je Formel, bis zu 10 Formeln; negativ heilt; jede kann allein verwendet werden',
           def: 'keine',
         },
         damageType: { values: 'Schadensart jeder Formel', def: 'keine' },

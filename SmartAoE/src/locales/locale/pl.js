@@ -425,7 +425,7 @@ const TRANSLATION = {
           def: 'z rzutu obronnego / auto',
         },
         damageFormula: {
-          values: 'liczba lub rzut dla każdej; wartość ujemna leczy; formuły 2 można użyć samodzielnie',
+          values: 'liczba lub rzut dla każdej, do 10 formuł; wartość ujemna leczy; każdej można użyć samodzielnie',
           def: 'brak',
         },
         damageType: { values: 'typ obrażeń każdej formuły', def: 'brak' },

@@ -429,7 +429,7 @@ const TRANSLATION = {
           def: 'från räddningsslaget / auto',
         },
         damageFormula: {
-          values: 'tal eller slag för varje; negativt läker; formel 2 kan användas ensam',
+          values: 'tal eller slag för varje, upp till 10 formler; negativt läker; var och en kan användas ensam',
           def: 'ingen',
         },
         damageType: { values: 'skadetyp för varje formel', def: 'ingen' },

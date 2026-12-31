@@ -88,7 +88,12 @@ const amountOf = (part) => part.steps.at(-1)?.amount ?? part.rolled;
  * @returns {boolean} True when there is nothing to roll.
  */
 const rollsNothing = (link) =>
-  link.noSave === true && !link.rollDamage1 && !link.rollDamage2 && !link.damageBase1 && !link.damageBase2;
+  link.noSave === true &&
+  !link.rollDamage1 &&
+  !link.rollDamage2 &&
+  !link.damageBase1 &&
+  !link.damageBase2 &&
+  !Object.values(link.moreDamage ?? {}).some(({ roll, base }) => roll || base);
 
 /**
  * Works out one target's result, once: its save, the damage of each type after resistances, the save rule and Evasion,
@@ -104,10 +109,7 @@ const rollsNothing = (link) =>
 const resolveTarget = function (o, damageRolls, aoeLink, card) {
   const RVI = []; //Resistances, Vulnerabilities, Immunities
   const saveRoll = countedSaveRoll(o, RVI);
-  const parts = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1, o, aoeLink, RVI)];
-  if (damageRolls.length > 1) {
-    parts.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2, o, aoeLink, RVI));
-  }
+  const parts = damageRolls.map((roll) => applyRVI(lineTotal(roll.result_1), roll.type, o, aoeLink, RVI));
 
   const success = saveRoll >= o.DC;
   const { damages, note, reasons } = damageAfterSave(o.id, parts.map(amountOf), success, aoeLink);
@@ -225,7 +227,7 @@ export const sendErrorMessage = function (err) {
  * if there are no targets, sends the damage-only chat card. Mutates damageRolls.
  *
  * @param {object[][]} messages - sendChat callback messages for the damage rolls.
- * @param {object[]} damageRolls - Damage roll entries ({formula}) to populate.
+ * @param {object[]} damageRolls - Damage roll entries ({formula, type}) to populate.
  * @param {object[]} tokenRolls - Target entries from processTokenRolls.
  * @param {object} aoeLink - AoE link from state (card parameters, whisper settings, etc.).
  */

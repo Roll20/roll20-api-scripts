@@ -434,7 +434,7 @@ const TRANSLATION = {
           def: 'conforme o teste / auto',
         },
         damageFormula: {
-          values: 'número ou rolagem de cada um; negativo cura; a fórmula 2 pode ser usada sozinha',
+          values: 'número ou rolagem de cada um, até 10 fórmulas; negativo cura; qualquer uma pode ser usada sozinha',
           def: 'nenhum',
         },
         damageType: { values: 'tipo de dano de cada fórmula', def: 'nenhum' },

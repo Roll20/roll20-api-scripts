@@ -409,7 +409,10 @@ const TRANSLATION = {
             'dex, ref או other: מה מגלגל --saveFormula משלכם / true או false: האם התחמקות נחשבת, בכל גלגול הצלה שהוא',
           def: 'לפי גלגול ההצלה / auto',
         },
-        damageFormula: { values: 'מספר או גלגול לכל אחת; שלילי מרפא; אפשר להשתמש בנוסחה 2 לבד', def: 'אין' },
+        damageFormula: {
+          values: 'מספר או גלגול לכל אחת, עד 10 נוסחאות; שלילי מרפא; אפשר להשתמש בכל אחת לבד',
+          def: 'אין',
+        },
         damageType: { values: 'סוג הנזק של כל נוסחה', def: 'אין' },
         damageSaveRule: { values: 'הפעולה על הנזק בגלגול הצלה מוצלח', def: '*0.5' },
         bar: { values: 'הפס/ים לשינוי, למשל 3,1 / החלה בלי כפתורי הצ׳אט', def: '1 / false' },

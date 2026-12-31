@@ -435,7 +435,8 @@ const TRANSLATION = {
           def: 'a mentődobásból / auto',
         },
         damageFormula: {
-          values: 'szám vagy dobás mindegyikhez; a negatív gyógyít; a 2. képlet önmagában is használható',
+          values:
+            'szám vagy dobás mindegyikhez, legfeljebb 10 képlet; a negatív gyógyít; bármelyik önmagában is használható',
           def: 'nincs',
         },
         damageType: { values: 'az egyes képletek sebzéstípusa', def: 'nincs' },

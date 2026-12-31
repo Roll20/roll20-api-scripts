@@ -430,7 +430,8 @@ const TRANSLATION = {
           def: 'kurtarma zarından / auto',
         },
         damageFormula: {
-          values: 'her biri için sayı ya da zar; negatif iyileştirir; 2. formül tek başına kullanılabilir',
+          values:
+            'her biri için sayı ya da zar, en çok 10 formül; negatif iyileştirir; her biri tek başına kullanılabilir',
           def: 'yok',
         },
         damageType: { values: 'her formülün hasar türü', def: 'yok' },

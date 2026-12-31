@@ -154,20 +154,22 @@ const measureOverlap = function (link, toks, ctx) {
 };
 
 /**
- * The damage rolls for an AoE: formula 1 always, formula 2 when it is a roll or a number other than 0. Each may be
- * a roll or a plain number, independently (formula 2 used to be dropped unless both were rolls).
+ * The damage rolls for an AoE: formula 1 always, and each later one when it is a roll or a number other than 0. Each
+ * may be a roll or a plain number, independently, and keeps its own damage type.
  *
  * @param {object} link - The AoE link.
- * @returns {{formula: string}[]} The rolls to send.
+ * @returns {{formula: string, type: string}[]} The rolls to send.
  */
 const damageRollsFor = function (link) {
-  const damageRolls = [{ formula: link.rollDamage1 ? link.damageFormula1 : baseDamageFormula(link.damageBase1) }];
-  if (link.rollDamage2) {
-    damageRolls.push({ formula: link.damageFormula2 });
-  } else if (Number.isFinite(link.damageBase2) && link.damageBase2 !== 0) {
-    damageRolls.push({ formula: baseDamageFormula(link.damageBase2) });
-  }
-  return damageRolls;
+  const first = link.rollDamage1 ? link.damageFormula1 : baseDamageFormula(link.damageBase1);
+  const later = [
+    { roll: link.rollDamage2, formula: link.damageFormula2, base: link.damageBase2, type: link.damageType2 },
+    ...Object.values(link.moreDamage ?? {}), //formulas 3 and up, in order; none in an AoE from before 1.5.0
+  ].filter(({ roll, base }) => roll || (Number.isFinite(base) && base !== 0));
+  return [
+    { formula: first, type: link.damageType1 },
+    ...later.map(({ roll, formula, base, type }) => ({ formula: roll ? formula : baseDamageFormula(base), type })),
+  ];
 };
 
 /**

@@ -425,7 +425,8 @@ const TRANSLATION = {
           def: 'pelastusheitosta / auto',
         },
         damageFormula: {
-          values: 'luku tai heitto kullekin; negatiivinen parantaa; kaavaa 2 voi käyttää yksinään',
+          values:
+            'luku tai heitto kullekin, enintään 10 kaavaa; negatiivinen parantaa; mitä tahansa voi käyttää yksinään',
           def: 'ei mitään',
         },
         damageType: { values: 'kunkin kaavan vahinkotyyppi', def: 'ei mitään' },
