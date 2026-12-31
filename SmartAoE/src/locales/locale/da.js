@@ -230,7 +230,7 @@ const TRANSLATION = {
       'Kunne ikke finde besværgeren ud fra --selectedID. Hvis der blev sendt et figur-id, så tjek, hvilken side spillerbåndet er på.',
     manyTokens: '{name}: der er {count} tokens på siden. Markér den, der kaster besværgelsen, og prøv igen.',
     saveDC:
-      '--dc er tom, 0 eller ikke et tal, så redningskastet kan ikke slås. Skriv et tal eller navnet på en værdi på besværgerens ark, f.eks. --dc|spell_save_dc.',
+      '--dc er tom, 0 eller ikke et tal, så redningskastet kan ikke slås. Skriv et tal, et regnestykke som 13+4 eller navnet på en værdi på besværgerens ark, f.eks. --dc|spell_save_dc.',
     saveDCSheet:
       'Kunne ikke læse redningskastets DC for {caster}: "{name}" mangler, er tom eller er 0 på dens karakterark. Vælg en besværger med den værdi, eller skriv DC som et tal.',
     resourceMissing: 'Ressourcen "{name}" blev ikke fundet.',
@@ -412,8 +412,13 @@ const TRANSLATION = {
         turnorder: { values: 'navn, værdi, formel, linked', def: 'linked' },
         dc: {
           values:
-            'redningskastets DC, eller en værdi på besværgerens ark, f.eks. spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> og a{…} slås pr. mål)',
-          def: '0 / ingen',
+            'redningskastets DC: et tal, et regnestykke som 13+4 eller en værdi på besværgerens ark, f.eks. spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'et navngivet redningskast: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (arket Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (arket Pathfinder Community); pf2FORT, pf2REF, pf2WILL (arket Pathfinder Second Edition by Roll20). Eller din egen formel: <<…>> og a{…} slås pr. mål, men [[…]] slås kun én gang, så alle mål får samme resultat',
+          def: 'ingen',
         },
         noSave: {
           values:
@@ -555,7 +560,7 @@ const TRANSLATION = {
         ],
         [
           'Billeder i chatknapper',
-          'Roll20 fjerner linket fra en chatknap, der har `://` i sin kommando, så der sker intet, når man klikker. Udelad `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 fjerner linket fra en chatknap, når der står et kolon før det første `/`, `?` eller `#` i dens kommando, så der sker intet, når man klikker. Hvis en knap med et billede ikke gør noget, så udelad `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

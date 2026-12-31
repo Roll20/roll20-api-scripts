@@ -231,7 +231,7 @@ const TRANSLATION = {
       'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
     manyTokens: 'Det finns {count} tokens för {name} på sidan. Markera den som kastar besvärjelsen och försök igen.',
     saveDC:
-      '--dc är tomt, 0 eller inte ett tal, så räddningsslaget kan inte slås. Skriv ett tal, eller namnet på ett värde på besvärjarens blad, till exempel --dc|spell_save_dc.',
+      '--dc är tomt, 0 eller inte ett tal, så räddningsslaget kan inte slås. Skriv ett tal, en uträkning som 13+4, eller namnet på ett värde på besvärjarens blad, till exempel --dc|spell_save_dc.',
     saveDCSheet:
       'Kunde inte läsa räddningsslagets DC för {caster}: "{name}" saknas, är tomt eller 0 på karaktärsbladet. Välj en besvärjare som har värdet, eller skriv DC som ett tal.',
     resourceMissing: 'Resursen "{name}" hittades inte.',
@@ -410,8 +410,13 @@ const TRANSLATION = {
         turnorder: { values: 'namn, värde, formel, linked', def: 'linked' },
         dc: {
           values:
-            'räddningsslagets DC, eller ett värde på besvärjarens blad som spell_save_dc / 5eSTR…5eCHA eller en formel (<<…>> och a{…} slås per mål)',
-          def: '0 / ingen',
+            'räddningsslagets DC: ett tal, en uträkning som 13+4, eller ett värde på besvärjarens blad som spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'ett namngivet räddningsslag: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (bladet Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (bladet Pathfinder Community); pf2FORT, pf2REF, pf2WILL (bladet Pathfinder Second Edition by Roll20). Eller en egen formel: <<…>> och a{…} slås per mål, men [[…]] slås bara en gång, så alla mål får samma resultat',
+          def: 'ingen',
         },
         noSave: {
           values:
@@ -560,7 +565,7 @@ const TRANSLATION = {
         ],
         [
           'Bilder i chattknappar',
-          'Roll20 tar bort länken från en chattknapp som har `://` i sitt kommando, så ett klick gör ingenting. Utelämna `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 tar bort länken från en chattknapp när ett kolon står före det första `/`, `?` eller `#` i dess kommando, så ett klick gör ingenting. Om en knapp med en bild inte gör något, utelämna `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

@@ -225,7 +225,7 @@ const TRANSLATION = {
       '--selectedID에서 시전자를 찾을 수 없습니다. 캐릭터 ID를 넘겼다면 플레이어 리본이 어느 페이지에 있는지 확인하세요.',
     manyTokens: '페이지에 {name}의 토큰이 {count}개 있습니다. 시전하는 토큰을 선택한 다음 다시 시도하세요.',
     saveDC:
-      '--dc가 비어 있거나 0이거나 숫자가 아니어서 내성을 굴릴 수 없습니다. 숫자를 쓰거나, 시전자의 시트에 있는 값의 이름을 쓰세요(예: --dc|spell_save_dc).',
+      '--dc가 비어 있거나 0이거나 숫자가 아니어서 내성을 굴릴 수 없습니다. 숫자나 13+4 같은 덧셈식을 쓰거나, 시전자의 시트에 있는 값의 이름을 쓰세요(예: --dc|spell_save_dc).',
     saveDCSheet:
       '{caster}의 내성 DC를 읽을 수 없습니다. 캐릭터 시트에 "{name}" 값이 없거나, 비어 있거나, 0입니다. 그 값이 있는 시전자를 고르거나 DC를 숫자로 쓰세요.',
     resourceMissing: '자원 "{name}"을(를) 찾을 수 없습니다.',
@@ -392,9 +392,13 @@ const TRANSLATION = {
         sounds: { values: '주크박스 트랙 이름', def: 'none' },
         turnorder: { values: '이름, 값, 공식, linked', def: 'linked' },
         dc: {
+          values: '내성 DC: 숫자, 13+4 같은 덧셈식, 또는 spell_save_dc 같은 시전자 시트의 값',
+          def: '0',
+        },
+        saveFormula: {
           values:
-            '내성 DC, 또는 spell_save_dc 같은 시전자 시트의 값 / 5eSTR…5eCHA 또는 공식(<<…>>와 a{…}는 대상마다 굴림)',
-          def: '0 / none',
+            '이름이 정해진 내성: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA(D&D 5e); pf1FORT, pf1REF, pf1WILL(Pathfinder by Roll20 시트); pfcFORT, pfcREF, pfcWILL(Pathfinder Community 시트); pf2FORT, pf2REF, pf2WILL(Pathfinder Second Edition by Roll20 시트). 또는 직접 만든 공식: <<…>>와 a{…}는 대상마다 따로 굴리지만, [[…]]는 한 번만 굴리므로 모든 대상이 똑같은 결과를 받음',
+          def: 'none',
         },
         noSave: {
           values: '내성 없음(--saveFormula가 없으면 이렇게 간주) / 캐릭터를 제외할 attrName, value',
@@ -527,7 +531,7 @@ const TRANSLATION = {
         ['오래된 연결', 'AoE가 맵과 맞지 않게 되면(예: 페이지를 복사한 뒤) `!smartclearcache`를 실행하세요.'],
         [
           '채팅 버튼의 이미지',
-          '명령어에 `://`가 들어 있는 채팅 버튼은 Roll20이 링크를 제거하므로 클릭해도 아무 일도 일어나지 않습니다. `https://`를 빼고 쓰세요: `--aoeImage|files.d20.io/images/…`.',
+          '채팅 버튼의 명령어에서 `/`, `?`, `#`보다 콜론이 먼저 나오면 Roll20이 링크를 제거하므로 클릭해도 아무 일도 일어나지 않습니다. 이미지가 들어간 버튼이 작동하지 않으면 `https://`를 빼고 쓰세요: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

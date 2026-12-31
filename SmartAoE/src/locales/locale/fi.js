@@ -227,7 +227,7 @@ const TRANSLATION = {
       'Loitsijaa ei löytynyt parametrista --selectedID. Jos välitettiin hahmon id, tarkista, millä sivulla pelaajanauha on.',
     manyTokens: '{name}: sivulla on {count} tokenia. Valitse niistä se, joka loitsii, ja yritä sitten uudelleen.',
     saveDC:
-      '--dc on tyhjä, 0 tai ei ole luku, joten pelastusheittoa ei voi heittää. Kirjoita luku tai loitsijan hahmolomakkeella olevan arvon nimi, esimerkiksi --dc|spell_save_dc.',
+      '--dc on tyhjä, 0 tai ei ole luku, joten pelastusheittoa ei voi heittää. Kirjoita luku, laskutoimitus kuten 13+4 tai loitsijan hahmolomakkeella olevan arvon nimi, esimerkiksi --dc|spell_save_dc.',
     saveDCSheet:
       'Pelastusheiton DC:tä ei voitu lukea tokenille {caster}: "{name}" puuttuu, on tyhjä tai on 0 hahmolomakkeella. Valitse loitsija, jolla on tämä arvo, tai kirjoita DC lukuna.',
     resourceMissing: 'Resurssia "{name}" ei löytynyt.',
@@ -406,8 +406,13 @@ const TRANSLATION = {
         turnorder: { values: 'nimi, arvo, kaava, linked', def: 'linked' },
         dc: {
           values:
-            'pelastusheiton DC tai loitsijan hahmolomakkeen arvo, kuten spell_save_dc / 5eSTR…5eCHA tai kaava (<<…>> ja a{…} heitetään kohdekohtaisesti)',
-          def: '0 / ei mitään',
+            'pelastusheiton DC: luku, laskutoimitus kuten 13+4 tai loitsijan hahmolomakkeen arvo, kuten spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'nimetty pelastusheitto: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (hahmolomake Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (hahmolomake Pathfinder Community); pf2FORT, pf2REF, pf2WILL (hahmolomake Pathfinder Second Edition by Roll20). Tai oma kaava: <<…>> ja a{…} heitetään kohdekohtaisesti, mutta [[…]] heitetään vain kerran, joten jokainen kohde saa saman tuloksen',
+          def: 'ei mitään',
         },
         noSave: {
           values:
@@ -558,7 +563,7 @@ const TRANSLATION = {
         ],
         [
           'Kuvat chatin painikkeissa',
-          'Roll20 poistaa linkin chatin painikkeesta, jonka komennossa on `://`, joten napsautus ei tee mitään. Jätä `https://` pois: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 poistaa linkin chatin painikkeesta, jos sen komennossa kaksoispiste tulee ennen kaikkia merkkejä `/`, `?` ja `#`, joten napsautus ei tee mitään. Jos kuvallinen painike ei tee mitään, jätä `https://` pois: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

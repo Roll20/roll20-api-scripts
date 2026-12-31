@@ -238,7 +238,7 @@ const TRANSLATION = {
       'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
     manyTokens: '{name}: hi ha {count} fitxes a la pàgina. Selecciona la que llança l’encanteri i torna-ho a provar.',
     saveDC:
-      '--dc és buit, 0 o no és un nombre, així que no es pot tirar la salvació. Escriu un nombre, o el nom d’un valor del full del llançador, com ara --dc|spell_save_dc.',
+      '--dc és buit, 0 o no és un nombre, així que no es pot tirar la salvació. Escriu un nombre, una suma com ara 13+4, o el nom d’un valor del full del llançador, com ara --dc|spell_save_dc.',
     saveDCSheet:
       'No s’ha pogut llegir la CD de la salvació per a {caster}: "{name}" no existeix, és buit o és 0 al seu full de personatge. Tria un llançador que tingui aquest valor, o escriu la CD com a nombre.',
     resourceMissing: 'No s’ha trobat el recurs "{name}".',
@@ -427,8 +427,13 @@ const TRANSLATION = {
         turnorder: { values: 'nom, valor, fórmula, linked', def: 'linked' },
         dc: {
           values:
-            'CD de la salvació, o un valor del full del llançador com ara spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> i a{…} es tiren per objectiu)',
-          def: '0 / cap',
+            'CD de la salvació: un nombre, una suma com ara 13+4, o un valor del full del llançador com ara spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'una salvació amb nom: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (full Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (full Pathfinder Community); pf2FORT, pf2REF, pf2WILL (full Pathfinder Second Edition by Roll20). O una fórmula teva: <<…>> i a{…} es tiren per a cada objectiu, però [[…]] es tira una sola vegada, de manera que tots els objectius tenen el mateix resultat',
+          def: 'cap',
         },
         noSave: {
           values:
@@ -579,7 +584,7 @@ const TRANSLATION = {
         ],
         [
           'Imatges als botons del xat',
-          'Roll20 elimina l’enllaç d’un botó del xat que tingui `://` a l’ordre, i en fer-hi clic no passa res. Omet `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 elimina l’enllaç d’un botó del xat quan a l’ordre hi ha dos punts abans de qualsevol `/`, `?` o `#`, i en fer-hi clic no passa res. Si un botó amb una imatge no fa res, omet `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

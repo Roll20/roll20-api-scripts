@@ -219,7 +219,7 @@ const TRANSLATION = {
     noOrigin: '無法從 --selectedID 找到施法者。如果傳入的是角色 ID，請檢查玩家緞帶位於哪一頁。',
     manyTokens: '{name}：頁面上有 {count} 個指示物。請選取要施法的那一個，然後再試一次。',
     saveDC:
-      '--dc 為空白、0 或不是數字，因此無法擲豁免。請輸入數字，或施法者角色卡上某個數值的名稱，例如 --dc|spell_save_dc。',
+      '--dc 為空白、0 或不是數字，因此無法擲豁免。請輸入數字、13+4 這樣的加法算式，或施法者角色卡上某個數值的名稱，例如 --dc|spell_save_dc。',
     saveDCSheet:
       '無法讀取 {caster} 的豁免 DC：其角色卡上的「{name}」不存在、為空白或為 0。請選擇具有該數值的施法者，或直接以數字填寫 DC。',
     resourceMissing: '找不到資源「{name}」。',
@@ -373,9 +373,13 @@ const TRANSLATION = {
         sounds: { values: '點唱機曲目名稱', def: 'none' },
         turnorder: { values: '名稱、數值、公式、linked', def: 'linked' },
         dc: {
+          values: '豁免 DC：數字、13+4 這樣的加法算式，或施法者角色卡上的數值（例如 spell_save_dc）',
+          def: '0',
+        },
+        saveFormula: {
           values:
-            '豁免 DC，或施法者角色卡上的數值（例如 spell_save_dc）／5eSTR…5eCHA 或公式（<<…>> 與 a{…} 會對每個目標各擲一次）',
-          def: '0／none',
+            '具名豁免：5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA（D&D 5e）；pf1FORT, pf1REF, pf1WILL（Pathfinder by Roll20 角色卡）；pfcFORT, pfcREF, pfcWILL（Pathfinder Community 角色卡）；pf2FORT, pf2REF, pf2WILL（Pathfinder Second Edition by Roll20 角色卡）。或自訂公式：<<…>> 與 a{…} 會對每個目標各擲一次，但 [[…]] 總共只擲一次，因此所有目標都會得到相同的結果',
+          def: 'none',
         },
         noSave: {
           values: '無豁免（沒有 --saveFormula 時即視為如此）／用於排除角色的 attrName, value',
@@ -502,7 +506,7 @@ const TRANSLATION = {
         ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
         [
           '聊天按鈕中的圖片',
-          '聊天按鈕的指令若含有 `://`，Roll20 會移除按鈕的連結，點擊後不會有任何反應。請省略 `https://`：`--aoeImage|files.d20.io/images/…`。',
+          '聊天按鈕的指令中，若冒號出現在任何 `/`、`?` 或 `#` 之前，Roll20 會移除按鈕的連結，點擊後不會有任何反應。若含有圖片的按鈕沒有反應，請省略 `https://`：`--aoeImage|files.d20.io/images/…`。',
         ],
       ],
     },

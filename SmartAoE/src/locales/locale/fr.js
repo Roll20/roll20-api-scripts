@@ -236,7 +236,7 @@ const TRANSLATION = {
       'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
     manyTokens: '{name} : il y a {count} jetons sur la page. Sélectionnez celui qui lance le sort, puis réessayez.',
     saveDC:
-      '--dc est vide, égal à 0 ou n’est pas un nombre : impossible de lancer la sauvegarde. Écrivez un nombre, ou le nom d’une valeur de la fiche du lanceur, comme --dc|spell_save_dc.',
+      '--dc est vide, égal à 0 ou n’est pas un nombre : impossible de lancer la sauvegarde. Écrivez un nombre, une somme comme 13+4, ou le nom d’une valeur de la fiche du lanceur, comme --dc|spell_save_dc.',
     saveDCSheet:
       'Impossible de lire un DD de sauvegarde pour {caster} : « {name} » est absent, vide ou égal à 0 sur sa fiche de personnage. Choisissez un lanceur qui a cette valeur, ou écrivez le DD sous forme de nombre.',
     resourceMissing: 'La ressource « {name} » est introuvable.',
@@ -422,8 +422,13 @@ const TRANSLATION = {
         turnorder: { values: 'nom, valeur, formule, linked', def: 'linked' },
         dc: {
           values:
-            'DD de sauvegarde, ou une valeur de la fiche du lanceur comme spell_save_dc / 5eSTR…5eCHA ou une formule (<<…>> et a{…} lancent par cible)',
-          def: '0 / aucun',
+            'DD de sauvegarde : un nombre, une somme comme 13+4, ou une valeur de la fiche du lanceur comme spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'une sauvegarde prédéfinie : 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e) ; pf1FORT, pf1REF, pf1WILL (fiche Pathfinder by Roll20) ; pfcFORT, pfcREF, pfcWILL (fiche Pathfinder Community) ; pf2FORT, pf2REF, pf2WILL (fiche Pathfinder Second Edition by Roll20). Ou votre propre formule : <<…>> et a{…} sont lancés pour chaque cible, mais [[…]] n’est lancé qu’une seule fois, donc toutes les cibles ont le même résultat',
+          def: 'aucun',
         },
         noSave: {
           values: 'pas de sauvegarde (supposé sans --saveFormula) / nomAttribut, valeur pour exclure des personnages',
@@ -568,7 +573,7 @@ const TRANSLATION = {
         ],
         [
           'Images dans les boutons du chat',
-          'Roll20 supprime le lien d’un bouton du chat dont la commande contient `://` : cliquer dessus ne fait rien. Omettez `https://` : `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 supprime le lien d’un bouton du chat quand un deux-points précède tout `/`, `?` ou `#` dans sa commande : cliquer dessus ne fait rien. Si un bouton avec une image ne fait rien, omettez `https://` : `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

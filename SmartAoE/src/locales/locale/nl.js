@@ -233,7 +233,7 @@ const TRANSLATION = {
     manyTokens:
       '{name}: er staan {count} tokens op de pagina. Selecteer het token dat de spreuk werpt en probeer het opnieuw.',
     saveDC:
-      '--dc is leeg, 0 of geen getal, dus de reddingsworp kan niet worden gegooid. Schrijf een getal, of de naam van een waarde op het blad van de spreukwerper, zoals --dc|spell_save_dc.',
+      '--dc is leeg, 0 of geen getal, dus de reddingsworp kan niet worden gegooid. Schrijf een getal, een som zoals 13+4, of de naam van een waarde op het blad van de spreukwerper, zoals --dc|spell_save_dc.',
     saveDCSheet:
       'Kon geen DC voor de reddingsworp lezen voor {caster}: "{name}" ontbreekt, is leeg of is 0 op het personageblad. Kies een spreukwerper met die waarde, of schrijf de DC als getal.',
     resourceMissing: 'Hulpbron "{name}" is niet gevonden.',
@@ -421,8 +421,13 @@ const TRANSLATION = {
         turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
         dc: {
           values:
-            'DC van de reddingsworp, of een waarde op het blad van de spreukwerper zoals spell_save_dc / 5eSTR…5eCHA of een formule (<<…>> en a{…} gooien per doelwit)',
-          def: '0 / geen',
+            'DC van de reddingsworp: een getal, een som zoals 13+4, of een waarde op het blad van de spreukwerper zoals spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'een reddingsworp op naam: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (blad Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (blad Pathfinder Community); pf2FORT, pf2REF, pf2WILL (blad Pathfinder Second Edition by Roll20). Of een eigen formule: <<…>> en a{…} gooien per doelwit, maar [[…]] wordt maar één keer gegooid, dus elk doelwit krijgt hetzelfde resultaat',
+          def: 'geen',
         },
         noSave: {
           values:
@@ -574,7 +579,7 @@ const TRANSLATION = {
         ],
         [
           'Afbeeldingen in chatknoppen',
-          'Roll20 verwijdert de link van een chatknop met `://` in de opdracht, waardoor klikken niets doet. Laat `https://` weg: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 verwijdert de link van een chatknop als er in de opdracht een dubbele punt vóór de eerste `/`, `?` of `#` staat, waardoor klikken niets doet. Doet een knop met een afbeelding niets, laat dan `https://` weg: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

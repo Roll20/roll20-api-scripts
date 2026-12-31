@@ -233,7 +233,7 @@ const TRANSLATION = {
     manyTokens:
       '{name}: Auf der Seite gibt es {count} Token. Wähle das Token, das den Zauber wirkt, und versuche es dann erneut.',
     saveDC:
-      '--dc ist leer, 0 oder keine Zahl, daher kann der Rettungswurf nicht gewürfelt werden. Gib eine Zahl an oder den Namen eines Werts auf dem Bogen des Zauberwirkers, zum Beispiel --dc|spell_save_dc.',
+      '--dc ist leer, 0 oder keine Zahl, daher kann der Rettungswurf nicht gewürfelt werden. Gib eine Zahl an, eine Rechnung wie 13+4 oder den Namen eines Werts auf dem Bogen des Zauberwirkers, zum Beispiel --dc|spell_save_dc.',
     saveDCSheet:
       'Für {caster} konnte kein Rettungswurf-SG gelesen werden: „{name}“ fehlt, ist leer oder ist 0 auf dem Charakterbogen. Wähle einen Zauberwirker mit diesem Wert oder gib den SG als Zahl an.',
     resourceMissing: 'Die Ressource „{name}“ wurde nicht gefunden.',
@@ -420,8 +420,13 @@ const TRANSLATION = {
         turnorder: { values: 'Name, Wert, Formel, linked', def: 'linked' },
         dc: {
           values:
-            'Rettungswurf-SG oder ein Wert auf dem Bogen des Zauberwirkers wie spell_save_dc / 5eSTR…5eCHA oder eine Formel (<<…>> und a{…} würfeln pro Ziel)',
-          def: '0 / keine',
+            'Rettungswurf-SG: eine Zahl, eine Rechnung wie 13+4 oder ein Wert auf dem Bogen des Zauberwirkers wie spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'ein Rettungswurf nach Namen: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Bogen „Pathfinder by Roll20“); pfcFORT, pfcREF, pfcWILL (Bogen „Pathfinder Community“); pf2FORT, pf2REF, pf2WILL (Bogen „Pathfinder Second Edition by Roll20“). Oder eine eigene Formel: <<…>> und a{…} würfeln pro Ziel, [[…]] wird dagegen nur einmal gewürfelt, sodass jedes Ziel dasselbe Ergebnis bekommt',
+          def: 'keine',
         },
         noSave: {
           values:
@@ -573,7 +578,7 @@ const TRANSLATION = {
         ],
         [
           'Bilder in Chat-Schaltflächen',
-          'Roll20 entfernt den Link einer Chat-Schaltfläche, deren Befehl `://` enthält; ein Klick bewirkt dann nichts. Lass `https://` weg: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 entfernt den Link einer Chat-Schaltfläche, wenn in ihrem Befehl ein Doppelpunkt vor dem ersten `/`, `?` oder `#` steht; ein Klick bewirkt dann nichts. Wenn eine Schaltfläche mit Bild nichts tut, lass `https://` weg: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

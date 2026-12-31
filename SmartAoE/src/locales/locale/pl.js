@@ -228,7 +228,7 @@ const TRANSLATION = {
       'Nie udało się znaleźć czarującego z --selectedID. Jeśli przekazano id postaci, sprawdź, na której stronie jest wstęga graczy.',
     manyTokens: '{name}: liczba żetonów na stronie to {count}. Zaznacz żeton, który rzuca czar, i spróbuj ponownie.',
     saveDC:
-      '--dc jest puste, równe 0 albo nie jest liczbą, więc nie można wykonać rzutu obronnego. Wpisz liczbę albo nazwę wartości z karty postaci czarującego, na przykład --dc|spell_save_dc.',
+      '--dc jest puste, równe 0 albo nie jest liczbą, więc nie można wykonać rzutu obronnego. Wpisz liczbę, sumę taką jak 13+4 albo nazwę wartości z karty postaci czarującego, na przykład --dc|spell_save_dc.',
     saveDCSheet:
       '{caster}: nie udało się odczytać ST rzutu obronnego. Na karcie postaci brakuje wartości „{name}”, jest ona pusta albo równa 0. Wybierz czarującego, który ma tę wartość, albo wpisz ST jako liczbę.',
     resourceMissing: 'Nie znaleziono zasobu „{name}”.',
@@ -407,8 +407,13 @@ const TRANSLATION = {
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
         dc: {
           values:
-            'ST rzutu obronnego albo wartość z karty postaci czarującego, np. spell_save_dc / 5eSTR…5eCHA albo formuła (<<…>> i a{…} rzucane dla każdego celu)',
-          def: '0 / brak',
+            'ST rzutu obronnego: liczba, suma taka jak 13+4 albo wartość z karty postaci czarującego, np. spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'nazwany rzut obronny: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (karta Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (karta Pathfinder Community); pf2FORT, pf2REF, pf2WILL (karta Pathfinder Second Edition by Roll20). Albo własna formuła: <<…>> i a{…} są rzucane osobno dla każdego celu, ale [[…]] jest rzucane tylko raz, więc wszystkie cele dostają ten sam wynik',
+          def: 'brak',
         },
         noSave: {
           values: 'bez rzutu obronnego (przyjmowane, gdy nie ma --saveFormula) / attrName, value, aby pominąć postacie',
@@ -556,7 +561,7 @@ const TRANSLATION = {
         ],
         [
           'Obrazy w przyciskach czatu',
-          'Roll20 usuwa odnośnik z przycisku czatu, który ma w poleceniu `://`, więc kliknięcie nic nie robi. Pomiń `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 usuwa odnośnik z przycisku czatu, gdy w jego poleceniu dwukropek występuje przed jakimkolwiek `/`, `?` lub `#`, więc kliknięcie nic nie robi. Jeśli przycisk z obrazem nic nie robi, pomiń `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

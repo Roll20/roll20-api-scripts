@@ -227,7 +227,7 @@ const TRANSLATION = {
       'Sesilatele z --selectedID se nepodařilo najít. Pokud bylo předáno id postavy, zkontroluj, na které stránce je pruh hráčů.',
     manyTokens: '{name}: počet žetonů na stránce je {count}. Vyber ten, který sesílá, a zkus to znovu.',
     saveDC:
-      '--dc je prázdné, 0 nebo to není číslo, takže záchranný hod nelze hodit. Napiš číslo nebo název hodnoty z deníku sesilatele, např. --dc|spell_save_dc.',
+      '--dc je prázdné, 0 nebo to není číslo, takže záchranný hod nelze hodit. Napiš číslo, součet jako 13+4 nebo název hodnoty z deníku sesilatele, např. --dc|spell_save_dc.',
     saveDCSheet:
       '{caster}: SO záchranného hodu se nepodařilo načíst. Hodnota „{name}“ v deníku postavy chybí, je prázdná nebo 0. Vyber sesilatele, který tuto hodnotu má, nebo zadej SO jako číslo.',
     resourceMissing: 'Zdroj „{name}“ nebyl nalezen.',
@@ -398,9 +398,13 @@ const TRANSLATION = {
         sounds: { values: 'názvy skladeb jukeboxu', def: 'žádné' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
         dc: {
+          values: 'SO záchranného hodu: číslo, součet jako 13+4 nebo hodnota z deníku sesilatele, např. spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
           values:
-            'SO záchranného hodu nebo hodnota z deníku sesilatele, např. spell_save_dc / 5eSTR…5eCHA nebo vzorec (<<…>> a a{…} se hází pro každý cíl)',
-          def: '0 / žádný',
+            'pojmenovaný záchranný hod: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (deník Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (deník Pathfinder Community); pf2FORT, pf2REF, pf2WILL (deník Pathfinder Second Edition by Roll20). Nebo vlastní vzorec: <<…>> a a{…} se hází pro každý cíl zvlášť, ale [[…]] se hodí jen jednou, takže všechny cíle dostanou stejný výsledek',
+          def: 'žádný',
         },
         noSave: {
           values:
@@ -549,7 +553,7 @@ const TRANSLATION = {
         ],
         [
           'Obrázky v tlačítkách chatu',
-          'Roll20 odstraní odkaz tlačítka v chatu, které má v příkazu `://`, takže kliknutí nic neudělá. Vynechte `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 odstraní odkaz tlačítka v chatu, když je v jeho příkazu dvojtečka dřív než jakékoli `/`, `?` nebo `#`, takže kliknutí nic neudělá. Pokud tlačítko s obrázkem nic nedělá, vynech `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

@@ -586,7 +586,8 @@ const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
  * @param {string[]} errors - Problems found so far (added to).
  */
 const checkImage = function (o, errors) {
-  //Roll20 drops the link of a chat button that has :// in its command, so an address may come without its https://
+  //Roll20 drops the link of a chat button whose command has a colon before any / ? or #, so an address may come
+  //without its https://
   const address = /^\w+:\/\//.test(o.aoeImage) ? o.aoeImage : 'https://' + o.aoeImage;
   const image = /d20\.io\/images\//.test(address) ? getCleanImgsrc(address) : undefined;
   if (!isCircleOrSquare(o.aoeType)) {

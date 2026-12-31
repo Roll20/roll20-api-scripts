@@ -233,7 +233,7 @@ const TRANSLATION = {
     manyTokens:
       'ページ上に {name} のトークンが {count} 個あります。呪文を発動するトークンを選択してから、もう一度試してください。',
     saveDC:
-      '--dc が空欄か 0、または数値ではないため、セーヴをロールできません。数値か、術者のシートにある値の名前を書いてください（例：--dc|spell_save_dc）。',
+      '--dc が空欄か 0、または数値ではないため、セーヴをロールできません。数値、13+4 のような足し算、または術者のシートにある値の名前を書いてください（例：--dc|spell_save_dc）。',
     saveDCSheet:
       '{caster} のセーヴ DC を読み取れませんでした。キャラクターシートに「{name}」がないか、空欄または 0 になっています。その値を持つ術者を選ぶか、DC を数値で書いてください。',
     resourceMissing: 'リソース「{name}」が見つかりませんでした。',
@@ -404,9 +404,13 @@ const TRANSLATION = {
         sounds: { values: 'ジュークボックスのトラック名', def: 'none' },
         turnorder: { values: '名前、値、式、linked', def: 'linked' },
         dc: {
+          values: 'セーヴ DC：数値、13+4 のような足し算、または spell_save_dc など術者のシートにある値',
+          def: '0',
+        },
+        saveFormula: {
           values:
-            'セーヴ DC、または spell_save_dc など術者のシートにある値 ／ 5eSTR…5eCHA または式（<<…>> と a{…} は対象ごとにロール）',
-          def: '0 ／ none',
+            '名前付きのセーヴ：5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA（D&D 5e）、pf1FORT, pf1REF, pf1WILL（Pathfinder by Roll20 シート）、pfcFORT, pfcREF, pfcWILL（Pathfinder Community シート）、pf2FORT, pf2REF, pf2WILL（Pathfinder Second Edition by Roll20 シート）。または自作の式：<<…>> と a{…} は対象ごとにロールしますが、[[…]] は一度しかロールしないため、すべての対象が同じ結果になります',
+          def: 'none',
         },
         noSave: {
           values: 'セーヴなし（--saveFormula がないときはこれとみなす）／除外するキャラクターの attrName, value',
@@ -543,7 +547,7 @@ const TRANSLATION = {
         ],
         [
           'チャットボタンでの画像',
-          'コマンドに `://` を含むチャットボタンは Roll20 がリンクを取り除くため、クリックしても何も起こりません。`https://` を省いてください：`--aoeImage|files.d20.io/images/…`。',
+          'コマンドの中で `/`、`?`、`#` のどれよりも前にコロンがあると、Roll20 がチャットボタンのリンクを取り除くため、クリックしても何も起こりません。画像を使ったボタンが反応しない場合は、`https://` を省いてください：`--aoeImage|files.d20.io/images/…`。',
         ],
       ],
     },

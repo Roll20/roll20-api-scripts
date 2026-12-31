@@ -107,7 +107,8 @@ export const HANDOUT_PARAMS = {
     turnorder: '--turnorder',
   },
   saves: {
-    dc: '--dc / --saveFormula',
+    dc: '--dc',
+    saveFormula: '--saveFormula',
     noSave: '--noSave / --ignore',
     evasion: '--saveType / --evasion',
     damageFormula: '--damageFormula1 / --damageFormula2',

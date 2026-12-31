@@ -233,7 +233,7 @@ const TRANSLATION = {
       'A --selectedID alapján nem található a varázsló. Ha karakterazonosítót adtál át, ellenőrizd, melyik oldalon van a játékosszalag.',
     manyTokens: '{name}: {count} token van az oldalon. Jelöld ki azt, amelyik varázsol, majd próbáld újra.',
     saveDC:
-      'A --dc üres, 0 vagy nem szám, ezért a mentődobás nem dobható ki. Írj be egy számot, vagy a varázsló lapján lévő egyik érték nevét, például --dc|spell_save_dc.',
+      'A --dc üres, 0 vagy nem szám, ezért a mentődobás nem dobható ki. Írj be egy számot, egy összeadást, például 13+4, vagy a varázsló lapján lévő egyik érték nevét, például --dc|spell_save_dc.',
     saveDCSheet:
       'Nem sikerült beolvasni a mentődobás DC-t ({caster}): a(z) „{name}” érték hiányzik, üres vagy 0 a karakterlapján. Válassz olyan varázslót, akinek megvan ez az értéke, vagy számként add meg a DC-t.',
     resourceMissing: 'A(z) „{name}” erőforrás nem található.',
@@ -416,8 +416,13 @@ const TRANSLATION = {
         turnorder: { values: 'név, érték, képlet, linked', def: 'linked' },
         dc: {
           values:
-            'mentődobás DC, vagy a varázsló lapján lévő érték, pl. spell_save_dc / 5eSTR…5eCHA vagy képlet (a <<…>> és a{…} célpontonként dob)',
-          def: '0 / nincs',
+            'mentődobás DC: egy szám, egy összeadás, pl. 13+4, vagy a varázsló lapján lévő érték, pl. spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'egy mentődobás neve: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20 lap); pfcFORT, pfcREF, pfcWILL (Pathfinder Community lap); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20 lap). Vagy saját képlet: a <<…>> és a{…} célpontonként dob, a [[…]] viszont csak egyszer, így minden célpont ugyanazt az eredményt kapja',
+          def: 'nincs',
         },
         noSave: {
           values:
@@ -563,7 +568,7 @@ const TRANSLATION = {
         ],
         [
           'Képek a csevegőgombokban',
-          'A Roll20 eltávolítja a hivatkozást az olyan csevegőgombról, amelynek parancsában `://` van, így a kattintás semmit sem tesz. Hagyd el a `https://` részt: `--aoeImage|files.d20.io/images/…`.',
+          'A Roll20 eltávolítja a hivatkozást a csevegőgombról, ha a parancsában kettőspont áll bármilyen `/`, `?` vagy `#` előtt, így a kattintás semmit sem tesz. Ha egy képes gomb nem csinál semmit, hagyd el a `https://` részt: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

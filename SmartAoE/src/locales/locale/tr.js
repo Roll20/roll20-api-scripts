@@ -230,7 +230,7 @@ const TRANSLATION = {
       '--selectedID ile büyücü bulunamadı. Bir karakter kimliği verildiyse oyuncu şeridinin hangi sayfada olduğunu kontrol edin.',
     manyTokens: '{name}: sayfada {count} token var. Büyüyü yapanı seçin, sonra yeniden deneyin.',
     saveDC:
-      '--dc boş, 0 ya da sayı değil, bu yüzden kurtarma zarı atılamıyor. Bir sayı ya da büyücünün karakter sayfasındaki bir değerin adını yazın, örneğin --dc|spell_save_dc.',
+      '--dc boş, 0 ya da sayı değil, bu yüzden kurtarma zarı atılamıyor. Bir sayı, 13+4 gibi bir toplama işlemi ya da büyücünün karakter sayfasındaki bir değerin adını yazın, örneğin --dc|spell_save_dc.',
     saveDCSheet:
       '{caster} için kurtarma DC’si okunamadı: "{name}" karakter sayfasında yok, boş ya da 0. Bu değere sahip bir büyücü seçin ya da DC’yi sayı olarak yazın.',
     resourceMissing: '"{name}" kaynağı bulunamadı.',
@@ -411,8 +411,13 @@ const TRANSLATION = {
         turnorder: { values: 'ad, değer, formül, linked', def: 'linked' },
         dc: {
           values:
-            'kurtarma DC’si ya da büyücünün karakter sayfasındaki spell_save_dc gibi bir değer / 5eSTR…5eCHA ya da formül (<<…>> ve a{…} her hedef için atılır)',
-          def: '0 / yok',
+            'kurtarma DC’si: bir sayı, 13+4 gibi bir toplama işlemi ya da büyücünün karakter sayfasındaki spell_save_dc gibi bir değer',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'adıyla bir kurtarma zarı: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20 karakter sayfası); pfcFORT, pfcREF, pfcWILL (Pathfinder Community karakter sayfası); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20 karakter sayfası). Ya da kendi formülünüz: <<…>> ve a{…} her hedef için ayrı atılır, ama [[…]] yalnızca bir kez atılır, bu yüzden bütün hedefler aynı sonucu alır',
+          def: 'yok',
         },
         noSave: {
           values:
@@ -558,7 +563,7 @@ const TRANSLATION = {
         ],
         [
           'Sohbet düğmelerinde resimler',
-          'Roll20, komutunda `://` bulunan sohbet düğmesinin bağlantısını kaldırır; tıklamak hiçbir şey yapmaz. `https://` kısmını yazmayın: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20, komutunda `/`, `?` ya da `#` karakterlerinin hepsinden önce iki nokta gelen sohbet düğmesinin bağlantısını kaldırır; tıklamak hiçbir şey yapmaz. Resimli bir düğme çalışmıyorsa `https://` kısmını yazmayın: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

@@ -233,7 +233,7 @@ const TRANSLATION = {
       'Não foi possível encontrar o conjurador a partir de --selectedID. Se foi passado o id de um personagem, verifique em qual página está a faixa dos jogadores.',
     manyTokens: 'Há {count} tokens de {name} na página. Selecione o que está conjurando e tente de novo.',
     saveDC:
-      '--dc está vazio, é 0 ou não é um número, então não é possível rolar o teste de resistência. Escreva um número, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
+      '--dc está vazio, é 0 ou não é um número, então não é possível rolar o teste de resistência. Escreva um número, uma soma como 13+4, ou o nome de um valor da ficha do conjurador, como --dc|spell_save_dc.',
     saveDCSheet:
       'Não foi possível ler a CD do teste de resistência de {caster}: "{name}" não existe, está vazio ou é 0 na ficha de personagem. Escolha um conjurador que tenha esse valor, ou escreva a CD como um número.',
     resourceMissing: 'O recurso "{name}" não foi encontrado.',
@@ -415,9 +415,13 @@ const TRANSLATION = {
         sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
         turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
         dc: {
+          values: 'CD do teste: um número, uma soma como 13+4, ou um valor da ficha do conjurador, como spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
           values:
-            'CD do teste, ou um valor da ficha do conjurador, como spell_save_dc / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
-          def: '0 / nenhum',
+            'um teste predefinido: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (ficha Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (ficha Pathfinder Community); pf2FORT, pf2REF, pf2WILL (ficha Pathfinder Second Edition by Roll20). Ou uma fórmula sua: <<…>> e a{…} são rolados para cada alvo, mas [[…]] é rolado uma única vez, então todos os alvos ficam com o mesmo resultado',
+          def: 'nenhum',
         },
         noSave: {
           values:
@@ -563,7 +567,7 @@ const TRANSLATION = {
         ],
         [
           'Imagens em botões do chat',
-          'O Roll20 remove o link de um botão do chat que tenha `://` no comando, então clicar nele não faz nada. Omita `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'O Roll20 remove o link de um botão do chat quando há dois-pontos antes de qualquer `/`, `?` ou `#` no comando, então clicar nele não faz nada. Se um botão com uma imagem não fizer nada, omita `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

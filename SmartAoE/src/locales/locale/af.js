@@ -232,7 +232,7 @@ const TRANSLATION = {
     manyTokens:
       '{name}: daar is {count} tokens op die bladsy. Kies die een wat die towerspreuk uitvoer en probeer dan weer.',
     saveDC:
-      "--dc is leeg, 0 of nie 'n getal nie, dus kan die reddingsgooi nie gegooi word nie. Skryf 'n getal, of die naam van 'n waarde op die towenaar se blad, soos --dc|spell_save_dc.",
+      "--dc is leeg, 0 of nie 'n getal nie, dus kan die reddingsgooi nie gegooi word nie. Skryf 'n getal, 'n som soos 13+4, of die naam van 'n waarde op die towenaar se blad, soos --dc|spell_save_dc.",
     saveDCSheet:
       "Kon nie 'n reddingsgooi-DC vir {caster} lees nie: \"{name}\" ontbreek, is leeg of is 0 op sy karakterblad. Kies 'n towenaar met daardie waarde, of skryf die DC as 'n getal.",
     resourceMissing: 'Hulpbron "{name}" is nie gevind nie.',
@@ -408,8 +408,13 @@ const TRANSLATION = {
         turnorder: { values: 'naam, waarde, formule, linked', def: 'linked' },
         dc: {
           values:
-            "reddingsgooi-DC, of 'n waarde op die towenaar se blad soos spell_save_dc / 5eSTR…5eCHA of 'n formule (<<…>> en a{…} gooi per teiken)",
-          def: '0 / geen',
+            "reddingsgooi-DC: 'n getal, 'n som soos 13+4, of 'n waarde op die towenaar se blad soos spell_save_dc",
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            "'n reddingsgooi op naam: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20-blad); pfcFORT, pfcREF, pfcWILL (Pathfinder Community-blad); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20-blad). Of 'n formule van jou eie: <<…>> en a{…} gooi per teiken, maar [[…]] word net een keer gegooi, so elke teiken kry dieselfde uitslag",
+          def: 'geen',
         },
         noSave: {
           values:
@@ -552,7 +557,7 @@ const TRANSLATION = {
         ],
         [
           'Prente in kletsknoppies',
-          "Roll20 verwyder die skakel van 'n kletsknoppie met `://` in sy opdrag, sodat niks gebeur as jy daarop klik nie. Laat die `https://` weg: `--aoeImage|files.d20.io/images/…`.",
+          "Roll20 verwyder die skakel van 'n kletsknoppie wanneer daar 'n dubbelpunt voor enige `/`, `?` of `#` in sy opdrag staan, sodat niks gebeur as jy daarop klik nie. As 'n knoppie met 'n prent niks doen nie, laat die `https://` weg: `--aoeImage|files.d20.io/images/…`.",
         ],
       ],
     },

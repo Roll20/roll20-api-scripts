@@ -57,6 +57,33 @@ for (const [name, options, complaint] of [
   });
 }
 
+for (const [typed, dc] of [
+  ['13+4', 17],
+  ['13 + 4', 17],
+  ['13+-1', 12],
+  ['13++4', 17],
+  ['13--2', 15],
+  ['10+4-2+1', 13],
+  ['-5+2', -3],
+  ['+15', 15],
+  ['[[13+4]]', 17],
+  ['[[13]]+4', 17],
+]) {
+  test(`--dc|${typed} is ${dc}`, async () => {
+    const g = await game();
+    assert.equal((await cast(g, `--dc|${typed}`, [g.ogre.token])).link.DC, dc);
+  });
+}
+
+for (const typed of ['13+', '13*2', '13+two', '15ft', '1 5', '4-4']) {
+  test(`--dc|${typed} is refused, not cut short`, async () => {
+    const g = await game();
+    const { link, said } = await cast(g, `--dc|${typed}`, [g.ogre.token]);
+    assert.equal(link, undefined);
+    assert.match(said, /--dc is blank, 0 or not a number/);
+  });
+}
+
 test('a token with no character cannot give a DC', async () => {
   const g = await game();
   g.ogre.token.set('represents', '');

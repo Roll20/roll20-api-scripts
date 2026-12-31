@@ -123,6 +123,28 @@ const rule = (param) => param.replaceAll(/\s+/g, '');
 const customFormula = (param) =>
   param.replaceAll('<<', '[[').replaceAll('>>', ']]').replaceAll('a{', '@{').replaceAll(/\s+/g, '');
 
+/** A whole number, or numbers added and taken away. A term may have a sign of its own, as in 13+-1. */
+const SUM = /^[+-]?\d+(?:[+-]{1,2}\d+)*$/;
+
+/**
+ * Reads a number or a simple sum. A macro such as 13+@{selected|intelligence_mod} arrives as 13+4, or as 13+-1.
+ *
+ * @param {string} param - What was typed.
+ * @returns {number} The total, or NaN when it is neither.
+ */
+const readSum = (param) => {
+  //a space beside a sign goes; one between two numbers stays, which makes it no sum
+  const sum = param
+    .split(/([+-])/)
+    .map((part) => part.trim())
+    .join('');
+  if (!SUM.test(sum)) return Number.NaN;
+  return [...sum.matchAll(/([+-]{0,2})(\d+)/g)].reduce(
+    (total, [, signs, digits]) => total + (signs.split('-').length % 2 ? 1 : -1) * digits,
+    0,
+  );
+};
+
 /** Reads a number with an optional unit ("30ft", "6u") into a value and the unit to convert from. */
 const sizeWithUnit = (valueKey, unitKey) => (o, param) => {
   o[valueKey] = Number.parseFloat(param);
@@ -469,9 +491,10 @@ export const OPTION_READERS = {
     o.ignoreVal = ig[1];
   },
   dc: (o, param) => {
-    o.DC = Number.parseInt(param);
-    //not a number: the name of a value on the caster's sheet, looked up once the caster is known (readSaveDC)
-    o.dcAttr = Number.isNaN(o.DC) ? param.trim() : undefined;
+    o.DC = readSum(param);
+    //a word: the name of a value on the caster's sheet, looked up once the caster is known (readSaveDC). Anything else
+    //that is not a number or a sum, such as 13*2, is refused there
+    o.dcAttr = Number.isNaN(o.DC) && !/^[+-]?\d/.test(param.trim()) ? param.trim() : undefined;
     o.dcGiven = true;
   },
   nosave: (o, param) => {

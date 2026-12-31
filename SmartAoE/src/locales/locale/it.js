@@ -236,7 +236,7 @@ const TRANSLATION = {
     manyTokens:
       'Ci sono {count} token di {name} sulla pagina. Seleziona quello che sta lanciando l’incantesimo, poi riprova.',
     saveDC:
-      '--dc è vuoto, 0 o non è un numero, quindi il tiro salvezza non può essere tirato. Scrivi un numero, oppure il nome di un valore sulla scheda dell’incantatore, per esempio --dc|spell_save_dc.',
+      '--dc è vuoto, 0 o non è un numero, quindi il tiro salvezza non può essere tirato. Scrivi un numero, una somma come 13+4, oppure il nome di un valore sulla scheda dell’incantatore, per esempio --dc|spell_save_dc.',
     saveDCSheet:
       'Impossibile leggere la CD del tiro salvezza per {caster}: «{name}» manca, è vuoto o è 0 sulla sua scheda del personaggio. Scegli un incantatore che abbia quel valore, oppure scrivi la CD come numero.',
     resourceMissing: 'Risorsa «{name}» non trovata.',
@@ -424,8 +424,13 @@ const TRANSLATION = {
         turnorder: { values: 'nome, valore, formula, linked', def: 'linked' },
         dc: {
           values:
-            'CD del tiro salvezza, o un valore sulla scheda dell’incantatore come spell_save_dc / 5eSTR…5eCHA o una formula (<<…>> e a{…} tirano per bersaglio)',
-          def: '0 / nessuno',
+            'CD del tiro salvezza: un numero, una somma come 13+4, o un valore sulla scheda dell’incantatore come spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'un tiro salvezza predefinito: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (scheda Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (scheda Pathfinder Community); pf2FORT, pf2REF, pf2WILL (scheda Pathfinder Second Edition by Roll20). O una formula tua: <<…>> e a{…} si tirano per ogni bersaglio, ma [[…]] si tira una volta sola, quindi tutti i bersagli ottengono lo stesso risultato',
+          def: 'nessuno',
         },
         noSave: {
           values:
@@ -574,7 +579,7 @@ const TRANSLATION = {
         ],
         [
           'Immagini nei pulsanti della chat',
-          'Roll20 elimina il link di un pulsante della chat che ha `://` nel comando, quindi un clic non fa nulla. Ometti `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 elimina il link di un pulsante della chat quando nel comando compaiono i due punti prima di qualsiasi `/`, `?` o `#`, quindi un clic non fa nulla. Se un pulsante con un’immagine non fa nulla, ometti `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

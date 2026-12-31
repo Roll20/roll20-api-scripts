@@ -228,7 +228,7 @@ const TRANSLATION = {
       'Could not find the caster from --selectedID. If a character id was passed, check which page the player ribbon is on.',
     manyTokens: 'There are {count} tokens of {name} on the page. Select the one that is casting, then try again.',
     saveDC:
-      '--dc is blank, 0 or not a number, so the save can’t be rolled. Write a number, or the name of a value on the caster’s sheet, such as --dc|spell_save_dc.',
+      '--dc is blank, 0 or not a number, so the save can’t be rolled. Write a number, a sum such as 13+4, or the name of a value on the caster’s sheet, such as --dc|spell_save_dc.',
     saveDCSheet:
       'Could not read a save DC for {caster}: "{name}" is missing, blank or 0 on its character sheet. Pick a caster with that value, or write the DC as a number.',
     resourceMissing: 'Resource "{name}" was not found.',
@@ -405,9 +405,13 @@ const TRANSLATION = {
         sounds: { values: 'jukebox track names', def: 'none' },
         turnorder: { values: 'name, value, formula, linked', def: 'linked' },
         dc: {
+          values: 'save DC: a number, a sum such as 13+4, or a value on the caster’s sheet such as spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
           values:
-            'save DC, or a value on the caster’s sheet such as spell_save_dc / 5eSTR…5eCHA or a formula (<<…>> and a{…} roll per target)',
-          def: '0 / none',
+            'a named save: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (Pathfinder by Roll20 sheet); pfcFORT, pfcREF, pfcWILL (Pathfinder Community sheet); pf2FORT, pf2REF, pf2WILL (Pathfinder Second Edition by Roll20 sheet). Or a formula of your own: <<…>> and a{…} roll for each target, but [[…]] is rolled once, so every target gets the same result',
+          def: 'none',
         },
         noSave: {
           values: 'no save (assumed when there is no --saveFormula) / attrName, value to leave characters out',
@@ -546,7 +550,7 @@ const TRANSLATION = {
         ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
         [
           'Pictures in chat buttons',
-          'Roll20 drops the link of a chat button that has `://` in its command, so clicking it does nothing. Leave out the `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 drops the link of a chat button when a colon comes before any `/`, `?` or `#` in its command, so clicking it does nothing. If a button with a picture does nothing, leave out the `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

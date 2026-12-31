@@ -235,7 +235,7 @@ const TRANSLATION = {
       'No se encontró al lanzador a partir de --selectedID. Si se pasó un id de personaje, comprueba en qué página está la cinta de jugadores.',
     manyTokens: 'Hay {count} fichas de {name} en la página. Selecciona la que lanza y vuelve a intentarlo.',
     saveDC:
-      '--dc está vacío, es 0 o no es un número, así que no se puede tirar la salvación. Escribe un número o el nombre de un valor de la hoja del lanzador, por ejemplo --dc|spell_save_dc.',
+      '--dc está vacío, es 0 o no es un número, así que no se puede tirar la salvación. Escribe un número, una suma como 13+4 o el nombre de un valor de la hoja del lanzador, por ejemplo --dc|spell_save_dc.',
     saveDCSheet:
       'No se pudo leer la CD de salvación de {caster}: «{name}» no existe, está vacío o es 0 en su hoja de personaje. Elige un lanzador que tenga ese valor o escribe la CD como número.',
     resourceMissing: 'No se encontró el recurso «{name}».',
@@ -421,8 +421,13 @@ const TRANSLATION = {
         turnorder: { values: 'nombre, valor, fórmula, linked', def: 'linked' },
         dc: {
           values:
-            'CD de la salvación, o un valor de la hoja del lanzador como spell_save_dc / 5eSTR…5eCHA o una fórmula (<<…>> y a{…} tiran por objetivo)',
-          def: '0 / ninguna',
+            'CD de la salvación: un número, una suma como 13+4 o un valor de la hoja del lanzador como spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'una salvación con nombre: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (hoja Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (hoja Pathfinder Community); pf2FORT, pf2REF, pf2WILL (hoja Pathfinder Second Edition by Roll20). O una fórmula propia: <<…>> y a{…} se tiran para cada objetivo, pero [[…]] se tira una sola vez, así que todos los objetivos obtienen el mismo resultado',
+          def: 'ninguna',
         },
         noSave: {
           values:
@@ -574,7 +579,7 @@ const TRANSLATION = {
         ],
         [
           'Imágenes en botones del chat',
-          'Roll20 quita el enlace de un botón del chat que tenga `://` en su comando, así que al pulsarlo no pasa nada. Omite `https://`: `--aoeImage|files.d20.io/images/…`.',
+          'Roll20 quita el enlace de un botón del chat cuando en su comando aparecen dos puntos antes de cualquier `/`, `?` o `#`, así que al pulsarlo no pasa nada. Si un botón con una imagen no hace nada, omite `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },
