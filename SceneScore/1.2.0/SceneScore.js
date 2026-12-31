@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.2.0
- * Built: 2026-12-30T21:14:41.587Z
+ * Built: 2026-12-31T01:18:37.829Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -14019,24 +14019,52 @@ const SceneScoreMod = (() => {
   // Changes that come together are sent together.
   const DELAY_MS$2 = 300;
   const LETTERS = { mood: 'm', element: 'e', jukebox: 'j', youtube: 'y' };
+  // Another Mod can have hundreds of voices, so a long list goes in parts.
+  const PART_SIZE = 200;
+  // Listing the voices looks through the whole Jukebox, so the list is kept this long.
+  const VOICES_MS = 200;
+  let voices = { at: 0, ids: new Set() };
   let timer$2 = null;
   let sent = new Map();
 
+  /** The Jukebox tracks that are voice recordings of the Parley Mod, by ID. */
+  function parleyVoices() {
+    const now = Date.now();
+    if (Math.abs(now - voices.at) >= VOICES_MS) {
+      let ids = [];
+      try {
+        ids = globalThis.Parley?.voices?.() || [];
+      } catch (err) {
+        log(`${SCRIPT_NAME}: ${err?.stack || err}`);
+      }
+      voices = { at: now, ids: new Set(ids) };
+    }
+    return voices.ids;
+  }
+
+  const usualChannel = (playlist, sound) => {
+    if (sound.source === 'jukebox' && parleyVoices().has(sound.ref)) {
+      return 'voice';
+    }
+    return playlist.kind === 'background' ? 'music' : 'effects';
+  };
+
   /**
-   * Returns a sound's channel: the GM's choice, or the usual one for its playlist.
+   * Returns a sound's channel: the GM's choice, or the usual one. That is voice
+   * for a recording of the Parley Mod, and otherwise depends on the playlist.
    *
    * @param {object} playlist Playlist.
    * @param {object} sound Sound.
    * @returns {string} music, ambience, effects or voice.
    */
   function channelOf(playlist, sound) {
-    return sound.channel || (playlist.kind === 'background' ? 'music' : 'effects');
+    return sound.channel || usualChannel(playlist, sound);
   }
 
   /** Maps every sound to its channel. One in two playlists follows the one that played last. */
   function buildMap() {
     const { playlists, playing } = getState();
-    const map = new Map();
+    const map = new Map([...parleyVoices()].map((id) => [`${LETTERS.jukebox}${id}`, 'voice']));
     const add = (playlist, sound) =>
       map.set(`${LETTERS[sound.source]}${sound.ref}`, channelOf(playlist, sound));
     playlists.forEach((playlist) => playlist.sounds.forEach((sound) => add(playlist, sound)));
@@ -14059,6 +14087,14 @@ const SceneScoreMod = (() => {
       ]).filter(([, keys]) => keys.length)
     );
 
+  /** Sends sounds and their channels, in parts when there are many. */
+  function sendMap(target, part, map) {
+    const all = [...map];
+    for (let at = 0; at === 0 || at < all.length; at += PART_SIZE) {
+      sendChannels(target, at ? 'some' : part, byChannel(new Map(all.slice(at, at + PART_SIZE))));
+    }
+  }
+
   /** The whisper targets of those who asked and are still in the game. */
   function targets() {
     const s = getState();
@@ -14072,7 +14108,7 @@ const SceneScoreMod = (() => {
     const changed = new Map([...map].filter(([key, channel]) => sent.get(key) !== channel));
     sent = map;
     if (changed.size) {
-      targets().forEach((target) => sendChannels(target, 'some', byChannel(changed)));
+      targets().forEach((target) => sendMap(target, 'some', changed));
     }
   }
 
@@ -14106,7 +14142,7 @@ const SceneScoreMod = (() => {
       sendChanges();
     }
     sent = buildMap();
-    sendChannels(whisperTarget(playerId), 'all', byChannel(sent));
+    sendMap(whisperTarget(playerId), 'all', sent);
   }
 
   /**
@@ -14116,7 +14152,7 @@ const SceneScoreMod = (() => {
    */
   function recallListeners() {
     sent = buildMap();
-    targets().forEach((target) => sendChannels(target, 'all', byChannel(sent)));
+    targets().forEach((target) => sendMap(target, 'all', sent));
   }
 
   // Shared look and saving for SceneScore's handouts.
@@ -17852,6 +17888,8 @@ const SceneScoreMod = (() => {
   // happens in the game. The SceneScore for Roll20 browser extension plays
   // Syrinscape and YouTube; this Mod decides what to play, and when.
 
+  const PARLEY = '!parley';
+
   let started = false;
 
   /**
@@ -17869,6 +17907,9 @@ const SceneScoreMod = (() => {
       const content = toText(msg.content);
       if (content === COMMAND || content.startsWith(`${COMMAND} `)) {
         handleCommand(msg);
+      } else if (content.startsWith(PARLEY)) {
+        // Its voices may have changed: there is no event for that.
+        scheduleChannels();
       }
     } catch (err) {
       log(`${SCRIPT_NAME}: ${err?.stack || err}`);
@@ -17926,6 +17967,8 @@ const SceneScoreMod = (() => {
     applyGlobalConfig();
     startRun();
     recallListeners();
+    // The Parley Mod may start after this one, and only then knows its voices.
+    scheduleChannels();
     startConductor();
     startEvents();
     on('chat:message', onChat);
