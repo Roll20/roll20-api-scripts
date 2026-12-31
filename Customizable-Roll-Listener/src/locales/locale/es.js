@@ -448,6 +448,7 @@ const TRANSLATION = {
         'Ocultar los comandos de los botones impide que los jugadores lean lo que hace un botón: el botón solo lleva un código y CRL guarda el comando. La etiqueta se sigue viendo, así que no pongas ${total} en ella si quieres mantener el total en secreto. La tirada de la propia hoja no cambia. Las consultas, @{selected|…} y @{target|…} siguen funcionando en el comando si se escriben con &#64; en lugar de @.',
         'CRL envía por sí mismo los comandos ocultos, así que otros mods los ven como procedentes de la API y no del jugador. Para SmartAoE, añade --selectedID|${characterid} --playerID|${playerid}.',
         'Cuando el jugador y el DJ reciben un botón cada uno, ambos funcionan. Para SmartAoE 1.5.0 o posterior, añade --once|${rollid} a los dos: el primer clic coloca el efecto, y a quien haga clic después se le avisa de que el botón ya no está disponible.',
+        'Cuando el jugador que tiró es un DJ, se omite un susurro a ese jugador si un susurro a gm dice lo mismo o tiene los mismos botones.',
         'Los oyentes se comprueban en orden. Un oyente con Detenerse tras este impide que los oyentes siguientes se activen con el mismo mensaje.',
         'El enfriamiento impide que un oyente vuelva a activarse durante esos segundos.',
         'CRL ignora sus propios mensajes. Si aun así un oyente se activa más de 20 veces en 10 segundos, se desactiva y se avisa al DJ.',

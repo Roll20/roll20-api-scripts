@@ -445,6 +445,7 @@ const TRANSLATION = {
         'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ schrijft.',
         'CRL verstuurt een verborgen commando zelf, dus andere Mods zien het als afkomstig van de API en niet van de speler. Voeg voor SmartAoE --selectedID|${characterid} --playerID|${playerid} toe.',
         'Als de speler en de GM elk een knop krijgen, werken ze allebei. Voeg voor SmartAoE 1.5.0 of nieuwer --once|${rollid} aan beide toe: de eerste klik plaatst het effect, en wie later klikt, krijgt te horen dat de knop niet meer beschikbaar is.',
+        'Als de speler die gooide een GM is, wordt een fluisterbericht aan die speler weggelaten wanneer een fluisterbericht aan gm hetzelfde zegt of dezelfde knoppen heeft.',
         'Luisteraars worden op volgorde gecontroleerd. Een luisteraar met Hierna stoppen voorkomt dat latere luisteraars op hetzelfde bericht activeren.',
         'Een afkoeltijd voorkomt dat een luisteraar gedurende dat aantal seconden opnieuw activeert.',
         'CRL negeert zijn eigen berichten. Als een luisteraar toch meer dan 20 keer in 10 seconden activeert, wordt hij uitgeschakeld en krijgt de GM een melding.',

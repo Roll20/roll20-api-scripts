@@ -446,6 +446,7 @@ const TRANSLATION = {
         'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64; szerepel.',
         'A rejtett parancsot maga a CRL küldi el, ezért más modok az API-tól érkezőnek látják, nem a játékostól. A SmartAoE használatához adja hozzá ezt: --selectedID|${characterid} --playerID|${playerid}.',
         'Ha a játékos és a KM is kap egy-egy gombot, mindkettő működik. A SmartAoE 1.5.0 vagy újabb verziójához adja hozzá mindkettőhöz ezt: --once|${rollid}. Az első kattintás elhelyezi az effektet, aki pedig később kattint, értesítést kap, hogy a gomb már nem használható.',
+        'Ha a dobó játékos KM, a neki szóló suttogás elmarad, ha egy gm címzettnek szóló suttogás ugyanazt tartalmazza, vagy ugyanazok a gombok vannak benne.',
         'A figyelők ellenőrzése sorrendben történik. A Megállás ez után beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
         'A várakozási idő alatt a figyelő ennyi másodpercig nem aktiválódhat újra.',
         'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a KM-et.',

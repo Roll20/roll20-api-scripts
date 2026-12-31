@@ -445,6 +445,7 @@ const TRANSLATION = {
         'Ukryj polecenia przycisków sprawia, że gracze nie mogą odczytać, co robi przycisk: zawiera on tylko kod, a polecenie przechowuje CRL. Etykieta nadal jest widoczna, więc nie umieszczaj w niej ${total}, jeśli suma ma pozostać tajna. Sam rzut z karty postaci się nie zmienia. Zapytania, @{selected|…} i @{target|…} w poleceniu nadal działają, jeśli zamiast @ wpiszesz &#64;.',
         'Ukryte polecenie wysyła sam CRL, więc inne mody widzą je jako pochodzące z API, a nie od gracza. W przypadku SmartAoE dodaj --selectedID|${characterid} --playerID|${playerid}.',
         'Gdy gracz i MG dostają po przycisku, działają oba. W przypadku SmartAoE 1.5.0 lub nowszego dodaj do obu --once|${rollid}: pierwsze kliknięcie umieszcza efekt, a kto kliknie później, dowie się, że przycisk nie jest już dostępny.',
+        'Gdy gracz, który rzucał, jest MG, szept do tego gracza jest pomijany, jeśli szept do gm zawiera to samo lub ma te same przyciski.',
         'Listenery są sprawdzane po kolei. Listener z ustawieniem Zatrzymaj po tym nie pozwala kolejnym listenerom uruchomić się na tej samej wiadomości.',
         'Czas odnowienia nie pozwala listenerowi uruchomić się ponownie przez podaną liczbę sekund.',
         'CRL ignoruje własne wiadomości. Jeśli listener mimo to uruchomi się więcej niż 20 razy w ciągu 10 sekund, zostanie wyłączony, a MG dostanie powiadomienie.',

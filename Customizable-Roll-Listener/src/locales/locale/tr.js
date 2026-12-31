@@ -446,6 +446,7 @@ const TRANSLATION = {
         'Düğme komutlarını gizle seçeneği, oyuncuların bir düğmenin ne yaptığını okumasını engeller: düğmede yalnızca bir kod bulunur, komutu CRL saklar. Etiket yine görünür; toplamı gizli tutmak için etikette ${total} kullanmayın. Karakter sayfasının kendi atışı değişmez. Komuttaki sorgular, @{selected|…} ve @{target|…}, @ yerine &#64; yazıldığında çalışmaya devam eder.',
         "Gizli komutu CRL kendisi gönderir; bu yüzden diğer modlar onu oyuncudan değil, API'den gelmiş gibi görür. SmartAoE için --selectedID|${characterid} --playerID|${playerid} ekleyin.",
         'Oyuncu ve GM birer düğme aldığında ikisi de çalışır. SmartAoE 1.5.0 veya sonraki sürümler için ikisine de --once|${rollid} ekleyin: efekti ilk tıklama yerleştirir, daha sonra tıklayana ise düğmenin artık kullanılamadığı bildirilir.',
+        'Atışı yapan oyuncu bir GM ise ve gm için gönderilen fısıltı aynı şeyi söylüyor ya da aynı düğmeleri içeriyorsa, o oyuncuya giden fısıltı gönderilmez.',
         'Dinleyiciler sırayla kontrol edilir. Bundan sonra dur seçeneği açık olan bir dinleyici, sonraki dinleyicilerin aynı mesajda tetiklenmesini engeller.',
         'Bekleme süresi, dinleyicinin o kadar saniye boyunca yeniden tetiklenmesini engeller.',
         "CRL kendi mesajlarını yok sayar. Bir dinleyici yine de 10 saniyede 20'den fazla tetiklenirse kapatılır ve GM bilgilendirilir.",

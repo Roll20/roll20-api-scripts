@@ -449,6 +449,7 @@ const TRANSLATION = {
         'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @.',
         'CRL envoie lui-même une commande masquée : les autres mods la voient donc comme venant de l’API et non du joueur. Pour SmartAoE, ajoutez --selectedID|${characterid} --playerID|${playerid}.',
         'Quand le joueur et le MJ reçoivent chacun un bouton, les deux fonctionnent. Pour SmartAoE 1.5.0 ou version ultérieure, ajoutez --once|${rollid} aux deux : le premier clic place l’effet, et toute personne qui clique ensuite est prévenue que le bouton n’est plus disponible.',
+        'Quand le joueur qui a lancé les dés est un MJ, un message chuchoté à ce joueur est omis si un message chuchoté à gm dit la même chose ou contient les mêmes boutons.',
         'Les écouteurs sont vérifiés dans l’ordre. Un écouteur réglé sur S’arrêter après celui-ci empêche les écouteurs suivants de se déclencher sur le même message.',
         'Un délai de réactivation empêche un écouteur de se redéclencher pendant ce nombre de secondes.',
         'CRL ignore ses propres messages. Si un écouteur se déclenche malgré tout plus de 20 fois en 10 secondes, il est désactivé et le MJ est prévenu.',

@@ -438,6 +438,7 @@ const TRANSLATION = {
         'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @.',
         'CRL sender selv en skjult kommando, så andre Mods ser den, som om den kommer fra API’et og ikke fra spilleren. Til SmartAoE skal du tilføje --selectedID|${characterid} --playerID|${playerid}.',
         'Når spilleren og GM’en hver får en knap, virker begge. Til SmartAoE 1.5.0 eller nyere skal du tilføje --once|${rollid} til begge: Det første klik placerer effekten, og den, der klikker senere, får besked om, at knappen ikke længere er tilgængelig.',
+        'Når spilleren, der slog, er GM, udelades en hvisket besked til den spiller, hvis en hvisket besked til gm siger det samme eller har de samme knapper.',
         'Lyttere tjekkes i rækkefølge. En lytter med Stop efter denne forhindrer senere lyttere i at blive udløst af den samme besked.',
         'En ventetid forhindrer en lytter i at blive udløst igen i så mange sekunder.',
         'CRL ignorerer sine egne beskeder. Hvis en lytter alligevel udløses mere end 20 gange på 10 sekunder, slås den fra, og GM’en får besked.',

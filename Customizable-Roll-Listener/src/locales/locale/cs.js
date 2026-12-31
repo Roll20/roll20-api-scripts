@@ -442,6 +442,7 @@ const TRANSLATION = {
         'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64;.',
         'Skrytý příkaz odesílá samo CRL, takže ho jiné mody vidí, jako by přišel z API, a ne od hráče. Pro SmartAoE přidejte --selectedID|${characterid} --playerID|${playerid}.',
         'Když hráč i PJ dostanou každý své tlačítko, fungují obě. Pro SmartAoE 1.5.0 nebo novější přidejte k oběma --once|${rollid}: první kliknutí efekt umístí a kdo klikne později, dostane zprávu, že tlačítko už není dostupné.',
+        'Když je hráč, který házel, zároveň PJ, zpráva šeptaná tomuto hráči se vynechá, pokud zpráva šeptaná gm říká totéž nebo má stejná tlačítka.',
         'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
         'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
         'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',

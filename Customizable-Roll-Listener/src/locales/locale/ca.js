@@ -448,6 +448,7 @@ const TRANSLATION = {
         'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @.',
         'CRL envia ell mateix les ordres amagades, així que els altres mods les veuen com si vinguessin de l’API i no del jugador. Per a SmartAoE, afegeix-hi --selectedID|${characterid} --playerID|${playerid}.',
         'Quan el jugador i el DJ reben un botó cadascun, tots dos funcionen. Per a SmartAoE 1.5.0 o posterior, afegeix --once|${rollid} a tots dos: el primer clic col·loca l’efecte, i a qui faci clic més tard se li diu que el botó ja no està disponible.',
+        'Quan el jugador que ha tirat és un DJ, s’omet un xiuxiueig a aquest jugador si un xiuxiueig a gm diu el mateix o té els mateixos botons.',
         'Els oients es comproven en ordre. Un oient amb Atura’t després d’aquest activat impedeix que els oients posteriors s’activin amb el mateix missatge.',
         'Un temps de recàrrega impedeix que un oient es torni a activar durant aquests segons.',
         'CRL ignora els seus propis missatges. Si un oient encara s’activa més de 20 vegades en 10 segons, es desactiva i s’avisa el DJ.',

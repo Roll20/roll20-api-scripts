@@ -439,6 +439,7 @@ const TRANSLATION = {
         'Dölj knappkommandon hindrar spelarna från att läsa vad en knapp gör: knappen innehåller bara en kod och CRL behåller kommandot. Knappens text syns fortfarande, så utelämna ${total} ur den för att hålla summan hemlig. Formulärets eget slag ändras inte. Frågor, @{selected|…} och @{target|…} i kommandot fungerar fortfarande när de skrivs med &#64; i stället för @.',
         'CRL skickar själv ett dolt kommando, så andra Mods ser det som om det kom från API:t och inte från spelaren. För SmartAoE lägger du till --selectedID|${characterid} --playerID|${playerid}.',
         'När spelaren och SL får varsin knapp fungerar båda. För SmartAoE 1.5.0 eller senare lägger du till --once|${rollid} i båda: det första klicket placerar effekten, och den som klickar senare får veta att knappen inte längre är tillgänglig.',
+        'När spelaren som slog är SL utelämnas en viskning till den spelaren om en viskning till gm säger samma sak eller har samma knappar.',
         'Lyssnarna kontrolleras i ordning. En lyssnare med Stoppa efter denna hindrar senare lyssnare från att utlösas av samma meddelande.',
         'En väntetid hindrar en lyssnare från att utlösas igen under så många sekunder.',
         'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och SL:en meddelas.',

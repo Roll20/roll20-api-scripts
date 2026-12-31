@@ -1,4 +1,5 @@
-// Buttons in listener commands: CRL's own style and hidden commands.
+// Buttons in listener commands: CRL's own style, hidden commands, and the
+// second whisper a GM no longer gets.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -141,6 +142,34 @@ test('hidden buttons survive a restart; the oldest are forgotten and say so', ()
   assert.match(api.lastChat(), /^\/w "Player One" .*too old.*last 200 hidden buttons/);
   api.command('!crl press', 'p1');
   assert.match(api.lastChat(), /too old/);
+});
+
+const BOTH = `${PLACE} \\\\ /w gm [Place ${'${character}'}](!smartaoe spell fireball --damage|${'${total}'})`;
+
+test('a GM who rolls gets one whisper, not two', () => {
+  const { roll } = game(BOTH);
+  assert.equal(roll().length, 2, 'a player: one for them, one for the GM');
+  const mine = roll({ playerid: 'gm1', who: 'The GM (GM)' });
+  assert.equal(mine.length, 1);
+  assert.match(mine[0], /^\/w gm \[Place/);
+});
+
+test('the same buttons with other words count as the same whisper', () => {
+  const { roll } = game(
+    '/w "${player}" Yours: [Go](!do 1) \\\\ /w gm Copy: [Run](!do 1) [Two](!do 2)'
+  );
+  assert.deepEqual(roll({ playerid: 'gm1' }), ['/w gm Copy: [Run](!do 1) [Two](!do 2)']);
+});
+
+test('whispers that say something else are all sent to a GM', () => {
+  for (const commands of [
+    '/w "${player}" Well done \\\\ /w gm ${player} rolled',
+    '/w "${player}" [Go](!do 1) \\\\ /w gm [Go](!do 2)',
+    '/w "Player One" [Go](!do 1) \\\\ /w gm [Go](!do 1)',
+    '[Go](!do 1) \\\\ /w gm [Go](!do 1)',
+  ]) {
+    assert.equal(game(commands).roll({ playerid: 'gm1' }).length, 2, commands);
+  }
 });
 
 test('${playerid} is the player who rolled, and empty for a Mod', () => {

@@ -32,6 +32,16 @@ const BUTTON_STYLE = [
 ].join(';');
 
 /**
+ * Lists the buttons in a message.
+ *
+ * @param {string} text Message.
+ * @returns {string[]} Each button's command.
+ */
+export function buttonCommands(text) {
+  return Array.from(String(text).matchAll(BUTTON), (match) => match[2].trim());
+}
+
+/**
  * Fills in a message's placeholders and draws its buttons as asked. The
  * buttons are found before the placeholders are filled in, so text from a
  * player's roll can never become a button of its own.

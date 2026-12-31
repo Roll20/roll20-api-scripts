@@ -441,6 +441,7 @@ export default {
         'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @.',
         'CRL sends a hidden command itself, so other Mods see it as coming from the API and not from the player. For SmartAoE, add --selectedID|${characterid} --playerID|${playerid}.',
         'When the player and the GM each get a button, both work. For SmartAoE 1.5.0 or later, add --once|${rollid} to both: the first click places the effect, and a later one is told that the button is no longer available.',
+        'When the player who rolled is a GM, a whisper to that player is left out if a whisper to gm says the same or has the same buttons.',
         'Listeners are checked in order. A listener set to Stop after this one stops later listeners from triggering on the same message.',
         'A cooldown stops a listener triggering again for that many seconds.',
         'CRL ignores its own messages. If a listener still triggers more than 20 times in 10 seconds, it is switched off and the GM is told.',

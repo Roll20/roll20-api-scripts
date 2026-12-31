@@ -2,7 +2,7 @@
 // to send them as, applies cooldowns and stops runaway loops.
 
 import { API_PLAYER_ID, CRL_SPEAKER, LOOP_LIMIT, LOOP_WINDOW_MS } from './constants.js';
-import { renderMessage } from './buttons.js';
+import { buttonCommands, renderMessage } from './buttons.js';
 import { fillPlaceholders } from './placeholders.js';
 import { newCode, toText } from './utils.js';
 
@@ -164,6 +164,55 @@ export function resetFires(id) {
 }
 
 /**
+ * Reads who a message is whispered to.
+ *
+ * @param {string} text Message.
+ * @returns {{to: string, body: string}|null} Target in lower case and the text, or null when it is not a whisper.
+ */
+function readWhisper(text) {
+  const match = /^\/w(?:hisper)?\s+(?:"([^"]*)"|(\S+))\s+/i.exec(text);
+  return match
+    ? { to: (match[1] ?? match[2]).toLowerCase(), body: text.slice(match[0].length).trim() }
+    : null;
+}
+
+/**
+ * Finds the whispers a GM would get twice: a listener often whispers a button
+ * to the player who rolled and to the GM, who may be the same person. The
+ * roller's copy is left out when a whisper to the GM says the same or has all
+ * of its buttons.
+ *
+ * @param {string[]} messages Messages, with placeholders.
+ * @param {object} values Placeholder values.
+ * @returns {Set<number>} Positions of the messages to leave out.
+ */
+function repeatedWhispers(messages, values) {
+  const repeated = new Set();
+  const roller = toText(values.player).toLowerCase();
+  if (!roller || roller === 'gm' || !values.playerid || !playerIsGM(values.playerid)) {
+    return repeated;
+  }
+  const whispers = messages.map((text) => readWhisper(fillPlaceholders(text, values)));
+  const toGm = whispers.filter((w) => w?.to === 'gm');
+  whispers.forEach((w, i) => {
+    if (w?.to !== roller) {
+      return;
+    }
+    const buttons = buttonCommands(w.body);
+    const covered = toGm.some((gm) => {
+      const gmButtons = buttonCommands(gm.body);
+      return (
+        gm.body === w.body || (buttons.length > 0 && buttons.every((b) => gmButtons.includes(b)))
+      );
+    });
+    if (covered) {
+      repeated.add(i);
+    }
+  });
+  return repeated;
+}
+
+/**
  * Sends a listener's commands.
  *
  * @param {string} commands Commands from the listener's ability.
@@ -173,7 +222,9 @@ export function resetFires(id) {
  * @returns {number} Number of messages sent.
  */
 export function runCommands(commands, speaker, values, buttons) {
-  const messages = splitCommands(commands);
+  const all = splitCommands(commands);
+  const repeated = repeatedWhispers(all, values);
+  const messages = all.filter((_, i) => !repeated.has(i));
   for (const text of messages) {
     sendChat(speaker, renderMessage(text, values, buttons));
   }
