@@ -268,6 +268,27 @@ Do this on the D&D 2014 sheet and on the 2024 one, with an NPC and a player char
 5. On the 2024 sheet, drag a monster from the compendium onto the map, don't open its sheet, and repeat step 1.
    - Expected: It takes damage like any NPC.
 
+6. On the Pathfinder by Roll20, Pathfinder Community and Pathfinder Second Edition sheets, repeat step 1 with a character set to NPC on its sheet and a player character that no player controls.
+   - Expected: Only the NPC loses hit points.
+
+## Hit points linked to the sheet
+
+1. On a D&D 2024 character whose hit points have been changed on the sheet before, link bar 1 of its token to `hp`. Trigger an AoE over it, click **Apply**, then **Undo**. Repeat with a healing AoE.
+   - Expected: The bar and the sheet change together, and both still show the new value after a few seconds (before 1.5.0, only the bar changed).
+2. Repeat with **Damage through TokenMod** on.
+   - Expected: The same (before 1.5.0, the bar often went back to its old value).
+3. Repeat with a character whose hit points have never been changed on its sheet.
+   - Expected: Only the bar changes, and the API console says that the sheet was not changed.
+4. Repeat steps 1 and 2 on a D&D 2014 sheet.
+   - Expected: The bar and the sheet change together.
+
+## Calls from other Mods
+
+1. From another Mod, send `!smartaoe` with `--selectedID` and a `--playerID` that is not a player's, then with neither.
+   - Expected: No AoE. The GM alone is whispered what is wrong each time (before 1.5.0, everyone saw "Cannot read properties of undefined" the first time).
+2. Repeat with a real player's ID and a `--dc|13*2`.
+   - Expected: The message about the DC is whispered to that player.
+
 ## Global damage modifiers
 
 1. On a D&D 2014 character add two Global Damage Modifiers with different damage types and tick one. Trigger an AoE with `--damageFormula1|[[1d10]] --globalDamage|true`.
