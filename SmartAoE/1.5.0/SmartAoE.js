@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.5.0
- * Built: 2026-12-31T19:44:07.874Z
+ * Built: 2026-12-31T22:53:26.509Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -147,6 +147,9 @@ const SmartAoEMod = (() => {
   /** Who can see the results card: the resultsTo setting, for an AoE without its own --whisperAll. */
   const RESULTS_TO = ['everyone', 'caster', 'gm'];
 
+  /** Whose hit points Apply all and --autoApply change: the damageTo setting, for an AoE without its own --damageTo. */
+  const DAMAGE_TO = ['everyone', 'npcs'];
+
   /** Default settings for new installs (stored at state.SmartAoE.config). */
   const DEFAULT_CONFIG = {
     language: 'en-US',
@@ -156,6 +159,7 @@ const SmartAoEMod = (() => {
     controlTokColor: 'default',
     aoeLayer: 'auto',
     resultsTo: 'everyone',
+    damageTo: 'everyone',
     useTokenMod: false,
     defaultParameters: '',
   };
@@ -169,6 +173,7 @@ const SmartAoEMod = (() => {
     'controlTokColor',
     'aoeLayer',
     'resultsTo',
+    'damageTo',
     'useTokenMod',
     'defaultParameters',
   ];
@@ -182,6 +187,7 @@ const SmartAoEMod = (() => {
     ['controlTokColor', CONTROL_TOKEN_COLORS],
     ['aoeLayer', AOE_LAYERS],
     ['resultsTo', RESULTS_TO],
+    ['damageTo', DAMAGE_TO],
     ['useTokenMod', 'boolean'],
     ['defaultParameters', 'parameters'],
   ];
@@ -328,6 +334,14 @@ const SmartAoEMod = (() => {
           gm: 'Net die GM',
         },
       },
+      damageTo: {
+        label: 'Dien skade toe aan',
+        desc: 'Wie se trefpunte Dien alles toe en --autoApply verander, vir skade en genesing. Met “Net NPC’s” gooi spelerkarakters steeds hul reddingsgooie en kry hul merkers, maar hul skade wag vir sy eie Dien toe-knoppie, sodat spelers dit self kan aftrek. --damageTo kies vir een AoE.',
+        options: {
+          everyone: 'Almal',
+          npcs: 'Net NPC’s',
+        },
+      },
       useTokenMod: {
         label: 'Skade deur TokenMod',
         desc: 'Pas skade, genesing en merkers met ’n !token-mod-opdrag toe, sodat Mods wat net na TokenMod luister dit sien, soos ’n ScriptCards change:graphic-sneller. Benodig die TokenMod-Mod. Laat dit af as jy dit nie nodig het nie.',
@@ -423,6 +437,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Dit is reeds toegedien. Gebruik eers Ontdoen om dit weer toe te dien.',
       nothingToUndo: 'Daar is niks meer om daar te ontdoen nie.',
       damageSet: '{name}: {amount} skade, gereed om toe te dien',
+      heldDamage: '{name}: {amount} skade, nie toegedien nie (spelerkarakter)',
+      heldHealing: '{name}: {amount} genesing, nie toegedien nie (spelerkarakter)',
       leftOut: '{name} word by Dien alles toe uitgelaat',
       resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
       resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
@@ -520,6 +536,7 @@ const SmartAoEMod = (() => {
       turnFormula: "Die formule van --turnorder is nie 'n getal nie, dus word dit uitgelaat.",
       blockedBy: 'Onbekende --blockedBy-waarde. Gebruik walls, "walls, spread" of none.',
       whisperAll: 'Onbekende --whisperAll-waarde. Gebruik gm, caster of everyone.',
+      damageTo: 'Onbekende --damageTo-waarde. Gebruik npcs of everyone.',
       layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm, map of foreground.',
       ignore: 'Skryf --ignore as --ignore|attributeName,value.',
       unknownParameter: 'Onbekende parameter: --{name}.',
@@ -536,6 +553,7 @@ const SmartAoEMod = (() => {
       fail: 'D',
       unnamed: 'Teiken_{n}',
       editQuery: 'Skade vir {name} (x laat die teiken uit)',
+      held: 'Nie outomaties toegedien nie',
       editTitle: 'Verander die skade of laat hierdie teiken uit',
       resistance: 'weerstand',
       vulnerability: 'kwesbaarheid',
@@ -691,6 +709,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'skadetipe van elke formule', def: 'geen' },
           damageSaveRule: { values: "bewerking by 'n geslaagde reddingsgooi", def: '*0.5' },
           bar: { values: 'balk(e) om te verander, bv. 3,1 / dien toe sonder die kletsknoppies', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs of everyone: wie se trefpunte Dien alles toe en --autoApply verander. Met npcs wag ’n spelerkarakter se skade vir sy eie Dien toe-knoppie',
+            def: 'volgens die instelling',
+          },
           defences: {
             values:
               "eienskappe wat die teiken se verdediging lys; AoE's tel as magies, dus word tipes wat net teen niemagiese aanvalle weerstaan word, geïgnoreer",
@@ -986,6 +1009,14 @@ const SmartAoEMod = (() => {
           gm: 'Només el DJ',
         },
       },
+      damageTo: {
+        label: 'Aplica el dany a',
+        desc: 'De qui són els punts de vida que canvien Aplica-ho tot i --autoApply, tant per al dany com per a la curació. Amb «Només els PNJ», els personatges jugadors continuen fent les tirades de salvació i rebent els marcadors, però el seu dany espera el seu propi botó Aplica, i així els jugadors se’l poden restar ells mateixos. --damageTo ho tria per a una sola AoE.',
+        options: {
+          everyone: 'Tothom',
+          npcs: 'Només els PNJ',
+        },
+      },
       useTokenMod: {
         label: 'Dany amb TokenMod',
         desc: 'Aplica el dany, la curació i els marcadors amb una ordre !token-mod, perquè els vegin els Mods que només escolten TokenMod, com ara un activador change:graphic de ScriptCards. Necessita el Mod TokenMod. Deixa-ho desactivat si no et cal.',
@@ -1083,6 +1114,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Això ja s’ha aplicat. Fes servir primer Desfés per tornar-ho a aplicar.',
       nothingToUndo: 'Aquí ja no queda res per desfer.',
       damageSet: '{name}: {amount} punts de dany, a punt per aplicar',
+      heldDamage: '{name}: {amount} punts de dany, sense aplicar (personatge jugador)',
+      heldHealing: '{name}: {amount} punts de curació, sense aplicar (personatge jugador)',
       leftOut: '{name} queda fora d’Aplica-ho tot',
       resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
       resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
@@ -1183,6 +1216,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'La fórmula de --turnorder no és un nombre, així que es deixa de banda.',
       blockedBy: 'Valor de --blockedBy desconegut. Fes servir walls, "walls, spread" o none.',
       whisperAll: 'Valor de --whisperAll desconegut. Fes servir gm, caster o everyone.',
+      damageTo: 'Valor de --damageTo desconegut. Fes servir npcs o everyone.',
       layer: 'Valor de --aoeLayer desconegut. Fes servir objects, token, gm, map o foreground.',
       ignore: 'Escriu --ignore com --ignore|nomAtribut,valor.',
       unknownParameter: 'Paràmetre desconegut: --{name}.',
@@ -1199,6 +1233,7 @@ const SmartAoEMod = (() => {
       fail: 'F',
       unnamed: 'Objectiu_{n}',
       editQuery: 'Dany per a {name} (x per deixar-lo fora)',
+      held: 'No s’aplica automàticament',
       editTitle: 'Canvia el dany o deixa fora aquest objectiu',
       resistance: 'resistència',
       vulnerability: 'vulnerabilitat',
@@ -1371,6 +1406,11 @@ const SmartAoEMod = (() => {
           bar: {
             values: 'barra o barres que cal canviar, p. ex. 3,1 / aplica sense els botons del xat',
             def: '1 / false',
+          },
+          damageTo: {
+            values:
+              'npcs o everyone: de qui són els punts de vida que canvien Aplica-ho tot i --autoApply. Amb npcs, el dany d’un personatge jugador espera el seu propi botó Aplica',
+            def: 'segons la configuració',
           },
           defences: {
             values:
@@ -1666,6 +1706,14 @@ const SmartAoEMod = (() => {
           gm: '僅 GM',
         },
       },
+      damageTo: {
+        label: '傷害套用對象',
+        desc: '「全部套用」與 --autoApply 會改變誰的生命值，傷害與治療皆適用。選擇「僅 NPC」時，玩家角色仍會擲豁免並獲得標記，但其傷害要按下自己的「套用」按鈕才會套用，讓玩家可以自行扣除。若只想改變單一 AoE，請使用 --damageTo。',
+        options: {
+          everyone: '所有人',
+          npcs: '僅 NPC',
+        },
+      },
       useTokenMod: {
         label: '透過 TokenMod 造成傷害',
         desc: '以 !token-mod 指令套用傷害、治療和標記，讓只監聽 TokenMod 的 Mod 也能得知，例如 ScriptCards 的 change:graphic 觸發器。需要 TokenMod 這個 Mod。不需要時請保持關閉。',
@@ -1749,6 +1797,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: '已經套用過了。若要再次套用，請先使用「復原」。',
       nothingToUndo: '已經沒有可復原的項目。',
       damageSet: '{name}：{amount} 點傷害，等待套用',
+      heldDamage: '{name}：{amount} 點傷害，未套用（玩家角色）',
+      heldHealing: '{name}：{amount} 點治療，未套用（玩家角色）',
       leftOut: '「全部套用」將略過 {name}',
       resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
       resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
@@ -1836,6 +1886,7 @@ const SmartAoEMod = (() => {
       turnFormula: '--turnorder 的公式不是數字，因此省略。',
       blockedBy: '未知的 --blockedBy 值。請使用 walls、"walls, spread" 或 none。',
       whisperAll: '未知的 --whisperAll 值。請使用 gm、caster 或 everyone。',
+      damageTo: '未知的 --damageTo 值。請使用 npcs 或 everyone。',
       layer: '未知的 --aoeLayer 值。請使用 objects、token、gm、map 或 foreground。',
       ignore: '請將 --ignore 寫成 --ignore|attributeName,value。',
       unknownParameter: '未知的參數：--{name}。',
@@ -1852,6 +1903,7 @@ const SmartAoEMod = (() => {
       fail: '敗',
       unnamed: '目標_{n}',
       editQuery: '{name} 受到的傷害（輸入 x 則略過）',
+      held: '不會自動套用',
       editTitle: '變更傷害，或略過此目標',
       resistance: '抗性',
       vulnerability: '易傷',
@@ -1987,6 +2039,11 @@ const SmartAoEMod = (() => {
           damageType: { values: '每個公式的傷害類型', def: 'none' },
           damageSaveRule: { values: '豁免成功時的運算', def: '*0.5' },
           bar: { values: '要變更的條（例如 3,1）／不經聊天按鈕直接套用', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs 或 everyone：「全部套用」與 --autoApply 會改變誰的生命值。使用 npcs 時，玩家角色的傷害要按下自己的「套用」按鈕才會套用',
+            def: '依設定',
+          },
           defences: {
             values: '列出目標防禦的屬性；AoE 視為魔法，因此只抵抗非魔法攻擊的類型會被忽略',
             def: 'npc_resistances …',
@@ -2264,6 +2321,14 @@ const SmartAoEMod = (() => {
           gm: 'Jen PJ',
         },
       },
+      damageTo: {
+        label: 'Komu použít zranění',
+        desc: 'Čí životy mění Použít vše a --autoApply, u zranění i léčení. Při volbě „Jen NPC“ si postavy hráčů dál hází záchranné hody a dostávají značky, ale jejich zranění čeká na vlastní tlačítko Použít, takže si ho hráči mohou odečíst sami. --damageTo to určí pro jedno AoE.',
+        options: {
+          everyone: 'Všichni',
+          npcs: 'Jen NPC',
+        },
+      },
       useTokenMod: {
         label: 'Zranění přes TokenMod',
         desc: 'Použít zranění, léčení a značky příkazem !token-mod, aby je viděly Mody, které poslouchají jen TokenMod, například spouštěč change:graphic ve ScriptCards. Vyžaduje Mod TokenMod. Pokud to nepotřebuješ, nech vypnuté.',
@@ -2356,6 +2421,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'To už bylo použito. Chceš-li to použít znovu, klikni nejdřív na „Vzít zpět“.',
       nothingToUndo: 'Tady už není co vzít zpět.',
       damageSet: '{name}: zranění {amount}, připraveno k použití',
+      heldDamage: '{name}: zranění {amount}, nepoužito (postava hráče)',
+      heldHealing: '{name}: léčení {amount}, nepoužito (postava hráče)',
       leftOut: '{name}: cíl se při „Použít vše“ vynechá',
       resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
       resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
@@ -2451,6 +2518,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Vzorec --turnorder není číslo, proto je vynechán.',
       blockedBy: 'Neznámá hodnota --blockedBy. Použij walls, „walls, spread“ nebo none.',
       whisperAll: 'Neznámá hodnota --whisperAll. Použij gm, caster nebo everyone.',
+      damageTo: 'Neznámá hodnota --damageTo. Použij npcs nebo everyone.',
       layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm, map nebo foreground.',
       ignore: 'Zapiš --ignore jako --ignore|attributeName,value.',
       unknownParameter: 'Neznámý parametr: --{name}.',
@@ -2467,6 +2535,7 @@ const SmartAoEMod = (() => {
       fail: 'N',
       unnamed: 'Cíl_{n}',
       editQuery: 'Zranění: {name} (x cíl vynechá)',
+      held: 'Nepoužije se automaticky',
       editTitle: 'Změnit zranění nebo tento cíl vynechat',
       resistance: 'odolnost',
       vulnerability: 'zranitelnost',
@@ -2620,6 +2689,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'typ zranění každého vzorce', def: 'žádný' },
           damageSaveRule: { values: 'operace při úspěšném záchranném hodu', def: '*0.5' },
           bar: { values: 'ukazatel(e) ke změně, např. 3,1 / použít bez tlačítek v chatu', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs nebo everyone: čí životy mění Použít vše a --autoApply. S npcs čeká zranění postavy hráče na vlastní tlačítko Použít',
+            def: 'podle nastavení',
+          },
           defences: {
             values:
               'atributy se seznamem obran cíle; AoE se počítají jako magická, takže typy, vůči nimž je odolnost jen proti nemagickým útokům, se ignorují',
@@ -2915,6 +2989,14 @@ const SmartAoEMod = (() => {
           gm: 'Kun GM',
         },
       },
+      damageTo: {
+        label: 'Anvend skade på',
+        desc: 'Hvis hit points Anvend alle og --autoApply ændrer, ved både skade og helbredelse. Med “Kun NPC’er” slår spillerkarakterer stadig deres redningsslag og får deres markører, men deres skade venter på sin egen Anvend-knap, så spillerne selv kan trække den fra. --damageTo vælger for en enkelt AoE.',
+        options: {
+          everyone: 'Alle',
+          npcs: 'Kun NPC’er',
+        },
+      },
       useTokenMod: {
         label: 'Skade gennem TokenMod',
         desc: 'Giv skade, helbredelse og markører med en !token-mod-kommando, så Mods, der kun lytter til TokenMod, ser dem, f.eks. en change:graphic-udløser i ScriptCards. Kræver Mod’en TokenMod. Lad den være slået fra, hvis du ikke har brug for den.',
@@ -3009,6 +3091,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Det er allerede anvendt. Brug først Fortryd for at anvende det igen.',
       nothingToUndo: 'Der er ikke mere at fortryde der.',
       damageSet: '{name}: {amount} skade, klar til at blive anvendt',
+      heldDamage: '{name}: {amount} skade, ikke anvendt (spillerkarakter)',
+      heldHealing: '{name}: {amount} helbredelse, ikke anvendt (spillerkarakter)',
       leftOut: '{name} springes over ved Anvend alle',
       resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
       resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
@@ -3104,6 +3188,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Formlen for --turnorder er ikke et tal, så den udelades.',
       blockedBy: 'Ukendt værdi for --blockedBy. Brug walls, "walls, spread" eller none.',
       whisperAll: 'Ukendt værdi for --whisperAll. Brug gm, caster eller everyone.',
+      damageTo: 'Ukendt værdi for --damageTo. Brug npcs eller everyone.',
       layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm, map eller foreground.',
       ignore: 'Skriv --ignore som --ignore|attributnavn,værdi.',
       unknownParameter: 'Ukendt parameter: --{name}.',
@@ -3120,6 +3205,7 @@ const SmartAoEMod = (() => {
       fail: 'D',
       unnamed: 'Mål_{n}',
       editQuery: 'Skade for {name} (x springer målet over)',
+      held: 'Anvendes ikke automatisk',
       editTitle: 'Ændr skaden, eller spring dette mål over',
       resistance: 'modstand',
       vulnerability: 'sårbarhed',
@@ -3283,6 +3369,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'skadetype for hver formel', def: 'ingen' },
           damageSaveRule: { values: 'operation ved et vellykket redningskast', def: '*0.5' },
           bar: { values: 'bjælke(r) der skal ændres, f.eks. 3,1 / anvend uden chatknapperne', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs eller everyone: hvis hit points Anvend alle og --autoApply ændrer. Med npcs venter en spillerkarakters skade på sin egen Anvend-knap',
+            def: 'fra indstillingen',
+          },
           defences: {
             values:
               'attributter, der viser målets forsvar; AoE tæller som magiske, så typer, der kun modstås fra ikke-magiske angreb, ignoreres',
@@ -3578,6 +3669,14 @@ const SmartAoEMod = (() => {
           gm: 'Alleen de GM',
         },
       },
+      damageTo: {
+        label: 'Schade toepassen op',
+        desc: 'Van wie Alles toepassen en --autoApply de hitpoints aanpassen, bij schade en genezing. Met “Alleen NPC’s” gooien spelerpersonages nog steeds hun saves en krijgen ze hun markeringen, maar hun schade wacht op de eigen knop Toepassen, zodat spelers die zelf kunnen aftrekken. --damageTo kiest voor één AoE.',
+        options: {
+          everyone: 'Iedereen',
+          npcs: 'Alleen NPC’s',
+        },
+      },
       useTokenMod: {
         label: 'Schade via TokenMod',
         desc: 'Pas schade, genezing en markeringen toe met een !token-mod-opdracht, zodat Mods die alleen naar TokenMod luisteren ze zien, zoals een change:graphic-trigger van ScriptCards. Vereist de Mod TokenMod. Laat het uit als je het niet nodig hebt.',
@@ -3673,6 +3772,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Dat is al toegepast. Gebruik eerst Terugdraaien om het opnieuw toe te passen.',
       nothingToUndo: 'Daar valt niets meer terug te draaien.',
       damageSet: '{name}: {amount} schade, klaar om toe te passen',
+      heldDamage: '{name}: {amount} schade, niet toegepast (spelerpersonage)',
+      heldHealing: '{name}: {amount} genezing, niet toegepast (spelerpersonage)',
       leftOut: '{name} wordt overgeslagen bij Alles toepassen',
       resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
       resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
@@ -3770,6 +3871,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'De formule van --turnorder is geen getal, dus wordt die weggelaten.',
       blockedBy: 'Onbekende waarde voor --blockedBy. Gebruik walls, "walls, spread" of none.',
       whisperAll: 'Onbekende waarde voor --whisperAll. Gebruik gm, caster of everyone.',
+      damageTo: 'Onbekende waarde voor --damageTo. Gebruik npcs of everyone.',
       layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm, map of foreground.',
       ignore: 'Schrijf --ignore als --ignore|attribuutnaam,waarde.',
       unknownParameter: 'Onbekende parameter: --{name}.',
@@ -3786,6 +3888,7 @@ const SmartAoEMod = (() => {
       fail: 'M',
       unnamed: 'Doelwit_{n}',
       editQuery: 'Schade voor {name} (x slaat het doelwit over)',
+      held: 'Niet automatisch toegepast',
       editTitle: 'Wijzig de schade of sla dit doelwit over',
       resistance: 'weerstand',
       vulnerability: 'kwetsbaarheid',
@@ -3956,6 +4059,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'schadetype van elke formule', def: 'geen' },
           damageSaveRule: { values: 'bewerking bij een geslaagde reddingsworp', def: '*0.5' },
           bar: { values: 'balk(en) om te wijzigen, bijv. 3,1 / toepassen zonder de chatknoppen', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs of everyone: van wie Alles toepassen en --autoApply de hitpoints aanpassen. Met npcs wacht de schade van een spelerpersonage op de eigen knop Toepassen',
+            def: 'volgens de instelling',
+          },
           defences: {
             values:
               'attributen met de verdedigingen van het doelwit; AoE’s tellen als magisch, dus typen die alleen tegen niet-magische aanvallen worden weerstaan, worden genegeerd',
@@ -4255,6 +4363,14 @@ const SmartAoEMod = (() => {
           gm: 'The GM only',
         },
       },
+      damageTo: {
+        label: 'Apply damage to',
+        desc: 'Whose hit points Apply all and --autoApply change, for damage and healing. With “NPCs only”, player characters still roll their saves and get their markers, but their damage waits for its own Apply button, so players can take it off themselves. --damageTo chooses for one AoE.',
+        options: {
+          everyone: 'Everyone',
+          npcs: 'NPCs only',
+        },
+      },
       useTokenMod: {
         label: 'Damage through TokenMod',
         desc: 'Apply damage, healing and markers with a !token-mod command, so Mods that only listen to TokenMod see them, such as a ScriptCards change:graphic trigger. Needs the TokenMod Mod. Leave it off if you don’t need it.',
@@ -4348,6 +4464,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'That has been applied already. Use Undo first to apply it again.',
       nothingToUndo: 'There is nothing left to undo there.',
       damageSet: '{name}: {amount} damage, ready to apply',
+      heldDamage: '{name}: {amount} damage, not applied (player character)',
+      heldHealing: '{name}: {amount} healing, not applied (player character)',
       leftOut: '{name} is left out of Apply all',
       resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
       resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
@@ -4443,6 +4561,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'The --turnorder formula is not a number, so it is left out.',
       blockedBy: 'Unknown --blockedBy value. Use walls, "walls, spread" or none.',
       whisperAll: 'Unknown --whisperAll value. Use gm, caster or everyone.',
+      damageTo: 'Unknown --damageTo value. Use npcs or everyone.',
       layer: 'Unknown --aoeLayer value. Use objects, token, gm, map or foreground.',
       ignore: 'Write --ignore as --ignore|attributeName,value.',
       unknownParameter: 'Unknown parameter: --{name}.',
@@ -4459,6 +4578,7 @@ const SmartAoEMod = (() => {
       fail: 'F',
       unnamed: 'Target_{n}',
       editQuery: 'Damage for {name} (x leaves it out)',
+      held: 'Not applied automatically',
       editTitle: 'Change the damage, or leave this target out',
       resistance: 'resistance',
       vulnerability: 'vulnerability',
@@ -4614,6 +4734,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'damage type of each formula', def: 'none' },
           damageSaveRule: { values: 'operation on a successful save', def: '*0.5' },
           bar: { values: 'bar(s) to change, e.g. 3,1 / apply without the chat buttons', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs or everyone: whose hit points Apply all and --autoApply change. With npcs, a player character’s damage waits for its own Apply button',
+            def: 'from the setting',
+          },
           defences: {
             values:
               'attributes listing the target’s defences; AoEs count as magical, so types resisted only from nonmagical attacks are ignored',
@@ -4903,6 +5028,14 @@ const SmartAoEMod = (() => {
           gm: 'Vain pelinjohtaja',
         },
       },
+      damageTo: {
+        label: 'Kenelle vahinko tehdään',
+        desc: 'Kenen osumapisteitä Toteuta kaikki ja --autoApply muuttavat, sekä vahingossa että parannuksessa. Valinnalla ”Vain NPC:t” pelaajahahmot heittävät yhä pelastusheittonsa ja saavat merkkinsä, mutta heidän vahinkonsa odottaa omaa Toteuta-painikettaan, jotta pelaajat voivat vähentää sen itse. --damageTo valitsee yhdelle AoE:lle.',
+        options: {
+          everyone: 'Kaikki',
+          npcs: 'Vain NPC:t',
+        },
+      },
       useTokenMod: {
         label: 'Vahinko TokenModin kautta',
         desc: 'Tee vahinko, parannus ja merkit !token-mod-komennolla, jotta vain TokenModia kuuntelevat Modit näkevät ne, kuten ScriptCardsin change:graphic-laukaisin. Vaatii TokenMod-Modin. Jätä pois päältä, jos et tarvitse sitä.',
@@ -4994,6 +5127,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Tuo on jo toteutettu. Jos haluat toteuttaa sen uudelleen, paina ensin Kumoa.',
       nothingToUndo: 'Siinä ei ole enää mitään kumottavaa.',
       damageSet: '{name}: {amount} vahinkoa, valmis toteutettavaksi',
+      heldDamage: '{name}: {amount} vahinkoa, ei toteutettu (pelaajahahmo)',
+      heldHealing: '{name}: {amount} parannusta, ei toteutettu (pelaajahahmo)',
       leftOut: '{name} jätetään pois Toteuta kaikki -toiminnosta',
       resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
       resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
@@ -5089,6 +5224,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Parametrin --turnorder kaava ei ole luku, joten se jätetään pois.',
       blockedBy: 'Tuntematon --blockedBy-arvo. Käytä walls, "walls, spread" tai none.',
       whisperAll: 'Tuntematon --whisperAll-arvo. Käytä gm, caster tai everyone.',
+      damageTo: 'Tuntematon --damageTo-arvo. Käytä npcs tai everyone.',
       layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm, map tai foreground.',
       ignore: 'Kirjoita --ignore muodossa --ignore|attributeName,value.',
       unknownParameter: 'Tuntematon parametri: --{name}.',
@@ -5105,6 +5241,7 @@ const SmartAoEMod = (() => {
       fail: 'E',
       unnamed: 'Kohde_{n}',
       editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
+      held: 'Ei toteuteta automaattisesti',
       editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
       resistance: 'vastustuskyky',
       vulnerability: 'haavoittuvuus',
@@ -5265,6 +5402,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'kunkin kaavan vahinkotyyppi', def: 'ei mitään' },
           damageSaveRule: { values: 'laskutoimitus onnistuneella pelastusheitolla', def: '*0.5' },
           bar: { values: 'muutettava(t) palkki(t), esim. 3,1 / tee ilman chat-painikkeita', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs tai everyone: kenen osumapisteitä Toteuta kaikki ja --autoApply muuttavat. Arvolla npcs pelaajahahmon vahinko odottaa omaa Toteuta-painikettaan',
+            def: 'asetuksesta',
+          },
           defences: {
             values:
               'attribuutit, joissa luetellaan kohteen puolustukset; AoE:t lasketaan maagisiksi, joten tyypit, joita vastustetaan vain ei-maagisilta hyökkäyksiltä, ohitetaan',
@@ -5565,6 +5707,14 @@ const SmartAoEMod = (() => {
           gm: 'Le MJ seulement',
         },
       },
+      damageTo: {
+        label: 'Appliquer les dégâts à',
+        desc: 'À qui appartiennent les points de vie que modifient Tout appliquer et --autoApply, pour les dégâts comme pour les soins. Avec « Les PNJ seulement », les personnages joueurs lancent toujours leurs jets de sauvegarde et reçoivent leurs marqueurs, mais leurs dégâts attendent leur propre bouton Appliquer, pour que les joueurs puissent les retirer eux-mêmes. --damageTo permet de choisir pour une seule zone.',
+        options: {
+          everyone: 'Tout le monde',
+          npcs: 'Les PNJ seulement',
+        },
+      },
       useTokenMod: {
         label: 'Dégâts via TokenMod',
         desc: 'Applique les dégâts, les soins et les marqueurs avec une commande !token-mod, pour que les Mods qui n’écoutent que TokenMod les voient, comme un déclencheur change:graphic de ScriptCards. Nécessite le Mod TokenMod. Laissez désactivé si vous n’en avez pas besoin.',
@@ -5662,6 +5812,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'C’est déjà appliqué. Utilisez d’abord Annuler pour l’appliquer de nouveau.',
       nothingToUndo: 'Il n’y a plus rien à annuler ici.',
       damageSet: '{name} : {amount} dégâts, prêts à être appliqués',
+      heldDamage: '{name} : {amount} dégâts, non appliqués (personnage joueur)',
+      heldHealing: '{name} : {amount} points de soins, non appliqués (personnage joueur)',
       leftOut: '{name} est exclu de Tout appliquer',
       resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
       resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
@@ -5760,6 +5912,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
       blockedBy: 'Valeur de --blockedBy inconnue. Utilisez walls, "walls, spread" ou none.',
       whisperAll: 'Valeur de --whisperAll inconnue. Utilisez gm, caster ou everyone.',
+      damageTo: 'Valeur de --damageTo inconnue. Utilisez npcs ou everyone.',
       layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm, map ou foreground.',
       ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
       unknownParameter: 'Paramètre inconnu : --{name}.',
@@ -5776,6 +5929,7 @@ const SmartAoEMod = (() => {
       fail: 'É',
       unnamed: 'Cible_{n}',
       editQuery: 'Dégâts pour {name} (x pour exclure la cible)',
+      held: 'Pas appliqué automatiquement',
       editTitle: 'Modifier les dégâts ou exclure cette cible',
       resistance: 'résistance',
       vulnerability: 'vulnérabilité',
@@ -5944,6 +6098,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'type de dégâts de chaque formule', def: 'aucun' },
           damageSaveRule: { values: 'opération en cas de sauvegarde réussie', def: '*0.5' },
           bar: { values: 'barre(s) à modifier, par ex. 3,1 / appliquer sans les boutons du chat', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs ou everyone : à qui appartiennent les points de vie que modifient Tout appliquer et --autoApply. Avec npcs, les dégâts d’un personnage joueur attendent leur propre bouton Appliquer',
+            def: 'selon le paramètre',
+          },
           defences: {
             values:
               'attributs listant les défenses de la cible ; les zones d’effet comptent comme magiques, donc les types résistés seulement contre les attaques non magiques sont ignorés',
@@ -6239,6 +6398,14 @@ const SmartAoEMod = (() => {
           gm: 'Nur der SL',
         },
       },
+      damageTo: {
+        label: 'Schaden anwenden auf',
+        desc: 'Wessen Trefferpunkte „Alle anwenden“ und --autoApply ändern, bei Schaden und Heilung. Mit „Nur NSC“ würfeln Spielercharaktere weiterhin ihre Rettungswürfe und erhalten ihre Marker, aber ihr Schaden wartet auf die eigene Schaltfläche „Anwenden“, damit die Spieler ihn selbst abziehen können. --damageTo legt es für einen einzelnen AoE fest.',
+        options: {
+          everyone: 'Alle',
+          npcs: 'Nur NSC',
+        },
+      },
       useTokenMod: {
         label: 'Schaden über TokenMod',
         desc: 'Wendet Schaden, Heilung und Marker mit einem !token-mod-Befehl an, damit Mods sie sehen, die nur auf TokenMod hören, etwa ein change:graphic-Auslöser von ScriptCards. Benötigt den Mod TokenMod. Lass es aus, wenn du es nicht brauchst.',
@@ -6335,6 +6502,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Das wurde bereits angewendet. Nutze zuerst „Rückgängig“, um es erneut anzuwenden.',
       nothingToUndo: 'Hier gibt es nichts mehr rückgängig zu machen.',
       damageSet: '{name}: {amount} Schaden, bereit zum Anwenden',
+      heldDamage: '{name}: {amount} Schaden, nicht angewendet (Spielercharakter)',
+      heldHealing: '{name}: {amount} Heilung, nicht angewendet (Spielercharakter)',
       leftOut: '{name} wird bei „Alle anwenden“ ausgelassen',
       resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
       resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
@@ -6433,6 +6602,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Die Formel für --turnorder ist keine Zahl, daher wird sie weggelassen.',
       blockedBy: 'Unbekannter Wert für --blockedBy. Verwende walls, "walls, spread" oder none.',
       whisperAll: 'Unbekannter Wert für --whisperAll. Verwende gm, caster oder everyone.',
+      damageTo: 'Unbekannter Wert für --damageTo. Verwende npcs oder everyone.',
       layer: 'Unbekannter Wert für --aoeLayer. Verwende objects, token, gm, map oder foreground.',
       ignore: 'Schreibe --ignore als --ignore|Attributname,Wert.',
       unknownParameter: 'Unbekannter Parameter: --{name}.',
@@ -6449,6 +6619,7 @@ const SmartAoEMod = (() => {
       fail: 'M',
       unnamed: 'Ziel_{n}',
       editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
+      held: 'Wird nicht automatisch angewendet',
       editTitle: 'Schaden ändern oder dieses Ziel auslassen',
       resistance: 'Resistenz',
       vulnerability: 'Anfälligkeit',
@@ -6616,6 +6787,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'Schadensart jeder Formel', def: 'keine' },
           damageSaveRule: { values: 'Rechenoperation bei gelungenem Rettungswurf', def: '*0.5' },
           bar: { values: 'zu ändernde Leiste(n), z. B. 3,1 / ohne die Chat-Schaltflächen anwenden', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs oder everyone: wessen Trefferpunkte „Alle anwenden“ und --autoApply ändern. Mit npcs wartet der Schaden eines Spielercharakters auf die eigene Schaltfläche „Anwenden“',
+            def: 'aus der Einstellung',
+          },
           defences: {
             values:
               'Attribute mit den Abwehrwerten des Ziels; AoEs gelten als magisch, daher werden Arten ignoriert, die nur gegen nichtmagische Angriffe widerstanden werden',
@@ -6914,6 +7090,14 @@ const SmartAoEMod = (() => {
           gm: 'Μόνο ο GM',
         },
       },
+      damageTo: {
+        label: 'Εφαρμογή ζημιάς σε',
+        desc: 'Ποιανού τους πόντους ζωής αλλάζουν η Εφαρμογή όλων και το --autoApply, για ζημιά και θεραπεία. Με «Μόνο NPC», οι χαρακτήρες των παικτών ρίχνουν κανονικά τις ζαριές διάσωσης και παίρνουν τους δείκτες τους, αλλά η ζημιά τους περιμένει το δικό της κουμπί Εφαρμογή, ώστε οι παίκτες να την αφαιρούν μόνοι τους. Το --damageTo το ορίζει για ένα AoE.',
+        options: {
+          everyone: 'Όλοι',
+          npcs: 'Μόνο NPC',
+        },
+      },
       useTokenMod: {
         label: 'Ζημιά μέσω TokenMod',
         desc: 'Εφαρμόζει ζημιά, θεραπεία και σημάδια με εντολή !token-mod, ώστε να τα βλέπουν τα Mods που ακούν μόνο το TokenMod, όπως ένα έναυσμα change:graphic του ScriptCards. Χρειάζεται το Mod TokenMod. Αφήστε το κλειστό αν δεν το χρειάζεστε.',
@@ -7010,6 +7194,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Αυτό έχει ήδη εφαρμοστεί. Χρησιμοποιήστε πρώτα την Αναίρεση για να το εφαρμόσετε ξανά.',
       nothingToUndo: 'Δεν έχει μείνει τίποτα για αναίρεση εκεί.',
       damageSet: '{name}: {amount} ζημιά, έτοιμη για εφαρμογή',
+      heldDamage: '{name}: {amount} ζημιά, δεν εφαρμόστηκε (χαρακτήρας παίκτη)',
+      heldHealing: '{name}: {amount} θεραπεία, δεν εφαρμόστηκε (χαρακτήρας παίκτη)',
       leftOut: 'Ο/Η {name} εξαιρείται από την Εφαρμογή όλων',
       resourceSpentUp: '{alias}: χρησιμοποιήθηκαν {cost}. Τώρα έχουν χρησιμοποιηθεί {value} από {limit}.',
       resourceSpentDown: '{alias}: μειώθηκε κατά {cost}. Τρέχουσα τιμή = {value}',
@@ -7110,6 +7296,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Ο τύπος του --turnorder δεν είναι αριθμός, οπότε παραλείπεται.',
       blockedBy: 'Άγνωστη τιμή για το --blockedBy. Χρησιμοποιήστε walls, "walls, spread" ή none.',
       whisperAll: 'Άγνωστη τιμή για το --whisperAll. Χρησιμοποιήστε gm, caster ή everyone.',
+      damageTo: 'Άγνωστη τιμή για το --damageTo. Χρησιμοποιήστε npcs ή everyone.',
       layer: 'Άγνωστη τιμή για το --aoeLayer. Χρησιμοποιήστε objects, token, gm, map ή foreground.',
       ignore: 'Γράψτε το --ignore ως --ignore|attributeName,value.',
       unknownParameter: 'Άγνωστη παράμετρος: --{name}.',
@@ -7126,6 +7313,7 @@ const SmartAoEMod = (() => {
       fail: 'Α',
       unnamed: 'Στόχος_{n}',
       editQuery: 'Ζημιά για {name} (με x εξαιρείται)',
+      held: 'Δεν εφαρμόζεται αυτόματα',
       editTitle: 'Αλλάξτε τη ζημιά ή εξαιρέστε αυτόν τον στόχο',
       resistance: 'αντίσταση',
       vulnerability: 'ευπάθεια',
@@ -7295,6 +7483,11 @@ const SmartAoEMod = (() => {
           bar: {
             values: 'μπάρα(-ες) που αλλάζει, π.χ. 3,1 / εφαρμογή χωρίς τα κουμπιά της συνομιλίας',
             def: '1 / false',
+          },
+          damageTo: {
+            values:
+              'npcs ή everyone: ποιανού τους πόντους ζωής αλλάζουν η Εφαρμογή όλων και το --autoApply. Με npcs, η ζημιά ενός χαρακτήρα παίκτη περιμένει το δικό της κουμπί Εφαρμογή',
+            def: 'από τη ρύθμιση',
           },
           defences: {
             values:
@@ -7591,6 +7784,14 @@ const SmartAoEMod = (() => {
           gm: 'המנחה בלבד',
         },
       },
+      damageTo: {
+        label: 'על מי להחיל נזק',
+        desc: 'של מי נקודות הפגיעה שמשתנות בלחיצה על ״החל הכול״ ועם --autoApply, בנזק ובריפוי. באפשרות ״דמויות מנחה בלבד״ דמויות השחקנים עדיין מגלגלות הצלות ומקבלות סמנים, אבל הנזק שלהן ממתין לכפתור ״החל״ משלו, כדי שהשחקנים יוכלו להוריד אותו בעצמם. --damageTo קובע זאת ל-AoE יחיד.',
+        options: {
+          everyone: 'כולם',
+          npcs: 'דמויות מנחה בלבד',
+        },
+      },
       useTokenMod: {
         label: 'נזק דרך TokenMod',
         desc: 'להחיל נזק, ריפוי וסמנים בפקודת !token-mod, כדי ש-Mods שמאזינים רק ל-TokenMod יראו אותם, כמו טריגר change:graphic של ScriptCards. דורש את ה-Mod TokenMod. השאירו כבוי אם אין בזה צורך.',
@@ -7680,6 +7881,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'זה כבר הוחל. השתמשו קודם ב"בטל" כדי להחיל שוב.',
       nothingToUndo: 'לא נשאר שם מה לבטל.',
       damageSet: '{name}: {amount} נזק, מוכן להחלה',
+      heldDamage: '{name}: {amount} נזק, לא הוחל (דמות שחקן)',
+      heldHealing: '{name}: {amount} ריפוי, לא הוחל (דמות שחקן)',
       leftOut: '{name} לא ייכלל ב"החל הכול"',
       resourceSpentUp: '{alias}: נוצלו {cost}. כעת נוצלו {value} מתוך {limit}.',
       resourceSpentDown: '{alias} הופחת ב-{cost}. ערך נוכחי = {value}',
@@ -7770,6 +7973,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'הנוסחה של --turnorder אינה מספר, לכן היא הושמטה.',
       blockedBy: 'ערך לא מוכר לפרמטר --blockedBy. השתמשו ב-walls, "walls, spread" או none.',
       whisperAll: 'ערך לא מוכר לפרמטר --whisperAll. השתמשו ב-gm, caster או everyone.',
+      damageTo: 'ערך לא מוכר לפרמטר --damageTo. השתמשו ב-npcs או everyone.',
       layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm, map או foreground.',
       ignore: 'כתבו את --ignore בצורה --ignore|attributeName,value.',
       unknownParameter: 'פרמטר לא מוכר: --{name}.',
@@ -7786,6 +7990,7 @@ const SmartAoEMod = (() => {
       fail: 'נ',
       unnamed: 'מטרה_{n}',
       editQuery: 'נזק עבור {name} (x משמיט)',
+      held: 'לא מוחל אוטומטית',
       editTitle: 'שנו את הנזק, או השמיטו את המטרה הזו',
       resistance: 'עמידות',
       vulnerability: 'פגיעות',
@@ -7936,6 +8141,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'סוג הנזק של כל נוסחה', def: 'אין' },
           damageSaveRule: { values: 'הפעולה על הנזק בגלגול הצלה מוצלח', def: '*0.5' },
           bar: { values: 'הפס/ים לשינוי, למשל 3,1 / החלה בלי כפתורי הצ׳אט', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs או everyone: של מי נקודות הפגיעה שמשתנות בלחיצה על ״החל הכול״ ועם --autoApply. עם npcs, הנזק של דמות שחקן ממתין לכפתור ״החל״ משלו',
+            def: 'לפי ההגדרה',
+          },
           defences: {
             values:
               'תכונות שמפרטות את ההגנות של המטרה; AoE נחשבים קסומים, לכן סוגים שיש נגדם עמידות רק מהתקפות לא קסומות מתעלמים מהם',
@@ -8220,6 +8430,14 @@ const SmartAoEMod = (() => {
           gm: 'Csak a KM',
         },
       },
+      damageTo: {
+        label: 'Sebzés alkalmazása',
+        desc: 'Kinek az életerőpontjait módosítja az Összes alkalmazása és az --autoApply, sebzésnél és gyógyításnál is. A „Csak NJK-k” választásakor a játékoskarakterek továbbra is dobnak mentőt és megkapják a jelölőiket, de a sebzésük a saját Alkalmazás gombjára vár, így a játékosok maguk vonhatják le. A --damageTo egyetlen AoE-re adja meg.',
+        options: {
+          everyone: 'Mindenki',
+          npcs: 'Csak NJK-k',
+        },
+      },
       useTokenMod: {
         label: 'Sebzés TokenModdal',
         desc: 'A sebzést, gyógyítást és jelölőket !token-mod paranccsal alkalmazza, hogy a csak a TokenModra figyelő Modok is lássák, például a ScriptCards change:graphic eseményindítója. A TokenMod Mod kell hozzá. Hagyd kikapcsolva, ha nincs rá szükséged.',
@@ -8316,6 +8534,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Ez már alkalmazva van. Ha újra alkalmaznád, előbb használd a Visszavonás gombot.',
       nothingToUndo: 'Itt már nincs mit visszavonni.',
       damageSet: '{name}: {amount} sebzés, alkalmazásra kész',
+      heldDamage: '{name}: {amount} sebzés, nincs alkalmazva (játékoskarakter)',
+      heldHealing: '{name}: {amount} gyógyítás, nincs alkalmazva (játékoskarakter)',
       leftOut: '{name} kimarad az „Összes alkalmazása” műveletből',
       resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
       resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
@@ -8415,6 +8635,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'A --turnorder képlete nem szám, ezért kimarad.',
       blockedBy: 'Ismeretlen --blockedBy érték. Használd: walls, "walls, spread" vagy none.',
       whisperAll: 'Ismeretlen --whisperAll érték. Használd: gm, caster vagy everyone.',
+      damageTo: 'Ismeretlen --damageTo érték. Használd: npcs vagy everyone.',
       layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm, map vagy foreground.',
       ignore: 'A --ignore formája: --ignore|attributeName,value.',
       unknownParameter: 'Ismeretlen paraméter: --{name}.',
@@ -8431,6 +8652,7 @@ const SmartAoEMod = (() => {
       fail: 'B',
       unnamed: 'Célpont_{n}',
       editQuery: '{name} sebzése (x = kihagyás)',
+      held: 'Nem alkalmazza automatikusan',
       editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
       resistance: 'ellenállás',
       vulnerability: 'sebezhetőség',
@@ -8597,6 +8819,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'az egyes képletek sebzéstípusa', def: 'nincs' },
           damageSaveRule: { values: 'művelet sikeres mentődobásnál', def: '*0.5' },
           bar: { values: 'módosítandó sáv(ok), pl. 3,1 / alkalmazás a csevegőgombok nélkül', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs vagy everyone: kinek az életerőpontjait módosítja az Összes alkalmazása és az --autoApply. Az npcs értékkel a játékoskarakter sebzése a saját Alkalmazás gombjára vár',
+            def: 'a beállítás szerint',
+          },
           defences: {
             values:
               'a célpont védelmeit felsoroló attribútumok; az AoE-k mágikusnak számítanak, ezért a csak nem mágikus támadások elleni ellenállások figyelmen kívül maradnak',
@@ -8889,6 +9116,14 @@ const SmartAoEMod = (() => {
           gm: 'Solo il GM',
         },
       },
+      damageTo: {
+        label: 'Applica i danni a',
+        desc: 'Di chi sono i punti ferita che cambiano con Applica tutto e --autoApply, sia per i danni sia per le cure. Con «Solo i PNG» i personaggi giocanti tirano comunque i tiri salvezza e ricevono i segnalini, ma i loro danni aspettano il proprio pulsante Applica, così i giocatori possono sottrarli da soli. --damageTo lo sceglie per una singola area.',
+        options: {
+          everyone: 'Tutti',
+          npcs: 'Solo i PNG',
+        },
+      },
       useTokenMod: {
         label: 'Danni tramite TokenMod',
         desc: 'Applica danni, cure e segnalini con un comando !token-mod, così li vedono le Mod che ascoltano solo TokenMod, come un trigger change:graphic di ScriptCards. Richiede la Mod TokenMod. Lascialo disattivato se non ti serve.',
@@ -8986,6 +9221,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'È già stato applicato. Usa prima Annulla per applicarlo di nuovo.',
       nothingToUndo: 'Lì non c’è più nulla da annullare.',
       damageSet: '{name}: {amount} danni, pronti da applicare',
+      heldDamage: '{name}: {amount} danni, non applicati (personaggio giocante)',
+      heldHealing: '{name}: {amount} punti di cura, non applicati (personaggio giocante)',
       leftOut: '{name} è escluso da Applica tutto',
       resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
       resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
@@ -9086,6 +9323,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'La formula di --turnorder non è un numero, quindi viene omessa.',
       blockedBy: 'Valore di --blockedBy sconosciuto. Usa walls, "walls, spread" o none.',
       whisperAll: 'Valore di --whisperAll sconosciuto. Usa gm, caster o everyone.',
+      damageTo: 'Valore di --damageTo sconosciuto. Usa npcs o everyone.',
       layer: 'Valore di --aoeLayer sconosciuto. Usa objects, token, gm, map o foreground.',
       ignore: 'Scrivi --ignore come --ignore|nomeAttributo,valore.',
       unknownParameter: 'Parametro sconosciuto: --{name}.',
@@ -9102,6 +9340,7 @@ const SmartAoEMod = (() => {
       fail: 'F',
       unnamed: 'Bersaglio_{n}',
       editQuery: 'Danni per {name} (x per escludere il bersaglio)',
+      held: 'Non applicato automaticamente',
       editTitle: 'Modifica i danni o escludi questo bersaglio',
       resistance: 'resistenza',
       vulnerability: 'vulnerabilità',
@@ -9273,6 +9512,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'tipo di danno di ogni formula', def: 'nessuno' },
           damageSaveRule: { values: 'operazione in caso di tiro salvezza riuscito', def: '*0.5' },
           bar: { values: 'barra/e da modificare, ad es. 3,1 / applica senza i pulsanti della chat', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs o everyone: di chi sono i punti ferita che cambiano con Applica tutto e --autoApply. Con npcs, i danni di un personaggio giocante aspettano il proprio pulsante Applica',
+            def: 'dall’impostazione',
+          },
           defences: {
             values:
               'attributi che elencano le difese del bersaglio; le aree di effetto contano come magiche, quindi i tipi a cui si resiste solo contro attacchi non magici vengono ignorati',
@@ -9568,6 +9812,14 @@ const SmartAoEMod = (() => {
           gm: 'GM のみ',
         },
       },
+      damageTo: {
+        label: 'ダメージの適用先',
+        desc: '「すべて適用」と --autoApply で誰の HP を変えるか。ダメージにも回復にも使われます。「NPC のみ」では、プレイヤーキャラクターもセーヴを振ってマーカーが付きますが、ダメージは個別の「適用」ボタンを押すまで適用されないので、プレイヤーが自分で引けます。AoE ごとに変えるには --damageTo を使います。',
+        options: {
+          everyone: '全員',
+          npcs: 'NPC のみ',
+        },
+      },
       useTokenMod: {
         label: 'TokenMod でダメージ適用',
         desc: 'ダメージ、回復、マーカーを !token-mod コマンドで適用し、TokenMod だけを監視する Mod（ScriptCards の change:graphic トリガーなど）にも伝わるようにします。TokenMod の Mod が必要です。不要ならオフのままにしてください。',
@@ -9663,6 +9915,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'それはすでに適用されています。もう一度適用するには、先に「取り消す」を使ってください。',
       nothingToUndo: '取り消せるものはもうありません。',
       damageSet: '{name}：{amount} ダメージ（適用待ち）',
+      heldDamage: '{name}：{amount} ダメージ（未適用、プレイヤーキャラクター）',
+      heldHealing: '{name}：{amount} 回復（未適用、プレイヤーキャラクター）',
       leftOut: '{name} は「すべて適用」の対象から外れます',
       resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
       resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
@@ -9762,6 +10016,7 @@ const SmartAoEMod = (() => {
       turnFormula: '--turnorder の式が数値ではないため、省略します。',
       blockedBy: '不明な --blockedBy の値です。walls、"walls, spread" または none を使ってください。',
       whisperAll: '不明な --whisperAll の値です。gm、caster または everyone を使ってください。',
+      damageTo: '不明な --damageTo の値です。npcs または everyone を使ってください。',
       layer: '不明な --aoeLayer の値です。objects、token、gm、map または foreground を使ってください。',
       ignore: '--ignore は --ignore|attributeName,value の形で書いてください。',
       unknownParameter: '不明なパラメーター：--{name}。',
@@ -9778,6 +10033,7 @@ const SmartAoEMod = (() => {
       fail: '失',
       unnamed: '対象_{n}',
       editQuery: '{name} へのダメージ（x で対象から外す）',
+      held: '自動では適用されません',
       editTitle: 'ダメージを変更するか、この対象を外す',
       resistance: '抵抗',
       vulnerability: '脆弱性',
@@ -9928,6 +10184,11 @@ const SmartAoEMod = (() => {
           damageType: { values: '各式のダメージ種別', def: 'none' },
           damageSaveRule: { values: 'セーヴ成功時の演算', def: '*0.5' },
           bar: { values: '変更するバー（例：3,1）／チャットのボタンなしで適用', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs または everyone：「すべて適用」と --autoApply で誰の HP を変えるか。npcs では、プレイヤーキャラクターのダメージは個別の「適用」ボタンを押すまで適用されません',
+            def: '設定に従う',
+          },
           defences: {
             values: '対象の防御を列挙する属性。AoE は魔法として扱うため、非魔法の攻撃にだけ抵抗する種別は無視されます',
             def: 'npc_resistances …',
@@ -10215,6 +10476,14 @@ const SmartAoEMod = (() => {
           gm: 'GM만',
         },
       },
+      damageTo: {
+        label: '피해 적용 대상',
+        desc: '“모두 적용”과 --autoApply가 누구의 HP를 바꿀지 정합니다. 피해와 치유 모두에 쓰입니다. “NPC만”을 고르면 플레이어 캐릭터도 내성 굴림을 하고 마커를 받지만, 피해는 자신의 “적용” 버튼을 누를 때까지 적용되지 않으므로 플레이어가 직접 뺄 수 있습니다. AoE 하나만 다르게 하려면 --damageTo을 쓰세요.',
+        options: {
+          everyone: '모두',
+          npcs: 'NPC만',
+        },
+      },
       useTokenMod: {
         label: 'TokenMod로 피해 적용',
         desc: '피해, 치유, 마커를 !token-mod 명령으로 적용하여 TokenMod만 듣는 Mod(예: ScriptCards의 change:graphic 트리거)도 알 수 있게 합니다. TokenMod Mod가 필요합니다. 필요 없으면 꺼 두세요.',
@@ -10300,6 +10569,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: '이미 적용되었습니다. 다시 적용하려면 먼저 되돌리기를 누르세요.',
       nothingToUndo: '더 이상 되돌릴 것이 없습니다.',
       damageSet: '{name}: 피해 {amount}, 적용 대기 중',
+      heldDamage: '{name}: 피해 {amount}, 적용 안 됨 (플레이어 캐릭터)',
+      heldHealing: '{name}: 치유 {amount}, 적용 안 됨 (플레이어 캐릭터)',
       leftOut: '{name}은(는) "모두 적용"에서 제외됩니다',
       resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
       resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
@@ -10392,6 +10663,7 @@ const SmartAoEMod = (() => {
       turnFormula: '--turnorder 공식이 숫자가 아니므로 생략합니다.',
       blockedBy: '알 수 없는 --blockedBy 값입니다. walls, "walls, spread" 또는 none을 쓰세요.',
       whisperAll: '알 수 없는 --whisperAll 값입니다. gm, caster 또는 everyone을 쓰세요.',
+      damageTo: '알 수 없는 --damageTo 값입니다. npcs 또는 everyone을 쓰세요.',
       layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm, map 또는 foreground를 쓰세요.',
       ignore: '--ignore는 --ignore|attributeName,value 형식으로 쓰세요.',
       unknownParameter: '알 수 없는 매개변수: --{name}.',
@@ -10408,6 +10680,7 @@ const SmartAoEMod = (() => {
       fail: '실',
       unnamed: '대상_{n}',
       editQuery: '{name}의 피해 (x는 제외)',
+      held: '자동으로 적용되지 않음',
       editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
       resistance: '저항',
       vulnerability: '취약성',
@@ -10555,6 +10828,11 @@ const SmartAoEMod = (() => {
           damageType: { values: '각 공식의 피해 유형', def: 'none' },
           damageSaveRule: { values: '내성에 성공했을 때의 연산', def: '*0.5' },
           bar: { values: '바꿀 바(예: 3,1) / 채팅 버튼 없이 적용', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs 또는 everyone: “모두 적용”과 --autoApply가 누구의 HP를 바꿀지 정합니다. npcs이면 플레이어 캐릭터의 피해는 자신의 “적용” 버튼을 누를 때까지 적용되지 않습니다',
+            def: '설정에 따름',
+          },
           defences: {
             values: '대상의 방어를 나열하는 속성. AoE는 마법으로 취급되므로 비마법 공격에만 저항하는 유형은 무시됩니다',
             def: 'npc_resistances …',
@@ -10838,6 +11116,14 @@ const SmartAoEMod = (() => {
           gm: 'Tylko MG',
         },
       },
+      damageTo: {
+        label: 'Komu zadać obrażenia',
+        desc: 'Czyje punkty wytrzymałości zmieniają „Zastosuj wszystko” i --autoApply, przy obrażeniach i leczeniu. Przy „Tylko BN” postacie graczy nadal wykonują rzuty obronne i dostają znaczniki, ale ich obrażenia czekają na własny przycisk „Zastosuj”, więc gracze mogą odjąć je sami. --damageTo ustala to dla jednego AoE.',
+        options: {
+          everyone: 'Wszyscy',
+          npcs: 'Tylko BN',
+        },
+      },
       useTokenMod: {
         label: 'Obrażenia przez TokenMod',
         desc: 'Zadawaj obrażenia, lecz i ustawiaj znaczniki poleceniem !token-mod, aby widziały je Mody, które słuchają tylko TokenMod, np. wyzwalacz change:graphic w ScriptCards. Wymaga Moda TokenMod. Zostaw wyłączone, jeśli tego nie potrzebujesz.',
@@ -10929,6 +11215,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'To zostało już zastosowane. Aby zastosować ponownie, najpierw użyj „Cofnij”.',
       nothingToUndo: 'Nie ma tu już nic do cofnięcia.',
       damageSet: '{name}: obrażenia {amount}, gotowe do zastosowania',
+      heldDamage: '{name}: obrażenia {amount}, niezastosowane (postać gracza)',
+      heldHealing: '{name}: leczenie {amount}, niezastosowane (postać gracza)',
       leftOut: '{name}: cel pomijany przez „Zastosuj wszystko”',
       resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
       resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
@@ -11025,6 +11313,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Formuła --turnorder nie jest liczbą, więc została pominięta.',
       blockedBy: 'Nieznana wartość --blockedBy. Użyj walls, „walls, spread” albo none.',
       whisperAll: 'Nieznana wartość --whisperAll. Użyj gm, caster albo everyone.',
+      damageTo: 'Nieznana wartość --damageTo. Użyj npcs albo everyone.',
       layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm, map albo foreground.',
       ignore: 'Wpisz --ignore jako --ignore|attributeName,value.',
       unknownParameter: 'Nieznany parametr: --{name}.',
@@ -11041,6 +11330,7 @@ const SmartAoEMod = (() => {
       fail: 'N',
       unnamed: 'Cel_{n}',
       editQuery: 'Obrażenia: {name} (x pomija cel)',
+      held: 'Nie stosuje się automatycznie',
       editTitle: 'Zmień obrażenia albo pomiń ten cel',
       resistance: 'odporność',
       vulnerability: 'podatność',
@@ -11200,6 +11490,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'typ obrażeń każdej formuły', def: 'brak' },
           damageSaveRule: { values: 'działanie przy udanym rzucie obronnym', def: '*0.5' },
           bar: { values: 'pasek(-ki) do zmiany, np. 3,1 / nakładaj bez przycisków na czacie', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs albo everyone: czyje punkty wytrzymałości zmieniają „Zastosuj wszystko” i --autoApply. Przy npcs obrażenia postaci gracza czekają na własny przycisk „Zastosuj”',
+            def: 'z ustawienia',
+          },
           defences: {
             values:
               'atrybuty z listą obron celu; AoE liczą się jako magiczne, więc typy, na które jest odporność tylko od niemagicznych ataków, są pomijane',
@@ -11495,6 +11790,14 @@ const SmartAoEMod = (() => {
           gm: 'Só o Mestre de Jogo',
         },
       },
+      damageTo: {
+        label: 'Aplicar dano a',
+        desc: 'De quem são os pontos de vida que Aplicar tudo e --autoApply alteram, tanto no dano como na cura. Com “Só os PNJ”, as personagens dos jogadores continuam a fazer os testes de resistência e a receber os marcadores, mas o seu dano espera pelo próprio botão Aplicar, para que os jogadores o possam descontar eles mesmos. --damageTo escolhe para uma única AoE.',
+        options: {
+          everyone: 'Todos',
+          npcs: 'Só os PNJ',
+        },
+      },
       useTokenMod: {
         label: 'Dano pelo TokenMod',
         desc: 'Aplica dano, cura e marcadores com um comando !token-mod, para que os Mods que só escutam o TokenMod os vejam, como um acionador change:graphic do ScriptCards. Precisa do Mod TokenMod. Deixe desligado se não precisar.',
@@ -11592,6 +11895,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Isso já foi aplicado. Use primeiro Anular para o aplicar de novo.',
       nothingToUndo: 'Já não há nada para anular aí.',
       damageSet: '{name}: {amount} de dano, pronto a aplicar',
+      heldDamage: '{name}: {amount} de dano, não aplicado (personagem de jogador)',
+      heldHealing: '{name}: {amount} de cura, não aplicada (personagem de jogador)',
       leftOut: '{name} fica de fora de Aplicar tudo',
       resourceSpentUp: '{alias}: {cost} gasto(s). Agora {value} de {limit} gastos.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
@@ -11691,6 +11996,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'A fórmula de --turnorder não é um número, por isso é deixada de fora.',
       blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
       whisperAll: 'Valor de --whisperAll desconhecido. Use gm, caster ou everyone.',
+      damageTo: 'Valor de --damageTo desconhecido. Use npcs ou everyone.',
       layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
       ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
       unknownParameter: 'Parâmetro desconhecido: --{name}.',
@@ -11707,6 +12013,7 @@ const SmartAoEMod = (() => {
       fail: 'F',
       unnamed: 'Alvo_{n}',
       editQuery: 'Dano de {name} (x deixa de fora)',
+      held: 'Não aplicado automaticamente',
       editTitle: 'Altere o dano ou deixe este alvo de fora',
       resistance: 'resistência',
       vulnerability: 'vulnerabilidade',
@@ -11874,6 +12181,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'tipo de dano de cada fórmula', def: 'nenhum' },
           damageSaveRule: { values: 'operação num teste de resistência bem-sucedido', def: '*0.5' },
           bar: { values: 'barra(s) a alterar, por exemplo 3,1 / aplicar sem os botões do chat', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs ou everyone: de quem são os pontos de vida que Aplicar tudo e --autoApply alteram. Com npcs, o dano de uma personagem de jogador espera pelo próprio botão Aplicar',
+            def: 'conforme a definição',
+          },
           defences: {
             values:
               'atributos que listam as defesas do alvo; as AoE contam como mágicas, por isso os tipos a que só se resiste contra ataques não mágicos são ignorados',
@@ -12169,6 +12481,14 @@ const SmartAoEMod = (() => {
           gm: 'Só o Mestre',
         },
       },
+      damageTo: {
+        label: 'Aplicar dano a',
+        desc: 'De quem são os pontos de vida que Aplicar tudo e --autoApply alteram, tanto no dano quanto na cura. Com “Só os PNJs”, os personagens dos jogadores ainda fazem os testes de resistência e recebem os marcadores, mas o dano deles espera o próprio botão Aplicar, para que os jogadores possam descontá-lo por conta própria. --damageTo escolhe para uma única AoE.',
+        options: {
+          everyone: 'Todos',
+          npcs: 'Só os PNJs',
+        },
+      },
       useTokenMod: {
         label: 'Dano pelo TokenMod',
         desc: 'Aplica dano, cura e marcadores com um comando !token-mod, para que os Mods que só escutam o TokenMod os vejam, como um gatilho change:graphic do ScriptCards. Precisa do Mod TokenMod. Deixe desligado se não precisar.',
@@ -12264,6 +12584,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Isso já foi aplicado. Use Desfazer primeiro para aplicar de novo.',
       nothingToUndo: 'Não há mais nada para desfazer aí.',
       damageSet: '{name}: {amount} de dano, pronto para aplicar',
+      heldDamage: '{name}: {amount} de dano, não aplicado (personagem de jogador)',
+      heldHealing: '{name}: {amount} de cura, não aplicada (personagem de jogador)',
       leftOut: '{name} fica de fora de Aplicar tudo',
       resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
       resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
@@ -12362,6 +12684,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'A fórmula de --turnorder não é um número, então foi deixada de fora.',
       blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
       whisperAll: 'Valor de --whisperAll desconhecido. Use gm, caster ou everyone.',
+      damageTo: 'Valor de --damageTo desconhecido. Use npcs ou everyone.',
       layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
       ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
       unknownParameter: 'Parâmetro desconhecido: --{name}.',
@@ -12378,6 +12701,7 @@ const SmartAoEMod = (() => {
       fail: 'F',
       unnamed: 'Alvo_{n}',
       editQuery: 'Dano de {name} (x deixa de fora)',
+      held: 'Não aplicado automaticamente',
       editTitle: 'Altere o dano ou deixe este alvo de fora',
       resistance: 'resistência',
       vulnerability: 'vulnerabilidade',
@@ -12547,6 +12871,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'tipo de dano de cada fórmula', def: 'nenhum' },
           damageSaveRule: { values: 'operação num teste bem-sucedido', def: '*0.5' },
           bar: { values: 'barra(s) a alterar, por exemplo 3,1 / aplicar sem os botões do chat', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs ou everyone: de quem são os pontos de vida que Aplicar tudo e --autoApply alteram. Com npcs, o dano de um personagem de jogador espera o próprio botão Aplicar',
+            def: 'conforme a configuração',
+          },
           defences: {
             values:
               'atributos que listam as defesas do alvo; AoEs contam como mágicas, então tipos resistidos só contra ataques não mágicos são ignorados',
@@ -12839,6 +13168,14 @@ const SmartAoEMod = (() => {
           gm: 'Только Мастер',
         },
       },
+      damageTo: {
+        label: 'Кому наносить урон',
+        desc: 'Чьи хиты меняют «Применить всё» и --autoApply — и при уроне, и при лечении. При выборе «Только НИП» персонажи игроков по-прежнему бросают спасброски и получают маркеры, но их урон ждёт своей кнопки «Применить», чтобы игроки могли вычесть его сами. --damageTo задаёт это для одного AoE.',
+        options: {
+          everyone: 'Все',
+          npcs: 'Только НИП',
+        },
+      },
       useTokenMod: {
         label: 'Урон через TokenMod',
         desc: 'Применять урон, лечение и маркеры командой !token-mod, чтобы их видели моды, которые слушают только TokenMod, например триггер change:graphic в ScriptCards. Нужен мод TokenMod. Не включайте, если это не требуется.',
@@ -12932,6 +13269,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Это уже применено. Чтобы применить снова, сначала нажмите «Отменить».',
       nothingToUndo: 'Здесь больше нечего отменять.',
       damageSet: '{name}: урон {amount}, можно применять',
+      heldDamage: '{name}: урон {amount}, не применён (персонаж игрока)',
+      heldHealing: '{name}: лечение {amount}, не применено (персонаж игрока)',
       leftOut: '{name}: цель исключена из «Применить всё»',
       resourceSpentUp: '{alias}: потрачено {cost}. Теперь использовано {value} из {limit}.',
       resourceSpentDown: '{alias} уменьшено на {cost}. Текущее значение = {value}',
@@ -13029,6 +13368,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Формула --turnorder — не число, поэтому она пропущена.',
       blockedBy: 'Неизвестное значение --blockedBy. Используйте walls, «walls, spread» или none.',
       whisperAll: 'Неизвестное значение --whisperAll. Используйте gm, caster или everyone.',
+      damageTo: 'Неизвестное значение --damageTo. Используйте npcs или everyone.',
       layer: 'Неизвестное значение --aoeLayer. Используйте objects, token, gm, map или foreground.',
       ignore: 'Пишите --ignore как --ignore|attributeName,value.',
       unknownParameter: 'Неизвестный параметр: --{name}.',
@@ -13045,6 +13385,7 @@ const SmartAoEMod = (() => {
       fail: 'П',
       unnamed: 'Цель_{n}',
       editQuery: 'Урон: {name} (x исключает цель)',
+      held: 'Не применяется автоматически',
       editTitle: 'Изменить урон или исключить эту цель',
       resistance: 'сопротивление',
       vulnerability: 'уязвимость',
@@ -13204,6 +13545,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'тип урона каждой формулы', def: 'нет' },
           damageSaveRule: { values: 'операция при успешном спасброске', def: '*0.5' },
           bar: { values: 'полоса(-ы) для изменения, например 3,1 / применять без кнопок в чате', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs или everyone: чьи хиты меняют «Применить всё» и --autoApply. При npcs урон персонажа игрока ждёт своей кнопки «Применить»',
+            def: 'из настройки',
+          },
           defences: {
             values:
               'атрибуты со списком защит цели; AoE считаются магическими, поэтому типы, к которым есть сопротивление только от немагических атак, игнорируются',
@@ -13499,6 +13845,14 @@ const SmartAoEMod = (() => {
           gm: 'Solo el DJ',
         },
       },
+      damageTo: {
+        label: 'Aplicar el daño a',
+        desc: 'De quién son los puntos de golpe que cambian Aplicar todo y --autoApply, tanto con daño como con curación. Con «Solo los PNJ», los personajes jugadores siguen haciendo sus tiradas de salvación y recibiendo sus marcadores, pero su daño espera a su propio botón Aplicar, para que los jugadores se lo resten ellos mismos. --damageTo lo elige para una sola área.',
+        options: {
+          everyone: 'Todos',
+          npcs: 'Solo los PNJ',
+        },
+      },
       useTokenMod: {
         label: 'Daño con TokenMod',
         desc: 'Aplica el daño, la curación y los marcadores con una orden !token-mod, para que los vean los Mods que solo escuchan a TokenMod, como un activador change:graphic de ScriptCards. Necesita el Mod TokenMod. Déjalo desactivado si no lo necesitas.',
@@ -13596,6 +13950,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Eso ya se ha aplicado. Usa primero Deshacer para aplicarlo otra vez.',
       nothingToUndo: 'Ahí ya no queda nada que deshacer.',
       damageSet: '{name}: {amount} de daño, listo para aplicar',
+      heldDamage: '{name}: {amount} de daño, sin aplicar (personaje jugador)',
+      heldHealing: '{name}: {amount} de curación, sin aplicar (personaje jugador)',
       leftOut: '{name} queda fuera de Aplicar todo',
       resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
       resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
@@ -13693,6 +14049,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
       blockedBy: 'Valor de --blockedBy desconocido. Usa walls, "walls, spread" o none.',
       whisperAll: 'Valor de --whisperAll desconocido. Usa gm, caster o everyone.',
+      damageTo: 'Valor de --damageTo desconocido. Usa npcs o everyone.',
       layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm, map o foreground.',
       ignore: 'Escribe --ignore como --ignore|nombreAtributo,valor.',
       unknownParameter: 'Parámetro desconocido: --{name}.',
@@ -13709,6 +14066,7 @@ const SmartAoEMod = (() => {
       fail: 'F',
       unnamed: 'Objetivo_{n}',
       editQuery: 'Daño para {name} (x para dejarlo fuera)',
+      held: 'No se aplica automáticamente',
       editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
       resistance: 'resistencia',
       vulnerability: 'vulnerabilidad',
@@ -13880,6 +14238,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'tipo de daño de cada fórmula', def: 'ninguno' },
           damageSaveRule: { values: 'operación si la salvación tiene éxito', def: '*0.5' },
           bar: { values: 'barra(s) que cambiar, p. ej. 3,1 / aplicar sin los botones del chat', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs o everyone: de quién son los puntos de golpe que cambian Aplicar todo y --autoApply. Con npcs, el daño de un personaje jugador espera a su propio botón Aplicar',
+            def: 'según el ajuste',
+          },
           defences: {
             values:
               'atributos con las defensas del objetivo; las áreas de efecto cuentan como mágicas, así que se ignoran los tipos resistidos solo frente a ataques no mágicos',
@@ -14181,6 +14544,14 @@ const SmartAoEMod = (() => {
           gm: 'Bara SL',
         },
       },
+      damageTo: {
+        label: 'Tillämpa skada på',
+        desc: 'Vems kroppspoäng Tillämpa alla och --autoApply ändrar, för både skada och läkning. Med ”Bara SLP” slår rollpersonerna fortfarande sina räddningsslag och får sina markörer, men deras skada väntar på sin egen Tillämpa-knapp, så att spelarna kan dra av den själva. --damageTo väljer för en enskild AoE.',
+        options: {
+          everyone: 'Alla',
+          npcs: 'Bara SLP',
+        },
+      },
       useTokenMod: {
         label: 'Skada via TokenMod',
         desc: 'Ge skada, läkning och markörer med ett !token-mod-kommando, så att Mods som bara lyssnar på TokenMod ser dem, till exempel en change:graphic-utlösare i ScriptCards. Kräver Modden TokenMod. Låt det vara av om du inte behöver det.',
@@ -14277,6 +14648,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Det har redan tillämpats. Använd Ångra först för att tillämpa det igen.',
       nothingToUndo: 'Det finns inget kvar att ångra där.',
       damageSet: '{name}: {amount} i skada, redo att tillämpas',
+      heldDamage: '{name}: {amount} i skada, inte tillämpad (rollperson)',
+      heldHealing: '{name}: {amount} i läkning, inte tillämpad (rollperson)',
       leftOut: '{name} hoppas över av Tillämpa alla',
       resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
       resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
@@ -14373,6 +14746,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
       blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
       whisperAll: 'Okänt värde för --whisperAll. Använd gm, caster eller everyone.',
+      damageTo: 'Okänt värde för --damageTo. Använd npcs eller everyone.',
       layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm, map eller foreground.',
       ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
       unknownParameter: 'Okänd parameter: --{name}.',
@@ -14389,6 +14763,7 @@ const SmartAoEMod = (() => {
       fail: 'M',
       unnamed: 'Mål_{n}',
       editQuery: 'Skada för {name} (x hoppar över målet)',
+      held: 'Tillämpas inte automatiskt',
       editTitle: 'Ändra skadan eller hoppa över målet',
       resistance: 'motstånd',
       vulnerability: 'sårbarhet',
@@ -14548,6 +14923,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'skadetyp för varje formel', def: 'ingen' },
           damageSaveRule: { values: 'operation vid lyckat räddningsslag', def: '*0.5' },
           bar: { values: 'mätare att ändra, t.ex. 3,1 / ge utan chattknapparna', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs eller everyone: vems kroppspoäng Tillämpa alla och --autoApply ändrar. Med npcs väntar en rollpersons skada på sin egen Tillämpa-knapp',
+            def: 'från inställningen',
+          },
           defences: {
             values:
               'attribut som listar målets försvar; AoE räknas som magiska, så typer som bara motstås från icke-magiska attacker ignoreras',
@@ -14843,6 +15223,14 @@ const SmartAoEMod = (() => {
           gm: 'Yalnızca GM',
         },
       },
+      damageTo: {
+        label: 'Hasar kime uygulansın',
+        desc: '“Tümünü uygula” ve --autoApply kimin can puanını değiştirsin; hem hasar hem iyileştirme için geçerlidir. “Yalnızca NPC’ler” seçiliyken oyuncu karakterleri yine kurtarma zarı atar ve işaretlerini alır, ancak hasarları kendi “Uygula” düğmesini bekler; böylece oyuncular hasarı kendileri düşebilir. --damageTo bunu tek bir AoE için belirler.',
+        options: {
+          everyone: 'Herkes',
+          npcs: 'Yalnızca NPC’ler',
+        },
+      },
       useTokenMod: {
         label: 'TokenMod ile hasar',
         desc: 'Hasarı, iyileştirmeyi ve işaretçileri bir !token-mod komutuyla uygular; böylece yalnızca TokenMod’u dinleyen Mod’lar da görür, örneğin ScriptCards’ın change:graphic tetikleyicisi. TokenMod Mod’unu gerektirir. Gerekmiyorsa kapalı bırakın.',
@@ -14938,6 +15326,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Bu zaten uygulandı. Yeniden uygulamak için önce Geri al düğmesini kullanın.',
       nothingToUndo: 'Orada geri alınacak bir şey kalmadı.',
       damageSet: '{name}: {amount} hasar, uygulanmaya hazır',
+      heldDamage: '{name}: {amount} hasar, uygulanmadı (oyuncu karakteri)',
+      heldHealing: '{name}: {amount} iyileştirme, uygulanmadı (oyuncu karakteri)',
       leftOut: '{name}, Tümünü uygula dışında bırakıldı',
       resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
       resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
@@ -15033,6 +15423,7 @@ const SmartAoEMod = (() => {
       turnFormula: '--turnorder formülü bir sayı değil, bu yüzden dışarıda bırakılıyor.',
       blockedBy: 'Bilinmeyen --blockedBy değeri. walls, "walls, spread" ya da none kullanın.',
       whisperAll: 'Bilinmeyen --whisperAll değeri. gm, caster ya da everyone kullanın.',
+      damageTo: 'Bilinmeyen --damageTo değeri. npcs ya da everyone kullanın.',
       layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm, map ya da foreground kullanın.',
       ignore: '--ignore değerini --ignore|attributeName,value olarak yazın.',
       unknownParameter: 'Bilinmeyen parametre: --{name}.',
@@ -15049,6 +15440,7 @@ const SmartAoEMod = (() => {
       fail: 'K',
       unnamed: 'Hedef_{n}',
       editQuery: '{name} için hasar (x dışarıda bırakır)',
+      held: 'Otomatik uygulanmaz',
       editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
       resistance: 'direnç',
       vulnerability: 'zayıflık',
@@ -15211,6 +15603,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'her formülün hasar türü', def: 'yok' },
           damageSaveRule: { values: 'başarılı kurtarma zarında uygulanacak işlem', def: '*0.5' },
           bar: { values: 'değişecek çubuk(lar), örn. 3,1 / sohbet düğmeleri olmadan uygula', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs ya da everyone: “Tümünü uygula” ve --autoApply kimin can puanını değiştirsin. npcs ile bir oyuncu karakterinin hasarı kendi “Uygula” düğmesini bekler',
+            def: 'ayara göre',
+          },
           defences: {
             values:
               'hedefin savunmalarını listeleyen nitelikler; AoE’ler büyülü sayılır, bu yüzden yalnızca büyülü olmayan saldırılara karşı direnilen türler yok sayılır',
@@ -15503,6 +15900,14 @@ const SmartAoEMod = (() => {
           gm: 'Лише Майстер',
         },
       },
+      damageTo: {
+        label: 'Кому завдавати шкоди',
+        desc: 'Чиї хіти змінюють «Застосувати все» та --autoApply — і для шкоди, і для лікування. З вибором «Лише НІП» персонажі гравців так само кидають рятівні кидки й отримують маркери, але їхня шкода чекає на власну кнопку «Застосувати», щоб гравці могли відняти її самі. --damageTo задає це для одного AoE.',
+        options: {
+          everyone: 'Усі',
+          npcs: 'Лише НІП',
+        },
+      },
       useTokenMod: {
         label: 'Шкода через TokenMod',
         desc: 'Застосовувати шкоду, лікування й маркери командою !token-mod, щоб їх бачили моди, які слухають лише TokenMod, наприклад тригер change:graphic у ScriptCards. Потрібен мод TokenMod. Не вмикайте, якщо це не потрібно.',
@@ -15596,6 +16001,8 @@ const SmartAoEMod = (() => {
       alreadyApplied: 'Це вже застосовано. Щоб застосувати знову, спершу натисніть «Скасувати».',
       nothingToUndo: 'Тут більше нічого скасовувати.',
       damageSet: '{name}: шкода {amount}, можна застосовувати',
+      heldDamage: '{name}: шкода {amount}, не застосовано (персонаж гравця)',
+      heldHealing: '{name}: лікування {amount}, не застосовано (персонаж гравця)',
       leftOut: '{name}: ціль виключено із «Застосувати все»',
       resourceSpentUp: '{alias}: витрачено {cost}. Тепер використано {value} з {limit}.',
       resourceSpentDown: '{alias} зменшено на {cost}. Поточне значення = {value}',
@@ -15692,6 +16099,7 @@ const SmartAoEMod = (() => {
       turnFormula: 'Формула --turnorder — не число, тому її пропущено.',
       blockedBy: 'Невідоме значення --blockedBy. Використовуйте walls, «walls, spread» або none.',
       whisperAll: 'Невідоме значення --whisperAll. Використовуйте gm, caster або everyone.',
+      damageTo: 'Невідоме значення --damageTo. Використовуйте npcs або everyone.',
       layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm, map або foreground.',
       ignore: 'Пишіть --ignore як --ignore|attributeName,value.',
       unknownParameter: 'Невідомий параметр: --{name}.',
@@ -15708,6 +16116,7 @@ const SmartAoEMod = (() => {
       fail: 'П',
       unnamed: 'Ціль_{n}',
       editQuery: 'Шкода: {name} (x виключає ціль)',
+      held: 'Не застосовується автоматично',
       editTitle: 'Змінити шкоду або виключити цю ціль',
       resistance: 'опір',
       vulnerability: 'вразливість',
@@ -15871,6 +16280,11 @@ const SmartAoEMod = (() => {
           damageType: { values: 'тип шкоди кожної формули', def: 'немає' },
           damageSaveRule: { values: 'операція при успішному рятівному кидку', def: '*0.5' },
           bar: { values: 'смуга(-и) для зміни, наприклад 3,1 / застосовувати без кнопок у чаті', def: '1 / false' },
+          damageTo: {
+            values:
+              'npcs або everyone: чиї хіти змінюють «Застосувати все» та --autoApply. З npcs шкода персонажа гравця чекає на власну кнопку «Застосувати»',
+            def: 'з налаштування',
+          },
           defences: {
             values:
               'атрибути зі списком захистів цілі; AoE вважаються магічними, тому типи, до яких є опір лише від немагічних атак, ігноруються',
@@ -17795,6 +18209,7 @@ const SmartAoEMod = (() => {
       damageType: '--damageType1 … --damageType10',
       damageSaveRule: '--damageSaveRule',
       bar: '--bar / --autoApply',
+      damageTo: '--damageTo',
       defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
       rules: '--resistanceRule / --vulnerableRule',
       resource: '--resource',
@@ -19056,6 +19471,9 @@ const SmartAoEMod = (() => {
    */
   const cardCommand = (card, which, undo = false) => `!smartapply ${undo ? 'undo ' : ''}${card.id} ${which}`;
 
+  /** The damage of a stored result, all types together. */
+  const totalOf = (target) => target.damage.reduce((sum, d) => sum + d, 0);
+
   /**
    * The command behind a target's damage on the results card: it asks for another amount, or x to leave the target out
    * of Apply all.
@@ -19065,9 +19483,8 @@ const SmartAoEMod = (() => {
    * @returns {string} Command.
    */
   const editCommand = function (card, index) {
-    const { name, damage } = card.targets[index];
-    const total = damage.reduce((sum, d) => sum + d, 0);
-    return `!smartapply set ${card.id} ${index} ?{${queryText(tr('card.editQuery', { name }))}|${total}}`;
+    const target = card.targets[index];
+    return `!smartapply set ${card.id} ${index} ?{${queryText(tr('card.editQuery', { name: target.name }))}|${totalOf(target)}}`;
   };
 
   /** A bar's value as a number: blank and text count as 0, as when damage is applied. */
@@ -19080,7 +19497,50 @@ const SmartAoEMod = (() => {
   });
 
   /**
-   * Applies one stored result: the pass or fail marker, then the damage. What changed is kept for Undo.
+   * Whether a result is still to be applied, or can be undone. Once Apply all has passed over a player character's damage,
+   * the target's own button can still apply it.
+   *
+   * @param {object} target - The target's stored result.
+   * @param {{undo: boolean, single: boolean}} how - Whether to undo, and whether it is for this target alone.
+   * @returns {boolean} True when there is something to do.
+   */
+  const isDue = function ({ applied }, { undo, single }) {
+    if (undo) return Boolean(applied) && !(applied.held && applied.added.length === 0);
+    return !applied || (single && applied.held === true);
+  };
+
+  /**
+   * Applies what Apply all and --autoApply give a player character when damage goes to NPCs only: the pass or fail
+   * marker. The damage is left for the player, or for the target's own Apply button.
+   *
+   * @param {object} target - The target's stored result.
+   * @returns {Promise<string>|string} What happened, for chat; a promise when it goes through TokenMod.
+   */
+  const applyHeld = function (target) {
+    const tok = getObj('graphic', target.id);
+    if (!tok) {
+      return tr('messages.tokenGone', { name: target.name });
+    }
+    const before = splitStatusMarkers(tok.get('statusmarkers'));
+    const after = withMarkers(before, target.marker);
+    const added = after.filter((m) => !before.includes(m));
+    const total = totalOf(target);
+    target.applied = { bars: [], added, taken: [], hidden: false, held: total !== 0 };
+    const said = { name: target.name, amount: Math.abs(total) };
+    let text = tr('messages.damageApplied', said);
+    if (total !== 0) text = tr(total > 0 ? 'messages.heldDamage' : 'messages.heldHealing', said);
+    if (added.length === 0) return text;
+    const changes = { statusmarkers: after.join(',') };
+    if (usesTokenMod()) return changeThroughTokenMod(tok, changes).then(() => text);
+    const prevTok = tokenSnapshot(tok);
+    tok.set(changes);
+    notifyObservers('tokenChange', tok, prevTok);
+    return text;
+  };
+
+  /**
+   * Applies one stored result: the pass or fail marker, then the damage. What changed is kept for Undo, with a marker
+   * that Apply all had given a player character before.
    *
    * @param {object} card - The stored card.
    * @param {object} target - The target's stored result.
@@ -19098,7 +19558,7 @@ const SmartAoEMod = (() => {
     const after = readToken(tok, card.bars);
     target.applied = {
       bars: card.bars.map((bar, i) => [bar, before.bars[i], after.bars[i]]),
-      added: after.markers.filter((m) => !before.markers.includes(m)),
+      added: [...(target.applied?.added ?? []), ...after.markers.filter((m) => !before.markers.includes(m))],
       taken: before.markers.filter((m) => !after.markers.includes(m)),
       hidden: !alreadyRemoved && removedLayer(target.id) !== undefined,
     };
@@ -19136,12 +19596,18 @@ const SmartAoEMod = (() => {
     const remove = card.removeAtZero && lastHP === 0;
     const hidden = remove && removedLayer(target.id) === undefined;
     if (remove) Object.assign(changes, keepRemoved(tok));
-    target.applied = { bars: card.bars.map((bar, i) => [bar, before.bars[i], after[i]]), added: [], taken: [], hidden };
+    const earlier = target.applied?.added ?? []; //a player character's marker, from Apply all
+    target.applied = {
+      bars: card.bars.map((bar, i) => [bar, before.bars[i], after[i]]),
+      added: earlier,
+      taken: [],
+      hidden,
+    };
     await changeThroughTokenMod(tok, changes);
     if (remove) toBack(tok);
     //read again: a Mod that heard of the change may have added a marker of its own, which Undo takes off too
     const now = splitStatusMarkers(tok.get('statusmarkers'));
-    target.applied.added = now.filter((m) => !before.markers.includes(m));
+    target.applied.added = [...earlier, ...now.filter((m) => !before.markers.includes(m))];
     target.applied.taken = before.markers.filter((m) => !now.includes(m));
     return target.note ? `${text} (${target.note})` : text;
   };
@@ -19252,7 +19718,7 @@ const SmartAoEMod = (() => {
 
   /**
    * Builds the message about applied or undone results: a line for each target with a button to reverse it, and one
-   * for all of them when there are several.
+   * for all of them when there are several. A player character whose damage was left has a button that applies it.
    *
    * @param {object} card - The stored card.
    * @param {{index: number, text: string}[]} lines - What happened to each target.
@@ -19261,15 +19727,20 @@ const SmartAoEMod = (() => {
    * @returns {string} HTML.
    */
   const linesCard = function (card, lines, scope, undone) {
-    const label = undone ? 'buttons.apply' : 'buttons.undo';
-    const rows = lines.map(({ index, text }) => [
-      text,
-      getObj('graphic', card.targets[index].id)
-        ? buildSecondaryButton(tr(label), cardCommand(card, index, !undone))
-        : null,
-    ]);
+    const targets = lines.map(({ index }) => card.targets[index]);
+    const rows = lines.map(({ index, text }, i) => {
+      const apply = undone || targets[i].applied?.held === true;
+      const button = buildSecondaryButton(
+        tr(apply ? 'buttons.apply' : 'buttons.undo'),
+        cardCommand(card, index, !apply),
+      );
+      return [text, getObj('graphic', targets[i].id) ? button : null];
+    });
+    //a player character's marker has no button of its own, so the one for all takes it off
+    const several =
+      rows.filter(([, b]) => b).length > 1 || targets.some((t) => t.applied?.held && t.applied.added.length > 0);
     const all =
-      rows.filter(([, b]) => b).length > 1
+      several && targets.some((t) => isDue(t, { undo: !undone, single: false }))
         ? buildButtonGrid(
             [
               buildSecondaryButton(
@@ -19314,21 +19785,26 @@ const SmartAoEMod = (() => {
    *
    * @param {object} card - The stored card.
    * @param {number[]} indexes - Target numbers, all public or all the GM's.
-   * @param {boolean} [undo] - Whether to undo.
+   * @param {{undo: boolean, single: boolean}} how - Whether to undo, and whether it is one target's own button.
    */
-  const runTargets = function (card, indexes, undo = false) {
+  const runTargets = function (card, indexes, how) {
+    const { undo, single } = how;
+    const runWith = (apply, reverse) => (target) => {
+      if (undo) return reverse(card, target);
+      return target.held && !single ? applyHeld(target) : apply(card, target);
+    };
     if (!usesTokenMod()) {
-      const run = undo ? undoTarget : applyTarget;
-      const lines = indexes.map((index) => ({ index, text: run(card, card.targets[index]) }));
+      const run = runWith(applyTarget, undoTarget);
+      const lines = indexes.map((index) => ({ index, text: run(card.targets[index]) }));
       reportTargets(card, lines, undo);
       return;
     }
     inTurn(async () => {
-      const run = undo ? undoThroughTokenMod : applyThroughTokenMod;
+      const run = runWith(applyThroughTokenMod, undoThroughTokenMod);
       const lines = [];
       for (const index of indexes) {
         const target = card.targets[index];
-        if (Boolean(target.applied) === undo) lines.push({ index, text: await run(card, target) });
+        if (isDue(target, how)) lines.push({ index, text: await run(target) });
       }
       if (lines.length > 0) reportTargets(card, lines, undo);
     });
@@ -19342,7 +19818,7 @@ const SmartAoEMod = (() => {
   const applyCard = function (card) {
     [false, true].forEach((gm) => {
       const indexes = indexesFor(card, gm);
-      if (indexes.length > 0) runTargets(card, indexes);
+      if (indexes.length > 0) runTargets(card, indexes, { undo: false, single: false });
     });
   };
 
@@ -19380,7 +19856,7 @@ const SmartAoEMod = (() => {
     const { name, gm } = target;
     const leaveOut = value.toLowerCase() === 'x';
     let problem = refusal(msg, card, { gm, single: true, undo: true });
-    if (!problem && target.applied) problem = tr('errors.undoFirst', { name });
+    if (!problem && target.applied && !target.applied.held) problem = tr('errors.undoFirst', { name });
     if (!problem && !leaveOut && !/^-?\d+$/.test(value)) problem = tr('errors.damageNumber', { value });
     if (problem) {
       sayError(whisperString, problem);
@@ -19389,14 +19865,14 @@ const SmartAoEMod = (() => {
     target.skip = leaveOut;
     if (!leaveOut) {
       const amount = Number.parseInt(value);
-      if (amount !== target.damage.reduce((sum, d) => sum + d, 0)) {
+      if (amount !== totalOf(target)) {
         target.damage = [amount];
         target.note = ''; //the amount is no longer Evasion's
       }
     }
     const text = leaveOut
       ? tr('messages.leftOut', { name })
-      : tr('messages.damageSet', { name, amount: target.damage.reduce((sum, d) => sum + d, 0) });
+      : tr('messages.damageSet', { name, amount: totalOf(target) });
     sayLine(gm ? '/w gm' : card.whisperString, text);
   };
 
@@ -19422,13 +19898,13 @@ const SmartAoEMod = (() => {
       return;
     }
     const indexes = (single ? [Number(which)] : indexesFor(card, gm)).filter(
-      (i) => Boolean(card.targets[i].applied) === undo && (single || undo || !card.targets[i].skip),
+      (i) => isDue(card.targets[i], { undo, single }) && (single || undo || !card.targets[i].skip),
     );
     if (indexes.length === 0) {
       sayLine(whisperString, tr(undo ? 'messages.nothingToUndo' : 'messages.alreadyApplied'));
       return;
     }
-    runTargets(card, indexes, undo);
+    runTargets(card, indexes, { undo, single });
   };
 
   // ————— EVASION AND IMPROVED EVASION —————
@@ -21134,6 +21610,7 @@ const SmartAoEMod = (() => {
     'cardParameters',
     'whisperString',
     'whisperAll',
+    'damageTo',
     'whisperResults',
     'outlineOnly',
     'aoeLayer',
@@ -24203,6 +24680,7 @@ const SmartAoEMod = (() => {
     zeroHPmarker: '',
     removeAtZero: false,
     autoApply: false,
+    damageTo: undefined, //undefined for the setting's; 'npcs' or 'everyone'
     aoeFloat: false,
     tooltip: '',
     damageSaveRule: '*0.5',
@@ -24365,6 +24843,23 @@ const SmartAoEMod = (() => {
       errors.push(tr('errors.once', { sample: '${rollid}' }));
     } else {
       o.once = param;
+    }
+  };
+
+  /**
+   * Reads --damageTo: whose hit points Apply all and --autoApply change. A word it does not know is an error, as taking it
+   * for everyone would damage the player characters it was meant to spare.
+   *
+   * @param {object} o - Options being built.
+   * @param {string} param - The option text.
+   * @param {object} ctx - Includes errors (added to).
+   */
+  const readDamageTo = function (o, param, { errors }) {
+    const word = param.trim().toLowerCase();
+    if (DAMAGE_TO.includes(word)) {
+      o.damageTo = word;
+    } else {
+      errors.push(tr('errors.damageTo'));
     }
   };
 
@@ -24721,6 +25216,7 @@ const SmartAoEMod = (() => {
       o.damageBar = param.split(',').map((b) => Number.parseInt(b.trim()));
     },
     autoapply: onlyYes('autoApply'),
+    damageto: readDamageTo,
     damageformula1: damageFormula(1),
     damageformula2: damageFormula(2),
     damagetype1: text('damageType1'),
@@ -26791,6 +27287,44 @@ const SmartAoEMod = (() => {
     return outputLine;
   };
 
+  // ————— PLAYER CHARACTERS AND NPCS —————
+  // With damage going to NPCs only, Apply all and --autoApply leave a player character's hit points alone.
+
+  /**
+   * Whether an AoE's damage goes to NPCs only: its own --damageTo, or else the setting.
+   *
+   * @param {object} link - The AoE link.
+   * @returns {boolean} True when player characters keep their hit points until their own Apply button is clicked.
+   */
+  const damagesOnlyNpcs = ({ damageTo }) => (damageTo ?? getConfig().damageTo) === 'npcs';
+
+  /** A sheet value that says yes, as text: a ticked box is 1 on the D&D sheets and "on" on some others. */
+  const isTicked = (raw) => ['1', 'on', 'true', 'yes'].includes(raw.trim().toLowerCase());
+
+  /** Whether a player who is not a GM controls a character. */
+  const hasPlayer = (character) =>
+    (character?.get('controlledby') || '')
+      .split(',')
+      .map((id) => id.trim())
+      .some((id) => id === 'all' || (id !== '' && !playerIsGM(id)));
+
+  /**
+   * Whether a character is a player character. Both D&D 5e sheets say so in "npc". The 2024 sheet says 0 for a monster
+   * from the compendium until its sheet is first opened, but has its challenge rating by then, which player characters
+   * never have. A sheet that says nothing either way is a player character's when a player controls it.
+   *
+   * @param {string} charID - Roll20 character ID.
+   * @returns {Promise<boolean>} True for a player character.
+   */
+  const isPlayerCharacter = async function (charID) {
+    const npc = await readCharacterValue(charID, 'npc');
+    if (!npc || npc.raw.trim() === '') return hasPlayer(getObj('character', charID));
+    if (isTicked(npc.raw)) return false;
+    if (npc.attr) return true; //the 2014 sheet: a challenge rating may be left from when it was an NPC
+    const rating = await readCharacterValue(charID, 'npc_challenge');
+    return !rating || rating.raw.trim() === '';
+  };
+
   // ————— WHY A TARGET TAKES LESS OR MORE DAMAGE —————
   // The hover text of a target's damage on the results card: what was rolled, and each thing that changed it.
 
@@ -26963,7 +27497,8 @@ const SmartAoEMod = (() => {
 
     const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true || resultsAudience(aoeLink).gmOnly;
     const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
-    card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, applied: null });
+    const held = o.held === true; //a player character, when damage goes to NPCs only
+    card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, held, applied: null });
     const index = card.targets.length - 1;
     const command = aoeLink.autoApply ? '' : cardCommand(card, index);
     const edit = aoeLink.autoApply ? '' : editCommand(card, index);
@@ -26974,7 +27509,7 @@ const SmartAoEMod = (() => {
         success,
         damage: damages,
         RVI: RVI.join(','),
-        note,
+        note: [note, held && damages.some((d) => d !== 0) && tr('card.held')].filter(Boolean).join(' · '),
         why: explainDamage(parts),
         command,
         edit,
@@ -27296,11 +27831,14 @@ const SmartAoEMod = (() => {
    */
   const rollTargets = async function (toks, link) {
     const tokenRolls = [];
+    const npcsOnly = damagesOnlyNpcs(link);
     for (const obj of toks) {
       const id = obj.tok.get('_id');
       if (obj.overlapArea >= link.minTokArea * obj.area && !tokenRolls.some((e) => e.id === id)) {
         const roll = await processTokenRolls(obj.tok, link);
-        if (roll) tokenRolls.push(roll); //null when the token's character no longer exists
+        if (!roll) continue; //the token's character no longer exists
+        roll.held = npcsOnly && (await isPlayerCharacter(obj.tok.get('represents')));
+        tokenRolls.push(roll);
       }
     }
     return tokenRolls.length > 0 ? sortTokenRollsByLayer(tokenRolls) : tokenRolls;
