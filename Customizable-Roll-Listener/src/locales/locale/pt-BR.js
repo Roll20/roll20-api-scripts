@@ -260,7 +260,7 @@ const TRANSLATION = {
     menu: 'Mostra a lista de ouvintes.',
     new: 'Cria um ouvinte. As opções podem ser adicionadas na hora.',
     show: 'Mostra um ouvinte e suas configurações, com botões para alterá-las.',
-    edit: 'Altera um ouvinte. Deixe um valor vazio (ou use -) para limpá-lo.',
+    edit: 'Altera um ouvinte. Deixe um filtro vazio (ou use -) para limpá-lo.',
     commands:
       'Substitui os comandos de um ouvinte. Tudo depois de --commands é usado, então coloque essa opção por último.',
     enable: 'Liga ou desliga um ouvinte.',
@@ -386,7 +386,7 @@ const TRANSLATION = {
     options: {
       heading: 'Opções do ouvinte',
       intro:
-        'Adicione-as a !crl new ou !crl edit. Deixe um valor vazio, ou use -, para limpá-lo. --commands deve vir por último.',
+        'Adicione-as a !crl new ou !crl edit. Deixe um filtro vazio, ou use -, para limpá-lo. --commands deve vir por último.',
       colOption: 'Opção',
       colDesc: 'Significado',
       templates:
@@ -445,7 +445,7 @@ const TRANSLATION = {
         'Os comandos são enviados como CRL, ou como o personagem que rolou, conforme definido em cada ouvinte ou nas configurações. Outros mods veem os comandos enviados pelo CRL como vindos da API.',
         'Os comandos podem usar rolagens em linha, modelos de rolagem, @{Character|attribute} e %{Character|ability}. Referências ao token selecionado (@{selected|…}) e consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
         'Os botões são escritos como [label](!command). Estilo dos botões os mostra no rosa do Roll20 ou no estilo escuro do CRL.',
-        'Ocultar os comandos dos botões impede que os jogadores leiam o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, então não inclua ${total} nele se quiser manter o total em segredo. A rolagem da própria ficha não muda. Consultas, @{selected|…} e @{target|…} continuam funcionando no comando se forem escritos com &#64; no lugar de @.',
+        'Ocultar os comandos dos botões impede que os jogadores leiam o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, então não inclua ${total} nele se quiser manter o total em segredo. A rolagem da própria ficha não muda. Consultas, @{selected|…} e @{target|…} continuam funcionando no comando se forem escritos com &#64; no lugar de @ e &#63; no lugar de ?.',
         'O próprio CRL envia um comando oculto, então outros mods o veem como vindo da API e não do jogador. Para o SmartAoE, adicione --selectedID|${characterid} --playerID|${playerid}.',
         'Quando o jogador e o Mestre recebem um botão cada um, os dois funcionam. Para o SmartAoE 1.5.0 ou posterior, adicione --once|${rollid} aos dois: o primeiro clique coloca o efeito, e quem clicar depois é avisado de que o botão não está mais disponível.',
         'Quando o jogador que fez a rolagem é um Mestre, um sussurro para esse jogador é omitido se um sussurro para gm disser o mesmo ou tiver os mesmos botões.',

@@ -259,7 +259,7 @@ const TRANSLATION = {
     menu: 'Pokaż listę listenerów.',
     new: 'Utwórz listener. Opcje można dodać od razu.',
     show: 'Pokaż listener i jego ustawienia z przyciskami do ich zmiany.',
-    edit: 'Zmień listener. Pozostaw wartość pustą (lub użyj -), aby ją wyczyścić.',
+    edit: 'Zmień listener. Pozostaw filtr pusty (lub użyj -), aby go wyczyścić.',
     commands:
       'Zastąp polecenia listenera. Używane jest wszystko po --commands, więc umieść to na końcu.',
     enable: 'Włącz lub wyłącz listener.',
@@ -385,7 +385,7 @@ const TRANSLATION = {
     options: {
       heading: 'Opcje listenera',
       intro:
-        'Dodaj je do !crl new lub !crl edit. Pozostaw wartość pustą lub użyj -, aby ją wyczyścić. --commands musi być ostatnie.',
+        'Dodaj je do !crl new lub !crl edit. Pozostaw filtr pusty lub użyj -, aby go wyczyścić. --commands musi być ostatnie.',
       colOption: 'Opcja',
       colDesc: 'Znaczenie',
       templates:
@@ -442,7 +442,7 @@ const TRANSLATION = {
         'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
         'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
         'Przyciski zapisuje się jako [label](!command). Styl przycisków nadaje im różowy wygląd Roll20 albo ciemny wygląd CRL.',
-        'Ukryj polecenia przycisków sprawia, że gracze nie mogą odczytać, co robi przycisk: zawiera on tylko kod, a polecenie przechowuje CRL. Etykieta nadal jest widoczna, więc nie umieszczaj w niej ${total}, jeśli suma ma pozostać tajna. Sam rzut z karty postaci się nie zmienia. Zapytania, @{selected|…} i @{target|…} w poleceniu nadal działają, jeśli zamiast @ wpiszesz &#64;.',
+        'Ukryj polecenia przycisków sprawia, że gracze nie mogą odczytać, co robi przycisk: zawiera on tylko kod, a polecenie przechowuje CRL. Etykieta nadal jest widoczna, więc nie umieszczaj w niej ${total}, jeśli suma ma pozostać tajna. Sam rzut z karty postaci się nie zmienia. Zapytania, @{selected|…} i @{target|…} w poleceniu nadal działają, jeśli zamiast @ wpiszesz &#64;, a zamiast ? wpiszesz &#63;.',
         'Ukryte polecenie wysyła sam CRL, więc inne mody widzą je jako pochodzące z API, a nie od gracza. W przypadku SmartAoE dodaj --selectedID|${characterid} --playerID|${playerid}.',
         'Gdy gracz i MG dostają po przycisku, działają oba. W przypadku SmartAoE 1.5.0 lub nowszego dodaj do obu --once|${rollid}: pierwsze kliknięcie umieszcza efekt, a kto kliknie później, dowie się, że przycisk nie jest już dostępny.',
         'Gdy gracz, który rzucał, jest MG, szept do tego gracza jest pomijany, jeśli szept do gm zawiera to samo lub ma te same przyciski.',

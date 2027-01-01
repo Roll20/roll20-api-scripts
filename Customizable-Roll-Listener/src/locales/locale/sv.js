@@ -255,7 +255,7 @@ const TRANSLATION = {
     menu: 'Visa listan över lyssnare.',
     new: 'Skapa en lyssnare. Alternativ kan anges direkt.',
     show: 'Visa en lyssnare och dess inställningar, med knappar för att ändra dem.',
-    edit: 'Ändra en lyssnare. Lämna ett värde tomt (eller använd -) för att rensa det.',
+    edit: 'Ändra en lyssnare. Lämna ett filter tomt (eller använd -) för att rensa det.',
     commands: 'Ersätt en lyssnares kommandon. Allt efter --commands används, så lägg det sist.',
     enable: 'Slå på eller av en lyssnare.',
     move: 'Flytta en lyssnare tidigare eller senare i den ordning lyssnarna kontrolleras.',
@@ -379,7 +379,7 @@ const TRANSLATION = {
     options: {
       heading: 'Lyssnaralternativ',
       intro:
-        'Lägg till dessa i !crl new eller !crl edit. Lämna ett värde tomt, eller använd -, för att rensa det. --commands måste komma sist.',
+        'Lägg till dessa i !crl new eller !crl edit. Lämna ett filter tomt, eller använd -, för att rensa det. --commands måste komma sist.',
       colOption: 'Alternativ',
       colDesc: 'Betydelse',
       templates:
@@ -436,7 +436,7 @@ const TRANSLATION = {
         'Kommandon skickas som CRL, eller som karaktären som slog, enligt lyssnarens inställning eller inställningarna. Andra mods ser kommandon som CRL skickar som om de kom från API:t.',
         'Kommandon kan använda inline-slag, slagmallar, @{Character|attribute} och %{Character|ability}. Referenser till markerad token (@{selected|…}) och frågor (?{…}) fungerar inte, eftersom det inte finns någon att fråga.',
         'Knappar skrivs som [label](!command). Knappstil ritar dem i Roll20:s rosa eller i CRL:s mörka stil.',
-        'Dölj knappkommandon hindrar spelarna från att läsa vad en knapp gör: knappen innehåller bara en kod och CRL behåller kommandot. Knappens text syns fortfarande, så utelämna ${total} ur den för att hålla summan hemlig. Formulärets eget slag ändras inte. Frågor, @{selected|…} och @{target|…} i kommandot fungerar fortfarande när de skrivs med &#64; i stället för @.',
+        'Dölj knappkommandon hindrar spelarna från att läsa vad en knapp gör: knappen innehåller bara en kod och CRL behåller kommandot. Knappens text syns fortfarande, så utelämna ${total} ur den för att hålla summan hemlig. Formulärets eget slag ändras inte. Frågor, @{selected|…} och @{target|…} i kommandot fungerar fortfarande när de skrivs med &#64; i stället för @ och &#63; i stället för ?.',
         'CRL skickar själv ett dolt kommando, så andra Mods ser det som om det kom från API:t och inte från spelaren. För SmartAoE lägger du till --selectedID|${characterid} --playerID|${playerid}.',
         'När spelaren och SL får varsin knapp fungerar båda. För SmartAoE 1.5.0 eller senare lägger du till --once|${rollid} i båda: det första klicket placerar effekten, och den som klickar senare får veta att knappen inte längre är tillgänglig.',
         'När spelaren som slog är SL utelämnas en viskning till den spelaren om en viskning till gm säger samma sak eller har samma knappar.',

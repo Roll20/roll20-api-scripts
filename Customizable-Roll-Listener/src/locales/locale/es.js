@@ -260,7 +260,7 @@ const TRANSLATION = {
     menu: 'Muestra la lista de oyentes.',
     new: 'Crea un oyente. Puedes añadir opciones directamente.',
     show: 'Muestra un oyente y sus ajustes, con botones para cambiarlos.',
-    edit: 'Cambia un oyente. Deja un valor vacío (o usa -) para borrarlo.',
+    edit: 'Cambia un oyente. Deja un filtro vacío (o usa -) para borrarlo.',
     commands:
       'Sustituye los comandos de un oyente. Se usa todo lo que va después de --commands, así que ponlo al final.',
     enable: 'Activa o desactiva un oyente.',
@@ -386,7 +386,7 @@ const TRANSLATION = {
     options: {
       heading: 'Opciones del oyente',
       intro:
-        'Añádelas a !crl new o !crl edit. Deja un valor vacío, o usa -, para borrarlo. --commands debe ir al final.',
+        'Añádelas a !crl new o !crl edit. Deja un filtro vacío, o usa -, para borrarlo. --commands debe ir al final.',
       colOption: 'Opción',
       colDesc: 'Significado',
       templates:
@@ -445,7 +445,7 @@ const TRANSLATION = {
         'Los comandos se envían como CRL o como el personaje que tiró, según lo que indique cada oyente o los ajustes. Otros mods ven los comandos enviados por CRL como procedentes de la API.',
         'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias a la ficha seleccionada (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
         'Los botones se escriben [label](!command). Estilo de los botones los muestra en el rosa de Roll20 o en el estilo oscuro de CRL.',
-        'Ocultar los comandos de los botones impide que los jugadores lean lo que hace un botón: el botón solo lleva un código y CRL guarda el comando. La etiqueta se sigue viendo, así que no pongas ${total} en ella si quieres mantener el total en secreto. La tirada de la propia hoja no cambia. Las consultas, @{selected|…} y @{target|…} siguen funcionando en el comando si se escriben con &#64; en lugar de @.',
+        'Ocultar los comandos de los botones impide que los jugadores lean lo que hace un botón: el botón solo lleva un código y CRL guarda el comando. La etiqueta se sigue viendo, así que no pongas ${total} en ella si quieres mantener el total en secreto. La tirada de la propia hoja no cambia. Las consultas, @{selected|…} y @{target|…} siguen funcionando en el comando si se escriben con &#64; en lugar de @ y &#63; en lugar de ?.',
         'CRL envía por sí mismo los comandos ocultos, así que otros mods los ven como procedentes de la API y no del jugador. Para SmartAoE, añade --selectedID|${characterid} --playerID|${playerid}.',
         'Cuando el jugador y el DJ reciben un botón cada uno, ambos funcionan. Para SmartAoE 1.5.0 o posterior, añade --once|${rollid} a los dos: el primer clic coloca el efecto, y a quien haga clic después se le avisa de que el botón ya no está disponible.',
         'Cuando el jugador que tiró es un DJ, se omite un susurro a ese jugador si un susurro a gm dice lo mismo o tiene los mismos botones.',

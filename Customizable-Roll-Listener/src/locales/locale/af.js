@@ -256,7 +256,7 @@ const TRANSLATION = {
     menu: 'Wys die lys luisteraars.',
     new: "Maak 'n luisteraar. Opsies kan dadelik bygevoeg word.",
     show: "Wys 'n luisteraar en sy instellings, met knoppies om hulle te verander.",
-    edit: "Verander 'n luisteraar. Laat 'n waarde leeg (of gebruik -) om dit skoon te maak.",
+    edit: "Verander 'n luisteraar. Laat 'n filter leeg (of gebruik -) om dit skoon te maak.",
     commands:
       "Vervang 'n luisteraar se bevele. Alles ná --commands word gebruik, so sit dit laaste.",
     enable: "Skakel 'n luisteraar aan of af.",
@@ -381,7 +381,7 @@ const TRANSLATION = {
     options: {
       heading: 'Luisteraaropsies',
       intro:
-        "Voeg hierdie by !crl new of !crl edit. Laat 'n waarde leeg, of gebruik -, om dit skoon te maak. --commands moet laaste kom.",
+        "Voeg hierdie by !crl new of !crl edit. Laat 'n filter leeg, of gebruik -, om dit skoon te maak. --commands moet laaste kom.",
       colOption: 'Opsie',
       colDesc: 'Betekenis',
       templates:
@@ -439,7 +439,7 @@ const TRANSLATION = {
         'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
         'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
         'Knoppies word as [label](!command) geskryf. Knoppiestyl wys hulle in Roll20 se pienk of in CRL se donker styl.',
-        "Versteek knoppiebevele keer dat spelers lees wat 'n knoppie doen: die knoppie dra net 'n kode en CRL hou die bevel. Die byskrif wys steeds, so laat ${total} daaruit om die totaal geheim te hou. Die blad se eie rol word nie verander nie. Navrae, @{selected|…} en @{target|…} in die bevel werk steeds wanneer hulle met &#64; in plaas van @ geskryf word.",
+        "Versteek knoppiebevele keer dat spelers lees wat 'n knoppie doen: die knoppie dra net 'n kode en CRL hou die bevel. Die byskrif wys steeds, so laat ${total} daaruit om die totaal geheim te hou. Die blad se eie rol word nie verander nie. Navrae, @{selected|…} en @{target|…} in die bevel werk steeds wanneer hulle met &#64; in plaas van @ en &#63; in plaas van ? geskryf word.",
         "CRL stuur self 'n versteekte bevel, so ander Mods sien dit asof dit van die API kom en nie van die speler nie. Vir SmartAoE, voeg --selectedID|${characterid} --playerID|${playerid} by.",
         "Wanneer die speler en die GM elk 'n knoppie kry, werk albei. Vir SmartAoE 1.5.0 of later, voeg --once|${rollid} by albei knoppies se bevele: die eerste klik plaas die effek, en wie later klik, word ingelig dat die knoppie nie meer beskikbaar is nie.",
         "Wanneer die speler wat gegooi het 'n GM is, word 'n fluisterboodskap aan daardie speler weggelaat as 'n fluisterboodskap aan gm dieselfde sê of dieselfde knoppies het.",

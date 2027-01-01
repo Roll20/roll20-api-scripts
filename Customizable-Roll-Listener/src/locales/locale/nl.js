@@ -258,7 +258,7 @@ const TRANSLATION = {
     menu: 'Toon de lijst met luisteraars.',
     new: 'Maak een luisteraar. Opties kunnen meteen worden toegevoegd.',
     show: 'Toon een luisteraar en zijn instellingen, met knoppen om ze te wijzigen.',
-    edit: 'Wijzig een luisteraar. Laat een waarde leeg (of gebruik -) om haar te wissen.',
+    edit: 'Wijzig een luisteraar. Laat een filter leeg (of gebruik -) om het te wissen.',
     commands:
       'Vervang de commando’s van een luisteraar. Alles na --commands wordt gebruikt, dus zet het als laatste.',
     enable: 'Zet een luisteraar aan of uit.',
@@ -384,7 +384,7 @@ const TRANSLATION = {
     options: {
       heading: 'Luisteraaropties',
       intro:
-        'Voeg deze toe aan !crl new of !crl edit. Laat een waarde leeg, of gebruik -, om haar te wissen. --commands moet als laatste komen.',
+        'Voeg deze toe aan !crl new of !crl edit. Laat een filter leeg, of gebruik -, om het te wissen. --commands moet als laatste komen.',
       colOption: 'Optie',
       colDesc: 'Betekenis',
       templates:
@@ -442,7 +442,7 @@ const TRANSLATION = {
         'Commando’s worden verstuurd als CRL, of als het personage dat gooide, zoals per luisteraar of in de instellingen is ingesteld. Andere mods zien commando’s van CRL als afkomstig van de API.',
         'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand aan wie het gevraagd kan worden.',
         'Knoppen schrijf je als [label](!command). Knopstijl tekent ze in het roze van Roll20 of in de donkere stijl van CRL.',
-        'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ schrijft.',
+        'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ en &#63; in plaats van ? schrijft.',
         'CRL verstuurt een verborgen commando zelf, dus andere Mods zien het als afkomstig van de API en niet van de speler. Voeg voor SmartAoE --selectedID|${characterid} --playerID|${playerid} toe.',
         'Als de speler en de GM elk een knop krijgen, werken ze allebei. Voeg voor SmartAoE 1.5.0 of nieuwer --once|${rollid} aan beide toe: de eerste klik plaatst het effect, en wie later klikt, krijgt te horen dat de knop niet meer beschikbaar is.',
         'Als de speler die gooide een GM is, wordt een fluisterbericht aan die speler weggelaten wanneer een fluisterbericht aan gm hetzelfde zegt of dezelfde knoppen heeft.',

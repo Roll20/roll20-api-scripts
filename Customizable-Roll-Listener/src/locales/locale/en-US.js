@@ -258,7 +258,7 @@ export default {
     menu: 'Show the list of listeners.',
     new: 'Make a listener. Options can be added straight away.',
     show: 'Show a listener and its settings, with buttons to change them.',
-    edit: 'Change a listener. Leave a value empty (or use -) to clear it.',
+    edit: 'Change a listener. Leave a filter empty (or use -) to clear it.',
     commands: 'Replace a listener’s commands. Everything after --commands is used, so put it last.',
     enable: 'Turn a listener on or off.',
     move: 'Move a listener earlier or later in the order listeners are checked.',
@@ -380,7 +380,7 @@ export default {
     options: {
       heading: 'Listener Options',
       intro:
-        'Add these to !crl new or !crl edit. Leave a value empty, or use -, to clear it. --commands must come last.',
+        'Add these to !crl new or !crl edit. Leave a filter empty, or use -, to clear it. --commands must come last.',
       colOption: 'Option',
       colDesc: 'Meaning',
       templates:
@@ -438,7 +438,7 @@ export default {
         'Commands are sent as CRL, or as the character who rolled, as set per listener or in the settings. Other mods see commands sent by CRL as coming from the API.',
         'Commands can use inline rolls, roll templates, @{Character|attribute} and %{Character|ability}. Selected-token references (@{selected|…}) and queries (?{…}) do not work, because there is no one to ask.',
         'Buttons are written [label](!command). Button style draws them in Roll20’s pink or in CRL’s dark style.',
-        'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @.',
+        'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @ and &#63; in place of ?.',
         'CRL sends a hidden command itself, so other Mods see it as coming from the API and not from the player. For SmartAoE, add --selectedID|${characterid} --playerID|${playerid}.',
         'When the player and the GM each get a button, both work. For SmartAoE 1.5.0 or later, add --once|${rollid} to both: the first click places the effect, and a later one is told that the button is no longer available.',
         'When the player who rolled is a GM, a whisper to that player is left out if a whisper to gm says the same or has the same buttons.',

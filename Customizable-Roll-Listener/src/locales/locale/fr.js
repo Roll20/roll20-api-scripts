@@ -261,7 +261,7 @@ const TRANSLATION = {
     menu: 'Affiche la liste des écouteurs.',
     new: 'Crée un écouteur. Des options peuvent être ajoutées directement.',
     show: 'Affiche un écouteur et ses réglages, avec des boutons pour les modifier.',
-    edit: 'Modifie un écouteur. Laissez une valeur vide (ou utilisez -) pour l’effacer.',
+    edit: 'Modifie un écouteur. Laissez un filtre vide (ou utilisez -) pour l’effacer.',
     commands:
       'Remplace les commandes d’un écouteur. Tout ce qui suit --commands est utilisé, placez-le donc en dernier.',
     enable: 'Active ou désactive un écouteur.',
@@ -388,7 +388,7 @@ const TRANSLATION = {
     options: {
       heading: 'Options des écouteurs',
       intro:
-        'Ajoutez-les à !crl new ou !crl edit. Laissez une valeur vide, ou utilisez -, pour l’effacer. --commands doit venir en dernier.',
+        'Ajoutez-les à !crl new ou !crl edit. Laissez un filtre vide, ou utilisez -, pour l’effacer. --commands doit venir en dernier.',
       colOption: 'Option',
       colDesc: 'Signification',
       templates:
@@ -446,7 +446,7 @@ const TRANSLATION = {
         'Les commandes sont envoyées au nom de CRL, ou du personnage qui a lancé, selon le réglage de l’écouteur ou des paramètres. Les autres mods voient les commandes envoyées par CRL comme provenant de l’API.',
         'Les commandes peuvent utiliser des jets en ligne, des modèles de jet, @{Character|attribute} et %{Character|ability}. Les références au jeton sélectionné (@{selected|…}) et les requêtes (?{…}) ne fonctionnent pas, car personne n’est là pour répondre.',
         'Les boutons s’écrivent [label](!command). Style des boutons les affiche dans le rose de Roll20 ou dans le style sombre de CRL.',
-        'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @.',
+        'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @ et &#63; à la place de ?.',
         'CRL envoie lui-même une commande masquée : les autres mods la voient donc comme venant de l’API et non du joueur. Pour SmartAoE, ajoutez --selectedID|${characterid} --playerID|${playerid}.',
         'Quand le joueur et le MJ reçoivent chacun un bouton, les deux fonctionnent. Pour SmartAoE 1.5.0 ou version ultérieure, ajoutez --once|${rollid} aux deux : le premier clic place l’effet, et toute personne qui clique ensuite est prévenue que le bouton n’est plus disponible.',
         'Quand le joueur qui a lancé les dés est un MJ, un message chuchoté à ce joueur est omis si un message chuchoté à gm dit la même chose ou contient les mêmes boutons.',

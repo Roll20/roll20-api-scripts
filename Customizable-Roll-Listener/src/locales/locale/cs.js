@@ -257,7 +257,7 @@ const TRANSLATION = {
     menu: 'Zobrazit seznam posluchačů.',
     new: 'Vytvořit posluchače. Volby lze přidat rovnou.',
     show: 'Zobrazit posluchače a jeho nastavení s tlačítky pro jejich změnu.',
-    edit: 'Změnit posluchače. Hodnotu vymažete tak, že ji necháte prázdnou (nebo použijete -).',
+    edit: 'Změnit posluchače. Filtr vymažete tak, že ho necháte prázdný (nebo použijete -).',
     commands:
       'Nahradit příkazy posluchače. Použije se vše za --commands, proto tuto volbu dejte na konec.',
     enable: 'Zapnout nebo vypnout posluchače.',
@@ -381,7 +381,7 @@ const TRANSLATION = {
     options: {
       heading: 'Volby posluchače',
       intro:
-        'Přidejte je k !crl new nebo !crl edit. Hodnotu vymažete tak, že ji necháte prázdnou nebo použijete -. --commands musí být poslední.',
+        'Přidejte je k !crl new nebo !crl edit. Filtr vymažete tak, že ho necháte prázdný nebo použijete -. --commands musí být poslední.',
       colOption: 'Volba',
       colDesc: 'Význam',
       templates:
@@ -439,7 +439,7 @@ const TRANSLATION = {
         'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
         'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
         'Tlačítka se zapisují jako [label](!command). Styl tlačítek je vykreslí růžově jako v Roll20, nebo v tmavém stylu CRL.',
-        'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64;.',
+        'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64; a místo ? napíšete &#63;.',
         'Skrytý příkaz odesílá samo CRL, takže ho jiné mody vidí, jako by přišel z API, a ne od hráče. Pro SmartAoE přidejte --selectedID|${characterid} --playerID|${playerid}.',
         'Když hráč i PJ dostanou každý své tlačítko, fungují obě. Pro SmartAoE 1.5.0 nebo novější přidejte k oběma --once|${rollid}: první kliknutí efekt umístí a kdo klikne později, dostane zprávu, že tlačítko už není dostupné.',
         'Když je hráč, který házel, zároveň PJ, zpráva šeptaná tomuto hráči se vynechá, pokud zpráva šeptaná gm říká totéž nebo má stejná tlačítka.',

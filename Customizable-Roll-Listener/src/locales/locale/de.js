@@ -257,7 +257,7 @@ const TRANSLATION = {
     menu: 'Zeigt die Liste der Listener.',
     new: 'Erstellt einen Listener. Optionen können direkt angegeben werden.',
     show: 'Zeigt einen Listener und seine Einstellungen mit Schaltflächen zum Ändern.',
-    edit: 'Ändert einen Listener. Lass einen Wert leer (oder nutze -), um ihn zu löschen.',
+    edit: 'Ändert einen Listener. Lass einen Filter leer (oder nutze -), um ihn zu löschen.',
     commands:
       'Ersetzt die Befehle eines Listeners. Alles nach --commands wird verwendet, also setze es ans Ende.',
     enable: 'Schaltet einen Listener ein oder aus.',
@@ -383,7 +383,7 @@ const TRANSLATION = {
     options: {
       heading: 'Listener-Optionen',
       intro:
-        'Hänge diese an !crl new oder !crl edit an. Lass einen Wert leer oder nutze -, um ihn zu löschen. --commands muss am Ende stehen.',
+        'Hänge diese an !crl new oder !crl edit an. Lass einen Filter leer oder nutze -, um ihn zu löschen. --commands muss am Ende stehen.',
       colOption: 'Option',
       colDesc: 'Bedeutung',
       templates:
@@ -443,7 +443,7 @@ const TRANSLATION = {
         'Befehle werden als CRL oder als der würfelnde Charakter gesendet, je nach Listener oder Einstellungen. Andere Mods sehen von CRL gesendete Befehle als von der API kommend.',
         'Befehle können Inline-Würfe, Wurfvorlagen, @{Character|attribute} und %{Character|ability} verwenden. Verweise auf ausgewählte Token (@{selected|…}) und Abfragen (?{…}) funktionieren nicht, da niemand gefragt werden kann.',
         'Schaltflächen schreibst du als [label](!command). Schaltflächenstil zeichnet sie im Rosa von Roll20 oder im dunklen Stil von CRL.',
-        'Schaltflächenbefehle verbergen verhindert, dass Spieler lesen, was eine Schaltfläche tut: Die Schaltfläche enthält nur einen Code und CRL behält den Befehl. Die Beschriftung bleibt sichtbar, also lass ${total} dort weg, um die Summe geheim zu halten. Der Wurf des Bogens selbst bleibt unverändert. Abfragen, @{selected|…} und @{target|…} im Befehl funktionieren weiterhin, wenn du sie mit &#64; statt @ schreibst.',
+        'Schaltflächenbefehle verbergen verhindert, dass Spieler lesen, was eine Schaltfläche tut: Die Schaltfläche enthält nur einen Code und CRL behält den Befehl. Die Beschriftung bleibt sichtbar, also lass ${total} dort weg, um die Summe geheim zu halten. Der Wurf des Bogens selbst bleibt unverändert. Abfragen, @{selected|…} und @{target|…} im Befehl funktionieren weiterhin, wenn du sie mit &#64; statt @ und &#63; statt ? schreibst.',
         'CRL sendet einen verborgenen Befehl selbst, daher sehen andere Mods ihn als von der API und nicht vom Spieler kommend. Füge für SmartAoE --selectedID|${characterid} --playerID|${playerid} hinzu.',
         'Wenn der Spieler und die SL je eine Schaltfläche erhalten, funktionieren beide. Füge für SmartAoE 1.5.0 oder neuer bei beiden --once|${rollid} hinzu: Der erste Klick platziert den Effekt, und wer später klickt, erfährt, dass die Schaltfläche nicht mehr verfügbar ist.',
         'Ist der würfelnde Spieler eine SL, entfällt eine geflüsterte Nachricht an ihn, wenn eine geflüsterte Nachricht an gm dasselbe sagt oder dieselben Schaltflächen hat.',

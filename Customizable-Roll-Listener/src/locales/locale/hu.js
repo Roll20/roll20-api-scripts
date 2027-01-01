@@ -259,7 +259,7 @@ const TRANSLATION = {
     menu: 'A figyelők listájának megjelenítése.',
     new: 'Figyelő létrehozása. Opciók rögtön megadhatók.',
     show: 'Egy figyelő és beállításai megjelenítése, módosítógombokkal.',
-    edit: 'Figyelő módosítása. Érték törléséhez hagyja üresen (vagy írjon -).',
+    edit: 'Figyelő módosítása. Szűrő törléséhez hagyja üresen (vagy írjon -).',
     commands:
       'Egy figyelő parancsainak cseréje. A --commands utáni teljes szöveg parancs lesz, ezért ez legyen az utolsó.',
     enable: 'Figyelő be- vagy kikapcsolása.',
@@ -385,7 +385,7 @@ const TRANSLATION = {
     options: {
       heading: 'Figyelőopciók',
       intro:
-        'Ezeket a !crl new vagy a !crl edit után adhatja meg. Érték törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
+        'Ezeket a !crl new vagy a !crl edit után adhatja meg. Szűrő törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
       colOption: 'Opció',
       colDesc: 'Jelentés',
       templates:
@@ -443,7 +443,7 @@ const TRANSLATION = {
         'A parancsok a CRL vagy a dobó karakter nevében mennek el, a figyelő vagy a beállítások szerint. Más modok a CRL által küldött parancsokat az API-tól érkezőnek látják.',
         'A parancsokban használhatók beágyazott dobások, dobássablonok, @{Character|attribute} és %{Character|ability}. A kijelölt tokenre mutató hivatkozások (@{selected|…}) és a lekérdezések (?{…}) nem működnek, mert nincs kitől kérdezni.',
         'A gombok formája [label](!command). A Gombok stílusa beállítás a Roll20 rózsaszínjével vagy a CRL sötét stílusával jeleníti meg őket.',
-        'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64; szerepel.',
+        'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64;, a ? helyett pedig &#63; szerepel.',
         'A rejtett parancsot maga a CRL küldi el, ezért más modok az API-tól érkezőnek látják, nem a játékostól. A SmartAoE használatához adja hozzá ezt: --selectedID|${characterid} --playerID|${playerid}.',
         'Ha a játékos és a KM is kap egy-egy gombot, mindkettő működik. A SmartAoE 1.5.0 vagy újabb verziójához adja hozzá mindkettőhöz ezt: --once|${rollid}. Az első kattintás elhelyezi az effektet, aki pedig később kattint, értesítést kap, hogy a gomb már nem használható.',
         'Ha a dobó játékos KM, a neki szóló suttogás elmarad, ha egy gm címzettnek szóló suttogás ugyanazt tartalmazza, vagy ugyanazok a gombok vannak benne.',

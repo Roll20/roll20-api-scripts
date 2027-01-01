@@ -259,7 +259,7 @@ const TRANSLATION = {
     menu: "Mostra l'elenco dei listener.",
     new: 'Crea un listener. Le opzioni si possono aggiungere subito.',
     show: 'Mostra un listener e le sue impostazioni, con pulsanti per modificarle.',
-    edit: 'Modifica un listener. Lascia un valore vuoto (o usa -) per cancellarlo.',
+    edit: 'Modifica un listener. Lascia un filtro vuoto (o usa -) per cancellarlo.',
     commands:
       'Sostituisci i comandi di un listener. Viene usato tutto ciò che segue --commands, quindi mettilo per ultimo.',
     enable: 'Attiva o disattiva un listener.',
@@ -384,7 +384,7 @@ const TRANSLATION = {
     options: {
       heading: 'Opzioni dei listener',
       intro:
-        'Aggiungile a !crl new o !crl edit. Lascia un valore vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
+        'Aggiungile a !crl new o !crl edit. Lascia un filtro vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
       colOption: 'Opzione',
       colDesc: 'Significato',
       templates:
@@ -443,7 +443,7 @@ const TRANSLATION = {
         "I comandi vengono inviati come CRL, o come il personaggio che ha tirato, secondo l'impostazione del listener o quella generale. Gli altri mod vedono i comandi inviati da CRL come provenienti dall'API.",
         "I comandi possono usare tiri inline, template di tiro, @{Character|attribute} e %{Character|ability}. I riferimenti al token selezionato (@{selected|…}) e le richieste (?{…}) non funzionano, perché non c'è nessuno a cui chiedere.",
         'I pulsanti si scrivono [label](!command). Stile dei pulsanti li mostra nel rosa di Roll20 o nello stile scuro di CRL.',
-        "Nascondi i comandi dei pulsanti impedisce ai giocatori di leggere cosa fa un pulsante: il pulsante contiene solo un codice e CRL conserva il comando. L'etichetta resta visibile, quindi non metterci ${total} se vuoi tenere segreto il totale. Il tiro della scheda stessa non cambia. Le richieste, @{selected|…} e @{target|…} nel comando funzionano ancora se scritti con &#64; al posto di @.",
+        "Nascondi i comandi dei pulsanti impedisce ai giocatori di leggere cosa fa un pulsante: il pulsante contiene solo un codice e CRL conserva il comando. L'etichetta resta visibile, quindi non metterci ${total} se vuoi tenere segreto il totale. Il tiro della scheda stessa non cambia. Le richieste, @{selected|…} e @{target|…} nel comando funzionano ancora se scritti con &#64; al posto di @ e &#63; al posto di ?.",
         "CRL invia da sé i comandi nascosti, quindi gli altri mod li vedono come provenienti dall'API e non dal giocatore. Per SmartAoE, aggiungi --selectedID|${characterid} --playerID|${playerid}.",
         "Quando il giocatore e il GM ricevono un pulsante ciascuno, funzionano entrambi. Per SmartAoE 1.5.0 o successivo, aggiungi --once|${rollid} a entrambi: il primo clic piazza l'effetto, e chi fa clic dopo viene avvisato che il pulsante non è più disponibile.",
         'Quando il giocatore che ha tirato è un GM, un sussurro a quel giocatore viene omesso se un sussurro a gm dice la stessa cosa o ha gli stessi pulsanti.',

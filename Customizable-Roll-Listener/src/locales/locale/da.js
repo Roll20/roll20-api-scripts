@@ -254,7 +254,7 @@ const TRANSLATION = {
     menu: 'Vis listen over lyttere.',
     new: 'Opret en lytter. Valgmuligheder kan tilføjes med det samme.',
     show: 'Vis en lytter og dens indstillinger med knapper til at ændre dem.',
-    edit: 'Ændr en lytter. Lad en værdi være tom (eller brug -) for at rydde den.',
+    edit: 'Ændr en lytter. Lad et filter være tomt (eller brug -) for at rydde det.',
     commands: 'Erstat en lytters kommandoer. Alt efter --commands bruges, så sæt det sidst.',
     enable: 'Slå en lytter til eller fra.',
     move: 'Flyt en lytter frem eller tilbage i den rækkefølge, lyttere tjekkes i.',
@@ -376,7 +376,7 @@ const TRANSLATION = {
     options: {
       heading: 'Valgmuligheder for lyttere',
       intro:
-        'Tilføj disse til !crl new eller !crl edit. Lad en værdi være tom, eller brug -, for at rydde den. --commands skal komme sidst.',
+        'Tilføj disse til !crl new eller !crl edit. Lad et filter være tomt, eller brug -, for at rydde det. --commands skal komme sidst.',
       colOption: 'Valgmulighed',
       colDesc: 'Betydning',
       templates:
@@ -435,7 +435,7 @@ const TRANSLATION = {
         'Kommandoer sendes som CRL eller som den figur, der slog, alt efter hvad der er valgt for lytteren eller i indstillingerne. Andre mods ser kommandoer sendt af CRL, som om de kommer fra API’et.',
         'Kommandoer kan bruge inline-slag, slagskabeloner, @{Character|attribute} og %{Character|ability}. Referencer til valgt token (@{selected|…}) og forespørgsler (?{…}) virker ikke, fordi der ikke er nogen at spørge.',
         'Knapper skrives som [label](!command). Knapstil tegner dem i Roll20’s lyserøde eller i CRL’s mørke stil.',
-        'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @.',
+        'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @ og &#63; i stedet for ?.',
         'CRL sender selv en skjult kommando, så andre Mods ser den, som om den kommer fra API’et og ikke fra spilleren. Til SmartAoE skal du tilføje --selectedID|${characterid} --playerID|${playerid}.',
         'Når spilleren og GM’en hver får en knap, virker begge. Til SmartAoE 1.5.0 eller nyere skal du tilføje --once|${rollid} til begge: Det første klik placerer effekten, og den, der klikker senere, får besked om, at knappen ikke længere er tilgængelig.',
         'Når spilleren, der slog, er GM, udelades en hvisket besked til den spiller, hvis en hvisket besked til gm siger det samme eller har de samme knapper.',

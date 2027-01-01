@@ -261,7 +261,7 @@ const TRANSLATION = {
     menu: 'Mostra la llista d’oients.',
     new: 'Crea un oient. Les opcions es poden afegir de seguida.',
     show: 'Mostra un oient i la seva configuració, amb botons per canviar-la.',
-    edit: 'Canvia un oient. Deixa un valor buit (o fes servir -) per esborrar-lo.',
+    edit: 'Canvia un oient. Deixa un filtre buit (o fes servir -) per esborrar-lo.',
     commands:
       'Substitueix les ordres d’un oient. S’utilitza tot el que hi ha després de --commands, així que posa-ho al final.',
     enable: 'Activa o desactiva un oient.',
@@ -387,7 +387,7 @@ const TRANSLATION = {
     options: {
       heading: 'Opcions dels oients',
       intro:
-        'Afegeix-les a !crl new o !crl edit. Deixa un valor buit, o fes servir -, per esborrar-lo. --commands ha d’anar al final.',
+        'Afegeix-les a !crl new o !crl edit. Deixa un filtre buit, o fes servir -, per esborrar-lo. --commands ha d’anar al final.',
       colOption: 'Opció',
       colDesc: 'Significat',
       templates:
@@ -445,7 +445,7 @@ const TRANSLATION = {
         'Les ordres s’envien com a CRL, o com el personatge que ha tirat, segons el que s’hagi definit per a cada oient o a la configuració. Els altres mods veuen les ordres enviades per CRL com si vinguessin de l’API.',
         'Les ordres poden fer servir tirades en línia, plantilles de tirada, @{Character|attribute} i %{Character|ability}. Les referències a fitxes seleccionades (@{selected|…}) i les consultes (?{…}) no funcionen, perquè no hi ha ningú a qui preguntar.',
         'Els botons s’escriuen [label](!command). Estil dels botons els mostra amb el rosa de Roll20 o amb l’estil fosc de CRL.',
-        'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @.',
+        'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @ i &#63; en lloc de ?.',
         'CRL envia ell mateix les ordres amagades, així que els altres mods les veuen com si vinguessin de l’API i no del jugador. Per a SmartAoE, afegeix-hi --selectedID|${characterid} --playerID|${playerid}.',
         'Quan el jugador i el DJ reben un botó cadascun, tots dos funcionen. Per a SmartAoE 1.5.0 o posterior, afegeix --once|${rollid} a tots dos: el primer clic col·loca l’efecte, i a qui faci clic més tard se li diu que el botó ja no està disponible.',
         'Quan el jugador que ha tirat és un DJ, s’omet un xiuxiueig a aquest jugador si un xiuxiueig a gm diu el mateix o té els mateixos botons.',
