@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.5.0
- * Built: 2027-01-01T16:11:09.999Z
+ * Built: 2027-01-01T16:21:55.926Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem getComputed setComputed setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -849,7 +849,7 @@ const SmartAoEMod = (() => {
             "Gebruik die Mod Script Sandbox v1.5. Reddingsgooie, skadetipe-eienskappe, `--ignore` en `--resource` lees die 2024-blad; towerspreukgleuwe (`lvlN_slots_expended`) tel op tot `lvlN_slots_total`. Magic Resistance kom van 'n vermoë met daardie naam. Skade aan ’n balk wat aan die karakterblad se trefpunte (`hp`) gekoppel is, verander ook die blad. As die trefpunte nog nooit op die blad verander is nie, verander Roll20 net die balk: verander hulle een keer daar.",
           ],
           [
-            'Spelerkarakter of NPC?',
+            'Spelerkarakter of NPC',
             'Met “Net NPC’s” volg SmartAoE die karakterblad. ’n D&D- of Pathfinder-karakter is ’n NPC wanneer sy blad op NPC gestel is, en op die 2024-blad ook wanneer dit ’n uitdagingsgradering het. As die blad dit nie sê nie, is ’n karakter wat geen speler beheer nie ’n NPC.',
           ],
           [
@@ -1550,7 +1550,7 @@ const SmartAoEMod = (() => {
             'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen el full de personatge 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom. El dany a una barra enllaçada amb els punts de vida del full (`hp`) també canvia el full. Si els punts de vida no s’han canviat mai al full, Roll20 només canvia la barra: canvia’ls-hi un cop.',
           ],
           [
-            'Personatge jugador o PNJ?',
+            'Personatge jugador o PNJ',
             'Amb «Només els PNJ», SmartAoE es guia pel full. Un personatge de D&D o Pathfinder és un PNJ quan el seu full està configurat com a PNJ i, al full de 2024, també quan té un valor de desafiament. Si el full no ho indica, un personatge que no controla cap jugador és un PNJ.',
           ],
           [
@@ -2172,7 +2172,7 @@ const SmartAoEMod = (() => {
             '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。對連結到角色卡生命值（`hp`）的數值條造成傷害時，角色卡也會一併更新。如果從未在角色卡上更改過生命值，Roll20 只會更改數值條：請先在角色卡上更改一次。',
           ],
           [
-            '玩家角色還是 NPC？',
+            '玩家角色還是 NPC',
             '選擇「僅 NPC」時，SmartAoE 依角色卡判斷。D&D 或 Pathfinder 角色的角色卡設為 NPC 時就是 NPC；在 2024 角色卡上，有挑戰等級的也是 NPC。角色卡上看不出來時，沒有玩家控制的角色就是 NPC。',
           ],
           [
@@ -2841,7 +2841,7 @@ const SmartAoEMod = (() => {
             'Použij Mod Script Sandbox v1.5. Záchranné hody, atributy typů zranění, `--ignore` a `--resource` čtou deník 2024; pozice kouzel (`lvlN_slots_expended`) přičítají až k `lvlN_slots_total`. Odolnost vůči magii pochází ze schopnosti toho názvu. Zranění na ukazateli propojeném s životy na deníku (`hp`) změní i deník. Pokud se životy na deníku ještě nikdy neměnily, Roll20 změní jen ukazatel: jednou je tam změň.',
           ],
           [
-            'Postava hráče, nebo NPC?',
+            'Postava hráče, nebo NPC',
             'Při volbě „Jen NPC“ se SmartAoE řídí deníkem. Postava z D&D nebo Pathfinderu je NPC, když je její deník nastavený na NPC, a na deníku 2024 také když má nebezpečnost. Když to deník neříká, je NPC postava, kterou neovládá žádný hráč.',
           ],
           [
@@ -3525,7 +3525,7 @@ const SmartAoEMod = (() => {
             'Brug Mod Script Sandbox v1.5. Redningskast, skadetype-attributter, `--ignore` og `--resource` læser 2024-arket; besværgelsespladser (`lvlN_slots_expended`) tæller op til `lvlN_slots_total`. Magic Resistance kommer fra en egenskab med det navn. Skade på en bjælke, der er knyttet til arkets hit points (`hp`), ændrer også arket. Hvis de aldrig er blevet ændret på arket, ændrer Roll20 kun bjælken: ret dem dér én gang.',
           ],
           [
-            'Spillerkarakter eller NPC?',
+            'Spillerkarakter eller NPC',
             'Med “Kun NPC’er” går SmartAoE ud fra arket. En karakter fra D&D eller Pathfinder er en NPC, når arket er sat til NPC, og på 2024-arket også når den har en udfordringsgrad. Siger arket det ikke, er en karakter, som ingen spiller styrer, en NPC.',
           ],
           [
@@ -4222,7 +4222,7 @@ const SmartAoEMod = (() => {
             'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spellslots (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam. Schade aan een balk die aan de hitpoints van het blad (`hp`) is gekoppeld, past ook het blad aan. Zijn de hitpoints nog nooit op het blad gewijzigd, dan past Roll20 alleen de balk aan: wijzig ze daar één keer.',
           ],
           [
-            'Spelerpersonage of NPC?',
+            'Spelerpersonage of NPC',
             'Met “Alleen NPC’s” gaat SmartAoE af op het blad. Een personage uit D&D of Pathfinder is een NPC als het blad op NPC staat, en op het 2024-blad ook als het een uitdagingsgraad heeft. Zegt het blad het niet, dan is een personage dat geen speler bestuurt een NPC.',
           ],
           [
@@ -4895,7 +4895,7 @@ const SmartAoEMod = (() => {
             'Use the Mod Script Sandbox v1.5. Saves, damage-type attributes, `--ignore` and `--resource` read the 2024 sheet; spell slots (`lvlN_slots_expended`) count up to `lvlN_slots_total`. Magic Resistance comes from a feature of that name. Damage to a bar linked to the sheet’s hit points (`hp`) changes the sheet too. If its hit points have never been changed on the sheet, Roll20 changes only the bar: change them there once.',
           ],
           [
-            'Player character or NPC?',
+            'Player character or NPC',
             'With “NPCs only”, SmartAoE goes by the sheet. A D&D or Pathfinder character is an NPC when its sheet is set to NPC, and on the 2024 sheet also when it has a challenge rating. Where the sheet doesn’t say, a character that no player controls is an NPC.',
           ],
           [
@@ -5575,7 +5575,7 @@ const SmartAoEMod = (() => {
             'Käytä Mod Script Sandbox v1.5:tä. Pelastusheitot, vahinkotyyppien attribuutit, `--ignore` ja `--resource` lukevat 2024-lomaketta; loitsupaikat (`lvlN_slots_expended`) laskevat ylös arvoon `lvlN_slots_total`. Magic Resistance tulee samannimisestä piirteestä. Vahinko palkkiin, joka on linkitetty lomakkeen osumapisteisiin (`hp`), muuttaa myös lomaketta. Jos osumapisteitä ei ole koskaan muutettu lomakkeella, Roll20 muuttaa vain palkkia: muuta ne siellä kerran.',
           ],
           [
-            'Pelaajahahmo vai NPC?',
+            'Pelaajahahmo vai NPC',
             'Valinnalla ”Vain NPC:t” SmartAoE katsoo lomaketta. D&D- tai Pathfinder-hahmo on NPC, kun sen lomake on asetettu NPC:ksi, ja 2024-lomakkeella myös silloin, kun sillä on haastetaso. Jos lomake ei kerro sitä, NPC on hahmo, jota kukaan pelaaja ei ohjaa.',
           ],
           [
@@ -6270,7 +6270,7 @@ const SmartAoEMod = (() => {
             'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) montent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom. Les dégâts sur une barre liée aux points de vie de la fiche (`hp`) changent aussi la fiche. Si les points de vie n’ont jamais été modifiés sur la fiche, Roll20 ne change que la barre : modifiez-les-y une fois.',
           ],
           [
-            'Personnage joueur ou PNJ ?',
+            'Personnage joueur ou PNJ',
             'Avec « Les PNJ seulement », SmartAoE se fie à la fiche. Un personnage de D&D ou de Pathfinder est un PNJ quand sa fiche est réglée sur PNJ et, sur la fiche 2024, aussi quand il a un facteur de puissance. Si la fiche ne le dit pas, un personnage qu’aucun joueur ne contrôle est un PNJ.',
           ],
           [
@@ -6966,7 +6966,7 @@ const SmartAoEMod = (() => {
             'Verwende die Mod Script Sandbox v1.5. Rettungswürfe, Schadensart-Attribute, `--ignore` und `--resource` lesen den 2024-Bogen; Zauberplätze (`lvlN_slots_expended`) zählen bis `lvlN_slots_total` hoch. Magieresistenz kommt von einem gleichnamigen Merkmal. Schaden an einer Leiste, die mit den Trefferpunkten des Bogens (`hp`) verknüpft ist, ändert auch den Bogen. Wurden die Trefferpunkte noch nie auf dem Bogen geändert, ändert Roll20 nur die Leiste: Ändere sie dort einmal.',
           ],
           [
-            'Spielercharakter oder NSC?',
+            'Spielercharakter oder NSC',
             'Mit „Nur NSC“ richtet sich SmartAoE nach dem Bogen. Ein Charakter aus D&D oder Pathfinder ist ein NSC, wenn sein Bogen auf NSC gestellt ist, und auf dem 2024-Bogen auch, wenn er einen Herausforderungsgrad hat. Sagt der Bogen nichts dazu, ist ein Charakter, den kein Spieler steuert, ein NSC.',
           ],
           [
@@ -7664,7 +7664,7 @@ const SmartAoEMod = (() => {
             'Χρησιμοποιήστε το Mod Script Sandbox v1.5. Οι ρίψεις σωτηρίας, τα χαρακτηριστικά τύπων ζημιάς, το `--ignore` και το `--resource` διαβάζουν το φύλλο 2024· οι θέσεις ξορκιών (`lvlN_slots_expended`) μετράνε ως το `lvlN_slots_total`. Η Magic Resistance (αντίσταση στη μαγεία) διαβάζεται από ικανότητα με αυτό το όνομα. Η ζημιά σε μπάρα συνδεδεμένη με τους πόντους ζωής του φύλλου (`hp`) αλλάζει και το φύλλο. Αν οι πόντοι ζωής δεν έχουν αλλάξει ποτέ στο φύλλο, το Roll20 αλλάζει μόνο την μπάρα: άλλαξέ τους εκεί μία φορά.',
           ],
           [
-            'Χαρακτήρας παίκτη ή NPC;',
+            'Χαρακτήρας παίκτη ή NPC',
             'Με «Μόνο NPC», το SmartAoE ακολουθεί το φύλλο. Ένας χαρακτήρας του D&D ή του Pathfinder είναι NPC όταν το φύλλο του είναι ρυθμισμένο σε NPC, και στο φύλλο 2024 επίσης όταν έχει βαθμό πρόκλησης. Αν το φύλλο δεν το λέει, NPC είναι ο χαρακτήρας που δεν ελέγχει κανένας παίκτης.',
           ],
           [
@@ -8317,7 +8317,7 @@ const SmartAoEMod = (() => {
             'השתמשו ב-Mod Script Sandbox v1.5. גלגולי הצלה, תכונות סוגי נזק, `--ignore` ו-`--resource` קוראים את גיליון 2024; משבצות לחש (`lvlN_slots_expended`) עולות עד `lvlN_slots_total`. Magic Resistance נלקח מיכולת בשם הזה. נזק לפס שמקושר לנקודות הפגיעה שבגיליון (`hp`) משנה גם את הגיליון. אם נקודות הפגיעה מעולם לא שונו בגיליון, Roll20 משנה רק את הפס: שנו אותן שם פעם אחת.',
           ],
           [
-            'דמות שחקן או דמות מנחה?',
+            'דמות שחקן או דמות מנחה',
             'באפשרות ״דמויות מנחה בלבד״ SmartAoE הולך לפי הגיליון. דמות של D&D או של Pathfinder היא דמות מנחה כשהגיליון שלה מוגדר כ-NPC, ובגיליון 2024 גם כשיש לה דרגת אתגר. אם הגיליון לא אומר, דמות שאף שחקן לא שולט בה היא דמות מנחה.',
           ],
           [
@@ -9004,7 +9004,7 @@ const SmartAoEMod = (() => {
             'Használd a Mod Script Sandbox v1.5-öt. A mentődobások, a sebzéstípus-attribútumok, a `--ignore` és a `--resource` a 2024-es lapról olvas; a varázslathelyek (`lvlN_slots_expended`) `lvlN_slots_total`-ig számolnak. A Magic Resistance az ilyen nevű képességből jön. A karakterlap életerőpontjaihoz (`hp`) kapcsolt sáv sebzése a lapot is módosítja. Ha az életerőpontok még soha nem változtak a lapon, a Roll20 csak a sávot módosítja: írd át őket ott egyszer.',
           ],
           [
-            'Játékoskarakter vagy NJK?',
+            'Játékoskarakter vagy NJK',
             'A „Csak NJK-k” választásakor a SmartAoE a karakterlapot nézi. Egy D&D- vagy Pathfinder-karakter akkor NJK, ha a lapja NJK-ra van állítva, a 2024-es lapon pedig akkor is, ha van kihívási értéke. Ha a lap nem mondja meg, az a karakter NJK, akit egyetlen játékos sem irányít.',
           ],
           [
@@ -9704,7 +9704,7 @@ const SmartAoEMod = (() => {
             'Usa la Mod Script Sandbox v1.5. Tiri salvezza, attributi dei tipi di danno, `--ignore` e `--resource` leggono la scheda 2024; gli slot incantesimo (`lvlN_slots_expended`) salgono fino a `lvlN_slots_total`. La Resistenza alla magia deriva da un privilegio con quel nome. I danni a una barra collegata ai punti ferita della scheda (`hp`) cambiano anche la scheda. Se i punti ferita non sono mai stati cambiati sulla scheda, Roll20 cambia solo la barra: modificali lì una volta.',
           ],
           [
-            'Personaggio giocante o PNG?',
+            'Personaggio giocante o PNG',
             'Con «Solo i PNG» SmartAoE si basa sulla scheda. Un personaggio di D&D o Pathfinder è un PNG quando la sua scheda è impostata su PNG e, sulla scheda 2024, anche quando ha un grado di sfida. Se la scheda non lo dice, è un PNG il personaggio che nessun giocatore controlla.',
           ],
           [
@@ -11019,7 +11019,7 @@ const SmartAoEMod = (() => {
             'Mod Script Sandbox v1.5를 쓰세요. 내성, 피해 유형 속성, `--ignore`와 `--resource`는 2024 시트를 읽습니다. 주문 슬롯(`lvlN_slots_expended`)은 `lvlN_slots_total`까지 늘어납니다. 마법 저항은 같은 이름의 특징에서 가져옵니다. 시트의 HP(`hp`)에 연결된 바에 피해를 주면 시트도 바뀝니다. 시트에서 HP를 한 번도 바꾼 적이 없으면 Roll20은 바만 바꿉니다. 시트에서 한 번 바꿔 주세요.',
           ],
           [
-            '플레이어 캐릭터인가, NPC인가?',
+            '플레이어 캐릭터인가, NPC인가',
             '“NPC만”을 고르면 SmartAoE는 시트를 보고 판단합니다. D&D나 Pathfinder 캐릭터는 시트가 NPC로 설정되어 있으면 NPC이고, 2024 시트에서는 도전 지수가 있어도 NPC입니다. 시트로 알 수 없으면 어떤 플레이어도 조종하지 않는 캐릭터가 NPC입니다.',
           ],
           [
@@ -11694,7 +11694,7 @@ const SmartAoEMod = (() => {
             'Używaj Mod Script Sandbox v1.5. Rzuty obronne, atrybuty typów obrażeń, `--ignore` i `--resource` odczytują kartę 2024; komórki czarów (`lvlN_slots_expended`) liczą w górę do `lvlN_slots_total`. Odporność na magię pochodzi z cechy o tej nazwie. Obrażenia na pasku połączonym z punktami wytrzymałości na karcie (`hp`) zmieniają też kartę. Jeśli nigdy nie zmieniano ich na karcie, Roll20 zmienia tylko pasek: zmień je tam raz.',
           ],
           [
-            'Postać gracza czy BN?',
+            'Postać gracza czy BN',
             'Przy „Tylko BN” SmartAoE kieruje się kartą. Postać z D&D lub Pathfindera to BN, gdy jej karta jest ustawiona jako BN, a na karcie 2024 także wtedy, gdy ma skalę wyzwania. Jeśli karta tego nie podaje, BN to postać, której nie kontroluje żaden gracz.',
           ],
           [
@@ -12389,7 +12389,7 @@ const SmartAoEMod = (() => {
             'Use a Mod Script Sandbox v1.5. Os testes de resistência, os atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; os espaços de feitiço (`lvlN_slots_expended`) contam até `lvlN_slots_total`. A Resistência à Magia vem de uma característica com esse nome. O dano numa barra ligada aos pontos de vida da ficha (`hp`) também altera a ficha. Se os pontos de vida nunca foram alterados na ficha, o Roll20 altera só a barra: altere-os lá uma vez.',
           ],
           [
-            'Personagem de jogador ou PNJ?',
+            'Personagem de jogador ou PNJ',
             'Com “Só os PNJ”, o SmartAoE orienta-se pela ficha. Uma personagem de D&D ou Pathfinder é um PNJ quando a sua ficha está definida como PNJ e, na ficha de 2024, também quando tem nível de desafio. Se a ficha não o disser, uma personagem que nenhum jogador controla é um PNJ.',
           ],
           [
@@ -13080,7 +13080,7 @@ const SmartAoEMod = (() => {
             'Use o Mod Script Sandbox v1.5. Testes de resistência, atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; espaços de magia (`lvlN_slots_expended`) contam até `lvlN_slots_total`. Resistência à Magia vem de uma característica com esse nome. O dano em uma barra vinculada aos pontos de vida da ficha (`hp`) também altera a ficha. Se os pontos de vida nunca foram alterados na ficha, o Roll20 altera só a barra: altere-os lá uma vez.',
           ],
           [
-            'Personagem de jogador ou PNJ?',
+            'Personagem de jogador ou PNJ',
             'Com “Só os PNJs”, o SmartAoE se orienta pela ficha. Um personagem de D&D ou Pathfinder é um PNJ quando a ficha dele está definida como PNJ e, na ficha de 2024, também quando tem nível de desafio. Se a ficha não disser, um personagem que nenhum jogador controla é um PNJ.',
           ],
           [
@@ -13761,7 +13761,7 @@ const SmartAoEMod = (() => {
             'Используйте Mod Script Sandbox v1.5. Спасброски, атрибуты типов урона, `--ignore` и `--resource` читают лист 2024; ячейки заклинаний (`lvlN_slots_expended`) растут до `lvlN_slots_total`. Сопротивление магии берётся из умения с таким названием. Урон по полосе, связанной с хитами на листе (`hp`), меняет и лист. Если хиты ни разу не меняли на самом листе, Roll20 изменит только полосу: измените их там один раз.',
           ],
           [
-            'Персонаж игрока или НИП?',
+            'Персонаж игрока или НИП',
             'При выборе «Только НИП» SmartAoE смотрит на лист. Персонаж D&D или Pathfinder — это НИП, если его лист настроен как НИП, а на листе 2024 ещё и если у него есть показатель опасности. Если по листу это не понять, НИП считается персонаж, которым не управляет ни один игрок.',
           ],
           [
@@ -14464,7 +14464,7 @@ const SmartAoEMod = (() => {
             'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre. El daño a una barra vinculada a los puntos de golpe de la hoja (`hp`) también cambia la hoja. Si nunca se han cambiado en la hoja, Roll20 solo cambia la barra: cámbialos allí una vez.',
           ],
           [
-            '¿Personaje jugador o PNJ?',
+            'Personaje jugador o PNJ',
             'Con «Solo los PNJ», SmartAoE se guía por la hoja. Un personaje de D&D o Pathfinder es un PNJ cuando su hoja está configurada como PNJ y, en la hoja de 2024, también cuando tiene valor de desafío. Si la hoja no lo indica, un personaje que no controla ningún jugador es un PNJ.',
           ],
           [
@@ -15147,7 +15147,7 @@ const SmartAoEMod = (() => {
             'Använd Mod Script Sandbox v1.5. Räddningsslag, skadetypsattribut, `--ignore` och `--resource` läser 2024-bladet; besvärjelseplatser (`lvlN_slots_expended`) räknar upp till `lvlN_slots_total`. Magic Resistance kommer från en förmåga med det namnet. Skada på en mätare som är länkad till bladets kroppspoäng (`hp`) ändrar även bladet. Om kroppspoängen aldrig har ändrats på bladet ändrar Roll20 bara mätaren: ändra dem där en gång.',
           ],
           [
-            'Rollperson eller SLP?',
+            'Rollperson eller SLP',
             'Med ”Bara SLP” går SmartAoE efter bladet. En figur från D&D eller Pathfinder är en SLP när bladet är inställt på SLP, och på 2024-bladet även när den har en utmaningsgrad. Om bladet inte säger något är en figur som ingen spelare styr en SLP.',
           ],
           [
@@ -15828,7 +15828,7 @@ const SmartAoEMod = (() => {
             'Mod Script Sandbox v1.5 kullanın. Kurtarma zarları, hasar türü nitelikleri, `--ignore` ve `--resource` 2024 sayfasını okur; büyü yuvaları (`lvlN_slots_expended`) `lvlN_slots_total` değerine kadar sayar. Magic Resistance bu addaki bir özellikten gelir. Sayfadaki can puanına (`hp`) bağlı bir çubuğa verilen hasar sayfayı da değiştirir. Can puanı sayfada hiç değiştirilmediyse Roll20 yalnızca çubuğu değiştirir: orada bir kez değiştirin.',
           ],
           [
-            'Oyuncu karakteri mi, NPC mi?',
+            'Oyuncu karakteri mi, NPC mi',
             '“Yalnızca NPC’ler” seçiliyken SmartAoE karakter sayfasına bakar. Bir D&D veya Pathfinder karakteri, sayfası NPC olarak ayarlıysa NPC’dir; 2024 sayfasında meydan okuma derecesi varsa da NPC’dir. Sayfadan anlaşılmıyorsa hiçbir oyuncunun yönetmediği karakter NPC sayılır.',
           ],
           [
@@ -16515,7 +16515,7 @@ const SmartAoEMod = (() => {
             'Використовуйте Mod Script Sandbox v1.5. Рятівні кидки, атрибути типів шкоди, `--ignore` і `--resource` читають аркуш 2024; комірки заклинань (`lvlN_slots_expended`) зростають до `lvlN_slots_total`. Опір магії береться з уміння з такою назвою. Шкода смузі, пов’язаній з хітами на аркуші (`hp`), змінює й аркуш. Якщо хіти ще ніколи не змінювали на самому аркуші, Roll20 змінить лише смугу: змініть їх там один раз.',
           ],
           [
-            'Персонаж гравця чи НІП?',
+            'Персонаж гравця чи НІП',
             'З вибором «Лише НІП» SmartAoE дивиться на аркуш. Персонаж D&D або Pathfinder — це НІП, якщо його аркуш налаштовано як НІП, а на аркуші 2024 також якщо він має показник небезпеки. Якщо з аркуша це не зрозуміло, НІП вважається персонаж, яким не керує жоден гравець.',
           ],
           [
