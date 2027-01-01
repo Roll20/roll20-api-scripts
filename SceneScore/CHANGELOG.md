@@ -4,15 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2027-01-01
 
 ### Added
 
 - **Channels**: each sound is on the Music, Ambience, Effects or Voice channel, which the GM can change on the playlist's card. Sounds in background playlists start on Music, and sounds in effect playlists on Effects. With version 1.2.0 of the extension, each listener can set how loud each channel is for them.
-- Every voice recording of the Parley Mod is on the Voice channel, also when it is in no playlist. This needs a version of Parley that lists its voices. A channel the GM chooses for the sound still comes first.
+- Every voice recording of Parley is on the Voice channel, also when it is in no playlist. Parley is a separate, optional Roll20 Mod that the GM adds to the game. It is not a browser extension. This needs a version of Parley that lists its voices. A channel the GM chooses for the sound still comes first.
 - The Help handout says what to do if YouTube shows adverts to someone with YouTube Premium.
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2027-01-01
 
 ### Changed
 
