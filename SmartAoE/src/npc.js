@@ -15,6 +15,9 @@ export const damagesOnlyNpcs = ({ damageTo }) => (damageTo ?? getConfig().damage
 /** A sheet value that says yes, as text: a ticked box is 1 on the D&D sheets and "on" on some others. */
 const isTicked = (raw) => ['1', 'on', 'true', 'yes'].includes(raw.trim().toLowerCase());
 
+/** What "sheet_type" says on Roll20's Pathfinder 2e sheet for a player character: the tab that is open. */
+const CHARACTER_TABS = ['character', 'details', 'feats', 'inventory', 'spells', 'alchemy', 'options'];
+
 /** Whether a player who is not a GM controls a character. */
 const hasPlayer = (character) =>
   (character?.get('controlledby') || '')
@@ -22,19 +25,29 @@ const hasPlayer = (character) =>
     .map((id) => id.trim())
     .some((id) => id === 'all' || (id !== '' && !playerIsGM(id)));
 
+/** A value of a sheet, or null when the sheet doesn't have it or it is blank. */
+const filledValue = async function (charID, name) {
+  const value = await readCharacterValue(charID, name);
+  return value && value.raw.trim() !== '' ? value : null;
+};
+
 /**
- * Whether a character is a player character. Both D&D 5e sheets say so in "npc". The 2024 sheet says 0 for a monster
- * from the compendium until its sheet is first opened, but has its challenge rating by then, which player characters
- * never have. A sheet that says nothing either way is a player character's when a player controls it.
+ * Whether a character is a player character. The D&D 5e sheets and Roll20's Pathfinder sheet say so in "npc", the
+ * Pathfinder Community sheet in "is_npc" and Roll20's Pathfinder 2e sheet in "sheet_type". The 2024 sheet says 0 for a
+ * monster from the compendium until its sheet is first opened, but has its challenge rating by then, which player
+ * characters never have. A sheet that says nothing either way is a player character's when a player controls it.
  *
  * @param {string} charID - Roll20 character ID.
  * @returns {Promise<boolean>} True for a player character.
  */
 export const isPlayerCharacter = async function (charID) {
-  const npc = await readCharacterValue(charID, 'npc');
-  if (!npc || npc.raw.trim() === '') return hasPlayer(getObj('character', charID));
+  const npc = (await filledValue(charID, 'npc')) ?? (await filledValue(charID, 'is_npc'));
+  if (!npc) {
+    const type = (await filledValue(charID, 'sheet_type'))?.raw.trim().toLowerCase();
+    if (type === 'npc') return false;
+    return CHARACTER_TABS.includes(type) || hasPlayer(getObj('character', charID));
+  }
   if (isTicked(npc.raw)) return false;
   if (npc.attr) return true; //the 2014 sheet: a challenge rating may be left from when it was an NPC
-  const rating = await readCharacterValue(charID, 'npc_challenge');
-  return !rating || rating.raw.trim() === '';
+  return (await filledValue(charID, 'npc_challenge')) === null;
 };
