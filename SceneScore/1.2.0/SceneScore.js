@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.2.0
- * Built: 2026-12-31T01:18:37.829Z
+ * Built: 2026-12-31T22:45:41.856Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -1510,6 +1510,7 @@ const SceneScoreMod = (() => {
           'As die paneel sê Syrinscape het nie begin nie, klik een keer binne sy klankspeler.',
           'As die uitbreiding nie gekoppel is nie, herlaai die speletjie.',
           'Sommige YouTube-video’s kan nie op ander webwerwe gespeel word nie, en sommige wys eers advertensies.',
+          'Sien jy steeds advertensies met YouTube Premium? Die blaaier blokkeer dalk derdepartykoekies, en dan weet YouTube nie dat jy aangemeld is nie. Meld in dieselfde blaaier by YouTube aan en laat dan derdepartykoekies vir app.roll20.net in die blaaier se instellings toe.',
         ],
       },
       privacy: {
@@ -2029,6 +2030,7 @@ const SceneScoreMod = (() => {
           'Si el panell diu que Syrinscape no s’ha iniciat, fes clic un cop dins del seu reproductor.',
           'Si l’extensió no està connectada, torna a carregar la partida.',
           'Alguns vídeos de YouTube no es poden reproduir en altres llocs web, i alguns mostren anuncis abans.',
+          'Encara veus anuncis amb YouTube Premium? Potser el navegador bloca les galetes de tercers i YouTube no pot saber que has iniciat la sessió. Inicia la sessió a YouTube al mateix navegador i després permet les galetes de tercers per a app.roll20.net a la configuració del navegador.',
         ],
       },
       privacy: {
@@ -2543,6 +2545,7 @@ const SceneScoreMod = (() => {
           'Pokud panel hlásí, že se Syrinscape nespustil, klikni jednou dovnitř jeho přehrávače.',
           'Pokud rozšíření není připojené, načti hru znovu.',
           'Některá videa z YouTube nelze přehrát na jiných webech a u některých se nejdřív přehraje reklama.',
+          'Vidíte reklamy i s YouTube Premium? Prohlížeč možná blokuje soubory cookie třetích stran, takže YouTube nepozná, že jste přihlášeni. Přihlaste se k YouTube ve stejném prohlížeči a potom v jeho nastavení povolte soubory cookie třetích stran pro app.roll20.net.',
         ],
       },
       privacy: {
@@ -3059,6 +3062,7 @@ const SceneScoreMod = (() => {
           'Hvis panelet siger, at Syrinscape ikke er startet, så klik én gang inde i afspilleren.',
           'Hvis udvidelsen ikke er forbundet, så genindlæs spillet.',
           'Nogle YouTube-videoer kan ikke afspilles på andre websteder, og nogle viser reklamer først.',
+          'Ser du stadig reklamer med YouTube Premium? Browseren blokerer måske tredjepartscookies, så YouTube ikke kan se, at du er logget ind. Log ind på YouTube i samme browser, og tillad derefter tredjepartscookies for app.roll20.net i browserens indstillinger.',
         ],
       },
       privacy: {
@@ -3586,6 +3590,7 @@ const SceneScoreMod = (() => {
           'Wenn das Panel meldet, dass Syrinscape nicht gestartet ist, klicke einmal in dessen Player.',
           'Wenn die Erweiterung nicht verbunden ist, lade das Spiel neu.',
           'Manche YouTube-Videos lassen sich nicht auf anderen Websites abspielen, und manche zeigen zuerst Werbung.',
+          'Siehst du trotz YouTube Premium noch Werbung? Vielleicht blockiert der Browser Drittanbieter-Cookies, sodass YouTube nicht erkennt, dass du angemeldet bist. Melde dich im selben Browser bei YouTube an und erlaube dann in den Einstellungen des Browsers Drittanbieter-Cookies für app.roll20.net.',
         ],
       },
       privacy: {
@@ -4108,6 +4113,7 @@ const SceneScoreMod = (() => {
           'Αν το πάνελ λέει ότι το Syrinscape δεν έχει ξεκινήσει, κάντε κλικ μία φορά μέσα στο πρόγραμμα αναπαραγωγής του.',
           'Αν η επέκταση δεν είναι συνδεδεμένη, φορτώστε ξανά το παιχνίδι.',
           'Μερικά βίντεο του YouTube δεν παίζουν σε άλλους ιστότοπους και μερικά δείχνουν πρώτα διαφημίσεις.',
+          'Βλέπεις ακόμα διαφημίσεις με το YouTube Premium; Ίσως το πρόγραμμα περιήγησης αποκλείει τα cookie τρίτων, οπότε το YouTube δεν ξέρει ότι έχεις συνδεθεί. Συνδέσου στο YouTube στο ίδιο πρόγραμμα περιήγησης και μετά επίτρεψε τα cookie τρίτων για το app.roll20.net στις ρυθμίσεις του.',
         ],
       },
       privacy: {
@@ -4620,6 +4626,7 @@ const SceneScoreMod = (() => {
           'If the panel says Syrinscape has not started, click once inside its player.',
           'If the extension is not connected, reload the game.',
           'Some YouTube videos cannot be played on other sites, and some show adverts first.',
+          'Still seeing adverts with YouTube Premium? The browser may be blocking third-party cookies, so YouTube cannot tell that you are signed in. Sign in to YouTube in the same browser, then allow third-party cookies for app.roll20.net in the browser’s settings.',
         ],
       },
       privacy: {
@@ -5139,6 +5146,7 @@ const SceneScoreMod = (() => {
           'Si el panel dice que Syrinscape no se ha iniciado, haz clic una vez dentro de su reproductor.',
           'Si la extensión no está conectada, recarga la partida.',
           'Algunos vídeos de YouTube no se pueden reproducir en otros sitios, y algunos muestran antes anuncios.',
+          '¿Sigues viendo anuncios con YouTube Premium? Puede que el navegador bloquee las cookies de terceros y que YouTube no sepa que has iniciado sesión. Inicia sesión en YouTube en el mismo navegador y luego permite las cookies de terceros para app.roll20.net en los ajustes del navegador.',
         ],
       },
       privacy: {
@@ -5653,6 +5661,7 @@ const SceneScoreMod = (() => {
           'Jos paneelin mukaan Syrinscape ei ole käynnistynyt, napsauta kerran sen soittimen sisällä.',
           'Jos laajennus ei ole yhteydessä, lataa peli uudelleen.',
           'Joitakin YouTube-videoita ei voi toistaa muilla sivustoilla, ja jotkin näyttävät ensin mainoksia.',
+          'Näetkö mainoksia, vaikka sinulla on YouTube Premium? Selain saattaa estää kolmannen osapuolen evästeet, jolloin YouTube ei tiedä, että olet kirjautunut sisään. Kirjaudu palveluun YouTube samassa selaimessa ja salli sitten kolmannen osapuolen evästeet sivustolle app.roll20.net selaimen asetuksissa.',
         ],
       },
       privacy: {
@@ -6180,6 +6189,7 @@ const SceneScoreMod = (() => {
           'Si le panneau indique que Syrinscape n’a pas démarré, cliquez une fois dans son lecteur.',
           'Si l’extension n’est pas connectée, rechargez la partie.',
           'Certaines vidéos YouTube ne peuvent pas être lues sur d’autres sites, et certaines affichent d’abord des publicités.',
+          'Vous voyez encore des publicités avec YouTube Premium ? Le navigateur bloque peut-être les cookies tiers, et YouTube ne peut alors pas savoir que vous êtes connecté. Connectez-vous à YouTube dans le même navigateur, puis autorisez les cookies tiers pour app.roll20.net dans les paramètres du navigateur.',
         ],
       },
       privacy: {
@@ -6690,6 +6700,7 @@ const SceneScoreMod = (() => {
           'אם בלוח כתוב ש-Syrinscape לא התחיל, לחצו פעם אחת בתוך הנגן שלו.',
           'אם התוסף לא מחובר, טענו מחדש את המשחק.',
           'יש סרטוני YouTube שאי אפשר לנגן באתרים אחרים, ויש כאלה שמציגים קודם פרסומות.',
+          'עדיין מוצגות פרסומות עם YouTube Premium? ייתכן שהדפדפן חוסם קובצי Cookie של צד שלישי, ואז YouTube לא יכול לדעת שנכנסת לחשבון. יש להיכנס אל YouTube באותו דפדפן, ואז לאפשר בהגדרות הדפדפן קובצי Cookie של צד שלישי עבור app.roll20.net.',
         ],
       },
       privacy: {
@@ -7214,6 +7225,7 @@ const SceneScoreMod = (() => {
           'Ha a panel szerint a Syrinscape nem indult el, kattints egyszer a lejátszóján belülre.',
           'Ha a bővítmény nincs csatlakoztatva, töltsd újra a játékot.',
           'Egyes YouTube-videók más oldalakon nem játszhatók le, mások előtt pedig reklám megy.',
+          'YouTube Premium mellett is látsz reklámokat? Lehet, hogy a böngésző letiltja a harmadik féltől származó sütiket, így a YouTube nem tudja, hogy be vagy jelentkezve. Jelentkezz be a YouTube oldalán ugyanebben a böngészőben, majd a böngésző beállításaiban engedélyezd a harmadik féltől származó sütiket a app.roll20.net számára.',
         ],
       },
       privacy: {
@@ -7734,6 +7746,7 @@ const SceneScoreMod = (() => {
           'Se il pannello dice che Syrinscape non si è avviato, fai clic una volta dentro il suo lettore.',
           'Se l’estensione non è connessa, ricarica la partita.',
           'Alcuni video di YouTube non si possono riprodurre su altri siti, e alcuni mostrano prima la pubblicità.',
+          'Vedi ancora la pubblicità con YouTube Premium? Forse il browser blocca i cookie di terze parti, quindi YouTube non può sapere che hai effettuato l’accesso. Accedi a YouTube nello stesso browser, poi consenti i cookie di terze parti per app.roll20.net nelle impostazioni del browser.',
         ],
       },
       privacy: {
@@ -8261,6 +8274,7 @@ const SceneScoreMod = (() => {
           'Syrinscape がまだ開始していないとパネルに表示されたら、そのプレーヤーの中を 1 回クリックしてください。',
           '拡張機能が接続されていない場合は、ゲームを再読み込みしてください。',
           'YouTube の動画には、ほかのサイトで再生できないものや、最初に広告が流れるものがあります。',
+          'YouTube Premium なのに広告が出る場合は、ブラウザーがサードパーティ Cookie をブロックしていて、ログイン中であることが YouTube に伝わっていないのかもしれません。同じブラウザーで YouTube にログインし、ブラウザーの設定で app.roll20.net のサードパーティ Cookie を許可してください。',
         ],
       },
       privacy: {
@@ -8780,6 +8794,7 @@ const SceneScoreMod = (() => {
           '패널에 Syrinscape가 시작되지 않았다고 나오면 재생기 안을 한 번 클릭하세요.',
           '확장 프로그램이 연결되어 있지 않으면 게임을 새로 고치세요.',
           '일부 YouTube 동영상은 다른 사이트에서 재생할 수 없고, 광고가 먼저 나오는 것도 있습니다.',
+          'YouTube Premium을 쓰는데도 광고가 나오나요? 브라우저가 서드 파티 쿠키를 차단해서 YouTube가 로그인 상태를 알 수 없는 것일 수 있습니다. 같은 브라우저에서 YouTube에 로그인한 다음, 브라우저 설정에서 app.roll20.net의 서드 파티 쿠키를 허용하세요.',
         ],
       },
       privacy: {
@@ -9298,6 +9313,7 @@ const SceneScoreMod = (() => {
           'Als het paneel zegt dat Syrinscape niet is gestart, klik dan één keer in de player ervan.',
           'Als de extensie niet verbonden is, laad het spel dan opnieuw.',
           'Sommige YouTube-video’s kunnen niet op andere sites worden afgespeeld, en sommige tonen eerst reclame.',
+          'Zie je nog steeds reclame met YouTube Premium? Misschien blokkeert de browser cookies van derden, waardoor YouTube niet kan zien dat je bent ingelogd. Log in dezelfde browser in bij YouTube en sta daarna in de instellingen van de browser cookies van derden toe voor app.roll20.net.',
         ],
       },
       privacy: {
@@ -9816,6 +9832,7 @@ const SceneScoreMod = (() => {
           'Jeśli panel informuje, że Syrinscape nie wystartował, kliknij raz wewnątrz jego odtwarzacza.',
           'Jeśli rozszerzenie nie jest połączone, przeładuj grę.',
           'Niektórych filmów z YouTube nie można odtwarzać na innych stronach, a przed niektórymi najpierw lecą reklamy.',
+          'Nadal widzisz reklamy mimo YouTube Premium? Przeglądarka może blokować pliki cookie innych firm, więc YouTube nie wie, że użytkownik jest zalogowany. Zaloguj się do YouTube w tej samej przeglądarce, a potem w jej ustawieniach zezwól na pliki cookie innych firm dla app.roll20.net.',
         ],
       },
       privacy: {
@@ -10331,6 +10348,7 @@ const SceneScoreMod = (() => {
           'Se o painel disser que o Syrinscape não iniciou, clique uma vez dentro do player dele.',
           'Se a extensão não estiver conectada, recarregue o jogo.',
           'Alguns vídeos do YouTube não podem ser tocados em outros sites, e alguns mostram anúncios antes.',
+          'Ainda vê anúncios com o YouTube Premium? O navegador pode estar bloqueando cookies de terceiros, e aí o YouTube não sabe que você fez login. Faça login no YouTube no mesmo navegador e depois permita cookies de terceiros para app.roll20.net nas configurações do navegador.',
         ],
       },
       privacy: {
@@ -10848,6 +10866,7 @@ const SceneScoreMod = (() => {
           'Se o painel disser que o Syrinscape não arrancou, clique uma vez dentro do leitor dele.',
           'Se a extensão não estiver ligada, recarregue o jogo.',
           'Alguns vídeos do YouTube não podem ser reproduzidos noutros sites, e alguns mostram primeiro anúncios.',
+          'Continua a ver anúncios com o YouTube Premium? O navegador pode estar a bloquear cookies de terceiros, e assim o YouTube não sabe que tem a sessão iniciada. Inicie sessão no YouTube no mesmo navegador e depois permita cookies de terceiros para app.roll20.net nas definições do navegador.',
         ],
       },
       privacy: {
@@ -11363,6 +11382,7 @@ const SceneScoreMod = (() => {
           'Если панель сообщает, что Syrinscape не запустился, щёлкните один раз внутри его плеера.',
           'Если расширение не подключено, перезагрузите игру.',
           'Некоторые видео YouTube нельзя смотреть на других сайтах, а перед некоторыми сначала идёт реклама.',
+          'Видите рекламу даже с YouTube Premium? Возможно, браузер блокирует сторонние файлы cookie, и YouTube не знает, что вы вошли в аккаунт. Войдите в YouTube в том же браузере, а затем разрешите в его настройках сторонние файлы cookie для app.roll20.net.',
         ],
       },
       privacy: {
@@ -11879,6 +11899,7 @@ const SceneScoreMod = (() => {
           'Om panelen säger att Syrinscape inte har startat klickar du en gång inne i ljudspelaren.',
           'Om tillägget inte är anslutet laddar du om spelet.',
           'En del YouTube-videor kan inte spelas på andra webbplatser, och en del visar reklam först.',
+          'Ser du fortfarande reklam med YouTube Premium? Webbläsaren kanske blockerar tredjepartscookies, så att YouTube inte vet att du är inloggad. Logga in på YouTube i samma webbläsare och tillåt sedan tredjepartscookies för app.roll20.net i webbläsarens inställningar.',
         ],
       },
       privacy: {
@@ -12399,6 +12420,7 @@ const SceneScoreMod = (() => {
           'Panel Syrinscape’in başlamadığını söylüyorsa oynatıcısının içine bir kez tıklayın.',
           'Uzantı bağlı değilse oyunu yeniden yükleyin.',
           'Bazı YouTube videoları başka sitelerde oynatılamaz, bazıları da önce reklam gösterir.',
+          'YouTube Premium varken hâlâ reklam mı görüyorsun? Tarayıcı üçüncü taraf çerezlerini engelliyor olabilir, bu yüzden YouTube oturum açtığını bilemez. Aynı tarayıcıda YouTube hesabında oturum aç, sonra tarayıcının ayarlarında app.roll20.net için üçüncü taraf çerezlerine izin ver.',
         ],
       },
       privacy: {
@@ -12913,6 +12935,7 @@ const SceneScoreMod = (() => {
           'Якщо панель повідомляє, що Syrinscape не запустився, клацніть один раз усередині його програвача.',
           'Якщо розширення не під’єднане, перезавантажте гру.',
           'Деякі відео YouTube не можна дивитися на інших сайтах, а перед деякими спершу йде реклама.',
+          'Бачите рекламу навіть із YouTube Premium? Можливо, браузер блокує сторонні файли cookie, і YouTube не знає, що ви ввійшли в акаунт. Увійдіть у YouTube у тому самому браузері, а потім дозвольте в його налаштуваннях сторонні файли cookie для app.roll20.net.',
         ],
       },
       privacy: {
@@ -13416,6 +13439,7 @@ const SceneScoreMod = (() => {
           '如果面板顯示 Syrinscape 尚未啟動，請在它的播放器中按一下。',
           '如果擴充功能未連線，請重新載入遊戲。',
           '有些 YouTube 影片無法在其他網站播放，有些則會先播放廣告。',
+          '有 YouTube Premium 卻仍看到廣告嗎？瀏覽器可能封鎖了第三方 Cookie，使 YouTube 無法得知你已登入。請在同一個瀏覽器登入 YouTube，然後在瀏覽器設定中允許 app.roll20.net 使用第三方 Cookie。',
         ],
       },
       privacy: {
