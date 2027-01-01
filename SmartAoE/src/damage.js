@@ -1,5 +1,6 @@
 // ————— DAMAGE & MARKERS —————
 
+import { setTokenAndSheet } from './linkedbars.js';
 import { tr } from './text.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
 import { keepRemoved } from './removed.js';
@@ -109,7 +110,7 @@ export const applyDamage = function (tokID, name, bar, damageArr, zeroHPmarker, 
   if (remove) {
     Object.assign(changes, keepRemoved(tok));
   }
-  tok.set(changes);
+  setTokenAndSheet(tok, changes);
   if (remove) {
     toBack(tok);
   }

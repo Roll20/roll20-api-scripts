@@ -22,7 +22,7 @@ const banner = [
   ` * Version: ${buildVersion}`,
   ` * Built: ${buildTimestamp}`,
   ' */',
-  '/* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */',
+  '/* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem getComputed setComputed setDefaultTokenForCharacter randomInteger _ libInline */',
 ].join('\n');
 
 /**

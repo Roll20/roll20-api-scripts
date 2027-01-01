@@ -26,7 +26,7 @@ import { observeTokenChange } from './observers.js';
 import { handleTriggerCommand } from './trigger.js';
 import { ChatError } from './utils.js';
 
-/* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
+/* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem getComputed setComputed setDefaultTokenForCharacter randomInteger _ libInline */
 
 /** Chat commands handled by SmartAoE, in the order they are checked. */
 const COMMAND_HANDLERS = [

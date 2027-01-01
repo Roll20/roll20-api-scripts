@@ -15,6 +15,7 @@ import {
   withoutMarkers,
 } from './damage.js';
 import { getCaller } from './help.js';
+import { setTokenAndSheet } from './linkedbars.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
 import { forgetRemoved, keepRemoved, removedLayer, sendRemovedCard } from './removed.js';
 import { getState } from './state.js';
@@ -278,7 +279,7 @@ const undoTarget = function (card, target) {
   }
   const prevTok = tokenSnapshot(tok);
   const changes = undoChanges(card, target, tok);
-  tok.set(changes);
+  setTokenAndSheet(tok, changes);
   if (changes.layer !== undefined) {
     toFront(tok); //it was put at the back of the map layer
   }

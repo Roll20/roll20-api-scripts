@@ -6,6 +6,7 @@
 import { sayError } from './chat.js';
 import { scriptName } from './constants.js';
 import { markerTag, splitStatusMarkers } from './damage.js';
+import { setTokenAndSheet, readSheetBars } from './linkedbars.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
 import { getConfig } from './state.js';
 import { tr } from './text.js';
@@ -138,7 +139,7 @@ const isLooping = function (tokID) {
 /** Makes the changes without TokenMod, and tells the Mods that listen to SmartAoE. */
 const changeDirectly = function (tok, changes) {
   const prevTok = tokenSnapshot(tok);
-  tok.set(changes);
+  setTokenAndSheet(tok, changes);
   notifyObservers('tokenChange', tok, prevTok);
 };
 
@@ -216,6 +217,7 @@ export const changeThroughTokenMod = async function (tok, wanted) {
     return;
   }
   listen();
+  const watchBars = await readSheetBars(tok, changes);
   const before = Object.fromEntries(Object.keys(changes).map((key) => [key, tok.get(key)]));
   const undone = await new Promise((resolve) => {
     const timer = setTimeout(resolve, silent ? ANSWER_AGAIN : ANSWER_WITHIN);
@@ -229,6 +231,7 @@ export const changeThroughTokenMod = async function (tok, wanted) {
   if (!getObj('graphic', tok.id)) return;
   if (undone) {
     await settle(tok, changes, before, undone);
+    watchBars();
     return;
   }
   silent = true;
