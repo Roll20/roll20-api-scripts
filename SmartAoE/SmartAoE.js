@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.5.0
- * Built: 2027-01-01T13:50:16.935Z
+ * Built: 2027-01-01T15:12:05.104Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem getComputed setComputed setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -27426,7 +27426,7 @@ const SmartAoEMod = (() => {
   const isTicked = (raw) => ['1', 'on', 'true', 'yes'].includes(raw.trim().toLowerCase());
 
   /** What "sheet_type" says on Roll20's Pathfinder 2e sheet for a player character: the tab that is open. */
-  const CHARACTER_TABS = ['character', 'details', 'feats', 'inventory', 'spells', 'alchemy', 'options'];
+  const CHARACTER_TABS = new Set(['character', 'details', 'feats', 'inventory', 'spells', 'alchemy', 'options']);
 
   /** Whether a player who is not a GM controls a character. */
   const hasPlayer = (character) =>
@@ -27455,7 +27455,7 @@ const SmartAoEMod = (() => {
     if (!npc) {
       const type = (await filledValue(charID, 'sheet_type'))?.raw.trim().toLowerCase();
       if (type === 'npc') return false;
-      return CHARACTER_TABS.includes(type) || hasPlayer(getObj('character', charID));
+      return CHARACTER_TABS.has(type) || hasPlayer(getObj('character', charID));
     }
     if (isTicked(npc.raw)) return false;
     if (npc.attr) return true; //the 2014 sheet: a challenge rating may be left from when it was an NPC
