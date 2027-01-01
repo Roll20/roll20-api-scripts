@@ -105,6 +105,8 @@ Use `--affectsCaster|true --autoApply|true --instant|true --noSave|true` on an A
     - Expected: The first uses DC 17 (before 1.5.0, 13). The second is refused with a message, and no AoE is placed.
 12. On a Pathfinder sheet, or with `reflex`, `saves_condition` and `rollmod_save` attributes on two characters: `--saveFormula|pf1REF --dc|15 --damageFormula1|10`
     - Expected: Each target rolls its own d20 and adds its own Reflex bonus.
+13. Two targets, `--saveFormula|[[1d1+22]] --dc|15 --damageFormula1|10 --conditionPass|green --conditionFail|red`, then the same with `[[1d1+5]]`
+    - Expected: Both targets show 23, P, 5 damage and the green marker, then 6, F, 10 damage and the red marker (before 1.5.0 both always failed).
 
 ## D&D 2024 (Beacon) sheet
 
