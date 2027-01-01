@@ -488,6 +488,7 @@ const TRANSLATION = {
         'Si le panneau indique que Syrinscape n’a pas démarré, cliquez une fois dans son lecteur.',
         'Si l’extension n’est pas connectée, rechargez la partie.',
         'Certaines vidéos YouTube ne peuvent pas être lues sur d’autres sites, et certaines affichent d’abord des publicités.',
+        'Vous voyez encore des publicités avec YouTube Premium ? Le navigateur bloque peut-être les cookies tiers, et YouTube ne peut alors pas savoir que vous êtes connecté. Connectez-vous à YouTube dans le même navigateur, puis autorisez les cookies tiers pour app.roll20.net dans les paramètres du navigateur.',
       ],
     },
     privacy: {

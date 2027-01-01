@@ -477,6 +477,7 @@ const TRANSLATION = {
         'Pokud panel hlásí, že se Syrinscape nespustil, klikni jednou dovnitř jeho přehrávače.',
         'Pokud rozšíření není připojené, načti hru znovu.',
         'Některá videa z YouTube nelze přehrát na jiných webech a u některých se nejdřív přehraje reklama.',
+        'Vidíte reklamy i s YouTube Premium? Prohlížeč možná blokuje soubory cookie třetích stran, takže YouTube nepozná, že jste přihlášeni. Přihlaste se k YouTube ve stejném prohlížeči a potom v jeho nastavení povolte soubory cookie třetích stran pro app.roll20.net.',
       ],
     },
     privacy: {

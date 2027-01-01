@@ -486,6 +486,7 @@ const TRANSLATION = {
         'Ha a panel szerint a Syrinscape nem indult el, kattints egyszer a lejátszóján belülre.',
         'Ha a bővítmény nincs csatlakoztatva, töltsd újra a játékot.',
         'Egyes YouTube-videók más oldalakon nem játszhatók le, mások előtt pedig reklám megy.',
+        'YouTube Premium mellett is látsz reklámokat? Lehet, hogy a böngésző letiltja a harmadik féltől származó sütiket, így a YouTube nem tudja, hogy be vagy jelentkezve. Jelentkezz be a YouTube oldalán ugyanebben a böngészőben, majd a böngésző beállításaiban engedélyezd a harmadik féltől származó sütiket a app.roll20.net számára.',
       ],
     },
     privacy: {

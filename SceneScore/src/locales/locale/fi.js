@@ -476,6 +476,7 @@ const TRANSLATION = {
         'Jos paneelin mukaan Syrinscape ei ole käynnistynyt, napsauta kerran sen soittimen sisällä.',
         'Jos laajennus ei ole yhteydessä, lataa peli uudelleen.',
         'Joitakin YouTube-videoita ei voi toistaa muilla sivustoilla, ja jotkin näyttävät ensin mainoksia.',
+        'Näetkö mainoksia, vaikka sinulla on YouTube Premium? Selain saattaa estää kolmannen osapuolen evästeet, jolloin YouTube ei tiedä, että olet kirjautunut sisään. Kirjaudu palveluun YouTube samassa selaimessa ja salli sitten kolmannen osapuolen evästeet sivustolle app.roll20.net selaimen asetuksissa.',
       ],
     },
     privacy: {

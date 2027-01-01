@@ -480,6 +480,7 @@ const TRANSLATION = {
         'Als het paneel zegt dat Syrinscape niet is gestart, klik dan één keer in de player ervan.',
         'Als de extensie niet verbonden is, laad het spel dan opnieuw.',
         'Sommige YouTube-video’s kunnen niet op andere sites worden afgespeeld, en sommige tonen eerst reclame.',
+        'Zie je nog steeds reclame met YouTube Premium? Misschien blokkeert de browser cookies van derden, waardoor YouTube niet kan zien dat je bent ingelogd. Log in dezelfde browser in bij YouTube en sta daarna in de instellingen van de browser cookies van derden toe voor app.roll20.net.',
       ],
     },
     privacy: {

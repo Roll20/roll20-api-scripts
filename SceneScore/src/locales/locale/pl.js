@@ -478,6 +478,7 @@ const TRANSLATION = {
         'Jeśli panel informuje, że Syrinscape nie wystartował, kliknij raz wewnątrz jego odtwarzacza.',
         'Jeśli rozszerzenie nie jest połączone, przeładuj grę.',
         'Niektórych filmów z YouTube nie można odtwarzać na innych stronach, a przed niektórymi najpierw lecą reklamy.',
+        'Nadal widzisz reklamy mimo YouTube Premium? Przeglądarka może blokować pliki cookie innych firm, więc YouTube nie wie, że użytkownik jest zalogowany. Zaloguj się do YouTube w tej samej przeglądarce, a potem w jej ustawieniach zezwól na pliki cookie innych firm dla app.roll20.net.',
       ],
     },
     privacy: {

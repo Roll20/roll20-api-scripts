@@ -477,6 +477,7 @@ const TRANSLATION = {
         'Om panelen säger att Syrinscape inte har startat klickar du en gång inne i ljudspelaren.',
         'Om tillägget inte är anslutet laddar du om spelet.',
         'En del YouTube-videor kan inte spelas på andra webbplatser, och en del visar reklam först.',
+        'Ser du fortfarande reklam med YouTube Premium? Webbläsaren kanske blockerar tredjepartscookies, så att YouTube inte vet att du är inloggad. Logga in på YouTube i samma webbläsare och tillåt sedan tredjepartscookies för app.roll20.net i webbläsarens inställningar.',
       ],
     },
     privacy: {

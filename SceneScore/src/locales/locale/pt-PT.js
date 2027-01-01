@@ -478,6 +478,7 @@ const TRANSLATION = {
         'Se o painel disser que o Syrinscape não arrancou, clique uma vez dentro do leitor dele.',
         'Se a extensão não estiver ligada, recarregue o jogo.',
         'Alguns vídeos do YouTube não podem ser reproduzidos noutros sites, e alguns mostram primeiro anúncios.',
+        'Continua a ver anúncios com o YouTube Premium? O navegador pode estar a bloquear cookies de terceiros, e assim o YouTube não sabe que tem a sessão iniciada. Inicie sessão no YouTube no mesmo navegador e depois permita cookies de terceiros para app.roll20.net nas definições do navegador.',
       ],
     },
     privacy: {

@@ -474,6 +474,7 @@ const TRANSLATION = {
         'If the panel says Syrinscape has not started, click once inside its player.',
         'If the extension is not connected, reload the game.',
         'Some YouTube videos cannot be played on other sites, and some show adverts first.',
+        'Still seeing adverts with YouTube Premium? The browser may be blocking third-party cookies, so YouTube cannot tell that you are signed in. Sign in to YouTube in the same browser, then allow third-party cookies for app.roll20.net in the browser’s settings.',
       ],
     },
     privacy: {

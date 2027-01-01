@@ -464,6 +464,7 @@ const TRANSLATION = {
         '如果面板顯示 Syrinscape 尚未啟動，請在它的播放器中按一下。',
         '如果擴充功能未連線，請重新載入遊戲。',
         '有些 YouTube 影片無法在其他網站播放，有些則會先播放廣告。',
+        '有 YouTube Premium 卻仍看到廣告嗎？瀏覽器可能封鎖了第三方 Cookie，使 YouTube 無法得知你已登入。請在同一個瀏覽器登入 YouTube，然後在瀏覽器設定中允許 app.roll20.net 使用第三方 Cookie。',
       ],
     },
     privacy: {

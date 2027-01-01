@@ -481,6 +481,7 @@ const TRANSLATION = {
         'Panel Syrinscape’in başlamadığını söylüyorsa oynatıcısının içine bir kez tıklayın.',
         'Uzantı bağlı değilse oyunu yeniden yükleyin.',
         'Bazı YouTube videoları başka sitelerde oynatılamaz, bazıları da önce reklam gösterir.',
+        'YouTube Premium varken hâlâ reklam mı görüyorsun? Tarayıcı üçüncü taraf çerezlerini engelliyor olabilir, bu yüzden YouTube oturum açtığını bilemez. Aynı tarayıcıda YouTube hesabında oturum aç, sonra tarayıcının ayarlarında app.roll20.net için üçüncü taraf çerezlerine izin ver.',
       ],
     },
     privacy: {

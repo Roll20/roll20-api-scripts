@@ -482,6 +482,7 @@ const TRANSLATION = {
         'Se il pannello dice che Syrinscape non si è avviato, fai clic una volta dentro il suo lettore.',
         'Se l’estensione non è connessa, ricarica la partita.',
         'Alcuni video di YouTube non si possono riprodurre su altri siti, e alcuni mostrano prima la pubblicità.',
+        'Vedi ancora la pubblicità con YouTube Premium? Forse il browser blocca i cookie di terze parti, quindi YouTube non può sapere che hai effettuato l’accesso. Accedi a YouTube nello stesso browser, poi consenti i cookie di terze parti per app.roll20.net nelle impostazioni del browser.',
       ],
     },
     privacy: {

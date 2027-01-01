@@ -477,6 +477,7 @@ const TRANSLATION = {
         'As die paneel sê Syrinscape het nie begin nie, klik een keer binne sy klankspeler.',
         'As die uitbreiding nie gekoppel is nie, herlaai die speletjie.',
         'Sommige YouTube-video’s kan nie op ander webwerwe gespeel word nie, en sommige wys eers advertensies.',
+        'Sien jy steeds advertensies met YouTube Premium? Die blaaier blokkeer dalk derdepartykoekies, en dan weet YouTube nie dat jy aangemeld is nie. Meld in dieselfde blaaier by YouTube aan en laat dan derdepartykoekies vir app.roll20.net in die blaaier se instellings toe.',
       ],
     },
     privacy: {
