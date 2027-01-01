@@ -1,18 +1,20 @@
 // ————— !smarttrigger —————
 
+import { activeDamageModifiers } from './modifiers.js';
 import { sayError } from './chat.js';
 import { tr } from './text.js';
 import { baseDamageFormula } from './cards.js';
 import { findTriggerToken } from './commands.js';
 import { resetCardCounters, scriptName } from './constants.js';
-import { deleteAoELinksAndControlToks } from './events.js';
-import { calcRectangleOverlapArea, getCellCoords, rectanglesOverlap, sortPathsByDistanceToOrigin } from './geometry.js';
+import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
+import { calcRectangleOverlapArea, distBetweenPts, getCellCoords, rectanglesOverlap } from './geometry.js';
 import { getCaller } from './help.js';
-import { getAoELinks } from './links.js';
+import { squaresOf } from './links.js';
+import { damagesOnlyNpcs, isPlayerCharacter } from './npc.js';
 import { processTokenRolls, readCharacterValue, sortTokenRollsByLayer } from './parsing.js';
 import { pt } from './points.js';
 import { processMessagesMaster, sendErrorMessage } from './results.js';
-import { playJukeboxTrack } from './utils.js';
+import { gridIncrementOf, playJukeboxTrack } from './utils.js';
 
 /**
  * Whispers a short notice to the caller without archiving it.
@@ -121,13 +123,12 @@ const tokensInRange = async function (candidates, link) {
  * Adds up how much of each token every grid square of the AoE covers, spawning the AoE's FX on each square (a
  * single target trigger spawns it on the target instead, and a beam fires once along a line).
  *
- * @param {object} link - The AoE link (its paths are sorted by distance to the origin).
+ * @param {object} link - The AoE link.
  * @param {object[]} toks - Tokens in range (their overlapArea is added to).
  * @param {object} ctx - pageID, gridIncrement and targetTok.
  */
 const measureOverlap = function (link, toks, ctx) {
   const originPt = link.originPts[link.originIndex];
-  link.pathIDs = sortPathsByDistanceToOrigin(link.pathIDs, originPt);
   const controlTok = getObj('graphic', link.controlTokID);
   const controlPt = new pt(controlTok.get('left'), controlTok.get('top'));
 
@@ -139,14 +140,15 @@ const measureOverlap = function (link, toks, ctx) {
     spawnFx(ctx.targetTok.get('left'), ctx.targetTok.get('top'), link.fxType, ctx.pageID);
   }
 
-  link.pathIDs.forEach((pathID) => {
-    const square = getObj('path', pathID);
-    //only the grid squares count, not the AoE's outline
-    if (!square || square.get('width') > 70 * ctx.gridIncrement) return;
+  //nearest the origin first, so the effects spread outwards
+  const squares = squaresOf(link, ctx.gridIncrement)
+    .map((centre) => ({ centre, dist: distBetweenPts(centre, originPt) }))
+    .sort((a, b) => a.dist - b.dist);
+  squares.forEach(({ centre }) => {
     if (link.fxType !== '' && !ctx.targetTok) {
-      spawnFx(square.get('left'), square.get('top'), link.fxType, ctx.pageID);
+      spawnFx(centre.x, centre.y, link.fxType, ctx.pageID);
     }
-    const squareRect = getCellCoords(square.get('left'), square.get('top'), square.get('width'));
+    const squareRect = getCellCoords(centre.x, centre.y, 70 * ctx.gridIncrement);
     toks.forEach((obj) => {
       obj.overlapArea += calcRectangleOverlapArea(squareRect, obj.corners);
     });
@@ -154,20 +156,39 @@ const measureOverlap = function (link, toks, ctx) {
 };
 
 /**
- * The damage rolls for an AoE: formula 1 always, formula 2 when it is a roll or a number other than 0. Each may be
- * a roll or a plain number, independently (formula 2 used to be dropped unless both were rolls).
+ * The damage rolls for an AoE: formula 1 always, and each later one when it is a roll or a number other than 0. Each
+ * may be a roll or a plain number, independently, and keeps its own damage type.
  *
  * @param {object} link - The AoE link.
- * @returns {{formula: string}[]} The rolls to send.
+ * @returns {{formula: string, type: string}[]} The rolls to send.
  */
 const damageRollsFor = function (link) {
-  const damageRolls = [{ formula: link.rollDamage1 ? link.damageFormula1 : baseDamageFormula(link.damageBase1) }];
-  if (link.rollDamage2) {
-    damageRolls.push({ formula: link.damageFormula2 });
-  } else if (Number.isFinite(link.damageBase2) && link.damageBase2 !== 0) {
-    damageRolls.push({ formula: baseDamageFormula(link.damageBase2) });
-  }
-  return damageRolls;
+  const first = link.rollDamage1 ? link.damageFormula1 : baseDamageFormula(link.damageBase1);
+  const later = [
+    { roll: link.rollDamage2, formula: link.damageFormula2, base: link.damageBase2, type: link.damageType2 },
+    ...Object.values(link.moreDamage ?? {}), //formulas 3 and up, in order; none in an AoE from before 1.5.0
+  ].filter(({ roll, base }) => roll || (Number.isFinite(base) && base !== 0));
+  return [
+    { formula: first, type: link.damageType1 },
+    ...later.map(({ roll, formula, base, type }) => ({ formula: roll ? formula : baseDamageFormula(base), type })),
+  ];
+};
+
+/**
+ * The damage the caster's sheet adds to an AoE with --globalDamage: none for healing, or when the AoE does no damage.
+ * One without a type of its own has the type of the first formula.
+ *
+ * @param {object} link - The AoE link.
+ * @param {{formula: string, type: string}[]} rolls - The AoE's own damage.
+ * @returns {Promise<{formula: string, type: string}[]>} The rolls to add.
+ */
+const sheetDamageFor = async function (link, rolls) {
+  const [{ formula, type }] = rolls;
+  const heals = link.rollDamage1 ? /^\[\[\s*-/.test(formula) : link.damageBase1 < 0;
+  const harmless = !link.rollDamage1 && !link.damageBase1 && rolls.length === 1;
+  if (!link.globalDamage || heals || harmless) return [];
+  const added = await activeDamageModifiers(getObj('graphic', link.originTokID)?.get('represents'));
+  return added.map((roll) => ({ ...roll, type: roll.type || type }));
 };
 
 /**
@@ -180,11 +201,14 @@ const damageRollsFor = function (link) {
  */
 const rollTargets = async function (toks, link) {
   const tokenRolls = [];
+  const npcsOnly = damagesOnlyNpcs(link);
   for (const obj of toks) {
     const id = obj.tok.get('_id');
     if (obj.overlapArea >= link.minTokArea * obj.area && !tokenRolls.some((e) => e.id === id)) {
       const roll = await processTokenRolls(obj.tok, link);
-      if (roll) tokenRolls.push(roll); //null when the token's character no longer exists
+      if (!roll) continue; //the token's character no longer exists
+      roll.held = npcsOnly && (await isPlayerCharacter(obj.tok.get('represents')));
+      tokenRolls.push(roll);
     }
   }
   return tokenRolls.length > 0 ? sortTokenRollsByLayer(tokenRolls) : tokenRolls;
@@ -205,14 +229,16 @@ const triggerLink = async function (link, candidates, ctx) {
     whisperNotice(ctx.whisperString, tr('messages.moveFirst'));
     return false;
   }
+  delete link.spent; //the spell has been cast, so its cost is not offered back
   const toks = await tokensInRange(candidates, link);
   measureOverlap(link, toks, ctx);
-  const damageRolls = damageRollsFor(link);
+  const ownRolls = damageRollsFor(link);
+  const damageRolls = [...ownRolls, ...(await sheetDamageFor(link, ownRolls))];
   const tokenRolls = await rollTargets(toks, link);
 
   Promise.all(damageRolls.map((o) => new Promise((resolve) => sendChat('', `${o.formula}`, resolve))))
     .then(async (messages) => processMessagesMaster(messages, damageRolls, tokenRolls, link))
-    .catch((err) => sendErrorMessage(err));
+    .catch((err) => sendErrorMessage(err, link));
   return true;
 };
 
@@ -235,10 +261,10 @@ export const handleTriggerCommand = async function (msg) {
 
   resetCardCounters();
   const pageID = tok.get('pageid');
-  const gridIncrement = getObj('page', pageID).get('snapping_increment');
+  const gridIncrement = gridIncrementOf(getObj('page', pageID));
 
   //find links associated with the aoeControlToken
-  const aoeLinks = getAoELinks(tok.get('id'));
+  const aoeLinks = getLiveAoELinks(tok.get('id'));
   if (!aoeLinks) {
     whisperNotice(whisperString, tr('errors.notAnAoE'));
     return;

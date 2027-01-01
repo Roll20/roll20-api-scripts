@@ -1,21 +1,24 @@
 // ————— RESULTS OUTPUT —————
 //this was modified from Jakob's group-check api script
 
-import { buildLine, chatText, sayError } from './chat.js';
-import { tr } from './text.js';
+import { sayError } from './chat.js';
+import { escapeHtml, tr } from './text.js';
 import {
   buildDamageRows,
   buildDescRow,
-  buildGMOutput,
   buildSaveHeaderRow,
   buildSaveRow,
   buildTableBody,
   buildTitle,
 } from './cards.js';
 import { cardCounters, scriptName } from './constants.js';
-import { addStatusMarkers, applyDamage, applyMathRule } from './damage.js';
+import { applyCard, cardCommand, editCommand, newCard } from './applied.js';
+import { addStatusMarkers, applyMathRule } from './damage.js';
+import { damageAfterSave } from './evasion.js';
+import { explainDamage } from './explain.js';
 import { pushUniqueElementToArray } from './geometry.js';
 import { attachRollResults } from './parsing.js';
+import { getConfig } from './state.js';
 
 //roll results arrive as arrays (one entry per inline roll in the line). Turn them into numbers before doing maths:
 //"[5] + 2" used to give "52", and a line with two rolls compared as NaN
@@ -43,90 +46,129 @@ const countedSaveRoll = function (o, RVI) {
   return saveRoll;
 };
 
-/** The target lists checked for a damage type, the letter shown on the card, and the rule that applies. */
+/** The target lists checked for a damage type, the letter and the word shown on the card, and the rule that applies. */
 const RVI_RULES = [
-  ['vulnerabilities', 'V', 'vulnerableRule'],
-  ['resistances', 'R', 'resistanceRule'],
-  ['immunities', 'I', 'immunityRule'],
+  ['vulnerabilities', 'V', 'vulnerableRule', 'card.vulnerability'],
+  ['resistances', 'R', 'resistanceRule', 'card.resistance'],
+  ['immunities', 'I', 'immunityRule', 'card.immunity'],
 ];
 
 /**
  * Applies the target's vulnerability, resistance and immunity (in that order) to one damage type.
  *
  * @param {number} damage - The damage rolled.
- * @param {string} damageType - The damage type (lower case), or '' for none.
+ * @param {string} type - The damage type, or '' for none.
  * @param {object} o - The target's roll entry.
  * @param {object} aoeLink - The AoE link (its rules).
  * @param {string[]} RVI - Letters for the card (added to).
- * @returns {number} The damage after the rules.
+ * @returns {import('./explain.js').DamagePart} The damage rolled, and after each rule.
  */
-const applyRVI = function (damage, damageType, o, aoeLink, RVI) {
-  if (damageType === '') {
-    return damage;
+const applyRVI = function (damage, type, o, aoeLink, RVI) {
+  const part = { rolled: damage, type, steps: [] };
+  if (type === '') {
+    return part;
   }
-  let result = damage;
-  RVI_RULES.forEach(([list, letter, rule]) => {
-    if (o[list].includes(damageType)) {
-      result = applyMathRule(result, aoeLink[rule]);
+  let amount = damage;
+  RVI_RULES.forEach(([list, letter, rule, reason]) => {
+    if (o[list].includes(type.toLowerCase())) {
+      amount = applyMathRule(amount, aoeLink[rule]);
+      part.steps.push({ amount, reason });
       pushUniqueElementToArray(RVI, letter);
     }
   });
-  return result;
+  return part;
 };
 
 /**
- * Works out one target's result: its save, the damage of each type after resistances and the save rule, and the
- * pass or fail marker (applied now with --autoApply, and the damage too). Damage messages are added to the public
- * or GM list.
+ * Who gets an AoE's results: its own --whisperAll, or else the setting.
+ *
+ * @param {object} link - The AoE link.
+ * @returns {{gmOnly: boolean, whisperString: string}} Whether they are the GM's alone, and the whisper prefix of the
+ *   results card, '' for a public one.
+ */
+const resultsAudience = function ({ whisperAll, whisperString }) {
+  const { resultsTo } = getConfig();
+  if (whisperAll === 'gm' || (whisperAll === undefined && resultsTo === 'gm')) {
+    return { gmOnly: true, whisperString: '/w gm' };
+  }
+  const caster = whisperAll ?? resultsTo === 'caster';
+  return { gmOnly: false, whisperString: caster ? whisperString || '' : '' };
+};
+
+/** What is left of one damage type after the rules applied so far. */
+const amountOf = (part) => part.steps.at(-1)?.amount ?? part.rolled;
+
+/**
+ * Whether an AoE has no save and no damage, such as a spell template or plain shape with nothing added to it.
+ *
+ * @param {object} link - The AoE link.
+ * @returns {boolean} True when there is nothing to roll.
+ */
+const rollsNothing = (link) =>
+  link.noSave === true &&
+  !link.rollDamage1 &&
+  !link.rollDamage2 &&
+  !link.damageBase1 &&
+  !link.damageBase2 &&
+  !Object.values(link.moreDamage ?? {}).some(({ roll, base }) => roll || base);
+
+/**
+ * Works out one target's result, once: its save, the damage of each type after resistances, the save rule and Evasion,
+ * and the pass or fail marker. The result is kept on the stored card, which everything that applies it works from.
  *
  * @param {object} o - The target's roll entry.
  * @param {object[]} damageRolls - The rolled damage.
  * @param {object} aoeLink - The AoE link.
- * @param {object} out - publicDamage and gmDamage message lists, and whisperString.
- * @returns {{row: object, failed: boolean}} The card row and whether the save failed.
+ * @param {object} card - The stored card (the result is added to it).
+ * @returns {{output: string, gm: boolean, failed: boolean}} The card row, whether it is for the GM only, and whether
+ *   the save failed.
  */
-const resolveTarget = function (o, damageRolls, aoeLink, out) {
+const resolveTarget = function (o, damageRolls, aoeLink, card) {
   const RVI = []; //Resistances, Vulnerabilities, Immunities
   const saveRoll = countedSaveRoll(o, RVI);
-  const damages = [applyRVI(lineTotal(damageRolls[0].result_1), aoeLink.damageType1.toLowerCase(), o, aoeLink, RVI)];
-  if (damageRolls.length > 1) {
-    damages.push(applyRVI(lineTotal(damageRolls[1].result_1), aoeLink.damageType2.toLowerCase(), o, aoeLink, RVI));
-  }
+  const parts = damageRolls.map((roll) => applyRVI(lineTotal(roll.result_1), roll.type, o, aoeLink, RVI));
 
   const success = saveRoll >= o.DC;
-  const thisDamage = success ? damages.map((d) => applyMathRule(d, aoeLink.damageSaveRule)) : damages;
-  const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
-  if (marker && aoeLink.autoApply) {
-    addStatusMarkers(o.id, marker);
-  }
+  const { damages, note, reasons } = damageAfterSave(o.id, parts.map(amountOf), success, aoeLink);
+  parts.forEach((part, i) => {
+    if (reasons[i]) part.steps.push({ amount: damages[i], reason: reasons[i] });
+  });
 
-  let name = o.name; //override for ApplyDamage function
+  let name = o.name;
   if (aoeLink.hideNames) {
     cardCounters.targets += 1;
     name = tr('card.unnamed', { n: cardCounters.targets });
   }
 
-  if (aoeLink.autoApply) {
-    const damMsg = applyDamage(o.id, name, aoeLink.damageBar, thisDamage, aoeLink.zeroHPmarker, aoeLink.removeAtZero);
-    if (damMsg !== '') {
-      const toGM = o.layer === 'gmlayer' || aoeLink.whisperResults;
-      (toGM ? out.gmDamage : out.publicDamage).push(damMsg);
-    }
-  }
-
-  const row = buildSaveRow(
+  const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true || resultsAudience(aoeLink).gmOnly;
+  const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
+  const held = o.held === true; //a player character, when damage goes to NPCs only
+  card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, held, applied: null });
+  const index = card.targets.length - 1;
+  const command = aoeLink.autoApply ? '' : cardCommand(card, index);
+  const edit = aoeLink.autoApply ? '' : editCommand(card, index);
+  const output = buildSaveRow(
     o,
-    { name, success, damage: thisDamage, marker, RVI: RVI.join(',') },
-    aoeLink,
-    out.whisperString,
+    {
+      name,
+      success,
+      damage: damages,
+      RVI: RVI.join(','),
+      note: [note, held && damages.some((d) => d !== 0) && tr('card.held')].filter(Boolean).join(' · '),
+      why: explainDamage(parts),
+      command,
+      edit,
+      noSave: aoeLink.noSave === true,
+      nothing: rollsNothing(aoeLink) && !marker,
+    },
+    aoeLink.cardParameters,
   );
-  return { row, failed: !success };
+  return { output, gm, failed: !success };
 };
 
 /**
- * Takes the rolled saving throws, works out each target's damage (save rule plus resistances, vulnerabilities and
- * immunities) and pass/fail markers, optionally auto-applies damage and markers, applies any caster condition, and
- * sends the public chat card plus GM-whispered rows and damage summaries.
+ * Takes the rolled saving throws, works out and stores each target's result, applies any caster condition, sends the
+ * public results card and the GM's own for hidden targets (or one card for the GM alone), and with --autoApply applies the results.
  *
  * @param {object[][]} messages - sendChat callback messages for the save rolls, one per target.
  * @param {object[]} damageRolls - Formatted damage roll entries.
@@ -134,8 +176,8 @@ const resolveTarget = function (o, damageRolls, aoeLink, out) {
  * @param {object} aoeLink - AoE link from state.
  */
 export const processFinalMessages = function (messages, damageRolls, tokenRolls, aoeLink) {
-  const whisperString = aoeLink.whisperAll ? aoeLink.whisperString || '' : '';
-  const out = { publicDamage: [], gmDamage: [], whisperString };
+  const { gmOnly, whisperString } = resultsAudience(aoeLink);
+  const card = newCard(aoeLink, whisperString);
 
   attachRollResults(messages, tokenRolls);
 
@@ -144,49 +186,66 @@ export const processFinalMessages = function (messages, damageRolls, tokenRolls,
   const saveHeaderRow = buildSaveHeaderRow(aoeLink.cardParameters);
 
   //Calculate damage and status markers based on individual saving throws
-  const results = tokenRolls.map((o) => resolveTarget(o, damageRolls, aoeLink, out));
-  const saveRolls = results.map((r) => r.row);
+  const results = tokenRolls.map((o) => resolveTarget(o, damageRolls, aoeLink, card));
 
   //the caster's own marker goes on every time, or with "onFail" only when somebody failed their save
   if (aoeLink.casterCondition && (!aoeLink.casterConditionOnFail || results.some((r) => r.failed))) {
     addStatusMarkers(aoeLink.originTokID, aoeLink.casterCondition);
   }
 
-  const toGM = (r) => r.layer === 'gmlayer' || aoeLink.whisperResults;
-  const publicSaveRolls = saveRolls
-    .filter((r) => !toGM(r))
-    .map((e) => e.output)
-    .join('');
-  const gmSaveRolls = saveRolls
-    .filter(toGM)
-    .map((e) => e.output)
-    .join('');
+  const rowsFor = (gm) =>
+    results
+      .filter((r) => r.gm === gm)
+      .map((r) => r.output)
+      .join('');
+  //results for the GM alone are all on the main card, which is whispered
+  const publicSaveRolls = rowsFor(gmOnly);
+  const gmSaveRolls = gmOnly ? '' : rowsFor(true);
+  const applyAll = (scope, rows) => (aoeLink.autoApply || !rows ? '' : cardCommand(card, scope));
 
-  const descRow = buildDescRow(aoeLink.cardParameters.descriptiontext, aoeLink.cardParameters);
-  const publicOutput = outputNew + buildTableBody(saveHeaderRow, publicSaveRolls, descRow, aoeLink.cardParameters);
+  const notes = [
+    aoeLink.cardParameters.descriptiontext,
+    rollsNothing(aoeLink) ? escapeHtml(tr('card.nothingSet')) : '',
+  ];
+  const descRow = buildDescRow(notes.filter(Boolean).join('<br>'), aoeLink.cardParameters);
+  const publicOutput =
+    outputNew +
+    buildTableBody(
+      saveHeaderRow,
+      publicSaveRolls,
+      descRow,
+      aoeLink.cardParameters,
+      applyAll(gmOnly ? 'gm' : 'all', publicSaveRolls),
+    );
 
   //public output
   sendChat(scriptName, `${whisperString} ${publicOutput}`);
-  if (out.publicDamage.length > 0) {
-    sendChat(scriptName, `${whisperString} ${damageLines(out.publicDamage)}`.trim());
-  }
 
-  //GM output
+  //GM output: a card of its own, with the same title and headings
   if (gmSaveRolls) {
-    sendChat(scriptName, `/w gm ${buildGMOutput(gmSaveRolls, aoeLink.cardParameters)}`);
+    const { cardParameters } = aoeLink;
+    const gmTable = buildTableBody(
+      buildSaveHeaderRow(cardParameters),
+      gmSaveRolls,
+      '',
+      cardParameters,
+      applyAll('gm', gmSaveRolls),
+    );
+    sendChat(scriptName, `/w gm ${buildTitle(cardParameters)}${gmTable}`);
   }
-  if (out.gmDamage.length > 0) {
-    sendChat(scriptName, `/w gm ${damageLines(out.gmDamage)}`);
+  if (aoeLink.autoApply) {
+    applyCard(card);
   }
 };
 
 /**
- * Posts a public chat message reporting an error that happened while processing rolls.
+ * Reports an error that happened while processing rolls, to whoever would have had the results.
  *
  * @param {*} err - Error or message from the failed roll promise.
+ * @param {object} aoeLink - The AoE link.
  */
-export const sendErrorMessage = function (err) {
-  sayError('', tr('errors.rollsFailed', { message: err?.message ?? err }));
+export const sendErrorMessage = function (err, aoeLink) {
+  sayError(resultsAudience(aoeLink).whisperString, tr('errors.rollsFailed', { message: err?.message ?? err }));
 };
 
 /**
@@ -194,14 +253,13 @@ export const sendErrorMessage = function (err) {
  * if there are no targets, sends the damage-only chat card. Mutates damageRolls.
  *
  * @param {object[][]} messages - sendChat callback messages for the damage rolls.
- * @param {object[]} damageRolls - Damage roll entries ({formula}) to populate.
+ * @param {object[]} damageRolls - Damage roll entries ({formula, type}) to populate.
  * @param {object[]} tokenRolls - Target entries from processTokenRolls.
  * @param {object} aoeLink - AoE link from state (card parameters, whisper settings, etc.).
  */
 export const processMessagesMaster = function (messages, damageRolls, tokenRolls, aoeLink) {
   //takes all the rolls that were processed thru the Roll20 die roller for all tokens and formats them.
   //   then, we will format the final chat output
-  let whisperString = '';
   attachRollResults(messages, damageRolls);
 
   if (tokenRolls.length > 0) {
@@ -215,7 +273,7 @@ export const processMessagesMaster = function (messages, damageRolls, tokenRolls
       ),
     )
       .then(async (messages) => processFinalMessages(messages, damageRolls, tokenRolls, aoeLink))
-      .catch((err) => sendErrorMessage(err));
+      .catch((err) => sendErrorMessage(err, aoeLink));
   } else {
     let output = buildTitle(aoeLink.cardParameters);
     const damageOutput = buildDamageRows(damageRolls, aoeLink);
@@ -226,18 +284,7 @@ export const processMessagesMaster = function (messages, damageRolls, tokenRolls
       const descRow = buildDescRow(aoeLink.cardParameters.descriptiontext, aoeLink.cardParameters);
       output = output + buildTableBody('', '', descRow, aoeLink.cardParameters);
 
-      if (aoeLink.whisperAll) {
-        whisperString = aoeLink.whisperString;
-      }
-      sendChat(scriptName, `${whisperString} ${output}`);
+      sendChat(scriptName, `${resultsAudience(aoeLink).whisperString} ${output}`);
     }
   }
 };
-
-/**
- * Builds the damage and healing lines posted after a results card as one-line messages.
- *
- * @param {string[]} lines - Plain-text lines.
- * @returns {string} HTML.
- */
-const damageLines = (lines) => buildLine(lines.map(chatText).join('<br>'));

@@ -12,6 +12,7 @@ import {
   getIntersectionPt,
   getLineLocations,
   getNewControlPt,
+  getPageGrid,
   getSquareLocations,
   getWallLocations,
 } from './geometry.js';
@@ -387,9 +388,9 @@ const spreadRoundCorners = function (cells, reached, origin, segments, step) {
 };
 
 /**
- * Works out the grid cells covered by an AoE link by building the page's grid-cell centres and calling the
- * shape-specific function for link.aoeType (cone types, square, wall, circle types, otherwise line). For a
- * fixed-radius line the control point is first moved to the set length along the same bearing. Pixels throughout.
+ * Works out the grid cells covered by an AoE link by calling the shape-specific function for link.aoeType (cone
+ * types, square, wall, circle types, otherwise line). For a fixed-radius line the control point is first moved to the
+ * set length along the same bearing. Pixels throughout.
  *
  * @param {object} link - AoE link from state (aoeType, radius, coneWidth, minGridArea, aoeFloat, forceIntersection,
  *   pageID, ...).
@@ -406,8 +407,8 @@ export const getPathLocations = function (link, oTok, originPtPx, controlPtPx, c
     return undefined;
   }
   const { offsetX, offsetY, gridIncrement: pageGridIncrement, scale: pageScaleNumber, wallParams } = ctx;
-  const pageGridCenters = gridCentres(page, pageGridIncrement);
-  const area = { pageGridCenters, pageGridIncrement, pageScaleNumber, offsetX, offsetY };
+  const pageGrid = getPageGrid(page, pageGridIncrement);
+  const area = { pageGrid, pageGridIncrement, pageScaleNumber, offsetX, offsetY };
   const { aoeType, minGridArea } = link;
 
   switch (aoeType) {
@@ -425,11 +426,11 @@ export const getPathLocations = function (link, oTok, originPtPx, controlPtPx, c
       if (link.radius === 'variable' && !link.aoeFloat) {
         rad = Math.max(Math.abs(originPtPx.x - controlPtPx.x), Math.abs(originPtPx.y - controlPtPx.y));
       }
-      return getSquareLocations(pageGridCenters, minGridArea, originPtPx, rad, pageGridIncrement, offsetX, offsetY);
+      return getSquareLocations(pageGrid, minGridArea, originPtPx, rad, pageGridIncrement, offsetX, offsetY);
     }
     case 'wall':
       //wallParams were worked out by the caller, radius included
-      return getWallLocations(pageGridCenters, minGridArea, wallParams, pageGridIncrement);
+      return getWallLocations(pageGrid, minGridArea, wallParams, pageGridIncrement);
     case 'PFcircle':
     case 'circle': {
       let rad = link.radius;
@@ -443,30 +444,6 @@ export const getPathLocations = function (link, oTok, originPtPx, controlPtPx, c
       // 'line' is the default
       return lineLocations(link, originPtPx, controlPtPx, pageGridIncrement);
   }
-};
-
-/**
- * Every grid-cell centre on a page and a page's width and height beyond it on each side, in pixels.
- *
- * @param {object} page - Roll20 page.
- * @param {number} pageGridIncrement - Page snapping_increment.
- * @returns {pt[]} The centres, column by column.
- */
-const gridCentres = function (page, pageGridIncrement) {
-  const pageWidth = page.get('width');
-  const pageHeight = page.get('height');
-  const centres = [];
-  for (let i = 0 - pageWidth; i < 2 * pageWidth * (1 / pageGridIncrement); i++) {
-    for (let j = 0 - pageHeight; j < 2 * pageHeight * (1 / pageGridIncrement); j++) {
-      centres.push(
-        new pt(
-          35 * pageGridIncrement + i * 70 * pageGridIncrement,
-          35 * pageGridIncrement + j * 70 * pageGridIncrement,
-        ),
-      );
-    }
-  }
-  return centres;
 };
 
 /**

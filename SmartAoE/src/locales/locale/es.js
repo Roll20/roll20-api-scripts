@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'Plantillas de conjuros',
     spell: '{name}',
     macro: 'Macro de plantillas de conjuros',
+    evasion: 'Evasión',
+    removed: 'Fichas a 0 PG',
   },
   welcome: {
     body: '**SmartAoE {version}** está listo. Selecciona la ficha de un lanzador y elige una plantilla de conjuro, o abre el documento de ayuda para ver todas las opciones.',
@@ -26,10 +28,22 @@ const TRANSLATION = {
     allBooks: 'Todos los libros',
     rules2014: 'Lista 2014',
     rules2024: 'Lista 2024',
+    applyAll: 'Aplicar todo',
+    apply: 'Aplicar',
+    undo: 'Deshacer',
+    undoAll: 'Deshacer todo',
+    delete: 'Borrar',
+    deleteAll: 'Borrar todas',
+    bringBack: 'Recuperar',
+    bringAllBack: 'Recuperar todas',
+    evasion: 'Evasión',
+    giveBackSlot: 'Devolver espacio',
+    giveBack: 'Devolver',
   },
   values: {
     on: 'Activado',
     off: 'Desactivado',
+    none: 'Ninguno',
   },
   menu: {
     body: 'Selecciona primero la ficha del lanzador y luego elige qué dibujar.',
@@ -63,9 +77,66 @@ const TRANSLATION = {
         2024: 'Reglas de 2024',
       },
     },
+    spellSlots: {
+      label: 'Espacios de conjuro',
+      desc: 'Pregunta qué espacio de conjuro gastar al elegir un conjuro en el menú de plantillas y lo marca en la hoja del lanzador (hojas de D&D 5e). «Sin espacio» no gasta nada. Una orden escrita solo gasta un espacio con --slot.',
+    },
     showReadyMessage: {
       label: 'Mostrar el mensaje de inicio al cargar',
       desc: 'Susurra al DJ una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
+    },
+    controlTokColor: {
+      label: 'Color de la ficha de control',
+      desc: 'Color de la ficha de control propia de SmartAoE (la mira), para que destaque sobre tus mapas y áreas. «Por defecto» mantiene la imagen del personaje AoEControlToken.',
+      options: {
+        default: 'Por defecto',
+        red: 'Rojo',
+        blue: 'Azul',
+        cyan: 'Cian',
+        green: 'Verde',
+        yellow: 'Amarillo',
+        orange: 'Naranja',
+        purple: 'Morado',
+        pink: 'Rosa',
+        white: 'Blanco',
+        black: 'Negro',
+      },
+    },
+    aoeLayer: {
+      label: 'Capa del área',
+      desc: 'Capa en la que se dibujan las áreas. Automática es la capa del mapa en las partidas de Jumpgate, para que las casillas no tapen las fichas, y la capa de fichas en las partidas Legacy. Primer plano (solo Jumpgate) queda por encima de las fichas. Roll20 la atenúa para quien tenga una ficha propia debajo.',
+      options: {
+        auto: 'Automática',
+        map: 'Mapa',
+        tokens: 'Fichas',
+        foreground: 'Primer plano',
+      },
+    },
+    resultsTo: {
+      label: 'Destino de los resultados',
+      desc: 'Quién ve la tarjeta de resultados, con sus salvaciones, su daño y sus botones Aplicar. Elige «Solo el DJ» para ocultársela por completo a los jugadores; tampoco podrán usar sus botones. --whisperAll lo elige para una sola área.',
+      options: {
+        everyone: 'Todos',
+        caster: 'El jugador del lanzador',
+        gm: 'Solo el DJ',
+      },
+    },
+    damageTo: {
+      label: 'Aplicar el daño a',
+      desc: 'De quién son los puntos de golpe que cambian Aplicar todo y --autoApply, tanto con daño como con curación. Con «Solo los PNJ», los personajes jugadores siguen haciendo sus tiradas de salvación y recibiendo sus marcadores, pero su daño espera a su propio botón Aplicar, para que los jugadores se lo resten ellos mismos. --damageTo lo elige para una sola área.',
+      options: {
+        everyone: 'Todos',
+        npcs: 'Solo los PNJ',
+      },
+    },
+    useTokenMod: {
+      label: 'Daño con TokenMod',
+      desc: 'Aplica el daño, la curación y los marcadores con una orden !token-mod, para que los vean los Mods que solo escuchan a TokenMod, como un activador change:graphic de ScriptCards. Necesita el Mod TokenMod. Déjalo desactivado si no lo necesitas.',
+    },
+    defaultParameters: {
+      label: 'Parámetros por defecto',
+      hint: 'escribe none para vaciarlo',
+      desc: 'Parámetros que se añaden a todas las plantillas de conjuros y a todos los botones del menú de formas, como --aoeLayer|map. Sustituyen a los de la plantilla; los parámetros que escribas en un comando los sustituyen a ellos.',
     },
   },
   spells: {
@@ -98,7 +169,46 @@ const TRANSLATION = {
       tce: 'Tasha',
     },
   },
+  slots: {
+    question: 'Espacio de conjuro para {name}',
+    level: 'Nivel {level}',
+    slots: 'Espacios de nivel {level}',
+    none: 'Sin espacio',
+  },
+  evasion: {
+    evasion: 'Evasión',
+    improved: 'Evasión mejorada',
+    none: 'Ninguna',
+    follow: 'Igual que el personaje',
+    blocked: '{name} no disponible: {condition}',
+    select: 'Selecciona una o más fichas y vuelve a ejecutar esto para configurar su Evasión.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (esta ficha)',
+    fromCharacter: '{name}: {value} (su personaje)',
+    fromMarker: '{name}: {value} (su marcador)',
+    character: 'Todas las fichas del personaje',
+    token: 'Solo las fichas seleccionadas',
+    marker: 'Marcadores de ficha',
+    markerNote: 'Una ficha con uno de estos marcadores tiene Evasión mientras lleve el marcador.',
+    markerQuery: 'Nombre del marcador de ficha',
+    markerClear: 'Olvidar {marker}',
+    rules:
+      'Cuenta para las salvaciones de Destreza (D&D 5e) y de Reflejos (Pathfinder 1e) contra un área de efecto que hace la mitad de daño si se superan.',
+    noMarker: 'No hay ningún marcador de ficha llamado «{marker}» en esta partida.',
+    badCommand: 'Usa los botones de la tarjeta de Evasión para indicar quién tiene Evasión.',
+  },
+  removed: {
+    body: 'Estas fichas han llegado a 0 PG. Ahora están al fondo de la capa del mapa y no se borra nada hasta que tú decidas.',
+    all: 'Todas',
+    unnamed: 'Ficha sin nombre',
+    none: 'No hay fichas pendientes de borrar.',
+    notWaiting: 'Esas fichas ya no están pendientes: ya se borraron o se recuperaron.',
+    deleted: 'Borradas: {names}',
+    restored: 'Recuperadas: {names}',
+  },
   messages: {
+    noForeground:
+      'Solo las partidas de Jumpgate tienen capa de primer plano, así que las áreas se dibujan en la capa del mapa.',
     helpLink: 'Abrir el documento de ayuda de SmartAoE',
     helpMissing: 'No se pudo crear el documento de ayuda; consulta la consola de la API.',
     cacheCleared:
@@ -111,9 +221,22 @@ const TRANSLATION = {
     damageApplied: 'Se ha aplicado {amount} de daño a {name}',
     healed: 'Se ha curado {amount} a {name}',
     healedMax: 'Se ha curado {amount} a {name} (al máximo)',
+    undone: 'Deshecho para {name}',
+    tokenGone: '{name} ya no está en el mapa',
+    alreadyApplied: 'Eso ya se ha aplicado. Usa primero Deshacer para aplicarlo otra vez.',
+    nothingToUndo: 'Ahí ya no queda nada que deshacer.',
+    damageSet: '{name}: {amount} de daño, listo para aplicar',
+    heldDamage: '{name}: {amount} de daño, sin aplicar (personaje jugador)',
+    heldHealing: '{name}: {amount} de curación, sin aplicar (personaje jugador)',
+    leftOut: '{name} queda fuera de Aplicar todo',
     resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
     resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
+    notTriggered: '{alias}: {cost} gastado en un área que se eliminó antes de activarse.',
+    gaveBack: '{alias}: {cost} devuelto.',
+    nothingToGiveBack: '{alias}: no hay nada que devolver, porque ya no hay ninguno gastado.',
     coneWidth: 'No se pudo calcular la anchura del cono, así que se usa un cono de 90°.',
+    coneFloat:
+      'Un cono empieza en el lanzador y no puede ser flotante, así que se usa un cono de 90°. Para un cono de D&D 5e, usa --aoeType|5econe.',
     playerColour: 'No se pudo usar el color del jugador para {key}, así que se usa el color por defecto.',
     gridlessUnits:
       'Unidades «u» en un mapa sin cuadrícula: el radio se calcula en píxeles y probablemente será mucho menor de lo esperado.',
@@ -123,6 +246,19 @@ const TRANSLATION = {
     gmOnly: 'Solo el DJ puede hacer eso.',
     badSetting: '«{value}» no es un valor para el ajuste {key}.',
     badSettingHint: 'Abre Ajustes y elige un valor de la lista.',
+    casterOnly: 'Solo el DJ y el jugador que lanzó esta área de efecto pueden hacer eso.',
+    cardGone:
+      'Esa tarjeta es demasiado antigua para usarla. SmartAoE guarda los resultados de las últimas {count} tarjetas.',
+    undoFirst: 'El daño de {name} ya se ha aplicado. Deshazlo antes de cambiarlo.',
+    damageNumber:
+      '«{value}» no es un número entero. Escribe el daño, un número negativo para curar o x para dejar fuera al objetivo.',
+    defaultRolls:
+      'Los parámetros por defecto no pueden contener tiradas en línea, porque solo se tirarían una vez. Escribe la tirada como <<8d6>> en lugar de [[8d6]].',
+    noShape: 'Eso no es una forma. Elige una en el menú de formas.',
+    imageShape: 'Solo los círculos y los cuadrados pueden mostrar una imagen. Omite --aoeImage en las demás formas.',
+    imageSource:
+      'Roll20 no puede usar esa imagen. --aoeImage necesita la dirección de una imagen de tu biblioteca de Roll20, que empieza por https://files.d20.io/images/.',
+    saveType: 'Valor de --saveType desconocido. Usa dex, ref u other.',
     selectToken: 'Selecciona una ficha o indica un id de ficha para continuar.',
     selectCaster: 'Selecciona la ficha del lanzador o indica su id con --selectedID.',
     selectTokenToPing: 'Selecciona una ficha, o indica su id, para señalarla.',
@@ -133,20 +269,49 @@ const TRANSLATION = {
     noToken: 'No hay ninguna ficha con el id {id}.',
     noTokenMaybeDeleted: 'No hay ninguna ficha con el id {id}. Puede que se haya borrado o que el id esté mal.',
     apiNeedsIds: 'Cuando otro Mod llama a SmartAoE, debe pasar --selectedID y --playerID.',
+    apiNoPlayer:
+      'No se creó el área: ningún jugador tiene el id «{id}» que otro Mod indicó como --playerID. El {sample} de CRL está vacío cuando la tirada la hizo un Mod y no un jugador.',
+    alreadyPlaced: 'Este botón ya no está disponible: el área de esta tirada ya se ha colocado.',
+    once: '--once necesita un id que sea nuevo en cada tirada, como {sample} de CRL 2.4.0 o posterior.',
     noOrigin:
       'No se encontró al lanzador a partir de --selectedID. Si se pasó un id de personaje, comprueba en qué página está la cinta de jugadores.',
+    manyTokens: 'Hay {count} fichas de {name} en la página. Selecciona la que lanza y vuelve a intentarlo.',
+    saveDC:
+      '--dc está vacío, es 0 o no es un número, así que no se puede tirar la salvación. Escribe un número, una suma como 13+4 o el nombre de un valor de la hoja del lanzador, por ejemplo --dc|spell_save_dc.',
+    saveDCSheet:
+      'No se pudo leer la CD de salvación de {caster}: «{name}» no existe, está vacío o es 0 en su hoja de personaje. Elige un lanzador que tenga ese valor o escribe la CD como número.',
     resourceMissing: 'No se encontró el recurso «{name}».',
     resourceNotNumber: 'El valor actual de {name} no es un número ({value}).',
     resourceLimit: 'No se encontró el límite de {alias} («{limit}») o no es un número{shown}.',
     resourceWrite:
       'No se pudo actualizar {alias} («{name}») en la hoja, así que no se creó el área. Puede que la hoja no permita que los Mods lo cambien.',
+    giveBackWrite: 'No se pudo devolver {alias} ("{name}"). Puede que la hoja no deje que los Mods lo cambien.',
+    giveBackGone: 'No hay nada que devolver: ya se devolvió, o el mensaje es demasiado antiguo.',
+    slotLevel: 'Escribe de --slot|{level} a --slot|9 para {name}, --slot|ask para que te pregunte, o --slot|none.',
+    slotNotUsed: '{name} no usa un espacio de conjuro aquí. Para cualquier otro coste, usa --resource.',
+    slotGone: 'Esa pregunta es demasiado antigua, o su área ya se ha colocado. Elige el conjuro otra vez.',
+    noTokenMod:
+      '«Daño con TokenMod» está activado, pero TokenMod no está instalado, así que SmartAoE aplica el daño directamente. Instala TokenMod o desactiva el ajuste.',
+    tokenModSilent:
+      'TokenMod no respondió, así que SmartAoE aplicó el daño directamente. Comprueba que TokenMod funcione o desactiva «Daño con TokenMod».',
+    tokenModLoop:
+      '{name} cambió más de 10 veces en un minuto, así que puede que un activador se active a sí mismo. SmartAoE aplicó el último cambio sin TokenMod para detenerlo.',
     notEnoughUp: '¡No hay suficiente {alias}! {alias} gastado = {current} de {limit}, coste = {cost}',
     notEnoughDown: '¡No hay suficiente {alias}! {alias} actual = {current}, coste = {cost}',
     createFailed: 'Roll20 no pudo crear el dibujo del área, así que no se creó el área.',
     offMap: 'El --offset indicado dejaría la ficha de control fuera del mapa.',
+    size: 'Escribe --size como el ancho total de un círculo o cuadrado, por ejemplo --size|5ft. Para otras formas, usa --radius.',
     selfShape:
       'Solo un círculo o un cuadrado flotante con un radio fijo puede usar --controlTokName|self (por ejemplo --aoeType|circle, float con --radius|15ft).',
+    controlTokColor: '--controlTokColor necesita uno de estos colores: {colours}.',
     noControlCharacter: 'El personaje «{name}» debe estar en el diario con una ficha por defecto.',
+    noDefaultToken: 'El personaje «{name}» no tiene ficha por defecto, así que no se pudo crear el área.',
+    remakeCharacter:
+      'La solución más rápida es eliminar ese personaje o cambiarle el nombre y luego reiniciar el entorno de la API: SmartAoE crea uno nuevo con su ficha y sus habilidades.',
+    setDefaultToken:
+      'Para asignar tú mismo una ficha por defecto al personaje, coloca la ficha en el mapa y selecciónala; después edita el personaje y establece la ficha seleccionada como su ficha por defecto.',
+    gmToldNoToken:
+      'No se pudo crear el área: el personaje «{name}» no tiene ficha por defecto. El DJ ya ha recibido instrucciones para solucionarlo.',
     noControlSide: 'La ficha de control no tiene cara {side} (tiene {count}).',
     noImage:
       'No se encontró la imagen de la ficha por defecto de {name}. La imagen debe estar subida a tu biblioteca de Roll20.',
@@ -159,7 +324,9 @@ const TRANSLATION = {
     turnValue: 'El valor de --turnorder no es un número, así que se usa 0.',
     turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
     blockedBy: 'Valor de --blockedBy desconocido. Usa walls, "walls, spread" o none.',
-    layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm o map.',
+    whisperAll: 'Valor de --whisperAll desconocido. Usa gm, caster o everyone.',
+    damageTo: 'Valor de --damageTo desconocido. Usa npcs o everyone.',
+    layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm, map o foreground.',
     ignore: 'Escribe --ignore como --ignore|nombreAtributo,valor.',
     unknownParameter: 'Parámetro desconocido: --{name}.',
     inlineRoll:
@@ -174,6 +341,15 @@ const TRANSLATION = {
     pass: 'É',
     fail: 'F',
     unnamed: 'Objetivo_{n}',
+    editQuery: 'Daño para {name} (x para dejarlo fuera)',
+    held: 'No se aplica automáticamente',
+    editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
+    resistance: 'resistencia',
+    vulnerability: 'vulnerabilidad',
+    immunity: 'inmunidad',
+    savePassed: 'salvación superada',
+    nothingSet:
+      'Esta AoE no tiene salvación ni daño definidos, así que no se ha tirado nada. Añádelos con --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'Versión',
@@ -188,7 +364,7 @@ const TRANSLATION = {
         'Selecciona la ficha del lanzador y ejecuta `!smartaoe menu`, luego elige una plantilla de conjuro (o ejecuta una macro `!smartaoe` propia; la macro `AoEGenerator` susurra un menú de formas simples).',
         'Mueve la ficha de control (la retícula) para apuntar; los conos y las líneas van desde el lanzador hacia ella.',
         'Selecciona la ficha de control y ejecuta `!smarttrigger` (acción de ficha Trigger-ALL). Se hacen las tiradas de salvación y se publica una tarjeta de resultados.',
-        'Con `--autoApply|true` el daño y los marcadores se aplican al momento; si no, usa los botones de la tarjeta.',
+        'Con `--autoApply|true` el daño y los marcadores se aplican al momento; si no, usa Aplicar todo o los botones de la tarjeta. Haz clic en el daño de un objetivo para cambiarlo o dejar fuera al objetivo, y usa Deshacer para revertir un resultado.',
         'Borra la ficha de control (o usa `--instant|true`) para quitar el área de efecto.',
       ],
     },
@@ -199,6 +375,8 @@ const TRANSLATION = {
       usage: [
         'Menú: `!smartaoe spells` (añade `2014`, `2024`, `tce` o `all` para otra lista), o la macro AoESpells que crea `!smartaoe spells macro`.',
         'Un conjuro: `!smartaoe spell fireball`, con tus propios parámetros detrás, por ejemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Espacios de conjuro: añade `--slot|3` para gastar un espacio de ese nivel de la hoja del lanzador, o `--slot|ask` para que te pregunte. Activa el ajuste Espacios de conjuro para que pregunte cada conjuro del menú. Los trucos, los rasgos de clase y Dragon’s Breath nunca preguntan. Los espacios de Pact Magic de la hoja de 2024 no se pueden gastar con `--slot` ni con `--resource`: la hoja no da a los Mods ningún nombre para ellos.',
+        'Si no se añade nada, la tarjeta de resultados solo muestra quién está dentro del área, con guiones en lugar de tiradas.',
         'Los conjuros marcados con ⟳ crean un área que dura: actívala para una criatura que entre en ella o empiece su turno dentro con Trigger-Target (`!smartquery`). Los demás se quitan al activarse.',
         'Los cubos y las esferas flotan: mueve la ficha de control para colocarlos. Las emanaciones se mueven con el lanzador.',
       ],
@@ -218,6 +396,8 @@ const TRANSLATION = {
       spell:
         'Crea el área de una plantilla de conjuro para la ficha seleccionada; los parámetros adicionales van detrás.',
       set: 'Muestra los ajustes o cambia uno (solo el DJ).',
+      evasion: 'Configura qué personajes, fichas o marcadores de ficha tienen Evasión o Evasión mejorada (solo el DJ).',
+      removed: 'Muestra las fichas retiradas a 0 PG, para borrarlas o recuperarlas (solo el DJ).',
       help: 'Reconstruye este documento de ayuda y susurra un enlace a él.',
       trigger:
         'Activa el área de la ficha de control seleccionada (o la del id indicado) sobre todo lo que haya dentro. También funciona seleccionar una de las casillas del área.',
@@ -227,7 +407,7 @@ const TRANSLATION = {
       remove: 'Quita todas las áreas y fichas de control vinculadas a la ficha seleccionada.',
       clearCache:
         'Olvida todos los vínculos de áreas guardados en la partida (las fichas y los dibujos se quedan). Úsalo solo si los vínculos están dañados.',
-      apply: 'Lo usan los botones Aplicar de la tarjeta del chat. Normalmente no se escribe a mano.',
+      apply: 'Lo usan los botones de la tarjeta de resultados. Normalmente no se escribe a mano.',
     },
     params: {
       heading: 'Parámetros de !smartaoe',
@@ -249,6 +429,10 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: 'número con unidades (30ft, 6u), número solo = píxeles, o variable', def: 'variable' },
+        size: {
+          values: 'ancho total de un círculo o cuadrado (5ft es una casilla de 5 pies); --radius es la mitad del ancho',
+          def: 'ninguna',
+        },
         width: { values: 'grosor del muro (solo wall)', def: '1 casilla' },
         origin: { values: 'center, nearest o "nearest, face"', def: 'center' },
         offset: { values: 'desplazamiento x, y del origen respecto al lanzador, en casillas', def: '0, 0' },
@@ -260,13 +444,26 @@ const TRANSLATION = {
           values: 'walls (se detiene en muros y puertas cerradas), "walls, spread" (además rodea esquinas) o none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm o map (map evita el problema de capas de Jumpgate)', def: 'objects' },
+        aoeLayer: {
+          values: 'objects/token, gm, map o foreground (map evita el problema de capas de Jumpgate)',
+          def: 'según el ajuste',
+        },
         ids: {
           values: 'id de la ficha del lanzador / id del jugador que controla (para llamadas desde otros Mods)',
           def: 'selección',
         },
+        once: {
+          values:
+            'un id con el que solo se puede crear un área, de modo que, cuando varios botones ofrecen el mismo efecto, solo el primer clic lo coloca; CRL da uno para cada tirada',
+          def: 'ninguno',
+        },
         controlTokName: { values: 'personaje cuya ficha por defecto se usa, o self', def: 'AoEControlToken' },
         controlTokSize: { values: 'tamaño en casillas / cara de una ficha de varias caras', def: '1 / por defecto' },
+        controlTokColor: {
+          values:
+            'color de la mira de AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'según el ajuste',
+        },
         isDrawing: {
           values: 'indicador de dibujo de la ficha de control / texto de ayuda emergente',
           def: 'false / ninguno',
@@ -276,25 +473,46 @@ const TRANSLATION = {
           values: 'color de las líneas de cuadrícula (alfa 00 las oculta) / contorno sin relleno',
           def: '#000000 / false',
         },
+        aoeImage: {
+          values:
+            'dirección de una imagen de tu biblioteca de Roll20, que se muestra debajo de las criaturas en lugar de las casillas (solo círculos y cuadrados)',
+          def: 'ninguna',
+        },
         fx: { values: 'efecto de Roll20 <tipo>-<color> en cada casilla afectada', def: 'ninguno' },
         sounds: { values: 'nombres de pistas de la gramola', def: 'ninguno' },
         turnorder: { values: 'nombre, valor, fórmula, linked', def: 'linked' },
         dc: {
-          values: 'CD de la salvación / 5eSTR…5eCHA o una fórmula (<<…>> y a{…} tiran por objetivo)',
-          def: '0 / ninguna',
+          values:
+            'CD de la salvación: un número, una suma como 13+4 o un valor de la hoja del lanzador como spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'una salvación con nombre: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (hoja Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (hoja Pathfinder Community); pf2FORT, pf2REF, pf2WILL (hoja Pathfinder Second Edition by Roll20). O una fórmula propia: <<…>> y a{…} se tiran para cada objetivo, pero [[…]] se tira una sola vez, así que todos los objetivos obtienen el mismo resultado',
+          def: 'ninguna',
         },
         noSave: {
           values:
             'sin salvación (se supone si no hay --saveFormula) / nombreAtributo, valor para dejar fuera personajes',
           def: 'false / ninguno',
         },
+        evasion: {
+          values:
+            'dex, ref u other: qué tira una --saveFormula propia / true o false: si la Evasión cuenta, sea cual sea la salvación',
+          def: 'según la salvación / auto',
+        },
         damageFormula: {
-          values: 'número o tirada para cada una; negativo cura; la fórmula 2 puede usarse sola',
+          values: 'número o tirada para cada una, hasta 10 fórmulas; negativo cura; cualquiera puede usarse sola',
           def: 'ninguna',
         },
         damageType: { values: 'tipo de daño de cada fórmula', def: 'ninguno' },
         damageSaveRule: { values: 'operación si la salvación tiene éxito', def: '*0.5' },
         bar: { values: 'barra(s) que cambiar, p. ej. 3,1 / aplicar sin los botones del chat', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs o everyone: de quién son los puntos de golpe que cambian Aplicar todo y --autoApply. Con npcs, el daño de un personaje jugador espera a su propio botón Aplicar',
+          def: 'según el ajuste',
+        },
         defences: {
           values:
             'atributos con las defensas del objetivo; las áreas de efecto cuentan como mágicas, así que se ignoran los tipos resistidos solo frente a ataques no mágicos',
@@ -306,16 +524,33 @@ const TRANSLATION = {
             'nombreAtributo, coste, alias, límite: un recurso (p. ej. un espacio de conjuro) que gasta el lanzador. Baja hasta 0 o, con un límite (un número, max o un atributo), sube hasta ese límite. Los espacios de conjuro de la hoja de 2024 (lvlN_slots_expended) suben hasta lvlN_slots_total sin límite',
           def: 'coste 1',
         },
+        slot: {
+          values:
+            'solo con !smartaoe spell: el nivel del espacio de conjuro que se gasta (3), ask para que te pregunte, o none. Si el área se elimina antes de activarse, se te ofrece devolver el espacio',
+          def: 'ninguno',
+        },
+        globalDamage: {
+          values:
+            'true: añade los Global Damage Modifiers marcados en la hoja de D&D 5e (2014) del lanzador, como Rage, cada uno con su tipo de daño. La curación no cambia. La hoja de 2024 no los tiene',
+          def: 'false',
+        },
         conditions: {
           values: 'marcador(es) si se falla / se supera la salvación (@# añade un número)',
           def: 'ninguno',
         },
-        zeroHP: { values: 'marcador cuando la última barra llega a 0 / quitar la ficha a 0', def: 'ninguno / false' },
+        zeroHP: {
+          values:
+            'marcador cuando la última barra llega a 0 / sacar la ficha del tablero a 0 y pedir al DJ que la borre o la recupere',
+          def: 'ninguno / false',
+        },
         casterCondition: { values: 'marcador en el lanzador, o "marcador, onFail"', def: 'ninguno' },
         cardText: { values: 'título, subtítulos y descripción de la tarjeta (%br% = salto de línea)', def: 'SmartAoE' },
         hideNames: { values: 'muestra los objetivos como Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'susurra toda la tarjeta / solo los resultados', def: 'false' },
-        chatAvatars: { values: 'false si los avatares del chat están desactivados', def: 'true' },
+        whisper: {
+          values:
+            'quién recibe toda la tarjeta: gm (solo el DJ), true o caster (el jugador del lanzador), false o everyone / true susurra solo los resultados al DJ',
+          def: 'según el ajuste / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -325,10 +560,15 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'Ejemplos',
+      oneTarget: 'Un solo objetivo, como Inflict Wounds: un área de una casilla',
       cube: 'Cubo de 20 pies que flota libremente',
       cone: 'Cono de 5e que gira alrededor del lanzador',
       fireball: 'Fireball: salvación de DES, mitad de daño, marcador a 0 PG',
+      extraDamage:
+        'Daño adicional de rasgos, todo en una tirada: un ataque de aliento de 1d10 con Golpe brutal, Frenesí y Furia',
       healing: 'Curación sin salvación',
+      sheetRoll:
+        'Usar una tirada de daño hecha en la hoja de personaje (requiere el Mod Customizable Roll Listener): tira en la hoja y haz clic en el botón del chat. Si varias fichas comparten el personaje, selecciona antes la del lanzador',
     },
     grid: {
       heading: 'Reglas de cuadrícula por sistema de juego',
@@ -373,14 +613,22 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Otros Mods',
-      body: 'Los Mods pueden reaccionar a los cambios de fichas de SmartAoE con `SmartAoE.ObserveTokenChange(fn)` y leer las etiquetas de marcadores de 0 PG que ha usado con `SmartAoE.ZeroHPMarkers()`. HealthColors usa ambos.',
+      body: 'Los Mods pueden reaccionar a los cambios de fichas de SmartAoE con `SmartAoE.ObserveTokenChange(fn)` y leer las etiquetas de marcadores de 0 PG que ha usado con `SmartAoE.ZeroHPMarkers()`. HealthColors usa ambos. Para los Mods que solo escuchan a TokenMod, activa el ajuste Daño con TokenMod. Los activadores de ScriptCards también necesitan el atributo `listen_to_tokenmod` con el valor `1` en el personaje `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'Consejos y limitaciones conocidas',
       rows: [
         [
+          'Daño reducido',
+          'Pasa el ratón por encima del daño de un objetivo en la tarjeta de resultados para ver qué lo ha cambiado, p. ej. «32 fuego → 16 (resistencia) → 8 (salvación superada)».',
+        ],
+        [
           'Capas en Jumpgate',
-          'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Añade `--aoeLayer|map` o recarga el navegador. Al hacer clic en la ficha de control puede que se seleccione una casilla; la activación sigue funcionando.',
+          'En Jumpgate las casillas del área pueden tapar las fichas (un problema de Roll20). Ejecuta `!smartaoe set aoeLayer auto` o añade `--aoeLayer|map`. La ficha de control se queda siempre encima, así que siempre puedes moverla. Si un área en «Primer plano» no se ve, la partida está abierta en Legacy, que no puede dibujar esa capa: elige «Mapa».',
+        ],
+        [
+          'Redibujado lento',
+          'Todas las casillas se vuelven a dibujar cada vez que se mueve la ficha de control. Si eso va lento en tu ordenador, dibuja menos con `--outlineOnly|true` o `--aoeImage`. Para usarlo siempre, ponlo en el ajuste Parámetros por defecto.',
         ],
         [
           'Cuadrados y círculos unidos',
@@ -400,11 +648,23 @@ const TRANSLATION = {
         ],
         [
           'Hojas de 2024 (Beacon)',
-          'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre.',
+          'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre. El daño a una barra vinculada a los puntos de golpe de la hoja (`hp`) también cambia la hoja. Si nunca se han cambiado en la hoja, Roll20 solo cambia la barra: cámbialos allí una vez.',
+        ],
+        [
+          'Personaje jugador o PNJ',
+          'Con «Solo los PNJ», SmartAoE se guía por la hoja. Un personaje de D&D o Pathfinder es un PNJ cuando su hoja está configurada como PNJ y, en la hoja de 2024, también cuando tiene valor de desafío. Si la hoja no lo indica, un personaje que no controla ningún jugador es un PNJ.',
+        ],
+        [
+          'Sin ficha por defecto',
+          'El personaje `AoEControlToken` necesita una ficha por defecto. Si un mensaje dice que no la tiene, elimina el personaje o cámbiale el nombre y reinicia el entorno de la API: SmartAoE crea uno nuevo.',
         ],
         [
           'Vínculos obsoletos',
           'Si las áreas dejan de coincidir con el mapa (p. ej. tras copiar páginas), ejecuta `!smartclearcache`.',
+        ],
+        [
+          'Imágenes en botones del chat',
+          'Roll20 quita el enlace de un botón del chat cuando en su comando aparecen dos puntos antes de cualquier `/`, `?` o `#`, así que al pulsarlo no pasa nada. Si un botón con una imagen no hace nada, omite `https://`: `--aoeImage|files.d20.io/images/…`.',
         ],
       ],
     },

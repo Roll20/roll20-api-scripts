@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: 'תבניות לחשים',
     spell: '{name}',
     macro: 'מאקרו תבניות לחשים',
+    evasion: 'התחמקות',
+    removed: 'אסימונים ב-0 HP',
   },
   welcome: {
     body: '**SmartAoE {version}** מוכן. בחרו את האסימון של מטיל הלחש ובחרו תבנית לחש, או פתחו את דף המידע של העזרה לכל האפשרויות.',
@@ -26,10 +28,22 @@ const TRANSLATION = {
     allBooks: 'כל הספרים',
     rules2014: 'רשימת 2014',
     rules2024: 'רשימת 2024',
+    applyAll: 'החל הכול',
+    apply: 'החל',
+    undo: 'בטל',
+    undoAll: 'בטל הכול',
+    delete: 'מחק',
+    deleteAll: 'מחק הכול',
+    bringBack: 'החזר',
+    bringAllBack: 'החזר הכול',
+    evasion: 'התחמקות',
+    giveBackSlot: 'החזרת המשבצת',
+    giveBack: 'החזרה',
   },
   values: {
     on: 'פועל',
     off: 'כבוי',
+    none: 'אין',
   },
   menu: {
     body: 'בחרו קודם את האסימון של מטיל הלחש, ואז בחרו מה לצייר.',
@@ -63,9 +77,66 @@ const TRANSLATION = {
         2024: 'כללי 2024',
       },
     },
+    spellSlots: {
+      label: 'משבצות לחש',
+      desc: 'לשאול איזו משבצת לחש לנצל כשבוחרים לחש מתפריט התבניות, ולסמן אותה בגיליון של מטיל הלחש (גיליונות D&D 5e). ״ללא משבצת״ לא מנצל דבר. פקודה מוקלדת מנצלת משבצת רק עם --slot.',
+    },
     showReadyMessage: {
       label: 'הצג את הודעת "מוכן" בטעינה',
       desc: 'שולח למנחה בלחישה כרטיס קצר עם כפתורי תפריט, עזרה והגדרות בכל פעם שה-API sandbox מתחיל.',
+    },
+    controlTokColor: {
+      label: 'צבע אסימון השליטה',
+      desc: 'הצבע של אסימון השליטה של SmartAoE (הכוונת), כדי שיבלוט על המפות והאזורים. ברירת המחדל שומרת על התמונה של הדמות AoEControlToken.',
+      options: {
+        default: 'ברירת מחדל',
+        red: 'אדום',
+        blue: 'כחול',
+        cyan: 'ציאן',
+        green: 'ירוק',
+        yellow: 'צהוב',
+        orange: 'כתום',
+        purple: 'סגול',
+        pink: 'ורוד',
+        white: 'לבן',
+        black: 'שחור',
+      },
+    },
+    aoeLayer: {
+      label: 'שכבת AoE',
+      desc: 'השכבה שעליה מצוירים האזורים. אוטומטי הוא שכבת המפה במשחקי Jumpgate, כדי שהמשבצות לא יכסו אסימונים, ושכבת האסימונים במשחקי Legacy. חזית (רק ב-Jumpgate) נמצאת מעל האסימונים. Roll20 מעמעם אותה למי שיש לו אסימון משלו מתחתיה.',
+      options: {
+        auto: 'אוטומטי',
+        map: 'מפה',
+        tokens: 'אסימונים',
+        foreground: 'חזית',
+      },
+    },
+    resultsTo: {
+      label: 'מי רואה את התוצאות',
+      desc: 'מי רואה את כרטיס התוצאות, עם גלגולי ההצלה, הנזק וכפתורי "החל". בחרו "המנחה בלבד" כדי להסתיר את הכול מהשחקנים; הם גם לא יוכלו להשתמש בכפתורים שלו. --whisperAll קובע זאת ל-AoE יחיד.',
+      options: {
+        everyone: 'כולם',
+        caster: 'השחקן של מטיל הלחש',
+        gm: 'המנחה בלבד',
+      },
+    },
+    damageTo: {
+      label: 'על מי להחיל נזק',
+      desc: 'של מי נקודות הפגיעה שמשתנות בלחיצה על ״החל הכול״ ועם --autoApply, בנזק ובריפוי. באפשרות ״דמויות מנחה בלבד״ דמויות השחקנים עדיין מגלגלות הצלות ומקבלות סמנים, אבל הנזק שלהן ממתין לכפתור ״החל״ משלו, כדי שהשחקנים יוכלו להוריד אותו בעצמם. --damageTo קובע זאת ל-AoE יחיד.',
+      options: {
+        everyone: 'כולם',
+        npcs: 'דמויות מנחה בלבד',
+      },
+    },
+    useTokenMod: {
+      label: 'נזק דרך TokenMod',
+      desc: 'להחיל נזק, ריפוי וסמנים בפקודת !token-mod, כדי ש-Mods שמאזינים רק ל-TokenMod יראו אותם, כמו טריגר change:graphic של ScriptCards. דורש את ה-Mod TokenMod. השאירו כבוי אם אין בזה צורך.',
+    },
+    defaultParameters: {
+      label: 'פרמטרים של ברירת מחדל',
+      hint: 'הקלידו none כדי לנקות',
+      desc: 'פרמטרים שמתווספים לכל תבנית לחש ולכל כפתור בתפריט הצורות, למשל --aoeLayer|map. הם מחליפים את הפרמטרים של התבנית עצמה; פרמטרים שתקלידו בפקודה מחליפים אותם.',
     },
   },
   spells: {
@@ -95,7 +166,39 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: { question: 'משבצת לחש עבור {name}', level: 'דרגה {level}', slots: 'משבצות דרגה {level}', none: 'ללא משבצת' },
+  evasion: {
+    evasion: 'התחמקות',
+    improved: 'התחמקות משופרת',
+    none: 'אין',
+    follow: 'כמו הדמות',
+    blocked: '{name} לא זמינה: {condition}',
+    select: 'בחרו אסימון אחד או יותר והריצו שוב כדי להגדיר להם התחמקות.',
+    has: '{name}: {value}',
+    fromToken: '{name}: {value} (האסימון הזה)',
+    fromCharacter: '{name}: {value} (לפי הדמות)',
+    fromMarker: '{name}: {value} (לפי הסמן)',
+    character: 'כל האסימונים של הדמות',
+    token: 'רק האסימונים הנבחרים',
+    marker: 'סמני אסימון',
+    markerNote: 'לאסימון עם אחד מהסמנים האלה יש התחמקות כל עוד הסמן עליו.',
+    markerQuery: 'שם סמן האסימון',
+    markerClear: 'שכח את {marker}',
+    rules: 'היא תקפה לגלגולי הצלה של זריזות (D&D 5e) ושל רפלקס (Pathfinder 1e) נגד AoE שגורם חצי נזק בהצלחה.',
+    noMarker: 'אין במשחק הזה סמן אסימון בשם "{marker}".',
+    badCommand: 'השתמשו בכפתורים שבכרטיס ההתחמקות כדי להגדיר למי יש התחמקות.',
+  },
+  removed: {
+    body: 'האסימונים האלה הגיעו ל-0 HP. הם נמצאים עכשיו בתחתית שכבת המפה, ושום דבר לא נמחק עד שתבחרו.',
+    all: 'כולם',
+    unnamed: 'אסימון ללא שם',
+    none: 'אין אסימונים שממתינים למחיקה.',
+    notWaiting: 'האסימונים האלה כבר לא ממתינים: הם כבר נמחקו או הוחזרו.',
+    deleted: 'נמחקו: {names}',
+    restored: 'הוחזרו: {names}',
+  },
   messages: {
+    noForeground: 'רק במשחקי Jumpgate יש שכבת חזית, לכן אזורי ה-AoE מצוירים על שכבת המפה.',
     helpLink: 'פתחו את דף המידע של SmartAoE',
     helpMissing: 'לא ניתן היה ליצור את דף המידע של העזרה; ראו את קונסולת ה-API.',
     cacheCleared: 'המטמון של SmartAoE נוקה וכל ה-AoE נותקו. AoE שעדיין נמצאים על המפה יש למחוק ידנית.',
@@ -105,9 +208,22 @@ const TRANSLATION = {
     damageApplied: '{name} ספג {amount} נזק',
     healed: '{name} נרפא ב-{amount}',
     healedMax: '{name} נרפא ב-{amount} (עד המקסימום)',
+    undone: 'בוטל עבור {name}',
+    tokenGone: '{name} כבר לא על המפה',
+    alreadyApplied: 'זה כבר הוחל. השתמשו קודם ב"בטל" כדי להחיל שוב.',
+    nothingToUndo: 'לא נשאר שם מה לבטל.',
+    damageSet: '{name}: {amount} נזק, מוכן להחלה',
+    heldDamage: '{name}: {amount} נזק, לא הוחל (דמות שחקן)',
+    heldHealing: '{name}: {amount} ריפוי, לא הוחל (דמות שחקן)',
+    leftOut: '{name} לא ייכלל ב"החל הכול"',
     resourceSpentUp: '{alias}: נוצלו {cost}. כעת נוצלו {value} מתוך {limit}.',
     resourceSpentDown: '{alias} הופחת ב-{cost}. ערך נוכחי = {value}',
+    notTriggered: '{alias}: {cost} נוצלו לאזור שהוסר לפני שהופעל.',
+    gaveBack: '{alias}: {cost} הוחזרו.',
+    nothingToGiveBack: '{alias}: אין מה להחזיר, כי כבר אין ניצול.',
     coneWidth: 'לא ניתן לחשב את רוחב החרוט, לכן נעשה שימוש בחרוט של 90°.',
+    coneFloat:
+      'חרוט מתחיל אצל מטיל הלחש ואינו יכול להיות צף, לכן נעשה שימוש בחרוט של 90°. לחרוט של D&D 5e השתמשו בפרמטר --aoeType|5econe.',
     playerColour: 'לא ניתן להשתמש בצבע השחקן עבור {key}, לכן נעשה שימוש בצבע ברירת המחדל.',
     gridlessUnits: 'יחידות "u" במפה ללא רשת: הרדיוס מחושב בפיקסלים וכנראה יהיה קטן בהרבה מהצפוי.',
     moveFirst: 'הזיזו את אסימון השליטה של ה-AoE כדי לצייר את האזור לפני שמפעילים אותו.',
@@ -116,6 +232,17 @@ const TRANSLATION = {
     gmOnly: 'רק המנחה יכול לעשות זאת.',
     badSetting: '"{value}" אינו ערך תקין להגדרה {key}.',
     badSettingHint: 'פתחו את ההגדרות ובחרו ערך מהרשימה.',
+    casterOnly: 'רק המנחה והשחקן שהטיל את ה-AoE הזה יכולים לעשות זאת.',
+    cardGone: 'הכרטיס הזה ישן מדי לשימוש. SmartAoE שומר את התוצאות של {count} הכרטיסים האחרונים.',
+    undoFirst: 'הנזק של {name} כבר הוחל. בטלו אותו לפני שתשנו אותו.',
+    damageNumber: '"{value}" אינו מספר שלם. הקלידו את הנזק, מספר שלילי לריפוי, או x כדי להשמיט את המטרה.',
+    defaultRolls:
+      'פרמטרים של ברירת מחדל לא יכולים להכיל גלגולים מוטבעים, כי הם יגולגלו רק פעם אחת. כתבו את הגלגול כ-<<8d6>> במקום [[8d6]].',
+    noShape: 'זו אינה צורה. בחרו אחת מתפריט הצורות.',
+    imageShape: 'רק עיגולים וריבועים יכולים להציג תמונה. השמיטו את --aoeImage בצורות אחרות.',
+    imageSource:
+      'Roll20 לא יכול להשתמש בתמונה הזו. הפרמטר --aoeImage צריך כתובת של תמונה בספרייה שלכם ב-Roll20, שמתחילה ב-https://files.d20.io/images/.',
+    saveType: 'ערך לא מוכר לפרמטר --saveType. השתמשו ב-dex, ref או other.',
     selectToken: 'בחרו אסימון או ציינו מזהה (id) של אסימון כדי להמשיך.',
     selectCaster: 'בחרו את האסימון של מטיל הלחש, או ציינו את המזהה שלו עם --selectedID.',
     selectTokenToPing: 'בחרו אסימון, או ציינו את המזהה שלו, כדי לסמן אותו (ping).',
@@ -125,19 +252,47 @@ const TRANSLATION = {
     noToken: 'אין אסימון עם המזהה {id}.',
     noTokenMaybeDeleted: 'אין אסימון עם המזהה {id}. ייתכן שהוא נמחק, או שהמזהה שגוי.',
     apiNeedsIds: 'כאשר Mod אחר קורא ל-SmartAoE, עליו להעביר גם --selectedID וגם --playerID.',
+    apiNoPlayer:
+      'ה-AoE לא נוצר: אין שחקן עם המזהה "{id}" ש-Mod אחר העביר בתור --playerID. הערך {sample} של CRL ריק כאשר Mod ביצע את הגלגול ולא שחקן.',
+    alreadyPlaced: 'הכפתור הזה כבר לא זמין: ה-AoE מהגלגול הזה כבר הוצב.',
+    once: 'הפרמטר --once צריך מזהה חדש לכל גלגול, כמו {sample} מ-CRL בגרסה 2.4.0 ומעלה.',
     noOrigin: 'לא נמצא מטיל הלחש לפי --selectedID. אם הועבר מזהה של דמות, בדקו באיזה עמוד נמצא סרט השחקנים.',
+    manyTokens: '{name}: יש {count} אסימונים בעמוד. בחרו את האסימון שמטיל את הלחש ונסו שוב.',
+    saveDC:
+      'הפרמטר --dc ריק, 0 או אינו מספר, לכן לא ניתן לגלגל את ההצלה. כתבו מספר, סכום כגון 13+4, או שם של ערך בגיליון של מטיל הלחש, למשל --dc|spell_save_dc.',
+    saveDCSheet:
+      'לא ניתן היה לקרוא DC של גלגול הצלה עבור {caster}: הערך "{name}" חסר, ריק או 0 בגיליון הדמות שלו. בחרו מטיל לחש שיש לו הערך הזה, או כתבו את ה-DC כמספר.',
     resourceMissing: 'המשאב "{name}" לא נמצא.',
     resourceNotNumber: 'הערך הנוכחי של {name} אינו מספר ({value}).',
     resourceLimit: 'המגבלה עבור {alias} ("{limit}") לא נמצאה או שאינה מספר{shown}.',
     resourceWrite:
       'לא ניתן לעדכן את {alias} ("{name}") בגיליון, לכן ה-AoE לא נוצר. ייתכן שהגיליון אינו מאפשר ל-Mods לשנות אותו.',
+    giveBackWrite: 'לא ניתן להחזיר את {alias} ("{name}"). ייתכן שהגיליון לא מאפשר ל-Mods לשנות אותו.',
+    giveBackGone: 'אין מה להחזיר: זה כבר הוחזר, או שההודעה ישנה מדי.',
+    slotLevel: 'כתבו --slot|{level} עד --slot|9 עבור {name}, --slot|ask כדי להישאל, או --slot|none.',
+    slotNotUsed: '{name} לא משתמש כאן במשבצת לחש. לכל עלות אחרת השתמשו בפרמטר --resource.',
+    slotGone: 'השאלה הזאת ישנה מדי, או שהאזור שלה כבר הוצב. בחרו שוב את הלחש.',
+    noTokenMod:
+      '״נזק דרך TokenMod״ פועל, אבל TokenMod לא מותקן, ולכן SmartAoE מחיל את הנזק בעצמו. התקינו את TokenMod או כבו את ההגדרה.',
+    tokenModSilent:
+      'TokenMod לא ענה, ולכן SmartAoE החיל את הנזק בעצמו. בדקו ש-TokenMod פועל, או כבו את ״נזק דרך TokenMod״.',
+    tokenModLoop:
+      '{name} השתנה יותר מ-10 פעמים בדקה, וייתכן שטריגר מפעיל את עצמו. SmartAoE החיל את השינוי האחרון בלי TokenMod כדי לעצור זאת.',
     notEnoughUp: 'אין מספיק {alias}! {alias} שנוצלו = {current} מתוך {limit}, עלות = {cost}',
     notEnoughDown: 'אין מספיק {alias}! {alias} נוכחי = {current}, עלות = {cost}',
     createFailed: 'Roll20 לא הצליח ליצור את ציור ה-AoE, לכן ה-AoE לא נוצר.',
     offMap: 'הפרמטר --offset שצוין היה מוציא את אסימון השליטה מחוץ למפה.',
+    size: 'כתבו את --size כרוחב המלא של עיגול או ריבוע, למשל --size|5ft. לצורות אחרות השתמשו בפרמטר --radius.',
     selfShape:
       'רק עיגול או ריבוע צף עם רדיוס קבוע יכולים להשתמש בפרמטר --controlTokName|self (למשל --aoeType|circle, float עם --radius|15ft).',
+    controlTokColor: 'הפרמטר --controlTokColor צריך אחד מהצבעים האלה: {colours}.',
     noControlCharacter: 'הדמות "{name}" חייבת להיות ביומן (journal) עם אסימון ברירת מחדל.',
+    noDefaultToken: 'לדמות "{name}" אין אסימון ברירת מחדל, לכן לא ניתן היה ליצור את ה-AoE.',
+    remakeCharacter:
+      'הפתרון המהיר ביותר הוא למחוק את הדמות הזו או לשנות את שמה, ואז להפעיל מחדש את ה-API sandbox: SmartAoE ייצור דמות חדשה עם האסימון והיכולות שלה.',
+    setDefaultToken:
+      'כדי להגדיר לדמות אסימון ברירת מחדל בעצמכם, הניחו את האסימון על המפה ובחרו אותו, ואז ערכו את הדמות והגדירו את האסימון הנבחר כאסימון ברירת המחדל שלה.',
+    gmToldNoToken: 'לא ניתן היה ליצור את ה-AoE: לדמות "{name}" אין אסימון ברירת מחדל. המנחה קיבל הסבר כיצד לתקן זאת.',
     noControlSide: 'לאסימון השליטה אין צד {side} (יש לו {count}).',
     noImage: 'לא נמצאה התמונה של אסימון ברירת המחדל של {name}. התמונה חייבת להיות מועלית לספרייה שלכם ב-Roll20.',
     unexpected: 'משהו השתבש: {message}',
@@ -149,7 +304,9 @@ const TRANSLATION = {
     turnValue: 'הערך של --turnorder אינו מספר, לכן נעשה שימוש ב-0.',
     turnFormula: 'הנוסחה של --turnorder אינה מספר, לכן היא הושמטה.',
     blockedBy: 'ערך לא מוכר לפרמטר --blockedBy. השתמשו ב-walls, "walls, spread" או none.',
-    layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm או map.',
+    whisperAll: 'ערך לא מוכר לפרמטר --whisperAll. השתמשו ב-gm, caster או everyone.',
+    damageTo: 'ערך לא מוכר לפרמטר --damageTo. השתמשו ב-npcs או everyone.',
+    layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm, map או foreground.',
     ignore: 'כתבו את --ignore בצורה --ignore|attributeName,value.',
     unknownParameter: 'פרמטר לא מוכר: --{name}.',
     inlineRoll:
@@ -164,6 +321,15 @@ const TRANSLATION = {
     pass: 'ה',
     fail: 'נ',
     unnamed: 'מטרה_{n}',
+    editQuery: 'נזק עבור {name} (x משמיט)',
+    held: 'לא מוחל אוטומטית',
+    editTitle: 'שנו את הנזק, או השמיטו את המטרה הזו',
+    resistance: 'עמידות',
+    vulnerability: 'פגיעות',
+    immunity: 'חסינות',
+    savePassed: 'הצלה הצליחה',
+    nothingSet:
+      'ל-AoE הזה לא הוגדרו גלגול הצלה או נזק, ולכן לא גולגל דבר. הוסיפו אותם עם --dc, --saveFormula, --damageFormula1.',
   },
   handout: {
     versionLabel: 'גרסה',
@@ -178,7 +344,7 @@ const TRANSLATION = {
         'בחרו את האסימון של מטיל הלחש והריצו `!smartaoe menu`, ואז בחרו תבנית לחש (או הריצו מאקרו `!smartaoe` משלכם; המאקרו `AoEGenerator` שולח בלחישה תפריט של צורות פשוטות).',
         'הזיזו את אסימון השליטה (הכוונת) כדי לכוון; חרוטים וקווים יוצאים ממטיל הלחש לכיוונו.',
         'בחרו את אסימון השליטה והריצו `!smarttrigger` (פעולת האסימון Trigger-ALL). גלגולי ההצלה מגולגלים וכרטיס תוצאות מתפרסם.',
-        'עם `--autoApply|true` הנזק והסמנים מוחלים מיד; אחרת השתמשו בכפתורים שעל הכרטיס.',
+        'עם `--autoApply|true` הנזק והסמנים מוחלים מיד; אחרת השתמשו ב"החל הכול" או בכפתורים שעל הכרטיס. לחצו על הנזק של מטרה כדי לשנות אותו או להשמיט את המטרה, והשתמשו ב"בטל" כדי לחזור בכם מתוצאה.',
         'מחקו את אסימון השליטה (או השתמשו ב-`--instant|true`) כדי להסיר את ה-AoE.',
       ],
     },
@@ -189,6 +355,8 @@ const TRANSLATION = {
       usage: [
         'תפריט: `!smartaoe spells` (הוסיפו `2014`, `2024`, `tce` או `all` לרשימה אחרת), או המאקרו AoESpells שנוצר על ידי `!smartaoe spells macro`.',
         'לחש אחד: `!smartaoe spell fireball`, עם הפרמטרים שלכם אחריו, למשל `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'משבצות לחש: הוסיפו `--slot|3` כדי לנצל משבצת בדרגה הזאת מהגיליון של מטיל הלחש, או `--slot|ask` כדי להישאל. הפעילו את ההגדרה משבצות לחש כדי שכל לחש בתפריט ישאל. קסמים בסיסיים, תכונות מקצוע ו-Dragon’s Breath אף פעם לא שואלים. אי אפשר לנצל משבצות Pact Magic בגיליון 2024 עם `--slot` או `--resource`: הגיליון לא נותן ל-Mods שם עבורן.',
+        'אם לא מוסיפים דבר, כרטיס התוצאות מראה רק מי נמצא בתוך האזור, עם קווים במקום גלגולים.',
         'לחשים המסומנים ב-⟳ יוצרים אזור שנמשך: הפעילו אותו על יצור שנכנס אליו או מתחיל בו את תורו בעזרת Trigger-Target (`!smartquery`). האחרים מוסרים לאחר ההפעלה.',
         'קוביות וכדורים צפים: הזיזו את אסימון השליטה כדי למקם אותם. הקרנות (emanations) זזות יחד עם מטיל הלחש.',
       ],
@@ -207,6 +375,8 @@ const TRANSLATION = {
         'שולח בלחישה את תפריט תבניות הלחשים; הוסיפו 2014, 2024, tce או all לרשימה אחרת, או macro כדי ליצור את המאקרו AoESpells.',
       spell: 'יוצר את ה-AoE של תבנית לחש אחת עבור האסימון הנבחר; פרמטרים נוספים מתווספים אחריו.',
       set: 'מציג את ההגדרות, או משנה אחת מהן (מנחה בלבד).',
+      evasion: 'קובע לאילו דמויות, אסימונים או סמני אסימון יש התחמקות או התחמקות משופרת (מנחה בלבד).',
+      removed: 'מציג את האסימונים שהוסרו ב-0 HP, כדי למחוק אותם או להחזיר אותם (מנחה בלבד).',
       help: 'בונה מחדש את דף המידע הזה ושולח בלחישה קישור אליו.',
       trigger:
         'מפעיל את ה-AoE של אסימון השליטה הנבחר (או זה שהמזהה שלו צוין) על כל מה שבתוכו. גם בחירה של אחת ממשבצות ה-AoE עובדת.',
@@ -215,7 +385,7 @@ const TRANSLATION = {
       rotate: 'מעביר את נקודת המוצא של חרוט לפינה או לצלע הבאה של מטיל הלחש.',
       remove: 'מסיר את כל ה-AoE ואסימוני השליטה המקושרים לאסימון הנבחר.',
       clearCache: 'שוכח את כל קישורי ה-AoE השמורים במשחק (האסימונים והציורים נשארים). השתמשו רק אם הקישורים פגומים.',
-      apply: 'בשימוש כפתורי ההחלה של כרטיס הצ׳אט. בדרך כלל לא מוקלד ידנית.',
+      apply: 'בשימוש הכפתורים שעל כרטיס התוצאות. בדרך כלל לא מוקלד ידנית.',
     },
     params: {
       heading: 'פרמטרים של !smartaoe',
@@ -232,10 +402,14 @@ const TRANSLATION = {
       rows: {
         aoeType: {
           values:
-            'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; הוסיפו "\u2066, float\u2069" לריבועים ולעיגולים כדי לנתק אותם',
+            'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; הוסיפו "⁦, float⁩" לריבועים ולעיגולים כדי לנתק אותם',
           def: 'line',
         },
         radius: { values: 'מספר עם יחידות (30ft, 6u), מספר בלבד = פיקסלים, או variable', def: 'variable' },
+        size: {
+          values: 'הרוחב המלא של עיגול או ריבוע (5ft הוא משבצת אחת של 5 רגל); --radius הוא חצי מהרוחב',
+          def: 'אין',
+        },
         width: { values: 'עובי הקיר (wall בלבד)', def: 'משבצת 1' },
         origin: { values: 'center, nearest, או "nearest, face"', def: 'center' },
         offset: { values: 'היסט x, y של נקודת המוצא ממטיל הלחש, במשבצות', def: '0, 0' },
@@ -247,28 +421,63 @@ const TRANSLATION = {
           values: 'walls (נעצר בקירות ובדלתות סגורות), "walls, spread" (גם זורם מסביב לפינות) או none',
           def: 'none',
         },
-        aoeLayer: { values: 'objects/token, gm או map (map עוקף את בעיית השכבות של Jumpgate)', def: 'objects' },
-        ids: {
-          values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)',
-          def: 'הבחירה',
+        aoeLayer: {
+          values: 'objects/token, gm, map או foreground (map עוקף את בעיית השכבות של Jumpgate)',
+          def: 'לפי ההגדרה',
+        },
+        ids: { values: 'מזהה האסימון של מטיל הלחש / מזהה השחקן השולט (לקריאות מ-Mods אחרים)', def: 'הבחירה' },
+        once: {
+          values:
+            'מזהה שאפשר ליצור איתו רק AoE אחד, כך שכאשר כמה כפתורים מציעים את אותו אפקט, רק הלחיצה הראשונה מציבה אותו; CRL נותן מזהה לכל גלגול',
+          def: 'אין',
         },
         controlTokName: { values: 'דמות שאסימון ברירת המחדל שלה משמש, או self', def: 'AoEControlToken' },
         controlTokSize: { values: 'גודל במשבצות / צד של אסימון רב-צדדי', def: '1 / ברירת מחדל' },
+        controlTokColor: {
+          values:
+            'צבע הכוונת של AoEControlToken: default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: 'לפי ההגדרה',
+        },
         isDrawing: { values: 'דגל ציור של אסימון השליטה / טקסט tooltip', def: 'false / אין' },
         aoeColor: { values: '#RRGGBBAA מילוי / #RRGGBB קו מתאר, או player', def: '#ff000050 / #ff0000' },
         gridColor: { values: 'צבע קווי הרשת (alpha 00 מסתיר) / קו מתאר בלי מילוי', def: '#000000 / false' },
+        aoeImage: {
+          values: 'כתובת של תמונה בספרייה שלכם ב-Roll20, שמוצגת מתחת ליצורים במקום המשבצות (עיגולים וריבועים בלבד)',
+          def: 'אין',
+        },
         fx: { values: 'אפקט Roll20 <סוג>-<צבע> על כל משבצת מושפעת', def: 'אין' },
         sounds: { values: 'שמות רצועות jukebox', def: 'אין' },
         turnorder: { values: 'שם, ערך, נוסחה, linked', def: 'linked' },
-        dc: { values: 'DC של גלגול ההצלה / 5eSTR…5eCHA או נוסחה (<<…>> ו-a{…} מגולגלים לכל מטרה)', def: '0 / אין' },
+        dc: {
+          values: 'DC של גלגול ההצלה: מספר, סכום כגון 13+4, או ערך בגיליון של מטיל הלחש כגון spell_save_dc',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            'גלגול הצלה מוכן לפי שם: 5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA (D&D 5e); pf1FORT, pf1REF, pf1WILL (גיליון Pathfinder by Roll20); pfcFORT, pfcREF, pfcWILL (גיליון Pathfinder Community); pf2FORT, pf2REF, pf2WILL (גיליון Pathfinder Second Edition by Roll20). או נוסחה משלכם: <<…>> ו-a{…} מגולגלים בנפרד לכל מטרה, אבל [[…]] מגולגל פעם אחת בלבד, ולכן כל המטרות מקבלות אותה תוצאה',
+          def: 'אין',
+        },
         noSave: {
           values: 'ללא גלגול הצלה (מונח כשאין --saveFormula) / attrName, value כדי להשמיט דמויות',
           def: 'false / אין',
         },
-        damageFormula: { values: 'מספר או גלגול לכל אחת; שלילי מרפא; אפשר להשתמש בנוסחה 2 לבד', def: 'אין' },
+        evasion: {
+          values:
+            'dex, ref או other: מה מגלגל --saveFormula משלכם / true או false: האם התחמקות נחשבת, בכל גלגול הצלה שהוא',
+          def: 'לפי גלגול ההצלה / auto',
+        },
+        damageFormula: {
+          values: 'מספר או גלגול לכל אחת, עד 10 נוסחאות; שלילי מרפא; אפשר להשתמש בכל אחת לבד',
+          def: 'אין',
+        },
         damageType: { values: 'סוג הנזק של כל נוסחה', def: 'אין' },
         damageSaveRule: { values: 'הפעולה על הנזק בגלגול הצלה מוצלח', def: '*0.5' },
         bar: { values: 'הפס/ים לשינוי, למשל 3,1 / החלה בלי כפתורי הצ׳אט', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs או everyone: של מי נקודות הפגיעה שמשתנות בלחיצה על ״החל הכול״ ועם --autoApply. עם npcs, הנזק של דמות שחקן ממתין לכפתור ״החל״ משלו',
+          def: 'לפי ההגדרה',
+        },
         defences: {
           values:
             'תכונות שמפרטות את ההגנות של המטרה; AoE נחשבים קסומים, לכן סוגים שיש נגדם עמידות רק מהתקפות לא קסומות מתעלמים מהם',
@@ -280,13 +489,29 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: משאב (למשל משבצת לחש) שמטיל הלחש מנצל. המונה יורד עד 0, או, כשיש מגבלה (מספר, max או תכונה), עולה עד אליה. משבצות לחש בגיליון 2024 (lvlN_slots_expended) עולות עד lvlN_slots_total גם בלי מגבלה',
           def: 'עלות 1',
         },
-        conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (\u2066@#\u2069 מוסיף מספר)', def: 'אין' },
-        zeroHP: { values: 'סמן כשהפס האחרון מגיע ל-0 / הסרת האסימון ב-0', def: 'אין / false' },
+        slot: {
+          values:
+            'רק עם !smartaoe spell: דרגת משבצת הלחש לניצול (3), ask כדי להישאל, או none. אם האזור מוסר לפני שהופעל, תוצע לכם החזרת המשבצת',
+          def: 'אין',
+        },
+        globalDamage: {
+          values:
+            'true: מוסיף את ה-Global Damage Modifiers שמסומנים בגיליון D&D 5e (2014) של מטיל הלחש, כמו Rage, כל אחד עם סוג הנזק שלו. ריפוי לא משתנה. בגיליון 2024 הם לא קיימים',
+          def: 'false',
+        },
+        conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (⁦@#⁩ מוסיף מספר)', def: 'אין' },
+        zeroHP: {
+          values: 'סמן כשהפס האחרון מגיע ל-0 / הוצאת האסימון מהלוח ב-0 ושאלה למנחה אם למחוק או להחזיר אותו',
+          def: 'אין / false',
+        },
         casterCondition: { values: 'סמן על מטיל הלחש, או "marker, onFail"', def: 'אין' },
         cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },
         hideNames: { values: 'הצגת המטרות בשמות מטרה_1, מטרה_2…', def: 'false' },
-        whisper: { values: 'לחישת הכרטיס כולו / רק התוצאות', def: 'false' },
-        chatAvatars: { values: 'false אם האווטארים בצ׳אט כבויים', def: 'true' },
+        whisper: {
+          values:
+            'מי מקבל את הכרטיס כולו: gm (המנחה בלבד), true או caster (השחקן של מטיל הלחש), false או everyone / true לוחש למנחה רק את התוצאות',
+          def: 'לפי ההגדרה / false',
+        },
         styling: {
           values:
             '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
@@ -296,10 +521,14 @@ const TRANSLATION = {
     },
     examples: {
       heading: 'דוגמאות',
+      oneTarget: 'מטרה אחת, למשל Inflict Wounds: אזור של משבצת אחת',
       cube: 'קובייה של 20 רגל שצפה בחופשיות',
       cone: 'חרוט 5e שמסתובב סביב מטיל הלחש',
       fireball: 'Fireball: גלגול הצלה של זריזות (DEX), חצי נזק, סמן 0 HP',
+      extraDamage: 'נזק נוסף מיכולות, הכול בגלגול אחד: נשק נשיפה של 1d10 עם מכה אכזרית, טירוף וזעם',
       healing: 'ריפוי ללא גלגול הצלה',
+      sheetRoll:
+        'שימוש בגלגול נזק שנעשה בגיליון הדמות (דורש את ה-Mod Customizable Roll Listener): גלגלו בגיליון, ואז לחצו על הכפתור בצ׳אט. אם כמה אסימונים חולקים את הדמות, בחרו קודם את מטיל הלחש',
     },
     grid: {
       heading: 'כללי רשת לפי מערכת משחק',
@@ -338,14 +567,22 @@ const TRANSLATION = {
     },
     integration: {
       heading: 'Mods אחרים',
-      body: 'Mods יכולים להגיב לשינויי האסימונים של SmartAoE עם `SmartAoE.ObserveTokenChange(fn)`, ולקרוא את תגי סמני ה-0 HP שהוא השתמש בהם עם `SmartAoE.ZeroHPMarkers()`. HealthColors משתמש בשניהם.',
+      body: 'Mods יכולים להגיב לשינויי האסימונים של SmartAoE עם `SmartAoE.ObserveTokenChange(fn)`, ולקרוא את תגי סמני ה-0 HP שהוא השתמש בהם עם `SmartAoE.ZeroHPMarkers()`. HealthColors משתמש בשניהם. עבור Mods שמאזינים רק ל-TokenMod, הפעילו את ההגדרה נזק דרך TokenMod. טריגרים של ScriptCards צריכים גם את התכונה `listen_to_tokenmod` בערך `1` בדמות `ScriptCards_Triggers`.',
     },
     tips: {
       heading: 'טיפים ומגבלות ידועות',
       rows: [
         [
+          'נזק מופחת',
+          'העבירו את העכבר מעל הנזק של מטרה בכרטיס התוצאות כדי לראות מה שינה אותו, למשל "32 אש ← 16 (עמידות) ← 8 (הצלה הצליחה)".',
+        ],
+        [
           'שכבות ב-Jumpgate',
-          'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הוסיפו `--aoeLayer|map`, או רעננו את הדפדפן. לחיצה על אסימון השליטה עלולה לבחור משבצת במקומו; Trigger עדיין עובד.',
+          'ב-Jumpgate משבצות ה-AoE עלולות לכסות אסימונים (בעיה של Roll20). הריצו `!smartaoe set aoeLayer auto`, או הוסיפו `--aoeLayer|map`. אסימון השליטה נשאר תמיד למעלה, כך שתמיד אפשר להזיז אותו. אם אזור במצב „חזית” אינו מוצג, המשחק פתוח ב-Legacy, שאינו יכול לצייר את השכבה הזאת: בחרו „מפה”.',
+        ],
+        [
+          'ציור מחדש איטי',
+          'כל המשבצות מצוירות מחדש בכל פעם שאסימון השליטה זז. אם זה איטי במחשב שלכם, ציירו פחות עם `--outlineOnly|true` או `--aoeImage`. כדי להשתמש בזה בכל מקום, הוסיפו זאת להגדרה "פרמטרים של ברירת מחדל".',
         ],
         [
           'ריבועים ועיגולים צמודים למטיל הלחש',
@@ -365,9 +602,21 @@ const TRANSLATION = {
         ],
         [
           'גיליונות 2024 (Beacon)',
-          'השתמשו ב-Mod Script Sandbox v1.5. גלגולי הצלה, תכונות סוגי נזק, `--ignore` ו-`--resource` קוראים את גיליון 2024; משבצות לחש (`lvlN_slots_expended`) עולות עד `lvlN_slots_total`. Magic Resistance נלקח מיכולת בשם הזה.',
+          'השתמשו ב-Mod Script Sandbox v1.5. גלגולי הצלה, תכונות סוגי נזק, `--ignore` ו-`--resource` קוראים את גיליון 2024; משבצות לחש (`lvlN_slots_expended`) עולות עד `lvlN_slots_total`. Magic Resistance נלקח מיכולת בשם הזה. נזק לפס שמקושר לנקודות הפגיעה שבגיליון (`hp`) משנה גם את הגיליון. אם נקודות הפגיעה מעולם לא שונו בגיליון, Roll20 משנה רק את הפס: שנו אותן שם פעם אחת.',
+        ],
+        [
+          'דמות שחקן או דמות מנחה',
+          'באפשרות ״דמויות מנחה בלבד״ SmartAoE הולך לפי הגיליון. דמות של D&D או של Pathfinder היא דמות מנחה כשהגיליון שלה מוגדר כ-NPC, ובגיליון 2024 גם כשיש לה דרגת אתגר. אם הגיליון לא אומר, דמות שאף שחקן לא שולט בה היא דמות מנחה.',
+        ],
+        [
+          'אין אסימון ברירת מחדל',
+          'הדמות `AoEControlToken` צריכה אסימון ברירת מחדל. אם מופיעה הודעה שאין לה, מחקו את הדמות או שנו את שמה והפעילו מחדש את ה-API sandbox: SmartAoE ייצור דמות חדשה.',
         ],
         ['קישורים ישנים', 'אם ה-AoE כבר לא תואמים את המפה (למשל אחרי העתקת עמודים), הריצו `!smartclearcache`.'],
+        [
+          'תמונות בכפתורי צ׳אט',
+          'Roll20 מסיר את הקישור מכפתור צ׳אט כשיש בפקודה שלו נקודתיים לפני כל `/`, `?` או `#`, ולכן לחיצה עליו לא עושה דבר. אם כפתור עם תמונה לא עושה דבר, השמיטו את `https://`: `--aoeImage|files.d20.io/images/…`.',
+        ],
       ],
     },
     settings: {

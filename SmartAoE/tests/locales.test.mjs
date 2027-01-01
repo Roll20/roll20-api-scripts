@@ -35,17 +35,17 @@ const KEPT = new Set(
 
 // Words spelled the same in English and in a language, allowed there when a text is only those words.
 const SAME_WORDS = {
-  af: 'Parameter',
+  af: 'Parameter Tokens Evasion Improved', //no official rules translation: feature names stay in English (also da, nl, sv)
   cs: 'Menu',
-  da: 'Menu Version Parameter',
-  de: 'Version Parameter Name Code',
-  fr: 'Menu Version Description Code',
+  da: 'Menu Version Parameter Tokens Evasion Improved Cyan Orange',
+  de: 'Version Parameter Name Code Cyan Orange',
+  fr: 'Menu Version Description Code Cyan Orange',
   it: 'Menu',
-  nl: 'Menu Help Parameter Code Credits',
+  nl: 'Menu Help Parameter Tokens Code Credits Evasion Improved',
   pl: 'Menu',
-  'pt-BR': 'Menu',
-  'pt-PT': 'Menu',
-  sv: 'Version Parameter',
+  'pt-BR': 'Menu Tokens',
+  'pt-PT': 'Menu Tokens',
+  sv: 'Version Parameter Tokens Evasion Improved Cyan Orange',
 };
 
 // Keys whose English text may be kept as it is: it is a name, a typed word, a number or a book's own title.
@@ -143,8 +143,9 @@ const GLOSSARY = {
 // A text in every language that names each word.
 const NAMES = { token: 'errors.selectTokenToRotate', handout: 'messages.helpMissing', gm: 'errors.gmOnly' };
 
-/** A text without its typed words. */
-const untyped = (text) => text.replaceAll(/`[^`]*`|--\w+(\|\S*)?|objects\/?,? ?token, gm/g, ' ');
+/** A text without its typed words, or the name of the Mod TokenMod. */
+const untyped = (text) =>
+  text.replaceAll(/`[^`]*`|TokenMod|!token-mod|--\w+(\|\S*)?|objects\/?,? ?token, gm|\bgm(?=, caster| ?[(（])/g, ' ');
 
 test('every language has a glossary entry', () => {
   assert.deepEqual(Object.keys(GLOSSARY).sort(), [...codes].sort());

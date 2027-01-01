@@ -6,6 +6,8 @@ const TRANSLATION = {
     spells: '法術模板',
     spell: '{name}',
     macro: '法術模板巨集',
+    evasion: '反射閃避',
+    removed: '0 HP 的指示物',
   },
   welcome: {
     body: '**SmartAoE {version}** 已就緒。選取施法者的指示物並挑選法術模板，或開啟說明講義查看所有選項。',
@@ -26,10 +28,22 @@ const TRANSLATION = {
     allBooks: '所有書籍',
     rules2014: '2014 清單',
     rules2024: '2024 清單',
+    applyAll: '全部套用',
+    apply: '套用',
+    undo: '復原',
+    undoAll: '全部復原',
+    delete: '刪除',
+    deleteAll: '全部刪除',
+    bringBack: '放回',
+    bringAllBack: '全部放回',
+    evasion: '反射閃避',
+    giveBackSlot: '歸還法術位',
+    giveBack: '歸還',
   },
   values: {
     on: '開',
     off: '關',
+    none: '無',
   },
   menu: {
     body: '請先選取施法者的指示物，再選擇要繪製的內容。',
@@ -63,9 +77,66 @@ const TRANSLATION = {
         2024: '2024 規則',
       },
     },
+    spellSlots: {
+      label: '法術位',
+      desc: '從法術範本選單選擇法術時，詢問要消耗哪個法術位，並在施法者的角色卡上標記（D&D 5e 角色卡）。「不用法術位」不會消耗任何東西。輸入的指令只有加上 --slot 才會消耗法術位。',
+    },
     showReadyMessage: {
       label: '載入時顯示就緒訊息',
       desc: '每次 API 沙盒啟動時，以密語傳給 GM 一張附有選單、說明與設定按鈕的簡短卡片。',
+    },
+    controlTokColor: {
+      label: '控制指示物顏色',
+      desc: 'SmartAoE 自有控制指示物（準星）的顏色，讓它在地圖與範圍上更醒目。「預設」會保留角色 AoEControlToken 的圖像。',
+      options: {
+        default: '預設',
+        red: '紅',
+        blue: '藍',
+        cyan: '青',
+        green: '綠',
+        yellow: '黃',
+        orange: '橙',
+        purple: '紫',
+        pink: '粉紅',
+        white: '白',
+        black: '黑',
+      },
+    },
+    aoeLayer: {
+      label: 'AoE 圖層',
+      desc: '繪製範圍的圖層。「自動」在 Jumpgate 遊戲中是地圖圖層，格子就不會蓋住指示物；在 Legacy 遊戲中是指示物圖層。「前景」（僅限 Jumpgate）位於指示物上方。若下方有自己的指示物，Roll20 會為該玩家將其淡化。',
+      options: {
+        auto: '自動',
+        map: '地圖',
+        tokens: '指示物',
+        foreground: '前景',
+      },
+    },
+    resultsTo: {
+      label: '結果顯示給',
+      desc: '誰能看到結果卡片，包括其中的豁免、傷害與「套用」按鈕。選擇「僅 GM」可讓玩家完全看不到，也無法使用卡片上的按鈕。若只想改變單一 AoE，請使用 --whisperAll。',
+      options: {
+        everyone: '所有人',
+        caster: '施法者的玩家',
+        gm: '僅 GM',
+      },
+    },
+    damageTo: {
+      label: '傷害套用對象',
+      desc: '「全部套用」與 --autoApply 會改變誰的生命值，傷害與治療皆適用。選擇「僅 NPC」時，玩家角色仍會擲豁免並獲得標記，但其傷害要按下自己的「套用」按鈕才會套用，讓玩家可以自行扣除。若只想改變單一 AoE，請使用 --damageTo。',
+      options: {
+        everyone: '所有人',
+        npcs: '僅 NPC',
+      },
+    },
+    useTokenMod: {
+      label: '透過 TokenMod 造成傷害',
+      desc: '以 !token-mod 指令套用傷害、治療和標記，讓只監聽 TokenMod 的 Mod 也能得知，例如 ScriptCards 的 change:graphic 觸發器。需要 TokenMod 這個 Mod。不需要時請保持關閉。',
+    },
+    defaultParameters: {
+      label: '預設參數',
+      hint: '輸入 none 可清除',
+      desc: '加到每個法術模板與形狀選單每個按鈕的參數，例如 --aoeLayer|map。它們會取代模板本身的參數；你在指令中輸入的參數則會取代它們。',
     },
   },
   spells: {
@@ -94,7 +165,39 @@ const TRANSLATION = {
       tce: 'Tasha’s',
     },
   },
+  slots: { question: '{name} 的法術位', level: '{level} 環', slots: '{level} 環法術位', none: '不用法術位' },
+  evasion: {
+    evasion: '反射閃避',
+    improved: '精通反射閃避',
+    none: '無',
+    follow: '與角色相同',
+    blocked: '{name}無法使用：{condition}',
+    select: '請選取一個或多個指示物，再執行一次以設定它們的反射閃避。',
+    has: '{name}：{value}',
+    fromToken: '{name}：{value}（此指示物）',
+    fromCharacter: '{name}：{value}（來自角色）',
+    fromMarker: '{name}：{value}（來自標記）',
+    character: '該角色的所有指示物',
+    token: '僅選取的指示物',
+    marker: '指示物標記',
+    markerNote: '帶有其中任一標記的指示物，在標記存在期間擁有反射閃避。',
+    markerQuery: '指示物標記的名稱',
+    markerClear: '取消 {marker}',
+    rules: '適用於對抗「豁免成功時傷害減半」的 AoE 所做的敏捷豁免（D&D 5e）與反射豁免（Pathfinder 1e）。',
+    noMarker: '此遊戲中沒有名為「{marker}」的指示物標記。',
+    badCommand: '請使用反射閃避卡片上的按鈕，設定誰擁有反射閃避。',
+  },
+  removed: {
+    body: '這些指示物已降至 0 HP。它們目前位於地圖圖層的最底層，在你做出選擇之前不會刪除任何東西。',
+    all: '全部',
+    unnamed: '未命名的指示物',
+    none: '沒有等待刪除的指示物。',
+    notWaiting: '那些指示物已不在等待清單中：先前已被刪除或放回。',
+    deleted: '已刪除：{names}',
+    restored: '已放回：{names}',
+  },
   messages: {
+    noForeground: '只有 Jumpgate 遊戲才有前景圖層，因此 AoE 改為繪製在地圖圖層上。',
     helpLink: '開啟 SmartAoE 說明講義',
     helpMissing: '無法建立說明講義，請查看 API 主控台。',
     cacheCleared: 'SmartAoE 快取已清除，所有 AoE 的連結都已解除。仍在地圖上的 AoE 必須手動刪除。',
@@ -104,9 +207,21 @@ const TRANSLATION = {
     damageApplied: '對 {name} 造成 {amount} 點傷害',
     healed: '為 {name} 治療 {amount} 點',
     healedMax: '為 {name} 治療 {amount} 點（已達最大值）',
+    undone: '已復原對 {name} 的套用',
+    tokenGone: '{name} 已不在地圖上',
+    alreadyApplied: '已經套用過了。若要再次套用，請先使用「復原」。',
+    nothingToUndo: '已經沒有可復原的項目。',
+    damageSet: '{name}：{amount} 點傷害，等待套用',
+    heldDamage: '{name}：{amount} 點傷害，未套用（玩家角色）',
+    heldHealing: '{name}：{amount} 點治療，未套用（玩家角色）',
+    leftOut: '「全部套用」將略過 {name}',
     resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
     resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
+    notTriggered: '{alias}：已消耗 {cost}，但該範圍在觸發前就被移除。',
+    gaveBack: '{alias}：已歸還 {cost}。',
+    nothingToGiveBack: '{alias}：目前沒有已消耗的，因此無可歸還。',
     coneWidth: '無法算出錐形的寬度，因此使用 90° 錐形。',
+    coneFloat: '錐形從施法者開始，不能浮動，因此使用 90° 錐形。D&D 5e 錐形請用 --aoeType|5econe。',
     playerColour: '無法為 {key} 使用玩家顏色，因此使用預設顏色。',
     gridlessUnits: '在無格子的地圖上使用單位「u」：半徑會以像素計算，可能比預期小得多。',
     moveFirst: '觸發前，請先移動 AoE 的控制指示物來繪製區域。',
@@ -115,6 +230,16 @@ const TRANSLATION = {
     gmOnly: '只有 GM 能這麼做。',
     badSetting: '「{value}」不是設定 {key} 的有效值。',
     badSettingHint: '請開啟設定，從清單中選擇一個值。',
+    casterOnly: '只有 GM 和施放此 AoE 的玩家能這麼做。',
+    cardGone: '那張卡片太舊，無法使用。SmartAoE 只保留最近 {count} 張卡片的結果。',
+    undoFirst: '{name} 的傷害已經套用。請先復原再變更。',
+    damageNumber: '「{value}」不是整數。請輸入傷害；輸入負數為治療，輸入 x 則略過該目標。',
+    defaultRolls: '預設參數不能包含內嵌擲骰，因為只會擲一次。請把擲骰寫成 <<8d6>> 而不是 [[8d6]]。',
+    noShape: '那不是形狀。請從形狀選單中選擇。',
+    imageShape: '只有圓形和正方形能顯示圖片。其他形狀請省略 --aoeImage。',
+    imageSource:
+      'Roll20 無法使用該圖片。--aoeImage 需要你的 Roll20 圖庫中圖片的網址，開頭為 https://files.d20.io/images/ 。',
+    saveType: '未知的 --saveType 值。請使用 dex、ref 或 other。',
     selectToken: '請選取一個指示物或提供指示物 ID 以繼續。',
     selectCaster: '請選取施法者的指示物，或用 --selectedID 提供其 ID。',
     selectTokenToPing: '請選取一個指示物或提供其指示物 ID，以對它發出提示（ping）。',
@@ -124,18 +249,46 @@ const TRANSLATION = {
     noToken: '沒有 ID 為 {id} 的指示物。',
     noTokenMaybeDeleted: '沒有 ID 為 {id} 的指示物。它可能已被刪除，或 ID 有誤。',
     apiNeedsIds: '其他 Mod 呼叫 SmartAoE 時，必須同時傳入 --selectedID 與 --playerID。',
+    apiNoPlayer:
+      '未建立 AoE：沒有玩家的 ID 是其他 Mod 以 --playerID 傳入的「{id}」。若擲骰的是 Mod 而不是玩家，CRL 的 {sample} 會是空白。',
+    alreadyPlaced: '此按鈕已無法使用：這次擲骰的 AoE 已經放置。',
+    once: '--once 需要每次擲骰都不同的 ID，例如 CRL 2.4.0 或更新版本的 {sample}。',
     noOrigin: '無法從 --selectedID 找到施法者。如果傳入的是角色 ID，請檢查玩家緞帶位於哪一頁。',
+    manyTokens: '{name}：頁面上有 {count} 個指示物。請選取要施法的那一個，然後再試一次。',
+    saveDC:
+      '--dc 為空白、0 或不是數字，因此無法擲豁免。請輸入數字、13+4 這樣的加法算式，或施法者角色卡上某個數值的名稱，例如 --dc|spell_save_dc。',
+    saveDCSheet:
+      '無法讀取 {caster} 的豁免 DC：其角色卡上的「{name}」不存在、為空白或為 0。請選擇具有該數值的施法者，或直接以數字填寫 DC。',
     resourceMissing: '找不到資源「{name}」。',
     resourceNotNumber: '{name} 的目前數值不是數字（{value}）。',
     resourceLimit: '找不到 {alias} 的上限（「{limit}」），或它不是數字{shown}。',
     resourceWrite: '無法更新角色卡上的 {alias}（「{name}」），因此未建立 AoE。該角色卡可能不允許 Mod 修改它。',
+    giveBackWrite: '無法歸還 {alias}（"{name}"）。角色卡可能不允許 Mod 變更它。',
+    giveBackGone: '沒有可歸還的：已經歸還過，或訊息太舊。',
+    slotLevel: '{name} 請寫 --slot|{level} 到 --slot|9、要詢問時寫 --slot|ask，或寫 --slot|none。',
+    slotNotUsed: '{name} 在此不使用法術位。其他消耗請使用 --resource。',
+    slotGone: '這個問題太舊，或其範圍已經放置。請重新選擇法術。',
+    noTokenMod:
+      '「透過 TokenMod 造成傷害」已開啟，但未安裝 TokenMod，因此由 SmartAoE 自行套用傷害。請安裝 TokenMod 或關閉此設定。',
+    tokenModSilent:
+      'TokenMod 沒有回應，因此由 SmartAoE 自行套用傷害。請確認 TokenMod 正在執行，或關閉「透過 TokenMod 造成傷害」。',
+    tokenModLoop:
+      '{name} 在一分鐘內變更超過 10 次，可能有觸發器在觸發自己。為了停止它，SmartAoE 不經 TokenMod 套用了最後一次變更。',
     notEnoughUp: '{alias} 不足！已使用 {alias} = {current}／{limit}，消耗 = {cost}',
     notEnoughDown: '{alias} 不足！目前 {alias} = {current}，消耗 = {cost}',
     createFailed: 'Roll20 無法建立 AoE 圖形，因此未建立 AoE。',
     offMap: '所給的 --offset 會讓控制指示物跑到地圖外。',
+    size: '--size 請填圓形或正方形的完整寬度，例如 --size|5ft。其他形狀請用 --radius。',
     selfShape:
       '只有半徑固定的浮動圓形或正方形能使用 --controlTokName|self（例如 --aoeType|circle, float 搭配 --radius|15ft）。',
+    controlTokColor: '--controlTokColor 需要以下其中一種顏色：{colours}。',
     noControlCharacter: '角色「{name}」必須在日誌中，且具有預設指示物。',
+    noDefaultToken: '角色「{name}」沒有預設指示物，因此無法建立 AoE。',
+    remakeCharacter:
+      '最快的解決方法是刪除或重新命名該角色，然後重新啟動 API 沙盒：SmartAoE 會建立一個含指示物與能力的新角色。',
+    setDefaultToken:
+      '若要自行設定預設指示物，請將指示物放到地圖上並選取它，然後編輯該角色，將選取的指示物設為預設指示物。',
+    gmToldNoToken: '無法建立 AoE：角色「{name}」沒有預設指示物。已告知 GM 如何修正。',
     noControlSide: '控制指示物沒有第 {side} 面（它有 {count} 面）。',
     noImage: '找不到 {name} 的預設指示物圖片。圖片必須上傳到你的 Roll20 圖庫。',
     unexpected: '發生錯誤：{message}',
@@ -147,7 +300,9 @@ const TRANSLATION = {
     turnValue: '--turnorder 的數值不是數字，因此使用 0。',
     turnFormula: '--turnorder 的公式不是數字，因此省略。',
     blockedBy: '未知的 --blockedBy 值。請使用 walls、"walls, spread" 或 none。',
-    layer: '未知的 --aoeLayer 值。請使用 objects、token、gm 或 map。',
+    whisperAll: '未知的 --whisperAll 值。請使用 gm、caster 或 everyone。',
+    damageTo: '未知的 --damageTo 值。請使用 npcs 或 everyone。',
+    layer: '未知的 --aoeLayer 值。請使用 objects、token、gm、map 或 foreground。',
     ignore: '請將 --ignore 寫成 --ignore|attributeName,value。',
     unknownParameter: '未知的參數：--{name}。',
     inlineRoll:
@@ -162,6 +317,14 @@ const TRANSLATION = {
     pass: '成',
     fail: '敗',
     unnamed: '目標_{n}',
+    editQuery: '{name} 受到的傷害（輸入 x 則略過）',
+    held: '不會自動套用',
+    editTitle: '變更傷害，或略過此目標',
+    resistance: '抗性',
+    vulnerability: '易傷',
+    immunity: '免疫',
+    savePassed: '豁免成功',
+    nothingSet: '此 AoE 未設定豁免或傷害，因此沒有擲骰。請用 --dc, --saveFormula, --damageFormula1 加入。',
   },
   handout: {
     versionLabel: '版本',
@@ -176,7 +339,7 @@ const TRANSLATION = {
         '選取施法者的指示物並執行 `!smartaoe menu`，然後挑選法術模板（或執行你自己的 `!smartaoe` 巨集；`AoEGenerator` 巨集會以密語傳出基本形狀的選單）。',
         '移動控制指示物（準星）來瞄準；錐形和直線會從施法者朝它延伸。',
         '選取控制指示物並執行 `!smarttrigger`（指示物動作 Trigger-ALL）。系統會擲豁免檢定並張貼結果卡片。',
-        '使用 `--autoApply|true` 時，傷害與標記會立即套用；否則請使用卡片上的按鈕。',
+        '使用 `--autoApply|true` 時，傷害與標記會立即套用；否則請使用「全部套用」或卡片上的按鈕。點選目標的傷害即可變更數值或略過該目標，用「復原」可撤回結果。',
         '刪除控制指示物（或使用 `--instant|true`）即可移除 AoE。',
       ],
     },
@@ -187,6 +350,8 @@ const TRANSLATION = {
       usage: [
         '選單：`!smartaoe spells`（加上 `2014`、`2024`、`tce` 或 `all` 可切換清單），或由 `!smartaoe spells macro` 建立的 AoESpells 巨集。',
         '單一法術：`!smartaoe spell fireball`，後面接你自己的參數，例如 `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+        '法術位：加上 `--slot|3` 會從施法者的角色卡消耗該環級的法術位，加上 `--slot|ask` 則會詢問。開啟「法術位」設定後，選單中的每個法術都會詢問。戲法、職業特性和 Dragon’s Breath 不會詢問。2024 角色卡的 Pact Magic 法術位無法用 `--slot` 或 `--resource` 消耗：角色卡沒有提供 Mod 可用的名稱。',
+        '若未加入任何參數，結果卡只會顯示誰在範圍內，並以破折號取代擲骰。',
         '標有 ⟳ 的法術會產生持續的區域：當生物進入或在其中開始回合時，用 Trigger-Target（`!smartquery`）對它觸發。其他法術觸發後即移除。',
         '立方體與球體為浮動：移動控制指示物來放置。散發會隨施法者移動。',
       ],
@@ -204,6 +369,8 @@ const TRANSLATION = {
       spells: '以密語傳出法術模板選單；加上 2014、2024、tce 或 all 可切換清單，加上 macro 可建立 AoESpells 巨集。',
       spell: '為選取的指示物建立單一法術模板的 AoE；額外參數加在其後。',
       set: '顯示設定，或變更其中一項（僅限 GM）。',
+      evasion: '設定哪些角色、指示物或指示物標記擁有反射閃避或精通反射閃避（僅限 GM）。',
+      removed: '列出因 0 HP 而移除的指示物，以便刪除或放回（僅限 GM）。',
       help: '重建此說明講義，並以密語傳出它的連結。',
       trigger: '對選取的控制指示物的 AoE（或指定 ID 的 AoE）範圍內的所有對象觸發。選取 AoE 的某一格也可以。',
       query:
@@ -211,7 +378,7 @@ const TRANSLATION = {
       rotate: '將錐形的起點移到施法者的下一個角或邊。',
       remove: '移除連結到選取指示物的所有 AoE 與控制指示物。',
       clearCache: '忘記遊戲中儲存的所有 AoE 連結（指示物與圖形會保留）。僅在連結損壞時使用。',
-      apply: '供聊天卡片的套用按鈕使用。通常不需手動輸入。',
+      apply: '供結果卡片上的按鈕使用。通常不需手動輸入。',
     },
     params: {
       heading: '!smartaoe 參數',
@@ -232,6 +399,7 @@ const TRANSLATION = {
           def: 'line',
         },
         radius: { values: '帶單位的數字（30ft、6u）、無單位數字 = 像素，或 variable', def: 'variable' },
+        size: { values: '圓形或正方形的完整寬度（5ft 為一個 5 呎方格）；--radius 為寬度的一半', def: 'none' },
         width: { values: '牆的厚度（僅 wall）', def: '1 格' },
         origin: { values: 'center、nearest，或 "nearest, face"', def: 'center' },
         offset: { values: '起點相對施法者的 x, y 偏移（以格為單位）', def: '0, 0' },
@@ -239,32 +407,55 @@ const TRANSLATION = {
         minArea: { values: '一格／指示物必須被覆蓋的比例（0–1）', def: '0.01' },
         instant: { values: '觸發後刪除控制指示物', def: 'false' },
         affectsCaster: { values: '施法者也可能受影響', def: 'false' },
-        blockedBy: {
-          values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none',
+        blockedBy: { values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none', def: 'none' },
+        aoeLayer: { values: 'objects/token、gm、map 或 foreground（map 可避開 Jumpgate 的圖層問題）', def: '依設定' },
+        ids: { values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）', def: '目前選取' },
+        once: {
+          values:
+            '只能用來建立一個 AoE 的 ID，因此當多個按鈕提供相同效果時，只有第一次點擊會放置效果；CRL 會為每次擲骰提供一個',
           def: 'none',
-        },
-        aoeLayer: { values: 'objects/token、gm 或 map（map 可避開 Jumpgate 的圖層問題）', def: 'objects' },
-        ids: {
-          values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）',
-          def: '目前選取',
         },
         controlTokName: { values: '使用其預設指示物的角色，或 self', def: 'AoEControlToken' },
         controlTokSize: { values: '以格為單位的大小／多面指示物的面', def: '1／預設' },
+        controlTokColor: {
+          values:
+            'AoEControlToken 準星的顏色：default, red, blue, cyan, green, yellow, orange, purple, pink, white, black',
+          def: '依設定',
+        },
         isDrawing: { values: '控制指示物的繪圖旗標／提示文字', def: 'false／none' },
         aoeColor: { values: '#RRGGBBAA 填色／#RRGGBB 外框，或 player', def: '#ff000050 / #ff0000' },
         gridColor: { values: '格線顏色（alpha 00 為隱藏）／無填色的外框', def: '#000000 / false' },
+        aoeImage: { values: '你的 Roll20 圖庫中圖片的網址，會取代格子顯示在生物下方（僅限圓形和正方形）', def: 'none' },
         fx: { values: '在每個受影響的格子上播放 Roll20 特效 <type>-<colour>', def: 'none' },
         sounds: { values: '點唱機曲目名稱', def: 'none' },
         turnorder: { values: '名稱、數值、公式、linked', def: 'linked' },
-        dc: { values: '豁免 DC／5eSTR…5eCHA 或公式（<<…>> 與 a{…} 會對每個目標各擲一次）', def: '0／none' },
+        dc: {
+          values: '豁免 DC：數字、13+4 這樣的加法算式，或施法者角色卡上的數值（例如 spell_save_dc）',
+          def: '0',
+        },
+        saveFormula: {
+          values:
+            '具名豁免：5eSTR, 5eDEX, 5eCON, 5eINT, 5eWIS, 5eCHA（D&D 5e）；pf1FORT, pf1REF, pf1WILL（Pathfinder by Roll20 角色卡）；pfcFORT, pfcREF, pfcWILL（Pathfinder Community 角色卡）；pf2FORT, pf2REF, pf2WILL（Pathfinder Second Edition by Roll20 角色卡）。或自訂公式：<<…>> 與 a{…} 會對每個目標各擲一次，但 [[…]] 總共只擲一次，因此所有目標都會得到相同的結果',
+          def: 'none',
+        },
         noSave: {
           values: '無豁免（沒有 --saveFormula 時即視為如此）／用於排除角色的 attrName, value',
           def: 'false／none',
         },
-        damageFormula: { values: '每項為數字或擲骰；負數為治療；公式 2 可單獨使用', def: 'none' },
+        evasion: {
+          values:
+            'dex、ref 或 other：你自訂的 --saveFormula 擲的是哪種豁免／true 或 false：無論何種豁免，反射閃避是否生效',
+          def: '依豁免而定／auto',
+        },
+        damageFormula: { values: '每項為數字或擲骰，最多 10 個公式；負數為治療；每個公式都可單獨使用', def: 'none' },
         damageType: { values: '每個公式的傷害類型', def: 'none' },
         damageSaveRule: { values: '豁免成功時的運算', def: '*0.5' },
         bar: { values: '要變更的條（例如 3,1）／不經聊天按鈕直接套用', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs 或 everyone：「全部套用」與 --autoApply 會改變誰的生命值。使用 npcs 時，玩家角色的傷害要按下自己的「套用」按鈕才會套用',
+          def: '依設定',
+        },
         defences: {
           values: '列出目標防禦的屬性；AoE 視為魔法，因此只抵抗非魔法攻擊的類型會被忽略',
           def: 'npc_resistances …',
@@ -275,13 +466,29 @@ const TRANSLATION = {
             'attrName, cost, alias, limit：施法者消耗的資源（例如法術位）。它會遞減到 0，或在有上限（數字、max 或屬性）時遞增到上限。2024 角色卡的法術位（lvlN_slots_expended）不需上限即會遞增到 lvlN_slots_total',
           def: '消耗 1',
         },
+        slot: {
+          values:
+            '只能搭配 !smartaoe spell：要消耗的法術位環級（3）、ask 表示詢問，或 none。若範圍在觸發前被移除，會詢問你是否歸還法術位',
+          def: 'none',
+        },
+        globalDamage: {
+          values:
+            'true：加上施法者 D&D 5e（2014）角色卡上勾選的 Global Damage Modifiers，例如 Rage，各自使用自己的傷害類型。治療不受影響。2024 角色卡沒有這項功能',
+          def: 'false',
+        },
         conditions: { values: '豁免失敗／成功時的標記（@# 會加上數字）', def: 'none' },
-        zeroHP: { values: '最後一條歸 0 時的標記／歸 0 時移除指示物', def: 'none / false' },
+        zeroHP: {
+          values: '最後一條歸 0 時的標記／歸 0 時將指示物移出場外，並詢問 GM 要刪除還是放回',
+          def: 'none / false',
+        },
         casterCondition: { values: '施法者身上的標記，或 "marker, onFail"', def: 'none' },
         cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
         hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
-        whisper: { values: '以密語傳送整張卡片／僅結果', def: 'false' },
-        chatAvatars: { values: '若關閉了聊天頭像則設為 false', def: 'true' },
+        whisper: {
+          values:
+            '誰會收到整張卡片：gm（僅 GM）、true 或 caster（施法者的玩家）、false 或 everyone／true 表示只將結果密語給 GM',
+          def: '依設定 / false',
+        },
         styling: {
           values:
             '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',
@@ -291,10 +498,14 @@ const TRANSLATION = {
     },
     examples: {
       heading: '範例',
+      oneTarget: '單一目標，例如 Inflict Wounds：一格大小的範圍',
       cube: '可自由浮動的 20 呎立方體',
       cone: '繞施法者轉動的 5e 錐形',
       fireball: 'Fireball：敏捷豁免、傷害減半、0 HP 標記',
+      extraDamage: '將特性的額外傷害合在一次擲骰中：1d10 的吐息武器加上殘暴打擊、狂亂與狂暴',
       healing: '無豁免的治療',
+      sheetRoll:
+        '使用在角色卡上擲出的傷害骰（需要 Customizable Roll Listener Mod）：在角色卡上擲骰，然後點選聊天中的按鈕。若有多個指示物共用該角色，請先選取施法者',
     },
     grid: {
       heading: '各遊戲系統的格子規則',
@@ -330,14 +541,22 @@ const TRANSLATION = {
     },
     integration: {
       heading: '其他 Mod',
-      body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的指示物變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。',
+      body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的指示物變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。對於只監聽 TokenMod 的 Mod，請開啟「透過 TokenMod 造成傷害」設定。ScriptCards 觸發器還需要在角色 `ScriptCards_Triggers` 上將屬性 `listen_to_tokenmod` 設為 `1`。',
     },
     tips: {
       heading: '提示與已知限制',
       rows: [
         [
+          '傷害減少',
+          '將游標移到結果卡片上目標的傷害數字，即可查看是什麼改變了它，例如「32 火焰 → 16 (抗性) → 8 (豁免成功)」。',
+        ],
+        [
           'Jumpgate 圖層',
-          '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。點擊控制指示物時可能會改選到格子；Trigger 仍然有效。',
+          '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請執行 `!smartaoe set aoeLayer auto`，或加上 `--aoeLayer|map`。控制指示物會保持在最上層，因此隨時都能移動它。如果設為「前景」的範圍沒有顯示，表示遊戲是以無法繪製該圖層的 Legacy 開啟：請選擇「地圖」。',
+        ],
+        [
+          '重繪緩慢',
+          '每次控制指示物移動時，所有格子都會重新繪製。如果在你的電腦上很慢，請用 `--outlineOnly|true` 或 `--aoeImage` 減少繪製量。若要處處套用，請把它放進「預設參數」設定。',
         ],
         ['固定在施法者身上的正方形與圓形', '沒有 `float` 的固定半徑正方形與圓形只適用於佔一格的施法者。'],
         [
@@ -354,9 +573,21 @@ const TRANSLATION = {
         ],
         [
           '2024（Beacon）角色卡',
-          '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。',
+          '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。對連結到角色卡生命值（`hp`）的數值條造成傷害時，角色卡也會一併更新。如果從未在角色卡上更改過生命值，Roll20 只會更改數值條：請先在角色卡上更改一次。',
+        ],
+        [
+          '玩家角色還是 NPC',
+          '選擇「僅 NPC」時，SmartAoE 依角色卡判斷。D&D 或 Pathfinder 角色的角色卡設為 NPC 時就是 NPC；在 2024 角色卡上，有挑戰等級的也是 NPC。角色卡上看不出來時，沒有玩家控制的角色就是 NPC。',
+        ],
+        [
+          '沒有預設指示物',
+          '`AoEControlToken` 角色需要預設指示物。若有訊息指出它沒有預設指示物，請刪除或重新命名該角色，並重新啟動 API 沙盒：SmartAoE 會建立新的角色。',
         ],
         ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
+        [
+          '聊天按鈕中的圖片',
+          '聊天按鈕的指令中，若冒號出現在任何 `/`、`?` 或 `#` 之前，Roll20 會移除按鈕的連結，點擊後不會有任何反應。若含有圖片的按鈕沒有反應，請省略 `https://`：`--aoeImage|files.d20.io/images/…`。',
+        ],
       ],
     },
     settings: {

@@ -83,7 +83,7 @@ export const substituteInlineRolls = function (str, parsedInlines) {
  * substituting inline-roll totals. Mutates msg.content as a side effect.
  *
  * @param {object} msg - Roll20 chat message.
- * @returns {{cmd: string, params: string, inlines: object[]}[]} One entry per argument; cmd is lower-cased.
+ * @returns {{cmd: string, params: string, inlines: object[], raw: string}[]} One entry per argument; cmd is lower-cased.
  */
 export const parseArgs = function (msg) {
   msg.content = unwrapDoubleBraces(msg.content.replaceAll('<br/>\n', ' '));
@@ -95,12 +95,14 @@ export const parseArgs = function (msg) {
   args.shift();
   args = args.map((arg) => {
     const cmds = arg.split('|');
-    const retVals = substituteInlineRolls(cmds[1], parsedInlines);
+    const [, raw = ''] = cmds;
+    const retVals = substituteInlineRolls(raw, parsedInlines);
 
     return {
       cmd: cmds.shift().toLowerCase().trim(),
       params: retVals.text,
       inlines: retVals.inlines,
+      raw, //the value as it was sent, with its $[[n]] placeholders
     };
   });
   return args;
@@ -358,7 +360,7 @@ export const processTokenRolls = async function (token, link) {
     saveName: link.saveName,
     DC: link.DC,
     //"damage": damage,
-    roll2x: roll2x,
+    roll2x: roll2x && link.noSave !== true, //nothing is rolled without a save
     formula: computedFormula,
     id: token.id,
     resistances: resistances,

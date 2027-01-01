@@ -4,6 +4,136 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
+## [1.5.0] - 2027-01-01
+
+### Added
+
+- **Up to ten damage formulas in one AoE.** `--damageFormula3` to `--damageFormula10`, each with its own `--damageType3` to `--damageType10`, work like the first two. Every type meets the target's own resistances, vulnerabilities and immunities, and the results card shows two rolls to a row. Commands with one or two formulas work as before.
+- **Spell templates can spend a spell slot.** `!smartaoe spell fireball --slot|3` marks a level 3 slot off the caster's D&D 2014 or 2024 sheet, and `--slot|ask` asks which level. With the new **Spell slots** setting on (`!smartaoe set spellSlots on`), every spell in the menu asks, with **No slot** as a choice. Cantrips, features and _Dragon's Breath_ never ask. Pact Magic slots on the 2024 sheet can't be spent, because the sheet gives Mods no name for them. The setting is off unless you change it.
+- **Give back the slot.** When an area is removed before it was triggered, the caster is whispered a button that gives back its spell slot, or whatever its `--resource` spent. It works once, and nothing is given back without a click.
+- **A "Damage through TokenMod" setting** (`!smartaoe set useTokenMod on`) applies damage, healing and markers with a `!token-mod` command, so that Mods which only listen to TokenMod see them, such as a ScriptCards `change:graphic` trigger. Each token gets one command, and a trigger that sets itself off is stopped. If TokenMod is missing or doesn't answer, SmartAoE applies the damage itself and tells the GM. It is off unless you change it. Thanks to Simon G. for the idea.
+- **`--globalDamage`** adds the Global Damage Modifiers ticked on the caster's D&D 5e (2014) sheet, such as Rage, each with its own damage type. The 2024 sheet has no such list that SmartAoE can read. Thanks to spolebitski for the idea.
+- **The results card can go to the GM alone.** `--whisperAll|gm` sends the GM one card with every target, and all its damage, Apply and Undo messages go to the GM too. Players see none of it and can't use its buttons. It works in the Default parameters setting. Thanks to Keith Curtis for the idea.
+- **A "Results go to" setting** (`!smartaoe set resultsTo gm`, or on the Mod's page) chooses who sees results: everyone, the caster's player or the GM only. It covers every AoE, commands typed in full included, unless the AoE has its own `--whisperAll`. It is Everyone unless you change it.
+- **An "Apply damage to" setting** (`!smartaoe set damageTo npcs`, or on the Mod's page) for players who take damage off their own hit points. With NPCs only, **Apply all** and `--autoApply` leave player characters' hit points alone. They still roll their saves, get their markers and see their damage on the card, and an Apply button of their own changes the hit points when you want it to. It covers healing and Damage through TokenMod too. The sheet says who is an NPC on the D&D 5e (2014 and 2024), Pathfinder by Roll20, Pathfinder Community and Pathfinder Second Edition sheets; elsewhere a character that no player controls is one. `--damageTo|npcs` or `--damageTo|everyone` chooses for one AoE. It is Everyone unless you change it. Thanks to Ed W. for the idea.
+- **`--once`** lets only the first of several buttons place an AoE. Give the buttons the same ID, such as CRL 2.4.0's `--once|${rollid}`: whoever clicks later is told that the button is no longer available. A try that fails doesn't use the button up.
+
+### Changed
+
+- `--whisperAll` takes `gm`, `caster` and `everyone` as well as true and false, and refuses any other word. It used to take one for false, so `--whisperAll|gm` showed the card to everyone.
+- An AoE that another Mod makes for a player (`--playerID`) whispers its messages to that player instead of posting them to everyone.
+- A `--resource` with a cost of 0 spends nothing and says nothing. It used to whisper that 0 was used.
+- An error while the results are rolled goes to whoever would have had the results.
+
+### Fixed
+
+- Another Mod's call with a `--playerID` that is blank or not a player's no longer posts "Cannot read properties of undefined" to everyone. The GM is whispered what is wrong, and so is the message about a missing `--selectedID` or `--playerID`.
+- **Damage reaches the D&D 2024 sheet when a token's bar is linked to it.** Apply, healing and Undo changed the bar but left the sheet's hit points as they were, unless **Damage through TokenMod** was on. With it on, the bar often went back to its old value. Roll20 still can't change the sheet of a character whose hit points have never been changed on it: change them there once.
+- **`--dc` adds up a sum.** `--dc|13+@{selected|intelligence_mod}` sends `13+4`, which was read as 13 without a word; it is now 17. Anything else that only starts with a number, such as `13*2`, is refused with a message instead of being cut short. Thanks to Jason H. for the report.
+- **A save rolled with `[[…]]` passes or fails by the roll on the card.** With `--saveFormula|[[1d20+5]]` the card showed the roll, but it counted as 0, so nearly every save failed, whatever the roll. Half damage, the markers and Evasion now follow it too. It is still rolled once for every target: use a named save or `<<…>>` to roll for each.
+- The README and the Help handout list the Pathfinder named saves, such as `pf1REF`, and the sheet each is for. They also say that `[[…]]` in `--saveFormula` is rolled once, so every target gets the same result.
+- The README and the Help handout explain the lost link of a chat button correctly. Roll20 drops the link when a colon comes before any `/`, `?` or `#` in the command, not whenever the command has `://`.
+
+## [1.4.1] - 2026-12-28
+
+### Changed
+
+- **`--aoeType|cone, float` says what is wrong.** The message now explains that a cone starts at the caster and can't float, and names `5econe` for the D&D cone; it used to say only that the cone width could not be worked out. A 90° cone is still drawn. With an angle as well, such as `cone, float, 60`, the angle is used.
+
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- **`--dc` can name a value on the caster's sheet**, such as `--dc|spell_save_dc`. It works on the D&D 2014 and 2024 sheets, and reads the DC of the token that casts, whichever token is selected.
+- **Cast from a sheet's damage roll with nothing selected.** The README and the Help handout have new Customizable Roll Listener recipes that pass the caster by character ID, which still works when two characters share a name, or by name. Thanks to Keith Curtis for the idea.
+
+### Changed
+
+- **`--selectedID` with a character ID looks on your own page first**, not only on the page with the player ribbon. If the character has several tokens there, SmartAoE uses the selected one, or asks you to select one; it used to take the first it found. A blank `--selectedID` uses the selected token.
+- **`--aoeImage` takes an address without its `https://`**, so it can be used in a chat button. Roll20 drops the link of any button that has `://` in its command.
+- A Mod that calls SmartAoE can pass a character ID as `--selectedID` too.
+
+### Fixed
+
+- **A save DC that is blank, 0 or not a number is now refused with a message.** A blank DC made every target fail, and 0, which is what a D&D 2024 sheet gives for a creature with no spells, made every target pass.
+- **`!smartremove` removes the control token too** when you select the control token or give its ID. It used to stay on the map.
+
+## [1.3.0] - 2026-12-28
+
+### Added
+
+- **See why a target took less damage.** Hover over a target's damage on the results card to see what was rolled and each thing that changed it, in order, such as "32 fire → 16 (resistance) → 8 (save passed)". It covers vulnerability, resistance, immunity, the save and Evasion, explains each damage type, and works with `--autoApply` too.
+- **`--size`: the full width of a circle or square.** `--aoeType|square, float --size|5ft` is an area of one square, for spells with a single target such as Inflict Wounds. `--radius` is half the width, so `--radius|5ft` makes a 10 ft square; the README and the Help handout now say so. An odd number of squares is centred on a square, and an even number on a grid intersection.
+- **Choose the control token's colour.** The red control token was hard to see over red areas. The new **Control token colour** setting changes it for every AoE in the game, and `--controlTokColor` changes it for one: red, blue, cyan, green, yellow, orange, purple, pink, white or black. The new colours have solid rings and a pale edge, so they stand out on dark maps too. Nothing changes until you pick a colour.
+- **AoE layer: creatures inside an area are easy to click in Jumpgate.** The new **AoE layer** setting chooses where every AoE is drawn: Automatic, Map, Tokens or Foreground. `--aoeLayer` still chooses for one AoE, and now takes `foreground` too, which draws the area above the tokens (Jumpgate only).
+
+### Changed
+
+- **In Jumpgate games, AoEs are now drawn on the map layer** (the AoE layer setting's Automatic). On the token layer the squares lay over the creatures, tinted them and were picked up instead of them. To go back, set **AoE layer** to Tokens. Legacy games still use the token layer, and an AoE already on the map stays where it is.
+
+## [1.2.2] - 2026-12-26
+
+### Fixed
+
+- **The control token really is on top of the squares in Jumpgate.** 1.1.2 brought it to the front straight after drawing, but Jumpgate puts new drawings in the page's order a moment later, above the control token, and leaves the last one out of the order, which shows it on top of everything. So the first drag of a new AoE often picked up its square instead of the control token. SmartAoE now looks at the page's order again until the control tokens of all AoEs on the page are on top. This takes about half a second after a draw.
+- The first square of a new AoE, and an `--aoeImage`, go under the caster in Jumpgate as they were meant to.
+- **No more made-up zeros on the results card.** An AoE with no save showed a save roll of 0. It now shows a dash. An AoE with no save, damage or marker, such as a spell template or a plain shape with nothing added, shows dashes for the save and damage too, with a line that says how to add them. You can still click the damage to type an amount.
+
+## [1.2.1] - 2026-12-25
+
+### Fixed
+
+- **The outline of a cone is drawn where the cone is.** On Jumpgate the outline of a 5e cone was drawn up and to the left of the squares it covers, by up to about one and a half squares for a 60 ft cone, and every kind of cone had a stray box and a diagonal line round it. The covered squares, the creatures hit and the damage were always right.
+
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- **Apply all.** One button on the results card applies every result that has not been applied yet. The GM's card for hidden targets has its own.
+- **Change the damage before you apply it.** Click a target's damage on the card to type another amount, or `x` to leave the target out of Apply all.
+- **Undo.** Every damage message has an Undo button for each target, and Undo all, with `--autoApply` too. It puts back the hit points in each bar, the markers and a token removed at 0 HP, and keeps any damage or healing that came later.
+- **Evasion and Improved Evasion.** `!smartaoe evasion` sets who has it: a character, single tokens, or any token with a marker you choose. It counts for D&D 5e Dexterity saves and Pathfinder 1e Reflex saves that halve the damage. `--saveType` tells SmartAoE what a save formula of your own rolls, and `--evasion|true` or `false` decides it for one AoE. With Condition Tracker 1.3.0+, conditions that stop Evasion are taken into account.
+- **`--aoeImage`** shows one image from your Roll20 library in place of the squares of a circle or square.
+- **Default parameters** (`!smartaoe set defaultParameters`, or the Mod's page): parameters added to every spell template and every button of the shapes menu, such as `--aoeLayer|map`.
+- An example of extra damage from several features in one roll, in the README and the Help handout.
+- How to use a damage roll made on the character sheet, with the Customizable Roll Listener Mod, in the README and the Help handout.
+
+### Changed
+
+- **`--removeAtZero` no longer deletes the token at once.** It moves the token to the back of the map layer and asks the GM to delete it or bring it back. `!smartaoe removed` lists the tokens still waiting.
+- Hits and effects are worked out from the AoE's calculated area instead of the squares drawn on the map, so deleting a square by hand no longer changes who is hit.
+- Only the GM and the player who cast the AoE can use Apply all, Undo and change the damage. A single visible target's button still works for everyone.
+
+### Fixed
+
+- **`--outlineOnly|true` AoEs can be triggered.** They used to hit nobody, because no squares were drawn.
+- **`--radius|variable` works when it is written out.** It used to be read as "not a number"; only leaving `--radius` out worked.
+- A second `--radius` or `--wallWidth` with no unit no longer keeps the unit of the first one.
+- `!smartquery` (Trigger-Target) finds AoEs on pages whose grid squares are two units or larger.
+
+## [1.1.2] - 2026-12-21
+
+### Fixed
+
+- **"Cannot read properties of undefined (reading 'x')" when an AoE reaches far off a small page.** An AoE that reached more than about one page width or height past the page's edge, such as a 60 ft cone on a 10 x 10 page, stopped the sandbox and every Mod in the game. All cones, circles, squares and walls were affected. Such an AoE is now drawn, with any squares beyond that distance left out; the squares covered on the page are the same as before.
+- **Squares off the grid on a page whose size is not a whole number of squares.** On a page 18.5 squares wide, for example, the covered squares were drawn half a square to the side of the map's grid, and creatures were checked against those. They now line up with the grid on every page.
+- **The control token no longer gets stuck under the squares.** Roll20 puts new drawings on top, so each time an AoE was drawn again its squares covered the control token (the reticle), which could make it hard to pick up. The control tokens of all AoEs on the page, both ends of a wall included, are now brought back to the top after every draw, and a new one starts on top instead of at the back.
+
+### Changed
+
+- **Every chat message is the same card.** Notices, errors, damage lines and results now share the menu's card: the same width, position, text and header with the SmartAoE icon. Errors have a red line under the header and light red text instead of a pink box. The style parameters of the results card (`--titleCardBackground` and so on) still work, and a plain colour now works as `--titleCardBackground`.
+- **Results whispered to the GM** (hidden targets, `--whisperResults`) have the AoE's title and column headings, instead of rows with no heading.
+- `--chatAvatarsEnabled` is no longer needed, because the results card lines up whether chat avatars are on or off. Macros that send it still work.
+
+## [1.1.1] - 2026-12-21
+
+### Fixed
+
+- **"Cannot read properties of undefined (reading 'get')" when a token is moved.** If an AoE's control token (or caster) was deleted while the API sandbox was stopped, SmartAoE never heard about it and kept the AoE, and the next move of the other token stopped the sandbox. Such an AoE is now removed, with its drawing, its turn and any control token left over, the next time it is moved, triggered, queried or rotated.
+- **"Possible infinite loop detected" on a page with no grid.** On a page whose grid size is 0, SmartAoE stepped across the page 0 pixels at a time, so moving a control token never finished and Roll20 shut the sandbox down. Such a page is now treated as having 70 pixel squares, and the control token is made at its normal size instead of 0 pixels wide.
+- **Snapping a control token to a grid intersection** works out the nearest one directly instead of listing every intersection on the page, which could take very long on a large page with a small grid. A control token dropped well off the page snaps to the page's edge instead of causing an error.
+- **"Cannot set properties of null (setting 'pageid')" when making an AoE.** This happened when the control token's character had no default token, for example an `AoEControlToken` made by hand. SmartAoE now whispers the GM what is wrong and how to fix it, in all 24 languages, and tells a player that the GM knows.
+
 ## [1.1.0] - 2026-12-13
 
 SmartAoE gets spell templates for common area spells, the house look shared by MidNiteShadow7's Mods, settings, a menu and 24 languages.

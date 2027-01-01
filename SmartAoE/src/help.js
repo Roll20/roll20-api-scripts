@@ -65,6 +65,8 @@ export const HANDOUT_COMMANDS = [
   [`${COMMAND} spells [2014|2024|tce|all|macro]`, 'spells'],
   [`${COMMAND} spell <name> [--param|value …]`, 'spell'],
   [`${COMMAND} set [<setting> <value>]`, 'set'],
+  [`${COMMAND} evasion`, 'evasion'],
+  [`${COMMAND} removed`, 'removed'],
   [`${COMMAND} help`, 'help'],
   ['!smarttrigger [controlTokenID]', 'trigger'],
   ['!smartquery <tokenID>', 'query'],
@@ -72,7 +74,7 @@ export const HANDOUT_COMMANDS = [
   ['!smartremove', 'remove'],
   ['!smartclearcache', 'clearCache'],
   ['!smarthelp', 'help'],
-  ['!smartapply --args|…', 'apply'],
+  ['!smartapply …', 'apply'],
 ];
 
 /** `!smartaoe` parameters for the help handout, grouped: group key → text key → parameter. */
@@ -80,6 +82,7 @@ export const HANDOUT_PARAMS = {
   shape: {
     aoeType: '--aoeType',
     radius: '--radius',
+    size: '--size',
     width: '--width',
     origin: '--origin',
     offset: '--offset',
@@ -90,27 +93,35 @@ export const HANDOUT_PARAMS = {
     blockedBy: '--blockedBy',
     aoeLayer: '--aoeLayer',
     ids: '--selectedID / --playerID',
+    once: '--once',
   },
   control: {
     controlTokName: '--controlTokName',
     controlTokSize: '--controlTokSize / --controlTokSide',
+    controlTokColor: '--controlTokColor',
     isDrawing: '--isDrawing / --tooltip',
     aoeColor: '--aoeColor / --aoeOutlineColor',
     gridColor: '--gridColor / --outlineOnly',
+    aoeImage: '--aoeImage',
     fx: '--fx',
     sounds: '--spawnSound / --moveSound / --triggerSound / --deleteSound',
     turnorder: '--turnorder',
   },
   saves: {
-    dc: '--dc / --saveFormula',
+    dc: '--dc',
+    saveFormula: '--saveFormula',
     noSave: '--noSave / --ignore',
-    damageFormula: '--damageFormula1 / --damageFormula2',
-    damageType: '--damageType1 / --damageType2',
+    evasion: '--saveType / --evasion',
+    damageFormula: '--damageFormula1 … --damageFormula10',
+    damageType: '--damageType1 … --damageType10',
     damageSaveRule: '--damageSaveRule',
     bar: '--bar / --autoApply',
+    damageTo: '--damageTo',
     defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
     rules: '--resistanceRule / --vulnerableRule',
     resource: '--resource',
+    slot: '--slot',
+    globalDamage: '--globalDamage',
     conditions: '--conditionFail / --conditionPass',
     zeroHP: '--zeroHPmarker / --removeAtZero',
     casterCondition: '--casterCondition',
@@ -119,13 +130,16 @@ export const HANDOUT_PARAMS = {
     cardText: '--title / --leftSub / --rightSub / --desc',
     hideNames: '--hideNames',
     whisper: '--whisperAll / --whisperResults',
-    chatAvatars: '--chatAvatarsEnabled',
     styling: '--titleCardBackground …',
   },
 };
 
 /** Example macros for the help handout: [title key, macro text]. */
 export const HANDOUT_EXAMPLES = [
+  [
+    'oneTarget',
+    '!smartaoe {{\n  --title|Inflict Wounds\n  --aoeType|square, float\n  --size|5ft\n  --dc|@{selected|spell_save_dc}\n  --saveFormula|5eCON\n  --damageFormula1|[[2d10]]\n  --damageType1|necrotic\n  --instant|true\n}}',
+  ],
   ['cube', '!smartaoe {{\n  --aoeType|square, float\n  --radius|10ft\n}}'],
   ['cone', '!smartaoe {{\n  --aoeType|5econe\n  --radius|30ft\n  --minGridArea|0.25\n  --origin|nearest, face\n}}'],
   [
@@ -133,8 +147,16 @@ export const HANDOUT_EXAMPLES = [
     '!smartaoe {{\n  --aoeType|circle, float\n  --radius|20ft\n  --dc|@{selected|spell_save_dc}\n  --saveFormula|5eDEX\n  --damageFormula1|[[8d6]]\n  --damageType1|fire\n  --zeroHPmarker|dead\n  --fx|burst-fire\n}}',
   ],
   [
+    'extraDamage',
+    '!smartaoe {{\n  --aoeType|line\n  --radius|30ft\n  --dc|15\n  --saveFormula|5eDEX\n  --damageFormula1|[[1d10 + 1d10 + 3d6 + 3 + 1d4 + 3]]\n  --damageType1|fire\n}}',
+  ],
+  [
     'healing',
     '!smartaoe {{\n  --aoeType|circle, float\n  --radius|15ft\n  --noSave|true\n  --damageFormula1|-10\n  --autoApply|true\n}}',
+  ],
+  [
+    'sheetRoll',
+    'D&D 2024, CRL 2.3.0+:\n!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)\n\nD&D 2014, CRL 2.3.0+:\n!crl new Fireball area --templates dmg atkdmg --text Fireball --commands /w "${player}" [Place Fireball (${field:dmg1} damage)](!smartaoe spell fireball --selectedID|${characterid} --dc|spell_save_dc --saveFormula|5eDEX --damageFormula1|${field:dmg1} --damageType1|fire)\n\nCRL 2.0.0+:\n!crl new Fireball area --fields title=Fireball Damage --commands /w "${player}" [Place Fireball (${total} damage)](!smartaoe spell fireball --selectedID|&#64;{${character}|character_id} --dc|&#64;{${character}|spell_save_dc} --saveFormula|5eDEX --damageFormula1|${total} --damageType1|fire)',
   ],
 ];
 

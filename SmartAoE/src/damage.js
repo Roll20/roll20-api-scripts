@@ -1,20 +1,9 @@
 // ————— DAMAGE & MARKERS —————
 
+import { setTokenAndSheet } from './linkedbars.js';
 import { tr } from './text.js';
 import { notifyObservers, tokenSnapshot } from './observers.js';
-
-/**
- * Deletes a graphic from the board if it still exists.
- *
- * @param {string} tokID - Roll20 graphic ID.
- */
-export const removeToken = function (tokID) {
-  const tok = getObj('graphic', tokID);
-
-  if (tok) {
-    tok.remove();
-  }
-};
+import { keepRemoved } from './removed.js';
 
 /**
  * Takes damage from the bars in order: each bar goes no lower than 0, and only damage left over moves to the next.
@@ -63,9 +52,35 @@ const healBars = function (currentHP, maxHP, heal) {
 };
 
 /**
+ * Works out what damage (or healing, if negative) does to a token's bars. Changes nothing.
+ *
+ * @param {object} tok - Roll20 graphic.
+ * @param {string} name - Name to show in the result message.
+ * @param {Array<number|string>} bar - Bar numbers to apply to, in order.
+ * @param {Array<number|string>} damageArr - Damage amounts to add together (negative heals).
+ * @returns {{newHP: number[], text: string}} The new values of the bars that change, in order, and what to say.
+ */
+export const planDamage = function (tok, name, bar, damageArr) {
+  //Damage will apply to the bars in order, cascading down if more damage remains.
+  const currentHP = bar.length > 0 ? bar.map((b) => Number.parseInt(tok.get(`bar${b}_value`)) || 0) : [0];
+  const maxHP = bar.length > 0 ? bar.map((b) => Number.parseInt(tok.get(`bar${b}_max`)) || 99999) : [0];
+  const damage = damageArr.map((e) => Number.parseInt(e)).reduce((a, b) => a + b, 0);
+  if (damage >= 0) {
+    return {
+      newHP: damageBars(currentHP, damage, bar.length),
+      text: tr('messages.damageApplied', { amount: damage, name }),
+    };
+  }
+  const { newHP, amountHealed } = healBars(currentHP, maxHP, Math.abs(damage));
+  //newHP and maxHP are arrays, so compare bar by bar (newHP===maxHP was never true)
+  const atMax = newHP.every((hp, idx) => hp >= maxHP[idx]);
+  return { newHP, text: tr(atMax ? 'messages.healedMax' : 'messages.healed', { name, amount: amountHealed }) };
+};
+
+/**
  * Applies damage (or healing, if negative) to a token's bar(s), cascading leftover damage or healing to the next bar;
- * damage never goes below 0 and healing never goes above max. Adds or removes the 0 HP marker, optionally removes
- * the token at 0 HP, and otherwise updates the bars and notifies observers.
+ * damage never goes below 0 and healing never goes above max. Adds or removes the 0 HP marker, updates the bars and
+ * notifies observers. A token removed at 0 HP goes to the back of the map layer until the GM decides (removed.js).
  *
  * @param {string} tokID - Roll20 graphic (token) ID.
  * @param {string} name - Name to show in the result message.
@@ -77,37 +92,9 @@ const healBars = function (currentHP, maxHP, heal) {
  * @returns {string} Summary such as "Applied 12 damage to Goblin" or "Healed Goblin by 5".
  */
 export const applyDamage = function (tokID, name, bar, damageArr, zeroHPmarker, removeAtZero = false) {
-  let returnString;
   rememberZeroHPMarkers(zeroHPmarker); //before the marker is added, so observers can recognise it
   const tok = getObj('graphic', tokID);
-  const currentHP = [];
-  const maxHP = [];
-  let newHP;
-
-  //Multiple bar values may be present. bar is an array of 1 to 3 elements. Damage will apply to them in order, cascading down if more damage remains.
-  if (bar.length > 0) {
-    bar.forEach((b) => {
-      currentHP.push(Number.parseInt(tok.get(`bar${b}_value`)) || 0);
-      maxHP.push(Number.parseInt(tok.get(`bar${b}_max`)) || 99999);
-    });
-  } else {
-    currentHP.push(0);
-    maxHP.push(0);
-  }
-
-  const damage = damageArr.map((e) => Number.parseInt(e)).reduce((a, b) => a + b, 0);
-
-  if (damage >= 0) {
-    newHP = damageBars(currentHP, damage, bar.length);
-    returnString = tr('messages.damageApplied', { amount: damage, name });
-  } else {
-    const healed = healBars(currentHP, maxHP, Math.abs(damage));
-    newHP = healed.newHP;
-    //newHP and maxHP are arrays, so compare bar by bar (newHP===maxHP was never true)
-    const atMax = newHP.every((hp, idx) => hp >= maxHP[idx]);
-    const amount = healed.amountHealed;
-    returnString = tr(atMax ? 'messages.healedMax' : 'messages.healed', { name, amount });
-  }
+  const { newHP, text } = planDamage(tok, name, bar, damageArr);
 
   if (zeroHPmarker && newHP[bar.length - 1] === 0) {
     addStatusMarkers(tokID, zeroHPmarker);
@@ -115,21 +102,22 @@ export const applyDamage = function (tokID, name, bar, damageArr, zeroHPmarker, 
     removeStatusMarkers(tokID, zeroHPmarker);
   }
 
+  //grab the previous token settings before setting new ones
+  const prevTok = tokenSnapshot(tok);
+  const changes = Object.fromEntries(newHP.map((hp, idx) => [`bar${bar[idx]}_value`, hp]));
   //newHP is an array; like the zeroHPmarker check above, test the last bar (newHP===0 was never true)
-  if (removeAtZero && newHP[bar.length - 1] === 0) {
-    removeToken(tokID);
-  } else {
-    //grab the previous token settings before setting new ones
-    const prevTok = tokenSnapshot(tok);
-    //set new tok settings
-    newHP.forEach((hp, idx) => {
-      tok.set(`bar${bar[idx]}_value`, hp);
-    });
-    //trigger tokenChange event for other api scripts
-    notifyObservers('tokenChange', tok, prevTok);
+  const remove = removeAtZero && newHP[bar.length - 1] === 0;
+  if (remove) {
+    Object.assign(changes, keepRemoved(tok));
   }
+  setTokenAndSheet(tok, changes);
+  if (remove) {
+    toBack(tok);
+  }
+  //trigger tokenChange event for other api scripts
+  notifyObservers('tokenChange', tok, prevTok);
 
-  return returnString;
+  return text;
 };
 
 //0 HP marker tags (--zeroHPmarker) used this session. Kept after an AoE is deleted (e.g. --instant AoEs are
@@ -171,6 +159,34 @@ export const markerTag = function (marker) {
 };
 
 /**
+ * A list of markers with others added. Whole tags are compared, ignoring any @number badge, so that none is there twice.
+ *
+ * @param {string[]} markers - Marker entries.
+ * @param {string} markerString - Comma-separated markers to add.
+ * @returns {string[]} The new list.
+ */
+export const withMarkers = function (markers, markerString) {
+  const tags = new Set(markers.map(markerTag));
+  //Filtering avoids the skipped entries of splicing inside forEach, and substring matches such as "red" in "red@2".
+  const added = splitStatusMarkers(markerString).filter(
+    (m, idx, arr) => !tags.has(markerTag(m)) && arr.findIndex((x) => markerTag(x) === markerTag(m)) === idx,
+  );
+  return [...markers, ...added];
+};
+
+/**
+ * A list of markers without some. Whole tags are compared, so "red@2" is removed by "red".
+ *
+ * @param {string[]} markers - Marker entries.
+ * @param {string} markerString - Comma-separated markers to take off.
+ * @returns {string[]} The new list.
+ */
+export const withoutMarkers = function (markers, markerString) {
+  const tags = new Set(splitStatusMarkers(markerString).map(markerTag));
+  return markers.filter((m) => !tags.has(markerTag(m)));
+};
+
+/**
  * Adds status markers to a token, skipping any whose tag is already present (badges ignored) and duplicates within
  * the input. Notifies observers only if the markers actually changed.
  *
@@ -187,21 +203,15 @@ export const addStatusMarkers = function (tokID, markerString) {
     return;
   }
   const currentMarkers = splitStatusMarkers(tok.get('statusmarkers'));
-  const currentTags = new Set(currentMarkers.map(markerTag));
-
-  //we don't want to duplicate statusmarkers, so compare whole marker tags (ignoring any @number badge).
-  //Filtering avoids the skipped entries of splicing inside forEach, and substring matches such as "red" in "red@2".
-  const newMarkers = splitStatusMarkers(markerString).filter((m, idx, arr) => {
-    return !currentTags.has(markerTag(m)) && arr.findIndex((x) => markerTag(x) === markerTag(m)) === idx;
-  });
-  if (newMarkers.length === 0) {
+  const markers = withMarkers(currentMarkers, markerString);
+  if (markers.length === currentMarkers.length) {
     return;
   }
 
   //grab the previous token settings before setting new ones
   const prevTok = tokenSnapshot(tok);
   //set new tok settings (no stray leading/trailing commas)
-  tok.set('statusmarkers', currentMarkers.concat(newMarkers).join(','));
+  tok.set('statusmarkers', markers.join(','));
   //trigger tokenChange event for other api scripts
   notifyObservers('tokenChange', tok, prevTok);
 };
@@ -223,9 +233,7 @@ export const removeStatusMarkers = function (tokID, markerString) {
   }
   const allMarkers = splitStatusMarkers(tok.get('statusmarkers'));
 
-  //compare whole marker tags so "red@2" is removed by "red", and spaces after commas are ignored
-  const tagsToRemove = new Set(splitStatusMarkers(markerString).map(markerTag));
-  const currentMarkers = allMarkers.filter((m) => !tagsToRemove.has(markerTag(m)));
+  const currentMarkers = withoutMarkers(allMarkers, markerString);
   if (currentMarkers.length === allMarkers.length) {
     return;
   }

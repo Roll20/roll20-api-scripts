@@ -2,7 +2,7 @@
 
 import { sayError, sayLine } from './chat.js';
 import { tr } from './text.js';
-import { schemaVersion, scriptName, version } from './constants.js';
+import { defaultControlTokName, schemaVersion, scriptName, version } from './constants.js';
 import { resetLinks } from './links.js';
 import { getCleanImgsrc } from './points.js';
 
@@ -285,7 +285,7 @@ export async function checkInstall() {
   //  Also creates multiple abilities/token actions, plus a collections macro for calling up an AoE Generator chat menu
   //----------------------------------------------------------------------------------
   //declared outside the try block so the catch handler can name them (it threw a ReferenceError and hid the real error)
-  const charName = 'AoEControlToken';
+  const charName = defaultControlTokName;
   const macroName = 'AoEGenerator';
   try {
     ensureControlTokenCharacter(charName);
