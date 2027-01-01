@@ -5,7 +5,7 @@ Run chat commands automatically when a matching roll or message appears in chat.
 - **Version:** 2.4.0
 - **Authors:** Scott C. (original), The Aaron (version 1.1 fixes), MidNiteShadow7 (version 2)
 - **Dependencies:** none
-- **Command:** `!crl` (GM only; other Mods such as ScriptCards can send it too, and replies go to the GM)
+- **Command:** `!crl` (GM only; other Mods such as ScriptCards can send it too, and replies go to the GM; players can still click [hidden buttons](#buttons-in-commands))
 
 Version 2 is a full rewrite. It reads roll templates, plain chat, emotes, `/roll` results, rollable table results and the output of other mods, and comes with an inspector that shows exactly what a message contains. Version 1 listeners are upgraded automatically, and the version 1 `!crl \\create` style commands still work.
 
@@ -13,7 +13,7 @@ Version 2 is a full rewrite. It reads roll templates, plain chat, emotes, `/roll
 
 [![Customizable Roll Listener how-to video](https://img.youtube.com/vi/ZpboiqxKp4s/hqdefault.jpg)](https://youtu.be/ZpboiqxKp4s)
 
-[Watch the Customizable Roll Listener how-to video on YouTube](https://youtu.be/ZpboiqxKp4s) (5:08). It shows version 2.1.0; the menus in 2.2.0 have the same buttons in the house colours.
+[Watch the Customizable Roll Listener how-to video on YouTube](https://youtu.be/ZpboiqxKp4s) (5:08). It shows version 2.1.0; since 2.2.0 the menus have the same buttons in the house colours, and 2.4.0 adds the button style and hide settings.
 
 ## Quick Start
 
@@ -49,7 +49,7 @@ A listener triggers when **every** filter it has matches. Empty filters match ev
 | Message types         | `--types`     | The message is one of: `general`, `rollresult`, `gmrollresult`, `emote`, `whisper`, `desc`, `advancedroll` (Beacon), `api`. Empty means every type except `api` commands.                                                                        |
 | Text                  | `--text`      | Every piece of text (separated by `&&`) appears. Case is ignored. Roll totals, rollable table results and the message's raw content count as text (see [The Inspector](#the-inspector)). `##` stands for an inline roll.                         |
 | Excluded text         | `--exclude`   | None of these pieces of text (separated by `&&`) appears. Searched like `--text`, so `--text sword --exclude dagger` skips daggers.                                                                                                              |
-| Text mode             | `--regex`     | `on` reads the text, and the excluded text, as regular expressions.                                                                                                                                                                              |
+| Text mode             | `--regex`     | `on` reads the text, the excluded text, and what follows `~` or `!~` in a template field, as regular expressions.                                                                                                                                |
 | Speakers / characters | `--who`       | The name shown in chat, or the character name in the roll, is listed (comma separated).                                                                                                                                                          |
 | Players               | `--players`   | The sending player's display name is listed (comma separated).                                                                                                                                                                                   |
 | Template fields       | `--fields`    | Every field condition (separated by `&&`) holds: `name=value` (is), `name!=value` (is not), `name~text` (contains), `name!~text` (does not contain). See [Template Fields](#template-fields).                                                    |
@@ -123,7 +123,7 @@ More about roll templates:
 
 | Option       | Meaning                                                                                                        |
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--cooldown` | Seconds before the listener can trigger again.                                                                 |
+| `--cooldown` | Seconds before the listener can trigger again, up to 3600. `0` for none.                                       |
 | `--stop`     | `on` stops later listeners from triggering on the same message.                                                |
 | `--speaker`  | Send commands as `crl`, as the `roller`, or use the `default` setting.                                         |
 | `--buttons`  | How buttons look: `default`, `roll20` (pink) or `crl` (dark). See [Buttons in Commands](#buttons-in-commands). |
@@ -132,7 +132,7 @@ More about roll templates:
 | `--name`     | Rename the listener.                                                                                           |
 | `--commands` | The commands to run, with lines separated by `\\`. Must be the last option.                                    |
 
-Leave a value empty, or use `-`, to clear it.
+Leave a filter empty, or use `-`, to clear it. Options that take a fixed word, such as `--speaker` or `--hide`, are put back with `default`, and on/off options with `off`. An empty `--dice` goes back to `auto`, and an empty `--cooldown` to none.
 
 ## Placeholders
 
@@ -163,16 +163,18 @@ A listener can answer a roll with a chat button, written `[label](!command)`:
 !crl new Fireball --fields title=Fireball Damage --buttons crl --commands /w "${player}" [Place Fireball](!smartaoe spell fireball --damageFormula1|${total})
 ```
 
-**Button style** chooses how these buttons look: Roll20's own pink, or CRL's dark style. Set it for every listener with `!crl config buttonStyle crl`, or for one with `--buttons`.
+**Button style** chooses how these buttons look: Roll20's own pink, or CRL's dark style. Set it for every listener with `!crl config buttonStyle crl`, or for one with `--buttons`. It also applies to ability buttons, written `[label](~Character|Ability)`. Links to web pages keep Roll20's look, and a line that starts with `!` is left alone, because its text belongs to another Mod.
 
 **Hide button commands** decides whether players can read what a button does. A player who looks closely at a button can find its command, with any damage total in it. With `!crl config hideButtonCommands on`, or `--hide on` for one listener, the button carries only a code and CRL keeps the command.
 
 - The label still shows. Leave `${total}` out of it to keep the total secret.
 - The sheet's own roll is not changed. If players should not see it, whisper that roll to the GM from the sheet.
 - Whispers that start `/w gm` keep their commands.
+- Only commands that start with `!` are hidden. An ability button still shows the ability's name.
+- Players can click a hidden button although the other `!crl` commands are GM only. It runs `!crl press` and its code, and works more than once.
 - CRL sends a hidden command itself, so other Mods see it as coming from the API, not from the player. For SmartAoE, add `--selectedID|${characterid} --playerID|${playerid}`.
 - Queries and `@{selected|…}` or `@{target|…}` still work when they are written with `&#64;` in place of `@` and `&#63;` in place of `?`. They stay in the button, because Roll20 has to ask them when it is clicked.
-- CRL keeps the last 200 hidden buttons. An older one says that it is too old.
+- CRL keeps the last 200 hidden buttons. They still work after a sandbox restart. An older one says that it is too old.
 
 When the player and the GM each get a button, both work. SmartAoE 1.5.0 and later can accept only the first click: add `--once|${rollid}` to both buttons, and whoever clicks later is told that the button is no longer available.
 
@@ -214,7 +216,7 @@ When CRL is first installed it whispers the GM a welcome card. After that it say
 ## How Commands Run
 
 - Each line is sent as its own chat message, except that a `{{ … }}` block spread over several lines (a roll template or a ScriptCards script) is kept together.
-- Commands can use inline rolls, roll templates, `@{Character|attribute}` and `%{Character|ability}`. `@{selected|…}` and `?{queries}` do not work, because nobody is there to answer them.
+- Commands can use inline rolls, roll templates, `@{Character|attribute}` and `%{Character|ability}`. `@{selected|…}` and `?{queries}` do not work, because nobody is there to answer them, except inside a button, where they are asked when it is clicked (see [Buttons in Commands](#buttons-in-commands)).
 - When typed into `!crl`, Roll20 replaces `@{…}` and `%{…}` before CRL sees them. For those, edit the listener's ability in the Journal (the **Open in Journal** button). Inline rolls and roll templates typed into `!crl` are kept.
 - CRL ignores its own messages. A listener that still triggers more than 20 times in 10 seconds is switched off and the GM is told.
 
