@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.4.0
- * Built: 2026-12-29T14:43:53.566Z
+ * Built: 2027-01-01T16:41:47.672Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -865,7 +865,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.4.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-29T14:43:53.566Z';
+  const SCRIPT_LAST_UPDATED = '2027-01-01T16:41:47.672Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1341,7 +1341,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Wys die lys luisteraars.',
       new: "Maak 'n luisteraar. Opsies kan dadelik bygevoeg word.",
       show: "Wys 'n luisteraar en sy instellings, met knoppies om hulle te verander.",
-      edit: "Verander 'n luisteraar. Laat 'n waarde leeg (of gebruik -) om dit skoon te maak.",
+      edit: "Verander 'n luisteraar. Laat 'n filter leeg (of gebruik -) om dit skoon te maak.",
       commands:
         "Vervang 'n luisteraar se bevele. Alles ná --commands word gebruik, so sit dit laaste.",
       enable: "Skakel 'n luisteraar aan of af.",
@@ -1467,7 +1467,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Luisteraaropsies',
         intro:
-          "Voeg hierdie by !crl new of !crl edit. Laat 'n waarde leeg, of gebruik -, om dit skoon te maak. --commands moet laaste kom.",
+          "Voeg hierdie by !crl new of !crl edit. Laat 'n filter leeg, of gebruik -, om dit skoon te maak. --commands moet laaste kom.",
         colOption: 'Opsie',
         colDesc: 'Betekenis',
         templates:
@@ -1525,7 +1525,7 @@ const CustomizableRollListenerMod = (() => {
           'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
           'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
           'Knoppies word as [label](!command) geskryf. Knoppiestyl wys hulle in Roll20 se pienk of in CRL se donker styl.',
-          "Versteek knoppiebevele keer dat spelers lees wat 'n knoppie doen: die knoppie dra net 'n kode en CRL hou die bevel. Die byskrif wys steeds, so laat ${total} daaruit om die totaal geheim te hou. Die blad se eie rol word nie verander nie. Navrae, @{selected|…} en @{target|…} in die bevel werk steeds wanneer hulle met &#64; in plaas van @ geskryf word.",
+          "Versteek knoppiebevele keer dat spelers lees wat 'n knoppie doen: die knoppie dra net 'n kode en CRL hou die bevel. Die byskrif wys steeds, so laat ${total} daaruit om die totaal geheim te hou. Die blad se eie rol word nie verander nie. Navrae, @{selected|…} en @{target|…} in die bevel werk steeds wanneer hulle met &#64; in plaas van @ en &#63; in plaas van ? geskryf word.",
           "CRL stuur self 'n versteekte bevel, so ander Mods sien dit asof dit van die API kom en nie van die speler nie. Vir SmartAoE, voeg --selectedID|${characterid} --playerID|${playerid} by.",
           "Wanneer die speler en die GM elk 'n knoppie kry, werk albei. Vir SmartAoE 1.5.0 of later, voeg --once|${rollid} by albei knoppies se bevele: die eerste klik plaas die effek, en wie later klik, word ingelig dat die knoppie nie meer beskikbaar is nie.",
           "Wanneer die speler wat gegooi het 'n GM is, word 'n fluisterboodskap aan daardie speler weggelaat as 'n fluisterboodskap aan gm dieselfde sê of dieselfde knoppies het.",
@@ -1868,7 +1868,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Mostra la llista d’oients.',
       new: 'Crea un oient. Les opcions es poden afegir de seguida.',
       show: 'Mostra un oient i la seva configuració, amb botons per canviar-la.',
-      edit: 'Canvia un oient. Deixa un valor buit (o fes servir -) per esborrar-lo.',
+      edit: 'Canvia un oient. Deixa un filtre buit (o fes servir -) per esborrar-lo.',
       commands:
         'Substitueix les ordres d’un oient. S’utilitza tot el que hi ha després de --commands, així que posa-ho al final.',
       enable: 'Activa o desactiva un oient.',
@@ -1994,7 +1994,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opcions dels oients',
         intro:
-          'Afegeix-les a !crl new o !crl edit. Deixa un valor buit, o fes servir -, per esborrar-lo. --commands ha d’anar al final.',
+          'Afegeix-les a !crl new o !crl edit. Deixa un filtre buit, o fes servir -, per esborrar-lo. --commands ha d’anar al final.',
         colOption: 'Opció',
         colDesc: 'Significat',
         templates:
@@ -2053,7 +2053,7 @@ const CustomizableRollListenerMod = (() => {
           'Les ordres s’envien com a CRL, o com el personatge que ha tirat, segons el que s’hagi definit per a cada oient o a la configuració. Els altres mods veuen les ordres enviades per CRL com si vinguessin de l’API.',
           'Les ordres poden fer servir tirades en línia, plantilles de tirada, @{Character|attribute} i %{Character|ability}. Les referències a fitxes seleccionades (@{selected|…}) i les consultes (?{…}) no funcionen, perquè no hi ha ningú a qui preguntar.',
           'Els botons s’escriuen [label](!command). Estil dels botons els mostra amb el rosa de Roll20 o amb l’estil fosc de CRL.',
-          'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @.',
+          'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @ i &#63; en lloc de ?.',
           'CRL envia ell mateix les ordres amagades, així que els altres mods les veuen com si vinguessin de l’API i no del jugador. Per a SmartAoE, afegeix-hi --selectedID|${characterid} --playerID|${playerid}.',
           'Quan el jugador i el DJ reben un botó cadascun, tots dos funcionen. Per a SmartAoE 1.5.0 o posterior, afegeix --once|${rollid} a tots dos: el primer clic col·loca l’efecte, i a qui faci clic més tard se li diu que el botó ja no està disponible.',
           'Quan el jugador que ha tirat és un DJ, s’omet un xiuxiueig a aquest jugador si un xiuxiueig a gm diu el mateix o té els mateixos botons.',
@@ -2391,7 +2391,7 @@ const CustomizableRollListenerMod = (() => {
       menu: '顯示監聽器列表。',
       new: '建立監聽器。可以同時加上選項。',
       show: '顯示監聽器及其設定，並附有變更按鈕。',
-      edit: '變更監聽器。將值留空（或使用 -）即可清除。',
+      edit: '變更監聽器。將篩選條件留空（或使用 -）即可清除。',
       commands: '取代監聽器的指令。--commands 之後的所有內容都會被使用，所以請放在最後。',
       enable: '開啟或關閉監聽器。',
       move: '調整監聽器在檢查順序中的位置。',
@@ -2512,7 +2512,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: '監聽器選項',
         intro:
-          '將這些加在 !crl new 或 !crl edit 後面。將值留空或使用 - 即可清除。--commands 必須放在最後。',
+          '將這些加在 !crl new 或 !crl edit 後面。將篩選條件留空或使用 - 即可清除。--commands 必須放在最後。',
         colOption: '選項',
         colDesc: '意義',
         templates: '擲骰模板名稱，以空格分隔。none = 無模板。請見上方的「擲骰模板名稱」。',
@@ -2568,7 +2568,7 @@ const CustomizableRollListenerMod = (() => {
           '指令會以 CRL 或擲骰角色的身分發送，依各監聽器或設定而定。其他模組會將 CRL 發送的指令視為來自 API。',
           '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。所選指示物的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
           '按鈕寫成 [label](!command)。「按鈕樣式」可選擇 Roll20 的粉紅色或 CRL 的深色樣式。',
-          '「隱藏按鈕指令」讓玩家無法得知按鈕的作用：按鈕只帶有一組代碼，指令由 CRL 保管。按鈕文字仍會顯示，因此若要對總值保密，請勿在其中使用 ${total}。角色卡本身的擲骰不受影響。指令中的詢問、@{selected|…} 和 @{target|…} 只要以 &#64; 代替 @，仍可使用。',
+          '「隱藏按鈕指令」讓玩家無法得知按鈕的作用：按鈕只帶有一組代碼，指令由 CRL 保管。按鈕文字仍會顯示，因此若要對總值保密，請勿在其中使用 ${total}。角色卡本身的擲骰不受影響。指令中的詢問、@{selected|…} 和 @{target|…} 只要以 &#64; 代替 @、以 &#63; 代替 ?，仍可使用。',
           '隱藏的指令由 CRL 自行發送，因此其他模組會視為來自 API，而非來自玩家。使用 SmartAoE 時，請加上 --selectedID|${characterid} --playerID|${playerid}。',
           '若玩家和 GM 各收到一個按鈕，兩個按鈕都有效。使用 SmartAoE 1.5.0 或更新版本時，請在兩者都加上 --once|${rollid}：第一次點擊會放置效果，之後點擊的人會收到按鈕已無法使用的通知。',
           '若擲骰的玩家是 GM，而給 gm 的密語內容相同或按鈕相同，就會省略給該玩家的密語。',
@@ -2907,7 +2907,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Zobrazit seznam posluchačů.',
       new: 'Vytvořit posluchače. Volby lze přidat rovnou.',
       show: 'Zobrazit posluchače a jeho nastavení s tlačítky pro jejich změnu.',
-      edit: 'Změnit posluchače. Hodnotu vymažete tak, že ji necháte prázdnou (nebo použijete -).',
+      edit: 'Změnit posluchače. Filtr vymažete tak, že ho necháte prázdný (nebo použijete -).',
       commands:
         'Nahradit příkazy posluchače. Použije se vše za --commands, proto tuto volbu dejte na konec.',
       enable: 'Zapnout nebo vypnout posluchače.',
@@ -3031,7 +3031,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Volby posluchače',
         intro:
-          'Přidejte je k !crl new nebo !crl edit. Hodnotu vymažete tak, že ji necháte prázdnou nebo použijete -. --commands musí být poslední.',
+          'Přidejte je k !crl new nebo !crl edit. Filtr vymažete tak, že ho necháte prázdný nebo použijete -. --commands musí být poslední.',
         colOption: 'Volba',
         colDesc: 'Význam',
         templates:
@@ -3090,7 +3090,7 @@ const CustomizableRollListenerMod = (() => {
           'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
           'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
           'Tlačítka se zapisují jako [label](!command). Styl tlačítek je vykreslí růžově jako v Roll20, nebo v tmavém stylu CRL.',
-          'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64;.',
+          'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64; a místo ? napíšete &#63;.',
           'Skrytý příkaz odesílá samo CRL, takže ho jiné mody vidí, jako by přišel z API, a ne od hráče. Pro SmartAoE přidejte --selectedID|${characterid} --playerID|${playerid}.',
           'Když hráč i PJ dostanou každý své tlačítko, fungují obě. Pro SmartAoE 1.5.0 nebo novější přidejte k oběma --once|${rollid}: první kliknutí efekt umístí a kdo klikne později, dostane zprávu, že tlačítko už není dostupné.',
           'Když je hráč, který házel, zároveň PJ, zpráva šeptaná tomuto hráči se vynechá, pokud zpráva šeptaná gm říká totéž nebo má stejná tlačítka.',
@@ -3426,7 +3426,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Vis listen over lyttere.',
       new: 'Opret en lytter. Valgmuligheder kan tilføjes med det samme.',
       show: 'Vis en lytter og dens indstillinger med knapper til at ændre dem.',
-      edit: 'Ændr en lytter. Lad en værdi være tom (eller brug -) for at rydde den.',
+      edit: 'Ændr en lytter. Lad et filter være tomt (eller brug -) for at rydde det.',
       commands: 'Erstat en lytters kommandoer. Alt efter --commands bruges, så sæt det sidst.',
       enable: 'Slå en lytter til eller fra.',
       move: 'Flyt en lytter frem eller tilbage i den rækkefølge, lyttere tjekkes i.',
@@ -3548,7 +3548,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Valgmuligheder for lyttere',
         intro:
-          'Tilføj disse til !crl new eller !crl edit. Lad en værdi være tom, eller brug -, for at rydde den. --commands skal komme sidst.',
+          'Tilføj disse til !crl new eller !crl edit. Lad et filter være tomt, eller brug -, for at rydde det. --commands skal komme sidst.',
         colOption: 'Valgmulighed',
         colDesc: 'Betydning',
         templates:
@@ -3607,7 +3607,7 @@ const CustomizableRollListenerMod = (() => {
           'Kommandoer sendes som CRL eller som den figur, der slog, alt efter hvad der er valgt for lytteren eller i indstillingerne. Andre mods ser kommandoer sendt af CRL, som om de kommer fra API’et.',
           'Kommandoer kan bruge inline-slag, slagskabeloner, @{Character|attribute} og %{Character|ability}. Referencer til valgt token (@{selected|…}) og forespørgsler (?{…}) virker ikke, fordi der ikke er nogen at spørge.',
           'Knapper skrives som [label](!command). Knapstil tegner dem i Roll20’s lyserøde eller i CRL’s mørke stil.',
-          'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @.',
+          'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @ og &#63; i stedet for ?.',
           'CRL sender selv en skjult kommando, så andre Mods ser den, som om den kommer fra API’et og ikke fra spilleren. Til SmartAoE skal du tilføje --selectedID|${characterid} --playerID|${playerid}.',
           'Når spilleren og GM’en hver får en knap, virker begge. Til SmartAoE 1.5.0 eller nyere skal du tilføje --once|${rollid} til begge: Det første klik placerer effekten, og den, der klikker senere, får besked om, at knappen ikke længere er tilgængelig.',
           'Når spilleren, der slog, er GM, udelades en hvisket besked til den spiller, hvis en hvisket besked til gm siger det samme eller har de samme knapper.',
@@ -3946,7 +3946,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Toon de lijst met luisteraars.',
       new: 'Maak een luisteraar. Opties kunnen meteen worden toegevoegd.',
       show: 'Toon een luisteraar en zijn instellingen, met knoppen om ze te wijzigen.',
-      edit: 'Wijzig een luisteraar. Laat een waarde leeg (of gebruik -) om haar te wissen.',
+      edit: 'Wijzig een luisteraar. Laat een filter leeg (of gebruik -) om het te wissen.',
       commands:
         'Vervang de commando’s van een luisteraar. Alles na --commands wordt gebruikt, dus zet het als laatste.',
       enable: 'Zet een luisteraar aan of uit.',
@@ -4072,7 +4072,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Luisteraaropties',
         intro:
-          'Voeg deze toe aan !crl new of !crl edit. Laat een waarde leeg, of gebruik -, om haar te wissen. --commands moet als laatste komen.',
+          'Voeg deze toe aan !crl new of !crl edit. Laat een filter leeg, of gebruik -, om het te wissen. --commands moet als laatste komen.',
         colOption: 'Optie',
         colDesc: 'Betekenis',
         templates:
@@ -4130,7 +4130,7 @@ const CustomizableRollListenerMod = (() => {
           'Commando’s worden verstuurd als CRL, of als het personage dat gooide, zoals per luisteraar of in de instellingen is ingesteld. Andere mods zien commando’s van CRL als afkomstig van de API.',
           'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand aan wie het gevraagd kan worden.',
           'Knoppen schrijf je als [label](!command). Knopstijl tekent ze in het roze van Roll20 of in de donkere stijl van CRL.',
-          'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ schrijft.',
+          'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ en &#63; in plaats van ? schrijft.',
           'CRL verstuurt een verborgen commando zelf, dus andere Mods zien het als afkomstig van de API en niet van de speler. Voeg voor SmartAoE --selectedID|${characterid} --playerID|${playerid} toe.',
           'Als de speler en de GM elk een knop krijgen, werken ze allebei. Voeg voor SmartAoE 1.5.0 of nieuwer --once|${rollid} aan beide toe: de eerste klik plaatst het effect, en wie later klikt, krijgt te horen dat de knop niet meer beschikbaar is.',
           'Als de speler die gooide een GM is, wordt een fluisterbericht aan die speler weggelaten wanneer een fluisterbericht aan gm hetzelfde zegt of dezelfde knoppen heeft.',
@@ -4469,7 +4469,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Show the list of listeners.',
       new: 'Make a listener. Options can be added straight away.',
       show: 'Show a listener and its settings, with buttons to change them.',
-      edit: 'Change a listener. Leave a value empty (or use -) to clear it.',
+      edit: 'Change a listener. Leave a filter empty (or use -) to clear it.',
       commands:
         'Replace a listener’s commands. Everything after --commands is used, so put it last.',
       enable: 'Turn a listener on or off.',
@@ -4592,7 +4592,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Listener Options',
         intro:
-          'Add these to !crl new or !crl edit. Leave a value empty, or use -, to clear it. --commands must come last.',
+          'Add these to !crl new or !crl edit. Leave a filter empty, or use -, to clear it. --commands must come last.',
         colOption: 'Option',
         colDesc: 'Meaning',
         templates:
@@ -4650,7 +4650,7 @@ const CustomizableRollListenerMod = (() => {
           'Commands are sent as CRL, or as the character who rolled, as set per listener or in the settings. Other mods see commands sent by CRL as coming from the API.',
           'Commands can use inline rolls, roll templates, @{Character|attribute} and %{Character|ability}. Selected-token references (@{selected|…}) and queries (?{…}) do not work, because there is no one to ask.',
           'Buttons are written [label](!command). Button style draws them in Roll20’s pink or in CRL’s dark style.',
-          'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @.',
+          'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @ and &#63; in place of ?.',
           'CRL sends a hidden command itself, so other Mods see it as coming from the API and not from the player. For SmartAoE, add --selectedID|${characterid} --playerID|${playerid}.',
           'When the player and the GM each get a button, both work. For SmartAoE 1.5.0 or later, add --once|${rollid} to both: the first click places the effect, and a later one is told that the button is no longer available.',
           'When the player who rolled is a GM, a whisper to that player is left out if a whisper to gm says the same or has the same buttons.',
@@ -4990,7 +4990,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Näytä kuuntelijoiden luettelo.',
       new: 'Luo kuuntelija. Valitsimia voi lisätä saman tien.',
       show: 'Näytä kuuntelija asetuksineen ja painikkeet niiden muuttamiseen.',
-      edit: 'Muuta kuuntelijaa. Jätä arvo tyhjäksi (tai käytä -) tyhjentääksesi sen.',
+      edit: 'Muuta kuuntelijaa. Jätä suodatin tyhjäksi (tai käytä -) tyhjentääksesi sen.',
       commands:
         'Korvaa kuuntelijan komennot. Valitsimen --commands jälkeen tuleva teksti käytetään kokonaan, joten laita se viimeiseksi.',
       enable: 'Kytke kuuntelija päälle tai pois.',
@@ -5115,7 +5115,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Kuuntelijan valitsimet',
         intro:
-          'Lisää nämä komentoon !crl new tai !crl edit. Jätä arvo tyhjäksi tai käytä - tyhjentääksesi sen. --commands on oltava viimeisenä.',
+          'Lisää nämä komentoon !crl new tai !crl edit. Jätä suodatin tyhjäksi tai käytä - tyhjentääksesi sen. --commands on oltava viimeisenä.',
         colOption: 'Valitsin',
         colDesc: 'Merkitys',
         templates:
@@ -5174,7 +5174,7 @@ const CustomizableRollListenerMod = (() => {
           'Komennot lähetetään CRL:n tai heittäneen hahmon nimissä kuuntelijan tai asetusten mukaan. Muut modit näkevät CRL:n lähettämät komennot API:sta tulevina.',
           'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun tokenin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska ei ole ketään, jolta kysyä.',
           'Painikkeet kirjoitetaan muodossa [label](!command). Painikkeiden tyyli määrää, piirretäänkö ne Roll20:n pinkillä vai CRL:n tummalla tyylillä.',
-          'Piilota painikkeiden komennot estää pelaajia lukemasta, mitä painike tekee: painikkeessa on vain koodi, ja CRL säilyttää komennon. Painikkeen teksti näkyy silti, joten jätä ${total} pois siitä, jos summan pitää pysyä salassa. Lomakkeen oma heitto ei muutu. Komennon kyselyt, @{selected|…} ja @{target|…} toimivat edelleen, kun merkin @ tilalle kirjoitetaan &#64;.',
+          'Piilota painikkeiden komennot estää pelaajia lukemasta, mitä painike tekee: painikkeessa on vain koodi, ja CRL säilyttää komennon. Painikkeen teksti näkyy silti, joten jätä ${total} pois siitä, jos summan pitää pysyä salassa. Lomakkeen oma heitto ei muutu. Komennon kyselyt, @{selected|…} ja @{target|…} toimivat edelleen, kun merkin @ tilalle kirjoitetaan &#64; ja merkin ? tilalle &#63;.',
           'CRL lähettää piilotetun komennon itse, joten muut modit näkevät sen tulevan API:sta eikä pelaajalta. Lisää SmartAoE:ta varten --selectedID|${characterid} --playerID|${playerid}.',
           'Kun pelaaja ja pelinjohtaja saavat kumpikin painikkeen, molemmat toimivat. Lisää SmartAoE 1.5.0:aa tai uudempaa varten molempiin --once|${rollid}: ensimmäinen napsautus sijoittaa efektin, ja myöhemmin napsauttavalle kerrotaan, ettei painike ole enää käytettävissä.',
           'Kun heittänyt pelaaja on pelinjohtaja, kuiskaus hänelle jätetään pois, jos kuiskauksessa vastaanottajalle gm on sama sisältö tai samat painikkeet.',
@@ -5516,7 +5516,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Affiche la liste des écouteurs.',
       new: 'Crée un écouteur. Des options peuvent être ajoutées directement.',
       show: 'Affiche un écouteur et ses réglages, avec des boutons pour les modifier.',
-      edit: 'Modifie un écouteur. Laissez une valeur vide (ou utilisez -) pour l’effacer.',
+      edit: 'Modifie un écouteur. Laissez un filtre vide (ou utilisez -) pour l’effacer.',
       commands:
         'Remplace les commandes d’un écouteur. Tout ce qui suit --commands est utilisé, placez-le donc en dernier.',
       enable: 'Active ou désactive un écouteur.',
@@ -5644,7 +5644,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Options des écouteurs',
         intro:
-          'Ajoutez-les à !crl new ou !crl edit. Laissez une valeur vide, ou utilisez -, pour l’effacer. --commands doit venir en dernier.',
+          'Ajoutez-les à !crl new ou !crl edit. Laissez un filtre vide, ou utilisez -, pour l’effacer. --commands doit venir en dernier.',
         colOption: 'Option',
         colDesc: 'Signification',
         templates:
@@ -5703,7 +5703,7 @@ const CustomizableRollListenerMod = (() => {
           'Les commandes sont envoyées au nom de CRL, ou du personnage qui a lancé, selon le réglage de l’écouteur ou des paramètres. Les autres mods voient les commandes envoyées par CRL comme provenant de l’API.',
           'Les commandes peuvent utiliser des jets en ligne, des modèles de jet, @{Character|attribute} et %{Character|ability}. Les références au jeton sélectionné (@{selected|…}) et les requêtes (?{…}) ne fonctionnent pas, car personne n’est là pour répondre.',
           'Les boutons s’écrivent [label](!command). Style des boutons les affiche dans le rose de Roll20 ou dans le style sombre de CRL.',
-          'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @.',
+          'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @ et &#63; à la place de ?.',
           'CRL envoie lui-même une commande masquée : les autres mods la voient donc comme venant de l’API et non du joueur. Pour SmartAoE, ajoutez --selectedID|${characterid} --playerID|${playerid}.',
           'Quand le joueur et le MJ reçoivent chacun un bouton, les deux fonctionnent. Pour SmartAoE 1.5.0 ou version ultérieure, ajoutez --once|${rollid} aux deux : le premier clic place l’effet, et toute personne qui clique ensuite est prévenue que le bouton n’est plus disponible.',
           'Quand le joueur qui a lancé les dés est un MJ, un message chuchoté à ce joueur est omis si un message chuchoté à gm dit la même chose ou contient les mêmes boutons.',
@@ -6041,7 +6041,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Zeigt die Liste der Listener.',
       new: 'Erstellt einen Listener. Optionen können direkt angegeben werden.',
       show: 'Zeigt einen Listener und seine Einstellungen mit Schaltflächen zum Ändern.',
-      edit: 'Ändert einen Listener. Lass einen Wert leer (oder nutze -), um ihn zu löschen.',
+      edit: 'Ändert einen Listener. Lass einen Filter leer (oder nutze -), um ihn zu löschen.',
       commands:
         'Ersetzt die Befehle eines Listeners. Alles nach --commands wird verwendet, also setze es ans Ende.',
       enable: 'Schaltet einen Listener ein oder aus.',
@@ -6167,7 +6167,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Listener-Optionen',
         intro:
-          'Hänge diese an !crl new oder !crl edit an. Lass einen Wert leer oder nutze -, um ihn zu löschen. --commands muss am Ende stehen.',
+          'Hänge diese an !crl new oder !crl edit an. Lass einen Filter leer oder nutze -, um ihn zu löschen. --commands muss am Ende stehen.',
         colOption: 'Option',
         colDesc: 'Bedeutung',
         templates:
@@ -6227,7 +6227,7 @@ const CustomizableRollListenerMod = (() => {
           'Befehle werden als CRL oder als der würfelnde Charakter gesendet, je nach Listener oder Einstellungen. Andere Mods sehen von CRL gesendete Befehle als von der API kommend.',
           'Befehle können Inline-Würfe, Wurfvorlagen, @{Character|attribute} und %{Character|ability} verwenden. Verweise auf ausgewählte Token (@{selected|…}) und Abfragen (?{…}) funktionieren nicht, da niemand gefragt werden kann.',
           'Schaltflächen schreibst du als [label](!command). Schaltflächenstil zeichnet sie im Rosa von Roll20 oder im dunklen Stil von CRL.',
-          'Schaltflächenbefehle verbergen verhindert, dass Spieler lesen, was eine Schaltfläche tut: Die Schaltfläche enthält nur einen Code und CRL behält den Befehl. Die Beschriftung bleibt sichtbar, also lass ${total} dort weg, um die Summe geheim zu halten. Der Wurf des Bogens selbst bleibt unverändert. Abfragen, @{selected|…} und @{target|…} im Befehl funktionieren weiterhin, wenn du sie mit &#64; statt @ schreibst.',
+          'Schaltflächenbefehle verbergen verhindert, dass Spieler lesen, was eine Schaltfläche tut: Die Schaltfläche enthält nur einen Code und CRL behält den Befehl. Die Beschriftung bleibt sichtbar, also lass ${total} dort weg, um die Summe geheim zu halten. Der Wurf des Bogens selbst bleibt unverändert. Abfragen, @{selected|…} und @{target|…} im Befehl funktionieren weiterhin, wenn du sie mit &#64; statt @ und &#63; statt ? schreibst.',
           'CRL sendet einen verborgenen Befehl selbst, daher sehen andere Mods ihn als von der API und nicht vom Spieler kommend. Füge für SmartAoE --selectedID|${characterid} --playerID|${playerid} hinzu.',
           'Wenn der Spieler und die SL je eine Schaltfläche erhalten, funktionieren beide. Füge für SmartAoE 1.5.0 oder neuer bei beiden --once|${rollid} hinzu: Der erste Klick platziert den Effekt, und wer später klickt, erfährt, dass die Schaltfläche nicht mehr verfügbar ist.',
           'Ist der würfelnde Spieler eine SL, entfällt eine geflüsterte Nachricht an ihn, wenn eine geflüsterte Nachricht an gm dasselbe sagt oder dieselben Schaltflächen hat.',
@@ -6569,7 +6569,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Εμφανίζει τη λίστα ακροατών.',
       new: 'Δημιουργεί έναν ακροατή. Μπορείτε να προσθέσετε επιλογές αμέσως.',
       show: 'Εμφανίζει έναν ακροατή και τις ρυθμίσεις του, με κουμπιά για αλλαγές.',
-      edit: 'Αλλάζει έναν ακροατή. Αφήστε μια τιμή κενή (ή χρησιμοποιήστε -) για να τη διαγράψετε.',
+      edit: 'Αλλάζει έναν ακροατή. Αφήστε ένα φίλτρο κενό (ή χρησιμοποιήστε -) για να το διαγράψετε.',
       commands:
         'Αντικαθιστά τις εντολές ενός ακροατή. Χρησιμοποιείται ό,τι ακολουθεί το --commands, οπότε βάλτε το τελευταίο.',
       enable: 'Ενεργοποιεί ή απενεργοποιεί έναν ακροατή.',
@@ -6695,7 +6695,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Επιλογές ακροατή',
         intro:
-          'Προσθέστε τες στο !crl new ή στο !crl edit. Αφήστε μια τιμή κενή ή χρησιμοποιήστε - για να τη διαγράψετε. Το --commands πρέπει να είναι τελευταίο.',
+          'Προσθέστε τες στο !crl new ή στο !crl edit. Αφήστε ένα φίλτρο κενό ή χρησιμοποιήστε - για να το διαγράψετε. Το --commands πρέπει να είναι τελευταίο.',
         colOption: 'Επιλογή',
         colDesc: 'Σημασία',
         templates:
@@ -6755,7 +6755,7 @@ const CustomizableRollListenerMod = (() => {
           'Οι εντολές στέλνονται ως CRL ή ως ο χαρακτήρας που έριξε, όπως ορίζεται ανά ακροατή ή στις ρυθμίσεις. Τα άλλα mods βλέπουν τις εντολές που στέλνει το CRL ως προερχόμενες από το API.',
           'Οι εντολές μπορούν να χρησιμοποιούν ενσωματωμένες ζαριές, πρότυπα ζαριάς, @{Character|attribute} και %{Character|ability}. Οι αναφορές σε επιλεγμένο πιόνι (@{selected|…}) και τα ερωτήματα (?{…}) δεν λειτουργούν, γιατί δεν υπάρχει κάποιος να ερωτηθεί.',
           'Τα κουμπιά γράφονται [label](!command). Το Στυλ κουμπιών τα εμφανίζει με το ροζ του Roll20 ή με το σκούρο στυλ του CRL.',
-          'Η Απόκρυψη εντολών κουμπιών δεν αφήνει τους παίκτες να διαβάσουν τι κάνει ένα κουμπί: το κουμπί έχει μόνο έναν κωδικό και το CRL κρατά την εντολή. Η ετικέτα φαίνεται ακόμα, οπότε μη βάζετε σε αυτήν το ${total} αν θέλετε το σύνολο να μείνει μυστικό. Η ζαριά του ίδιου του φύλλου δεν αλλάζει. Τα ερωτήματα, το @{selected|…} και το @{target|…} στην εντολή λειτουργούν ακόμα όταν γράφονται με &#64; στη θέση του @.',
+          'Η Απόκρυψη εντολών κουμπιών δεν αφήνει τους παίκτες να διαβάσουν τι κάνει ένα κουμπί: το κουμπί έχει μόνο έναν κωδικό και το CRL κρατά την εντολή. Η ετικέτα φαίνεται ακόμα, οπότε μη βάζετε σε αυτήν το ${total} αν θέλετε το σύνολο να μείνει μυστικό. Η ζαριά του ίδιου του φύλλου δεν αλλάζει. Τα ερωτήματα, το @{selected|…} και το @{target|…} στην εντολή λειτουργούν ακόμα όταν γράφονται με &#64; στη θέση του @ και &#63; στη θέση του ?.',
           'Το CRL στέλνει το ίδιο την κρυφή εντολή, οπότε τα άλλα mods τη βλέπουν ως προερχόμενη από το API και όχι από τον παίκτη. Για το SmartAoE, προσθέστε --selectedID|${characterid} --playerID|${playerid}.',
           'Όταν ο παίκτης και ο GM παίρνουν από ένα κουμπί, λειτουργούν και τα δύο. Για το SmartAoE 1.5.0 ή νεότερο, προσθέστε --once|${rollid} και στα δύο: το πρώτο κλικ τοποθετεί το εφέ και όποιος κάνει κλικ αργότερα ενημερώνεται ότι το κουμπί δεν είναι πλέον διαθέσιμο.',
           'Όταν ο παίκτης που έριξε είναι GM, ο ψίθυρος προς αυτόν τον παίκτη παραλείπεται αν ένας ψίθυρος προς gm λέει το ίδιο ή έχει τα ίδια κουμπιά.',
@@ -7092,7 +7092,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'הצגת רשימת המאזינים.',
       new: 'יצירת מאזין. אפשר להוסיף אפשרויות כבר עכשיו.',
       show: 'הצגת מאזין וההגדרות שלו, עם לחצנים לשינוי.',
-      edit: 'שינוי מאזין. השאירו ערך ריק (או כתבו -) כדי לנקות אותו.',
+      edit: 'שינוי מאזין. השאירו מסנן ריק (או כתבו -) כדי לנקות אותו.',
       commands: 'החלפת הפקודות של מאזין. כל מה שאחרי --commands נלקח, לכן שימו אותו אחרון.',
       enable: 'הפעלה או כיבוי של מאזין.',
       move: 'הזזת מאזין קדימה או אחורה בסדר שבו המאזינים נבדקים.',
@@ -7214,7 +7214,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'אפשרויות מאזין',
         intro:
-          'הוסיפו אותן ל-!crl new או ל-!crl edit. השאירו ערך ריק, או כתבו -, כדי לנקות אותו. --commands חייב להופיע אחרון.',
+          'הוסיפו אותן ל-!crl new או ל-!crl edit. השאירו מסנן ריק, או כתבו -, כדי לנקות אותו. --commands חייב להופיע אחרון.',
         colOption: 'אפשרות',
         colDesc: 'משמעות',
         templates:
@@ -7270,7 +7270,7 @@ const CustomizableRollListenerMod = (() => {
           'הפקודות נשלחות בשם CRL, או בשם הדמות שהטילה, לפי הגדרת המאזין או ההגדרות הכלליות. מודים אחרים רואים פקודות ש-CRL שולח כאילו הגיעו מה-API.',
           'פקודות יכולות להשתמש בהטלות מוטבעות, בתבניות הטלה, ב-@{Character|attribute} וב-%{Character|ability}. הפניות לאסימון הנבחר (@{selected|…}) ושאילתות (?{…}) לא עובדות, כי אין את מי לשאול.',
           'לחצנים נכתבים כך: [label](!command). ההגדרה "סגנון הלחצנים" קובעת אם הם יופיעו בוורוד של Roll20 או בסגנון הכהה של CRL.',
-          'ההגדרה "הסתרת פקודות הלחצנים" מונעת מהשחקנים לקרוא מה הלחצן עושה: הלחצן מכיל רק קוד, ו-CRL שומר את הפקודה. התווית עדיין מוצגת, לכן אל תכתבו בה ${total} אם הסכום צריך להישאר סודי. ההטלה של הגיליון עצמו לא משתנה. שאילתות, @{selected|…} ו-@{target|…} בפקודה עדיין עובדות כשכותבים &#64; במקום @.',
+          'ההגדרה "הסתרת פקודות הלחצנים" מונעת מהשחקנים לקרוא מה הלחצן עושה: הלחצן מכיל רק קוד, ו-CRL שומר את הפקודה. התווית עדיין מוצגת, לכן אל תכתבו בה ${total} אם הסכום צריך להישאר סודי. ההטלה של הגיליון עצמו לא משתנה. שאילתות, @{selected|…} ו-@{target|…} בפקודה עדיין עובדות כשכותבים &#64; במקום @ ו-&#63; במקום ?.',
           'CRL שולח פקודה מוסתרת בעצמו, ולכן מודים אחרים רואים אותה כאילו הגיעה מה-API ולא מהשחקן. עבור SmartAoE, הוסיפו --selectedID|${characterid} --playerID|${playerid}.',
           'כשגם השחקן וגם המנחה מקבלים לחצן, שני הלחצנים עובדים. עבור SmartAoE בגרסה 1.5.0 ומעלה, הוסיפו --once|${rollid} לשניהם: הלחיצה הראשונה מציבה את האפקט, ומי שלוחץ אחר כך מקבל הודעה שהלחצן כבר לא זמין.',
           'כשהשחקן שהטיל הוא מנחה, לחישה אליו לא נשלחת אם בלחישה ל-gm יש אותו תוכן או אותם לחצנים.',
@@ -7611,7 +7611,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'A figyelők listájának megjelenítése.',
       new: 'Figyelő létrehozása. Opciók rögtön megadhatók.',
       show: 'Egy figyelő és beállításai megjelenítése, módosítógombokkal.',
-      edit: 'Figyelő módosítása. Érték törléséhez hagyja üresen (vagy írjon -).',
+      edit: 'Figyelő módosítása. Szűrő törléséhez hagyja üresen (vagy írjon -).',
       commands:
         'Egy figyelő parancsainak cseréje. A --commands utáni teljes szöveg parancs lesz, ezért ez legyen az utolsó.',
       enable: 'Figyelő be- vagy kikapcsolása.',
@@ -7738,7 +7738,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Figyelőopciók',
         intro:
-          'Ezeket a !crl new vagy a !crl edit után adhatja meg. Érték törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
+          'Ezeket a !crl new vagy a !crl edit után adhatja meg. Szűrő törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
         colOption: 'Opció',
         colDesc: 'Jelentés',
         templates:
@@ -7797,7 +7797,7 @@ const CustomizableRollListenerMod = (() => {
           'A parancsok a CRL vagy a dobó karakter nevében mennek el, a figyelő vagy a beállítások szerint. Más modok a CRL által küldött parancsokat az API-tól érkezőnek látják.',
           'A parancsokban használhatók beágyazott dobások, dobássablonok, @{Character|attribute} és %{Character|ability}. A kijelölt tokenre mutató hivatkozások (@{selected|…}) és a lekérdezések (?{…}) nem működnek, mert nincs kitől kérdezni.',
           'A gombok formája [label](!command). A Gombok stílusa beállítás a Roll20 rózsaszínjével vagy a CRL sötét stílusával jeleníti meg őket.',
-          'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64; szerepel.',
+          'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64;, a ? helyett pedig &#63; szerepel.',
           'A rejtett parancsot maga a CRL küldi el, ezért más modok az API-tól érkezőnek látják, nem a játékostól. A SmartAoE használatához adja hozzá ezt: --selectedID|${characterid} --playerID|${playerid}.',
           'Ha a játékos és a KM is kap egy-egy gombot, mindkettő működik. A SmartAoE 1.5.0 vagy újabb verziójához adja hozzá mindkettőhöz ezt: --once|${rollid}. Az első kattintás elhelyezi az effektet, aki pedig később kattint, értesítést kap, hogy a gomb már nem használható.',
           'Ha a dobó játékos KM, a neki szóló suttogás elmarad, ha egy gm címzettnek szóló suttogás ugyanazt tartalmazza, vagy ugyanazok a gombok vannak benne.',
@@ -8137,7 +8137,7 @@ const CustomizableRollListenerMod = (() => {
       menu: "Mostra l'elenco dei listener.",
       new: 'Crea un listener. Le opzioni si possono aggiungere subito.',
       show: 'Mostra un listener e le sue impostazioni, con pulsanti per modificarle.',
-      edit: 'Modifica un listener. Lascia un valore vuoto (o usa -) per cancellarlo.',
+      edit: 'Modifica un listener. Lascia un filtro vuoto (o usa -) per cancellarlo.',
       commands:
         'Sostituisci i comandi di un listener. Viene usato tutto ciò che segue --commands, quindi mettilo per ultimo.',
       enable: 'Attiva o disattiva un listener.',
@@ -8262,7 +8262,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opzioni dei listener',
         intro:
-          'Aggiungile a !crl new o !crl edit. Lascia un valore vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
+          'Aggiungile a !crl new o !crl edit. Lascia un filtro vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
         colOption: 'Opzione',
         colDesc: 'Significato',
         templates:
@@ -8321,7 +8321,7 @@ const CustomizableRollListenerMod = (() => {
           "I comandi vengono inviati come CRL, o come il personaggio che ha tirato, secondo l'impostazione del listener o quella generale. Gli altri mod vedono i comandi inviati da CRL come provenienti dall'API.",
           "I comandi possono usare tiri inline, template di tiro, @{Character|attribute} e %{Character|ability}. I riferimenti al token selezionato (@{selected|…}) e le richieste (?{…}) non funzionano, perché non c'è nessuno a cui chiedere.",
           'I pulsanti si scrivono [label](!command). Stile dei pulsanti li mostra nel rosa di Roll20 o nello stile scuro di CRL.',
-          "Nascondi i comandi dei pulsanti impedisce ai giocatori di leggere cosa fa un pulsante: il pulsante contiene solo un codice e CRL conserva il comando. L'etichetta resta visibile, quindi non metterci ${total} se vuoi tenere segreto il totale. Il tiro della scheda stessa non cambia. Le richieste, @{selected|…} e @{target|…} nel comando funzionano ancora se scritti con &#64; al posto di @.",
+          "Nascondi i comandi dei pulsanti impedisce ai giocatori di leggere cosa fa un pulsante: il pulsante contiene solo un codice e CRL conserva il comando. L'etichetta resta visibile, quindi non metterci ${total} se vuoi tenere segreto il totale. Il tiro della scheda stessa non cambia. Le richieste, @{selected|…} e @{target|…} nel comando funzionano ancora se scritti con &#64; al posto di @ e &#63; al posto di ?.",
           "CRL invia da sé i comandi nascosti, quindi gli altri mod li vedono come provenienti dall'API e non dal giocatore. Per SmartAoE, aggiungi --selectedID|${characterid} --playerID|${playerid}.",
           "Quando il giocatore e il GM ricevono un pulsante ciascuno, funzionano entrambi. Per SmartAoE 1.5.0 o successivo, aggiungi --once|${rollid} a entrambi: il primo clic piazza l'effetto, e chi fa clic dopo viene avvisato che il pulsante non è più disponibile.",
           'Quando il giocatore che ha tirato è un GM, un sussurro a quel giocatore viene omesso se un sussurro a gm dice la stessa cosa o ha gli stessi pulsanti.',
@@ -8660,7 +8660,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'リスナーの一覧を表示します。',
       new: 'リスナーを作成します。オプションも同時に指定できます。',
       show: 'リスナーとその設定を、変更用のボタン付きで表示します。',
-      edit: 'リスナーを変更します。値を空欄にする（または - を指定する）と、その値をクリアします。',
+      edit: 'リスナーを変更します。フィルターを空欄にする（または - を指定する）と、そのフィルターをクリアします。',
       commands:
         'リスナーのコマンドを置き換えます。--commands 以降はすべてコマンドとして扱われるため、最後に置いてください。',
       enable: 'リスナーをオン/オフにします。',
@@ -8785,7 +8785,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'リスナーのオプション',
         intro:
-          '!crl new または !crl edit に付けて使います。値を空欄にするか - を指定すると、その値をクリアします。--commands は最後に置いてください。',
+          '!crl new または !crl edit に付けて使います。フィルターを空欄にするか - を指定すると、そのフィルターをクリアします。--commands は最後に置いてください。',
         colOption: 'オプション',
         colDesc: '意味',
         templates:
@@ -8844,7 +8844,7 @@ const CustomizableRollListenerMod = (() => {
           'コマンドは、リスナーごとの設定または全体設定に従い、CRL として、またはロールしたキャラクターとして送信されます。CRL が送信したコマンドは、他の Mod からは API からのものに見えます。',
           'コマンドではインラインロール、ロールテンプレート、@{Character|attribute}、%{Character|ability} を使えます。選択中のトークンの参照（@{selected|…}）とクエリ（?{…}）は、入力する人がいないため使えません。',
           'ボタンは [label](!command) と書きます。「ボタンのスタイル」で、Roll20 のピンクか CRL のダークスタイルかを選べます。',
-          '「ボタンのコマンドを隠す」をオンにすると、プレイヤーはボタンの動作を読み取れなくなります。ボタンに入るのはコードだけで、コマンドは CRL が保持します。ラベルは表示されたままなので、合計を秘密にするにはラベルに ${total} を入れないでください。シート自体のロールは変わりません。コマンド内のクエリ、@{selected|…}、@{target|…} は、@ の代わりに &#64; と書けば引き続き使えます。',
+          '「ボタンのコマンドを隠す」をオンにすると、プレイヤーはボタンの動作を読み取れなくなります。ボタンに入るのはコードだけで、コマンドは CRL が保持します。ラベルは表示されたままなので、合計を秘密にするにはラベルに ${total} を入れないでください。シート自体のロールは変わりません。コマンド内のクエリ、@{selected|…}、@{target|…} は、@ の代わりに &#64;、? の代わりに &#63; と書けば引き続き使えます。',
           '隠したコマンドは CRL 自身が送信するため、他の Mod からはプレイヤーではなく API からのものに見えます。SmartAoE の場合は --selectedID|${characterid} --playerID|${playerid} を付けてください。',
           'プレイヤーと GM がそれぞれボタンを受け取った場合、どちらのボタンも機能します。SmartAoE 1.5.0 以降では、両方に --once|${rollid} を付けてください。最初のクリックで効果が配置され、後からクリックした人にはボタンがもう使えないことが伝えられます。',
           'ロールしたプレイヤーが GM の場合、gm へのウィスパーと内容またはボタンが同じであれば、そのプレイヤーへのウィスパーは省かれます。',
@@ -9183,7 +9183,7 @@ const CustomizableRollListenerMod = (() => {
       menu: '리스너 목록을 표시합니다.',
       new: '리스너를 만듭니다. 옵션도 바로 지정할 수 있습니다.',
       show: '리스너와 그 설정을 변경 버튼과 함께 표시합니다.',
-      edit: '리스너를 변경합니다. 값을 비우거나 -를 쓰면 그 값을 지웁니다.',
+      edit: '리스너를 변경합니다. 필터를 비우거나 -를 쓰면 그 필터를 지웁니다.',
       commands:
         '리스너의 명령어를 교체합니다. --commands 뒤의 내용은 모두 명령어로 쓰이므로 맨 마지막에 넣으세요.',
       enable: '리스너를 켜거나 끕니다.',
@@ -9306,7 +9306,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: '리스너 옵션',
         intro:
-          '!crl new 또는 !crl edit에 붙여 씁니다. 값을 비우거나 -를 쓰면 그 값을 지웁니다. --commands는 맨 마지막에 와야 합니다.',
+          '!crl new 또는 !crl edit에 붙여 씁니다. 필터를 비우거나 -를 쓰면 그 필터를 지웁니다. --commands는 맨 마지막에 와야 합니다.',
         colOption: '옵션',
         colDesc: '의미',
         templates:
@@ -9363,7 +9363,7 @@ const CustomizableRollListenerMod = (() => {
           '명령어는 리스너별 설정이나 전역 설정에 따라 CRL 또는 굴린 캐릭터 이름으로 보내집니다. 다른 모드에는 CRL이 보낸 명령어가 API에서 온 것으로 보입니다.',
           '명령어에는 인라인 굴림, 롤 템플릿, @{Character|attribute}, %{Character|ability}를 쓸 수 있습니다. 선택한 토큰 참조(@{selected|…})와 질의(?{…})는 답할 사람이 없으므로 작동하지 않습니다.',
           '버튼은 [label](!command) 형식으로 씁니다. 버튼 스타일에서 Roll20의 분홍색과 CRL의 어두운 스타일 중 하나를 고릅니다.',
-          '버튼 명령어 숨기기를 켜면 플레이어가 버튼의 동작을 읽을 수 없습니다. 버튼에는 코드만 들어가고 명령어는 CRL이 보관합니다. 라벨은 그대로 보이므로 합계를 비밀로 하려면 라벨에 ${total}을 넣지 마세요. 시트 자체의 굴림은 바뀌지 않습니다. 명령어 속 질의, @{selected|…}, @{target|…}는 @ 대신 &#64;로 쓰면 그대로 작동합니다.',
+          '버튼 명령어 숨기기를 켜면 플레이어가 버튼의 동작을 읽을 수 없습니다. 버튼에는 코드만 들어가고 명령어는 CRL이 보관합니다. 라벨은 그대로 보이므로 합계를 비밀로 하려면 라벨에 ${total}을 넣지 마세요. 시트 자체의 굴림은 바뀌지 않습니다. 명령어 속 질의, @{selected|…}, @{target|…}는 @ 대신 &#64;, ? 대신 &#63;로 쓰면 그대로 작동합니다.',
           '숨긴 명령어는 CRL이 직접 보내므로 다른 모드에는 플레이어가 아니라 API에서 온 것으로 보입니다. SmartAoE에는 --selectedID|${characterid} --playerID|${playerid} 를 덧붙이세요.',
           '플레이어와 GM이 각각 버튼을 받으면 두 버튼 모두 작동합니다. SmartAoE 1.5.0 이상에서는 두 버튼 모두에 --once|${rollid} 를 덧붙이세요. 첫 번째 클릭이 효과를 배치하고, 나중에 클릭한 사람에게는 버튼을 더 이상 사용할 수 없다고 알립니다.',
           '굴린 플레이어가 GM이면, gm에게 보내는 귓속말과 내용이나 버튼이 같은 경우 그 플레이어에게 보내는 귓속말은 생략됩니다.',
@@ -9703,7 +9703,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Pokaż listę listenerów.',
       new: 'Utwórz listener. Opcje można dodać od razu.',
       show: 'Pokaż listener i jego ustawienia z przyciskami do ich zmiany.',
-      edit: 'Zmień listener. Pozostaw wartość pustą (lub użyj -), aby ją wyczyścić.',
+      edit: 'Zmień listener. Pozostaw filtr pusty (lub użyj -), aby go wyczyścić.',
       commands:
         'Zastąp polecenia listenera. Używane jest wszystko po --commands, więc umieść to na końcu.',
       enable: 'Włącz lub wyłącz listener.',
@@ -9829,7 +9829,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opcje listenera',
         intro:
-          'Dodaj je do !crl new lub !crl edit. Pozostaw wartość pustą lub użyj -, aby ją wyczyścić. --commands musi być ostatnie.',
+          'Dodaj je do !crl new lub !crl edit. Pozostaw filtr pusty lub użyj -, aby go wyczyścić. --commands musi być ostatnie.',
         colOption: 'Opcja',
         colDesc: 'Znaczenie',
         templates:
@@ -9887,7 +9887,7 @@ const CustomizableRollListenerMod = (() => {
           'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
           'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
           'Przyciski zapisuje się jako [label](!command). Styl przycisków nadaje im różowy wygląd Roll20 albo ciemny wygląd CRL.',
-          'Ukryj polecenia przycisków sprawia, że gracze nie mogą odczytać, co robi przycisk: zawiera on tylko kod, a polecenie przechowuje CRL. Etykieta nadal jest widoczna, więc nie umieszczaj w niej ${total}, jeśli suma ma pozostać tajna. Sam rzut z karty postaci się nie zmienia. Zapytania, @{selected|…} i @{target|…} w poleceniu nadal działają, jeśli zamiast @ wpiszesz &#64;.',
+          'Ukryj polecenia przycisków sprawia, że gracze nie mogą odczytać, co robi przycisk: zawiera on tylko kod, a polecenie przechowuje CRL. Etykieta nadal jest widoczna, więc nie umieszczaj w niej ${total}, jeśli suma ma pozostać tajna. Sam rzut z karty postaci się nie zmienia. Zapytania, @{selected|…} i @{target|…} w poleceniu nadal działają, jeśli zamiast @ wpiszesz &#64;, a zamiast ? wpiszesz &#63;.',
           'Ukryte polecenie wysyła sam CRL, więc inne mody widzą je jako pochodzące z API, a nie od gracza. W przypadku SmartAoE dodaj --selectedID|${characterid} --playerID|${playerid}.',
           'Gdy gracz i MG dostają po przycisku, działają oba. W przypadku SmartAoE 1.5.0 lub nowszego dodaj do obu --once|${rollid}: pierwsze kliknięcie umieszcza efekt, a kto kliknie później, dowie się, że przycisk nie jest już dostępny.',
           'Gdy gracz, który rzucał, jest MG, szept do tego gracza jest pomijany, jeśli szept do gm zawiera to samo lub ma te same przyciski.',
@@ -10230,7 +10230,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Mostra a lista de ouvintes.',
       new: 'Cria um ouvinte. Pode acrescentar opções logo de seguida.',
       show: 'Mostra um ouvinte e as suas definições, com botões para as alterar.',
-      edit: 'Altera um ouvinte. Deixe um valor vazio (ou use -) para o limpar.',
+      edit: 'Altera um ouvinte. Deixe um filtro vazio (ou use -) para o limpar.',
       commands:
         'Substitui os comandos de um ouvinte. É usado tudo o que vem depois de --commands, por isso coloque esta opção no fim.',
       enable: 'Liga ou desliga um ouvinte.',
@@ -10356,7 +10356,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opções do ouvinte',
         intro:
-          'Acrescente-as a !crl new ou !crl edit. Deixe um valor vazio, ou use -, para o limpar. --commands tem de vir em último lugar.',
+          'Acrescente-as a !crl new ou !crl edit. Deixe um filtro vazio, ou use -, para o limpar. --commands tem de vir em último lugar.',
         colOption: 'Opção',
         colDesc: 'Significado',
         templates:
@@ -10415,7 +10415,7 @@ const CustomizableRollListenerMod = (() => {
           'Os comandos são enviados como CRL, ou como a personagem que lançou, conforme definido em cada ouvinte ou nas definições. Os outros mods veem os comandos enviados pelo CRL como vindos da API.',
           'Os comandos podem usar lançamentos em linha, modelos de lançamento, @{Character|attribute} e %{Character|ability}. As referências ao token selecionado (@{selected|…}) e as consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
           'Os botões escrevem-se [label](!command). Estilo dos botões mostra-os no rosa do Roll20 ou no estilo escuro do CRL.',
-          'Ocultar os comandos dos botões impede os jogadores de lerem o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, por isso não inclua nele ${total} se quiser manter o total em segredo. O lançamento da própria ficha não muda. As consultas, @{selected|…} e @{target|…} continuam a funcionar no comando se forem escritos com &#64; em vez de @.',
+          'Ocultar os comandos dos botões impede os jogadores de lerem o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, por isso não inclua nele ${total} se quiser manter o total em segredo. O lançamento da própria ficha não muda. As consultas, @{selected|…} e @{target|…} continuam a funcionar no comando se forem escritos com &#64; em vez de @ e &#63; em vez de ?.',
           'É o próprio CRL que envia um comando oculto, por isso os outros mods veem-no como vindo da API e não do jogador. Para o SmartAoE, acrescente --selectedID|${characterid} --playerID|${playerid}.',
           'Quando o jogador e o Mestre recebem um botão cada um, ambos funcionam. Para o SmartAoE 1.5.0 ou posterior, acrescente --once|${rollid} aos dois: o primeiro clique coloca o efeito, e quem clicar depois é avisado de que o botão já não está disponível.',
           'Quando o jogador que fez o lançamento é um Mestre, um sussurro a esse jogador é omitido se um sussurro a gm disser o mesmo ou tiver os mesmos botões.',
@@ -10756,7 +10756,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Mostra a lista de ouvintes.',
       new: 'Cria um ouvinte. As opções podem ser adicionadas na hora.',
       show: 'Mostra um ouvinte e suas configurações, com botões para alterá-las.',
-      edit: 'Altera um ouvinte. Deixe um valor vazio (ou use -) para limpá-lo.',
+      edit: 'Altera um ouvinte. Deixe um filtro vazio (ou use -) para limpá-lo.',
       commands:
         'Substitui os comandos de um ouvinte. Tudo depois de --commands é usado, então coloque essa opção por último.',
       enable: 'Liga ou desliga um ouvinte.',
@@ -10883,7 +10883,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opções do ouvinte',
         intro:
-          'Adicione-as a !crl new ou !crl edit. Deixe um valor vazio, ou use -, para limpá-lo. --commands deve vir por último.',
+          'Adicione-as a !crl new ou !crl edit. Deixe um filtro vazio, ou use -, para limpá-lo. --commands deve vir por último.',
         colOption: 'Opção',
         colDesc: 'Significado',
         templates:
@@ -10943,7 +10943,7 @@ const CustomizableRollListenerMod = (() => {
           'Os comandos são enviados como CRL, ou como o personagem que rolou, conforme definido em cada ouvinte ou nas configurações. Outros mods veem os comandos enviados pelo CRL como vindos da API.',
           'Os comandos podem usar rolagens em linha, modelos de rolagem, @{Character|attribute} e %{Character|ability}. Referências ao token selecionado (@{selected|…}) e consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
           'Os botões são escritos como [label](!command). Estilo dos botões os mostra no rosa do Roll20 ou no estilo escuro do CRL.',
-          'Ocultar os comandos dos botões impede que os jogadores leiam o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, então não inclua ${total} nele se quiser manter o total em segredo. A rolagem da própria ficha não muda. Consultas, @{selected|…} e @{target|…} continuam funcionando no comando se forem escritos com &#64; no lugar de @.',
+          'Ocultar os comandos dos botões impede que os jogadores leiam o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, então não inclua ${total} nele se quiser manter o total em segredo. A rolagem da própria ficha não muda. Consultas, @{selected|…} e @{target|…} continuam funcionando no comando se forem escritos com &#64; no lugar de @ e &#63; no lugar de ?.',
           'O próprio CRL envia um comando oculto, então outros mods o veem como vindo da API e não do jogador. Para o SmartAoE, adicione --selectedID|${characterid} --playerID|${playerid}.',
           'Quando o jogador e o Mestre recebem um botão cada um, os dois funcionam. Para o SmartAoE 1.5.0 ou posterior, adicione --once|${rollid} aos dois: o primeiro clique coloca o efeito, e quem clicar depois é avisado de que o botão não está mais disponível.',
           'Quando o jogador que fez a rolagem é um Mestre, um sussurro para esse jogador é omitido se um sussurro para gm disser o mesmo ou tiver os mesmos botões.',
@@ -11285,7 +11285,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Показать список слушателей.',
       new: 'Создать слушателя. Параметры можно указать сразу.',
       show: 'Показать слушателя и его настройки с кнопками для их изменения.',
-      edit: 'Изменить слушателя. Оставьте значение пустым (или укажите -), чтобы очистить его.',
+      edit: 'Изменить слушателя. Оставьте фильтр пустым (или укажите -), чтобы очистить его.',
       commands:
         'Заменить команды слушателя. Используется всё, что идёт после --commands, поэтому ставьте его последним.',
       enable: 'Включить или выключить слушателя.',
@@ -11412,7 +11412,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Параметры слушателя',
         intro:
-          'Добавляйте их к !crl new или !crl edit. Чтобы очистить значение, оставьте его пустым или укажите -. --commands должен идти последним.',
+          'Добавляйте их к !crl new или !crl edit. Чтобы очистить фильтр, оставьте его пустым или укажите -. --commands должен идти последним.',
         colOption: 'Параметр',
         colDesc: 'Значение',
         templates:
@@ -11471,7 +11471,7 @@ const CustomizableRollListenerMod = (() => {
           'Команды отправляются от имени CRL или бросавшего персонажа — как задано в слушателе или в настройках. Другие моды видят команды, отправленные CRL, как пришедшие от API.',
           'В командах можно использовать встроенные броски, шаблоны бросков, @{Character|attribute} и %{Character|ability}. Ссылки на выбранный токен (@{selected|…}) и запросы (?{…}) не работают, потому что спрашивать некого.',
           'Кнопки записываются как [label](!command). Настройка «Стиль кнопок» делает их розовыми, как в Roll20, или тёмными, в стиле CRL.',
-          'Настройка «Скрывать команды кнопок» не даёт игрокам прочитать, что делает кнопка: в кнопке остаётся только код, а команду хранит CRL. Надпись по-прежнему видна, поэтому не вставляйте в неё ${total}, если сумма должна остаться в тайне. Сам бросок листа не меняется. Запросы, @{selected|…} и @{target|…} в команде по-прежнему работают, если вместо @ написать &#64;.',
+          'Настройка «Скрывать команды кнопок» не даёт игрокам прочитать, что делает кнопка: в кнопке остаётся только код, а команду хранит CRL. Надпись по-прежнему видна, поэтому не вставляйте в неё ${total}, если сумма должна остаться в тайне. Сам бросок листа не меняется. Запросы, @{selected|…} и @{target|…} в команде по-прежнему работают, если вместо @ написать &#64;, а вместо ? — &#63;.',
           'Скрытую команду отправляет сам CRL, поэтому другие моды видят её как пришедшую от API, а не от игрока. Для SmartAoE добавьте --selectedID|${characterid} --playerID|${playerid}.',
           'Если и игрок, и мастер получают по кнопке, работают обе. Для SmartAoE 1.5.0 или новее добавьте к обеим --once|${rollid}: первое нажатие разместит эффект, а нажавший позже получит сообщение, что кнопка больше недоступна.',
           'Если бросавший игрок — мастер, шёпот этому игроку не отправляется, когда шёпот для gm содержит то же самое или те же кнопки.',
@@ -11813,7 +11813,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Muestra la lista de oyentes.',
       new: 'Crea un oyente. Puedes añadir opciones directamente.',
       show: 'Muestra un oyente y sus ajustes, con botones para cambiarlos.',
-      edit: 'Cambia un oyente. Deja un valor vacío (o usa -) para borrarlo.',
+      edit: 'Cambia un oyente. Deja un filtro vacío (o usa -) para borrarlo.',
       commands:
         'Sustituye los comandos de un oyente. Se usa todo lo que va después de --commands, así que ponlo al final.',
       enable: 'Activa o desactiva un oyente.',
@@ -11939,7 +11939,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opciones del oyente',
         intro:
-          'Añádelas a !crl new o !crl edit. Deja un valor vacío, o usa -, para borrarlo. --commands debe ir al final.',
+          'Añádelas a !crl new o !crl edit. Deja un filtro vacío, o usa -, para borrarlo. --commands debe ir al final.',
         colOption: 'Opción',
         colDesc: 'Significado',
         templates:
@@ -11999,7 +11999,7 @@ const CustomizableRollListenerMod = (() => {
           'Los comandos se envían como CRL o como el personaje que tiró, según lo que indique cada oyente o los ajustes. Otros mods ven los comandos enviados por CRL como procedentes de la API.',
           'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias a la ficha seleccionada (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
           'Los botones se escriben [label](!command). Estilo de los botones los muestra en el rosa de Roll20 o en el estilo oscuro de CRL.',
-          'Ocultar los comandos de los botones impide que los jugadores lean lo que hace un botón: el botón solo lleva un código y CRL guarda el comando. La etiqueta se sigue viendo, así que no pongas ${total} en ella si quieres mantener el total en secreto. La tirada de la propia hoja no cambia. Las consultas, @{selected|…} y @{target|…} siguen funcionando en el comando si se escriben con &#64; en lugar de @.',
+          'Ocultar los comandos de los botones impide que los jugadores lean lo que hace un botón: el botón solo lleva un código y CRL guarda el comando. La etiqueta se sigue viendo, así que no pongas ${total} en ella si quieres mantener el total en secreto. La tirada de la propia hoja no cambia. Las consultas, @{selected|…} y @{target|…} siguen funcionando en el comando si se escriben con &#64; en lugar de @ y &#63; en lugar de ?.',
           'CRL envía por sí mismo los comandos ocultos, así que otros mods los ven como procedentes de la API y no del jugador. Para SmartAoE, añade --selectedID|${characterid} --playerID|${playerid}.',
           'Cuando el jugador y el DJ reciben un botón cada uno, ambos funcionan. Para SmartAoE 1.5.0 o posterior, añade --once|${rollid} a los dos: el primer clic coloca el efecto, y a quien haga clic después se le avisa de que el botón ya no está disponible.',
           'Cuando el jugador que tiró es un DJ, se omite un susurro a ese jugador si un susurro a gm dice lo mismo o tiene los mismos botones.',
@@ -12335,7 +12335,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Visa listan över lyssnare.',
       new: 'Skapa en lyssnare. Alternativ kan anges direkt.',
       show: 'Visa en lyssnare och dess inställningar, med knappar för att ändra dem.',
-      edit: 'Ändra en lyssnare. Lämna ett värde tomt (eller använd -) för att rensa det.',
+      edit: 'Ändra en lyssnare. Lämna ett filter tomt (eller använd -) för att rensa det.',
       commands: 'Ersätt en lyssnares kommandon. Allt efter --commands används, så lägg det sist.',
       enable: 'Slå på eller av en lyssnare.',
       move: 'Flytta en lyssnare tidigare eller senare i den ordning lyssnarna kontrolleras.',
@@ -12459,7 +12459,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Lyssnaralternativ',
         intro:
-          'Lägg till dessa i !crl new eller !crl edit. Lämna ett värde tomt, eller använd -, för att rensa det. --commands måste komma sist.',
+          'Lägg till dessa i !crl new eller !crl edit. Lämna ett filter tomt, eller använd -, för att rensa det. --commands måste komma sist.',
         colOption: 'Alternativ',
         colDesc: 'Betydelse',
         templates:
@@ -12517,7 +12517,7 @@ const CustomizableRollListenerMod = (() => {
           'Kommandon skickas som CRL, eller som karaktären som slog, enligt lyssnarens inställning eller inställningarna. Andra mods ser kommandon som CRL skickar som om de kom från API:t.',
           'Kommandon kan använda inline-slag, slagmallar, @{Character|attribute} och %{Character|ability}. Referenser till markerad token (@{selected|…}) och frågor (?{…}) fungerar inte, eftersom det inte finns någon att fråga.',
           'Knappar skrivs som [label](!command). Knappstil ritar dem i Roll20:s rosa eller i CRL:s mörka stil.',
-          'Dölj knappkommandon hindrar spelarna från att läsa vad en knapp gör: knappen innehåller bara en kod och CRL behåller kommandot. Knappens text syns fortfarande, så utelämna ${total} ur den för att hålla summan hemlig. Formulärets eget slag ändras inte. Frågor, @{selected|…} och @{target|…} i kommandot fungerar fortfarande när de skrivs med &#64; i stället för @.',
+          'Dölj knappkommandon hindrar spelarna från att läsa vad en knapp gör: knappen innehåller bara en kod och CRL behåller kommandot. Knappens text syns fortfarande, så utelämna ${total} ur den för att hålla summan hemlig. Formulärets eget slag ändras inte. Frågor, @{selected|…} och @{target|…} i kommandot fungerar fortfarande när de skrivs med &#64; i stället för @ och &#63; i stället för ?.',
           'CRL skickar själv ett dolt kommando, så andra Mods ser det som om det kom från API:t och inte från spelaren. För SmartAoE lägger du till --selectedID|${characterid} --playerID|${playerid}.',
           'När spelaren och SL får varsin knapp fungerar båda. För SmartAoE 1.5.0 eller senare lägger du till --once|${rollid} i båda: det första klicket placerar effekten, och den som klickar senare får veta att knappen inte längre är tillgänglig.',
           'När spelaren som slog är SL utelämnas en viskning till den spelaren om en viskning till gm säger samma sak eller har samma knappar.',
@@ -12857,7 +12857,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Dinleyici listesini gösterir.',
       new: 'Dinleyici oluşturur. Seçenekler hemen eklenebilir.',
       show: 'Bir dinleyiciyi ve ayarlarını, değiştirme düğmeleriyle birlikte gösterir.',
-      edit: 'Bir dinleyiciyi değiştirir. Temizlemek için değeri boş bırakın (veya - kullanın).',
+      edit: 'Bir dinleyiciyi değiştirir. Bir filtreyi temizlemek için boş bırakın (veya - kullanın).',
       commands:
         'Dinleyicinin komutlarını değiştirir. --commands sonrasındaki her şey kullanılır, bu yüzden en sona koyun.',
       enable: 'Bir dinleyiciyi açar veya kapatır.',
@@ -12983,7 +12983,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Dinleyici Seçenekleri',
         intro:
-          'Bunları !crl new veya !crl edit komutlarına ekleyin. Bir değeri temizlemek için boş bırakın veya - kullanın. --commands en sonda olmalıdır.',
+          'Bunları !crl new veya !crl edit komutlarına ekleyin. Bir filtreyi temizlemek için boş bırakın veya - kullanın. --commands en sonda olmalıdır.',
         colOption: 'Seçenek',
         colDesc: 'Anlamı',
         templates:
@@ -13042,7 +13042,7 @@ const CustomizableRollListenerMod = (() => {
           "Komutlar, dinleyicide veya ayarlarda belirlendiği gibi CRL adına ya da atışı yapan karakter adına gönderilir. Diğer modlar, CRL'nin gönderdiği komutları API'den gelmiş gibi görür.",
           'Komutlarda satır içi atışlar, atış şablonları, @{Character|attribute} ve %{Character|ability} kullanılabilir. Seçili token başvuruları (@{selected|…}) ve sorgular (?{…}) çalışmaz, çünkü soracak kimse yoktur.',
           "Düğmeler [label](!command) biçiminde yazılır. Düğme stili, bunların Roll20'nin pembesiyle mi yoksa CRL'nin koyu stiliyle mi çizileceğini belirler.",
-          'Düğme komutlarını gizle seçeneği, oyuncuların bir düğmenin ne yaptığını okumasını engeller: düğmede yalnızca bir kod bulunur, komutu CRL saklar. Etiket yine görünür; toplamı gizli tutmak için etikette ${total} kullanmayın. Karakter sayfasının kendi atışı değişmez. Komuttaki sorgular, @{selected|…} ve @{target|…}, @ yerine &#64; yazıldığında çalışmaya devam eder.',
+          'Düğme komutlarını gizle seçeneği, oyuncuların bir düğmenin ne yaptığını okumasını engeller: düğmede yalnızca bir kod bulunur, komutu CRL saklar. Etiket yine görünür; toplamı gizli tutmak için etikette ${total} kullanmayın. Karakter sayfasının kendi atışı değişmez. Komuttaki sorgular, @{selected|…} ve @{target|…}, @ yerine &#64; ve ? yerine &#63; yazıldığında çalışmaya devam eder.',
           "Gizli komutu CRL kendisi gönderir; bu yüzden diğer modlar onu oyuncudan değil, API'den gelmiş gibi görür. SmartAoE için --selectedID|${characterid} --playerID|${playerid} ekleyin.",
           'Oyuncu ve GM birer düğme aldığında ikisi de çalışır. SmartAoE 1.5.0 veya sonraki sürümler için ikisine de --once|${rollid} ekleyin: efekti ilk tıklama yerleştirir, daha sonra tıklayana ise düğmenin artık kullanılamadığı bildirilir.',
           'Atışı yapan oyuncu bir GM ise ve gm için gönderilen fısıltı aynı şeyi söylüyor ya da aynı düğmeleri içeriyorsa, o oyuncuya giden fısıltı gönderilmez.',
@@ -13384,7 +13384,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Показати список слухачів.',
       new: 'Створити слухача. Параметри можна вказати одразу.',
       show: 'Показати слухача та його налаштування з кнопками для їх зміни.',
-      edit: 'Змінити слухача. Залиште значення порожнім (або вкажіть -), щоб очистити його.',
+      edit: 'Змінити слухача. Залиште фільтр порожнім (або вкажіть -), щоб очистити його.',
       commands:
         'Замінити команди слухача. Використовується все, що йде після --commands, тому ставте його останнім.',
       enable: 'Увімкнути або вимкнути слухача.',
@@ -13509,7 +13509,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Параметри слухача',
         intro:
-          'Додавайте їх до !crl new або !crl edit. Щоб очистити значення, залиште його порожнім або вкажіть -. --commands має йти останнім.',
+          'Додавайте їх до !crl new або !crl edit. Щоб очистити фільтр, залиште його порожнім або вкажіть -. --commands має йти останнім.',
         colOption: 'Параметр',
         colDesc: 'Значення',
         templates:
@@ -13568,7 +13568,7 @@ const CustomizableRollListenerMod = (() => {
           'Команди надсилаються від імені CRL або персонажа, який кидав, — як задано в слухачі чи в налаштуваннях. Інші моди бачать команди, надіслані CRL, як такі, що надійшли від API.',
           'У командах можна використовувати вбудовані кидки, шаблони кидків, @{Character|attribute} і %{Character|ability}. Посилання на вибраний токен (@{selected|…}) і запити (?{…}) не працюють, бо питати нікого.',
           'Кнопки записуються як [label](!command). Налаштування «Стиль кнопок» робить їх рожевими, як у Roll20, або темними, у стилі CRL.',
-          'Налаштування «Приховувати команди кнопок» не дає гравцям прочитати, що робить кнопка: у кнопці лишається тільки код, а команду зберігає CRL. Напис і далі видно, тож не вставляйте в нього ${total}, якщо сума має лишитися таємною. Сам кидок аркуша не змінюється. Запити, @{selected|…} і @{target|…} у команді й далі працюють, якщо замість @ написати &#64;.',
+          'Налаштування «Приховувати команди кнопок» не дає гравцям прочитати, що робить кнопка: у кнопці лишається тільки код, а команду зберігає CRL. Напис і далі видно, тож не вставляйте в нього ${total}, якщо сума має лишитися таємною. Сам кидок аркуша не змінюється. Запити, @{selected|…} і @{target|…} у команді й далі працюють, якщо замість @ написати &#64;, а замість ? — &#63;.',
           'Приховану команду надсилає сам CRL, тож інші моди бачать її як таку, що надійшла від API, а не від гравця. Для SmartAoE додайте --selectedID|${characterid} --playerID|${playerid}.',
           'Якщо і гравець, і майстер отримують по кнопці, працюють обидві. Для SmartAoE 1.5.0 або новішої версії додайте до обох --once|${rollid}: перше натискання розмістить ефект, а той, хто натисне пізніше, отримає повідомлення, що кнопка більше недоступна.',
           'Якщо гравець, який кидав, — майстер, шепіт цьому гравцеві не надсилається, коли шепіт для gm містить те саме або ті самі кнопки.',
