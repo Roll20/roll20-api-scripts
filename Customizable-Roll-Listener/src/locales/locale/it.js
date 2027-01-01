@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Quali dadi esaminano i controlli',
     cooldown: 'Secondi di attesa prima di attivarsi di nuovo - 0 per nessuna attesa',
     speaker: 'Invia i comandi come',
+    buttons: 'Stile dei pulsanti',
+    hide: 'Nascondi ai giocatori i comandi dei pulsanti',
   },
   choices: {
     critOrFumble: 'Critico o fallimento critico',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'Impostazione predefinita',
       crl: 'CRL',
       roller: 'Chi ha tirato',
+    },
+    buttons: {
+      roll20: 'Roll20 (rosa)',
+      crl: 'CRL (scuro)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'Tempo di ricarica',
     stop: 'Fermati dopo questo',
     speaker: 'Invia come',
+    buttons: 'Stile dei pulsanti',
+    hide: 'Nascondi i comandi dei pulsanti',
     commands: 'Comandi',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Invia i comandi come',
       desc: 'A nome di chi vengono inviati i comandi dei listener, se il listener non indica altro: CRL, oppure il personaggio (o giocatore) il cui messaggio lo ha attivato.',
+    },
+    buttonStyle: {
+      label: 'Stile dei pulsanti',
+      desc: "L'aspetto dei pulsanti [label](!command) nei comandi dei listener, se il listener non indica altro: il rosa di Roll20 o lo stile scuro di CRL.",
+    },
+    hideButtonCommands: {
+      label: 'Nascondi i comandi dei pulsanti',
+      desc: 'Nasconde ai giocatori il comando di un pulsante e gli eventuali totali dei danni che contiene. I sussurri al GM non cambiano.',
     },
     listenToMods: {
       label: 'Ascolta gli altri mod',
@@ -208,6 +224,9 @@ const TRANSLATION = {
     badDice: 'Il valore "{value}" non è valido per --dice.',
     badCooldown: 'Il valore "{value}" non è valido per --cooldown.',
     badSpeaker: 'Il valore "{value}" non è valido per --speaker.',
+    badButtons: 'Il valore "{value}" non è valido per --buttons.',
+    badHide: 'Il valore "{value}" non è valido per --hide.',
+    buttonGone: 'Questo pulsante è troppo vecchio per essere usato.',
     noStore: 'Impossibile creare il personaggio di archivio.',
     badSetting: 'Impostazione sconosciuta "{key}".',
     badSettingValue: 'Il valore "{value}" non è valido per {key}.',
@@ -216,7 +235,7 @@ const TRANSLATION = {
     gmOnly: 'Chiedi al tuo GM di configurare i listener per te.',
     unknownCommand: 'Digita !crl help per vedere tutti i comandi.',
     badOption:
-      'Le opzioni sono --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
+      'Le opzioni sono --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands.',
     notFound: "Digita !crl per vedere l'elenco dei listener.",
     nameInvalid:
       'Usa al massimo {max} caratteri, senza questi: | { } [ ] \\ @ % # ? ~ o "--", e non iniziare con "-".',
@@ -229,6 +248,10 @@ const TRANSLATION = {
     badDice: 'Usa auto, any o una dimensione di dado come 20 o d20.',
     badCooldown: 'Usa un numero intero di secondi da 0 a 3600.',
     badSpeaker: 'Usa default, crl o roller.',
+    badButtons: 'Usa default, roll20 o crl.',
+    badHide: 'Usa default, on o off.',
+    buttonGone:
+      'CRL conserva gli ultimi {count} pulsanti nascosti. Ripeti il tiro per averne uno nuovo.',
     badSetting: 'Le impostazioni sono: {keys}.',
     noStore: 'Controlla gli errori nella console API, poi riavvia la sandbox.',
   },
@@ -236,7 +259,7 @@ const TRANSLATION = {
     menu: "Mostra l'elenco dei listener.",
     new: 'Crea un listener. Le opzioni si possono aggiungere subito.',
     show: 'Mostra un listener e le sue impostazioni, con pulsanti per modificarle.',
-    edit: 'Modifica un listener. Lascia un valore vuoto (o usa -) per cancellarlo.',
+    edit: 'Modifica un listener. Lascia un filtro vuoto (o usa -) per cancellarlo.',
     commands:
       'Sostituisci i comandi di un listener. Viene usato tutto ciò che segue --commands, quindi mettilo per ultimo.',
     enable: 'Attiva o disattiva un listener.',
@@ -253,9 +276,9 @@ const TRANSLATION = {
     help: 'Mostra questo elenco.',
     optionsTitle: 'Opzioni',
     options:
-      'Opzioni: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Si possono usare i nomi al posto degli ID.',
+      'Opzioni: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands. Si possono usare i nomi al posto degli ID.',
     placeholders:
-      'I comandi possono usare ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+      'I comandi possono usare ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
     handouts: 'La dispensa "{help}" spiega tutto; la dispensa "{deck}" ha i pulsanti.',
   },
   store: {
@@ -361,7 +384,7 @@ const TRANSLATION = {
     options: {
       heading: 'Opzioni dei listener',
       intro:
-        'Aggiungile a !crl new o !crl edit. Lascia un valore vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
+        'Aggiungile a !crl new o !crl edit. Lascia un filtro vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
       colOption: 'Opzione',
       colDesc: 'Significato',
       templates:
@@ -383,6 +406,8 @@ const TRANSLATION = {
       cooldown: 'Secondi prima che il listener possa attivarsi di nuovo.',
       stop: 'on per non controllare i listener successivi quando questo si attiva.',
       speaker: 'default, crl o roller.',
+      buttons: "L'aspetto dei pulsanti [label](!command): default, roll20 (rosa) o crl (scuro).",
+      hide: 'on per nascondere ai giocatori i comandi dei pulsanti, off per lasciarli visibili, oppure default.',
       enabled: 'on o off.',
       name: 'Rinomina il listener.',
       commands: 'I comandi da eseguire. Separa le righe con \\\\.',
@@ -394,7 +419,13 @@ const TRANSLATION = {
       colDesc: 'Sostituito con',
       who: 'Il nome mostrato in chat.',
       character: 'Il nome del personaggio dal template di tiro, o il nome mostrato in chat.',
+      characterid:
+        'L’ID del personaggio che ha tirato, per quando più personaggi hanno lo stesso nome. Vuoto quando la scheda fornisce solo un nome che potrebbe indicare più di un personaggio.',
       player: 'Il nome visualizzato del giocatore.',
+      playerid:
+        "L'ID del giocatore che ha tirato. Vuoto quando il tiro è stato fatto da un altro mod.",
+      rollid:
+        'Un codice nuovo ogni volta che il listener si attiva, e uguale in tutti i suoi comandi. SmartAoE lo usa per accettare solo il primo clic.',
       template: 'Il nome del template di tiro.',
       total: 'Il totale del tiro che corrisponde (o del primo tiro).',
       natural: 'Il d20 naturale (o il primo dado) di quel tiro.',
@@ -411,6 +442,11 @@ const TRANSLATION = {
         'Ogni riga viene inviata come messaggio di chat a sé, tranne un blocco {{ … }} distribuito su più righe (un template di tiro o uno script ScriptCards), che resta unito.',
         "I comandi vengono inviati come CRL, o come il personaggio che ha tirato, secondo l'impostazione del listener o quella generale. Gli altri mod vedono i comandi inviati da CRL come provenienti dall'API.",
         "I comandi possono usare tiri inline, template di tiro, @{Character|attribute} e %{Character|ability}. I riferimenti al token selezionato (@{selected|…}) e le richieste (?{…}) non funzionano, perché non c'è nessuno a cui chiedere.",
+        'I pulsanti si scrivono [label](!command). Stile dei pulsanti li mostra nel rosa di Roll20 o nello stile scuro di CRL.',
+        "Nascondi i comandi dei pulsanti impedisce ai giocatori di leggere cosa fa un pulsante: il pulsante contiene solo un codice e CRL conserva il comando. L'etichetta resta visibile, quindi non metterci ${total} se vuoi tenere segreto il totale. Il tiro della scheda stessa non cambia. Le richieste, @{selected|…} e @{target|…} nel comando funzionano ancora se scritti con &#64; al posto di @ e &#63; al posto di ?.",
+        "CRL invia da sé i comandi nascosti, quindi gli altri mod li vedono come provenienti dall'API e non dal giocatore. Per SmartAoE, aggiungi --selectedID|${characterid} --playerID|${playerid}.",
+        "Quando il giocatore e il GM ricevono un pulsante ciascuno, funzionano entrambi. Per SmartAoE 1.5.0 o successivo, aggiungi --once|${rollid} a entrambi: il primo clic piazza l'effetto, e chi fa clic dopo viene avvisato che il pulsante non è più disponibile.",
+        'Quando il giocatore che ha tirato è un GM, un sussurro a quel giocatore viene omesso se un sussurro a gm dice la stessa cosa o ha gli stessi pulsanti.',
         'I listener vengono controllati in ordine. Un listener con Fermati dopo questo impedisce ai listener successivi di attivarsi sullo stesso messaggio.',
         'Il tempo di ricarica impedisce a un listener di riattivarsi per quel numero di secondi.',
         'CRL ignora i propri messaggi. Se un listener si attiva comunque più di 20 volte in 10 secondi, viene disattivato e il GM viene avvisato.',

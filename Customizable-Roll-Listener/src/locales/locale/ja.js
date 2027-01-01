@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'チェック対象のダイス',
     cooldown: '再発動までの待ち時間（秒）- なしは 0',
     speaker: 'コマンドの送信者',
+    buttons: 'ボタンのスタイル',
+    hide: 'ボタンのコマンドをプレイヤーから隠す',
   },
   choices: {
     critOrFumble: 'クリティカルまたはファンブル',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: '既定の設定',
       crl: 'CRL',
       roller: 'ロールした人',
+    },
+    buttons: {
+      roll20: 'Roll20（ピンク）',
+      crl: 'CRL（ダーク）',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'クールダウン',
     stop: 'ここで打ち止め',
     speaker: '送信者',
+    buttons: 'ボタンのスタイル',
+    hide: 'ボタンのコマンドを隠す',
     commands: 'コマンド',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'コマンドの送信者',
       desc: 'リスナー側で指定がない場合に、リスナーのコマンドを誰として送信するか: CRL、または発動のきっかけとなったメッセージのキャラクター（またはプレイヤー）。',
+    },
+    buttonStyle: {
+      label: 'ボタンのスタイル',
+      desc: 'リスナー側で指定がない場合に、リスナーのコマンドに含まれる [label](!command) ボタンをどう表示するか: Roll20 標準のピンク、または CRL のダークスタイル。',
+    },
+    hideButtonCommands: {
+      label: 'ボタンのコマンドを隠す',
+      desc: 'ボタンに割り当てたコマンドと、その中のダメージ合計をプレイヤーに見えないようにします。GM へのウィスパーは変わりません。',
     },
     listenToMods: {
       label: '他の Mod に反応',
@@ -207,6 +223,9 @@ const TRANSLATION = {
     badDice: '値「{value}」は --dice には使用できません。',
     badCooldown: '値「{value}」は --cooldown には使用できません。',
     badSpeaker: '値「{value}」は --speaker には使用できません。',
+    badButtons: '値「{value}」は --buttons には使用できません。',
+    badHide: '値「{value}」は --hide には使用できません。',
+    buttonGone: 'このボタンは古すぎるため使用できません。',
     noStore: '保存用キャラクターを作成できませんでした。',
     badSetting: '不明な設定「{key}」です。',
     badSettingValue: '値「{value}」は {key} には使用できません。',
@@ -215,7 +234,7 @@ const TRANSLATION = {
     gmOnly: 'リスナーの設定は GM に依頼してください。',
     unknownCommand: '!crl help と入力すると、すべてのコマンドを表示します。',
     badOption:
-      'オプションは --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name、--commands です。',
+      'オプションは --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name、--commands です。',
     notFound: '!crl と入力すると、リスナーの一覧を表示します。',
     nameInvalid:
       '{max} 文字以内で、| { } [ ] \\ @ % # ? ~ と "--" を含めず、"-" で始めないでください。',
@@ -228,6 +247,10 @@ const TRANSLATION = {
     badDice: 'auto、any、または 20 や d20 などのダイスの種類を指定してください。',
     badCooldown: '0 から 3600 までの整数（秒）を指定してください。',
     badSpeaker: 'default、crl、roller のいずれかを指定してください。',
+    badButtons: 'default、roll20、crl のいずれかを指定してください。',
+    badHide: 'default、on、off のいずれかを指定してください。',
+    buttonGone:
+      'CRL が保持するのは、隠したボタンのうち最新の {count} 個だけです。もう一度ロールすると新しいボタンが表示されます。',
     badSetting: '設定項目: {keys}',
     noStore: 'API コンソールでエラーを確認してから、サンドボックスを再起動してください。',
   },
@@ -235,7 +258,7 @@ const TRANSLATION = {
     menu: 'リスナーの一覧を表示します。',
     new: 'リスナーを作成します。オプションも同時に指定できます。',
     show: 'リスナーとその設定を、変更用のボタン付きで表示します。',
-    edit: 'リスナーを変更します。値を空欄にする（または - を指定する）と、その値をクリアします。',
+    edit: 'リスナーを変更します。フィルターを空欄にする（または - を指定する）と、そのフィルターをクリアします。',
     commands:
       'リスナーのコマンドを置き換えます。--commands 以降はすべてコマンドとして扱われるため、最後に置いてください。',
     enable: 'リスナーをオン/オフにします。',
@@ -252,9 +275,9 @@ const TRANSLATION = {
     help: 'この一覧を表示します。',
     optionsTitle: 'オプション',
     options:
-      'オプション: --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name、--commands。ID の代わりに名前も使えます。',
+      'オプション: --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name、--commands。ID の代わりに名前も使えます。',
     placeholders:
-      'コマンドでは ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
+      'コマンドでは ${who}、${character}、${characterid}、${player}、${playerid}、${rollid}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
     handouts:
       'ハンドアウト「{help}」にすべての説明があり、ハンドアウト「{deck}」にはボタンがあります。',
   },
@@ -360,7 +383,7 @@ const TRANSLATION = {
     options: {
       heading: 'リスナーのオプション',
       intro:
-        '!crl new または !crl edit に付けて使います。値を空欄にするか - を指定すると、その値をクリアします。--commands は最後に置いてください。',
+        '!crl new または !crl edit に付けて使います。フィルターを空欄にするか - を指定すると、そのフィルターをクリアします。--commands は最後に置いてください。',
       colOption: 'オプション',
       colDesc: '意味',
       templates:
@@ -382,6 +405,9 @@ const TRANSLATION = {
       cooldown: 'リスナーが再び発動できるまでの秒数。',
       stop: 'on にすると、このリスナーが発動したときに以降のリスナーをチェックしません。',
       speaker: 'default、crl、roller のいずれか。',
+      buttons:
+        '[label](!command) ボタンの見た目: default、roll20（ピンク）、crl（ダーク）のいずれか。',
+      hide: 'on でボタンのコマンドをプレイヤーから隠し、off でそのままにします。default も指定できます。',
       enabled: 'on または off。',
       name: 'リスナーの名前を変更します。',
       commands: '実行するコマンド。行は \\\\ で区切ります。',
@@ -393,7 +419,12 @@ const TRANSLATION = {
       colDesc: '置き換えられる内容',
       who: 'チャットに表示される名前。',
       character: 'ロールテンプレートのキャラクター名、またはチャットに表示される名前。',
+      characterid:
+        'ロールしたキャラクターの ID。同じ名前のキャラクターが複数いる場合に使います。シートから名前しか得られず、該当するキャラクターが複数ありうる場合は空になります。',
       player: 'プレイヤーの表示名。',
+      playerid: 'ロールしたプレイヤーの ID。他の Mod がロールした場合は空になります。',
+      rollid:
+        'リスナーが発動するたびに新しくなるコード。同じ発動のコマンドではすべて同じになります。SmartAoE はこれを使って最初のクリックだけを受け付けます。',
       template: 'ロールテンプレート名。',
       total: '一致したロール（または最初のロール）の合計。',
       natural: 'そのロールの d20（または最初のダイス）の出目。',
@@ -410,6 +441,11 @@ const TRANSLATION = {
         '各行は個別のチャットメッセージとして送信されます。ただし、複数行にわたる {{ … }} ブロック（ロールテンプレートや ScriptCards のスクリプト）はまとめて送信されます。',
         'コマンドは、リスナーごとの設定または全体設定に従い、CRL として、またはロールしたキャラクターとして送信されます。CRL が送信したコマンドは、他の Mod からは API からのものに見えます。',
         'コマンドではインラインロール、ロールテンプレート、@{Character|attribute}、%{Character|ability} を使えます。選択中のトークンの参照（@{selected|…}）とクエリ（?{…}）は、入力する人がいないため使えません。',
+        'ボタンは [label](!command) と書きます。「ボタンのスタイル」で、Roll20 のピンクか CRL のダークスタイルかを選べます。',
+        '「ボタンのコマンドを隠す」をオンにすると、プレイヤーはボタンの動作を読み取れなくなります。ボタンに入るのはコードだけで、コマンドは CRL が保持します。ラベルは表示されたままなので、合計を秘密にするにはラベルに ${total} を入れないでください。シート自体のロールは変わりません。コマンド内のクエリ、@{selected|…}、@{target|…} は、@ の代わりに &#64;、? の代わりに &#63; と書けば引き続き使えます。',
+        '隠したコマンドは CRL 自身が送信するため、他の Mod からはプレイヤーではなく API からのものに見えます。SmartAoE の場合は --selectedID|${characterid} --playerID|${playerid} を付けてください。',
+        'プレイヤーと GM がそれぞれボタンを受け取った場合、どちらのボタンも機能します。SmartAoE 1.5.0 以降では、両方に --once|${rollid} を付けてください。最初のクリックで効果が配置され、後からクリックした人にはボタンがもう使えないことが伝えられます。',
+        'ロールしたプレイヤーが GM の場合、gm へのウィスパーと内容またはボタンが同じであれば、そのプレイヤーへのウィスパーは省かれます。',
         'リスナーは順番にチェックされます。「ここで打ち止め」を設定したリスナーが発動すると、同じメッセージで以降のリスナーは発動しません。',
         'クールダウンを設定すると、リスナーはその秒数のあいだ再発動しません。',
         'CRL は自分のメッセージを無視します。それでもリスナーが 10 秒間に 20 回を超えて発動した場合は、そのリスナーをオフにして GM に通知します。',

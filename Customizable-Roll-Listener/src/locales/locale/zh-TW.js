@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: '檢查要看哪些骰子',
     cooldown: '再次觸發前要等待的秒數 - 0 表示不等待',
     speaker: '指令發送身分',
+    buttons: '按鈕樣式',
+    hide: '對玩家隱藏按鈕指令',
   },
 
   choices: {
@@ -82,6 +84,10 @@ const TRANSLATION = {
       default: '預設設定',
       crl: 'CRL',
       roller: '擲骰者',
+    },
+    buttons: {
+      roll20: 'Roll20（粉紅）',
+      crl: 'CRL（深色）',
     },
   },
   results: {
@@ -107,6 +113,8 @@ const TRANSLATION = {
     cooldown: '冷卻時間',
     stop: '觸發後停止',
     speaker: '發送身分',
+    buttons: '按鈕樣式',
+    hide: '隱藏按鈕指令',
     commands: '指令',
   },
   settings: {
@@ -117,6 +125,14 @@ const TRANSLATION = {
     speaker: {
       label: '指令發送身分',
       desc: '監聽器指令以誰的身分發送（除非監聽器另有設定）：CRL，或觸發它的訊息所屬的角色（或玩家）。',
+    },
+    buttonStyle: {
+      label: '按鈕樣式',
+      desc: '監聽器指令中 [label](!command) 按鈕的外觀（除非監聽器另有設定）：Roll20 原本的粉紅色，或 CRL 的深色樣式。',
+    },
+    hideButtonCommands: {
+      label: '隱藏按鈕指令',
+      desc: '不讓玩家看到按鈕背後的指令，以及其中的傷害總值。給 GM 的密語不受影響。',
     },
     listenToMods: {
       label: '監聽其他模組',
@@ -207,6 +223,9 @@ const TRANSLATION = {
     badDice: '值「{value}」不適用於 --dice。',
     badCooldown: '值「{value}」不適用於 --cooldown。',
     badSpeaker: '值「{value}」不適用於 --speaker。',
+    badButtons: '值「{value}」不適用於 --buttons。',
+    badHide: '值「{value}」不適用於 --hide。',
+    buttonGone: '這個按鈕太舊，已無法使用。',
     noStore: '無法建立儲存角色。',
     badSetting: '未知的設定「{key}」。',
     badSettingValue: '值「{value}」不適用於 {key}。',
@@ -215,7 +234,7 @@ const TRANSLATION = {
     gmOnly: '請 GM 幫你設定監聽器。',
     unknownCommand: '輸入 !crl help 查看所有指令。',
     badOption:
-      '可用選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。',
+      '可用選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name 和 --commands。',
     notFound: '輸入 !crl 查看監聽器列表。',
     nameInvalid:
       '最多使用 {max} 個字元，不可包含以下字元：| { } [ ] \\ @ % # ? ~ 或 "--"，且不可以 "-" 開頭。',
@@ -228,6 +247,9 @@ const TRANSLATION = {
     badDice: '請使用 auto、any，或骰子面數（例如 20 或 d20）。',
     badCooldown: '請使用 0 到 3600 之間的整數秒數。',
     badSpeaker: '請使用 default、crl 或 roller。',
+    badButtons: '請使用 default、roll20 或 crl。',
+    badHide: '請使用 default、on 或 off。',
+    buttonGone: 'CRL 只保留最近 {count} 個隱藏按鈕。請重新擲骰以取得新按鈕。',
     badSetting: '可用設定：{keys}。',
     noStore: '請檢查 API 主控台中的錯誤，然後重新啟動沙盒。',
   },
@@ -235,7 +257,7 @@ const TRANSLATION = {
     menu: '顯示監聽器列表。',
     new: '建立監聽器。可以同時加上選項。',
     show: '顯示監聽器及其設定，並附有變更按鈕。',
-    edit: '變更監聽器。將值留空（或使用 -）即可清除。',
+    edit: '變更監聽器。將篩選條件留空（或使用 -）即可清除。',
     commands: '取代監聽器的指令。--commands 之後的所有內容都會被使用，所以請放在最後。',
     enable: '開啟或關閉監聽器。',
     move: '調整監聽器在檢查順序中的位置。',
@@ -250,9 +272,9 @@ const TRANSLATION = {
     help: '顯示此列表。',
     optionsTitle: '選項',
     options:
-      '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。可用名稱代替 ID。',
+      '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name 和 --commands。可用名稱代替 ID。',
     placeholders:
-      '指令中可使用 ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
+      '指令中可使用 ${who}、${character}、${characterid}、${player}、${playerid}、${rollid}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
     handouts: '「{help}」講義說明了一切；「{deck}」講義提供按鈕。',
   },
   store: {
@@ -356,7 +378,7 @@ const TRANSLATION = {
     options: {
       heading: '監聽器選項',
       intro:
-        '將這些加在 !crl new 或 !crl edit 後面。將值留空或使用 - 即可清除。--commands 必須放在最後。',
+        '將這些加在 !crl new 或 !crl edit 後面。將篩選條件留空或使用 - 即可清除。--commands 必須放在最後。',
       colOption: '選項',
       colDesc: '意義',
       templates: '擲骰模板名稱，以空格分隔。none = 無模板。請見上方的「擲骰模板名稱」。',
@@ -377,6 +399,8 @@ const TRANSLATION = {
       cooldown: '監聽器可再次觸發前的秒數。',
       stop: 'on 表示此監聽器觸發後，不再檢查後面的監聽器。',
       speaker: 'default、crl 或 roller。',
+      buttons: '[label](!command) 按鈕的外觀：default、roll20（粉紅）或 crl（深色）。',
+      hide: 'on 表示對玩家隱藏按鈕背後的指令，off 表示維持原樣，也可用 default。',
       enabled: 'on 或 off。',
       name: '重新命名監聽器。',
       commands: '要執行的指令。用 \\\\ 分隔各行。',
@@ -388,7 +412,12 @@ const TRANSLATION = {
       colDesc: '替換為',
       who: '聊天中顯示的名稱。',
       character: '擲骰模板中的角色名稱，或聊天中顯示的名稱。',
+      characterid:
+        '擲骰角色的 ID，用於多個角色同名的情況。若角色卡只提供名稱，且該名稱可能對應多個角色，則為空白。',
       player: '玩家的顯示名稱。',
+      playerid: '擲骰玩家的 ID。若由其他模組擲骰，則為空白。',
+      rollid:
+        '監聽器每次觸發時都會產生的新代碼，在該次觸發的所有指令中都相同。SmartAoE 用它來確保只接受第一次點擊。',
       template: '擲骰模板名稱。',
       total: '符合條件的擲骰（或第一次擲骰）的總值。',
       natural: '該次擲骰的原始 d20（或第一顆骰子）。',
@@ -404,6 +433,11 @@ const TRANSLATION = {
         '每一行都會作為獨立的聊天訊息發送，但跨越多行的 {{ … }} 區塊（擲骰模板或 ScriptCards 腳本）會保持在一起。',
         '指令會以 CRL 或擲骰角色的身分發送，依各監聽器或設定而定。其他模組會將 CRL 發送的指令視為來自 API。',
         '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。所選指示物的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
+        '按鈕寫成 [label](!command)。「按鈕樣式」可選擇 Roll20 的粉紅色或 CRL 的深色樣式。',
+        '「隱藏按鈕指令」讓玩家無法得知按鈕的作用：按鈕只帶有一組代碼，指令由 CRL 保管。按鈕文字仍會顯示，因此若要對總值保密，請勿在其中使用 ${total}。角色卡本身的擲骰不受影響。指令中的詢問、@{selected|…} 和 @{target|…} 只要以 &#64; 代替 @、以 &#63; 代替 ?，仍可使用。',
+        '隱藏的指令由 CRL 自行發送，因此其他模組會視為來自 API，而非來自玩家。使用 SmartAoE 時，請加上 --selectedID|${characterid} --playerID|${playerid}。',
+        '若玩家和 GM 各收到一個按鈕，兩個按鈕都有效。使用 SmartAoE 1.5.0 或更新版本時，請在兩者都加上 --once|${rollid}：第一次點擊會放置效果，之後點擊的人會收到按鈕已無法使用的通知。',
+        '若擲骰的玩家是 GM，而給 gm 的密語內容相同或按鈕相同，就會省略給該玩家的密語。',
         '監聽器依順序檢查。設定了「觸發後停止」的監聽器會阻止後面的監聽器對同一則訊息觸發。',
         '冷卻時間會讓監聽器在該秒數內不再觸發。',
         'CRL 會忽略自己的訊息。若某個監聽器仍在 10 秒內觸發超過 20 次，它會被關閉並通知 GM。',

@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Naar welke dobbelstenen de controles kijken',
     cooldown: 'Seconden wachten voordat hij opnieuw activeert - 0 voor geen',
     speaker: 'Commando’s sturen als',
+    buttons: 'Knopstijl',
+    hide: 'Knopcommando’s verbergen voor spelers',
   },
 
   choices: {
@@ -83,6 +85,7 @@ const TRANSLATION = {
       crl: 'CRL',
       roller: 'De werper',
     },
+    buttons: { roll20: 'Roll20 (roze)', crl: 'CRL (donker)' },
   },
   results: {
     crit: 'Kritiek',
@@ -107,6 +110,8 @@ const TRANSLATION = {
     cooldown: 'Afkoeltijd',
     stop: 'Hierna stoppen',
     speaker: 'Sturen als',
+    buttons: 'Knopstijl',
+    hide: 'Knopcommando’s verbergen',
     commands: 'Commando’s',
   },
   settings: {
@@ -117,6 +122,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Commando’s sturen als',
       desc: 'Als wie de commando’s van luisteraars worden gestuurd, tenzij een luisteraar iets anders zegt: CRL, of het personage (of de speler) wiens bericht hem activeerde.',
+    },
+    buttonStyle: {
+      label: 'Knopstijl',
+      desc: 'Hoe [label](!command)-knoppen in de commando’s van luisteraars eruitzien, tenzij een luisteraar iets anders zegt: het roze van Roll20 zelf, of de donkere stijl van CRL.',
+    },
+    hideButtonCommands: {
+      label: 'Knopcommando’s verbergen',
+      desc: 'Houdt het commando achter een knop, en een eventueel schadetotaal daarin, uit het zicht van de spelers. Fluisterberichten aan de GM veranderen niet.',
     },
     listenToMods: {
       label: 'Luisteren naar andere mods',
@@ -210,6 +223,9 @@ const TRANSLATION = {
     badDice: 'De waarde "{value}" is ongeldig voor --dice.',
     badCooldown: 'De waarde "{value}" is ongeldig voor --cooldown.',
     badSpeaker: 'De waarde "{value}" is ongeldig voor --speaker.',
+    badButtons: 'De waarde "{value}" is ongeldig voor --buttons.',
+    badHide: 'De waarde "{value}" is ongeldig voor --hide.',
+    buttonGone: 'Deze knop is te oud om te gebruiken.',
     noStore: 'Het opslagpersonage kon niet worden aangemaakt.',
     badSetting: 'Onbekende instelling "{key}".',
     badSettingValue: 'De waarde "{value}" is ongeldig voor {key}.',
@@ -218,7 +234,7 @@ const TRANSLATION = {
     gmOnly: 'Vraag je GM om luisteraars voor je in te stellen.',
     unknownCommand: 'Typ !crl help om alle commando’s te zien.',
     badOption:
-      'Opties zijn --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands.',
+      'Opties zijn --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands.',
     notFound: 'Typ !crl om de lijst met luisteraars te zien.',
     nameInvalid:
       'Gebruik maximaal {max} tekens, zonder deze: | { } [ ] \\ @ % # ? ~ of "--", en begin niet met "-".',
@@ -232,6 +248,9 @@ const TRANSLATION = {
     badDice: 'Gebruik auto, any, of een dobbelsteengrootte zoals 20 of d20.',
     badCooldown: 'Gebruik een geheel aantal seconden van 0 tot 3600.',
     badSpeaker: 'Gebruik default, crl of roller.',
+    badButtons: 'Gebruik default, roll20 of crl.',
+    badHide: 'Gebruik default, on of off.',
+    buttonGone: 'CRL bewaart de laatste {count} verborgen knoppen. Gooi opnieuw voor een nieuwe.',
     badSetting: 'Instellingen zijn: {keys}.',
     noStore: 'Controleer de API-console op fouten en herstart daarna de sandbox.',
   },
@@ -239,7 +258,7 @@ const TRANSLATION = {
     menu: 'Toon de lijst met luisteraars.',
     new: 'Maak een luisteraar. Opties kunnen meteen worden toegevoegd.',
     show: 'Toon een luisteraar en zijn instellingen, met knoppen om ze te wijzigen.',
-    edit: 'Wijzig een luisteraar. Laat een waarde leeg (of gebruik -) om haar te wissen.',
+    edit: 'Wijzig een luisteraar. Laat een filter leeg (of gebruik -) om het te wissen.',
     commands:
       'Vervang de commando’s van een luisteraar. Alles na --commands wordt gebruikt, dus zet het als laatste.',
     enable: 'Zet een luisteraar aan of uit.',
@@ -257,9 +276,9 @@ const TRANSLATION = {
     help: 'Toon deze lijst.',
     optionsTitle: 'Opties',
     options:
-      'Opties: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Namen mogen in plaats van ID’s worden gebruikt.',
+      'Opties: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands. Namen mogen in plaats van ID’s worden gebruikt.',
     placeholders:
-      'Commando’s kunnen ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
+      'Commando’s kunnen ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
     handouts: 'De handout "{help}" legt alles uit; de handout "{deck}" heeft knoppen.',
   },
   store: {
@@ -365,7 +384,7 @@ const TRANSLATION = {
     options: {
       heading: 'Luisteraaropties',
       intro:
-        'Voeg deze toe aan !crl new of !crl edit. Laat een waarde leeg, of gebruik -, om haar te wissen. --commands moet als laatste komen.',
+        'Voeg deze toe aan !crl new of !crl edit. Laat een filter leeg, of gebruik -, om het te wissen. --commands moet als laatste komen.',
       colOption: 'Optie',
       colDesc: 'Betekenis',
       templates:
@@ -387,6 +406,8 @@ const TRANSLATION = {
       cooldown: 'Seconden voordat de luisteraar opnieuw kan activeren.',
       stop: 'on om latere luisteraars niet meer te controleren zodra deze activeert.',
       speaker: 'default, crl of roller.',
+      buttons: 'Hoe [label](!command)-knoppen eruitzien: default, roll20 (roze) of crl (donker).',
+      hide: 'on om de commando’s achter knoppen voor spelers te verbergen, off om ze zo te laten, of default.',
       enabled: 'on of off.',
       name: 'Hernoemt de luisteraar.',
       commands: 'De uit te voeren commando’s. Scheid regels met \\\\.',
@@ -398,7 +419,12 @@ const TRANSLATION = {
       colDesc: 'Vervangen door',
       who: 'De naam die in de chat staat.',
       character: 'De personagenaam uit het rolsjabloon, of de naam die in de chat staat.',
+      characterid:
+        'Het ID van het personage dat gooide, voor als personages dezelfde naam hebben. Leeg als het blad alleen een naam geeft en die bij meer dan één personage kan horen.',
       player: 'De weergavenaam van de speler.',
+      playerid: 'Het ID van de speler die gooide. Leeg als een andere Mod de worp deed.',
+      rollid:
+        'Een code die nieuw is telkens als de luisteraar activeert, en gelijk in al zijn commando’s. SmartAoE gebruikt die om alleen de eerste klik te accepteren.',
       template: 'De naam van het rolsjabloon.',
       total: 'Het totaal van de worp die overeenkwam (of de eerste worp).',
       natural: 'De natuurlijke d20 (of eerste dobbelsteen) van die worp.',
@@ -415,6 +441,11 @@ const TRANSLATION = {
         'Elke regel wordt als apart chatbericht verstuurd, behalve dat een {{ … }}-blok over meerdere regels (een rolsjabloon of ScriptCards-script) bij elkaar blijft.',
         'Commando’s worden verstuurd als CRL, of als het personage dat gooide, zoals per luisteraar of in de instellingen is ingesteld. Andere mods zien commando’s van CRL als afkomstig van de API.',
         'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand aan wie het gevraagd kan worden.',
+        'Knoppen schrijf je als [label](!command). Knopstijl tekent ze in het roze van Roll20 of in de donkere stijl van CRL.',
+        'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ en &#63; in plaats van ? schrijft.',
+        'CRL verstuurt een verborgen commando zelf, dus andere Mods zien het als afkomstig van de API en niet van de speler. Voeg voor SmartAoE --selectedID|${characterid} --playerID|${playerid} toe.',
+        'Als de speler en de GM elk een knop krijgen, werken ze allebei. Voeg voor SmartAoE 1.5.0 of nieuwer --once|${rollid} aan beide toe: de eerste klik plaatst het effect, en wie later klikt, krijgt te horen dat de knop niet meer beschikbaar is.',
+        'Als de speler die gooide een GM is, wordt een fluisterbericht aan die speler weggelaten wanneer een fluisterbericht aan gm hetzelfde zegt of dezelfde knoppen heeft.',
         'Luisteraars worden op volgorde gecontroleerd. Een luisteraar met Hierna stoppen voorkomt dat latere luisteraars op hetzelfde bericht activeren.',
         'Een afkoeltijd voorkomt dat een luisteraar gedurende dat aantal seconden opnieuw activeert.',
         'CRL negeert zijn eigen berichten. Als een luisteraar toch meer dan 20 keer in 10 seconden activeert, wordt hij uitgeschakeld en krijgt de GM een melding.',

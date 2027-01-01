@@ -98,21 +98,40 @@ export const TEMPLATE_NONE = 'none';
 export const SPEAKER_OPTIONS = ['crl', 'roller'];
 export const LISTENER_SPEAKER_OPTIONS = ['default', 'crl', 'roller'];
 
+// How buttons in listener commands are drawn, and whether their commands are
+// hidden from players.
+export const BUTTON_OPTIONS = ['roll20', 'crl'];
+export const LISTENER_BUTTON_OPTIONS = ['default', ...BUTTON_OPTIONS];
+export const LISTENER_HIDE_OPTIONS = ['default', 'on', 'off'];
+
+// Hidden buttons CRL remembers; older ones stop working.
+export const MAX_HIDDEN_BUTTONS = 200;
+
 // Default configuration for new installs.
 export const DEFAULT_CONFIG = {
   language: DEFAULT_LOCALE,
   enabled: true,
   speaker: 'crl',
+  buttonStyle: 'roll20',
+  hideButtonCommands: false,
   listenToMods: true,
   showReadyMessage: false,
 };
 
 // Global settings, in the order the settings card and Help handout list them.
-export const SETTING_KEYS = ['enabled', 'speaker', 'listenToMods', 'language', 'showReadyMessage'];
+export const SETTING_KEYS = [
+  'enabled',
+  'speaker',
+  'buttonStyle',
+  'hideButtonCommands',
+  'listenToMods',
+  'language',
+  'showReadyMessage',
+];
 
 // Settings the One-Click install page can set, and which of them are checkboxes.
-export const USEROPTION_KEYS = ['speaker', 'listenToMods', 'language', 'showReadyMessage'];
-export const CHECKBOX_USEROPTIONS = new Set(['showReadyMessage']);
+export const USEROPTION_KEYS = SETTING_KEYS.filter((key) => key !== 'enabled');
+export const CHECKBOX_USEROPTIONS = new Set(['hideButtonCommands', 'showReadyMessage']);
 
 // A new listener matches everything until filters are added.
 export const DEFAULT_LISTENER = {
@@ -133,6 +152,8 @@ export const DEFAULT_LISTENER = {
   cooldown: 0,
   stop: false,
   speaker: 'default',
+  buttons: 'default',
+  hide: 'default',
 };
 
 // Limits on what a listener may hold.

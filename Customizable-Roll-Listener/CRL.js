@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Customizable Roll Listener
  * Script: CRL.js
- * Version: 2.2.0
- * Built: 2026-12-12T13:33:18.374Z
+ * Version: 2.4.0
+ * Built: 2027-01-01T16:41:47.672Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -28,6 +28,20 @@ const CustomizableRollListenerMod = (() => {
    */
   function toText(value) {
     return value === null || value === undefined ? '' : String(value).trim();
+  }
+
+  const CODE_LETTERS = 'abcdefghijkmnpqrstuvwxyz23456789';
+  const CODE_LENGTH = 10;
+
+  /**
+   * Makes a random code, for a hidden button or a roll.
+   *
+   * @returns {string} Ten letters and digits.
+   */
+  function newCode() {
+    return Array.from({ length: CODE_LENGTH }, () =>
+      CODE_LETTERS.charAt(randomInteger(CODE_LETTERS.length) - 1)
+    ).join('');
   }
 
   /**
@@ -382,6 +396,21 @@ const CustomizableRollListenerMod = (() => {
 
   // Template fields that hold the rolling character's name on common sheets.
   const CHARACTER_FIELDS = ['charname', 'character_name', 'character', 'actor'];
+
+  /**
+   * Reads the character name the D&D 5E by Roll20 (2014) sheet writes after its
+   * template fields (`… {{range=150 feet}} charname=Alice`). Chat doesn't show
+   * it, and the roll is sent under the player's name unless they speak as the
+   * character.
+   *
+   * @param {string} content Message content with a roll template.
+   * @returns {string} Name, or ''.
+   */
+  function trailingCharacterName(content) {
+    const tail = content.slice(content.lastIndexOf('}}') + 2);
+    const at = ` ${tail}`.indexOf(' charname=');
+    return at < 0 ? '' : tail.slice(at + 'charname='.length).trim();
+  }
 
   /**
    * Compares two numbers with a Roll20 comparison operator.
@@ -793,7 +822,9 @@ const CustomizableRollListenerMod = (() => {
       markUnkeptRolls(fields, rolls);
     }
     const who = stripGmSuffix(msg?.who);
-    const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
+    const characterField =
+      CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean) ||
+      (template && trailingCharacterName(content));
     let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;
 
     if (rolls.length === 0 && isRecord(msg?.rolls)) {
@@ -833,8 +864,8 @@ const CustomizableRollListenerMod = (() => {
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
-  const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T13:33:18.374Z';
+  const SCRIPT_VERSION = '2.4.0';
+  const SCRIPT_LAST_UPDATED = '2027-01-01T16:41:47.672Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -928,21 +959,40 @@ const CustomizableRollListenerMod = (() => {
   const SPEAKER_OPTIONS = ['crl', 'roller'];
   const LISTENER_SPEAKER_OPTIONS = ['default', 'crl', 'roller'];
 
+  // How buttons in listener commands are drawn, and whether their commands are
+  // hidden from players.
+  const BUTTON_OPTIONS = ['roll20', 'crl'];
+  const LISTENER_BUTTON_OPTIONS = ['default', ...BUTTON_OPTIONS];
+  const LISTENER_HIDE_OPTIONS = ['default', 'on', 'off'];
+
+  // Hidden buttons CRL remembers; older ones stop working.
+  const MAX_HIDDEN_BUTTONS = 200;
+
   // Default configuration for new installs.
   const DEFAULT_CONFIG = {
     language: DEFAULT_LOCALE$1,
     enabled: true,
     speaker: 'crl',
+    buttonStyle: 'roll20',
+    hideButtonCommands: false,
     listenToMods: true,
     showReadyMessage: false,
   };
 
   // Global settings, in the order the settings card and Help handout list them.
-  const SETTING_KEYS = ['enabled', 'speaker', 'listenToMods', 'language', 'showReadyMessage'];
+  const SETTING_KEYS = [
+    'enabled',
+    'speaker',
+    'buttonStyle',
+    'hideButtonCommands',
+    'listenToMods',
+    'language',
+    'showReadyMessage',
+  ];
 
   // Settings the One-Click install page can set, and which of them are checkboxes.
-  const USEROPTION_KEYS = ['speaker', 'listenToMods', 'language', 'showReadyMessage'];
-  const CHECKBOX_USEROPTIONS = new Set(['showReadyMessage']);
+  const USEROPTION_KEYS = SETTING_KEYS.filter((key) => key !== 'enabled');
+  const CHECKBOX_USEROPTIONS = new Set(['hideButtonCommands', 'showReadyMessage']);
 
   // A new listener matches everything until filters are added.
   const DEFAULT_LISTENER = {
@@ -963,6 +1013,8 @@ const CustomizableRollListenerMod = (() => {
     cooldown: 0,
     stop: false,
     speaker: 'default',
+    buttons: 'default',
+    hide: 'default',
   };
 
   // Limits on what a listener may hold.
@@ -1002,39 +1054,7 @@ const CustomizableRollListenerMod = (() => {
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
 
-  // Runs a matched listener's commands: fills in placeholders, works out who
-  // to send them as, applies cooldowns and stops runaway loops.
-
-  // Last time each listener fired, and its recent firing times for loop protection.
-  const lastFired = new Map();
-  const recentFires = new Map();
-
-  /**
-   * Builds the values placeholders are replaced with.
-   *
-   * @param {object} message Analysed message.
-   * @param {object} verdict Match verdict ({roll, result}).
-   * @param {string} listenerName Listener name.
-   * @returns {object} Placeholder values.
-   */
-  function buildPlaceholderValues(message, verdict, listenerName) {
-    const roll = verdict.roll || message.rolls[0] || null;
-    const natural = roll?.dice.find((d) => d.sides === 20) || roll?.dice[0];
-    return {
-      who: message.who,
-      character: message.character,
-      player: message.playerName,
-      template: message.template,
-      total: roll?.total ?? '',
-      natural: natural?.value ?? '',
-      expression: roll?.expression ?? '',
-      result: verdict.result || '',
-      table: roll?.tableItems.join(', ') ?? '',
-      listener: listenerName,
-      fields: message.fields,
-      rolls: message.rolls,
-    };
-  }
+  // Placeholders in a listener's commands, such as ${total} and ${field:key}.
 
   /**
    * Replaces ${name} and ${field:key} placeholders in a command. Unknown
@@ -1042,10 +1062,11 @@ const CustomizableRollListenerMod = (() => {
    *
    * @param {string} command Command text.
    * @param {object} values Placeholder values.
+   * @param {Function} [encode] Applied to each value, such as an HTML escape.
    * @returns {string} Command with values filled in.
    */
-  function fillPlaceholders(command, values) {
-    const clean = (value) => toText(value).replaceAll(/[\r\n]+/g, ' ');
+  function fillPlaceholders(command, values, encode = String) {
+    const clean = (value) => encode(toText(value).replaceAll(/[\r\n]+/g, ' '));
     return String(command).replaceAll(/\$\{(\w+)(?::([^}]*))?\}/g, (match, name, arg) => {
       const key = name.toLowerCase();
       if (key === 'field') {
@@ -1060,118 +1081,6 @@ const CustomizableRollListenerMod = (() => {
       }
       return clean(values[key]);
     });
-  }
-
-  /**
-   * Splits an ability's commands into chat messages. Each line is a message,
-   * except that lines inside an unclosed {{ }} block (a multi-line roll
-   * template or ScriptCards script) stay together, as they do in a macro.
-   *
-   * @param {string} commands Commands.
-   * @returns {string[]} Messages.
-   */
-  function splitCommands(commands) {
-    const messages = [];
-    let current = [];
-    let depth = 0;
-    for (const line of String(commands).split(/\r?\n/)) {
-      if (current.length === 0 && !line.trim()) {
-        continue;
-      }
-      current.push(line.trim());
-      depth += (line.match(/\{\{/g) || []).length - (line.match(/\}\}/g) || []).length;
-      if (depth <= 0) {
-        depth = 0;
-        const joiner = current[0].startsWith('!') ? '\n' : ' ';
-        messages.push(current.filter(Boolean).join(joiner));
-        current = [];
-      }
-    }
-    if (current.length > 0) {
-      messages.push(current.filter(Boolean).join(current[0].startsWith('!') ? '\n' : ' '));
-    }
-    return messages.filter(Boolean);
-  }
-
-  /**
-   * Works out who a listener's commands are sent as.
-   *
-   * @param {string} mode 'crl' or 'roller'.
-   * @param {object} message Analysed message.
-   * @returns {string} sendChat speaker.
-   */
-  function resolveSpeaker(mode, message) {
-    if (mode !== 'roller') {
-      return CRL_SPEAKER;
-    }
-    if (message.characterId && getObj('character', message.characterId)) {
-      return `character|${message.characterId}`;
-    }
-    for (const name of [message.character, message.who]) {
-      const character = name ? findObjs({ _type: 'character', name })[0] : null;
-      if (character) {
-        return `character|${character.id}`;
-      }
-    }
-    if (message.playerId && message.playerId !== 'API') {
-      return `player|${message.playerId}`;
-    }
-    return CRL_SPEAKER;
-  }
-
-  /**
-   * Returns true when a listener is still cooling down.
-   *
-   * @param {string} id Listener ID.
-   * @param {number} cooldown Cooldown in seconds.
-   * @param {number} now Current time in milliseconds.
-   * @returns {boolean} True when it must wait.
-   */
-  function isCoolingDown(id, cooldown, now) {
-    const last = lastFired.get(id);
-    return cooldown > 0 && last !== undefined && now - last < cooldown * 1000;
-  }
-
-  /**
-   * Records that a listener fired and reports whether it is looping.
-   *
-   * @param {string} id Listener ID.
-   * @param {number} now Current time in milliseconds.
-   * @returns {boolean} True when it has fired too often to be anything but a loop.
-   */
-  function recordFire(id, now) {
-    lastFired.set(id, now);
-    const times = (recentFires.get(id) || []).filter((time) => now - time < LOOP_WINDOW_MS);
-    times.push(now);
-    recentFires.set(id, times);
-    return times.length > LOOP_LIMIT;
-  }
-
-  /**
-   * Forgets a listener's firing history.
-   *
-   * @param {string} id Listener ID.
-   * @returns {void}
-   */
-  function resetFires(id) {
-    lastFired.delete(id);
-    recentFires.delete(id);
-  }
-
-  /**
-   * Sends a listener's commands.
-   *
-   * @param {string} commands Commands from the listener's ability.
-   * @param {string} speaker sendChat speaker.
-   * @param {object} values Placeholder values.
-   * @returns {number} Number of messages sent.
-   */
-  function runCommands(commands, speaker, values) {
-    const messages = splitCommands(commands);
-    for (const text of messages) {
-      sendChat(speaker, fillPlaceholders(text, values));
-    }
-    return messages.length;
   }
 
   const TRANSLATION$m = {
@@ -1238,6 +1147,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Watter dobbelstene die toetse nagaan',
       cooldown: 'Sekondes om te wag voordat dit weer afgaan - 0 vir geen',
       speaker: 'Stuur bevele as',
+      buttons: 'Knoppiestyl',
+      hide: 'Versteek knoppiebevele vir spelers',
     },
     choices: {
       critOrFumble: 'Kritiek of flater',
@@ -1258,6 +1169,7 @@ const CustomizableRollListenerMod = (() => {
         crl: 'CRL',
         roller: 'Die gooier',
       },
+      buttons: { roll20: 'Roll20 (pienk)', crl: 'CRL (donker)' },
     },
     results: {
       crit: 'Kritiek',
@@ -1282,6 +1194,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Afkoeltyd',
       stop: 'Stop ná hierdie een',
       speaker: 'Stuur as',
+      buttons: 'Knoppiestyl',
+      hide: 'Versteek knoppiebevele',
       commands: 'Bevele',
     },
     settings: {
@@ -1292,6 +1206,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Stuur bevele as',
         desc: "As wie luisteraarbevele gestuur word, tensy 'n luisteraar anders sê: CRL, of die karakter (of speler) wie se boodskap dit laat afgaan het.",
+      },
+      buttonStyle: {
+        label: 'Knoppiestyl',
+        desc: "Hoe [label](!command)-knoppies in luisteraarbevele lyk, tensy 'n luisteraar anders sê: Roll20 se eie pienk, of CRL se donker styl.",
+      },
+      hideButtonCommands: {
+        label: 'Versteek knoppiebevele',
+        desc: "Hou die bevel agter 'n knoppie, en enige skadetotaal daarin, buite sig van die spelers. Fluisterboodskappe aan die GM word nie verander nie.",
       },
       listenToMods: {
         label: 'Luister na ander mods',
@@ -1385,6 +1307,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Die waarde "{value}" is nie geldig vir --dice nie.',
       badCooldown: 'Die waarde "{value}" is nie geldig vir --cooldown nie.',
       badSpeaker: 'Die waarde "{value}" is nie geldig vir --speaker nie.',
+      badButtons: 'Die waarde "{value}" is nie geldig vir --buttons nie.',
+      badHide: 'Die waarde "{value}" is nie geldig vir --hide nie.',
+      buttonGone: 'Hierdie knoppie is te oud om te gebruik.',
       noStore: 'Die stoorkarakter kon nie geskep word nie.',
       badSetting: 'Onbekende instelling "{key}".',
       badSettingValue: 'Die waarde "{value}" is nie geldig vir {key} nie.',
@@ -1393,7 +1318,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Vra jou GM om luisteraars vir jou op te stel.',
       unknownCommand: 'Tik !crl help om elke bevel te sien.',
       badOption:
-        'Opsies is --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands.',
+        'Opsies is --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands.',
       notFound: 'Tik !crl om die lys luisteraars te sien.',
       nameInvalid:
         'Gebruik hoogstens {max} karakters, sonder hierdie: | { } [ ] \\ @ % # ? ~ of "--", en moenie met "-" begin nie.',
@@ -1406,6 +1331,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: "Gebruik auto, any, of 'n dobbelsteengrootte soos 20 of d20.",
       badCooldown: "Gebruik 'n heelgetal sekondes van 0 tot 3600.",
       badSpeaker: 'Gebruik default, crl of roller.',
+      badButtons: 'Gebruik default, roll20 of crl.',
+      badHide: 'Gebruik default, on of off.',
+      buttonGone: "CRL hou die laaste {count} versteekte knoppies. Gooi weer vir 'n nuwe een.",
       badSetting: 'Instellings is: {keys}.',
       noStore: 'Kyk in die API-konsole vir foute en herbegin dan die sandbox.',
     },
@@ -1413,7 +1341,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Wys die lys luisteraars.',
       new: "Maak 'n luisteraar. Opsies kan dadelik bygevoeg word.",
       show: "Wys 'n luisteraar en sy instellings, met knoppies om hulle te verander.",
-      edit: "Verander 'n luisteraar. Laat 'n waarde leeg (of gebruik -) om dit skoon te maak.",
+      edit: "Verander 'n luisteraar. Laat 'n filter leeg (of gebruik -) om dit skoon te maak.",
       commands:
         "Vervang 'n luisteraar se bevele. Alles ná --commands word gebruik, so sit dit laaste.",
       enable: "Skakel 'n luisteraar aan of af.",
@@ -1431,9 +1359,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Wys hierdie lys.',
       optionsTitle: 'Opsies',
       options:
-        "Opsies: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Name kan in plaas van ID's gebruik word.",
+        "Opsies: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands. Name kan in plaas van ID's gebruik word.",
       placeholders:
-        'Bevele kan ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
+        'Bevele kan ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruik.',
       handouts:
         'Die uitdeelstuk "{help}" verduidelik alles; die uitdeelstuk "{deck}" het knoppies.',
     },
@@ -1539,7 +1467,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Luisteraaropsies',
         intro:
-          "Voeg hierdie by !crl new of !crl edit. Laat 'n waarde leeg, of gebruik -, om dit skoon te maak. --commands moet laaste kom.",
+          "Voeg hierdie by !crl new of !crl edit. Laat 'n filter leeg, of gebruik -, om dit skoon te maak. --commands moet laaste kom.",
         colOption: 'Opsie',
         colDesc: 'Betekenis',
         templates:
@@ -1561,6 +1489,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Sekondes voordat die luisteraar weer kan afgaan.',
         stop: 'on om op te hou om latere luisteraars na te gaan sodra hierdie een afgaan.',
         speaker: 'default, crl of roller.',
+        buttons: 'Hoe [label](!command)-knoppies lyk: default, roll20 (pienk) of crl (donker).',
+        hide: 'on om die bevele agter knoppies vir spelers te versteek, off om hulle te los, of default.',
         enabled: 'on of off.',
         name: 'Hernoem die luisteraar.',
         commands: 'Die bevele om uit te voer. Skei reëls met \\\\.',
@@ -1572,7 +1502,13 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Vervang met',
         who: 'Die naam wat in die klets gewys word.',
         character: 'Die karakternaam uit die rolsjabloon, of die naam wat in die klets gewys word.',
+        characterid:
+          "Die ID van die karakter wat gegooi het, vir wanneer karakters dieselfde naam het. Leeg wanneer die blad net 'n naam gee en dit meer as een karakter kan wees.",
         player: 'Die speler se vertoonnaam.',
+        playerid:
+          "Die ID van die speler wat gegooi het. Leeg wanneer 'n ander Mod die rol gemaak het.",
+        rollid:
+          "'n Kode wat nuut is elke keer dat die luisteraar afgaan, en dieselfde in al sy bevele. SmartAoE gebruik dit om net die eerste klik te aanvaar.",
         template: 'Die rolsjabloon se naam.',
         total: 'Die totaal van die rol wat gepas het (of die eerste rol).',
         natural: 'Die natuurlike d20 (of eerste dobbelsteen) van daardie rol.',
@@ -1588,6 +1524,11 @@ const CustomizableRollListenerMod = (() => {
           "Elke reël word as sy eie kletsboodskap gestuur, behalwe dat 'n {{ … }}-blok oor verskeie reëls ('n rolsjabloon of ScriptCards-skrip) bymekaar gehou word.",
           'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
           'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
+          'Knoppies word as [label](!command) geskryf. Knoppiestyl wys hulle in Roll20 se pienk of in CRL se donker styl.',
+          "Versteek knoppiebevele keer dat spelers lees wat 'n knoppie doen: die knoppie dra net 'n kode en CRL hou die bevel. Die byskrif wys steeds, so laat ${total} daaruit om die totaal geheim te hou. Die blad se eie rol word nie verander nie. Navrae, @{selected|…} en @{target|…} in die bevel werk steeds wanneer hulle met &#64; in plaas van @ en &#63; in plaas van ? geskryf word.",
+          "CRL stuur self 'n versteekte bevel, so ander Mods sien dit asof dit van die API kom en nie van die speler nie. Vir SmartAoE, voeg --selectedID|${characterid} --playerID|${playerid} by.",
+          "Wanneer die speler en die GM elk 'n knoppie kry, werk albei. Vir SmartAoE 1.5.0 of later, voeg --once|${rollid} by albei knoppies se bevele: die eerste klik plaas die effek, en wie later klik, word ingelig dat die knoppie nie meer beskikbaar is nie.",
+          "Wanneer die speler wat gegooi het 'n GM is, word 'n fluisterboodskap aan daardie speler weggelaat as 'n fluisterboodskap aan gm dieselfde sê of dieselfde knoppies het.",
           "Luisteraars word in volgorde nagegaan. 'n Luisteraar wat op Stop ná hierdie een gestel is, keer dat latere luisteraars op dieselfde boodskap afgaan.",
           "'n Afkoeltyd keer dat 'n luisteraar vir soveel sekondes weer afgaan.",
           "CRL ignoreer sy eie boodskappe. As 'n luisteraar steeds meer as 20 keer in 10 sekondes afgaan, word dit afgeskakel en die GM word ingelig.",
@@ -1729,6 +1670,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Quins daus miren les comprovacions',
       cooldown: 'Segons d’espera abans de tornar a activar-se - 0 per a cap',
       speaker: 'Envia les ordres com a',
+      buttons: 'Estil dels botons',
+      hide: 'Amaga als jugadors les ordres dels botons',
     },
     choices: {
       critOrFumble: 'Crític o pifia',
@@ -1748,6 +1691,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Configuració per defecte',
         crl: 'CRL',
         roller: 'Qui tira',
+      },
+      buttons: {
+        roll20: 'Roll20 (rosa)',
+        crl: 'CRL (fosc)',
       },
     },
     results: {
@@ -1773,6 +1720,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Temps de recàrrega',
       stop: 'Atura’t després d’aquest',
       speaker: 'Envia com a',
+      buttons: 'Estil dels botons',
+      hide: 'Amaga les ordres dels botons',
       commands: 'Ordres',
     },
     settings: {
@@ -1783,6 +1732,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Envia les ordres com a',
         desc: 'Com s’envien les ordres dels oients, llevat que un oient indiqui el contrari: com a CRL, o com el personatge (o jugador) el missatge del qual l’ha activat.',
+      },
+      buttonStyle: {
+        label: 'Estil dels botons',
+        desc: 'Aspecte dels botons [label](!command) a les ordres dels oients, llevat que un oient indiqui el contrari: el rosa propi de Roll20 o l’estil fosc de CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Amaga les ordres dels botons',
+        desc: 'Amaga als jugadors l’ordre d’un botó i qualsevol total de dany que contingui. Els xiuxiueigs al DJ no canvien.',
       },
       listenToMods: {
         label: 'Escolta altres mods',
@@ -1875,6 +1832,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'El valor "{value}" no és vàlid per a --dice.',
       badCooldown: 'El valor "{value}" no és vàlid per a --cooldown.',
       badSpeaker: 'El valor "{value}" no és vàlid per a --speaker.',
+      badButtons: 'El valor "{value}" no és vàlid per a --buttons.',
+      badHide: 'El valor "{value}" no és vàlid per a --hide.',
+      buttonGone: 'Aquest botó és massa antic per fer-lo servir.',
       noStore: 'No s’ha pogut crear el personatge magatzem.',
       badSetting: 'Paràmetre desconegut "{key}".',
       badSettingValue: 'El valor "{value}" no és vàlid per a {key}.',
@@ -1883,7 +1843,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Demana al teu DJ que et configuri els oients.',
       unknownCommand: 'Escriu !crl help per veure totes les ordres.',
       badOption:
-        'Les opcions són --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands.',
+        'Les opcions són --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands.',
       notFound: 'Escriu !crl per veure la llista d’oients.',
       nameInvalid:
         'Fes servir fins a {max} caràcters, sense aquests: | { } [ ] \\ @ % # ? ~ o "--", i no comencis amb "-".',
@@ -1897,6 +1857,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Fes servir auto, any o una mida de dau com ara 20 o d20.',
       badCooldown: 'Fes servir un nombre enter de segons de 0 a 3600.',
       badSpeaker: 'Fes servir default, crl o roller.',
+      badButtons: 'Fes servir default, roll20 o crl.',
+      badHide: 'Fes servir default, on o off.',
+      buttonGone:
+        'CRL desa els últims {count} botons amagats. Torna a fer la tirada per obtenir-ne un de nou.',
       badSetting: 'Els paràmetres són: {keys}.',
       noStore: 'Revisa si hi ha errors a la consola de l’API i després reinicia el sandbox.',
     },
@@ -1904,7 +1868,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Mostra la llista d’oients.',
       new: 'Crea un oient. Les opcions es poden afegir de seguida.',
       show: 'Mostra un oient i la seva configuració, amb botons per canviar-la.',
-      edit: 'Canvia un oient. Deixa un valor buit (o fes servir -) per esborrar-lo.',
+      edit: 'Canvia un oient. Deixa un filtre buit (o fes servir -) per esborrar-lo.',
       commands:
         'Substitueix les ordres d’un oient. S’utilitza tot el que hi ha després de --commands, així que posa-ho al final.',
       enable: 'Activa o desactiva un oient.',
@@ -1921,9 +1885,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Mostra aquesta llista.',
       optionsTitle: 'Opcions',
       options:
-        'Opcions: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Es poden fer servir noms en lloc d’ID.',
+        'Opcions: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands. Es poden fer servir noms en lloc d’ID.',
       placeholders:
-        'Les ordres poden fer servir ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+        'Les ordres poden fer servir ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
       handouts: 'El document "{help}" ho explica tot; el document "{deck}" té botons.',
     },
     store: {
@@ -2030,7 +1994,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opcions dels oients',
         intro:
-          'Afegeix-les a !crl new o !crl edit. Deixa un valor buit, o fes servir -, per esborrar-lo. --commands ha d’anar al final.',
+          'Afegeix-les a !crl new o !crl edit. Deixa un filtre buit, o fes servir -, per esborrar-lo. --commands ha d’anar al final.',
         colOption: 'Opció',
         colDesc: 'Significat',
         templates:
@@ -2052,6 +2016,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Segons abans que l’oient es pugui tornar a activar.',
         stop: 'on per deixar de comprovar els oients posteriors un cop aquest s’activa.',
         speaker: 'default, crl o roller.',
+        buttons: 'Aspecte dels botons [label](!command): default, roll20 (rosa) o crl (fosc).',
+        hide: 'on per amagar als jugadors les ordres dels botons, off per deixar-les a la vista, o default.',
         enabled: 'on o off.',
         name: 'Canvia el nom de l’oient.',
         commands: 'Les ordres a executar. Separa les línies amb \\\\.',
@@ -2064,7 +2030,12 @@ const CustomizableRollListenerMod = (() => {
         who: 'El nom que es mostra al xat.',
         character:
           'El nom del personatge de la plantilla de tirada, o el nom que es mostra al xat.',
+        characterid:
+          'L’ID del personatge que ha tirat, per a quan hi ha personatges amb el mateix nom. És buit quan el full només dona un nom i podria correspondre a més d’un personatge.',
         player: 'El nom visible del jugador.',
+        playerid: 'L’ID del jugador que ha tirat. És buit quan la tirada l’ha fet un altre mod.',
+        rollid:
+          'Un codi que és nou cada vegada que s’activa l’oient, i el mateix a totes les seves ordres. SmartAoE el fa servir per acceptar només el primer clic.',
         template: 'El nom de la plantilla de tirada.',
         total: 'El total de la tirada que ha coincidit (o de la primera tirada).',
         natural: 'El d20 natural (o el primer dau) d’aquella tirada.',
@@ -2081,6 +2052,11 @@ const CustomizableRollListenerMod = (() => {
           'Cada línia s’envia com un missatge de xat independent, excepte que un bloc {{ … }} repartit en diverses línies (una plantilla de tirada o un script de ScriptCards) es manté junt.',
           'Les ordres s’envien com a CRL, o com el personatge que ha tirat, segons el que s’hagi definit per a cada oient o a la configuració. Els altres mods veuen les ordres enviades per CRL com si vinguessin de l’API.',
           'Les ordres poden fer servir tirades en línia, plantilles de tirada, @{Character|attribute} i %{Character|ability}. Les referències a fitxes seleccionades (@{selected|…}) i les consultes (?{…}) no funcionen, perquè no hi ha ningú a qui preguntar.',
+          'Els botons s’escriuen [label](!command). Estil dels botons els mostra amb el rosa de Roll20 o amb l’estil fosc de CRL.',
+          'Amaga les ordres dels botons impedeix que els jugadors llegeixin què fa un botó: el botó només porta un codi i CRL desa l’ordre. L’etiqueta es continua veient, així que no hi posis ${total} si vols mantenir el total en secret. La tirada del mateix full no canvia. Les consultes, @{selected|…} i @{target|…} continuen funcionant a l’ordre si s’escriuen amb &#64; en lloc de @ i &#63; en lloc de ?.',
+          'CRL envia ell mateix les ordres amagades, així que els altres mods les veuen com si vinguessin de l’API i no del jugador. Per a SmartAoE, afegeix-hi --selectedID|${characterid} --playerID|${playerid}.',
+          'Quan el jugador i el DJ reben un botó cadascun, tots dos funcionen. Per a SmartAoE 1.5.0 o posterior, afegeix --once|${rollid} a tots dos: el primer clic col·loca l’efecte, i a qui faci clic més tard se li diu que el botó ja no està disponible.',
+          'Quan el jugador que ha tirat és un DJ, s’omet un xiuxiueig a aquest jugador si un xiuxiueig a gm diu el mateix o té els mateixos botons.',
           'Els oients es comproven en ordre. Un oient amb Atura’t després d’aquest activat impedeix que els oients posteriors s’activin amb el mateix missatge.',
           'Un temps de recàrrega impedeix que un oient es torni a activar durant aquests segons.',
           'CRL ignora els seus propis missatges. Si un oient encara s’activa més de 20 vegades en 10 segons, es desactiva i s’avisa el DJ.',
@@ -2220,6 +2196,8 @@ const CustomizableRollListenerMod = (() => {
       dice: '檢查要看哪些骰子',
       cooldown: '再次觸發前要等待的秒數 - 0 表示不等待',
       speaker: '指令發送身分',
+      buttons: '按鈕樣式',
+      hide: '對玩家隱藏按鈕指令',
     },
 
     choices: {
@@ -2240,6 +2218,10 @@ const CustomizableRollListenerMod = (() => {
         default: '預設設定',
         crl: 'CRL',
         roller: '擲骰者',
+      },
+      buttons: {
+        roll20: 'Roll20（粉紅）',
+        crl: 'CRL（深色）',
       },
     },
     results: {
@@ -2265,6 +2247,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: '冷卻時間',
       stop: '觸發後停止',
       speaker: '發送身分',
+      buttons: '按鈕樣式',
+      hide: '隱藏按鈕指令',
       commands: '指令',
     },
     settings: {
@@ -2275,6 +2259,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: '指令發送身分',
         desc: '監聽器指令以誰的身分發送（除非監聽器另有設定）：CRL，或觸發它的訊息所屬的角色（或玩家）。',
+      },
+      buttonStyle: {
+        label: '按鈕樣式',
+        desc: '監聽器指令中 [label](!command) 按鈕的外觀（除非監聽器另有設定）：Roll20 原本的粉紅色，或 CRL 的深色樣式。',
+      },
+      hideButtonCommands: {
+        label: '隱藏按鈕指令',
+        desc: '不讓玩家看到按鈕背後的指令，以及其中的傷害總值。給 GM 的密語不受影響。',
       },
       listenToMods: {
         label: '監聽其他模組',
@@ -2365,6 +2357,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: '值「{value}」不適用於 --dice。',
       badCooldown: '值「{value}」不適用於 --cooldown。',
       badSpeaker: '值「{value}」不適用於 --speaker。',
+      badButtons: '值「{value}」不適用於 --buttons。',
+      badHide: '值「{value}」不適用於 --hide。',
+      buttonGone: '這個按鈕太舊，已無法使用。',
       noStore: '無法建立儲存角色。',
       badSetting: '未知的設定「{key}」。',
       badSettingValue: '值「{value}」不適用於 {key}。',
@@ -2373,7 +2368,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: '請 GM 幫你設定監聽器。',
       unknownCommand: '輸入 !crl help 查看所有指令。',
       badOption:
-        '可用選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。',
+        '可用選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name 和 --commands。',
       notFound: '輸入 !crl 查看監聽器列表。',
       nameInvalid:
         '最多使用 {max} 個字元，不可包含以下字元：| { } [ ] \\ @ % # ? ~ 或 "--"，且不可以 "-" 開頭。',
@@ -2386,6 +2381,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: '請使用 auto、any，或骰子面數（例如 20 或 d20）。',
       badCooldown: '請使用 0 到 3600 之間的整數秒數。',
       badSpeaker: '請使用 default、crl 或 roller。',
+      badButtons: '請使用 default、roll20 或 crl。',
+      badHide: '請使用 default、on 或 off。',
+      buttonGone: 'CRL 只保留最近 {count} 個隱藏按鈕。請重新擲骰以取得新按鈕。',
       badSetting: '可用設定：{keys}。',
       noStore: '請檢查 API 主控台中的錯誤，然後重新啟動沙盒。',
     },
@@ -2393,7 +2391,7 @@ const CustomizableRollListenerMod = (() => {
       menu: '顯示監聽器列表。',
       new: '建立監聽器。可以同時加上選項。',
       show: '顯示監聽器及其設定，並附有變更按鈕。',
-      edit: '變更監聽器。將值留空（或使用 -）即可清除。',
+      edit: '變更監聽器。將篩選條件留空（或使用 -）即可清除。',
       commands: '取代監聽器的指令。--commands 之後的所有內容都會被使用，所以請放在最後。',
       enable: '開啟或關閉監聽器。',
       move: '調整監聽器在檢查順序中的位置。',
@@ -2408,9 +2406,9 @@ const CustomizableRollListenerMod = (() => {
       help: '顯示此列表。',
       optionsTitle: '選項',
       options:
-        '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name 和 --commands。可用名稱代替 ID。',
+        '選項：--templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name 和 --commands。可用名稱代替 ID。',
       placeholders:
-        '指令中可使用 ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
+        '指令中可使用 ${who}、${character}、${characterid}、${player}、${playerid}、${rollid}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener} 和 ${field:name}。',
       handouts: '「{help}」講義說明了一切；「{deck}」講義提供按鈕。',
     },
     store: {
@@ -2514,7 +2512,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: '監聽器選項',
         intro:
-          '將這些加在 !crl new 或 !crl edit 後面。將值留空或使用 - 即可清除。--commands 必須放在最後。',
+          '將這些加在 !crl new 或 !crl edit 後面。將篩選條件留空或使用 - 即可清除。--commands 必須放在最後。',
         colOption: '選項',
         colDesc: '意義',
         templates: '擲骰模板名稱，以空格分隔。none = 無模板。請見上方的「擲骰模板名稱」。',
@@ -2535,6 +2533,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: '監聽器可再次觸發前的秒數。',
         stop: 'on 表示此監聽器觸發後，不再檢查後面的監聽器。',
         speaker: 'default、crl 或 roller。',
+        buttons: '[label](!command) 按鈕的外觀：default、roll20（粉紅）或 crl（深色）。',
+        hide: 'on 表示對玩家隱藏按鈕背後的指令，off 表示維持原樣，也可用 default。',
         enabled: 'on 或 off。',
         name: '重新命名監聽器。',
         commands: '要執行的指令。用 \\\\ 分隔各行。',
@@ -2546,7 +2546,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: '替換為',
         who: '聊天中顯示的名稱。',
         character: '擲骰模板中的角色名稱，或聊天中顯示的名稱。',
+        characterid:
+          '擲骰角色的 ID，用於多個角色同名的情況。若角色卡只提供名稱，且該名稱可能對應多個角色，則為空白。',
         player: '玩家的顯示名稱。',
+        playerid: '擲骰玩家的 ID。若由其他模組擲骰，則為空白。',
+        rollid:
+          '監聽器每次觸發時都會產生的新代碼，在該次觸發的所有指令中都相同。SmartAoE 用它來確保只接受第一次點擊。',
         template: '擲骰模板名稱。',
         total: '符合條件的擲骰（或第一次擲骰）的總值。',
         natural: '該次擲骰的原始 d20（或第一顆骰子）。',
@@ -2562,6 +2567,11 @@ const CustomizableRollListenerMod = (() => {
           '每一行都會作為獨立的聊天訊息發送，但跨越多行的 {{ … }} 區塊（擲骰模板或 ScriptCards 腳本）會保持在一起。',
           '指令會以 CRL 或擲骰角色的身分發送，依各監聽器或設定而定。其他模組會將 CRL 發送的指令視為來自 API。',
           '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。所選指示物的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
+          '按鈕寫成 [label](!command)。「按鈕樣式」可選擇 Roll20 的粉紅色或 CRL 的深色樣式。',
+          '「隱藏按鈕指令」讓玩家無法得知按鈕的作用：按鈕只帶有一組代碼，指令由 CRL 保管。按鈕文字仍會顯示，因此若要對總值保密，請勿在其中使用 ${total}。角色卡本身的擲骰不受影響。指令中的詢問、@{selected|…} 和 @{target|…} 只要以 &#64; 代替 @、以 &#63; 代替 ?，仍可使用。',
+          '隱藏的指令由 CRL 自行發送，因此其他模組會視為來自 API，而非來自玩家。使用 SmartAoE 時，請加上 --selectedID|${characterid} --playerID|${playerid}。',
+          '若玩家和 GM 各收到一個按鈕，兩個按鈕都有效。使用 SmartAoE 1.5.0 或更新版本時，請在兩者都加上 --once|${rollid}：第一次點擊會放置效果，之後點擊的人會收到按鈕已無法使用的通知。',
+          '若擲骰的玩家是 GM，而給 gm 的密語內容相同或按鈕相同，就會省略給該玩家的密語。',
           '監聽器依順序檢查。設定了「觸發後停止」的監聽器會阻止後面的監聽器對同一則訊息觸發。',
           '冷卻時間會讓監聽器在該秒數內不再觸發。',
           'CRL 會忽略自己的訊息。若某個監聽器仍在 10 秒內觸發超過 20 次，它會被關閉並通知 GM。',
@@ -2700,6 +2710,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Které kostky kontroly sledují',
       cooldown: 'Sekundy čekání před dalším spuštěním – 0 pro žádné',
       speaker: 'Odesílat příkazy jako',
+      buttons: 'Styl tlačítek',
+      hide: 'Skrýt příkazy tlačítek před hráči',
     },
     choices: {
       critOrFumble: 'Kritický zásah nebo kritické selhání',
@@ -2719,6 +2731,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Výchozí nastavení',
         crl: 'CRL',
         roller: 'Házející',
+      },
+      buttons: {
+        roll20: 'Roll20 (růžový)',
+        crl: 'CRL (tmavý)',
       },
     },
     results: {
@@ -2744,6 +2760,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Prodleva',
       stop: 'Zastavit po tomto',
       speaker: 'Odesílat jako',
+      buttons: 'Styl tlačítek',
+      hide: 'Skrýt příkazy tlačítek',
       commands: 'Příkazy',
     },
     settings: {
@@ -2754,6 +2772,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Odesílat příkazy jako',
         desc: 'Za koho se příkazy posluchačů odesílají, pokud posluchač neurčí jinak: CRL, nebo postava (či hráč), jejíž zpráva ho spustila.',
+      },
+      buttonStyle: {
+        label: 'Styl tlačítek',
+        desc: 'Jak vypadají tlačítka [label](!command) v příkazech posluchačů, pokud posluchač neurčí jinak: růžově jako v Roll20, nebo v tmavém stylu CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Skrýt příkazy tlačítek',
+        desc: 'Příkaz za tlačítkem, i případný součet zranění v něm, zůstane hráčům skrytý. Zprávy šeptané PJ se nemění.',
       },
       listenToMods: {
         label: 'Naslouchat jiným modům',
@@ -2846,6 +2872,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Hodnota „{value}“ není platná pro --dice.',
       badCooldown: 'Hodnota „{value}“ není platná pro --cooldown.',
       badSpeaker: 'Hodnota „{value}“ není platná pro --speaker.',
+      badButtons: 'Hodnota „{value}“ není platná pro --buttons.',
+      badHide: 'Hodnota „{value}“ není platná pro --hide.',
+      buttonGone: 'Toto tlačítko je příliš staré a už ho nelze použít.',
       noStore: 'Úložnou postavu se nepodařilo vytvořit.',
       badSetting: 'Neznámé nastavení „{key}“.',
       badSettingValue: 'Hodnota „{value}“ není platná pro {key}.',
@@ -2854,7 +2883,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Požádejte svého PJ, aby vám posluchače nastavil.',
       unknownCommand: 'Napište !crl help a uvidíte všechny příkazy.',
       badOption:
-        'Volby jsou --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands.',
+        'Volby jsou --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name a --commands.',
       notFound: 'Napište !crl a uvidíte seznam posluchačů.',
       nameInvalid:
         'Použijte nejvýše {max} znaků, bez těchto: | { } [ ] \\ @ % # ? ~ ani "--", a nezačínejte znakem "-".',
@@ -2867,6 +2896,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Použijte auto, any nebo velikost kostky jako 20 či d20.',
       badCooldown: 'Použijte celý počet sekund od 0 do 3600.',
       badSpeaker: 'Použijte default, crl nebo roller.',
+      badButtons: 'Použijte default, roll20 nebo crl.',
+      badHide: 'Použijte default, on nebo off.',
+      buttonGone:
+        'CRL uchovává posledních {count} skrytých tlačítek. Hoďte znovu a dostanete nové.',
       badSetting: 'Nastavení jsou: {keys}.',
       noStore: 'Zkontrolujte chyby v konzoli API a pak restartujte sandbox.',
     },
@@ -2874,7 +2907,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Zobrazit seznam posluchačů.',
       new: 'Vytvořit posluchače. Volby lze přidat rovnou.',
       show: 'Zobrazit posluchače a jeho nastavení s tlačítky pro jejich změnu.',
-      edit: 'Změnit posluchače. Hodnotu vymažete tak, že ji necháte prázdnou (nebo použijete -).',
+      edit: 'Změnit posluchače. Filtr vymažete tak, že ho necháte prázdný (nebo použijete -).',
       commands:
         'Nahradit příkazy posluchače. Použije se vše za --commands, proto tuto volbu dejte na konec.',
       enable: 'Zapnout nebo vypnout posluchače.',
@@ -2891,9 +2924,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Zobrazit tento seznam.',
       optionsTitle: 'Volby',
       options:
-        'Volby: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands. Místo ID lze používat názvy.',
+        'Volby: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name a --commands. Místo ID lze používat názvy.',
       placeholders:
-        'Příkazy mohou používat ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
+        'Příkazy mohou používat ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
       handouts: 'Podklad „{help}“ vše vysvětluje; podklad „{deck}“ obsahuje tlačítka.',
     },
     store: {
@@ -2998,7 +3031,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Volby posluchače',
         intro:
-          'Přidejte je k !crl new nebo !crl edit. Hodnotu vymažete tak, že ji necháte prázdnou nebo použijete -. --commands musí být poslední.',
+          'Přidejte je k !crl new nebo !crl edit. Filtr vymažete tak, že ho necháte prázdný nebo použijete -. --commands musí být poslední.',
         colOption: 'Volba',
         colDesc: 'Význam',
         templates:
@@ -3020,6 +3053,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Počet sekund, než se posluchač může znovu spustit.',
         stop: 'on zastaví kontrolu dalších posluchačů, jakmile se tento spustí.',
         speaker: 'default, crl nebo roller.',
+        buttons:
+          'Jak vypadají tlačítka [label](!command): default, roll20 (růžová) nebo crl (tmavá).',
+        hide: 'on skryje příkazy za tlačítky před hráči, off je nechá viditelné, případně default.',
         enabled: 'on nebo off.',
         name: 'Přejmenuje posluchače.',
         commands: 'Příkazy ke spuštění. Řádky oddělte pomocí \\\\.',
@@ -3031,7 +3067,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Nahradí se',
         who: 'Jméno zobrazené v chatu.',
         character: 'Jméno postavy ze šablony hodu, nebo jméno zobrazené v chatu.',
+        characterid:
+          'ID postavy, která házela, pro případ, že má více postav stejné jméno. Prázdné, když list uvádí jen jméno a to může patřit více postavám.',
         player: 'Zobrazované jméno hráče.',
+        playerid: 'ID hráče, který házel. Prázdné, když hod provedl jiný mod.',
+        rollid:
+          'Kód, který je při každém spuštění posluchače nový a ve všech jeho příkazech stejný. SmartAoE podle něj přijme jen první kliknutí.',
         template: 'Název šablony hodu.',
         total: 'Součet hodu, který odpovídal (nebo prvního hodu).',
         natural: 'Přirozená d20 (nebo první kostka) tohoto hodu.',
@@ -3048,6 +3089,11 @@ const CustomizableRollListenerMod = (() => {
           'Každý řádek se odešle jako samostatná zpráva v chatu, kromě bloku {{ … }} rozloženého na více řádků (šablona hodu nebo skript ScriptCards), který zůstane pohromadě.',
           'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
           'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
+          'Tlačítka se zapisují jako [label](!command). Styl tlačítek je vykreslí růžově jako v Roll20, nebo v tmavém stylu CRL.',
+          'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64; a místo ? napíšete &#63;.',
+          'Skrytý příkaz odesílá samo CRL, takže ho jiné mody vidí, jako by přišel z API, a ne od hráče. Pro SmartAoE přidejte --selectedID|${characterid} --playerID|${playerid}.',
+          'Když hráč i PJ dostanou každý své tlačítko, fungují obě. Pro SmartAoE 1.5.0 nebo novější přidejte k oběma --once|${rollid}: první kliknutí efekt umístí a kdo klikne později, dostane zprávu, že tlačítko už není dostupné.',
+          'Když je hráč, který házel, zároveň PJ, zpráva šeptaná tomuto hráči se vynechá, pokud zpráva šeptaná gm říká totéž nebo má stejná tlačítka.',
           'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
           'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
           'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',
@@ -3187,6 +3233,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Hvilke terninger tjekkene ser på',
       cooldown: 'Sekunder før den kan udløses igen – 0 for ingen',
       speaker: 'Send kommandoer som',
+      buttons: 'Knapstil',
+      hide: 'Skjul knapkommandoer for spillere',
     },
     choices: {
       critOrFumble: 'Kritisk eller fumble',
@@ -3207,6 +3255,7 @@ const CustomizableRollListenerMod = (() => {
         crl: 'CRL',
         roller: 'Den der slog',
       },
+      buttons: { roll20: 'Roll20 (lyserød)', crl: 'CRL (mørk)' },
     },
     results: {
       crit: 'Kritisk',
@@ -3231,6 +3280,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Ventetid',
       stop: 'Stop efter denne',
       speaker: 'Send som',
+      buttons: 'Knapstil',
+      hide: 'Skjul knapkommandoer',
       commands: 'Kommandoer',
     },
     settings: {
@@ -3241,6 +3292,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Send kommandoer som',
         desc: 'Hvem lytterkommandoer sendes som, medmindre en lytter siger andet: CRL eller den figur (eller spiller), hvis besked udløste den.',
+      },
+      buttonStyle: {
+        label: 'Knapstil',
+        desc: 'Hvordan [label](!command)-knapper i lytterkommandoer ser ud, medmindre en lytter siger andet: Roll20’s egen lyserøde eller CRL’s mørke stil.',
+      },
+      hideButtonCommands: {
+        label: 'Skjul knapkommandoer',
+        desc: 'Holder kommandoen bag en knap, og en eventuel skadetotal i den, skjult for spillerne. Hviskede beskeder til GM’en ændres ikke.',
       },
       listenToMods: {
         label: 'Lyt til andre mods',
@@ -3332,6 +3391,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Værdien "{value}" er ikke gyldig for --dice.',
       badCooldown: 'Værdien "{value}" er ikke gyldig for --cooldown.',
       badSpeaker: 'Værdien "{value}" er ikke gyldig for --speaker.',
+      badButtons: 'Værdien "{value}" er ikke gyldig for --buttons.',
+      badHide: 'Værdien "{value}" er ikke gyldig for --hide.',
+      buttonGone: 'Denne knap er for gammel til at bruge.',
       noStore: 'Lagerfiguren kunne ikke oprettes.',
       badSetting: 'Ukendt indstilling "{key}".',
       badSettingValue: 'Værdien "{value}" er ikke gyldig for {key}.',
@@ -3340,7 +3402,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Bed din GM om at opsætte lyttere for dig.',
       unknownCommand: 'Skriv !crl help for at se alle kommandoer.',
       badOption:
-        'Valgmulighederne er --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name og --commands.',
+        'Valgmulighederne er --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name og --commands.',
       notFound: 'Skriv !crl for at se listen over lyttere.',
       nameInvalid:
         'Brug op til {max} tegn, uden disse: | { } [ ] \\ @ % # ? ~ eller "--", og start ikke med "-".',
@@ -3354,6 +3416,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Brug auto, any eller en terningstørrelse som 20 eller d20.',
       badCooldown: 'Brug et helt antal sekunder fra 0 til 3600.',
       badSpeaker: 'Brug default, crl eller roller.',
+      badButtons: 'Brug default, roll20 eller crl.',
+      badHide: 'Brug default, on eller off.',
+      buttonGone: 'CRL gemmer de seneste {count} skjulte knapper. Slå igen for at få en ny.',
       badSetting: 'Indstillinger er: {keys}.',
       noStore: 'Tjek API-konsollen for fejl, og genstart derefter sandboxen.',
     },
@@ -3361,7 +3426,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Vis listen over lyttere.',
       new: 'Opret en lytter. Valgmuligheder kan tilføjes med det samme.',
       show: 'Vis en lytter og dens indstillinger med knapper til at ændre dem.',
-      edit: 'Ændr en lytter. Lad en værdi være tom (eller brug -) for at rydde den.',
+      edit: 'Ændr en lytter. Lad et filter være tomt (eller brug -) for at rydde det.',
       commands: 'Erstat en lytters kommandoer. Alt efter --commands bruges, så sæt det sidst.',
       enable: 'Slå en lytter til eller fra.',
       move: 'Flyt en lytter frem eller tilbage i den rækkefølge, lyttere tjekkes i.',
@@ -3377,9 +3442,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Vis denne liste.',
       optionsTitle: 'Valgmuligheder',
       options:
-        'Valgmuligheder: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name og --commands. Navne kan bruges i stedet for ID’er.',
+        'Valgmuligheder: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name og --commands. Navne kan bruges i stedet for ID’er.',
       placeholders:
-        'Kommandoer kan bruge ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
+        'Kommandoer kan bruge ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
       handouts: 'Handoutet "{help}" forklarer alt; handoutet "{deck}" har knapper.',
     },
     store: {
@@ -3483,7 +3548,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Valgmuligheder for lyttere',
         intro:
-          'Tilføj disse til !crl new eller !crl edit. Lad en værdi være tom, eller brug -, for at rydde den. --commands skal komme sidst.',
+          'Tilføj disse til !crl new eller !crl edit. Lad et filter være tomt, eller brug -, for at rydde det. --commands skal komme sidst.',
         colOption: 'Valgmulighed',
         colDesc: 'Betydning',
         templates:
@@ -3505,6 +3570,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Sekunder, før lytteren kan udløses igen.',
         stop: 'on for at stoppe tjek af senere lyttere, når denne udløses.',
         speaker: 'default, crl eller roller.',
+        buttons:
+          'Hvordan [label](!command)-knapper ser ud: default, roll20 (lyserød) eller crl (mørk).',
+        hide: 'on for at skjule kommandoerne bag knapper for spillerne, off for at lade dem være, eller default.',
         enabled: 'on eller off.',
         name: 'Omdøber lytteren.',
         commands: 'Kommandoerne, der skal køres. Adskil linjer med \\\\.',
@@ -3516,7 +3584,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Erstattes med',
         who: 'Navnet vist i chatten.',
         character: 'Figurnavnet fra slagskabelonen eller navnet vist i chatten.',
+        characterid:
+          'ID’et på den figur, der slog, til når flere figurer har samme navn. Tomt, når arket kun angiver et navn, og det kan være mere end én figur.',
         player: 'Spillerens visningsnavn.',
+        playerid: 'ID’et på den spiller, der slog. Tomt, når en anden Mod lavede slaget.',
+        rollid:
+          'En kode, der er ny, hver gang lytteren udløses, og den samme i alle dens kommandoer. SmartAoE bruger den til kun at acceptere det første klik.',
         template: 'Slagskabelonens navn.',
         total: 'Totalen af det slag, der matchede (eller det første slag).',
         natural: 'Den naturlige d20 (eller første terning) i det slag.',
@@ -3533,6 +3606,11 @@ const CustomizableRollListenerMod = (() => {
           'Hver linje sendes som sin egen chatbesked, bortset fra at en {{ … }}-blok fordelt over flere linjer (en slagskabelon eller et ScriptCards-script) holdes samlet.',
           'Kommandoer sendes som CRL eller som den figur, der slog, alt efter hvad der er valgt for lytteren eller i indstillingerne. Andre mods ser kommandoer sendt af CRL, som om de kommer fra API’et.',
           'Kommandoer kan bruge inline-slag, slagskabeloner, @{Character|attribute} og %{Character|ability}. Referencer til valgt token (@{selected|…}) og forespørgsler (?{…}) virker ikke, fordi der ikke er nogen at spørge.',
+          'Knapper skrives som [label](!command). Knapstil tegner dem i Roll20’s lyserøde eller i CRL’s mørke stil.',
+          'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @ og &#63; i stedet for ?.',
+          'CRL sender selv en skjult kommando, så andre Mods ser den, som om den kommer fra API’et og ikke fra spilleren. Til SmartAoE skal du tilføje --selectedID|${characterid} --playerID|${playerid}.',
+          'Når spilleren og GM’en hver får en knap, virker begge. Til SmartAoE 1.5.0 eller nyere skal du tilføje --once|${rollid} til begge: Det første klik placerer effekten, og den, der klikker senere, får besked om, at knappen ikke længere er tilgængelig.',
+          'Når spilleren, der slog, er GM, udelades en hvisket besked til den spiller, hvis en hvisket besked til gm siger det samme eller har de samme knapper.',
           'Lyttere tjekkes i rækkefølge. En lytter med Stop efter denne forhindrer senere lyttere i at blive udløst af den samme besked.',
           'En ventetid forhindrer en lytter i at blive udløst igen i så mange sekunder.',
           'CRL ignorerer sine egne beskeder. Hvis en lytter alligevel udløses mere end 20 gange på 10 sekunder, slås den fra, og GM’en får besked.',
@@ -3672,6 +3750,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Naar welke dobbelstenen de controles kijken',
       cooldown: 'Seconden wachten voordat hij opnieuw activeert - 0 voor geen',
       speaker: 'Commando’s sturen als',
+      buttons: 'Knopstijl',
+      hide: 'Knopcommando’s verbergen voor spelers',
     },
 
     choices: {
@@ -3693,6 +3773,7 @@ const CustomizableRollListenerMod = (() => {
         crl: 'CRL',
         roller: 'De werper',
       },
+      buttons: { roll20: 'Roll20 (roze)', crl: 'CRL (donker)' },
     },
     results: {
       crit: 'Kritiek',
@@ -3717,6 +3798,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Afkoeltijd',
       stop: 'Hierna stoppen',
       speaker: 'Sturen als',
+      buttons: 'Knopstijl',
+      hide: 'Knopcommando’s verbergen',
       commands: 'Commando’s',
     },
     settings: {
@@ -3727,6 +3810,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Commando’s sturen als',
         desc: 'Als wie de commando’s van luisteraars worden gestuurd, tenzij een luisteraar iets anders zegt: CRL, of het personage (of de speler) wiens bericht hem activeerde.',
+      },
+      buttonStyle: {
+        label: 'Knopstijl',
+        desc: 'Hoe [label](!command)-knoppen in de commando’s van luisteraars eruitzien, tenzij een luisteraar iets anders zegt: het roze van Roll20 zelf, of de donkere stijl van CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Knopcommando’s verbergen',
+        desc: 'Houdt het commando achter een knop, en een eventueel schadetotaal daarin, uit het zicht van de spelers. Fluisterberichten aan de GM veranderen niet.',
       },
       listenToMods: {
         label: 'Luisteren naar andere mods',
@@ -3820,6 +3911,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'De waarde "{value}" is ongeldig voor --dice.',
       badCooldown: 'De waarde "{value}" is ongeldig voor --cooldown.',
       badSpeaker: 'De waarde "{value}" is ongeldig voor --speaker.',
+      badButtons: 'De waarde "{value}" is ongeldig voor --buttons.',
+      badHide: 'De waarde "{value}" is ongeldig voor --hide.',
+      buttonGone: 'Deze knop is te oud om te gebruiken.',
       noStore: 'Het opslagpersonage kon niet worden aangemaakt.',
       badSetting: 'Onbekende instelling "{key}".',
       badSettingValue: 'De waarde "{value}" is ongeldig voor {key}.',
@@ -3828,7 +3922,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Vraag je GM om luisteraars voor je in te stellen.',
       unknownCommand: 'Typ !crl help om alle commando’s te zien.',
       badOption:
-        'Opties zijn --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands.',
+        'Opties zijn --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands.',
       notFound: 'Typ !crl om de lijst met luisteraars te zien.',
       nameInvalid:
         'Gebruik maximaal {max} tekens, zonder deze: | { } [ ] \\ @ % # ? ~ of "--", en begin niet met "-".',
@@ -3842,6 +3936,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Gebruik auto, any, of een dobbelsteengrootte zoals 20 of d20.',
       badCooldown: 'Gebruik een geheel aantal seconden van 0 tot 3600.',
       badSpeaker: 'Gebruik default, crl of roller.',
+      badButtons: 'Gebruik default, roll20 of crl.',
+      badHide: 'Gebruik default, on of off.',
+      buttonGone: 'CRL bewaart de laatste {count} verborgen knoppen. Gooi opnieuw voor een nieuwe.',
       badSetting: 'Instellingen zijn: {keys}.',
       noStore: 'Controleer de API-console op fouten en herstart daarna de sandbox.',
     },
@@ -3849,7 +3946,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Toon de lijst met luisteraars.',
       new: 'Maak een luisteraar. Opties kunnen meteen worden toegevoegd.',
       show: 'Toon een luisteraar en zijn instellingen, met knoppen om ze te wijzigen.',
-      edit: 'Wijzig een luisteraar. Laat een waarde leeg (of gebruik -) om haar te wissen.',
+      edit: 'Wijzig een luisteraar. Laat een filter leeg (of gebruik -) om het te wissen.',
       commands:
         'Vervang de commando’s van een luisteraar. Alles na --commands wordt gebruikt, dus zet het als laatste.',
       enable: 'Zet een luisteraar aan of uit.',
@@ -3867,9 +3964,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Toon deze lijst.',
       optionsTitle: 'Opties',
       options:
-        'Opties: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name en --commands. Namen mogen in plaats van ID’s worden gebruikt.',
+        'Opties: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name en --commands. Namen mogen in plaats van ID’s worden gebruikt.',
       placeholders:
-        'Commando’s kunnen ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
+        'Commando’s kunnen ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} en ${field:name} gebruiken.',
       handouts: 'De handout "{help}" legt alles uit; de handout "{deck}" heeft knoppen.',
     },
     store: {
@@ -3975,7 +4072,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Luisteraaropties',
         intro:
-          'Voeg deze toe aan !crl new of !crl edit. Laat een waarde leeg, of gebruik -, om haar te wissen. --commands moet als laatste komen.',
+          'Voeg deze toe aan !crl new of !crl edit. Laat een filter leeg, of gebruik -, om het te wissen. --commands moet als laatste komen.',
         colOption: 'Optie',
         colDesc: 'Betekenis',
         templates:
@@ -3997,6 +4094,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Seconden voordat de luisteraar opnieuw kan activeren.',
         stop: 'on om latere luisteraars niet meer te controleren zodra deze activeert.',
         speaker: 'default, crl of roller.',
+        buttons: 'Hoe [label](!command)-knoppen eruitzien: default, roll20 (roze) of crl (donker).',
+        hide: 'on om de commando’s achter knoppen voor spelers te verbergen, off om ze zo te laten, of default.',
         enabled: 'on of off.',
         name: 'Hernoemt de luisteraar.',
         commands: 'De uit te voeren commando’s. Scheid regels met \\\\.',
@@ -4008,7 +4107,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Vervangen door',
         who: 'De naam die in de chat staat.',
         character: 'De personagenaam uit het rolsjabloon, of de naam die in de chat staat.',
+        characterid:
+          'Het ID van het personage dat gooide, voor als personages dezelfde naam hebben. Leeg als het blad alleen een naam geeft en die bij meer dan één personage kan horen.',
         player: 'De weergavenaam van de speler.',
+        playerid: 'Het ID van de speler die gooide. Leeg als een andere Mod de worp deed.',
+        rollid:
+          'Een code die nieuw is telkens als de luisteraar activeert, en gelijk in al zijn commando’s. SmartAoE gebruikt die om alleen de eerste klik te accepteren.',
         template: 'De naam van het rolsjabloon.',
         total: 'Het totaal van de worp die overeenkwam (of de eerste worp).',
         natural: 'De natuurlijke d20 (of eerste dobbelsteen) van die worp.',
@@ -4025,6 +4129,11 @@ const CustomizableRollListenerMod = (() => {
           'Elke regel wordt als apart chatbericht verstuurd, behalve dat een {{ … }}-blok over meerdere regels (een rolsjabloon of ScriptCards-script) bij elkaar blijft.',
           'Commando’s worden verstuurd als CRL, of als het personage dat gooide, zoals per luisteraar of in de instellingen is ingesteld. Andere mods zien commando’s van CRL als afkomstig van de API.',
           'Commando’s kunnen inline-worpen, rolsjablonen, @{Character|attribute} en %{Character|ability} gebruiken. Verwijzingen naar geselecteerde tokens (@{selected|…}) en vragen (?{…}) werken niet, want er is niemand aan wie het gevraagd kan worden.',
+          'Knoppen schrijf je als [label](!command). Knopstijl tekent ze in het roze van Roll20 of in de donkere stijl van CRL.',
+          'Knopcommando’s verbergen voorkomt dat spelers lezen wat een knop doet: de knop bevat alleen een code en CRL bewaart het commando. Het label blijft zichtbaar, dus laat ${total} daaruit weg om het totaal geheim te houden. De eigen worp van de sheet verandert niet. Vragen, @{selected|…} en @{target|…} in het commando werken nog steeds als je ze met &#64; in plaats van @ en &#63; in plaats van ? schrijft.',
+          'CRL verstuurt een verborgen commando zelf, dus andere Mods zien het als afkomstig van de API en niet van de speler. Voeg voor SmartAoE --selectedID|${characterid} --playerID|${playerid} toe.',
+          'Als de speler en de GM elk een knop krijgen, werken ze allebei. Voeg voor SmartAoE 1.5.0 of nieuwer --once|${rollid} aan beide toe: de eerste klik plaatst het effect, en wie later klikt, krijgt te horen dat de knop niet meer beschikbaar is.',
+          'Als de speler die gooide een GM is, wordt een fluisterbericht aan die speler weggelaten wanneer een fluisterbericht aan gm hetzelfde zegt of dezelfde knoppen heeft.',
           'Luisteraars worden op volgorde gecontroleerd. Een luisteraar met Hierna stoppen voorkomt dat latere luisteraars op hetzelfde bericht activeren.',
           'Een afkoeltijd voorkomt dat een luisteraar gedurende dat aantal seconden opnieuw activeert.',
           'CRL negeert zijn eigen berichten. Als een luisteraar toch meer dan 20 keer in 10 seconden activeert, wordt hij uitgeschakeld en krijgt de GM een melding.',
@@ -4164,6 +4273,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Which dice the checks look at',
       cooldown: 'Seconds to wait before triggering again - 0 for none',
       speaker: 'Send commands as',
+      buttons: 'Button style',
+      hide: 'Hide button commands from players',
     },
 
     choices: {
@@ -4184,6 +4295,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Default setting',
         crl: 'CRL',
         roller: 'The roller',
+      },
+      buttons: {
+        roll20: 'Roll20 (pink)',
+        crl: 'CRL (dark)',
       },
     },
     results: {
@@ -4209,6 +4324,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Cooldown',
       stop: 'Stop after this one',
       speaker: 'Send as',
+      buttons: 'Button style',
+      hide: 'Hide button commands',
       commands: 'Commands',
     },
     settings: {
@@ -4219,6 +4336,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Send commands as',
         desc: 'Who listener commands are sent as, unless a listener says otherwise: CRL, or the character (or player) whose message triggered it.',
+      },
+      buttonStyle: {
+        label: 'Button style',
+        desc: 'How [label](!command) buttons in listener commands look, unless a listener says otherwise: Roll20’s own pink, or CRL’s dark style.',
+      },
+      hideButtonCommands: {
+        label: 'Hide button commands',
+        desc: 'Keeps the command behind a button, and any damage total in it, out of the players’ sight. Whispers to the GM are not changed.',
       },
       listenToMods: {
         label: 'Listen to other mods',
@@ -4310,6 +4435,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'The value "{value}" is not valid for --dice.',
       badCooldown: 'The value "{value}" is not valid for --cooldown.',
       badSpeaker: 'The value "{value}" is not valid for --speaker.',
+      badButtons: 'The value "{value}" is not valid for --buttons.',
+      badHide: 'The value "{value}" is not valid for --hide.',
+      buttonGone: 'This button is too old to use.',
       noStore: 'The store character could not be created.',
       badSetting: 'Unknown setting "{key}".',
       badSettingValue: 'The value "{value}" is not valid for {key}.',
@@ -4318,7 +4446,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Ask your GM to set up listeners for you.',
       unknownCommand: 'Type !crl help to see every command.',
       badOption:
-        'Options are --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name and --commands.',
+        'Options are --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name and --commands.',
       notFound: 'Type !crl to see the list of listeners.',
       nameInvalid:
         'Use up to {max} characters, without these: | { } [ ] \\ @ % # ? ~ or "--", and do not start with "-".',
@@ -4331,6 +4459,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Use auto, any, or a die size such as 20 or d20.',
       badCooldown: 'Use a whole number of seconds from 0 to 3600.',
       badSpeaker: 'Use default, crl or roller.',
+      badButtons: 'Use default, roll20 or crl.',
+      badHide: 'Use default, on or off.',
+      buttonGone: 'CRL keeps the last {count} hidden buttons. Make the roll again for a new one.',
       badSetting: 'Settings are: {keys}.',
       noStore: 'Check the API console for errors, then restart the sandbox.',
     },
@@ -4338,7 +4469,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Show the list of listeners.',
       new: 'Make a listener. Options can be added straight away.',
       show: 'Show a listener and its settings, with buttons to change them.',
-      edit: 'Change a listener. Leave a value empty (or use -) to clear it.',
+      edit: 'Change a listener. Leave a filter empty (or use -) to clear it.',
       commands:
         'Replace a listener’s commands. Everything after --commands is used, so put it last.',
       enable: 'Turn a listener on or off.',
@@ -4355,9 +4486,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Show this list.',
       optionsTitle: 'Options',
       options:
-        'Options: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name and --commands. Names may be used instead of IDs.',
+        'Options: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name and --commands. Names may be used instead of IDs.',
       placeholders:
-        'Commands can use ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
+        'Commands can use ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} and ${field:name}.',
       handouts: 'The "{help}" handout explains everything; the "{deck}" handout has buttons.',
     },
     store: {
@@ -4461,7 +4592,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Listener Options',
         intro:
-          'Add these to !crl new or !crl edit. Leave a value empty, or use -, to clear it. --commands must come last.',
+          'Add these to !crl new or !crl edit. Leave a filter empty, or use -, to clear it. --commands must come last.',
         colOption: 'Option',
         colDesc: 'Meaning',
         templates:
@@ -4483,6 +4614,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Seconds before the listener can trigger again.',
         stop: 'on to stop checking later listeners once this one triggers.',
         speaker: 'default, crl or roller.',
+        buttons: 'How [label](!command) buttons look: default, roll20 (pink) or crl (dark).',
+        hide: 'on to hide the commands behind buttons from players, off to leave them, or default.',
         enabled: 'on or off.',
         name: 'Renames the listener.',
         commands: 'The commands to run. Separate lines with \\\\.',
@@ -4494,7 +4627,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Replaced with',
         who: 'The name shown in chat.',
         character: 'The character name from the roll template, or the name shown in chat.',
+        characterid:
+          'The ID of the character who rolled, for when characters share a name. Empty when the sheet gives only a name and it could mean more than one character.',
         player: 'The player’s display name.',
+        playerid: 'The ID of the player who rolled. Empty when another Mod made the roll.',
+        rollid:
+          'A code that is new each time the listener triggers, and the same in all of its commands. SmartAoE uses it to accept only the first click.',
         template: 'The roll template name.',
         total: 'The total of the roll that matched (or the first roll).',
         natural: 'The natural d20 (or first die) of that roll.',
@@ -4511,6 +4649,11 @@ const CustomizableRollListenerMod = (() => {
           'Each line is sent as its own chat message, except that a {{ … }} block spread over several lines (a roll template or ScriptCards script) is kept together.',
           'Commands are sent as CRL, or as the character who rolled, as set per listener or in the settings. Other mods see commands sent by CRL as coming from the API.',
           'Commands can use inline rolls, roll templates, @{Character|attribute} and %{Character|ability}. Selected-token references (@{selected|…}) and queries (?{…}) do not work, because there is no one to ask.',
+          'Buttons are written [label](!command). Button style draws them in Roll20’s pink or in CRL’s dark style.',
+          'Hide button commands stops players reading what a button does: the button carries only a code and CRL keeps the command. The label still shows, so leave ${total} out of it to keep the total secret. The sheet’s own roll is not changed. Queries, @{selected|…} and @{target|…} in the command still work when written with &#64; in place of @ and &#63; in place of ?.',
+          'CRL sends a hidden command itself, so other Mods see it as coming from the API and not from the player. For SmartAoE, add --selectedID|${characterid} --playerID|${playerid}.',
+          'When the player and the GM each get a button, both work. For SmartAoE 1.5.0 or later, add --once|${rollid} to both: the first click places the effect, and a later one is told that the button is no longer available.',
+          'When the player who rolled is a GM, a whisper to that player is left out if a whisper to gm says the same or has the same buttons.',
           'Listeners are checked in order. A listener set to Stop after this one stops later listeners from triggering on the same message.',
           'A cooldown stops a listener triggering again for that many seconds.',
           'CRL ignores its own messages. If a listener still triggers more than 20 times in 10 seconds, it is switched off and the GM is told.',
@@ -4650,6 +4793,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Mitä noppia tarkistukset katsovat',
       cooldown: 'Odotusaika sekunteina ennen uutta laukeamista - 0 = ei odotusta',
       speaker: 'Lähetä komennot nimellä',
+      buttons: 'Painikkeiden tyyli',
+      hide: 'Piilota painikkeiden komennot pelaajilta',
     },
     choices: {
       critOrFumble: 'Kriittinen tai kömmähdys',
@@ -4669,6 +4814,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Oletusasetus',
         crl: 'CRL',
         roller: 'Heittäjä',
+      },
+      buttons: {
+        roll20: 'Roll20 (pinkki)',
+        crl: 'CRL (tumma)',
       },
     },
     results: {
@@ -4694,6 +4843,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Odotusaika',
       stop: 'Lopeta tämän jälkeen',
       speaker: 'Lähetä nimellä',
+      buttons: 'Painikkeiden tyyli',
+      hide: 'Piilota painikkeiden komennot',
       commands: 'Komennot',
     },
     settings: {
@@ -4704,6 +4855,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Lähetä komennot nimellä',
         desc: 'Kenen nimissä kuuntelijoiden komennot lähetetään, ellei kuuntelija toisin määrää: CRL tai hahmo (tai pelaaja), jonka viesti laukaisi sen.',
+      },
+      buttonStyle: {
+        label: 'Painikkeiden tyyli',
+        desc: 'Miltä kuuntelijoiden komentojen [label](!command)-painikkeet näyttävät, ellei kuuntelija toisin määrää: Roll20:n oma pinkki tai CRL:n tumma tyyli.',
+      },
+      hideButtonCommands: {
+        label: 'Piilota painikkeiden komennot',
+        desc: 'Pitää painikkeen takana olevan komennon ja siinä mahdollisesti olevan vahinkosumman poissa pelaajien näkyvistä. Kuiskaukset pelinjohtajalle eivät muutu.',
       },
       listenToMods: {
         label: 'Kuuntele muita modeja',
@@ -4796,6 +4955,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Arvo ”{value}” ei kelpaa valitsimelle --dice.',
       badCooldown: 'Arvo ”{value}” ei kelpaa valitsimelle --cooldown.',
       badSpeaker: 'Arvo ”{value}” ei kelpaa valitsimelle --speaker.',
+      badButtons: 'Arvo ”{value}” ei kelpaa valitsimelle --buttons.',
+      badHide: 'Arvo ”{value}” ei kelpaa valitsimelle --hide.',
+      buttonGone: 'Tämä painike on liian vanha käytettäväksi.',
       noStore: 'Tallennushahmoa ei voitu luoda.',
       badSetting: 'Tuntematon asetus ”{key}”.',
       badSettingValue: 'Arvo ”{value}” ei kelpaa asetukselle {key}.',
@@ -4804,7 +4966,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Pyydä pelinjohtajaa määrittämään kuuntelijat puolestasi.',
       unknownCommand: 'Kirjoita !crl help nähdäksesi kaikki komennot.',
       badOption:
-        'Valitsimet ovat --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ja --commands.',
+        'Valitsimet ovat --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ja --commands.',
       notFound: 'Kirjoita !crl nähdäksesi kuuntelijoiden luettelon.',
       nameInvalid:
         'Käytä enintään {max} merkkiä ilman näitä: | { } [ ] \\ @ % # ? ~ tai "--", äläkä aloita merkillä "-".',
@@ -4817,6 +4979,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Käytä auto, any tai nopan kokoa kuten 20 tai d20.',
       badCooldown: 'Käytä kokonaislukua sekunteina välillä 0–3600.',
       badSpeaker: 'Käytä default, crl tai roller.',
+      badButtons: 'Käytä default, roll20 tai crl.',
+      badHide: 'Käytä default, on tai off.',
+      buttonGone:
+        'CRL säilyttää vain viimeisimmät piilotetut painikkeet (enintään {count}). Tee heitto uudelleen, niin saat uuden painikkeen.',
       badSetting: 'Asetukset ovat: {keys}.',
       noStore: 'Tarkista virheet API-konsolista ja käynnistä sitten hiekkalaatikko uudelleen.',
     },
@@ -4824,7 +4990,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Näytä kuuntelijoiden luettelo.',
       new: 'Luo kuuntelija. Valitsimia voi lisätä saman tien.',
       show: 'Näytä kuuntelija asetuksineen ja painikkeet niiden muuttamiseen.',
-      edit: 'Muuta kuuntelijaa. Jätä arvo tyhjäksi (tai käytä -) tyhjentääksesi sen.',
+      edit: 'Muuta kuuntelijaa. Jätä suodatin tyhjäksi (tai käytä -) tyhjentääksesi sen.',
       commands:
         'Korvaa kuuntelijan komennot. Valitsimen --commands jälkeen tuleva teksti käytetään kokonaan, joten laita se viimeiseksi.',
       enable: 'Kytke kuuntelija päälle tai pois.',
@@ -4842,9 +5008,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Näytä tämä luettelo.',
       optionsTitle: 'Valitsimet',
       options:
-        'Valitsimet: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ja --commands. ID-tunnusten sijaan voi käyttää nimiä.',
+        'Valitsimet: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ja --commands. ID-tunnusten sijaan voi käyttää nimiä.',
       placeholders:
-        'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
+        'Komennoissa voi käyttää muuttujia ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ja ${field:name}.',
       handouts: 'Moniste ”{help}” selittää kaiken; monisteessa ”{deck}” on painikkeet.',
     },
     store: {
@@ -4949,7 +5115,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Kuuntelijan valitsimet',
         intro:
-          'Lisää nämä komentoon !crl new tai !crl edit. Jätä arvo tyhjäksi tai käytä - tyhjentääksesi sen. --commands on oltava viimeisenä.',
+          'Lisää nämä komentoon !crl new tai !crl edit. Jätä suodatin tyhjäksi tai käytä - tyhjentääksesi sen. --commands on oltava viimeisenä.',
         colOption: 'Valitsin',
         colDesc: 'Merkitys',
         templates:
@@ -4971,6 +5137,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Sekunnit ennen kuin kuuntelija voi laueta uudelleen.',
         stop: 'on lopettaa myöhempien kuuntelijoiden tarkistamisen, kun tämä laukeaa.',
         speaker: 'default, crl tai roller.',
+        buttons:
+          'Miltä [label](!command)-painikkeet näyttävät: default, roll20 (pinkki) tai crl (tumma).',
+        hide: 'on piilottaa painikkeiden takana olevat komennot pelaajilta, off jättää ne ennalleen; myös default käy.',
         enabled: 'on tai off.',
         name: 'Nimeää kuuntelijan uudelleen.',
         commands: 'Suoritettavat komennot. Erota rivit merkeillä \\\\.',
@@ -4982,7 +5151,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Korvataan tällä',
         who: 'Chatissa näkyvä nimi.',
         character: 'Hahmon nimi heittopohjasta tai chatissa näkyvä nimi.',
+        characterid:
+          'Heittäneen hahmon ID, jos usealla hahmolla on sama nimi. Tyhjä, kun lomake antaa vain nimen ja se voi tarkoittaa useampaa kuin yhtä hahmoa.',
         player: 'Pelaajan näyttönimi.',
+        playerid: 'Heittäneen pelaajan ID. Tyhjä, kun heiton teki toinen modi.',
+        rollid:
+          'Koodi, joka on uusi aina kuuntelijan lauetessa ja sama kaikissa sen komennoissa. SmartAoE hyväksyy sen avulla vain ensimmäisen napsautuksen.',
         template: 'Heittopohjan nimi.',
         total: 'Täsmänneen heiton (tai ensimmäisen heiton) summa.',
         natural: 'Kyseisen heiton luonnollinen d20 (tai ensimmäinen noppa).',
@@ -4999,6 +5173,11 @@ const CustomizableRollListenerMod = (() => {
           'Jokainen rivi lähetetään omana chat-viestinään, paitsi että usealle riville jakautuva {{ … }}-lohko (heittopohja tai ScriptCards-skripti) pidetään yhdessä.',
           'Komennot lähetetään CRL:n tai heittäneen hahmon nimissä kuuntelijan tai asetusten mukaan. Muut modit näkevät CRL:n lähettämät komennot API:sta tulevina.',
           'Komennoissa voi käyttää rivin sisäisiä heittoja, heittopohjia, @{Character|attribute} ja %{Character|ability}. Valitun tokenin viittaukset (@{selected|…}) ja kyselyt (?{…}) eivät toimi, koska ei ole ketään, jolta kysyä.',
+          'Painikkeet kirjoitetaan muodossa [label](!command). Painikkeiden tyyli määrää, piirretäänkö ne Roll20:n pinkillä vai CRL:n tummalla tyylillä.',
+          'Piilota painikkeiden komennot estää pelaajia lukemasta, mitä painike tekee: painikkeessa on vain koodi, ja CRL säilyttää komennon. Painikkeen teksti näkyy silti, joten jätä ${total} pois siitä, jos summan pitää pysyä salassa. Lomakkeen oma heitto ei muutu. Komennon kyselyt, @{selected|…} ja @{target|…} toimivat edelleen, kun merkin @ tilalle kirjoitetaan &#64; ja merkin ? tilalle &#63;.',
+          'CRL lähettää piilotetun komennon itse, joten muut modit näkevät sen tulevan API:sta eikä pelaajalta. Lisää SmartAoE:ta varten --selectedID|${characterid} --playerID|${playerid}.',
+          'Kun pelaaja ja pelinjohtaja saavat kumpikin painikkeen, molemmat toimivat. Lisää SmartAoE 1.5.0:aa tai uudempaa varten molempiin --once|${rollid}: ensimmäinen napsautus sijoittaa efektin, ja myöhemmin napsauttavalle kerrotaan, ettei painike ole enää käytettävissä.',
+          'Kun heittänyt pelaaja on pelinjohtaja, kuiskaus hänelle jätetään pois, jos kuiskauksessa vastaanottajalle gm on sama sisältö tai samat painikkeet.',
           'Kuuntelijat tarkistetaan järjestyksessä. Kuuntelija, jossa on Lopeta tämän jälkeen, estää myöhempiä kuuntelijoita laukeamasta samasta viestistä.',
           'Odotusaika estää kuuntelijaa laukeamasta uudelleen niin moneen sekuntiin.',
           'CRL ohittaa omat viestinsä. Jos kuuntelija silti laukeaa yli 20 kertaa 10 sekunnissa, se kytketään pois päältä ja pelinjohtajalle ilmoitetaan.',
@@ -5138,6 +5317,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Quels dés les vérifications examinent',
       cooldown: 'Secondes d’attente avant un nouveau déclenchement - 0 pour aucune',
       speaker: 'Envoyer les commandes en tant que',
+      buttons: 'Style des boutons',
+      hide: 'Masquer les commandes des boutons aux joueurs',
     },
     choices: {
       critOrFumble: 'Critique ou échec critique',
@@ -5157,6 +5338,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Réglage par défaut',
         crl: 'CRL',
         roller: 'Le lanceur',
+      },
+      buttons: {
+        roll20: 'Roll20 (rose)',
+        crl: 'CRL (sombre)',
       },
     },
     results: {
@@ -5182,6 +5367,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Délai de réactivation',
       stop: 'S’arrêter après celui-ci',
       speaker: 'Envoyer en tant que',
+      buttons: 'Style des boutons',
+      hide: 'Masquer les commandes des boutons',
       commands: 'Commandes',
     },
     settings: {
@@ -5192,6 +5379,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Envoyer les commandes en tant que',
         desc: 'Au nom de qui les commandes des écouteurs sont envoyées, sauf indication contraire d’un écouteur : CRL, ou le personnage (ou joueur) dont le message l’a déclenché.',
+      },
+      buttonStyle: {
+        label: 'Style des boutons',
+        desc: 'Apparence des boutons [label](!command) dans les commandes des écouteurs, sauf indication contraire d’un écouteur : le rose de Roll20 ou le style sombre de CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Masquer les commandes des boutons',
+        desc: 'Cache aux joueurs la commande d’un bouton, et tout total de dégâts qu’elle contient. Les messages chuchotés au MJ ne changent pas.',
       },
       listenToMods: {
         label: 'Écouter les autres mods',
@@ -5285,6 +5480,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'La valeur « {value} » n’est pas valide pour --dice.',
       badCooldown: 'La valeur « {value} » n’est pas valide pour --cooldown.',
       badSpeaker: 'La valeur « {value} » n’est pas valide pour --speaker.',
+      badButtons: 'La valeur « {value} » n’est pas valide pour --buttons.',
+      badHide: 'La valeur « {value} » n’est pas valide pour --hide.',
+      buttonGone: 'Ce bouton est trop ancien pour être utilisé.',
       noStore: 'Le personnage de stockage n’a pas pu être créé.',
       badSetting: 'Paramètre inconnu « {key} ».',
       badSettingValue: 'La valeur « {value} » n’est pas valide pour {key}.',
@@ -5293,7 +5491,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Demandez à votre MJ de configurer les écouteurs pour vous.',
       unknownCommand: 'Tapez !crl help pour voir toutes les commandes.',
       badOption:
-        'Les options sont --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name et --commands.',
+        'Les options sont --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name et --commands.',
       notFound: 'Tapez !crl pour voir la liste des écouteurs.',
       nameInvalid:
         'Utilisez au plus {max} caractères, sans ceux-ci : | { } [ ] \\ @ % # ? ~ ni "--", et ne commencez pas par "-".',
@@ -5307,6 +5505,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Utilisez auto, any, ou une taille de dé comme 20 ou d20.',
       badCooldown: 'Utilisez un nombre entier de secondes entre 0 et 3600.',
       badSpeaker: 'Utilisez default, crl ou roller.',
+      badButtons: 'Utilisez default, roll20 ou crl.',
+      badHide: 'Utilisez default, on ou off.',
+      buttonGone:
+        'CRL garde les {count} derniers boutons masqués. Refaites le jet pour en obtenir un nouveau.',
       badSetting: 'Les paramètres sont : {keys}.',
       noStore: 'Vérifiez les erreurs dans la console API, puis redémarrez le bac à sable de l’API.',
     },
@@ -5314,7 +5516,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Affiche la liste des écouteurs.',
       new: 'Crée un écouteur. Des options peuvent être ajoutées directement.',
       show: 'Affiche un écouteur et ses réglages, avec des boutons pour les modifier.',
-      edit: 'Modifie un écouteur. Laissez une valeur vide (ou utilisez -) pour l’effacer.',
+      edit: 'Modifie un écouteur. Laissez un filtre vide (ou utilisez -) pour l’effacer.',
       commands:
         'Remplace les commandes d’un écouteur. Tout ce qui suit --commands est utilisé, placez-le donc en dernier.',
       enable: 'Active ou désactive un écouteur.',
@@ -5332,9 +5534,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Affiche cette liste.',
       optionsTitle: 'Options',
       options:
-        'Options : --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name et --commands. Les noms peuvent remplacer les ID.',
+        'Options : --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name et --commands. Les noms peuvent remplacer les ID.',
       placeholders:
-        'Les commandes peuvent utiliser ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
+        'Les commandes peuvent utiliser ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} et ${field:name}.',
       handouts:
         'Le document « {help} » explique tout ; le document « {deck} » contient des boutons.',
     },
@@ -5442,7 +5644,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Options des écouteurs',
         intro:
-          'Ajoutez-les à !crl new ou !crl edit. Laissez une valeur vide, ou utilisez -, pour l’effacer. --commands doit venir en dernier.',
+          'Ajoutez-les à !crl new ou !crl edit. Laissez un filtre vide, ou utilisez -, pour l’effacer. --commands doit venir en dernier.',
         colOption: 'Option',
         colDesc: 'Signification',
         templates:
@@ -5464,6 +5666,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Secondes avant que l’écouteur puisse se redéclencher.',
         stop: 'on pour ne plus vérifier les écouteurs suivants une fois celui-ci déclenché.',
         speaker: 'default, crl ou roller.',
+        buttons:
+          'Apparence des boutons [label](!command) : default, roll20 (rose) ou crl (sombre).',
+        hide: 'on pour cacher aux joueurs les commandes des boutons, off pour les laisser visibles, ou default.',
         enabled: 'on ou off.',
         name: 'Renomme l’écouteur.',
         commands: 'Les commandes à exécuter. Séparez les lignes par \\\\.',
@@ -5475,7 +5680,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Remplacée par',
         who: 'Le nom affiché dans le chat.',
         character: 'Le nom du personnage tiré du modèle de jet, ou le nom affiché dans le chat.',
+        characterid:
+          'L’ID du personnage qui a lancé les dés, utile quand des personnages portent le même nom. Vide quand la fiche ne donne qu’un nom et que celui-ci peut désigner plusieurs personnages.',
         player: 'Le nom d’affichage du joueur.',
+        playerid: 'L’ID du joueur qui a lancé les dés. Vide quand un autre mod a fait le jet.',
+        rollid:
+          'Un code nouveau à chaque déclenchement de l’écouteur, et identique dans toutes ses commandes. SmartAoE l’utilise pour n’accepter que le premier clic.',
         template: 'Le nom du modèle de jet.',
         total: 'Le total du jet correspondant (ou du premier jet).',
         natural: 'Le d20 naturel (ou premier dé) de ce jet.',
@@ -5492,6 +5702,11 @@ const CustomizableRollListenerMod = (() => {
           'Chaque ligne est envoyée comme un message de chat distinct, sauf qu’un bloc {{ … }} réparti sur plusieurs lignes (un modèle de jet ou un script ScriptCards) reste groupé.',
           'Les commandes sont envoyées au nom de CRL, ou du personnage qui a lancé, selon le réglage de l’écouteur ou des paramètres. Les autres mods voient les commandes envoyées par CRL comme provenant de l’API.',
           'Les commandes peuvent utiliser des jets en ligne, des modèles de jet, @{Character|attribute} et %{Character|ability}. Les références au jeton sélectionné (@{selected|…}) et les requêtes (?{…}) ne fonctionnent pas, car personne n’est là pour répondre.',
+          'Les boutons s’écrivent [label](!command). Style des boutons les affiche dans le rose de Roll20 ou dans le style sombre de CRL.',
+          'Masquer les commandes des boutons empêche les joueurs de lire ce que fait un bouton : le bouton ne contient qu’un code et CRL garde la commande. Le libellé reste visible, n’y mettez donc pas ${total} si le total doit rester secret. Le jet affiché par la fiche elle-même ne change pas. Les requêtes, @{selected|…} et @{target|…} fonctionnent toujours dans la commande si vous écrivez &#64; à la place de @ et &#63; à la place de ?.',
+          'CRL envoie lui-même une commande masquée : les autres mods la voient donc comme venant de l’API et non du joueur. Pour SmartAoE, ajoutez --selectedID|${characterid} --playerID|${playerid}.',
+          'Quand le joueur et le MJ reçoivent chacun un bouton, les deux fonctionnent. Pour SmartAoE 1.5.0 ou version ultérieure, ajoutez --once|${rollid} aux deux : le premier clic place l’effet, et toute personne qui clique ensuite est prévenue que le bouton n’est plus disponible.',
+          'Quand le joueur qui a lancé les dés est un MJ, un message chuchoté à ce joueur est omis si un message chuchoté à gm dit la même chose ou contient les mêmes boutons.',
           'Les écouteurs sont vérifiés dans l’ordre. Un écouteur réglé sur S’arrêter après celui-ci empêche les écouteurs suivants de se déclencher sur le même message.',
           'Un délai de réactivation empêche un écouteur de se redéclencher pendant ce nombre de secondes.',
           'CRL ignore ses propres messages. Si un écouteur se déclenche malgré tout plus de 20 fois en 10 secondes, il est désactivé et le MJ est prévenu.',
@@ -5631,6 +5846,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Welche Würfel geprüft werden',
       cooldown: 'Sekunden bis zum erneuten Auslösen – 0 für keine',
       speaker: 'Befehle senden als',
+      buttons: 'Schaltflächenstil',
+      hide: 'Schaltflächenbefehle vor Spielern verbergen',
     },
     choices: {
       critOrFumble: 'Kritisch oder Patzer',
@@ -5651,6 +5868,7 @@ const CustomizableRollListenerMod = (() => {
         crl: 'CRL',
         roller: 'Der Würfelnde',
       },
+      buttons: { roll20: 'Roll20 (rosa)', crl: 'CRL (dunkel)' },
     },
     results: {
       crit: 'Kritisch',
@@ -5675,6 +5893,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Abklingzeit',
       stop: 'Danach anhalten',
       speaker: 'Senden als',
+      buttons: 'Schaltflächenstil',
+      hide: 'Schaltflächenbefehle verbergen',
       commands: 'Befehle',
     },
     settings: {
@@ -5685,6 +5905,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Befehle senden als',
         desc: 'Als wer die Befehle der Listener gesendet werden, sofern ein Listener nichts anderes festlegt: CRL oder der Charakter (bzw. Spieler), dessen Nachricht ihn ausgelöst hat.',
+      },
+      buttonStyle: {
+        label: 'Schaltflächenstil',
+        desc: 'Wie [label](!command)-Schaltflächen in Listener-Befehlen aussehen, sofern ein Listener nichts anderes festlegt: im Rosa von Roll20 oder im dunklen Stil von CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Schaltflächenbefehle verbergen',
+        desc: 'Hält den Befehl einer Schaltfläche und eine darin enthaltene Schadenssumme vor den Spielern verborgen. Geflüsterte Nachrichten an die SL bleiben unverändert.',
       },
       listenToMods: {
         label: 'Auf andere Mods hören',
@@ -5777,6 +6005,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Der Wert „{value}“ ist für --dice nicht gültig.',
       badCooldown: 'Der Wert „{value}“ ist für --cooldown nicht gültig.',
       badSpeaker: 'Der Wert „{value}“ ist für --speaker nicht gültig.',
+      badButtons: 'Der Wert „{value}“ ist für --buttons nicht gültig.',
+      badHide: 'Der Wert „{value}“ ist für --hide nicht gültig.',
+      buttonGone: 'Diese Schaltfläche ist zu alt und kann nicht mehr verwendet werden.',
       noStore: 'Der Speicher-Charakter konnte nicht erstellt werden.',
       badSetting: 'Unbekannte Einstellung „{key}“.',
       badSettingValue: 'Der Wert „{value}“ ist für {key} nicht gültig.',
@@ -5785,7 +6016,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Bitte deine SL, Listener für dich einzurichten.',
       unknownCommand: 'Gib !crl help ein, um alle Befehle zu sehen.',
       badOption:
-        'Optionen sind --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name und --commands.',
+        'Optionen sind --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name und --commands.',
       notFound: 'Gib !crl ein, um die Liste der Listener zu sehen.',
       nameInvalid:
         'Verwende bis zu {max} Zeichen, ohne diese: | { } [ ] \\ @ % # ? ~ oder „--“, und beginne nicht mit „-“.',
@@ -5799,6 +6030,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Verwende auto, any oder eine Würfelgröße wie 20 oder d20.',
       badCooldown: 'Verwende eine ganze Zahl an Sekunden von 0 bis 3600.',
       badSpeaker: 'Verwende default, crl oder roller.',
+      badButtons: 'Verwende default, roll20 oder crl.',
+      badHide: 'Verwende default, on oder off.',
+      buttonGone:
+        'CRL speichert die letzten {count} verborgenen Schaltflächen. Würfle noch einmal, um eine neue zu erhalten.',
       badSetting: 'Einstellungen sind: {keys}.',
       noStore: 'Prüfe die API-Konsole auf Fehler und starte dann die Sandbox neu.',
     },
@@ -5806,7 +6041,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Zeigt die Liste der Listener.',
       new: 'Erstellt einen Listener. Optionen können direkt angegeben werden.',
       show: 'Zeigt einen Listener und seine Einstellungen mit Schaltflächen zum Ändern.',
-      edit: 'Ändert einen Listener. Lass einen Wert leer (oder nutze -), um ihn zu löschen.',
+      edit: 'Ändert einen Listener. Lass einen Filter leer (oder nutze -), um ihn zu löschen.',
       commands:
         'Ersetzt die Befehle eines Listeners. Alles nach --commands wird verwendet, also setze es ans Ende.',
       enable: 'Schaltet einen Listener ein oder aus.',
@@ -5824,9 +6059,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Zeigt diese Liste.',
       optionsTitle: 'Optionen',
       options:
-        'Optionen: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name und --commands. Statt IDs können Namen verwendet werden.',
+        'Optionen: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name und --commands. Statt IDs können Namen verwendet werden.',
       placeholders:
-        'Befehle können ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} und ${field:name} verwenden.',
+        'Befehle können ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} und ${field:name} verwenden.',
       handouts: 'Das Handout „{help}“ erklärt alles; das Handout „{deck}“ enthält Schaltflächen.',
     },
     store: {
@@ -5932,7 +6167,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Listener-Optionen',
         intro:
-          'Hänge diese an !crl new oder !crl edit an. Lass einen Wert leer oder nutze -, um ihn zu löschen. --commands muss am Ende stehen.',
+          'Hänge diese an !crl new oder !crl edit an. Lass einen Filter leer oder nutze -, um ihn zu löschen. --commands muss am Ende stehen.',
         colOption: 'Option',
         colDesc: 'Bedeutung',
         templates:
@@ -5954,6 +6189,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Sekunden, bevor der Listener erneut auslösen kann.',
         stop: 'on, um spätere Listener nicht mehr zu prüfen, sobald dieser auslöst.',
         speaker: 'default, crl oder roller.',
+        buttons:
+          'Wie [label](!command)-Schaltflächen aussehen: default, roll20 (rosa) oder crl (dunkel).',
+        hide: 'on, um die Befehle hinter Schaltflächen vor Spielern zu verbergen, off, um sie unverändert zu lassen, oder default.',
         enabled: 'on oder off.',
         name: 'Benennt den Listener um.',
         commands: 'Die auszuführenden Befehle. Zeilen mit \\\\ trennen.',
@@ -5965,7 +6203,13 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Ersetzt durch',
         who: 'Der im Chat angezeigte Name.',
         character: 'Der Charaktername aus der Wurfvorlage oder der im Chat angezeigte Name.',
+        characterid:
+          'Die ID des Charakters, der gewürfelt hat, falls mehrere Charaktere denselben Namen haben. Leer, wenn der Bogen nur einen Namen angibt und dieser mehr als einen Charakter meinen könnte.',
         player: 'Der Anzeigename des Spielers.',
+        playerid:
+          'Die ID des Spielers, der gewürfelt hat. Leer, wenn der Wurf von einem anderen Mod stammt.',
+        rollid:
+          'Ein Code, der bei jedem Auslösen des Listeners neu und in allen seinen Befehlen gleich ist. SmartAoE nutzt ihn, um nur den ersten Klick anzunehmen.',
         template: 'Der Name der Wurfvorlage.',
         total: 'Die Summe des passenden Wurfs (oder des ersten Wurfs).',
         natural: 'Der natürliche W20 (oder erste Würfel) dieses Wurfs.',
@@ -5982,6 +6226,11 @@ const CustomizableRollListenerMod = (() => {
           'Jede Zeile wird als eigene Chatnachricht gesendet; nur ein {{ … }}-Block über mehrere Zeilen (eine Wurfvorlage oder ein ScriptCards-Skript) bleibt zusammen.',
           'Befehle werden als CRL oder als der würfelnde Charakter gesendet, je nach Listener oder Einstellungen. Andere Mods sehen von CRL gesendete Befehle als von der API kommend.',
           'Befehle können Inline-Würfe, Wurfvorlagen, @{Character|attribute} und %{Character|ability} verwenden. Verweise auf ausgewählte Token (@{selected|…}) und Abfragen (?{…}) funktionieren nicht, da niemand gefragt werden kann.',
+          'Schaltflächen schreibst du als [label](!command). Schaltflächenstil zeichnet sie im Rosa von Roll20 oder im dunklen Stil von CRL.',
+          'Schaltflächenbefehle verbergen verhindert, dass Spieler lesen, was eine Schaltfläche tut: Die Schaltfläche enthält nur einen Code und CRL behält den Befehl. Die Beschriftung bleibt sichtbar, also lass ${total} dort weg, um die Summe geheim zu halten. Der Wurf des Bogens selbst bleibt unverändert. Abfragen, @{selected|…} und @{target|…} im Befehl funktionieren weiterhin, wenn du sie mit &#64; statt @ und &#63; statt ? schreibst.',
+          'CRL sendet einen verborgenen Befehl selbst, daher sehen andere Mods ihn als von der API und nicht vom Spieler kommend. Füge für SmartAoE --selectedID|${characterid} --playerID|${playerid} hinzu.',
+          'Wenn der Spieler und die SL je eine Schaltfläche erhalten, funktionieren beide. Füge für SmartAoE 1.5.0 oder neuer bei beiden --once|${rollid} hinzu: Der erste Klick platziert den Effekt, und wer später klickt, erfährt, dass die Schaltfläche nicht mehr verfügbar ist.',
+          'Ist der würfelnde Spieler eine SL, entfällt eine geflüsterte Nachricht an ihn, wenn eine geflüsterte Nachricht an gm dasselbe sagt oder dieselben Schaltflächen hat.',
           'Listener werden der Reihe nach geprüft. Ein Listener mit Danach anhalten verhindert, dass spätere Listener bei derselben Nachricht auslösen.',
           'Eine Abklingzeit verhindert, dass ein Listener für so viele Sekunden erneut auslöst.',
           'CRL ignoriert seine eigenen Nachrichten. Löst ein Listener trotzdem mehr als 20-mal in 10 Sekunden aus, wird er ausgeschaltet und die SL informiert.',
@@ -6121,6 +6370,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Ποια ζάρια εξετάζουν οι έλεγχοι',
       cooldown: 'Δευτερόλεπτα αναμονής πριν από νέα ενεργοποίηση - 0 για καθόλου',
       speaker: 'Αποστολή εντολών ως',
+      buttons: 'Στυλ κουμπιών',
+      hide: 'Απόκρυψη εντολών κουμπιών από τους παίκτες',
     },
     choices: {
       critOrFumble: 'Κρίσιμη επιτυχία ή κρίσιμη αποτυχία',
@@ -6140,6 +6391,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Προεπιλεγμένη ρύθμιση',
         crl: 'CRL',
         roller: 'Αυτός που έριξε',
+      },
+      buttons: {
+        roll20: 'Roll20 (ροζ)',
+        crl: 'CRL (σκούρο)',
       },
     },
     results: {
@@ -6165,6 +6420,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Χρόνος αναμονής',
       stop: 'Διακοπή μετά από αυτόν',
       speaker: 'Αποστολή ως',
+      buttons: 'Στυλ κουμπιών',
+      hide: 'Απόκρυψη εντολών κουμπιών',
       commands: 'Εντολές',
     },
     settings: {
@@ -6175,6 +6432,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Αποστολή εντολών ως',
         desc: 'Ως ποιος στέλνονται οι εντολές των ακροατών, εκτός αν ένας ακροατής ορίζει κάτι άλλο: το CRL ή ο χαρακτήρας (ή παίκτης) του οποίου το μήνυμα τον ενεργοποίησε.',
+      },
+      buttonStyle: {
+        label: 'Στυλ κουμπιών',
+        desc: 'Πώς φαίνονται τα κουμπιά [label](!command) στις εντολές των ακροατών, εκτός αν ένας ακροατής ορίζει κάτι άλλο: με το ροζ του Roll20 ή με το σκούρο στυλ του CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Απόκρυψη εντολών κουμπιών',
+        desc: 'Κρύβει από τους παίκτες την εντολή πίσω από ένα κουμπί, μαζί με όποιο σύνολο ζημιάς περιέχει. Οι ψίθυροι προς τον GM δεν αλλάζουν.',
       },
       listenToMods: {
         label: 'Ακρόαση άλλων mods',
@@ -6268,6 +6533,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Η τιμή «{value}» δεν είναι έγκυρη για το --dice.',
       badCooldown: 'Η τιμή «{value}» δεν είναι έγκυρη για το --cooldown.',
       badSpeaker: 'Η τιμή «{value}» δεν είναι έγκυρη για το --speaker.',
+      badButtons: 'Η τιμή «{value}» δεν είναι έγκυρη για το --buttons.',
+      badHide: 'Η τιμή «{value}» δεν είναι έγκυρη για το --hide.',
+      buttonGone: 'Αυτό το κουμπί είναι πολύ παλιό και δεν μπορεί πια να χρησιμοποιηθεί.',
       noStore: 'Δεν ήταν δυνατή η δημιουργία του χαρακτήρα αποθήκευσης.',
       badSetting: 'Άγνωστη ρύθμιση «{key}».',
       badSettingValue: 'Η τιμή «{value}» δεν είναι έγκυρη για το {key}.',
@@ -6276,7 +6544,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Ζητήστε από τον GM να ρυθμίσει ακροατές για εσάς.',
       unknownCommand: 'Πληκτρολογήστε !crl help για να δείτε όλες τις εντολές.',
       badOption:
-        'Οι επιλογές είναι --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name και --commands.',
+        'Οι επιλογές είναι --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name και --commands.',
       notFound: 'Πληκτρολογήστε !crl για να δείτε τη λίστα ακροατών.',
       nameInvalid:
         'Χρησιμοποιήστε έως {max} χαρακτήρες, χωρίς τους: | { } [ ] \\ @ % # ? ~ ή «--», και μην ξεκινάτε με «-».',
@@ -6290,6 +6558,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Χρησιμοποιήστε auto, any ή ένα μέγεθος ζαριού όπως 20 ή d20.',
       badCooldown: 'Χρησιμοποιήστε ακέραιο αριθμό δευτερολέπτων από 0 έως 3600.',
       badSpeaker: 'Χρησιμοποιήστε default, crl ή roller.',
+      badButtons: 'Χρησιμοποιήστε default, roll20 ή crl.',
+      badHide: 'Χρησιμοποιήστε default, on ή off.',
+      buttonGone:
+        'Το CRL κρατά τα τελευταία {count} κρυφά κουμπιά. Κάντε ξανά τη ζαριά για να πάρετε καινούριο.',
       badSetting: 'Οι ρυθμίσεις είναι: {keys}.',
       noStore: 'Ελέγξτε την κονσόλα API για σφάλματα και μετά επανεκκινήστε το sandbox.',
     },
@@ -6297,7 +6569,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Εμφανίζει τη λίστα ακροατών.',
       new: 'Δημιουργεί έναν ακροατή. Μπορείτε να προσθέσετε επιλογές αμέσως.',
       show: 'Εμφανίζει έναν ακροατή και τις ρυθμίσεις του, με κουμπιά για αλλαγές.',
-      edit: 'Αλλάζει έναν ακροατή. Αφήστε μια τιμή κενή (ή χρησιμοποιήστε -) για να τη διαγράψετε.',
+      edit: 'Αλλάζει έναν ακροατή. Αφήστε ένα φίλτρο κενό (ή χρησιμοποιήστε -) για να το διαγράψετε.',
       commands:
         'Αντικαθιστά τις εντολές ενός ακροατή. Χρησιμοποιείται ό,τι ακολουθεί το --commands, οπότε βάλτε το τελευταίο.',
       enable: 'Ενεργοποιεί ή απενεργοποιεί έναν ακροατή.',
@@ -6315,9 +6587,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Εμφανίζει αυτή τη λίστα.',
       optionsTitle: 'Επιλογές',
       options:
-        'Επιλογές: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name και --commands. Μπορούν να χρησιμοποιηθούν ονόματα αντί για IDs.',
+        'Επιλογές: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name και --commands. Μπορούν να χρησιμοποιηθούν ονόματα αντί για IDs.',
       placeholders:
-        'Οι εντολές μπορούν να χρησιμοποιούν ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} και ${field:name}.',
+        'Οι εντολές μπορούν να χρησιμοποιούν ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} και ${field:name}.',
       handouts: 'Το φυλλάδιο «{help}» εξηγεί τα πάντα· το φυλλάδιο «{deck}» έχει κουμπιά.',
     },
     store: {
@@ -6423,7 +6695,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Επιλογές ακροατή',
         intro:
-          'Προσθέστε τες στο !crl new ή στο !crl edit. Αφήστε μια τιμή κενή ή χρησιμοποιήστε - για να τη διαγράψετε. Το --commands πρέπει να είναι τελευταίο.',
+          'Προσθέστε τες στο !crl new ή στο !crl edit. Αφήστε ένα φίλτρο κενό ή χρησιμοποιήστε - για να το διαγράψετε. Το --commands πρέπει να είναι τελευταίο.',
         colOption: 'Επιλογή',
         colDesc: 'Σημασία',
         templates:
@@ -6445,6 +6717,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Δευτερόλεπτα πριν ο ακροατής μπορέσει να ενεργοποιηθεί ξανά.',
         stop: 'on για να μην ελέγχονται οι επόμενοι ακροατές μόλις ενεργοποιηθεί αυτός.',
         speaker: 'default, crl ή roller.',
+        buttons:
+          'Πώς φαίνονται τα κουμπιά [label](!command): default, roll20 (ροζ) ή crl (σκούρο).',
+        hide: 'on για να κρύβονται από τους παίκτες οι εντολές πίσω από τα κουμπιά, off για να μένουν ορατές, ή default.',
         enabled: 'on ή off.',
         name: 'Μετονομάζει τον ακροατή.',
         commands: 'Οι εντολές προς εκτέλεση. Χωρίστε τις γραμμές με \\\\.',
@@ -6457,7 +6732,12 @@ const CustomizableRollListenerMod = (() => {
         who: 'Το όνομα που εμφανίζεται στη συνομιλία.',
         character:
           'Το όνομα χαρακτήρα από το πρότυπο ζαριάς ή το όνομα που εμφανίζεται στη συνομιλία.',
+        characterid:
+          'Το ID του χαρακτήρα που έκανε τη ζαριά, για όταν χαρακτήρες έχουν το ίδιο όνομα. Κενό όταν το φύλλο δίνει μόνο ένα όνομα και αυτό μπορεί να αντιστοιχεί σε περισσότερους από έναν χαρακτήρες.',
         player: 'Το εμφανιζόμενο όνομα του παίκτη.',
+        playerid: 'Το ID του παίκτη που έκανε τη ζαριά. Κενό όταν τη ζαριά την έκανε άλλο mod.',
+        rollid:
+          'Ένας κωδικός που είναι νέος κάθε φορά που ενεργοποιείται ο ακροατής και ίδιος σε όλες τις εντολές του. Το SmartAoE τον χρησιμοποιεί για να δέχεται μόνο το πρώτο κλικ.',
         template: 'Το όνομα του προτύπου ζαριάς.',
         total: 'Το σύνολο της ζαριάς που ταίριαξε (ή της πρώτης ζαριάς).',
         natural: 'Το φυσικό d20 (ή το πρώτο ζάρι) αυτής της ζαριάς.',
@@ -6474,6 +6754,11 @@ const CustomizableRollListenerMod = (() => {
           'Κάθε γραμμή στέλνεται ως ξεχωριστό μήνυμα συνομιλίας, εκτός από ένα μπλοκ {{ … }} που εκτείνεται σε πολλές γραμμές (ένα πρότυπο ζαριάς ή σενάριο ScriptCards), το οποίο μένει ενιαίο.',
           'Οι εντολές στέλνονται ως CRL ή ως ο χαρακτήρας που έριξε, όπως ορίζεται ανά ακροατή ή στις ρυθμίσεις. Τα άλλα mods βλέπουν τις εντολές που στέλνει το CRL ως προερχόμενες από το API.',
           'Οι εντολές μπορούν να χρησιμοποιούν ενσωματωμένες ζαριές, πρότυπα ζαριάς, @{Character|attribute} και %{Character|ability}. Οι αναφορές σε επιλεγμένο πιόνι (@{selected|…}) και τα ερωτήματα (?{…}) δεν λειτουργούν, γιατί δεν υπάρχει κάποιος να ερωτηθεί.',
+          'Τα κουμπιά γράφονται [label](!command). Το Στυλ κουμπιών τα εμφανίζει με το ροζ του Roll20 ή με το σκούρο στυλ του CRL.',
+          'Η Απόκρυψη εντολών κουμπιών δεν αφήνει τους παίκτες να διαβάσουν τι κάνει ένα κουμπί: το κουμπί έχει μόνο έναν κωδικό και το CRL κρατά την εντολή. Η ετικέτα φαίνεται ακόμα, οπότε μη βάζετε σε αυτήν το ${total} αν θέλετε το σύνολο να μείνει μυστικό. Η ζαριά του ίδιου του φύλλου δεν αλλάζει. Τα ερωτήματα, το @{selected|…} και το @{target|…} στην εντολή λειτουργούν ακόμα όταν γράφονται με &#64; στη θέση του @ και &#63; στη θέση του ?.',
+          'Το CRL στέλνει το ίδιο την κρυφή εντολή, οπότε τα άλλα mods τη βλέπουν ως προερχόμενη από το API και όχι από τον παίκτη. Για το SmartAoE, προσθέστε --selectedID|${characterid} --playerID|${playerid}.',
+          'Όταν ο παίκτης και ο GM παίρνουν από ένα κουμπί, λειτουργούν και τα δύο. Για το SmartAoE 1.5.0 ή νεότερο, προσθέστε --once|${rollid} και στα δύο: το πρώτο κλικ τοποθετεί το εφέ και όποιος κάνει κλικ αργότερα ενημερώνεται ότι το κουμπί δεν είναι πλέον διαθέσιμο.',
+          'Όταν ο παίκτης που έριξε είναι GM, ο ψίθυρος προς αυτόν τον παίκτη παραλείπεται αν ένας ψίθυρος προς gm λέει το ίδιο ή έχει τα ίδια κουμπιά.',
           'Οι ακροατές ελέγχονται με τη σειρά. Ένας ακροατής με Διακοπή μετά από αυτόν εμποδίζει τους επόμενους ακροατές να ενεργοποιηθούν στο ίδιο μήνυμα.',
           'Ο χρόνος αναμονής εμποδίζει έναν ακροατή να ενεργοποιηθεί ξανά για τόσα δευτερόλεπτα.',
           'Το CRL αγνοεί τα δικά του μηνύματα. Αν ένας ακροατής ενεργοποιηθεί πάνω από 20 φορές σε 10 δευτερόλεπτα, απενεργοποιείται και ενημερώνεται ο GM.',
@@ -6613,6 +6898,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'באילו קוביות הבדיקות מתחשבות',
       cooldown: 'שניות המתנה לפני הפעלה חוזרת - 0 ללא המתנה',
       speaker: 'שליחת הפקודות בשם',
+      buttons: 'סגנון הלחצנים',
+      hide: 'הסתרת פקודות הלחצנים מהשחקנים',
     },
     choices: {
       critOrFumble: 'קריטי או כישלון חרוץ',
@@ -6632,6 +6919,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'ברירת המחדל',
         crl: 'CRL',
         roller: 'המטיל',
+      },
+      buttons: {
+        roll20: 'Roll20 (ורוד)',
+        crl: 'CRL (כהה)',
       },
     },
     results: {
@@ -6657,6 +6948,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'זמן המתנה',
       stop: 'עצירה אחרי מאזין זה',
       speaker: 'שליחה בשם',
+      buttons: 'סגנון הלחצנים',
+      hide: 'הסתרת פקודות הלחצנים',
       commands: 'פקודות',
     },
     settings: {
@@ -6667,6 +6960,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'שליחת הפקודות בשם',
         desc: 'בשם מי נשלחות פקודות המאזינים, אלא אם מאזין קובע אחרת: CRL, או הדמות (או השחקן) שההודעה שלה הפעילה אותו.',
+      },
+      buttonStyle: {
+        label: 'סגנון הלחצנים',
+        desc: 'איך נראים לחצני [label](!command) בפקודות המאזינים, אלא אם מאזין קובע אחרת: הוורוד של Roll20, או הסגנון הכהה של CRL.',
+      },
+      hideButtonCommands: {
+        label: 'הסתרת פקודות הלחצנים',
+        desc: 'מסתיר מהשחקנים את הפקודה שמאחורי הלחצן, כולל סכום הנזק אם הוא מופיע בה. לחישות למנחה לא משתנות.',
       },
       listenToMods: {
         label: 'האזנה למודים אחרים',
@@ -6757,6 +7058,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'הערך "{value}" אינו תקין עבור --dice.',
       badCooldown: 'הערך "{value}" אינו תקין עבור --cooldown.',
       badSpeaker: 'הערך "{value}" אינו תקין עבור --speaker.',
+      badButtons: 'הערך "{value}" אינו תקין עבור --buttons.',
+      badHide: 'הערך "{value}" אינו תקין עבור --hide.',
+      buttonGone: 'הלחצן הזה ישן מדי ואי אפשר להשתמש בו.',
       noStore: 'לא ניתן היה ליצור את דמות האחסון.',
       badSetting: 'הגדרה לא מוכרת "{key}".',
       badSettingValue: 'הערך "{value}" אינו תקין עבור {key}.',
@@ -6765,7 +7069,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'בקשו מהמנחה שלכם להגדיר עבורכם מאזינים.',
       unknownCommand: 'הקלידו !crl help כדי לראות את כל הפקודות.',
       badOption:
-        'האפשרויות הן --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ו--commands.',
+        'האפשרויות הן --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ו--commands.',
       notFound: 'הקלידו !crl כדי לראות את רשימת המאזינים.',
       nameInvalid:
         'עד {max} תווים, בלי התווים האלה: | { } [ ] \\ @ % # ? ~ או "--", ובלי "-" בהתחלה.',
@@ -6778,6 +7082,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'השתמשו ב-auto, any, או בגודל קובייה כגון 20 או d20.',
       badCooldown: 'השתמשו במספר שלם של שניות בין 0 ל-3600.',
       badSpeaker: 'השתמשו ב-default, crl או roller.',
+      badButtons: 'השתמשו ב-default, roll20 או crl.',
+      badHide: 'השתמשו ב-default, on או off.',
+      buttonGone: 'CRL שומר רק את {count} הלחצנים המוסתרים האחרונים. הטילו שוב כדי לקבל לחצן חדש.',
       badSetting: 'ההגדרות הן: {keys}.',
       noStore: 'בדקו אם יש שגיאות במסוף ה-API, ואז הפעילו מחדש את ארגז החול.',
     },
@@ -6785,7 +7092,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'הצגת רשימת המאזינים.',
       new: 'יצירת מאזין. אפשר להוסיף אפשרויות כבר עכשיו.',
       show: 'הצגת מאזין וההגדרות שלו, עם לחצנים לשינוי.',
-      edit: 'שינוי מאזין. השאירו ערך ריק (או כתבו -) כדי לנקות אותו.',
+      edit: 'שינוי מאזין. השאירו מסנן ריק (או כתבו -) כדי לנקות אותו.',
       commands: 'החלפת הפקודות של מאזין. כל מה שאחרי --commands נלקח, לכן שימו אותו אחרון.',
       enable: 'הפעלה או כיבוי של מאזין.',
       move: 'הזזת מאזין קדימה או אחורה בסדר שבו המאזינים נבדקים.',
@@ -6801,9 +7108,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'הצגת הרשימה הזו.',
       optionsTitle: 'אפשרויות',
       options:
-        'אפשרויות: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ו--commands. ניתן להשתמש בשמות במקום במזהים.',
+        'אפשרויות: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ו--commands. ניתן להשתמש בשמות במקום במזהים.',
       placeholders:
-        'פקודות יכולות להשתמש ב-${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ו-${field:name}.',
+        'פקודות יכולות להשתמש ב-${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ו-${field:name}.',
       handouts: 'דף המידע "{help}" מסביר הכול; בדף המידע "{deck}" יש לחצנים.',
     },
     store: {
@@ -6907,7 +7214,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'אפשרויות מאזין',
         intro:
-          'הוסיפו אותן ל-!crl new או ל-!crl edit. השאירו ערך ריק, או כתבו -, כדי לנקות אותו. --commands חייב להופיע אחרון.',
+          'הוסיפו אותן ל-!crl new או ל-!crl edit. השאירו מסנן ריק, או כתבו -, כדי לנקות אותו. --commands חייב להופיע אחרון.',
         colOption: 'אפשרות',
         colDesc: 'משמעות',
         templates:
@@ -6928,6 +7235,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'שניות עד שהמאזין יכול להיות מופעל שוב.',
         stop: 'on כדי להפסיק לבדוק את המאזינים הבאים אחרי שמאזין זה הופעל.',
         speaker: 'default, crl או roller.',
+        buttons: 'איך נראים לחצני [label](!command): default, roll20 (ורוד) או crl (כהה).',
+        hide: 'on כדי להסתיר מהשחקנים את הפקודות שמאחורי הלחצנים, off כדי להשאיר אותן, או default.',
         enabled: 'on או off.',
         name: 'משנה את שם המאזין.',
         commands: 'הפקודות להרצה. הפרידו שורות ב-\\\\.',
@@ -6939,7 +7248,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'מוחלף ב',
         who: "השם שמוצג בצ'אט.",
         character: "שם הדמות מתבנית ההטלה, או השם שמוצג בצ'אט.",
+        characterid:
+          'המזהה של הדמות שהטילה, למקרה שכמה דמויות חולקות שם. ריק כשהגיליון מספק רק שם והוא יכול להתאים ליותר מדמות אחת.',
         player: 'שם התצוגה של השחקן.',
+        playerid: 'המזהה של השחקן שהטיל. ריק כשמוד אחר ביצע את ההטלה.',
+        rollid:
+          'קוד חדש בכל פעם שהמאזין מופעל, וזהה בכל הפקודות שלו. SmartAoE משתמש בו כדי לקבל רק את הלחיצה הראשונה.',
         template: 'שם תבנית ההטלה.',
         total: 'הסכום של ההטלה שהתאימה (או של ההטלה הראשונה).',
         natural: 'ה-d20 הטבעי (או הקובייה הראשונה) של אותה הטלה.',
@@ -6955,6 +7269,11 @@ const CustomizableRollListenerMod = (() => {
           "כל שורה נשלחת כהודעת צ'אט נפרדת, חוץ מבלוק {{ … }} שמתפרס על כמה שורות (תבנית הטלה או סקריפט ScriptCards), שנשמר יחד.",
           'הפקודות נשלחות בשם CRL, או בשם הדמות שהטילה, לפי הגדרת המאזין או ההגדרות הכלליות. מודים אחרים רואים פקודות ש-CRL שולח כאילו הגיעו מה-API.',
           'פקודות יכולות להשתמש בהטלות מוטבעות, בתבניות הטלה, ב-@{Character|attribute} וב-%{Character|ability}. הפניות לאסימון הנבחר (@{selected|…}) ושאילתות (?{…}) לא עובדות, כי אין את מי לשאול.',
+          'לחצנים נכתבים כך: [label](!command). ההגדרה "סגנון הלחצנים" קובעת אם הם יופיעו בוורוד של Roll20 או בסגנון הכהה של CRL.',
+          'ההגדרה "הסתרת פקודות הלחצנים" מונעת מהשחקנים לקרוא מה הלחצן עושה: הלחצן מכיל רק קוד, ו-CRL שומר את הפקודה. התווית עדיין מוצגת, לכן אל תכתבו בה ${total} אם הסכום צריך להישאר סודי. ההטלה של הגיליון עצמו לא משתנה. שאילתות, @{selected|…} ו-@{target|…} בפקודה עדיין עובדות כשכותבים &#64; במקום @ ו-&#63; במקום ?.',
+          'CRL שולח פקודה מוסתרת בעצמו, ולכן מודים אחרים רואים אותה כאילו הגיעה מה-API ולא מהשחקן. עבור SmartAoE, הוסיפו --selectedID|${characterid} --playerID|${playerid}.',
+          'כשגם השחקן וגם המנחה מקבלים לחצן, שני הלחצנים עובדים. עבור SmartAoE בגרסה 1.5.0 ומעלה, הוסיפו --once|${rollid} לשניהם: הלחיצה הראשונה מציבה את האפקט, ומי שלוחץ אחר כך מקבל הודעה שהלחצן כבר לא זמין.',
+          'כשהשחקן שהטיל הוא מנחה, לחישה אליו לא נשלחת אם בלחישה ל-gm יש אותו תוכן או אותם לחצנים.',
           'המאזינים נבדקים לפי הסדר. מאזין שמוגדרת בו עצירה אחרי מאזין זה מונע ממאזינים מאוחרים יותר להיות מופעלים מאותה הודעה.',
           'זמן המתנה מונע ממאזין להיות מופעל שוב במשך מספר השניות הזה.',
           'CRL מתעלם מההודעות של עצמו. אם מאזין בכל זאת מופעל יותר מ-20 פעמים ב-10 שניות, הוא מכובה והמנחה מקבל הודעה.',
@@ -7094,6 +7413,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Mely kockákat nézzék az ellenőrzések',
       cooldown: 'Várakozás másodpercben az újbóli aktiválás előtt – 0: nincs',
       speaker: 'Parancsok küldője',
+      buttons: 'Gombok stílusa',
+      hide: 'Gombok parancsainak elrejtése a játékosok elől',
     },
     choices: {
       critOrFumble: 'Kritikus vagy kritikus hiba',
@@ -7113,6 +7434,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Alapbeállítás',
         crl: 'CRL',
         roller: 'A dobó',
+      },
+      buttons: {
+        roll20: 'Roll20 (rózsaszín)',
+        crl: 'CRL (sötét)',
       },
     },
     results: {
@@ -7138,6 +7463,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Várakozási idő',
       stop: 'Megállás ez után',
       speaker: 'Küldő',
+      buttons: 'Gombok stílusa',
+      hide: 'Gombok parancsainak elrejtése',
       commands: 'Parancsok',
     },
     settings: {
@@ -7148,6 +7475,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Parancsok küldője',
         desc: 'Kinek a nevében mennek el a figyelők parancsai, ha a figyelő mást nem ír elő: a CRL, vagy az a karakter (vagy játékos), akinek az üzenete aktiválta.',
+      },
+      buttonStyle: {
+        label: 'Gombok stílusa',
+        desc: 'Hogyan nézzenek ki a figyelők parancsaiban lévő [label](!command) gombok, ha a figyelő mást nem ír elő: a Roll20 saját rózsaszínje vagy a CRL sötét stílusa.',
+      },
+      hideButtonCommands: {
+        label: 'Gombok parancsainak elrejtése',
+        desc: 'A játékosok nem látják a gomb mögötti parancsot, sem a benne lévő sebzésösszeget. A KM-nek suttogott üzenetek nem változnak.',
       },
       listenToMods: {
         label: 'Más modok figyelése',
@@ -7240,6 +7575,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'A(z) „{value}” érték érvénytelen ehhez: --dice.',
       badCooldown: 'A(z) „{value}” érték érvénytelen ehhez: --cooldown.',
       badSpeaker: 'A(z) „{value}” érték érvénytelen ehhez: --speaker.',
+      badButtons: 'A(z) „{value}” érték érvénytelen ehhez: --buttons.',
+      badHide: 'A(z) „{value}” érték érvénytelen ehhez: --hide.',
+      buttonGone: 'Ez a gomb túl régi, már nem használható.',
       noStore: 'A tároló karaktert nem sikerült létrehozni.',
       badSetting: 'Ismeretlen beállítás: „{key}”.',
       badSettingValue: 'A(z) „{value}” érték érvénytelen ehhez: {key}.',
@@ -7248,7 +7586,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Kérje meg a KM-et, hogy állítson be figyelőket.',
       unknownCommand: 'Az összes parancsot a !crl help paranccsal láthatja.',
       badOption:
-        'A lehetőségek: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands.',
+        'A lehetőségek: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name és --commands.',
       notFound: 'A figyelők listáját a !crl paranccsal láthatja.',
       nameInvalid:
         'Legfeljebb {max} karakter, ezek nélkül: | { } [ ] \\ @ % # ? ~ vagy "--", és nem kezdődhet "-" jellel.',
@@ -7262,6 +7600,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Használja: auto, any vagy egy kockaméret, pl. 20 vagy d20.',
       badCooldown: 'Adjon meg egész számú másodpercet 0 és 3600 között.',
       badSpeaker: 'Használja: default, crl vagy roller.',
+      badButtons: 'Használja: default, roll20 vagy crl.',
+      badHide: 'Használja: default, on vagy off.',
+      buttonGone:
+        'A CRL az utolsó {count} rejtett gombot őrzi meg. Dobjon újra, hogy új gombot kapjon.',
       badSetting: 'A beállítások a következők: {keys}.',
       noStore: 'Nézze meg a hibákat az API-konzolon, majd indítsa újra a sandboxot.',
     },
@@ -7269,7 +7611,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'A figyelők listájának megjelenítése.',
       new: 'Figyelő létrehozása. Opciók rögtön megadhatók.',
       show: 'Egy figyelő és beállításai megjelenítése, módosítógombokkal.',
-      edit: 'Figyelő módosítása. Érték törléséhez hagyja üresen (vagy írjon -).',
+      edit: 'Figyelő módosítása. Szűrő törléséhez hagyja üresen (vagy írjon -).',
       commands:
         'Egy figyelő parancsainak cseréje. A --commands utáni teljes szöveg parancs lesz, ezért ez legyen az utolsó.',
       enable: 'Figyelő be- vagy kikapcsolása.',
@@ -7287,9 +7629,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Ez a lista.',
       optionsTitle: 'Opciók',
       options:
-        'Opciók: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands. Az azonosítók helyett nevek is használhatók.',
+        'Opciók: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name és --commands. Az azonosítók helyett nevek is használhatók.',
       placeholders:
-        'A parancsok a következőket használhatják: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
+        'A parancsok a következőket használhatják: ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
       handouts:
         'A(z) „{help}” segédanyag mindent elmagyaráz; a(z) „{deck}” segédanyagon gombok vannak.',
     },
@@ -7396,7 +7738,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Figyelőopciók',
         intro:
-          'Ezeket a !crl new vagy a !crl edit után adhatja meg. Érték törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
+          'Ezeket a !crl new vagy a !crl edit után adhatja meg. Szűrő törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
         colOption: 'Opció',
         colDesc: 'Jelentés',
         templates:
@@ -7418,6 +7760,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Ennyi másodperc után aktiválódhat újra a figyelő.',
         stop: 'on: ha ez a figyelő aktiválódik, a későbbieket már nem ellenőrzi.',
         speaker: 'default, crl vagy roller.',
+        buttons:
+          'A [label](!command) gombok kinézete: default, roll20 (rózsaszín) vagy crl (sötét).',
+        hide: 'on: elrejti a játékosok elől a gombok mögötti parancsokat, off: láthatók maradnak, vagy default.',
         enabled: 'on vagy off.',
         name: 'Átnevezi a figyelőt.',
         commands: 'A futtatandó parancsok. A sorokat \\\\ jellel válassza el.',
@@ -7429,7 +7774,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Mire cserélődik',
         who: 'A chatben megjelenő név.',
         character: 'A karakter neve a dobássablonból, vagy a chatben megjelenő név.',
+        characterid:
+          'A dobó karakter azonosítója, arra az esetre, ha több karakternek azonos a neve. Üres, ha a lap csak nevet ad meg, és az több karaktert is jelenthet.',
         player: 'A játékos megjelenített neve.',
+        playerid: 'A dobó játékos azonosítója. Üres, ha a dobást egy másik mod végezte.',
+        rollid:
+          'Egy kód, amely a figyelő minden aktiválódásakor új, és a figyelő összes parancsában azonos. A SmartAoE ennek segítségével csak az első kattintást fogadja el.',
         template: 'A dobássablon neve.',
         total: 'Az egyező dobás (vagy az első dobás) összege.',
         natural: 'Annak a dobásnak a natúr d20-a (vagy első kockája).',
@@ -7446,6 +7796,11 @@ const CustomizableRollListenerMod = (() => {
           'Minden sor külön chatüzenetként megy el, kivéve a több sorra kiterjedő {{ … }} blokkot (dobássablon vagy ScriptCards-szkript), amely egyben marad.',
           'A parancsok a CRL vagy a dobó karakter nevében mennek el, a figyelő vagy a beállítások szerint. Más modok a CRL által küldött parancsokat az API-tól érkezőnek látják.',
           'A parancsokban használhatók beágyazott dobások, dobássablonok, @{Character|attribute} és %{Character|ability}. A kijelölt tokenre mutató hivatkozások (@{selected|…}) és a lekérdezések (?{…}) nem működnek, mert nincs kitől kérdezni.',
+          'A gombok formája [label](!command). A Gombok stílusa beállítás a Roll20 rózsaszínjével vagy a CRL sötét stílusával jeleníti meg őket.',
+          'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64;, a ? helyett pedig &#63; szerepel.',
+          'A rejtett parancsot maga a CRL küldi el, ezért más modok az API-tól érkezőnek látják, nem a játékostól. A SmartAoE használatához adja hozzá ezt: --selectedID|${characterid} --playerID|${playerid}.',
+          'Ha a játékos és a KM is kap egy-egy gombot, mindkettő működik. A SmartAoE 1.5.0 vagy újabb verziójához adja hozzá mindkettőhöz ezt: --once|${rollid}. Az első kattintás elhelyezi az effektet, aki pedig később kattint, értesítést kap, hogy a gomb már nem használható.',
+          'Ha a dobó játékos KM, a neki szóló suttogás elmarad, ha egy gm címzettnek szóló suttogás ugyanazt tartalmazza, vagy ugyanazok a gombok vannak benne.',
           'A figyelők ellenőrzése sorrendben történik. A Megállás ez után beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
           'A várakozási idő alatt a figyelő ennyi másodpercig nem aktiválódhat újra.',
           'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a KM-et.',
@@ -7585,6 +7940,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Quali dadi esaminano i controlli',
       cooldown: 'Secondi di attesa prima di attivarsi di nuovo - 0 per nessuna attesa',
       speaker: 'Invia i comandi come',
+      buttons: 'Stile dei pulsanti',
+      hide: 'Nascondi ai giocatori i comandi dei pulsanti',
     },
     choices: {
       critOrFumble: 'Critico o fallimento critico',
@@ -7604,6 +7961,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Impostazione predefinita',
         crl: 'CRL',
         roller: 'Chi ha tirato',
+      },
+      buttons: {
+        roll20: 'Roll20 (rosa)',
+        crl: 'CRL (scuro)',
       },
     },
     results: {
@@ -7629,6 +7990,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Tempo di ricarica',
       stop: 'Fermati dopo questo',
       speaker: 'Invia come',
+      buttons: 'Stile dei pulsanti',
+      hide: 'Nascondi i comandi dei pulsanti',
       commands: 'Comandi',
     },
     settings: {
@@ -7639,6 +8002,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Invia i comandi come',
         desc: 'A nome di chi vengono inviati i comandi dei listener, se il listener non indica altro: CRL, oppure il personaggio (o giocatore) il cui messaggio lo ha attivato.',
+      },
+      buttonStyle: {
+        label: 'Stile dei pulsanti',
+        desc: "L'aspetto dei pulsanti [label](!command) nei comandi dei listener, se il listener non indica altro: il rosa di Roll20 o lo stile scuro di CRL.",
+      },
+      hideButtonCommands: {
+        label: 'Nascondi i comandi dei pulsanti',
+        desc: 'Nasconde ai giocatori il comando di un pulsante e gli eventuali totali dei danni che contiene. I sussurri al GM non cambiano.',
       },
       listenToMods: {
         label: 'Ascolta gli altri mod',
@@ -7731,6 +8102,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Il valore "{value}" non è valido per --dice.',
       badCooldown: 'Il valore "{value}" non è valido per --cooldown.',
       badSpeaker: 'Il valore "{value}" non è valido per --speaker.',
+      badButtons: 'Il valore "{value}" non è valido per --buttons.',
+      badHide: 'Il valore "{value}" non è valido per --hide.',
+      buttonGone: 'Questo pulsante è troppo vecchio per essere usato.',
       noStore: 'Impossibile creare il personaggio di archivio.',
       badSetting: 'Impostazione sconosciuta "{key}".',
       badSettingValue: 'Il valore "{value}" non è valido per {key}.',
@@ -7739,7 +8113,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Chiedi al tuo GM di configurare i listener per te.',
       unknownCommand: 'Digita !crl help per vedere tutti i comandi.',
       badOption:
-        'Le opzioni sono --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
+        'Le opzioni sono --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands.',
       notFound: "Digita !crl per vedere l'elenco dei listener.",
       nameInvalid:
         'Usa al massimo {max} caratteri, senza questi: | { } [ ] \\ @ % # ? ~ o "--", e non iniziare con "-".',
@@ -7752,6 +8126,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Usa auto, any o una dimensione di dado come 20 o d20.',
       badCooldown: 'Usa un numero intero di secondi da 0 a 3600.',
       badSpeaker: 'Usa default, crl o roller.',
+      badButtons: 'Usa default, roll20 o crl.',
+      badHide: 'Usa default, on o off.',
+      buttonGone:
+        'CRL conserva gli ultimi {count} pulsanti nascosti. Ripeti il tiro per averne uno nuovo.',
       badSetting: 'Le impostazioni sono: {keys}.',
       noStore: 'Controlla gli errori nella console API, poi riavvia la sandbox.',
     },
@@ -7759,7 +8137,7 @@ const CustomizableRollListenerMod = (() => {
       menu: "Mostra l'elenco dei listener.",
       new: 'Crea un listener. Le opzioni si possono aggiungere subito.',
       show: 'Mostra un listener e le sue impostazioni, con pulsanti per modificarle.',
-      edit: 'Modifica un listener. Lascia un valore vuoto (o usa -) per cancellarlo.',
+      edit: 'Modifica un listener. Lascia un filtro vuoto (o usa -) per cancellarlo.',
       commands:
         'Sostituisci i comandi di un listener. Viene usato tutto ciò che segue --commands, quindi mettilo per ultimo.',
       enable: 'Attiva o disattiva un listener.',
@@ -7776,9 +8154,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Mostra questo elenco.',
       optionsTitle: 'Opzioni',
       options:
-        'Opzioni: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Si possono usare i nomi al posto degli ID.',
+        'Opzioni: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands. Si possono usare i nomi al posto degli ID.',
       placeholders:
-        'I comandi possono usare ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+        'I comandi possono usare ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
       handouts: 'La dispensa "{help}" spiega tutto; la dispensa "{deck}" ha i pulsanti.',
     },
     store: {
@@ -7884,7 +8262,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opzioni dei listener',
         intro:
-          'Aggiungile a !crl new o !crl edit. Lascia un valore vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
+          'Aggiungile a !crl new o !crl edit. Lascia un filtro vuoto, o usa -, per cancellarlo. --commands deve venire per ultimo.',
         colOption: 'Opzione',
         colDesc: 'Significato',
         templates:
@@ -7906,6 +8284,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Secondi prima che il listener possa attivarsi di nuovo.',
         stop: 'on per non controllare i listener successivi quando questo si attiva.',
         speaker: 'default, crl o roller.',
+        buttons: "L'aspetto dei pulsanti [label](!command): default, roll20 (rosa) o crl (scuro).",
+        hide: 'on per nascondere ai giocatori i comandi dei pulsanti, off per lasciarli visibili, oppure default.',
         enabled: 'on o off.',
         name: 'Rinomina il listener.',
         commands: 'I comandi da eseguire. Separa le righe con \\\\.',
@@ -7917,7 +8297,13 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Sostituito con',
         who: 'Il nome mostrato in chat.',
         character: 'Il nome del personaggio dal template di tiro, o il nome mostrato in chat.',
+        characterid:
+          'L’ID del personaggio che ha tirato, per quando più personaggi hanno lo stesso nome. Vuoto quando la scheda fornisce solo un nome che potrebbe indicare più di un personaggio.',
         player: 'Il nome visualizzato del giocatore.',
+        playerid:
+          "L'ID del giocatore che ha tirato. Vuoto quando il tiro è stato fatto da un altro mod.",
+        rollid:
+          'Un codice nuovo ogni volta che il listener si attiva, e uguale in tutti i suoi comandi. SmartAoE lo usa per accettare solo il primo clic.',
         template: 'Il nome del template di tiro.',
         total: 'Il totale del tiro che corrisponde (o del primo tiro).',
         natural: 'Il d20 naturale (o il primo dado) di quel tiro.',
@@ -7934,6 +8320,11 @@ const CustomizableRollListenerMod = (() => {
           'Ogni riga viene inviata come messaggio di chat a sé, tranne un blocco {{ … }} distribuito su più righe (un template di tiro o uno script ScriptCards), che resta unito.',
           "I comandi vengono inviati come CRL, o come il personaggio che ha tirato, secondo l'impostazione del listener o quella generale. Gli altri mod vedono i comandi inviati da CRL come provenienti dall'API.",
           "I comandi possono usare tiri inline, template di tiro, @{Character|attribute} e %{Character|ability}. I riferimenti al token selezionato (@{selected|…}) e le richieste (?{…}) non funzionano, perché non c'è nessuno a cui chiedere.",
+          'I pulsanti si scrivono [label](!command). Stile dei pulsanti li mostra nel rosa di Roll20 o nello stile scuro di CRL.',
+          "Nascondi i comandi dei pulsanti impedisce ai giocatori di leggere cosa fa un pulsante: il pulsante contiene solo un codice e CRL conserva il comando. L'etichetta resta visibile, quindi non metterci ${total} se vuoi tenere segreto il totale. Il tiro della scheda stessa non cambia. Le richieste, @{selected|…} e @{target|…} nel comando funzionano ancora se scritti con &#64; al posto di @ e &#63; al posto di ?.",
+          "CRL invia da sé i comandi nascosti, quindi gli altri mod li vedono come provenienti dall'API e non dal giocatore. Per SmartAoE, aggiungi --selectedID|${characterid} --playerID|${playerid}.",
+          "Quando il giocatore e il GM ricevono un pulsante ciascuno, funzionano entrambi. Per SmartAoE 1.5.0 o successivo, aggiungi --once|${rollid} a entrambi: il primo clic piazza l'effetto, e chi fa clic dopo viene avvisato che il pulsante non è più disponibile.",
+          'Quando il giocatore che ha tirato è un GM, un sussurro a quel giocatore viene omesso se un sussurro a gm dice la stessa cosa o ha gli stessi pulsanti.',
           'I listener vengono controllati in ordine. Un listener con Fermati dopo questo impedisce ai listener successivi di attivarsi sullo stesso messaggio.',
           'Il tempo di ricarica impedisce a un listener di riattivarsi per quel numero di secondi.',
           'CRL ignora i propri messaggi. Se un listener si attiva comunque più di 20 volte in 10 secondi, viene disattivato e il GM viene avvisato.',
@@ -8073,6 +8464,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'チェック対象のダイス',
       cooldown: '再発動までの待ち時間（秒）- なしは 0',
       speaker: 'コマンドの送信者',
+      buttons: 'ボタンのスタイル',
+      hide: 'ボタンのコマンドをプレイヤーから隠す',
     },
     choices: {
       critOrFumble: 'クリティカルまたはファンブル',
@@ -8092,6 +8485,10 @@ const CustomizableRollListenerMod = (() => {
         default: '既定の設定',
         crl: 'CRL',
         roller: 'ロールした人',
+      },
+      buttons: {
+        roll20: 'Roll20（ピンク）',
+        crl: 'CRL（ダーク）',
       },
     },
     results: {
@@ -8117,6 +8514,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'クールダウン',
       stop: 'ここで打ち止め',
       speaker: '送信者',
+      buttons: 'ボタンのスタイル',
+      hide: 'ボタンのコマンドを隠す',
       commands: 'コマンド',
     },
     settings: {
@@ -8127,6 +8526,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'コマンドの送信者',
         desc: 'リスナー側で指定がない場合に、リスナーのコマンドを誰として送信するか: CRL、または発動のきっかけとなったメッセージのキャラクター（またはプレイヤー）。',
+      },
+      buttonStyle: {
+        label: 'ボタンのスタイル',
+        desc: 'リスナー側で指定がない場合に、リスナーのコマンドに含まれる [label](!command) ボタンをどう表示するか: Roll20 標準のピンク、または CRL のダークスタイル。',
+      },
+      hideButtonCommands: {
+        label: 'ボタンのコマンドを隠す',
+        desc: 'ボタンに割り当てたコマンドと、その中のダメージ合計をプレイヤーに見えないようにします。GM へのウィスパーは変わりません。',
       },
       listenToMods: {
         label: '他の Mod に反応',
@@ -8218,6 +8625,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: '値「{value}」は --dice には使用できません。',
       badCooldown: '値「{value}」は --cooldown には使用できません。',
       badSpeaker: '値「{value}」は --speaker には使用できません。',
+      badButtons: '値「{value}」は --buttons には使用できません。',
+      badHide: '値「{value}」は --hide には使用できません。',
+      buttonGone: 'このボタンは古すぎるため使用できません。',
       noStore: '保存用キャラクターを作成できませんでした。',
       badSetting: '不明な設定「{key}」です。',
       badSettingValue: '値「{value}」は {key} には使用できません。',
@@ -8226,7 +8636,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'リスナーの設定は GM に依頼してください。',
       unknownCommand: '!crl help と入力すると、すべてのコマンドを表示します。',
       badOption:
-        'オプションは --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name、--commands です。',
+        'オプションは --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name、--commands です。',
       notFound: '!crl と入力すると、リスナーの一覧を表示します。',
       nameInvalid:
         '{max} 文字以内で、| { } [ ] \\ @ % # ? ~ と "--" を含めず、"-" で始めないでください。',
@@ -8239,6 +8649,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'auto、any、または 20 や d20 などのダイスの種類を指定してください。',
       badCooldown: '0 から 3600 までの整数（秒）を指定してください。',
       badSpeaker: 'default、crl、roller のいずれかを指定してください。',
+      badButtons: 'default、roll20、crl のいずれかを指定してください。',
+      badHide: 'default、on、off のいずれかを指定してください。',
+      buttonGone:
+        'CRL が保持するのは、隠したボタンのうち最新の {count} 個だけです。もう一度ロールすると新しいボタンが表示されます。',
       badSetting: '設定項目: {keys}',
       noStore: 'API コンソールでエラーを確認してから、サンドボックスを再起動してください。',
     },
@@ -8246,7 +8660,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'リスナーの一覧を表示します。',
       new: 'リスナーを作成します。オプションも同時に指定できます。',
       show: 'リスナーとその設定を、変更用のボタン付きで表示します。',
-      edit: 'リスナーを変更します。値を空欄にする（または - を指定する）と、その値をクリアします。',
+      edit: 'リスナーを変更します。フィルターを空欄にする（または - を指定する）と、そのフィルターをクリアします。',
       commands:
         'リスナーのコマンドを置き換えます。--commands 以降はすべてコマンドとして扱われるため、最後に置いてください。',
       enable: 'リスナーをオン/オフにします。',
@@ -8263,9 +8677,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'この一覧を表示します。',
       optionsTitle: 'オプション',
       options:
-        'オプション: --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--enabled、--name、--commands。ID の代わりに名前も使えます。',
+        'オプション: --templates、--types、--text、--exclude、--regex、--who、--players、--fields、--results、--total、--natural、--dice、--cooldown、--stop、--speaker、--buttons、--hide、--enabled、--name、--commands。ID の代わりに名前も使えます。',
       placeholders:
-        'コマンドでは ${who}、${character}、${player}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
+        'コマンドでは ${who}、${character}、${characterid}、${player}、${playerid}、${rollid}、${template}、${total}、${natural}、${result}、${expression}、${table}、${listener}、${field:name} を使えます。',
       handouts:
         'ハンドアウト「{help}」にすべての説明があり、ハンドアウト「{deck}」にはボタンがあります。',
     },
@@ -8371,7 +8785,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'リスナーのオプション',
         intro:
-          '!crl new または !crl edit に付けて使います。値を空欄にするか - を指定すると、その値をクリアします。--commands は最後に置いてください。',
+          '!crl new または !crl edit に付けて使います。フィルターを空欄にするか - を指定すると、そのフィルターをクリアします。--commands は最後に置いてください。',
         colOption: 'オプション',
         colDesc: '意味',
         templates:
@@ -8393,6 +8807,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'リスナーが再び発動できるまでの秒数。',
         stop: 'on にすると、このリスナーが発動したときに以降のリスナーをチェックしません。',
         speaker: 'default、crl、roller のいずれか。',
+        buttons:
+          '[label](!command) ボタンの見た目: default、roll20（ピンク）、crl（ダーク）のいずれか。',
+        hide: 'on でボタンのコマンドをプレイヤーから隠し、off でそのままにします。default も指定できます。',
         enabled: 'on または off。',
         name: 'リスナーの名前を変更します。',
         commands: '実行するコマンド。行は \\\\ で区切ります。',
@@ -8404,7 +8821,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: '置き換えられる内容',
         who: 'チャットに表示される名前。',
         character: 'ロールテンプレートのキャラクター名、またはチャットに表示される名前。',
+        characterid:
+          'ロールしたキャラクターの ID。同じ名前のキャラクターが複数いる場合に使います。シートから名前しか得られず、該当するキャラクターが複数ありうる場合は空になります。',
         player: 'プレイヤーの表示名。',
+        playerid: 'ロールしたプレイヤーの ID。他の Mod がロールした場合は空になります。',
+        rollid:
+          'リスナーが発動するたびに新しくなるコード。同じ発動のコマンドではすべて同じになります。SmartAoE はこれを使って最初のクリックだけを受け付けます。',
         template: 'ロールテンプレート名。',
         total: '一致したロール（または最初のロール）の合計。',
         natural: 'そのロールの d20（または最初のダイス）の出目。',
@@ -8421,6 +8843,11 @@ const CustomizableRollListenerMod = (() => {
           '各行は個別のチャットメッセージとして送信されます。ただし、複数行にわたる {{ … }} ブロック（ロールテンプレートや ScriptCards のスクリプト）はまとめて送信されます。',
           'コマンドは、リスナーごとの設定または全体設定に従い、CRL として、またはロールしたキャラクターとして送信されます。CRL が送信したコマンドは、他の Mod からは API からのものに見えます。',
           'コマンドではインラインロール、ロールテンプレート、@{Character|attribute}、%{Character|ability} を使えます。選択中のトークンの参照（@{selected|…}）とクエリ（?{…}）は、入力する人がいないため使えません。',
+          'ボタンは [label](!command) と書きます。「ボタンのスタイル」で、Roll20 のピンクか CRL のダークスタイルかを選べます。',
+          '「ボタンのコマンドを隠す」をオンにすると、プレイヤーはボタンの動作を読み取れなくなります。ボタンに入るのはコードだけで、コマンドは CRL が保持します。ラベルは表示されたままなので、合計を秘密にするにはラベルに ${total} を入れないでください。シート自体のロールは変わりません。コマンド内のクエリ、@{selected|…}、@{target|…} は、@ の代わりに &#64;、? の代わりに &#63; と書けば引き続き使えます。',
+          '隠したコマンドは CRL 自身が送信するため、他の Mod からはプレイヤーではなく API からのものに見えます。SmartAoE の場合は --selectedID|${characterid} --playerID|${playerid} を付けてください。',
+          'プレイヤーと GM がそれぞれボタンを受け取った場合、どちらのボタンも機能します。SmartAoE 1.5.0 以降では、両方に --once|${rollid} を付けてください。最初のクリックで効果が配置され、後からクリックした人にはボタンがもう使えないことが伝えられます。',
+          'ロールしたプレイヤーが GM の場合、gm へのウィスパーと内容またはボタンが同じであれば、そのプレイヤーへのウィスパーは省かれます。',
           'リスナーは順番にチェックされます。「ここで打ち止め」を設定したリスナーが発動すると、同じメッセージで以降のリスナーは発動しません。',
           'クールダウンを設定すると、リスナーはその秒数のあいだ再発動しません。',
           'CRL は自分のメッセージを無視します。それでもリスナーが 10 秒間に 20 回を超えて発動した場合は、そのリスナーをオフにして GM に通知します。',
@@ -8560,6 +8987,8 @@ const CustomizableRollListenerMod = (() => {
       dice: '확인할 주사위',
       cooldown: '다시 발동하기까지 기다릴 시간(초) - 없으면 0',
       speaker: '명령어 발신자',
+      buttons: '버튼 스타일',
+      hide: '플레이어에게 버튼 명령어 숨기기',
     },
     choices: {
       critOrFumble: '치명타 또는 펌블',
@@ -8579,6 +9008,10 @@ const CustomizableRollListenerMod = (() => {
         default: '기본 설정',
         crl: 'CRL',
         roller: '굴린 사람',
+      },
+      buttons: {
+        roll20: 'Roll20 (분홍)',
+        crl: 'CRL (어두운색)',
       },
     },
     results: {
@@ -8604,6 +9037,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: '쿨다운',
       stop: '여기서 확인 중단',
       speaker: '발신자',
+      buttons: '버튼 스타일',
+      hide: '버튼 명령어 숨기기',
       commands: '명령어',
     },
     settings: {
@@ -8614,6 +9049,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: '명령어 발신자',
         desc: '리스너에서 따로 지정하지 않았을 때 리스너 명령어를 누구 이름으로 보낼지 정합니다. CRL 또는 리스너를 발동시킨 메시지의 캐릭터(또는 플레이어).',
+      },
+      buttonStyle: {
+        label: '버튼 스타일',
+        desc: '리스너에서 따로 지정하지 않았을 때 리스너 명령어의 [label](!command) 버튼을 어떤 모양으로 표시할지 정합니다. Roll20 고유의 분홍색 또는 CRL의 어두운 스타일.',
+      },
+      hideButtonCommands: {
+        label: '버튼 명령어 숨기기',
+        desc: '버튼에 담긴 명령어와 그 안의 피해 합계를 플레이어가 볼 수 없게 합니다. GM에게 보내는 귓속말은 바뀌지 않습니다.',
       },
       listenToMods: {
         label: '다른 모드에 반응',
@@ -8705,6 +9148,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: '"{value}"은(는) --dice에 사용할 수 없는 값입니다.',
       badCooldown: '"{value}"은(는) --cooldown에 사용할 수 없는 값입니다.',
       badSpeaker: '"{value}"은(는) --speaker에 사용할 수 없는 값입니다.',
+      badButtons: '"{value}"은(는) --buttons에 사용할 수 없는 값입니다.',
+      badHide: '"{value}"은(는) --hide에 사용할 수 없는 값입니다.',
+      buttonGone: '이 버튼은 너무 오래되어 사용할 수 없습니다.',
       noStore: '저장용 캐릭터를 만들 수 없습니다.',
       badSetting: '알 수 없는 설정 "{key}"입니다.',
       badSettingValue: '"{value}"은(는) {key}에 사용할 수 없는 값입니다.',
@@ -8713,7 +9159,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'GM에게 리스너 설정을 요청하세요.',
       unknownCommand: '모든 명령어를 보려면 !crl help를 입력하세요.',
       badOption:
-        '옵션은 --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name, --commands입니다.',
+        '옵션은 --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name, --commands입니다.',
       notFound: '!crl을 입력하면 리스너 목록을 볼 수 있습니다.',
       nameInvalid:
         '최대 {max}자까지 쓸 수 있으며, | { } [ ] \\ @ % # ? ~ 와 "--"는 쓸 수 없고 "-"로 시작할 수 없습니다.',
@@ -8726,6 +9172,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'auto, any, 또는 20이나 d20 같은 주사위 종류를 사용하세요.',
       badCooldown: '0에서 3600 사이의 정수(초)를 사용하세요.',
       badSpeaker: 'default, crl, roller 중 하나를 사용하세요.',
+      badButtons: 'default, roll20, crl 중 하나를 사용하세요.',
+      badHide: 'default, on, off 중 하나를 사용하세요.',
+      buttonGone:
+        'CRL은 숨긴 버튼을 최근 {count}개까지만 보관합니다. 다시 굴리면 새 버튼이 나옵니다.',
       badSetting: '설정 항목: {keys}.',
       noStore: 'API 콘솔에서 오류를 확인한 뒤 샌드박스를 다시 시작하세요.',
     },
@@ -8733,7 +9183,7 @@ const CustomizableRollListenerMod = (() => {
       menu: '리스너 목록을 표시합니다.',
       new: '리스너를 만듭니다. 옵션도 바로 지정할 수 있습니다.',
       show: '리스너와 그 설정을 변경 버튼과 함께 표시합니다.',
-      edit: '리스너를 변경합니다. 값을 비우거나 -를 쓰면 그 값을 지웁니다.',
+      edit: '리스너를 변경합니다. 필터를 비우거나 -를 쓰면 그 필터를 지웁니다.',
       commands:
         '리스너의 명령어를 교체합니다. --commands 뒤의 내용은 모두 명령어로 쓰이므로 맨 마지막에 넣으세요.',
       enable: '리스너를 켜거나 끕니다.',
@@ -8750,9 +9200,9 @@ const CustomizableRollListenerMod = (() => {
       help: '이 목록을 표시합니다.',
       optionsTitle: '옵션',
       options:
-        '옵션: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name, --commands. ID 대신 이름을 써도 됩니다.',
+        '옵션: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name, --commands. ID 대신 이름을 써도 됩니다.',
       placeholders:
-        '명령어에는 ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
+        '명령어에는 ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener}, ${field:name}을(를) 쓸 수 있습니다.',
       handouts: '"{help}" 핸드아웃에 모든 설명이 있고, "{deck}" 핸드아웃에는 버튼이 있습니다.',
     },
     store: {
@@ -8856,7 +9306,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: '리스너 옵션',
         intro:
-          '!crl new 또는 !crl edit에 붙여 씁니다. 값을 비우거나 -를 쓰면 그 값을 지웁니다. --commands는 맨 마지막에 와야 합니다.',
+          '!crl new 또는 !crl edit에 붙여 씁니다. 필터를 비우거나 -를 쓰면 그 필터를 지웁니다. --commands는 맨 마지막에 와야 합니다.',
         colOption: '옵션',
         colDesc: '의미',
         templates:
@@ -8878,6 +9328,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: '리스너가 다시 발동할 수 있을 때까지의 시간(초).',
         stop: 'on이면 이 리스너가 발동한 뒤 이후 리스너를 확인하지 않습니다.',
         speaker: 'default, crl 또는 roller.',
+        buttons: '[label](!command) 버튼의 모양: default, roll20(분홍) 또는 crl(어두운색).',
+        hide: 'on이면 버튼의 명령어를 플레이어에게 숨기고, off면 그대로 둡니다. default도 쓸 수 있습니다.',
         enabled: 'on 또는 off.',
         name: '리스너 이름을 바꿉니다.',
         commands: '실행할 명령어. 줄은 \\\\로 구분합니다.',
@@ -8889,7 +9341,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: '치환되는 값',
         who: '채팅에 표시되는 이름.',
         character: '롤 템플릿의 캐릭터 이름, 또는 채팅에 표시되는 이름.',
+        characterid:
+          '굴린 캐릭터의 ID. 이름이 같은 캐릭터가 여럿일 때 씁니다. 시트가 이름만 제공하고 그 이름에 해당하는 캐릭터가 둘 이상일 수 있으면 비어 있습니다.',
         player: '플레이어의 표시 이름.',
+        playerid: '굴린 플레이어의 ID. 다른 모드가 굴렸으면 비어 있습니다.',
+        rollid:
+          '리스너가 발동할 때마다 새로 바뀌고, 그 리스너의 모든 명령어에서 같은 코드. SmartAoE는 이 코드로 첫 번째 클릭만 받아들입니다.',
         template: '롤 템플릿 이름.',
         total: '일치한 굴림(또는 첫 번째 굴림)의 합계.',
         natural: '그 굴림의 d20(또는 첫 번째 주사위) 눈.',
@@ -8905,6 +9362,11 @@ const CustomizableRollListenerMod = (() => {
           '각 줄은 별도의 채팅 메시지로 보내집니다. 단, 여러 줄에 걸친 {{ … }} 블록(롤 템플릿이나 ScriptCards 스크립트)은 하나로 묶어 보냅니다.',
           '명령어는 리스너별 설정이나 전역 설정에 따라 CRL 또는 굴린 캐릭터 이름으로 보내집니다. 다른 모드에는 CRL이 보낸 명령어가 API에서 온 것으로 보입니다.',
           '명령어에는 인라인 굴림, 롤 템플릿, @{Character|attribute}, %{Character|ability}를 쓸 수 있습니다. 선택한 토큰 참조(@{selected|…})와 질의(?{…})는 답할 사람이 없으므로 작동하지 않습니다.',
+          '버튼은 [label](!command) 형식으로 씁니다. 버튼 스타일에서 Roll20의 분홍색과 CRL의 어두운 스타일 중 하나를 고릅니다.',
+          '버튼 명령어 숨기기를 켜면 플레이어가 버튼의 동작을 읽을 수 없습니다. 버튼에는 코드만 들어가고 명령어는 CRL이 보관합니다. 라벨은 그대로 보이므로 합계를 비밀로 하려면 라벨에 ${total}을 넣지 마세요. 시트 자체의 굴림은 바뀌지 않습니다. 명령어 속 질의, @{selected|…}, @{target|…}는 @ 대신 &#64;, ? 대신 &#63;로 쓰면 그대로 작동합니다.',
+          '숨긴 명령어는 CRL이 직접 보내므로 다른 모드에는 플레이어가 아니라 API에서 온 것으로 보입니다. SmartAoE에는 --selectedID|${characterid} --playerID|${playerid} 를 덧붙이세요.',
+          '플레이어와 GM이 각각 버튼을 받으면 두 버튼 모두 작동합니다. SmartAoE 1.5.0 이상에서는 두 버튼 모두에 --once|${rollid} 를 덧붙이세요. 첫 번째 클릭이 효과를 배치하고, 나중에 클릭한 사람에게는 버튼을 더 이상 사용할 수 없다고 알립니다.',
+          '굴린 플레이어가 GM이면, gm에게 보내는 귓속말과 내용이나 버튼이 같은 경우 그 플레이어에게 보내는 귓속말은 생략됩니다.',
           '리스너는 순서대로 확인합니다. 여기서 확인 중단이 설정된 리스너가 발동하면 같은 메시지로 이후 리스너는 발동하지 않습니다.',
           '쿨다운이 있으면 리스너는 그 시간(초) 동안 다시 발동하지 않습니다.',
           'CRL은 자신의 메시지를 무시합니다. 그래도 리스너가 10초 안에 20번 넘게 발동하면 그 리스너를 끄고 GM에게 알립니다.',
@@ -9044,6 +9506,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Które kości są sprawdzane',
       cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0 bez czekania',
       speaker: 'Wysyłaj polecenia jako',
+      buttons: 'Styl przycisków',
+      hide: 'Ukryj polecenia przycisków przed graczami',
     },
     choices: {
       critOrFumble: 'Krytyczny sukces lub krytyczna porażka',
@@ -9063,6 +9527,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Ustawienie domyślne',
         crl: 'CRL',
         roller: 'Rzucający',
+      },
+      buttons: {
+        roll20: 'Roll20 (różowy)',
+        crl: 'CRL (ciemny)',
       },
     },
     results: {
@@ -9088,6 +9556,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Czas odnowienia',
       stop: 'Zatrzymaj po tym',
       speaker: 'Wysyłaj jako',
+      buttons: 'Styl przycisków',
+      hide: 'Ukryj polecenia przycisków',
       commands: 'Polecenia',
     },
     settings: {
@@ -9098,6 +9568,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Wysyłaj polecenia jako',
         desc: 'Jako kto są wysyłane polecenia listenerów, chyba że listener ustawia inaczej: CRL albo postać (lub gracz), której wiadomość go uruchomiła.',
+      },
+      buttonStyle: {
+        label: 'Styl przycisków',
+        desc: 'Jak wyglądają przyciski [label](!command) w poleceniach listenerów, chyba że listener ustawia inaczej: różowy styl Roll20 albo ciemny styl CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Ukryj polecenia przycisków',
+        desc: 'Gracze nie widzą polecenia kryjącego się za przyciskiem ani zawartej w nim sumy obrażeń. Szepty do MG pozostają bez zmian.',
       },
       listenToMods: {
         label: 'Słuchaj innych modów',
@@ -9190,6 +9668,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Wartość „{value}” jest nieprawidłowa dla --dice.',
       badCooldown: 'Wartość „{value}” jest nieprawidłowa dla --cooldown.',
       badSpeaker: 'Wartość „{value}” jest nieprawidłowa dla --speaker.',
+      badButtons: 'Wartość „{value}” jest nieprawidłowa dla --buttons.',
+      badHide: 'Wartość „{value}” jest nieprawidłowa dla --hide.',
+      buttonGone: 'Ten przycisk jest zbyt stary, aby go użyć.',
       noStore: 'Nie udało się utworzyć postaci-magazynu.',
       badSetting: 'Nieznane ustawienie „{key}”.',
       badSettingValue: 'Wartość „{value}” jest nieprawidłowa dla {key}.',
@@ -9198,7 +9679,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Poproś MG o skonfigurowanie listenerów.',
       unknownCommand: 'Wpisz !crl help, aby zobaczyć wszystkie polecenia.',
       badOption:
-        'Opcje to --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands.',
+        'Opcje to --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands.',
       notFound: 'Wpisz !crl, aby zobaczyć listę listenerów.',
       nameInvalid:
         'Użyj najwyżej {max} znaków, bez tych: | { } [ ] \\ @ % # ? ~ ani „--”, i nie zaczynaj od „-”.',
@@ -9211,6 +9692,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Użyj auto, any lub rozmiaru kości, np. 20 lub d20.',
       badCooldown: 'Użyj liczby całkowitej sekund od 0 do 3600.',
       badSpeaker: 'Użyj default, crl lub roller.',
+      badButtons: 'Użyj default, roll20 lub crl.',
+      badHide: 'Użyj default, on lub off.',
+      buttonGone:
+        'CRL przechowuje tylko najnowsze ukryte przyciski (limit: {count}). Wykonaj rzut ponownie, aby dostać nowy.',
       badSetting: 'Ustawienia to: {keys}.',
       noStore: 'Sprawdź błędy w konsoli API, a następnie uruchom ponownie piaskownicę.',
     },
@@ -9218,7 +9703,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Pokaż listę listenerów.',
       new: 'Utwórz listener. Opcje można dodać od razu.',
       show: 'Pokaż listener i jego ustawienia z przyciskami do ich zmiany.',
-      edit: 'Zmień listener. Pozostaw wartość pustą (lub użyj -), aby ją wyczyścić.',
+      edit: 'Zmień listener. Pozostaw filtr pusty (lub użyj -), aby go wyczyścić.',
       commands:
         'Zastąp polecenia listenera. Używane jest wszystko po --commands, więc umieść to na końcu.',
       enable: 'Włącz lub wyłącz listener.',
@@ -9236,9 +9721,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Pokaż tę listę.',
       optionsTitle: 'Opcje',
       options:
-        'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
+        'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
       placeholders:
-        'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+        'Polecenia mogą używać ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
       handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
     },
     store: {
@@ -9344,7 +9829,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opcje listenera',
         intro:
-          'Dodaj je do !crl new lub !crl edit. Pozostaw wartość pustą lub użyj -, aby ją wyczyścić. --commands musi być ostatnie.',
+          'Dodaj je do !crl new lub !crl edit. Pozostaw filtr pusty lub użyj -, aby go wyczyścić. --commands musi być ostatnie.',
         colOption: 'Opcja',
         colDesc: 'Znaczenie',
         templates:
@@ -9366,6 +9851,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Liczba sekund, zanim listener będzie mógł uruchomić się ponownie.',
         stop: 'on, aby po uruchomieniu tego listenera nie sprawdzać kolejnych.',
         speaker: 'default, crl lub roller.',
+        buttons: 'Wygląd przycisków [label](!command): default, roll20 (różowy) lub crl (ciemny).',
+        hide: 'on, aby ukryć przed graczami polecenia przycisków, off, aby ich nie ukrywać, lub default.',
         enabled: 'on lub off.',
         name: 'Zmienia nazwę listenera.',
         commands: 'Polecenia do wykonania. Oddzielaj wiersze znakami \\\\.',
@@ -9377,7 +9864,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Zastępowany przez',
         who: 'Nazwa wyświetlana na czacie.',
         character: 'Nazwa postaci z szablonu rzutu lub nazwa wyświetlana na czacie.',
+        characterid:
+          'ID postaci, która wykonała rzut, na wypadek gdy kilka postaci ma tę samą nazwę. Puste, gdy karta podaje tylko nazwę, a może ona oznaczać więcej niż jedną postać.',
         player: 'Wyświetlana nazwa gracza.',
+        playerid: 'ID gracza, który wykonał rzut. Puste, gdy rzut wykonał inny mod.',
+        rollid:
+          'Kod, który jest nowy przy każdym uruchomieniu listenera i taki sam we wszystkich jego poleceniach. Dzięki niemu SmartAoE przyjmuje tylko pierwsze kliknięcie.',
         template: 'Nazwa szablonu rzutu.',
         total: 'Suma pasującego rzutu (lub pierwszego rzutu).',
         natural: 'Naturalny wynik d20 (lub pierwszej kości) tego rzutu.',
@@ -9394,6 +9886,11 @@ const CustomizableRollListenerMod = (() => {
           'Każdy wiersz jest wysyłany jako osobna wiadomość na czacie, z wyjątkiem bloku {{ … }} rozciągniętego na kilka wierszy (szablonu rzutu lub skryptu ScriptCards), który pozostaje w całości.',
           'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
           'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
+          'Przyciski zapisuje się jako [label](!command). Styl przycisków nadaje im różowy wygląd Roll20 albo ciemny wygląd CRL.',
+          'Ukryj polecenia przycisków sprawia, że gracze nie mogą odczytać, co robi przycisk: zawiera on tylko kod, a polecenie przechowuje CRL. Etykieta nadal jest widoczna, więc nie umieszczaj w niej ${total}, jeśli suma ma pozostać tajna. Sam rzut z karty postaci się nie zmienia. Zapytania, @{selected|…} i @{target|…} w poleceniu nadal działają, jeśli zamiast @ wpiszesz &#64;, a zamiast ? wpiszesz &#63;.',
+          'Ukryte polecenie wysyła sam CRL, więc inne mody widzą je jako pochodzące z API, a nie od gracza. W przypadku SmartAoE dodaj --selectedID|${characterid} --playerID|${playerid}.',
+          'Gdy gracz i MG dostają po przycisku, działają oba. W przypadku SmartAoE 1.5.0 lub nowszego dodaj do obu --once|${rollid}: pierwsze kliknięcie umieszcza efekt, a kto kliknie później, dowie się, że przycisk nie jest już dostępny.',
+          'Gdy gracz, który rzucał, jest MG, szept do tego gracza jest pomijany, jeśli szept do gm zawiera to samo lub ma te same przyciski.',
           'Listenery są sprawdzane po kolei. Listener z ustawieniem Zatrzymaj po tym nie pozwala kolejnym listenerom uruchomić się na tej samej wiadomości.',
           'Czas odnowienia nie pozwala listenerowi uruchomić się ponownie przez podaną liczbę sekund.',
           'CRL ignoruje własne wiadomości. Jeśli listener mimo to uruchomi się więcej niż 20 razy w ciągu 10 sekund, zostanie wyłączony, a MG dostanie powiadomienie.',
@@ -9534,6 +10031,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Que dados as verificações consideram',
       cooldown: 'Segundos de espera antes de voltar a ser acionado - 0 para nenhum',
       speaker: 'Enviar comandos como',
+      buttons: 'Estilo dos botões',
+      hide: 'Ocultar aos jogadores os comandos dos botões',
     },
     choices: {
       critOrFumble: 'Crítico ou falha crítica',
@@ -9553,6 +10052,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Definição predefinida',
         crl: 'CRL',
         roller: 'Quem lançou',
+      },
+      buttons: {
+        roll20: 'Roll20 (rosa)',
+        crl: 'CRL (escuro)',
       },
     },
     results: {
@@ -9578,6 +10081,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Tempo de espera',
       stop: 'Parar após este',
       speaker: 'Enviar como',
+      buttons: 'Estilo dos botões',
+      hide: 'Ocultar os comandos dos botões',
       commands: 'Comandos',
     },
     settings: {
@@ -9588,6 +10093,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Enviar comandos como',
         desc: 'Como são enviados os comandos dos ouvintes, salvo indicação em contrário do ouvinte: como CRL, ou como a personagem (ou jogador) cuja mensagem o acionou.',
+      },
+      buttonStyle: {
+        label: 'Estilo dos botões',
+        desc: 'O aspeto dos botões [label](!command) nos comandos dos ouvintes, salvo indicação em contrário do ouvinte: o rosa do próprio Roll20 ou o estilo escuro do CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Ocultar os comandos dos botões',
+        desc: 'Oculta aos jogadores o comando de um botão e qualquer total de dano que este contenha. Os sussurros ao Mestre não mudam.',
       },
       listenToMods: {
         label: 'Ouvir outros mods',
@@ -9681,6 +10194,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'O valor "{value}" não é válido para --dice.',
       badCooldown: 'O valor "{value}" não é válido para --cooldown.',
       badSpeaker: 'O valor "{value}" não é válido para --speaker.',
+      badButtons: 'O valor "{value}" não é válido para --buttons.',
+      badHide: 'O valor "{value}" não é válido para --hide.',
+      buttonGone: 'Este botão é demasiado antigo para ser utilizado.',
       noStore: 'Não foi possível criar a personagem de armazenamento.',
       badSetting: 'Definição desconhecida "{key}".',
       badSettingValue: 'O valor "{value}" não é válido para {key}.',
@@ -9689,7 +10205,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Peça ao seu Mestre que configure ouvintes por si.',
       unknownCommand: 'Escreva !crl help para ver todos os comandos.',
       badOption:
-        'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
+        'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands.',
       notFound: 'Escreva !crl para ver a lista de ouvintes.',
       nameInvalid:
         'Utilize até {max} caracteres, sem estes: | { } [ ] \\ @ % # ? ~ nem "--", e não comece por "-".',
@@ -9703,6 +10219,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Utilize auto, any ou um tamanho de dado como 20 ou d20.',
       badCooldown: 'Utilize um número inteiro de segundos entre 0 e 3600.',
       badSpeaker: 'Utilize default, crl ou roller.',
+      badButtons: 'Utilize default, roll20 ou crl.',
+      badHide: 'Utilize default, on ou off.',
+      buttonGone:
+        'O CRL guarda os últimos {count} botões ocultos. Repita o lançamento para obter um novo.',
       badSetting: 'As definições são: {keys}.',
       noStore: 'Verifique se há erros na consola da API e reinicie a sandbox.',
     },
@@ -9710,7 +10230,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Mostra a lista de ouvintes.',
       new: 'Cria um ouvinte. Pode acrescentar opções logo de seguida.',
       show: 'Mostra um ouvinte e as suas definições, com botões para as alterar.',
-      edit: 'Altera um ouvinte. Deixe um valor vazio (ou use -) para o limpar.',
+      edit: 'Altera um ouvinte. Deixe um filtro vazio (ou use -) para o limpar.',
       commands:
         'Substitui os comandos de um ouvinte. É usado tudo o que vem depois de --commands, por isso coloque esta opção no fim.',
       enable: 'Liga ou desliga um ouvinte.',
@@ -9727,9 +10247,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Mostra esta lista.',
       optionsTitle: 'Opções',
       options:
-        'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. Pode usar nomes em vez de IDs.',
+        'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands. Pode usar nomes em vez de IDs.',
       placeholders:
-        'Os comandos podem utilizar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+        'Os comandos podem utilizar ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
       handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
     },
     store: {
@@ -9836,7 +10356,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opções do ouvinte',
         intro:
-          'Acrescente-as a !crl new ou !crl edit. Deixe um valor vazio, ou use -, para o limpar. --commands tem de vir em último lugar.',
+          'Acrescente-as a !crl new ou !crl edit. Deixe um filtro vazio, ou use -, para o limpar. --commands tem de vir em último lugar.',
         colOption: 'Opção',
         colDesc: 'Significado',
         templates:
@@ -9858,6 +10378,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Segundos até o ouvinte poder voltar a ser acionado.',
         stop: 'on para deixar de verificar os ouvintes seguintes quando este for acionado.',
         speaker: 'default, crl ou roller.',
+        buttons: 'O aspeto dos botões [label](!command): default, roll20 (rosa) ou crl (escuro).',
+        hide: 'on para ocultar aos jogadores os comandos dos botões, off para os deixar visíveis, ou default.',
         enabled: 'on ou off.',
         name: 'Muda o nome do ouvinte.',
         commands: 'Os comandos a executar. Separe as linhas com \\\\.',
@@ -9869,7 +10391,13 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Substituído por',
         who: 'O nome apresentado no chat.',
         character: 'O nome da personagem no modelo de lançamento, ou o nome apresentado no chat.',
+        characterid:
+          'O ID da personagem que fez o lançamento, para quando várias personagens têm o mesmo nome. Vazio quando a ficha indica apenas um nome e este pode corresponder a mais do que uma personagem.',
         player: 'O nome de apresentação do jogador.',
+        playerid:
+          'O ID do jogador que fez o lançamento. Vazio quando o lançamento foi feito por outro mod.',
+        rollid:
+          'Um código que é novo cada vez que o ouvinte é acionado, e o mesmo em todos os seus comandos. O SmartAoE usa-o para aceitar só o primeiro clique.',
         template: 'O nome do modelo de lançamento.',
         total: 'O total do lançamento que correspondeu (ou do primeiro lançamento).',
         natural: 'O d20 natural (ou o primeiro dado) desse lançamento.',
@@ -9886,6 +10414,11 @@ const CustomizableRollListenerMod = (() => {
           'Cada linha é enviada como uma mensagem de chat separada, exceto um bloco {{ … }} distribuído por várias linhas (um modelo de lançamento ou um script do ScriptCards), que é mantido junto.',
           'Os comandos são enviados como CRL, ou como a personagem que lançou, conforme definido em cada ouvinte ou nas definições. Os outros mods veem os comandos enviados pelo CRL como vindos da API.',
           'Os comandos podem usar lançamentos em linha, modelos de lançamento, @{Character|attribute} e %{Character|ability}. As referências ao token selecionado (@{selected|…}) e as consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
+          'Os botões escrevem-se [label](!command). Estilo dos botões mostra-os no rosa do Roll20 ou no estilo escuro do CRL.',
+          'Ocultar os comandos dos botões impede os jogadores de lerem o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, por isso não inclua nele ${total} se quiser manter o total em segredo. O lançamento da própria ficha não muda. As consultas, @{selected|…} e @{target|…} continuam a funcionar no comando se forem escritos com &#64; em vez de @ e &#63; em vez de ?.',
+          'É o próprio CRL que envia um comando oculto, por isso os outros mods veem-no como vindo da API e não do jogador. Para o SmartAoE, acrescente --selectedID|${characterid} --playerID|${playerid}.',
+          'Quando o jogador e o Mestre recebem um botão cada um, ambos funcionam. Para o SmartAoE 1.5.0 ou posterior, acrescente --once|${rollid} aos dois: o primeiro clique coloca o efeito, e quem clicar depois é avisado de que o botão já não está disponível.',
+          'Quando o jogador que fez o lançamento é um Mestre, um sussurro a esse jogador é omitido se um sussurro a gm disser o mesmo ou tiver os mesmos botões.',
           'Os ouvintes são verificados por ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
           'O tempo de espera impede que um ouvinte volte a ser acionado durante esse número de segundos.',
           'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o Mestre é avisado.',
@@ -10025,6 +10558,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Quais dados as verificações consideram',
       cooldown: 'Segundos de espera antes de acionar novamente - 0 para nenhum',
       speaker: 'Enviar comandos como',
+      buttons: 'Estilo dos botões',
+      hide: 'Ocultar dos jogadores os comandos dos botões',
     },
     choices: {
       critOrFumble: 'Crítico ou falha crítica',
@@ -10044,6 +10579,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Configuração padrão',
         crl: 'CRL',
         roller: 'Quem rolou',
+      },
+      buttons: {
+        roll20: 'Roll20 (rosa)',
+        crl: 'CRL (escuro)',
       },
     },
     results: {
@@ -10069,6 +10608,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Recarga',
       stop: 'Parar após este',
       speaker: 'Enviar como',
+      buttons: 'Estilo dos botões',
+      hide: 'Ocultar os comandos dos botões',
       commands: 'Comandos',
     },
     settings: {
@@ -10079,6 +10620,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Enviar comandos como',
         desc: 'Como os comandos dos ouvintes são enviados, a menos que o ouvinte defina outra coisa: como CRL, ou como o personagem (ou jogador) cuja mensagem o acionou.',
+      },
+      buttonStyle: {
+        label: 'Estilo dos botões',
+        desc: 'A aparência dos botões [label](!command) nos comandos dos ouvintes, a menos que o ouvinte defina outra coisa: o rosa do próprio Roll20 ou o estilo escuro do CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Ocultar os comandos dos botões',
+        desc: 'Oculta dos jogadores o comando de um botão e qualquer total de dano contido nele. Os sussurros ao Mestre não mudam.',
       },
       listenToMods: {
         label: 'Ouvir outros mods',
@@ -10172,6 +10721,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'O valor "{value}" não é válido para --dice.',
       badCooldown: 'O valor "{value}" não é válido para --cooldown.',
       badSpeaker: 'O valor "{value}" não é válido para --speaker.',
+      badButtons: 'O valor "{value}" não é válido para --buttons.',
+      badHide: 'O valor "{value}" não é válido para --hide.',
+      buttonGone: 'Este botão é antigo demais para ser usado.',
       noStore: 'Não foi possível criar o personagem de armazenamento.',
       badSetting: 'Configuração desconhecida "{key}".',
       badSettingValue: 'O valor "{value}" não é válido para {key}.',
@@ -10180,7 +10732,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Peça ao seu Mestre para configurar ouvintes para você.',
       unknownCommand: 'Digite !crl help para ver todos os comandos.',
       badOption:
-        'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
+        'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands.',
       notFound: 'Digite !crl para ver a lista de ouvintes.',
       nameInvalid:
         'Use até {max} caracteres, sem estes: | { } [ ] \\ @ % # ? ~ ou "--", e não comece com "-".',
@@ -10193,6 +10745,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Use auto, any ou um tamanho de dado como 20 ou d20.',
       badCooldown: 'Use um número inteiro de segundos de 0 a 3600.',
       badSpeaker: 'Use default, crl ou roller.',
+      badButtons: 'Use default, roll20 ou crl.',
+      badHide: 'Use default, on ou off.',
+      buttonGone:
+        'O CRL guarda os últimos {count} botões ocultos. Refaça a rolagem para obter um novo.',
       badSetting: 'As configurações são: {keys}.',
       noStore: 'Procure erros no console da API e reinicie o sandbox.',
     },
@@ -10200,7 +10756,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Mostra a lista de ouvintes.',
       new: 'Cria um ouvinte. As opções podem ser adicionadas na hora.',
       show: 'Mostra um ouvinte e suas configurações, com botões para alterá-las.',
-      edit: 'Altera um ouvinte. Deixe um valor vazio (ou use -) para limpá-lo.',
+      edit: 'Altera um ouvinte. Deixe um filtro vazio (ou use -) para limpá-lo.',
       commands:
         'Substitui os comandos de um ouvinte. Tudo depois de --commands é usado, então coloque essa opção por último.',
       enable: 'Liga ou desliga um ouvinte.',
@@ -10218,9 +10774,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Mostra esta lista.',
       optionsTitle: 'Opções',
       options:
-        'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands. É possível usar nomes em vez de IDs.',
+        'Opções: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name e --commands. É possível usar nomes em vez de IDs.',
       placeholders:
-        'Os comandos podem usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
+        'Os comandos podem usar ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} e ${field:name}.',
       handouts: 'O folheto "{help}" explica tudo; o folheto "{deck}" tem botões.',
     },
     store: {
@@ -10327,7 +10883,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opções do ouvinte',
         intro:
-          'Adicione-as a !crl new ou !crl edit. Deixe um valor vazio, ou use -, para limpá-lo. --commands deve vir por último.',
+          'Adicione-as a !crl new ou !crl edit. Deixe um filtro vazio, ou use -, para limpá-lo. --commands deve vir por último.',
         colOption: 'Opção',
         colDesc: 'Significado',
         templates:
@@ -10349,6 +10905,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Segundos até o ouvinte poder ser acionado de novo.',
         stop: 'on para parar de verificar os ouvintes seguintes quando este for acionado.',
         speaker: 'default, crl ou roller.',
+        buttons:
+          'A aparência dos botões [label](!command): default, roll20 (rosa) ou crl (escuro).',
+        hide: 'on para ocultar dos jogadores os comandos dos botões, off para deixá-los visíveis, ou default.',
         enabled: 'on ou off.',
         name: 'Renomeia o ouvinte.',
         commands: 'Os comandos a executar. Separe as linhas com \\\\.',
@@ -10360,7 +10919,13 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Substituído por',
         who: 'O nome mostrado no chat.',
         character: 'O nome do personagem no modelo de rolagem, ou o nome mostrado no chat.',
+        characterid:
+          'O ID do personagem que fez a rolagem, para quando vários personagens têm o mesmo nome. Vazio quando a ficha informa apenas um nome e ele pode corresponder a mais de um personagem.',
         player: 'O nome de exibição do jogador.',
+        playerid:
+          'O ID do jogador que fez a rolagem. Vazio quando a rolagem foi feita por outro mod.',
+        rollid:
+          'Um código que é novo cada vez que o ouvinte é acionado, e o mesmo em todos os comandos dele. O SmartAoE o usa para aceitar só o primeiro clique.',
         template: 'O nome do modelo de rolagem.',
         total: 'O total da rolagem que correspondeu (ou da primeira rolagem).',
         natural: 'O d20 natural (ou o primeiro dado) dessa rolagem.',
@@ -10377,6 +10942,11 @@ const CustomizableRollListenerMod = (() => {
           'Cada linha é enviada como uma mensagem de chat separada, exceto um bloco {{ … }} distribuído em várias linhas (um modelo de rolagem ou um script do ScriptCards), que é mantido junto.',
           'Os comandos são enviados como CRL, ou como o personagem que rolou, conforme definido em cada ouvinte ou nas configurações. Outros mods veem os comandos enviados pelo CRL como vindos da API.',
           'Os comandos podem usar rolagens em linha, modelos de rolagem, @{Character|attribute} e %{Character|ability}. Referências ao token selecionado (@{selected|…}) e consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
+          'Os botões são escritos como [label](!command). Estilo dos botões os mostra no rosa do Roll20 ou no estilo escuro do CRL.',
+          'Ocultar os comandos dos botões impede que os jogadores leiam o que um botão faz: o botão leva apenas um código e o CRL guarda o comando. O texto do botão continua visível, então não inclua ${total} nele se quiser manter o total em segredo. A rolagem da própria ficha não muda. Consultas, @{selected|…} e @{target|…} continuam funcionando no comando se forem escritos com &#64; no lugar de @ e &#63; no lugar de ?.',
+          'O próprio CRL envia um comando oculto, então outros mods o veem como vindo da API e não do jogador. Para o SmartAoE, adicione --selectedID|${characterid} --playerID|${playerid}.',
+          'Quando o jogador e o Mestre recebem um botão cada um, os dois funcionam. Para o SmartAoE 1.5.0 ou posterior, adicione --once|${rollid} aos dois: o primeiro clique coloca o efeito, e quem clicar depois é avisado de que o botão não está mais disponível.',
+          'Quando o jogador que fez a rolagem é um Mestre, um sussurro para esse jogador é omitido se um sussurro para gm disser o mesmo ou tiver os mesmos botões.',
           'Os ouvintes são verificados em ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
           'A recarga impede que um ouvinte seja acionado de novo durante esse número de segundos.',
           'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o Mestre é avisado.',
@@ -10517,6 +11087,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Какие кубики проверяются',
       cooldown: 'Сколько секунд ждать до повторного срабатывания — 0 без перезарядки',
       speaker: 'Отправлять команды от имени',
+      buttons: 'Стиль кнопок',
+      hide: 'Скрывать команды кнопок от игроков',
     },
     choices: {
       critOrFumble: 'Критический успех или провал',
@@ -10536,6 +11108,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Как в настройках',
         crl: 'CRL',
         roller: 'Бросающий',
+      },
+      buttons: {
+        roll20: 'Roll20 (розовый)',
+        crl: 'CRL (тёмный)',
       },
     },
     results: {
@@ -10561,6 +11137,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Перезарядка',
       stop: 'Остановиться на этом',
       speaker: 'От имени',
+      buttons: 'Стиль кнопок',
+      hide: 'Скрывать команды кнопок',
       commands: 'Команды',
     },
     settings: {
@@ -10571,6 +11149,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Отправлять команды от имени',
         desc: 'От чьего имени отправляются команды слушателей, если в слушателе не указано иное: CRL или персонаж (или игрок), чьё сообщение вызвало срабатывание.',
+      },
+      buttonStyle: {
+        label: 'Стиль кнопок',
+        desc: 'Как выглядят кнопки [label](!command) в командах слушателей, если в слушателе не указано иное: розовые, как в Roll20, или в тёмном стиле CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Скрывать команды кнопок',
+        desc: 'Игроки не увидят команду, спрятанную за кнопкой, и сумму урона в ней. Сообщения шёпотом мастеру не меняются.',
       },
       listenToMods: {
         label: 'Слушать другие моды',
@@ -10663,6 +11249,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Значение «{value}» недопустимо для --dice.',
       badCooldown: 'Значение «{value}» недопустимо для --cooldown.',
       badSpeaker: 'Значение «{value}» недопустимо для --speaker.',
+      badButtons: 'Значение «{value}» недопустимо для --buttons.',
+      badHide: 'Значение «{value}» недопустимо для --hide.',
+      buttonGone: 'Эта кнопка устарела, её уже нельзя использовать.',
       noStore: 'Не удалось создать персонажа-хранилище.',
       badSetting: 'Неизвестная настройка «{key}».',
       badSettingValue: 'Значение «{value}» недопустимо для {key}.',
@@ -10671,7 +11260,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Попросите мастера настроить для вас слушателей.',
       unknownCommand: 'Введите !crl help, чтобы увидеть все команды.',
       badOption:
-        'Доступные параметры: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name и --commands.',
+        'Доступные параметры: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name и --commands.',
       notFound: 'Введите !crl, чтобы увидеть список слушателей.',
       nameInvalid:
         'Не более {max} символов, без следующих: | { } [ ] \\ @ % # ? ~ и «--»; имя не должно начинаться с «-».',
@@ -10685,6 +11274,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Используйте auto, any или размер кубика, например 20 или d20.',
       badCooldown: 'Используйте целое число секунд от 0 до 3600.',
       badSpeaker: 'Используйте default, crl или roller.',
+      badButtons: 'Используйте default, roll20 или crl.',
+      badHide: 'Используйте default, on или off.',
+      buttonGone:
+        'CRL хранит только последние скрытые кнопки (не более {count}). Сделайте бросок ещё раз, чтобы получить новую.',
       badSetting: 'Настройки: {keys}.',
       noStore: 'Проверьте консоль API на наличие ошибок, затем перезапустите песочницу.',
     },
@@ -10692,7 +11285,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Показать список слушателей.',
       new: 'Создать слушателя. Параметры можно указать сразу.',
       show: 'Показать слушателя и его настройки с кнопками для их изменения.',
-      edit: 'Изменить слушателя. Оставьте значение пустым (или укажите -), чтобы очистить его.',
+      edit: 'Изменить слушателя. Оставьте фильтр пустым (или укажите -), чтобы очистить его.',
       commands:
         'Заменить команды слушателя. Используется всё, что идёт после --commands, поэтому ставьте его последним.',
       enable: 'Включить или выключить слушателя.',
@@ -10710,9 +11303,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Показать этот список.',
       optionsTitle: 'Параметры',
       options:
-        'Параметры: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name и --commands. Вместо ID можно указывать имена.',
+        'Параметры: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name и --commands. Вместо ID можно указывать имена.',
       placeholders:
-        'В командах можно использовать ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} и ${field:name}.',
+        'В командах можно использовать ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} и ${field:name}.',
       handouts:
         'В раздаточном материале «{help}» всё подробно объяснено, а в «{deck}» есть кнопки.',
     },
@@ -10819,7 +11412,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Параметры слушателя',
         intro:
-          'Добавляйте их к !crl new или !crl edit. Чтобы очистить значение, оставьте его пустым или укажите -. --commands должен идти последним.',
+          'Добавляйте их к !crl new или !crl edit. Чтобы очистить фильтр, оставьте его пустым или укажите -. --commands должен идти последним.',
         colOption: 'Параметр',
         colDesc: 'Значение',
         templates:
@@ -10841,6 +11434,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Сколько секунд должно пройти до повторного срабатывания слушателя.',
         stop: 'on — не проверять следующих слушателей, если сработал этот.',
         speaker: 'default, crl или roller.',
+        buttons:
+          'Как выглядят кнопки [label](!command): default, roll20 (розовые) или crl (тёмные).',
+        hide: 'on — скрыть от игроков команды кнопок, off — не скрывать, или default.',
         enabled: 'on или off.',
         name: 'Переименовывает слушателя.',
         commands: 'Выполняемые команды. Строки разделяются символами \\\\.',
@@ -10852,7 +11448,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Заменяется на',
         who: 'Имя, показанное в чате.',
         character: 'Имя персонажа из шаблона броска или имя, показанное в чате.',
+        characterid:
+          'ID персонажа, сделавшего бросок, на случай если у нескольких персонажей одинаковое имя. Пусто, если лист передаёт только имя, а оно может относиться к нескольким персонажам.',
         player: 'Отображаемое имя игрока.',
+        playerid: 'ID игрока, сделавшего бросок. Пусто, если бросок сделал другой мод.',
+        rollid:
+          'Код, который создаётся заново при каждом срабатывании слушателя и одинаков во всех его командах. По нему SmartAoE принимает только первое нажатие.',
         template: 'Имя шаблона броска.',
         total: 'Сумма подошедшего броска (или первого броска).',
         natural: 'Натуральный результат d20 (или первого кубика) этого броска.',
@@ -10869,6 +11470,11 @@ const CustomizableRollListenerMod = (() => {
           'Каждая строка отправляется отдельным сообщением в чат; исключение — блок {{ … }} на несколько строк (шаблон броска или скрипт ScriptCards), он отправляется целиком.',
           'Команды отправляются от имени CRL или бросавшего персонажа — как задано в слушателе или в настройках. Другие моды видят команды, отправленные CRL, как пришедшие от API.',
           'В командах можно использовать встроенные броски, шаблоны бросков, @{Character|attribute} и %{Character|ability}. Ссылки на выбранный токен (@{selected|…}) и запросы (?{…}) не работают, потому что спрашивать некого.',
+          'Кнопки записываются как [label](!command). Настройка «Стиль кнопок» делает их розовыми, как в Roll20, или тёмными, в стиле CRL.',
+          'Настройка «Скрывать команды кнопок» не даёт игрокам прочитать, что делает кнопка: в кнопке остаётся только код, а команду хранит CRL. Надпись по-прежнему видна, поэтому не вставляйте в неё ${total}, если сумма должна остаться в тайне. Сам бросок листа не меняется. Запросы, @{selected|…} и @{target|…} в команде по-прежнему работают, если вместо @ написать &#64;, а вместо ? — &#63;.',
+          'Скрытую команду отправляет сам CRL, поэтому другие моды видят её как пришедшую от API, а не от игрока. Для SmartAoE добавьте --selectedID|${characterid} --playerID|${playerid}.',
+          'Если и игрок, и мастер получают по кнопке, работают обе. Для SmartAoE 1.5.0 или новее добавьте к обеим --once|${rollid}: первое нажатие разместит эффект, а нажавший позже получит сообщение, что кнопка больше недоступна.',
+          'Если бросавший игрок — мастер, шёпот этому игроку не отправляется, когда шёпот для gm содержит то же самое или те же кнопки.',
           'Слушатели проверяются по порядку. Слушатель с включённым «Остановиться на этом» не даёт следующим слушателям сработать на то же сообщение.',
           'Перезарядка не даёт слушателю сработать повторно в течение указанного числа секунд.',
           'CRL не реагирует на собственные сообщения. Если слушатель всё же срабатывает больше 20 раз за 10 секунд, он выключается, а мастер получает уведомление.',
@@ -11010,6 +11616,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Qué dados miran las comprobaciones',
       cooldown: 'Segundos de espera antes de volver a activarse - 0 para ninguno',
       speaker: 'Enviar comandos como',
+      buttons: 'Estilo de los botones',
+      hide: 'Ocultar a los jugadores los comandos de los botones',
     },
     choices: {
       critOrFumble: 'Crítico o pifia',
@@ -11029,6 +11637,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Ajuste por defecto',
         crl: 'CRL',
         roller: 'Quien tira',
+      },
+      buttons: {
+        roll20: 'Roll20 (rosa)',
+        crl: 'CRL (oscuro)',
       },
     },
     results: {
@@ -11054,6 +11666,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Enfriamiento',
       stop: 'Detenerse tras este',
       speaker: 'Enviar como',
+      buttons: 'Estilo de los botones',
+      hide: 'Ocultar los comandos de los botones',
       commands: 'Comandos',
     },
     settings: {
@@ -11064,6 +11678,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Enviar comandos como',
         desc: 'Como quién se envían los comandos de los oyentes, salvo que un oyente indique otra cosa: CRL, o el personaje (o jugador) cuyo mensaje lo activó.',
+      },
+      buttonStyle: {
+        label: 'Estilo de los botones',
+        desc: 'Aspecto de los botones [label](!command) en los comandos de los oyentes, salvo que un oyente indique otra cosa: el rosa propio de Roll20 o el estilo oscuro de CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Ocultar los comandos de los botones',
+        desc: 'Oculta a los jugadores el comando de un botón y cualquier total de daño que contenga. Los susurros al DJ no cambian.',
       },
       listenToMods: {
         label: 'Escuchar a otros mods',
@@ -11156,6 +11778,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'El valor "{value}" no es válido para --dice.',
       badCooldown: 'El valor "{value}" no es válido para --cooldown.',
       badSpeaker: 'El valor "{value}" no es válido para --speaker.',
+      badButtons: 'El valor "{value}" no es válido para --buttons.',
+      badHide: 'El valor "{value}" no es válido para --hide.',
+      buttonGone: 'Este botón es demasiado antiguo para usarlo.',
       noStore: 'No se pudo crear el personaje de almacenamiento.',
       badSetting: 'Ajuste desconocido "{key}".',
       badSettingValue: 'El valor "{value}" no es válido para {key}.',
@@ -11164,7 +11789,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Pide a tu DJ que configure los oyentes por ti.',
       unknownCommand: 'Escribe !crl help para ver todos los comandos.',
       badOption:
-        'Las opciones son --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name y --commands.',
+        'Las opciones son --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name y --commands.',
       notFound: 'Escribe !crl para ver la lista de oyentes.',
       nameInvalid:
         'Usa hasta {max} caracteres, sin estos: | { } [ ] \\ @ % # ? ~ ni "--", y no empieces por "-".',
@@ -11177,6 +11802,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Usa auto, any o un tamaño de dado como 20 o d20.',
       badCooldown: 'Usa un número entero de segundos entre 0 y 3600.',
       badSpeaker: 'Usa default, crl o roller.',
+      badButtons: 'Usa default, roll20 o crl.',
+      badHide: 'Usa default, on u off.',
+      buttonGone:
+        'CRL guarda los últimos {count} botones ocultos. Repite la tirada para obtener uno nuevo.',
       badSetting: 'Los ajustes son: {keys}.',
       noStore: 'Revisa si hay errores en la consola de la API y reinicia el sandbox.',
     },
@@ -11184,7 +11813,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Muestra la lista de oyentes.',
       new: 'Crea un oyente. Puedes añadir opciones directamente.',
       show: 'Muestra un oyente y sus ajustes, con botones para cambiarlos.',
-      edit: 'Cambia un oyente. Deja un valor vacío (o usa -) para borrarlo.',
+      edit: 'Cambia un oyente. Deja un filtro vacío (o usa -) para borrarlo.',
       commands:
         'Sustituye los comandos de un oyente. Se usa todo lo que va después de --commands, así que ponlo al final.',
       enable: 'Activa o desactiva un oyente.',
@@ -11201,9 +11830,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Muestra esta lista.',
       optionsTitle: 'Opciones',
       options:
-        'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
+        'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
       placeholders:
-        'Los comandos pueden usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
+        'Los comandos pueden usar ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
       handouts: 'El documento "{help}" lo explica todo; el documento "{deck}" tiene botones.',
     },
     store: {
@@ -11310,7 +11939,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Opciones del oyente',
         intro:
-          'Añádelas a !crl new o !crl edit. Deja un valor vacío, o usa -, para borrarlo. --commands debe ir al final.',
+          'Añádelas a !crl new o !crl edit. Deja un filtro vacío, o usa -, para borrarlo. --commands debe ir al final.',
         colOption: 'Opción',
         colDesc: 'Significado',
         templates:
@@ -11332,6 +11961,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Segundos antes de que el oyente pueda volver a activarse.',
         stop: 'on para dejar de comprobar los oyentes siguientes cuando este se active.',
         speaker: 'default, crl o roller.',
+        buttons: 'Aspecto de los botones [label](!command): default, roll20 (rosa) o crl (oscuro).',
+        hide: 'on para ocultar a los jugadores los comandos de los botones, off para dejarlos a la vista, o default.',
         enabled: 'on u off.',
         name: 'Cambia el nombre del oyente.',
         commands: 'Los comandos que se ejecutan. Separa las líneas con \\\\.',
@@ -11344,7 +11975,13 @@ const CustomizableRollListenerMod = (() => {
         who: 'El nombre que se muestra en el chat.',
         character:
           'El nombre del personaje de la plantilla de tirada, o el nombre que se muestra en el chat.',
+        characterid:
+          'El ID del personaje que hizo la tirada, para cuando varios personajes comparten nombre. Queda vacío si la hoja solo da un nombre y este podría corresponder a más de un personaje.',
         player: 'El nombre visible del jugador.',
+        playerid:
+          'El ID del jugador que hizo la tirada. Queda vacío si la tirada la hizo otro mod.',
+        rollid:
+          'Un código que es nuevo cada vez que se activa el oyente, y el mismo en todos sus comandos. SmartAoE lo usa para aceptar solo el primer clic.',
         template: 'El nombre de la plantilla de tirada.',
         total: 'El total de la tirada que coincidió (o de la primera tirada).',
         natural: 'El d20 natural (o el primer dado) de esa tirada.',
@@ -11361,6 +11998,11 @@ const CustomizableRollListenerMod = (() => {
           'Cada línea se envía como un mensaje de chat independiente, salvo un bloque {{ … }} repartido en varias líneas (una plantilla de tirada o un script de ScriptCards), que se mantiene unido.',
           'Los comandos se envían como CRL o como el personaje que tiró, según lo que indique cada oyente o los ajustes. Otros mods ven los comandos enviados por CRL como procedentes de la API.',
           'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias a la ficha seleccionada (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
+          'Los botones se escriben [label](!command). Estilo de los botones los muestra en el rosa de Roll20 o en el estilo oscuro de CRL.',
+          'Ocultar los comandos de los botones impide que los jugadores lean lo que hace un botón: el botón solo lleva un código y CRL guarda el comando. La etiqueta se sigue viendo, así que no pongas ${total} en ella si quieres mantener el total en secreto. La tirada de la propia hoja no cambia. Las consultas, @{selected|…} y @{target|…} siguen funcionando en el comando si se escriben con &#64; en lugar de @ y &#63; en lugar de ?.',
+          'CRL envía por sí mismo los comandos ocultos, así que otros mods los ven como procedentes de la API y no del jugador. Para SmartAoE, añade --selectedID|${characterid} --playerID|${playerid}.',
+          'Cuando el jugador y el DJ reciben un botón cada uno, ambos funcionan. Para SmartAoE 1.5.0 o posterior, añade --once|${rollid} a los dos: el primer clic coloca el efecto, y a quien haga clic después se le avisa de que el botón ya no está disponible.',
+          'Cuando el jugador que tiró es un DJ, se omite un susurro a ese jugador si un susurro a gm dice lo mismo o tiene los mismos botones.',
           'Los oyentes se comprueban en orden. Un oyente con Detenerse tras este impide que los oyentes siguientes se activen con el mismo mensaje.',
           'El enfriamiento impide que un oyente vuelva a activarse durante esos segundos.',
           'CRL ignora sus propios mensajes. Si aun así un oyente se activa más de 20 veces en 10 segundos, se desactiva y se avisa al DJ.',
@@ -11500,6 +12142,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Vilka tärningar kontrollerna tittar på',
       cooldown: 'Sekunder att vänta innan den kan utlösas igen - 0 för ingen väntan',
       speaker: 'Skicka kommandon som',
+      buttons: 'Knappstil',
+      hide: 'Dölj knappkommandon för spelare',
     },
     choices: {
       critOrFumble: 'Kritiskt eller fummel',
@@ -11520,6 +12164,7 @@ const CustomizableRollListenerMod = (() => {
         crl: 'CRL',
         roller: 'Den som slog',
       },
+      buttons: { roll20: 'Roll20 (rosa)', crl: 'CRL (mörk)' },
     },
     results: {
       crit: 'Kritiskt',
@@ -11544,6 +12189,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Väntetid',
       stop: 'Stoppa efter denna',
       speaker: 'Skicka som',
+      buttons: 'Knappstil',
+      hide: 'Dölj knappkommandon',
       commands: 'Kommandon',
     },
     settings: {
@@ -11554,6 +12201,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Skicka kommandon som',
         desc: 'Vem lyssnarnas kommandon skickas som, om inte lyssnaren anger annat: CRL, eller karaktären (eller spelaren) vars meddelande utlöste den.',
+      },
+      buttonStyle: {
+        label: 'Knappstil',
+        desc: 'Hur [label](!command)-knappar i lyssnarnas kommandon ser ut, om inte lyssnaren anger annat: Roll20:s egen rosa eller CRL:s mörka stil.',
+      },
+      hideButtonCommands: {
+        label: 'Dölj knappkommandon',
+        desc: 'Håller kommandot bakom en knapp, och en eventuell skadesumma i det, dolt för spelarna. Viskningar till SL:en ändras inte.',
       },
       listenToMods: {
         label: 'Lyssna på andra mods',
@@ -11645,6 +12300,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Värdet "{value}" är inte giltigt för --dice.',
       badCooldown: 'Värdet "{value}" är inte giltigt för --cooldown.',
       badSpeaker: 'Värdet "{value}" är inte giltigt för --speaker.',
+      badButtons: 'Värdet "{value}" är inte giltigt för --buttons.',
+      badHide: 'Värdet "{value}" är inte giltigt för --hide.',
+      buttonGone: 'Den här knappen är för gammal för att användas.',
       noStore: 'Lagringskaraktären kunde inte skapas.',
       badSetting: 'Okänd inställning "{key}".',
       badSettingValue: 'Värdet "{value}" är inte giltigt för {key}.',
@@ -11653,7 +12311,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Be din SL att ställa in lyssnare åt dig.',
       unknownCommand: 'Skriv !crl help för att se alla kommandon.',
       badOption:
-        'Alternativen är --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands.',
+        'Alternativen är --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name och --commands.',
       notFound: 'Skriv !crl för att se listan över lyssnare.',
       nameInvalid:
         'Använd högst {max} tecken, utan dessa: | { } [ ] \\ @ % # ? ~ eller "--", och börja inte med "-".',
@@ -11667,6 +12325,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Använd auto, any eller en tärningsstorlek som 20 eller d20.',
       badCooldown: 'Använd ett heltal sekunder från 0 till 3600.',
       badSpeaker: 'Använd default, crl eller roller.',
+      badButtons: 'Använd default, roll20 eller crl.',
+      badHide: 'Använd default, on eller off.',
+      buttonGone: 'CRL sparar de senaste {count} dolda knapparna. Slå igen för att få en ny.',
       badSetting: 'Inställningarna är: {keys}.',
       noStore: 'Kontrollera API-konsolen efter fel och starta sedan om sandlådan.',
     },
@@ -11674,7 +12335,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Visa listan över lyssnare.',
       new: 'Skapa en lyssnare. Alternativ kan anges direkt.',
       show: 'Visa en lyssnare och dess inställningar, med knappar för att ändra dem.',
-      edit: 'Ändra en lyssnare. Lämna ett värde tomt (eller använd -) för att rensa det.',
+      edit: 'Ändra en lyssnare. Lämna ett filter tomt (eller använd -) för att rensa det.',
       commands: 'Ersätt en lyssnares kommandon. Allt efter --commands används, så lägg det sist.',
       enable: 'Slå på eller av en lyssnare.',
       move: 'Flytta en lyssnare tidigare eller senare i den ordning lyssnarna kontrolleras.',
@@ -11690,9 +12351,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Visa den här listan.',
       optionsTitle: 'Alternativ',
       options:
-        'Alternativ: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands. Namn kan användas i stället för ID.',
+        'Alternativ: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name och --commands. Namn kan användas i stället för ID.',
       placeholders:
-        'Kommandon kan använda ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} och ${field:name}.',
+        'Kommandon kan använda ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} och ${field:name}.',
       handouts: 'Handouten "{help}" förklarar allt; handouten "{deck}" har knappar.',
     },
     store: {
@@ -11798,7 +12459,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Lyssnaralternativ',
         intro:
-          'Lägg till dessa i !crl new eller !crl edit. Lämna ett värde tomt, eller använd -, för att rensa det. --commands måste komma sist.',
+          'Lägg till dessa i !crl new eller !crl edit. Lämna ett filter tomt, eller använd -, för att rensa det. --commands måste komma sist.',
         colOption: 'Alternativ',
         colDesc: 'Betydelse',
         templates:
@@ -11820,6 +12481,8 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Sekunder innan lyssnaren kan utlösas igen.',
         stop: 'on för att sluta kontrollera senare lyssnare när denna utlöses.',
         speaker: 'default, crl eller roller.',
+        buttons: 'Hur [label](!command)-knappar ser ut: default, roll20 (rosa) eller crl (mörk).',
+        hide: 'on för att dölja kommandona bakom knappar för spelarna, off för att låta dem vara, eller default.',
         enabled: 'on eller off.',
         name: 'Byter namn på lyssnaren.',
         commands: 'Kommandona som ska köras. Skilj rader åt med \\\\.',
@@ -11831,7 +12494,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Ersätts med',
         who: 'Namnet som visas i chatten.',
         character: 'Karaktärsnamnet från slagmallen, eller namnet som visas i chatten.',
+        characterid:
+          'ID:t för karaktären som slog, för när flera karaktärer har samma namn. Tomt när formuläret bara anger ett namn och det kan gälla mer än en karaktär.',
         player: 'Spelarens visningsnamn.',
+        playerid: 'ID:t för spelaren som slog. Tomt när en annan Mod gjorde slaget.',
+        rollid:
+          'En kod som är ny varje gång lyssnaren utlöses och densamma i alla dess kommandon. SmartAoE använder den för att bara godta det första klicket.',
         template: 'Slagmallens namn.',
         total: 'Summan av slaget som matchade (eller det första slaget).',
         natural: 'Den naturliga d20:n (eller första tärningen) i det slaget.',
@@ -11848,6 +12516,11 @@ const CustomizableRollListenerMod = (() => {
           'Varje rad skickas som ett eget chattmeddelande, förutom att ett {{ … }}-block över flera rader (en slagmall eller ett ScriptCards-skript) hålls ihop.',
           'Kommandon skickas som CRL, eller som karaktären som slog, enligt lyssnarens inställning eller inställningarna. Andra mods ser kommandon som CRL skickar som om de kom från API:t.',
           'Kommandon kan använda inline-slag, slagmallar, @{Character|attribute} och %{Character|ability}. Referenser till markerad token (@{selected|…}) och frågor (?{…}) fungerar inte, eftersom det inte finns någon att fråga.',
+          'Knappar skrivs som [label](!command). Knappstil ritar dem i Roll20:s rosa eller i CRL:s mörka stil.',
+          'Dölj knappkommandon hindrar spelarna från att läsa vad en knapp gör: knappen innehåller bara en kod och CRL behåller kommandot. Knappens text syns fortfarande, så utelämna ${total} ur den för att hålla summan hemlig. Formulärets eget slag ändras inte. Frågor, @{selected|…} och @{target|…} i kommandot fungerar fortfarande när de skrivs med &#64; i stället för @ och &#63; i stället för ?.',
+          'CRL skickar själv ett dolt kommando, så andra Mods ser det som om det kom från API:t och inte från spelaren. För SmartAoE lägger du till --selectedID|${characterid} --playerID|${playerid}.',
+          'När spelaren och SL får varsin knapp fungerar båda. För SmartAoE 1.5.0 eller senare lägger du till --once|${rollid} i båda: det första klicket placerar effekten, och den som klickar senare får veta att knappen inte längre är tillgänglig.',
+          'När spelaren som slog är SL utelämnas en viskning till den spelaren om en viskning till gm säger samma sak eller har samma knappar.',
           'Lyssnarna kontrolleras i ordning. En lyssnare med Stoppa efter denna hindrar senare lyssnare från att utlösas av samma meddelande.',
           'En väntetid hindrar en lyssnare från att utlösas igen under så många sekunder.',
           'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och SL:en meddelas.',
@@ -11987,6 +12660,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Kontrollerin baktığı zarlar',
       cooldown: 'Yeniden tetiklenmeden önce beklenecek saniye - beklemesiz için 0',
       speaker: 'Komutlar kimin adına gönderilsin',
+      buttons: 'Düğme stili',
+      hide: 'Düğme komutlarını oyunculardan gizle',
     },
     choices: {
       critOrFumble: 'Kritik başarı veya kritik başarısızlık',
@@ -12006,6 +12681,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Varsayılan ayar',
         crl: 'CRL',
         roller: 'Atışı yapan',
+      },
+      buttons: {
+        roll20: 'Roll20 (pembe)',
+        crl: 'CRL (koyu)',
       },
     },
     results: {
@@ -12031,6 +12710,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Bekleme süresi',
       stop: 'Bundan sonra dur',
       speaker: 'Kimin adına',
+      buttons: 'Düğme stili',
+      hide: 'Düğme komutlarını gizle',
       commands: 'Komutlar',
     },
     settings: {
@@ -12041,6 +12722,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Komutlar kimin adına gönderilir',
         desc: 'Dinleyici aksini belirtmedikçe dinleyici komutlarının kimin adına gönderileceği: CRL ya da mesajı dinleyiciyi tetikleyen karakter (veya oyuncu).',
+      },
+      buttonStyle: {
+        label: 'Düğme stili',
+        desc: "Dinleyici aksini belirtmedikçe dinleyici komutlarındaki [label](!command) düğmelerinin nasıl görüneceği: Roll20'nin kendi pembesi ya da CRL'nin koyu stili.",
+      },
+      hideButtonCommands: {
+        label: 'Düğme komutlarını gizle',
+        desc: "Düğmenin arkasındaki komutu ve içindeki hasar toplamını oyunculardan gizler. GM'ye giden fısıltılar değişmez.",
       },
       listenToMods: {
         label: 'Diğer modları dinle',
@@ -12131,6 +12820,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: '"{value}" değeri --dice için geçerli değil.',
       badCooldown: '"{value}" değeri --cooldown için geçerli değil.',
       badSpeaker: '"{value}" değeri --speaker için geçerli değil.',
+      badButtons: '"{value}" değeri --buttons için geçerli değil.',
+      badHide: '"{value}" değeri --hide için geçerli değil.',
+      buttonGone: 'Bu düğme artık kullanılamayacak kadar eski.',
       noStore: 'Depo karakteri oluşturulamadı.',
       badSetting: 'Bilinmeyen ayar "{key}".',
       badSettingValue: '"{value}" değeri {key} için geçerli değil.',
@@ -12139,7 +12831,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: "GM'inizden sizin için dinleyici ayarlamasını isteyin.",
       unknownCommand: 'Tüm komutları görmek için !crl help yazın.',
       badOption:
-        'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ve --commands.',
+        'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ve --commands.',
       notFound: 'Dinleyici listesini görmek için !crl yazın.',
       nameInvalid:
         'En fazla {max} karakter kullanın; şunları kullanmayın: | { } [ ] \\ @ % # ? ~ veya "--". Ad "-" ile başlamamalı.',
@@ -12153,6 +12845,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'auto, any veya 20 ya da d20 gibi bir zar boyutu kullanın.',
       badCooldown: '0 ile 3600 arasında tam sayı olarak saniye kullanın.',
       badSpeaker: 'default, crl veya roller kullanın.',
+      badButtons: 'default, roll20 veya crl kullanın.',
+      badHide: 'default, on veya off kullanın.',
+      buttonGone:
+        'CRL yalnızca son {count} gizli düğmeyi saklar. Yeni bir düğme için atışı tekrar yapın.',
       badSetting: 'Ayarlar: {keys}.',
       noStore:
         'API konsolunda hata olup olmadığını kontrol edin, ardından korumalı alanı yeniden başlatın.',
@@ -12161,7 +12857,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Dinleyici listesini gösterir.',
       new: 'Dinleyici oluşturur. Seçenekler hemen eklenebilir.',
       show: 'Bir dinleyiciyi ve ayarlarını, değiştirme düğmeleriyle birlikte gösterir.',
-      edit: 'Bir dinleyiciyi değiştirir. Temizlemek için değeri boş bırakın (veya - kullanın).',
+      edit: 'Bir dinleyiciyi değiştirir. Bir filtreyi temizlemek için boş bırakın (veya - kullanın).',
       commands:
         'Dinleyicinin komutlarını değiştirir. --commands sonrasındaki her şey kullanılır, bu yüzden en sona koyun.',
       enable: 'Bir dinleyiciyi açar veya kapatır.',
@@ -12179,9 +12875,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Bu listeyi gösterir.',
       optionsTitle: 'Seçenekler',
       options:
-        'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ve --commands. Kimlik yerine ad kullanılabilir.',
+        'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ve --commands. Kimlik yerine ad kullanılabilir.',
       placeholders:
-        'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
+        'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
       handouts: '"{help}" belgesi her şeyi açıklar; "{deck}" belgesinde düğmeler bulunur.',
     },
     store: {
@@ -12287,7 +12983,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Dinleyici Seçenekleri',
         intro:
-          'Bunları !crl new veya !crl edit komutlarına ekleyin. Bir değeri temizlemek için boş bırakın veya - kullanın. --commands en sonda olmalıdır.',
+          'Bunları !crl new veya !crl edit komutlarına ekleyin. Bir filtreyi temizlemek için boş bırakın veya - kullanın. --commands en sonda olmalıdır.',
         colOption: 'Seçenek',
         colDesc: 'Anlamı',
         templates:
@@ -12309,6 +13005,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Dinleyicinin yeniden tetiklenebilmesi için geçmesi gereken saniye.',
         stop: 'on: bu dinleyici tetiklenince sonraki dinleyiciler kontrol edilmez.',
         speaker: 'default, crl veya roller.',
+        buttons:
+          '[label](!command) düğmelerinin görünümü: default, roll20 (pembe) veya crl (koyu).',
+        hide: 'on: düğmelerin arkasındaki komutlar oyunculardan gizlenir; off: olduğu gibi bırakılır; default da kullanılabilir.',
         enabled: 'on veya off.',
         name: 'Dinleyiciyi yeniden adlandırır.',
         commands: 'Çalıştırılacak komutlar. Satırları \\\\ ile ayırın.',
@@ -12320,7 +13019,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Yerine gelen',
         who: 'Sohbette görünen ad.',
         character: 'Atış şablonundaki karakter adı veya sohbette görünen ad.',
+        characterid:
+          'Atışı yapan karakterin kimliği (ID); aynı adı taşıyan karakterler olduğunda kullanılır. Karakter sayfası yalnızca bir ad veriyorsa ve bu ad birden fazla karaktere ait olabilirse boş kalır.',
         player: 'Oyuncunun görünen adı.',
+        playerid: 'Atışı yapan oyuncunun kimliği (ID). Atışı başka bir mod yaptıysa boş kalır.',
+        rollid:
+          'Dinleyici her tetiklendiğinde yenilenen ve dinleyicinin tüm komutlarında aynı olan bir kod. SmartAoE bunu yalnızca ilk tıklamayı kabul etmek için kullanır.',
         template: 'Atış şablonunun adı.',
         total: 'Eşleşen atışın (veya ilk atışın) toplamı.',
         natural: "O atışın doğal d20'si (veya ilk zarı).",
@@ -12337,6 +13041,11 @@ const CustomizableRollListenerMod = (() => {
           'Her satır ayrı bir sohbet mesajı olarak gönderilir; yalnızca birkaç satıra yayılan bir {{ … }} bloğu (atış şablonu veya ScriptCards betiği) bir arada tutulur.',
           "Komutlar, dinleyicide veya ayarlarda belirlendiği gibi CRL adına ya da atışı yapan karakter adına gönderilir. Diğer modlar, CRL'nin gönderdiği komutları API'den gelmiş gibi görür.",
           'Komutlarda satır içi atışlar, atış şablonları, @{Character|attribute} ve %{Character|ability} kullanılabilir. Seçili token başvuruları (@{selected|…}) ve sorgular (?{…}) çalışmaz, çünkü soracak kimse yoktur.',
+          "Düğmeler [label](!command) biçiminde yazılır. Düğme stili, bunların Roll20'nin pembesiyle mi yoksa CRL'nin koyu stiliyle mi çizileceğini belirler.",
+          'Düğme komutlarını gizle seçeneği, oyuncuların bir düğmenin ne yaptığını okumasını engeller: düğmede yalnızca bir kod bulunur, komutu CRL saklar. Etiket yine görünür; toplamı gizli tutmak için etikette ${total} kullanmayın. Karakter sayfasının kendi atışı değişmez. Komuttaki sorgular, @{selected|…} ve @{target|…}, @ yerine &#64; ve ? yerine &#63; yazıldığında çalışmaya devam eder.',
+          "Gizli komutu CRL kendisi gönderir; bu yüzden diğer modlar onu oyuncudan değil, API'den gelmiş gibi görür. SmartAoE için --selectedID|${characterid} --playerID|${playerid} ekleyin.",
+          'Oyuncu ve GM birer düğme aldığında ikisi de çalışır. SmartAoE 1.5.0 veya sonraki sürümler için ikisine de --once|${rollid} ekleyin: efekti ilk tıklama yerleştirir, daha sonra tıklayana ise düğmenin artık kullanılamadığı bildirilir.',
+          'Atışı yapan oyuncu bir GM ise ve gm için gönderilen fısıltı aynı şeyi söylüyor ya da aynı düğmeleri içeriyorsa, o oyuncuya giden fısıltı gönderilmez.',
           'Dinleyiciler sırayla kontrol edilir. Bundan sonra dur seçeneği açık olan bir dinleyici, sonraki dinleyicilerin aynı mesajda tetiklenmesini engeller.',
           'Bekleme süresi, dinleyicinin o kadar saniye boyunca yeniden tetiklenmesini engeller.',
           "CRL kendi mesajlarını yok sayar. Bir dinleyici yine de 10 saniyede 20'den fazla tetiklenirse kapatılır ve GM bilgilendirilir.",
@@ -12477,6 +13186,8 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Які кубики перевіряються',
       cooldown: 'Скільки секунд чекати до повторного спрацювання — 0 без перезарядки',
       speaker: 'Надсилати команди від імені',
+      buttons: 'Стиль кнопок',
+      hide: 'Приховувати команди кнопок від гравців',
     },
     choices: {
       critOrFumble: 'Критичний успіх або провал',
@@ -12496,6 +13207,10 @@ const CustomizableRollListenerMod = (() => {
         default: 'Як у налаштуваннях',
         crl: 'CRL',
         roller: 'Той, хто кидав',
+      },
+      buttons: {
+        roll20: 'Roll20 (рожевий)',
+        crl: 'CRL (темний)',
       },
     },
     results: {
@@ -12521,6 +13236,8 @@ const CustomizableRollListenerMod = (() => {
       cooldown: 'Перезарядка',
       stop: 'Зупинитися на цьому',
       speaker: 'Від імені',
+      buttons: 'Стиль кнопок',
+      hide: 'Приховувати команди кнопок',
       commands: 'Команди',
     },
     settings: {
@@ -12531,6 +13248,14 @@ const CustomizableRollListenerMod = (() => {
       speaker: {
         label: 'Надсилати команди від імені',
         desc: 'Від чийого імені надсилаються команди слухачів, якщо в слухачі не вказано інше: CRL або персонаж (чи гравець), чиє повідомлення викликало спрацювання.',
+      },
+      buttonStyle: {
+        label: 'Стиль кнопок',
+        desc: 'Який вигляд мають кнопки [label](!command) у командах слухачів, якщо в слухачі не вказано інше: рожеві, як у Roll20, або в темному стилі CRL.',
+      },
+      hideButtonCommands: {
+        label: 'Приховувати команди кнопок',
+        desc: 'Гравці не побачать команду, сховану за кнопкою, і суму шкоди в ній. Повідомлення пошепки майстру не змінюються.',
       },
       listenToMods: {
         label: 'Слухати інші моди',
@@ -12623,6 +13348,9 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Значення «{value}» неприпустиме для --dice.',
       badCooldown: 'Значення «{value}» неприпустиме для --cooldown.',
       badSpeaker: 'Значення «{value}» неприпустиме для --speaker.',
+      badButtons: 'Значення «{value}» неприпустиме для --buttons.',
+      badHide: 'Значення «{value}» неприпустиме для --hide.',
+      buttonGone: 'Ця кнопка застаріла, її вже не можна використати.',
       noStore: 'Не вдалося створити персонажа-сховище.',
       badSetting: 'Невідоме налаштування «{key}».',
       badSettingValue: 'Значення «{value}» неприпустиме для {key}.',
@@ -12631,7 +13359,7 @@ const CustomizableRollListenerMod = (() => {
       gmOnly: 'Попросіть майстра налаштувати для вас слухачів.',
       unknownCommand: 'Введіть !crl help, щоб побачити всі команди.',
       badOption:
-        'Доступні параметри: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name і --commands.',
+        'Доступні параметри: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name і --commands.',
       notFound: 'Введіть !crl, щоб побачити список слухачів.',
       nameInvalid:
         'Не більше {max} символів, без таких: | { } [ ] \\ @ % # ? ~ і «--»; ім’я не повинно починатися з «-».',
@@ -12645,6 +13373,10 @@ const CustomizableRollListenerMod = (() => {
       badDice: 'Використовуйте auto, any або розмір кубика, наприклад 20 чи d20.',
       badCooldown: 'Використовуйте ціле число секунд від 0 до 3600.',
       badSpeaker: 'Використовуйте default, crl або roller.',
+      badButtons: 'Використовуйте default, roll20 або crl.',
+      badHide: 'Використовуйте default, on або off.',
+      buttonGone:
+        'CRL зберігає лише останні приховані кнопки (не більше {count}). Зробіть кидок ще раз, щоб отримати нову.',
       badSetting: 'Налаштування: {keys}.',
       noStore: 'Перевірте консоль API на наявність помилок, потім перезапустіть пісочницю.',
     },
@@ -12652,7 +13384,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Показати список слухачів.',
       new: 'Створити слухача. Параметри можна вказати одразу.',
       show: 'Показати слухача та його налаштування з кнопками для їх зміни.',
-      edit: 'Змінити слухача. Залиште значення порожнім (або вкажіть -), щоб очистити його.',
+      edit: 'Змінити слухача. Залиште фільтр порожнім (або вкажіть -), щоб очистити його.',
       commands:
         'Замінити команди слухача. Використовується все, що йде після --commands, тому ставте його останнім.',
       enable: 'Увімкнути або вимкнути слухача.',
@@ -12670,9 +13402,9 @@ const CustomizableRollListenerMod = (() => {
       help: 'Показати цей список.',
       optionsTitle: 'Параметри',
       options:
-        'Параметри: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name і --commands. Замість ID можна вказувати імена.',
+        'Параметри: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name і --commands. Замість ID можна вказувати імена.',
       placeholders:
-        'У командах можна використовувати ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} і ${field:name}.',
+        'У командах можна використовувати ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} і ${field:name}.',
       handouts: 'У роздатковому матеріалі «{help}» усе докладно пояснено, а в «{deck}» є кнопки.',
     },
     store: {
@@ -12777,7 +13509,7 @@ const CustomizableRollListenerMod = (() => {
       options: {
         heading: 'Параметри слухача',
         intro:
-          'Додавайте їх до !crl new або !crl edit. Щоб очистити значення, залиште його порожнім або вкажіть -. --commands має йти останнім.',
+          'Додавайте їх до !crl new або !crl edit. Щоб очистити фільтр, залиште його порожнім або вкажіть -. --commands має йти останнім.',
         colOption: 'Параметр',
         colDesc: 'Значення',
         templates:
@@ -12799,6 +13531,9 @@ const CustomizableRollListenerMod = (() => {
         cooldown: 'Скільки секунд має минути до повторного спрацювання слухача.',
         stop: 'on — не перевіряти наступних слухачів, якщо спрацював цей.',
         speaker: 'default, crl або roller.',
+        buttons:
+          'Який вигляд мають кнопки [label](!command): default, roll20 (рожеві) або crl (темні).',
+        hide: 'on — приховати від гравців команди кнопок, off — не приховувати, або default.',
         enabled: 'on або off.',
         name: 'Перейменовує слухача.',
         commands: 'Команди для виконання. Рядки розділяються символами \\\\.',
@@ -12810,7 +13545,12 @@ const CustomizableRollListenerMod = (() => {
         colDesc: 'Замінюється на',
         who: 'Ім’я, показане в чаті.',
         character: 'Ім’я персонажа з шаблону кидка або ім’я, показане в чаті.',
+        characterid:
+          'ID персонажа, який зробив кидок, — на випадок, коли кілька персонажів мають однакове ім’я. Порожньо, якщо аркуш передає лише ім’я і воно може належати кільком персонажам.',
         player: 'Відображуване ім’я гравця.',
+        playerid: 'ID гравця, який зробив кидок. Порожньо, якщо кидок зробив інший мод.',
+        rollid:
+          'Код, який створюється заново при кожному спрацьовуванні слухача й однаковий у всіх його командах. За ним SmartAoE приймає лише перше натискання.',
         template: 'Ім’я шаблону кидка.',
         total: 'Сума кидка, що підійшов (або першого кидка).',
         natural: 'Натуральний результат d20 (або першого кубика) цього кидка.',
@@ -12827,6 +13567,11 @@ const CustomizableRollListenerMod = (() => {
           'Кожен рядок надсилається окремим повідомленням у чат; виняток — блок {{ … }} на кілька рядків (шаблон кидка або скрипт ScriptCards), він надсилається цілим.',
           'Команди надсилаються від імені CRL або персонажа, який кидав, — як задано в слухачі чи в налаштуваннях. Інші моди бачать команди, надіслані CRL, як такі, що надійшли від API.',
           'У командах можна використовувати вбудовані кидки, шаблони кидків, @{Character|attribute} і %{Character|ability}. Посилання на вибраний токен (@{selected|…}) і запити (?{…}) не працюють, бо питати нікого.',
+          'Кнопки записуються як [label](!command). Налаштування «Стиль кнопок» робить їх рожевими, як у Roll20, або темними, у стилі CRL.',
+          'Налаштування «Приховувати команди кнопок» не дає гравцям прочитати, що робить кнопка: у кнопці лишається тільки код, а команду зберігає CRL. Напис і далі видно, тож не вставляйте в нього ${total}, якщо сума має лишитися таємною. Сам кидок аркуша не змінюється. Запити, @{selected|…} і @{target|…} у команді й далі працюють, якщо замість @ написати &#64;, а замість ? — &#63;.',
+          'Приховану команду надсилає сам CRL, тож інші моди бачать її як таку, що надійшла від API, а не від гравця. Для SmartAoE додайте --selectedID|${characterid} --playerID|${playerid}.',
+          'Якщо і гравець, і майстер отримують по кнопці, працюють обидві. Для SmartAoE 1.5.0 або новішої версії додайте до обох --once|${rollid}: перше натискання розмістить ефект, а той, хто натисне пізніше, отримає повідомлення, що кнопка більше недоступна.',
+          'Якщо гравець, який кидав, — майстер, шепіт цьому гравцеві не надсилається, коли шепіт для gm містить те саме або ті самі кнопки.',
           'Слухачі перевіряються по черзі. Слухач з увімкненим «Зупинитися на цьому» не дає наступним слухачам спрацювати на те саме повідомлення.',
           'Перезарядка не дає слухачу спрацювати повторно протягом указаної кількості секунд.',
           'CRL не реагує на власні повідомлення. Якщо слухач усе ж спрацьовує понад 20 разів за 10 секунд, його вимикають, а майстер отримує сповіщення.',
@@ -13898,6 +14643,7 @@ const CustomizableRollListenerMod = (() => {
         return true;
       }
       case 'enabled':
+      case 'hideButtonCommands':
       case 'listenToMods':
       case 'showReadyMessage': {
         const value = parseBoolean(raw);
@@ -13913,6 +14659,14 @@ const CustomizableRollListenerMod = (() => {
           return false;
         }
         config.speaker = value;
+        return true;
+      }
+      case 'buttonStyle': {
+        const value = toText(raw).toLowerCase();
+        if (!BUTTON_OPTIONS.includes(value)) {
+          return false;
+        }
+        config.buttonStyle = value;
         return true;
       }
       default:
@@ -14026,6 +14780,8 @@ const CustomizableRollListenerMod = (() => {
         : 0,
       stop: src.stop === true,
       speaker: LISTENER_SPEAKER_OPTIONS.includes(src.speaker) ? src.speaker : 'default',
+      buttons: LISTENER_BUTTON_OPTIONS.includes(src.buttons) ? src.buttons : 'default',
+      hide: LISTENER_HIDE_OPTIONS.includes(src.hide) ? src.hide : 'default',
     };
   }
 
@@ -14181,6 +14937,420 @@ const CustomizableRollListenerMod = (() => {
     }
     const value = parseStrictInt(toText(raw).replace(/s$/i, ''));
     return value === null || value < 0 || value > MAX_COOLDOWN_SECONDS ? null : value;
+  }
+
+  // Buttons in a listener's commands, written [label](!command): draws them in
+  // CRL's own style, and keeps their commands out of the players' sight.
+
+  // A chat button, read as Roll20 reads one: the command ends at the first ")".
+  const BUTTON = /\[([^[\]]+)\]\(([!~][^)]*)\)/g;
+
+  // Between the answers a hidden button sends back.
+  const ANSWER_SEPARATOR = ';;';
+
+  const BUTTON_STYLE = [
+    'display:inline-block',
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'border-radius:3px',
+    `color:${COLOR_TEXT}`,
+    'padding:2px 8px',
+    'margin:1px 0',
+    'text-decoration:none',
+    'font-weight:bold',
+  ].join(';');
+
+  /**
+   * Lists the buttons in a message.
+   *
+   * @param {string} text Message.
+   * @returns {string[]} Each button's command.
+   */
+  function buttonCommands(text) {
+    return Array.from(String(text).matchAll(BUTTON), (match) => match[2].trim());
+  }
+
+  /**
+   * Fills in a message's placeholders and draws its buttons as asked. The
+   * buttons are found before the placeholders are filled in, so text from a
+   * player's roll can never become a button of its own.
+   *
+   * @param {string} text Message from the listener's commands.
+   * @param {object} values Placeholder values.
+   * @param {{style?: string, hide?: boolean}} options Button style ('roll20' or
+   *        'crl') and whether to hide the commands.
+   * @returns {string} Message to send.
+   */
+  function renderMessage(text, values, { style = 'roll20', hide = false } = {}) {
+    // An API command's text belongs to the Mod it is for.
+    if (text.startsWith('!') || (style !== 'crl' && !hide)) {
+      return fillPlaceholders(text, values);
+    }
+    // The GM may see what a button does, and an unhidden one passes on the
+    // GM's selected token.
+    const hideHere = hide && !/^\/w(?:hisper)?\s+"?gm"?\s/i.test(text);
+    let out = '';
+    let from = 0;
+    for (const match of text.matchAll(BUTTON)) {
+      out += fillPlaceholders(text.slice(from, match.index), values);
+      out += drawButton(match[1], match[2], values, { style, hide: hideHere });
+      from = match.index + match[0].length;
+    }
+    return out + fillPlaceholders(text.slice(from), values);
+  }
+
+  /**
+   * Draws one button.
+   *
+   * @param {string} label Label, with placeholders.
+   * @param {string} command Command, with placeholders.
+   * @param {object} values Placeholder values.
+   * @param {{style: string, hide: boolean}} options Style, and whether to hide the command.
+   * @returns {string} Button for the message.
+   */
+  function drawButton(label, command, values, { style, hide }) {
+    const hidden = hide && command.startsWith('!') ? hideCommand(command, values) : null;
+    if (style !== 'crl') {
+      return `[${fillPlaceholders(label, values)}](${hidden ?? fillPlaceholders(command, values)})`;
+    }
+    const href = hidden ?? fillPlaceholders(quoteSafe(command), values, escapeAttr);
+    const text = fillPlaceholders(quoteSafe(label), values, escapeHtml);
+    return `<a href="${href}" style="${BUTTON_STYLE}">${text}</a>`;
+  }
+
+  /**
+   * Makes the GM's own text safe in HTML. Entities are left alone, because
+   * macros use them for characters Roll20 would act on.
+   *
+   * @param {string} text Text.
+   * @returns {string} Text without quotes or angle brackets.
+   */
+  function quoteSafe(text) {
+    return text.replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
+  /**
+   * Splits a command at the parts only the person clicking can answer: queries
+   * and references to the selected or target token.
+   *
+   * @param {string} command Command.
+   * @returns {{parts: string[], asks: string[]}} The text around the questions, and the questions.
+   */
+  function splitQuestions(command) {
+    const parts = [];
+    const asks = [];
+    let from = 0;
+    const start = /\?\{|@\{(?:selected|target)\|/gi;
+    for (let match = start.exec(command); match; match = start.exec(command)) {
+      const end = closingBrace(command, match.index + 1);
+      if (end < 0) {
+        break;
+      }
+      parts.push(command.slice(from, match.index));
+      asks.push(command.slice(match.index, end + 1));
+      from = end + 1;
+      start.lastIndex = from;
+    }
+    parts.push(command.slice(from));
+    return { parts, asks };
+  }
+
+  /**
+   * Finds the brace that closes another.
+   *
+   * @param {string} text Text.
+   * @param {number} open Position of the opening brace.
+   * @returns {number} Position, or -1 when it is never closed.
+   */
+  function closingBrace(text, open) {
+    let depth = 0;
+    for (let i = open; i < text.length; i += 1) {
+      if (text[i] === '{') {
+        depth += 1;
+      } else if (text[i] === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          return i;
+        }
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Keeps a button's command in state and returns the command its button runs
+   * instead, which says nothing about it. Only the questions stay in the
+   * button, because Roll20 has to ask them when it is clicked.
+   *
+   * @param {string} command Command, with placeholders.
+   * @param {object} values Placeholder values.
+   * @returns {string} The button's command, escaped for an attribute.
+   */
+  function hideCommand(command, values) {
+    const { parts, asks } = splitQuestions(decodeEntities(command));
+    const code = newCode();
+    const s = getState();
+    s.hiddenButtons = [
+      ...(Array.isArray(s.hiddenButtons) ? s.hiddenButtons : []),
+      { code, parts: parts.map((part) => fillPlaceholders(part, values)) },
+    ].slice(-MAX_HIDDEN_BUTTONS);
+    const questions = asks
+      .map((ask) => escapeAttr(fillPlaceholders(ask, values)).replaceAll('@', '&#64;'))
+      .join(` ${ANSWER_SEPARATOR} `);
+    return `${COMMAND} press ${code} ${questions}`.trim();
+  }
+
+  /**
+   * Runs the command behind a hidden button.
+   *
+   * @param {string} text Text after "press": the button's code, then the answers.
+   * @returns {boolean} False when CRL no longer has the button.
+   */
+  function pressButton(text) {
+    const [code] = text.split(/\s/, 1);
+    const buttons = getState().hiddenButtons;
+    const button = Array.isArray(buttons) ? buttons.find((b) => b.code === code) : null;
+    if (!button) {
+      return false;
+    }
+    // A reference typed as an answer would be looked up with the Mod's rights.
+    const answers = text
+      .slice(code.length)
+      .split(ANSWER_SEPARATOR)
+      .map((answer) => decodeEntities(toText(answer)).replaceAll(/[@%]\{/g, ''));
+    const command = button.parts.map((part, i) => (i === 0 ? part : (answers[i - 1] ?? '') + part));
+    sendChat(CRL_SPEAKER, command.join(''));
+    return true;
+  }
+
+  // Runs a matched listener's commands: fills in placeholders, works out who
+  // to send them as, applies cooldowns and stops runaway loops.
+
+  // Last time each listener fired, and its recent firing times for loop protection.
+  const lastFired = new Map();
+  const recentFires = new Map();
+
+  /**
+   * Works out the ID of the character who rolled. D&D 2024 (Beacon) rolls and
+   * clicks on a legacy sheet carry it. A legacy sheet's macros and token actions
+   * only give a name, which counts when it can mean one character: the only one
+   * so called, or the only one the roller controls.
+   *
+   * @param {object} message Analysed message.
+   * @returns {string} Character ID, or '' when it is not certain.
+   */
+  function rollerCharacterId(message) {
+    if (message.characterId) {
+      return message.characterId;
+    }
+    const named = message.character
+      ? findObjs({ _type: 'character', name: message.character })
+      : [];
+    if (named.length === 1) {
+      return named[0].id;
+    }
+    const own = named.filter((character) =>
+      toText(character.get('controlledby')).split(',').includes(message.playerId)
+    );
+    return own.length === 1 ? own[0].id : '';
+  }
+
+  /**
+   * Builds the values placeholders are replaced with.
+   *
+   * @param {object} message Analysed message.
+   * @param {object} verdict Match verdict ({roll, result}).
+   * @param {string} listenerName Listener name.
+   * @returns {object} Placeholder values.
+   */
+  function buildPlaceholderValues(message, verdict, listenerName) {
+    const roll = verdict.roll || message.rolls[0] || null;
+    const natural = roll?.dice.find((d) => d.sides === 20) || roll?.dice[0];
+    return {
+      who: message.who,
+      character: message.character,
+      // Looked up only when a command asks for it.
+      get characterid() {
+        return rollerCharacterId(message);
+      },
+      player: message.playerName,
+      // The same in every command of one trigger, so another Mod can tell its buttons belong together.
+      rollid: newCode(),
+      playerid: message.playerId === API_PLAYER_ID ? '' : message.playerId,
+      template: message.template,
+      total: roll?.total ?? '',
+      natural: natural?.value ?? '',
+      expression: roll?.expression ?? '',
+      result: verdict.result || '',
+      table: roll?.tableItems.join(', ') ?? '',
+      listener: listenerName,
+      fields: message.fields,
+      rolls: message.rolls,
+    };
+  }
+
+  /**
+   * Splits an ability's commands into chat messages. Each line is a message,
+   * except that lines inside an unclosed {{ }} block (a multi-line roll
+   * template or ScriptCards script) stay together, as they do in a macro.
+   *
+   * @param {string} commands Commands.
+   * @returns {string[]} Messages.
+   */
+  function splitCommands(commands) {
+    const messages = [];
+    let current = [];
+    let depth = 0;
+    for (const line of String(commands).split(/\r?\n/)) {
+      if (current.length === 0 && !line.trim()) {
+        continue;
+      }
+      current.push(line.trim());
+      depth += (line.match(/\{\{/g) || []).length - (line.match(/\}\}/g) || []).length;
+      if (depth <= 0) {
+        depth = 0;
+        const joiner = current[0].startsWith('!') ? '\n' : ' ';
+        messages.push(current.filter(Boolean).join(joiner));
+        current = [];
+      }
+    }
+    if (current.length > 0) {
+      messages.push(current.filter(Boolean).join(current[0].startsWith('!') ? '\n' : ' '));
+    }
+    return messages.filter(Boolean);
+  }
+
+  /**
+   * Works out who a listener's commands are sent as.
+   *
+   * @param {string} mode 'crl' or 'roller'.
+   * @param {object} message Analysed message.
+   * @returns {string} sendChat speaker.
+   */
+  function resolveSpeaker(mode, message) {
+    if (mode !== 'roller') {
+      return CRL_SPEAKER;
+    }
+    if (message.characterId && getObj('character', message.characterId)) {
+      return `character|${message.characterId}`;
+    }
+    for (const name of [message.character, message.who]) {
+      const character = name ? findObjs({ _type: 'character', name })[0] : null;
+      if (character) {
+        return `character|${character.id}`;
+      }
+    }
+    if (message.playerId && message.playerId !== 'API') {
+      return `player|${message.playerId}`;
+    }
+    return CRL_SPEAKER;
+  }
+
+  /**
+   * Returns true when a listener is still cooling down.
+   *
+   * @param {string} id Listener ID.
+   * @param {number} cooldown Cooldown in seconds.
+   * @param {number} now Current time in milliseconds.
+   * @returns {boolean} True when it must wait.
+   */
+  function isCoolingDown(id, cooldown, now) {
+    const last = lastFired.get(id);
+    return cooldown > 0 && last !== undefined && now - last < cooldown * 1000;
+  }
+
+  /**
+   * Records that a listener fired and reports whether it is looping.
+   *
+   * @param {string} id Listener ID.
+   * @param {number} now Current time in milliseconds.
+   * @returns {boolean} True when it has fired too often to be anything but a loop.
+   */
+  function recordFire(id, now) {
+    lastFired.set(id, now);
+    const times = (recentFires.get(id) || []).filter((time) => now - time < LOOP_WINDOW_MS);
+    times.push(now);
+    recentFires.set(id, times);
+    return times.length > LOOP_LIMIT;
+  }
+
+  /**
+   * Forgets a listener's firing history.
+   *
+   * @param {string} id Listener ID.
+   * @returns {void}
+   */
+  function resetFires(id) {
+    lastFired.delete(id);
+    recentFires.delete(id);
+  }
+
+  /**
+   * Reads who a message is whispered to.
+   *
+   * @param {string} text Message.
+   * @returns {{to: string, body: string}|null} Target in lower case and the text, or null when it is not a whisper.
+   */
+  function readWhisper(text) {
+    const match = /^\/w(?:hisper)?\s+(?:"([^"]*)"|(\S+))\s+/i.exec(text);
+    return match
+      ? { to: (match[1] ?? match[2]).toLowerCase(), body: text.slice(match[0].length).trim() }
+      : null;
+  }
+
+  /**
+   * Finds the whispers a GM would get twice: a listener often whispers a button
+   * to the player who rolled and to the GM, who may be the same person. The
+   * roller's copy is left out when a whisper to the GM says the same or has all
+   * of its buttons.
+   *
+   * @param {string[]} messages Messages, with placeholders.
+   * @param {object} values Placeholder values.
+   * @returns {Set<number>} Positions of the messages to leave out.
+   */
+  function repeatedWhispers(messages, values) {
+    const repeated = new Set();
+    const roller = toText(values.player).toLowerCase();
+    if (!roller || roller === 'gm' || !values.playerid || !playerIsGM(values.playerid)) {
+      return repeated;
+    }
+    const whispers = messages.map((text) => readWhisper(fillPlaceholders(text, values)));
+    const toGm = whispers.filter((w) => w?.to === 'gm');
+    whispers.forEach((w, i) => {
+      if (w?.to !== roller) {
+        return;
+      }
+      const buttons = buttonCommands(w.body);
+      const covered = toGm.some((gm) => {
+        const gmButtons = buttonCommands(gm.body);
+        return (
+          gm.body === w.body || (buttons.length > 0 && buttons.every((b) => gmButtons.includes(b)))
+        );
+      });
+      if (covered) {
+        repeated.add(i);
+      }
+    });
+    return repeated;
+  }
+
+  /**
+   * Sends a listener's commands.
+   *
+   * @param {string} commands Commands from the listener's ability.
+   * @param {string} speaker sendChat speaker.
+   * @param {object} values Placeholder values.
+   * @param {{style: string, hide: boolean}} [buttons] How to draw buttons (see renderMessage).
+   * @returns {number} Number of messages sent.
+   */
+  function runCommands(commands, speaker, values, buttons) {
+    const all = splitCommands(commands);
+    const repeated = repeatedWhispers(all, values);
+    const messages = all.filter((_, i) => !repeated.has(i));
+    for (const text of messages) {
+      sendChat(speaker, renderMessage(text, values, buttons));
+    }
+    return messages.length;
   }
 
   // Chat output in the house style shared by MidNiteShadow7's Mods: cards
@@ -14858,6 +16028,8 @@ const CustomizableRollListenerMod = (() => {
       ['--cooldown', 'cooldown'],
       ['--stop', 'stop'],
       ['--speaker', 'speaker'],
+      ['--buttons', 'buttons'],
+      ['--hide', 'hide'],
       ['--enabled', 'enabled'],
       ['--name', 'name'],
       ['--commands', 'commands'],
@@ -14869,7 +16041,10 @@ const CustomizableRollListenerMod = (() => {
     const placeholders = [
       'who',
       'character',
+      'characterid',
       'player',
+      'playerid',
+      'rollid',
       'template',
       'total',
       'natural',
@@ -15700,6 +16875,29 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Sends a listener's commands, with its own options or the settings.
+   *
+   * @param {string} id Listener ID.
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @param {object} verdict Match verdict.
+   * @returns {number} Number of messages sent.
+   */
+  function sendCommands(id, listener, message, verdict) {
+    const config = getConfig();
+    const pick = (value, setting) => (value === 'default' ? setting : value);
+    return runCommands(
+      getCommands(id),
+      resolveSpeaker(pick(listener.speaker, config.speaker), message),
+      buildPlaceholderValues(message, verdict, listener.name),
+      {
+        style: pick(listener.buttons, config.buttonStyle),
+        hide: pick(listener.hide, config.hideButtonCommands ? 'on' : 'off') === 'on',
+      }
+    );
+  }
+
+  /**
    * Runs a matched listener's commands and tells the observers, unless it
    * keeps triggering itself, in which case it is switched off.
    *
@@ -15715,13 +16913,7 @@ const CustomizableRollListenerMod = (() => {
       stopLoop(id, listener);
       return false;
     }
-    const config = getConfig();
-    const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
-    runCommands(
-      getCommands(id),
-      resolveSpeaker(mode, message),
-      buildPlaceholderValues(message, verdict, listener.name)
-    );
+    sendCommands(id, listener, message, verdict);
     for (const fn of observers) {
       try {
         fn({ id, listener: { ...listener }, message, verdict });
@@ -15762,17 +16954,8 @@ const CustomizableRollListenerMod = (() => {
         },
       ],
     };
-    const config = getConfig();
-    const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
-    return runCommands(
-      getCommands(id),
-      resolveSpeaker(mode, sample),
-      buildPlaceholderValues(
-        sample,
-        { roll: sample.rolls[0], result: listener.results[0] || '' },
-        listener.name
-      )
-    );
+    const verdict = { roll: sample.rolls[0], result: listener.results[0] || '' };
+    return sendCommands(id, listener, sample, verdict);
   }
 
   // Chat commands (!crl ...), the chat menus, and the version 1 command syntax.
@@ -15796,6 +16979,10 @@ const CustomizableRollListenerMod = (() => {
     speaker: 'speaker',
     as: 'speaker',
     sendas: 'speaker',
+    button: 'buttons',
+    buttons: 'buttons',
+    hide: 'hide',
+    hidden: 'hide',
     player: 'players',
     players: 'players',
     field: 'fields',
@@ -15831,6 +17018,8 @@ const CustomizableRollListenerMod = (() => {
     'cooldown',
     'stop',
     'speaker',
+    'buttons',
+    'hide',
   ];
 
   // Typed as a value, these clear a list or comparison.
@@ -16317,24 +17506,31 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
-   * Applies --speaker.
+   * Applies an option that takes one of a few words: --speaker, --buttons or --hide.
    *
    * @param {object} next Listener copy (changed).
    * @param {object} options Typed options.
    * @param {Function} problem Records a problem (key, vars).
+   * @param {{key: string, choices: string[], error: string}} option Field, its values and the error for others.
    * @returns {void}
    */
-  function applySpeaker(next, options, problem) {
-    if (!('speaker' in options)) {
+  function applyChoice(next, options, problem, { key, choices, error }) {
+    if (!(key in options)) {
       return;
     }
-    const value = toText(options.speaker).toLowerCase();
-    if (LISTENER_SPEAKER_OPTIONS.includes(value)) {
-      next.speaker = value;
+    const value = toText(options[key]).toLowerCase();
+    if (choices.includes(value)) {
+      next[key] = value;
     } else {
-      problem('badSpeaker', { value: options.speaker });
+      problem(error, { value: options[key] });
     }
   }
+
+  const CHOICE_OPTIONS = [
+    { key: 'speaker', choices: LISTENER_SPEAKER_OPTIONS, error: 'badSpeaker' },
+    { key: 'buttons', choices: LISTENER_BUTTON_OPTIONS, error: 'badButtons' },
+    { key: 'hide', choices: LISTENER_HIDE_OPTIONS, error: 'badHide' },
+  ];
 
   // Every option, in the order applyOptions applies and reports them.
   const OPTION_STEPS = [
@@ -16354,7 +17550,9 @@ const CustomizableRollListenerMod = (() => {
     applyCooldown,
     (next, options, problem) => applySwitch(next, options, problem, 'stop'),
     (next, options, problem) => applySwitch(next, options, problem, 'enabled'),
-    applySpeaker,
+    ...CHOICE_OPTIONS.map(
+      (option) => (next, options, problem) => applyChoice(next, options, problem, option)
+    ),
   ];
 
   /**
@@ -16437,6 +17635,9 @@ const CustomizableRollListenerMod = (() => {
     cooldown: (value) =>
       value > 0 ? tr$1('values.seconds', { seconds: value }) : tr$1('values.off'),
     speaker: (value) => tr$1(`values.speaker.${value}`),
+    buttons: (value) =>
+      tr$1(value === 'default' ? 'values.speaker.default' : `values.buttons.${value}`),
+    hide: (value) => tr$1(value === 'default' ? 'values.speaker.default' : `values.${value}`),
   };
 
   /**
@@ -16489,6 +17690,18 @@ const CustomizableRollListenerMod = (() => {
           choiceQuery(
             'speaker',
             LISTENER_SPEAKER_OPTIONS.map((value) => [tr$1(`values.speaker.${value}`), value])
+          )
+        );
+      case 'buttons':
+      case 'hide':
+        return edit(
+          key,
+          choiceQuery(
+            key,
+            (key === 'hide' ? LISTENER_HIDE_OPTIONS : LISTENER_BUTTON_OPTIONS).map((value) => [
+              FIELD_FORMATS[key](value),
+              value,
+            ])
           )
         );
       default:
@@ -16638,6 +17851,19 @@ const CustomizableRollListenerMod = (() => {
           'speaker',
           SPEAKER_OPTIONS.map((value) => [tr$1(`values.speaker.${value}`), value])
         )}`
+      ),
+      row(
+        'buttonStyle',
+        tr$1(`values.buttons.${config.buttonStyle}`),
+        `${COMMAND} config buttonStyle ${choiceQuery(
+          'buttons',
+          BUTTON_OPTIONS.map((value) => [tr$1(`values.buttons.${value}`), value])
+        )}`
+      ),
+      row(
+        'hideButtonCommands',
+        tr$1(config.hideButtonCommands ? 'values.on' : 'values.off'),
+        `${COMMAND} config hideButtonCommands ${config.hideButtonCommands ? 'off' : 'on'}`
       ),
       row(
         'listenToMods',
@@ -17171,6 +18397,15 @@ const CustomizableRollListenerMod = (() => {
     const content = toText(msg.content);
     if (!/^!crl(?:\s|$)/i.test(content)) {
       return false;
+    }
+    // Hidden buttons are for whoever was sent one, players included.
+    const press = /^!crl\s+press(?:\s+|$)/i.exec(content);
+    if (press) {
+      const text = restoreCommandText({ ...msg, content }).slice(press[0].length);
+      if (!pressButton(text)) {
+        fail(msg.playerid, 'buttonGone', { count: MAX_HIDDEN_BUTTONS });
+      }
+      return true;
     }
     // Commands sent by other Mods (ScriptCards, macros run by the API) come from
     // the player "API". Replies to them go to the GM.

@@ -18,6 +18,20 @@ export function toText(value) {
   return value === null || value === undefined ? '' : String(value).trim();
 }
 
+const CODE_LETTERS = 'abcdefghijkmnpqrstuvwxyz23456789';
+const CODE_LENGTH = 10;
+
+/**
+ * Makes a random code, for a hidden button or a roll.
+ *
+ * @returns {string} Ten letters and digits.
+ */
+export function newCode() {
+  return Array.from({ length: CODE_LENGTH }, () =>
+    CODE_LETTERS.charAt(randomInteger(CODE_LETTERS.length) - 1)
+  ).join('');
+}
+
 /**
  * Escapes text for an HTML attribute, such as a button's command. Roll20
  * syntax is left alone so ?{queries} in buttons still work.

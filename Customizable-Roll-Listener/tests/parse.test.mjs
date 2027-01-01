@@ -6,11 +6,12 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { fillPlaceholders, splitCommands } from '../src/actions.js';
+import { splitCommands } from '../src/actions.js';
 import { applyOptions, commandLines, parseArguments, restoreCommandText } from '../src/commands.js';
 import { DEFAULT_LISTENER } from '../src/constants.js';
 import { parseLegacyCommand } from '../src/legacy.js';
 import enUS from '../src/locales/locale/en-US.js';
+import { fillPlaceholders } from '../src/placeholders.js';
 import { convertV1Rules, initialiseState, parseStoredRules, serialiseRules } from '../src/state.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

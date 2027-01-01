@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Kontrollerin baktığı zarlar',
     cooldown: 'Yeniden tetiklenmeden önce beklenecek saniye - beklemesiz için 0',
     speaker: 'Komutlar kimin adına gönderilsin',
+    buttons: 'Düğme stili',
+    hide: 'Düğme komutlarını oyunculardan gizle',
   },
   choices: {
     critOrFumble: 'Kritik başarı veya kritik başarısızlık',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'Varsayılan ayar',
       crl: 'CRL',
       roller: 'Atışı yapan',
+    },
+    buttons: {
+      roll20: 'Roll20 (pembe)',
+      crl: 'CRL (koyu)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'Bekleme süresi',
     stop: 'Bundan sonra dur',
     speaker: 'Kimin adına',
+    buttons: 'Düğme stili',
+    hide: 'Düğme komutlarını gizle',
     commands: 'Komutlar',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Komutlar kimin adına gönderilir',
       desc: 'Dinleyici aksini belirtmedikçe dinleyici komutlarının kimin adına gönderileceği: CRL ya da mesajı dinleyiciyi tetikleyen karakter (veya oyuncu).',
+    },
+    buttonStyle: {
+      label: 'Düğme stili',
+      desc: "Dinleyici aksini belirtmedikçe dinleyici komutlarındaki [label](!command) düğmelerinin nasıl görüneceği: Roll20'nin kendi pembesi ya da CRL'nin koyu stili.",
+    },
+    hideButtonCommands: {
+      label: 'Düğme komutlarını gizle',
+      desc: "Düğmenin arkasındaki komutu ve içindeki hasar toplamını oyunculardan gizler. GM'ye giden fısıltılar değişmez.",
     },
     listenToMods: {
       label: 'Diğer modları dinle',
@@ -206,6 +222,9 @@ const TRANSLATION = {
     badDice: '"{value}" değeri --dice için geçerli değil.',
     badCooldown: '"{value}" değeri --cooldown için geçerli değil.',
     badSpeaker: '"{value}" değeri --speaker için geçerli değil.',
+    badButtons: '"{value}" değeri --buttons için geçerli değil.',
+    badHide: '"{value}" değeri --hide için geçerli değil.',
+    buttonGone: 'Bu düğme artık kullanılamayacak kadar eski.',
     noStore: 'Depo karakteri oluşturulamadı.',
     badSetting: 'Bilinmeyen ayar "{key}".',
     badSettingValue: '"{value}" değeri {key} için geçerli değil.',
@@ -214,7 +233,7 @@ const TRANSLATION = {
     gmOnly: "GM'inizden sizin için dinleyici ayarlamasını isteyin.",
     unknownCommand: 'Tüm komutları görmek için !crl help yazın.',
     badOption:
-      'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ve --commands.',
+      'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ve --commands.',
     notFound: 'Dinleyici listesini görmek için !crl yazın.',
     nameInvalid:
       'En fazla {max} karakter kullanın; şunları kullanmayın: | { } [ ] \\ @ % # ? ~ veya "--". Ad "-" ile başlamamalı.',
@@ -228,6 +247,10 @@ const TRANSLATION = {
     badDice: 'auto, any veya 20 ya da d20 gibi bir zar boyutu kullanın.',
     badCooldown: '0 ile 3600 arasında tam sayı olarak saniye kullanın.',
     badSpeaker: 'default, crl veya roller kullanın.',
+    badButtons: 'default, roll20 veya crl kullanın.',
+    badHide: 'default, on veya off kullanın.',
+    buttonGone:
+      'CRL yalnızca son {count} gizli düğmeyi saklar. Yeni bir düğme için atışı tekrar yapın.',
     badSetting: 'Ayarlar: {keys}.',
     noStore:
       'API konsolunda hata olup olmadığını kontrol edin, ardından korumalı alanı yeniden başlatın.',
@@ -236,7 +259,7 @@ const TRANSLATION = {
     menu: 'Dinleyici listesini gösterir.',
     new: 'Dinleyici oluşturur. Seçenekler hemen eklenebilir.',
     show: 'Bir dinleyiciyi ve ayarlarını, değiştirme düğmeleriyle birlikte gösterir.',
-    edit: 'Bir dinleyiciyi değiştirir. Temizlemek için değeri boş bırakın (veya - kullanın).',
+    edit: 'Bir dinleyiciyi değiştirir. Bir filtreyi temizlemek için boş bırakın (veya - kullanın).',
     commands:
       'Dinleyicinin komutlarını değiştirir. --commands sonrasındaki her şey kullanılır, bu yüzden en sona koyun.',
     enable: 'Bir dinleyiciyi açar veya kapatır.',
@@ -254,9 +277,9 @@ const TRANSLATION = {
     help: 'Bu listeyi gösterir.',
     optionsTitle: 'Seçenekler',
     options:
-      'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name ve --commands. Kimlik yerine ad kullanılabilir.',
+      'Seçenekler: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name ve --commands. Kimlik yerine ad kullanılabilir.',
     placeholders:
-      'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
+      'Komutlarda şunlar kullanılabilir: ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} ve ${field:name}.',
     handouts: '"{help}" belgesi her şeyi açıklar; "{deck}" belgesinde düğmeler bulunur.',
   },
   store: {
@@ -362,7 +385,7 @@ const TRANSLATION = {
     options: {
       heading: 'Dinleyici Seçenekleri',
       intro:
-        'Bunları !crl new veya !crl edit komutlarına ekleyin. Bir değeri temizlemek için boş bırakın veya - kullanın. --commands en sonda olmalıdır.',
+        'Bunları !crl new veya !crl edit komutlarına ekleyin. Bir filtreyi temizlemek için boş bırakın veya - kullanın. --commands en sonda olmalıdır.',
       colOption: 'Seçenek',
       colDesc: 'Anlamı',
       templates:
@@ -384,6 +407,8 @@ const TRANSLATION = {
       cooldown: 'Dinleyicinin yeniden tetiklenebilmesi için geçmesi gereken saniye.',
       stop: 'on: bu dinleyici tetiklenince sonraki dinleyiciler kontrol edilmez.',
       speaker: 'default, crl veya roller.',
+      buttons: '[label](!command) düğmelerinin görünümü: default, roll20 (pembe) veya crl (koyu).',
+      hide: 'on: düğmelerin arkasındaki komutlar oyunculardan gizlenir; off: olduğu gibi bırakılır; default da kullanılabilir.',
       enabled: 'on veya off.',
       name: 'Dinleyiciyi yeniden adlandırır.',
       commands: 'Çalıştırılacak komutlar. Satırları \\\\ ile ayırın.',
@@ -395,7 +420,12 @@ const TRANSLATION = {
       colDesc: 'Yerine gelen',
       who: 'Sohbette görünen ad.',
       character: 'Atış şablonundaki karakter adı veya sohbette görünen ad.',
+      characterid:
+        'Atışı yapan karakterin kimliği (ID); aynı adı taşıyan karakterler olduğunda kullanılır. Karakter sayfası yalnızca bir ad veriyorsa ve bu ad birden fazla karaktere ait olabilirse boş kalır.',
       player: 'Oyuncunun görünen adı.',
+      playerid: 'Atışı yapan oyuncunun kimliği (ID). Atışı başka bir mod yaptıysa boş kalır.',
+      rollid:
+        'Dinleyici her tetiklendiğinde yenilenen ve dinleyicinin tüm komutlarında aynı olan bir kod. SmartAoE bunu yalnızca ilk tıklamayı kabul etmek için kullanır.',
       template: 'Atış şablonunun adı.',
       total: 'Eşleşen atışın (veya ilk atışın) toplamı.',
       natural: "O atışın doğal d20'si (veya ilk zarı).",
@@ -412,6 +442,11 @@ const TRANSLATION = {
         'Her satır ayrı bir sohbet mesajı olarak gönderilir; yalnızca birkaç satıra yayılan bir {{ … }} bloğu (atış şablonu veya ScriptCards betiği) bir arada tutulur.',
         "Komutlar, dinleyicide veya ayarlarda belirlendiği gibi CRL adına ya da atışı yapan karakter adına gönderilir. Diğer modlar, CRL'nin gönderdiği komutları API'den gelmiş gibi görür.",
         'Komutlarda satır içi atışlar, atış şablonları, @{Character|attribute} ve %{Character|ability} kullanılabilir. Seçili token başvuruları (@{selected|…}) ve sorgular (?{…}) çalışmaz, çünkü soracak kimse yoktur.',
+        "Düğmeler [label](!command) biçiminde yazılır. Düğme stili, bunların Roll20'nin pembesiyle mi yoksa CRL'nin koyu stiliyle mi çizileceğini belirler.",
+        'Düğme komutlarını gizle seçeneği, oyuncuların bir düğmenin ne yaptığını okumasını engeller: düğmede yalnızca bir kod bulunur, komutu CRL saklar. Etiket yine görünür; toplamı gizli tutmak için etikette ${total} kullanmayın. Karakter sayfasının kendi atışı değişmez. Komuttaki sorgular, @{selected|…} ve @{target|…}, @ yerine &#64; ve ? yerine &#63; yazıldığında çalışmaya devam eder.',
+        "Gizli komutu CRL kendisi gönderir; bu yüzden diğer modlar onu oyuncudan değil, API'den gelmiş gibi görür. SmartAoE için --selectedID|${characterid} --playerID|${playerid} ekleyin.",
+        'Oyuncu ve GM birer düğme aldığında ikisi de çalışır. SmartAoE 1.5.0 veya sonraki sürümler için ikisine de --once|${rollid} ekleyin: efekti ilk tıklama yerleştirir, daha sonra tıklayana ise düğmenin artık kullanılamadığı bildirilir.',
+        'Atışı yapan oyuncu bir GM ise ve gm için gönderilen fısıltı aynı şeyi söylüyor ya da aynı düğmeleri içeriyorsa, o oyuncuya giden fısıltı gönderilmez.',
         'Dinleyiciler sırayla kontrol edilir. Bundan sonra dur seçeneği açık olan bir dinleyici, sonraki dinleyicilerin aynı mesajda tetiklenmesini engeller.',
         'Bekleme süresi, dinleyicinin o kadar saniye boyunca yeniden tetiklenmesini engeller.',
         "CRL kendi mesajlarını yok sayar. Bir dinleyici yine de 10 saniyede 20'den fazla tetiklenirse kapatılır ve GM bilgilendirilir.",

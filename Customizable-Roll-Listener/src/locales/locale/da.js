@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Hvilke terninger tjekkene ser på',
     cooldown: 'Sekunder før den kan udløses igen – 0 for ingen',
     speaker: 'Send kommandoer som',
+    buttons: 'Knapstil',
+    hide: 'Skjul knapkommandoer for spillere',
   },
   choices: {
     critOrFumble: 'Kritisk eller fumble',
@@ -82,6 +84,7 @@ const TRANSLATION = {
       crl: 'CRL',
       roller: 'Den der slog',
     },
+    buttons: { roll20: 'Roll20 (lyserød)', crl: 'CRL (mørk)' },
   },
   results: {
     crit: 'Kritisk',
@@ -106,6 +109,8 @@ const TRANSLATION = {
     cooldown: 'Ventetid',
     stop: 'Stop efter denne',
     speaker: 'Send som',
+    buttons: 'Knapstil',
+    hide: 'Skjul knapkommandoer',
     commands: 'Kommandoer',
   },
   settings: {
@@ -116,6 +121,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Send kommandoer som',
       desc: 'Hvem lytterkommandoer sendes som, medmindre en lytter siger andet: CRL eller den figur (eller spiller), hvis besked udløste den.',
+    },
+    buttonStyle: {
+      label: 'Knapstil',
+      desc: 'Hvordan [label](!command)-knapper i lytterkommandoer ser ud, medmindre en lytter siger andet: Roll20’s egen lyserøde eller CRL’s mørke stil.',
+    },
+    hideButtonCommands: {
+      label: 'Skjul knapkommandoer',
+      desc: 'Holder kommandoen bag en knap, og en eventuel skadetotal i den, skjult for spillerne. Hviskede beskeder til GM’en ændres ikke.',
     },
     listenToMods: {
       label: 'Lyt til andre mods',
@@ -207,6 +220,9 @@ const TRANSLATION = {
     badDice: 'Værdien "{value}" er ikke gyldig for --dice.',
     badCooldown: 'Værdien "{value}" er ikke gyldig for --cooldown.',
     badSpeaker: 'Værdien "{value}" er ikke gyldig for --speaker.',
+    badButtons: 'Værdien "{value}" er ikke gyldig for --buttons.',
+    badHide: 'Værdien "{value}" er ikke gyldig for --hide.',
+    buttonGone: 'Denne knap er for gammel til at bruge.',
     noStore: 'Lagerfiguren kunne ikke oprettes.',
     badSetting: 'Ukendt indstilling "{key}".',
     badSettingValue: 'Værdien "{value}" er ikke gyldig for {key}.',
@@ -215,7 +231,7 @@ const TRANSLATION = {
     gmOnly: 'Bed din GM om at opsætte lyttere for dig.',
     unknownCommand: 'Skriv !crl help for at se alle kommandoer.',
     badOption:
-      'Valgmulighederne er --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name og --commands.',
+      'Valgmulighederne er --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name og --commands.',
     notFound: 'Skriv !crl for at se listen over lyttere.',
     nameInvalid:
       'Brug op til {max} tegn, uden disse: | { } [ ] \\ @ % # ? ~ eller "--", og start ikke med "-".',
@@ -228,6 +244,9 @@ const TRANSLATION = {
     badDice: 'Brug auto, any eller en terningstørrelse som 20 eller d20.',
     badCooldown: 'Brug et helt antal sekunder fra 0 til 3600.',
     badSpeaker: 'Brug default, crl eller roller.',
+    badButtons: 'Brug default, roll20 eller crl.',
+    badHide: 'Brug default, on eller off.',
+    buttonGone: 'CRL gemmer de seneste {count} skjulte knapper. Slå igen for at få en ny.',
     badSetting: 'Indstillinger er: {keys}.',
     noStore: 'Tjek API-konsollen for fejl, og genstart derefter sandboxen.',
   },
@@ -235,7 +254,7 @@ const TRANSLATION = {
     menu: 'Vis listen over lyttere.',
     new: 'Opret en lytter. Valgmuligheder kan tilføjes med det samme.',
     show: 'Vis en lytter og dens indstillinger med knapper til at ændre dem.',
-    edit: 'Ændr en lytter. Lad en værdi være tom (eller brug -) for at rydde den.',
+    edit: 'Ændr en lytter. Lad et filter være tomt (eller brug -) for at rydde det.',
     commands: 'Erstat en lytters kommandoer. Alt efter --commands bruges, så sæt det sidst.',
     enable: 'Slå en lytter til eller fra.',
     move: 'Flyt en lytter frem eller tilbage i den rækkefølge, lyttere tjekkes i.',
@@ -251,9 +270,9 @@ const TRANSLATION = {
     help: 'Vis denne liste.',
     optionsTitle: 'Valgmuligheder',
     options:
-      'Valgmuligheder: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name og --commands. Navne kan bruges i stedet for ID’er.',
+      'Valgmuligheder: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name og --commands. Navne kan bruges i stedet for ID’er.',
     placeholders:
-      'Kommandoer kan bruge ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
+      'Kommandoer kan bruge ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} og ${field:name}.',
     handouts: 'Handoutet "{help}" forklarer alt; handoutet "{deck}" har knapper.',
   },
   store: {
@@ -357,7 +376,7 @@ const TRANSLATION = {
     options: {
       heading: 'Valgmuligheder for lyttere',
       intro:
-        'Tilføj disse til !crl new eller !crl edit. Lad en værdi være tom, eller brug -, for at rydde den. --commands skal komme sidst.',
+        'Tilføj disse til !crl new eller !crl edit. Lad et filter være tomt, eller brug -, for at rydde det. --commands skal komme sidst.',
       colOption: 'Valgmulighed',
       colDesc: 'Betydning',
       templates:
@@ -379,6 +398,9 @@ const TRANSLATION = {
       cooldown: 'Sekunder, før lytteren kan udløses igen.',
       stop: 'on for at stoppe tjek af senere lyttere, når denne udløses.',
       speaker: 'default, crl eller roller.',
+      buttons:
+        'Hvordan [label](!command)-knapper ser ud: default, roll20 (lyserød) eller crl (mørk).',
+      hide: 'on for at skjule kommandoerne bag knapper for spillerne, off for at lade dem være, eller default.',
       enabled: 'on eller off.',
       name: 'Omdøber lytteren.',
       commands: 'Kommandoerne, der skal køres. Adskil linjer med \\\\.',
@@ -390,7 +412,12 @@ const TRANSLATION = {
       colDesc: 'Erstattes med',
       who: 'Navnet vist i chatten.',
       character: 'Figurnavnet fra slagskabelonen eller navnet vist i chatten.',
+      characterid:
+        'ID’et på den figur, der slog, til når flere figurer har samme navn. Tomt, når arket kun angiver et navn, og det kan være mere end én figur.',
       player: 'Spillerens visningsnavn.',
+      playerid: 'ID’et på den spiller, der slog. Tomt, når en anden Mod lavede slaget.',
+      rollid:
+        'En kode, der er ny, hver gang lytteren udløses, og den samme i alle dens kommandoer. SmartAoE bruger den til kun at acceptere det første klik.',
       template: 'Slagskabelonens navn.',
       total: 'Totalen af det slag, der matchede (eller det første slag).',
       natural: 'Den naturlige d20 (eller første terning) i det slag.',
@@ -407,6 +434,11 @@ const TRANSLATION = {
         'Hver linje sendes som sin egen chatbesked, bortset fra at en {{ … }}-blok fordelt over flere linjer (en slagskabelon eller et ScriptCards-script) holdes samlet.',
         'Kommandoer sendes som CRL eller som den figur, der slog, alt efter hvad der er valgt for lytteren eller i indstillingerne. Andre mods ser kommandoer sendt af CRL, som om de kommer fra API’et.',
         'Kommandoer kan bruge inline-slag, slagskabeloner, @{Character|attribute} og %{Character|ability}. Referencer til valgt token (@{selected|…}) og forespørgsler (?{…}) virker ikke, fordi der ikke er nogen at spørge.',
+        'Knapper skrives som [label](!command). Knapstil tegner dem i Roll20’s lyserøde eller i CRL’s mørke stil.',
+        'Skjul knapkommandoer forhindrer spillerne i at læse, hvad en knap gør: knappen indeholder kun en kode, og CRL beholder kommandoen. Teksten på knappen vises stadig, så udelad ${total} fra den for at holde totalen hemmelig. Arkets eget slag ændres ikke. Forespørgsler, @{selected|…} og @{target|…} i kommandoen virker stadig, når de skrives med &#64; i stedet for @ og &#63; i stedet for ?.',
+        'CRL sender selv en skjult kommando, så andre Mods ser den, som om den kommer fra API’et og ikke fra spilleren. Til SmartAoE skal du tilføje --selectedID|${characterid} --playerID|${playerid}.',
+        'Når spilleren og GM’en hver får en knap, virker begge. Til SmartAoE 1.5.0 eller nyere skal du tilføje --once|${rollid} til begge: Det første klik placerer effekten, og den, der klikker senere, får besked om, at knappen ikke længere er tilgængelig.',
+        'Når spilleren, der slog, er GM, udelades en hvisket besked til den spiller, hvis en hvisket besked til gm siger det samme eller har de samme knapper.',
         'Lyttere tjekkes i rækkefølge. En lytter med Stop efter denne forhindrer senere lyttere i at blive udløst af den samme besked.',
         'En ventetid forhindrer en lytter i at blive udløst igen i så mange sekunder.',
         'CRL ignorerer sine egne beskeder. Hvis en lytter alligevel udløses mere end 20 gange på 10 sekunder, slås den fra, og GM’en får besked.',

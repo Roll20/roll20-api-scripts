@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Které kostky kontroly sledují',
     cooldown: 'Sekundy čekání před dalším spuštěním – 0 pro žádné',
     speaker: 'Odesílat příkazy jako',
+    buttons: 'Styl tlačítek',
+    hide: 'Skrýt příkazy tlačítek před hráči',
   },
   choices: {
     critOrFumble: 'Kritický zásah nebo kritické selhání',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'Výchozí nastavení',
       crl: 'CRL',
       roller: 'Házející',
+    },
+    buttons: {
+      roll20: 'Roll20 (růžový)',
+      crl: 'CRL (tmavý)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'Prodleva',
     stop: 'Zastavit po tomto',
     speaker: 'Odesílat jako',
+    buttons: 'Styl tlačítek',
+    hide: 'Skrýt příkazy tlačítek',
     commands: 'Příkazy',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Odesílat příkazy jako',
       desc: 'Za koho se příkazy posluchačů odesílají, pokud posluchač neurčí jinak: CRL, nebo postava (či hráč), jejíž zpráva ho spustila.',
+    },
+    buttonStyle: {
+      label: 'Styl tlačítek',
+      desc: 'Jak vypadají tlačítka [label](!command) v příkazech posluchačů, pokud posluchač neurčí jinak: růžově jako v Roll20, nebo v tmavém stylu CRL.',
+    },
+    hideButtonCommands: {
+      label: 'Skrýt příkazy tlačítek',
+      desc: 'Příkaz za tlačítkem, i případný součet zranění v něm, zůstane hráčům skrytý. Zprávy šeptané PJ se nemění.',
     },
     listenToMods: {
       label: 'Naslouchat jiným modům',
@@ -207,6 +223,9 @@ const TRANSLATION = {
     badDice: 'Hodnota „{value}“ není platná pro --dice.',
     badCooldown: 'Hodnota „{value}“ není platná pro --cooldown.',
     badSpeaker: 'Hodnota „{value}“ není platná pro --speaker.',
+    badButtons: 'Hodnota „{value}“ není platná pro --buttons.',
+    badHide: 'Hodnota „{value}“ není platná pro --hide.',
+    buttonGone: 'Toto tlačítko je příliš staré a už ho nelze použít.',
     noStore: 'Úložnou postavu se nepodařilo vytvořit.',
     badSetting: 'Neznámé nastavení „{key}“.',
     badSettingValue: 'Hodnota „{value}“ není platná pro {key}.',
@@ -215,7 +234,7 @@ const TRANSLATION = {
     gmOnly: 'Požádejte svého PJ, aby vám posluchače nastavil.',
     unknownCommand: 'Napište !crl help a uvidíte všechny příkazy.',
     badOption:
-      'Volby jsou --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands.',
+      'Volby jsou --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name a --commands.',
     notFound: 'Napište !crl a uvidíte seznam posluchačů.',
     nameInvalid:
       'Použijte nejvýše {max} znaků, bez těchto: | { } [ ] \\ @ % # ? ~ ani "--", a nezačínejte znakem "-".',
@@ -228,6 +247,9 @@ const TRANSLATION = {
     badDice: 'Použijte auto, any nebo velikost kostky jako 20 či d20.',
     badCooldown: 'Použijte celý počet sekund od 0 do 3600.',
     badSpeaker: 'Použijte default, crl nebo roller.',
+    badButtons: 'Použijte default, roll20 nebo crl.',
+    badHide: 'Použijte default, on nebo off.',
+    buttonGone: 'CRL uchovává posledních {count} skrytých tlačítek. Hoďte znovu a dostanete nové.',
     badSetting: 'Nastavení jsou: {keys}.',
     noStore: 'Zkontrolujte chyby v konzoli API a pak restartujte sandbox.',
   },
@@ -235,7 +257,7 @@ const TRANSLATION = {
     menu: 'Zobrazit seznam posluchačů.',
     new: 'Vytvořit posluchače. Volby lze přidat rovnou.',
     show: 'Zobrazit posluchače a jeho nastavení s tlačítky pro jejich změnu.',
-    edit: 'Změnit posluchače. Hodnotu vymažete tak, že ji necháte prázdnou (nebo použijete -).',
+    edit: 'Změnit posluchače. Filtr vymažete tak, že ho necháte prázdný (nebo použijete -).',
     commands:
       'Nahradit příkazy posluchače. Použije se vše za --commands, proto tuto volbu dejte na konec.',
     enable: 'Zapnout nebo vypnout posluchače.',
@@ -252,9 +274,9 @@ const TRANSLATION = {
     help: 'Zobrazit tento seznam.',
     optionsTitle: 'Volby',
     options:
-      'Volby: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name a --commands. Místo ID lze používat názvy.',
+      'Volby: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name a --commands. Místo ID lze používat názvy.',
     placeholders:
-      'Příkazy mohou používat ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
+      'Příkazy mohou používat ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} a ${field:name}.',
     handouts: 'Podklad „{help}“ vše vysvětluje; podklad „{deck}“ obsahuje tlačítka.',
   },
   store: {
@@ -359,7 +381,7 @@ const TRANSLATION = {
     options: {
       heading: 'Volby posluchače',
       intro:
-        'Přidejte je k !crl new nebo !crl edit. Hodnotu vymažete tak, že ji necháte prázdnou nebo použijete -. --commands musí být poslední.',
+        'Přidejte je k !crl new nebo !crl edit. Filtr vymažete tak, že ho necháte prázdný nebo použijete -. --commands musí být poslední.',
       colOption: 'Volba',
       colDesc: 'Význam',
       templates:
@@ -381,6 +403,9 @@ const TRANSLATION = {
       cooldown: 'Počet sekund, než se posluchač může znovu spustit.',
       stop: 'on zastaví kontrolu dalších posluchačů, jakmile se tento spustí.',
       speaker: 'default, crl nebo roller.',
+      buttons:
+        'Jak vypadají tlačítka [label](!command): default, roll20 (růžová) nebo crl (tmavá).',
+      hide: 'on skryje příkazy za tlačítky před hráči, off je nechá viditelné, případně default.',
       enabled: 'on nebo off.',
       name: 'Přejmenuje posluchače.',
       commands: 'Příkazy ke spuštění. Řádky oddělte pomocí \\\\.',
@@ -392,7 +417,12 @@ const TRANSLATION = {
       colDesc: 'Nahradí se',
       who: 'Jméno zobrazené v chatu.',
       character: 'Jméno postavy ze šablony hodu, nebo jméno zobrazené v chatu.',
+      characterid:
+        'ID postavy, která házela, pro případ, že má více postav stejné jméno. Prázdné, když list uvádí jen jméno a to může patřit více postavám.',
       player: 'Zobrazované jméno hráče.',
+      playerid: 'ID hráče, který házel. Prázdné, když hod provedl jiný mod.',
+      rollid:
+        'Kód, který je při každém spuštění posluchače nový a ve všech jeho příkazech stejný. SmartAoE podle něj přijme jen první kliknutí.',
       template: 'Název šablony hodu.',
       total: 'Součet hodu, který odpovídal (nebo prvního hodu).',
       natural: 'Přirozená d20 (nebo první kostka) tohoto hodu.',
@@ -408,6 +438,11 @@ const TRANSLATION = {
         'Každý řádek se odešle jako samostatná zpráva v chatu, kromě bloku {{ … }} rozloženého na více řádků (šablona hodu nebo skript ScriptCards), který zůstane pohromadě.',
         'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
         'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
+        'Tlačítka se zapisují jako [label](!command). Styl tlačítek je vykreslí růžově jako v Roll20, nebo v tmavém stylu CRL.',
+        'Skrýt příkazy tlačítek zabrání hráčům přečíst si, co tlačítko dělá: tlačítko nese jen kód a příkaz si nechá CRL. Popisek je dál vidět, takže pokud má součet zůstat tajný, nedávejte do něj ${total}. Vlastní hod listu se nemění. Dotazy, @{selected|…} a @{target|…} v příkazu dál fungují, když místo @ napíšete &#64; a místo ? napíšete &#63;.',
+        'Skrytý příkaz odesílá samo CRL, takže ho jiné mody vidí, jako by přišel z API, a ne od hráče. Pro SmartAoE přidejte --selectedID|${characterid} --playerID|${playerid}.',
+        'Když hráč i PJ dostanou každý své tlačítko, fungují obě. Pro SmartAoE 1.5.0 nebo novější přidejte k oběma --once|${rollid}: první kliknutí efekt umístí a kdo klikne později, dostane zprávu, že tlačítko už není dostupné.',
+        'Když je hráč, který házel, zároveň PJ, zpráva šeptaná tomuto hráči se vynechá, pokud zpráva šeptaná gm říká totéž nebo má stejná tlačítka.',
         'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
         'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
         'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',

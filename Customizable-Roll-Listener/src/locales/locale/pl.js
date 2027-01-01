@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Które kości są sprawdzane',
     cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0 bez czekania',
     speaker: 'Wysyłaj polecenia jako',
+    buttons: 'Styl przycisków',
+    hide: 'Ukryj polecenia przycisków przed graczami',
   },
   choices: {
     critOrFumble: 'Krytyczny sukces lub krytyczna porażka',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'Ustawienie domyślne',
       crl: 'CRL',
       roller: 'Rzucający',
+    },
+    buttons: {
+      roll20: 'Roll20 (różowy)',
+      crl: 'CRL (ciemny)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'Czas odnowienia',
     stop: 'Zatrzymaj po tym',
     speaker: 'Wysyłaj jako',
+    buttons: 'Styl przycisków',
+    hide: 'Ukryj polecenia przycisków',
     commands: 'Polecenia',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Wysyłaj polecenia jako',
       desc: 'Jako kto są wysyłane polecenia listenerów, chyba że listener ustawia inaczej: CRL albo postać (lub gracz), której wiadomość go uruchomiła.',
+    },
+    buttonStyle: {
+      label: 'Styl przycisków',
+      desc: 'Jak wyglądają przyciski [label](!command) w poleceniach listenerów, chyba że listener ustawia inaczej: różowy styl Roll20 albo ciemny styl CRL.',
+    },
+    hideButtonCommands: {
+      label: 'Ukryj polecenia przycisków',
+      desc: 'Gracze nie widzą polecenia kryjącego się za przyciskiem ani zawartej w nim sumy obrażeń. Szepty do MG pozostają bez zmian.',
     },
     listenToMods: {
       label: 'Słuchaj innych modów',
@@ -208,6 +224,9 @@ const TRANSLATION = {
     badDice: 'Wartość „{value}” jest nieprawidłowa dla --dice.',
     badCooldown: 'Wartość „{value}” jest nieprawidłowa dla --cooldown.',
     badSpeaker: 'Wartość „{value}” jest nieprawidłowa dla --speaker.',
+    badButtons: 'Wartość „{value}” jest nieprawidłowa dla --buttons.',
+    badHide: 'Wartość „{value}” jest nieprawidłowa dla --hide.',
+    buttonGone: 'Ten przycisk jest zbyt stary, aby go użyć.',
     noStore: 'Nie udało się utworzyć postaci-magazynu.',
     badSetting: 'Nieznane ustawienie „{key}”.',
     badSettingValue: 'Wartość „{value}” jest nieprawidłowa dla {key}.',
@@ -216,7 +235,7 @@ const TRANSLATION = {
     gmOnly: 'Poproś MG o skonfigurowanie listenerów.',
     unknownCommand: 'Wpisz !crl help, aby zobaczyć wszystkie polecenia.',
     badOption:
-      'Opcje to --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands.',
+      'Opcje to --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands.',
     notFound: 'Wpisz !crl, aby zobaczyć listę listenerów.',
     nameInvalid:
       'Użyj najwyżej {max} znaków, bez tych: | { } [ ] \\ @ % # ? ~ ani „--”, i nie zaczynaj od „-”.',
@@ -229,6 +248,10 @@ const TRANSLATION = {
     badDice: 'Użyj auto, any lub rozmiaru kości, np. 20 lub d20.',
     badCooldown: 'Użyj liczby całkowitej sekund od 0 do 3600.',
     badSpeaker: 'Użyj default, crl lub roller.',
+    badButtons: 'Użyj default, roll20 lub crl.',
+    badHide: 'Użyj default, on lub off.',
+    buttonGone:
+      'CRL przechowuje tylko najnowsze ukryte przyciski (limit: {count}). Wykonaj rzut ponownie, aby dostać nowy.',
     badSetting: 'Ustawienia to: {keys}.',
     noStore: 'Sprawdź błędy w konsoli API, a następnie uruchom ponownie piaskownicę.',
   },
@@ -236,7 +259,7 @@ const TRANSLATION = {
     menu: 'Pokaż listę listenerów.',
     new: 'Utwórz listener. Opcje można dodać od razu.',
     show: 'Pokaż listener i jego ustawienia z przyciskami do ich zmiany.',
-    edit: 'Zmień listener. Pozostaw wartość pustą (lub użyj -), aby ją wyczyścić.',
+    edit: 'Zmień listener. Pozostaw filtr pusty (lub użyj -), aby go wyczyścić.',
     commands:
       'Zastąp polecenia listenera. Używane jest wszystko po --commands, więc umieść to na końcu.',
     enable: 'Włącz lub wyłącz listener.',
@@ -254,9 +277,9 @@ const TRANSLATION = {
     help: 'Pokaż tę listę.',
     optionsTitle: 'Opcje',
     options:
-      'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
+      'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
     placeholders:
-      'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
+      'Polecenia mogą używać ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
     handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
   },
   store: {
@@ -362,7 +385,7 @@ const TRANSLATION = {
     options: {
       heading: 'Opcje listenera',
       intro:
-        'Dodaj je do !crl new lub !crl edit. Pozostaw wartość pustą lub użyj -, aby ją wyczyścić. --commands musi być ostatnie.',
+        'Dodaj je do !crl new lub !crl edit. Pozostaw filtr pusty lub użyj -, aby go wyczyścić. --commands musi być ostatnie.',
       colOption: 'Opcja',
       colDesc: 'Znaczenie',
       templates:
@@ -384,6 +407,8 @@ const TRANSLATION = {
       cooldown: 'Liczba sekund, zanim listener będzie mógł uruchomić się ponownie.',
       stop: 'on, aby po uruchomieniu tego listenera nie sprawdzać kolejnych.',
       speaker: 'default, crl lub roller.',
+      buttons: 'Wygląd przycisków [label](!command): default, roll20 (różowy) lub crl (ciemny).',
+      hide: 'on, aby ukryć przed graczami polecenia przycisków, off, aby ich nie ukrywać, lub default.',
       enabled: 'on lub off.',
       name: 'Zmienia nazwę listenera.',
       commands: 'Polecenia do wykonania. Oddzielaj wiersze znakami \\\\.',
@@ -395,7 +420,12 @@ const TRANSLATION = {
       colDesc: 'Zastępowany przez',
       who: 'Nazwa wyświetlana na czacie.',
       character: 'Nazwa postaci z szablonu rzutu lub nazwa wyświetlana na czacie.',
+      characterid:
+        'ID postaci, która wykonała rzut, na wypadek gdy kilka postaci ma tę samą nazwę. Puste, gdy karta podaje tylko nazwę, a może ona oznaczać więcej niż jedną postać.',
       player: 'Wyświetlana nazwa gracza.',
+      playerid: 'ID gracza, który wykonał rzut. Puste, gdy rzut wykonał inny mod.',
+      rollid:
+        'Kod, który jest nowy przy każdym uruchomieniu listenera i taki sam we wszystkich jego poleceniach. Dzięki niemu SmartAoE przyjmuje tylko pierwsze kliknięcie.',
       template: 'Nazwa szablonu rzutu.',
       total: 'Suma pasującego rzutu (lub pierwszego rzutu).',
       natural: 'Naturalny wynik d20 (lub pierwszej kości) tego rzutu.',
@@ -411,6 +441,11 @@ const TRANSLATION = {
         'Każdy wiersz jest wysyłany jako osobna wiadomość na czacie, z wyjątkiem bloku {{ … }} rozciągniętego na kilka wierszy (szablonu rzutu lub skryptu ScriptCards), który pozostaje w całości.',
         'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
         'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
+        'Przyciski zapisuje się jako [label](!command). Styl przycisków nadaje im różowy wygląd Roll20 albo ciemny wygląd CRL.',
+        'Ukryj polecenia przycisków sprawia, że gracze nie mogą odczytać, co robi przycisk: zawiera on tylko kod, a polecenie przechowuje CRL. Etykieta nadal jest widoczna, więc nie umieszczaj w niej ${total}, jeśli suma ma pozostać tajna. Sam rzut z karty postaci się nie zmienia. Zapytania, @{selected|…} i @{target|…} w poleceniu nadal działają, jeśli zamiast @ wpiszesz &#64;, a zamiast ? wpiszesz &#63;.',
+        'Ukryte polecenie wysyła sam CRL, więc inne mody widzą je jako pochodzące z API, a nie od gracza. W przypadku SmartAoE dodaj --selectedID|${characterid} --playerID|${playerid}.',
+        'Gdy gracz i MG dostają po przycisku, działają oba. W przypadku SmartAoE 1.5.0 lub nowszego dodaj do obu --once|${rollid}: pierwsze kliknięcie umieszcza efekt, a kto kliknie później, dowie się, że przycisk nie jest już dostępny.',
+        'Gdy gracz, który rzucał, jest MG, szept do tego gracza jest pomijany, jeśli szept do gm zawiera to samo lub ma te same przyciski.',
         'Listenery są sprawdzane po kolei. Listener z ustawieniem Zatrzymaj po tym nie pozwala kolejnym listenerom uruchomić się na tej samej wiadomości.',
         'Czas odnowienia nie pozwala listenerowi uruchomić się ponownie przez podaną liczbę sekund.',
         'CRL ignoruje własne wiadomości. Jeśli listener mimo to uruchomi się więcej niż 20 razy w ciągu 10 sekund, zostanie wyłączony, a MG dostanie powiadomienie.',

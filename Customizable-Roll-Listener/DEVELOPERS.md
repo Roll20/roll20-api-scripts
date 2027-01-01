@@ -19,33 +19,35 @@ The script file keeps version 1's name, `CRL.js`, so One-Click upgrades replace 
 
 ```bash
 npm install
-npm run build -- --no-bump   # build CRL.js and 2.2.0/CRL.js without changing the version
+npm run build -- --no-bump   # build CRL.js and 2.4.0/CRL.js without changing the version
 npm test                     # run every suite against src/ and the built bundle
 npm run coverage             # run the tests and write coverage/lcov.info for SonarQube
 npm run format               # Prettier
 ```
 
-`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.2.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
+`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.4.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
 
 ## Module Responsibilities
 
-| Module         | Responsibility                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `index.js`     | Event registration, startup (`checkInstall`), public `CRL` API.                                                                  |
-| `commands.js`  | `!crl` parsing and routing, option validation, chat menus (main, listener card, settings, help).                                 |
-| `legacy.js`    | Parses version 1 `!crl \\action,key=value \\command` syntax.                                                                     |
-| `listen.js`    | Chat listener: runs matching listeners, loop protection, inspector, `test`, observers.                                           |
-| `analyse.js`   | Pure: turns a chat message into a description (type, speaker, character, template fields, text, rolls).                          |
-| `match.js`     | Pure: listener matching, text terms, comparisons, die-size filters.                                                              |
-| `actions.js`   | Placeholders, splitting commands into messages, speaker resolution, cooldown and loop counters.                                  |
-| `state.js`     | Persistent state, config, listener normalisation, version 1 state and rules conversion, rules (de)serialising.                   |
-| `store.js`     | The store character and its abilities: sync on startup, adoption, mirroring rules, Journal edit handlers.                        |
-| `journals.js`  | Help and Command Deck handouts.                                                                                                  |
-| `ready.js`     | Welcome card (first install), optional ready card at each sandbox start, start-up notices.                                       |
-| `chat.js`      | House-style chat cards, one-line messages, aligned buttons (equal-column grids, fixed-width button column), whispers and errors. |
-| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                       |
-| `constants.js` | Build placeholders, names, defaults, limits and colours.                                                                         |
-| `utils.js`     | Small helpers: escaping, parsing, list splitting, GM lookup.                                                                     |
+| Module            | Responsibility                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`        | Event registration, startup (`checkInstall`), public `CRL` API.                                                                  |
+| `commands.js`     | `!crl` parsing and routing, option validation, chat menus (main, listener card, settings, help).                                 |
+| `placeholders.js` | Replacing `${…}` placeholders.                                                                                                   |
+| `legacy.js`       | Parses version 1 `!crl \\action,key=value \\command` syntax.                                                                     |
+| `listen.js`       | Chat listener: runs matching listeners, loop protection, inspector, `test`, observers.                                           |
+| `analyse.js`      | Pure: turns a chat message into a description (type, speaker, character, template fields, text, rolls).                          |
+| `match.js`        | Pure: listener matching, text terms, comparisons, die-size filters.                                                              |
+| `actions.js`      | Placeholder values, splitting commands into messages, speaker resolution, cooldown and loop counters.                            |
+| `state.js`        | Persistent state, config, listener normalisation, version 1 state and rules conversion, rules (de)serialising.                   |
+| `store.js`        | The store character and its abilities: sync on startup, adoption, mirroring rules, Journal edit handlers.                        |
+| `journals.js`     | Help and Command Deck handouts.                                                                                                  |
+| `ready.js`        | Welcome card (first install), optional ready card at each sandbox start, start-up notices.                                       |
+| `buttons.js`      | Buttons in listener commands: CRL's style, and hidden commands (kept in `state.CRL.hiddenButtons`, run by `!crl press`).         |
+| `chat.js`         | House-style chat cards, one-line messages, aligned buttons (equal-column grids, fixed-width button column), whispers and errors. |
+| `i18n.js`         | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                       |
+| `constants.js`    | Build placeholders, names, defaults, limits and colours.                                                                         |
+| `utils.js`        | Small helpers: escaping, parsing, list splitting, GM lookup.                                                                     |
 
 `analyse.js`, `match.js`, `legacy.js` and most of `actions.js` must stay free of Roll20 globals so they can be unit tested directly. There are no circular imports.
 
@@ -54,11 +56,15 @@ npm run format               # Prettier
 ```text
 state.CRL = {
   schemaVersion: 2,
-  config: { language, enabled, speaker: 'crl'|'roller', listenToMods },
+  config: {
+    language, enabled, speaker: 'crl'|'roller', buttonStyle: 'roll20'|'crl',
+    hideButtonCommands, listenToMods, showReadyMessage,
+  },
   characterId,                 // the store character
   listeners: { [abilityId]: rules },
   order: [abilityId, …],       // evaluation order
   notices: { useroptions },    // last applied One-Click options
+  hiddenButtons: [{ code, parts }], // commands behind hidden buttons, newest last; made on first use
 }
 ```
 
@@ -72,25 +78,27 @@ A listener is identified by its ability's ID. Its **commands** live only in the 
 
 Rules (`normaliseListener`):
 
-| Field       | Type     | Meaning                                         |
-| ----------- | -------- | ----------------------------------------------- |
-| `name`      | string   | Mirrors the ability name.                       |
-| `enabled`   | boolean  |                                                 |
-| `templates` | string[] | Any of; `none` = no template.                   |
-| `types`     | string[] | Any of; empty = every type but `api`.           |
-| `text`      | string[] | All of; `##` = inline roll.                     |
-| `exclude`   | string[] | None of; searched like `text`.                  |
-| `regex`     | boolean  | Text and exclude terms are regular expressions. |
-| `who`       | string[] | Speaker or template character, any of.          |
-| `players`   | string[] | Player display names, any of.                   |
-| `fields`    | string[] | Template field conditions, all of.              |
-| `results`   | string[] | `crit`, `fumble`, `success`, `fail`, any of.    |
-| `total`     | string   | Comparison text, e.g. `>=15`, `19-20`.          |
-| `natural`   | string   | Comparison text for kept die faces.             |
-| `dice`      | string   | `auto`, `any` or a die size.                    |
-| `cooldown`  | number   | Seconds.                                        |
-| `stop`      | boolean  | Stop evaluating later listeners after a match.  |
-| `speaker`   | string   | `default`, `crl` or `roller`.                   |
+| Field       | Type     | Meaning                                                    |
+| ----------- | -------- | ---------------------------------------------------------- |
+| `name`      | string   | Mirrors the ability name.                                  |
+| `enabled`   | boolean  |                                                            |
+| `templates` | string[] | Any of; `none` = no template.                              |
+| `types`     | string[] | Any of; empty = every type but `api`.                      |
+| `text`      | string[] | All of; `##` = inline roll.                                |
+| `exclude`   | string[] | None of; searched like `text`.                             |
+| `regex`     | boolean  | Text, exclude and `~` field terms are regular expressions. |
+| `who`       | string[] | Speaker or template character, any of.                     |
+| `players`   | string[] | Player display names, any of.                              |
+| `fields`    | string[] | Template field conditions, all of.                         |
+| `results`   | string[] | `crit`, `fumble`, `success`, `fail`, any of.               |
+| `total`     | string   | Comparison text, e.g. `>=15`, `19-20`.                     |
+| `natural`   | string   | Comparison text for kept die faces.                        |
+| `dice`      | string   | `auto`, `any` or a die size.                               |
+| `cooldown`  | number   | Seconds.                                                   |
+| `stop`      | boolean  | Stop evaluating later listeners after a match.             |
+| `speaker`   | string   | `default`, `crl` or `roller`.                              |
+| `buttons`   | string   | `default`, `roll20` or `crl`.                              |
+| `hide`      | string   | `default`, `on` or `off`.                                  |
 
 ## How Matching Works
 
@@ -108,7 +116,13 @@ Beacon sheets (D&D 2024) send `advancedroll` messages with no `inlinerolls` or `
 
 `splitCommands` sends each line separately, but joins lines while a `{{` is unclosed (joined with newlines for `!` commands, spaces otherwise). `fillPlaceholders` only replaces known `${name}` and `${field:key}` placeholders, so `{{ }}` and other mods' syntax are untouched; values have line breaks removed.
 
-`resolveSpeaker('roller')` looks up a character by the template's character name, then the speaker name, and falls back to `player|id`, then `CRL`.
+`resolveSpeaker('roller')` uses the message's character ID when it has one. Otherwise it looks up a character by the roll's character name (a template field, or the `charname=` the 2014 sheet writes after its template), then the speaker name, and falls back to `player|id`, then `CRL`.
+
+`rollerCharacterId` fills in `${characterid}`: the message's own character ID, else the one character with the roll's name, else the one of them the player controls, else empty. `${rollid}` is made once per trigger (`newCode`), so it is the same in every command.
+
+`repeatedWhispers` leaves out a whisper to a GM who rolled when a whisper to `gm` has the same text or every one of its buttons.
+
+`renderMessage` finds the buttons before filling in placeholders, so text from a roll cannot become a button. With neither CRL's style nor hiding, or when the line starts with `!`, it only fills in placeholders. A hidden button's command is kept in `state.CRL.hiddenButtons` (the last `MAX_HIDDEN_BUTTONS`, 200), split at each `?{…}`, `@{selected|…}` and `@{target|…}`; the button sends `!crl press <code> <answer> ;; <answer>`, and `pressButton` joins the parts and answers again. `handleCommand` lets players send `press`, and only `press`. Answers have `@{` and `%{` removed, because CRL sends the command with the Mod's rights.
 
 Loop protection: messages from `playerid === 'API'` with speaker `CRL` or the script name are ignored. Every match is recorded; a listener matching more than `LOOP_LIMIT` (20) times in `LOOP_WINDOW_MS` (10 s) is switched off and the GMs are warned.
 

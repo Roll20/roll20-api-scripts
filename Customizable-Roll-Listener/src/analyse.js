@@ -36,6 +36,21 @@ const STANDARD_KEYS = new Set([
 const CHARACTER_FIELDS = ['charname', 'character_name', 'character', 'actor'];
 
 /**
+ * Reads the character name the D&D 5E by Roll20 (2014) sheet writes after its
+ * template fields (`… {{range=150 feet}} charname=Alice`). Chat doesn't show
+ * it, and the roll is sent under the player's name unless they speak as the
+ * character.
+ *
+ * @param {string} content Message content with a roll template.
+ * @returns {string} Name, or ''.
+ */
+function trailingCharacterName(content) {
+  const tail = content.slice(content.lastIndexOf('}}') + 2);
+  const at = ` ${tail}`.indexOf(' charname=');
+  return at < 0 ? '' : tail.slice(at + 'charname='.length).trim();
+}
+
+/**
  * Compares two numbers with a Roll20 comparison operator.
  *
  * @param {number} value Value to test.
@@ -445,7 +460,9 @@ export function analyseMessage(msg, extra = {}) {
     markUnkeptRolls(fields, rolls);
   }
   const who = stripGmSuffix(msg?.who);
-  const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
+  const characterField =
+    CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean) ||
+    (template && trailingCharacterName(content));
   let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;
 
   if (rolls.length === 0 && isRecord(msg?.rolls)) {

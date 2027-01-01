@@ -62,6 +62,8 @@ const TRANSLATION = {
     dice: 'Mely kockákat nézzék az ellenőrzések',
     cooldown: 'Várakozás másodpercben az újbóli aktiválás előtt – 0: nincs',
     speaker: 'Parancsok küldője',
+    buttons: 'Gombok stílusa',
+    hide: 'Gombok parancsainak elrejtése a játékosok elől',
   },
   choices: {
     critOrFumble: 'Kritikus vagy kritikus hiba',
@@ -81,6 +83,10 @@ const TRANSLATION = {
       default: 'Alapbeállítás',
       crl: 'CRL',
       roller: 'A dobó',
+    },
+    buttons: {
+      roll20: 'Roll20 (rózsaszín)',
+      crl: 'CRL (sötét)',
     },
   },
   results: {
@@ -106,6 +112,8 @@ const TRANSLATION = {
     cooldown: 'Várakozási idő',
     stop: 'Megállás ez után',
     speaker: 'Küldő',
+    buttons: 'Gombok stílusa',
+    hide: 'Gombok parancsainak elrejtése',
     commands: 'Parancsok',
   },
   settings: {
@@ -116,6 +124,14 @@ const TRANSLATION = {
     speaker: {
       label: 'Parancsok küldője',
       desc: 'Kinek a nevében mennek el a figyelők parancsai, ha a figyelő mást nem ír elő: a CRL, vagy az a karakter (vagy játékos), akinek az üzenete aktiválta.',
+    },
+    buttonStyle: {
+      label: 'Gombok stílusa',
+      desc: 'Hogyan nézzenek ki a figyelők parancsaiban lévő [label](!command) gombok, ha a figyelő mást nem ír elő: a Roll20 saját rózsaszínje vagy a CRL sötét stílusa.',
+    },
+    hideButtonCommands: {
+      label: 'Gombok parancsainak elrejtése',
+      desc: 'A játékosok nem látják a gomb mögötti parancsot, sem a benne lévő sebzésösszeget. A KM-nek suttogott üzenetek nem változnak.',
     },
     listenToMods: {
       label: 'Más modok figyelése',
@@ -207,6 +223,9 @@ const TRANSLATION = {
     badDice: 'A(z) „{value}” érték érvénytelen ehhez: --dice.',
     badCooldown: 'A(z) „{value}” érték érvénytelen ehhez: --cooldown.',
     badSpeaker: 'A(z) „{value}” érték érvénytelen ehhez: --speaker.',
+    badButtons: 'A(z) „{value}” érték érvénytelen ehhez: --buttons.',
+    badHide: 'A(z) „{value}” érték érvénytelen ehhez: --hide.',
+    buttonGone: 'Ez a gomb túl régi, már nem használható.',
     noStore: 'A tároló karaktert nem sikerült létrehozni.',
     badSetting: 'Ismeretlen beállítás: „{key}”.',
     badSettingValue: 'A(z) „{value}” érték érvénytelen ehhez: {key}.',
@@ -215,7 +234,7 @@ const TRANSLATION = {
     gmOnly: 'Kérje meg a KM-et, hogy állítson be figyelőket.',
     unknownCommand: 'Az összes parancsot a !crl help paranccsal láthatja.',
     badOption:
-      'A lehetőségek: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands.',
+      'A lehetőségek: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name és --commands.',
     notFound: 'A figyelők listáját a !crl paranccsal láthatja.',
     nameInvalid:
       'Legfeljebb {max} karakter, ezek nélkül: | { } [ ] \\ @ % # ? ~ vagy "--", és nem kezdődhet "-" jellel.',
@@ -229,6 +248,10 @@ const TRANSLATION = {
     badDice: 'Használja: auto, any vagy egy kockaméret, pl. 20 vagy d20.',
     badCooldown: 'Adjon meg egész számú másodpercet 0 és 3600 között.',
     badSpeaker: 'Használja: default, crl vagy roller.',
+    badButtons: 'Használja: default, roll20 vagy crl.',
+    badHide: 'Használja: default, on vagy off.',
+    buttonGone:
+      'A CRL az utolsó {count} rejtett gombot őrzi meg. Dobjon újra, hogy új gombot kapjon.',
     badSetting: 'A beállítások a következők: {keys}.',
     noStore: 'Nézze meg a hibákat az API-konzolon, majd indítsa újra a sandboxot.',
   },
@@ -236,7 +259,7 @@ const TRANSLATION = {
     menu: 'A figyelők listájának megjelenítése.',
     new: 'Figyelő létrehozása. Opciók rögtön megadhatók.',
     show: 'Egy figyelő és beállításai megjelenítése, módosítógombokkal.',
-    edit: 'Figyelő módosítása. Érték törléséhez hagyja üresen (vagy írjon -).',
+    edit: 'Figyelő módosítása. Szűrő törléséhez hagyja üresen (vagy írjon -).',
     commands:
       'Egy figyelő parancsainak cseréje. A --commands utáni teljes szöveg parancs lesz, ezért ez legyen az utolsó.',
     enable: 'Figyelő be- vagy kikapcsolása.',
@@ -253,9 +276,9 @@ const TRANSLATION = {
     help: 'Ez a lista.',
     optionsTitle: 'Opciók',
     options:
-      'Opciók: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands. Az azonosítók helyett nevek is használhatók.',
+      'Opciók: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --buttons, --hide, --enabled, --name és --commands. Az azonosítók helyett nevek is használhatók.',
     placeholders:
-      'A parancsok a következőket használhatják: ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
+      'A parancsok a következőket használhatják: ${who}, ${character}, ${characterid}, ${player}, ${playerid}, ${rollid}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} és ${field:name}.',
     handouts:
       'A(z) „{help}” segédanyag mindent elmagyaráz; a(z) „{deck}” segédanyagon gombok vannak.',
   },
@@ -362,7 +385,7 @@ const TRANSLATION = {
     options: {
       heading: 'Figyelőopciók',
       intro:
-        'Ezeket a !crl new vagy a !crl edit után adhatja meg. Érték törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
+        'Ezeket a !crl new vagy a !crl edit után adhatja meg. Szűrő törléséhez hagyja üresen, vagy írjon -. A --commands legyen az utolsó.',
       colOption: 'Opció',
       colDesc: 'Jelentés',
       templates:
@@ -384,6 +407,8 @@ const TRANSLATION = {
       cooldown: 'Ennyi másodperc után aktiválódhat újra a figyelő.',
       stop: 'on: ha ez a figyelő aktiválódik, a későbbieket már nem ellenőrzi.',
       speaker: 'default, crl vagy roller.',
+      buttons: 'A [label](!command) gombok kinézete: default, roll20 (rózsaszín) vagy crl (sötét).',
+      hide: 'on: elrejti a játékosok elől a gombok mögötti parancsokat, off: láthatók maradnak, vagy default.',
       enabled: 'on vagy off.',
       name: 'Átnevezi a figyelőt.',
       commands: 'A futtatandó parancsok. A sorokat \\\\ jellel válassza el.',
@@ -395,7 +420,12 @@ const TRANSLATION = {
       colDesc: 'Mire cserélődik',
       who: 'A chatben megjelenő név.',
       character: 'A karakter neve a dobássablonból, vagy a chatben megjelenő név.',
+      characterid:
+        'A dobó karakter azonosítója, arra az esetre, ha több karakternek azonos a neve. Üres, ha a lap csak nevet ad meg, és az több karaktert is jelenthet.',
       player: 'A játékos megjelenített neve.',
+      playerid: 'A dobó játékos azonosítója. Üres, ha a dobást egy másik mod végezte.',
+      rollid:
+        'Egy kód, amely a figyelő minden aktiválódásakor új, és a figyelő összes parancsában azonos. A SmartAoE ennek segítségével csak az első kattintást fogadja el.',
       template: 'A dobássablon neve.',
       total: 'Az egyező dobás (vagy az első dobás) összege.',
       natural: 'Annak a dobásnak a natúr d20-a (vagy első kockája).',
@@ -412,6 +442,11 @@ const TRANSLATION = {
         'Minden sor külön chatüzenetként megy el, kivéve a több sorra kiterjedő {{ … }} blokkot (dobássablon vagy ScriptCards-szkript), amely egyben marad.',
         'A parancsok a CRL vagy a dobó karakter nevében mennek el, a figyelő vagy a beállítások szerint. Más modok a CRL által küldött parancsokat az API-tól érkezőnek látják.',
         'A parancsokban használhatók beágyazott dobások, dobássablonok, @{Character|attribute} és %{Character|ability}. A kijelölt tokenre mutató hivatkozások (@{selected|…}) és a lekérdezések (?{…}) nem működnek, mert nincs kitől kérdezni.',
+        'A gombok formája [label](!command). A Gombok stílusa beállítás a Roll20 rózsaszínjével vagy a CRL sötét stílusával jeleníti meg őket.',
+        'A Gombok parancsainak elrejtése beállítással a játékosok nem olvashatják el, mit csinál egy gomb: a gombban csak egy kód van, a parancsot a CRL őrzi. A felirat továbbra is látszik, ezért ne tegye bele a ${total} helyőrzőt, ha az összeget titokban tartaná. A lap saját dobása nem változik. A lekérdezések, a @{selected|…} és a @{target|…} továbbra is működnek a parancsban, ha a @ helyett &#64;, a ? helyett pedig &#63; szerepel.',
+        'A rejtett parancsot maga a CRL küldi el, ezért más modok az API-tól érkezőnek látják, nem a játékostól. A SmartAoE használatához adja hozzá ezt: --selectedID|${characterid} --playerID|${playerid}.',
+        'Ha a játékos és a KM is kap egy-egy gombot, mindkettő működik. A SmartAoE 1.5.0 vagy újabb verziójához adja hozzá mindkettőhöz ezt: --once|${rollid}. Az első kattintás elhelyezi az effektet, aki pedig később kattint, értesítést kap, hogy a gomb már nem használható.',
+        'Ha a dobó játékos KM, a neki szóló suttogás elmarad, ha egy gm címzettnek szóló suttogás ugyanazt tartalmazza, vagy ugyanazok a gombok vannak benne.',
         'A figyelők ellenőrzése sorrendben történik. A Megállás ez után beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
         'A várakozási idő alatt a figyelő ennyi másodpercig nem aktiválódhat újra.',
         'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a KM-et.',
