@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.5.0
- * Built: 2027-01-01T16:21:55.926Z
+ * Built: 2027-01-01T17:37:24.190Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem getComputed setComputed setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -23710,7 +23710,7 @@ const SmartAoEMod = (() => {
    * substituting inline-roll totals. Mutates msg.content as a side effect.
    *
    * @param {object} msg - Roll20 chat message.
-   * @returns {{cmd: string, params: string, inlines: object[]}[]} One entry per argument; cmd is lower-cased.
+   * @returns {{cmd: string, params: string, inlines: object[], raw: string}[]} One entry per argument; cmd is lower-cased.
    */
   const parseArgs = function (msg) {
     msg.content = unwrapDoubleBraces(msg.content.replaceAll('<br/>\n', ' '));
@@ -23722,12 +23722,14 @@ const SmartAoEMod = (() => {
     args.shift();
     args = args.map((arg) => {
       const cmds = arg.split('|');
-      const retVals = substituteInlineRolls(cmds[1], parsedInlines);
+      const [, raw = ''] = cmds;
+      const retVals = substituteInlineRolls(raw, parsedInlines);
 
       return {
         cmd: cmds.shift().toLowerCase().trim(),
         params: retVals.text,
         inlines: retVals.inlines,
+        raw, //the value as it was sent, with its $[[n]] placeholders
       };
     });
     return args;
@@ -25291,8 +25293,30 @@ const SmartAoEMod = (() => {
     }
   };
 
+  /** A sum that Roll20 can roll as it stands: numbers, dice, attributes (@{reflex}) and, after them, labels ([MOD]). */
+  const ROLLABLE = /^(?!\[)(?:@\{[^{}]+\}|\[[^[\]]*\]|[\dd+\-*/().])+$/i;
+
+  /** A sum as an inline roll. Roll20 can't start one with a minus. */
+  const inlineRoll = (sum) => `[[${String(sum).replace(/^-/, '0-')}]]`;
+
+  /**
+   * Turns a --saveFormula that holds [[…]] back into something to roll. Roll20 rolled it before SmartAoE saw it, so the
+   * text has only its total: sent as plain text, no roll would come back and every save would fail. "$[[0]]+5" with a
+   * roll of 10 becomes "[[10+5]]". In other text, such as "REF: $[[0]]", each total becomes a roll of its own, and the
+   * first one counts, as with <<…>>.
+   *
+   * @param {string} formula - The formula with the totals in place.
+   * @param {object} ctx - Includes raw, the text as it was sent, and inlines, its rolls.
+   * @returns {string} The formula to roll for each target.
+   */
+  const rolledFormula = function (formula, { raw, inlines }) {
+    if (ROLLABLE.test(formula)) return inlineRoll(formula);
+    const totals = inlines.map(({ total }) => inlineRoll(total));
+    return customFormula(raw.replaceAll(/\$\[\[\d+\]\]/g, () => totals.shift()));
+  };
+
   /** Reads --saveFormula: a named save (5eDEX …) or a formula of the GM's own. */
-  const readSaveFormula = (o, param) => {
+  const readSaveFormula = (o, param, ctx) => {
     const s = param.toLowerCase();
     if (Object.hasOwn(saveList, s)) {
       o.saveFormula = saveList[s].formula;
@@ -25300,7 +25324,8 @@ const SmartAoEMod = (() => {
       o.formulaType = saveList[s].type ?? '';
     } else {
       //custom formula, user-defined: "<<1d20 +a{dodge}[DODGE]>>" becomes "[[1d20+@{dodge}[DODGE]]]"
-      o.saveFormula = customFormula(param);
+      const formula = customFormula(param);
+      o.saveFormula = ctx.inlines.length > 0 && !formula.includes('[[') ? rolledFormula(formula, ctx) : formula;
       o.formulaType = '';
     }
   };
@@ -25506,7 +25531,7 @@ const SmartAoEMod = (() => {
   /**
    * Reads every --option of a !smartaoe command into an options object.
    *
-   * @param {{cmd:string, params:string, inlines:object[]}[]} args - Arguments from parseArgs.
+   * @param {{cmd:string, params:string, inlines:object[], raw:string}[]} args - Arguments from parseArgs.
    * @param {object} ctx - Command context: msg, player (the caller, for --aoeColor|player) and whisperString.
    * @returns {{options: object, errors: string[]}} The options, and any problems to report before going on.
    */
@@ -25517,7 +25542,7 @@ const SmartAoEMod = (() => {
       const option = arg.cmd.toLowerCase().trim();
       const reader = Object.hasOwn(OPTION_READERS, option) ? OPTION_READERS[option] : undefined;
       if (reader) {
-        reader(options, arg.params.trim(), { ...ctx, inlines: arg.inlines, errors });
+        reader(options, arg.params.trim(), { ...ctx, inlines: arg.inlines, raw: arg.raw, errors });
       } else {
         errors.push(tr('errors.unknownParameter', { name: option }));
       }
