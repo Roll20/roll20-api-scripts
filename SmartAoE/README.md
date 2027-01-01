@@ -143,17 +143,18 @@ A spell template can mark a spell slot off the caster's D&D 5e sheet, 2014 or 20
 
 ## Settings
 
-| Setting                        | Default   | What it does                                                                                                              |
-| :----------------------------- | :-------- | :------------------------------------------------------------------------------------------------------------------------ |
-| Language                       | en-US     | Menus, messages, chat cards and the Help handout (24 languages)                                                           |
-| Spell rules                    | 2024      | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule                      |
-| Spell slots                    | Off       | Every spell in the spell templates menu asks which spell slot to spend (see [Spell slots](#spell-slots))                  |
-| Show the ready message at load | Off       | A short GM card with Menu, Help and Settings at each start                                                                |
-| Control token colour           | Default   | Colour of SmartAoE's own control token (the reticle), for every AoE                                                       |
-| AoE layer                      | Automatic | Layer that AoEs are drawn on: Automatic, Map, Tokens or Foreground (see below)                                            |
-| Results go to                  | Everyone  | Who sees the results: Everyone, The caster's player or The GM only (see below)                                            |
-| Damage through TokenMod        | Off       | Applies damage, healing and markers with a `!token-mod` command (see [Damage through TokenMod](#damage-through-tokenmod)) |
-| Default parameters             | None      | Parameters added to every spell template and shape button                                                                 |
+| Setting                        | Default   | What it does                                                                                                                 |
+| :----------------------------- | :-------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| Language                       | en-US     | Menus, messages, chat cards and the Help handout (24 languages)                                                              |
+| Spell rules                    | 2024      | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule                         |
+| Spell slots                    | Off       | Every spell in the spell templates menu asks which spell slot to spend (see [Spell slots](#spell-slots))                     |
+| Show the ready message at load | Off       | A short GM card with Menu, Help and Settings at each start                                                                   |
+| Control token colour           | Default   | Colour of SmartAoE's own control token (the reticle), for every AoE                                                          |
+| AoE layer                      | Automatic | Layer that AoEs are drawn on: Automatic, Map, Tokens or Foreground (see below)                                               |
+| Results go to                  | Everyone  | Who sees the results: Everyone, The caster's player or The GM only (see below)                                               |
+| Apply damage to                | Everyone  | Whose hit points Apply all and `--autoApply` change: Everyone or NPCs only (see [Damage to NPCs only](#damage-to-npcs-only)) |
+| Damage through TokenMod        | Off       | Applies damage, healing and markers with a `!token-mod` command (see [Damage through TokenMod](#damage-through-tokenmod))    |
+| Default parameters             | None      | Parameters added to every spell template and shape button                                                                    |
 
 Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set <setting> <value>`, or on the Mod's page in the API Scripts screen. Only the GM can change them.
 
@@ -227,6 +228,24 @@ Results for tokens on the GM layer are always whispered to the GM.
 - **Undo:** every damage message has an Undo button for each target, and **Undo all** when there are several. Undo puts back the hit points in each bar, the markers, and a token removed at 0 HP. Damage or healing the target took afterwards is kept. It works with `--autoApply` too. A `--casterCondition` marker or a spent `--resource` is not undone.
 - **Who can click:** the GM and the player who cast the AoE can use Apply all, Undo and change the damage. As before, anyone can click the button of a single visible target. Only the GM can use the buttons for hidden targets.
 - SmartAoE keeps the results of the last 30 cards; the buttons of an older card say so. Buttons on cards posted before 1.2.0 still work, without Undo.
+
+### Damage to NPCs only
+
+If your players take damage off their own hit points, set **Apply damage to** to NPCs only (`!smartaoe set damageTo npcs`), or add `--damageTo|npcs` to one AoE. `--damageTo|everyone` does the opposite for one AoE. The setting is Everyone unless you change it, and it covers every AoE, commands typed in full included.
+
+- **Player characters** still roll their save, and the card shows their damage with "Not applied automatically" under the name. **Apply all** and `--autoApply` leave their hit points alone, and the 0 HP marker and `--removeAtZero` with them.
+- **Markers** from `--conditionFail` and `--conditionPass` are still put on player characters. **Undo all** takes them off again.
+- **To apply it after all,** click the badge on the character's row, or **Apply** beside the character in the message that follows. Undo then works as for anyone else.
+- **Healing** waits in the same way as damage.
+- **NPCs** are treated as before.
+
+Who is a player character:
+
+- **D&D 5e (2014) by Roll20:** any character whose sheet isn't set to NPC (`npc` is 0).
+- **D&D 5e (2024) by Roll20:** any character without the NPC sheet or a challenge rating.
+- **Any other sheet:** `npc` if the sheet has it, and otherwise any character that a player controls. A character that no player controls, or only the GM, counts as an NPC.
+
+A monster built on a player character sheet counts as a player character. Use `--damageTo|everyone` for it, or its own Apply button.
 
 ### Evasion
 
@@ -369,6 +388,7 @@ For any other sheet or save, write a formula with `<<…>>` and `a{…}`, such a
 | `--damageSaveRule`                                   | Operation applied to damage on a successful save.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `*0.5`                                                     |
 | `--bar`                                              | Bar(s) to change, e.g. `1` or `3,1` (temporary HP in bar 3 first, then bar 1). Damage left over on one bar carries to the next; healing fills each bar to its max before moving on.                                                                                                                                                                                                                                                                                                                                                          | `1`                                                        |
 | `--autoApply`                                        | Apply damage and markers immediately instead of from the chat buttons.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `false`                                                    |
+| `--damageTo`                                         | `npcs` or `everyone` — whose hit points Apply all and `--autoApply` change, for damage and healing. Left out, the **Apply damage to** setting decides. See [Damage to NPCs only](#damage-to-npcs-only).                                                                                                                                                                                                                                                                                                                                      |
 | `--resistAttr`, `--vulnerableAttr`, `--immunityAttr` | Attribute(s) listing the target's resistances, vulnerabilities and immunities. AoEs count as magical, so damage types only resisted "from nonmagical attacks" (2014 stat blocks) are ignored.                                                                                                                                                                                                                                                                                                                                                | `npc_resistances`, `npc_vulnerabilities`, `npc_immunities` |
 | `--resistanceRule`, `--vulnerableRule`               | Operation applied for a resistance / vulnerability. Immunity always applies `*0`.                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `*0.5`, `*2`                                               |
 | `--resource`                                         | `attrName, cost, alias, limit` — spend a resource (e.g. a spell slot) of the caster; the AoE is blocked if there is not enough. Without a limit the value counts **down** (slots left, as on the 2014 sheet). With a limit it counts **up** (slots used) and may not pass the limit: a number, `max` (the resource's own max) or another attribute, e.g. `lvl3_slots_expended, 1, Level 3 slots, lvl3_slots_total` on the 2024 sheet. 2024-sheet spell slots (`lvlN_slots_expended`) use `lvlN_slots_total` as the limit when none is given. | Cost `1`                                                   |

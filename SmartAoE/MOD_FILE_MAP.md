@@ -38,6 +38,7 @@ Where each part of the Mod lives in `src/`.
 | `damage.js`    | Applying damage to bars, status markers, math rules                                   |
 | `modifiers.js` | `--globalDamage`: the active Global Damage Modifiers of the D&D 5e (2014) sheet       |
 | `applied.js`   | The stored results of each card: Apply, Apply all, changing the damage and Undo       |
+| `npc.js`       | Who is a player character, for the Apply damage to setting and `--damageTo`           |
 | `tokenmod.js`  | Changing tokens with `!token-mod` commands, for the Damage through TokenMod setting   |
 | `removed.js`   | Tokens removed at 0 HP: Delete and Bring back                                         |
 | `evasion.js`   | Evasion and Improved Evasion: who has it, when it counts, and the GM's card           |

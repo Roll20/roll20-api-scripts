@@ -253,6 +253,21 @@ Install TokenMod, ScriptCards and HealthColors. Set `listen_to_tokenmod` to `1` 
 4. Disable TokenMod and apply damage.
    - Expected: The damage is applied, and the GM is told once that TokenMod isn't installed.
 
+## Damage to NPCs only
+
+Do this on the D&D 2014 sheet and on the 2024 one, with an NPC and a player character that has hit points in bar 1.
+
+1. Set **Apply damage to** to NPCs only. Trigger an AoE with `--conditionFail|red` and a DC nobody makes over both, and click **Apply all**.
+   - Expected: The player character's row says "Not applied automatically". The NPC loses hit points, both get the marker, and the message offers Apply for the player character and Undo for the NPC.
+2. As the player, click **Apply** beside the player character, then **Undo**.
+   - Expected: The hit points change once and come back, and the marker goes.
+3. Repeat step 1 with `--autoApply|true`, with a healing AoE, and with **Damage through TokenMod** on.
+   - Expected: The same.
+4. With NPCs only, trigger an AoE with `--damageTo|everyone`. With Everyone, trigger one with `--damageTo|npcs`.
+   - Expected: `--damageTo` wins each time.
+5. On the 2024 sheet, drag a monster from the compendium onto the map, don't open its sheet, and repeat step 1.
+   - Expected: It takes damage like any NPC.
+
 ## Global damage modifiers
 
 1. On a D&D 2014 character add two Global Damage Modifiers with different damage types and tick one. Trigger an AoE with `--damageFormula1|[[1d10]] --globalDamage|true`.
