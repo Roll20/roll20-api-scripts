@@ -56,11 +56,15 @@ npm run format               # Prettier
 ```text
 state.CRL = {
   schemaVersion: 2,
-  config: { language, enabled, speaker: 'crl'|'roller', listenToMods },
+  config: {
+    language, enabled, speaker: 'crl'|'roller', buttonStyle: 'roll20'|'crl',
+    hideButtonCommands, listenToMods, showReadyMessage,
+  },
   characterId,                 // the store character
   listeners: { [abilityId]: rules },
   order: [abilityId, …],       // evaluation order
   notices: { useroptions },    // last applied One-Click options
+  hiddenButtons: [{ code, parts }], // commands behind hidden buttons, newest last; made on first use
 }
 ```
 
@@ -74,25 +78,27 @@ A listener is identified by its ability's ID. Its **commands** live only in the 
 
 Rules (`normaliseListener`):
 
-| Field       | Type     | Meaning                                         |
-| ----------- | -------- | ----------------------------------------------- |
-| `name`      | string   | Mirrors the ability name.                       |
-| `enabled`   | boolean  |                                                 |
-| `templates` | string[] | Any of; `none` = no template.                   |
-| `types`     | string[] | Any of; empty = every type but `api`.           |
-| `text`      | string[] | All of; `##` = inline roll.                     |
-| `exclude`   | string[] | None of; searched like `text`.                  |
-| `regex`     | boolean  | Text and exclude terms are regular expressions. |
-| `who`       | string[] | Speaker or template character, any of.          |
-| `players`   | string[] | Player display names, any of.                   |
-| `fields`    | string[] | Template field conditions, all of.              |
-| `results`   | string[] | `crit`, `fumble`, `success`, `fail`, any of.    |
-| `total`     | string   | Comparison text, e.g. `>=15`, `19-20`.          |
-| `natural`   | string   | Comparison text for kept die faces.             |
-| `dice`      | string   | `auto`, `any` or a die size.                    |
-| `cooldown`  | number   | Seconds.                                        |
-| `stop`      | boolean  | Stop evaluating later listeners after a match.  |
-| `speaker`   | string   | `default`, `crl` or `roller`.                   |
+| Field       | Type     | Meaning                                                    |
+| ----------- | -------- | ---------------------------------------------------------- |
+| `name`      | string   | Mirrors the ability name.                                  |
+| `enabled`   | boolean  |                                                            |
+| `templates` | string[] | Any of; `none` = no template.                              |
+| `types`     | string[] | Any of; empty = every type but `api`.                      |
+| `text`      | string[] | All of; `##` = inline roll.                                |
+| `exclude`   | string[] | None of; searched like `text`.                             |
+| `regex`     | boolean  | Text, exclude and `~` field terms are regular expressions. |
+| `who`       | string[] | Speaker or template character, any of.                     |
+| `players`   | string[] | Player display names, any of.                              |
+| `fields`    | string[] | Template field conditions, all of.                         |
+| `results`   | string[] | `crit`, `fumble`, `success`, `fail`, any of.               |
+| `total`     | string   | Comparison text, e.g. `>=15`, `19-20`.                     |
+| `natural`   | string   | Comparison text for kept die faces.                        |
+| `dice`      | string   | `auto`, `any` or a die size.                               |
+| `cooldown`  | number   | Seconds.                                                   |
+| `stop`      | boolean  | Stop evaluating later listeners after a match.             |
+| `speaker`   | string   | `default`, `crl` or `roller`.                              |
+| `buttons`   | string   | `default`, `roll20` or `crl`.                              |
+| `hide`      | string   | `default`, `on` or `off`.                                  |
 
 ## How Matching Works
 
@@ -110,7 +116,13 @@ Beacon sheets (D&D 2024) send `advancedroll` messages with no `inlinerolls` or `
 
 `splitCommands` sends each line separately, but joins lines while a `{{` is unclosed (joined with newlines for `!` commands, spaces otherwise). `fillPlaceholders` only replaces known `${name}` and `${field:key}` placeholders, so `{{ }}` and other mods' syntax are untouched; values have line breaks removed.
 
-`resolveSpeaker('roller')` looks up a character by the roll's character name (a template field, or the `charname=` the 2014 sheet writes after its template), then the speaker name, and falls back to `player|id`, then `CRL`.
+`resolveSpeaker('roller')` uses the message's character ID when it has one. Otherwise it looks up a character by the roll's character name (a template field, or the `charname=` the 2014 sheet writes after its template), then the speaker name, and falls back to `player|id`, then `CRL`.
+
+`rollerCharacterId` fills in `${characterid}`: the message's own character ID, else the one character with the roll's name, else the one of them the player controls, else empty. `${rollid}` is made once per trigger (`newCode`), so it is the same in every command.
+
+`repeatedWhispers` leaves out a whisper to a GM who rolled when a whisper to `gm` has the same text or every one of its buttons.
+
+`renderMessage` finds the buttons before filling in placeholders, so text from a roll cannot become a button. With neither CRL's style nor hiding, or when the line starts with `!`, it only fills in placeholders. A hidden button's command is kept in `state.CRL.hiddenButtons` (the last `MAX_HIDDEN_BUTTONS`, 200), split at each `?{…}`, `@{selected|…}` and `@{target|…}`; the button sends `!crl press <code> <answer> ;; <answer>`, and `pressButton` joins the parts and answers again. `handleCommand` lets players send `press`, and only `press`. Answers have `@{` and `%{` removed, because CRL sends the command with the Mod's rights.
 
 Loop protection: messages from `playerid === 'API'` with speaker `CRL` or the script name are ignored. Every match is recorded; a listener matching more than `LOOP_LIMIT` (20) times in `LOOP_WINDOW_MS` (10 s) is switched off and the GMs are warned.
 

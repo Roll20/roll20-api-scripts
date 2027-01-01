@@ -32,15 +32,15 @@ A quick reference for where to find each feature in the source.
 
 ## Listening
 
-| Task                              | File            | Key function                     |
-| --------------------------------- | --------------- | -------------------------------- |
-| Check a message against listeners | `src/listen.js` | `handleChatMessage`              |
-| Ignore CRL's own messages         | `src/listen.js` | `isOwnMessage`                   |
-| Loop protection                   | `src/listen.js` | `stopLoop` (with `recordFire`)   |
-| Inspector                         | `src/listen.js` | `setInspector`, `sendInspection` |
-| Test button                       | `src/listen.js` | `testListener`                   |
-| Observers for other mods          | `src/listen.js` | `addObserver`                    |
-| API command hint for upgrades     | `src/listen.js` | `hintApiCommands`                |
+| Task                              | File            | Key function                                       |
+| --------------------------------- | --------------- | -------------------------------------------------- |
+| Check a message against listeners | `src/listen.js` | `handleChatMessage`                                |
+| Ignore CRL's own messages         | `src/listen.js` | `isOwnMessage`                                     |
+| Loop protection                   | `src/listen.js` | `stopLoop` (with `recordFire` in `src/actions.js`) |
+| Inspector                         | `src/listen.js` | `setInspector`, `sendInspection`                   |
+| Test button                       | `src/listen.js` | `testListener`                                     |
+| Observers for other mods          | `src/listen.js` | `addObserver`                                      |
+| API command hint for upgrades     | `src/listen.js` | `hintApiCommands`                                  |
 
 ## Message Analysis & Matching
 
@@ -62,6 +62,7 @@ A quick reference for where to find each feature in the source.
 | Task                          | File                  | Key function                   |
 | ----------------------------- | --------------------- | ------------------------------ |
 | Placeholder values            | `src/actions.js`      | `buildPlaceholderValues`       |
+| Which character rolled        | `src/actions.js`      | `rollerCharacterId`            |
 | Replace placeholders          | `src/placeholders.js` | `fillPlaceholders`             |
 | Draw and hide buttons         | `src/buttons.js`      | `renderMessage`, `pressButton` |
 | Whispers a GM would get twice | `src/actions.js`      | `repeatedWhispers`             |
@@ -102,18 +103,20 @@ A quick reference for where to find each feature in the source.
 
 ## Tests
 
-| Suite                     | Covers                                                                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `tests/beacon.test.mjs`   | D&D 2024 (Beacon) roll cards captured from a live game (`fixtures/`).                                                          |
-| `tests/text.test.mjs`     | Text helpers that read chat content in one pass: template fields, tags, speaker names, embedded data.                          |
-| `tests/match.test.mjs`    | Analysis and matching: crits, fumbles, dropped dice, targets, text, tables, filters.                                           |
-| `tests/parse.test.mjs`    | Command parsing, version 1 syntax and rules, placeholders, translation keys.                                                   |
-| `tests/crl.test.mjs`      | The built bundle end to end in `tests/roll20-stub.mjs`.                                                                        |
-| `tests/edge.test.mjs`     | The built bundle with odd input: refusals, stale buttons, damaged saved data, failures inside Roll20, odd dice.                |
-| `tests/locales.test.mjs`  | Every locale: every text, the same placeholders and commands, nothing left in English by mistake, the shared glossary's words. |
-| `tests/scripts.test.mjs`  | The locale sync script (on made-up locales, `fake-locales.mjs`) and the coverage report.                                       |
-| `tests/tools.test.mjs`    | The build and version scripts, kept to a temporary folder by `script-sandbox.mjs`.                                             |
-| `tests/coverage.test.mjs` | The coverage report from end to end, on a stand-in Mod (`coverage-sandbox.mjs`).                                               |
+| Suite                        | Covers                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `tests/beacon.test.mjs`      | D&D 2024 (Beacon) roll cards captured from a live game (`fixtures/`).                                                          |
+| `tests/text.test.mjs`        | Text helpers that read chat content in one pass: template fields, tags, speaker names, embedded data.                          |
+| `tests/match.test.mjs`       | Analysis and matching: crits, fumbles, dropped dice, targets, text, tables, filters.                                           |
+| `tests/parse.test.mjs`       | Command parsing, version 1 syntax and rules, placeholders, translation keys.                                                   |
+| `tests/characterid.test.mjs` | The `${characterid}` placeholder, and rolls a 2014 sheet sends as the player.                                                  |
+| `tests/buttons.test.mjs`     | Button style, hidden buttons, `${playerid}`, `${rollid}`, and the second whisper a GM no longer gets.                          |
+| `tests/crl.test.mjs`         | The built bundle end to end in `tests/roll20-stub.mjs`.                                                                        |
+| `tests/edge.test.mjs`        | The built bundle with odd input: refusals, stale buttons, damaged saved data, failures inside Roll20, odd dice.                |
+| `tests/locales.test.mjs`     | Every locale: every text, the same placeholders and commands, nothing left in English by mistake, the shared glossary's words. |
+| `tests/scripts.test.mjs`     | The locale sync script (on made-up locales, `fake-locales.mjs`) and the coverage report.                                       |
+| `tests/tools.test.mjs`       | The build and version scripts, kept to a temporary folder by `script-sandbox.mjs`.                                             |
+| `tests/coverage.test.mjs`    | The coverage report from end to end, on a stand-in Mod (`coverage-sandbox.mjs`).                                               |
 
 ## Scripts
 
