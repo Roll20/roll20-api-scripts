@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: '僅 GM',
       },
     },
+    damageTo: {
+      label: '傷害套用對象',
+      desc: '「全部套用」與 --autoApply 會改變誰的生命值，傷害與治療皆適用。選擇「僅 NPC」時，玩家角色仍會擲豁免並獲得標記，但其傷害要按下自己的「套用」按鈕才會套用，讓玩家可以自行扣除。若只想改變單一 AoE，請使用 --damageTo。',
+      options: {
+        everyone: '所有人',
+        npcs: '僅 NPC',
+      },
+    },
     useTokenMod: {
       label: '透過 TokenMod 造成傷害',
       desc: '以 !token-mod 指令套用傷害、治療和標記，讓只監聽 TokenMod 的 Mod 也能得知，例如 ScriptCards 的 change:graphic 觸發器。需要 TokenMod 這個 Mod。不需要時請保持關閉。',
@@ -204,6 +212,8 @@ const TRANSLATION = {
     alreadyApplied: '已經套用過了。若要再次套用，請先使用「復原」。',
     nothingToUndo: '已經沒有可復原的項目。',
     damageSet: '{name}：{amount} 點傷害，等待套用',
+    heldDamage: '{name}：{amount} 點傷害，未套用（玩家角色）',
+    heldHealing: '{name}：{amount} 點治療，未套用（玩家角色）',
     leftOut: '「全部套用」將略過 {name}',
     resourceSpentUp: '{alias}：使用 {cost}。目前已使用 {value}／{limit}。',
     resourceSpentDown: '{alias} 減少 {cost}。目前數值 = {value}',
@@ -291,6 +301,7 @@ const TRANSLATION = {
     turnFormula: '--turnorder 的公式不是數字，因此省略。',
     blockedBy: '未知的 --blockedBy 值。請使用 walls、"walls, spread" 或 none。',
     whisperAll: '未知的 --whisperAll 值。請使用 gm、caster 或 everyone。',
+    damageTo: '未知的 --damageTo 值。請使用 npcs 或 everyone。',
     layer: '未知的 --aoeLayer 值。請使用 objects、token、gm、map 或 foreground。',
     ignore: '請將 --ignore 寫成 --ignore|attributeName,value。',
     unknownParameter: '未知的參數：--{name}。',
@@ -307,6 +318,7 @@ const TRANSLATION = {
     fail: '敗',
     unnamed: '目標_{n}',
     editQuery: '{name} 受到的傷害（輸入 x 則略過）',
+    held: '不會自動套用',
     editTitle: '變更傷害，或略過此目標',
     resistance: '抗性',
     vulnerability: '易傷',
@@ -439,6 +451,11 @@ const TRANSLATION = {
         damageType: { values: '每個公式的傷害類型', def: 'none' },
         damageSaveRule: { values: '豁免成功時的運算', def: '*0.5' },
         bar: { values: '要變更的條（例如 3,1）／不經聊天按鈕直接套用', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs 或 everyone：「全部套用」與 --autoApply 會改變誰的生命值。使用 npcs 時，玩家角色的傷害要按下自己的「套用」按鈕才會套用',
+          def: '依設定',
+        },
         defences: {
           values: '列出目標防禦的屬性；AoE 視為魔法，因此只抵抗非魔法攻擊的類型會被忽略',
           def: 'npc_resistances …',

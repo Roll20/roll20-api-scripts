@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Només el DJ',
       },
     },
+    damageTo: {
+      label: 'Aplica el dany a',
+      desc: 'De qui són els punts de vida que canvien Aplica-ho tot i --autoApply, tant per al dany com per a la curació. Amb «Només els PNJ», els personatges jugadors continuen fent les tirades de salvació i rebent els marcadors, però el seu dany espera el seu propi botó Aplica, i així els jugadors se’l poden restar ells mateixos. --damageTo ho tria per a una sola AoE.',
+      options: {
+        everyone: 'Tothom',
+        npcs: 'Només els PNJ',
+      },
+    },
     useTokenMod: {
       label: 'Dany amb TokenMod',
       desc: 'Aplica el dany, la curació i els marcadors amb una ordre !token-mod, perquè els vegin els Mods que només escolten TokenMod, com ara un activador change:graphic de ScriptCards. Necessita el Mod TokenMod. Deixa-ho desactivat si no et cal.',
@@ -218,6 +226,8 @@ const TRANSLATION = {
     alreadyApplied: 'Això ja s’ha aplicat. Fes servir primer Desfés per tornar-ho a aplicar.',
     nothingToUndo: 'Aquí ja no queda res per desfer.',
     damageSet: '{name}: {amount} punts de dany, a punt per aplicar',
+    heldDamage: '{name}: {amount} punts de dany, sense aplicar (personatge jugador)',
+    heldHealing: '{name}: {amount} punts de curació, sense aplicar (personatge jugador)',
     leftOut: '{name} queda fora d’Aplica-ho tot',
     resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
     resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
@@ -318,6 +328,7 @@ const TRANSLATION = {
     turnFormula: 'La fórmula de --turnorder no és un nombre, així que es deixa de banda.',
     blockedBy: 'Valor de --blockedBy desconegut. Fes servir walls, "walls, spread" o none.',
     whisperAll: 'Valor de --whisperAll desconegut. Fes servir gm, caster o everyone.',
+    damageTo: 'Valor de --damageTo desconegut. Fes servir npcs o everyone.',
     layer: 'Valor de --aoeLayer desconegut. Fes servir objects, token, gm, map o foreground.',
     ignore: 'Escriu --ignore com --ignore|nomAtribut,valor.',
     unknownParameter: 'Paràmetre desconegut: --{name}.',
@@ -334,6 +345,7 @@ const TRANSLATION = {
     fail: 'F',
     unnamed: 'Objectiu_{n}',
     editQuery: 'Dany per a {name} (x per deixar-lo fora)',
+    held: 'No s’aplica automàticament',
     editTitle: 'Canvia el dany o deixa fora aquest objectiu',
     resistance: 'resistència',
     vulnerability: 'vulnerabilitat',
@@ -504,6 +516,11 @@ const TRANSLATION = {
         bar: {
           values: 'barra o barres que cal canviar, p. ex. 3,1 / aplica sense els botons del xat',
           def: '1 / false',
+        },
+        damageTo: {
+          values:
+            'npcs o everyone: de qui són els punts de vida que canvien Aplica-ho tot i --autoApply. Amb npcs, el dany d’un personatge jugador espera el seu propi botó Aplica',
+          def: 'segons la configuració',
         },
         defences: {
           values:

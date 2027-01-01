@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Только Мастер',
       },
     },
+    damageTo: {
+      label: 'Кому наносить урон',
+      desc: 'Чьи хиты меняют «Применить всё» и --autoApply — и при уроне, и при лечении. При выборе «Только НИП» персонажи игроков по-прежнему бросают спасброски и получают маркеры, но их урон ждёт своей кнопки «Применить», чтобы игроки могли вычесть его сами. --damageTo задаёт это для одного AoE.',
+      options: {
+        everyone: 'Все',
+        npcs: 'Только НИП',
+      },
+    },
     useTokenMod: {
       label: 'Урон через TokenMod',
       desc: 'Применять урон, лечение и маркеры командой !token-mod, чтобы их видели моды, которые слушают только TokenMod, например триггер change:graphic в ScriptCards. Нужен мод TokenMod. Не включайте, если это не требуется.',
@@ -214,6 +222,8 @@ const TRANSLATION = {
     alreadyApplied: 'Это уже применено. Чтобы применить снова, сначала нажмите «Отменить».',
     nothingToUndo: 'Здесь больше нечего отменять.',
     damageSet: '{name}: урон {amount}, можно применять',
+    heldDamage: '{name}: урон {amount}, не применён (персонаж игрока)',
+    heldHealing: '{name}: лечение {amount}, не применено (персонаж игрока)',
     leftOut: '{name}: цель исключена из «Применить всё»',
     resourceSpentUp: '{alias}: потрачено {cost}. Теперь использовано {value} из {limit}.',
     resourceSpentDown: '{alias} уменьшено на {cost}. Текущее значение = {value}',
@@ -310,6 +320,7 @@ const TRANSLATION = {
     turnFormula: 'Формула --turnorder — не число, поэтому она пропущена.',
     blockedBy: 'Неизвестное значение --blockedBy. Используйте walls, «walls, spread» или none.',
     whisperAll: 'Неизвестное значение --whisperAll. Используйте gm, caster или everyone.',
+    damageTo: 'Неизвестное значение --damageTo. Используйте npcs или everyone.',
     layer: 'Неизвестное значение --aoeLayer. Используйте objects, token, gm, map или foreground.',
     ignore: 'Пишите --ignore как --ignore|attributeName,value.',
     unknownParameter: 'Неизвестный параметр: --{name}.',
@@ -326,6 +337,7 @@ const TRANSLATION = {
     fail: 'П',
     unnamed: 'Цель_{n}',
     editQuery: 'Урон: {name} (x исключает цель)',
+    held: 'Не применяется автоматически',
     editTitle: 'Изменить урон или исключить эту цель',
     resistance: 'сопротивление',
     vulnerability: 'уязвимость',
@@ -485,6 +497,11 @@ const TRANSLATION = {
         damageType: { values: 'тип урона каждой формулы', def: 'нет' },
         damageSaveRule: { values: 'операция при успешном спасброске', def: '*0.5' },
         bar: { values: 'полоса(-ы) для изменения, например 3,1 / применять без кнопок в чате', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs или everyone: чьи хиты меняют «Применить всё» и --autoApply. При npcs урон персонажа игрока ждёт своей кнопки «Применить»',
+          def: 'из настройки',
+        },
         defences: {
           values:
             'атрибуты со списком защит цели; AoE считаются магическими, поэтому типы, к которым есть сопротивление только от немагических атак, игнорируются',

@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Solo el DJ',
       },
     },
+    damageTo: {
+      label: 'Aplicar el daño a',
+      desc: 'De quién son los puntos de golpe que cambian Aplicar todo y --autoApply, tanto con daño como con curación. Con «Solo los PNJ», los personajes jugadores siguen haciendo sus tiradas de salvación y recibiendo sus marcadores, pero su daño espera a su propio botón Aplicar, para que los jugadores se lo resten ellos mismos. --damageTo lo elige para una sola área.',
+      options: {
+        everyone: 'Todos',
+        npcs: 'Solo los PNJ',
+      },
+    },
     useTokenMod: {
       label: 'Daño con TokenMod',
       desc: 'Aplica el daño, la curación y los marcadores con una orden !token-mod, para que los vean los Mods que solo escuchan a TokenMod, como un activador change:graphic de ScriptCards. Necesita el Mod TokenMod. Déjalo desactivado si no lo necesitas.',
@@ -218,6 +226,8 @@ const TRANSLATION = {
     alreadyApplied: 'Eso ya se ha aplicado. Usa primero Deshacer para aplicarlo otra vez.',
     nothingToUndo: 'Ahí ya no queda nada que deshacer.',
     damageSet: '{name}: {amount} de daño, listo para aplicar',
+    heldDamage: '{name}: {amount} de daño, sin aplicar (personaje jugador)',
+    heldHealing: '{name}: {amount} de curación, sin aplicar (personaje jugador)',
     leftOut: '{name} queda fuera de Aplicar todo',
     resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
     resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
@@ -315,6 +325,7 @@ const TRANSLATION = {
     turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
     blockedBy: 'Valor de --blockedBy desconocido. Usa walls, "walls, spread" o none.',
     whisperAll: 'Valor de --whisperAll desconocido. Usa gm, caster o everyone.',
+    damageTo: 'Valor de --damageTo desconocido. Usa npcs o everyone.',
     layer: 'Valor de --aoeLayer desconocido. Usa objects, token, gm, map o foreground.',
     ignore: 'Escribe --ignore como --ignore|nombreAtributo,valor.',
     unknownParameter: 'Parámetro desconocido: --{name}.',
@@ -331,6 +342,7 @@ const TRANSLATION = {
     fail: 'F',
     unnamed: 'Objetivo_{n}',
     editQuery: 'Daño para {name} (x para dejarlo fuera)',
+    held: 'No se aplica automáticamente',
     editTitle: 'Cambiar el daño o dejar fuera a este objetivo',
     resistance: 'resistencia',
     vulnerability: 'vulnerabilidad',
@@ -496,6 +508,11 @@ const TRANSLATION = {
         damageType: { values: 'tipo de daño de cada fórmula', def: 'ninguno' },
         damageSaveRule: { values: 'operación si la salvación tiene éxito', def: '*0.5' },
         bar: { values: 'barra(s) que cambiar, p. ej. 3,1 / aplicar sin los botones del chat', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs o everyone: de quién son los puntos de golpe que cambian Aplicar todo y --autoApply. Con npcs, el daño de un personaje jugador espera a su propio botón Aplicar',
+          def: 'según el ajuste',
+        },
         defences: {
           values:
             'atributos con las defensas del objetivo; las áreas de efecto cuentan como mágicas, así que se ignoran los tipos resistidos solo frente a ataques no mágicos',

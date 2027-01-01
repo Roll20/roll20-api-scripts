@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Alleen de GM',
       },
     },
+    damageTo: {
+      label: 'Schade toepassen op',
+      desc: 'Van wie Alles toepassen en --autoApply de hitpoints aanpassen, bij schade en genezing. Met “Alleen NPC’s” gooien spelerpersonages nog steeds hun saves en krijgen ze hun markeringen, maar hun schade wacht op de eigen knop Toepassen, zodat spelers die zelf kunnen aftrekken. --damageTo kiest voor één AoE.',
+      options: {
+        everyone: 'Iedereen',
+        npcs: 'Alleen NPC’s',
+      },
+    },
     useTokenMod: {
       label: 'Schade via TokenMod',
       desc: 'Pas schade, genezing en markeringen toe met een !token-mod-opdracht, zodat Mods die alleen naar TokenMod luisteren ze zien, zoals een change:graphic-trigger van ScriptCards. Vereist de Mod TokenMod. Laat het uit als je het niet nodig hebt.',
@@ -216,6 +224,8 @@ const TRANSLATION = {
     alreadyApplied: 'Dat is al toegepast. Gebruik eerst Terugdraaien om het opnieuw toe te passen.',
     nothingToUndo: 'Daar valt niets meer terug te draaien.',
     damageSet: '{name}: {amount} schade, klaar om toe te passen',
+    heldDamage: '{name}: {amount} schade, niet toegepast (spelerpersonage)',
+    heldHealing: '{name}: {amount} genezing, niet toegepast (spelerpersonage)',
     leftOut: '{name} wordt overgeslagen bij Alles toepassen',
     resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
     resourceSpentDown: '{alias} verlaagd met {cost}. Huidige waarde = {value}',
@@ -313,6 +323,7 @@ const TRANSLATION = {
     turnFormula: 'De formule van --turnorder is geen getal, dus wordt die weggelaten.',
     blockedBy: 'Onbekende waarde voor --blockedBy. Gebruik walls, "walls, spread" of none.',
     whisperAll: 'Onbekende waarde voor --whisperAll. Gebruik gm, caster of everyone.',
+    damageTo: 'Onbekende waarde voor --damageTo. Gebruik npcs of everyone.',
     layer: 'Onbekende waarde voor --aoeLayer. Gebruik objects, token, gm, map of foreground.',
     ignore: 'Schrijf --ignore als --ignore|attribuutnaam,waarde.',
     unknownParameter: 'Onbekende parameter: --{name}.',
@@ -329,6 +340,7 @@ const TRANSLATION = {
     fail: 'M',
     unnamed: 'Doelwit_{n}',
     editQuery: 'Schade voor {name} (x slaat het doelwit over)',
+    held: 'Niet automatisch toegepast',
     editTitle: 'Wijzig de schade of sla dit doelwit over',
     resistance: 'weerstand',
     vulnerability: 'kwetsbaarheid',
@@ -496,6 +508,11 @@ const TRANSLATION = {
         damageType: { values: 'schadetype van elke formule', def: 'geen' },
         damageSaveRule: { values: 'bewerking bij een geslaagde reddingsworp', def: '*0.5' },
         bar: { values: 'balk(en) om te wijzigen, bijv. 3,1 / toepassen zonder de chatknoppen', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs of everyone: van wie Alles toepassen en --autoApply de hitpoints aanpassen. Met npcs wacht de schade van een spelerpersonage op de eigen knop Toepassen',
+          def: 'volgens de instelling',
+        },
         defences: {
           values:
             'attributen met de verdedigingen van het doelwit; AoE’s tellen als magisch, dus typen die alleen tegen niet-magische aanvallen worden weerstaan, worden genegeerd',

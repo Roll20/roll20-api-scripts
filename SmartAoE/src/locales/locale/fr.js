@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Le MJ seulement',
       },
     },
+    damageTo: {
+      label: 'Appliquer les dégâts à',
+      desc: 'À qui appartiennent les points de vie que modifient Tout appliquer et --autoApply, pour les dégâts comme pour les soins. Avec « Les PNJ seulement », les personnages joueurs lancent toujours leurs jets de sauvegarde et reçoivent leurs marqueurs, mais leurs dégâts attendent leur propre bouton Appliquer, pour que les joueurs puissent les retirer eux-mêmes. --damageTo permet de choisir pour une seule zone.',
+      options: {
+        everyone: 'Tout le monde',
+        npcs: 'Les PNJ seulement',
+      },
+    },
     useTokenMod: {
       label: 'Dégâts via TokenMod',
       desc: 'Applique les dégâts, les soins et les marqueurs avec une commande !token-mod, pour que les Mods qui n’écoutent que TokenMod les voient, comme un déclencheur change:graphic de ScriptCards. Nécessite le Mod TokenMod. Laissez désactivé si vous n’en avez pas besoin.',
@@ -218,6 +226,8 @@ const TRANSLATION = {
     alreadyApplied: 'C’est déjà appliqué. Utilisez d’abord Annuler pour l’appliquer de nouveau.',
     nothingToUndo: 'Il n’y a plus rien à annuler ici.',
     damageSet: '{name} : {amount} dégâts, prêts à être appliqués',
+    heldDamage: '{name} : {amount} dégâts, non appliqués (personnage joueur)',
+    heldHealing: '{name} : {amount} points de soins, non appliqués (personnage joueur)',
     leftOut: '{name} est exclu de Tout appliquer',
     resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
     resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
@@ -316,6 +326,7 @@ const TRANSLATION = {
     turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
     blockedBy: 'Valeur de --blockedBy inconnue. Utilisez walls, "walls, spread" ou none.',
     whisperAll: 'Valeur de --whisperAll inconnue. Utilisez gm, caster ou everyone.',
+    damageTo: 'Valeur de --damageTo inconnue. Utilisez npcs ou everyone.',
     layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm, map ou foreground.',
     ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
     unknownParameter: 'Paramètre inconnu : --{name}.',
@@ -332,6 +343,7 @@ const TRANSLATION = {
     fail: 'É',
     unnamed: 'Cible_{n}',
     editQuery: 'Dégâts pour {name} (x pour exclure la cible)',
+    held: 'Pas appliqué automatiquement',
     editTitle: 'Modifier les dégâts ou exclure cette cible',
     resistance: 'résistance',
     vulnerability: 'vulnérabilité',
@@ -496,6 +508,11 @@ const TRANSLATION = {
         damageType: { values: 'type de dégâts de chaque formule', def: 'aucun' },
         damageSaveRule: { values: 'opération en cas de sauvegarde réussie', def: '*0.5' },
         bar: { values: 'barre(s) à modifier, par ex. 3,1 / appliquer sans les boutons du chat', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs ou everyone : à qui appartiennent les points de vie que modifient Tout appliquer et --autoApply. Avec npcs, les dégâts d’un personnage joueur attendent leur propre bouton Appliquer',
+          def: 'selon le paramètre',
+        },
         defences: {
           values:
             'attributs listant les défenses de la cible ; les zones d’effet comptent comme magiques, donc les types résistés seulement contre les attaques non magiques sont ignorés',

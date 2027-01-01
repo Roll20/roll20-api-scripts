@@ -116,6 +116,7 @@ export const HANDOUT_PARAMS = {
     damageType: '--damageType1 … --damageType10',
     damageSaveRule: '--damageSaveRule',
     bar: '--bar / --autoApply',
+    damageTo: '--damageTo',
     defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
     rules: '--resistanceRule / --vulnerableRule',
     resource: '--resource',

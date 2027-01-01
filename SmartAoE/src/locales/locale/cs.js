@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Jen PJ',
       },
     },
+    damageTo: {
+      label: 'Komu použít zranění',
+      desc: 'Čí životy mění Použít vše a --autoApply, u zranění i léčení. Při volbě „Jen NPC“ si postavy hráčů dál hází záchranné hody a dostávají značky, ale jejich zranění čeká na vlastní tlačítko Použít, takže si ho hráči mohou odečíst sami. --damageTo to určí pro jedno AoE.',
+      options: {
+        everyone: 'Všichni',
+        npcs: 'Jen NPC',
+      },
+    },
     useTokenMod: {
       label: 'Zranění přes TokenMod',
       desc: 'Použít zranění, léčení a značky příkazem !token-mod, aby je viděly Mody, které poslouchají jen TokenMod, například spouštěč change:graphic ve ScriptCards. Vyžaduje Mod TokenMod. Pokud to nepotřebuješ, nech vypnuté.',
@@ -212,6 +220,8 @@ const TRANSLATION = {
     alreadyApplied: 'To už bylo použito. Chceš-li to použít znovu, klikni nejdřív na „Vzít zpět“.',
     nothingToUndo: 'Tady už není co vzít zpět.',
     damageSet: '{name}: zranění {amount}, připraveno k použití',
+    heldDamage: '{name}: zranění {amount}, nepoužito (postava hráče)',
+    heldHealing: '{name}: léčení {amount}, nepoužito (postava hráče)',
     leftOut: '{name}: cíl se při „Použít vše“ vynechá',
     resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
     resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
@@ -305,6 +315,7 @@ const TRANSLATION = {
     turnFormula: 'Vzorec --turnorder není číslo, proto je vynechán.',
     blockedBy: 'Neznámá hodnota --blockedBy. Použij walls, „walls, spread“ nebo none.',
     whisperAll: 'Neznámá hodnota --whisperAll. Použij gm, caster nebo everyone.',
+    damageTo: 'Neznámá hodnota --damageTo. Použij npcs nebo everyone.',
     layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm, map nebo foreground.',
     ignore: 'Zapiš --ignore jako --ignore|attributeName,value.',
     unknownParameter: 'Neznámý parametr: --{name}.',
@@ -321,6 +332,7 @@ const TRANSLATION = {
     fail: 'N',
     unnamed: 'Cíl_{n}',
     editQuery: 'Zranění: {name} (x cíl vynechá)',
+    held: 'Nepoužije se automaticky',
     editTitle: 'Změnit zranění nebo tento cíl vynechat',
     resistance: 'odolnost',
     vulnerability: 'zranitelnost',
@@ -473,6 +485,11 @@ const TRANSLATION = {
         damageType: { values: 'typ zranění každého vzorce', def: 'žádný' },
         damageSaveRule: { values: 'operace při úspěšném záchranném hodu', def: '*0.5' },
         bar: { values: 'ukazatel(e) ke změně, např. 3,1 / použít bez tlačítek v chatu', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs nebo everyone: čí životy mění Použít vše a --autoApply. S npcs čeká zranění postavy hráče na vlastní tlačítko Použít',
+          def: 'podle nastavení',
+        },
         defences: {
           values:
             'atributy se seznamem obran cíle; AoE se počítají jako magická, takže typy, vůči nimž je odolnost jen proti nemagickým útokům, se ignorují',

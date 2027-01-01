@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Tylko MG',
       },
     },
+    damageTo: {
+      label: 'Komu zadać obrażenia',
+      desc: 'Czyje punkty wytrzymałości zmieniają „Zastosuj wszystko” i --autoApply, przy obrażeniach i leczeniu. Przy „Tylko BN” postacie graczy nadal wykonują rzuty obronne i dostają znaczniki, ale ich obrażenia czekają na własny przycisk „Zastosuj”, więc gracze mogą odjąć je sami. --damageTo ustala to dla jednego AoE.',
+      options: {
+        everyone: 'Wszyscy',
+        npcs: 'Tylko BN',
+      },
+    },
     useTokenMod: {
       label: 'Obrażenia przez TokenMod',
       desc: 'Zadawaj obrażenia, lecz i ustawiaj znaczniki poleceniem !token-mod, aby widziały je Mody, które słuchają tylko TokenMod, np. wyzwalacz change:graphic w ScriptCards. Wymaga Moda TokenMod. Zostaw wyłączone, jeśli tego nie potrzebujesz.',
@@ -212,6 +220,8 @@ const TRANSLATION = {
     alreadyApplied: 'To zostało już zastosowane. Aby zastosować ponownie, najpierw użyj „Cofnij”.',
     nothingToUndo: 'Nie ma tu już nic do cofnięcia.',
     damageSet: '{name}: obrażenia {amount}, gotowe do zastosowania',
+    heldDamage: '{name}: obrażenia {amount}, niezastosowane (postać gracza)',
+    heldHealing: '{name}: leczenie {amount}, niezastosowane (postać gracza)',
     leftOut: '{name}: cel pomijany przez „Zastosuj wszystko”',
     resourceSpentUp: '{alias}: zużyto {cost}. Teraz zużyto {value} z {limit}.',
     resourceSpentDown: '{alias} zmniejszono o {cost}. Obecna wartość = {value}',
@@ -307,6 +317,7 @@ const TRANSLATION = {
     turnFormula: 'Formuła --turnorder nie jest liczbą, więc została pominięta.',
     blockedBy: 'Nieznana wartość --blockedBy. Użyj walls, „walls, spread” albo none.',
     whisperAll: 'Nieznana wartość --whisperAll. Użyj gm, caster albo everyone.',
+    damageTo: 'Nieznana wartość --damageTo. Użyj npcs albo everyone.',
     layer: 'Nieznana wartość --aoeLayer. Użyj objects, token, gm, map albo foreground.',
     ignore: 'Wpisz --ignore jako --ignore|attributeName,value.',
     unknownParameter: 'Nieznany parametr: --{name}.',
@@ -323,6 +334,7 @@ const TRANSLATION = {
     fail: 'N',
     unnamed: 'Cel_{n}',
     editQuery: 'Obrażenia: {name} (x pomija cel)',
+    held: 'Nie stosuje się automatycznie',
     editTitle: 'Zmień obrażenia albo pomiń ten cel',
     resistance: 'odporność',
     vulnerability: 'podatność',
@@ -481,6 +493,11 @@ const TRANSLATION = {
         damageType: { values: 'typ obrażeń każdej formuły', def: 'brak' },
         damageSaveRule: { values: 'działanie przy udanym rzucie obronnym', def: '*0.5' },
         bar: { values: 'pasek(-ki) do zmiany, np. 3,1 / nakładaj bez przycisków na czacie', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs albo everyone: czyje punkty wytrzymałości zmieniają „Zastosuj wszystko” i --autoApply. Przy npcs obrażenia postaci gracza czekają na własny przycisk „Zastosuj”',
+          def: 'z ustawienia',
+        },
         defences: {
           values:
             'atrybuty z listą obron celu; AoE liczą się jako magiczne, więc typy, na które jest odporność tylko od niemagicznych ataków, są pomijane',

@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Nur der SL',
       },
     },
+    damageTo: {
+      label: 'Schaden anwenden auf',
+      desc: 'Wessen Trefferpunkte „Alle anwenden“ und --autoApply ändern, bei Schaden und Heilung. Mit „Nur NSC“ würfeln Spielercharaktere weiterhin ihre Rettungswürfe und erhalten ihre Marker, aber ihr Schaden wartet auf die eigene Schaltfläche „Anwenden“, damit die Spieler ihn selbst abziehen können. --damageTo legt es für einen einzelnen AoE fest.',
+      options: {
+        everyone: 'Alle',
+        npcs: 'Nur NSC',
+      },
+    },
     useTokenMod: {
       label: 'Schaden über TokenMod',
       desc: 'Wendet Schaden, Heilung und Marker mit einem !token-mod-Befehl an, damit Mods sie sehen, die nur auf TokenMod hören, etwa ein change:graphic-Auslöser von ScriptCards. Benötigt den Mod TokenMod. Lass es aus, wenn du es nicht brauchst.',
@@ -216,6 +224,8 @@ const TRANSLATION = {
     alreadyApplied: 'Das wurde bereits angewendet. Nutze zuerst „Rückgängig“, um es erneut anzuwenden.',
     nothingToUndo: 'Hier gibt es nichts mehr rückgängig zu machen.',
     damageSet: '{name}: {amount} Schaden, bereit zum Anwenden',
+    heldDamage: '{name}: {amount} Schaden, nicht angewendet (Spielercharakter)',
+    heldHealing: '{name}: {amount} Heilung, nicht angewendet (Spielercharakter)',
     leftOut: '{name} wird bei „Alle anwenden“ ausgelassen',
     resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
     resourceSpentDown: '{alias} um {cost} verringert. Aktueller Wert = {value}',
@@ -314,6 +324,7 @@ const TRANSLATION = {
     turnFormula: 'Die Formel für --turnorder ist keine Zahl, daher wird sie weggelassen.',
     blockedBy: 'Unbekannter Wert für --blockedBy. Verwende walls, "walls, spread" oder none.',
     whisperAll: 'Unbekannter Wert für --whisperAll. Verwende gm, caster oder everyone.',
+    damageTo: 'Unbekannter Wert für --damageTo. Verwende npcs oder everyone.',
     layer: 'Unbekannter Wert für --aoeLayer. Verwende objects, token, gm, map oder foreground.',
     ignore: 'Schreibe --ignore als --ignore|Attributname,Wert.',
     unknownParameter: 'Unbekannter Parameter: --{name}.',
@@ -330,6 +341,7 @@ const TRANSLATION = {
     fail: 'M',
     unnamed: 'Ziel_{n}',
     editQuery: 'Schaden für {name} (x lässt das Ziel aus)',
+    held: 'Wird nicht automatisch angewendet',
     editTitle: 'Schaden ändern oder dieses Ziel auslassen',
     resistance: 'Resistenz',
     vulnerability: 'Anfälligkeit',
@@ -496,6 +508,11 @@ const TRANSLATION = {
         damageType: { values: 'Schadensart jeder Formel', def: 'keine' },
         damageSaveRule: { values: 'Rechenoperation bei gelungenem Rettungswurf', def: '*0.5' },
         bar: { values: 'zu ändernde Leiste(n), z. B. 3,1 / ohne die Chat-Schaltflächen anwenden', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs oder everyone: wessen Trefferpunkte „Alle anwenden“ und --autoApply ändern. Mit npcs wartet der Schaden eines Spielercharakters auf die eigene Schaltfläche „Anwenden“',
+          def: 'aus der Einstellung',
+        },
         defences: {
           values:
             'Attribute mit den Abwehrwerten des Ziels; AoEs gelten als magisch, daher werden Arten ignoriert, die nur gegen nichtmagische Angriffe widerstanden werden',

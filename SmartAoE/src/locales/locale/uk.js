@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Лише Майстер',
       },
     },
+    damageTo: {
+      label: 'Кому завдавати шкоди',
+      desc: 'Чиї хіти змінюють «Застосувати все» та --autoApply — і для шкоди, і для лікування. З вибором «Лише НІП» персонажі гравців так само кидають рятівні кидки й отримують маркери, але їхня шкода чекає на власну кнопку «Застосувати», щоб гравці могли відняти її самі. --damageTo задає це для одного AoE.',
+      options: {
+        everyone: 'Усі',
+        npcs: 'Лише НІП',
+      },
+    },
     useTokenMod: {
       label: 'Шкода через TokenMod',
       desc: 'Застосовувати шкоду, лікування й маркери командою !token-mod, щоб їх бачили моди, які слухають лише TokenMod, наприклад тригер change:graphic у ScriptCards. Потрібен мод TokenMod. Не вмикайте, якщо це не потрібно.',
@@ -214,6 +222,8 @@ const TRANSLATION = {
     alreadyApplied: 'Це вже застосовано. Щоб застосувати знову, спершу натисніть «Скасувати».',
     nothingToUndo: 'Тут більше нічого скасовувати.',
     damageSet: '{name}: шкода {amount}, можна застосовувати',
+    heldDamage: '{name}: шкода {amount}, не застосовано (персонаж гравця)',
+    heldHealing: '{name}: лікування {amount}, не застосовано (персонаж гравця)',
     leftOut: '{name}: ціль виключено із «Застосувати все»',
     resourceSpentUp: '{alias}: витрачено {cost}. Тепер використано {value} з {limit}.',
     resourceSpentDown: '{alias} зменшено на {cost}. Поточне значення = {value}',
@@ -309,6 +319,7 @@ const TRANSLATION = {
     turnFormula: 'Формула --turnorder — не число, тому її пропущено.',
     blockedBy: 'Невідоме значення --blockedBy. Використовуйте walls, «walls, spread» або none.',
     whisperAll: 'Невідоме значення --whisperAll. Використовуйте gm, caster або everyone.',
+    damageTo: 'Невідоме значення --damageTo. Використовуйте npcs або everyone.',
     layer: 'Невідоме значення --aoeLayer. Використовуйте objects, token, gm, map або foreground.',
     ignore: 'Пишіть --ignore як --ignore|attributeName,value.',
     unknownParameter: 'Невідомий параметр: --{name}.',
@@ -325,6 +336,7 @@ const TRANSLATION = {
     fail: 'П',
     unnamed: 'Ціль_{n}',
     editQuery: 'Шкода: {name} (x виключає ціль)',
+    held: 'Не застосовується автоматично',
     editTitle: 'Змінити шкоду або виключити цю ціль',
     resistance: 'опір',
     vulnerability: 'вразливість',
@@ -486,6 +498,11 @@ const TRANSLATION = {
         damageType: { values: 'тип шкоди кожної формули', def: 'немає' },
         damageSaveRule: { values: 'операція при успішному рятівному кидку', def: '*0.5' },
         bar: { values: 'смуга(-и) для зміни, наприклад 3,1 / застосовувати без кнопок у чаті', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs або everyone: чиї хіти змінюють «Застосувати все» та --autoApply. З npcs шкода персонажа гравця чекає на власну кнопку «Застосувати»',
+          def: 'з налаштування',
+        },
         defences: {
           values:
             'атрибути зі списком захистів цілі; AoE вважаються магічними, тому типи, до яких є опір лише від немагічних атак, ігноруються',

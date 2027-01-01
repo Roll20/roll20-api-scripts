@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Μόνο ο GM',
       },
     },
+    damageTo: {
+      label: 'Εφαρμογή ζημιάς σε',
+      desc: 'Ποιανού τους πόντους ζωής αλλάζουν η Εφαρμογή όλων και το --autoApply, για ζημιά και θεραπεία. Με «Μόνο NPC», οι χαρακτήρες των παικτών ρίχνουν κανονικά τις ζαριές διάσωσης και παίρνουν τους δείκτες τους, αλλά η ζημιά τους περιμένει το δικό της κουμπί Εφαρμογή, ώστε οι παίκτες να την αφαιρούν μόνοι τους. Το --damageTo το ορίζει για ένα AoE.',
+      options: {
+        everyone: 'Όλοι',
+        npcs: 'Μόνο NPC',
+      },
+    },
     useTokenMod: {
       label: 'Ζημιά μέσω TokenMod',
       desc: 'Εφαρμόζει ζημιά, θεραπεία και σημάδια με εντολή !token-mod, ώστε να τα βλέπουν τα Mods που ακούν μόνο το TokenMod, όπως ένα έναυσμα change:graphic του ScriptCards. Χρειάζεται το Mod TokenMod. Αφήστε το κλειστό αν δεν το χρειάζεστε.',
@@ -215,6 +223,8 @@ const TRANSLATION = {
     alreadyApplied: 'Αυτό έχει ήδη εφαρμοστεί. Χρησιμοποιήστε πρώτα την Αναίρεση για να το εφαρμόσετε ξανά.',
     nothingToUndo: 'Δεν έχει μείνει τίποτα για αναίρεση εκεί.',
     damageSet: '{name}: {amount} ζημιά, έτοιμη για εφαρμογή',
+    heldDamage: '{name}: {amount} ζημιά, δεν εφαρμόστηκε (χαρακτήρας παίκτη)',
+    heldHealing: '{name}: {amount} θεραπεία, δεν εφαρμόστηκε (χαρακτήρας παίκτη)',
     leftOut: 'Ο/Η {name} εξαιρείται από την Εφαρμογή όλων',
     resourceSpentUp: '{alias}: χρησιμοποιήθηκαν {cost}. Τώρα έχουν χρησιμοποιηθεί {value} από {limit}.',
     resourceSpentDown: '{alias}: μειώθηκε κατά {cost}. Τρέχουσα τιμή = {value}',
@@ -312,6 +322,7 @@ const TRANSLATION = {
     turnFormula: 'Ο τύπος του --turnorder δεν είναι αριθμός, οπότε παραλείπεται.',
     blockedBy: 'Άγνωστη τιμή για το --blockedBy. Χρησιμοποιήστε walls, "walls, spread" ή none.',
     whisperAll: 'Άγνωστη τιμή για το --whisperAll. Χρησιμοποιήστε gm, caster ή everyone.',
+    damageTo: 'Άγνωστη τιμή για το --damageTo. Χρησιμοποιήστε npcs ή everyone.',
     layer: 'Άγνωστη τιμή για το --aoeLayer. Χρησιμοποιήστε objects, token, gm, map ή foreground.',
     ignore: 'Γράψτε το --ignore ως --ignore|attributeName,value.',
     unknownParameter: 'Άγνωστη παράμετρος: --{name}.',
@@ -328,6 +339,7 @@ const TRANSLATION = {
     fail: 'Α',
     unnamed: 'Στόχος_{n}',
     editQuery: 'Ζημιά για {name} (με x εξαιρείται)',
+    held: 'Δεν εφαρμόζεται αυτόματα',
     editTitle: 'Αλλάξτε τη ζημιά ή εξαιρέστε αυτόν τον στόχο',
     resistance: 'αντίσταση',
     vulnerability: 'ευπάθεια',
@@ -497,6 +509,11 @@ const TRANSLATION = {
         bar: {
           values: 'μπάρα(-ες) που αλλάζει, π.χ. 3,1 / εφαρμογή χωρίς τα κουμπιά της συνομιλίας',
           def: '1 / false',
+        },
+        damageTo: {
+          values:
+            'npcs ή everyone: ποιανού τους πόντους ζωής αλλάζουν η Εφαρμογή όλων και το --autoApply. Με npcs, η ζημιά ενός χαρακτήρα παίκτη περιμένει το δικό της κουμπί Εφαρμογή',
+          def: 'από τη ρύθμιση',
         },
         defences: {
           values:

@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'GM のみ',
       },
     },
+    damageTo: {
+      label: 'ダメージの適用先',
+      desc: '「すべて適用」と --autoApply で誰の HP を変えるか。ダメージにも回復にも使われます。「NPC のみ」では、プレイヤーキャラクターもセーヴを振ってマーカーが付きますが、ダメージは個別の「適用」ボタンを押すまで適用されないので、プレイヤーが自分で引けます。AoE ごとに変えるには --damageTo を使います。',
+      options: {
+        everyone: '全員',
+        npcs: 'NPC のみ',
+      },
+    },
     useTokenMod: {
       label: 'TokenMod でダメージ適用',
       desc: 'ダメージ、回復、マーカーを !token-mod コマンドで適用し、TokenMod だけを監視する Mod（ScriptCards の change:graphic トリガーなど）にも伝わるようにします。TokenMod の Mod が必要です。不要ならオフのままにしてください。',
@@ -215,6 +223,8 @@ const TRANSLATION = {
     alreadyApplied: 'それはすでに適用されています。もう一度適用するには、先に「取り消す」を使ってください。',
     nothingToUndo: '取り消せるものはもうありません。',
     damageSet: '{name}：{amount} ダメージ（適用待ち）',
+    heldDamage: '{name}：{amount} ダメージ（未適用、プレイヤーキャラクター）',
+    heldHealing: '{name}：{amount} 回復（未適用、プレイヤーキャラクター）',
     leftOut: '{name} は「すべて適用」の対象から外れます',
     resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
     resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
@@ -314,6 +324,7 @@ const TRANSLATION = {
     turnFormula: '--turnorder の式が数値ではないため、省略します。',
     blockedBy: '不明な --blockedBy の値です。walls、"walls, spread" または none を使ってください。',
     whisperAll: '不明な --whisperAll の値です。gm、caster または everyone を使ってください。',
+    damageTo: '不明な --damageTo の値です。npcs または everyone を使ってください。',
     layer: '不明な --aoeLayer の値です。objects、token、gm、map または foreground を使ってください。',
     ignore: '--ignore は --ignore|attributeName,value の形で書いてください。',
     unknownParameter: '不明なパラメーター：--{name}。',
@@ -330,6 +341,7 @@ const TRANSLATION = {
     fail: '失',
     unnamed: '対象_{n}',
     editQuery: '{name} へのダメージ（x で対象から外す）',
+    held: '自動では適用されません',
     editTitle: 'ダメージを変更するか、この対象を外す',
     resistance: '抵抗',
     vulnerability: '脆弱性',
@@ -479,6 +491,11 @@ const TRANSLATION = {
         damageType: { values: '各式のダメージ種別', def: 'none' },
         damageSaveRule: { values: 'セーヴ成功時の演算', def: '*0.5' },
         bar: { values: '変更するバー（例：3,1）／チャットのボタンなしで適用', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs または everyone：「すべて適用」と --autoApply で誰の HP を変えるか。npcs では、プレイヤーキャラクターのダメージは個別の「適用」ボタンを押すまで適用されません',
+          def: '設定に従う',
+        },
         defences: {
           values: '対象の防御を列挙する属性。AoE は魔法として扱うため、非魔法の攻撃にだけ抵抗する種別は無視されます',
           def: 'npc_resistances …',

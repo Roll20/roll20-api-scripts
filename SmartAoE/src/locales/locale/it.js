@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Solo il GM',
       },
     },
+    damageTo: {
+      label: 'Applica i danni a',
+      desc: 'Di chi sono i punti ferita che cambiano con Applica tutto e --autoApply, sia per i danni sia per le cure. Con «Solo i PNG» i personaggi giocanti tirano comunque i tiri salvezza e ricevono i segnalini, ma i loro danni aspettano il proprio pulsante Applica, così i giocatori possono sottrarli da soli. --damageTo lo sceglie per una singola area.',
+      options: {
+        everyone: 'Tutti',
+        npcs: 'Solo i PNG',
+      },
+    },
     useTokenMod: {
       label: 'Danni tramite TokenMod',
       desc: 'Applica danni, cure e segnalini con un comando !token-mod, così li vedono le Mod che ascoltano solo TokenMod, come un trigger change:graphic di ScriptCards. Richiede la Mod TokenMod. Lascialo disattivato se non ti serve.',
@@ -217,6 +225,8 @@ const TRANSLATION = {
     alreadyApplied: 'È già stato applicato. Usa prima Annulla per applicarlo di nuovo.',
     nothingToUndo: 'Lì non c’è più nulla da annullare.',
     damageSet: '{name}: {amount} danni, pronti da applicare',
+    heldDamage: '{name}: {amount} danni, non applicati (personaggio giocante)',
+    heldHealing: '{name}: {amount} punti di cura, non applicati (personaggio giocante)',
     leftOut: '{name} è escluso da Applica tutto',
     resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
     resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
@@ -316,6 +326,7 @@ const TRANSLATION = {
     turnFormula: 'La formula di --turnorder non è un numero, quindi viene omessa.',
     blockedBy: 'Valore di --blockedBy sconosciuto. Usa walls, "walls, spread" o none.',
     whisperAll: 'Valore di --whisperAll sconosciuto. Usa gm, caster o everyone.',
+    damageTo: 'Valore di --damageTo sconosciuto. Usa npcs o everyone.',
     layer: 'Valore di --aoeLayer sconosciuto. Usa objects, token, gm, map o foreground.',
     ignore: 'Scrivi --ignore come --ignore|nomeAttributo,valore.',
     unknownParameter: 'Parametro sconosciuto: --{name}.',
@@ -332,6 +343,7 @@ const TRANSLATION = {
     fail: 'F',
     unnamed: 'Bersaglio_{n}',
     editQuery: 'Danni per {name} (x per escludere il bersaglio)',
+    held: 'Non applicato automaticamente',
     editTitle: 'Modifica i danni o escludi questo bersaglio',
     resistance: 'resistenza',
     vulnerability: 'vulnerabilità',
@@ -499,6 +511,11 @@ const TRANSLATION = {
         damageType: { values: 'tipo di danno di ogni formula', def: 'nessuno' },
         damageSaveRule: { values: 'operazione in caso di tiro salvezza riuscito', def: '*0.5' },
         bar: { values: 'barra/e da modificare, ad es. 3,1 / applica senza i pulsanti della chat', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs o everyone: di chi sono i punti ferita che cambiano con Applica tutto e --autoApply. Con npcs, i danni di un personaggio giocante aspettano il proprio pulsante Applica',
+          def: 'dall’impostazione',
+        },
         defences: {
           values:
             'attributi che elencano le difese del bersaglio; le aree di effetto contano come magiche, quindi i tipi a cui si resiste solo contro attacchi non magici vengono ignorati',

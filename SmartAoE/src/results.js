@@ -142,7 +142,8 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
 
   const gm = o.layer === 'gmlayer' || aoeLink.whisperResults === true || resultsAudience(aoeLink).gmOnly;
   const marker = success ? aoeLink.conditionPass : aoeLink.conditionFail;
-  card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, applied: null });
+  const held = o.held === true; //a player character, when damage goes to NPCs only
+  card.targets.push({ id: o.id, name, gm, damage: damages, marker, note, held, applied: null });
   const index = card.targets.length - 1;
   const command = aoeLink.autoApply ? '' : cardCommand(card, index);
   const edit = aoeLink.autoApply ? '' : editCommand(card, index);
@@ -153,7 +154,7 @@ const resolveTarget = function (o, damageRolls, aoeLink, card) {
       success,
       damage: damages,
       RVI: RVI.join(','),
-      note,
+      note: [note, held && damages.some((d) => d !== 0) && tr('card.held')].filter(Boolean).join(' · '),
       why: explainDamage(parts),
       command,
       edit,

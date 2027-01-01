@@ -138,6 +138,7 @@ const LINK_KEYS_TAIL = [
   'cardParameters',
   'whisperString',
   'whisperAll',
+  'damageTo',
   'whisperResults',
   'outlineOnly',
   'aoeLayer',

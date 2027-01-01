@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Bara SL',
       },
     },
+    damageTo: {
+      label: 'Tillämpa skada på',
+      desc: 'Vems kroppspoäng Tillämpa alla och --autoApply ändrar, för både skada och läkning. Med ”Bara SLP” slår rollpersonerna fortfarande sina räddningsslag och får sina markörer, men deras skada väntar på sin egen Tillämpa-knapp, så att spelarna kan dra av den själva. --damageTo väljer för en enskild AoE.',
+      options: {
+        everyone: 'Alla',
+        npcs: 'Bara SLP',
+      },
+    },
     useTokenMod: {
       label: 'Skada via TokenMod',
       desc: 'Ge skada, läkning och markörer med ett !token-mod-kommando, så att Mods som bara lyssnar på TokenMod ser dem, till exempel en change:graphic-utlösare i ScriptCards. Kräver Modden TokenMod. Låt det vara av om du inte behöver det.',
@@ -216,6 +224,8 @@ const TRANSLATION = {
     alreadyApplied: 'Det har redan tillämpats. Använd Ångra först för att tillämpa det igen.',
     nothingToUndo: 'Det finns inget kvar att ångra där.',
     damageSet: '{name}: {amount} i skada, redo att tillämpas',
+    heldDamage: '{name}: {amount} i skada, inte tillämpad (rollperson)',
+    heldHealing: '{name}: {amount} i läkning, inte tillämpad (rollperson)',
     leftOut: '{name} hoppas över av Tillämpa alla',
     resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
     resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
@@ -311,6 +321,7 @@ const TRANSLATION = {
     turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
     blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
     whisperAll: 'Okänt värde för --whisperAll. Använd gm, caster eller everyone.',
+    damageTo: 'Okänt värde för --damageTo. Använd npcs eller everyone.',
     layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm, map eller foreground.',
     ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
     unknownParameter: 'Okänd parameter: --{name}.',
@@ -327,6 +338,7 @@ const TRANSLATION = {
     fail: 'M',
     unnamed: 'Mål_{n}',
     editQuery: 'Skada för {name} (x hoppar över målet)',
+    held: 'Tillämpas inte automatiskt',
     editTitle: 'Ändra skadan eller hoppa över målet',
     resistance: 'motstånd',
     vulnerability: 'sårbarhet',
@@ -485,6 +497,11 @@ const TRANSLATION = {
         damageType: { values: 'skadetyp för varje formel', def: 'ingen' },
         damageSaveRule: { values: 'operation vid lyckat räddningsslag', def: '*0.5' },
         bar: { values: 'mätare att ändra, t.ex. 3,1 / ge utan chattknapparna', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs eller everyone: vems kroppspoäng Tillämpa alla och --autoApply ändrar. Med npcs väntar en rollpersons skada på sin egen Tillämpa-knapp',
+          def: 'från inställningen',
+        },
         defences: {
           values:
             'attribut som listar målets försvar; AoE räknas som magiska, så typer som bara motstås från icke-magiska attacker ignoreras',

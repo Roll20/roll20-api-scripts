@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'המנחה בלבד',
       },
     },
+    damageTo: {
+      label: 'על מי להחיל נזק',
+      desc: 'של מי נקודות הפגיעה שמשתנות בלחיצה על ״החל הכול״ ועם --autoApply, בנזק ובריפוי. באפשרות ״דמויות מנחה בלבד״ דמויות השחקנים עדיין מגלגלות הצלות ומקבלות סמנים, אבל הנזק שלהן ממתין לכפתור ״החל״ משלו, כדי שהשחקנים יוכלו להוריד אותו בעצמם. --damageTo קובע זאת ל-AoE יחיד.',
+      options: {
+        everyone: 'כולם',
+        npcs: 'דמויות מנחה בלבד',
+      },
+    },
     useTokenMod: {
       label: 'נזק דרך TokenMod',
       desc: 'להחיל נזק, ריפוי וסמנים בפקודת !token-mod, כדי ש-Mods שמאזינים רק ל-TokenMod יראו אותם, כמו טריגר change:graphic של ScriptCards. דורש את ה-Mod TokenMod. השאירו כבוי אם אין בזה צורך.',
@@ -205,6 +213,8 @@ const TRANSLATION = {
     alreadyApplied: 'זה כבר הוחל. השתמשו קודם ב"בטל" כדי להחיל שוב.',
     nothingToUndo: 'לא נשאר שם מה לבטל.',
     damageSet: '{name}: {amount} נזק, מוכן להחלה',
+    heldDamage: '{name}: {amount} נזק, לא הוחל (דמות שחקן)',
+    heldHealing: '{name}: {amount} ריפוי, לא הוחל (דמות שחקן)',
     leftOut: '{name} לא ייכלל ב"החל הכול"',
     resourceSpentUp: '{alias}: נוצלו {cost}. כעת נוצלו {value} מתוך {limit}.',
     resourceSpentDown: '{alias} הופחת ב-{cost}. ערך נוכחי = {value}',
@@ -295,6 +305,7 @@ const TRANSLATION = {
     turnFormula: 'הנוסחה של --turnorder אינה מספר, לכן היא הושמטה.',
     blockedBy: 'ערך לא מוכר לפרמטר --blockedBy. השתמשו ב-walls, "walls, spread" או none.',
     whisperAll: 'ערך לא מוכר לפרמטר --whisperAll. השתמשו ב-gm, caster או everyone.',
+    damageTo: 'ערך לא מוכר לפרמטר --damageTo. השתמשו ב-npcs או everyone.',
     layer: 'ערך לא מוכר לפרמטר --aoeLayer. השתמשו ב-objects, token, gm, map או foreground.',
     ignore: 'כתבו את --ignore בצורה --ignore|attributeName,value.',
     unknownParameter: 'פרמטר לא מוכר: --{name}.',
@@ -311,6 +322,7 @@ const TRANSLATION = {
     fail: 'נ',
     unnamed: 'מטרה_{n}',
     editQuery: 'נזק עבור {name} (x משמיט)',
+    held: 'לא מוחל אוטומטית',
     editTitle: 'שנו את הנזק, או השמיטו את המטרה הזו',
     resistance: 'עמידות',
     vulnerability: 'פגיעות',
@@ -461,6 +473,11 @@ const TRANSLATION = {
         damageType: { values: 'סוג הנזק של כל נוסחה', def: 'אין' },
         damageSaveRule: { values: 'הפעולה על הנזק בגלגול הצלה מוצלח', def: '*0.5' },
         bar: { values: 'הפס/ים לשינוי, למשל 3,1 / החלה בלי כפתורי הצ׳אט', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs או everyone: של מי נקודות הפגיעה שמשתנות בלחיצה על ״החל הכול״ ועם --autoApply. עם npcs, הנזק של דמות שחקן ממתין לכפתור ״החל״ משלו',
+          def: 'לפי ההגדרה',
+        },
         defences: {
           values:
             'תכונות שמפרטות את ההגנות של המטרה; AoE נחשבים קסומים, לכן סוגים שיש נגדם עמידות רק מהתקפות לא קסומות מתעלמים מהם',

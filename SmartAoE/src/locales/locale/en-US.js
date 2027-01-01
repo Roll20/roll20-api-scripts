@@ -122,6 +122,14 @@ const TRANSLATION = {
         gm: 'The GM only',
       },
     },
+    damageTo: {
+      label: 'Apply damage to',
+      desc: 'Whose hit points Apply all and --autoApply change, for damage and healing. With “NPCs only”, player characters still roll their saves and get their markers, but their damage waits for its own Apply button, so players can take it off themselves. --damageTo chooses for one AoE.',
+      options: {
+        everyone: 'Everyone',
+        npcs: 'NPCs only',
+      },
+    },
     useTokenMod: {
       label: 'Damage through TokenMod',
       desc: 'Apply damage, healing and markers with a !token-mod command, so Mods that only listen to TokenMod see them, such as a ScriptCards change:graphic trigger. Needs the TokenMod Mod. Leave it off if you don’t need it.',
@@ -213,6 +221,8 @@ const TRANSLATION = {
     alreadyApplied: 'That has been applied already. Use Undo first to apply it again.',
     nothingToUndo: 'There is nothing left to undo there.',
     damageSet: '{name}: {amount} damage, ready to apply',
+    heldDamage: '{name}: {amount} damage, not applied (player character)',
+    heldHealing: '{name}: {amount} healing, not applied (player character)',
     leftOut: '{name} is left out of Apply all',
     resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
     resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
@@ -308,6 +318,7 @@ const TRANSLATION = {
     turnFormula: 'The --turnorder formula is not a number, so it is left out.',
     blockedBy: 'Unknown --blockedBy value. Use walls, "walls, spread" or none.',
     whisperAll: 'Unknown --whisperAll value. Use gm, caster or everyone.',
+    damageTo: 'Unknown --damageTo value. Use npcs or everyone.',
     layer: 'Unknown --aoeLayer value. Use objects, token, gm, map or foreground.',
     ignore: 'Write --ignore as --ignore|attributeName,value.',
     unknownParameter: 'Unknown parameter: --{name}.',
@@ -324,6 +335,7 @@ const TRANSLATION = {
     fail: 'F',
     unnamed: 'Target_{n}',
     editQuery: 'Damage for {name} (x leaves it out)',
+    held: 'Not applied automatically',
     editTitle: 'Change the damage, or leave this target out',
     resistance: 'resistance',
     vulnerability: 'vulnerability',
@@ -479,6 +491,11 @@ const TRANSLATION = {
         damageType: { values: 'damage type of each formula', def: 'none' },
         damageSaveRule: { values: 'operation on a successful save', def: '*0.5' },
         bar: { values: 'bar(s) to change, e.g. 3,1 / apply without the chat buttons', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs or everyone: whose hit points Apply all and --autoApply change. With npcs, a player character’s damage waits for its own Apply button',
+          def: 'from the setting',
+        },
         defences: {
           values:
             'attributes listing the target’s defences; AoEs count as magical, so types resisted only from nonmagical attacks are ignored',

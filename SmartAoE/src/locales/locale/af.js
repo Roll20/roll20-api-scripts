@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Net die GM',
       },
     },
+    damageTo: {
+      label: 'Dien skade toe aan',
+      desc: 'Wie se trefpunte Dien alles toe en --autoApply verander, vir skade en genesing. Met “Net NPC’s” gooi spelerkarakters steeds hul reddingsgooie en kry hul merkers, maar hul skade wag vir sy eie Dien toe-knoppie, sodat spelers dit self kan aftrek. --damageTo kies vir een AoE.',
+      options: {
+        everyone: 'Almal',
+        npcs: 'Net NPC’s',
+      },
+    },
     useTokenMod: {
       label: 'Skade deur TokenMod',
       desc: 'Pas skade, genesing en merkers met ’n !token-mod-opdrag toe, sodat Mods wat net na TokenMod luister dit sien, soos ’n ScriptCards change:graphic-sneller. Benodig die TokenMod-Mod. Laat dit af as jy dit nie nodig het nie.',
@@ -216,6 +224,8 @@ const TRANSLATION = {
     alreadyApplied: 'Dit is reeds toegedien. Gebruik eers Ontdoen om dit weer toe te dien.',
     nothingToUndo: 'Daar is niks meer om daar te ontdoen nie.',
     damageSet: '{name}: {amount} skade, gereed om toe te dien',
+    heldDamage: '{name}: {amount} skade, nie toegedien nie (spelerkarakter)',
+    heldHealing: '{name}: {amount} genesing, nie toegedien nie (spelerkarakter)',
     leftOut: '{name} word by Dien alles toe uitgelaat',
     resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
     resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
@@ -312,6 +322,7 @@ const TRANSLATION = {
     turnFormula: "Die formule van --turnorder is nie 'n getal nie, dus word dit uitgelaat.",
     blockedBy: 'Onbekende --blockedBy-waarde. Gebruik walls, "walls, spread" of none.',
     whisperAll: 'Onbekende --whisperAll-waarde. Gebruik gm, caster of everyone.',
+    damageTo: 'Onbekende --damageTo-waarde. Gebruik npcs of everyone.',
     layer: 'Onbekende --aoeLayer-waarde. Gebruik objects, token, gm, map of foreground.',
     ignore: 'Skryf --ignore as --ignore|attributeName,value.',
     unknownParameter: 'Onbekende parameter: --{name}.',
@@ -328,6 +339,7 @@ const TRANSLATION = {
     fail: 'D',
     unnamed: 'Teiken_{n}',
     editQuery: 'Skade vir {name} (x laat die teiken uit)',
+    held: 'Nie outomaties toegedien nie',
     editTitle: 'Verander die skade of laat hierdie teiken uit',
     resistance: 'weerstand',
     vulnerability: 'kwesbaarheid',
@@ -483,6 +495,11 @@ const TRANSLATION = {
         damageType: { values: 'skadetipe van elke formule', def: 'geen' },
         damageSaveRule: { values: "bewerking by 'n geslaagde reddingsgooi", def: '*0.5' },
         bar: { values: 'balk(e) om te verander, bv. 3,1 / dien toe sonder die kletsknoppies', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs of everyone: wie se trefpunte Dien alles toe en --autoApply verander. Met npcs wag ’n spelerkarakter se skade vir sy eie Dien toe-knoppie',
+          def: 'volgens die instelling',
+        },
         defences: {
           values:
             "eienskappe wat die teiken se verdediging lys; AoE's tel as magies, dus word tipes wat net teen niemagiese aanvalle weerstaan word, geïgnoreer",

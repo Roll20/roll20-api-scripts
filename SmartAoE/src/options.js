@@ -4,7 +4,7 @@
 
 import { sayLine } from './chat.js';
 import { tr } from './text.js';
-import { CONTROL_TOKEN_COLORS, defaultControlTokName, defaultParameters } from './constants.js';
+import { CONTROL_TOKEN_COLORS, DAMAGE_TO, defaultControlTokName, defaultParameters } from './constants.js';
 import { toFullColor } from './links.js';
 import { decodeInlineExpression } from './parsing.js';
 import { saveList } from './rolls.js';
@@ -74,6 +74,7 @@ export const aoeDefaults = () => ({
   zeroHPmarker: '',
   removeAtZero: false,
   autoApply: false,
+  damageTo: undefined, //undefined for the setting's; 'npcs' or 'everyone'
   aoeFloat: false,
   tooltip: '',
   damageSaveRule: '*0.5',
@@ -236,6 +237,23 @@ const readOnce = function (o, param, { errors }) {
     errors.push(tr('errors.once', { sample: '${rollid}' }));
   } else {
     o.once = param;
+  }
+};
+
+/**
+ * Reads --damageTo: whose hit points Apply all and --autoApply change. A word it does not know is an error, as taking it
+ * for everyone would damage the player characters it was meant to spare.
+ *
+ * @param {object} o - Options being built.
+ * @param {string} param - The option text.
+ * @param {object} ctx - Includes errors (added to).
+ */
+const readDamageTo = function (o, param, { errors }) {
+  const word = param.trim().toLowerCase();
+  if (DAMAGE_TO.includes(word)) {
+    o.damageTo = word;
+  } else {
+    errors.push(tr('errors.damageTo'));
   }
 };
 
@@ -592,6 +610,7 @@ export const OPTION_READERS = {
     o.damageBar = param.split(',').map((b) => Number.parseInt(b.trim()));
   },
   autoapply: onlyYes('autoApply'),
+  damageto: readDamageTo,
   damageformula1: damageFormula(1),
   damageformula2: damageFormula(2),
   damagetype1: text('damageType1'),

@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Só o Mestre',
       },
     },
+    damageTo: {
+      label: 'Aplicar dano a',
+      desc: 'De quem são os pontos de vida que Aplicar tudo e --autoApply alteram, tanto no dano quanto na cura. Com “Só os PNJs”, os personagens dos jogadores ainda fazem os testes de resistência e recebem os marcadores, mas o dano deles espera o próprio botão Aplicar, para que os jogadores possam descontá-lo por conta própria. --damageTo escolhe para uma única AoE.',
+      options: {
+        everyone: 'Todos',
+        npcs: 'Só os PNJs',
+      },
+    },
     useTokenMod: {
       label: 'Dano pelo TokenMod',
       desc: 'Aplica dano, cura e marcadores com um comando !token-mod, para que os Mods que só escutam o TokenMod os vejam, como um gatilho change:graphic do ScriptCards. Precisa do Mod TokenMod. Deixe desligado se não precisar.',
@@ -216,6 +224,8 @@ const TRANSLATION = {
     alreadyApplied: 'Isso já foi aplicado. Use Desfazer primeiro para aplicar de novo.',
     nothingToUndo: 'Não há mais nada para desfazer aí.',
     damageSet: '{name}: {amount} de dano, pronto para aplicar',
+    heldDamage: '{name}: {amount} de dano, não aplicado (personagem de jogador)',
+    heldHealing: '{name}: {amount} de cura, não aplicada (personagem de jogador)',
     leftOut: '{name} fica de fora de Aplicar tudo',
     resourceSpentUp: '{alias}: {cost} usado(s). Agora {value} de {limit} usados.',
     resourceSpentDown: '{alias} reduzido em {cost}. Valor atual = {value}',
@@ -313,6 +323,7 @@ const TRANSLATION = {
     turnFormula: 'A fórmula de --turnorder não é um número, então foi deixada de fora.',
     blockedBy: 'Valor de --blockedBy desconhecido. Use walls, "walls, spread" ou none.',
     whisperAll: 'Valor de --whisperAll desconhecido. Use gm, caster ou everyone.',
+    damageTo: 'Valor de --damageTo desconhecido. Use npcs ou everyone.',
     layer: 'Valor de --aoeLayer desconhecido. Use objects, token, gm, map ou foreground.',
     ignore: 'Escreva --ignore como --ignore|nomeDoAtributo,valor.',
     unknownParameter: 'Parâmetro desconhecido: --{name}.',
@@ -329,6 +340,7 @@ const TRANSLATION = {
     fail: 'F',
     unnamed: 'Alvo_{n}',
     editQuery: 'Dano de {name} (x deixa de fora)',
+    held: 'Não aplicado automaticamente',
     editTitle: 'Altere o dano ou deixe este alvo de fora',
     resistance: 'resistência',
     vulnerability: 'vulnerabilidade',
@@ -490,6 +502,11 @@ const TRANSLATION = {
         damageType: { values: 'tipo de dano de cada fórmula', def: 'nenhum' },
         damageSaveRule: { values: 'operação num teste bem-sucedido', def: '*0.5' },
         bar: { values: 'barra(s) a alterar, por exemplo 3,1 / aplicar sem os botões do chat', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs ou everyone: de quem são os pontos de vida que Aplicar tudo e --autoApply alteram. Com npcs, o dano de um personagem de jogador espera o próprio botão Aplicar',
+          def: 'conforme a configuração',
+        },
         defences: {
           values:
             'atributos que listam as defesas do alvo; AoEs contam como mágicas, então tipos resistidos só contra ataques não mágicos são ignorados',

@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Kun GM',
       },
     },
+    damageTo: {
+      label: 'Anvend skade på',
+      desc: 'Hvis hit points Anvend alle og --autoApply ændrer, ved både skade og helbredelse. Med “Kun NPC’er” slår spillerkarakterer stadig deres redningsslag og får deres markører, men deres skade venter på sin egen Anvend-knap, så spillerne selv kan trække den fra. --damageTo vælger for en enkelt AoE.',
+      options: {
+        everyone: 'Alle',
+        npcs: 'Kun NPC’er',
+      },
+    },
     useTokenMod: {
       label: 'Skade gennem TokenMod',
       desc: 'Giv skade, helbredelse og markører med en !token-mod-kommando, så Mods, der kun lytter til TokenMod, ser dem, f.eks. en change:graphic-udløser i ScriptCards. Kræver Mod’en TokenMod. Lad den være slået fra, hvis du ikke har brug for den.',
@@ -215,6 +223,8 @@ const TRANSLATION = {
     alreadyApplied: 'Det er allerede anvendt. Brug først Fortryd for at anvende det igen.',
     nothingToUndo: 'Der er ikke mere at fortryde der.',
     damageSet: '{name}: {amount} skade, klar til at blive anvendt',
+    heldDamage: '{name}: {amount} skade, ikke anvendt (spillerkarakter)',
+    heldHealing: '{name}: {amount} helbredelse, ikke anvendt (spillerkarakter)',
     leftOut: '{name} springes over ved Anvend alle',
     resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
     resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
@@ -310,6 +320,7 @@ const TRANSLATION = {
     turnFormula: 'Formlen for --turnorder er ikke et tal, så den udelades.',
     blockedBy: 'Ukendt værdi for --blockedBy. Brug walls, "walls, spread" eller none.',
     whisperAll: 'Ukendt værdi for --whisperAll. Brug gm, caster eller everyone.',
+    damageTo: 'Ukendt værdi for --damageTo. Brug npcs eller everyone.',
     layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm, map eller foreground.',
     ignore: 'Skriv --ignore som --ignore|attributnavn,værdi.',
     unknownParameter: 'Ukendt parameter: --{name}.',
@@ -326,6 +337,7 @@ const TRANSLATION = {
     fail: 'D',
     unnamed: 'Mål_{n}',
     editQuery: 'Skade for {name} (x springer målet over)',
+    held: 'Anvendes ikke automatisk',
     editTitle: 'Ændr skaden, eller spring dette mål over',
     resistance: 'modstand',
     vulnerability: 'sårbarhed',
@@ -487,6 +499,11 @@ const TRANSLATION = {
         damageType: { values: 'skadetype for hver formel', def: 'ingen' },
         damageSaveRule: { values: 'operation ved et vellykket redningskast', def: '*0.5' },
         bar: { values: 'bjælke(r) der skal ændres, f.eks. 3,1 / anvend uden chatknapperne', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs eller everyone: hvis hit points Anvend alle og --autoApply ændrer. Med npcs venter en spillerkarakters skade på sin egen Anvend-knap',
+          def: 'fra indstillingen',
+        },
         defences: {
           values:
             'attributter, der viser målets forsvar; AoE tæller som magiske, så typer, der kun modstås fra ikke-magiske angreb, ignoreres',

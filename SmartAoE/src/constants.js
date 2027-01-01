@@ -134,6 +134,9 @@ export const AOE_LAYERS = ['auto', 'map', 'tokens', 'foreground'];
 /** Who can see the results card: the resultsTo setting, for an AoE without its own --whisperAll. */
 export const RESULTS_TO = ['everyone', 'caster', 'gm'];
 
+/** Whose hit points Apply all and --autoApply change: the damageTo setting, for an AoE without its own --damageTo. */
+export const DAMAGE_TO = ['everyone', 'npcs'];
+
 /** Default settings for new installs (stored at state.SmartAoE.config). */
 export const DEFAULT_CONFIG = {
   language: 'en-US',
@@ -143,6 +146,7 @@ export const DEFAULT_CONFIG = {
   controlTokColor: 'default',
   aoeLayer: 'auto',
   resultsTo: 'everyone',
+  damageTo: 'everyone',
   useTokenMod: false,
   defaultParameters: '',
 };
@@ -156,6 +160,7 @@ export const USEROPTION_KEYS = [
   'controlTokColor',
   'aoeLayer',
   'resultsTo',
+  'damageTo',
   'useTokenMod',
   'defaultParameters',
 ];
@@ -169,6 +174,7 @@ export const SETTINGS = [
   ['controlTokColor', CONTROL_TOKEN_COLORS],
   ['aoeLayer', AOE_LAYERS],
   ['resultsTo', RESULTS_TO],
+  ['damageTo', DAMAGE_TO],
   ['useTokenMod', 'boolean'],
   ['defaultParameters', 'parameters'],
 ];

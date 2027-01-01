@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Yalnızca GM',
       },
     },
+    damageTo: {
+      label: 'Hasar kime uygulansın',
+      desc: '“Tümünü uygula” ve --autoApply kimin can puanını değiştirsin; hem hasar hem iyileştirme için geçerlidir. “Yalnızca NPC’ler” seçiliyken oyuncu karakterleri yine kurtarma zarı atar ve işaretlerini alır, ancak hasarları kendi “Uygula” düğmesini bekler; böylece oyuncular hasarı kendileri düşebilir. --damageTo bunu tek bir AoE için belirler.',
+      options: {
+        everyone: 'Herkes',
+        npcs: 'Yalnızca NPC’ler',
+      },
+    },
     useTokenMod: {
       label: 'TokenMod ile hasar',
       desc: 'Hasarı, iyileştirmeyi ve işaretçileri bir !token-mod komutuyla uygular; böylece yalnızca TokenMod’u dinleyen Mod’lar da görür, örneğin ScriptCards’ın change:graphic tetikleyicisi. TokenMod Mod’unu gerektirir. Gerekmiyorsa kapalı bırakın.',
@@ -215,6 +223,8 @@ const TRANSLATION = {
     alreadyApplied: 'Bu zaten uygulandı. Yeniden uygulamak için önce Geri al düğmesini kullanın.',
     nothingToUndo: 'Orada geri alınacak bir şey kalmadı.',
     damageSet: '{name}: {amount} hasar, uygulanmaya hazır',
+    heldDamage: '{name}: {amount} hasar, uygulanmadı (oyuncu karakteri)',
+    heldHealing: '{name}: {amount} iyileştirme, uygulanmadı (oyuncu karakteri)',
     leftOut: '{name}, Tümünü uygula dışında bırakıldı',
     resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
     resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
@@ -309,6 +319,7 @@ const TRANSLATION = {
     turnFormula: '--turnorder formülü bir sayı değil, bu yüzden dışarıda bırakılıyor.',
     blockedBy: 'Bilinmeyen --blockedBy değeri. walls, "walls, spread" ya da none kullanın.',
     whisperAll: 'Bilinmeyen --whisperAll değeri. gm, caster ya da everyone kullanın.',
+    damageTo: 'Bilinmeyen --damageTo değeri. npcs ya da everyone kullanın.',
     layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm, map ya da foreground kullanın.',
     ignore: '--ignore değerini --ignore|attributeName,value olarak yazın.',
     unknownParameter: 'Bilinmeyen parametre: --{name}.',
@@ -325,6 +336,7 @@ const TRANSLATION = {
     fail: 'K',
     unnamed: 'Hedef_{n}',
     editQuery: '{name} için hasar (x dışarıda bırakır)',
+    held: 'Otomatik uygulanmaz',
     editTitle: 'Hasarı değiştirin ya da bu hedefi dışarıda bırakın',
     resistance: 'direnç',
     vulnerability: 'zayıflık',
@@ -487,6 +499,11 @@ const TRANSLATION = {
         damageType: { values: 'her formülün hasar türü', def: 'yok' },
         damageSaveRule: { values: 'başarılı kurtarma zarında uygulanacak işlem', def: '*0.5' },
         bar: { values: 'değişecek çubuk(lar), örn. 3,1 / sohbet düğmeleri olmadan uygula', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs ya da everyone: “Tümünü uygula” ve --autoApply kimin can puanını değiştirsin. npcs ile bir oyuncu karakterinin hasarı kendi “Uygula” düğmesini bekler',
+          def: 'ayara göre',
+        },
         defences: {
           values:
             'hedefin savunmalarını listeleyen nitelikler; AoE’ler büyülü sayılır, bu yüzden yalnızca büyülü olmayan saldırılara karşı direnilen türler yok sayılır',

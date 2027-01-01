@@ -10,6 +10,7 @@ import { deleteAoELinksAndControlToks, getLiveAoELinks } from './events.js';
 import { calcRectangleOverlapArea, distBetweenPts, getCellCoords, rectanglesOverlap } from './geometry.js';
 import { getCaller } from './help.js';
 import { squaresOf } from './links.js';
+import { damagesOnlyNpcs, isPlayerCharacter } from './npc.js';
 import { processTokenRolls, readCharacterValue, sortTokenRollsByLayer } from './parsing.js';
 import { pt } from './points.js';
 import { processMessagesMaster, sendErrorMessage } from './results.js';
@@ -200,11 +201,14 @@ const sheetDamageFor = async function (link, rolls) {
  */
 const rollTargets = async function (toks, link) {
   const tokenRolls = [];
+  const npcsOnly = damagesOnlyNpcs(link);
   for (const obj of toks) {
     const id = obj.tok.get('_id');
     if (obj.overlapArea >= link.minTokArea * obj.area && !tokenRolls.some((e) => e.id === id)) {
       const roll = await processTokenRolls(obj.tok, link);
-      if (roll) tokenRolls.push(roll); //null when the token's character no longer exists
+      if (!roll) continue; //the token's character no longer exists
+      roll.held = npcsOnly && (await isPlayerCharacter(obj.tok.get('represents')));
+      tokenRolls.push(roll);
     }
   }
   return tokenRolls.length > 0 ? sortTokenRollsByLayer(tokenRolls) : tokenRolls;

@@ -61,6 +61,9 @@ export const newCard = function (link, whisperString) {
  */
 export const cardCommand = (card, which, undo = false) => `!smartapply ${undo ? 'undo ' : ''}${card.id} ${which}`;
 
+/** The damage of a stored result, all types together. */
+const totalOf = (target) => target.damage.reduce((sum, d) => sum + d, 0);
+
 /**
  * The command behind a target's damage on the results card: it asks for another amount, or x to leave the target out
  * of Apply all.
@@ -70,9 +73,8 @@ export const cardCommand = (card, which, undo = false) => `!smartapply ${undo ? 
  * @returns {string} Command.
  */
 export const editCommand = function (card, index) {
-  const { name, damage } = card.targets[index];
-  const total = damage.reduce((sum, d) => sum + d, 0);
-  return `!smartapply set ${card.id} ${index} ?{${queryText(tr('card.editQuery', { name }))}|${total}}`;
+  const target = card.targets[index];
+  return `!smartapply set ${card.id} ${index} ?{${queryText(tr('card.editQuery', { name: target.name }))}|${totalOf(target)}}`;
 };
 
 /** A bar's value as a number: blank and text count as 0, as when damage is applied. */
@@ -85,7 +87,50 @@ const readToken = (tok, bars) => ({
 });
 
 /**
- * Applies one stored result: the pass or fail marker, then the damage. What changed is kept for Undo.
+ * Whether a result is still to be applied, or can be undone. Once Apply all has passed over a player character's damage,
+ * the target's own button can still apply it.
+ *
+ * @param {object} target - The target's stored result.
+ * @param {{undo: boolean, single: boolean}} how - Whether to undo, and whether it is for this target alone.
+ * @returns {boolean} True when there is something to do.
+ */
+const isDue = function ({ applied }, { undo, single }) {
+  if (undo) return Boolean(applied) && !(applied.held && applied.added.length === 0);
+  return !applied || (single && applied.held === true);
+};
+
+/**
+ * Applies what Apply all and --autoApply give a player character when damage goes to NPCs only: the pass or fail
+ * marker. The damage is left for the player, or for the target's own Apply button.
+ *
+ * @param {object} target - The target's stored result.
+ * @returns {Promise<string>|string} What happened, for chat; a promise when it goes through TokenMod.
+ */
+const applyHeld = function (target) {
+  const tok = getObj('graphic', target.id);
+  if (!tok) {
+    return tr('messages.tokenGone', { name: target.name });
+  }
+  const before = splitStatusMarkers(tok.get('statusmarkers'));
+  const after = withMarkers(before, target.marker);
+  const added = after.filter((m) => !before.includes(m));
+  const total = totalOf(target);
+  target.applied = { bars: [], added, taken: [], hidden: false, held: total !== 0 };
+  const said = { name: target.name, amount: Math.abs(total) };
+  let text = tr('messages.damageApplied', said);
+  if (total !== 0) text = tr(total > 0 ? 'messages.heldDamage' : 'messages.heldHealing', said);
+  if (added.length === 0) return text;
+  const changes = { statusmarkers: after.join(',') };
+  if (usesTokenMod()) return changeThroughTokenMod(tok, changes).then(() => text);
+  const prevTok = tokenSnapshot(tok);
+  tok.set(changes);
+  notifyObservers('tokenChange', tok, prevTok);
+  return text;
+};
+
+/**
+ * Applies one stored result: the pass or fail marker, then the damage. What changed is kept for Undo, with a marker
+ * that Apply all had given a player character before.
  *
  * @param {object} card - The stored card.
  * @param {object} target - The target's stored result.
@@ -103,7 +148,7 @@ const applyTarget = function (card, target) {
   const after = readToken(tok, card.bars);
   target.applied = {
     bars: card.bars.map((bar, i) => [bar, before.bars[i], after.bars[i]]),
-    added: after.markers.filter((m) => !before.markers.includes(m)),
+    added: [...(target.applied?.added ?? []), ...after.markers.filter((m) => !before.markers.includes(m))],
     taken: before.markers.filter((m) => !after.markers.includes(m)),
     hidden: !alreadyRemoved && removedLayer(target.id) !== undefined,
   };
@@ -141,12 +186,18 @@ const applyThroughTokenMod = async function (card, target) {
   const remove = card.removeAtZero && lastHP === 0;
   const hidden = remove && removedLayer(target.id) === undefined;
   if (remove) Object.assign(changes, keepRemoved(tok));
-  target.applied = { bars: card.bars.map((bar, i) => [bar, before.bars[i], after[i]]), added: [], taken: [], hidden };
+  const earlier = target.applied?.added ?? []; //a player character's marker, from Apply all
+  target.applied = {
+    bars: card.bars.map((bar, i) => [bar, before.bars[i], after[i]]),
+    added: earlier,
+    taken: [],
+    hidden,
+  };
   await changeThroughTokenMod(tok, changes);
   if (remove) toBack(tok);
   //read again: a Mod that heard of the change may have added a marker of its own, which Undo takes off too
   const now = splitStatusMarkers(tok.get('statusmarkers'));
-  target.applied.added = now.filter((m) => !before.markers.includes(m));
+  target.applied.added = [...earlier, ...now.filter((m) => !before.markers.includes(m))];
   target.applied.taken = before.markers.filter((m) => !now.includes(m));
   return target.note ? `${text} (${target.note})` : text;
 };
@@ -257,7 +308,7 @@ const undoThroughTokenMod = async function (card, target) {
 
 /**
  * Builds the message about applied or undone results: a line for each target with a button to reverse it, and one
- * for all of them when there are several.
+ * for all of them when there are several. A player character whose damage was left has a button that applies it.
  *
  * @param {object} card - The stored card.
  * @param {{index: number, text: string}[]} lines - What happened to each target.
@@ -266,15 +317,17 @@ const undoThroughTokenMod = async function (card, target) {
  * @returns {string} HTML.
  */
 const linesCard = function (card, lines, scope, undone) {
-  const label = undone ? 'buttons.apply' : 'buttons.undo';
-  const rows = lines.map(({ index, text }) => [
-    text,
-    getObj('graphic', card.targets[index].id)
-      ? buildSecondaryButton(tr(label), cardCommand(card, index, !undone))
-      : null,
-  ]);
+  const targets = lines.map(({ index }) => card.targets[index]);
+  const rows = lines.map(({ index, text }, i) => {
+    const apply = undone || targets[i].applied?.held === true;
+    const button = buildSecondaryButton(tr(apply ? 'buttons.apply' : 'buttons.undo'), cardCommand(card, index, !apply));
+    return [text, getObj('graphic', targets[i].id) ? button : null];
+  });
+  //a player character's marker has no button of its own, so the one for all takes it off
+  const several =
+    rows.filter(([, b]) => b).length > 1 || targets.some((t) => t.applied?.held && t.applied.added.length > 0);
   const all =
-    rows.filter(([, b]) => b).length > 1
+    several && targets.some((t) => isDue(t, { undo: !undone, single: false }))
       ? buildButtonGrid(
           [
             buildSecondaryButton(
@@ -319,21 +372,26 @@ const reportTargets = function (card, lines, undo) {
  *
  * @param {object} card - The stored card.
  * @param {number[]} indexes - Target numbers, all public or all the GM's.
- * @param {boolean} [undo] - Whether to undo.
+ * @param {{undo: boolean, single: boolean}} how - Whether to undo, and whether it is one target's own button.
  */
-const runTargets = function (card, indexes, undo = false) {
+const runTargets = function (card, indexes, how) {
+  const { undo, single } = how;
+  const runWith = (apply, reverse) => (target) => {
+    if (undo) return reverse(card, target);
+    return target.held && !single ? applyHeld(target) : apply(card, target);
+  };
   if (!usesTokenMod()) {
-    const run = undo ? undoTarget : applyTarget;
-    const lines = indexes.map((index) => ({ index, text: run(card, card.targets[index]) }));
+    const run = runWith(applyTarget, undoTarget);
+    const lines = indexes.map((index) => ({ index, text: run(card.targets[index]) }));
     reportTargets(card, lines, undo);
     return;
   }
   inTurn(async () => {
-    const run = undo ? undoThroughTokenMod : applyThroughTokenMod;
+    const run = runWith(applyThroughTokenMod, undoThroughTokenMod);
     const lines = [];
     for (const index of indexes) {
       const target = card.targets[index];
-      if (Boolean(target.applied) === undo) lines.push({ index, text: await run(card, target) });
+      if (isDue(target, how)) lines.push({ index, text: await run(target) });
     }
     if (lines.length > 0) reportTargets(card, lines, undo);
   });
@@ -347,7 +405,7 @@ const runTargets = function (card, indexes, undo = false) {
 export const applyCard = function (card) {
   [false, true].forEach((gm) => {
     const indexes = indexesFor(card, gm);
-    if (indexes.length > 0) runTargets(card, indexes);
+    if (indexes.length > 0) runTargets(card, indexes, { undo: false, single: false });
   });
 };
 
@@ -385,7 +443,7 @@ export const handleCardEdit = function (msg, { cardID, which, value }) {
   const { name, gm } = target;
   const leaveOut = value.toLowerCase() === 'x';
   let problem = refusal(msg, card, { gm, single: true, undo: true });
-  if (!problem && target.applied) problem = tr('errors.undoFirst', { name });
+  if (!problem && target.applied && !target.applied.held) problem = tr('errors.undoFirst', { name });
   if (!problem && !leaveOut && !/^-?\d+$/.test(value)) problem = tr('errors.damageNumber', { value });
   if (problem) {
     sayError(whisperString, problem);
@@ -394,14 +452,14 @@ export const handleCardEdit = function (msg, { cardID, which, value }) {
   target.skip = leaveOut;
   if (!leaveOut) {
     const amount = Number.parseInt(value);
-    if (amount !== target.damage.reduce((sum, d) => sum + d, 0)) {
+    if (amount !== totalOf(target)) {
       target.damage = [amount];
       target.note = ''; //the amount is no longer Evasion's
     }
   }
   const text = leaveOut
     ? tr('messages.leftOut', { name })
-    : tr('messages.damageSet', { name, amount: target.damage.reduce((sum, d) => sum + d, 0) });
+    : tr('messages.damageSet', { name, amount: totalOf(target) });
   sayLine(gm ? '/w gm' : card.whisperString, text);
 };
 
@@ -427,11 +485,11 @@ export const handleCardButton = function (msg, { undo, cardID, which }) {
     return;
   }
   const indexes = (single ? [Number(which)] : indexesFor(card, gm)).filter(
-    (i) => Boolean(card.targets[i].applied) === undo && (single || undo || !card.targets[i].skip),
+    (i) => isDue(card.targets[i], { undo, single }) && (single || undo || !card.targets[i].skip),
   );
   if (indexes.length === 0) {
     sayLine(whisperString, tr(undo ? 'messages.nothingToUndo' : 'messages.alreadyApplied'));
     return;
   }
-  runTargets(card, indexes, undo);
+  runTargets(card, indexes, { undo, single });
 };

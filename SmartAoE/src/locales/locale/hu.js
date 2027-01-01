@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Csak a KM',
       },
     },
+    damageTo: {
+      label: 'Sebzés alkalmazása',
+      desc: 'Kinek az életerőpontjait módosítja az Összes alkalmazása és az --autoApply, sebzésnél és gyógyításnál is. A „Csak NJK-k” választásakor a játékoskarakterek továbbra is dobnak mentőt és megkapják a jelölőiket, de a sebzésük a saját Alkalmazás gombjára vár, így a játékosok maguk vonhatják le. A --damageTo egyetlen AoE-re adja meg.',
+      options: {
+        everyone: 'Mindenki',
+        npcs: 'Csak NJK-k',
+      },
+    },
     useTokenMod: {
       label: 'Sebzés TokenModdal',
       desc: 'A sebzést, gyógyítást és jelölőket !token-mod paranccsal alkalmazza, hogy a csak a TokenModra figyelő Modok is lássák, például a ScriptCards change:graphic eseményindítója. A TokenMod Mod kell hozzá. Hagyd kikapcsolva, ha nincs rá szükséged.',
@@ -217,6 +225,8 @@ const TRANSLATION = {
     alreadyApplied: 'Ez már alkalmazva van. Ha újra alkalmaznád, előbb használd a Visszavonás gombot.',
     nothingToUndo: 'Itt már nincs mit visszavonni.',
     damageSet: '{name}: {amount} sebzés, alkalmazásra kész',
+    heldDamage: '{name}: {amount} sebzés, nincs alkalmazva (játékoskarakter)',
+    heldHealing: '{name}: {amount} gyógyítás, nincs alkalmazva (játékoskarakter)',
     leftOut: '{name} kimarad az „Összes alkalmazása” műveletből',
     resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
     resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
@@ -314,6 +324,7 @@ const TRANSLATION = {
     turnFormula: 'A --turnorder képlete nem szám, ezért kimarad.',
     blockedBy: 'Ismeretlen --blockedBy érték. Használd: walls, "walls, spread" vagy none.',
     whisperAll: 'Ismeretlen --whisperAll érték. Használd: gm, caster vagy everyone.',
+    damageTo: 'Ismeretlen --damageTo érték. Használd: npcs vagy everyone.',
     layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm, map vagy foreground.',
     ignore: 'A --ignore formája: --ignore|attributeName,value.',
     unknownParameter: 'Ismeretlen paraméter: --{name}.',
@@ -330,6 +341,7 @@ const TRANSLATION = {
     fail: 'B',
     unnamed: 'Célpont_{n}',
     editQuery: '{name} sebzése (x = kihagyás)',
+    held: 'Nem alkalmazza automatikusan',
     editTitle: 'A sebzés módosítása vagy a célpont kihagyása',
     resistance: 'ellenállás',
     vulnerability: 'sebezhetőség',
@@ -493,6 +505,11 @@ const TRANSLATION = {
         damageType: { values: 'az egyes képletek sebzéstípusa', def: 'nincs' },
         damageSaveRule: { values: 'művelet sikeres mentődobásnál', def: '*0.5' },
         bar: { values: 'módosítandó sáv(ok), pl. 3,1 / alkalmazás a csevegőgombok nélkül', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs vagy everyone: kinek az életerőpontjait módosítja az Összes alkalmazása és az --autoApply. Az npcs értékkel a játékoskarakter sebzése a saját Alkalmazás gombjára vár',
+          def: 'a beállítás szerint',
+        },
         defences: {
           values:
             'a célpont védelmeit felsoroló attribútumok; az AoE-k mágikusnak számítanak, ezért a csak nem mágikus támadások elleni ellenállások figyelmen kívül maradnak',

@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'Vain pelinjohtaja',
       },
     },
+    damageTo: {
+      label: 'Kenelle vahinko tehdään',
+      desc: 'Kenen osumapisteitä Toteuta kaikki ja --autoApply muuttavat, sekä vahingossa että parannuksessa. Valinnalla ”Vain NPC:t” pelaajahahmot heittävät yhä pelastusheittonsa ja saavat merkkinsä, mutta heidän vahinkonsa odottaa omaa Toteuta-painikettaan, jotta pelaajat voivat vähentää sen itse. --damageTo valitsee yhdelle AoE:lle.',
+      options: {
+        everyone: 'Kaikki',
+        npcs: 'Vain NPC:t',
+      },
+    },
     useTokenMod: {
       label: 'Vahinko TokenModin kautta',
       desc: 'Tee vahinko, parannus ja merkit !token-mod-komennolla, jotta vain TokenModia kuuntelevat Modit näkevät ne, kuten ScriptCardsin change:graphic-laukaisin. Vaatii TokenMod-Modin. Jätä pois päältä, jos et tarvitse sitä.',
@@ -207,6 +215,8 @@ const TRANSLATION = {
     alreadyApplied: 'Tuo on jo toteutettu. Jos haluat toteuttaa sen uudelleen, paina ensin Kumoa.',
     nothingToUndo: 'Siinä ei ole enää mitään kumottavaa.',
     damageSet: '{name}: {amount} vahinkoa, valmis toteutettavaksi',
+    heldDamage: '{name}: {amount} vahinkoa, ei toteutettu (pelaajahahmo)',
+    heldHealing: '{name}: {amount} parannusta, ei toteutettu (pelaajahahmo)',
     leftOut: '{name} jätetään pois Toteuta kaikki -toiminnosta',
     resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
     resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
@@ -302,6 +312,7 @@ const TRANSLATION = {
     turnFormula: 'Parametrin --turnorder kaava ei ole luku, joten se jätetään pois.',
     blockedBy: 'Tuntematon --blockedBy-arvo. Käytä walls, "walls, spread" tai none.',
     whisperAll: 'Tuntematon --whisperAll-arvo. Käytä gm, caster tai everyone.',
+    damageTo: 'Tuntematon --damageTo-arvo. Käytä npcs tai everyone.',
     layer: 'Tuntematon --aoeLayer-arvo. Käytä objects, token, gm, map tai foreground.',
     ignore: 'Kirjoita --ignore muodossa --ignore|attributeName,value.',
     unknownParameter: 'Tuntematon parametri: --{name}.',
@@ -318,6 +329,7 @@ const TRANSLATION = {
     fail: 'E',
     unnamed: 'Kohde_{n}',
     editQuery: 'Vahinko kohteelle {name} (x jättää pois)',
+    held: 'Ei toteuteta automaattisesti',
     editTitle: 'Muuta vahinkoa tai jätä tämä kohde pois',
     resistance: 'vastustuskyky',
     vulnerability: 'haavoittuvuus',
@@ -478,6 +490,11 @@ const TRANSLATION = {
         damageType: { values: 'kunkin kaavan vahinkotyyppi', def: 'ei mitään' },
         damageSaveRule: { values: 'laskutoimitus onnistuneella pelastusheitolla', def: '*0.5' },
         bar: { values: 'muutettava(t) palkki(t), esim. 3,1 / tee ilman chat-painikkeita', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs tai everyone: kenen osumapisteitä Toteuta kaikki ja --autoApply muuttavat. Arvolla npcs pelaajahahmon vahinko odottaa omaa Toteuta-painikettaan',
+          def: 'asetuksesta',
+        },
         defences: {
           values:
             'attribuutit, joissa luetellaan kohteen puolustukset; AoE:t lasketaan maagisiksi, joten tyypit, joita vastustetaan vain ei-maagisilta hyökkäyksiltä, ohitetaan',

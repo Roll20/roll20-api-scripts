@@ -121,6 +121,14 @@ const TRANSLATION = {
         gm: 'GM만',
       },
     },
+    damageTo: {
+      label: '피해 적용 대상',
+      desc: '“모두 적용”과 --autoApply가 누구의 HP를 바꿀지 정합니다. 피해와 치유 모두에 쓰입니다. “NPC만”을 고르면 플레이어 캐릭터도 내성 굴림을 하고 마커를 받지만, 피해는 자신의 “적용” 버튼을 누를 때까지 적용되지 않으므로 플레이어가 직접 뺄 수 있습니다. AoE 하나만 다르게 하려면 --damageTo을 쓰세요.',
+      options: {
+        everyone: '모두',
+        npcs: 'NPC만',
+      },
+    },
     useTokenMod: {
       label: 'TokenMod로 피해 적용',
       desc: '피해, 치유, 마커를 !token-mod 명령으로 적용하여 TokenMod만 듣는 Mod(예: ScriptCards의 change:graphic 트리거)도 알 수 있게 합니다. TokenMod Mod가 필요합니다. 필요 없으면 꺼 두세요.',
@@ -206,6 +214,8 @@ const TRANSLATION = {
     alreadyApplied: '이미 적용되었습니다. 다시 적용하려면 먼저 되돌리기를 누르세요.',
     nothingToUndo: '더 이상 되돌릴 것이 없습니다.',
     damageSet: '{name}: 피해 {amount}, 적용 대기 중',
+    heldDamage: '{name}: 피해 {amount}, 적용 안 됨 (플레이어 캐릭터)',
+    heldHealing: '{name}: 치유 {amount}, 적용 안 됨 (플레이어 캐릭터)',
     leftOut: '{name}은(는) "모두 적용"에서 제외됩니다',
     resourceSpentUp: '{alias}: {cost} 사용. 현재 {limit} 중 {value} 사용.',
     resourceSpentDown: '{alias}이(가) {cost}만큼 줄었습니다. 현재 값 = {value}',
@@ -298,6 +308,7 @@ const TRANSLATION = {
     turnFormula: '--turnorder 공식이 숫자가 아니므로 생략합니다.',
     blockedBy: '알 수 없는 --blockedBy 값입니다. walls, "walls, spread" 또는 none을 쓰세요.',
     whisperAll: '알 수 없는 --whisperAll 값입니다. gm, caster 또는 everyone을 쓰세요.',
+    damageTo: '알 수 없는 --damageTo 값입니다. npcs 또는 everyone을 쓰세요.',
     layer: '알 수 없는 --aoeLayer 값입니다. objects, token, gm, map 또는 foreground를 쓰세요.',
     ignore: '--ignore는 --ignore|attributeName,value 형식으로 쓰세요.',
     unknownParameter: '알 수 없는 매개변수: --{name}.',
@@ -314,6 +325,7 @@ const TRANSLATION = {
     fail: '실',
     unnamed: '대상_{n}',
     editQuery: '{name}의 피해 (x는 제외)',
+    held: '자동으로 적용되지 않음',
     editTitle: '피해를 바꾸거나 이 대상을 제외합니다',
     resistance: '저항',
     vulnerability: '취약성',
@@ -461,6 +473,11 @@ const TRANSLATION = {
         damageType: { values: '각 공식의 피해 유형', def: 'none' },
         damageSaveRule: { values: '내성에 성공했을 때의 연산', def: '*0.5' },
         bar: { values: '바꿀 바(예: 3,1) / 채팅 버튼 없이 적용', def: '1 / false' },
+        damageTo: {
+          values:
+            'npcs 또는 everyone: “모두 적용”과 --autoApply가 누구의 HP를 바꿀지 정합니다. npcs이면 플레이어 캐릭터의 피해는 자신의 “적용” 버튼을 누를 때까지 적용되지 않습니다',
+          def: '설정에 따름',
+        },
         defences: {
           values: '대상의 방어를 나열하는 속성. AoE는 마법으로 취급되므로 비마법 공격에만 저항하는 유형은 무시됩니다',
           def: 'npc_resistances …',
