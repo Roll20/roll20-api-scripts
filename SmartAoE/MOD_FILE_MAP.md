@@ -30,21 +30,22 @@ Where each part of the Mod lives in `src/`.
 
 ## Rolls, Damage and Output
 
-| File           | What it does                                                                          |
-| -------------- | ------------------------------------------------------------------------------------- |
-| `options.js`   | Every `!smartaoe` parameter: its default and how its value is read (one table)        |
-| `parsing.js`   | Arguments, inline rolls, sheet values, attribute replacement, each target's save roll |
-| `rolls.js`     | Save names per game system, inline roll formatting and critical detection             |
-| `damage.js`    | Applying damage to bars, status markers, math rules                                   |
-| `modifiers.js` | `--globalDamage`: the active Global Damage Modifiers of the D&D 5e (2014) sheet       |
-| `applied.js`   | The stored results of each card: Apply, Apply all, changing the damage and Undo       |
-| `npc.js`       | Who is a player character, for the Apply damage to setting and `--damageTo`           |
-| `tokenmod.js`  | Changing tokens with `!token-mod` commands, for the Damage through TokenMod setting   |
-| `removed.js`   | Tokens removed at 0 HP: Delete and Bring back                                         |
-| `evasion.js`   | Evasion and Improved Evasion: who has it, when it counts, and the GM's card           |
-| `explain.js`   | The hover text that says what changed a target's damage                               |
-| `results.js`   | Collecting roll results and sending the results card                                  |
-| `cards.js`     | Chat card HTML (title, rows, damage, description) and the card counters               |
+| File            | What it does                                                                          |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `options.js`    | Every `!smartaoe` parameter: its default and how its value is read (one table)        |
+| `parsing.js`    | Arguments, inline rolls, sheet values, attribute replacement, each target's save roll |
+| `rolls.js`      | Save names per game system, inline roll formatting and critical detection             |
+| `damage.js`     | Applying damage to bars, status markers, math rules                                   |
+| `linkedbars.js` | Passing a changed bar on to the 2024 sheet it is linked to                            |
+| `modifiers.js`  | `--globalDamage`: the active Global Damage Modifiers of the D&D 5e (2014) sheet       |
+| `applied.js`    | The stored results of each card: Apply, Apply all, changing the damage and Undo       |
+| `npc.js`        | Who is a player character, for the Apply damage to setting and `--damageTo`           |
+| `tokenmod.js`   | Changing tokens with `!token-mod` commands, for the Damage through TokenMod setting   |
+| `removed.js`    | Tokens removed at 0 HP: Delete and Bring back                                         |
+| `evasion.js`    | Evasion and Improved Evasion: who has it, when it counts, and the GM's card           |
+| `explain.js`    | The hover text that says what changed a target's damage                               |
+| `results.js`    | Collecting roll results and sending the results card                                  |
+| `cards.js`      | Chat card HTML (title, rows, damage, description) and the card counters               |
 
 ## Setup, Help and Shared Code
 

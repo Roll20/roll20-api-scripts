@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 ### Fixed
 
 - Another Mod's call with a `--playerID` that is blank or not a player's no longer posts "Cannot read properties of undefined" to everyone. The GM is whispered what is wrong, and so is the message about a missing `--selectedID` or `--playerID`.
+- **Damage reaches the D&D 2024 sheet when a token's bar is linked to it.** Apply, healing and Undo changed the bar but left the sheet's hit points as they were, unless **Damage through TokenMod** was on. With it on, the bar often went back to its old value.
 - **`--dc` adds up a sum.** `--dc|13+@{selected|intelligence_mod}` sends `13+4`, which was read as 13 without a word; it is now 17. Anything else that only starts with a number, such as `13*2`, is refused with a message instead of being cut short. Thanks to Jason H. for the report.
 - The README and the Help handout list the Pathfinder named saves, such as `pf1REF`, and the sheet each is for. They also say that `[[…]]` in `--saveFormula` is rolled once, so every target gets the same result.
 - The README and the Help handout explain the lost link of a chat button correctly. Roll20 drops the link when a colon comes before any `/`, `?` or `#` in the command, not whenever the command has `://`.

@@ -243,7 +243,9 @@ Who is a player character:
 
 - **D&D 5e (2014) by Roll20:** any character whose sheet isn't set to NPC (`npc` is 0).
 - **D&D 5e (2024) by Roll20:** any character without the NPC sheet or a challenge rating.
-- **Any other sheet:** `npc` if the sheet has it, and otherwise any character that a player controls. A character that no player controls, or only the GM, counts as an NPC.
+- **Pathfinder by Roll20 and Pathfinder Community:** any character whose sheet isn't set to NPC (`npc` or `is_npc` is 0).
+- **Pathfinder Second Edition by Roll20:** any character whose sheet type isn't NPC.
+- **Any other sheet:** `npc` or `is_npc` if the sheet has it, and otherwise any character that a player controls. A character that no player controls, or only the GM, counts as an NPC.
 
 A monster built on a player character sheet counts as a player character. Use `--damageTo|everyone` for it, or its own Apply button.
 
@@ -657,6 +659,7 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 - **Spell slots count up on the 2024 sheet.** `lvl3_slots_expended` holds slots _used_ (on the 2014 sheet it holds slots left). From 1.0.1, `--resource|lvl3_slots_expended` on a 2024 sheet counts up to `lvl3_slots_total` automatically; you can also give the limit yourself: `--resource|lvl3_slots_expended, 1, Level 3 slots, lvl3_slots_total`.
 - A `--resource` on a Beacon sheet is spent with `setSheetItem`. If the sheet doesn't let scripts change that value, the AoE isn't created and the GM is told why.
 - From 1.0.1, 5e Magic Resistance (save rolled twice, shown as **A**) is detected on 2024 sheets from a feature named Magic Resistance. Text elsewhere on the sheet, such as an item's description, doesn't count.
+- From 1.5.0, damage, healing and Undo on a bar linked to the sheet, such as `hp`, change the sheet too. Roll20 can't change the sheet of a character whose hit points have never been changed on it: only the bar changes. Change them once on the sheet, and it works from then on.
 - The names must exist on the 2024 sheet. If a value still comes out empty, check the name with a chat roll such as `[[@{selected|dexterity_save_bonus}]]`.
 
 ---
