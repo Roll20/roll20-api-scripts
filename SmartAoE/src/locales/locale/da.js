@@ -635,7 +635,7 @@ const TRANSLATION = {
           'Brug Mod Script Sandbox v1.5. Redningskast, skadetype-attributter, `--ignore` og `--resource` læser 2024-arket; besværgelsespladser (`lvlN_slots_expended`) tæller op til `lvlN_slots_total`. Magic Resistance kommer fra en egenskab med det navn. Skade på en bjælke, der er knyttet til arkets hit points (`hp`), ændrer også arket. Hvis de aldrig er blevet ændret på arket, ændrer Roll20 kun bjælken: ret dem dér én gang.',
         ],
         [
-          'Spillerkarakter eller NPC?',
+          'Spillerkarakter eller NPC',
           'Med “Kun NPC’er” går SmartAoE ud fra arket. En karakter fra D&D eller Pathfinder er en NPC, når arket er sat til NPC, og på 2024-arket også når den har en udfordringsgrad. Siger arket det ikke, er en karakter, som ingen spiller styrer, en NPC.',
         ],
         [

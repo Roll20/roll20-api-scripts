@@ -645,7 +645,7 @@ const TRANSLATION = {
           'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) montent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom. Les dégâts sur une barre liée aux points de vie de la fiche (`hp`) changent aussi la fiche. Si les points de vie n’ont jamais été modifiés sur la fiche, Roll20 ne change que la barre : modifiez-les-y une fois.',
         ],
         [
-          'Personnage joueur ou PNJ ?',
+          'Personnage joueur ou PNJ',
           'Avec « Les PNJ seulement », SmartAoE se fie à la fiche. Un personnage de D&D ou de Pathfinder est un PNJ quand sa fiche est réglée sur PNJ et, sur la fiche 2024, aussi quand il a un facteur de puissance. Si la fiche ne le dit pas, un personnage qu’aucun joueur ne contrôle est un PNJ.',
         ],
         [

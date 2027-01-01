@@ -633,7 +633,7 @@ const TRANSLATION = {
           'Używaj Mod Script Sandbox v1.5. Rzuty obronne, atrybuty typów obrażeń, `--ignore` i `--resource` odczytują kartę 2024; komórki czarów (`lvlN_slots_expended`) liczą w górę do `lvlN_slots_total`. Odporność na magię pochodzi z cechy o tej nazwie. Obrażenia na pasku połączonym z punktami wytrzymałości na karcie (`hp`) zmieniają też kartę. Jeśli nigdy nie zmieniano ich na karcie, Roll20 zmienia tylko pasek: zmień je tam raz.',
         ],
         [
-          'Postać gracza czy BN?',
+          'Postać gracza czy BN',
           'Przy „Tylko BN” SmartAoE kieruje się kartą. Postać z D&D lub Pathfindera to BN, gdy jej karta jest ustawiona jako BN, a na karcie 2024 także wtedy, gdy ma skalę wyzwania. Jeśli karta tego nie podaje, BN to postać, której nie kontroluje żaden gracz.',
         ],
         [

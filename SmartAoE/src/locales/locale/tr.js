@@ -636,7 +636,7 @@ const TRANSLATION = {
           'Mod Script Sandbox v1.5 kullanın. Kurtarma zarları, hasar türü nitelikleri, `--ignore` ve `--resource` 2024 sayfasını okur; büyü yuvaları (`lvlN_slots_expended`) `lvlN_slots_total` değerine kadar sayar. Magic Resistance bu addaki bir özellikten gelir. Sayfadaki can puanına (`hp`) bağlı bir çubuğa verilen hasar sayfayı da değiştirir. Can puanı sayfada hiç değiştirilmediyse Roll20 yalnızca çubuğu değiştirir: orada bir kez değiştirin.',
         ],
         [
-          'Oyuncu karakteri mi, NPC mi?',
+          'Oyuncu karakteri mi, NPC mi',
           '“Yalnızca NPC’ler” seçiliyken SmartAoE karakter sayfasına bakar. Bir D&D veya Pathfinder karakteri, sayfası NPC olarak ayarlıysa NPC’dir; 2024 sayfasında meydan okuma derecesi varsa da NPC’dir. Sayfadan anlaşılmıyorsa hiçbir oyuncunun yönetmediği karakter NPC sayılır.',
         ],
         [

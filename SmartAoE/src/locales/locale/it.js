@@ -651,7 +651,7 @@ const TRANSLATION = {
           'Usa la Mod Script Sandbox v1.5. Tiri salvezza, attributi dei tipi di danno, `--ignore` e `--resource` leggono la scheda 2024; gli slot incantesimo (`lvlN_slots_expended`) salgono fino a `lvlN_slots_total`. La Resistenza alla magia deriva da un privilegio con quel nome. I danni a una barra collegata ai punti ferita della scheda (`hp`) cambiano anche la scheda. Se i punti ferita non sono mai stati cambiati sulla scheda, Roll20 cambia solo la barra: modificali lì una volta.',
         ],
         [
-          'Personaggio giocante o PNG?',
+          'Personaggio giocante o PNG',
           'Con «Solo i PNG» SmartAoE si basa sulla scheda. Un personaggio di D&D o Pathfinder è un PNG quando la sua scheda è impostata su PNG e, sulla scheda 2024, anche quando ha un grado di sfida. Se la scheda non lo dice, è un PNG il personaggio che nessun giocatore controlla.',
         ],
         [

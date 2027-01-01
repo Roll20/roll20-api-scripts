@@ -642,7 +642,7 @@ const TRANSLATION = {
           'Használd a Mod Script Sandbox v1.5-öt. A mentődobások, a sebzéstípus-attribútumok, a `--ignore` és a `--resource` a 2024-es lapról olvas; a varázslathelyek (`lvlN_slots_expended`) `lvlN_slots_total`-ig számolnak. A Magic Resistance az ilyen nevű képességből jön. A karakterlap életerőpontjaihoz (`hp`) kapcsolt sáv sebzése a lapot is módosítja. Ha az életerőpontok még soha nem változtak a lapon, a Roll20 csak a sávot módosítja: írd át őket ott egyszer.',
         ],
         [
-          'Játékoskarakter vagy NJK?',
+          'Játékoskarakter vagy NJK',
           'A „Csak NJK-k” választásakor a SmartAoE a karakterlapot nézi. Egy D&D- vagy Pathfinder-karakter akkor NJK, ha a lapja NJK-ra van állítva, a 2024-es lapon pedig akkor is, ha van kihívási értéke. Ha a lap nem mondja meg, az a karakter NJK, akit egyetlen játékos sem irányít.',
         ],
         [

@@ -656,7 +656,7 @@ const TRANSLATION = {
           'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen el full de personatge 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom. El dany a una barra enllaçada amb els punts de vida del full (`hp`) també canvia el full. Si els punts de vida no s’han canviat mai al full, Roll20 només canvia la barra: canvia’ls-hi un cop.',
         ],
         [
-          'Personatge jugador o PNJ?',
+          'Personatge jugador o PNJ',
           'Amb «Només els PNJ», SmartAoE es guia pel full. Un personatge de D&D o Pathfinder és un PNJ quan el seu full està configurat com a PNJ i, al full de 2024, també quan té un valor de desafiament. Si el full no ho indica, un personatge que no controla cap jugador és un PNJ.',
         ],
         [

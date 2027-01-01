@@ -651,7 +651,7 @@ const TRANSLATION = {
           'Verwende die Mod Script Sandbox v1.5. Rettungswürfe, Schadensart-Attribute, `--ignore` und `--resource` lesen den 2024-Bogen; Zauberplätze (`lvlN_slots_expended`) zählen bis `lvlN_slots_total` hoch. Magieresistenz kommt von einem gleichnamigen Merkmal. Schaden an einer Leiste, die mit den Trefferpunkten des Bogens (`hp`) verknüpft ist, ändert auch den Bogen. Wurden die Trefferpunkte noch nie auf dem Bogen geändert, ändert Roll20 nur die Leiste: Ändere sie dort einmal.',
         ],
         [
-          'Spielercharakter oder NSC?',
+          'Spielercharakter oder NSC',
           'Mit „Nur NSC“ richtet sich SmartAoE nach dem Bogen. Ein Charakter aus D&D oder Pathfinder ist ein NSC, wenn sein Bogen auf NSC gestellt ist, und auf dem 2024-Bogen auch, wenn er einen Herausforderungsgrad hat. Sagt der Bogen nichts dazu, ist ein Charakter, den kein Spieler steuert, ein NSC.',
         ],
         [
