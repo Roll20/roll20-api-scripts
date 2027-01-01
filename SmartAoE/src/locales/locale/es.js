@@ -648,7 +648,11 @@ const TRANSLATION = {
         ],
         [
           'Hojas de 2024 (Beacon)',
-          'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre.',
+          'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre. El daño a una barra vinculada a los puntos de golpe de la hoja (`hp`) también cambia la hoja. Si nunca se han cambiado en la hoja, Roll20 solo cambia la barra: cámbialos allí una vez.',
+        ],
+        [
+          '¿Personaje jugador o PNJ?',
+          'Con «Solo los PNJ», SmartAoE se guía por la hoja. Un personaje de D&D o Pathfinder es un PNJ cuando su hoja está configurada como PNJ y, en la hoja de 2024, también cuando tiene valor de desafío. Si la hoja no lo indica, un personaje que no controla ningún jugador es un PNJ.',
         ],
         [
           'Sin ficha por defecto',

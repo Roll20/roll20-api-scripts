@@ -629,7 +629,11 @@ const TRANSLATION = {
         ],
         [
           '2024-blaaie (Beacon)',
-          "Gebruik die Mod Script Sandbox v1.5. Reddingsgooie, skadetipe-eienskappe, `--ignore` en `--resource` lees die 2024-blad; towerspreukgleuwe (`lvlN_slots_expended`) tel op tot `lvlN_slots_total`. Magic Resistance kom van 'n vermoë met daardie naam.",
+          "Gebruik die Mod Script Sandbox v1.5. Reddingsgooie, skadetipe-eienskappe, `--ignore` en `--resource` lees die 2024-blad; towerspreukgleuwe (`lvlN_slots_expended`) tel op tot `lvlN_slots_total`. Magic Resistance kom van 'n vermoë met daardie naam. Skade aan ’n balk wat aan die karakterblad se trefpunte (`hp`) gekoppel is, verander ook die blad. As die trefpunte nog nooit op die blad verander is nie, verander Roll20 net die balk: verander hulle een keer daar.",
+        ],
+        [
+          'Spelerkarakter of NPC?',
+          'Met “Net NPC’s” volg SmartAoE die karakterblad. ’n D&D- of Pathfinder-karakter is ’n NPC wanneer sy blad op NPC gestel is, en op die 2024-blad ook wanneer dit ’n uitdagingsgradering het. As die blad dit nie sê nie, is ’n karakter wat geen speler beheer nie ’n NPC.',
         ],
         [
           'Geen verstek-token nie',

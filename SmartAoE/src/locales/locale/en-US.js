@@ -625,7 +625,11 @@ const TRANSLATION = {
         ],
         [
           '2024 (Beacon) sheets',
-          'Use the Mod Script Sandbox v1.5. Saves, damage-type attributes, `--ignore` and `--resource` read the 2024 sheet; spell slots (`lvlN_slots_expended`) count up to `lvlN_slots_total`. Magic Resistance comes from a feature of that name.',
+          'Use the Mod Script Sandbox v1.5. Saves, damage-type attributes, `--ignore` and `--resource` read the 2024 sheet; spell slots (`lvlN_slots_expended`) count up to `lvlN_slots_total`. Magic Resistance comes from a feature of that name. Damage to a bar linked to the sheet’s hit points (`hp`) changes the sheet too. If its hit points have never been changed on the sheet, Roll20 changes only the bar: change them there once.',
+        ],
+        [
+          'Player character or NPC?',
+          'With “NPCs only”, SmartAoE goes by the sheet. A D&D or Pathfinder character is an NPC when its sheet is set to NPC, and on the 2024 sheet also when it has a challenge rating. Where the sheet doesn’t say, a character that no player controls is an NPC.',
         ],
         [
           'No default token',

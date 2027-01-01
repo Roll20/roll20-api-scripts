@@ -601,7 +601,11 @@ const TRANSLATION = {
         ],
         [
           '2024(Beacon) 시트',
-          'Mod Script Sandbox v1.5를 쓰세요. 내성, 피해 유형 속성, `--ignore`와 `--resource`는 2024 시트를 읽습니다. 주문 슬롯(`lvlN_slots_expended`)은 `lvlN_slots_total`까지 늘어납니다. 마법 저항은 같은 이름의 특징에서 가져옵니다.',
+          'Mod Script Sandbox v1.5를 쓰세요. 내성, 피해 유형 속성, `--ignore`와 `--resource`는 2024 시트를 읽습니다. 주문 슬롯(`lvlN_slots_expended`)은 `lvlN_slots_total`까지 늘어납니다. 마법 저항은 같은 이름의 특징에서 가져옵니다. 시트의 HP(`hp`)에 연결된 바에 피해를 주면 시트도 바뀝니다. 시트에서 HP를 한 번도 바꾼 적이 없으면 Roll20은 바만 바꿉니다. 시트에서 한 번 바꿔 주세요.',
+        ],
+        [
+          '플레이어 캐릭터인가, NPC인가?',
+          '“NPC만”을 고르면 SmartAoE는 시트를 보고 판단합니다. D&D나 Pathfinder 캐릭터는 시트가 NPC로 설정되어 있으면 NPC이고, 2024 시트에서는 도전 지수가 있어도 NPC입니다. 시트로 알 수 없으면 어떤 플레이어도 조종하지 않는 캐릭터가 NPC입니다.',
         ],
         [
           '기본 토큰 없음',

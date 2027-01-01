@@ -573,7 +573,11 @@ const TRANSLATION = {
         ],
         [
           '2024（Beacon）角色卡',
-          '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。',
+          '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。對連結到角色卡生命值（`hp`）的數值條造成傷害時，角色卡也會一併更新。如果從未在角色卡上更改過生命值，Roll20 只會更改數值條：請先在角色卡上更改一次。',
+        ],
+        [
+          '玩家角色還是 NPC？',
+          '選擇「僅 NPC」時，SmartAoE 依角色卡判斷。D&D 或 Pathfinder 角色的角色卡設為 NPC 時就是 NPC；在 2024 角色卡上，有挑戰等級的也是 NPC。角色卡上看不出來時，沒有玩家控制的角色就是 NPC。',
         ],
         [
           '沒有預設指示物',

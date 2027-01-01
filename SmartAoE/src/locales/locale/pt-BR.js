@@ -636,7 +636,11 @@ const TRANSLATION = {
         ],
         [
           'Fichas 2024 (Beacon)',
-          'Use o Mod Script Sandbox v1.5. Testes de resistência, atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; espaços de magia (`lvlN_slots_expended`) contam até `lvlN_slots_total`. Resistência à Magia vem de uma característica com esse nome.',
+          'Use o Mod Script Sandbox v1.5. Testes de resistência, atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; espaços de magia (`lvlN_slots_expended`) contam até `lvlN_slots_total`. Resistência à Magia vem de uma característica com esse nome. O dano em uma barra vinculada aos pontos de vida da ficha (`hp`) também altera a ficha. Se os pontos de vida nunca foram alterados na ficha, o Roll20 altera só a barra: altere-os lá uma vez.',
+        ],
+        [
+          'Personagem de jogador ou PNJ?',
+          'Com “Só os PNJs”, o SmartAoE se orienta pela ficha. Um personagem de D&D ou Pathfinder é um PNJ quando a ficha dele está definida como PNJ e, na ficha de 2024, também quando tem nível de desafio. Se a ficha não disser, um personagem que nenhum jogador controla é um PNJ.',
         ],
         [
           'Sem token padrão',

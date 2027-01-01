@@ -634,7 +634,11 @@ const TRANSLATION = {
         ],
         [
           '2024-blad (Beacon)',
-          'Använd Mod Script Sandbox v1.5. Räddningsslag, skadetypsattribut, `--ignore` och `--resource` läser 2024-bladet; besvärjelseplatser (`lvlN_slots_expended`) räknar upp till `lvlN_slots_total`. Magic Resistance kommer från en förmåga med det namnet.',
+          'Använd Mod Script Sandbox v1.5. Räddningsslag, skadetypsattribut, `--ignore` och `--resource` läser 2024-bladet; besvärjelseplatser (`lvlN_slots_expended`) räknar upp till `lvlN_slots_total`. Magic Resistance kommer från en förmåga med det namnet. Skada på en mätare som är länkad till bladets kroppspoäng (`hp`) ändrar även bladet. Om kroppspoängen aldrig har ändrats på bladet ändrar Roll20 bara mätaren: ändra dem där en gång.',
+        ],
+        [
+          'Rollperson eller SLP?',
+          'Med ”Bara SLP” går SmartAoE efter bladet. En figur från D&D eller Pathfinder är en SLP när bladet är inställt på SLP, och på 2024-bladet även när den har en utmaningsgrad. Om bladet inte säger något är en figur som ingen spelare styr en SLP.',
         ],
         [
           'Ingen standardtoken',

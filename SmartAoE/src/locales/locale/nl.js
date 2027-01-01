@@ -648,7 +648,11 @@ const TRANSLATION = {
         ],
         [
           '2024-bladen (Beacon)',
-          'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spellslots (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam.',
+          'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spellslots (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam. Schade aan een balk die aan de hitpoints van het blad (`hp`) is gekoppeld, past ook het blad aan. Zijn de hitpoints nog nooit op het blad gewijzigd, dan past Roll20 alleen de balk aan: wijzig ze daar één keer.',
+        ],
+        [
+          'Spelerpersonage of NPC?',
+          'Met “Alleen NPC’s” gaat SmartAoE af op het blad. Een personage uit D&D of Pathfinder is een NPC als het blad op NPC staat, en op het 2024-blad ook als het een uitdagingsgraad heeft. Zegt het blad het niet, dan is een personage dat geen speler bestuurt een NPC.',
         ],
         [
           'Geen standaardtoken',

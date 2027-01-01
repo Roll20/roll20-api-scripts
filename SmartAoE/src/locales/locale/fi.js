@@ -629,7 +629,11 @@ const TRANSLATION = {
         ],
         [
           '2024-lomakkeet (Beacon)',
-          'Käytä Mod Script Sandbox v1.5:tä. Pelastusheitot, vahinkotyyppien attribuutit, `--ignore` ja `--resource` lukevat 2024-lomaketta; loitsupaikat (`lvlN_slots_expended`) laskevat ylös arvoon `lvlN_slots_total`. Magic Resistance tulee samannimisestä piirteestä.',
+          'Käytä Mod Script Sandbox v1.5:tä. Pelastusheitot, vahinkotyyppien attribuutit, `--ignore` ja `--resource` lukevat 2024-lomaketta; loitsupaikat (`lvlN_slots_expended`) laskevat ylös arvoon `lvlN_slots_total`. Magic Resistance tulee samannimisestä piirteestä. Vahinko palkkiin, joka on linkitetty lomakkeen osumapisteisiin (`hp`), muuttaa myös lomaketta. Jos osumapisteitä ei ole koskaan muutettu lomakkeella, Roll20 muuttaa vain palkkia: muuta ne siellä kerran.',
+        ],
+        [
+          'Pelaajahahmo vai NPC?',
+          'Valinnalla ”Vain NPC:t” SmartAoE katsoo lomaketta. D&D- tai Pathfinder-hahmo on NPC, kun sen lomake on asetettu NPC:ksi, ja 2024-lomakkeella myös silloin, kun sillä on haastetaso. Jos lomake ei kerro sitä, NPC on hahmo, jota kukaan pelaaja ei ohjaa.',
         ],
         [
           'Ei oletustokenia',

@@ -622,7 +622,11 @@ const TRANSLATION = {
         ],
         [
           'Deníky 2024 (Beacon)',
-          'Použij Mod Script Sandbox v1.5. Záchranné hody, atributy typů zranění, `--ignore` a `--resource` čtou deník 2024; pozice kouzel (`lvlN_slots_expended`) přičítají až k `lvlN_slots_total`. Odolnost vůči magii pochází ze schopnosti toho názvu.',
+          'Použij Mod Script Sandbox v1.5. Záchranné hody, atributy typů zranění, `--ignore` a `--resource` čtou deník 2024; pozice kouzel (`lvlN_slots_expended`) přičítají až k `lvlN_slots_total`. Odolnost vůči magii pochází ze schopnosti toho názvu. Zranění na ukazateli propojeném s životy na deníku (`hp`) změní i deník. Pokud se životy na deníku ještě nikdy neměnily, Roll20 změní jen ukazatel: jednou je tam změň.',
+        ],
+        [
+          'Postava hráče, nebo NPC?',
+          'Při volbě „Jen NPC“ se SmartAoE řídí deníkem. Postava z D&D nebo Pathfinderu je NPC, když je její deník nastavený na NPC, a na deníku 2024 také když má nebezpečnost. Když to deník neříká, je NPC postava, kterou neovládá žádný hráč.',
         ],
         [
           'Chybí výchozí žeton',
