@@ -1611,3 +1611,60 @@ test('damaged saved data is repaired', () => {
   game.run('triggers');
   assert.match(game.said(), /no triggers yet/);
 });
+
+// ------------------------------------------------------------------ right to left
+
+test('in Hebrew every card, line and error runs right to left, and commands left to right', () => {
+  const boxes = (language) => {
+    const game = createGame();
+    const storm = playlist(game, 'effect', 'Storm', ['element 5', `youtube ${VIDEO}`]);
+    const fires = playlist(game, 'effect', 'Boss --fast !now', ['element 6']);
+    game.run(`set language ${language}`);
+    const from = game.chat.length;
+    for (const c of ['', 'help', 'set', 'status', 'volume', 'playlists', `playlist ${fires}`]) {
+      game.run(c);
+    }
+    for (const c of ['triggers', 'trigger new', 'board', 'export', 'import', 'nosuch']) {
+      game.run(c);
+    }
+    game.run(`play ${storm}`);
+    game.run('link https://app.syrinscape.com/00000000-0000-4000-8000-000000000000/player/');
+    return game.chat
+      .slice(from)
+      .map(({ text }) => /^(?:\/w (?:gm|"[^"]*") )?<div style="([^"]*)"/.exec(text)?.[1])
+      .filter(Boolean);
+  };
+  const hebrew = boxes('he');
+  assert.ok(hebrew.length >= 14, `${hebrew.length} messages`);
+  for (const style of hebrew) {
+    assert.match(style, /direction:rtl;text-align:right;$/);
+  }
+  assert.ok(boxes('en-US').every((style) => !style.includes('direction')));
+});
+
+test('in Hebrew the markers and signals are left alone, and code stays left to right', () => {
+  const game = createGame();
+  const boss = playlist(game, 'effect', 'Boss --fast !now', ['element 6']);
+  game.run(`trigger add combat ${boss}`);
+  game.run('set language constructor');
+  assert.equal(game.saved.config.language, 'en-US', 'a built-in name is not a language');
+  game.run('set language he');
+  const last = (command) => {
+    game.run(command);
+    return game.chat.at(-1).text;
+  };
+  const card = last(`playlist ${boss}`);
+  assert.match(card, /MODPANEL\|scenescore\|playlist\|Boss --fast !now<\/span>/i);
+  assert.match(last('triggers'), /← Boss/);
+  assert.match(last('triggers'), /padding-left:4px/);
+  assert.match(last('help'), /word-break:break-word;direction:ltr;text-align:right">/);
+  game.run('export');
+  assert.match(game.notes('SceneScore - Export'), /SCENESCORE-EXPORT\|1\|[^<]*\|END/);
+  assert.match(
+    game.notes('SceneScore - Export'),
+    /<span style="direction:ltr;[^"]*">!scenescore import<\/span>/
+  );
+  const help = game.notes('SceneScore - Help');
+  assert.ok(help.match(/<th style="[^"]*"/g).every((th) => th.endsWith('text-align:right;"')));
+  assert.match(help, /overflow-wrap:anywhere;direction:ltr;text-align:left;"/);
+});
