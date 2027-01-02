@@ -253,11 +253,13 @@ export function showSettings(playerId) {
  */
 export function showHelp(playerId, isGM) {
   const lang = getLang();
+  const rebuild = `${COMMAND} --rebuild-handouts`;
   const link = (kind) =>
-    `<a href="${handoutTarget(kind, `${COMMAND} --rebuild-handouts`)}" style="color:inherit">${escapeHtml(handoutName(kind, lang))}</a>`;
+    `<a href="${handoutTarget(kind, rebuild)}" style="color:inherit">${escapeHtml(handoutName(kind, lang))}</a>`;
   const rows = [...COMMAND_LIST, ...(isGM ? GM_COMMAND_LIST : [])].map(([options, key]) => {
     const command = escapeForChat(`${COMMAND} ${options}`.trim());
-    return `<div style="margin-bottom:4px"><code>${command}</code> – ${escapeHtml(t(`help.${key}`, lang))}</div>`;
+    const description = escapeHtml(t(`help.${key}`, lang));
+    return `<div style="margin-bottom:4px"><code>${command}</code> – ${description}</div>`;
   });
   const handouts = [
     buildDivider(),

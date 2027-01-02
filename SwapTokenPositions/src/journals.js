@@ -184,7 +184,8 @@ export function buildHelpHtml(locale) {
     '--token1 "Goblin A" --token2 "Goblin B"',
     '--token1 @{selected|token_id} --token2 @{target|token_id} --preset portal',
   ]
-    .map((options) => `<li style="${STYLE.li}">${code(`${COMMAND} ${options}`)}</li>`)
+    .map((options) => code(`${COMMAND} ${options}`))
+    .map((example) => `<li style="${STYLE.li}">${example}</li>`)
     .join('');
   const credits = [
     `${escapeHtml(text('credits.author'))} ${link(AUTHOR_LINKS.profile, AUTHOR_LINKS.name)}`,
