@@ -106,7 +106,7 @@ To send a card to the panel, put a hidden marker span anywhere inside the card:
 With ModPanel installed, `globalThis.ModPanel` is a frozen object, published as soon as the script loads:
 
 ```js
-ModPanel.version; // '1.0.0'
+ModPanel.version; // '1.0.1'
 ModPanel.MARKER_PREFIX; // 'MODPANEL'
 const marker = ModPanel.tag('mymod', 'turn-prompt', 'Turn prompt');
 sendChat('MyMod', '/w gm <div style="…">' + marker + '…card…</div>');
