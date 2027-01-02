@@ -13,7 +13,15 @@ import {
 } from './constants.js';
 import { button, buildButtonGrid } from './buttons.js';
 import { STYLE, codeBlock, handoutHeader, list, table, upsertHandout } from './handouts.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
@@ -93,7 +101,8 @@ export function buildHelpHtml(locale) {
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
   const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  const code = (text) =>
+    `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
   const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
   const commands = HELP_COMMANDS.map(([text, key]) => [
     code(`${COMMAND} ${text}`.trim()),
@@ -110,20 +119,21 @@ export function buildHelpHtml(locale) {
     escapeHtml(l.nativeName || l.name),
   ]);
   const { maintainer } = AUTHOR_LINKS;
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', p('overview.body') + p('overview.unchanged'))}
     ${section('install', p('install.stores') + buildStoreList() + list(raw('install.steps'), true) + p('install.update') + p('install.mod'))}
     ${section('using', list(raw('using.points')))}
     ${section('testing', p('testing.intro') + list(raw('testing.points')))}
-    ${section('authors', p('authors.intro') + codeBlock(MARKER_EXAMPLE) + list(raw('authors.points')) + p('authors.apiIntro') + codeBlock(API_EXAMPLE) + p('authors.fallbackIntro') + codeBlock(FALLBACK_EXAMPLE))}
+    ${section('authors', p('authors.intro') + codeBlock(MARKER_EXAMPLE, lang) + list(raw('authors.points')) + p('authors.apiIntro') + codeBlock(API_EXAMPLE, lang) + p('authors.fallbackIntro') + codeBlock(FALLBACK_EXAMPLE, lang))}
     ${section('privacy', p('privacy.body'))}
-    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands, lang)}`)}
+    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings, lang)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, lang)}`)}
     ${section('credits', `<p style="${STYLE.p}">${h('credits.maintainer')} <a href="${maintainer.profile}" style="${STYLE.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${STYLE.link}">GitHub</a></p>`)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer')}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**

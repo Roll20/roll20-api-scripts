@@ -19,11 +19,13 @@ import {
   PLAIN_SENDER,
   SCRIPT_NAME,
 } from './constants.js';
-import { button } from './buttons.js';
+import { button, buildButtonRows as buildRows } from './buttons.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
 import { tag } from './marker.js';
+import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
-export { button, buildButtonGrid, buildButtonRows } from './buttons.js';
+export { button, buildButtonGrid } from './buttons.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -72,6 +74,38 @@ const LINE_STYLE = [
 const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
 /**
+ * Adds the language's text direction to the style of a card or message. It
+ * goes last, as the card's own text-align would win otherwise.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} CSS declarations, unchanged for left-to-right languages.
+ */
+export function directed(style) {
+  const direction = getDirectionStyle(getConfig().language);
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Keeps the commands in a message left to right. Never give it a marker, as
+ * the extension reads that text as it is.
+ *
+ * @param {string} html Trusted HTML.
+ * @returns {string} HTML, unchanged for left-to-right languages.
+ */
+export const ltrCode = (html) => keepCodeLtr(html, getConfig().language);
+
+/**
+ * Lays out rows of a label and its buttons, in the language's direction.
+ *
+ * @param {object[]} rows Rows, as for buildButtonRows() in buttons.js.
+ * @param {object} [layout] Layout, as for buildButtonRows() in buttons.js.
+ * @returns {string} HTML table.
+ */
+export function buildButtonRows(rows, layout = {}) {
+  return buildRows(rows, { ...layout, rtl: isRtl(getConfig().language) });
+}
+
+/**
  * Returns the whisper target for a player: `gm` for every GM (or when no
  * player is given), or the player's display name in double quotes.
  *
@@ -99,10 +133,10 @@ export function whisperTarget(playerId) {
 export function buildCard(title, body, markerHtml = '') {
   const icon = `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`;
   return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     markerHtml,
-    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+    `<div style="${CHAT_HEADER_STYLE}">${icon}${ltrCode(escapeHtml(title))}</div>`,
+    `<div style="${CHAT_CONTENT_STYLE}">${ltrCode(body)}</div>`,
     '</div>',
   ].join('');
 }
@@ -146,7 +180,7 @@ export function broadcast(title, body) {
  * @returns {string} HTML string.
  */
 export function buildLine(html) {
-  return `<div style="${LINE_STYLE}">${html}</div>`;
+  return `<div style="${directed(LINE_STYLE)}">${ltrCode(html)}</div>`;
 }
 
 /**
@@ -183,7 +217,7 @@ export function whisperError(playerId, message, hint) {
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
   const marker = tag(PANEL_MOD_ID, '', SCRIPT_NAME);
-  const html = `<div style="${style}">${marker}<strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = `<div style="${directed(style)}">${marker}${ltrCode(`<strong>${escapeHtml(message)}</strong>${hintHtml}`)}</div>`;
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -228,8 +262,10 @@ export function buildNote(text) {
  * @returns {string} HTML string.
  */
 export function buildCommandHelp(command, description) {
+  // The whole line, as [a|b] would swap places with the words before it.
+  const ltr = isRtl(getConfig().language) ? ';direction:ltr;text-align:right' : '';
   return [
-    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
+    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word${ltr}">${escapeHtml(command)}</div>`,
     `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
   ].join('');
 }

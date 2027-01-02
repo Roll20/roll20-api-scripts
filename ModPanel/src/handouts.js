@@ -12,6 +12,7 @@ import {
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
 } from './constants.js';
+import { getDirectionStyle, isRtl } from './i18n.js';
 import { escapeHtml } from './utils.js';
 
 export const STYLE = {
@@ -49,10 +50,12 @@ export function handoutHeader(title, subtitle) {
  *
  * @param {string[]} headings Column headings (escaped).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} locale Locale code, for the side the headings are on.
  * @returns {string} HTML.
  */
-export function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+export function table(headings, rows, locale) {
+  const th = `${STYLE.th}${getDirectionStyle(locale)}`;
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
     .map(
       (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -80,10 +83,12 @@ export function list(items, ordered = false) {
  * Builds a block of code (escaped).
  *
  * @param {string} code Code text.
+ * @param {string} locale Locale code of the text around it.
  * @returns {string} HTML.
  */
-export function codeBlock(code) {
-  return `<div style="${STYLE.pre}">${escapeHtml(code)}</div>`;
+export function codeBlock(code, locale) {
+  const ltr = isRtl(locale) ? 'direction:ltr;text-align:left;' : '';
+  return `<div style="${STYLE.pre}${ltr}">${escapeHtml(code)}</div>`;
 }
 
 /**
