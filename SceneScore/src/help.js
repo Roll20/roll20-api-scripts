@@ -19,7 +19,7 @@ import {
   TRIGGERS,
 } from './constants.js';
 import { codeBlock, handoutHeader, list, STYLE, table, upsertHandout } from './handouts.js';
-import { getDirectionStyle, LOCALE_DEFINITIONS } from './i18n.js';
+import { getDirectionStyle, keepCodeLtr, LOCALE_DEFINITIONS } from './i18n.js';
 import { getConfig, getState } from './state.js';
 import { tr, trRaw } from './text.js';
 import { escapeHtml } from './utils.js';
@@ -110,9 +110,10 @@ export function buildHelpHtml() {
     escapeHtml(l.name),
     escapeHtml(l.nativeName || l.name),
   ]);
+  const lang = getConfig().language;
   const { maintainer } = AUTHOR_LINKS;
-  return [
-    `<div style="${STYLE.outer}${getDirectionStyle(getConfig().language)}">`,
+  const html = [
+    `<div style="${STYLE.outer}${getDirectionStyle(lang)}">`,
     handoutHeader(SCRIPT_NAME, `${SCRIPT_VERSION} • ${tr('handout.subtitle')}`),
     section('overview', p('overview.body'), p('overview.needs')),
     section('start', points('start.steps', true)),
@@ -128,7 +129,7 @@ export function buildHelpHtml() {
     section(
       'triggers',
       p('triggers.body'),
-      table(columns('trigger', 'when', 'kind'), triggers),
+      table(columns('trigger', 'when', 'kind'), triggers, lang),
       p('triggers.kinds'),
       points('triggers.points'),
       p('triggers.options', { triggers: MAX_TRIGGERS, effects: MAX_EFFECTS_PER_SECOND })
@@ -139,11 +140,11 @@ export function buildHelpHtml() {
     section('trouble', points('trouble.points')),
     section('privacy', p('privacy.body'), p('privacy.youtube')),
     `<p style="${STYLE.p}">${link(LINKS.extensionPrivacy)} • ${link(LINKS.terms)} • ${link(LINKS.privacy)}</p>`,
-    section('authors', p('authors.body'), codeBlock(API_EXAMPLE), p('authors.ready')),
-    section('commands', p('commands.body'), table(columns('command', 'does'), commands)),
+    section('authors', p('authors.body'), codeBlock(API_EXAMPLE, lang), p('authors.ready')),
+    section('commands', p('commands.body'), table(columns('command', 'does'), commands, lang)),
     section(
       'settings',
-      table(columns('key', 'setting', 'default', 'does'), settings),
+      table(columns('key', 'setting', 'default', 'does'), settings, lang),
       p('settings.body', {
         language: tr('settings.language.label'),
         ready: tr('settings.showReadyMessage.label'),
@@ -153,7 +154,7 @@ export function buildHelpHtml() {
       'languages',
       p('languages.body'),
       p('languages.panel'),
-      table(columns('code', 'language', 'native'), locales)
+      table(columns('code', 'language', 'native'), locales, lang)
     ),
     section(
       'credits',
@@ -163,6 +164,7 @@ export function buildHelpHtml() {
     `<div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, lang);
 }
 
 /**

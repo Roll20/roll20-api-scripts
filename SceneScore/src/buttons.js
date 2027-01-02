@@ -217,13 +217,14 @@ export function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
  *
  * @param {Array<{label: string, labelHtml?: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
  *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; buttons from button().
- * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
+ * @param {{widths?: number[], valuePx?: number, lines?: number, rtl?: boolean}} [layout] Button column widths in pixels,
  *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
  * @returns {string} HTML table.
  */
 export function buildButtonRows(rows, layout = {}) {
   const widths = layout.widths || [VALUE_BUTTON_PX];
   const valuePx = layout.valuePx || 0;
+  const end = layout.rtl ? 'left' : 'right';
   const lines =
     layout.lines ||
     Math.max(
@@ -238,11 +239,11 @@ export function buildButtonRows(rows, layout = {}) {
   const body = rows.map((row) => {
     const label = row.labelHtml ?? escapeHtml(row.label);
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${label}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-${end}:4px;border:none">${label}</td>`,
     ];
     if (valuePx) {
       cells.push(
-        `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
+        `<td style="width:${valuePx}px;text-align:${end};white-space:nowrap;vertical-align:middle;padding-${end}:6px;border:none">${row.value || ''}</td>`
       );
     }
     widths.forEach((w, i) => {

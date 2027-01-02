@@ -27,6 +27,7 @@ import {
   SIGNAL_CLASS,
   SIGNAL_FORMAT,
 } from './constants.js';
+import { directed, ltrCode } from './chat.js';
 import { encodeSafely, escapeHtml } from './utils.js';
 
 const LINE_STYLE = [
@@ -184,7 +185,7 @@ export function sendTube(action, tube, html) {
   runtime.tubes += 1;
   sendChat(
     SCRIPT_NAME,
-    `<div style="${LINE_STYLE}">${html}</div><span style="display:none">${tubeParts(action, tube).join('|')}</span>`,
+    `<div style="${directed(LINE_STYLE)}">${ltrCode(html)}</div><span style="display:none">${tubeParts(action, tube).join('|')}</span>`,
     null,
     { noarchive: true }
   );
@@ -218,6 +219,6 @@ export function sendJoin(target, tube, session) {
 export function sendLink(session, html) {
   sendChat(
     SCRIPT_NAME,
-    `<div style="${LINE_STYLE}">${html}</div><span style="display:none">SCENESCORELINK|${SIGNAL_FORMAT}|${session}</span>`
+    `<div style="${directed(LINE_STYLE)}">${ltrCode(html)}</div><span style="display:none">SCENESCORELINK|${SIGNAL_FORMAT}|${session}</span>`
   );
 }

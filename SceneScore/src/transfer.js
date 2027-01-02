@@ -12,7 +12,7 @@ import {
   MAX_TRIGGERS,
 } from './constants.js';
 import { handoutHeader, STYLE, upsertHandout } from './handouts.js';
-import { getDirectionStyle } from './i18n.js';
+import { getDirectionStyle, keepCodeLtr } from './i18n.js';
 import {
   addSound,
   changePlaylist,
@@ -90,7 +90,7 @@ function buildPage(titleKey, bodyKey, text) {
   return [
     `<div style="${STYLE.outer}${getDirectionStyle(getConfig().language)}">`,
     handoutHeader(tr(titleKey), tr('board.subtitle')),
-    `<p style="${STYLE.p}">${escapeHtml(tr(bodyKey))}</p>`,
+    `<p style="${STYLE.p}">${keepCodeLtr(escapeHtml(tr(bodyKey)), getConfig().language)}</p>`,
     '</div>',
     text ? `<p style="word-break:break-all;font-size:0.8em">${text}</p>` : '',
   ].join('');

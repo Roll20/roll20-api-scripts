@@ -25,7 +25,7 @@ import {
   TRIGGERS,
 } from './constants.js';
 import { journalLink } from './handouts.js';
-import { LOCALE_DEFINITIONS } from './i18n.js';
+import { isRtl, LOCALE_DEFINITIONS } from './i18n.js';
 import { findPlaylist } from './playlists.js';
 import { groupButtons } from './soundboard.js';
 import { extensionVersion, isConnected } from './signals.js';
@@ -271,10 +271,12 @@ function trackButton(playlist) {
 function buildPages(count, from, command, size = SOUNDS_PER_CARD) {
   const pages = Array.from({ length: Math.ceil(count / size) }, (_, i) => i);
   const here = Math.floor(from / size);
+  // Left-to-right marks, or 1–50 reads 50–1 in a right-to-left language.
+  const dash = isRtl(getConfig().language) ? '\u200E–\u200E' : '–';
   return buildButtonGrid(
     pages.map((page) => {
       const first = page * size;
-      const label = `${first + 1}–${Math.min(count, first + size)}`;
+      const label = `${first + 1}${dash}${Math.min(count, first + size)}`;
       return (page === here ? buildButton : buildSecondaryButton)(label, `${command} ${first}`);
     }),
     3
@@ -342,8 +344,9 @@ export function sendPlaylist(playlist, from = 0) {
 export function sendTriggers(from = 0) {
   const { triggers, playlists } = getState();
   const { shown, pages } = takePart(triggers, from, `${COMMAND} triggers`);
+  const arrow = isRtl(getConfig().language) ? '←' : '→';
   const rows = shown.map((t) => ({
-    label: `${describeTrigger(t)} → ${findPlaylist(t.playlist)?.name || ''}`,
+    label: `${describeTrigger(t)} ${arrow} ${findPlaylist(t.playlist)?.name || ''}`,
     buttons: [
       go(t.on ? 'on' : 'off', `${COMMAND} trigger ${t.id} on ${t.on ? 'off' : 'on'} list`),
       go('edit', `${COMMAND} trigger ${t.id}`),
