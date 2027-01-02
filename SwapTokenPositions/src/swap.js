@@ -1,6 +1,38 @@
-import { SILENT_MANAGEMENT_FLAGS } from './constants.js';
+import { whisperError, whisperLine } from './chat.js';
+import { HIDDEN_MOVE_MS } from './constants.js';
 import { spawnPointFx, spawnTravelFx } from './effects.js';
-import { getSafeTokenName, whisperSender, whisperSenderError } from './messages.js';
+import { t } from './i18n.js';
+import { getLang } from './state.js';
+import { escapeForChat, toText } from './utils.js';
+
+/**
+ * Whispers an error to whoever sent a command.
+ *
+ * @param {object} msg Roll20 chat message object.
+ * @param {string} key Message key under errors.*.
+ * @param {object} [vars] Values for the message.
+ * @returns {null} Nothing, so a failed lookup can return it.
+ */
+function refuse(msg, key, vars) {
+  whisperError(msg.playerid, t(`errors.${key}`, getLang(), vars));
+  return null;
+}
+
+/**
+ * Tells whoever sent the command that two tokens have swapped.
+ *
+ * @param {object} msg Roll20 chat message object.
+ * @param {object} token1 First token object.
+ * @param {object} token2 Second token object.
+ * @returns {void}
+ */
+function reportSwap(msg, token1, token2) {
+  const lang = getLang();
+  const [first, second] = [token1, token2].map(
+    (token, i) => toText(token.get('name')) || t('messages.unnamed', lang, { number: i + 1 })
+  );
+  whisperLine(msg.playerid, escapeForChat(t('messages.swapped', lang, { first, second })));
+}
 
 /**
  * Resolves a token object by its Roll20 graphic ID.
@@ -26,122 +58,65 @@ function resolveTokensByName(name, pageId) {
 }
 
 /**
- * Resolves a token from an input string by ID first, then by name on the active page.
+ * Resolves a token by ID first, then by name on the page the players are on.
  *
- * @param {string} input Token ID or name to resolve.
- * @param {string} pageId Active page ID to scope name lookups.
- * @returns {{token:(object|null), error:(string|null)}} Resolved token or a targeted error message.
+ * @param {string} input Token ID or name.
+ * @param {object} msg Roll20 chat message object.
+ * @returns {object|null} Token, or null when there is not exactly one.
  */
-function resolveTokenInput(input, pageId) {
+function resolveTokenInput(input, msg) {
   const byId = resolveTokenById(input);
   if (byId) {
-    return { token: byId, error: null };
+    return byId;
   }
-
-  const byName = resolveTokensByName(input, pageId);
+  const byName = resolveTokensByName(input, Campaign().get('playerpageid'));
   if (byName.length === 1) {
-    return { token: byName[0], error: null };
+    return byName[0];
   }
-  if (byName.length > 1) {
-    return {
-      token: null,
-      error: `Multiple tokens named "${input}" were found on the active page. Use the token ID instead to avoid ambiguity.`,
-    };
-  }
-  return {
-    token: null,
-    error: `No token found with ID or name "${input}" on the active page.`,
-  };
+  return refuse(msg, byName.length > 1 ? 'manyTokens' : 'unknownToken', { name: input });
 }
 
 /**
- * Resolves and validates a pair of explicitly specified tokens for swapping.
- *
- * Resolution order per input: token ID first, then token name on the active page.
- * Fails with a targeted error on ambiguous names, missing tokens, same-token pairs, or cross-page pairs.
+ * Resolves the two tokens named with --token1 and --token2.
  *
  * @param {string} token1Input ID or name for the first token.
  * @param {string} token2Input ID or name for the second token.
  * @param {object} msg Roll20 chat message object.
- * @returns {Array<object>|null} Two token objects or null when resolution fails.
+ * @returns {Array<object>|null} Two token objects, or null when they cannot be swapped.
  */
 export function resolveExplicitTokenPair(token1Input, token2Input, msg) {
-  const pageId = Campaign().get('playerpageid');
-
-  const result1 = resolveTokenInput(token1Input, pageId);
-  if (result1.error) {
-    whisperSenderError(msg, result1.error, 'Token Not Found');
+  const token1 = resolveTokenInput(token1Input, msg);
+  const token2 = token1 && resolveTokenInput(token2Input, msg);
+  if (!token2) {
     return null;
   }
-
-  const result2 = resolveTokenInput(token2Input, pageId);
-  if (result2.error) {
-    whisperSenderError(msg, result2.error, 'Token Not Found');
-    return null;
-  }
-
-  const token1 = result1.token;
-  const token2 = result2.token;
-
   if (token1.get('_id') === token2.get('_id')) {
-    whisperSenderError(
-      msg,
-      'Both <code>--token1</code> and <code>--token2</code> resolved to the same token. Please provide two distinct tokens.',
-      'Selection Error'
-    );
-    return null;
+    return refuse(msg, 'sameToken');
   }
-
   if (token1.get('pageid') !== token2.get('pageid')) {
-    whisperSenderError(
-      msg,
-      'Both tokens must be on the same page to perform a swap.',
-      'Selection Error'
-    );
-    return null;
+    return refuse(msg, 'samePage');
   }
-
   return [token1, token2];
 }
 
 /**
- * Validates selection and resolves the two tokens targeted for swapping.
+ * Resolves the two selected tokens.
  *
  * @param {object} msg Roll20 chat message object.
- * @returns {Array<object>|null} Two graphic token objects or null when invalid.
+ * @returns {Array<object>|null} Two token objects, or null when they cannot be swapped.
  */
 export function getSelectedTokens(msg) {
-  const selectedCount = (msg.selected || []).length;
-
-  if (selectedCount !== 2) {
-    const isSilent = SILENT_MANAGEMENT_FLAGS.some((flag) => flag.test(msg.content));
-    if (!isSilent) {
-      whisperSenderError(
-        msg,
-        `Please select exactly two tokens to perform a swap. (Currently selected: ${selectedCount})`,
-        'Selection Error'
-      );
-    }
-    return null;
+  const selected = msg.selected || [];
+  if (selected.length !== 2) {
+    return refuse(msg, 'selectTwo', { count: selected.length });
   }
-
-  const token1 = getObj('graphic', msg.selected[0]._id);
-  const token2 = getObj('graphic', msg.selected[1]._id);
-
+  const [token1, token2] = selected.map(({ _id }) => getObj('graphic', _id));
   if (!token1 || !token2) {
-    whisperSenderError(msg, 'One or both selected tokens could not be found.');
-    return null;
+    return refuse(msg, 'tokenGone');
   }
-
   if (token1.get('pageid') !== token2.get('pageid')) {
-    whisperSenderError(
-      msg,
-      'Please select two tokens on the same page to perform a swap.',
-      'Selection Error'
-    );
-    return null;
+    return refuse(msg, 'samePage');
   }
-
   return [token1, token2];
 }
 
@@ -180,20 +155,46 @@ function getLiveTokenPair(token1Id, token2Id) {
 }
 
 /**
- * Resolves live tokens and handles missing-token failures consistently.
+ * Puts back whichever token is left when the other one was deleted mid-swap.
+ * In a hidden swap, one that had already moved stays hidden until players
+ * cannot see it slide back.
  *
- * @param {{token1Id:string, token2Id:string, msg:object}} context Token ids and message context.
+ * @param {object} context Token IDs and starting positions, and the starting
+ *   layers when the swap hides the tokens.
+ * @returns {void}
+ */
+function returnSurvivor({ token1Id, token2Id, pos1, pos2, layer1, layer2 }) {
+  for (const [id, { left, top }, layer] of [
+    [token1Id, pos1, layer1],
+    [token2Id, pos2, layer2],
+  ]) {
+    const token = getObj('graphic', id);
+    if (!token) {
+      continue;
+    }
+    const hasMoved = token.get('left') !== left || token.get('top') !== top;
+    token.set({ left, top });
+    if (layer && hasMoved) {
+      setTimeout(() => getObj('graphic', id)?.set({ layer }), HIDDEN_MOVE_MS);
+    } else if (layer) {
+      token.set({ layer });
+    }
+  }
+}
+
+/**
+ * Resolves live tokens. When one is gone, cancels the swap and puts the other
+ * one back where it started.
+ *
+ * @param {object} context Token IDs, starting positions and layers, and the message.
  * @param {(tokens:{token1:object, token2:object})=>void} callback Work to execute when tokens are live.
  * @returns {boolean} True when callback ran; false when tokens were missing.
  */
 function withLiveTokens(context, callback) {
   const livePair = getLiveTokenPair(context.token1Id, context.token2Id);
   if (!livePair) {
-    whisperSenderError(
-      context.msg,
-      'Swap cancelled because one or both tokens are no longer available.',
-      'Swap Cancelled'
-    );
+    returnSurvivor(context);
+    refuse(context.msg, 'cancelled');
     return false;
   }
   callback(livePair);
@@ -284,6 +285,7 @@ function animateTravel(token1, token2, pos1, pos2, durationMs, msg, onComplete) 
 
   const token1Id = token1.get('_id');
   const token2Id = token2.get('_id');
+  const context = { token1Id, token2Id, pos1, pos2, msg };
   // Roll20 can coalesce very frequent token updates. Use paced, fixed steps so
   // travel visibly spans the configured duration.
   const maxTickMs = 120;
@@ -301,7 +303,7 @@ function animateTravel(token1, token2, pos1, pos2, durationMs, msg, onComplete) 
     const nextToken2Top = pos2.top + (pos1.top - pos2.top) * progress;
 
     if (
-      !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+      !withLiveTokens(context, ({ token1: liveToken1, token2: liveToken2 }) => {
         liveToken1.set({ left: nextToken1Left, top: nextToken1Top });
         liveToken2.set({ left: nextToken2Left, top: nextToken2Top });
       })
@@ -335,9 +337,10 @@ function animateTravel(token1, token2, pos1, pos2, durationMs, msg, onComplete) 
 export function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFailed) {
   const token1Id = token1.get('_id');
   const token2Id = token2.get('_id');
+  const context = { token1Id, token2Id, pos1, pos2, msg };
 
   if (
-    !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+    !withLiveTokens(context, ({ token1: liveToken1, token2: liveToken2 }) => {
       liveToken1.set({ left: pos2.left, top: pos2.top });
       liveToken2.set({ left: pos1.left, top: pos1.top });
     })
@@ -352,11 +355,8 @@ export function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFaile
   const verifyThenFinalize = () => {
     const livePair = getLiveTokenPair(token1Id, token2Id);
     if (!livePair) {
-      whisperSenderError(
-        msg,
-        'Swap cancelled because one or both tokens are no longer available.',
-        'Swap Cancelled'
-      );
+      returnSurvivor(context);
+      refuse(msg, 'cancelled');
       if (typeof onFailed === 'function') {
         onFailed();
       }
@@ -364,13 +364,7 @@ export function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFaile
     }
 
     if (hasVerifiedSwapPosition(livePair.token1, livePair.token2, pos1, pos2)) {
-      const token1Name = getSafeTokenName(livePair.token1, 'Token 1');
-      const token2Name = getSafeTokenName(livePair.token2, 'Token 2');
-      whisperSender(
-        msg,
-        `<strong>Swap Successful!</strong><br>${token1Name} ↔ ${token2Name}`,
-        'Success'
-      );
+      reportSwap(msg, livePair.token1, livePair.token2);
       if (typeof onVerified === 'function') {
         onVerified();
       }
@@ -379,7 +373,7 @@ export function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFaile
 
     attempt += 1;
     if (attempt >= maxVerificationAttempts) {
-      whisperSenderError(msg, 'Token swap failed verification.');
+      refuse(msg, 'failed');
       if (typeof onFailed === 'function') {
         onFailed();
       }
@@ -392,6 +386,12 @@ export function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFaile
   verifyThenFinalize();
 }
 
+/**
+ * Moves the tokens in view of everyone, with the travel effect between them.
+ *
+ * @param {object} context Tokens, positions, effects and waits of the swap.
+ * @returns {void}
+ */
 function runNormalTravelPhase(context) {
   const {
     token1,
@@ -429,6 +429,13 @@ function runNormalTravelPhase(context) {
   sustainTravelFx(pos1, pos2, travelFx, msTravelTime, finishTravelPhase);
 }
 
+/**
+ * Hides the tokens on the GM layer while they change places, and for at least
+ * HIDDEN_MOVE_MS after that.
+ *
+ * @param {object} context Tokens, positions, effects and waits of the swap.
+ * @returns {void}
+ */
 function runInvisibleTravelPhase(context) {
   const {
     token1,
@@ -450,41 +457,32 @@ function runInvisibleTravelPhase(context) {
   const layer1 = token1.get('layer');
   const layer2 = token2.get('layer');
 
+  const swap = { token1Id, token2Id, pos1, pos2, layer1, layer2, msg };
+
   const revealThenFx = () => {
-    withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+    withLiveTokens(swap, (live) => {
       // Restore layer — tokens appear at their new positions with no render artifact.
-      liveToken1.set({ layer: layer1 });
-      liveToken2.set({ layer: layer2 });
+      live.token1.set({ layer: layer1 });
+      live.token2.set({ layer: layer2 });
       setTimeout(() => scheduleDestinationFx(pos1, pos2, destinationFx, 0), revealRenderBufferMs);
     });
   };
 
   const doMove = () => {
-    withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+    withLiveTokens(swap, (live) => {
       // Tokens are on the GM layer so the position change is invisible to players.
-      liveToken1.set({ left: pos2.left, top: pos2.top });
-      liveToken2.set({ left: pos1.left, top: pos1.top });
+      live.token1.set({ left: pos2.left, top: pos2.top });
+      live.token2.set({ left: pos1.left, top: pos1.top });
+      reportSwap(msg, live.token1, live.token2);
 
-      const token1Name = getSafeTokenName(liveToken1, 'Token 1');
-      const token2Name = getSafeTokenName(liveToken2, 'Token 2');
-      whisperSender(
-        msg,
-        `<strong>Swap Successful!</strong><br>${token1Name} ↔ ${token2Name}`,
-        'Success'
-      );
-
-      if (msBeforeDestinationFx > 0) {
-        setTimeout(revealThenFx, msBeforeDestinationFx);
-      } else {
-        revealThenFx();
-      }
+      setTimeout(revealThenFx, Math.max(msBeforeDestinationFx, HIDDEN_MOVE_MS));
     });
   };
 
   // Moving to gmlayer removes tokens from the player canvas instantly — no
   // position-change flash, unlike baseOpacity which Roll20 ignores on move renders.
   if (
-    !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+    !withLiveTokens(swap, ({ token1: liveToken1, token2: liveToken2 }) => {
       liveToken1.set({ layer: 'gmlayer' });
       liveToken2.set({ layer: 'gmlayer' });
     })
@@ -501,7 +499,7 @@ function runInvisibleTravelPhase(context) {
       return;
     }
     doMove();
-  });
+  }, hideRenderBufferMs);
 }
 
 /**

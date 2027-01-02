@@ -1,126 +1,57 @@
-# SwapTokenPositions Developer Guide
+# SwapTokenPositions — Developer Guide
 
-This guide is for contributors who want to edit source files and regenerate the bundled script used by Roll20.
+## Project Layout
 
-## What You Need
+| Path                              | Purpose                                                         |
+| --------------------------------- | --------------------------------------------------------------- |
+| `src/`                            | ES module source. `src/index.js` is the Rollup entry point.     |
+| `src/locales/locale/*.js`         | Translations. `en-US.js` is the source.                         |
+| `tests/`                          | Node test runner suites (`*.test.mjs`) and the Roll20 API stub. |
+| `scripts/`                        | Build, version bump, locale and test coverage scripts.          |
+| `SwapTokenPositions.js`           | Generated bundle for the One-Click library. Do not edit.        |
+| `<version>/SwapTokenPositions.js` | Generated snapshot for each released version.                   |
+| `script.json`                     | One-Click metadata and useroptions.                             |
 
-- Node.js 20.x LTS (recommended)
-- npm (comes with Node.js)
-- Git
-- A code editor (VS Code recommended)
-
-Check your versions:
-
-```bash
-node -v
-npm -v
-git --version
-```
-
-If `node` is missing or old, install/update from the official Node.js website.
-
-## Project Layout (Important)
-
-- `src/` is the source of truth for script logic.
-- `SwapTokenPositions.js` is generated output.
-- `<version>/SwapTokenPositions.js` is also generated output for release/version tracking.
-- `script.json` controls script metadata and the versioned output folder name.
-
-Do not hand-edit generated bundle files.
-
-## First-Time Setup
-
-From the `SwapTokenPositions` directory:
+## Building and Testing
 
 ```bash
 npm install
+npm run build -- --no-bump   # or npm run build -- 2.2.1 to set a version
+npm test
+npm run coverage             # tests with line coverage, writes coverage/lcov.info for SonarQube
 ```
 
-This installs local dev dependencies (Rollup + Prettier) used by the build.
+`npm run build` with no arguments bumps the patch version first. The build writes `SwapTokenPositions.js` and `<version>/SwapTokenPositions.js`; keep them identical in every commit.
 
-## Build Commands
+See [MOD_FILE_MAP.md](MOD_FILE_MAP.md) for what each source file does.
 
-### One-time build
+## How a Swap Works
 
-```bash
-npm run build
-```
+`buildSwapConfig` works out the look: saved settings, then a preset, then version 1 options, then the other options. `executeSwapPipeline` runs it:
 
-This bundles `src/index.js` and writes:
+1. **Origin**: an effect at both tokens, then `originTime`.
+2. **Travel**: the beam is drawn again every 350 ms for `travelTime`, because Roll20 cannot set how long a beam lasts. In `normal` mode the tokens move in steps of about 120 ms; in `invisible` mode they wait on the GM layer.
+3. **Swap**: after `swapDelay`, each token is set to the other's position. In `normal` mode the result is checked.
+4. **Destination**: after `destinationTime` plus `destinationDelay`, an effect at both tokens. In `invisible` mode the tokens come back to their layer first, and the wait is at least `HIDDEN_MOVE_MS`: a player's screen still slides a token for about 0.85 seconds after a move the player could not see.
 
-- `SwapTokenPositions.js`
-- `<version>/SwapTokenPositions.js` (version taken from `script.json`)
+Every delayed step looks the tokens up again, so a token deleted on the way cancels the swap. The one that is left goes back to its starting position, and in `invisible` mode to its layer, `HIDDEN_MOVE_MS` later if it had moved (`returnSurvivor` in `src/swap.js`).
 
-### Watch mode (recommended while coding)
+## State
 
-```bash
-npm run watch
-```
+Settings sit at the top level of `state.SwapTokenPositions`, as they have since 1.0.0, next to `version` and `notices`:
 
-Rebuilds automatically whenever files in `src/` change.
+- `notices.installed`: the welcome card has been shown.
+- `notices.useroptions`: the One-Click values last seen. Roll20 sends them at every start, so only a changed one is applied.
 
-## Typical Contributor Workflow
+## Translations
 
-1. Create a branch for your change.
-2. Edit code in `src/`.
-3. Run `npm run build`.
-4. Verify generated output is updated.
-5. Manually test in Roll20.
-6. Commit both source changes and generated artifacts.
+Every user-facing string is in `src/locales/locale/en-US.js`. After adding or rewording one, update all 23 translations. `node scripts/check-locale.mjs [codes]` checks for missing keys, changed placeholders and text left in English (`SAME_AS_ENGLISH` lists the words a language really keeps).
 
-## Manual Roll20 Test Loop
+Token, Command Deck, handout and GM use one word per language across all of MidNiteShadow7's Mods; `tests/locales.test.mjs` fails if a language uses another.
 
-1. Run `npm run build`.
-2. Open `SwapTokenPositions.js`.
-3. Copy the full generated file.
-4. Paste into Roll20: Game Settings -> Mod (API) Scripts.
-5. Save and restart sandbox.
-6. Run smoke checks (`!swap-tokens`, `!swap-tokens --help`).
-7. Use the full checklist in `TESTING.md` for complete validation.
+## Release Checklist
 
-## Updating Version Metadata
-
-If behavior changes in a release-worthy way:
-
-1. Update `script.json` version.
-2. Update `CHANGELOG.md`.
-3. Run `npm run build`.
-4. Confirm output appears in the new version folder.
-
-## Troubleshooting
-
-### `npm run build` fails
-
-- Run `npm install` again.
-- Remove `node_modules` and reinstall:
-
-```bash
-rm -rf node_modules package-lock.json
-npm install
-```
-
-On Windows PowerShell, use:
-
-```powershell
-Remove-Item -Recurse -Force node_modules
-Remove-Item package-lock.json
-npm install
-```
-
-### Build succeeds but Roll20 behavior is unchanged
-
-- Ensure the latest `SwapTokenPositions.js` content was pasted into Roll20.
-- Save and restart the Roll20 sandbox.
-- Confirm you are testing in the correct game.
-
-### Watch mode does not appear to rebuild
-
-- Make sure you started it from the `SwapTokenPositions` folder.
-- Save the file you edited in `src/`.
-- Stop and restart watch mode.
-
-## Notes for New Contributors
-
-- You do not need to understand Rollup internals to contribute.
-- Most changes only require editing files in `src/` and running `npm run build`.
-- If you are unsure what to test, start with `TESTING.md` baseline checks.
+1. Update `CHANGELOG.md`, `README.md` and the Help handout strings together.
+2. `npm run build -- <version>` and `npm test`.
+3. Check `script.json` (`version`, `previousversions`, `modifies`).
+4. Run the manual checks in `TESTING.md` in a Roll20 game.

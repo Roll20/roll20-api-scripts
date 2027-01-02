@@ -1,3 +1,5 @@
+import { SCRIPT_NAME } from './constants.js';
+
 /**
  * Spawns a point FX on a page when enabled.
  *
@@ -8,13 +10,13 @@
  * @returns {void}
  */
 export function spawnPointFx(x, y, fxType, pageId) {
-  if (fxType === "none") {
+  if (fxType === 'none') {
     return;
   }
   try {
     spawnFx(x, y, fxType, pageId);
   } catch (error) {
-    log(`SwapTokenPositions: Point FX failed, but swap will continue: ${error.message}`);
+    log(`${SCRIPT_NAME}: Point FX failed, but swap will continue: ${error.message}`);
   }
 }
 
@@ -27,16 +29,16 @@ export function spawnPointFx(x, y, fxType, pageId) {
  * @returns {void}
  */
 export function spawnTravelFx(pos1, pos2, fxType) {
-  if (fxType === "none") {
+  if (fxType === 'none') {
     return;
   }
   try {
     spawnFxBetweenPoints(
       { x: pos1.left, y: pos1.top, pageid: pos1.page },
       { x: pos2.left, y: pos2.top, pageid: pos2.page },
-      fxType,
+      fxType
     );
   } catch (error) {
-    log(`SwapTokenPositions: Travel FX failed, but swap will continue: ${error.message}`);
+    log(`${SCRIPT_NAME}: Travel FX failed, but swap will continue: ${error.message}`);
   }
 }

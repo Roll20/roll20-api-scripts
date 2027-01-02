@@ -1,31 +1,58 @@
+// Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
 export const SCRIPT_NAME = '__SCRIPT_NAME__';
-export const SCRIPT_FILE = '__SCRIPT_FILE__';
-export const SWAP_TOKEN_POSITIONS_VERSION = '__BUILD_VERSION__';
-export const SWAP_TOKEN_POSITIONS_LAST_UPDATED = '__BUILD_DATE__';
+export const SCRIPT_VERSION = '__BUILD_VERSION__';
+export const SCRIPT_LAST_UPDATED = '__BUILD_DATE__';
 
-export const COLOR_GLOW_PURPLE = '#B388FF';
-export const COLOR_BG_SOFT_BLACK = '#0A0A12';
-export const COLOR_TEXT_ARCANE_SILVER = '#E6DFFF';
-export const COLOR_TEXT_DIM_SILVER = '#B8AFCF';
-export const COLOR_ACCENT_PURPLE_LIGHT = '#FF4D6D';
-export const COLOR_ACCENT_PURPLE_DARK = '#5B21B6';
-export const COLOR_HEADER_PURPLE_LIGHT = '#E9D5FF';
+export const DEFAULT_LOCALE = 'en-US';
 
-export const COLOR_INFO_LIGHT = '#DBEAFE';
-export const COLOR_INFO_DARK = '#1E40AF';
-export const COLOR_ERROR_RED = '#D32F2F';
-export const COLOR_ERROR_DARK = '#B71C1C';
-export const COLOR_ERROR_LIGHT = '#FFCDD2';
-export const COLOR_ERROR_BG_LIGHT = '#FFEBEE';
-export const COLOR_SUCCESS_GREEN = '#2E7D32';
-export const COLOR_SUCCESS_DARK = '#1B5E20';
-export const COLOR_SUCCESS_LIGHT = '#E8F5E9';
-export const COLOR_SUCCESS_BG_LIGHT = '#F1F5FE';
+export const STATE_KEY = 'SwapTokenPositions';
+export const COMMAND = '!swap-tokens';
+export const MACRO_NAME = 'SwapTokens';
+
+// Handout names: this, then names.help or names.deck in the GM's language.
+export const HANDOUT_PREFIX = 'SwapTokenPositions - ';
+// Journal icon (the handouts' avatar) and the icon in chat card headers, in
+// Roll20's file store.
+export const HANDOUT_ICON_PATH = '/images/506991623/BH2mS8qE4wD85KEe_iGazQ/';
+export const HANDOUT_ICON = HANDOUT_ICON_PATH
+  ? `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`
+  : '';
+
+export const AUTHOR_LINKS = {
+  name: 'MidNiteShadow7',
+  profile: 'https://app.roll20.net/users/16506286/midniteshadow7',
+  github: 'https://github.com/steverobertsuk',
+  thread: 'https://app.roll20.net/forum/permalink/12847872/',
+};
+export const HOWTO_VIDEO_URL = 'https://youtu.be/h6vKrvqYICg';
+
+// Colour palette for chat cards and handouts: the house dark-slate layout
+// shared by MidNiteShadow7's Mods, with SwapTokenPositions' own pink and purple.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
+export const COLOR_ACCENT = '#ff4d6d';
+export const COLOR_BUTTON_BG = '#5b21b6';
+export const COLOR_BUTTON_TEXT = '#ffffff';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+export const COLOR_WARNING_BG = '#fef3c7';
+export const COLOR_WARNING_BORDER = '#92400e';
+export const COLOR_WARNING_TEXT = '#92400e';
+export const COLOR_ERROR_BG = '#fee2e2';
+export const COLOR_ERROR_BORDER = '#991b1b';
+export const COLOR_ERROR_TEXT = '#991b1b';
 
 export const TIME_MIN = 0;
 export const TIME_MAX = 10;
-export const DELAY_MIN = 0;
-export const DELAY_MAX = 10;
+// How long tokens moved out of sight stay hidden, at least. A player's screen
+// still slides a token to its new place for about 0.85 seconds after a move the
+// player could not see, and would show that if the token came back sooner.
+export const HIDDEN_MOVE_MS = 1200;
 
 export const ALLOWED_TRAVEL_FX = [
   'none',
@@ -175,24 +202,90 @@ export const FX_PRESETS = {
 
 export const ALLOWED_PRESETS = Object.keys(FX_PRESETS);
 
-export const FACTORY_DEFAULTS = {
+// The look and timing of a swap: what presets, options and --save work on.
+export const SWAP_DEFAULTS = {
   originFx: 'none',
-  travelFx: 'none',
-  destinationFx: 'none',
   originTime: 0,
+  travelFx: 'none',
   travelTime: 0,
-  destinationTime: 0,
-  swapDelay: 0,
-  destinationDelay: 0,
   travelMode: 'normal',
+  swapDelay: 0,
+  destinationTime: 0,
+  destinationDelay: 0,
+  destinationFx: 'none',
+};
+export const SWAP_KEYS = Object.keys(SWAP_DEFAULTS);
+export const TIME_KEYS = SWAP_KEYS.filter((key) => typeof SWAP_DEFAULTS[key] === 'number');
+
+// Every setting, in the order the Help handout lists them.
+export const DEFAULT_SETTINGS = {
+  ...SWAP_DEFAULTS,
   tokenInputAccess: 'gm-only',
   tokenInputUsers: [],
+  language: DEFAULT_LOCALE,
+  // Whisper the ready card at every sandbox start (house pattern: off).
+  showReadyMessage: false,
 };
+
+// The values a setting with a fixed list accepts.
+export const SETTING_CHOICES = {
+  originFx: ALLOWED_POINT_FX,
+  travelFx: ALLOWED_TRAVEL_FX,
+  destinationFx: ALLOWED_POINT_FX,
+  travelMode: ALLOWED_TRAVEL_MODES,
+  tokenInputAccess: ALLOWED_TOKEN_INPUT_ACCESS_MODES,
+};
+
+// One-Click useroption names and the settings they set.
+export const USEROPTIONS = {
+  'origin-fx': 'originFx',
+  'travel-fx': 'travelFx',
+  'destination-fx': 'destinationFx',
+  'origin-time': 'originTime',
+  'travel-time': 'travelTime',
+  'travel-mode': 'travelMode',
+  'destination-time': 'destinationTime',
+  'swap-delay': 'swapDelay',
+  'destination-delay': 'destinationDelay',
+  language: 'language',
+  showReadyMessage: 'showReadyMessage',
+};
+
+// Every command, with the key of its description under help.*. Shared by the
+// chat help card and the Help handout; the second list is for the GM.
+export const COMMAND_LIST = [
+  ['', 'swap'],
+  ['--instant', 'instant'],
+  [`--preset ${ALLOWED_PRESETS.join('|')}`, 'preset'],
+  ['--token1 <name|id> --token2 <name|id>', 'tokens'],
+  ['--origin-fx|--travel-fx|--destination-fx <effect>', 'effects'],
+  ['--travel-mode normal|invisible', 'mode'],
+  [
+    '--origin-time|--travel-time|--swap-delay|--destination-time|--destination-delay <0-10>',
+    'times',
+  ],
+  ['--menu', 'menu'],
+  ['--help', 'help'],
+];
+export const GM_COMMAND_LIST = [
+  ['--save <options>', 'save'],
+  ['--show-settings | --set <setting> <value>', 'settings'],
+  ['--check-settings', 'check'],
+  ['--reset-settings', 'reset'],
+  ['--install-macro', 'macro'],
+  ['--token-input-access gm-only|all-players|selected-users', 'access'],
+  ['--token-input-users|--token-input-users-remove <name|id,...>', 'users'],
+  ['--rebuild-handouts', 'journal'],
+];
 
 export const FLAG_HELP = /--help\b/i;
 export const FLAG_SHOW_SETTINGS = /--show-settings\b/i;
 export const FLAG_CHECK_SETTINGS = /--check-settings\b/i;
 export const FLAG_RESET_SETTINGS = /--reset-settings\b/i;
+export const FLAG_MENU = /--menu\b/i;
+export const FLAG_SETTINGS = /--settings\b/i;
+export const FLAG_SET = /--set(?![\w-])/i;
+export const FLAG_REBUILD = /--rebuild-handouts\b/i;
 export const FLAG_SAVE = /--save\b/i;
 export const FLAG_INSTALL_MACRO = /--install-macro\b/i;
 
@@ -220,24 +313,3 @@ export const FLAG_TOKEN_INPUT_ACCESS = /--token-input-access\b/i;
 export const FLAG_TOKEN_INPUT_USERS_REMOVE = /--token-input-users-remove\b/i;
 // Negative lookahead prevents matching --token-input-users-remove.
 export const FLAG_TOKEN_INPUT_USERS = /--token-input-users(?!-)/i;
-
-export const MANAGEMENT_FLAGS = [
-  FLAG_SHOW_SETTINGS,
-  FLAG_CHECK_SETTINGS,
-  FLAG_RESET_SETTINGS,
-  FLAG_INSTALL_MACRO,
-  FLAG_TOKEN_INPUT_ACCESS,
-  FLAG_TOKEN_INPUT_USERS_REMOVE,
-  FLAG_TOKEN_INPUT_USERS,
-];
-
-export const SILENT_MANAGEMENT_FLAGS = [
-  FLAG_HELP,
-  FLAG_SHOW_SETTINGS,
-  FLAG_CHECK_SETTINGS,
-  FLAG_RESET_SETTINGS,
-  FLAG_INSTALL_MACRO,
-  FLAG_TOKEN_INPUT_ACCESS,
-  FLAG_TOKEN_INPUT_USERS_REMOVE,
-  FLAG_TOKEN_INPUT_USERS,
-];
