@@ -66,20 +66,23 @@ Type an effect the Mod does not know, such as `--origin-fx list`, to see the one
 | `transport` | The tokens shimmer, vanish and appear in their new places. |
 | `none`      | No effects or waiting.                                     |
 
+Hidden tokens, in `transport` or with `--travel-mode invisible`, stay hidden for at least 1.2 seconds after they move, so that players do not see them slide. The destination effect waits for them. A longer `--destination-time` plus `--destination-delay` is used as it is.
+
 ### GM commands
 
-| Command                                                     | What it does                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `--settings` or `--show-settings`                           | Show the settings card.                                                 |
-| `--set <setting> <value>`                                   | Change one setting.                                                     |
-| `--save <options>`                                          | Save options or a preset for every swap. No tokens need to be selected. |
-| `--check-settings`                                          | Check the saved settings.                                               |
-| `--reset-settings`                                          | Put every setting back to its default.                                  |
-| `--install-macro`                                           | Create a `SwapTokens` macro for everyone.                               |
-| `--token-input-access gm-only\|all-players\|selected-users` | Choose who may use `--token1` and `--token2`.                           |
-| `--token-input-users <name\|id,...>`                        | Replace the list of chosen players.                                     |
-| `--token-input-users-remove <name\|id,...>`                 | Take players off the list.                                              |
-| `--rebuild-handouts`                                        | Write both handouts again.                                              |
+| Command                                                     | What it does                                                             |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `--settings` or `--show-settings`                           | Show the settings card.                                                  |
+| `--set <setting> <value>`                                   | Change one setting.                                                      |
+| `--set preset <name>`                                       | Save a preset for every swap. It never swaps tokens.                     |
+| `--save <options>`                                          | Save options or a preset for every swap. Also swaps two selected tokens. |
+| `--check-settings`                                          | Check the saved settings.                                                |
+| `--reset-settings`                                          | Put every setting back to its default.                                   |
+| `--install-macro`                                           | Create a `SwapTokens` macro for everyone.                                |
+| `--token-input-access gm-only\|all-players\|selected-users` | Choose who may use `--token1` and `--token2`.                            |
+| `--token-input-users <name\|id,...>`                        | Replace the list of chosen players.                                      |
+| `--token-input-users-remove <name\|id,...>`                 | Take players off the list.                                               |
+| `--rebuild-handouts`                                        | Write both handouts again.                                               |
 
 ### Examples
 

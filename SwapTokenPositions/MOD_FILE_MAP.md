@@ -7,7 +7,7 @@ A quick reference for where to find each feature in the source.
 | Startup                                    | `src/index.js`     | `start`                                                      |
 | Handle chat input                          | `src/commands.js`  | `handleInput`                                                |
 | GM commands                                | `src/commands.js`  | `GM_COMMANDS`, `handleManagement`                            |
-| Swap command and `--save`                  | `src/commands.js`  | `handleSwap`, `saveLook`                                     |
+| Swap command and `--save`                  | `src/commands.js`  | `handleSwap`, `saveLook`, `savePreset`                       |
 | Who may swap by name or ID                 | `src/commands.js`  | `findTokens`                                                 |
 | Read options                               | `src/parsers.js`   | `parseWordFlag`, `parseFreeStringFlag`, `parseCommaListFlag` |
 | Look of a swap, presets, version 1 options | `src/config.js`    | `buildSwapConfig`                                            |

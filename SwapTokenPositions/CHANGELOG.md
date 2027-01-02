@@ -12,6 +12,7 @@ SwapTokenPositions stops whispering a ready card at every start, and gets the ho
 
 - **Menu** (`--menu`) with buttons for a swap, an instant swap and every preset.
 - **Settings card** with a button for every setting, and `--set <setting> <value>` to change one.
+- **Use a preset** button, and `--set preset <name>`, to save a preset for every swap. They never swap tokens, whatever is selected.
 - **Help** and **Command Deck** handouts, rebuilt at each start or with `--rebuild-handouts`.
 - **24 languages**, chosen in the settings, on the Mod's page in the API Scripts screen, or from the Help handout. Hebrew reads from right to left.
 - **Ready message** setting, **Show the ready message at load** (`showReadyMessage`, off by default).
@@ -28,7 +29,9 @@ SwapTokenPositions stops whispering a ready card at every start, and gets the ho
 
 - The options on the Mod's page in the API Scripts screen are used. They were never read. A setting already changed in chat wins over them the first time.
 - A time that is not a number, or is below 0, is refused with a message.
-- When one token is deleted during a hidden swap, the other goes back to its own layer. It stayed on the GM layer.
+- When one token is deleted during a swap, the other goes back to where it started, on its own layer. It stopped part-way, or stayed on the GM layer in a hidden swap.
+- Players no longer see the tokens come back in their old places and slide across in a hidden swap, such as the Transporter preset. Hidden tokens now stay hidden for at least 1.2 seconds after they move, so these swaps take about a second longer. A longer wait you set is kept as it is.
+- Hidden travel hides the tokens when no effect or wait is set. It was ignored.
 - The `SwapTokens` macro is visible to every player. It was visible only to the GM who made it.
 - Token and player names holding chat syntax, such as `[[1d6]]`, are shown as written.
 - The documentation says when `--swap-delay` waits: after travelling, before the swap.

@@ -32,9 +32,9 @@ See [MOD_FILE_MAP.md](MOD_FILE_MAP.md) for what each source file does.
 1. **Origin**: an effect at both tokens, then `originTime`.
 2. **Travel**: the beam is drawn again every 350 ms for `travelTime`, because Roll20 cannot set how long a beam lasts. In `normal` mode the tokens move in steps of about 120 ms; in `invisible` mode they wait on the GM layer.
 3. **Swap**: after `swapDelay`, each token is set to the other's position. In `normal` mode the result is checked.
-4. **Destination**: after `destinationTime` plus `destinationDelay`, an effect at both tokens.
+4. **Destination**: after `destinationTime` plus `destinationDelay`, an effect at both tokens. In `invisible` mode the tokens come back to their layer first, and the wait is at least `HIDDEN_MOVE_MS`: a player's screen still slides a token for about 0.85 seconds after a move the player could not see.
 
-Every delayed step looks the tokens up again, so a token deleted on the way cancels the swap. In `invisible` mode the one that is left goes back to its layer.
+Every delayed step looks the tokens up again, so a token deleted on the way cancels the swap. The one that is left goes back to its starting position, and in `invisible` mode to its layer, `HIDDEN_MOVE_MS` later if it had moved (`returnSurvivor` in `src/swap.js`).
 
 ## State
 
