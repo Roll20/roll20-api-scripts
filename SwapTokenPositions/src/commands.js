@@ -401,7 +401,8 @@ function handleSwap(msg, isGM) {
   const hasFx = [config.originFx, config.travelFx, config.destinationFx].some(
     (fx) => fx !== 'none'
   );
-  if (hasFx || TIME_KEYS.some((key) => config[key] > 0)) {
+  const isHidden = config.travelMode === 'invisible';
+  if (hasFx || isHidden || TIME_KEYS.some((key) => config[key] > 0)) {
     executeSwapPipeline(config, token1, token2, pos1, pos2, msg);
   } else {
     performSwap(token1, token2, pos1, pos2, msg);

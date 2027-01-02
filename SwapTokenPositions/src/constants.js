@@ -49,6 +49,10 @@ export const COLOR_ERROR_TEXT = '#991b1b';
 
 export const TIME_MIN = 0;
 export const TIME_MAX = 10;
+// How long tokens moved out of sight stay hidden, at least. A player's screen
+// still slides a token to its new place for about 0.85 seconds after a move the
+// player could not see, and would show that if the token came back sooner.
+export const HIDDEN_MOVE_MS = 1200;
 
 export const ALLOWED_TRAVEL_FX = [
   'none',

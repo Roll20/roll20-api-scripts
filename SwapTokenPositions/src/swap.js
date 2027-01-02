@@ -1,4 +1,5 @@
 import { whisperError, whisperLine } from './chat.js';
+import { HIDDEN_MOVE_MS } from './constants.js';
 import { spawnPointFx, spawnTravelFx } from './effects.js';
 import { t } from './i18n.js';
 import { getLang } from './state.js';
@@ -155,6 +156,8 @@ function getLiveTokenPair(token1Id, token2Id) {
 
 /**
  * Puts back whichever token is left when the other one was deleted mid-swap.
+ * In a hidden swap, one that had already moved stays hidden until players
+ * cannot see it slide back.
  *
  * @param {object} context Token IDs and starting positions, and the starting
  *   layers when the swap hides the tokens.
@@ -169,8 +172,11 @@ function returnSurvivor({ token1Id, token2Id, pos1, pos2, layer1, layer2 }) {
     if (!token) {
       continue;
     }
+    const hasMoved = token.get('left') !== left || token.get('top') !== top;
     token.set({ left, top });
-    if (layer) {
+    if (layer && hasMoved) {
+      setTimeout(() => getObj('graphic', id)?.set({ layer }), HIDDEN_MOVE_MS);
+    } else if (layer) {
       token.set({ layer });
     }
   }
@@ -424,7 +430,8 @@ function runNormalTravelPhase(context) {
 }
 
 /**
- * Hides the tokens on the GM layer while they change places.
+ * Hides the tokens on the GM layer while they change places, and for at least
+ * HIDDEN_MOVE_MS after that.
  *
  * @param {object} context Tokens, positions, effects and waits of the swap.
  * @returns {void}
@@ -468,11 +475,7 @@ function runInvisibleTravelPhase(context) {
       live.token2.set({ left: pos1.left, top: pos1.top });
       reportSwap(msg, live.token1, live.token2);
 
-      if (msBeforeDestinationFx > 0) {
-        setTimeout(revealThenFx, msBeforeDestinationFx);
-      } else {
-        revealThenFx();
-      }
+      setTimeout(revealThenFx, Math.max(msBeforeDestinationFx, HIDDEN_MOVE_MS));
     });
   };
 

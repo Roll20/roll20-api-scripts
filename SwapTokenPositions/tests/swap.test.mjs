@@ -110,6 +110,89 @@ describe('effects and timings', () => {
     assert.equal(game.fx.filter((f) => f.type === 'glow-magic').length, 4);
   });
 
+  test('hidden tokens stay hidden until players cannot see them slide', () => {
+    // The move comes after the origin wait, 80 ms to hide, and the swap delay.
+    for (const [options, moved, hidden] of [
+      ['--preset transport', 780, 1200],
+      ['--travel-mode invisible --swap-delay 1', 1080, 1200],
+      ['--travel-mode invisible --swap-delay 1 --destination-delay 0.5', 1080, 1200],
+      [
+        '--travel-mode invisible --swap-delay 1 --destination-time 1 --destination-delay 2',
+        1080,
+        3000,
+      ],
+    ]) {
+      const g = createSandbox();
+      g.ready();
+      const layers = () => [g.hero.get('layer'), g.goblin.get('layer')];
+      g.command(`!swap-tokens ${options} --destination-fx burst-holy`, [g.hero, g.goblin]);
+      const arrivals = () => g.fx.filter((f) => f.type === 'burst-holy').length;
+      g.tick(moved);
+      assert.deepEqual([at(g.hero), at(g.goblin)], [GOBLIN, HERO], options);
+      g.tick(hidden - 1);
+      assert.deepEqual(layers(), ['gmlayer', 'gmlayer'], options);
+      assert.equal(arrivals(), 0, options);
+      g.tick(1);
+      assert.deepEqual(layers(), ['objects', 'objects'], options);
+      g.tick(120);
+      assert.equal(arrivals(), 2, options);
+    }
+  });
+
+  test('hidden travel hides the tokens when no effect or wait is set', () => {
+    for (const save of [false, true]) {
+      const g = createSandbox();
+      g.ready();
+      if (save) {
+        g.command('!swap-tokens --save --travel-mode invisible');
+      }
+      g.command(`!swap-tokens${save ? '' : ' --travel-mode invisible'}`, [g.hero, g.goblin]);
+      g.tick(1279);
+      assert.deepEqual([at(g.hero), at(g.goblin)], [GOBLIN, HERO]);
+      assert.deepEqual([g.hero.get('layer'), g.goblin.get('layer')], ['gmlayer', 'gmlayer']);
+      g.tick(1);
+      assert.deepEqual([g.hero.get('layer'), g.goblin.get('layer')], ['objects', 'objects']);
+    }
+  });
+
+  test('visible and instant swaps do not wait for a hidden move', () => {
+    run('--destination-fx burst-holy', both());
+    game.tick(0);
+    assertSwapped();
+    assert.equal(game.fx.length, 2);
+    run('--instant', both());
+    assertNotSwapped();
+  });
+
+  test('a token sent back during a hidden swap is shown once players cannot see it slide', () => {
+    for (const gone of ['goblin', 'hero']) {
+      const g = createSandbox();
+      g.ready();
+      const [left, start] = gone === 'hero' ? [g.goblin, GOBLIN] : [g.hero, HERO];
+      g.command('!swap-tokens --preset transport', [g.hero, g.goblin]);
+      g.tick(1000);
+      assert.notDeepEqual(at(left), start, 'it had moved');
+      g[gone].remove();
+      g.tick(980);
+      assert.deepEqual(at(left), start, 'sent back when the wait ends');
+      assert.match(g.lastChat(), /Swap cancelled/);
+      g.tick(1199);
+      assert.equal(left.get('layer'), 'gmlayer');
+      g.tick(1);
+      assert.equal(left.get('layer'), 'objects');
+    }
+  });
+
+  test('a token sent back and then deleted too is left alone', () => {
+    run('--preset transport', both());
+    game.tick(1000);
+    game.goblin.remove();
+    game.tick(1000);
+    game.hero.remove();
+    game.tick(5000);
+    assert.match(game.lastChat(), /Swap cancelled/);
+  });
+
   test('a token deleted during a hidden swap sends the other back to its place and layer', () => {
     for (const wait of [600, 790]) {
       const g = createSandbox();
@@ -290,6 +373,7 @@ describe('settings and GM commands', () => {
   test('--save with tokens saves and swaps', () => {
     run('--save --travel-mode invisible', both());
     assert.equal(game.saved().travelMode, 'invisible');
+    game.tick(1280);
     assertSwapped();
   });
 
