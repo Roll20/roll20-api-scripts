@@ -471,3 +471,54 @@ test('the icon is in card headers and is the Help handout journal icon', () => {
   again.ready();
   assert.equal(again.handout(HELP).get('avatar'), HANDOUT_ICON);
 });
+
+// ------------------------------------------------------------------ right to left
+
+test('in Hebrew every card, line and error runs right to left, and commands left to right', () => {
+  const boxes = (language) => {
+    const g = game();
+    g.command(`!modpanel set language ${language}`);
+    g.chat.length = 0;
+    for (const c of ['', 'set', 'help', 'test', 'test wizard 1', 'test wizard 4', 'test cancel']) {
+      g.command(`!modpanel ${c}`.trim());
+    }
+    for (const c of [
+      'test status',
+      'test note',
+      'test plain',
+      'test public',
+      'journal',
+      'nosuch',
+    ]) {
+      g.command(`!modpanel ${c}`);
+    }
+    return g.chat
+      .map(({ text }) => /^(?:\/w (?:gm|"[^"]*") )?<div style="([^"]*)"/.exec(text)?.[1])
+      .filter(Boolean);
+  };
+  const hebrew = boxes('he');
+  assert.ok(hebrew.length >= 14, `${hebrew.length} messages`);
+  for (const style of hebrew) {
+    assert.match(style, /direction:rtl;text-align:right;$/);
+  }
+  assert.ok(boxes('en-US').every((style) => !style.includes('direction')));
+});
+
+test('in Hebrew the marker is left alone, and code in cards and the Help handout stays left to right', () => {
+  const g = game();
+  g.command('!modpanel set language constructor');
+  assert.equal(g.mpState().config.language, 'en-US', 'a built-in name is not a language');
+  g.command('!modpanel set language he');
+  g.chat.length = 0;
+  g.command('!modpanel set');
+  assert.equal(markers(g.chat)[0].key, 'settings');
+  assert.match(g.chat[0].text, /padding-left:4px/);
+  assert.match(g.chat[0].text, /href="!modpanel set language \?\{/);
+  g.command('!modpanel set nosuch on');
+  assert.match(g.chat.at(-1).text, /<span style="direction:ltr;[^"]*">!modpanel set<\/span>/);
+  g.command('!modpanel help');
+  assert.match(g.chat.at(-1).text, /word-break:break-word;direction:ltr;text-align:right">/);
+  const notes = g.handout(HELP).get('notes');
+  assert.ok(notes.match(/<th style="[^"]*"/g).every((th) => th.endsWith('text-align:right;"')));
+  assert.equal(notes.match(/overflow-wrap:anywhere;direction:ltr;text-align:left;"/g).length, 3);
+});
