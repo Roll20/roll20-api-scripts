@@ -1,6 +1,37 @@
 # Changelog
 
-All notable changes to the **SwapTokenPositions** script will be documented in this file.
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.2.0] - 2027-01-02
+
+SwapTokenPositions stops whispering a ready card at every start, and gets the house look shared by MidNiteShadow7's Mods: a menu, handouts, 24 languages and matching cards. Every 2.1.0 command still works, and saved settings are kept.
+
+### Added
+
+- **Menu** (`--menu`) with buttons for a swap, an instant swap and every preset.
+- **Settings card** with a button for every setting, and `--set <setting> <value>` to change one.
+- **Help** and **Command Deck** handouts, rebuilt at each start or with `--rebuild-handouts`.
+- **24 languages**, chosen in the settings, on the Mod's page in the API Scripts screen, or from the Help handout. Hebrew reads from right to left.
+- **Ready message** setting, **Show the ready message at load** (`showReadyMessage`, off by default).
+- The Mod's icon on every chat card, and as the handouts' Journal icon.
+- A welcome card, shown once after installing or upgrading.
+
+### Changed
+
+- The Mod says nothing at start-up after its welcome card, unless the ready message is turned on. 2.1.0 whispered "MOD READY" at every start.
+- Chat cards use the dark-slate colours shared by MidNiteShadow7's Mods, and short confirmations are a one-line box.
+- `--save` works without selecting tokens.
+
+### Fixed
+
+- The options on the Mod's page in the API Scripts screen are used. They were never read. A setting already changed in chat wins over them the first time.
+- A time that is not a number, or is below 0, is refused with a message.
+- When one token is deleted during a hidden swap, the other goes back to its own layer. It stayed on the GM layer.
+- The `SwapTokens` macro is visible to every player. It was visible only to the GM who made it.
+- Token and player names holding chat syntax, such as `[[1d6]]`, are shown as written.
+- The documentation says when `--swap-delay` waits: after travelling, before the swap.
 
 ## [2.1.0] - 2026-05-19 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/4)
 
@@ -20,7 +51,7 @@ All notable changes to the **SwapTokenPositions** script will be documented in t
   - `--show-settings` now includes `Token Input Access` and (in `selected-users` mode) `Token Input Users`.
 - `parseCommaListFlag` parser utility for comma-separated quoted and bare values.
 
-### Developer
+### Changed
 
 - Build process now automatically syncs `package.json` version from `script.json` on each build.
 - Build process now auto-increments the trailing build number on pre-release versions (e.g. `2.1.0.beta.0` → `2.1.0.beta.1`) so the version is always up to date after each `npm run build`. Release versions (`major.minor.patch`) are not auto-incremented.

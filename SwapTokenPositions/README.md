@@ -1,149 +1,170 @@
 # SwapTokenPositions
 
-**SwapTokenPositions** is a Roll20 API script that allows GMs and players to quickly swap the positions of two selected tokens on the same page. It features a modern design with customizable animation effects, persistent settings, and clear chat feedback.
+A Roll20 Mod that makes two tokens on the same page change places with one command, with optional effects as they go. GMs and players can both use it.
 
-## Features
+## How-To Video
 
-- **Seamless Swapping**: Select exactly two tokens on the same page and run `!swap-tokens` to switch their positions.
-- **Explicit Token Targeting**: Target tokens directly by ID or name using `--token1` and `--token2` — no selection required, ideal for macros.
-- **Explicit Token Access Control**: GMs can restrict `--token1`/`--token2` usage to GM-only, all players, or a named allow-list.
-- **Staged Animation Pipeline**:
-  - `origin`: Point FX at starting positions.
-  - `travel`: Beam FX and optional travel visibility behavior.
-  - `destination`: Point FX after swap completes.
-- **Customizable FX**: Choose from a wide variety of point and beam effects.
-- **Persistent Settings**: GMs can customize staged defaults (FX, travel mode, timing/delays) and save them permanently.
-- **One-Time Overrides**: Players and GMs can use command flags to customize a single swap without changing global defaults.
-- **Styled Feedback**: Professional arcane-themed message boxes for success, errors, and settings.
-- **Macro Installation**: Automatically create a global "SwapTokens" macro for your game.
-- **Preset Support**: Includes `portal`, `lightning`, `shadow`, `fire`, `magic`, `transport`, and `none` presets.
-- **Legacy Compatibility**: Supports deprecated `--duration`, `--beam-fx`, and `--burst-fx` flags with warnings.
+[![SwapTokenPositions how-to video](https://img.youtube.com/vi/h6vKrvqYICg/hqdefault.jpg)](https://youtu.be/h6vKrvqYICg)
 
-## Contributor Docs
+[Watch the SwapTokenPositions how-to video on YouTube](https://youtu.be/h6vKrvqYICg) (recorded with an earlier version, so the cards look different).
 
-This README focuses on Roll20 command usage. For contributor-oriented details, use these docs:
+## Installation
 
-- [DEVELOPERS.md](DEVELOPERS.md) for setup, build, watch mode, troubleshooting, and contributor workflow.
-- [TESTING.md](TESTING.md) for the manual Roll20 validation checklist.
+1. Install **SwapTokenPositions** from the Roll20 One-Click library, or upload `SwapTokenPositions.js` to the game's API Scripts. If an earlier version is installed, replace it (do not run both). Your settings are kept.
+2. Save. On startup the Mod creates two GM-only handouts in the Journal:
+   - **SwapTokenPositions - Help**: full instructions.
+   - **SwapTokenPositions - Command Deck**: buttons for every action.
 
-## v1 to v2 Migration Notes
+   Their names follow the Mod's language; changing the language renames them in place.
 
-The v2 series keeps the same core command (`!swap-tokens`) but changes how animation is configured.
+3. The first time 2.2.0 or later starts, it whispers the GM a welcome card. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
 
-- `--mode` (`beams|transport`) is still accepted as a deprecated legacy flag and maps to presets:
-  - `--mode beams` -> `--preset lightning`
-  - `--mode transport` -> `--preset transport`
-- New commands should use `--preset` and staged flags directly.
-- `--beam-fx` still works as a deprecated alias for `--travel-fx`.
-- `--burst-fx` still works as a deprecated alias for `--destination-fx`.
-- `--duration` still works as a deprecated alias for `--swap-delay`.
-- v2 explicitly rejects cross-page token pairs.
+## Quick Start
 
-## Roll20 VTT Commands
+1. Select two tokens on the same page.
+2. Type `!swap-tokens` to swap them, or `!swap-tokens --menu` for buttons.
+3. To choose how every swap looks, type `!swap-tokens --settings`.
 
-### Basic Usage
+## Commands
 
-`!swap-tokens`
-Swaps the two currently selected tokens using the default settings.
+| Command                                                | What it does                                       |
+| ------------------------------------------------------ | -------------------------------------------------- |
+| `!swap-tokens`                                         | Swap the two selected tokens, with the saved look. |
+| `!swap-tokens --instant`                               | Swap at once, with no effects or waiting.          |
+| `!swap-tokens --preset <name>`                         | Use a preset for this swap.                        |
+| `!swap-tokens --token1 <name\|id> --token2 <name\|id>` | Swap two tokens without selecting them.            |
+| `!swap-tokens --menu`                                  | Open the menu.                                     |
+| `!swap-tokens --help`                                  | List the commands.                                 |
 
-### Explicit Token Targeting (Macro-Friendly)
+### Options for one swap
 
-`!swap-tokens --token1 <id|name> --token2 <id|name>`
-Swaps two specific tokens without requiring them to be selected. Both flags must be provided together.
+Add these to a swap. They replace the saved settings, and a preset's own values, for that swap only.
 
-**Token resolution order (per flag):**
+| Option                            | What it sets                                         |
+| --------------------------------- | ---------------------------------------------------- |
+| `--origin-fx <effect>`            | Effect where both tokens start.                      |
+| `--origin-time <0-10>`            | Seconds to wait after the origin effect.             |
+| `--travel-fx <effect>`            | Beam between the tokens, such as `beam-magic`.       |
+| `--travel-time <0-10>`            | Seconds the tokens take to travel.                   |
+| `--travel-mode normal\|invisible` | Show or hide the tokens while they travel.           |
+| `--swap-delay <0-10>`             | Seconds to wait after travelling, before the swap.   |
+| `--destination-time <0-10>`       | Seconds to wait before the destination effect.       |
+| `--destination-delay <0-10>`      | Extra seconds to wait before the destination effect. |
+| `--destination-fx <effect>`       | Effect where both tokens arrive.                     |
 
-1. Resolve as a token ID.
-2. If not found, resolve as a token name on the active page.
+Type an effect the Mod does not know, such as `--origin-fx list`, to see the ones it accepts.
 
-**Rules:**
+### Presets
 
-- Quoted names support spaces: `--token1 "Goblin A"`
-- When a name matches multiple tokens on the active page, the command fails with an ambiguity error. Use the token ID instead.
-- Cross-page pairs are rejected the same as cross-page selections.
-- Providing only `--token1` or only `--token2` is an error.
+| Preset      | Look                                                       |
+| ----------- | ---------------------------------------------------------- |
+| `portal`    | A burst of magic, a beam, then a holy burst.               |
+| `lightning` | A quick beam and a burst.                                  |
+| `shadow`    | Smoke at both ends.                                        |
+| `fire`      | Explosions at both ends.                                   |
+| `magic`     | Magic at both ends.                                        |
+| `transport` | The tokens shimmer, vanish and appear in their new places. |
+| `none`      | No effects or waiting.                                     |
 
-**Examples:**
+### GM commands
 
-- `!swap-tokens --token1 -Kabc123 --token2 -Kdef456` — swap by token ID
-- `!swap-tokens --token1 "Goblin A" --token2 "Goblin B"` — swap by unique name
-- `!swap-tokens --token1 -Kabc123 --token2 "Goblin B"` — mixed ID and name
-- `!swap-tokens --token1 "Goblin A" --token2 "Goblin B" --preset portal` — explicit targeting with FX
+| Command                                                     | What it does                                                            |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `--settings` or `--show-settings`                           | Show the settings card.                                                 |
+| `--set <setting> <value>`                                   | Change one setting.                                                     |
+| `--save <options>`                                          | Save options or a preset for every swap. No tokens need to be selected. |
+| `--check-settings`                                          | Check the saved settings.                                               |
+| `--reset-settings`                                          | Put every setting back to its default.                                  |
+| `--install-macro`                                           | Create a `SwapTokens` macro for everyone.                               |
+| `--token-input-access gm-only\|all-players\|selected-users` | Choose who may use `--token1` and `--token2`.                           |
+| `--token-input-users <name\|id,...>`                        | Replace the list of chosen players.                                     |
+| `--token-input-users-remove <name\|id,...>`                 | Take players off the list.                                              |
+| `--rebuild-handouts`                                        | Write both handouts again.                                              |
 
-**Advanced macro example:**
+### Examples
 
-```
+```text
+!swap-tokens --preset portal --travel-time 3
+!swap-tokens --origin-fx nova-magic --travel-fx beam-fire --destination-fx explode-fire
+!swap-tokens --save --preset transport
+!swap-tokens --token1 "Goblin A" --token2 "Goblin B"
 !swap-tokens --token1 @{selected|token_id} --token2 @{target|token_id} --preset portal
-```
-
-### Acceptable Parameters for Customization (Available to Everyone)
-
-- `--help`: Displays the help menu.
-- `--instant`: Skips all FX and timing and swaps immediately.
-- `--token1 <id|name>`: First token for explicit targeting (must be paired with `--token2`).
-- `--token2 <id|name>`: Second token for explicit targeting (must be paired with `--token1`).
-- `--preset <value>`: Applies a preset.
-  - Values: `portal`, `lightning`, `shadow`, `fire`, `magic`, `transport`, `none`
-- `--origin-fx <value>`: Point FX at both origin positions.
-- `--travel-fx <value>`: Beam FX between positions during travel stage.
-- `--destination-fx <value>`: Point FX at both destination positions.
-- `--travel-mode <value>`: Visibility behavior during travel stage.
-  - Values: `normal`, `invisible`
-- `--origin-time <0-10>`: Seconds to wait after origin FX.
-- `--travel-time <0-10>`: Duration in seconds for the travel animation stage.
-- `--destination-time <0-10>`: Additional wait before destination FX is shown.
-- `--swap-delay <0-10>`: Extra delay between origin and travel stages.
-- `--destination-delay <0-10>`: Extra delay before destination FX is shown.
-
-### Examples of Customization
-
-- `!swap-tokens --preset portal` Applies the portal preset for one swap.
-- `!swap-tokens --preset transport` Applies a Star Trek-style transporter shimmer preset with hidden travel.
-- `!swap-tokens --preset transport --travel-mode normal` Uses transport visuals but keeps tokens visible during travel.
-- `!swap-tokens --preset lightning --travel-time 1` Applies lightning preset with explicit travel timing override.
-- `!swap-tokens --origin-fx nova-magic --travel-fx beam-fire --destination-fx explode-fire` Uses custom FX for each stage.
-- `!swap-tokens --origin-time 1 --swap-delay 0.5 --destination-delay 1` Uses explicit stage timing.
-- `!swap-tokens --instant` Swaps immediately regardless of saved defaults.
-- `!swap-tokens --beam-fx beam-fire --duration 2` Uses deprecated flags (still supported) and shows deprecation notices.
-
-### Global Configuration (GM Only)
-
-- `--save`: Commits provided customization flags as the new global defaults.
-- `--show-settings`: Displays the current persistent defaults in chat.
-- `--check-settings`: Validates current persistent defaults and reports issues.
-- `--reset-settings`: Restores the script to its factory defaults.
-- `--install-macro`: Automatically creates a global "SwapTokens" macro in your campaign.
-
-### Explicit Token Access Control (GM Only)
-
-These commands take effect immediately — `--save` is not required.
-
-- `--token-input-access <mode>`: Sets who may use `--token1` and `--token2`.
-  - `gm-only` (default): Only the GM can use explicit token targeting.
-  - `all-players`: Any player can use explicit token targeting.
-  - `selected-users`: Only players on the allow-list (and the GM) can use explicit token targeting.
-- `--token-input-users <id|name,...>`: Replaces the allow-list with the specified players (comma-separated, quoted names supported).
-- `--token-input-users-remove <id|name,...>`: Removes specific players from the allow-list.
-
-The GM is always permitted regardless of the configured mode.
-
-**Examples:**
-
-```
-!swap-tokens --token-input-access all-players
-!swap-tokens --token-input-access selected-users
 !swap-tokens --token-input-users "Alice","Bob"
-!swap-tokens --token-input-users-remove Alice
 ```
 
-### Deprecated Flags
+## Swapping by Name or ID
 
-The following flags are still supported for backward compatibility but are deprecated:
+`--token1` and `--token2` must be used together. Each is tried as a token ID first, then as a token name on the page the players are on. Put names with spaces in quotes. When several tokens share a name, use the ID.
 
-- `--mode` (use `--preset`; `beams` maps to `lightning`, `transport` maps to `transport`)
-- `--duration` (use `--swap-delay`)
-- `--beam-fx` (use `--travel-fx`)
-- `--burst-fx` (use `--destination-fx`)
+At first only the GM may do this. The GM can allow all players, or chosen players, in the settings.
+
+## Settings
+
+Change these from the settings card, with `--set <setting> <value>`, or (apart from `tokenInputAccess`) on the Mod's page in the API Scripts screen.
+
+| Setting                                                                        | Default   | What it does                                                         |
+| ------------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------- |
+| `originFx`, `travelFx`, `destinationFx`                                        | `none`    | Effects of every swap.                                               |
+| `originTime`, `travelTime`, `swapDelay`, `destinationTime`, `destinationDelay` | `0`       | Seconds each step takes (0 to 10).                                   |
+| `travelMode`                                                                   | `normal`  | `normal` shows the tokens while they travel, `invisible` hides them. |
+| `tokenInputAccess`                                                             | `gm-only` | Who may swap by name or ID.                                          |
+| `language`                                                                     | `en-US`   | Language of cards and handouts.                                      |
+| `showReadyMessage`                                                             | off       | Whisper the GM a ready card at each start.                           |
+
+The options in the API Scripts screen are applied when you change them there; a later change in chat is kept until you change the option again.
+
+## Upgrading
+
+Options from version 1 still work, with a reminder:
+
+| Old                | New                  |
+| ------------------ | -------------------- |
+| `--mode beams`     | `--preset lightning` |
+| `--mode transport` | `--preset transport` |
+| `--beam-fx`        | `--travel-fx`        |
+| `--burst-fx`       | `--destination-fx`   |
+| `--duration`       | `--swap-delay`       |
+
+## Languages
+
+Menus, cards and handouts come in 24 languages. Choose one in the settings, with `!swap-tokens --set language <code>`, or by clicking its code in the Languages table of the **SwapTokenPositions - Help** handout. Hebrew reads from right to left, with commands kept left to right.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
+
+## For Contributors
+
+See [DEVELOPERS.md](DEVELOPERS.md), [MOD_FILE_MAP.md](MOD_FILE_MAP.md) and [TESTING.md](TESTING.md).
+
+## Credits
+
+Made by [MidNiteShadow7](https://app.roll20.net/users/16506286/midniteshadow7) ([GitHub](https://github.com/steverobertsuk)).
+
+If you find a bug or have an idea, post in the [forum thread](https://app.roll20.net/forum/permalink/12847872/) or open an issue on GitHub, and include any messages from the API console log.
 
 ## License
 
